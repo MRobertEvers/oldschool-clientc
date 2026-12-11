@@ -88,7 +88,7 @@ RSCache_Dat1ConfigSeqListNewDecode(
     memset(list, 0, sizeof(*list));
 
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
-    count = g2(&buffer);
+    count = g2_12(&buffer);
     if( count <= 0 )
         return list;
 
@@ -183,7 +183,7 @@ RSCache_Dat1ConfigSeqListEncode(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
-    p2(&buffer, list->seqs_count);
+    p2_12(&buffer, list->seqs_count);
     for( int i = 0; i < list->seqs_count; i++ )
     {
         uint32_t written = RSCache_Dat1ConfigSeqEncode(

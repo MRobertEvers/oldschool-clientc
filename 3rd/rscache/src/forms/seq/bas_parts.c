@@ -69,14 +69,14 @@ bas_finish(
 static int
 bas_seq_u16(struct RSCache_Buffer* buffer)
 {
-    int value = g2(buffer);
+    int value = g2_12(buffer);
     return value == 0xFFFF ? -1 : value;
 }
 
 static int
 bas_seq_bs(struct RSCache_Buffer* buffer)
 {
-    return gbigsmart(buffer);
+    return gsmart2or4null(buffer);
 }
 
 #define BAS_SEQ_GETS(WIDTH)                                                                        \
@@ -153,12 +153,12 @@ BAS_SEQ_GETS(bs)
     }
 
 BAS_SKIP(u8, (void)g1(buffer))
-BAS_SKIP(u16, (void)g2(buffer))
+BAS_SKIP(u16, (void)g2_12(buffer))
 BAS_SKIP(u8_u8, (void)g1(buffer); (void)g1(buffer))
-BAS_SKIP(u8_u16, (void)g1(buffer); (void)g2(buffer))
-BAS_SKIP(u8_3u16, (void)g1(buffer); (void)g2(buffer); (void)g2(buffer); (void)g2(buffer))
+BAS_SKIP(u8_u16, (void)g1(buffer); (void)g2_12(buffer))
+BAS_SKIP(u8_3u16, (void)g1(buffer); (void)g2_12(buffer); (void)g2_12(buffer); (void)g2_12(buffer))
 /* 27: body part u8, then six signed shorts. */
-BAS_SKIP(u8_6u16, (void)g1(buffer); for( int i = 0; i < 6; i++ ) (void)g2(buffer))
+BAS_SKIP(u8_6u16, (void)g1(buffer); for( int i = 0; i < 6; i++ ) (void)g2_12(buffer))
 
 #undef BAS_SKIP
 
@@ -202,8 +202,8 @@ bas_idle_walk_put(
     if( bas->idle_seq_id < 0 && bas->walk_seq_id < 0 )
         return;
     p1(buffer, row->code);
-    p2(buffer, bas->idle_seq_id >= 0 ? bas->idle_seq_id : 0xFFFF);
-    p2(buffer, bas->walk_seq_id >= 0 ? bas->walk_seq_id : 0xFFFF);
+    p2_12(buffer, bas->idle_seq_id >= 0 ? bas->idle_seq_id : 0xFFFF);
+    p2_12(buffer, bas->walk_seq_id >= 0 ? bas->walk_seq_id : 0xFFFF);
 }
 
 static void
@@ -215,7 +215,7 @@ bas_seq_put(
     if( value < 0 )
         return;
     p1(buffer, code);
-    p2(buffer, value);
+    p2_12(buffer, value);
 }
 
 static void

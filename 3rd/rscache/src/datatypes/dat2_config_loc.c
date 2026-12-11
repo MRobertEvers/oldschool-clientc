@@ -14,7 +14,7 @@
 #include <strings.h>
 
 #define LOC_READ_MODEL_ID(buf, flags)                                                              \
-    ((flags) & RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS ? gbigsmart(buf) : g2(buf))
+    ((flags) & RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS ? gsmart2or4null(buf) : g2_12(buf))
 
 static void
 decode_loc(
@@ -267,9 +267,9 @@ gstringfl(
 {
     if( flags & RSCACHE_CONFIG_LOC_DECODE_DAT )
     {
-        return gstringnewline(buffer);
+        return gstrnl(buffer);
     }
-    return gcstring(buffer);
+    return gjstr(buffer);
 }
 
 /* Model ids are plain u16 unless the era widens them, mirroring
@@ -278,9 +278,9 @@ gstringfl(
     do                                                                                             \
     {                                                                                              \
         if( (flags) & RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS )                                  \
-            pbigsmart((buf), (value));                                                             \
+            psmart2or4null((buf), (value));                                                             \
         else                                                                                       \
-            p2((buf), (value));                                                                    \
+            p2_12((buf), (value));                                                                    \
     } while( 0 )
 
 static void
@@ -289,11 +289,10 @@ loc_pstringfl(
     const char* value,
     int flags)
 {
-    pjstr(
-        buffer,
-        value,
-        (flags & RSCACHE_CONFIG_LOC_DECODE_DAT) ? RSCACHE_JSTR_TERMINATOR_NEWLINE
-                                                : RSCACHE_JSTR_TERMINATOR_NULL);
+    if( flags & RSCACHE_CONFIG_LOC_DECODE_DAT )
+        pstrnl(buffer, value);
+    else
+        pjstr(buffer, value);
 }
 
 uint32_t
@@ -382,7 +381,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
                 for( int j = 0; j < group; j++ )
                 {
                     if( use_int_ids )
-                        p4(&buffer, loc->model_table.models[i][j]);
+                        p4_1234(&buffer, loc->model_table.models[i][j]);
                     else
                         LOC_WRITE_MODEL_ID(&buffer, flags, loc->model_table.models[i][j]);
                     p1(&buffer, loc->model_table.shapes[i]);
@@ -397,7 +396,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
             for( int i = 0; i < group; i++ )
             {
                 if( use_int_ids )
-                    p4(&buffer, loc->model_table.models[0][i]);
+                    p4_1234(&buffer, loc->model_table.models[0][i]);
                 else
                     LOC_WRITE_MODEL_ID(&buffer, flags, loc->model_table.models[0][i]);
             }
@@ -423,7 +422,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
             {
                 assert(table->lengths[i] == 1);
                 if( table_int_ids )
-                    p4(&buffer, table->models[i][0]);
+                    p4_1234(&buffer, table->models[i][0]);
                 else
                     LOC_WRITE_MODEL_ID(&buffer, flags, table->models[i][0]);
                 p1(&buffer, table->shapes[i]);
@@ -438,7 +437,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
             for( int i = 0; i < table->lengths[0]; i++ )
             {
                 if( table_int_ids )
-                    p4(&buffer, table->models[0][i]);
+                    p4_1234(&buffer, table->models[0][i]);
                 else
                     LOC_WRITE_MODEL_ID(&buffer, flags, table->models[0][i]);
             }
@@ -506,7 +505,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(AMBIENT) )
     {
         p1(&buffer, 29);
-        p1b(&buffer, loc->ambient);
+        p1s(&buffer, loc->ambient);
     }
 
     /* Actions 0..4 are writable through either opcode 30+i or 150+i (RS2), and the
@@ -528,7 +527,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     {
         p1(&buffer, 39);
         /* Undo the decoder's era-dependent pre-scale (opcode 39). */
-        p1b(&buffer, loc->contrast / ((flags & RSCACHE_CONFIG_LOC_DECODE_DAT) ? 5 : 25));
+        p1s(&buffer, loc->contrast / ((flags & RSCACHE_CONFIG_LOC_DECODE_DAT) ? 5 : 25));
     }
 
     if( LOC_HAS(RECOLOURS) )
@@ -537,8 +536,8 @@ RSCache_Dat2ConfigLocEncodeFlags(
         p1(&buffer, loc->recolor_count);
         for( int i = 0; i < loc->recolor_count; i++ )
         {
-            p2(&buffer, loc->recolors_from[i]);
-            p2(&buffer, loc->recolors_to[i]);
+            p2_12(&buffer, loc->recolors_from[i]);
+            p2_12(&buffer, loc->recolors_to[i]);
         }
     }
     if( LOC_HAS(RETEXTURES) )
@@ -547,8 +546,8 @@ RSCache_Dat2ConfigLocEncodeFlags(
         p1(&buffer, loc->retexture_count);
         for( int i = 0; i < loc->retexture_count; i++ )
         {
-            p2(&buffer, loc->retextures_from[i]);
-            p2(&buffer, loc->retextures_to[i]);
+            p2_12(&buffer, loc->retextures_from[i]);
+            p2_12(&buffer, loc->retextures_to[i]);
         }
     }
 
@@ -559,12 +558,12 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(MAP_FUNCTION) && dat1 )
     {
         p1(&buffer, 60);
-        p2(&buffer, loc->map_function_id);
+        p2_12(&buffer, loc->map_function_id);
     }
     if( LOC_HAS(CATEGORY) )
     {
         p1(&buffer, 61);
-        p2(&buffer, loc->category);
+        p2_12(&buffer, loc->category);
     }
     if( LOC_HAS(MIRROR) )
         p1(&buffer, 62);
@@ -573,23 +572,23 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(RESIZE_X) )
     {
         p1(&buffer, 65);
-        p2(&buffer, loc->resize_x);
+        p2_12(&buffer, loc->resize_x);
     }
     if( LOC_HAS(RESIZE_HEIGHT) )
     {
         p1(&buffer, 66);
-        p2(&buffer, loc->resize_height);
+        p2_12(&buffer, loc->resize_height);
     }
     if( LOC_HAS(RESIZE_Z) )
     {
         p1(&buffer, 67);
-        p2(&buffer, loc->resize_z);
+        p2_12(&buffer, loc->resize_z);
     }
     /* RS2 states the map scene at 102 (written below); everything else at 68. */
     if( LOC_HAS(MAP_SCENE) && !rs2 )
     {
         p1(&buffer, 68);
-        p2(&buffer, loc->map_scene_id);
+        p2_12(&buffer, loc->map_scene_id);
     }
     if( LOC_HAS(FORCE_APPROACH) )
     {
@@ -599,17 +598,17 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(OFFSET_X) )
     {
         p1(&buffer, 70);
-        p2b(&buffer, loc->offset_x);
+        p2s_12(&buffer, loc->offset_x);
     }
     if( LOC_HAS(OFFSET_Y) )
     {
         p1(&buffer, 71);
-        p2b(&buffer, loc->offset_y);
+        p2s_12(&buffer, loc->offset_y);
     }
     if( LOC_HAS(OFFSET_Z) )
     {
         p1(&buffer, 72);
-        p2b(&buffer, loc->offset_z);
+        p2s_12(&buffer, loc->offset_z);
     }
     if( LOC_HAS(FORCE_DECOR) )
         p1(&buffer, 73);
@@ -638,12 +637,12 @@ RSCache_Dat2ConfigLocEncodeFlags(
             p1(&buffer, multi_default ? 98 : 97);
         else
             p1(&buffer, multi_default ? 92 : 77);
-        p2(&buffer, loc->transform_varbit == -1 ? 65535 : loc->transform_varbit);
-        p2(&buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
+        p2_12(&buffer, loc->transform_varbit == -1 ? 65535 : loc->transform_varbit);
+        p2_12(&buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
         if( multi_default )
         {
             if( multi24 )
-                p3(&buffer, trailing == -1 ? 0xffffff : trailing);
+                p3_123(&buffer, trailing == -1 ? 0xffffff : trailing);
             else
                 LOC_WRITE_MODEL_ID(&buffer, flags, trailing == -1 ? 65535 : trailing);
         }
@@ -651,7 +650,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
         for( int i = 0; i < listed; i++ )
         {
             if( multi24 )
-                p3(&buffer, loc->transforms[i] == -1 ? 0xffffff : loc->transforms[i]);
+                p3_123(&buffer, loc->transforms[i] == -1 ? 0xffffff : loc->transforms[i]);
             else
                 LOC_WRITE_MODEL_ID(&buffer, flags, loc->transforms[i] == -1 ? 65535
                                                                            : loc->transforms[i]);
@@ -676,7 +675,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(SOUND) )
     {
         p1(&buffer, 78);
-        p2(&buffer, loc->ambient_sound_id);
+        p2_12(&buffer, loc->ambient_sound_id);
         p1(&buffer, loc->ambient_sound_distance);
         if( !no_retain )
             p1(&buffer, loc->ambient_sound_retain);
@@ -684,14 +683,14 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(SOUND_RANDOM) )
     {
         p1(&buffer, 79);
-        p2(&buffer, loc->ambient_sound_ticks_min);
-        p2(&buffer, loc->ambient_sound_ticks_max);
+        p2_12(&buffer, loc->ambient_sound_ticks_min);
+        p2_12(&buffer, loc->ambient_sound_ticks_max);
         p1(&buffer, loc->ambient_sound_distance);
         if( !no_retain )
             p1(&buffer, loc->ambient_sound_retain);
         p1(&buffer, loc->ambient_sound_id_count);
         for( int i = 0; i < loc->ambient_sound_id_count; i++ )
-            p2(&buffer, loc->ambient_sound_ids[i]);
+            p2_12(&buffer, loc->ambient_sound_ids[i]);
     }
 
     if( LOC_HAS(CONTOUR_GROUND_HEIGHT) )
@@ -703,7 +702,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(MAP_FUNCTION) && !dat1 && !rs2 )
     {
         p1(&buffer, 82);
-        p2(&buffer, loc->map_function_id);
+        p2_12(&buffer, loc->map_function_id);
     }
 
     if( LOC_HAS(NO_RANDOM_ANIM_START) )
@@ -725,14 +724,14 @@ RSCache_Dat2ConfigLocEncodeFlags(
     {
         p1(&buffer, 93);
         p1(&buffer, loc->sound_fade_in_curve);
-        p2(&buffer, loc->sound_fade_in_duration);
+        p2_12(&buffer, loc->sound_fade_in_duration);
         p1(&buffer, loc->sound_fade_out_curve);
-        p2(&buffer, loc->sound_fade_out_duration);
+        p2_12(&buffer, loc->sound_fade_out_duration);
     }
     if( LOC_HAS(CONTOUR_TYPE_3) && !osrs_220 )
     {
         p1(&buffer, 93);
-        p2b(&buffer, loc->contour_ground_param);
+        p2s_12(&buffer, loc->contour_ground_param);
     }
     if( LOC_HAS(UNKNOWN1) && !rs2 )
         p1(&buffer, 94);
@@ -747,7 +746,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     {
         p1(&buffer, 95);
         if( !(flags & RSCACHE_CONFIG_LOC_DECODE_RS2_530) )
-            p2b(&buffer, loc->contour_ground_param);
+            p2s_12(&buffer, loc->contour_ground_param);
     }
     if( LOC_HAS(RAISE) && osrs_220 )
     {
@@ -767,7 +766,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     else if( LOC_HAS(MAP_SCENE) && rs2 )
     {
         p1(&buffer, 102);
-        p2(&buffer, loc->map_scene_id);
+        p2_12(&buffer, loc->map_scene_id);
     }
 
     if( LOC_HAS(RANDOM_ANIMS) )
@@ -784,7 +783,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
     if( LOC_HAS(MAP_FUNCTION) && rs2 )
     {
         p1(&buffer, 107);
-        p2(&buffer, loc->map_function_id);
+        p2_12(&buffer, loc->map_function_id);
     }
 
     if( LOC_HAS(CAMPAIGNS) )
@@ -792,7 +791,7 @@ RSCache_Dat2ConfigLocEncodeFlags(
         p1(&buffer, 160);
         p1(&buffer, loc->campaign_id_count);
         for( int i = 0; i < loc->campaign_id_count; i++ )
-            p2(&buffer, loc->campaign_ids[i]);
+            p2_12(&buffer, loc->campaign_ids[i]);
     }
 
     if( LOC_HAS(PARAMS) )
@@ -914,7 +913,7 @@ loc_read_low_detail_table(
         {
             table->models[i] = (int*)RSCACHE_MALLOC(sizeof(int));
             assert(table->models[i]);
-            table->models[i][0] = int_ids ? g4(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+            table->models[i][0] = int_ids ? g4_1234(buffer) : LOC_READ_MODEL_ID(buffer, flags);
             table->shapes[i] = g1(buffer);
             table->lengths[i] = 1;
         }
@@ -931,7 +930,7 @@ loc_read_low_detail_table(
         assert(table->models[0]);
         table->lengths[0] = count;
         for( int i = 0; i < count; i++ )
-            table->models[0][i] = int_ids ? g4(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+            table->models[0][i] = int_ids ? g4_1234(buffer) : LOC_READ_MODEL_ID(buffer, flags);
     }
 }
 
@@ -1291,7 +1290,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             {
                 loc->model_table.models[i] = (int*)RSCACHE_MALLOC(1 * sizeof(int));
                 assert(loc->model_table.models[i]);
-                loc->model_table.models[i][0] = g4(buffer);
+                loc->model_table.models[i][0] = g4_1234(buffer);
                 loc->model_table.shapes[i] = g1(buffer);
                 loc->model_table.lengths[i] = 1;
             }
@@ -1328,7 +1327,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             assert(loc->model_table.lengths);
             loc->model_table.lengths[0] = count;
             for( int i = 0; i < count; i++ )
-                loc->model_table.models[0][i] = g4(buffer);
+                loc->model_table.models[0][i] = g4_1234(buffer);
             loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS_FLAT, true);
             break;
         }
@@ -1392,7 +1391,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             LOC_STATE(WALL_WIDTH);
             break;
         case 29:
-            loc->ambient = g1b(buffer);
+            loc->ambient = g1s(buffer);
             LOC_STATE(AMBIENT);
             break;
         case 30:
@@ -1414,7 +1413,7 @@ RSCache_Dat2ConfigLocDecodeOp(
              * multiplier used to be 25 unconditionally, which made every dat1
              * loc five times as attenuated as the reference. */
             loc->contrast =
-                g1b(buffer) * ((flags & RSCACHE_CONFIG_LOC_DECODE_DAT) ? 5 : 25);
+                g1s(buffer) * ((flags & RSCACHE_CONFIG_LOC_DECODE_DAT) ? 5 : 25);
             LOC_STATE(CONTRAST);
             break;
         case 40:
@@ -1433,8 +1432,8 @@ RSCache_Dat2ConfigLocDecodeOp(
                 assert(loc->recolors_to);
                 for( int i = 0; i < count; i++ )
                 {
-                    loc->recolors_from[i] = g2(buffer);
-                    loc->recolors_to[i] = g2(buffer);
+                    loc->recolors_from[i] = g2_12(buffer);
+                    loc->recolors_to[i] = g2_12(buffer);
                 }
             }
             LOC_STATE(RECOLOURS);
@@ -1456,8 +1455,8 @@ RSCache_Dat2ConfigLocDecodeOp(
                 assert(loc->retextures_to);
                 for( int i = 0; i < count; i++ )
                 {
-                    loc->retextures_from[i] = g2(buffer);
-                    loc->retextures_to[i] = g2(buffer);
+                    loc->retextures_from[i] = g2_12(buffer);
+                    loc->retextures_to[i] = g2_12(buffer);
                 }
             }
             LOC_STATE(RETEXTURES);
@@ -1477,14 +1476,14 @@ RSCache_Dat2ConfigLocDecodeOp(
         }
         case 44:
         case 45:
-            g2(buffer); // Skip unsigned short
+            g2_12(buffer); // Skip unsigned short
             break;
         case 60:
-            loc->map_function_id = g2(buffer);
+            loc->map_function_id = g2_12(buffer);
             LOC_STATE(MAP_FUNCTION);
             break;
         case 61:
-            loc->category = g2(buffer);
+            loc->category = g2_12(buffer);
             LOC_STATE(CATEGORY);
             break;
         case 62:
@@ -1496,20 +1495,20 @@ RSCache_Dat2ConfigLocDecodeOp(
             LOC_STATE(NO_SHADOW);
             break;
         case 65:
-            loc->resize_x = g2(buffer);
+            loc->resize_x = g2_12(buffer);
             LOC_STATE(RESIZE_X);
             break;
         case 66:
-            loc->resize_height = g2(buffer);
+            loc->resize_height = g2_12(buffer);
             LOC_STATE(RESIZE_HEIGHT);
             break;
         case 67:
-            loc->resize_z = g2(buffer);
+            loc->resize_z = g2_12(buffer);
             LOC_STATE(RESIZE_Z);
             break;
         case 68:
             // Client-TS from LostCity call this mapScene
-            loc->map_scene_id = g2(buffer);
+            loc->map_scene_id = g2_12(buffer);
             LOC_STATE(MAP_SCENE);
             break;
         case 69:
@@ -1517,15 +1516,15 @@ RSCache_Dat2ConfigLocDecodeOp(
             LOC_STATE(FORCE_APPROACH);
             break;
         case 70:
-            loc->offset_x = g2b(buffer);
+            loc->offset_x = g2s_12(buffer);
             LOC_STATE(OFFSET_X);
             break;
         case 71:
-            loc->offset_y = g2b(buffer);
+            loc->offset_y = g2s_12(buffer);
             LOC_STATE(OFFSET_Y);
             break;
         case 72:
-            loc->offset_z = g2b(buffer);
+            loc->offset_z = g2s_12(buffer);
             LOC_STATE(OFFSET_Z);
             break;
         case 73:
@@ -1550,13 +1549,13 @@ RSCache_Dat2ConfigLocDecodeOp(
             if( multi24 && !(flags & RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24) )
                 break;
             bool with_default = opcode == 92 || opcode == 98;
-            loc->transform_varbit = g2(buffer);
+            loc->transform_varbit = g2_12(buffer);
             if( loc->transform_varbit == 65535 )
             {
                 loc->transform_varbit = -1;
             }
 
-            loc->transform_varp = g2(buffer);
+            loc->transform_varp = g2_12(buffer);
             if( loc->transform_varp == 65535 )
             {
                 loc->transform_varp = -1;
@@ -1565,7 +1564,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             int var3 = -1;
             if( with_default )
             {
-                var3 = multi24 ? g3(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+                var3 = multi24 ? g3_123(buffer) : LOC_READ_MODEL_ID(buffer, flags);
                 if( var3 == (multi24 ? 0xffffff : 65535) )
                 {
                     var3 = -1;
@@ -1580,7 +1579,7 @@ RSCache_Dat2ConfigLocDecodeOp(
 
             for( int i = 0; i <= count; i++ )
             {
-                int transform = multi24 ? g3(buffer) : LOC_READ_MODEL_ID(buffer, flags);
+                int transform = multi24 ? g3_123(buffer) : LOC_READ_MODEL_ID(buffer, flags);
                 if( transform == (multi24 ? 0xffffff : 65535) )
                 {
                     transform = -1;
@@ -1610,7 +1609,7 @@ RSCache_Dat2ConfigLocDecodeOp(
          */
         case 78:
         {
-            loc->ambient_sound_id = g2(buffer);
+            loc->ambient_sound_id = g2_12(buffer);
             loc->ambient_sound_distance = g1(buffer);
             if( !(flags &
                   (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2)) )
@@ -1620,8 +1619,8 @@ RSCache_Dat2ConfigLocDecodeOp(
         }
         case 79:
         {
-            loc->ambient_sound_ticks_min = g2(buffer);
-            loc->ambient_sound_ticks_max = g2(buffer);
+            loc->ambient_sound_ticks_min = g2_12(buffer);
+            loc->ambient_sound_ticks_max = g2_12(buffer);
             loc->ambient_sound_distance = g1(buffer);
             if( !(flags &
                   (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2)) )
@@ -1636,7 +1635,7 @@ RSCache_Dat2ConfigLocDecodeOp(
                 assert(loc->ambient_sound_ids);
                 for( int i = 0; i < count; i++ )
                 {
-                    loc->ambient_sound_ids[i] = g2(buffer);
+                    loc->ambient_sound_ids[i] = g2_12(buffer);
                 }
             }
             LOC_STATE(SOUND_RANDOM);
@@ -1656,7 +1655,7 @@ RSCache_Dat2ConfigLocDecodeOp(
              * and reads nothing otherwise). Its map function is opcode 60 or 107. */
             if( !(flags & RSCACHE_CONFIG_LOC_DECODE_RS2) )
             {
-                loc->map_function_id = g2(buffer);
+                loc->map_function_id = g2_12(buffer);
                 LOC_STATE(MAP_FUNCTION);
             }
             break;
@@ -1703,15 +1702,15 @@ RSCache_Dat2ConfigLocDecodeOp(
             if( flags & RSCACHE_CONFIG_LOC_DECODE_OSRS_220 )
             {
                 loc->sound_fade_in_curve = g1(buffer);
-                loc->sound_fade_in_duration = g2(buffer);
+                loc->sound_fade_in_duration = g2_12(buffer);
                 loc->sound_fade_out_curve = g1(buffer);
-                loc->sound_fade_out_duration = g2(buffer);
+                loc->sound_fade_out_duration = g2_12(buffer);
                 LOC_STATE(SOUND_FADE);
             }
             else
             {
                 loc->contour_ground_type = 3;
-                loc->contour_ground_param = g2b(buffer);
+                loc->contour_ground_param = g2s_12(buffer);
                 loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_3);
             }
             break;
@@ -1739,7 +1738,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             {
                 loc->contour_ground_type = 5;
                 if( !(flags & RSCACHE_CONFIG_LOC_DECODE_RS2_530) )
-                    loc->contour_ground_param = g2b(buffer);
+                    loc->contour_ground_param = g2s_12(buffer);
                 loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_5);
             }
             break;
@@ -1765,7 +1764,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             if( opcode == 99 )
             {
                 g1(buffer);
-                g2(buffer);
+                g2_12(buffer);
             }
             else if( opcode == 104 || opcode == 178 )
             {
@@ -1773,22 +1772,22 @@ RSCache_Dat2ConfigLocDecodeOp(
             }
             else if( opcode == 163 )
             {
-                g1b(buffer);
-                g1b(buffer);
-                g1b(buffer);
-                g1b(buffer);
+                g1s(buffer);
+                g1s(buffer);
+                g1s(buffer);
+                g1s(buffer);
             }
             else if( opcode == 167 || opcode == 173 )
             {
-                g2(buffer);
+                g2_12(buffer);
                 if( opcode == 173 )
                 {
-                    g2(buffer);
+                    g2_12(buffer);
                 }
             }
             else if( opcode == 170 || opcode == 171 )
             {
-                gushortsmart(buffer);
+                gsmart1or2(buffer);
             }
             else if( opcode == 190 || opcode == 191 )
             {
@@ -1809,7 +1808,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             {
                 /* RS2 / pre-237: skip payload (g1 + g2). */
                 g1(buffer);
-                g2(buffer);
+                g2_12(buffer);
             }
             break;
         case 101:
@@ -1831,7 +1830,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             }
             else
             {
-                loc->map_scene_id = g2(buffer);
+                loc->map_scene_id = g2_12(buffer);
                 LOC_STATE(MAP_SCENE);
             }
             break;
@@ -1859,7 +1858,7 @@ RSCache_Dat2ConfigLocDecodeOp(
             break;
         }
         case 107:
-            loc->map_function_id = g2(buffer);
+            loc->map_function_id = g2_12(buffer);
             LOC_STATE(MAP_FUNCTION);
             break;
         case 150:
@@ -1881,14 +1880,14 @@ RSCache_Dat2ConfigLocDecodeOp(
                 assert(loc->campaign_ids);
                 for( int i = 0; i < count; i++ )
                 {
-                    loc->campaign_ids[i] = g2(buffer);
+                    loc->campaign_ids[i] = g2_12(buffer);
                 }
             }
             LOC_STATE(CAMPAIGNS);
             break;
         }
         case 249:
-            RSCache_BufferReadParams(buffer, &loc->params);
+            RSCache_BufferGparams(buffer, &loc->params);
             LOC_STATE(PARAMS);
             break;
         default:

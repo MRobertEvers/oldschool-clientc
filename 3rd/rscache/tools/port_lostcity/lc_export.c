@@ -485,7 +485,8 @@ lc_export_model(
         return -1;
     }
 
-    struct RSCache_Model* model = RSCache_ModelNewDecode(bytes.data, bytes.size);
+    struct RSCache_Model* model =
+        RSCache_ModelNewDecodeProfile(&ctx->src->profile, bytes.data, bytes.size);
     tool_bytes_free(&bytes);
     if( !model )
     {

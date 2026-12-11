@@ -75,28 +75,28 @@ RSCache_Dat1ConfigObjDecodeOp(
     switch( opcode )
     {
     case 1:
-        obj->model = g2(buffer);
+        obj->model = g2_12(buffer);
         break;
     case 2:
         RSCACHE_FREE(obj->name);
-        obj->name = gstringnewline(buffer);
+        obj->name = gstrnl(buffer);
         break;
     case 3:
         RSCACHE_FREE(obj->desc);
-        obj->desc = gstringnewline(buffer);
+        obj->desc = gstrnl(buffer);
         break;
     case 4:
-        obj->zoom2d = g2(buffer);
+        obj->zoom2d = g2_12(buffer);
         break;
     case 5:
-        obj->xan2d = g2(buffer);
+        obj->xan2d = g2_12(buffer);
         break;
     case 6:
-        obj->yan2d = g2(buffer);
+        obj->yan2d = g2_12(buffer);
         break;
     case 7:
     {
-        obj->xof2d = g2b(buffer);
+        obj->xof2d = g2s_12(buffer);
         if( obj->xof2d > 32767 )
         {
             obj->xof2d -= 65536;
@@ -105,7 +105,7 @@ RSCache_Dat1ConfigObjDecodeOp(
     }
     case 8:
     {
-        obj->yof2d = g2b(buffer);
+        obj->yof2d = g2s_12(buffer);
         if( obj->yof2d > 32767 )
         {
             obj->yof2d -= 65536;
@@ -116,34 +116,34 @@ RSCache_Dat1ConfigObjDecodeOp(
         obj->code9 = true;
         break;
     case 10:
-        obj->code10 = g2(buffer);
+        obj->code10 = g2_12(buffer);
         break;
     case 11:
         obj->stackable = true;
         break;
     case 12:
-        obj->cost = g4(buffer);
+        obj->cost = g4_1234(buffer);
         break;
     case 16:
         obj->members = true;
         break;
     case 23:
-        obj->manwear = g2(buffer);
-        obj->manwearOffsetY = g1b(buffer);
+        obj->manwear = g2_12(buffer);
+        obj->manwearOffsetY = g1s(buffer);
         break;
     case 24:
-        obj->manwear2 = g2(buffer);
+        obj->manwear2 = g2_12(buffer);
         break;
     case 25:
-        obj->womanwear = g2(buffer);
-        obj->womanwearOffsetY = g1b(buffer);
+        obj->womanwear = g2_12(buffer);
+        obj->womanwearOffsetY = g1s(buffer);
         break;
     case 26:
-        obj->womanwear2 = g2(buffer);
+        obj->womanwear2 = g2_12(buffer);
         break;
     case 30 ... 34:
     {
-        char* action = gstringnewline(buffer);
+        char* action = gstrnl(buffer);
         if( action != NULL )
         {
             // Check if action is "hidden" (case-insensitive)
@@ -187,7 +187,7 @@ RSCache_Dat1ConfigObjDecodeOp(
     case 35 ... 39:
     {
         RSCACHE_FREE(obj->iop[opcode - 35]);
-        obj->iop[opcode - 35] = gstringnewline(buffer);
+        obj->iop[opcode - 35] = gstrnl(buffer);
         break;
     }
     case 40:
@@ -198,37 +198,37 @@ RSCache_Dat1ConfigObjDecodeOp(
         obj->recol_count = count;
         for( int i = 0; i < count; i++ )
         {
-            obj->recol_s[i] = g2(buffer);
-            obj->recol_d[i] = g2(buffer);
+            obj->recol_s[i] = g2_12(buffer);
+            obj->recol_d[i] = g2_12(buffer);
         }
         break;
     }
     case 78:
-        obj->manwear3 = g2(buffer);
+        obj->manwear3 = g2_12(buffer);
         break;
     case 79:
-        obj->womanwear3 = g2(buffer);
+        obj->womanwear3 = g2_12(buffer);
         break;
     case 90:
-        obj->manhead = g2(buffer);
+        obj->manhead = g2_12(buffer);
         break;
     case 91:
-        obj->womanhead = g2(buffer);
+        obj->womanhead = g2_12(buffer);
         break;
     case 92:
-        obj->manhead2 = g2(buffer);
+        obj->manhead2 = g2_12(buffer);
         break;
     case 93:
-        obj->womanhead2 = g2(buffer);
+        obj->womanhead2 = g2_12(buffer);
         break;
     case 95:
-        obj->zan2d = g2(buffer);
+        obj->zan2d = g2_12(buffer);
         break;
     case 97:
-        obj->certlink = g2(buffer);
+        obj->certlink = g2_12(buffer);
         break;
     case 98:
-        obj->certtemplate = g2(buffer);
+        obj->certtemplate = g2_12(buffer);
         break;
     case 100 ... 109:
     {
@@ -240,24 +240,24 @@ RSCache_Dat1ConfigObjDecodeOp(
             memset(obj->countobj, 0, 10 * sizeof(int));
             memset(obj->countco, 0, 10 * sizeof(int));
         }
-        obj->countobj[opcode - 100] = g2(buffer);
-        obj->countco[opcode - 100] = g2(buffer);
+        obj->countobj[opcode - 100] = g2_12(buffer);
+        obj->countco[opcode - 100] = g2_12(buffer);
         break;
     }
     case 110:
-        obj->resizex = g2(buffer);
+        obj->resizex = g2_12(buffer);
         break;
     case 111:
-        obj->resizey = g2(buffer);
+        obj->resizey = g2_12(buffer);
         break;
     case 112:
-        obj->resizez = g2(buffer);
+        obj->resizez = g2_12(buffer);
         break;
     case 113:
-        obj->ambient = g1b(buffer);
+        obj->ambient = g1s(buffer);
         break;
     case 114:
-        obj->contrast = g1b(buffer) * 5;
+        obj->contrast = g1s(buffer) * 5;
         break;
     default:
         return false;
@@ -429,28 +429,28 @@ RSCache_Dat1ConfigObjEncode(
         switch( opcode )
         {
         case 1:
-            p2(&buffer, obj->model);
+            p2_12(&buffer, obj->model);
             break;
         case 2:
-            pjstr(&buffer, obj->name ? obj->name : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+            pstrnl(&buffer, obj->name ? obj->name : "");
             break;
         case 3:
-            pjstr(&buffer, obj->desc ? obj->desc : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+            pstrnl(&buffer, obj->desc ? obj->desc : "");
             break;
         case 4:
-            p2(&buffer, obj->zoom2d);
+            p2_12(&buffer, obj->zoom2d);
             break;
         case 5:
-            p2(&buffer, obj->xan2d);
+            p2_12(&buffer, obj->xan2d);
             break;
         case 6:
-            p2(&buffer, obj->yan2d);
+            p2_12(&buffer, obj->yan2d);
             break;
         case 7:
-            p2b(&buffer, obj->xof2d);
+            p2s_12(&buffer, obj->xof2d);
             break;
         case 8:
-            p2b(&buffer, obj->yof2d);
+            p2s_12(&buffer, obj->yof2d);
             break;
         case 9:
         case 11:
@@ -458,24 +458,24 @@ RSCache_Dat1ConfigObjEncode(
             /* Bare flags: the opcode byte is the whole payload. */
             break;
         case 10:
-            p2(&buffer, obj->code10);
+            p2_12(&buffer, obj->code10);
             break;
         case 12:
-            p4(&buffer, obj->cost);
+            p4_1234(&buffer, obj->cost);
             break;
         case 23:
-            p2(&buffer, obj->manwear);
-            p1b(&buffer, obj->manwearOffsetY);
+            p2_12(&buffer, obj->manwear);
+            p1s(&buffer, obj->manwearOffsetY);
             break;
         case 24:
-            p2(&buffer, obj->manwear2);
+            p2_12(&buffer, obj->manwear2);
             break;
         case 25:
-            p2(&buffer, obj->womanwear);
-            p1b(&buffer, obj->womanwearOffsetY);
+            p2_12(&buffer, obj->womanwear);
+            p1s(&buffer, obj->womanwearOffsetY);
             break;
         case 26:
-            p2(&buffer, obj->womanwear2);
+            p2_12(&buffer, obj->womanwear2);
             break;
         case 40:
         {
@@ -484,71 +484,71 @@ RSCache_Dat1ConfigObjEncode(
             p1(&buffer, obj->recol_count);
             for( rec = 0; rec < obj->recol_count; rec++ )
             {
-                p2(&buffer, obj->recol_s[rec]);
-                p2(&buffer, obj->recol_d[rec]);
+                p2_12(&buffer, obj->recol_s[rec]);
+                p2_12(&buffer, obj->recol_d[rec]);
             }
             break;
         }
         case 78:
-            p2(&buffer, obj->manwear3);
+            p2_12(&buffer, obj->manwear3);
             break;
         case 79:
-            p2(&buffer, obj->womanwear3);
+            p2_12(&buffer, obj->womanwear3);
             break;
         case 90:
-            p2(&buffer, obj->manhead);
+            p2_12(&buffer, obj->manhead);
             break;
         case 91:
-            p2(&buffer, obj->womanhead);
+            p2_12(&buffer, obj->womanhead);
             break;
         case 92:
-            p2(&buffer, obj->manhead2);
+            p2_12(&buffer, obj->manhead2);
             break;
         case 93:
-            p2(&buffer, obj->womanhead2);
+            p2_12(&buffer, obj->womanhead2);
             break;
         case 95:
-            p2(&buffer, obj->zan2d);
+            p2_12(&buffer, obj->zan2d);
             break;
         case 97:
-            p2(&buffer, obj->certlink);
+            p2_12(&buffer, obj->certlink);
             break;
         case 98:
-            p2(&buffer, obj->certtemplate);
+            p2_12(&buffer, obj->certtemplate);
             break;
         case 110:
-            p2(&buffer, obj->resizex);
+            p2_12(&buffer, obj->resizex);
             break;
         case 111:
-            p2(&buffer, obj->resizey);
+            p2_12(&buffer, obj->resizey);
             break;
         case 112:
-            p2(&buffer, obj->resizez);
+            p2_12(&buffer, obj->resizez);
             break;
         case 113:
-            p1b(&buffer, obj->ambient);
+            p1s(&buffer, obj->ambient);
             break;
         case 114:
             /* The decoder multiplies by five, so the wire value is the fifth. */
-            p1b(&buffer, obj->contrast / 5);
+            p1s(&buffer, obj->contrast / 5);
             break;
         default:
             if( opcode >= 30 && opcode < 35 )
             {
                 const char* act = obj->op[opcode - 30];
 
-                pjstr(&buffer, act ? act : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+                pstrnl(&buffer, act ? act : "");
             }
             else if( opcode >= 35 && opcode < 40 )
             {
                 const char* act = obj->iop[opcode - 35];
 
-                pjstr(&buffer, act ? act : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+                pstrnl(&buffer, act ? act : "");
             }
             else if( opcode >= 100 && opcode < 110 )
             {
-                p2(&buffer, obj->countobj[opcode - 100]);
-                p2(&buffer, obj->countco[opcode - 100]);
+                p2_12(&buffer, obj->countobj[opcode - 100]);
+                p2_12(&buffer, obj->countco[opcode - 100]);
             }
             else
             {

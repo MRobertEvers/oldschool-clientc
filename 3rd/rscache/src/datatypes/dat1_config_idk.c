@@ -14,16 +14,16 @@
 //     this.models = new Int32Array(count);
 
 //     for (let i: number = 0; i < count; i++) {
-//         this.models[i] = dat.g2();
+//         this.models[i] = dat.g2_12();
 //     }
 // } else if (code === 3) {
 //     this.disable = true;
 // } else if (code >= 40 && code < 50) {
-//     this.recol_s[code - 40] = dat.g2();
+//     this.recol_s[code - 40] = dat.g2_12();
 // } else if (code >= 50 && code < 60) {
-//     this.recol_d[code - 50] = dat.g2();
+//     this.recol_d[code - 50] = dat.g2_12();
 // } else if (code >= 60 && code < 70) {
-//     this.heads[code - 60] = dat.g2();
+//     this.heads[code - 60] = dat.g2_12();
 // } else {
 //     console.log('Error unrecognised config code: ', code);
 // }
@@ -54,20 +54,20 @@ RSCache_Dat1ConfigIdkDecodeOp(
         memset(idk->models, 0, idk->models_count * sizeof(int));
         for( int i = 0; i < idk->models_count; i++ )
         {
-            idk->models[i] = g2(buffer);
+            idk->models[i] = g2_12(buffer);
         }
         break;
     case 3:
         idk->disable = true;
         break;
     case 40 ... 49:
-        idk->recol_s[opcode - 40] = g2(buffer);
+        idk->recol_s[opcode - 40] = g2_12(buffer);
         break;
     case 50 ... 59:
-        idk->recol_d[opcode - 50] = g2(buffer);
+        idk->recol_d[opcode - 50] = g2_12(buffer);
         break;
     case 60 ... 69:
-        idk->heads[opcode - 60] = g2(buffer);
+        idk->heads[opcode - 60] = g2_12(buffer);
         break;
     default:
         return false;
@@ -135,7 +135,7 @@ RSCache_Dat1ConfigIdkListNewDecode(
         (uint8_t*)(jagfile_idkdat_data),
         (uint32_t)(jagfile_idkdat_data_size));
 
-    int idk_count = g2(&buffer);
+    int idk_count = g2_12(&buffer);
     idk_list->idks = RSCACHE_MALLOC(idk_count * sizeof(struct RSCache_Dat1ConfigIdk*));
     memset(idk_list->idks, 0, idk_count * sizeof(struct RSCache_Dat1ConfigIdk*));
 
@@ -221,7 +221,7 @@ RSCache_Dat1ConfigIdkEncode(
 
             p1(&buffer, idk->models_count);
             for( m = 0; m < idk->models_count; m++ )
-                p2(&buffer, idk->models[m]);
+                p2_12(&buffer, idk->models[m]);
         }
         else if( opcode == 3 )
         {
@@ -229,15 +229,15 @@ RSCache_Dat1ConfigIdkEncode(
         }
         else if( opcode >= 40 && opcode < 50 )
         {
-            p2(&buffer, idk->recol_s[opcode - 40]);
+            p2_12(&buffer, idk->recol_s[opcode - 40]);
         }
         else if( opcode >= 50 && opcode < 60 )
         {
-            p2(&buffer, idk->recol_d[opcode - 50]);
+            p2_12(&buffer, idk->recol_d[opcode - 50]);
         }
         else if( opcode >= 60 && opcode < 70 )
         {
-            p2(&buffer, idk->heads[opcode - 60]);
+            p2_12(&buffer, idk->heads[opcode - 60]);
         }
         else
         {

@@ -257,7 +257,7 @@ decode_frame_sound_v1(
     struct RSCache_Buffer* buffer)
 {
     // Old format: 24-bit int with packed fields
-    int bits = g3(buffer);
+    int bits = g3_123(buffer);
     sound->location = bits & 15;
     sound->id = bits >> 8;
     sound->loops = (bits >> 4) & 7;
@@ -271,7 +271,7 @@ decode_frame_sound_v2(
     struct RSCache_Buffer* buffer)
 {
     // New format: separate fields
-    sound->id = g2(buffer);
+    sound->id = g2_12(buffer);
     sound->loops = g1(buffer);
     sound->location = g1(buffer);
     sound->retain = g1(buffer);
@@ -284,7 +284,7 @@ decode_frame_sound_v3(
     struct RSCache_Buffer* buffer)
 {
     // New format: frame sounds with weights
-    sound->id = g2(buffer);
+    sound->id = g2_12(buffer);
     sound->weight = g1(buffer);
     sound->loops = g1(buffer);
     sound->location = g1(buffer);
@@ -346,10 +346,10 @@ handle_frame_sounds_framed(
     struct RSCache_Buffer* buffer,
     void (*record)(struct RSCache_Dat2ConfigFrameSound*, struct RSCache_Buffer*))
 {
-    int count = g2(buffer);
+    int count = g2_12(buffer);
     for( int i = 0; i < count; ++i )
     {
-        int frame = g2(buffer);
+        int frame = g2_12(buffer);
         struct RSCache_Dat2ConfigFrameSound sound = { 0 };
         record(&sound, buffer);
         if( sound.id >= 1 && sound.loops >= 1 && sound.location >= 0 && sound.retain >= 0 )
@@ -362,10 +362,10 @@ handle_frame_sounds_226_plus(
     struct RSCache_Dat2ConfigSequence* def,
     struct RSCache_Buffer* buffer)
 {
-    int var3 = g2(buffer);
+    int var3 = g2_12(buffer);
     for( int var4 = 0; var4 < var3; ++var4 )
     {
-        int frame = g2(buffer);
+        int frame = g2_12(buffer);
         struct RSCache_Dat2ConfigFrameSound sound = { 0 };
         decode_frame_sound_v3(&sound, buffer);
         if( sound.id >= 1 && sound.loops >= 1 && sound.location >= 0 && sound.retain >= 0 )
@@ -402,21 +402,21 @@ decode_sequence_rs2(
         {
         case 1:
         {
-            int count = g2(buffer);
+            int count = g2_12(buffer);
             def->frame_count = count;
             def->frame_lengths = RSCACHE_CALLOC((size_t)count, sizeof(int));
             def->frame_ids = RSCACHE_CALLOC((size_t)count, sizeof(int));
             for( int i = 0; i < count; i++ )
-                def->frame_lengths[i] = g2(buffer);
+                def->frame_lengths[i] = g2_12(buffer);
             for( int i = 0; i < count; i++ )
-                def->frame_ids[i] = g2(buffer);
+                def->frame_ids[i] = g2_12(buffer);
             for( int i = 0; i < count; i++ )
-                def->frame_ids[i] += g2(buffer) << 16;
+                def->frame_ids[i] += g2_12(buffer) << 16;
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAMES);
             break;
         }
         case 2:
-            def->frame_step = g2(buffer);
+            def->frame_step = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP);
             break;
         case 3:
@@ -438,11 +438,11 @@ decode_sequence_rs2(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FORCED_PRIORITY);
             break;
         case 6:
-            def->left_hand_item = g2(buffer);
+            def->left_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_LEFT_HAND);
             break;
         case 7:
-            def->right_hand_item = g2(buffer);
+            def->right_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_RIGHT_HAND);
             break;
         case 8:
@@ -467,15 +467,15 @@ decode_sequence_rs2(
             def->chat_frame_id_count = count;
             def->chat_frame_ids = RSCACHE_CALLOC((size_t)count, sizeof(int));
             for( int i = 0; i < count; i++ )
-                def->chat_frame_ids[i] = g2(buffer);
+                def->chat_frame_ids[i] = g2_12(buffer);
             for( int i = 0; i < count; i++ )
-                def->chat_frame_ids[i] += g2(buffer) << 16;
+                def->chat_frame_ids[i] += g2_12(buffer) << 16;
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_CHAT_FRAMES);
             break;
         }
         case 13:
         {
-            int frame_count = g2(buffer);
+            int frame_count = g2_12(buffer);
             for( int frame = 0; frame < frame_count; frame++ )
             {
                 int sound_count = g1(buffer);
@@ -501,7 +501,7 @@ decode_sequence_rs2(
                 for( int i = 1; i < sound_count; i++ )
                 {
                     struct RSCache_Dat2ConfigFrameSound alternative = sound;
-                    alternative.id = g2(buffer);
+                    alternative.id = g2_12(buffer);
                     if( alternative.id >= 1 && alternative.loops >= 1 )
                         add_frame_sound(&def->frame_sounds, frame, alternative);
                 }
@@ -545,8 +545,8 @@ decode_sequence_rs2(
                 goto unknown_opcode;
             /* Per-sound random playback-rate bounds. */
             (void)g1(buffer);
-            (void)g2(buffer);
-            (void)g2(buffer);
+            (void)g2_12(buffer);
+            (void)g2_12(buffer);
             break;
         case 249:
         {
@@ -556,14 +556,14 @@ decode_sequence_rs2(
             for( int i = 0; i < count; i++ )
             {
                 bool string_value = g1(buffer) == 1;
-                (void)g3(buffer);
+                (void)g3_123(buffer);
                 if( string_value )
                 {
-                    char* value = gcstring(buffer);
+                    char* value = gjstr(buffer);
                     RSCACHE_FREE(value);
                 }
                 else
-                    (void)g4(buffer);
+                    (void)g4_1234(buffer);
             }
             break;
         }
@@ -603,7 +603,7 @@ decode_sequence_v1(
         {
         case 1:
         {
-            int var3 = g2(buffer);
+            int var3 = g2_12(buffer);
             def->frame_count = var3;
             def->frame_lengths = RSCACHE_MALLOC(var3 * sizeof(int));
             def->frame_ids = RSCACHE_MALLOC(var3 * sizeof(int));
@@ -612,21 +612,21 @@ decode_sequence_v1(
 
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_lengths[var4] = g2(buffer);
+                def->frame_lengths[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] = g2(buffer);
+                def->frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] += g2(buffer) << 16;
+                def->frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAMES);
             break;
         }
         case 2:
-            def->frame_step = g2(buffer);
+            def->frame_step = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP);
             break;
         case 3:
@@ -651,11 +651,11 @@ decode_sequence_v1(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FORCED_PRIORITY);
             break;
         case 6:
-            def->left_hand_item = g2(buffer);
+            def->left_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_LEFT_HAND);
             break;
         case 7:
-            def->right_hand_item = g2(buffer);
+            def->right_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_RIGHT_HAND);
             break;
         case 8:
@@ -682,11 +682,11 @@ decode_sequence_v1(
             memset(def->chat_frame_ids, 0, var3 * sizeof(int));
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] = g2(buffer);
+                def->chat_frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] += g2(buffer) << 16;
+                def->chat_frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_CHAT_FRAMES);
             break;
@@ -696,7 +696,7 @@ decode_sequence_v1(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS);
             break;
         case 14:
-            def->anim_maya_id = g4(buffer);
+            def->anim_maya_id = g4_1234(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_ID);
             break;
         case 15:
@@ -705,8 +705,8 @@ decode_sequence_v1(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS);
             break;
         case 16:
-            def->anim_maya_start = g2(buffer);
-            def->anim_maya_end = g2(buffer);
+            def->anim_maya_start = g2_12(buffer);
+            def->anim_maya_end = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_RANGE);
             break;
         case 17:
@@ -721,7 +721,7 @@ decode_sequence_v1(
             break;
         }
         case 18:
-            def->debug_name = gcstring(buffer);
+            def->debug_name = gjstr(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_DEBUG_NAME);
             break;
         case 19:
@@ -759,7 +759,7 @@ decode_sequence_v2(
         {
         case 1:
         {
-            int var3 = g2(buffer);
+            int var3 = g2_12(buffer);
             def->frame_count = var3;
             def->frame_lengths = RSCACHE_MALLOC(var3 * sizeof(int));
             def->frame_ids = RSCACHE_MALLOC(var3 * sizeof(int));
@@ -768,21 +768,21 @@ decode_sequence_v2(
 
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_lengths[var4] = g2(buffer);
+                def->frame_lengths[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] = g2(buffer);
+                def->frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] += g2(buffer) << 16;
+                def->frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAMES);
             break;
         }
         case 2:
-            def->frame_step = g2(buffer);
+            def->frame_step = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP);
             break;
         case 3:
@@ -807,11 +807,11 @@ decode_sequence_v2(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FORCED_PRIORITY);
             break;
         case 6:
-            def->left_hand_item = g2(buffer);
+            def->left_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_LEFT_HAND);
             break;
         case 7:
-            def->right_hand_item = g2(buffer);
+            def->right_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_RIGHT_HAND);
             break;
         case 8:
@@ -838,11 +838,11 @@ decode_sequence_v2(
             memset(def->chat_frame_ids, 0, var3 * sizeof(int));
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] = g2(buffer);
+                def->chat_frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] += g2(buffer) << 16;
+                def->chat_frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_CHAT_FRAMES);
             break;
@@ -852,7 +852,7 @@ decode_sequence_v2(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS);
             break;
         case 14:
-            def->anim_maya_id = g4(buffer);
+            def->anim_maya_id = g4_1234(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_ID);
             break;
         case 15:
@@ -861,8 +861,8 @@ decode_sequence_v2(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS);
             break;
         case 16:
-            def->anim_maya_start = g2(buffer);
-            def->anim_maya_end = g2(buffer);
+            def->anim_maya_start = g2_12(buffer);
+            def->anim_maya_end = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_RANGE);
             break;
         case 17:
@@ -877,7 +877,7 @@ decode_sequence_v2(
             break;
         }
         case 18:
-            def->debug_name = gcstring(buffer);
+            def->debug_name = gjstr(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_DEBUG_NAME);
             break;
         case 19:
@@ -915,7 +915,7 @@ decode_sequence_v3(
         {
         case 1:
         {
-            int var3 = g2(buffer);
+            int var3 = g2_12(buffer);
             def->frame_count = var3;
             def->frame_lengths = RSCACHE_MALLOC(var3 * sizeof(int));
             def->frame_ids = RSCACHE_MALLOC(var3 * sizeof(int));
@@ -924,21 +924,21 @@ decode_sequence_v3(
 
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_lengths[var4] = g2(buffer);
+                def->frame_lengths[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] = g2(buffer);
+                def->frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->frame_ids[var4] += g2(buffer) << 16;
+                def->frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAMES);
             break;
         }
         case 2:
-            def->frame_step = g2(buffer);
+            def->frame_step = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP);
             break;
         case 3:
@@ -963,11 +963,11 @@ decode_sequence_v3(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FORCED_PRIORITY);
             break;
         case 6:
-            def->left_hand_item = g2(buffer);
+            def->left_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_LEFT_HAND);
             break;
         case 7:
-            def->right_hand_item = g2(buffer);
+            def->right_hand_item = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_RIGHT_HAND);
             break;
         case 8:
@@ -994,17 +994,17 @@ decode_sequence_v3(
             memset(def->chat_frame_ids, 0, var3 * sizeof(int));
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] = g2(buffer);
+                def->chat_frame_ids[var4] = g2_12(buffer);
             }
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                def->chat_frame_ids[var4] += g2(buffer) << 16;
+                def->chat_frame_ids[var4] += g2_12(buffer) << 16;
             }
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_CHAT_FRAMES);
             break;
         }
         case 13:
-            def->anim_maya_id = g4(buffer);
+            def->anim_maya_id = g4_1234(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_ID);
             break;
         case 14:
@@ -1012,8 +1012,8 @@ decode_sequence_v3(
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS);
             break;
         case 15:
-            def->anim_maya_start = g2(buffer);
-            def->anim_maya_end = g2(buffer);
+            def->anim_maya_start = g2_12(buffer);
+            def->anim_maya_end = g2_12(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_MAYA_RANGE);
             break;
         case 16:
@@ -1033,7 +1033,7 @@ decode_sequence_v3(
             break;
         }
         case 18:
-            def->debug_name = gcstring(buffer);
+            def->debug_name = gjstr(buffer);
             RSCache_PresenceSet(&def->present, RSCACHE_SEQ_FIELD_DEBUG_NAME);
             break;
         case 19:
@@ -1047,8 +1047,8 @@ decode_sequence_v3(
             int var3 = g1(buffer);
             for( int var4 = 0; var4 < var3; ++var4 )
             {
-                (void)g2(buffer); /* frame */
-                (void)g2(buffer); /* interval */
+                (void)g2_12(buffer); /* frame */
+                (void)g2_12(buffer); /* interval */
             }
             break;
         }
@@ -1140,20 +1140,20 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_FRAMES) )
     {
         p1(&buffer, 1);
-        p2(&buffer, def->frame_count);
+        p2_12(&buffer, def->frame_count);
         for( int i = 0; i < def->frame_count; i++ )
-            p2(&buffer, def->frame_lengths[i]);
+            p2_12(&buffer, def->frame_lengths[i]);
         /* Frame ids are split: low 16 bits for every frame, then the high 16. */
         for( int i = 0; i < def->frame_count; i++ )
-            p2(&buffer, def->frame_ids[i] & 0xFFFF);
+            p2_12(&buffer, def->frame_ids[i] & 0xFFFF);
         for( int i = 0; i < def->frame_count; i++ )
-            p2(&buffer, (def->frame_ids[i] >> 16) & 0xFFFF);
+            p2_12(&buffer, (def->frame_ids[i] >> 16) & 0xFFFF);
     }
 
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_FRAME_STEP) )
     {
         p1(&buffer, 2);
-        p2(&buffer, def->frame_step);
+        p2_12(&buffer, def->frame_step);
     }
 
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_INTERLEAVE) )
@@ -1181,12 +1181,12 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_LEFT_HAND) )
     {
         p1(&buffer, 6);
-        p2(&buffer, def->left_hand_item);
+        p2_12(&buffer, def->left_hand_item);
     }
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_RIGHT_HAND) )
     {
         p1(&buffer, 7);
-        p2(&buffer, def->right_hand_item);
+        p2_12(&buffer, def->right_hand_item);
     }
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_MAX_LOOPS) )
     {
@@ -1215,15 +1215,15 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
         p1(&buffer, def->chat_frame_id_count);
         /* Split low/high halves, exactly as opcode 1 does for frame ids. */
         for( int i = 0; i < def->chat_frame_id_count; i++ )
-            p2(&buffer, def->chat_frame_ids[i] & 0xFFFF);
+            p2_12(&buffer, def->chat_frame_ids[i] & 0xFFFF);
         for( int i = 0; i < def->chat_frame_id_count; i++ )
-            p2(&buffer, (def->chat_frame_ids[i] >> 16) & 0xFFFF);
+            p2_12(&buffer, (def->chat_frame_ids[i] >> 16) & 0xFFFF);
     }
 
     if( !is_rs2_sequence && RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_MAYA_ID) )
     {
         p1(&buffer, opcode_maya_id);
-        p4(&buffer, def->anim_maya_id);
+        p4_1234(&buffer, def->anim_maya_id);
     }
 
     if( RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_FRAME_SOUNDS) )
@@ -1239,7 +1239,7 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
              * the first -- writing one would re-drop what the decoder keeps. */
             int highest = frame_sound_highest_frame(&def->frame_sounds);
             int count = highest + 1;
-            p2(&buffer, count);
+            p2_12(&buffer, count);
             for( int frame = 0; frame < count; frame++ )
             {
                 int written = 0;
@@ -1251,11 +1251,11 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
                         continue;
                     sound = &def->frame_sounds.sounds[i];
                     if( written == 0 )
-                        p3(&buffer,
+                        p3_123(&buffer,
                            (sound->id << 8) | ((sound->loops & 7) << 4) |
                                (sound->location & 15));
                     else
-                        p2(&buffer, sound->id);
+                        p2_12(&buffer, sound->id);
                     written++;
                 }
             }
@@ -1263,12 +1263,12 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
         else if( is_v3 )
         {
             /* v3 stores the frame explicitly, so only real entries are written. */
-            p2(&buffer, def->frame_sounds.count);
+            p2_12(&buffer, def->frame_sounds.count);
             for( int i = 0; i < def->frame_sounds.count; i++ )
             {
                 const struct RSCache_Dat2ConfigFrameSound* sound = &def->frame_sounds.sounds[i];
-                p2(&buffer, def->frame_sounds.frames[i]);
-                p2(&buffer, sound->id);
+                p2_12(&buffer, def->frame_sounds.frames[i]);
+                p2_12(&buffer, sound->id);
                 p1(&buffer, sound->weight);
                 p1(&buffer, sound->loops);
                 p1(&buffer, sound->location);
@@ -1296,11 +1296,11 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
                     int bits = sound ? ((sound->id << 8) | ((sound->loops & 7) << 4) |
                                         (sound->location & 15))
                                      : 0;
-                    p3(&buffer, bits);
+                    p3_123(&buffer, bits);
                 }
                 else
                 {
-                    p2(&buffer, sound ? sound->id : 0);
+                    p2_12(&buffer, sound ? sound->id : 0);
                     p1(&buffer, sound ? sound->loops : 0);
                     p1(&buffer, sound ? sound->location : 0);
                     p1(&buffer, sound ? sound->retain : 0);
@@ -1312,8 +1312,8 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
     if( !is_rs2_sequence && RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_MAYA_RANGE) )
     {
         p1(&buffer, opcode_maya_range);
-        p2(&buffer, def->anim_maya_start);
-        p2(&buffer, def->anim_maya_end);
+        p2_12(&buffer, def->anim_maya_start);
+        p2_12(&buffer, def->anim_maya_end);
     }
 
     /* Opcode 16 is the vertical offset only in v3; in v1/v2 that number is the maya
@@ -1321,7 +1321,7 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
     if( is_v3 && RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_VERTICAL_OFFSET) )
     {
         p1(&buffer, 16);
-        p1b(&buffer, def->vertical_offset);
+        p1s(&buffer, def->vertical_offset);
     }
 
     if( !is_rs2_sequence && RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_MAYA_MASKS) )
@@ -1346,7 +1346,7 @@ RSCache_Dat2ConfigSequenceEncodeCodec(
     if( !is_rs2_sequence && RSCache_PresenceHas(&def->present, RSCACHE_SEQ_FIELD_DEBUG_NAME) )
     {
         p1(&buffer, 18);
-        pjstr(&buffer, def->debug_name, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, def->debug_name);
     }
 
     /* Every OldSchool era's decoder reads 19, so every era writes it back. */
@@ -1536,17 +1536,17 @@ RSCache_Dat2ConfigSequenceNewDecodeProfile(
 //     this.delay = new Int16Array(this.frameCount);
 
 //     for (let i: number = 0; i < this.frameCount; i++) {
-//         this.frames[i] = dat.g2();
+//         this.frames[i] = dat.g2_12();
 
-//         this.iframes[i] = dat.g2();
+//         this.iframes[i] = dat.g2_12();
 //         if (this.iframes[i] === 65535) {
 //             this.iframes[i] = -1;
 //         }
 
-//         this.delay[i] = dat.g2();
+//         this.delay[i] = dat.g2_12();
 //     }
 // } else if (code === 2) {
-//     this.loops = dat.g2();
+//     this.loops = dat.g2_12();
 // } else if (code === 3) {
 //     const count: number = dat.g1();
 //     this.walkmerge = new Int32Array(count + 1);
@@ -1561,9 +1561,9 @@ RSCache_Dat2ConfigSequenceNewDecodeProfile(
 // } else if (code === 5) {
 //     this.priority = dat.g1();
 // } else if (code === 6) {
-//     this.replaceheldleft = dat.g2();
+//     this.replaceheldleft = dat.g2_12();
 // } else if (code === 7) {
-//     this.replaceheldright = dat.g2();
+//     this.replaceheldright = dat.g2_12();
 // } else if (code === 8) {
 //     this.maxloops = dat.g1();
 // } else if (code === 9) {
@@ -1619,21 +1619,21 @@ RSCache_Dat1ConfigSequenceDecodeInplace(
 
             for( int i = 0; i < def->frame_count; i++ )
             {
-                int frame = g2(&buffer);
+                int frame = g2_12(&buffer);
                 def->frames[i] = frame;
-                int iframe = g2(&buffer);
+                int iframe = g2_12(&buffer);
                 if( iframe == 65535 )
                 {
                     iframe = -1;
                 }
                 def->iframes[i] = iframe;
 
-                int delay = g2(&buffer);
+                int delay = g2_12(&buffer);
                 def->delay[i] = delay;
             }
             break;
         case 2:
-            def->loops = g2(&buffer);
+            def->loops = g2_12(&buffer);
             break;
         case 3:
         {
@@ -1654,10 +1654,10 @@ RSCache_Dat1ConfigSequenceDecodeInplace(
             def->priority = g1(&buffer);
             break;
         case 6:
-            def->replaceheldleft = g2(&buffer);
+            def->replaceheldleft = g2_12(&buffer);
             break;
         case 7:
-            def->replaceheldright = g2(&buffer);
+            def->replaceheldright = g2_12(&buffer);
             break;
         case 8:
             def->maxloops = g1(&buffer);

@@ -27,11 +27,11 @@ read_component_id(
     struct RSCache_Buffer* inb,
     int* layer_inout)
 {
-    int id = g2(inb);
+    int id = g2_12(inb);
     if( id == 65535 )
     {
-        *layer_inout = g2(inb);
-        id = g2(inb);
+        *layer_inout = g2_12(inb);
+        id = g2_12(inb);
     }
     return id;
 }
@@ -55,7 +55,7 @@ read_component_id(
 
 /* A newline-terminated string, in place: its bytes and length, the
  * terminator consumed. A string the data ends inside runs to the end, as
- * gstringnewline reads it. */
+ * gstrnl reads it. */
 static struct RSCache_Dat1ComponentStr
 read_str(struct RSCache_Buffer* inb)
 {
@@ -102,7 +102,7 @@ read_component_scripts(
     v->scripts = inb->data + inb->position;
     for( int i = 0; i < v->scripts_count; i++ )
     {
-        int opcodeCount = g2(inb);
+        int opcodeCount = g2_12(inb);
         inb->position += (uint32_t)opcodeCount * 2u;
     }
 }
@@ -119,8 +119,8 @@ read_component_inv_slots(
     {
         if( g1(inb) == 1 )
         {
-            v->invSlotOffsetX[i] = (int16_t)g2b(inb);
-            v->invSlotOffsetY[i] = (int16_t)g2b(inb);
+            v->invSlotOffsetX[i] = (int16_t)g2s_12(inb);
+            v->invSlotOffsetY[i] = (int16_t)g2s_12(inb);
             v->invSlotGraphic[i] = read_str_or_none(inb);
         }
     }
@@ -167,9 +167,9 @@ read_component_tail(
         int activeAnim = g1(inb);
         v->activeAnim = activeAnim == 0 ? -1 : ((activeAnim - 1) << 8) + g1(inb);
 
-        v->zoom = g2(inb);
-        v->xan = g2(inb);
-        v->yan = g2(inb);
+        v->zoom = g2_12(inb);
+        v->xan = g2_12(inb);
+        v->yan = g2_12(inb);
     }
 
     if( type == RSCACHE_DAT1_COMPONENT_TYPE_INV_TEXT )
@@ -177,9 +177,9 @@ read_component_tail(
         v->center = g1(inb) == 1;
         v->font = g1(inb);
         v->shadowed = g1(inb) == 1;
-        v->colour = g4(inb);
-        v->marginX = g2b(inb);
-        v->marginY = g2b(inb);
+        v->colour = g4_1234(inb);
+        v->marginX = g2s_12(inb);
+        v->marginY = g2s_12(inb);
         v->interactable = g1(inb) == 1;
         v->has_iop = true;
         for( int i = 0; i < RSCACHE_DAT1_COMPONENT_IOPS; i++ )
@@ -191,7 +191,7 @@ read_component_tail(
     {
         v->targetVerb = read_str(inb);
         v->targetText = read_str(inb);
-        v->targetMask = g2(inb);
+        v->targetMask = g2_12(inb);
     }
 
     if( buttonType == RSCACHE_DAT1_COMPONENT_BUTTON_TYPE_OK ||
@@ -222,18 +222,18 @@ read_component_body_v2(
 {
     v->type = g1(inb);
     v->buttonType = g1(inb);
-    v->clientCode = g2(inb);
-    v->width = g2(inb);
-    v->height = g2(inb);
+    v->clientCode = g2_12(inb);
+    v->width = g2_12(inb);
+    v->height = g2_12(inb);
     v->alpha = g1(inb);
 
     read_component_scripts(inb, v);
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
     {
-        v->scroll = g2(inb);
+        v->scroll = g2_12(inb);
         v->hide = g1(inb) == 1;
-        v->children_count = g2(inb);
+        v->children_count = g2_12(inb);
         v->children = inb->data + inb->position;
         inb->position += (uint32_t)v->children_count * 6u;
     }
@@ -270,13 +270,13 @@ read_component_body_v2(
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED || v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT ||
         v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-        v->colour = g4(inb);
+        v->colour = g4_1234(inb);
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
     {
-        v->activeColour = g4(inb);
-        v->overColour = g4(inb);
-        v->activeOverColour = g4(inb);
+        v->activeColour = g4_1234(inb);
+        v->overColour = g4_1234(inb);
+        v->activeOverColour = g4_1234(inb);
     }
 
     read_component_tail(inb, v);
@@ -290,15 +290,15 @@ read_component_body_v1(
 {
     v->type = g1(inb);
     v->buttonType = g1(inb);
-    v->clientCode = g2(inb);
-    v->width = g2(inb);
-    v->height = g2(inb);
+    v->clientCode = g2_12(inb);
+    v->width = g2_12(inb);
+    v->height = g2_12(inb);
 
     read_component_scripts(inb, v);
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_LAYER )
     {
-        v->scroll = g2(inb);
+        v->scroll = g2_12(inb);
         v->hide = g1(inb) == 1;
         v->children_count = g1(inb);
         v->children = inb->data + inb->position;
@@ -336,12 +336,12 @@ read_component_body_v1(
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_UNUSED || v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT ||
         v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
-        v->colour = g4(inb);
+        v->colour = g4_1234(inb);
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_RECT || v->type == RSCACHE_DAT1_COMPONENT_TYPE_TEXT )
     {
-        v->activeColour = g4(inb);
-        v->overColour = g4(inb);
+        v->activeColour = g4_1234(inb);
+        v->overColour = g4_1234(inb);
     }
 
     read_component_tail(inb, v);
@@ -884,7 +884,7 @@ RSCache_Dat1ConfigComponentListPeekCount(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
-    return g2(&buffer);
+    return g2_12(&buffer);
 }
 
 void

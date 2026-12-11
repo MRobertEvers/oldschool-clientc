@@ -11,7 +11,7 @@
  * Spotanim (graphical effect) config from the dat2 config group (kind 13).
  * Mirrors Runelite's SpotAnimLoader / the OSRS SpotAnimType format, whose
  * core opcodes match the dat1 SpotType.decode:
- *   1: model g2        2: animation/seq g2   3: model g4 (rev237+)
+ *   1: model g2        2: animation/seq g2   3: model g4_1234 (rev237+)
  *   4: resizeh g2      5: resizev g2      6: rotation g2
  *   7: ambient g1      8: contrast g1
  *   40..49: recolor_to_find[code-40] g2   50..59: recolor_to_replace[code-50] g2

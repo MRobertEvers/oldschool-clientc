@@ -33,15 +33,15 @@ reftable_decode_expanded(
     }
 
     if( table->format >= 6 )
-        table->version = g4(&buffer);
+        table->version = g4_1234(&buffer);
 
     table->flags = g1(&buffer);
 
     int id_count;
     if( table->format >= 7 )
-        id_count = gusmart(&buffer);
+        id_count = gsmart2or4_assert(&buffer);
     else
-        id_count = g2(&buffer);
+        id_count = g2_12(&buffer);
 
     int* ids = RSCACHE_MALLOC((id_count > 0 ? (size_t)id_count : 1u) * sizeof(int));
     assert(ids);
@@ -53,7 +53,7 @@ reftable_decode_expanded(
     int max_id = -1;
     for( int i = 0; i < id_count; i++ )
     {
-        int delta = table->format >= 7 ? gusmart(&buffer) : g2(&buffer);
+        int delta = table->format >= 7 ? gsmart2or4_assert(&buffer) : g2_12(&buffer);
         ids[i] = accumulator += delta;
         if( ids[i] > max_id )
             max_id = ids[i];
@@ -71,11 +71,11 @@ reftable_decode_expanded(
     if( (table->flags & FLAG_IDENTIFIERS) != 0 )
     {
         for( int i = 0; i < id_count; i++ )
-            RSCache_ReferenceTableSetIdentifier(table, ids[i], g4(&buffer));
+            RSCache_ReferenceTableSetIdentifier(table, ids[i], g4_1234(&buffer));
     }
 
     for( int i = 0; i < id_count; i++ )
-        table->archives[ids[i]].crc = g4(&buffer);
+        table->archives[ids[i]].crc = g4_1234(&buffer);
 
     /* Whirlpool digests sit between the CRCs and the sizes. No cache in this repo
      * sets the flag (verified across all seven), so this branch was previously
@@ -89,7 +89,7 @@ reftable_decode_expanded(
     {
         for( int i = 0; i < id_count; i++ )
         {
-            greadto(
+            gdata(
                 &buffer,
                 (char*)RSCache_ReferenceTableWhirlpoolSlot(table, ids[i]),
                 RSCACHE_REFTABLE_WHIRLPOOL_BYTES,
@@ -101,19 +101,19 @@ reftable_decode_expanded(
     {
         for( int i = 0; i < id_count; i++ )
         {
-            int compressed = g4(&buffer);
-            int uncompressed = g4(&buffer);
+            int compressed = g4_1234(&buffer);
+            int uncompressed = g4_1234(&buffer);
             RSCache_ReferenceTableSetSizes(table, ids[i], compressed, uncompressed);
         }
     }
 
     for( int i = 0; i < id_count; i++ )
-        table->archives[ids[i]].version = g4(&buffer);
+        table->archives[ids[i]].version = g4_1234(&buffer);
 
     uint64_t total_children = 0;
     for( int i = 0; i < id_count; i++ )
     {
-        int child_count = table->format >= 7 ? gusmart(&buffer) : g2(&buffer);
+        int child_count = table->format >= 7 ? gsmart2or4_assert(&buffer) : g2_12(&buffer);
         table->archives[ids[i]].children.count = child_count;
         total_children += (uint64_t)child_count;
     }
@@ -154,7 +154,7 @@ reftable_decode_expanded(
             accumulator = 0;
             for( int j = 0; j < child_count; j++ )
             {
-                int delta = table->format >= 7 ? gusmart(&buffer) : g2(&buffer);
+                int delta = table->format >= 7 ? gsmart2or4_assert(&buffer) : g2_12(&buffer);
                 accumulator += delta;
                 if( accumulator != j )
                     identity = false;
@@ -225,7 +225,7 @@ reftable_decode_expanded(
         accumulator = 0;
         for( int j = 0; j < table->archives[id].children.count; j++ )
         {
-            int delta = table->format >= 7 ? gusmart(&buffer) : g2(&buffer);
+            int delta = table->format >= 7 ? gsmart2or4_assert(&buffer) : g2_12(&buffer);
             accumulator += delta;
             /* An identity run is walked again only to carry the cursor past it. */
             if( files )
@@ -241,7 +241,7 @@ reftable_decode_expanded(
         {
             int id = ids[i];
             for( int j = 0; j < table->archives[id].children.count; j++ )
-                table->archives[id].children.name_hashes[j] = g4(&buffer);
+                table->archives[id].children.name_hashes[j] = g4_1234(&buffer);
         }
     }
 
@@ -306,14 +306,14 @@ RSCache_ReferenceTableEncode(
     do                                                                                             \
     {                                                                                              \
         if( smart )                                                                                \
-            pusmart(&buffer, (value));                                                             \
+            psmart2or4(&buffer, (value));                                                             \
         else                                                                                       \
-            p2(&buffer, (value));                                                                  \
+            p2_12(&buffer, (value));                                                                  \
     } while( 0 )
 
     p1(&buffer, table->format);
     if( table->format >= 6 )
-        p4(&buffer, table->version);
+        p4_1234(&buffer, table->version);
     p1(&buffer, table->flags);
 
     REFTABLE_PCOUNT(table->id_count);
@@ -329,11 +329,11 @@ RSCache_ReferenceTableEncode(
     if( (table->flags & FLAG_IDENTIFIERS) != 0 )
     {
         for( int i = 0; i < table->id_count; i++ )
-            p4(&buffer, RSCache_ReferenceTableIdentifier(table, table->ids[i]));
+            p4_1234(&buffer, RSCache_ReferenceTableIdentifier(table, table->ids[i]));
     }
 
     for( int i = 0; i < table->id_count; i++ )
-        p4(&buffer, RSCache_ReferenceTableCrc(table, table->ids[i]));
+        p4_1234(&buffer, RSCache_ReferenceTableCrc(table, table->ids[i]));
 
     if( (table->flags & FLAG_WHIRLPOOL) != 0 )
     {
@@ -343,7 +343,7 @@ RSCache_ReferenceTableEncode(
                 RSCache_ReferenceTableWhirlpool(table, table->ids[i]);
             /* The flag promises a digest for every listed archive. */
             assert(digest);
-            pbuf(&buffer, digest, RSCACHE_REFTABLE_WHIRLPOOL_BYTES);
+            pdata(&buffer, digest, RSCACHE_REFTABLE_WHIRLPOOL_BYTES);
         }
     }
 
@@ -352,13 +352,13 @@ RSCache_ReferenceTableEncode(
         for( int i = 0; i < table->id_count; i++ )
         {
             int id = table->ids[i];
-            p4(&buffer, RSCache_ReferenceTableCompressed(table, id));
-            p4(&buffer, RSCache_ReferenceTableUncompressed(table, id));
+            p4_1234(&buffer, RSCache_ReferenceTableCompressed(table, id));
+            p4_1234(&buffer, RSCache_ReferenceTableUncompressed(table, id));
         }
     }
 
     for( int i = 0; i < table->id_count; i++ )
-        p4(&buffer, RSCache_ReferenceTableVersion(table, table->ids[i]));
+        p4_1234(&buffer, RSCache_ReferenceTableVersion(table, table->ids[i]));
 
     for( int i = 0; i < table->id_count; i++ )
         REFTABLE_PCOUNT(RSCache_ReferenceTableChildCount(table, table->ids[i]));
@@ -383,7 +383,7 @@ RSCache_ReferenceTableEncode(
             int id = table->ids[i];
             int child_count = RSCache_ReferenceTableChildCount(table, id);
             for( int j = 0; j < child_count; j++ )
-                p4(&buffer, RSCache_ReferenceTableChildNameHash(table, id, j));
+                p4_1234(&buffer, RSCache_ReferenceTableChildNameHash(table, id, j));
         }
     }
 

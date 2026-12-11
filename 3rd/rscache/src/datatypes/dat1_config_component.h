@@ -145,7 +145,7 @@ struct RSCache_Dat1ComponentView
     const uint8_t* scripts;
     int scroll;
     bool hide;
-    /** children_count entries of 6 bytes: g2 id, g2b x, g2b y
+    /** children_count entries of 6 bytes: g2 id, g2s_12 x, g2s_12 y
      *  (RSCache_Dat1ComponentViewChild). */
     int children_count;
     const uint8_t* children;

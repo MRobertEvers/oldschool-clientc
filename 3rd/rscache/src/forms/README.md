@@ -17,7 +17,7 @@ rscache is moving to the shape of 3rd/rsprot. Three layers:
   a quirk build is its own revision (`osrs184_kronos`, `rs634_void`).
 - Straight-line: read the record through, test once at the end with
   `RSCache_BufferShortRead(buf)`. "Short reads" in `src/rsbuffer.h` lists
-  exactly which reads latch; `gusmart`, `greadto`, `gparams` and the `*at`
+  exactly which reads latch; `gsmart2or4_assert`, `gdata`, `gparams` and the `*_at`
   readers do NOT.
 - Assert contract violations and allocation results (top-level CLAUDE.md);
   truncated or malformed data is a return value, not an assert.
