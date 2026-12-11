@@ -100,6 +100,13 @@ def render(rows, crowns, keys):
     return "\n".join(out)
 
 
+
+def from_cwd(path):
+    """`path` relative to the working directory when it is under it, so a
+    --content naming the default tree absolutely prints what it always did."""
+    rel = os.path.relpath(path)
+    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--content", default="OSRS-Content/osrs-content")
@@ -133,6 +140,7 @@ def main():
 
     dest = os.path.join(args.content, "server", "scripts", "areas",
                         "area_prifddinas", "configs", "clan_crystal.enum")
+    dest = from_cwd(dest)
     text = render(rows, crowns, keys)
     if args.check:
         if not os.path.exists(dest):
