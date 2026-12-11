@@ -114,7 +114,7 @@ clientscript_body_get(
         op++;
     }
 
-    return op == op_count && body.position == (uint32_t)trailer_pos;
+    return !body.short_read && op == op_count && body.position == (uint32_t)trailer_pos;
 }
 
 static struct RSCache_ClientScript*
@@ -155,11 +155,7 @@ clientscript_get(
     script->long_argument_count = counts.long_argument_count;
     script->op_count = op_count;
 
-    if( !RSCache_CS2_ScriptAllocSwitches(script, switch_table_count) )
-    {
-        RSCache_ClientScriptFree(out);
-        return NULL;
-    }
+    RSCache_CS2_ScriptAllocSwitches(script, switch_table_count);
 
     for( int s = 0; s < switch_table_count; s++ )
     {
@@ -174,16 +170,24 @@ clientscript_get(
             RSCache_ClientScriptFree(out);
             return NULL;
         }
-        if( !RSCache_CS2_ScriptAllocSwitchCases(script, s, case_count) )
-        {
-            RSCache_ClientScriptFree(out);
-            return NULL;
-        }
+        RSCache_CS2_ScriptAllocSwitchCases(script, s, case_count);
         for( int c = 0; c < case_count; c++ )
         {
             script->switch_tables[s].cases[c].key = RSCache_BufferG4_1234(&trailer);
             script->switch_tables[s].cases[c].target_pc = RSCache_BufferG4_1234(&trailer);
         }
+    }
+
+    /* K1: the trailer is consumed exactly -- counts, switch tables, then the
+     * u16 trailer length and nothing else. Its length places the trailer from
+     * the end, so a script of the other form (whose footer is 4 bytes longer
+     * or shorter) reads its counts from the wrong offset; this is what keeps
+     * that from parsing by chance as well as from latching zeros past the
+     * end of a short trailer. */
+    if( trailer.short_read || trailer.position + 2 != trailer.size )
+    {
+        RSCache_ClientScriptFree(out);
+        return NULL;
     }
 
     script->opcodes = RSCACHE_CALLOC((size_t)op_count, sizeof(uint16_t));
