@@ -27,8 +27,11 @@ void packet_update_reboot_timer_v3_out(RsprotExec *x, MsgUpdateRebootTimer *m);
 void packet_update_reboot_timer_v4_out(RsprotExec *x, MsgUpdateRebootTimer *m);
 /* v5 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_update_reboot_timer_v5_out(RsprotExec *x, MsgUpdateRebootTimer *m);
+/* v6 -- revs osrs1. */
+void packet_update_reboot_timer_v6_out(RsprotExec *x, MsgUpdateRebootTimer *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_reboot_timer_<R>_out. */
+#define packet_update_reboot_timer_osrs1_out packet_update_reboot_timer_v6_out
 #define packet_update_reboot_timer_osrs221_out packet_update_reboot_timer_v1_out
 #define packet_update_reboot_timer_osrs222_out packet_update_reboot_timer_v2_out
 #define packet_update_reboot_timer_osrs223_out packet_update_reboot_timer_v2_out

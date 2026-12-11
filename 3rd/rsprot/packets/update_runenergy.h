@@ -17,12 +17,13 @@ typedef struct MsgUpdateRunEnergy {
 	int32_t runenergy;
 } MsgUpdateRunEnergy;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_update_runenergy_v1_out(RsprotExec *x, MsgUpdateRunEnergy *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_update_runenergy_v2_out(RsprotExec *x, MsgUpdateRunEnergy *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_runenergy_<R>_out. */
+#define packet_update_runenergy_osrs1_out packet_update_runenergy_v1_out
 #define packet_update_runenergy_osrs221_out packet_update_runenergy_v1_out
 #define packet_update_runenergy_osrs222_out packet_update_runenergy_v1_out
 #define packet_update_runenergy_osrs223_out packet_update_runenergy_v1_out

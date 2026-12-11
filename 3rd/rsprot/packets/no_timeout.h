@@ -19,7 +19,7 @@ typedef struct MsgNoTimeout {
 	int32_t _unused;
 } MsgNoTimeout;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_no_timeout_v1_in(RsprotExec *x, MsgNoTimeout *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_no_timeout_v2_in(RsprotExec *x, MsgNoTimeout *m);
@@ -27,6 +27,7 @@ void packet_no_timeout_v2_in(RsprotExec *x, MsgNoTimeout *m);
 void packet_no_timeout_v3_in(RsprotExec *x, MsgNoTimeout *m);
 
 /* Per-revision entry points: what revision R calls is packet_no_timeout_<R>_in. */
+#define packet_no_timeout_osrs1_in packet_no_timeout_v1_in
 #define packet_no_timeout_osrs221_in packet_no_timeout_v1_in
 #define packet_no_timeout_osrs222_in packet_no_timeout_v1_in
 #define packet_no_timeout_osrs223_in packet_no_timeout_v1_in

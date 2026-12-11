@@ -19,12 +19,13 @@ typedef struct MsgFriendListLoaded {
 	int32_t _unused;
 } MsgFriendListLoaded;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_friendlist_loaded_v1_out(RsprotExec *x, MsgFriendListLoaded *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_friendlist_loaded_v2_out(RsprotExec *x, MsgFriendListLoaded *m);
 
 /* Per-revision entry points: what revision R calls is packet_friendlist_loaded_<R>_out. */
+#define packet_friendlist_loaded_osrs1_out packet_friendlist_loaded_v1_out
 #define packet_friendlist_loaded_osrs221_out packet_friendlist_loaded_v1_out
 #define packet_friendlist_loaded_osrs222_out packet_friendlist_loaded_v1_out
 #define packet_friendlist_loaded_osrs223_out packet_friendlist_loaded_v1_out

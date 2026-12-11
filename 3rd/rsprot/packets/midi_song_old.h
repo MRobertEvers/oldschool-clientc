@@ -25,8 +25,11 @@ void packet_midi_song_old_v2_out(RsprotExec *x, MsgMidiSongOld *m);
 void packet_midi_song_old_v3_out(RsprotExec *x, MsgMidiSongOld *m);
 /* v4 -- revs osrs225. */
 void packet_midi_song_old_v4_out(RsprotExec *x, MsgMidiSongOld *m);
+/* v5 -- revs osrs1. */
+void packet_midi_song_old_v5_out(RsprotExec *x, MsgMidiSongOld *m);
 
 /* Per-revision entry points: what revision R calls is packet_midi_song_old_<R>_out. */
+#define packet_midi_song_old_osrs1_out packet_midi_song_old_v5_out
 #define packet_midi_song_old_osrs221_out packet_midi_song_old_v1_out
 #define packet_midi_song_old_osrs222_out packet_midi_song_old_v1_out
 #define packet_midi_song_old_osrs223_out packet_midi_song_old_v2_out

@@ -56,8 +56,11 @@ void packet_opplayer7_v17_in(RsprotExec *x, MsgOpPlayer7 *m);
 void packet_opplayer7_v18_in(RsprotExec *x, MsgOpPlayer7 *m);
 /* v19 -- revs osrsm242. */
 void packet_opplayer7_v19_in(RsprotExec *x, MsgOpPlayer7 *m);
+/* v20 -- revs osrs1. */
+void packet_opplayer7_v20_in(RsprotExec *x, MsgOpPlayer7 *m);
 
 /* Per-revision entry points: what revision R calls is packet_opplayer7_<R>_in. */
+#define packet_opplayer7_osrs1_in packet_opplayer7_v20_in
 #define packet_opplayer7_osrs221_in packet_opplayer7_v1_in
 #define packet_opplayer7_osrs222_in packet_opplayer7_v1_in
 #define packet_opplayer7_osrs223_in packet_opplayer7_v2_in

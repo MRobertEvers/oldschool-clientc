@@ -46,8 +46,11 @@ void packet_if_setmodel_v12_out(RsprotExec *x, MsgIfSetModel *m);
 void packet_if_setmodel_v13_out(RsprotExec *x, MsgIfSetModel *m);
 /* v14 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_setmodel_v14_out(RsprotExec *x, MsgIfSetModel *m);
+/* v15 -- revs osrs1. */
+void packet_if_setmodel_v15_out(RsprotExec *x, MsgIfSetModel *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setmodel_<R>_out. */
+#define packet_if_setmodel_osrs1_out packet_if_setmodel_v15_out
 #define packet_if_setmodel_osrs221_out packet_if_setmodel_v1_out
 #define packet_if_setmodel_osrs222_out packet_if_setmodel_v2_out
 #define packet_if_setmodel_osrs223_out packet_if_setmodel_v3_out

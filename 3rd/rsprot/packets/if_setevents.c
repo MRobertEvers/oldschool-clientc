@@ -110,11 +110,22 @@ packet_if_setevents_v10_out(RsprotExec *x, MsgIfSetEvents *m)
     RSPROT_U2_12(x, m->end);
 }
 
+/* v11 -- revs osrs1. */
+void
+packet_if_setevents_v11_out(RsprotExec *x, MsgIfSetEvents *m)
+{
+    RSPROT_U4_1234(x, m->events);
+    RSPROT_U2_21_ADD128(x, m->end);
+    RSPROT_COM_3412(x, m->combined_id);
+    RSPROT_U2_21(x, m->start);
+}
+
 /*
- * 10 row(s) for 10 layout(s). A revision not listed has no IF_SETEVENTS and
+ * 11 row(s) for 11 layout(s). A revision not listed has no IF_SETEVENTS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setevents_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setevents_v11_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setevents_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setevents_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setevents_v3_out },

@@ -162,11 +162,20 @@ packet_varp_large_v19_out(RsprotExec *x, MsgVarpLarge *m)
     RSPROT_U4_1234(x, m->value);
 }
 
+/* v20 -- revs osrs1. */
+void
+packet_varp_large_v20_out(RsprotExec *x, MsgVarpLarge *m)
+{
+    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_U4_1234(x, m->value);
+}
+
 /*
- * 29 row(s) for 19 layout(s). A revision not listed has no VARP_LARGE and
+ * 30 row(s) for 20 layout(s). A revision not listed has no VARP_LARGE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_varp_large_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_varp_large_v20_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_varp_large_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_varp_large_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_varp_large_v3_out },

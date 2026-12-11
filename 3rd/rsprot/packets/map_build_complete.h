@@ -19,7 +19,7 @@ typedef struct MsgMapBuildComplete {
 	int32_t _unused;
 } MsgMapBuildComplete;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_map_build_complete_v1_in(RsprotExec *x, MsgMapBuildComplete *m);
 /* v2 -- revs rs245.2, rs254, rs289. */
 void packet_map_build_complete_v2_in(RsprotExec *x, MsgMapBuildComplete *m);
@@ -27,6 +27,7 @@ void packet_map_build_complete_v2_in(RsprotExec *x, MsgMapBuildComplete *m);
 void packet_map_build_complete_v3_in(RsprotExec *x, MsgMapBuildComplete *m);
 
 /* Per-revision entry points: what revision R calls is packet_map_build_complete_<R>_in. */
+#define packet_map_build_complete_osrs1_in packet_map_build_complete_v1_in
 #define packet_map_build_complete_osrs221_in packet_map_build_complete_v1_in
 #define packet_map_build_complete_osrs222_in packet_map_build_complete_v1_in
 #define packet_map_build_complete_osrs223_in packet_map_build_complete_v1_in

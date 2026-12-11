@@ -199,11 +199,21 @@ packet_set_player_op_v21_out(RsprotExec *x, MsgSetPlayerOp *m)
     RSPROT_U1_ADD128(x, m->priority);
 }
 
+/* v22 -- revs osrs1. */
+void
+packet_set_player_op_v22_out(RsprotExec *x, MsgSetPlayerOp *m)
+{
+    RSPROT_JSTR(x, m->op);
+    RSPROT_U1_ADD128(x, m->id);
+    RSPROT_U1_SUB128(x, m->priority);
+}
+
 /*
- * 22 row(s) for 21 layout(s). A revision not listed has no SET_PLAYER_OP and
+ * 23 row(s) for 22 layout(s). A revision not listed has no SET_PLAYER_OP and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_set_player_op_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_set_player_op_v22_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_set_player_op_v1_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_set_player_op_v2_out },
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(225), (RsprotCodecFn)packet_set_player_op_v3_out },

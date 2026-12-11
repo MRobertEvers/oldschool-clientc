@@ -58,8 +58,11 @@ void packet_if_setanim_v18_out(RsprotExec *x, MsgIfSetAnim *m);
 void packet_if_setanim_v19_out(RsprotExec *x, MsgIfSetAnim *m);
 /* v20 -- revs osrsm242. */
 void packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m);
+/* v21 -- revs osrs1. */
+void packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setanim_<R>_out. */
+#define packet_if_setanim_osrs1_out packet_if_setanim_v21_out
 #define packet_if_setanim_osrs221_out packet_if_setanim_v1_out
 #define packet_if_setanim_osrs222_out packet_if_setanim_v2_out
 #define packet_if_setanim_osrs223_out packet_if_setanim_v3_out

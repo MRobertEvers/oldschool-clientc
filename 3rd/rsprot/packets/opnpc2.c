@@ -97,11 +97,19 @@ packet_opnpc2_v11_in(RsprotExec *x, MsgOpNpc2 *m)
     RSPROT_U2_12(x, m->index);
 }
 
+/* v12 -- revs osrs1. */
+void
+packet_opnpc2_v12_in(RsprotExec *x, MsgOpNpc2 *m)
+{
+    RSPROT_U2_12_ADD128(x, m->index);
+}
+
 /*
- * 18 row(s) for 11 layout(s). A revision not listed has no OPNPC2 and
+ * 19 row(s) for 12 layout(s). A revision not listed has no OPNPC2 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opnpc2_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opnpc2_v12_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opnpc2_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opnpc2_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_opnpc2_v3_in },

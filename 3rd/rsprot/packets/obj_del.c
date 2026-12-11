@@ -216,11 +216,20 @@ packet_obj_del_v23_out(RsprotExec *x, MsgObjDel *m)
     RSPROT_U4_3412(x, m->quantity);
 }
 
+/* v24 -- revs osrs1. */
+void
+packet_obj_del_v24_out(RsprotExec *x, MsgObjDel *m)
+{
+    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_U1(x, m->coord_in_zone_packed);
+}
+
 /*
- * 29 row(s) for 23 layout(s). A revision not listed has no OBJ_DEL and
+ * 30 row(s) for 24 layout(s). A revision not listed has no OBJ_DEL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_del_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_obj_del_v24_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_obj_del_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_obj_del_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_obj_del_v3_out },

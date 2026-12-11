@@ -17,7 +17,7 @@ typedef struct MsgIf1Button {
 	int32_t combined_id;
 } MsgIf1Button;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_if_button_v1_in(RsprotExec *x, MsgIf1Button *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_if_button_v2_in(RsprotExec *x, MsgIf1Button *m);
@@ -25,6 +25,7 @@ void packet_if_button_v2_in(RsprotExec *x, MsgIf1Button *m);
 void packet_if_button_v3_in(RsprotExec *x, MsgIf1Button *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_button_<R>_in. */
+#define packet_if_button_osrs1_in packet_if_button_v1_in
 #define packet_if_button_osrs221_in packet_if_button_v1_in
 #define packet_if_button_osrs222_in packet_if_button_v1_in
 #define packet_if_button_osrs223_in packet_if_button_v1_in

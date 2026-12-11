@@ -54,8 +54,11 @@ void packet_if_setcolour_v16_out(RsprotExec *x, MsgIfSetColour *m);
 void packet_if_setcolour_v17_out(RsprotExec *x, MsgIfSetColour *m);
 /* v18 -- revs osrsm242. */
 void packet_if_setcolour_v18_out(RsprotExec *x, MsgIfSetColour *m);
+/* v19 -- revs osrs1. */
+void packet_if_setcolour_v19_out(RsprotExec *x, MsgIfSetColour *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setcolour_<R>_out. */
+#define packet_if_setcolour_osrs1_out packet_if_setcolour_v19_out
 #define packet_if_setcolour_osrs221_out packet_if_setcolour_v1_out
 #define packet_if_setcolour_osrs222_out packet_if_setcolour_v2_out
 #define packet_if_setcolour_osrs223_out packet_if_setcolour_v3_out

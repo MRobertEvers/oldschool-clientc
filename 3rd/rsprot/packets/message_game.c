@@ -34,11 +34,19 @@ packet_message_game_v2_out(RsprotExec *x, MsgMessageGame *m)
     RSPROT_JSTR(x, m->message);
 }
 
+/* v3 -- revs osrs1. */
+void
+packet_message_game_v3_out(RsprotExec *x, MsgMessageGame *m)
+{
+    RSPROT_JSTR(x, m->message);
+}
+
 /*
- * 5 row(s) for 2 layout(s). A revision not listed has no MESSAGE_GAME and
+ * 6 row(s) for 3 layout(s). A revision not listed has no MESSAGE_GAME and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_message_game_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_message_game_v3_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_message_game_v1_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_message_game_v1_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_game_v1_out },

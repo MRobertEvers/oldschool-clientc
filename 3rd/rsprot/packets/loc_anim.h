@@ -69,8 +69,11 @@ void packet_loc_anim_v23_out(RsprotExec *x, MsgLocAnim *m);
 void packet_loc_anim_v24_out(RsprotExec *x, MsgLocAnim *m);
 /* v25 -- revs osrsm242. */
 void packet_loc_anim_v25_out(RsprotExec *x, MsgLocAnim *m);
+/* v26 -- revs osrs1. */
+void packet_loc_anim_v26_out(RsprotExec *x, MsgLocAnim *m);
 
 /* Per-revision entry points: what revision R calls is packet_loc_anim_<R>_out. */
+#define packet_loc_anim_osrs1_out packet_loc_anim_v26_out
 #define packet_loc_anim_osrs221_out packet_loc_anim_v1_out
 #define packet_loc_anim_osrs222_out packet_loc_anim_v2_out
 #define packet_loc_anim_osrs223_out packet_loc_anim_v3_out

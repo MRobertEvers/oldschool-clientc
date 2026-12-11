@@ -178,11 +178,20 @@ packet_midi_jingle_v21_out(RsprotExec *x, MsgMidiJingle *m)
     RSPROT_U3_132(x, m->length_in_millis);
 }
 
+/* v22 -- revs osrs1. */
+void
+packet_midi_jingle_v22_out(RsprotExec *x, MsgMidiJingle *m)
+{
+    RSPROT_U2_12_ADD128(x, m->id);
+    RSPROT_U3_321(x, m->length_in_millis);
+}
+
 /*
- * 28 row(s) for 21 layout(s). A revision not listed has no MIDI_JINGLE and
+ * 29 row(s) for 22 layout(s). A revision not listed has no MIDI_JINGLE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_midi_jingle_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_midi_jingle_v22_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_midi_jingle_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_midi_jingle_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_midi_jingle_v3_out },

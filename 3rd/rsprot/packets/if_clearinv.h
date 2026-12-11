@@ -31,8 +31,11 @@ void packet_if_clearinv_v5_out(RsprotExec *x, MsgIfClearInv *m);
 void packet_if_clearinv_v6_out(RsprotExec *x, MsgIfClearInv *m);
 /* v7 -- revs osrsm242. */
 void packet_if_clearinv_v7_out(RsprotExec *x, MsgIfClearInv *m);
+/* v8 -- revs osrs1. */
+void packet_if_clearinv_v8_out(RsprotExec *x, MsgIfClearInv *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_clearinv_<R>_out. */
+#define packet_if_clearinv_osrs1_out packet_if_clearinv_v8_out
 #define packet_if_clearinv_osrs221_out packet_if_clearinv_v1_out
 #define packet_if_clearinv_osrs222_out packet_if_clearinv_v2_out
 #define packet_if_clearinv_osrs223_out packet_if_clearinv_v3_out

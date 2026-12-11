@@ -154,11 +154,20 @@ packet_varp_small_v18_out(RsprotExec *x, MsgVarpSmall *m)
     RSPROT_U1_ADD128(x, m->value);
 }
 
+/* v19 -- revs osrs1. */
+void
+packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m)
+{
+    RSPROT_U2_21(x, m->id);
+    RSPROT_U1_SUB128(x, m->value);
+}
+
 /*
- * 29 row(s) for 18 layout(s). A revision not listed has no VARP_SMALL and
+ * 30 row(s) for 19 layout(s). A revision not listed has no VARP_SMALL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_varp_small_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_varp_small_v19_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_varp_small_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_varp_small_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_varp_small_v3_out },

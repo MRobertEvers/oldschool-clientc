@@ -50,8 +50,11 @@ void packet_event_camera_position_v14_in(RsprotExec *x, MsgEventCameraPosition *
 void packet_event_camera_position_v15_in(RsprotExec *x, MsgEventCameraPosition *m);
 /* v16 -- revs osrsm242. */
 void packet_event_camera_position_v16_in(RsprotExec *x, MsgEventCameraPosition *m);
+/* v17 -- revs osrs1. */
+void packet_event_camera_position_v17_in(RsprotExec *x, MsgEventCameraPosition *m);
 
 /* Per-revision entry points: what revision R calls is packet_event_camera_position_<R>_in. */
+#define packet_event_camera_position_osrs1_in packet_event_camera_position_v17_in
 #define packet_event_camera_position_osrs221_in packet_event_camera_position_v1_in
 #define packet_event_camera_position_osrs222_in packet_event_camera_position_v2_in
 #define packet_event_camera_position_osrs223_in packet_event_camera_position_v3_in

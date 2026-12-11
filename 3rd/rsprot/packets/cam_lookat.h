@@ -27,10 +27,11 @@ typedef struct MsgCamLookAt {
 void packet_cam_lookat_v1_out(RsprotExec *x, MsgCamLookAt *m);
 /* v2 -- revs osrs223-235. */
 void packet_cam_lookat_v2_out(RsprotExec *x, MsgCamLookAt *m);
-/* v3 -- revs rs225, rs245.2, rs254, rs289. */
+/* v3 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_cam_lookat_v3_out(RsprotExec *x, MsgCamLookAt *m);
 
 /* Per-revision entry points: what revision R calls is packet_cam_lookat_<R>_out. */
+#define packet_cam_lookat_osrs1_out packet_cam_lookat_v3_out
 #define packet_cam_lookat_osrs221_out packet_cam_lookat_v1_out
 #define packet_cam_lookat_osrs222_out packet_cam_lookat_v1_out
 #define packet_cam_lookat_osrs223_out packet_cam_lookat_v2_out

@@ -22,11 +22,24 @@ packet_opobju_v1_in(RsprotExec *x, MsgOpobju *m)
     RSPROT_U2_12(x, m->selected_combined_id);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_opobju_v2_in(RsprotExec *x, MsgOpobju *m)
+{
+    RSPROT_U2_12(x, m->z);
+    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_U2_21(x, m->x);
+    RSPROT_COM_1234(x, m->selected_combined_id);
+    RSPROT_U2_21(x, m->id);
+    RSPROT_U2_21(x, m->selected_sub);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no OPOBJU and
+ * 5 row(s) for 2 layout(s). A revision not listed has no OPOBJU and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opobju_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opobju_v2_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opobju_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opobju_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opobju_v1_in },

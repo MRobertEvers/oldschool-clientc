@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs osrs221, osrs225, osrs231, osrs233, osrs243. */
+/* v1 -- revs osrs1, osrs221, osrs225, osrs231, osrs233, osrs243. */
 void
 packet_friendchat_setrank_v1_in(RsprotExec *x, MsgFriendChatSetRank *m)
 {
@@ -91,10 +91,11 @@ packet_friendchat_setrank_v10_in(RsprotExec *x, MsgFriendChatSetRank *m)
 }
 
 /*
- * 23 row(s) for 10 layout(s). A revision not listed has no FRIENDCHAT_SETRANK and
+ * 24 row(s) for 10 layout(s). A revision not listed has no FRIENDCHAT_SETRANK and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_friendchat_setrank_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_friendchat_setrank_v1_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_friendchat_setrank_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_friendchat_setrank_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_friendchat_setrank_v3_in },

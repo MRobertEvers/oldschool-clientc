@@ -169,11 +169,20 @@ packet_resume_pausebutton_v20_in(RsprotExec *x, MsgResumePauseButton *m)
     RSPROT_U2_21(x, m->sub);
 }
 
+/* v21 -- revs osrs1. */
+void
+packet_resume_pausebutton_v21_in(RsprotExec *x, MsgResumePauseButton *m)
+{
+    RSPROT_U2_12_ADD128(x, m->sub);
+    RSPROT_COM_1234(x, m->combined_id);
+}
+
 /*
- * 29 row(s) for 20 layout(s). A revision not listed has no RESUME_PAUSEBUTTON and
+ * 30 row(s) for 21 layout(s). A revision not listed has no RESUME_PAUSEBUTTON and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_resume_pausebutton_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_resume_pausebutton_v21_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_resume_pausebutton_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_resume_pausebutton_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_resume_pausebutton_v3_in },

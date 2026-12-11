@@ -23,8 +23,11 @@ void packet_if_closesub_v1_out(RsprotExec *x, MsgIfCloseSub *m);
 void packet_if_closesub_v2_out(RsprotExec *x, MsgIfCloseSub *m);
 /* v3 -- revs osrsm241, osrsm242. */
 void packet_if_closesub_v3_out(RsprotExec *x, MsgIfCloseSub *m);
+/* v4 -- revs osrs1. */
+void packet_if_closesub_v4_out(RsprotExec *x, MsgIfCloseSub *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_closesub_<R>_out. */
+#define packet_if_closesub_osrs1_out packet_if_closesub_v4_out
 #define packet_if_closesub_osrs221_out packet_if_closesub_v1_out
 #define packet_if_closesub_osrs222_out packet_if_closesub_v2_out
 #define packet_if_closesub_osrs223_out packet_if_closesub_v2_out

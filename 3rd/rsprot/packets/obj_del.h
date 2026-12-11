@@ -65,8 +65,11 @@ void packet_obj_del_v21_out(RsprotExec *x, MsgObjDel *m);
 void packet_obj_del_v22_out(RsprotExec *x, MsgObjDel *m);
 /* v23 -- revs osrsm242. */
 void packet_obj_del_v23_out(RsprotExec *x, MsgObjDel *m);
+/* v24 -- revs osrs1. */
+void packet_obj_del_v24_out(RsprotExec *x, MsgObjDel *m);
 
 /* Per-revision entry points: what revision R calls is packet_obj_del_<R>_out. */
+#define packet_obj_del_osrs1_out packet_obj_del_v24_out
 #define packet_obj_del_osrs221_out packet_obj_del_v1_out
 #define packet_obj_del_osrs222_out packet_obj_del_v2_out
 #define packet_obj_del_osrs223_out packet_obj_del_v3_out

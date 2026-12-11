@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void
 packet_map_projanim_rs_v1_out(RsprotExec *x, MsgMapProjanimRs *m)
 {
@@ -28,10 +28,11 @@ packet_map_projanim_rs_v1_out(RsprotExec *x, MsgMapProjanimRs *m)
 }
 
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no MAP_PROJANIM_RS and
+ * 5 row(s) for 1 layout(s). A revision not listed has no MAP_PROJANIM_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_map_projanim_rs_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_map_projanim_rs_v1_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_map_projanim_rs_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_map_projanim_rs_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_map_projanim_rs_v1_out },

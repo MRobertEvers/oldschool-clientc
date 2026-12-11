@@ -61,6 +61,8 @@ packet_if_opentop_osrsm242_out(RsprotExec *x, MsgIfOpenTop *m)
 }
 
 const RsprotVersionRange rsprot_if_opentop_out[] = {
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_opentop_v3_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_opentop_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_opentop_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_if_opentop_v3_out },

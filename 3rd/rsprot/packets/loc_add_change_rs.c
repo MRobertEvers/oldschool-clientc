@@ -19,11 +19,21 @@ packet_loc_add_change_rs_v1_out(RsprotExec *x, MsgLocAddChangeRs *m)
     RSPROT_U2_12(x, m->id);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_loc_add_change_rs_v2_out(RsprotExec *x, MsgLocAddChangeRs *m)
+{
+    RSPROT_U2_21_ADD128(x, m->id);
+    RSPROT_U1_ADD128(x, m->loc_properties_packed);
+    RSPROT_U1_NEG(x, m->coord_in_zone_packed);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no LOC_ADD_CHANGE_RS and
+ * 5 row(s) for 2 layout(s). A revision not listed has no LOC_ADD_CHANGE_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_loc_add_change_rs_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_loc_add_change_rs_v2_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_loc_add_change_rs_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_loc_add_change_rs_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_loc_add_change_rs_v1_out },

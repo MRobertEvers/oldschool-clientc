@@ -19,7 +19,7 @@ typedef struct MsgIdle {
 	int32_t _unused;
 } MsgIdle;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_idle_v1_in(RsprotExec *x, MsgIdle *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_idle_v2_in(RsprotExec *x, MsgIdle *m);
@@ -27,6 +27,7 @@ void packet_idle_v2_in(RsprotExec *x, MsgIdle *m);
 void packet_idle_v3_in(RsprotExec *x, MsgIdle *m);
 
 /* Per-revision entry points: what revision R calls is packet_idle_<R>_in. */
+#define packet_idle_osrs1_in packet_idle_v1_in
 #define packet_idle_osrs221_in packet_idle_v1_in
 #define packet_idle_osrs222_in packet_idle_v1_in
 #define packet_idle_osrs223_in packet_idle_v1_in

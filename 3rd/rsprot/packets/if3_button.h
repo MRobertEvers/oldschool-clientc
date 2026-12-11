@@ -21,8 +21,11 @@ typedef struct MsgIf3Button {
 
 /* v1 -- revs osrs221-231. */
 void packet_if3_button_v1_in(RsprotExec *x, MsgIf3Button *m);
+/* v2 -- revs osrs1. */
+void packet_if3_button_v2_in(RsprotExec *x, MsgIf3Button *m);
 
 /* Per-revision entry points: what revision R calls is packet_if3_button_<R>_in. */
+#define packet_if3_button_osrs1_in packet_if3_button_v2_in
 #define packet_if3_button_osrs221_in packet_if3_button_v1_in
 #define packet_if3_button_osrs222_in packet_if3_button_v1_in
 #define packet_if3_button_osrs223_in packet_if3_button_v1_in

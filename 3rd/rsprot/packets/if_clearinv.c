@@ -59,11 +59,19 @@ packet_if_clearinv_v7_out(RsprotExec *x, MsgIfClearInv *m)
     RSPROT_COM_2143(x, m->combined_id);
 }
 
+/* v8 -- revs osrs1. */
+void
+packet_if_clearinv_v8_out(RsprotExec *x, MsgIfClearInv *m)
+{
+    RSPROT_COM_4321(x, m->combined_id);
+}
+
 /*
- * 22 row(s) for 7 layout(s). A revision not listed has no IF_CLEARINV and
+ * 23 row(s) for 8 layout(s). A revision not listed has no IF_CLEARINV and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_clearinv_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_clearinv_v8_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_clearinv_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_clearinv_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_clearinv_v3_out },

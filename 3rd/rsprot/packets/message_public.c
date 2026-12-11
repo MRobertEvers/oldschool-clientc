@@ -31,7 +31,19 @@ packet_message_public_osrsm241_in(RsprotExec *x, MsgMessagePublic *m)
         RSPROT_U1(x, m->clan_type);
 }
 
+/* osrs1 -- the 2013 launch build: colour, effect and the WordPack text, no
+ * type byte and no pattern (Client.java's CHAT_SENDPUBLIC: p1 colour, p1
+ * effect, WordPack.pack). `type` stays 0. */
+void
+packet_message_public_osrs1_in(RsprotExec *x, MsgMessagePublic *m)
+{
+    RSPROT_U1(x, m->colour);
+    RSPROT_U1(x, m->effect);
+    RSPROT_REST(x, m->huffman, m->huffman_length);
+}
+
 const RsprotVersionRange rsprot_message_public_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_message_public_osrs1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_public_v1_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_message_public_osrsm241_in },
 };

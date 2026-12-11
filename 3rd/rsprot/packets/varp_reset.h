@@ -19,7 +19,7 @@ typedef struct MsgVarpReset {
 	int32_t _unused;
 } MsgVarpReset;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_varp_reset_v1_out(RsprotExec *x, MsgVarpReset *m);
 /* v2 -- revs rs245.2, rs254, rs289. */
 void packet_varp_reset_v2_out(RsprotExec *x, MsgVarpReset *m);
@@ -27,6 +27,7 @@ void packet_varp_reset_v2_out(RsprotExec *x, MsgVarpReset *m);
 void packet_varp_reset_v3_out(RsprotExec *x, MsgVarpReset *m);
 
 /* Per-revision entry points: what revision R calls is packet_varp_reset_<R>_out. */
+#define packet_varp_reset_osrs1_out packet_varp_reset_v1_out
 #define packet_varp_reset_osrs221_out packet_varp_reset_v1_out
 #define packet_varp_reset_osrs222_out packet_varp_reset_v1_out
 #define packet_varp_reset_osrs223_out packet_varp_reset_v1_out

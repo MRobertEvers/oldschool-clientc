@@ -19,7 +19,7 @@ typedef struct MsgVarpSync {
 	int32_t _unused;
 } MsgVarpSync;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_varp_sync_v1_out(RsprotExec *x, MsgVarpSync *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_varp_sync_v2_out(RsprotExec *x, MsgVarpSync *m);
@@ -27,6 +27,7 @@ void packet_varp_sync_v2_out(RsprotExec *x, MsgVarpSync *m);
 void packet_varp_sync_v3_out(RsprotExec *x, MsgVarpSync *m);
 
 /* Per-revision entry points: what revision R calls is packet_varp_sync_<R>_out. */
+#define packet_varp_sync_osrs1_out packet_varp_sync_v1_out
 #define packet_varp_sync_osrs221_out packet_varp_sync_v1_out
 #define packet_varp_sync_osrs222_out packet_varp_sync_v1_out
 #define packet_varp_sync_osrs223_out packet_varp_sync_v1_out

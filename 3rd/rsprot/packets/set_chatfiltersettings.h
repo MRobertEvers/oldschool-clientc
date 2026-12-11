@@ -19,7 +19,7 @@ typedef struct MsgSetChatFilterSettings {
 	int32_t trade_chat_filter;
 } MsgSetChatFilterSettings;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_set_chatfiltersettings_v1_in(RsprotExec *x, MsgSetChatFilterSettings *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_set_chatfiltersettings_v2_in(RsprotExec *x, MsgSetChatFilterSettings *m);
@@ -27,6 +27,7 @@ void packet_set_chatfiltersettings_v2_in(RsprotExec *x, MsgSetChatFilterSettings
 void packet_set_chatfiltersettings_v3_in(RsprotExec *x, MsgSetChatFilterSettings *m);
 
 /* Per-revision entry points: what revision R calls is packet_set_chatfiltersettings_<R>_in. */
+#define packet_set_chatfiltersettings_osrs1_in packet_set_chatfiltersettings_v1_in
 #define packet_set_chatfiltersettings_osrs221_in packet_set_chatfiltersettings_v1_in
 #define packet_set_chatfiltersettings_osrs222_in packet_set_chatfiltersettings_v1_in
 #define packet_set_chatfiltersettings_osrs223_in packet_set_chatfiltersettings_v1_in

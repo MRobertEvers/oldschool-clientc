@@ -10,6 +10,7 @@
 
 #include "../src/rsprot_tables_def.h"
 
+#include "osrs1_prot.h"
 #include "osrs221_prot.h"
 #include "osrs222_prot.h"
 #include "osrs223_prot.h"
@@ -42,6 +43,7 @@
 
 /* clang-format off */
 static const RsprotRevTable rsprot_all_revisions[] = {
+    { { RSPROT_OSRS_ID(1) }, rsprot_osrs1_server, RSPROT_OSRS1_SERVER_COUNT, rsprot_osrs1_client, RSPROT_OSRS1_CLIENT_COUNT, rsprot_osrs1_zone_order, RSPROT_OSRS1_ZONE_COUNT },
     { { RSPROT_OSRS_ID(221) }, rsprot_osrs221_server, RSPROT_OSRS221_SERVER_COUNT, rsprot_osrs221_client, RSPROT_OSRS221_CLIENT_COUNT, rsprot_osrs221_zone_order, RSPROT_OSRS221_ZONE_COUNT },
     { { RSPROT_OSRS_ID(222) }, rsprot_osrs222_server, RSPROT_OSRS222_SERVER_COUNT, rsprot_osrs222_client, RSPROT_OSRS222_CLIENT_COUNT, rsprot_osrs222_zone_order, RSPROT_OSRS222_ZONE_COUNT },
     { { RSPROT_OSRS_ID(223) }, rsprot_osrs223_server, RSPROT_OSRS223_SERVER_COUNT, rsprot_osrs223_client, RSPROT_OSRS223_CLIENT_COUNT, rsprot_osrs223_zone_order, RSPROT_OSRS223_ZONE_COUNT },

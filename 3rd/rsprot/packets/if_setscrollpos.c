@@ -162,11 +162,20 @@ packet_if_setscrollpos_v19_out(RsprotExec *x, MsgIfSetScrollPos *m)
     RSPROT_COM_2143(x, m->combined_id);
 }
 
+/* v20 -- revs osrs1. */
+void
+packet_if_setscrollpos_v20_out(RsprotExec *x, MsgIfSetScrollPos *m)
+{
+    RSPROT_COM_2143(x, m->combined_id);
+    RSPROT_U2_12(x, m->scroll_pos);
+}
+
 /*
- * 26 row(s) for 19 layout(s). A revision not listed has no IF_SETSCROLLPOS and
+ * 27 row(s) for 20 layout(s). A revision not listed has no IF_SETSCROLLPOS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setscrollpos_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setscrollpos_v20_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setscrollpos_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setscrollpos_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setscrollpos_v3_out },

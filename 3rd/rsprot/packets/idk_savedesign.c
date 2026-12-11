@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void
 packet_idk_savedesign_v1_in(RsprotExec *x, MsgIdkSavedesign *m)
 {
@@ -22,10 +22,11 @@ packet_idk_savedesign_v1_in(RsprotExec *x, MsgIdkSavedesign *m)
 }
 
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no IDK_SAVEDESIGN and
+ * 5 row(s) for 1 layout(s). A revision not listed has no IDK_SAVEDESIGN and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_idk_savedesign_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_idk_savedesign_v1_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_idk_savedesign_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_idk_savedesign_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_idk_savedesign_v1_in },

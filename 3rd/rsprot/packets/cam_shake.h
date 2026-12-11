@@ -28,12 +28,13 @@ typedef struct MsgCamShake {
 void packet_cam_shake_v1_out(RsprotExec *x, MsgCamShake *m);
 /* v2 -- revs osrs223-241, osrs242, osrs243. */
 void packet_cam_shake_v2_out(RsprotExec *x, MsgCamShake *m);
-/* v3 -- revs rs225, rs245.2, rs254, rs289. */
+/* v3 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_cam_shake_v3_out(RsprotExec *x, MsgCamShake *m);
 /* v4 -- revs osrsm241, osrsm242. */
 void packet_cam_shake_v4_out(RsprotExec *x, MsgCamShake *m);
 
 /* Per-revision entry points: what revision R calls is packet_cam_shake_<R>_out. */
+#define packet_cam_shake_osrs1_out packet_cam_shake_v3_out
 #define packet_cam_shake_osrs221_out packet_cam_shake_v1_out
 #define packet_cam_shake_osrs222_out packet_cam_shake_v1_out
 #define packet_cam_shake_osrs223_out packet_cam_shake_v2_out

@@ -40,8 +40,11 @@ void packet_if_setevents_v8_out(RsprotExec *x, MsgIfSetEvents *m);
 void packet_if_setevents_v9_out(RsprotExec *x, MsgIfSetEvents *m);
 /* v10 -- revs osrs230. */
 void packet_if_setevents_v10_out(RsprotExec *x, MsgIfSetEvents *m);
+/* v11 -- revs osrs1. */
+void packet_if_setevents_v11_out(RsprotExec *x, MsgIfSetEvents *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setevents_<R>_out. */
+#define packet_if_setevents_osrs1_out packet_if_setevents_v11_out
 #define packet_if_setevents_osrs221_out packet_if_setevents_v1_out
 #define packet_if_setevents_osrs222_out packet_if_setevents_v2_out
 #define packet_if_setevents_osrs223_out packet_if_setevents_v3_out

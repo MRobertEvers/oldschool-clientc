@@ -260,11 +260,22 @@ packet_if_setangle_v25_out(RsprotExec *x, MsgIfSetAngle *m)
     RSPROT_COM_1234(x, m->combined_id);
 }
 
+/* v26 -- revs osrs1. */
+void
+packet_if_setangle_v26_out(RsprotExec *x, MsgIfSetAngle *m)
+{
+    RSPROT_U2_12_ADD128(x, m->angle_x);
+    RSPROT_U2_12(x, m->zoom);
+    RSPROT_COM_4321(x, m->combined_id);
+    RSPROT_U2_12(x, m->angle_y);
+}
+
 /*
- * 25 row(s) for 25 layout(s). A revision not listed has no IF_SETANGLE and
+ * 26 row(s) for 26 layout(s). A revision not listed has no IF_SETANGLE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setangle_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setangle_v26_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setangle_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setangle_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setangle_v3_out },

@@ -94,6 +94,7 @@ void packet_if_opentop_v4_out(RsprotExec *x, MsgIfOpenTop *m);
  * indistinguishable from a revision this packet does not exist in, and those
  * are different facts.
  */
+#define packet_if_opentop_osrs1_out packet_if_opentop_v3_out
 #define packet_if_opentop_osrs221_out packet_if_opentop_v1_out
 #define packet_if_opentop_osrs222_out packet_if_opentop_v2_out
 #define packet_if_opentop_osrs223_out packet_if_opentop_v3_out

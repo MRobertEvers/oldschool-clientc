@@ -72,8 +72,11 @@ void packet_if_buttont_v23_in(RsprotExec *x, MsgIfButtonT *m);
 void packet_if_buttont_v24_in(RsprotExec *x, MsgIfButtonT *m);
 /* v25 -- revs osrsm242. */
 void packet_if_buttont_v25_in(RsprotExec *x, MsgIfButtonT *m);
+/* v26 -- revs osrs1. */
+void packet_if_buttont_v26_in(RsprotExec *x, MsgIfButtonT *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_buttont_<R>_in. */
+#define packet_if_buttont_osrs1_in packet_if_buttont_v26_in
 #define packet_if_buttont_osrs221_in packet_if_buttont_v1_in
 #define packet_if_buttont_osrs222_in packet_if_buttont_v2_in
 #define packet_if_buttont_osrs223_in packet_if_buttont_v3_in

@@ -45,11 +45,19 @@ packet_update_inv_stoptransmit_v5_out(RsprotExec *x, MsgUpdateInvStopTransmit *m
     RSPROT_U2_12_ADD128(x, m->inventory_id);
 }
 
+/* v6 -- revs osrs1. */
+void
+packet_update_inv_stoptransmit_v6_out(RsprotExec *x, MsgUpdateInvStopTransmit *m)
+{
+    RSPROT_U2_12_ADD128(x, m->inventory_id);
+}
+
 /*
- * 22 row(s) for 5 layout(s). A revision not listed has no UPDATE_INV_STOPTRANSMIT and
+ * 23 row(s) for 6 layout(s). A revision not listed has no UPDATE_INV_STOPTRANSMIT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_inv_stoptransmit_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_update_inv_stoptransmit_v6_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_update_inv_stoptransmit_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_update_inv_stoptransmit_v2_out },
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_update_inv_stoptransmit_v3_out },

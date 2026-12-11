@@ -19,7 +19,7 @@ typedef struct MsgCloseModal {
 	int32_t _unused;
 } MsgCloseModal;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_close_modal_v1_in(RsprotExec *x, MsgCloseModal *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_close_modal_v2_in(RsprotExec *x, MsgCloseModal *m);
@@ -27,6 +27,7 @@ void packet_close_modal_v2_in(RsprotExec *x, MsgCloseModal *m);
 void packet_close_modal_v3_in(RsprotExec *x, MsgCloseModal *m);
 
 /* Per-revision entry points: what revision R calls is packet_close_modal_<R>_in. */
+#define packet_close_modal_osrs1_in packet_close_modal_v1_in
 #define packet_close_modal_osrs221_in packet_close_modal_v1_in
 #define packet_close_modal_osrs222_in packet_close_modal_v1_in
 #define packet_close_modal_osrs223_in packet_close_modal_v1_in

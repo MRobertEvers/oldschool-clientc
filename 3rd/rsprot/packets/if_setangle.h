@@ -70,8 +70,11 @@ void packet_if_setangle_v23_out(RsprotExec *x, MsgIfSetAngle *m);
 void packet_if_setangle_v24_out(RsprotExec *x, MsgIfSetAngle *m);
 /* v25 -- revs osrsm242. */
 void packet_if_setangle_v25_out(RsprotExec *x, MsgIfSetAngle *m);
+/* v26 -- revs osrs1. */
+void packet_if_setangle_v26_out(RsprotExec *x, MsgIfSetAngle *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setangle_<R>_out. */
+#define packet_if_setangle_osrs1_out packet_if_setangle_v26_out
 #define packet_if_setangle_osrs221_out packet_if_setangle_v1_out
 #define packet_if_setangle_osrs222_out packet_if_setangle_v2_out
 #define packet_if_setangle_osrs223_out packet_if_setangle_v3_out

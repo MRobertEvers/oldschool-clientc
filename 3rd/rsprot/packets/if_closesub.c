@@ -31,11 +31,19 @@ packet_if_closesub_v3_out(RsprotExec *x, MsgIfCloseSub *m)
     RSPROT_COM_1234(x, m->combined_id);
 }
 
+/* v4 -- revs osrs1. */
+void
+packet_if_closesub_v4_out(RsprotExec *x, MsgIfCloseSub *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+}
+
 /*
- * 6 row(s) for 3 layout(s). A revision not listed has no IF_CLOSESUB and
+ * 7 row(s) for 4 layout(s). A revision not listed has no IF_CLOSESUB and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_closesub_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_closesub_v4_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_closesub_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_closesub_v2_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_closesub_v2_out },

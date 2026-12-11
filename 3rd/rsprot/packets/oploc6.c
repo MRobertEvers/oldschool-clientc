@@ -59,11 +59,19 @@ packet_oploc6_v7_in(RsprotExec *x, MsgOpLoc6 *m)
     RSPROT_U2_12_ADD128(x, m->id);
 }
 
+/* v8 -- revs osrs1. */
+void
+packet_oploc6_v8_in(RsprotExec *x, MsgOpLoc6 *m)
+{
+    RSPROT_U2_12_ADD128(x, m->id);
+}
+
 /*
- * 21 row(s) for 7 layout(s). A revision not listed has no OPLOC6 and
+ * 22 row(s) for 8 layout(s). A revision not listed has no OPLOC6 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oploc6_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_oploc6_v8_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_oploc6_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_oploc6_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_oploc6_v3_in },

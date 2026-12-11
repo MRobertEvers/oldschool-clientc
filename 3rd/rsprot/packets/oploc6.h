@@ -31,8 +31,11 @@ void packet_oploc6_v5_in(RsprotExec *x, MsgOpLoc6 *m);
 void packet_oploc6_v6_in(RsprotExec *x, MsgOpLoc6 *m);
 /* v7 -- revs osrsm242. */
 void packet_oploc6_v7_in(RsprotExec *x, MsgOpLoc6 *m);
+/* v8 -- revs osrs1. */
+void packet_oploc6_v8_in(RsprotExec *x, MsgOpLoc6 *m);
 
 /* Per-revision entry points: what revision R calls is packet_oploc6_<R>_in. */
+#define packet_oploc6_osrs1_in packet_oploc6_v8_in
 #define packet_oploc6_osrs221_in packet_oploc6_v1_in
 #define packet_oploc6_osrs222_in packet_oploc6_v2_in
 #define packet_oploc6_osrs223_in packet_oploc6_v3_in

@@ -80,6 +80,8 @@ packet_runclientscript_v1_out(RsprotExec *x, MsgRunClientScript *m)
 }
 
 const RsprotVersionRange rsprot_runclientscript_out[] = {
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_runclientscript_v1_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(239), (RsprotCodecFn)packet_runclientscript_v1_out },
     /* 240-241 (RSProx osrs-240 and osrs-241, RunClientScriptDecoder): decode body unchanged from 239. */
     { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_runclientscript_v1_out },

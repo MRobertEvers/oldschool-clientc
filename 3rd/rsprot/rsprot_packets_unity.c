@@ -167,6 +167,11 @@
 #include "packets/ignorelist_del.c"
 #include "packets/ignorelist_del_rs.c"
 #include "packets/inv_button.c"
+#include "packets/inv_button1_os1.c"
+#include "packets/inv_button2_os1.c"
+#include "packets/inv_button3_os1.c"
+#include "packets/inv_button4_os1.c"
+#include "packets/inv_button5_os1.c"
 #include "packets/last_login_info.c"
 #include "packets/loc_add_change.c"
 #include "packets/loc_add_change_rs.c"
@@ -237,6 +242,11 @@
 #include "packets/objunlock_update.c"
 #include "packets/oculus_sync.c"
 #include "packets/opheld.c"
+#include "packets/opheld1_os1.c"
+#include "packets/opheld2_os1.c"
+#include "packets/opheld3_os1.c"
+#include "packets/opheld4_os1.c"
+#include "packets/opheld5_os1.c"
 #include "packets/opheldt.c"
 #include "packets/opheldu.c"
 #include "packets/oploc1.c"
@@ -327,6 +337,7 @@
 #include "packets/rebuild_getmaps_rs.c"
 #include "packets/rebuild_normal.c"
 #include "packets/rebuild_normal_mapcrc_rs.c"
+#include "packets/rebuild_normal_os1.c"
 #include "packets/rebuild_normal_rs.c"
 #include "packets/rebuild_normal_v1.c"
 #include "packets/rebuild_normal_v2.c"
@@ -432,6 +443,7 @@
 #include "packets/varp_sync.c"
 #include "packets/window_status.c"
 #include "packets/zbuf.c"
+#include "streams/info_osrs1.c"
 #include "streams/info_rs.c"
 #include "streams/info_rs_blocks.c"
 #include "streams/npc_info.c"
@@ -717,6 +729,11 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "INV_BUTTON3", RSPROT_REG_IN, rsprot_inv_button_in, &rsprot_inv_button_in_count },
     { "INV_BUTTON4", RSPROT_REG_IN, rsprot_inv_button_in, &rsprot_inv_button_in_count },
     { "INV_BUTTON5", RSPROT_REG_IN, rsprot_inv_button_in, &rsprot_inv_button_in_count },
+    { "INV_BUTTON1_OS1", RSPROT_REG_IN, rsprot_inv_button1_os1_in, &rsprot_inv_button1_os1_in_count },
+    { "INV_BUTTON2_OS1", RSPROT_REG_IN, rsprot_inv_button2_os1_in, &rsprot_inv_button2_os1_in_count },
+    { "INV_BUTTON3_OS1", RSPROT_REG_IN, rsprot_inv_button3_os1_in, &rsprot_inv_button3_os1_in_count },
+    { "INV_BUTTON4_OS1", RSPROT_REG_IN, rsprot_inv_button4_os1_in, &rsprot_inv_button4_os1_in_count },
+    { "INV_BUTTON5_OS1", RSPROT_REG_IN, rsprot_inv_button5_os1_in, &rsprot_inv_button5_os1_in_count },
     { "LAST_LOGIN_INFO", RSPROT_REG_OUT, rsprot_last_login_info_out, &rsprot_last_login_info_out_count },
     { "LOC_ADD_CHANGE", RSPROT_REG_OUT, rsprot_loc_add_change_out, &rsprot_loc_add_change_out_count },
     { "LOC_ADD_CHANGE_RS", RSPROT_REG_OUT, rsprot_loc_add_change_rs_out, &rsprot_loc_add_change_rs_out_count },
@@ -793,6 +810,11 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "OPHELD3", RSPROT_REG_IN, rsprot_opheld_in, &rsprot_opheld_in_count },
     { "OPHELD4", RSPROT_REG_IN, rsprot_opheld_in, &rsprot_opheld_in_count },
     { "OPHELD5", RSPROT_REG_IN, rsprot_opheld_in, &rsprot_opheld_in_count },
+    { "OPHELD1_OS1", RSPROT_REG_IN, rsprot_opheld1_os1_in, &rsprot_opheld1_os1_in_count },
+    { "OPHELD2_OS1", RSPROT_REG_IN, rsprot_opheld2_os1_in, &rsprot_opheld2_os1_in_count },
+    { "OPHELD3_OS1", RSPROT_REG_IN, rsprot_opheld3_os1_in, &rsprot_opheld3_os1_in_count },
+    { "OPHELD4_OS1", RSPROT_REG_IN, rsprot_opheld4_os1_in, &rsprot_opheld4_os1_in_count },
+    { "OPHELD5_OS1", RSPROT_REG_IN, rsprot_opheld5_os1_in, &rsprot_opheld5_os1_in_count },
     { "OPHELDT", RSPROT_REG_IN, rsprot_opheldt_in, &rsprot_opheldt_in_count },
     { "OPHELDU", RSPROT_REG_IN, rsprot_opheldu_in, &rsprot_opheldu_in_count },
     { "OPLOC1", RSPROT_REG_IN, rsprot_oploc1_in, &rsprot_oploc1_in_count },
@@ -883,6 +905,7 @@ const RsprotRegistryEntry rsprot_registry[] = {
     { "REBUILD_GETMAPS_RS", RSPROT_REG_IN, rsprot_rebuild_getmaps_rs_in, &rsprot_rebuild_getmaps_rs_in_count },
     { "REBUILD_NORMAL", RSPROT_REG_OUT, rsprot_rebuild_normal_out, &rsprot_rebuild_normal_out_count },
     { "REBUILD_NORMAL_MAPCRC_RS", RSPROT_REG_OUT, rsprot_rebuild_normal_mapcrc_rs_out, &rsprot_rebuild_normal_mapcrc_rs_out_count },
+    { "REBUILD_NORMAL_OS1", RSPROT_REG_OUT, rsprot_rebuild_normal_os1_out, &rsprot_rebuild_normal_os1_out_count },
     { "REBUILD_NORMAL_RS", RSPROT_REG_OUT, rsprot_rebuild_normal_rs_out, &rsprot_rebuild_normal_rs_out_count },
     { "REBUILD_NORMAL_V1", RSPROT_REG_OUT, rsprot_rebuild_normal_v1_out, &rsprot_rebuild_normal_v1_out_count },
     { "REBUILD_NORMAL_V2", RSPROT_REG_OUT, rsprot_rebuild_normal_v2_out, &rsprot_rebuild_normal_v2_out_count },

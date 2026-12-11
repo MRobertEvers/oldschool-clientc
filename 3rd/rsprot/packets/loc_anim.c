@@ -235,11 +235,21 @@ packet_loc_anim_v25_out(RsprotExec *x, MsgLocAnim *m)
     RSPROT_U2_21(x, m->id);
 }
 
+/* v26 -- revs osrs1. */
+void
+packet_loc_anim_v26_out(RsprotExec *x, MsgLocAnim *m)
+{
+    RSPROT_U2_12_ADD128(x, m->id);
+    RSPROT_U1_NEG(x, m->coord_in_zone_packed);
+    RSPROT_U1_SUB128(x, m->loc_properties_packed);
+}
+
 /*
- * 29 row(s) for 25 layout(s). A revision not listed has no LOC_ANIM and
+ * 30 row(s) for 26 layout(s). A revision not listed has no LOC_ANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_loc_anim_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_loc_anim_v26_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_loc_anim_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_loc_anim_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_loc_anim_v3_out },

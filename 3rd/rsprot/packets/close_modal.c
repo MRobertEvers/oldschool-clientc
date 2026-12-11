@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void
 packet_close_modal_v1_in(RsprotExec *x, MsgCloseModal *m)
 {
@@ -35,10 +35,11 @@ packet_close_modal_v3_in(RsprotExec *x, MsgCloseModal *m)
 }
 
 /*
- * 9 row(s) for 3 layout(s). A revision not listed has no CLOSE_MODAL and
+ * 10 row(s) for 3 layout(s). A revision not listed has no CLOSE_MODAL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_close_modal_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_close_modal_v1_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_close_modal_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_close_modal_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_close_modal_v1_in },

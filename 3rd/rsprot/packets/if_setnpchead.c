@@ -186,11 +186,20 @@ packet_if_setnpchead_v22_out(RsprotExec *x, MsgIfSetNpcHead *m)
     RSPROT_U2_21(x, m->npc);
 }
 
+/* v23 -- revs osrs1. */
+void
+packet_if_setnpchead_v23_out(RsprotExec *x, MsgIfSetNpcHead *m)
+{
+    RSPROT_COM_3412(x, m->combined_id);
+    RSPROT_U2_12_ADD128(x, m->npc);
+}
+
 /*
- * 28 row(s) for 22 layout(s). A revision not listed has no IF_SETNPCHEAD and
+ * 29 row(s) for 23 layout(s). A revision not listed has no IF_SETNPCHEAD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setnpchead_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setnpchead_v23_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setnpchead_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setnpchead_v2_out },
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_if_setnpchead_v3_out },

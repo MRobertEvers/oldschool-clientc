@@ -31,11 +31,19 @@ packet_last_login_info_v2_out(RsprotExec *x, MsgLastLoginInfo *m)
     RSPROT_U2_12(x, m->unread_messages);
 }
 
+/* v3 -- revs osrs1. */
+void
+packet_last_login_info_v3_out(RsprotExec *x, MsgLastLoginInfo *m)
+{
+    RSPROT_U4_4321(x, m->last_ip);
+}
+
 /*
- * 4 row(s) for 2 layout(s). A revision not listed has no LAST_LOGIN_INFO and
+ * 5 row(s) for 3 layout(s). A revision not listed has no LAST_LOGIN_INFO and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_last_login_info_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_last_login_info_v3_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_last_login_info_v2_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_last_login_info_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_last_login_info_v1_out },

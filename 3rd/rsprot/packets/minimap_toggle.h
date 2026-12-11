@@ -17,7 +17,7 @@ typedef struct MsgMinimapToggle {
 	int32_t minimap_state;
 } MsgMinimapToggle;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_minimap_toggle_v1_out(RsprotExec *x, MsgMinimapToggle *m);
 /* v2 -- revs rs245.2, rs254, rs289. */
 void packet_minimap_toggle_v2_out(RsprotExec *x, MsgMinimapToggle *m);
@@ -25,6 +25,7 @@ void packet_minimap_toggle_v2_out(RsprotExec *x, MsgMinimapToggle *m);
 void packet_minimap_toggle_v3_out(RsprotExec *x, MsgMinimapToggle *m);
 
 /* Per-revision entry points: what revision R calls is packet_minimap_toggle_<R>_out. */
+#define packet_minimap_toggle_osrs1_out packet_minimap_toggle_v1_out
 #define packet_minimap_toggle_osrs221_out packet_minimap_toggle_v1_out
 #define packet_minimap_toggle_osrs222_out packet_minimap_toggle_v1_out
 #define packet_minimap_toggle_osrs223_out packet_minimap_toggle_v1_out

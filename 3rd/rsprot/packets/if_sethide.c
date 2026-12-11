@@ -186,11 +186,20 @@ packet_if_sethide_v22_out(RsprotExec *x, MsgIfSetHide *m)
     RSPROT_U1_NEG(x, m->hidden);
 }
 
+/* v23 -- revs osrs1. */
+void
+packet_if_sethide_v23_out(RsprotExec *x, MsgIfSetHide *m)
+{
+    RSPROT_COM_4321(x, m->combined_id);
+    RSPROT_U1_SUB128(x, m->hidden);
+}
+
 /*
- * 29 row(s) for 22 layout(s). A revision not listed has no IF_SETHIDE and
+ * 30 row(s) for 23 layout(s). A revision not listed has no IF_SETHIDE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_sethide_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_sethide_v23_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_sethide_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_sethide_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_sethide_v3_out },

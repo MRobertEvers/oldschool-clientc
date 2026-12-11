@@ -17,12 +17,13 @@ typedef struct MsgIgnoreListAdd {
 	const char *name;
 } MsgIgnoreListAdd;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_ignorelist_add_v1_in(RsprotExec *x, MsgIgnoreListAdd *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_ignorelist_add_v2_in(RsprotExec *x, MsgIgnoreListAdd *m);
 
 /* Per-revision entry points: what revision R calls is packet_ignorelist_add_<R>_in. */
+#define packet_ignorelist_add_osrs1_in packet_ignorelist_add_v1_in
 #define packet_ignorelist_add_osrs221_in packet_ignorelist_add_v1_in
 #define packet_ignorelist_add_osrs222_in packet_ignorelist_add_v1_in
 #define packet_ignorelist_add_osrs223_in packet_ignorelist_add_v1_in

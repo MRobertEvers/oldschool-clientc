@@ -19,12 +19,13 @@ typedef struct MsgTriggerOnDialogAbort {
 	int32_t _unused;
 } MsgTriggerOnDialogAbort;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_trigger_ondialogabort_v1_out(RsprotExec *x, MsgTriggerOnDialogAbort *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_trigger_ondialogabort_v2_out(RsprotExec *x, MsgTriggerOnDialogAbort *m);
 
 /* Per-revision entry points: what revision R calls is packet_trigger_ondialogabort_<R>_out. */
+#define packet_trigger_ondialogabort_osrs1_out packet_trigger_ondialogabort_v1_out
 #define packet_trigger_ondialogabort_osrs221_out packet_trigger_ondialogabort_v1_out
 #define packet_trigger_ondialogabort_osrs222_out packet_trigger_ondialogabort_v1_out
 #define packet_trigger_ondialogabort_osrs223_out packet_trigger_ondialogabort_v1_out

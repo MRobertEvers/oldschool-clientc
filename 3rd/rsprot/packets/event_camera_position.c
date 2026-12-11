@@ -138,11 +138,20 @@ packet_event_camera_position_v16_in(RsprotExec *x, MsgEventCameraPosition *m)
     RSPROT_U2_12(x, m->angle_y);
 }
 
+/* v17 -- revs osrs1. */
+void
+packet_event_camera_position_v17_in(RsprotExec *x, MsgEventCameraPosition *m)
+{
+    RSPROT_U2_21(x, m->angle_x);
+    RSPROT_U2_12_ADD128(x, m->angle_y);
+}
+
 /*
- * 25 row(s) for 16 layout(s). A revision not listed has no EVENT_CAMERA_POSITION and
+ * 26 row(s) for 17 layout(s). A revision not listed has no EVENT_CAMERA_POSITION and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_event_camera_position_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_event_camera_position_v17_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_event_camera_position_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_event_camera_position_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_event_camera_position_v3_in },

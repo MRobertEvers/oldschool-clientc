@@ -46,8 +46,11 @@ void packet_opnpc3_v12_in(RsprotExec *x, MsgOpNpc3 *m);
 void packet_opnpc3_v13_in(RsprotExec *x, MsgOpNpc3 *m);
 /* v14 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opnpc3_v14_in(RsprotExec *x, MsgOpNpc3 *m);
+/* v15 -- revs osrs1. */
+void packet_opnpc3_v15_in(RsprotExec *x, MsgOpNpc3 *m);
 
 /* Per-revision entry points: what revision R calls is packet_opnpc3_<R>_in. */
+#define packet_opnpc3_osrs1_in packet_opnpc3_v15_in
 #define packet_opnpc3_osrs221_in packet_opnpc3_v1_in
 #define packet_opnpc3_osrs222_in packet_opnpc3_v2_in
 #define packet_opnpc3_osrs223_in packet_opnpc3_v3_in

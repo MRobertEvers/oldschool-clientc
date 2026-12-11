@@ -293,11 +293,21 @@ packet_opplayert_v26_in(RsprotExec *x, MsgOpPlayerT *m)
     RSPROT_U2_12(x, m->selected_obj);
 }
 
+/* v27 -- revs osrs1. */
+void
+packet_opplayert_v27_in(RsprotExec *x, MsgOpPlayerT *m)
+{
+    RSPROT_U2_12_ADD128(x, m->selected_sub);
+    RSPROT_COM_1234(x, m->selected_combined_id);
+    RSPROT_U2_21(x, m->index);
+}
+
 /*
- * 29 row(s) for 26 layout(s). A revision not listed has no OPPLAYERT and
+ * 30 row(s) for 27 layout(s). A revision not listed has no OPPLAYERT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opplayert_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opplayert_v27_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opplayert_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opplayert_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_opplayert_v3_in },

@@ -18,10 +18,11 @@ typedef struct MsgUnsetMapFlag {
 	int32_t _unused;
 } MsgUnsetMapFlag;
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_unset_map_flag_v1_out(RsprotExec *x, MsgUnsetMapFlag *m);
 
 /* Per-revision entry points: what revision R calls is packet_unset_map_flag_<R>_out. */
+#define packet_unset_map_flag_osrs1_out packet_unset_map_flag_v1_out
 #define packet_unset_map_flag_rs225_out packet_unset_map_flag_v1_out
 #define packet_unset_map_flag_rs245_2_out packet_unset_map_flag_v1_out
 #define packet_unset_map_flag_rs254_out packet_unset_map_flag_v1_out

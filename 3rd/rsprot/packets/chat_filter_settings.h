@@ -58,8 +58,11 @@ void packet_chat_filter_settings_v18_out(RsprotExec *x, MsgChatFilterSettings *m
 void packet_chat_filter_settings_v19_out(RsprotExec *x, MsgChatFilterSettings *m);
 /* v20 -- revs osrsm242. */
 void packet_chat_filter_settings_v20_out(RsprotExec *x, MsgChatFilterSettings *m);
+/* v21 -- revs osrs1. */
+void packet_chat_filter_settings_v21_out(RsprotExec *x, MsgChatFilterSettings *m);
 
 /* Per-revision entry points: what revision R calls is packet_chat_filter_settings_<R>_out. */
+#define packet_chat_filter_settings_osrs1_out packet_chat_filter_settings_v21_out
 #define packet_chat_filter_settings_osrs221_out packet_chat_filter_settings_v1_out
 #define packet_chat_filter_settings_osrs222_out packet_chat_filter_settings_v2_out
 #define packet_chat_filter_settings_osrs223_out packet_chat_filter_settings_v3_out

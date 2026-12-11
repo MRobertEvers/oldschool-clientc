@@ -72,8 +72,11 @@ void packet_map_anim_v24_out(RsprotExec *x, MsgMapAnim *m);
 void packet_map_anim_v25_out(RsprotExec *x, MsgMapAnim *m);
 /* v26 -- revs osrsm242. */
 void packet_map_anim_v26_out(RsprotExec *x, MsgMapAnim *m);
+/* v27 -- revs osrs1. */
+void packet_map_anim_v27_out(RsprotExec *x, MsgMapAnim *m);
 
 /* Per-revision entry points: what revision R calls is packet_map_anim_<R>_out. */
+#define packet_map_anim_osrs1_out packet_map_anim_v27_out
 #define packet_map_anim_osrs221_out packet_map_anim_v1_out
 #define packet_map_anim_osrs222_out packet_map_anim_v2_out
 #define packet_map_anim_osrs223_out packet_map_anim_v3_out

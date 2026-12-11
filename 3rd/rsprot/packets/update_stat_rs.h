@@ -21,8 +21,11 @@ typedef struct MsgUpdateStatRs {
 
 /* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_update_stat_rs_v1_out(RsprotExec *x, MsgUpdateStatRs *m);
+/* v2 -- revs osrs1. */
+void packet_update_stat_rs_v2_out(RsprotExec *x, MsgUpdateStatRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_stat_rs_<R>_out. */
+#define packet_update_stat_rs_osrs1_out packet_update_stat_rs_v2_out
 #define packet_update_stat_rs_rs225_out packet_update_stat_rs_v1_out
 #define packet_update_stat_rs_rs245_2_out packet_update_stat_rs_v1_out
 #define packet_update_stat_rs_rs254_out packet_update_stat_rs_v1_out

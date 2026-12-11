@@ -369,11 +369,21 @@ packet_obj_add_v26_out(RsprotExec *x, MsgObjAdd *m)
     RSPROT_U4_4321(x, m->quantity);
 }
 
+/* v27 -- revs osrs1. */
+void
+packet_obj_add_v27_out(RsprotExec *x, MsgObjAdd *m)
+{
+    RSPROT_U1_ADD128(x, m->coord_in_zone_packed);
+    RSPROT_U2_12_ADD128(x, m->quantity);
+    RSPROT_U2_21_ADD128(x, m->id);
+}
+
 /*
- * 29 row(s) for 26 layout(s). A revision not listed has no OBJ_ADD and
+ * 30 row(s) for 27 layout(s). A revision not listed has no OBJ_ADD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_add_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_obj_add_v27_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_obj_add_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_obj_add_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_obj_add_v3_out },

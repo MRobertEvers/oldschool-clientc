@@ -19,12 +19,13 @@ typedef struct MsgUpdateRunWeight {
 
 /* v1 -- revs osrs221-241, osrs242, osrs243. */
 void packet_update_runweight_v1_out(RsprotExec *x, MsgUpdateRunWeight *m);
-/* v2 -- revs rs225, rs245.2, rs254, rs289. */
+/* v2 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_update_runweight_v2_out(RsprotExec *x, MsgUpdateRunWeight *m);
 /* v3 -- revs osrsm241, osrsm242. */
 void packet_update_runweight_v3_out(RsprotExec *x, MsgUpdateRunWeight *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_runweight_<R>_out. */
+#define packet_update_runweight_osrs1_out packet_update_runweight_v2_out
 #define packet_update_runweight_osrs221_out packet_update_runweight_v1_out
 #define packet_update_runweight_osrs222_out packet_update_runweight_v1_out
 #define packet_update_runweight_osrs223_out packet_update_runweight_v1_out

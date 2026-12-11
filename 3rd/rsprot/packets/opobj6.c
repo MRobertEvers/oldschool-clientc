@@ -226,11 +226,19 @@ packet_opobj6_v24_in(RsprotExec *x, MsgOpObj6 *m)
     RSPROT_U2_12(x, m->z);
 }
 
+/* v25 -- revs osrs1. */
+void
+packet_opobj6_v25_in(RsprotExec *x, MsgOpObj6 *m)
+{
+    RSPROT_U2_21(x, m->id);
+}
+
 /*
- * 25 row(s) for 24 layout(s). A revision not listed has no OPOBJ6 and
+ * 26 row(s) for 25 layout(s). A revision not listed has no OPOBJ6 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opobj6_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opobj6_v25_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opobj6_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opobj6_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_opobj6_v3_in },

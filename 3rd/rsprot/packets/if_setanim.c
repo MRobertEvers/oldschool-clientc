@@ -170,11 +170,20 @@ packet_if_setanim_v20_out(RsprotExec *x, MsgIfSetAnim *m)
     RSPROT_U2_12_ADD128(x, m->anim);
 }
 
+/* v21 -- revs osrs1. */
+void
+packet_if_setanim_v21_out(RsprotExec *x, MsgIfSetAnim *m)
+{
+    RSPROT_U2_21_ADD128(x, m->anim);
+    RSPROT_COM_1234(x, m->combined_id);
+}
+
 /*
- * 29 row(s) for 20 layout(s). A revision not listed has no IF_SETANIM and
+ * 30 row(s) for 21 layout(s). A revision not listed has no IF_SETANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setanim_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setanim_v21_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setanim_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setanim_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setanim_v3_out },

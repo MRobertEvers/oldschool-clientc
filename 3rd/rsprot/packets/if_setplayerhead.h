@@ -33,8 +33,11 @@ void packet_if_setplayerhead_v6_out(RsprotExec *x, MsgIfSetPlayerHead *m);
 void packet_if_setplayerhead_v7_out(RsprotExec *x, MsgIfSetPlayerHead *m);
 /* v8 -- revs osrsm242. */
 void packet_if_setplayerhead_v8_out(RsprotExec *x, MsgIfSetPlayerHead *m);
+/* v9 -- revs osrs1. */
+void packet_if_setplayerhead_v9_out(RsprotExec *x, MsgIfSetPlayerHead *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setplayerhead_<R>_out. */
+#define packet_if_setplayerhead_osrs1_out packet_if_setplayerhead_v9_out
 #define packet_if_setplayerhead_osrs221_out packet_if_setplayerhead_v1_out
 #define packet_if_setplayerhead_osrs222_out packet_if_setplayerhead_v2_out
 #define packet_if_setplayerhead_osrs223_out packet_if_setplayerhead_v3_out

@@ -244,11 +244,21 @@ packet_if_setposition_v26_out(RsprotExec *x, MsgIfSetPosition *m)
     RSPROT_COM_2143(x, m->combined_id);
 }
 
+/* v27 -- revs osrs1. */
+void
+packet_if_setposition_v27_out(RsprotExec *x, MsgIfSetPosition *m)
+{
+    RSPROT_U2_12_ADD128(x, m->y);
+    RSPROT_U2_21(x, m->x);
+    RSPROT_COM_4321(x, m->combined_id);
+}
+
 /*
- * 29 row(s) for 26 layout(s). A revision not listed has no IF_SETPOSITION and
+ * 30 row(s) for 27 layout(s). A revision not listed has no IF_SETPOSITION and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setposition_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setposition_v27_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setposition_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setposition_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setposition_v3_out },

@@ -30,7 +30,7 @@ packet_cam_shake_v2_out(RsprotExec *x, MsgCamShake *m)
     RSPROT_U1(x, m->rate);
 }
 
-/* v3 -- revs rs225, rs245.2, rs254, rs289. */
+/* v3 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void
 packet_cam_shake_v3_out(RsprotExec *x, MsgCamShake *m)
 {
@@ -51,10 +51,11 @@ packet_cam_shake_v4_out(RsprotExec *x, MsgCamShake *m)
 }
 
 /*
- * 10 row(s) for 4 layout(s). A revision not listed has no CAM_SHAKE and
+ * 11 row(s) for 4 layout(s). A revision not listed has no CAM_SHAKE and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_cam_shake_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_cam_shake_v3_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_cam_shake_v1_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_cam_shake_v2_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_cam_shake_v2_out },

@@ -179,11 +179,21 @@ packet_opobj4_v17_in(RsprotExec *x, MsgOpObj4 *m)
     RSPROT_U2_12(x, m->id);
 }
 
+/* v18 -- revs osrs1. */
+void
+packet_opobj4_v18_in(RsprotExec *x, MsgOpObj4 *m)
+{
+    RSPROT_U2_21(x, m->z);
+    RSPROT_U2_21(x, m->x);
+    RSPROT_U2_21_ADD128(x, m->id);
+}
+
 /*
- * 20 row(s) for 17 layout(s). A revision not listed has no OPOBJ4 and
+ * 21 row(s) for 18 layout(s). A revision not listed has no OPOBJ4 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opobj4_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opobj4_v18_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opobj4_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opobj4_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_opobj4_v3_in },

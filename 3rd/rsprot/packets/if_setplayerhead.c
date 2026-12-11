@@ -66,11 +66,19 @@ packet_if_setplayerhead_v8_out(RsprotExec *x, MsgIfSetPlayerHead *m)
     RSPROT_COM_4321(x, m->combined_id);
 }
 
+/* v9 -- revs osrs1. */
+void
+packet_if_setplayerhead_v9_out(RsprotExec *x, MsgIfSetPlayerHead *m)
+{
+    RSPROT_COM_2143(x, m->combined_id);
+}
+
 /*
- * 26 row(s) for 8 layout(s). A revision not listed has no IF_SETPLAYERHEAD and
+ * 27 row(s) for 9 layout(s). A revision not listed has no IF_SETPLAYERHEAD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setplayerhead_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setplayerhead_v9_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setplayerhead_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setplayerhead_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setplayerhead_v3_out },

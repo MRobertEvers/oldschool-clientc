@@ -67,8 +67,11 @@ void packet_if_opensub_v22_out(RsprotExec *x, MsgIfOpenSub *m);
 void packet_if_opensub_v23_out(RsprotExec *x, MsgIfOpenSub *m);
 /* v24 -- revs osrsm242. */
 void packet_if_opensub_v24_out(RsprotExec *x, MsgIfOpenSub *m);
+/* v25 -- revs osrs1. */
+void packet_if_opensub_v25_out(RsprotExec *x, MsgIfOpenSub *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_opensub_<R>_out. */
+#define packet_if_opensub_osrs1_out packet_if_opensub_v25_out
 #define packet_if_opensub_osrs221_out packet_if_opensub_v1_out
 #define packet_if_opensub_osrs222_out packet_if_opensub_v2_out
 #define packet_if_opensub_osrs223_out packet_if_opensub_v3_out

@@ -20,11 +20,22 @@ packet_obj_reveal_v1_out(RsprotExec *x, MsgObjReveal *m)
     RSPROT_U2_12(x, m->receiver);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_obj_reveal_v2_out(RsprotExec *x, MsgObjReveal *m)
+{
+    RSPROT_U1_NEG(x, m->coord_in_zone_packed);
+    RSPROT_U2_12(x, m->receiver);
+    RSPROT_U2_12_ADD128(x, m->quantity);
+    RSPROT_U2_12(x, m->id);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no OBJ_REVEAL and
+ * 5 row(s) for 2 layout(s). A revision not listed has no OBJ_REVEAL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_reveal_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_obj_reveal_v2_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_obj_reveal_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_obj_reveal_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_obj_reveal_v1_out },

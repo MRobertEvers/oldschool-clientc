@@ -24,8 +24,11 @@ typedef struct MsgMessageGame {
 void packet_message_game_v1_out(RsprotExec *x, MsgMessageGame *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_message_game_v2_out(RsprotExec *x, MsgMessageGame *m);
+/* v3 -- revs osrs1. */
+void packet_message_game_v3_out(RsprotExec *x, MsgMessageGame *m);
 
 /* Per-revision entry points: what revision R calls is packet_message_game_<R>_out. */
+#define packet_message_game_osrs1_out packet_message_game_v3_out
 #define packet_message_game_osrs221_out packet_message_game_v1_out
 #define packet_message_game_osrs222_out packet_message_game_v1_out
 #define packet_message_game_osrs223_out packet_message_game_v1_out

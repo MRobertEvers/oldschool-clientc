@@ -27,8 +27,11 @@ void packet_update_inv_stoptransmit_v3_out(RsprotExec *x, MsgUpdateInvStopTransm
 void packet_update_inv_stoptransmit_v4_out(RsprotExec *x, MsgUpdateInvStopTransmit *m);
 /* v5 -- revs osrsm241, osrsm242. */
 void packet_update_inv_stoptransmit_v5_out(RsprotExec *x, MsgUpdateInvStopTransmit *m);
+/* v6 -- revs osrs1. */
+void packet_update_inv_stoptransmit_v6_out(RsprotExec *x, MsgUpdateInvStopTransmit *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_inv_stoptransmit_<R>_out. */
+#define packet_update_inv_stoptransmit_osrs1_out packet_update_inv_stoptransmit_v6_out
 #define packet_update_inv_stoptransmit_osrs221_out packet_update_inv_stoptransmit_v1_out
 #define packet_update_inv_stoptransmit_osrs222_out packet_update_inv_stoptransmit_v2_out
 #define packet_update_inv_stoptransmit_osrs223_out packet_update_inv_stoptransmit_v2_out

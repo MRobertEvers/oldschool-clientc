@@ -34,11 +34,36 @@ packet_move_minimapclick_rs_v1_in(RsprotExec *x, MsgMoveMinimapclickRs *m)
     RSPROT_CONST(x, U1, 63);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_move_minimapclick_rs_v2_in(RsprotExec *x, MsgMoveMinimapclickRs *m)
+{
+    for (int32_t rs_i = 0; RSPROT_MORE_BUT(x, m->route_count, rs_i, 24, 19); rs_i++) {
+        RSPROT_U1_NEG(x, m->route_dx[rs_i]);
+        RSPROT_U1_SUB128(x, m->route_dz[rs_i]);
+    }
+    RSPROT_U2_21_ADD128(x, m->route_z);
+    RSPROT_U1(x, m->key_combination);
+    RSPROT_U2_12(x, m->route_x);
+    RSPROT_U1(x, m->minimap_width);
+    RSPROT_U1(x, m->minimap_height);
+    RSPROT_U2_12(x, m->camera_angle_y);
+    RSPROT_U1(x, m->checkpoint1);
+    RSPROT_U1(x, m->checkpoint2);
+    RSPROT_U1(x, m->checkpoint3);
+    RSPROT_U1(x, m->checkpoint4);
+    RSPROT_U2_12(x, m->fine_x);
+    RSPROT_U2_12(x, m->fine_z);
+    RSPROT_U1(x, m->checkpoint5);
+    RSPROT_CONST(x, U1, 63);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no MOVE_MINIMAPCLICK_RS and
+ * 5 row(s) for 2 layout(s). A revision not listed has no MOVE_MINIMAPCLICK_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_move_minimapclick_rs_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_move_minimapclick_rs_v2_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_move_minimapclick_rs_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_move_minimapclick_rs_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_move_minimapclick_rs_v1_in },

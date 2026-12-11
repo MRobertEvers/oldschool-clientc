@@ -58,8 +58,11 @@ void packet_resume_pausebutton_v18_in(RsprotExec *x, MsgResumePauseButton *m);
 void packet_resume_pausebutton_v19_in(RsprotExec *x, MsgResumePauseButton *m);
 /* v20 -- revs osrsm242. */
 void packet_resume_pausebutton_v20_in(RsprotExec *x, MsgResumePauseButton *m);
+/* v21 -- revs osrs1. */
+void packet_resume_pausebutton_v21_in(RsprotExec *x, MsgResumePauseButton *m);
 
 /* Per-revision entry points: what revision R calls is packet_resume_pausebutton_<R>_in. */
+#define packet_resume_pausebutton_osrs1_in packet_resume_pausebutton_v21_in
 #define packet_resume_pausebutton_osrs221_in packet_resume_pausebutton_v1_in
 #define packet_resume_pausebutton_osrs222_in packet_resume_pausebutton_v2_in
 #define packet_resume_pausebutton_osrs223_in packet_resume_pausebutton_v3_in

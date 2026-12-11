@@ -19,11 +19,21 @@ packet_update_stat_rs_v1_out(RsprotExec *x, MsgUpdateStatRs *m)
     RSPROT_U1(x, m->level);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_update_stat_rs_v2_out(RsprotExec *x, MsgUpdateStatRs *m)
+{
+    RSPROT_U1_ADD128(x, m->level);
+    RSPROT_U1_ADD128(x, m->stat);
+    RSPROT_U4_1234(x, m->experience);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no UPDATE_STAT_RS and
+ * 5 row(s) for 2 layout(s). A revision not listed has no UPDATE_STAT_RS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_stat_rs_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_update_stat_rs_v2_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_update_stat_rs_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_update_stat_rs_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_update_stat_rs_v1_out },

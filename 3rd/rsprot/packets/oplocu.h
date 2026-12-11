@@ -24,8 +24,11 @@ typedef struct MsgOplocu {
 
 /* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_oplocu_v1_in(RsprotExec *x, MsgOplocu *m);
+/* v2 -- revs osrs1. */
+void packet_oplocu_v2_in(RsprotExec *x, MsgOplocu *m);
 
 /* Per-revision entry points: what revision R calls is packet_oplocu_<R>_in. */
+#define packet_oplocu_osrs1_in packet_oplocu_v2_in
 #define packet_oplocu_rs225_in packet_oplocu_v1_in
 #define packet_oplocu_rs245_2_in packet_oplocu_v1_in
 #define packet_oplocu_rs254_in packet_oplocu_v1_in

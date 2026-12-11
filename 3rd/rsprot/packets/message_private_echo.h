@@ -25,6 +25,7 @@ typedef struct MsgMessagePrivateEcho {
 /* v1 -- revs 223-243. */
 void packet_message_private_echo_v1_out(RsprotExec *x, MsgMessagePrivateEcho *m);
 
+#define packet_message_private_echo_osrs1_out packet_message_private_echo_v1_out
 #define packet_message_private_echo_osrs223_out packet_message_private_echo_v1_out
 #define packet_message_private_echo_osrs224_out packet_message_private_echo_v1_out
 #define packet_message_private_echo_osrs225_out packet_message_private_echo_v1_out

@@ -25,8 +25,11 @@ typedef struct MsgLastLoginInfo {
 void packet_last_login_info_v1_out(RsprotExec *x, MsgLastLoginInfo *m);
 /* v2 -- revs rs225. */
 void packet_last_login_info_v2_out(RsprotExec *x, MsgLastLoginInfo *m);
+/* v3 -- revs osrs1. */
+void packet_last_login_info_v3_out(RsprotExec *x, MsgLastLoginInfo *m);
 
 /* Per-revision entry points: what revision R calls is packet_last_login_info_<R>_out. */
+#define packet_last_login_info_osrs1_out packet_last_login_info_v3_out
 #define packet_last_login_info_rs225_out packet_last_login_info_v2_out
 #define packet_last_login_info_rs245_2_out packet_last_login_info_v1_out
 #define packet_last_login_info_rs254_out packet_last_login_info_v1_out

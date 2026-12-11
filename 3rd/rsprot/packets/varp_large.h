@@ -56,8 +56,11 @@ void packet_varp_large_v17_out(RsprotExec *x, MsgVarpLarge *m);
 void packet_varp_large_v18_out(RsprotExec *x, MsgVarpLarge *m);
 /* v19 -- revs osrsm242. */
 void packet_varp_large_v19_out(RsprotExec *x, MsgVarpLarge *m);
+/* v20 -- revs osrs1. */
+void packet_varp_large_v20_out(RsprotExec *x, MsgVarpLarge *m);
 
 /* Per-revision entry points: what revision R calls is packet_varp_large_<R>_out. */
+#define packet_varp_large_osrs1_out packet_varp_large_v20_out
 #define packet_varp_large_osrs221_out packet_varp_large_v1_out
 #define packet_varp_large_osrs222_out packet_varp_large_v2_out
 #define packet_varp_large_osrs223_out packet_varp_large_v3_out

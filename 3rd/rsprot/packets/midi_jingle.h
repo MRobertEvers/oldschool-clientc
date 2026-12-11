@@ -60,8 +60,11 @@ void packet_midi_jingle_v19_out(RsprotExec *x, MsgMidiJingle *m);
 void packet_midi_jingle_v20_out(RsprotExec *x, MsgMidiJingle *m);
 /* v21 -- revs osrsm242. */
 void packet_midi_jingle_v21_out(RsprotExec *x, MsgMidiJingle *m);
+/* v22 -- revs osrs1. */
+void packet_midi_jingle_v22_out(RsprotExec *x, MsgMidiJingle *m);
 
 /* Per-revision entry points: what revision R calls is packet_midi_jingle_<R>_out. */
+#define packet_midi_jingle_osrs1_out packet_midi_jingle_v22_out
 #define packet_midi_jingle_osrs221_out packet_midi_jingle_v1_out
 #define packet_midi_jingle_osrs222_out packet_midi_jingle_v2_out
 #define packet_midi_jingle_osrs223_out packet_midi_jingle_v3_out

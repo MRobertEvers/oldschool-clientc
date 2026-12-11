@@ -18,7 +18,7 @@ typedef struct MsgFriendChatSetRank {
 	int32_t rank;
 } MsgFriendChatSetRank;
 
-/* v1 -- revs osrs221, osrs225, osrs231, osrs233, osrs243. */
+/* v1 -- revs osrs1, osrs221, osrs225, osrs231, osrs233, osrs243. */
 void packet_friendchat_setrank_v1_in(RsprotExec *x, MsgFriendChatSetRank *m);
 /* v2 -- revs osrs222, osrs240. */
 void packet_friendchat_setrank_v2_in(RsprotExec *x, MsgFriendChatSetRank *m);
@@ -40,6 +40,7 @@ void packet_friendchat_setrank_v9_in(RsprotExec *x, MsgFriendChatSetRank *m);
 void packet_friendchat_setrank_v10_in(RsprotExec *x, MsgFriendChatSetRank *m);
 
 /* Per-revision entry points: what revision R calls is packet_friendchat_setrank_<R>_in. */
+#define packet_friendchat_setrank_osrs1_in packet_friendchat_setrank_v1_in
 #define packet_friendchat_setrank_osrs221_in packet_friendchat_setrank_v1_in
 #define packet_friendchat_setrank_osrs222_in packet_friendchat_setrank_v2_in
 #define packet_friendchat_setrank_osrs223_in packet_friendchat_setrank_v3_in

@@ -24,8 +24,11 @@ typedef struct MsgOpobju {
 
 /* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opobju_v1_in(RsprotExec *x, MsgOpobju *m);
+/* v2 -- revs osrs1. */
+void packet_opobju_v2_in(RsprotExec *x, MsgOpobju *m);
 
 /* Per-revision entry points: what revision R calls is packet_opobju_<R>_in. */
+#define packet_opobju_osrs1_in packet_opobju_v2_in
 #define packet_opobju_rs225_in packet_opobju_v1_in
 #define packet_opobju_rs245_2_in packet_opobju_v1_in
 #define packet_opobju_rs254_in packet_opobju_v1_in

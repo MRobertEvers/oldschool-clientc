@@ -22,11 +22,24 @@ packet_oplocu_v1_in(RsprotExec *x, MsgOplocu *m)
     RSPROT_U2_12(x, m->selected_combined_id);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_oplocu_v2_in(RsprotExec *x, MsgOplocu *m)
+{
+    RSPROT_COM_4321(x, m->selected_combined_id);
+    RSPROT_U2_12(x, m->selected_sub);
+    RSPROT_U2_12(x, m->id);
+    RSPROT_U2_12_ADD128(x, m->x);
+    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_U2_12_ADD128(x, m->z);
+}
+
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no OPLOCU and
+ * 5 row(s) for 2 layout(s). A revision not listed has no OPLOCU and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_oplocu_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_oplocu_v2_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_oplocu_v1_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_oplocu_v1_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_oplocu_v1_in },

@@ -19,7 +19,7 @@ typedef struct MsgLogout {
 	int32_t _unused;
 } MsgLogout;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_logout_v1_out(RsprotExec *x, MsgLogout *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_logout_v2_out(RsprotExec *x, MsgLogout *m);
@@ -27,6 +27,7 @@ void packet_logout_v2_out(RsprotExec *x, MsgLogout *m);
 void packet_logout_v3_out(RsprotExec *x, MsgLogout *m);
 
 /* Per-revision entry points: what revision R calls is packet_logout_<R>_out. */
+#define packet_logout_osrs1_out packet_logout_v1_out
 #define packet_logout_osrs221_out packet_logout_v1_out
 #define packet_logout_osrs222_out packet_logout_v1_out
 #define packet_logout_osrs223_out packet_logout_v1_out

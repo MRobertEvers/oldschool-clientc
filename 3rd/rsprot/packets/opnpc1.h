@@ -50,8 +50,11 @@ void packet_opnpc1_v14_in(RsprotExec *x, MsgOpNpc1 *m);
 void packet_opnpc1_v15_in(RsprotExec *x, MsgOpNpc1 *m);
 /* v16 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_opnpc1_v16_in(RsprotExec *x, MsgOpNpc1 *m);
+/* v17 -- revs osrs1. */
+void packet_opnpc1_v17_in(RsprotExec *x, MsgOpNpc1 *m);
 
 /* Per-revision entry points: what revision R calls is packet_opnpc1_<R>_in. */
+#define packet_opnpc1_osrs1_in packet_opnpc1_v17_in
 #define packet_opnpc1_osrs221_in packet_opnpc1_v1_in
 #define packet_opnpc1_osrs222_in packet_opnpc1_v2_in
 #define packet_opnpc1_osrs223_in packet_opnpc1_v3_in

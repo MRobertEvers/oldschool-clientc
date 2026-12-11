@@ -169,11 +169,19 @@ packet_opplayer4_v20_in(RsprotExec *x, MsgOpPlayer4 *m)
     RSPROT_U1_SUB128(x, m->control_key);
 }
 
+/* v21 -- revs osrs1. */
+void
+packet_opplayer4_v21_in(RsprotExec *x, MsgOpPlayer4 *m)
+{
+    RSPROT_U2_12(x, m->index);
+}
+
 /*
- * 28 row(s) for 20 layout(s). A revision not listed has no OPPLAYER4 and
+ * 29 row(s) for 21 layout(s). A revision not listed has no OPPLAYER4 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opplayer4_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opplayer4_v21_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opplayer4_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opplayer4_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_opplayer4_v3_in },

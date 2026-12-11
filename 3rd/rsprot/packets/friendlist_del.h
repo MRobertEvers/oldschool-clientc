@@ -17,12 +17,13 @@ typedef struct MsgFriendListDel {
 	const char *name;
 } MsgFriendListDel;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_friendlist_del_v1_in(RsprotExec *x, MsgFriendListDel *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_friendlist_del_v2_in(RsprotExec *x, MsgFriendListDel *m);
 
 /* Per-revision entry points: what revision R calls is packet_friendlist_del_<R>_in. */
+#define packet_friendlist_del_osrs1_in packet_friendlist_del_v1_in
 #define packet_friendlist_del_osrs221_in packet_friendlist_del_v1_in
 #define packet_friendlist_del_osrs222_in packet_friendlist_del_v1_in
 #define packet_friendlist_del_osrs223_in packet_friendlist_del_v1_in

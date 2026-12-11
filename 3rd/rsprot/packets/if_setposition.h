@@ -71,8 +71,11 @@ void packet_if_setposition_v24_out(RsprotExec *x, MsgIfSetPosition *m);
 void packet_if_setposition_v25_out(RsprotExec *x, MsgIfSetPosition *m);
 /* v26 -- revs osrsm242. */
 void packet_if_setposition_v26_out(RsprotExec *x, MsgIfSetPosition *m);
+/* v27 -- revs osrs1. */
+void packet_if_setposition_v27_out(RsprotExec *x, MsgIfSetPosition *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setposition_<R>_out. */
+#define packet_if_setposition_osrs1_out packet_if_setposition_v27_out
 #define packet_if_setposition_osrs221_out packet_if_setposition_v1_out
 #define packet_if_setposition_osrs222_out packet_if_setposition_v2_out
 #define packet_if_setposition_osrs223_out packet_if_setposition_v3_out

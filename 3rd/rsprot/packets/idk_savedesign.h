@@ -19,10 +19,11 @@ typedef struct MsgIdkSavedesign {
 	int32_t colours[5];
 } MsgIdkSavedesign;
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_idk_savedesign_v1_in(RsprotExec *x, MsgIdkSavedesign *m);
 
 /* Per-revision entry points: what revision R calls is packet_idk_savedesign_<R>_in. */
+#define packet_idk_savedesign_osrs1_in packet_idk_savedesign_v1_in
 #define packet_idk_savedesign_rs225_in packet_idk_savedesign_v1_in
 #define packet_idk_savedesign_rs245_2_in packet_idk_savedesign_v1_in
 #define packet_idk_savedesign_rs254_in packet_idk_savedesign_v1_in

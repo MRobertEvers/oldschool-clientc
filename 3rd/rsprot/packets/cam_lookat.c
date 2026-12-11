@@ -32,7 +32,7 @@ packet_cam_lookat_v2_out(RsprotExec *x, MsgCamLookAt *m)
     RSPROT_U1(x, m->rate2);
 }
 
-/* v3 -- revs rs225, rs245.2, rs254, rs289. */
+/* v3 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void
 packet_cam_lookat_v3_out(RsprotExec *x, MsgCamLookAt *m)
 {
@@ -44,10 +44,11 @@ packet_cam_lookat_v3_out(RsprotExec *x, MsgCamLookAt *m)
 }
 
 /*
- * 6 row(s) for 3 layout(s). A revision not listed has no CAM_LOOKAT and
+ * 7 row(s) for 3 layout(s). A revision not listed has no CAM_LOOKAT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_cam_lookat_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_cam_lookat_v3_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_cam_lookat_v1_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(235), (RsprotCodecFn)packet_cam_lookat_v2_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_cam_lookat_v3_out },

@@ -226,11 +226,21 @@ packet_if_setrotatespeed_v24_out(RsprotExec *x, MsgIfSetRotateSpeed *m)
     RSPROT_U2_12_ADD128(x, m->x_speed);
 }
 
+/* v25 -- revs osrs1. */
+void
+packet_if_setrotatespeed_v25_out(RsprotExec *x, MsgIfSetRotateSpeed *m)
+{
+    RSPROT_COM_4321(x, m->combined_id);
+    RSPROT_U2_21_ADD128(x, m->x_speed);
+    RSPROT_U2_21_ADD128(x, m->y_speed);
+}
+
 /*
- * 25 row(s) for 24 layout(s). A revision not listed has no IF_SETROTATESPEED and
+ * 26 row(s) for 25 layout(s). A revision not listed has no IF_SETROTATESPEED and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setrotatespeed_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setrotatespeed_v25_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setrotatespeed_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setrotatespeed_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setrotatespeed_v3_out },

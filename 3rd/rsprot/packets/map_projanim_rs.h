@@ -27,10 +27,11 @@ typedef struct MsgMapProjanimRs {
 	int32_t progress;
 } MsgMapProjanimRs;
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void packet_map_projanim_rs_v1_out(RsprotExec *x, MsgMapProjanimRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_map_projanim_rs_<R>_out. */
+#define packet_map_projanim_rs_osrs1_out packet_map_projanim_rs_v1_out
 #define packet_map_projanim_rs_rs225_out packet_map_projanim_rs_v1_out
 #define packet_map_projanim_rs_rs245_2_out packet_map_projanim_rs_v1_out
 #define packet_map_projanim_rs_rs254_out packet_map_projanim_rs_v1_out

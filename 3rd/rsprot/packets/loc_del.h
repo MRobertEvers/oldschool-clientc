@@ -54,8 +54,11 @@ void packet_loc_del_v16_out(RsprotExec *x, MsgLocDel *m);
 void packet_loc_del_v17_out(RsprotExec *x, MsgLocDel *m);
 /* v18 -- revs osrsm242. */
 void packet_loc_del_v18_out(RsprotExec *x, MsgLocDel *m);
+/* v19 -- revs osrs1. */
+void packet_loc_del_v19_out(RsprotExec *x, MsgLocDel *m);
 
 /* Per-revision entry points: what revision R calls is packet_loc_del_<R>_out. */
+#define packet_loc_del_osrs1_out packet_loc_del_v19_out
 #define packet_loc_del_osrs221_out packet_loc_del_v1_out
 #define packet_loc_del_osrs222_out packet_loc_del_v2_out
 #define packet_loc_del_osrs223_out packet_loc_del_v3_out

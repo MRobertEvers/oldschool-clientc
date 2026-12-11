@@ -270,11 +270,22 @@ packet_map_anim_v26_out(RsprotExec *x, MsgMapAnim *m)
     RSPROT_U2_12_ADD128(x, m->delay);
 }
 
+/* v27 -- revs osrs1. */
+void
+packet_map_anim_v27_out(RsprotExec *x, MsgMapAnim *m)
+{
+    RSPROT_U1(x, m->coord_in_zone_packed);
+    RSPROT_U2_12(x, m->id);
+    RSPROT_U1(x, m->height);
+    RSPROT_U2_12(x, m->delay);
+}
+
 /*
- * 29 row(s) for 26 layout(s). A revision not listed has no MAP_ANIM and
+ * 30 row(s) for 27 layout(s). A revision not listed has no MAP_ANIM and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_map_anim_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_map_anim_v27_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_map_anim_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_map_anim_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_map_anim_v3_out },

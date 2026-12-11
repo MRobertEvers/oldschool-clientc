@@ -54,8 +54,11 @@ void packet_oploc5_v15_in(RsprotExec *x, MsgOpLoc5 *m);
 void packet_oploc5_v16_in(RsprotExec *x, MsgOpLoc5 *m);
 /* v17 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_oploc5_v17_in(RsprotExec *x, MsgOpLoc5 *m);
+/* v18 -- revs osrs1. */
+void packet_oploc5_v18_in(RsprotExec *x, MsgOpLoc5 *m);
 
 /* Per-revision entry points: what revision R calls is packet_oploc5_<R>_in. */
+#define packet_oploc5_osrs1_in packet_oploc5_v18_in
 #define packet_oploc5_osrs221_in packet_oploc5_v1_in
 #define packet_oploc5_osrs222_in packet_oploc5_v2_in
 #define packet_oploc5_osrs223_in packet_oploc5_v3_in

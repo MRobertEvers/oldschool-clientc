@@ -122,11 +122,20 @@ packet_if_setmodel_v14_out(RsprotExec *x, MsgIfSetModel *m)
     RSPROT_U2_12(x, m->model);
 }
 
+/* v15 -- revs osrs1. */
+void
+packet_if_setmodel_v15_out(RsprotExec *x, MsgIfSetModel *m)
+{
+    RSPROT_U2_12(x, m->model);
+    RSPROT_COM_3412(x, m->combined_id);
+}
+
 /*
- * 20 row(s) for 14 layout(s). A revision not listed has no IF_SETMODEL and
+ * 21 row(s) for 15 layout(s). A revision not listed has no IF_SETMODEL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setmodel_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setmodel_v15_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setmodel_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setmodel_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setmodel_v3_out },

@@ -170,11 +170,20 @@ packet_chat_filter_settings_v20_out(RsprotExec *x, MsgChatFilterSettings *m)
     RSPROT_U1_NEG(x, m->public_chat_filter);
 }
 
+/* v21 -- revs osrs1. */
+void
+packet_chat_filter_settings_v21_out(RsprotExec *x, MsgChatFilterSettings *m)
+{
+    RSPROT_U1(x, m->public_chat_filter);
+    RSPROT_U1(x, m->trade_chat_filter);
+}
+
 /*
- * 25 row(s) for 20 layout(s). A revision not listed has no CHAT_FILTER_SETTINGS and
+ * 26 row(s) for 21 layout(s). A revision not listed has no CHAT_FILTER_SETTINGS and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_chat_filter_settings_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_chat_filter_settings_v21_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_chat_filter_settings_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_chat_filter_settings_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_chat_filter_settings_v3_out },

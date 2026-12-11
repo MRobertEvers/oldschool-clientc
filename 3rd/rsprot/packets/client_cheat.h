@@ -40,6 +40,7 @@ void packet_client_cheat_v2_in(RsprotExec *x, MsgClientCheat *m);
 /* osrsm241 -- the Android 241.4 client. */
 void packet_client_cheat_osrsm241_in(RsprotExec *x, MsgClientCheat *m);
 
+#define packet_client_cheat_osrs1_in packet_client_cheat_v1_in
 #define packet_client_cheat_osrs221_in packet_client_cheat_v1_in
 #define packet_client_cheat_osrs222_in packet_client_cheat_v1_in
 #define packet_client_cheat_osrs223_in packet_client_cheat_v1_in

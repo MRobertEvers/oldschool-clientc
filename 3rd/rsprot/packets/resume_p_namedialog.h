@@ -17,12 +17,13 @@ typedef struct MsgResumePNameDialog {
 	const char *name;
 } MsgResumePNameDialog;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_resume_p_namedialog_v1_in(RsprotExec *x, MsgResumePNameDialog *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_resume_p_namedialog_v2_in(RsprotExec *x, MsgResumePNameDialog *m);
 
 /* Per-revision entry points: what revision R calls is packet_resume_p_namedialog_<R>_in. */
+#define packet_resume_p_namedialog_osrs1_in packet_resume_p_namedialog_v1_in
 #define packet_resume_p_namedialog_osrs221_in packet_resume_p_namedialog_v1_in
 #define packet_resume_p_namedialog_osrs222_in packet_resume_p_namedialog_v1_in
 #define packet_resume_p_namedialog_osrs223_in packet_resume_p_namedialog_v1_in

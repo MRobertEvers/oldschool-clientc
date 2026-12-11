@@ -145,11 +145,19 @@ packet_opplayer2_v17_in(RsprotExec *x, MsgOpPlayer2 *m)
     RSPROT_U2_12(x, m->index);
 }
 
+/* v18 -- revs osrs1. */
+void
+packet_opplayer2_v18_in(RsprotExec *x, MsgOpPlayer2 *m)
+{
+    RSPROT_U2_12(x, m->index);
+}
+
 /*
- * 26 row(s) for 17 layout(s). A revision not listed has no OPPLAYER2 and
+ * 27 row(s) for 18 layout(s). A revision not listed has no OPPLAYER2 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opplayer2_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_opplayer2_v18_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_opplayer2_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_opplayer2_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_opplayer2_v3_in },

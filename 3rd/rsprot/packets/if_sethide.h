@@ -62,8 +62,11 @@ void packet_if_sethide_v20_out(RsprotExec *x, MsgIfSetHide *m);
 void packet_if_sethide_v21_out(RsprotExec *x, MsgIfSetHide *m);
 /* v22 -- revs osrsm242. */
 void packet_if_sethide_v22_out(RsprotExec *x, MsgIfSetHide *m);
+/* v23 -- revs osrs1. */
+void packet_if_sethide_v23_out(RsprotExec *x, MsgIfSetHide *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_sethide_<R>_out. */
+#define packet_if_sethide_osrs1_out packet_if_sethide_v23_out
 #define packet_if_sethide_osrs221_out packet_if_sethide_v1_out
 #define packet_if_sethide_osrs222_out packet_if_sethide_v2_out
 #define packet_if_sethide_osrs223_out packet_if_sethide_v3_out

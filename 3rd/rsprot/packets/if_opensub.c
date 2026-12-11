@@ -226,11 +226,21 @@ packet_if_opensub_v24_out(RsprotExec *x, MsgIfOpenSub *m)
     RSPROT_U2_21(x, m->interface_id);
 }
 
+/* v25 -- revs osrs1. */
+void
+packet_if_opensub_v25_out(RsprotExec *x, MsgIfOpenSub *m)
+{
+    RSPROT_U1_NEG(x, m->type);
+    RSPROT_U2_12_ADD128(x, m->interface_id);
+    RSPROT_COM_4321(x, m->destination_combined_id);
+}
+
 /*
- * 25 row(s) for 24 layout(s). A revision not listed has no IF_OPENSUB and
+ * 26 row(s) for 25 layout(s). A revision not listed has no IF_OPENSUB and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_opensub_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_opensub_v25_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_opensub_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_opensub_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_opensub_v3_out },

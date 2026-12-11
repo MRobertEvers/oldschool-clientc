@@ -19,7 +19,7 @@ typedef struct MsgCamReset {
 	int32_t _unused;
 } MsgCamReset;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_cam_reset_v1_out(RsprotExec *x, MsgCamReset *m);
 /* v2 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_cam_reset_v2_out(RsprotExec *x, MsgCamReset *m);
@@ -27,6 +27,7 @@ void packet_cam_reset_v2_out(RsprotExec *x, MsgCamReset *m);
 void packet_cam_reset_v3_out(RsprotExec *x, MsgCamReset *m);
 
 /* Per-revision entry points: what revision R calls is packet_cam_reset_<R>_out. */
+#define packet_cam_reset_osrs1_out packet_cam_reset_v1_out
 #define packet_cam_reset_osrs221_out packet_cam_reset_v1_out
 #define packet_cam_reset_osrs222_out packet_cam_reset_v1_out
 #define packet_cam_reset_osrs223_out packet_cam_reset_v1_out

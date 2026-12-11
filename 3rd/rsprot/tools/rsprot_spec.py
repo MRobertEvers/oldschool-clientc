@@ -13,7 +13,8 @@ family's file the shape tools/rsprot_gen.py builds from:
 
     spec/packets/<file>.ini
         [packet]            prot, dir, summary, doc*, source, source_path,
-                            include*, bind*
+                            include*, bind*, msg? (a struct some `include`
+                            declares, used instead of a [struct:] of its own)
         [struct:<name>]     doc*; then per field: field_doc*, field, note?
         [define:<name>]     doc*, value
         [layout]            one per version, in version order: revs, then
@@ -176,6 +177,11 @@ def load_packet(path):
                     p.setdefault("includes", []).append(value)
                 elif key == "bind":
                     p.setdefault("binds", []).append(value)
+                elif key == "msg":
+                    # The message is another packet's struct, from a header
+                    # named by `include` (one layout per prot where a bound
+                    # family's members moved their fields apart).
+                    p["msg"] = value
                 else:
                     fail(path, name, "unknown key %r" % key)
         elif name.startswith("struct:"):

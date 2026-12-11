@@ -90,11 +90,20 @@ packet_if_settext_v10_out(RsprotExec *x, MsgIfSetText *m)
     RSPROT_COM_1234(x, m->combined_id);
 }
 
+/* v11 -- revs osrs1. */
+void
+packet_if_settext_v11_out(RsprotExec *x, MsgIfSetText *m)
+{
+    RSPROT_JSTR(x, m->text);
+    RSPROT_COM_2143(x, m->combined_id);
+}
+
 /*
- * 23 row(s) for 10 layout(s). A revision not listed has no IF_SETTEXT and
+ * 24 row(s) for 11 layout(s). A revision not listed has no IF_SETTEXT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_settext_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_settext_v11_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_settext_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_settext_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_settext_v3_out },

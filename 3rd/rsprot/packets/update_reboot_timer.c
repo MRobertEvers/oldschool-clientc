@@ -45,11 +45,19 @@ packet_update_reboot_timer_v5_out(RsprotExec *x, MsgUpdateRebootTimer *m)
     RSPROT_U2_12(x, m->game_cycles);
 }
 
+/* v6 -- revs osrs1. */
+void
+packet_update_reboot_timer_v6_out(RsprotExec *x, MsgUpdateRebootTimer *m)
+{
+    RSPROT_U2_12_ADD128(x, m->game_cycles);
+}
+
 /*
- * 17 row(s) for 5 layout(s). A revision not listed has no UPDATE_REBOOT_TIMER and
+ * 18 row(s) for 6 layout(s). A revision not listed has no UPDATE_REBOOT_TIMER and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_update_reboot_timer_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_update_reboot_timer_v6_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_update_reboot_timer_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_update_reboot_timer_v2_out },
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(224), (RsprotCodecFn)packet_update_reboot_timer_v3_out },

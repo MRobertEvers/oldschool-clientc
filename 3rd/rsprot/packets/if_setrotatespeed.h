@@ -67,8 +67,11 @@ void packet_if_setrotatespeed_v22_out(RsprotExec *x, MsgIfSetRotateSpeed *m);
 void packet_if_setrotatespeed_v23_out(RsprotExec *x, MsgIfSetRotateSpeed *m);
 /* v24 -- revs osrsm242. */
 void packet_if_setrotatespeed_v24_out(RsprotExec *x, MsgIfSetRotateSpeed *m);
+/* v25 -- revs osrs1. */
+void packet_if_setrotatespeed_v25_out(RsprotExec *x, MsgIfSetRotateSpeed *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setrotatespeed_<R>_out. */
+#define packet_if_setrotatespeed_osrs1_out packet_if_setrotatespeed_v25_out
 #define packet_if_setrotatespeed_osrs221_out packet_if_setrotatespeed_v1_out
 #define packet_if_setrotatespeed_osrs222_out packet_if_setrotatespeed_v2_out
 #define packet_if_setrotatespeed_osrs223_out packet_if_setrotatespeed_v3_out

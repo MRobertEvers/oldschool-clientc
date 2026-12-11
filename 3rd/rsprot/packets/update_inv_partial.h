@@ -59,6 +59,7 @@ typedef struct MsgUpdateInvPartial
 /* v1 -- revs 221-242 (RSProx's decoder is the same at every revision 227-241). */
 void packet_update_inv_partial_v1_out(RsprotExec *x, MsgUpdateInvPartial *m);
 
+#define packet_update_inv_partial_osrs1_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrs221_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrs222_out packet_update_inv_partial_v1_out
 #define packet_update_inv_partial_osrs223_out packet_update_inv_partial_v1_out

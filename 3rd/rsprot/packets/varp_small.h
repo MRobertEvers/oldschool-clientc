@@ -54,8 +54,11 @@ void packet_varp_small_v16_out(RsprotExec *x, MsgVarpSmall *m);
 void packet_varp_small_v17_out(RsprotExec *x, MsgVarpSmall *m);
 /* v18 -- revs osrsm242. */
 void packet_varp_small_v18_out(RsprotExec *x, MsgVarpSmall *m);
+/* v19 -- revs osrs1. */
+void packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m);
 
 /* Per-revision entry points: what revision R calls is packet_varp_small_<R>_out. */
+#define packet_varp_small_osrs1_out packet_varp_small_v19_out
 #define packet_varp_small_osrs221_out packet_varp_small_v1_out
 #define packet_varp_small_osrs222_out packet_varp_small_v2_out
 #define packet_varp_small_osrs223_out packet_varp_small_v3_out

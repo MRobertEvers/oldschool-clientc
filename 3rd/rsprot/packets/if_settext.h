@@ -38,8 +38,11 @@ void packet_if_settext_v8_out(RsprotExec *x, MsgIfSetText *m);
 void packet_if_settext_v9_out(RsprotExec *x, MsgIfSetText *m);
 /* v10 -- revs osrsm242. */
 void packet_if_settext_v10_out(RsprotExec *x, MsgIfSetText *m);
+/* v11 -- revs osrs1. */
+void packet_if_settext_v11_out(RsprotExec *x, MsgIfSetText *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_settext_<R>_out. */
+#define packet_if_settext_osrs1_out packet_if_settext_v11_out
 #define packet_if_settext_osrs221_out packet_if_settext_v1_out
 #define packet_if_settext_osrs222_out packet_if_settext_v2_out
 #define packet_if_settext_osrs223_out packet_if_settext_v3_out

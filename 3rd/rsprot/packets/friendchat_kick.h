@@ -17,12 +17,13 @@ typedef struct MsgFriendChatKick {
 	const char *name;
 } MsgFriendChatKick;
 
-/* v1 -- revs osrs221-241, osrs242, osrs243. */
+/* v1 -- revs osrs1, osrs221-241, osrs242, osrs243. */
 void packet_friendchat_kick_v1_in(RsprotExec *x, MsgFriendChatKick *m);
 /* v2 -- revs osrsm241, osrsm242. */
 void packet_friendchat_kick_v2_in(RsprotExec *x, MsgFriendChatKick *m);
 
 /* Per-revision entry points: what revision R calls is packet_friendchat_kick_<R>_in. */
+#define packet_friendchat_kick_osrs1_in packet_friendchat_kick_v1_in
 #define packet_friendchat_kick_osrs221_in packet_friendchat_kick_v1_in
 #define packet_friendchat_kick_osrs222_in packet_friendchat_kick_v1_in
 #define packet_friendchat_kick_osrs223_in packet_friendchat_kick_v1_in

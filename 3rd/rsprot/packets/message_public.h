@@ -33,7 +33,9 @@ void packet_message_public_v1_in(RsprotExec *x, MsgMessagePublic *m);
 
 /* osrsm241 -- the Android 241.4 client. */
 void packet_message_public_osrsm241_in(RsprotExec *x, MsgMessagePublic *m);
+void packet_message_public_osrs1_in(RsprotExec *x, MsgMessagePublic *m);
 
+#define packet_message_public_osrs1_in packet_message_public_osrs1_in
 #define packet_message_public_osrs222_in packet_message_public_v1_in
 #define packet_message_public_osrs223_in packet_message_public_v1_in
 #define packet_message_public_osrs224_in packet_message_public_v1_in

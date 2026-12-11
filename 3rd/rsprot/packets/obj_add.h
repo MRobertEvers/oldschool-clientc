@@ -76,8 +76,11 @@ void packet_obj_add_v24_out(RsprotExec *x, MsgObjAdd *m);
 void packet_obj_add_v25_out(RsprotExec *x, MsgObjAdd *m);
 /* v26 -- revs osrsm242. */
 void packet_obj_add_v26_out(RsprotExec *x, MsgObjAdd *m);
+/* v27 -- revs osrs1. */
+void packet_obj_add_v27_out(RsprotExec *x, MsgObjAdd *m);
 
 /* Per-revision entry points: what revision R calls is packet_obj_add_<R>_out. */
+#define packet_obj_add_osrs1_out packet_obj_add_v27_out
 #define packet_obj_add_osrs221_out packet_obj_add_v1_out
 #define packet_obj_add_osrs222_out packet_obj_add_v2_out
 #define packet_obj_add_osrs223_out packet_obj_add_v3_out

@@ -61,8 +61,11 @@ void packet_set_player_op_v19_out(RsprotExec *x, MsgSetPlayerOp *m);
 void packet_set_player_op_v20_out(RsprotExec *x, MsgSetPlayerOp *m);
 /* v21 -- revs osrsm242. */
 void packet_set_player_op_v21_out(RsprotExec *x, MsgSetPlayerOp *m);
+/* v22 -- revs osrs1. */
+void packet_set_player_op_v22_out(RsprotExec *x, MsgSetPlayerOp *m);
 
 /* Per-revision entry points: what revision R calls is packet_set_player_op_<R>_out. */
+#define packet_set_player_op_osrs1_out packet_set_player_op_v22_out
 #define packet_set_player_op_osrs222_out packet_set_player_op_v1_out
 #define packet_set_player_op_osrs223_out packet_set_player_op_v2_out
 #define packet_set_player_op_osrs224_out packet_set_player_op_v3_out

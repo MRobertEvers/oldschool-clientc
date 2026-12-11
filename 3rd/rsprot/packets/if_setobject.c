@@ -244,11 +244,21 @@ packet_if_setobject_v26_out(RsprotExec *x, MsgIfSetObject *m)
     RSPROT_U2_21_ADD128(x, m->obj);
 }
 
+/* v27 -- revs osrs1. */
+void
+packet_if_setobject_v27_out(RsprotExec *x, MsgIfSetObject *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+    RSPROT_U2_12_ADD128(x, m->obj);
+    RSPROT_U4_4321(x, m->count);
+}
+
 /*
- * 29 row(s) for 26 layout(s). A revision not listed has no IF_SETOBJECT and
+ * 30 row(s) for 27 layout(s). A revision not listed has no IF_SETOBJECT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setobject_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setobject_v27_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setobject_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setobject_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setobject_v3_out },

@@ -10,7 +10,7 @@
  * transcription and cannot drift apart.
  */
 
-/* v1 -- revs rs225, rs245.2, rs254, rs289. */
+/* v1 -- revs osrs1, rs225, rs245.2, rs254, rs289. */
 void
 packet_unset_map_flag_v1_out(RsprotExec *x, MsgUnsetMapFlag *m)
 {
@@ -19,10 +19,11 @@ packet_unset_map_flag_v1_out(RsprotExec *x, MsgUnsetMapFlag *m)
 }
 
 /*
- * 4 row(s) for 1 layout(s). A revision not listed has no UNSET_MAP_FLAG and
+ * 5 row(s) for 1 layout(s). A revision not listed has no UNSET_MAP_FLAG and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_unset_map_flag_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_unset_map_flag_v1_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_unset_map_flag_v1_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_unset_map_flag_v1_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_unset_map_flag_v1_out },

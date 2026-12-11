@@ -13,6 +13,8 @@ packet_message_private_v1_out(RsprotExec *x, MsgMessagePrivate *m)
 }
 
 const RsprotVersionRange rsprot_message_private_out[] = {
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_message_private_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_private_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_message_private_v1_out },
 };
@@ -37,6 +39,8 @@ packet_message_private_osrsm241_in(RsprotExec *x, MsgMessagePrivateClient *m)
 }
 
 const RsprotVersionRange rsprot_message_private_in[] = {
+    /* osrs1, the 2013 launch build: the same bytes (its client's reader). */
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_message_private_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_private_v1_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_message_private_osrsm241_in },
 };

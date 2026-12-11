@@ -62,8 +62,11 @@ void packet_if_setnpchead_v20_out(RsprotExec *x, MsgIfSetNpcHead *m);
 void packet_if_setnpchead_v21_out(RsprotExec *x, MsgIfSetNpcHead *m);
 /* v22 -- revs osrsm242. */
 void packet_if_setnpchead_v22_out(RsprotExec *x, MsgIfSetNpcHead *m);
+/* v23 -- revs osrs1. */
+void packet_if_setnpchead_v23_out(RsprotExec *x, MsgIfSetNpcHead *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setnpchead_<R>_out. */
+#define packet_if_setnpchead_osrs1_out packet_if_setnpchead_v23_out
 #define packet_if_setnpchead_osrs221_out packet_if_setnpchead_v1_out
 #define packet_if_setnpchead_osrs222_out packet_if_setnpchead_v2_out
 #define packet_if_setnpchead_osrs223_out packet_if_setnpchead_v2_out

@@ -19,11 +19,20 @@ packet_if3_button_v1_in(RsprotExec *x, MsgIf3Button *m)
     RSPROT_U2_12(x, m->obj);
 }
 
+/* v2 -- revs osrs1. */
+void
+packet_if3_button_v2_in(RsprotExec *x, MsgIf3Button *m)
+{
+    RSPROT_COM_1234(x, m->combined_id);
+    RSPROT_U2_12(x, m->sub);
+}
+
 /*
- * 1 row(s) for 1 layout(s). A revision not listed has no IF3_BUTTON and
+ * 2 row(s) for 2 layout(s). A revision not listed has no IF3_BUTTON and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if3_button_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if3_button_v2_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(231), (RsprotCodecFn)packet_if3_button_v1_in },
 };
 

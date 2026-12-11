@@ -72,8 +72,11 @@ void packet_obj_count_v24_out(RsprotExec *x, MsgObjCount *m);
 void packet_obj_count_v25_out(RsprotExec *x, MsgObjCount *m);
 /* v26 -- revs osrsm242. */
 void packet_obj_count_v26_out(RsprotExec *x, MsgObjCount *m);
+/* v27 -- revs osrs1. */
+void packet_obj_count_v27_out(RsprotExec *x, MsgObjCount *m);
 
 /* Per-revision entry points: what revision R calls is packet_obj_count_<R>_out. */
+#define packet_obj_count_osrs1_out packet_obj_count_v27_out
 #define packet_obj_count_osrs221_out packet_obj_count_v1_out
 #define packet_obj_count_osrs222_out packet_obj_count_v2_out
 #define packet_obj_count_osrs223_out packet_obj_count_v3_out

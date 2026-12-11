@@ -154,11 +154,20 @@ packet_if_setcolour_v18_out(RsprotExec *x, MsgIfSetColour *m)
     RSPROT_U2_12_ADD128(x, m->colour15_bit_packed);
 }
 
+/* v19 -- revs osrs1. */
+void
+packet_if_setcolour_v19_out(RsprotExec *x, MsgIfSetColour *m)
+{
+    RSPROT_COM_4321(x, m->combined_id);
+    RSPROT_U2_12(x, m->colour15_bit_packed);
+}
+
 /*
- * 29 row(s) for 18 layout(s). A revision not listed has no IF_SETCOLOUR and
+ * 30 row(s) for 19 layout(s). A revision not listed has no IF_SETCOLOUR and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_setcolour_out[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_setcolour_v19_out },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_setcolour_v1_out },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_setcolour_v2_out },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_setcolour_v3_out },

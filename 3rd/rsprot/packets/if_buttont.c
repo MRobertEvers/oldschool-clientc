@@ -310,11 +310,22 @@ packet_if_buttont_v25_in(RsprotExec *x, MsgIfButtonT *m)
     RSPROT_U2_21_ADD128(x, m->selected_obj);
 }
 
+/* v26 -- revs osrs1. */
+void
+packet_if_buttont_v26_in(RsprotExec *x, MsgIfButtonT *m)
+{
+    RSPROT_U2_12_ADD128(x, m->selected_sub);
+    RSPROT_U2_12_ADD128(x, m->target_sub);
+    RSPROT_COM_1234(x, m->selected_combined_id);
+    RSPROT_COM_3412(x, m->target_combined_id);
+}
+
 /*
- * 25 row(s) for 25 layout(s). A revision not listed has no IF_BUTTONT and
+ * 26 row(s) for 26 layout(s). A revision not listed has no IF_BUTTONT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_if_buttont_in[] = {
+    { RSPROT_OSRS_ID(1), RSPROT_OSRS_ID(1), (RsprotCodecFn)packet_if_buttont_v26_in },
     { RSPROT_OSRS_ID(221), RSPROT_OSRS_ID(221), (RsprotCodecFn)packet_if_buttont_v1_in },
     { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(222), (RsprotCodecFn)packet_if_buttont_v2_in },
     { RSPROT_OSRS_ID(223), RSPROT_OSRS_ID(223), (RsprotCodecFn)packet_if_buttont_v3_in },

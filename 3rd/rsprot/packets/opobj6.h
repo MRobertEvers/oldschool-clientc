@@ -67,8 +67,11 @@ void packet_opobj6_v22_in(RsprotExec *x, MsgOpObj6 *m);
 void packet_opobj6_v23_in(RsprotExec *x, MsgOpObj6 *m);
 /* v24 -- revs osrsm242. */
 void packet_opobj6_v24_in(RsprotExec *x, MsgOpObj6 *m);
+/* v25 -- revs osrs1. */
+void packet_opobj6_v25_in(RsprotExec *x, MsgOpObj6 *m);
 
 /* Per-revision entry points: what revision R calls is packet_opobj6_<R>_in. */
+#define packet_opobj6_osrs1_in packet_opobj6_v25_in
 #define packet_opobj6_osrs221_in packet_opobj6_v1_in
 #define packet_opobj6_osrs222_in packet_opobj6_v2_in
 #define packet_opobj6_osrs223_in packet_opobj6_v3_in

@@ -67,6 +67,7 @@ typedef struct MsgRunClientScript
 /* v1 -- revs 221-239. */
 void packet_runclientscript_v1_out(RsprotExec *x, MsgRunClientScript *m);
 
+#define packet_runclientscript_osrs1_out packet_runclientscript_v1_out
 #define packet_runclientscript_osrs221_out packet_runclientscript_v1_out
 #define packet_runclientscript_osrs222_out packet_runclientscript_v1_out
 #define packet_runclientscript_osrs223_out packet_runclientscript_v1_out

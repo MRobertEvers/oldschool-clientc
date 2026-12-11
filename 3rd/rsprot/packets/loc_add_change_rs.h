@@ -21,8 +21,11 @@ typedef struct MsgLocAddChangeRs {
 
 /* v1 -- revs rs225, rs245.2, rs254, rs289. */
 void packet_loc_add_change_rs_v1_out(RsprotExec *x, MsgLocAddChangeRs *m);
+/* v2 -- revs osrs1. */
+void packet_loc_add_change_rs_v2_out(RsprotExec *x, MsgLocAddChangeRs *m);
 
 /* Per-revision entry points: what revision R calls is packet_loc_add_change_rs_<R>_out. */
+#define packet_loc_add_change_rs_osrs1_out packet_loc_add_change_rs_v2_out
 #define packet_loc_add_change_rs_rs225_out packet_loc_add_change_rs_v1_out
 #define packet_loc_add_change_rs_rs245_2_out packet_loc_add_change_rs_v1_out
 #define packet_loc_add_change_rs_rs254_out packet_loc_add_change_rs_v1_out
