@@ -9,11 +9,34 @@
  * terminator (dat1's newline) those are two handlers as well: nothing here
  * reads a flag.
  *
- * Every body is lifted from the pre-forms decoder/encoder
- * (src/datatypes/dat2_config_loc.c at 7e3e560b) unchanged in effect:
- * byte-identical output, identical records, identical log lines, including
- * the quirks noted inline. test/test_loc_forms.c holds them to that against a
- * verbatim copy of the old code.
+ * The bodies were lifted from the pre-forms decoder/encoder
+ * (src/datatypes/dat2_config_loc.c at 7e3e560b); test/test_loc_forms.c holds
+ * them to a verbatim copy of that code. They have since departed from it where
+ * it was wrong, each marked with the id its exemption in that test and its
+ * direct test in test/test_loc_fixes.c use:
+ *
+ *   L1  a third model table replaces the low-detail one (last wins, as a
+ *       low-memory client reads it); it asserted on data;
+ *   L2  the RS2 634+ layouts write their nested model tables nested, with
+ *       opcode 5's second block (now kept, as the low-detail table); every
+ *       opcode a layout reads but the record does not model is kept verbatim
+ *       (`raw_ops`) and written back; RS2 members-only actions 150..154 go
+ *       back through 150; a table goes back under the opcode it came in on
+ *       where the layout reads it with that id width;
+ *   L3  a repeated 249 frees the params it replaces; a truncated params block
+ *       rejects the record instead of stating empty params;
+ *   L4  a record the layout cannot carry (a value wider than its field, a
+ *       stated field it has no opcode for) is refused by the form's
+ *       encode_check (loc_encode_check) instead of asserting in the buffer or
+ *       being written truncated or dropped;
+ *   L6  an opcode a layout does not have is logged and stops the decode in
+ *       every form: 6/7 in the layouts without int model ids were refused
+ *       silently;
+ *   L7  each contour opcode sets all three contour values, so the record holds
+ *       the mode the last one selected and nothing an earlier one left behind
+ *       (which no encoder could write back);
+ *   L8  an RS2 nested table cut short by the end of the record keeps only its
+ *       completed entries (the rest were uninitialised).
  *
  * Presence: a row with a field has it set by the driver after its `get`. The
  * rows whose statement is conditional (the model tables, the multiloc pair)
@@ -199,129 +222,174 @@ loc_unknown_stop_logged(
 
 /* ---- generic payloads ---------------------------------------------------- */
 
-/* A payload-free opcode this record type does not keep (25, 88, 103, ...;
- * and an era's reading of an opcode as a bare flag: RS2 82/90/91, pre-242
- * 97/98, pre-220 96). */
-static bool
-loc_noop_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+/*
+ * The opcodes a layout reads but the record does not model (25, 42, 44, 45,
+ * 88, 99, 103..105, 163..191; RS2's 82, 90, 91, 96; pre-242 97/98; pre-237
+ * 100/101; pre-220 91 and 96): kept verbatim in `raw_ops` (L2), one handler per
+ * payload shape, so the layout that read them writes them back. The kind is
+ * stored with the bytes: another layout writes an entry only if it reads that
+ * code with the same handler (loc_raw_put, loc_encode_check).
+ */
+
+/* Keep the bytes from `start` to the cursor as one raw op, after any entry
+ * with a code <= this one (the list stays ordered by code, so the order a
+ * layout writes its rows in decodes back to the same list). */
+static void
+loc_raw_keep(
+    struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_Buffer* buffer,
+    int code,
+    int kind,
+    uint32_t start)
 {
-    (void)record;
-    (void)buffer;
-    (void)state;
-    return true;
+    int size = (int)(buffer->position - start);
+    struct RSCache_Dat2ConfigLocRawOp* grown = RSCACHE_REALLOC(
+        loc->raw_ops, (size_t)(loc->raw_op_count + 1) * sizeof(*grown));
+    assert(grown);
+    loc->raw_ops = grown;
+
+    int at = loc->raw_op_count;
+    while( at > 0 && loc->raw_ops[at - 1].code > code )
+        at--;
+    memmove(&loc->raw_ops[at + 1],
+            &loc->raw_ops[at],
+            (size_t)(loc->raw_op_count - at) * sizeof(*grown));
+    loc->raw_op_count++;
+
+    struct RSCache_Dat2ConfigLocRawOp* op = &loc->raw_ops[at];
+    op->code = code;
+    op->kind = kind;
+    op->size = size;
+    op->bytes = NULL;
+    if( size > 0 )
+    {
+        op->bytes = RSCACHE_MALLOC((size_t)size);
+        assert(op->bytes);
+        memcpy(op->bytes, buffer->data + start, (size_t)size);
+    }
 }
 
-/* An opcode this layout does not have, but which the old decoder refused
- * without a log line (6 and 7 before rev 237). */
-static bool
-loc_reject_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
+static void
+loc_raw_ops_free(struct RSCache_Dat2ConfigLoc* loc)
 {
-    (void)record;
-    (void)buffer;
-    (void)state;
-    return false;
+    for( int i = 0; i < loc->raw_op_count; i++ )
+        RSCACHE_FREE(loc->raw_ops[i].bytes);
+    RSCACHE_FREE(loc->raw_ops);
+    loc->raw_ops = NULL;
+    loc->raw_op_count = 0;
 }
 
-/* Consumed, not stored. */
-static bool
-loc_skip_u8_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    return true;
-}
+/* One get per payload shape: read past it as the old decoder did, keep it. */
+#define LOC_RAW_PART(name, KIND, SKIP)                                                             \
+    static bool loc_raw_##name##_get(                                                              \
+        void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
+    {                                                                                              \
+        uint32_t start = buffer->position;                                                         \
+        SKIP;                                                                                      \
+        loc_raw_keep(LOC_DEF(record), buffer, state->code, KIND, start);                           \
+        return true;                                                                               \
+    }
 
-static bool
-loc_skip_u16_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g2_12(buffer); // Skip unsigned short
-    return true;
-}
+// clang-format off
+LOC_RAW_PART(none,        RSCACHE_LOC_RAW_NONE,        (void)0)
+LOC_RAW_PART(u8,          RSCACHE_LOC_RAW_U8,          g1(buffer))
+LOC_RAW_PART(u16,         RSCACHE_LOC_RAW_U16,         g2_12(buffer))
+LOC_RAW_PART(u8_u16,      RSCACHE_LOC_RAW_U8_U16,      (g1(buffer), g2_12(buffer)))
+LOC_RAW_PART(2u16,        RSCACHE_LOC_RAW_2U16,        (g2_12(buffer), g2_12(buffer)))
+LOC_RAW_PART(4s8,         RSCACHE_LOC_RAW_4S8,         (g1s(buffer), g1s(buffer), g1s(buffer), g1s(buffer)))
+LOC_RAW_PART(ushortsmart, RSCACHE_LOC_RAW_USHORTSMART, gsmart1or2(buffer))
+// clang-format on
 
-static bool
-loc_skip_u8_u16_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1(buffer);
-    g2_12(buffer);
-    return true;
-}
+#undef LOC_RAW_PART
 
+/* RS2 per-model recolour palette indices (42): `u8 count`, count bytes. OSRS
+ * has no equivalent loc opcode. A count past the end of the record rejects
+ * it. */
 static bool
-loc_skip_2u16_get(
+loc_raw_palette_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    (void)record;
-    (void)state;
-    g2_12(buffer);
-    g2_12(buffer);
-    return true;
-}
-
-static bool
-loc_skip_4s8_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    g1s(buffer);
-    g1s(buffer);
-    g1s(buffer);
-    g1s(buffer);
-    return true;
-}
-
-static bool
-loc_skip_ushortsmart_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
-    gsmart1or2(buffer);
-    return true;
-}
-
-/* RS2 per-model recolour palette indices (42). OSRS has no equivalent loc
- * opcode; consume it so the record remains aligned. A count past the end of
- * the record rejects it. */
-static bool
-loc_rs2_palette_skip_get(
-    void* record,
-    struct RSCache_Buffer* buffer,
-    struct RSCache_OpState* state)
-{
-    (void)record;
-    (void)state;
+    uint32_t start = buffer->position;
     int count = g1(buffer);
     if( buffer->position + (uint32_t)count > buffer->size )
         return false;
     buffer->position += (uint32_t)count;
+    loc_raw_keep(LOC_DEF(record), buffer, state->code, RSCACHE_LOC_RAW_PALETTE, start);
     return true;
+}
+
+/* The raw kind a row's get keeps, or -1 when the row is not a raw row. */
+static int
+loc_raw_kind_of(const struct RSCache_OpRow* row)
+{
+    if( row->get == loc_raw_none_get )
+        return RSCACHE_LOC_RAW_NONE;
+    if( row->get == loc_raw_u8_get )
+        return RSCACHE_LOC_RAW_U8;
+    if( row->get == loc_raw_u16_get )
+        return RSCACHE_LOC_RAW_U16;
+    if( row->get == loc_raw_u8_u16_get )
+        return RSCACHE_LOC_RAW_U8_U16;
+    if( row->get == loc_raw_2u16_get )
+        return RSCACHE_LOC_RAW_2U16;
+    if( row->get == loc_raw_4s8_get )
+        return RSCACHE_LOC_RAW_4S8;
+    if( row->get == loc_raw_ushortsmart_get )
+        return RSCACHE_LOC_RAW_USHORTSMART;
+    if( row->get == loc_raw_palette_get )
+        return RSCACHE_LOC_RAW_PALETTE;
+    return -1;
+}
+
+/* Whether `op`'s bytes are one payload of its kind, as the get reads it. */
+static bool
+loc_raw_size_fits(const struct RSCache_Dat2ConfigLocRawOp* op)
+{
+    if( op->size > 0 )
+        assert(op->bytes);
+    switch( op->kind )
+    {
+    case RSCACHE_LOC_RAW_NONE:
+        return op->size == 0;
+    case RSCACHE_LOC_RAW_U8:
+        return op->size == 1;
+    case RSCACHE_LOC_RAW_U16:
+        return op->size == 2;
+    case RSCACHE_LOC_RAW_U8_U16:
+        return op->size == 3;
+    case RSCACHE_LOC_RAW_2U16:
+    case RSCACHE_LOC_RAW_4S8:
+        return op->size == 4;
+    case RSCACHE_LOC_RAW_USHORTSMART:
+        return op->size >= 1 && op->size == ((op->bytes[0] & 0x80) ? 2 : 1);
+    case RSCACHE_LOC_RAW_PALETTE:
+        return op->size >= 1 && op->size == 1 + op->bytes[0];
+    default:
+        return false;
+    }
+}
+
+/* Every kept op with this row's code and payload shape, in order. */
+static void
+loc_raw_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    int kind = loc_raw_kind_of(row);
+    assert(kind >= 0);
+    for( int i = 0; i < loc->raw_op_count; i++ )
+    {
+        const struct RSCache_Dat2ConfigLocRawOp* op = &loc->raw_ops[i];
+        if( op->code != row->code || op->kind != kind )
+            continue;
+        p1(buffer, row->code);
+        for( int j = 0; j < op->size; j++ )
+            p1(buffer, op->bytes[j]);
+    }
 }
 
 /* A payload-free opcode whose presence is the whole statement. */
@@ -335,54 +403,71 @@ loc_flag_put(
     p1(buffer, row->code);
 }
 
+/* A put that writes whatever the record holds, or that tests its own values. */
+static bool
+loc_always_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)loc;
+    (void)row;
+    return true;
+}
+
 /* ---- model tables -------------------------------------------------------- */
+
+typedef struct RSCache_Dat2ConfigLocModelTable LocTable;
+
+/* Release a table's arrays and zero it (its opcode too). */
+static void
+loc_table_release(LocTable* table)
+{
+    if( table->models )
+    {
+        for( int i = 0; i < table->count; i++ )
+            RSCACHE_FREE(table->models[i]);
+        RSCACHE_FREE(table->models);
+    }
+    RSCACHE_FREE(table->shapes);
+    RSCACHE_FREE(table->lengths);
+    memset(table, 0, sizeof(*table));
+}
 
 /*
  * Drop any shape/model table a previous opcode in THIS record already
- * installed.
- *
- * The RS2 nested form writes loc->model_table outright, and so do opcodes 1,
- * 5, 6 and 7 when they install the first table. (A second 1/5/6/7 table does
- * not replace it: it goes to low_detail_model_table; see
- * loc_model_table_held.) Releasing first keeps a replaced table from leaking,
- * and costs nothing when all three are NULL.
+ * installed. Releasing first keeps a replaced table from leaking, and costs
+ * nothing when all three are NULL.
  */
 static void
 loc_release_model_table(struct RSCache_Dat2ConfigLoc* loc)
 {
-    if( loc->model_table.models )
-    {
-        for( int i = 0; i < loc->model_table.count; i++ )
-            RSCACHE_FREE(loc->model_table.models[i]);
-        RSCACHE_FREE(loc->model_table.models);
-        loc->model_table.models = NULL;
-    }
-    RSCACHE_FREE(loc->model_table.shapes);
-    loc->model_table.shapes = NULL;
-    RSCACHE_FREE(loc->model_table.lengths);
-    loc->model_table.lengths = NULL;
-    loc->model_table.count = 0;
-    loc->model_table.opcode = 0;
+    loc_table_release(&loc->model_table);
+}
+
+/* Release the low-detail table (RSCache_Dat2ConfigLocFreeInplace). */
+static void
+loc_free_low_detail_table(struct RSCache_Dat2ConfigLoc* loc)
+{
+    loc_table_release(&loc->low_detail_model_table);
 }
 
 /*
- * A record may state a model table (opcode 1, 5, 6 or 7) twice. The client
- * has one table slot (var4/var5). It keeps the FIRST table stated unless it
- * runs in low memory, where a later one replaces it:
+ * A record may state a model table (opcode 1, 5, 6 or 7) more than once. The
+ * client has one table slot (var4/var5). It keeps the FIRST table stated unless
+ * it runs in low memory, where each later one replaces it:
  *   OSRS 239 deob class393 opcodes 6 and 7 (class393.java:438,454):
  *       if( var4 != null && !field4926 ) skip; else read
  *       field4926 is client.field831 (Statics.java:31921)
  *   OSRS 242 deob class406 opcodes 6 and 7 (class406.java:536,562):
  *       if( var4 == null || field4985 ) read; else skip
  *       field4985 is client.field1101 (Statics.method5294)
- * So a record has a regular table and a low-detail one. The decoder discards
- * neither and picks neither: the first goes to model_table, the second to
- * low_detail_model_table, and the caller applies the low-memory rule
- * (ToriRS_LocationModelTable). No cache states a third (cache.osrs243: 202
- * records state two); one would have nowhere to go, so it aborts the decode
- * rather than drop a table. Seers' Village shows the difference: its roofkit
- * (25913) lists the slate roofs 15211..15228 first and the flat placeholders
- * 27349..27374 second.
+ * So a record has a regular table and a low-detail one: the first goes to
+ * model_table, every later one to low_detail_model_table, replacing what is
+ * there (L1: last wins, exactly the table a low-memory client ends with), and
+ * the caller applies the low-memory rule (ToriRS_LocationModelTable). Seers'
+ * Village shows the difference: its roofkit (25913) lists the slate roofs
+ * 15211..15228 first and the flat placeholders 27349..27374 second.
+ * (cache.osrs243: 202 records state two, none three.)
  */
 static bool
 loc_model_table_held(const struct RSCache_Dat2ConfigLoc* loc)
@@ -390,26 +475,20 @@ loc_model_table_held(const struct RSCache_Dat2ConfigLoc* loc)
     return loc->model_table.models != NULL;
 }
 
-/* Read the opcode-1/5/6/7 table that follows the held one into
- * low_detail_model_table. `count` (> 0) has been read. Ids are g4 for 6/7 and
- * g2 for 1/5 (no layout that reads 1/5 flat widens them). */
+/* Read an opcode-1/5/6/7 table of `count` (> 0) entries into `table` (empty).
+ * Ids are g4 for 6/7 and g2 for 1/5 (no layout that reads 1/5 flat widens
+ * them). */
 static void
-loc_read_low_detail_table(
-    struct RSCache_Dat2ConfigLoc* loc,
+loc_read_flat_table(
+    LocTable* table,
     struct RSCache_Buffer* buffer,
     int opcode,
     int count,
     bool shaped,
     bool int_ids)
 {
-    struct RSCache_Dat2ConfigLocModelTable* table;
-
     assert(count > 0);
-    /* A third model table: see loc_model_table_held. */
-    assert(loc->low_detail_model_table.count == 0);
-    table = &loc->low_detail_model_table;
     table->opcode = opcode;
-
     if( shaped )
     {
         /* One (model, shape) pair per entry, as opcodes 1 and 6 install it. */
@@ -433,6 +512,7 @@ loc_read_low_detail_table(
     {
         /* One flat list, as opcodes 5 and 7 install it: no shapes. */
         table->count = 1;
+        table->shapes = NULL;
         table->models = (int**)RSCACHE_MALLOC(sizeof(int*));
         table->lengths = (int*)RSCACHE_MALLOC(sizeof(int));
         assert(table->models);
@@ -445,23 +525,6 @@ loc_read_low_detail_table(
     }
 }
 
-/* Release the low-detail table (RSCache_Dat2ConfigLocFreeInplace). */
-static void
-loc_free_low_detail_table(struct RSCache_Dat2ConfigLoc* loc)
-{
-    struct RSCache_Dat2ConfigLocModelTable* table = &loc->low_detail_model_table;
-
-    if( table->models )
-    {
-        for( int i = 0; i < table->count; i++ )
-            RSCACHE_FREE(table->models[i]);
-        RSCACHE_FREE(table->models);
-    }
-    RSCACHE_FREE(table->shapes);
-    RSCACHE_FREE(table->lengths);
-    memset(table, 0, sizeof(*table));
-}
-
 /*
  * A model-list opcode (1, 5, 6, 7, or RS2's nested 1 / 5) was read.
  *
@@ -470,7 +533,7 @@ loc_free_low_detail_table(struct RSCache_Dat2ConfigLoc* loc)
  * the other is cleared: the struct cannot hold both, and writing the surviving
  * table back under both opcodes would invent one. A zero-count list states an
  * empty table only when there is none to keep; a zero-count list AFTER a real
- * one leaves that one standing in the client too, and is the decoder's loss.
+ * one leaves that one standing in the client too.
  */
 static void
 loc_models_stated(
@@ -487,86 +550,36 @@ loc_models_stated(
     RSCache_PresenceClear(&loc->present, other);
 }
 
-/* Opcode 1 (u16 ids) and 6 (int ids): one (model, shape) pair per entry. The
- * map loc's shape selects the model. */
+/* Opcodes 1/6 (shaped: one (model, shape) pair per entry; the map loc's shape
+ * selects the model) and 5/7 (flat: a single model list, drawn whatever shape
+ * the map asks for); u16 ids for 1/5, int for 6/7 (rev 237+). */
 static void
-loc_models_read_shaped(
+loc_models_read_osrs(
     struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
     int opcode,
+    bool shaped,
     bool int_ids)
 {
+    int field = shaped ? RSCACHE_LOC_FIELD_MODELS : RSCACHE_LOC_FIELD_MODELS_FLAT;
     int count = g1(buffer);
     if( count == 0 )
     {
-        loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS, false);
+        loc_models_stated(loc, field, false);
         return;
     }
 
     if( loc_model_table_held(loc) )
     {
-        loc_read_low_detail_table(loc, buffer, opcode, count, true, int_ids);
+        /* A second (or later) table: the low-detail one, last wins (L1). */
+        loc_table_release(&loc->low_detail_model_table);
+        loc_read_flat_table(&loc->low_detail_model_table, buffer, opcode, count, shaped, int_ids);
         return;
     }
 
     loc_release_model_table(loc);
-    loc->model_table.opcode = opcode;
-    loc->model_table.shapes = (int*)RSCACHE_MALLOC(count * sizeof(int));
-    loc->model_table.models = (int**)RSCACHE_MALLOC(count * sizeof(int*));
-    loc->model_table.lengths = (int*)RSCACHE_MALLOC(count * sizeof(int));
-    assert(loc->model_table.shapes);
-    assert(loc->model_table.models);
-    assert(loc->model_table.lengths);
-    memset(loc->model_table.lengths, 0, count * sizeof(int));
-    loc->model_table.count = count;
-    for( int i = 0; i < count; i++ )
-    {
-        loc->model_table.models[i] = (int*)RSCACHE_MALLOC(1 * sizeof(int));
-        assert(loc->model_table.models[i]);
-        loc->model_table.models[i][0] = int_ids ? g4_1234(buffer) : g2_12(buffer);
-        loc->model_table.shapes[i] = g1(buffer);
-        loc->model_table.lengths[i] = 1;
-    }
-    loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS, true);
-}
-
-/* Opcode 5 (u16 ids) and 7 (int ids): a single model list, drawn whatever
- * shape the map asks for. */
-static void
-loc_models_read_flat(
-    struct RSCache_Dat2ConfigLoc* loc,
-    struct RSCache_Buffer* buffer,
-    int opcode,
-    bool int_ids)
-{
-    int count = g1(buffer);
-    if( count == 0 )
-    {
-        loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS_FLAT, false);
-        return;
-    }
-
-    if( loc_model_table_held(loc) )
-    {
-        loc_read_low_detail_table(loc, buffer, opcode, count, false, int_ids);
-        return;
-    }
-
-    loc_release_model_table(loc);
-    loc->model_table.opcode = opcode;
-    loc->model_table.count = 1;
-
-    loc->model_table.shapes = NULL;
-    loc->model_table.models = (int**)RSCACHE_MALLOC(1 * sizeof(int*));
-    assert(loc->model_table.models);
-    loc->model_table.models[0] = (int*)RSCACHE_MALLOC(count * sizeof(int));
-    assert(loc->model_table.models[0]);
-    loc->model_table.lengths = (int*)RSCACHE_MALLOC(1 * sizeof(int));
-    assert(loc->model_table.lengths);
-    loc->model_table.lengths[0] = count;
-    for( int i = 0; i < count; i++ )
-        loc->model_table.models[0][i] = int_ids ? g4_1234(buffer) : g2_12(buffer);
-    loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS_FLAT, true);
+    loc_read_flat_table(&loc->model_table, buffer, opcode, count, shaped, int_ids);
+    loc_models_stated(loc, field, true);
 }
 
 static bool
@@ -576,7 +589,7 @@ loc_models_shaped_u16_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_models_read_shaped(LOC_DEF(record), buffer, 1, false);
+    loc_models_read_osrs(LOC_DEF(record), buffer, 1, true, false);
     return true;
 }
 
@@ -587,7 +600,7 @@ loc_models_flat_u16_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_models_read_flat(LOC_DEF(record), buffer, 5, false);
+    loc_models_read_osrs(LOC_DEF(record), buffer, 5, false, false);
     return true;
 }
 
@@ -599,7 +612,7 @@ loc_models_shaped_int_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_models_read_shaped(LOC_DEF(record), buffer, 6, true);
+    loc_models_read_osrs(LOC_DEF(record), buffer, 6, true, true);
     return true;
 }
 
@@ -610,7 +623,7 @@ loc_models_flat_int_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    loc_models_read_flat(LOC_DEF(record), buffer, 7, true);
+    loc_models_read_osrs(LOC_DEF(record), buffer, 7, false, true);
     return true;
 }
 
@@ -628,21 +641,20 @@ loc_nested_id_fits(
 }
 
 /*
- * RS2 (634/643/727) nested model list: `u8 count`, then per entry `u8 shape`,
- * `u8 model_count`, `model_count x model id`. One shape owns a list of models,
- * where OSRS has each model name its own shape.
+ * RS2 (634/643/727) nested model list into `table` (empty): `u8 count`, then
+ * per entry `u8 shape`, `u8 model_count`, `model_count x model id`. One shape
+ * owns a list of models, where OSRS has each model name its own shape.
  *
  * Returns false when the record would run past its end, so the caller can stop
- * and leave `_consumed` short rather than churn garbage into later fields.
+ * and leave `_consumed` short rather than churn garbage into later fields. The
+ * table then holds the entries completed before the end (L8).
  */
 static bool
-loc_read_models_nested(
-    struct RSCache_Dat2ConfigLoc* loc,
+loc_read_nested_table(
+    LocTable* table,
     struct RSCache_Buffer* buffer,
-    bool big,
-    bool* out_installed)
+    bool big)
 {
-    *out_installed = false;
     if( buffer->position >= buffer->size )
         return false;
 
@@ -650,83 +662,72 @@ loc_read_models_nested(
     if( count == 0 )
         return true;
 
-    loc_release_model_table(loc);
-    *out_installed = true;
-    loc->model_table.count = count;
-    loc->model_table.shapes = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
-    loc->model_table.models = (int**)RSCACHE_MALLOC((size_t)count * sizeof(int*));
-    loc->model_table.lengths = (int*)RSCACHE_MALLOC((size_t)count * sizeof(int));
-    assert(loc->model_table.shapes);
-    assert(loc->model_table.models);
-    assert(loc->model_table.lengths);
-    memset(loc->model_table.models, 0, (size_t)count * sizeof(int*));
+    table->shapes = (int*)RSCACHE_CALLOC((size_t)count, sizeof(int));
+    table->models = (int**)RSCACHE_CALLOC((size_t)count, sizeof(int*));
+    table->lengths = (int*)RSCACHE_CALLOC((size_t)count, sizeof(int));
+    assert(table->shapes);
+    assert(table->models);
+    assert(table->lengths);
 
     for( int i = 0; i < count; i++ )
     {
         if( buffer->position + 2 > buffer->size )
             return false;
-        loc->model_table.shapes[i] = g1(buffer);
-
+        int shape = g1(buffer);
         int model_count = g1(buffer);
-        loc->model_table.lengths[i] = model_count;
-        loc->model_table.models[i] =
-            model_count > 0 ? (int*)RSCACHE_MALLOC((size_t)model_count * sizeof(int)) : NULL;
+        int* models = NULL;
         if( model_count > 0 )
-            assert(loc->model_table.models[i]);
-
+        {
+            models = (int*)RSCACHE_MALLOC((size_t)model_count * sizeof(int));
+            assert(models);
+        }
         for( int j = 0; j < model_count; j++ )
         {
             if( !loc_nested_id_fits(buffer, big) )
+            {
+                RSCACHE_FREE(models);
                 return false;
-            loc->model_table.models[i][j] = big ? gsmart2or4null(buffer) : g2_12(buffer);
+            }
+            models[j] = big ? gsmart2or4null(buffer) : g2_12(buffer);
         }
+        table->shapes[i] = shape;
+        table->lengths[i] = model_count;
+        table->models[i] = models;
+        table->count = i + 1;
     }
     return true;
 }
 
-/** Consume a nested model list without storing it -- opcode 5's second block. */
-static bool
-loc_skip_models_nested(
-    struct RSCache_Buffer* buffer,
-    bool big)
-{
-    if( buffer->position >= buffer->size )
-        return false;
-
-    int count = g1(buffer);
-    for( int i = 0; i < count; i++ )
-    {
-        if( buffer->position + 2 > buffer->size )
-            return false;
-        (void)g1(buffer); /* shape */
-        int model_count = g1(buffer);
-        for( int j = 0; j < model_count; j++ )
-        {
-            if( !loc_nested_id_fits(buffer, big) )
-                return false;
-            (void)(big ? gsmart2or4null(buffer) : g2_12(buffer));
-        }
-    }
-    return true;
-}
-
+/* Opcode 1 (and 5's first block): the regular table, replacing the held one
+ * when it has entries. */
 static bool
 loc_models_nested_read_one(
     struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
     bool big)
 {
-    bool installed = false;
-    if( !loc_read_models_nested(loc, buffer, big, &installed) )
+    LocTable table;
+    memset(&table, 0, sizeof(table));
+    bool ok = loc_read_nested_table(&table, buffer, big);
+    bool installed = table.count > 0 || table.models != NULL;
+    if( installed )
+    {
+        loc_release_model_table(loc);
+        loc->model_table = table;
+    }
+    if( !ok )
         return false;
     loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS, installed);
     return true;
 }
 
-/* Two nested blocks. The first is kept; the second is consumed and dropped,
- * which is what the reference does with both -- it only needs the stream to
- * stay aligned. Storing the first keeps the models a world render actually
- * draws. The kept block is a shaped table, so it states the shaped field. */
+/*
+ * Opcode 5: two nested blocks. The RS2 client reads the first and skips the
+ * second, or in low memory skips the first and reads the second; void's
+ * decoder skips both. The first is the regular table (stated as opcode 1
+ * states it); the second is the low-memory one, kept as the low-detail table
+ * (L2) and marked opcode 5 even when empty, so the encoder writes 5 back.
+ */
 static bool
 loc_models_nested_read_two(
     struct RSCache_Dat2ConfigLoc* loc,
@@ -735,7 +736,14 @@ loc_models_nested_read_two(
 {
     if( !loc_models_nested_read_one(loc, buffer, big) )
         return false;
-    return loc_skip_models_nested(buffer, big);
+
+    LocTable table;
+    memset(&table, 0, sizeof(table));
+    bool ok = loc_read_nested_table(&table, buffer, big);
+    loc_table_release(&loc->low_detail_model_table);
+    loc->low_detail_model_table = table;
+    loc->low_detail_model_table.opcode = 5;
+    return ok;
 }
 
 static bool
@@ -778,8 +786,7 @@ loc_models_nested_two_big_get(
     return loc_models_nested_read_two(LOC_DEF(record), buffer, true);
 }
 
-/* A short-form model id: u16, or a big-smart where the layout widens them
- * (727). */
+/* A short-form id: u16, or a big-smart where the layout widens them (727). */
 static void
 loc_write_short_id(
     struct RSCache_Buffer* buffer,
@@ -792,153 +799,300 @@ loc_write_short_id(
         p2_12(buffer, value);
 }
 
-/*
- * Both model tables, the regular one first.
- *
- * Opcode 1 carries one model per shape; opcode 5 carries several models under a
- * single group and no shapes. Which one the record states is its presence; rev
- * 237+ (`int_form`) spells both with int ids (6 / 7), which is the only form
- * that era's cache writes. A short-form id that does not fit a u16 also takes
- * the int form, as it always has, since the short form cannot hold it at all,
- * unless the layout's short form is a big-smart (`big`, rev 727).
- */
-static void
-loc_models_write(
-    const struct RSCache_Dat2ConfigLoc* loc,
-    struct RSCache_Buffer* buffer,
-    bool int_form,
-    bool big)
+/* ---- writing the tables ---- */
+
+static int
+loc_table_group(
+    const LocTable* table,
+    int i)
 {
-    bool models_shaped = LOCP_HAS(loc, MODELS);
-    bool models_flat = LOCP_HAS(loc, MODELS_FLAT);
-    if( (models_shaped || models_flat) &&
-        (loc->model_table.count == 0 || !loc->model_table.models) )
-    {
-        /* Stated with no entries. */
-        p1(buffer, models_shaped ? (int_form ? 6 : 1) : (int_form ? 7 : 5));
-        p1(buffer, 0);
-    }
-    else if( models_shaped || models_flat )
-    {
-        /* A big-smart era (rev 727) holds any id in the short form. */
-        bool wide_short = big;
-        bool use_int_ids = int_form;
-        int total_models = 0;
-        for( int i = 0; i < loc->model_table.count; i++ )
-        {
-            int group = loc->model_table.lengths ? loc->model_table.lengths[i] : 1;
-            total_models += group;
-            for( int j = 0; j < group; j++ )
-                if( !wide_short &&
-                    (loc->model_table.models[i][j] < 0 || loc->model_table.models[i][j] > 0xFFFF) )
-                    use_int_ids = true;
-        }
+    return table->lengths ? table->lengths[i] : 1;
+}
 
-        /*
-         * An RS2/rev-727 shape group can hold SEVERAL models; the modern form is
-         * one (model, shape) pair per entry and cannot nest. Writing only
-         * `models[i][0]` drops every model after the first with no diagnostic:
-         * 86 of them across the rs2012 QBD lane, including the glow overlay that
-         * is the only thing distinguishing the finished arena floor from the one
-         * already on the map.
-         *
-         * A single shape-10 group is exactly opcode 5's meaning, and both this
-         * decoder and the reference merge a centrepiece's whole list, so that
-         * case converts. Only a group that already holds one model keeps
-         * opcode 1 -- the form is not interchangeable there, since 5 answers
-         * every shape the map asks for and 1 answers only its own.
-         */
-        bool flat = models_flat;
-        if( flat )
-            assert(!loc->model_table.shapes);
-        else
-            assert(loc->model_table.shapes);
-        if( !flat && total_models > loc->model_table.count && loc->model_table.count == 1 &&
-            loc->model_table.shapes[0] == 10 )
-            flat = true;
-        /* The entry count is one byte in every form. */
-        assert(total_models <= 0xFF);
+static bool
+loc_table_has_entries(const LocTable* table)
+{
+    return table->count > 0 && table->models;
+}
 
-        if( !flat )
+/* Every id in the table satisfies lo <= id <= hi. */
+static bool
+loc_table_ids_within(
+    const LocTable* table,
+    long lo,
+    long hi)
+{
+    for( int i = 0; i < table->count; i++ )
+    {
+        int group = loc_table_group(table, i);
+        if( group > 0 )
+            assert(table->models[i]);
+        for( int j = 0; j < group; j++ )
         {
-            p1(buffer, use_int_ids ? 6 : 1);
-            p1(buffer, total_models);
-            for( int i = 0; i < loc->model_table.count; i++ )
-            {
-                int group = loc->model_table.lengths ? loc->model_table.lengths[i] : 1;
-                /* A group of N repeats its shape N times. Every builder that
-                 * merges by shape reads that back whole; one that stops at the
-                 * first match still draws what the truncating encoder gave it. */
-                for( int j = 0; j < group; j++ )
-                {
-                    if( use_int_ids )
-                        p4_1234(buffer, loc->model_table.models[i][j]);
-                    else
-                        loc_write_short_id(buffer, big, loc->model_table.models[i][j]);
-                    p1(buffer, loc->model_table.shapes[i]);
-                }
-            }
-        }
-        else
-        {
-            int group = loc->model_table.lengths ? loc->model_table.lengths[0] : 1;
-            p1(buffer, use_int_ids ? 7 : 5);
-            p1(buffer, group);
-            for( int i = 0; i < group; i++ )
-            {
-                if( use_int_ids )
-                    p4_1234(buffer, loc->model_table.models[0][i]);
-                else
-                    loc_write_short_id(buffer, big, loc->model_table.models[0][i]);
-            }
+            if( table->models[i][j] < lo || table->models[i][j] > hi )
+                return false;
         }
     }
+    return true;
+}
 
-    /* The low-detail table, after the regular one, so a decode of what this
-     * writes puts each back where it was. It goes back under the opcode it came in
-     * on, whose id width it was read at. */
-    if( loc->low_detail_model_table.count > 0 )
+/*
+ * An OldSchool layout writes a shaped table as one (model, shape) pair per
+ * MODEL: an RS2/727 shape group of several models repeats its shape (every
+ * builder that merges by shape reads that back whole). A single shape-10
+ * group of several models is exactly opcode 5's meaning -- both this decoder
+ * and the reference merge a centrepiece's whole list -- so that case goes flat.
+ * Only a group that already holds one model keeps opcode 1: the forms are not
+ * interchangeable there, since 5 answers every shape the map asks for and 1
+ * answers only its own. (Writing only `models[i][0]` once dropped 86 models
+ * across the rs2012 QBD lane, including the glow overlay that is the only
+ * thing distinguishing the finished arena floor.)
+ */
+static bool
+loc_table_osrs_flat(const LocTable* table)
+{
+    if( !table->shapes )
+        return true;
+    return table->count == 1 && loc_table_group(table, 0) > 1 && table->shapes[0] == 10;
+}
+
+/* How many (model, shape) pairs, or flat ids, an OldSchool layout writes. */
+static int
+loc_table_osrs_entries(const LocTable* table)
+{
+    if( !table->shapes )
+        return loc_table_group(table, 0);
+    int total = 0;
+    for( int i = 0; i < table->count; i++ )
+        total += loc_table_group(table, i);
+    return total;
+}
+
+/*
+ * The opcode an OldSchool layout writes `table` under: shaped 1/6 or flat 5/7;
+ * the u16 spelling (1/5) where the layout has no other, or where the table was
+ * stated under it and its ids fit; otherwise the int one (rev 237+, 6/7).
+ */
+static int
+loc_table_osrs_code(
+    const LocTable* table,
+    bool has_int)
+{
+    bool flat = loc_table_osrs_flat(table);
+    bool u16 = !has_int || ((table->opcode == 1 || table->opcode == 5) &&
+                            loc_table_ids_within(table, 0, 0xFFFF));
+    return flat ? (u16 ? 5 : 7) : (u16 ? 1 : 6);
+}
+
+/* What loc_table_write_osrs needs; false refuses the record (L4). */
+static bool
+loc_table_osrs_fits(
+    const LocTable* table,
+    bool has_int)
+{
+    if( !table->shapes && table->count != 1 )
+        return false;
+    for( int i = 0; i < table->count; i++ )
     {
-        const struct RSCache_Dat2ConfigLocModelTable* table = &loc->low_detail_model_table;
-        bool table_int_ids = table->opcode == 6 || table->opcode == 7;
-        bool table_shaped = table->opcode == 1 || table->opcode == 6;
-
-        p1(buffer, table->opcode);
-        if( table_shaped )
+        if( loc_table_group(table, i) < 0 )
+            return false;
+    }
+    if( loc_table_osrs_entries(table) > 0xFF )
+        return false;
+    if( table->shapes )
+    {
+        for( int i = 0; i < table->count; i++ )
         {
-            assert(table->shapes);
-            assert(table->count <= 0xFF);
-            p1(buffer, table->count);
-            for( int i = 0; i < table->count; i++ )
-            {
-                assert(table->lengths[i] == 1);
-                if( table_int_ids )
-                    p4_1234(buffer, table->models[i][0]);
-                else
-                    loc_write_short_id(buffer, big, table->models[i][0]);
-                p1(buffer, table->shapes[i]);
-            }
+            if( table->shapes[i] < 0 || table->shapes[i] > 0xFF )
+                return false;
         }
-        else
+    }
+    return has_int || loc_table_ids_within(table, 0, 0xFFFF);
+}
+
+static void
+loc_table_write_osrs(
+    struct RSCache_Buffer* buffer,
+    const LocTable* table,
+    int code)
+{
+    bool int_ids = code == 6 || code == 7;
+    p1(buffer, code);
+    if( code == 5 || code == 7 )
+    {
+        int group = loc_table_group(table, 0);
+        p1(buffer, group);
+        for( int j = 0; j < group; j++ )
         {
-            assert(!table->shapes);
-            assert(table->count == 1);
-            assert(table->lengths[0] <= 0xFF);
-            p1(buffer, table->lengths[0]);
-            for( int i = 0; i < table->lengths[0]; i++ )
-            {
-                if( table_int_ids )
-                    p4_1234(buffer, table->models[0][i]);
-                else
-                    loc_write_short_id(buffer, big, table->models[0][i]);
-            }
+            if( int_ids )
+                p4_1234(buffer, table->models[0][j]);
+            else
+                p2_12(buffer, table->models[0][j]);
+        }
+        return;
+    }
+    p1(buffer, loc_table_osrs_entries(table));
+    for( int i = 0; i < table->count; i++ )
+    {
+        for( int j = 0; j < loc_table_group(table, i); j++ )
+        {
+            if( int_ids )
+                p4_1234(buffer, table->models[i][j]);
+            else
+                p2_12(buffer, table->models[i][j]);
+            p1(buffer, table->shapes[i]);
         }
     }
 }
 
-/* The model tables of a layout with u16 short ids and no int form (dat1,
- * OldSchool < 237, RS2 530..643). RS2's nested lists go back in the flat
- * OldSchool form, as they always did. */
+/* Both model tables, the regular one first, in an OldSchool layout (dat1
+ * included): u16 only, or (`has_int`, rev 237+) with 6/7. */
+static void
+loc_models_osrs_write(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    struct RSCache_Buffer* buffer,
+    bool has_int)
+{
+    bool shaped = LOCP_HAS(loc, MODELS);
+    bool flat = LOCP_HAS(loc, MODELS_FLAT);
+    const LocTable* table = &loc->model_table;
+    if( shaped || flat )
+    {
+        if( !loc_table_has_entries(table) )
+        {
+            /* Stated with no entries. */
+            p1(buffer, shaped ? (has_int ? 6 : 1) : (has_int ? 7 : 5));
+            p1(buffer, 0);
+        }
+        else
+            loc_table_write_osrs(buffer, table, loc_table_osrs_code(table, has_int));
+    }
+
+    /* The low-detail table after the regular one, so a decode of what this
+     * writes puts each back where it was. */
+    const LocTable* low = &loc->low_detail_model_table;
+    if( loc_table_has_entries(low) )
+        loc_table_write_osrs(buffer, low, loc_table_osrs_code(low, has_int));
+}
+
+static bool
+loc_models_osrs_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    bool has_int)
+{
+    bool shaped = LOCP_HAS(loc, MODELS);
+    bool flat = LOCP_HAS(loc, MODELS_FLAT);
+    const LocTable* table = &loc->model_table;
+    const LocTable* low = &loc->low_detail_model_table;
+    if( shaped && flat )
+        return false;
+    if( (shaped || flat) && loc_table_has_entries(table) )
+    {
+        /* The stated form must be the table's form. */
+        if( flat && table->shapes )
+            return false;
+        if( shaped && !table->shapes )
+            return false;
+        if( !loc_table_osrs_fits(table, has_int) )
+            return false;
+    }
+    if( loc_table_has_entries(low) )
+    {
+        /* Written first, it would decode as the regular table. */
+        if( !(shaped || flat) || !loc_table_has_entries(table) )
+            return false;
+        if( !loc_table_osrs_fits(low, has_int) )
+            return false;
+    }
+    return true;
+}
+
+/* An RS2 nested table: `u8 count`, per entry `u8 shape, u8 n, n x id`. */
+static void
+loc_table_write_nested(
+    struct RSCache_Buffer* buffer,
+    const LocTable* table,
+    bool big)
+{
+    if( !loc_table_has_entries(table) )
+    {
+        p1(buffer, 0);
+        return;
+    }
+    p1(buffer, table->count);
+    for( int i = 0; i < table->count; i++ )
+    {
+        int group = loc_table_group(table, i);
+        p1(buffer, table->shapes[i]);
+        p1(buffer, group);
+        for( int j = 0; j < group; j++ )
+            loc_write_short_id(buffer, big, table->models[i][j]);
+    }
+}
+
+static bool
+loc_table_nested_fits(
+    const LocTable* table,
+    bool big)
+{
+    if( !loc_table_has_entries(table) )
+        return true;
+    if( !table->shapes || table->count > 0xFF )
+        return false;
+    for( int i = 0; i < table->count; i++ )
+    {
+        int group = loc_table_group(table, i);
+        if( group < 0 || group > 0xFF || table->shapes[i] < 0 || table->shapes[i] > 0xFF )
+            return false;
+    }
+    /* A big-smart holds -1 (as 32767) and any non-negative int. */
+    return big ? loc_table_ids_within(table, -1, 0x7FFFFFFF) : loc_table_ids_within(table, 0, 0xFFFF);
+}
+
+/* Whether the record goes out as opcode 5 (with the low-memory block). */
+static bool
+loc_models_nested_five(const struct RSCache_Dat2ConfigLoc* loc)
+{
+    return loc->low_detail_model_table.opcode == 5 ||
+           loc_table_has_entries(&loc->low_detail_model_table);
+}
+
+/* RS2 634+ (L2): opcode 1 with the regular table, or opcode 5 with the regular
+ * table and then the low-memory one. */
+static void
+loc_models_nested_write(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    struct RSCache_Buffer* buffer,
+    bool big)
+{
+    bool five = loc_models_nested_five(loc);
+    if( !LOCP_HAS(loc, MODELS) && !five )
+        return;
+    p1(buffer, five ? 5 : 1);
+    loc_table_write_nested(buffer, &loc->model_table, big);
+    if( five )
+        loc_table_write_nested(buffer, &loc->low_detail_model_table, big);
+}
+
+static bool
+loc_models_nested_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    bool big)
+{
+    /* No flat list in a nested layout: it would come back shaped. */
+    if( LOCP_HAS(loc, MODELS_FLAT) )
+        return false;
+    if( !loc_table_nested_fits(&loc->model_table, big) ||
+        !loc_table_nested_fits(&loc->low_detail_model_table, big) )
+        return false;
+    /* Opcode 5 states the regular table (empty or not) as it reads it. */
+    if( loc_models_nested_five(loc) && !LOCP_HAS(loc, MODELS) )
+        return false;
+    return true;
+}
+
+/* The model tables of a layout with u16 ids and no int form (dat1, OldSchool
+ * < 237, RS2 530/558). */
 static void
 loc_models_u16_put(
     const void* record,
@@ -946,10 +1100,10 @@ loc_models_u16_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_models_write(LOC_CDEF(record), buffer, false, false);
+    loc_models_osrs_write(LOC_CDEF(record), buffer, false);
 }
 
-/* OldSchool 237+: every table under 6/7. */
+/* OldSchool 237+: 6/7 as well. */
 static void
 loc_models_int_put(
     const void* record,
@@ -957,18 +1111,29 @@ loc_models_int_put(
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_models_write(LOC_CDEF(record), buffer, true, false);
+    loc_models_osrs_write(LOC_CDEF(record), buffer, true);
 }
 
-/* RS2 727: big-smart short ids. */
+/* RS2 634/643: nested, u16 ids. */
 static void
-loc_models_big_put(
+loc_models_nested_u16_put(
     const void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
     (void)row;
-    loc_models_write(LOC_CDEF(record), buffer, false, true);
+    loc_models_nested_write(LOC_CDEF(record), buffer, false);
+}
+
+/* RS2 727: nested, big-smart ids. */
+static void
+loc_models_nested_big_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    loc_models_nested_write(LOC_CDEF(record), buffer, true);
 }
 
 /* ---- strings ------------------------------------------------------------- */
@@ -1099,7 +1264,8 @@ loc_store_action(
     RSCache_PresenceSet(&loc->present, RSCACHE_LOC_FIELD_OP1 + action_index);
 }
 
-/* 30..38: action 0..8, counted for the interactive fix-up. */
+/* 30..38: action 0..8, counted for the interactive fix-up. The slot is no
+ * longer a members-only one. */
 static bool
 loc_action_nl_get(
     void* record,
@@ -1107,8 +1273,10 @@ loc_action_nl_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    int index = state->code - 30;
     loc->_actions_seen++;
-    loc_store_action(loc, state->code - 30, gstrnl(buffer));
+    loc->members_actions &= ~(1 << index);
+    loc_store_action(loc, index, gstrnl(buffer));
     return true;
 }
 
@@ -1119,19 +1287,25 @@ loc_action_nul_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    int index = state->code - 30;
     loc->_actions_seen++;
-    loc_store_action(loc, state->code - 30, gjstr(buffer));
+    loc->members_actions &= ~(1 << index);
+    loc_store_action(loc, index, gjstr(buffer));
     return true;
 }
 
-/* 150..154: actions 0..4 again (RS2), into the same slots, not counted. */
+/* 150..154: actions 0..4 again (RS2's members-only ops), into the same slots,
+ * not counted; the slot remembers it was members-only (L2). */
 static bool
 loc_action150_nl_get(
     void* record,
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_store_action(LOC_DEF(record), state->code - 150, gstrnl(buffer));
+    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    int index = state->code - 150;
+    loc->members_actions |= 1 << index;
+    loc_store_action(loc, index, gstrnl(buffer));
     return true;
 }
 
@@ -1141,12 +1315,15 @@ loc_action150_nul_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_store_action(LOC_DEF(record), state->code - 150, gjstr(buffer));
+    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    int index = state->code - 150;
+    loc->members_actions |= 1 << index;
+    loc_store_action(loc, index, gjstr(buffer));
     return true;
 }
 
 /* A stated slot holding NULL was "hidden", written in the spelling the stream
- * used (or "Hidden" for a record built by hand). Always through 30+i. */
+ * used (or "Hidden" for a record built by hand). */
 static const char*
 loc_action_text(
     const struct RSCache_Dat2ConfigLoc* loc,
@@ -1158,15 +1335,54 @@ loc_action_text(
     return text;
 }
 
+static bool
+loc_action_members(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    int index)
+{
+    return index < 5 && (loc->members_actions & (1 << index));
+}
+
+/*
+ * Whether slot `index` (stated) goes out through 30 + index. A members-only
+ * slot goes out through 150 + index instead -- except that `_actions_seen`
+ * counts only 30..38, and makes the loc interactive: when the stream's only
+ * 30..38 was overridden by a 150, the lowest members-only slot is written
+ * through 30 as well (then 150 restates it), so the decode of what this writes
+ * still saw one.
+ */
+static bool
+loc_action_at_30(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    int index)
+{
+    if( !loc_action_members(loc, index) )
+        return true;
+    if( loc->_actions_seen <= 0 )
+        return false;
+    for( int j = 0; j < 9; j++ )
+    {
+        bool stated = RSCache_PresenceHas(&loc->present, RSCACHE_LOC_FIELD_OP1 + j);
+        if( stated && !loc_action_members(loc, j) )
+            return false;
+        if( stated && j < index )
+            return false;
+    }
+    return true;
+}
+
 static void
 loc_action_nl_put(
     const void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    const char* text = loc_action_text(LOC_CDEF(record), row->code - 30);
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    int index = row->code - 30;
+    if( !loc_action_at_30(loc, index) )
+        return;
     p1(buffer, row->code);
-    pstrnl(buffer, text);
+    pstrnl(buffer, loc_action_text(loc, index));
 }
 
 static void
@@ -1175,16 +1391,118 @@ loc_action_nul_put(
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpRow* row)
 {
-    const char* text = loc_action_text(LOC_CDEF(record), row->code - 30);
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    int index = row->code - 30;
+    if( !loc_action_at_30(loc, index) )
+        return;
     p1(buffer, row->code);
-    pjstr(buffer, text);
+    pjstr(buffer, loc_action_text(loc, index));
+}
+
+static void
+loc_action150_nl_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    int index = row->code - 150;
+    if( !loc_action_members(loc, index) )
+        return;
+    p1(buffer, row->code);
+    pstrnl(buffer, loc_action_text(loc, index));
+}
+
+static void
+loc_action150_nul_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    int index = row->code - 150;
+    if( !loc_action_members(loc, index) )
+        return;
+    p1(buffer, row->code);
+    pjstr(buffer, loc_action_text(loc, index));
+}
+
+/* A dat1 string cannot hold its own terminator. */
+static bool
+loc_text_nl_fits(const char* text)
+{
+    assert(text);
+    return strchr(text, '\n') == NULL;
+}
+
+static bool
+loc_text_nul_fits(const char* text)
+{
+    assert(text);
+    return true;
+}
+
+static bool
+loc_name_nl_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_text_nl_fits(loc->name);
+}
+
+static bool
+loc_name_nul_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_text_nul_fits(loc->name);
+}
+
+static bool
+loc_desc_nl_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_text_nl_fits(loc->desc);
+}
+
+static bool
+loc_desc_nul_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_text_nul_fits(loc->desc);
+}
+
+static bool
+loc_action_nl_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    int index = row->code >= 150 ? row->code - 150 : row->code - 30;
+    return loc_text_nl_fits(loc_action_text(loc, index));
+}
+
+static bool
+loc_action_nul_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)loc;
+    (void)row;
+    return true;
 }
 
 /* ---- scalars ------------------------------------------------------------- */
 
-/* One stored value behind one opcode: a get and a put per field, generated.
- * READ/WRITE are the buffer accessors for the payload width. */
-#define LOC_SCALAR_PART(name, member, READ, WRITE)                                                 \
+/* One stored value behind one opcode: a get, a put and a fits per field,
+ * generated. READ/WRITE are the buffer accessors for the payload width; LO..HI
+ * is what that width carries (L4). */
+#define LOC_SCALAR_PART(name, member, READ, WRITE, LO, HI)                                         \
     static bool loc_##name##_get(                                                                  \
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
@@ -1197,28 +1515,34 @@ loc_action_nul_put(
     {                                                                                              \
         p1(buffer, row->code);                                                                     \
         WRITE(buffer, LOC_CDEF(record)->member);                                                   \
+    }                                                                                              \
+    static bool loc_##name##_fits(                                                                 \
+        const struct RSCache_Dat2ConfigLoc* loc, const struct RSCache_OpRow* row)                  \
+    {                                                                                              \
+        (void)row;                                                                                 \
+        return loc->member >= (LO) && loc->member <= (HI);                                         \
     }
 
 // clang-format off
-LOC_SCALAR_PART(size_x,          size_x,                   g1,  p1)  /* 14 */
-LOC_SCALAR_PART(size_z,          size_z,                   g1,  p1)  /* 15 */
-LOC_SCALAR_PART(interactive,     is_interactive,           g1,  p1)  /* 19 */
-LOC_SCALAR_PART(wall_width,      wall_width,               g1,  p1)  /* 28 */
-LOC_SCALAR_PART(ambient,         ambient,                  g1s, p1s) /* 29 */
-LOC_SCALAR_PART(map_function,    map_function_id,          g2_12,  p2_12)  /* dat1 60, OSRS 82, RS2 107 */
-LOC_SCALAR_PART(category,        category,                 g2_12,  p2_12)  /* 61 */
-LOC_SCALAR_PART(resize_x,        resize_x,                 g2_12,  p2_12)  /* 65 */
-LOC_SCALAR_PART(resize_height,   resize_height,            g2_12,  p2_12)  /* 66 */
-LOC_SCALAR_PART(resize_z,        resize_z,                 g2_12,  p2_12)  /* 67 */
-LOC_SCALAR_PART(map_scene,       map_scene_id,             g2_12,  p2_12)  /* 68; RS2 and pre-237 102 */
-LOC_SCALAR_PART(force_approach,  force_approach,           g1,  p1)  /* 69 */
-LOC_SCALAR_PART(offset_x,        offset_x,                 g2s_12, p2s_12) /* 70 */
-LOC_SCALAR_PART(offset_y,        offset_y,                 g2s_12, p2s_12) /* 71 */
-LOC_SCALAR_PART(offset_z,        offset_z,                 g2s_12, p2s_12) /* 72 */
-LOC_SCALAR_PART(raise_object,    support_items,            g1,  p1)  /* 75 */
-LOC_SCALAR_PART(fade_curve,      sound_distance_fade_curve, g1, p1)  /* OSRS 220+ 91 */
-LOC_SCALAR_PART(sound_visibility, sound_visibility,        g1,  p1)  /* OSRS 220+ 95 */
-LOC_SCALAR_PART(raise,           raise,                    g1,  p1)  /* OSRS 220+ 96 */
+LOC_SCALAR_PART(size_x,          size_x,                   g1,     p1,     0,      255)   /* 14 */
+LOC_SCALAR_PART(size_z,          size_z,                   g1,     p1,     0,      255)   /* 15 */
+LOC_SCALAR_PART(interactive,     is_interactive,           g1,     p1,     0,      255)   /* 19 */
+LOC_SCALAR_PART(wall_width,      wall_width,               g1,     p1,     0,      255)   /* 28 */
+LOC_SCALAR_PART(ambient,         ambient,                  g1s,    p1s,    -128,   127)   /* 29 */
+LOC_SCALAR_PART(map_function,    map_function_id,          g2_12,  p2_12,  0,      65535) /* dat1 60, OSRS 82, RS2 107 */
+LOC_SCALAR_PART(category,        category,                 g2_12,  p2_12,  0,      65535) /* 61 */
+LOC_SCALAR_PART(resize_x,        resize_x,                 g2_12,  p2_12,  0,      65535) /* 65 */
+LOC_SCALAR_PART(resize_height,   resize_height,            g2_12,  p2_12,  0,      65535) /* 66 */
+LOC_SCALAR_PART(resize_z,        resize_z,                 g2_12,  p2_12,  0,      65535) /* 67 */
+LOC_SCALAR_PART(map_scene,       map_scene_id,             g2_12,  p2_12,  0,      65535) /* 68; RS2 and pre-237 102 */
+LOC_SCALAR_PART(force_approach,  force_approach,           g1,     p1,     0,      255)   /* 69 */
+LOC_SCALAR_PART(offset_x,        offset_x,                 g2s_12, p2s_12, -32768, 32767) /* 70 */
+LOC_SCALAR_PART(offset_y,        offset_y,                 g2s_12, p2s_12, -32768, 32767) /* 71 */
+LOC_SCALAR_PART(offset_z,        offset_z,                 g2s_12, p2s_12, -32768, 32767) /* 72 */
+LOC_SCALAR_PART(raise_object,    support_items,            g1,     p1,     0,      255)   /* 75 */
+LOC_SCALAR_PART(fade_curve,      sound_distance_fade_curve, g1,    p1,     0,      255)   /* OSRS 220+ 91 */
+LOC_SCALAR_PART(sound_visibility, sound_visibility,        g1,     p1,     0,      255)   /* OSRS 220+ 95 */
+LOC_SCALAR_PART(raise,           raise,                    g1,     p1,     0,      255)   /* OSRS 220+ 96 */
 // clang-format on
 
 #undef LOC_SCALAR_PART
@@ -1308,6 +1632,26 @@ loc_anim_u16_put(
     p2_12(buffer, loc->seq_id == -1 ? 65535 : loc->seq_id);
 }
 
+/* u16, 65535 meaning none: -1 and 0..65534. */
+static bool
+loc_anim_u16_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->seq_id >= -1 && loc->seq_id <= 65534;
+}
+
+/* A big-smart, 65535 meaning none: -1 and any other non-negative int. */
+static bool
+loc_anim_big_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->seq_id >= -1 && loc->seq_id != 65535;
+}
+
 static void
 loc_anim_big_put(
     const void* record,
@@ -1354,6 +1698,26 @@ loc_contrast_jag_put(
 {
     p1(buffer, row->code);
     p1s(buffer, LOC_CDEF(record)->contrast / 5);
+}
+
+/* The stored contrast must be a multiple of the layout's scale whose quotient
+ * is a signed byte. */
+static bool
+loc_contrast_jag_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->contrast % 5 == 0 && loc->contrast / 5 >= -128 && loc->contrast / 5 <= 127;
+}
+
+static bool
+loc_contrast_dat2_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->contrast % 25 == 0 && loc->contrast / 25 >= -128 && loc->contrast / 25 <= 127;
 }
 
 static void
@@ -1412,6 +1776,45 @@ loc_write_pairs(
 }
 
 static bool
+loc_pairs_fit(
+    const int* from,
+    const int* to,
+    int count)
+{
+    if( count < 0 || count > 0xFF )
+        return false;
+    if( count > 0 )
+    {
+        assert(from);
+        assert(to);
+    }
+    for( int i = 0; i < count; i++ )
+    {
+        if( from[i] < 0 || from[i] > 0xFFFF || to[i] < 0 || to[i] > 0xFFFF )
+            return false;
+    }
+    return true;
+}
+
+static bool
+loc_recolours_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_pairs_fit(loc->recolors_from, loc->recolors_to, loc->recolor_count);
+}
+
+static bool
+loc_retextures_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_pairs_fit(loc->retextures_from, loc->retextures_to, loc->retexture_count);
+}
+
+static bool
 loc_recolours_get(
     void* record,
     struct RSCache_Buffer* buffer,
@@ -1462,15 +1865,23 @@ loc_retextures_put(
  * A contour opcode (21, 81, 93, 94, 95) was read. Each one selects the contour
  * mode, so the last one stated is the mode the record has, and it is the only
  * one stated: the text holds one mode (`contourgroundtype`), and writing an
- * earlier one back after it would change the mode. What an earlier one left in
- * the other contour fields (21's height after a later 93, say) is not kept; no
- * cache mixes contour modes in one record. (The driver sets the row's field
- * again afterwards; the same bit.)
+ * earlier one back after it would change the mode. (The driver sets the row's
+ * field again afterwards; the same bit.)
+ *
+ * It also sets all three contour values -- the OldSchool `contoured_ground`,
+ * the RS2 mode and its param -- to what that opcode alone gives, the others
+ * at their defaults (L7). The old decoder left whatever an earlier contour
+ * opcode had put there (21's height after a later 93, say), which no encoder
+ * could write back: the record now holds the mode the last opcode selected and
+ * nothing else. No cache mixes contour modes in one record.
  */
 static void
 loc_contour_stated(
     struct RSCache_Dat2ConfigLoc* loc,
-    int field)
+    int field,
+    int contoured_ground,
+    int type,
+    int param)
 {
     RSCache_PresenceClear(&loc->present, RSCACHE_LOC_FIELD_CONTOUR_GROUND);
     RSCache_PresenceClear(&loc->present, RSCACHE_LOC_FIELD_CONTOUR_GROUND_HEIGHT);
@@ -1478,6 +1889,9 @@ loc_contour_stated(
     RSCache_PresenceClear(&loc->present, RSCACHE_LOC_FIELD_CONTOUR_TYPE_4);
     RSCache_PresenceClear(&loc->present, RSCACHE_LOC_FIELD_CONTOUR_TYPE_5);
     RSCache_PresenceSet(&loc->present, field);
+    loc->contoured_ground = contoured_ground;
+    loc->contour_ground_type = type;
+    loc->contour_ground_param = param;
 }
 
 /* 21: contour type 1. */
@@ -1489,10 +1903,7 @@ loc_contour_ground_get(
 {
     (void)buffer;
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contoured_ground = 0;
-    loc->contour_ground_type = 1;
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_GROUND);
+    loc_contour_stated(LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_GROUND, 0, 1, -1);
     return true;
 }
 
@@ -1504,11 +1915,9 @@ loc_contour_height_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contoured_ground = g1(buffer) * 256;
-    loc->contour_ground_type = 2;
-    loc->contour_ground_param = loc->contoured_ground;
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_GROUND_HEIGHT);
+    int height = g1(buffer) * 256;
+    loc_contour_stated(
+        LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_GROUND_HEIGHT, height, 2, height);
     return true;
 }
 
@@ -1522,6 +1931,16 @@ loc_contour_height_put(
     p1(buffer, LOC_CDEF(record)->contour_ground_param / 256);
 }
 
+static bool
+loc_contour_height_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    int param = loc->contour_ground_param;
+    return param >= 0 && param <= 255 * 256 && param % 256 == 0;
+}
+
 /* 93 before OldSchool 220 (and in RS2): contour type 3 with a signed param. */
 static bool
 loc_contour_type3_get(
@@ -1530,10 +1949,8 @@ loc_contour_type3_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contour_ground_type = 3;
-    loc->contour_ground_param = g2s_12(buffer);
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_3);
+    int param = g2s_12(buffer);
+    loc_contour_stated(LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_TYPE_3, -1, 3, param);
     return true;
 }
 
@@ -1546,9 +1963,7 @@ loc_contour_type4_get(
 {
     (void)buffer;
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contour_ground_type = 4;
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_4);
+    loc_contour_stated(LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_TYPE_4, -1, 4, -1);
     return true;
 }
 
@@ -1560,10 +1975,8 @@ loc_contour_type5_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contour_ground_type = 5;
-    loc->contour_ground_param = g2s_12(buffer);
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_5);
+    int param = g2s_12(buffer);
+    loc_contour_stated(LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_TYPE_5, -1, 5, param);
     return true;
 }
 
@@ -1576,10 +1989,29 @@ loc_contour_type5_bare_get(
 {
     (void)buffer;
     (void)state;
-    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->contour_ground_type = 5;
-    loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_5);
+    loc_contour_stated(LOC_DEF(record), RSCACHE_LOC_FIELD_CONTOUR_TYPE_5, -1, 5, -1);
     return true;
+}
+
+/* 530's bare 95: the code alone. A record whose type 5 carries a param (any
+ * other layout's 95) cannot go out this way (L4). */
+static void
+loc_contour_bare_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)record;
+    p1(buffer, row->code);
+}
+
+static bool
+loc_contour_bare_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->contour_ground_param == -1;
 }
 
 /* 93 / 95 with the signed param (types 3 and 5). */
@@ -1591,6 +2023,15 @@ loc_contour_param_put(
 {
     p1(buffer, row->code);
     p2s_12(buffer, LOC_CDEF(record)->contour_ground_param);
+}
+
+static bool
+loc_contour_param_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->contour_ground_param >= -32768 && loc->contour_ground_param <= 32767;
 }
 
 /* ---- multiloc (transforms) ----------------------------------------------- */
@@ -1727,6 +2168,77 @@ loc_write_multi(
     }
 }
 
+/*
+ * What loc_write_multi can write so that it decodes back (L4): one of the two
+ * statements; the varbit and varp each u16 with 65535 meaning none; the list
+ * count a byte; the ids as the layout spells them (`none` is what decodes to
+ * -1, so it is not a value an id may hold); and without a default, the
+ * trailing slot -1, where the decoder parks "no default".
+ */
+static bool
+loc_multi_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    int id_kind /* 0 u16, 1 big-smart, 2 u24 */)
+{
+    bool multi = LOCP_HAS(loc, MULTI);
+    bool multi_default = LOCP_HAS(loc, MULTI_DEFAULT);
+    if( !multi && !multi_default )
+        return true;
+    if( multi && multi_default )
+        return false;
+
+    assert(loc->transforms);
+    assert(loc->transform_count >= 2);
+    if( loc->transform_count - 2 > 0xFF )
+        return false;
+    if( loc->transform_varbit < -1 || loc->transform_varbit > 65534 )
+        return false;
+    if( loc->transform_varp < -1 || loc->transform_varp > 65534 )
+        return false;
+    if( !multi_default && loc->transforms[loc->transform_count - 1] != -1 )
+        return false;
+    for( int i = 0; i < loc->transform_count; i++ )
+    {
+        int id = loc->transforms[i];
+        if( id < -1 )
+            return false;
+        if( id_kind == 0 && id > 65534 )
+            return false;
+        if( id_kind == 1 && id == 65535 )
+            return false;
+        if( id_kind == 2 && id > 0xFFFFFE )
+            return false;
+    }
+    return true;
+}
+
+static bool
+loc_multi_u16_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_multi_fits(loc, 0);
+}
+
+static bool
+loc_multi_big_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_multi_fits(loc, 1);
+}
+
+static bool
+loc_multi24_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_multi_fits(loc, 2);
+}
+
 static void
 loc_multi_u16_put(
     const void* record,
@@ -1820,6 +2332,80 @@ loc_sound_bare_put(
     p1(buffer, row->code);
     p2_12(buffer, loc->ambient_sound_id);
     p1(buffer, loc->ambient_sound_distance);
+}
+
+/* 78: the id u16, distance a byte; the retain byte, or (`bare`) none, so a
+ * record holding one cannot go out bare (L4). */
+static bool
+loc_sound_common_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    bool bare)
+{
+    if( loc->ambient_sound_distance < 0 || loc->ambient_sound_distance > 0xFF )
+        return false;
+    if( bare )
+        return loc->ambient_sound_retain == 0;
+    return loc->ambient_sound_retain >= 0 && loc->ambient_sound_retain <= 0xFF;
+}
+
+static bool
+loc_sound_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->ambient_sound_id >= 0 && loc->ambient_sound_id <= 0xFFFF &&
+           loc_sound_common_fits(loc, false);
+}
+
+static bool
+loc_sound_bare_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->ambient_sound_id >= 0 && loc->ambient_sound_id <= 0xFFFF &&
+           loc_sound_common_fits(loc, true);
+}
+
+static bool
+loc_sound_random_common_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    bool bare)
+{
+    if( loc->ambient_sound_ticks_min < 0 || loc->ambient_sound_ticks_min > 0xFFFF ||
+        loc->ambient_sound_ticks_max < 0 || loc->ambient_sound_ticks_max > 0xFFFF )
+        return false;
+    if( !loc_sound_common_fits(loc, bare) )
+        return false;
+    if( loc->ambient_sound_id_count < 0 || loc->ambient_sound_id_count > 0xFF )
+        return false;
+    if( loc->ambient_sound_id_count > 0 )
+        assert(loc->ambient_sound_ids);
+    for( int i = 0; i < loc->ambient_sound_id_count; i++ )
+    {
+        if( loc->ambient_sound_ids[i] < 0 || loc->ambient_sound_ids[i] > 0xFFFF )
+            return false;
+    }
+    return true;
+}
+
+static bool
+loc_sound_random_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_sound_random_common_fits(loc, false);
+}
+
+static bool
+loc_sound_random_bare_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_sound_random_common_fits(loc, true);
 }
 
 static void
@@ -1940,6 +2526,18 @@ loc_sound_fade_put(
     p2_12(buffer, loc->sound_fade_out_duration);
 }
 
+static bool
+loc_sound_fade_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc->sound_fade_in_curve >= 0 && loc->sound_fade_in_curve <= 0xFF &&
+           loc->sound_fade_out_curve >= 0 && loc->sound_fade_out_curve <= 0xFF &&
+           loc->sound_fade_in_duration >= 0 && loc->sound_fade_in_duration <= 0xFFFF &&
+           loc->sound_fade_out_duration >= 0 && loc->sound_fade_out_duration <= 0xFFFF;
+}
+
 /* ---- entity ops (rev 237+ 100/101/102) ----------------------------------- */
 
 /* Each list is one opcode per entry. */
@@ -1993,6 +2591,54 @@ loc_entity_ops_put(
     RSCache_EntityOpsEncode(&loc->entity_ops, buffer, 30, 100, 101, 102);
 }
 
+static bool
+loc_byte(int v)
+{
+    return v >= 0 && v <= 0xFF;
+}
+
+static bool
+loc_u16(int v)
+{
+    return v >= 0 && v <= 0xFFFF;
+}
+
+/* Each entry's widths as 100/101/102 write them (L4). Plain ops are not the
+ * entity ops' in a loc (they are `actions`), and a decode never puts one
+ * there: one would be written at 30 + i and come back as an action. */
+static bool
+loc_entity_ops_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    const struct RSCache_EntityOps* ops = &loc->entity_ops;
+    for( int i = 0; i < RSCACHE_ENTITY_OPS_SLOTS; i++ )
+    {
+        if( ops->ops[i] )
+            return false;
+    }
+    for( int i = 0; i < ops->sub_ops_count; i++ )
+    {
+        if( !loc_byte(ops->sub_ops[i].index) || !loc_byte(ops->sub_ops[i].sub_id) )
+            return false;
+    }
+    for( int i = 0; i < ops->cond_ops_count; i++ )
+    {
+        const struct RSCache_EntityCondOp* op = &ops->cond_ops[i];
+        if( !loc_byte(op->index) || !loc_u16(op->varp_id) || !loc_u16(op->varbit_id) )
+            return false;
+    }
+    for( int i = 0; i < ops->cond_sub_ops_count; i++ )
+    {
+        const struct RSCache_EntityCondSubOp* op = &ops->cond_sub_ops[i];
+        if( !loc_byte(op->index) || !loc_u16(op->sub_id) || !loc_u16(op->varp_id) ||
+            !loc_u16(op->varbit_id) )
+            return false;
+    }
+    return true;
+}
+
 /* ---- lists --------------------------------------------------------------- */
 
 /* 106: random animations, `u8 count`, count x (id, u8 delay); ids u16 or (727)
@@ -2037,6 +2683,47 @@ loc_write_random_anims(
         loc_write_short_id(buffer, big, loc->random_seq_ids[i]);
         p1(buffer, loc->random_seq_delays[i]);
     }
+}
+
+static bool
+loc_random_anims_fit(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    bool big)
+{
+    if( !loc_byte(loc->random_seq_id_count) )
+        return false;
+    if( loc->random_seq_id_count > 0 )
+    {
+        assert(loc->random_seq_ids);
+        assert(loc->random_seq_delays);
+    }
+    for( int i = 0; i < loc->random_seq_id_count; i++ )
+    {
+        int id = loc->random_seq_ids[i];
+        if( big ? id < -1 : !loc_u16(id) )
+            return false;
+        if( !loc_byte(loc->random_seq_delays[i]) )
+            return false;
+    }
+    return true;
+}
+
+static bool
+loc_random_anims_u16_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_random_anims_fit(loc, false);
+}
+
+static bool
+loc_random_anims_big_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_random_anims_fit(loc, true);
 }
 
 static bool
@@ -2115,7 +2802,43 @@ loc_campaigns_put(
         p2_12(buffer, loc->campaign_ids[i]);
 }
 
-/* 249: params. */
+static bool
+loc_campaigns_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    if( !loc_byte(loc->campaign_id_count) )
+        return false;
+    if( loc->campaign_id_count > 0 )
+        assert(loc->campaign_ids);
+    for( int i = 0; i < loc->campaign_id_count; i++ )
+    {
+        if( !loc_u16(loc->campaign_ids[i]) )
+            return false;
+    }
+    return true;
+}
+
+/* Release the params (RSCache_Dat2ConfigLocFreeInplace, and a repeated 249). */
+static void
+loc_params_free(struct RSCache_Params* params)
+{
+    if( params->values )
+    {
+        for( int i = 0; i < params->count; i++ )
+            RSCACHE_FREE(params->values[i]);
+        RSCACHE_FREE(params->values);
+    }
+    RSCACHE_FREE(params->keys);
+    RSCACHE_FREE(params->kinds);
+    memset(params, 0, sizeof(*params));
+}
+
+/* 249: params. A repeated 249 replaces the earlier params and frees them
+ * (L3: they leaked). A block that runs past the record leaves no arrays
+ * (RSCache_BufferGparams logs it): the record is rejected rather than stated
+ * with empty params, which an encoder would write back as a real empty block. */
 static bool
 loc_params_get(
     void* record,
@@ -2123,8 +2846,10 @@ loc_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_BufferGparams(buffer, &LOC_DEF(record)->params);
-    return true;
+    struct RSCache_Params* params = &LOC_DEF(record)->params;
+    loc_params_free(params);
+    RSCache_BufferGparams(buffer, params);
+    return params->keys != NULL;
 }
 
 static void
@@ -2135,6 +2860,226 @@ loc_params_put(
 {
     p1(buffer, row->code);
     pparams(buffer, &LOC_CDEF(record)->params);
+}
+
+/* A count byte, 3-byte keys, and kinds the reader tells apart; a decoded
+ * value is never NULL (pparams would write one as "" or 0). */
+static bool
+loc_params_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    const struct RSCache_Params* params = &loc->params;
+    if( !loc_byte(params->count) )
+        return false;
+    if( params->count > 0 )
+    {
+        assert(params->keys);
+        assert(params->values);
+    }
+    for( int i = 0; i < params->count; i++ )
+    {
+        int kind = params->kinds ? params->kinds[i] : RSCACHE_PARAM_INT;
+        if( params->keys[i] < 0 || params->keys[i] > 0xFFFFFF )
+            return false;
+        if( kind != RSCACHE_PARAM_INT && kind != RSCACHE_PARAM_STRING && kind != RSCACHE_PARAM_LONG )
+            return false;
+        if( !params->values[i] )
+            return false;
+    }
+    return true;
+}
+
+/* ---- encode checks (L4) -------------------------------------------------- */
+
+/* The models fits, per writer. */
+static bool
+loc_models_u16_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_models_osrs_fits(loc, false);
+}
+
+static bool
+loc_models_int_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_models_osrs_fits(loc, true);
+}
+
+static bool
+loc_models_nested_u16_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_models_nested_fits(loc, false);
+}
+
+static bool
+loc_models_nested_big_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_models_nested_fits(loc, true);
+}
+
+typedef void (*LocPut)(const void*, struct RSCache_Buffer*, const struct RSCache_OpRow*);
+typedef bool (*LocFits)(const struct RSCache_Dat2ConfigLoc*, const struct RSCache_OpRow*);
+
+/*
+ * Every put any loc form lists, with what it can write: `fits` answers whether
+ * the record's values go out through it so that they decode back, and a put
+ * on a row with no field (it decides from the record) names the fields it
+ * writes. A put missing here is a programming error (asserted), so a new put
+ * cannot skip its check.
+ */
+static const struct
+{
+    LocPut put;
+    LocFits fits;
+    int fields[3]; /* for a row with no field; -1 ends */
+} k_loc_puts[] = {
+    { loc_models_u16_put, loc_models_u16_fits,
+      { RSCACHE_LOC_FIELD_MODELS, RSCACHE_LOC_FIELD_MODELS_FLAT, -1 } },
+    { loc_models_int_put, loc_models_int_fits,
+      { RSCACHE_LOC_FIELD_MODELS, RSCACHE_LOC_FIELD_MODELS_FLAT, -1 } },
+    { loc_models_nested_u16_put, loc_models_nested_u16_fits, { RSCACHE_LOC_FIELD_MODELS, -1, -1 } },
+    { loc_models_nested_big_put, loc_models_nested_big_fits, { RSCACHE_LOC_FIELD_MODELS, -1, -1 } },
+    { loc_multi_u16_put, loc_multi_u16_fits,
+      { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
+    { loc_multi_big_put, loc_multi_big_fits,
+      { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
+    { loc_multi24_put, loc_multi24_fits,
+      { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
+    { loc_entity_ops_put, loc_entity_ops_fits,
+      { RSCACHE_LOC_FIELD_SUB_OPS, RSCACHE_LOC_FIELD_COND_OPS, RSCACHE_LOC_FIELD_COND_SUB_OPS } },
+    { loc_raw_put, loc_always_fits, { -1, -1, -1 } },
+    { loc_flag_put, loc_always_fits, { -1, -1, -1 } },
+    { loc_name_nl_put, loc_name_nl_fits, { -1, -1, -1 } },
+    { loc_name_nul_put, loc_name_nul_fits, { -1, -1, -1 } },
+    { loc_desc_nl_put, loc_desc_nl_fits, { -1, -1, -1 } },
+    { loc_desc_nul_put, loc_desc_nul_fits, { -1, -1, -1 } },
+    { loc_action_nl_put, loc_action_nl_fits, { -1, -1, -1 } },
+    { loc_action_nul_put, loc_action_nul_fits, { -1, -1, -1 } },
+    { loc_action150_nl_put, loc_action_nl_fits, { -1, -1, -1 } },
+    { loc_action150_nul_put, loc_action_nul_fits, { -1, -1, -1 } },
+    { loc_size_x_put, loc_size_x_fits, { -1, -1, -1 } },
+    { loc_size_z_put, loc_size_z_fits, { -1, -1, -1 } },
+    { loc_interactive_put, loc_interactive_fits, { -1, -1, -1 } },
+    { loc_wall_width_put, loc_wall_width_fits, { -1, -1, -1 } },
+    { loc_ambient_put, loc_ambient_fits, { -1, -1, -1 } },
+    { loc_map_function_put, loc_map_function_fits, { -1, -1, -1 } },
+    { loc_category_put, loc_category_fits, { -1, -1, -1 } },
+    { loc_resize_x_put, loc_resize_x_fits, { -1, -1, -1 } },
+    { loc_resize_height_put, loc_resize_height_fits, { -1, -1, -1 } },
+    { loc_resize_z_put, loc_resize_z_fits, { -1, -1, -1 } },
+    { loc_map_scene_put, loc_map_scene_fits, { -1, -1, -1 } },
+    { loc_force_approach_put, loc_force_approach_fits, { -1, -1, -1 } },
+    { loc_offset_x_put, loc_offset_x_fits, { -1, -1, -1 } },
+    { loc_offset_y_put, loc_offset_y_fits, { -1, -1, -1 } },
+    { loc_offset_z_put, loc_offset_z_fits, { -1, -1, -1 } },
+    { loc_raise_object_put, loc_raise_object_fits, { -1, -1, -1 } },
+    { loc_fade_curve_put, loc_fade_curve_fits, { -1, -1, -1 } },
+    { loc_sound_visibility_put, loc_sound_visibility_fits, { -1, -1, -1 } },
+    { loc_raise_put, loc_raise_fits, { -1, -1, -1 } },
+    { loc_anim_u16_put, loc_anim_u16_fits, { -1, -1, -1 } },
+    { loc_anim_big_put, loc_anim_big_fits, { -1, -1, -1 } },
+    { loc_contrast_jag_put, loc_contrast_jag_fits, { -1, -1, -1 } },
+    { loc_contrast_dat2_put, loc_contrast_dat2_fits, { -1, -1, -1 } },
+    { loc_recolours_put, loc_recolours_fits, { -1, -1, -1 } },
+    { loc_retextures_put, loc_retextures_fits, { -1, -1, -1 } },
+    { loc_contour_height_put, loc_contour_height_fits, { -1, -1, -1 } },
+    { loc_contour_param_put, loc_contour_param_fits, { -1, -1, -1 } },
+    { loc_contour_bare_put, loc_contour_bare_fits, { -1, -1, -1 } },
+    { loc_sound_put, loc_sound_fits, { -1, -1, -1 } },
+    { loc_sound_bare_put, loc_sound_bare_fits, { -1, -1, -1 } },
+    { loc_sound_random_put, loc_sound_random_fits, { -1, -1, -1 } },
+    { loc_sound_random_bare_put, loc_sound_random_bare_fits, { -1, -1, -1 } },
+    { loc_sound_fade_put, loc_sound_fade_fits, { -1, -1, -1 } },
+    { loc_random_anims_u16_put, loc_random_anims_u16_fits, { -1, -1, -1 } },
+    { loc_random_anims_big_put, loc_random_anims_big_fits, { -1, -1, -1 } },
+    { loc_campaigns_put, loc_campaigns_fits, { -1, -1, -1 } },
+    { loc_params_put, loc_params_fits, { -1, -1, -1 } },
+};
+
+#define LOC_PUT_COUNT ((int)(sizeof(k_loc_puts) / sizeof(k_loc_puts[0])))
+
+/*
+ * Whether `form` can write `loc` so that decoding the bytes gives it back
+ * (L4): every stated field has an opcode in this layout that writes it, every
+ * value fits that opcode's width, and every kept raw op is one this layout
+ * reads with that payload shape. False refuses the record (Encode returns 0)
+ * rather than assert in the buffer, write a truncated value, or drop a field.
+ * Each loc form's encode_check is this, for itself.
+ */
+static bool
+loc_encode_check(
+    const struct RSCache_OpForm* form,
+    const void* record)
+{
+    const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
+    bool covered[RSCACHE_LOC_FIELD_COUNT];
+    memset(covered, 0, sizeof(covered));
+
+    for( int r = 0; r < form->row_count; r++ )
+    {
+        const struct RSCache_OpRow* row = &form->rows[r];
+        if( !row->put )
+            continue;
+        int k = 0;
+        while( k < LOC_PUT_COUNT && k_loc_puts[k].put != row->put )
+            k++;
+        assert(k < LOC_PUT_COUNT);
+
+        if( row->field != RSCACHE_OP_NO_FIELD )
+        {
+            covered[row->field] = true;
+            if( !RSCache_PresenceHas(&loc->present, row->field) )
+                continue;
+        }
+        else
+        {
+            for( int f = 0; f < 3; f++ )
+            {
+                if( k_loc_puts[k].fields[f] >= 0 )
+                    covered[k_loc_puts[k].fields[f]] = true;
+            }
+        }
+        if( !k_loc_puts[k].fits(loc, row) )
+            return false;
+    }
+
+    for( int f = 0; f < RSCACHE_LOC_FIELD_COUNT; f++ )
+    {
+        if( RSCache_PresenceHas(&loc->present, f) && !covered[f] )
+            return false;
+    }
+
+    /* A model table with nothing stated to write it under: the low-detail one
+     * of a layout whose put is gated on presence is caught by that put's fits;
+     * one in a layout with no model put at all is caught here. */
+    if( loc_table_has_entries(&loc->low_detail_model_table) && !covered[RSCACHE_LOC_FIELD_MODELS] )
+        return false;
+
+    for( int i = 0; i < loc->raw_op_count; i++ )
+    {
+        const struct RSCache_Dat2ConfigLocRawOp* op = &loc->raw_ops[i];
+        if( op->code <= 0 || op->code > 0xFF )
+            return false;
+        const struct RSCache_OpRow* row = RSCache_OpFormRow(form, op->code);
+        if( !row || row->put != loc_raw_put || loc_raw_kind_of(row) != op->kind )
+            return false;
+        if( !loc_raw_size_fits(op) )
+            return false;
+    }
+    return true;
 }
 
 #undef LOCP_HAS

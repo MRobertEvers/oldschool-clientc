@@ -8,19 +8,19 @@
  * the second table is the low-detail one, and a decoder that kept only the
  * last drew Seers' Village (roofkit 25913) with its flat placeholder roofs.
  * The decoder discards neither and picks neither; the caller does
- * (ToriRS_LocationModelTable). This holds the decoder to keeping both, the
- * encoder to writing both back, and a third table to aborting the decode
- * rather than being dropped. No cache needed: the record is built here, in
- * the 25913 shape (opcode 6 twice).
+ * (ToriRS_LocationModelTable). This holds the decoder to keeping both and the
+ * encoder to writing both back. A third table is the client's low-memory rule
+ * again: each later table replaces the low-memory one, so the LAST wins (L1;
+ * this once aborted the decode on data). No cache needed: the record is built
+ * here, in the 25913 shape (opcode 6 twice), in the OldSchool 237 layout.
  */
 
 #include "datatypes/dat2_config_loc.h"
-#include <sys/wait.h>
+#include "rscache.h"
 
-#include <signal.h>
+#include <assert.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
 
 static int g_checks;
 static int g_failures;
@@ -34,9 +34,7 @@ check(int ok, const char* what)
     printf("loc-model-tables: %-58s %s\n", what, ok ? "ok" : "FAILED");
 }
 
-#define FLAGS                                                                                      \
-    (RSCACHE_CONFIG_LOC_DECODE_DAT2 | RSCACHE_CONFIG_LOC_DECODE_OSRS_220 |                         \
-     RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS | RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS)
+static struct RSCache g_profile; /* osrs237 */
 
 /* op 6: 2 x (g4 model, g1 shape); op 6 again; terminator. */
 static const uint8_t k_two_shaped[] = {
@@ -66,7 +64,7 @@ check_two_shaped(void)
     uint8_t out[512];
     uint32_t written;
 
-    RSCache_Dat2ConfigLocDecodeInplace(&loc, (char*)k_two_shaped, (int)sizeof(k_two_shaped), FLAGS);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &loc, (char*)k_two_shaped, (int)sizeof(k_two_shaped));
     table = &loc.model_table;
     low = &loc.low_detail_model_table;
     check(loc._consumed == (int)sizeof(k_two_shaped), "both tables are consumed");
@@ -79,11 +77,11 @@ check_two_shaped(void)
             low->models[1][0] == 27349 && low->shapes[1] == 13,
         "the second is low_detail_model_table");
 
-    written = RSCache_Dat2ConfigLocEncodeFlags(&loc, FLAGS, out, sizeof(out));
+    written = RSCache_Dat2ConfigLocEncode(&g_profile, &loc, out, sizeof(out));
     check(
         written == sizeof(k_two_shaped) && memcmp(out, k_two_shaped, written) == 0,
         "the encoder writes both back, model_table first");
-    RSCache_Dat2ConfigLocDecodeInplace(&again, (char*)out, (int)written, FLAGS);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &again, (char*)out, (int)written);
     check(
         again.model_table.models[0][0] == 15211 &&
             again.low_detail_model_table.models[0][0] == 27366,
@@ -98,8 +96,7 @@ check_flat(void)
     struct RSCache_Dat2ConfigLoc loc;
     const struct RSCache_Dat2ConfigLocModelTable* low;
 
-    RSCache_Dat2ConfigLocDecodeInplace(
-        &loc, (char*)k_flat_then_flat, (int)sizeof(k_flat_then_flat), FLAGS);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &loc, (char*)k_flat_then_flat, (int)sizeof(k_flat_then_flat));
     low = &loc.low_detail_model_table;
     check(
         loc.model_table.opcode == 7 && !loc.model_table.shapes && loc.model_table.lengths[0] == 2 &&
@@ -121,7 +118,7 @@ check_one_table(void)
     uint8_t one[13];
     memcpy(one, k_two_shaped, 12);
     one[12] = 0x00;
-    RSCache_Dat2ConfigLocDecodeInplace(&loc, (char*)one, (int)sizeof(one), FLAGS);
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &loc, (char*)one, (int)sizeof(one));
     check(
         loc.model_table.count == 2 && loc.low_detail_model_table.count == 0 &&
             !loc.low_detail_model_table.models,
@@ -129,40 +126,33 @@ check_one_table(void)
     RSCache_Dat2ConfigLocFreeInplace(&loc);
 }
 
-/* A third table has nowhere to go: the decode aborts rather than drop one.
- * Run in a child, so the abort is observed instead of ending the test. */
+/* A third table: the first stays the regular one, the last is the low-detail
+ * one (L1), and the decode consumes the whole record. */
 static void
-check_three_tables_abort(void)
+check_three_tables_last_wins(void)
 {
-    pid_t pid;
-    int status = 0;
-
-    fflush(stdout);
-    pid = fork();
-    if( pid == 0 )
-    {
-        struct RSCache_Dat2ConfigLoc loc;
-        freopen("/dev/null", "w", stderr);
-        RSCache_Dat2ConfigLocDecodeInplace(
-            &loc, (char*)k_three_flat, (int)sizeof(k_three_flat), FLAGS);
-        _exit(0);
-    }
-    check(pid > 0, "fork for the three-table decode");
-    if( pid <= 0 )
-        return;
-    waitpid(pid, &status, 0);
+    struct RSCache_Dat2ConfigLoc loc;
+    RSCache_Dat2ConfigLocDecodeInplace(&g_profile, &loc, (char*)k_three_flat, (int)sizeof(k_three_flat));
+    check(loc._consumed == (int)sizeof(k_three_flat), "a third model table is consumed");
     check(
-        WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT,
-        "a third model table aborts the decode");
+        loc.model_table.count == 1 && loc.model_table.models[0][0] == 10,
+        "the first table stays model_table");
+    check(
+        loc.low_detail_model_table.count == 1 && loc.low_detail_model_table.models[0][0] == 12,
+        "the last table is the low-detail one");
+    RSCache_Dat2ConfigLocFreeInplace(&loc);
 }
 
 int
 main(void)
 {
+    bool named = RSCache_ProfileByName("osrs237", &g_profile);
+    assert(named);
+    (void)named;
     check_two_shaped();
     check_flat();
     check_one_table();
-    check_three_tables_abort();
+    check_three_tables_last_wins();
     if( g_failures )
     {
         printf("loc-model-tables: FAILURES (%d of %d)\n", g_failures, g_checks);

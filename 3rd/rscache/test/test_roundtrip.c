@@ -21,6 +21,7 @@
 #include "rscache_test.h"
 
 #include <rscache.h>
+#include <assert.h>
 
 #include <stdlib.h>
 
@@ -2185,14 +2186,12 @@ visit_loc(
     int size,
     struct tally* tally)
 {
-    int flags = RSCache_Dat2ConfigLocFlags(profile);
-
     struct RSCache_Dat2ConfigLoc first;
     struct RSCache_Dat2ConfigLoc second;
     memset(&first, 0, sizeof(first));
     memset(&second, 0, sizeof(second));
 
-    RSCache_Dat2ConfigLocDecodeInplace(&first, (char*)data, size, flags);
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &first, (char*)data, size);
     tally->records++;
     tally->tracks_consumed = true;
     if( first._consumed == size )
@@ -2200,13 +2199,9 @@ visit_loc(
 
     uint32_t capacity = (uint32_t)size * 3u + 8192u;
     uint8_t* encoded = malloc(capacity);
-    if( !encoded )
-    {
-        RSCache_Dat2ConfigLocFreeInplace(&first);
-        return;
-    }
+    assert(encoded);
 
-    uint32_t written = RSCache_Dat2ConfigLocEncodeFlags(&first, flags, encoded, capacity);
+    uint32_t written = RSCache_Dat2ConfigLocEncode(profile, &first, encoded, capacity);
     if( written == 0 )
     {
         tally->encode_failed++;
@@ -2216,7 +2211,7 @@ visit_loc(
     }
     note_bytes(tally, encoded, written, data, size);
 
-    RSCache_Dat2ConfigLocDecodeInplace(&second, (char*)encoded, (int)written, flags);
+    RSCache_Dat2ConfigLocDecodeInplace(profile, &second, (char*)encoded, (int)written);
     if( loc_equal(&first, &second) )
         tally->semantic_ok++;
 

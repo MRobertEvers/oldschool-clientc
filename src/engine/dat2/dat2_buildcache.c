@@ -1436,26 +1436,20 @@ dat2_buildcache_locs_init_from_archive_based(
     /* TORIRS_LOC_SCAN=1: exact-consumption scan — decode every file under
      * each OldSchool loc layout and report how many consume the file exactly.
      * Pins the correct layout for this cache empirically (misaligned decodes
-     * stop early or overrun). Each word names a canonical form
-     * (3rd/rscache/src/forms/loc/); the big-smart-id OldSchool combinations
-     * this once also tried name none (no OldSchool layout widens its ids:
-     * they misaligned 15k of 60601 files) and the decoder now refuses them. */
+     * stop early or overrun). Each layout is reached through a profile of the
+     * revision that has it (its `loc.loc` form, 3rd/rscache/src/forms/loc/):
+     * a hand-built RSCACHE_CONFIG_LOC_DECODE_* word could name no layout. */
     if( getenv("TORIRS_LOC_SCAN") )
     {
         static const struct
         {
             char const* name;
-            int flags;
+            char const* profile;
         } combos[] = {
-            { "plain", RSCACHE_CONFIG_LOC_DECODE_DAT2 },
-            { "osrs220", RSCACHE_CONFIG_LOC_DECODE_OSRS_220 },
-            { "osrs237",
-              RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
-                  RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS },
-            { "osrs242",
-              RSCACHE_CONFIG_LOC_DECODE_OSRS_220 | RSCACHE_CONFIG_LOC_DECODE_REV237_INT_MODEL_IDS |
-                  RSCACHE_CONFIG_LOC_DECODE_REV237_ENTITY_OPS |
-                  RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 },
+            { "plain", "osrs184" },
+            { "osrs220", "osrs230" },
+            { "osrs237", "osrs237" },
+            { "osrs242", "osrs242" },
         };
         TORIRS_LOG("loc_scan: archive revision=%d files=%d (flags for revision: 0x%x)\n",
             archive->revision,
@@ -1465,11 +1459,15 @@ dat2_buildcache_locs_init_from_archive_based(
         {
             int exact = 0;
             int first_bad = -1;
+            struct RSCache scan_profile;
+            bool named = RSCache_ProfileByName(combos[c].profile, &scan_profile);
+            assert(named);
+            (void)named;
             for( int i = 0; i < filelist->file_count; i++ )
             {
                 struct RSCache_Dat2ConfigLoc scan_loc;
                 RSCache_Dat2ConfigLocDecodeInplace(
-                    &scan_loc, filelist->files[i], filelist->file_sizes[i], combos[c].flags);
+                    &scan_profile, &scan_loc, filelist->files[i], filelist->file_sizes[i]);
                 if( scan_loc._consumed == filelist->file_sizes[i] )
                     exact++;
                 else if( first_bad < 0 )

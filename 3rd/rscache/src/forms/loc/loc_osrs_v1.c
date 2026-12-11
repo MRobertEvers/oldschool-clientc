@@ -20,8 +20,6 @@
 #define LOC_OSRS_V1_ROWS(F, ROW, PUT) \
     ROW(F, 1,   RSCACHE_OP_NO_FIELD,                     loc_models_shaped_u16_get,  loc_models_u16_put)       \
     ROW(F, 5,   RSCACHE_OP_NO_FIELD,                     loc_models_flat_u16_get,    NULL)                     \
-    ROW(F, 6,   RSCACHE_OP_NO_FIELD,                     loc_reject_get,             NULL)                     \
-    ROW(F, 7,   RSCACHE_OP_NO_FIELD,                     loc_reject_get,             NULL)                     \
     ROW(F, 2,   RSCACHE_LOC_FIELD_NAME,                  loc_name_nul_get,           loc_name_nul_put)         \
     ROW(F, 3,   RSCACHE_LOC_FIELD_DESC,                  loc_desc_nul_get,           loc_desc_nul_put)         \
     ROW(F, 14,  RSCACHE_LOC_FIELD_SIZE_X,                loc_size_x_get,             loc_size_x_put)           \
@@ -33,7 +31,7 @@
     ROW(F, 22,  RSCACHE_LOC_FIELD_SHARELIGHT,            loc_sharelight_get,         loc_flag_put)             \
     ROW(F, 23,  RSCACHE_LOC_FIELD_OCCLUDE,               loc_occlude_get,            loc_flag_put)             \
     ROW(F, 24,  RSCACHE_LOC_FIELD_ANIM,                  loc_anim_u16_get,           loc_anim_u16_put)         \
-    ROW(F, 25,  RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
+    ROW(F, 25,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 27,  RSCACHE_LOC_FIELD_INTERACT_TYPE_1,       loc_interact_type_1_get,    loc_flag_put)             \
     ROW(F, 28,  RSCACHE_LOC_FIELD_WALL_WIDTH,            loc_wall_width_get,         loc_wall_width_put)       \
     ROW(F, 29,  RSCACHE_LOC_FIELD_AMBIENT,               loc_ambient_get,            loc_ambient_put)          \
@@ -49,9 +47,9 @@
     ROW(F, 39,  RSCACHE_LOC_FIELD_CONTRAST,              loc_contrast_dat2_get,      loc_contrast_dat2_put)    \
     ROW(F, 40,  RSCACHE_LOC_FIELD_RECOLOURS,             loc_recolours_get,          loc_recolours_put)        \
     ROW(F, 41,  RSCACHE_LOC_FIELD_RETEXTURES,            loc_retextures_get,         loc_retextures_put)       \
-    ROW(F, 42,  RSCACHE_OP_NO_FIELD,                     loc_rs2_palette_skip_get,   NULL)                     \
-    ROW(F, 44,  RSCACHE_OP_NO_FIELD,                     loc_skip_u16_get,           NULL)                     \
-    ROW(F, 45,  RSCACHE_OP_NO_FIELD,                     loc_skip_u16_get,           NULL)                     \
+    ROW(F, 42,  RSCACHE_OP_NO_FIELD,                     loc_raw_palette_get,        loc_raw_put)              \
+    ROW(F, 44,  RSCACHE_OP_NO_FIELD,                     loc_raw_u16_get,            loc_raw_put)              \
+    ROW(F, 45,  RSCACHE_OP_NO_FIELD,                     loc_raw_u16_get,            loc_raw_put)              \
     ROW(F, 60,  RSCACHE_LOC_FIELD_MAP_FUNCTION,          loc_map_function_get,       NULL)                     \
     ROW(F, 61,  RSCACHE_LOC_FIELD_CATEGORY,              loc_category_get,           loc_category_put)         \
     ROW(F, 62,  RSCACHE_LOC_FIELD_MIRROR,                loc_mirror_get,             loc_flag_put)             \
@@ -69,52 +67,60 @@
     ROW(F, 75,  RSCACHE_LOC_FIELD_RAISE_OBJECT,          loc_raise_object_get,       loc_raise_object_put)     \
     ROW(F, 77,  RSCACHE_OP_NO_FIELD,                     loc_multi_u16_get,          loc_multi_u16_put)        \
     ROW(F, 92,  RSCACHE_OP_NO_FIELD,                     loc_multi_u16_get,          NULL)                     \
-    ROW(F, 97,  RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 98,  RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
+    ROW(F, 97,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 98,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 78,  RSCACHE_LOC_FIELD_SOUND,                 loc_sound_get,              loc_sound_put)            \
     ROW(F, 79,  RSCACHE_LOC_FIELD_SOUND_RANDOM,          loc_sound_random_get,       loc_sound_random_put)     \
     ROW(F, 81,  RSCACHE_LOC_FIELD_CONTOUR_GROUND_HEIGHT, loc_contour_height_get,     loc_contour_height_put)   \
     ROW(F, 82,  RSCACHE_LOC_FIELD_MAP_FUNCTION,          loc_map_function_get,       loc_map_function_put)     \
-    ROW(F, 88,  RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
+    ROW(F, 88,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 89,  RSCACHE_LOC_FIELD_NO_RANDOM_ANIM_START,  loc_no_random_start_get,    loc_flag_put)             \
     ROW(F, 90,  RSCACHE_LOC_FIELD_DEFER_ANIM_CHANGE,     loc_defer_anim_change_get,  loc_flag_put)             \
-    ROW(F, 91,  RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
+    ROW(F, 91,  RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
     ROW(F, 93,  RSCACHE_LOC_FIELD_CONTOUR_TYPE_3,        loc_contour_type3_get,      loc_contour_param_put)    \
     ROW(F, 94,  RSCACHE_LOC_FIELD_UNKNOWN1,              loc_unknown1_get,           loc_flag_put)             \
     ROW(F, 95,  RSCACHE_LOC_FIELD_CONTOUR_TYPE_5,        loc_contour_type5_get,      loc_contour_param_put)    \
-    ROW(F, 96,  RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 99,  RSCACHE_OP_NO_FIELD,                     loc_skip_u8_u16_get,        NULL)                     \
-    ROW(F, 100, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_u16_get,        NULL)                     \
-    ROW(F, 101, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
+    ROW(F, 96,  RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 99,  RSCACHE_OP_NO_FIELD,                     loc_raw_u8_u16_get,         loc_raw_put)              \
+    ROW(F, 100, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_u16_get,         loc_raw_put)              \
+    ROW(F, 101, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
     ROW(F, 102, RSCACHE_LOC_FIELD_MAP_SCENE,             loc_map_scene_get,          NULL)                     \
-    ROW(F, 103, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 104, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
-    ROW(F, 105, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
+    ROW(F, 103, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 104, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
+    ROW(F, 105, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
     ROW(F, 106, RSCACHE_LOC_FIELD_RANDOM_ANIMS,          loc_random_anims_u16_get,   loc_random_anims_u16_put) \
     ROW(F, 107, RSCACHE_LOC_FIELD_MAP_FUNCTION,          loc_map_function_get,       NULL)                     \
-    ROW(F, 150, RSCACHE_LOC_FIELD_OP1,                   loc_action150_nul_get,      NULL)                     \
-    ROW(F, 151, RSCACHE_LOC_FIELD_OP2,                   loc_action150_nul_get,      NULL)                     \
-    ROW(F, 152, RSCACHE_LOC_FIELD_OP3,                   loc_action150_nul_get,      NULL)                     \
-    ROW(F, 153, RSCACHE_LOC_FIELD_OP4,                   loc_action150_nul_get,      NULL)                     \
-    ROW(F, 154, RSCACHE_LOC_FIELD_OP5,                   loc_action150_nul_get,      NULL)                     \
+    ROW(F, 150, RSCACHE_LOC_FIELD_OP1,                   loc_action150_nul_get,      loc_action150_nul_put)    \
+    ROW(F, 151, RSCACHE_LOC_FIELD_OP2,                   loc_action150_nul_get,      loc_action150_nul_put)    \
+    ROW(F, 152, RSCACHE_LOC_FIELD_OP3,                   loc_action150_nul_get,      loc_action150_nul_put)    \
+    ROW(F, 153, RSCACHE_LOC_FIELD_OP4,                   loc_action150_nul_get,      loc_action150_nul_put)    \
+    ROW(F, 154, RSCACHE_LOC_FIELD_OP5,                   loc_action150_nul_get,      loc_action150_nul_put)    \
     ROW(F, 160, RSCACHE_LOC_FIELD_CAMPAIGNS,             loc_campaigns_get,          loc_campaigns_put)        \
-    ROW(F, 163, RSCACHE_OP_NO_FIELD,                     loc_skip_4s8_get,           NULL)                     \
-    ROW(F, 167, RSCACHE_OP_NO_FIELD,                     loc_skip_u16_get,           NULL)                     \
-    ROW(F, 168, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 169, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 170, RSCACHE_OP_NO_FIELD,                     loc_skip_ushortsmart_get,   NULL)                     \
-    ROW(F, 171, RSCACHE_OP_NO_FIELD,                     loc_skip_ushortsmart_get,   NULL)                     \
-    ROW(F, 173, RSCACHE_OP_NO_FIELD,                     loc_skip_2u16_get,          NULL)                     \
-    ROW(F, 176, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 177, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 178, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
-    ROW(F, 189, RSCACHE_OP_NO_FIELD,                     loc_noop_get,               NULL)                     \
-    ROW(F, 190, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
-    ROW(F, 191, RSCACHE_OP_NO_FIELD,                     loc_skip_u8_get,            NULL)                     \
+    ROW(F, 163, RSCACHE_OP_NO_FIELD,                     loc_raw_4s8_get,            loc_raw_put)              \
+    ROW(F, 167, RSCACHE_OP_NO_FIELD,                     loc_raw_u16_get,            loc_raw_put)              \
+    ROW(F, 168, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 169, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 170, RSCACHE_OP_NO_FIELD,                     loc_raw_ushortsmart_get,    loc_raw_put)              \
+    ROW(F, 171, RSCACHE_OP_NO_FIELD,                     loc_raw_ushortsmart_get,    loc_raw_put)              \
+    ROW(F, 173, RSCACHE_OP_NO_FIELD,                     loc_raw_2u16_get,           loc_raw_put)              \
+    ROW(F, 176, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 177, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 178, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
+    ROW(F, 189, RSCACHE_OP_NO_FIELD,                     loc_raw_none_get,           loc_raw_put)              \
+    ROW(F, 190, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
+    ROW(F, 191, RSCACHE_OP_NO_FIELD,                     loc_raw_u8_get,             loc_raw_put)              \
     ROW(F, 249, RSCACHE_LOC_FIELD_PARAMS,                loc_params_get,             loc_params_put)
 // clang-format on
 
 RSCACHE_OP_FORM_TABLES(loc_osrs_v1, LOC_OSRS_V1_ROWS)
+
+extern const struct RSCache_OpForm loc_osrs_v1;
+
+static bool
+loc_osrs_v1_check(const void* record)
+{
+    return loc_encode_check(&loc_osrs_v1, record);
+}
 
 const struct RSCache_OpForm loc_osrs_v1 = {
     .name = "loc_osrs_v1",
@@ -124,5 +130,5 @@ const struct RSCache_OpForm loc_osrs_v1 = {
     .record_init = loc_init,
     .unknown = loc_unknown_stop_logged,
     .finish = loc_finish_derived,
-    .encode_check = NULL,
+    .encode_check = loc_osrs_v1_check,
 };
