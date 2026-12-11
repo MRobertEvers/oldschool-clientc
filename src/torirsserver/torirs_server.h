@@ -3823,6 +3823,12 @@ struct ToriRSServerNpc
      *  the corpse's death-animation window). Phase cleanup retries it every
      *  tick until it goes through, so a held free is never a lost one. */
     int free_wanted;
+    /** Set by `world_static_npcs_sync` on a roster npc it retires: one at
+     *  least TORIRSSERVER_STATIC_SPAWN_OUT tiles from every window's centre,
+     *  far outside any client's npc view. A corpse retired that way was seen
+     *  by nobody, so its removal is not a SILENT DEATH. Cleared by the
+     *  spawn's memset. */
+    int retired_out_of_view;
     /**
      * The sound that goes with each of the three, as a synth id; -1 = silent.
      *

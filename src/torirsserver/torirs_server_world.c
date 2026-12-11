@@ -5034,7 +5034,7 @@ ToriRSServer_WorldNpcFree(
     /* A `death_script` npc plays no engine death: its exit is its script's
      * (General Khazard's teleport, RSProx 4396 [471]..[476]). */
     if( npc->hitpoints == 0 && npc->death_seq >= 0 && !npc->death_seq_sent &&
-        !ToriRSServer_CombatNpcDeathScripted(npc) )
+        !npc->retired_out_of_view && !ToriRSServer_CombatNpcDeathScripted(npc) )
     {
         srv->silent_death_removals++;
         fprintf(stderr,
@@ -18062,17 +18062,27 @@ world_static_npcs_sync(struct ToriRSServer* srv)
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         int index = npc->static_spawn;
+        int out_of_view;
 
         if( !npc->active || index < 0 || index >= count )
             continue;
-        if( !static_spawn_event_off(srv, &spawns[index]) &&
-            static_spawn_nearest_dist(centre_x, centre_z, centre_count, spawns[index].x,
-                                      spawns[index].z) <= TORIRSSERVER_STATIC_SPAWN_OUT )
+        out_of_view = static_spawn_nearest_dist(centre_x, centre_z, centre_count,
+                                                spawns[index].x, spawns[index].z) >
+                      TORIRSSERVER_STATIC_SPAWN_OUT;
+        if( !static_spawn_event_off(srv, &spawns[index]) && !out_of_view )
             continue;
         /* The ordinary NPC_INFO remove path, the same one a despawn uses: the
          * client is told the way it is told about everything else. Nothing here
          * is a death, so no drop is rolled and no `[ai_death]` runs — this npc
-         * is not dying, the world is looking away from it. */
+         * is not dying, the world is looking away from it.
+         *
+         * Or it was dying, and nobody is near enough to have watched: a
+         * battlefield_gnomeknight killed by a khazard trooper (npc against
+         * npc, Tree Gnome Village's battlefield) when the only player
+         * teleported away mid-animation. That is no vanishing anyone saw, so
+         * the SILENT DEATH meter is told so. Not for an event's spawn retired
+         * where a player stands: that one can be in view. */
+        npc->retired_out_of_view = out_of_view;
         npc_set_occupancy(npc, 0);
         ToriRSServer_WorldNpcFree(srv, slot);
         /*
