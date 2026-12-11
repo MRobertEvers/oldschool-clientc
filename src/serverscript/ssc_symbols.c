@@ -36,12 +36,7 @@
 int
 ssc_revision_dir(const char* path)
 {
-    char marker[1100];
-    struct stat info;
-
-    assert(path);
-    snprintf(marker, sizeof(marker), "%s/.revision", path);
-    return stat(marker, &info) == 0;
+    return ContentRegister_IsRevisionDir(path);
 }
 
 static FILE*
@@ -332,6 +327,19 @@ SSC_SymbolKindLabel(enum SSC_SymbolKind kind)
         if( SSC_SymbolKindForNamespace(registry.entries[i].name) == kind )
             return registry.entries[i].name;
     }
+    /* The kinds the compiler seeds itself, which no content namespace names:
+     * an ambiguity warning that said `? 118` for the `inv` TYPE seed sent a
+     * reader looking for a content file that does not exist. */
+    if( kind == SSC_SYM_TYPE )
+        return "type";
+    if( kind == SSC_SYM_CONSTANT )
+        return "constant";
+    if( kind == SSC_SYM_LOCSHAPE )
+        return "locshape";
+    if( kind == SSC_SYM_NPC_MODE )
+        return "npc_mode";
+    if( kind == SSC_SYM_UNKNOWN )
+        return "unknown";
     return "?";
 }
 
@@ -493,6 +501,12 @@ SSC_SymbolsValueKinds(
         const struct SSC_Symbol* candidate = &symbols->entries[i];
 
         if( candidate->kind == SSC_SYM_CONSTANT )
+            continue;
+        /* A type name is not a value either: the `inv` TYPE seed (118) beside
+         * the inv 93 made every bare `inv` "ambiguous" while the lookup could
+         * only ever take the inv. Where a type is wanted the operand says so
+         * (arg_kind_hint SSC_SYM_TYPE, a header's param list). */
+        if( candidate->kind == SSC_SYM_TYPE )
             continue;
         assert(candidate->kind < SSC_SYM_KIND_COUNT);
         /* An alias pack listing the same name twice in one namespace is one
