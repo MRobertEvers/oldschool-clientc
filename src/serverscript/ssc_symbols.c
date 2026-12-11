@@ -28,6 +28,22 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* A revision's own folder (it holds `.revision`): that revision's scripts,
+ * compiled only when its pack names them (`--sources`), never by a walk of
+ * the tree around it (docs/PACK_REVCONFIG.md, "Nothing inherits"). Here, not
+ * in ssc_build.c: the symbol and compile walks ask it too, and a test that
+ * links the compiler without the build driver must still link. */
+int
+ssc_revision_dir(const char* path)
+{
+    char marker[1100];
+    struct stat info;
+
+    assert(path);
+    snprintf(marker, sizeof(marker), "%s/.revision", path);
+    return stat(marker, &info) == 0;
+}
+
 static FILE*
 symbols_fopen(
     const struct SSC_Symbols* symbols,

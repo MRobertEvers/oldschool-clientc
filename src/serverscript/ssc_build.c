@@ -1271,19 +1271,6 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
 /* Walking the tree                                                    */
 /* ------------------------------------------------------------------ */
 
-/* A revision's own folder (it holds `.revision`): that revision's scripts,
- * compiled only when its pack names them (`--sources`), never by a walk of
- * the tree around it (docs/PACK_REVCONFIG.md, "Nothing inherits"). */
-int
-ssc_revision_dir(const char* path)
-{
-    char marker[1100];
-    struct stat info;
-
-    snprintf(marker, sizeof(marker), "%s/.revision", path);
-    return stat(marker, &info) == 0;
-}
-
 static int
 path_is_within(const char* path, const char* prefix)
 {
