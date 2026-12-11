@@ -249,7 +249,7 @@ loc_skip_u16_get(
 {
     (void)record;
     (void)state;
-    g2(buffer); // Skip unsigned short
+    g2_12(buffer); // Skip unsigned short
     return true;
 }
 
@@ -262,7 +262,7 @@ loc_skip_u8_u16_get(
     (void)record;
     (void)state;
     g1(buffer);
-    g2(buffer);
+    g2_12(buffer);
     return true;
 }
 
@@ -274,8 +274,8 @@ loc_skip_2u16_get(
 {
     (void)record;
     (void)state;
-    g2(buffer);
-    g2(buffer);
+    g2_12(buffer);
+    g2_12(buffer);
     return true;
 }
 
@@ -287,10 +287,10 @@ loc_skip_4s8_get(
 {
     (void)record;
     (void)state;
-    g1b(buffer);
-    g1b(buffer);
-    g1b(buffer);
-    g1b(buffer);
+    g1s(buffer);
+    g1s(buffer);
+    g1s(buffer);
+    g1s(buffer);
     return true;
 }
 
@@ -302,7 +302,7 @@ loc_skip_ushortsmart_get(
 {
     (void)record;
     (void)state;
-    gushortsmart(buffer);
+    gsmart1or2(buffer);
     return true;
 }
 
@@ -424,7 +424,7 @@ loc_read_low_detail_table(
         {
             table->models[i] = (int*)RSCACHE_MALLOC(sizeof(int));
             assert(table->models[i]);
-            table->models[i][0] = int_ids ? g4(buffer) : g2(buffer);
+            table->models[i][0] = int_ids ? g4_1234(buffer) : g2_12(buffer);
             table->shapes[i] = g1(buffer);
             table->lengths[i] = 1;
         }
@@ -441,7 +441,7 @@ loc_read_low_detail_table(
         assert(table->models[0]);
         table->lengths[0] = count;
         for( int i = 0; i < count; i++ )
-            table->models[0][i] = int_ids ? g4(buffer) : g2(buffer);
+            table->models[0][i] = int_ids ? g4_1234(buffer) : g2_12(buffer);
     }
 }
 
@@ -523,7 +523,7 @@ loc_models_read_shaped(
     {
         loc->model_table.models[i] = (int*)RSCACHE_MALLOC(1 * sizeof(int));
         assert(loc->model_table.models[i]);
-        loc->model_table.models[i][0] = int_ids ? g4(buffer) : g2(buffer);
+        loc->model_table.models[i][0] = int_ids ? g4_1234(buffer) : g2_12(buffer);
         loc->model_table.shapes[i] = g1(buffer);
         loc->model_table.lengths[i] = 1;
     }
@@ -565,7 +565,7 @@ loc_models_read_flat(
     assert(loc->model_table.lengths);
     loc->model_table.lengths[0] = count;
     for( int i = 0; i < count; i++ )
-        loc->model_table.models[0][i] = int_ids ? g4(buffer) : g2(buffer);
+        loc->model_table.models[0][i] = int_ids ? g4_1234(buffer) : g2_12(buffer);
     loc_models_stated(loc, RSCACHE_LOC_FIELD_MODELS_FLAT, true);
 }
 
@@ -678,7 +678,7 @@ loc_read_models_nested(
         {
             if( !loc_nested_id_fits(buffer, big) )
                 return false;
-            loc->model_table.models[i][j] = big ? gbigsmart(buffer) : g2(buffer);
+            loc->model_table.models[i][j] = big ? gsmart2or4null(buffer) : g2_12(buffer);
         }
     }
     return true;
@@ -704,7 +704,7 @@ loc_skip_models_nested(
         {
             if( !loc_nested_id_fits(buffer, big) )
                 return false;
-            (void)(big ? gbigsmart(buffer) : g2(buffer));
+            (void)(big ? gsmart2or4null(buffer) : g2_12(buffer));
         }
     }
     return true;
@@ -787,9 +787,9 @@ loc_write_short_id(
     int value)
 {
     if( big )
-        pbigsmart(buffer, value);
+        psmart2or4null(buffer, value);
     else
-        p2(buffer, value);
+        p2_12(buffer, value);
 }
 
 /*
@@ -872,7 +872,7 @@ loc_models_write(
                 for( int j = 0; j < group; j++ )
                 {
                     if( use_int_ids )
-                        p4(buffer, loc->model_table.models[i][j]);
+                        p4_1234(buffer, loc->model_table.models[i][j]);
                     else
                         loc_write_short_id(buffer, big, loc->model_table.models[i][j]);
                     p1(buffer, loc->model_table.shapes[i]);
@@ -887,7 +887,7 @@ loc_models_write(
             for( int i = 0; i < group; i++ )
             {
                 if( use_int_ids )
-                    p4(buffer, loc->model_table.models[0][i]);
+                    p4_1234(buffer, loc->model_table.models[0][i]);
                 else
                     loc_write_short_id(buffer, big, loc->model_table.models[0][i]);
             }
@@ -913,7 +913,7 @@ loc_models_write(
             {
                 assert(table->lengths[i] == 1);
                 if( table_int_ids )
-                    p4(buffer, table->models[i][0]);
+                    p4_1234(buffer, table->models[i][0]);
                 else
                     loc_write_short_id(buffer, big, table->models[i][0]);
                 p1(buffer, table->shapes[i]);
@@ -928,7 +928,7 @@ loc_models_write(
             for( int i = 0; i < table->lengths[0]; i++ )
             {
                 if( table_int_ids )
-                    p4(buffer, table->models[0][i]);
+                    p4_1234(buffer, table->models[0][i]);
                 else
                     loc_write_short_id(buffer, big, table->models[0][i]);
             }
@@ -985,7 +985,7 @@ loc_name_nl_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     RSCACHE_FREE(loc->name);
-    loc->name = gstringnewline(buffer);
+    loc->name = gstrnl(buffer);
     return true;
 }
 
@@ -998,7 +998,7 @@ loc_name_nul_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     RSCACHE_FREE(loc->name);
-    loc->name = gcstring(buffer);
+    loc->name = gjstr(buffer);
     return true;
 }
 
@@ -1011,7 +1011,7 @@ loc_name_nl_put(
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     assert(loc->name);
     p1(buffer, row->code);
-    pjstr(buffer, loc->name, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, loc->name);
 }
 
 static void
@@ -1023,7 +1023,7 @@ loc_name_nul_put(
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     assert(loc->name);
     p1(buffer, row->code);
-    pjstr(buffer, loc->name, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, loc->name);
 }
 
 static bool
@@ -1035,7 +1035,7 @@ loc_desc_nl_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     RSCACHE_FREE(loc->desc);
-    loc->desc = gstringnewline(buffer);
+    loc->desc = gstrnl(buffer);
     return true;
 }
 
@@ -1048,7 +1048,7 @@ loc_desc_nul_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     RSCACHE_FREE(loc->desc);
-    loc->desc = gcstring(buffer);
+    loc->desc = gjstr(buffer);
     return true;
 }
 
@@ -1061,7 +1061,7 @@ loc_desc_nl_put(
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     assert(loc->desc);
     p1(buffer, row->code);
-    pjstr(buffer, loc->desc, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, loc->desc);
 }
 
 static void
@@ -1073,7 +1073,7 @@ loc_desc_nul_put(
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     assert(loc->desc);
     p1(buffer, row->code);
-    pjstr(buffer, loc->desc, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, loc->desc);
 }
 
 /* Store an action string into its slot; "hidden" (any case) is stored as NULL,
@@ -1108,7 +1108,7 @@ loc_action_nl_get(
 {
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc->_actions_seen++;
-    loc_store_action(loc, state->code - 30, gstringnewline(buffer));
+    loc_store_action(loc, state->code - 30, gstrnl(buffer));
     return true;
 }
 
@@ -1120,7 +1120,7 @@ loc_action_nul_get(
 {
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc->_actions_seen++;
-    loc_store_action(loc, state->code - 30, gcstring(buffer));
+    loc_store_action(loc, state->code - 30, gjstr(buffer));
     return true;
 }
 
@@ -1131,7 +1131,7 @@ loc_action150_nl_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_store_action(LOC_DEF(record), state->code - 150, gstringnewline(buffer));
+    loc_store_action(LOC_DEF(record), state->code - 150, gstrnl(buffer));
     return true;
 }
 
@@ -1141,7 +1141,7 @@ loc_action150_nul_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    loc_store_action(LOC_DEF(record), state->code - 150, gcstring(buffer));
+    loc_store_action(LOC_DEF(record), state->code - 150, gjstr(buffer));
     return true;
 }
 
@@ -1166,7 +1166,7 @@ loc_action_nl_put(
 {
     const char* text = loc_action_text(LOC_CDEF(record), row->code - 30);
     p1(buffer, row->code);
-    pjstr(buffer, text, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+    pstrnl(buffer, text);
 }
 
 static void
@@ -1177,7 +1177,7 @@ loc_action_nul_put(
 {
     const char* text = loc_action_text(LOC_CDEF(record), row->code - 30);
     p1(buffer, row->code);
-    pjstr(buffer, text, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, text);
 }
 
 /* ---- scalars ------------------------------------------------------------- */
@@ -1204,17 +1204,17 @@ LOC_SCALAR_PART(size_x,          size_x,                   g1,  p1)  /* 14 */
 LOC_SCALAR_PART(size_z,          size_z,                   g1,  p1)  /* 15 */
 LOC_SCALAR_PART(interactive,     is_interactive,           g1,  p1)  /* 19 */
 LOC_SCALAR_PART(wall_width,      wall_width,               g1,  p1)  /* 28 */
-LOC_SCALAR_PART(ambient,         ambient,                  g1b, p1b) /* 29 */
-LOC_SCALAR_PART(map_function,    map_function_id,          g2,  p2)  /* dat1 60, OSRS 82, RS2 107 */
-LOC_SCALAR_PART(category,        category,                 g2,  p2)  /* 61 */
-LOC_SCALAR_PART(resize_x,        resize_x,                 g2,  p2)  /* 65 */
-LOC_SCALAR_PART(resize_height,   resize_height,            g2,  p2)  /* 66 */
-LOC_SCALAR_PART(resize_z,        resize_z,                 g2,  p2)  /* 67 */
-LOC_SCALAR_PART(map_scene,       map_scene_id,             g2,  p2)  /* 68; RS2 and pre-237 102 */
+LOC_SCALAR_PART(ambient,         ambient,                  g1s, p1s) /* 29 */
+LOC_SCALAR_PART(map_function,    map_function_id,          g2_12,  p2_12)  /* dat1 60, OSRS 82, RS2 107 */
+LOC_SCALAR_PART(category,        category,                 g2_12,  p2_12)  /* 61 */
+LOC_SCALAR_PART(resize_x,        resize_x,                 g2_12,  p2_12)  /* 65 */
+LOC_SCALAR_PART(resize_height,   resize_height,            g2_12,  p2_12)  /* 66 */
+LOC_SCALAR_PART(resize_z,        resize_z,                 g2_12,  p2_12)  /* 67 */
+LOC_SCALAR_PART(map_scene,       map_scene_id,             g2_12,  p2_12)  /* 68; RS2 and pre-237 102 */
 LOC_SCALAR_PART(force_approach,  force_approach,           g1,  p1)  /* 69 */
-LOC_SCALAR_PART(offset_x,        offset_x,                 g2b, p2b) /* 70 */
-LOC_SCALAR_PART(offset_y,        offset_y,                 g2b, p2b) /* 71 */
-LOC_SCALAR_PART(offset_z,        offset_z,                 g2b, p2b) /* 72 */
+LOC_SCALAR_PART(offset_x,        offset_x,                 g2s_12, p2s_12) /* 70 */
+LOC_SCALAR_PART(offset_y,        offset_y,                 g2s_12, p2s_12) /* 71 */
+LOC_SCALAR_PART(offset_z,        offset_z,                 g2s_12, p2s_12) /* 72 */
 LOC_SCALAR_PART(raise_object,    support_items,            g1,  p1)  /* 75 */
 LOC_SCALAR_PART(fade_curve,      sound_distance_fade_curve, g1, p1)  /* OSRS 220+ 91 */
 LOC_SCALAR_PART(sound_visibility, sound_visibility,        g1,  p1)  /* OSRS 220+ 95 */
@@ -1276,7 +1276,7 @@ loc_anim_u16_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    int seq_id = g2(buffer);
+    int seq_id = g2_12(buffer);
     if( seq_id == 65535 )
         seq_id = -1;
     LOC_DEF(record)->seq_id = seq_id;
@@ -1290,7 +1290,7 @@ loc_anim_big_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    int seq_id = gbigsmart(buffer);
+    int seq_id = gsmart2or4null(buffer);
     if( seq_id == 65535 )
         seq_id = -1;
     LOC_DEF(record)->seq_id = seq_id;
@@ -1305,7 +1305,7 @@ loc_anim_u16_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, loc->seq_id == -1 ? 65535 : loc->seq_id);
+    p2_12(buffer, loc->seq_id == -1 ? 65535 : loc->seq_id);
 }
 
 static void
@@ -1316,12 +1316,12 @@ loc_anim_big_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    pbigsmart(buffer, loc->seq_id == -1 ? 65535 : loc->seq_id);
+    psmart2or4null(buffer, loc->seq_id == -1 ? 65535 : loc->seq_id);
 }
 
 /*
  * 39: contrast, stored pre-scaled the way both references store it, so no
- * consumer has to know which era a record came from: dat1 uses `g1b * 5`
+ * consumer has to know which era a record came from: dat1 uses `g1s * 5`
  * (Client-TS LocType), dat2/OSRS `readByte() * 25`. The put undoes the scale.
  */
 static bool
@@ -1331,7 +1331,7 @@ loc_contrast_jag_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    LOC_DEF(record)->contrast = g1b(buffer) * 5;
+    LOC_DEF(record)->contrast = g1s(buffer) * 5;
     return true;
 }
 
@@ -1342,7 +1342,7 @@ loc_contrast_dat2_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    LOC_DEF(record)->contrast = g1b(buffer) * 25;
+    LOC_DEF(record)->contrast = g1s(buffer) * 25;
     return true;
 }
 
@@ -1353,7 +1353,7 @@ loc_contrast_jag_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p1b(buffer, LOC_CDEF(record)->contrast / 5);
+    p1s(buffer, LOC_CDEF(record)->contrast / 5);
 }
 
 static void
@@ -1363,7 +1363,7 @@ loc_contrast_dat2_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p1b(buffer, LOC_CDEF(record)->contrast / 25);
+    p1s(buffer, LOC_CDEF(record)->contrast / 25);
 }
 
 /* 40: recolours, 41: retextures. `u8 count`, then count x (u16 from, u16 to). */
@@ -1388,8 +1388,8 @@ loc_read_pairs(
         assert(*to);
         for( int i = 0; i < count; i++ )
         {
-            (*from)[i] = g2(buffer);
-            (*to)[i] = g2(buffer);
+            (*from)[i] = g2_12(buffer);
+            (*to)[i] = g2_12(buffer);
         }
     }
 }
@@ -1406,8 +1406,8 @@ loc_write_pairs(
     p1(buffer, count);
     for( int i = 0; i < count; i++ )
     {
-        p2(buffer, from[i]);
-        p2(buffer, to[i]);
+        p2_12(buffer, from[i]);
+        p2_12(buffer, to[i]);
     }
 }
 
@@ -1532,7 +1532,7 @@ loc_contour_type3_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc->contour_ground_type = 3;
-    loc->contour_ground_param = g2b(buffer);
+    loc->contour_ground_param = g2s_12(buffer);
     loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_3);
     return true;
 }
@@ -1562,7 +1562,7 @@ loc_contour_type5_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc->contour_ground_type = 5;
-    loc->contour_ground_param = g2b(buffer);
+    loc->contour_ground_param = g2s_12(buffer);
     loc_contour_stated(loc, RSCACHE_LOC_FIELD_CONTOUR_TYPE_5);
     return true;
 }
@@ -1590,7 +1590,7 @@ loc_contour_param_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p2b(buffer, LOC_CDEF(record)->contour_ground_param);
+    p2s_12(buffer, LOC_CDEF(record)->contour_ground_param);
 }
 
 /* ---- multiloc (transforms) ----------------------------------------------- */
@@ -1611,18 +1611,18 @@ loc_read_multi(
 {
     int none = id_kind == 2 ? 0xffffff : 65535;
 
-    loc->transform_varbit = g2(buffer);
+    loc->transform_varbit = g2_12(buffer);
     if( loc->transform_varbit == 65535 )
         loc->transform_varbit = -1;
 
-    loc->transform_varp = g2(buffer);
+    loc->transform_varp = g2_12(buffer);
     if( loc->transform_varp == 65535 )
         loc->transform_varp = -1;
 
     int var3 = -1;
     if( with_default )
     {
-        var3 = id_kind == 2 ? g3(buffer) : id_kind == 1 ? gbigsmart(buffer) : g2(buffer);
+        var3 = id_kind == 2 ? g3_123(buffer) : id_kind == 1 ? gsmart2or4null(buffer) : g2_12(buffer);
         if( var3 == none )
             var3 = -1;
     }
@@ -1635,7 +1635,7 @@ loc_read_multi(
 
     for( int i = 0; i <= count; i++ )
     {
-        int transform = id_kind == 2 ? g3(buffer) : id_kind == 1 ? gbigsmart(buffer) : g2(buffer);
+        int transform = id_kind == 2 ? g3_123(buffer) : id_kind == 1 ? gsmart2or4null(buffer) : g2_12(buffer);
         if( transform == none )
             transform = -1;
         loc->transforms[i] = transform;
@@ -1707,12 +1707,12 @@ loc_write_multi(
         p1(buffer, multi_default ? 98 : 97);
     else
         p1(buffer, multi_default ? 92 : 77);
-    p2(buffer, loc->transform_varbit == -1 ? 65535 : loc->transform_varbit);
-    p2(buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
+    p2_12(buffer, loc->transform_varbit == -1 ? 65535 : loc->transform_varbit);
+    p2_12(buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
     if( multi_default )
     {
         if( multi24 )
-            p3(buffer, trailing == -1 ? 0xffffff : trailing);
+            p3_123(buffer, trailing == -1 ? 0xffffff : trailing);
         else
             loc_write_short_id(buffer, id_kind == 1, trailing == -1 ? 65535 : trailing);
     }
@@ -1720,7 +1720,7 @@ loc_write_multi(
     for( int i = 0; i < listed; i++ )
     {
         if( multi24 )
-            p3(buffer, loc->transforms[i] == -1 ? 0xffffff : loc->transforms[i]);
+            p3_123(buffer, loc->transforms[i] == -1 ? 0xffffff : loc->transforms[i]);
         else
             loc_write_short_id(
                 buffer, id_kind == 1, loc->transforms[i] == -1 ? 65535 : loc->transforms[i]);
@@ -1778,7 +1778,7 @@ loc_sound_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->ambient_sound_id = g2(buffer);
+    loc->ambient_sound_id = g2_12(buffer);
     loc->ambient_sound_distance = g1(buffer);
     loc->ambient_sound_retain = g1(buffer);
     return true;
@@ -1792,7 +1792,7 @@ loc_sound_bare_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->ambient_sound_id = g2(buffer);
+    loc->ambient_sound_id = g2_12(buffer);
     loc->ambient_sound_distance = g1(buffer);
     return true;
 }
@@ -1805,7 +1805,7 @@ loc_sound_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, loc->ambient_sound_id);
+    p2_12(buffer, loc->ambient_sound_id);
     p1(buffer, loc->ambient_sound_distance);
     p1(buffer, loc->ambient_sound_retain);
 }
@@ -1818,7 +1818,7 @@ loc_sound_bare_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, loc->ambient_sound_id);
+    p2_12(buffer, loc->ambient_sound_id);
     p1(buffer, loc->ambient_sound_distance);
 }
 
@@ -1836,7 +1836,7 @@ loc_read_sound_ids(
         loc->ambient_sound_ids = RSCACHE_MALLOC(count * sizeof(int));
         assert(loc->ambient_sound_ids);
         for( int i = 0; i < count; i++ )
-            loc->ambient_sound_ids[i] = g2(buffer);
+            loc->ambient_sound_ids[i] = g2_12(buffer);
     }
 }
 
@@ -1847,7 +1847,7 @@ loc_write_sound_ids(
 {
     p1(buffer, loc->ambient_sound_id_count);
     for( int i = 0; i < loc->ambient_sound_id_count; i++ )
-        p2(buffer, loc->ambient_sound_ids[i]);
+        p2_12(buffer, loc->ambient_sound_ids[i]);
 }
 
 static bool
@@ -1858,8 +1858,8 @@ loc_sound_random_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->ambient_sound_ticks_min = g2(buffer);
-    loc->ambient_sound_ticks_max = g2(buffer);
+    loc->ambient_sound_ticks_min = g2_12(buffer);
+    loc->ambient_sound_ticks_max = g2_12(buffer);
     loc->ambient_sound_distance = g1(buffer);
     loc->ambient_sound_retain = g1(buffer);
     loc_read_sound_ids(loc, buffer);
@@ -1874,8 +1874,8 @@ loc_sound_random_bare_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
-    loc->ambient_sound_ticks_min = g2(buffer);
-    loc->ambient_sound_ticks_max = g2(buffer);
+    loc->ambient_sound_ticks_min = g2_12(buffer);
+    loc->ambient_sound_ticks_max = g2_12(buffer);
     loc->ambient_sound_distance = g1(buffer);
     loc_read_sound_ids(loc, buffer);
     return true;
@@ -1889,8 +1889,8 @@ loc_sound_random_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, loc->ambient_sound_ticks_min);
-    p2(buffer, loc->ambient_sound_ticks_max);
+    p2_12(buffer, loc->ambient_sound_ticks_min);
+    p2_12(buffer, loc->ambient_sound_ticks_max);
     p1(buffer, loc->ambient_sound_distance);
     p1(buffer, loc->ambient_sound_retain);
     loc_write_sound_ids(loc, buffer);
@@ -1904,8 +1904,8 @@ loc_sound_random_bare_put(
 {
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, loc->ambient_sound_ticks_min);
-    p2(buffer, loc->ambient_sound_ticks_max);
+    p2_12(buffer, loc->ambient_sound_ticks_min);
+    p2_12(buffer, loc->ambient_sound_ticks_max);
     p1(buffer, loc->ambient_sound_distance);
     loc_write_sound_ids(loc, buffer);
 }
@@ -1920,9 +1920,9 @@ loc_sound_fade_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc->sound_fade_in_curve = g1(buffer);
-    loc->sound_fade_in_duration = g2(buffer);
+    loc->sound_fade_in_duration = g2_12(buffer);
     loc->sound_fade_out_curve = g1(buffer);
-    loc->sound_fade_out_duration = g2(buffer);
+    loc->sound_fade_out_duration = g2_12(buffer);
     return true;
 }
 
@@ -1935,9 +1935,9 @@ loc_sound_fade_put(
     const struct RSCache_Dat2ConfigLoc* loc = LOC_CDEF(record);
     p1(buffer, row->code);
     p1(buffer, loc->sound_fade_in_curve);
-    p2(buffer, loc->sound_fade_in_duration);
+    p2_12(buffer, loc->sound_fade_in_duration);
     p1(buffer, loc->sound_fade_out_curve);
-    p2(buffer, loc->sound_fade_out_duration);
+    p2_12(buffer, loc->sound_fade_out_duration);
 }
 
 /* ---- entity ops (rev 237+ 100/101/102) ----------------------------------- */
@@ -2017,7 +2017,7 @@ loc_read_random_anims(
         assert(loc->random_seq_delays);
         for( int i = 0; i < count; i++ )
         {
-            loc->random_seq_ids[i] = big ? gbigsmart(buffer) : g2(buffer);
+            loc->random_seq_ids[i] = big ? gsmart2or4null(buffer) : g2_12(buffer);
             loc->random_seq_delays[i] = g1(buffer);
         }
     }
@@ -2097,7 +2097,7 @@ loc_campaigns_get(
         loc->campaign_ids = RSCACHE_MALLOC(count * sizeof(int));
         assert(loc->campaign_ids);
         for( int i = 0; i < count; i++ )
-            loc->campaign_ids[i] = g2(buffer);
+            loc->campaign_ids[i] = g2_12(buffer);
     }
     return true;
 }
@@ -2112,7 +2112,7 @@ loc_campaigns_put(
     p1(buffer, row->code);
     p1(buffer, loc->campaign_id_count);
     for( int i = 0; i < loc->campaign_id_count; i++ )
-        p2(buffer, loc->campaign_ids[i]);
+        p2_12(buffer, loc->campaign_ids[i]);
 }
 
 /* 249: params. */
@@ -2123,7 +2123,7 @@ loc_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_BufferReadParams(buffer, &LOC_DEF(record)->params);
+    RSCache_BufferGparams(buffer, &LOC_DEF(record)->params);
     return true;
 }
 

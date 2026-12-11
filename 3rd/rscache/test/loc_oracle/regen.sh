@@ -24,3 +24,8 @@ for f in dat2_config_loc; do
         git -C "$HERE" show "$BASE:3rd/rscache/src/datatypes/$f.c" | sed -e '/^#include "/d'
     } > "$HERE/${f}_old.inc"
 done
+# The buffer readers were renamed after BASE (tools/rename_buffer_names.py).
+# After regenerating, run that script over the tree and split loc_pstringfl's
+# pjstr(buffer, value, <terminator by flag>) into pstrnl / pjstr by hand: the
+# script reports it as a PROBLEM and the committed .inc carries that edit.
+echo "regen.sh: now run tools/rename_buffer_names.py and split loc_pstringfl (see comment)" >&2
