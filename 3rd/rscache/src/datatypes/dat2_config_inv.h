@@ -85,4 +85,50 @@ RSCache_Dat2ConfigInvEncode(
 uint32_t
 RSCache_Dat2ConfigInvEncodeBound(const struct RSCache_Dat2ConfigInv* entry);
 
+
+struct RSCache;
+
+/*
+ * The profile entry points: the record in the form the profile's revision names
+ * (`misc.inv`, src/forms/misc/param_record_forms.h). The param map's key
+ * width is that form's: 3 bytes on every Jagex revision, 4 where the wide set
+ * has `param` (osrs243_param, osrs243_loc_npc_obj_param) -- the form the
+ * server's bodies use for every record. The entry points without a profile
+ * above keep 3-byte keys.
+ */
+
+/** Decode one record (`data_size` 0: the empty record). Stops on an unknown
+ *  opcode; a truncated record states nothing it could not finish. */
+void
+RSCache_Dat2ConfigInvDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigInv* entry,
+    const void* data,
+    int data_size);
+
+/** One opcode whose code byte is read (the server record's delegation, as
+ *  RSCache_Dat2ConfigInvDecodeOp), in the profile's form. */
+bool
+RSCache_Dat2ConfigInvDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigInv* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer);
+
+/** Encode in the profile's form. Returns bytes written; 0 when the form
+ *  refuses the record (a param key it cannot state). */
+uint32_t
+RSCache_Dat2ConfigInvEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigInv* entry,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/** Exactly the bytes RSCache_Dat2ConfigInvEncodeProfile writes for an
+ *  accepted record (an upper bound for a refused one). */
+uint32_t
+RSCache_Dat2ConfigInvEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigInv* entry);
+
 #endif // RSCACHE_DATATYPES_DAT2_CONFIG_INV_H

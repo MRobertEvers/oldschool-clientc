@@ -25,7 +25,7 @@ import os
 import re
 import sys
 
-from rsprot_spec import load_packet, load_stream, load_table, parse_rev, table_bases, layout_for
+from rsprot_spec import Rev, load_packet, load_stream, load_table, parse_rev, table_bases, layout_for
 from rsprot_gen_write import put_h, write_files
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -708,10 +708,11 @@ def entry_point_problems(files):
     as the version that table names: a revision's executor calls the entry
     point, and the registry reads the table, so the two may not disagree.
     Covers the osrs and osrsm families (the rs family's codecs are generated),
-    derived revisions (osrs243_4) included."""
-    revs = sorted((m.group(1), int(m.group(2)), int(m.group(3) or 0))
-                  for m in (re.match(r"(osrsm|osrs)(\d+)(?:_(\d+))?_prot\.h$", n)
-                            for n in listing(files, "gen", ".h")) if m)
+    derived revisions (osrs243_loc_npc_obj) included."""
+    revs = sorted((r.family, r.major, r.minor)
+                  for r in (parse_rev(n[:-len("_prot.h")])
+                            for n in listing(files, "gen", ".h")
+                            if re.match(r"(osrsm|osrs)\d+(?:_[a-z_]+)?_prot\.h$", n)))
     out = []
     for name in listing(files, "packets", ".c"):
         f = name[:-2]
@@ -726,11 +727,14 @@ def entry_point_problems(files):
                     if rf == lo[0] and lo[1:] <= (r, minor) <= hi[1:]:
                         want.setdefault((rf, r, minor), fn)  # the first row that holds it
             want = set((rf, r, minor, fn) for (rf, r, minor), fn in want.items())
-            have = set((rf, int(r), int(minor or 0), fn) for rf, r, minor, fn in re.findall(
-                r"^#define packet_%s_(osrsm|osrs)(\d+)(?:_(\d+))?_%s (\w+)$" % (snake, d), h, re.M))
+            have = set()
+            for rev_text, fn in re.findall(
+                    r"^#define packet_%s_((?:osrsm|osrs)\d+(?:_[a-z_]+?)?)_%s (\w+)$" % (snake, d), h, re.M):
+                r = parse_rev(rev_text)
+                have.add((r.family, r.major, r.minor, fn))
 
             def label(rf, r, minor):
-                return "%s%d%s" % (rf, r, "_%d" % minor if minor else "")
+                return Rev(rf, r, minor).ident
             for rf, r, minor, fn in sorted(want - have):
                 out.append("packets/%s.h: no packet_%s_%s_%s (its range table calls %s)" % (
                     f, snake, label(rf, r, minor), d, fn))

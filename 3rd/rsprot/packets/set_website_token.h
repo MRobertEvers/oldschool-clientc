@@ -25,13 +25,7 @@ void packet_set_website_token_v2_out(RsprotExec *x, MsgSetWebsiteToken *m);
 /* Per-revision entry points: what revision R calls is packet_set_website_token_<R>_out. */
 #define packet_set_website_token_osrs242_out packet_set_website_token_v1_out
 #define packet_set_website_token_osrs243_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_1_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_2_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_3_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_4_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_5_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_6_out packet_set_website_token_v1_out
-#define packet_set_website_token_osrs243_7_out packet_set_website_token_v1_out
+#define packet_set_website_token_osrs243_loc_npc_obj_out packet_set_website_token_v1_out
 #define packet_set_website_token_osrsm242_out packet_set_website_token_v2_out
 
 /** Revision -> layout. See the .c for the rows. */

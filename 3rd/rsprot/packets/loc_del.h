@@ -82,13 +82,7 @@ void packet_loc_del_v19_out(RsprotExec *x, MsgLocDel *m);
 #define packet_loc_del_osrs241_out packet_loc_del_v7_out
 #define packet_loc_del_osrs242_out packet_loc_del_v9_out
 #define packet_loc_del_osrs243_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_1_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_2_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_3_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_4_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_5_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_6_out packet_loc_del_v15_out
-#define packet_loc_del_osrs243_7_out packet_loc_del_v15_out
+#define packet_loc_del_osrs243_loc_npc_obj_out packet_loc_del_v15_out
 #define packet_loc_del_rs225_out packet_loc_del_v16_out
 #define packet_loc_del_rs245_2_out packet_loc_del_v16_out
 #define packet_loc_del_rs254_out packet_loc_del_v16_out

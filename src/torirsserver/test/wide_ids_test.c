@@ -869,21 +869,21 @@ test_appearance(void)
           "v5: a worn obj round-trips");
     CHECK(appearance_round_trip("osrs243", -1, 3080, &a) && a.npc_id == 3080,
           "v5: a transmog npc round-trips");
-    CHECK(appearance_round_trip("osrs243_4", 70001, -1, &a) &&
-              a.slots[3] == Appearance_PackObj(70001),
-          "v6_wide_obj: worn obj 70001 round-trips");
-    /* A transmog ends the equipment array: the npc is all that is drawn. */
-    CHECK(appearance_round_trip("osrs243_4", 4151, 3080, &a) && a.npc_id == 3080,
-          "v6_wide_obj: a narrow transmog npc round-trips");
-    CHECK(appearance_round_trip("osrs243_2", 4151, -1, &a) &&
-              a.slots[3] == Appearance_PackObj(4151) && a.npc_id == -1,
-          "v6_wide_npc: a narrow worn obj round-trips");
-    CHECK(appearance_round_trip("osrs243_2", 4151, 70001, &a) && a.npc_id == 70001,
-          "v6_wide_npc: transmog npc 70001 round-trips");
-    CHECK(appearance_round_trip("osrs243_6", 70001, -1, &a) &&
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 70001, -1, &a) &&
               a.slots[3] == Appearance_PackObj(70001),
           "v6_wide_npc_obj: worn obj 70001 round-trips");
-    CHECK(appearance_round_trip("osrs243_6", 70001, 70002, &a) &&
+    /* A transmog ends the equipment array: the npc is all that is drawn. */
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 4151, 3080, &a) && a.npc_id == 3080,
+          "v6_wide_npc_obj: a narrow transmog npc round-trips");
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 4151, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(4151) && a.npc_id == -1,
+          "v6_wide_npc_obj: a narrow worn obj round-trips");
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 4151, 70001, &a) && a.npc_id == 70001,
+          "v6_wide_npc_obj: transmog npc 70001 round-trips");
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 70001, -1, &a) &&
+              a.slots[3] == Appearance_PackObj(70001),
+          "v6_wide_npc_obj: worn obj 70001 round-trips");
+    CHECK(appearance_round_trip("osrs243_loc_npc_obj", 70001, 70002, &a) &&
               a.npc_id == 70002,
           "v6_wide_npc_obj: transmog npc 70002 round-trips");
 }

@@ -1,4 +1,8 @@
 #include "dat2_config_struct.h"
+#include "../forms/misc/param_record_forms.h"
+#include "../forms/parts/opstream.h"
+#include "../rscache_profile.h"
+#include "../rscache_rev.h"
 #include "../rscache_alloc.h"
 
 #include <assert.h>
@@ -120,4 +124,82 @@ RSCache_Dat2ConfigStructEncodeBound(const struct RSCache_Dat2ConfigStruct* entry
     /* Params opcode (1) + its payload, then the terminator (1). */
     assert(entry);
     return 2u + RSCache_BufferParamsBound(&entry->params, RSCACHE_PARAM_KEY_U24);
+}
+
+/* ---- profile entry points ------------------------------------------------ */
+
+static const struct RSCache_OpForm*
+struct_profile_form(const struct RSCache* cache)
+{
+    const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.struct_config;
+
+    /* A dat1 revision has no dat2 struct records. */
+    assert(form);
+    return form;
+}
+
+void
+RSCache_Dat2ConfigStructDecodeProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigStruct* entry,
+    const void* data,
+    int data_size)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    if( data_size <= 0 )
+    {
+        form->record_init(entry);
+        return;
+    }
+    assert(data);
+    RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
+    RSCache_OpStreamDecode(form, entry, &buffer);
+}
+
+bool
+RSCache_Dat2ConfigStructDecodeOpProfile(
+    const struct RSCache* cache,
+    struct RSCache_Dat2ConfigStruct* entry,
+    int opcode,
+    struct RSCache_Buffer* buffer)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_OpState state;
+
+    assert(entry);
+    assert(buffer);
+    RSCache_OpStateInit(&state, form);
+    return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
+}
+
+uint32_t
+RSCache_Dat2ConfigStructEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigStruct* entry,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    const struct RSCache_OpForm* form = struct_profile_form(cache);
+    struct RSCache_Buffer buffer;
+
+    assert(entry);
+    assert(out);
+    RSCache_BufferInit(&buffer, out, out_capacity);
+    return RSCache_OpStreamEncode(form, entry, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigStructEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigStruct* entry)
+{
+    assert(entry);
+    /* params opcode (1) + the map in the form's key width,
+     * terminator (1). */
+    return 1u +
+           RSCache_BufferParamsBound(&entry->params, RSCache_ParamRecordFormKey(struct_profile_form(cache))) +
+           1u;
 }

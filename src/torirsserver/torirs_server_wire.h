@@ -701,23 +701,11 @@ ToriRSServer_Wire242(void);
 /** The revision-243 wire (wire/osrs243/osrs243_wire.c). */
 const struct ToriRSServerWire*
 ToriRSServer_Wire243(void);
-/* osrs243's derived revisions, osrs243.<wide set> (RSCACHE_WIDE_* bits): the
- * same wire with each wide type's ids four bytes (3rd/rsprot/spec/tables/
- * osrs243_<n>.ini). */
+/* osrs243's derived revisions, osrs243_<set> (the set's types joined with '_'
+ * in RSCACHE_WIDE_* order; 3rd/rsprot/spec/tables/osrs243_<set>.ini): the same
+ * wire with each wide type's ids four bytes. One per set a table file names. */
 const struct ToriRSServerWire*
-ToriRSServer_Wire243_1(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_2(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_3(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_4(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_5(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_6(void);
-const struct ToriRSServerWire*
-ToriRSServer_Wire243_7(void);
+ToriRSServer_Wire243LocNpcObj(void);
 
 /**
  * The wire a world with the wide set `wide` (RSCACHE_WIDE_*) speaks in place

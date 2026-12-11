@@ -29,19 +29,13 @@ void packet_oploct_v2_v1_in(RsprotExec *x, MsgOpLocTV2 *m);
 void packet_oploct_v2_v2_in(RsprotExec *x, MsgOpLocTV2 *m);
 /* v3 -- revs osrsm242. */
 void packet_oploct_v2_v3_in(RsprotExec *x, MsgOpLocTV2 *m);
-/* v4 -- revs osrs243.4-243.7. */
+/* v4 -- revs osrs243_loc_npc_obj. */
 void packet_oploct_v2_v4_in(RsprotExec *x, MsgOpLocTV2 *m);
 
 /* Per-revision entry points: what revision R calls is packet_oploct_v2_<R>_in. */
 #define packet_oploct_v2_osrs242_in packet_oploct_v2_v1_in
 #define packet_oploct_v2_osrs243_in packet_oploct_v2_v2_in
-#define packet_oploct_v2_osrs243_1_in packet_oploct_v2_v2_in
-#define packet_oploct_v2_osrs243_2_in packet_oploct_v2_v2_in
-#define packet_oploct_v2_osrs243_3_in packet_oploct_v2_v2_in
-#define packet_oploct_v2_osrs243_4_in packet_oploct_v2_v4_in
-#define packet_oploct_v2_osrs243_5_in packet_oploct_v2_v4_in
-#define packet_oploct_v2_osrs243_6_in packet_oploct_v2_v4_in
-#define packet_oploct_v2_osrs243_7_in packet_oploct_v2_v4_in
+#define packet_oploct_v2_osrs243_loc_npc_obj_in packet_oploct_v2_v4_in
 #define packet_oploct_v2_osrsm242_in packet_oploct_v2_v3_in
 
 /** Revision -> layout. See the .c for the rows. */

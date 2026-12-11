@@ -95,7 +95,7 @@ packet_cam_lookat_cycles_v7_out(RsprotExec *x, MsgCamLookAtCycles *m)
 }
 
 /*
- * 14 row(s) for 7 layout(s). A revision not listed has no CAM_LOOKAT_CYCLES and
+ * 8 row(s) for 7 layout(s). A revision not listed has no CAM_LOOKAT_CYCLES and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_cam_lookat_cycles_out[] = {
@@ -104,12 +104,6 @@ const RsprotVersionRange rsprot_cam_lookat_cycles_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_cam_lookat_cycles_v3_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_cam_lookat_cycles_v4_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
     { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_cam_lookat_cycles_v5_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_cam_lookat_cycles_v6_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_cam_lookat_cycles_v7_out },

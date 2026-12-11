@@ -266,7 +266,7 @@ packet_projanim_specific_v4_v15_out(RsprotExec *x, MsgProjAnimSpecificV4 *m)
 }
 
 /*
- * 22 row(s) for 15 layout(s). A revision not listed has no PROJANIM_SPECIFIC_V4 and
+ * 16 row(s) for 15 layout(s). A revision not listed has no PROJANIM_SPECIFIC_V4 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_projanim_specific_v4_out[] = {
@@ -283,12 +283,6 @@ const RsprotVersionRange rsprot_projanim_specific_v4_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_projanim_specific_v4_v11_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_projanim_specific_v4_v12_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
     { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_projanim_specific_v4_v13_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_projanim_specific_v4_v14_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_projanim_specific_v4_v15_out },

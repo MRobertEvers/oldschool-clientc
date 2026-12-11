@@ -586,10 +586,15 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     # A scripts directory named on the command line is the layout's whether or
     # not it is compiled yet: a committed revconfig must not depend on the
     # state of a build directory. Unnamed, the default is used when it exists.
+    # (Until 2026-12-11 the named case tested the file too, so a fresh
+    # checkout's --check called the committed layout stale, and
+    # `make torirsserver-scripts`, which runs that check first, could not
+    # build the scripts whose absence it was reporting.)
+    scripts_named = scripts is not None
     if scripts is None:
         scripts = os.path.join(content, "server", "scripts", "build")
     scripts = os.path.abspath(scripts)
-    have_scripts = os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
+    have_scripts = scripts_named or os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
     if have_scripts and SCRIPTS_INDEX in client_packs:
         raise Gap("pack/: the client already uses index %d, the scripts index" % SCRIPTS_INDEX)
     fixed = SERVER_GROUPS + ([SCRIPTS_GROUP] if have_scripts else [])

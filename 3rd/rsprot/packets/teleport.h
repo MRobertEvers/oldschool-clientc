@@ -95,13 +95,7 @@ void packet_teleport_v25_in(RsprotExec *x, MsgTeleport *m);
 #define packet_teleport_osrs241_in packet_teleport_v21_in
 #define packet_teleport_osrs242_in packet_teleport_v22_in
 #define packet_teleport_osrs243_in packet_teleport_v23_in
-#define packet_teleport_osrs243_1_in packet_teleport_v23_in
-#define packet_teleport_osrs243_2_in packet_teleport_v23_in
-#define packet_teleport_osrs243_3_in packet_teleport_v23_in
-#define packet_teleport_osrs243_4_in packet_teleport_v23_in
-#define packet_teleport_osrs243_5_in packet_teleport_v23_in
-#define packet_teleport_osrs243_6_in packet_teleport_v23_in
-#define packet_teleport_osrs243_7_in packet_teleport_v23_in
+#define packet_teleport_osrs243_loc_npc_obj_in packet_teleport_v23_in
 #define packet_teleport_osrsm241_in packet_teleport_v24_in
 #define packet_teleport_osrsm242_in packet_teleport_v25_in
 
