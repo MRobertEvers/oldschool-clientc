@@ -96,14 +96,15 @@ test_profile_for_identity(void)
 {
     RSCACHE_TEST_GROUP("ProfileForIdentity");
 
-    /* Exact (game, epoch, revision) borrows codec pins only. */
+    /* Exact (game, epoch, revision) match. */
     struct RSCache cache = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 230, RSCACHE_QUIRK_NONE);
     RSCACHE_CHECK_EQ(cache.game, RSCACHE_GAME_OLDSCHOOL);
     RSCACHE_CHECK_EQ(cache.epoch, RSCACHE_EPOCH_DAT2);
     RSCACHE_CHECK_EQ(cache.revision, 230);
+    /* No revision pins a codec any more: every layout is a table slot. */
     cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 727, 0);
-    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_FRAME_V2);
+    RSCACHE_CHECK_EQ(cache.codec[RSCACHE_TYPE_FRAME], RSCACHE_CODEC_AUTO);
 
     /* Caller-stated quirks are not overwritten by the registry row. */
     cache = RSCache_ProfileForIdentity(
