@@ -115,6 +115,11 @@ struct RSCache_FontMetricsForm
         const uint8_t* data,
         int data_size,
         struct RSCache_Dat2FontMetrics* out);
+    /** Write the layout's bytes to `out` (room for the layout's size); 0
+     *  for a value a byte cannot carry. */
+    uint32_t (*encode)(
+        const struct RSCache_Dat2FontMetrics* metrics,
+        uint8_t* out);
 };
 
 extern const struct RSCache_TextureForm RSCACHE_TEXTURE_V1;

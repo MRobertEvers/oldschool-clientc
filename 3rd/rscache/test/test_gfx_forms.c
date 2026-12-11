@@ -1368,6 +1368,22 @@ test_sprites(void)
 
 /* ========================================================= font metrics === */
 
+/* EXEMPTION (G8): font_metrics_v2 now keeps its reserved and vertical-metric
+ * bytes (so the blob can be written back); the old decoder zeroed the record
+ * and kept neither. Cleared from the new record before the compare. */
+static int g_g8_exempt;
+
+static const struct RSCache_Dat2FontMetrics*
+font_without_g8(struct RSCache_Dat2FontMetrics* nm)
+{
+    static const uint8_t k_zero[6];
+    if( memcmp(nm->rs2_reserved, k_zero, 2) != 0 || memcmp(nm->rs2_vertical, k_zero, 4) != 0 )
+        g_g8_exempt++;
+    memset(nm->rs2_reserved, 0, sizeof(nm->rs2_reserved));
+    memset(nm->rs2_vertical, 0, sizeof(nm->rs2_vertical));
+    return nm;
+}
+
 static void
 test_font_metrics(void)
 {
@@ -1393,6 +1409,18 @@ test_font_metrics(void)
             bool nk = RSCache_Dat2FontMetricsDecodeForm(
                 form ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1, b.exact, b.size, &nm);
             RSCACHE_CHECK_EQ(ok, nk);
+            if( nk )
+            {
+                /* The new encoder is the decode's inverse on the layout's bytes. */
+                uint8_t again[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+                const struct RSCache_FontMetricsForm* f =
+                    form ? &RSCACHE_FONT_METRICS_V2 : &RSCACHE_FONT_METRICS_V1;
+                uint32_t w = RSCache_Dat2FontMetricsEncodeForm(f, &nm, again, sizeof(again));
+                RSCACHE_CHECK_EQ(w, (uint32_t)(form ? RSCACHE_DAT2_FONT_METRICS_V2_SIZE
+                                                    : RSCACHE_DAT2_FONT_METRICS_V1_SIZE));
+                RSCACHE_CHECK(memcmp(again, buf, w) == 0);
+                font_without_g8(&nm);
+            }
             RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
         }
         for( int i = 0; i < rscache_revs_count; i++ )
@@ -1402,13 +1430,16 @@ test_font_metrics(void)
             struct RSCache_Dat2FontMetrics nm;
             memset(&om, 0x5A, sizeof(om));
             memset(&nm, 0x5A, sizeof(nm));
-            RSCACHE_CHECK_EQ(
-                Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), b.slack, b.size, &om),
-                RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm));
+            bool nk = RSCache_Dat2FontMetricsDecodeProfile(&p, b.exact, b.size, &nm);
+            RSCACHE_CHECK_EQ(Old_Dat2FontMetricsDecodeProfile(ORACLE_OF(&p), b.slack, b.size, &om), nk);
+            if( nk )
+                font_without_g8(&nm);
             RSCACHE_CHECK(memcmp(&om, &nm, sizeof(om)) == 0);
         }
         bytes_free(&b);
     }
+    printf("   %d v2 records with reserved / vertical bytes kept (G8)\n", g_g8_exempt);
+    RSCACHE_CHECK(g_g8_exempt > 0);
 }
 
 /* ======================================================== (f) the slots === */

@@ -18,9 +18,13 @@
  *   G7  A procedural texture program or materials table cut short decoded
  *       with zeros for what was missing and was returned complete: a read
  *       past the end (the buffer's short-read latch) is now NULL.
+ *   G8  Font metrics had no encoder, and font_metrics_v2 dropped its two
+ *       reserved and four vertical-metric bytes: both are kept and both
+ *       layouts write back byte for byte.
  */
 #include "rscache_test.h"
 
+#include "datatypes/dat2_font_metrics.h"
 #include "datatypes/dat2_proctexture.h"
 #include "datatypes/dat2_sprites.h"
 #include "datatypes/dat2_texture.h"
@@ -509,6 +513,46 @@ test_g7_proctex_truncated(void)
     }
 }
 
+static void
+test_g8_font_metrics_encode(void)
+{
+    RSCACHE_TEST_GROUP("G8: font metrics write back byte for byte; a value past a byte is refused");
+    uint8_t blob[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+    uint8_t out[RSCACHE_DAT2_FONT_METRICS_V2_SIZE];
+    for( int i = 0; i < (int)sizeof(blob); i++ )
+        blob[i] = (uint8_t)(i * 7 + 3); /* every byte distinct from zero runs */
+    static const struct
+    {
+        const struct RSCache_FontMetricsForm* form;
+        uint32_t size;
+    } k_forms[] = {
+        { &RSCACHE_FONT_METRICS_V1, RSCACHE_DAT2_FONT_METRICS_V1_SIZE },
+        { &RSCACHE_FONT_METRICS_V2, RSCACHE_DAT2_FONT_METRICS_V2_SIZE },
+    };
+    for( int f = 0; f < 2; f++ )
+    {
+        struct RSCache_Dat2FontMetrics m;
+        RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeForm(k_forms[f].form, blob, (int)k_forms[f].size, &m));
+        memset(out, 0, sizeof(out));
+        uint32_t n = RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out));
+        RSCACHE_CHECK_EQ(n, k_forms[f].size);
+        RSCACHE_CHECK(n == k_forms[f].size && memcmp(out, blob, n) == 0);
+        m.advance[65] = 256;
+        RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out)), 0u);
+        m.advance[65] = 0;
+        m.ascent = -1;
+        RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeForm(k_forms[f].form, &m, out, sizeof(out)), 0u);
+    }
+    /* Through the profile: RS2 643 names v2. */
+    struct RSCache rs643;
+    RSCACHE_CHECK(RSCache_ProfileByName("rs643", &rs643));
+    struct RSCache_Dat2FontMetrics m;
+    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeProfile(&rs643, blob, (int)sizeof(blob), &m));
+    RSCACHE_CHECK_EQ(m.rs2_vertical[3], blob[262]);
+    RSCACHE_CHECK_EQ(RSCache_Dat2FontMetricsEncodeProfile(&rs643, &m, out, sizeof(out)), (uint32_t)sizeof(blob));
+    RSCACHE_CHECK(memcmp(out, blob, sizeof(blob)) == 0);
+}
+
 int
 main(void)
 {
@@ -524,6 +568,7 @@ main(void)
     test_g4_f4_textures();
     test_g3_rasterizer();
     test_g7_proctex_truncated();
+    test_g8_font_metrics_encode();
 
     RSCACHE_TEST_GROUP("nothing the tests decoded is still allocated");
     RSCACHE_CHECK_EQ(g_live, 0);
