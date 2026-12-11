@@ -427,6 +427,8 @@ test_login(void)
      * pack.stamp; this is what holds it. */
     check(login(embed, &peer, "frank", NULL, 0),
           "a marked client stating this world's osrs243 and pack logs in");
+    check(ToriRSServer_WireDropTotals()[PKT_NAME_UPDATE_PID] == 0,
+          "osrs243 states the login's index in its reply: UPDATE_PID is carried, not dropped");
     logout(embed, &peer);
     g_peer_rev = "osrs243_7";
     check(!login(embed, &peer, "gina", NULL, 0),
@@ -465,6 +467,17 @@ test_agreement(void)
 
     assert(plain);
     assert(derived);
+    for( int i = 0; i < ToriRSServer_WireCount(); i++ )
+    {
+        const struct ToriRSServerWire* w = ToriRSServer_WireAt(i);
+        char what[160];
+
+        snprintf(what, sizeof(what), "%s says where its client learns its index (%s)", w->name,
+                 w->revision >= 239 || w->revision == 1 ? "the login reply" : "UPDATE_PID");
+        check(w->local_pid ==
+                  (w->revision >= 239 || w->revision == 1 ? WIRE_PID_LOGIN_REPLY : WIRE_PID_PACKET),
+              what);
+    }
 #define BODY(text) (memcpy(body, text, sizeof(text) - 1), len = (int)sizeof(text) - 1, pos = 0)
     BODY("osrs243\0pack_a\0");
     check(ToriRSServer_LoginAgreementHolds(plain, "pack_a", 1, body, len, &pos, why, sizeof(why)),

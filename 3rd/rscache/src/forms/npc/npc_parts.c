@@ -1359,7 +1359,7 @@ npc_params_get(
     int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
     if( length >= 0 )
         npc_params_release(&NPCF_DEF(record)->params);
-    gparams(buffer, &NPCF_DEF(record)->params);
+    gparams(buffer, &NPCF_DEF(record)->params, RSCACHE_PARAM_KEY_U24);
     return length < 0 || NPCF_DEF(record)->params.count == length;
 }
 
@@ -1373,7 +1373,7 @@ npc_params_put(
     if( !NPCF_HAS(npc, PARAMS) )
         return;
     p1(buffer, row->code);
-    pparams(buffer, &npc->params);
+    pparams(buffer, &npc->params, RSCACHE_PARAM_KEY_U24);
 }
 
 static bool

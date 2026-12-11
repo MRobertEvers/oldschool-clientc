@@ -3463,9 +3463,13 @@ ToriRSServer_SendUpdatePid(
     int local_pid)
 {
     struct RsprotBuf buf;
-    /* Revision 1 has no UPDATE_PID: its login reply states the slot
-     * (ToriRSServer_SessionSendLoginOk), so this is carried, not dropped. */
-    if( wire_is_os1(player) )
+    struct ToriRSServer* srv = player->world;
+    const struct ToriRSServerWire* wire =
+        (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
+
+    /* A wire whose login reply states the slot (osrs1's, 239+'s
+     * LoginResponse.Ok index) has no UPDATE_PID: carried, not dropped. */
+    if( wire->local_pid == WIRE_PID_LOGIN_REPLY )
         return;
     open_packet(&buf, 8);
     rsprot_p2_12(&buf, local_pid);

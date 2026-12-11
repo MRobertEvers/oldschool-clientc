@@ -18610,9 +18610,9 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * the stock Agility plugin consequently threw on login.  A painted scene
      * hid the ordering bug because the actor appeared a few packets later.
      *
-     * Classic revisions need UPDATE_PID first. Revision 239 receives the same
-     * index in the login response (its UPDATE_PID encoder deliberately emits
-     * nothing), then the rebuild's embedded GPI init seeds that index. In both
+     * Classic revisions need UPDATE_PID first. Revision 239+ (and osrs1)
+     * receive the same index in the login response (the wire's local_pid is
+     * WIRE_PID_LOGIN_REPLY, and ToriRSServer_SendUpdatePid sends nothing), then the rebuild's embedded GPI init seeds that index. In both
      * cases the following PLAYER_INFO is the transition that materializes the
      * actor in the freshly rebuilt world view.
      */

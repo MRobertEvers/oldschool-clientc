@@ -220,7 +220,7 @@ RSCache_MapElementDecodeInplace(
             MAPELEMENT_SET(entry, VERTICAL_ALIGN);
             break;
         case 249:
-            RSCache_BufferGparams(&buffer, &entry->params);
+            RSCache_BufferGparams(&buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
             MAPELEMENT_SET(entry, PARAMS);
             break;
         default:
@@ -409,7 +409,7 @@ RSCache_MapElementEncode(
     if( MAPELEMENT_HAS(entry, PARAMS) )
     {
         p1(&buffer, 249);
-        pparams(&buffer, &entry->params);
+        pparams(&buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
     }
 
     p1(&buffer, 0);
@@ -456,6 +456,6 @@ RSCache_MapElementEncodeBound(const struct RSCache_MapElement* entry)
         need += string_bound(entry->ops[i]);
     need += 7u + (uint32_t)entry->polygon_point_count * 5u +
             (uint32_t)entry->polygon_extra_count * 4u;
-    need += 1u + RSCache_BufferParamsBound(&entry->params);
+    need += 1u + RSCache_BufferParamsBound(&entry->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

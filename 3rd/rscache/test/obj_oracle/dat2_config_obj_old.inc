@@ -315,7 +315,7 @@ RSCache_Dat2ConfigObjEncodeFlags(
     if( OBJ_HAS(PARAMS) )
     {
         p1(&buffer, 249);
-        pparams(&buffer, &object->params);
+        pparams(&buffer, &object->params, RSCACHE_PARAM_KEY_U24);
     }
 
     /* A rev-239 stream has no opcode 251: packing a 241 record for the 239
@@ -744,7 +744,7 @@ obj_decode_op_rs2_530(
         g1(buffer); g2_12(buffer);
         return true;
     case 249:
-        RSCache_BufferGparams(buffer, &object->params);
+        RSCache_BufferGparams(buffer, &object->params, RSCACHE_PARAM_KEY_U24);
         OBJ_SET(PARAMS);
         return true;
     default:
@@ -980,7 +980,7 @@ obj_decode_op_rs2_b670(
         return true;
 
     case 0xF9:
-        RSCache_BufferGparams(buffer, &object->params);
+        RSCache_BufferGparams(buffer, &object->params, RSCACHE_PARAM_KEY_U24);
         OBJ_SET(PARAMS);
         return true;
 
@@ -1467,7 +1467,7 @@ RSCache_Dat2ConfigObjDecodeOp(
             OBJ_SET(ENTITY_COND_SUB_OPS);
             break;
         case 249:
-            RSCache_BufferGparams(buffer, &object->params);
+            RSCache_BufferGparams(buffer, &object->params, RSCACHE_PARAM_KEY_U24);
             OBJ_SET(PARAMS);
             break;
         case 251:
@@ -1574,6 +1574,6 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
     }
 
     need += RSCache_EntityOpsBound(&object->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&object->params);
+    need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

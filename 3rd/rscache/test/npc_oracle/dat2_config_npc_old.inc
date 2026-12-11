@@ -490,7 +490,7 @@ RSCache_Dat2ConfigNpcEncodeProfile(
     if( NPC_HAS(PARAMS) )
     {
         p1(&buffer, 249);
-        pparams(&buffer, &npc->params);
+        pparams(&buffer, &npc->params, RSCACHE_PARAM_KEY_U24);
     }
 
 #undef NPC_HAS
@@ -938,7 +938,7 @@ npc_decode_op_rs2_b669(
         return true;
 
     case 0xF9: /* params */
-        gparams(buffer, &npc->params);
+        gparams(buffer, &npc->params, RSCACHE_PARAM_KEY_U24);
         NPC_SET(PARAMS);
         return true;
 
@@ -1896,7 +1896,7 @@ RSCache_Dat2ConfigNpcDecodeOp(
 
         case 249:
         {
-            gparams(buffer, &npc->params);
+            gparams(buffer, &npc->params, RSCACHE_PARAM_KEY_U24);
             NPC_SET(PARAMS);
             break;
         }
@@ -2175,6 +2175,6 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
     }
 
     need += RSCache_EntityOpsBound(&npc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&npc->params);
+    need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

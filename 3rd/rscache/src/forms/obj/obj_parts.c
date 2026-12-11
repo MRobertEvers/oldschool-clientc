@@ -1034,7 +1034,7 @@ obj_params_get(
     int length = RSCache_BufferRemaining(buffer) > 0 ? buffer->data[buffer->position] : -1;
     if( length >= 0 )
         obj_params_release(&OBJ_DEF(record)->params);
-    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params);
+    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params, RSCACHE_PARAM_KEY_U24);
     return length < 0 || OBJ_DEF(record)->params.count == length;
 }
 
@@ -1045,7 +1045,7 @@ obj_params_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    pparams(buffer, &OBJ_CDEF(record)->params);
+    pparams(buffer, &OBJ_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
 }
 
 /* Rev 241+: a u16 count of u16 seq ids (meaning not yet known). */

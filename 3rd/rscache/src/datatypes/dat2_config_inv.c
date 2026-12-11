@@ -17,7 +17,7 @@ RSCache_Dat2ConfigInvDecodeOp(
         RSCache_PresenceSet(&entry->present, RSCACHE_INV_FIELD_SIZE);
         return true;
     case 249:
-        RSCache_BufferGparams(buffer, &entry->params);
+        RSCache_BufferGparams(buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
         RSCache_PresenceSet(&entry->present, RSCACHE_INV_FIELD_PARAMS);
         return true;
     default:
@@ -96,7 +96,7 @@ RSCache_Dat2ConfigInvEncodeBound(const struct RSCache_Dat2ConfigInv* entry)
 {
     /* Size opcode (1+2), params opcode (1) + its payload, terminator (1). */
     assert(entry);
-    return 5u + RSCache_BufferParamsBound(&entry->params);
+    return 5u + RSCache_BufferParamsBound(&entry->params, RSCACHE_PARAM_KEY_U24);
 }
 
 uint32_t
@@ -122,7 +122,7 @@ RSCache_Dat2ConfigInvEncode(
     if( RSCache_PresenceHas(&entry->present, RSCACHE_INV_FIELD_PARAMS) )
     {
         p1(&buffer, 249);
-        pparams(&buffer, &entry->params);
+        pparams(&buffer, &entry->params, RSCACHE_PARAM_KEY_U24);
     }
 
     p1(&buffer, 0);

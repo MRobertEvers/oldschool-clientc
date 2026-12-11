@@ -285,7 +285,7 @@ RSCache_Dat2ConfigObjEncodeBound(const struct RSCache_Dat2ConfigObj* object)
     }
 
     need += RSCache_EntityOpsBound(&object->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&object->params);
+    need += 1u + RSCache_BufferParamsBound(&object->params, RSCACHE_PARAM_KEY_U24);
     /* The kept payloads: each a code byte and its bytes. */
     for( i = 0; i < object->raw_ops.count; i++ )
         need += 1u + (uint32_t)(object->raw_ops.ops[i].size > 0 ? object->raw_ops.ops[i].size : 0);

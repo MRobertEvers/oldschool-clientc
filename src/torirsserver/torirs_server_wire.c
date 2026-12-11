@@ -518,6 +518,7 @@ wire_checked(const struct ToriRSServerWire* wire)
     assert(wire->name);
     assert(wire->appearance != APPEARANCE_ENC_NONE);
     assert(wire->npc_type_max > 0);
+    assert(wire->local_pid != WIRE_PID_UNSTATED);
     assert(wire->translate_in);
     return wire;
 }

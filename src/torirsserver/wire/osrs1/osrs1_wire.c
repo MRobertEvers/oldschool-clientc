@@ -1798,6 +1798,7 @@ static const struct ToriRSServerWire k_w1_wire = {
     .opcode_smart2 = 0, /* one opcode byte in both directions */
     .appearance = APPEARANCE_ENC_OS1,
     .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
+    .local_pid = WIRE_PID_LOGIN_REPLY,
     .payload = &k_w1_payload,
     .transcribed = k_w1_transcribed,
     .transcribed_count = (int)(sizeof(k_w1_transcribed) / sizeof(k_w1_transcribed[0])),
