@@ -323,27 +323,12 @@ struct RSCache_Dat2ConfigNpc
  */
 #define RSCACHE_CONFIG_NPC_DECODE_RS2_BUILD669 512
 
-/** Archive revision at which the head-icon bitfield appeared (game rev 210).
- *  RuneLite's NpcLoader gates the same field on the same value. */
-#define RSCACHE_NPC_ARCHIVE_REV_210 1493
-
-/*
- * Codec ids, as a revision module pins them (`cache.codec[RSCACHE_TYPE_NPC]`,
- * see rev_dat2_rs727.c). Only the legacy-profile bridge in dat2_config_npc.c
- * reads them, and only RSCACHE_CODEC_NPC_RS2_BUILD669 ever selected anything:
- * a profile with a revision table takes its form from `rev->npc.npc`.
- */
-#define RSCACHE_CODEC_NPC_OSRS 1
-#define RSCACHE_CODEC_NPC_RS2 2
-/** RS2 build 669+: varuint model ids and the later opcode set. */
-#define RSCACHE_CODEC_NPC_RS2_BUILD669 3
-
 /**
  * The era flags word for this cache: a name for the form its npc records are
  * laid out in (src/forms/npc/npc_forms.h lists the eleven words and forms).
  * For `RSCache_Dat2ConfigNpcDecodeOp` / `Finish` and for callers that ask
- * whether a layout has an opcode (cachepack). Through the revision table when
- * the profile has one, else the legacy derivation.
+ * whether a layout has an opcode (cachepack). The word of the revision
+ * table's npc form; a profile without a table is a contract violation.
  */
 int
 RSCache_Dat2ConfigNpcFlags(const struct RSCache* cache);

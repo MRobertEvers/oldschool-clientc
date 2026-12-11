@@ -385,37 +385,14 @@ struct RSCache_Dat2ConfigLoc
  * is none); 242 writes every 77/92 record that way. */
 #define RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 512
 
-/* --- codec pins ------------------------------------------------------------ */
-/*
- * What a revision module pins in `cache.codec[RSCACHE_TYPE_LOC]` (see
- * rev_dat2_rs643.c). Since the forms migration a profile with a revision table
- * takes its layout from the table (`cache->rev->loc.loc`, src/forms/loc/);
- * these ids are read only by the legacy-profile bridge for a profile built by
- * hand, and by the profile functions that set them.
- */
-#define RSCACHE_CODEC_LOC_OSRS 1
-/** RS2 634/643: opcodes 1 and 5 invert the model-list nesting. */
-#define RSCACHE_CODEC_LOC_RS2 2
-/**
- * Late pre-EoC RS2 locs retain the nested RS2 model-list shape, but every model,
- * animation and transform reference is a BigSmart.  Treating revision 727 as
- * the older u16 codec happens to decode small records and then loses alignment
- * as soon as a QBD-era model above 32767 appears.
- */
-#define RSCACHE_CODEC_LOC_RS2_727 3
-/** Rev 530 RS2 opcode semantics with the earlier flat opcode 1/5 model lists. */
-#define RSCACHE_CODEC_LOC_RS2_530 4
-
 /**
  * The RSCACHE_CONFIG_LOC_DECODE_* word naming this profile's loc layout.
  *
  * Every word it returns names exactly one canonical form (src/forms/loc/
- * loc_forms.h lists them): a profile with a revision table answers its
- * slot's word; a profile built by hand (`rev` NULL) the word the pre-forms
- * derivation gave, the only path that can still answer a word with no form
- * (e.g. the Kronos quirk on a >= 220 identity), which the decode and encode
- * entry points then refuse. Callers test its bits as features (cachepack's
- * cp_loc) or hand it back to the flag-taking entry points below.
+ * loc_forms.h lists them): the word of the revision table's loc slot. A
+ * profile without a revision table is a contract violation (asserted).
+ * Callers test its bits as features (cachepack's cp_loc) or hand it back to
+ * the flag-taking entry points below.
  */
 int
 RSCache_Dat2ConfigLocFlags(const struct RSCache* cache);

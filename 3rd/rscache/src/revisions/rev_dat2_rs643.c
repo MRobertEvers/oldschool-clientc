@@ -32,8 +32,9 @@ RSCache_ProfileDat2Rs643(void)
 
     /*
      * Explicit codec pins. This is the rsprot-style part: the revision *declares* which
-     * codec it speaks rather than leaving every datatype to sniff the game. Both of these
-     * are structural differences from OSRS, not field-level ones:
+     * codec it speaks rather than leaving every datatype to sniff the game. These
+     * are structural differences from OSRS, not field-level ones (loc's is now the
+     * revision table's slot rather than a pin):
      *
  *   loc  — opcodes 1 and 5 invert the model-list nesting (one shape owning a list of
  *          models, rather than each model naming its shape).
@@ -47,7 +48,6 @@ RSCache_ProfileDat2Rs643(void)
  *           the type list and the bone-group lengths. Without this pin every
  *           bone group is read as empty and animation moves nothing.
  */
-    cache.codec[RSCACHE_TYPE_LOC] = RSCACHE_CODEC_LOC_RS2;
     cache.codec[RSCACHE_TYPE_OVERLAY] = RSCACHE_CODEC_FLO_RS2;
     cache.codec[RSCACHE_TYPE_UNDERLAY] = RSCACHE_CODEC_FLO_RS2;
     /* Animation frames: leading unused byte + higher-precision transforms (rev 610+). */
@@ -72,10 +72,11 @@ RSCache_ProfileDat2Rs643(void)
      * body rejects as unknown; every affected record bailed at its first opcode.
      * Same pin, and for the same reason, as rev_dat2_rs558.c.
      *
-     * The same two pins read `cache.void634` to 100% as well — see
-     * rev_dat2_rs634.c, where this band is set out in full.
+     * The same two read `cache.void634` to 100% as well — see
+     * rev_dat2_rs634.c, where this band is set out in full. The obj reading
+     * (and the loc one above) is the revision table's slot (RSCACHE_REV_RS643);
+     * seq is still pinned here.
      */
-    cache.codec[RSCACHE_TYPE_OBJ] = RSCACHE_CODEC_OBJ_RS2_634;
     cache.codec[RSCACHE_TYPE_SEQUENCE] = RSCACHE_CODEC_SEQUENCE_RS2_727;
 
     cache.rev = &RSCACHE_REV_RS643;

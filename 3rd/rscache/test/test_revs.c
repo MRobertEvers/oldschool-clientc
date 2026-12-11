@@ -187,9 +187,10 @@ test_profiles_point_at_tables(void)
 /*
  * The tables added for identities that were in use without one (stock osrs184,
  * rs377, rs643_void): every slot is what the pre-table derivation gave that
- * identity. Pinned here by value; while the per-area bridges existed this also
- * compared each against the bridge's answer for the same identity with `rev`
- * cleared.
+ * identity. Pinned here by value: before the obj/npc/loc/model bridges were
+ * removed this group also compared each slot's public answer (flags, codec
+ * version, model set and author) with the bridge's for the same identity with
+ * `rev` cleared, and they agreed.
  */
 struct new_table_pin
 {
@@ -268,14 +269,12 @@ test_new_tables_pin_old_derivation(void)
         if( profile.rev != t )
             continue;
 
-        /* BRIDGE-COMPARE: the same identity with no table. */
+        /* The areas whose legacy-profile bridge still exists (sequence, bas,
+         * sound) are compared against it: the same identity with no table.
+         * The obj/npc/loc/model bridges were compared here until their
+         * removal; the pins above are what they answered. */
         struct RSCache bare = profile;
         bare.rev = NULL;
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&profile), RSCache_Dat2ConfigObjFlags(&bare));
-        RSCACHE_CHECK_EQ(
-            RSCache_Dat2ConfigObjCodecVersion(&profile), RSCache_Dat2ConfigObjCodecVersion(&bare));
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcFlags(&profile), RSCache_Dat2ConfigNpcFlags(&bare));
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&profile), RSCache_Dat2ConfigLocFlags(&bare));
         RSCACHE_CHECK_EQ(
             RSCache_Dat2ConfigSequenceCodecVersion(&profile),
             RSCache_Dat2ConfigSequenceCodecVersion(&bare));
@@ -285,12 +284,6 @@ test_new_tables_pin_old_derivation(void)
         RSCACHE_CHECK(sound->synth == t->sound.synth);
         RSCACHE_CHECK(sound->pack == t->sound.pack);
         RSCACHE_CHECK(sound->mixer == t->sound.mixer);
-        const struct RSCache_ModelSet* bridge_models = RSCache_ModelSetFor(&bare);
-        for( int stamp = 0; stamp < RSCACHE_MODEL_STAMP_COUNT; stamp++ )
-            RSCACHE_CHECK(bridge_models->by_stamp[stamp] == t->model.models->by_stamp[stamp]);
-        RSCACHE_CHECK(bridge_models->fallback == t->model.models->fallback);
-        RSCACHE_CHECK(RSCache_ModelAuthorForm(&bare) == t->model.models->author);
-        RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(&bare), RSCache_ModelCodecVersion(&profile));
     }
 }
 
