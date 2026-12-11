@@ -86,6 +86,11 @@ def high_water(content, ns):
     paths += [os.path.join(content, "ported", l, "configs", f"all.{ns}.compack") for l in lanes(content)]
     paths += [os.path.join(content, "pack", f"{ns}.names")]
     paths += [os.path.join(content, "ported", l, "pack", f"{ns}.names") for l in lanes(content)]
+    # Every world's pins too (configs/<world>/<ns>.names in a .revision folder).
+    configs = os.path.join(content, "configs")
+    if os.path.isdir(configs):
+        paths += [os.path.join(configs, w, f"{ns}.names") for w in sorted(os.listdir(configs))
+                  if os.path.isfile(os.path.join(configs, w, ".revision"))]
     for path in paths:
         for ident, _name, _n in _lines(path):
             if ident is not None and ident > high:

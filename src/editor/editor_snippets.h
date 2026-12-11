@@ -104,9 +104,9 @@ Editor_SnippetFileExtension(enum Editor_SnippetFile file);
  * quest named still agrees with itself.
  *
  * `quest_var` is the quest's variable as a script names it after the percent
- * sign ("varp9517_thistle_quest": a var's name carries its kind and id once
- * it has one), read off the quest's .varp file. NULL or "": <quest>_quest,
- * the name "New quest variable" declares before a RUN has numbered it.
+ * sign ("varp_torirs_thistle_quest": a var of ours is its kind, `torirs_` and
+ * its name, with no id), read off the quest's .varp file. NULL or "":
+ * varp_torirs_<quest>_quest, the name "New quest variable" declares.
  *
  * `subject` is a record name: not empty, shorter than
  * EDITOR_SNIPPET_SUBJECT_MAX; so are `quest` and `quest_var` when given.
@@ -179,7 +179,7 @@ Editor_QuestFilePath(
     size_t out_size);
 
 /** What that file starts as, the quest's variable named `var`
- *  ("varp9517_thistle_quest"; NULL or "": <name>_quest, no id). Returns the
+ *  ("varp_torirs_thistle_quest"; NULL or "": varp_torirs_<name>_quest). Returns the
  *  length; EDITOR_SNIPPET_MAX holds it for any quest name. */
 size_t
 Editor_QuestFileText(

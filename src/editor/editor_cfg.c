@@ -1641,8 +1641,10 @@ Editor_CfgLayerRank(const char* overlay)
 {
     const char* base;
 
-    assert(overlay);
-    if( !overlay[0] )
+    /* NULL is a sentinel with its own meaning, not a missing argument: the
+     * cache's own layer, configs/all.<type> (the header says so, and
+     * Editor_CfgRecordAddLayer passes it for that layer). */
+    if( !overlay || !overlay[0] )
         return 0;
     base = strrchr(overlay, '/');
     base = base ? base + 1 : overlay;

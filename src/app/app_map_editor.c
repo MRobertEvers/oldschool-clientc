@@ -4498,8 +4498,12 @@ app_spawn_preview_load(
      * player kit) are an editor-only path with its own preview table: not
      * the assets table's, which the game's packets and scripts use. */
     task = is_obj ? CreateTask_ObjLoad(app->provider, id) : CreateTask_NpcMultiLoad(app, id, &load->npc_resolved);
-    assert(task);
-    App_TaskDetach(app, task);
+    /* NULL is an answer, not a failure: the type is resident already (an obj
+     * the editor registered from its own block, a Copy to new; the other
+     * ObjLoad callers above read it the same way), so there is nothing to
+     * wait for. */
+    if( task )
+        App_TaskDetach(app, task);
     return load;
 }
 

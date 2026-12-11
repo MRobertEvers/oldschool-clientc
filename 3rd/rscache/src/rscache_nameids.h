@@ -18,7 +18,9 @@
  *
  *   - the high-water mark is the highest pinned id the namespace has in any
  *     table of the tree: `configs/all.<ns>.compack` (the cache's member index)
- *     and every lane's, and every pinned line of ours. Every lane counts,
+ *     and every lane's, every pinned line of ours, and every world's pins
+ *     (configs/<world>/<ns>.names in a `.revision` folder), so a record the
+ *     tree pins never takes an id a world's client ships. Every lane counts,
  *     included in a composition or not, so an id never depends on which
  *     lanes a build composes;
  *   - a name pinned in any table has that id in every table: a lane may pin
