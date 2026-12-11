@@ -493,6 +493,100 @@ half:
   reads, belongs to a pack revconfig with its own name, which lists them
   explicitly. Its client cache is its own, with its own master CRC.
 
+#### No walk of the tree enters a revision's folder
+
+A revision keeps its own files in folders marked with `.revision`
+(`configs/osrs1/`, `server/scripts/osrs1/`, `pack/osrs1/`, `interfaces/osrs1/`,
+and so on; `find <content> -name .revision` lists them). Its names collide with the
+tree's: `configs/osrs1/groups.pack` names the config *groups*, `5=inv`, beside
+`configs/all.inv.compack`'s `93=inv`. When sscompile's pack walk entered that
+folder, every untyped `inv` in a 243 compile resolved to 5. `inv_setvar` then
+wrote to container 5, which nothing reads, and the selftest lost item charges
+(three failures on the OS1 merge, 2026-12-11). A revision's pack names its own
+folders as roots instead.
+
+Every walker asks one function:
+`ContentRegister_IsRevisionDir` (`src/content/content_register.c`), which
+`ssc_revision_dir` wraps for the compiler. Two copies remain where that file
+is not linked: cachepack (`3rd/rscache`, its own library) and
+`torirs_spawn_text.c` (also linked into tools without the register). The walkers, as checked on 2026-12-11:
+
+| Walker | Where | Enters a `.revision` folder? |
+| --- | --- | --- |
+| sscompile pack walk, `SSC_SymbolsLoadPackDir` | `src/serverscript/ssc_symbols.c:1027` | no (it did; the fault above) |
+| sscompile constant walk, `SSC_SymbolsLoadConstantDir` | `src/serverscript/ssc_symbols.c:1197` | no |
+| sscompile dbtable walk, `SSC_SymbolsLoadDbTableDir` | `src/serverscript/ssc_symbols.c:1412` | no (it did) |
+| sscompile `.varp` declarations, `SSC_SymbolsLoadVarpDecls` | `src/serverscript/ssc_symbols.c:1817` | no (it did) |
+| sscompile source walk, `walk_sources` | `src/serverscript/ssc_build.c:1337` | no |
+| sscompile input listing hash, `dir_listing_hash` | `src/serverscript/ssc_build.c:1432` | no |
+| sscompile `collect_sources` | `src/serverscript/ssc_compile.c:4502` | no |
+| server `.constant` walk, `walk_configs` | `src/torirsserver/torirs_server_content.c:3058` | no (it did; OS1's 15 constants loaded, none sharing a name with the tree's 19,823) |
+| server pack staleness, `walk_new_sources` | `src/torirsserver/torirs_server_packcheck.c:350` | no (it did: 13 "new" sources, the block printed 122 times per selftest) |
+| server script staleness, `scripts_scan_newer` | `src/torirsserver/torirs_server_scripts.c:258` | no (it did) |
+| server spawn text, `ToriRSSpawnText_Walk` | `src/torirsserver/torirs_spawn_text.c:365` | no (own copy) |
+| pack inputs, `walk_dir` | `src/torirsserver/torirs_pack_inputs.c:498` | yes, by design: it walks only the folders a revision's own `walk` line names |
+| cachepack record walk | `3rd/rscache/tools/cachepack/cp_walk.c:86` | no (own copy) |
+| cachepack orphan report, `report_orphans` | `3rd/rscache/tools/cachepack/cp_assets.c:1124` | yes; it only prints a report and loads nothing |
+
+A new walker of the content tree asks `ContentRegister_IsRevisionDir`
+before it recurses. `test-ss-symbols` ("revision:") holds the compiler's
+three symbol walks to it.
+
+#### Names with two meanings
+
+A bare name that resolves in two namespaces where the operand has no type
+to choose by compiles to the lowest kind, with a warning
+(`SSCOMPILE_AMBIGUOUS=all` lists every site; a build shows the first 19).
+A full 243 compile at d774173f prints 53 such sites over 40 names. The
+compiler's own `inv` TYPE seed (118) no longer counts as a meaning, and the
+`2_configs 5` meaning is gone with the walk fix. They stay warnings, not
+errors. That is a ruling, not a check: nobody has yet confirmed that each
+"Compiled" column is the record its scripts mean (`hitpoints` compiling to
+the param and not the stat is the first to look at):
+
+| Name | Meanings | Compiled | Sites |
+| --- | --- | --- | --- |
+| `bronze_scimitar` | obj 1321 and dbrow 65809 | obj 1321 | 8 |
+| `ii_jar_generator` | obj 11258 and 4_soundeffects 3726 | obj 11258 | 7 |
+| `bronze_dagger` | obj 1205 and dbrow 65800 | obj 1205 | 1 |
+| `bronze_full_helm` | obj 1155 and dbrow 65801 | obj 1155 | 1 |
+| `bronze_kiteshield` | obj 1189 and dbrow 65802 | obj 1189 | 1 |
+| `bronze_sq_shield` | obj 1173 and dbrow 65810 | obj 1173 | 1 |
+| `herder_plaguesheep_1` | npc 3986 and dbrow 65584 | npc 3986 | 1 |
+| `herder_plaguesheep_2` | npc 3987 and dbrow 65585 | npc 3987 | 1 |
+| `herder_plaguesheep_3` | npc 3988 and dbrow 65586 | npc 3988 | 1 |
+| `herder_plaguesheep_4` | npc 3989 and dbrow 65587 | npc 3989 | 1 |
+| `hitpoints` | param 3009 and stat 3 | param 3009 | 1 |
+| `nails` | obj 1539 and dbrow 65847 | obj 1539 | 1 |
+| `npc_colossi_finalboss_01_death` | seq 10888 and spotanim 2680 | seq 10888 | 1 |
+| `npc_colossi_javelin_01_artillery_fire` | seq 10899 and spotanim 2676 | seq 10899 | 1 |
+| `npc_colossi_javelin_01_spearhead` | seq 10896 and spotanim 2673 | seq 10896 | 1 |
+| `npc_colossi_shockwave_01_clapattack` | seq 10903 and spotanim 2679 | seq 10903 | 1 |
+| `poh_costumes` | inv 637 and 3_interfaces 675 | inv 637 | 1 |
+| `rune_kiteshield` | obj 1201 and dbrow 65854 | obj 1201 | 1 |
+| `sailing_crew` | 3_interfaces 938 and dbtable 173 and category 2376 | 3_interfaces 938 | 1 |
+| `tfa_chests` | inv 1029 and 3_interfaces 973 | inv 1029 | 1 |
+| `toa_chests` | inv 811 and 3_interfaces 771 | inv 811 | 1 |
+| `tob_chests` | inv 612 and 3_interfaces 23 | inv 612 | 1 |
+| `trail_clue_master` | obj 19835 and category 8220 | obj 19835 | 1 |
+| `vfx_npc_yama_magic_fire_spotanim01` | seq 12098 and spotanim 3246 | seq 12098 | 1 |
+| `vfx_npc_yama_magic_shadow_spotanim01` | seq 12095 and spotanim 3243 | seq 12095 | 1 |
+| `vfx_player_yama_magic_fire_impact01` | seq 12099 and spotanim 3247 | seq 12099 | 1 |
+| `vfx_player_yama_magic_fire_impact_end` | seq 12100 and spotanim 3248 | seq 12100 | 1 |
+| `vfx_player_yama_magic_shadow_impact01` | seq 12096 and spotanim 3244 | seq 12096 | 1 |
+| `vfx_player_yama_magic_shadow_impact_end` | seq 12097 and spotanim 3245 | seq 12097 | 1 |
+| `vfx_yama_flaming_rock_impact_01` | seq 12106 and spotanim 3255 | seq 12106 | 1 |
+| `vfx_yama_flaming_rock_projectile_01` | seq 12105 and spotanim 3254 | seq 12105 | 1 |
+| `vfx_yama_flaming_rock_spotanim_01` | seq 12104 and spotanim 3253 | seq 12104 | 1 |
+| `vfx_yama_meteor_projectile_01` | seq 12114 and spotanim 3271 | seq 12114 | 1 |
+| `vfx_yama_meteor_spotanim01` | seq 12113 and spotanim 3270 | seq 12113 | 1 |
+| `vfx_yama_shadow_root_impact_01` | seq 12112 and spotanim 3261 | seq 12112 | 1 |
+| `vfx_yama_shadow_root_projectile_01` | seq 12111 and spotanim 3260 | seq 12111 | 1 |
+| `vfx_yama_shadow_root_spotanim_01` | seq 12110 and spotanim 3259 | seq 12110 | 1 |
+| `vfx_yama_shadow_spike_projectile_01` | seq 12108 and spotanim 3257 | seq 12108 | 1 |
+| `vfx_yama_shadow_spike_spotanim_01` | seq 12107 and spotanim 3256 | seq 12107 | 1 |
+| `vial_empty` | obj 229 and 4_soundeffects 2610 | obj 229 | 1 |
+
 ### Where the osrs243 tree drifts today
 
 Measured on the client cache `torirspack build` writes from the osrs243
@@ -2070,3 +2164,14 @@ Each phase builds, passes its tests and can be deployed on its own. Phases
   uncompressed).
 - Whether the client revconfig should move into the content tree with the
   other two.
+- The server cache's master index CRC is not a property of the sources. Its
+  `inputs` group holds each input file's modification time, and sscompile's
+  `pack.manifest` (stored byte for byte) holds a generation counter that goes
+  up on every full compile. So two builds of one commit have different server
+  CRCs: seen on 2026-12-11, when a rebuilt compiler moved the osrs243 server
+  CRC while `script.dat`, `script.idx` and every blob stayed byte-identical.
+  Nothing reads that CRC to agree on anything (login compares the pack
+  revconfig's name and the client CRCs), and a server cache is compared with
+  `torirspack compare-server`, `compare-scripts` and `compare-spawns`, never by
+  its CRC. To make it reproducible the times and the counter would move to a
+  file beside the cache, outside the indexed groups.

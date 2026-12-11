@@ -206,4 +206,17 @@ ContentRegister_ForPackFile(
     const struct ContentRegister* reg,
     const char* filename);
 
+/**
+ * Is `dir` a revision's own folder -- does it hold a `.revision` marker?
+ *
+ * `configs/osrs1/`, `server/scripts/osrs1/`, `pack/osrs1/`, ... hold one
+ * revision's files beside the tree's. Their names are that revision's and
+ * collide with the tree's (`configs/osrs1/groups.pack` says `5=inv`), so no
+ * walk of the tree enters one: a revision's pack names its folders as roots
+ * instead (docs/PACK_REVCONFIG.md, "Nothing inherits"). Every walker of the
+ * content tree asks this one function; the table of them is in that section.
+ */
+int
+ContentRegister_IsRevisionDir(const char* dir);
+
 #endif

@@ -67,17 +67,6 @@ ToriRSServer_PathIsDir(const char* path)
     return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
 }
 
-/* A revision's own folder holds `.revision` (`configs/osrs1/`,
- * `server/scripts/osrs1/`): its files are that revision's, not this tree's. */
-static int
-ToriRSServer_PathIsRevisionDir(const char* path)
-{
-    char marker[1100];
-    struct stat st;
-
-    snprintf(marker, sizeof(marker), "%s/.revision", path);
-    return stat(marker, &st) == 0;
-}
 
 /* ------------------------------------------------------------------ */
 /* Diagnostics                                                         */
@@ -3174,7 +3163,9 @@ walk_configs(
             snprintf(path, sizeof(path), "%s/%s", dir, entries[i]->d_name);
             if( ToriRSServer_PathIsDir(path) )
             {
-                if( !ToriRSServer_PathIsRevisionDir(path) )
+                /* Not a revision's own folder (`server/scripts/osrs1/`): its
+                 * constants are that revision's. */
+                if( !ContentRegister_IsRevisionDir(path) )
                     walk_configs(path, suffix, load);
             }
             else if( has_suffix(entries[i]->d_name, suffix) )

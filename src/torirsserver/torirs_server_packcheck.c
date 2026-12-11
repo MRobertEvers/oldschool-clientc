@@ -1,3 +1,4 @@
+#include "content/content_register.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "torirs_server_packcheck.h"
@@ -341,11 +342,10 @@ walk_new_sources(
              * `.revision`) is that revision's sources, compiled by its pack's
              * `--sources` list, never a source of this pack: counting it
              * printed thirteen "new" files on every boot of a 243 world. */
-            char marker[2600];
-            struct stat info;
+            char path[2600];
 
-            snprintf(marker, sizeof(marker), "%s/%s/.revision", check->content_dir, rel);
-            if( stat(marker, &info) != 0 )
+            snprintf(path, sizeof(path), "%s/%s", check->content_dir, rel);
+            if( !ContentRegister_IsRevisionDir(path) )
                 walk_new_sources(check, rel, excludes, exclude_count);
         }
         else if( is_script_source(entry->d_name) && !known(check, rel) )
