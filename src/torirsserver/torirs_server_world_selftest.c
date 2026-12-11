@@ -29985,6 +29985,114 @@ ToriRSServer_WorldSelftest(void)
     }
 
     /*
+     * A double door whose leaves keep the cache's own category.
+     *
+     * The Arceuus library's blue double doors (m25_58: left leaf
+     * `archeuus_door_double_left_blue` at 1653,3749 and right leaf
+     * `archeuus_door_double_right_blue` at 1653,3748, both wall_straight at
+     * angle 2) carry Jagex categories 908 and 909, which the server does not
+     * restate. Their side is the server-only `door_kind` param, read by
+     * `~loc_door_kind` when the clicked leaf looks for its partner, and their
+     * triggers are bound by name beside `_door_left_closed` / `_door_right_*`.
+     * Before 2026-12-11 the server overwrote 908/909 with door_left_closed /
+     * door_right_closed; this is the check that they still open and close as
+     * one door without it.
+     */
+    fprintf(stderr, "ToriRSServer selftest: a double door on the cache's own categories\n");
+    {
+        const int shut_l = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_left_blue");
+        const int shut_r = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_right_blue");
+        const int open_l = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_left_blue_open");
+        const int open_r = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "archeuus_door_double_right_blue_open");
+        const int left_closed = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_left_closed");
+
+        SELFTEST_CHECK(shut_l > 0 && shut_r > 0 && open_l > 0 && open_r > 0,
+                       "pack should name all four blue Arceuus leaves: %d/%d/%d/%d", shut_l, shut_r,
+                       open_l, open_r);
+        SELFTEST_CHECK(shut_l > 0 && ToriRSServer_LocCategory(shut_l) != left_closed,
+                       "the left leaf keeps the cache's category, not door_left_closed, got %d",
+                       shut_l > 0 ? ToriRSServer_LocCategory(shut_l) : -1);
+        selftest_park_player(srv, 1653, 3749);
+        if( shut_l > 0 && shut_r > 0 && open_l > 0 && open_r > 0 )
+        {
+            int slot_l = ToriRSServer_SceneFindLoc(1653, 3749, 0, shut_l);
+            int slot_r = ToriRSServer_SceneFindLoc(1653, 3748, 0, shut_r);
+
+            SELFTEST_CHECK(slot_l >= 0 && ToriRSServer_SceneLoc(slot_l)->loc_id == shut_l &&
+                               slot_r >= 0 && ToriRSServer_SceneLoc(slot_r)->loc_id == shut_r,
+                           "both blue leaves should be in the scene: %d/%d", slot_l, slot_r);
+            if( slot_l >= 0 && ToriRSServer_SceneLoc(slot_l)->loc_id == shut_l && slot_r >= 0 &&
+                ToriRSServer_SceneLoc(slot_r)->loc_id == shut_r )
+            {
+                /* SceneFindLoc falls back to any loc on the tile (the floor
+                 * decoration under a doorway), so the leaves are read by
+                 * their wall slot, as the castle door above does. */
+                const int shape = ToriRSServer_SceneLoc(slot_l)->shape;
+                uint8_t payload[8];
+                struct RsprotBuf tile_w;
+                int open_rx = -1;
+                int open_rz = -1;
+                int found_l = 0;
+
+                SELFTEST_CHECK(shape == 0, "the blue leaves are wall_straight, got shape %d", shape);
+                rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                wire_in_tile(&tile_w, 1653, 3749, shut_l);
+                selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
+                SELFTEST_CHECK(selftest_settle(srv, 40) >= 0, "the click on the left leaf should settle");
+                {
+                    struct ToriRSServerSceneLoc* was_l =
+                        ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3749, 0, shape));
+                    struct ToriRSServerSceneLoc* was_r =
+                        ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3748, 0, shape));
+
+                    SELFTEST_CHECK(!was_l || !was_l->active || was_l->loc_id != shut_l,
+                                   "opening takes the clicked leaf off its tile");
+                    SELFTEST_CHECK(!was_r || !was_r->active || was_r->loc_id != shut_r,
+                                   "and the partner found by door_kind off its tile too");
+                }
+                for( int dx = -1; dx <= 1; dx++ )
+                {
+                    for( int dz = -1; dz <= 1; dz++ )
+                    {
+                        struct ToriRSServerSceneLoc* l =
+                            ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653 + dx, 3749 + dz, 0, shape));
+                        struct ToriRSServerSceneLoc* r =
+                            ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653 + dx, 3748 + dz, 0, shape));
+
+                        if( l && l->active && l->loc_id == open_l )
+                            found_l = 1;
+                        if( r && r->active && r->loc_id == open_r )
+                        {
+                            open_rx = 1653 + dx;
+                            open_rz = 3748 + dz;
+                        }
+                    }
+                }
+                SELFTEST_CHECK(found_l && open_rx >= 0, "both leaves hang open beside the doorway: %d/%d",
+                               found_l, open_rx >= 0);
+                /* Closing from the leaf that was not clicked. */
+                if( open_rx >= 0 )
+                {
+                    struct ToriRSServerSceneLoc* back_l;
+                    struct ToriRSServerSceneLoc* back_r;
+
+                    rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
+                    wire_in_tile(&tile_w, open_rx, open_rz, open_r);
+                    selftest_handle(player, PKTOUT_NAME_OPLOC1, payload, (int)tile_w.wpos);
+                    SELFTEST_CHECK(selftest_settle(srv, 40) >= 0,
+                                   "the click on the open right leaf should settle");
+                    back_l = ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3749, 0, shape));
+                    back_r = ToriRSServer_SceneLoc(ToriRSServer_SceneFindLocExact(1653, 3748, 0, shape));
+                    SELFTEST_CHECK(back_l && back_l->active && back_l->loc_id == shut_l && back_r &&
+                                       back_r->active && back_r->loc_id == shut_r,
+                                   "closing puts both leaves back where the map has them");
+                }
+            }
+        }
+        selftest_park_player(srv, 3222, 3218);
+    }
+
+    /*
      * A door with NO second cache record, swinging anyway.
      *
      * `farming_shed_poordoor` is the Lumbridge Swamp priest's hut — Father
@@ -30030,9 +30138,23 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(hut_door > 0 && selfstage > 0,
                        "pack should name farming_shed_poordoor and door_selfstage: %d/%d",
                        hut_door, selfstage);
-        SELFTEST_CHECK(hut_door > 0 && ToriRSServer_LocCategory(hut_door) == selfstage,
-                       "doors_selfstage.loc should file the hut door under door_selfstage, got %d",
-                       hut_door > 0 ? ToriRSServer_LocCategory(hut_door) : -1);
+        /* The cache files the hut door under its own category (167, every
+         * kind of door), which the server does not restate: its leaf kind is
+         * the server-only `door_kind` param (doors_selfstage.loc), which the
+         * partner search reads (~loc_door_kind). */
+        {
+            const int door_kind = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_PARAM, "door_kind");
+            const struct ToriRSServerParamRow* kind =
+                hut_door > 0 && door_kind >= 0 ? ToriRSServer_LocParam(hut_door, door_kind) : NULL;
+
+            SELFTEST_CHECK(hut_door > 0 && ToriRSServer_LocCategory(hut_door) != selfstage,
+                           "the hut door keeps the cache's category, not door_selfstage, got %d",
+                           hut_door > 0 ? ToriRSServer_LocCategory(hut_door) : -1);
+            SELFTEST_CHECK(kind && kind->ival == selfstage,
+                           "doors_selfstage.loc should state the hut door's door_kind door_selfstage "
+                           "(%d), got %d",
+                           selfstage, kind ? kind->ival : -1);
+        }
 
         selftest_park_player(srv, shut_x, shut_z - 1);
         if( hut_door > 0 )
@@ -30374,9 +30496,13 @@ ToriRSServer_WorldSelftest(void)
          * one of the five that left, and it left on purpose — this number moved
          * because the content got more correct, not less. Update it with the
          * content; do not chase it back up. Cache records only: a minted copy
-         * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin. */
-        SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 231,
-                       "and 231 cache loc records share it, got %d",
+         * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin.
+         * 231 -> 206 on 2026-12-11: the 25 the cache files under a category
+         * of its own (664, 733, 1758, 2221) keep it, bound by name or by that
+         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The
+         * server agrees with the cache"). */
+        SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 206,
+                       "and 206 cache loc records share it, got %d",
                        climb_up > 0 ? selftest_cache_loc_category_members(climb_up) : -1);
 
         slot = ladder > 0 ? ToriRSServer_SceneFindLoc(3229, 3224, 0, ladder) : -1;
@@ -30496,10 +30622,11 @@ ToriRSServer_WorldSelftest(void)
                 player->level = 1;
             }
 
-            /* And the same ladder's other half. `laddertop` is filed under
-             * `climb_down_ladder` even though the cache states category 553 on
-             * it — 553 is not a name in pack/category.pack, and the importer
-             * refuses only over categories somebody has named. */
+            /* And the same ladder's other half. `laddertop` keeps the cache's
+             * category 553, which the server does not restate (it mixes
+             * ladders and other climbs, so 553 is not bound as a whole):
+             * ladders.rs2 binds `laddertop` by name beside
+             * `[oploc1,_climb_down_ladder]`. */
             {
                 const int top = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "laddertop");
                 const int climb_down =
@@ -30509,9 +30636,13 @@ ToriRSServer_WorldSelftest(void)
                 int down_anim = -1;
 
                 SELFTEST_CHECK(top > 0 && climb_down > 0 &&
-                                   ToriRSServer_LocCategory(top) == climb_down,
-                               "laddertop reads climb_down_ladder (%d), got %d", climb_down,
-                               top > 0 ? ToriRSServer_LocCategory(top) : -1);
+                                   ToriRSServer_LocCategory(top) != climb_down,
+                               "laddertop keeps the cache's category, not climb_down_ladder (%d), "
+                               "got %d",
+                               climb_down, top > 0 ? ToriRSServer_LocCategory(top) : -1);
+                SELFTEST_CHECK(!srv->scripts_ok ||
+                                   SSVM_ProviderGetByName(srv->scripts, "[oploc1,laddertop]") != NULL,
+                               "[oploc1,laddertop] should be bound by name");
                 if( top > 0 && ToriRSServer_SceneFindLoc(3229, 3224, 1, top) >= 0 )
                 {
                     rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
@@ -30852,9 +30983,13 @@ ToriRSServer_WorldSelftest(void)
          * Witchaven lever door, famcrest_doori2h1, which left doors.loc for the
          * quest's own [oploc1] (crest_witchaven.rs2; content d68478d1f, "Family
          * Crest from RSProx"). Cache records only: a minted copy (The
-         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
-        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 297,
-                       "and doors.loc states door_closed 297 times for cache records, got %d",
+         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin.
+         * 297 -> 204 on 2026-12-11: the 93 the cache files under a category
+         * of its own (167, 182, 206, 1760, ...) keep it, and are bound by name
+         * or by that category beside `_door_closed` (docs/PACK_REVCONFIG.md,
+         * "The server agrees with the cache"). */
+        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 204,
+                       "and doors.loc states door_closed 204 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));
         {
             int gate_main_closed =
@@ -30887,12 +31022,14 @@ ToriRSServer_WorldSelftest(void)
              * `--suggest-pairs` added 5 more door_closed pairs and moved one of
              * them (kr_seers) here as well: 290 + 5 - 2 = 293, 68 + 1 = 69. A leaf that lost
              * its side is a door that opens half way, which is what this whole
-             * rung exists to keep from happening silently. */
-            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_left_closed) == 69,
-                           "doubledoors.loc states door_left_closed 69 times, got %d",
+             * rung exists to keep from happening silently. 69 -> 60 and 58 on
+             * 2026-12-11: the leaves the cache files under a category of its
+             * own keep it and state their side as the `door_kind` param. */
+            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_left_closed) == 60,
+                           "doubledoors.loc states door_left_closed 60 times, got %d",
                            ToriRSServer_LocCategoryMembers(door_left_closed));
-            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_right_closed) == 69,
-                           "doubledoors.loc states door_right_closed 69 times, got %d",
+            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_right_closed) == 58,
+                           "doubledoors.loc states door_right_closed 58 times, got %d",
                            ToriRSServer_LocCategoryMembers(door_right_closed));
         }
 
@@ -31494,6 +31631,102 @@ ToriRSServer_WorldSelftest(void)
 
             SELFTEST_CHECK(door < 0 || door_op1,
                            "an unauthored op still comes from the cache record");
+        }
+        /*
+         * The cache's own `Hidden` is a hidden op to the server, with no
+         * server line restating it. The Lovakengj mine walls and the dwarf
+         * gold rocks state op3 as `Hidden` (capital H) in cache.osrs243; the
+         * mining loop resumes on op3, and before the scene read
+         * `hidden_actions` that worked only while rocks.loc restated
+         * `op3=hidden`, a client-read key that disagreed with the cache.
+         * Asked through the pack symbol, so a revision that drops the record
+         * skips rather than fails.
+         */
+        {
+            static const char* const k_cache_hidden[] = {
+                "lotr_mine_wall_iron_l", "lotr_mine_wall_depleted_single", "dwarf_gold_mine",
+            };
+            for( int i = 0; i < (int)(sizeof(k_cache_hidden) / sizeof(k_cache_hidden[0])); i++ )
+            {
+                int wall = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_cache_hidden[i]);
+                const char* op3 = wall >= 0 ? ToriRSServer_SceneLocOp(wall, 3) : NULL;
+
+                SELFTEST_CHECK(wall < 0 || (op3 && strcmp(op3, "hidden") == 0),
+                               "`%s`: the cache's `Hidden` op3 reads as `hidden`, got `%s`",
+                               k_cache_hidden[i], op3 ? op3 : "(none)");
+            }
+        }
+    }
+
+    fprintf(stderr, "ToriRSServer selftest: loc ops agree with the cache\n");
+    {
+        /*
+         * Where content had invented an op the cache does not state, the
+         * trigger now sits where the real game puts the interaction, and the
+         * server answers the op exactly as the client's menu shows it.
+         *
+         *   - the GWD ice bridge: the nameless bridge pieces have no op; the
+         *     cache's clickable is `godwars_bridge_clickzone`, "Climb-off";
+         *   - the Shade Catacombs altar has no op (wiki "Options: None"):
+         *     bleached bones are USED on it;
+         *   - the Revenant Caves' "Blocked opening" has no op: the exits are
+         *     the Climb-up stairs;
+         *   - Wintertodt's sprouting roots have no op3: picking loops on a
+         *     weak queue, not on a re-issued hidden op.
+         */
+        static const struct
+        {
+            const char* loc;
+            int op;
+            const char* want; /* NULL: the cache states no such op */
+        } k_ops[] = {
+            { "godwars_bridge_clickzone", 1, "Climb-off" },
+            { "godwars_icecave_bridge01", 1, NULL },
+            { "godwars_icecave_bridge_middle01", 1, NULL },
+            { "shade_lair_temple_altar", 1, NULL },
+            { "wild_cave_exit_mid", 1, NULL },
+            { "wint_herb_roots", 3, NULL },
+            { "fountain_of_rune_obelisk_desktop", 1, NULL },
+            { "pvpa_access_gate_l_open", 1, NULL },
+        };
+        static const struct
+        {
+            const char* name;
+            int present;
+        } k_triggers[] = {
+            { "[oploc1,godwars_bridge_clickzone]", 1 },
+            { "[oploc1,godwars_icecave_bridge01]", 0 },
+            { "[oplocu,shade_lair_temple_altar]", 1 },
+            { "[oploc1,shade_lair_temple_altar]", 0 },
+            { "[oploc1,wild_cave_exit_mid]", 0 },
+            { "[oploc1,wint_herb_roots]", 1 },
+            { "[oploc3,wint_herb_roots]", 0 },
+            { "[queue,wint_pick_herb]", 1 },
+            { "[oplocu,fountain_of_rune_obelisk_desktop]", 1 },
+            { "[oploc1,fountain_of_rune_obelisk_desktop]", 0 },
+        };
+
+        for( int i = 0; i < (int)(sizeof(k_ops) / sizeof(k_ops[0])); i++ )
+        {
+            int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
+            const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
+
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
+                                                     : op == NULL),
+                           "`%s` op%d should read as the cache states it (`%s`), got `%s`",
+                           k_ops[i].loc, k_ops[i].op, k_ops[i].want ? k_ops[i].want : "(none)",
+                           op ? op : "(none)");
+        }
+        if( srv->scripts_ok )
+        {
+            for( int i = 0; i < (int)(sizeof(k_triggers) / sizeof(k_triggers[0])); i++ )
+            {
+                int got = SSVM_ProviderGetByName(srv->scripts, k_triggers[i].name) != NULL;
+
+                SELFTEST_CHECK(got == k_triggers[i].present, "%s should be %s", k_triggers[i].name,
+                               k_triggers[i].present ? "bound" : "gone");
+            }
         }
     }
 
