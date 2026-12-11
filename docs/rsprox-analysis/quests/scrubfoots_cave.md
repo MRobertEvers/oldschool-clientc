@@ -150,7 +150,7 @@ ours sends nothing there. It looks like a music-area edge inside the course.
 
 | R | ours | verdict |
 |---|---|---|
-| `100goblin` 5 ([436] etc., 11 talks) and 35 ([1662], [1673]): player neu2 "Hey, I need your help. Wartface and Bentnoze have been cursed!", Goblin quiz1 "What that got to do with me?", player neu1 "I need to find a meal they'd both eat.", Goblin laugh1 "Me no chef, ask village cook instead." | gate 5 <= `%varb1867_100goblin` < 40 (constants in `goblin_village.constant`, not RFD's) | **fixed** (test) |
+| `100goblin` 5 ([436] etc., 11 talks) and 35 ([1662], [1673]): player neu2 "Hey, I need your help. Wartface and Bentnoze have been cursed!", Goblin quiz1 "What that got to do with me?", player neu1 "I need to find a meal they'd both eat.", Goblin laugh1 "Me no chef, ask village cook instead." | gate 5 <= `%varbit_100goblin` < 40 (constants in `goblin_village.constant`, not RFD's) | **fixed** (test) |
 | otherwise one of five (4403 [2682], [2693], [2702]: the new century x2, "Go away smelly human!" answered by the soldier beside him, 3 tiles off) | the five: 4403's pages and moods for the century and the smelly one; the wiki's for "I kill you human!", "What you doing here?", "Brown armour best!", and the attacks | 4403 rows matched by text; the rest UNVERIFIED |
 
 ## Ambience: the village duel (4402 [427..689])

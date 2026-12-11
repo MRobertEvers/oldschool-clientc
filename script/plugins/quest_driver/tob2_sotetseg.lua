@@ -1073,7 +1073,7 @@ QD.T2.rooms.sotetseg = {
     ids = function(opts)
         local ids = QD.raid._sote_ids()
         for k, v in pairs(QD.raid._tob_symbols("sotetseg_v2", {
-            { "hud", "varbit", "varb6448_tob_client_waveprogress_val" },
+            { "hud", "varbit", "varbit_tob_client_waveprogress_val" },
         })) do ids[k] = v end
         return ids
     end,

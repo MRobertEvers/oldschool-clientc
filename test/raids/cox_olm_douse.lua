@@ -36,8 +36,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 20000,
     setup = { "::maxstats", "::give bh_rune_pouch 1",
-        "::setvar varb29_rune_pouch_type_1 1", "::setvar varb1624_rune_pouch_quantity_1 50",
-        "::setvar varb1622_rune_pouch_type_2 2", "::setvar varb1625_rune_pouch_quantity_2 50",
-        "::setvar varb1623_rune_pouch_type_3 5", "::setvar varb1626_rune_pouch_quantity_3 50" },
+        "::setvar varbit_rune_pouch_type_1 1", "::setvar varbit_rune_pouch_quantity_1 50",
+        "::setvar varbit_rune_pouch_type_2 2", "::setvar varbit_rune_pouch_quantity_2 50",
+        "::setvar varbit_rune_pouch_type_3 5", "::setvar varbit_rune_pouch_quantity_3 50" },
     run = run,
 }

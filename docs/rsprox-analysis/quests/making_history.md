@@ -20,7 +20,7 @@ the hand-ins, the menus, the letters, the finish; King Lathas's `~makinghistory_
 dig, the chest, the journal and scroll reads), `makinghistory_frem.rs2` (Blanin, Dron),
 `makinghistory_museum.rs2`, `makinghistory_journal.rs2`, `configs/quest_makinghistory.constant`
 (every lead's values, the key's bands), `configs/quest_makinghistory.varp`
-(`varp9513_makinghistory_key_last`). Outside the quest: `areas/area_ardougne_east/scripts/
+(`varp_torirs_makinghistory_key_last`). Outside the quest: `areas/area_ardougne_east/scripts/
 king_lathas.rs2` (the menu hook, the Underground Pass "Good day"), `ardougne_east_shops.rs2`
 (Erin's greeting as one page), `quests/quest_ghostsahoy/scripts/ahoy_robes.rs2` (Sarah after
 Ghosts Ahoy), `quests/quest_olafsquest/scripts/olaf_family.rs2` (Volf Olafson to an
@@ -151,8 +151,8 @@ TELEPORTS: every one is a tablet (C+4), jewellery (C+3), the ectophial (C+3), th
 
 ## Stages (4463)
 
-Every write is a varbit on `varp604_makinghistory` (transmit=yes, perm), except the miniquest
-bit, on `varp3403_scorpcatcher_secondary` (transmit=yes).
+Every write is a varbit on `varp_makinghistory` (transmit=yes, perm), except the miniquest
+bit, on `varp_scorpcatcher_secondary` (transmit=yes).
 
 | tick | var | value | goes out with | ours |
 |---|---|---|---|---|
@@ -280,7 +280,7 @@ struck rows.
 | journal read | [953] seq 1350, the book | t176: 1350, the book | matched |
 | the warrior's fade | [1544] 948 out on the click, [1547] in, [1550] the page | t464 out, t467 in, t470 the page | matched |
 | the finish | [1837] out, [1840] objloc + in, [1843] the page, [1848] stage 4 + enchantedkey on its click | t593 out, t596 objloc + in, t599 the page, t603 stage + 3403 = 256 | matched |
-| the scroll's close | [1853] the close button: mainmodal and overlay_atmosphere closed on one tick | t608 the same (`varp9515_questscroll_close_fade`, `questscroll.rs2`) | fixed (ours closed the overlay on the completion click) |
+| the scroll's close | [1853] the close button: mainmodal and overlay_atmosphere closed on one tick | t608 the same (`varp_torirs_questscroll_close_fade`, `questscroll.rs2`) | fixed (ours closed the overlay on the completion click) |
 | the dig's other writes | [941] none | t168 none | fixed: every dig in the world ran `~barrows_ensure_tunnel` first and wrote `varp6664`/`varp6665` (never sent); the roll is now made on a Barrows mound's dig (`~barrows_enter_crypt`) |
 | quest varps | every write above | varp604 on the same clicks | matched |
 | the key's last reading | nothing on the wire | varp9513, transmit=no | matched |

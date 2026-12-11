@@ -23,7 +23,7 @@ sent), then read against the transcript.
 
 ## The varbit ladder
 
-`%varb12276_tobquest` moves in steps of two, written on the tick of the action
+`%varbit_tobquest` moves in steps of two, written on the tick of the action
 that earns it:
 
 | value | tick (1679) | event |
@@ -230,8 +230,8 @@ four ticks after the cast as recorded.
 
 Not re-run on the latest packs: the Theatre and the finish. They passed before
 (runs 16 and 17); on 2026-10-20 16:50 another session's in-progress rev-241
-migration rewrote the quest driver's var names (`varp6568_tob_active`,
-`varp6969_damagestyle`, ...), which a rev-239 run cannot resolve, and the
+migration rewrote the quest driver's var names (`varp_torirs_tob_active`,
+`varp_torirs_damagestyle`, ...), which a rev-239 run cannot resolve, and the
 Maiden's solver has failed on every run since, with any packs.
 
 ### Open

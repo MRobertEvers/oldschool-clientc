@@ -56,7 +56,7 @@ return {
     setup = { "::clearinv", "::childrenofthesun" },
     run = function(t)
         t.quest.bind({
-            varp = "varb9632_vmq1",
+            varp = "varbit_vmq1",
             constants = { not_started = 0, alina2 = 2, alina4 = 4, follow = 6, house = 8, tobyn = 10, mark = 12, report = 14, finish = 16, finish2 = 18, finish3 = 20, finish4 = 22, complete = 24 },
             display = "Children of the Sun",
             points = 1,
@@ -330,8 +330,8 @@ return {
         t.expect("quest.stage.finish", t.quest.expect_stage("finish"))
         local _, roof = t.world.tile()
         t.check("roof.tile", roof and roof.x == 3203 and roof.z == 3474, "on the roof at " .. tostring(roof and roof.x) .. "," .. tostring(roof and roof.z))
-        local _, g1 = t.var.varbit("varb9633_vmq1_guard_1")
-        local _, g5 = t.var.varbit("varb9637_vmq1_guard_5")
+        local _, g1 = t.var.varbit("varbit_vmq1_guard_1")
+        local _, g5 = t.var.varbit("varbit_vmq1_guard_5")
         t.check("guards.gone", g1 == 0 and g5 == 0, "guard 1 " .. tostring(g1) .. ", guard 5 " .. tostring(g5))
 
         t.ticklog.mark("leg.roof")
@@ -414,8 +414,8 @@ return {
         })
         t.ticks(4)
         t.quest.expect_complete()
-        local _, ft = t.var.varbit("varb9652_vmq2_first_travel")
-        t.check("firstTravel.armed", ft == 1, "varb9652_vmq2_first_travel = " .. tostring(ft))
+        local _, ft = t.var.varbit("varbit_vmq2_first_travel")
+        t.check("firstTravel.armed", ft == 1, "varbit_vmq2_first_travel = " .. tostring(ft))
         local sc, sd = t.scroll.close()
         t.check("scroll.close", sc == "ok", tostring(sd))
 
@@ -461,8 +461,8 @@ return {
         })
         local _, fortis = t.world.tile()
         t.check("regulus.fortis", fortis and fortis.x == 1700 and fortis.z == 3141, "landed at " .. tostring(fortis and fortis.x) .. "," .. tostring(fortis and fortis.z))
-        local _, ft4 = t.var.varbit("varb9652_vmq2_first_travel")
-        t.check("firstTravel.done", ft4 == 4, "varb9652_vmq2_first_travel = " .. tostring(ft4))
+        local _, ft4 = t.var.varbit("varbit_vmq2_first_travel")
+        t.check("firstTravel.done", ft4 == 4, "varbit_vmq2_first_travel = " .. tostring(ft4))
         t.ticks(2)
         t.exec("regulus.home", t.player.talk_to, "vmq2_quetzal_keeper_fortis")
         t.exec("regulus.home.chat", t.chat.play, {

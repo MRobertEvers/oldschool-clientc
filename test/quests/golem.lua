@@ -60,7 +60,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb346_golem_a",
+            varp = "varbit_golem_a",
             constants = {
                 not_started = 0, started = 1, repaired = 2, asked_curator = 3,
                 statuette_placed = 4, door_open = 5, seen_lair = 6, told_golem = 7, complete = 10,
@@ -112,7 +112,7 @@ return {
         t.exec("readLetter", t.player.inv_op, "golem_letter", 1)
         t.exec("readLetter.open", t.ui.await_open, "messagescroll", 5)
         t.exec("readLetter.row3", t.ui.expect_text, "messagescroll:messcroll3", "Dearest Varmen,", 5)
-        expect_var("readLetter.golem_b", "varb347_golem_b", 1)
+        expect_var("readLetter.golem_b", "varbit_golem_b", 1)
         t.ui.close_modal()
         t.check("readLetter.closed", t.ui.await_close("messagescroll", 5) == "ok", "messagescroll closed")
 
@@ -123,7 +123,7 @@ return {
 
         -- [386..388]: golem_seen_underground with the first descent.
         ruin_down("ruinDown1")
-        expect_var("ruinDown1.seen", "varb356_golem_seen_underground", 1)
+        expect_var("ruinDown1.seen", "varbit_golem_seen_underground", 1)
         -- [396..407]: B, A, C turned left at stage 0.
         t.exec("turnB", t.player.click_loc, "golem_statuetteb", 1)
         t.ticks(1)
@@ -131,9 +131,9 @@ return {
         t.ticks(1)
         t.exec("turnC", t.player.click_loc, "golem_statuettec", 1)
         t.ticks(1)
-        expect_var("turnA.left", "varb349_golem_statuettestatusa", 1)
-        expect_var("turnB.left", "varb350_golem_statuettestatusb", 1)
-        expect_var("turnC.left", "varb351_golem_statuettestatusc", 1)
+        expect_var("turnA.left", "varbit_golem_statuettestatusa", 1)
+        expect_var("turnB.left", "varbit_golem_statuettestatusb", 1)
+        expect_var("turnC.left", "varbit_golem_statuettestatusc", 1)
         -- [413..417]: the shut door.
         t.exec("shutDoor", t.player.click_loc, "golem_portal", 1, { at = { 2720, 4912, 0 } })
         t.expect("shutDoor.line", t.msg.expect("You can't find any way to open the door."))
@@ -171,7 +171,7 @@ return {
                     "npc:The demon is still wounded. You must open the portal so that I can strike the final blow and complete my task." }
             end
             t.exec("clay" .. i .. "-pages", t.chat.play, pages)
-            expect_var("clay" .. i .. ".count", "varb348_golem_clay", i)
+            expect_var("clay" .. i .. ".count", "varbit_golem_clay", i)
         end
         t.check("clay.used", count("softclay") == 0, "softclay " .. count("softclay"))
         t.check("quest.stage.repaired", t.quest.expect_stage("repaired"))
@@ -199,7 +199,7 @@ return {
             "npc:That was a great city as well, but the museum could only fund one excavation",
             "npc:If you're interested in his expedition, the notes he made are in the library in the Exam Centre.",
         })
-        expect_var("elissa.golem_b", "varb347_golem_b", 2)
+        expect_var("elissa.golem_b", "varbit_golem_b", 2)
 
         t.exec("goto-examCentre", t.player.goto_tile, 3356, 3344, 0)
         t.exec("examDoorIn", t.player.pass_door, { closed = "qip_digsite_poshdoor", open = "qip_digsite_poshdoor_open",
@@ -219,7 +219,7 @@ return {
         t.exec("readNotes", t.player.inv_op, "golem_notes", 1)
         t.exec("readNotes.open", t.ui.await_open, "book", 10)
         t.exec("readNotes.row1", t.ui.expect_text, "book:page_left_text_1", "Septober 19:", 5)
-        expect_var("readNotes.golem_b", "varb347_golem_b", 3)
+        expect_var("readNotes.golem_b", "varbit_golem_b", 3)
         t.ui.close_modal()
         t.check("readNotes.closed", t.ui.await_close("book", 5) == "ok", "book closed")
 
@@ -260,7 +260,7 @@ return {
         t.exec("openCase-box", t.chat.play, { "objbox:You open the cabinet and retrieve the statuette." })
         t.check("openCase.statuette", count("golem_statuette") == 1 and count("golem_statuettekey") == 1,
             "golem_statuette " .. count("golem_statuette") .. ", key " .. count("golem_statuettekey") .. " (the key stays, 4473 [1208])")
-        expect_var("openCase.retrieved", "varb355_golem_retrieved_statuette", 1)
+        expect_var("openCase.retrieved", "varbit_golem_retrieved_statuette", 1)
 
         -- === The door, the golem, the lair ([1247..1555]) ================
         to_eyrie("eyrie2", "necklace_of_passage_4")
@@ -269,11 +269,11 @@ return {
         t.check("alcove.found", alcove_result == "ok", "world.loc_near golem_statuetted -> " .. tostring(alcove_result))
         t.exec("placeStatuette", t.player.use_on, "golem_statuette", alcove)
         t.ticks(2)
-        expect_var("placeStatuette.d", "varb352_golem_statuettestatusd", 1)
+        expect_var("placeStatuette.d", "varbit_golem_statuettestatusd", 1)
         t.check("quest.stage.statuette_placed", t.quest.expect_stage("statuette_placed"))
         t.exec("turnD", t.player.click_loc, "golem_statuetted", 1)
         t.ticks(1)
-        expect_var("turnD.right", "varb352_golem_statuettestatusd", 2)
+        expect_var("turnD.right", "varbit_golem_statuettestatusd", 2)
         t.exec("turnC2", t.player.click_loc, "golem_statuettec", 1)
         t.expect("turnC2.door", t.msg.expect("The door grinds open."))
         t.check("quest.stage.door_open", t.quest.expect_stage("door_open"))
@@ -329,7 +329,7 @@ return {
         t.expect("programShut.line", t.msg.expect("You can't see a way to put the instructions in the golem's skull."))
         t.exec("insertKey", t.player.use_on, "golem_golemkey", golem())
         t.expect("insertKey.line", t.msg.expect("You insert the key and the golem's skull hinges open."))
-        expect_var("insertKey.open", "varb353_golem_head_open", 1)
+        expect_var("insertKey.open", "varbit_golem_head_open", 1)
         local skills_r, skills = t.skill.snapshot()
         t.step("skill.snapshot", skills_r == "ok" and "PASS" or "FAIL", "skill.snapshot -> " .. tostring(skills_r))
         t.exec("insertProgram", t.player.use_on, "golem_program", golem())
@@ -346,7 +346,7 @@ return {
         -- [1938]: the skull shuts by itself once the scroll is gone.
         t.ticks(12)
         t.expect("skullShuts", t.msg.expect("The golem's skull shuts automatically."))
-        expect_var("skullShuts.var", "varb353_golem_head_open", 0)
+        expect_var("skullShuts.var", "varbit_golem_head_open", 0)
         t.finish(0)
     end,
 }

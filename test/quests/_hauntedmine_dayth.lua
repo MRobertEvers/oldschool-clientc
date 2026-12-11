@@ -16,8 +16,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
     setup = {
-        "::setvar varp302_priestperil 60",
-        "::setvar varp382_hauntedmine 7",
+        "::setvar varp_priestperil 60",
+        "::setvar varp_hauntedmine 7",
         "::setlevel ranged 70",
         "::setlevel defence 70",
         "::setlevel hitpoints 99",
@@ -32,8 +32,8 @@ return {
     run = function(t)
         t.ticklog.start()
         local function stage(name, want)
-            local _, v = t.var.server("varp382_hauntedmine")
-            t.check(name, v == want, "varp382_hauntedmine " .. tostring(v) .. " want " .. tostring(want))
+            local _, v = t.var.server("varp_hauntedmine")
+            t.check(name, v == want, "varp_hauntedmine " .. tostring(v) .. " want " .. tostring(want))
         end
         -- the server's reading of the caller's Dayth (::hmq_dayth_state): nil when none, else
         -- { form = 1 Treus Dayth | 2 the ghost, hp, phase, x, z }.

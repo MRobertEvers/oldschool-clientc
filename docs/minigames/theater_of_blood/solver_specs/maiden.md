@@ -115,8 +115,8 @@ Her body changes type at 70/50/30% (M:498-521), so key on any of the four forms,
 | tob_arena_barrier | 2530314 | |
 
 **varbit** (configs/all.varbit)
-- `varb4116_prayer_protectfrommagic` (:24699)
-- `varb4070_spellbook` (:24423). Set to 1 for Ancients, as the test kit does.
+- `varbit_prayer_protectfrommagic` (:24699)
+- `varbit_spellbook` (:24423). Set to 1 for Ancients, as the test kit does.
 
 **obj**: see the kit in section 7.
 
@@ -294,7 +294,7 @@ See section 6.
 | Leak | crab death seq elemental_death on a crab inside the rectangle that was not killed by us; her `health_ratio` rising | `npcs()` | Tick of the leak. Count c yourself (no varp exposes `^tob_var_leaks`). |
 | Her HP / thresholds | npc headbar; boss HUD bar | `npcs()` `health_ratio/health_scale`; the type change to tob_maiden_70/50/30 | Each tick |
 | My HP / prayer / stats drain | stat | `skill("hitpoints")`, `skill("prayer")`, `skill("ranged")` | Each tick |
-| Prayer on | varbit | `varbit(symbol("varbit","varb4116_prayer_protectfrommagic"))` | Each tick |
+| Prayer on | varbit | `varbit(symbol("varbit","varbit_prayer_protectfrommagic"))` | Each tick |
 | Teammates | player info | `players()` server_x/z, pid | Each tick |
 | Messages | game message | `messages()` | "The fight begins…", "The Maiden calls for aid!" (M:572), the wave-end line |
 

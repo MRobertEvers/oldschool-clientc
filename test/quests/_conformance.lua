@@ -218,16 +218,16 @@ local TAB_AWAY_FROM_BACKPACK = "stats"
 -- -- is claimed by no script, so the world's honest answer to a held op on
 -- it is still the engine's "Nothing interesting happens."
 local SEAM_OBJ_SYMBOL = "mindrune"
-local VARP_SYMBOL = "varp281_tutorial"      -- the fixture pins it (perm scope)
+local VARP_SYMBOL = "varp_tutorial"      -- the fixture pins it (perm scope)
 local VARP_VALUE = 1000             -- "tutorial finished" (docs/WORKTREE_SETUP.md)
-local VARBIT_SYMBOL = "varb0_troll_freed_eadgar"
+local VARBIT_SYMBOL = "varbit_troll_freed_eadgar"
 -- A varp this content pack allocates ABOVE the id the client's varp array can
 -- address (pack/varp.alloc 6262 against an all.varp.compack topping out near
 -- 5704), so the server never transmits it and both client-side reads answer
 -- not_found for the whole run.  The seam row below is the only thing in this
 -- harness that can read it at all; if a later cache widens the client's table
 -- past 6262 that row says so in its own detail rather than passing quietly.
-local HIGH_ID_VARP = "varp6937_rovingelves_quest"
+local HIGH_ID_VARP = "varp_torirs_rovingelves_quest"
 -- Cook's Assistant, the one quest this content pack can be driven into every
 -- state of from a cheat: `::setvar cookquest ^cook_started` stages it,
 -- `::cookbmp_reward` completes it and puts the real reward scroll up, and its
@@ -236,7 +236,7 @@ local HIGH_ID_VARP = "varp6937_rovingelves_quest"
 -- ^cook_not_started 0, ^cook_started 1, ^cook_complete 2) written out, because
 -- quest.bind's `constants` table takes integers: there is no "constant" kind
 -- in DriveSymbolKind for a `^name` to resolve through.
-local QUEST_VARP = "varp29_cookquest"
+local QUEST_VARP = "varp_cookquest"
 local QUEST_NOT_STARTED = 0
 local QUEST_STARTED = 1
 local QUEST_COMPLETE = 2
@@ -3104,13 +3104,13 @@ return {
                 return "hollow", "bind answered ok but nothing was bound -- " .. describe(bound)
             end
             if not is_number(bound.qp_before) then
-                return "hollow", "bind answered ok but took no %varp101_qp reading to measure the "
+                return "hollow", "bind answered ok but took no %varp_qp reading to measure the "
                     .. "award against -- " .. describe(bound.qp_before)
                     .. " (" .. tostring(bound.qp_before_result) .. ")"
             end
             return names_reading(result, detail, "",
                 { "bound " .. QUEST_VARP .. " (", "qp_before=" .. tostring(bound.qp_before) },
-                "bind names what it bound and the %varp101_qp baseline it took")
+                "bind names what it bound and the %varp_qp baseline it took")
         end)
 
         step("quest.stage", function()
@@ -3951,7 +3951,7 @@ return {
         -- ---------------------------------------------- the prayer verbs
         --
         -- Graded on the VARBIT, not on the verb's word: the server keeps no
-        -- prayer mask, `~prayer_set` writes varb4118_prayer_protectfrommelee
+        -- prayer mask, `~prayer_set` writes varbit_prayer_protectfrommelee
         -- (skill_prayer/scripts/prayer.rs2) and that is what a protected hit
         -- reads (skill_combat/combat_stats.rs2 check_protect_prayer).  Protect
         -- from Melee needs Prayer 43 (prayers.dbrow), so the stage states it.
@@ -3965,7 +3965,7 @@ return {
             if not fn then return missing("prayer", "set") end
             local server = verb("var", "server")
             if not server then return missing("var", "server") end
-            local VARBIT = "varb4118_prayer_protectfrommelee"
+            local VARBIT = "varbit_prayer_protectfrommelee"
             local on_result, on_detail = fn("protectfrommelee", true)
             local on_text = "on -> " .. describe(on_detail)
             if on_result ~= "ok" then
@@ -4104,14 +4104,14 @@ return {
             local ticks = verb("ticks")
             if not ticks then return missing("ticks") end
             ticks(2)
-            local _, value = server("varb4118_prayer_protectfrommelee")
+            local _, value = server("varbit_prayer_protectfrommelee")
             if value ~= 0 then
                 return "hollow", "answered ok but varb4118 reads " .. describe(value) .. " -- " .. text
             end
             -- A tick that has passed is never pressed.
             local _, later = tick_fn()
             local late_result, late_detail, late_info = fn("protectfrommelee", true, later - 1)
-            local _, still = server("varb4118_prayer_protectfrommelee")
+            local _, still = server("varbit_prayer_protectfrommelee")
             if late_result ~= "timeout" or still ~= 0 or (late_info and late_info.issued ~= nil) then
                 return "hollow", "a passed tick answered " .. describe(late_result) .. " and left varb4118 "
                     .. describe(still) .. " -- " .. describe(late_detail)
@@ -4198,7 +4198,7 @@ return {
             local function reading()
                 settle(2)
                 local _, r = points_fn()
-                local cr, counter = server("varp6971_prayer_drain_counter")
+                local cr, counter = server("varp_torirs_prayer_drain_counter")
                 if type(r) ~= "table" or cr ~= "ok" or type(counter) ~= "number" then
                     return nil, "points " .. describe(r and r.level) .. ", counter " .. describe(cr) .. " " .. describe(counter)
                 end
@@ -4237,7 +4237,7 @@ return {
         -- block: an unprayed ball calls `~prayer_block_protection`
         -- (tob_sotetseg.rs2), which puts all three out and makes
         -- `[proc,prayer_can_use]` refuse every protection press while
-        -- `%varp7566_prayer_protect_blocked > map_clock` (prayer.rs2:108,
+        -- `%varp_torirs_prayer_protect_blocked > map_clock` (prayer.rs2:108,
         -- 137-141).  The plan's presses were refused by the server, and the
         -- reason was being cut off at 160 characters exactly where it sat
         -- ("the server said 'You ").  So the second half pins the refusal: a
@@ -4253,9 +4253,9 @@ return {
             if not server then return missing("var", "server") end
             if not tick_fn then return missing("tick") end
             local VARBIT = {
-                protectfrommissiles = "varb4117_prayer_protectfrommissiles",
-                protectfrommelee = "varb4118_prayer_protectfrommelee",
-                protectfrommagic = "varb4116_prayer_protectfrommagic",
+                protectfrommissiles = "varbit_prayer_protectfrommissiles",
+                protectfrommelee = "varbit_prayer_protectfrommelee",
+                protectfrommagic = "varbit_prayer_protectfrommagic",
             }
             local ORDER = { "protectfrommissiles", "protectfrommelee", "protectfrommagic" }
             local steps, lit_now = {}, nil
@@ -4289,13 +4289,13 @@ return {
             -- THE NEGATIVE CONTROL: the content's protection block.
             local cheat = verb("cheat")
             if not cheat then return missing("cheat") end
-            local cr = cheat("::setvar varp7566_prayer_protect_blocked 999999999", true)
+            local cr = cheat("::setvar varp_torirs_prayer_protect_blocked 999999999", true)
             if cr ~= "ok" then
                 return "no_subject", "the protection block could not be set: " .. describe(cr)
             end
             local blocked_result, blocked_detail = tog(function() set("protectfrommelee", true) end)
             local _, blocked_value = server(VARBIT.protectfrommelee)
-            cheat("::setvar varp7566_prayer_protect_blocked 0", true)
+            cheat("::setvar varp_torirs_prayer_protect_blocked 0", true)
             -- The reason is content's line (prayer.rs2 [proc,prayer_can_use],
             -- RSProx: "You've been injured and can't use that prayer!"), read
             -- off the chat: t.together's summary cuts each detail short.
@@ -6071,13 +6071,13 @@ return {
             if not emote then return missing("player", "emote") end
             if not goto_tile then return missing("player", "goto_tile") end
             if not server_var then return missing("var", "server") end
-            setup_cheat("::setvar varb76_misc_toldking 1")                         -- setup
-            setup_cheat("::setvar varb14607_misc_partner_multivar 1")                 -- setup: Brand
-            setup_cheat("::setvar varb73_misc_affection ^misc_affection_s1_step1") -- setup
+            setup_cheat("::setvar varbit_misc_toldking 1")                         -- setup
+            setup_cheat("::setvar varbit_misc_partner_multivar 1")                 -- setup: Brand
+            setup_cheat("::setvar varbit_misc_affection ^misc_affection_s1_step1") -- setup
             settle(3)
-            local before_result, before = server_var("varb73_misc_affection")
+            local before_result, before = server_var("varbit_misc_affection")
             if before_result ~= "ok" or before ~= 11 then
-                return "no_subject", "::setvar varb73_misc_affection ^misc_affection_s1_step1 left "
+                return "no_subject", "::setvar varbit_misc_affection ^misc_affection_s1_step1 left "
                     .. describe(before_result) .. " " .. describe(before) .. ", not 11"
             end
             local arrived, where = goto_tile(2502, 3852, 1)
@@ -6087,7 +6087,7 @@ return {
             end
             local clap_result, clap_detail = emote("clap")
             settle(2)
-            local after_result, after = server_var("varb73_misc_affection")
+            local after_result, after = server_var("varbit_misc_affection")
             local locked_result, locked_detail = emote(32)
             local unknown_result, unknown_detail = emote("no_such_emote")
             if clap_result ~= "ok" then
@@ -6414,7 +6414,7 @@ return {
             -- setup: the quest one stage short, a gold bar to show him.
             setup_cheat("::clearinv")
             setup_cheat("::complete quest_fishingcontest")
-            setup_cheat("::setvar varb299_dwarfrock_quest 50")
+            setup_cheat("::setvar varbit_dwarfrock_quest 50")
             setup_cheat("::give gold_bar 1")
             local bar_result, bar_detail = held("gold_bar", 1, 10)
             if bar_result ~= "ok" then
@@ -6428,7 +6428,7 @@ return {
             settle(3)
             -- setup: the stage write with the rock painted -- it re-spawns as
             -- a runtime loc, which is what the next write has to release.
-            setup_cheat("::setvar varb299_dwarfrock_quest 60")
+            setup_cheat("::setvar varbit_dwarfrock_quest 60")
             settle(3)
             -- setup: the backpack on screen before the arming.  The rows before
             -- this one leave another tab up (player.emote's), and use_on's own
@@ -6454,12 +6454,12 @@ return {
             if played ~= "ok" then
                 return played, "the exchange did not walk to its ~mesbox: " .. describe(played_detail)
             end
-            local flag, flag_detail = await_server("varb301_dwarfrock_gold_cannonball", 1, 5)
+            local flag, flag_detail = await_server("varbit_dwarfrock_gold_cannonball", 1, 5)
             if flag ~= "ok" then
                 return flag, "the ^chat_shock page and the ~mesbox were dismissed but "
-                    .. "%varb301_dwarfrock_gold_cannonball did not read 1 -- " .. describe(flag_detail)
+                    .. "%varbit_dwarfrock_gold_cannonball did not read 1 -- " .. describe(flag_detail)
             end
-            local ticked, tick_detail = await_server("varb299_dwarfrock_quest", 60, 3)
+            local ticked, tick_detail = await_server("varbit_dwarfrock_quest", 60, 3)
             if ticked ~= "ok" then
                 return ticked, "the clock after the dismissal: " .. describe(tick_detail)
             end
@@ -6757,7 +6757,7 @@ return {
             if not await_open then return missing("ui", "await_open") end
             -- setup: the quest at the assembly stage, the four fragments held.
             setup_cheat("::clearinv")
-            setup_cheat("::setvar varb299_dwarfrock_quest ^dwarfrock_assembling_schematics")
+            setup_cheat("::setvar varbit_dwarfrock_quest ^dwarfrock_assembling_schematics")
             setup_cheat("::give dwarf_rock_schematic1 1")
             setup_cheat("::give dwarf_rock_base_schematic 1")
             setup_cheat("::give dwarf_rock_schematic2 1")
@@ -6797,19 +6797,19 @@ return {
             local await_server = verb("var", "await_server")
             if not server then return missing("var", "server") end
             if not await_server then return missing("var", "await_server") end
-            setup_cheat("::setvar varp7827_twocats_lamp_pick 3")
+            setup_cheat("::setvar varp_torirs_twocats_lamp_pick 3")
             settle(2)
-            local result, value, source = server("varp7827_twocats_lamp_pick")
+            local result, value, source = server("varp_torirs_twocats_lamp_pick")
             if result ~= "ok" or value ~= 3 then
                 return (result == "ok") and "refused" or result,
                     "var.server(twocats_lamp_pick) after ::setvar 3 -> " .. describe(result) .. "/"
                     .. describe(value) .. " " .. describe(source)
             end
-            local awaited, await_detail = await_server("varp7827_twocats_lamp_pick", 3, 5)
+            local awaited, await_detail = await_server("varp_torirs_twocats_lamp_pick", 3, 5)
             if awaited ~= "ok" then
                 return awaited, "var.await_server(twocats_lamp_pick, 3): " .. describe(await_detail)
             end
-            local puzzle_result, puzzle_value, puzzle_source = server("varp7828_dwarfrock_puzzle_dx1")
+            local puzzle_result, puzzle_value, puzzle_source = server("varp_torirs_dwarfrock_puzzle_dx1")
             if puzzle_result ~= "ok" or type(puzzle_value) ~= "number" then
                 return (puzzle_result == "ok") and "hollow" or puzzle_result,
                     "var.server(dwarfrock_puzzle_dx1) -> " .. describe(puzzle_result) .. "/"
@@ -6823,7 +6823,7 @@ return {
         -- QD._var_server_varbit over api_drive.varbit_content; seam35).  A
         -- varbit is bits of a base varp, and the client holds only what the
         -- server SENT: chickenquest / chickenquest_things_done sit on
-        -- varp684_100_ogre, transmit=no (server_fields.generated.varp), so
+        -- varp_100_ogre, transmit=no (server_fields.generated.varp), so
         -- the client's record of them is a confident ok/0.  Found on Monkey
         -- Madness's mm_daero / mm_caranock (varp 372, leg 1, sonnet-b44;
         -- build/quest_gate/s35vb_before: 6 of 14 rows); the MM I port made
@@ -6838,30 +6838,30 @@ return {
             local await_server = verb("var", "await_server")
             if not server then return missing("var", "server") end
             if not await_server then return missing("var", "await_server") end
-            setup_cheat("::setvar varb1910_chickenquest 3")
-            setup_cheat("::setvar varb1911_chickenquest_things_done 2")
-            setup_cheat("::setvar varb34_horrorquest 2")
+            setup_cheat("::setvar varbit_chickenquest 3")
+            setup_cheat("::setvar varbit_chickenquest_things_done 2")
+            setup_cheat("::setvar varbit_horrorquest 2")
             settle(2)
-            local awaited, await_detail = await_server("varb1910_chickenquest", 3, 5)
+            local awaited, await_detail = await_server("varbit_chickenquest", 3, 5)
             if awaited ~= "ok" then
                 return awaited, "var.await_server(chickenquest, 3) after ::setvar: " .. describe(await_detail)
             end
-            local result, value, source = server("varb1911_chickenquest_things_done")
+            local result, value, source = server("varbit_chickenquest_things_done")
             if result ~= "ok" or value ~= 2
                 or not string.find(tostring(source), "server content copy", 1, true) then
                 return (result == "ok") and "refused" or result,
                     "var.server(chickenquest_things_done) after ::setvar 2 -> " .. describe(result) .. "/"
                     .. describe(value) .. " " .. describe(source)
             end
-            local control, control_value, control_source = server("varb34_horrorquest")
+            local control, control_value, control_source = server("varbit_horrorquest")
             if control ~= "ok" or control_value ~= 2 or control_source ~= "server" then
                 return (control == "ok") and "refused" or control,
                     "a transmitted varbit left the client-record channel: var.server(horrorquest) -> "
                     .. describe(control) .. "/" .. describe(control_value) .. " " .. describe(control_source)
             end
-            setup_cheat("::setvar varb1910_chickenquest 0")
-            setup_cheat("::setvar varb1911_chickenquest_things_done 0")
-            setup_cheat("::setvar varb34_horrorquest 0")
+            setup_cheat("::setvar varbit_chickenquest 0")
+            setup_cheat("::setvar varbit_chickenquest_things_done 0")
+            setup_cheat("::setvar varbit_horrorquest 0")
             return "ok", describe(await_detail) .. "; chickenquest_things_done=2 (" .. describe(source)
                 .. "); horrorquest=2 (" .. describe(control_source) .. ")"
         end)
@@ -7049,11 +7049,11 @@ return {
                 unequip(COMBAT_WEAPON)                         -- setup
             end
             setup_cheat("::setlevel sailing 20")               -- setup
-            setup_cheat("::setvar varb19258_sailing_boat_1_owned 1")     -- setup
-            setup_cheat("::setvar varb19259_sailing_boat_1_type 1")      -- setup: a skiff
-            setup_cheat("::setvar varb19260_sailing_boat_1_port 6")      -- setup: Catherby's dock_id
-            setup_cheat("::setvar varb18554_sailing_last_personal_boat_boarded 1") -- setup
-            setup_cheat("::setvar varb19279_sailing_boat_1_hotspot_6 1") -- setup: a cargo hold
+            setup_cheat("::setvar varbit_sailing_boat_1_owned 1")     -- setup
+            setup_cheat("::setvar varbit_sailing_boat_1_type 1")      -- setup: a skiff
+            setup_cheat("::setvar varbit_sailing_boat_1_port 6")      -- setup: Catherby's dock_id
+            setup_cheat("::setvar varbit_sailing_last_personal_boat_boarded 1") -- setup
+            setup_cheat("::setvar varbit_sailing_boat_1_hotspot_6 1") -- setup: a cargo hold
             -- Catherby's shore, not the pier: a ::goto onto the pier strands
             -- the player (the seam's own finding).
             setup_cheat("::goto 2803 3430 0")                  -- setup
@@ -7404,7 +7404,7 @@ return {
             setup_cheat("::setlevel construction 99")          -- setup
             setup_cheat("::setlevel sailing 99")               -- setup
             setup_cheat("::complete quest_pandemonium")        -- setup: Junior Jim's shipwright menu (sailing_tour.lua's own)
-            setup_cheat("::setvar varb19260_sailing_boat_1_port 1") -- setup: the Pandemonium's dock_id
+            setup_cheat("::setvar varbit_sailing_boat_1_port 1") -- setup: the Pandemonium's dock_id
             setup_cheat("::tele 0_47_46_52_37")                -- setup: beside Junior Jim's counter
             settle(3)
         end)
@@ -7438,7 +7438,7 @@ return {
             local result, detail = fn("sailing_boat_iron_keel_2x5", "Iron keel", "Keel")
             if result ~= "ok" then return result, describe(detail) end
             local gained, gain_detail = t.skill.expect_gain("construction", 200, before)
-            local _, keel = t.var.server("varb19266_sailing_boat_1_keel")
+            local _, keel = t.var.server("varbit_sailing_boat_1_keel")
             if gained ~= "ok" or keel ~= 1 then
                 return "hollow", describe(detail) .. "; construction " .. describe(gain_detail) .. ", keel varbit "
                     .. describe(keel) .. " (want 1)"
@@ -7453,7 +7453,7 @@ return {
             t.ticks(1)
             local result, detail = fn(0, "sailing_boat_facility_placeholder_2x5_0")
             if result ~= "ok" then return result, describe(detail) end
-            local _, hotspot = t.var.server("varb19524_sailing_boat_customisation_hotspot_id")
+            local _, hotspot = t.var.server("varbit_sailing_boat_customisation_hotspot_id")
             if hotspot ~= 0 or t.ui.await_open("sailing_customisation", 3) ~= "ok" then
                 return "hollow", describe(detail) .. " but the catalogue reads hotspot " .. describe(hotspot)
             end
@@ -7480,7 +7480,7 @@ return {
             local result, detail = fn("Wreck of the Salty Grouper", "sailing_charting_generic_rowboat_mudskipper_sound")
             if result ~= "ok" then return result, describe(detail) end
             local gained = t.skill.expect_gain("sailing", 35, before)
-            local _, logged = t.var.server("varb18582_sailing_charting_generic_rowboat_mudskipper_sound_complete")
+            local _, logged = t.var.server("varbit_sailing_charting_generic_rowboat_mudskipper_sound_complete")
             if gained ~= "ok" or logged ~= 1 then
                 return "hollow", describe(detail) .. "; sailing xp " .. describe(gained) .. ", the log's varbit " .. describe(logged)
             end
@@ -8995,7 +8995,7 @@ return {
         -- no page for the wildcard.
         stage(function()
             setup_cheat("::haunted")
-            setup_cheat("::setvar varp32_haunted 2")
+            setup_cheat("::setvar varp_haunted 2")
             setup_cheat("::give pressure_gauge")
             setup_cheat("::give oil_can")
             setup_cheat("::give rubber_tube")
@@ -9110,8 +9110,8 @@ return {
             setup_cheat("::ghostsahoy")
             setup_cheat("::give oak_longbow 1")
             setup_cheat("::give coins 100")
-            setup_cheat("::setvar varb217_ahoy_questvar 4")
-            setup_cheat("::setvar varb212_ahoy_subquest_bow 1")
+            setup_cheat("::setvar varbit_ahoy_questvar 4")
+            setup_cheat("::setvar varbit_ahoy_subquest_bow 1")
             settle(2)
         end)
         step("game.runedraw", function()
@@ -9148,7 +9148,7 @@ return {
             end
             settle(1)
             local _, coins_after = count("coins")
-            local bow_result, bow = read_server("varb212_ahoy_subquest_bow")
+            local bow_result, bow = read_server("varbit_ahoy_subquest_bow")
             local text = describe(game.text) .. "; varb212 " .. describe(bow_result) .. " "
                 .. describe(bow) .. ", coins " .. describe(coins_before) .. " -> " .. describe(coins_after)
                 .. "; " .. closed
@@ -9619,7 +9619,7 @@ return {
             setup_cheat("::give airrune 3")
             setup_cheat("::give earthrune 1")
             setup_cheat("::setlevel woodcutting 36")
-            setup_cheat("::setvar varp147_zanaris ^zanaris_spirit_defeated")
+            setup_cheat("::setvar varp_zanaris ^zanaris_spirit_defeated")
             setup_cheat("::goto 2862 9733 0")
             settle(3)
         end)
@@ -9660,7 +9660,7 @@ return {
             return "ok", text
         end)
         stage(function()
-            setup_cheat("::setvar varp147_zanaris 0")                   -- teardown
+            setup_cheat("::setvar varp_zanaris 0")                   -- teardown
             settle(1)
         end)
 
@@ -9746,7 +9746,7 @@ return {
         stage(function()
             setup_cheat("::goto 2957 3510 0")                   -- setup
             settle(2)
-            setup_cheat("::setvar varb13594_gobdip_grubfoot_vis ^gobdip_grubfoot_hidden")
+            setup_cheat("::setvar varbit_gobdip_grubfoot_vis ^gobdip_grubfoot_hidden")
             settle(3)
         end)
         seam("seam.talk_to_undrawn_multinpc", function()
@@ -9764,7 +9764,7 @@ return {
             return "ok", text
         end)
         stage(function()
-            setup_cheat("::setvar varb13594_gobdip_grubfoot_vis 0")       -- setup
+            setup_cheat("::setvar varbit_gobdip_grubfoot_vis 0")       -- setup
             settle(1)
         end)
 
@@ -10117,7 +10117,7 @@ return {
         -- (build/quest_gate/s33_cca_probe).  Temple of Ikov, Tourist Trap and
         -- Troll Stronghold had no arm at all, so Desert Treasure and Devious
         -- Minds staged them with ::setvar.  Graded per row on the progress var
-        -- reaching the quest's own complete constant AND %varp101_qp rising by the row's
+        -- reaching the quest's own complete constant AND %varp_qp rising by the row's
         -- quest:questpoints (the cheat pays it), from a var reset to 0 first so
         -- an earlier row's completion cannot pass it.  The vars go back to 0 after.
         -- parity3g added Underground Pass and Tree Gnome Village to the same row.
@@ -10125,11 +10125,11 @@ return {
         local function complete_arm_reading(cheat, read, arm)
             setup_cheat("::setvar " .. arm.var .. " 0")
             settle(1)
-            local _, qp_before = read("varp101_qp")
+            local _, qp_before = read("varp_qp")
             local cheat_result = cheat("::complete " .. arm.row)
             settle(2)
             local value_result, value = read(arm.var)
-            local _, qp_after = read("varp101_qp")
+            local _, qp_after = read("varp_qp")
             local reading = arm.row .. ": " .. arm.var .. "=" .. describe(value)
                 .. " (want " .. arm.complete .. "), qp " .. describe(qp_before) .. "->"
                 .. describe(qp_after) .. " (want +" .. arm.points .. "), cheat " .. describe(cheat_result)
@@ -10146,12 +10146,12 @@ return {
             if not cheat then return missing("cheat") end
             if not read then return missing("var", "server") end
             local arms = {
-                { row = "quest_wanted", var = "varb1051_wanted_main", complete = 11, points = 1 },
-                { row = "quest_touristtrap", var = "varp197_desertrescue", complete = 30, points = 2 },
-                { row = "quest_templeofikov", var = "varp26_ikov", complete = 80, points = 1 },
-                { row = "quest_trollstronghold", var = "varp317_troll_quest", complete = 50, points = 1 },
-                { row = "quest_undergroundpass", var = "varp161_upass", complete = 10, points = 5 },
-                { row = "quest_treegnomevillage", var = "varp111_treequest", complete = 9, points = 2 },
+                { row = "quest_wanted", var = "varbit_wanted_main", complete = 11, points = 1 },
+                { row = "quest_touristtrap", var = "varp_desertrescue", complete = 30, points = 2 },
+                { row = "quest_templeofikov", var = "varp_ikov", complete = 80, points = 1 },
+                { row = "quest_trollstronghold", var = "varp_troll_quest", complete = 50, points = 1 },
+                { row = "quest_undergroundpass", var = "varp_upass", complete = 10, points = 5 },
+                { row = "quest_treegnomevillage", var = "varp_treequest", complete = 9, points = 2 },
             }
             local parts = {}
             for _, arm in ipairs(arms) do
@@ -10163,7 +10163,7 @@ return {
             end
             -- ::complete's Ikov arm is the Armadyl ending (80), which
             -- ~ikov_lucien_sync maps to 3 (ikov_lucien_vis.rs2:38).
-            local _, visible = read("varb10753_ikov_lucien_vis")
+            local _, visible = read("varbit_ikov_lucien_vis")
             if visible ~= 3 then
                 return "refused", "ikov_lucien_vis=" .. describe(visible)
                     .. " after ::complete quest_templeofikov (the Armadyl ending's ~ikov_lucien_sync gives 3)"
@@ -10196,29 +10196,29 @@ return {
                 return landed and "ok" or "refused", reading
             end
         end
-        seam("seam.complete_cheat_arms.quest_bigchompybirdhunting", seam35_arm_row("quest_bigchompybirdhunting", "varp293_chompybird", 65, 2))
-        seam("seam.complete_cheat_arms.quest_eadgarsruse", seam35_arm_row("quest_eadgarsruse", "varp335_eadgar_quest", 110, 1))
-        seam("seam.complete_cheat_arms.quest_elementalworkshop1", seam35_arm_row("quest_elementalworkshop1", "varb2067_elemental_workshop_finished", 1, 1))
-        seam("seam.complete_cheat_arms.quest_familycrest", seam35_arm_row("quest_familycrest", "varp148_crestquest", 11, 1))
-        seam("seam.complete_cheat_arms.quest_fightarena", seam35_arm_row("quest_fightarena", "varp17_arenaquest", 14, 2))
-        seam("seam.complete_cheat_arms.quest_horrorfromthedeep", seam35_arm_row("quest_horrorfromthedeep", "varb34_horrorquest", 10, 2))
-        seam("seam.complete_cheat_arms.quest_insearchofthemyreque", seam35_arm_row("quest_insearchofthemyreque", "varp387_routequest", 105, 2))
-        seam("seam.complete_cheat_arms.quest_lostcity", seam35_arm_row("quest_lostcity", "varp147_zanaris", 6, 3))
-        seam("seam.complete_cheat_arms.quest_onesmallfavour", seam35_arm_row("quest_onesmallfavour", "varp416_onesmallfavour", 285, 2))
-        seam("seam.complete_cheat_arms.quest_regicide", seam35_arm_row("quest_regicide", "varp328_regicide_quest", 15, 3))
-        seam("seam.complete_cheat_arms.quest_scorpioncatcher", seam35_arm_row("quest_scorpioncatcher", "varp76_scorpcatcher", 6, 1))
-        seam("seam.complete_cheat_arms.quest_seaslug", seam35_arm_row("quest_seaslug", "varp159_seaslugquest", 12, 1))
-        seam("seam.complete_cheat_arms.quest_shadesofmortton", seam35_arm_row("quest_shadesofmortton", "varp339_morttonquest", 85, 3))
-        seam("seam.complete_cheat_arms.quest_shilovillage", seam35_arm_row("quest_shilovillage", "varp116_zombiequeen", 15, 2))
-        seam("seam.complete_cheat_arms.quest_tribaltotem", seam35_arm_row("quest_tribaltotem", "varp200_totemquest", 5, 1))
-        seam("seam.complete_cheat_arms.quest_witchshouse", seam35_arm_row("quest_witchshouse", "varp226_ballquest", 7, 4))
+        seam("seam.complete_cheat_arms.quest_bigchompybirdhunting", seam35_arm_row("quest_bigchompybirdhunting", "varp_chompybird", 65, 2))
+        seam("seam.complete_cheat_arms.quest_eadgarsruse", seam35_arm_row("quest_eadgarsruse", "varp_eadgar_quest", 110, 1))
+        seam("seam.complete_cheat_arms.quest_elementalworkshop1", seam35_arm_row("quest_elementalworkshop1", "varbit_elemental_workshop_finished", 1, 1))
+        seam("seam.complete_cheat_arms.quest_familycrest", seam35_arm_row("quest_familycrest", "varp_crestquest", 11, 1))
+        seam("seam.complete_cheat_arms.quest_fightarena", seam35_arm_row("quest_fightarena", "varp_arenaquest", 14, 2))
+        seam("seam.complete_cheat_arms.quest_horrorfromthedeep", seam35_arm_row("quest_horrorfromthedeep", "varbit_horrorquest", 10, 2))
+        seam("seam.complete_cheat_arms.quest_insearchofthemyreque", seam35_arm_row("quest_insearchofthemyreque", "varp_routequest", 105, 2))
+        seam("seam.complete_cheat_arms.quest_lostcity", seam35_arm_row("quest_lostcity", "varp_zanaris", 6, 3))
+        seam("seam.complete_cheat_arms.quest_onesmallfavour", seam35_arm_row("quest_onesmallfavour", "varp_onesmallfavour", 285, 2))
+        seam("seam.complete_cheat_arms.quest_regicide", seam35_arm_row("quest_regicide", "varp_regicide_quest", 15, 3))
+        seam("seam.complete_cheat_arms.quest_scorpioncatcher", seam35_arm_row("quest_scorpioncatcher", "varp_scorpcatcher", 6, 1))
+        seam("seam.complete_cheat_arms.quest_seaslug", seam35_arm_row("quest_seaslug", "varp_seaslugquest", 12, 1))
+        seam("seam.complete_cheat_arms.quest_shadesofmortton", seam35_arm_row("quest_shadesofmortton", "varp_morttonquest", 85, 3))
+        seam("seam.complete_cheat_arms.quest_shilovillage", seam35_arm_row("quest_shilovillage", "varp_zombiequeen", 15, 2))
+        seam("seam.complete_cheat_arms.quest_tribaltotem", seam35_arm_row("quest_tribaltotem", "varp_totemquest", 5, 1))
+        seam("seam.complete_cheat_arms.quest_witchshouse", seam35_arm_row("quest_witchshouse", "varp_ballquest", 7, 4))
         stage(function()
-            setup_cheat("::setvar varb1051_wanted_main 0")               -- teardown
-            setup_cheat("::setvar varp197_desertrescue 0")
-            setup_cheat("::setvar varp26_ikov 0")
-            setup_cheat("::setvar varp317_troll_quest 0")
-            setup_cheat("::setvar varp161_upass 0")
-            setup_cheat("::setvar varp111_treequest 0")
+            setup_cheat("::setvar varbit_wanted_main 0")               -- teardown
+            setup_cheat("::setvar varp_desertrescue 0")
+            setup_cheat("::setvar varp_ikov 0")
+            setup_cheat("::setvar varp_troll_quest 0")
+            setup_cheat("::setvar varp_upass 0")
+            setup_cheat("::setvar varp_treequest 0")
             for _, var in ipairs(seam35_vars) do
                 setup_cheat("::setvar " .. var .. " 0")
             end
@@ -10640,8 +10640,8 @@ return {
             local function counters()
                 local _, yellow = text("forget_puzzle1:yellow_counter")
                 local _, green = text("forget_puzzle1:green_counter")
-                local _, left = read("varb861_forget_num_left")
-                local _, right = read("varb862_forget_num_right")
+                local _, left = read("varbit_forget_num_left")
+                local _, right = read("varbit_forget_num_right")
                 return yellow, green, left, right
             end
             -- Out the way a player leaves: the hub cart's "Return to
@@ -10655,12 +10655,12 @@ return {
                     t.chat.play({ "choose:Yes." })
                     settle(4)
                 end
-                setup_cheat("::setvar varb842_forget_if1 0")
-                setup_cheat("::setvar varb861_forget_num_left 0")
-                setup_cheat("::setvar varb862_forget_num_right 0")
-                setup_cheat("::setvar varb825_forget_boarding_removed 0")
-                setup_cheat("::setvar varb837_forget_region_status 0")
-                setup_cheat("::setvar varb822_forget_quest 0")
+                setup_cheat("::setvar varbit_forget_if1 0")
+                setup_cheat("::setvar varbit_forget_num_left 0")
+                setup_cheat("::setvar varbit_forget_num_right 0")
+                setup_cheat("::setvar varbit_forget_boarding_removed 0")
+                setup_cheat("::setvar varbit_forget_region_status 0")
+                setup_cheat("::setvar varbit_forget_quest 0")
                 if type(home) == "table" then
                     goto_tile(home.x, home.z, home.level or 0)
                 end
@@ -10671,9 +10671,9 @@ return {
             -- its counters from the stones carried: so the boarding is off, the
             -- quest at ^forget_tunnels_first (forget_group() 1, forget_puzzle1),
             -- one stone of each colour held, and the cart ridden in.
-            setup_cheat("::setvar varb822_forget_quest ^forget_tunnels_first")
-            setup_cheat("::setvar varb825_forget_boarding_removed 1")
-            setup_cheat("::setvar varb842_forget_if1 0")
+            setup_cheat("::setvar varbit_forget_quest ^forget_tunnels_first")
+            setup_cheat("::setvar varbit_forget_boarding_removed 1")
+            setup_cheat("::setvar varbit_forget_if1 0")
             setup_cheat("::give turnleft_trackjunction_control_card 1")
             setup_cheat("::give turnright_trackjunction_control_card 1")
             local goto_result = goto_tile(2919, 10166, 0)
@@ -10683,7 +10683,7 @@ return {
             end
             local ride_result, ride_detail = click_loc("keldagrim_train_cart", 1, { at = { 2919, 10164, 0 } })
             local arrived = t.await({ level = function()
-                local _, status = read("varb837_forget_region_status")
+                local _, status = read("varbit_forget_region_status")
                 return status == 1 and t.chat.kind() == "player"
             end, note = "the ride into the hub" }, 60)
             if arrived ~= "ok" then
@@ -10715,7 +10715,7 @@ return {
                 invoke(switch, 1)
                 settle(1)
             end
-            local _, junction_after = read("varb842_forget_if1")
+            local _, junction_after = read("varbit_forget_if1")
             restore()
             if type(l1) ~= "number" or type(r1) ~= "number" then
                 return "refused", reading .. " -- the server varbits did not read"
@@ -10800,7 +10800,7 @@ return {
         local dayth_watch_slot = nil
         local function dayth_teardown()
             setup_cheat("::god 0")
-            setup_cheat("::setvar varp382_hauntedmine 0")
+            setup_cheat("::setvar varp_hauntedmine 0")
             setup_cheat("::clearinv")
             setup_cheat("::tele lumbridge")
             settle(2)
@@ -10815,7 +10815,7 @@ return {
             setup_cheat("::give magic_shortbow 1")
             setup_cheat("::give rune_arrow 400")
             -- The key raises him only at stage 7 or 8 (hauntedmine_dayth.rs2, RSProx index 4647 [5534]).
-            setup_cheat("::setvar varp382_hauntedmine 7")
+            setup_cheat("::setvar varp_hauntedmine 7")
             setup_cheat("::god 1")
             settle(2)
         end)
@@ -10852,7 +10852,7 @@ return {
             settle(5)
             play({ "player:What the... ?", "mesbox:You hear a disembodied voice laughing at you" })
             settle(14)
-            local _, risen_stage = server_var("varp382_hauntedmine")
+            local _, risen_stage = server_var("varp_hauntedmine")
             local rises = (risen_stage == 8) and "ok" or "absent"
             if rises ~= "ok" then
                 dayth_teardown()
@@ -10900,7 +10900,7 @@ return {
             -- a real arrow on 1 hitpoint (his death seq, stage 9): now the wait
             -- must answer ok.
             local result, detail = engaged(120, 10)
-            local _, stage_value = server("varp382_hauntedmine")
+            local _, stage_value = server("varp_hauntedmine")
             local text = "attack watched slot " .. describe(dayth_watch_slot) .. "; 120 ticks of the fight -> "
                 .. describe(result) .. " (hauntedmine=" .. describe(stage_value) .. ") " .. describe(detail)
             -- A fade or a glide graded as a kill is the defect: `ok` while the
@@ -10916,7 +10916,7 @@ return {
                 -- next arrow is the kill.
                 setup_cheat("::hmq_dayth_hp 1")
                 local final, final_detail = engaged(90, 10)
-                _, stage_value = server("varp382_hauntedmine")
+                _, stage_value = server("varp_hauntedmine")
                 text = text .. " | left on 1 hitpoint -> await_dead_engaged " .. describe(final) .. " "
                     .. describe(final_detail) .. " (hauntedmine=" .. describe(stage_value) .. ")"
                 dayth_teardown()
@@ -11903,15 +11903,15 @@ return {
             if not goto_tile then return missing("player", "goto_tile") end
             if not present then return missing("npc", "await_present") end
             if not server then return missing("var", "server") end
-            setup_cheat("::setvar varp161_upass 6")
+            setup_cheat("::setvar varp_upass 6")
             settle(2)
-            local _, stage_value = server("varp161_upass")
+            local _, stage_value = server("varp_upass")
             local goto_result, goto_detail = goto_tile(2150, 4546, 1)
             local seen, seen_detail = "not_run", nil
             if goto_result == "ok" then
                 seen, seen_detail = present("holthion", 40, 10)
             end
-            setup_cheat("::setvar varp161_upass 0")
+            setup_cheat("::setvar varp_upass 0")
             setup_cheat("::tele lumbridge")
             settle(2)
             local text = "upass=" .. describe(stage_value) .. "; goto 2150,4546,1 -> " .. describe(goto_result)
@@ -11956,9 +11956,9 @@ return {
             -- The Pick-Lock is a 1-in-3 roll every 7 ticks since the RSProx
             -- 4454 rebuild (losttribe_ham.rs2), which is not this row's
             -- subject: the unlocked trapdoor is stated, then Climb-down.
-            local pick_result, pick_detail = "stated", "::setvar varb235_ham_thief 1"
-            setup_cheat("::setvar varb235_ham_thief 1")
-            local unlocked = await("varb235_ham_thief", 1, 6)
+            local pick_result, pick_detail = "stated", "::setvar varbit_ham_thief 1"
+            setup_cheat("::setvar varbit_ham_thief 1")
+            local unlocked = await("varbit_ham_thief", 1, 6)
             local down_result, down_detail = click_loc("osf_trapdoor_open", 1)
             settle(4)
             local _, lair = tile()
@@ -11970,7 +11970,7 @@ return {
                 local _, after = tile()
                 surface = after
             end
-            setup_cheat("::setvar varb235_ham_thief 0")
+            setup_cheat("::setvar varbit_ham_thief 0")
             setup_cheat("::tele lumbridge")
             settle(2)
             local function at(where)
@@ -12016,10 +12016,10 @@ return {
             if not click_loc then return missing("player", "click_loc") end
             if not server then return missing("var", "server") end
             if not tile then return missing("world", "tile") end
-            setup_cheat("::setvar varp161_upass ^upass_complete")
-            setup_cheat("::setvar varp328_regicide_quest ^regicide_spoken_lathas")
+            setup_cheat("::setvar varp_upass ^upass_complete")
+            setup_cheat("::setvar varp_regicide_quest ^regicide_spoken_lathas")
             settle(2)
-            local _, regicide_value = server("varp328_regicide_quest")
+            local _, regicide_value = server("varp_regicide_quest")
             local goto_result, goto_detail = goto_tile(2145, 4648, 1)
             local enter_result, enter_detail = "not_run", nil
             local leave_result, leave_detail = "not_run", nil
@@ -12039,7 +12039,7 @@ return {
             -- The control: no Regicide progress, so the branch must not run.
             local control_result, control_detail = "not_run", nil
             local control_at = nil
-            setup_cheat("::setvar varp328_regicide_quest 0")
+            setup_cheat("::setvar varp_regicide_quest 0")
             settle(6)
             local control_goto = goto_tile(2145, 4648, 1)
             if control_goto == "ok" then
@@ -12048,7 +12048,7 @@ return {
                 local _, here = tile()
                 control_at = here
             end
-            setup_cheat("::setvar varp161_upass 0")
+            setup_cheat("::setvar varp_upass 0")
             setup_cheat("::tele lumbridge")
             settle(2)
             local function at(where)
@@ -12088,7 +12088,7 @@ return {
         -- press played the tune (seam1_flute_before: music_len stayed 0); the
         -- content now binds [if_button,...].  Graded on the tune's first note
         -- (D) pressed with op 0 putting its fingering, 63, in
-        -- varb1411_vc_note_current (RSProx index 4448 [1878]: the IF_BUTTON
+        -- varbit_vc_note_current (RSProx index 4448 [1878]: the IF_BUTTON
         -- and `vc_note_current` 0 -> 63 on one tick; the length is only
         -- written by Play).
         seam("seam.if1_button_unnumbered_trigger", function()
@@ -12111,12 +12111,12 @@ return {
             setup_cheat("::clearinv")
             setup_cheat("::give snake_flute 1")
             setup_cheat("::give ratcatchers_music 1")
-            setup_cheat("::setvar varb1404_ratcatch_var 100")
+            setup_cheat("::setvar varbit_ratcatch_var 100")
             settle(2)
             local function teardown()
                 key("escape")
-                setup_cheat("::setvar varb1411_vc_note_current 0")
-                setup_cheat("::setvar varb1404_ratcatch_var 0")
+                setup_cheat("::setvar varbit_vc_note_current 0")
+                setup_cheat("::setvar varbit_ratcatch_var 0")
                 setup_cheat("::clearinv")
                 setup_cheat("::tele lumbridge")
                 settle(2)
@@ -12134,9 +12134,9 @@ return {
             local landed = "not_run"
             if open_result == "ok" and widget_result == "ok" then
                 press_result = invoke(note, 0)
-                landed = await_server("varb1411_vc_note_current", 63, 6)
+                landed = await_server("varbit_vc_note_current", 63, 6)
             end
-            local _, length = server("varb1411_vc_note_current")
+            local _, length = server("varbit_vc_note_current")
             teardown()
             local text = "snake_flute op1 -> " .. describe(op_result) .. " " .. describe(op_detail)
                 .. "; flute open -> " .. describe(open_result) .. " " .. describe(open_detail)
@@ -12277,8 +12277,8 @@ return {
         -- mcannon was green only on an op-1 press no click makes and no piano
         -- key ever played (seam2_mcannon_before / seam2_piano_before).  Graded
         -- on the op-0 press landing: the hook selected
-        -- (varb2237_mcannonmulti_tool3 = 1) and the piano's first key
-        -- advancing varb3697_grim_pianotrack to 1.
+        -- (varbit_mcannonmulti_tool3 = 1) and the piano's first key
+        -- advancing varbit_grim_pianotrack to 1.
         seam("seam.if1_toolkit_and_piano_op0", function()
             local goto_tile = verb("player", "goto_tile")
             local by_symbol = verb("player", "by_symbol")
@@ -12302,15 +12302,15 @@ return {
             if not key then return missing("key") end
             setup_cheat("::clearinv")
             setup_cheat("::give mcannontoolkit 1")
-            setup_cheat("::setvar varp0_mcannon ^mcannon_tasked_with_fixing_cannon")
-            setup_cheat("::setvar varb3694_grim_dwarfquest 20")
+            setup_cheat("::setvar varp_mcannon ^mcannon_tasked_with_fixing_cannon")
+            setup_cheat("::setvar varbit_grim_dwarfquest 20")
             settle(2)
             local function teardown()
                 key("escape")
-                setup_cheat("::setvar varb2237_mcannonmulti_tool3 0")
-                setup_cheat("::setvar varp0_mcannon 0")
-                setup_cheat("::setvar varb3697_grim_pianotrack 0")
-                setup_cheat("::setvar varb3694_grim_dwarfquest 0")
+                setup_cheat("::setvar varbit_mcannonmulti_tool3 0")
+                setup_cheat("::setvar varp_mcannon 0")
+                setup_cheat("::setvar varbit_grim_pianotrack 0")
+                setup_cheat("::setvar varbit_grim_dwarfquest 0")
                 setup_cheat("::clearinv")
                 setup_cheat("::tele lumbridge")
                 settle(2)
@@ -12328,9 +12328,9 @@ return {
             local hook_landed = "not_run"
             if open_result == "ok" and hook_result == "ok" then
                 invoke(hook, 0)
-                hook_landed = await_server("varb2237_mcannonmulti_tool3", 1, 6)
+                hook_landed = await_server("varbit_mcannonmulti_tool3", 1, 6)
             end
-            local _, tool3 = server("varb2237_mcannonmulti_tool3")
+            local _, tool3 = server("varbit_mcannonmulti_tool3")
             key("escape")
             settle(2)
             local piano_goto = goto_tile(2903, 9874, 0)
@@ -12343,10 +12343,10 @@ return {
                 key_result, piano_key = widget("grim_piano:ue")
                 if piano_open == "ok" and key_result == "ok" then
                     invoke(piano_key, 0)
-                    key_landed = await_server("varb3697_grim_pianotrack", 1, 6)
+                    key_landed = await_server("varbit_grim_pianotrack", 1, 6)
                 end
             end
-            local _, track = server("varb3697_grim_pianotrack")
+            local _, track = server("varbit_grim_pianotrack")
             teardown()
             local text = "toolkit on cannon -> " .. describe(use_result) .. " " .. describe(use_detail)
                 .. "; mcannon_interface open -> " .. describe(open_result) .. "; mcannon_tool3 invoke(op 0) -> tool3 await "
@@ -12822,7 +12822,7 @@ return {
             if not server then return missing("var", "server") end
             if not await then return missing("inv", "await") end
             if not count then return missing("inv", "count") end
-            local state_var = "varb701_varbit_701"
+            local state_var = "varbit_701"
             setup_cheat("::clearinv")
             setup_cheat("::setlevel farming 30")
             setup_cheat("::give rake 1")
@@ -12860,8 +12860,8 @@ return {
                 -- the patch's multiloc reads while you stand in square
                 -- 0_46_52) and the patch's check-health flag.
                 setup_cheat("::setvar " .. state_var .. " 21")
-                setup_cheat("::setvar varb4771_farming_transmit_a 21")
-                setup_cheat("::setvar varp6495_farming_falador_tree_check 1")
+                setup_cheat("::setvar varbit_farming_transmit_a 21")
+                setup_cheat("::setvar varp_torirs_farming_falador_tree_check 1")
                 -- The grown willow's model is first asked for now; let it land
                 -- before the click hunts its triangles.
                 settle(10)
@@ -13630,7 +13630,7 @@ return {
             if not tile then return missing("world", "tile") end
             if not fn then return missing("player", "cross_gate") end
             local function leave(result, text)
-                setup_cheat("::setvar varp314_death_equiproom 0")
+                setup_cheat("::setvar varp_death_equiproom 0")
                 setup_cheat("::tele lumbridge")
                 settle(2)
                 return result, text
@@ -13642,7 +13642,7 @@ return {
                 end
                 return at, at.x .. "," .. at.z .. "," .. at.level
             end
-            setup_cheat("::setvar varp314_death_equiproom ^death_spoken_headservant")
+            setup_cheat("::setvar varp_death_equiproom ^death_spoken_headservant")
             setup_cheat("::goto 2906 3544 1")
             settle(3)
             local start, start_text = tile_text()
@@ -14234,8 +14234,8 @@ return {
         -- world.tile reads 2544,3112,1; down the ladder top with chat and no
         -- chat_optional is `refused` although the press landed.
         stage(function()
-            setup_cheat("::setvar varp212_itwatchtower ^itwatchtower_started")   -- setup
-            setup_cheat("::setvar varb3117_watchtower_guard 0")
+            setup_cheat("::setvar varp_itwatchtower ^itwatchtower_started")   -- setup
+            setup_cheat("::setvar varbit_watchtower_guard 0")
             setup_cheat("::goto 2544 3112 0")
             settle(3)
         end)
@@ -14247,8 +14247,8 @@ return {
             if not play then return missing("chat", "play") end
             if not fn then return missing("player", "climb") end
             local function leave(result, text)
-                setup_cheat("::setvar varp212_itwatchtower 0")
-                setup_cheat("::setvar varb3117_watchtower_guard 0")
+                setup_cheat("::setvar varp_itwatchtower 0")
+                setup_cheat("::setvar varbit_watchtower_guard 0")
                 setup_cheat("::tele lumbridge")
                 settle(2)
                 return result, text
@@ -14302,9 +14302,9 @@ return {
                     text .. " -- want ok with 'no page opened', the chat_optional reason and the landing")
             end
             -- The guard speaks on the FIRST climb after the start only
-            -- (varb3117_watchtower_guard, RSProx 4527 [3403] / [4053..4057]),
+            -- (varbit_watchtower_guard, RSProx 4527 [3403] / [4053..4057]),
             -- so his page is stated again for the second.
-            setup_cheat("::setvar varb3117_watchtower_guard 0")
+            setup_cheat("::setvar varbit_watchtower_guard 0")
             settle(1)
             local guarded = { chat = { "npc:It is the wizards' helping hand" } }
             for key, value in pairs(up) do
@@ -14630,16 +14630,16 @@ return {
         -- (b61-seam1): DBTable 44's unlock pair is (music VARIABLE 1-27, bit),
         -- and the engine's region-music table carried the variable as if it
         -- were a varp id, so walking into Draynor Village (square 48,50,
-        -- "Unknown Land" = variable 5 bit 5) OR'd bit 5 into %varp5_grail
+        -- "Unknown Land" = variable 5 bit 5) OR'd bit 5 into %varp_grail
         -- (spoken_crone 4 -> 36, the Grail whistle then went to the restored
-        -- realm).  music.varp: variable 5 is [varp24_musicmulti_5].  Walked,
+        -- realm).  music.varp: variable 5 is [varp_musicmulti_5].  Walked,
         -- not teleported: from square 49,50 over the open road west.
         stage(function()
             setup_cheat("::clearinv")                           -- setup
             setup_cheat("::goto 3150 3228 0")                   -- square 49,50 (Dream)
             settle(2)
-            setup_cheat("::setvar varp5_grail 4")               -- setup: spoken_crone
-            setup_cheat("::setvar varp24_musicmulti_5 0")       -- setup
+            setup_cheat("::setvar varp_grail 4")               -- setup: spoken_crone
+            setup_cheat("::setvar varp_musicmulti_5 0")       -- setup
             settle(2)
         end)
         seam("seam.region_music_unlock_writes_the_musicmulti_varp", function()
@@ -14647,20 +14647,20 @@ return {
             local server = verb("var", "server")
             if not walk_route then return missing("player", "walk_route") end
             if not server then return missing("var", "server") end
-            local _, grail_before = server("varp5_grail")
-            local _, music_before = server("varp24_musicmulti_5")
+            local _, grail_before = server("varp_grail")
+            local _, music_before = server("varp_musicmulti_5")
             if grail_before ~= 4 or music_before ~= 0 then
-                return "no_subject", "staging read varp5_grail=" .. tostring(grail_before)
-                    .. " varp24_musicmulti_5=" .. tostring(music_before) .. " (wanted 4 and 0)"
+                return "no_subject", "staging read varp_grail=" .. tostring(grail_before)
+                    .. " varp_musicmulti_5=" .. tostring(music_before) .. " (wanted 4 and 0)"
             end
             local walk_result, walk_detail = walk_route({ { 3141, 3228 }, { 3133, 3228 }, { 3125, 3228 } })
             settle(3)
-            local _, grail_after = server("varp5_grail")
-            local _, music_after = server("varp24_musicmulti_5")
+            local _, grail_after = server("varp_grail")
+            local _, music_after = server("varp_musicmulti_5")
             local text = "walk_route into square 48,50 -> " .. describe(walk_result) .. " "
-                .. tostring(walk_detail) .. " | varp5_grail 4 -> " .. tostring(grail_after)
-                .. ", varp24_musicmulti_5 0 -> " .. tostring(music_after)
-            setup_cheat("::setvar varp5_grail 0")
+                .. tostring(walk_detail) .. " | varp_grail 4 -> " .. tostring(grail_after)
+                .. ", varp_musicmulti_5 0 -> " .. tostring(music_after)
+            setup_cheat("::setvar varp_grail 0")
             setup_cheat("::tele lumbridge")
             settle(2)
             if walk_result ~= "ok" then
@@ -14679,7 +14679,7 @@ return {
         -- [ai_queue3,black_knight_titan] hands the death to queue_defeat_titan(npc_uid)
         -- (quest_grail/scripts/black_knight_titan.rs2). The engine must keep the
         -- titan until that queue has decided (LostCity: NpcOps.ts NPC_DEL is the
-        -- only removal). Without Excalibur: the message, %varp5_grail 4 -> 7 and
+        -- only removal). Without Excalibur: the message, %varp_grail 4 -> 7 and
         -- the SAME titan (pool slot) standing; with it: "Well done!".
         seam("seam.npc_death_waits_for_its_queue", function()
             local await_msg = verb("msg", "await")
@@ -14695,7 +14695,7 @@ return {
                 if drop then drop("excalibur") end
                 setup_cheat("::setlevel hitpoints 10")
                 setup_cheat("::setlevel attack 1")
-                setup_cheat("::setvar varp5_grail 0")
+                setup_cheat("::setvar varp_grail 0")
                 setup_cheat("::tele lumbridge")
                 settle(2)
                 return result, text
@@ -14711,7 +14711,7 @@ return {
             setup_cheat("::setlevel hitpoints 99")
             setup_cheat("::setlevel attack 99")
             setup_cheat("::give excalibur 1")
-            setup_cheat("::setvar varp5_grail 4")
+            setup_cheat("::setvar varp_grail 4")
             setup_cheat("::~tele 0_43_73_37_50")
             settle(3)
             local slot0, before = titan_slot()
@@ -14724,9 +14724,9 @@ return {
             setup_cheat("::kill black_knight_titan", false)
             local ar, ad = await_msg("Maybe you need something more to beat the titan?", 20)
             settle(3)
-            local vr, vd = read_var("varp5_grail")
+            local vr, vd = read_var("varp_grail")
             local slotA, after = titan_slot()
-            local text = "no Excalibur: msg " .. tostring(ar) .. "; varp5_grail " .. tostring(vr) .. " "
+            local text = "no Excalibur: msg " .. tostring(ar) .. "; varp_grail " .. tostring(vr) .. " "
                 .. tostring(vd) .. "; titan slot " .. tostring(slot0) .. " -> " .. after
             if ar ~= "ok" or vr ~= "ok" or tonumber(vd) ~= 7 or slotA ~= slot0 then
                 return leave("hollow", text .. " -- queue_defeat_titan must find the SAME titan, say so and "
@@ -14982,7 +14982,7 @@ return {
             -- fixture's 10 hitpoints died to it on the way out (conf_base12).
             t.cheat("::setlevel hitpoints 99")
             t.cheat("::give tzhaar_cape_fire 1")
-            t.cheat("::setvar varb5646_inferno_sacrificed_firecape 0")
+            t.cheat("::setvar varbit_inferno_sacrificed_firecape 0")
             t.ticks(2)
             go(2495, 5112, 0)
             local tr, td = talk("inferno_master")
@@ -14990,7 +14990,7 @@ return {
             local pr, pd = play({ "npc:the Inferno awaits", "choose:Sacrifice your fire cape." })
             if pr ~= "ok" then return pr, "the sacrifice choice -> " .. describe(pd) end
             t.ticks(2)
-            local _, v = t.var.server("varb5646_inferno_sacrificed_firecape")
+            local _, v = t.var.server("varbit_inferno_sacrificed_firecape")
             local _, capes = t.inv.count("tzhaar_cape_fire")
             if v ~= 2 or capes ~= 0 then
                 return "hollow", "after the sacrifice varb5646 " .. describe(v) .. " fire capes " .. describe(capes) .. ", not 2 and 0"
@@ -15171,7 +15171,7 @@ return {
             local function reading()
                 settle(2)
                 local _, r = points_fn()
-                local cr, counter = server("varp6971_prayer_drain_counter")
+                local cr, counter = server("varp_torirs_prayer_drain_counter")
                 if type(r) ~= "table" or cr ~= "ok" or type(counter) ~= "number" then
                     return nil, "points " .. describe(r and r.level) .. ", counter " .. describe(cr) .. " " .. describe(counter)
                 end
@@ -15515,7 +15515,7 @@ return {
 --     (map square 57,50 = region 14642, "Welcome to the Theatre", song 556,
 --     DBTable 44 music:variable (18, 8)) sets bit 8 of varp 1681
 --     musicmulti_18 (clientscript 7305 torirs_music_varp_get.cs2: variable
---     18 -> %varp1681_musicmulti_18; [proc,music_unlock] music.rs2:134),
+--     18 -> %varp_musicmulti_18; [proc,music_unlock] music.rs2:134),
 --     says the unlock line once, and leaves varp 18 musicplay alone.  Before
 --     (shared binary): bit 8 of VARP 18 was written (musicplay read 256 at
 --     the lobby) and musicmulti_18 never changed.
@@ -15967,13 +15967,13 @@ return {
             -- Lumbridge first, so the lobby is a crossing whatever came before.
             local g1 = goto_tile(3222, 3218, 0)
             settle(2)
-            local _, multi0 = t.var.server("varp1681_musicmulti_18")
-            if type(multi0) ~= "number" then return "refused", "varp1681_musicmulti_18 unreadable" end
+            local _, multi0 = t.var.server("varp_musicmulti_18")
+            if type(multi0) ~= "number" then return "refused", "varp_musicmulti_18 unreadable" end
             if multi0 & BIT ~= 0 then
-                setup_cheat("::setvar varp1681_musicmulti_18 " .. (multi0 & ~BIT))
+                setup_cheat("::setvar varp_musicmulti_18 " .. (multi0 & ~BIT))
                 settle(2)
             end
-            local _, play0 = t.var.server("varp18_musicplay")
+            local _, play0 = t.var.server("varp_musicplay")
             local _, ring = t.msg.last(1)
             local msg_since = (ring and ring[1] and ring[1].serial) or 0
             t.ticklog.mark("seam.music_region_unlocks_its_musicmulti")
@@ -15981,8 +15981,8 @@ return {
             local since = marks[#marks].serial
             local g2 = goto_tile(3677, 3219, 0)
             settle(3)
-            local _, multi1 = t.var.server("varp1681_musicmulti_18")
-            local _, play1 = t.var.server("varp18_musicplay")
+            local _, multi1 = t.var.server("varp_musicmulti_18")
+            local _, play1 = t.var.server("varp_musicplay")
             local _, music = t.ticklog.rows({ kind = "music", since = since, source = "region" })
             local _, lines = t.msg.last(20)
             local unlocks = 0
@@ -16216,7 +16216,7 @@ return {
             local v = fn()
             if v ~= nil and math.type(v) ~= "integer" then return "hollow", describe(v) end
             if v ~= nil and v > 0 then return "hollow", "a fresh raider reads poisoned: " .. v end
-            return "ok", "varp102_poison reads " .. describe(v or 0)
+            return "ok", "varp_poison reads " .. describe(v or 0)
         end)
 
         step("raid.cox_cure", function()
@@ -17277,17 +17277,17 @@ return {
             if not now_tick then return missing("tick") end
             setup_cheat("::setlevel magic 99")
             setup_cheat("::setlevel hitpoints 99")
-            setup_cheat("::setvar varb4070_spellbook 1")
+            setup_cheat("::setvar varbit_spellbook 1")
             setup_cheat("::give water_rune 200")
             setup_cheat("::give chaos_rune 100")
             setup_cheat("::give death_rune 100")
             local entered, entered_detail = enter("tob", "nylocas", { mode = "entry" })
-            if entered ~= "ok" then setup_cheat("::setvar varb4070_spellbook 0") return entered, "tob nylocas entry -> " .. describe(entered_detail) end
+            if entered ~= "ok" then setup_cheat("::setvar varbit_spellbook 0") return entered, "tob nylocas entry -> " .. describe(entered_detail) end
             log_start()
             local function teardown()
                 setup_cheat("::god 0")
                 setup_cheat("::tobout")
-                setup_cheat("::setvar varb4070_spellbook 0")
+                setup_cheat("::setvar varbit_spellbook 0")
             end
             -- The raider is not this row's subject, and a cast that does not
             -- freeze sends it on to another chewer among the room's swings
@@ -17409,7 +17409,7 @@ return {
 --                  the share, a dry allocation draw; the chest contents against their rows.
 -- A raid test can read its ending with existing verbs:
 --   t.cheat("::tobrewards") then t.msg.last(..) lines "tobrewards raid ...", "tobrewards chest ...";
---   t.var.server("varp7501_tob_completions").
+--   t.var.server("varp_torirs_tob_completions").
 --
 -- Seam row (merged by the seam8 closer) (cheap: no raid, ~4 s). Place in _conformance.lua's PLAN after
 -- the last seam6/seam7 Theatre row (seam.nylocas_protect_blocks_wave_hit) if the closer wants the
@@ -17751,7 +17751,7 @@ return {
 --
 -- Measurement cheats, as in the seam7 raid rows: ::god keeps the idle raider alive;
 -- ::tobmate (a party member who is not a player) keeps a forced jail from reading as
--- a wipe; ::setvar varp7515_tob_died_in 1 sets bit 0, the spectator-cage flag
+-- a wipe; ::setvar varp_torirs_tob_died_in 1 sets bit 0, the spectator-cage flag
 -- ~tob_jailed reads (tob_spectate.rs2), while the raider stands where the flies reach
 -- him. Proved by build/seam_state/matthew-mbp-m4-raid-b1-seam8/bloat8/scratch_b8_conf.lua
 -- (runs b8_conf on the shared pack: row 1 ok; b8_conf_priv on the private root with
@@ -17770,7 +17770,7 @@ return {
             if not log_rows then return missing("ticklog", "rows") end
             if not tick then return missing("tick") end
             local function teardown()
-                setup_cheat("::setvar varp7515_tob_died_in 0")
+                setup_cheat("::setvar varp_torirs_tob_died_in 0")
                 setup_cheat("::god 0")
                 setup_cheat("::tobout")
             end
@@ -17855,7 +17855,7 @@ return {
                 settle(1)
             end
             local control = #(before or {})
-            setup_cheat("::setvar varp7515_tob_died_in 1")
+            setup_cheat("::setvar varp_torirs_tob_died_in 1")
             settle(1)
             local _, jailed_at = tick()
             settle(16)
@@ -19759,8 +19759,8 @@ return {
                 return v
             end
             local function hud()
-                return "6440=" .. vb("varb6440_tob_client_partystatus") .. " 6447=" .. vb("varb6447_tob_client_waveprogress_type")
-                    .. " 6448=" .. vb("varb6448_tob_client_waveprogress_val") .. " 6449=" .. vb("varb6449_tob_client_waveprogress_max")
+                return "6440=" .. vb("varbit_tob_client_partystatus") .. " 6447=" .. vb("varbit_tob_client_waveprogress_type")
+                    .. " 6448=" .. vb("varbit_tob_client_waveprogress_val") .. " 6449=" .. vb("varbit_tob_client_waveprogress_max")
             end
             local function newest(prefix)
                 local _, lines = last(40)
@@ -19960,7 +19960,7 @@ return {
             end
             setup_cheat("::clearinv")
             setup_cheat("::give coins 80000")
-            setup_cheat("::setvar varb15607_tobquest_stranger_vis 1")
+            setup_cheat("::setvar varbit_tobquest_stranger_vis 1")
             local gr, gd = goto_tile(3673, 3221, 0)
             if gr ~= "ok" then return gr, "goto the Stranger: " .. describe(gd) end
             settle(2)
@@ -20279,11 +20279,11 @@ return {
             end
             ticks(8)
             -- the cage: her P2 attacks with the jail bit set, then cleared
-            setup_cheat("::setvar varp7515_tob_died_in 1")
+            setup_cheat("::setvar varp_torirs_tob_died_in 1")
             local s_cage = newest_serial("seam.verzik caged")
             ticks(20)
             local caged = aimed_since(s_cage)
-            setup_cheat("::setvar varp7515_tob_died_in 0")
+            setup_cheat("::setvar varp_torirs_tob_died_in 0")
             local s_free = newest_serial("seam.verzik uncaged")
             ticks(20)
             local freed = aimed_since(s_free)
@@ -21808,7 +21808,7 @@ return {
         --
         -- A special attack is armed from the MINIMAP ORB and proved by the ENERGY IT SPENDS.
         -- Neither of the two readings an author reaches for first says it fired:
-        --  * varp301_sa_attack is cleared by the swing that fires it, so a 0 read after a press
+        --  * varp_sa_attack is cleared by the swing that fires it, so a 0 read after a press
         --    can hide a special that already fired (seam10 probe3, Bloat: the combat-tab button
         --    armed and fired inside one tick, 600 -> 100 energy, varp301 read 0 -> 0);
         --  * the first hitsplat after the press can be a PLAIN swing (seam10 probe2, Bloat: a 21
@@ -21839,7 +21839,7 @@ return {
             if er ~= "ok" then
                 return er, "equip dragon_warhammer: " .. describe(ed)
             end
-            local _, e0 = t.var.varp("varp300_sa_energy")
+            local _, e0 = t.var.varp("varp_sa_energy")
             if not is_number(e0) or e0 < 500 then
                 return "no_subject", "special energy " .. describe(e0) .. " of 1000, a warhammer special costs 500"
             end
@@ -21861,15 +21861,15 @@ return {
             end
             local ir, idetail = t.ui.invoke(wid, 1)
             t.ticks(1)
-            local _, armed = t.var.varp("varp301_sa_attack")
+            local _, armed = t.var.varp("varp_sa_attack")
             if armed ~= 1 then
                 return "refused", "the orb press answered " .. describe(ir) .. " " .. describe(idetail)
-                    .. " but varp301_sa_attack reads " .. describe(armed)
+                    .. " but varp_sa_attack reads " .. describe(armed)
             end
             local ar, ad = attack(NPC_SYMBOL, COMBAT_ATTACK_OP, 20)
             local spent_tick, waited = nil, 0
             while waited <= 12 do
-                local _, en = t.var.varp("varp300_sa_energy")
+                local _, en = t.var.varp("varp_sa_energy")
                 if is_number(en) and en <= e0 - 500 then
                     local _, tk = t.tick()
                     spent_tick = tk
@@ -21956,7 +21956,7 @@ return {
                 _, n1 = count("tob_bandages")
             end
             local a1, r1, m1 = lvl("attack"), lvl("ranged"), lvl("magic")
-            local _, st = varbit("varb25_stamina_active")
+            local _, st = varbit("varbit_stamina_active")
             local detail = "Heal " .. tostring(pressed) .. " " .. describe(press_detail) .. "; bandages " .. tostring(n0) .. " -> " .. tostring(n1)
                 .. "; attack " .. a0 .. " -> " .. a1 .. " (wiki 99 + floor(99*15/100)+4 = 117), ranged " .. r0 .. " -> " .. r1
                 .. " (99 + 13 = 112), magic " .. m0 .. " -> " .. m1 .. " (+4 = 103), stamina " .. tostring(st)
@@ -22491,8 +22491,8 @@ return {
             local entered, enter_detail = enter("tob", "bloat", { mode = "normal" })
             local before = state_line()
             -- The orb at the entrance, before any fight can hit it.
-            local _, slot = varbit("varb6441_tob_client_partyslot")
-            local _, p0 = varbit("varb6442_tob_client_p0")
+            local _, slot = varbit("varbit_tob_client_partyslot")
+            local _, p0 = varbit("varbit_tob_client_p0")
             -- ::tobgo starts Bloat on a raider standing in his room: seven
             -- unowned hits of 3..20 in seven ticks killed the run on the
             -- tick of the ::tobout below (conformance attempt 4, 2026-11-22,
@@ -22726,7 +22726,7 @@ return {
         -- keeps the arc proved on ordinary npcs. PLAN placement: after
         -- seam("seam.attack_exact_copy_on_one_tile") (it reuses that row's goblin and its
         -- teardown shape). Bring-alongs: ::fullscythe, ::wield scythe_of_vitur,
-        -- ::setvar varp172_option_nodef 1, ::god 1; put the character's weapon back after.
+        -- ::setvar varp_option_nodef 1, ::god 1; put the character's weapon back after.
         -- Proof run: build/quest_gate/s38arc_after2 (arc.multiway_three PASS).
         -- Merged by the seam38 closer HERE, not after seam.attack_exact_copy_on_one_tile:
         -- the row wields the scythe, and every row between there and here was authored
@@ -22735,7 +22735,7 @@ return {
             local GOB = "goblin_unarmed_melee_1"
             setup_cheat("::fullscythe")
             setup_cheat("::wield scythe_of_vitur")
-            setup_cheat("::setvar varp172_option_nodef 1")
+            setup_cheat("::setvar varp_option_nodef 1")
             local function teardown()
                 setup_cheat("::kill " .. GOB .. " 10")
                 setup_cheat("::kill " .. GOB .. " 10")
@@ -22838,7 +22838,7 @@ return {
         -- scythe seats swung "Chop", which this content makes stab
         -- (CONTENT_BUGS seam52).  The subject is the scythe ::maxmelee left worn
         -- in the row above.  Three asks: "Chop" must land on slot 1 and "Reap" on
-        -- slot 0, each read back from varp43_com_mode by the verb itself, and
+        -- slot 0, each read back from varp_com_mode by the verb itself, and
         -- "Rapid" (a bow's name, on none of the scythe's buttons) must answer
         -- no_style -- a verb that pressed a fixed slot, or answered ok on a name
         -- the screen does not show, is hollow.  Ends on Reap and the backpack tab.
@@ -23245,8 +23245,8 @@ return {
                 setup_cheat(line)                              -- setup: Yama's kit (it resets the character)
             end
             -- yama_kit.ini's own state: the spellbook's alternates, the chasm, the tile by the Voice.
-            setup_cheat("::setvar varp439_alternate_spells 3")
-            setup_cheat("::setvar varp4716_chasm_perm_transmit_1 2")
+            setup_cheat("::setvar varp_alternate_spells 3")
+            setup_cheat("::setvar varp_chasm_perm_transmit_1 2")
             setup_cheat("::goto 1442 10080 0")
             setup_cheat("::god 1")
             settle(4)

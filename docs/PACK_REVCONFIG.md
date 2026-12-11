@@ -1176,6 +1176,27 @@ re-reads the new directory.
    allocator, the hiscores quest-point name), and the cache-upgrade tool
    that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
+   *(Var names and lane maps: done. Name tables: not yet.)*
+   `tools/pack_names_migrate.py --content <tree> --cache <cache> --step all
+   --write` is the migration, idempotent, so it is re-run over content added
+   later; `tools/pack_names_compare_scripts.py` is its scripts gate. On the
+   osrs243 tree it renamed 29,773 vars (varp 6,273 Jagex and 1,953 ours,
+   varbit 19,943 and 7, varc 1,597; an unnamed Jagex var is `varp_<id>`),
+   229,446 references in 6,815 files, wrote 28,176 rename lines to
+   `port/renames.compack`, and made 22 map squares place their locs by name
+   (55,190 lines). Compiled scripts before and after: 56,223, 56,207
+   identical, 16 differing only where a string literal quotes a var name.
+   The tree-built client cache changes in the three gameval groups that hold
+   var names and nowhere else. 22 names sit on an id the cache holds whose
+   gameval does not give that name (older revisions' names, three of them
+   on ids Jagex has since renamed); they are classed as Jagex's unless
+   listed in `tools/pack_names_ours.txt`. Still to do: the name tables keep
+   their ids (`.alloc`, `.client`, `.server` and the allocator remain). Until
+   the packer's name tables cost memory by count instead of by highest id
+   (one id at `0x01000000` makes each of a table's six arrays 16 million
+   entries long, about 800 MB a table), unpinned server-only names take ids
+   just past each type's pinned high-water mark; the id policy is one
+   function, and it moves to the band when that storage lands.
 7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
    `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`

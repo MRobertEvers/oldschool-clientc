@@ -51,8 +51,14 @@ def varbits_of(varp):
         _VARBITS = {}
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "configs", "all.varbit")
         txt = open(root, errors="replace").read()
-        for m in re.finditer(r"^\[varb(\d+)_[^\]]*\]\nbasevar=varp(\d+)_\S*\nstartbit=(\d+)\nendbit=(\d+)", txt, re.M):
-            _VARBITS.setdefault(int(m.group(2)), []).append((int(m.group(1)), int(m.group(3)), int(m.group(4))))
+        import sys
+        sys.path.insert(0, os.path.join(os.path.dirname(root), "..", "..", "..", "tools"))
+        from var_ids import var_ids  # noqa: E402
+        ids = var_ids(os.path.dirname(os.path.dirname(root)))
+        for m in re.finditer(r"^\[(varbit_\w+)\]\nbasevar=(varp_\S+)\nstartbit=(\d+)\nendbit=(\d+)", txt, re.M):
+            vb, vp = ids.get(("varbit", m.group(1))), ids.get(("varp", m.group(2)))
+            if vb is not None and vp is not None:
+                _VARBITS.setdefault(vp, []).append((vb, int(m.group(3)), int(m.group(4))))
     return _VARBITS.get(varp, [])
 
 

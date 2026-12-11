@@ -730,9 +730,9 @@ local function yama_kit()
     end
     for _, line in ipairs({
         -- (both varps carry varbits, so the cheat takes the varbit's name)
-        "::setvar varb4070_spellbook 3",
-        "::setvar varb16284_chasm_voice_progress 2",
-        "::setvar varp9561_yama_contract_signed 1",
+        "::setvar varbit_spellbook 3",
+        "::setvar varbit_chasm_voice_progress 2",
+        "::setvar varp_torirs_yama_contract_signed 1",
         "::give viking_helmet_magic 1", "::wield viking_helmet_magic",
         "::give ma2_saradomin_cape 1", "::wield ma2_saradomin_cape",
         "::give occult_necklace 1", "::wield occult_necklace",
@@ -779,7 +779,7 @@ end
 -- Play plays the account as it is, and a character walking to the glyphs arrives after the
 -- special (2026-11-10, a Scripts-tab solo with run off took 69 and 63 and died in phase 1).
 local function ensure_run(t)
-    local sr, run_var = api_drive.symbol("varp", "varp173_option_run")
+    local sr, run_var = api_drive.symbol("varp", "varp_option_run")
     if sr ~= "ok" then return "ok", "no run varp" end
     local function on()
         local rr, v = api_drive.varp(run_var)

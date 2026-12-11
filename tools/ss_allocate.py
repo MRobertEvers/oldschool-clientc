@@ -611,9 +611,12 @@ DEFAULT_HEADER = (
 )
 
 
-# Namespaces whose names carry their kind and id; see
-# OSRS-Content/tools/var_prefix_names.py.
-VAR_PREFIX = {'varp': 'varp', 'varbit': 'varb', 'varc': 'varc'}
+# Namespaces whose names carry their kind (docs/PACK_REVCONFIG.md, "Names,
+# not ids, on disk"): `varp_<name>`, ours `varp_torirs_<name>`. A name holds
+# no id, so a new one is allocated exactly as its block spells it.
+VAR_PREFIX = {'varp': 'varp', 'varbit': 'varbit', 'varc': 'varc'}
+# The spelling a var had while names carried their id: refused for a new one.
+OLD_VAR_RE = re.compile(r'^(?:varp|varb|varc)\d+_(.+)$')
 
 
 def _is_link(path):
@@ -663,80 +666,6 @@ def own_text_files(tree):
             else:
                 found.append(sub)
     return sorted(found)
-
-
-def find_var_prefix_tool(tree):
-    """`var_prefix_names.py`, which lives beside the MAIN content tree.
-
-    `<tree>/../tools` is that for OSRS-Content/osrs-content. An editor lane's
-    tree is build/lanes/<name>/content, which has no tools beside it: there the
-    tool is this repository's (this file is <repo>/tools/ss_allocate.py). Before
-    this lookup a var declared without an id failed every RUN on a lane with
-    "can't open file ...lanes/<name>/tools/var_prefix_names.py".
-    """
-    beside = os.path.join(tree, os.pardir, 'tools', 'var_prefix_names.py')
-    if os.path.isfile(beside):
-        return os.path.normpath(beside), True
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ours = os.path.join(repo, 'OSRS-Content', 'tools', 'var_prefix_names.py')
-    if os.path.isfile(ours):
-        return ours, False
-    raise SystemExit(
-        'ss_allocate: a new var was given an id, but var_prefix_names.py (which '
-        f'respells its [name] block and every %name) is neither at {os.path.normpath(beside)} '
-        f'nor at {ours}')
-
-
-def respell_vars(tree):
-    """Give the vars just allocated their `varp<N>_` spelling in the sources.
-
-    For the main tree this runs `var_prefix_names.py --write`, as it always
-    has: the tool walks the tree it sits beside (its git-tracked files).
-
-    For any other tree -- an editor lane -- the tool is the repository's, and
-    run as a program it would rewrite the MAIN tree, which neither holds the new
-    var nor may be written from a lane's build. So its rules are borrowed
-    (`Rewriter`, pointed at `tree` for its id tables) and applied here, to the
-    tree's own files only (`own_text_files`), each written to a temporary and
-    renamed into place: nothing is ever written through a link.
-    """
-    tool, beside = find_var_prefix_tool(tree)
-    if beside:
-        subprocess.run([sys.executable, tool, '--write'], check=True)
-        return
-    import importlib.util
-    from pathlib import Path
-    spec = importlib.util.spec_from_file_location('var_prefix_names', tool)
-    names = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(names)
-    root = Path(os.path.abspath(tree))
-    names.ROOT = root
-    names.REPO = root.parent
-    rewriter = names.Rewriter()
-    files = refs = 0
-    for rel in own_text_files(str(root)):
-        path = root / rel
-        if path.suffix in names.SKIP_SUFFIXES or 'wiki' in path.parts:
-            continue
-        try:
-            # Bytes in, bytes out: the file's own line endings are kept.
-            text = path.read_bytes().decode('utf-8')
-        except (UnicodeDecodeError, OSError):
-            continue
-        # The tool reads `osrs-content/<rel>` (a `ported/<lane>` file resolves
-        # against that lane's tables first).
-        new, count = rewriter.rewrite(Path('osrs-content') / rel, text)
-        if not count or new == text:
-            continue
-        if path.suffix == '.cs2':
-            new = names.restamp(new)
-        temporary = path.with_name(path.name + '.tmp')
-        temporary.write_bytes(new.encode('utf-8'))
-        os.replace(temporary, path)
-        files += 1
-        refs += count
-        print(f'            respelled {count} name(s) in {rel}')
-    print(f'{refs} name(s) in {files} file(s) of {root}')
 
 
 def write_pack(path, ns, raw, fresh):
@@ -797,7 +726,6 @@ def main():
         )
     bases = register_bases()
     dirty = False
-    respell = False
     # A name that cannot be allocated is a failure in its own right, not a
     # pending change — so it fails the run with or without --check.
     failed = False
@@ -821,9 +749,6 @@ def main():
         # any layer holds the prefixed spelling.
         prefix = VAR_PREFIX.get(ns)
         known = set(mapping) | set(elsewhere)
-        if prefix:
-            known |= {m.group(1) for m in map(
-                re.compile(rf'^{prefix}\d+_(.+)$').match, known) if m}
         # Unknown means unknown to *every* layer, not just to ours.
         unknown = [n for n in sorted(declared) if n not in known]
 
@@ -863,48 +788,23 @@ def main():
             dirty = True
             held = {ident: name for name, ident in list(mapping.items()) +
                     list(elsewhere.items())}
-            prefixed_re = re.compile(rf'^{prefix}(\d+)_(.+)$') if prefix else None
-            base_of = {}
-            if prefix:
-                for name, ident in list(mapping.items()) + list(elsewhere.items()):
-                    m = prefixed_re.match(name)
-                    base_of[m.group(2) if m and int(m.group(1)) == ident else name] = name
+            for name in list(fresh):
+                # A var is spelled with its kind and, being ours, `torirs`
+                # (`varp_torirs_foo`); the name is the whole record of it, so
+                # this tool adopts it as written and never respells a source.
+                if not prefix:
+                    break
+                old = OLD_VAR_RE.match(name)
+                if old or not name.startswith(f'{prefix}_'):
+                    rest = old.group(1) if old else name
+                    print(f'{ns:9} ERROR: [{name}] is not a {ns} name; spell the block '
+                          f'[{prefix}_torirs_{rest}] (docs/PACK_REVCONFIG.md, "Names, not ids, on disk")')
+                    failed = True
+            if failed:
+                continue
             for name in fresh:
-                # A block that already spells a `varp<N>_` prefix.
-                #
-                # This used to prefix the whole name again — `[varp6883_x]`
-                # became `varp7344_varp6883_x` in the ledger and in the tree,
-                # and a hand fix back to `[varp7344_x]` matched nothing, so the
-                # next build allocated `varp7346_varp7344_x`: a fresh id and a
-                # deeper prefix on every build. var_prefix_names.py can only
-                # respell a block whose *base* name the ledger holds, so no
-                # silent respelling of a prefixed block converges. The rules:
-                # the id is free -> adopt it as written; anything else -> stop
-                # and say which spelling to use.
-                m = prefixed_re.match(name) if prefix else None
-                if m:
-                    ident, rest = int(m.group(1)), m.group(2)
-                    if rest in base_of:
-                        print(f'{ns:9} ERROR: [{name}] is `{rest}` with a guessed id; '
-                              f'the ledger already spells it [{base_of[rest]}]')
-                        failed = True
-                        continue
-                    if ident in held or ident < floor:
-                        owner = held.get(ident)
-                        print(f'{ns:9} ERROR: [{name}] states id {ident}, which '
-                              + (f'pack/{ns}.alloc gives to {owner}' if owner
-                                 else f'is below the server floor {floor}')
-                              + f'; spell the block [{rest}] and this tool numbers it')
-                        failed = True
-                        continue
-                    mapping[name] = ident
-                    held[ident] = name
-                    allocated.append((ident, name))
-                    continue
                 while base in held:
                     base += 1
-                if prefix:
-                    name = f'{prefix}{base}_{name}'
                 mapping[name] = base
                 held[base] = name
                 allocated.append((base, name))
@@ -926,13 +826,6 @@ def main():
 
         if fresh and not args.check:
             write_pack(path, ns, raw, allocated)
-            if prefix:
-                respell = True
-
-    if respell:
-        # The new ids are in the ledger; now the `[name]` blocks and every
-        # `%name` that declared them take the prefixed spelling.
-        respell_vars(args.tree)
     if failed:
         print('ss_allocate: a declared name cannot be given an id (see the ERROR '
               'lines above)', file=sys.stderr)

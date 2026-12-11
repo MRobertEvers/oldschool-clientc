@@ -142,7 +142,7 @@ return {
         "::setlevel attack 70", "::setlevel strength 70", "::setlevel defence 60", "::setlevel hitpoints 70", -- guide: melee weapon to fight the Slug Prince (level 62)
     },
     bind = {
-        varp = "varb2610_slug2_main",
+        varp = "varbit_slug2_main",
         constants = {
             not_started = 0, told_by_tiffy = 1, spoke_niall1 = 2, talked_one = 3,
             talked_two = 4, talked_three = 5, told_dungeon = 6, got_transcript = 7,
@@ -257,7 +257,7 @@ return {
             t.expect("scanWithComm.transcript", t.inv.expect_has("slug2_transcript", 1))
 
             local _, end_tile = t.world.tile()
-            local _, stage = t.var.server("varb2610_slug2_main")
+            local _, stage = t.var.server("varbit_slug2_main")
             t.check("leg.1.state", true, "tile=" .. tostring(end_tile and (end_tile.x .. "," .. end_tile.z .. "," .. end_tile.level))
                 .. " stage=" .. tostring(stage) .. " inv=" .. held_summary(t))
         end },
@@ -351,7 +351,7 @@ return {
             t.check("dropSwampPaste", drop_result == "ok", "drop swamppaste -> " .. tostring(drop_result) .. " (the paste is refused and useless; backpack room)")
 
             local _, end_tile = t.world.tile()
-            local _, stage = t.var.server("varb2610_slug2_main")
+            local _, stage = t.var.server("varbit_slug2_main")
             t.check("leg.2.end", true, "tile=" .. tostring(end_tile and (end_tile.x .. "," .. end_tile.z .. "," .. end_tile.level))
                 .. " stage=" .. tostring(stage) .. " inv=" .. held_summary(t))
         end },
@@ -400,7 +400,7 @@ return {
                 return value
             end
             local function solved()
-                return read("varb2611_slug2_fixed_page") == 1
+                return read("varbit_slug2_fixed_page") == 1
             end
             local function find_widget(name, sub)
                 for _ = 1, 15 do
@@ -455,7 +455,7 @@ return {
                 if not solved() then toggle_select(piece) end
             end
             t.ticks(3)
-            t.expect("solvePuzzle", t.var.expect("varb2611_slug2_fixed_page", 1))
+            t.expect("solvePuzzle", t.var.expect("varbit_slug2_fixed_page", 1))
             t.expect("solvePuzzle.page3", t.inv.expect_has("slug2_page3", 1))
             t.expect("quest.stage.fixed_page", t.quest.expect_stage("fixed_page"))
             t.chat.continue_()

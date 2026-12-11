@@ -46,9 +46,20 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
-CONTENT_ROOT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
-PACK_INTERFACES = os.path.join(CONTENT_ROOT, "pack", "3_interfaces.pack")
-INTERFACES_DIR = os.path.join(CONTENT_ROOT, "interfaces")
+CONTENT_ROOT = None
+PACK_INTERFACES = None
+INTERFACES_DIR = None
+
+
+def set_content(content):
+    """The content tree the packs are read from (--content)."""
+    global CONTENT_ROOT, PACK_INTERFACES, INTERFACES_DIR
+    CONTENT_ROOT = content
+    PACK_INTERFACES = os.path.join(CONTENT_ROOT, "pack", "3_interfaces.pack")
+    INTERFACES_DIR = os.path.join(CONTENT_ROOT, "interfaces")
+
+
+set_content(os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content"))
 
 # The lane is the content tree's revision: the makefile's OSRS_REV default, and
 # --rev for another. Set by set_rev() before anything reads them.
@@ -444,8 +455,11 @@ def main():
     )
     parser.add_argument("--rev", default=DEFAULT_REV,
                         help="the revconfig lane, the content tree's revision (default %(default)s)")
+    parser.add_argument("--content", default=CONTENT_ROOT,
+                        help="the content tree (default %(default)s)")
     args = parser.parse_args()
     set_rev(args.rev)
+    set_content(args.content)
 
     if args.write:
         try:

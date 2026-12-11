@@ -97,7 +97,7 @@ the dwarf.") are gone.
 | 1243 | varbit 2052, varp 11 | 0, 3 -> 4 | the click of "You hand over your catch.", carp -> trophy | same |
 | 1346 | varp 11, varbit 2051 | 5, 0 | the click of "Oh! It's even more shiny...", trophy gone, scroll | same; 2054 stays 1 on both sides |
 
-**The varbits were never sent.** All four sit on `varp12_garlicpipe`, which the
+**The varbits were never sent.** All four sit on `varp_garlicpipe`, which the
 generated block made `scope=temp, transmit=no` (the Tree Gnome Village trap): the
 client never saw the stranger's multinpc rung (2054 picks `sinister_stranger0/1`)
 and the fee and the garlic were lost at logout. Now `scope=perm, transmit=yes` in

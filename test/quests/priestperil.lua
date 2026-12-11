@@ -65,7 +65,7 @@ return {
 
     run = function(t)
         local r, d = t.quest.bind({
-            varp = "varp302_priestperil",
+            varp = "varp_priestperil",
             constants = {
                 not_started = 0, started = 1, agree_to_kill_dog = 2, killed_dog = 3,
                 return_to_drezel = 4, find_drezel_key = 5, unlocked_drezel = 6,
@@ -386,7 +386,7 @@ return {
             "npc:Now, run along.",
             "player:Well... okay then.",
         })
-        expect_varbit("roald2.varbit", "varb15612_priestperil_returned_to_roald", 1)
+        expect_varbit("roald2.varbit", "varbit_priestperil_returned_to_roald", 1)
         roald_out("reportRoald2")
 
         -- LEG 4: the Temple Guardian, in the player's own copy of the cellar
@@ -423,7 +423,7 @@ return {
             "npc:I think it's safe to say that you've done more than enough",
             "player:Okay... I guess I'd better go and let the King know.",
         })
-        expect_varbit("knock4.varbit", "varb15613_priestperil_returned_to_fake_drezel", 1)
+        expect_varbit("knock4.varbit", "varbit_priestperil_returned_to_fake_drezel", 1)
         knock("knock5")
         t.exec("knock5-again", t.chat.play, {
             "mesbox:You knock at the door...",
@@ -454,7 +454,7 @@ return {
             "player:Y-yes, your highness.",
         })
         t.exec("expect_stage-return_to_drezel", t.quest.expect_stage, "return_to_drezel")
-        expect_varbit("roald3.hunt", "varb15614_priestperilevilmonk_hunt", 1)
+        expect_varbit("roald3.hunt", "varbit_priestperilevilmonk_hunt", 1)
         roald_out("returnToKingRoald")
 
         -- LEG 7: through the doors (walk-through from stage 4) among monks that
@@ -483,7 +483,7 @@ return {
         end
         t.check("killLeader", leader_dead, "the hooded leader killed within six rounds")
         t.exec("leaderDrop.line", t.msg.expect, "Untradeable drop: Golden key")
-        expect_varbit("leaderDrop.varbit", "varb15615_priestperilevilmonk_dead", 1)
+        expect_varbit("leaderDrop.varbit", "varbit_priestperilevilmonk_dead", 1)
         t.exec("goldKeyDropped", t.player.click_obj, "pipkey_gold", 3)
         t.exec("goldKeyHeld", t.inv.await, "pipkey_gold", 1)
 
@@ -532,7 +532,7 @@ return {
             "npc:Good luck.",
         })
         t.exec("expect_stage-find_drezel_key", t.quest.expect_stage, "find_drezel_key")
-        expect_varbit("drezel.hunt", "varb15614_priestperilevilmonk_hunt", 2)
+        expect_varbit("drezel.hunt", "varbit_priestperilevilmonk_hunt", 2)
         talk_drezel("talkToDrezel2")
         t.exec("drezel-goldKey", t.chat.play, {
             "npc:How goes it, adventurer?",
@@ -609,7 +609,7 @@ return {
             "player:I'll do that right away.",
         })
         t.exec("expect_stage-unlocked_drezel", t.quest.expect_stage, "unlocked_drezel")
-        expect_varbit("unlock.hunt", "varb15614_priestperilevilmonk_hunt", 1)
+        expect_varbit("unlock.hunt", "varbit_priestperilevilmonk_hunt", 1)
         local iron_r, iron_n = t.inv.count("pipkey_iron")
         t.check("openDoor-keyUsed", iron_r == "ok" and iron_n == 0,
             "pipkey_iron in the pack after the unlock: " .. tostring(iron_n) .. " (" .. tostring(iron_r) .. "; want 0)")
@@ -686,7 +686,7 @@ return {
             "*",
             "npc:Thank you. I need 26 more.",
         })
-        t.exec("expect_stage-34", t.var.expect, "varp302_priestperil", 34)
+        t.exec("expect_stage-34", t.var.expect, "varp_priestperil", 34)
         local dn_r, dn_d = t.player.drop("cert_blankrune")
         t.check("dropNotes", dn_r == "ok", "t.player.drop(cert_blankrune) -> " .. tostring(dn_r) .. " " .. tostring(dn_d))
         t.exec("moreQuestion", t.player.talk_to, "priestperiltrappedmonk2", 1)
@@ -725,7 +725,7 @@ return {
             "npc:For now though, please take this dagger.",
         })
         t.quest.expect_complete()
-        expect_varbit("end.varbit", "varb15617_priestperil_ending_dialogue", 1)
+        expect_varbit("end.varbit", "varbit_priestperil_ending_dialogue", 1)
         local gain_result, gain_detail = t.skill.expect_gain("prayer", 1406, xp_before)
         t.check("reward.prayer_xp", gain_result, "prayer gain 1406 xp -> " .. tostring(gain_detail))
         t.exec("reward.dagger", t.inv.await, "dagger_wolfbane", 1, 5)

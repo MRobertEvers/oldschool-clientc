@@ -231,7 +231,7 @@ def check_content_contract() -> None:
         "~consume_food_taken(^eat_delay, $attack_delay, $combo);",
     ):
         require(CRAFT, needle, "crystal-paddlefish combo timing")
-    for gone in ("%varp7356_gauntlet_combo_tick = map_clock;", "%varp7357_gauntlet_eat_delay = add(map_clock"):
+    for gone in ("%varp_torirs_gauntlet_combo_tick = map_clock;", "%varp_torirs_gauntlet_eat_delay = add(map_clock"):
         assert gone not in CRAFT, f"crystal-paddlefish combo timing: the Gauntlet-only eat timer {gone} is back"
     for npc in DATA["npc_roster"]:
         require(GATHER, f"[ai_queue3,{npc}]", f"{npc} death handler")
@@ -295,31 +295,31 @@ def check_content_contract() -> None:
         require(prepare, denominator, "tertiary denominator")
     require(prepare, "if ($hm = 1) { $clue_rate = 19; } else { $clue_rate = 23; }", "Elite clue-rate reward")
     require(prepare, "inv_total(collection_transmit, gauntletpet)", "durable pet ownership")
-    require(prepare, "%varb8439_pet_insurance_gauntlet = 0", "insured pet ownership")
-    require(prepare, "%varb8441_pet_menagerie_gauntlet = 0", "menagerie pet ownership")
+    require(prepare, "%varbit_pet_insurance_gauntlet = 0", "insured pet ownership")
+    require(prepare, "%varbit_pet_menagerie_gauntlet = 0", "menagerie pet ownership")
     cape_owned = proc_body(REWARDS, "gauntlet_owns_cape")
     require(cape_owned, "inv_total(worn, gauntlet_crystalline_cape)", "worn cape ownership")
-    require(cape_owned, "%varp7373_gauntlet_cape_rack = 1", "cape-rack ownership")
+    require(cape_owned, "%varp_torirs_gauntlet_cape_rack = 1", "cape-rack ownership")
     require(prepare, "~gauntlet_owns_cape = false", "cape-rack ownership")
     require(INV_CONFIG, "[gauntlet_pending_reward]\nsize=12", "immutable pending rewards")
     deliver = proc_body(REWARDS, "gauntlet_deliver_reward")
     require(deliver, "oc_tradeable($item) = true", "untradeable reward retention")
     # c69dd8cb85 dropped an invented line; what keeps the rest is the varbit,
     # cleared only once the pending container is empty.
-    require(deliver, "if (~gauntlet_reward_is_empty = true) {\n    %varb9179_gauntlet_reward_available = 0;",
+    require(deliver, "if (~gauntlet_reward_is_empty = true) {\n    %varbit_gauntlet_reward_available = 0;",
             "pending reward continuation")
     require(deliver, "~gauntlet_pet_award", "automatic Youngllef follower award")
 
     ids = {int(value) for value in re.findall(r"~ca_task_complete\((\d+)\)", PROGRESS)}
     assert ids == set(DATA["combat_achievement_ids"]), f"CA ids drifted: {sorted(ids)}"
     for needle in (
-        "%varp7343_gauntlet_layout_seed = add(random(32767), 1);",
+        "%varp_torirs_gauntlet_layout_seed = add(random(32767), 1);",
         "def_int $handle = ~gauntlet_build_instance($template);",
         "inv_movetoslot(worn, gauntlet_holding_worn, $slot, $slot);",
         "inv_movetoslot(gauntlet_holding_worn, worn, $slot, $slot);",
         "midi_song(^gauntlet_music_track);", "midi_song(^gauntlet_lobby_music_leave);",
-        "%varp6934_summoning_pet_active = 1", "%varp7364_gauntlet_pet_active = 1", "npc_findowned = true",
-        "p_teleport(~gauntlet_room_coord(%varb9291_gauntlet_start, 6, 9));",
+        "%varp_torirs_summoning_pet_active = 1", "%varp_torirs_gauntlet_pet_active = 1", "npc_findowned = true",
+        "p_teleport(~gauntlet_room_coord(%varbit_gauntlet_start, 6, 9));",
         # The start room: one of the four boss neighbours (check_layout_seeds).
         "def_int $start = 17;", "if ($r = 1) $start = 23;",
         "else if ($r = 2) $start = 25;", "else if ($r = 3) $start = 31;",
@@ -330,17 +330,17 @@ def check_content_contract() -> None:
         "[proc,gauntlet_pet_spawn]", "[timer,gauntlet_pet_follow]",
         "[opheld5,gauntletpet]", "[opnpc4,gauntlet_pet]",
         "[opnpc3,gauntlet_pet]", "[opnpc1,gauntlet_pet]",
-        "%varp2354_total_completed_gauntlet_hm > 0", "%varb8439_pet_insurance_gauntlet = 1",
+        "%varp_total_completed_gauntlet_hm > 0", "%varbit_pet_insurance_gauntlet = 1",
     ):
         require(PROGRESS, needle, "Youngllef follower lifecycle")
     # The Gauntlet cape's own storage hook was retired in favor of the
     # cache-enum Costume Room; `%gauntlet_cape_rack` survives only as the
     # one-time migration flag Construction imports on cape-rack open.
-    require(PROGRESS, "%varp7373_gauntlet_cape_rack", "cape-rack migration flag retained")
+    require(PROGRESS, "%varp_torirs_gauntlet_cape_rack", "cape-rack migration flag retained")
     for needle in (
-        "[proc,poh_costume_open]", "%varp7373_gauntlet_cape_rack = 1",
+        "[proc,poh_costume_open]", "%varp_torirs_gauntlet_cape_rack = 1",
         "inv_add(poh_costumes, gauntlet_crystalline_cape, 1)",
-        "%varp7373_gauntlet_cape_rack = 0",
+        "%varp_torirs_gauntlet_cape_rack = 0",
     ):
         require(COSTUME_ROOM, needle, "Gauntlet cape costume-room migration")
     constants = (GAUNTLET / "configs" / "gauntlet.constant").read_text()
@@ -348,7 +348,7 @@ def check_content_contract() -> None:
     # The lines check_layout_seeds mirrors.
     for needle in (
         "[proc,gauntlet_room_template](int $room)(int, int, int)",
-        "def_int $h = add(multiply(%varp7343_gauntlet_layout_seed, 31), add(multiply($room, 977), multiply($salt, 131)));",
+        "def_int $h = add(multiply(%varp_torirs_gauntlet_layout_seed, 31), add(multiply($room, 977), multiply($salt, 131)));",
         "$h = modulo(add($h, divide($h, 7)), 65521);",
         "def_int $row = ~gauntlet_room_hash($room, 1, ^gauntlet_lib_rooms);",
         "if ($x = $last & $z = $last) return(2, $row, ^map_instance_turn_none);",
@@ -366,9 +366,9 @@ def check_content_contract() -> None:
     for needle in (
         "[proc,gauntlet_floor_place]", "[proc,gauntlet_floor_tick]", "[proc,gauntlet_floor_damage]",
         "[proc,gauntlet_tornadoes_spawn]", "[proc,gauntlet_boss_begin]",
-        "%varp6771_gauntlet_offpray_hits >= ^gauntlet_hunllef_offpray_hits",
-        "%varp6769_gauntlet_hunllef_attacks < ^gauntlet_hunllef_style_attacks",
-        "if (%varp9101_gauntlet_hunllef_tick <= 0) {\n    %varp9101_gauntlet_hunllef_tick = ^gauntlet_hunllef_rate;",
+        "%varp_torirs_gauntlet_offpray_hits >= ^gauntlet_hunllef_offpray_hits",
+        "%varp_torirs_gauntlet_hunllef_attacks < ^gauntlet_hunllef_style_attacks",
+        "if (%varp_torirs_gauntlet_hunllef_tick <= 0) {\n    %varp_torirs_gauntlet_hunllef_tick = ^gauntlet_hunllef_rate;",
     ):
         require(HUNLLEF, needle, "Hunllef state machine")
     require(CORE, "~gauntlet_boss_begin;", "Hunllef committed at the barrier")
@@ -387,15 +387,15 @@ def check_content_contract() -> None:
     # per-third durations from the 19 recorded patterns.
     for needle in (
         "if (~gauntlet_special_due = true) {", "[proc,gauntlet_special_due]()(boolean)",
-        "def_int $c = %varp7577_gauntlet_tornado_cd;",
+        "def_int $c = %varp_torirs_gauntlet_tornado_cd;",
         "if ($c < 8) return(false);", "if ($c >= 13) return(true);",
-        "%varp7577_gauntlet_tornado_cd = add(%varp7577_gauntlet_tornado_cd, 1);",
+        "%varp_torirs_gauntlet_tornado_cd = add(%varp_torirs_gauntlet_tornado_cd, 1);",
         "[proc,gauntlet_floor_warn_ticks]", "[proc,gauntlet_floor_pattern_count]",
         "[proc,gauntlet_floor_rect_count]", "[proc,gauntlet_floor_rect]",
         "[proc,gauntlet_hunllef_trample]",
     ):
         require(HUNLLEF, needle, "Hunllef tornado clock / floor pattern sets")
-    require(proc_body(HUNLLEF, "gauntlet_hunllef_special"), "%varp7577_gauntlet_tornado_cd = 0;",
+    require(proc_body(HUNLLEF, "gauntlet_hunllef_special"), "%varp_torirs_gauntlet_tornado_cd = 0;",
             "the special resets the attack count")
     # Seq 8418 is the tornado summon and 8419 is the one projectile animation
     # the Hunllef plays for BOTH ranged and magic. Using 8418 for the magic
@@ -417,11 +417,11 @@ def check_content_contract() -> None:
         require(SELFTEST, needle, "::gauntletrun encounter checks")
     for needle in (
         "[oploc1,gauntlet_scoreboard]", "[oploc1,gauntlet_deposit_box]",
-        "if_openmain(gauntlet_recipes)", "%varp7374_gauntlet_bryn_intro = 1",
+        "if_openmain(gauntlet_recipes)", "%varp_torirs_gauntlet_bryn_intro = 1",
     ):
         require(LOBBY, needle, "lobby interaction")
     # Before Bryn's talk the entrance answers with his own page (RSProx 1144 [3241]).
-    require(CORE, "if (%varp7374_gauntlet_bryn_intro = 0) {\n    ~chatnpc_specific_anim(\"Bryn\", gauntlet_instructor, ^chat_angry,",
+    require(CORE, "if (%varp_torirs_gauntlet_bryn_intro = 0) {\n    ~chatnpc_specific_anim(\"Bryn\", gauntlet_instructor, ^chat_angry,",
             "Bryn introduction gate")
     for needle in (
         "[if_button,gauntlet_overlay:timer]", "[if_button,gauntlet_overlay:timer_text]",
@@ -431,7 +431,7 @@ def check_content_contract() -> None:
     ):
         require(MAP_STATE + CORE, needle, "map/UI contract")
     for text in (MAGIC, TELEPORT, HOME_TELEPORT):
-        require(text, "%varb9178_player_in_gauntlet = 1", "Gauntlet teleport block")
+        require(text, "%varbit_player_in_gauntlet = 1", "Gauntlet teleport block")
 
 
 def main() -> None:

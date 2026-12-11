@@ -66,10 +66,10 @@ return {
         end
 
         local SITES = {
-            a = { at = { 3677, 3882 }, stand = { 3677, 3881 }, var = "varp1626_birdhouse_transmit_a" },
-            b = { at = { 3679, 3815 }, stand = { 3679, 3814 }, var = "varp1627_birdhouse_transmit_b" },
-            c = { at = { 3768, 3761 }, stand = { 3768, 3760 }, var = "varp1628_birdhouse_transmit_c" },
-            d = { at = { 3763, 3755 }, stand = { 3763, 3754 }, var = "varp1629_birdhouse_transmit_d" },
+            a = { at = { 3677, 3882 }, stand = { 3677, 3881 }, var = "varp_birdhouse_transmit_a" },
+            b = { at = { 3679, 3815 }, stand = { 3679, 3814 }, var = "varp_birdhouse_transmit_b" },
+            c = { at = { 3768, 3761 }, stand = { 3768, 3760 }, var = "varp_birdhouse_transmit_c" },
+            d = { at = { 3763, 3755 }, stand = { 3763, 3754 }, var = "varp_birdhouse_transmit_d" },
         }
         -- Walking legs (reach.py's shortest walk, a waypoint every <= 10 tiles).
         local CAMP_TO_B = { { 3714, 3808 }, { 3704, 3808 }, { 3702, 3800 }, { 3693, 3801 }, { 3687, 3805 },

@@ -18,7 +18,7 @@ return {
         "::setlevel firemaking 20",
         "::setlevel farming 30",
         "::setlevel crafting 36",
-        "::setvar varp101_qp 20",
+        "::setvar varp_qp 20",
         "::give papyrus 3",
         "::give ball_of_wool 1",
         "::give unlit_candle 1",
@@ -28,7 +28,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb2866_zep_quest",
+            varp = "varbit_zep_quest",
             constants = {
                 not_started = 0, started = 5, blueprint = 6, materials = 10, origami = 20,
                 second_test = 40, after_mob = 60, gathering = 70, basket = 80,
@@ -290,16 +290,16 @@ return {
         local cr1, cd1 = t.shop.close()
         t.check("sarah2-close", cr1 == "ok", tostring(cr1) .. ": " .. tostring(cd1))
         t.exec("goto-patch", t.player.goto_tile, 3002, 3376, 0)
-        local _, ps0 = t.var.server("varb701_varbit_701")
+        local _, ps0 = t.var.server("varbit_701")
         if ps0 ~= 3 then
             -- the rake keeps sweeping with no line to answer the click: the
             -- weeded state is the check, not the click's settle
             t.player.click_loc("farming_tree_patch_2", 1)
-            t.exec("rakePatch.weeded", t.var.await_server, "varb701_varbit_701", 3, 200)
+            t.exec("rakePatch.weeded", t.var.await_server, "varbit_701", 3, 200)
         end
         local patch = t.player.by_symbol("loc", "farming_tree_patch_2")
         t.exec("plantSapling", t.player.use_on, "zep_plantpot_willow_sapling", patch)
-        t.exec("plantSapling.state", t.var.await_server, "varb701_varbit_701", 15, 10)
+        t.exec("plantSapling.state", t.var.await_server, "varbit_701", 15, 10)
         -- the basket of apples to the patch's gardener (Auguste: "he will look
         -- after the tree for you while it grows"): no disease roll after this
         t.exec("payGardener", t.player.talk_to, "farming_gardener_tree_2", 3)
@@ -308,13 +308,13 @@ return {
         })
         for stage = 1, 6 do
             t.exec("growWillow" .. stage .. "-skip", t.clock.skip, 40)
-            t.exec("growWillow" .. stage, t.var.await_server, "varb701_varbit_701", 15 + stage, 560)
+            t.exec("growWillow" .. stage, t.var.await_server, "varbit_701", 15 + stage, 560)
         end
         t.exec("checkWillowHealth", t.player.click_loc, "farming_tree_patch_2", 1)
-        t.exec("checkWillowHealth.state", t.var.await_server, "varb701_varbit_701", 22, 10)
+        t.exec("checkWillowHealth.state", t.var.await_server, "varbit_701", 22, 10)
         for round = 1, 2 do
             t.exec("willowBranches" .. round .. "-skip", t.clock.skip, 30)
-            t.exec("willowBranches" .. round, t.var.await_server, "varb701_varbit_701", 197, 560)
+            t.exec("willowBranches" .. round, t.var.await_server, "varbit_701", 197, 560)
             t.exec("cutBranches" .. round, t.player.use_on, "secateurs", patch)
             t.exec("cutBranches" .. round .. ".count", t.inv.await, "willow_branch", 6 * round, 40)
         end

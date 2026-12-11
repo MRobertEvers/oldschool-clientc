@@ -73,7 +73,7 @@ return {
         -- %chompybird is an ordinary varp (chompybird_complete=65), so ::setvar
         -- reaches it directly; this is setup-phase prerequisite staging, not the
         -- run()-time varp write rule (e) forbids.
-        "::setvar varp293_chompybird 65",
+        "::setvar varp_chompybird 65",
         "::complete quest_junglepotion",
         "::give rune_scimitar 1", -- combat prerequisite for the Brentle zombie fight
         "::give shark 6", -- combat prerequisite: food for the Slash Bash fight (few: the backpack must also hold the quest's clue items)
@@ -96,7 +96,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb487_zogre",
+            varp = "varbit_zogre",
             constants = {
                 not_started = 0,
                 investigate = 1,
@@ -302,7 +302,7 @@ return {
             "mesbox:With some skill you manage to slide the blade",
             "end",
         })
-        local ps_r, ps_v = t.var.server("varb488_thzfe_prismsearch")
+        local ps_r, ps_v = t.var.server("varbit_thzfe_prismsearch")
         local knife_after = count("knife")
         t.check("useKnifeOnCoffin.unlocked", ps_r == "ok" and ps_v == 1 and knife_after == 1,
             "thzfe_prismsearch=" .. tostring(ps_v) .. " (want 1, unlocked); knife held " .. tostring(knife_after)
@@ -414,7 +414,7 @@ return {
             "npc:Noooo",
             "end",
         })
-        local at_r, at_v = t.var.server("varp6652_zfe_asked_tankard")
+        local at_r, at_v = t.var.server("varp_torirs_zfe_asked_tankard")
         t.check("useTankardOnBartender.asked", at_r == "ok" and at_v == 1,
             "zfe_asked_tankard=" .. tostring(at_v) .. " (want 1); tankard held " .. tostring(count("zogre_dragon_tankard"))
                 .. " (the content keeps it)")
@@ -470,7 +470,7 @@ return {
         t.check("goDownstairsFromSith.stage_still_potion_tea", t.quest.expect_stage("potion_tea"))
         ladder_up("goUpToOgreSith")
         t.check("quest.stage.sithik_ogre", t.quest.expect_stage("sithik_ogre"))
-        local tr_r, tr_v = t.var.server("varb495_thzfe_sithik_transformed")
+        local tr_r, tr_v = t.var.server("varbit_thzfe_sithik_transformed")
         t.check("goUpToOgreSith.transformed", tr_r == "ok" and tr_v == 1, "thzfe_sithik_transformed=" .. tostring(tr_v))
         room_in("goUpToOgreSith.roomDoor")
 
@@ -498,8 +498,8 @@ return {
             "player:I'll tell Grish.",
             "end",
         })
-        local ba_r, ba_v = t.var.server("varb499_thzfe_makebrutalarrow")
-        local cd_r, cd_v = t.var.server("varb498_thzfe_makecuredisease")
+        local ba_r, ba_v = t.var.server("varbit_thzfe_makebrutalarrow")
+        local cd_r, cd_v = t.var.server("varbit_thzfe_makecuredisease")
         t.check("askAboutDiseaseAndOgres.bits", ba_r == "ok" and cd_r == "ok" and ba_v == 1 and cd_v == 1,
             "thzfe_makebrutalarrow=" .. tostring(ba_v) .. " thzfe_makecuredisease=" .. tostring(cd_v))
         out_of_sithiks("talkToGrishAgain.leaveSith")
@@ -533,7 +533,7 @@ return {
             "mesbox:You can now fletch composite ogre bows and brutal arrows.",
             "end",
         })
-        local bow_r, bow_v = t.var.server("varb500_thzfe_makecompozogrebow")
+        local bow_r, bow_v = t.var.server("varbit_thzfe_makecompozogrebow")
         t.check("talkToGrishForBow.bit", bow_r == "ok" and bow_v == 1, "thzfe_makecompozogrebow=" .. tostring(bow_v))
 
         -- ---- Fletch the comp ogre bow + brutal arrows (now unlocked) -----

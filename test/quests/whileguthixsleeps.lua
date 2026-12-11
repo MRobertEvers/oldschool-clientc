@@ -92,7 +92,7 @@ return {
         "::give stafforb 1",
     },
     bind = {
-        varp = "varb9653_wgs",
+        varp = "varbit_wgs",
         constants = STAGES,
         row = "quest_whileguthixsleeps",
         display = "While Guthix Sleeps",
@@ -149,8 +149,8 @@ return {
                 local _, w = t.ui.widget("prayerbook:prayer14")
                 t.ui.invoke(w, 1)
                 t.ticks(2)
-                local _, pv = t.var.varbit("varb4117_prayer_protectfrommissiles")
-                t.check("killAssassins.protectMissiles", pv == 1, "varb4117_prayer_protectfrommissiles=" .. tostring(pv))
+                local _, pv = t.var.varbit("varbit_prayer_protectfrommissiles")
+                t.check("killAssassins.protectMissiles", pv == 1, "varbit_prayer_protectfrommissiles=" .. tostring(pv))
                 -- Protect from Melee for the dagger, from the glowing arrow's landing to the strike
                 -- (1682 [889] [912]); the bot cannot time the swap itself: the arrow (T+4) reads Missiles
                 -- and the strike (T+5) Melee, a one-tick window. A bot-read try (closer, 2026-10-24: press
@@ -201,10 +201,10 @@ return {
                 -- the pitfall trap (1682 [1257..1291])
                 t.exec("goto-setupTrap", t.player.goto_tile, 2499, 2908, 0)
                 t.exec("setupTrap", t.player.click_loc, "wgs_pit_trap_invisible", 3, { at = { 2499, 2910, 0 } })
-                t.exec("setupTrap.var", t.var.await, "varb10929_wgs_pit_trap_broav", 1, 10)
+                t.exec("setupTrap.var", t.var.await, "varbit_wgs_pit_trap_broav", 1, 10)
                 t.exec("useFungusOnTrap", t.player.use_on, "mortmyremushroom", t.player.by_symbol("loc", "wgs_pit_trap_set"))
-                t.exec("useFungusOnTrap.var", t.var.await, "varb10929_wgs_pit_trap_broav", 2, 10)
-                t.exec("waitForBroavToGetTrapped", t.var.await, "varb10929_wgs_pit_trap_broav", 4, 40)
+                t.exec("useFungusOnTrap.var", t.var.await, "varbit_wgs_pit_trap_broav", 2, 10)
+                t.exec("waitForBroavToGetTrapped", t.var.await, "varbit_wgs_pit_trap_broav", 4, 40)
                 t.exec("retrieveBroav", t.player.click_loc, "wgs_pit_trap_broav_caught", 4, { at = { 2499, 2910, 0 } })
                 t.exec("retrieveBroav.item", t.inv.await, "wgs_broav_unconcious", 1, 10)
                 drain("retrieveBroav.box")
@@ -233,7 +233,7 @@ return {
                 t.exec("dropBroav.npc", t.npc.await_present, "wgs_broav", 6, 10)
                 local target = t.player.by_symbol("npc", "wgs_broav")
                 t.exec("useDirtyShirtOnBroav", t.player.use_on, "wgs_dirtyclothes", target)
-                t.exec("quest.stage.table_found", t.var.await, "varb9653_wgs", STAGES.table_found, 20)
+                t.exec("quest.stage.table_found", t.var.await, "varbit_wgs", STAGES.table_found, 20)
                 t.exec("searchBrokenTable", t.player.click_loc, "wgs_movario_base_table_tunnel_multi", 1, { at = { 2519, 3249, 0 } })
                 drain("searchBrokenTable.box")
                 t.exec("quest.stage.table_entered", t.quest.expect_stage, "table_entered")
@@ -267,7 +267,7 @@ return {
                 drain("claimRunes.box")
                 do
                     local _, tl = t.world.tile()
-                    local _, cv = t.var.varbit("varb10961_wgs_movario_rune_chest")
+                    local _, cv = t.var.varbit("varbit_wgs_movario_rune_chest")
                     local _, ac = t.inv.count("airrune")
                     local _, k = t.chat.kind()
                                         t.check("claimRunes.where", true, "tile " .. tostring(tl and (tl.x .. "," .. tl.z)) .. " chestvar " .. tostring(cv) .. " air " .. tostring(ac) .. " chat " .. tostring(k))
@@ -282,7 +282,7 @@ return {
                     note = "in the door room",
                 }, 15)
                 t.exec("inspectDoor", t.player.click_loc, "luc2_movario_runedoor_multi", 1, { at = { 4210, 4974, 0 } })
-                t.exec("inspectDoor.stage", t.var.await, "varb9653_wgs", STAGES.rune_door, 10)
+                t.exec("inspectDoor.stage", t.var.await, "varbit_wgs", STAGES.rune_door, 10)
                 t.key("escape")
                 t.ticks(2)
             end,
@@ -342,13 +342,13 @@ return {
                     open_box("searchBookcase" .. tostring(k) .. ".box")
                 end
                 -- solveElectricityPuzzle: the six lit bookcases pulled turn the gate off (1682 [1543])
-                t.exec("solveElectricityPuzzle", t.var.await, "varb10797_wgs_mov_base_electric_gate", 1, 5)
+                t.exec("solveElectricityPuzzle", t.var.await, "varbit_wgs_mov_base_electric_gate", 1, 5)
                 t.exec("quest.stage.library_stairs", t.quest.expect_stage, "library_stairs")
                 t.exec("enterElectricDoor", t.player.click_loc, "luc2_mov_electric_rail_gate_multi", 1, { at = { 4181, 4953, 0 } })
                 t.ticks(3)
                 t.exec("searchStaircaseInLibrary", t.player.click_loc, "luc2_mov_spiral_stairs", 2, { at = { 4181, 4950, 0 } })
                 t.ticks(2)
-                t.exec("searchStaircaseInLibrary.var", t.var.await, "varb10799_wgs_stair_trap_dead", 1, 10)
+                t.exec("searchStaircaseInLibrary.var", t.var.await, "varbit_wgs_stair_trap_dead", 1, 10)
                 t.exec("climbStaircaseInLibrary", t.player.click_loc, "luc2_mov_spiral_stairs", 1, { at = { 4181, 4950, 0 } })
                 t.expect("climbStaircaseInLibrary.level", t.await({
                     level = function()
@@ -412,7 +412,7 @@ return {
                 end
                 t.exec("searchChestForTraps", t.player.click_loc, "luc2_movario_bed_chest_closed_search", 2)
                 open_box("searchChestForTraps.box")
-                t.exec("searchChestForTraps.var", t.var.await, "varb10798_wgs_bedchest_trap_disabled", 1, 6)
+                t.exec("searchChestForTraps.var", t.var.await, "varbit_wgs_bedchest_trap_disabled", 1, 6)
                 t.exec("getNotesFromChest.open", t.player.click_loc, "luc2_movario_bed_chest_closed_search", 1)
                 open_box("getNotesFromChest.openbox")
                 t.exec("getNotesFromChest", t.player.click_loc, "luc2_movario_bed_chest_open", 1)
@@ -475,7 +475,7 @@ return {
                 t.await({ level = function() return t.chat.kind() == "options" end, note = "painting menu" }, 8)
                 t.exec("inspectPainting.pull", t.chat.choose, "Pull the lever.")
                 open_box("inspectPainting.box")
-                t.exec("inspectPainting.var", t.var.expect, "varb10758_wgs_moved_painting", 1)
+                t.exec("inspectPainting.var", t.var.expect, "varbit_wgs_moved_painting", 1)
                 -- the weighing room: the gauge against the player's own weight
                 -- the crossing is an exact move: the press settles on the tile, not on a message
                 local cr, cd = t.player.click_loc("luc2_movario_base_painting_wall_click", 1)
@@ -504,7 +504,7 @@ return {
                     t.ticks(3)
                 end
                 t.check("weights.room", free_slots() >= 4, tostring(free_slots()) .. " free slot(s)")
-                local _, base = t.var.varbit("varb10936_wgs_weight_var")
+                local _, base = t.var.varbit("varbit_wgs_weight_var")
                 local mine = kg()
                 local diff = mine - base
                 t.check("weights.diff", mine ~= nil and base ~= nil and diff ~= 0, "weight " .. tostring(mine) .. " kg, gauge " .. tostring(base))
@@ -543,7 +543,7 @@ return {
                     open_box("useWeights" .. i .. ".box")
                 end
                 local after = kg()
-                local _, load = t.var.varbit("varb10937_wgs_weight_statue_var")
+                local _, load = t.var.varbit("varbit_wgs_weight_statue_var")
                 t.check("weights.equal", after == base + load, "weight " .. tostring(after) .. " kg, gauge " .. tostring(base) .. " + statue " .. tostring(load))
                 t.exec("openDoor", t.player.click_loc, "luc2_movario_main_base_door_closed", 1)
                 t.ticks(6)
@@ -604,7 +604,7 @@ return {
                 t.exec("goto-killMercenaries", t.player.goto_tile, 2668, 3512, 0)
                 local mc_mark = t.cutscene.mark()
                 t.player.walk_to(2655, 3503, 30)
-                t.exec("killMercenaries.stage", t.var.await, "varb9653_wgs", STAGES.mercenaries, 30)
+                t.exec("killMercenaries.stage", t.var.await, "varbit_wgs", STAGES.mercenaries, 30)
                 t.exec("killMercenaries.cutscene", t.cutscene.await, "killMercenaries", { since = mc_mark, expect = {
                     { op = "moveto", height = 650 },
                     { op = "lookat", height = 350 },
@@ -621,7 +621,7 @@ return {
                         t.exec("killMercenaries." .. sym .. ".dead", t.npc.await_dead_engaged, 200, 3, { eat = { item = "shark", below = 50 } })
                     end
                 end
-                t.exec("quest.stage.mercenaries_dead", t.var.await, "varb9653_wgs", STAGES.mercenaries_dead, 10)
+                t.exec("quest.stage.mercenaries_dead", t.var.await, "varbit_wgs", STAGES.mercenaries_dead, 10)
                 t.exec("talkToIdria", t.player.talk_to, "wgs_idria_mcgrubors_fight_post", 1)
                 drain("talkToIdria.pages")
                 t.exec("quest.stage.idria_met", t.quest.expect_stage, "idria_met")
@@ -665,7 +665,7 @@ return {
                 t.ticks(4)
                 local target = t.player.by_symbol("npc", "wgs_lucien_spy")
                 t.exec("plantOrb", t.player.use_on, "wgs_com_tele_orb", target)
-                t.exec("quest.stage.orb_planted", t.var.await, "varb9653_wgs", STAGES.orb_planted, 20)
+                t.exec("quest.stage.orb_planted", t.var.await, "varbit_wgs", STAGES.orb_planted, 20)
                 t.exec("plantOrb.box", t.chat.drain, { max_pages = 5 })
             end,
         },
@@ -740,13 +740,13 @@ return {
                 -- GUIDE-GAP: useLensOnCounter t.player.use_on walks to range 2 of the counter and leaves the doorway tile the content demands (wgs_betty.rs2:105, 1682 [2811]: the beam is focused from 3016,3259); the press is composed from arm + click_minimenu, as handinthesand.lua does
                 t.exec("useLensOnCounter", function(target)
                     local r, d = t.drive.click_minimenu(target, "select")
-                    t.var.await("varb9653_wgs", STAGES.seed_focused, 30)
-                    return r, tostring(d) .. " -- the beam focused: varb9653_wgs " .. tostring(STAGES.seed_focused)
+                    t.var.await("varbit_wgs", STAGES.seed_focused, 30)
+                    return r, tostring(d) .. " -- the beam focused: varbit_wgs " .. tostring(STAGES.seed_focused)
                 end, lt)
-                t.exec("var.useLensOnCounter", t.var.await, "varb9653_wgs", STAGES.seed_focused, 30)
+                t.exec("var.useLensOnCounter", t.var.await, "varbit_wgs", STAGES.seed_focused, 30)
                 t.exec("useLensOnCounter.box", t.chat.drain, { max_pages = 5 })
                 t.exec("takeEnrichedSeed", t.player.click_loc, "handsand_counter_multiloc", 1)
-                t.exec("quest.stage.seed_enriched", t.var.await, "varb9653_wgs", STAGES.seed_enriched, 20)
+                t.exec("quest.stage.seed_enriched", t.var.await, "varbit_wgs", STAGES.seed_enriched, 20)
                 t.exec("takeEnrichedSeed.box", t.chat.drain, { max_pages = 5 })
             end,
         },
@@ -770,7 +770,7 @@ return {
                 tower_up(t, "goFromF2ToF3WhiteKnight", { 2957, 3338, 2 }, { 2959, 3338, 3 })
                 local patch = t.player.by_symbol("loc", "wgs_rich_snapdragon_patch")
                 t.exec("plantSnapdragon", t.player.use_on, "wgs_rich_snapdragon_seed", patch)
-                t.exec("quest.stage.planted", t.var.await, "varb9653_wgs", STAGES.planted, 20)
+                t.exec("quest.stage.planted", t.var.await, "varbit_wgs", STAGES.planted, 20)
                 t.exec("plantSnapdragon.box", t.chat.drain, { max_pages = 5 })
                 tower_down(t, "goFromF3ToF2WhiteKnight", { 2958, 3338, 3 }, { 2958, 3337, 2 })
                 tower_down(t, "goFromF2ToF1WhiteKnight", { 2960, 3339, 2 }, { 2960, 3340, 1 })
@@ -813,8 +813,8 @@ return {
                 t.exec("goto-activeLunars", t.player.goto_tile, 2158, 3866, 0)
                 t.exec("activeLunars", t.player.click_loc, "astral_altar", 2)
                 t.ticks(3)
-                local _, book = t.var.varbit("varb4070_spellbook")
-                t.check("activeLunars.spellbook", book == 2, "varb4070_spellbook=" .. tostring(book))
+                local _, book = t.var.varbit("varbit_spellbook")
+                t.check("activeLunars.spellbook", book == 2, "varbit_spellbook=" .. tostring(book))
                 -- the picker's cells are clientscript 2094's cc children of lunar_contact_npc:scrolllayer, three
                 -- sub-ids a contact in the db order (Turael 6, Mazchna 7, Duradel 11, Cyrisus 16)
                 local function contact(step, index, slayer)
@@ -835,22 +835,22 @@ return {
                     drain(step .. ".talk", { max_pages = 30 })
                 end
                 contact("contactCyrisus", 16, false)
-                t.exec("recruit.cyrisus", t.var.await, "varb10791_wgs_cyrisus_recruit", 1, 5)
+                t.exec("recruit.cyrisus", t.var.await, "varbit_wgs_cyrisus_recruit", 1, 5)
                 contact("contactTurael", 6, true)
-                t.exec("recruit.turael", t.var.await, "varb10785_wgs_turael_recruit", 1, 5)
+                t.exec("recruit.turael", t.var.await, "varbit_wgs_turael_recruit", 1, 5)
                 contact("contactMazchna", 7, true)
-                t.exec("recruit.mazchna", t.var.await, "varb10787_wgs_mazchna_recruit", 1, 5)
+                t.exec("recruit.mazchna", t.var.await, "varbit_wgs_mazchna_recruit", 1, 5)
                 contact("contactDuradel", 11, true)
-                t.exec("recruit.duradel", t.var.await, "varb10786_wgs_duradel_recruit", 1, 5)
+                t.exec("recruit.duradel", t.var.await, "varbit_wgs_duradel_recruit", 1, 5)
                 t.exec("quest.stage.snapdragon_grown", t.quest.expect_stage, "snapdragon_grown")
-                local _, patch = t.var.varbit("varb10781_wgs_snapdragon_patch")
-                t.check("recruit.patchGrown", patch == 2, "varb10781_wgs_snapdragon_patch=" .. tostring(patch))
+                local _, patch = t.var.varbit("varbit_wgs_snapdragon_patch")
+                t.check("recruit.patchGrown", patch == 2, "varbit_wgs_snapdragon_patch=" .. tostring(patch))
                 -- the Lunar book is no longer needed and the Charge Orb spells (the catacombs' tile) are standard ones: the
                 -- altar's Pray op switches back (wiki: "You switch back to the standard spellbook.")
                 t.exec("recruit.standardBook", t.player.click_loc, "astral_altar", 2)
                 t.ticks(3)
-                local _, book2 = t.var.varbit("varb4070_spellbook")
-                t.check("recruit.standardBook.varbit", book2 == 0, "varb4070_spellbook=" .. tostring(book2))
+                local _, book2 = t.var.varbit("varbit_spellbook")
+                t.check("recruit.standardBook.varbit", book2 == 0, "varbit_spellbook=" .. tostring(book2))
                 -- home by the standard spellbook's Falador Teleport (the altar just switched back to it)
                 t.exec("homeFaladorTeleport.cast", t.player.cast, "falador_teleport")
                 t.expect("homeFaladorTeleport.landed", t.await({
@@ -989,7 +989,7 @@ return {
                 drain("talkToGhommal.menu", { stop_at = "options", max_pages = 5 })
                 t.exec("talkToGhommal.lucien", t.chat.choose, "I need to talk to you about Lucien.")
                 drain("talkToGhommal.pages", { max_pages = 30 })
-                t.exec("recruit.ghommal", t.var.await, "varb10788_wgs_ghommal_recruit", 1, 5)
+                t.exec("recruit.ghommal", t.var.await, "varbit_wgs_ghommal_recruit", 1, 5)
                 -- through the Guild's door and Harrallak (1682 [3608..3628])
                 -- a walk-through door answers `timeout settle_after_click` though the step landed: read the tile
                 t.player.click_loc("warguild_door_front", 1)
@@ -1004,7 +1004,7 @@ return {
                 drain("talkToHarrallak.menu", { stop_at = "options", max_pages = 5 })
                 t.exec("talkToHarrallak.lucien", t.chat.choose, "I need to talk to you about Lucien.")
                 drain("talkToHarrallak.pages", { max_pages = 30 })
-                t.exec("recruit.harrallak", t.var.await, "varb10789_wgs_harrallak_recruit", 1, 5)
+                t.exec("recruit.harrallak", t.var.await, "varbit_wgs_harrallak_recruit", 1, 5)
                 -- the stairs and Sloane's door (1682 [3634..3661])
                 t.exec("goToF1WarriorsGuild", t.player.climb, { loc = "spiralstairs", op = 1, op_name = "Climb-up",
                     at = { 2839, 3537, 0 }, dest = { 2840, 3539, 1 }, slack = 3 })
@@ -1020,7 +1020,7 @@ return {
                 drain("talkToSloane.menu", { stop_at = "options", max_pages = 5 })
                 t.exec("talkToSloane.lucien", t.chat.choose, "I need to talk to you about Lucien.")
                 drain("talkToSloane.pages", { max_pages = 30 })
-                t.exec("recruit.sloane", t.var.await, "varb10790_wgs_sloane_recruit", 1, 5)
+                t.exec("recruit.sloane", t.var.await, "varbit_wgs_sloane_recruit", 1, 5)
                 t.exec("quest.stage.hazelmere_gathering", t.quest.expect_stage, "hazelmere_gathering")
             end,
         },
@@ -1221,7 +1221,7 @@ return {
                 mend("enterNorthernSolidDoor", 85)
                 t.exec("enterNorthernSolidDoor", t.player.click_loc, "luc2_darksquall_base_main_door_active", 1)
                 at("enterNorthernSolidDoor.landed", function(lt) return lt.level == 1 and lt.z > 4830 end, "in the base", 25)
-                t.exec("quest.stage.base_entered", t.var.await, "varb9653_wgs", STAGES.base_entered, 10)
+                t.exec("quest.stage.base_entered", t.var.await, "varbit_wgs", STAGES.base_entered, 10)
                 -- the knights: kill until the three pieces have dropped (1682 [4203], [4313], [4411]: while the quest
                 -- needs a piece, every knight kill leaves one, 3 of 3)
                 local killed = 0
@@ -1246,7 +1246,7 @@ return {
                         t.player.drink("prayer_potion")
                         t.ticks(1)
                     end
-                    local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+                    local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
                     if on ~= 1 then
                         t.prayer.set("protectfrommelee", true)
                     end
@@ -1325,7 +1325,7 @@ return {
                 end
                 local function pieces()
                     local n = 0
-                    for _, v in ipairs({ "varb10930_wgs_elite_helmet_drop", "varb10931_wgs_elite_platebody_drop", "varb10932_wgs_elite_platelegs_drop" }) do
+                    for _, v in ipairs({ "varbit_wgs_elite_helmet_drop", "varbit_wgs_elite_platebody_drop", "varbit_wgs_elite_platelegs_drop" }) do
                         local _, x = t.var.varbit(v)
                         if x == 1 then n = n + 1 end
                     end
@@ -1447,7 +1447,7 @@ return {
                 t.exec("walkToNorthDoor", t.player.walk_route, { { 4127, 4789 }, { 4118, 4789 }, { 4110, 4793 }, { 4105, 4797 } }, { max_hop = 12, ticks = 30 })
                 t.exec("enterNorthernSolidDoorAgain", t.player.click_loc, "luc2_darksquall_base_main_door_active", 1)
                 at("enterNorthernSolidDoorAgain.landed", function(lt) return lt.level == 1 and lt.z > 4830 end, "in the base again", 25)
-                t.exec("quest.stage.silif_in_base", t.var.await, "varb9653_wgs", STAGES.silif_in_base, 10)
+                t.exec("quest.stage.silif_in_base", t.var.await, "varbit_wgs", STAGES.silif_in_base, 10)
                 -- the map board: Silif talks when they stand by it (1682 [4731])
                 t.exec("goNearMap", t.player.walk_to, 4119, 4842)
                 do
@@ -1527,8 +1527,8 @@ return {
                 local _, pw = t.ui.widget("prayerbook:prayer13")
                 t.ui.invoke(pw, 1)
                 t.ticks(2)
-                local _, pv = t.var.varbit("varb4116_prayer_protectfrommagic")
-                t.check("defeatSurok.protectMagic", pv == 1, "varb4116_prayer_protectfrommagic=" .. tostring(pv))
+                local _, pv = t.var.varbit("varbit_prayer_protectfrommagic")
+                t.check("defeatSurok.protectMagic", pv == 1, "varbit_prayer_protectfrommagic=" .. tostring(pv))
                 do
                     local _, pr = t.skill.read("prayer")
                     t.note("PRAYER " .. tostring(pr and pr.level) .. "/" .. tostring(pr and pr.base_level))
@@ -1536,7 +1536,7 @@ return {
                 -- Auto Retaliate off: the recorder cast every spell by hand (1682 [5764] onwards: one click a cast); Surok's surges
                 -- would otherwise send the bot at him with its staff's melee. Put back after the fight.
                 local function set_retaliate(name, want_off)
-                    local _, before = t.var.server("varp172_option_nodef")
+                    local _, before = t.var.server("varp_option_nodef")
                     if (before == 1) ~= want_off then
                         t.ui.tab("combat")
                         t.ticks(1)
@@ -1544,8 +1544,8 @@ return {
                         if wr == "ok" then t.ui.invoke(w, 1) end
                         t.ticks(2)
                     end
-                    local _, after = t.var.server("varp172_option_nodef")
-                    t.check(name, (after == 1) == want_off, "varp172_option_nodef " .. tostring(before) .. " -> " .. tostring(after))
+                    local _, after = t.var.server("varp_option_nodef")
+                    t.check(name, (after == 1) == want_off, "varp_option_nodef " .. tostring(before) .. " -> " .. tostring(after))
                     t.ui.tab("inventory")
                     t.ticks(1)
                 end
@@ -1567,7 +1567,7 @@ return {
                 -- the knight, then the Dark Squall (1682 [4766..4791])
                 await_chat("climbUpCatacombLadder.knight")
                 drain("climbUpCatacombLadder.pages", { max_pages = 30 })
-                t.exec("quest.stage.surok_revealed", t.var.await, "varb9653_wgs", STAGES.surok_revealed, 20)
+                t.exec("quest.stage.surok_revealed", t.var.await, "varbit_wgs", STAGES.surok_revealed, 20)
                 -- the recorder's kit (1682 [5757], worn: the Dark Squall robes kept on, the kodai, an occult necklace, an
                 -- arcane spirit shield, a tormented bracelet, eternal boots, a ring of suffering (ri) whose recoil shows
                 -- his 0s): one piece at a time into the slot the last one vacated
@@ -1648,7 +1648,7 @@ return {
                 -- recorder cast nothing at him from the line to the counter (1682 [5788] -> [5798], [5977] -> [5985])
                 local special_until = 0
                 for _ = 1, 700 do
-                    local _, st = t.var.varbit("varb9653_wgs")
+                    local _, st = t.var.varbit("varbit_wgs")
                     if st and st >= STAGES.surok_dead then break end
                     local busy = false
                     do
@@ -1756,13 +1756,13 @@ return {
                     local _, hpx = t.skill.read("hitpoints")
                     t.check("defeatSurok.hp", true, "hp " .. tostring(hpx and hpx.level) .. " after " .. casts .. " casts")
                 end
-                t.exec("quest.stage.surok_dead", t.var.await, "varb9653_wgs", STAGES.surok_dead, 20)
+                t.exec("quest.stage.surok_dead", t.var.await, "varbit_wgs", STAGES.surok_dead, 20)
                 t.check("defeatSurokSidebar.casts", casts > 0, "cast " .. casts .. " blasts")
                 set_retaliate("defeatSurok.retaliateOn", false)
                 -- the teleorb into his robes (1682 [6157..6166])
                 t.exec("plantOrbOnSurok", t.player.use_on, "wgs_com_tele_orb_2", t.player.by_symbol("npc", "wgs_surok_unconscious"))
                 drain("plantOrbOnSurok.pages", { max_pages = 20 })
-                t.exec("quest.stage.catacombs_cleared", t.var.await, "varb9653_wgs", STAGES.catacombs_cleared, 10)
+                t.exec("quest.stage.catacombs_cleared", t.var.await, "varbit_wgs", STAGES.catacombs_cleared, 10)
             end,
         },
         {
@@ -1807,7 +1807,7 @@ return {
                 t.exec("enterCellWithRobesOn.ready", t.chat.choose, "I'm ready.")
                 drain("enterCellWithRobesOn.pages", { max_pages = 10 })
                 at("enterCellWithRobesOn.landed", function(lt) return lt.x >= 4096 and lt.level == 2 end, "in Surok's room", 40)
-                t.exec("quest.stage.strange_teleorb", t.var.await, "varb9653_wgs", STAGES.strange_teleorb, 10)
+                t.exec("quest.stage.strange_teleorb", t.var.await, "varbit_wgs", STAGES.strange_teleorb, 10)
             end,
         },
         {
@@ -1837,7 +1837,7 @@ return {
                 t.exec("standAtTeleportSpot", t.player.walk_to, 4137, 4849)
                 t.exec("activateStrangeTeleorb", t.player.inv_op, "wgs_lucien_teleorb", 1)
                 at("activateStrangeTeleorb.landed", function(lt) return lt.x < 3000 and lt.z > 3790 end, "in Lucien's camp", 25)
-                t.exec("quest.stage.ice_climb", t.var.await, "varb9653_wgs", STAGES.ice_climb, 10)
+                t.exec("quest.stage.ice_climb", t.var.await, "varbit_wgs", STAGES.ice_climb, 10)
                 -- through the camp to the ice wall (1682 [6315..6320]): the robes keep the skeletons off
                 t.exec("walkThroughCamp", t.player.walk_route, { { 2932, 3812 }, { 2938, 3820 }, { 2941, 3822 } }, { max_hop = 14, ticks = 60 })
                 t.exec("climbIceWall", t.player.click_loc, "luc2_outpost_wall_climable", 1)
@@ -1846,7 +1846,7 @@ return {
                 t.exec("jumpToLedge", t.player.click_loc, "luc2_snow_rock_top_jump", 1)
                 local pages = 0
                 for _ = 1, 80 do
-                    local _, st = t.var.varbit("varb9653_wgs")
+                    local _, st = t.var.varbit("varbit_wgs")
                     if st and st >= STAGES.idria_after_chapel then break end
                     if t.chat.kind() ~= "none" then
                         pages = pages + 1
@@ -1855,7 +1855,7 @@ return {
                     t.ticks(3)
                 end
                 t.check("jumpToLedge.scene", pages >= 5, "pages clicked " .. pages)
-                t.exec("quest.stage.idria_after_chapel", t.var.await, "varb9653_wgs", STAGES.idria_after_chapel, 40)
+                t.exec("quest.stage.idria_after_chapel", t.var.await, "varbit_wgs", STAGES.idria_after_chapel, 40)
             end,
         },
         {
@@ -1969,7 +1969,7 @@ return {
                 t.exec("useSpadeOnFireRocks", t.player.use_on, "spade", t.player.by_symbol("loc", "luc2_guthix_temple_brazier_buried_fire"))
                 yes("useSpadeOnFireRocks.yes")
                 box("useSpadeOnFireRocks.box")
-                t.exec("var.useSpadeOnFireRocks", t.var.await, "varb10811_wgs_fire_brazier", 1, 10)
+                t.exec("var.useSpadeOnFireRocks", t.var.await, "varbit_wgs_fire_brazier", 1, 10)
                 t.exec("useChiselOnFireBrazier", t.player.use_on, "chisel", t.player.by_symbol("loc", "luc2_guthix_temple_brazier_uncovered_fire"))
                 yes("useChiselOnFireBrazier.yes")
                 box("useChiselOnFireBrazier.box")
@@ -1978,7 +1978,7 @@ return {
                 t.exec("useSpadeOnEarthRocks", t.player.use_on, "spade", t.player.by_symbol("loc", "luc2_guthix_temple_brazier_buried_earth"))
                 yes("useSpadeOnEarthRocks.yes")
                 box("useSpadeOnEarthRocks.box")
-                t.exec("var.useSpadeOnEarthRocks", t.var.await, "varb10812_wgs_earth_brazier", 1, 10)
+                t.exec("var.useSpadeOnEarthRocks", t.var.await, "varbit_wgs_earth_brazier", 1, 10)
                 t.exec("useChiselOnEarthBrazier", t.player.use_on, "chisel", t.player.by_symbol("loc", "luc2_guthix_temple_brazier_uncovered_earth"))
                 yes("useChiselOnEarthBrazier.yes")
                 box("useChiselOnEarthBrazier.box")
@@ -2201,7 +2201,7 @@ return {
                 -- through drained the stats or the prayer runs low.
                 local FORM = { [53289] = "fire", [53291] = "water", [53290] = "air" }
                 local PROTECT = { fire = "protectfrommissiles", water = "protectfrommagic", air = "protectfrommelee" }
-                local PRAYVAR = { fire = "varb4117_prayer_protectfrommissiles", water = "varb4116_prayer_protectfrommagic", air = "varb4118_prayer_protectfrommelee" }
+                local PRAYVAR = { fire = "varbit_prayer_protectfrommissiles", water = "varbit_prayer_protectfrommagic", air = "varbit_prayer_protectfrommelee" }
                 local BLOCKS = { [0] = { melee = true }, [1] = { ranged = true }, [2] = { magic = true },
                     [6] = { ranged = true, magic = true }, [7] = { melee = true, ranged = true }, [8] = { melee = true, magic = true } }
                 local KIT = { magic = { "tots", "game_pest_mage_helm", "arcane" }, ranged = { "bow_of_faerdhinen", "game_pest_archer_helm" },
@@ -2238,7 +2238,7 @@ return {
                 local dead = false
                 press(0)
                 for k = 1, 1100 do
-                    local _, st = t.var.varbit("varb9653_wgs")
+                    local _, st = t.var.varbit("varbit_wgs")
                     if st == STAGES.balance_elemental_dead then dead = true break end
                     local _, _, rows = t.npc.tiles("wgs_balance_elemental", 20)
                     local row = rows and rows[1]
@@ -2306,7 +2306,7 @@ return {
                         t.ticks(1)
                     end
                 end
-                t.exec("quest.stage.balance_elemental_dead", t.var.await, "varb9653_wgs", STAGES.balance_elemental_dead, 40)
+                t.exec("quest.stage.balance_elemental_dead", t.var.await, "varbit_wgs", STAGES.balance_elemental_dead, 40)
             end,
         },
         {
@@ -2324,7 +2324,7 @@ return {
                 -- the vision, Movario and Darve, Lucien: pages with blank boxes between the scenes
                 local reached = false
                 for _ = 1, 900 do
-                    local _, st = t.var.varbit("varb9653_wgs")
+                    local _, st = t.var.varbit("varbit_wgs")
                     if st == STAGES.tormented_demons then reached = true break end
                     local k = t.chat.kind()
                     if k == "npc" or k == "player" then t.chat.continue_() end
@@ -2352,7 +2352,7 @@ return {
                 local SEQ_BOOM, SEQ_DEATH, BOMB_PROJ = 11387, 11394, 2855 -- _explosion_fire, _death; luc2_undead_demon_fireball_large_proj
                 local ICON = { [0] = "melee", [1] = "ranged", [2] = "magic" }
                 local PROTECT = { melee = "protectfrommelee", magic = "protectfrommagic", ranged = "protectfrommissiles" }
-                local PRAYVAR = { melee = "varb4118_prayer_protectfrommelee", magic = "varb4116_prayer_protectfrommagic", ranged = "varb4117_prayer_protectfrommissiles" }
+                local PRAYVAR = { melee = "varbit_prayer_protectfrommelee", magic = "varbit_prayer_protectfrommagic", ranged = "varbit_prayer_protectfrommissiles" }
                 local function have(item)
                     local _, n = t.inv.count(item)
                     return n and n > 0
@@ -2406,7 +2406,7 @@ return {
                 local counts = { prayers = 0, switches = 0, eats = 0, restores = 0, presses = 0, dodges = 0, bombs = 0 }
                 local done = false
                 for k = 1, 700 do
-                    local _, st9653 = t.var.varbit("varb9653_wgs")
+                    local _, st9653 = t.var.varbit("varbit_wgs")
                     if st9653 == STAGES.tormented_demons_dead then done = true break end
                     local _, now = t.tick()
                     local _, here = t.world.tile()
@@ -2529,12 +2529,12 @@ return {
                         t.chat.continue_()
                         pages = pages + 1
                     end
-                    local _, st = t.var.varbit("varb9653_wgs")
+                    local _, st = t.var.varbit("varbit_wgs")
                     if st == STAGES.complete then break end
                     t.ticks(2)
                 end
                 t.check("dragonkin.pages", pages >= 7, "the dragonkin's seven pages were continued (" .. pages .. ")")
-                t.exec("quest.stage.complete", t.var.await, "varb9653_wgs", STAGES.complete, 400)
+                t.exec("quest.stage.complete", t.var.await, "varbit_wgs", STAGES.complete, 400)
                 t.ticks(3)
                 t.quest.expect_complete()
                 t.expect("reward.thieving", t.skill.expect_gain("thieving", 80000, snap))

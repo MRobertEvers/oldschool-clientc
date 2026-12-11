@@ -35,7 +35,7 @@ return {
         "::give trout 4" },
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varb532_lost_tribe_quest",
+            varp = "varbit_lost_tribe_quest",
             constants = { not_started = 0, started = 1, witness = 2, permission = 3, tunnel = 4, book = 5, symbol = 6, generals = 7, mistag = 8, ham_hunt = 9, treaty = 10, complete = 11 },
             row = "quest_losttribe", display = "The Lost Tribe", points = 1,
         })
@@ -166,14 +166,14 @@ return {
         walk("talkToCook.toKitchen", STAIRS_TO_KITCHEN)
         talk_menu("cook", "cook", "Do you know what happened in the castle cellar?")
         drain_all("cook.end")
-        t.exec("cook.witness", t.var.await, "varb532_lost_tribe_quest", 2, 4)
+        t.exec("cook.witness", t.var.await, "varbit_lost_tribe_quest", 2, 4)
 
         -- [694..723] the Duke's permission, written on the closing click
         walk("talkToDuke.toStairs", KITCHEN_TO_STAIRS)
         up_to_duke("talkToDuke")
         talk_menu("duke.cook", "duke_of_lumbridge", "The cook says he saw something in the cellar")
         drain_all("duke.permission")
-        t.exec("duke.permits", t.var.await, "varb532_lost_tribe_quest", 3, 4)
+        t.exec("duke.permits", t.var.await, "varbit_lost_tribe_quest", 3, 4)
 
         -- [772..801] the dig, the squeeze, the brooch (taken twice: the pile stays)
         down_from_duke("goDownIntoBasement")
@@ -181,11 +181,11 @@ return {
         trapdoor_down("goDownIntoBasement")
         walk("usePickaxeOnRubble.walk", CELLAR_TO_HOLE)
         t.exec("usePickaxeOnRubble", t.player.use_on, "iron_pickaxe", t.player.by_symbol("loc", "lost_tribe_cellar_wall"))
-        t.exec("rubble.dug", t.var.await, "varb532_lost_tribe_quest", 4, 12)
+        t.exec("rubble.dug", t.var.await, "varbit_lost_tribe_quest", 4, 12)
         drain_all("rubble.objbox")
         hole_in("climbThroughHole")
         t.ticks(2)
-        t.exec("dark.medium", t.var.await, "varb278_darkness_level", 2, 4)
+        t.exec("dark.medium", t.var.await, "varbit_darkness_level", 2, 4)
         walk("grabBrooch.walk", { { 3222, 9618 }, { 3224, 9618 }, { 3229, 9610 } })
         t.exec("grabBrooch", t.player.click_obj, "lost_tribe_brooch", 3)
         t.exec("brooch.have", t.inv.await, "lost_tribe_brooch", 1, 6)
@@ -207,10 +207,10 @@ return {
         t.ticks(20)
         landed("trap.bank", 3230, 9582, 0)
         t.exec("trap.light.out", t.inv.await, "unlit_black_candle", 1, 3)
-        t.exec("dark.black", t.var.await, "varb278_darkness_level", 3, 3)
+        t.exec("dark.black", t.var.await, "varbit_darkness_level", 3, 3)
         t.exec("relight", t.player.use_item_on_item, "tinderbox", "unlit_black_candle")
         t.exec("relit", t.inv.await, "lit_black_candle", 1, 4)
-        t.exec("dark.lit", t.var.await, "varb278_darkness_level", 2, 4)
+        t.exec("dark.lit", t.var.await, "varbit_darkness_level", 2, 4)
         tablet_home("broochHome")
 
         -- [1224..1250] the brooch shown to the Duke
@@ -244,10 +244,10 @@ return {
         for i = 1, 5 do
             t.ui.invoke(w, 1)
             t.ticks(2)
-            t.exec("book.mark" .. i, t.var.await, "varb541_lost_tribe_bookmark", i, 3)
+            t.exec("book.mark" .. i, t.var.await, "varbit_lost_tribe_bookmark", i, 3)
             if i < 5 then t.expect("book.unfinished" .. i, t.quest.expect_stage("book")) end
         end
-        t.exec("readBook.done", t.var.await, "varb532_lost_tribe_quest", 6, 4)
+        t.exec("readBook.done", t.var.await, "varbit_lost_tribe_quest", 6, 4)
         local sgr, sw = t.ui.widget("lost_tribe_symbol_book:com_48")
         if sgr == "ok" then t.ui.invoke(sw, 1) end
         t.ticks(2)
@@ -291,7 +291,7 @@ return {
         t.player.emote("Goblin Bow")
         t.ticks(2)
         drain_all("emoteAtMistag.chat")
-        t.exec("emoteAtMistag", t.var.await, "varb532_lost_tribe_quest", 8, 6)
+        t.exec("emoteAtMistag", t.var.await, "varbit_lost_tribe_quest", 8, 6)
 
         -- [2945..2955] Mistag shows the way out
         talk_menu("mistag.out", "lost_tribe_mistag", "Can you show me the way out of the mines?")
@@ -300,14 +300,14 @@ return {
         landed("mistag.landed", 3235, 9610, 0)
         walk("goTalkToDukeAfterEmote.toHole", { { 3227, 9613 }, { 3225, 9617 }, { 3221, 9618 } })
         hole_out("goTalkToDukeAfterEmote.holeOut")
-        t.exec("dark.off", t.var.await, "varb278_darkness_level", 0, 4)
+        t.exec("dark.off", t.var.await, "varbit_darkness_level", 0, 4)
         walk("goTalkToDukeAfterEmote.toLadder", HOLE_TO_LADDER)
         ladder_up("goTalkToDukeAfterEmote")
         walk("goTalkToDukeAfterEmote.toStairs", KITCHEN_TO_STAIRS)
         up_to_duke("goTalkToDukeAfterEmote")
         talk_menu("duke.contact", "duke_of_lumbridge", "I've made contact with the cave goblins...")
         drain_all("duke.contact.end")
-        t.exec("contact.stage", t.var.await, "varb532_lost_tribe_quest", 9, 6)
+        t.exec("contact.stage", t.var.await, "varbit_lost_tribe_quest", 9, 6)
 
         -- [3345..3398] Sigmund's key, the chest, the Duke told
         t.exec("pickpocketSigmund", t.player.press, "lost_tribe_sigmund", 3, 20)
@@ -321,7 +321,7 @@ return {
         t.exec("unlockChest", t.player.click_loc, "lost_tribe_chest", 1)
         drain_all("chest.chat")
         t.exec("robes.have", t.inv.await, "ham_robe", 1, 6)
-        t.exec("robes.state", t.var.await, "varb534_lost_tribe_ham", 1, 4)
+        t.exec("robes.state", t.var.await, "varbit_lost_tribe_ham", 1, 4)
         t.exec("tellDuke.chestDoorOut", t.player.pass_door, { closed = "elfdoor", open = "elfdooropen",
             at = { 3207, 3214, 1 }, near = { 3208, 3214 }, far = { 3206, 3214 },
             far_ok = function(tt) return tt.x <= 3207 end, far_desc = "out of the chest room, x <= 3207" })
@@ -329,14 +329,14 @@ return {
         duke_door_in("tellDuke")
         talk_menu("duke.ham", "duke_of_lumbridge", "Did you know Sigmund is a member of HAM?")
         drain_all("duke.ham.end")
-        t.exec("ham.told", t.var.await, "varb534_lost_tribe_ham", 3, 4)
+        t.exec("ham.told", t.var.await, "varbit_lost_tribe_ham", 3, 4)
 
         -- [3500..3591] the hideout: the lock picked (one try in three), down, the crate
         down_from_duke("enterHamLair")
         walk("enterHamLair.outOfCastle", STAIRS_TO_COURTYARD)
         t.exec("goto-enterHamLair.field", t.player.goto_tile, 3166, 3251, 0)
         t.exec("ham.picklock", t.player.click_loc, "osf_trapdoor_closed", 5)
-        t.exec("ham.picklocked", t.var.await, "varb235_ham_thief", 1, 120)
+        t.exec("ham.picklocked", t.var.await, "varbit_ham_thief", 1, 120)
         t.exec("enterHamLair", t.player.climb, { loc = "osf_trapdoor_open", op = 1, op_name = "Climb-down",
             at = { 3166, 3252, 0 }, dest = { 3149, 9652, 0 } })
         t.exec("searchHamCrates", t.player.click_loc, "lost_tribe_crate", 1)
@@ -380,7 +380,7 @@ return {
         for _ = 1, 60 do
             t.ticks(3)
             t.chat.drain({ stop_at = "none" })
-            local vr, v = t.var.varbit("varb532_lost_tribe_quest")
+            local vr, v = t.var.varbit("varbit_lost_tribe_quest")
             stage = v
             if vr == "ok" and v == 11 then break end
         end

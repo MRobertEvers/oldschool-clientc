@@ -7,7 +7,7 @@
 --   ./src/build_opt/torirsserver --scriptrun test/varrock/varrock_easy_diary.lua --bots 1 \
 --       --name vdiary0 --ticks 9000 --session /tmp/vdiary --fixture test/raids/fixtures/fresh_lumbridge.ini
 
-local DIARY = "varp1176_varrock_achievement_diary"
+local DIARY = "varp_varrock_achievement_diary"
 local EASY_LINE = "<col=dc143c>Well done! You have completed an easy task in the Varrock area. Your Achievement Diary has been updated.</col>"
 local MEDIUM_LINE = "<col=dc143c>Well done! You have completed a medium task in the Varrock area. Your Achievement Diary has been updated.</col>"
 
@@ -227,7 +227,7 @@ return {
         })
 
         -- Easy 11, Haig Halen with 50 kudos (4649 [1794..1798]): the last.
-        t.cheat("::setvar varb3637_vm_kudos 50")
+        t.cheat("::setvar varbit_vm_kudos 50")
         go(t, 3258, 3449)
         t.ticklog.mark("easy.haig")
         t.exec("haig.talk", t.player.talk_to, "curator", 1)
@@ -235,7 +235,7 @@ return {
         claimed(t, "haig", 11)
         t.ticks(3)
         t.check("tier.box", t.msg.expect("Congratulations! You have completed all of the easy tasks in the Varrock area. Speak to Toby in Varrock square to claim your reward."))
-        local _, done = t.var.server("varb4479_varrock_diary_easy_complete")
+        local _, done = t.var.server("varbit_varrock_diary_easy_complete")
         t.check("tier.flag", done == 1, "varrock_diary_easy_complete = " .. tostring(done))
         t.chat.close()
 
@@ -256,7 +256,7 @@ return {
         t.chat.close()
         t.exec("toby.armour", t.inv.await, "varrock_armour_easy", 1, 5)
         t.exec("toby.lamp", t.inv.await, "diary_easy_lamp", 1, 5)
-        local _, reward = t.var.server("varb4519_varrock_easy_reward")
+        local _, reward = t.var.server("varbit_varrock_easy_reward")
         t.check("toby.reward_bit", reward == 1, "varrock_easy_reward = " .. tostring(reward))
 
         -- The lamp (4649 [1825..1830]): 2,500 Agility.

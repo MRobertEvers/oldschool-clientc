@@ -16,7 +16,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb7796_lovaquest",
+            varp = "varbit_lovaquest",
             constants = {
                 not_started = 0, undor = 2, tower = 3, puzzle = 4, furnace_done = 5,
                 power_done = 6, refinery_done = 7, unlocked = 8, hammer = 9,
@@ -266,7 +266,7 @@ return {
             end
         end
         t.check("doPowerPuzzle", true, "pressed " .. pressed .. " tile turns")
-        t.exec("doPowerPuzzle-done", t.var.await, "varb7797_lovaquest_electricity", 4, 30)
+        t.exec("doPowerPuzzle-done", t.var.await, "varbit_lovaquest_electricity", 4, 30)
         t.exec("doPowerPuzzle-dialog", t.chat.play, { "mesbox:You successfully align the power grid." })
         t.expect("quest.stage.power_done", t.quest.expect_stage("power_done"))
         t.exec("goto-goUpToGroundFloor", t.player.goto_tile, 1382, 10227, 0)
@@ -350,7 +350,7 @@ return {
             t.exec("pylon-m" .. n .. "-put", t.player.click_loc, "lovaquest_pylon_" .. mv[2], 1)
             t.exec("pylon-m" .. n .. "-put-box", t.chat.play, { "objbox:You add the level" })
         end
-        t.exec("altarSolved", t.var.await, "varb7800_lovaquest_altar", 2, 10)
+        t.exec("altarSolved", t.var.await, "varbit_lovaquest_altar", 2, 10)
         t.expect("quest.stage.unlocked", t.quest.expect_stage("unlocked"))
 
         -- [1313..1331]: down, the west stair, the hammer.

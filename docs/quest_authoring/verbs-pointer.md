@@ -215,11 +215,11 @@ pressed again from `src`, at most `attempts` presses, with `vitals` between pres
 Off `src` by 1-2 tiles (a stumble) it steps back on; further than that it STOPS (`stopped: ... not
 walked round the obstacle`) -- a retry that walked round the pit put mourningsendparti's player in it
 (run r4/2). A snagged tripwire still crosses, and its line is in the detail. `vitals` as a table eats
-one `eat` below `below` Hitpoints and drinks one antipoison dose while `varp102_poison` is non-zero;
+one `eat` below `below` Hitpoints and drinks one antipoison dose while `varp_poison` is non-zero;
 as a function it is called as is. Isafdar's crossings (rovingelves.lua `PITFALL_W/E`, `FOREST_E/W`,
 `TRIPWIRE_E/W`; mourningsendparti.lua adds `PITFALL_S/N` at 2274,3173-3175) are its subjects. A dense
 forest answering `You can see no way to get past this.` four times is content, not the verb:
-`[label,regicide_cross_dense_forest]` needs `%varp328_regicide_quest >= ^regicide_spoken_tracker2`
+`[label,regicide_cross_dense_forest]` needs `%varp_regicide_quest >= ^regicide_spoken_tracker2`
 (regicide_route.rs2:75). Every Isafdar trip presses every trap on it (sampler-findings: "Sample
 matthew-mbp-m4-b59, round 3" (a)).
 
@@ -745,7 +745,7 @@ drags it to the spot EggSolver's `addEggPair(model, x, y)` names: `t.ui.drag("ji
 { sym = "jigsaw:pieces", x = x, y = y })`. The drop reaches the server as IF_SCRIPT_TRIGGER
 (`torirs_jigsaw_piece_drop.cs2`), which enters `[if_button1,jigsaw:pieces]` with the piece in
 `last_slot` and piece, x, y, rotation in `last_trigger_int(0..3)` (`torirs_server_world.c`
-`IF_SCRIPT_TRIGGER_ROUTES`). Never pick a piece's spot or turn from `%varp4749_scrambled_puzzle`:
+`IF_SCRIPT_TRIGGER_ROUTES`). Never pick a piece's spot or turn from `%varp_scrambled_puzzle`:
 that varp is what the content writes, not what the player sees.
 
 #### A RUNCLIENTSCRIPT sent with a close reopened the group (b72, fixed)

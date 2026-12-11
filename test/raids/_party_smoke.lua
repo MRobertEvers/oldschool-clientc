@@ -178,8 +178,8 @@ return {
             for _, m in ipairs(lines or {}) do
                 if hp == nil and string.find(m.text, "Maiden", 1, true) then hp = tonumber(string.match(m.text, "hp=(%d+)")) end
             end
-            local _, bar = t.var.varbit("varb6448_tob_client_waveprogress_val")
-            local _, kind = t.var.varbit("varb6447_tob_client_waveprogress_type")
+            local _, bar = t.var.varbit("varbit_tob_client_waveprogress_val")
+            local _, kind = t.var.varbit("varbit_tob_client_waveprogress_type")
             t.step("spec.maiden.hp_3", hp == 2625 and "PASS" or "FAIL", string.format(
                 "measured %s (spec 2625 hp, grade A, tol exact); a Normal party of three, ::tobwhy on the tick after the barrier; 3500 x 750 / 1000 (tob.constant ^tob_maiden_hp_5 3500, ^tob_scale_3 750)", tostring(hp)))
             local permille = hp and math.floor(hp * 1000 / 3500) or nil
@@ -293,9 +293,9 @@ return {
         -- refreshes the whole party).
         t.ticks(2)
         local fight_orbs = orbs_text()
-        local _, o0 = t.var.varbit("varb6442_tob_client_p0")
-        local _, o1 = t.var.varbit("varb6443_tob_client_p1")
-        local _, o2 = t.var.varbit("varb6444_tob_client_p2")
+        local _, o0 = t.var.varbit("varbit_tob_client_p0")
+        local _, o1 = t.var.varbit("varbit_tob_client_p1")
+        local _, o2 = t.var.varbit("varbit_tob_client_p2")
         want("raidwide.hud.orb_full.members_in_fight", o1 == 27 and o2 == 27 and type(o0) == "number" and o0 >= 1 and o0 <= 27,
             "measured " .. fight_orbs .. " on p" .. role .. "'s client (members 27 each; the leader's own orb current, 1..27)")
         t.expect("party.barrier.bloat_read", t.party.barrier("bloat_read", 300))
@@ -380,7 +380,7 @@ return {
                     if zero == nil and total >= 99 then zero = row.tick end
                 end
             end
-            local _, orb = t.var.varbit("varb6444_tob_client_p2")
+            local _, orb = t.var.varbit("varbit_tob_client_p2")
             want("party.death.p3_in_ticklog", hr == "ok" and zero ~= nil,
                 string.format("hit_player pid 2 since tick %s: %d hit(s), ticks %s..%s, %d damage; p3's 99"
                     .. " hitpoints ran out on tick %s; p3's orb (varbit 6444) reads %s on the leader's client",

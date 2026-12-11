@@ -505,9 +505,9 @@ part_a(const char* content)
     }
     total = ToriRSMapEdCatalog_Query(catalog, TORIRSMAPED_CATALOG_NPC, "dialogue=yes", 0, records, 8);
     check(total > 500, "dialogue=yes finds the npcs with a Talk-to script");
-    total = ToriRSMapEdCatalog_Query(catalog, TORIRSMAPED_CATALOG_LOC, "multivar=varp0_mcannon", 0, records, 8);
+    total = ToriRSMapEdCatalog_Query(catalog, TORIRSMAPED_CATALOG_LOC, "multivar=varp_mcannon", 0, records, 8);
     check(total > 0, "multivar= finds the multiloc shells a var drives");
-    record = first_record(catalog, TORIRSMAPED_CATALOG_VARP, "varp0_mcannon", TORIRSMAPED_CATALOG_EXACT);
+    record = first_record(catalog, TORIRSMAPED_CATALOG_VARP, "varp_mcannon", TORIRSMAPED_CATALOG_EXACT);
     check(record >= 0 && ToriRSMapEdCatalog_Field(catalog, record, "users", value, sizeof(value))
               && atoi(value) > 0,
         "a varp knows the multi shells that read it");

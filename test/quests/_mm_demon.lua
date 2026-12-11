@@ -11,8 +11,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
     setup = {
-        "::setvar varp365_mm_main 5",
-        "::setvar varb126_mm_garkor 6",
+        "::setvar varp_mm_main 5",
+        "::setvar varbit_mm_garkor 6",
         "::setlevel attack 58",
         "::setlevel defence 44",
         "::setlevel strength 46",
@@ -52,7 +52,7 @@ return {
         end
         -- Protect from Magic, pressed only when it is off (the button toggles)
         local function protect()
-            local _, on = t.var.varbit("varb4116_prayer_protectfrommagic")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommagic")
             if on == 1 then return end
             t.ui.tab("prayer")
             t.ticks(2)
@@ -129,10 +129,10 @@ return {
         -- player holding off, the gnomes' 1s take it to 0 and it stands at 35
         t.ticklog.mark("leg.restore")
         protect()
-        t.cheat("::setvar varp172_option_nodef 1") -- auto retaliate off: the knives must not finish it
+        t.cheat("::setvar varp_option_nodef 1") -- auto retaliate off: the knives must not finish it
         t.cheat("::mm_demon_hp 2")
         t.ticks(60)
-        t.cheat("::setvar varp172_option_nodef 0")
+        t.cheat("::setvar varp_option_nodef 0")
 
         -- the kill ([1983]..[2140])
         t.ticklog.mark("leg.fight2")
@@ -142,7 +142,7 @@ return {
         t.note("fight2: " .. tostring(detail))
         t.ticks(8)
         t.chat.drain({})
-        stage("kill.stage", "varp365_mm_main", 6)
+        stage("kill.stage", "varp_mm_main", 6)
 
         -- the pages after it ([2144]..[2179])
         t.ticklog.mark("leg.after")
@@ -159,7 +159,7 @@ return {
             "player:Rest assured, I will do so. How do I leave this place?",
             "npc:Speak to Zooknock. He will arrange for you to leave.",
         })
-        stage("garkor.varbit", "varb126_mm_garkor", 7)
+        stage("garkor.varbit", "varbit_mm_garkor", 7)
         t.ticks(2)
         t.exec("zooknock2", t.player.talk_to, "mm_zooknock_final_battle", 1)
         await_page()

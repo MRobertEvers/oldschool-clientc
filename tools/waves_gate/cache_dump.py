@@ -1093,7 +1093,7 @@ GAMES = {
             ("38_79", (50, 45, 62, 57), "entrance"),
         ],
         # scratch vars a selftest proc borrows; not an asset of the game
-        "ref_exclude": {"varp7_mock_quest_progress"},
+        "ref_exclude": {"varp_torirs_mock_quest_progress"},
         # numeric references in the content that no symbol carries
         "ref_constants": [],
         "clientscripts": [(948, "ref: ^clientscript_fade_in inferno.constant:201"),

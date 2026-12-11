@@ -110,7 +110,7 @@ return {
         "::goto 3206 3233 0", -- the fixture's own tile (fresh_lumbridge.ini): the run starts in Lumbridge
     },
     bind = {
-        varp = "varb3293_peng_quest",
+        varp = "varbit_peng_quest",
         constants = {
             not_started = 0, birdhide_setup = 5, emotes_learned = 10, after_emotes = 15,
             relleka = 20, clockwork_penguin = 25, suit_iceberg = 30, zoo_trust = 35,
@@ -250,7 +250,7 @@ return {
             local _, etile = t.world.tile()
             local _, stage = t.quest.stage()
             t.note("leg.1.end: player at " .. etile.x .. "," .. etile.z .. " level " .. tostring(select(2, t.world.level()))
-                .. ", varb3293_peng_quest=" .. tostring(stage) .. ", clockwork book in backpack: "
+                .. ", varbit_peng_quest=" .. tostring(stage) .. ", clockwork book in backpack: "
                 .. tostring(select(2, t.inv.count("peng_book"))))
         end },
         { name = "suit_and_greetings", run = function(t)
@@ -265,9 +265,9 @@ return {
                     t.check(name .. ".emote" .. i .. ".widget", w ~= nil, "expected emote " .. i .. " = " .. tostring(en))
                     local ir = t.ui.invoke(w, 0)
                     t.ticks(3)
-                    local _, chk = t.var.server("varb3307_peng_emote_check")
+                    local _, chk = t.var.server("varbit_peng_emote_check")
                     t.check(name .. ".emote" .. i, ir == "ok" or ir == nil,
-                        "clicked " .. en .. " (invoke " .. tostring(ir) .. "), varb3307_peng_emote_check=" .. tostring(chk))
+                        "clicked " .. en .. " (invoke " .. tostring(ir) .. "), varbit_peng_emote_check=" .. tostring(chk))
                     t.chat.drain({ stop_at = "none", max_pages = 4 })
                 end
             end
@@ -342,8 +342,8 @@ return {
             t.exec("tuxedoTime", t.player.talk_to, "peng_larry_zoo", 3)
             t.exec("tuxedoTime-dialog", t.chat.play, { "player:Penguin time" })
             t.ticks(4)
-            t.check("tuxedoTime.suit", select(2, t.var.server("varb3306_peng_transmog")) == 1,
-                "peng_transmog=" .. tostring(select(2, t.var.server("varb3306_peng_transmog"))))
+            t.check("tuxedoTime.suit", select(2, t.var.server("varbit_peng_transmog")) == 1,
+                "peng_transmog=" .. tostring(select(2, t.var.server("varbit_peng_transmog"))))
 
             zoo_pen_in(t, "enterPenguinPen")
 
@@ -361,8 +361,8 @@ return {
             t.exec("exitSuit", t.player.talk_to, "peng_larry_zoo", 1)
             t.exec("exitSuit-dialog", t.chat.drain, { stop_at = "none", max_pages = 6 })
             t.ticks(3)
-            t.check("exitSuit.off", select(2, t.var.server("varb3306_peng_transmog")) == 0,
-                "peng_transmog=" .. tostring(select(2, t.var.server("varb3306_peng_transmog"))))
+            t.check("exitSuit.off", select(2, t.var.server("varbit_peng_transmog")) == 0,
+                "peng_transmog=" .. tostring(select(2, t.var.server("varbit_peng_transmog"))))
             t.exec("talkToLarryMissionReport", t.player.talk_to, "peng_larry_zoo", 1)
             t.exec("talkToLarryMissionReport-dialog", t.chat.play, {
                 "player:The penguin gave me his mission report",
@@ -381,8 +381,8 @@ return {
             t.exec("tuxedoTimeLumbridge", t.player.talk_to, "peng_larry_zoo", 3)
             t.exec("tuxedoTimeLumbridge-dialog", t.chat.drain, { stop_at = "none", max_pages = 6 })
             t.ticks(4)
-            t.check("tuxedoTimeLumbridge.suit", select(2, t.var.server("varb3306_peng_transmog")) == 1,
-                "peng_transmog=" .. tostring(select(2, t.var.server("varb3306_peng_transmog"))))
+            t.check("tuxedoTimeLumbridge.suit", select(2, t.var.server("varbit_peng_transmog")) == 1,
+                "peng_transmog=" .. tostring(select(2, t.var.server("varbit_peng_transmog"))))
 
             t.exec("goto-talkToThing", t.player.goto_tile, 3201, 3268, 0)
             t.exec("talkToThing", t.player.talk_to, "sheep_shearer_the_thing", 3)
@@ -396,8 +396,8 @@ return {
             local _, etile = t.world.tile()
             local _, stage = t.quest.stage()
             t.note("leg.2.end: player at " .. etile.x .. "," .. etile.z .. " level " .. tostring(select(2, t.world.level()))
-                .. ", varb3293_peng_quest=" .. tostring(stage) .. ", peng_report_1 x" .. tostring(select(2, t.inv.count("peng_report_1")))
-                .. ", suit worn (transmog)=" .. tostring(select(2, t.var.server("varb3306_peng_transmog"))))
+                .. ", varbit_peng_quest=" .. tostring(stage) .. ", peng_report_1 x" .. tostring(select(2, t.inv.count("peng_report_1")))
+                .. ", suit worn (transmog)=" .. tostring(select(2, t.var.server("varbit_peng_transmog"))))
         end },
         { name = "phrase_and_noodle", run = function(t)
             -- LEG 3 BEGIN: returnToZooPenguin
@@ -410,13 +410,13 @@ return {
                     t.check(name .. ".emote" .. i .. ".widget", w ~= nil, "expected emote " .. i .. " = " .. tostring(en))
                     local ir = t.ui.invoke(w, 0)
                     t.ticks(3)
-                    local _, chk = t.var.server("varb3307_peng_emote_check")
+                    local _, chk = t.var.server("varbit_peng_emote_check")
                     t.check(name .. ".emote" .. i, ir == "ok" or ir == nil,
-                        "clicked " .. en .. " (invoke " .. tostring(ir) .. "), varb3307_peng_emote_check=" .. tostring(chk))
+                        "clicked " .. en .. " (invoke " .. tostring(ir) .. "), varbit_peng_emote_check=" .. tostring(chk))
                     t.chat.drain({ stop_at = "none", max_pages = 4 })
                 end
             end
-            local function transmog() return select(2, t.var.server("varb3306_peng_transmog")) end
+            local function transmog() return select(2, t.var.server("varbit_peng_transmog")) end
             local function suit_up(name, larry)
                 t.exec(name, t.player.talk_to, larry, 3)
                 t.exec(name .. "-dialog", t.chat.drain, { stop_at = "none", max_pages = 6 })
@@ -637,7 +637,7 @@ return {
             local _, etile = t.world.tile()
             local _, stage = t.quest.stage()
             t.note("leg.3.end: player at " .. etile.x .. "," .. etile.z .. " level " .. tostring(select(2, t.world.level()))
-                .. ", varb3293_peng_quest=" .. tostring(stage) .. ", suit worn (transmog)=" .. tostring(transmog())
+                .. ", varbit_peng_quest=" .. tostring(stage) .. ", suit worn (transmog)=" .. tostring(transmog())
                 .. ", peng_id x" .. tostring(select(2, t.inv.count("peng_id"))) .. ", peng_report_1 x" .. tostring(select(2, t.inv.count("peng_report_1")))
                 .. ", peng_report_2 x" .. tostring(select(2, t.inv.count("peng_report_2"))) .. ", peng_report_3 x" .. tostring(select(2, t.inv.count("peng_report_3")))
                 .. ", peng_cowbell x" .. tostring(select(2, t.inv.count("peng_cowbell"))))
@@ -685,8 +685,8 @@ return {
             local _, ctile = t.world.tile()
             t.check("enterAgilityCourse.outside", ctile.z < 4100 and select(2, t.world.level()) == 1,
                 "on the penguin course at " .. ctile.x .. "," .. ctile.z .. " level " .. tostring(select(2, t.world.level())))
-            local function transmog() return select(2, t.var.server("varb3306_peng_transmog")) end
-            local function agility_state() return select(2, t.var.server("varb3305_peng_agility_state")) end
+            local function transmog() return select(2, t.var.server("varbit_peng_transmog")) end
+            local function agility_state() return select(2, t.var.server("varbit_peng_agility_state")) end
             local function at() local _, p = t.world.tile(); return p.x .. "," .. p.z .. "," .. tostring(select(2, t.world.level())) end
 
             -- agilityEnterWater / agilityExitWater: the ledge climbs down into the wading water (seam2)
@@ -709,7 +709,7 @@ return {
                 t.exec("agilityJumpStones-" .. i, t.player.click_loc, "peng_jump_stone_clickzone_0" .. i, 1)
                 t.ticks(3)
             end
-            t.check("agilityJumpStones.done", agility_state() == 1, "varb3305_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.check("agilityJumpStones.done", agility_state() == 1, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityTreadSoftly: four icicle pillars, west to east (the first press can flake: retry)
             -- pillar tiles from m41_63.jl2 (21134 at level 1): x 2644, 2652, 2658, 2662
@@ -726,12 +726,12 @@ return {
                 t.check(nm, res == "ok", "pillar " .. pillars[i].x .. "," .. pillars[i].z .. ": " .. tostring(res) .. " " .. tostring(det)
                     .. "; now at " .. at())
             end
-            t.check("agilityTreadSoftly.done", agility_state() == 2, "varb3305_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.check("agilityTreadSoftly.done", agility_state() == 2, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityCrossIce
             t.exec("agilityCrossIce", t.player.click_loc, "peng_agility_slippery_glitters01", 1)
             t.ticks(8)
-            t.check("agilityCrossIce.done", agility_state() == 3, "varb3305_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
+            t.check("agilityCrossIce.done", agility_state() == 3, "varbit_peng_agility_state=" .. tostring(agility_state()) .. " at " .. at())
 
             -- agilityDone
             t.exec("agilityDone", t.player.talk_to, "peng_agility_instructor", 1)
@@ -778,14 +778,14 @@ return {
             t.exec("pingPong1-dialog", t.chat.drain, { stop_at = "none", max_pages = 40 })
             t.ticks(4)
             local _, stage = t.quest.stage()
-            t.note("leg.4.end: player at " .. at() .. ", varb3293_peng_quest=" .. tostring(stage)
+            t.note("leg.4.end: player at " .. at() .. ", varbit_peng_quest=" .. tostring(stage)
                 .. ", suit worn (transmog)=" .. tostring(transmog()) .. ", peng_id x" .. tostring(select(2, t.inv.count("peng_id")))
                 .. ", peng_cowbell x" .. tostring(select(2, t.inv.count("peng_cowbell"))) .. "; next: instruments (bongos, cowbell) for Ping and Pong")
             -- LEG 4 END
         end },
         { name = "bongos_and_war_room", run = function(t)
             -- LEG 5 BEGIN: makeBongos
-            local function transmog() return select(2, t.var.server("varb3306_peng_transmog")) end
+            local function transmog() return select(2, t.var.server("varbit_peng_transmog")) end
             local function at() local _, p = t.world.tile(); return p.x .. "," .. p.z .. "," .. tostring(select(2, t.world.level())) end
             local function stage() return select(2, t.quest.stage()) end
             local function count(name) return select(2, t.inv.count(name)) end
@@ -879,7 +879,7 @@ return {
             t.check("killIcelords.margin", lowest_hp ~= nil and lowest_hp >= 18 and food_r == "ok" and food_left >= 1,
                 kills .. " fight(s), lowest hp " .. tostring(lowest_hp) .. "/70, lobsters left " .. tostring(food_left)
                     .. " of " .. tostring(food_start) .. " carried in (margin: lowest hp >= 18, a quarter of 70, AND food left)")
-            t.check("killIcelords.opened", stage() == 130, "after " .. kills .. " kill(s) varb3293_peng_quest=" .. tostring(stage()))
+            t.check("killIcelords.opened", stage() == 130, "after " .. kills .. " kill(s) varbit_peng_quest=" .. tostring(stage()))
             local atk_gain = select(2, t.skill.read("attack")).experience - atk_before
             t.check("killIcelords.xp", atk_gain >= 40 * kills,
                 "Attack XP +" .. atk_gain .. " over " .. kills .. " kill(s) (the pen awards 40 per kill, plus combat xp)")

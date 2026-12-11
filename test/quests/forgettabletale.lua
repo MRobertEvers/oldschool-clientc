@@ -72,7 +72,7 @@ end
 
 local function stones(t)
     return "carried green " .. n(t, GREEN) .. " yellow " .. n(t, YELLOW) .. ", slab green "
-        .. tostring(sv(t, "varb861_forget_num_left")) .. " yellow " .. tostring(sv(t, "varb862_forget_num_right"))
+        .. tostring(sv(t, "varbit_forget_num_left")) .. " yellow " .. tostring(sv(t, "varbit_forget_num_right"))
 end
 
 -- A storage box: the op, the mesbox three ticks on, the stones it held added to the pack.
@@ -100,8 +100,8 @@ local function junction(t, i) return sv(t, "varb" .. (842 + i) .. "_forget_if" .
 local function set_route(t, start_row, iface, steps, ok_row, route)
     t.exec(start_row, t.player.click_loc, "keldagrim_track_junction_control_box", 1)
     t.exec(start_row .. "-open", t.ui.await_open, iface, 30)
-    t.check(start_row .. "-loaded", sv(t, "varb861_forget_num_left") == n(t, GREEN)
-        and sv(t, "varb862_forget_num_right") == n(t, YELLOW), stones(t))
+    t.check(start_row .. "-loaded", sv(t, "varbit_forget_num_left") == n(t, GREEN)
+        and sv(t, "varbit_forget_num_right") == n(t, YELLOW), stones(t))
     for _, s in ipairs(steps) do
         local i, want, name = s[1], s[2], s[3]
         local _, w = t.ui.widget(iface .. ":switch_" .. SWITCHES:sub(i + 1, i + 1))
@@ -138,11 +138,11 @@ local function ride_to_platform(t, row, small)
     local want = small and 1 or 2
     t.await({ level = function()
         local tl = here(t)
-        return tl ~= nil and tl.level == 1 and sv(t, "varp7868_forget_route") == want
+        return tl ~= nil and tl.level == 1 and sv(t, "varp_torirs_forget_route") == want
     end, note = row .. ": the platform" }, 60)
     local _, txt = here(t)
-    t.check(row .. "-platform", (here(t) or {}).level == 1 and sv(t, "varp7868_forget_route") == want,
-        "at " .. txt .. ", box " .. tostring(sv(t, "varp7868_forget_route")) .. " (want platform box " .. want .. ")")
+    t.check(row .. "-platform", (here(t) or {}).level == 1 and sv(t, "varp_torirs_forget_route") == want,
+        "at " .. txt .. ", box " .. tostring(sv(t, "varp_torirs_forget_route")) .. " (want platform box " .. want .. ")")
 end
 -- `cart` is the platform's own cart tile (template-equivalent in the copy), for the same
 -- reason as search_box's `box` (--raw 3059, 3152, 3798, 3939, 4416, 4543).
@@ -168,11 +168,11 @@ return {
         "::setlevel farming 17",
         -- The Giant Dwarf leaves the player in a company; the recorder's was the Green Gemstone
         -- (4646 [2629..2656]), whose director takes the boarding down at stage 80.
-        "::setvar varb578_giantdwarf_current_company 4",
+        "::setvar varbit_giantdwarf_current_company 4",
         -- Rowdy dwarf names one of 24 items on the first ask (forget_rowdy_talk); the recording's
         -- was a fake beard (4637 [1174], index 12). A request already set is kept, so the test
         -- gives the recorded one and brings it.
-        "::setvar varp7869_forget_rowdy_item 12",
+        "::setvar varp_torirs_forget_rowdy_item 12",
         "::give feud_karidian_fakebeard 1",
         -- Brought along: two beers (the Drunken Dwarf's, and the one drunk at the end), a beer
         -- glass (Gauss's toast, then the stout), a kebab (held for the ending), the brewing
@@ -192,7 +192,7 @@ return {
         "::wield bronze_dagger",
     },
     bind = {
-        varp = "varb822_forget_quest",
+        varp = "varbit_forget_quest",
         constants = {
             not_started = 0, talk_drunkdwarf = 10, bring_beer = 20, collect_seeds = 30,
             grow_kelda = 40, brew_stout = 50, give_stout = 60, hear_more = 65,
@@ -343,10 +343,10 @@ return {
                 "player:What?? Where am I going to get that!",
                 "npc:You can at least make the effort.",
             })
-            t.check("talkToRowdyDwarf-request", sv(t, "varp7869_forget_rowdy_item") == 12
-                and sv(t, "varb829_forget_seed2_told") == 1,
-                "forget_rowdy_item=" .. tostring(sv(t, "varp7869_forget_rowdy_item")) .. " (want 12, the fake beard), seed2_told="
-                .. tostring(sv(t, "varb829_forget_seed2_told")))
+            t.check("talkToRowdyDwarf-request", sv(t, "varp_torirs_forget_rowdy_item") == 12
+                and sv(t, "varbit_forget_seed2_told") == 1,
+                "forget_rowdy_item=" .. tostring(sv(t, "varp_torirs_forget_rowdy_item")) .. " (want 12, the fake beard), seed2_told="
+                .. tostring(sv(t, "varbit_forget_seed2_told")))
             t.exec("talkToRowdyDwarf-trade", t.player.talk_to, "dwarf_city_rowdy_dwarf", 1)
             play(t, "talkToRowdyDwarf-trade-dialog", {
                 "player:Do you have any Kelda seeds?",
@@ -440,8 +440,8 @@ return {
             t.check("talkToGauss-seed", n(t, "kelda_hop_seed") == 4 and n(t, "beer_glass") == 1,
                 "kelda seeds " .. n(t, "kelda_hop_seed") .. " (want 4), beer glass " .. n(t, "beer_glass") .. " (want 1: kept)")
             local _, txt = here(t)
-            t.check("leg.1.state", sv(t, "varb822_forget_quest") == 30 and n(t, "kelda_hop_seed") == 4,
-                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varb822_forget_quest")) .. ", seeds " .. n(t, "kelda_hop_seed"))
+            t.check("leg.1.state", sv(t, "varbit_forget_quest") == 30 and n(t, "kelda_hop_seed") == 4,
+                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varbit_forget_quest")) .. ", seeds " .. n(t, "kelda_hop_seed"))
         end },
         { name = "kelda_patch", run = function(t)
             -- LEG 2: Rind's leave, the patch, the wait, the harvest, up to the brewery
@@ -463,10 +463,10 @@ return {
             -- plantKelda: rake the weeds, then use the seeds on the weeded patch
             t.exec("goto-plantKelda", t.player.goto_tile, 2854, 10201, 0)
             t.exec("plantKelda-rake", t.player.click_loc, "farming_hops_patch_keldagrim", 1)
-            t.exec("plantKelda-weeded", t.var.await, "varb823_forget_farming", 3, 200)
+            t.exec("plantKelda-weeded", t.var.await, "varbit_forget_farming", 3, 200)
             local patch = t.player.by_symbol("loc", "farming_hops_patch_keldagrim")
             t.exec("plantKelda", t.player.use_on, "kelda_hop_seed", patch)
-            t.exec("plantKelda-growing", t.var.await, "varb823_forget_farming", 4, 12)
+            t.exec("plantKelda-growing", t.var.await, "varbit_forget_farming", 4, 12)
             t.check("plantKelda-planted", select(2, t.inv.count("kelda_hop_seed")) == 0,
                 "kelda seeds left: " .. tostring(select(2, t.inv.count("kelda_hop_seed"))))
 
@@ -481,7 +481,7 @@ return {
                 if row.serial > kelda_since then kelda_since = row.serial end
             end
             t.exec("waitForKelda-skip", t.clock.skip, 20)
-            t.exec("waitForKelda", t.var.await, "varb823_forget_farming", 8, 110)
+            t.exec("waitForKelda", t.var.await, "varbit_forget_farming", 8, 110)
             local kelda_seen = false
             local _, after = t.chat.lines(kelda_since)
             for _, row in ipairs(after or {}) do
@@ -505,7 +505,7 @@ return {
                 at = { 2915, 10196, 0 }, dest = { 2914, 10196, 1 } })
             local _, txt = here(t)
             t.check("leg.2.state", select(2, t.world.level()) == 1 and n(t, "kelda_hops") == 1,
-                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varb822_forget_quest")) .. ", kelda hops " .. n(t, "kelda_hops"))
+                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varbit_forget_quest")) .. ", kelda hops " .. n(t, "kelda_hops"))
         end },
         { name = "brewing", run = function(t)
             -- LEG 3: the pot, the yeast, the vat, the wait, the valve, the barrel (4646 [684..2217])
@@ -533,32 +533,32 @@ return {
             local vat = t.player.by_symbol("loc", "brewing_vat_1")
             t.exec("addWater", t.player.use_on, "bucket_water", vat)
             play(t, "addWater-dialog", { "objbox:You add some water to the vat." })
-            t.check("addWater-v", sv(t, "varb736_brewing_vat_varbit_1") == 1 and n(t, "bucket_water") == 0 and n(t, "bucket_empty") == 2,
-                "vat " .. tostring(sv(t, "varb736_brewing_vat_varbit_1")) .. " (want 1), buckets of water " .. n(t, "bucket_water")
+            t.check("addWater-v", sv(t, "varbit_brewing_vat_varbit_1") == 1 and n(t, "bucket_water") == 0 and n(t, "bucket_empty") == 2,
+                "vat " .. tostring(sv(t, "varbit_brewing_vat_varbit_1")) .. " (want 1), buckets of water " .. n(t, "bucket_water")
                 .. ", empty buckets " .. n(t, "bucket_empty"))
             t.exec("addMalts", t.player.use_on, "barley_malt", vat)
             play(t, "addMalts-dialog", { "objbox:You add some barley malt to the vat." })
-            t.check("addMalts-v", sv(t, "varb736_brewing_vat_varbit_1") == 2 and n(t, "barley_malt") == 0,
-                "vat " .. tostring(sv(t, "varb736_brewing_vat_varbit_1")) .. " (want 2), barley malt " .. n(t, "barley_malt"))
+            t.check("addMalts-v", sv(t, "varbit_brewing_vat_varbit_1") == 2 and n(t, "barley_malt") == 0,
+                "vat " .. tostring(sv(t, "varbit_brewing_vat_varbit_1")) .. " (want 2), barley malt " .. n(t, "barley_malt"))
             t.exec("addKelda", t.player.use_on, "kelda_hops", vat)
             play(t, "addKelda-dialog", { "objbox:You add some kelda hops to the vat." })
-            t.check("addKelda-v", sv(t, "varb736_brewing_vat_varbit_1") == 68 and n(t, "kelda_hops") == 0,
-                "vat " .. tostring(sv(t, "varb736_brewing_vat_varbit_1")) .. " (want 68), kelda hops " .. n(t, "kelda_hops"))
+            t.check("addKelda-v", sv(t, "varbit_brewing_vat_varbit_1") == 68 and n(t, "kelda_hops") == 0,
+                "vat " .. tostring(sv(t, "varbit_brewing_vat_varbit_1")) .. " (want 68), kelda hops " .. n(t, "kelda_hops"))
             t.exec("addYeast", t.player.use_on, "ale_yeast", vat)
             play(t, "addYeast-dialog", { "objbox:You add a pot of ale yeast into the vat and the contents begin to ferment." })
-            t.check("addYeast-v", sv(t, "varb736_brewing_vat_varbit_1") == 69 and n(t, "ale_yeast") == 0 and n(t, "pot_empty") == 1,
-                "vat " .. tostring(sv(t, "varb736_brewing_vat_varbit_1")) .. " (want 69), ale yeast " .. n(t, "ale_yeast")
+            t.check("addYeast-v", sv(t, "varbit_brewing_vat_varbit_1") == 69 and n(t, "ale_yeast") == 0 and n(t, "pot_empty") == 1,
+                "vat " .. tostring(sv(t, "varbit_brewing_vat_varbit_1")) .. " (want 69), ale yeast " .. n(t, "ale_yeast")
                 .. ", empty pots " .. n(t, "pot_empty") .. " (want 1: the pot comes back)")
 
             -- waitBrewing: two stages on the farming clock's five-minute marks (4646 [1367], [1864])
             t.exec("waitBrewing-skip", t.clock.skip, 10)
-            t.exec("waitBrewing", t.var.await_server, "varb736_brewing_vat_varbit_1", 71, 110)
+            t.exec("waitBrewing", t.var.await_server, "varbit_brewing_vat_varbit_1", 71, 110)
 
             t.exec("turnValve", t.player.click_loc, "vat_valve_1", 1)
             play(t, "turnValve-dialog", { "mesbox:You turn the valve, releasing one pint of Kelda Stout into the barrel." })
-            t.check("turnValve-v", sv(t, "varb738_brewing_barrel_varbit_1") == 3 and sv(t, "varb736_brewing_vat_varbit_1") == 0,
-                "barrel " .. tostring(sv(t, "varb738_brewing_barrel_varbit_1")) .. " (want 3), vat "
-                .. tostring(sv(t, "varb736_brewing_vat_varbit_1")) .. " (want 0)")
+            t.check("turnValve-v", sv(t, "varbit_brewing_barrel_varbit_1") == 3 and sv(t, "varbit_brewing_vat_varbit_1") == 0,
+                "barrel " .. tostring(sv(t, "varbit_brewing_barrel_varbit_1")) .. " (want 3), vat "
+                .. tostring(sv(t, "varbit_brewing_vat_varbit_1")) .. " (want 0)")
             local barrel = t.player.by_symbol("loc", "brewing_barrel_1")
             t.exec("useGlassOnBarrel", t.player.use_on, "beer_glass", barrel)
             play(t, "useGlassOnBarrel-dialog", { "objbox:You fill the glass with Kelda Stout. The barrel is now empty." })
@@ -571,7 +571,7 @@ return {
                 at = { 2915, 10196, 1 }, dest = { 2917, 10196, 0 } })
             local _, txt = here(t)
             t.check("leg.3.state", at(t, 2917, 10196, 0) and n(t, "kelda_stout") == 1,
-                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varb822_forget_quest")))
+                "at " .. txt .. ", forget_quest=" .. tostring(sv(t, "varbit_forget_quest")))
         end },
         { name = "tale_and_tunnel", run = function(t)
             -- LEG 4: the stout and the tale, the conductor, the director, the secret cart
@@ -649,8 +649,8 @@ return {
                 "player:Thanks! I'll investigate the tunnel immediately!",
             })
             t.expect("quest.stage.tunnels_first", t.quest.expect_stage("tunnels_first"))
-            t.check("talkToDirector-boarding", sv(t, "varb825_forget_boarding_removed") == 1,
-                "forget_boarding_removed=" .. tostring(sv(t, "varb825_forget_boarding_removed")))
+            t.check("talkToDirector-boarding", sv(t, "varbit_forget_boarding_removed") == 1,
+                "forget_boarding_removed=" .. tostring(sv(t, "varbit_forget_boarding_removed")))
             -- goDownFromDirector: the same stairs' upper copy (maplink to 2893,10209,0)
             t.exec("goto-goDownFromDirector", t.player.goto_tile, 2896, 10209, 1)
             t.exec("goDownFromDirector", t.player.climb, { loc = "dwarf_keldagrim_wide_stairs_upper", op = 1, op_name = "Climb-down",
@@ -666,8 +666,8 @@ return {
             scene(t, "tunnelEntry.cutscene", pan, { { op = "moveto", height = 1000 }, { op = "lookat", height = 500 },
                 { op = "moveto", height = 1000 }, { op = "reset" } })
             local _, txt = here(t)
-            t.check("takeSecretCart-hub", at(t, 1863, 4956, 1) and sv(t, "varb837_forget_region_status") == 1,
-                "at " .. txt .. " (want the hub 1863,4956,1), region_status " .. tostring(sv(t, "varb837_forget_region_status")))
+            t.check("takeSecretCart-hub", at(t, 1863, 4956, 1) and sv(t, "varbit_forget_region_status") == 1,
+                "at " .. txt .. " (want the hub 1863,4956,1), region_status " .. tostring(sv(t, "varbit_forget_region_status")))
         end },
         { name = "puzzle_group_one", run = function(t)
             -- LEG 5: the first group's three routes (forget_route_expected 1..3), the listening room
@@ -690,9 +690,9 @@ return {
             t.expect("quest.stage.listening_room", t.quest.expect_stage("listening_room"))
             -- The room is a copy of its own, the template's plane 2 on its plane 0 (4646 [3365]).
             t.check("listenToConversation-room", select(2, t.world.level()) == 0 and n(t, GREEN) == 0 and n(t, YELLOW) == 0
-                and sv(t, "varb869_forget_room1_once") == 1,
+                and sv(t, "varbit_forget_room1_once") == 1,
                 "level " .. tostring(select(2, t.world.level())) .. ", " .. stones(t) .. ", room1_once="
-                .. tostring(sv(t, "varb869_forget_room1_once")))
+                .. tostring(sv(t, "varbit_forget_room1_once")))
             -- The player crawls in the listening room (4646 [3365]: the BAS human_crawl_ready_for_forget
             -- / human_crawling with no run, so [3412..3422] went a tile a tick with run on): every
             -- step of a six-tile walk east is one tile (a run steps two).
@@ -756,10 +756,10 @@ return {
             play(t, "searchCrate2-dialog", { "mesbox:You find something that seems to shed some light on what happened to the drunken dwarf" })
             t.exec("searchCrate1", t.player.click_loc, "forget_metal_crate_withpapers1", 1)
             play(t, "searchCrate1-dialog", { "mesbox:You find a copy of a letter, addressed to the boatman" })
-            t.check("library-read", sv(t, "varb833_forget_room2_bookcase") == 1 and sv(t, "varb834_forget_room2_paper1") == 1
-                and sv(t, "varb835_forget_room2_paper2") == 1,
-                "bookcase=" .. tostring(sv(t, "varb833_forget_room2_bookcase")) .. " paper1=" .. tostring(sv(t, "varb834_forget_room2_paper1"))
-                .. " paper2=" .. tostring(sv(t, "varb835_forget_room2_paper2")))
+            t.check("library-read", sv(t, "varbit_forget_room2_bookcase") == 1 and sv(t, "varbit_forget_room2_paper1") == 1
+                and sv(t, "varbit_forget_room2_paper2") == 1,
+                "bookcase=" .. tostring(sv(t, "varbit_forget_room2_bookcase")) .. " paper1=" .. tostring(sv(t, "varbit_forget_room2_paper1"))
+                .. " paper2=" .. tostring(sv(t, "varbit_forget_room2_paper2")))
             -- leaveLibrary: "Move deeper into the mines?" Yes; 118, the fade, the third group's pan
             local pan = t.cutscene.mark()
             t.exec("leaveLibrary", t.player.click_loc, "forget_story_exit_next", 1)
@@ -809,12 +809,12 @@ return {
             })
             t.expect("quest.stage.report_veldaban", t.quest.expect_stage("report_veldaban"))
             -- the region mark goes with the last line's close, twelve ticks after it (4646 [4887])
-            t.await({ level = function() return sv(t, "varb837_forget_region_status") == 0 end,
+            t.await({ level = function() return sv(t, "varbit_forget_region_status") == 0 end,
                 note = "the last line's close" }, 20)
             local _, txt = here(t)
             t.check("leg.7.state", at(t, 2917, 10163, 0) and n(t, GREEN) == 0 and n(t, YELLOW) == 0
-                and sv(t, "varb837_forget_region_status") == 0,
-                "at " .. txt .. " (want 2917,10163,0), " .. stones(t) .. ", region_status " .. tostring(sv(t, "varb837_forget_region_status")))
+                and sv(t, "varbit_forget_region_status") == 0,
+                "at " .. txt .. " (want 2917,10163,0), " .. stones(t) .. ", region_status " .. tostring(sv(t, "varbit_forget_region_status")))
         end },
         { name = "finale", run = function(t)
             -- LEG 8: Veldaban at 120 (4646 [5012..5022]), then the beer drunk in the Laughing Miner
@@ -867,7 +867,7 @@ return {
                     { op = "moveto", height = 330 }, { op = "moveto", height = 300 },
                     { op = "lookat", height = 175 }, { op = "moveto", height = 450 }, { op = "reset" } } })
             end
-            t.await({ level = function() return sv(t, "varb822_forget_quest") == 140 end, note = "the scene's end" }, 40)
+            t.await({ level = function() return sv(t, "varbit_forget_quest") == 140 end, note = "the scene's end" }, 40)
             -- D+160 [5295]: the glass and the kebab both taken as the player gets up
             t.check("eatKebab-spent", n(t, "kebab") == 0 and n(t, "beer_glass") == 0,
                 "kebab " .. n(t, "kebab") .. ", beer glass " .. n(t, "beer_glass") .. " (want 0 and 0)")

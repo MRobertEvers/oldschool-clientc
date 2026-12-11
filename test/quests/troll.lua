@@ -32,7 +32,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp317_troll_quest",
+            varp = "varp_troll_quest",
             constants = { not_started = 0, started = 10, defeated_dad = 20, entered_prison = 30, freed_godric = 40, complete = 50 },
             row = "quest_trollstronghold",
             display = "Troll Stronghold",
@@ -282,9 +282,9 @@ return {
             local wr, w = t.ui.widget("prayerbook:prayer15")
             t.ui.invoke(w, 1)
             t.ticks(2)
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             local _, pr = t.skill.read("prayer")
-            t.check("killGeneral-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varb4118_prayer_protectfrommelee " .. tostring(on) .. "; prayer skill " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
+            t.check("killGeneral-protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varbit_prayer_protectfrommelee " .. tostring(on) .. "; prayer skill " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
         end
         local _, sharks_at_general = t.inv.count("shark")
         -- Where the recorder stood to take the first general (RSProx index 4455 [1344]): the hall's west side. From

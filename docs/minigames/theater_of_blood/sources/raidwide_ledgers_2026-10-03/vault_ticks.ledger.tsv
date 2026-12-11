@@ -4,10 +4,10 @@ index	step	verdict	ticks	shots	detail
 2	s7v.enter	PASS	6	002-s7v.enter	in tob verzik (entry) at 6432,84,0; boss present (verzik_initial slot 54 at 6430,99); handle 1, started 0, fight 6432,84,0
 3	s7v.talk	PASS	6	003-s7v.talk	map_flag: dialogue npc is up
 4	s7v.begin	PASS	2	004-npc-p1,005-options-p2,006-options-p3,007-s7v.begin	3 page(s): npc:So, you wish to entertain me? , options:options, options:choose:Yes, begin the fight.
-5	s7v.prayer	PASS	0	008-s7v.prayer	protectfrommagic on: pressed prayerbook:prayer13 (component 35454997) on drive tick 25; varb4116_prayer_protectfrommagic 0 -> 1 (server) read on drive tick 25 (+0)
+5	s7v.prayer	PASS	0	008-s7v.prayer	protectfrommagic on: pressed prayerbook:prayer13 (component 35454997) on drive tick 25; varbit_prayer_protectfrommagic 0 -> 1 (server) read on drive tick 25 (+0)
 6	s7v.verzik_dead	PASS	88	009-s7v.verzik_dead	The throne collapses, revealing a staircase. | <col=ffd700>A new personal best! | <col=8f0000>Verzik Vitur has fallen. | tobvzskip spent=600 | You eat the Shark. | You eat the Shark. | You eat the Shark. | <col=8f0000>Verzik Vitur sheds her shell again! | You eat the Shark. | You eat the Shark. | tobvzskip spent=400 | <col=8f0000>Verzik Vitur sheds her shell. | tobvzskip spent=300
 7	s7v.backpack_untouched	PASS	2	010-s7v.backpack_untouched	coins 0 deathrune 0 bloodrune 0 vial_blood 0
-8	s7v.loot_flag_set	PASS	0	011-s7v.loot_flag_set	varb11958_tob_should_have_loot 1
+8	s7v.loot_flag_set	PASS	0	011-s7v.loot_flag_set	varbit_tob_should_have_loot 1
 9	s7v.still_in_raid	PASS	0	012-s7v.still_in_raid	varp5893_tob_active 1
 10	s7v.trapdoor_wait	PASS	1	013-s7v.trapdoor_wait	transforming throne at hand-off: ok; ok
 11	s7v.trapdoor	PASS	0	014-s7v.trapdoor	ok ?,? id 32738

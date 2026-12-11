@@ -196,19 +196,19 @@ write_fixture(void)
         "^cook_not_started = 0\n^cook_started = 1\n^cook_complete = 2\n^cook_questpoints = 1\n");
     write_at(g_content, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2",
         "[opnpc1,cook]\n"
-        "if (%varp29_cookquest = ^cook_not_started) {\n"
+        "if (%varp_cookquest = ^cook_not_started) {\n"
         "    @cook_start;\n"
         "}\n"
-        "if (%varp29_cookquest = ^cook_started) {\n"
+        "if (%varp_cookquest = ^cook_started) {\n"
         "    ~chatnpc(^chat_neutral, \"Got them yet?\");\n"
         "}\n"
         "\n"
         "[label,cook_start]\n"
         "~chatnpc(^chat_sad, \"What am I to do?\");\n"
-        "%varp29_cookquest = ^cook_started;\n"
+        "%varp_cookquest = ^cook_started;\n"
         "\n"
         "[proc,cook_complete]\n"
-        "%varp29_cookquest = ^cook_complete;\n");
+        "%varp_cookquest = ^cook_complete;\n");
     write_at(g_content, "server/scripts/quests/quest_cook/journal/quest_cook_journal.rs2",
         "[questjournal,quest_cook]\n~send_quest_journal(\"I spoke to the cook.\");\n");
 
@@ -218,7 +218,7 @@ write_fixture(void)
         "quest_cook\tcooks_assistant\tcooksassistant\t\t1\tgreen\t\t\t\t\n");
     write_at(g_repo, "tools/quest_gate/quest_inventory.tsv",
         "dir\thuman_name\tvarp\tconst_not_started\tconst_complete\n"
-        "quest_cook\tCook's Assistant\t%varp29_cookquest\t^cook_not_started\t^cook_complete\n");
+        "quest_cook\tCook's Assistant\t%varp_cookquest\t^cook_not_started\t^cook_complete\n");
     write_at(g_repo, "tools/quest_gate/new_quest.py", "# stand-in\n");
     write_at(g_repo, "tools/quest_gate/run.py", "# stand-in\n");
     write_at(g_repo, "tools/quest_gate/gate.py", "# stand-in\n");

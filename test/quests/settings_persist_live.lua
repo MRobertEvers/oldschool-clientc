@@ -32,9 +32,9 @@ return {
     run = function(t)
         local api_drive = t.drive.api()
         t.ticks(3)
-        local ESC = "varb4681_keybinding_esc_to_close"
-        local COX = "varb12347_cox_helper_disabled"
-        local SELECTED = "varb9657_settings_selected_setting"
+        local ESC = "varbit_keybinding_esc_to_close"
+        local COX = "varbit_cox_helper_disabled"
+        local SELECTED = "varbit_settings_selected_setting"
         local function server(name)
             local _, value = t.var.server(name)
             return value
@@ -79,7 +79,7 @@ return {
         -- A write no settings row makes (a modified client's): Cook's Assistant's
         -- stage. The client's copy takes it at once; the server refuses it and
         -- sends its own value back over it.
-        local QUEST = "varp29_cookquest"
+        local QUEST = "varp_cookquest"
         local _, quest_id = api_drive.symbol("varp", QUEST)
         local _, quest0 = t.var.server(QUEST)
         api_drive.settings_var("varp", quest_id, 2)

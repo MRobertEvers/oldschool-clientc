@@ -56,7 +56,7 @@ return {
             t.ticks(2)
             t.check("party.view", vr == "ok" and t.ui.await_open(DETAILS, 10) == "ok", tostring(vr))
             press(DETAILS, "join", 0)
-            local mine = sv("varp1427_raids_party_groupholder")
+            local mine = sv("varp_raids_party_groupholder")
             t.check("party.joined", mine ~= nil and mine > 0, tostring(mine))
             t.ui.close_modal()
         end
@@ -77,9 +77,9 @@ return {
             t.ticks(4)
             local hr, here = t.raid.cox_here()
             t.check("party.member_room", hr == "ok" and here.name == "raid_start", tostring(hr))
-            t.check("party.member_not_leader", sv("varb5423_raids_client_isleader") == 0, "")
-            t.check("party.member_sees_two", sv("varb5424_raids_client_partysize") == 2,
-                tostring(sv("varb5424_raids_client_partysize")))
+            t.check("party.member_not_leader", sv("varbit_raids_client_isleader") == 0, "")
+            t.check("party.member_sees_two", sv("varbit_raids_client_partysize") == 2,
+                tostring(sv("varbit_raids_client_partysize")))
         end
         if not barrier("both_down") then return t.finish(1) end
         -- one raid: each raider sees the other in the start room

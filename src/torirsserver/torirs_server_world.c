@@ -3144,7 +3144,7 @@ run_energy_tick(
              * advance_player recomputes it from the dark toggle. */
             player->run_energy = 0;
             player->run_toggle = 0;
-            ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp173_option_run"), 0);
+            ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp_option_run"), 0);
         }
     }
     else if( player->run_energy < TORIRSSERVER_RUN_ENERGY_MAX )
@@ -5035,7 +5035,7 @@ ToriRSServer_WorldNpcFree(
     /* A `death_script` npc plays no engine death: its exit is its script's
      * (General Khazard's teleport, RSProx 4396 [471]..[476]). */
     if( npc->hitpoints == 0 && npc->death_seq >= 0 && !npc->death_seq_sent &&
-        !ToriRSServer_CombatNpcDeathScripted(npc) )
+        !npc->retired_out_of_view && !ToriRSServer_CombatNpcDeathScripted(npc) )
     {
         srv->silent_death_removals++;
         fprintf(stderr,
@@ -7279,7 +7279,7 @@ handle_move(
     if( ctrl && !player->run_toggle )
     {
         player->run_toggle = 1;
-        ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp173_option_run"), 1);
+        ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp_option_run"), 1);
     }
 
     /*
@@ -7701,7 +7701,7 @@ ToriRSServer_TeleNexusSlotSet(
 static int
 ToriRSServer_TeleNexusCapacity(struct ToriRSServerPlayer* player)
 {
-    int id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb6670_poh_nexus_id");
+    int id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_poh_nexus_id");
     int tier = id >= 0 ? ToriRSServer_VarbitGet(player, id) : 0;
 
     if( tier == 1 )
@@ -7788,7 +7788,7 @@ ToriRSServer_TeleNexusStageDrag(
     if( dst_com == left_click )
     {
         int varbit = ToriRSServer_ContentSymbol(
-            TORIRSSERVER_PACK_VARBIT, "varb6669_poh_nexus_left_click_temp");
+            TORIRSSERVER_PACK_VARBIT, "varbit_poh_nexus_left_click_temp");
         int destination = ToriRSServer_TeleNexusSlotGet(player, src_slot, 1);
 
         if( varbit >= 0 && destination > 0 )
@@ -7812,7 +7812,7 @@ ToriRSServer_TeleNexusStageClick(
     int mode_options = ToriRSServer_ContentSymbol(
         TORIRSSERVER_PACK_COMPONENT, "telenexus_teleport:options_layer");
     int varbit = ToriRSServer_ContentSymbol(
-        TORIRSSERVER_PACK_VARBIT, "varb6669_poh_nexus_left_click_temp");
+        TORIRSSERVER_PACK_VARBIT, "varbit_poh_nexus_left_click_temp");
     int value;
 
     if( op_num != 1 )
@@ -7820,7 +7820,7 @@ ToriRSServer_TeleNexusStageClick(
     if( component == mode_options && (sub == 2 || sub == 3) )
     {
         int mode = ToriRSServer_ContentSymbol(
-            TORIRSSERVER_PACK_VARBIT, "varb6671_poh_nexus_tele_scry_mode");
+            TORIRSSERVER_PACK_VARBIT, "varbit_poh_nexus_tele_scry_mode");
 
         if( mode >= 0 )
             ToriRSServer_VarbitSet(srv, mode, sub == 3);
@@ -9975,46 +9975,46 @@ reset_character_proc(
 /* Varps a timed effect holds, from the content that sets them. */
 static const char* const g_reset_character_varps[] = {
     /* consumption/energy_potion.rs2 (stamina) */
-    "varp6896_stamina_ticks_left",
+    "varp_torirs_stamina_ticks_left",
     /* consumption/cox_potion.rs2, inferno_potions.rs2 (overloads) */
-    "varp7040_overload_ticks_left",
-    "varp7791_blighted_overload_ticks_left",
+    "varp_torirs_overload_ticks_left",
+    "varp_torirs_blighted_overload_ticks_left",
     /* consumption/divine_potion.rs2 */
-    "varp6893_divine_hold_defence",
-    "varp6894_divine_hold_left",
-    "varp7033_divine_combat_hold_left",
-    "varp7034_divine_potion_attack",
-    "varp7035_divine_potion_defence",
-    "varp7036_divine_potion_hold_left",
-    "varp7037_divine_potion_magic",
-    "varp7038_divine_potion_strength",
+    "varp_torirs_divine_hold_defence",
+    "varp_torirs_divine_hold_left",
+    "varp_torirs_divine_combat_hold_left",
+    "varp_torirs_divine_potion_attack",
+    "varp_torirs_divine_potion_defence",
+    "varp_torirs_divine_potion_hold_left",
+    "varp_torirs_divine_potion_magic",
+    "varp_torirs_divine_potion_strength",
     /* prayer_potion.rs2, restore_potion.rs2, skill_prayer drain */
-    "varp6895_prayer_regen_ticks_left",
-    "varp7041_prayer_enhance_ticks_left",
-    "varp6971_prayer_drain_counter",
-    "varp6972_prayer_drain_effect",
+    "varp_torirs_prayer_regen_ticks_left",
+    "varp_torirs_prayer_enhance_ticks_left",
+    "varp_torirs_prayer_drain_counter",
+    "varp_torirs_prayer_drain_effect",
     /* varlamore_potion.rs2, hunter_meat.rs2 */
-    "varp7039_menaphite_remedy_ticks_left",
-    "varp7354_hunter_meat_secondary_effect",
-    "varp7355_hunter_meat_secondary_heal",
+    "varp_torirs_menaphite_remedy_ticks_left",
+    "varp_torirs_hunter_meat_secondary_effect",
+    "varp_torirs_hunter_meat_secondary_heal",
     /* skill_combat npc_combat_magic.rs2 (freeze), skill_magic magic.rs2
      * (teleblock), lunar vengeance */
-    "varp6429_frozen",
-    "varp7122_teleblock",
-    "varp7124_vengeance_active",
-    "varp7125_vengeance_ready",
+    "varp_torirs_frozen",
+    "varp_torirs_teleblock",
+    "varp_torirs_vengeance_active",
+    "varp_torirs_vengeance_ready",
     /* The Theatre's per-raid registers (tob.rs2 `~tob_debug_reset`). */
-    "varp7519_tob_points",
-    "varp7529_tob_supply_1",
-    "varp7530_tob_supply_2",
-    "varp7528_tob_stamina_bought",
-    "varp7515_tob_died_in",
-    "varp7520_tob_raid_deaths",
-    "varp7532_tob_damage_dealt",
+    "varp_torirs_tob_points",
+    "varp_torirs_tob_supply_1",
+    "varp_torirs_tob_supply_2",
+    "varp_torirs_tob_stamina_bought",
+    "varp_torirs_tob_died_in",
+    "varp_torirs_tob_raid_deaths",
+    "varp_torirs_tob_damage_dealt",
 };
 
 static const char* const g_reset_character_varbits[] = {
-    "varb25_stamina_active",
+    "varbit_stamina_active",
 };
 
 /* The `[timer,...]` each of those effects ticks on (cleartimer'd by name in
@@ -10158,9 +10158,9 @@ reset_character_clean(
     assert(srv->active_player == player);
     memset(tally, 0, sizeof(*tally));
 
-    reset_character_leave_raid(srv, player, "varp6568_tob_active", "tob_leave", "Theatre", tally);
-    reset_character_leave_raid(srv, player, "varp6587_cox_active", "cox_leave", "Chambers", tally);
-    reset_character_leave_raid(srv, player, "varp7585_toa_active", "toa_leave", "Tombs", tally);
+    reset_character_leave_raid(srv, player, "varp_torirs_tob_active", "tob_leave", "Theatre", tally);
+    reset_character_leave_raid(srv, player, "varp_torirs_cox_active", "cox_leave", "Chambers", tally);
+    reset_character_leave_raid(srv, player, "varp_torirs_toa_active", "toa_leave", "Tombs", tally);
     cheat_teleport_stop_action(srv, player);
 
     row = ToriRSServer_ContainerResolve(srv, player, ids->inv_backpack);
@@ -10242,7 +10242,7 @@ reset_character_clean(
  *      paths (teleport, WorldSetVarpOn, ContainerSet) so the client sees
  *      them without a relog;
  *   3. `~newplayer_setup`, which runs because step 1 zeroed its perm
- *      `%varp6973_newplayer_seeded` -- exactly as on a first login.
+ *      `%varp_torirs_newplayer_seeded` -- exactly as on a first login.
  * What still DIFFERS from a fresh login (stated in the reply): temp-scope
  * varps keep this session's values; appearance, display name, POH, sailing,
  * the random stream and chat modes are the live character's; and the other
@@ -10515,10 +10515,10 @@ reset_character_apply_fixture(
     player->run_energy = run_energy;
     player->run_toggle = run_toggle;
     ToriRSServer_WorldSetVarpOn(
-        srv, player, ToriRSServer_WorldVarp("varp173_option_run"), player->run_toggle);
+        srv, player, ToriRSServer_WorldVarp("varp_option_run"), player->run_toggle);
 
     /* 3. [login]'s first-login step, armed by the zeroed seeded varp. */
-    seeded = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6973_newplayer_seeded");
+    seeded = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_newplayer_seeded");
     if( seeded >= 0 && ToriRSServer_Varp(player, seeded) != 0 )
         ToriRSServer_WorldSetVarpOn(srv, player, seeded, 0);
     ToriRSServer_ScriptsRunProc(srv, "[proc,newplayer_setup]", NULL, 0);
@@ -10839,7 +10839,7 @@ ToriRSServer_RunCheatLadder(
         }
         srv->clock_skip_minutes += minutes;
         now_minutes = (int)(ToriRSServer_WorldRealtimeMs(srv) / 60000LL);
-        varp_date_minutes = ToriRSServer_WorldVarp("varp3078_date_minutes");
+        varp_date_minutes = ToriRSServer_WorldVarp("varp_date_minutes");
         if( varp_date_minutes >= 0 )
             ToriRSServer_WorldSetVarpOn(srv, player, varp_date_minutes, now_minutes);
         fprintf(stderr, "torirsserver: clockskip +%d minute(s), world clock %d minute(s) ahead\n",
@@ -11559,7 +11559,7 @@ ToriRSServer_RunCheatLadder(
         int want = !player->run_toggle;
         (void)sscanf(text, "run %d", &want);
         player->run_toggle = want != 0;
-        ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp173_option_run"), player->run_toggle);
+        ToriRSServer_WorldSetVarp(srv, ToriRSServer_WorldVarp("varp_option_run"), player->run_toggle);
         say(srv, "Run %s (%d%%).", player->run_toggle ? "on" : "off",
             player->run_energy * 100 / TORIRSSERVER_RUN_ENERGY_MAX);
         return TORIRSSERVER_TRIGGER_RAN;
@@ -12149,11 +12149,11 @@ ToriRSServer_RunCheatLadder(
             "setlevel attack 99", "setlevel strength 99", "setlevel defence 99",
             "setlevel hitpoints 99", "setlevel prayer 99", "setlevel magic 99",
             "setlevel ranged 99", "setlevel agility 99",
-            "setvar varb3888_kr_quest ^kr_complete",
-            "setvar varb3909_kr_knightwaves_state 8",
-            "setvar varb5451_prayer_rigour_unlocked 1",
-            "setvar varb5452_prayer_augury_unlocked 1",
-            "setvar varb5453_prayer_preserve_unlocked 1",
+            "setvar varbit_kr_quest ^kr_complete",
+            "setvar varbit_kr_knightwaves_state 8",
+            "setvar varbit_prayer_rigour_unlocked 1",
+            "setvar varbit_prayer_augury_unlocked 1",
+            "setvar varbit_prayer_preserve_unlocked 1",
             "setvar varp8023_barbarian_vial_smash 1",
             "give fris_kingly_helm 1", "wield fris_kingly_helm",
             "give barbassault_penance_fighter_torso 1", "wield barbassault_penance_fighter_torso",
@@ -12179,16 +12179,16 @@ ToriRSServer_RunCheatLadder(
             "give raids_vial_revitalisation_strong_4 4", "give raids_vial_prayer_strong_4 4",
             "give 4dosestamina 1",
             "give bh_rune_pouch 1",
-            "setvar varb29_rune_pouch_type_1 1", "setvar varb1624_rune_pouch_quantity_1 500",
-            "setvar varb1622_rune_pouch_type_2 2", "setvar varb1625_rune_pouch_quantity_2 500",
-            "setvar varb1623_rune_pouch_type_3 5", "setvar varb1626_rune_pouch_quantity_3 500",
+            "setvar varbit_rune_pouch_type_1 1", "setvar varbit_rune_pouch_quantity_1 500",
+            "setvar varbit_rune_pouch_type_2 2", "setvar varbit_rune_pouch_quantity_2 500",
+            "setvar varbit_rune_pouch_type_3 5", "setvar varbit_rune_pouch_quantity_3 500",
             "coxolmrush",
         };
-        int cox_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6587_cox_active");
+        int cox_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_cox_active");
 
         if( cox_active < 0 )
         {
-            say(srv, "::%s: this content has no varp6587_cox_active.", text);
+            say(srv, "::%s: this content has no varp_torirs_cox_active.", text);
             return TORIRSSERVER_TRIGGER_FAILED;
         }
         assert(ToriRSServer_VarpSlot(cox_active) >= 0);
@@ -12243,15 +12243,15 @@ ToriRSServer_RunCheatLadder(
             "setlevel attack 99", "setlevel strength 99", "setlevel defence 99",
             "setlevel hitpoints 99", "setlevel prayer 99", "setlevel magic 99",
             "setlevel ranged 99", "setlevel agility 99",
-            "setvar varb5451_prayer_rigour_unlocked 1",
-            "setvar varb5452_prayer_augury_unlocked 1",
-            "setvar varb5453_prayer_preserve_unlocked 1",
+            "setvar varbit_prayer_rigour_unlocked 1",
+            "setvar varbit_prayer_augury_unlocked 1",
+            "setvar varbit_prayer_preserve_unlocked 1",
             /* Ancient Magicks unlocked (spellbook_switch.rs2), then the book. */
-            "setvar varb358_deserttreasure ^dt_complete",
-            "setvar varb4070_spellbook ^spellbook_ancient",
-            "setvar varb5646_inferno_sacrificed_firecape ^inferno_firecape_sacrificed",
+            "setvar varbit_deserttreasure ^dt_complete",
+            "setvar varbit_spellbook ^spellbook_ancient",
+            "setvar varbit_inferno_sacrificed_firecape ^inferno_firecape_sacrificed",
             /* The crystal shield's wear gate (levelrequire.rs2). */
-            "setvar varp6937_rovingelves_quest ^rovingelves_complete",
+            "setvar varp_torirs_rovingelves_quest ^rovingelves_complete",
             "give crystal_helmet 1", "wield crystal_helmet",
             "give avas_assembler 1", "wield avas_assembler",
             "give occult_necklace 1", "wield occult_necklace",
@@ -12282,10 +12282,10 @@ ToriRSServer_RunCheatLadder(
             "give 4dose1prayer_regeneration 1", "give 4dosebastion 1",
             "give 4dosestamina 1",
             "give 4dose1prayer_regeneration 1", "give 4dose1prayer_regeneration 1",
-            "setvar varb29_rune_pouch_type_1 13", "setvar varb1624_rune_pouch_quantity_1 2000",
-            "setvar varb1622_rune_pouch_type_2 8", "setvar varb1625_rune_pouch_quantity_2 8000",
-            "setvar varb1623_rune_pouch_type_3 7", "setvar varb1626_rune_pouch_quantity_3 8000",
-            "setvar varb14285_rune_pouch_type_4 2", "setvar varb14286_rune_pouch_quantity_4 8000",
+            "setvar varbit_rune_pouch_type_1 13", "setvar varbit_rune_pouch_quantity_1 2000",
+            "setvar varbit_rune_pouch_type_2 8", "setvar varbit_rune_pouch_quantity_2 8000",
+            "setvar varbit_rune_pouch_type_3 7", "setvar varbit_rune_pouch_quantity_3 8000",
+            "setvar varbit_rune_pouch_type_4 2", "setvar varbit_rune_pouch_quantity_4 8000",
             /* One north of the take-off tile, where the recorded Jump-in was
              * clicked from (inferno.rs2 ::infernojump, RSProx 3299). */
             "tele 0_39_79_0_60",
@@ -13456,7 +13456,7 @@ ToriRSServer_WorldTeleport(
     {
         if( player->pid < TORIRSSERVER_VESSEL_NAVIGATOR_MAX )
             old_boat->navigator_generation[player->pid] = 0;
-        int varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+        int varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
         if( varp >= 0 && ToriRSServer_Varp(player, varp) == old_boat->instance )
             ToriRSServer_WorldSetVarpOn(srv, player, varp, 0);
         player->sailing.aboard_slot = 0;
@@ -15596,12 +15596,12 @@ handle_message_private(
  * silver and the Jagex moderator's gold -- by the login's staff level, which
  * an account's `admin = 1` sets to 2. Staff outrank the account-mode helm,
  * as on OldSchool. The rest is that helm, by the value of
- * `varb1777_ironman`. A private message carries the same crown.
+ * `varbit_ironman`. A private message carries the same crown.
  */
 static int
 player_chat_crown(const struct ToriRSServerPlayer* player)
 {
-    /* Indexed by `varb1777_ironman`: none, Ironman, Ultimate, Hardcore,
+    /* Indexed by `varbit_ironman`: none, Ironman, Ultimate, Hardcore,
      * Group, Hardcore Group, Unranked Group. */
     static int const k_mode_crowns[] = { 0, 3, 4, 5, 7, 8, 9 };
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
@@ -16045,8 +16045,20 @@ ToriRSServer_WorldHandle(
     srv = player->world;
     ToriRSServer_WorldSetActive(srv, player);
     /* The reference's `lastResponse` (NetworkPlayer.decodeIn): any packet,
-     * keepalives included, says the client is there. */
-    player->last_response_tick = (int32_t)srv->tick;
+     * keepalives included, says the client is there.
+     *
+     * Only for a player with a client. A slot with no session (the in-process
+     * fixture player the selftest stands up) logs in with this clock at
+     * TORIRSSERVER_INPUT_TICK_NEVER -- "no client to time out" -- and a packet
+     * handed straight to the world must not arm it: the fixture sends input
+     * when its test clicks and nothing in between, so its first click started
+     * phase_logouts' 100-tick no-response clock and every stanza longer than
+     * that found its player logging out. `ToriRSServer_PlayerIsValid` then
+     * answered false, and npcs dropped the player as a target (the cow, the
+     * goblin, ToA and ToB bosses never swung), hunts skipped them, and their
+     * interactions ended. */
+    if( player->session )
+        player->last_response_tick = (int32_t)srv->tick;
 
     /* A loading rev-239 WorldView is not a playable client. It may report its
      * canvas and liveness, but clicks/resumes/movement must not start scripts
@@ -16273,14 +16285,14 @@ void
 ToriRSServer_WorldSyncCombatVarbits(struct ToriRSServer* srv)
 {
     struct ToriRSServerPlayer* player = srv->active_player;
-    int level_varbit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb13027_combatlevel_transmit");
+    int level_varbit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_combatlevel_transmit");
     int level = ToriRSServer_CombatLevel(player);
 
     /*
      * Compared before writing, unlike an ordinary varp write.
      *
      * A varp assignment always transmits — that is the reference's rule and
-     * [login]'s `%varp43_com_mode = %varp43_com_mode;` resync depends on it.
+     * [login]'s `%varp_com_mode = %varp_com_mode;` resync depends on it.
      * But this is *derived*: it is recomputed every tick from the stats, so
      * writing unconditionally would put a varp on the wire fifty times a minute
      * for a value that has not moved.
@@ -16302,7 +16314,7 @@ ToriRSServer_WorldSyncCombatVarbits(struct ToriRSServer* srv)
 static int
 attack_style_varp(void)
 {
-    return ToriRSServer_WorldVarp("varp43_com_mode");
+    return ToriRSServer_WorldVarp("varp_com_mode");
 }
 
 int
@@ -16532,7 +16544,7 @@ varp_side_effects(
      * mirrored it *out* to the varp, so a write from the other direction
      * transmitted a lit orb and the player still walked.
      */
-    if( varp == ToriRSServer_WorldVarp("varp173_option_run") )
+    if( varp == ToriRSServer_WorldVarp("varp_option_run") )
         player->run_toggle = value != 0;
 }
 
@@ -18051,17 +18063,27 @@ world_static_npcs_sync(struct ToriRSServer* srv)
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         int index = npc->static_spawn;
+        int out_of_view;
 
         if( !npc->active || index < 0 || index >= count )
             continue;
-        if( !static_spawn_event_off(srv, &spawns[index]) &&
-            static_spawn_nearest_dist(centre_x, centre_z, centre_count, spawns[index].x,
-                                      spawns[index].z) <= TORIRSSERVER_STATIC_SPAWN_OUT )
+        out_of_view = static_spawn_nearest_dist(centre_x, centre_z, centre_count,
+                                                spawns[index].x, spawns[index].z) >
+                      TORIRSSERVER_STATIC_SPAWN_OUT;
+        if( !static_spawn_event_off(srv, &spawns[index]) && !out_of_view )
             continue;
         /* The ordinary NPC_INFO remove path, the same one a despawn uses: the
          * client is told the way it is told about everything else. Nothing here
          * is a death, so no drop is rolled and no `[ai_death]` runs — this npc
-         * is not dying, the world is looking away from it. */
+         * is not dying, the world is looking away from it.
+         *
+         * Or it was dying, and nobody is near enough to have watched: a
+         * battlefield_gnomeknight killed by a khazard trooper (npc against
+         * npc, Tree Gnome Village's battlefield) when the only player
+         * teleported away mid-animation. That is no vanishing anyone saw, so
+         * the SILENT DEATH meter is told so. Not for an event's spawn retired
+         * where a player stands: that one can be in view. */
+        npc->retired_out_of_view = out_of_view;
         npc_set_occupancy(npc, 0);
         ToriRSServer_WorldNpcFree(srv, slot);
         /*
@@ -18456,7 +18478,7 @@ static int
 login_shows_welcome(struct ToriRSServerPlayer const* player)
 {
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-    int const varp_tutorial = ToriRSServer_WorldVarp("varp281_tutorial");
+    int const varp_tutorial = ToriRSServer_WorldVarp("varp_tutorial");
     int const tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
 
     if( !player->session || player->login_reconnect )
@@ -18612,7 +18634,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
         int iface = ids->iface_gameframe;
         int32_t args[1];
         int const mobile = ToriRSServer_PlayerIsMobile(player) && ids->iface_toplevel_osm > 0;
-        int const varp_client_mobile = ToriRSServer_WorldVarp("varp7813_client_mobile");
+        int const varp_client_mobile = ToriRSServer_WorldVarp("varp_torirs_client_mobile");
 
         if( mode < 0 || mode > 2 )
             mode = 1;
@@ -20178,9 +20200,9 @@ player_clock_vars(
 
     if( map_clock == -2 )
     {
-        map_clock = ToriRSServer_WorldVarp("varp3079_map_clock");
-        date_vars = ToriRSServer_WorldVarp("varp3077_date_vars");
-        date_minutes = ToriRSServer_WorldVarp("varp3078_date_minutes");
+        map_clock = ToriRSServer_WorldVarp("varp_map_clock");
+        date_vars = ToriRSServer_WorldVarp("varp_date_vars");
+        date_minutes = ToriRSServer_WorldVarp("varp_date_minutes");
     }
     if( date_minutes >= 0 )
         ToriRSServer_WorldSetVarpOn(srv, player, date_minutes, (int)(now / 60000LL));
@@ -20401,7 +20423,7 @@ phase_player(struct ToriRSServerPlayer* player)
  * opened the next (Minimus 180/186, the chest 66/66, a bank 84/84).
  *
  * Content can hold it too (`busy_hold`): a chain of queues the recordings show
- * as one delayed script (Sol's opening) writes `%varb12393_busy` itself.
+ * as one delayed script (Sol's opening) writes `%varbit_busy` itself.
  */
 int
 ToriRSServer_BusyVarbit(void)
@@ -20409,7 +20431,7 @@ ToriRSServer_BusyVarbit(void)
     static int id = -2;
 
     if( id == -2 )
-        id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb12393_busy");
+        id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_busy");
     return id;
 }
 
@@ -21659,10 +21681,10 @@ ToriRSServer_WorldRefreshObservation(struct ToriRSServer* srv)
                     if( ToriRSServer_MapInstanceVarGet(vessel->instance,8+slot*7) &&
                         ToriRSServer_MapInstanceVarGet(vessel->instance,8+slot*7+5)==player->pid+1 )
                     { operating_hotspot=slot; break; }
-            int hotspot_bit=ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,"varb19103_sailing_facility_hotspot_number");
+            int hotspot_bit=ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,"varbit_sailing_facility_hotspot_number");
             if( hotspot_bit>=0 && ToriRSServer_VarbitGet(player,hotspot_bit)!=operating_hotspot+1 )
                 ToriRSServer_VarbitSetOn(srv,player,hotspot_bit,operating_hotspot+1);
-            int combat_data=ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,"varp5043_sailing_combat_facility_data");
+            int combat_data=ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,"varp_sailing_combat_facility_data");
             int at_cannon=operating_hotspot>=0 && combat_data>=0 && ToriRSServer_Varp(player, combat_data)>0;
             for( int slot=0; slot<13; ++slot )
             {
@@ -21827,7 +21849,7 @@ ToriRSServer_WorldRefreshObservation(struct ToriRSServer* srv)
              * sailing_sidepanel_visible (19151): a second mount here would
              * resend the opensub and its whole event list. */
             int panel_bit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,
-                                                       "varb19151_sailing_sidepanel_visible");
+                                                       "varbit_sailing_sidepanel_visible");
             int panel_up = panel_bit >= 0 ? ToriRSServer_VarbitGet(player, panel_bit) : -1;
             if( was_aboard != (vessel != NULL) && srv->scripts_ok &&
                 (vessel ? panel_up != 1 : panel_up != 0) )
@@ -22121,7 +22143,7 @@ ToriRSServer_AmbientEnterRegion(
  * two-part key, (variable, bit), whose first half is an INDEX, 1..27, into the
  * 27 `musicmulti_N` words. The cache's own reader says so: clientscript 7305
  * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 1 to
- * %varp20_musicmulti_1 ... 27 to %varp5238_musicmulti_27, and content's shared
+ * %varp_musicmulti_1 ... 27 to %varp_musicmulti_27, and content's shared
  * writer `[proc,music_unlock]` (interface_music/scripts/music.rs2) has the same
  * switch. Writing the index as a varp id unlocked nothing and wrote bits into
  * whatever varp shared the number: "Welcome to the Theatre" (variable 18, bit
@@ -22184,7 +22206,7 @@ music_current_track_varp(void)
     static int varp = -2;
 
     if( varp == -2 )
-        varp = ToriRSServer_WorldVarp("varp3883_music_current_track");
+        varp = ToriRSServer_WorldVarp("varp_music_current_track");
     return varp;
 }
 
@@ -22302,7 +22324,7 @@ music_unlock_row(
     ToriRSServer_WorldMarkVarp(player, varp);
     {
         int const toggle =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb10078_music_unlock_text_toggle");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_music_unlock_text_toggle");
         char line[160];
 
         name = ToriRSServer_DbRowColumn(row, MUSIC_COL_DISPLAYNAME);

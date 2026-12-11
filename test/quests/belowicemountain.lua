@@ -24,7 +24,7 @@ return {
     setup = {
         "::clearinv",
         "::belowicemountain",
-        "::setvar varp101_qp 16",
+        "::setvar varp_qp 16",
         "::setlevel hitpoints 40",
         "::setlevel defence 30",
         "::setlevel mining 10",
@@ -40,14 +40,14 @@ return {
         -- the wire audit against RSProx 4374 reads this (build/quest_gate/<run>/ticklog.tsv)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varb12063_bim",
+            varp = "varbit_bim",
             constants = { not_started = 0, willow = 5, pitched = 7, started = 10, crew = 15, dungeon = 20,
                 gathered = 25, reenter = 30, guardian = 35, cutscene = 40, complete = 120 },
             display = "Below Ice Mountain",
             points = 1,
         })
         t.ticks(3)
-        t.expect("quest.stage.not_started", t.var.expect("varb12063_bim", 0))
+        t.expect("quest.stage.not_started", t.var.expect("varbit_bim", 0))
 
         local function varbit(name)
             local _, v = t.var.varbit(name)
@@ -128,10 +128,10 @@ return {
         t.exec("talkToWillow", t.player.talk_to, "bim_willow_outside")
         t.exec("talkToWillow-pitch", t.chat.drain, { stop_at = "options" })
         t.exec("talkToWillow-yes", t.chat.choose, "Yes.")
-        t.check("quest.stage.willow", varbit("varb12063_bim") == 5, "bim=" .. tostring(varbit("varb12063_bim")))
+        t.check("quest.stage.willow", varbit("varbit_bim") == 5, "bim=" .. tostring(varbit("varbit_bim")))
         t.exec("talkToWillow-tail", t.chat.drain, {})
         t.ticks(2)
-        t.expect("quest.stage.started", t.var.expect("varb12063_bim", 10))
+        t.expect("quest.stage.started", t.var.expect("varbit_bim", 10))
 
         -- ---- Checkal; Atlas and the workout ([458]..[775]) ----
         dump_pages("before-checkal")
@@ -140,7 +140,7 @@ return {
         stance("checkal.stance", "bim_checkal_barb")
         t.exec("talkToCheckal", t.player.talk_to, "bim_checkal_barb")
         t.exec("talkToCheckal-chat", t.chat.drain, {})
-        t.check("talkToCheckal-sent", varbit("varb12065_bim_checkal") == 5, "checkal=" .. tostring(varbit("varb12065_bim_checkal")))
+        t.check("talkToCheckal-sent", varbit("varbit_bim_checkal") == 5, "checkal=" .. tostring(varbit("varbit_bim_checkal")))
 
         dump_pages("before-atlas")
         t.ticklog.mark("leg.atlas")
@@ -158,8 +158,8 @@ return {
             { op = "lookat", height = 350 },
             { op = "reset" },
         } })
-        t.check("atlas-trained", varbit("varb12065_bim_checkal") == 15, "checkal=" .. tostring(varbit("varb12065_bim_checkal")))
-        t.check("atlas-flex-unlocked", varbit("varb12062_emote_flex") == 1, "emote_flex=" .. tostring(varbit("varb12062_emote_flex")))
+        t.check("atlas-trained", varbit("varbit_bim_checkal") == 15, "checkal=" .. tostring(varbit("varbit_bim_checkal")))
+        t.check("atlas-flex-unlocked", varbit("varbit_emote_flex") == 1, "emote_flex=" .. tostring(varbit("varbit_emote_flex")))
 
         dump_pages("before-flex")
         t.ticklog.mark("leg.flex")
@@ -168,12 +168,12 @@ return {
         t.exec("goto-flexCheckal", t.player.goto_tile, 3086, 3415, 0)
         t.exec("flexCheckal-ask", t.player.talk_to, "bim_checkal_barb")
         t.exec("flexCheckal-ask-chat", t.chat.drain, {})
-        t.check("flexCheckal-prompted", varbit("varb12065_bim_checkal") == 20, "checkal=" .. tostring(varbit("varb12065_bim_checkal")))
+        t.check("flexCheckal-prompted", varbit("varbit_bim_checkal") == 20, "checkal=" .. tostring(varbit("varbit_bim_checkal")))
         local er, ed = t.player.emote("flex")
         t.ticks(5)
         play_scene("flexCheckal-chat", 40)
-        t.check("flexCheckal", varbit("varb12065_bim_checkal") == 40, "emote=" .. tostring(er) .. " " .. tostring(ed) .. "; checkal=" .. tostring(varbit("varb12065_bim_checkal")))
-        t.expect("quest.stage.crew", t.var.expect("varb12063_bim", 15))
+        t.check("flexCheckal", varbit("varbit_bim_checkal") == 40, "emote=" .. tostring(er) .. " " .. tostring(ed) .. "; checkal=" .. tostring(varbit("varbit_bim_checkal")))
+        t.expect("quest.stage.crew", t.var.expect("varbit_bim", 15))
 
         -- ---- Marley, the cook, the sandwich ([873]..[1186]) ----
         dump_pages("before-marley")
@@ -182,7 +182,7 @@ return {
         stance("marley.stance", "bim_marley_edge")
         t.exec("talkToMarley", t.player.talk_to, "bim_marley_edge")
         t.exec("talkToMarley-chat", t.chat.drain, {})
-        t.check("talkToMarley-wants-sandwich", varbit("varb12064_bim_marley") == 5, "marley=" .. tostring(varbit("varb12064_bim_marley")))
+        t.check("talkToMarley-wants-sandwich", varbit("varbit_bim_marley") == 5, "marley=" .. tostring(varbit("varbit_bim_marley")))
 
         dump_pages("before-cook")
         t.ticklog.mark("leg.cook")
@@ -207,7 +207,7 @@ return {
         t.exec("talkToCook-menu", t.chat.drain, { stop_at = "options" })
         t.exec("talkToCook-ask", t.chat.choose, "I was wondering if you'd be able to make me a Steak sandwich?")
         t.exec("talkToCook-tail", t.chat.drain, {})
-        t.check("talkToCook-recipe", varbit("varb12064_bim_marley") == 10, "marley=" .. tostring(varbit("varb12064_bim_marley")))
+        t.check("talkToCook-recipe", varbit("varbit_bim_marley") == 10, "marley=" .. tostring(varbit("varbit_bim_marley")))
         -- Knife on bread asks Breadcrumbs | Steak sandwich (RSProx index 3021).
         t.player.use_item_on_item("knife", "bread")
         t.exec("makeSandwich", t.ui.make, "b")
@@ -216,7 +216,7 @@ return {
         t.exec("goto-feedMarley", t.player.goto_tile, 3088, 3469, 0)
         t.exec("feedMarley", t.player.talk_to, "bim_marley_edge")
         play_scene("feedMarley-chat", 60)
-        t.check("feedMarley-recruited", varbit("varb12064_bim_marley") == 40, "marley=" .. tostring(varbit("varb12064_bim_marley")))
+        t.check("feedMarley-recruited", varbit("varbit_bim_marley") == 40, "marley=" .. tostring(varbit("varbit_bim_marley")))
         local _, sandwiches = t.inv.count("bim_steak_sandwich")
         t.check("feedMarley-sandwich-consumed", sandwiches == 0, "sandwich=" .. tostring(sandwiches))
 
@@ -226,7 +226,7 @@ return {
         t.exec("goto-burntof", t.player.goto_tile, 2956, 3368, 0)
         t.exec("talkToBurntof", t.player.talk_to, "bim_burntof_pub")
         t.exec("talkToBurntof-chat", t.chat.drain, {})
-        t.check("talkToBurntof-wants-drink", varbit("varb12066_bim_burntof") == 5, "burntof=" .. tostring(varbit("varb12066_bim_burntof")))
+        t.check("talkToBurntof-wants-drink", varbit("varbit_bim_burntof") == 5, "burntof=" .. tostring(varbit("varbit_bim_burntof")))
         -- Kaylee on the customer floor, and the Mind Bomb, as 4374 [1224]..[1234]
         t.exec("buyAle", t.player.talk_to, "risingsun_barmaid2")
         t.exec("buyAle-menu", t.chat.drain, { stop_at = "options" })
@@ -238,7 +238,7 @@ return {
         local rps_mark = t.cutscene.mark()
         t.exec("giveAle", t.player.use_on, "wizards_mind_bomb", burntof)
         t.exec("giveAle-chat", t.chat.drain, { stop_at = "options", max_pages = 60 })
-        t.check("giveAle-game", varbit("varb12066_bim_burntof") == 15, "burntof=" .. tostring(varbit("varb12066_bim_burntof")))
+        t.check("giveAle-game", varbit("varbit_bim_burntof") == 15, "burntof=" .. tostring(varbit("varbit_bim_burntof")))
         t.exec("rps-round1", t.chat.choose, "Paper.")
         t.exec("rps-round1-tail", t.chat.drain, { stop_at = "options" })
         t.exec("rps-round2", t.chat.choose, "Scissors.")
@@ -250,8 +250,8 @@ return {
             { op = "lookat", height = 180 },
             { op = "reset" },
         } })
-        t.check("rps-recruited", varbit("varb12066_bim_burntof") == 40, "burntof=" .. tostring(varbit("varb12066_bim_burntof")))
-        t.expect("quest.stage.dungeon", t.var.expect("varb12063_bim", 20))
+        t.check("rps-recruited", varbit("varbit_bim_burntof") == 40, "burntof=" .. tostring(varbit("varbit_bim_burntof")))
+        t.expect("quest.stage.dungeon", t.var.expect("varbit_bim", 20))
         at_tile("rps.back", 2956, 3368, 0)
 
         -- ---- Willow at the entrance: the excavation and the ruins ([1498]..[1747]) ----
@@ -270,7 +270,7 @@ return {
         t.exec("talkToMarleyEntrance-chat", t.chat.drain, {})
         t.exec("talkToWillowEntrance", t.player.talk_to, "bim_willow_outside_entrace")
         t.exec("talkToWillowEntrance-pre", t.chat.drain, { stop_at = "options" })
-        t.expect("quest.stage.gathered", t.var.expect("varb12063_bim", 25))
+        t.expect("quest.stage.gathered", t.var.expect("varbit_bim", 25))
         t.exec("talkToWillowEntrance-no", t.chat.choose, "No.")
         t.exec("talkToWillowEntrance-no-tail", t.chat.drain, {})
         t.exec("talkToWillowAgain", t.player.talk_to, "bim_willow_outside_entrace")
@@ -283,10 +283,10 @@ return {
             { op = "lookat", height = 400 },
             { op = "reset" },
         } })
-        t.expect("quest.stage.guardian", t.var.expect("varb12063_bim", 35))
-        t.check("crew-awake", varbit("varb12065_bim_checkal") == 50 and varbit("varb12064_bim_marley") == 50
-            and varbit("varb12066_bim_burntof") == 50, "sides " .. tostring(varbit("varb12065_bim_checkal")) .. "/"
-            .. tostring(varbit("varb12064_bim_marley")) .. "/" .. tostring(varbit("varb12066_bim_burntof")))
+        t.expect("quest.stage.guardian", t.var.expect("varbit_bim", 35))
+        t.check("crew-awake", varbit("varbit_bim_checkal") == 50 and varbit("varbit_bim_marley") == 50
+            and varbit("varbit_bim_burntof") == 50, "sides " .. tostring(varbit("varbit_bim_checkal")) .. "/"
+            .. tostring(varbit("varbit_bim_marley")) .. "/" .. tostring(varbit("varbit_bim_burntof")))
 
         -- ---- the four pillars on the Ancient Guardian ([1750]..[1822]) ----
         dump_pages("before-guardian")
@@ -303,7 +303,7 @@ return {
         end
         t.exec("guardian-dead", t.npc.await_gone, "bim_golem_boss", 20, 40)
         t.ticks(4)
-        t.expect("quest.stage.cutscene", t.var.expect("varb12063_bim", 40))
+        t.expect("quest.stage.cutscene", t.var.expect("varbit_bim", 40))
 
         -- ---- the bag, the doors, Ramarno; the scroll ([1822]..[1925]) ----
         dump_pages("before-bag")
@@ -335,8 +335,8 @@ return {
         t.ticklog.mark("leg.ramarno")
         t.ticks(6)
         play_scene("ramarno", 200)
-        t.check("ramarno-intro", varbit("varb12068_camdozaal_ramarno_intro") == 1,
-            "intro=" .. tostring(varbit("varb12068_camdozaal_ramarno_intro")))
+        t.check("ramarno-intro", varbit("varbit_camdozaal_ramarno_intro") == 1,
+            "intro=" .. tostring(varbit("varbit_camdozaal_ramarno_intro")))
         dump_pages("end")
         t.finish(0)
     end,

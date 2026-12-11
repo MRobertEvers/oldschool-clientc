@@ -57,7 +57,7 @@ function QD.raid._sote_hm_ids(S)
         assert(r == "ok", "sotetseg_hm_solve: no " .. kind .. " named " .. name)
         return id
     end
-    ids.band_varbit = sym("varbit", "varb12269_tob_sotetseg_hard_tiles_visible")
+    ids.band_varbit = sym("varbit", "varbit_tob_sotetseg_hard_tiles_visible")
     ids.hard_lit = sym("loc", "tob_sotetseg_hard_lighttile")
     ids.parent = {}
     for k = 1, 4 do ids.parent[k] = sym("loc", "tob_sotetseg_hard_lighttile_parent_" .. k) end

@@ -34,7 +34,7 @@ local function lines_since(t, serial, text)
 end
 
 local function sackvar(t)
-    local _, v = t.var.server("varb5558_motherlode_sack_transmit")
+    local _, v = t.var.server("varbit_motherlode_sack_transmit")
     return tonumber(v) or -1
 end
 
@@ -207,7 +207,7 @@ return {
         t.exec("ladder.up", t.player.click_loc, "motherlode_ladder_bottom", 1, { at = { 3755, 5673, 0 } })
         t.ticks(6)
         _, tile = t.world.tile()
-        local _, deck = t.var.server("varb2086_motherlode_in_restricted_area")
+        local _, deck = t.var.server("varbit_motherlode_in_restricted_area")
         t.check("ladder.on_deck", tile and tile.x == 3755 and tile.z == 5675 and tonumber(deck) == 1,
             "tile " .. tostring(tile and tile.x) .. "," .. tostring(tile and tile.z) .. ", 2086 = " .. tostring(deck))
 
@@ -221,7 +221,7 @@ return {
         t.exec("ladder.down", t.player.click_loc, "motherlode_ladder_top", 1, { at = { 3755, 5674, 1 } })
         t.ticks(6)
         _, tile = t.world.tile()
-        _, deck = t.var.server("varb2086_motherlode_in_restricted_area")
+        _, deck = t.var.server("varbit_motherlode_in_restricted_area")
         t.check("ladder.on_floor", tile and tile.x == 3755 and tile.z == 5672 and tonumber(deck) == 0,
             "tile " .. tostring(tile and tile.x) .. "," .. tostring(tile and tile.z) .. ", 2086 = " .. tostring(deck))
         t.ticklog.mark("end")

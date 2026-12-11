@@ -65,7 +65,7 @@ function CT.ids(opts)
         { "barrier", "loc", "raids_tightrope_barrier" },
         { "keystone", "obj", "raids_tightrope_keystone" },
         { "style_slot_3", "component", "combat_interface:style_slot_3" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
         { "trident", "obj", "toxic_tots_charged" }, { "occult", "obj", "occult_necklace" },
         { "imbued_cape", "obj", "ma2_saradomin_cape" }, { "mystic_top", "obj", "mystic_robe_top" },
         { "mystic_bottom", "obj", "mystic_robe_bottom" },
@@ -300,7 +300,7 @@ function CT.strategy(S, F, B)
         end
         if #gear > 0 then intents.gear = gear end
         local worn = QD.raid._tob_worn(S, ids.trident)
-        -- Longrange once the trident is worn (varp43_com_mode 2; a powered
+        -- Longrange once the trident is worn (varp_com_mode 2; a powered
         -- staff's button writes 3, clamped to 2 at its first swing: Vespula)
         if worn and not o.style_ok then
             local mr, mode = api_drive.varp(ids.com_mode)

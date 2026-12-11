@@ -22,7 +22,7 @@ Tools: `tools/rsprox/rsprox_pages.py` (every page), `rsprox_interact.py`,
 (transcript vs the scriptrun wire log `TORIRS_SCRIPTRUN_WIRELOG`) aligned on the
 stage writes, because dialogue pacing is the player's clicks.
 
-## Stages (`%varb20106_cowquest`), every write recorded
+## Stages (`%varbit_cowquest`), every write recorded
 
 | Value | Written with | 4325 tick |
 |---|---|---|

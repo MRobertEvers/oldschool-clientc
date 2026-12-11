@@ -53,7 +53,7 @@ return {
         t.expect("party.barrier.accepted", t.party.barrier("accepted", 300))
         if role == 2 then
             t.expect("party.accepted", said(t, "Your application to the party of " .. leader .. " has been accepted.") and "ok" or "fail")
-            local _, status = t.var.varbit("varb14345_toa_client_partystatus")
+            local _, status = t.var.varbit("varbit_toa_client_partystatus")
             t.expect("party.status", status == 1 and "ok" or "fail", tostring(status))
             t.ui.close_modal()
             t.player.click_loc("toa_lobby_raid_entry", 1)
@@ -76,7 +76,7 @@ return {
         t.expect("party.barrier.leader_in", t.party.barrier("leader_in", 300))
         if role == 2 then
             t.expect("party.told", said(t, leader .. " has entered the Tombs of Amascut. Step inside to join") and "ok" or "fail")
-            local _, status = t.var.varbit("varb14345_toa_client_partystatus")
+            local _, status = t.var.varbit("varbit_toa_client_partystatus")
             t.expect("party.step_inside", status == 2 and "ok" or "fail", tostring(status))
             t.player.click_loc("toa_lobby_raid_entry", 1)
             t.ticks(4)

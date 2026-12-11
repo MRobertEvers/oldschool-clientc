@@ -14,11 +14,11 @@ entry/leaving: [README](README.md).
 | Player teleported to | | (3697,5279), the east end (beside the pickaxe table: "You take the Dragon pickaxe.", `human_pickuptable` (832), synth `pick2`) |
 | Beam source | loc `toa_het_source` (45486) shape 10 rot 1 | (3676,5279) |
 | Statue | loc `toa_het_target` (45485) shape 10 rot 3 | (3682,5279) |
-| Seal | the boss bar: `varp1683_hpbar_hud_npc` = `toa_het_goal` (11706) while shielded, `toa_het_goal_vulnerable` (11707) while weakened | dies as loc `toa_het_goal_dead` (45489) at (3679,5279) |
+| Seal | the boss bar: `varp_hpbar_hud_npc` = `toa_het_goal` (11706) while shielded, `toa_het_goal_vulnerable` (11707) while weakened | dies as loc `toa_het_goal_dead` (45489) at (3679,5279) |
 | Mirrors | movable `toa_het_mirror` (45455) shape 11 (diagonal), fixed `toa_het_mirror_fixed` (45456) shape 11 | placed on E+9 with the maze |
 
 "Challenge started: Path of Het." and the room song `song_732` "Test of
-Strength" on E+9. The seal's base hp (`varb6100_hpbar_hud_basehp`) is 130 in
+Strength" on E+9. The seal's base hp (`varbit_hpbar_hud_basehp`) is 130 in
 14 (solo Entry) and 225 in the 2-raider Expert raids.
 
 ## The cycle (every 44 ticks)
@@ -92,6 +92,6 @@ shot's own tick.
 | Orbs | **fixed**: every 7 ticks from two of 64 edge tiles, warned 4 ticks ahead; one tile a tick until a wall, a mirror (dirtied in a party), the edge or a raider |
 | Mining speed | **fixed** 2026-10-21: the mining skill's clock and the pickaxe's own rate (`~mining_pickaxe_rate`), one swing at a time. RSProx 4292 (rev 241, rune) [1868..1891]: the first `mine_ore` 2 after "You swing your pick at the seal.", then every 3, the hit the tick after, every swing; 14 and 1852 the same. Two clicks used to run two swing queues at once |
 | Completion | **fixed** 2026-10-21, to 4292 [1955..1958]: the seal at 0 on D, and on D+1 "Challenge complete", the seal and every orb removed (4 of 4), `toa_het_goal_dead`, the west exit's three tiles (3669, 5279..5281) `invisible_type8_nonblocking` rot 3, `cam_shake` 0/5/15/10 and `cam_reset` on D+3. Ours used to clear `^toa_var_started`, and the next tick the watchdog started the room again: a new seal and a new maze |
-| Pickaxe statues | **new** 2026-10-21, to 4292: `toa_het_statue_parent` op1 Take-pickaxe [1803 -> 1806]: `varb14440_toa_pickaxe_stored` 6 -> 0, "You take the Rune pickaxe.", `human_pickuptable`, synth 2582; op2 Deposit-pickaxe at the exit statue [1963 -> 1966]: "You place down the Rune pickaxe.", 0 -> 6, the pack's slot emptied. Nothing stored: a bronze one (wiki); depositing bronze: "There's no point storing a bronze pickaxe here. Het will provide." (wiki, cavity). `varp3635` is now `perm` and transmitted. Unrecorded: a deposit onto an occupied statue, and a worn pickaxe |
+| Pickaxe statues | **new** 2026-10-21, to 4292: `toa_het_statue_parent` op1 Take-pickaxe [1803 -> 1806]: `varbit_toa_pickaxe_stored` 6 -> 0, "You take the Rune pickaxe.", `human_pickuptable`, synth 2582; op2 Deposit-pickaxe at the exit statue [1963 -> 1966]: "You place down the Rune pickaxe.", 0 -> 6, the pack's slot emptied. Nothing stored: a bronze one (wiki); depositing bronze: "There's no point storing a bronze pickaxe here. Het will provide." (wiki, cavity). `varp3635` is now `perm` and transmitted. Unrecorded: a deposit onto an occupied statue, and a worn pickaxe |
 | Not compared | messages, songs and camera are not in our tick log |
 

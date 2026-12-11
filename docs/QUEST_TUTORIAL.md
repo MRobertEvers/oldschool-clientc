@@ -399,7 +399,7 @@ the map: the quest spawns him in the den.
 Open **View > Triggers** (Ctrl+E), type `thistlewick` in **Quest name**, press
 **New quest** (`file.new_quest`):
 
-*Quest thistlewick made, its variable %varp9517_thistlewick_quest: quests/quest_thistlewick (lane scratch-thistle), opened in VS Code*
+*Quest thistlewick made, its variable %varp_torirs_thistlewick_quest: quests/quest_thistlewick (lane scratch-thistle), opened in VS Code*
 
 It makes, in the lane:
 
@@ -466,9 +466,9 @@ quest variable; long branches go in labels:
 
 ```
 [opnpc1,thistle_elder]
-if (%varp9517_thistlewick_quest = ^thistlewick_not_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_not_started) {
     @thistle_elder_offer;
-} else if (%varp9517_thistlewick_quest = ^thistlewick_slain) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_slain) {
     @thistle_elder_finish;
 } ...
 
@@ -486,7 +486,7 @@ switch_int (~p_choice3("Out of the ground?", 1, "What can I do?", 2, "I'm only p
 }
 ~chatnpc_anim(^chat_quiz, "Will you find out what is taking our sheep, and put an end to it?");
 if (~p_choice2_header("Yes.", 1, "No.", 2, "Start The Thistlewick Howl?") = 1) {
-    %varp9517_thistlewick_quest = ^thistlewick_started;
+    %varp_torirs_thistlewick_quest = ^thistlewick_started;
     mes("You've started a new quest: @q_mes@The Thistlewick Howl</col>");
 ```
 
@@ -508,7 +508,7 @@ only once:
 
 ```
 [oploc1,thistle_haybales]
-if (%varp9517_thistlewick_quest ! ^thistlewick_heard) { mes("Just hay."); return; }
+if (%varp_torirs_thistlewick_quest ! ^thistlewick_heard) { mes("Just hay."); return; }
 if (inv_total(inv, thistle_cellar_key) > 0) { mes("You find nothing else in the hay."); return; }
 anim(human_pickupfloor, 0);
 p_delay(1);
@@ -523,18 +523,18 @@ used up and the door stays unlocked; every time, it goes down into the den
 ```
 [oploc1,thistle_cellar_door]
 ...
-if (%varp9517_thistlewick_quest = ^thistlewick_heard) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_heard) {
     if (inv_total(inv, thistle_cellar_key) < 1) {
         mes("The cellar door is locked. Odo hid the key in the hay bales by the mill.");
         return;
     }
     inv_del(inv, thistle_cellar_key, 1);
-    %varp9517_thistlewick_quest = ^thistlewick_unlocked;
+    %varp_torirs_thistlewick_quest = ^thistlewick_unlocked;
     mes("The old key turns stiffly. Cold air and the smell of wet fur come up from below.");
     ~thistle_den_enter(true);
     return;
 }
-if (%varp9517_thistlewick_quest >= ^thistlewick_slain) {
+if (%varp_torirs_thistlewick_quest >= ^thistlewick_slain) {
     mes("You climb down into the empty den.");
 }
 ~thistle_den_enter(false);
@@ -701,11 +701,11 @@ if ($handle = ^map_instance_none) {
     mes("There is no room for another instance just now.");
     return;
 }
-%varp6600_map_instance_handle = $handle;
+%varp_torirs_map_instance_handle = $handle;
 p_telejump(map_instance_coord($handle, 32, 20, 0));
 map_instance_spawnnpcs($handle);
-if (%varp9517_thistlewick_quest >= ^thistlewick_slain) {
-    if (%varp9517_thistlewick_quest = ^thistlewick_slain & inv_total(inv, thistle_pelt) < 1) {
+if (%varp_torirs_thistlewick_quest >= ^thistlewick_slain) {
+    if (%varp_torirs_thistlewick_quest = ^thistlewick_slain & inv_total(inv, thistle_pelt) < 1) {
         obj_add(map_instance_coord($handle, 32, 36, 0), thistle_pelt, 1, 200);
         mes("Greyfang's pelt still lies on his bed of straw.");
     }
@@ -731,7 +731,7 @@ p_telejump(0_73_56_13_52);
 The pieces: `~map_instance_from_square_block(<template SW>, w, h)` stamps a
 copy and returns its handle (`^map_instance_none` when the pool is full);
 `map_instance_coord($handle, dx, dz, level)` is a tile of the copy, `dx, dz`
-counted from the template's south-west corner; `%varp6600_map_instance_handle`
+counted from the template's south-west corner; `%varp_torirs_map_instance_handle`
 is where the player's handle is kept; `~map_instance_release_here` frees the
 copy the player stands in (with its npcs); `npc_find(coord, <npc>, distance, 0)`
 makes the npc found the one the `npc_` commands that follow act on. Read
@@ -804,8 +804,8 @@ moves the quest on and drops the pelt, then hands over to the default death:
 ```
 [ai_queue3,thistle_greyfang]
 if (npc_findhero = true) {
-    if (%varp9517_thistlewick_quest = ^thistlewick_unlocked) {
-        %varp9517_thistlewick_quest = ^thistlewick_slain;
+    if (%varp_torirs_thistlewick_quest = ^thistlewick_unlocked) {
+        %varp_torirs_thistlewick_quest = ^thistlewick_slain;
         mes("Greyfang falls. The howling under Thistlewick is over.");
         obj_add(npc_coord, thistle_pelt, 1, 200);
     }

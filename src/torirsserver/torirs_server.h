@@ -3823,6 +3823,12 @@ struct ToriRSServerNpc
      *  the corpse's death-animation window). Phase cleanup retries it every
      *  tick until it goes through, so a held free is never a lost one. */
     int free_wanted;
+    /** Set by `world_static_npcs_sync` on a roster npc it retires: one at
+     *  least TORIRSSERVER_STATIC_SPAWN_OUT tiles from every window's centre,
+     *  far outside any client's npc view. A corpse retired that way was seen
+     *  by nobody, so its removal is not a SILENT DEATH. Cleared by the
+     *  spawn's memset. */
+    int retired_out_of_view;
     /**
      * The sound that goes with each of the three, as a synth id; -1 = silent.
      *
@@ -5068,7 +5074,7 @@ struct ToriRSServerPlayer
      *  `midi_song_here`), whatever a script has played over it since; -1
      *  before the first. */
     int music_region_song;
-    /** Content's own `%varb12393_busy` write, held: `busy` on the wire is this
+    /** Content's own `%varbit_busy` write, held: `busy` on the wire is this
      *  OR delayed OR a modal open (ToriRSServer_BusyUpdate). */
     int busy_hold;
 
@@ -7351,7 +7357,7 @@ enum ToriRSServerTicklogKind
      * they take no serial (their serial column repeats the last real row's)
      * and no test's ledger moves -- ledgers print serials. */
     TORIRSSERVER_TICKLOG_RAIDER,        /* a=pid b=hitpoints c=prayer points
-                                         * d=varp83_prayer0 (every prayer lit, one
+                                         * d=varp_prayer0 (every prayer lit, one
                                          * bit each) e=weapon obj or -1 f=com_mode
                                          * g=special energy (varp300, 0..1000);
                                          * label "hpmax H prmax P head I input N
@@ -8753,7 +8759,7 @@ ToriRSServer_WorldGroundVisibleTo(
 
 /**
  * Whether the ironman rule refuses `player` this ground obj: they are on an
- * iron account (`varb1777_ironman` non-zero) and the obj is somebody else's
+ * iron account (`varbit_ironman` non-zero) and the obj is somebody else's
  * drop or contested loot. Always false for a non-ironman and for an unowned
  * obj. Seeing the obj is a separate question (`ToriRSServer_WorldGroundVisibleTo`).
  *

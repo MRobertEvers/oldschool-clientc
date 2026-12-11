@@ -1,6 +1,6 @@
 # Defender of Varrock modernization audit
 
-> **Update 2026-10-07 (b72 content fix): completable.** `%varb9655_dov` now
+> **Update 2026-10-07 (b72 content fix): completable.** `%varbit_dov` now
 > carries the real game's values (Quest Helper `steps.put` keys, matching the
 > cache's multiloc windows: the trail's Inspect at 4..12, the trapdoor's Open at
 > 10 / Enter from 12, the red mist's Collect at 18..24). Every transition is

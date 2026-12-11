@@ -2,9 +2,9 @@ diff --git a/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar
 index 88b7603b55..73e388b426 100644
 --- a/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_debug.rs2
 +++ b/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_debug.rs2
-@@ -130,3 +130,83 @@ if (%varb3293_peng_quest >= ^coldwar_complete) {
+@@ -130,3 +130,83 @@ if (%varbit_peng_quest >= ^coldwar_complete) {
  } else {
-     mes("cwrun FAIL: complete=<tostring(%varb3293_peng_quest)>");
+     mes("cwrun FAIL: complete=<tostring(%varbit_peng_quest)>");
  }
 +
 +// Prerequisite staging, not quest work: Cold War's "Additional access" is a
@@ -21,13 +21,13 @@ index 88b7603b55..73e388b426 100644
 +// the table is recorded exactly as ~poh_build_single records it. The player is
 +// left beside the Rimmington portal, outside the house.
 +[debugproc,coldwarpoh]
-+if (%varp6600_map_instance_handle ! ^map_instance_none) {
++if (%varp_torirs_map_instance_handle ! ^map_instance_none) {
 +    mes("Cold War POH: leave your house first (::pohleave).");
 +    return;
 +}
 +if (~poh_has_house = 0) {
-+    %varb2187_poh_house_location = ^poh_loc_rimmington;
-+    %varb2188_poh_house_style = 0;
++    %varbit_poh_house_location = ^poh_loc_rimmington;
++    %varbit_poh_house_style = 0;
 +}
 +if (~poh_state_ensure = 0) {
 +    mes("Cold War POH: the house record could not be created.");
@@ -90,7 +90,7 @@ diff --git a/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar
 index f6c5fea5eb..e9b33bfdaf 100644
 --- a/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_outpost.rs2
 +++ b/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_outpost.rs2
-@@ -294,11 +294,38 @@ if (%varb3306_peng_transmog = 0) {
+@@ -294,11 +294,38 @@ if (%varbit_peng_transmog = 0) {
  p_teleport(^coldwar_course_door_inside);
  mes("You go back through the door.");
  
@@ -98,7 +98,7 @@ index f6c5fea5eb..e9b33bfdaf 100644
 +// stones, icicles, ice, THEN "Talk to Agility Instructor"; Quest Helper
 +// ColdWar.java steps.put(100) walks the same zones in that order), and the
 +// instructor's line says it was completed. So state 100 -> 105 is written only
-+// for a player who ran it. `%varb3305_peng_agility_state` (2 bits, the cache's
++// for a player who ran it. `%varbit_peng_agility_state` (2 bits, the cache's
 +// own course varbit) counts the course's legs in order while the state is 100:
 +// 1 across the stepping stones, 2 past the last icicle pillar, 3 down the ice
 +// (penguin_course.rs2 calls this proc from each). The shared lap tracker cannot
@@ -106,17 +106,17 @@ index f6c5fea5eb..e9b33bfdaf 100644
 +// penguin lap never starts. After the instructor the varbit goes back to 0 and
 +// is the Icelord count from state 125 (coldwar_capture).
 +[proc,coldwar_course_leg](int $leg)
-+if (%varb3293_peng_quest ! ^coldwar_agility_done) {
++if (%varbit_peng_quest ! ^coldwar_agility_done) {
 +    return;
 +}
-+if ($leg = calc(%varb3305_peng_agility_state + 1)) {
-+    %varb3305_peng_agility_state = $leg;
++if ($leg = calc(%varbit_peng_agility_state + 1)) {
++    %varbit_peng_agility_state = $leg;
 +}
 +
  [opnpc1,peng_agility_instructor]
- if (%varb3293_peng_quest >= ^coldwar_agility_done & %varb3306_peng_transmog = 1) {
-     if (%varb3293_peng_quest = ^coldwar_agility_done) {
-+        if (%varb3305_peng_agility_state < 3) {
+ if (%varbit_peng_quest >= ^coldwar_agility_done & %varbit_peng_transmog = 1) {
+     if (%varbit_peng_quest = ^coldwar_agility_done) {
++        if (%varbit_peng_agility_state < 3) {
 +            // Port wording: no transcript line exists for a soldier who has
 +            // not been round; the refusal itself is the guide's order.
 +            ~chatnpc("You haven't finished the course yet, soldier. Back to the start and get round it!");
@@ -125,8 +125,8 @@ index f6c5fea5eb..e9b33bfdaf 100644
          ~chatnpc("Well done soldier! You've successfully completed the physical. You're free to do as you like.");
          ~chatplayer("What do I do now?");
 +        // The varbit goes back to the Icelord count it also carries (state 125).
-+        %varb3305_peng_agility_state = 0;
-         %varb3293_peng_quest = ^coldwar_army_report;
++        %varbit_peng_agility_state = 0;
+         %varbit_peng_quest = ^coldwar_army_report;
      } else {
          ~chatnpc("Well done soldier! You can come back whenever you like to tone up your body.");
 diff --git a/osrs239-content/server/scripts/quests/quest_royaltrouble/configs/royaltrouble.constant b/osrs239-content/server/scripts/quests/quest_royaltrouble/configs/royaltrouble.constant
@@ -212,7 +212,7 @@ diff --git a/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/ro
 index b003198274..a11b9939c6 100644
 --- a/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_kids_boss.rs2
 +++ b/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_kids_boss.rs2
-@@ -84,17 +84,57 @@ if (%varb73_misc_affection ! ^misc_affection_not_started) {
+@@ -84,17 +84,57 @@ if (%varbit_misc_affection ! ^misc_affection_not_started) {
  // (skill_combat/combat.rs2; LostCity player_combat.rs2:1-2), and
  // `~npc_retaliate(0)` is only the npc's half -- without the jump the player's
  // Attack landed here and no swing, hitsplat or health bar ever followed.
@@ -262,20 +262,20 @@ index b003198274..a11b9939c6 100644
  // (wiki 'Heavy box'); ROYAL_MISC 110 -> 120 lights the rope home (royal_light_exit_multiloc).
  [ai_queue3,royal_sea_snake_mother_smaller]
  if (npc_findhero = true) {
-     if (%varb2141_royal_misc = ^royal_misc_kids_talked) {
+     if (%varbit_royal_misc = ^royal_misc_kids_talked) {
          mes("A box of Etceterian items tumbles from the sea snake's nest.");
 -        obj_add(npc_coord, royal_box, 1, 500);
 +        // The snake's tile is water (see ^royal_snake_coord), so the box lands on the
 +        // shingle in front of its body, where the player who killed it is standing.
 +        obj_add(^royal_box_coord, royal_box, 1, 500);
-         %varb2141_royal_misc = ^royal_misc_snake_dead;
+         %varbit_royal_misc = ^royal_misc_snake_dead;
      }
  }
 diff --git a/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_shared.rs2 b/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_shared.rs2
 index 9f3a519ea9..654b383390 100644
 --- a/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_shared.rs2
 +++ b/osrs239-content/server/scripts/quests/quest_royaltrouble/scripts/royal_shared.rs2
-@@ -67,9 +67,14 @@ if (%varb2144_royal_etc_villagers_aboutthefts >= 1) {
+@@ -67,9 +67,14 @@ if (%varbit_royal_etc_villagers_aboutthefts >= 1) {
  return(true);
  
  // The Giant Sea Snake lives in a boss room that is its own instance on the real game; here one
@@ -286,7 +286,7 @@ index 9f3a519ea9..654b383390 100644
 +// and only while that player's snake is alive: "It cannot be fought after completion of the
 +// Royal Trouble quest" (wiki 'Giant Sea Snake'), and ROYAL_MISC 120 is its death.
  [proc,royal_spawn_snake]
-+if (%varb2141_royal_misc ! ^royal_misc_kids_talked) {
++if (%varbit_royal_misc ! ^royal_misc_kids_talked) {
 +    return;
 +}
  if (npc_find(^royal_snake_coord, royal_sea_snake_mother_smaller, 12, 0) = false) {

@@ -111,9 +111,9 @@ Fitted against every tick the recording player stood in a lane (20 hits):
 | Grow synth | `toa_crondis_tree_grow_02` reaches every raider on every pour (a raider 8 tiles away hears another's); `toa_crondis_water_tree_02` only the pourer |
 
 The palm's overhead headbar is type 11 (120 wide), fill = 120 × water / base
-on every send. The palm's health is the boss bar: `hpbar_hud` (303) with `varp1683_hpbar_hud_npc`
-= the palm's npc id, `varb12401_hpbar_hud_boss` 1, `varb6100_hpbar_hud_basehp`
-= 200 × raiders, `varb6099_hpbar_hud_hp` = water; clientscripts 2376 and 2887
+on every send. The palm's health is the boss bar: `hpbar_hud` (303) with `varp_hpbar_hud_npc`
+= the palm's npc id, `varbit_hpbar_hud_boss` 1, `varbit_hpbar_hud_basehp`
+= 200 × raiders, `varbit_hpbar_hud_hp` = water; clientscripts 2376 and 2887
 (fade in) drive it; components 13/14/15 get colours 132/623/853.
 
 ## Crocodiles

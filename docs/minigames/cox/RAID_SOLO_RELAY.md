@@ -294,7 +294,7 @@ path from the start room, both floors; Reload when Vespula comes before a
 Tekton / Vanguards / Muttadiles or a seeds-scavengers-resource chain).
 
 Content: C3 the start room's steps are `raids_exit_steps_multi` on
-varb5423_raids_client_isleader -> `raids_exit_steps_reload` ("Climb",
+varbit_raids_client_isleader -> `raids_exit_steps_reload` ("Climb",
 "Reload") for a leader; neither op had a handler and both fell to the generic
 climb onto floor 2's plane. Now Climb = the Leave/Stay choice, Reload (before
 the raid starts) = a new layout (`cox.rs2`).

@@ -5,7 +5,7 @@
 
 Ethically Acquired Antiquities (matthew-mbp-m4-b71). On a witness-roll-1 run
 the grader called talkToAcademic and talkToTourist CONTENT_GAP:
-"[opnpc1,fortis_academic_01] ... never reads %varb11193_eaa -- talking to them
+"[opnpc1,fortis_academic_01] ... never reads %varbit_eaa -- talking to them
 cannot advance this quest". The content is
 
     [opnpc1,fortis_academic_01]
@@ -28,7 +28,7 @@ alias_script), so the content means what it says. Cases:
   reaches_no       ...and still says no when the label never names the var
   unconditional    trigger_is_unconditional reads the shared body
   eaa_live         the real content: [opnpc1,fortis_academic_01] and
-                   [opnpc1,varlamore_tourist_m_1] reach %varb11193_eaa (skipped
+                   [opnpc1,varlamore_tourist_m_1] reach %varbit_eaa (skipped
                    when the OSRS-Content checkout is absent)
 
 Writes only temporary files. Exit 0 when every case holds.
@@ -138,7 +138,7 @@ def main():
         with open(os.path.join(real_root, eaa), "r", encoding="utf-8") as handle:
             live = handle.read().split("\n")
         for header in ("[opnpc1,fortis_academic_01]", "[opnpc1,varlamore_tourist_m_1]"):
-            check("eaa_live", helper_coverage.reaches_var(eaa, header_line(live, header), "varb11193_eaa"), header)
+            check("eaa_live", helper_coverage.reaches_var(eaa, header_line(live, header), "varbit_eaa"), header)
 
     print("FAILED: %s" % ", ".join(FAILED) if FAILED else "all cases hold")
     return 1 if FAILED else 0

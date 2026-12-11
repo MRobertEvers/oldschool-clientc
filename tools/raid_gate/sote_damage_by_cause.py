@@ -46,7 +46,7 @@ Columns are script/plugins/quest_driver/ticklog.lua's:
 A ball is dated the way the server dates it, launch + end_cycle // 30 (raid
 seam52: "Primary = launch + floor(dur/30)"), and a splat can show a tick late
 for a raider earlier in the tick's order, so a landing covers [land, land+2].
-Prayer bits are varp83_prayer0's: 4096 magic, 8192 missiles, 16384 melee.
+Prayer bits are varp_prayer0's: 4096 magic, 8192 missiles, 16384 melee.
 """
 
 import collections

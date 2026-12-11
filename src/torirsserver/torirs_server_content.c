@@ -300,22 +300,28 @@ pack_entry_id_compare(
     return left < right ? -1 : left > right;
 }
 
-/* `varb542_cutscene_status` -> `cutscene_status`; NULL for a name that does not
- * carry a var's kind-and-id prefix. */
+/* `varbit_cutscene_status` -> `cutscene_status`, and ours,
+ * `varp_torirs_bankpin_code` -> `bankpin_code`; NULL for a name that does not
+ * spell a var's kind (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). */
 static const char*
 pack_var_base(const char* name)
 {
-    const char* c;
+    static const char* const k_kinds[] = { "varbit_", "varp_", "varc_" };
+    static const char k_ours[] = "torirs_";
 
-    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0
-        && strncmp(name, "varc", 4) != 0 )
-        return NULL;
-    c = name + 4;
-    if( !isdigit((unsigned char)*c) )
-        return NULL;
-    while( isdigit((unsigned char)*c) )
-        c++;
-    return *c == '_' && c[1] ? c + 1 : NULL;
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
+    {
+        size_t length = strlen(k_kinds[i]);
+        const char* rest;
+
+        if( strncmp(name, k_kinds[i], length) != 0 )
+            continue;
+        rest = name + length;
+        if( strncmp(rest, k_ours, sizeof(k_ours) - 1) == 0 && rest[sizeof(k_ours) - 1] )
+            rest += sizeof(k_ours) - 1;
+        return *rest ? rest : NULL;
+    }
+    return NULL;
 }
 
 static int

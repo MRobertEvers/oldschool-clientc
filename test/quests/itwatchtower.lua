@@ -80,7 +80,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp212_itwatchtower",
+            varp = "varp_itwatchtower",
             constants = {
                 complete = 13,
                 gutanoth_found_gold = 2,
@@ -808,7 +808,7 @@ return {
                     })
                     -- The first meeting asks for the gold and lets the player
                     -- be (RSProx index 4527 [1559..1562]): no push.
-                    local vr, chat1 = t.var.varbit("varb3118_watchtower_gate_chat_1")
+                    local vr, chat1 = t.var.varbit("varbit_watchtower_gate_chat_1")
                     t.check("tryToGoThroughToInsaneSkavid", cr == "ok" and chat1 == 1,
                         "ogreguardgate1 2550,3028 from " .. tile_text(br, before) .. ": click_loc -> " .. tostring(r)
                             .. " " .. tostring(d) .. "; guard's pages -> " .. tostring(cr) .. " " .. tostring(cd)
@@ -1077,10 +1077,10 @@ return {
         })
         t.check("quest.stage.found_all_crystals", t.quest.expect_stage("itwatchtower_found_all_crystals"))
         local pillars = {
-            { n = 1, loc = "qip_watchtower_pillar_nocrystal_multi_yellow", item = "powering_crystal1", varbit = "varb3128_watchtower_pillar_2" },
-            { n = 2, loc = "qip_watchtower_pillar_nocrystal_multi_magenta", item = "powering_crystal2", varbit = "varb3129_watchtower_pillar_3" },
-            { n = 3, loc = "qip_watchtower_pillar_nocrystal_multi_cyan", item = "powering_crystal3", varbit = "varb3127_watchtower_pillar_1" },
-            { n = 4, loc = "qip_watchtower_pillar_nocrystal_multi_white", item = "powering_crystal4", varbit = "varb3130_watchtower_pillar_4" },
+            { n = 1, loc = "qip_watchtower_pillar_nocrystal_multi_yellow", item = "powering_crystal1", varbit = "varbit_watchtower_pillar_2" },
+            { n = 2, loc = "qip_watchtower_pillar_nocrystal_multi_magenta", item = "powering_crystal2", varbit = "varbit_watchtower_pillar_3" },
+            { n = 3, loc = "qip_watchtower_pillar_nocrystal_multi_cyan", item = "powering_crystal3", varbit = "varbit_watchtower_pillar_1" },
+            { n = 4, loc = "qip_watchtower_pillar_nocrystal_multi_white", item = "powering_crystal4", varbit = "varbit_watchtower_pillar_4" },
         }
         for _, p in ipairs(pillars) do
             local target = t.player.by_symbol("loc", p.loc)
@@ -1100,7 +1100,7 @@ return {
             "skill.snapshot before the lever -> " .. tostring(reward_snapshot_result))
         local coins_before_r, coins_before = t.inv.count("coins")
         local scroll_before_r, scroll_before = t.inv.count("watchtowerspell")
-        local qp_before_r, qp_before = t.var.varp("varp101_qp")
+        local qp_before_r, qp_before = t.var.varp("varp_qp")
         t.exec("pullLever", t.player.click_loc, "watchleverup", 1)
         t.exec("msg.force_field", t.msg.await, "The magic force field activates.", 10)
         t.ticks(10)
@@ -1127,7 +1127,7 @@ return {
                 and scroll_after - scroll_before == 1,
             string.format("watchtowerspell %s -> %s (want +1, Watchtower Teleport scroll)",
                 tostring(scroll_before), tostring(scroll_after)))
-        local qp_after_r, qp_after = t.var.varp("varp101_qp")
+        local qp_after_r, qp_after = t.var.varp("varp_qp")
         t.check("reward.questpoints",
             qp_before_r == "ok" and qp_after_r == "ok"
                 and type(qp_before) == "number" and type(qp_after) == "number"

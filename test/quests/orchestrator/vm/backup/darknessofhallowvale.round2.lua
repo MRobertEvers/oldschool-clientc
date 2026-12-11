@@ -50,7 +50,7 @@ return {
         "::setlevel strength 40", -- requirement: Strength 40
     },
     bind = {
-        varp = "varb2573_myq3_main_quest",
+        varp = "varbit_myq3_main_quest",
         constants = {
             not_started = 0,
             started = 10,
@@ -180,7 +180,7 @@ return {
                 t.expect("quest.stage.ral_directions", t.quest.expect_stage("ral_directions"))
 
                 local _, stage = t.quest.stage()
-                t.check("leg.1.end", true, "tile " .. at(t) .. " stage varb2573_myq3_main_quest=" .. tostring(stage) .. " (ral_directions); backpack: hammer " .. tostring(select(2, t.inv.count("hammer"))) .. ", planks " .. tostring(select(2, t.inv.count("woodplank"))) .. ", nails " .. tostring(select(2, t.inv.count("nails"))) .. "; next: Old Man Ral, southwest of the city")
+                t.check("leg.1.end", true, "tile " .. at(t) .. " stage varbit_myq3_main_quest=" .. tostring(stage) .. " (ral_directions); backpack: hammer " .. tostring(select(2, t.inv.count("hammer"))) .. ", planks " .. tostring(select(2, t.inv.count("woodplank"))) .. ", nails " .. tostring(select(2, t.inv.count("nails"))) .. "; next: Old Man Ral, southwest of the city")
                 -- LEG 1 END
             end,
         },
@@ -378,7 +378,7 @@ return {
                 t.exec("talkToVertida-dialog", t.chat.drain, { max_pages = 8 })
                 t.ticks(3)
                 t.expect("quest.stage.vertida_met", t.quest.expect_stage(90))
-                t.check("leg.2.end", true, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=90, backpack hammer, knife, Vertida's message for Veliaf")
+                t.check("leg.2.end", true, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=90, backpack hammer, knife, Vertida's message for Veliaf")
                 -- LEG 2 END
             end,
         },
@@ -406,7 +406,7 @@ return {
                     "npc:Drezel sent word",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.veliaf_warned", t.var.expect("varb2573_myq3_main_quest", 110))
+                t.expect("quest.stage.veliaf_warned", t.var.expect("varbit_myq3_main_quest", 110))
                 t.exec("leaveVeliaf.ladder", t.player.click_loc, "burgh_inn_basement_ladderup", 1)
                 t.ticks(5)
 
@@ -426,7 +426,7 @@ return {
                     "player:I'll take a look.",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.bush_wait", t.var.expect("varb2573_myq3_main_quest", 120))
+                t.expect("quest.stage.bush_wait", t.var.expect("varbit_myq3_main_quest", 120))
 
                 -- leaveDrezelToBushes: the west ladder
 -- the cellar's two doors (area_mausoleum/scripts/gates.rs2:7, :25), then the west ladder
@@ -449,7 +449,7 @@ return {
                 t.check("searchBushes.found", true, "tile " .. at(t) .. " chat " .. tostring(t.chat.kind()) .. " messages: " .. said(t, 3))
                 t.exec("searchBushes-dialog", t.chat.drain, { max_pages = 4 })
                 t.ticks(3)
-                t.expect("quest.stage.bushes_done", t.var.expect("varb2573_myq3_main_quest", 130))
+                t.expect("quest.stage.bushes_done", t.var.expect("varbit_myq3_main_quest", 130))
 
                 -- returnFromBushesToDrezel: the surface trapdoor at 3405,3507
                 t.player.walk_to(3405, 3505, 30)
@@ -469,7 +469,7 @@ return {
                 t.exec("talkToDrezel.runes", t.player.talk_to, "priestperiltrappedmonk2", 1)
                 t.exec("talkToDrezel.runes-dialog", t.chat.drain, { max_pages = 8 })
                 t.ticks(2)
-                t.expect("quest.stage.runes_given", t.var.expect("varb2573_myq3_main_quest", 135))
+                t.expect("quest.stage.runes_given", t.var.expect("varbit_myq3_main_quest", 135))
                 t.check("talkToDrezel.runes.held", true, "law " .. tostring(select(2, t.inv.count("lawrune"))) .. " fire " .. tostring(select(2, t.inv.count("firerune"))) .. " air " .. tostring(select(2, t.inv.count("airrune"))))
 
                 -- talkToRoald: Varrock Teleport from Drezel's runes, then the castle
@@ -489,7 +489,7 @@ return {
                     "npc:Go back to your friends",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.roald_told", t.var.expect("varb2573_myq3_main_quest", 170))
+                t.expect("quest.stage.roald_told", t.var.expect("varbit_myq3_main_quest", 170))
 
                 -- talkToVeliafAfterDrezel: back to Burgh de Rott
                 t.exec("goto-talkToVeliafAfterDrezel", t.player.goto_tile, 3491, 3229, 0)
@@ -504,7 +504,7 @@ return {
                     "npc:Then the Myreque in Meiyerditch need to hear it too",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.veliaf_told", t.var.expect("varb2573_myq3_main_quest", 180))
+                t.expect("quest.stage.veliaf_told", t.var.expect("varbit_myq3_main_quest", 180))
                 t.exec("leaveVeliaf2.ladder", t.player.click_loc, "burgh_inn_basement_ladderup", 1)
                 t.ticks(5)
 
@@ -540,7 +540,7 @@ return {
                     t.player.use_on("castle_drakan_daeyalt_ore", cart)
                     t.ticks(2)
                     if load % 5 == 0 then
-                        local _, loaded = t.var.varbit("varb2588_myq3_sang_punish_mining_cart")
+                        local _, loaded = t.var.varbit("varbit_myq3_sang_punish_mining_cart")
                         t.check("mineDaeyaltThenLeave.loaded" .. load, loaded == load, "cart holds " .. tostring(loaded) .. " of 15 loads after " .. load .. " ore")
                     end
                 end
@@ -557,7 +557,7 @@ return {
                 t.ticks(3)
                 t.check("returnToMeiyBase.pressed", true, "tile " .. at(t) .. " messages: " .. said(t, 2))
                 local _, q = t.quest.stage()
-                t.check("leg.3.end", q == 180, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(q) .. ", backpack hammer, knife, bronze_pickaxe, runes spent on the teleport")
+                t.check("leg.3.end", q == 180, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(q) .. ", backpack hammer, knife, bronze_pickaxe, runes spent on the teleport")
                 -- LEG 3 END
             end,
         },
@@ -667,7 +667,7 @@ return {
                 t.expect("drawWestWall.sketch", t.inv.expect_has("myq3_castle_sketch_2", 1))
                 t.expect("quest.stage.sketch_south_start", t.quest.expect_stage(220))
                 t.check("drawWestWall.said", true, "tile " .. at(t) .. " stage " .. tostring(select(2, t.quest.stage())) .. " messages: " .. said(t, 2))
-                t.check("leg.4.end", true, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=220 (sketch_south_start), backpack hammer, knife, bronze_pickaxe, charcoal, papyrus, myq3_castle_sketch_1 and _2; next: the south sickle logo (3572,3331), Vanstrom")
+                t.check("leg.4.end", true, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=220 (sketch_south_start), backpack hammer, knife, bronze_pickaxe, charcoal, papyrus, myq3_castle_sketch_1 and _2; next: the south sickle logo (3572,3331), Vanstrom")
                 -- LEG 4 END
             end,
         },
@@ -757,7 +757,7 @@ return {
                 t.check("leaveMeiyerBase.down", true, "tile " .. at(t) .. " messages: " .. said(t, 2))
                 t.exec("leaveMeiyerBase", t.player.click_loc, "area_sanguine_myreque_hideout_ladder_up", 1)
                 t.ticks(5)
-                t.check("leg.5.end", true, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (safalaan_briefed), backpack hammer, knife, bronze_pickaxe, myq3_castle_sketch_1/2/3, myq3_sarius_message; next: Safalaan on the wall-walk")
+                t.check("leg.5.end", true, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (safalaan_briefed), backpack hammer, knife, bronze_pickaxe, myq3_castle_sketch_1/2/3, myq3_sarius_message; next: Safalaan on the wall-walk")
                 -- LEG 5 END
             end,
         },
@@ -924,7 +924,7 @@ return {
                 t.exec("xp.thieving", t.skill.expect_gain, "thieving", 6000, snap)
                 t.exec("xp.construction", t.skill.expect_gain, "construction", 2000, snap)
                 t.quest.expect_complete()
-                t.check("leg.6.finish", true, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (complete), backpack hammer, knife, bronze_pickaxe, charcoal, myq3_xp_tome_3")
+                t.check("leg.6.finish", true, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (complete), backpack hammer, knife, bronze_pickaxe, charcoal, myq3_xp_tome_3")
                 -- LEG 6 END
             end,
         },

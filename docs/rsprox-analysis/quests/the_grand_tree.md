@@ -256,8 +256,8 @@ wording in that layout [unverified: the wiki has no journal transcript].
 ## 16. Stages and vars
 
 Only varp 150 (`transmit=yes, perm`) carries the quest; every stage write is on
-its recorded page (sections 3..14). `varp6544_daconia_rock_root` (the rolled root)
-and `varp7349_grandtree_tuzo_mask` (the pillars) are server-side. The one
+its recorded page (sections 3..14). `varp_torirs_daconia_rock_root` (the rolled root)
+and `varp_torirs_grandtree_tuzo_mask` (the pillars) are server-side. The one
 cutscene's varbits are the frame's.
 
 ## 17. Wire audit (our tick log against the recording)

@@ -281,14 +281,14 @@ test_quests(void)
         "[proc,quest_cheat_mark](dbrow $row, boolean $rewards)(int)\n"
         "// Cook's Assistant\n"
         "if ($row = quest_cooksassistant) {\n"
-        "    if (%varp29_cookquest >= ^cook_complete) {\n"
+        "    if (%varp_cookquest >= ^cook_complete) {\n"
         "        return(^questcheat_already);\n"
         "    }\n"
-        "    %varp29_cookquest = ^cook_complete;\n"
+        "    %varp_cookquest = ^cook_complete;\n"
         "    return(^questcheat_set);\n"
         "}\n"
         "if ($row = miniquest_bearyoursoul) {\n"
-        "    if (%varb5078_arceuus_soulbearer_story >= ^bys_complete) {\n"
+        "    if (%varbit_arceuus_soulbearer_story >= ^bys_complete) {\n"
         "        return(^questcheat_already);\n"
         "    }\n"
         "}\n"
@@ -307,11 +307,12 @@ test_quests(void)
 
     count = ToriRSMapEd_AcctQuestArms(arms, sizeof(arms) - 1, quests, 8);
     check(count == 3, "arms: three arms parsed");
-    check(count == 3 && strcmp(quests[0].dbrow, "quest_cooksassistant") == 0 && quests[0].var_kind == 1 && quests[0].var_id == 29
+    check(count == 3 && strcmp(quests[0].dbrow, "quest_cooksassistant") == 0 && quests[0].var_kind == 1 && strcmp(quests[0].var, "varp_cookquest") == 0
+              && quests[0].var_id == -1
               && strcmp(quests[0].constant, "cook_complete") == 0,
-        "arms: a varp arm names varp 29 and ^cook_complete");
-    check(count == 3 && quests[1].var_kind == 2 && quests[1].var_id == 5078 && strcmp(quests[1].constant, "bys_complete") == 0,
-        "arms: a varbit arm names varbit 5078");
+        "arms: a varp arm names varp_cookquest (its id is the catalog's) and ^cook_complete");
+    check(count == 3 && quests[1].var_kind == 2 && strcmp(quests[1].var, "varbit_arceuus_soulbearer_story") == 0 && strcmp(quests[1].constant, "bys_complete") == 0,
+        "arms: a varbit arm names its varbit");
     check(count == 3 && quests[2].var_kind == 0 && strcmp(quests[2].constant, "quest_cog_complete") == 0,
         "arms: a proc arm has no var but its constant");
     count = ToriRSMapEd_AcctQuestRows(rows, sizeof(rows) - 1, quests, 8);
@@ -948,13 +949,13 @@ write_content(const char* content)
     snprintf(path, sizeof(path), "%s/server/scripts/quests/configs", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/configs/all.varp", content);
-    write_text(path, "[varp29_cookquest]\nscope=perm\n\n[varp281_tutorial]\nscope=perm\n\n[varp695_millcheck_multi]\nscope=perm\n");
+    write_text(path, "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n\n[varp_millcheck_multi]\nscope=perm\n");
     snprintf(path, sizeof(path), "%s/configs/all.varp.compack", content);
-    write_text(path, "29=varp29_cookquest\n281=varp281_tutorial\n695=varp695_millcheck_multi\n");
+    write_text(path, "29=varp_cookquest\n281=varp_tutorial\n695=varp_millcheck_multi\n");
     snprintf(path, sizeof(path), "%s/configs/all.varbit", content);
-    write_text(path, "[varb5078_arceuus_soulbearer_story]\nbasevar=varp695_millcheck_multi\nstartbit=30\nendbit=31\n");
+    write_text(path, "[varbit_arceuus_soulbearer_story]\nbasevar=varp_millcheck_multi\nstartbit=30\nendbit=31\n");
     snprintf(path, sizeof(path), "%s/configs/all.varbit.compack", content);
-    write_text(path, "5078=varb5078_arceuus_soulbearer_story\n");
+    write_text(path, "5078=varbit_arceuus_soulbearer_story\n");
     snprintf(path, sizeof(path), "%s/configs/all.obj", content);
     write_text(path, "[coins]\nname=Coins\nstackable=yes\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n\n[br_bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
@@ -967,9 +968,9 @@ write_content(const char* content)
                      "[quest_clocktower]\ntable=quest\ndata=displayname,Clock Tower\n");
     snprintf(path, sizeof(path), "%s/server/scripts/quests/scripts/quest_cheat.rs2", content);
     write_text(path, "[proc,quest_cheat_mark](dbrow $row, boolean $rewards)(int)\n"
-                     "if ($row = quest_cooksassistant) {\n    if (%varp29_cookquest >= ^cook_complete) {\n"
-                     "        return(^questcheat_already);\n    }\n    %varp29_cookquest = ^cook_complete;\n}\n"
-                     "if ($row = miniquest_bearyoursoul) {\n    if (%varb5078_arceuus_soulbearer_story >= ^bys_complete) {\n"
+                     "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n"
+                     "        return(^questcheat_already);\n    }\n    %varp_cookquest = ^cook_complete;\n}\n"
+                     "if ($row = miniquest_bearyoursoul) {\n    if (%varbit_arceuus_soulbearer_story >= ^bys_complete) {\n"
                      "        return(^questcheat_already);\n    }\n}\n"
                      "if ($row = quest_clocktower) {\n    if (~get_cog_progress >= ^quest_cog_complete) {\n"
                      "        return(^questcheat_already);\n    }\n}\n");
@@ -1169,14 +1170,14 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "set: stats.all max writes every stat");
     check(set_ok(&a, "tester_one", "stats.all", "reset", &status) && !file_has(path, "= 99 130344310"),
         "set: stats.all reset removes them");
-    check(set_ok(&a, "tester_one", "varps.varp29_cookquest", "2", &status) && file_has(path, "varp29_cookquest = 2\n"),
+    check(set_ok(&a, "tester_one", "varps.varp_cookquest", "2", &status) && file_has(path, "varp_cookquest = 2\n"),
         "set: a varp by its catalog name");
-    check(set_ok(&a, "tester_one", "vars.cookquest", "1", &status) == 0 || file_has(path, "varp29_cookquest = 1\n"),
+    check(set_ok(&a, "tester_one", "vars.cookquest", "1", &status) == 0 || file_has(path, "varp_cookquest = 1\n"),
         "set: vars.<name> resolves through the catalog (or says it cannot)");
     check(set_ok(&a, "tester_one", "varps.281", "0", &status) && !file_has(path, "281 = "), "set: a varp of 0 removes its line");
-    check(set_ok(&a, "tester_one", "varbits.5078", "3", &status) && file_has(path, "varp695_millcheck_multi = -1073741824\n"),
+    check(set_ok(&a, "tester_one", "varbits.5078", "3", &status) && file_has(path, "varp_millcheck_multi = -1073741824\n"),
         "set: a varbit by id lands in its base varp's bits (bits 30..31)");
-    check(set_ok(&a, "tester_one", "varbits.varb5078_arceuus_soulbearer_story", "1", &status) && file_has(path, "varp695_millcheck_multi = 1073741824\n"),
+    check(set_ok(&a, "tester_one", "varbits.varbit_arceuus_soulbearer_story", "1", &status) && file_has(path, "varp_millcheck_multi = 1073741824\n"),
         "set: a varbit by name rewrites only its bits");
     check(!set_ok(&a, "tester_one", "varbits.5078", "4", &status) && strstr(status.message, "at most 3"),
         "set: a varbit value past its bits is refused");
@@ -1228,7 +1229,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         check(view.boosted[3] == 10 && view.xp_tenths[3] == 11540 && view.boosted[7] == 1,
             "view: the fresh character's hitpoints 10, cooking back at 1 after reset");
         check(view.varp_count == 2 && view.varp_id[0] == 29 && view.varp_value[0] == 1
-                  && strcmp(view.varp_name[0], "varp29_cookquest") == 0,
+                  && strcmp(view.varp_name[0], "varp_cookquest") == 0,
             "view: varps carry their catalog names");
         check(view.inv_count == 0 && view.worn_count == 1 && view.bank_count == 1, "view: the item sections");
         check(view.gender == 0 && view.kit[4] == 18 && view.kit[8] == 0 && view.kit[11] == 10 && view.kit[0] == -1
@@ -1269,10 +1270,10 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
             "spelling: the bare 'cookquest = 7' is not varp 29, and is no varp of the view");
         check(view.bank_count == 1, "spelling: 'Coins' (a display name) is no obj of the bank");
     }
-    check(set_ok(&a, "tester_one", "varps.29", "3", &status) && file_has(path, "varp29_cookquest = 3\n")
+    check(set_ok(&a, "tester_one", "varps.29", "3", &status) && file_has(path, "varp_cookquest = 3\n")
               && file_has(path, "\ncookquest = 7\n") && file_has(path, "\n7 = Coins 5\n"),
         "spelling: an edit of varp 29 writes its full spelling and leaves the bare line as it was");
-    check(set_ok(&a, "tester_one", "varps.29", "2", &status) && file_has(path, "varp29_cookquest = 2\n"),
+    check(set_ok(&a, "tester_one", "varps.29", "2", &status) && file_has(path, "varp_cookquest = 2\n"),
         "spelling: varp 29 back to 2");
 
     /* Quests: the index, and the queue. */
@@ -1344,7 +1345,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_DUPLICATE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK,
         "duplicate: second from tester_one");
     snprintf(path, sizeof(path), "%s/saves/second.ini", live);
-    check(file_has(path, "name = second\n") && file_has(path, "varp29_cookquest = 2\n") && file_has(path, "5 = coins 10000\n"),
+    check(file_has(path, "name = second\n") && file_has(path, "varp_cookquest = 2\n") && file_has(path, "5 = coins 10000\n"),
         "duplicate: the copy carries the values under its own name");
     ToriRSMapEd_PutString(&payload, "second");
     mark(&a);
@@ -1514,7 +1515,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "loadout: deleting it again is ABSENT");
     snprintf(path, sizeof(path), "%s/saves/tester_one.ini", live);
     check(set_ok(&a, "tester_one", "varps.29", "2", &status) && set_ok(&a, "tester_one", "quests.quest_cooksassistant", "reset", &status)
-              && strstr(status.message, "reset") && !file_has(path, "varp29_cookquest = 2\n"),
+              && strstr(status.message, "reset") && !file_has(path, "varp_cookquest = 2\n"),
         "quests: reset puts the quest's varp back to 0 (offline)");
     check(!set_ok(&a, "tester_one", "quests.quest_clocktower", "reset", &status) && strstr(status.message, "proc"),
         "quests: a proc arm cannot be reset");
@@ -1616,9 +1617,9 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "online: removing one slot is refused");
     check(set_ok(&a, "tester_one", "quests.quest_cooksassistant", "complete", &status) && strstr(status.message, "::complete quest_cooksassistant"),
         "online: a quest complete is sent, not queued");
-    check(set_ok(&a, "tester_one", "varps.varp29_cookquest", "2", &status) && strstr(status.message, "::setvar varp29_cookquest 2"),
+    check(set_ok(&a, "tester_one", "varps.varp_cookquest", "2", &status) && strstr(status.message, "::setvar varp_cookquest 2"),
         "online: a varp is ::setvar by name");
-    check(set_ok(&a, "tester_one", "varbits.5078", "2", &status) && strstr(status.message, "::setvar varb5078_arceuus_soulbearer_story 2"),
+    check(set_ok(&a, "tester_one", "varbits.5078", "2", &status) && strstr(status.message, "::setvar varbit_arceuus_soulbearer_story 2"),
         "online: a varbit is ::setvar by name too");
     check(!set_ok(&a, "tester_one", "stats.7.xp", "5", &status) && strstr(status.message, "only grows"),
         "online: xp below the current is refused");

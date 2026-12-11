@@ -54,7 +54,7 @@ return {
         tr = t.player.talk_to("raids_temple_captain", 3)
         cr, cd = t.chat.play({ "player:Can I have a cape like yours?", "npc:Complete one hundred" })
         t.check("rimor.cape_refused", cr == "ok", tostring(tr) .. " " .. tostring(cd))
-        t.cheat("::setvar varp1735_total_completed_xericchambers_challenge 600")
+        t.cheat("::setvar varp_total_completed_xericchambers_challenge 600")
         t.ticks(2)
         tr = t.player.talk_to("raids_temple_captain", 3)
         cr, cd = t.chat.play({ "player:Can I have a cape like yours?", "npc:Of course, you have earned it.",
@@ -70,7 +70,7 @@ return {
         close()
         t.player.click_loc("raids_storage_lobby", 2)
         t.check("storage.open", t.ui.await_open("raids_storage_private", 20) == "ok", "")
-        t.check("storage.outside", sv("varb5432_raids_client_indungeon") == 0, tostring(sv("varb5432_raids_client_indungeon")))
+        t.check("storage.outside", sv("varbit_raids_client_indungeon") == 0, tostring(sv("varbit_raids_client_indungeon")))
         close()
 
         -- the Challenge Mode score board
@@ -81,10 +81,10 @@ return {
         -- the Recruiting board: a party, its settings, listed, then back
         t.player.click_loc("raids_party_recruitment", 1)
         t.check("board.list", t.ui.await_open(LIST, 20) == "ok", "")
-        t.check("board.no_party", sv("varp1427_raids_party_groupholder") == -1, tostring(sv("varp1427_raids_party_groupholder")))
+        t.check("board.no_party", sv("varp_raids_party_groupholder") == -1, tostring(sv("varp_raids_party_groupholder")))
         press(LIST, "myparty", 1)
         t.check("board.made", t.ui.await_open(DETAILS, 10) == "ok", "")
-        local party = sv("varp1427_raids_party_groupholder")
+        local party = sv("varp_raids_party_groupholder")
         t.check("board.party", party ~= nil and party > 0, tostring(party))
         -- Scaling's prompt is the chatbox count prompt, which scriptrun does not
         -- model (its meslayer_mode is always 0): pressed on the live lane only.
@@ -92,13 +92,13 @@ return {
             press(DETAILS, "scaling_layer", 8)
             cr, cd = t.chat.play({ "count:5" })
             t.ticks(2)
-            t.check("board.scaling", cr == "ok" and sv("varb9539_raids_scaling") == 5
-                and sv("varb9541_raids_remember_last_scaling") == 5, tostring(cd))
+            t.check("board.scaling", cr == "ok" and sv("varbit_raids_scaling") == 5
+                and sv("varbit_raids_remember_last_scaling") == 5, tostring(cd))
         end
         press(DETAILS, "mappool_layer", 10)
         cr, cd = t.chat.play({ "options", "choose:Full" })
         t.ticks(2)
-        t.check("board.layout", cr == "ok" and sv("varb5408_raids_map_pool_selected") == 2, tostring(cd))
+        t.check("board.layout", cr == "ok" and sv("varbit_raids_map_pool_selected") == 2, tostring(cd))
         press(DETAILS, "advertise", 1)
         press(DETAILS, "back", 4)
         t.check("board.back", t.ui.await_open(LIST, 10) == "ok", "")
@@ -117,7 +117,7 @@ return {
         t.player.click_loc("raids_exit_steps_reload", 1)
         cr, cd = t.chat.play({ "options", "choose:Leave the Chambers." })
         t.ticks(3)
-        t.check("steps.out", cr == "ok" and sv("varp6587_cox_active") == 0, tostring(cd))
+        t.check("steps.out", cr == "ok" and sv("varp_torirs_cox_active") == 0, tostring(cd))
         t.player.click_loc("raids_entrance_steps", 1)
         t.ticks(14)
         hr, here = t.raid.cox_here()
@@ -132,8 +132,8 @@ return {
         press(LIST, "myparty", 1)
         t.check("board.mine", t.ui.await_open(DETAILS, 10) == "ok", "")
         press(DETAILS, "disband", 2)
-        t.check("board.disbanded", sv("varp1427_raids_party_groupholder") == -1
-            and t.ui.await_open(LIST, 10) == "ok", tostring(sv("varp1427_raids_party_groupholder")))
+        t.check("board.disbanded", sv("varp_raids_party_groupholder") == -1
+            and t.ui.await_open(LIST, 10) == "ok", tostring(sv("varp_raids_party_groupholder")))
         close()
 
         -- the expedition, by the temple
@@ -151,7 +151,7 @@ return {
         tr = t.player.talk_to("raids_mountainguide_temple_multi", 1)
         cr, cd = t.chat.play({ "player:Hello. What you are doing here?", "npc:*", "player:*", "npc:*", "npc:*",
             "player:Thanks!" })
-        t.check("guide.unlock", cr == "ok" and sv("varb5421_raids_guide_travel_unlock") == 1, tostring(tr) .. " " .. tostring(cd))
+        t.check("guide.unlock", cr == "ok" and sv("varbit_raids_guide_travel_unlock") == 1, tostring(tr) .. " " .. tostring(cd))
         tr = t.player.talk_to("raids_mountainguide_temple_multi", 1)
         -- the trip: no spoken answer, a fade, the teleport two ticks after the click (RSProx index 4425 [1615..1618])
         cr, cd = t.chat.play({ "player:Can you take me somewhere?", "npc:Of course. Where would you like to go?",

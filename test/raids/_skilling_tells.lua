@@ -65,7 +65,7 @@ local function held(t, names)
 end
 
 local function points(t)
-    local r, v = t.var.varp("varp4609_raids_playerscore")
+    local r, v = t.var.varp("varp_raids_playerscore")
     return r == "ok" and tonumber(v) or -1
 end
 

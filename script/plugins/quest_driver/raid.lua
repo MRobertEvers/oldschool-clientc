@@ -35,8 +35,8 @@
 -- prints them as a single `key=value` line (`::tobstate`, `::toastate`,
 -- `::coxstate`) and state() parses it.  Which raid is active is read first from
 -- the three session varps through t.var.server (they are transmit=no, so that
--- is the server content copy): varp6568_tob_active, varp7585_toa_active,
--- varp6587_cox_active.
+-- is the server content copy): varp_torirs_tob_active, varp_torirs_toa_active,
+-- varp_torirs_cox_active.
 --
 -- THE SETTLE.  After the landing cheat the player has been teleported into a
 -- freshly built instance, and the client is a tick or more behind the server
@@ -172,9 +172,9 @@ QD.raid._TOB_MODE_NAMES = { [0] = "entry", [1] = "normal", [2] = "hard" }
 -- Per raid: the session varp that says it is active, its read-only state
 -- debugproc, and its leave cheat.
 QD.raid._RAIDS = {
-    tob = { active = "varp6568_tob_active", state = "::tobstate", leave = "::tobout" },
-    toa = { active = "varp7585_toa_active", state = "::toastate", leave = "::toaout" },
-    cox = { active = "varp6587_cox_active", state = "::coxstate", leave = "::cox_leave" },
+    tob = { active = "varp_torirs_tob_active", state = "::tobstate", leave = "::tobout" },
+    toa = { active = "varp_torirs_toa_active", state = "::toastate", leave = "::toaout" },
+    cox = { active = "varp_torirs_cox_active", state = "::coxstate", leave = "::cox_leave" },
 }
 QD.raid._ORDER = { "tob", "toa", "cox" }
 

@@ -52,8 +52,8 @@ ticklog_varp_clock_bits(int varp)
 
     if( map_clock == -2 )
     {
-        map_clock = ToriRSServer_WorldVarp("varp3079_map_clock");
-        date_vars = ToriRSServer_WorldVarp("varp3077_date_vars");
+        map_clock = ToriRSServer_WorldVarp("varp_map_clock");
+        date_vars = ToriRSServer_WorldVarp("varp_date_vars");
     }
     if( varp == map_clock )
         return 0xffffffffu;
@@ -63,7 +63,7 @@ ticklog_varp_clock_bits(int varp)
 }
 
 /* A VARP row's label: the varp's content name, so a lane comparison reads
- * `varp7532_tob_damage_dealt` rather than 6857. The pack's reverse map is a
+ * `varp_torirs_tob_damage_dealt` rather than 6857. The pack's reverse map is a
  * linear scan, so each id is looked up once. */
 static char const*
 ticklog_varp_name(int varp)
@@ -1521,9 +1521,9 @@ ToriRSServer_TicklogTickEnd(struct ToriRSServer* srv)
     /* LAST, after the tick's real rows, so a reader that skips the file-only
      * kinds sees the old file. The varps are resolved per tick: the content
      * tree loads after the world (torirs_server_world.c attack_style_varp). */
-    prayer_varp = ToriRSServer_WorldVarp("varp83_prayer0");
-    style_varp = ToriRSServer_WorldVarp("varp43_com_mode");
-    spec_varp = ToriRSServer_WorldVarp("varp300_sa_energy");
+    prayer_varp = ToriRSServer_WorldVarp("varp_prayer0");
+    style_varp = ToriRSServer_WorldVarp("varp_com_mode");
+    spec_varp = ToriRSServer_WorldVarp("varp_sa_energy");
     for( int pid = 0; pid < srv->player_count; pid++ )
     {
         const struct ToriRSServerPlayer* player = &srv->players[pid];

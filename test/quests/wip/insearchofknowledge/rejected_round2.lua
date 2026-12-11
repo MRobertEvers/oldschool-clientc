@@ -16,7 +16,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb8403_hosdun_knowledge_search",
+            varp = "varbit_hosdun_knowledge_search",
             constants = { not_started = 0, tomes = 1, logosia = 2, complete = 3 },
             row = "miniquest_insearchofknowledge",
             display = "In Search of Knowledge",
@@ -38,7 +38,7 @@ return {
             t.exec("useFoodOnAimeri" .. i, t.player.use_on, "lobster", aim)
             t.ticks(2)
         end
-        t.expect("aimeri.fed", t.var.expect("varb8393_hosdun_aimeri_status", 5))
+        t.expect("aimeri.fed", t.var.expect("varbit_hosdun_aimeri_status", 5))
 
         t.exec("talkToAimeri", t.player.talk_to, "hosdun_aimeri_healed")
         t.exec("talkToAimeri.place", t.chat.play, {
@@ -81,9 +81,9 @@ return {
         t.exec("goto-dragons", t.player.goto_tile, 1815, 9934, 0)
         t.ticks(7) -- an idle beat moves the run onto another roll stream
         local pages = {
-            { page = "hosdun_sun_page", tome = "hosdun_sun_tome", var = "varb8399_hosdun_sun_pages", name = "sun" },
-            { page = "hosdun_moon_page", tome = "hosdun_moon_tome", var = "varb8400_hosdun_moon_pages", name = "moon" },
-            { page = "hosdun_temple_page", tome = "hosdun_temple_tome", var = "varb8401_hosdun_temple_pages", name = "temple" },
+            { page = "hosdun_sun_page", tome = "hosdun_sun_tome", var = "varbit_hosdun_sun_pages", name = "sun" },
+            { page = "hosdun_moon_page", tome = "hosdun_moon_tome", var = "varbit_hosdun_moon_pages", name = "moon" },
+            { page = "hosdun_temple_page", tome = "hosdun_temple_tome", var = "varbit_hosdun_temple_pages", name = "temple" },
         }
         local targets = { "red_dragon", "red_dragon2", "red_dragon3", "red_dragon4" }
         local kills, misses, attackfails, lastmiss, lastattack = 0, 0, 0, "", ""

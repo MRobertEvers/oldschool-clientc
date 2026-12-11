@@ -6664,7 +6664,7 @@ sound_synth_ticklog(
  * below 100, so the VM's per-command dot latch never sees it. Masked off and
  * ignored, a `.%varp` read the PRIMARY player -- in an npc's timer, which has
  * none, a NULL one: every Verzik P3 seed segfaulted on
- * `~tob_dbg_attack`'s `.%varp7555_tob_dbg_attacks` under `.huntnext`
+ * `~tob_dbg_attack`'s `.%varp_torirs_tob_dbg_attacks` under `.huntnext`
  * (2026-10-09).
  */
 /* The id the current var op's operand names, 32 bits wide (the operand's
@@ -7925,8 +7925,8 @@ script_command(
          * LostCity's content contains `%option_nodef = %option_nodef;` with the
          * comment "resync varp", which only means anything if a write to an
          * equal value still reaches the client. It is also what makes an
-         * opening state work at all — [login]'s `%varp43_com_mode =
-         * %varp43_com_mode;` on a fresh character's 0 has to *tell* the client
+         * opening state work at all — [login]'s `%varp_com_mode =
+         * %varp_com_mode;` on a fresh character's 0 has to *tell* the client
          * 0, because the client has never been told anything.
          *
          * `ToriRSServer_WorldMarkVarp` is idempotent within a tick, so a script

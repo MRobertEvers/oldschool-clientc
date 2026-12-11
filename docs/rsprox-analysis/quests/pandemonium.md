@@ -17,7 +17,7 @@ Branches 4407 never took come from the OSRS wiki's `Transcript:Pandemonium` and
 `Transcript:Pandemonium/Journal`, read 2026-10-29. Those are the refusals, Ribs' full tale, the
 lost cup, and the re-talk lines. Their moods are unverified.
 
-## 1. Stages (`%varb18314_sailing_intro`, on `sailing_intro_primary`, perm, transmit)
+## 1. Stages (`%varbit_sailing_intro`, on `sailing_intro_primary`, perm, transmit)
 
 | stage | R tick | written by (R) | ours |
 |---|---|---|---|

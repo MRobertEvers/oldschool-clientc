@@ -37,7 +37,7 @@ end
 -- damage they take (2026-10-21: bitten at tick 528, 126 venom damage failed
 -- Bloat).
 local function cure_venom(t, name)
-    local vr, venom = t.var.server("varp7031_venom")
+    local vr, venom = t.var.server("varp_torirs_venom")
     if vr ~= "ok" or venom <= 0 then
         return
     end
@@ -47,9 +47,9 @@ local function cure_venom(t, name)
         if cr == "ok" and count > 0 then
             t.exec(name, t.player.inv_op, item, 1)
             t.expect(name .. ".cured", t.await({ level = function()
-                local r, v = t.var.server("varp7031_venom")
+                local r, v = t.var.server("varp_torirs_venom")
                 return r == "ok" and v <= 0
-            end, note = "varp7031_venom <= 0" }, 5))
+            end, note = "varp_torirs_venom <= 0" }, 5))
             return
         end
     end
@@ -91,7 +91,7 @@ return {
         "::give drakans_medallion 1",
     },
     bind = {
-        varp = "varb12276_tobquest",
+        varp = "varbit_tobquest",
         constants = {
             not_started = 0, started = 2, crypt = 8, crypt_entered = 10, coffin = 12, head = 14,
             more = 16, memory1 = 18, spider = 20, skeleton = 22, note_found = 24, daer = 26,
@@ -136,7 +136,7 @@ return {
                 t.exec("goto-enterVerSinhazaCrypts", t.player.goto_tile, CRYPT_X, CRYPT_Z, 0)
                 t.exec("enterVerSinhazaCrypts", t.player.click_loc, "tobquest_crypt_entrance", 1)
                 t.exec("enterVerSinhazaCrypts.yes", t.chat.play, { "options", "choose:Yes." })
-                t.expect("quest.stage.crypt_entered", t.var.await_server("varb12276_tobquest", 10, 10))
+                t.expect("quest.stage.crypt_entered", t.var.await_server("varbit_tobquest", 10, 10))
 
                 -- The crypt is the player's own copy (natt_crypt.rs2): its tiles are known only
                 -- relative to the arrival tile, 3680,9651 in the template; the first vyrewatch
@@ -149,7 +149,7 @@ return {
                 t.exec("pickupCryptKey", t.player.click_obj, "tobquest_key", 3)
                 t.expect("pickupCryptKey.held", t.inv.await("tobquest_key", 1, 10))
                 t.exec("unlockTheCryptGate", t.player.click_loc, "tobquest_crypt_inner_door", 1)
-                t.expect("quest.stage.coffin", t.var.await_server("varb12276_tobquest", 12, 10))
+                t.expect("quest.stage.coffin", t.var.await_server("varbit_tobquest", 12, 10))
                 t.exec("searchTheCoffinInVerSinhazaCrypts", t.player.click_loc, "tobquest_crypt_coffin_op", 1)
                 -- The player's line, the sawing under a black screen (a box with no
                 -- continue), the head's box, two more lines (index 1679 [9742]..[9756]).
@@ -184,12 +184,12 @@ return {
                 t.exec("goto-enterSpiderCave", t.player.goto_tile, CAVE_X, CAVE_Z, 0)
                 t.exec("enterSpiderCave", t.player.click_loc, "araxyte_cave_entry", 1)
                 t.exec("enterSpiderCave.yes", t.chat.play, { "options", "choose:Yes." })
-                t.expect("quest.stage.skeleton", t.var.await_server("varb12276_tobquest", 22, 10))
+                t.expect("quest.stage.skeleton", t.var.await_server("varbit_tobquest", 22, 10))
                 t.exec("searchSpiderCaveSkeleton", t.player.click_loc, "tobquest_skeleton_op", 1)
                 t.expect("searchSpiderCaveSkeleton.note", t.inv.await("tobquest_note", 1, 30))
                 t.exec("searchSpiderCaveSkeleton.box", t.chat.play, { "*" })
                 t.exec("readStickyNote", t.player.inv_op, "tobquest_note", 1)
-                t.expect("quest.stage.daer", t.var.await_server("varb12276_tobquest", 26, 10))
+                t.expect("quest.stage.daer", t.var.await_server("varbit_tobquest", 26, 10))
                 t.key("escape")
                 t.exec("exitSpiderCave", t.player.click_loc, "araxyte_cave_exit", 1)
                 -- The crawl out lands two ticks after the click (natt_cave.rs2, index 1679 [9985]).
@@ -285,7 +285,7 @@ return {
                 t.exec("goToHesporiFight", t.player.click_loc, "tobquest_stepping_stone", 1)
                 t.ticks(6)
                 t.exec("activateHesporiFight", t.player.click_loc, "tobquest_hespori_ready", 1)
-                t.expect("quest.stage.hespori_fight", t.var.await_server("varb12276_tobquest", 42, 10))
+                t.expect("quest.stage.hespori_fight", t.var.await_server("varbit_tobquest", 42, 10))
                 t.exec("fightHespori.wield", t.player.equip, "abyssal_whip")
                 -- The fight a player fights (the recordings: index 1679 [10599]..
                 -- [10754], index 3 [24661]..[24727]). The hespori swings every six
@@ -298,7 +298,7 @@ return {
                 local serial = t.player._message_serial() or 0
                 local struck = false
                 local rounds = 0
-                local _, stage = t.var.server("varb12276_tobquest")
+                local _, stage = t.var.server("varbit_tobquest")
                 while stage == 42 and rounds < 120 do
                     rounds = rounds + 1
                     local entangled = false
@@ -342,7 +342,7 @@ return {
                         end
                         t.ticks(6)
                     end
-                    _, stage = t.var.server("varb12276_tobquest")
+                    _, stage = t.var.server("varbit_tobquest")
                 end
                 t.check("fightHespori", stage == 44, "hespori fight ended at stage " .. tostring(stage) .. " after " .. rounds .. " round(s)")
                 t.exec("fightHespori.prayOff", t.prayer.set, "protectfrommissiles", false)

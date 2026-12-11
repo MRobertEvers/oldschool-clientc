@@ -38,7 +38,7 @@ return {
     run = function(t)
         -- Auto-retaliate off: the second click must be the only thing that
         -- could start the second fight.
-        t.cheat("setvar varp172_option_nodef 1", false)
+        t.cheat("setvar varp_option_nodef 1", false)
 
         t.cheat("::spawn man", false)
         t.ticks(2)

@@ -4,7 +4,7 @@
 -- OSRS-Content settings_side.rs2: ~settings_keybinding_defaults gives a new
 -- account the setting with its keys, and ~settings_esc_close_default gives a
 -- save from before the default (it holds 0 only because nothing wrote it) the
--- setting ONCE, marked by %varp9857_keybinding_esc_default; the player's own
+-- setting ONCE, marked by %varp_torirs_keybinding_esc_default; the player's own
 -- later 0 -- the All Settings toggle's write, which `::setting 4681 0` makes
 -- through the same door (ToriRSServer_SettingsVarWrite) -- is kept.
 -- Server-side only: runs under scriptrun and on the live client alike.
@@ -19,7 +19,7 @@ return {
     run = function(t)
         t.ticks(3)
         local function setting()
-            local _, value = t.var.varbit("varb4681_keybinding_esc_to_close")
+            local _, value = t.var.varbit("varbit_keybinding_esc_to_close")
             return value
         end
 
@@ -28,7 +28,7 @@ return {
             "varbit 4681 on a fresh account: " .. tostring(fresh))
 
         -- A save from before the default: no marker, the setting 0.
-        t.cheat("::setvar varp9857_keybinding_esc_default 0")
+        t.cheat("::setvar varp_torirs_keybinding_esc_default 0")
         t.cheat("::setting 4681 0")
         t.ticks(2)
         local before = setting()

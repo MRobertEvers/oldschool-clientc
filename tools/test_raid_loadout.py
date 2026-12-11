@@ -60,19 +60,19 @@ class MergeVarpsTest(unittest.TestCase):
     """A loadout's [varps] follow the server's load: a name matches only its
     full spelling, an id is the varp the name table gives it."""
 
-    NAMES = {281: "varp281_tutorial", 6402: "varp6402_bankpin_code"}
+    NAMES = {281: "varp_tutorial", 6402: "varp_torirs_bankpin_code"}
 
     def test_an_id_is_written_under_its_full_name(self):
-        got = loadout.merge_varps(["varp281_tutorial = 5\n", "281 = 1000\n"], self.NAMES)
-        self.assertEqual(got, [("varp281_tutorial", "1000")])
+        got = loadout.merge_varps(["varp_tutorial = 5\n", "281 = 1000\n"], self.NAMES)
+        self.assertEqual(got, [("varp_tutorial", "1000")])
 
     def test_a_bare_name_is_not_the_prefixed_one(self):
-        got = loadout.merge_varps(["varp6402_bankpin_code = 1\n", "bankpin_code = 2\n"], self.NAMES)
-        self.assertEqual(got, [("varp6402_bankpin_code", "1"), ("bankpin_code", "2")])
+        got = loadout.merge_varps(["varp_torirs_bankpin_code = 1\n", "bankpin_code = 2\n"], self.NAMES)
+        self.assertEqual(got, [("varp_torirs_bankpin_code", "1"), ("bankpin_code", "2")])
 
     def test_a_name_is_not_matched_by_the_id_in_it(self):
-        got = loadout.merge_varps(["varp281_tutorial = 1\n", "varp281_other = 2\n"], self.NAMES)
-        self.assertEqual(got, [("varp281_tutorial", "1"), ("varp281_other", "2")])
+        got = loadout.merge_varps(["varp_tutorial = 1\n", "varp281_other = 2\n"], self.NAMES)
+        self.assertEqual(got, [("varp_tutorial", "1"), ("varp281_other", "2")])
 
     def test_an_id_the_table_does_not_name_stays_a_number(self):
         got = loadout.merge_varps(["7136 = 1\n"], self.NAMES)

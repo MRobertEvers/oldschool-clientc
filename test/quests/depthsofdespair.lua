@@ -48,7 +48,7 @@ return {
     },
     run = function(t)
         local dod_bind = {
-            varp = "varb6027_hosidiusquest",
+            varp = "varbit_hosidiusquest",
             constants = { not_started = 0, olivia = 1, galana = 2, envoy = 3, caves = 4, navigate = 6, artur = 7, snake = 8, chest = 9, ret = 10, complete = 11 },
             display = "The Depths of Despair", points = 1,
         }

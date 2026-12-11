@@ -20,9 +20,9 @@ return {
         "::give plantpot_maple_sapling 2",
         "::give basket_orange_5 2",
         "::give raw_trout 1",
-        "::setvar varp111_treequest ^tree_complete",
-        "::setvar varb702_varbit_702 3",
-        "::setvar varb2953_varbit_2953 3",
+        "::setvar varp_treequest ^tree_complete",
+        "::setvar varbit_702 3",
+        "::setvar varbit_2953 3",
     },
     run = function(t)
         t.ticks(2)
@@ -50,13 +50,13 @@ return {
         t.exec("again.page", t.chat.play, { "npc:I'm already looking after that patch for you.", "end" })
 
         -- The chop state of a maple (RuneLite TREE: check 32, chop 33).
-        t.cheat("::setvar varb702_varbit_702 33")
+        t.cheat("::setvar varbit_702 33")
         t.ticks(2)
         local coins_before = count(t, "coins")
         t.exec("chop.pay", t.player.talk_to, "farming_gardener_tree_3", 3)
         t.exec("chop.menu", t.chat.play, { "choose:Yes.", "end" })
         t.check("chop.coins", count(t, "coins") == coins_before - 200, "coins " .. tostring(coins_before) .. " -> " .. tostring(count(t, "coins")))
-        t.expect("chop.state", t.var.await_server("varb702_varbit_702", 3, 5))
+        t.expect("chop.state", t.var.await_server("varbit_702", 3, 5))
 
         -- ---- The Gnome Stronghold's tree patch, Prissy Scilla ----
         t.cheat("::tele 0_38_53_0_7")

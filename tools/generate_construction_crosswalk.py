@@ -755,13 +755,15 @@ def main() -> int:
     parser.add_argument(
         "--runtime-output",
         type=Path,
-        default=Path(
-            "OSRS-Content/osrs-content/server/scripts/skill_construction/"
-            "configs/poh_runtime_generated.dbrow"
-        ),
+        default=None,
+        help="default: <--content>/server/scripts/skill_construction/configs/"
+        "poh_runtime_generated.dbrow",
     )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.runtime_output is None:
+        args.runtime_output = (args.content / "server/scripts/skill_construction"
+                               / "configs/poh_runtime_generated.dbrow")
     try:
         crosswalk = generate(
             args.content,

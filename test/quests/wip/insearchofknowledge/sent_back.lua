@@ -15,7 +15,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb8403_hosdun_knowledge_search",
+            varp = "varbit_hosdun_knowledge_search",
             constants = { not_started = 0, tomes = 1, logosia = 2, complete = 3 },
             row = "miniquest_insearchofknowledge",
             display = "In Search of Knowledge",
@@ -37,7 +37,7 @@ return {
             t.exec("useFoodOnAimeri" .. i, t.player.use_on, "lobster", aim)
             t.ticks(2)
         end
-        t.expect("aimeri.fed", t.var.expect("varb8393_hosdun_aimeri_status", 5))
+        t.expect("aimeri.fed", t.var.expect("varbit_hosdun_aimeri_status", 5))
 
         t.exec("talkToAimeri", t.player.talk_to, "hosdun_aimeri_healed")
         t.exec("talkToAimeri.place", t.chat.play, {
@@ -108,11 +108,11 @@ return {
         t.cheat("::give hosdun_temple_page 4")
         t.ticks(3)
         t.exec("sun.insert", t.player.use_item_on_item, "hosdun_sun_page", "hosdun_sun_tome")
-        t.expect("sun.pages", t.var.await("varb8399_hosdun_sun_pages", 4, 6))
+        t.expect("sun.pages", t.var.await("varbit_hosdun_sun_pages", 4, 6))
         t.exec("moon.insert", t.player.use_item_on_item, "hosdun_moon_page", "hosdun_moon_tome")
-        t.expect("moon.pages", t.var.await("varb8400_hosdun_moon_pages", 4, 6))
+        t.expect("moon.pages", t.var.await("varbit_hosdun_moon_pages", 4, 6))
         t.exec("temple.insert", t.player.use_item_on_item, "hosdun_temple_page", "hosdun_temple_tome")
-        t.expect("temple.pages", t.var.await("varb8401_hosdun_temple_pages", 4, 6))
+        t.expect("temple.pages", t.var.await("varbit_hosdun_temple_pages", 4, 6))
 
         t.exec("goto-logosia", t.player.goto_tile, 1633, 3806, 0)
         local lib = t.player.by_symbol("npc", "arceuus_library_librarian")

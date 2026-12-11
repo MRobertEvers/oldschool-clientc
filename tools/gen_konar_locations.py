@@ -110,9 +110,18 @@ def render(rows):
     return "\n".join(out)
 
 
+
+def from_cwd(path):
+    """`path` relative to the working directory when it is under it, so a
+    --content naming the default tree absolutely prints what it always did."""
+    rel = os.path.relpath(path)
+    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--content", default="OSRS-Content/osrs-content",
+                    help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
 
     rows = parse(SRC)
@@ -131,8 +140,8 @@ def main():
               "8 per task -- widen the stride" % widest, file=sys.stderr)
         return 1
 
-    dest = ("OSRS-Content/osrs-content/server/scripts/skill_slayer/configs/"
-            "konar_locations.enum")
+    dest = from_cwd(os.path.join(args.content, "server/scripts/skill_slayer/configs/"
+                                 "konar_locations.enum"))
     text = render(rows)
     if args.check:
         if not os.path.exists(dest):

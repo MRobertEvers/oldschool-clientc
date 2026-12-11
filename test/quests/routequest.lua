@@ -85,7 +85,7 @@ return {
         "::give coins 100", -- the fee, twice (the knock-out sends the player back to Mort'ton)
     },
     bind = {
-        varp = "varp387_routequest",
+        varp = "varp_routequest",
         row = "quest_routequest",
         constants = { not_started = 0, started = 5, spoke_to_boatman = 10, boatman_agreed = 15, boatman_repaired = 20,
             entered_hollowed = 25, found_guard = 52, answered_questions = 55, entered_underground = 60,
@@ -135,7 +135,7 @@ return {
             -- His advice ends on a menu of further questions: stop there and close it.
             t.exec("enterMorytania.talkToDrezel-dialog", t.chat.drain, { max_pages = 30, stop_at = "options" })
             t.chat.close()
-            t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+            t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
             t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
                 at = { 3440, 9886, 0 }, near = { 3440, 9887 },
                 far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -379,7 +379,7 @@ return {
             member("talkToHarold", "route_harold_evans", { "npc:Hello there. Forgive me", "player:It's fine.", "npc:Sure. I'll do my best" },
                 { "npc:Cheating death seems to be my main role." },
                 { "npc:We're a good team", "npc:Many of the others", "npc:Truth be told though", "player:Juves?", "npc:Juveniles," })
-            local _, bits = t.var.server("varb2496_thsfm_spoken_allmyreque")
+            local _, bits = t.var.server("varbit_thsfm_spoken_allmyreque")
             t.check("talkToMembers", bits == 31, "thsfm_spoken_allmyreque=" .. tostring(bits) .. " (4632 [2405]: 31)")
 
             -- In Aid of the Myreque's garlic chest (4632 [2230..2239]): open it, search it twice.
@@ -391,7 +391,7 @@ return {
             end
             t.exec("garlicChest.msg", t.msg.expect, "...you find a bulb of garlic which you add to your inventory.")
             local _, garlic = t.inv.count("garlic")
-            local _, gc = t.var.server("varb2009_myq2_garlic_chest")
+            local _, gc = t.var.server("varbit_myq2_garlic_chest")
             t.check("garlicChest", tonumber(garlic) == 2 and gc == 2,
                 "garlic " .. tostring(garlic) .. ", myq2_garlic_chest " .. tostring(gc) .. " (4632 [2239]: 2 and 2)")
 

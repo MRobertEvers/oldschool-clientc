@@ -53,7 +53,7 @@ varbits `mm_narnode` 121, `mm_caranock` 122, `mm_daero` 123, `mm_waydar` 124, `m
 The monkey child, Awowogei, Kruk and elder-guard varbits never appear on the wire (their
 base varp is not transmitted, or Jagex keeps them elsewhere): our `varbit_1xx` copies of
 LostCity's flags are unverified. `tools/rsprox/varp_transmit_audit.py` was run on 2026-11-14,
-after `varp372_mm_gnomes` was found unsent (see "Glider flights"): no Monkey Madness or glider
+after `varp_mm_gnomes` was found unsent (see "Glider flights"): no Monkey Madness or glider
 variable is left in its list; `atjun_med_glider` (the Karamja diary's, [366]) is.
 
 ## Cutscenes
@@ -191,7 +191,7 @@ button's click ([363], [861], [1372], [1605]), the tick of Waydar's Travel op ([
   first; the second is unexplained); Ta Quir Priw 2465,3501,3 in 2 of 2; Gandius 2971,2970 and
   2970,2968.
 - **Waydar's Travel** (op3 of `mm_waydar_2ops`) had no binding, and could not be seen: his
-  form is picked by `mm_waydar` (varbit 124), on `varp372_mm_gnomes`, which the generated
+  form is picked by `mm_waydar` (varbit 124), on `varp_mm_gnomes`, which the generated
   block had `scope=temp, transmit=no`. So were 371, 373 and 374: **every sub-stage of the
   quest was dropped at logout**, and the gnomes' word never reached the client. All four are
   kept now and 372 is sent (`quest_mm.varp`); the recording carries every write of the eight

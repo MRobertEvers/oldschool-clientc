@@ -13,7 +13,7 @@ return {
         "::clearinv",
         "::setlevel magic 57",
         "::setlevel herblore 57",
-        "::setvar varp80_druidquest ^druid_complete",
+        "::setvar varp_druidquest ^druid_complete",
         "::setlevel hitpoints 99",
         "::goto 3512 3480 0",
         "::give firerune 100",

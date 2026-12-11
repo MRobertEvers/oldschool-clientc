@@ -22,7 +22,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb9835_afl",
+            varp = "varbit_afl",
             constants = {
                 not_started = 0, verity = 1, wolf = 2, cat = 3, fox = 4, poultice = 5,
                 fox2 = 6, atza = 7, repair = 8, trim = 9, report = 10, finish = 11,
@@ -114,14 +114,14 @@ return {
         -- 1.6 useToyOnKiko
         local kiko = t.player.by_symbol("npc", "afl_kiko")
         t.exec("useToyOnKiko", t.player.use_on, "poh_toy_mouse_wound", kiko)
-        t.var.await("varb9839_afl_catdistract", 1, 8)
-        t.expect("useToyOnKiko-distracted", t.var.expect("varb9839_afl_catdistract", 1))
+        t.var.await("varbit_afl_catdistract", 1, 8)
+        t.expect("useToyOnKiko-distracted", t.var.expect("varbit_afl_catdistract", 1))
 
         -- 1.7 checkBed
         t.exec("goto-checkBed", t.player.goto_tile, 1552, 9459, 0)
         t.exec("checkBed", t.player.click_loc, "afl_catbed_op", 1)
-        t.var.await("varb9837_afl_bedcheck", 1, 8)
-        t.expect("checkBed-bedcheck", t.var.expect("varb9837_afl_bedcheck", 1))
+        t.var.await("varbit_afl_bedcheck", 1, 8)
+        t.expect("checkBed-bedcheck", t.var.expect("varbit_afl_bedcheck", 1))
 
         -- 1.8 returnToWolf
         t.exec("goto-returnToWolf", t.player.goto_tile, 1554, 9459, 0)
@@ -285,8 +285,8 @@ return {
         stands_at("makeEquipmentPile-atAtzaDoor", 1698, 3066, "walked back to Atza's door")
         door_open_at("makeEquipmentPile-atzaDoorOpen", 1698, 3064, 1699, 3064)
         t.exec("makeEquipmentPile", t.player.click_loc, "afl_housetrap_multi", 1)
-        t.var.await("varb9840_afl_housetrapped", 2, 10)
-        t.expect("makeEquipmentPile-set", t.var.expect("varb9840_afl_housetrapped", 2))
+        t.var.await("varbit_afl_housetrapped", 2, 10)
+        t.expect("makeEquipmentPile-set", t.var.expect("varbit_afl_housetrapped", 2))
 
         -- 1.22 talkToAtzaForTrim
         t.exec("talkToAtzaForTrim", t.player.talk_to, "afl_atza", 1)
@@ -330,7 +330,7 @@ return {
             "npc:So it was Fox's all along",
             "npc:Kiko's bed needs mending",
         })
-        t.expect("talkToVerityEnd-report", t.var.expect("varb9836_afl_report", 1))
+        t.expect("talkToVerityEnd-report", t.var.expect("varbit_afl_report", 1))
 
         -- 1.28 useJerboaTailOnBed
         t.exec("goto-useJerboaTailOnBed", t.player.goto_tile, 1552, 9459, 0)
