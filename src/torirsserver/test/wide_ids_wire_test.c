@@ -33,6 +33,7 @@
 #include "../wire/core/wire_if_inbound.h"
 
 #include "net/rev/pktnames.h"
+#include "packets/if_buttond.h"
 #include "packets/if_buttonx.h"
 #include "packets/if_setnpchead.h"
 #include "packets/if_setobject.h"
@@ -564,6 +565,48 @@ r_resume_objdialog(int mask, const struct Bytes* in, int* id)
     return 1;
 }
 
+/* A drag between two cells, both carrying `id`: the canonical INV_BUTTOND
+ * (wire_in_inv_buttond) keeps both objs whole. */
+static int
+w_if_buttond(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgIfButtonD*) = BY_MASK(packet_if_buttond, in);
+    MsgIfButtonD m;
+
+    memset(&m, 0, sizeof(m));
+    m.selected_combined_id = COM_UID;
+    m.selected_sub = 2;
+    m.selected_obj = id;
+    m.target_combined_id = COM_UID;
+    m.target_sub = 7;
+    m.target_obj = id;
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+static int
+r_if_buttond(int mask, const struct Bytes* in, int* id)
+{
+    struct Bytes body;
+    RsprotBuf c;
+    int name;
+    int src_obj;
+    int dst_obj;
+
+    if( !translate(mask, RSPROT_OSRS243_CLIENT_IF_BUTTOND, in, &body, &name) )
+        return 0;
+    rsprot_buf_wrap_read(&c, body.data, (size_t)body.size);
+    (void)rsprot_g4_4321(&c);
+    src_obj = (int)rsprot_g4_1234(&c);
+    (void)rsprot_g2_21_add128(&c);
+    (void)rsprot_g4_1234(&c);
+    dst_obj = (int)rsprot_g4_1234(&c);
+    (void)rsprot_g2_12_add128(&c);
+    *id = src_obj;
+    return name == PKTOUT_NAME_INV_BUTTOND && src_obj == dst_obj && !c.err &&
+           (int)c.rpos == body.size;
+}
+
 /* ------------------------------------------------------------------ */
 
 struct Case
@@ -595,6 +638,7 @@ static const struct Case k_cases[] = {
     { "OPLOC6 (in)", WIDE_LOC, w_oploc6, r_oploc6, 1, 1 },
     { "OPNPC6 (in)", WIDE_NPC, w_opnpc6, r_opnpc6, 1, 1 },
     { "IF_BUTTONX (in)", WIDE_OBJ, w_if_buttonx, r_if_buttonx, 1, 1 },
+    { "IF_BUTTOND (in)", WIDE_OBJ, w_if_buttond, r_if_buttond, 2, 1 },
     { "RESUME_P_OBJDIALOG (in)", WIDE_OBJ, w_resume_objdialog, r_resume_objdialog, 1, 1 },
 };
 
@@ -689,6 +733,30 @@ main(void)
             snprintf(what, sizeof(what), "osrs243.%d: %s carries 0x00FFFFFE", mask, c->name);
             got = -2;
             check(c->write(mask, 0x00FFFFFE, &b) && c->read(mask, &b, &got) && got == 0x00FFFFFE,
+                  what);
+        }
+    }
+
+    /* "No item" is -1 in the canonical body at every revision, whatever
+     * sentinel the revision's own layout carries; and a wide revision's obj
+     * 65535 is an obj, not "no item". */
+    for( int mask = 0; mask < MASKS; mask++ )
+    {
+        struct Bytes b;
+        int got = 0;
+
+        snprintf(what, sizeof(what), "osrs243%s%.0d: IF_BUTTONX's no item (-1) reads as -1",
+                 mask ? "." : "", mask);
+        check(w_if_buttonx(mask, -1, &b) && r_if_buttonx(mask, &b, &got) && got == -1, what);
+        snprintf(what, sizeof(what), "osrs243%s%.0d: IF_BUTTOND's no item (-1) reads as -1",
+                 mask ? "." : "", mask);
+        got = 0;
+        check(w_if_buttond(mask, -1, &b) && r_if_buttond(mask, &b, &got) && got == -1, what);
+        if( mask & WIDE_OBJ )
+        {
+            snprintf(what, sizeof(what), "osrs243.%d: obj 65535 is an obj, not no item", mask);
+            got = 0;
+            check(w_if_buttonx(mask, 65535, &b) && r_if_buttonx(mask, &b, &got) && got == 65535,
                   what);
         }
     }

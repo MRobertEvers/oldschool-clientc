@@ -2,13 +2,15 @@
  * Revision tables: osrs243 with wide ids (docs/PACK_REVCONFIG.md, "Wide ids
  * on the client"). Data only (make check-forms).
  *
- * One table per wide set, indexed by the RSCACHE_WIDE_* mask: entry `m` is
- * RSCACHE_REV_OSRS243 with the slot of each type in `m` naming that type's
- * wide form. Entry 0 is never handed out (RSCache_ProfileWiden keeps the
- * plain table for an empty set); it is stated so the array has no hole. The
- * identity is osrs243's, so a widened profile passes RSCache_ProfileRev.
- * Not in the registry: no name or identity finds these, only
- * RSCache_ProfileWiden.
+ * osrs243's derived revisions, one per wide set and named for it as RSProt's
+ * and the server's wires are (osrs243_<set>; loc 1, npc 2, obj 4): entry `m`
+ * is RSCACHE_REV_OSRS243 with the slot of each type in `m` naming that type's
+ * wide form. A derived revision is picked like any other, by name
+ * (RSCache_ProfileByName, RSCache_RevByName), or from its base and set
+ * (RSCache_RevDerived). Entry 0 is never handed out (the base is osrs243
+ * itself); it is stated so the array has no hole. The identity is osrs243's,
+ * so an identity finds the base and a derived profile passes
+ * RSCache_ProfileRev.
  */
 
 #include "../../rscache_rev.h"
@@ -49,19 +51,19 @@
 const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8] = {
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243", RSCACHE_OBJ_SLOTS_OSRS243, RSCACHE_NPC_SLOTS_OSRS243,
                                    RSCACHE_LOC_SLOTS_OSRS243),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=loc", RSCACHE_OBJ_SLOTS_OSRS243,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_1", RSCACHE_OBJ_SLOTS_OSRS243,
                                    RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=npc", RSCACHE_OBJ_SLOTS_OSRS243,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_2", RSCACHE_OBJ_SLOTS_OSRS243,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=loc,npc", RSCACHE_OBJ_SLOTS_OSRS243,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_3", RSCACHE_OBJ_SLOTS_OSRS243,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=obj", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_4", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=loc,obj", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_5", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=npc,obj", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_6", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243),
-    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243+wide=loc,npc,obj", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_7", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
 };
 // clang-format on

@@ -9845,10 +9845,11 @@ test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unit
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/loc_ops_wire_test
 
-# Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
-# osrs243 server writers against the client's codec, with the process's wide
-# set off, on and off again -- an id above 65,535 survives wide, and off is
-# byte-for-byte the revision's own layout.
+# Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+# every osrs243 wire (osrs243 and its derived revisions osrs243_<set>) against
+# the client's codec for the same revision, both directions -- a narrow row is
+# byte for byte osrs243's and refuses an id it cannot hold, a wide row carries
+# ids above 65,535.
 .PHONY: test-wide-ids-wire
 test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
 		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \

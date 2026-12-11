@@ -155,9 +155,11 @@ RSCache_ProfileZero(void);
  * another of the same type, in place of the revision's narrower field. Off --
  * the default on every Jagex revision -- a revision's formats are Jagex's
  * byte for byte. The set is a pack revconfig's `[ids] wide`, recorded in the
- * caches' stamp; a profile takes it through RSCache_ProfileWiden, which points
- * the profile at a table naming the wide forms (src/revisions/tables/
- * osrs243_wide.c). The forms themselves never see the set.
+ * caches' stamp. A set is a revision: osrs243's derived revision
+ * osrs243_<set> (loc 1, npc 2, obj 4), a table naming the wide forms
+ * (src/revisions/tables/osrs243_wide.c), picked by name like any other
+ * (RSCache_ProfileByName) or from its base (RSCache_RevDerived). The forms
+ * themselves never see the set.
  *
  *   loc  loc_osrs_wide_v1: the multiloc's loc ids (97/98)
  *   npc  npc_osrs_wide_v1: the multinpc's npc ids (106/118)
@@ -200,9 +202,22 @@ RSCache_WideName(
     char* out,
     size_t out_size);
 
+struct RSCache_Rev;
+
 /**
- * Point `cache` at the wide variant of its revision table for `mask` (0: the
- * plain table). Returns false, leaving `cache` as it was, when the revision
+ * The revision derived from `rev` for the wide set `mask`: `rev`'s base for 0,
+ * osrs243_<mask> for osrs243; NULL when the revision has no wide form for a
+ * type in the mask (today only osrs243 has them) or the mask names an unknown
+ * bit. A derived revision's own base is osrs243.
+ */
+const struct RSCache_Rev*
+RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask);
+
+/**
+ * Point `cache` at the revision derived from its own for `mask`
+ * (RSCache_RevDerived; 0: the base table). Returns false, leaving `cache` as it was, when the revision
  * has no wide form for a type in the mask (today only osrs243 has them) or
  * the mask names an unknown bit. The table is static: the profile stays a
  * plain value, safe on any thread.

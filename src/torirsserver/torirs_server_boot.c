@@ -20,6 +20,7 @@
 #include "features/features.h"
 
 #include "rscache_profile.h"
+#include "rscache_rev.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -293,7 +294,13 @@ boot_load_server_cache(
         failed = !ToriRSServer_ServCacheWide(cache, "REFUSING TO BOOT", &wide);
         if( !failed )
         {
-            ToriRSServer_SetWideIds(wide);
+            /* The set picks the revision: osrs243_<set>, by name. The stamp
+             * check refused a set the revision has no wide forms for. */
+            struct RSCache base = ToriRSServer_CacheProfile();
+            const struct RSCache_Rev* derived = RSCache_RevDerived(RSCache_ProfileRev(&base), wide);
+
+            assert(derived);
+            ToriRSServer_SetCacheRevisionName(derived->name);
             if( wide )
             {
                 char names[64];
@@ -590,14 +597,32 @@ ToriRSServer_BootFree(void)
 const struct ToriRSServerWire*
 ToriRSServer_BootWire(const struct ToriRSServerWire* wire)
 {
+    struct RSCache profile = ToriRSServer_CacheProfile();
+    uint32_t const wide = RSCache_ProfileWide(&profile);
     const struct ToriRSServerWire* derived;
     char names[64];
+    char wire_names[64];
 
     assert(wire);
-    derived = ToriRSServer_WireForWideIds(wire, ToriRSServer_WideIds());
+    RSCache_WideName(wide, names, sizeof(names));
+    /* The wire named (`--rev`, TORIRSSERVER_REV, a revconfig's wire=) is the
+     * cache's own, or the base its set derives from. */
+    if( wire->wide_ids == wide )
+        return wire;
+    if( wire->wide_ids )
+    {
+        /* A derived wire named outright: its set is not the cache's. */
+        RSCache_WideName(wire->wide_ids, wire_names, sizeof(wire_names));
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: the %s wire carries [ids] wide = %s, and the "
+                "server cache was built with [ids] wide = %s (name the base wire, or a cache "
+                "built with that set)\n",
+                wire->name, wire_names, names);
+        return NULL;
+    }
+    derived = ToriRSServer_WireForWideIds(wire, wide);
     if( derived )
         return derived;
-    RSCache_WideName(ToriRSServer_WideIds(), names, sizeof(names));
     fprintf(stderr,
             "torirsserver: REFUSING TO BOOT: the server cache was built with [ids] wide = %s, and "
             "the %s wire has no revision with those ids wide (osrs243 has: osrs243.<set>)\n",

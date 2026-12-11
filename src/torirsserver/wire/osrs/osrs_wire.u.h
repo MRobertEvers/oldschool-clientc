@@ -124,6 +124,10 @@
 #endif
 /* The highest npc type: TRANSFORMATION's two bytes, unless a derived shim's
  * are four. */
+/* The wide set: 0 unless a derived shim names its own. */
+#ifndef WIRE_WIDE_IDS
+#define WIRE_WIDE_IDS 0u
+#endif
 #ifndef WIRE_NPC_TYPE_MAX
 #define WIRE_NPC_TYPE_MAX TORIRSSERVER_NPC_CONFIG_MAX
 #endif
@@ -1413,6 +1417,7 @@ static struct ToriRSServerWire k_wosrs_wire = {
     .revision = WIRE_REV,
     .rsprot_rev = WIRE_RSPROT_REV,
     .appearance = WIRE_APPEARANCE,
+    .wide_ids = WIRE_WIDE_IDS,
     .npc_type_max = WIRE_NPC_TYPE_MAX,
     .opcode = wosrs_opcode,
     .payload_size = wosrs_size,

@@ -130,16 +130,15 @@ ToriRSServer_SetPackRevision(int revision);
 struct RSCache
 ToriRSServer_PackProfile(void);
 /*
- * The wide-id set (docs/PACK_REVCONFIG.md, "Wide ids on the client";
- * RSCACHE_WIDE_*): the server cache's stamp sets it at boot (0 for today's
- * pack and every Jagex cache). Both profiles above decode with the wide forms
- * it names, and the wire writes and reads those types' ids as 32 bits
- * (torirs_server_encode.c, wire/osrs/osrs_wire.u.h, wire/core/wire_in.c).
+ * Pick the cache revision by name: a revision derived from the cache
+ * revision's own (osrs243_<set>, the wide ids the server cache's stamp records;
+ * docs/PACK_REVCONFIG.md, "Wide ids on the client"). Both profiles above then
+ * decode with its tables, as they would with any revision's; its wide set is
+ * the profile's (RSCache_ProfileWide), and the wire the boot serves is the
+ * one of the same name (ToriRSServer_BootWire).
  */
 void
-ToriRSServer_SetWideIds(uint32_t mask);
-uint32_t
-ToriRSServer_WideIds(void);
+ToriRSServer_SetCacheRevisionName(const char* name);
 /*
  * The pristine cache, deliberately: the world reads the same directory JS5
  * serves. Every server-authored value reaches the runtime through the content
@@ -10363,19 +10362,20 @@ ToriRSServer_SendIfSetnpchead(
     int npc_id);
 
 struct RsprotBuf;
+struct ToriRSServerWire;
 
 /**
- * The 239+ appearance block of `player`, in `encoding` (an enum
- * AppearanceEncoding, net/rev/packets/pkt_player_appearance.h): what
- * PLAYER_INFO's appearance extended block carries, the wire's own encoding
- * (`ToriRSServerWire.appearance`) chosen by the caller. The client reads it
- * with `PktPlayerAppearance_DecodeAs` in the same encoding.
+ * The 239+ appearance block of `player` as `wire` writes it in PLAYER_INFO's
+ * appearance extended block: the wire's own encoding
+ * (`ToriRSServerWire.appearance`), the same path the encoder takes. `wire` is
+ * one of the 239+ wires. The client reads it with
+ * `PktPlayerAppearance_DecodeAs` in the same encoding.
  */
 void
 ToriRSServer_AppearanceWrite(
     struct RsprotBuf* buf,
     const struct ToriRSServerPlayer* player,
-    int encoding);
+    const struct ToriRSServerWire* wire);
 void
 ToriRSServer_SendIfSetplayerhead(
     struct ToriRSServerPlayer* player,

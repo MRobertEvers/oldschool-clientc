@@ -738,6 +738,7 @@ pkt_appearance_read(
     struct OpWriter w;
     int ok;
 
+    assert(encoding != APPEARANCE_ENC_NONE);
     if( len <= 0 || ops_capacity <= 0 )
         return -1;
     assert(data);

@@ -489,26 +489,20 @@ PlatformX_IO_InitScriptPath(
  * `<dir>/xteas.json` when the lane ships one (platform/platform_map_keys.h).
  */
 /*
- * The wide-id set the cache was built with (app_wide_ids_settle): the decode
- * workers' profile reads the same wide forms as the game thread's
- * (RSCache_ProfileWiden). After InitCacheId.
+ * The cache revision the client picked (app_wide_ids_settle): the decode
+ * workers decode with the same tables as the game thread. After InitCacheId.
  */
 void
-PlatformX_IO_InitCacheWide(
+PlatformX_IO_InitCacheRevision(
     struct PlatformX_IO* px,
-    uint32_t wide)
+    const struct RSCache_Rev* rev)
 {
     assert(px);
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
-    if( wide )
-    {
-        bool widened = px->cache_profile.rev && RSCache_ProfileWiden(&px->cache_profile, wide);
-        /* app_wide_ids_settle refused a revision with no wide forms. */
-        assert(widened);
-        (void)widened;
-    }
+    if( rev )
+        px->cache_profile = RSCache_ProfileFromRev(rev);
 #else
-    (void)wide;
+    (void)rev;
 #endif
 }
 

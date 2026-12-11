@@ -449,6 +449,8 @@ reload_prepare(
         return 0;
     }
     {
+        struct RSCache running_profile = ToriRSServer_CacheProfile();
+        uint32_t const running_wide = RSCache_ProfileWide(&running_profile);
         uint32_t wide = 0;
 
         if( !ToriRSServer_ServCacheWide(cache, "RELOAD REFUSED", &wide) )
@@ -459,7 +461,7 @@ reload_prepare(
         }
         /* Every client's codecs and the wire follow the set: a change is a
          * new world, not a reload. */
-        if( wide != ToriRSServer_WideIds() )
+        if( wide != running_wide )
         {
             refuse(result,
                    "the server cache %s was built with another [ids] wide set than the running "

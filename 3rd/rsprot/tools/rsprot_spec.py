@@ -320,7 +320,10 @@ def layout_for(p, rev):
 
 
 def prim_of(enc):
-    """A layout item's primitive: `ID_U2_12` (a content id, RSPROT_ID) is U2_12."""
+    """A layout item's primitive: `ID_U2_12` (a content id, RSPROT_ID) and
+    `IDN_U2_12` (one whose all-ones is none) are U2_12."""
+    if enc.startswith("IDN_"):
+        return enc[4:]
     return enc[3:] if enc.startswith("ID_") else enc
 
 
@@ -472,9 +475,12 @@ def _rename(value, old, new):
 
 def derive_stream(spec, revisions, path):
     """A derived revision (spec/tables, `base =`) carries its base's sections:
-    bits, functions, blocks and constants, under its own names. Sections the
-    stream states for it replace the base's (blocks, a function) or override
-    single constants (`[osrs243.2:v6:constants] transformation.value = ...`)."""
+    bits, functions, blocks and constants, under its own names -- a function's
+    body that calls another of the base's calls the derived copy. Sections the
+    stream states for it replace the base's blocks or override single constants
+    (`[osrs243.2:v6:constants] transformation.value = ...`); a function of its
+    own is refused, as a derived revision differs from its base in constants
+    only."""
     tables = os.path.join(os.path.dirname(os.path.dirname(path)), "tables")
     for rev, base in sorted(table_bases(tables).items()):
         if base not in revisions:
@@ -491,14 +497,18 @@ def derive_stream(spec, revisions, path):
             if "blocks" in bc:
                 c["blocks"] = [list(x) for x in bc["blocks"]]
             if "functions" in bc:
-                c["functions"] = [dict(f, body=list(f["body"])) for f in bc["functions"]]
+                c["functions"] = [dict(f, body=[_rename(line, base.ident, rev.ident) if isinstance(line, str) else line
+                                                for line in f["body"]])
+                                  for f in bc["functions"]]
             c["constants"] = _rename(bc["constants"], base.ident, rev.ident)
             oc = next((x for x in (own or {}).get("carries", []) if x["version"] == bc["version"]), None)
             if oc:
                 if "blocks" in oc:
                     c["blocks"] = oc["blocks"]
-                for f in oc.get("functions", []):
-                    c["functions"] = [g for g in c.get("functions", []) if g["name"] != f["name"]] + [f]
+                if oc.get("functions"):
+                    fail(path, "%s:%s" % (rev.text, oc["version"]),
+                         "a derived revision states no function of its own (function %s): it "
+                         "differs from %s in constants" % (oc["functions"][0]["name"], base.text))
                 for key, value in oc.get("constants", {}).items():
                     if isinstance(value, dict):
                         c["constants"].setdefault(key, {}).update(value)

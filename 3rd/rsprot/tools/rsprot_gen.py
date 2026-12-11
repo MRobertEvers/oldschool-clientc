@@ -142,8 +142,11 @@ def packet_body_line(item):
     if "->" not in field:
         field = "m->" + field
     if enc.startswith("ID_"):
-        # A content id in a narrow primitive: encode asserts it fits.
+        # A content id in a narrow primitive: encode aborts unless it fits.
         return "    RSPROT_ID(x, %s, %s);" % (enc[3:], field)
+    if enc.startswith("IDN_"):
+        # The same, where all-ones is "none" and reads as -1.
+        return "    RSPROT_ID_OR_NONE(x, %s, %s);" % (enc[4:], field)
     return "    RSPROT_%s(x, %s);" % (enc, field)
 
 

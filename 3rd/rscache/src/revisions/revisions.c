@@ -83,6 +83,15 @@ RSCache_ProfileByName(
             return true;
         }
     }
+    /* osrs243's derived revisions (osrs243_<set>): by name, as the registry's. */
+    for( int m = 1; m < 8; m++ )
+    {
+        if( strcmp(RSCACHE_REV_OSRS243_WIDE[m].name, name) == 0 )
+        {
+            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_WIDE[m]);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -217,29 +226,37 @@ RSCache_WideName(
     return at;
 }
 
+const struct RSCache_Rev*
+RSCache_RevDerived(
+    const struct RSCache_Rev* rev,
+    uint32_t mask)
+{
+    assert(rev);
+    if( mask & ~RSCACHE_WIDE_ALL )
+        return NULL;
+    /* A derived revision derives from its base. */
+    if( wide_table_mask(rev) >= 0 )
+        rev = &RSCACHE_REV_OSRS243;
+    if( mask == 0 )
+        return rev;
+    /* Only the latest revision has wide forms: ours sit beside its layout. */
+    if( rev != &RSCACHE_REV_OSRS243 )
+        return NULL;
+    return &RSCACHE_REV_OSRS243_WIDE[mask];
+}
+
 bool
 RSCache_ProfileWiden(
     struct RSCache* cache,
     uint32_t mask)
 {
-    const struct RSCache_Rev* base;
+    const struct RSCache_Rev* derived;
 
     assert(cache);
-    if( mask & ~RSCACHE_WIDE_ALL )
+    derived = RSCache_RevDerived(RSCache_ProfileRev(cache), mask);
+    if( !derived )
         return false;
-    base = RSCache_ProfileRev(cache);
-    /* A profile already widened widens from its plain table. */
-    if( wide_table_mask(base) >= 0 )
-        base = &RSCACHE_REV_OSRS243;
-    if( mask == 0 )
-    {
-        cache->rev = base;
-        return true;
-    }
-    /* Only the latest revision has wide forms: ours sit beside its layout. */
-    if( base != &RSCACHE_REV_OSRS243 )
-        return false;
-    cache->rev = &RSCACHE_REV_OSRS243_WIDE[mask];
+    cache->rev = derived;
     return true;
 }
 

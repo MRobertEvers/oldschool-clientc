@@ -467,6 +467,10 @@ struct ToriRSServerWire
      *  APPEARANCE_ENC_V5, or osrs243's derived revisions' wide encodings.
      *  Unused by the wires that write the classic block (230, osrs1). */
     int appearance;
+    /** The wide-id set this wire's revision carries (RSCACHE_WIDE_*): 0 for
+     *  every base revision, the set for osrs243's derived revisions
+     *  (osrs243.<set>, docs/PACK_REVCONFIG.md). */
+    uint32_t wide_ids;
     /** The highest npc type this wire can name: NPC_INFO's TRANSFORMATION
      *  is two bytes with 0xffff meaning "none" (TORIRSSERVER_NPC_CONFIG_MAX),
      *  and four in osrs243's derived revisions with wide npc ids. */
@@ -550,8 +554,9 @@ struct ToriRSServerWire
      *    payload, so ONE wire opcode has to resolve to one of twenty canonical
      *    names -- which is why this returns a name and not a length.
      *
-     * NULL for 230, whose client is this repo's own and writes what the
-     * handlers read by construction.
+     * Every wire has one (ToriRSServer_WireAt checks): 230's client writes
+     * the bodies the handlers read before their ids became four bytes, and
+     * its translate is that revision's form.
      */
     int (*translate_in)(
         int wire_opcode,
@@ -725,9 +730,18 @@ ToriRSServer_WireWevOpsFlag(const struct ToriRSServerWirePayload* payload)
     return payload->wev_ops_flag ? payload->wev_ops_flag : 0x2;
 }
 
-/** "osrs1", "osrs230", "osrs239", "osrs241", "osrs242" or "osrs243"; NULL when unknown. */
+/** "osrs1", "osrs230", "osrs239", "osrs241", "osrs242", "osrs243" or one of
+ *  osrs243's derived revisions "osrs243_<set>"; NULL when unknown. */
 const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name);
+
+/** How many wires this server speaks; ToriRSServer_WireAt(0 .. count-1)
+ *  lists them, each checked to state its per-revision values. */
+int
+ToriRSServer_WireCount(void);
+
+const struct ToriRSServerWire*
+ToriRSServer_WireAt(int index);
 
 /** The default when nothing selects one: revision 239, the client's own
  *  (src/net/rev/osrs239/). The osrs230 hybrid stays selectable by name for the

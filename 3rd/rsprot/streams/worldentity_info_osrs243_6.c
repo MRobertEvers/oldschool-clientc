@@ -28,7 +28,7 @@ worldentity_info_osrs243_6_v7_ext_payload(RsprotBuf *b, int32_t flags, RsprotInf
 static void
 worldentity_info_osrs243_6_v7_ext(RsprotBuf *b, RsprotInfoWeExt *e)
 {
-    worldentity_info_osrs243_v7_ext_payload(b, rsprot_g1(b), e);
+    worldentity_info_osrs243_6_v7_ext_payload(b, rsprot_g1(b), e);
 }
 
 static void
@@ -46,7 +46,7 @@ worldentity_info_osrs243_6_v7_spawn(RsprotBuf *b, RsprotInfoWeAdd *a)
         a->size_z = (packed & 0xf) * 8;
     }
     rsprot_info_we_fine(b, &a->x, &a->y, &a->z, &a->angle);
-    worldentity_info_osrs243_v7_ext_payload(b, ext_flags, &a->ext);
+    worldentity_info_osrs243_6_v7_ext_payload(b, ext_flags, &a->ext);
 }
 
 static const WorldEntityInfoV7 k_worldentity_info_osrs243_6_v7 = {

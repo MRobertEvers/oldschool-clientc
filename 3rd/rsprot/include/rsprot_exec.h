@@ -403,6 +403,14 @@ void rsprot_xid(
     RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t delta, const char *name);
 
 /**
+ * rsprot_xid for an id whose all-ones value is "none" in this primitive
+ * (0xffff in two bytes): -1 is written as all-ones, and all-ones reads as -1.
+ * The none of every revision is then the one -1, whatever width carries it
+ * (a four-byte field's all-ones IS -1). A spec states it `IDN_<prim> = field`.
+ */
+void rsprot_xid_none(RsprotExec *x, RsprotPrim prim, int32_t *value, const char *name);
+
+/**
  * A field whose ENCODE value is derived from another field, and whose DECODE
  * value is kept as read.
  *
@@ -592,6 +600,8 @@ RSPROT_PRIM_LIST(RSPROT_PRIM_DECL)
 /* A content id in a narrow primitive; encode aborts unless it fits (rsprot_xid).
  * A spec states it as `ID_<prim> = field`. */
 #define RSPROT_ID(x, prim, f) rsprot_xid((x), RSPROT_PRIM_##prim, &(f), 0, #f)
+/* The same, where all-ones is "none" and reads as -1 (rsprot_xid_none). */
+#define RSPROT_ID_OR_NONE(x, prim, f) rsprot_xid_none((x), RSPROT_PRIM_##prim, &(f), #f)
 /* The same for a wire carrying `id + delta`. */
 #define RSPROT_XFORM_ID(x, prim, f, delta) rsprot_xid((x), RSPROT_PRIM_##prim, &(f), (delta), #f)
 /* Wire carries `f + delta`. RSPROT_XFORM(x, U2_21, m->obj_id, 1). */

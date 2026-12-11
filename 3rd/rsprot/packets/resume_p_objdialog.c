@@ -14,14 +14,14 @@
 void
 packet_resume_p_objdialog_v1_in(RsprotExec *x, MsgResumePObjDialog *m)
 {
-    RSPROT_ID(x, U2_12, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
 }
 
 /* v2 -- revs osrsm241, osrsm242. */
 void
 packet_resume_p_objdialog_v2_in(RsprotExec *x, MsgResumePObjDialog *m)
 {
-    RSPROT_U2_12(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->obj);
 }
 
 /* v3 -- revs osrs243.4-243.7. */

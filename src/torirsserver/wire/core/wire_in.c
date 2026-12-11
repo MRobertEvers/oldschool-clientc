@@ -66,12 +66,15 @@ wire_in_done(struct RsprotBuf const* w, int name, int* out_len)
  * form cost every spell its trigger, silently, because `useon_tail` then
  * rejects the packet for naming an empty inventory slot.
  */
-#define WIRE_IN_SELECTED_NONE 0xffff
+/* The sub (slot) field's sentinel, 0xffff at every revision. The obj is "no
+ * item" in the canonical sense, WIRE_IF_OBJ_NONE (-1): each revision's form
+ * reads its own wire sentinel as that. */
+#define WIRE_IN_SELECTED_SUB_NONE 0xffff
 
 static int
 selected_is_spell(int selected_obj, int selected_sub)
 {
-    return selected_obj == WIRE_IN_SELECTED_NONE && selected_sub == WIRE_IN_SELECTED_NONE;
+    return selected_obj == WIRE_IF_OBJ_NONE && selected_sub == WIRE_IN_SELECTED_SUB_NONE;
 }
 
 /*
@@ -331,7 +334,7 @@ wire_in_if_script_trigger(
 
     assert(args || args_len == 0);
     rsprot_p2_21_add128(w, sub);
-    rsprot_p2_12(w, obj);
+    rsprot_p4_1234(w, (uint32_t)obj);
     rsprot_p4_4321(w, combined_id);
     rsprot_p4_4321(w, crc);
     if( args_len > 0 )

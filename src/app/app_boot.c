@@ -19,6 +19,7 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "taskworker/taskworker.h"
 #include "cache/cache_wide_ids.h"
+#include "rscache_rev.h"
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
@@ -94,17 +95,13 @@ app_provider_set_cache_profile(
     assert(app->provider);
     assert(cfg->cache_identity_set && "manifest must state [cache:boot] identity");
 
-    struct RSCache profile = RSCache_ProfileForIdentity(
-        cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
-    /* The wide set app_wide_ids_settle stated: the decoders read the wide
-     * forms of exactly the types the cache's stamp names. */
-    if( profile.rev && app->wide_ids )
-    {
-        bool widened = RSCache_ProfileWiden(&profile, app->wide_ids);
-        /* app_wide_ids_settle refused a revision with no wide forms. */
-        assert(widened);
-        (void)widened;
-    }
+    /* The revision app_wide_ids_settle picked: the identity's table, or the
+     * one derived from it for the cache's wide ids. An identity with no table
+     * stops below, naming itself. */
+    struct RSCache profile =
+        app->cache_rev ? RSCache_ProfileFromRev(app->cache_rev)
+                       : RSCache_ProfileForIdentity(cfg->cache_game, cfg->cache_epoch,
+                                                    cfg->cache_revision, cfg->cache_quirks);
 
     char quirks_buf[32];
     RSCache_QuirksName(profile.quirks, quirks_buf, (int)sizeof(quirks_buf));
@@ -168,12 +165,15 @@ app_wide_ids_settle(
                         "pack.stamp could say it was built wide");
     if( cfg->cache_dir && !CacheWide_Agree(mask, cfg->cache_dir, why, sizeof(why)) )
         app_boot_refuse(why);
+    /* The revision the set picks: the identity's own for none. */
+    app->cache_rev = RSCache_RevForIdentity(cfg->cache_game, cfg->cache_epoch, cfg->cache_revision,
+                                            cfg->cache_quirks);
     if( mask )
     {
-        struct RSCache probe = RSCache_ProfileForIdentity(
-            cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
+        const struct RSCache_Rev* derived =
+            app->cache_rev ? RSCache_RevDerived(app->cache_rev, mask) : NULL;
 
-        if( !probe.rev || !RSCache_ProfileWiden(&probe, mask) )
+        if( !derived )
         {
             snprintf(why, sizeof(why),
                      "[features] wide_ids is on, and cache revision %d has no wide forms (only "
@@ -181,6 +181,7 @@ app_wide_ids_settle(
                      cfg->cache_revision);
             app_boot_refuse(why);
         }
+        app->cache_rev = derived;
     }
     /* The wide layouts are osrs243's derived revisions (osrs243_<set>,
      * 3rd/rsprot/spec/tables); a client of another revision has none. No
@@ -197,15 +198,17 @@ app_wide_ids_settle(
     if( mask )
         app_boot_refuse("[features] wide_ids is on, and the browser build reads no wide-id cache");
 #endif
+    /* The protocol revision of the same name: osrs243_<set> is RSProt's
+     * derived revision too (3rd/rsprot/spec/tables). */
+    app->net_rev_name = mask ? app->cache_rev->name : cfg->net.rev_name;
     if( mask )
     {
         char names[64];
 
         RSCache_WideName(mask, names, sizeof(names));
-        TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees; protocol osrs243_%u)\n", names,
-                   (unsigned)mask);
+        TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees): revision %s\n", names,
+                   app->cache_rev->name);
     }
-    app->wide_ids = mask;
 }
 
 /*

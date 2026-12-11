@@ -4,8 +4,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* The IF_BUTTONX object sentinel used by the golden revision-239 client. */
-#define WIRE_IF_OBJ_NONE 0xffff
+/* "No item" in a canonical body: -1 at every revision. Each revision's form
+ * reads its own sentinel as this (rsprot's IDN_ fields, the classic decoders
+ * below: 0xffff in two bytes), so a wide revision's obj 65535 is an obj. */
+#define WIRE_IF_OBJ_NONE (-1)
+/* The two-byte "no item" the classic layouts below carry. */
+#define WIRE_IF_OBJ_NONE_U16 0xffff
+/* IF_SCRIPT_TRIGGER's canonical header: p2_21_add128 child, p4 obj,
+ * p4_4321 component, p4_4321 crc; the typed arguments follow. */
+#define WIRE_IF_SCRIPT_TRIGGER_HEADER 14
 
 /** Exact, lossless decode of IF_BUTTONX / IF_SUBOP. */
 struct WireIfButton

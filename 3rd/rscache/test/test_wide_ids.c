@@ -281,6 +281,33 @@ test_obj(void)
     RSCache_Dat2ConfigObjFree(obj);
 }
 
+/* A wide set is a revision: osrs243_<set>, picked by name like any other. */
+static void
+test_derived_revisions(void)
+{
+    struct RSCache p;
+    char name[32];
+
+    printf("-- derived revisions\n");
+    for( uint32_t m = 1; m < 8; m++ )
+    {
+        snprintf(name, sizeof(name), "osrs243_%u", (unsigned)m);
+        RSCACHE_CHECK(RSCache_ProfileByName(name, &p));
+        RSCACHE_CHECK(RSCache_ProfileWide(&p) == m);
+        RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == p.rev);
+        RSCACHE_CHECK(strcmp(p.rev->name, name) == 0);
+        /* The identity stays osrs243's: an identity finds the base. */
+        RSCACHE_CHECK(p.revision == 243);
+        RSCACHE_CHECK(RSCache_RevForIdentity(p.game, p.epoch, p.revision, p.quirks) ==
+                      &RSCACHE_REV_OSRS243);
+        /* A derived revision's base is osrs243. */
+        RSCACHE_CHECK(RSCache_RevDerived(p.rev, 0) == &RSCACHE_REV_OSRS243);
+    }
+    RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK(RSCache_RevDerived(RSCache_RevByName("osrs239"), RSCACHE_WIDE_LOC) == NULL);
+    RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_8", &p));
+}
+
 int
 main(void)
 {
@@ -289,5 +316,6 @@ main(void)
     test_loc();
     test_npc();
     test_obj();
+    test_derived_revisions();
     return rscache_test_report("wide_ids");
 }

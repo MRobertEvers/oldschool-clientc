@@ -5149,11 +5149,14 @@ void
 ToriRSServer_AppearanceWrite(
     struct RsprotBuf* buf,
     const struct ToriRSServerPlayer* player,
-    int encoding)
+    const struct ToriRSServerWire* wire)
 {
     assert(buf);
     assert(player);
-    put_appearance_v5(buf, player, (enum AppearanceEncoding)encoding);
+    assert(wire);
+    /* The encoder's own test for this block (wire_is_v5). */
+    assert(wire->revision >= 239);
+    put_appearance_v5(buf, player, (enum AppearanceEncoding)wire->appearance);
 }
 
 /*

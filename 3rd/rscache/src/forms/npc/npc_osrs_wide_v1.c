@@ -1,10 +1,10 @@
 /*
- * npc_osrs_wide_v1: npc_osrs_wide_v1 with WIDE npc ids (docs/PACK_REVCONFIG.md,
+ * npc_osrs_wide_v1: npc_osrs_v9 with WIDE npc ids (docs/PACK_REVCONFIG.md,
  * "Wide ids on the client"): the multinpc at 106 / 118 carries four-byte npc
  * ids (-1 none); its varbit and varp stay u16. Not a Jagex layout: a pack
  * revconfig with `[ids] wide = npc` (or `all`) selects it through the osrs243
  * wide tables (src/revisions/tables/osrs243_wide.c). Every other opcode is
- * npc_osrs_wide_v1's, byte for byte.
+ * npc_osrs_v9's, byte for byte.
  */
 
 #include "npc_forms.h"

@@ -15,6 +15,8 @@
 #include "torirsserver/torirs_server_embed.h"
 #include "torirsserver/torirs_server_ids.h"
 #include "torirsserver/torirs_server_mapinstance.h"
+#include "torirsserver/wire/core/wire_if_inbound.h"
+#include "torirsserver/wire/core/wire_in.h"
 #include "serverscript/ssvm.h"
 #include "serverscript/ssvm_provider.h"
 #include "world/world.h"
@@ -149,6 +151,28 @@ static int peer_role_varbit(void)
     return resolved;
 }
 
+/* The peer's IF_BUTTONX: component, slot (-1, the wire's 0xffff, for none),
+ * no item, op -- the canonical body a second client's click becomes. */
+static void
+peer_button(
+    struct ToriRSServerPlayer* peer,
+    int component,
+    int slot,
+    int op)
+{
+    struct WireIfButton button = { 0 };
+    uint8_t payload[11];
+    struct RsprotBuf w;
+
+    button.component_id = component;
+    button.sub = slot < 0 ? 0xffff : slot;
+    button.object_id = WIRE_IF_OBJ_NONE;
+    button.op = op;
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_if_button(&w, &button, 0);
+    ToriRSServer_WorldInput(peer, PKTOUT_NAME_IF_BUTTONX, payload, (int)w.wpos);
+}
+
 static struct ToriRSServerPlayer* sailing_peer(struct ToriRSServerEmbed* embed)
 {
     struct ToriRSServer* srv = embed ? ToriRSServer_EmbedWorld(embed) : NULL;
@@ -261,9 +285,8 @@ int ContentTestSailing_PeerCommand(struct ToriRSServerEmbed* embed, const char* 
              slot >= -1 && slot < 32768 && op >= 1 && op <= 10 )
     {
         uint32_t uid = ((uint32_t)group << 16) | component;
-        uint8_t payload[9] = {uid >> 24, uid >> 16, uid >> 8, uid,
-                             (unsigned)slot >> 8, slot, 255, 255, op};
-        ToriRSServer_WorldInput(peer, PKTOUT_NAME_IF_BUTTONX, payload, 9);
+
+        peer_button(peer, (int)uid, slot, op);
     }
     /* The same button by content symbol, so a test names the component the
      * script names ("sailing_boat_cargohold:items") instead of two numbers. */
@@ -274,9 +297,7 @@ int ContentTestSailing_PeerCommand(struct ToriRSServerEmbed* embed, const char* 
         if( com <= 0 ) ok = fail(error, cap, "unknown peer button component");
         else
         {
-            uint8_t payload[9] = {com >> 24, com >> 16, com >> 8, com,
-                                 (unsigned)slot >> 8, slot, 255, 255, op};
-            ToriRSServer_WorldInput(peer, PKTOUT_NAME_IF_BUTTONX, payload, 9);
+            peer_button(peer, com, slot, op);
         }
     }
     /* The CAPTAIN's half of a player-targeted interface op: the OPPLAYERT an
@@ -291,11 +312,18 @@ int ContentTestSailing_PeerCommand(struct ToriRSServerEmbed* embed, const char* 
         if( com <= 0 ) ok = fail(error, cap, "unknown peer target component");
         else
         {
-            /* OPPLAYERT carries the published GPI index, not the pool pid. */
+            /* OPPLAYERT carries the published GPI index, not the pool pid. A
+             * selection with no item and no slot is a cast: the T form. */
             int wire = ToriRSServer_WirePlayerIndex(peer->pid);
-            uint8_t payload[6] = {wire >> 8, wire,
-                                 com >> 24, com >> 16, com >> 8, com};
-            ToriRSServer_WorldInput(captain, PKTOUT_NAME_OPPLAYERT, payload, 6);
+            uint8_t payload[16];
+            struct RsprotBuf w;
+            int name;
+
+            rsprot_buf_wrap(&w, payload, sizeof(payload));
+            name = wire_in_index_target(&w, PKTOUT_NAME_OPPLAYERT, PKTOUT_NAME_OPPLAYERU, wire,
+                                        WIRE_IF_OBJ_NONE, 0xffff, com);
+            assert(name == PKTOUT_NAME_OPPLAYERT);
+            ToriRSServer_WorldInput(captain, name, payload, (int)w.wpos);
         }
     }
     /* A p_namedialog wait belongs to a client that types a name. The peer has
@@ -317,8 +345,8 @@ int ContentTestSailing_PeerCommand(struct ToriRSServerEmbed* embed, const char* 
             ToriRSServer_WorldInput(peer, PKTOUT_NAME_RESUME_P_NAMEDIALOG, payload, (int)length + 1);
         }
     }
-    /* The peer's own click on a world loc: OPLOC<n> is p2 x, p2 z, p2 locId,
-     * exactly what a second client would put on the wire, so the server walks
+    /* The peer's own click on a world loc: OPLOC<n>'s canonical body
+     * (wire_in_tile), what a second client's click becomes, so the server walks
      * it there and runs the bound [oploc<n>] trigger. */
     else if( sscanf(command, "oploc %d %d %d %127s", &op, &x, &z, symbol) == 4 &&
              op >= 1 && op <= 5 && x >= 0 && x < 16384 && z >= 0 && z < 16384 )
@@ -327,8 +355,12 @@ int ContentTestSailing_PeerCommand(struct ToriRSServerEmbed* embed, const char* 
         if( loc_id < 0 ) ok = fail(error, cap, "unknown peer loc");
         else
         {
-            uint8_t payload[6] = {x >> 8, x, z >> 8, z, loc_id >> 8, loc_id};
-            ToriRSServer_WorldInput(peer, PKTOUT_NAME_OPLOC1 + (op - 1), payload, 6);
+            uint8_t payload[8];
+            struct RsprotBuf w;
+
+            rsprot_buf_wrap(&w, payload, sizeof(payload));
+            wire_in_tile(&w, x, z, loc_id);
+            ToriRSServer_WorldInput(peer, PKTOUT_NAME_OPLOC1 + (op - 1), payload, (int)w.wpos);
         }
     }
     else if( sscanf(command, "proc %127s", symbol) == 1 )

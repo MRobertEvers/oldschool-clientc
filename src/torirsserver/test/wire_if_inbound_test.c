@@ -207,6 +207,29 @@ check_buttons(void)
     }
 }
 
+/*
+ * A revision-239 IF_SCRIPT_TRIGGER payload as the world reads it: through
+ * 239's translate into the canonical body (a four-byte obj), then decoded.
+ * The canonical body is held until the next call, as `typed_bytes` points
+ * into it.
+ */
+static int
+decode_239(
+    const uint8_t* raw,
+    int raw_len,
+    const char* signature,
+    struct WireIfScriptTrigger* out)
+{
+    static uint8_t canonical[256];
+    int canonical_len = -1;
+
+    if( osrs239_inbound_translate(56, PKTOUT_NAME_IF_SCRIPT_TRIGGER, raw, raw_len, canonical,
+                                  (int)sizeof(canonical), &canonical_len) !=
+        PKTOUT_NAME_IF_SCRIPT_TRIGGER )
+        return 0;
+    return wire_if_script_trigger_decode(canonical, canonical_len, signature, out);
+}
+
 static void
 check_script_trigger(void)
 {
@@ -237,25 +260,30 @@ check_script_trigger(void)
             ((int)mixed_frame[0] << 8 | mixed_frame[1]) == mixed_len,
         "golden VAR_SHORT frames state the payload lengths consumed by the session");
     CHECK(
-        wire_if_script_trigger_decode(skill_guide, skill_guide_len, NULL, &got),
+        decode_239(skill_guide, skill_guide_len, NULL, &got),
         "IF_SCRIPT_TRIGGER fixed fields decode without guessing a signature");
     CHECK(
-        got.component_id == 56360977 && got.child == -1 && got.object_id == 65535 &&
+        got.component_id == 56360977 && got.child == -1 && got.object_id == WIRE_IF_OBJ_NONE &&
             got.crc == 1707091816 && got.typed_len == 2 && got.typed_bytes[0] == 0xd8 &&
             got.typed_bytes[1] == 0x04,
         "unknown-signature representation retains all fixed fields and typed bytes");
     CHECK(
-        wire_if_script_trigger_decode(skill_guide, skill_guide_len, "i", &got) &&
+        decode_239(skill_guide, skill_guide_len, "i", &got) &&
             got.value_count == 1 && got.values[0].kind == WIRE_IF_SCRIPT_INT &&
             got.values[0].as.integer == 300,
         "known skill-guide signature decodes quest id 300");
     {
         int32_t sub;
         int32_t object_id;
+        uint8_t canonical[64];
+        int canonical_len = -1;
 
         CHECK(
-            wire_if_script_trigger_skill_guide_sub(
-                skill_guide, skill_guide_len, 56360977, &sub, &object_id) &&
+            osrs239_inbound_translate(56, PKTOUT_NAME_IF_SCRIPT_TRIGGER, skill_guide,
+                                      skill_guide_len, canonical, (int)sizeof(canonical),
+                                      &canonical_len) == PKTOUT_NAME_IF_SCRIPT_TRIGGER &&
+                wire_if_script_trigger_skill_guide_sub(canonical, canonical_len, 56360977, &sub,
+                                                       &object_id) &&
                 sub == 300 && object_id == WIRE_IF_OBJ_NONE,
             "script9189 routes typed quest id as IF_BUTTON1 sub");
     }
@@ -268,12 +296,14 @@ check_script_trigger(void)
             translated,
             sizeof(translated),
             &translated_len) == PKTOUT_NAME_IF_SCRIPT_TRIGGER &&
-            translated_len == skill_guide_len &&
-            memcmp(translated, skill_guide, (size_t)skill_guide_len) == 0,
-        "IF_SCRIPT_TRIGGER reaches its canonical router losslessly");
+            translated_len == skill_guide_len + 2 &&
+            memcmp(translated + 6, skill_guide + 4, (size_t)skill_guide_len - 4) == 0 &&
+            translated[2] == 0xff && translated[3] == 0xff && translated[4] == 0xff &&
+            translated[5] == 0xff,
+        "IF_SCRIPT_TRIGGER reaches its canonical router, its obj four bytes (-1)");
 
     CHECK(
-        wire_if_script_trigger_decode(mixed, mixed_len, "isi", &got),
+        decode_239(mixed, mixed_len, "isi", &got),
         "mixed typed values decode under their crc-selected signature");
     CHECK(
         got.child == 42 && got.object_id == 314 && got.component_id == 0x12345678 &&
@@ -289,11 +319,11 @@ check_script_trigger(void)
         uint8_t truncated[sizeof(skill_guide_frame) - 3];
         memcpy(truncated, skill_guide, sizeof(truncated));
         CHECK(
-            !wire_if_script_trigger_decode(truncated, sizeof(truncated), "i", &got),
+            !decode_239(truncated, sizeof(truncated), "i", &got),
             "truncated typed integer is rejected after real framing");
     }
     CHECK(
-        !wire_if_script_trigger_decode(skill_guide, skill_guide_len, "s", &got),
+        !decode_239(skill_guide, skill_guide_len, "s", &got),
         "wrong signature cannot silently consume an integer tail");
 
     {
@@ -308,14 +338,14 @@ check_script_trigger(void)
         };
 
         CHECK(
-            wire_if_script_trigger_decode(jigsaw, (int)sizeof(jigsaw), "iiii", &got) &&
+            decode_239(jigsaw, (int)sizeof(jigsaw), "iiii", &got) &&
                 got.crc == WIRE_JIGSAW_TRIGGER_CRC && got.component_id == (922 << 16 | 7) &&
                 got.child == 5 && got.value_count == 4 && got.values[0].as.integer == 5 &&
                 got.values[1].as.integer == 194 && got.values[2].as.integer == 121 &&
                 got.values[3].as.integer == 0,
             "jigsaw piece report decodes piece, x, y, rotation under its crc's signature");
         CHECK(
-            !wire_if_script_trigger_decode(jigsaw, (int)sizeof(jigsaw), "iii", &got),
+            !decode_239(jigsaw, (int)sizeof(jigsaw), "iii", &got),
             "jigsaw report under a shorter signature leaves a tail and is rejected");
     }
 }

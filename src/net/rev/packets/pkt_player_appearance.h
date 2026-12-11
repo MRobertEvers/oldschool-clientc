@@ -118,11 +118,18 @@ Appearance_SlotObj(int packed)
 enum AppearanceEncoding
 {
     /*
+     * Not an encoding: what a table that never stated one holds. Nothing
+     * reads or writes it (a wire states its own, ToriRSServerWire.appearance;
+     * pkt_appearance_read asserts), so an omission cannot pass as the classic
+     * block.
+     */
+    APPEARANCE_ENC_NONE = 0,
+    /*
      * lc254 / lc245_2 / osrs230: gender g1, overhead icons g1, ONE
      * 12-entry slot array (`0x100 + kit`, `0x200 + obj`), 5 colours g1, 7
      * animations g2, name g8 base-37, combat level g1.
      */
-    APPEARANCE_ENC_CLASSIC = 0,
+    APPEARANCE_ENC_CLASSIC = 11,
     /*
      * osrs239 (RSProt `PlayerAppearanceEncoder`). Not a reordering — a
      * different shape:

@@ -36,6 +36,7 @@
 #include <datatypes/maps.h>
 #include <revisions/revisions.h>
 
+#include <stdbool.h>
 #include <assert.h>
 #include <limits.h>
 #include <stdio.h>
@@ -559,12 +560,32 @@ window_reset(struct ToriRSServerSceneWindow* window)
 }
 
 static int g_cache_revision = TORIRSSERVER_CACHE_REVISION;
+/* The cache revision's table, when one was picked by name: a derived revision
+ * (osrs243_<set>, the wide ids the server cache's stamp records). NULL is the
+ * revision number's own table. */
+static const struct RSCache_Rev* g_cache_rev;
 
 void
 ToriRSServer_SetCacheRevision(int revision)
 {
     assert(revision > 0);
     g_cache_revision = revision;
+    g_cache_rev = NULL;
+}
+
+void
+ToriRSServer_SetCacheRevisionName(const char* name)
+{
+    struct RSCache profile;
+    bool found;
+
+    assert(name);
+    found = RSCache_ProfileByName(name, &profile);
+    /* The name is the boot's (RSCache_RevDerived of the cache's revision). */
+    assert(found);
+    (void)found;
+    assert(profile.revision == g_cache_revision);
+    g_cache_rev = profile.rev;
 }
 
 int
@@ -573,33 +594,23 @@ ToriRSServer_CacheRevision(void)
     return g_cache_revision;
 }
 
-static uint32_t g_wide_ids;
-
-void
-ToriRSServer_SetWideIds(uint32_t mask)
+static struct RSCache
+revision_profile(int revision)
 {
-    assert((mask & ~RSCACHE_WIDE_ALL) == 0);
-    g_wide_ids = mask;
-}
+    struct RSCache profile = RSCache_ProfileForIdentity(
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, revision, RSCACHE_QUIRK_NONE);
 
-uint32_t
-ToriRSServer_WideIds(void)
-{
-    return g_wide_ids;
+    /* The revision names one 3rd/rscache has no table for. */
+    assert(profile.rev);
+    return profile;
 }
 
 struct RSCache
 ToriRSServer_CacheProfile(void)
 {
-    struct RSCache profile = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, g_cache_revision, RSCACHE_QUIRK_NONE);
-
-    /* The cache revision names a revision 3rd/rscache has no table for. */
-    assert(profile.rev);
-    /* A wide set on a revision with no wide forms was refused at boot. */
-    if( g_wide_ids && !RSCache_ProfileWiden(&profile, g_wide_ids) )
-        assert(!"wide ids on a revision without wide forms");
-    return profile;
+    if( g_cache_rev )
+        return RSCache_ProfileFromRev(g_cache_rev);
+    return revision_profile(g_cache_revision);
 }
 
 static int g_pack_revision;
@@ -614,15 +625,11 @@ ToriRSServer_SetPackRevision(int revision)
 struct RSCache
 ToriRSServer_PackProfile(void)
 {
-    struct RSCache profile = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
-        g_pack_revision > 0 ? g_pack_revision : g_cache_revision, RSCACHE_QUIRK_NONE);
-
-    /* The content tree's meta.ini names a revision 3rd/rscache has no table for. */
-    assert(profile.rev);
-    if( g_wide_ids && !RSCache_ProfileWiden(&profile, g_wide_ids) )
-        assert(!"wide ids on a revision without wide forms");
-    return profile;
+    /* The content tree's revision, when it names another; else the cache's,
+     * the revision picked by name included. */
+    if( g_pack_revision > 0 && g_pack_revision != g_cache_revision )
+        return revision_profile(g_pack_revision);
+    return ToriRSServer_CacheProfile();
 }
 
 struct ToriRSServerSceneWindow*

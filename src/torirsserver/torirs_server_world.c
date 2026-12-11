@@ -7529,6 +7529,19 @@ handle_worn_inv_button(
         unequip_slot(srv, worn);
 }
 
+/*
+ * A canonical body's length (wire/core/wire_in.h). Every body a handler below
+ * reads was written by a wire_in writer -- a revision's translate, which has
+ * already refused a socket's malformed bytes, or an in-process caller (the
+ * bots, the selftest, a content test). A body of another length is that
+ * writer's bug, so it stops here instead of being dropped as a lagged click.
+ */
+#define CANONICAL_BODY(len, expected)                                                              \
+    do                                                                                             \
+    {                                                                                              \
+        assert((len) == (expected));                                                               \
+    } while( 0 )
+
 static void
 handle_opheld(
     struct ToriRSServer* srv,
@@ -7545,6 +7558,7 @@ handle_opheld(
     const char* verb;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 10);
     obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
@@ -7879,6 +7893,7 @@ handle_inv_buttond(
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 20);
     src_com = rsprot_g4_4321(&buf);
     src_obj = rsprot_g4_1234(&buf);
     src_slot = rsprot_g2_21_add128(&buf);
@@ -7888,11 +7903,8 @@ handle_inv_buttond(
     if( !rsprot_buf_ok(&buf) )
         return;
 
-    /* Sign-extend the 16-bit item ids: empty slots arrive as 0xffff (-1). */
-    if( src_obj >= 0x8000 )
-        src_obj -= 0x10000;
-    if( dst_obj >= 0x8000 )
-        dst_obj -= 0x10000;
+    /* "No item" is -1 here: each revision's translate reads its own sentinel
+     * as that (wire_in_inv_buttond). */
 
     if( srv->verbose )
         fprintf(
@@ -8251,6 +8263,7 @@ handle_opobj(
     int obj_id;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 8);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     obj_id = rsprot_g4_1234(&buf);
@@ -8338,6 +8351,7 @@ handle_oploc(
     const char* op;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 8);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     loc_id = rsprot_g4_1234(&buf);
@@ -8499,6 +8513,7 @@ handle_opheldu(
     const struct ToriRSServerObjInfo* use_info;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 20);
     obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
@@ -8705,6 +8720,7 @@ handle_oploct(
     int size_z = 1;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 12);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     loc_id = rsprot_g4_1234(&buf);
@@ -8742,6 +8758,7 @@ handle_opnpct(
     const struct ToriRSServerNpcInfo* info;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 6);
     /*
      * The client names the npc by what WE called it (ToriRSServerPlayerSlotMap), so
      * this is a translation and not a cast. Using the wire value as a pool
@@ -8801,6 +8818,7 @@ handle_opobjt(
     int spell;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 12);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     obj_id = rsprot_g4_1234(&buf);
@@ -8831,6 +8849,7 @@ handle_opplayert(
     struct ToriRSServerPlayer* target;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 6);
     pid = rsprot_g2_12(&buf);
     if( !rsprot_buf_ok(&buf) || !spell_tail(&buf, &spell) )
         return;
@@ -8884,6 +8903,7 @@ handle_opheldt(
     int spell;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 14);
     obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
@@ -8927,6 +8947,7 @@ handle_oplocu(
     int size_z = 1;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 16);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     loc_id = rsprot_g4_1234(&buf);
@@ -8977,6 +8998,7 @@ handle_opnpcu(
     const struct ToriRSServerNpcInfo* info;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 10);
     /*
      * The client names the npc by what WE called it (ToriRSServerPlayerSlotMap), so
      * this is a translation and not a cast. Using the wire value as a pool
@@ -9023,6 +9045,7 @@ handle_opobju(
     int use_slot;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 16);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
     obj_id = rsprot_g4_1234(&buf);
@@ -9067,6 +9090,7 @@ handle_opplayeru(
     struct ToriRSServerPlayer* target;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 10);
     pid = rsprot_g2_12(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
@@ -13741,6 +13765,7 @@ handle_examine_packet(
     int32_t id;
 
     assert(name == PKTOUT_NAME_OPNPC6 || name == PKTOUT_NAME_OPLOC6);
+    CANONICAL_BODY(len, 4);
     rsprot_buf_wrap_read(&in, (void*)payload, (size_t)len);
     id = rsprot_g4_1234(&in);
     if( !rsprot_buf_ok(&in) || id < 0 )

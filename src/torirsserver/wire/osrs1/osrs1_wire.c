@@ -21,9 +21,11 @@
  * (ToriRSServer_WireCountDrop). Nothing is written in another revision's
  * layout.
  */
+#include "net/rev/packets/pkt_player_appearance.h"
 #include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_wire.h"
 #include "torirsserver/torirs_server_zone.h"
+#include "torirsserver/wire/core/wire_if_inbound.h"
 #include "torirsserver/wire/core/wire_in.h"
 #include "torirsserver/wire/osrs1/osrs1_prots.h"
 
@@ -1253,7 +1255,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     {
         MsgIfButtondRs m = { 0 };
         DECODE1(if_buttond_rs, m);
-        wire_in_inv_buttond(&w, m.combined_id, 0xffff, m.selected_sub, m.combined_id, 0xffff,
+        wire_in_inv_buttond(&w, m.combined_id, WIRE_IF_OBJ_NONE, m.selected_sub, m.combined_id, WIRE_IF_OBJ_NONE,
                             m.target_sub);
         break;
     }
@@ -1794,6 +1796,7 @@ static const struct ToriRSServerWire k_w1_wire = {
     .packetout_prot_name = w1_out_prot_name,
     .translate_in = w1_inbound_translate,
     .opcode_smart2 = 0, /* one opcode byte in both directions */
+    .appearance = APPEARANCE_ENC_OS1,
     .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
     .payload = &k_w1_payload,
     .transcribed = k_w1_transcribed,

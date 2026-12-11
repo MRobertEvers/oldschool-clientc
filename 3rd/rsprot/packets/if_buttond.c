@@ -18,8 +18,8 @@ packet_if_buttond_v1_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_COM_3412(x, m->target_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
-    RSPROT_U2_21_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->target_obj);
 }
 
 /* v2 -- revs osrs222. */
@@ -28,9 +28,9 @@ packet_if_buttond_v2_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_COM_3412(x, m->target_combined_id);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_U2_21_ADD128(x, m->target_sub);
 }
 
@@ -41,9 +41,9 @@ packet_if_buttond_v3_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_U2_21(x, m->target_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
     RSPROT_COM_1234(x, m->target_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
 }
 
 /* v4 -- revs osrs224. */
@@ -52,9 +52,9 @@ packet_if_buttond_v4_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_3412(x, m->target_combined_id);
     RSPROT_U2_21_ADD128(x, m->target_sub);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_COM_1234(x, m->selected_combined_id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
 }
 
@@ -63,9 +63,9 @@ void
 packet_if_buttond_v5_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_U2_21(x, m->target_sub);
     RSPROT_COM_4321(x, m->target_combined_id);
 }
@@ -77,8 +77,8 @@ packet_if_buttond_v6_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_COM_3412(x, m->target_combined_id);
     RSPROT_U2_21_ADD128(x, m->target_sub);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_U2_12(x, m->selected_sub);
 }
 
@@ -90,19 +90,19 @@ packet_if_buttond_v7_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_3412(x, m->target_combined_id);
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
-    RSPROT_U2_21_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->target_obj);
 }
 
 /* v8 -- revs osrs228. */
 void
 packet_if_buttond_v8_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_COM_1234(x, m->target_combined_id);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_COM_1234(x, m->selected_combined_id);
 }
 
@@ -113,8 +113,8 @@ packet_if_buttond_v9_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_4321(x, m->target_combined_id);
     RSPROT_COM_2143(x, m->selected_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_U2_12_ADD128(x, m->target_sub);
 }
 
@@ -122,8 +122,8 @@ packet_if_buttond_v9_in(RsprotExec *x, MsgIfButtonD *m)
 void
 packet_if_buttond_v10_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_21(x, m->selected_obj);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
@@ -137,18 +137,18 @@ packet_if_buttond_v11_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_1234(x, m->target_combined_id);
     RSPROT_U2_21(x, m->target_sub);
     RSPROT_U2_21(x, m->selected_sub);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_COM_3412(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
 }
 
 /* v12 -- revs osrs232. */
 void
 packet_if_buttond_v12_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_21(x, m->target_sub);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
     RSPROT_COM_3412(x, m->target_combined_id);
@@ -158,11 +158,11 @@ packet_if_buttond_v12_in(RsprotExec *x, MsgIfButtonD *m)
 void
 packet_if_buttond_v13_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->target_sub);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_COM_2143(x, m->target_combined_id);
 }
 
@@ -171,20 +171,20 @@ void
 packet_if_buttond_v14_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_U2_21_ADD128(x, m->target_sub);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_COM_1234(x, m->target_combined_id);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
 }
 
 /* v15 -- revs osrs235. */
 void
 packet_if_buttond_v15_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_COM_4321(x, m->target_combined_id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->target_sub);
@@ -195,8 +195,8 @@ void
 packet_if_buttond_v16_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_2143(x, m->target_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_U2_21_ADD128(x, m->target_sub);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
@@ -210,8 +210,8 @@ packet_if_buttond_v17_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_U2_12_ADD128(x, m->selected_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_COM_3412(x, m->target_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
 }
 
 /* v18 -- revs osrs238. */
@@ -221,8 +221,8 @@ packet_if_buttond_v18_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_1234(x, m->target_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
-    RSPROT_U2_21_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->target_obj);
     RSPROT_U2_12_ADD128(x, m->target_sub);
 }
 
@@ -231,10 +231,10 @@ void
 packet_if_buttond_v19_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
     RSPROT_COM_1234(x, m->target_combined_id);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
     RSPROT_U2_12_ADD128(x, m->target_sub);
 }
 
@@ -246,19 +246,19 @@ packet_if_buttond_v20_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_1234(x, m->target_combined_id);
     RSPROT_U2_12(x, m->target_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
 }
 
 /* v21 -- revs osrs241. */
 void
 packet_if_buttond_v21_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U2_12(x, m->target_sub);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
     RSPROT_COM_2143(x, m->target_combined_id);
 }
 
@@ -266,9 +266,9 @@ packet_if_buttond_v21_in(RsprotExec *x, MsgIfButtonD *m)
 void
 packet_if_buttond_v22_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_12(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->target_obj);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_COM_1234(x, m->target_combined_id);
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_COM_3412(x, m->selected_combined_id);
@@ -281,9 +281,9 @@ packet_if_buttond_v23_in(RsprotExec *x, MsgIfButtonD *m)
     RSPROT_COM_2143(x, m->target_combined_id);
     RSPROT_U2_12_ADD128(x, m->target_sub);
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_ID(x, U2_21, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_ID(x, U2_21_ADD128, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
 }
 
 /* v24 -- revs osrsm241. */
@@ -292,9 +292,9 @@ packet_if_buttond_v24_in(RsprotExec *x, MsgIfButtonD *m)
 {
     RSPROT_COM_3412(x, m->selected_combined_id);
     RSPROT_U2_12_ADD128(x, m->target_sub);
-    RSPROT_U2_12_ADD128(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->target_obj);
     RSPROT_COM_2143(x, m->target_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
 }
 
@@ -302,11 +302,11 @@ packet_if_buttond_v24_in(RsprotExec *x, MsgIfButtonD *m)
 void
 packet_if_buttond_v25_in(RsprotExec *x, MsgIfButtonD *m)
 {
-    RSPROT_U2_21(x, m->target_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->target_obj);
     RSPROT_U2_21_ADD128(x, m->target_sub);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_COM_3412(x, m->target_combined_id);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_COM_4321(x, m->selected_combined_id);
 }
 

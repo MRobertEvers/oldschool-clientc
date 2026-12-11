@@ -1,10 +1,10 @@
 /*
- * obj_osrs_wide_v1: obj_osrs_wide_v1 with WIDE obj ids (docs/PACK_REVCONFIG.md,
+ * obj_osrs_wide_v1: obj_osrs_v5 with WIDE obj ids (docs/PACK_REVCONFIG.md,
  * "Wide ids on the client"): the cert (97/98), bought (139/140) and
  * placeholder (148/149) links and the count variants' obj ids (100-109) are
  * four bytes. Not a Jagex layout: a pack revconfig with `[ids] wide = obj` (or
  * `all`) selects it through the osrs243 wide tables
- * (src/revisions/tables/osrs243_wide.c). Every other opcode is obj_osrs_wide_v1's,
+ * (src/revisions/tables/osrs243_wide.c). Every other opcode is obj_osrs_v5's,
  * byte for byte.
  */
 

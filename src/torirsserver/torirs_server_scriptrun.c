@@ -3686,7 +3686,7 @@ d_if_click(lua_State* L)
         if( why )
             return push_result(L, "refused", why);
     }
-    send_if_buttonx(bot, component, sub >= 0 ? sub : 0xffff, 0xffff, op);
+    send_if_buttonx(bot, component, sub >= 0 ? sub : 0xffff, WIRE_IF_OBJ_NONE, op);
     return push_result(L, "ok", "button sent");
 }
 
@@ -3733,8 +3733,10 @@ d_sail_build(lua_State* L)
     int iface = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "sailing_customisation");
     int layer = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
                                            "sailing_customisation:facility_click_layer");
-    uint8_t payload[32];
+    uint8_t args[16];
+    uint8_t payload[48];
     int n = 0;
+    struct RsprotBuf w;
 
     if( dbrow < 0 )
         return push_result(L, "not_found", "no such dbrow");
@@ -3745,19 +3747,19 @@ d_sail_build(lua_State* L)
     if( (effective_events(bot, layer, 0) & (1u << 1)) == 0 )
         return push_result(L, "refused", "the server has not armed the catalogue's rows (IF_SETEVENTS op 1)");
     disarm(bot);
-    /* G2 LE add128 child, G2 object, G4 LE component, G4 LE crc, then the
-     * zigzag ints (wire_if_script_trigger_decode). */
-    payload[n++] = (uint8_t)((0 + 128) & 0xff);
-    payload[n++] = 0;
-    payload[n++] = 0xff;
-    payload[n++] = 0xff;
-    for( int i = 0; i < 4; i++ )
-        payload[n++] = (uint8_t)(((uint32_t)layer >> (8 * i)) & 0xff);
-    for( int i = 0; i < 4; i++ )
-        payload[n++] = (uint8_t)(((uint32_t)SAIL_BUILD_TRIGGER_CRC >> (8 * i)) & 0xff);
-    n += put_zigzag(payload + n, dbrow);
-    n += put_zigzag(payload + n, 0);
-    handle(bot, PKTOUT_NAME_IF_SCRIPT_TRIGGER, payload, n);
+    /* Child 0, no item, the layer and the call site's crc, then the zigzag
+     * ints: the canonical body (wire_in_if_script_trigger). */
+    n += put_zigzag(args + n, dbrow);
+    n += put_zigzag(args + n, 0);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    {
+        int written =
+            wire_in_if_script_trigger(&w, 0, WIRE_IF_OBJ_NONE, layer, SAIL_BUILD_TRIGGER_CRC, args, n);
+
+        assert(written);
+        (void)written;
+    }
+    handle(bot, PKTOUT_NAME_IF_SCRIPT_TRIGGER, payload, (int)w.wpos);
     return push_result(L, "ok", "build row: if_script_trigger sent");
 }
 
@@ -3863,7 +3865,7 @@ d_tab(lua_State* L)
             stone = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, symbol);
             if( stone > 0 && (effective_events(bot, stone, -1) & (1u << 1)) )
             {
-                send_if_buttonx(bot, stone, 0xffff, 0xffff, 1);
+                send_if_buttonx(bot, stone, 0xffff, WIRE_IF_OBJ_NONE, 1);
                 return push_result(L, "ok", "tab switched; the stone's op 1 sent");
             }
         }
@@ -4612,7 +4614,7 @@ d_resume_stringdialog(lua_State* L)
  *
  * INV_BUTTOND (rev-230's IfButtonD), the packet a drag between two dynamic
  * children sends, in its canonical body (wire_in_inv_buttond,
- * handle_inv_buttond). The objs are 0xffff: the server reads the endpoint
+ * handle_inv_buttond). The objs are "no item" (-1): the server reads the endpoint
  * contents from its own state. The live
  * client reaches it with QD.ui.drag's pixel drag, which this runner, having
  * no layout, cannot make (the Portal Nexus configuration list). */
@@ -4664,7 +4666,7 @@ d_if_drag(lua_State* L)
     if( !ScriptrunCore_InterfaceOpen(bot->core, (src >> 16) & 0xffff) )
         return push_result(L, "refused", "the drag's interface is not open");
     rsprot_buf_wrap(&w, payload, sizeof(payload));
-    wire_in_inv_buttond(&w, src, 0xffff, src_slot, dst, 0xffff, dst_slot);
+    wire_in_inv_buttond(&w, src, WIRE_IF_OBJ_NONE, src_slot, dst, WIRE_IF_OBJ_NONE, dst_slot);
     handle(bot, PKTOUT_NAME_INV_BUTTOND, payload, (int)w.wpos);
     return push_result(L, "ok", "inv_buttond sent");
 }

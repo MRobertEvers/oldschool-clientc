@@ -1,3 +1,4 @@
+#include "net/rev/packets/pkt_player_appearance.h"
 #include "torirs_server_wire.h"
 #include <assert.h>
 
@@ -491,28 +492,54 @@ ToriRSServer_WireMessageFriendchannelOsrs(struct RsprotBuf* buf, const char* sen
         rsprot_pdata(buf, text, (size_t)text_len);
 }
 
+/* Every wire this server can speak, in the order `--rev` documents them. */
+static const struct ToriRSServerWire* (*const k_wires[])(void) = {
+    ToriRSServer_Wire1,     ToriRSServer_Wire230,   ToriRSServer_Wire239,   ToriRSServer_Wire241,
+    ToriRSServer_Wire242,   ToriRSServer_Wire243,   ToriRSServer_Wire243_1, ToriRSServer_Wire243_2,
+    ToriRSServer_Wire243_3, ToriRSServer_Wire243_4, ToriRSServer_Wire243_5, ToriRSServer_Wire243_6,
+    ToriRSServer_Wire243_7,
+};
+
+int
+ToriRSServer_WireCount(void)
+{
+    return (int)(sizeof(k_wires) / sizeof(k_wires[0]));
+}
+
+/*
+ * A wire states every per-revision value itself: one left at 0 by omission
+ * (the appearance encoding, whose 0 is APPEARANCE_ENC_NONE) would write
+ * another revision's bytes without a word.
+ */
+static const struct ToriRSServerWire*
+wire_checked(const struct ToriRSServerWire* wire)
+{
+    assert(wire);
+    assert(wire->name);
+    assert(wire->appearance != APPEARANCE_ENC_NONE);
+    assert(wire->npc_type_max > 0);
+    assert(wire->translate_in);
+    return wire;
+}
+
+const struct ToriRSServerWire*
+ToriRSServer_WireAt(int index)
+{
+    assert(index >= 0);
+    assert(index < ToriRSServer_WireCount());
+    return wire_checked(k_wires[index]());
+}
+
 const struct ToriRSServerWire*
 ToriRSServer_WireByName(char const* name)
 {
     assert(name);
-    if( strcmp(name, "osrs1") == 0 )
-        return ToriRSServer_Wire1();
-    if( strcmp(name, "osrs230") == 0 )
-        return ToriRSServer_Wire230();
-    if( strcmp(name, "osrs239") == 0 )
-        return ToriRSServer_Wire239();
-    if( strcmp(name, "osrs241") == 0 )
-        return ToriRSServer_Wire241();
-    if( strcmp(name, "osrs242") == 0 )
-        return ToriRSServer_Wire242();
-    if( strcmp(name, "osrs243") == 0 )
-        return ToriRSServer_Wire243();
-    for( uint32_t wide = 1; wide <= 7; wide++ )
+    for( int i = 0; i < ToriRSServer_WireCount(); i++ )
     {
-        const struct ToriRSServerWire* derived = ToriRSServer_WireForWideIds(ToriRSServer_Wire243(), wide);
+        const struct ToriRSServerWire* wire = ToriRSServer_WireAt(i);
 
-        if( strcmp(name, derived->name) == 0 )
-            return derived;
+        if( strcmp(name, wire->name) == 0 )
+            return wire;
     }
     return NULL;
 }
@@ -540,7 +567,7 @@ ToriRSServer_WireForWideIds(
 const struct ToriRSServerWire*
 ToriRSServer_WireDefault(void)
 {
-    return ToriRSServer_Wire239();
+    return wire_checked(ToriRSServer_Wire239());
 }
 
 /* ------------------------------------------------------------------ */

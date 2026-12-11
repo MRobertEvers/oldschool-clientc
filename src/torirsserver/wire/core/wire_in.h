@@ -176,7 +176,7 @@ wire_in_set_heading(struct RsprotBuf* w, int heading);
 
 /**
  * IF_SCRIPT_TRIGGER, in the body the interface router decodes
- * (wire_if_script_trigger_decode): its twelve-byte header, then the typed
+ * (wire_if_script_trigger_decode): its fourteen-byte header (a four-byte obj), then the typed
  * arguments copied whole. Returns 0 when the result does not decode.
  */
 int

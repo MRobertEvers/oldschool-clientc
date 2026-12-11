@@ -512,6 +512,16 @@ rsprot_xid(
 }
 
 void
+rsprot_xid_none(RsprotExec *x, RsprotPrim prim, int32_t *value, const char *name)
+{
+    rsprot_xid(x, prim, value, 0, name);
+    if (x->dir == RSPROT_DECODE && k_prim[prim].width > 0 && k_prim[prim].width < 4 &&
+        !k_prim[prim].is_signed &&
+        (int64_t)*value == ((int64_t)1 << (8 * k_prim[prim].width)) - 1)
+        *value = -1;
+}
+
+void
 rsprot_xclamp(
     RsprotExec *x, RsprotPrim prim, int32_t *value, int32_t *source, int32_t cap,
     const char *name, const char *source_name)

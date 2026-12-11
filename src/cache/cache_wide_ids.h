@@ -10,9 +10,9 @@
  * RSCACHE_WIDE_* order, space-separated; `wide=` for none): the server cache
  * in its `stamp` group, the client cache in `<cache dir>/pack.stamp`.
  *
- *   - The server reads the set from its server cache's stamp at boot
- *     (ToriRSServer_SetWideIds) and widens every profile and wire field it
- *     names.
+ *   - The server reads the set from its server cache's stamp at boot,
+ *     resolves its profiles with it once (ToriRSServer_ResolveProfiles) and
+ *     serves the revision derived for it (ToriRSServer_BootWire).
  *   - The client is TOLD its set by its client revconfig (`[features]
  *     wide_ids = ...`) and LEARNS the cache's from the `pack.stamp` file beside
  *     the cache it opens: the same file torirspack writes and the server

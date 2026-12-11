@@ -912,6 +912,15 @@ packet layouts: NPC_INFO TRANSFORMATION's stream constant, and the
 appearance block's tagged slot word, which draws an obj it cannot tag as an
 empty slot (`Appearance_WirePack`).
 
+**"None" is -1 in a canonical body.** A narrow layout's "no item" is its
+field's all-ones (0xffff in two bytes); an inbound obj field is stated
+`IDN_<prim>` (`RSPROT_ID_OR_NONE`), which writes -1 as all-ones and reads
+all-ones as -1, so every revision's "no item" arrives as the one -1 and a wide
+revision's obj 65535 is an obj. The hand-written forms (osrs1, osrs230, the
+classic 239 decoders) map their own 0xffff the same way, and NPC_INFO's
+TRANSFORMATION reads "none" as all-ones at the width the revision's constant
+read (`id_or_none_width`).
+
 Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 
 | Record | Field | References | Width | Status |
@@ -973,17 +982,20 @@ codec unless named):
 | IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
 | SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
 | IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
-| IF_SCRIPT_TRIGGER | obj | obj | u16 | not yet (the client masks it) |
+| IF_SCRIPT_TRIGGER | obj | obj | u16 | **done** (the canonical body p4) |
+| UPDATE_STOCKMARKET_SLOT_V2 | obj | obj | u16 in a fixed 34-byte frame | not yet: an obj past 65,535 aborts (RSPROT_ID) |
 | OPLOC1..5_V3, OPLOC6, OPLOCT, OPLOCT_V2 | loc | loc | u24 (V3); u16 | **done** (V3 already u24; the canonical body p4) |
 | OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, OPPLAYERT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | **done** |
 | OPNPC6 | npc type | npc | u16, fixed size | **done** |
 
-Totals, by table row: **done 14** (cache 4: loc multiloc, npc multinpc, obj
-links, obj count variants; wire 10 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
+Totals, by table row: **done 15** (cache 4: loc multiloc, npc multinpc, obj
+links, obj count variants;
+wire 11 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
 OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL, NPC_INFO
 TRANSFORMATION, IF_SETOBJECT, IF_SETNPCHEAD, the appearance's worn objs and
-transmog, the client's loc, obj and npc ops); **not narrow 6** (cache 4,
-wire 2); **not yet 35** (cache 26, wire 9).
+transmog, the client's loc, obj and npc ops, IF_SCRIPT_TRIGGER); **not
+narrow 6** (cache 4, wire 2); **not yet 35** (cache 26, wire 9, among them
+UPDATE_STOCKMARKET_SLOT_V2).
 
 ## Names, not ids, on disk
 

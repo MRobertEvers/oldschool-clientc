@@ -77,9 +77,11 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config);
 
 /**
  * The wire this world speaks: `wire`, or for a server cache built with
- * `[ids] wide` (ToriRSServer_WideIds) the revision derived from it for that
- * set (ToriRSServer_WireForWideIds: osrs243.<set>). NULL after a refusal on
- * stderr when `wire` has no such revision. Call after ToriRSServer_BootLoad.
+ * `[ids] wide` (the booted profile's, ToriRSServer_ResolveProfiles) the
+ * revision derived from it for that set (ToriRSServer_WireForWideIds:
+ * osrs243.<set>). NULL after a refusal on stderr when `wire` has no such
+ * revision, or is a derived wire whose set is not the cache's. Call after
+ * ToriRSServer_BootLoad.
  */
 struct ToriRSServerWire;
 const struct ToriRSServerWire*

@@ -767,7 +767,7 @@ App_Init(
         cfg->cache_revision,
         cfg->cache_quirks,
         cfg->cache_dir);
-    Platform_IO_InitCacheWide(app->frame_runner.px, app->wide_ids);
+    Platform_IO_InitCacheRevision(app->frame_runner.px, app->cache_rev);
     Platform_IO_InitConfigPath(app->frame_runner.px, cfg->config_dir);
     char const* plugin_script_root = getenv("TORIRS_SCRIPT_DIR");
     Platform_IO_InitScriptPath(
@@ -1654,21 +1654,13 @@ App_Init(
             rsa_n = "88c38748a58228f7261cdc340b5691d7d0975dee0ecdb717609e6bf971eb3fe723ef9d130e468"
                     "6813739768ad9472eb46d8bfcc042c1a5fcb05e931f632eea5d";
 
-        char const* rev_name = cfg->net.rev_name;
+        /* The protocol revision app_wide_ids_settle picked (osrs243_<set> for
+         * a wide-id cache). */
+        char const* rev_name = app->net_rev_name;
         if( !rev_name || !rev_name[0] )
             rev_name = getenv("TORIRS_REV");
         struct GameProtoRevTable const* rev =
             rev_name && rev_name[0] ? GameProtoRev_ByName(rev_name) : GameProtoRev_RS254();
-        /* A wide-id cache speaks osrs243's derived revision for its set
-         * (app_wide_ids_settle refused any other revision). */
-        if( app->wide_ids )
-        {
-            char derived[32];
-
-            snprintf(derived, sizeof(derived), "osrs243_%u", (unsigned)app->wide_ids);
-            rev = GameProtoRev_ByName(derived);
-            assert(rev);
-        }
         if( !rev )
         {
             TORIRS_ERR("app: unknown protocol rev '%s', using rs254\n", rev_name);

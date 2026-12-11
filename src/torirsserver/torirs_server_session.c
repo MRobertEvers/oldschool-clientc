@@ -1595,7 +1595,6 @@ step_online(
                                                session->pending_opcode, session->in + len_bytes,
                                                payload_len, len_bytes);
 
-        if( wire->translate_in )
         {
             uint8_t xlat[TORIRSSERVER_SESSION_IN_MAX];
             int xlat_len = 0;
@@ -1603,6 +1602,9 @@ step_online(
                                                 session->in + len_bytes, payload_len, xlat,
                                                 (int)sizeof(xlat), &xlat_len);
 
+            /* A socket's bytes: a body its revision's layout does not read is
+             * dropped here, the one place a wrong body is not a contract
+             * violation. What the handlers get is a canonical body. */
             if( translated == PKTOUT_NAME_NONE )
             {
                 if( session->verbose )
@@ -1611,23 +1613,12 @@ step_online(
             }
             else
             {
+                /* Addressed to whoever this connection is, not to "the world's
+                 * player": with two sessions the second one's clicks used to
+                 * move the first one's character. */
                 (void)srv;
                 ToriRSServer_WorldInput(session->player, translated, xlat, xlat_len);
             }
-        }
-        else if( name == PKTOUT_NAME_NONE )
-        {
-            if( session->verbose )
-                fprintf(stderr, "torirsserver: <- unknown op %d (%d bytes)\n",
-                        session->pending_opcode, payload_len);
-        }
-        else
-        {
-            /* Addressed to whoever this connection is, not to "the world's
-             * player": with two sessions the second one's clicks used to move
-             * the first one's character. */
-            (void)srv;
-            ToriRSServer_WorldInput(session->player, name, session->in + len_bytes, payload_len);
         }
 
         /* No answer leaves from here: the packet is handled inside the next
