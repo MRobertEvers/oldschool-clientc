@@ -98,6 +98,15 @@ hitsplat_fade_flag_get(
     return true;
 }
 
+/* A payload that runs off the end of the record: a truncation, latched as a
+ * short read (the driver ends the record SHORT_READ and rewinds it). */
+static bool
+hitsplat_ran_out(struct RSCache_Buffer* buffer)
+{
+    buffer->short_read = true;
+    return false;
+}
+
 /* 8: a marker byte, then a NUL-terminated string. Refused when it would not
  * fit `text` (a truncation would not re-encode) or runs off the record. */
 static bool
@@ -107,15 +116,17 @@ hitsplat_text_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat2ConfigHitsplat* entry = record;
+    /* D1: running off the record is a truncation -- a short read, which the
+     * driver rewinds -- not a malformed payload. */
     if( buffer->position >= buffer->size )
-        return false;
+        return hitsplat_ran_out(buffer);
     entry->text_marker = (uint8_t)g1(buffer);
 
     int out = 0;
     for( ;; )
     {
         if( buffer->position >= buffer->size )
-            return false;
+            return hitsplat_ran_out(buffer);
         int c = g1(buffer);
         if( c == 0 )
             break;
@@ -142,8 +153,8 @@ hitsplat_variants_get(
     int const opcode = state->code;
     int const wide = (opcode == 18) ? 3 : 2;
 
-    if( buffer->position + (uint32_t)(wide * 2) > buffer->size )
-        return false;
+    if( buffer->size - buffer->position < (uint32_t)(wide * 2) )
+        return hitsplat_ran_out(buffer);
 
     int a = g2_12(buffer);
     int b = g2_12(buffer);
@@ -154,12 +165,12 @@ hitsplat_variants_get(
     entry->variant_fallback = (c == 65535) ? -1 : c;
 
     if( buffer->position >= buffer->size )
-        return false;
+        return hitsplat_ran_out(buffer);
     int count = g1(buffer);
     if( count + 1 > RSCACHE_HITSPLAT_MAX_VARIANTS )
         return false;
-    if( buffer->position + (uint32_t)((count + 1) * 2) > buffer->size )
-        return false;
+    if( buffer->size - buffer->position < (uint32_t)((count + 1) * 2) )
+        return hitsplat_ran_out(buffer);
 
     for( int i = 0; i <= count; i++ )
     {

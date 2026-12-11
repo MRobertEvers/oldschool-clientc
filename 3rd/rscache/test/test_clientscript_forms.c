@@ -317,6 +317,45 @@ static int g_log_mismatch;
 static int g_logged;
 
 /* One input under one trailer, loud and quiet, through both entry points. */
+static int g_k1_exempt;
+
+/*
+ * EXEMPTION (K1): the new decoder refuses a script whose trailer is not
+ * consumed exactly -- counts (12 bytes, 16 for v2), the switch count, the
+ * switch tables, then the u16 trailer length and nothing else -- or runs past
+ * the end. The old one read the switch tables from latched zeros and accepted
+ * whatever was left over. Worked out here from the bytes, independently.
+ */
+static bool
+k1_trailer_inexact(
+    const uint8_t* data,
+    int size,
+    int form_index)
+{
+    int footer = form_index == 0 ? 14 : 18;
+    int counts = form_index == 0 ? 12 : 16;
+    if( size < 2 )
+        return false;
+    int trailer_len = (data[size - 2] << 8) | data[size - 1];
+    long pos = (long)size - footer - trailer_len;
+    if( pos < 1 || pos > size )
+        return false; /* refused by both, before the trailer */
+    pos += counts;
+    if( pos + 1 > size - 2 )
+        return true;
+    int switches = data[pos++];
+    for( int s = 0; s < switches; s++ )
+    {
+        if( pos + 2 > size - 2 )
+            return true;
+        int cases = (data[pos] << 8) | data[pos + 1];
+        pos += 2 + 8L * cases;
+        if( pos > size - 2 )
+            return true;
+    }
+    return pos != size - 2;
+}
+
 static void
 decode_compare(
     int script_id,
@@ -345,9 +384,13 @@ decode_compare(
                 g_accepts++;
             if( old_log[0] )
                 g_logged++;
-            if( !script_same(a, b) )
+            /* EXEMPTION (K1): see k1_trailer_inexact. */
+            bool k1 = a && !b && k1_trailer_inexact(data, size, t);
+            if( k1 )
+                g_k1_exempt++;
+            if( !k1 && !script_same(a, b) )
                 g_decode_mismatch++;
-            if( strcmp(old_log, new_log) != 0 )
+            if( !k1 && strcmp(old_log, new_log) != 0 )
             {
                 if( g_log_mismatch < 3 )
                     printf("   log differs:\n   old: %s   new: %s", old_log, new_log);
@@ -367,9 +410,10 @@ decode_compare(
             b = RSCache_ClientScriptNewFromArchive(&archive, script_id, k_forms[t], quiet);
             capture_end(new_log, sizeof(new_log));
             g_decodes++;
-            if( !script_same(a, b) )
+            k1 = a && !b && k1_trailer_inexact(data, size, t);
+            if( !k1 && !script_same(a, b) )
                 g_decode_mismatch++;
-            if( strcmp(old_log, new_log) != 0 )
+            if( !k1 && strcmp(old_log, new_log) != 0 )
                 g_log_mismatch++;
             Old_ClientScriptFree(a);
             RSCache_ClientScriptFree(b);
@@ -495,6 +539,7 @@ test_generated(void)
         g_decodes,
         g_accepts,
         g_logged);
+    printf("   exempt: %d decodes whose trailer is not consumed exactly (K1)\n", g_k1_exempt);
     RSCACHE_CHECK_EQ(encode_mismatch, 0);
     RSCACHE_CHECK_EQ(refusal_mismatch, 0);
     RSCACHE_CHECK_EQ(profile_encode_mismatch, 0);

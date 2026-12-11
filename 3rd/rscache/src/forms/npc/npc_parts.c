@@ -220,7 +220,10 @@ npc_read_nul_string(
         str_len++;
     }
     if( buffer->position + str_len >= buffer->size )
+    {
+        buffer->short_read = true; /* D1: a truncated record */
         return false;
+    }
     /* A record may state the string twice; the later one wins. */
     RSCACHE_FREE(*slot);
     *slot = RSCACHE_MALLOC(str_len + 1);
@@ -365,6 +368,7 @@ npc_models_u16_get(
     if( buffer->position >= buffer->size )
     {
         printf("decode_npc_type: Buffer overflow in case 1\n");
+        buffer->short_read = true; /* D1: a truncated record */
         return false;
     }
     int length = g1(buffer);
@@ -380,6 +384,7 @@ npc_models_u16_get(
             RSCACHE_FREE(npc->models);
             npc->models = NULL;
             npc->models_count = 0;
+            buffer->short_read = true; /* D1: a truncated record */
             return false;
         }
         npc->models[idx] = g2_12(buffer);
@@ -1534,7 +1539,10 @@ npc_raw_members_op_get(
         buffer->position++;
     if( buffer->position >= buffer->size )
     {
-        NPCF_DEF(record)->_consumed = (int)buffer->position;
+        /* D1: no terminator before the end is a truncated record -- a short
+         * read, which the driver rewinds (`_consumed` 0). It used to leave
+         * `_consumed` at the end of the buffer, which read as complete. */
+        buffer->short_read = true;
         return false;
     }
     buffer->position++; /* the terminator */

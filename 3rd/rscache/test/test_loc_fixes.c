@@ -1240,7 +1240,10 @@ test_l8_nested_cut(void)
     static const uint8_t cut[] = { 1, 2, 10, 1, 0, 100, 4, 2, 1 };
     struct RSCache_Dat2ConfigLoc loc;
     enum RSCache_OpEnd end = decode(&loc_rs2_v2, &loc, cut, (int)sizeof(cut));
-    RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_REJECTED);
+    /* D1: running off the end is a truncation, ended SHORT_READ (and rewound,
+     * so `_consumed` is 0); it was REJECTED with the cursor at the end, which
+     * read as a whole record. */
+    RSCACHE_CHECK_EQ(end, RSCACHE_OP_END_SHORT_READ);
     RSCACHE_CHECK_EQ(loc.model_table.count, 1);
     RSCACHE_CHECK(loc.model_table.models && loc.model_table.models[0][0] == 100);
     RSCache_Dat2ConfigLocFreeInplace(&loc);

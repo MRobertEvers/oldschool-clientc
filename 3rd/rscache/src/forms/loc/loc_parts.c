@@ -313,8 +313,13 @@ loc_raw_palette_get(
 {
     uint32_t start = buffer->position;
     int count = g1(buffer);
-    if( buffer->position + (uint32_t)count > buffer->size )
+    /* D1: a count past the end is a truncated record -- a short read, so the
+     * driver rewinds it (`_consumed` 0) instead of reporting it read whole. */
+    if( buffer->short_read || (uint32_t)count > buffer->size - buffer->position )
+    {
+        buffer->short_read = true;
         return false;
+    }
     buffer->position += (uint32_t)count;
     loc_raw_keep(LOC_DEF(record), buffer, state->code, RSCACHE_LOC_RAW_PALETTE, start);
     return true;
@@ -655,8 +660,13 @@ loc_read_nested_table(
     struct RSCache_Buffer* buffer,
     bool big)
 {
+    /* D1: every "would run past the end" below is a truncated record: a
+     * short read, which the driver rewinds. */
     if( buffer->position >= buffer->size )
+    {
+        buffer->short_read = true;
         return false;
+    }
 
     int count = g1(buffer);
     if( count == 0 )
@@ -671,8 +681,11 @@ loc_read_nested_table(
 
     for( int i = 0; i < count; i++ )
     {
-        if( buffer->position + 2 > buffer->size )
+        if( buffer->size - buffer->position < 2 )
+        {
+            buffer->short_read = true;
             return false;
+        }
         int shape = g1(buffer);
         int model_count = g1(buffer);
         int* models = NULL;
@@ -686,6 +699,7 @@ loc_read_nested_table(
             if( !loc_nested_id_fits(buffer, big) )
             {
                 RSCACHE_FREE(models);
+                buffer->short_read = true;
                 return false;
             }
             models[j] = big ? gsmart2or4null(buffer) : g2_12(buffer);
