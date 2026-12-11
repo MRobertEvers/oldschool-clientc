@@ -2611,6 +2611,103 @@ t_test_records(
     RSCACHE_CHECK(filter ? dropped > 0 : dropped == 0);
 }
 
+/* --- wrapping arithmetic (Fix 13) -------------------------------------------
+ *
+ * The reference's filter accumulator and reverb are Java int arithmetic, which
+ * wraps; the C port wrote them as plain int `+=`/`-=`/`*`, which is undefined
+ * once they overflow (UBSan: sound_render.c, the filter's steady and tail
+ * feedback sums and the reverb product). They now go through wrap_add /
+ * wrap_sub / wrap_mul. These records are built to overflow both: ten
+ * harmonics near full volume (samples ~1e8), a reverb volume up to 32767 and a
+ * filter on every tone. The PCM must still equal the oracle's bit for bit, and
+ * under -fsanitize=undefined no report may name src/ (the oracle's own copy in
+ * this file still overflows, by design).
+ */
+static void
+t_gen_loud_record(struct t_record* r)
+{
+    struct RSCache_Buffer b;
+    bool dropped = false;
+
+    RSCache_BufferInit(&b, r->bytes, T_RECORD_MAX);
+    for( int slot = 0; slot < RSCACHE_SOUND_TONES; slot++ )
+    {
+        if( slot >= 2 )
+        {
+            p1(&b, 0);
+            continue;
+        }
+        /* frequency base: a waveform, then a sweep */
+        p1(&b, t_range(1, 4));
+        p4_1234(&b, t_range(100, 30000));
+        p4_1234(&b, t_range(100, 30000));
+        p1(&b, 2);
+        p2_12(&b, 0);
+        p2_12(&b, 65535);
+        p2_12(&b, 65535);
+        p2_12(&b, 65535);
+        /* amplitude base: full level throughout */
+        p1(&b, 1);
+        p4_1234(&b, 0);
+        p4_1234(&b, 0);
+        p1(&b, 2);
+        p2_12(&b, 0);
+        p2_12(&b, 65535);
+        p2_12(&b, 65535);
+        p2_12(&b, 65535);
+        p1(&b, 0); /* no frequency modulation */
+        p1(&b, 0); /* no amplitude modulation */
+        p1(&b, 0); /* no gate */
+        for( int h = 0; h < RSCACHE_SOUND_HARMONICS; h++ )
+        {
+            psmart1or2(&b, t_range(20000, 32767));
+            psmart1or2s(&b, t_range(-64, 63));
+            psmart1or2(&b, t_range(0, 20));
+        }
+        psmart1or2(&b, t_range(1, 60));      /* reverb delay */
+        psmart1or2(&b, t_range(100, 32767)); /* reverb volume */
+        p2_12(&b, t_range(50, 300));              /* length */
+        p2_12(&b, 0);                             /* start */
+        t_gen_filter(&b, &dropped);
+    }
+    p2_12(&b, 0);
+    p2_12(&b, 0);
+    r->size = (int)RSCache_BufferLength(&b);
+    r->dropped = dropped;
+}
+
+static void
+t_test_wrapping(void)
+{
+    struct t_record r;
+    int rendered = 0;
+    int before = t_render_mismatches;
+
+    for( int i = 0; i < 48; i++ )
+    {
+        t_use_combo(&T_COMBOS[3]);
+        t_gen_loud_record(&r);
+        char* data = t_copy(r.bytes, r.size);
+        struct RSCache_SoundEffect* effect = RSCache_SoundEffectNewDecode(&t_profile, data, r.size);
+        RSCACHE_CHECK(effect != NULL);
+        if( effect )
+        {
+            for( int c = 0; c < T_COMBO_COUNT; c++ )
+            {
+                if( T_COMBOS[c].synth != &RSCACHE_SYNTH_V2 )
+                    continue;
+                t_use_combo(&T_COMBOS[c]);
+                t_compare_render(effect, i % 8 == 0);
+                rendered++;
+            }
+        }
+        RSCache_SoundEffectFree(effect);
+        free(data);
+    }
+    printf("   loud records rendered=%d mismatches=%d\n", rendered, t_render_mismatches - before);
+    RSCACHE_CHECK_EQ(t_render_mismatches, before);
+}
+
 /* --- truncation and garbage ------------------------------------------------- */
 
 /* Decode `size` bytes of `data` (copied exact-size) with both; the results
@@ -3069,6 +3166,9 @@ main(void)
 
     RSCACHE_TEST_GROUP("cache254.lostcity");
     t_test_cache254();
+
+    RSCACHE_TEST_GROUP("wrapping arithmetic: filter and reverb (Fix 13)");
+    t_test_wrapping();
 
     return rscache_test_report("test_sound_forms");
 }

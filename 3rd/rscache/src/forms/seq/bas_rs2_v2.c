@@ -1,17 +1,16 @@
 /*
  * bas_rs2_v2: RS2 BAS from rev 727 (RSCACHE_CODEC_BAS_RS2_727): every
- * sequence reference is a BigSmart. Otherwise as bas_rs2_v1, including its
- * puts, which write u16 (see bas_parts.c: the encoder's known gap).
+ * sequence reference is a BigSmart, read and written. Otherwise as bas_rs2_v1.
  *
  * Rows are in ENCODE order; only 1 and 40..42 have puts. An unknown code is
- * logged and stops the record with `_consumed` left 0.
+ * logged and stops the record. See bas_parts.c.
  */
 
 #include "seq_forms.h"
 
 // clang-format off
 #define BAS_RS2_V2_ROWS(F, ROW, PUT) \
-    ROW(F, 1 , RSCACHE_OP_NO_FIELD, bas_idle_walk_bs_get,      bas_idle_walk_put)  \
+    ROW(F, 1 , RSCACHE_OP_NO_FIELD, bas_idle_walk_bs_get,      bas_idle_walk_bs_put)  \
     ROW(F, 2 , RSCACHE_OP_NO_FIELD, bas_seq_skip_bs_get,       NULL)               \
     ROW(F, 3 , RSCACHE_OP_NO_FIELD, bas_seq_skip_bs_get,       NULL)               \
     ROW(F, 4 , RSCACHE_OP_NO_FIELD, bas_seq_skip_bs_get,       NULL)               \
@@ -34,9 +33,9 @@
     ROW(F, 37, RSCACHE_OP_NO_FIELD, bas_skip_u8_get,           NULL)               \
     ROW(F, 38, RSCACHE_OP_NO_FIELD, bas_seq_skip_bs_get,       NULL)               \
     ROW(F, 39, RSCACHE_OP_NO_FIELD, bas_seq_skip_bs_get,       NULL)               \
-    ROW(F, 40, RSCACHE_OP_NO_FIELD, bas_walk_back_bs_get,      bas_walk_back_put)  \
-    ROW(F, 41, RSCACHE_OP_NO_FIELD, bas_walk_left_bs_get,      bas_walk_left_put)  \
-    ROW(F, 42, RSCACHE_OP_NO_FIELD, bas_walk_right_bs_get,     bas_walk_right_put) \
+    ROW(F, 40, RSCACHE_OP_NO_FIELD, bas_walk_back_bs_get,      bas_walk_back_bs_put)  \
+    ROW(F, 41, RSCACHE_OP_NO_FIELD, bas_walk_left_bs_get,      bas_walk_left_bs_put)  \
+    ROW(F, 42, RSCACHE_OP_NO_FIELD, bas_walk_right_bs_get,     bas_walk_right_bs_put) \
     ROW(F, 43, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \
     ROW(F, 44, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \
     ROW(F, 45, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \

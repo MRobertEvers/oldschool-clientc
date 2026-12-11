@@ -3,8 +3,8 @@
  *
  * The opcode numbers move: 13 is the maya id, 14 the framed frame-sound list
  * (with a weight byte per sound), 15 the maya range, 16 the vertical offset;
- * 100 is a blend table consumed and not stored (decode-only). There is no
- * positional list. Rows are in ENCODE order.
+ * 100 is the per-frame blend table. There is no positional list. An unknown
+ * code is logged and stops the record. Rows are in ENCODE order.
  */
 
 #include "seq_forms.h"
@@ -30,7 +30,7 @@
     ROW(F, 17,  RSCACHE_SEQ_FIELD_MAYA_MASKS,         seq_maya_masks_get,       seq_maya_masks_put)           \
     ROW(F, 18,  RSCACHE_SEQ_FIELD_DEBUG_NAME,         seq_debug_name_nul_get,   seq_debug_name_nul_put)       \
     ROW(F, 19,  RSCACHE_SEQ_FIELD_CROSS_WORLD_SOUNDS, seq_cross_world_get,      seq_flag_put)                 \
-    ROW(F, 100, RSCACHE_OP_NO_FIELD,                  seq_blend_table_get,      NULL)
+    ROW(F, 100, RSCACHE_SEQ_FIELD_BLEND_TABLE,        seq_blend_table_get,      seq_blend_table_put)
 // clang-format on
 
 RSCACHE_OP_FORM_TABLES(seq_osrs_v3, SEQ_OSRS_V3_ROWS)
@@ -41,7 +41,7 @@ const struct RSCache_OpForm seq_osrs_v3 = {
     .record_size = sizeof(struct RSCache_Dat2ConfigSequence),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigSequence, present),
     .record_init = seq_osrs_init,
-    .unknown = seq_unknown_skip_logged,
+    .unknown = seq_unknown_stop_logged,
     .finish = seq_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = seq_osrs_v3_encodable,
 };

@@ -2,8 +2,11 @@
  * seq_osrs_v1: OldSchool sequences before rev 220 (RSCACHE_CODEC_SEQUENCE_V1).
  *
  * Frame sounds are a single u24 packing id/loops/location. Opcode 13 is the
- * positional list, 15 the framed one (decode-only: the encoder writes 13).
- * Rows are in ENCODE order: note 14 (maya id) before 13 (sounds).
+ * positional list, 15 the framed one; the encoder writes 13 when it carries the
+ * map and 15 otherwise (exactly one of the two puts writes). A sound with a
+ * retain or weight is refused by encode_check: the u24 has no home for them.
+ * An unknown code is logged and stops the record. Rows are in ENCODE order:
+ * note 14 (maya id) before 13 (sounds).
  */
 
 #include "seq_forms.h"
@@ -24,7 +27,7 @@
     ROW(F, 12, RSCACHE_SEQ_FIELD_CHAT_FRAMES,        seq_chat_frames_get,          seq_chat_frames_put)          \
     ROW(F, 14, RSCACHE_SEQ_FIELD_MAYA_ID,            seq_maya_id_get,              seq_maya_id_put)              \
     ROW(F, 13, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_positional_v1_get, seq_sounds_positional_v1_put) \
-    ROW(F, 15, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_framed_v1_get,     NULL)                         \
+    ROW(F, 15, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_framed_v1_get,     seq_sounds_framed_v1_put)     \
     ROW(F, 16, RSCACHE_SEQ_FIELD_MAYA_RANGE,         seq_maya_range_get,           seq_maya_range_put)           \
     ROW(F, 17, RSCACHE_SEQ_FIELD_MAYA_MASKS,         seq_maya_masks_get,           seq_maya_masks_put)           \
     ROW(F, 18, RSCACHE_SEQ_FIELD_DEBUG_NAME,         seq_debug_name_nul_get,       seq_debug_name_nul_put)       \
@@ -39,7 +42,7 @@ const struct RSCache_OpForm seq_osrs_v1 = {
     .record_size = sizeof(struct RSCache_Dat2ConfigSequence),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigSequence, present),
     .record_init = seq_osrs_init,
-    .unknown = seq_unknown_skip_logged,
+    .unknown = seq_unknown_stop_logged,
     .finish = seq_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = seq_osrs_v1_encodable,
 };

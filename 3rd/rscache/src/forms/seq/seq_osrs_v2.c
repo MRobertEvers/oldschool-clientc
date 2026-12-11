@@ -3,8 +3,10 @@
  * (RSCACHE_CODEC_SEQUENCE_V2).
  *
  * As seq_osrs_v1, but each frame sound is id u16, loops, location, retain
- * (u8 each). Opcode 13 is the positional list, 15 the framed one (decode-only:
- * the encoder writes 13). Rows are in ENCODE order: 14 (maya id) before 13.
+ * (u8 each). Opcode 13 is the positional list, 15 the framed one; the encoder
+ * writes 13 when it carries the map and 15 otherwise. A sound with a weight is
+ * refused by encode_check. An unknown code is logged and stops the record.
+ * Rows are in ENCODE order: 14 (maya id) before 13.
  */
 
 #include "seq_forms.h"
@@ -25,7 +27,7 @@
     ROW(F, 12, RSCACHE_SEQ_FIELD_CHAT_FRAMES,        seq_chat_frames_get,          seq_chat_frames_put)          \
     ROW(F, 14, RSCACHE_SEQ_FIELD_MAYA_ID,            seq_maya_id_get,              seq_maya_id_put)              \
     ROW(F, 13, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_positional_v2_get, seq_sounds_positional_v2_put) \
-    ROW(F, 15, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_framed_v2_get,     NULL)                         \
+    ROW(F, 15, RSCACHE_SEQ_FIELD_FRAME_SOUNDS,       seq_sounds_framed_v2_get,     seq_sounds_framed_v2_put)     \
     ROW(F, 16, RSCACHE_SEQ_FIELD_MAYA_RANGE,         seq_maya_range_get,           seq_maya_range_put)           \
     ROW(F, 17, RSCACHE_SEQ_FIELD_MAYA_MASKS,         seq_maya_masks_get,           seq_maya_masks_put)           \
     ROW(F, 18, RSCACHE_SEQ_FIELD_DEBUG_NAME,         seq_debug_name_nul_get,       seq_debug_name_nul_put)       \
@@ -40,7 +42,7 @@ const struct RSCache_OpForm seq_osrs_v2 = {
     .record_size = sizeof(struct RSCache_Dat2ConfigSequence),
     .presence_offset = (int)offsetof(struct RSCache_Dat2ConfigSequence, present),
     .record_init = seq_osrs_init,
-    .unknown = seq_unknown_skip_logged,
+    .unknown = seq_unknown_stop_logged,
     .finish = seq_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = seq_osrs_v2_encodable,
 };

@@ -773,7 +773,9 @@ tool_port_commit_dat2(
             uint32_t bound = RSCache_Dat2ConfigBasEncodeBound(&bas);
             uint8_t* enc = malloc(bound ? bound : 64);
             assert(enc);
-            uint32_t n = RSCache_Dat2ConfigBasEncode(&bas, enc, bound ? bound : 64);
+            /* In the destination's layout: an RS2-727 bas is BigSmart, and
+             * the u16 layout refuses an id above 65534 (it used to be cut). */
+            uint32_t n = RSCache_Dat2ConfigBasEncodeProfile(&dst->profile, &bas, enc, bound ? bound : 64);
             if( n )
             {
                 int table = RSCache_Dat2DiskTableId(dst->disk, RSCACHE_DAT2_TABLE_CONFIGS);

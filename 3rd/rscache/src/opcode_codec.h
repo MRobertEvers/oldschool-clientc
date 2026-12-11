@@ -44,11 +44,14 @@
  * `super.decode()` fallthrough that per-opcode virtualisation exists to enable
  * buys nothing.
  *
- * That is why `decode` here is whole-record rather than per-opcode. The
- * alternative would have required splitting 26 `while(1)` loops that carry
- * cross-opcode state — `dat2_config_npc.c` sets `prev_opcode` at :535 and reads
- * it at :1258 — on decoders every one of which is held to byte-exact round-trip.
- * The seam is worth having; that price was not.
+ * That is why `decode` here is whole-record rather than per-opcode: a type
+ * whose loop carries state from one opcode to the next (enum's accumulated
+ * keys and values; a canonical form's `struct RSCache_OpState`, whose
+ * `prev_code` and `scratch` are that state, src/forms/parts/opstream.h) can
+ * keep it in the one loop that owns the record. The per-opcode `decode_op`
+ * below exists beside it for the types that have none. (This once cited npc's
+ * `prev_opcode`; npc's loop has since been split into `decode_op`, and the
+ * only reader of that variable, a debug line, went with it.)
  *
  * ## The asymmetry is real
  *

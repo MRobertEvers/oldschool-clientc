@@ -596,10 +596,12 @@ tone_filter(
                 int const index = r->cursor;
                 int32_t accumulator = mul16(samples[index + r->forward], ctx->inverse_a0);
                 for( int tap = 0; tap < r->forward; tap++ )
-                    accumulator +=
-                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                    accumulator = wrap_add(
+                        accumulator,
+                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
                 for( int tap = 0; tap < index; tap++ )
-                    accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                    accumulator = wrap_sub(
+                        accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
                 samples[index] = accumulator;
                 r->level = env_eval(&filter->envelope, &r->filter_state, count + 1);
                 r->cursor++;
@@ -627,10 +629,12 @@ tone_filter(
                 int const index = r->cursor;
                 int32_t accumulator = mul16(samples[index + r->forward], ctx->inverse_a0);
                 for( int tap = 0; tap < r->forward; tap++ )
-                    accumulator +=
-                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                    accumulator = wrap_add(
+                        accumulator,
+                        mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
                 for( int tap = 0; tap < r->feedback; tap++ )
-                    accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                    accumulator = wrap_sub(
+                        accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
                 samples[index] = accumulator;
                 r->level = env_eval(&filter->envelope, &r->filter_state, count + 1);
                 r->cursor++;
@@ -656,10 +660,12 @@ tone_filter(
             int const index = r->cursor;
             int32_t accumulator = 0;
             for( int tap = index + r->forward - count; tap < r->forward; tap++ )
-                accumulator +=
-                    mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]);
+                accumulator = wrap_add(
+                    accumulator,
+                    mul16(samples[index + r->forward - tap - 1], ctx->coefficients[0][tap]));
             for( int tap = 0; tap < r->feedback; tap++ )
-                accumulator -= mul16(samples[index - tap - 1], ctx->coefficients[1][tap]);
+                accumulator = wrap_sub(
+                    accumulator, mul16(samples[index - tap - 1], ctx->coefficients[1][tap]));
             samples[index] = accumulator;
             env_eval(&filter->envelope, &r->filter_state, count + 1);
             r->cursor++;
@@ -705,9 +711,14 @@ tone_run_step(
             tone_gate(r, end);
         else if( r->pass == TONE_REVERB )
         {
+            /* Java's `samples[i] += samples[i - delay] * volume / 100`: the
+             * product and the sum wrap, so both are done through the wrap
+             * helpers; the division truncates the wrapped product, as Java's
+             * does. */
             for( int sample = r->cursor; sample < end; sample++ )
-                r->samples[sample] +=
-                    r->samples[sample - r->reverb_delay] * r->tone->reverb_volume / 100;
+                r->samples[sample] = wrap_add(
+                    r->samples[sample],
+                    wrap_mul(r->samples[sample - r->reverb_delay], r->tone->reverb_volume) / 100);
             r->cursor = end;
         }
         else

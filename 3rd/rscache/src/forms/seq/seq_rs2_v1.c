@@ -4,6 +4,7 @@
  * Opcodes 1..12 as OldSchool; 13 is the nested per-frame sound table
  * (seq_sounds_rs2_*), 14 a payload-free flag. Nothing else: an unlisted code
  * stops the record (no `unknown` hook), leaving `_consumed` just past it.
+ * Frame sounds an RS2 sound table cannot carry are refused by encode_check.
  * Rows are in ENCODE order.
  */
 
@@ -37,5 +38,5 @@ const struct RSCache_OpForm seq_rs2_v1 = {
     .record_init = seq_rs2_init,
     .unknown = NULL,
     .finish = seq_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = seq_rs2_encodable,
 };

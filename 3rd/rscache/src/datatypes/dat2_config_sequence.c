@@ -335,6 +335,10 @@ int
 RSCache_Dat2ConfigSequenceCodecVersion(const struct RSCache* cache)
 {
     assert(cache);
+    /* dat1 has no dat2 sequence codec (its one layout, seq_jag_v1, has no id):
+     * the answer used to be V3, a layout a dat1 cache never contains. Every
+     * caller asks about a dat2 profile or a hand-built one (epoch unset). */
+    assert(cache->epoch != RSCACHE_EPOCH_DAT1);
     if( cache->rev )
         return seq_codec_for_form(seq_form_for_profile(cache));
     return seq_legacy_profile_codec(cache);
@@ -420,6 +424,11 @@ RSCache_Dat2ConfigSequenceFreeInplace(struct RSCache_Dat2ConfigSequence* def)
     {
         RSCACHE_FREE(def->frame_sounds.sounds);
     }
+    RSCACHE_FREE(def->blend_frames);
+    RSCACHE_FREE(def->blend_intervals);
+    RSCACHE_FREE(def->rs2_727_sound_volumes);
+    RSCACHE_FREE(def->rs2_727_sound_rates);
+    seq_params_clear(&def->rs2_727_params);
 }
 
 void
@@ -463,23 +472,54 @@ uint32_t
 RSCache_Dat2ConfigSequenceEncodeBound(const struct RSCache_Dat2ConfigSequence* def)
 {
     /*
-     * Same shape as the npc/loc/obj bounds: one flat allowance covering every
-     * scalar opcode, then the variable-length parts measured from the record.
-     * Checked against a canary on all 14,413 seq records by `test_opcode_codec`.
+     * Every part measured from the record at the widest any dat2 sequence form
+     * writes it (Fix 3: it used to be a flat 512 plus per-entry guesses, which
+     * the dense frame-sound lists, a full interleave table plus a full mask
+     * table, and the 727 modifiers all overran).
      */
-    uint32_t need = 512u;
-
     assert(def);
-    /* frame ids and lengths are emitted as a pair per frame, worst case g4 each,
-     * plus the interleave-leave table which carries one more entry than frames. */
-    need += (uint32_t)def->frame_count * 12u + 8u;
-    need += (uint32_t)(def->frame_count + 1) * 4u + 4u;
-    need += (uint32_t)def->chat_frame_id_count * 4u + 4u;
-    /* Frame sounds are not bounded by the frame count: one frame may carry a
-     * whole alternative list (14 footsteps on the rev-727 human walk cycles),
-     * so measure the map itself at its widest per-entry shape. */
-    need += (uint32_t)def->frame_sounds.count * 8u + 4u;
+    uint32_t need = 1u; /* terminator */
+
+    /* Scalars and flags, every opcode that has no list: 2 (3), 4 (1), 5 (2),
+     * 6 (3), 7 (3), 8..11 (2 each), maya id (5), maya range (5), vertical
+     * offset (2), 19 (1), RS2 14/15/16/18 (1 each). 48 covers them. */
+    need += 48u;
+    /* 1: u16 count, then a u16 length and two u16 halves per frame. */
+    if( def->frame_count > 0 )
+        need += 3u + (uint32_t)def->frame_count * 6u;
+    else
+        need += 3u;
+    /* 3: u8 count, then u8 each (the 9999999 sentinel is not written). */
+    if( def->interleave_leave )
+    {
+        uint32_t count = 0;
+        while( def->interleave_leave[count] != 9999999 )
+            count++;
+        need += 2u + count;
+    }
+    /* 12: u8 count, then two u16 halves per id. */
+    need += 2u + (uint32_t)(def->chat_frame_id_count > 0 ? def->chat_frame_id_count : 0) * 4u;
+    /* 17: u8 count, then one u8 per set mask. */
+    if( def->anim_maya_masks )
+        need += 2u + 256u;
+    /* 18: NUL-terminated. */
     if( def->debug_name )
-        need += (uint32_t)strlen(def->debug_name) + 2u;
+        need += 2u + (uint32_t)strlen(def->debug_name);
+    /* Frame sounds, the widest of: a dense positional list (v1/v2: up to 6
+     * bytes per frame up to the highest), RS2's nested table (a count byte per
+     * frame up to the highest, 3 bytes for a frame's first entry, 2 per
+     * alternative), or a framed list (2 for the frame + up to 6 per entry).
+     * Their sum bounds each. */
+    {
+        int highest = seq_sound_highest_frame(&def->frame_sounds);
+        need += 4u + (uint32_t)(highest + 1) * 6u + (uint32_t)def->frame_sounds.count * 8u;
+    }
+    /* v3 100: u8 count, then two u16 per entry. */
+    need += 2u + (uint32_t)(def->blend_count > 0 ? def->blend_count : 0) * 4u;
+    /* RS2-727 19 and 20: one opcode per entry. */
+    need += (uint32_t)def->rs2_727_sound_volume_count * 3u;
+    need += (uint32_t)def->rs2_727_sound_rate_count * 6u;
+    /* RS2-727 249: the shared params bound, plus the code. */
+    need += 1u + RSCache_BufferParamsBound(&def->rs2_727_params);
     return need;
 }

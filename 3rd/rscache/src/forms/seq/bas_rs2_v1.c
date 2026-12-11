@@ -4,15 +4,15 @@
  * RSCache_Dat2ConfigBasNewDecode (no profile) has always used.
  *
  * Rows are in ENCODE order; only 1 and 40..42 have puts (the stored motion
- * fields). An unknown code is logged and stops the record with `_consumed`
- * left 0. See bas_parts.c.
+ * fields), writing u16; a reference above 65534 is refused by encode_check.
+ * An unknown code is logged and stops the record. See bas_parts.c.
  */
 
 #include "seq_forms.h"
 
 // clang-format off
 #define BAS_RS2_V1_ROWS(F, ROW, PUT) \
-    ROW(F, 1 , RSCACHE_OP_NO_FIELD, bas_idle_walk_u16_get,     bas_idle_walk_put)  \
+    ROW(F, 1 , RSCACHE_OP_NO_FIELD, bas_idle_walk_u16_get,     bas_idle_walk_u16_put)  \
     ROW(F, 2 , RSCACHE_OP_NO_FIELD, bas_seq_skip_u16_get,      NULL)               \
     ROW(F, 3 , RSCACHE_OP_NO_FIELD, bas_seq_skip_u16_get,      NULL)               \
     ROW(F, 4 , RSCACHE_OP_NO_FIELD, bas_seq_skip_u16_get,      NULL)               \
@@ -35,9 +35,9 @@
     ROW(F, 37, RSCACHE_OP_NO_FIELD, bas_skip_u8_get,           NULL)               \
     ROW(F, 38, RSCACHE_OP_NO_FIELD, bas_seq_skip_u16_get,      NULL)               \
     ROW(F, 39, RSCACHE_OP_NO_FIELD, bas_seq_skip_u16_get,      NULL)               \
-    ROW(F, 40, RSCACHE_OP_NO_FIELD, bas_walk_back_u16_get,     bas_walk_back_put)  \
-    ROW(F, 41, RSCACHE_OP_NO_FIELD, bas_walk_left_u16_get,     bas_walk_left_put)  \
-    ROW(F, 42, RSCACHE_OP_NO_FIELD, bas_walk_right_u16_get,    bas_walk_right_put) \
+    ROW(F, 40, RSCACHE_OP_NO_FIELD, bas_walk_back_u16_get,     bas_walk_back_u16_put)  \
+    ROW(F, 41, RSCACHE_OP_NO_FIELD, bas_walk_left_u16_get,     bas_walk_left_u16_put)  \
+    ROW(F, 42, RSCACHE_OP_NO_FIELD, bas_walk_right_u16_get,    bas_walk_right_u16_put) \
     ROW(F, 43, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \
     ROW(F, 44, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \
     ROW(F, 45, RSCACHE_OP_NO_FIELD, bas_skip_u16_get,          NULL)               \
@@ -64,5 +64,5 @@ const struct RSCache_OpForm bas_rs2_v1 = {
     .record_init = bas_init,
     .unknown = bas_unknown_stop_logged,
     .finish = bas_finish,
-    .encode_check = NULL,
+    .encode_check = bas_u16_encodable,
 };

@@ -108,7 +108,15 @@ bas_new_decode(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)data_size);
     /* The form sets the -1 defaults (its record_init) and `_consumed`. */
-    RSCache_OpStreamDecode(form, bas, &buffer);
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(form, bas, &buffer);
+    /* An unknown code (already logged by the form) means the bytes are not a
+     * record of this layout: what was read before it is not to be trusted
+     * either, so the record is refused (Fix 9). */
+    if( end == RSCACHE_OP_END_UNKNOWN || end == RSCACHE_OP_END_REJECTED )
+    {
+        RSCACHE_FREE(bas);
+        return NULL;
+    }
     return bas;
 }
 
@@ -133,13 +141,23 @@ RSCache_Dat2ConfigBasNewDecodeProfile(
 uint32_t
 RSCache_Dat2ConfigBasEncodeBound(const struct RSCache_Dat2ConfigBas* bas)
 {
-    (void)bas;
-    /* opcode 1 (1+2+2), up to three direction opcodes (1+2 each), terminator. */
-    return 5u + 3u * 3u + 1u;
+    assert(bas);
+    /* opcode 1 (1+2+2), up to three direction opcodes (1+2 each), terminator;
+     * a BigSmart (bas_rs2_v2) takes 2 more bytes for a value of 32767 or more. */
+    int refs[5];
+    uint32_t need = 5u + 3u * 3u + 1u;
+    bas_seq_refs(bas, refs);
+    for( int i = 0; i < 5; i++ )
+    {
+        if( refs[i] >= 32767 )
+            need += 2u;
+    }
+    return need;
 }
 
-uint32_t
-RSCache_Dat2ConfigBasEncode(
+static uint32_t
+bas_encode(
+    const struct RSCache_OpForm* form,
     const struct RSCache_Dat2ConfigBas* bas,
     uint8_t* out,
     uint32_t out_capacity)
@@ -151,8 +169,27 @@ RSCache_Dat2ConfigBasEncode(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
-    /* No profile, and both forms share their (u16) puts: bas_rs2_v1. */
-    return RSCache_OpStreamEncode(&bas_rs2_v1, bas, &buffer);
+    return RSCache_OpStreamEncode(form, bas, &buffer);
+}
+
+uint32_t
+RSCache_Dat2ConfigBasEncode(
+    const struct RSCache_Dat2ConfigBas* bas,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    /* No profile: the u16 layout, the inverse of RSCache_Dat2ConfigBasNewDecode. */
+    return bas_encode(&bas_rs2_v1, bas, out, out_capacity);
+}
+
+uint32_t
+RSCache_Dat2ConfigBasEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2ConfigBas* bas,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    return bas_encode(bas_form_for_profile(cache), bas, out, out_capacity);
 }
 
 void

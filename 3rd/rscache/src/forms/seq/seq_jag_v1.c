@@ -76,6 +76,12 @@ seq_jag_frames_get(
     struct RSCache_Dat1ConfigSeq* seq = SEQ_JAG(record);
     (void)state;
     seq->frame_count = g1(buffer);
+    /* A repeated opcode 1 replaces the arrays (last wins); they used to be
+     * overwritten without being freed. record_init zeroes the record, so these
+     * are NULL or this record's own. */
+    RSCACHE_FREE(seq->frames);
+    RSCACHE_FREE(seq->iframes);
+    RSCACHE_FREE(seq->delay);
     seq->frames = seq_jag_alloc_ints(seq->frame_count);
     seq->iframes = seq_jag_alloc_ints(seq->frame_count);
     seq->delay = seq_jag_alloc_ints(seq->frame_count);
@@ -145,6 +151,7 @@ seq_jag_walkmerge_get(
     struct RSCache_Dat1ConfigSeq* seq = SEQ_JAG(record);
     (void)state;
     int count = g1(buffer);
+    RSCACHE_FREE(seq->walkmerge); /* a repeat replaces it (it used to leak) */
     seq->walkmerge = seq_jag_alloc_ints(count + 1);
     for( int i = 0; i < count; i++ )
         seq->walkmerge[i] = g1(buffer);

@@ -3,8 +3,9 @@
  * rev 727, and pinned by 558, 634 and 643, whose streams carry the same flags).
  *
  * seq_rs2_v1 plus the payload-free flags 15/16/18, and 19 (sound volume),
- * 20 (sound rate) and 249 (params), which are consumed but not stored and so
- * are decode-only. An unlisted code stops the record. Rows are in ENCODE order.
+ * 20 (sound rate) and 249 (params). 19 and 20 state one entry per opcode; their
+ * puts write every entry, each under its own code. An unlisted code stops the
+ * record. Rows are in ENCODE order.
  */
 
 #include "seq_forms.h"
@@ -28,9 +29,9 @@
     ROW(F, 15,  RSCACHE_SEQ_FIELD_RS2_727_TWEENED,       seq_rs2_tweened_get,        seq_flag_put)            \
     ROW(F, 16,  RSCACHE_SEQ_FIELD_RS2_727_UNKNOWN16,     seq_rs2_unknown16_get,      seq_flag_put)            \
     ROW(F, 18,  RSCACHE_SEQ_FIELD_RS2_727_VORBIS_SOUNDS, seq_rs2_vorbis_sounds_get,  seq_flag_put)            \
-    ROW(F, 19,  RSCACHE_OP_NO_FIELD,                     seq_rs2_sound_volume_get,   NULL)                    \
-    ROW(F, 20,  RSCACHE_OP_NO_FIELD,                     seq_rs2_sound_rate_get,     NULL)                    \
-    ROW(F, 249, RSCACHE_OP_NO_FIELD,                     seq_rs2_params_skip_get,    NULL)
+    ROW(F, 19,  RSCACHE_SEQ_FIELD_RS2_727_SOUND_VOLUMES, seq_rs2_sound_volume_get,   seq_rs2_sound_volume_put) \
+    ROW(F, 20,  RSCACHE_SEQ_FIELD_RS2_727_SOUND_RATES,   seq_rs2_sound_rate_get,     seq_rs2_sound_rate_put)   \
+    ROW(F, 249, RSCACHE_SEQ_FIELD_RS2_727_PARAMS,        seq_rs2_params_get,         seq_rs2_params_put)
 // clang-format on
 
 RSCACHE_OP_FORM_TABLES(seq_rs2_v2, SEQ_RS2_V2_ROWS)
@@ -43,5 +44,5 @@ const struct RSCache_OpForm seq_rs2_v2 = {
     .record_init = seq_rs2_init,
     .unknown = NULL,
     .finish = seq_finish_consumed,
-    .encode_check = NULL,
+    .encode_check = seq_rs2_encodable,
 };

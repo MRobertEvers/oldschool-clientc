@@ -6,10 +6,15 @@
  *
  * The two layouts differ only in how a sequence reference is written: u16 with
  * 65535 as -1 (v1), or BigSmart (v2, rev 727). Each such opcode therefore has a
- * `_u16_` and a `_bs_` get. There is ONE set of puts, shared, and it writes u16
- * whatever the form -- the pre-forms encoder had no codec parameter. That is a
- * known gap of the encoder (a v2 record re-encodes in v1's width), reproduced
- * here, not introduced.
+ * `_u16_` and a `_bs_` get, and a `_u16_` and a `_bs_` put (Fix 8: there used
+ * to be one set of puts, writing u16 for both forms, so a v2 record re-encoded
+ * in v1's width). A value v1 cannot carry (above 65534: 65535 is its -1) is
+ * refused by v1's encode_check rather than truncated.
+ *
+ * An unknown code is logged and stops the record with `_consumed` just past it,
+ * and the public decode entry points return NULL for such a record (Fix 9: it
+ * used to come back as a valid-looking record with `_consumed` 0, which no
+ * caller checked).
  *
  * The record has no presence bits: rows are NO_FIELD and each put writes when
  * the value is set (>= 0).
@@ -39,7 +44,7 @@ bas_init(void* record)
     bas->walk_right_seq_id = -1;
 }
 
-/* Logged and stopped; `_consumed` is then left as it was (0). */
+/* Logged and stopped. */
 static bool
 bas_unknown_stop_logged(
     void* record,
@@ -52,16 +57,17 @@ bas_unknown_stop_logged(
     return false;
 }
 
-/* `_consumed` on the zero code or at the end of the bytes; an unknown code
- * leaves it unset, which is how a caller tells the two apart. */
+/* `_consumed` wherever the decode stopped: on the zero code, at the end of
+ * the bytes, or just past an unknown code (short of the input; the public
+ * entry points also refuse that record). */
 static void
 bas_finish(
     void* record,
     struct RSCache_Buffer* buffer,
     const struct RSCache_OpState* state)
 {
-    if( state->end != RSCACHE_OP_END_UNKNOWN )
-        BAS_DEF(record)->_consumed = (int)buffer->position;
+    (void)state;
+    BAS_DEF(record)->_consumed = (int)buffer->position;
 }
 
 /* ---- sequence references, per width -------------------------------------- */
@@ -190,57 +196,87 @@ bas_skip_flag_get(
     return true;
 }
 
-/* ---- puts (u16, both forms) ---------------------------------------------- */
+/* ---- puts, per width ---------------------------------------------------- */
 
 static void
-bas_idle_walk_put(
-    const void* record,
+bas_seq_u16_put(
     struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
-{
-    const struct RSCache_Dat2ConfigBas* bas = BAS_CDEF(record);
-    if( bas->idle_seq_id < 0 && bas->walk_seq_id < 0 )
-        return;
-    p1(buffer, row->code);
-    p2_12(buffer, bas->idle_seq_id >= 0 ? bas->idle_seq_id : 0xFFFF);
-    p2_12(buffer, bas->walk_seq_id >= 0 ? bas->walk_seq_id : 0xFFFF);
-}
-
-static void
-bas_seq_put(
-    struct RSCache_Buffer* buffer,
-    int code,
     int value)
 {
-    if( value < 0 )
-        return;
-    p1(buffer, code);
-    p2_12(buffer, value);
+    p2_12(buffer, value >= 0 ? value : 0xFFFF);
 }
 
 static void
-bas_walk_back_put(
-    const void* record,
+bas_seq_bs_put(
     struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
+    int value)
 {
-    bas_seq_put(buffer, row->code, BAS_CDEF(record)->walk_back_seq_id);
+    psmart2or4null(buffer, value >= 0 ? value : -1);
 }
 
+#define BAS_SEQ_PUTS(WIDTH)                                                                        \
+    static void bas_idle_walk_##WIDTH##_put(                                                       \
+        const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
+    {                                                                                              \
+        const struct RSCache_Dat2ConfigBas* bas = BAS_CDEF(record);                                \
+        if( bas->idle_seq_id < 0 && bas->walk_seq_id < 0 )                                         \
+            return;                                                                                \
+        p1(buffer, row->code);                                                                     \
+        bas_seq_##WIDTH##_put(buffer, bas->idle_seq_id);                                           \
+        bas_seq_##WIDTH##_put(buffer, bas->walk_seq_id);                                           \
+    }                                                                                              \
+    static void bas_one_##WIDTH##_put(struct RSCache_Buffer* buffer, int code, int value)          \
+    {                                                                                              \
+        if( value < 0 )                                                                            \
+            return;                                                                                \
+        p1(buffer, code);                                                                          \
+        bas_seq_##WIDTH##_put(buffer, value);                                                      \
+    }                                                                                              \
+    static void bas_walk_back_##WIDTH##_put(                                                       \
+        const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
+    {                                                                                              \
+        bas_one_##WIDTH##_put(buffer, row->code, BAS_CDEF(record)->walk_back_seq_id);              \
+    }                                                                                              \
+    static void bas_walk_left_##WIDTH##_put(                                                       \
+        const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
+    {                                                                                              \
+        bas_one_##WIDTH##_put(buffer, row->code, BAS_CDEF(record)->walk_left_seq_id);              \
+    }                                                                                              \
+    static void bas_walk_right_##WIDTH##_put(                                                      \
+        const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
+    {                                                                                              \
+        bas_one_##WIDTH##_put(buffer, row->code, BAS_CDEF(record)->walk_right_seq_id);             \
+    }
+
+BAS_SEQ_PUTS(u16)
+BAS_SEQ_PUTS(bs)
+
+#undef BAS_SEQ_PUTS
+
+/* The stored sequence references, for the encode checks and the bound. */
 static void
-bas_walk_left_put(
-    const void* record,
-    struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
+bas_seq_refs(
+    const struct RSCache_Dat2ConfigBas* bas,
+    int out[5])
 {
-    bas_seq_put(buffer, row->code, BAS_CDEF(record)->walk_left_seq_id);
+    out[0] = bas->idle_seq_id;
+    out[1] = bas->walk_seq_id;
+    out[2] = bas->walk_back_seq_id;
+    out[3] = bas->walk_left_seq_id;
+    out[4] = bas->walk_right_seq_id;
 }
 
-static void
-bas_walk_right_put(
-    const void* record,
-    struct RSCache_Buffer* buffer,
-    const struct RSCache_OpRow* row)
+/* v1 writes a reference as u16 with 65535 meaning -1: 0..65534 and "unset"
+ * (any negative, written as 65535) are all it can carry. */
+static bool
+bas_u16_encodable(const void* record)
 {
-    bas_seq_put(buffer, row->code, BAS_CDEF(record)->walk_right_seq_id);
+    int refs[5];
+    bas_seq_refs(BAS_CDEF(record), refs);
+    for( int i = 0; i < 5; i++ )
+    {
+        if( refs[i] > 65534 )
+            return false;
+    }
+    return true;
 }
