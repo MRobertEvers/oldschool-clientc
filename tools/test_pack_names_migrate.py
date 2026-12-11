@@ -159,8 +159,17 @@ class Migrate(unittest.TestCase):
         (self.tree / "content.ini").write_text(
             "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\nbase = 6400\n\n"
             "[namespace:loc]\nbase=64000\nnames = cache\n")
+        (self.tree / "server/scripts/q/q.varp").write_text(
+            "[varp6400_bankpin]\nscope=perm\ntransmit=yes // a client never got it\n\n"
+            "[varp0_cookquest]\ntransmit=yes\n")
+        os.system(f"git -C {self.tree.parent} add -A")
         report = []
         m.step_tables(self.args(), report)
+        self.assertEqual(read(self.tree, "server/scripts/q/q.varp"),
+                         "[varp6400_bankpin]\nscope=perm\n\n[varp0_cookquest]\ntransmit=yes\n",
+                         "a server-only varp loses transmit=yes; a Jagex varp keeps it")
+        self.assertTrue(any("1 server-only varp(s) lose transmit=yes: varp6400_bankpin" in line
+                            for line in report), report)
         self.assertEqual(read(self.tree, "content.ini"),
                          "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\n\n"
                          "[namespace:loc]\nnames = cache\n",

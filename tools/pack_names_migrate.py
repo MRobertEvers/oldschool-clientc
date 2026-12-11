@@ -597,6 +597,27 @@ NAMES_HEADER = (
 )
 
 
+def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
+    """Remove `transmit=yes` from the `.varp` blocks of `names`, in the root
+    and every lane. The names whose line went (or would go), sorted."""
+    hit = set()
+    for path in [p for p in git_files(tree) if p.suffix == ".varp"]:
+        text = path.read_text(encoding="utf-8", errors="surrogateescape")
+        out, block, changed = [], None, False
+        for line in text.splitlines(keepends=True):
+            m = re.match(r"\[([^\]]+)\]", line.strip())
+            if m:
+                block = m.group(1)
+            elif block in names and re.match(r"transmit\s*=\s*yes\b", line.strip()):
+                hit.add(block)
+                changed = True
+                continue
+            out.append(line)
+        if changed and write:
+            path.write_text("".join(out), encoding="utf-8", errors="surrogateescape")
+    return sorted(hit)
+
+
 def step_tables(args, report: list[str]) -> None:
     """Our name tables lose their ids (rule 3 of phase 6).
 
@@ -628,6 +649,7 @@ def step_tables(args, report: list[str]) -> None:
             for ident, name in read_table(root / "pack" / f"{ns}.alloc"):
                 allocs.setdefault(ns, {}).setdefault(name, ident)
     old: dict[tuple[str, str], int] = {}
+    planned: dict[str, dict[str, bool]] = {}   # ns -> name -> pinned in some table
     written = removed = 0
     for label, root in roots:
         for ns in kinds:
@@ -639,10 +661,14 @@ def step_tables(args, report: list[str]) -> None:
                 old.setdefault((ns, name), ident)
                 have.add(name)
                 lines.append(f"{ident}={name}\n" if name in client else f"{name}\n")
+                planned.setdefault(ns, {}).setdefault(name, False)
+                if name in client:
+                    planned[ns][name] = True
             extra = [n for n in read_names_list(root / "pack" / f"{ns}.client")
                      if n not in have and n in allocs.get(ns, {})]
             for name in extra:
                 lines.append(f"{allocs[ns][name]}={name}\n")
+                planned.setdefault(ns, {})[name] = True
             if not alloc.exists() and not extra:
                 continue
             out = root / "pack" / f"{ns}.names"
@@ -679,6 +705,18 @@ def step_tables(args, report: list[str]) -> None:
             ini.write_text("".join(out_lines), encoding="utf-8", errors="surrogateescape")
     report.append(f"tables: {written} .names table(s) written, {removed} .alloc/.client/.server file(s) removed, "
                   f"{floors} content.ini floor(s) removed")
+    # A varp of ours no table pins is server-only: no client cache holds it,
+    # the encoder has dropped every send of it (it is past the client's varp
+    # array), and at the band the server refuses it at boot. So `transmit=yes`
+    # goes (the default is no): the statement of what has always happened.
+    if planned and not args.write:
+        server_varps = {n for n, pinned in planned.get("varp", {}).items() if not pinned}
+    else:
+        rows = name_ids.name_ids(str(tree), "varp", repeats=True)
+        server_varps = {r[0] for r in rows} - {r[0] for r in rows if r[2]}
+    untransmitted = strip_transmit(tree, server_varps, args.write)
+    report.append(f"tables: {len(untransmitted)} server-only varp(s) lose transmit=yes"
+                  + (": " + ", ".join(untransmitted) if untransmitted else ""))
     if not args.write or not old:
         return
     rows = []
