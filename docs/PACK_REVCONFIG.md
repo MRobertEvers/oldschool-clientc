@@ -896,6 +896,27 @@ follow, and the list above exists only until the content meets them:
   jewellery is used on it). None becomes a `torirs` record. The same holds
   for the 73 npc params the cache states otherwise.
 
+**Where the content stands.** The category rule is met: no server section
+states a category the cache states (568 fixed, and a new one is refused).
+A script that bound to the server's old category now binds to the cache's
+own category where every record of it is one kind (66 categories, named
+`<kind>_<id>` in the server's index only), and by record name where
+Jagex's category mixes kinds (stacked trigger headers on the one existing
+body, in doors.rs2, ladders.rs2, mining.rs2, woodcut.rs2 and the maplink
+files). The two leaves of a double door say which side they are with a
+server-only param, `door_kind`. The list is 61 entries:
+
+| Entries | Server states | Cache states | What it needs |
+|---|---|---|---|
+| CoX `raids_wall_top_*` blockwalk (5) and blockrange (5) | 0 | blocks | The server's collision for shape 22; fix it in the engine and delete the lines |
+| `raids_olmic_head`, `raids_olmic_head2` blockrange (2) | 0 | blocks | A CoX recording; probably drift |
+| `nex_icicle_1` op1 | Attack | none (`nex_icicle_2` has it) | A Nex recording: which icicle stands on the cardinals |
+| `pmoon_trap_activated` op1 | Check | none | A Perilous Moons recording |
+| `max_evergreen`, `misc_dummy_teaktree` op3 | hidden | none | Rebind the woodcutting resume to the real op |
+| `tbwt_tamayu_multinpc_house` multinpc7 | `tbwt_tamayu_final` | `tbwt_tamayu` | A recording of the house after the reward |
+| `inferno_tzkalzuk_placeholder` turnspeed | 0 | 32 | Deliberate; make it a server-only key |
+| npc params (43): Dagon'hai, Bork, Xarth, Nex, the Horror dagannoths, dragons, five others | wiki figures, hand-set | the cache's | The owner's decision: the cache's value, or the wiki's with the reason |
+
 `torirs` holds the custom settings script, halloween 2026 and thistlewick,
 and what the old live lane carried, which the owner confirmed stays: the
 fps-cap scripts and enum_3504. The login-screen picture, sprites and song
@@ -2465,16 +2486,16 @@ re-reads the new directory.
 10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
     packs back to `cache.osrs243` byte for byte (client master index
     `3a72b58a`), with no base cache.
-11. **The live world is `torirs`.** *(done; two items open.)* Its own
-    trio, built from nothing (`4a25f026`). Open: the Halloween 2026 spawns
-    are still in a lane the pair does not compose, and some of its assets
-    are byte-identical to the cache's.
+11. **The live world is `torirs`.** *(done.)* Its own trio, built from
+    nothing (`4a25f026`): 40 world records, enum_3504, four clientscripts,
+    and the Halloween 2026 and Thistlewick scripts and spawns.
 12. **A second revision: OS1.** *(done.)* `pack/osrs1` packs back to
     `cache.osrs1` (`ca24afcf`); a new account walks Tutorial Island to
     Lumbridge in the real OS1 client. Open: the friends and ignore panels.
-13. **The server agrees with the cache.** *Started.* The rule and its
-    check are in; 755 lines of content still disagree
-    (`pack/osrs243/server_client_keys.txt`) and are being fixed.
+13. **The server agrees with the cache.** *(done but for 61 lines.)* The
+    rule and its check are in and the content is fixed; the 61 left in
+    `pack/osrs243/server_client_keys.txt` each need a recording or the
+    owner's decision ("Where the content stands").
 
 Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.
