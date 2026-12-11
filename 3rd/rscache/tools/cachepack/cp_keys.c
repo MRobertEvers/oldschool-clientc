@@ -262,6 +262,8 @@ check_server_keys(
                 ok = 0;
             }
         }
+        if( matched == 0 && ctx->server_keys_optional )
+            continue; /* the register's default (CP_Ctx.server_keys_optional) */
         if( matched == 0 )
         {
             fprintf(stderr,
@@ -517,7 +519,9 @@ cp_ctx_fields(
         ctx->register_fields[type] = malloc(sizeof(struct RSCache_Register));
         assert(ctx->register_fields[type]);
         /* No file is a type the register says nothing about: an empty table. */
-        RSCache_RegisterLoad(ctx->register_fields[type], ctx->srcdir, cp_type(type)->name);
+        RSCache_RegisterLoad(ctx->register_fields[type],
+                             ctx->fields_root[0] ? ctx->fields_root : ctx->srcdir,
+                             cp_type(type)->name);
     }
     return ctx->register_fields[type];
 }

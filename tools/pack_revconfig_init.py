@@ -137,6 +137,10 @@ SCRIPTS_PACK = "scripts.pack"
 SPAWNS_INDEX = 34
 SPAWNS_DIR = "server/scripts"
 SPAWNS_GROUPS = ["spawns", "spawn_squares"]
+# The revision mode's `[sources] ids` file, in the world directory, and the
+# server-only group it fills (src/torirspack/torirspack_format.h).
+ENGINE_IDS_FILE = "engine_ids.ini"
+ENGINE_IDS_GROUP = "engine_ids"
 HASH_ATTR = re.compile(r'^(hashcode\((-?\d+)\)|hashname\("((?:[^"\\]|\\.)*)"\))(\s*//.*)?$')
 
 
@@ -265,15 +269,37 @@ def base_inventory(base, content):
 
 
 def generate(content, out_name, base, force=False, scripts=None, lanes_named=None,
-             pure=False, inventory=None):
-    """`pure`: hold the client half to the base cache (module doc, "pure
+             assets=None, world=None, pure=False, inventory=None):
+    """`assets`/`world`: the revision mode (docs/PACK_REVCONFIG.md "A second
+    revision: OS1"). `assets` is the pure unpack of a cache under the tree
+    (`assets/osrs1`): its meta.ini, pack files and member indexes are what the
+    client cache is packed from, and it is `[sources] content`. `world` is the
+    directory of that revision's own server files (`ported/osrs1`): configs,
+    spawns, scripts, names, engine_ids.ini. Nothing of the tree itself is
+    read but the engine's field registers (`fields/`), which
+    `[sources] registers` names. Without them, today's single-tree mode,
+    whose output this does not change.
+
+    `pure`: hold the client half to the base cache (module doc, "pure
     client"); `inventory` stands in for reading the base (tests)."""
     content = os.path.abspath(content)
-    pack_dir = os.path.join(content, "pack")
-    out_dir = os.path.join(pack_dir, out_name)
+    out_dir = os.path.join(content, "pack", out_name)
     revconfig = os.path.join(out_dir, "pack_revconfig_%s.ini" % out_name)
     if os.path.exists(revconfig) and not force:
         raise SystemExit("pack_revconfig_init: %s exists (--force to rewrite)" % revconfig)
+
+    if (assets is None) != (world is None):
+        raise Gap("--assets and --world come together")
+    tree = content
+    if assets is not None:
+        content = os.path.abspath(os.path.join(tree, assets))
+        world = os.path.abspath(os.path.join(tree, world))
+        for d in (content, world):
+            if not os.path.isdir(d):
+                raise Gap("%s is not a directory" % d)
+        if scripts is None:
+            scripts = os.path.join(world, "scripts", "build")
+    pack_dir = os.path.join(content, "pack")
 
     ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
     ini.read(os.path.join(content, "meta.ini"))
@@ -343,6 +369,12 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                     raise Gap("%s:%d: a config group with a name hash" % (path, n))
                 stats["groups"] += 1
                 compack = os.path.join(content, "configs", "all.%s.compack" % name)
+                if world and not os.path.isfile(compack) and not os.path.isfile(
+                        os.path.join(content, "configs", "%s.bin" % name)):
+                    # The profile's group list names it; the cache has no such
+                    # group (OS1 predates hitsplats, structs, the db tables).
+                    stats["absent"] = stats.get("absent", []) + [name]
+                    continue
                 if pure and gid not in inventory.get(2, {}):
                     candidates.append("group 2 %d %s" % (gid, name))
                     if not os.path.isfile(compack):
@@ -405,7 +437,9 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
             stats["hashes"] += len(hash_lines)
 
     # ---- index 24: the gamevals ------------------------------------------
-    gv = gameval_groups(content)
+    # A revision's unpack has a gameval index only if its cache had one.
+    gv = gameval_groups(content) if not world or os.path.isdir(
+        os.path.join(content, "gamevals")) else []
     if pure:
         candidates += ["group 24 %d %s" % (g, n) for g, n in gv
                        if g not in inventory.get(24, {})]
@@ -429,14 +463,23 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     have_scripts = os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
     if have_scripts and SCRIPTS_INDEX in client_packs:
         raise Gap("pack/: the client already uses index %d, the scripts index" % SCRIPTS_INDEX)
-    fixed = SERVER_GROUPS + ([SCRIPTS_GROUP] if have_scripts else [])
+    engine_ids = os.path.join(world, ENGINE_IDS_FILE) if world else None
+    if engine_ids and not os.path.isfile(engine_ids):
+        engine_ids = None
+    fixed = SERVER_GROUPS + ([SCRIPTS_GROUP] if have_scripts else []) + \
+        ([ENGINE_IDS_GROUP] if engine_ids else [])
     server_lines = ["%d = %s" % (g, n) for g, n in enumerate(fixed)]
-    names = sorted(m.group(1) for m in map(NAME_PACK.match, os.listdir(pack_dir)) if m)
+    # The server-only name tables: the tree's pack/<ns>.pack, or the world's
+    # names/<ns>.pack (an unpack's pack/ holds index pack files only).
+    names_dir = os.path.join(world, "names") if world else pack_dir
+    names = sorted(m.group(1) for m in map(NAME_PACK.match, os.listdir(names_dir)) if m) \
+        if os.path.isdir(names_dir) else []
     for ns in names:
-        if ns in fixed or ns == SCRIPTS_GROUP or ns in SPAWNS_GROUPS:
-            raise Gap("pack/%s.pack: a name table named like a fixed server group" % ns)
+        if ns in fixed or ns == SCRIPTS_GROUP or ns in SPAWNS_GROUPS or ns == ENGINE_IDS_GROUP:
+            raise Gap("%s/%s.pack: a name table named like a fixed server group"
+                      % (rel(names_dir, tree), ns))
         server_lines.append("%d = %s @ %s" % (len(server_lines), ns,
-                                               rel(os.path.join(pack_dir, ns + ".pack"), out_dir)))
+                                               rel(os.path.join(names_dir, ns + ".pack"), out_dir)))
         stats["name_tables"] += 1
     server_pack = "%d_server.pack" % SERVER_INDEX
     files[server_pack] = (
@@ -449,7 +492,9 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     if have_scripts:
         server_packs[SCRIPTS_INDEX] = rel(os.path.join(scripts, SCRIPTS_PACK), out_dir)
         stats["scripts"] = rel(scripts, out_dir)
-    if has_spawns(content):
+    spawns_root = os.path.join(world, "configs") if world else None
+    if (has_spawns(content) if not world else any(
+            n.endswith(".spawn") for _, _, ns in os.walk(spawns_root) for n in ns)):
         if SPAWNS_INDEX in client_packs:
             raise Gap("pack/: the client already uses index %d, the map spawns index"
                       % SPAWNS_INDEX)
@@ -460,10 +505,12 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
             "; the included lanes' configs (src/torirsserver/torirs_mapspawns.h).\n\n"
             + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
         server_packs[SPAWNS_INDEX] = spawns_pack
-        stats["spawns"] = SPAWNS_DIR
+        stats["spawns"] = rel(spawns_root, content) if world else SPAWNS_DIR
 
     # ---- the revconfig ----------------------------------------------------
     roots = ["configs"] + ["ported/%s/configs" % l for l in included] + ["server/scripts"]
+    if world:
+        roots = ["configs", rel(os.path.join(world, "configs"), content)]
     out = []
     out.append("; The %s pack revconfig: what each cache this tree builds contains,\n"
                "; index by index (docs/PACK_REVCONFIG.md). Generated by\n"
@@ -489,6 +536,23 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                   ("; The .spawn files under the content root the map spawns index is built\n"
                    "; from, with each lane's configs.\n"
                    "spawns = %s\n" % stats["spawns"]) if stats["spawns"] else ""))
+    if world:
+        keys = os.path.join(content, "xteas.json")
+        out[-1] += (
+            "; A revision's unpack is not a content tree: the engine's field registers\n"
+            "; (fields/<type>.ini, what a record's server keys mean) are the tree's,\n"
+            "; named here; the cache's records state no server key, so every one\n"
+            "; takes its register default unless the world's configs say otherwise.\n"
+            "registers = %s\n"
+            "server_keys = optional\n" % rel(tree, out_dir))
+        if os.path.isfile(keys):
+            out[-1] += ("; The cache's map keys: the client output is packed with them and\n"
+                        "; carries a copy.\n"
+                        "keys = %s\n" % rel(keys, out_dir))
+        if engine_ids:
+            out[-1] += ("; Which of this world's records the engine's built-in id register\n"
+                        "; (written against the 243 tree's names) means.\n"
+                        "ids = %s\n" % rel(engine_ids, out_dir))
     if hashes:
         out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
                    "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
@@ -736,20 +800,27 @@ def main(argv):
     ap.add_argument("--scripts", help="sscompile's output directory (default: "
                                       "<tree>/server/scripts/build); its scripts.pack, when "
                                       "there is one, becomes the server's scripts index")
+    ap.add_argument("--assets", help="revision mode: the unpack of a cache, under the tree "
+                                     "(assets/osrs1); its files are the client cache")
+    ap.add_argument("--world", help="revision mode: that revision's own server files "
+                                    "(ported/osrs1): configs, spawns, scripts, names, "
+                                    + ENGINE_IDS_FILE)
     args = ap.parse_args(argv)
     name = args.name
     if not name:
         ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
-        ini.read(os.path.join(args.content, "meta.ini"))
+        ini.read(os.path.join(args.content, args.assets or "", "meta.ini"))
         name = ini.get("cache", "rev_name", fallback=None)
         if not name:
             print("pack_revconfig_init: meta.ini has no [cache] rev_name; give --name",
                   file=sys.stderr)
             return 2
     try:
-        pure = is_labelled(name) if args.pure is None else args.pure
+        # A revision's world (--world) packs its client from its own pure
+        # unpack already; the base inventory is the single-tree mode's check.
+        pure = (is_labelled(name) and not args.world) if args.pure is None else args.pure
         path, stats = generate(args.content, name, args.base, args.force, args.scripts,
-                               args.lane, pure=pure)
+                               args.lane, args.assets, args.world, pure=pure)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
@@ -770,6 +841,9 @@ def main(argv):
     else:
         print("  scripts: none compiled (no %s in the scripts directory): the server "
               "output packs no scripts" % SCRIPTS_PACK)
+    if stats.get("absent"):
+        print("  config groups the profile lists and the cache does not have, left out: %s"
+              % " ".join(stats["absent"]))
     if stats["spawns"]:
         print("  spawns: index %d from %s and the included lanes" % (SPAWNS_INDEX, stats["spawns"]))
     else:

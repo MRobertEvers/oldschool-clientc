@@ -10824,6 +10824,43 @@ torirsserver-servcache:
 		--state $(SERVCACHE_OUT)/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
 
+# A revision's own world, the same pair for a cache that is not the tree's:
+#   make -C src torirsserver-servcache-world WORLD=osrs1
+# (docs/PACK_REVCONFIG.md, "A second revision: OS1"). In order: the cache's
+# unpack into <content>/assets/$(WORLD) (tools/content_assets.py: unchanged when
+# it is already there, refused when it was edited), the world's scripts compiled
+# against the unpack's names (<content>/ported/$(WORLD)/scripts ->
+# scripts/build), its committed pack revconfig regenerated in place (a file
+# whose bytes are already these is left alone), then `torirspack build` with
+# the cache as the base, and the stamp check. Boot it with
+#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content>/assets/$(WORLD)
+#   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
+#   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
+WORLD ?= osrs1
+WORLD_CACHE ?= $(REPO_ROOT)/cache.$(WORLD)
+WORLD_ASSETS = $(TORIRSSERVER_CONTENT_DIR)/assets/$(WORLD)
+WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/ported/$(WORLD)
+WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
+.PHONY: torirsserver-servcache-world
+torirsserver-servcache-world: $(SSC_BIN)
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
+	@$(MAKE) --no-print-directory torirspack
+	cd $(REPO_ROOT) && python3 tools/content_assets.py --rev $(WORLD) --cache $(WORLD_CACHE) \
+		--content $(TORIRSSERVER_CONTENT_DIR) --cachepack $(CACHEPACK_BIN)
+	@mkdir -p $(WORLD_DIR)/scripts/build
+	./$(SSC_BIN) --src $(WORLD_DIR)/scripts --out $(WORLD_DIR)/scripts/build \
+		--pack $(WORLD_ASSETS)/pack --pack $(WORLD_ASSETS)/configs --pack $(WORLD_DIR)/names \
+		--content-root $(WORLD_ASSETS) --component-root $(WORLD_ASSETS)
+	cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py --content $(TORIRSSERVER_CONTENT_DIR) \
+		--name $(WORLD) --assets assets/$(WORLD) --world ported/$(WORLD) --force
+	@mkdir -p $(WORLD_SERVCACHE_OUT)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(WORLD)/pack_revconfig_$(WORLD).ini --base $(WORLD_CACHE) \
+		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
+		--state $(WORLD_SERVCACHE_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
+		$(WORLD_SERVCACHE_OUT)/server
+
 # The pack revconfig generator and the script pack's staleness check, on small
 # trees they write (tools/test_pack_revconfig_init.py,
 # tools/test_server_scripts_stale.py). Hermetic and sub-second.
@@ -10831,6 +10868,7 @@ torirsserver-servcache:
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_pack_pure_split.py
+	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
 

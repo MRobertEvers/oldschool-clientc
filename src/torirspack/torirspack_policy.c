@@ -426,10 +426,54 @@ read_sources(
                                          "[sources] client = %s: `pure` or `tree`",
                                          value->value);
         }
+        else if( strcmp(value->key, "registers") == 0 )
+        {
+            char path[1100];
+
+            resolve(value, value->value, out->registers, sizeof(out->registers));
+            snprintf(path, sizeof(path), "%s/fields", out->registers);
+            if( !is_dir(path) )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] registers: %s holds no fields/ directory",
+                                         out->registers);
+        }
+        else if( strcmp(value->key, "server_keys") == 0 )
+        {
+            if( strcmp(value->value, "optional") != 0 && strcmp(value->value, "stated") != 0 )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] server_keys: `stated` or `optional`");
+            else
+                snprintf(out->server_keys, sizeof(out->server_keys), "%s", value->value);
+        }
+        else if( strcmp(value->key, "keys") == 0 )
+        {
+            FILE* probe;
+
+            resolve(value, value->value, out->keys, sizeof(out->keys));
+            probe = fopen(out->keys, "rb");
+            if( !probe )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] keys: %s does not read", out->keys);
+            else
+                fclose(probe);
+        }
+        else if( strcmp(value->key, "ids") == 0 )
+        {
+            FILE* probe;
+
+            resolve(value, value->value, out->ids, sizeof(out->ids));
+            probe = fopen(out->ids, "rb");
+            if( !probe )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[sources] ids: %s does not read", out->ids);
+            else
+                fclose(probe);
+        }
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "lanes, scripts, spawns, client",
+                                     "lanes, scripts, spawns, registers, server_keys, keys, ids, "
+                                     "client",
                                      value->key);
     }
     if( !configs )

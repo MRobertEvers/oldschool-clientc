@@ -100,6 +100,24 @@ struct TorirsPack_Sources
      *  to the base revision's cache (cachepack's CP_Ctx.client_pure; the
      *  server output is the same either way). */
     int client_pure;
+    /** `registers = <dir>`: the tree whose `fields/<type>.ini` are the
+     *  server-field registers, when `content` holds none (an asset tree
+     *  unpacked from a cache; cachepack's CP_Ctx.fields_root). Empty: the
+     *  content tree's own. */
+    char registers[1024];
+    /** `server_keys = optional | stated` (cachepack reads it): `optional`
+     *  when the content's records state no server key. */
+    char server_keys[16];
+    /** `keys = <file>`: the XTEA keys the cache's map locs are encrypted
+     *  with (xteas.json), for a revision whose locs are keyed. The client
+     *  output is packed with them and carries a copy as `xteas.json`, where
+     *  the server's REBUILD and the client read them. Empty: none. */
+    char keys[1024];
+    /** `ids = <file>`: the world's answer to the engine's built-in id
+     *  register, `<engine name> = <world name>` per line, written into the
+     *  server output's `engine_ids` group (torirspack_format.h). Empty: the
+     *  world names its records the way the engine does. */
+    char ids[1024];
 };
 
 /* `[pack] renames = <file>`, else `<content>/port/renames.compack` when

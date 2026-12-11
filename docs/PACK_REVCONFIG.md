@@ -104,7 +104,7 @@ output.
   named by id; `<root>/<index>/<type>/<record name>` is a record.
 - **`RSCache_PackBuild`** writes one output as a complete dat2 cache and
   returns its master-index CRC. Each index chooses reference-table protocol
-  6 or 7; group ids past 65,535 and, under protocol 7, file ids past 65,535
+  5, 6 or 7 (5 is 6 without the table's version: OS1's); group ids past 65,535 and, under protocol 7, file ids past 65,535
   are written. Every build writes a fresh cache: it does not update one in
   place, and it does not encrypt groups (XTEA).
 - **The stamp** is the layout hash, the master-index CRC and a tag the
@@ -500,6 +500,87 @@ Three pieces, each checkable on its own (2026-12-11):
   record decoded by cachepack and compared by id (`unpack --compare`), so
   container compression, opcode order and sector placement are ignored;
   `--assets` adds every other index on decompressed bytes.
+
+## A second revision: OS1
+
+A pack revconfig labelled with a revision packs a client cache that is that
+revision's cache. The 243 tree is one revision; OldSchool revision 1 (the
+February 2013 launch build, OpenRS2 cache 241, `cache.osrs1`) is the second,
+and it shares nothing with 243's records, names or scripts.
+
+### Layout
+
+```
+<content>/assets/osrs1/                     the pure unpack of cache.osrs1, plus its xteas.json
+                                            and assets.manifest. Never edited by hand.
+<content>/pack/osrs1/pack_revconfig_osrs1.ini  the OS1 pack revconfig and the pack files it names
+<content>/ported/osrs1/                     the OS1 world's own server files:
+    lane.ini            name=osrs1, default=off: no 243 build reads this directory
+    PROVENANCE.md       where the cache came from, how to regenerate
+    configs/            server records and *.spawn (Hans in Lumbridge today)
+    names/stat.pack     the skill table, a server-only name table
+    engine_ids.ini      which OS1 records the engine's built-in ids mean
+    scripts/            RuneScript against OS1's names; scripts/build is sscompile's output
+```
+
+Nothing of the 243 tree is part of the OS1 world. Two things are shared on
+purpose, and the revconfig names both:
+
+- **the field registers** (`fields/<type>.ini`, what a record's server keys
+  mean): `[sources] registers = ../..`. The cache's records state no server
+  key, so `[sources] server_keys = optional` lets every one take its
+  register default (and a type with a register gets an all-default
+  `[default]` record);
+- **the engine's built-in id register** (`torirs_server_ids.c`), written
+  against 243's names: `[sources] ids = ../../ported/osrs1/engine_ids.ini`
+  says, line by line, which OS1 record each engine name means
+  (`inv = inv_93`). torirspack writes it into the server cache's
+  `engine_ids` group; the server resolves its ids through it. A name it
+  does not list does not resolve, and the boot says how many.
+
+The unpack names records by id (`npc_0`, `inv_93`, `interface_182:com_6`):
+OS1 has no gameval index. The lane's scripts use those names.
+
+### Commands
+
+```sh
+# 1. the unpack (deterministic; refuses an edited tree without --force)
+python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <content>
+# 2. the revconfig (committed; regenerating it changes nothing unless its inputs did)
+python3 tools/pack_revconfig_init.py --content <content> --name osrs1 \
+    --assets assets/osrs1 --world ported/osrs1 --force
+# 3. all of it, scripts compiled, the pair built and stamp-checked:
+make -C src torirsserver-servcache-world WORLD=osrs1     # -> build/servcache/osrs1/{client,server}
+# 4. a world on the OS1 wire
+TORIRSSERVER_REV=osrs1 TORIRSSERVER_CONTENT=<content>/assets/osrs1 \
+TORIRSSERVER_CACHE=build/servcache/osrs1/client \
+TORIRSSERVER_SERVER_CACHE=build/servcache/osrs1/server src/<objdir>/torirsserver
+```
+
+The revconfig's `base = cache.osrs1` is a name, not a path: the make target
+passes `--base $(REPO_ROOT)/cache.osrs1` to torirspack. The unpack's map
+loc squares are XTEA-keyed: `[sources] keys` names `assets/osrs1/xteas.json`,
+the client output is packed with it (an all-zero key is no key: those
+squares are written plain) and carries a copy beside its files, where the
+server's REBUILD reads it.
+
+The server cache's input manifest spells a file under the tree but outside
+`assets/osrs1` through `..` (the manifest's `root` line), so a package that
+stages the tree as it is boots fresh wherever it is unpacked.
+
+### Gates
+
+- **The unpack is the cache.** `content_assets.py --check` verifies the
+  files against `assets.manifest`.
+- **The client output is cache.osrs1.** `cachecmp.py cache.osrs1
+  build/servcache/osrs1/client`: every group must decode to the same bytes.
+  The XTEA-keyed squares need their keys to be compared. Byte-exact
+  containers and reference tables come from cachepack's exact-packing work.
+- **The world boots and takes a login.** `make -C src test-os1-torirsserver`
+  with `OS1_E2E_LOGOUT_COM=182:6` and the three variables of step 4: login
+  reply 2, REBUILD at Lumbridge, a walk that arrives, and OS1's logout
+  button answered with LOGOUT.
+- **The 243 output does not move.** `make -C src test-pack-revconfig-init`.
 
 ## Server records: one record, two sections
 
