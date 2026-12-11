@@ -12,6 +12,7 @@
 #include "dat2disk.h"
 #include "reference_table.h"
 #include "rscache_packbuild.h"
+#include "rscache_serverpack.h"
 
 #include <assert.h>
 #include <ctype.h>
