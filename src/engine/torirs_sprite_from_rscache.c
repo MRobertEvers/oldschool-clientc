@@ -446,10 +446,11 @@ ToriRS_SpriteFromDat2Archive(
     }
     assert(archive);
 
-    pack = RSCache_Dat2SpritePackNewDecode(
+    pack = RSCache_Dat2SpritePackNewDecodeProfile(
+        profile,
         (const unsigned char*)archive->data,
         archive->data_size,
-        RSCACHE_SPRITELOAD_FLAG_NORMALIZE | RSCache_Dat2SpriteFlags(profile));
+        RSCACHE_SPRITELOAD_FLAG_NORMALIZE);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !pack || pack->count <= 0 )
     {

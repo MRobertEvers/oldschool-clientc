@@ -6,6 +6,8 @@
 // clang-format off
 #include "parts/parts_unity.inc"
 #include "sound/sound_unity.inc"
+#include "gfx/gfx_unity.inc"
+#include "anim/anim_unity.inc"
 #include "music/music_unity.inc"
 #include "model/model_unity.inc"
 #include "seq/seq_unity.inc"

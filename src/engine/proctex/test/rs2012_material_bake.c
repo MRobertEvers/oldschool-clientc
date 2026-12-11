@@ -825,7 +825,7 @@ static int
 load_texture_programs(
     struct RSCache_Dat2Disk* disk,
     int textures_table,
-    uint32_t flags)
+    const struct RSCache* profile)
 {
     struct RSCache_Dat2DiskArchive* reference_archive =
         RSCache_Dat2DiskArchiveNewReferenceTableLoad(disk, textures_table);
@@ -848,8 +848,8 @@ load_texture_programs(
             ok = 0;
             break;
         }
-        struct RSCache_Dat2ProcTexture* program = RSCache_Dat2ProcTextureNewDecode(
-            archive->data, archive->data_size, id, flags);
+        struct RSCache_Dat2ProcTexture* program = RSCache_Dat2ProcTextureNewDecodeProfile(
+            profile, archive->data, archive->data_size, id);
         if( !program )
         {
             fprintf(stderr, "rs2012_material_bake: texture program %d cannot decode\n", id);
@@ -878,13 +878,13 @@ static struct RSCache_Dat2MaterialTable*
 load_material_table(
     struct RSCache_Dat2Disk* disk,
     int materials_table,
-    uint32_t flags)
+    const struct RSCache* profile)
 {
     struct RSCache_Dat2DiskArchive* archive =
         RSCache_Dat2DiskArchiveNewLoad(disk, materials_table, 0);
     if( !archive ) return NULL;
     struct RSCache_Dat2MaterialTable* table =
-        RSCache_Dat2MaterialTableNewDecode(archive->data, archive->data_size, flags);
+        RSCache_Dat2MaterialTableNewDecodeProfile(profile, archive->data, archive->data_size);
     if( !table || table->_consumed != archive->data_size )
     {
         fprintf(stderr, "rs2012_material_bake: material table decode is incomplete\n");
@@ -3252,15 +3252,14 @@ main(int argc, char** argv)
     struct model_output* model_outputs = NULL;
     struct text_output config_outputs[4] = {{0}};
     struct RSCache_Dat2MaterialTable* materials = NULL;
-    uint32_t flags = RSCache_Dat2ProcTextureFlags(&profile);
     int ok = load_material_ledger(ledger_path) && parse_model_pack(model_pack_path, &models);
     if( ok ) list_sort(&models);
     if( ok ) ok = collect_model_materials(disk, model_table, &models);
     if( ok ) ok = collect_config_retextures(to_tree);
     if( ok ) ok = allocate_material_mappings();
     if( ok ) ok = validate_destination_sprite_ids(to_tree);
-    if( ok ) ok = load_texture_programs(disk, texture_table, flags);
-    if( ok ) materials = load_material_table(disk, material_table_id, flags);
+    if( ok ) ok = load_texture_programs(disk, texture_table, &profile);
+    if( ok ) materials = load_material_table(disk, material_table_id, &profile);
     if( ok && !materials ) ok = 0;
 
     int baked_count = 0, dependency_count = 0, sprite_dependency_count = 0;

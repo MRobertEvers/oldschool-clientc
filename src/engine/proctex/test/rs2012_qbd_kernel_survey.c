@@ -628,15 +628,14 @@ main(int argc, char** argv)
         return 1;
     }
 
-    uint32_t flags = RSCache_Dat2ProcTextureFlags(&profile);
     struct RSCache_Dat2MaterialTable* materials = NULL;
     {
         struct RSCache_Dat2DiskArchive* archive =
             RSCache_Dat2DiskArchiveNewLoad(disk, material_table_id, 0);
         if( archive )
         {
-            materials = RSCache_Dat2MaterialTableNewDecode(
-                archive->data, archive->data_size, flags);
+            materials = RSCache_Dat2MaterialTableNewDecodeProfile(
+                &profile, archive->data, archive->data_size);
             RSCache_Dat2DiskArchiveFree(archive);
         }
     }

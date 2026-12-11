@@ -57,8 +57,8 @@ RSCache_ProfileDat2Rs727(void)
 
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool,
      * none of which moved between the two revisions. */
-    cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
+    /* Every layout of this revision is a slot of its revision table
+     * (RSCACHE_REV_RS727), not a codec pin. */
 
     /* The npc (build 669) and obj (build 670) streams new at this branch, and
      * the loc, seq and BigSmart bas ones, are the revision table's slots

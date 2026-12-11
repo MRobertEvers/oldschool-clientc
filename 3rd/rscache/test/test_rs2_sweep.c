@@ -583,8 +583,8 @@ dump_materials(const char* root, int want_id)
         RSCache_Dat2DiskFree(disk);
         return 1;
     }
-    struct RSCache_Dat2MaterialTable* table = RSCache_Dat2MaterialTableNewDecode(
-        archive->data, archive->data_size, RSCache_Dat2ProcTextureFlags(&profile));
+    struct RSCache_Dat2MaterialTable* table = RSCache_Dat2MaterialTableNewDecodeProfile(
+        &profile, archive->data, archive->data_size);
     RSCache_Dat2DiskArchiveFree(archive);
     if( !table )
     {

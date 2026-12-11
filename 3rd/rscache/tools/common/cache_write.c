@@ -585,8 +585,8 @@ tool_port_commit_dat2(
         if( !tool_dat2_archive_bytes(src, src_table, src_id, &bytes) )
             continue;
         int same =
-            RSCache_Dat2FramemapCodecVersion(&src->profile) ==
-            RSCache_Dat2FramemapCodecVersion(&dst->profile);
+            RSCache_ProfileRev(&src->profile)->anim.framemap ==
+            RSCache_ProfileRev(&dst->profile)->anim.framemap;
         if( same )
         {
             RSCache_Dat2EditPutArchive(edit, skel_table, dst_id, bytes.data, (uint32_t)bytes.size);
@@ -598,11 +598,10 @@ tool_port_commit_dat2(
             if( fm )
             {
                 fm->id = dst_id;
-                int dst_codec = RSCache_Dat2FramemapCodecVersion(&dst->profile);
-                uint32_t bound = RSCache_Dat2FramemapEncodeBoundCodec(fm, dst_codec);
+                uint32_t bound = RSCache_Dat2FramemapEncodeBoundProfile(&dst->profile, fm);
                 uint8_t* enc = malloc(bound);
                 assert(enc);
-                uint32_t n = RSCache_Dat2FramemapEncodeCodec(fm, dst_codec, enc, bound);
+                uint32_t n = RSCache_Dat2FramemapEncodeProfile(&dst->profile, fm, enc, bound);
                 if( n )
                     RSCache_Dat2EditPutArchive(edit, skel_table, dst_id, enc, n);
                 else
@@ -638,8 +637,8 @@ tool_port_commit_dat2(
         }
 
         int same_frame_codec =
-            RSCache_Dat2FrameCodecVersion(&src->profile) ==
-            RSCache_Dat2FrameCodecVersion(&dst->profile);
+            RSCache_ProfileRev(&src->profile)->anim.frame ==
+            RSCache_ProfileRev(&dst->profile)->anim.frame;
 
         for( int f = 0; f < files->file_count; f++ )
         {
@@ -668,7 +667,7 @@ tool_port_commit_dat2(
                 uint8_t* copy = malloc((size_t)files->file_sizes[f]);
                 assert(copy);
                 memcpy(copy, files->files[f], (size_t)files->file_sizes[f]);
-                int off = (RSCache_Dat2FrameCodecVersion(&src->profile) == RSCACHE_CODEC_FRAME_V2)
+                int off = (RSCache_ProfileRev(&src->profile)->anim.frame == &RSCACHE_FRAME_V2)
                               ? 1
                               : 0;
                 if( files->file_sizes[f] >= off + 2 )
@@ -691,13 +690,13 @@ tool_port_commit_dat2(
                     frame->framemap_id = new_fm;
                     if( fm )
                         fm->id = new_fm;
-                    uint32_t bound = RSCache_Dat2FrameEncodeBoundCodec(
-                        frame, RSCache_Dat2FrameCodecVersion(&dst->profile));
+                    uint32_t bound =
+                        RSCache_Dat2FrameEncodeBoundProfile(&dst->profile, frame);
                     uint8_t* enc = malloc(bound);
                     assert(enc);
-                    uint32_t n = RSCache_Dat2FrameEncodeCodec(
+                    uint32_t n = RSCache_Dat2FrameEncodeProfile(
+                        &dst->profile,
                         frame,
-                        RSCache_Dat2FrameCodecVersion(&dst->profile),
                         fm,
                         enc,
                         bound);

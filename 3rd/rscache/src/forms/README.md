@@ -88,6 +88,12 @@ Areas: `sound`, `music`, `model`, `seq` (sequences, bas), `obj`, `npc`, `loc`,
 `misc` (everything else: sprites, fonts, textures, frames, framemaps, animaya,
 skeletal bases, components, maps, spotanim, flo, idk, enum/struct/param/db/
 var/inv, healthbar/hitsplat, mapelement, worldmap, soundscape, defaults).
+`gfx` (textures, procedural textures and material tables, sprite packs, font
+metrics) and `anim` (frames, framemaps) are split out of `misc`: their slots
+are `struct RSCache_GfxSlots gfx` / `struct RSCache_AnimSlots anim` in
+`struct RSCache_Rev`. Animaya, skeletal bases and the dat1 pix/frame readers
+have one layout for every revision and no profile-taking API, so they have no
+slot (src/revisions/slots/slots_anim.h, slots_gfx.h say why).
 
 Frame-owned, do NOT edit: `src/rscache_rev.*`, `include/rscache_revs.h`,
 `include/rscache.h`, `rscache_unity.c`, `src/forms/forms_unity.inc`,

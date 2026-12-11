@@ -8,17 +8,14 @@
  * Dat2 fonts-table metrics blob. Glyph bitmaps live in the sprites table at
  * the same archive id; this is only the per-codepoint advance table and ascent.
  *
- * Wire formats. Pin via cache->codec[RSCACHE_TYPE_FONT], or leave AUTO and let
- * RSCache_Dat2FontMetricsCodecVersion derive from the profile:
+ * Layouts are canonical forms (src/forms/gfx/gfx_forms.h); a cache's revision
+ * table names its form (`rev->gfx.font_metrics`):
  *
- *   V1 — OldSchool: 257 bytes. advance[0..255], ascent at 256.
- *   V2 — RS2 dat2 (634, 643): 263 bytes. 2 reserved bytes (0 in every observed
- *        group), advance at 2..257, ascent at 258, then 4 trailing
- *        vertical-metric bytes the client uses and we do not.
+ *   font_metrics_v1 — OldSchool: 257 bytes. advance[0..255], ascent at 256.
+ *   font_metrics_v2 — RS2 dat2 (634, 643): 263 bytes. 2 reserved bytes (0 in
+ *        every observed group), advance at 2..257, ascent at 258, then 4
+ *        trailing vertical-metric bytes the client uses and we do not.
  */
-#define RSCACHE_CODEC_FONT_METRICS_V1 1
-#define RSCACHE_CODEC_FONT_METRICS_V2 2
-
 #define RSCACHE_DAT2_FONT_METRICS_V1_SIZE 257
 #define RSCACHE_DAT2_FONT_METRICS_V2_SIZE 263
 
@@ -29,23 +26,20 @@ struct RSCache_Dat2FontMetrics
 };
 
 struct RSCache;
-
-/** Which font-metrics codec this cache needs. */
-int
-RSCache_Dat2FontMetricsCodecVersion(const struct RSCache* cache);
+struct RSCache_FontMetricsForm;
 
 /**
- * Decode with an explicit codec version.
- * Returns false when the blob is too short for that codec (expected miss).
+ * Decode with a named form (&RSCACHE_FONT_METRICS_V1 / _V2).
+ * Returns false when the blob is too short for that form (expected miss).
  */
 bool
-RSCache_Dat2FontMetricsDecodeCodec(
+RSCache_Dat2FontMetricsDecodeForm(
+    const struct RSCache_FontMetricsForm* form,
     const uint8_t* data,
     int data_size,
-    int codec_version,
     struct RSCache_Dat2FontMetrics* out);
 
-/** Decode using the codec the profile selects. */
+/** Decode with the form the profile's revision table names. */
 bool
 RSCache_Dat2FontMetricsDecodeProfile(
     const struct RSCache* cache,

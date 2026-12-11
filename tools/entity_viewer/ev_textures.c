@@ -265,7 +265,7 @@ dep_queue(int* list, int* count, int capacity, int value)
 }
 
 static struct RSCache_Dat2ProcTexture*
-proc_program_load(struct EV_ProcCtx* ctx, int id, int flags)
+proc_program_load(struct EV_ProcCtx* ctx, int id)
 {
     struct RSCache_Dat2DiskArchive* archive;
     struct RSCache_Dat2ProcTexture* program;
@@ -279,7 +279,8 @@ proc_program_load(struct EV_ProcCtx* ctx, int id, int flags)
     if( !archive )
         return NULL;
 
-    program = RSCache_Dat2ProcTextureNewDecode(archive->data, archive->data_size, id, flags);
+    program = RSCache_Dat2ProcTextureNewDecodeProfile(
+        &ctx->cache->profile, archive->data, archive->data_size, id);
     RSCache_Dat2DiskArchiveFree(archive);
     ctx->programs[id] = program;
     return program;
@@ -295,7 +296,7 @@ proc_program_load(struct EV_ProcCtx* ctx, int id, int flags)
  * texture_source reference is naturally bounded.
  */
 static int32_t*
-proc_bake(struct EV_ProcCtx* ctx, int texture_id, int flags, bool* out_opaque)
+proc_bake(struct EV_ProcCtx* ctx, int texture_id, bool* out_opaque)
 {
     int dep_textures[EV_TEX_DEP_MAX];
     int dep_texture_count = 0;
@@ -307,13 +308,13 @@ proc_bake(struct EV_ProcCtx* ctx, int texture_id, int flags, bool* out_opaque)
     int unsupported = 0;
     bool transparent = false;
 
-    if( !proc_program_load(ctx, texture_id, flags) )
+    if( !proc_program_load(ctx, texture_id) )
         return NULL;
 
     dep_queue(dep_textures, &dep_texture_count, EV_TEX_DEP_MAX, texture_id);
     for( int cursor = 0; cursor < dep_texture_count; cursor++ )
     {
-        struct RSCache_Dat2ProcTexture* dep = proc_program_load(ctx, dep_textures[cursor], flags);
+        struct RSCache_Dat2ProcTexture* dep = proc_program_load(ctx, dep_textures[cursor]);
         if( !dep )
             continue;
         for( int i = 0; i < dep->texture_dependency_count; i++ )
@@ -555,7 +556,6 @@ load_procedural(
     const struct RSCache_Dat2MaterialTable* materials)
 {
     struct EV_ProcCtx ctx;
-    int flags = RSCache_Dat2ProcTextureFlags(&cache->profile);
     int* ids = NULL;
     int id_count = 0;
 
@@ -580,7 +580,7 @@ load_procedural(
     for( int i = 0; i < id_count; i++ )
     {
         bool opaque = true;
-        int32_t* texels = proc_bake(&ctx, ids[i], flags, &opaque);
+        int32_t* texels = proc_bake(&ctx, ids[i], &opaque);
         if( texels )
         {
             const struct RSCache_Dat2Material* mat =
@@ -742,9 +742,8 @@ ev_textures_load(struct Tool_Dat2Cache* cache, struct EV_TextureSet* out)
             materials_table >= 0 ? archive_load(cache, materials_table, 0) : NULL;
         if( archive )
         {
-            materials = RSCache_Dat2MaterialTableNewDecode(
-                archive->data, archive->data_size,
-                RSCache_Dat2ProcTextureFlags(&cache->profile));
+            materials = RSCache_Dat2MaterialTableNewDecodeProfile(
+                &cache->profile, archive->data, archive->data_size);
             RSCache_Dat2DiskArchiveFree(archive);
         }
         /* The reference gates on the table decoding, not merely existing. */

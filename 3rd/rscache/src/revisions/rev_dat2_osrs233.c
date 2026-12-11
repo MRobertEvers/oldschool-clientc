@@ -4,7 +4,7 @@
  * OSRS revision 233.
  *
  * Format-identical to 230 for every datatype this library decodes. Texture
- * codec V2 is selected by RSCache_Dat2TextureCodecVersion at revision >= 233;
+ * form texture_v2 is named by the revision table from 233 on;
  * map locs are still XTEA-encrypted (gate is OldSchool >= 237). Declared
  * separately so `revision=233` resolves to a real profile.
  */
