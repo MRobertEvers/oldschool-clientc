@@ -109,7 +109,7 @@ and is read by nothing: **do not read a wave order into its keys** (`AV_INVENTOR
 
 Interfaces (`sources/cache_interfaces.txt`, record line): 626 `colosseum_intermission`
 (`:375`) and 865 `colosseum_intermission_2` (`:1298`), the choice between waves, drawn by
-clientscripts 4931-4965 from `varb9788_colosseum_selected_modifier`, `varc1194` (selected
+clientscripts 4931-4965 from `varbit_colosseum_selected_modifier`, `varc1194` (selected
 card) and `varc1196` (tab), with invs `colosseum_rewards_future`/`_previous` (4 slots each)
 as the reward preview; 866 `colosseum_reward` "Wave Complete!" (`:1803`, clientscript 4956
 at `:3684`); 246 `colosseum_reward_chest` (`:3`) and 864 `colosseum_reward_chest_2`
@@ -117,13 +117,13 @@ at `:3684`); 246 `colosseum_reward_chest` (`:3`) and 864 `colosseum_reward_chest
 867 `colosseum_scoreboard` (`:2247`, hooks only); 592 `dizanas_quiver` (`:198`).
 
 Vars (`sources/cache_vars.txt`, line). **Read by a clientscript, so the server must set
-them for the client to draw right:** `varp4130_colosseum_glory` (`:17`, tiers by 4922),
-`varp4132_colosseum_current_glory` (`:30`), `varp4134_colosseum_wave_damage_taken` (`:43`),
-`varp4136_colosseum_last_wave_duration` (`:56`), `varp4137_colosseum_total_duration`
+them for the client to draw right:** `varp_colosseum_glory` (`:17`, tiers by 4922),
+`varp_colosseum_current_glory` (`:30`), `varp_colosseum_wave_damage_taken` (`:43`),
+`varp_colosseum_last_wave_duration` (`:56`), `varp_colosseum_total_duration`
 (`:65`), `varb9788` (`:112`), the ten modifier rank varbits `varb4588`, `9790`-`9799`,
 `10681` (`:98-:173`, `:313`; Bees! reads the one named *toxicity*), `varb9800
 _colosseum_sol_grapple_pending` (`:180`, read by `wear_updateslot_546`),
-`varb9801_colosseum_doom_stacks_client` (`:187`, the buff bar). **Read by nothing in
+`varbit_colosseum_doom_stacks_client` (`:187`, the buff bar). **Read by nothing in
 the cache (server state, names are not purposes):** `varp4131` total waves completed
 (`:26`), `4133` wave start time (`:39`), `4135` last modifier glory (`:52`), `4138`
 rewards_1 (`:71`), `4139` killtime (`:75`), `varb9802` loot opened, `9804` Gloria met,
@@ -232,7 +232,7 @@ The rows go into the unit table named in brackets.
 **3.1 Entry and fee** [`colosseum_entry_and_minimus`]. Requirement: Children of the Sun
 (`W:Fortis_Colosseum:21`, D; the quest is `quests/quest_childrenofthesun/`). Minimus
 "must be spoken to at least once before entering the arena" (`W:Minimus:21`, D; the
-cache's `varb9807_colosseum_master_intro` is the likely carrier, unsourced). No source
+cache's `varbit_colosseum_master_intro` is the likely carrier, unsourced). No source
 states an **entry fee**; none is built (M35). DMM worlds refuse a skulled player
 (`N:Permanent_Deadman_World_345_Improvements:51`): not in scope for our worlds, recorded
 so nobody adds it to normal worlds. The path is outside entrance 50749 -> lobby ->

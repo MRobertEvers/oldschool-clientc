@@ -32,7 +32,7 @@ Fixed: two attack rolls ignored the scaling. Olm's autos and the Ice demon rolle
 
 Open: **Challenge Mode cannot be started.** The party board records it
 (`cox_party_reg_challenge`, varbit 6385) but nothing copies it to the raid's
-`%varp7493_cox_challenge_mode`; the CM layout and rooms come with it.
+`%varp_torirs_cox_challenge_mode`; the CM layout and rooms come with it.
 
 ## Failure damage
 

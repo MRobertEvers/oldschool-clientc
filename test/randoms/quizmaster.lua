@@ -5,7 +5,7 @@
 --   the host's three pages -> one wrong answer, then four right in a row -> "Mystery Box" -> home -> the box
 --   opened.
 --
--- The odd one is read off the server's quiz state (varp9501_macro_quiz_state: the odd button + 1, times 8).
+-- The odd one is read off the server's quiz state (varp_torirs_macro_quiz_state: the odd button + 1, times 8).
 --
 --   TORIRSSERVER_SCRIPTS=<pack> TORIRSSERVER_PACK_DIR=<servpack> \
 --   ./src/build_opt/torirsserver --scriptrun test/randoms/quizmaster.lua --bots 1 \
@@ -84,7 +84,7 @@ return {
             "back where the invitation found the player: " .. tostring(home and (home.x .. "," .. home.z)))
         t.check("prize.line", t.msg.expect("Your reward is: <col=ff0000>1</col> x <col=ff0000>Mystery box</col>.") == "ok", "the reward line")
         t.expect("prize.box", t.inv.expect_has("macro_quiz_mystery_box", 1))
-        t.check("macro_last", select(2, t.var.server("varb10056_macro_last")) == 3, "macro_last = 3")
+        t.check("macro_last", select(2, t.var.server("varbit_macro_last")) == 3, "macro_last = 3")
 
         t.ticklog.mark("box")
         t.exec("box.open", t.player.inv_op, "macro_quiz_mystery_box", 1)

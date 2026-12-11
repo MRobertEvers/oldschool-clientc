@@ -121,20 +121,20 @@ return {
         -- Display number, plaque and tile, Button and tile, progress varbit,
         -- and the panel title every open sends (RSProx 4340).
         local DISPLAYS = {
-            { key = "lizard", n = 4, plaque = "vm_plaque_lizard", at = { 1743, 4978 }, button = "vm_button_lizard", bat = { 1741, 4978 }, var = "varb3675_vm_nathis_lizard_display", model = "vm_nathis_lizard", mid = 25557, spin = 5, title = "The Giant Lizard (Lacertilia Giganteus)" },
-            { key = "tortoise", n = 3, plaque = "vm_plaque_battle_tortoise", at = { 1753, 4978 }, button = "vm_button_battle_tortoise", bat = { 1751, 4978 }, var = "varb3680_vm_nathis_tortoise_display", model = "vm_nathis_battle_tortoise", mid = 25547, spin = 5, title = "The Giant Tortoise (Testudines Giganteus)" },
-            { key = "dragon", n = 1, plaque = "vm_plaque_dragon", at = { 1768, 4978 }, button = "vm_button_dragon", bat = { 1766, 4978 }, var = "varb3672_vm_nathis_dragon_display", model = "vm_nathis_dragon_01", mid = 25551, spin = 0, title = "The Dragon (Draconis Rex)" },
-            { key = "wyvern", n = 2, plaque = "vm_plaque_wyvern", at = { 1778, 4978 }, button = "vm_button_wyvern", bat = { 1776, 4978 }, var = "varb3681_vm_nathis_wyvern_display", model = "vm_nathis_wyvern", mid = 25565, spin = 5, title = "The Wyvern (Draconis Ossis)" },
-            { key = "snail", n = 14, plaque = "vm_plaque_snail", at = { 1776, 4963 }, button = "vm_button_snail", bat = { 1775, 4963 }, var = "varb3674_vm_nathis_snail_display", model = "vm_nathis_snail", mid = 25562, spin = 5, title = "The Giant Snail (Achatina Acidia Giganteus)" },
-            { key = "snake", n = 13, plaque = "vm_plaque_snake", at = { 1783, 4963 }, button = "vm_button_snake", bat = { 1782, 4963 }, var = "varb3677_vm_nathis_snake_display", model = "vm_nathis_snake", mid = 25563, spin = 5, title = "The Snake (Serpentes Fellis)" },
-            { key = "monkey", n = 11, plaque = "vm_plaque_monkey", at = { 1774, 4957 }, button = "vm_button_monkey", bat = { 1775, 4957 }, var = "varb3676_vm_nathis_monkey_display", model = "vm_nathis_monkey", mid = 25559, spin = 5, title = "The Monkey (Simiiformes Karamjan)" },
-            { key = "seaslug", n = 12, plaque = "vm_plaque_seaslug", at = { 1781, 4957 }, button = "vm_button_seaslug", bat = { 1782, 4957 }, var = "varb3682_vm_nathis_seaslug_display", model = "vm_nathis_seaslugs_1", mid = 25561, spin = 0, title = "The Sea Slug (Opisthobranchia Alucinor)" },
-            { key = "terrorbird", n = 9, plaque = "vm_plaque_terrorbird", at = { 1755, 4940 }, button = "vm_button_terrorbird", bat = { 1755, 4939 }, var = "varb3683_vm_nathis_terrorbird_display", model = "vm_nathis_terrorbird", mid = 25564, spin = 5, title = "The Terrorbird (Aves Terror)" },
-            { key = "kalphite", n = 10, plaque = "vm_plaque_kalphite_queen", at = { 1762, 4938 }, button = "vm_button_kalphite_queen", bat = { 1762, 4939 }, var = "varb3684_vm_nathis_kalphite_display", model = "vm_nathis_kalphite_queen", mid = 25554, spin = 5, title = "The Kalphite Queen (Kalphiscarabeinae Pasha)" },
-            { key = "camel", n = 6, plaque = "vm_plaque_camel", at = { 1737, 4963 }, button = "vm_button_camel", bat = { 1736, 4963 }, var = "varb3679_vm_nathis_camel_display", model = "vm_nathis_camel", mid = 25548, spin = 5, title = "The Camel (Camelus Bactrian)" },
-            { key = "leech", n = 5, plaque = "vm_plaque_leech", at = { 1744, 4963 }, button = "vm_button_leech", bat = { 1743, 4963 }, var = "varb3685_vm_nathis_leech_display", model = "vm_nathis_leech", mid = 25555, spin = 5, title = "The Giant Leech (Hirudinea Acidia)" },
-            { key = "mole", n = 7, plaque = "vm_plaque_mole", at = { 1735, 4957 }, button = "vm_button_mole", bat = { 1736, 4957 }, var = "varb3678_vm_nathis_mole_display", model = "vm_nathis_mole", mid = 25558, spin = 5, title = "The Giant Mole (Talpidae Wysonian)" },
-            { key = "penguin", n = 8, plaque = "vm_plaque_penguine", at = { 1742, 4957 }, button = "vm_button_penguine", bat = { 1743, 4957 }, var = "varb3673_vm_nathis_penguin_display", model = "vm_nathis_penguine", mid = 25560, spin = 5, title = "The Penguin (Spheniscidae Callidus)" },
+            { key = "lizard", n = 4, plaque = "vm_plaque_lizard", at = { 1743, 4978 }, button = "vm_button_lizard", bat = { 1741, 4978 }, var = "varbit_vm_nathis_lizard_display", model = "vm_nathis_lizard", mid = 25557, spin = 5, title = "The Giant Lizard (Lacertilia Giganteus)" },
+            { key = "tortoise", n = 3, plaque = "vm_plaque_battle_tortoise", at = { 1753, 4978 }, button = "vm_button_battle_tortoise", bat = { 1751, 4978 }, var = "varbit_vm_nathis_tortoise_display", model = "vm_nathis_battle_tortoise", mid = 25547, spin = 5, title = "The Giant Tortoise (Testudines Giganteus)" },
+            { key = "dragon", n = 1, plaque = "vm_plaque_dragon", at = { 1768, 4978 }, button = "vm_button_dragon", bat = { 1766, 4978 }, var = "varbit_vm_nathis_dragon_display", model = "vm_nathis_dragon_01", mid = 25551, spin = 0, title = "The Dragon (Draconis Rex)" },
+            { key = "wyvern", n = 2, plaque = "vm_plaque_wyvern", at = { 1778, 4978 }, button = "vm_button_wyvern", bat = { 1776, 4978 }, var = "varbit_vm_nathis_wyvern_display", model = "vm_nathis_wyvern", mid = 25565, spin = 5, title = "The Wyvern (Draconis Ossis)" },
+            { key = "snail", n = 14, plaque = "vm_plaque_snail", at = { 1776, 4963 }, button = "vm_button_snail", bat = { 1775, 4963 }, var = "varbit_vm_nathis_snail_display", model = "vm_nathis_snail", mid = 25562, spin = 5, title = "The Giant Snail (Achatina Acidia Giganteus)" },
+            { key = "snake", n = 13, plaque = "vm_plaque_snake", at = { 1783, 4963 }, button = "vm_button_snake", bat = { 1782, 4963 }, var = "varbit_vm_nathis_snake_display", model = "vm_nathis_snake", mid = 25563, spin = 5, title = "The Snake (Serpentes Fellis)" },
+            { key = "monkey", n = 11, plaque = "vm_plaque_monkey", at = { 1774, 4957 }, button = "vm_button_monkey", bat = { 1775, 4957 }, var = "varbit_vm_nathis_monkey_display", model = "vm_nathis_monkey", mid = 25559, spin = 5, title = "The Monkey (Simiiformes Karamjan)" },
+            { key = "seaslug", n = 12, plaque = "vm_plaque_seaslug", at = { 1781, 4957 }, button = "vm_button_seaslug", bat = { 1782, 4957 }, var = "varbit_vm_nathis_seaslug_display", model = "vm_nathis_seaslugs_1", mid = 25561, spin = 0, title = "The Sea Slug (Opisthobranchia Alucinor)" },
+            { key = "terrorbird", n = 9, plaque = "vm_plaque_terrorbird", at = { 1755, 4940 }, button = "vm_button_terrorbird", bat = { 1755, 4939 }, var = "varbit_vm_nathis_terrorbird_display", model = "vm_nathis_terrorbird", mid = 25564, spin = 5, title = "The Terrorbird (Aves Terror)" },
+            { key = "kalphite", n = 10, plaque = "vm_plaque_kalphite_queen", at = { 1762, 4938 }, button = "vm_button_kalphite_queen", bat = { 1762, 4939 }, var = "varbit_vm_nathis_kalphite_display", model = "vm_nathis_kalphite_queen", mid = 25554, spin = 5, title = "The Kalphite Queen (Kalphiscarabeinae Pasha)" },
+            { key = "camel", n = 6, plaque = "vm_plaque_camel", at = { 1737, 4963 }, button = "vm_button_camel", bat = { 1736, 4963 }, var = "varbit_vm_nathis_camel_display", model = "vm_nathis_camel", mid = 25548, spin = 5, title = "The Camel (Camelus Bactrian)" },
+            { key = "leech", n = 5, plaque = "vm_plaque_leech", at = { 1744, 4963 }, button = "vm_button_leech", bat = { 1743, 4963 }, var = "varbit_vm_nathis_leech_display", model = "vm_nathis_leech", mid = 25555, spin = 5, title = "The Giant Leech (Hirudinea Acidia)" },
+            { key = "mole", n = 7, plaque = "vm_plaque_mole", at = { 1735, 4957 }, button = "vm_button_mole", bat = { 1736, 4957 }, var = "varbit_vm_nathis_mole_display", model = "vm_nathis_mole", mid = 25558, spin = 5, title = "The Giant Mole (Talpidae Wysonian)" },
+            { key = "penguin", n = 8, plaque = "vm_plaque_penguine", at = { 1742, 4957 }, button = "vm_button_penguine", bat = { 1743, 4957 }, var = "varbit_vm_nathis_penguin_display", model = "vm_nathis_penguine", mid = 25560, spin = 5, title = "The Penguin (Spheniscidae Callidus)" },
         }
         local function c(name)
             return IFACE .. ":" .. name
@@ -267,7 +267,7 @@ return {
                 end
             end
             done = done + 1
-            t.expect(step .. ".kudos", t.var.await_server("varb3637_vm_kudos", 2 * done, 5))
+            t.expect(step .. ".kudos", t.var.await_server("varbit_vm_kudos", 2 * done, 5))
             t.expect(step .. ".kudos_message", t.msg.expect("You have earned Kudos with the Museum!"))
             -- The last page closes on "Bonza": no reveal panel (4340 [479]).
             t.ticks(2)
@@ -310,8 +310,8 @@ return {
         decline[#decline + 1] = "player:No thanks. I'm too busy."
         decline[#decline + 1] = "npc:Fair dinkum mate. I'm sure I'll get someone else to help me."
         talk_orlando("orlando-decline", decline)
-        t.check("orlando-decline.not_agreed", server("varb3671_vm_nathis_agreed") == 0,
-            "varb3671_vm_nathis_agreed = " .. tostring(server("varb3671_vm_nathis_agreed")) .. " (want 0)")
+        t.check("orlando-decline.not_agreed", server("varbit_vm_nathis_agreed") == 0,
+            "varbit_vm_nathis_agreed = " .. tostring(server("varbit_vm_nathis_agreed")) .. " (want 0)")
 
         local accept = {}
         for i = 1, #intro do accept[i] = intro[i] end
@@ -321,7 +321,7 @@ return {
         accept[#accept + 1] = "npc:Take a gander at each case and I'll look over your shoulder to give some advice."
         accept[#accept + 1] = "player:Will do."
         talk_orlando("orlando-accept", accept)
-        t.expect("orlando-accept.agreed", t.var.await_server("varb3671_vm_nathis_agreed", 1, 5))
+        t.expect("orlando-accept.agreed", t.var.await_server("varbit_vm_nathis_agreed", 1, 5))
 
         talk_orlando("orlando-none-yet", {
             "npc:G'day there, mate. How're the display cases coming along?",
@@ -339,14 +339,14 @@ return {
             "player:Righty ho! I'll get back and finish the rest.",
             "npc:Good luck!",
         })
-        t.check("orlando-progress.no_reward", server("varb3688_vm_nathis_reward_given") == 0,
-            "reward_given = " .. tostring(server("varb3688_vm_nathis_reward_given")) .. " mid-quiz (want 0)")
+        t.check("orlando-progress.no_reward", server("varbit_vm_nathis_reward_given") == 0,
+            "reward_given = " .. tostring(server("varbit_vm_nathis_reward_given")) .. " mid-quiz (want 0)")
 
         for i = 2, #DISPLAYS do
             play_display(DISPLAYS[i])
         end
-        t.check("all.no_reward_yet", server("varb3688_vm_nathis_reward_given") == 0,
-            "reward_given = " .. tostring(server("varb3688_vm_nathis_reward_given"))
+        t.check("all.no_reward_yet", server("varbit_vm_nathis_reward_given") == 0,
+            "reward_given = " .. tostring(server("varbit_vm_nathis_reward_given"))
                 .. " after the last display (want 0: Orlando pays it in conversation)")
 
         -- A finished plaque opens nothing: its title as a game message
@@ -371,11 +371,11 @@ return {
             "npc:No worries, mate. You take care now.",
             "player:Goodbye.",
         })
-        t.expect("orlando-reward.flag", t.var.await_server("varb3688_vm_nathis_reward_given", 1, 5))
+        t.expect("orlando-reward.flag", t.var.await_server("varbit_vm_nathis_reward_given", 1, 5))
         t.expect("orlando-reward.message", t.msg.expect("You have gained 1000xp in Slayer and Hunter."))
         t.expect("orlando-reward.hunter", t.skill.expect_gain("hunter", 1000, snap))
         t.expect("orlando-reward.slayer", t.skill.expect_gain("slayer", 1000, snap))
-        t.expect("orlando-reward.kudos", t.var.await_server("varb3637_vm_kudos", 28, 5))
+        t.expect("orlando-reward.kudos", t.var.await_server("varbit_vm_kudos", 28, 5))
 
         local _, snap2 = t.skill.snapshot()
         talk_orlando("orlando-after", { "npc:Thanks for all your help, mate. Hope you enjoy the museum!" })
@@ -401,7 +401,7 @@ return {
             "npc:Though the field is growing all the time",
             "npc:A person interested in natural history is known as a naturalist.",
         })
-        t.expect("historian.spiel", t.var.await_server("varb3687_vm_nathis_got_spiel", 1, 5))
+        t.expect("historian.spiel", t.var.await_server("varbit_vm_nathis_got_spiel", 1, 5))
         t.ticks(2)
 
         -- The terrorbird lecture: the cutscene in a copy of the basement,
@@ -443,7 +443,7 @@ return {
         local _, back = t.world.tile()
         t.check("lecture.back", back ~= nil and back.x == 1757 and back.z == 4939 and back.level == 0,
             "after the lecture at " .. tile_str(back) .. " (want 1757,4939,0: 4348 [520])")
-        t.expect("lecture.unlocked", t.var.await_server("varb542_cutscene_status", 0, 5))
+        t.expect("lecture.unlocked", t.var.await_server("varbit_cutscene_status", 0, 5))
 
         -- The male teacher and his pupil (4348 [37..46]).
         t.ticklog.mark("leg.male-teacher")

@@ -40,7 +40,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb3550_slice_quest",
+            varp = "varbit_slice_quest",
             constants = { not_started = 0, urtag_done = 1, artefacts = 2, scribe = 3, oldak = 4, generals = 5, ham_rangers = 6, generals_again = 7, sergeant = 8, infiltrate = 9, finish = 10, complete = 11 },
             display = "Another Slice of H.A.M.",
             points = 1,
@@ -117,12 +117,12 @@ return {
         t.exec("brush.have", t.inv.await, "specimen_brush", 1, 5)
         -- seam1: guide 1.8-1.13 the six digs (trowel used on each artefact)
         local digs = {
-            { "dig1", "slice_artifact_hotspot_01", "slice_artifact_1_dirty", "varb3551_slice_artifact_1", 2513, 5561 },
-            { "dig2", "slice_artifact_hotspot_02", "slice_artifact_2_dirty", "varb3552_slice_artifact_2", 2512, 5559 },
-            { "dig3", "slice_artifact_hotspot_03", "slice_artifact_3_dirty", "varb3553_slice_artifact_3", 2512, 5551 },
-            { "dig4", "slice_artifact_hotspot_04", "slice_artifact_4_dirty", "varb3554_slice_artifact_4", 2512, 5548 },
-            { "dig5", "slice_artifact_hotspot_05", "slice_artifact_5_dirty", "varb3555_slice_artifact_5", 2512, 5545 },
-            { "dig6", "slice_artifact_hotspot_06", "slice_artifact_6_dirty", "varb3556_slice_artifact_6", 2512, 5540 },
+            { "dig1", "slice_artifact_hotspot_01", "slice_artifact_1_dirty", "varbit_slice_artifact_1", 2513, 5561 },
+            { "dig2", "slice_artifact_hotspot_02", "slice_artifact_2_dirty", "varbit_slice_artifact_2", 2512, 5559 },
+            { "dig3", "slice_artifact_hotspot_03", "slice_artifact_3_dirty", "varbit_slice_artifact_3", 2512, 5551 },
+            { "dig4", "slice_artifact_hotspot_04", "slice_artifact_4_dirty", "varbit_slice_artifact_4", 2512, 5548 },
+            { "dig5", "slice_artifact_hotspot_05", "slice_artifact_5_dirty", "varbit_slice_artifact_5", 2512, 5545 },
+            { "dig6", "slice_artifact_hotspot_06", "slice_artifact_6_dirty", "varbit_slice_artifact_6", 2512, 5540 },
         }
         for _, d in ipairs(digs) do
             local rw = t.player.walk_to(d[5], d[6], 30)
@@ -148,7 +148,7 @@ return {
         t.ticks(3)
         t.expect("quest.stage.scribe", t.quest.expect_stage("scribe"))
         -- ANY-OF: talkToZanikRailway showTegdakArtefacts the guide shows "Talk to Zanik." only while she is not following (AnotherSliceOfHam.java goTalkToScribe: inRailway & zanikFollowing -> leaveRailway first); Tegdak attaches her himself (slice_tegdak.rs2:67-69 ~slice_zanik_attach, slice_zanik.rs2:8-9) as in the live game: oldschool.runescape.wiki/w/Another_Slice_of_H.A.M./Quick_guide?oldid=14458352#Excavation "Zanik will automatically follow you after (if you don't have a follower already)" / "If Zanik is not following you, head back to the cave and talk to her."
-        t.check("zanik.at_dig", t.var.expect("varb3557_slice_zanik_at_dig", 0)) -- 0 = ^slice_zanik_following: she left the dig and follows
+        t.check("zanik.at_dig", t.var.expect("varbit_slice_zanik_at_dig", 0)) -- 0 = ^slice_zanik_following: she left the dig and follows
         t.exec("zanik.follows", t.npc.await_present, "slice_zanik_follower", 6, 5)
         -- guide leaveRailway: north up the tracks to the dig tunnel's own doorway (2521,5607, raw level 1)
         t.exec("walk-leaveRailway", t.player.walk_route,
@@ -198,11 +198,11 @@ return {
             { { ox + 9, oz + 53 }, { ox + 6, oz + 53 }, { ox + 6, oz + 49 }, { ox + 5, oz + 47 },
               { ox + 4, oz + 46 }, { ox + 4, oz + 44 }, { ox + 5, oz + 43 }, { ox + 7, oz + 42 }, { ox + 9, oz + 41 } },
             { level = 0 })
-        t.check("goUpLadder.noArrow", t.var.expect("varb3550_slice_quest", 6), "still on the snipers' step after the walk")
+        t.check("goUpLadder.noArrow", t.var.expect("varbit_slice_quest", 6), "still on the snipers' step after the walk")
         t.ticklog.mark("leg.tower")
         t.exec("goUpLadder", t.player.click_loc, "slice_goblin_ladder_bottom", 1)
         t.ticks(4)
-        t.check("goUpLadder.reached", t.var.expect("varb3560_slice_reached_snipers", 1))
+        t.check("goUpLadder.reached", t.var.expect("varbit_slice_reached_snipers", 1))
         t.exec("killHamMage", t.player.attack, "slice_ham_mage", 2, 30)
         local _, food_mage0 = t.inv.count("shark")
         local _, mage_detail = t.exec("killHamMage.dead", t.npc.await_dead_engaged, 300, 20, { eat = { item = "shark", below = 40 } })
@@ -302,11 +302,11 @@ return {
         local ok, w = t.ui.widget("combat_interface:special_attack")
         t.check("special.widget", ok == "ok" and w ~= nil, "special_attack widget " .. tostring(w))
         -- [4205]: already swinging, the toggle fires the special on the next swing
-        local _, energy_before = t.var.varp("varp300_sa_energy")
+        local _, energy_before = t.var.varp("varp_sa_energy")
         local rtg = t.ui.invoke(w, 0)
         local r1 = "swinging"
         t.ticks(3)
-        local _, energy_after = t.var.varp("varp300_sa_energy")
+        local _, energy_after = t.var.varp("varp_sa_energy")
         t.check("special.toggle", rtg == "ok", "invoke special_attack widget " .. tostring(w) .. " op 0 answered " .. tostring(rtg))
         -- [4205]: the special takes his prayer
         t.exec("useSpecial.chat", t.chat.play, { "npc:What's happening? That weapon is overcoming" })
@@ -314,11 +314,11 @@ return {
         t.exec("sigmund.noprayer", t.npc.await_present, "slice_sigmund_noprayer", 12, 4)
         t.player.attack("slice_sigmund_noprayer", 2, 8)
         -- [4286]: at no hitpoints he gives up instead of dying; the stage goes with his page
-        t.exec("defeatSigmund", t.var.await, "varb3550_slice_quest", 10, 400)
+        t.exec("defeatSigmund", t.var.await, "varbit_slice_quest", 10, 400)
         t.expect("quest.stage.finish", t.quest.expect_stage("finish"))
         t.exec("defeatSigmund.chat", t.chat.play, { "npc:Bah! You win again", "npc:Quick, " })
         local _, snap = t.skill.snapshot()
-        local _, qp_before = t.var.varp("varp101_qp")
+        local _, qp_before = t.var.varp("varp_qp")
         -- [4302..4353]: the untying, the train, the opening of the line
         t.exec("untieZanik", t.player.click_loc, "slice_zanik_tied_up", 1)
         t.ticks(22)
@@ -333,7 +333,7 @@ return {
         })
         t.ticks(6)
         t.quest.expect_complete()
-        local _, qp_after = t.var.varp("varp101_qp")
+        local _, qp_after = t.var.varp("varp_qp")
         t.check("reward.questpoint", (qp_after or 0) - (qp_before or 0) == 1, "quest points " .. tostring(qp_before) .. " -> " .. tostring(qp_after) .. " (scroll shows 1 Quest Point)")
         local rm = t.skill.expect_gain("mining", 3000, snap)
         t.check("reward.mining", rm == "ok", "mining +3000 xp literal: " .. tostring(rm))

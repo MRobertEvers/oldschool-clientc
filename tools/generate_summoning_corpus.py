@@ -17,12 +17,20 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 POUCHES = ROOT / "docs/summoning_port/pouches_530.json"
-PRIMARY = ROOT / "OSRS-Content/osrs-content/port/summoning_530.map"
-ROSTER_NPC = ROOT / "OSRS-Content/osrs-content/ported/scape2009_summoning/configs/summoning_roster_530.npc"
-ROSTER_OBJ = ROOT / "OSRS-Content/osrs-content/ported/scape2009_summoning/configs/summoning_roster_530.obj"
+
+
+def set_content(content: Path) -> None:
+    """Point the content paths at `content` (--content)."""
+    global PRIMARY, ROSTER_NPC, ROSTER_OBJ, OUT_LEDGER
+    PRIMARY = content / "port/summoning_530.map"
+    ROSTER_NPC = content / "ported/scape2009_summoning/configs/summoning_roster_530.npc"
+    ROSTER_OBJ = content / "ported/scape2009_summoning/configs/summoning_roster_530.obj"
+    OUT_LEDGER = content / "port/summoning_corpus_530.map"
+
+
 OUT_CATALOG = ROOT / "docs/summoning_port/corpus_cohort_530.json"
 OUT_MANIFEST = ROOT / "docs/summoning_port/corpus_cohort_530.ini"
-OUT_LEDGER = ROOT / "OSRS-Content/osrs-content/port/summoning_corpus_530.map"
+set_content(ROOT / "OSRS-Content/osrs-content")
 
 PAIRS = [
     (6841, 12059), (7331, 12778), (6837, 12055), (7361, 12808),
@@ -165,7 +173,11 @@ def build(check: bool = False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    build(parser.parse_args().check)
+    parser.add_argument("--content", type=Path, default=ROOT / "OSRS-Content/osrs-content",
+                        help="the content tree (default: %(default)s)")
+    args = parser.parse_args()
+    set_content(args.content)
+    build(args.check)
     print("generate_summoning_corpus: 45 profiles, deterministic policy OK")
 
 if __name__ == "__main__":

@@ -3836,7 +3836,7 @@ host_component(void)
  * events. The cache arms it on every stone (`clickmask=2`), so a stock client
  * reports every tab it opens; the server only ever sees `<live top>:stoneN`.
  * `tab_by_name` answers the standard stone order under the NAMES the
- * client's [tabs] map carries (revconfig/osrs239/osrs239_dat2_cache.ini), so
+ * client's [tabs] map carries (revconfig/osrs239/client_revconfig_osrs239.ini), so
  * a test's t.ui.tab("options") means the same tab on both lanes; this table
  * used to say settings/emote/skills/quest, and a test written here could not
  * open its tab on the client. */

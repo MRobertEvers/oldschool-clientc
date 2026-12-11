@@ -6,7 +6,7 @@ journal opened at seven stages, the hand-in and the vial smashing. Index 4421 (t
 same recorder the next day, Scorpion Catcher) supplies the outpost gate.
 
 Before this port the miniquest did not exist in our tree: every bartender said
-"Barcrawl arm deferred", `varp77_barcrawl` was `temp, transmit=no`, the guard had
+"Barcrawl arm deferred", `varp_barcrawl` was `temp, transmit=no`, the guard had
 no Talk-to and the outpost gate no binding.
 
 Ours: `quests/quest_barcrawl/` (configs `barcrawl.constant`, `barcrawl.varp`;

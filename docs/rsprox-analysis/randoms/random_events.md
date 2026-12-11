@@ -50,7 +50,7 @@ gone two ticks on.
 Trips away share `~macro_away` (the move, the seq stopped, smokepuff to the player, the camera
 reset, the minimap back to normal) and `~macro_home`; the varps 9835..9838 (perm) hold the way
 home, the progress, the target and the event, and a login inside an event goes home
-(`~macro_event_login`). `varb10056_macro_last` is written as recorded: Drill Demon 2, forester 5,
+(`~macro_event_login`). `varbit_macro_last` is written as recorded: Drill Demon 2, forester 5,
 maze 7, mime 8, pillory 14.
 
 ## Per event
@@ -69,7 +69,7 @@ after.
 wiki's 150-row table; its six coin weights are not split on the page (10/10/6/10/10/10 used).
 
 **Count Check** (4568 [527..531]). Without a PIN: the game line, his page, the message box; gone
-two ticks after. With `%varp6403_bankpin_set` the wiki's pass and a lamp. Re-talk: "I must be
+two ticks after. With `%varp_torirs_bankpin_set` the wiki's pass and a lamp. Re-talk: "I must be
 leaving now." (1138).
 
 **Pillory** (4527 [9006..9033], 1105). Arrest page, menu "What would you like to say?", the

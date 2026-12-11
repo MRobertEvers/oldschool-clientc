@@ -866,7 +866,7 @@ test_runtime(void)
     snprintf(expected, sizeof(expected), "def_int $handle = ~map_instance_from_square_block(0_%d_%d_0_0, 1, 2);\n", dx,
         dz);
     CHECK(text && strstr(text, expected) != NULL
-              && strstr(text, "%varp6600_map_instance_handle = $handle;\n"
+              && strstr(text, "%varp_torirs_map_instance_handle = $handle;\n"
                               "p_telejump(map_instance_coord($handle, 32, 32, 0));\n")
                      != NULL,
         "the trigger stamps a copy with the tree's own proc and lands in it");

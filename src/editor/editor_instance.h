@@ -314,7 +314,7 @@ struct Editor_InstanceScript
  *   ENTER   `[oploc1,<loc>]` and either `p_telejump(<coord>);` (TELEPORT) or
  *           `def_int $handle = ~map_instance_from_square_block(<template's
  *           south-west coord>, w, h);`, the no-room refusal, the handle kept
- *           in %varp6600_map_instance_handle and
+ *           in %varp_torirs_map_instance_handle and
  *           `p_telejump(map_instance_coord($handle, dx, dz, level));`
  *           (RUNTIME; the destination box must be at most 2 x 2 squares,
  *           map_instance_alloc's 16 x 16 zones);

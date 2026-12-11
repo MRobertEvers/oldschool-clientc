@@ -313,7 +313,7 @@ insearchofknowledge back, because eleven of its tattered pages were `::give`n (c
 "A `-- GUIDE-GAP:` over a `::give` of a quest drop").*
 
 (a) AN NPC LINE TITLED "Someone" WITH NO CHATHEAD comes from a var write that hides the speaker
-before its next `~chatnpc`. X Marks the Spot sets `%varb12151_veos_lumbridge_vis = 3` and then
+before its next `~chatnpc`. X Marks the Spot sets `%varbit_veos_lumbridge_vis = 3` and then
 gives Veos three more lines (`xmarksthespot.rs2:114-117`; shots 022-025). Children of the Sun
 writes `^cots_finish` and then gives Tobyn four more lines (`childrenofthesun.rs2:483-485`; shots
 105, 107, 108 and 110). `t.chat.play` still PASSes, because it matches the text and not the
@@ -639,8 +639,8 @@ slots at the step that needs the item, not at setup. If an item still does not f
 that proves it does not matter.
 
 (d) TWILIGHT'S PROMISE: A REWARD ROW THAT READS THE WRONG CARRIER. `reward.teleport` asserted
-`varb9650_varlamore_visited == 1`. The first Regulus flight already sets that var
-(`twilightspromise.rs2:177`), so the row cannot fail. The spell is gated on `%varb9649_vmq2 >=
+`varbit_varlamore_visited == 1`. The first Regulus flight already sets that var
+(`twilightspromise.rs2:177`), so the row cannot fail. The spell is gated on `%varbit_vmq2 >=
 ^tp_complete` instead (`skill_magic/scripts/spells/teleport.rs2:37-41`). Before you trust a
 "reward carrier" var, grep where the reward's own use reads it. A var that an earlier step wrote
 proves nothing about the reward.
@@ -901,7 +901,7 @@ Round 3 sampled Death Plateau, A Forgettable Tale of a Drunken Dwarf and Zogre F
 three passed, and none went back. The sampler opened all 1,001 shots on contact sheets.
 
 (a) THE ARM IS NAMED BY THE QUEST ROW, NOT THE FOLDER. `zogreflesheaters.lua` stages Big Chompy
-Bird Hunting with `"::setvar varp293_chompybird 65"`. Its comment says `quest_cheat.rs2` has no
+Bird Hunting with `"::setvar varp_chompybird 65"`. Its comment says `quest_cheat.rs2` has no
 `quest_chompybird` arm. That is true of the folder name, but seam35 added the arm under the row
 name, `quest_bigchompybirdhunting` (`QUEST_SERVER_CHEATS.md`, the seam35 arms table). It writes
 the same 65 and also clears `%chompybird_kills`. `mourningsendparti.lua` has the same `::setvar`.
@@ -985,7 +985,7 @@ the full walk.
 (b) A ROW THAT CANNOT FAIL IS NOT A FINDING WHEN A LATER ROW GRADES. Ratcatchers'
 `playSnakeCharm-N` rows pass every octave press and the last note unconditionally, because
 `ok = (n[2] == nil) or ... or (n[2] == 8)`. The grade is the next row, `playSnakeCharm.await`
-(`varb1404_ratcatch_var` reaches 105), so the quest is kept. Each row still carries a detail.
+(`varbit_ratcatch_var` reaches 105), so the quest is kept. Each row still carries a detail.
 
 ## Sample matthew-mbp-m4-b67 round 2: a 99-melee account whose margin rows still show a real fight (2026-10-06)
 

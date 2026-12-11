@@ -13,7 +13,7 @@
 --                              tick; the section at the end of this file
 --
 -- THE PRESS IS THE PLAYER'S.  `set` opens the prayer side tab through the
--- lane's own tab map (`prayer=5`, revconfig/osrs239/osrs239_dat2_cache.ini
+-- lane's own tab map (`prayer=5`, revconfig/osrs239/client_revconfig_osrs239.ini
 -- [tabs]), waits for the button to be DISPLAYED (a press on a node that has
 -- not painted yet is dropped with no packet while if_click still answers ok:
 -- session.lua's logout banner measured exactly that), and presses
@@ -23,7 +23,7 @@
 -- `~prayerbook_button` -> `[proc,prayer_toggle]`
 -- (OSRS-Content/osrs-content/server/scripts/skill_prayer/scripts/
 -- prayer.rs2:365-532).  There is no C prayer mask: the varbits ARE the state
--- (`~prayer_set`, prayer.rs2), all on `varp83_prayer0` (transmit=yes), so the
+-- (`~prayer_set`, prayer.rs2), all on `varp_prayer0` (transmit=yes), so the
 -- verb settles on the varbit as the server sent it (QD._var_server_varbit).
 --
 -- WHICH BUTTON IS WHICH PRAYER is prayer.rs2's table, copied below, and it is
@@ -31,7 +31,7 @@
 -- (541:8+N), the cache's introduction order, so prayer20 is Hawk Eye and
 -- prayer22 is Mystic Will (prayer.rs2:427-433).  Names are the content's own
 -- spelling, the suffix of `^prayer_<name>` and of the varbit
--- (`protectfrommelee`, `varb4118_prayer_protectfrommelee`); a leading
+-- (`protectfrommelee`, `varbit_prayer_protectfrommelee`); a leading
 -- `prayer_` is accepted and stripped.
 --
 -- A set that asks for the state the varbit already holds is `ok` with a
@@ -69,38 +69,38 @@
 -- t.expect / t.check, as with t.player.alive.  set() goes through t.exec.
 
 -- {name, button, varbit, headicon or nil} in button order, prayer.rs2:467-532
--- (button) and configs/all.varbit (varbit, basevar=varp83_prayer0).  The
+-- (button) and configs/all.varbit (varbit, basevar=varp_prayer0).  The
 -- headicon column is skill_prayer/configs/prayers.constant:11-16.
 QD.prayer.TABLE = {
-    { "thickskin",           "prayerbook:prayer1",  "varb4104_prayer_thickskin" },
-    { "burstofstrength",     "prayerbook:prayer2",  "varb4105_prayer_burstofstrength" },
-    { "clarityofthought",    "prayerbook:prayer3",  "varb4106_prayer_clarityofthought" },
-    { "rockskin",            "prayerbook:prayer4",  "varb4107_prayer_rockskin" },
-    { "superhumanstrength",  "prayerbook:prayer5",  "varb4108_prayer_superhumanstrength" },
-    { "improvedreflexes",    "prayerbook:prayer6",  "varb4109_prayer_improvedreflexes" },
-    { "rapidrestore",        "prayerbook:prayer7",  "varb4110_prayer_rapidrestore" },
-    { "rapidheal",           "prayerbook:prayer8",  "varb4111_prayer_rapidheal" },
-    { "protectitem",         "prayerbook:prayer9",  "varb4112_prayer_protectitem" },
-    { "steelskin",           "prayerbook:prayer10", "varb4113_prayer_steelskin" },
-    { "ultimatestrength",    "prayerbook:prayer11", "varb4114_prayer_ultimatestrength" },
-    { "incrediblereflexes",  "prayerbook:prayer12", "varb4115_prayer_incrediblereflexes" },
-    { "protectfrommagic",    "prayerbook:prayer13", "varb4116_prayer_protectfrommagic", 2 },
-    { "protectfrommissiles", "prayerbook:prayer14", "varb4117_prayer_protectfrommissiles", 1 },
-    { "protectfrommelee",    "prayerbook:prayer15", "varb4118_prayer_protectfrommelee", 0 },
-    { "retribution",         "prayerbook:prayer16", "varb4119_prayer_retribution", 3 },
-    { "redemption",          "prayerbook:prayer17", "varb4120_prayer_redemption", 5 },
-    { "smite",               "prayerbook:prayer18", "varb4121_prayer_smite", 4 },
-    { "sharpeye",            "prayerbook:prayer19", "varb4122_prayer_sharpeye" },
-    { "hawkeye",             "prayerbook:prayer20", "varb4124_prayer_hawkeye" },
-    { "eagleeye",            "prayerbook:prayer21", "varb4126_prayer_eagleeye" },
-    { "mysticwill",          "prayerbook:prayer22", "varb4123_prayer_mysticwill" },
-    { "mysticlore",          "prayerbook:prayer23", "varb4125_prayer_mysticlore" },
-    { "mysticmight",         "prayerbook:prayer24", "varb4127_prayer_mysticmight" },
-    { "rigour",              "prayerbook:prayer25", "varb5464_prayer_rigour" },
-    { "chivalry",            "prayerbook:prayer26", "varb4128_prayer_chivalry" },
-    { "piety",               "prayerbook:prayer27", "varb4129_prayer_piety" },
-    { "augury",              "prayerbook:prayer28", "varb5465_prayer_augury" },
-    { "preserve",            "prayerbook:prayer29", "varb5466_prayer_preserve" },
+    { "thickskin",           "prayerbook:prayer1",  "varbit_prayer_thickskin" },
+    { "burstofstrength",     "prayerbook:prayer2",  "varbit_prayer_burstofstrength" },
+    { "clarityofthought",    "prayerbook:prayer3",  "varbit_prayer_clarityofthought" },
+    { "rockskin",            "prayerbook:prayer4",  "varbit_prayer_rockskin" },
+    { "superhumanstrength",  "prayerbook:prayer5",  "varbit_prayer_superhumanstrength" },
+    { "improvedreflexes",    "prayerbook:prayer6",  "varbit_prayer_improvedreflexes" },
+    { "rapidrestore",        "prayerbook:prayer7",  "varbit_prayer_rapidrestore" },
+    { "rapidheal",           "prayerbook:prayer8",  "varbit_prayer_rapidheal" },
+    { "protectitem",         "prayerbook:prayer9",  "varbit_prayer_protectitem" },
+    { "steelskin",           "prayerbook:prayer10", "varbit_prayer_steelskin" },
+    { "ultimatestrength",    "prayerbook:prayer11", "varbit_prayer_ultimatestrength" },
+    { "incrediblereflexes",  "prayerbook:prayer12", "varbit_prayer_incrediblereflexes" },
+    { "protectfrommagic",    "prayerbook:prayer13", "varbit_prayer_protectfrommagic", 2 },
+    { "protectfrommissiles", "prayerbook:prayer14", "varbit_prayer_protectfrommissiles", 1 },
+    { "protectfrommelee",    "prayerbook:prayer15", "varbit_prayer_protectfrommelee", 0 },
+    { "retribution",         "prayerbook:prayer16", "varbit_prayer_retribution", 3 },
+    { "redemption",          "prayerbook:prayer17", "varbit_prayer_redemption", 5 },
+    { "smite",               "prayerbook:prayer18", "varbit_prayer_smite", 4 },
+    { "sharpeye",            "prayerbook:prayer19", "varbit_prayer_sharpeye" },
+    { "hawkeye",             "prayerbook:prayer20", "varbit_prayer_hawkeye" },
+    { "eagleeye",            "prayerbook:prayer21", "varbit_prayer_eagleeye" },
+    { "mysticwill",          "prayerbook:prayer22", "varbit_prayer_mysticwill" },
+    { "mysticlore",          "prayerbook:prayer23", "varbit_prayer_mysticlore" },
+    { "mysticmight",         "prayerbook:prayer24", "varbit_prayer_mysticmight" },
+    { "rigour",              "prayerbook:prayer25", "varbit_prayer_rigour" },
+    { "chivalry",            "prayerbook:prayer26", "varbit_prayer_chivalry" },
+    { "piety",               "prayerbook:prayer27", "varbit_prayer_piety" },
+    { "augury",              "prayerbook:prayer28", "varbit_prayer_augury" },
+    { "preserve",            "prayerbook:prayer29", "varbit_prayer_preserve" },
 }
 
 -- THE EXCLUSION GROUPS (raid seam31 play_library_faults).  "Two prayers that
@@ -288,7 +288,7 @@ end
 -- THE CONTENT'S PROTECTION BLOCK (owner_praypress, 2026-10-07).  An unprayed
 -- Sotetseg ball calls `~prayer_block_protection` (tob_sotetseg.rs2), which
 -- puts all three protections out and makes `[proc,prayer_can_use]` REFUSE
--- every protection press while `%varp7566_prayer_protect_blocked > map_clock`
+-- every protection press while `%varp_torirs_prayer_protect_blocked > map_clock`
 -- (skill_prayer/scripts/prayer.rs2:108, 137-141).  A plan pressing into it is
 -- not losing the press: the server is saying no, in these words.  Reported as
 -- "the press path loses the prayer on consecutive ticks" because the reason
@@ -503,7 +503,7 @@ end
 --
 -- WHAT A FLICK COSTS on this server: prayer.rs2's `[proc,prayer_switched]`
 -- arms `settimer(prayer_drain, 1)`, `[timer,prayer_drain]` adds the drain
--- effect (12 for each protection) to %varp6971_prayer_drain_counter every
+-- effect (12 for each protection) to %varp_torirs_prayer_drain_counter every
 -- tick a prayer is up and takes a point per max(60, 60 + 2 * prayer bonus),
 -- and the last prayer going off clears the timer AND zeroes the counter.  A
 -- timer armed on T first fires on T+1 (`srv->tick >= clock + interval`,
@@ -900,7 +900,7 @@ function QD.prayer.switch(list, opts)
 end
 
 -- (points, counter) now: the prayer stat's current level as the client holds
--- it, and the server's drain counter (%varp6971_prayer_drain_counter, a
+-- it, and the server's drain counter (%varp_torirs_prayer_drain_counter, a
 -- server-only varp, read through t.var.server's content path).  nil when
 -- unreadable.
 function QD.prayer._drain_reading()
@@ -909,7 +909,7 @@ function QD.prayer._drain_reading()
     if skill_result == "ok" then
         points = reading.level
     end
-    local counter_result, counter = QD.var.server("varp6971_prayer_drain_counter")
+    local counter_result, counter = QD.var.server("varp_torirs_prayer_drain_counter")
     if counter_result ~= "ok" then
         counter = nil
     end

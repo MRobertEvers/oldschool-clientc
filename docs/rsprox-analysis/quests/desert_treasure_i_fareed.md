@@ -66,7 +66,7 @@ clock, is UNRUN).
 [2117] splat, [2118] death seq, [2120] (death + 2): hint off, `fd_killed_firewarrior` 0 -> 1, the diamond
 straight into the pack with "You take the Diamond of Smoke from the ashes of the warrior.", no drop.
 Ours: `[ai_queue3]` queues `dt_smoke_fareed_slain` (1) on the hero; run 4: varbit 1, diamond held, the line
-in chat. The old private `%varp6614_dt_smoke_stage` is no longer read or written here (old 1 -> 100 on
+in chat. The old private `%varp_torirs_dt_smoke_stage` is no longer read or written here (old 1 -> 100 on
 the kill is now `fd_killed_firewarrior` 0 -> 1); no diamond is dropped any more. `dt_smoke_fareed_slain`
 now calls `~dt_diamond_gained` (the four-diamond check).
 

@@ -33,7 +33,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb6037_piscquest",
+            varp = "varbit_piscquest",
             constants = {
                 not_started = 0, poor = 1, oreilly = 2, stew = 3, devan = 4, warrens = 5,
                 conrad = 6, tell_devan = 7, queen = 8, queen2 = 9, chest = 10, lawry2 = 11,

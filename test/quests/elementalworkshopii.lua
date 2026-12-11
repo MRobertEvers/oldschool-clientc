@@ -6,7 +6,7 @@
 -- the cache's own pipe screen (interface 262), wired end by end and read off the screen, and the
 -- cogs and pipe sit in crates drawn per player when the book is taken (b72 junction-box pass).
 --
--- Stage var: varb2639_elemental_quest_2_main, constants from elementalworkshopii.constant.
+-- Stage var: varbit_elemental_quest_2_main, constants from elementalworkshopii.constant.
 --
 -- Door rule (b72 brief). Every crossing is pressed, nothing is goto'd into or out of a closed space:
 --   * The Exam Centre sits behind the Varrock members' gate fai_varrock_member_gater 3312,3332
@@ -51,7 +51,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb2639_elemental_quest_2_main",
+            varp = "varbit_elemental_quest_2_main",
             constants = {
                 not_started = 0,
                 book_taken = 1,
@@ -73,7 +73,7 @@ return {
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
         t.ticks(3)
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
-        t.exec("ew1Complete", t.var.await_server, "varb2067_elemental_workshop_finished", 1, 10)
+        t.exec("ew1Complete", t.var.await_server, "varbit_elemental_workshop_finished", 1, 10)
 
         -- Exam Centre: on foot through the Varrock members' gate, then the Exam Centre door.
         t.exec("goto-searchBookcase.memberGate", t.player.goto_tile, 3310, 3332, 0)
@@ -153,7 +153,7 @@ return {
         -- ELEMENTAL_WORKSHOP_2_BOILER_MULTI, placed 2715,9902, length 2). Reading the scroll set
         -- varb2640, so its leaf is elemental_workshop_2_boiler_for_key with op1 Search
         -- (elem2_intro.rs2 [opheld1,elemental_workshop_2_note]).
-        t.exec("hideKey.var", t.var.await_server, "varb2640_elemental_quest_2_hide_key", 1, 10)
+        t.exec("hideKey.var", t.var.await_server, "varbit_elemental_quest_2_hide_key", 1, 10)
         t.exec("walk-searchMachinery", t.player.walk_to, 2716, 9901, 60)
         t.exec("searchMachinery", t.player.click_loc, "elemental_workshop_2_boiler_multi", 1)
         t.exec("searchMachinery.dismiss", t.chat.drain, {})
@@ -170,7 +170,7 @@ return {
             "by_symbol(loc, elem2_stairs_door) -> " .. tostring(hatch_target_result) .. " " .. tostring(hatch_target_name))
         t.exec("openHatch", t.player.use_on, "elemental_workshop_2_key", hatch_target)
         t.exec("openHatch.dismiss", t.chat.drain, {})
-        t.exec("openHatch.var", t.var.await_server, "varb2641_elemental_quest_2_hatch", 1, 10)
+        t.exec("openHatch.var", t.var.await_server, "varbit_elemental_quest_2_hatch", 1, 10)
         t.expect("quest.stage.hatch_opened", t.quest.expect_stage("hatch_opened"))
 
         -- Down the hatch (elem2_travel.rs2: lands at the east foot of elem2_stairs1, 1955,5154,2).
@@ -266,14 +266,14 @@ return {
         -- [aplocu,elem2_crane_lava_down_broken]).
         t.exec("walk-lowerClaw", t.player.walk_to, 1953, 5149, 60)
         t.exec("lowerClaw", t.player.click_loc, "elem2_fire_lever_2", 1)
-        t.exec("lowerClaw.var", t.var.await_server, "varb2645_elemental_quest_2_fire_pos", 1, 10)
+        t.exec("lowerClaw.var", t.var.await_server, "varbit_elemental_quest_2_fire_pos", 1, 10)
         t.exec("walk-repairClaw", t.player.walk_to, 1954, 5148, 60)
         local crane_target, crane_target_result, crane_target_name = t.player.by_symbol("loc", "elem2_crane_lava_down_broken")
         t.check("foundCrane", crane_target ~= nil,
             "by_symbol(loc, elem2_crane_lava_down_broken) -> " .. tostring(crane_target_result) .. " " .. tostring(crane_target_name))
         t.exec("repairClaw", t.player.use_on, "elem_broken_finger", crane_target)
         t.exec("repairClaw.dismiss", t.chat.drain, {})
-        t.exec("repairClaw.var", t.var.await_server, "varb2644_elemental_quest_2_fire_state", 1, 10)
+        t.exec("repairClaw.var", t.var.await_server, "varbit_elemental_quest_2_fire_state", 1, 10)
         t.expect("quest.stage.crane_repaired", t.quest.expect_stage("crane_repaired"))
 
         -- The catwalk: the gantry stairs 1949,5149 up (elem2_travel.rs2: 1948,5149,3).
@@ -447,7 +447,7 @@ return {
             "by_symbol(loc, elemental_piping_blue_broken_multi) -> " .. tostring(pipe_target_result) .. " " .. tostring(pipe_target_name))
         t.exec("repairPipe", t.player.use_on, "elem2_spare_pipe", pipe_target)
         t.exec("repairPipe.dismiss", t.chat.drain, {})
-        t.exec("repairPipe.var", t.var.await_server, "varb2650_elemental_quest_2_water_state", 1, 10)
+        t.exec("repairPipe.var", t.var.await_server, "varbit_elemental_quest_2_water_state", 1, 10)
 
         t.exec("walk-climbDownStairs-2", t.player.walk_to, 1948, 5149, 80)
         t.exec("climbDownStairs-2", t.player.climb, { loc = "elem_gantry_stairs_top", op = 1, op_name = "Climb-down",
@@ -462,13 +462,13 @@ return {
         local pin_left = t.player.by_symbol("loc", "elem2_wind_pin_left_multi")
         t.exec("placeSmallCog", t.player.use_on, "elem2_smallgear", pin_high)
         t.exec("placeSmallCog.dismiss", t.chat.drain, {})
-        t.exec("placeSmallCog.var", t.var.await_server, "varb2655_elemental_quest_2_air_cog1", 1, 10)
+        t.exec("placeSmallCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog1", 1, 10)
         t.exec("placeMediumCog", t.player.use_on, "elem2_medgear", pin_low)
         t.exec("placeMediumCog.dismiss", t.chat.drain, {})
-        t.exec("placeMediumCog.var", t.var.await_server, "varb2656_elemental_quest_2_air_cog2", 2, 10)
+        t.exec("placeMediumCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog2", 2, 10)
         t.exec("placeLargeCog", t.player.use_on, "elem2_biggear", pin_left)
         t.exec("placeLargeCog.dismiss", t.chat.drain, {})
-        t.exec("placeLargeCog.var", t.var.await_server, "varb2657_elemental_quest_2_air_cog3", 3, 10)
+        t.exec("placeLargeCog.var", t.var.await_server, "varbit_elemental_quest_2_air_cog3", 3, 10)
         t.ticks(2)
         t.expect("quest.stage.workshop_repaired", t.quest.expect_stage("workshop_repaired"))
 
@@ -479,11 +479,11 @@ return {
             t.exec(name, t.player.click_loc, loc, 1)
             t.exec(name .. ".var", t.var.await_server, var, value, 10)
         end
-        local JIG_STATE = "varb2643_elemental_quest_2_jig_state"
-        local JIG_POS = "varb2642_elemental_quest_2_jig_pos"
-        local FIRE_POS = "varb2645_elemental_quest_2_fire_pos"
-        local FIRE_STATE = "varb2644_elemental_quest_2_fire_state"
-        local DOOR = "varb2653_elemental_quest_2_water_door"
+        local JIG_STATE = "varbit_elemental_quest_2_jig_state"
+        local JIG_POS = "varbit_elemental_quest_2_jig_pos"
+        local FIRE_POS = "varbit_elemental_quest_2_fire_pos"
+        local FIRE_STATE = "varbit_elemental_quest_2_fire_state"
+        local DOOR = "varbit_elemental_quest_2_water_door"
         t.exec("walk-placeBar", t.player.walk_to, 1954, 5148, 60)
         local cart_target, cart_target_result, cart_target_name = t.player.by_symbol("npc", "elem2_cart_npc")
         t.check("foundCart", cart_target ~= nil,
@@ -514,9 +514,9 @@ return {
         -- stays hot, the tank stays empty), and shutting the outlet fills the tank and quenches the bar.
         -- turnEastValveAgain (cool bar in, door shut, outlet shut) then drains it, turnWestValveAgain
         -- shuts the inlet, and only an empty tank with the inlet shut lets the door open again.
-        local VALVE_IN = "varb2651_elemental_quest_2_water_valve_1"
-        local VALVE_OUT = "varb2652_elemental_quest_2_water_valve_2"
-        local WATER = "varb2654_elemental_quest_2_water_level"
+        local VALVE_IN = "varbit_elemental_quest_2_water_valve_1"
+        local VALVE_OUT = "varbit_elemental_quest_2_water_valve_2"
+        local WATER = "varbit_elemental_quest_2_water_level"
         local function turn_valve(name, loc, wx, wz, var, value)
             t.exec("walk-" .. name, t.player.walk_to, wx, wz, 60)
             t.exec(name, t.player.click_loc, loc, 1)
@@ -540,7 +540,7 @@ return {
         press("turnCorkscrewToRetrieveAgain", "elem2_corkscrew", 1955, 5160, DOOR, 1)
         press("pullLeverToCloseTankDoorAgain", "elem2_water_lever", 1953, 5160, DOOR, 0)
         press("pullLeverToMoveToFan", "elem2_lever_3way", 1953, 5150, JIG_POS, 3)
-        press("pullFanLever", "elem2_air_lever", 1958, 5154, "varb2660_elemental_quest_2_air_fan_state", 1)
+        press("pullFanLever", "elem2_air_lever", 1958, 5154, "varbit_elemental_quest_2_air_fan_state", 1)
         press("pullFanLeverAgain", "elem2_air_lever", 1958, 5154, JIG_STATE, 5)
         press("pullLeverToMoveToLava", "elem2_lever_3way", 1953, 5150, JIG_POS, 0)
         t.exec("walk-pickUpBar", t.player.walk_to, 1954, 5148, 60)
@@ -565,11 +565,11 @@ return {
             "by_symbol(loc, elem_extractor_gun) -> " .. tostring(gun_target_result) .. " " .. tostring(gun_target_name))
         t.exec("useBarOnGun", t.player.use_on, "elem_primed_bar", gun_target)
         t.exec("useBarOnGun.dismiss", t.chat.drain, {})
-        t.exec("useBarOnGun.var", t.var.await_server, "varb2662_elemental_quest_2_mind_jig", 1, 10)
+        t.exec("useBarOnGun.var", t.var.await_server, "varbit_elemental_quest_2_mind_jig", 1, 10)
         t.exec("walk-operateHat", t.player.walk_to, 1961, 5150, 60)
         t.exec("operateHat", t.player.click_loc, "elem_extractor_hat", 1)
         t.exec("operateHat.dismiss", t.chat.drain, {})
-        t.exec("operateHat.var", t.var.await_server, "varb2662_elemental_quest_2_mind_jig", 2, 10)
+        t.exec("operateHat.var", t.var.await_server, "varbit_elemental_quest_2_mind_jig", 2, 10)
         t.exec("walk-takeMindBar", t.player.walk_to, 1961, 5148, 60)
         t.exec("takeMindBar", t.player.click_loc, "elem_extractor_gun", 1)
         t.exec("takeMindBar.dismiss", t.chat.drain, {})

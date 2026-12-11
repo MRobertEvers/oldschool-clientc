@@ -126,9 +126,9 @@ scroll lands in the 3x3 round 3488,3288 (two landings, radius 1 as the other scr
 | 8 | the table searched | 4471 [1084] 16 -> 272 |
 | 9..13, 14..27 | `pyre_loc`, `temple_resources` | throughout |
 
-Ours kept bits 0..8 and 31 in `%varp7427_mortton_runtime` (`transmit=no`): **fixed**, they are
-on `%varp340_morttonmulti` (declared `wholewrite=allow`; every write is a setbit/clearbit), bit
-7 as `%varb5685_made_perm_serum`. Bits 28..30 (oil given, lair unlocked, diary traded) stay in
+Ours kept bits 0..8 and 31 in `%varp_torirs_mortton_runtime` (`transmit=no`): **fixed**, they are
+on `%varp_morttonmulti` (declared `wholewrite=allow`; every write is a setbit/clearbit), bit
+7 as `%varbit_made_perm_serum`. Bits 28..30 (oil given, lair unlocked, diary traded) stay in
 7427: no recording shows them, and 28 is the cache's `shades_dampe_intro`. A save made before
 this change keeps its cures and flags in 7427 and loses them (no migration).
 

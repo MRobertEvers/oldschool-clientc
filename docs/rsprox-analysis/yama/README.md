@@ -149,7 +149,7 @@ success count line, duration line; K+7 Yama gone; K+9 throne line; K+11 rewards 
 0b00101; K+15 boss hud off. Implemented with those offsets.
 
 Death: to 1440,10080 (Voice's room); hook in `player/death.rs2` (`~yama_on_death`). Outcome varps
-set for the coordinator's greeting (`%varp9562_yama_last_outcome`).
+set for the coordinator's greeting (`%varp_torirs_yama_last_outcome`).
 
 Magic defence (tools/yama_accuracy.py, the recorder's Dark Demonbane casts on Yama, outcome = the
 first own splat 1..5 ticks on): accuracy 0.84/0.74 P1, 0.80/0.87 P2, 0.79/0.87 P3 (Yama facing the
@@ -567,7 +567,7 @@ adds the one.
 | the streaks' roar | synth 10215 to a raider each tick a moving flame (delay-30 tile) is sent within 8 tiles of them (1564/1626 ticks); never in the 3-tick charge | every tick from the charge to 3 past the end | the distance rule |
 | special lines | rock 45/45, spike 40/40, root 38/38 "at you" to both raiders; only the meteor tells the other "at your ally" (24) | "at your ally" for all four | as recorded |
 | portal lines | "Enough." 17, "Begone" 15, "You bore me." 12 (44 portals) | also "I grow tired of you.", which is only ever the target switch's line (A-1, 16/16) | three lines |
-| the duration line | "Fight duration: <col=ff0000>m:ss</col>. Personal best: m:ss" or "... (new personal best)" (20 lines; no varp sent) | no best | `%varp9671_yama_personal_best` (perm, not sent) |
+| the duration line | "Fight duration: <col=ff0000>m:ss</col>. Personal best: m:ss" or "... (new personal best)" (20 lines; no varp sent) | no best | `%varp_torirs_yama_personal_best` (perm, not sent) |
 | the raider's block seq on Yama's landings | none: regulars 0/490 zeros, 0/121 shielded, 20/241 damaging | `com_defendanim` on every scripted hit (34 a fight) | none (the rock's, spike's and root's delayed ones stay) |
 | the purging staff's block | `human_staff_block` (415), every one of the 190 recorded | `human_unarmedblock` (the generated default) | `defend_anim` in `bas/sceptres_wands.obj` (+ the `br_` copy) |
 | the raider's block sound in Ahrim's robetop | `sword_hit2_mail_1..5` delay 20, 518 of 518 zero splats | `human_block_1` | family 9 in `~combat_player_block_sound` |

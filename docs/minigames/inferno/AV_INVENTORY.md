@@ -69,7 +69,7 @@ For sounds the status carries the provenance layer. A sound a source **states** 
 
 ## 0. Wrong-place findings (2), and the borrowed assets a source contradicts (1)
 
-- **varbit 5646 `varb5646_inferno_sacrificed_firecape`** is written as 1 at `MI/scripts/inferno.rs2:227`.
+- **varbit 5646 `varbit_inferno_sacrificed_firecape`** is written as 1 at `MI/scripts/inferno.rs2:227`.
   - The entrance loc 30352 resolves values 0 and 1 to `inferno_entrance_noop`, which has no op. Only 2 and up resolve to `inferno_entrance_op` (op1 Jump-in): `sources/cache_locs.txt:1602-1605`. The rule that `multiloc1` is value 0 is `tools/loc_var_audit.py:9`.
   - So no value our content writes ever offers Jump-in. `[oploc1,inferno_entrance_op]` (`MI/scripts/inferno.rs2:273`), and the fire-cape sacrifice inside it, are unreachable by click. Only the debugprocs enter. (INF-AV-001)
 - **seq 2863 `dagannoth_water_creature_walk`** is Jal-MejJak's `defend_anim` at `MI/configs/inferno.npc:439`.
@@ -210,12 +210,12 @@ All 15 combat records the waves and the Zuk phase need are spawned. So are TzHaa
 ## 6. Vars
 
 - **Written and read correctly.**
-  - `varb5653_inferno_zuk_hp` and `varb5654_inferno_zuk_base_hp` drive the Zuk health bar. `scripts/inferno_hud_update_739.cs2:3` reads them, and the `varp1575` var-transmit trigger fires `inferno_hud_init.cs2:4`.
-  - `varb5652_inferno_prisonroof_hidden` drives the prison-roof multiloc.
+  - `varbit_inferno_zuk_hp` and `varbit_inferno_zuk_base_hp` drive the Zuk health bar. `scripts/inferno_hud_update_739.cs2:3` reads them, and the `varp1575` var-transmit trigger fires `inferno_hud_init.cs2:4`.
+  - `varbit_inferno_prisonroof_hidden` drives the prison-roof multiloc.
   - `varb5655-5657_inferno_safespot1..3_health` are written by `MI/scripts/inferno_pillars.rs2:4-17`, but they drive the multiloc of a loc nothing places (INF-AV-002).
-- **Written with a value the cache does not expect.** `varb5646_inferno_sacrificed_firecape` (section 0, INF-AV-001).
+- **Written with a value the cache does not expect.** `varbit_inferno_sacrificed_firecape` (section 0, INF-AV-001).
 - **Never written, though a reader exists.**
-  - `varp1585_total_zuk_kills`. Readers:
+  - `varp_total_zuk_kills`. Readers:
     - the multivarp of TzHaar-Ket-Keh, whose `_2op` variant carries op3 Exchange (`sources/cache_npc.txt:43-45,695`);
     - the hiscores row's `bossvarp` (`sources/cache_enums_dbrows.txt:19`);
     - `scripts/ca_specific_killcount.cs2:120`;
@@ -223,9 +223,9 @@ All 15 combat records the waves and the Zuk phase need are spawned. So are TzHaa
 
     (INF-AV-008)
   - The 13 combat-achievement bits `varb12799-12810` and `varb12921`. (INF-AV-009)
-  - `varb11986_collection_bosses_inferno_completed`, read by `scripts/torirs_collection_boss_complete.cs2:54`. (INF-AV-009)
-  - `varb6270_poh_menagerie_multiform_infernopet`, read by `scripts/poh_menagerie_drawpet.cs2:23`.
-- **Unknown purpose: no clientscript reads them, and nothing writes them.** `varb11878_player_in_inferno`, `varb16561_inferno_shown_gm_helm` and `varp1574_inferno_temp_protect_transmit`.
+  - `varbit_collection_bosses_inferno_completed`, read by `scripts/torirs_collection_boss_complete.cs2:54`. (INF-AV-009)
+  - `varbit_poh_menagerie_multiform_infernopet`, read by `scripts/poh_menagerie_drawpet.cs2:23`.
+- **Unknown purpose: no clientscript reads them, and nothing writes them.** `varbit_player_in_inferno`, `varbit_inferno_shown_gm_helm` and `varp_inferno_temp_protect_transmit`.
 - **Our own varps.** `varp5889`-`varp6284` in `MI/configs/inferno.varp` are server-allocated, above the cache's last varp (5704). They are not cache assets and are not rows.
 
 ## 7. Interfaces

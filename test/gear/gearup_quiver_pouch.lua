@@ -31,12 +31,12 @@ return {
         t.ticks(2)
         t.cheat("::tfa gearup", false)
         t.ticks(2)
-        t.check("tfa.spellbook", vb(t, "varb4070_spellbook") == 1, "spellbook " .. tostring(vb(t, "varb4070_spellbook")))
-        t.check("tfa.pouch", vb(t, "varb29_rune_pouch_type_1") == 2 and vb(t, "varb14285_rune_pouch_type_4") == 13,
-            "pouch " .. tostring(vb(t, "varb29_rune_pouch_type_1")) .. "/" .. tostring(vb(t, "varb14285_rune_pouch_type_4")))
-        t.check("tfa.quiver", vp(t, "varp4142_dizanas_quiver_temp_ammo") == 11212
-            and vp(t, "varp4141_dizanas_quiver_temp_ammo_amount") == 1000,
-            "quiver " .. tostring(vp(t, "varp4142_dizanas_quiver_temp_ammo")) .. " x" .. tostring(vp(t, "varp4141_dizanas_quiver_temp_ammo_amount")))
+        t.check("tfa.spellbook", vb(t, "varbit_spellbook") == 1, "spellbook " .. tostring(vb(t, "varbit_spellbook")))
+        t.check("tfa.pouch", vb(t, "varbit_rune_pouch_type_1") == 2 and vb(t, "varbit_rune_pouch_type_4") == 13,
+            "pouch " .. tostring(vb(t, "varbit_rune_pouch_type_1")) .. "/" .. tostring(vb(t, "varbit_rune_pouch_type_4")))
+        t.check("tfa.quiver", vp(t, "varp_dizanas_quiver_temp_ammo") == 11212
+            and vp(t, "varp_dizanas_quiver_temp_ammo_amount") == 1000,
+            "quiver " .. tostring(vp(t, "varp_dizanas_quiver_temp_ammo")) .. " x" .. tostring(vp(t, "varp_dizanas_quiver_temp_ammo_amount")))
         local _, bolts = t.inv.count("ascension_bolts_diamond_enchanted")
         t.check("tfa.bolts", bolts == 500, "diamond ascension bolts " .. tostring(bolts))
 
@@ -55,11 +55,11 @@ return {
         t.ticks(2)
         local _, bow = t.inv.count_in("worn", "twisted_bow")
         t.check("tbow.worn", bow == 1, "twisted bow worn " .. tostring(bow))
-        local before = vp(t, "varp4141_dizanas_quiver_temp_ammo_amount")
+        local before = vp(t, "varp_dizanas_quiver_temp_ammo_amount")
         local _, worn_before = t.inv.count_in("worn", "dragon_bolts_enchanted_ruby")
         t.player.attack("man", 2, 10)
         t.ticks(8)
-        local after = vp(t, "varp4141_dizanas_quiver_temp_ammo_amount")
+        local after = vp(t, "varp_dizanas_quiver_temp_ammo_amount")
         local _, worn_after = t.inv.count_in("worn", "dragon_bolts_enchanted_ruby")
         t.check("quiver.fired", after < before, "quiver " .. tostring(before) .. " -> " .. tostring(after))
         t.check("quiver.bolts_kept", worn_after == worn_before, "ruby bolts " .. tostring(worn_before) .. " -> " .. tostring(worn_after))
@@ -67,12 +67,12 @@ return {
         -- Tombs.
         t.cheat("::toa gearup", false)
         t.ticks(2)
-        t.check("toa.piety", vb(t, "varb3909_kr_knightwaves_state") == 8, "knight waves " .. tostring(vb(t, "varb3909_kr_knightwaves_state")))
-        t.check("toa.zeal", vb(t, "varb16578_prayer_zeal_unlocked") == 0 and vb(t, "varb16577_prayer_zeal") == 0, "zeal set")
-        t.check("toa.arceuus", vb(t, "varb4070_spellbook") == 3 and vb(t, "varb9631_arceuus_spellbook_unlocked") == 1, "spellbook")
-        t.check("toa.akd", vb(t, "varb12296_akd") == 150, "akd " .. tostring(vb(t, "varb12296_akd")))
-        t.check("toa.pouch", vb(t, "varb29_rune_pouch_type_1") == 4 and vb(t, "varb1622_rune_pouch_type_2") == 8
-            and vb(t, "varb1623_rune_pouch_type_3") == 9, "pouch")
+        t.check("toa.piety", vb(t, "varbit_kr_knightwaves_state") == 8, "knight waves " .. tostring(vb(t, "varbit_kr_knightwaves_state")))
+        t.check("toa.zeal", vb(t, "varbit_prayer_zeal_unlocked") == 0 and vb(t, "varbit_prayer_zeal") == 0, "zeal set")
+        t.check("toa.arceuus", vb(t, "varbit_spellbook") == 3 and vb(t, "varbit_arceuus_spellbook_unlocked") == 1, "spellbook")
+        t.check("toa.akd", vb(t, "varbit_akd") == 150, "akd " .. tostring(vb(t, "varbit_akd")))
+        t.check("toa.pouch", vb(t, "varbit_rune_pouch_type_1") == 4 and vb(t, "varbit_rune_pouch_type_2") == 8
+            and vb(t, "varbit_rune_pouch_type_3") == 9, "pouch")
         t.expect("gearup_quiver_pouch.run", "ok", "done")
     end,
 }

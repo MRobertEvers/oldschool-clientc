@@ -358,7 +358,7 @@ never lose work like that.
   `docs/quests/cutscenes/`.
 - **Render skip is on by default** (`run.py` sets `TORIRS_RENDER_SKIP=1`). Pass
   `--no-publish` on every scratch run and gate run.
-- **Var names carry kind and id** (`varp101_qp`, `varb<id>_<name>`; PR #99).
+- **Var names carry kind and id** (`varp_qp`, `varb<id>_<name>`; PR #99).
   `lint_quest.py` refuses a bare name.
 - **Never use `resumeFromRunId`.** Relaunch with the same args; the state directory is the
   resume.

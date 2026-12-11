@@ -463,7 +463,7 @@ return {
             t.exec(name, t.player.click_loc, loc, 1, { at = { lx, lz } })
             t.check(name .. ".warning", t.ui.await_open("cws_warning_4", 10) == "ok", "cws_warning_4 open")
             downs = downs + 1
-            t.exec(name .. ".count", t.var.await, "varb3854_cws_warning_4", downs, 5)
+            t.exec(name .. ".count", t.var.await, "varbit_cws_warning_4", downs, 5)
             local wr, yes = t.ui.widget("cws_warning_4:warn1")
             t.check(name .. ".yesWidget", wr == "ok", "cws_warning_4:warn1 -> " .. tostring(wr))
             t.exec(name .. ".yes", t.ui.invoke, yes, 1)
@@ -515,7 +515,7 @@ return {
         t.check("combatTab", t.ui.tab("combat"), "opened the combat tab")
         local rr, retaliate = t.ui.widget("combat_interface:retaliate")
         t.check("autoRetaliateOff", t.ui.invoke(retaliate, 1), "combat_interface:retaliate " .. tostring(rr))
-        t.exec("autoRetaliateOff.var", t.var.await, "varp172_option_nodef", 1, 5)
+        t.exec("autoRetaliateOff.var", t.var.await, "varp_option_nodef", 1, 5)
         t.exec("goto-count", t.player.goto_tile, 3238, 3201, 0)
         t.exec("count.talk", t.player.talk_to, "count_check", 1)
         t.exec("count.check", t.chat.play, {
@@ -536,7 +536,7 @@ return {
         })
         t.await({ level = function() return at(3081, 3421) end, note = "Barbarian Village" }, 10)
         t.check("count.teleported", at(3081, 3421), "at " .. tile_str(here()))
-        t.exec("count.varbit", t.var.await, "varb5371_sos_teleported_by_count", 1, 5)
+        t.exec("count.varbit", t.var.await, "varbit_sos_teleported_by_count", 1, 5)
 
         ---------------------------------------------------------------
         -- The way in, and the Vault portal by combat level
@@ -557,7 +557,7 @@ return {
         ---------------------------------------------------------------
         maze("war")
         t.check("war.greeted", greeted, "the first gate greeted the first visit")
-        claim("giftOfPeace", "sos_war_chest", 1907, 5222, 2000, "varb2309_sos_emote_flap",
+        claim("giftOfPeace", "sos_war_chest", 1907, 5222, 2000, "varbit_sos_emote_flap",
             "The box hinges creak and appear to be forming audible words....", "Flap")
         local again = coins()
         t.exec("giftOfPeace.again", t.player.click_loc, "sos_war_chest", 1, { at = { 1907, 5222 } })
@@ -573,7 +573,7 @@ return {
         t.exec("famPortal.refused.msg", t.msg.expect, "not of sufficient experience to take the shortcut")
         t.check("famPortal.stayed", here() ~= nil and here().x > 2030, "still at the start: " .. tile_str(here()))
         maze("fam")
-        claim("grainOfPlenty", "sos_fam_sack", 2021, 5215, 3000, "varb2310_sos_emote_doh",
+        claim("grainOfPlenty", "sos_fam_sack", 2021, 5215, 3000, "varbit_sos_emote_doh",
             "The grain shifts in the sack, sighing audible words....", "Slap Head")
         climb_down("famDown", "sos_fam_ladd_down", 2026, 5218, { 2123, 5252 })
 
@@ -581,7 +581,7 @@ return {
         -- Pit of Pestilence
         ---------------------------------------------------------------
         maze("pest")
-        claim("boxOfHealth", "sos_pest_chest", 2144, 5280, 5000, "varb2311_sos_emote_idea",
+        claim("boxOfHealth", "sos_pest_chest", 2144, 5280, 5000, "varbit_sos_emote_idea",
             "The box hinges creak and appear to be forming audible words....", "Idea")
         t.exec("boxOfHealth.msg", t.msg.expect, "You feel refreshed and renewed.")
         local low = {}
@@ -603,7 +603,7 @@ return {
         maze("death")
         cradle("cradleOfLife", "b", "Fighting boots", true)
         t.exec("cradleOfLife.boots", t.inv.await, "sos_boots2", 1, 5)
-        t.exec("cradleOfLife.emote", t.var.await, "varb2312_sos_emote_stamp", 1, 5)
+        t.exec("cradleOfLife.emote", t.var.await, "varbit_sos_emote_stamp", 1, 5)
         cradle("cradleOfLife.again", "c", "Fancier boots", false)
         t.exec("cradleOfLife.again.boots", t.inv.await, "sos_boots3", 1, 5)
         t.check("questions.asked", asked > 0, asked .. " question(s) asked on the way down")
@@ -640,7 +640,7 @@ return {
             "npc:Stay safe, adventurer.",
             "end",
         })
-        t.exec("solztun.brother", t.var.await, "varb5639_sos_brother_found", 1, 5)
+        t.exec("solztun.brother", t.var.await, "varbit_sos_brother_found", 1, 5)
 
         climb("deathUp", "sos_death_rope_up", 2350, 5215, { 3081, 3421, 0 })
         t.exec("deathUp.msg", t.msg.expect, "You shin up the rope, squeeze through a passage then climb a ladder.")

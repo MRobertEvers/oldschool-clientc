@@ -61,7 +61,7 @@ interrupted: not this event.)
 
 ## The balloons and the shapes
 
-* `prisonpete_multinpcs` (varb 1549, bits 12..16 of `varp531_macro_transmit`) is a permutation index:
+* `prisonpete_multinpcs` (varb 1549, bits 12..16 of `varp_macro_transmit`) is a permutation index:
   v = 1..24, and v-1 is the lexicographic index of the permutation of shapes 1234 over
   balloon1..balloon4 (cache multinpc lists; 25 and 0 are hidden). 4462 v=21 = (4,2,1,3), 4043 v=22 =
   (4,2,3,1). Verified against every pop in both recordings (6/6: the popped balloon's shape equals the
@@ -72,7 +72,7 @@ interrupted: not this event.)
   views (1335.., 9585..) are the other random events' bits in the same varp: the arrival fills them
   with random values (R: 421/6639 and 2420/3982). Ours fills a with random(4096) and b with random(8192)
   (b's range UNVERIFIED: both samples are below 8192).
-* `varp531_macro_transmit` was `scope=temp, transmit=no` in the generated block; the three lines moved
+* `varp_macro_transmit` was `scope=temp, transmit=no` in the generated block; the three lines moved
   to `macro_prison_pete.varp` (generated file edited, listed below).
 * The doors/energy barrier are client multiloc state on macro_transmitted (1547, already transmit=yes):
   no loc packets in either recording.
@@ -109,7 +109,7 @@ interrupted: not this event.)
 
 ## Files touched outside the new directory
 
-* `OSRS-Content/osrs-content/server/scripts/_explicit/configs/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp531_macro_transmit]`.
+* `OSRS-Content/osrs-content/server/scripts/_explicit/configs/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp_macro_transmit]`.
 * `OSRS-Content/osrs-content/server/scripts/_explicit/configs/server_fields.generated.npc`: removed `defaultmode=wander` and `wanderrange=5` from `[prisonpete_pete]` (now in `macro_prison_pete.npc`).
 * `OSRS-Content/osrs-content/pack/varp.alloc`: `ss_allocate` added 9509..9512.
 

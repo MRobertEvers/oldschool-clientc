@@ -55,7 +55,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv", -- fourteen tutorial slots, so the scorpion cage fits
-        "::setvar varb13714_barcrawl_progress 2", -- the start's requirement (quest dbrow requirement_quests)
+        "::setvar varbit_barcrawl_progress 2", -- the start's requirement (quest dbrow requirement_quests)
         "::setlevel prayer 31", -- Abbot Langley's order (the dbrow's requirement_stats; not checked on start)
         "::setlevel agility 80", -- Taverley Dungeon's strange floor (maplink_agility.dbrow level 80)
         -- The guide's combat requirement is "the ability to run past ... level 64 poison spiders"
@@ -71,7 +71,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp76_scorpcatcher",
+            varp = "varp_scorpcatcher",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -315,9 +315,9 @@ return {
             "npc:Ok, I see you are someone suit",
         })
         -- 4421 [1516]: the join sets Jagex's monastery_enter (varbit 4907), sent to the client.
-        local guild_result, guild_value = t.var.varbit("varb4907_monastery_enter")
+        local guild_result, guild_value = t.var.varbit("varbit_monastery_enter")
         t.check("enterMonastery.joinedOrder", guild_result == "ok" and guild_value == 1,
-            "varb4907_monastery_enter after Abbot Langley: " .. tostring(guild_result) .. " " .. tostring(guild_value)
+            "varbit_monastery_enter after Abbot Langley: " .. tostring(guild_result) .. " " .. tostring(guild_value)
                 .. " (want 1, prayer_guild.rs2 @ask_to_join_abbot_langley2)")
         -- No maplink row: [proc,climb] moves the player one plane on the tile
         -- it stands on.
@@ -405,7 +405,7 @@ return {
 
         -- Reward snapshot before the hand-in.
         local reward_snapshot_result, reward_before = t.skill.snapshot()
-        local qp_result, qp_before = t.var.varp("varp101_qp")
+        local qp_result, qp_before = t.var.varp("varp_qp")
 
         -- 4421 [2142..2145]: the hand-in completes on the last page's click.
         t.exec("talk.thormac2", t.player.talk_to, "thormac", 1)
@@ -421,15 +421,15 @@ return {
 
         t.quest.expect_complete()
         -- 4421 [2145]: the completion zeroes varp 77 (the barcrawl's own state is barcrawl_progress).
-        local bc_result, bc_value = t.var.varp("varp77_barcrawl")
+        local bc_result, bc_value = t.var.varp("varp_barcrawl")
         t.check("complete.barcrawl_varp_zeroed", bc_result == "ok" and bc_value == 0,
-            "varp77_barcrawl after the hand-in: " .. tostring(bc_result) .. " " .. tostring(bc_value))
+            "varp_barcrawl after the hand-in: " .. tostring(bc_result) .. " " .. tostring(bc_value))
 
         -- Literal rewards: 1 quest point (a before/after delta), 6,625 Strength XP.
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         t.check("reward.quest_points_1", qp_result == "ok" and qp_after_result == "ok"
                 and type(qp_before) == "number" and type(qp_after) == "number" and qp_after - qp_before == 1,
-            "varp101_qp " .. tostring(qp_before) .. " -> " .. tostring(qp_after) .. " (want +1)")
+            "varp_qp " .. tostring(qp_before) .. " -> " .. tostring(qp_after) .. " (want +1)")
         if reward_snapshot_result ~= "ok" then
             t.step("reward.strength_xp_6625", "FAIL", "no skill snapshot before the hand-in: " .. tostring(reward_snapshot_result))
             t.finish(0)

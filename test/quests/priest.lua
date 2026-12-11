@@ -30,7 +30,7 @@ return {
         -- RSProx index 4341 (docs/rsprox-analysis/quests/restless_ghost.md).
         t.note(select(2, t.ticklog.start()))
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp107_prieststart",
+            varp = "varp_prieststart",
             constants = {
                 complete = 5,
                 not_started = 0,
@@ -165,9 +165,9 @@ return {
         t.check("inv_has_amulet", t.inv.expect_has("amulet_of_ghostspeak", 1))
         t.exec("equip_amulet", t.player.equip, "amulet_of_ghostspeak")
         t.ticks(1)
-        local wr, wv = t.var.server("varb3732_wearing_ghost_speak_amulet")
+        local wr, wv = t.var.server("varbit_wearing_ghost_speak_amulet")
         t.check("equip_amulet.varbit", wr == "ok" and wv == 1,
-            "varb3732_wearing_ghost_speak_amulet after the equip -> " .. tostring(wv) .. " (" .. tostring(wr) .. "; want 1, RSProx index 4341 [328])")
+            "varbit_wearing_ghost_speak_amulet after the equip -> " .. tostring(wv) .. " (" .. tostring(wr) .. "; want 1, RSProx index 4341 [328])")
 
         pass_door("shedOut", "farming_shed_poordoor", "farming_shed_poordoor", 3147, 3172, 3147, 3173, 3147, 3171,
             function(tt) return tt.z <= 3172 end, "outside the shed, z <= 3172")

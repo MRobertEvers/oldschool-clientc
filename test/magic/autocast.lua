@@ -40,51 +40,51 @@ return {
         press(t, "combat_interface:style_slot_1")
 
         local ok, d = press(t, "combat_interface:autocast_normal")
-        t.check("open.standard", ok and varp(t, "varp664_spitfire_coord") == -1,
-            d .. "; varp664 " .. tostring(varp(t, "varp664_spitfire_coord")) .. " (want -1)")
+        t.check("open.standard", ok and varp(t, "varp_spitfire_coord") == -1,
+            d .. "; varp664 " .. tostring(varp(t, "varp_spitfire_coord")) .. " (want -1)")
         ok, d = press(t, "autocast:spells", 1)
-        t.check("pick.wind_strike", ok and varbit(t, "varb276_autocast_spell") == 1
-            and varbit(t, "varb275_autocast_set") == 1,
-            d .. "; autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " set "
-            .. tostring(varbit(t, "varb275_autocast_set")) .. " (want 1, 1)")
-        t.check("com_mode.autocast", varp(t, "varp43_com_mode") == 4 and varp(t, "varp46_com_stance") == 1,
-            "com_mode " .. tostring(varp(t, "varp43_com_mode")) .. " com_stance "
-            .. tostring(varp(t, "varp46_com_stance")) .. " (want 4, 1)")
+        t.check("pick.wind_strike", ok and varbit(t, "varbit_autocast_spell") == 1
+            and varbit(t, "varbit_autocast_set") == 1,
+            d .. "; autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " set "
+            .. tostring(varbit(t, "varbit_autocast_set")) .. " (want 1, 1)")
+        t.check("com_mode.autocast", varp(t, "varp_com_mode") == 4 and varp(t, "varp_com_stance") == 1,
+            "com_mode " .. tostring(varp(t, "varp_com_mode")) .. " com_stance "
+            .. tostring(varp(t, "varp_com_stance")) .. " (want 4, 1)")
 
         -- Smoke Rush is not on the standard grid: the client never drew it.
         press(t, "combat_interface:autocast_normal")
         ok, d = press(t, "autocast:spells", 31)
-        t.check("pick.undrawn", varbit(t, "varb276_autocast_spell") == 1,
-            d .. "; autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " (want 1, kept)")
+        t.check("pick.undrawn", varbit(t, "varbit_autocast_spell") == 1,
+            d .. "; autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " (want 1, kept)")
         press(t, "autocast:spells", 0)
-        t.check("cancel", varbit(t, "varb276_autocast_spell") == 0 and varp(t, "varp43_com_mode") == 1
-            and varp(t, "varp46_com_stance") == 2,
-            "autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " com_mode "
-            .. tostring(varp(t, "varp43_com_mode")) .. " com_stance " .. tostring(varp(t, "varp46_com_stance"))
+        t.check("cancel", varbit(t, "varbit_autocast_spell") == 0 and varp(t, "varp_com_mode") == 1
+            and varp(t, "varp_com_stance") == 2,
+            "autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " com_mode "
+            .. tostring(varp(t, "varp_com_mode")) .. " com_stance " .. tostring(varp(t, "varp_com_stance"))
             .. " (want 0, 1: the style before the pick, 2: Pound)")
 
-        t.cheat("::setvar varb4070_spellbook 1", false)
+        t.cheat("::setvar varbit_spellbook 1", false)
         t.exec("equip.zaros", t.player.equip, "staff_of_zaros")
         t.ticks(2)
         ok, d = press(t, "combat_interface:autocast_defensive")
-        t.check("open.ancient", ok and varp(t, "varp664_spitfire_coord") == 4675
-            and varbit(t, "varb2668_autocast_defmode") == 1,
-            d .. "; varp664 " .. tostring(varp(t, "varp664_spitfire_coord")) .. " defmode "
-            .. tostring(varbit(t, "varb2668_autocast_defmode")) .. " (want 4675, 1)")
+        t.check("open.ancient", ok and varp(t, "varp_spitfire_coord") == 4675
+            and varbit(t, "varbit_autocast_defmode") == 1,
+            d .. "; varp664 " .. tostring(varp(t, "varp_spitfire_coord")) .. " defmode "
+            .. tostring(varbit(t, "varbit_autocast_defmode")) .. " (want 4675, 1)")
         ok, d = press(t, "autocast:spells", 46)
-        t.check("pick.ice_barrage", ok and varbit(t, "varb276_autocast_spell") == 46,
-            d .. "; autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " (want 46)")
+        t.check("pick.ice_barrage", ok and varbit(t, "varbit_autocast_spell") == 46,
+            d .. "; autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " (want 46)")
 
         -- A plain staff casts no Ancient Magicks: the pick goes.
         t.exec("equip.air2", t.player.equip, "staff_of_air")
         t.ticks(2)
-        t.check("weapon.revalidate", varbit(t, "varb276_autocast_spell") == 0 and varp(t, "varp43_com_mode") == 1,
-            "autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " com_mode "
-            .. tostring(varp(t, "varp43_com_mode")) .. " (want 0, 1)")
+        t.check("weapon.revalidate", varbit(t, "varbit_autocast_spell") == 0 and varp(t, "varp_com_mode") == 1,
+            "autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " com_mode "
+            .. tostring(varp(t, "varp_com_mode")) .. " (want 0, 1)")
 
         -- The pick casts, and the swing's ~player_combat_stat keeps the mode at 4
         -- rather than clamping it into the staff's style row.
-        t.cheat("::setvar varb4070_spellbook 0", false)
+        t.cheat("::setvar varbit_spellbook 0", false)
         t.cheat("::give mindrune 50", false)
         press(t, "combat_interface:autocast_normal")
         press(t, "autocast:spells", 1)
@@ -95,16 +95,16 @@ return {
         t.ticks(12)
         local _, after = t.skill.read("magic")
         local gained = (type(after) == "table" and type(before) == "table") and (after.experience - before.experience) or nil
-        t.check("autocast.casts", gained ~= nil and gained > 0 and varp(t, "varp43_com_mode") == 4,
-            "magic xp +" .. tostring(gained) .. " com_mode " .. tostring(varp(t, "varp43_com_mode"))
+        t.check("autocast.casts", gained ~= nil and gained > 0 and varp(t, "varp_com_mode") == 4,
+            "magic xp +" .. tostring(gained) .. " com_mode " .. tostring(varp(t, "varp_com_mode"))
             .. " (want > 0, 4)")
 
         -- A style button ends autocast and is the style.
         press(t, "combat_interface:style_slot_0")
-        t.check("style.ends", varbit(t, "varb276_autocast_spell") == 0 and varp(t, "varp43_com_mode") == 0
-            and varp(t, "varp46_com_stance") == 1,
-            "autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " com_mode "
-            .. tostring(varp(t, "varp43_com_mode")) .. " com_stance " .. tostring(varp(t, "varp46_com_stance"))
+        t.check("style.ends", varbit(t, "varbit_autocast_spell") == 0 and varp(t, "varp_com_mode") == 0
+            and varp(t, "varp_com_stance") == 1,
+            "autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " com_mode "
+            .. tostring(varp(t, "varp_com_mode")) .. " com_stance " .. tostring(varp(t, "varp_com_stance"))
             .. " (want 0, 0, 1: Bash)")
 
         -- A ranged weapon leaves com_stance where it was (RSProx: 1 write in
@@ -112,17 +112,17 @@ return {
         press(t, "combat_interface:style_slot_1")
         t.exec("equip.bow", t.player.equip, "shortbow")
         t.ticks(2)
-        t.check("stance.ranged_keeps", varp(t, "varp46_com_stance") == 2,
-            "com_stance " .. tostring(varp(t, "varp46_com_stance")) .. " (want 2, Pound's, kept)")
+        t.check("stance.ranged_keeps", varp(t, "varp_com_stance") == 2,
+            "com_stance " .. tostring(varp(t, "varp_com_stance")) .. " (want 2, Pound's, kept)")
 
         -- Remembered across a swap (wiki Autocast; RSProx 101: the bow clears the
         -- client's three, the staff sets them back with no click). A bow style
         -- clicked meanwhile is the bow's, and the staff keeps its autocast.
         local function state()
-            return "autocast_spell " .. tostring(varbit(t, "varb276_autocast_spell")) .. " set "
-                .. tostring(varbit(t, "varb275_autocast_set")) .. " defmode "
-                .. tostring(varbit(t, "varb2668_autocast_defmode")) .. " com_mode "
-                .. tostring(varp(t, "varp43_com_mode"))
+            return "autocast_spell " .. tostring(varbit(t, "varbit_autocast_spell")) .. " set "
+                .. tostring(varbit(t, "varbit_autocast_set")) .. " defmode "
+                .. tostring(varbit(t, "varbit_autocast_defmode")) .. " com_mode "
+                .. tostring(varp(t, "varp_com_mode"))
         end
         t.exec("equip.air3", t.player.equip, "staff_of_air")
         t.ticks(2)
@@ -130,14 +130,14 @@ return {
         press(t, "autocast:spells", 1)
         t.exec("equip.bow2", t.player.equip, "shortbow")
         t.ticks(2)
-        t.check("remember.suspended", varbit(t, "varb276_autocast_spell") == 0 and varbit(t, "varb275_autocast_set") == 0
-            and varbit(t, "varb2668_autocast_defmode") == 0 and varp(t, "varp43_com_mode") ~= 4,
+        t.check("remember.suspended", varbit(t, "varbit_autocast_spell") == 0 and varbit(t, "varbit_autocast_set") == 0
+            and varbit(t, "varbit_autocast_defmode") == 0 and varp(t, "varp_com_mode") ~= 4,
             state() .. " (want 0, 0, 0, the bow's style)")
         press(t, "combat_interface:style_slot_1")
         t.exec("equip.air4", t.player.equip, "staff_of_air")
         t.ticks(2)
-        t.check("remember.restored", varbit(t, "varb276_autocast_spell") == 1 and varbit(t, "varb275_autocast_set") == 1
-            and varbit(t, "varb2668_autocast_defmode") == 1 and varp(t, "varp43_com_mode") == 4,
+        t.check("remember.restored", varbit(t, "varbit_autocast_spell") == 1 and varbit(t, "varbit_autocast_set") == 1
+            and varbit(t, "varbit_autocast_defmode") == 1 and varp(t, "varp_com_mode") == 4,
             state() .. " (want 1, 1, 1, 4)")
 
         -- Focus before a normal autocast comes back as Pound (RSProx 1703).
@@ -146,7 +146,7 @@ return {
         press(t, "autocast:spells", 1)
         press(t, "combat_interface:autocast_normal")
         press(t, "autocast:spells", 0)
-        t.check("reset.off_defensive", varbit(t, "varb276_autocast_spell") == 0 and varp(t, "varp43_com_mode") == 1,
+        t.check("reset.off_defensive", varbit(t, "varbit_autocast_spell") == 0 and varp(t, "varp_com_mode") == 1,
             state() .. " (want 0, com_mode 1: Pound, not Focus)")
     end,
 }

@@ -23,9 +23,9 @@ lines I read, not the lines a group plan claimed.
 | D7 | `TORIRS_WIDGET_LOADED/CLOSED` are **not** a blocker. `BOUND`/`UNBOUND` are already raised per watch per publication fence and carry role bind/unbind. `LOADED/CLOSED` stay on the list only because they distinguish *interface changed* from *rebound*. | The contract comment says so, and the dispatch loop exists. | `src/plugin/torirs_plugin_contract.h:222-232`; `src/plugin/torirs_plugin_host.c:7264-7288` |
 | D8 | The scheduler pumps **twice** per frame: at `FRAME_START` and again after `App_PluginLayoutTick`. | Within one `app_frame`, `PluginHost_FrameStart` (:569) precedes the packet pump (:891) which precedes `App_PluginLayoutTick` (:940). A single FRAME_START pump can never see this frame's own events. | `src/app/app_frame.c:569, 891, 940, 2166` |
 | D9 | `iface(<name>, <child>)`'s second argument is a **numeric expression only**. Symbolic child names do not parse. | `revconfig_role_parse_ref`'s iface branch calls `revconfig_role_parse_int`, which requires the whole trimmed value to parse as an int expression. | `src/revconfig/revconfig.c:2679-2694, 2724-2748` |
-| D10 | Rung-level alternation already exists as **repeated `match=` lines**. `any(...)` is needed only *inside* one rung's numeric argument (because `|` is bitwise-or); `derive=` rides the existing, unused `UITreeRoleTable.fallback` hook. | `[role:sidetab_3]` ships four `match=` lines today; the fallback pointer exists and nothing sets it. | `revconfig/osrs239/osrs239_dat2_cache.ini:1311-1315`; `src/ui/uitree_role.h:146-154`; `src/revconfig/revconfig.c:626-636` |
+| D10 | Rung-level alternation already exists as **repeated `match=` lines**. `any(...)` is needed only *inside* one rung's numeric argument (because `|` is bitwise-or); `derive=` rides the existing, unused `UITreeRoleTable.fallback` hook. | `[role:sidetab_3]` ships four `match=` lines today; the fallback pointer exists and nothing sets it. | `revconfig/osrs239/client_revconfig_osrs239.ini:1311-1315`; `src/ui/uitree_role.h:146-154`; `src/revconfig/revconfig.c:626-636` |
 | D11 | Component content symbols are always `"<iface>:<child>"`. | The pack stores the qualified string. | `src/torirsserver/torirs_server_content.c:428,438` |
-| D12 | dat1 child index comes from the `com_N` **name**, not section order. | `multi2.if`'s sections appear in order `com_0,1,2,5,3,4,8,6,7`. osrs239 `.if` files are the opposite: order **is** the index (verified against `[role:report_button] match=iface(chat, 31)` → `chatbox.if` section 31 = `reportabuse`). | `LostCity_Content2/scripts/interface_chat/interfaces/multi2.if`; `revconfig/osrs239/osrs239_dat2_cache.ini:818-819` |
+| D12 | dat1 child index comes from the `com_N` **name**, not section order. | `multi2.if`'s sections appear in order `com_0,1,2,5,3,4,8,6,7`. osrs239 `.if` files are the opposite: order **is** the index (verified against `[role:report_button] match=iface(chat, 31)` → `chatbox.if` section 31 = `reportabuse`). | `LostCity_Content2/scripts/interface_chat/interfaces/multi2.if`; `revconfig/osrs239/client_revconfig_osrs239.ini:818-819` |
 
 ### Corrections applied (confirmed by opening the file)
 
@@ -170,17 +170,17 @@ have no `.if` section and only a `cc()` role can name them.
 ## 2. rs289lc roles
 
 `revconfig/rs289lc/*.ini` declares 2 roles; the shared dat1 UI half
-(`revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini`) declares 17 more. dat1 ids are flat
+(`revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini`) declares 17 more. dat1 ids are flat
 cache-global component ids — never `iface<<16|child`. **dat1 child index is the
 `com_N` name's number, not section order** (D12). Ids cross-checked against
 `LostCity_Content2/pack/interface.pack`; the family is `id(<flat id>)`.
 
 | role | rs289lc binding |
 |---|---|
-| `panel_inventory` | exists — `match=slot(sidebar, 3)` (`rs245_2lc_dat1_ui.ini:112`) |
+| `panel_inventory` | exists — `match=slot(sidebar, 3)` (`client_revconfig_rs245_2lc_ui.ini:112`) |
 | `panel_equipment` | exists — `match=slot(sidebar, 4)` (`:115`) |
 | `sidetab_3` | not needed — dat1 answers `IF_SETTAB` directly; `app_plugin_tab_select`'s non-CS2 branch handles it |
-| `chat_input` | unknown: dat1's chat log + input are ONE builtin widget (`[component:chat_region]` type=chat, `rs245_2lc_dat1_ui.ini:592-605`). Likely no component to bind; see U7 |
+| `chat_input` | unknown: dat1's chat log + input are ONE builtin widget (`[component:chat_region]` type=chat, `client_revconfig_rs245_2lc_ui.ini:592-605`). Likely no component to bind; see U7 |
 | `chat_modal_host` | `derive=chat_modal_host` → `app->slots.chat_com_id` (`src/game/rs_ui_slots.c:325`) |
 | `dialog_npc_universe/head/name/text/continue` | per line count, 4 interfaces: `npcchat1 id(4882)` (com_0 model, com_1 name, com_2 line, com_3 continue), `npcchat2 id(4887)`, `npcchat3 id(4893)`, `npcchat4 id(4900)` (com_0 model, com_1 name, com_2..com_5 lines, com_6 continue). Member set needs `any(...)` |
 | `dialog_player_*` | `chat1 id(968)`, `chat2 id(973)`, `chat3 id(979)`, `chat4 id(986)` — same shape, portrait mirrored right. com counts confirmed for chat1 (4) and chat4 (7); chat2/chat3 unread |
@@ -839,7 +839,7 @@ Bindings: §2. Mount/await events on this lane are `chat_opened`
 | U4 | Does `chat.head().id` return the raw server-sent npc id or the multi-resolved one? `app_if_head_poll` resolves it every poll but `app_if_head_store` never writes the resolved value back. | `src/app/app_if_models.c:274,704`; `App_NpctypeResolveMultiId` |
 | U5 | `inv_op`'s completion signal is generic — an op with no observable effect times out identically to a dropped click. Per-op expected-result table, or accept that `ok` means "dispatched"? | owner decision |
 | U6 | Is `var_serv[]` ever stale enough relative to a live embedded-server read to change `var.expect`'s answer? | `src/varp/varp_manager.h:78-80`; the VARP packet handlers |
-| U7 | Does the dat1 lane's multi-choice dialogue render as a distinct component tree at all, or as text inside the single builtin chat widget? If the latter, `dialog_options_row_N` has nothing to bind to there regardless of cache mining. | `revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini:592-621`; the rs289-era dialogue-choice implementation |
+| U7 | Does the dat1 lane's multi-choice dialogue render as a distinct component tree at all, or as text inside the single builtin chat widget? If the latter, `dialog_options_row_N` has nothing to bind to there regardless of cache mining. | `revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini:592-621`; the rs289-era dialogue-choice implementation |
 | U8 | Is `TORIRS_EMBED_SERVER` guaranteed for every lane a quest test runs against, or must the socket-server `t.cheat` fallback be a first-class result? | owner decision |
 | U9 | Is bypassing `api_tab_select`'s `dispatch_event` gate acceptable for a test-only module, or should a resume be tagged as one of the permitted callback kinds so the same gated path plugins use is exercised? | `src/plugin/torirs_plugin_host.c:1354-1420` |
 | U10 | What are `objbox1_special`..`objbox4_special` for? No caller found in `chat.rs2`. | grep the whole LostCity server script tree, not just `interface_chat` |

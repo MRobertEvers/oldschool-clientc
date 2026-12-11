@@ -91,8 +91,8 @@ return {
         end
         t.expect("akkha.ranged_lands", landed > 0 and "ok" or "fail", string.format("%d ranged hits landed", landed))
         -- the HUD's damage counters: the raid's total and this room's, both counting his hits
-        local _, done = t.var.server("varb14325_toa_damage_done")
-        local _, room = t.var.server("varb14374_toa_damage_done_current")
+        local _, done = t.var.server("varbit_toa_damage_done")
+        local _, room = t.var.server("varbit_toa_damage_done_current")
         t.expect("akkha.damage_counters", ((tonumber(done) or 0) > 0 and tonumber(room) == tonumber(done)) and "ok" or "fail",
             string.format("done %s, this room %s", tostring(done), tostring(room)))
 

@@ -24,7 +24,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setvar varp385_troll_love 35",
+        "::setvar varp_troll_love 35",
         "::setlevel attack 45",
         "::setlevel strength 1",
         "::setlevel defence 31",
@@ -41,7 +41,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp385_troll_love",
+            varp = "varp_troll_love",
             constants = { dispose_of_arrg = 35, defeated_arrg = 40 },
             row = "quest_trollromance",
             display = "Troll Romance",
@@ -99,7 +99,7 @@ return {
         hold(16)
         local safe_tick = mark("safespot")
         -- Auto-retaliate off for the walk (his hits would turn the player back).
-        t.cheat("::setvar varp172_option_nodef 1")
+        t.cheat("::setvar varp_option_nodef 1")
         t.player.walk_to(2897, 3619, 20)
         hold(24)
         do
@@ -109,7 +109,7 @@ return {
         end
         t.prayer.set("protectfrommissiles", false)
         local kill_tick = mark("kill")
-        t.cheat("::setvar varp172_option_nodef 0")
+        t.cheat("::setvar varp_option_nodef 0")
         t.cheat("::setlevel attack 99")
         t.cheat("::setlevel strength 99")
         t.cheat("::setlevel defence 99")

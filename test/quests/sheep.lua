@@ -28,7 +28,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp179_sheep",
+            varp = "varp_sheep",
             constants = {
                 complete = 22,
                 last_wool = 20,

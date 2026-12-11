@@ -351,10 +351,10 @@ test_shipped_profiles(void)
             int duplicate = 0;
             size_t length;
 
-            if( strncmp(line, "revconfig_ui=", 13) == 0 )
-                value = line + 13;
-            else if( strncmp(line, "revconfig_cache=", 16) == 0 )
-                value = line + 16;
+            if( strncmp(line, "client_revconfig_ui=", 20) == 0 )
+                value = line + 20;
+            else if( strncmp(line, "client_revconfig=", 17) == 0 )
+                value = line + 17;
             if( !value )
                 continue;
 
@@ -405,7 +405,7 @@ test_shipped_tab_maps(void)
         return;
 
     RevConfigRefs_Init(&refs);
-    snprintf(path, sizeof(path), "%s/revconfig/osrs239/osrs239_dat2_cache.ini", root);
+    snprintf(path, sizeof(path), "%s/revconfig/osrs239/client_revconfig_osrs239.ini", root);
     RevConfigRefs_LoadSources(&refs, NULL, path, NULL);
     TEST_ASSERT(RevConfigRefs_Get(&refs, "tab", "inventory") == 3, "osrs239: inventory is tab 3");
     TEST_ASSERT(RevConfigRefs_Get(&refs, "tab", "combat") == 0, "osrs239: combat is tab 0");
@@ -427,7 +427,7 @@ test_shipped_tab_maps(void)
     RevConfigRefs_Free(&refs);
 
     RevConfigRefs_Init(&refs);
-    snprintf(path, sizeof(path), "%s/revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini", root);
+    snprintf(path, sizeof(path), "%s/revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini", root);
     RevConfigRefs_LoadSources(&refs, path, NULL, NULL);
     TEST_ASSERT(RevConfigRefs_Get(&refs, "tab", "inventory") == 3, "rs245: inventory is tab 3 too");
     TEST_ASSERT(RevConfigRefs_Get(&refs, "tab", "combat") == 0, "rs245: combat is tab 0 too");
@@ -437,7 +437,7 @@ test_shipped_tab_maps(void)
     RevConfigRefs_Free(&refs);
 
     RevConfigRefs_Init(&refs);
-    snprintf(path, sizeof(path), "%s/revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini", root);
+    snprintf(path, sizeof(path), "%s/revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini", root);
     RevConfigRefs_LoadSources(&refs, NULL, path, NULL);
     TEST_ASSERT(RevConfigRefs_Get(&refs, "varp", "varp173_run_mode") == 173, "rs245: the run varp");
     TEST_ASSERT(
@@ -446,7 +446,7 @@ test_shipped_tab_maps(void)
     TEST_ASSERT(RevConfigRefs_Get(&refs, "iface", "orb_run_off") == 152, "rs245: the walk stone");
     /* A dat1 cache has no varbit table; every name has to answer -1. */
     TEST_ASSERT(
-        RevConfigRefs_Get(&refs, "varbit", "varb14869_ground_items_enabled") == -1,
+        RevConfigRefs_Get(&refs, "varbit", "varbit_ground_items_enabled") == -1,
         "rs245 declares no varbits");
     RevConfigRefs_Free(&refs);
 }

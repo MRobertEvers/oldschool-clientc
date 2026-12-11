@@ -64,7 +64,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp11_fishingcompo",
+            varp = "varp_fishingcompo",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -308,7 +308,7 @@ return {
         t.exec("putGarlicInPipe.use", t.player.use_on, "garlic", pipe_target)
         t.exec("putGarlicInPipe.box", t.chat.play, { "objbox:You stash the garlic in the pipe.", "end" })
         count_is("putGarlicInPipe.garlicGone", "garlic", 0, 5, "the garlic, on the box's click")
-        local gp_result, gp = t.var.server("varb2051_fishingcompo_garlicpipe")
+        local gp_result, gp = t.var.server("varbit_fishingcompo_garlicpipe")
         t.check("putGarlicInPipe.varbit", gp_result == "ok" and gp == 1, "garlicpipe -> " .. tostring(gp))
 
         -- [1190..1210]: the pipes' spot, paid and out of the competition:

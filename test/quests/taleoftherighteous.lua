@@ -34,7 +34,7 @@ return {
 
     run = function(t)
         local tor_bind = {
-            varp = "varb6358_shayzienquest",
+            varp = "varbit_shayzienquest",
             constants = {
                 not_started = 0, started = 1, prison = 3, gate_open = 4, skeleton = 5, shiro = 6, duffy = 7,
                 rope = 8, cavern = 9, altar = 10, surface = 11, cave2 = 12, gnosi = 13, shiro2 = 14,
@@ -559,7 +559,7 @@ return {
                 t.player.walk_to(1542, 3570, 10)
             end
         end
-        t.exec("returnToPhileasTent.await", t.var.await, "varb6358_shayzienquest", 16, 30)
+        t.exec("returnToPhileasTent.await", t.var.await, "varbit_shayzienquest", 16, 30)
         t.exec("returnToPhileasTent-dialog", t.chat.play, {
             "player:Err, this doesn't look good.",
         })
@@ -603,7 +603,7 @@ return {
         local _, coins1 = t.inv.count("coins")
         t.check("reward.coins", (coins1 or 0) - (coins0 or 0) == 8000, "coins " .. tostring(coins0) .. " -> " .. tostring(coins1) .. " (want +8000)")
         t.expect("reward.page", t.inv.expect_has("veos_memoirs_shay_page", 1))
-        t.check("reward.varbit", select(2, t.var.server("varb6359_shayzienquest_reward")) == 1, "shayzienquest_reward = 1 (RSProx index 4425 [2136])")
+        t.check("reward.varbit", select(2, t.var.server("varbit_shayzienquest_reward")) == 1, "shayzienquest_reward = 1 (RSProx index 4425 [2136])")
         t.finish(0)
     end,
 }

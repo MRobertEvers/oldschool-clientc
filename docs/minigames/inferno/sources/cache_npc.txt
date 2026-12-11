@@ -40,7 +40,7 @@
   readyanim=thzaar_staff_ready
   walkanim=thzaar_staff_walk
   vislevel=1
-  multivarp=varp1585_total_zuk_kills
+  multivarp=varp_total_zuk_kills
   multinpc1=inferno_master_1op
   multinpc2=inferno_master_2op
   footprintsize=102

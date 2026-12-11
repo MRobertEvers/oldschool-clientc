@@ -1363,7 +1363,7 @@ selftest_singles_in_combat_with(
     const struct ToriRSServerPlayer* player,
     int slot)
 {
-    int aggressive = ToriRSServer_WorldVarp("varp6431_aggressive_npc");
+    int aggressive = ToriRSServer_WorldVarp("varp_torirs_aggressive_npc");
 
     assert(aggressive >= 0);
     return ToriRSServer_CombatSinglesTicksLeft(srv, player) > 0 &&
@@ -1373,8 +1373,8 @@ selftest_singles_in_combat_with(
 static void
 selftest_singles_clear(struct ToriRSServerPlayer* player)
 {
-    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp9695_lastcombat"), 0);
-    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp6431_aggressive_npc"), 0);
+    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_lastcombat"), 0);
+    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_aggressive_npc"), 0);
 }
 
 /* `[proc,npc_set_attack_vars]`'s two writes, by hand: `slot` just swung. */
@@ -1384,8 +1384,8 @@ selftest_singles_stamp(
     struct ToriRSServerPlayer* player,
     int slot)
 {
-    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp9695_lastcombat"), srv->tick);
-    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp6431_aggressive_npc"),
+    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_lastcombat"), srv->tick);
+    ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_aggressive_npc"),
                          selftest_singles_npc_uid(srv, slot));
 }
 
@@ -3218,24 +3218,26 @@ selftest_var_spelled_with_id(
     const char* name,
     const char** out_rest)
 {
-    const char* c;
+    /* A var's full name: its kind, and for ours `torirs_`, before the rest
+     * (`varp_torirs_bankpin_code` -> `bankpin_code`). */
+    static const char* const k_prefixes[] = { "varp_torirs_", "varbit_torirs_", "varp_", "varbit_" };
 
-    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
-        return 0;
-    c = name + 4;
-    if( !isdigit((unsigned char)*c) )
-        return 0;
-    while( isdigit((unsigned char)*c) )
-        c++;
-    if( *c != '_' || !c[1] )
-        return 0;
-    *out_rest = c + 1;
-    return 1;
+    for( size_t i = 0; i < sizeof(k_prefixes) / sizeof(k_prefixes[0]); i++ )
+    {
+        size_t length = strlen(k_prefixes[i]);
+
+        if( strncmp(name, k_prefixes[i], length) == 0 && name[length] )
+        {
+            *out_rest = name + length;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /*
  * A save writes a var by its full spelling, the name exactly as its name table
- * has it (`varp6402_bankpin_code`), and a load matches only that
+ * has it (`varp_torirs_bankpin_code`), and a load matches only that
  * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). A name spelled any
  * other way -- the bare `bankpin_code`, or the prefix put on a name the table
  * spells without one -- is a name the content does not have: the rename table
@@ -3261,7 +3263,7 @@ selftest_save_var_spelling(
     int before = 0;
 
     /* A perm varp spelled with its id, whose bare rest is no name of its own:
-     * varp6402_bankpin_code when this content has it. */
+     * varp_torirs_bankpin_code when this content has it. */
     for( int i = 0, count = 1; i < count; i++ )
     {
         int id;
@@ -3284,14 +3286,14 @@ selftest_save_var_spelling(
         if( !def || !def->scope_perm || ToriRSServer_VarpSlot(id) < 0 || strlen(name) >= 60 ||
             ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, rest) >= 0 )
             continue;
-        if( varp < 0 || strcmp(name, "varp6402_bankpin_code") == 0 )
+        if( varp < 0 || strcmp(name, "varp_torirs_bankpin_code") == 0 )
         {
             varp = id;
             snprintf(full, sizeof(full), "%s", name);
             snprintf(bare, sizeof(bare), "%s", rest);
         }
     }
-    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp<id>_<name> for the spelling fixture");
+    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp_<name> for the spelling fixture");
     if( varp < 0 )
         return;
     before = (int)ToriRSServer_Varp(player, varp);
@@ -3361,7 +3363,7 @@ selftest_save_var_spelling(
                    "and the next save writes it as '%s = 4242'", full);
 
     /* ---- an old full spelling renamed to a new full spelling --------- */
-    /* What a content migration writes: `varp varp6402_bankpin_code=
+    /* What a content migration writes: `varp varp_torirs_bankpin_code=
      * varp_bankpin_code`. Here the table has the Jagex spelling, so the old
      * one is the tree's own kind-only spelling. */
     snprintf(text, sizeof(text), "varp varp_%s=%s\n", bare, full);
@@ -4224,9 +4226,9 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
             int station_loc =
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "canoeing_canoestation_lumbridge");
             int state_bit =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1839_canoestation_state_lumbridge");
-            int type_bit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1843_canoe_type");
-            int from_bit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1846_canoe_startfrom");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_canoestation_state_lumbridge");
+            int type_bit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_canoe_type");
+            int from_bit = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_canoe_startfrom");
             int log_cell = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "canoeing:log");
             int dest_guild =
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "canoe_map_lum:destination_2");
@@ -4261,12 +4263,12 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
              */
             {
                 static const char* const carriers[] = {
-                    "varp674_canoeing_river_lum",      /* stations 1-4  */
-                    "varp2742_canoeing_river_lum_2",    /* Ferox Enclave */
-                    "varp5479_canoeing_river_dougne",   /* stations 6, 8, 9, 10 */
-                    "varp5480_canoeing_river_dougne_2", /* Tree Gnome Village   */
-                    "varp675_canoeing_menu",           /* canoe_type      */
-                    "varp5481_canoeing_menu_2",         /* canoe_startfrom, canoe_river */
+                    "varp_canoeing_river_lum",      /* stations 1-4  */
+                    "varp_canoeing_river_lum_2",    /* Ferox Enclave */
+                    "varp_canoeing_river_dougne",   /* stations 6, 8, 9, 10 */
+                    "varp_canoeing_river_dougne_2", /* Tree Gnome Village   */
+                    "varp_canoeing_menu",           /* canoe_type      */
+                    "varp_canoeing_menu_2",         /* canoe_startfrom, canoe_river */
                 };
                 for( size_t ci = 0; ci < sizeof(carriers) / sizeof(carriers[0]); ci++ )
                 {
@@ -5063,8 +5065,8 @@ static void
 selftest_style_memory(struct ToriRSServer* srv)
 {
     static const char* const k_memory[4] = {
-        "varp8211_combat_style_memory_0", "varp8212_combat_style_memory_1",
-        "varp8213_combat_style_memory_2", "varp8214_combat_style_memory_3",
+        "varp_torirs_combat_style_memory_0", "varp_torirs_combat_style_memory_1",
+        "varp_torirs_combat_style_memory_2", "varp_torirs_combat_style_memory_3",
     };
     static struct ToriRSServerItem saved_inv[TORIRSSERVER_INV_SLOTS];
     static struct ToriRSServerItem saved_worn[TORIRSSERVER_WORN_SLOTS];
@@ -5088,8 +5090,8 @@ selftest_style_memory(struct ToriRSServer* srv)
     }
     assert(p);
 
-    com_mode = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp43_com_mode");
-    category = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb357_combat_weapon_category");
+    com_mode = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_com_mode");
+    category = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_combat_weapon_category");
     scimitar = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_scimitar");
     scimitar2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "iron_scimitar");
     shortbow = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "shortbow");
@@ -5249,13 +5251,13 @@ selftest_backpack_op_interrupts(struct ToriRSServer* srv)
         int potion = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "4dose1attack");
         int scimitar = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bronze_scimitar");
         int option_nodef =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp172_option_nodef");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_nodef");
         int action_delay =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6407_action_delay");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_action_delay");
         int food_delay =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7899_consume_food_delay");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_consume_food_delay");
         int potion_delay =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7900_consume_potion_delay");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_consume_potion_delay");
         int goblin = goblin_type >= 0
                          ? npc_spawn(srv, goblin_type, g_home_x + 3, g_home_z + 5, 0)
                          : -1;
@@ -5300,10 +5302,12 @@ selftest_backpack_op_interrupts(struct ToriRSServer* srv)
             npc->huntmode = TORIRSSERVER_HUNT_NONE;
             npc->max_hitpoints = 400;
             npc->hitpoints = 400;
-            p->stat_level[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            p->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            ToriRSServer_CombatSyncHitpoints(p);
-            p->hitpoints = p->max_hitpoints;
+            /* Through CombatSetLevel, xp and all: the base level is the xp's
+             * (`ToriRSServer_CombatAddXp` re-reads it, as LostCity's addXp
+             * does), so a level written without its xp lasted until the first
+             * hit that landed paid Hitpoints xp -- level 1 again, and the
+             * goblin's next swing killed the player mid-section. */
+            ToriRSServer_CombatSetLevel(p, TORIRSSERVER_STAT_HITPOINTS, 99);
             worn_set(p, TORIRSSERVER_WEAR_WEAPON, -1, 0);
 
             /* 1. Pathing, then a backpack op. */
@@ -6996,9 +7000,9 @@ ToriRSServer_WorldSelftest(void)
             static struct ToriRSServerCapture varp_capture;
             const char* path = ToriRSServer_SavePath("gwd_restart_selftest");
             int instance_varp = ToriRSServer_ContentSymbol(
-                TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
             int faction_varp = ToriRSServer_ContentSymbol(
-                TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
             int client_varps = ToriRSServer_VarpClientCount();
 
             SELFTEST_CHECK(
@@ -7161,7 +7165,7 @@ ToriRSServer_WorldSelftest(void)
         {
             int td_stats[2] = { ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "fletching"),
                                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "smithing") };
-            int td_notes = ToriRSServer_WorldVarp("varp7584_td_notes_read");
+            int td_notes = ToriRSServer_WorldVarp("varp_torirs_td_notes_read");
             int td_saved_notes = td_notes >= 0 ? ToriRSServer_Varp(player, td_notes) : 0;
             int td_saved_level[2] = { 0, 0 };
             int td_saved_xp[2] = { 0, 0 };
@@ -7265,8 +7269,8 @@ ToriRSServer_WorldSelftest(void)
                 const char* varp;
                 const char* what;
             } td_ground[] = {
-                { "smouldering_gland", "varp7579_td_gland_left", "crushing a smouldering gland" },
-                { "smouldering_heart", "varp7580_td_heart_hold_left", "crushing a smouldering heart" },
+                { "smouldering_gland", "varp_torirs_td_gland_left", "crushing a smouldering gland" },
+                { "smouldering_heart", "varp_torirs_td_heart_hold_left", "crushing a smouldering heart" },
                 /* The flesh has no varp of its own — its counter is the ground
                  * pile's count — so it is asserted on the pile shrinking. */
                 { "smouldering_pile_of_flesh", NULL, "eating from a pile of flesh" },
@@ -8014,7 +8018,7 @@ ToriRSServer_WorldSelftest(void)
                 };
                 int slayer = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "slayer");
                 int damagetype = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6970_damagetype");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_damagetype");
                 int slash = ToriRSServer_ContentConstantInt("slash_style", -1);
 
                 SELFTEST_CHECK(
@@ -8413,7 +8417,7 @@ ToriRSServer_WorldSelftest(void)
                     SSVM_ProviderGetByName(
                         srv->scripts, "[queue,ancient_godsword_sacrifice]");
                 int mark_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7415_ancient_godsword_mark_count");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_ancient_godsword_mark_count");
                 int nex_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "nex");
                 int ancient_sword = ToriRSServer_ContentSymbol(
                     TORIRSSERVER_PACK_OBJ, "ancient_godsword");
@@ -9006,7 +9010,7 @@ ToriRSServer_WorldSelftest(void)
 
                     player->stat_level[TORIRSSERVER_STAT_PRAYER] = 99;
                     player->stat_boosted[TORIRSSERVER_STAT_PRAYER] = 99;
-                    if( selftest_prayer_on(srv, "varb4118_prayer_protectfrommelee") )
+                    if( selftest_prayer_on(srv, "varbit_prayer_protectfrommelee") )
                         selftest_prayer_toggle(srv, "prayer_protectfrommelee");
                     for( size_t style = 0;
                          style < sizeof(melee_constants) /
@@ -9036,7 +9040,7 @@ ToriRSServer_WorldSelftest(void)
                     }
                     selftest_prayer_toggle(srv, "prayer_protectfrommelee");
                     SELFTEST_CHECK(
-                        selftest_prayer_on(srv, "varb4118_prayer_protectfrommelee"),
+                        selftest_prayer_on(srv, "varbit_prayer_protectfrommelee"),
                         "Protect from Melee is active for GWD outcome matrix");
                     for( size_t style = 0;
                          style < sizeof(melee_constants) /
@@ -9075,7 +9079,7 @@ ToriRSServer_WorldSelftest(void)
                     int32_t ranged_args[3] = { 1, 16, 30 };
 
                     if( selftest_prayer_on(
-                            srv, "varb4117_prayer_protectfrommissiles") )
+                            srv, "varbit_prayer_protectfrommissiles") )
                         selftest_prayer_toggle(
                             srv, "prayer_protectfrommissiles");
                     memset(player->queue, 0, sizeof(player->queue));
@@ -9101,7 +9105,7 @@ ToriRSServer_WorldSelftest(void)
                     memset(player->queue, 0, sizeof(player->queue));
                     SELFTEST_CHECK(
                         selftest_prayer_on(
-                            srv, "varb4117_prayer_protectfrommissiles") &&
+                            srv, "varbit_prayer_protectfrommissiles") &&
                             ToriRSServer_ScriptsRunProcArgsOnNpc(
                                 srv, "[proc,playerhit_n_ranged]", slots[4],
                                 ranged_args, 3) &&
@@ -9123,7 +9127,7 @@ ToriRSServer_WorldSelftest(void)
                     int maximum_seed = -1;
 
                     if( selftest_prayer_on(
-                            srv, "varb4116_prayer_protectfrommagic") )
+                            srv, "varbit_prayer_protectfrommagic") )
                         selftest_prayer_toggle(
                             srv, "prayer_protectfrommagic");
                     for( int seed = 0;
@@ -9162,7 +9166,7 @@ ToriRSServer_WorldSelftest(void)
                         srv->script_env, (uint64_t)maximum_seed);
                     SELFTEST_CHECK(
                         selftest_prayer_on(
-                            srv, "varb4116_prayer_protectfrommagic") &&
+                            srv, "varbit_prayer_protectfrommagic") &&
                             ToriRSServer_ScriptsRunProcArgsOnNpc(
                                 srv, "[proc,gwd_boss_magic_fixed]", slots[3],
                                 magic_args, 3) &&
@@ -10861,7 +10865,7 @@ ToriRSServer_WorldSelftest(void)
                         srv->npcs[boss].script_vars[2] = 4;
                         ToriRSServer_ScriptsRunProcOnNpc(
                             srv, "[proc,nex_update_zaros_overhead]", boss);
-                        ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp6970_damagetype"), TORIRSSERVER_DAMAGE_CRUSH);
+                        ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_damagetype"), TORIRSSERVER_DAMAGE_CRUSH);
                         player->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 99;
                         player->hitpoints = 99;
                         args[0] = 20;
@@ -10873,7 +10877,7 @@ ToriRSServer_WorldSelftest(void)
                                 player->hitpoints == 89,
                             "Nex Deflect Melee reflects half a 20 hit (out %d, hp %d)",
                             out, player->hitpoints);
-                        ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp6970_damagetype"), 4);
+                        ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_damagetype"), 4);
                         player->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 99;
                         player->hitpoints = 99;
                         SELFTEST_CHECK(
@@ -11272,7 +11276,7 @@ ToriRSServer_WorldSelftest(void)
                     player->stat_boosted[TORIRSSERVER_STAT_PRAYER] = 80;
                     player->stat_boosted[TORIRSSERVER_STAT_MAGIC] = 99;
                     ToriRSServer_VarpPut(player, ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARP, "varp7285_nex_cough_until"), srv->tick + 10);
+                        TORIRSSERVER_PACK_VARP, "varp_torirs_nex_cough_until"), srv->tick + 10);
                     SELFTEST_CHECK(
                         ToriRSServer_ScriptsRunProcOnNpc(
                             srv, "[queue,nex_cough_tick]", boss) &&
@@ -11531,7 +11535,7 @@ ToriRSServer_WorldSelftest(void)
                             remaining == 0 &&
                                 ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(
                                     TORIRSSERVER_PACK_VARP,
-                                    "varp7285_nex_cough_until")) == 0,
+                                    "varp_torirs_nex_cough_until")) == 0,
                             "Nex cleanup removes every armed effect and cough "
                             "deadline (remaining %d)", remaining);
                     }
@@ -11593,15 +11597,15 @@ ToriRSServer_WorldSelftest(void)
              * contribution teardown through the production helper. */
             {
                 int kills = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp3269_total_nex_kills");
+                    TORIRSSERVER_PACK_VARP, "varp_total_nex_kills");
                 int best = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7283_nex_personal_best_ticks");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_personal_best_ticks");
                 int contribution_uid = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7281_nex_contribution_uid");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_contribution_uid");
                 int contribution_damage = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7280_nex_contribution_damage");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_contribution_damage");
                 int encounter_start = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7282_nex_encounter_start");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_encounter_start");
                 static const int32_t durations[] = { 50, 80, 40 };
                 static const int expected_best[] = { 50, 50, 40 };
 
@@ -11663,13 +11667,13 @@ ToriRSServer_WorldSelftest(void)
                 int nex_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "nex");
                 int bones = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "big_bones");
                 int contribution_uid = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7281_nex_contribution_uid");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_contribution_uid");
                 int contribution_damage = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7280_nex_contribution_damage");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_contribution_damage");
                 int encounter_start = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7282_nex_encounter_start");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_nex_encounter_start");
                 int kills = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp3269_total_nex_kills");
+                    TORIRSSERVER_PACK_VARP, "varp_total_nex_kills");
 
                 SELFTEST_CHECK(
                     second != NULL && nex_id >= 0 && bones >= 0 &&
@@ -11786,9 +11790,9 @@ ToriRSServer_WorldSelftest(void)
                      */
                     {
                         int deaths_varp = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARP, "varp7284_nex_personal_deaths");
+                            TORIRSSERVER_PACK_VARP, "varp_torirs_nex_personal_deaths");
                         int items_varp = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARP, "varp7279_gwd_nex_death_items");
+                            TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_nex_death_items");
                         int deaths_before = deaths_varp >= 0 ? ToriRSServer_Varp(first, deaths_varp) : 0;
                         int items_before = items_varp >= 0 ? ToriRSServer_Varp(first, items_varp) : 0;
 
@@ -12655,7 +12659,7 @@ ToriRSServer_WorldSelftest(void)
                         selftest_prayer_toggle(srv, "prayer_protectfrommagic");
                         SELFTEST_CHECK(
                             selftest_prayer_on(
-                                srv, "varb4116_prayer_protectfrommagic"),
+                                srv, "varbit_prayer_protectfrommagic"),
                             "Protect from Magic is active before prison bind");
                         ToriRSServer_CaptureBegin(srv, &prison_land_capture);
                         SELFTEST_CHECK(
@@ -12667,7 +12671,7 @@ ToriRSServer_WorldSelftest(void)
                         ToriRSServer_CaptureEnd(srv);
                         SELFTEST_CHECK(
                             !selftest_prayer_on(
-                                srv, "varb4116_prayer_protectfrommagic") &&
+                                srv, "varbit_prayer_protectfrommagic") &&
                                 selftest_player_queue_match(
                                     player, freeze, 1, 0, 5) == 1 &&
                                 player->hitmark_count == 1 &&
@@ -12741,31 +12745,31 @@ ToriRSServer_WorldSelftest(void)
             {
                 const char* path = ToriRSServer_SavePath("gwd_selftest");
                 static const char* const perm_varp_names[] = {
-                    "varp7288_gwd_hilt_reset_day", "varp7277_gwd_ecumenical_charges",
-                    "varp7278_gwd_frozen_door_state", "varp7284_nex_personal_deaths",
-                    "varp7283_nex_personal_best_ticks", "varp7279_gwd_nex_death_items",
+                    "varp_torirs_gwd_hilt_reset_day", "varp_torirs_gwd_ecumenical_charges",
+                    "varp_torirs_gwd_frozen_door_state", "varp_torirs_nex_personal_deaths",
+                    "varp_torirs_nex_personal_best_ticks", "varp_torirs_gwd_nex_death_items",
                 };
                 static const int perm_values[] = { 77, 2, 4, 9, 321, 2 };
                 static const char* const temp_varp_names[] = {
-                    "varp6600_map_instance_handle", "varp6696_gwd_altar_ready",
-                    "varp7312_gwd_private_faction",
-                    "varp7281_nex_contribution_uid", "varp7280_nex_contribution_damage",
-                    "varp7282_nex_encounter_start", "varp7285_nex_cough_until",
+                    "varp_torirs_map_instance_handle", "varp_torirs_gwd_altar_ready",
+                    "varp_torirs_gwd_private_faction",
+                    "varp_torirs_nex_contribution_uid", "varp_torirs_nex_contribution_damage",
+                    "varp_torirs_nex_encounter_start", "varp_torirs_nex_cough_until",
                 };
                 int perm_varps[sizeof(perm_values) / sizeof(perm_values[0])];
                 int temp_varps[sizeof(temp_varp_names) /
                                sizeof(temp_varp_names[0])];
                 int kc_varbits[] = {
                     ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARBIT, "varb3973_godwars_counter_armadyl"),
+                        TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_armadyl"),
                     ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARBIT, "varb3975_godwars_counter_bandos"),
+                        TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_bandos"),
                     ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARBIT, "varb3972_godwars_counter_saradomin"),
+                        TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_saradomin"),
                     ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARBIT, "varb3976_godwars_counter_zamorak"),
+                        TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zamorak"),
                     ToriRSServer_ContentSymbol(
-                        TORIRSSERVER_PACK_VARBIT, "varb13080_godwars_counter_zaros"),
+                        TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zaros"),
                 };
                 int kc_values[] = { 11, 22, 33, 44, 55 };
                 int resolved = 1;
@@ -12846,11 +12850,11 @@ ToriRSServer_WorldSelftest(void)
                 remove(path);
             }
 
-            tiers[0] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb12865_ca_tier_status_hard");
-            tiers[1] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb12866_ca_tier_status_elite");
-            tiers[2] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb12867_ca_tier_status_master");
+            tiers[0] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_hard");
+            tiers[1] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_elite");
+            tiers[2] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_master");
             tiers[3] =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb12868_ca_tier_status_grandmaster");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_grandmaster");
             SELFTEST_CHECK(tiers[0] >= 0 && tiers[1] >= 0 && tiers[2] >= 0 && tiers[3] >= 0,
                            "all four GWD Combat Achievement tier varbits resolve");
             for( int i = 0; i < 4; i++ )
@@ -12893,9 +12897,9 @@ ToriRSServer_WorldSelftest(void)
              * and the permanent Frozen Door unlock. */
             {
                 static const char* const kc_names[] = {
-                    "varb3973_godwars_counter_armadyl", "varb3975_godwars_counter_bandos",
-                    "varb3972_godwars_counter_saradomin", "varb3976_godwars_counter_zamorak",
-                    "varb13080_godwars_counter_zaros",
+                    "varbit_godwars_counter_armadyl", "varbit_godwars_counter_bandos",
+                    "varbit_godwars_counter_saradomin", "varbit_godwars_counter_zamorak",
+                    "varbit_godwars_counter_zaros",
                 };
                 static const char* const piece_names[] = {
                     "nex_frozen_key_armadyl", "nex_frozen_key_bandos",
@@ -12907,7 +12911,7 @@ ToriRSServer_WorldSelftest(void)
                 int frozen_key =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "nex_frozen_key");
                 int frozen_state = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7278_gwd_frozen_door_state");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_frozen_door_state");
                 int resolved = eco >= 0 && frozen_key >= 0 && frozen_state >= 0;
 
                 for( int i = 0; i < 4; i++ )
@@ -13433,11 +13437,11 @@ ToriRSServer_WorldSelftest(void)
                 {
                     int status_varbits[3] = {
                         ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARBIT, "varb12866_ca_tier_status_elite"),
+                            TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_elite"),
                         ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARBIT, "varb12867_ca_tier_status_master"),
+                            TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_master"),
                         ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARBIT, "varb12868_ca_tier_status_grandmaster"),
+                            TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_grandmaster"),
                     };
                     int saved_status[3];
                     int rate = -1;
@@ -13530,7 +13534,7 @@ ToriRSServer_WorldSelftest(void)
 
                     {
                         int cluequest = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARBIT, "varb8063_cluequest");
+                            TORIRSSERVER_PACK_VARBIT, "varbit_cluequest");
                         int hard = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_OBJ, "trail_hard_emote_exp1");
                         int hard_box = ToriRSServer_ContentSymbol(
@@ -13623,11 +13627,11 @@ ToriRSServer_WorldSelftest(void)
                         const char* pet;
                         const char* insurance;
                     } pets[] = {
-                        { "armadylpet", "varb4342_pet_insurance_armadylpet" },
-                        { "bandospet", "varb4343_pet_insurance_bandospet" },
-                        { "saradominpet", "varb4344_pet_insurance_saradominpet" },
-                        { "zamorakpet", "varb4345_pet_insurance_zamorakpet" },
-                        { "nexpet", "varb13173_pet_insurance_nex" },
+                        { "armadylpet", "varbit_pet_insurance_armadylpet" },
+                        { "bandospet", "varbit_pet_insurance_bandospet" },
+                        { "saradominpet", "varbit_pet_insurance_saradominpet" },
+                        { "zamorakpet", "varbit_pet_insurance_zamorakpet" },
+                        { "nexpet", "varbit_pet_insurance_nex" },
                     };
 
                     for( size_t i = 0; i < sizeof(pets) / sizeof(pets[0]); i++ )
@@ -13977,9 +13981,9 @@ ToriRSServer_WorldSelftest(void)
                      * submitted, and already-owned. */
                     {
                         int quest_varp = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARP, "varp714_rag_quest");
+                            TORIRSSERVER_PACK_VARP, "varp_rag_quest");
                         int submit_varp = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARP, "varp6883_rag_submit");
+                            TORIRSSERVER_PACK_VARP, "varp_torirs_rag_submit");
                         int goblin_id = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_NPC, "godwars_goblin1");
                         int bone_id = ToriRSServer_ContentSymbol(
@@ -14121,7 +14125,7 @@ ToriRSServer_WorldSelftest(void)
                      * space or another contributor's pickup permissions. */
                     {
                         int ironman = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_VARBIT, "varb1777_ironman");
+                            TORIRSSERVER_PACK_VARBIT, "varbit_ironman");
                         int filler = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_OBJ, "bronze_dagger");
                         int air = ToriRSServer_ContentSymbol(
@@ -14348,9 +14352,9 @@ ToriRSServer_WorldSelftest(void)
              * loot, ownership varps, and the reservation in one pass. */
             {
                 const int instance_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 const int faction_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
 
                 SELFTEST_CHECK(
                     instance_varp >= 0 && faction_varp >= 0,
@@ -14766,13 +14770,13 @@ ToriRSServer_WorldSelftest(void)
                 struct ToriRSServerPlayer* guest =
                     ToriRSServer_WorldAddPlayer(srv, NULL);
                 const int instance_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 const int faction_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
                 const int zaros_kc = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARBIT, "varb13080_godwars_counter_zaros");
+                    TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zaros");
                 const int ca_hard = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARBIT, "varb12865_ca_tier_status_hard");
+                    TORIRSSERVER_PACK_VARBIT, "varbit_ca_tier_status_hard");
                 const int32_t source = ToriRSServer_CoordPack(
                     0, 45 * 64 + 44, 81 * 64 + 18);
                 int32_t release_args[2];
@@ -14941,11 +14945,11 @@ ToriRSServer_WorldSelftest(void)
                 struct ToriRSServerPlayer* guest_b =
                     ToriRSServer_WorldAddPlayer(srv, NULL);
                 const int instance_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 const int faction_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
                 const int zaros_kc = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARBIT, "varb13080_godwars_counter_zaros");
+                    TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zaros");
                 const int32_t source = ToriRSServer_CoordPack(
                     0, 45 * 64 + 44, 81 * 64 + 18);
                 static const uint8_t host_a_reply[] = "Nex Alpha";
@@ -15121,11 +15125,11 @@ ToriRSServer_WorldSelftest(void)
                 struct ToriRSServerPlayer* guest =
                     ToriRSServer_WorldAddPlayer(srv, NULL);
                 const int instance_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 const int faction_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
                 const int zaros_kc = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARBIT, "varb13080_godwars_counter_zaros");
+                    TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zaros");
                 const int32_t source = ToriRSServer_CoordPack(
                     0, 45 * 64 + 44, 81 * 64 + 18);
                 static const uint8_t host_reply[] = "Nex Soak";
@@ -15284,17 +15288,17 @@ ToriRSServer_WorldSelftest(void)
                 int nex_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "nex");
                 int air = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "airrune");
                 int instance_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 int faction_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7312_gwd_private_faction");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_private_faction");
                 int altar_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp6696_gwd_altar_ready");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_altar_ready");
                 int death_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp7279_gwd_nex_death_items");
+                    TORIRSSERVER_PACK_VARP, "varp_torirs_gwd_nex_death_items");
                 int kills_varp = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp3269_total_nex_kills");
+                    TORIRSSERVER_PACK_VARP, "varp_total_nex_kills");
                 int zaros_kc = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARBIT, "varb13080_godwars_counter_zaros");
+                    TORIRSSERVER_PACK_VARBIT, "varbit_godwars_counter_zaros");
                 int h1 = 0, h2 = 0;
                 int x1 = 0, z1 = 0, x2 = 0, z2 = 0;
 
@@ -15674,15 +15678,15 @@ ToriRSServer_WorldSelftest(void)
         /* The specific names that were aliased. Each must be a varbit — the
          * thing that patches one bit range — and not a varp. */
         SELFTEST_CHECK(
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varb3958_bank_withdrawnotes") == -1 &&
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb3958_bank_withdrawnotes") >= 0,
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varbit_bank_withdrawnotes") == -1 &&
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_bank_withdrawnotes") >= 0,
             "bank_withdrawnotes should be a varbit only");
-        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varb3959_bank_insertmode") == -1 &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb3959_bank_insertmode") >= 0,
+        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varbit_bank_insertmode") == -1 &&
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_bank_insertmode") >= 0,
                        "bank_insertmode should be a varbit only");
         SELFTEST_CHECK(
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varb6590_bank_quantity_type") == -1 &&
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb6590_bank_quantity_type") >= 0,
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varbit_bank_quantity_type") == -1 &&
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_bank_quantity_type") >= 0,
             "bank_quantity_type should be a varbit only");
 
         /*
@@ -15708,14 +15712,14 @@ ToriRSServer_WorldSelftest(void)
                 const char* invented;
                 int id;
             } relabelled[] = {
-                { "varp843_randomhitsound", "varp_weapon_category", 843 },
-                { "varp867_prayer23", "bank_tab_a", 867 },
-                { "varp1052_prayer25", "bank_tab_b", 1052 },
-                { "varp1053_prayer26", "bank_tab_c", 1053 },
-                { "varp1105_wilderness_statistics", "varp_combat_level", 1105 },
-                { "varp1666_gargboss_perm_transmit", "bank_quantity", 1666 },
-                { "varp1793_bankdeposit", "bank_tab_d", 1793 },
-                { "varp3750_bank_extratab", "bank_tab_e", 3750 },
+                { "varp_randomhitsound", "varp_weapon_category", 843 },
+                { "varp_prayer23", "bank_tab_a", 867 },
+                { "varp_prayer25", "bank_tab_b", 1052 },
+                { "varp_prayer26", "bank_tab_c", 1053 },
+                { "varp_wilderness_statistics", "varp_combat_level", 1105 },
+                { "varp_gargboss_perm_transmit", "bank_quantity", 1666 },
+                { "varp_bankdeposit", "bank_tab_d", 1793 },
+                { "varp_bank_extratab", "bank_tab_e", 3750 },
             };
 
             for( size_t i = 0; i < sizeof(relabelled) / sizeof(relabelled[0]); i++ )
@@ -15748,22 +15752,22 @@ ToriRSServer_WorldSelftest(void)
          * written as a varp, but scratch state parked on a varp that was
          * already somebody's varbits.
          */
-        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp1_mcannonmulti") == 1 &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp2_dropcannon") == 2 &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp3_rockthrower") == 3,
+        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_mcannonmulti") == 1 &&
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_dropcannon") == 2 &&
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_rockthrower") == 3,
                        "varps 1-3 should answer to the cache's names again");
-        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6_mock_greeting_count") ==
+        SELFTEST_CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_greeting_count") ==
                                SELFTEST_VARP_GREETING_COUNT &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7_mock_quest_progress") ==
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_quest_progress") ==
                                SELFTEST_VARP_QUEST_PROGRESS &&
-                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp8_lumbridge_visited") ==
+                           ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_lumbridge_visited") ==
                                SELFTEST_VARP_LUMBRIDGE_VISITED,
                        "this server's scratch varps should be %d/%d/%d, got %d/%d/%d",
                        SELFTEST_VARP_GREETING_COUNT, SELFTEST_VARP_QUEST_PROGRESS,
                        SELFTEST_VARP_LUMBRIDGE_VISITED,
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6_mock_greeting_count"),
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7_mock_quest_progress"),
-                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp8_lumbridge_visited"));
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_greeting_count"),
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_quest_progress"),
+                       ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_lumbridge_visited"));
 
         /* iface_gameframe is the pack-resolved *login default*
          * (toplevel_osrs_stretch). Session remounts to toplevel /
@@ -15941,7 +15945,7 @@ ToriRSServer_WorldSelftest(void)
             unlock_varp = 0;
         old_unlock = ToriRSServer_Varp(player, unlock_varp);
         ToriRSServer_VarpPut(player, unlock_varp, ToriRSServer_Varp(player, unlock_varp) | ((int)(1u << track->bit)));
-        int const track_varp = ToriRSServer_WorldVarp("varp3883_music_current_track");
+        int const track_varp = ToriRSServer_WorldVarp("varp_music_current_track");
         int const old_track_row = track_varp >= 0 ? ToriRSServer_Varp(player, track_varp) : 0;
 
         player->music_track = -1;
@@ -15986,7 +15990,7 @@ ToriRSServer_WorldSelftest(void)
          * A music row's unlock pair is (variable, bit), and the variable is an
          * index into the 27 musicmulti words, not a varp id: clientscript 7305
          * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 18 to
-         * %varp1681_musicmulti_18, and content's [proc,music_unlock]
+         * %varp_musicmulti_18, and content's [proc,music_unlock]
          * (interface_music/scripts/music.rs2) writes the same word. Ver
          * Sinhaza's square 14642 plays "Welcome to the Theatre" (song 556,
          * DBTable 44 music:variable 18,8). Writing the index as a varp id set
@@ -16052,9 +16056,9 @@ ToriRSServer_WorldSelftest(void)
          * DBTable 44's unlock pair is (music VARIABLE 1-27, bit), and the
          * table used to carry the variable as if it were a varp id. Draynor
          * Village's square 48,50 ("Unknown Land", variable 5 bit 5) then
-         * OR'd bit 5 into %varp5_grail: spoken_crone 4 became 36 and the
+         * OR'd bit 5 into %varp_grail: spoken_crone 4 became 36 and the
          * Grail whistle went to the restored realm. music.varp declares
-         * [varp24_musicmulti_5], which is where that bit belongs.
+         * [varp_musicmulti_5], which is where that bit belongs.
          */
         const struct ToriRSServerMusicRegion* draynor = ToriRSServer_MusicForRegion((48 << 8) | 50);
         int below = 0;
@@ -18896,9 +18900,9 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 int tutorial_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                           "varp281_tutorial");
+                                                           "varp_tutorial");
                 int seeded_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                          "varp6973_newplayer_seeded");
+                                                          "varp_torirs_newplayer_seeded");
                 /* Somewhere that is not the home tile and not in the map
                  * instance band. The real island is 3094,3106; any tile does,
                  * because what is under test is the placement rather than the
@@ -18964,7 +18968,7 @@ ToriRSServer_WorldSelftest(void)
                          */
                         {
                             int bar = ToriRSServer_ContentSymbol(
-                                TORIRSSERVER_PACK_VARP, "varp406_tutorial_progress_overlay");
+                                TORIRSSERVER_PACK_VARP, "varp_tutorial_progress_overlay");
 
                             SELFTEST_CHECK(bar >= 0,
                                            "varp `tutorial_progress_overlay` should "
@@ -19015,7 +19019,7 @@ ToriRSServer_WorldSelftest(void)
                          */
                         {
                             int flash_bit = ToriRSServer_ContentSymbol(
-                                TORIRSSERVER_PACK_VARBIT, "varb3756_flashside");
+                                TORIRSSERVER_PACK_VARBIT, "varbit_flashside");
                             int32_t tab_args[1];
 
                             SELFTEST_CHECK(flash_bit >= 0,
@@ -20356,7 +20360,7 @@ ToriRSServer_WorldSelftest(void)
                 { 6, "Avan" },
             };
             int avan_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "avan");
-            int crestquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp148_crestquest");
+            int crestquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_crestquest");
             int settext = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_IF_SETTEXT);
             /* Both random streams go back where they were found: a spawn and a
              * dialogue draw from them, and the combat section's goblin fight
@@ -21136,7 +21140,9 @@ ToriRSServer_WorldSelftest(void)
                 int cook_row =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_DBROW, "quest_cooksassistant");
                 int latest =
-                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp3679_latest_quest_journal");
+                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_latest_quest_journal");
+                int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
+                int cook_before;
                 static struct ToriRSServerCapture arm;
                 static struct ToriRSServerCapture capture;
                 int mask = -1;
@@ -21207,6 +21213,12 @@ ToriRSServer_WorldSelftest(void)
 
                 if( latest > 0 )
                     ToriRSServer_VarpPut(player, latest, -1);
+                /* Started, so the trigger opens the journal itself: a quest
+                 * not started opens its overview instead (RSProx index 4375
+                 * [12]; quest_journal.rs2 ~quest_journal_open_by_id). */
+                cook_before = cookquest > 0 ? ToriRSServer_Varp(player, cookquest) : 0;
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, 1);
 
                 ToriRSServer_CaptureBegin(srv, &capture);
                 selftest_handle(player, PKTOUT_NAME_IF_BUTTON1, button, sizeof(button));
@@ -21243,10 +21255,12 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(group == journal,
                                    "View-journal should mount questjournal (%d), got %d",
                                    journal, group);
-                    SELFTEST_CHECK(type == 0,
-                                   "questjournal should mount as a modal (type 0), got %d",
+                    SELFTEST_CHECK(type == 1,
+                                   "questjournal should mount as an overlay (type 1), got %d",
                                    type);
                 }
+                if( cookquest > 0 )
+                    ToriRSServer_VarpPut(player, cookquest, cook_before);
             }
 
             ToriRSServer_ScriptsFree(srv);
@@ -21336,8 +21350,13 @@ ToriRSServer_WorldSelftest(void)
         {
             int list = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questlist:list");
             int journal = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "questjournal");
+            /* The journal is an overlay in the floater, not a main modal:
+             * every recorded mount (1,718, rev 231..243; RSProx index 4685
+             * [310]) is `floater (161:18) type=overlay`
+             * (interface_questjournal/scripts/quest_journal.rs2
+             * ~quest_journal_mount). */
             int slot = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
-                                              "toplevel_osrs_stretch:mainmodal");
+                                              "toplevel_osrs_stretch:floater");
             int qj1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:qj1");
             int title = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "questjournal:title");
             int journal_switch =
@@ -21346,9 +21365,9 @@ ToriRSServer_WorldSelftest(void)
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "questjournal_overview");
             int overview_switch = ToriRSServer_ContentSymbol(
                 TORIRSSERVER_PACK_COMPONENT, "questjournal_overview:switch");
-            int qj_lines = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp4398_qj_lines");
-            int latest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp3679_latest_quest_journal");
-            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp29_cookquest");
+            int qj_lines = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qj_lines");
+            int latest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_latest_quest_journal");
+            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
             uint8_t button[6];
             static struct ToriRSServerCapture capture;
             int open_at;
@@ -21462,9 +21481,9 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(group == journal,
                                "should mount questjournal (%d), got %d", journal, group);
                 SELFTEST_CHECK(target == slot,
-                               "should mount into toplevel mainmodal (%d), got %d", slot, target);
-                SELFTEST_CHECK(type == 0, "questjournal should mount as a modal (type 0), got %d",
-                               type);
+                               "should mount into the toplevel floater (%d), got %d", slot, target);
+                SELFTEST_CHECK(type == 1,
+                               "questjournal should mount as an overlay (type 1), got %d", type);
             }
 
             if( run_at >= 0 )
@@ -21484,8 +21503,10 @@ ToriRSServer_WorldSelftest(void)
                 {
                     SELFTEST_CHECK(script_id == 2523,
                                    "layout clientscript should be 2523, got %d", script_id);
-                    SELFTEST_CHECK(argv[0] == 1,
-                                   "2523's first arg resets scroll (1), got %d", argv[0]);
+                    /* False in 577 of 578 recorded opens (quest_journal.rs2
+                     * ~quest_journal's mount note). */
+                    SELFTEST_CHECK(argv[0] == 0,
+                                   "2523's first arg is 0 as Jagex sends it, got %d", argv[0]);
                     if( qj_lines > 0 )
                     {
                         SELFTEST_CHECK(argv[1] == ToriRSServer_Varp(player, qj_lines),
@@ -21628,7 +21649,7 @@ ToriRSServer_WorldSelftest(void)
             {
                 static const uint8_t command[] = "complete quest_cooksassistant\n";
                 static const uint8_t unknown[] = "complete quest_no_such_quest\n";
-                int qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp");
+                int qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp");
                 int endstate = -1;
                 int points = -1;
                 int qp_before;
@@ -21718,7 +21739,7 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 struct ToriRSServerVarps varps_before = { 0 };
-                int qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp");
+                int qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp");
                 int points_col = table ? ToriRSServer_DbColumnIndex(table, "questpoints_override") : -1;
                 int rows = ToriRSServer_DbRowCount(quest_table);
                 int covered = 0;
@@ -21988,7 +22009,7 @@ ToriRSServer_WorldSelftest(void)
                 static struct ToriRSServerCapture capture;
                 uint8_t button[6];
                 int run_at;
-                int playtime = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6405_playtime_minutes");
+                int playtime = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_playtime_minutes");
 
                 button[0] = (uint8_t)(layer >> 24);
                 button[1] = (uint8_t)(layer >> 16);
@@ -22351,13 +22372,13 @@ ToriRSServer_WorldSelftest(void)
             };
             int rake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "rake");
             int bucket = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_empty");
-            int vb_rake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1435_farming_tools_rake");
-            int vb_extra = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb8357_farming_tools_extrarakes");
+            int vb_rake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_rake");
+            int vb_extra = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_extrarakes");
             int vb_qty =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb7792_farming_tools_selectedquantity");
-            int vb_b0 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1441_farming_tools_buckets");
-            int vb_b1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb4731_farming_tools_extrabuckets");
-            int vb_b2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb6265_farming_tools_extra2buckets");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_selectedquantity");
+            int vb_b0 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_buckets");
+            int vb_b1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_extrabuckets");
+            int vb_b2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_tools_extra2buckets");
             int leprechaun = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "farming_tools_leprechaun");
             int ok = 1;
 
@@ -22925,16 +22946,16 @@ ToriRSServer_WorldSelftest(void)
                 ACTION_EXTEND_ALL = 75,
                 ACTION_CANCEL = 67
             };
-            int vb_points = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb4068_slayer_points");
-            int vb_master = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb17868_slayer_master_in_focus");
-            int vp_master = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp4844_slayer_misc");
+            int vb_points = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_slayer_points");
+            int vb_master = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_slayer_master_in_focus");
+            int vp_master = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_slayer_misc");
             int vp_own[3];
             int turael = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "slayer_master_1_tureal");
             int ok = 1;
 
-            vp_own[0] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp1076_slayer_rewards_unlocks");
-            vp_own[1] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp1344_slayer_rewards_unlocks1");
-            vp_own[2] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp5587_slayer_rewards_unlocks2");
+            vp_own[0] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_slayer_rewards_unlocks");
+            vp_own[1] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_slayer_rewards_unlocks1");
+            vp_own[2] = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_slayer_rewards_unlocks2");
 
             for( size_t i = 0; i < sizeof(sym) / sizeof(sym[0]); i++ )
             {
@@ -23554,7 +23575,7 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(player->inv[0].obj_id == -1, "and be eaten");
 
             /*
-             * A bite sets the food timer (`%varp7899_consume_food_delay` =
+             * A bite sets the food timer (`%varp_torirs_consume_food_delay` =
              * map_clock + ^eat_delay, consume_shared.rs2; wiki Food/Fast
              * foods: "Standard food, when eaten, adds a 3 tick penalty to when
              * a player may eat again"), so a second bite inside it is *refused* —
@@ -23798,11 +23819,11 @@ ToriRSServer_WorldSelftest(void)
         if( loaded && goblin >= 0 )
         {
             int option_nodef =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp172_option_nodef");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_nodef");
             int action_delay =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6407_action_delay");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_action_delay");
             int damagestyle =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6969_damagestyle");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_damagestyle");
             int retaliate = ToriRSServer_ContentSymbol(
                 TORIRSSERVER_PACK_COMPONENT, "combat_interface:retaliate");
             int armed = 0;
@@ -25065,7 +25086,7 @@ ToriRSServer_WorldSelftest(void)
             int hp_level_before = player->stat_level[TORIRSSERVER_STAT_HITPOINTS];
             int hp_boost_before = player->stat_boosted[TORIRSSERVER_STAT_HITPOINTS];
             int hp_xp_before = player->stat_xp_tenths[TORIRSSERVER_STAT_HITPOINTS];
-            int option_nodef = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp172_option_nodef");
+            int option_nodef = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_nodef");
             int nodef_before = option_nodef >= 0 ? ToriRSServer_Varp(player, option_nodef) : 0;
 
             a->huntmode = TORIRSSERVER_HUNT_NONE;
@@ -26133,7 +26154,7 @@ ToriRSServer_WorldSelftest(void)
         int stat = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_UPDATE_STAT);
         int inv_full = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_UPDATE_INV_FULL);
         int tick_end = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_SERVER_TICK_END);
-        int date_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp3078_date_minutes");
+        int date_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_date_minutes");
         int clock_at = -1;
         int clock_opentop_at = -1;
         /* PLAYER_INFO must precede interfaces/stats; classic wires identify
@@ -26392,13 +26413,13 @@ ToriRSServer_WorldSelftest(void)
         }
         if( srv->scripts_ok )
         {
-            int com_mode = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp43_com_mode");
-            int sa_energy = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp300_sa_energy");
-            int option_nodef = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp172_option_nodef");
+            int com_mode = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_com_mode");
+            int sa_energy = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_sa_energy");
+            int option_nodef = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_nodef");
             int player_attack_priority =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp1107_option_attackpriority");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_attackpriority");
             int npc_attack_priority =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp1306_option_attackpriority_npc");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_option_attackpriority_npc");
 
             /* As the save loader leaves it: varps[] written, nothing marked.
              * OldSchool keeps the attack style and auto retaliate across
@@ -26439,11 +26460,16 @@ ToriRSServer_WorldSelftest(void)
             /* Side-stone keys: a character with none gets OldSchool's stock
              * layout (~settings_keybinding_defaults); varp 1224 holds combat,
              * stats, journal, inventory, worn and prayer in 5-bit slots, values
-             * 1..12 F1..F12 and 13 Esc. One the player has set is left alone. */
+             * 1..12 F1..F12 and 13 Esc, and in bit 31 "Esc closes the current
+             * interface" (varbit_keybinding_esc_to_close), which the same proc
+             * turns on: every one of the 907 cached RSProx login bursts that
+             * carries it sends 1 (settings_side.rs2). One the player has set is
+             * left alone. */
             {
                 int keys1 = ToriRSServer_ContentSymbol(
-                    TORIRSSERVER_PACK_VARP, "varp1224_sidestone_keybindings_1");
-                int const stock = 1 | (2 << 5) | (3 << 10) | (13 << 15) | (4 << 20) | (5 << 25);
+                    TORIRSSERVER_PACK_VARP, "varp_sidestone_keybindings_1");
+                int const stock = (int)(1u | (2u << 5) | (3u << 10) | (13u << 15) | (4u << 20) |
+                                        (5u << 25) | (1u << 31));
 
                 SELFTEST_CHECK(keys1 >= 0 && ToriRSServer_Varp(player, keys1) == stock,
                                "[login] should give a fresh character the stock F-keys "
@@ -26546,7 +26572,7 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 int sheepherdervar =
-                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp61_sheepherdervar");
+                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_sheepherdervar");
 
                 SELFTEST_CHECK(sheepherdervar >= 0,
                                "sheepherdervar should be in pack/varp.pack");
@@ -26569,7 +26595,7 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 int quiver = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                    "varp4142_dizanas_quiver_temp_ammo");
+                                                    "varp_dizanas_quiver_temp_ammo");
                 const struct ToriRSServerVarpDef* quiver_def =
                     quiver >= 0 ? ToriRSServer_ContentVarp(quiver) : NULL;
                 int varp_small = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_VARP_SMALL);
@@ -26660,7 +26686,7 @@ ToriRSServer_WorldSelftest(void)
                 "settings_side:display_dynamic_setting_1_buttons");
             int arrangement = ToriRSServer_ContentSymbol(
                 TORIRSSERVER_PACK_VARBIT,
-                "varb4607_resizable_stone_arrangement");
+                "varbit_resizable_stone_arrangement");
 
             SELFTEST_CHECK(layout_buttons > 0 && arrangement >= 0,
                            "layout callback/varbit symbols should resolve (%d/%d)",
@@ -27155,16 +27181,16 @@ ToriRSServer_WorldSelftest(void)
         int const slot0 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "osm_hotkeys:hotkey0");
         int const accordion =
             ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "osm_hotkeys:master_toggle");
-        int const vb_slot0 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb11534_osm_hotkey_0");
-        int const vb_slot4 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb11538_osm_hotkey_4");
+        int const vb_slot0 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_osm_hotkey_0");
+        int const vb_slot4 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_osm_hotkey_4");
         int const vb_load1_0 =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb11540_osm_hotkey_loadout1_0");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_osm_hotkey_loadout1_0");
         int const vb_load1_4 =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb11544_osm_hotkey_loadout1_4");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_osm_hotkey_loadout1_4");
         int const vb_drop = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,
-                                                       "varb16111_settings_mobile_taptodrop_enabled");
-        int const varp_run = ToriRSServer_WorldVarp("varp173_option_run");
-        int const varp_tutorial = ToriRSServer_WorldVarp("varp281_tutorial");
+                                                       "varbit_settings_mobile_taptodrop_enabled");
+        int const varp_run = ToriRSServer_WorldVarp("varp_option_run");
+        int const varp_tutorial = ToriRSServer_WorldVarp("varp_tutorial");
         int const tutorial_complete = ToriRSServer_ContentConstantInt("tutorial_complete", -1);
         int const saved_tutorial = varp_tutorial >= 0 ? ToriRSServer_Varp(player, varp_tutorial) : 0;
         uint8_t button[6];
@@ -27231,7 +27257,7 @@ ToriRSServer_WorldSelftest(void)
          */
         int const launcher =
             ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "popout:osm_buttons");
-        int const vb_open = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb13090_popout_open");
+        int const vb_open = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_popout_open");
         uint8_t button[6];
 
         SELFTEST_CHECK(launcher > 0 && vb_open > 0, "popout:osm_buttons and popout_open must resolve by name");
@@ -27359,7 +27385,7 @@ ToriRSServer_WorldSelftest(void)
              * branch of `[label,player_ranged_attack]`): fired a tick late,
              * the arrow lands one tick past the four-tick window below.
              */
-            ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp6407_action_delay"), 0);
+            ToriRSServer_VarpPut(player, ToriRSServer_WorldVarp("varp_torirs_action_delay"), 0);
             /*
              * A goblin with a goblin's hitpoints does not survive a level-99
              * crystal bow, and a dead one answers nothing: the death path clears
@@ -27380,9 +27406,9 @@ ToriRSServer_WorldSelftest(void)
 
             /* Content decided this, and the shot below depends on it: a bow that
              * left the player in a melee style would swing instead. */
-            SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp6970_damagetype")) == 3,
+            SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_torirs_damagetype")) == 3,
                            "wielding the bow should select the ranged style, got %d",
-                           ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp6970_damagetype")));
+                           ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_torirs_damagetype")));
 
             selftest_npc_payload(player, goblin, payload);
 
@@ -27541,7 +27567,7 @@ ToriRSServer_WorldSelftest(void)
             int npc_mode = npc->mode;
             int magic = player->stat_level[TORIRSSERVER_STAT_MAGIC];
             int magic_boosted = player->stat_boosted[TORIRSSERVER_STAT_MAGIC];
-            int delay_varp = ToriRSServer_WorldVarp("varp6407_action_delay");
+            int delay_varp = ToriRSServer_WorldVarp("varp_torirs_action_delay");
             int stamp_at[2] = { 0, 0 };
             int stamps = 0;
             int last_stamp = 0;
@@ -27839,11 +27865,11 @@ ToriRSServer_WorldSelftest(void)
         ToriRSServer_ScriptsRunProc(srv, "[proc,prayer_deactivate_all]", NULL, 0);
 
         ToriRSServer_ScriptsRunProc(srv, "[proc,player_combat_stat]", NULL, 0);
-        strength_before = ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp6962_com_maxhit"));
+        strength_before = ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_torirs_com_maxhit"));
         SELFTEST_CHECK(strength_before > 0,
                        "the block should be populated, com_maxhit was %d",
                        strength_before);
-        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp6957_com_crushattack")) > 0,
+        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_torirs_com_crushattack")) > 0,
                        "and carry an attack roll for the unarmed crush type");
 
         /* Ultimate Strength: +15 % to the RAW strength level, before the +8 and
@@ -27853,10 +27879,10 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(selftest_prayer("prayer_ultimatestrength") >= 0,
                        "prayers.constant should name ultimatestrength");
         selftest_prayer_toggle(srv, "prayer_ultimatestrength");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4114_prayer_ultimatestrength"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_ultimatestrength"),
                        "a level 60 prayer stat can switch Ultimate Strength on");
         ToriRSServer_ScriptsRunProc(srv, "[proc,player_combat_stat]", NULL, 0);
-        strength_after = ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp6962_com_maxhit"));
+        strength_after = ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_torirs_com_maxhit"));
         SELFTEST_CHECK(strength_after > strength_before,
                        "Ultimate Strength should raise the max hit: %d -> %d",
                        strength_before, strength_after);
@@ -27895,7 +27921,7 @@ ToriRSServer_WorldSelftest(void)
          * of these may be queued for transmission. */
         {
             const struct ToriRSServerVarpDef* def =
-                ToriRSServer_ContentVarp(ToriRSServer_WorldVarp("varp6962_com_maxhit"));
+                ToriRSServer_ContentVarp(ToriRSServer_WorldVarp("varp_torirs_com_maxhit"));
 
             SELFTEST_CHECK(def && !def->transmit,
                            "com_maxhit must be declared and must not transmit");
@@ -28710,7 +28736,7 @@ ToriRSServer_WorldSelftest(void)
             int64_t const saved_name37 = player->name37;
             int const dur = iron_ids->lootdrop_duration;
 
-            SELFTEST_CHECK(iron_ids->varbit_ironman >= 0, "the pack names `varb1777_ironman`");
+            SELFTEST_CHECK(iron_ids->varbit_ironman >= 0, "the pack names `varbit_ironman`");
             if( iron_ids->varbit_ironman >= 0 )
             {
                 int mine, theirs, contested, unowned, beside_mine;
@@ -30745,10 +30771,13 @@ ToriRSServer_WorldSelftest(void)
          * a half-loaded overlay — the failure that actually happens, a merge
          * dropping one source file — is also caught, at the price of this line
          * moving with the content. 293 -> 298 with the Water Ravine dungeon's
-         * five doors (content 43f4303f5f). Cache records only: a minted copy
-         * (The Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
-        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 298,
-                       "and doors.loc states door_closed 298 times for cache records, got %d",
+         * five doors (content 43f4303f5f). 298 -> 297 with Family Crest's
+         * Witchaven lever door, famcrest_doori2h1, which left doors.loc for the
+         * quest's own [oploc1] (crest_witchaven.rs2; content d68478d1f, "Family
+         * Crest from RSProx"). Cache records only: a minted copy (The
+         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
+        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 297,
+                       "and doors.loc states door_closed 297 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));
         {
             int gate_main_closed =
@@ -31137,9 +31166,9 @@ ToriRSServer_WorldSelftest(void)
             int crew =
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "sailing_transport_trader_stan_crew_man3");
             int prev_bit =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb11209_chartering_previous_destination");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_chartering_previous_destination");
             int coins = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "coins");
-            int regicide = ToriRSServer_WorldVarp("varp328_regicide_quest");
+            int regicide = ToriRSServer_WorldVarp("varp_regicide_quest");
             int slot = -1;
 
             SELFTEST_CHECK(stan >= 0, "sailing_transport_trader_stan should be a cache npc");
@@ -31569,9 +31598,9 @@ ToriRSServer_WorldSelftest(void)
         {
             const struct SSVM_Script* probe = SSVM_ProviderGetByName(
                 srv->scripts, "[walktrigger,rs2012_qbd_walkstep_probe]");
-            int phase_varp = ToriRSServer_WorldVarp("varp6912_rs2012_qbd_phase");
-            int count_varp = ToriRSServer_WorldVarp("varp6919_rs2012_qbd_platform_ticks");
-            int candidate_varp = ToriRSServer_WorldVarp("varp6921_rs2012_qbd_soul_separation");
+            int phase_varp = ToriRSServer_WorldVarp("varp_torirs_rs2012_qbd_phase");
+            int count_varp = ToriRSServer_WorldVarp("varp_torirs_rs2012_qbd_platform_ticks");
+            int candidate_varp = ToriRSServer_WorldVarp("varp_torirs_rs2012_qbd_soul_separation");
 
             SELFTEST_CHECK(probe != NULL,
                            "the QBD per-step movement probe should be in the script pack");
@@ -32387,7 +32416,7 @@ ToriRSServer_WorldSelftest(void)
         /* The level gate reads the base level, so a level-1 character is
          * refused Protect from Melee no matter how many points they have. */
         selftest_prayer_toggle(srv, "prayer_protectfrommelee");
-        SELFTEST_CHECK(!selftest_prayer_on(srv, "varb4118_prayer_protectfrommelee"),
+        SELFTEST_CHECK(!selftest_prayer_on(srv, "varbit_prayer_protectfrommelee"),
                        "a level-1 character cannot protect");
 
         player->stat_level[TORIRSSERVER_STAT_PRAYER] = 99;
@@ -32405,9 +32434,9 @@ ToriRSServer_WorldSelftest(void)
          * and nothing else says they conflict. */
         selftest_prayer_toggle(srv, "prayer_rockskin");
         selftest_prayer_toggle(srv, "prayer_steelskin");
-        SELFTEST_CHECK(!selftest_prayer_on(srv, "varb4107_prayer_rockskin"),
+        SELFTEST_CHECK(!selftest_prayer_on(srv, "varbit_prayer_rockskin"),
                        "steel skin replaces rock skin");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4113_prayer_steelskin"), "steel skin is up");
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_steelskin"), "steel skin is up");
         SELFTEST_CHECK((player->headicons & (1 << overhead_melee)) != 0,
                        "and left the overhead alone — a different group");
 
@@ -32419,13 +32448,13 @@ ToriRSServer_WorldSelftest(void)
          * up together.
          */
         selftest_prayer_toggle(srv, "prayer_ultimatestrength");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4114_prayer_ultimatestrength") &&
-                           selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_ultimatestrength") &&
+                           selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "strength and defence prayers stack with each other");
         selftest_prayer_toggle(srv, "prayer_piety");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4129_prayer_piety"), "piety is up");
-        SELFTEST_CHECK(!selftest_prayer_on(srv, "varb4114_prayer_ultimatestrength") &&
-                           !selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_piety"), "piety is up");
+        SELFTEST_CHECK(!selftest_prayer_on(srv, "varbit_prayer_ultimatestrength") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "and dropped both of the groups it claims");
 
         /*
@@ -32437,37 +32466,37 @@ ToriRSServer_WorldSelftest(void)
          * same ~prayer_shares_group walk as the checks above.
          */
         selftest_prayer_toggle(srv, "prayer_sharpeye");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4122_prayer_sharpeye") &&
-                           !selftest_prayer_on(srv, "varb4129_prayer_piety"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_sharpeye") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_piety"),
                        "a ranged boost drops piety right back");
         selftest_prayer_toggle(srv, "prayer_steelskin");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4122_prayer_sharpeye") &&
-                           selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_sharpeye") &&
+                           selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "ranged and defence prayers stack");
         selftest_prayer_toggle(srv, "prayer_clarityofthought");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4106_prayer_clarityofthought") &&
-                           !selftest_prayer_on(srv, "varb4122_prayer_sharpeye") &&
-                           selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_clarityofthought") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_sharpeye") &&
+                           selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "an attack boost drops the ranged one, not the defence one");
         selftest_prayer_toggle(srv, "prayer_ultimatestrength");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4106_prayer_clarityofthought") &&
-                           selftest_prayer_on(srv, "varb4114_prayer_ultimatestrength") &&
-                           selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_clarityofthought") &&
+                           selftest_prayer_on(srv, "varbit_prayer_ultimatestrength") &&
+                           selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "attack, strength and defence all stack");
         selftest_prayer_toggle(srv, "prayer_mysticwill");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4123_prayer_mysticwill") &&
-                           !selftest_prayer_on(srv, "varb4106_prayer_clarityofthought") &&
-                           !selftest_prayer_on(srv, "varb4114_prayer_ultimatestrength") &&
-                           selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_mysticwill") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_clarityofthought") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_ultimatestrength") &&
+                           selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "a magic boost drops both melee boosts, not the defence one");
         selftest_prayer_toggle(srv, "prayer_rigour");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb5464_prayer_rigour") &&
-                           !selftest_prayer_on(srv, "varb4123_prayer_mysticwill") &&
-                           !selftest_prayer_on(srv, "varb4113_prayer_steelskin"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_rigour") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_mysticwill") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_steelskin"),
                        "rigour stands alone -- it drops the defence prayer too");
         selftest_prayer_toggle(srv, "prayer_augury");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb5465_prayer_augury") &&
-                           !selftest_prayer_on(srv, "varb5464_prayer_rigour"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_augury") &&
+                           !selftest_prayer_on(srv, "varbit_prayer_rigour"),
                        "the combination prayers are exclusive with each other");
 
         /*
@@ -32479,7 +32508,7 @@ ToriRSServer_WorldSelftest(void)
         ToriRSServer_ScriptsRunProc(srv, "[proc,prayer_deactivate_all]", NULL, 0);
         SELFTEST_CHECK(ToriRSServer_ScriptsRunDebugproc(srv, "pray 18"),
                        "::pray should reach [debugproc,pray]");
-        SELFTEST_CHECK(selftest_prayer_on(srv, "varb4118_prayer_protectfrommelee"),
+        SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_protectfrommelee"),
                        "::pray 18 is protect from melee");
         SELFTEST_CHECK(!ToriRSServer_ScriptsRunDebugproc(srv, "nosuchcheat 1"),
                        "and a line no debugproc claims falls through to the engine");
@@ -32578,51 +32607,15 @@ ToriRSServer_WorldSelftest(void)
                            "the gate should open once leverh reads down and leveri2 reads up");
 
             /*
-             * The rest of this quest's fixes (Chronozon's real
-             * ~chronozon_spell dispatch, goldrock2's mining_table row,
-             * ~quest_complete_rewards, the gauntlet imbue) via
-             * quests/quest_crest/scripts/crest_selftest.rs2's
-             * [debugproc,crestrun] -- dialogue-mirrored where content is
-             * ~p_choice*-gated, real proc calls everywhere it is not (same
-             * precedent as ::herorun/::scorpcatcherrun).
+             * The rest of this quest (Chronozon's four blasts through
+             * ~chronozon_spell, the perfect-gold zone, the rewards) was
+             * quest_crest/scripts/crest_selftest.rs2's [debugproc,crestrun], a
+             * mirrored state ladder. The quest was rebuilt from RSProx (content
+             * d68478d1f) and that debugproc deleted with it; the quest is now
+             * walked end to end, every blast landed for real, by
+             * test/quests/crest.lua. Only this real-[oploc1] lever puzzle is
+             * still this file's.
              */
-            {
-                static struct ToriRSServerCapture crestrun_capture;
-                int crestrun_said_ok = 0;
-
-                ToriRSServer_CaptureBegin(srv, &crestrun_capture);
-                ToriRSServer_ScriptsRunDebugproc(srv, "crestrun");
-                ToriRSServer_CaptureEnd(srv);
-                for( int i = ToriRSServer_CaptureFindNamed(&crestrun_capture, PKT_NAME_MESSAGE_GAME, 0); i >= 0;
-                     i = ToriRSServer_CaptureFindNamed(&crestrun_capture, PKT_NAME_MESSAGE_GAME, i + 1) )
-                {
-                    const struct ToriRSServerCapturedPacket* packet = &crestrun_capture.packets[i];
-                    const char* text;
-
-                    text = selftest_message_text(srv, packet);
-                    if( !text )
-                        continue;
-                    if( strstr(text, "CRESTRUN") == NULL )
-                        continue;
-                    fprintf(stderr, "  %s\n", text);
-                    if( strstr(text, "CRESTRUN OK") != NULL )
-                        crestrun_said_ok = 1;
-                }
-                SELFTEST_CHECK(crestrun_said_ok, "::crestrun should reach its OK line");
-
-                /*
-                 * `crestrun` calls the real `~quest_complete_rewards`, which
-                 * queues the quest-completion scroll as a MAINMODAL
-                 * (questscroll.rs2) — closed only by a real click on
-                 * `questscroll:close_button`, which nothing here simulates.
-                 * See the identical fix and comment on the mass `::complete`
-                 * sweep in "quest journal" above; this is the same gap on a
-                 * different call site; a NORMAL timer/queue check anywhere
-                 * later in this run silently starves on it otherwise.
-                 */
-                ToriRSServer_ScriptsProcessQueues(srv);
-                ToriRSServer_WorldCloseModal(srv);
-            }
         }
 
         /*
@@ -32631,7 +32624,7 @@ ToriRSServer_WorldSelftest(void)
          * -- dialogue/queue/label branches mirrored where content is
          * ~p_choice*-gated or not independently callable cross-file, real
          * proc calls (~tree_journal, ~quest_complete_rewards) everywhere it
-         * is not. Same precedent as ::crestrun above.
+         * is not. Same precedent as ::herorun / ::scorpcatcherrun.
          */
         {
             static struct ToriRSServerCapture treerun_capture;
@@ -32804,7 +32797,7 @@ ToriRSServer_WorldSelftest(void)
             {
                 int loc_ctfoodtrough = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "ctfoodtrough");
                 int obj_rat_poison = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "rat_poison");
-                int varp_cogquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp10_cogquest");
+                int varp_cogquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cogquest");
                 /* ^quest_cog_rat_door_bit = 4, quest_cog.constant. */
                 const int rat_door_bit = 4;
 
@@ -32841,7 +32834,7 @@ ToriRSServer_WorldSelftest(void)
             int npc_arena_ogre = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "arena_ogre");
             int npc_general_khazard = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "general_khazard");
             int loc_door = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "fightarena_door2");
-            int varp_arenaquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp17_arenaquest");
+            int varp_arenaquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_arenaquest");
             int chatmenu = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "chatmenu:options");
             /* quest_arena.constant */
             const int arena_entered_ogre_fight = 6;
@@ -32963,8 +32956,8 @@ ToriRSServer_WorldSelftest(void)
          */
         {
             int npc_alomone = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "alomone_hazeel_cultist_2op");
-            int varp_hazeelcultquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp223_hazeelcultquest");
-            int varp_hazeelcult_side = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6602_hazeelcult_side");
+            int varp_hazeelcultquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_hazeelcultquest");
+            int varp_hazeelcult_side = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_hazeelcult_side");
             /* ^hazeelcult_clivet_decision = 4, ^hazeelcult_finished_side_task = 6,
              * ^hazeelcult_goodside = 0 (quest_hazeelcult.constant). */
             const int hazeelcult_clivet_decision = 4;
@@ -33211,7 +33204,7 @@ ToriRSServer_WorldSelftest(void)
              * own answer to "does this seed deal room type N".
              */
             int seed_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                       "varp7572_cox_layout_seed");
+                                                       "varp_torirs_cox_layout_seed");
             int32_t holds = -1;
 
             SELFTEST_CHECK(seed_varp >= 0, "varp `cox_layout_seed` should resolve");
@@ -33896,9 +33889,9 @@ ToriRSServer_WorldSelftest(void)
             button[4] = 0xff;
             button[5] = 0xff;
             selftest_handle(player, PKTOUT_NAME_IF_BUTTON1, button, sizeof(button));
-            SELFTEST_CHECK(selftest_prayer_on(srv, "varb4107_prayer_rockskin"),
+            SELFTEST_CHECK(selftest_prayer_on(srv, "varbit_prayer_rockskin"),
                            "clicking 541:12 should toggle Rock Skin");
-            SELFTEST_CHECK(!selftest_prayer_on(srv, "varb4122_prayer_sharpeye"),
+            SELFTEST_CHECK(!selftest_prayer_on(srv, "varbit_prayer_sharpeye"),
                            "and must not light Sharp Eye (the naive map's answer)");
         }
 
@@ -33928,7 +33921,7 @@ ToriRSServer_WorldSelftest(void)
             worn_set(player, w, -1, 0);
         ToriRSServer_VarpPut(player,
                              ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                        "varp6971_prayer_drain_counter"),
+                                                        "varp_torirs_prayer_drain_counter"),
                              0);
         player->stat_level[TORIRSSERVER_STAT_PRAYER] = 99;
         selftest_prayer_toggle(srv, "prayer_protectfrommelee");
@@ -33937,17 +33930,17 @@ ToriRSServer_WorldSelftest(void)
         ToriRSServer_ScriptsProcessTimers(srv);
         SELFTEST_CHECK(ToriRSServer_Varp(player,
                                          ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                                    "varp6971_prayer_drain_counter")) == 0,
+                                                                    "varp_torirs_prayer_drain_counter")) == 0,
                        "the activation tick charges nothing");
         srv->tick++;
         ToriRSServer_ScriptsProcessTimers(srv);
         SELFTEST_CHECK(ToriRSServer_Varp(player,
                                          ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                                    "varp6971_prayer_drain_counter")) == 12,
+                                                                    "varp_torirs_prayer_drain_counter")) == 12,
                        "the tick after activation charges 12, got %d",
                        ToriRSServer_Varp(player,
                                          ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP,
-                                                                    "varp6971_prayer_drain_counter")));
+                                                                    "varp_torirs_prayer_drain_counter")));
         SELFTEST_CHECK(player->stat_boosted[TORIRSSERVER_STAT_PRAYER] == 99,
                        "12 units is not yet a point");
         srv->tick++;
@@ -33969,7 +33962,7 @@ ToriRSServer_WorldSelftest(void)
             srv->tick++;
             ToriRSServer_ScriptsProcessTimers(srv);
         }
-        SELFTEST_CHECK(!selftest_prayer_on(srv, "varb4118_prayer_protectfrommelee"),
+        SELFTEST_CHECK(!selftest_prayer_on(srv, "varbit_prayer_protectfrommelee"),
                        "running out clears every prayer");
         SELFTEST_CHECK(player->headicons == 0, "and the overhead icon");
 
@@ -33998,7 +33991,7 @@ ToriRSServer_WorldSelftest(void)
          * directions: a one-way mirror would pass the "on" half.
          */
         {
-            int option_run = ToriRSServer_WorldVarp("varp173_option_run");
+            int option_run = ToriRSServer_WorldVarp("varp_option_run");
             int loaded =
                 ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
@@ -34209,7 +34202,7 @@ ToriRSServer_WorldSelftest(void)
         selftest_tick(srv);
         SELFTEST_CHECK(player->run_energy == 0, "the last of the energy is spent");
         SELFTEST_CHECK(player->run_toggle == 0, "running out clears the toggle");
-        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp173_option_run")) == 0,
+        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_WorldVarp("varp_option_run")) == 0,
                        "and the varp the orb reads");
         selftest_tick(srv);
         SELFTEST_CHECK(player->move_count == 1, "out of energy is one tile a tick");
@@ -36850,8 +36843,8 @@ ToriRSServer_WorldSelftest(void)
                 int m2 = -1;
                 int component = ToriRSServer_ContentSymbol(
                     TORIRSSERVER_PACK_COMPONENT, "toa_partydetails:pausebuttons");
-                int controller = ToriRSServer_WorldVarp("varp3603_toa_mycontroller");
-                int viewing = ToriRSServer_WorldVarp("varp8224_toa_lobby_viewing");
+                int controller = ToriRSServer_WorldVarp("varp_toa_mycontroller");
+                int viewing = ToriRSServer_WorldVarp("varp_torirs_toa_lobby_viewing");
 
                 ToriRSServer_ScriptsRunDebugproc(srv, "toapanelclear");
                 SELFTEST_CHECK(component > 0,
@@ -43135,6 +43128,40 @@ ToriRSServer_WorldSelftest(void)
             if( flee_steps >= 6 )
             {
                 int worst = 0;
+                /* Bystanders, out of the way for the chase and put back after. */
+                static int bystander_slot[TORIRSSERVER_NPC_MAX];
+                static int bystander_blockwalk[TORIRSSERVER_NPC_MAX];
+                int bystanders = 0;
+
+                /*
+                 * The courtyard's other npcs stop blocking for the length of
+                 * the chase.
+                 *
+                 * The route is chosen as one a naive stepper can follow on the
+                 * MAP, but the spider's step also reads npc occupancy
+                 * (`npc_travel_extra`), and Lumbridge roams: Hans patrols the
+                 * castle, and the Lumbridge spawns (m50_50.spawn) put a
+                 * deadman_guard_lumbridge at 3221,3222, one tile off this
+                 * route. One wandered onto 3219,3223 and the spider stood
+                 * behind it at 3220 for the rest of the stanza -- correctly:
+                 * npcs block npcs, and that is a body-block, not a broken
+                 * chase. What this stanza tests is pursuit, so the bystanders
+                 * are made blockwalk=none here rather than the route being
+                 * re-rolled until nobody happens to be on it.
+                 */
+                for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
+                {
+                    struct ToriRSServerNpc* other = &srv->npcs[i];
+
+                    if( i == spider || !other->active || other->level != npc->level ||
+                        other->blockwalk == 0 ||
+                        abs(other->x - home_x) > 16 || abs(other->z - home_z) > 16 )
+                        continue;
+                    bystander_slot[bystanders] = i;
+                    bystander_blockwalk[bystanders] = other->blockwalk;
+                    bystanders++;
+                    ToriRSServer_WorldNpcSetBlockwalk(other, 0);
+                }
 
                 /* Put it home and stand on the first tile of the route.
                  * `selftest_park_player` clears every combat target, so
@@ -43301,6 +43328,14 @@ ToriRSServer_WorldSelftest(void)
                                    npc->wander_radius,
                                "and wanders home to within its radius %d, at %d,%d from %d,%d",
                                npc->wander_radius, npc->x, npc->z, home_x, home_z);
+
+                for( int i = 0; i < bystanders; i++ )
+                {
+                    struct ToriRSServerNpc* other = &srv->npcs[bystander_slot[i]];
+
+                    if( other->active )
+                        ToriRSServer_WorldNpcSetBlockwalk(other, bystander_blockwalk[i]);
+                }
             }
         }
     }
@@ -44149,9 +44184,9 @@ ToriRSServer_WorldSelftest(void)
         static struct ToriRSServerCapture capture;
         const struct ToriRSServerWire* saved_wire = srv->wire;
         const struct ToriRSServerWire* wire239 = ToriRSServer_WireByName("osrs239");
-        int hp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb5653_inferno_zuk_hp");
+        int hp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_inferno_zuk_hp");
         int base =
-            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb5654_inferno_zuk_base_hp");
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_inferno_zuk_base_hp");
         int opcode = wire239 ? ToriRSServer_WireOpcode(wire239, PKT_NAME_VARP_LARGE) : -1;
 
         selftest_reset_world(srv, player, 402, 402);
@@ -44666,7 +44701,7 @@ ToriRSServer_WorldSelftest(void)
             fprintf(stderr, "  SKIP  no compiled script pack\n");
             goto bank_worn_done;
         }
-        if2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp262_if2");
+        if2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_if2");
         SELFTEST_CHECK(if2 == 262, "if2 must be varp 262 (the mask the client reads), got %d",
                        if2);
 
@@ -45026,7 +45061,7 @@ ToriRSServer_WorldSelftest(void)
         {
             int spell = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
                                                "magic_spellbook:teleport_home_standard");
-            int stamp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp892_aide_tele_timer");
+            int stamp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_aide_tele_timer");
             /* Far enough from the Lumbridge respawn tile that arrival is not
              * something the fixture could have been standing on already. */
             int const away_x = 3200;
@@ -45197,9 +45232,9 @@ ToriRSServer_WorldSelftest(void)
         {
             const struct ToriRSServerIds* ids = ToriRSServer_Ids();
             int keypad = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_INTERFACE, "bankpin_keypad");
-            int varp_code = ToriRSServer_WorldVarp("varp6402_bankpin_code");
-            int varp_set = ToriRSServer_WorldVarp("varp6403_bankpin_set");
-            int varp_verified = ToriRSServer_WorldVarp("varp6404_bankpin_verified");
+            int varp_code = ToriRSServer_WorldVarp("varp_torirs_bankpin_code");
+            int varp_set = ToriRSServer_WorldVarp("varp_torirs_bankpin_set");
+            int varp_verified = ToriRSServer_WorldVarp("varp_torirs_bankpin_verified");
             const int k_pin = 4622;
 
             SELFTEST_CHECK(keypad > 0, "bankpin_keypad should resolve in the interface pack");
@@ -45219,7 +45254,7 @@ ToriRSServer_WorldSelftest(void)
              * fresh server-allocated varps — and this is what stops a later
              * "tidy-up" pointing it back at the cache's own name.
              */
-            SELFTEST_CHECK(varp_code != ToriRSServer_WorldVarp("varp563_bankpin_2"),
+            SELFTEST_CHECK(varp_code != ToriRSServer_WorldVarp("varp_bankpin_2"),
                            "the PIN must not live in bankpin_2 — the GE owns all 32 of its bits");
             SELFTEST_CHECK(ToriRSServer_VarbitCarrierBits(varp_code) == 0 &&
                                ToriRSServer_VarbitCarrierBits(varp_set) == 0 &&
@@ -47686,8 +47721,8 @@ ToriRSServer_WorldSelftest(void)
         else
         {
             const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-            int varp_zone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6401_mock_zone_log");
-            int varp_mapzone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6974_mock_mapzone_log");
+            int varp_zone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_zone_log");
+            int varp_mapzone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_mapzone_log");
             int armed_at;
 
             player->delayed_until = 0;
@@ -48718,7 +48753,7 @@ ToriRSServer_WorldSelftest(void)
                 int saved_level[2] = { 0, 0 };
                 int saved_xp[2] = { 0, 0 };
                 /* `%desertrescue` >= ^desertrescue_learned_darts (16). */
-                int desertrescue = ToriRSServer_WorldVarp("varp197_desertrescue");
+                int desertrescue = ToriRSServer_WorldVarp("varp_desertrescue");
                 int saved_desertrescue = desertrescue >= 0 ? ToriRSServer_Varp(player, desertrescue) : 0;
 
                 if( desertrescue >= 0 )
@@ -48860,9 +48895,9 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int zone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6401_mock_zone_log");
-            int mapzone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6974_mock_mapzone_log");
-            int zone_clock = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6400_mock_zone_clock");
+            int zone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_zone_log");
+            int mapzone_log = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_mapzone_log");
+            int zone_clock = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_mock_zone_clock");
             int detected_at;
 
             SELFTEST_CHECK(zone_log > 0 && mapzone_log > 0 && zone_clock > 0,
@@ -50550,7 +50585,7 @@ ToriRSServer_WorldSelftest(void)
         else
         {
             int cook_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "cook");
-            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp29_cookquest");
+            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
             int milk = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_milk");
             int egg = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "egg");
             int flour = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "pot_flour");
@@ -52843,7 +52878,7 @@ ToriRSServer_WorldSelftest(void)
                         ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "tzhaar_fightcave_swarm_boss");
                     int healer_type = ToriRSServer_ContentSymbol(
                         TORIRSSERVER_PACK_NPC, "tzhaar_fightcave_swarm_boss_cleric");
-                    int test_varp = ToriRSServer_WorldVarp("varp7405_fightcave_test_fails");
+                    int test_varp = ToriRSServer_WorldVarp("varp_torirs_fightcave_test_fails");
                     int jad = -1;
 
                     selftest_reset_world(srv, player, 300, 636);
@@ -53438,11 +53473,11 @@ ToriRSServer_WorldSelftest(void)
             const struct SSVM_Script* zuk_start =
                 SSVM_ProviderGetByName(srv->scripts, "[queue,inferno_zuk_start]");
             int inferno_active =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6564_inferno_active");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_inferno_active");
             int inferno_death_pending =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6931_inferno_death_pending");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_inferno_death_pending");
             int instance_handle =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
             int zuk_type = ToriRSServer_ContentSymbol(
                 TORIRSSERVER_PACK_NPC, "inferno_tzkalzuk_placeholder");
             int overlay_hud = ToriRSServer_ContentSymbol(
@@ -54095,7 +54130,7 @@ ToriRSServer_WorldSelftest(void)
         else
         {
             struct ToriRSServerPlayer* p = srv->active_player;
-            int varp_date = ToriRSServer_WorldVarp("varp3078_date_minutes");
+            int varp_date = ToriRSServer_WorldVarp("varp_date_minutes");
             int saved_skip = srv->clock_skip_minutes;
             long long real_before;
             long long real_after;
@@ -54922,9 +54957,9 @@ ToriRSServer_WorldSelftest(void)
             int obj_twigz = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "grandtree_twigz");
             int obj_twigo = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "grandtree_twigo");
             int obj_daconiarock = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "grandtree_daconiarock");
-            int varp_grandtree = ToriRSServer_WorldVarp("varp150_grandtree");
-            int varp_tuzo = ToriRSServer_WorldVarp("varp7349_grandtree_tuzo_mask");
-            int varp_qp = ToriRSServer_WorldVarp("varp101_qp");
+            int varp_grandtree = ToriRSServer_WorldVarp("varp_grandtree");
+            int varp_tuzo = ToriRSServer_WorldVarp("varp_torirs_grandtree_tuzo_mask");
+            int varp_qp = ToriRSServer_WorldVarp("varp_qp");
             int c_given_twigs = ToriRSServer_ContentConstantInt("grandtree_given_twigs", -1);
             int c_unlocked_trapdoor = ToriRSServer_ContentConstantInt("grandtree_unlocked_trapdoor", -1);
             int c_defeated_demon = ToriRSServer_ContentConstantInt("grandtree_defeated_black_demon", -1);
@@ -55186,13 +55221,13 @@ ToriRSServer_WorldSelftest(void)
             int npc_paladin1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "upass_paladin1");
             int obj_badge1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "paladinbadge1");
             int obj_meatpie = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "meat_pie");
-            int varp_upass = ToriRSServer_WorldVarp("varp161_upass");
+            int varp_upass = ToriRSServer_WorldVarp("varp_upass");
             /* upass_paladinbadge_1 is a named VARBIT (configs/all.varbit), not a
              * top-level varp -- ToriRSServer_WorldVarp resolves TORIRSSERVER_PACK_VARP
              * only, so this needs the varbit registry and the Varbit{Get,Set}
              * accessors instead of player->varps[]/WorldSetVarp directly. */
             int varbit_badge1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,
-                                                            "varb9128_upass_paladinbadge_1");
+                                                            "varbit_upass_paladinbadge_1");
             int c_entered_second_area =
                 ToriRSServer_ContentConstantInt("upass_entered_second_area", -1);
             int c_defeated_iban = ToriRSServer_ContentConstantInt("upass_defeated_iban", -1);
@@ -55853,7 +55888,7 @@ ToriRSServer_WorldSelftest(void)
             {
                 int npc_rat_indoors = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "rat_indoors");
                 int obj_rats_tail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "rats_tail");
-                int varp_hetty = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp67_hetty");
+                int varp_hetty = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_hetty");
 
                 SELFTEST_CHECK(npc_rat_indoors >= 0 && obj_rats_tail >= 0 && varp_hetty >= 0,
                                "the ::hettyrun C-side names should all resolve: "
@@ -56183,7 +56218,7 @@ ToriRSServer_WorldSelftest(void)
              * death dispatch. */
             {
                 int npc_lucien2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "ikov_lucien2");
-                int varp_ikov = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp26_ikov");
+                int varp_ikov = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_ikov");
                 int obj_pendant = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "ikov_pendantofarmardyl");
 
                 SELFTEST_CHECK(npc_lucien2 >= 0 && varp_ikov >= 0 && obj_pendant >= 0,
@@ -56229,7 +56264,7 @@ ToriRSServer_WorldSelftest(void)
                         ToriRSServer_VarpPut(player, varp_ikov, 70); /* ikov_helping_armadyl */
                         player->worn[2].obj_id = obj_pendant; /* wearpos=2, cache-confirmed */
                         player->worn[2].count = 1;
-                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp"));
+                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp"));
 
                         ToriRSServer_WorldNpcDied(srv, slot);
                         /*
@@ -56263,11 +56298,11 @@ ToriRSServer_WorldSelftest(void)
                                        "ikov_lucien2's death should complete the Armadyl path, "
                                        "got ikov=%d",
                                        ToriRSServer_Varp(player, varp_ikov));
-                        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp")) ==
+                        SELFTEST_CHECK(ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp")) ==
                                        qp_before + 1,
                                        "ikov_lucien2's death should award +1 QP, went %d -> %d",
                                        qp_before,
-                                       ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp")));
+                                       ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp")));
                     }
                 }
             }
@@ -56317,7 +56352,7 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int varp_grail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp5_grail");
+            int varp_grail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_grail");
             int obj_napkin = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "holy_table_napkin");
             int obj_whistle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "magic_whistle");
             int obj_grail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "holy_grail");
@@ -56775,7 +56810,7 @@ ToriRSServer_WorldSelftest(void)
 
             /* itkeepgatelock transmit fix. */
             {
-                int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp113_itkeepgatelock");
+                int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itkeepgatelock");
 
                 SELFTEST_CHECK(carrier >= 0,
                                "itkeepgatelock should resolve in configs/all.varp.compack");
@@ -56797,11 +56832,11 @@ ToriRSServer_WorldSelftest(void)
                  * 6 (observatory_professor.rs2, RSProx index 4412). */
                 int npc_professor =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "observatory_professor_multi2");
-                int varp_itgronigen = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp112_itgronigen");
+                int varp_itgronigen = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itgronigen");
                 int vb_starsign =
-                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb3828_observatory_starsign");
+                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_observatory_starsign");
                 int vb_scopelooked =
-                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb3836_observatory_scopelooked");
+                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_observatory_scopelooked");
                 int obj_sapphire = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "uncut_sapphire");
                 int obj_tuna = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "tuna");
                 int stat_crafting = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "crafting");
@@ -56926,7 +56961,7 @@ ToriRSServer_WorldSelftest(void)
                         craft_xp_before = player->stat_xp_tenths[stat_crafting];
                         sapphire_before = selftest_count_obj(player, obj_sapphire);
                         tuna_before = selftest_count_obj(player, obj_tuna);
-                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp"));
+                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp"));
 
                         selftest_handle(player, PKTOUT_NAME_OPNPC1, opnpc, 2);
                         SELFTEST_CHECK(selftest_settle(srv, 10) >= 0,
@@ -57112,11 +57147,11 @@ ToriRSServer_WorldSelftest(void)
                             tuna_before,
                             selftest_count_obj(player, obj_tuna));
                         SELFTEST_CHECK(
-                            ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp")) ==
+                            ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp")) ==
                                 qp_before + 2,
                             "completing the quest should award +2 QP, went %d -> %d",
                             qp_before,
-                            ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp")));
+                            ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp")));
 
                         ToriRSServer_WorldNpcFree(srv, slot);
                         ToriRSServer_WorldNpcReap(srv);
@@ -57159,7 +57194,7 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int varp_elena = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp165_elenaquest");
+            int varp_elena = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_elenaquest");
             int obj_bucket_water = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_water");
             int obj_bucket_empty = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_empty");
             int obj_spade = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "spade");
@@ -57175,8 +57210,8 @@ ToriRSServer_WorldSelftest(void)
             int loc_barrel = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "plaguekeybarrel");
             int loc_grill = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "plague_grill");
             int vb_checked_grill =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1786_plaguecity_checked_grill");
-            int vb_pipe = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1787_plaguecity_pipe");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_plaguecity_checked_grill");
+            int vb_pipe = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_plaguecity_pipe");
             int npc_alrena = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "alrena");
 
             SELFTEST_CHECK(varp_elena >= 0 && obj_bucket_water >= 0 && obj_spade >= 0 &&
@@ -57198,7 +57233,7 @@ ToriRSServer_WorldSelftest(void)
                                                    22, 23, 24, 25, 26, 27, 28, 29, 30 };
                 int mud_slot;
                 int i;
-                int varp_biohazard = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp68_biohazard");
+                int varp_biohazard = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_biohazard");
 
                 /* mud_patch.rs2 also answers to Biohazard ("the ground's
                  * been filled in") -- an earlier stanza in this same run
@@ -57646,8 +57681,8 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int varp_biohazard = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp68_biohazard");
-            int varp_bioerrand = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6679_bioerrand");
+            int varp_biohazard = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_biohazard");
+            int varp_bioerrand = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_bioerrand");
 
             int npc_jerico = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "jerico");
             int npc_omart = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "omart");
@@ -58515,7 +58550,7 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int varp_seaslug = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp159_seaslugquest");
+            int varp_seaslug = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_seaslugquest");
             int loc_ladder = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "seaslug_ladder");
             int loc_panel = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "slug_breakable_panel");
             int loc_crane = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "seaslug_crane");
@@ -58832,7 +58867,7 @@ ToriRSServer_WorldSelftest(void)
         else
         {
         int loc_snake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "snake_vine_full");
-        int varp_jp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp175_junglepotion");
+        int varp_jp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_junglepotion");
         int obj_unid_snake =
             ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "unidentified_snake_weed");
         int obj_snake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "snake_weed");
@@ -59077,9 +59112,9 @@ ToriRSServer_WorldSelftest(void)
         {
         int npc_mosol = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "mosol_rei");
         int npc_trufitus = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "trufitus");
-        int varp_zq = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp116_zombiequeen");
-        int varp_zqmech = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6876_zq_map_mechanisms");
-        int varp_jp2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp175_junglepotion");
+        int varp_zq = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_zombiequeen");
+        int varp_zqmech = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_zq_map_mechanisms");
+        int varp_jp2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_junglepotion");
         int obj_belt = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "mosol_wampum_belt");
         int obj_spade = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "spade");
         int obj_chisel = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "chisel");
@@ -59679,8 +59714,8 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int varp_waterfall = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp65_waterfall_quest");
-            int varp_puzzle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6592_waterfall_golrie_and_puzzle");
+            int varp_waterfall = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_waterfall_quest");
+            int varp_puzzle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_waterfall_golrie_and_puzzle");
             int npc_almera = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "almera_waterfall_quest");
             int obj_airrune = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "airrune");
             int obj_waterrune = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "waterrune");
@@ -59955,7 +59990,7 @@ ToriRSServer_WorldSelftest(void)
                          * chasing it further didn't converge in the time
                          * available. Disclosed, not masked.
                          */
-                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp"));
+                        qp_before = ToriRSServer_Varp(player, ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp"));
                         (void)qp_before;
                         for( int s = 0; s < TORIRSSERVER_INV_SLOTS; s++ )
                             inv_set(player, s, -1, 0);
@@ -60529,8 +60564,8 @@ ToriRSServer_WorldSelftest(void)
                 int npc_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "count_draynor");
                 int obj_stake = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "stake");
                 int obj_hammer = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "hammer");
-                int varp_vampire = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp178_vampire");
-                int varp_qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp");
+                int varp_vampire = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_vampire");
+                int varp_qp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp");
 
                 SELFTEST_CHECK(npc_type >= 0 && obj_stake >= 0 && obj_hammer >= 0 &&
                                    varp_vampire >= 0 && varp_qp >= 0,
@@ -60768,10 +60803,10 @@ ToriRSServer_WorldSelftest(void)
         {
             int npc_type = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "black_knight_titan");
             int obj_excalibur = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "excalibur");
-            int varp_grail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp5_grail");
+            int varp_grail = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_grail");
 
             SELFTEST_CHECK(npc_type >= 0 && obj_excalibur >= 0 && varp_grail >= 0,
-                           "the titan names should resolve: npc=%d excalibur=%d varp5_grail=%d",
+                           "the titan names should resolve: npc=%d excalibur=%d varp_grail=%d",
                            npc_type, obj_excalibur, varp_grail);
             if( npc_type >= 0 && obj_excalibur >= 0 && varp_grail >= 0 )
             {
@@ -61872,7 +61907,7 @@ ToriRSServer_WorldSelftest(void)
                 int npc_spider = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterspider");
                 int npc_bear = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterbear");
                 int npc_wolf = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "shapeshifterwolf");
-                int varp_ballquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp226_ballquest");
+                int varp_ballquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_ballquest");
 
                 SELFTEST_CHECK(npc_glob >= 0 && npc_spider >= 0 && npc_bear >= 0 &&
                                    npc_wolf >= 0 && varp_ballquest >= 0,
@@ -62111,8 +62146,8 @@ ToriRSServer_WorldSelftest(void)
             if( slot >= 0 )
             {
                 int category = ToriRSServer_LocCategory(loc_pete_sidedoor);
-                int varp_phoenixgang = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp145_phoenixgang");
-                int varp_heroquest2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp188_heroquest");
+                int varp_phoenixgang = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_phoenixgang");
+                int varp_heroquest2 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_heroquest");
                 int obj_misc_key = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "misc_key");
 
                 SELFTEST_CHECK(varp_phoenixgang >= 0, "pete_sidedoor check needs phoenixgang, got %d",
@@ -62242,7 +62277,7 @@ ToriRSServer_WorldSelftest(void)
                 int obj_grip_keys = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "grip_keys");
                 int obj_ice_gloves = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "ice_gloves");
                 int obj_hot_feather = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "hot_feather");
-                int varp_heroquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp188_heroquest");
+                int varp_heroquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_heroquest");
                 /* Literal, not a symbol lookup -- TORIRSSERVER_PACK_CONSTANT has no
                  * other caller in this file to trust, and these four values
                  * are read directly off
@@ -62581,8 +62616,8 @@ ToriRSServer_WorldSelftest(void)
             int compost = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "bucket_compost");
             int seed_art = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "potato_seed");
             int wet_art = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "potato_seed_watered");
-            int vb_state = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb708_varbit_708");
-            int vb_show = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb4771_farming_transmit_a");
+            int vb_state = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_708");
+            int vb_show = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_farming_transmit_a");
             int slot = -1;
 
             SELFTEST_CHECK(patch_loc > 0 && rake > 0 && weeds > 0 && seed > 0 && can8 > 0 &&
@@ -62734,7 +62769,7 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 int patch3 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "farming_veg_patch_3");
-                int vb710 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb710_varbit_710");
+                int vb710 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_710");
                 int slot3 = -1;
 
                 selftest_park_player(srv, 2805, 3466);
@@ -62870,7 +62905,7 @@ ToriRSServer_WorldSelftest(void)
             int grain = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "grain");
             int pot_empty = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "pot_empty");
             int pot_flour = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "pot_flour");
-            int vb_show = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb5325_mill_showflour");
+            int vb_show = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_mill_showflour");
             int hopper_slot = -1;
             int levers_slot = -1;
             int bin_slot = -1;
@@ -63039,7 +63074,7 @@ ToriRSServer_WorldSelftest(void)
         }
         else
         {
-            int vb_order = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb658_rd_room_order");
+            int vb_order = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_rd_room_order");
             int wrappers[12];
             int canonical[12];
             int all_symbols = vb_order > 0;
@@ -63114,7 +63149,7 @@ ToriRSServer_WorldSelftest(void)
             int tinderbox = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "tinderbox");
             int fire_loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "fire");
             int firemaking = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "firemaking");
-            int action_delay = ToriRSServer_WorldVarp("varp6407_action_delay");
+            int action_delay = ToriRSServer_WorldVarp("varp_torirs_action_delay");
             /* Two tiles apart, so the second round's logs do not land on the
              * first fire — `~area_allow_loc_add` would refuse that tile. */
             int fire_x[2] = { g_home_x, g_home_x + 2 };
@@ -63449,7 +63484,7 @@ ToriRSServer_WorldSelftest(void)
         else
         {
             int range_loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "cooksquestrange");
-            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp29_cookquest");
+            int cookquest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_cookquest");
             int raw_shrimp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "raw_shrimp");
             int raw_beef = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "raw_beef");
             int shrimp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "shrimp");
@@ -63592,7 +63627,7 @@ ToriRSServer_WorldSelftest(void)
             const struct SSVM_Script* probe =
                 SSVM_ProviderGetByName(srv->scripts, "[proc,rs2012_qbd_add_hit_host_probe]");
             int caster_alive =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6916_rs2012_qbd_time_caster_alive");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_qbd_time_caster_alive");
             int soul_type =
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "rs2012_qbd_tortured_soul");
             int worm_type =
@@ -63728,14 +63763,14 @@ ToriRSServer_WorldSelftest(void)
                 SSVM_ProviderGetByName(srv->scripts, "[queue,rs2012_qbd_platform_hazard]");
             const struct SSVM_Script* coffer_arrive =
                 SSVM_ProviderGetByName(srv->scripts, "[queue,rs2012_qbd_coffer_arrive]");
-            int qbd_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6906_rs2012_qbd_active");
-            int qbd_handle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6929_rs2012_qbd_handle");
+            int qbd_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_qbd_active");
+            int qbd_handle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_qbd_handle");
             int reward_ready =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6913_rs2012_qbd_reward_ready");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_qbd_reward_ready");
             int time_stopped =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6918_rs2012_qbd_time_stopped");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_qbd_time_stopped");
             int instance_handle =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
             int overlay_hud = ToriRSServer_ContentSymbol(
                 TORIRSSERVER_PACK_COMPONENT, "toplevel_osrs_stretch:overlay_hud");
             int mainmodal = ToriRSServer_ContentSymbol(
@@ -64956,10 +64991,10 @@ ToriRSServer_WorldSelftest(void)
                 SSVM_ProviderGetByName(srv->scripts, "[softtimer,rs2012_td_install_exit]");
             const struct SSVM_Script* death =
                 SSVM_ProviderGetByName(srv->scripts, "[queue,player_death]");
-            int td_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6927_rs2012_td_active");
-            int td_handle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6928_rs2012_td_handle");
+            int td_active = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_td_active");
+            int td_handle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_rs2012_td_handle");
             int instance_handle =
-                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
             int cave = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "rs2012_loc_40260");
             int td_types[3] = {
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "rs2012_tormented_demon_melee"),
@@ -65676,7 +65711,7 @@ ToriRSServer_WorldSelftest(void)
                 int inside_z = player->z;
                 int inside_level = player->level;
                 int generic_handle_varp =
-                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6600_map_instance_handle");
+                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_map_instance_handle");
                 /* A second session, parked on ordinary map for the whole
                  * stanza. The linger window is ticked out below with the
                  * dropped session gone, and a wholly empty world cannot tick:
@@ -66744,16 +66779,16 @@ ToriRSServer_WorldSelftest(void)
             struct ToriRSServerContainer* backpack;
             struct ToriRSServerContainer* worn;
             const struct SSVM_Script* stamina_timer;
-            int varp_poison = ToriRSServer_WorldVarp("varp102_poison");
-            int varp_skull = ToriRSServer_WorldVarp("varp6441_pk_skull");
-            int varp_frozen = ToriRSServer_WorldVarp("varp6429_frozen");
-            int varp_teleblock = ToriRSServer_WorldVarp("varp7122_teleblock");
-            int varp_stamina = ToriRSServer_WorldVarp("varp6896_stamina_ticks_left");
-            int varp_special = ToriRSServer_WorldVarp("varp300_sa_energy");
-            int varp_cook = ToriRSServer_WorldVarp("varp29_cookquest");
-            int varp_tutorial = ToriRSServer_WorldVarp("varp281_tutorial");
+            int varp_poison = ToriRSServer_WorldVarp("varp_poison");
+            int varp_skull = ToriRSServer_WorldVarp("varp_torirs_pk_skull");
+            int varp_frozen = ToriRSServer_WorldVarp("varp_torirs_frozen");
+            int varp_teleblock = ToriRSServer_WorldVarp("varp_torirs_teleblock");
+            int varp_stamina = ToriRSServer_WorldVarp("varp_torirs_stamina_ticks_left");
+            int varp_special = ToriRSServer_WorldVarp("varp_sa_energy");
+            int varp_cook = ToriRSServer_WorldVarp("varp_cookquest");
+            int varp_tutorial = ToriRSServer_WorldVarp("varp_tutorial");
             int varbit_stamina = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT,
-                                                            "varb25_stamina_active");
+                                                            "varbit_stamina_active");
             int timer_slot = -1;
             int filled = 0;
             int kit = 0;

@@ -294,7 +294,7 @@ return {
             local _, back = t.world.tile()
             t.check(step .. ".back", back ~= nil and back.x == l.exit[1] and back.z == l.exit[2] and back.level == 0,
                 "after the lecture at " .. tile_str(back) .. " (want " .. l.exit[1] .. "," .. l.exit[2] .. ",0)")
-            t.expect(step .. ".unlocked", t.var.await_server("varb542_cutscene_status", 0, 5))
+            t.expect(step .. ".unlocked", t.var.await_server("varbit_cutscene_status", 0, 5))
         end
         t.finish(0)
     end,

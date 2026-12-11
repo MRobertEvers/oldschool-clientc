@@ -193,13 +193,14 @@ ToriRSServer_ContentSymbolWalk(
     const char** out_name);
 
 /*
- * A var by its name without the kind-and-id prefix, or -1.
+ * A var by its name without its kind (and, for ours, `torirs_`), or -1.
  *
- * Var names carry their kind and id (`varb542_cutscene_status`), so a name the
- * engine *computes* -- `sailing_boat_<slot>_owned`, one varbit per slot -- cannot
- * be formatted into the full spelling. This answers that one case: `base` is
- * `sailing_boat_3_owned`, the answer is the id of `varb<id>_sailing_boat_3_owned`.
- * A name written out in full goes through ToriRSServer_ContentSymbol.
+ * Var names carry their kind (`varbit_cutscene_status`, ours
+ * `varbit_torirs_...`), so a name the engine *computes* --
+ * `sailing_boat_<slot>_owned`, one varbit per slot -- is looked up by the rest:
+ * `base` is `sailing_boat_3_owned`, the answer is the id of
+ * `varbit_sailing_boat_3_owned`. A name written out in full goes through
+ * ToriRSServer_ContentSymbol.
  */
 int
 ToriRSServer_ContentVarSymbol(

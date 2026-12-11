@@ -418,7 +418,7 @@ The row's one reader, `raids_overlay_content` (4663), does not implement it --
 it gets out of the way of it:
 
 ```
-if (~torirs_duel_notice = 1 & %varb12347_cox_helper_disabled = 0) {
+if (~torirs_duel_notice = 1 & %varbit_cox_helper_disabled = 0) {
     return;
 }
 ```

@@ -85,7 +85,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp71_hunt",
+            varp = "varp_hunt",
             constants = {
                 not_started = 0,
                 fetch_rum = 1,
@@ -405,7 +405,7 @@ return {
         t.exec("check-crate-full", t.player.click_loc, "bananacrate", 1)
         t.expect("hunt.crate_full_msg", t.msg.expect("crate is full of bananas"))
         -- ...and the rum is under them (banana_crate.rs2 [oploc1,bananacrate],
-        -- %varp6412_crate_rum = 1).
+        -- %varp_torirs_crate_rum = 1).
         t.expect("hunt.crate_rum_msg", t.msg.expect("some rum stashed in here"))
 
         -- Hand the crate over -- Luthas pays 30 coins and ships it
@@ -926,7 +926,7 @@ return {
         -- at read_note (3) with quest.varp_complete FAILing: not enough
         -- of dig.rs2's own delay had elapsed. Poll the varp instead of
         -- guessing a tick count that has to cover two different shapes.
-        t.exec("hunt-complete-await", t.var.await_server, "varp71_hunt", 4, 15)
+        t.exec("hunt-complete-await", t.var.await_server, "varp_hunt", 4, 15)
 
         t.quest.expect_complete()
 

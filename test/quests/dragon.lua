@@ -147,7 +147,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setvar varp101_qp 32", -- champions guild entry qp, prerequisite not reward
+        "::setvar varp_qp 32", -- champions guild entry qp, prerequisite not reward
         "::setlevel attack 99", "::setlevel strength 99", "::setlevel defence 99", "::setlevel hitpoints 99",
         "::give rune_scimitar 1", "::give lobster 10",
         "::give coins 13000",       -- guide item telegrabOrTenK: Wormbrain's 10,000 coins for Lozar's piece
@@ -161,7 +161,7 @@ return {
         "::give lawrune 2", "::give airrune 6", "::give waterrune 1", "::give earthrune 1",
     },
     bind = {
-        varp = "varp176_dragonquest",
+        varp = "varp_dragonquest",
         -- Jagex's own stages (RSProx index 4556, 4558; quest_dragon.constant).
         constants = {
             complete = 10,
@@ -241,10 +241,10 @@ return {
             "npc:Go talk to the Guildmaster in the Champions' Guild.",
         })
         t.expect("quest.stage.spoken_to_oziach", t.quest.expect_stage("spoken_to_oziach"))
-        t.check("oziach-instructions", select(2, t.var.varbit("varb3742_dragonslayer_instructions_melzar")) == 1
-            and select(2, t.var.varbit("varb3746_dragonslayer_instructions_shield")) == 1,
-            "instructions_melzar=" .. tostring(select(2, t.var.varbit("varb3742_dragonslayer_instructions_melzar")))
-            .. " instructions_shield=" .. tostring(select(2, t.var.varbit("varb3746_dragonslayer_instructions_shield"))))
+        t.check("oziach-instructions", select(2, t.var.varbit("varbit_dragonslayer_instructions_melzar")) == 1
+            and select(2, t.var.varbit("varbit_dragonslayer_instructions_shield")) == 1,
+            "instructions_melzar=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_instructions_melzar")))
+            .. " instructions_shield=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_instructions_shield"))))
 
 
         -- returnToGuildmaster: "I talked to Oziach...", the story of Crandor and every topic
@@ -312,12 +312,12 @@ return {
             "choose:Okay, I'll get going!",
             "player:Okay, I'll get going!",
         })
-        t.check("askAbout-flags", select(2, t.var.varbit("varb18306_dragonslayer_champion_explained_elvarg")) == 1
-            and select(2, t.var.varbit("varb3742_dragonslayer_instructions_melzar")) == 0
-            and select(2, t.var.varbit("varb3746_dragonslayer_instructions_shield")) == 0,
-            "champion_explained=" .. tostring(select(2, t.var.varbit("varb18306_dragonslayer_champion_explained_elvarg")))
-            .. " instructions_melzar=" .. tostring(select(2, t.var.varbit("varb3742_dragonslayer_instructions_melzar")))
-            .. " instructions_shield=" .. tostring(select(2, t.var.varbit("varb3746_dragonslayer_instructions_shield"))))
+        t.check("askAbout-flags", select(2, t.var.varbit("varbit_dragonslayer_champion_explained_elvarg")) == 1
+            and select(2, t.var.varbit("varbit_dragonslayer_instructions_melzar")) == 0
+            and select(2, t.var.varbit("varbit_dragonslayer_instructions_shield")) == 0,
+            "champion_explained=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_champion_explained_elvarg")))
+            .. " instructions_melzar=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_instructions_melzar")))
+            .. " instructions_shield=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_instructions_shield"))))
 
         -- talkToOracle: on top of Ice Mountain, open ground (reach.py from the guild door: REACH 329)
         H.guild_out("talkToOracle")
@@ -330,8 +330,8 @@ return {
             "npc:The map's behind a door below",
             "npc:First, a drink used by a mage",
         })
-        t.check("oracle-secret-told", select(2, t.var.varbit("varb1832_dragonslayer_secret_told")) == 1,
-            "secret_told=" .. tostring(select(2, t.var.varbit("varb1832_dragonslayer_secret_told"))))
+        t.check("oracle-secret-told", select(2, t.var.varbit("varbit_dragonslayer_secret_told")) == 1,
+            "secret_told=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_secret_told"))))
 
         -- goIntoDwarvenMine: the trapdoor in the dwarven camp. 3019,3450 is the trapdoor's own
         -- (solid) tile; 3018,3450 is its maplink src (maplink.dbrow maplink_0_47_53_10_58_down ->
@@ -349,10 +349,10 @@ return {
         t.exec("useSilkOnDoor", t.player.use_on, "silk", magic_door)
         t.exec("usePotOnDoor", t.player.use_on, "lobster_pot", magic_door)
         t.exec("useUnfiredBowlOnDoor", t.player.use_on, "bowl_unfired", magic_door)
-        t.check("door-three-in", select(2, t.var.varbit("varb3747_dragonslayer_used_silk")) == 1
-            and select(2, t.var.varbit("varb3750_dragonslayer_used_wizards_mind_bomb")) == 0,
-            "used_silk=" .. tostring(select(2, t.var.varbit("varb3747_dragonslayer_used_silk")))
-            .. " used_mind_bomb=" .. tostring(select(2, t.var.varbit("varb3750_dragonslayer_used_wizards_mind_bomb"))))
+        t.check("door-three-in", select(2, t.var.varbit("varbit_dragonslayer_used_silk")) == 1
+            and select(2, t.var.varbit("varbit_dragonslayer_used_wizards_mind_bomb")) == 0,
+            "used_silk=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_used_silk")))
+            .. " used_mind_bomb=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_used_wizards_mind_bomb"))))
         t.exec("useMindBombOnDoor", t.player.use_on, "wizards_mind_bomb", magic_door)
         -- RSProx index 4558 [3829]..[3836]: "The door opens...", the player through seven ticks on.
         t.exec("door-opens", t.msg.await, "The door opens...", 4)
@@ -662,8 +662,8 @@ return {
         H.await_box("repairShip3-box", "mesbox", "You nail a final plank", 8)
         t.exec("repairShip3-page", t.chat.play, { "mesbox:You nail a final plank over the hole." })
         t.expect("quest.stage.repaired_ship", t.quest.expect_stage("repaired_ship"))
-        t.check("hull-fullyfixed", select(2, t.var.varbit("varb1837_dragonslayer_ship_fullyfixed")) == 1,
-            "ship_fullyfixed=" .. tostring(select(2, t.var.varbit("varb1837_dragonslayer_ship_fullyfixed"))))
+        t.check("hull-fullyfixed", select(2, t.var.varbit("varbit_dragonslayer_ship_fullyfixed")) == 1,
+            "ship_fullyfixed=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_ship_fullyfixed"))))
         t.check("repair-consumed", select(2, t.inv.count("nails")) == 0 and select(2, t.inv.count("woodplank")) == 0, "nails " .. tostring(select(2, t.inv.count("nails"))) .. " planks " .. tostring(select(2, t.inv.count("woodplank"))))
 
         -- repairMap: the three pieces together
@@ -717,10 +717,10 @@ return {
         t.expect("quest.stage.ned_given_map", t.quest.expect_stage("ned_given_map"))
         t.check("giveMapToNed.mapLeftPack", select(2, t.inv.count("dragonmap")) == 0,
             "dragonmap after the hand-over: " .. tostring(select(2, t.inv.count("dragonmap"))) .. " (want 0)")
-        t.check("ned-varbits", select(2, t.var.varbit("varb3751_dragonslayer_asked_ned")) == 1
-            and select(2, t.var.varbit("varb3752_dragonslayer_ned_knows_ship_is_fixed")) == 1,
-            "asked_ned=" .. tostring(select(2, t.var.varbit("varb3751_dragonslayer_asked_ned")))
-            .. " ned_knows_ship_is_fixed=" .. tostring(select(2, t.var.varbit("varb3752_dragonslayer_ned_knows_ship_is_fixed"))))
+        t.check("ned-varbits", select(2, t.var.varbit("varbit_dragonslayer_asked_ned")) == 1
+            and select(2, t.var.varbit("varbit_dragonslayer_ned_knows_ship_is_fixed")) == 1,
+            "asked_ned=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_asked_ned")))
+            .. " ned_knows_ship_is_fixed=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_ned_knows_ship_is_fixed"))))
 
         -- boardShipToGo
         H.ned_out("boardShipToGo")
@@ -805,7 +805,7 @@ return {
         t.exec("goto-unlockShortcut", t.player.goto_tile, 2836, 9600, 0)
         t.exec("unlockShortcut", t.player.click_loc, "dragonsecretdoor", 1)
         t.ticks(3)
-        t.check("unlockShortcut-wall", select(2, t.var.varbit("varb3741_dragonslayer_crandor_found_secret_door")) == 1 and select(2, t.world.tile()).z <= 9599, "walked through to the Karamja side (z <= 9599); found_secret_door=" .. tostring(select(2, t.var.varbit("varb3741_dragonslayer_crandor_found_secret_door"))) .. " tile " .. tostring(select(2, t.world.tile()).x) .. "," .. tostring(select(2, t.world.tile()).z))
+        t.check("unlockShortcut-wall", select(2, t.var.varbit("varbit_dragonslayer_crandor_found_secret_door")) == 1 and select(2, t.world.tile()).z <= 9599, "walked through to the Karamja side (z <= 9599); found_secret_door=" .. tostring(select(2, t.var.varbit("varbit_dragonslayer_crandor_found_secret_door"))) .. " tile " .. tostring(select(2, t.world.tile()).x) .. "," .. tostring(select(2, t.world.tile()).z))
         -- Back through from the Karamja side: one tile, a walk-through door (RSProx 4558 [5099]).
         t.exec("returnThroughShortcut", t.player.cross_gate, { loc = "dragonsecretdoor", at = { 2836, 9600, 0 },
             near = { 2836, 9599 }, far_ok = function(tt) return tt.z >= 9600 end,
@@ -825,7 +825,7 @@ return {
         H.fight_dead("killElvarg", 600, 60)
         -- RSProx index 4558 [5168]..[5194]: stage 9 six ticks after the kill, the head in the
         -- pack at twenty-six, the line at sixteen.
-        t.exec("killElvarg.stage", t.var.await, "varp176_dragonquest", 9, 12)
+        t.exec("killElvarg.stage", t.var.await, "varp_dragonquest", 9, 12)
         t.check("killElvarg.head", t.inv.await("dragon_slayer_qip_elvargs_head", 1, 30),
             "head count " .. tostring(select(2, t.inv.count("dragon_slayer_qip_elvargs_head"))))
         t.expect("killElvarg.line", t.msg.expect("You cut off Elvarg's head as proof of your victory!"))

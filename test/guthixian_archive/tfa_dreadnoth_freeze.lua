@@ -80,7 +80,7 @@ local function spec(t)
     local _, w = t.ui.widget("combat_interface:special_attack")
     local ir, id = t.ui.invoke(w, 1)
     t.ticks(1)
-    local _, armed = t.var.varp("varp301_sa_attack")
+    local _, armed = t.var.varp("varp_sa_attack")
     local b = boss(t)
     -- (the attack "times out" waiting for a splat the arrow lands later)
     local ar = t.player.attack("tfa_jelly_boss", 2, 1, { quick = true, at = { b.x, b.z } })
@@ -95,14 +95,14 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::setlevel magic 99",
         "::setlevel ranged 99",
         "::setlevel hitpoints 99",
         "::setlevel defence 99",
         "::setlevel prayer 99",
-        "::setvar varb4070_spellbook 1",
+        "::setvar varbit_spellbook 1",
         "::give kodai_wand 1",
         "::wield kodai_wand",
         "::give ancient_sceptre_ice 1",
@@ -189,10 +189,10 @@ return {
         t.ticklog.mark("scorching2")
         -- Two specs a bow's rate apart: the second lands while the first binds.
         -- Re-armed at once, the bow's next shot is the second.
-        t.cheat("::setvar varp300_sa_energy 1000", false)
+        t.cheat("::setvar varp_sa_energy 1000", false)
         spec(t)
         t.ticks(1)
-        t.cheat("::setvar varp300_sa_energy 1000", false)
+        t.cheat("::setvar varp_sa_energy 1000", false)
         local _, w = t.ui.widget("combat_interface:special_attack")
         t.ui.invoke(w, 1)
         t.ticks(6)

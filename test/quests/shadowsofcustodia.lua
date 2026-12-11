@@ -15,7 +15,7 @@ return {
     },
     run = function(t)
         t.quest.bind({
-            varp = "varb16632_soc",
+            varp = "varbit_soc",
             constants = { not_started = 0, citizens = 2, parents = 4, wall = 5, puddle = 6, plank = 8, cloth = 9, boys = 10,
                 boys_cave = 12, boys_found = 14, authorities = 15, etz = 16, antos = 18, antos_saved = 20, finish = 22, complete = 24 },
             display = "Shadows of Custodia",
@@ -59,7 +59,7 @@ return {
         t.exec("talkToCitizen", t.player.talk_to, "soc_citizen", 1)
         t.exec("talkToMarcus-dialog", t.chat.drain, { max_pages = 20 })
         t.ticks(2)
-        local r, v = t.var.varbit("varb16635_soc_citizen"); t.check("marcus.var", v == 1, tostring(r) .. " " .. tostring(v))
+        local r, v = t.var.varbit("varbit_soc_citizen"); t.check("marcus.var", v == 1, tostring(r) .. " " .. tostring(v))
         t.expect("quest.stage.parents.afterMarcus", t.quest.expect_stage("parents"))
         t.exec("goto-bar", t.player.goto_tile, 1393, 3353, 0)
         t.exec("talkToBartender", t.player.talk_to, "auburn_bartender", 1)
@@ -72,13 +72,13 @@ return {
         })
         t.chat.drain({ max_pages = 20 })
         t.ticks(2)
-        r, v = t.var.varbit("varb16633_soc_barkeep"); t.check("barkeep.var", v == 1, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_barkeep"); t.check("barkeep.var", v == 1, tostring(r) .. " " .. tostring(v))
         t.exec("goto-shop", t.player.goto_tile, 1380, 3349, 0)
         t.exec("talkToShopkeep", t.player.talk_to, "auburn_general_store", 1)
         t.exec("shop-menu", t.chat.play, { "npc:Nilsal", "options", "choose:About the missing people..." })
         t.chat.drain({ max_pages = 30 })
         t.ticks(2)
-        r, v = t.var.varbit("varb16634_soc_shopkeep"); t.check("shopkeep.var", v == 1, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_shopkeep"); t.check("shopkeep.var", v == 1, tostring(r) .. " " .. tostring(v))
         -- parents refuse before Ictus
         t.exec("goto-parents-early", t.player.goto_tile, 1381, 3362, 0)
         t.exec("parents-refuse", t.player.talk_to, "soc_parent", 1)
@@ -89,14 +89,14 @@ return {
         t.exec("talkToIctus", t.player.talk_to, "soc_sillyman", 1)
         t.chat.drain({ max_pages = 30 })
         t.ticks(2)
-        r, v = t.var.varbit("varb16639_soc_sillyman"); t.check("ictus.var", v == 1, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_sillyman"); t.check("ictus.var", v == 1, tostring(r) .. " " .. tostring(v))
         -- ---- parents convinced
         t.exec("goto-parents", t.player.goto_tile, 1381, 3362, 0)
         t.exec("talkToTheParents", t.player.talk_to, "soc_parent", 1)
         t.chat.drain({ max_pages = 40 })
         t.ticks(2)
         t.expect("quest.stage.wall", t.quest.expect_stage("wall"))
-        r, v = t.var.varbit("varb16659_soc_wall_state"); t.check("wall.state1", v == 1, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_wall_state"); t.check("wall.state1", v == 1, tostring(r) .. " " .. tostring(v))
         t.exec("goto-wall", t.player.goto_tile, 1377, 3358, 0)
         t.exec("inspectWall", t.player.click_loc, "soc_wall_inspect_op", 1)
         t.chat.drain({ max_pages = 5 })
@@ -139,7 +139,7 @@ return {
         t.chat.drain({ max_pages = 40 })
         t.ticks(2)
         t.expect("quest.stage.authorities", t.quest.expect_stage("authorities"))
-        r, v = t.var.varbit("varb16659_soc_wall_state"); t.check("wall.state2", v == 2, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_wall_state"); t.check("wall.state2", v == 2, tostring(r) .. " " .. tostring(v))
         -- ---- ladder blocked until the work is done
         t.exec("goto-ladder", t.player.goto_tile, 1381, 3358, 0)
         t.exec("ladderBlocked", t.player.click_loc, "soc_ladder", 1)
@@ -150,7 +150,7 @@ return {
         t.exec("informCaptainAboutMissingPeople", t.player.talk_to, "auburnvale_guard_captain", 1)
         t.chat.drain({ max_pages = 40 })
         t.ticks(2)
-        r, v = t.var.varbit("varb16641_soc_bowsmade"); t.check("bows.done", v == 2, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_bowsmade"); t.check("bows.done", v == 2, tostring(r) .. " " .. tostring(v))
         t.expect("quest.stage.authorities.stillwall", t.quest.expect_stage("authorities"))
         -- ---- logs from the maple tree, hammer from the ground
         t.exec("goto-hammer", t.player.goto_tile, 1378, 3372, 0)
@@ -163,7 +163,7 @@ return {
         t.exec("reinforceWall", t.player.click_loc, "soc_wall_inspect_reinforce", 1)
         t.chat.drain({ max_pages = 6 })
         t.ticks(4)
-        r, v = t.var.varbit("varb16659_soc_wall_state"); t.check("wall.state3", v == 3, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_wall_state"); t.check("wall.state3", v == 3, tostring(r) .. " " .. tostring(v))
         t.expect("quest.stage.etz", t.quest.expect_stage("etz"))
         -- ---- upstairs
         t.exec("goto-ladder2", t.player.goto_tile, 1381, 3358, 0)
@@ -186,7 +186,7 @@ return {
         t.exec("talkToAntos", t.player.talk_to, "soc_antos", 1)
         t.chat.drain({ max_pages = 6 })
         t.ticks(3)
-        r, v = t.var.varbit("varb16653_soc_stalkers_encountered"); t.check("stalkers.encountered", v == 1, tostring(r) .. " " .. tostring(v))
+        r, v = t.var.varbit("varbit_soc_stalkers_encountered"); t.check("stalkers.encountered", v == 1, tostring(r) .. " " .. tostring(v))
         local rn, n = t.npc.tiles("soc_quest_juvenile", 12)
         t.check("creatures.spawned", rn == "ok", tostring(rn) .. " " .. tostring(n))
         for i = 1, 3 do

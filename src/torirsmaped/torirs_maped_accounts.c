@@ -39,34 +39,16 @@
 
 /* ---- the quest index ---------------------------------------------------------- */
 
-/** `%varp29_cookquest` -> (1, 29); `%varb3293_peng_quest` -> (2, 3293). */
+/** The kind a var's name spells: `varp_cookquest` -> 1, `varbit_peng_quest`
+ *  -> 2, anything else 0. The id is not in the name; the catalog has it. */
 static int
-acct_var_token(
-    const char* token,
-    int* out_kind,
-    int* out_id)
+acct_var_kind(const char* token)
 {
-    const char* digits;
-    char* end = NULL;
-    long id;
-
-    if( strncmp(token, "varp", 4) == 0 )
-    {
-        *out_kind = 1;
-        digits = token + 4;
-    }
-    else if( strncmp(token, "varb", 4) == 0 )
-    {
-        *out_kind = 2;
-        digits = token + 4;
-    }
-    else
-        return 0;
-    id = strtol(digits, &end, 10);
-    if( !end || end == digits || id < 0 )
-        return 0;
-    *out_id = (int)id;
-    return 1;
+    if( strncmp(token, "varp_", 5) == 0 && token[5] )
+        return 1;
+    if( strncmp(token, "varbit_", 7) == 0 && token[7] )
+        return 2;
+    return 0;
 }
 
 /** Copy the identifier at `at` ([A-Za-z0-9_]) into `out`; the length. */
@@ -138,10 +120,11 @@ ToriRSMapEd_AcctQuestArms(
                     acct_ident(caret + 1, current->constant, sizeof(current->constant));
                     if( percent )
                     {
-                        char token[96];
-                        acct_ident(percent + 1, token, sizeof(token));
-                        if( !acct_var_token(token, &current->var_kind, &current->var_id) )
-                            current->var_kind = 0;
+                        acct_ident(percent + 1, current->var, sizeof(current->var));
+                        current->var_kind = acct_var_kind(current->var);
+                        current->var_id = -1;
+                        if( !current->var_kind )
+                            current->var[0] = '\0';
                     }
                     need_test = 0;
                 }
@@ -746,7 +729,7 @@ acct_var_name(
  * A token matches only a record's name exactly as its table spells it, as the
  * server's load does (ToriRSServer_SaveId; docs/PACK_REVCONFIG.md, "Names,
  * not ids, on disk"): not its display name, and not a var's name with its
- * `varp<id>_` prefix dropped. A token spelled otherwise is a name the content
+ * `varp_` kind dropped. A token spelled otherwise is a name the content
  * does not have, which the server keeps under [kept.<section>].
  */
 static int
@@ -878,9 +861,11 @@ acct_varbit_def(
     if( !ToriRSMapEdCatalog_Field(maped->catalog, record, "basevar", field, sizeof(field)) )
         return 0;
     {
-        int kind;
+        struct ToriRSMapEdCatalogEntry base;
         int varp;
-        if( !acct_var_token(field, &kind, &varp) || kind != 1 )
+        if( acct_var_kind(field) == 1 && acct_catalog_find(maped, TORIRSMAPED_CATALOG_VARP, field, &base) >= 0 )
+            varp = base.id;
+        else
         {
             /* A bare id. */
             char* end = NULL;
@@ -920,8 +905,6 @@ acct_var_find(
         *out_id = (int)numeric;
         return 1;
     }
-    if( acct_var_token(name, out_kind, out_id) && (kind_hint == 0 || kind_hint == *out_kind) )
-        return 1;
     if( kind_hint != 1 && acct_catalog_find(maped, TORIRSMAPED_CATALOG_VARBIT, name, &entry) >= 0 )
     {
         *out_kind = 2;
@@ -1234,6 +1217,7 @@ acct_quests_load(struct acct_state* state)
         }
         row->var_kind = arms[a].var_kind;
         row->var_id = arms[a].var_id;
+        snprintf(row->var, sizeof(row->var), "%s", arms[a].var);
         snprintf(row->constant, sizeof(row->constant), "%s", arms[a].constant);
         row->complete_value = -1;
     }
@@ -1347,6 +1331,23 @@ acct_values_stat(
 
 /** A quest's completion state from the values, through the catalog's
  *  varbit definitions. */
+/** A quest arm's var id: the catalog's answer for its name (-1 until it is
+ *  built, or when it has no such var). */
+static int
+acct_quest_var_id(
+    struct ToriRSMapEd* maped,
+    const struct ToriRSMapEdAcctQuest* quest)
+{
+    struct ToriRSMapEdCatalogEntry entry;
+
+    if( quest->var_id >= 0 || quest->var_kind == 0 )
+        return quest->var_id;
+    if( acct_catalog_find(maped, quest->var_kind == 2 ? TORIRSMAPED_CATALOG_VARBIT : TORIRSMAPED_CATALOG_VARP,
+            quest->var, &entry) < 0 )
+        return -1;
+    return entry.id;
+}
+
 static uint32_t
 acct_quest_state(
     struct acct_state* state,
@@ -1355,18 +1356,22 @@ acct_quest_state(
     int32_t* out_value)
 {
     int value;
+    int var_id;
 
     *out_value = 0;
     if( quest->var_kind == 0 || quest->complete_value < 0 )
         return TORIRSMAPED_QUEST_UNKNOWN;
+    var_id = acct_quest_var_id(state->maped, quest);
+    if( var_id < 0 )
+        return TORIRSMAPED_QUEST_UNKNOWN;
     if( quest->var_kind == 1 )
-        value = acct_values_varp(state->maped, values, quest->var_id);
+        value = acct_values_varp(state->maped, values, var_id);
     else
     {
         int varp;
         int start;
         int end;
-        if( !acct_varbit_def(state->maped, quest->var_id, &varp, &start, &end) )
+        if( !acct_varbit_def(state->maped, var_id, &varp, &start, &end) )
             return TORIRSMAPED_QUEST_UNKNOWN;
         value = (int)(((uint32_t)acct_values_varp(state->maped, values, varp) >> start) & ((end - start >= 31) ? 0xffffffffu : ((1u << (end - start + 1)) - 1u)));
     }
@@ -2073,11 +2078,12 @@ acct_send_quests(
     for( int i = 0; i < state->quest_count; i++ )
     {
         const struct ToriRSMapEdAcctQuest* quest = &state->quests[i];
+        int const var_id = acct_quest_var_id(state->maped, quest);
         char var[32];
         if( quest->var_kind == 1 )
-            snprintf(var, sizeof(var), "varp %d", quest->var_id);
+            snprintf(var, sizeof(var), "varp %d", var_id);
         else if( quest->var_kind == 2 )
-            snprintf(var, sizeof(var), "varbit %d", quest->var_id);
+            snprintf(var, sizeof(var), "varbit %d", var_id);
         else if( quest->constant[0] )
             snprintf(var, sizeof(var), "proc");
         else
@@ -2873,14 +2879,17 @@ acct_edit_quests(
             if( strcmp(state->quests[i].dbrow, field) == 0 )
             {
                 const struct ToriRSMapEdAcctQuest* quest = &state->quests[i];
+                int const var_id = acct_quest_var_id(state->maped, quest);
                 char id[16];
                 if( quest->var_kind == 0 )
                     return acct_edit_refuse(edit, "%s's state goes through a proc: there is no var to reset", field);
-                snprintf(id, sizeof(id), "%d", quest->var_id);
+                if( var_id < 0 )
+                    return acct_edit_refuse(edit, "%s's var %s is not in the catalog", field, quest->var);
+                snprintf(id, sizeof(id), "%d", var_id);
                 if( !acct_edit_var(state, edit, values, online, quest->var_kind, id, "0") )
                     return 0;
                 snprintf(edit->what, sizeof(edit->what), "%s reset (its %s %d to 0)", quest->display,
-                    quest->var_kind == 1 ? "varp" : "varbit", quest->var_id);
+                    quest->var_kind == 1 ? "varp" : "varbit", var_id);
                 return 1;
             }
         return acct_edit_refuse(edit, "no quest row is named '%s'", field);

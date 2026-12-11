@@ -72,7 +72,7 @@ return {
         -- Torfinn, Rellekka -> Ungael (index 4112 [129..137]: op3 on his
         -- collect form, ds2_frem 45 as the recorder had it; the move three
         -- ticks after the boarding line, onto 2277,4034,0).
-        t.cheat("::setvar varb6108_ds2_frem 45")
+        t.cheat("::setvar varbit_ds2_frem 45")
         t.cheat("::tele 0_41_57_16_48")
         t.ticks(8)
         t.exec("torfinn.travel", t.player.talk_to, "torfinn_rellekka", 3)

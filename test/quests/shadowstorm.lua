@@ -203,7 +203,7 @@ return {
         end
 
         local bind_r, bind_d = t.quest.bind({
-            varp = "varb1372_agrith_quest",
+            varp = "varbit_agrith_quest",
             constants = {
                 not_started = 0, see_badden = 10, infiltrate = 20, denath = 30, sigil_tasks = 40,
                 matthew = 50, golem_ask = 60, ritual = 70, ritual_started = 80, ritual_done = 90,
@@ -334,7 +334,7 @@ return {
             "end",
         })
         t.expect("quest.stage.sigil_tasks", t.quest.expect_stage("sigil_tasks"))
-        t.expect("reen.moved_to_uzer", t.var.await_server("varb1382_agrith_reen_uzer", 1, 5))
+        t.expect("reen.moved_to_uzer", t.var.await_server("varbit_agrith_reen_uzer", 1, 5))
         local _, et = t.world.tile()
         t.check("escort.in_copy", in_copy(et), "after the escort: " .. reading())
         if in_copy(et) then
@@ -388,8 +388,8 @@ return {
             { "agrith_kiln_1", 3468, 3122 }, { "agrith_kiln_2", 3478, 3081 },
             { "agrith_kiln_3", 3472, 3091 }, { "agrith_kiln_4", 3499, 3084 },
         }
-        local _, kiln_roll = t.var.server("varb1378_agrith_kiln")
-        t.note("varb1378_agrith_kiln = " .. tostring(kiln_roll))
+        local _, kiln_roll = t.var.server("varbit_agrith_kiln")
+        t.note("varbit_agrith_kiln = " .. tostring(kiln_roll))
         for i = 1, #kilns do
             local k = kilns[i]
             t.exec("walk-kiln" .. i, t.player.walk_to, k[2], k[3], 80)
@@ -481,13 +481,13 @@ return {
             "npc:Who knows what Denath could do now?", "npc:But we need eight people!",
             "npc:you've got to get those three to come back!",
         }))
-        t.expect("quest.stage.ritual_done", t.var.await_server("varb1372_agrith_quest", 90, 8))
+        t.expect("quest.stage.ritual_done", t.var.await_server("varbit_agrith_quest", 90, 8))
         t.ticks(4)
 
         -- ---- [3071..3083]: out by the closing portal; Tanya ----
         t.ticklog.mark("leg.tanya")
         leave_copy("leaveRoomClosing", "agrith_portal_closing")
-        t.expect("quest.stage.recruit", t.var.await_server("varb1372_agrith_quest", 100, 12))
+        t.expect("quest.stage.recruit", t.var.await_server("varbit_agrith_quest", 100, 12))
         t.check("tanya.killed_by_ghosts", t.msg.expect("You see Tanya killed by ghosts!"))
         t.ticks(2)
         local _, sig0 = t.inv.count("agrith_sigil")
@@ -506,7 +506,7 @@ return {
             "npc:It was Eric's sigil.",
             "end",
         })
-        t.expect("dave.agreed", t.var.await_server("varb1380_agrith_convinced_dave", 2, 5))
+        t.expect("dave.agreed", t.var.await_server("varbit_agrith_convinced_dave", 2, 5))
         t.expect("has.eric_sigil", t.inv.await("agrith_sigil", sig1 + 1, 5))
 
         -- ---- [3206..3211]: the stairs (the rocks may fall first) ----
@@ -531,7 +531,7 @@ return {
             "npc:Alright!", "player:You'll need to hold this sigil for the ritual.",
             "end",
         })
-        t.expect("badden.agreed", t.var.await_server("varb1381_agrith_badden_uzer", 2, 5))
+        t.expect("badden.agreed", t.var.await_server("varbit_agrith_badden_uzer", 2, 5))
 
         -- ---- [3326..3338]: Reen ----
         t.exec("recruitReen", t.player.talk_to, "agrith_reen_uzer")
@@ -543,7 +543,7 @@ return {
             "npc:Well... all right.", "player:Now take this demonic sigil, and hurry inside!",
             "end",
         })
-        t.expect("reen.agreed", t.var.await_server("varb1382_agrith_reen_uzer", 2, 5))
+        t.expect("reen.agreed", t.var.await_server("varbit_agrith_reen_uzer", 2, 5))
 
         -- ---- [3343..3388], [3750..3763]: the golem ----
         t.exec("walk-golem2", t.player.walk_to, 3486, 3088)
@@ -555,7 +555,7 @@ return {
             "choose:I could just reprogram you again.", "player:I could just reprogram you again.",
             "npc:That is true.", "npc:But there must have been a reason",
         })
-        t.expect("golem.refused", t.var.await_server("varb1379_agrith_convinced_golem", 1, 5))
+        t.expect("golem.refused", t.var.await_server("varbit_agrith_convinced_golem", 1, 5))
         t.chat.close()
         local golem_target, gtr = t.player.by_symbol("npc", "golem_golem")
         t.step("golem.by_symbol", gtr == "ok" and "PASS" or "FAIL", "by_symbol npc golem_golem -> " .. tostring(gtr))
@@ -564,7 +564,7 @@ return {
             "mesbox:You open the golem's head", "mesbox:PORTAL OF THAMMARON",
             "end",
         })
-        t.expect("golem.reprogrammed", t.var.await_server("varb1379_agrith_convinced_golem", 2, 5))
+        t.expect("golem.reprogrammed", t.var.await_server("varbit_agrith_convinced_golem", 2, 5))
         t.exec("recruitGolem", t.player.talk_to, "golem_golem")
         t.exec("recruitGolem-dialog", t.chat.play, {
             "npc:I sensed a great darkness", "npc:And now this sandstorm appears",
@@ -573,7 +573,7 @@ return {
             "player:Take this demonic sigil and go through the portal.",
             "end",
         })
-        t.expect("golem.agreed", t.var.await_server("varb1379_agrith_convinced_golem", 3, 5))
+        t.expect("golem.agreed", t.var.await_server("varbit_agrith_convinced_golem", 3, 5))
         t.check("sigil.kept", count("agrith_sigil") >= 1, "sigils left for the ritual: " .. count("agrith_sigil"))
 
         -- ---- [3805..4082]: the second ritual (110 -> 120) ----

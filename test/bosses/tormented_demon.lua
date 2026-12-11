@@ -45,9 +45,9 @@ for _, s in ipairs({ "attack", "strength", "defence", "ranged", "hitpoints", "pr
 end
 for _, line in ipairs({
     -- Piety (Knight Waves) and Rigour
-    "::setvar varb3888_kr_quest ^kr_complete",
-    "::setvar varb3909_kr_knightwaves_state 8",
-    "::setvar varb5451_prayer_rigour_unlocked 1",
+    "::setvar varbit_kr_quest ^kr_complete",
+    "::setvar varbit_kr_knightwaves_state 8",
+    "::setvar varbit_prayer_rigour_unlocked 1",
     -- max melee worn (cheat_max_gear.rs2 [debugproc,maxmelee]), its scythe
     -- traded for the emberlight and avernic defender, dragon arrows in the
     -- ammo slot for the bow

@@ -23,7 +23,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb5078_arceuus_soulbearer_story",
+            varp = "varbit_arceuus_soulbearer_story",
             constants = { not_started = 0, aretha = 1, repair = 2, complete = 3 },
             row = "miniquest_bearyoursoul",
             display = "Bear Your Soul",

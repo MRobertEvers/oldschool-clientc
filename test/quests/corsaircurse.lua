@@ -33,7 +33,7 @@ return {
         -- the wire audit against RSProx 4352 reads this (build/quest_gate/<run>/ticklog.tsv)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb6071_corscurs_progress",
+            varp = "varbit_corscurs_progress",
             constants = {
                 not_started = 0,
                 started = 5,

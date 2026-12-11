@@ -28,8 +28,11 @@ import re
 import sys
 
 SRC = "docs/skills/agility/sources/Shortcuts.wiki"
-DEST = ("OSRS-Content/osrs-content/server/scripts/skill_agility/configs/"
-        "agility_shortcuts.enum")
+DEFAULT_CONTENT = "OSRS-Content/osrs-content"
+DEST_REL = ("server/scripts/skill_agility/configs/"
+            "agility_shortcuts.enum")
+# Replaced by main() from --content; the default spells the same path as before.
+DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)
 
 HEADER = """// Agility shortcuts -- GENERATED, do not hand-edit.
 //
@@ -124,10 +127,21 @@ def render(rows):
     return "\n".join(out)
 
 
+
+def from_cwd(path):
+    """`path` relative to the working directory when it is under it, so a
+    --content naming the default tree absolutely prints what it always did."""
+    rel = os.path.relpath(path)
+    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--content", default=DEFAULT_CONTENT,
+                    help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
+    global DEST
+    DEST = from_cwd(os.path.join(args.content, DEST_REL))
 
     rows = parse(SRC)
     alts = sum(1 for r in rows if r["alt_level"])

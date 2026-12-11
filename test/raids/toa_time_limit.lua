@@ -96,7 +96,7 @@ return {
         t.chat.choose("Yes.")
         t.ticks(8)
         t.expect("time.intro", said(t, "Overall time to beat: <col=ef1020>25:00") and said(t, "The timer starts upon choosing your first path.") and "ok" or "fail")
-        local _, level0 = t.var.varbit("varb14380_toa_client_raid_level")
+        local _, level0 = t.var.varbit("varbit_toa_client_raid_level")
         t.expect("time.level", level0 == 65 and "ok" or "fail", tostring(level0))
 
         t.player.click_loc("toa_nexus_crondis_door", 1)
@@ -186,7 +186,7 @@ return {
         local count = age(t, "count is: ")
         t.expect("time.verdict", (verdict > 0 and count > verdict) and "ok" or "fail",
             string.format("verdict at %d, count at %d (newest first): %s", verdict, count, table.concat({ table.unpack(t.raid.cox_messages(6)) }, " || ")))
-        local _, level1 = t.var.varbit("varb14380_toa_client_raid_level")
+        local _, level1 = t.var.varbit("varbit_toa_client_raid_level")
         t.expect("time.penalty", level1 == 15 and "ok" or "fail", tostring(level0) .. " -> " .. tostring(level1))
         t.cheat("::toaout", false)
         t.ticks(2)

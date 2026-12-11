@@ -11,7 +11,7 @@
 -- THE PATH IS THE PLAYER'S, both ways.
 --
 --   t.session.logout()  opens the logout side tab (the lane's own tab map,
---       `logout=10` in revconfig/osrs239/osrs239_dat2_cache.ini) and presses
+--       `logout=10` in revconfig/osrs239/client_revconfig_osrs239.ini) and presses
 --       `logout:logout` (182:8, "Click here to logout") as op 1 through
 --       api_drive.if_click -- the dispatcher a real click reaches.  The
 --       server answers with `[if_button,logout:logout] p_logout;`
@@ -86,7 +86,7 @@ QD.session.LOGIN_POLLS = 1500
 QD.session.WORLD_POLLS = 900
 
 -- "Existing User", the main menu's right-hand button: revconfig
--- osrs239_ui.ini `[layout:title]` node existing_btn at 389,271, size 147x41
+-- client_revconfig_osrs239_ui.ini `[layout:title]` node existing_btn at 389,271, size 147x41
 -- (`[component:btn_existing_user]`).  The press point is inside it but clear
 -- of everything the LOGIN FORM draws at the same pixels -- the form's
 -- hide-username toggle (392,281 + label at 414,294) and its Cancel button

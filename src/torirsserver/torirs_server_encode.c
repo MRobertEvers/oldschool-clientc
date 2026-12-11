@@ -2356,9 +2356,9 @@ gameframe_root_opened(
         int varp = -1;
 
         if( group == ids->iface_toplevel_display )
-            varp = ToriRSServer_WorldVarp("varp1021_toplevel_temp");
+            varp = ToriRSServer_WorldVarp("varp_toplevel_temp");
         else if( group == ids->iface_toplevel_osm )
-            varp = ToriRSServer_WorldVarp("varp1055_chat_filter_assist");
+            varp = ToriRSServer_WorldVarp("varp_chat_filter_assist");
         if( varp >= 0 )
             send_varp_value(player, varp);
     }

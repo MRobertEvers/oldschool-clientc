@@ -13,7 +13,7 @@ full inventory the tool prints.
 | index 4323 | 241 | normal world | 1, raid level 310 (24 invocations, every room) | solo: the hitpoints, damage and invocation audit in [raid_4323.md](raid_4323.md) |
 | index 4292 | 241 | normal world | 1, raid level 160 (Aerial Assault) | solo: Tumeken's Warden survives phase one, so Elidinis' fights phases three and four ([wardens_p3.md](wardens_p3.md)); a push off a flying floor tile, a banana slip, rubble on the raider, Zebak's second wave set from the north |
 
-Party size is read off the Crondis palm's base hitpoints (`varb6100_hpbar_hud_basehp`),
+Party size is read off the Crondis palm's base hitpoints (`varbit_hpbar_hud_basehp`),
 which is 200 a raider: 200, 400, 400, 400, 600, 1200, 1200, 1200.
 
 **Caveats.**
@@ -109,7 +109,7 @@ The other rooms name our script but have not been diffed yet.
 - After a boss, F: its Osmumten is added (Zebak 11831 at (24,32), Kephri 11832
   (38,32), Akkha 11833 (25,31,1), Ba-Ba 11830 (41,32); the Wardens: the
   vault's 11829 at (32,23,1)), facing 5 tiles ahead, seq 9795
-  `ghost_summon2_priority`. He shows as Osmumten because `varb13836_itt`
+  `ghost_summon2_priority`. He shows as Osmumten because `varbit_itt`
   (the first raid's story, done at 24) is 20 or more; below that the client
   draws the story's spirit (101's first raid: 11821, Crondis). The party stays
   in the room. "Proceed" (op3) on him: `fade_overlay` and 948 `(0,255,0,0,50)`
@@ -124,7 +124,7 @@ The other rooms name our script but have not been diffed yet.
   tests (Ba-Ba presses Proceed: minimap +1, Nexus +3, minimap back +4).
   Differences: Proceed and the crystal take every raider still in the room
   along (one room at a time; Jagex moves each raider on their own click); the
-  story is not modelled, so a raider enters with `varb13836_itt` 24; the
+  story is not modelled, so a raider enters with `varbit_itt` 24; the
   Wardens' lines and the crystal are untested (no Wardens test yet); the
   recordings show npcs through NPC_INFO_LARGE in these rooms (Osmumten is 19
   tiles from Ba-Ba's rubble side), ours has the 15-tile view.

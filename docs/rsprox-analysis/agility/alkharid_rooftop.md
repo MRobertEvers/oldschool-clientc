@@ -239,7 +239,7 @@ skill shown, `sound_area` `firework` and `burst` (d25) range 1, spotanim
 6. **Helper panel: fixed 2026-10-29.** Jagex never writes
    `helper_agility_current_course` (12633) or opens `helper_generic` for
    agility (11 sessions with the xp feed). The feed's course is now the
-   server-only `%varp9508_agility_helper_course`, so the panel never opens.
+   server-only `%varp_torirs_agility_helper_course`, so the panel never opens.
 7. **Diary varp: fixed 2026-10-29.** `lumb_dray_achievement_diary` (1194) is
    `perm, transmit=yes` (diaries.varp) and the lap sets bit 13, with
    `started_lumbridge_diary`, before the line, once ([400]; ours the same, no

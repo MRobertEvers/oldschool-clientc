@@ -514,6 +514,16 @@ App_Init(
         app->cfg.revconfig_ui_ini,
         app->cfg.revconfig_cache_ini,
         app->cfg.revconfig_inline_ini);
+    /* The pack revconfig the client revconfig names (`[pack] revconfig`,
+     * docs/PACK_REVCONFIG.md phase 8): stated here, and held in
+     * revconfig_profile.pack_revconfig for the stamp agreement. Nothing else
+     * reads it yet. */
+    if( app->cfg.revconfig_cache_ini && app->cfg.revconfig_cache_ini[0] )
+        TORIRS_LOG(
+            "revconfig: client revconfig %s, pack revconfig %s\n",
+            app->cfg.revconfig_cache_ini,
+            app->revconfig_profile.pack_revconfig[0] ? app->revconfig_profile.pack_revconfig
+                                                     : "(none named)");
     /* [memory] is required: the worker's heap and the executor's caches
      * below are sized from it. */
     RevConfigProfile_RequireMemory(

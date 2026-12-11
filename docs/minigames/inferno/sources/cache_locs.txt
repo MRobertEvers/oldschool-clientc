@@ -1599,7 +1599,7 @@
   blockrange=0
   active=1
   sharelight=1
-  multivarbit=varb5646_inferno_sacrificed_firecape
+  multivarbit=varbit_inferno_sacrificed_firecape
   multiloc1=inferno_entrance_noop
   multiloc2=inferno_entrance_noop
   multiloc3=inferno_entrance_op
@@ -1613,7 +1613,7 @@
   blockwalk=1
   active=1
   category=1131
-  multivarbit=varb5655_inferno_safespot1_health
+  multivarbit=varbit_inferno_safespot1_health
   multiloc1=inferno_safespot_100
   multiloc2=inferno_safespot_100
   multiloc3=inferno_safespot_100
@@ -1880,7 +1880,7 @@
   blockwalk=1
   active=1
   category=1131
-  multivarbit=varb5656_inferno_safespot2_health
+  multivarbit=varbit_inferno_safespot2_health
   multiloc1=inferno_safespot_100
   multiloc2=inferno_safespot_100
   multiloc3=inferno_safespot_100
@@ -2147,7 +2147,7 @@
   blockwalk=1
   active=1
   category=1131
-  multivarbit=varb5657_inferno_safespot3_health
+  multivarbit=varbit_inferno_safespot3_health
   multiloc1=inferno_safespot_100
   multiloc2=inferno_safespot_100
   multiloc3=inferno_safespot_100
@@ -2416,7 +2416,7 @@
   contourground=0
   contourgroundtype=1
   sharelight=1
-  multivarbit=varb5652_inferno_prisonroof_hidden
+  multivarbit=varbit_inferno_prisonroof_hidden
   multiloc1=inferno_prison_roof
   multiloc2=-1
   placed: arena m35_83 level 1 local 27,56 shape 10 angle 0  (maps/m35_83.jl2:2822)

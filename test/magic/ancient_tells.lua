@@ -24,7 +24,7 @@ return {
     max_frames = 60000,
     setup = {
         "::clearinv", "::~maxmage", "::setlevel magic 99", "::setlevel hitpoints 99",
-        "::give ancient_sceptre 1", "::wield ancient_sceptre", "::runes", "::setvar varb4070_spellbook 1", "::goto 2388 3108 0",
+        "::give ancient_sceptre 1", "::wield ancient_sceptre", "::runes", "::setvar varbit_spellbook 1", "::goto 2388 3108 0",
     },
     run = function(t)
         t.ticklog.start()

@@ -537,7 +537,7 @@ does not ship one" rather than "not implemented yet".
 other two hint packs —`GraphicsDefaults::GetSpriteHintMapMarkersID` and
 `...HintMapEdgeID` — were named nowhere in this cache's sprite gameval table.
 They are, and they are not screen assets at all: they are the MINIMAP's, and
-both were already declared in `revconfig/osrs239/osrs239_dat2_cache.ini` under
+both were already declared in `revconfig/osrs239/client_revconfig_osrs239.ini` under
 the names this client's static-sprite table uses.
 
 ```sh

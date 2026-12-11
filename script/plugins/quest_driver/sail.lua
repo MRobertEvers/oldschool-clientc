@@ -441,14 +441,14 @@ end
 -- row names its scene element, not its loc, so -- as a player tells them by
 -- where they stand -- each distinct marker row is pressed in turn until the
 -- catalogue the server opens is the wanted hotspot's
--- (%varb19524_sailing_boat_customisation_hotspot_id), closing the others.
+-- (%varbit_sailing_boat_customisation_hotspot_id), closing the others.
 function QD.sail.open_hotspot(hotspot, marker_sym, ticks)
     local function opened_for()
         local open_result = QD.ui.await_open("sailing_customisation", ticks or 6)
         if open_result ~= "ok" then
             return nil
         end
-        local _, id = QD.var.server("varb19524_sailing_boat_customisation_hotspot_id")
+        local _, id = QD.var.server("varbit_sailing_boat_customisation_hotspot_id")
         return id
     end
     if api_drive.scriptrun == true then
@@ -996,7 +996,7 @@ end
 --   QD.sail.auto_trim = true     -> sail_to trims every gust it sails through,
 --                                   appending each answer to QD.sail.trims
 --
--- A gust opens a trim window (%varb19111_sailing_boat_time_trim_window > 0,
+-- A gust opens a trim window (%varbit_sailing_boat_time_trim_window > 0,
 -- "A gust fills the sails. Trim them for a burst of speed!"). The mast's one
 -- row, "Work" (boat_customisation.rs2 ~sailing_part_place's loc_add_op),
 -- trims while the window is open and FURLS the sails when it is not
@@ -1009,7 +1009,7 @@ QD.sail.trims = {}
 -- every tick (torirs_server_world.c's sidepanel sync).  nil when it cannot be
 -- read, and the caller falls back to the vessel reading.
 function QD.sail._sails_toggle()
-    local r, toggled = QD.var.varbit("varb19174_sailing_sidepanel_sail_button_toggled")
+    local r, toggled = QD.var.varbit("varbit_sailing_sidepanel_sail_button_toggled")
     if r ~= "ok" or type(toggled) ~= "number" then
         return nil
     end
@@ -1024,7 +1024,7 @@ function QD.sail._gust_open()
     if QD.sail._sails_toggle() == false then
         return false
     end
-    local r, window = QD.var.varbit("varb19111_sailing_boat_time_trim_window")
+    local r, window = QD.var.varbit("varbit_sailing_boat_time_trim_window")
     return r == "ok" and type(window) == "number" and window > 0
 end
 
@@ -1042,7 +1042,7 @@ function QD.sail.trim(ticks)
     -- row takes frames on the client, and a click that lands as the window
     -- closes furls the sails.
     QD.sail._press_guard = function()
-        local r, window = QD.var.varbit("varb19111_sailing_boat_time_trim_window")
+        local r, window = QD.var.varbit("varbit_sailing_boat_time_trim_window")
         return r == "ok" and type(window) == "number" and window > 1
     end
     local press_result, press_detail = QD.sail._press_deck_row("Work", "")
@@ -1124,7 +1124,7 @@ function QD.sail.disembark(gangplank, ticks)
     -- (~sailing_op_helm: "You step away from the helm").
     if before.at_helm then
         QD.sail._take_pose("deck")
-        -- The helm is a multiloc on varb19105_sailing_boat_facility_lockedin:
+        -- The helm is a multiloc on varbit_sailing_boat_facility_lockedin:
         -- held, its row is "Stop-navigating" (configs/all.loc
         -- sailing_boat_steering_*_in_use); a view that has not re-resolved it
         -- still says "Navigate". Op 1 either way.
@@ -1780,7 +1780,7 @@ function QD.sail._tasks_text()
 end
 
 function QD.sail._carrying()
-    local result, value = QD.var.server("varb19134_sailing_carrying_cargo")
+    local result, value = QD.var.server("varbit_sailing_carrying_cargo")
     return result == "ok" and value == 1
 end
 
@@ -1952,7 +1952,7 @@ end
 
 -- Take every `item` out of the boat's hold into the backpack: open the hold
 -- ("Open", hands empty), find the item among the hold's slots -- the hold is
--- the inventory %varp5204_sailing_boat_cargohold_inv names, sent with the
+-- the inventory %varp_sailing_boat_cargohold_inv names, sent with the
 -- panel (boat_cargo.rs2 ~sailing_cargo_open's invother_transmit) -- and press
 -- Withdraw-All, op 6 on that slot (~sailing_cargo_quantity: max). Answers
 -- once the backpack holds it.

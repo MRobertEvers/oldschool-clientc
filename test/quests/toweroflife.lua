@@ -38,7 +38,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb3337_tol_prog",
+            varp = "varbit_tol_prog",
             constants = {
                 not_started = 0,
                 agreed_to_help = 2,
@@ -267,17 +267,17 @@ return {
             "mesbox:You built the machine!",
             "mesbox:The pressure seems to be affected by holes",
         })
-        t.exec("buildPressureMachine-built", t.var.await, "varb3338_tol_pres_prog", 1, 10)
+        t.exec("buildPressureMachine-built", t.var.await, "varbit_tol_pres_prog", 1, 10)
         t.exec("solvePressureMachinePuzzle-open", t.ui.await_open, "tol_pressure_machine", 10)
 
         -- solvePressureMachinePuzzle: wiki Tower_of_Life/Quick_guide oldid 14831032, in its order. Each turn is
         -- read back on the pipe's level varbit; a blocked hole on tol_pres_solved<n>.
-        local pres_level = { "varb3351_tol_pres1_level", "varb3352_tol_pres2_level", "varb3353_tol_pres3_level", "varb3355_tol_pres4_level" }
-        local pres_solved = { "varb3347_tol_pres_solved1", "varb3348_tol_pres_solved2", "varb3349_tol_pres_solved3", "varb3350_tol_pres_solved4" }
+        local pres_level = { "varbit_tol_pres1_level", "varbit_tol_pres2_level", "varbit_tol_pres3_level", "varbit_tol_pres4_level" }
+        local pres_solved = { "varbit_tol_pres_solved1", "varbit_tol_pres_solved2", "varbit_tol_pres_solved3", "varbit_tol_pres_solved4" }
         local function lever(name, n, want)
             local r = press("tol_pressure_machine:lever_" .. n, 1)
-            local a = t.var.await_server(n == 1 and "varb3356_tol_lever1" or "varb3357_tol_lever2", want, 5)
-            t.check(name, a == "ok", "lever_" .. n .. " -> " .. r .. "; lever" .. n .. " now " .. tostring(read(n == 1 and "varb3356_tol_lever1" or "varb3357_tol_lever2")) .. " (want " .. want .. ")")
+            local a = t.var.await_server(n == 1 and "varbit_tol_lever1" or "varbit_tol_lever2", want, 5)
+            t.check(name, a == "ok", "lever_" .. n .. " -> " .. r .. "; lever" .. n .. " now " .. tostring(read(n == 1 and "varbit_tol_lever1" or "varbit_tol_lever2")) .. " (want " .. want .. ")")
         end
         local function turn(name, pipe, dir, times)
             local log = {}
@@ -322,7 +322,7 @@ return {
         blocked("solvePressureMachinePuzzle.pipe1Blocked", 1)
         turn("solvePressureMachinePuzzle.pipe1Fill", 1, "right", 4)
         t.exec("solvePressureMachinePuzzle-dialog", t.chat.play, { "mesbox:The machine is working!" })
-        t.exec("solvePressureMachinePuzzle", t.var.await, "varb3338_tol_pres_prog", 2, 10)
+        t.exec("solvePressureMachinePuzzle", t.var.await, "varbit_tol_pres_prog", 2, 10)
 
         -- ==== Pipe machine (second floor) ====
         stairs_down_first("climbDownToGround")
@@ -341,18 +341,18 @@ return {
             "choose:Yes",
             "mesbox:You built the machine!",
         })
-        t.exec("buildPipeMachine-built", t.var.await, "varb3339_tol_pipe_prog", 1, 10)
+        t.exec("buildPipeMachine-built", t.var.await, "varbit_tol_pipe_prog", 1, 10)
         t.exec("solvePipeMachinePuzzle-open", t.ui.await_open, "tol_pipe_machine", 10)
 
         -- solvePipeMachinePuzzle: select each piece, turn it if it needs it (only the big bend does, wiki
         -- oldid 15366014), and slide it onto its place in the frame (Quest Helper PuzzleSolver.java's
         -- targets), reading the piece's place off the screen's scratch (%if1..%if5 = x*1000+y, +1000000 locked).
         local pipe_pieces = {
-            { n = 1, com = "tol_pipe_piece01", active = "varb3341_tol_pipe_piece1_active", var = "varp261_if1", gx = 83, gy = 80 },
-            { n = 2, com = "tol_pipe_piece02", active = "varb3342_tol_pipe_piece2_active", var = "varp262_if2", gx = 126, gy = 64 },
-            { n = 3, com = "tol_pipe_piece03", active = "varb3343_tol_pipe_piece3_active", var = "varp263_if3", gx = 159, gy = 69 },
-            { n = 4, com = "tol_pipe_piece04", active = "varb3344_tol_pipe_piece4_active", var = "varp264_if4", gx = 256, gy = 60 },
-            { n = 5, com = "tol_pipe_piece05", active = "varb3345_tol_pipe_piece5_active", var = "varp265_if5", gx = 237, gy = 155 },
+            { n = 1, com = "tol_pipe_piece01", active = "varbit_tol_pipe_piece1_active", var = "varp_if1", gx = 83, gy = 80 },
+            { n = 2, com = "tol_pipe_piece02", active = "varbit_tol_pipe_piece2_active", var = "varp_if2", gx = 126, gy = 64 },
+            { n = 3, com = "tol_pipe_piece03", active = "varbit_tol_pipe_piece3_active", var = "varp_if3", gx = 159, gy = 69 },
+            { n = 4, com = "tol_pipe_piece04", active = "varbit_tol_pipe_piece4_active", var = "varp_if4", gx = 256, gy = 60 },
+            { n = 5, com = "tol_pipe_piece05", active = "varbit_tol_pipe_piece5_active", var = "varp_if5", gx = 237, gy = 155 },
         }
         for _, p in ipairs(pipe_pieces) do
             local rs = press("tol_pipe_machine:" .. p.com, 1)
@@ -360,11 +360,11 @@ return {
             t.check("solvePipeMachinePuzzle.select" .. p.n, sel == "ok", "Select " .. p.com .. " -> " .. rs .. "; " .. p.active .. " = " .. tostring(read(p.active)))
             if p.n == 5 then
                 local turns = 0
-                while read("varb7981_tol_pipe5_rot") ~= 0 and turns < 4 do
+                while read("varbit_tol_pipe5_rot") ~= 0 and turns < 4 do
                     press("tol_pipe_machine:tol_pipe_rotate_button_layer01", 1)
                     turns = turns + 1
                 end
-                t.check("solvePipeMachinePuzzle.rotate5", read("varb7981_tol_pipe5_rot") == 0, "Rotate x" .. turns .. ": tol_pipe5_rot = " .. tostring(read("varb7981_tol_pipe5_rot")))
+                t.check("solvePipeMachinePuzzle.rotate5", read("varbit_tol_pipe5_rot") == 0, "Rotate x" .. turns .. ": tol_pipe5_rot = " .. tostring(read("varbit_tol_pipe5_rot")))
             end
             local moves = 0
             local function pos()
@@ -395,7 +395,7 @@ return {
                 string.format("%s: %d moves -> %d,%d (goal %d,%d), locked %s", p.com, moves, x, y, p.gx, p.gy, tostring((read(p.var) or 0) >= 1000000)))
         end
         t.exec("solvePipeMachinePuzzle-dialog", t.chat.play, { "mesbox:The machine is working!" })
-        t.exec("solvePipeMachinePuzzle", t.var.await, "varb3339_tol_pipe_prog", 2, 10)
+        t.exec("solvePipeMachinePuzzle", t.var.await, "varbit_tol_pipe_prog", 2, 10)
 
         -- ==== Cage (top floor) ====
         stairs_down_second("climbDownToFloor1")
@@ -415,7 +415,7 @@ return {
             "mesbox:You built the cage!",
             "mesbox:Some of the bars need to be completed",
         })
-        t.exec("buildCage-built", t.var.await, "varb3340_tol_cage_prog", 1, 10)
+        t.exec("buildCage-built", t.var.await, "varbit_tol_cage_prog", 1, 10)
         t.exec("solveCagePuzzle-open", t.ui.await_open, "tol_cage_puzzle", 10)
 
         -- solveCagePuzzle: wiki Tower_of_Life oldid 15366014's quick guide, side by side, turning the cage
@@ -446,8 +446,8 @@ return {
             "mesbox:The cage is complete!",
             "mesbox:The tower should be in working order now!",
         })
-        t.exec("solveCagePuzzle", t.var.await, "varb3340_tol_cage_prog", 2, 10)
-        t.exec("solveCagePuzzle-cageState", t.var.await, "varb3354_tol_cage_state", 1, 10)
+        t.exec("solveCagePuzzle", t.var.await, "varbit_tol_cage_prog", 2, 10)
+        t.exec("solveCagePuzzle-cageState", t.var.await, "varbit_tol_cage_state", 1, 10)
         t.expect("quest.stage.fixing_tower-fixed", t.quest.expect_stage("fixing_tower"))
 
         -- ==== talkToEffigyAgain (8 -> 10, the tower fixed): down three floors, out of the door ====
@@ -551,7 +551,7 @@ return {
             "player:Sounds like a good plan.",
             "npc:Easy. You run down",
         })
-        t.exec("talkToHomunculusTopOfTower-align", t.var.await_server, "varb3358_tol_homon_align", 0, 5)
+        t.exec("talkToHomunculusTopOfTower-align", t.var.await_server, "varbit_tol_homon_align", 0, 5)
         t.expect("quest.stage.scare_alchemists", t.quest.expect_stage("scare_alchemists"))
 
         -- ==== scareTheAlchemists (16 -> 17): down three floors, out, Effigy; the homunculus appears ====
@@ -582,7 +582,7 @@ return {
         t.exec("goto-enterTowerDungeon", t.player.goto_tile, 2649, 3227, 0)
         tower_door_in("enterTower-dungeon")
         t.exec("openTrapdoor", t.player.click_loc, "tol_trapdoor01", 1, { at = { 2648, 3212 } })
-        t.exec("openTrapdoor-open", t.var.await_server, "varb3372_tol_trapdoor_open", 1, 10)
+        t.exec("openTrapdoor-open", t.var.await_server, "varbit_tol_trapdoor_open", 1, 10)
         -- tol_basement.rs2 [oploc1,tol_trapdoor_open]: ~climb_ladder_to 3038,4376,0, beside the dungeon's
         -- ladder up -- the same level, so the landing is named.
         t.exec("climbDownToBasement", t.player.climb, { loc = "tol_trapdoor_open", op = 1, op_name = "Climb-down",

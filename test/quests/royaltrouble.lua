@@ -158,8 +158,8 @@ return {
         "::clearinv",
         "::setlevel agility 40", -- guide requirement: 40 Agility (royal_royals.rs2:79 ~royaltrouble_meets_requirements)
         "::setlevel slayer 40",  -- guide requirement: 40 Slayer (same check; the snake needs it to attack)
-        "::complete quest_heroes", -- guide requirement chain (Throne of Miscellania needs Heroes' Quest): misc_door_guard.rs2:10 gates the throne-room door on %varp188_heroquest = ^hero_complete
-        "::complete quest_fremenniktrials", -- guide requirement chain (Throne of Miscellania needs The Fremennik Trials): the Rellekka longship's gate (viking_sailor.rs2 %varp347_viking = ^viking_complete)
+        "::complete quest_heroes", -- guide requirement chain (Throne of Miscellania needs Heroes' Quest): misc_door_guard.rs2:10 gates the throne-room door on %varp_heroquest = ^hero_complete
+        "::complete quest_fremenniktrials", -- guide requirement chain (Throne of Miscellania needs The Fremennik Trials): the Rellekka longship's gate (viking_sailor.rs2 %varp_viking = ^viking_complete)
         "::give coal 5",         -- guide requirement: Coal x5 brought along (RoyalTrouble.java coal ItemRequirement; fuels the lift engine, leg 5)
         "::setlevel hitpoints 85", -- guide: the Giant Sea Snake fight (RoyalTrouble.java killBoss; wiki 100 hp, def 160, poison) is fought for real with a combat-capable character, brought along for leg 8
         "::setlevel attack 99",   -- same: attack to wield the rune scimitar
@@ -175,7 +175,7 @@ return {
         "::goto 3206 3233 0",    -- ... so the player is stood back on the fixture's Lumbridge tile: the voyage is driven (leg 1)
     },
     bind = {
-        varp = "varb2140_royal_quest",
+        varp = "varbit_royal_quest",
         constants = { not_started = 0, chose_partner = 10, investigating = 20, complete = 30 },
         row = "quest_royaltrouble",
         display = "Royal Trouble",
@@ -322,7 +322,7 @@ return {
                     "npc:It might also be useful",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_set_task", "varb2141_royal_misc", 10)
+                r.stage_is("quest.stage.misc_set_task", "varbit_royal_misc", 10)
 
                 -- goDownFromVargas / talkToGunnhild: out of the castle to the gardener
                 r.throne_to_hall("gunnhild", "goDownFromVargas")
@@ -337,7 +337,7 @@ return {
                     "npc:You're the only person",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_aboutthefts", "varb2143_royal_misc_villagers_aboutthefts", 1)
+                r.stage_is("quest.stage.misc_aboutthefts", "varbit_royal_misc_villagers_aboutthefts", 1)
 
                 -- goDownFromVargas2: the guide's route to Queen Sigrid starts down the same stairs; go back up and down once
                 r.to_castle("goto-goDownFromVargas2")
@@ -349,9 +349,9 @@ return {
                 r.level_is("goDownFromVargas2-level", 0)
                 r.south_room_out("vargas2")
                 r.castle_out("vargas2")
-                local _, e_stage = t.var.server("varb2140_royal_quest")
-                local _, e_misc = t.var.server("varb2141_royal_misc")
-                t.check("leg.1.state", t.chat.kind() == "none", "tile " .. r.tile_str() .. " (outside the castle's east door), varb2140_royal_quest=" .. tostring(e_stage) .. " varb2141_royal_misc=" .. tostring(e_misc))
+                local _, e_stage = t.var.server("varbit_royal_quest")
+                local _, e_misc = t.var.server("varbit_royal_misc")
+                t.check("leg.1.state", t.chat.kind() == "none", "tile " .. r.tile_str() .. " (outside the castle's east door), varbit_royal_quest=" .. tostring(e_stage) .. " varbit_royal_misc=" .. tostring(e_misc))
                 -- LEG 1 END
             end,
         },
@@ -387,7 +387,7 @@ return {
                     "npc:I would find out for myself",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.etc_sigrid_talked", "varb2142_royal_etc", 10)
+                r.stage_is("quest.stage.etc_sigrid_talked", "varbit_royal_etc", 10)
 
                 -- goDownFromSigridToMatilda / talkToMatilda: down, out of the castle, into Matilda's house
                 r.sigrid_out("matilda")
@@ -411,7 +411,7 @@ return {
                     "player:I'll see what I can do.",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.etc_aboutthefts", "varb2144_royal_etc_villagers_aboutthefts", 1)
+                r.stage_is("quest.stage.etc_aboutthefts", "varbit_royal_etc_villagers_aboutthefts", 1)
                 r.door("matilda.houseDoorOut", "misc_viking_abode_door_low", "misc_viking_abode_door_low_open", 2603, 3874, 0, 2603, 3873, 2603, 3875)
 
                 -- getCoalOrPickaxe: the guide's bank visit. Etceteria's cache has no dwarf_keldagrim_bankbooth at the
@@ -462,7 +462,7 @@ return {
                     "player:I'll do that, your Majesty.",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_reported", "varb2141_royal_misc", 20)
+                r.stage_is("quest.stage.misc_reported", "varbit_royal_misc", 20)
 
                 -- goUpToGhrim2 / talkToGhrim2: down the stairs and up again, as the guide routes it
                 r.throne_out("ghrim2")
@@ -488,10 +488,10 @@ return {
                     "npc:I suggest you ask him",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_ghrim_talked", "varb2141_royal_misc", 30)
-                local _, e_stage = t.var.server("varb2140_royal_quest")
-                local _, e_misc = t.var.server("varb2141_royal_misc")
-                t.check("leg.2.end", t.chat.kind() == "none", "tile " .. r.tile_str() .. ", varb2140_royal_quest=" .. tostring(e_stage) .. " varb2141_royal_misc=" .. tostring(e_misc) .. " (Ghrim sent the player to the sailor)")
+                r.stage_is("quest.stage.misc_ghrim_talked", "varbit_royal_misc", 30)
+                local _, e_stage = t.var.server("varbit_royal_quest")
+                local _, e_misc = t.var.server("varbit_royal_misc")
+                t.check("leg.2.end", t.chat.kind() == "none", "tile " .. r.tile_str() .. ", varbit_royal_quest=" .. tostring(e_stage) .. " varbit_royal_misc=" .. tostring(e_misc) .. " (Ghrim sent the player to the sailor)")
                 -- LEG 2 END
             end,
         },
@@ -532,7 +532,7 @@ return {
                     "player:I'm still an adventurer",
                 })
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_sailor_talked", "varb2141_royal_misc", 40)
+                r.stage_is("quest.stage.misc_sailor_talked", "varbit_royal_misc", 40)
 
                 -- goUpToVargasAfterSailor / talkToVargasAfterSailor
                 r.to_castle("goto-goUpToVargasAfterSailor")
@@ -563,7 +563,7 @@ return {
                 t.ticks(2)
                 t.exec("talkToVargasAfterSailor-mesbox", t.chat.continue_, true)
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_scroll_given", "varb2141_royal_misc", 50)
+                r.stage_is("quest.stage.misc_scroll_given", "varbit_royal_misc", 50)
                 t.check("talkToVargasAfterSailor-scroll", select(2, t.inv.count("royal_official_scroll")) == 1, "official scroll in backpack: " .. tostring(select(2, t.inv.count("royal_official_scroll"))))
 
                 -- goDownStairsToDungeon / goDownToDungeonNoScroll / goDownLadderToDungeon: the ladder is south of the castle
@@ -585,7 +585,7 @@ return {
                     "npc:Try not to be eaten",
                 })
                 t.ticks(4)
-                r.stage_is("quest.stage.misc_in_dungeon", "varb2141_royal_misc", 60)
+                r.stage_is("quest.stage.misc_in_dungeon", "varbit_royal_misc", 60)
                 local _, dz = t.world.tile()
                 t.check("goDownLadderToDungeon-arrived", dz ~= nil and dz.z > 10000, "tile " .. tostring(dz and (dz.x .. "," .. dz.z)) .. " (dungeon village)")
 
@@ -625,7 +625,7 @@ return {
                 t.ticks(2)
                 t.exec("talkToDonal-mesbox", t.chat.continue_, true)
                 t.ticks(2)
-                r.stage_is("quest.stage.misc_donal_talked", "varb2141_royal_misc", 80)
+                r.stage_is("quest.stage.misc_donal_talked", "varbit_royal_misc", 80)
                 t.check("talkToDonal-prop", select(2, t.inv.count("royal_mining_prop")) == 1, "mining prop in backpack: " .. tostring(select(2, t.inv.count("royal_mining_prop"))))
                 r.door("donal.pubDoorOut", "royal_village_door", "royal_village_door_open", 2525, 10256, 0, 2526, 10256, 2524, 10256)
 
@@ -634,17 +634,17 @@ return {
                 local crevice = t.player.by_symbol("loc", "royal_cavewall_crack")
                 t.check("crevice.found", crevice ~= nil, "royal_cavewall_crack resolved: " .. tostring(crevice and crevice.id))
                 local u_r, u_d = t.player.use_on("royal_mining_prop", crevice)
-                t.expect("usePropOnCrevice", t.var.await_server("varb2145_royal_misc_usedminingprop", 1, 40))
-                t.check("usePropOnCrevice.press", u_r ~= nil, "use_on -> " .. tostring(u_r) .. " " .. tostring(u_d) .. "; varb2145_royal_misc_usedminingprop read back = 1")
+                t.expect("usePropOnCrevice", t.var.await_server("varbit_royal_misc_usedminingprop", 1, 40))
+                t.check("usePropOnCrevice.press", u_r ~= nil, "use_on -> " .. tostring(u_r) .. " " .. tostring(u_d) .. "; varbit_royal_misc_usedminingprop read back = 1")
                 t.exec("enterCrevice", t.player.click_loc, "royal_cavewall_crack", 1)
                 t.ticks(4)
                 local _, ez = t.world.tile()
                 t.check("enterCrevice-arrived", ez ~= nil and ez.z >= 10282, "tile " .. tostring(ez and (ez.x .. "," .. ez.z)) .. " (lift room side of the crevice)")
 
                 local _, e_tile = t.world.tile()
-                local _, e_stage = t.var.server("varb2140_royal_quest")
-                local _, e_misc = t.var.server("varb2141_royal_misc")
-                t.check("leg.3.end", t.chat.kind() == "none", "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varb2140_royal_quest=" .. tostring(e_stage) .. " varb2141_royal_misc=" .. tostring(e_misc) .. "; scroll spent, mining prop used on the crevice; backpack empty")
+                local _, e_stage = t.var.server("varbit_royal_quest")
+                local _, e_misc = t.var.server("varbit_royal_misc")
+                t.check("leg.3.end", t.chat.kind() == "none", "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varbit_royal_quest=" .. tostring(e_stage) .. " varbit_royal_misc=" .. tostring(e_misc) .. "; scroll spent, mining prop used on the crevice; backpack empty")
                 -- LEG 3 END
             end,
         },
@@ -653,7 +653,7 @@ return {
             run = function(t)
                 -- LEG 4 BEGIN: takePulley
                 local function stage_now()
-                    return select(2, t.var.server("varb2146_royal_liftstage"))
+                    return select(2, t.var.server("varbit_royal_liftstage"))
                 end
                 -- crate: op1 pulls one item out; wait for the backpack count to rise (trap 24)
                 local function take(name, sym, item, want)
@@ -664,8 +664,8 @@ return {
                 local function on_scaffold(name, item, want_stage)
                     local sc = t.player.by_symbol("loc", "royal_side_scaffold_multiloc")
                     local r, d = t.player.use_on(item, sc)
-                    local a = t.var.await_server("varb2146_royal_liftstage", want_stage, 20)
-                    t.check(name, a == "ok", "use_on " .. item .. " scaffold -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varb2146_royal_liftstage = " .. tostring(stage_now()))
+                    local a = t.var.await_server("varbit_royal_liftstage", want_stage, 20)
+                    t.check(name, a == "ok", "use_on " .. item .. " scaffold -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varbit_royal_liftstage = " .. tostring(stage_now()))
                 end
                 local function on_item(name, a, b, gone, made)
                     local r, d = t.player.use_item_on_item(a, b)
@@ -674,7 +674,7 @@ return {
                 end
                 t.ticks(2)
                 local st0 = stage_now()
-                t.check("leg.4.start", st0 == 0, "varb2146_royal_liftstage = " .. tostring(st0) .. " at the lift room")
+                t.check("leg.4.start", st0 == 0, "varbit_royal_liftstage = " .. tostring(st0) .. " at the lift room")
 
                 take("takePulley", "royal_crate_planks+pulleys", "royal_plank_pulley", 1)
                 on_scaffold("usePulleyOnScaffold", "royal_plank_pulley", 1)
@@ -688,7 +688,7 @@ return {
                 on_scaffold("usePulleyOnScaffold2", "royal_plank_pulley", 3)
 
                 local _, e_tile = t.world.tile()
-                t.check("leg.4.end", t.chat.kind() == "none" and stage_now() == 3, "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varb2140_royal_quest=" .. tostring(select(2, t.var.server("varb2140_royal_quest"))) .. ", varb2146_royal_liftstage=3 (two pulley beams and the longer top beam on the scaffold); backpack empty")
+                t.check("leg.4.end", t.chat.kind() == "none" and stage_now() == 3, "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varbit_royal_quest=" .. tostring(select(2, t.var.server("varbit_royal_quest"))) .. ", varbit_royal_liftstage=3 (two pulley beams and the longer top beam on the scaffold); backpack empty")
                 -- LEG 4 END
             end,
         },
@@ -697,10 +697,10 @@ return {
             run = function(t)
                 -- LEG 5 BEGIN: takeRope
                 local function stage_now()
-                    return select(2, t.var.server("varb2146_royal_liftstage"))
+                    return select(2, t.var.server("varbit_royal_liftstage"))
                 end
                 local function coal_in()
-                    return select(2, t.var.server("varb2156_royal_coalinengine"))
+                    return select(2, t.var.server("varbit_royal_coalinengine"))
                 end
                 local function take(name, sym, item, want)
                     local r, d = t.player.click_loc(sym, 1)
@@ -710,17 +710,17 @@ return {
                 local function on_loc(name, item, sym, want_stage)
                     local tg = t.player.by_symbol("loc", sym)
                     local r, d = t.player.use_on(item, tg)
-                    local a = t.var.await_server("varb2146_royal_liftstage", want_stage, 20)
-                    t.check(name, a == "ok", "use_on " .. item .. " " .. sym .. " -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varb2146_royal_liftstage = " .. tostring(stage_now()))
+                    local a = t.var.await_server("varbit_royal_liftstage", want_stage, 20)
+                    t.check(name, a == "ok", "use_on " .. item .. " " .. sym .. " -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varbit_royal_liftstage = " .. tostring(stage_now()))
                 end
                 local function coal_on_platform(name, want_coal)
                     local tg = t.player.by_symbol("loc", "royal_engine_platform_multiloc")
                     local r, d = t.player.use_on("coal", tg)
                     t.ticks(2)
-                    t.check(name, coal_in() == want_coal, "use_on coal engine platform -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varb2156_royal_coalinengine = " .. tostring(coal_in()) .. ", varb2146_royal_liftstage = " .. tostring(stage_now()) .. ", coal x" .. tostring(select(2, t.inv.count("coal"))))
+                    t.check(name, coal_in() == want_coal, "use_on coal engine platform -> " .. tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; varbit_royal_coalinengine = " .. tostring(coal_in()) .. ", varbit_royal_liftstage = " .. tostring(stage_now()) .. ", coal x" .. tostring(select(2, t.inv.count("coal"))))
                 end
                 t.ticks(2)
-                t.check("leg.5.start", stage_now() == 3 and select(2, t.inv.count("coal")) == 5, "varb2146_royal_liftstage = " .. tostring(stage_now()) .. ", coal x" .. tostring(select(2, t.inv.count("coal"))))
+                t.check("leg.5.start", stage_now() == 3 and select(2, t.inv.count("coal")) == 5, "varbit_royal_liftstage = " .. tostring(stage_now()) .. ", coal x" .. tostring(select(2, t.inv.count("coal"))))
 
                 take("takeRope", "royal_crate_rope", "rope", 1)
                 on_loc("useRopeOnScaffold", "rope", "royal_side_scaffold_multiloc", 4)
@@ -744,17 +744,17 @@ return {
                 end
                 local r3, d3 = t.player.use_item_on_item("coal", "royal_coal_engine")
                 t.ticks(2)
-                t.check("putCoalIntoEngine", coal_in() == 1, "manual " .. tostring(a2) .. " (" .. tostring(r2) .. ") read in " .. k .. " pages; use coal on engine -> " .. tostring(r3) .. " " .. tostring(d3):sub(1, 60) .. "; varb2156_royal_coalinengine = " .. tostring(coal_in()))
+                t.check("putCoalIntoEngine", coal_in() == 1, "manual " .. tostring(a2) .. " (" .. tostring(r2) .. ") read in " .. k .. " pages; use coal on engine -> " .. tostring(r3) .. " " .. tostring(d3):sub(1, 60) .. "; varbit_royal_coalinengine = " .. tostring(coal_in()))
 
                 on_loc("useEngineOnPlatform", "royal_coal_engine", "royal_engine_platform_multiloc", 6)
                 coal_on_platform("putCoalIntoEnginePlaced", 2)
                 coal_on_platform("putCoalIntoEnginePlaced2", 3)
                 coal_on_platform("putCoalIntoEnginePlaced3", 4)
                 coal_on_platform("putCoalIntoEnginePlaced4", 5)
-                t.var.await_server("varb2146_royal_liftstage", 7, 10)
+                t.var.await_server("varbit_royal_liftstage", 7, 10)
 
                 local _, e_tile = t.world.tile()
-                t.check("leg.5.end", t.chat.kind() == "none" and stage_now() == 7, "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varb2140_royal_quest=" .. tostring(select(2, t.var.server("varb2140_royal_quest"))) .. ", varb2146_royal_liftstage=" .. tostring(stage_now()) .. " (lift repaired, five coal in the engine); backpack holds the lift manual only")
+                t.check("leg.5.end", t.chat.kind() == "none" and stage_now() == 7, "tile " .. tostring(e_tile and (e_tile.x .. "," .. e_tile.z)) .. " level " .. tostring(select(2, t.world.level())) .. ", varbit_royal_quest=" .. tostring(select(2, t.var.server("varbit_royal_quest"))) .. ", varbit_royal_liftstage=" .. tostring(stage_now()) .. " (lift repaired, five coal in the engine); backpack holds the lift manual only")
                 -- LEG 5 END
             end,
         },
@@ -763,17 +763,17 @@ return {
             run = function(t)
                 -- LEG 6 BEGIN: putCoalIntoEnginePlaced5
                 local function stage_now()
-                    return select(2, t.var.server("varb2146_royal_liftstage"))
+                    return select(2, t.var.server("varbit_royal_liftstage"))
                 end
                 local function tile_str()
                     local _, tl = t.world.tile()
                     return tostring(tl and (tl.x .. "," .. tl.z)) .. " level " .. tostring(select(2, t.world.level()))
                 end
                 t.ticks(2)
-                t.check("leg.6.start", stage_now() == 7, "varb2146_royal_liftstage = " .. tostring(stage_now()) .. " at " .. tile_str())
+                t.check("leg.6.start", stage_now() == 7, "varbit_royal_liftstage = " .. tostring(stage_now()) .. " at " .. tile_str())
 
                 -- the fifth lump: the stage-7 transition happens on the platform (royal_dungeon.rs2 coal checks)
-                t.check("putCoalIntoEnginePlaced5", stage_now() == 7 and select(2, t.var.server("varb2156_royal_coalinengine")) == 5, "five coal in the engine: varb2156_royal_coalinengine = " .. tostring(select(2, t.var.server("varb2156_royal_coalinengine"))) .. ", varb2146_royal_liftstage = " .. tostring(stage_now()))
+                t.check("putCoalIntoEnginePlaced5", stage_now() == 7 and select(2, t.var.server("varbit_royal_coalinengine")) == 5, "five coal in the engine: varbit_royal_coalinengine = " .. tostring(select(2, t.var.server("varbit_royal_coalinengine"))) .. ", varbit_royal_liftstage = " .. tostring(stage_now()))
 
                 local r1, d1 = t.player.click_loc("royal_crate_rope", 1)
                 local a1 = t.inv.await("rope", 1, 12)
@@ -781,7 +781,7 @@ return {
 
                 local r2, d2 = t.player.click_loc("royal_coal_lift_platform_useable", 1)
                 t.ticks(6)
-                t.check("useLift", select(2, t.world.level()) == 1, "click_loc royal_coal_lift_platform_useable -> " .. tostring(r2) .. " " .. tostring(d2):sub(1, 60) .. "; now " .. tile_str() .. ", varb2146_royal_liftstage = " .. tostring(stage_now()))
+                t.check("useLift", select(2, t.world.level()) == 1, "click_loc royal_coal_lift_platform_useable -> " .. tostring(r2) .. " " .. tostring(d2):sub(1, 60) .. "; now " .. tile_str() .. ", varbit_royal_liftstage = " .. tostring(stage_now()))
 
                 -- the guide's goBackToPlank: the tunnel is entered first (no plank in hand), then left again for the plank
                 local r4, d4 = t.player.click_loc("royal_small_cave", 1)
@@ -803,8 +803,8 @@ return {
                 t.exec("goto-attachRope", t.player.goto_tile, 2536, 10299, 0)
                 local tg = t.player.by_symbol("loc", "royal_obstical_rockswing_mid_no_rope")
                 local r7, d7 = t.player.use_on("rope", tg)
-                local a7 = t.var.await_server("varb2147_royal_misc_ropeloc", 1, 20)
-                t.check("attachRope", a7 == "ok", "use_on rope royal_obstical_rockswing_mid_no_rope -> " .. tostring(r7) .. " " .. tostring(d7):sub(1, 60) .. "; varb2147_royal_misc_ropeloc = " .. tostring(select(2, t.var.server("varb2147_royal_misc_ropeloc"))) .. ", rope x" .. tostring(select(2, t.inv.count("rope"))))
+                local a7 = t.var.await_server("varbit_royal_misc_ropeloc", 1, 20)
+                t.check("attachRope", a7 == "ok", "use_on rope royal_obstical_rockswing_mid_no_rope -> " .. tostring(r7) .. " " .. tostring(d7):sub(1, 60) .. "; varbit_royal_misc_ropeloc = " .. tostring(select(2, t.var.server("varbit_royal_misc_ropeloc"))) .. ", rope x" .. tostring(select(2, t.inv.count("rope"))))
                 local r8, d8 = t.player.click_loc("royal_ropeswing_multiloc", 1)
                 t.ticks(10)
                 local _, sw = t.world.tile()
@@ -813,7 +813,7 @@ return {
                 t.exec("goto-searchFire1", t.player.goto_tile, 2553, 10295, 0)
                 local r9, d9 = t.player.click_loc("royal_fire_remains1", 1)
                 local a9 = t.inv.await("royal_diary1", 1, 12)
-                t.check("searchFire1", a9 == "ok", "click_loc royal_fire_remains1 -> " .. tostring(r9) .. " " .. tostring(d9):sub(1, 60) .. "; varb2148_royal_misc_numberofchapters = " .. tostring(select(2, t.var.server("varb2148_royal_misc_numberofchapters"))))
+                t.check("searchFire1", a9 == "ok", "click_loc royal_fire_remains1 -> " .. tostring(r9) .. " " .. tostring(d9):sub(1, 60) .. "; varbit_royal_misc_numberofchapters = " .. tostring(select(2, t.var.server("varbit_royal_misc_numberofchapters"))))
 
                 local k = 0
                 while t.chat.kind() ~= "none" and k < 10 do
@@ -843,7 +843,7 @@ return {
                 local _, rt2 = t.world.tile()
                 t.check("plankRock2", rt2 ~= nil and rt2.x == 2544, "use_on woodplank royal_invisible_puddletrap -> " .. tostring(r11) .. " " .. tostring(d11):sub(1, 60) .. "; from x " .. tostring(x0) .. " to " .. tile_str() .. ", plank x" .. tostring(select(2, t.inv.count("woodplank"))))
                 t.ticks(2)
-                t.check("leg.6.end", t.chat.kind() == "none", "tile " .. tile_str() .. ", varb2140_royal_quest=" .. tostring(select(2, t.var.server("varb2140_royal_quest"))) .. ", varb2148_royal_misc_numberofchapters=" .. tostring(select(2, t.var.server("varb2148_royal_misc_numberofchapters"))) .. "; backpack: royal_diary1, woodplank (kept), royal_lift_manual")
+                t.check("leg.6.end", t.chat.kind() == "none", "tile " .. tile_str() .. ", varbit_royal_quest=" .. tostring(select(2, t.var.server("varbit_royal_quest"))) .. ", varbit_royal_misc_numberofchapters=" .. tostring(select(2, t.var.server("varbit_royal_misc_numberofchapters"))) .. "; backpack: royal_diary1, woodplank (kept), royal_lift_manual")
                 -- LEG 6 END
             end,
         },
@@ -856,7 +856,7 @@ return {
                     return tostring(tl and (tl.x .. "," .. tl.z)) .. " level " .. tostring(select(2, t.world.level()))
                 end
                 local function chapters()
-                    return select(2, t.var.server("varb2148_royal_misc_numberofchapters"))
+                    return select(2, t.var.server("varbit_royal_misc_numberofchapters"))
                 end
                 local function pump(max)
                     local k = 0
@@ -913,13 +913,13 @@ return {
                 t.ticks(3)
                 local n5 = pump(30)
                 t.ticks(2)
-                t.check("readDiary", select(2, t.var.server("varb2153_royal_misc_diarychapter5read")) == 1, "inv_op royal_diary5 op1 -> " .. tostring(r5) .. "; " .. tostring(n5) .. " pages continued; varb2153_royal_misc_diarychapter5read = " .. tostring(select(2, t.var.server("varb2153_royal_misc_diarychapter5read"))))
+                t.check("readDiary", select(2, t.var.server("varbit_royal_misc_diarychapter5read")) == 1, "inv_op royal_diary5 op1 -> " .. tostring(r5) .. "; " .. tostring(n5) .. " pages continued; varbit_royal_misc_diarychapter5read = " .. tostring(select(2, t.var.server("varbit_royal_misc_diarychapter5read"))))
 
                 t.exec("goto-enterSnakesRoom", t.player.goto_tile, 2585, 10259, 0)
                 local r6, d6 = t.player.click_loc("royal_cavewall_crack_fremenniks_in", 1)
                 t.ticks(6)
                 local _, kt = t.world.tile()
-                t.check("enterSnakesRoom", select(2, t.var.server("varb2157_royal_meddlingkids_cutscene")) == 1, "click_loc royal_cavewall_crack_fremenniks_in -> " .. tostring(r6) .. " " .. tostring(d6):sub(1, 60) .. "; now " .. tile_str() .. ", varb2157_royal_meddlingkids_cutscene = " .. tostring(select(2, t.var.server("varb2157_royal_meddlingkids_cutscene"))))
+                t.check("enterSnakesRoom", select(2, t.var.server("varbit_royal_meddlingkids_cutscene")) == 1, "click_loc royal_cavewall_crack_fremenniks_in -> " .. tostring(r6) .. " " .. tostring(d6):sub(1, 60) .. "; now " .. tile_str() .. ", varbit_royal_meddlingkids_cutscene = " .. tostring(select(2, t.var.server("varbit_royal_meddlingkids_cutscene"))))
 
                 local rw, dw = t.player.walk_near(t.player.by_symbol("npc", "royal_fremennik_teen3"), 20)
                 t.ticks(2)
@@ -927,11 +927,11 @@ return {
                 t.ticks(2)
                 local n7 = pump(40)
                 t.ticks(3)
-                local misc = select(2, t.var.server("varb2141_royal_misc"))
-                t.check("talkToArmod", misc == 110, "talk_to royal_fremennik_teen3 -> " .. tostring(r7) .. " " .. tostring(d7):sub(1, 60) .. "; " .. tostring(n7) .. " pages continued; varb2141_royal_misc = " .. tostring(misc))
+                local misc = select(2, t.var.server("varbit_royal_misc"))
+                t.check("talkToArmod", misc == 110, "talk_to royal_fremennik_teen3 -> " .. tostring(r7) .. " " .. tostring(d7):sub(1, 60) .. "; " .. tostring(n7) .. " pages continued; varbit_royal_misc = " .. tostring(misc))
 
                 t.ticks(2)
-                t.check("leg.7.end", t.chat.kind() == "none", "tile " .. tile_str() .. ", varb2140_royal_quest=" .. tostring(select(2, t.var.server("varb2140_royal_quest"))) .. ", varb2141_royal_misc=" .. tostring(misc) .. " (kids talked); backpack: royal_diary5, woodplank, royal_lift_manual")
+                t.check("leg.7.end", t.chat.kind() == "none", "tile " .. tile_str() .. ", varbit_royal_quest=" .. tostring(select(2, t.var.server("varbit_royal_quest"))) .. ", varbit_royal_misc=" .. tostring(misc) .. " (kids talked); backpack: royal_diary5, woodplank, royal_lift_manual")
                 -- LEG 7 END
             end,
         },
@@ -980,8 +980,8 @@ return {
                 t.exec("killBoss", t.player.attack, "royal_sea_snake_mother_smaller", 2, 40)
                 t.exec("killBoss.dead", t.npc.await_dead_engaged, 600, 6, { eat = { item = "lobster", below = 35 } })
                 t.ticks(2)
-                local misc = var_now("varb2141_royal_misc")
-                t.check("killBoss.stage", misc == 120, "varb2141_royal_misc = " .. tostring(misc) .. " (snake dead), hitpoints " .. hp_now() .. ", lobsters left " .. tostring(select(2, t.inv.count("lobster"))))
+                local misc = var_now("varbit_royal_misc")
+                t.check("killBoss.stage", misc == 120, "varbit_royal_misc = " .. tostring(misc) .. " (snake dead), hitpoints " .. hp_now() .. ", lobsters left " .. tostring(select(2, t.inv.count("lobster"))))
 
                 -- pickUpBox: the heavy box tumbles to the floor (royal_kids_boss.rs2:144)
                 t.exec("pickUpBox-click", t.player.click_obj, "royal_box", 3)
@@ -1027,12 +1027,12 @@ return {
                         end
                     end
                     t.ticks(3)
-                    return tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; " .. tostring(pages) .. " pages continued; varb2142_royal_etc = " .. tostring(var_now("varb2142_royal_etc"))
+                    return tostring(r) .. " " .. tostring(d):sub(1, 60) .. "; " .. tostring(pages) .. " pages continued; varbit_royal_etc = " .. tostring(var_now("varbit_royal_etc"))
                 end
                 local rep = sigrid_talk("talkToSigridToFinish-report")
-                t.check("talkToSigridToFinish-report", var_now("varb2142_royal_etc") == 20, "talk_to misc_queen_sigrid (report) -> " .. rep)
+                t.check("talkToSigridToFinish-report", var_now("varbit_royal_etc") == 20, "talk_to misc_queen_sigrid (report) -> " .. rep)
                 local rew = sigrid_talk("talkToSigridToFinish")
-                t.check("talkToSigridToFinish", var_now("varb2142_royal_etc") == 40, "talk_to misc_queen_sigrid (reward) -> " .. rew)
+                t.check("talkToSigridToFinish", var_now("varbit_royal_etc") == 40, "talk_to misc_queen_sigrid (reward) -> " .. rew)
                 t.check("sigrid.items", select(2, t.inv.count("royal_letter")) == 1 and select(2, t.inv.count("royal_box_afterquest")) == 1 and select(2, t.inv.count("coins")) >= 20000, "royal_letter x" .. tostring(select(2, t.inv.count("royal_letter"))) .. ", royal_box_afterquest x" .. tostring(select(2, t.inv.count("royal_box_afterquest"))) .. ", coins x" .. tostring(select(2, t.inv.count("coins"))) .. " (Sigrid: 20,000 coins and a letter)")
 
                 -- goDownFromSigridToFinish
@@ -1053,7 +1053,7 @@ return {
                 t.ticks(2)
                 local vp = pump(80)
                 t.ticks(4)
-                t.check("talkToVargasToFinish", var_now("varb2140_royal_quest") == 30 and (select(2, t.inv.count("royal_letter")) or 0) == 0, "talk_to misc_king_vargas -> " .. tostring(tv) .. " " .. tostring(tvd):sub(1, 60) .. "; " .. tostring(vp) .. " pages continued; varb2140_royal_quest = " .. tostring(var_now("varb2140_royal_quest")) .. ", royal_letter x" .. tostring(select(2, t.inv.count("royal_letter"))))
+                t.check("talkToVargasToFinish", var_now("varbit_royal_quest") == 30 and (select(2, t.inv.count("royal_letter")) or 0) == 0, "talk_to misc_king_vargas -> " .. tostring(tv) .. " " .. tostring(tvd):sub(1, 60) .. "; " .. tostring(vp) .. " pages continued; varbit_royal_quest = " .. tostring(var_now("varbit_royal_quest")) .. ", royal_letter x" .. tostring(select(2, t.inv.count("royal_letter"))))
                 t.exec("xp.agility", t.skill.expect_gain, "agility", 5000, snap)
                 t.exec("xp.slayer", t.skill.expect_gain, "slayer", 5000, snap)
                 t.exec("xp.hitpoints", t.skill.expect_gain, "hitpoints", 5000, snap)

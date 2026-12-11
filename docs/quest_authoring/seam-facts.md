@@ -16,7 +16,7 @@ the cache's; before this `struct_param` on an authored struct answered every par
 param on a run older than that was the engine, not the quest.
 
 (b) `::setvar <varp>` is REFUSED on a carrier varp that packs varbits (`torirs_server_world.c`
-~8089): stage each varbit by its own name (`varb2231_sheepherder_sheep_a` .. `varb2234_sheepherder_sheep_d`).
+~8089): stage each varbit by its own name (`varbit_sheepherder_sheep_a` .. `varbit_sheepherder_sheep_d`).
 
 (c) LANDED seam pass 9: after `npc_del` the script's bound npc stays READABLE for the rest of the
 tick -- `npc_coord`, `npc_type`, `npc_name`, `npc_stat`/`npc_basestat` and `npc_var_get` answer the
@@ -491,7 +491,7 @@ sets only the stage, so a setup that uses the temple route adds `::setvar varp67
 (g) A `~mesbox` opened out in Mort Myre can be closed a tick later by a ghast's attack (`chat.play`
 answers "no dialogue is open" with a mesbox-p1 shot). Ask for such pages inside the grotto.
 
-(h) The lane's tab name for skills is `stats` (revconfig/osrs239/osrs239_dat2_cache.ini `[tabs]`).
+(h) The lane's tab name for skills is `stats` (revconfig/osrs239/client_revconfig_osrs239.ini `[tabs]`).
 
 (i) Observatory professor: "Talk about Treasure Trails." appears only while a coordinate clue is in
 the pack (the LostCity gate); `chat.play` drives the chart objbox as `*`. The Dwarf Cannon guards:
@@ -859,7 +859,7 @@ All 93 committed tests with a guide regrade with 121 steps added and no class ch
 the cheat's exact rung and is refused by its substring rung (`Which qp? varb456_..., ...`); ten
 quests failed setup that way right after the merge. `lint_quest.py` now refuses a bare or wrong-id
 name in a `varp =`/`varbit =` key, a `::setvar` literal or a `t.var.*` symbol, naming the right
-spelling; `new_quest.py` writes the prefixed bind and a `::setvar varp101_qp <N>` for a guide's
+spelling; `new_quest.py` writes the prefixed bind and a `::setvar varp_qp <N>` for a guide's
 `QuestPointRequirement(N)`; the author and leg cards carry the rule. verbs-state-and-vars, "Var
 names carry their kind and id".
 
@@ -885,7 +885,7 @@ o1 2231->2234 but nothing for o2, so the player was stranded on the 1x3 strip at
 reach that!"). FIXED in `regicide_route.rs2` `[label,regicide_cross_dense_forest]`: stand within 1
 of the middle square of your side, and the click forcemoves you 3 squares to the far side in the
 loc's own anim (Agility 56 both ways). Each passage is three locs (o3 2238 / o2 2235 / o1 2232 on
-z=3149), and the level 110 guard spawns once per player (`varb8446_regicide_seen_guard`) when you
+z=3149), and the level 110 guard spawns once per player (`varbit_regicide_seen_guard`) when you
 land on 2231,3149 at stage 8 (LostCity `spawn_tyras_guard` :602-610). The `click_loc` row's detail
 reads `teleport: 2237,3149,0 -> 2234,3149,0 (a jump no walk makes, held 2 tick(s))`: that is the
 `p_exactmove` landing, a real crossing. Rule: a quest-owned obstacle whose LostCity source
@@ -915,10 +915,10 @@ When a LostCity npc symbol finds nothing, compare the OSRS spawn file's npc at t
 (a) Iban's temple doors had no Regicide branch. Regicide's two walks to the Well of Voyage
 (`enterTemple` in leg 2 and again in `goThroughUndergroundPassAgain`) go through the doors of
 Iban's temple after Underground Pass is complete, and `upass_tomb.rs2` `[label,open_iban_door]`
-carried only a "Regicide shortcut deferred" comment: with `%varp161_upass` complete the click
+carried only a "Regicide shortcut deferred" comment: with `%varp_upass` complete the click
 answered "The temple is in ruins... / ...You cannot enter." and the author jumped the door with
 `goto_tile 2010,4709,1` (sampler-findings, Sample matthew-mbp-m4-b48 (c)). FIXED (OSRS-Content
-2dd52a46a5) as LostCity_Server has it: entering from the east at `%varp328_regicide_quest >=
+2dd52a46a5) as LostCity_Server has it: entering from the east at `%varp_regicide_quest >=
 ^regicide_spoken_lathas` (2), before the Zamorak-robe check, opens the doors and teleports you
 into the ruined temple's copy of the room (`quest_upass.rs2:576-585`); leaving by that copy's
 doors puts you back outside Iban's temple (`:629-631`). The doors are placed twice:
@@ -974,7 +974,7 @@ compiler fix is to hint `def_<type>` initialisers, assignments and `return(...)`
 type (`src/serverscript/ssc_compile.c`). Saves written before carry obj ids; no migration.
 
 (c) Cold War's physical is enforced at the Agility Instructor: `~coldwar_course_leg`
-(`coldwar_outpost.rs2`) counts `%varb3305_peng_agility_state` 1 (stone 7), 2 (the last icicle
+(`coldwar_outpost.rs2`) counts `%varbit_peng_agility_state` 1 (stone 7), 2 (the last icicle
 pillar, x=2662), 3 (the ice) in order at state 100, and the instructor refuses 100 -> 105 below 3
 ("You haven't finished the course yet, soldier. ..." -- port wording, no source gives the line),
 then resets it to 0 (it is the Icelord count from 125). Before, the fence gate dropped a player
@@ -1188,7 +1188,7 @@ op 1 Shear answers "You need a pair of shears to shear this sheep." or, with she
 manages to get away from you!" and gives no wool (OSRS wiki 'Sheep (penguins)'; OSRS-Content
 dca1c3a937). A `talk_to(..., 1)` now reads `chat_message: no dialogue in 5 tick(s), content line
 'You need a pair of shears...'` and the stage stays 45. Lumbridge Larry (`peng_multi_larry_lumb`)
-is only placed while `varb3298_peng_multi_larry` is 1: a scratch that stages state 45 sets it too.
+is only placed while `varbit_peng_multi_larry` is 1: a scratch that stages state 45 sets it too.
 
 (d) A regression run in a seam pass takes `--no-publish`: two fixers ran `run.py cooks_assistant`
 and `druid` without it and republished `selftest/quests/quest_{cook,druid}/play` in OSRS-Content
@@ -1445,7 +1445,7 @@ is updated (LostCity updates first).
 (b) The Ribbiting Tale's npcs are placed as the cache's multinpc SHELLS
 (`ribbitingtale.spawn`: `frog_quest_marcellus`/`_gary`/`_sue`/`_dave`/`_jane`, 13401-13405,
 configs/all.npc:429457-429520), and Talk-to is bound on the shells (Trap 19). The live child
-follows `varb9844_frog_quest` (`varb9845_frog_quest_patch_unlocked` for Marcellus), read by VALUE
+follows `varbit_frog_quest` (`varbit_frog_quest_patch_unlocked` for Marcellus), read by VALUE
 with the last rung as the default for every larger value (Trap 28): Gary/Sue are "Frog" before
 stage 4, Dave/Jane a Talk-less "Frog" before stage 4, and Marcellus turns into the farmer (npc 12936)
 at completion. Drive them by the SHELL symbol: a child symbol stops resolving once the varbit picks
@@ -1650,7 +1650,7 @@ The Lost Tribe's varb532).** `::complete` writes only the named quest's own var.
 Death to the Dorgeshuun, not The Lost Tribe, but the cellar hole (`lost_tribe_cellar_wall`'s
 multiloc child `lost_tribe_cavewall_hole_walldecor`, values 4..12), Kazgar (`lost_tribe_guide`,
 9..12) and `cave_goblin_city_doorr` (refuses below `^lt_complete`, `lotg_intro.rs2:67`) all read
-`varb532_lost_tribe_quest`. Without `::complete quest_losttribe` the three are absent from the
+`varbit_lost_tribe_quest`. Without `::complete quest_losttribe` the three are absent from the
 client (`b55s1_route_noLT`: `no loc 6905 ... in the client's entity pool`). The scaffold's
 `ROUTE_PREREQS` (`tools/quest_gate/new_quest.py`, batch matthew-mbp-m4-b55) stages it before DTTD.
 With it the route clicks end to end (`b55s1_route_b` 18/0): trapdoor, hole (3221,9618,0), Kazgar
@@ -1667,7 +1667,7 @@ trigger sits on the multiloc CHILD (`[oploc1,lost_tribe_cavewall_hole_walldecor]
 (`click_loc ... { at = { 2733, 5363 } }`) and talk.
 
 (e) **OPEN (content): after a REAL Death to the Dorgeshuun completion, Kazgar, Mistag and the
-cellar hole vanish.** `dttd_shared.rs2:65` writes `varb532_lost_tribe_quest = 13`; the cache maps 13
+cellar hole vanish.** `dttd_shared.rs2:65` writes `varbit_lost_tribe_quest = 13`; the cache maps 13
 to -1 for `lost_tribe_guide`, `lost_tribe_mistag` and `lost_tribe_cellar_wall` (multinpc14 /
 multiloc14; multinpc is indexed by value). The value its own comment means is 12, the `_3ops`
 Talk-to/Mines/Watermill Kazgar (wiki Kazgar revid 15196282). `b55s1_route_dttd13` loses the hole;
@@ -1911,7 +1911,7 @@ lands at 2044,4628,0 on Essyllt's spawn tile. Wait for him with `t.npc.await_pre
 (e) **Lletya's trees say "Nothing interesting happens."; the teleport crystal does nothing** --
 FIXED, new `quest_mourningsendparti/scripts/mend1_lletya_access.rs2`. `elf_village_treegate` op1
 Pass at 2305,3191 and 2305,3195 (the west column x=2304 to the east column x=2306, on your own row,
-both ways) once `%varp517_mourning_quest >= ^mend1_escorted`. `mourning_teleport_crystal_N` op1
+both ways) once `%varp_mourning_quest >= ^mend1_escorted`. `mourning_teleport_crystal_N` op1
 (`t.player.inv_op(<crystal>, 1)`) lands around 2328,3170 and steps the charge 5 -> 4 -> 3 -> 2 -> 1
 -> `elf_crystal_tiny`. Arianwyn (2353,3172) is out of entity-pool range from the landing: `walk_to`
 2350,3172 first. Never goto into Lletya. Sources: wiki Tree_(Lletya) oldid 14250252, Teleport_crystal
@@ -2144,7 +2144,7 @@ budget: the real zombie takes about 64 ticks, against the 60 the old test allowe
 `tools/gen_music_regions.py`, `torirs_server_music_regions.gen.h`, `torirs_server_world.c`
 `ToriRSServer_MusicEnterRegion`. DBTable 44's unlock pair is (music VARIABLE 1-27, bit), and the
 generator emitted the variable as a varp id. So walking into a mapped square OR'd a bit into a quest
-varp: Draynor Village (48,50, "Unknown Land" = variable 5 bit 5) turned `%varp5_grail` spoken_crone
+varp: Draynor Village (48,50, "Unknown Land" = variable 5 bit 5) turned `%varp_grail` spoken_crone
 4 into 36, and the Grail whistle then went to the restored realm. The generator now maps variable N
 to the `[varp<id>_musicmulti_N]` id from `interface_music/configs/music.varp` (variable 5 is varp
 24). Every quest-loop run since 350035439 (2026-08-20) had the bug: 58 of 92 greens wrote some other
@@ -2252,7 +2252,7 @@ bug (LostCity-faithful). An attacker's hit inside the teleport's `p_delay` queue
 `p_opnpc(2)`s the npc left behind, whose route fails. Seen in crest's
 `returnCrest.varrockTeleport.cast` after a respawned Chronozon (respawnrate 30, aggressive) reached
 the player during a 140-tick kill wait. Repro `crest_reach_repro1`: the line in 6 of 8 attempts,
-exactly the six with a hit between the press and the landing; with `::setvar varp172_option_nodef 1`
+exactly the six with a hit between the press and the landing; with `::setvar varp_option_nodef 1`
 (Auto Retaliate off) 0 of 8. The row still PASSes. A test that must not see it teleports before the
 respawn. OPEN (owner, design): should a landing drop a retaliate queue whose attacker is out of
 reach? No source says so; not changed.
@@ -2288,7 +2288,7 @@ stalls at 2488,5536** -- FIXED, `quest_anothersliceofham/scripts/slice_zanik.rs2
 dig where Tegdak works (2512,5562), with no quest-state test. A new name binding
 `[oploc1,slice_goblin_station_entrance]` lands at `^slice_railway_dig_landing_coord` 2520,5607,0
 (the tile in front of the dig's own exit doorway, which blocks its own tile) while
-`%varb3550_slice_quest < ^slice_complete`, and falls through to `~maplink_transition` after, so the
+`%varbit_slice_quest < ^slice_complete`, and falls through to `~maplink_transition` after, so the
 platform landing is unchanged at state 11; `maplink.dbrow` is untouched. Sources: Quest Helper
 `AnotherSliceOfHam.java:197` (the railway zone 2505..2523 x 5527..5630 is the dig) and
 :272/:275 (enterRailway -> talkToTegdak 2512,5564); the wiki quick guide (oldid 14458352,
@@ -2638,7 +2638,7 @@ quest-owned `<quest>_maplink.dbrow` (ladders_stairs `maplink.dbrow` is generated
 player; down answered "Nothing of interest happens." and up p_teleported to a chair tile
 (2904,3470) while Grim Tales was unstarted, though Grim Tales needs Witch's House complete. Now
 both fall through to `~climb_ladder(-1/1)` (maplink 2906,3476 <-> 2906,9876) while
-`%varb2783_grim_quest = 0`; the Grim Tales branch is unchanged (unsourced). `witchhousedoor`
+`%varbit_grim_quest = 0`; the Grim Tales branch is unchanged (unsourced). `witchhousedoor`
 (2900,3473 s0 r2) sits on the east edge of the OUTSIDE tile, so `~check_axis` is true for the
 outside player: the opposite of LostCity's placement (2901,3473 r0), whose `$leaving` name the
 port had kept, inverting the key check. The value is now `$entering`; the key (or using

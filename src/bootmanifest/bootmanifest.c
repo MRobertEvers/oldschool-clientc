@@ -150,6 +150,72 @@ BootManifest_CacheLocationIsIdb(char const* value)
     return strncmp(value, "idb:", 4) == 0;
 }
 
+/* The pre-phase-8 spellings of a client revconfig file, each with the stem
+ * that is its revision: `<rev>` + suffix. Longest first. */
+static char const* const bm_old_entry_suffixes[] = {
+    "_dat2_cache.ini", "_dat1_cache.ini", "_ui_cache.ini", "_cache.ini",
+};
+static char const* const bm_old_ui_suffixes[] = { "_dat1_ui.ini", "_ui.ini" };
+
+static int
+bm_ends_with(char const* s, size_t len, char const* suffix)
+{
+    size_t const n = strlen(suffix);
+    return len >= n && strcmp(s + len - n, suffix) == 0;
+}
+
+int
+BootManifest_ClientRevconfigName(
+    char const* path,
+    int ui,
+    char* suggest,
+    size_t suggest_cap)
+{
+    static char const prefix[] = "client_revconfig_";
+    char const* base;
+    size_t dir_len;
+    size_t base_len;
+    char const* const* old;
+    size_t old_count;
+
+    assert(path);
+    assert(suggest);
+    assert(suggest_cap > 0);
+    base = strrchr(path, '/');
+    if( strrchr(path, '\\') > base )
+        base = strrchr(path, '\\');
+    base = base ? base + 1 : path;
+    dir_len = (size_t)(base - path);
+    base_len = strlen(base);
+
+    if( strncmp(base, prefix, sizeof(prefix) - 1) == 0 && base_len > sizeof(prefix) - 1 + 4 &&
+        bm_ends_with(base, base_len, ".ini") &&
+        (ui ? bm_ends_with(base, base_len, "_ui.ini")
+            : !bm_ends_with(base, base_len, "_ui.ini") &&
+                  !bm_ends_with(base, base_len, "_roles.gen.ini")) )
+    {
+        snprintf(suggest, suggest_cap, "%s", path);
+        return 1;
+    }
+
+    old = ui ? bm_old_ui_suffixes : bm_old_entry_suffixes;
+    old_count = ui ? sizeof(bm_old_ui_suffixes) / sizeof(bm_old_ui_suffixes[0])
+                   : sizeof(bm_old_entry_suffixes) / sizeof(bm_old_entry_suffixes[0]);
+    for( size_t i = 0; i < old_count; i++ )
+    {
+        size_t const n = strlen(old[i]);
+        if( base_len > n && bm_ends_with(base, base_len, old[i]) )
+        {
+            snprintf(suggest, suggest_cap, "%.*s%s%.*s%s",
+                (int)dir_len, path, prefix, (int)(base_len - n), base, ui ? "_ui.ini" : ".ini");
+            return 0;
+        }
+    }
+    snprintf(suggest, suggest_cap, "%.*s%s<rev>%s",
+        (int)dir_len, path, prefix, ui ? "_ui.ini" : ".ini");
+    return 0;
+}
+
 /* Join a manifest-relative value onto the manifest's directory. An anchored
  * value and an empty base copy through unchanged, a leading `~/` is the user's
  * home rather than a directory named "~", and an `idb:` database name is not a
@@ -914,14 +980,35 @@ bm_set_kv(
                 TORIRS_LOG("bootmanifest: [ui] chrome must be revconfig|cache, got '%s'\n", value);
             return;
         }
-        if( strcmp(key, "revconfig_ui") == 0 )
+        if( strcmp(key, "client_revconfig_ui") == 0 || strcmp(key, "client_revconfig") == 0 )
         {
-            bm_join_path(bm->revconfig_ui, sizeof(bm->revconfig_ui), manifest_dir, value);
+            int const ui = strcmp(key, "client_revconfig_ui") == 0;
+            char suggest[512];
+            if( !BootManifest_ClientRevconfigName(value, ui, suggest, sizeof(suggest)) )
+            {
+                TORIRS_ERR("bootmanifest: [ui:boot] %s=%s is not a client revconfig name; "
+                           "the file is now %s=%s (docs/PACK_REVCONFIG.md, phase 8)\n",
+                    key, value, key, suggest);
+                bm->revconfig_name_error = 1;
+                return;
+            }
+            if( ui )
+                bm_join_path(bm->revconfig_ui, sizeof(bm->revconfig_ui), manifest_dir, value);
+            else
+                bm_join_path(bm->revconfig_cache, sizeof(bm->revconfig_cache), manifest_dir, value);
             return;
         }
-        if( strcmp(key, "revconfig_cache") == 0 )
+        /* The pre-phase-8 keys. Refused, not aliased: a manifest that still
+         * says them names files that no longer exist under those names. */
+        if( strcmp(key, "revconfig_ui") == 0 || strcmp(key, "revconfig_cache") == 0 )
         {
-            bm_join_path(bm->revconfig_cache, sizeof(bm->revconfig_cache), manifest_dir, value);
+            int const ui = strcmp(key, "revconfig_ui") == 0;
+            char suggest[512];
+            BootManifest_ClientRevconfigName(value, ui, suggest, sizeof(suggest));
+            TORIRS_ERR("bootmanifest: [ui:boot] %s= was renamed: write %s=%s "
+                       "(docs/PACK_REVCONFIG.md, phase 8)\n",
+                key, ui ? "client_revconfig_ui" : "client_revconfig", suggest);
+            bm->revconfig_name_error = 1;
             return;
         }
         if( strcmp(key, "interface_id") == 0 )
@@ -1569,6 +1656,8 @@ BootManifest_LoadFile(struct BootManifest* bm, char const* path)
     if( bm->editor_server_error )
         return -1;
     if( bm->world_layout_error )
+        return -1;
+    if( bm->revconfig_name_error )
         return -1;
 
     /* server=embed serves `content_dir`, so leaving it out means there is no

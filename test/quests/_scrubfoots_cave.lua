@@ -19,8 +19,8 @@ return {
     max_frames = 60000,
     setup = {
         "::clearinv",
-        "::setvar varb2378_gobdip_main 6",
-        "::setvar varb1867_100goblin 5",
+        "::setvar varbit_gobdip_main 6",
+        "::setvar varbit_100goblin 5",
         "::goto 2957 3505 0",
     },
 
@@ -103,8 +103,8 @@ return {
         end
         t.check("course.copy", sr == "ok" and s.x > 6000 and s.level == 2,
             tostring(sr) .. " " .. tostring(s and s.x) .. "," .. tostring(s and s.z) .. "," .. tostring(s and s.level))
-        t.check("course.clock", varbit("varb11731_xmas20_time") >= 4 and "ok" or "hollow",
-            "xmas20_time " .. varbit("varb11731_xmas20_time"))
+        t.check("course.clock", varbit("varbit_xmas20_time") >= 4 and "ok" or "hollow",
+            "xmas20_time " .. varbit("varbit_xmas20_time"))
 
         -- 4402's clicks down the course ([746]..[862]), in the copy.
         t.ticklog.mark("leg.course")
@@ -122,12 +122,12 @@ return {
                 t.note("course.walk." .. i .. " " .. tostring(wr) .. " " .. tostring(wd))
             end
         end
-        local pb0 = varbit("varb11732_xmas20_time_pb")
+        local pb0 = varbit("varbit_xmas20_time_pb")
         t.ticklog.mark("leg.jump")
         t.exec("jump", t.player.click_loc, "xmas20_slope_end", 1)
         t.ticks(14)
         at("jump.landed", 1942, 6226, 0)
-        local pb = varbit("varb11732_xmas20_time_pb")
+        local pb = varbit("varbit_xmas20_time_pb")
         t.check("jump.best", pb > 0 and pb0 == 0 and "ok" or "hollow", "xmas20_time_pb " .. pb0 .. " -> " .. pb)
         t.expect("jump.land.line", t.msg.expect("You land softly in a pile of snow at the bottom of the slope."))
         t.expect("jump.best.line", t.msg.expect("New personal best:"))

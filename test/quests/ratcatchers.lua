@@ -20,7 +20,7 @@ local TUNE = { "rc_flute_d", "rc_flute_g", "rc_flute_e", "rc_flute_fsharp", "rai
     "rc_flute_b", "rc_flute_csharp", "rc_flute_a" }
 
 local function stage(t)
-    local _, v = t.var.server("varb1404_ratcatch_var")
+    local _, v = t.var.server("varbit_ratcatch_var")
     return v
 end
 
@@ -75,7 +75,7 @@ return {
     run = function(t)
         t.ticklog.start()
         t.quest.bind({
-            varp = "varb1404_ratcatch_var",
+            varp = "varbit_ratcatch_var",
             constants = { not_started = 0, started = 5, sewer_task = 10, sewer_done = 15, sent_to_jimmy = 20,
                 mansion_task = 25, mansion_in = 30, kingrat_task = 80, kingrat_dead = 85, smoke_task = 95,
                 smoke_done = 100, charm_bought = 120, tune_played = 125, complete = 127 },
@@ -137,7 +137,7 @@ return {
             cat_out(t, "sewer.chase" .. orders)
             local r, d = t.player.press("growncat", 4, 10)
             t.ticks(9)
-            local _, m = t.var.server("varb1423_ratcatch_ometer")
+            local _, m = t.var.server("varbit_ratcatch_ometer")
             t.note("sewer.chase" .. orders .. ": press(growncat, 4) -> " .. tostring(r) .. " "
                 .. string.sub(tostring(d), 1, 160) .. "; meter " .. tostring(m))
             if t.chat.kind() ~= "none" then
@@ -146,7 +146,7 @@ return {
             end
         end
         t.expect("sewer.stage15", t.quest.expect_stage("sewer_done"))
-        local _, meter = t.var.server("varb1423_ratcatch_ometer")
+        local _, meter = t.var.server("varbit_ratcatch_ometer")
         t.check("sewer.meterReset", meter == 0, "ratcatch_ometer = " .. tostring(meter) .. " after the eighth, in " .. orders .. " orders")
         t.exec("sewer.handback", t.player.talk_to, "vc_grimesquit", 1)
         t.exec("sewer.handback-dialog", t.chat.play, {
@@ -213,7 +213,7 @@ return {
         t.ticklog.mark("leg.mansion")
         t.exec("mansion.intoSight", t.cheat, "::tele 0_44_79_28_24")
         local caught = t.await({ level = function()
-            local _, c = t.var.server("varb14605_ratcatch_guards_caught")
+            local _, c = t.var.server("varbit_ratcatch_guards_caught")
             return c == 1
         end, note = "a guard's catch within 6 tiles" }, 50)
         t.ticks(8)
@@ -231,7 +231,7 @@ return {
 
         -- kingrat: the warehouse loft copy at stage 80 ([7563..7759]).
         t.ticklog.mark("leg.kingrat")
-        t.exec("kingrat.stage", t.cheat, "::setvar varb1404_ratcatch_var 80")
+        t.exec("kingrat.stage", t.cheat, "::setvar varbit_ratcatch_var 80")
         -- A guard upstairs can still catch the player in the tick after the
         -- trellis (spotanim 188, run rcq_one 2026-11-22): the catch's move to
         -- the trellis checkpoint 2846,5111 lands after the tele and wins. So
@@ -266,7 +266,7 @@ return {
         for i = 1, 60 do
             if stage(t) == 85 then break end
             t.ticks(4)
-            local _, hurt = t.var.server("varp7879_ratcatch_kr_cat_hurt")
+            local _, hurt = t.var.server("varp_torirs_ratcatch_kr_cat_hurt")
             if hurt ~= nil and hurt >= 3 and stage(t) == 80 and count(t, "tbwt_raw_karambwanji") > 0 then
                 -- An attempt, noted: the fight can end on the tick the food lands.
                 local wall = t.player.by_symbol("loc", "vc_blank_walldecor")
@@ -280,7 +280,7 @@ return {
 
         -- smoke: Smokin' Joe's hole in Keldagrim ([8109..8334]).
         t.ticklog.mark("leg.smoke")
-        t.exec("smoke.stage", t.cheat, "::setvar varb1404_ratcatch_var 95")
+        t.exec("smoke.stage", t.cheat, "::setvar varbit_ratcatch_var 95")
         t.exec("smoke.leave", t.player.click_loc, "fai_varrock_laddertop", 1, {})
         t.ticks(4)
         t.exec("smoke.tele", t.cheat, "::tele 0_45_159_51_36")
@@ -310,7 +310,7 @@ return {
 
         -- finale: the tune on Port Sarim's docks ([10288..10391]) and Felkrash ([10494..10506]).
         t.ticklog.mark("leg.finale")
-        t.exec("finale.stage", t.cheat, "::setvar varb1404_ratcatch_var 120")
+        t.exec("finale.stage", t.cheat, "::setvar varbit_ratcatch_var 120")
         t.exec("finale.tele", t.cheat, "::tele 0_47_50_26_35")
         t.exec("finale.flute", t.player.inv_op, "snake_flute", 1)
         t.ticks(2)

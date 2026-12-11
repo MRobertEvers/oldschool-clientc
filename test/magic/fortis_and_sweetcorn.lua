@@ -13,7 +13,7 @@ return {
     setup = {
         "::clearinv",
         "::setlevel magic 60",
-        "::setvar varb9649_vmq2 50",
+        "::setvar varbit_vmq2 50",
         "::give lawrune 2",
         "::give earthrune 1",
         "::give firerune 1",

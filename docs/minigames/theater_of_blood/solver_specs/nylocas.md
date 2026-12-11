@@ -95,13 +95,13 @@ All names were verified in configs; npc ids are from sources/cache_npc_nylocas.t
 - `tob_arena_barrier`.
 - `tob_nylocas_support_pristine` 32862, `_collapsing` 32863, `_dead` 32864. The loc sits at anchor+(1,1), or at the anchor itself (N:1829-1849).
 
-**varbit**: `varb6447_tob_client_waveprogress_type`, `varb6448_tob_client_waveprogress_val`, `varb6449_tob_client_waveprogress_max`.
+**varbit**: `varbit_tob_client_waveprogress_type`, `varbit_tob_client_waveprogress_val`, `varbit_tob_client_waveprogress_max`.
 - During the waves, VAL is the permille of the 4 supports' combined hp against 4x230 (N:56-90, tob_hud.rs2:220-226).
 - After she lands, VAL is Vasilias' permille (B:115-121).
-- Also `varb4070_spellbook` (1 = Ancients).
+- Also `varbit_spellbook` (1 = Ancients).
 
 **varp**:
-- `varp172_option_nodef`: auto-retaliate (1 = off). The harness turns it off (tob_nylocas_normal.lua:117-126).
+- `varp_option_nodef`: auto-retaliate (1 = off). The harness turns it off (tob_nylocas_normal.lua:117-126).
 - `varp6886_tob_boss_uid` names Vasilias once she lands (B:31-33).
 
 **obj** (configs/all.obj):
@@ -255,7 +255,7 @@ Rules for reading them:
 | aggro | type becomes `tob_nylocas_*fighting*` at the mouth (S+9..11). It is predictable earlier from the wave table, keyed on (wave, lane, slot), but the table carries the C9 error, so predict and confirm. | swap tick | `npcs` |
 | target pillar | not sent. The table gives it (W:92-122). For splits it is random; read it from `facing`/`face_x,z` once the split arrives, or from where it walks. | arrival | `npcs.facing` |
 | bite | the chewer's `seq_id` is the style's attack seq on the bite tick; the support's `health_ratio` drops. **No hitsplat**: `hitsplat=no`, so `hit_damage` stays -1. | bite tick | `npcs` |
-| support hp | each support row's `health_ratio/health_scale` (bar fill, not hp), plus `varbit(varb6448_tob_client_waveprogress_val)` = combined permille | each change | `npcs`, `varbit` |
+| support hp | each support row's `health_ratio/health_scale` (bar fill, not hp), plus `varbit(varbit_tob_client_waveprogress_val)` = combined permille | each change | `npcs`, `varbit` |
 | aggro swing | the fighter's `seq_id` = attack seq on T; ranged/magic also show a projectile (`spotanim_id` = the projectiles in sec 2) with `target` = my pid; my hp drops when it lands | T (too late to pray) | `npcs`, `projectiles`, `skill("hitpoints")` |
 | detonation | the `*_death_detonate` seq on S+51 (small) or S+52 (big). **Too late to dodge** (it reads the end of the previous tick), so predict from the birth tick. | S+51/52 | `npcs` |
 | despawn / splits | the slot vanishes; for a big, 2 new small slots appear at SW+(0,0)/(1,1) on the same tick. A small leaves `tob_nylocas_death_*_{standard,detonate}` on its tile. | despawn | `npcs`, `spotanims` |

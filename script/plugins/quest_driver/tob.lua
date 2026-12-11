@@ -105,10 +105,10 @@ function QD.raid._tob_common_ids(who, opts)
         { "hitpoints", "stat", "hitpoints" }, { "prayer", "stat", "prayer" },
         { "attack", "stat", "attack" }, { "strength", "stat", "strength" },
         { "ranged", "stat", "ranged" }, { "magic", "stat", "magic" },
-        { "energy", "varp", "varp300_sa_energy" }, { "spec_on", "varp", "varp301_sa_attack" },
+        { "energy", "varp", "varp_sa_energy" }, { "spec_on", "varp", "varp_sa_attack" },
         { "backpack", "component", "inventory:items" },
         { "spec_orb", "component", "orbs:specbutton" },
-        { "run_on", "varp", "varp173_option_run" }, { "run_orb", "component", "orbs:runbutton" },
+        { "run_on", "varp", "varp_option_run" }, { "run_orb", "component", "orbs:runbutton" },
     })
     for _, tab in ipairs({ "inventory", "prayer", "equipment", "magic" }) do
         local tr, id = api_drive.tab_by_name(tab)

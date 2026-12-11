@@ -4,6 +4,7 @@
 #include "log/torirs_log.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -681,6 +682,90 @@ profile_load_one(
     revconfig_buffer_free(fields);
 }
 
+static char*
+profile_trim(char* s)
+{
+    char* end;
+    while( *s == ' ' || *s == '\t' )
+        s++;
+    end = s + strlen(s);
+    while( end > s && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n') )
+        *--end = '\0';
+    return s;
+}
+
+/* `[pack] revconfig = <name>` of the entry file. A missing file is not this
+ * reader's to judge (every revconfig reader no-ops on it); a malformed
+ * `[pack]` is a configuration fault and aborts. */
+static void
+profile_read_pack(
+    struct RevConfigProfile* profile,
+    char const* path)
+{
+    char line[1024];
+    int in_pack = 0;
+    int lineno = 0;
+    FILE* f;
+
+    assert(profile);
+    assert(path);
+    if( path[0] == '\0' )
+        return;
+    f = fopen(path, "rb");
+    if( !f )
+        return;
+    while( fgets(line, sizeof(line), f) )
+    {
+        char* text;
+        char* eq;
+        char* key;
+        char* value;
+
+        lineno++;
+        text = line;
+        if( strchr(text, ';') )
+            *strchr(text, ';') = '\0';
+        if( strchr(text, '#') )
+            *strchr(text, '#') = '\0';
+        text = profile_trim(text);
+        if( text[0] == '\0' )
+            continue;
+        if( text[0] == '[' )
+        {
+            in_pack = strcmp(text, "[pack]") == 0;
+            continue;
+        }
+        if( !in_pack )
+            continue;
+        eq = strchr(text, '=');
+        if( !eq )
+        {
+            TORIRS_ERR("revconfig: %s:%d: [pack] line has no '=': %s\n", path, lineno, text);
+            abort();
+        }
+        *eq = '\0';
+        key = profile_trim(text);
+        value = profile_trim(eq + 1);
+        if( strcmp(key, "revconfig") != 0 )
+        {
+            TORIRS_ERR("revconfig: %s:%d: [pack] %s is not a key the client reads "
+                       "(only `revconfig = pack_revconfig_<rev>.ini`)\n",
+                path, lineno, key);
+            abort();
+        }
+        if( value[0] == '\0' || strchr(value, '/') || strchr(value, '\\') ||
+            strlen(value) >= sizeof(profile->pack_revconfig) )
+        {
+            TORIRS_ERR("revconfig: %s:%d: [pack] revconfig = '%s' must be the pack "
+                       "revconfig's file name, not a path (e.g. pack_revconfig_osrs243.ini)\n",
+                path, lineno, value);
+            abort();
+        }
+        snprintf(profile->pack_revconfig, sizeof(profile->pack_revconfig), "%s", value);
+    }
+    fclose(f);
+}
+
 void
 RevConfigProfile_LoadSources(
     struct RevConfigProfile* profile,
@@ -696,7 +781,10 @@ RevConfigProfile_LoadSources(
     if( ui_ini )
         profile_load_one(profile, ui_ini, NULL);
     if( cache_ini )
+    {
         profile_load_one(profile, cache_ini, NULL);
+        profile_read_pack(profile, cache_ini);
+    }
     if( inline_ini )
         profile_load_one(profile, inline_ini, "revconfig");
 }

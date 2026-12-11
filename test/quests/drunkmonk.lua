@@ -33,7 +33,7 @@ return {
         t.ticklog.start()
         t.ticklog.mark("leg.omad_start")
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp30_drunkmonkquest",
+            varp = "varp_drunkmonkquest",
             constants = {
                 complete = 80,
                 finding_water = 40,
