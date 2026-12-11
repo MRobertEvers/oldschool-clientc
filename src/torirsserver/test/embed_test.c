@@ -1066,6 +1066,16 @@ main(void)
      * lines to make impossible.
      */
     setenv("TORIRSSERVER_SAVES", "build/embed_test_saves", 1);
+    /* The peers here are scripted clients: they send nothing between the
+     * steps a check drives, where a real client's input and keepalives keep
+     * its link answering. Left at the revision's logout clocks (osrs239 states
+     * no [logout], so the reference 100-tick no-response clock), a session
+     * that sits through a couple of settle() rounds is logged out for not
+     * responding -- which reads as the thing under test disturbing it. Nothing
+     * here tests those clocks, so they are pushed out of reach
+     * (ToriRSServer_LogoutClocksLoad: the environment beats every source). */
+    setenv("TORIRSSERVER_TIMEOUT_NO_RESPONSE_TICKS", "1000000", 1);
+    setenv("TORIRSSERVER_TIMEOUT_NO_CONNECTION_TICKS", "1000000", 1);
     /*
      * And the world's own home as its new characters' first tile. A character
      * is created on Tutorial Island unless the world says otherwise
@@ -1185,6 +1195,13 @@ main(void)
         int synth_delay = 5;
 
         memset(&state, 0, sizeof(state));
+        /* The dispatcher reads its server through the script env, which a
+         * world has only once it loaded its compiled script pack. Without one
+         * the call below dereferences NULL; say what is missing instead. */
+        check(world->script_env != NULL,
+              "the world loaded its script pack (make -C src torirsserver-scripts)");
+        if( !world->script_env )
+            return 1;
         state.env = world->script_env;
         ToriRSServer_WorldSetActive(world, alice);
 
