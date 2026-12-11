@@ -503,8 +503,10 @@ random_file(
 {
     static const int k_types[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
     int size = rnd_range(1, cap);
+    /* 0xFF often: a u16 model id of 65535 is the "none" spelling the u16
+     * forms map to -1, and uniform bytes would almost never spell it. */
     for( int i = 0; i < size; i++ )
-        buf[i] = (uint8_t)rnd();
+        buf[i] = (rnd() % 6) == 0 ? 0xFF : (uint8_t)rnd();
     int type = k_types[rnd() % 10];
     if( kind == 1 )
     {
