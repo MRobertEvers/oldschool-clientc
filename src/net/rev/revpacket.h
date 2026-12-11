@@ -69,6 +69,18 @@ struct PktMapRebuild
     int map_square_count;
     int32_t* map_squares;
     int32_t* map_crcs;
+
+    /*
+     * osrs1's REBUILD_NORMAL also places the local player: its tile inside the
+     * new scene (0..103) and the level (startRebuild -> localPlayer.teleport).
+     * That build's login sends no player-info teleport, so this is the only
+     * thing that puts the player anywhere. `local_valid` 0 on every other
+     * revision.
+     */
+    int local_valid;
+    int local_x;
+    int local_z;
+    int local_level;
 };
 
 /**

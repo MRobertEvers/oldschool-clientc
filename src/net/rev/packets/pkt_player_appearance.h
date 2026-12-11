@@ -185,7 +185,17 @@ enum AppearanceEncoding
      * worn objs to 0x800. Read with v3's tag, a 223 obj is a kit id past the
      * end of the table and the slot draws nothing.
      */
-    APPEARANCE_ENC_V2 = 6
+    APPEARANCE_ENC_V2 = 6,
+    /*
+     * osrs1 (Old School's launch build, ClientPlayer.setAppearance): the
+     * classic single slot array with worn objs at 0x200, but a skull INDEX
+     * and a prayer INDEX as two signed bytes where the classic block has one
+     * mask byte, the name a NUL-terminated string, and lc289's two-byte skill
+     * level after the combat level. PLAYER_INFO sends it byte-reversed; the
+     * osrs1 reader (3rd/rsprot/streams/info_osrs1.c) hands it over in this
+     * order.
+     */
+    APPEARANCE_ENC_OS1 = 7
 };
 
 /* Wire tags, stated together so a mismatch is one line apart rather than one

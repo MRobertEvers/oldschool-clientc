@@ -169,6 +169,8 @@
 #include "packets/rebuild_normal.h"
 #include "packets/rebuild_normal_v1.h"
 #include "packets/rebuild_normal_v2.h"
+#include "packets/rebuild_normal_os1.h"
+#include "packets/midi_song_old.h"
 #include "packets/rebuild_region.h"
 #include "packets/rebuild_region_v1.h"
 #include "packets/rebuild_region_v2.h"
@@ -642,6 +644,12 @@ int
 adapt_rebuild_normal_v1(MsgRebuildNormalV1 const* m, struct RevPacket* out);
 int
 adapt_rebuild_normal_v2(MsgRebuildNormalV2 const* m, struct RevPacket* out);
+/** osrs1: the keys, the centre zone and the local player's placement. */
+int
+adapt_rebuild_normal_os1(MsgRebuildNormalOs1 const* m, struct RevPacket* out);
+/** osrs1 (and 221-225's table rows): MIDI_SONG as a bare id. */
+int
+adapt_midi_song_old(MsgMidiSongOld const* m, struct RevPacket* out);
 int
 adapt_rebuild_region(MsgRebuildRegion const* m, struct RevPacket* out);
 int

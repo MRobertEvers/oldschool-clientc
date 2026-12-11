@@ -310,6 +310,57 @@ read_classic_lc289(
     return 1;
 }
 
+/*
+ * osrs1: gender g1, skull g1b, prayer g1b (each an index, -1 = none), the
+ * classic 12 slots, 5 colours, 7 animations, name jstr, combat level g1,
+ * skill level g2 (ClientPlayer.setAppearance).
+ */
+static int
+read_os1(
+    struct OpWriter* w,
+    struct RSCache_Buffer* rsbuf)
+{
+    int prayer;
+
+    if( !need(rsbuf, 3) )
+        return 0;
+    op_value(w, PKT_APPEARANCE_OP_GENDER, g1(rsbuf));
+    op_value(w, PKT_APPEARANCE_OP_SKULL_ICON, g1s(rsbuf));
+    /* An index on the wire, a mask in the op (see read_v5). */
+    prayer = g1s(rsbuf);
+    op_value(w, PKT_APPEARANCE_OP_HEAD_ICON, (prayer < 0 || prayer > 30) ? 0 : (1 << prayer));
+
+    for( int i = 0; i < APPEARANCE_SLOT_COUNT; i++ )
+    {
+        int wire = read_slot_word(rsbuf);
+        if( wire < 0 )
+            return 0;
+        if( i == 0 && wire == APPEARANCE_WIRE_TRANSMOG )
+        {
+            if( !need(rsbuf, 2) )
+                return 0;
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2(rsbuf));
+            break;
+        }
+        op_slot(w, APPEARANCE_ENC_OS1, APPEARANCE_LAYER_VISIBLE, i, wire);
+    }
+
+    if( !need(rsbuf, APPEARANCE_COLOUR_COUNT + APPEARANCE_ANIM_COUNT * 2) )
+        return 0;
+    read_colours_and_anims(w, rsbuf);
+    {
+        char name[APPEARANCE_TEXT_MAX];
+        if( !read_jstr(rsbuf, name, (int)sizeof(name)) )
+            return 0;
+        op_text(w, PKT_APPEARANCE_OP_NAME, 0, name);
+    }
+    if( !need(rsbuf, 1 + 2) )
+        return 0;
+    op_value(w, PKT_APPEARANCE_OP_COMBAT_LEVEL, g1(rsbuf));
+    op_value(w, PKT_APPEARANCE_OP_SKILL_LEVEL, g2(rsbuf));
+    return 1;
+}
+
 /* ------------------------------------------------------------------ */
 /* The 239 (v5) block                                                   */
 /* ------------------------------------------------------------------ */
@@ -581,6 +632,8 @@ pkt_appearance_read(
         ok = read_v5(&w, &rsbuf, encoding);
     else if( encoding == APPEARANCE_ENC_CLASSIC_LC289 )
         ok = read_classic_lc289(&w, &rsbuf);
+    else if( encoding == APPEARANCE_ENC_OS1 )
+        ok = read_os1(&w, &rsbuf);
     else
         ok = read_classic(&w, &rsbuf);
     /* A stream that did not fit is a silently wrong appearance, not a short

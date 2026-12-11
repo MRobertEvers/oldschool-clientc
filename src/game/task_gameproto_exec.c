@@ -490,6 +490,11 @@ Task_GameProtoExec_Run(
                 rebuild_view(self)->world->_base_tile_x - self->prev_base_x,
                 rebuild_view(self)->world->_base_tile_z - self->prev_base_z);
         App_WorldLoadFinish(app);
+        /* osrs1: the rebuild places the local player itself. */
+        if( self->packet._map_rebuild.local_valid )
+            RS_EntityInfo_PlaceLocal(
+                app, self->packet._map_rebuild.local_x, self->packet._map_rebuild.local_z,
+                self->packet._map_rebuild.local_level);
         App_ViewRebuildEnd(app, &self->rebuild, 1);
     }
     else if( self->packet.packet_type == PKT_NAME_REBUILD_WORLDENTITY )

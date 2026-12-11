@@ -934,6 +934,43 @@ core_player_info(
     EntityInfoScratch_Release(&core->info_scratch.player, &list);
 }
 
+/* osrs1's REBUILD_NORMAL places the local player (startRebuild ->
+ * localPlayer.teleport): the same ops the real client applies
+ * (RS_EntityInfo_PlaceLocal), the tracked list kept as it is. */
+static void
+core_place_local(
+    struct ScriptrunCore* core,
+    int local_x,
+    int local_z,
+    int level)
+{
+    struct RS_EntityApplyHost host;
+    struct RS_EntityApplyIn in;
+    struct RsprotInfoOp* ops;
+    int tracked = core->esync->active_player_count;
+    int n = 0;
+
+    ops = ToriMem_Calloc(ToriMem_ServerPlayers(), (size_t)(3 + 2 * tracked), sizeof(*ops));
+    assert(ops);
+    ops[n++].kind = RSPROT_OP_SET_LOCAL_PLAYER;
+    ops[n].kind = RSPROT_OP_LOCAL_XZLEVEL;
+    ops[n].xz_level.x = (int16_t)local_x;
+    ops[n].xz_level.z = (int16_t)local_z;
+    ops[n].xz_level.level = (uint8_t)level;
+    n++;
+    ops[n].kind = RSPROT_OP_COUNT_RESET;
+    ops[n++].value = (uint64_t)tracked;
+    for( int i = 0; i < tracked; i++ )
+    {
+        ops[n].kind = RSPROT_OP_ADD_OLD;
+        ops[n++].value = (uint64_t)i;
+        ops[n++].kind = RSPROT_OP_INFO;
+    }
+    core_entity_apply_in(core, &host, &in);
+    RS_EntityApply_PlayerInfo(&in, ops, n);
+    ToriMem_Free(ToriMem_ServerPlayers(), ops);
+}
+
 /* What a typed customisation block's lookup reads: this client and the view
  * the packet is for. */
 struct CoreNpcTypeLookup
@@ -2347,6 +2384,9 @@ core_packet(
         core_rebuild(core, packet._map_rebuild.zonex, packet._map_rebuild.zonez);
         core->instance_active = 0;
         ScriptrunCore_BuildCollision(core);
+        if( packet._map_rebuild.local_valid )
+            core_place_local(core, packet._map_rebuild.local_x, packet._map_rebuild.local_z,
+                packet._map_rebuild.local_level);
         break;
     case PKT_NAME_REBUILD_REGION:
         /* An instance: the scene is copied zone by zone from template zones

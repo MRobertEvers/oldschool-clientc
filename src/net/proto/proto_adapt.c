@@ -1505,6 +1505,33 @@ adapt_rebuild_normal_v1(MsgRebuildNormalV1 const* m, struct RevPacket* out)
     return 1;
 }
 
+/* osrs1: keys x-major over the squares the window touches, as the client
+ * walks them (rebuildPacket), and the local player's tile in the new scene. */
+int
+adapt_rebuild_normal_os1(MsgRebuildNormalOs1 const* m, struct RevPacket* out)
+{
+    struct PktMapRebuild* p = &out->_map_rebuild;
+
+    memset(p, 0, sizeof(*p));
+    p->zonex = m->zone_x;
+    p->zonez = m->zone_z;
+    take_keys(&m->keys[0][0], m->xtea_count, p);
+    p->local_valid = 1;
+    p->local_x = m->local_x;
+    p->local_z = m->local_z;
+    p->local_level = m->level;
+    return 1;
+}
+
+int
+adapt_midi_song_old(MsgMidiSongOld const* m, struct RevPacket* out)
+{
+    out->_midi_song.id = m->id == 65535 ? -1 : m->id;
+    out->_midi_song.fade_out_ms = 0;
+    out->_midi_song.fade_in_ms = 0;
+    return 1;
+}
+
 /* _V2 carries no keys: the client has them (the cache's xteas). */
 int
 adapt_rebuild_normal_v2(MsgRebuildNormalV2 const* m, struct RevPacket* out)

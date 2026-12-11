@@ -16,6 +16,8 @@
 
 #define JS5_REQUEST_BUCKETS 4096u
 #define JS5_HANDSHAKE_BYTES 21u
+#define JS5_HANDSHAKE_BYTES_NO_SEEDS 5u
+#define JS5_REVISION_NO_SEEDS 1u
 #define JS5_PACKET_BYTES 4u
 #define JS5_RESPONSE_HEADER_BYTES 8u
 #define JS5_NETWORK_BLOCK_BYTES 512u
@@ -1775,7 +1777,11 @@ js5_prepare_handshake(struct Js5Client* client)
     for( unsigned index = 0u; index < 4u; index++ )
         js5_write_u32(client->tx_buffer + 5u + index * 4u, client->config.seeds[index]);
     client->tx_kind = JS5_TX_HANDSHAKE;
-    client->tx_size = JS5_HANDSHAKE_BYTES;
+    /* Old School's launch build (revision 1, Client.js5connect) ends the
+     * handshake at the revision: p1(15) p4(1), and no seeds. Every later
+     * revision this tree speaks (221 on) sends the seeds behind it. */
+    client->tx_size = client->config.revision == JS5_REVISION_NO_SEEDS ? JS5_HANDSHAKE_BYTES_NO_SEEDS
+                                                                        : JS5_HANDSHAKE_BYTES;
     client->tx_position = 0u;
     client->state = JS5_STATE_HANDSHAKE_WRITE;
 }

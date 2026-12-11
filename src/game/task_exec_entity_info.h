@@ -50,6 +50,19 @@ CreateTask_ExecNpcInfoOps(
     int count);
 
 /*
+ * Places the local player on a tile of the scene just built (wire-local,
+ * 0..103) and level, as osrs1's REBUILD_NORMAL does (startRebuild ->
+ * localPlayer.teleport(x, z, false)). The tracked-player list is kept as it
+ * is: the placement is the local player's alone.
+ */
+void
+RS_EntityInfo_PlaceLocal(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int level);
+
+/*
  * Releases the op-array scratch both decoders borrow from App. Call once at
  * teardown; safe on an App that never ran a packet.
  */

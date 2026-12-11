@@ -8,6 +8,8 @@
 struct GameProtoRevTable;
 
 struct GameProtoRevTable const*
+GameProtoRev_OSRS1(void);
+struct GameProtoRevTable const*
 GameProtoRev_OSRS222(void);
 struct GameProtoRevTable const*
 GameProtoRev_OSRS223(void);
@@ -66,6 +68,7 @@ GameProtoRev_RS289(void);
 
 /* X(ID, number) for every supported revision: GameProtoRev_##ID. */
 #define REV_LIST(X) \
+    X(OSRS1, 1) \
     X(OSRS222, 222) \
     X(OSRS223, 223) \
     X(OSRS224, 224) \

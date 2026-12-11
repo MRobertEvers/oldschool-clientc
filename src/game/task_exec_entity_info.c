@@ -446,6 +446,53 @@ entity_apply_in(
 /* PLAYER_INFO                                                         */
 /* ------------------------------------------------------------------ */
 
+void
+RS_EntityInfo_PlaceLocal(
+    struct App* app,
+    int local_x,
+    int local_z,
+    int level)
+{
+    struct RsprotInfoOp* ops;
+    int tracked;
+    int n = 0;
+
+    assert(app);
+    tracked = app->esync.active_player_count;
+    /* The teleport, then every tracked entry kept unchanged, so the next
+     * PLAYER_INFO's old-list indices still name the same players. */
+    ops = ToriMem_Calloc(ToriMem_Session(), (size_t)(3 + 2 * tracked), sizeof(*ops));
+    assert(ops);
+    ops[n++].kind = RSPROT_OP_SET_LOCAL_PLAYER;
+    ops[n].kind = RSPROT_OP_LOCAL_XZLEVEL;
+    ops[n].xz_level.x = (int16_t)local_x;
+    ops[n].xz_level.z = (int16_t)local_z;
+    ops[n].xz_level.level = (uint8_t)level;
+    ops[n].xz_level.jump = 0;
+    n++;
+    ops[n].kind = RSPROT_OP_COUNT_RESET;
+    ops[n].value = (uint64_t)tracked;
+    n++;
+    for( int i = 0; i < tracked; i++ )
+    {
+        ops[n].kind = RSPROT_OP_ADD_OLD;
+        ops[n].value = (uint64_t)i;
+        n++;
+        ops[n].kind = RSPROT_OP_INFO;
+        ops[n].value = 0;
+        n++;
+    }
+    {
+        struct EntityInfoHost h = { 0 };
+        struct RS_EntityApplyHost host;
+        struct RS_EntityApplyIn in;
+
+        entity_apply_in(app, &h, &host, &in);
+        RS_EntityApply_PlayerInfo(&in, ops, n);
+    }
+    ToriMem_Free(ToriMem_Session(), ops);
+}
+
 struct Task_ExecPlayerInfo
 {
     struct ToriRS_Task task;

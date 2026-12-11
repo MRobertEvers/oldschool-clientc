@@ -56,11 +56,14 @@ DECL_RE = re.compile(r"^(?:int|void)\n((?:adapt|prep)_\w+)\((.*?)\);", re.M | re
 WRITER_RE = re.compile(r"^static (?:inline )?void\n(w_\w+)\(", re.M)
 
 APPEARANCE = {"v2": "APPEARANCE_ENC_V2", "v3": "APPEARANCE_ENC_V3", "v4": "APPEARANCE_ENC_V4", "v5": "APPEARANCE_ENC_V5", "v6": "APPEARANCE_ENC_V6",
-              "classic": "APPEARANCE_ENC_CLASSIC", "classic_lc289": "APPEARANCE_ENC_CLASSIC_LC289"}
+              "classic": "APPEARANCE_ENC_CLASSIC", "classic_lc289": "APPEARANCE_ENC_CLASSIC_LC289",
+              "os1": "APPEARANCE_ENC_OS1"}
 # A login driver's vtable; `lc` is the classic handshake net.c drives itself
 # (net/login/login_lc.c), which a table states with no vtable; `lc225` is the
-# older LostCity handshake (seed first, one-byte reply), a driver of its own.
-LOGIN = {"osrs": "&g_login_osrs_vtable", "lc": "NULL", "lc225": "&g_login_lc225_vtable"}
+# older LostCity handshake (seed first, one-byte reply), a driver of its own;
+# `os1` the Old School launch build's (net/login/login_os1.c).
+LOGIN = {"osrs": "&g_login_osrs_vtable", "lc": "NULL", "lc225": "&g_login_lc225_vtable",
+         "os1": "&g_login_os1_vtable"}
 # RSProt's Old School families: the desktop client's (osrs) and the Android
 # client's (osrsm), which speaks the same game under its own opcodes, layouts
 # and info-stream bits and logs in the same way. A table in either is a
@@ -160,6 +163,9 @@ class Gen:
         self.table = rsprot_spec.load_table(os.path.join(TABLES, rev + ".ini"))
         self.family = self.table["revision"].family
         self.streams = stream_entries(rev)
+        # An Old School revision that states its streams by name (osrs1, a
+        # 2007-era engine) reads the classic list shape, as the rs family does.
+        self.classic = self.family not in OSRS_FAMILIES or "player_stream" in conf
         self.files = set()
         self.notes = []
         self.errors = []
@@ -188,7 +194,7 @@ class Gen:
     def info_arm(self, prot, key, canon):
         if canon == "PLAYER_INFO":
             return ["    return adapt_player_info(data, len, out);"]
-        if self.family == "rs" and canon == "NPC_INFO":
+        if self.classic and canon == "NPC_INFO":
             # One npc stream, read by the revision's own reader (npc_stream).
             return ["    return adapt_npc_info(data, len, out);"]
         if canon in ("NPC_INFO", "NPC_INFO_LARGE"):
@@ -365,7 +371,7 @@ class Gen:
         if self.errors:
             raise SystemExit("%s:\n  %s" % (rev, "\n  ".join(self.errors)))
 
-        if self.family in OSRS_FAMILIES:
+        if not self.classic:
             npc = self.conf["npc_info"]
             for fn in ("player_info_" + rev, "npc_info_small_%s_%s" % (npc, rev), "npc_info_large_%s_%s" % (npc, rev)):
                 if fn not in self.streams:
@@ -445,7 +451,7 @@ class Gen:
               "    return out_name > 0 && out_name < PKTOUT_NAME_COUNT && k_out[out_name] != NULL;", "}", "",
               "static int", "appear(uint8_t const* d, int l, struct PktPlayerAppearance* o)", "{",
               "    return PktPlayerAppearance_DecodeAs(o, %s, d, l);" % APPEARANCE[self.conf["appearance"]], "}", ""]
-        if self.family in OSRS_FAMILIES:
+        if not self.classic:
             o += ["static int", "pinfo(uint8_t const* d, int l, struct RsprotInfoList* o)", "{",
                   "    return proto_info_player_read(player_info_%s, d, l, o);" % rev, "}", "",
                   "static int",
@@ -469,6 +475,25 @@ class Gen:
                       "    .player_info_state_size = proto_info_state_size,",
                       "    .player_info_state_save = proto_info_state_save,",
                       "    .player_info_state_load = proto_info_state_load,",
+                      "    .chat_unpack = chat_huffman_unpack,",
+                      "    .chat_pack = chat_huffman_pack,",
+                      "    .chat_says = chat_huffman_says,"]
+        elif self.family in OSRS_FAMILIES:
+            o += ["/* The classic npc stream has no typed customisation: nothing asks for a type. */",
+                  "static int",
+                  "ninfo(uint8_t const* d, int l, GameProtoNpcTypeLengths n, void* c, struct RsprotInfoList* o)",
+                  "{",
+                  "    (void)n;",
+                  "    (void)c;",
+                  "    return %s(d, l, o);" % self.conf["npc_stream"], "}", ""]
+            family = ["    .revision = GAMEPROTO_REVISION_OSRS,",
+                      "    /* One opcode byte, 4-byte component ids, the classic info streams, and",
+                      "     * a re-login on opcode 18 with an otherwise identical block. */",
+                      "    .opcode_smart2 = 0,",
+                      "    .component_id_bytes = 4,",
+                      "    .reconnect_kind = NET_RECONNECT_CREDS,",
+                      "    .player_info_read = %s," % self.conf["player_stream"],
+                      "    .npc_info_read = ninfo,",
                       "    .chat_unpack = chat_huffman_unpack,",
                       "    .chat_pack = chat_huffman_pack,",
                       "    .chat_says = chat_huffman_says,"]

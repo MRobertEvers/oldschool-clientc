@@ -628,6 +628,68 @@ w_opheld(void* msg, struct ProtoOutArgs const* a)
     m->combined_id = a->combined_id;
 }
 
+/* osrs1's OPHELDn / INV_BUTTONn: one message, a layout per op (each its own
+ * packet file, since every op orders and transforms the three fields its own way). */
+static inline void
+w_opheld1_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_opheld(msg, a);
+}
+
+static inline void
+w_opheld2_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_opheld(msg, a);
+}
+
+static inline void
+w_opheld3_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_opheld(msg, a);
+}
+
+static inline void
+w_opheld4_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_opheld(msg, a);
+}
+
+static inline void
+w_opheld5_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_opheld(msg, a);
+}
+
+static inline void
+w_inv_button1_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_inv_button(msg, a);
+}
+
+static inline void
+w_inv_button2_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_inv_button(msg, a);
+}
+
+static inline void
+w_inv_button3_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_inv_button(msg, a);
+}
+
+static inline void
+w_inv_button4_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_inv_button(msg, a);
+}
+
+static inline void
+w_inv_button5_os1(void* msg, struct ProtoOutArgs const* a)
+{
+    w_inv_button(msg, a);
+}
+
 static inline void
 w_opheldt(void* msg, struct ProtoOutArgs const* a)
 {

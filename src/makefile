@@ -888,7 +888,7 @@ PROTO_OBJS = $(patsubst net/proto/%.c,$(OBJ_DIR)/%.o,$(PROTO_SRCS))
 # tools/rev_exec_gen.py: each calls its revision's own RSProt codecs.
 REV_EXEC_SRCS = $(sort $(wildcard net/rev/*/*_exec.c))
 REV_EXEC_OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(notdir $(REV_EXEC_SRCS)))
-LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c
+LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c net/login/login_os1.c
 
 # The client process: main() and the main/ modules it is split into
 # (main/main_internal.h). Test binaries link the client's objects WITHOUT
@@ -2655,6 +2655,15 @@ test-cs2-dialect: $(OBJ_DIR) $(OBJS_NO_MAIN)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_opcode_dialect_test \
 		cs2vm2/test/opcode_dialect_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/cs2_opcode_dialect_test
+
+# The OldSchool launch dialect (rev 1): its table, the V1 and OSRS1_
+# commands through the VM and the real host, and every script of
+# ../cache.osrs1 (TORIRS_OSRS1_CACHE) loaded, stack-checked and three run.
+.PHONY: test-cs2-dialect-osrs1
+test-cs2-dialect-osrs1: $(OBJ_DIR) $(OBJS_NO_MAIN)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cs2_dialect_osrs1_test \
+		cs2vm2/test/dialect_osrs1_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/cs2_dialect_osrs1_test
 
 # RESUME_COUNTDIALOG (3104) â the opcode the bank PIN keypad answers with.
 # Declared on its own line rather than appended to the shared .PHONY list, which
@@ -5520,7 +5529,7 @@ NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \
 	$(OBJ_DIR)/packetbuffer.o $(OBJ_DIR)/gameproto_rev_params.o \
 	$(OBJ_DIR)/proto_info.o $(OBJ_DIR)/pkt_player_appearance.o \
 	$(OBJ_DIR)/sha256.o $(OBJ_DIR)/pow_sha256.o \
-	$(OBJ_DIR)/login_osrs.o $(REV_EXEC_OBJS) \
+	$(OBJ_DIR)/login_osrs.o $(OBJ_DIR)/login_os1.o $(REV_EXEC_OBJS) \
 	\
 	$(OBJ_DIR)/revpacket.o $(OBJ_DIR)/tommath.o \
 	$(RSPROT_PARSE_OBJS) \
@@ -5795,6 +5804,15 @@ test-net-loopback: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdri
 		net/test/net_loopback_test.c net/test/mock_server.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	./$(OBJ_DIR)/net_loopback_test
+
+# osrs1 end to end: the client's JS5 client and network layer against the
+# rev-1 test server (tools/os1_dummy_server) on a free port, over sockets.
+test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/os1_e2e_client $(TORIMEM_SRCS) \
+		net/test/os1_e2e_client.c js5/js5.c js5/js5_rscache.c platform/sockstream.c \
+		platform/platform_mdns.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o \
+		$(JS5_SOCKET_LIBS) -lm
+	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client
 
 test-inv: $(OBJ_DIR) inv/inv_manager.c inv/inv_manager_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/inv_manager_test $(TORIMEM_SRCS) inv/inv_manager.c inv/inv_manager_test.c
@@ -7780,7 +7798,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	game/rs_event_ring.c render/cam_script.c \
 	scriptrun/scriptrun_stubs.c ui/uitree_if_events.c \
 	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
-	net/login/login_osrs.c net/login/login_lc.c net/pow_sha256.c net/sha256.c \
+	net/login/login_osrs.c net/login/login_os1.c net/login/login_lc.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/wev_deck.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \
