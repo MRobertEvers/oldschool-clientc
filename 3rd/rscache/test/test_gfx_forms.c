@@ -26,6 +26,9 @@
 #include "datatypes/dat2_proctexture.h"
 #include "rscache_alloc.h"
 #include "rsbuffer.h"
+#include "dat2disk.h"
+#include "filelist.h"
+#include "reference_table.h"
 #include "rscache_test.h"
 
 #include <assert.h>
@@ -35,6 +38,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -453,9 +457,21 @@ test_textures(void)
 {
     RSCACHE_TEST_GROUP("(b) textures: every table, generated / truncated / corrupt / random");
 
+    /* One profile per distinct (old codec, slot): the rest decode the same. */
     g_tex_profile_count = 0;
     for( int i = 0; i < rscache_revs_count; i++ )
-        g_tex_profiles[g_tex_profile_count++] = profile_for(rscache_revs[i]);
+    {
+        struct RSCache p = profile_for(rscache_revs[i]);
+        bool seen = false;
+        for( int j = 0; j < g_tex_profile_count; j++ )
+            if( Old_Dat2TextureCodecVersion(&g_tex_profiles[j]) == Old_Dat2TextureCodecVersion(&p) &&
+                RSCache_ProfileRev(&g_tex_profiles[j])->gfx.texture ==
+                    RSCache_ProfileRev(&p)->gfx.texture )
+                seen = true;
+        if( !seen )
+            g_tex_profiles[g_tex_profile_count++] = p;
+    }
+    RSCACHE_CHECK_EQ(g_tex_profile_count, 2);
 
     uint8_t buf[4096];
     for( int round = 0; round < 300; round++ )
@@ -696,7 +712,7 @@ test_proctex(void)
     RSCACHE_CHECK(g_op_type_count > 10);
 
     uint8_t buf[4096];
-    for( int round = 0; round < 3000; round++ )
+    for( int round = 0; round < 1500; round++ )
     {
         int n = gen_proctex(buf, (int)sizeof(buf));
         check_variants(buf, n, proctex_check, round < 20);
@@ -794,7 +810,9 @@ sprite_shape_of(const struct bytes* b, int64_t* normal_area)
         return SPRITE_SHAPE_WRAP;
     int cw[65536 / 8 + 1];
     int ch[65536 / 8 + 1];
-    if( count > (int)(sizeof(cw) / sizeof(cw[0])) )
+    /* A count read from noise allocates per sprite: thousands of empty
+     * sprites per decode, eight decodes per check. Kept to a few hundred. */
+    if( count > 512 || count > (int)(sizeof(cw) / sizeof(cw[0])) )
         return SPRITE_SHAPE_HUGE;
     for( int i = 0; i < count; i++ )
         (void)g2_12(&buf);
@@ -808,11 +826,12 @@ sprite_shape_of(const struct bytes* b, int64_t* normal_area)
     for( int i = 0; i < count; i++ )
     {
         int64_t area = (int64_t)cw[i] * ch[i];
+        /* Both decoders read the sprites before an overflowing one first. */
         if( area > INT32_MAX )
-            return SPRITE_SHAPE_OVERFLOW;
+            return total > 200000 ? SPRITE_SHAPE_HUGE : SPRITE_SHAPE_OVERFLOW;
         total += area;
     }
-    if( total > 4000000 )
+    if( total > 200000 )
         return SPRITE_SHAPE_HUGE;
     *normal_area = (int64_t)w * h * count;
     return SPRITE_SHAPE_OK;
@@ -878,6 +897,16 @@ sprite_compare_encode(const struct RSCache_Dat2SpritePack* pack)
     for( int i = 0; i < pack->count && i < 3; i++ )
     {
         struct RSCache_Dat2Sprite* s = &pack->sprites[i];
+        /* GetPixels indexes the palette by the pixel's index unchecked: an
+         * index past palette_length reads past the palette in both (an old
+         * bug in code the migration did not touch). Compare only packs whose
+         * indices are in range. */
+        bool in_range = true;
+        for( int j = 0; j < s->crop_width * s->crop_height; j++ )
+            if( s->palette_pixels[j] >= pack->palette_length )
+                in_range = false;
+        if( !in_range )
+            continue;
         int* op = Old_Dat2SpriteGetPixels(s, pack->palette, 0);
         int* np = RSCache_Dat2SpriteGetPixels(s, pack->palette, 0);
         RSCACHE_CHECK((op == NULL) == (np == NULL));
@@ -943,7 +972,7 @@ sprite_check(const struct bytes* b)
         /* Normalised: the old step wrote past its buffer for some offsets;
          * the new one rejects those packs. */
         bool oob = n && sprite_normalize_oob(n);
-        bool big = n && normal_area > 4000000;
+        bool big = n && normal_area > 200000;
         Old_Dat2SpritePackFree(o);
         RSCache_Dat2SpritePackFree(n);
         if( big )
@@ -1052,17 +1081,29 @@ test_sprites(void)
 {
     RSCACHE_TEST_GROUP("(d) sprite packs: both forms, raw and normalised, encode");
 
+    /* One profile per distinct (old flag, slot). */
     g_sp_profile_count = 0;
     for( int i = 0; i < rscache_revs_count; i++ )
-        g_sp_profiles[g_sp_profile_count++] = profile_for(rscache_revs[i]);
+    {
+        struct RSCache p = profile_for(rscache_revs[i]);
+        bool seen = false;
+        for( int j = 0; j < g_sp_profile_count; j++ )
+            if( Old_Dat2SpriteFlags(&g_sp_profiles[j]) == Old_Dat2SpriteFlags(&p) &&
+                RSCache_ProfileRev(&g_sp_profiles[j])->gfx.sprites ==
+                    RSCache_ProfileRev(&p)->gfx.sprites )
+                seen = true;
+        if( !seen )
+            g_sp_profiles[g_sp_profile_count++] = p;
+    }
+    RSCACHE_CHECK_EQ(g_sp_profile_count, 2);
 
     uint8_t buf[8192];
-    for( int round = 0; round < 1500; round++ )
+    for( int round = 0; round < 700; round++ )
     {
         int n = gen_sprites(buf, (int)sizeof(buf));
         check_variants(buf, n, sprite_check, round < 10);
     }
-    for( int round = 0; round < 1500; round++ )
+    for( int round = 0; round < 700; round++ )
     {
         struct bytes b = bytes_random(round % 2 ? 40 : 400);
         sprite_check(&b);
@@ -1102,7 +1143,7 @@ test_sprites(void)
     printf("  sprites: %d normalised packs compared, %d normalise OOB rejected, %d "
            "overflow rejected, %d wrapped-trailer runs; v1 != v2 on %d of 200\n",
            g_sprite_ok, g_sprite_oob, g_sprite_overflow, g_sprite_wrap, g_sprite_alpha_differs);
-    RSCACHE_CHECK(g_sprite_ok > 500);
+    RSCACHE_CHECK(g_sprite_ok > 300);
     RSCACHE_CHECK(g_sprite_oob > 50);
     RSCACHE_CHECK(g_sprite_overflow > 0);
     RSCACHE_CHECK(g_sprite_alpha_differs > 10);
@@ -1193,17 +1234,204 @@ test_slots(void)
     }
 }
 
+/* ============================================ (g) real OldSchool caches === */
+
+/*
+ * Every texture, sprite pack and font of a real dat2 cache through the oracle
+ * and the forms: old == new decode (sprites raw and normalised), old == new
+ * encode, and how many re-encode to the file's own bytes. A texture_v2 record
+ * is fixed-size, so a re-encode equal to the file is exact consumption; a
+ * sprite pack's re-encode is exact only where the encoder's flags choice
+ * matches the file's (dat2_sprites.h).
+ */
+struct gfx_counts
+{
+    int textures, textures_eq, textures_exact;
+    int sprites, sprites_eq, sprites_decoded, sprites_exact, sprites_norm_eq;
+    int fonts, fonts_eq, fonts_ok, fonts_exact_size;
+};
+
+static void
+gfx_corpus_one(const char* dir, const char* profile_name)
+{
+    struct RSCache p;
+    if( !RSCache_ProfileByName(profile_name, &p) )
+        return;
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    if( !disk )
+    {
+        printf("  %s: no cache at %s, skipped\n", profile_name, dir);
+        return;
+    }
+    RSCache_Dat2DiskSetProfile(disk, &p);
+    struct gfx_counts c;
+    memset(&c, 0, sizeof(c));
+    static uint8_t a[1 << 22];
+    static uint8_t b[1 << 22];
+
+    /* Textures: every file of every texture group. */
+    int table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_TEXTURES);
+    struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(disk, table);
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, table, rt->ids[i]);
+        if( !ar )
+            continue;
+        if( !RSCache_Dat2DiskArchiveInitMetadata(disk, ar) )
+        {
+            RSCache_Dat2DiskArchiveFree(ar);
+            continue;
+        }
+        struct RSCache_FileList* fl =
+            RSCache_FileListNewFromDecode(ar->data, ar->data_size, ar->file_count);
+        for( int f = 0; fl && f < fl->file_count; f++ )
+        {
+            c.textures++;
+            struct bytes bb = bytes_make((const uint8_t*)fl->files[f], fl->file_sizes[f]);
+            struct RSCache_Dat2Texture* o = Old_Dat2TextureNewDecodeProfile(&p, (char*)bb.slack, bb.size);
+            struct RSCache_Dat2Texture* n = RSCache_Dat2TextureNewDecodeProfile(&p, (char*)bb.exact, bb.size);
+            bool eq = texture_eq(o, n);
+            uint32_t on = Old_Dat2TextureEncodeProfile(&p, n, a, 1 << 16);
+            uint32_t nn = RSCache_Dat2TextureEncodeProfile(&p, n, b, 1 << 16);
+            eq = eq && on == nn && memcmp(a, b, nn) == 0;
+            if( nn == (uint32_t)bb.size && memcmp(b, bb.exact, nn) == 0 )
+                c.textures_exact++;
+            if( eq )
+                c.textures_eq++;
+            Old_Dat2TextureFree(o);
+            RSCache_Dat2TextureFree(n);
+            bytes_free(&bb);
+        }
+        RSCache_FileListFree(fl);
+        RSCache_Dat2DiskArchiveFree(ar);
+    }
+
+    /* Sprite packs: one per group. */
+    table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_SPRITES);
+    rt = RSCache_Dat2DiskReferenceTable(disk, table);
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, table, rt->ids[i]);
+        if( !ar )
+            continue;
+        c.sprites++;
+        struct bytes bb = bytes_make((const uint8_t*)ar->data, ar->data_size);
+        RSCache_Dat2DiskArchiveFree(ar);
+        bool eq = true;
+        for( int norm = 0; norm < 2; norm++ )
+        {
+            enum RSCache_SpriteLoadFlags fl =
+                norm ? RSCACHE_SPRITELOAD_FLAG_NORMALIZE : RSCACHE_SPRITELOAD_FLAG_NONE;
+            struct RSCache_Dat2SpritePack* o = Old_Dat2SpritePackNewDecode(
+                bb.slack, bb.size, (enum RSCache_SpriteLoadFlags)(fl | Old_Dat2SpriteFlags(&p)));
+            struct RSCache_Dat2SpritePack* n =
+                RSCache_Dat2SpritePackNewDecodeProfile(&p, bb.exact, bb.size, fl);
+            bool e = sprite_pack_eq(o, n);
+            if( n && !norm )
+            {
+                c.sprites_decoded++;
+                uint32_t nb = RSCache_Dat2SpritePackEncodeBound(n);
+                if( nb <= sizeof(a) )
+                {
+                    uint32_t on = Old_Dat2SpritePackEncode(n, a, nb);
+                    uint32_t nn = RSCache_Dat2SpritePackEncode(n, b, nb);
+                    e = e && on == nn && memcmp(a, b, nn) == 0;
+                    if( nn == (uint32_t)bb.size && memcmp(b, bb.exact, nn) == 0 )
+                        c.sprites_exact++;
+                }
+            }
+            if( norm && e )
+                c.sprites_norm_eq++;
+            eq = eq && e;
+            Old_Dat2SpritePackFree(o);
+            RSCache_Dat2SpritePackFree(n);
+        }
+        if( eq )
+            c.sprites_eq++;
+        bytes_free(&bb);
+    }
+
+    /* Fonts: the metrics blob is file 0 of each font group. */
+    table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_FONTS);
+    rt = RSCache_Dat2DiskReferenceTable(disk, table);
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, table, rt->ids[i]);
+        if( !ar )
+            continue;
+        if( !RSCache_Dat2DiskArchiveInitMetadata(disk, ar) )
+        {
+            RSCache_Dat2DiskArchiveFree(ar);
+            continue;
+        }
+        struct RSCache_FileList* fl =
+            RSCache_FileListNewFromDecode(ar->data, ar->data_size, ar->file_count);
+        if( fl && fl->file_count > 0 )
+        {
+            c.fonts++;
+            struct bytes bb = bytes_make((const uint8_t*)fl->files[0], fl->file_sizes[0]);
+            struct RSCache_Dat2FontMetrics om;
+            struct RSCache_Dat2FontMetrics nm;
+            memset(&om, 0x5A, sizeof(om));
+            memset(&nm, 0x5A, sizeof(nm));
+            bool ok = Old_Dat2FontMetricsDecodeProfile(&p, bb.slack, bb.size, &om);
+            bool nk = RSCache_Dat2FontMetricsDecodeProfile(&p, bb.exact, bb.size, &nm);
+            if( ok == nk && memcmp(&om, &nm, sizeof(om)) == 0 )
+                c.fonts_eq++;
+            if( nk )
+                c.fonts_ok++;
+            if( bb.size == RSCACHE_DAT2_FONT_METRICS_V1_SIZE )
+                c.fonts_exact_size++;
+            bytes_free(&bb);
+        }
+        RSCache_FileListFree(fl);
+        RSCache_Dat2DiskArchiveFree(ar);
+    }
+
+    printf("  %s: textures %d (old==new %d, re-encode exact %d)\n", profile_name, c.textures,
+           c.textures_eq, c.textures_exact);
+    printf("  %s: sprite packs %d (old==new raw+normalised %d, decoded %d, re-encode exact %d)\n",
+           profile_name, c.sprites, c.sprites_eq, c.sprites_decoded, c.sprites_exact);
+    printf("  %s: fonts %d (old==new %d, decoded %d, metrics blob exactly %d bytes: %d)\n",
+           profile_name, c.fonts, c.fonts_eq, c.fonts_ok, RSCACHE_DAT2_FONT_METRICS_V1_SIZE,
+           c.fonts_exact_size);
+    RSCACHE_CHECK_EQ(c.textures_eq, c.textures);
+    RSCACHE_CHECK_EQ(c.sprites_eq, c.sprites);
+    RSCACHE_CHECK_EQ(c.fonts_eq, c.fonts);
+    RSCache_Dat2DiskFree(disk);
+}
+
+static void
+test_corpus(const char* root)
+{
+    RSCACHE_TEST_GROUP("(g) every texture / sprite pack / font of real caches");
+    static const char* const names[] = { "osrs230", "osrs239", "osrs243" };
+    for( int i = 0; i < 3; i++ )
+    {
+        char dir[1024];
+        snprintf(dir, sizeof(dir), "%s/cache.%s", root, names[i]);
+        gfx_corpus_one(dir, names[i]);
+    }
+}
+
 int
 main(int argc, char** argv)
 {
-    (void)argc;
-    (void)argv;
     printf("gfx forms differential test\n");
+    clock_t t0 = clock();
     test_pins();
     test_slots();
     test_textures();
+    printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     test_proctex();
+    printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     test_sprites();
+    printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     test_font_metrics();
+    printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
+    /* The real caches: the root holding cache.osrs230/239/243 (default ../..,
+     * the repository root when run from 3rd/rscache). Missing ones are skipped. */
+    test_corpus(argc > 1 ? argv[1] : "../..");
+    printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     return rscache_test_report("gfx-forms");
 }

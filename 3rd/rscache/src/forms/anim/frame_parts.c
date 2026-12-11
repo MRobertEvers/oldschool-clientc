@@ -289,11 +289,11 @@ frame_encode(
 
         int flags = def->bone_flags[bone];
         if( flags & 1 )
-            psmart1or2s(&buffer, def->translator_arg_x[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_x[i] * (1 << shift));
         if( flags & 2 )
-            psmart1or2s(&buffer, def->translator_arg_y[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_y[i] * (1 << shift));
         if( flags & 4 )
-            psmart1or2s(&buffer, def->translator_arg_z[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_z[i] * (1 << shift));
     }
 
     return buffer.position;

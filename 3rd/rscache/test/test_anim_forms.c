@@ -41,6 +41,10 @@
 #include "rscache_alloc.h"
 #include "rsbuffer.h"
 #include "dat2disk.h"
+#include "filelist.h"
+#include "reference_table.h"
+#include "datatypes/dat2_animaya.h"
+#include "datatypes/dat2_skeletalbase.h"
 #include "rscache_test.h"
 
 #include <assert.h>
@@ -1012,15 +1016,253 @@ test_profiles(void)
     }
 }
 
+/* ============================================ (e) real OldSchool caches === */
+
+/*
+ * Every frame, framemap, animaya and skeletal base of a real dat2 cache,
+ * through the oracle and the forms. Frames and framemaps: old == new decode
+ * and encode, and the new encode is the file's bytes (exact consumption: a
+ * frame decode only succeeds when its value stream ends at the file's end, a
+ * framemap keeps every byte past its groups as its tail). Animaya and skeletal
+ * bases have one layout and were not changed (src/datatypes/dat2_animaya.c,
+ * dat2_skeletalbase.c are as at 290fbfdb): they are decoded and counted.
+ */
+struct corpus_counts
+{
+    int framemaps, framemaps_eq, framemaps_exact;
+    int frames, frames_eq, frames_exact, frames_null, frames_no_map;
+    int animayas, animayas_ok;
+    int skeletal, skeletal_ok;
+};
+
+static struct RSCache_Dat2Framemap*
+corpus_framemap(struct RSCache_Dat2Disk* disk, const struct RSCache* p, int skel_table, int id,
+                struct RSCache_Dat2Framemap** cache, int cache_len)
+{
+    if( id < 0 || id >= cache_len )
+        return NULL;
+    if( cache[id] )
+        return cache[id];
+    struct RSCache_Dat2DiskArchive* a = RSCache_Dat2DiskArchiveNewLoad(disk, skel_table, id);
+    if( !a )
+        return NULL;
+    cache[id] = RSCache_Dat2FramemapNewDecodeProfile(p, id, a->data, a->data_size);
+    RSCache_Dat2DiskArchiveFree(a);
+    return cache[id];
+}
+
+static void
+corpus_one(const char* dir, const char* profile_name)
+{
+    struct RSCache p;
+    if( !RSCache_ProfileByName(profile_name, &p) )
+    {
+        printf("  %s: no profile\n", profile_name);
+        return;
+    }
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    if( !disk )
+    {
+        printf("  %s: no cache at %s, skipped\n", profile_name, dir);
+        return;
+    }
+    RSCache_Dat2DiskSetProfile(disk, &p);
+    struct RSCache po = anim_oracle_pins(p);
+    struct corpus_counts c;
+    memset(&c, 0, sizeof(c));
+
+    int skel_table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_SKELETONS);
+    int anim_table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_ANIMATIONS);
+    int maya_table = RSCache_Dat2DiskTableId(disk, RSCACHE_DAT2_TABLE_ANIMAYAS);
+    enum { FM_CACHE = 1 << 16 };
+    struct RSCache_Dat2Framemap** fms = calloc(FM_CACHE, sizeof(*fms));
+    assert(fms);
+    static uint8_t a[1 << 20];
+    static uint8_t b[1 << 20];
+
+    /* Framemaps (and the skeletal bases in their tails). */
+    struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(disk, skel_table);
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        int id = rt->ids[i];
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, skel_table, id);
+        if( !ar )
+            continue;
+        c.framemaps++;
+        struct RSCache_Dat2Framemap* o =
+            Old_Dat2FramemapNewDecodeProfile(&po, id, ar->data, ar->data_size);
+        struct RSCache_Dat2Framemap* n =
+            RSCache_Dat2FramemapNewDecodeProfile(&p, id, ar->data, ar->data_size);
+        bool eq = framemap_eq(o, n);
+        uint32_t ob = Old_Dat2FramemapEncodeBound(o);
+        uint32_t nb = RSCache_Dat2FramemapEncodeBound(n);
+        if( eq && ob == nb && nb <= sizeof(a) )
+        {
+            uint32_t on = Old_Dat2FramemapEncodeCodec(o, Old_Dat2FramemapCodecVersion(&po), a, ob);
+            uint32_t nn = RSCache_Dat2FramemapEncodeProfile(&p, n, b, nb);
+            eq = on == nn && memcmp(a, b, nn) == 0;
+            if( nn == (uint32_t)ar->data_size && memcmp(b, ar->data, nn) == 0 )
+                c.framemaps_exact++;
+        }
+        else
+            eq = false;
+        if( eq )
+            c.framemaps_eq++;
+        if( n->tail_size > 0 )
+        {
+            c.skeletal++;
+            struct RSCache_Dat2SkeletalBase* sb = RSCache_Dat2SkeletalBaseNewFromFramemap(n);
+            if( sb )
+                c.skeletal_ok++;
+            RSCache_Dat2SkeletalBaseFree(sb);
+        }
+        Old_Dat2FramemapFree(o);
+        if( id >= 0 && id < FM_CACHE && !fms[id] )
+            fms[id] = n;
+        else
+            RSCache_Dat2FramemapFree(n);
+        RSCache_Dat2DiskArchiveFree(ar);
+    }
+
+    /* Frames. */
+    rt = RSCache_Dat2DiskReferenceTable(disk, anim_table);
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        int arch = rt->ids[i];
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, anim_table, arch);
+        if( !ar )
+            continue;
+        if( !RSCache_Dat2DiskArchiveInitMetadata(disk, ar) )
+        {
+            RSCache_Dat2DiskArchiveFree(ar);
+            continue;
+        }
+        struct RSCache_FileList* fl =
+            RSCache_FileListNewFromDecode(ar->data, ar->data_size, ar->file_count);
+        for( int f = 0; fl && f < fl->file_count; f++ )
+        {
+            if( fl->file_sizes[f] <= 0 )
+                continue;
+            c.frames++;
+            char* data = fl->files[f];
+            int size = fl->file_sizes[f];
+            int ofm = Old_Dat2FrameFramemapIdFromFileProfile(&po, data, size);
+            int nfm = RSCache_Dat2FrameFramemapIdFromFileProfile(&p, data, size);
+            struct RSCache_Dat2Framemap* fm =
+                ofm == nfm ? corpus_framemap(disk, &p, skel_table, nfm, fms, FM_CACHE) : NULL;
+            if( !fm )
+            {
+                c.frames_no_map++;
+                continue;
+            }
+            struct bytes bb = bytes_make((const uint8_t*)data, size);
+            int fi = RSCache_ProfileRev(&p)->anim.frame == &RSCACHE_FRAME_V2;
+            if( frame_header_aborts(&bb, fi, fm) )
+            {
+                /* Not reachable with the id read from this file. */
+                bytes_free(&bb);
+                continue;
+            }
+            struct RSCache_Dat2Frame* o =
+                Old_Dat2FrameNewDecodeProfile(&po, f, fm, (char*)bb.slack, size);
+            struct RSCache_Dat2Frame* n =
+                RSCache_Dat2FrameNewDecodeProfile(&p, f, fm, (char*)bb.exact, size);
+            bool eq = frame_eq(o, n);
+            if( n )
+            {
+                uint32_t nb = RSCache_Dat2FrameEncodeBoundProfile(&p, n);
+                if( nb <= sizeof(a) && !frame_encode_aborts(n, fi, fm) )
+                {
+                    uint32_t on = Old_Dat2FrameEncodeCodec(
+                        n, Old_Dat2FrameCodecVersion(&po), fm, a, nb);
+                    uint32_t nn = RSCache_Dat2FrameEncodeProfile(&p, n, fm, b, nb);
+                    eq = eq && on == nn && memcmp(a, b, nn) == 0;
+                    if( nn == (uint32_t)size && memcmp(b, data, nn) == 0 )
+                        c.frames_exact++;
+                }
+            }
+            else
+                c.frames_null++;
+            if( eq )
+                c.frames_eq++;
+            Old_Dat2FrameFree(o);
+            RSCache_Dat2FrameFree(n);
+            bytes_free(&bb);
+        }
+        RSCache_FileListFree(fl);
+        RSCache_Dat2DiskArchiveFree(ar);
+    }
+
+    /* Animaya. */
+    rt = maya_table >= 0 ? RSCache_Dat2DiskReferenceTable(disk, maya_table) : NULL;
+    for( int i = 0; rt && i < rt->id_count; i++ )
+    {
+        int arch = rt->ids[i];
+        struct RSCache_Dat2DiskArchive* ar = RSCache_Dat2DiskArchiveNewLoad(disk, maya_table, arch);
+        if( !ar )
+            continue;
+        if( !RSCache_Dat2DiskArchiveInitMetadata(disk, ar) )
+        {
+            RSCache_Dat2DiskArchiveFree(ar);
+            continue;
+        }
+        struct RSCache_FileList* fl =
+            RSCache_FileListNewFromDecode(ar->data, ar->data_size, ar->file_count);
+        for( int f = 0; fl && f < fl->file_count; f++ )
+        {
+            if( fl->file_sizes[f] <= 0 )
+                continue;
+            c.animayas++;
+            int fid = ar->file_ids ? ar->file_ids[f] : f;
+            struct RSCache_Dat2AnimMaya* m =
+                RSCache_Dat2AnimMayaNewDecode((arch << 16) | fid, fl->files[f], fl->file_sizes[f]);
+            if( m )
+                c.animayas_ok++;
+            RSCache_Dat2AnimMayaFree(m);
+        }
+        RSCache_FileListFree(fl);
+        RSCache_Dat2DiskArchiveFree(ar);
+    }
+
+    printf("  %s: framemaps %d (old==new %d, re-encode exact %d); skeletal tails %d (decoded "
+           "%d)\n",
+           profile_name, c.framemaps, c.framemaps_eq, c.framemaps_exact, c.skeletal, c.skeletal_ok);
+    printf("  %s: frames %d (old==new %d, decoded %d, re-encode exact %d, no framemap %d); "
+           "animaya %d (decoded %d)\n",
+           profile_name, c.frames, c.frames_eq, c.frames - c.frames_null - c.frames_no_map,
+           c.frames_exact, c.frames_no_map, c.animayas, c.animayas_ok);
+    RSCACHE_CHECK_EQ(c.framemaps_eq, c.framemaps);
+    RSCACHE_CHECK_EQ(c.frames_eq, c.frames - c.frames_no_map);
+
+    for( int i = 0; i < FM_CACHE; i++ )
+        RSCache_Dat2FramemapFree(fms[i]);
+    free(fms);
+    RSCache_Dat2DiskFree(disk);
+}
+
+static void
+test_corpus(const char* root)
+{
+    RSCACHE_TEST_GROUP("(e) every frame / framemap / animaya / skeletal base of real caches");
+    static const char* const names[] = { "osrs230", "osrs239", "osrs243" };
+    for( int i = 0; i < 3; i++ )
+    {
+        char dir[1024];
+        snprintf(dir, sizeof(dir), "%s/cache.%s", root, names[i]);
+        corpus_one(dir, names[i]);
+    }
+}
+
 int
 main(int argc, char** argv)
 {
-    (void)argc;
-    (void)argv;
     printf("anim forms differential test\n");
     test_pins();
     test_framemaps();
     test_frames();
     test_profiles();
+    /* The real caches: the root holding cache.osrs230/239/243 (default ../..,
+     * the repository root when run from 3rd/rscache). Missing ones are skipped. */
+    test_corpus(argc > 1 ? argv[1] : "../..");
     return rscache_test_report("anim-forms");
 }

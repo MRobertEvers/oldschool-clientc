@@ -462,12 +462,12 @@ proctex_decode_field(
         }
         if( field == 1 )
         {
-            op->u.hsl.delta_saturation = ((int)(int8_t)g1s(buffer) << 12) / 100;
+            op->u.hsl.delta_saturation = ((int)(int8_t)g1s(buffer) * 4096) / 100;
             return true;
         }
         if( field == 2 )
         {
-            op->u.hsl.delta_light = ((int)(int8_t)g1s(buffer) << 12) / 100;
+            op->u.hsl.delta_light = ((int)(int8_t)g1s(buffer) * 4096) / 100;
             return true;
         }
         return false;
