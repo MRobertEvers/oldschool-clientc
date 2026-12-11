@@ -548,6 +548,46 @@ def split_assets(content, unpack, rev, apply, wrong=None):
     return moved
 
 
+# ---- statements ----------------------------------------------------------------
+
+STATEMENT_SUFFIXES = (".groups", ".encoding", ".long.vars", ".xteas.json")
+
+
+def split_statements(content, unpack, rev, apply):
+    """What `cachepack unpack` states about the revision's cache that no payload
+    says (cp_exact.h, cp_order.h): pack/<rev>/<stem>.groups, 8_sprites.encoding,
+    12_clientscripts.long.vars, 5_maps.xteas.json, and configs/<rev>/all.<type>.order.
+    Copied from the unpack beside the pack revconfig, where an exact build
+    (torirspack build --exact) reads them. Returns (files, files that differ)."""
+    pairs = []
+    src = os.path.join(unpack, "pack", rev)
+    if os.path.isdir(src):
+        for n in sorted(os.listdir(src)):
+            if n.endswith(STATEMENT_SUFFIXES):
+                pairs.append((os.path.join(src, n), os.path.join(content, "pack", rev, n)))
+    src = os.path.join(unpack, "configs", rev)
+    if os.path.isdir(src):
+        for n in sorted(os.listdir(src)):
+            if n.endswith(".order"):
+                pairs.append((os.path.join(src, n), os.path.join(content, "configs", rev, n)))
+    differ = []
+    for a, b in pairs:
+        with open(a, "rb") as f:
+            data = f.read()
+        have = None
+        if os.path.isfile(b):
+            with open(b, "rb") as f:
+                have = f.read()
+        if have == data:
+            continue
+        differ.append(os.path.relpath(b, content))
+        if apply:
+            os.makedirs(os.path.dirname(b), exist_ok=True)
+            with open(b, "wb") as f:
+                f.write(data)
+    return len(pairs), differ
+
+
 # ---- gamevals ------------------------------------------------------------------
 
 def split_gamevals(content, cache, rev, apply):
@@ -721,6 +761,7 @@ def main():
             plan.append((ty, mine, new_all, edits_path, edits, tree_text, old_edits))
 
     moved_assets = []
+    pending_files = 0
     if not args.no_assets and not failed:
         wrong = built_differs(os.path.abspath(args.built), os.path.abspath(args.cache)) \
             if args.built else None
@@ -739,8 +780,16 @@ def main():
             print("        %d/%d %s" % (m[0], m[1], m[2]))
 
     if not args.no_assets and not failed:
+        count, stale = split_statements(content, unpack_dir, args.rev, args.apply)
+        print("  statements  %d file(s) of the cache's tables, encodings and orders "
+              "(pack/%s/, configs/%s/): %d %s%s"
+              % (count, args.rev, args.rev, len(stale),
+                 "written" if args.apply else "differ from the tree's",
+                 (": " + " ".join(stale[:6])) if stale and not args.apply else ""))
+        pending_files = len(stale)
         groups, changed = split_gamevals(content, os.path.abspath(args.cache), args.rev,
                                          args.apply)
+        pending_files += changed
         print("  gamevals    %d group(s) of the cache's index 24 stated as gamevals/%s/<name>.bin"
               " (%d file(s) %s)" % (groups, args.rev, changed,
                                     "written" if args.apply else "would change"))
@@ -753,7 +802,7 @@ def main():
                               "%d record(s) of %d type(s) would move to configs/%s.<type>; "
                               "%d asset group(s) differ"
                               % (total_moved, len(plan), EDITS, len(moved_assets))))
-        return 0 if not plan else 1
+        return 0 if not plan and not pending_files else 1
 
     before = os.path.join(work, "server_before")
     after = os.path.join(work, "server_after")
