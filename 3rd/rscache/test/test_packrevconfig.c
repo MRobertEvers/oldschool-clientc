@@ -1278,7 +1278,7 @@ test_hash_and_stamp(void)
     RSCache_PackRevFree(&b);
 
     RSCACHE_TEST_GROUP("stamp: layout hash, master crc and a caller's tag; text and match");
-    RSCache_PackStampInit(&stamp, a.hash, 0xdeadbeefu, tag, sizeof(tag));
+    RSCache_PackStampInit(&stamp, "pack_revconfig", a.hash, 0xdeadbeefu, tag, sizeof(tag));
     RSCACHE_CHECK(stamp.layout_hash == a.hash);
     RSCACHE_CHECK_EQ(stamp.tag_length, sizeof(tag));
     n = RSCache_PackStampWrite(&stamp, text, sizeof(text));
@@ -1295,14 +1295,14 @@ test_hash_and_stamp(void)
     other.layout_hash ^= 1;
     RSCACHE_CHECK(!RSCache_PackStampMatch(&stamp, &other));
     /* Same hash and crc, a different tag: not the same build. */
-    RSCache_PackStampInit(&other, a.hash, 0xdeadbeefu, tag, sizeof(tag) - 1);
+    RSCache_PackStampInit(&other, "pack_revconfig", a.hash, 0xdeadbeefu, tag, sizeof(tag) - 1);
     RSCACHE_CHECK(!RSCache_PackStampMatch(&stamp, &other));
-    RSCache_PackStampInit(&other, a.hash, 0xdeadbeefu, "widf\0npc\xff", sizeof(tag));
+    RSCache_PackStampInit(&other, "pack_revconfig", a.hash, 0xdeadbeefu, "widf\0npc\xff", sizeof(tag));
     RSCACHE_CHECK(!RSCache_PackStampMatch(&stamp, &other));
     RSCache_PackRevFree(&a);
 
     /* No tag is a tag too. */
-    RSCache_PackStampInit(&other, 1, 2, NULL, 0);
+    RSCache_PackStampInit(&other, "pack_revconfig", 1, 2, NULL, 0);
     n = RSCache_PackStampWrite(&other, text, sizeof(text));
     RSCACHE_CHECK(strstr(text, "layout_hash = 0000000000000001\nmaster_crc = 00000002\ntag =\n") !=
                   NULL);

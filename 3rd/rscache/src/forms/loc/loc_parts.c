@@ -2942,7 +2942,7 @@ loc_params_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc_params_free(&loc->params);
-    RSCache_BufferGparams(buffer, &loc->params);
+    RSCache_BufferGparams(buffer, &loc->params, RSCACHE_PARAM_KEY_U24);
     if( loc->params.keys )
         return true;
     LOCP_UNSTATE(loc, PARAMS);
@@ -2956,7 +2956,7 @@ loc_params_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    pparams(buffer, &LOC_CDEF(record)->params);
+    pparams(buffer, &LOC_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
 }
 
 /* A count byte, 3-byte keys, and kinds the reader tells apart; a decoded

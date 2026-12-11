@@ -293,6 +293,6 @@ RSCache_Dat2ConfigLocEncodeBound(const struct RSCache_Dat2ConfigLoc* loc)
         need += 1u + (uint32_t)loc->raw_ops[i].size;
 
     need += RSCache_EntityOpsBound(&loc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&loc->params);
+    need += 1u + RSCache_BufferParamsBound(&loc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

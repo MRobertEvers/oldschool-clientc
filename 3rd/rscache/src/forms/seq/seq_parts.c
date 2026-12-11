@@ -1255,7 +1255,7 @@ seq_rs2_params_put(
 {
     const struct RSCache_Dat2ConfigSequence* def = SEQ_CDEF(record);
     p1(buffer, row->code);
-    pparams(buffer, &def->rs2_727_params);
+    pparams(buffer, &def->rs2_727_params, RSCACHE_PARAM_KEY_U24);
 }
 
 /* ---- encode checks: refuse what a layout cannot carry (Fix 4) ------------

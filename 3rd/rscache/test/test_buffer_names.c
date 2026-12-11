@@ -414,14 +414,14 @@ test_data_and_params(void)
         uint8_t kinds[2] = { RSCACHE_PARAM_INT, RSCACHE_PARAM_STRING };
         struct RSCache_Params params = { keys, values, kinds, 2, 2 };
         struct RSCache_Buffer b = fresh_out();
-        pparams(&b, &params);
+        pparams(&b, &params, RSCACHE_PARAM_KEY_U24);
         RSCACHE_CHECK_EQ(b.position, sizeof(want));
         RSCACHE_CHECK_BYTES_EQ(g_mem, want, sizeof(want));
-        RSCACHE_CHECK_EQ(RSCache_BufferParamsBound(&params), sizeof(want));
+        RSCACHE_CHECK_EQ(RSCache_BufferParamsBound(&params, RSCACHE_PARAM_KEY_U24), sizeof(want));
 
         struct RSCache_Params got = { 0 };
         struct RSCache_Buffer r = fresh_in(want, (int)sizeof(want));
-        gparams(&r, &got);
+        gparams(&r, &got, RSCACHE_PARAM_KEY_U24);
         RSCACHE_CHECK_EQ(got.count, 2);
         RSCACHE_CHECK_EQ(r.position, sizeof(want));
         if( got.count == 2 )

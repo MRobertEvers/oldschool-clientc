@@ -432,6 +432,6 @@ RSCache_Dat2ConfigNpcEncodeBound(const struct RSCache_Dat2ConfigNpc* npc)
     }
 
     need += RSCache_EntityOpsBound(&npc->entity_ops);
-    need += 1u + RSCache_BufferParamsBound(&npc->params);
+    need += 1u + RSCache_BufferParamsBound(&npc->params, RSCACHE_PARAM_KEY_U24);
     return need;
 }

@@ -419,7 +419,7 @@ test_d2_gparams(void)
     RSCache_BufferInit(&b, cut, sizeof(cut));
     struct RSCache_Params params;
     memset(&params, 0, sizeof(params));
-    RSCache_BufferGparams(&b, &params);
+    RSCache_BufferGparams(&b, &params, RSCACHE_PARAM_KEY_U24);
     RSCACHE_CHECK(b.short_read);
     RSCACHE_CHECK_EQ(params.count, 0);
     params_free(&params);
@@ -428,7 +428,7 @@ test_d2_gparams(void)
     uint8_t whole[] = { 1, 0, 0, 0, 1, 0, 0, 0, 7 };
     RSCache_BufferInit(&b, whole, sizeof(whole));
     memset(&params, 0, sizeof(params));
-    RSCache_BufferGparams(&b, &params);
+    RSCache_BufferGparams(&b, &params, RSCACHE_PARAM_KEY_U24);
     RSCACHE_CHECK(!b.short_read);
     RSCACHE_CHECK_EQ(params.count, 1);
     RSCACHE_CHECK_EQ(b.position, (uint32_t)sizeof(whole));
