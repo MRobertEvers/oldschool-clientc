@@ -2,12 +2,15 @@
 
 #include "builder_shell.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor.h"
+#include "editor/editor_host.h"
 #include "editor/editor_ui.h"
 #include "editor/map_editor_ghost.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
+#include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -3695,6 +3698,132 @@ sp_apply(
     return applied == count;
 }
 
+/* ---- var names through the catalog ---------------------------------------- */
+
+static uint32_t
+var_catalog_kind(int kind)
+{
+    return kind == BUILDER_PREVIEW_VARBIT ? TORIRSMAPED_CATALOG_VARBIT : TORIRSMAPED_CATALOG_VARP;
+}
+
+static int
+var_catalog_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    struct EditorUi* ui = user;
+    struct EditorHost_CatalogRecord record;
+    int id = -1;
+
+    memset(&record, 0, sizeof(record));
+    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), -1, name, &record)
+            == EDITOR_HOST_OK
+        && record.name && strcmp(record.name, name) == 0 )
+        id = record.id;
+    Editor_HostCatalogRecordFree(&record);
+    return id;
+}
+
+static int
+var_catalog_name(
+    void* user,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    struct EditorUi* ui = user;
+    struct EditorHost_CatalogRecord record;
+    int found = 0;
+
+    memset(&record, 0, sizeof(record));
+    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), id, "", &record)
+            == EDITOR_HOST_OK
+        && record.name && record.name[0] && strlen(record.name) < out_size )
+    {
+        snprintf(out, out_size, "%s", record.name);
+        found = 1;
+    }
+    Editor_HostCatalogRecordFree(&record);
+    return found;
+}
+
+static int
+var_none_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    (void)user;
+    (void)kind;
+    (void)name;
+    return -1;
+}
+
+static int
+var_none_name(
+    void* user,
+    int kind,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    (void)user;
+    (void)kind;
+    (void)id;
+    (void)out;
+    (void)out_size;
+    return 0;
+}
+
+void
+Builder_EditorVarNames(
+    struct EditorUi* ui,
+    struct Builder_VarNames* out)
+{
+    assert(ui);
+    assert(out);
+    out->user = ui;
+    if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        out->id = var_catalog_id;
+        out->name = var_catalog_name;
+    }
+    else
+    {
+        out->id = var_none_id;
+        out->name = var_none_name;
+    }
+}
+
+static int
+sp_services_var_id(
+    void* user,
+    int kind,
+    const char* name)
+{
+    const struct Builder_Services* services = user;
+
+    return services->var_id(services->user_data, kind, name);
+}
+
+/** The Shell editor's var tables: its services' when they bind one, else
+ *  the editor's catalog. */
+static void
+sp_var_names(
+    struct EditorUi* ui,
+    struct shell_panel* self,
+    struct Builder_VarNames* out)
+{
+    Builder_EditorVarNames(ui, out);
+    if( self->services.var_id )
+    {
+        out->id = sp_services_var_id;
+        out->user = &self->services;
+    }
+}
+
 static void
 sp_publish_preview(
     struct EditorUi* ui,
@@ -3705,9 +3834,12 @@ sp_publish_preview(
     int32_t values[TORIRSMAPED_STATE_VALUES_MAX];
     int count;
 
-    if( !self->has_shell || !Builder_VarNameId(self->shell.var, &kind, &id) )
+    struct Builder_VarNames names;
+
+    sp_var_names(ui, self, &names);
+    if( !self->has_shell || !Builder_VarNameId(&names, self->shell.var, &kind, &id) )
     {
-        sp_status(ui, self, "the preview needs a varp<id>_ / varb<id>_ var name");
+        sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
         return;
     }
     if( (kind == BUILDER_PREVIEW_VARP) != (self->shell.var_kind == BUILDER_SHELL_VAR_VARP) )
@@ -3902,8 +4034,13 @@ sp_on_state(
         return;
     memcpy(self->preview, vars, sizeof(vars[0]) * (size_t)n);
     self->preview_count = n;
-    if( !self->has_shell || !Builder_VarNameId(self->shell.var, &kind, &id) )
-        return;
+    {
+        struct Builder_VarNames names;
+
+        sp_var_names(ui, self, &names);
+        if( !self->has_shell || !Builder_VarNameId(&names, self->shell.var, &kind, &id) )
+            return;
+    }
     for( int i = 0; i < n; i++ )
     {
         if( vars[i].kind == kind && vars[i].id == id )

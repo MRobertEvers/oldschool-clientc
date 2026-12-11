@@ -69,7 +69,7 @@ static const char k_fixture[] =
     "\n"
     "// a cave nobody maps\r\n"
     "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
-    "scene cooks-kitchen | level 0 | preview varp29=11 varb4153_golem=-2\n"
+    "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
     "scene cooks-kitchen | squares m50_50";
 
 static void
@@ -119,7 +119,7 @@ test_round_trip(void)
         "a hand-written line: segments in any order, spaces trimmed, a lane storage");
     CHECK(Editor_ScenesGet(&file, "cooks-kitchen", &scene) && scene.level == 0 && !scene.above
               && scene.preview_count == 2 && scene.preview[1].value == -2
-              && strcmp(scene.preview[1].var, "varb4153_golem") == 0,
+              && strcmp(scene.preview[1].var, "varbit_golem") == 0,
         "a negative preview value and a var's _name");
     CHECK(!Editor_ScenesGet(&file, "nowhere", &scene), "no such scene");
 
@@ -255,9 +255,11 @@ test_format(void)
     CHECK(!Editor_SceneNameValid("has space") && !Editor_SceneNameValid("#x") && !Editor_SceneNameValid("")
               && Editor_SceneNameValid("instance:tutorial-cave"),
         "names");
-    CHECK(Editor_SceneVarValid("varp29") && Editor_SceneVarValid("varb4153_golem") && !Editor_SceneVarValid("varp")
-              && !Editor_SceneVarValid("varpx") && !Editor_SceneVarValid("foo1"),
-        "preview vars");
+    CHECK(Editor_SceneVarValid("varp29") && Editor_SceneVarValid("varbit_golem")
+              && Editor_SceneVarValid("varp_torirs_bankpin_code") && !Editor_SceneVarValid("varb4153_golem")
+              && !Editor_SceneVarValid("varp") && !Editor_SceneVarValid("varp_") && !Editor_SceneVarValid("varpx")
+              && !Editor_SceneVarValid("foo1"),
+        "preview vars: a full name, or a bare number; never a name with an id in it");
 
     {
         char summary[160];
@@ -358,7 +360,7 @@ test_plans(void)
             "\n"
             "// a cave nobody maps\r\n"
             "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
-            "scene cooks-kitchen | level 0 | preview varp29=11 varb4153_golem=-2\n"
+            "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | squares m50_50";
         check_plan("update the smithy", k_fixture, cmd, n, k_after);
     }
@@ -382,7 +384,7 @@ test_plans(void)
             "// a cave nobody maps\r\n"
             "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
             "scene cooks-kitchen | squares m50_50\n"
-            "scene cooks-kitchen | level 0 | preview varp29=11 varb4153_golem=-2\n"
+            "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | note the range";
         CHECK(n == 4, "a hand-written update: remove, rewrite the first, add two (%d)", n);
         check_plan("update the kitchen", k_fixture, cmd, n, k_after);
@@ -423,7 +425,7 @@ test_plans(void)
             "\n"
             "// a cave nobody maps\r\n"
             "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
-            "scene cooks-kitchen | level 0 | preview varp29=11 varb4153_golem=-2\n"
+            "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | squares m50_50";
         check_plan("delete the smithy", k_fixture, cmd, n, k_after);
     }
@@ -444,7 +446,7 @@ test_plans(void)
     /* A stale command is refused: the line's bytes moved under it. */
     parse(&file, k_fixture);
     n = Editor_ScenePlanDelete(cmd, EDITOR_SCENE_PLAN_MAX, &file, "cooks-kitchen");
-    parse(&file, "scene cooks-kitchen | level 1 | preview varp29=11 varb4153_golem=-2\nscene cooks-kitchen | squares m50_50");
+    parse(&file, "scene cooks-kitchen | level 1 | preview varp29=11 varbit_golem=-2\nscene cooks-kitchen | squares m50_50");
     CHECK(n == 2 && !Editor_ScenesApply(&file, &cmd[0], 0), "a remove whose line changed is refused");
     /* And a set whose segment another line holds. */
     {
