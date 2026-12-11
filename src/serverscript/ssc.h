@@ -765,6 +765,16 @@ SSC_SetWeakSource(
     struct SSC_Compiler* compiler,
     int weak);
 
+/** What the scripts compiled next record as their source path
+ *  (SSVM_Script.source_path) in place of the path they are read from; "" for
+ *  the path read. The pack build (SSC_BuildPack) gives each file its path
+ *  relative to the content root, so the blobs are the same bytes in every
+ *  checkout; a file outside the root keeps its absolute path. */
+void
+SSC_SetSourceSpelling(
+    struct SSC_Compiler* compiler,
+    const char* spelled);
+
 /** Bare names compiled where nothing said which namespace was meant, each one
  *  already printed by `report_ambiguous_name`. A count on the summary line is
  *  what makes the number a thing that can go up. */

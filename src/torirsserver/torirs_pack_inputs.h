@@ -11,7 +11,7 @@
  *
  * The text, one line each, ending `\n`:
  *
- *   torirs-server-cache-inputs 1
+ *   torirs-server-cache-inputs 2
  *   lanes <lane>... | -         the lanes the build composed ([sources] lanes)
  *   spawns <dir> | -            [sources] spawns, relative to the content root
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
@@ -20,7 +20,7 @@
  *   walk <dir>...               optional (TorirsPackInputs_SetWalk): the
  *                               directories walked in place of the tree's
  *                               server-pack inputs, relative to the content root
- *   input <size> <mtime_ns> <hash> <path>
+ *   input <size> <hash> <path>
  *
  * `input` lines are sorted by path, each path once. <path> is relative to the
  * content root the build read, or absolute (it starts with `/`, or a drive
@@ -63,7 +63,40 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define TORIRS_PACK_INPUTS_HEADER "torirs-server-cache-inputs 1"
+/* Version 2 carries no mtime and no absolute path: two builds of one commit,
+ * in two checkouts at two times, write the same bytes, so the server cache's
+ * master index CRC is the content's and not the build's. Version 1
+ * (`input <size> <mtime_ns> <hash> <path>`, written before) is still read. */
+#define TORIRS_PACK_INPUTS_HEADER "torirs-server-cache-inputs 2"
+#define TORIRS_PACK_INPUTS_HEADER_V1 "torirs-server-cache-inputs 1"
+
+/*
+ * The mtimes, beside the cache and outside its indexed groups: the file
+ * `inputs.stat` in the server cache's directory, written by the build that
+ * wrote the cache. A hint only. An input whose size and mtime match its line
+ * here is not read at boot; any other is hashed, and only its bytes say
+ * whether it changed. Absent or stale, every input it does not vouch for is
+ * hashed, and the boot line says how many.
+ *
+ *   torirs-server-cache-stat 1
+ *   stat <size> <mtime_ns> <path>      sorted by path, each path once
+ */
+#define TORIRS_PACK_INPUTS_STAT_HEADER "torirs-server-cache-stat 1"
+#define TORIRS_PACK_INPUTS_STAT_FILE "inputs.stat"
+
+/*
+ * The copy of sscompile's pack.manifest the server cache stores (the `inputs`
+ * group's file 1): what the boot check reads of it and nothing that varies
+ * from build to build. Kept: `lanes`, `root`, `exclude`, `output`, and every
+ * `input` and `unit` as `<kind> <size> <hash> <path>`. Dropped: `config` (the
+ * compiler's build key: it moves with every compiler commit, even one whose
+ * output is byte for byte the same), `generation` (a count of this checkout's
+ * compiles), the mtimes (to inputs.stat) and the revisions (`unit` and
+ * `script` revs count the checkout's edits). The check never read `config` or
+ * a revision; a changed compiler that changes the scripts changes their
+ * bytes, which the scripts group and `output` lines carry.
+ */
+#define TORIRS_SCRIPT_PACK_STORED_HEADER "torirs-script-pack-stored 1"
 #define TORIRS_PACK_INPUTS_LANES_MAX 16
 
 /* ---- writing (torirspack) ------------------------------------------------- */
@@ -146,11 +179,74 @@ int
 TorirsPackInputs_IsCacheInput(const char* path);
 
 /** The manifest's text (malloc'd, `*out_length` bytes, no terminator counted;
- *  it is also 0-terminated). */
+ *  it is also 0-terminated). NULL, having said which, when an input is
+ *  outside the content root and no `root` (TorirsPackInputs_SetRoot) reaches
+ *  it: an absolute path would make the cache depend on where it was built,
+ *  and a cache another machine checks would name a file it cannot have. */
 char*
 TorirsPackInputs_Text(
     struct TorirsPackInputs* inputs,
     size_t* out_length);
+
+/** inputs.stat's text (malloc'd, 0-terminated): every input's size and mtime
+ *  as the build saw them, and those of every `input` and `unit` line of
+ *  `script_manifest` (sscompile's pack.manifest, `script_size` bytes; size 0
+ *  for none). After TorirsPackInputs_Text. */
+char*
+TorirsPackInputs_StatText(
+    struct TorirsPackInputs* inputs,
+    const char* script_manifest,
+    size_t script_size,
+    size_t* out_length);
+
+/** sscompile's pack.manifest (`size` bytes) as the cache stores it
+ *  (TORIRS_SCRIPT_PACK_STORED_HEADER; malloc'd, 0-terminated). NULL when
+ *  `text` is not a script pack manifest. */
+char*
+TorirsPackInputs_ScriptManifestStored(
+    const char* text,
+    size_t size,
+    size_t* out_length);
+
+/* ---- the mtime hints (inputs.stat) ------------------------------------------ */
+
+struct TorirsPackInputsStatEntry;
+
+/** inputs.stat as read, and what the check did with it. */
+struct TorirsPackInputsStat
+{
+    /* 1 when the file was there and read; 0 when absent or not a stat file
+     * (`why` says which). */
+    int present;
+    char why[160];
+    struct TorirsPackInputsStatEntry* entries;
+    int count;
+    int32_t* slots;
+    uint32_t slot_mask;
+    /* Filled by the checks: inputs looked at, inputs whose bytes were read
+     * (no hint, or the hint no longer held), and how many bytes. */
+    int checked;
+    int hashed;
+    long long hashed_bytes;
+};
+
+/** Reads `<server cache dir>/inputs.stat` into `stat`. Absent is not an
+ *  error: `stat->present` is 0 and every input will be hashed. */
+void
+TorirsPackInputsStat_Load(
+    struct TorirsPackInputsStat* stat,
+    const char* cache_dir);
+
+/** 1 and `*out_mtime` when the stat file vouches for `path` at `size`. */
+int
+TorirsPackInputsStat_Hint(
+    const struct TorirsPackInputsStat* stat,
+    const char* path,
+    long long size,
+    long long* out_mtime);
+
+void
+TorirsPackInputsStat_Free(struct TorirsPackInputsStat* stat);
 
 /* ---- checking (the server) ------------------------------------------------ */
 
@@ -172,6 +268,7 @@ TorirsPackInputs_Check(
     const char* text,
     size_t length,
     const char* content_dir,
+    struct TorirsPackInputsStat* hints,
     TorirsPackInputsReport report,
     void* user,
     char* why,

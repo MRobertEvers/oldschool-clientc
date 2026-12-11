@@ -175,8 +175,11 @@ verb_hello(struct AgentCtx* ctx)
     AgentJsonW_KInt(w, "w", width);
     AgentJsonW_KInt(w, "h", height);
     AgentJsonW_ObjEnd(w);
-    AgentJsonW_KDbl(
-        w, "chrome_scale", (double)ToriRSChrome_ScaleQ(&ctx->app->dev_overlay->ui) / 4.0);
+    /* A revision with `[memory] debug=0` draws no chrome (app->dev_overlay is
+     * NULL): it has no scale to report. */
+    if( ctx->app->dev_overlay )
+        AgentJsonW_KDbl(
+            w, "chrome_scale", (double)ToriRSChrome_ScaleQ(&ctx->app->dev_overlay->ui) / 4.0);
     AgentJsonW_Key(w, "verbs");
     AgentJsonW_ArrBegin(w);
     for( int i = 0;; i++ )
@@ -284,7 +287,7 @@ agent_busy_with(
 {
     struct App* app = ctx->app;
     struct EditorUi* eui = Agent_EditorUi(ctx);
-    struct ToriRSChrome const* chrome = &app->dev_overlay->ui;
+    struct ToriRSChrome const* chrome = app->dev_overlay ? &app->dev_overlay->ui : NULL;
 
     if( !RS_ClientPhase_Ready(&app->phase) )
         return "the client is still booting";
@@ -300,9 +303,9 @@ agent_busy_with(
         return "a Check of the scripts is in flight";
     if( eui && agent_index_reading(ctx, eui, op) )
         return op->text;
-    if( chrome->dirty )
+    if( chrome && chrome->dirty )
         return "the chrome is waiting on its layout";
-    for( int i = 0; i < chrome->panel_count; i++ )
+    for( int i = 0; chrome && i < chrome->panel_count; i++ )
         if( chrome->panels[i].visible && chrome->panels[i].dirty )
             return "a chrome panel is waiting on its layout";
     return NULL;
@@ -794,7 +797,7 @@ type_finish(
     AgentJsonW_KInt(w, "characters", op->ints[0]);
     /* The field that had the keyboard: an agent that typed at nothing reads
      * -1 here instead of a screenshot. */
-    AgentJsonW_KInt(w, "focus", ctx->app->dev_overlay->ui.focus);
+    AgentJsonW_KInt(w, "focus", ctx->app->dev_overlay ? ctx->app->dev_overlay->ui.focus : -1);
     Agent_ReplyEnd(ctx);
 }
 
@@ -1520,8 +1523,10 @@ agent_panel_matches(
 {
     struct EditorUi* eui = Agent_EditorUi(ctx);
     const char* title = agent_panel_title(ctx, panel);
-    const char* module = agent_panel_module(eui, panel);
-    const struct EditorUiGroup* group = agent_panel_group(eui, panel);
+    /* A play client's chrome panels have no module or group: only an editor
+     * registers them (agent_panel_module/_group assert one). */
+    const char* module = eui ? agent_panel_module(eui, panel) : NULL;
+    const struct EditorUiGroup* group = eui ? agent_panel_group(eui, panel) : NULL;
 
     if( agent_text_equal(title, filter) )
         return 1;
@@ -2124,14 +2129,22 @@ agent_ui_write_dropdown(
 static enum AgentVerbResult
 verb_ui(struct AgentCtx* ctx)
 {
-    struct ToriRSChrome const* chrome = &ctx->app->dev_overlay->ui;
-    struct EditorUi* eui = Agent_EditorUi(ctx);
+    struct ToriRSChrome const* chrome;
+    struct EditorUi* eui;
     struct AgentUiFilter filter;
     struct AgentJsonWriter* out;
     int surface_w;
     int surface_h;
     int matched = 0;
 
+    /* `ui` lists the editor's panels. A play client has none of them (it
+     * crashed here reading their module names, 2026-12-11): it refuses as
+     * `camera` does, and `game` is what reads a play client. */
+    eui = Agent_NeedEditor(ctx);
+    if( !eui )
+        return AGENT_VERB_DONE;
+    assert(ctx->app->dev_overlay);
+    chrome = &ctx->app->dev_overlay->ui;
     memset(&filter, 0, sizeof(filter));
     if( Agent_ArgString(ctx, "panel", &filter.panel) < 0 || Agent_ArgString(ctx, "text", &filter.text) < 0
         || Agent_ArgBool(ctx, "visible_only", &filter.visible_only) < 0 )
@@ -3290,6 +3303,18 @@ agent_target_store(
     }
 }
 
+/* ui_click and ui_set press the client's chrome; a revision with `[memory]
+ * debug=0` draws none (app->dev_overlay is NULL). 1, or 0 having refused. */
+static int
+agent_need_chrome(struct AgentCtx* ctx)
+{
+    if( ctx->app->dev_overlay )
+        return 1;
+    Agent_ReplyError(ctx, "this client draws no chrome (its revision says [memory] debug=0): there is nothing "
+                          "for ui_click or ui_set to press; use mouse and key");
+    return 0;
+}
+
 static enum AgentVerbResult
 verb_ui_click(struct AgentCtx* ctx)
 {
@@ -3299,6 +3324,8 @@ verb_ui_click(struct AgentCtx* ctx)
     int button = TORIRSM_LEFT;
     int twice = 0;
 
+    if( !agent_need_chrome(ctx) )
+        return AGENT_VERB_DONE;
     if( Agent_ArgButton(ctx, &button) < 0 || Agent_ArgMods(ctx, &mods) < 0 || Agent_ArgBool(ctx, "double", &twice) < 0 )
         return AGENT_VERB_DONE;
     if( !agent_request_target(ctx, 0, &target) )
@@ -3369,6 +3396,8 @@ verb_ui_set(struct AgentCtx* ctx)
     unsigned bad = 0;
     int enter = 1;
 
+    if( !agent_need_chrome(ctx) )
+        return AGENT_VERB_DONE;
     if( !Agent_NeedString(ctx, "text", &text) || Agent_ArgBool(ctx, "enter", &enter) < 0 )
         return AGENT_VERB_DONE;
     if( strlen(text) >= TORIRS_CHROME_INPUT_MAX )

@@ -27,6 +27,7 @@
 #include "torirs_server.h"
 #include "net/torirs_control.h"
 #include "torirs_server_content.h"
+#include "torirs_server_boot.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
 #include "torirs_server_scene.h"
@@ -1195,6 +1196,49 @@ has_prefix(
     return n > 0 && strncmp(s, prefix, n) == 0;
 }
 
+/*
+ * A script's source path, absolute. The pack build records it relative to the
+ * content root (SSC_SetSourceSpelling: so two checkouts compile the same
+ * bytes), which is joined here to this server's content directory; an
+ * absolute one (a file outside the root, or a pack compiled before) is kept.
+ * Everything below compares and maps this form, so a breakpoint set by an
+ * absolute path and one set by the relative path both find the script.
+ */
+static void
+source_absolute(
+    const char* source,
+    char* out,
+    size_t cap)
+{
+    char norm[DBG_PATH_MAX];
+    char root[DBG_PATH_MAX];
+    const char* content;
+
+    assert(source);
+    normalise_path(source, norm, sizeof(norm));
+    if( norm[0] == '/' || (norm[0] && norm[1] == ':') )
+    {
+        snprintf(out, cap, "%s", norm);
+        return;
+    }
+    content = ToriRSServer_BootContentDir();
+#if defined(_WIN32)
+    if( !_fullpath(root, content, sizeof(root)) )
+        snprintf(root, sizeof(root), "%s", content);
+#else
+    {
+        char resolved[4096];
+
+        if( realpath(content, resolved) )
+            snprintf(root, sizeof(root), "%s", resolved);
+        else
+            snprintf(root, sizeof(root), "%s", content);
+    }
+#endif
+    normalise_path(root, root, sizeof(root));
+    snprintf(out, cap, "%s/%s", root, norm);
+}
+
 /** Local (VS Code) path -> the path the scripts were compiled from. */
 static void
 local_to_remote(
@@ -1221,7 +1265,7 @@ remote_to_local(
 {
     char norm[DBG_PATH_MAX];
 
-    normalise_path(remote, norm, sizeof(norm));
+    source_absolute(remote, norm, sizeof(norm));
     if( has_prefix(norm, dbg->remote_root) && dbg->local_root[0] )
         snprintf(out, cap, "%s%s", dbg->local_root, norm + strlen(dbg->remote_root));
     else
@@ -1265,7 +1309,7 @@ script_is_file(
 
     if( !source )
         return 0;
-    normalise_path(source, norm, sizeof(norm));
+    source_absolute(source, norm, sizeof(norm));
     if( strcmp(norm, remote) == 0 )
         return 1;
     return best_tail >= 2 && shared_tail(norm, remote) == best_tail;
@@ -1287,7 +1331,7 @@ best_tail_for(
 
         if( s->op_count == 0 || !s->source_path )
             continue;
-        normalise_path(s->source_path, norm, sizeof(norm));
+        source_absolute(s->source_path, norm, sizeof(norm));
         if( strcmp(norm, remote) == 0 )
             return 1 << 20;
         tail = shared_tail(norm, remote);

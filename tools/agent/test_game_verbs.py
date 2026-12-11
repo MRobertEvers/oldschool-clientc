@@ -207,6 +207,27 @@ def main():
                 else:
                     failures += 1
                     print("  FAIL %-12s npc_id=%d: neither an answer nor a sentence: %r" % (verb, npc_id, reply))
+        # The chrome verbs in a play client (no editor): `ui` read the editor's
+        # panel registry and segfaulted any play client (2026-12-11). It refuses
+        # now, naming why; ui with panel= and ui_click by label reach the same
+        # matcher and must answer too.
+        for verb, kwargs, want in (("ui", {}, "not an editor window"),
+                                   ("ui", {"visible_only": True}, "not an editor window"),
+                                   ("ui", {"panel": "Catalog"}, "not an editor window"),
+                                   ("ui_click", {"label": "no such caption", "panel": "Catalog"}, None)):
+            try:
+                reply = agent.call(verb, timeout=60, **kwargs)
+            except (ConnectionError, OSError) as e:
+                failures += 1
+                print("  FAIL %-12s %r in a play client: the client stopped answering (%s)" % (verb, kwargs, e))
+                break
+            error = reply.get("error") if isinstance(reply.get("error"), str) else ""
+            if reply.get("ok") or not error or (want and want not in error):
+                failures += 1
+                print("  FAIL %-12s %r in a play client: wanted a refusal%s, got %r"
+                      % (verb, kwargs, " saying %r" % want if want else "", reply))
+            else:
+                print("  ok   %-12s %r in a play client refused: %s" % (verb, kwargs, error[:80]))
         # Still up after all of them.
         try:
             agent.request("hello")

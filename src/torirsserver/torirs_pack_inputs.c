@@ -655,7 +655,27 @@ TorirsPackInputs_Text(
     }
     inputs->count = kept;
     for( int i = 0; i < inputs->count; i++ )
+    {
+        if( path_is_absolute(inputs->entries[i].path) )
+        {
+            fprintf(stderr,
+                    "torirspack: %s is outside the content root %s and no `root` reaches it: "
+                    "the server cache names its inputs relative to the tree, so that one built "
+                    "elsewhere is the same cache. Move it under the tree, or give the layout a "
+                    "registers tree that holds both (TorirsPackInputs_SetRoot)\n",
+                    inputs->entries[i].path, inputs->content);
+            return NULL;
+        }
         capacity += strlen(inputs->entries[i].path) + 80;
+    }
+    if( inputs->blobs[0] && path_is_absolute(inputs->blobs) )
+    {
+        fprintf(stderr,
+                "torirspack: the scripts' blobs %s are outside the content root %s and no "
+                "`root` reaches them (see above)\n",
+                inputs->blobs, inputs->content);
+        return NULL;
+    }
     text = malloc(capacity);
     assert(text);
     at += (size_t)snprintf(text + at, capacity - at, "%s\nlanes", TORIRS_PACK_INPUTS_HEADER);
@@ -673,12 +693,360 @@ TorirsPackInputs_Text(
     {
         const struct Entry* entry = &inputs->entries[i];
 
-        at += (size_t)snprintf(text + at, capacity - at, "input %lld %lld %016" PRIx64 " %s\n",
-                               entry->size, entry->mtime, entry->hash, entry->path);
+        at += (size_t)snprintf(text + at, capacity - at, "input %lld %016" PRIx64 " %s\n",
+                               entry->size, entry->hash, entry->path);
     }
     assert(at < capacity);
     *out_length = at;
     return text;
+}
+
+/* ---- inputs.stat and the stored script manifest ------------------------------- */
+
+static uint32_t
+path_hash(const char* path);
+
+struct StatLine
+{
+    char* path;
+    long long size;
+    long long mtime;
+};
+
+static int
+stat_line_order(
+    const void* a,
+    const void* b)
+{
+    return strcmp(((const struct StatLine*)a)->path, ((const struct StatLine*)b)->path);
+}
+
+static void
+stat_line_push(
+    struct StatLine** lines,
+    int* count,
+    int* capacity,
+    const char* path,
+    size_t path_length,
+    long long size,
+    long long mtime)
+{
+    if( *count == *capacity )
+    {
+        *capacity = *capacity ? *capacity * 2 : 4096;
+        *lines = realloc(*lines, (size_t)*capacity * sizeof(**lines));
+        assert(*lines);
+    }
+    (*lines)[*count].path = malloc(path_length + 1);
+    assert((*lines)[*count].path);
+    memcpy((*lines)[*count].path, path, path_length);
+    (*lines)[*count].path[path_length] = '\0';
+    (*lines)[*count].size = size;
+    (*lines)[*count].mtime = mtime;
+    (*count)++;
+}
+
+/* The `input` / `unit` lines of sscompile's pack.manifest, one at a time:
+ * 1 with the fields, 0 for any other line. `*path`/`*path_length` point into
+ * `line` (which is `length` bytes, no newline). */
+static int
+script_manifest_line(
+    const char* line,
+    size_t length,
+    int* is_unit,
+    long long* size,
+    long long* mtime,
+    uint64_t* hash,
+    const char** path,
+    size_t* path_length)
+{
+    char buffer[PATH_CAP + 128];
+    unsigned rev = 0;
+    int at = 0;
+
+    if( length >= sizeof(buffer) )
+        return 0;
+    memcpy(buffer, line, length);
+    buffer[length] = '\0';
+    if( strncmp(buffer, "input ", 6) == 0 )
+    {
+        *is_unit = 0;
+        if( sscanf(buffer + 6, "%lld %lld %" SCNx64 " %n", size, mtime, hash, &at) != 3 || at <= 0 )
+            return 0;
+        at += 6;
+    }
+    else if( strncmp(buffer, "unit ", 5) == 0 )
+    {
+        *is_unit = 1;
+        if( sscanf(buffer + 5, "%lld %lld %" SCNx64 " %u %n", size, mtime, hash, &rev, &at) != 4 ||
+            at <= 0 )
+            return 0;
+        at += 5;
+    }
+    else
+        return 0;
+    if( !buffer[at] )
+        return 0;
+    *path = line + at;
+    *path_length = length - (size_t)at;
+    return 1;
+}
+
+char*
+TorirsPackInputs_StatText(
+    struct TorirsPackInputs* inputs,
+    const char* script_manifest,
+    size_t script_size,
+    size_t* out_length)
+{
+    struct StatLine* lines = NULL;
+    int count = 0;
+    int capacity = 0;
+    size_t text_capacity = 64;
+    size_t at = 0;
+    char* text;
+    int kept = 0;
+
+    assert(inputs);
+    assert(out_length);
+    for( int i = 0; i < inputs->count; i++ )
+        stat_line_push(&lines, &count, &capacity, inputs->entries[i].path,
+                       strlen(inputs->entries[i].path), inputs->entries[i].size,
+                       inputs->entries[i].mtime);
+    if( script_size > 0 )
+    {
+        const char* line = script_manifest;
+        const char* end = script_manifest + script_size;
+
+        assert(script_manifest);
+        while( line < end )
+        {
+            const char* newline = memchr(line, '\n', (size_t)(end - line));
+            size_t length = newline ? (size_t)(newline - line) : (size_t)(end - line);
+            int is_unit;
+            long long size;
+            long long mtime;
+            uint64_t hash;
+            const char* path;
+            size_t path_length;
+
+            if( script_manifest_line(line, length, &is_unit, &size, &mtime, &hash, &path,
+                                     &path_length) )
+                stat_line_push(&lines, &count, &capacity, path, path_length, size, mtime);
+            line += length + 1;
+        }
+    }
+    if( count > 1 )
+        qsort(lines, (size_t)count, sizeof(*lines), stat_line_order);
+    for( int i = 0; i < count; i++ )
+    {
+        if( kept > 0 && strcmp(lines[kept - 1].path, lines[i].path) == 0 )
+        {
+            free(lines[i].path);
+            continue;
+        }
+        lines[kept++] = lines[i];
+    }
+    count = kept;
+    for( int i = 0; i < count; i++ )
+        text_capacity += strlen(lines[i].path) + 64;
+    text = malloc(text_capacity);
+    assert(text);
+    at += (size_t)snprintf(text + at, text_capacity - at, "%s\n", TORIRS_PACK_INPUTS_STAT_HEADER);
+    for( int i = 0; i < count; i++ )
+    {
+        at += (size_t)snprintf(text + at, text_capacity - at, "stat %lld %lld %s\n", lines[i].size,
+                               lines[i].mtime, lines[i].path);
+        free(lines[i].path);
+    }
+    free(lines);
+    assert(at < text_capacity);
+    *out_length = at;
+    return text;
+}
+
+char*
+TorirsPackInputs_ScriptManifestStored(
+    const char* text,
+    size_t size,
+    size_t* out_length)
+{
+    static const char header[] = "torirs-script-pack 1";
+    const char* line;
+    const char* end;
+    char* out;
+    size_t at = 0;
+    size_t capacity;
+
+    assert(text);
+    assert(out_length);
+    if( size < sizeof(header) - 1 || memcmp(text, header, sizeof(header) - 1) != 0 )
+        return NULL;
+    capacity = size + 64;
+    out = malloc(capacity);
+    assert(out);
+    at += (size_t)snprintf(out, capacity, "%s\n", TORIRS_SCRIPT_PACK_STORED_HEADER);
+    end = text + size;
+    for( line = text; line < end; )
+    {
+        const char* newline = memchr(line, '\n', (size_t)(end - line));
+        size_t length = newline ? (size_t)(newline - line) : (size_t)(end - line);
+        int is_unit;
+        long long fsize;
+        long long mtime;
+        uint64_t hash;
+        const char* path;
+        size_t path_length;
+
+        if( script_manifest_line(line, length, &is_unit, &fsize, &mtime, &hash, &path,
+                                 &path_length) )
+        {
+            at += (size_t)snprintf(out + at, capacity - at, "%s %lld %016" PRIx64 " %.*s\n",
+                                   is_unit ? "unit" : "input", fsize, hash, (int)path_length, path);
+        }
+        else if( (length > 6 && strncmp(line, "lanes ", 6) == 0) ||
+                 (length > 5 && strncmp(line, "root ", 5) == 0) ||
+                 (length > 8 && strncmp(line, "exclude ", 8) == 0) ||
+                 (length > 7 && strncmp(line, "output ", 7) == 0) )
+        {
+            at += (size_t)snprintf(out + at, capacity - at, "%.*s\n", (int)length, line);
+        }
+        assert(at < capacity);
+        line += length + 1;
+    }
+    *out_length = at;
+    return out;
+}
+
+/* ---- the mtime hints ------------------------------------------------------------ */
+
+struct TorirsPackInputsStatEntry
+{
+    char* path;
+    long long size;
+    long long mtime;
+};
+
+void
+TorirsPackInputsStat_Load(
+    struct TorirsPackInputsStat* stat,
+    const char* cache_dir)
+{
+    char path[PATH_CAP + 32];
+    char raw[PATH_CAP + 96];
+    FILE* in;
+    int capacity = 0;
+    int line_number = 0;
+    uint32_t slot_count = 1024;
+
+    assert(stat);
+    assert(cache_dir);
+    memset(stat, 0, sizeof(*stat));
+    snprintf(path, sizeof(path), "%s/%s", cache_dir, TORIRS_PACK_INPUTS_STAT_FILE);
+    in = fopen(path, "rb");
+    if( !in )
+    {
+        snprintf(stat->why, sizeof(stat->why), "no %s beside it", TORIRS_PACK_INPUTS_STAT_FILE);
+        return;
+    }
+    while( fgets(raw, sizeof(raw), in) )
+    {
+        struct TorirsPackInputsStatEntry entry;
+        size_t length = strlen(raw);
+        int at = 0;
+
+        while( length && (raw[length - 1] == '\n' || raw[length - 1] == '\r') )
+            raw[--length] = '\0';
+        line_number++;
+        if( line_number == 1 )
+        {
+            if( strcmp(raw, TORIRS_PACK_INPUTS_STAT_HEADER) != 0 )
+            {
+                snprintf(stat->why, sizeof(stat->why), "%s is not `%s`",
+                         TORIRS_PACK_INPUTS_STAT_FILE, TORIRS_PACK_INPUTS_STAT_HEADER);
+                break;
+            }
+            stat->present = 1;
+            continue;
+        }
+        if( strncmp(raw, "stat ", 5) != 0 ||
+            sscanf(raw + 5, "%lld %lld %n", &entry.size, &entry.mtime, &at) != 2 || at <= 0 ||
+            !raw[5 + at] )
+            continue;
+        entry.path = strdup(raw + 5 + at);
+        assert(entry.path);
+        if( stat->count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 4096;
+            stat->entries = realloc(stat->entries, (size_t)capacity * sizeof(*stat->entries));
+            assert(stat->entries);
+        }
+        stat->entries[stat->count++] = entry;
+    }
+    fclose(in);
+    if( !stat->present )
+    {
+        if( !stat->why[0] )
+            snprintf(stat->why, sizeof(stat->why), "%s is empty", TORIRS_PACK_INPUTS_STAT_FILE);
+        return;
+    }
+    while( slot_count < (uint32_t)stat->count * 2 + 16 )
+        slot_count *= 2;
+    stat->slot_mask = slot_count - 1;
+    stat->slots = malloc(slot_count * sizeof(*stat->slots));
+    assert(stat->slots);
+    memset(stat->slots, -1, slot_count * sizeof(*stat->slots));
+    for( int i = 0; i < stat->count; i++ )
+    {
+        uint32_t slot = path_hash(stat->entries[i].path) & stat->slot_mask;
+
+        while( stat->slots[slot] >= 0 )
+            slot = (slot + 1) & stat->slot_mask;
+        stat->slots[slot] = i;
+    }
+}
+
+int
+TorirsPackInputsStat_Hint(
+    const struct TorirsPackInputsStat* stat,
+    const char* path,
+    long long size,
+    long long* out_mtime)
+{
+    uint32_t slot;
+
+    assert(stat);
+    assert(path);
+    assert(out_mtime);
+    if( !stat->present || stat->count == 0 )
+        return 0;
+    slot = path_hash(path) & stat->slot_mask;
+    while( stat->slots[slot] >= 0 )
+    {
+        const struct TorirsPackInputsStatEntry* entry = &stat->entries[stat->slots[slot]];
+
+        if( strcmp(entry->path, path) == 0 )
+        {
+            if( entry->size != size )
+                return 0;
+            *out_mtime = entry->mtime;
+            return 1;
+        }
+        slot = (slot + 1) & stat->slot_mask;
+    }
+    return 0;
+}
+
+void
+TorirsPackInputsStat_Free(struct TorirsPackInputsStat* stat)
+{
+    if( !stat )
+        return;
+    for( int i = 0; i < stat->count; i++ )
+        free(stat->entries[i].path);
+    free(stat->entries);
+    free(stat->slots);
+    memset(stat, 0, sizeof(*stat));
 }
 
 /* ---- checking ----------------------------------------------------------------- */
@@ -759,11 +1127,13 @@ TorirsPackInputs_Check(
     const char* text,
     size_t length,
     const char* content_dir,
+    struct TorirsPackInputsStat* hints,
     TorirsPackInputsReport report,
     void* user,
     char* why,
     size_t why_size)
 {
+    int version = 0;
     struct Check check;
     char* copy;
     char* line;
@@ -780,6 +1150,7 @@ TorirsPackInputs_Check(
 
     assert(text);
     assert(content_dir);
+    assert(hints);
     assert(report);
     memset(&check, 0, sizeof(check));
     check.content_dir = content_dir;
@@ -799,7 +1170,11 @@ TorirsPackInputs_Check(
         line_number++;
         if( line_number == 1 )
         {
-            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) != 0 )
+            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) == 0 )
+                version = 2;
+            else if( strcmp(line, TORIRS_PACK_INPUTS_HEADER_V1) == 0 )
+                version = 1;
+            else
                 result = check_fail(why, why_size, "not `" TORIRS_PACK_INPUTS_HEADER "`",
                                     line_number);
             continue;
@@ -855,8 +1230,13 @@ TorirsPackInputs_Check(
             int at = 0;
 
             memset(&entry, 0, sizeof(entry));
-            if( sscanf(line + 6, "%lld %lld %" SCNx64 " %n", &entry.size, &entry.mtime,
-                       &entry.hash, &at) != 3 ||
+            /* Version 2 has no mtime: inputs.stat's, when it vouches, is
+             * filled in below; -1 matches no file, so the bytes are read. */
+            entry.mtime = -1;
+            if( (version == 1 ? sscanf(line + 6, "%lld %lld %" SCNx64 " %n", &entry.size,
+                                       &entry.mtime, &entry.hash, &at) != 3
+                              : sscanf(line + 6, "%lld %" SCNx64 " %n", &entry.size, &entry.hash,
+                                       &at) != 2) ||
                 at <= 0 || !line[6 + at] )
             {
                 result = check_fail(why, why_size, "an `input` line that does not read",
@@ -864,6 +1244,8 @@ TorirsPackInputs_Check(
                 continue;
             }
             entry.path = line + 6 + at;
+            if( version == 2 )
+                TorirsPackInputsStat_Hint(hints, entry.path, entry.size, &entry.mtime);
             if( check.count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 4096;
@@ -916,9 +1298,15 @@ TorirsPackInputs_Check(
             report(user, "removed", entry->path);
             continue;
         }
+        hints->checked++;
         if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
             continue;
         /* Touched, not changed: the same bytes the build read. */
+        if( (long long)info.st_size == entry->size )
+        {
+            hints->hashed++;
+            hints->hashed_bytes += entry->size;
+        }
         if( (long long)info.st_size == entry->size && file_hash(path, &hash, &size) &&
             hash == entry->hash && size == entry->size )
             continue;
