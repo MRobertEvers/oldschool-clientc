@@ -308,6 +308,34 @@ nameids_load(
             out->high_water = high;
     }
 
+    /* Every world's pins too (configs/<world>/<ns>.names, a folder a
+     * `.revision` file marks): ids a world's client ships, which a record
+     * the tree pins must never take. */
+    {
+        DIR* worlds;
+        struct dirent* entry;
+
+        snprintf(path, sizeof(path), "%s/configs", content_root);
+        worlds = opendir(path);
+        while( worlds && (entry = readdir(worlds)) != NULL )
+        {
+            struct stat st;
+            int64_t high;
+
+            if( entry->d_name[0] == '.' )
+                continue;
+            snprintf(path, sizeof(path), "%s/configs/%s/.revision", content_root, entry->d_name);
+            if( stat(path, &st) != 0 )
+                continue;
+            snprintf(path, sizeof(path), "%s/configs/%s/%s.names", content_root, entry->d_name, ns);
+            high = nameids_file_high(path);
+            if( high > out->high_water )
+                out->high_water = high;
+        }
+        if( worlds )
+            closedir(worlds);
+    }
+
     snprintf(path, sizeof(path), "%s/pack/%s.names", content_root, ns);
     ok = nameids_read_table(path, -1, &lines, &line_count, &line_capacity, err, err_size);
     for( int l = 0; ok && l < out->lane_count; l++ )

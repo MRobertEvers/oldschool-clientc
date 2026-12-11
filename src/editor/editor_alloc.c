@@ -469,6 +469,41 @@ feed_tree_members(
         feed_members(state, path, index_text, 1);
 }
 
+/** Every world's own table of `ns` (configs/<world>/<ns>.names, in a folder
+ *  a `.revision` file marks): its pins are ids that world's client ships, so
+ *  they bind their names and raise the mark like a member index. A record
+ *  the tree adds for its own client must never take one (the torirs
+ *  world's loc 65475 was handed to a Copy to new before this). */
+static void
+feed_world_tables(
+    struct Editor_AllocNs* state,
+    const char* content_dir,
+    const char* ns)
+{
+    char configs[4400];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
+    dir = opendir(configs);
+    if( !dir )
+        return; /* a tree with no configs/ has no world */
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char path[4800];
+        struct stat st;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s/.revision", configs, entry->d_name);
+        if( stat(path, &st) != 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s/%s.names", configs, entry->d_name, ns);
+        feed_members(state, path, NULL, 1);
+    }
+    closedir(dir);
+}
+
 /** Append a table: `text` (copied) when given, else the file at `path`. */
 static void
 add_table(
@@ -748,6 +783,7 @@ Editor_AllocNsLoadWith(
         snprintf(lane_tree, sizeof(lane_tree), "%s/ported/%s", content_dir, state->lanes[l]);
         feed_tree_members(state, lane_tree, ns, NULL);
     }
+    feed_world_tables(state, content_dir, ns);
 
     /* The tables: the root's, then each lane's in name order. */
     snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);

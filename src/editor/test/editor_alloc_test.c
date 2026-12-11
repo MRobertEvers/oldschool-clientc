@@ -395,6 +395,27 @@ test_rules(const char* scratch_dir)
         "rules: so is one a table would read as a pin");
     Editor_AllocNsFree(&state);
 
+    /* A world's own table (configs/<world>/<ns>.names, `.revision`): its
+     * pins are ids its client ships, so a client record the tree adds takes
+     * none of them, and its names are taken. The tree's server-only ids do
+     * not move. */
+    snprintf(root, sizeof(root), "%s/rules_world", scratch_dir);
+    write_text(root, "configs/all.loc.compack", "5=cache_loc\n");
+    write_text(root, "pack/loc.names", "tree_server_loc\n");
+    write_text(root, "configs/torirs/.revision", "torirs\n");
+    write_text(root, "configs/torirs/loc.names", "300=world_loc\n");
+    check(Editor_AllocNsLoad(&state, root, "loc"), "rules: a tree with a world loads");
+    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_CLIENT) == 301,
+        "rules: a client record the tree adds takes none of a world's pins");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "world_loc", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
+              && id == 300,
+        "rules: and a world's name is taken");
+    sb = state.server_base;
+    check(Editor_AllocNsLookup(&state, "tree_server_loc", &id, NULL, 0) && id == sb,
+        "rules: the tree's server-only ids are where they were");
+    check(agree(&state, root, "loc", "rules (world)") == 1, "rules: the loader agrees on the tree's tables");
+    Editor_AllocNsFree(&state);
+
     /* A lane pins a name the root lists bare: that id everywhere, and the
      * name takes no server-only place. */
     snprintf(root, sizeof(root), "%s/rules_pinned", scratch_dir);
