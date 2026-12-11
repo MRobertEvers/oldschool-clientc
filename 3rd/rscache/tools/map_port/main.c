@@ -88,6 +88,11 @@ struct LocMap
 {
     int source;
     int dest;
+    /** The ledger's dest_name for a loc the import minted, else "": a minted
+     *  loc is the tree's own, and a `.jl2` names it rather than holding the
+     *  id the tree assigned (docs/PACK_REVCONFIG.md, "Names, not ids, on
+     *  disk"). */
+    char name[96];
 };
 
 struct Options
@@ -417,6 +422,9 @@ load_ledger(const char* path, struct LocMap** out_map, int* out_count)
         }
         map[count].source = atoi(fields[1]);
         map[count].dest = atoi(fields[3]);
+        map[count].name[0] = '\0';
+        if( field_count >= 6 && strcmp(fields[5], "minted") == 0 )
+            snprintf(map[count].name, sizeof(map[count].name), "%s", fields[4]);
         count++;
     }
     fclose(file);
@@ -517,6 +525,7 @@ load_material_ledger(const char* path, struct LocMap** out_map, int* out_count)
         }
         map[count].source = (int)source;
         map[count].dest = (int)dest;
+        map[count].name[0] = '\0';
         count++;
     }
     fclose(file);
@@ -730,14 +739,22 @@ write_locs(
     {
         const struct RSCache_MapLoc* loc = &square->locs->locs[i];
         int dest = loc_map_find(loc_map, loc_map_count, loc->loc_id);
+        const char* name = NULL;
         if( dest < 0 )
         {
             fprintf(stderr, "map_port: source loc %d has no ledger mapping\n", loc->loc_id);
             fclose(out);
             return 0;
         }
-        fprintf(out, "%d %d %d: %d %d %d\n", loc->chunk_pos_level, loc->chunk_pos_x,
-                loc->chunk_pos_z, dest, loc->shape_select, loc->orientation);
+        for( int m = 0; m < loc_map_count; m++ )
+            if( loc_map[m].source == loc->loc_id && loc_map[m].name[0] )
+                name = loc_map[m].name;
+        if( name )
+            fprintf(out, "%d %d %d: %s %d %d\n", loc->chunk_pos_level, loc->chunk_pos_x,
+                    loc->chunk_pos_z, name, loc->shape_select, loc->orientation);
+        else
+            fprintf(out, "%d %d %d: %d %d %d\n", loc->chunk_pos_level, loc->chunk_pos_x,
+                    loc->chunk_pos_z, dest, loc->shape_select, loc->orientation);
     }
     fclose(out);
     return 1;

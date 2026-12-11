@@ -464,6 +464,10 @@ def rewrite_files(files: list[Path], root: Path, varmap: VarMap, write: bool,
     return changed, refs, unknown
 
 
+def step_tables(args, report: list[str]) -> None:
+    raise SystemExit("tables: not written yet")
+
+
 def step_vars(args, report: list[str]) -> None:
     tree = args.content
     varmap = VarMap(tree, args.cache)
@@ -567,6 +571,68 @@ def code_keeps_old(rel: str) -> bool:
 
 def read_renames_text(text: str) -> list[str]:
     return [l for l in text.splitlines() if RENAME_LINE.match(l.strip()) and not l.startswith("//")]
+
+
+# ---------------------------------------------------------------- maps
+#
+# A `.jl2` line is `<level> <x> <z>: <loc> <shape> [<angle>]`. A loc the tree
+# allocated (a ledger line: `pack/loc.alloc`, a lane's `ported/<lane>/pack/
+# loc.alloc`, or after the tables step a bare-name table) is written by its
+# name; Jagex's locs keep their ids, which are facts of the cache.
+
+JL2_LINE = re.compile(r"^(\s*\d+\s+\d+\s+\d+:\s*)(\d+)(\s+\d+.*)$")
+JL2_NAMED = re.compile(r"^(\s*\d+\s+\d+\s+\d+:\s*)([A-Za-z_][A-Za-z0-9_]*)(\s+\d+.*)$")
+
+
+def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
+    """id -> name of every loc the tree allocated that a square of `lane`
+    (or of the main tree, `None`) can place: the main ledger and the lane's."""
+    out: dict[int, str] = {}
+    sources = [tree / "pack" / "loc.alloc"]
+    if lane is not None:
+        sources.append(lane / "pack" / "loc.alloc")
+    for path in sources:
+        for ident, name in read_table(path):
+            if ident in out and out[ident] != name:
+                raise SystemExit(f"maps: loc {ident} is {out[ident]} and {name}")
+            out[ident] = name
+    names = {}
+    for ident, name in out.items():
+        if name in names:
+            raise SystemExit(f"maps: loc name {name} binds {names[name]} and {ident}")
+        names[name] = ident
+    return out
+
+
+def step_maps(args, report: list[str]) -> None:
+    tree = args.content
+    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir()) \
+        if (tree / "ported").is_dir() else []
+    roots = [(None, tree / "maps")] + [(lane, lane / "maps") for lane in lanes]
+    files = lines = 0
+    for lane, maps in roots:
+        if not maps.is_dir():
+            continue
+        ours = our_loc_ids(tree, lane)
+        if not ours:
+            continue
+        for path in sorted(maps.glob("*.jl2")):
+            raw = path.read_bytes()
+            text = raw.decode("utf-8", errors="surrogateescape")
+            n = 0
+            out = []
+            for line in text.split("\n"):
+                m = JL2_LINE.match(line)
+                if m and int(m.group(2)) in ours:
+                    line = m.group(1) + ours[int(m.group(2))] + m.group(3)
+                    n += 1
+                out.append(line)
+            if n:
+                files += 1
+                lines += n
+                if args.write:
+                    path.write_bytes(_bytes("\n".join(out)))
+    report.append(f"maps: {lines} loc line(s) in {files} square(s) now name their loc")
 
 
 # ---------------------------------------------------------------- bare names
