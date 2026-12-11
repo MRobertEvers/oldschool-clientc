@@ -21,7 +21,12 @@
 #     6. players checked again (the build takes minutes), saves backed up to
 #        ~/torirs/saves.bak-<date>-<commit>
 #     7. ~/torirs/deploy.sh -> ~/torirs/deploy-<commit>.log (rsync + restart);
-#        a log or backup name already taken gets -<stamp>, never overwritten
+#        a log or backup name already taken gets -<stamp>, never overwritten.
+#        The restarted world's torirsd runs its [before.*] steps before any
+#        server -- the one-shot save migration, `--migrate-saves saves`, which
+#        rewrites id-form saves by name the first time and stops at
+#        saves/save-format.txt after (live/logs/migrate_saves.log); step 6's
+#        backup is the saves as they were before it
 #     8. live/VERSION.txt names the commit, torirs.service is active, the site
 #        answers on 127.0.0.1:8088
 #

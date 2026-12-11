@@ -291,6 +291,15 @@ def stage_content(stage: Path) -> None:
             return False
         return rel.suffix == ".jm2" or rel.name == "multiway.csv"
     total += copy_tree(CONTENT / "maps", out / "maps", keep_maps)
+
+    # port/renames.compack: the names a cache upgrade changed, which a save's
+    # load follows before it calls a name unknown (docs/PACK_REVCONFIG.md,
+    # "Names, not ids, on disk"). Only that file of port/; none yet is no renames.
+    renames = CONTENT / "port" / "renames.compack"
+    if renames.is_file():
+        (out / "port").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(renames, out / "port" / renames.name)
+        total += renames.stat().st_size
     log(f"content: {total / 1e6:.0f} MB")
 
 
@@ -664,6 +673,30 @@ command line):
     ./torirsctl invite [name]           one-time link to make a web login
     ./torirsctl list                    every account
 
+### Saves from before names
+
+Saves used to name items, varps, inventories and house rooms by number; they
+name them now (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). Every start
+runs `bin/torirsserver --migrate-saves saves` before any server (torirsd.ini
+`[before.migrate_saves]`; its output is logs/migrate_saves.log). The first
+start after the upgrade rewrites every save in saves/ and saves/worlds/<world>/
+through the game's own loader and writer, each only once its rewrite loads back
+as the same player; the original of each rewritten save is kept, byte for byte,
+in saves/pre-names-migration/. A save it cannot rewrite exactly is left as it
+was -- the game still reads the old form -- and is named in the log and in
+saves/save-format.txt, which marks the directory done: every later start sees
+it and stops at once. A name the content lacks is kept under [kept.<section>]
+in the save, never dropped. A failure never keeps the world down.
+
+By hand, with the servers stopped (--dry-run reads only, and may run beside
+them; --force runs again past saves/save-format.txt):
+
+    ./torirsctl migrate-saves --dry-run
+    ./torirsctl migrate-saves
+
+On Windows: `bin\torirsserver.exe --migrate-saves saves --dry-run` with the
+[env] of torirsd.ini set (TORIRSSERVER_CONTENT, TORIRSSERVER_CACHE).
+
 Starting it over SSH on Windows: a process started from an OpenSSH session
 dies with the session. Either register the startup task (above) or create
 the supervisor outside the session:
@@ -702,6 +735,13 @@ TORIRSCTL = r"""#!/usr/bin/env bash
 #   ./torirsctl revoke-login <name>     delete a web login: it cannot sign in
 #   ./torirsctl invite [name]           one-time link to make a web login
 #   ./torirsctl list                    every account
+#   ./torirsctl migrate-saves [--dry-run] [--force]
+#                                       rewrite saves/ from ids to names, as
+#                                       every start does before the servers
+#                                       (README.md "Saves and accounts");
+#                                       --dry-run writes nothing in saves/.
+#                                       Not while the servers run, unless
+#                                       --dry-run.
 #
 # Piped stdin (not a terminal) is read as the password, once, for scripts.
 set -euo pipefail
@@ -750,9 +790,55 @@ with_password() {
     PW=
 }
 
+# The world's own environment, from torirsd.ini's [env] -- what its servers
+# and its [before.*] steps start with -- for the commands that load content.
+world_env() {
+    local line key value section=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        case "$line" in
+            '['*']') section="${line#[}"; section="${section%]}"; continue ;;
+            ''|';'*|'#'*) continue ;;
+        esac
+        [ "$section" = env ] || continue
+        case "$line" in *=*) ;; *) continue ;; esac
+        key="${line%%=*}"; value="${line#*=}"
+        key="${key//[[:space:]]/}"
+        value="${value#"${value%%[![:space:]]*}"}"; value="${value%"${value##*[![:space:]]}"}"
+        export "$key=$value"
+    done < torirsd.ini
+}
+
+# 0 when a server of torirsd.ini answers on its `ready` port.
+servers_answer() {
+    local port
+    for port in $(sed -n 's/^[[:space:]]*ready[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' torirsd.ini); do
+        if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
 [ $# -ge 1 ] || usage
 command="$1"; shift
 case "$command" in
+    migrate-saves)
+        dry=0
+        for a in "$@"; do
+            case "$a" in
+                --dry-run) dry=1 ;;
+                --force) ;;
+                *) usage ;;
+            esac
+        done
+        world_env
+        if [ "$dry" = 0 ] && servers_answer; then
+            echo "torirsctl: the servers are running (a port answers); stop them first," >&2
+            echo "           or use --dry-run, which writes nothing in saves/" >&2
+            exit 1
+        fi
+        "$BIN" --migrate-saves "$TORIRSSERVER_SAVES" --rev @WORLD@ "$@" ;;
     create-admin)
         [ $# -eq 1 ] || usage
         with_password "$1" create "$1" admin ;;
@@ -914,6 +1000,17 @@ TORIRS_HISCORES_SERVER = 127.0.0.1:8093
 TORIRS_IO_SERVER = 127.0.0.1:8089
 TORIRS_WEBSITE_SERVER = 127.0.0.1:{web_port}
 {gate_env}
+; Before any server, at every start: the one-shot rewrite of the saves from
+; ids to names (torirsserver --migrate-saves; README.md "Saves and accounts").
+; Once saves/save-format.txt says it is done, it stops before loading
+; anything. A save it cannot rewrite exactly is left as it was, which the game
+; still reads; a failure is said in logs/torirsd.log and logs/migrate_saves.log
+; and the servers start all the same.
+[before.migrate_saves]
+run = bin/torirsserver{exe}
+args = --migrate-saves saves --rev {world}
+timeout_ms = 1800000
+
 ; The login server: player accounts, their saves, the lock on each character.
 [server.account]
 run = bin/account_server{exe}
@@ -975,7 +1072,8 @@ def stage_scripts(stage: Path, game_port: int, web_port: int, ws_host: str,
     # Not .format: the shell's own braces would all need doubling. One
     # placeholder, the public host its invite links name.
     (stage / "torirsctl").write_text(
-        TORIRSCTL.replace("@WS_HOST@", ws_host).replace("@WEB_PORT@", str(web_port)),
+        TORIRSCTL.replace("@WS_HOST@", ws_host).replace("@WEB_PORT@", str(web_port))
+        .replace("@WORLD@", WORLD),
         encoding="utf-8", newline="\n")
     (stage / "supervise.ps1").write_text(SUPERVISE_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
     (stage / "install-windows-task.ps1").write_text(INSTALL_PS1.format(**fmt), encoding="utf-8", newline="\r\n")

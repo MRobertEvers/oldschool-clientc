@@ -50,6 +50,18 @@
  *   ready = 8091                 127.0.0.1:<port> answers once it is up
  *                                (0 or none: up once it is running)
  *   env = KEY=VALUE              for this server only; repeatable
+ *
+ *   [before.migrate_saves]       a step run to its end before any server, at
+ *   run = bin/torirsserver       every start, in the file's order; same run,
+ *   args = --migrate-saves saves args and env as a server, logs to
+ *   timeout_ms = 1800000         <logs>/<name>.log. A step that fails, or
+ *                                outlives timeout_ms (killed), is said loudly
+ *                                and the servers start all the same: a step
+ *                                is housekeeping (the one-shot save
+ *                                migration, which stops in O(1) once done),
+ *                                never a reason to keep the world down.
+ *                                Steps run only once no server's port
+ *                                answers, so never beside a running set.
  */
 #include "3rd/ini/ini.h"
 
@@ -77,6 +89,7 @@
 #endif
 
 #define TORIRSD_MAX_SERVERS 16
+#define TORIRSD_MAX_STEPS 8
 #define TORIRSD_MAX_ARGS 48
 #define TORIRSD_MAX_ENV 16
 #define TORIRSD_CONFIG_MAX (64 * 1024)
@@ -89,6 +102,8 @@ struct TorirsdServer
     char run[512];
     char args[1024];
     int ready_port;
+    /* A [before.<name>] step: how long it may run. */
+    long timeout_ms;
     char env[TORIRSD_MAX_ENV][512];
     int env_count;
     int started;
@@ -110,6 +125,9 @@ static struct
     int env_count;
     struct TorirsdServer servers[TORIRSD_MAX_SERVERS];
     int count;
+    /* [before.<name>]: run to their end, in order, before the first server. */
+    struct TorirsdServer steps[TORIRSD_MAX_STEPS];
+    int step_count;
 } g_config;
 
 static volatile sig_atomic_t g_stop;
@@ -280,7 +298,19 @@ config_load(char const* path)
         {
             snprintf(section, sizeof(section), "%s", element._section.name);
             server = NULL;
-            if( strncmp(section, "server.", 7) == 0 )
+            if( strncmp(section, "before.", 7) == 0 )
+            {
+                if( g_config.step_count == TORIRSD_MAX_STEPS )
+                {
+                    say("%s: more than %d [before.<name>] steps", path, TORIRSD_MAX_STEPS);
+                    return 0;
+                }
+                server = &g_config.steps[g_config.step_count++];
+                memset(server, 0, sizeof(*server));
+                snprintf(server->name, sizeof(server->name), "%s", section + 7);
+                server->timeout_ms = 1800000;
+            }
+            else if( strncmp(section, "server.", 7) == 0 )
             {
                 if( g_config.count == TORIRSD_MAX_SERVERS )
                 {
@@ -329,14 +359,15 @@ config_load(char const* path)
                     snprintf(server->run, sizeof(server->run), "%s", value);
                 else if( strcmp(key, "args") == 0 )
                     snprintf(server->args, sizeof(server->args), "%s", value);
-                else if( strcmp(key, "ready") == 0 )
+                else if( strcmp(key, "ready") == 0 && strncmp(section, "server.", 7) == 0 )
                     server->ready_port = atoi(value);
+                else if( strcmp(key, "timeout_ms") == 0 && strncmp(section, "before.", 7) == 0 )
+                    server->timeout_ms = atol(value);
                 else if( strcmp(key, "env") == 0 )
                 {
                     if( server->env_count == TORIRSD_MAX_ENV )
                     {
-                        say("%s: [server.%s] has more than %d env =", path, server->name,
-                            TORIRSD_MAX_ENV);
+                        say("%s: [%s] has more than %d env =", path, section, TORIRSD_MAX_ENV);
                         return 0;
                     }
                     snprintf(server->env[server->env_count++], sizeof(server->env[0]), "%s",
@@ -369,6 +400,14 @@ config_load(char const* path)
         if( !g_config.servers[i].run[0] )
         {
             say("%s: [server.%s] has no run =", path, g_config.servers[i].name);
+            return 0;
+        }
+    }
+    for( int i = 0; i < g_config.step_count; i++ )
+    {
+        if( !g_config.steps[i].run[0] )
+        {
+            say("%s: [before.%s] has no run =", path, g_config.steps[i].name);
             return 0;
         }
     }
@@ -676,6 +715,49 @@ start_one(struct TorirsdServer* s)
     return 0;
 }
 
+/*
+ * Run a [before.<name>] step to its end. Whatever becomes of it, the servers
+ * start next: its failure is said, loudly, and is not the world's. A stop
+ * asked meanwhile stops the step too (and then nothing starts).
+ */
+static void
+run_step(struct TorirsdServer* s)
+{
+    long started = now_ms();
+    long deadline = started + s->timeout_ms;
+    int code = 0;
+    int asked = 0;
+
+    say("before the servers: %s: %s %s", s->name, s->run, s->args);
+    if( !server_spawn(s) )
+    {
+        say("STEP FAILED: %s could not be started; the servers start without it", s->name);
+        return;
+    }
+    while( !server_reap(s, &code) )
+    {
+        if( (g_stop || now_ms() >= deadline) && !asked )
+        {
+            say(g_stop ? "%s: stop asked; stopping the step"
+                       : "STEP FAILED: %s ran past its timeout_ms; killed",
+                s->name);
+            server_signal(s, !g_stop);
+            asked = 1;
+            /* A stop is a request: it gets the stop timeout, then the kill. */
+            deadline = now_ms() + g_config.stop_timeout_ms;
+        }
+        else if( asked && now_ms() >= deadline )
+            server_signal(s, 1);
+        sleep_ms(100);
+    }
+    if( code == 0 )
+        say("%s done (%ld ms)", s->name, now_ms() - started);
+    else if( !g_stop )
+        say("STEP FAILED: %s exited %d after %ld ms; see %s/%s.log. The servers start "
+            "all the same.",
+            s->name, code, now_ms() - started, g_config.logs, s->name);
+}
+
 static void
 print_plan(char const* path)
 {
@@ -683,6 +765,16 @@ print_plan(char const* path)
            g_config.start_timeout_ms, g_config.stop_timeout_ms);
     for( int i = 0; i < g_config.env_count; i++ )
         printf("  env   %s\n", g_config.env[i]);
+    for( int i = 0; i < g_config.step_count; i++ )
+    {
+        struct TorirsdServer const* s = &g_config.steps[i];
+
+        printf("  before: %-10s %s %s   (to its end, at most %ld ms; a failure does not stop "
+               "the start)\n",
+               s->name, s->run, s->args, s->timeout_ms);
+        for( int e = 0; e < s->env_count; e++ )
+            printf("              env %s\n", s->env[e]);
+    }
     for( int i = 0; i < g_config.count; i++ )
     {
         struct TorirsdServer const* s = &g_config.servers[i];
@@ -759,6 +851,12 @@ main(
             return 1;
         }
     }
+
+    /* Steps: after the check above, so a step never runs beside a set that
+     * is still up (the save migration must not rewrite saves an older world
+     * could still be reading and writing). */
+    for( int i = 0; i < g_config.step_count && !g_stop; i++ )
+        run_step(&g_config.steps[i]);
 
     say("%d server(s) from %s", g_config.count, path);
     for( int i = 0; i < g_config.count && !g_stop; i++ )

@@ -588,7 +588,22 @@ Nothing on disk may hold an id the build assigned.
   below. There is no matching "with or without the prefix".
 - Loading a save accepts the old numeric form and resolves it through the
   tables the server booted with, so every existing save loads. The next
-  write is by name.
+  write is by name. A number the tables do not have is a record the content
+  lacks, and is kept like an unknown name.
+- **Existing saves are migrated once, at the world's first start.**
+  `torirsserver --migrate-saves <saves dir>` rewrites each save through the
+  real loader and writer: it writes the save beside the original, reloads
+  that and compares the two players field for field, and only then renames
+  it over the original, whose bytes are kept under
+  `saves/pre-names-migration/`. A save that reads partially or whose round
+  trip differs is left byte for byte as it was, which the loader still
+  reads, and is listed. `saves/save-format.txt` marks the directory done, so
+  every later start stops there. The package's `torirsd.ini` runs it as a
+  `[before.migrate_saves]` step, before any server, so no login or save
+  write happens beside it, and a failure never keeps the world down.
+  `torirsctl migrate-saves [--dry-run] [--force]` runs it by hand. An
+  older package cannot read name-form saves, so a rollback restores the
+  kept originals or the deploy's saves backup.
 - **A name the content does not have is kept, not dropped.** The loader
   holds the line and every save writes it back under `[kept.<section>]`,
   after the regular sections, which hold only what is live. A record that is
@@ -671,6 +686,7 @@ share under `src/`.
    Old numeric saves load and convert on their next write.
    **1b. Unknown names are kept**, and the rename table. Before phase 1 is
    deployed.
+   **1c. The one-shot save migration** at the world's first start. *(done)*
 2. **rscache: the pack revconfig and the pack engine.** *(done.)*
    The generic parser (outputs by name, pinned and unpinned lines,
    `include`, carried sections), id assignment by a caller's policy, build
