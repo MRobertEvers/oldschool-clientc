@@ -47,8 +47,13 @@ OUT_REL = os.path.join("server", "scripts", "interface_settings_side", "configs"
 HUB_MARK = re.compile(r"^%varbit_settings_selected_setting = \$\w+;$")
 HEADER = re.compile(r"^\[(proc|clientscript),([^\]]+)\]")
 CALL = re.compile(r"~(\w+)\(?")
-VARB_WRITE = re.compile(r"%varb(\d+)_\w+ = (.+);$")
-VARP_WRITE = re.compile(r"%varp(\d+)_\w+ = (.+);$")
+# A var's name carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on
+# disk"): `%varbit_<name>`, `%varp_<name>`; the id is its table's (NAME_IDS).
+VARB_WRITE = re.compile(r"%(varbit_\w+) = (.+);$")
+VARP_WRITE = re.compile(r"%(varp_\w+) = (.+);$")
+# (kind, full name) -> id, and (kind, id) -> full name; filled by load().
+NAME_IDS = {}
+ID_NAMES = {}
 VARC_WRITE = re.compile(r"%varc(?:int|string|str)?(\d+)\w* = ")
 OPTION_SET = re.compile(r"\b(deviceoption_set|gameoption_set|clientoption_set|setdefaultwindowmode|setwindowmode)\b")
 
@@ -161,7 +166,7 @@ def value_max(expr, kind, var):
     e = expr.strip()
     if re.fullmatch(r"-?\d+", e):
         return int(e)
-    if re.fullmatch(r"calc\(1 - %%%s%d_\w+\)" % (kind, var), e):
+    if e == "calc(1 - %%%s)" % ID_NAMES.get((kind, var), "?"):
         return 1
     m = re.fullmatch(r"~?min\((\d+), .+\)", e)
     if m:
@@ -174,17 +179,26 @@ def load(content):
     enums = read_blocks(os.path.join(configs, "all.enum"))
     structs = read_blocks(os.path.join(configs, "all.struct"))
     varbit_blocks = read_blocks(os.path.join(configs, "all.varbit"))
+    for kind, files in (("varb", [os.path.join(configs, "all.varbit.compack")]),
+                        ("varp", [os.path.join(configs, "all.varp.compack"),
+                                  os.path.join(content, "pack", "varp.alloc")])):
+        for path in files:
+            if not os.path.exists(path):
+                continue
+            for line in open(path, errors="replace"):
+                m = re.match(r"^(\d+)=(\S+)", line)
+                if m:
+                    NAME_IDS[(kind, m.group(2))] = int(m.group(1))
+                    ID_NAMES[(kind, int(m.group(1)))] = m.group(2)
     widths = {}
     bases = {}
     for name, kv in varbit_blocks.items():
-        m = re.match(r"^varb(\d+)_", name)
-        if not m:
+        vid = NAME_IDS.get(("varb", name))
+        if vid is None:
             continue
         d = dict(kv)
-        vid = int(m.group(1))
         widths[vid] = int(d["endbit"]) - int(d["startbit"]) + 1
-        bm = re.match(r"^varp(\d+)_", d["basevar"])
-        bases[vid] = int(bm.group(1)) if bm else -1
+        bases[vid] = NAME_IDS.get(("varp", d["basevar"]), -1)
 
     rows = []
     for tab in enum_values(enums, "enum_422"):
@@ -213,11 +227,11 @@ def effects(lines):
     varps = []
     for s in lines:
         m = VARB_WRITE.search(s)
-        if m and int(m.group(1)) != 9657:
-            varbits.append((int(m.group(1)), m.group(2)))
+        if m and m.group(1) != "varbit_settings_selected_setting":
+            varbits.append((NAME_IDS[("varb", m.group(1))], m.group(2)))
         m = VARP_WRITE.search(s)
         if m:
-            varps.append((int(m.group(1)), m.group(2)))
+            varps.append((NAME_IDS[("varp", m.group(1))], m.group(2)))
     options = [s for s in lines if OPTION_SET.search(s)]
     varcs = [s for s in lines if VARC_WRITE.search(s)]
     return varbits, varps, options, varcs
@@ -292,15 +306,15 @@ def declared_varps(content):
             generated = ".generated." in fn
             path = os.path.join(dp, fn)
             for name, kv in read_blocks(path).items():
-                m = re.match(r"^varp(\d+)_", name)
-                if not m:
+                varp = NAME_IDS.get(("varp", name))
+                if varp is None:
                     continue
                 for k, v in kv:
                     if k not in ("scope", "transmit"):
                         continue
-                    have = out[int(m.group(1))].get(k)
+                    have = out[varp].get(k)
                     if have is None or (have[2] and not generated):
-                        out[int(m.group(1))][k] = (v, os.path.relpath(path, content), generated)
+                        out[varp][k] = (v, os.path.relpath(path, content), generated)
     return out
 
 
@@ -346,9 +360,9 @@ def fix_generated(content, varps):
     done = set()
     out = []
     for line in lines:
-        m = re.match(r"^\[varp(\d+)_\w+\]$", line)
+        m = re.match(r"^\[(varp_\w+)\]$", line)
         if m:
-            cur = int(m.group(1))
+            cur = NAME_IDS.get(("varp", m.group(1)))
         elif line.startswith("["):
             cur = None
         if cur in want and line == "scope=temp":

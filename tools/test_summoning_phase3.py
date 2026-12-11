@@ -189,7 +189,7 @@ def main() -> int:
     varps = config_text.read_text(lane / "configs/summoning.varp", encoding="utf-8")
     persisted = set(
         re.findall(
-            r"^\[(varp\d+_summoning_familiar_[^\]]+)\]\n(?:[^\n]*\n)*?scope=perm$",
+            r"^\[(varp_(?:torirs_)?summoning_familiar_[^\]]+)\]\n(?:[^\n]*\n)*?scope=perm$",
             varps,
             re.MULTILINE,
         )

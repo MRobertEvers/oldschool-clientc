@@ -20,7 +20,8 @@ and a third, read from the content tree at generation time:
 
   interface_music/configs/music.varp
                              music VARIABLE N -> the varp id that holds it,
-                             from the `[varp<id>_musicmulti_<N>]` declarations
+                             from the `[varp_musicmulti_<N>]` declarations and
+                             the varp table (tools/var_ids.py)
 
 The DBTable's pair is NOT a varp id. Its first half is the music variable,
 1-27, the index CS2 7305/7306 and `[proc,music_unlock_var]` switch on;
@@ -63,20 +64,30 @@ MUSIC_VARP = (
 
 
 def load_musicmulti(path):
-    """Music variable N -> varp id, from `[varp<id>_musicmulti_<N>]` lines."""
-    pattern = re.compile(r"^\[varp(\d+)_musicmulti_(\d+)\]\s*$")
+    """Music variable N -> varp id, from `[varp_musicmulti_<N>]` lines and the
+    varp table of the tree the file is in (a name carries no id)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from var_ids import var_ids  # noqa: E402
+
+    content = Path(path).resolve()
+    while content.name and not (content / "configs" / "all.varp.compack").exists():
+        content = content.parent
+    ids = var_ids(str(content))
+    pattern = re.compile(r"^\[(varp_musicmulti_(\d+))\]\s*$")
     variable_to_varp = {}
     with open(path, encoding="utf-8") as f:
         for line in f:
             m = pattern.match(line.strip())
             if not m:
                 continue
-            varp, variable = int(m.group(1)), int(m.group(2))
+            if ("varp", m.group(1)) not in ids:
+                sys.exit("gen_music_regions: %s is in no varp table" % m.group(1))
+            varp, variable = ids[("varp", m.group(1))], int(m.group(2))
             if variable in variable_to_varp:
                 sys.exit("gen_music_regions: musicmulti_%d declared twice in %s" % (variable, path))
             variable_to_varp[variable] = varp
     if not variable_to_varp:
-        sys.exit("gen_music_regions: no [varp<id>_musicmulti_<N>] declarations in %s" % path)
+        sys.exit("gen_music_regions: no [varp_musicmulti_<N>] declarations in %s" % path)
     return variable_to_varp
 
 

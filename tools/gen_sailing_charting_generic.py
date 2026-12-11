@@ -44,11 +44,11 @@ def main():
     locs = [n for n in headers(os.path.join(CONTENT, "configs", "all.loc"))
             if n.startswith("sailing_charting_generic_")]
     rows = set(headers(os.path.join(CONTENT, "configs", "all.dbrow"), "sailing_charting_generic"))
-    # Each task's own completion varbit, `varb<N>_<row>_complete`: the bit of
+    # Each task's own completion varbit, `varbit_<row>_complete`: the bit of
     # varp5016.. the Captain's Log reads (startbit = the core row's unique_id).
     done = {}
     for name in headers(os.path.join(CONTENT, "configs", "all.varbit")):
-        m = re.match(r"^varb\d+_(sailing_charting_generic_.+)_complete$", name)
+        m = re.match(r"^varbit_(sailing_charting_generic_.+)_complete$", name)
         if m:
             done[m.group(1)] = name
     lines = [
