@@ -94,6 +94,24 @@ struct RSCache_ServerPack;
  * not the wire.
  */
 #define TORIRSSERVER_CACHE_REVISION 243
+
+struct RSCache;
+/*
+ * The cache revision this run reads: TORIRSSERVER_CACHE_REVISION above unless
+ * the boot config says otherwise (`TORIRSSERVER_CACHE_REVISION=1` beside
+ * `TORIRSSERVER_CACHE=cache.osrs1`). Every decoder opens the cache with
+ * ToriRSServer_CacheProfile -- the identity (oldschool, dat2, revision)
+ * resolved by rscache's registry, codec pins included -- because a profile
+ * that states only the revision number decodes a revision-1 loc or component
+ * with the modern codec. Defined in torirs_server_scene.c, the one file every
+ * binary that decodes the cache links.
+ */
+void
+ToriRSServer_SetCacheRevision(int revision);
+int
+ToriRSServer_CacheRevision(void);
+struct RSCache
+ToriRSServer_CacheProfile(void);
 /*
  * The pristine cache, deliberately: the world reads the same directory JS5
  * serves. Every server-authored value reaches the runtime through the content

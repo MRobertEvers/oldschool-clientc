@@ -1269,6 +1269,14 @@ main(
      * the server would be checking something the server never loads. No pack, or
      * a stale one, is a validator failure naming the command that builds it.
      */
+    {
+        /* The revision `cache` is, as the server boots it
+         * (TORIRSSERVER_CACHE_REVISION): the record codecs follow it. */
+        struct ToriRSServerBootConfig defaults;
+
+        ToriRSServer_BootDefaults(&defaults);
+        ToriRSServer_SetCacheRevision(defaults.cache_revision);
+    }
     if( ToriRSServer_BootLoadContent(content, cache) != 0 )
         return 1;
 
@@ -1281,9 +1289,7 @@ main(
         struct RSCache profile = RSCache_ProfileZero();
         struct RSCache_Dat2Disk* disk;
 
-        profile.game = RSCACHE_GAME_OLDSCHOOL;
-        profile.epoch = RSCACHE_EPOCH_DAT2;
-        profile.revision = TORIRSSERVER_CACHE_REVISION;
+        profile = ToriRSServer_CacheProfile();
         disk = RSCache_Dat2DiskNewFromDirectory(cache);
         if( disk )
         {

@@ -575,9 +575,7 @@ ToriRSServer_ObjInfoLoadRecords(const struct ToriRSServerKindRecords* records_in
 
     assert(records_in);
     records = *records_in;
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    profile = ToriRSServer_CacheProfile();
 
     /* file_ids are sparse, so size the table from the largest one rather than
      * from the file count -- through the id-to-slot mapping, so a server-only

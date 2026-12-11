@@ -153,7 +153,7 @@
 #include "packets/update_inv_partial.h"
 #include "packets/update_inv_stoptransmit.h"
 #include "packets/update_reboot_timer.h"
-#include "packets/update_runenergy.h"
+#include "packets/update_runenergy_rs.h"
 #include "packets/update_runweight.h"
 #include "packets/update_stat_rs.h"
 #include "packets/update_zone_full_follows_rs.h"
@@ -350,17 +350,17 @@ in_map_projanim(uint8_t const* data, int len, struct RevPacket* out)
 static int
 in_update_runenergy(uint8_t const* data, int len, struct RevPacket* out)
 {
-    MsgUpdateRunEnergy m;
+    MsgUpdateRunenergyRs m;
     RsprotExec x;
     RsprotBuf b;
 
     memset(&m, 0, sizeof(m));
     rsprot_buf_wrap_read(&b, data, len);
     rsprot_exec_decode(&x, &b);
-    packet_update_runenergy_osrs1_out(&x, &m);
+    packet_update_runenergy_rs_osrs1_out(&x, &m);
     if( !rev_exec_whole(&x, &b, len) )
         return 0;
-    return adapt_update_runenergy(&m, out);
+    return adapt_update_runenergy_rs(&m, out);
 }
 
 /* TRIGGER_ONDIALOGABORT, opcode 42 */

@@ -24,6 +24,10 @@ struct ToriRSServerBootConfig
 {
     /** Cache the config decoders and the scene read from. */
     const char* cache_dir;
+    /** That cache's revision (oldschool, dat2): TORIRSSERVER_CACHE_REVISION,
+     *  the environment's or the header's. Every decoder opens the cache with
+     *  the profile it names (ToriRSServer_CacheProfile). */
+    int cache_revision;
     /** The LostCity-shaped content tree. */
     const char* content_dir;
     /** Compiled script pack. Defaults to <content_dir>/server/scripts/build. */

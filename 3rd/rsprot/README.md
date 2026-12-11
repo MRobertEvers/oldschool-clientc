@@ -1,7 +1,9 @@
 # rsprot (C)
 
 A C port of the OSRS wire layer that [RSProt](https://github.com/2004Scape/rsprot)
-and RSProx implement in Kotlin. It covers OSRS revisions 221-243 and the four
+and RSProx implement in Kotlin. It covers OSRS revisions 221-243, OSRS revision 1 (osrs1, the 16 Feb 2013
+launch build: its own table, 2007-era layouts and info streams in
+streams/info_osrs1.c), and the four
 LostCity builds (rs225, rs245.2, rs254, rs289), and depends on
 nothing outside this directory: no Kotlin, no JVM, no other library in this
 tree. Programs that read or write the protocol depend on it: the 3draster

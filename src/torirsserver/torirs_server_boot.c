@@ -135,6 +135,19 @@ ToriRSServer_BootDefaults(struct ToriRSServerBootConfig* config)
 
     memset(config, 0, sizeof(*config));
     config->cache_dir = cache_env ? cache_env : TORIRSSERVER_CACHE_DIR_DEFAULT;
+    config->cache_revision = TORIRSSERVER_CACHE_REVISION;
+    {
+        const char* revision_env = getenv("TORIRSSERVER_CACHE_REVISION");
+
+        if( revision_env && revision_env[0] )
+            config->cache_revision = atoi(revision_env);
+        if( config->cache_revision <= 0 )
+        {
+            fprintf(stderr, "torirsserver: TORIRSSERVER_CACHE_REVISION must be a revision, got '%s'\n",
+                    revision_env);
+            exit(2);
+        }
+    }
     config->content_dir = resolve_content_dir();
 
     if( script_env )
@@ -361,11 +374,12 @@ ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config)
     static struct ToriRS_FeatureTable features;
 
     ToriRSServer_WorldSetCacheDir(config->cache_dir);
+    ToriRSServer_SetCacheRevision(config->cache_revision);
 
     /* Era feature table — approach model and nearest fallbacks. The server and
      * client must agree; this cache is OldSchool/dat2 so OSRS. */
     features = *ToriRS_Features_ForCache(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
-                                         TORIRSSERVER_CACHE_REVISION);
+                                         config->cache_revision);
     /* The server half of the client's `[features:boot] ground_click_nearest`.
      * Modern routing happens here, not in the client, so this is the knob that
      * actually decides where an unreachable ground click puts the player. */

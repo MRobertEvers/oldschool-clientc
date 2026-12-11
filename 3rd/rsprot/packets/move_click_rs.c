@@ -29,7 +29,9 @@ packet_move_click_rs_v2_in(RsprotExec *x, MsgMoveClickRs *m)
 {
     for (int32_t rs_i = 0; RSPROT_MORE_BUT(x, m->route_count, rs_i, 24, 5); rs_i++) {
         RSPROT_U1_NEG(x, m->route_dx[rs_i]);
+        m->route_dx[rs_i] = (int8_t)m->route_dx[rs_i];
         RSPROT_U1_SUB128(x, m->route_dz[rs_i]);
+        m->route_dz[rs_i] = (int8_t)m->route_dz[rs_i];
     }
     RSPROT_U2_21_ADD128(x, m->route_z);
     RSPROT_U1(x, m->key_combination);

@@ -104,7 +104,8 @@ The client starts with a sparse, non-truncating DAT2 store and builds it in this
 order:
 
 1. Send the revision-239 21-byte handshake: opcode 15, revision, and four
-   32-bit seed words.
+   32-bit seed words. Revision 1 (OldSchool's 2013 launch build, `Js5Net` in
+   its client) sends opcode 15 and the revision only -- five bytes.
 2. Request `255/255`, validate the master index, and read its `(CRC, version)`
    entry for every archive.
 3. Load a valid local `255/N` reference or request and persist it. No game task

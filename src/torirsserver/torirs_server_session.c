@@ -343,7 +343,8 @@ ToriRSServer_SessionJs5Release(void)
 }
 
 /**
- * The JS5 handshake: p1 15, p4 revision, p4 seed x4 -> p1 status.
+ * The JS5 handshake: p1 15, p4 revision, p4 seed x4 -> p1 status (no seeds
+ * at revision 1).
  *
  * The revision to accept is the world's own (`--rev`): both clients announce
  * their cache's revision, so a fixed 239 here refused every osrs241 client.
@@ -365,12 +366,18 @@ step_js5_init(
         (srv && srv->wire) ? srv->wire : ToriRSServer_WireDefault();
     int accept_rev = want ? atoi(want) : wire->revision;
 
-    if( session->in_len < 1 + 20 )
-        return 0; /* the whole handshake has not arrived */
-
+    if( session->in_len < 1 + 4 )
+        return 0; /* the revision has not arrived */
     client_rev = (session->in[1] << 24) | (session->in[2] << 16) |
                  (session->in[3] << 8) | session->in[4];
-    consume(session, 1 + 20);
+    /* Revision 1 (OldSchool's 2013 launch build) sends no seeds: its revision
+     * is the whole handshake (js5/js5.c, js5/server/js5_server_session.c). */
+    if( client_rev == 1 )
+        consume(session, 1 + 4);
+    else if( session->in_len < 1 + 20 )
+        return 0; /* the whole handshake has not arrived */
+    else
+        consume(session, 1 + 20);
 
     if( !js5_cache() )
     {

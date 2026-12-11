@@ -5567,6 +5567,14 @@ test-osrs241-npcinfo-large: $(OBJ_DIR) $(RSPROT_INFO_OBJS)
 		$(RSPROT_INFO_OBJS) -lm
 	./$(OBJ_DIR)/osrs241_npc_info_large_test
 
+# osrs1 at codec level: golden bytes for the rev-1 table, its executor, its
+# info streams and its client writers (net/rev/test/osrs1_codec_test.c).
+.PHONY: test-osrs1-codec
+test-osrs1-codec: $(OBJ_DIR) $(NET_CORE_OBJS)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/osrs1_codec_test \
+		net/rev/test/osrs1_codec_test.c $(NET_CORE_OBJS) $(TORIMEM_SRCS) -lm
+	./$(OBJ_DIR)/osrs1_codec_test
+
 # NPC_INFO's typed customisations read their colours by the npc's type: two
 # real recorded frames (rev 226, rev 234) and a rev 222 retype in the record.
 .PHONY: test-npc-info-typed
@@ -5807,12 +5815,13 @@ test-net-loopback: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdri
 
 # osrs1 end to end: the client's JS5 client and network layer against the
 # rev-1 test server (tools/os1_dummy_server) on a free port, over sockets.
-test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+test-os1-e2e: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o js5-server
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/os1_e2e_client $(TORIMEM_SRCS) \
 		net/test/os1_e2e_client.c js5/js5.c js5/js5_rscache.c platform/sockstream.c \
 		platform/platform_mdns.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o \
 		$(JS5_SOCKET_LIBS) -lm
-	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client
+	python3 -I $(REPO_ROOT)/tools/os1_dummy_server/run_e2e.py $(SRC_DIR)/$(OBJ_DIR)/os1_e2e_client \
+		$(SRC_DIR)/$(OBJ_DIR)/js5_server$(JS5_EXE_SUFFIX)
 
 test-inv: $(OBJ_DIR) inv/inv_manager.c inv/inv_manager_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/inv_manager_test $(TORIMEM_SRCS) inv/inv_manager.c inv/inv_manager_test.c

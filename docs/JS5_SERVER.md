@@ -63,11 +63,18 @@ A session has exactly three phases: handshake, status, then an unbounded
 request/response phase that lasts until one side closes the socket.
 
 ```
-client ──21-byte handshake──────────────────────────────► server
+client ──21-byte handshake (5 at revision 1)────────────► server
 client ◄──1 status byte───────────────────────────────── server
 client ──4-byte packets (requests + controls), pipelined─► server
 client ◄──block-framed group responses, in service order─ server
 ```
+
+Revision 1 (OldSchool's 2013 launch build) sends only opcode 15 and its
+revision: no seeds. The session reads the revision first and, when it is 1,
+takes those five bytes as the whole handshake (`--revision 1 --cache
+cache.osrs1`, or `--cache-for 1 cache.osrs1` beside another revision). The
+master index it builds -- a CRC and version per archive -- is already that
+build's shape; requests and responses are framed as at 239.
 
 ### Before the handshake: which framing
 

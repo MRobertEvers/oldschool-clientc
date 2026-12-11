@@ -396,9 +396,19 @@ main(int argc, char** argv)
     int sent_moves = 0;
     uint64_t deadline;
 
+    if( argc == 3 && !strcmp(argv[1], "--js5-only") )
+    {
+        /* The JS5 half alone, against any server: run_e2e.py points it at
+         * this repo's own js5_server serving cache.osrs1 as revision 1. */
+        run_js5(atoi(argv[2]));
+        printf("os1-e2e: js5 checks passed\n");
+        return 0;
+    }
     if( argc != 4 )
     {
-        fprintf(stderr, "usage: %s <port> <rsa_exp_hex> <rsa_mod_hex>\n", argv[0]);
+        fprintf(stderr, "usage: %s <port> <rsa_exp_hex> <rsa_mod_hex>\n"
+                        "       %s --js5-only <port>\n",
+                argv[0], argv[0]);
         return 2;
     }
     port = atoi(argv[1]);

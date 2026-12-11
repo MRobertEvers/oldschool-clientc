@@ -34,6 +34,7 @@
 #include <rscache.h>
 
 #include <datatypes/maps.h>
+#include <revisions/revisions.h>
 
 #include <assert.h>
 #include <limits.h>
@@ -555,6 +556,28 @@ window_reset(struct ToriRSServerSceneWindow* window)
     window_drop_squares(window);
     window->base_x = -1;
     window->base_z = -1;
+}
+
+static int g_cache_revision = TORIRSSERVER_CACHE_REVISION;
+
+void
+ToriRSServer_SetCacheRevision(int revision)
+{
+    assert(revision > 0);
+    g_cache_revision = revision;
+}
+
+int
+ToriRSServer_CacheRevision(void)
+{
+    return g_cache_revision;
+}
+
+struct RSCache
+ToriRSServer_CacheProfile(void)
+{
+    return RSCache_ProfileForIdentity(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2,
+                                      g_cache_revision, 0);
 }
 
 struct ToriRSServerSceneWindow*
@@ -1187,9 +1210,7 @@ ToriRSServer_SceneLocConfigsLoadRecords(const struct ToriRSServerKindRecords* re
     records = *records_in;
     if( g_loc_configs )
         return g_loc_config_count;
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    profile = ToriRSServer_CacheProfile();
 
     ToriRSServer_IdSlotsDense(records.ids, records.count, &g_loc_config_slots);
     g_loc_config_count = ToriRSServer_IdSlotsUsed(&g_loc_config_slots);
@@ -1681,7 +1702,7 @@ terrain_ocean_kind(const struct RSCache_MapFloor* tile, int source_level)
 
     assert(tile);
     overlay = tile->overlay_id;
-    if( TORIRSSERVER_CACHE_REVISION < 239 || source_level != 0 || tile->shape != 0 ||
+    if( ToriRSServer_CacheRevision() < 239 || source_level != 0 || tile->shape != 0 ||
         overlay < 442 || overlay > 625 || (overlay - 442) % 3 == 1 )
         return TERRAIN_OCEAN_NONE;
     if( overlay == TERRAIN_OVERLAY_PENGUIN_COURSE_WADE )

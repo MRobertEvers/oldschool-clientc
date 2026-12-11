@@ -26,6 +26,8 @@
  * Env:
  *   TORIRSSERVER_VERBOSE=1   log every packet in and out
  *   TORIRSSERVER_CACHE=dir   cache to read obj metadata from (default cache.osrs243.baked)
+ *   TORIRSSERVER_CACHE_REVISION=N  that cache's revision (default 243; 1 for cache.osrs1):
+ *                            every decoder opens it with the (oldschool, dat2, N) profile
  *   TORIRSSERVER_CONTENT=dir content tree (default OSRS-Content/osrs-content)
  *   TORIRSSERVER_SCRIPTS=dir compiled script pack (default <content>/scripts/build)
  *   TORIRSSERVER_HOME=x,z    tile to log in on (default 3222,3218 — Lumbridge castle

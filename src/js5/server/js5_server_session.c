@@ -8,6 +8,11 @@
 #include <string.h>
 
 #define JS5_HANDSHAKE_BYTES 21u
+/* Revision 1 (OldSchool's 2013 launch build) sends p1 15 + p4 revision and
+ * nothing else: the seeds arrived with later builds. The revision is what
+ * says how long the handshake is -- the client's own rule (js5/js5.c). */
+#define JS5_HANDSHAKE_BYTES_NO_SEEDS 5u
+#define JS5_REVISION_NO_SEEDS 1u
 #define JS5_REQUEST_BYTES 4u
 #define JS5_WIRE_BLOCK_BYTES 512u
 #define JS5_OUTPUT_SCRATCH_BYTES (16u * 1024u)
@@ -207,7 +212,8 @@ js5_session_handshake(struct Js5ServerSession* session)
             }
     }
 
-    /* Bytes 5..20 are login/XTEA seeds. They are deliberately never retained. */
+    /* Bytes 5..20 are login/XTEA seeds (none at revision 1). They are
+     * deliberately never retained. */
     memset(session->input, 0, sizeof(session->input));
     session->input_size = 0u;
     session->input_expected = JS5_REQUEST_BYTES;
@@ -290,6 +296,10 @@ Js5ServerSessionFeed(
             js5_session_fail(session, JS5_SERVER_SESSION_ERROR_PROTOCOL);
             return -1;
         }
+        if( session->state == JS5_SERVER_SESSION_HANDSHAKE &&
+            session->input_size == JS5_HANDSHAKE_BYTES_NO_SEEDS &&
+            js5_read_u32(session->input + 1u) == JS5_REVISION_NO_SEEDS )
+            session->input_expected = JS5_HANDSHAKE_BYTES_NO_SEEDS;
         if( session->input_size != session->input_expected )
             continue;
         if( session->state == JS5_SERVER_SESSION_HANDSHAKE )

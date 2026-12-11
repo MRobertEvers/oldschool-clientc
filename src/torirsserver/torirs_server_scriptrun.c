@@ -6163,7 +6163,7 @@ ToriRSServer_ScriptRun(
 
         if( !rev_name || !rev_name[0] )
         {
-            snprintf(default_rev, sizeof(default_rev), "osrs%d", TORIRSSERVER_CACHE_REVISION);
+            snprintf(default_rev, sizeof(default_rev), "osrs%d", ToriRSServer_CacheRevision());
             rev_name = default_rev;
         }
         run.rev = GameProtoRev_ByName(rev_name);

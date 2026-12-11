@@ -491,6 +491,34 @@ test_handshake_statuses(struct TestContext* context, struct Js5ServerCache* cach
                 output_size == 1u && output[0] == 6u);
     }
 
+    /* Revision 1 (OldSchool's 2013 launch build) sends p1 15 + p4 1 and no
+     * seeds: five bytes are the whole handshake, answered at once, and the
+     * next byte is already a request. */
+    {
+        struct Js5ServerSessionAlternate alternate = { 1u, cache };
+        uint8_t first[9] = { 15u, 0u, 0u, 0u, 1u, 2u, 0u, 0u, 0u };
+
+        Js5ServerSessionFree(session);
+        Js5ServerSessionConfigInit(&config);
+        config.alternates = &alternate;
+        config.alternate_count = 1u;
+        session = Js5ServerSessionNew(cache, &config, 40u);
+        CHECK(context, session != NULL);
+        CHECK(context, Js5ServerSessionFeed(session, first, 5u, 41u) == 0);
+        Js5ServerSessionGetStats(session, &stats);
+        CHECK(context, stats.state == JS5_SERVER_SESSION_ACTIVE && stats.client_revision == 1u);
+        CHECK(
+            context,
+            Js5ServerSessionPeekOutput(session, &output, &output_size) == 1 &&
+                output_size == 1u && output[0] == 0u);
+        CHECK(context, Js5ServerSessionConsumeOutput(session, 1u, 42u) == 0);
+        /* A logged-in request follows straight on: read as a request, not
+         * as the rest of a 21-byte handshake. */
+        CHECK(context, Js5ServerSessionFeed(session, first + 5u, 4u, 43u) == 0);
+        Js5ServerSessionGetStats(session, &stats);
+        CHECK(context, stats.state == JS5_SERVER_SESSION_ACTIVE);
+    }
+
 cleanup:
     Js5ServerSessionFree(session);
     return ok;

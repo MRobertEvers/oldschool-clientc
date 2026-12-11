@@ -22,7 +22,7 @@ static const RsprotProtDef rsprot_osrs1_server[] = {
     { "UPDATE_INV_FULL", 29, RSPROT_VARU16, NULL },
     { "MAP_PROJANIM", 32, 15, "MAP_PROJANIM_RS" },
     { "IF_RESYNC", 39, RSPROT_VARU16, NULL },
-    { "UPDATE_RUNENERGY", 41, 1, NULL },
+    { "UPDATE_RUNENERGY", 41, 1, "UPDATE_RUNENERGY_RS" },
     { "TRIGGER_ONDIALOGABORT", 42, 0, NULL },
     { "IF_SETEVENTS", 48, 12, NULL },
     { "IF_SETSCROLLPOS", 50, 6, NULL },

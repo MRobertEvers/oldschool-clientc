@@ -172,9 +172,7 @@ ToriRSServer_CacheOpen(
         return 0;
     }
 
-    profile.game = RSCACHE_GAME_OLDSCHOOL;
-    profile.epoch = RSCACHE_EPOCH_DAT2;
-    profile.revision = TORIRSSERVER_CACHE_REVISION;
+    profile = ToriRSServer_CacheProfile();
     RSCache_Dat2DiskSetProfile(srv->cache, &profile);
 
     /* The map archives are encrypted at some revisions; the keys sit beside

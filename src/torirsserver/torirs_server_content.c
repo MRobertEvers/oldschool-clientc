@@ -4367,10 +4367,7 @@ content_reload_check(
     assert(fields);
     assert(why);
     memset(&check, 0, sizeof(check));
-    check.profile = RSCache_ProfileZero();
-    check.profile.game = RSCACHE_GAME_OLDSCHOOL;
-    check.profile.epoch = RSCACHE_EPOCH_DAT2;
-    check.profile.revision = TORIRSSERVER_CACHE_REVISION;
+    check.profile = ToriRSServer_CacheProfile();
     check.kind = kind;
     check.fields = fields;
     if( g_band_register_problems )
