@@ -154,6 +154,73 @@ tool_transcode_framemap_to_animbase(
 }
 
 uint8_t*
+tool_transcode_model_to_form(
+    const struct RSCache_ModelForm* form,
+    const struct RSCache_Model* model,
+    const struct RSCache_ModelProvenance* prov,
+    const char* what,
+    uint32_t* out_size,
+    char*** warnings,
+    int* warning_count)
+{
+    assert(form);
+    assert(model);
+    assert(what);
+    assert(out_size);
+    *out_size = 0;
+
+    /* The file's own layout: its provenance re-encodes it byte-exact. */
+    if( prov && prov->form == form )
+    {
+        uint32_t bound = RSCache_ModelEncodeBound(model, prov);
+        uint8_t* out = malloc(bound);
+        assert(out);
+        uint32_t written = RSCache_ModelEncodeForm(form, model, prov, out, bound);
+        if( written == 0 )
+        {
+            char buf[256];
+            snprintf(buf, sizeof(buf), "%s: %s does not re-encode it", what, form->name);
+            add_w(warnings, warning_count, buf);
+            free(out);
+            return NULL;
+        }
+        *out_size = written;
+        return out;
+    }
+
+    /* Another layout: cut the model down to what `form` carries, and say so. */
+    struct RSCache_Model* copy = RSCache_ModelNewCopy(model);
+    uint32_t cut = RSCache_ModelCutForForm(form, copy);
+    if( cut )
+    {
+        char buf[512];
+        snprintf(buf, sizeof(buf), "%s converted %s -> %s, dropping:%s%s%s%s%s", what,
+                 prov ? tool_model_format_name(prov->format) : "(no provenance)", form->name,
+                 (cut & RSCACHE_MODEL_CUT_FACE_Z) ? " faceZOffsets" : "",
+                 (cut & RSCACHE_MODEL_CUT_ANIMAYA) ? " animaya skins" : "",
+                 (cut & RSCACHE_MODEL_CUT_VERSION) ? " the version byte (vertices scaled down)" : "",
+                 (cut & RSCACHE_MODEL_CUT_FACE_INFO) ? " hidden-face info bits" : "",
+                 (cut & RSCACHE_MODEL_CUT_MAPPING) ? " complex/cube texture mapping" : "");
+        add_w(warnings, warning_count, buf);
+    }
+    uint32_t bound = RSCache_ModelEncodeBound(copy, NULL);
+    uint8_t* out = malloc(bound);
+    assert(out);
+    uint32_t written = RSCache_ModelEncodeForm(form, copy, NULL, out, bound);
+    RSCache_ModelFree(copy);
+    if( written == 0 )
+    {
+        char buf[256];
+        snprintf(buf, sizeof(buf), "%s: %s cannot carry it; not written", what, form->name);
+        add_w(warnings, warning_count, buf);
+        free(out);
+        return NULL;
+    }
+    *out_size = written;
+    return out;
+}
+
+uint8_t*
 tool_transcode_model_to_ob2(
     const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* prov,
@@ -161,49 +228,8 @@ tool_transcode_model_to_ob2(
     char*** warnings,
     int* warning_count)
 {
-    assert(model && out_size);
-    *out_size = 0;
-
-    if( prov && prov->format != RSCACHE_MODEL_FORMAT_OB2 )
-    {
-        int hd_faces = 0;
-        if( model->texture_render_types )
-        {
-            for( int i = 0; i < model->textured_face_count; i++ )
-            {
-                if( model->texture_render_types[i] != 0 )
-                    hd_faces++;
-            }
-        }
-        char buf[512];
-        snprintf(
-            buf,
-            sizeof(buf),
-            "model downgraded %s -> OB2: only standard-definition geometry "
-            "transcodes (flat/gouraud faces, per-face colour/alpha/priority/"
-            "labels, render-type-0 triangle-mapped textures). High-definition "
-            "data is dropped: animaya skin, the separate face-texture section, "
-            "and %d of %d textured faces using complex/cube/scroll mapping, "
-            "which OB2 re-encodes as triangle mapping with unauthored UVs.",
-            tool_model_format_name(prov->format),
-            hd_faces,
-            model->textured_face_count);
-        add_w(warnings, warning_count, buf);
-    }
-
-    uint32_t bound = RSCache_ModelEncodeBound(model, prov);
-    uint8_t* out = malloc(bound);
-    if( !out )
-        return NULL;
-    uint32_t written =
-        RSCache_ModelEncodeFormat(model, prov, RSCACHE_MODEL_FORMAT_OB2, out, bound);
-    if( written == 0 )
-    {
-        free(out);
-        return NULL;
-    }
-    *out_size = written;
-    return out;
+    return tool_transcode_model_to_form(&RSCACHE_MODEL_FORM_OB2_V1, model, prov, "model", out_size,
+                                        warnings, warning_count);
 }
 
 int

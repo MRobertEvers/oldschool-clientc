@@ -41,9 +41,8 @@
  *       absent), plus byte-exact re-encode with provenance;
  *   (b) pseudo-random models (fixed seed) encoded by the OLD encoder in all four
  *       formats, including OB3/V3 complex texture triangles with synthetic
- *       mapping tails and OB3 version bytes 1, 12, 13, 14, 15 and 16; and the
- *       ext_v1 / mat_v1 forms, which no pre-forms codec matches, checked for
- *       byte-exact round trip against their v2 siblings;
+ *       mapping tails and OB3 version bytes 1, 12, 13, 14, 15 and 16; and
+ *       osrs230's no-provenance encode checked to be ext_v2's (M7);
  *   (c) corruption: byte flips, truncations and stamp forgeries of a sample of
  *       (a) and (b).
  */
@@ -218,6 +217,8 @@ void Oracle_ModelFree(struct RSCache_Model*);
 #undef RSCache_ModelBonesFree
 #undef RSCache_ModelFree
 
+#include "model_canon.h"
+
 /* ============================================================== the records === */
 
 /* A record is a sequence of (tag, length, bytes) fields. Comparing two records
@@ -350,11 +351,63 @@ rec_model(
     REC_ARRAY(r, "face_z_offsets", m->face_z_offsets, fc);
 }
 
-/* `form` is deliberately not recorded: the oracle predates it. */
+/* ===================================================== oracle exemptions === */
+/*
+ * The fixes that change what the forms do relative to the oracle, each with
+ * the narrowest carve-out that lets the rest of the record still be compared
+ * byte for byte. test_model_fixes.c tests each fix on its own.
+ *
+ *  M2  ext/mat write the faceZOffsets gate back as read (any value, or none):
+ *      the oracle wrote 0. "encode(prov)" is not compared for a file whose
+ *      gate is not 0 or 1 (g_exempt_prov_encode).
+ *  M3  OB3 encodes its complex columns from the model, so its provenance tail
+ *      starts after them: the oracle's tail is compared less exactly those
+ *      columns (rec_prov). mat carries its columns in provenance->mapping: the
+ *      new record joins mapping and tail back up.
+ *  M4  mat's tail is captured by position; the oracle cut the faceZOffsets
+ *      length from its END. The new record reproduces the oracle's cut from
+ *      the new fields (rec_prov), and "encode(prov)" is not compared when
+ *      bytes follow the section (g_exempt_prov_encode).
+ *  M1  An encode without a provenance may differ from the oracle's only where
+ *      the oracle's output does not read back as the model (model_canon.h):
+ *      checked per field in compare_one (exempt_encode).
+ *  F1  Sections that run into the trailer reject the file (the oracle read
+ *      on): an input the oracle decoded and the forms reject must be one
+ *      layout_overruns() says overruns.
+ */
+
+/* Set by the parent before the oracle's child forks, so both sides record
+ * the same marker in place of the "encode(prov)" fields. */
+static int g_exempt_prov_encode = 0;
+
+/** Bytes OB3's complex columns take: what the oracle's tail had in front. */
+static int
+ob3_complex_bytes(const struct RSCache_Model* m)
+{
+    int complex = 0;
+    int cube = 0;
+    for( int k = 0; m->texture_render_types && k < m->textured_face_count; k++ )
+    {
+        int t = m->texture_render_types[k];
+        complex += t >= 1 && t <= 3;
+        cube += t == 2;
+    }
+    int v = m->format_version;
+    int scale = v < 14 ? 6 : (v == 14 ? 7 : 9);
+    return complex * (6 + scale + 3) + cube * 2;
+}
+
+/**
+ * `form` is deliberately not recorded, nor face_z_gate or mapping: the oracle
+ * predates them. The tail is recorded as the ORACLE would have captured it
+ * (M3, M4 above), so that a difference anywhere else still shows.
+ */
 static void
 rec_prov(
     struct rec* r,
-    const struct RSCache_ModelProvenance* p)
+    const struct RSCache_ModelProvenance* p,
+    const struct RSCache_Model* m,
+    int old)
 {
     /* null-sentinel: NULL is "no provenance came back", recorded as such */
     if( !p )
@@ -372,8 +425,50 @@ rec_prov(
     int fc = p->face_count > 0 ? p->face_count : 0;
     REC_ARRAY(r, "prov.face_index_types", p->face_index_types, fc);
     REC_ARRAY(r, "prov.face_info_bytes", p->face_info_bytes, fc);
-    rec_int(r, "prov.tail_size", p->tail_size);
-    REC_ARRAY(r, "prov.tail", p->tail, p->tail_size > 0 ? p->tail_size : 0);
+
+    const uint8_t* tail = p->tail;
+    int tail_size = p->tail_size > 0 ? p->tail_size : 0;
+    uint8_t* joined = NULL;
+    if( old && m && p->format == RSCACHE_MODEL_FORMAT_OB3 )
+    {
+        /* M3: the oracle's tail began with the complex columns. */
+        int cut = ob3_complex_bytes(m);
+        if( cut > tail_size )
+            cut = tail_size;
+        tail += cut;
+        tail_size -= cut;
+    }
+    else if( !old && m && p->form == &RSCACHE_MODEL_FORM_MAT_V2 )
+    {
+        /* M3/M4: mapping, trailing-flag block, then the oracle's cut -- it
+         * kept the first len(post) bytes of (faceZOffsets ++ post). */
+        int pre = p->tail_size > 0 ? (p->tail[0] ? 11 : 1) : 0;
+        int post = p->tail_size - pre;
+        int zlen = p->face_z_gate == -1 ? 0 : (p->face_z_gate == 1 ? 1 + m->face_count : 1);
+        joined = malloc((size_t)(p->mapping_size + pre + zlen + post) + 1);
+        assert(joined);
+        int at = 0;
+        if( p->mapping_size > 0 )
+            memcpy(joined + at, p->mapping, (size_t)p->mapping_size);
+        at += p->mapping_size;
+        if( pre > 0 )
+            memcpy(joined + at, p->tail, (size_t)pre);
+        at += pre;
+        if( zlen > 0 )
+        {
+            joined[at++] = (uint8_t)p->face_z_gate;
+            for( int i = 1; i < zlen; i++ )
+                joined[at++] = (uint8_t)m->face_z_offsets[i - 1];
+        }
+        if( post > 0 )
+            memcpy(joined + at, p->tail + pre, (size_t)post);
+        at += post;
+        tail = joined;
+        tail_size = at - zlen;
+    }
+    rec_int(r, "prov.tail_size", tail_size);
+    REC_ARRAY(r, "prov.tail", tail_size > 0 ? tail : NULL, tail_size);
+    free(joined);
 }
 
 /** Name the first field at which two records part. */
@@ -416,10 +511,14 @@ static struct RSCache g_osrs230;
 static struct RSCache g_osrs239;
 static struct RSCache g_rs643;
 
-/* The profiles whose no-provenance RSCache_ModelEncode is compared old vs new.
- * osrs230 is excluded on purpose: it authors ext_v1 now (no faceZOffsets gate),
- * the old code wrote V2 with the gate -- checked separately. */
-static const struct RSCache* g_encode_profiles[4];
+/* The profiles whose no-provenance RSCache_ModelEncode is compared old vs new
+ * (osrs230 included again: it authors ext_v2, the old code's V2, since M7). */
+#define ENCODE_PROFILES 5
+static const struct RSCache* g_encode_profiles[ENCODE_PROFILES];
+static const char* const g_encode_profile_names[ENCODE_PROFILES] = {
+    "lc254", "osrs184", "osrs230", "osrs239", "643"
+};
+static const char* const g_format_names[4] = { "ob2", "ob3", "v2", "v3" };
 
 /* ================================================================ one record === */
 
@@ -439,7 +538,7 @@ record_codec(
     struct RSCache_Model* m = old ? Oracle_ModelNewDecodeProvenance(data, size, &prov)
                                   : RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, data, size, &prov);
     rec_model(r, m);
-    rec_prov(r, prov);
+    rec_prov(r, prov, m, old);
     if( !m )
         return;
 
@@ -447,26 +546,35 @@ record_codec(
                    (uint32_t)size + 64u;
     uint8_t* out = malloc(cap);
     assert(out);
+    char tag[64];
 
     uint32_t n = old ? Oracle_ModelEncodeFormat(m, prov, prov->format, out, cap)
                      : RSCache_ModelEncodeFormat(m, prov, prov->format, out, cap);
-    rec_field(r, "encode(prov)", out, n);
+    if( g_exempt_prov_encode )
+        rec_int(r, "encode(prov) [exempt M2/M4]", 1);
+    else
+        rec_field(r, "encode(prov)", out, n);
 
     for( int f = RSCACHE_MODEL_FORMAT_OB2; f <= RSCACHE_MODEL_FORMAT_V3; f++ )
     {
         n = old ? Oracle_ModelEncodeFormat(m, NULL, f, out, cap)
                 : RSCache_ModelEncodeFormat(m, NULL, f, out, cap);
-        rec_field(r, "encode(no prov, format)", out, n);
+        snprintf(tag, sizeof(tag), "encode(no prov, format %d)", f);
+        rec_field(r, tag, out, n);
     }
-    for( int i = 0; i < 4; i++ )
+    for( int i = 0; i < ENCODE_PROFILES; i++ )
     {
         n = old ? Oracle_ModelEncode(g_encode_profiles[i], m, NULL, out, cap)
                 : RSCache_ModelEncode(g_encode_profiles[i], m, NULL, out, cap);
-        rec_field(r, "encode(profile, no prov)", out, n);
+        snprintf(tag, sizeof(tag), "encode(no prov, profile %d)", i);
+        rec_field(r, tag, out, n);
     }
     n = old ? Oracle_ModelEncode(&g_lc254, m, prov, out, cap)
             : RSCache_ModelEncode(&g_lc254, m, prov, out, cap);
-    rec_field(r, "encode(profile, prov)", out, n);
+    if( g_exempt_prov_encode )
+        rec_int(r, "encode(profile, prov) [exempt M2/M4]", 1);
+    else
+        rec_field(r, "encode(profile, prov)", out, n);
 
     free(out);
     if( old )
@@ -627,7 +735,7 @@ record_old(
             assert(p);
             struct RSCache_Model* m = decode_ob2(in, size, p);
             rec_model(&mine, m);
-            rec_prov(&mine, m ? p : NULL);
+            rec_prov(&mine, m ? p : NULL, m, 1);
         }
         else
         {
@@ -694,6 +802,292 @@ record_old(
     return present ? OLD_MODEL : OLD_NULL;
 }
 
+/* =================================================== exemption helpers === */
+
+static int
+rd2(
+    const uint8_t* d,
+    int at)
+{
+    return (d[at] << 8) | d[at + 1];
+}
+
+/**
+ * F1: does the file's own trailer lay out something that runs into the
+ * trailer -- its sections, the order-B texture mapping and trailing-flag
+ * block (into OB3's version byte too), or a gated faceZOffsets block? The
+ * forms reject such a file; the oracle read on as long as it stayed inside
+ * the buffer. Computed here from the bytes, independently of the forms.
+ */
+static int
+layout_overruns(
+    const uint8_t* d,
+    int size)
+{
+    int stamp = 0;
+    if( size >= 2 && d[size - 2] == 0xFF && d[size - 1] >= 0xFD )
+        stamp = d[size - 1];
+
+    if( stamp == 0 || stamp == 0xFE )
+    {
+        int T = stamp == 0 ? 18 : 23;
+        if( size < T )
+            return 0;
+        const uint8_t* t = d + size - T;
+        int vc = rd2(t, 0), fc = rd2(t, 2), tc = t[4];
+        int nflags = stamp == 0 ? 5 : 6;
+        const uint8_t* f = t + 5;
+        const uint8_t* c = t + 5 + nflags;
+        int vskin = stamp == 0 ? (f[4] == 1 ? vc : 0) : rd2(c, 8);
+        long end = (long)vc + fc + (f[1] == 255 ? fc : 0) + (f[3] == 1 ? fc : 0) +
+                   (f[0] == 1 ? fc : 0) + vskin + (f[2] == 1 ? fc : 0) + rd2(c, 6) + fc * 2 +
+                   tc * 6 + rd2(c, 0) + rd2(c, 2) + rd2(c, 4);
+        if( end > size - T )
+            return 1;
+        if( stamp == 0xFE && end < size - T && d[end] == 1 && end + 1 + fc > size - T )
+            return 1;
+        return 0;
+    }
+
+    int ob3 = stamp == 0xFF;
+    int T = ob3 ? 23 : 26;
+    if( size < T )
+        return 0;
+    const uint8_t* t = d + size - T;
+    int vc = rd2(t, 0), fc = rd2(t, 2), tc = t[4];
+    const uint8_t* f = t + 5;
+    const uint8_t* c = t + 5 + (ob3 ? 6 : 7);
+    int info = ob3 ? (f[0] & 1) : f[0] == 1;
+    int vskin = ob3 ? (f[5] == 1 ? vc : 0) : rd2(c, 10);
+    long end = (long)tc + vc + (info ? fc : 0) + fc + (f[1] == 255 ? fc : 0) + (f[3] == 1 ? fc : 0) +
+               vskin + (f[2] == 1 ? fc : 0) + rd2(c, 6) + (f[4] == 1 ? fc * 2 : 0) + rd2(c, 8) +
+               fc * 2 + rd2(c, 0) + rd2(c, 2) + rd2(c, 4);
+    if( end > size - T )
+        return 1;
+    int simple = 0, complex = 0, cube = 0;
+    for( int k = 0; k < tc && k < size; k++ )
+    {
+        simple += d[k] == 0;
+        complex += d[k] >= 1 && d[k] <= 3;
+        cube += d[k] == 2;
+    }
+    int version_byte = ob3 && (f[0] & 8) != 0;
+    int scale = 6;
+    if( version_byte )
+    {
+        int v = d[size - 24];
+        scale = v < 14 ? 6 : (v == 14 ? 7 : 9);
+    }
+    long mapping_end = end + simple * 6 +
+                       (ob3 ? complex * (6 + scale + 3) + cube * 2 : complex * 17 + cube * 2);
+    long limit = size - T - version_byte;
+    if( mapping_end + 1 > limit || mapping_end >= size )
+        return 1;
+    long after = mapping_end + (d[mapping_end] ? 11 : 1);
+    if( after > limit )
+        return 1;
+    if( !ob3 && after < size - T && d[after] == 1 && after + 1 + fc > size - T )
+        return 1;
+    return 0;
+}
+
+/** M2/M4: is this a file whose "encode(prov)" the oracle got wrong? */
+static int
+prov_encode_exempt(const struct RSCache_ModelProvenance* p)
+{
+    if( !p )
+        return 0;
+    bool gated = p->form == &RSCACHE_MODEL_FORM_EXT_V2 || p->form == &RSCACHE_MODEL_FORM_MAT_V2;
+    if( !gated )
+        return 0;
+    if( p->face_z_gate != 0 && p->face_z_gate != 1 )
+        return 1; /* M2 */
+    if( p->form == &RSCACHE_MODEL_FORM_MAT_V2 && p->tail_size > 0 )
+    {
+        int pre = p->tail[0] ? 11 : 1;
+        if( p->tail_size > pre )
+            return 1; /* M4 */
+    }
+    return 0;
+}
+
+/** Does `bytes` decode, by `form`, as `m` (model_canon.h)? */
+static int
+reads_back_as(
+    const struct RSCache_ModelForm* form,
+    const uint8_t* bytes,
+    int size,
+    const struct RSCache_Model* m,
+    char* why,
+    size_t why_size)
+{
+    if( size <= 0 )
+    {
+        snprintf(why, why_size, "nothing written");
+        return 0;
+    }
+    struct RSCache_Model* back = form->new_decode(bytes, size, NULL);
+    if( !back )
+    {
+        snprintf(why, why_size, "%s rejects it", form->name);
+        return 0;
+    }
+    int ok = model_canon_equal(m, back, form, why, why_size);
+    RSCache_ModelFree(back);
+    return ok;
+}
+
+/** One (tag, bytes) field of a record; `size` -1 for an absent value. */
+struct rec_cursor
+{
+    const struct rec* r;
+    size_t at;
+    char tag[256];
+    const uint8_t* bytes;
+    int64_t size;
+};
+
+static int
+rec_next(struct rec_cursor* c)
+{
+    if( c->at >= c->r->size )
+        return 0;
+    uint8_t len = c->r->data[c->at];
+    memcpy(c->tag, c->r->data + c->at + 1, len);
+    c->tag[len] = 0;
+    memcpy(&c->size, c->r->data + c->at + 1 + len, sizeof(c->size));
+    c->bytes = c->r->data + c->at + 1 + len + sizeof(c->size);
+    c->at += 1 + len + sizeof(c->size) + (c->size > 0 ? (size_t)c->size : 0);
+    return 1;
+}
+
+/** The first field tagged `tag` in `r`; 0 if there is none. */
+static int
+rec_find(
+    const struct rec* r,
+    const char* tag,
+    const uint8_t** bytes,
+    int64_t* size)
+{
+    struct rec_cursor c = { r, 0, "", NULL, 0 };
+    while( rec_next(&c) )
+    {
+        if( strcmp(c.tag, tag) == 0 )
+        {
+            *bytes = c.bytes;
+            *size = c.size;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * F2: did the OLD decode hand on a textured face whose coordinate names a
+ * triangle that is not there (index >= textured_face_count)? The forms reject
+ * such a file (order B always; OB2 also with no triangles, as ext did). Read
+ * from the oracle's own record of its decode.
+ */
+static int
+old_names_missing_triangle(const struct rec* old_rec)
+{
+    const uint8_t* b = NULL;
+    int64_t n = 0;
+    if( !rec_find(old_rec, "textured_face_count", &b, &n) || n != 8 )
+        return 0;
+    int64_t tc;
+    memcpy(&tc, b, sizeof(tc));
+    const uint8_t* tex = NULL;
+    const uint8_t* coords = NULL;
+    int64_t ntex = 0;
+    int64_t ncoords = 0;
+    if( !rec_find(old_rec, "face_textures", &tex, &ntex) || ntex <= 0 )
+        return 0;
+    if( !rec_find(old_rec, "face_texture_coords", &coords, &ncoords) || ncoords != ntex )
+        return 0;
+    for( int64_t i = 0; i < ntex / 2; i++ )
+    {
+        int16_t t;
+        int16_t c;
+        memcpy(&t, tex + i * 2, 2);
+        memcpy(&c, coords + i * 2, 2);
+        if( t != -1 && c != -1 && c >= tc )
+            return 1;
+    }
+    return 0;
+}
+
+/**
+ * M1: walk two records field by field. A field may differ only if it is an
+ * encode without a provenance whose OLD output does not read back as the
+ * model (the oracle wrote what the layout cannot carry, or wrote it wrong),
+ * and then the NEW output, if any, must read back as the model. Returns 1
+ * when that holds for every differing field; `*exempted` counts them.
+ */
+static int
+records_agree_m1(
+    const struct rec* old_rec,
+    const struct rec* new_rec,
+    const struct RSCache_Model* m,
+    int* exempted,
+    char* diff,
+    size_t diff_size)
+{
+    struct rec_cursor a = { old_rec, 0, "", NULL, 0 };
+    struct rec_cursor b = { new_rec, 0, "", NULL, 0 };
+    for( ;; )
+    {
+        int ha = rec_next(&a);
+        int hb = rec_next(&b);
+        if( !ha || !hb )
+        {
+            if( ha != hb )
+            {
+                snprintf(diff, diff_size, "record lengths differ");
+                return 0;
+            }
+            return 1;
+        }
+        if( strcmp(a.tag, b.tag) != 0 )
+        {
+            snprintf(diff, diff_size, "field order (%s vs %s)", a.tag, b.tag);
+            return 0;
+        }
+        if( a.size == b.size && (a.size <= 0 || memcmp(a.bytes, b.bytes, (size_t)a.size) == 0) )
+            continue;
+
+        int index = -1;
+        const struct RSCache_ModelForm* form = NULL;
+        if( sscanf(a.tag, "encode(no prov, format %d)", &index) == 1 )
+            form = RSCache_ModelFormForFormat(index);
+        else if( sscanf(a.tag, "encode(no prov, profile %d)", &index) == 1 )
+            form = RSCache_ModelAuthorForm(g_encode_profiles[index]);
+        if( !form || !m )
+        {
+            snprintf(diff, diff_size, "%s (old len %lld, new len %lld)", a.tag, (long long)a.size,
+                     (long long)b.size);
+            return 0;
+        }
+        char why_old[128] = "";
+        char why_new[128] = "";
+        const char* target = strstr(a.tag, "format") ? g_format_names[index & 3]
+                                                     : g_encode_profile_names[index];
+        if( reads_back_as(form, a.bytes, (int)a.size, m, why_old, sizeof(why_old)) )
+        {
+            snprintf(diff, diff_size, "%s [%s]: the old output reads back as the model, the new %s",
+                     a.tag, target, b.size > 0 ? "differs" : "refused");
+            return 0;
+        }
+        if( b.size > 0 && !reads_back_as(form, b.bytes, (int)b.size, m, why_new, sizeof(why_new)) )
+        {
+            snprintf(diff, diff_size, "%s [%s]: the new output does not read back as the model (%s)",
+                     a.tag, target, why_new);
+            return 0;
+        }
+        (*exempted)++;
+    }
+}
+
 /* =============================================================== comparison === */
 
 struct tally
@@ -708,6 +1102,11 @@ struct tally
     int ub_new_rejected;
     int ub_new_accepted;
     int ub_rescued;
+    /* Exemptions taken (see "oracle exemptions"). */
+    int m1_fields;
+    int f1_overrun;
+    int f2_missing_triangle;
+    int m24_prov_encode;
 };
 
 static int g_verbose_budget = 20;
@@ -732,11 +1131,20 @@ compare_one(
     assert(copy);
     memcpy(copy, data, (size_t)size);
 
+    /* The new decode, for the exemptions: M2/M4 is decided by it before the
+     * oracle's child forks (both sides then record the same marker). */
+    struct RSCache_ModelProvenance* new_prov = NULL;
+    struct RSCache_Model* new_model =
+        RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, copy, size, &new_prov);
+    g_exempt_prov_encode = prov_encode_exempt(new_prov);
+    t->m24_prov_encode += g_exempt_prov_encode;
+
     struct rec old_rec = { 0 };
     struct rec new_rec = { 0 };
     char why[256] = "";
     enum old_outcome oc = record_old(&old_rec, data, size, why, sizeof(why), 0);
     record_codec(&new_rec, copy, size, 0);
+    g_exempt_prov_encode = 0;
 
     int new_accepted = 0;
     const char* new_form = "-";
@@ -759,9 +1167,9 @@ compare_one(
         struct RSCache_Model* m2 = RSCache_ModelSetDecode(&RSCACHE_MODEL_SET_SNIFF, copy, size, &p2);
         struct rec r1 = { 0 }, r2 = { 0 };
         rec_model(&r1, m1);
-        rec_prov(&r1, p1);
+        rec_prov(&r1, p1, m1, 0);
         rec_model(&r2, m2);
-        rec_prov(&r2, p2);
+        rec_prov(&r2, p2, m2, 0);
         RSCACHE_CHECK(r1.size == r2.size && memcmp(r1.data, r2.data, r1.size) == 0);
         int stamped = size >= 2 && copy[size - 2] == 0xFF &&
                       (copy[size - 1] == 0xFF || copy[size - 1] == 0xFE || copy[size - 1] == 0xFD);
@@ -772,7 +1180,7 @@ compare_one(
                 RSCache_ModelNewDecodeProfileProvenance(&g_lc254, copy, size, &p3);
             struct rec r3 = { 0 };
             rec_model(&r3, m3);
-            rec_prov(&r3, p3);
+            rec_prov(&r3, p3, m3, 0);
             RSCACHE_CHECK(r3.size == r2.size && memcmp(r3.data, r2.data, r3.size) == 0);
             rec_free(&r3);
             RSCache_ModelFree(m3);
@@ -815,7 +1223,7 @@ compare_one(
                 struct RSCache_ModelProvenance* p = NULL;
                 struct RSCache_Model* m = form_decode(&RSCACHE_MODEL_FORM_OB2_V1, copy, size, &p);
                 rec_model(&n, m);
-                rec_prov(&n, p);
+                rec_prov(&n, p, m, 0);
                 rescued = o2 == OLD_MODEL && o.size == n.size && memcmp(o.data, n.data, o.size) == 0;
                 RSCache_ModelFree(m);
                 RSCache_ModelProvenanceFree(p);
@@ -849,16 +1257,42 @@ compare_one(
         else
             t->old_null++;
         rscache_test_checks++;
+        char diff[512] = "";
+        int exempt_fields = 0;
+        int stamped_form_rejects = 0;
+        if( oc == OLD_MODEL && new_prov && new_prov->form == &RSCACHE_MODEL_FORM_OB2_V1 &&
+            size >= 2 && copy[size - 2] == 0xFF && copy[size - 1] >= 0xFD )
+            stamped_form_rejects = 1;
         if( old_rec.size == new_rec.size && memcmp(old_rec.data, new_rec.data, old_rec.size) == 0 )
         {
+            t->agree++;
+        }
+        else if( oc == OLD_MODEL && (!new_model || stamped_form_rejects) && layout_overruns(copy, size) )
+        {
+            /* F1: the oracle decoded a file whose sections run into its
+             * trailer; the forms reject it (or, stamped, read it as the exact
+             * OB2 file it also is). */
+            t->f1_overrun++;
+            t->agree++;
+        }
+        else if( oc == OLD_MODEL && !new_model && old_names_missing_triangle(&old_rec) )
+        {
+            /* F2: the oracle handed on a coordinate past the triangles. */
+            t->f2_missing_triangle++;
+            t->agree++;
+        }
+        else if( new_model && records_agree_m1(&old_rec, &new_rec, new_model, &exempt_fields, diff,
+                                               sizeof(diff)) )
+        {
+            t->m1_fields += exempt_fields;
             t->agree++;
         }
         else
         {
             t->disagree++;
             rscache_test_failures++;
-            char diff[512];
-            rec_diff(&old_rec, &new_rec, diff, sizeof(diff));
+            if( !diff[0] )
+                rec_diff(&old_rec, &new_rec, diff, sizeof(diff));
             /* MODEL_FORMS_DUMP=<dir>: keep the input for a closer look. */
             const char* dump = getenv("MODEL_FORMS_DUMP");
             if( dump )
@@ -896,6 +1330,8 @@ compare_one(
 
     rec_free(&old_rec);
     rec_free(&new_rec);
+    RSCache_ModelFree(new_model);
+    RSCache_ModelProvenanceFree(new_prov);
     free(copy);
     return new_accepted;
 }
@@ -907,9 +1343,12 @@ tally_print(
 {
     printf(
         "   %s: %d inputs; old: %d model, %d null, %d UB | agree %d, disagree %d | "
-        "UB: new rejected %d, rescued by the OB2 retry %d, new accepted %d | byte-exact %d\n",
+        "UB: new rejected %d, read as exact OB2 %d, new accepted %d | byte-exact %d\n"
+        "      exemptions: M1 encode fields %d, M2/M4 prov encodes %d, F1 overruns %d, "
+        "F2 missing triangles %d\n",
         name, t->inputs, t->old_model, t->old_null, t->old_ub, t->agree, t->disagree,
-        t->ub_new_rejected, t->ub_rescued, t->ub_new_accepted, t->byte_exact);
+        t->ub_new_rejected, t->ub_rescued, t->ub_new_accepted, t->byte_exact, t->m1_fields,
+        t->m24_prov_encode, t->f1_overrun, t->f2_missing_triangle);
 }
 
 /* ========================================================== sample corpus === */
@@ -1227,52 +1666,6 @@ form_decode(
     return m;
 }
 
-/**
- * ext_v1 against ext_v2 (and mat_v1 against mat_v2) on one stamped file: the v1
- * form accepts the same files, decodes the same model less face_z_offsets, and
- * re-encodes byte-exact through its own provenance (the faceZOffsets bytes ride
- * in its tail).
- */
-static void
-check_v1_sibling(
-    const struct RSCache_ModelForm* v1,
-    const struct RSCache_ModelForm* v2,
-    const uint8_t* data,
-    int size,
-    int* exact)
-{
-    struct RSCache_ModelProvenance* p1 = NULL;
-    struct RSCache_ModelProvenance* p2 = NULL;
-    struct RSCache_Model* m1 = form_decode(v1, data, size, &p1);
-    struct RSCache_Model* m2 = form_decode(v2, data, size, &p2);
-    RSCACHE_CHECK((m1 != NULL) == (m2 != NULL));
-    if( m1 && m2 )
-    {
-        int8_t* z = m2->face_z_offsets;
-        m2->face_z_offsets = NULL;
-        struct rec r1 = { 0 }, r2 = { 0 };
-        rec_model(&r1, m1);
-        rec_model(&r2, m2);
-        m2->face_z_offsets = z;
-        RSCACHE_CHECK(r1.size == r2.size && memcmp(r1.data, r2.data, r1.size) == 0);
-        rec_free(&r1);
-        rec_free(&r2);
-
-        uint32_t cap = RSCache_ModelEncodeBound(m1, p1) + 64u;
-        uint8_t* out = malloc(cap);
-        assert(out);
-        uint32_t n = v1->encode(m1, p1, out, cap);
-        int ok = n == (uint32_t)size && memcmp(out, data, (size_t)size) == 0;
-        RSCACHE_CHECK(ok);
-        *exact += ok;
-        free(out);
-    }
-    RSCache_ModelFree(m1);
-    RSCache_ModelProvenanceFree(p1);
-    RSCache_ModelFree(m2);
-    RSCache_ModelProvenanceFree(p2);
-}
-
 static void
 part_b(void)
 {
@@ -1283,8 +1676,8 @@ part_b(void)
     int refused[4] = { 0 };
     int written[4] = { 0 };
     int complex_written = 0;
-    int v1_exact = 0;
-    int v1_checked = 0;
+    int m1_differ = 0;
+    int m3_skipped = 0;
     int author230_ok = 0;
     int author230_checked = 0;
     char label[96];
@@ -1308,12 +1701,51 @@ part_b(void)
         assert(out);
         uint32_t n = Oracle_ModelEncodeFormat(m, p, format, out, cap);
 
-        /* The forms' encoder, same model, same provenance: same bytes. */
+        /* The forms' encoder, same model, same provenance: same bytes --
+         * exemption M1/M6: unless the old bytes do not read back as the model
+         * (the oracle wrote what the layout cannot carry), and then the new
+         * encoder either refuses or writes bytes that do read back.
+         * Exemption M3: a hand-made complex provenance for v3 is the oracle's
+         * own OB3-shaped mapping; the mat form carries its columns verbatim
+         * and refuses non-zero complex parameters, so there is no common
+         * ground to compare (test_model_fixes.c covers mat's mapping). */
+        uint32_t bound_new = RSCache_ModelEncodeBound(m, p) + 64u;
+        if( bound_new > cap )
+            cap = bound_new;
         uint8_t* out_new = malloc(cap);
         assert(out_new);
         uint32_t n_new = RSCache_ModelEncodeFormat(m, p, format, out_new, cap);
-        RSCACHE_CHECK_EQ(n_new, n);
-        RSCACHE_CHECK(n_new != n || memcmp(out, out_new, n) == 0);
+        if( n_new != n || memcmp(out, out_new, n) != 0 )
+        {
+            const struct RSCache_ModelForm* form = RSCache_ModelFormForFormat(format);
+            char why[128] = "";
+            if( p && format == RSCACHE_MODEL_FORMAT_V3 )
+            {
+                m3_skipped++;
+            }
+            else
+            {
+                int old_reads = n > 0 && reads_back_as(form, out, (int)n, m, why, sizeof(why));
+                int new_reads =
+                    n_new > 0 && reads_back_as(form, out_new, (int)n_new, m, why, sizeof(why));
+                if( old_reads || (n_new > 0 && !new_reads) )
+                {
+                    printf("   FAIL random %s #%d%s v%d: old %u bytes (%s), new %u bytes (%s): %s\n",
+                           names[format], iter, p ? " prov" : "", version, n,
+                           old_reads ? "reads back" : "does not read back", n_new,
+                           new_reads ? "reads back" : "does not read back", why);
+                    if( getenv("MF_DUMP") )
+                    {
+                        FILE* f = fopen(getenv("MF_DUMP"), "wb");
+                        fwrite(out, 1, n, f);
+                        fclose(f);
+                    }
+                }
+                RSCACHE_CHECK(!old_reads);
+                RSCACHE_CHECK(n_new == 0 || new_reads);
+                m1_differ++;
+            }
+        }
 
         if( n == 0 )
         {
@@ -1328,24 +1760,9 @@ part_b(void)
             compare_one(&t, label, out, (int)n, 0);
             if( iter % 3 == 0 )
                 sample_keep(out, (int)n);
-
-            if( format == RSCACHE_MODEL_FORMAT_V2 )
-            {
-                v1_checked++;
-                check_v1_sibling(&RSCACHE_MODEL_FORM_EXT_V1, &RSCACHE_MODEL_FORM_EXT_V2, out,
-                                 (int)n, &v1_exact);
-            }
-            if( format == RSCACHE_MODEL_FORMAT_V3 )
-            {
-                v1_checked++;
-                check_v1_sibling(&RSCACHE_MODEL_FORM_MAT_V1, &RSCACHE_MODEL_FORM_MAT_V2, out,
-                                 (int)n, &v1_exact);
-            }
         }
 
-        /* osrs230 authors ext_v1: the V2 layout without the faceZOffsets gate.
-         * (The old code wrote V2 with the gate; this is the one intended
-         * difference, and no caller encodes for osrs230 without a provenance.) */
+        /* M7: osrs230 authors ext_v2, the layout its caches carry (B10/B11). */
         if( !p )
         {
             uint8_t* a = malloc(cap);
@@ -1353,7 +1770,7 @@ part_b(void)
             assert(a);
             assert(b);
             uint32_t na = RSCache_ModelEncode(&g_osrs230, m, NULL, a, cap);
-            uint32_t nb = RSCACHE_MODEL_FORM_EXT_V1.encode(m, NULL, b, cap);
+            uint32_t nb = RSCACHE_MODEL_FORM_EXT_V2.encode(m, NULL, b, cap);
             author230_checked++;
             int ok = na == nb && memcmp(a, b, na) == 0;
             RSCACHE_CHECK(ok);
@@ -1372,9 +1789,9 @@ part_b(void)
            "%d with complex texture triangles\n",
            written[0], written[1], written[2], written[3], refused[0], refused[1], refused[2],
            refused[3], complex_written);
-    printf("   ext_v1/mat_v1 byte-exact through their own provenance: %d of %d\n", v1_exact,
-           v1_checked);
-    printf("   osrs230 authors ext_v1: %d of %d\n", author230_ok, author230_checked);
+    printf("   exempt M1/M6 (old bytes do not read back): %d; M3 complex v3 skipped: %d\n",
+           m1_differ, m3_skipped);
+    printf("   osrs230 authors ext_v2: %d of %d\n", author230_ok, author230_checked);
     RSCACHE_CHECK_EQ(t.disagree, 0);
     RSCACHE_CHECK(complex_written > 0);
     for( int f = 0; f < 4; f++ )
@@ -1474,7 +1891,7 @@ part_sets(void)
         RSCACHE_CHECK(author != NULL);
         RSCACHE_CHECK_EQ(RSCache_ModelCodecVersion(profiles[i]), Oracle_ModelCodecVersion(profiles[i]));
     }
-    RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_osrs230) == &RSCACHE_MODEL_FORM_EXT_V1);
+    RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_osrs230) == &RSCACHE_MODEL_FORM_EXT_V2);
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_osrs239) == &RSCACHE_MODEL_FORM_EXT_V2);
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_rs643) == &RSCACHE_MODEL_FORM_OB3_V1);
     RSCACHE_CHECK(RSCache_ModelAuthorForm(&g_lc254) == &RSCACHE_MODEL_FORM_OB2_V1);
@@ -1511,8 +1928,9 @@ main(
     }
     g_encode_profiles[0] = &g_lc254;
     g_encode_profiles[1] = &g_osrs184;
-    g_encode_profiles[2] = &g_osrs239;
-    g_encode_profiles[3] = &g_rs643;
+    g_encode_profiles[2] = &g_osrs230;
+    g_encode_profiles[3] = &g_osrs239;
+    g_encode_profiles[4] = &g_rs643;
 
     part_sets();
     part_a(argc > 1 ? argv[1] : NULL);

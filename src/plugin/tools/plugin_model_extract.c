@@ -475,6 +475,18 @@ main(int argc, char** argv)
         if( !pose_apply(model, (uint8_t*)archive->data, archive->data_size, pose) )
             goto done;
 
+        /* OB2 has no section for faceZOffsets, animaya skins, complex
+         * mapping or a version byte: the encoder refuses a model holding
+         * them, so dropping them is done -- and said -- here. */
+        uint32_t cut = RSCache_ModelCutForForm(&RSCACHE_MODEL_FORM_OB2_V1, model);
+        if( cut )
+            fprintf(
+                stderr,
+                "plugin_model_extract: the posed model %d loses what OB2 cannot carry "
+                "(RSCACHE_MODEL_CUT_* 0x%x)\n",
+                model_id,
+                (unsigned)cut);
+
         out_size = RSCache_ModelEncodeBound(model, NULL);
         out_bytes = malloc(out_size);
         assert(out_bytes);

@@ -26,12 +26,14 @@ struct model_ob3_v1_scale_reader
     int (*read_x)(struct model_bytes*, int*);
     int (*read_y)(struct model_bytes*, int*);
     int (*read_z)(struct model_bytes*, int*);
+    /** The same widths, per axis, for the writer. */
+    int widths[3];
 };
 
 static const struct model_ob3_v1_scale_reader model_ob3_v1_scale_readers[3] = {
-    { 6, model_g2, model_g2, model_g2 },
-    { 7, model_g2, model_g3, model_g2 },
-    { 9, model_g3, model_g3, model_g3 },
+    { 6, model_g2, model_g2, model_g2, { 2, 2, 2 } },
+    { 7, model_g2, model_g3, model_g2, { 2, 3, 2 } },
+    { 9, model_g3, model_g3, model_g3, { 3, 3, 3 } },
 };
 
 static const struct model_ob3_v1_scale_reader*
@@ -166,13 +168,16 @@ model_ob3_v1_decode(
     int translation_offset = direction_offset + complex;
     int mapping_end = translation_offset + complex + cube * 2;
 
+    model_part_body_fits(&b, L.end, size - 23);
+
     model_prov_header(prov, &RSCACHE_MODEL_FORM_OB3_V1, &t, 6);
     if( prov )
     {
         model_prov_bytes(&b, &prov->face_index_types, L.face_index_types, face_count);
-        /* The simple triples are re-encoded from the model, so the tail starts
-         * after them and carries the complex/cube blocks. */
-        model_prov_tail(&b, prov, complex_offset, size - 23);
+        /* The simple and complex mapping are re-encoded from the model, so
+         * the tail starts after them: the trailing-flag block, the particle
+         * and billboard payloads, the version byte. */
+        model_prov_tail(&b, prov, mapping_end, size - 23);
     }
 
     model->vertices_x = (int*)model_alloc((size_t)vertex_count * sizeof(int));
@@ -237,12 +242,81 @@ model_ob3_v1_decode(
             &b, model, scale, complex_offset, scale_offset, rotation_offset, direction_offset,
             translation_offset);
 
-    model_part_trailing_flag_skip(&b, mapping_end);
+    /* The trailing-flag block lies in front of the version byte when there is
+     * one, and in front of the trailer in any case. */
+    model_part_trailing_flag_skip(&b, mapping_end, size - 23 - ((header_flags & 0x8) != 0 ? 1 : 0));
 
     return model_part_finish(&b, model);
 }
 
 /* ------------------------------------------------------------------ encode */
+
+/** What OB3 carries: everything order B has, complex mapping parameters and
+ *  the version byte; no faceZOffsets and no animaya (no header flag). */
+static const struct model_enc_caps model_ob3_v1_caps = {
+    .order_b = true,
+    .complex_mapping = true,
+    .face_z = false,
+    .format_version = true,
+};
+
+/**
+ * The complex triangles' five columns, from the model: the inverse of
+ * model_ob3_v1_complex_mapping_read, with the scale widths the model's
+ * version selects. Before, they were copied out of the provenance tail, so an
+ * edit to them was lost and a model encoded without a provenance had no
+ * columns at all and decoded as something else (M1, M3). False for a scale
+ * that does not fit its width (the decoder reads it unsigned).
+ */
+static bool
+model_ob3_v1_complex_mapping_write(
+    struct model_sections* s,
+    const struct model_header* h,
+    const struct RSCache_Model* model)
+{
+    const struct model_ob3_v1_scale_reader* scale =
+        model_ob3_v1_scale_reader_for(model->format_version);
+    const int32_t* scales[3] = { model->texture_scale_x, model->texture_scale_y,
+                                 model->texture_scale_z };
+
+    for( int k = 0; k < h->textured_face_count; k++ )
+    {
+        int type = model->texture_render_types[k];
+        if( !model_enc_is_complex(type) )
+            continue;
+
+        p2_12(&s->sec[MODEL_SEC_COMPLEX_PMN], model->textured_p_coordinate[k]);
+        p2_12(&s->sec[MODEL_SEC_COMPLEX_PMN], model->textured_m_coordinate[k]);
+        p2_12(&s->sec[MODEL_SEC_COMPLEX_PMN], model->textured_n_coordinate[k]);
+
+        for( int axis = 0; axis < 3; axis++ )
+        {
+            int32_t value = scales[axis] ? scales[axis][k] : 0;
+            int32_t max = scale->widths[axis] == 2 ? 0xFFFF : 0xFFFFFF;
+            if( value < 0 || value > max )
+                return false;
+            if( scale->widths[axis] == 2 )
+                p2_12(&s->sec[MODEL_SEC_COMPLEX_SCALE], value);
+            else
+                p3_123(&s->sec[MODEL_SEC_COMPLEX_SCALE], value);
+        }
+
+        p1(&s->sec[MODEL_SEC_COMPLEX_ROTATION],
+           model->texture_rotation ? (uint8_t)model->texture_rotation[k] : 0);
+        p1(&s->sec[MODEL_SEC_COMPLEX_DIRECTION],
+           model->texture_direction ? (uint8_t)model->texture_direction[k] : 0);
+        p1(&s->sec[MODEL_SEC_COMPLEX_TRANSLATION],
+           model->texture_speed ? (uint8_t)model->texture_speed[k] : 0);
+        if( type == 2 )
+        {
+            p1(&s->sec[MODEL_SEC_COMPLEX_TRANSLATION],
+               model->texture_trans_u ? (uint8_t)model->texture_trans_u[k] : 0);
+            p1(&s->sec[MODEL_SEC_COMPLEX_TRANSLATION],
+               model->texture_trans_v ? (uint8_t)model->texture_trans_v[k] : 0);
+        }
+    }
+    return true;
+}
 
 static uint32_t
 model_ob3_v1_encode(
@@ -253,11 +327,16 @@ model_ob3_v1_encode(
 {
     assert(model);
     assert(out);
-    if( !model_enc_model_complete(model) )
+    if( !model_enc_model_complete(model) || !model_enc_carries(&model_ob3_v1_caps, model) )
         return 0;
 
     const struct RSCache_ModelProvenance* prov =
         model_enc_provenance_for(provenance, model, &RSCACHE_MODEL_FORM_OB3_V1, 6);
+
+    /* A version above 1 needs its byte: header bit 3 and the byte in front
+     * of the trailer. A provenance brings its own (bit 3 and the tail's last
+     * byte), checked against the model below. */
+    bool version_byte = !prov && model->format_version > 1;
 
     struct model_header h;
     if( prov )
@@ -268,8 +347,11 @@ model_ob3_v1_encode(
     {
         model_enc_header_derive(&h, model);
         h.has_face_textures = model->face_textures != NULL;
+        if( version_byte )
+            h.face_info_flags |= 0x8;
     }
-    if( !model_enc_header_satisfied(&h, model) || !model_enc_header_satisfied_order_b(&h, model) )
+    if( !model_enc_header_satisfied(&h, model) || !model_enc_header_satisfied_order_b(&h, model) ||
+        !model_enc_header_keeps(&h, model) )
         return 0;
 
     struct model_sections s;
@@ -278,16 +360,31 @@ model_ob3_v1_encode(
     bool ok = model_enc_vertices(&s, model);
     ok = ok && model_enc_face_indices(&s, model, prov);
     ok = ok && model_enc_render_types(&s, &h, model);
-    ok = ok && model_enc_face_columns_split(&s, &h, model);
+    ok = ok && model_enc_face_columns_split(&s, &h, model, false);
     ok = ok && model_enc_face_columns_common(&s, &h, model);
     ok = ok && model_enc_vertex_skins(&s, &h, model);
     ok = ok && model_enc_texture_triangles_simple(&s, &h, model);
+    ok = ok && model_ob3_v1_complex_mapping_write(&s, &h, model);
     if( ok && prov )
-        model_enc_tail_provenance(&s, prov);
+    {
+        /* The decoder reads the trailing-flag block (1 byte, or 11 when the
+         * first is non-zero) at the head of the tail, and under bit 3 the
+         * version byte at its end: a tail -- a hand-made one -- too short to
+         * hold both would not decode. */
+        int need = (prov->tail_size > 0 && prov->tail[0] != 0 ? 11 : 1) +
+                   ((h.face_info_flags & 0x8) != 0 ? 1 : 0);
+        ok = prov->tail_size >= need;
+        if( ok )
+            model_enc_tail_provenance(&s, prov);
+    }
     else if( ok )
+    {
         /* decode reads the trailing flag unconditionally; two zero bytes are the
          * minimal trailing structure (EXCEPTIONS.md B11). */
         model_enc_tail_zeros(&s, 2);
+        if( version_byte )
+            p1(&s.sec[MODEL_SEC_TAIL], model->format_version);
+    }
 
     uint32_t written = 0;
     struct RSCache_Buffer buffer;
@@ -296,9 +393,41 @@ model_ob3_v1_encode(
         model_enc_trailer23_ob3_write(&buffer, &s, &h);
         written = buffer.position;
     }
-
     model_enc_sections_release(&s);
+
+    /* The version the decoder will see -- the byte in front of the trailer
+     * under bit 3, else 1 -- chose the scale widths above (a model's 0, from
+     * a layout with no version, is 1's widths). */
+    if( written > 0 )
+    {
+        int seen = 1;
+        if( (h.face_info_flags & 0x8) != 0 )
+            seen = written >= 24 ? out[written - 24] : -1;
+        if( seen != model->format_version && !(seen == 1 && model->format_version == 0) )
+            written = 0;
+    }
+
+    model_enc_verify(&RSCACHE_MODEL_FORM_OB3_V1, out, written);
     return written;
+}
+
+static uint32_t
+model_ob3_v1_cut(struct RSCache_Model* model)
+{
+    return model_enc_cut(&model_ob3_v1_caps, model);
+}
+
+/** The tail after the mapping is the trailing-flag block, the version byte
+ *  under bit 3, and -- B11's minimal structure, what this encoder writes --
+ *  one byte more; anything past that is unread. */
+static int
+model_ob3_v1_unread(const struct RSCache_ModelProvenance* prov)
+{
+    assert(prov);
+    if( prov->tail_size <= 0 )
+        return 0;
+    int structure = (prov->tail[0] != 0 ? 11 : 1) + 1 + ((prov->header_flags[0] & 0x8) != 0 ? 1 : 0);
+    return prov->tail_size > structure ? prov->tail_size - structure : 0;
 }
 
 const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB3_V1 = {
@@ -307,4 +436,6 @@ const struct RSCache_ModelForm RSCACHE_MODEL_FORM_OB3_V1 = {
     .stamp = RSCACHE_MODEL_STAMP_FFFF,
     .new_decode = model_ob3_v1_decode,
     .encode = model_ob3_v1_encode,
+    .cut = model_ob3_v1_cut,
+    .unread = model_ob3_v1_unread,
 };

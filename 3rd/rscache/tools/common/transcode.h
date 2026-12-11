@@ -26,10 +26,23 @@ tool_transcode_framemap_to_animbase(
     int* warning_count);
 
 /**
- * Re-encode a model to OB2 for dat1 destinations. Returns freshly encoded
- * bytes (caller frees). Warns when source format is not OB2: only standard-
- * definition geometry survives the downgrade.
+ * Encode `model` in `form` for a cache that writes it: the provenance is used
+ * only if `form` made it (bytes come back as they were); otherwise the model
+ * is first cut down to what `form` carries (RSCache_ModelCutForForm), with one
+ * warning naming what was dropped, and the header derived. NULL, with a
+ * warning naming `what`, when `form` still refuses the model. Caller frees.
  */
+uint8_t*
+tool_transcode_model_to_form(
+    const struct RSCache_ModelForm* form,
+    const struct RSCache_Model* model,
+    const struct RSCache_ModelProvenance* prov,
+    const char* what,
+    uint32_t* out_size,
+    char*** warnings,
+    int* warning_count);
+
+/** tool_transcode_model_to_form in OB2, for dat1 destinations. */
 uint8_t*
 tool_transcode_model_to_ob2(
     const struct RSCache_Model* model,

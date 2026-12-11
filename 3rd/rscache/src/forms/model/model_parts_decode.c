@@ -199,6 +199,7 @@ model_prov_reset(struct RSCache_ModelProvenance* prov)
     RSCACHE_FREE(prov->face_index_types);
     RSCACHE_FREE(prov->face_info_bytes);
     RSCACHE_FREE(prov->tail);
+    RSCACHE_FREE(prov->mapping);
     memset(prov, 0, sizeof(*prov));
 }
 
@@ -222,12 +223,43 @@ model_prov_bytes(
 }
 
 /**
- * Capture `[from, to)` as the opaque tail.
- *
- * `from` is where the last section the form decodes ends and `to` is where the
- * trailer begins. Capturing the range unconditionally means a model carrying
- * sections nobody has identified still round-trips.
+ * Capture `[pre_from, pre_to)` followed by `[post_from, post_to)` as the
+ * opaque tail: the bytes no section of the form decodes, by position. A form
+ * with nothing in front of its decoded last section passes an empty first
+ * range. Capturing whatever is there means a model carrying sections nobody
+ * has identified still round-trips.
  */
+static void
+model_prov_tail2(
+    struct model_bytes* b,
+    struct RSCache_ModelProvenance* prov,
+    int pre_from,
+    int pre_to,
+    int post_from,
+    int post_to)
+{
+    /* null-sentinel: NULL is the client's path: no provenance captured */
+    if( !prov )
+        return;
+    int pre = pre_to > pre_from ? pre_to - pre_from : 0;
+    int post = post_to > post_from ? post_to - post_from : 0;
+    if( pre + post == 0 )
+        return;
+    if( (pre > 0 && !model_bytes_fits(b, pre_from, pre)) ||
+        (post > 0 && !model_bytes_fits(b, post_from, post)) )
+        return;
+
+    uint8_t* copy = (uint8_t*)model_alloc((size_t)(pre + post));
+    if( pre > 0 )
+        memcpy(copy, b->data + pre_from, (size_t)pre);
+    if( post > 0 )
+        memcpy(copy + pre, b->data + post_from, (size_t)post);
+    prov->tail = copy;
+    prov->tail_size = pre + post;
+}
+
+/** Capture `[from, to)` as the opaque tail (`to` is where the trailer
+ *  begins). */
 static void
 model_prov_tail(
     struct model_bytes* b,
@@ -235,15 +267,25 @@ model_prov_tail(
     int from,
     int to)
 {
-    /* null-sentinel: NULL is the client's path: no provenance captured */
-    if( !prov )
-        return;
-    if( to <= from )
-        return;
+    model_prov_tail2(b, prov, from, from, from, to);
+}
 
-    model_prov_bytes(b, &prov->tail, from, to - from);
-    if( prov->tail )
-        prov->tail_size = to - from;
+/**
+ * The sections a trailer lays out lie in front of it. A body whose own
+ * arithmetic runs into (or past) the trailer at `trailer_at` is not a model
+ * of this layout: its reads would take counts and flags for data. The
+ * pre-forms decoders accepted such a file as long as every read stayed
+ * inside the buffer; the forms reject it, which is also what lets a stamped
+ * form and OB2 be told apart by arithmetic (model_sets.c).
+ */
+static void
+model_part_body_fits(
+    struct model_bytes* b,
+    int end,
+    int trailer_at)
+{
+    if( end > trailer_at )
+        b->short_read = true;
 }
 
 /* --------------------------------------------------------------- trailers --- */
@@ -686,7 +728,10 @@ model_part_render_types_read(
 }
 
 /** Order-B face textures (u16 + 1 per face) and, for a textured face when the
- *  coordinate array exists, its coordinate byte (+ 1). */
+ *  coordinate array exists, its coordinate byte (+ 1). A coordinate at or past
+ *  the triangle count names a triangle that is not there -- the reference
+ *  client indexes its p/m/n arrays with it and throws -- so it rejects the
+ *  file, as the order-A settle does (F2). */
 static void
 model_part_face_textures_read(
     struct model_bytes* b,
@@ -700,7 +745,11 @@ model_part_face_textures_read(
     {
         model->face_textures[i] = (int16_t)(model_g2(b, &textures_offset) - 1);
         if( model->face_texture_coords != NULL && model->face_textures[i] != -1 )
+        {
             model->face_texture_coords[i] = (int16_t)(model_g1(b, &coords_offset) - 1);
+            if( model->face_texture_coords[i] >= model->textured_face_count )
+                b->short_read = true;
+        }
     }
 }
 
@@ -740,11 +789,14 @@ model_part_simple_texture_triangles_read(
 /**
  * Order-B trailing flag: a byte whose non-zero value introduces ten more
  * (three u16 and a u32), read and discarded. Returns the offset after it.
+ * The block lies in front of `limit` (the trailer, or OB3's version byte);
+ * one that runs into it rejects the file (model_part_body_fits).
  */
 static int
 model_part_trailing_flag_skip(
     struct model_bytes* b,
-    int offset)
+    int offset,
+    int limit)
 {
     int trailing_flag = model_g1(b, &offset);
     if( trailing_flag != 0 )
@@ -754,14 +806,17 @@ model_part_trailing_flag_skip(
         model_g2(b, &offset);
         model_g4(b, &offset);
     }
+    model_part_body_fits(b, offset, limit);
     return offset;
 }
 
 /**
- * faceZOffsets (OSRS 232+): a gate byte, read only when it is still in front
+ * faceZOffsets (ext/mat): a gate byte, read only when it is still in front
  * of the trailer at `trailer_at`, and when it is 1, a signed byte per face.
- * Returns the gate (-1 when there was no room for it); `*offset` is left
- * after what was read.
+ * Any other gate value is "no offsets", as the reference reads it. Returns
+ * the gate (-1 when there was no room for it) for the provenance, which
+ * writes it back verbatim; `*offset` is left after what was read. Offsets
+ * that run into the trailer reject the file.
  */
 static int
 model_part_face_z_offsets_read(
@@ -779,6 +834,7 @@ model_part_face_z_offsets_read(
         model->face_z_offsets = (int8_t*)model_alloc((size_t)model->face_count);
         for( int i = 0; i < model->face_count; ++i )
             model->face_z_offsets[i] = (int8_t)model_g1(b, offset);
+        model_part_body_fits(b, *offset, trailer_at);
     }
     return gate;
 }

@@ -1,7 +1,7 @@
 /*
- * The body ext_v1 and ext_v2 share: stamp FF FE, a 23-byte trailer, section
- * order A plus animaya skins. The two forms differ only in what follows the
- * Z column (ext_v2: the faceZOffsets section), which is theirs.
+ * The body of model_ext_v2: stamp FF FE, a 23-byte trailer, section order A
+ * plus animaya skins, up to the end of the Z column. (Kept apart from the
+ * form's own file, which reads the faceZOffsets section and the tail.)
  *
  * OWNED BY THE MODEL AREA AGENT. Moved from decode_version2__osrs_extended in
  * the pre-forms src/datatypes/model.c, reads bounded.
@@ -104,6 +104,7 @@ model_ext_decode_body(
     model_part_layout_order_a(
         &d->L, t, model_priority == 255, has_face_labels == 1, has_face_render_types == 1,
         t->counts[4], has_alpha == 1, t->counts[3], t->counts[0], t->counts[1], t->counts[2]);
+    model_part_body_fits(&d->b, d->L.end, size - 23);
 
     model_prov_header(prov, form, t, 6);
     if( prov )
@@ -218,7 +219,16 @@ model_ext_decode_finish(struct model_ext_decode* d)
     return model_part_finish(&d->b, model);
 }
 
-/** Everything an ext encode writes before its tail. */
+/** What the ext layout carries. */
+static const struct model_enc_caps model_ext_caps = {
+    .order_b = false,
+    .complex_mapping = false,
+    .face_z = true,
+    .format_version = false,
+    .animaya = true,
+};
+
+/** Everything an ext encode writes before the faceZOffsets section. */
 static bool
 model_ext_encode_body(
     struct model_sections* s,
@@ -226,6 +236,8 @@ model_ext_encode_body(
     const struct RSCache_Model* model,
     const struct RSCache_ModelProvenance* prov)
 {
+    if( !model_enc_carries(&model_ext_caps, model) )
+        return false;
     if( prov )
     {
         model_enc_header_from_flags_ext(h, prov);
@@ -233,9 +245,12 @@ model_ext_encode_body(
     else
     {
         model_enc_header_derive(h, model);
+        h->has_face_info = model_enc_info_flag_order_a(model);
+        h->face_info_flags = h->has_face_info;
         h->has_animaya = model->animaya_group_counts != NULL;
     }
-    if( !model_enc_header_satisfied(h, model) )
+    if( !model_enc_header_satisfied(h, model) || !model_enc_header_keeps(h, model) ||
+        !model_enc_header_keeps_order_a(h, model) )
         return false;
 
     bool ok = model_enc_vertices(s, model);

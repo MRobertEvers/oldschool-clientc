@@ -86,7 +86,20 @@ enum model_section
     MODEL_SEC_VERTEX_X,
     MODEL_SEC_VERTEX_Y,
     MODEL_SEC_VERTEX_Z,
+    /* Order B, after the simple p/m/n: the complex triangles' five columns
+     * (OB3), or mat's mapping columns verbatim, all in the first. */
+    MODEL_SEC_COMPLEX_PMN,
+    MODEL_SEC_COMPLEX_SCALE,
+    MODEL_SEC_COMPLEX_ROTATION,
+    MODEL_SEC_COMPLEX_DIRECTION,
+    MODEL_SEC_COMPLEX_TRANSLATION,
+    /** What no section decodes in front of faceZOffsets (OB2/OB3: all of it;
+     *  mat: the trailing-flag block). */
     MODEL_SEC_TAIL,
+    /** ext/mat: the faceZOffsets gate and its bytes. */
+    MODEL_SEC_FACE_Z,
+    /** ext/mat: what follows faceZOffsets. */
+    MODEL_SEC_TAIL_POST,
     MODEL_SEC_COUNT
 };
 

@@ -160,6 +160,7 @@ RSCache_ModelProvenanceFree(struct RSCache_ModelProvenance* provenance)
     RSCACHE_FREE(provenance->face_index_types);
     RSCACHE_FREE(provenance->face_info_bytes);
     RSCACHE_FREE(provenance->tail);
+    RSCACHE_FREE(provenance->mapping);
     RSCACHE_FREE(provenance);
 }
 
@@ -173,12 +174,15 @@ RSCache_ModelEncodeBound(
     /* Per vertex: a flag byte plus up to three 2-byte deltas, plus a bone byte and
      * an animaya group byte. Per face: an index type, up to three 2-byte index
      * deltas, an info byte, a priority, an alpha, a bone byte, two colour bytes,
-     * two texture bytes and a coordinate byte. Per texture triangle: a render type
-     * and six mapping bytes. */
+     * two texture bytes, a coordinate byte and a faceZOffsets byte. Per texture
+     * triangle: a render type, six p/m/n bytes, and as a complex triangle up
+     * to 9 scale, 3 parameter and 2 translation bytes (OB3) or 19 mapping
+     * bytes (mat). The 64 covers the 26-byte trailer, the gate, the trailing
+     * flag and OB3's spare byte and version byte. */
     uint32_t bound = 64u;
     bound += (uint32_t)model->vertex_count * 9u;
     bound += (uint32_t)model->face_count * 18u;
-    bound += (uint32_t)model->textured_face_count * 8u;
+    bound += (uint32_t)model->textured_face_count * 26u;
 
     if( model->animaya_group_counts )
     {
@@ -187,7 +191,7 @@ RSCache_ModelEncodeBound(
     }
 
     if( provenance )
-        bound += (uint32_t)provenance->tail_size;
+        bound += (uint32_t)provenance->tail_size + (uint32_t)provenance->mapping_size;
 
     return bound;
 }
@@ -205,6 +209,30 @@ RSCache_ModelEncodeFormat(
     const struct RSCache_ModelForm* form = RSCache_ModelFormForFormat(format);
     if( !form )
         return 0;
+    return form->encode(model, provenance, out, out_capacity);
+}
+
+uint32_t
+RSCache_ModelCutForForm(
+    const struct RSCache_ModelForm* form,
+    struct RSCache_Model* model)
+{
+    assert(form);
+    assert(model);
+    return form->cut(model);
+}
+
+uint32_t
+RSCache_ModelEncodeForm(
+    const struct RSCache_ModelForm* form,
+    const struct RSCache_Model* model,
+    const struct RSCache_ModelProvenance* provenance,
+    uint8_t* out,
+    uint32_t out_capacity)
+{
+    assert(form);
+    assert(model);
+    assert(out);
     return form->encode(model, provenance, out, out_capacity);
 }
 
@@ -232,180 +260,100 @@ RSCache_ModelEncode(
 }
 
 
-struct RSCache_Model*
-RSCache_ModelNewCopy(struct RSCache_Model* model)
+/** A copy of `count` elements of `size` bytes, or NULL for an absent array.
+ *  Allocation failure is an assertion (top-level CLAUDE.md). */
+static void*
+model_copy_array(
+    const void* src,
+    int count,
+    size_t size)
 {
+    /* null-sentinel: an absent array copies as absent */
+    if( !src )
+        return NULL;
+    size_t bytes = (size_t)(count > 0 ? count : 0) * size;
+    void* copy = RSCACHE_MALLOC(bytes ? bytes : 1);
+    assert(copy);
+    if( bytes )
+        memcpy(copy, src, bytes);
+    return copy;
+}
+
+struct RSCache_Model*
+RSCache_ModelNewCopy(const struct RSCache_Model* model)
+{
+    assert(model);
     struct RSCache_Model* copy = (struct RSCache_Model*)RSCACHE_MALLOC(sizeof(struct RSCache_Model));
+    assert(copy);
     memset(copy, 0, sizeof(struct RSCache_Model));
+
+    int vc = model->vertex_count;
+    int fc = model->face_count;
+    int tc = model->textured_face_count;
 
     /* Not geometry, but load-bearing on it: the ToriRS adaptor keys the reference's
      * version-13+ scaleDown on this, and the dat2 model task adapts a COPY — dropping it
      * here silently un-scales every 643 model. */
     copy->format_version = model->format_version;
 
-    copy->vertex_count = model->vertex_count;
-    copy->vertices_x = (int*)RSCACHE_MALLOC(model->vertex_count * sizeof(int));
-    copy->vertices_y = (int*)RSCACHE_MALLOC(model->vertex_count * sizeof(int));
-    copy->vertices_z = (int*)RSCACHE_MALLOC(model->vertex_count * sizeof(int));
+    copy->vertex_count = vc;
+    copy->vertices_x = model_copy_array(model->vertices_x, vc, sizeof(int));
+    copy->vertices_y = model_copy_array(model->vertices_y, vc, sizeof(int));
+    copy->vertices_z = model_copy_array(model->vertices_z, vc, sizeof(int));
+    copy->vertex_bone_map = model_copy_array(model->vertex_bone_map, vc, sizeof(uint8_t));
+    copy->face_bone_map = model_copy_array(model->face_bone_map, fc, sizeof(uint8_t));
 
-    memcpy(copy->vertices_x, model->vertices_x, model->vertex_count * sizeof(int));
-    memcpy(copy->vertices_y, model->vertices_y, model->vertex_count * sizeof(int));
-    memcpy(copy->vertices_z, model->vertices_z, model->vertex_count * sizeof(int));
-
-    if( model->vertex_bone_map )
-    {
-        copy->vertex_bone_map = (uint8_t*)RSCACHE_MALLOC((size_t)model->vertex_count * sizeof(uint8_t));
-        memcpy(
-            copy->vertex_bone_map,
-            model->vertex_bone_map,
-            (size_t)model->vertex_count * sizeof(uint8_t));
-    }
-    if( model->face_bone_map )
-    {
-        copy->face_bone_map = (uint8_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(uint8_t));
-        memcpy(
-            copy->face_bone_map, model->face_bone_map, (size_t)model->face_count * sizeof(uint8_t));
-    }
-
-    copy->face_count = model->face_count;
-    if( model->face_indices_a )
-    {
-        copy->face_indices_a = (int*)RSCACHE_MALLOC(model->face_count * sizeof(int));
-
-        memcpy(copy->face_indices_a, model->face_indices_a, model->face_count * sizeof(int));
-    }
-
-    if( model->face_indices_b )
-    {
-        copy->face_indices_b = (int*)RSCACHE_MALLOC(model->face_count * sizeof(int));
-        memcpy(copy->face_indices_b, model->face_indices_b, model->face_count * sizeof(int));
-    }
-
-    if( model->face_indices_c )
-    {
-        copy->face_indices_c = (int*)RSCACHE_MALLOC(model->face_count * sizeof(int));
-        memcpy(copy->face_indices_c, model->face_indices_c, model->face_count * sizeof(int));
-    }
-
-    if( model->face_alphas )
-    {
-        copy->face_alphas = (uint8_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(uint8_t));
-        memcpy(copy->face_alphas, model->face_alphas, (size_t)model->face_count * sizeof(uint8_t));
-    }
-
-    if( model->face_infos )
-    {
-        copy->face_infos = (uint8_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(uint8_t));
-        memcpy(copy->face_infos, model->face_infos, (size_t)model->face_count * sizeof(uint8_t));
-    }
-
-    if( model->face_priorities )
-    {
-        copy->face_priorities = (uint8_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(uint8_t));
-        memcpy(
-            copy->face_priorities,
-            model->face_priorities,
-            (size_t)model->face_count * sizeof(uint8_t));
-    }
-
-    if( model->face_colors )
-    {
-        copy->face_colors = (uint16_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(uint16_t));
-        memcpy(copy->face_colors, model->face_colors, (size_t)model->face_count * sizeof(uint16_t));
-    }
-
+    copy->face_count = fc;
+    copy->face_indices_a = model_copy_array(model->face_indices_a, fc, sizeof(int));
+    copy->face_indices_b = model_copy_array(model->face_indices_b, fc, sizeof(int));
+    copy->face_indices_c = model_copy_array(model->face_indices_c, fc, sizeof(int));
+    copy->face_alphas = model_copy_array(model->face_alphas, fc, sizeof(uint8_t));
+    copy->face_infos = model_copy_array(model->face_infos, fc, sizeof(uint8_t));
+    copy->face_priorities = model_copy_array(model->face_priorities, fc, sizeof(uint8_t));
+    copy->face_colors = model_copy_array(model->face_colors, fc, sizeof(uint16_t));
     copy->model_priority = model->model_priority;
-    copy->textured_face_count = model->textured_face_count;
 
-    if( model->textured_p_coordinate )
-    {
-        copy->textured_p_coordinate =
-            (uint16_t*)RSCACHE_MALLOC((size_t)model->textured_face_count * sizeof(uint16_t));
-        memcpy(
-            copy->textured_p_coordinate,
-            model->textured_p_coordinate,
-            (size_t)model->textured_face_count * sizeof(uint16_t));
-    }
+    copy->textured_face_count = tc;
+    copy->textured_p_coordinate = model_copy_array(model->textured_p_coordinate, tc, sizeof(uint16_t));
+    copy->textured_m_coordinate = model_copy_array(model->textured_m_coordinate, tc, sizeof(uint16_t));
+    copy->textured_n_coordinate = model_copy_array(model->textured_n_coordinate, tc, sizeof(uint16_t));
+    copy->face_textures = model_copy_array(model->face_textures, fc, sizeof(int16_t));
+    copy->face_texture_coords = model_copy_array(model->face_texture_coords, fc, sizeof(int16_t));
+    copy->texture_render_types = model_copy_array(model->texture_render_types, tc, sizeof(uint8_t));
 
-    if( model->textured_m_coordinate )
-    {
-        copy->textured_m_coordinate =
-            (uint16_t*)RSCACHE_MALLOC((size_t)model->textured_face_count * sizeof(uint16_t));
-        memcpy(
-            copy->textured_m_coordinate,
-            model->textured_m_coordinate,
-            (size_t)model->textured_face_count * sizeof(uint16_t));
-    }
+    /* The complex texture mapping: a copy without it maps every cylinder,
+     * cube and sphere face as though its parameters were zero. */
+    copy->texture_scale_x = model_copy_array(model->texture_scale_x, tc, sizeof(int32_t));
+    copy->texture_scale_y = model_copy_array(model->texture_scale_y, tc, sizeof(int32_t));
+    copy->texture_scale_z = model_copy_array(model->texture_scale_z, tc, sizeof(int32_t));
+    copy->texture_rotation = model_copy_array(model->texture_rotation, tc, sizeof(int8_t));
+    copy->texture_direction = model_copy_array(model->texture_direction, tc, sizeof(int8_t));
+    copy->texture_speed = model_copy_array(model->texture_speed, tc, sizeof(int8_t));
+    copy->texture_trans_u = model_copy_array(model->texture_trans_u, tc, sizeof(int8_t));
+    copy->texture_trans_v = model_copy_array(model->texture_trans_v, tc, sizeof(int8_t));
 
-    if( model->textured_n_coordinate )
-    {
-        copy->textured_n_coordinate =
-            (uint16_t*)RSCACHE_MALLOC((size_t)model->textured_face_count * sizeof(uint16_t));
-
-        memcpy(
-            copy->textured_n_coordinate,
-            model->textured_n_coordinate,
-            (size_t)model->textured_face_count * sizeof(uint16_t));
-    }
-
-    if( model->face_textures )
-    {
-        copy->face_textures = (int16_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(int16_t));
-        memcpy(
-            copy->face_textures, model->face_textures, (size_t)model->face_count * sizeof(int16_t));
-    }
-
-    if( model->face_texture_coords )
-    {
-        copy->face_texture_coords = (int16_t*)RSCACHE_MALLOC((size_t)model->face_count * sizeof(int16_t));
-        memcpy(
-            copy->face_texture_coords,
-            model->face_texture_coords,
-            (size_t)model->face_count * sizeof(int16_t));
-    }
-
-    if( model->texture_render_types )
-    {
-        copy->texture_render_types =
-            (unsigned char*)RSCACHE_MALLOC(model->textured_face_count * sizeof(unsigned char));
-        memcpy(
-            copy->texture_render_types,
-            model->texture_render_types,
-            model->textured_face_count * sizeof(unsigned char));
-    }
-
-    if( model->face_z_offsets )
-    {
-        copy->face_z_offsets = (int8_t*)RSCACHE_MALLOC((size_t)model->face_count);
-        if( copy->face_z_offsets )
-            memcpy(copy->face_z_offsets, model->face_z_offsets, (size_t)model->face_count);
-    }
+    copy->face_z_offsets = model_copy_array(model->face_z_offsets, fc, sizeof(int8_t));
 
     copy->rotated = model->rotated;
 
-    if( model->animaya_vertex_count > 0 && model->animaya_group_counts && model->animaya_groups &&
-        model->animaya_scales )
+    if( model->animaya_group_counts )
     {
-        int vc = model->animaya_vertex_count;
-        copy->animaya_vertex_count = vc;
-        copy->animaya_group_counts = (uint8_t*)RSCACHE_MALLOC((size_t)vc * sizeof(uint8_t));
-        copy->animaya_groups = (uint8_t**)RSCACHE_CALLOC((size_t)vc, sizeof(uint8_t*));
-        copy->animaya_scales = (uint8_t**)RSCACHE_CALLOC((size_t)vc, sizeof(uint8_t*));
-        if( copy->animaya_group_counts && copy->animaya_groups && copy->animaya_scales )
+        int avc = model->animaya_vertex_count;
+        copy->animaya_vertex_count = avc;
+        copy->animaya_group_counts = model_copy_array(model->animaya_group_counts, avc, sizeof(uint8_t));
+        copy->animaya_groups = (uint8_t**)RSCACHE_CALLOC((size_t)(avc > 0 ? avc : 1), sizeof(uint8_t*));
+        copy->animaya_scales = (uint8_t**)RSCACHE_CALLOC((size_t)(avc > 0 ? avc : 1), sizeof(uint8_t*));
+        assert(copy->animaya_groups);
+        assert(copy->animaya_scales);
+        for( int i = 0; i < avc; i++ )
         {
-            memcpy(copy->animaya_group_counts, model->animaya_group_counts, (size_t)vc);
-            for( int i = 0; i < vc; i++ )
-            {
-                int cnt = (int)model->animaya_group_counts[i];
-                if( cnt <= 0 )
-                    continue;
-                copy->animaya_groups[i] = (uint8_t*)RSCACHE_MALLOC((size_t)cnt);
-                copy->animaya_scales[i] = (uint8_t*)RSCACHE_MALLOC((size_t)cnt);
-                if( copy->animaya_groups[i] && model->animaya_groups[i] )
-                    memcpy(copy->animaya_groups[i], model->animaya_groups[i], (size_t)cnt);
-                if( copy->animaya_scales[i] && model->animaya_scales[i] )
-                    memcpy(copy->animaya_scales[i], model->animaya_scales[i], (size_t)cnt);
-            }
+            int cnt = (int)model->animaya_group_counts[i];
+            if( cnt <= 0 )
+                continue;
+            copy->animaya_groups[i] =
+                model_copy_array(model->animaya_groups ? model->animaya_groups[i] : NULL, cnt, 1);
+            copy->animaya_scales[i] =
+                model_copy_array(model->animaya_scales ? model->animaya_scales[i] : NULL, cnt, 1);
         }
     }
 
