@@ -110,6 +110,22 @@ cp_server_stamp_write(
 }
 
 /** Is the pack at `server_dir` already what this run would write? */
+/* cp_membership_path under the tree's names folder (cp_tree_dir): a revision
+ * sharing a tree keeps its membership beside its own pack files. */
+static void
+tree_membership_path(
+    char* out,
+    size_t out_size,
+    const char* srcdir,
+    const char* ns,
+    enum CP_MembershipSide side)
+{
+    char dir[1100];
+
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    snprintf(out, out_size, "%s/%s.%s", dir, ns, cp_membership_side_name(side));
+}
+
 static int
 server_pack_fresh(
     struct CP_Ctx* ctx,
@@ -2384,7 +2400,11 @@ pack_server_names(
         uint32_t framed;
         uint32_t bound;
 
-        snprintf(path, sizeof(path), "%s/pack/%s.pack", ctx->srcdir, groups[g].name);
+        {
+            char pack_dir[1100];
+            cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+            snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, groups[g].name);
+        }
         memset(&pack, 0, sizeof(pack));
         /* A missing file is a normal state: `lc_pack_load` returns an empty
          * pack, `max` 0. `cachepack pack` on a tree with no
@@ -3816,7 +3836,7 @@ membership_commit(
     struct CP_Membership back;
     int ok = 1;
 
-    cp_membership_path(path, sizeof(path), srcdir, set->ns, set->side);
+    tree_membership_path(path, sizeof(path), srcdir, set->ns, set->side);
 
     {
         FILE* probe = fopen(path, "rb");
@@ -4338,9 +4358,9 @@ cp_membership_check(
         memset(band_field_counts, 0, sizeof(band_field_counts));
         /* `cp_membership_load` initialises, including for a missing file, so an
          * absent pair reads as two empty sets rather than as an error. */
-        cp_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_CLIENT);
+        tree_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_CLIENT);
         ok = cp_membership_load(&client, path, type->name, CP_MEMBERSHIP_CLIENT, 1);
-        cp_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_SERVER);
+        tree_membership_path(path, sizeof(path), ctx->srcdir, type->name, CP_MEMBERSHIP_SERVER);
         ok = ok && cp_membership_load(&server, path, type->name, CP_MEMBERSHIP_SERVER, 1);
         if( !ok )
         {

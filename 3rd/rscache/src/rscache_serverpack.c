@@ -562,6 +562,14 @@ fingerprint_walk(
         }
         if( is_dir )
         {
+            char marker[2100];
+            struct stat st;
+
+            /* A revision's own folder (holding `.revision`, docs/PACK_REVCONFIG.md
+             * "One folder per kind of asset") is not this tree's: no walk enters it. */
+            snprintf(marker, sizeof(marker), "%s/.revision", path);
+            if( stat(marker, &st) == 0 )
+                continue;
             fingerprint_walk(files, kinds, srcdir, child, configs_only, only_extension);
             continue;
         }

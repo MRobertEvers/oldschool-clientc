@@ -1629,6 +1629,31 @@ CP_DECLARE_TYPE(dbtable)
 #undef CP_DECLARE_TYPE
 
 
+/**
+ * Where a tree keeps its names: `<srcdir>/<sub>` (`sub` is "pack" or
+ * "configs"), or `<srcdir>/<sub>/<rev>` once cp_tree_names_revision(rev) is
+ * set: a revision that shares a tree's asset folders keeps its pack files,
+ * member indexes, records and meta.ini beside its statements (a revconfig's
+ * `[sources] names = revision`; docs/PACK_REVCONFIG.md, "A second revision").
+ */
+void
+cp_tree_names_revision(const char* rev);
+/** The revision cp_tree_names_revision set, or NULL for a tree's own names. */
+const char*
+cp_tree_names_rev(void);
+void
+cp_tree_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir,
+    const char* sub);
+/** `<srcdir>/meta.ini`, or `<srcdir>/pack/<rev>/meta.ini` (cp_tree_dir). */
+void
+cp_tree_meta(
+    char* out,
+    size_t out_size,
+    const char* srcdir);
+
 /** Path of a config type's member index, `configs/all.<type>.compack`. */
 void
 cp_config_member_index(

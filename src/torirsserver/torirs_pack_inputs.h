@@ -17,6 +17,9 @@
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
  *   root <..[/..]>              optional (TorirsPackInputs_SetRoot): the tree the
  *                               content root sits in, as the way up to it
+ *   walk <dir>...               optional (TorirsPackInputs_SetWalk): the
+ *                               directories walked in place of the tree's
+ *                               server-pack inputs, relative to the content root
  *   input <size> <mtime_ns> <hash> <path>
  *
  * `input` lines are sorted by path, each path once. <path> is relative to the
@@ -103,6 +106,16 @@ TorirsPackInputs_SetRoot(
     const char* root_dir);
 
 /** The scripts' blob directory (`<[sources] scripts>/blobs`), as a path. */
+/** A directory, relative to the content root, walked (every file in it,
+ *  recursively) in place of the tree's server-pack inputs
+ *  (RSCache_ServerPackInputs): a revision that keeps its own names in
+ *  pack/<rev>/ and configs/<rev>/ reads nothing else of the tree's. Repeatable;
+ *  before AddWalks. */
+void
+TorirsPackInputs_SetWalk(
+    struct TorirsPackInputs* inputs,
+    const char* dir);
+
 void
 TorirsPackInputs_SetBlobs(
     struct TorirsPackInputs* inputs,

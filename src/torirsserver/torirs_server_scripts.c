@@ -12940,6 +12940,7 @@ script_command(
 
         if( !SSVM_PopInt(state, &group) )
             return 1;
+        ToriRSServer_IdsRequire(slot, "chatbox:chatmodal", "if_openchat (a dialogue)");
         chatmodal_set_unclamp(srv, group);
         /* A messagebox replaced: its unbind before the new mount (RSProx
          * index 4646 [4710], [4722]). */
@@ -17911,6 +17912,10 @@ script_command(
 
         if( !SSVM_PopInt(state, &side_group) || !SSVM_PopInt(state, &main_group) )
             return 1;
+        ToriRSServer_IdsRequire(ToriRSServer_PlayerMainmodal(srv->active_player),
+                                "toplevel_osrs_stretch:mainmodal", "if_openmain_side");
+        ToriRSServer_IdsRequire(ToriRSServer_PlayerSidemodal(srv->active_player),
+                                "toplevel_osrs_stretch:sidemodal", "if_openmain_side");
         if( main_group == ToriRSServer_Ids()->iface_bankmain )
         {
             /* The bank knows how to open itself — settings, events and both
@@ -17940,6 +17945,8 @@ script_command(
 
         if( !SSVM_PopInt(state, &group) )
             return 1;
+        ToriRSServer_IdsRequire(ToriRSServer_PlayerMainmodal(srv->active_player),
+                                "toplevel_osrs_stretch:mainmodal", "if_openmain");
         ToriRSServer_SendIfOpensub(
             srv->active_player,
             ToriRSServer_Ids()->iface_gameframe,
@@ -17957,6 +17964,7 @@ script_command(
         if( !SSVM_PopInt(state, &group) )
             return 1;
         floater = ToriRSServer_PlayerFloater(srv->active_player);
+        ToriRSServer_IdsRequire(floater, "toplevel_osrs_stretch:floater", "if_openoverlay");
         ToriRSServer_SendIfOpensub(
             srv->active_player,
             TORIRSSERVER_COM_GROUP(floater),

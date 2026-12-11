@@ -55,9 +55,11 @@ RS_IF1_ApplyButtonClick(
     case REVCONFIG_MINIMENU_IF_BUTTON:
     {
         int notify = 1;
-        /* client_code is an old-gen (IF1/CS1) baked behavior; modern components
-         * never carry one, but gate on ui logic too so intent is explicit. */
-        if( UITree_CompClientCode(app->tree, c) > 0 && App_UiLogic(app) == APP_UI_LOGIC_CS1 )
+        /* client_code is an old-gen (IF1) baked behavior; modern components
+         * never carry one. An IF1 component keeps it under the cs2 VM too:
+         * OS1 (rev 1) runs cs2 with IF1 panels, and its design panel's Accept
+         * (326) is what sends IDK_SAVEDESIGN. */
+        if( UITree_CompClientCode(app->tree, c) > 0 )
             notify = RS_ClientCode_Button(app, app->tree, c);
         if( notify )
             sink_if_button(app, com_id);

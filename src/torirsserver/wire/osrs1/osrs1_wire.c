@@ -37,6 +37,7 @@
 #include "packets/chat_filter_settings.h"
 #include "packets/client_cheat.h"
 #include "packets/friendlist_add.h"
+#include "packets/idk_savedesign.h"
 #include "packets/friendlist_del.h"
 #include "packets/if3_button.h"
 #include "packets/if_button.h"
@@ -1587,6 +1588,19 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
         MsgResumePauseButton m = { 0 };
         DECODE1(resume_pausebutton, m);
         wire_in_resume_pausebutton(&w, m.combined_id, m.sub);
+        break;
+    }
+    /* The character design's Accept: gender, seven kits, five colours, one
+     * byte each (the engine's body is the same thirteen bytes). */
+    case PKTOUT_NAME_IDK_SAVEDESIGN:
+    {
+        MsgIdkSavedesign m = { 0 };
+        DECODE1(idk_savedesign, m);
+        rsprot_p1(&w, m.gender);
+        for( int i = 0; i < 7; i++ )
+            rsprot_p1(&w, m.idkit[i]);
+        for( int i = 0; i < 5; i++ )
+            rsprot_p1(&w, m.colours[i]);
         break;
     }
     case PKTOUT_NAME_RESUME_P_COUNTDIALOG:

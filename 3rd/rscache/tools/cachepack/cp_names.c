@@ -333,7 +333,59 @@ cp_config_member_index(
     const char* srcdir,
     const char* type)
 {
-    snprintf(out, out_size, "%s/configs/all.%s.compack", srcdir, type);
+    char dir[1100];
+
+    cp_tree_dir(dir, sizeof(dir), srcdir, "configs");
+    snprintf(out, out_size, "%s/all.%s.compack", dir, type);
+}
+
+static char g_names_rev[64];
+
+void
+cp_tree_names_revision(const char* rev)
+{
+    snprintf(g_names_rev, sizeof(g_names_rev), "%s", rev ? rev : "");
+}
+
+const char*
+cp_tree_names_rev(void)
+{
+    return g_names_rev[0] ? g_names_rev : NULL;
+}
+
+void
+cp_tree_dir(
+    char* out,
+    size_t out_size,
+    const char* srcdir,
+    const char* sub)
+{
+    assert(out);
+    assert(srcdir);
+    assert(sub);
+    if( g_names_rev[0] )
+        snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
+    else
+        snprintf(out, out_size, "%s/%s", srcdir, sub);
+}
+
+void
+cp_tree_meta(
+    char* out,
+    size_t out_size,
+    const char* srcdir)
+{
+    char dir[1100];
+
+    assert(out);
+    assert(srcdir);
+    if( !g_names_rev[0] )
+    {
+        snprintf(out, out_size, "%s/meta.ini", srcdir);
+        return;
+    }
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    snprintf(out, out_size, "%s/meta.ini", dir);
 }
 
 int
@@ -374,21 +426,45 @@ cp_names_load(
         {
             /* Our names (`pack/<type>.names`, rscache_nameids.h): the ids the
              * build gives them. Pinned ones are records a client cache holds,
-             * and route there (`client_ours`). */
-            struct RSCache_NameIds ids;
-            char err[1600];
+             * and route there (`client_ours`). A revision on its own names
+             * (cp_tree_names_revision) holds the cache's names only: the
+             * tree's tables are not its, and one of its own is not read, so
+             * it is refused rather than ignored. */
+            if( cp_tree_names_rev() )
+            {
+                char dir[1100];
+                FILE* table;
 
-            if( !RSCache_NameIdsLoad(srcdir, t->name, &ids, err, (int)sizeof(err)) )
-            {
-                fprintf(stderr, "cachepack: %s\n", err);
-                return 0;
+                cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+                snprintf(path, sizeof(path), "%s/%s.names", dir, t->name);
+                table = fopen(path, "rb");
+                if( table )
+                {
+                    fclose(table);
+                    fprintf(stderr,
+                            "cachepack: %s: a revision's own table of our names is not read "
+                            "(names = revision holds the cache's names only)\n",
+                            path);
+                    return 0;
+                }
             }
-            if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name) )
+            else
             {
+                struct RSCache_NameIds ids;
+                char err[1600];
+
+                if( !RSCache_NameIdsLoad(srcdir, t->name, &ids, err, (int)sizeof(err)) )
+                {
+                    fprintf(stderr, "cachepack: %s\n", err);
+                    return 0;
+                }
+                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name) )
+                {
+                    RSCache_NameIdsFree(&ids);
+                    return 0;
+                }
                 RSCache_NameIdsFree(&ids);
-                return 0;
             }
-            RSCache_NameIdsFree(&ids);
         }
 
         /* The two layers must be disjoint — in ids and in names. A line bound
@@ -424,7 +500,9 @@ cp_names_load(
     {
         const struct CP_Asset* asset = cp_asset(i);
         char path[1200];
-        snprintf(path, sizeof(path), "%s/pack/%s.pack", srcdir, asset->pack);
+        char dir[1100];
+        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        snprintf(path, sizeof(path), "%s/%s.pack", dir, asset->pack);
         if( !lc_pack_load(&names->asset_packs[i], path, asset->filler, 1) )
         {
             fprintf(stderr, "cachepack: failed to read %s\n", path);
@@ -438,7 +516,9 @@ cp_names_load(
      * misses and says so at its own call site. */
     {
         char path[1200];
-        snprintf(path, sizeof(path), "%s/pack/category.pack", srcdir);
+        char dir[1100];
+        cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+        snprintf(path, sizeof(path), "%s/category.pack", dir);
         lc_pack_load(&names->category, path, "category", 1);
     }
     return 1;
@@ -450,7 +530,7 @@ cp_names_save(
     const char* srcdir)
 {
     char dir[1100];
-    snprintf(dir, sizeof(dir), "%s/pack", srcdir);
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
     cp_mkdir(dir);
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
     {

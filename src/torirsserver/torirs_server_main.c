@@ -637,6 +637,11 @@ main(
     /* --scriptrun: the same sessionless bots, each running a quest-driver test
      * script on a Lua state inside this process (torirs_server_scriptrun.c). */
     int scriptrun = argc > 1 && strcmp(argv[1], "--scriptrun") == 0;
+    /* --check-world: load the world (the server cache and its client pair, as
+     * a boot does), report, and exit non-zero on any content error -- an
+     * engine name the world neither has nor states the feature of absent
+     * among them. A world's build runs it (make torirsserver-servcache-world). */
+    int check_world = argc > 1 && strcmp(argv[1], "--check-world") == 0;
     /* --migrate-saves / --compare-saves: the one-shot rewrite of id-form
      * saves by name, no socket (torirs_server_savemigrate.c). */
     int migrate = argc > 1 && (strcmp(argv[1], "--migrate-saves") == 0 ||
@@ -831,7 +836,7 @@ main(
      * A bind failure still means "someone else holds this port", and now says so
      * a second sooner, which is what run-live.sh's already-running check reads.
      */
-    if( !selftest && !botrun && !scriptrun && !migrate )
+    if( !selftest && !botrun && !scriptrun && !migrate && !check_world )
     {
         listener = (int)socket(AF_INET, SOCK_STREAM, 0);
         if( listener < 0 )
@@ -919,10 +924,20 @@ main(
     /* Booted from a server cache, the JS5 store is opened while the boot holds
      * the cache pair's locks, and pinned to it (torirs_server_servcache.h). */
     ToriRSServer_ServCacheSetClientOpener(ToriRSServer_SessionJs5OpenPinned);
-    if( ToriRSServer_BootLoad(&config) == TORIRSSERVER_BOOT_NO_PACK )
     {
-        ToriRSServer_BootFree();
-        return 1;
+        int const loaded = ToriRSServer_BootLoad(&config);
+
+        if( loaded == TORIRSSERVER_BOOT_NO_PACK )
+        {
+            ToriRSServer_BootFree();
+            return 1;
+        }
+        if( check_world )
+        {
+            fprintf(stderr, "torirsserver: --check-world: %d content error(s)\n", loaded);
+            ToriRSServer_BootFree();
+            return loaded ? 1 : 0;
+        }
     }
 
     if( selftest )

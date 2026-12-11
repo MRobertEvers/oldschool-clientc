@@ -104,6 +104,10 @@ struct RS_ServerState
     /** The revision's number: SET_INTERACTION_MODE's root id moved from -1
      *  to 0 at 237. -1 when no revision is bound. */
     int rev_number;
+    /** The client revconfig's `[features] inv_component_mirror` (0/1, read once
+     *  at the bind): an inventory packet's slots are also kept under its
+     *  component's uid. */
+    int inv_component_mirror;
     /** The login response's staffModLevel (deob client.field892), read at
      *  the bind: a moderator (2+) hears a hidden player's public chat. */
     int staff_mod_level;
