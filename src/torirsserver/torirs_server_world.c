@@ -44,6 +44,7 @@
 #include "3rd/ini/ini.h"
 #include "streams/face_write.h"
 #include "torirsserver/wire/core/wire_if_inbound.h"
+#include "torirsserver/wire/core/wire_in.h"
 #include "world/map/collision_map.h"
 /* `torirs_server_scene.h` only forward-declares `struct ToriRS_FeatureTable`, so
  * reading a field off `ToriRSServer_SceneFeatures()` needs the definition. */
@@ -7542,7 +7543,7 @@ handle_opheld(
     const char* verb;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
@@ -7877,10 +7878,10 @@ handle_inv_buttond(
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     src_com = rsprot_g4_4321(&buf);
-    src_obj = rsprot_g2_21(&buf);
+    src_obj = rsprot_g4_1234(&buf);
     src_slot = rsprot_g2_21_add128(&buf);
     dst_com = rsprot_g4_1234(&buf);
-    dst_obj = rsprot_g2_12_add128(&buf);
+    dst_obj = rsprot_g4_1234(&buf);
     dst_slot = rsprot_g2_12_add128(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
@@ -8250,7 +8251,7 @@ handle_opobj(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
 
@@ -8337,7 +8338,7 @@ handle_oploc(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    loc_id = rsprot_g2_12(&buf);
+    loc_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
 
@@ -8452,7 +8453,7 @@ useon_tail(
     int* out_slot)
 {
     struct ToriRSServerPlayer* player = srv->active_player;
-    int use_obj = rsprot_g2_12(buf);
+    int use_obj = rsprot_g4_1234(buf);
     int use_slot = rsprot_g2_12(buf);
     int use_com = component_bytes == 4 ? rsprot_g4_1234(buf) : rsprot_g2_12(buf);
 
@@ -8496,7 +8497,7 @@ handle_opheldu(
     const struct ToriRSServerObjInfo* use_info;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
@@ -8704,7 +8705,7 @@ handle_oploct(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    loc_id = rsprot_g2_12(&buf);
+    loc_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) || !spell_tail(&buf, &spell) )
         return;
 
@@ -8800,7 +8801,7 @@ handle_opobjt(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) || !spell_tail(&buf, &spell) )
         return;
 
@@ -8881,7 +8882,7 @@ handle_opheldt(
     int spell;
 
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     slot = rsprot_g2_12(&buf);
     component = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) || !spell_tail(&buf, &spell) )
@@ -8926,7 +8927,7 @@ handle_oplocu(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    loc_id = rsprot_g2_12(&buf);
+    loc_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
     if( !useon_tail(srv, &buf, 2, &use_obj, &use_slot) )
@@ -9022,7 +9023,7 @@ handle_opobju(
     rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
     tile_x = rsprot_g2_12(&buf);
     tile_z = rsprot_g2_12(&buf);
-    obj_id = rsprot_g2_12(&buf);
+    obj_id = rsprot_g4_1234(&buf);
     if( !rsprot_buf_ok(&buf) )
         return;
     if( !useon_tail(srv, &buf, 2, &use_obj, &use_slot) )
@@ -11516,13 +11517,11 @@ ToriRSServer_RunCheatLadder(
             return TORIRSSERVER_TRIGGER_FAILED;
         }
         {
-            uint8_t held[8];
+            uint8_t held[10];
             struct RsprotBuf out;
 
             rsprot_buf_wrap(&out, held, sizeof(held));
-            rsprot_p2_12(&out, obj_id);
-            rsprot_p2_12(&out, slot);
-            rsprot_p4_1234(&out, ToriRSServer_Ids()->com_inventory_items);
+            wire_in_held(&out, obj_id, slot, ToriRSServer_Ids()->com_inventory_items);
             handle_opheld(srv, 2, held, (int)out.wpos);
         }
         /* "Sent", not "Wielded": content may refuse it (level, quest). */
@@ -11738,16 +11737,11 @@ ToriRSServer_RunCheatLadder(
         }
 
         {
-            uint8_t body[16];
+            uint8_t body[20];
             struct RsprotBuf out;
 
             rsprot_buf_wrap(&out, body, sizeof(body));
-            rsprot_p2_12(&out, b);
-            rsprot_p2_12(&out, slot_b);
-            rsprot_p4_1234(&out, 0);
-            rsprot_p2_12(&out, a);
-            rsprot_p2_12(&out, slot_a);
-            rsprot_p4_1234(&out, 0);
+            wire_in_held_on_held(&out, b, slot_b, 0, a, slot_a, 0);
             fprintf(stderr, "torirsserver: ::useon %s(%d,slot %d) on %s(%d,slot %d)\n", arg_a, a,
                     slot_a, arg_b, b, slot_b);
             ToriRSServer_WorldHandle(player, PKTOUT_NAME_OPHELDU, body, (int)out.wpos);
@@ -11937,7 +11931,7 @@ ToriRSServer_RunCheatLadder(
         {
             int pipe_now = step == 0 ? pipe_empty : pipe_loaded;
             int use_obj = step == 0 ? dart_obj : scale_obj;
-            uint8_t body[16];
+            uint8_t body[20];
             struct RsprotBuf out;
 
             pipe_slot = -1;
@@ -11958,12 +11952,8 @@ ToriRSServer_RunCheatLadder(
                 return TORIRSSERVER_TRIGGER_FAILED;
             }
             rsprot_buf_wrap(&out, body, sizeof(body));
-            rsprot_p2_12(&out, pipe_now);
-            rsprot_p2_12(&out, pipe_slot);
-            rsprot_p4_1234(&out, ToriRSServer_Ids()->com_inventory_items);
-            rsprot_p2_12(&out, use_obj);
-            rsprot_p2_12(&out, use_slot);
-            rsprot_p4_1234(&out, ToriRSServer_Ids()->com_inventory_items);
+            wire_in_held_on_held(&out, pipe_now, pipe_slot, ToriRSServer_Ids()->com_inventory_items,
+                                 use_obj, use_slot, ToriRSServer_Ids()->com_inventory_items);
             handle_opheldu(srv, body, (int)out.wpos);
         }
 
@@ -14141,7 +14131,7 @@ handle_if_buttonx_packet(
     int has_subop = name == PKTOUT_NAME_IF_SUBOP;
     int held_op = 0;
 
-    if( !wire_if_button_decode(payload, len, has_subop, &button) )
+    if( !wire_if_button_read_body(payload, len, has_subop, &button) )
         return;
     /* `last_subop` is the entry as the obj record numbers it, 1-based
      * (`subaction=<op>,<n>,<name>`), which is what every content reader
@@ -14188,13 +14178,11 @@ handle_if_buttonx_packet(
 
     if( held_op )
     {
-        uint8_t held[8];
+        uint8_t held[10];
         struct RsprotBuf out;
 
         rsprot_buf_wrap(&out, held, sizeof(held));
-        rsprot_p2_12(&out, button.object_id);
-        rsprot_p2_12(&out, button.sub);
-        rsprot_p4_1234(&out, button.component_id);
+        wire_in_held(&out, button.object_id, button.sub, button.component_id);
         handle_opheld(srv, held_op, held, (int)out.wpos);
         return;
     }
@@ -14891,7 +14879,7 @@ handle_resume_objdialog(
     int32_t object_id;
 
     (void)name;
-    if( !wire_resume_object_decode(payload, len, &object_id) )
+    if( !wire_resume_object_read_body(payload, len, &object_id) )
         return;
     /* The item search answers a script that opened it itself (clientscript
      * meslayer_mode14, the Grand Exchange's "What would you like to buy?",

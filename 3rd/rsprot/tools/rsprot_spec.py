@@ -81,6 +81,10 @@ class Rev(collections.namedtuple("Rev", "family major minor")):
     @property
     def c_id(self):
         """The RsprotRev id as a constant expression."""
+        if self.family == "osrs" and self.minor:
+            # A derived revision (a table with `base =`): osrs243.4 is
+            # osrs243 with wide obj ids, docs/PACK_REVCONFIG.md.
+            return "RSPROT_REV_ID(RSPROT_FAMILY_OSRS, %d, %d)" % (self.major, self.minor)
         if self.family == "osrs":
             return "RSPROT_OSRS_ID(%d)" % self.major
         if self.family == "osrsm":
@@ -253,6 +257,12 @@ def load_table(path):
             for key, value in rows:
                 if key == "source":
                     t["source"] = value
+                elif key == "base":
+                    # A derived revision: the base's prots, opcodes and zone
+                    # order, each prot calling the derived revision's own
+                    # layout where a packet spec states one (else the base's),
+                    # and a fixed size following that layout's width.
+                    t["base"] = parse_rev(value)
                 elif key == "zone_index":
                     # How UPDATE_ZONE_PARTIAL_ENCLOSED tags a sub-packet: by its
                     # [zone_order] ordinal (OSRS) or by its top-level opcode
@@ -279,7 +289,83 @@ def load_table(path):
     if [n for n, _ in zones] != list(range(len(zones))):
         fail(path, "zone_order", "ordinals are not 0..%d" % (len(zones) - 1))
     t["zone_order"] = [key for _, key in zones]
+    if "base" in t:
+        return derive_table(t, path)
     return t
+
+
+# --- derived revisions --------------------------------------------------------
+
+# Bytes of each fixed-width primitive, by its name's first part (U2_21 -> U2).
+PRIM_BYTES = {"U1": 1, "I1": 1, "U2": 2, "I2": 2, "U3": 3, "U4": 4, "COM": 4, "U8": 8, "BOOL": 1}
+
+_PACKETS = {}
+
+
+def packets_by_file(spec_dir):
+    """Every packet spec under `spec_dir`/packets, by file stem (loaded once)."""
+    if spec_dir not in _PACKETS:
+        pdir = os.path.join(spec_dir, "packets")
+        _PACKETS[spec_dir] = {stem(n): load_packet(os.path.join(pdir, n))
+                              for n in sorted(os.listdir(pdir)) if n.endswith(".ini")}
+    return _PACKETS[spec_dir]
+
+
+def layout_for(p, rev):
+    """The index of `p`'s layout whose runs hold `rev`, or None."""
+    for i, layout in enumerate(p["layouts"]):
+        if any(lo.family == rev.family and lo <= rev <= hi for lo, hi in layout["revs"]):
+            return i
+    return None
+
+
+def layout_width(p, i, where):
+    """A straight-line layout's byte count; a layout with code or a variable
+    field has none, and a derived size cannot be worked out from it."""
+    total = 0
+    for item in p["layouts"][i]["body"]:
+        if isinstance(item, str) or item[0].split("_")[0] not in PRIM_BYTES:
+            raise ValueError("%s: %s's layout v%d is not straight-line; its derived size needs "
+                             "stating" % (where, p["file"], i + 1))
+        total += PRIM_BYTES[item[0].split("_")[0]]
+    return total
+
+
+def derive_table(t, path):
+    base_path = os.path.join(os.path.dirname(path), t["base"].ident + ".ini")
+    base = load_table(base_path)
+    if "base" in base:
+        fail(path, "table", "a base is itself derived (%s)" % t["base"].text)
+    packets = packets_by_file(os.path.dirname(os.path.dirname(path)))
+    t["source"] = t.get("source", "%s, derived" % t["base"].text)
+    t["zone_order"] = list(base["zone_order"])
+    t["zone_index"] = base["zone_index"]
+    for side in ("server", "client"):
+        rows = []
+        for row in base[side]:
+            row = list(row)
+            p = packets.get((row[3] if len(row) > 3 else row[0]).lower())
+            if p and isinstance(row[2], int):
+                b = layout_for(p, base["revision"])
+                d = layout_for(p, t["revision"])
+                if b is not None and d is not None and d != b:
+                    row[2] += layout_width(p, d, path) - layout_width(p, b, path)
+            rows.append(row)
+        t[side] = rows
+    return t
+
+
+def table_bases(tables_dir):
+    """{derived revision: its base} over every table in `tables_dir`."""
+    out = {}
+    for name in sorted(os.listdir(tables_dir)):
+        if not name.endswith(".ini"):
+            continue
+        for section, rows in read_ini(os.path.join(tables_dir, name)):
+            for key, value in rows:
+                if section == "table" and key == "base":
+                    out[parse_rev(stem(os.path.join(tables_dir, name)))] = parse_rev(value)
+    return out
 
 
 # --- spec/streams -----------------------------------------------------------
@@ -362,8 +448,58 @@ def load_stream(path):
                 else:
                     fail(path, name, "unknown key %r" % key)
             c.setdefault("functions", []).append(f)
+    derive_stream(spec, revisions, path)
     for r in spec["revisions"]:
         for c in r["carries"]:
             if "constants" not in c:
                 fail(path, "%s:v%d:constants" % (r["revision"].text, c["version"]), "missing")
     return spec
+
+
+def _rename(value, old, new):
+    """A constant naming one of the base revision's functions names the derived
+    revision's copy: npc_info_osrs243_v6_record -> npc_info_osrs243_4_v6_record."""
+    if isinstance(value, dict):
+        return {k: _rename(v, old, new) for k, v in value.items()}
+    return value.replace("_%s_" % old, "_%s_" % new)
+
+
+def derive_stream(spec, revisions, path):
+    """A derived revision (spec/tables, `base =`) carries its base's sections:
+    bits, functions, blocks and constants, under its own names. Sections the
+    stream states for it replace the base's (blocks, a function) or override
+    single constants (`[osrs243.2:v6:constants] transformation.value = ...`)."""
+    tables = os.path.join(os.path.dirname(os.path.dirname(path)), "tables")
+    for rev, base in sorted(table_bases(tables).items()):
+        if base not in revisions:
+            continue
+        b = revisions[base]
+        own = revisions.get(rev)
+        r = {"revision": rev, "carries": []}
+        if b.get("bits") is not None:
+            r["bits"] = [list(x) for x in b["bits"]]
+        if own and own.get("bits") is not None:
+            r["bits"] = own["bits"]
+        for bc in b["carries"]:
+            c = {"version": bc["version"]}
+            if "blocks" in bc:
+                c["blocks"] = [list(x) for x in bc["blocks"]]
+            if "functions" in bc:
+                c["functions"] = [dict(f, body=list(f["body"])) for f in bc["functions"]]
+            c["constants"] = _rename(bc["constants"], base.ident, rev.ident)
+            oc = next((x for x in (own or {}).get("carries", []) if x["version"] == bc["version"]), None)
+            if oc:
+                if "blocks" in oc:
+                    c["blocks"] = oc["blocks"]
+                for f in oc.get("functions", []):
+                    c["functions"] = [g for g in c.get("functions", []) if g["name"] != f["name"]] + [f]
+                for key, value in oc.get("constants", {}).items():
+                    if isinstance(value, dict):
+                        c["constants"].setdefault(key, {}).update(value)
+                    else:
+                        c["constants"][key] = value
+            r["carries"].append(c)
+        if own:
+            spec["revisions"].remove(own)
+        revisions[rev] = r
+        spec["revisions"].append(r)

@@ -507,7 +507,34 @@ ToriRSServer_WireByName(char const* name)
         return ToriRSServer_Wire242();
     if( strcmp(name, "osrs243") == 0 )
         return ToriRSServer_Wire243();
+    for( uint32_t wide = 1; wide <= 7; wide++ )
+    {
+        const struct ToriRSServerWire* derived = ToriRSServer_WireForWideIds(ToriRSServer_Wire243(), wide);
+
+        if( strcmp(name, derived->name) == 0 )
+            return derived;
+    }
     return NULL;
+}
+
+const struct ToriRSServerWire*
+ToriRSServer_WireForWideIds(
+    const struct ToriRSServerWire* wire,
+    uint32_t wide)
+{
+    static const struct ToriRSServerWire* (*const k_osrs243[8])(void) = {
+        ToriRSServer_Wire243,   ToriRSServer_Wire243_1, ToriRSServer_Wire243_2, ToriRSServer_Wire243_3,
+        ToriRSServer_Wire243_4, ToriRSServer_Wire243_5, ToriRSServer_Wire243_6, ToriRSServer_Wire243_7,
+    };
+
+    assert(wire);
+    assert(wide < 8);
+    if( wide == 0 )
+        return wire;
+    /* Only osrs243 has derived revisions with wide layouts. */
+    if( wire->rsprot_rev != RSPROT_OSRS_ID(243) )
+        return NULL;
+    return k_osrs243[wide]();
 }
 
 const struct ToriRSServerWire*
@@ -822,24 +849,3 @@ ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const*
     }
 }
 
-int
-ToriRSServer_WireCarriesWideIds(const struct ToriRSServerWire* wire)
-{
-    assert(wire);
-    return wire->revision >= 241;
-}
-
-int
-ToriRSServer_WireWideCheck(const struct ToriRSServerWire* wire)
-{
-    assert(wire);
-    /* The process's wide set (rsprot_exec.h), which the boot states with
-     * ToriRSServer_SetWideIds. */
-    if( rsprot_wide_ids() == 0 || ToriRSServer_WireCarriesWideIds(wire) )
-        return 1;
-    fprintf(stderr,
-            "torirsserver: REFUSING TO BOOT: the server cache was built with [ids] wide, and the "
-            "%s wire writes every id narrow (wide ids need osrs241 or later)\n",
-            wire->name);
-    return 0;
-}

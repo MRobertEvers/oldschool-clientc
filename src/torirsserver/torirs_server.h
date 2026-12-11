@@ -10355,6 +10355,21 @@ ToriRSServer_SendIfSetnpchead(
     struct ToriRSServerPlayer* player,
     int uid,
     int npc_id);
+
+struct RsprotBuf;
+
+/**
+ * The 239+ appearance block of `player`, in `encoding` (an enum
+ * AppearanceEncoding, net/rev/packets/pkt_player_appearance.h): what
+ * PLAYER_INFO's appearance extended block carries, the wire's own encoding
+ * (`ToriRSServerWire.appearance`) chosen by the caller. The client reads it
+ * with `PktPlayerAppearance_DecodeAs` in the same encoding.
+ */
+void
+ToriRSServer_AppearanceWrite(
+    struct RsprotBuf* buf,
+    const struct ToriRSServerPlayer* player,
+    int encoding);
 void
 ToriRSServer_SendIfSetplayerhead(
     struct ToriRSServerPlayer* player,

@@ -56,6 +56,8 @@
 #include "torirs_server_control.h"
 #include "torirs_server_host.h"
 #include "torirs_server_wire.h"
+#include "torirsserver/wire/core/wire_if_inbound.h"
+#include "torirsserver/wire/core/wire_in.h"
 #include "torirs_server_scene.h"
 #include "torirs_server_save.h"
 #include "torirs_server_recording.h"
@@ -287,6 +289,18 @@ put4(uint8_t* out, int v)
     out[1] = (uint8_t)((v >> 16) & 0xff);
     out[2] = (uint8_t)((v >> 8) & 0xff);
     out[3] = (uint8_t)(v & 0xff);
+}
+
+/* OPLOC<n> / OPOBJ<n>'s canonical body into `out`; returns its length. */
+static int
+tile_body(uint8_t* out, size_t cap, int x, int z, int id)
+{
+    struct RsprotBuf w;
+
+    rsprot_buf_wrap(&w, out, cap);
+    wire_in_tile(&w, x, z, id);
+    assert(rsprot_buf_ok(&w));
+    return (int)w.wpos;
 }
 
 static int64_t
@@ -2843,11 +2857,8 @@ d_world_op(lua_State* L)
         row = ScriptrunCore_LocRowOpName(c, best, op);
         if( !row )
             return push_result(L, "no_row", "the loc offers no such op");
-        put2(payload, best->x);
-        put2(payload + 2, best->z);
-        put2(payload + 4, best->loc_id);
-        payload[6] = 0;
-        handle(bot, PKTOUT_NAME_OPLOC1 + (op - 1), payload, 7);
+        handle(bot, PKTOUT_NAME_OPLOC1 + (op - 1), payload,
+               tile_body(payload, sizeof(payload), best->x, best->z, best->loc_id));
         return push_press(L, row, -1);
     }
     if( strcmp(kind, "obj") == 0 )
@@ -2859,11 +2870,8 @@ d_world_op(lua_State* L)
             return push_result(L, "not_found", "no such object on the ground in view");
         if( push_beyond_draw(L, best->x, best->z, px, pz) )
             return 2;
-        put2(payload, best->x);
-        put2(payload + 2, best->z);
-        put2(payload + 4, best->obj_id);
-        payload[6] = 0;
-        handle(bot, PKTOUT_NAME_OPOBJ1 + (op - 1), payload, 7);
+        handle(bot, PKTOUT_NAME_OPOBJ1 + (op - 1), payload,
+               tile_body(payload, sizeof(payload), best->x, best->z, best->obj_id));
         return push_press(L, op == 3 ? "Take" : "", -1);
     }
     return luaL_error(L, "drive.world_op: unknown kind '%s'", kind);
@@ -2976,11 +2984,8 @@ d_loc_row(lua_State* L)
         snprintf(row, sizeof(row), "%s%s%s", ScriptrunCore_LocRowOpName(c, best, best_op),
                  best_name ? " " : "", best_name ? best_name : "");
     }
-    put2(payload, best->x);
-    put2(payload + 2, best->z);
-    put2(payload + 4, best->loc_id);
-    payload[6] = 0;
-    handle(bot, PKTOUT_NAME_OPLOC1 + (best_op - 1), payload, 7);
+    handle(bot, PKTOUT_NAME_OPLOC1 + (best_op - 1), payload,
+           tile_body(payload, sizeof(payload), best->x, best->z, best->loc_id));
     return push_press(L, row, (int)(best - c->locs) + 1);
 }
 
@@ -3005,7 +3010,8 @@ d_world_use(lua_State* L)
     int type_id = (int)luaL_checkinteger(L, 2);
     int want_element = (int)luaL_optinteger(L, 3, -1);
     int px = 0, pz = 0, plevel = 0;
-    uint8_t payload[12];
+    uint8_t payload[16];
+    struct RsprotBuf w;
 
     if( bot->armed_slot < 0 && bot->armed_spell < 0 )
         return push_result(L, "refused", "no item or spell is armed");
@@ -3025,12 +3031,11 @@ d_world_use(lua_State* L)
                 return push_result(L, "not_found", "no such object on the ground in view");
             if( push_beyond_draw(L, pick.x, pick.z, px, pz) )
                 return 2;
-            put2(payload, pick.x);
-            put2(payload + 2, pick.z);
-            put2(payload + 4, pick.obj_id);
-            put4(payload + 6, spell);
+            rsprot_buf_wrap(&w, payload, sizeof(payload));
+            wire_in_tile(&w, pick.x, pick.z, pick.obj_id);
+            rsprot_p4_1234(&w, (uint32_t)spell);
             disarm(bot);
-            handle(bot, PKTOUT_NAME_OPOBJT, payload, 10);
+            handle(bot, PKTOUT_NAME_OPOBJT, payload, (int)w.wpos);
             push_press(L, "Cast", -1);
             lua_pushstring(L, "cast");
             lua_setfield(L, -2, "row_action");
@@ -3066,14 +3071,11 @@ d_world_use(lua_State* L)
             return push_result(L, "not_found", "no such loc in view");
         if( push_loc_beyond_draw(L, c, best, px, pz, plevel) )
             return 2;
-        put2(payload, best->x);
-        put2(payload + 2, best->z);
-        put2(payload + 4, best->loc_id);
-        put2(payload + 6, bot->armed_obj);
-        put2(payload + 8, bot->armed_slot);
-        put2(payload + 10, bot->armed_com & 0xffff);
+        rsprot_buf_wrap(&w, payload, sizeof(payload));
+        wire_in_tile(&w, best->x, best->z, best->loc_id);
+        wire_in_useon(&w, bot->armed_obj, bot->armed_slot, bot->armed_com);
         disarm(bot);
-        handle(bot, PKTOUT_NAME_OPLOCU, payload, 12);
+        handle(bot, PKTOUT_NAME_OPLOCU, payload, (int)w.wpos);
     }
     else if( strcmp(kind, "npc") == 0 )
     {
@@ -3086,12 +3088,11 @@ d_world_use(lua_State* L)
             if( push_beyond_draw(L, bx, bz, px, pz) )
                 return 2;
         }
-        put2(payload, best->server_slot);
-        put2(payload + 2, bot->armed_obj);
-        put2(payload + 4, bot->armed_slot);
-        put2(payload + 6, bot->armed_com & 0xffff);
+        rsprot_buf_wrap(&w, payload, sizeof(payload));
+        wire_in_index(&w, best->server_slot);
+        wire_in_useon(&w, bot->armed_obj, bot->armed_slot, bot->armed_com);
         disarm(bot);
-        handle(bot, PKTOUT_NAME_OPNPCU, payload, 8);
+        handle(bot, PKTOUT_NAME_OPNPCU, payload, (int)w.wpos);
     }
     else
         return luaL_error(L, "drive.world_use: kind '%s' has no use-on here", kind);
@@ -3111,13 +3112,17 @@ send_if_buttonx(
     int obj,
     int op)
 {
-    uint8_t payload[9];
+    uint8_t payload[11];
+    struct WireIfButton button = { 0 };
+    struct RsprotBuf w;
 
-    put4(payload, component);
-    put2(payload + 4, sub);
-    put2(payload + 6, obj);
-    payload[8] = (uint8_t)op;
-    handle(bot, PKTOUT_NAME_IF_BUTTONX, payload, 9);
+    button.component_id = component;
+    button.sub = sub;
+    button.object_id = obj;
+    button.op = op;
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_if_button(&w, &button, 0);
+    handle(bot, PKTOUT_NAME_IF_BUTTONX, payload, (int)w.wpos);
 }
 
 /* IF_BUTTON: g4 component, nothing else (handle_if_button) -- the op-less
@@ -3144,14 +3149,18 @@ send_if_subop(
     int op,
     int subop)
 {
-    uint8_t payload[10];
+    uint8_t payload[12];
+    struct WireIfButton button = { 0 };
+    struct RsprotBuf w;
 
-    put4(payload, component);
-    put2(payload + 4, sub);
-    put2(payload + 6, obj);
-    payload[8] = (uint8_t)op;
-    payload[9] = (uint8_t)subop;
-    handle(bot, PKTOUT_NAME_IF_SUBOP, payload, 10);
+    button.component_id = component;
+    button.sub = sub;
+    button.object_id = obj;
+    button.op = op;
+    button.subop = subop;
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_if_button(&w, &button, 1);
+    handle(bot, PKTOUT_NAME_IF_SUBOP, payload, (int)w.wpos);
 }
 
 /* What the client builds for a backpack cell (game/rs_minimenu_build.c
@@ -3282,7 +3291,8 @@ d_inv_use_on(lua_State* L)
     int component = (int)luaL_checkinteger(L, 1);
     int slot = (int)luaL_checkinteger(L, 2);
     int obj = (int)luaL_checkinteger(L, 3);
-    uint8_t payload[16];
+    uint8_t payload[20];
+    struct RsprotBuf w;
 
     if( bot->armed_slot < 0 )
         return push_result(L, "refused", "no item is armed");
@@ -3291,14 +3301,11 @@ d_inv_use_on(lua_State* L)
     if( (cell_events(bot, component, slot) & CELL_USEABLE_ON) == 0 )
         return push_result(L, "refused", "the cell is not a use-on target: the server has not "
                                          "armed it useable_on (IF_SETEVENTS)");
-    put2(payload, obj);
-    put2(payload + 2, slot);
-    put4(payload + 4, component);
-    put2(payload + 8, bot->armed_obj);
-    put2(payload + 10, bot->armed_slot);
-    put4(payload + 12, bot->armed_com);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_held_on_held(&w, obj, slot, component, bot->armed_obj, bot->armed_slot,
+                         bot->armed_com);
     disarm(bot);
-    handle(bot, PKTOUT_NAME_OPHELDU, payload, 16);
+    handle(bot, PKTOUT_NAME_OPHELDU, payload, (int)w.wpos);
     return push_result(L, "ok", "use-on sent");
 }
 
@@ -4569,11 +4576,12 @@ d_resume_objdialog(lua_State* L)
 {
     struct ScriptBot* bot = bot_of(L);
     lua_Integer obj = luaL_checkinteger(L, 1);
-    uint8_t payload[2];
+    uint8_t payload[4];
+    struct RsprotBuf w;
 
-    payload[0] = (uint8_t)((obj >> 8) & 0xff);
-    payload[1] = (uint8_t)(obj & 0xff);
-    handle(bot, PKTOUT_NAME_RESUME_P_OBJDIALOG, payload, 2);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_resume_object(&w, (int)obj);
+    handle(bot, PKTOUT_NAME_RESUME_P_OBJDIALOG, payload, (int)w.wpos);
     return push_result(L, "ok", "resume_p_objdialog sent");
 }
 
@@ -4603,37 +4611,11 @@ d_resume_stringdialog(lua_State* L)
 /* api_drive.if_drag(src_component, src_sub, dst_component, dst_sub) -> ok
  *
  * INV_BUTTOND (rev-230's IfButtonD), the packet a drag between two dynamic
- * children sends: srcCom g4 LE, srcObj g2 LE, srcSlot g2 LE+128, dstCom g4
- * BE, dstObj g2 BE+128, dstSlot g2 BE+128 (handle_inv_buttond). The objs are
- * -1: the server reads the endpoint contents from its own state. The live
+ * children sends, in its canonical body (wire_in_inv_buttond,
+ * handle_inv_buttond). The objs are 0xffff: the server reads the endpoint
+ * contents from its own state. The live
  * client reaches it with QD.ui.drag's pixel drag, which this runner, having
  * no layout, cannot make (the Portal Nexus configuration list). */
-static void
-put_drag_end(uint8_t* out, int com, int slot, int big_endian)
-{
-    int obj = 0xffff;
-
-    if( big_endian )
-    {
-        out[0] = (uint8_t)(com >> 24);
-        out[1] = (uint8_t)(com >> 16);
-        out[2] = (uint8_t)(com >> 8);
-        out[3] = (uint8_t)com;
-        out[4] = (uint8_t)(obj >> 8);
-        out[5] = (uint8_t)(obj + 128);
-        out[6] = (uint8_t)(slot >> 8);
-        out[7] = (uint8_t)(slot + 128);
-        return;
-    }
-    out[0] = (uint8_t)com;
-    out[1] = (uint8_t)(com >> 8);
-    out[2] = (uint8_t)(com >> 16);
-    out[3] = (uint8_t)(com >> 24);
-    out[4] = (uint8_t)obj;
-    out[5] = (uint8_t)(obj >> 8);
-    out[6] = (uint8_t)(slot + 128);
-    out[7] = (uint8_t)(slot >> 8);
-}
 
 /* api_drive.resume_script(component, sub) -> ok | refused | not_found
  *
@@ -4672,7 +4654,8 @@ d_if_drag(lua_State* L)
     int dst_slot = (int)luaL_checkinteger(L, 4);
     int src = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, src_sym);
     int dst = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, dst_sym);
-    uint8_t payload[16];
+    uint8_t payload[20];
+    struct RsprotBuf w;
 
     if( src < 0 )
         return push_result(L, "not_found", src_sym);
@@ -4680,9 +4663,9 @@ d_if_drag(lua_State* L)
         return push_result(L, "not_found", dst_sym);
     if( !ScriptrunCore_InterfaceOpen(bot->core, (src >> 16) & 0xffff) )
         return push_result(L, "refused", "the drag's interface is not open");
-    put_drag_end(payload, src, src_slot, 0);
-    put_drag_end(payload + 8, dst, dst_slot, 1);
-    handle(bot, PKTOUT_NAME_INV_BUTTOND, payload, 16);
+    rsprot_buf_wrap(&w, payload, sizeof(payload));
+    wire_in_inv_buttond(&w, src, 0xffff, src_slot, dst, 0xffff, dst_slot);
+    handle(bot, PKTOUT_NAME_INV_BUTTOND, payload, (int)w.wpos);
     return push_result(L, "ok", "inv_buttond sent");
 }
 

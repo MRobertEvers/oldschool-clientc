@@ -331,7 +331,7 @@ packet_obj_add_v23_out(RsprotExec *x, MsgObjAdd *m)
 void
 packet_obj_add_v24_out(RsprotExec *x, MsgObjAdd *m)
 {
-    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_12_ADD128, m->id);
+    RSPROT_U2_12_ADD128(x, m->id);
     RSPROT_U2_21_ADD128(x, m->time_until_public);
     RSPROT_U4_4321(x, m->quantity);
     RSPROT_U1_SUB128(x, m->coord_in_zone_packed);
@@ -378,8 +378,22 @@ packet_obj_add_v27_out(RsprotExec *x, MsgObjAdd *m)
     RSPROT_U2_21_ADD128(x, m->id);
 }
 
+/* v28 -- revs osrs243.4-243.7. */
+void
+packet_obj_add_v28_out(RsprotExec *x, MsgObjAdd *m)
+{
+    RSPROT_U4_1234(x, m->id);
+    RSPROT_U2_21_ADD128(x, m->time_until_public);
+    RSPROT_U4_4321(x, m->quantity);
+    RSPROT_U1_SUB128(x, m->coord_in_zone_packed);
+    RSPROT_U2_12(x, m->time_until_despawn);
+    RSPROT_U1_SUB128(x, m->op_flags);
+    RSPROT_U1_ADD128(x, m->ownership_type);
+    RSPROT_U1_NEG(x, m->never_becomes_public);
+}
+
 /*
- * 30 row(s) for 27 layout(s). A revision not listed has no OBJ_ADD and
+ * 34 row(s) for 28 layout(s). A revision not listed has no OBJ_ADD and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_add_out[] = {
@@ -407,6 +421,10 @@ const RsprotVersionRange rsprot_obj_add_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_add_v21_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_add_v22_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_add_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_obj_add_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_obj_add_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_obj_add_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_obj_add_v28_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_obj_add_v23_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_obj_add_v23_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_obj_add_v23_out },

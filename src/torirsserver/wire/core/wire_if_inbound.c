@@ -252,3 +252,45 @@ wire_resume_object_decode(
     *out = rsprot_g2_12(&b);
     return rsprot_buf_ok(&b);
 }
+
+int
+wire_if_button_read_body(
+    const uint8_t* body,
+    int body_len,
+    int has_subop,
+    struct WireIfButton* out)
+{
+    RsprotBuf b;
+
+    if( body_len != (has_subop ? 12 : 11) )
+        return 0;
+    assert(body);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    rsprot_buf_wrap_read(&b, body, body_len);
+    out->component_id = rsprot_g4_1234(&b);
+    out->sub = (int16_t)rsprot_g2_12(&b);
+    out->object_id = (int32_t)rsprot_g4_1234(&b);
+    out->op = rsprot_g1(&b);
+    out->subop = has_subop ? rsprot_g1(&b) : -1;
+    if( !rsprot_buf_ok(&b) )
+        return 0;
+    return out->op >= 1 && out->op <= 10;
+}
+
+int
+wire_resume_object_read_body(
+    const uint8_t* body,
+    int body_len,
+    int32_t* out)
+{
+    RsprotBuf b;
+
+    if( body_len != 4 )
+        return 0;
+    assert(body);
+    assert(out);
+    rsprot_buf_wrap_read(&b, body, body_len);
+    *out = (int32_t)rsprot_g4_1234(&b);
+    return rsprot_buf_ok(&b);
+}

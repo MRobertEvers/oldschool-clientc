@@ -3,6 +3,7 @@
 
 #include <asyncio.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <rscache.h>
 
 #include "platform_io_budget.h"
@@ -84,6 +85,13 @@ PlatformX_IO_InitIoServer(
  * dir>/`. An empty `dir`, ".", or ".." stores no derived records at all:
  * reads answer absent and writes fail. Call it again to move the location.
  */
+/** The cache's wide-id set (RSCACHE_WIDE_*; docs/PACK_REVCONFIG.md, "Wide
+ *  ids on the client"), for the decode workers' profile. After InitCacheId. */
+void
+PlatformX_IO_InitCacheWide(
+    struct PlatformX_IO* px,
+    uint32_t wide);
+
 void
 PlatformX_IO_InitCacheId(
     struct PlatformX_IO* px,

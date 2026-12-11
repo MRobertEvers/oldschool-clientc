@@ -64,6 +64,8 @@ void packet_if_setnpchead_v21_out(RsprotExec *x, MsgIfSetNpcHead *m);
 void packet_if_setnpchead_v22_out(RsprotExec *x, MsgIfSetNpcHead *m);
 /* v23 -- revs osrs1. */
 void packet_if_setnpchead_v23_out(RsprotExec *x, MsgIfSetNpcHead *m);
+/* v24 -- revs osrs243.2-243.3, osrs243.6-243.7. */
+void packet_if_setnpchead_v24_out(RsprotExec *x, MsgIfSetNpcHead *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setnpchead_<R>_out. */
 #define packet_if_setnpchead_osrs1_out packet_if_setnpchead_v23_out
@@ -90,6 +92,13 @@ void packet_if_setnpchead_v23_out(RsprotExec *x, MsgIfSetNpcHead *m);
 #define packet_if_setnpchead_osrs241_out packet_if_setnpchead_v17_out
 #define packet_if_setnpchead_osrs242_out packet_if_setnpchead_v18_out
 #define packet_if_setnpchead_osrs243_out packet_if_setnpchead_v20_out
+#define packet_if_setnpchead_osrs243_1_out packet_if_setnpchead_v20_out
+#define packet_if_setnpchead_osrs243_2_out packet_if_setnpchead_v24_out
+#define packet_if_setnpchead_osrs243_3_out packet_if_setnpchead_v24_out
+#define packet_if_setnpchead_osrs243_4_out packet_if_setnpchead_v20_out
+#define packet_if_setnpchead_osrs243_5_out packet_if_setnpchead_v20_out
+#define packet_if_setnpchead_osrs243_6_out packet_if_setnpchead_v24_out
+#define packet_if_setnpchead_osrs243_7_out packet_if_setnpchead_v24_out
 #define packet_if_setnpchead_rs225_out packet_if_setnpchead_v19_out
 #define packet_if_setnpchead_rs245_2_out packet_if_setnpchead_v19_out
 #define packet_if_setnpchead_rs254_out packet_if_setnpchead_v19_out

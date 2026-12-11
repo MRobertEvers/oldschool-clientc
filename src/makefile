@@ -1349,6 +1349,13 @@ TORIRSSERVER_WIRE_SRCS = torirsserver/torirs_server_wire.c \
 	torirsserver/wire/osrs241/osrs241_wire.c \
 	torirsserver/wire/osrs242/osrs242_wire.c \
 	torirsserver/wire/osrs243/osrs243_wire.c \
+	torirsserver/wire/osrs243/osrs243_1_wire.c \
+	torirsserver/wire/osrs243/osrs243_2_wire.c \
+	torirsserver/wire/osrs243/osrs243_3_wire.c \
+	torirsserver/wire/osrs243/osrs243_4_wire.c \
+	torirsserver/wire/osrs243/osrs243_5_wire.c \
+	torirsserver/wire/osrs243/osrs243_6_wire.c \
+	torirsserver/wire/osrs243/osrs243_7_wire.c \
 	torirsserver/wire/osrs1/osrs1_wire.c
 
 TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
@@ -9596,13 +9603,14 @@ test-torirsserver-npc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 .PHONY: test-torirsserver-wide-ids
 test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
-		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o
+		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o $(OBJ_DIR)/pkt_exec.o \
+		$(OBJ_DIR)/pkt_player_appearance.o
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/wide_ids_test \
 		torirsserver/test/wide_ids_test.c $(PARAM_TEST_SRCS) \
 		$(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/rsprot_unity.o $(OBJ_DIR)/rsprot_packets_unity.o \
-		$(OBJ_DIR)/pkt_exec.o $(PLATFORM_STRIP_LDFLAGS) -lm
+		$(OBJ_DIR)/pkt_exec.o $(OBJ_DIR)/pkt_player_appearance.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	./$(OBJ_DIR)/wide_ids_test $(OBJ_DIR)/wide_ids_scratch
 
 # The namespace register: defaults, [namespace:*] overlay, pack-filename
@@ -9843,7 +9851,7 @@ test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unit
 test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
 		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/miniz.o \
 		$(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wide_ids_wire_test $(TORIMEM_SRCS) \
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wide_ids_wire_test $(TORIMEM_SRCS) \
 		torirsserver/test/wide_ids_wire_test.c \
 		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
 		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \

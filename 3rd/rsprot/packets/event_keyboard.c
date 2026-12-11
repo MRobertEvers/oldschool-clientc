@@ -242,7 +242,7 @@ const RsprotVersionRange rsprot_event_keyboard_in[] = {
     { RSPROT_OSRS_ID(240), RSPROT_OSRS_ID(240), (RsprotCodecFn)packet_event_keyboard_v5_in },
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_event_keyboard_v16_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_event_keyboard_v17_in },
-    { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_event_keyboard_v18_in },
+    { RSPROT_OSRS_ID(243), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_event_keyboard_v18_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_event_keyboard_osrsm241_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_event_keyboard_osrsm242_in },
 };

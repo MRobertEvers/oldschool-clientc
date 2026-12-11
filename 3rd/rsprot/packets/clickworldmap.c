@@ -61,7 +61,7 @@ const RsprotVersionRange rsprot_clickworldmap_in[] = {
     { RSPROT_OSRS_ID(239), RSPROT_OSRS_ID(240), (RsprotCodecFn)packet_clickworldmap_v4_in },
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_clickworldmap_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_clickworldmap_v3_in },
-    { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_clickworldmap_v2_in },
+    { RSPROT_OSRS_ID(243), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_clickworldmap_v2_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_clickworldmap_osrsm241_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_clickworldmap_osrsm242_in },
 };

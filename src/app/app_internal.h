@@ -581,9 +581,10 @@ extern int g_torirs_painter_force;
  * The wide-id set (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
  * revconfig's `[features] wide_ids` against the `pack.stamp` beside the cache
  * (src/cache/cache_wide_ids.h). Refuses the boot when they disagree; else
- * states the set for the process (rsprot_wide_ids_set), which the packet
- * codecs and every cache profile this client builds then follow. Run before
- * the cache identity is handed to the platform or the provider.
+ * stores it in `app->wide_ids`, which picks the cache profile's wide forms
+ * (RSCache_ProfileWiden) and the protocol revision derived for that set
+ * (osrs243_<set>). Run before the cache identity is handed to the platform or
+ * the provider.
  */
 void
 app_wide_ids_settle(

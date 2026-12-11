@@ -74,6 +74,8 @@ void packet_if_buttont_v24_in(RsprotExec *x, MsgIfButtonT *m);
 void packet_if_buttont_v25_in(RsprotExec *x, MsgIfButtonT *m);
 /* v26 -- revs osrs1. */
 void packet_if_buttont_v26_in(RsprotExec *x, MsgIfButtonT *m);
+/* v27 -- revs osrs243.4-243.7. */
+void packet_if_buttont_v27_in(RsprotExec *x, MsgIfButtonT *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_buttont_<R>_in. */
 #define packet_if_buttont_osrs1_in packet_if_buttont_v26_in
@@ -100,6 +102,13 @@ void packet_if_buttont_v26_in(RsprotExec *x, MsgIfButtonT *m);
 #define packet_if_buttont_osrs241_in packet_if_buttont_v21_in
 #define packet_if_buttont_osrs242_in packet_if_buttont_v22_in
 #define packet_if_buttont_osrs243_in packet_if_buttont_v23_in
+#define packet_if_buttont_osrs243_1_in packet_if_buttont_v23_in
+#define packet_if_buttont_osrs243_2_in packet_if_buttont_v23_in
+#define packet_if_buttont_osrs243_3_in packet_if_buttont_v23_in
+#define packet_if_buttont_osrs243_4_in packet_if_buttont_v27_in
+#define packet_if_buttont_osrs243_5_in packet_if_buttont_v27_in
+#define packet_if_buttont_osrs243_6_in packet_if_buttont_v27_in
+#define packet_if_buttont_osrs243_7_in packet_if_buttont_v27_in
 #define packet_if_buttont_osrsm241_in packet_if_buttont_v24_in
 #define packet_if_buttont_osrsm242_in packet_if_buttont_v25_in
 

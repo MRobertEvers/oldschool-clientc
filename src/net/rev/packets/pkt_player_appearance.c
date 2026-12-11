@@ -145,6 +145,13 @@ op_text(
 
 /** The one place a wire word becomes a slot op — both encodings, both layers. */
 static void
+op_slot_packed(
+    struct OpWriter* w,
+    enum AppearanceSlotLayer layer,
+    int index,
+    int packed);
+
+static void
 op_slot(
     struct OpWriter* w,
     enum AppearanceEncoding encoding,
@@ -152,12 +159,20 @@ op_slot(
     int index,
     int wire)
 {
+    op_slot_packed(w, layer, index, Appearance_WireUnpack(encoding, wire));
+}
+
+static void
+op_slot_packed(
+    struct OpWriter* w,
+    enum AppearanceSlotLayer layer,
+    int index,
+    int packed)
+{
     struct PktAppearanceOp* op = op_push(w, PKT_APPEARANCE_OP_SLOT);
-    int packed;
 
     if( !op )
         return;
-    packed = Appearance_WireUnpack(encoding, wire);
     op->_slot.index = (uint8_t)index;
     op->_slot.layer = (uint8_t)layer;
     op->_slot.kind = (uint8_t)Appearance_SlotKind(packed);
@@ -478,13 +493,110 @@ skip_obj_customisation_v5(
     return 1;
 }
 
+/*
+ * The 239+ block's forms: one per encoding, naming how each field that differs
+ * between them is read -- as RSProt's stream constants do for a revision. The
+ * block's shape is read_v5's; a form never changes it.
+ */
+struct V5Form
+{
+    /* The obj customisation blocks are v6's shape, not v5's. */
+    int v6;
+    /* The transmog npc after APPEARANCE_WIRE_TRANSMOG. 0 when short. */
+    int (*npc)(struct RSCache_Buffer* rsbuf, int* out);
+    /* One slot, its first word already read, as a canonical slot. 0 when
+     * short. */
+    int (*slot)(
+        struct RSCache_Buffer* rsbuf,
+        enum AppearanceEncoding encoding,
+        int wire,
+        int* out);
+};
+
+static int
+npc_u16(
+    struct RSCache_Buffer* rsbuf,
+    int* out)
+{
+    if( !need(rsbuf, 2) )
+        return 0;
+    *out = g2_12(rsbuf);
+    return 1;
+}
+
+static int
+npc_u32(
+    struct RSCache_Buffer* rsbuf,
+    int* out)
+{
+    if( !need(rsbuf, 4) )
+        return 0;
+    *out = (int)g4_1234(rsbuf);
+    return 1;
+}
+
+/* The tagged word: `0x100 + kit` or `0x800 + obj` (Appearance_WireUnpack). */
+static int
+slot_tagged(
+    struct RSCache_Buffer* rsbuf,
+    enum AppearanceEncoding encoding,
+    int wire,
+    int* out)
+{
+    (void)rsbuf;
+    *out = Appearance_WireUnpack(encoding, wire);
+    return 1;
+}
+
+/* A worn obj as APPEARANCE_WIRE_OBJ_WIDE then `p4 obj`; a kit as tagged. */
+static int
+slot_wide_obj(
+    struct RSCache_Buffer* rsbuf,
+    enum AppearanceEncoding encoding,
+    int wire,
+    int* out)
+{
+    if( wire != APPEARANCE_WIRE_OBJ_WIDE )
+        return slot_tagged(rsbuf, encoding, wire, out);
+    if( !need(rsbuf, 4) )
+        return 0;
+    *out = Appearance_PackObj((int)g4_1234(rsbuf));
+    return 1;
+}
+
+static const struct V5Form k_form_v5 = { 0, npc_u16, slot_tagged };
+static const struct V5Form k_form_v6 = { 1, npc_u16, slot_tagged };
+/* osrs243's derived revisions (wide ids, src/net/rev/revisions.ini). */
+static const struct V5Form k_form_v6_wide_obj = { 1, npc_u16, slot_wide_obj };
+static const struct V5Form k_form_v6_wide_npc = { 1, npc_u32, slot_tagged };
+static const struct V5Form k_form_v6_wide_npc_obj = { 1, npc_u32, slot_wide_obj };
+
+/* The form of a 239+ encoding; NULL for the classic and osrs1 blocks. */
+static const struct V5Form*
+v5_form(enum AppearanceEncoding encoding)
+{
+    if( encoding == APPEARANCE_ENC_V2 || encoding == APPEARANCE_ENC_V3 ||
+        encoding == APPEARANCE_ENC_V4 || encoding == APPEARANCE_ENC_V5 )
+        return &k_form_v5;
+    if( encoding == APPEARANCE_ENC_V6 )
+        return &k_form_v6;
+    if( encoding == APPEARANCE_ENC_V6_WIDE_OBJ )
+        return &k_form_v6_wide_obj;
+    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC )
+        return &k_form_v6_wide_npc;
+    if( encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ )
+        return &k_form_v6_wide_npc_obj;
+    return NULL;
+}
+
 static int
 read_v5(
     struct OpWriter* w,
     struct RSCache_Buffer* rsbuf,
-    enum AppearanceEncoding encoding)
+    enum AppearanceEncoding encoding,
+    const struct V5Form* form)
 {
-    int v6 = encoding == APPEARANCE_ENC_V6;
+    int v6 = form->v6;
 
     if( !need(rsbuf, 3) )
         return 0;
@@ -519,14 +631,20 @@ read_v5(
          * npc id follows, and the equipment array ENDS there — the remaining
          * eleven entries are never written.
          */
+        int packed;
+
         if( i == 0 && wire == APPEARANCE_WIRE_TRANSMOG )
         {
-            if( !need(rsbuf, 2) )
+            int npc;
+
+            if( !form->npc(rsbuf, &npc) )
                 return 0;
-            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, g2_12(rsbuf));
+            op_value(w, PKT_APPEARANCE_OP_TRANSMOG, npc);
             break;
         }
-        op_slot(w, encoding, APPEARANCE_LAYER_VISIBLE, i, wire);
+        if( !form->slot(rsbuf, encoding, wire, &packed) )
+            return 0;
+        op_slot_packed(w, APPEARANCE_LAYER_VISIBLE, i, packed);
     }
 
     /* `identKit` — the body underneath, written whether or not it shows. */
@@ -535,7 +653,11 @@ read_v5(
         int wire = read_slot_word(rsbuf);
         if( wire < 0 )
             return 0;
-        op_slot(w, encoding, APPEARANCE_LAYER_IDENTKIT, i, wire);
+        int packed;
+
+        if( !form->slot(rsbuf, encoding, wire, &packed) )
+            return 0;
+        op_slot_packed(w, APPEARANCE_LAYER_IDENTKIT, i, packed);
     }
 
     if( !need(rsbuf, APPEARANCE_COLOUR_COUNT + APPEARANCE_ANIM_COUNT * 2) )
@@ -626,10 +748,8 @@ pkt_appearance_read(
     w.capacity = ops_capacity;
     RSCache_BufferInit(&rsbuf, (uint8_t*)data, (uint32_t)len);
 
-    if( encoding == APPEARANCE_ENC_V2 || encoding == APPEARANCE_ENC_V3 ||
-        encoding == APPEARANCE_ENC_V4 || encoding == APPEARANCE_ENC_V5 ||
-        encoding == APPEARANCE_ENC_V6 )
-        ok = read_v5(&w, &rsbuf, encoding);
+    if( v5_form(encoding) )
+        ok = read_v5(&w, &rsbuf, encoding, v5_form(encoding));
     else if( encoding == APPEARANCE_ENC_CLASSIC_LC289 )
         ok = read_classic_lc289(&w, &rsbuf);
     else if( encoding == APPEARANCE_ENC_OS1 )

@@ -1205,7 +1205,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     switch( name )
     {
     /* The IF1 inventory family: the obj, its slot, the component. Both land
-     * on handle_opheld's `g2 obj, g2 slot, g4 com`. */
+     * on handle_opheld's canonical `obj, slot, com` (wire_in_held). */
     case PKTOUT_NAME_OPHELD1:
     case PKTOUT_NAME_OPHELD2:
     case PKTOUT_NAME_OPHELD3:
@@ -1223,9 +1223,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
             DECODE1(opheld4_os1, m);
         else
             DECODE1(opheld5_os1, m);
-        rsprot_p2_12(&w, m.obj);
-        rsprot_p2_12(&w, m.sub);
-        rsprot_p4_1234(&w, m.combined_id);
+        wire_in_held(&w, m.obj, m.sub, m.combined_id);
         break;
     }
     case PKTOUT_NAME_INV_BUTTON1:
@@ -1245,9 +1243,7 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
             DECODE1(inv_button4_os1, m);
         else
             DECODE1(inv_button5_os1, m);
-        rsprot_p2_12(&w, m.obj);
-        rsprot_p2_12(&w, m.sub);
-        rsprot_p4_1234(&w, m.combined_id);
+        wire_in_held(&w, m.obj, m.sub, m.combined_id);
         break;
     }
     /* An inventory drag inside one component: slots only, as

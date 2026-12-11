@@ -216,7 +216,8 @@ ToriRSServer_EmbedStart(char const* rev_name)
             ToriMem_Free(ToriMem_ServerNet(), embed);
             return NULL;
         }
-        if( !ToriRSServer_WireWideCheck(wire) )
+        wire = ToriRSServer_BootWire(wire);
+        if( !wire )
         {
             ToriRSServer_BootFree();
             ToriMem_Free(ToriMem_ServerNet(), embed);

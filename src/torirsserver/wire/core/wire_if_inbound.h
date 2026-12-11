@@ -149,4 +149,25 @@ wire_resume_object_decode(
     int payload_len,
     int32_t* out);
 
+/*
+ * The canonical bodies the world handlers read (wire_in.h: the wire's
+ * translate writes them, every content id four bytes). The two decoders above
+ * read the classic 239 layouts a translate converts from.
+ */
+
+/** IF_BUTTONX / IF_SUBOP body: `p4 component, p2 sub, p4 obj, p1 op[, p1 subop]`. */
+int
+wire_if_button_read_body(
+    const uint8_t* body,
+    int body_len,
+    int has_subop,
+    struct WireIfButton* out);
+
+/** RESUME_P_OBJDIALOG body: `p4 obj`. */
+int
+wire_resume_object_read_body(
+    const uint8_t* body,
+    int body_len,
+    int32_t* out);
+
 #endif /* SRC_TORIRSSERVER_WIRE_CORE_WIRE_IF_INBOUND_H */

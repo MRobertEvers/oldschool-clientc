@@ -127,10 +127,16 @@ check_buttons(void)
         sizeof(translated),
         &translated_len);
     CHECK(name == PKTOUT_NAME_IF_BUTTONX, "item-backed op 10 routes through the unified callback");
-    CHECK(
-        translated_len == (int)sizeof(item_op10) &&
-            memcmp(translated, item_op10, sizeof(item_op10)) == 0,
-        "item-backed op 10 remains lossless");
+    {
+        struct WireIfButton body;
+
+        /* The canonical body (wire_in_if_button): the obj four bytes. */
+        CHECK(
+            translated_len == 11 && wire_if_button_read_body(translated, translated_len, 0, &body) &&
+                body.component_id == got.component_id && body.sub == got.sub &&
+                body.object_id == got.object_id && body.op == got.op,
+            "item-backed op 10 remains lossless");
+    }
 
     CHECK(wire_if_button_decode(subop, sizeof(subop), 1, &got), "IF_SUBOP golden bytes decode");
     CHECK(
@@ -147,10 +153,15 @@ check_buttons(void)
         translated,
         sizeof(translated),
         &translated_len);
-    CHECK(
-        name == PKTOUT_NAME_IF_SUBOP && translated_len == (int)sizeof(subop) &&
-            memcmp(translated, subop, sizeof(subop)) == 0,
-        "IF_SUBOP routes without dropping byte 10");
+    {
+        struct WireIfButton body;
+
+        CHECK(
+            name == PKTOUT_NAME_IF_SUBOP && translated_len == 12 &&
+                wire_if_button_read_body(translated, translated_len, 1, &body) &&
+                body.object_id == 4151 && body.op == 3 && body.subop == 9,
+            "IF_SUBOP routes without dropping byte 10");
+    }
 
     CHECK(
         wire_if_button_decode(backpack_wield, sizeof(backpack_wield), 0, &got) &&
@@ -406,8 +417,16 @@ check_resumes(void)
     CHECK_RESUME(26, PKTOUT_NAME_RESUME_P_NAMEDIALOG, name_body);
     CHECK_RESUME(64, PKTOUT_NAME_RESUME_P_STRINGDIALOG, string_body);
     CHECK_RESUME(63, PKTOUT_NAME_RESUME_P_COUNTDIALOG_LONG, long_body);
-    CHECK_RESUME(32, PKTOUT_NAME_RESUME_P_OBJDIALOG, object_body);
 #undef CHECK_RESUME
+    /* The obj dialog's canonical body is `p4 obj` (wire_in_resume_object). */
+    translated_len = -1;
+    CHECK(
+        osrs239_inbound_translate(
+            32, PKTOUT_NAME_RESUME_P_OBJDIALOG, object_body, sizeof(object_body), translated,
+            sizeof(translated), &translated_len) == PKTOUT_NAME_RESUME_P_OBJDIALOG &&
+            wire_resume_object_read_body(translated, translated_len, &object_id) &&
+            object_id == 42031,
+        "opcode 32 routes the obj dialog's canonical body");
 
     {
         static const uint8_t unterminated[] = { 'n', 'o' };
@@ -457,9 +476,10 @@ check_protocol_adapters(void)
         0x00, 0x00, 0x85, 0x34, 0x12, 0x44, 0x33, 0x22,
         0x11, 0xe7, 0x45, 0x45, 0x23, 0x56, 0x34,
     };
+    /* The canonical OPLOCU: tile, p4 loc, then the use-on tail's p4 obj. */
     static const uint8_t oplocu_classic[] = {
-        0x23, 0x45, 0x45, 0x67, 0x12, 0x34,
-        0x34, 0x56, 0x00, 0x05, 0x33, 0x44,
+        0x23, 0x45, 0x45, 0x67, 0x00, 0x00, 0x12, 0x34,
+        0x00, 0x00, 0x34, 0x56, 0x00, 0x05, 0x33, 0x44,
     };
     uint8_t translated[32];
     int translated_len;

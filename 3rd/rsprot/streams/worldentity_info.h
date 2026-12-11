@@ -60,6 +60,20 @@ int worldentity_info_v7_osrsm241(
     const uint8_t *data, int32_t len, RsprotInfoList *out);
 int worldentity_info_v7_osrsm242(
     const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_1(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_2(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_3(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_4(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_5(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_6(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
+int worldentity_info_v7_osrs243_7(
+    const uint8_t *data, int32_t len, RsprotInfoList *out);
 
 /** worldentity_info_v3_osrs<revision>, or NULL where the revision has no such prot. */
 RsprotWorldEntityInfoReadFn worldentity_info_v3_osrs(RsprotRev rev);

@@ -19,7 +19,6 @@
 #include "engine/dat2/dat2_buildcache.h"
 #include "taskworker/taskworker.h"
 #include "cache/cache_wide_ids.h"
-#include "rsprot_exec.h"
 
 /* IF_OPENSUB wrapper: mount a cache interface pack under a component slot of an
  * already-open root, then relayout + re-request CS1 over the new subtree. Runs
@@ -99,9 +98,9 @@ app_provider_set_cache_profile(
         cfg->cache_game, cfg->cache_epoch, cfg->cache_revision, cfg->cache_quirks);
     /* The wide set app_wide_ids_settle stated: the decoders read the wide
      * forms of exactly the types the cache's stamp names. */
-    if( profile.rev && rsprot_wide_ids() )
+    if( profile.rev && app->wide_ids )
     {
-        bool widened = RSCache_ProfileWiden(&profile, rsprot_wide_ids());
+        bool widened = RSCache_ProfileWiden(&profile, app->wide_ids);
         /* app_wide_ids_settle refused a revision with no wide forms. */
         assert(widened);
         (void)widened;
@@ -183,14 +182,30 @@ app_wide_ids_settle(
             app_boot_refuse(why);
         }
     }
+    /* The wide layouts are osrs243's derived revisions (osrs243_<set>,
+     * 3rd/rsprot/spec/tables); a client of another revision has none. No
+     * rev_name is a manifest with no server: nothing is sent. */
+    if( mask && cfg->net.rev_name && cfg->net.rev_name[0] && strcmp(cfg->net.rev_name, "osrs243") != 0 )
+    {
+        snprintf(why, sizeof(why),
+                 "[features] wide_ids is on, and this client speaks the %s protocol: wide ids "
+                 "need osrs243",
+                 cfg->net.rev_name);
+        app_boot_refuse(why);
+    }
+#if defined(TORIRS_PLATFORM_WEB)
+    if( mask )
+        app_boot_refuse("[features] wide_ids is on, and the browser build reads no wide-id cache");
+#endif
     if( mask )
     {
         char names[64];
 
         RSCache_WideName(mask, names, sizeof(names));
-        TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees)\n", names);
+        TORIRS_LOG("app: wide ids: %s (the cache's pack.stamp agrees; protocol osrs243_%u)\n", names,
+                   (unsigned)mask);
     }
-    rsprot_wide_ids_set(mask);
+    app->wide_ids = mask;
 }
 
 /*

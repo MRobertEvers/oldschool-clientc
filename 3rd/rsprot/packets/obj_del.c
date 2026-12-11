@@ -176,7 +176,7 @@ packet_obj_del_v18_out(RsprotExec *x, MsgObjDel *m)
 void
 packet_obj_del_v19_out(RsprotExec *x, MsgObjDel *m)
 {
-    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_21, m->id);
+    RSPROT_U2_21(x, m->id);
     RSPROT_U1_NEG(x, m->coord_in_zone_packed);
     RSPROT_U4_1234(x, m->quantity);
 }
@@ -224,8 +224,17 @@ packet_obj_del_v24_out(RsprotExec *x, MsgObjDel *m)
     RSPROT_U1(x, m->coord_in_zone_packed);
 }
 
+/* v25 -- revs osrs243.4-243.7. */
+void
+packet_obj_del_v25_out(RsprotExec *x, MsgObjDel *m)
+{
+    RSPROT_U4_1234(x, m->id);
+    RSPROT_U1_NEG(x, m->coord_in_zone_packed);
+    RSPROT_U4_1234(x, m->quantity);
+}
+
 /*
- * 30 row(s) for 24 layout(s). A revision not listed has no OBJ_DEL and
+ * 34 row(s) for 25 layout(s). A revision not listed has no OBJ_DEL and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_del_out[] = {
@@ -253,6 +262,10 @@ const RsprotVersionRange rsprot_obj_del_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_del_v19_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_del_v20_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_del_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_obj_del_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_obj_del_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_obj_del_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_obj_del_v25_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_obj_del_v21_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_obj_del_v21_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_obj_del_v21_out },

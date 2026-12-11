@@ -124,7 +124,7 @@ packet_obj_customise_specific_v2_osrsm242_out(RsprotExec *x, MsgObjCustomiseSpec
 const RsprotVersionRange rsprot_obj_customise_specific_v2_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_customise_specific_v2_v1_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_customise_specific_v2_v2_out },
-    { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_customise_specific_v2_v3_out },
+    { RSPROT_OSRS_ID(243), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_obj_customise_specific_v2_v3_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_obj_customise_specific_v2_osrsm241_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_obj_customise_specific_v2_osrsm242_out },
 };

@@ -946,9 +946,12 @@ main(
     srv.familiar_singles_assist = ToriRSServer_FlagDefaultOn("TORIRSSERVER_FAMILIAR_SINGLES");
     srv.members_world = ToriRSServer_FlagDefaultOn("TORIRSSERVER_MEMBERS_WORLD");
     ToriRSServer_WorldEventsFromEnv(&srv);
-    srv.wire = wire;
-    if( !ToriRSServer_WireWideCheck(wire) )
+    /* The wire the server cache's wide set names: osrs243's derived revision
+     * for that set (docs/PACK_REVCONFIG.md, "Wide ids on the client"). */
+    wire = ToriRSServer_BootWire(wire);
+    if( !wire )
         return 1;
+    srv.wire = wire;
     /* The logout phase's clocks, now rather than at the first login: a bad
      * revconfig [logout] stops the boot, not a player's login. The selftest,
      * --botrun and --scriptrun choose their own wire and load at WorldInit. */

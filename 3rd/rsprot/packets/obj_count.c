@@ -245,7 +245,7 @@ void
 packet_obj_count_v24_out(RsprotExec *x, MsgObjCount *m)
 {
     RSPROT_U4_3412(x, m->new_quantity);
-    RSPROT_ID(x, RSPROT_WIDE_OBJ, U2_12_ADD128, m->id);
+    RSPROT_U2_12_ADD128(x, m->id);
     RSPROT_U1_ADD128(x, m->coord_in_zone_packed);
     RSPROT_U4_4321(x, m->old_quantity);
 }
@@ -280,8 +280,18 @@ packet_obj_count_v27_out(RsprotExec *x, MsgObjCount *m)
     RSPROT_U2_12(x, m->new_quantity);
 }
 
+/* v28 -- revs osrs243.4-243.7. */
+void
+packet_obj_count_v28_out(RsprotExec *x, MsgObjCount *m)
+{
+    RSPROT_U4_3412(x, m->new_quantity);
+    RSPROT_U4_1234(x, m->id);
+    RSPROT_U1_ADD128(x, m->coord_in_zone_packed);
+    RSPROT_U4_4321(x, m->old_quantity);
+}
+
 /*
- * 30 row(s) for 27 layout(s). A revision not listed has no OBJ_COUNT and
+ * 34 row(s) for 28 layout(s). A revision not listed has no OBJ_COUNT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_obj_count_out[] = {
@@ -309,6 +319,10 @@ const RsprotVersionRange rsprot_obj_count_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_obj_count_v21_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_obj_count_v22_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_obj_count_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_obj_count_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_obj_count_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_obj_count_v24_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_obj_count_v28_out },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_obj_count_v23_out },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_obj_count_v23_out },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_obj_count_v23_out },

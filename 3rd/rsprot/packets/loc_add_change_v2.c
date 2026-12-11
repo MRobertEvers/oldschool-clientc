@@ -293,7 +293,7 @@ packet_loc_add_change_v2_v16_out(RsprotExec *x, MsgLocAddChangeV2 *m)
             RSPROT_JSTR(x, elem->value);
         }
     }
-    RSPROT_ID(x, RSPROT_WIDE_LOC, U2_21, m->id);
+    RSPROT_U2_21(x, m->id);
     RSPROT_U1(x, m->coord_in_zone_packed);
     RSPROT_U1(x, m->loc_properties_packed);
 }
@@ -334,8 +334,26 @@ packet_loc_add_change_v2_v18_out(RsprotExec *x, MsgLocAddChangeV2 *m)
     RSPROT_U1_SUB128(x, m->coord_in_zone_packed);
 }
 
+/* v19 -- revs osrs243.1, osrs243.3, osrs243.5, osrs243.7. */
+void
+packet_loc_add_change_v2_v19_out(RsprotExec *x, MsgLocAddChangeV2 *m)
+{
+    RSPROT_U1_SUB128(x, m->op_flags);
+    RSPROT_U1_ADD128(x, m->ops_count);
+    if ((!(m->ops_count == 0))) {
+        for (int32_t rs_i_ops = 0; rs_i_ops < m->ops_count; rs_i_ops++) {
+            Rsprot_MsgLocAddChangeV2_opsElem *elem = &m->ops[rs_i_ops];
+            RSPROT_XFORM(x, U1_ADD128, elem->key, -1);
+            RSPROT_JSTR(x, elem->value);
+        }
+    }
+    RSPROT_U4_1234(x, m->id);
+    RSPROT_U1(x, m->coord_in_zone_packed);
+    RSPROT_U1(x, m->loc_properties_packed);
+}
+
 /*
- * 18 row(s) for 18 layout(s). A revision not listed has no LOC_ADD_CHANGE_V2 and
+ * 25 row(s) for 19 layout(s). A revision not listed has no LOC_ADD_CHANGE_V2 and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_loc_add_change_v2_out[] = {
@@ -355,6 +373,13 @@ const RsprotVersionRange rsprot_loc_add_change_v2_out[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_loc_add_change_v2_v14_out },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_loc_add_change_v2_v15_out },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_loc_add_change_v2_v16_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_loc_add_change_v2_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_loc_add_change_v2_v16_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_loc_add_change_v2_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), (RsprotCodecFn)packet_loc_add_change_v2_v16_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5), (RsprotCodecFn)packet_loc_add_change_v2_v19_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6), (RsprotCodecFn)packet_loc_add_change_v2_v16_out },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_loc_add_change_v2_v19_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_loc_add_change_v2_v17_out },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_loc_add_change_v2_v18_out },
 };

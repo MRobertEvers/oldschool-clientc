@@ -485,6 +485,10 @@ struct AppRebuildWindow
 struct App
 {
     struct AppConfig cfg;
+    /* The cache's wide-id set (RSCACHE_WIDE_*), settled at boot by
+     * app_wide_ids_settle: the cache profile's wide forms and the protocol
+     * revision (osrs243_<set>) follow it. 0 on every Jagex cache. */
+    uint32_t wide_ids;
     /* cfg.game_clock: the host owns it. The app reads it, and writes only the
      * cycles its frames ran (GameClock_NoteCyclesRun) and a party host's lock
      * (App_FrameLockEngage). */

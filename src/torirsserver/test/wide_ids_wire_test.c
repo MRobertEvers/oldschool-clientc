@@ -1,23 +1,28 @@
 /*
  * Wide ids on the wire (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
- * the osrs243 server writer against the client's reader, narrow and wide.
+ * each osrs243 wire against the client's codec for the same revision.
  *
- * The writer is reached through the revision's payload vtable
- * (ToriRSServer_WireByName("osrs243"), the function pointers the running
- * server calls); the reader is the generated codec the client's
- * src/net/rev/osrs243/osrs243_exec.c arm runs (packet_<x>_osrs243_out in
- * decode mode). The two ends share that codec, so a field whose width follows
- * the process's wide set (rsprot_wide_ids_set) is read back at the width it
- * was written -- which is what this checks, per widened packet:
+ * A wide set is a revision of its own: osrs243.<mask> (RSProt's derived
+ * revision, 3rd/rsprot/spec/tables/osrs243_<mask>.ini; loc = 1, npc = 2,
+ * obj = 4). The server reaches it as the wire "osrs243_<mask>"
+ * (ToriRSServer_WireByName, the vtable the running server calls); the client
+ * as the generated codec packet_<x>_osrs243_<mask>_{out,in}, which is what its
+ * src/net/rev/osrs243_<mask> executor runs. Nothing here sets a flag: the
+ * revision is the only switch. Per widened packet and per revision:
  *
- *   - off (the default): the bytes of every packet are recorded, and an id up
- *     to 65,535 survives;
- *   - on (`loc npc obj`): an id above 65,535 survives, each packet is two
- *     bytes longer per id field, and nothing else moved;
- *   - off again: the bytes are exactly the first run's (narrow unchanged).
+ *   - every revision carries an id up to 65,535 both ways;
+ *   - a revision whose set names the packet's type carries 70,001 and
+ *     0x00FFFFFE, and the packet is two bytes longer per id field;
+ *   - a revision whose set does not name it writes the bytes osrs243 writes
+ *     (narrow unchanged, and the wide set's other types do not leak in).
  *
- * NPC_INFO's TRANSFORMATION block is checked the same way at its reader
- * (rsprot_info_transformation), the server's branch writing what it reads.
+ * Outbound packets are written by the server's wire and read by the client's
+ * codec. Inbound packets are written by the client's codec and translated by
+ * the server's wire into the canonical body the world handlers read
+ * (wire/core/wire_in.h), whose ids are four bytes at every revision.
+ *
+ * NPC_INFO's TRANSFORMATION value is a stream constant, not a packet: its
+ * writer (streams/npc_info_layout.c) is checked per revision for width.
  *
  *   make -C src test-wide-ids-wire
  */
@@ -25,20 +30,37 @@
 
 #include "../torirs_server_wire.h"
 #include "../torirs_server_zone.h"
+#include "../wire/core/wire_if_inbound.h"
 
+#include "net/rev/pktnames.h"
+#include "packets/if_buttonx.h"
+#include "packets/if_setnpchead.h"
+#include "packets/if_setobject.h"
 #include "packets/loc_add_change_v2.h"
 #include "packets/obj_add.h"
 #include "packets/obj_count.h"
 #include "packets/obj_del.h"
 #include "packets/obj_enabled_ops.h"
+#include "packets/oploc6.h"
+#include "packets/opnpc6.h"
+#include "packets/opobj1_v2.h"
+#include "packets/resume_p_objdialog.h"
 #include "packets/update_inv_full.h"
 #include "packets/update_inv_partial.h"
 #include "rsprot_exec.h"
-#include "streams/rsprot_info.h"
-#include "streams/rsprot_info_blocks.h"
+#include "rsprot_rev.h"
+#include "streams/npc_info_layout.h"
+#include "3rd/rsprot/gen/osrs243_prot.h"
 
+#include <assert.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+
+#define WIDE_LOC 1
+#define WIDE_NPC 2
+#define WIDE_OBJ 4
+#define MASKS 8
 
 static int g_checks;
 static int g_failures;
@@ -51,43 +73,89 @@ check(
     g_checks++;
     if( !ok )
         g_failures++;
-    printf("wide_ids_wire: %-64s %s\n", what, ok ? "ok" : "FAILED");
+    if( !ok || getenv("WIDE_IDS_WIRE_VERBOSE") )
+        printf("wide_ids_wire: %-72s %s\n", what, ok ? "ok" : "FAILED");
 }
 
-/* One packet's bytes, as the server writes them. */
+/* One packet's wire bytes. */
 struct Bytes
 {
     uint8_t data[512];
     int size;
 };
 
-static const struct ToriRSServerWire*
-wire243(void)
-{
-    const struct ToriRSServerWire* wire = ToriRSServer_WireByName("osrs243");
-
-    if( !wire || !wire->payload || !wire->payload->zone_payload || !wire->payload->inv_full ||
-        !wire->payload->inv_partial )
-    {
-        printf("wide_ids_wire: the osrs243 wire has no zone or inventory writer\n");
-        return NULL;
+/* The client's codec for one prot, indexed by the wide mask (0 = osrs243). */
+#define BY_MASK(P, DIR)                                                                            \
+    {                                                                                              \
+        P##_osrs243_##DIR, P##_osrs243_1_##DIR, P##_osrs243_2_##DIR, P##_osrs243_3_##DIR,          \
+            P##_osrs243_4_##DIR, P##_osrs243_5_##DIR, P##_osrs243_6_##DIR, P##_osrs243_7_##DIR     \
     }
+
+static const struct ToriRSServerWire*
+wire_for(int mask)
+{
+    char name[16];
+    const struct ToriRSServerWire* wire;
+
+    if( mask == 0 )
+        snprintf(name, sizeof(name), "osrs243");
+    else
+        snprintf(name, sizeof(name), "osrs243_%d", mask);
+    wire = ToriRSServer_WireByName(name);
+    assert(wire);
+    assert(wire->payload);
+    assert(wire->translate_in);
     return wire;
 }
 
+static RsprotRev
+rev_for(int mask)
+{
+    return (RsprotRev){ mask == 0 ? RSPROT_OSRS_ID(243)
+                                  : RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, mask) };
+}
+
+/* Decode `in` with a client codec into `m`; every byte must be read. */
+#define READ_BACK(CODEC, IN, M, OK)                                                                \
+    do                                                                                             \
+    {                                                                                              \
+        RsprotBuf c_;                                                                              \
+        RsprotExec x_;                                                                             \
+        rsprot_buf_wrap_read(&c_, (void*)(IN)->data, (size_t)(IN)->size);                          \
+        rsprot_exec_decode(&x_, &c_);                                                              \
+        CODEC(&x_, &(M));                                                                          \
+        (OK) = rsprot_exec_ok(&x_) && !c_.err && (int)c_.rpos == (IN)->size;                       \
+    } while( 0 )
+
+/* Encode `m` with a client codec into `out`. */
+#define WRITE_WITH(CODEC, M, OUT)                                                                  \
+    do                                                                                             \
+    {                                                                                              \
+        RsprotBuf c_;                                                                              \
+        RsprotExec x_;                                                                             \
+        rsprot_buf_wrap(&c_, (OUT)->data, sizeof((OUT)->data));                                    \
+        rsprot_exec_encode(&x_, &c_);                                                              \
+        CODEC(&x_, &(M));                                                                          \
+        assert(rsprot_exec_ok(&x_));                                                               \
+        (OUT)->size = (int)c_.wpos;                                                                \
+    } while( 0 )
+
+/* ------------------------------------------------------------------ */
+/* Outbound: the server's wire writes, the client's codec reads         */
+/* ------------------------------------------------------------------ */
+
 static int
 zone(
+    int mask,
     int pkt_name,
     int kind,
     int id,
     struct Bytes* out)
 {
-    const struct ToriRSServerWire* wire = wire243();
+    const struct ToriRSServerWire* wire = wire_for(mask);
     struct ToriRSServerZoneEvent event;
     struct RsprotBuf buf;
 
-    if( !wire )
-        return 0;
     memset(&event, 0, sizeof(event));
     event.kind = kind;
     event.pos = (3 << 4) | 5;
@@ -104,249 +172,424 @@ zone(
     return 1;
 }
 
-/* Decode `in` with the client's codec into `m`; every byte must be read. */
-#define READ_BACK(CODEC, IN, M)                                                                    \
-    do                                                                                             \
-    {                                                                                              \
-        RsprotBuf c_;                                                                              \
-        RsprotExec x_;                                                                             \
-        rsprot_buf_wrap_read(&c_, (IN)->data, (IN)->size);                                         \
-        rsprot_exec_decode(&x_, &c_);                                                              \
-        CODEC(&x_, &(M));                                                                          \
-        ok_ = rsprot_exec_ok(&x_) && !c_.err && (int)c_.rpos == (IN)->size;                        \
-    } while( 0 )
+static int
+w_loc_add(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_LOC_ADD_CHANGE, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE, id, out);
+}
+static int
+w_obj_add(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_OBJ_ADD, TORIRSSERVER_ZONE_EV_OBJ_ADD, id, out);
+}
+static int
+w_obj_del(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_OBJ_DEL, TORIRSSERVER_ZONE_EV_OBJ_DEL, id, out);
+}
+static int
+w_obj_count(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_OBJ_COUNT, TORIRSSERVER_ZONE_EV_OBJ_COUNT, id, out);
+}
+static int
+w_obj_reveal(int mask, int id, struct Bytes* out)
+{
+    return zone(mask, PKT_NAME_OBJ_REVEAL, TORIRSSERVER_ZONE_EV_OBJ_ADD, id, out);
+}
 
 static int
-read_loc_add(
-    const struct Bytes* in,
-    int* id)
+r_loc_add(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgLocAddChangeV2*) =
+        BY_MASK(packet_loc_add_change_v2, out);
     Rsprot_MsgLocAddChangeV2_opsElem ops[256];
     MsgLocAddChangeV2 m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
     m.ops = ops;
-    READ_BACK(packet_loc_add_change_v2_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = m.id;
-    return ok_ && m.loc_properties_packed == ((10 << 2) | 1);
+    return ok && m.loc_properties_packed == ((10 << 2) | 1);
 }
 
 static int
-read_obj_add(
-    const struct Bytes* in,
-    int* id)
+r_obj_add(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgObjAdd*) = BY_MASK(packet_obj_add, out);
     MsgObjAdd m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
-    READ_BACK(packet_obj_add_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = m.id;
-    return ok_ && m.quantity == 7;
+    return ok && m.quantity == 7;
 }
 
 static int
-read_obj_del(
-    const struct Bytes* in,
-    int* id)
+r_obj_del(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgObjDel*) = BY_MASK(packet_obj_del, out);
     MsgObjDel m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
-    READ_BACK(packet_obj_del_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = m.id;
-    return ok_;
+    return ok;
 }
 
 static int
-read_obj_count(
-    const struct Bytes* in,
-    int* id)
+r_obj_count(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgObjCount*) = BY_MASK(packet_obj_count, out);
     MsgObjCount m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
-    READ_BACK(packet_obj_count_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = m.id;
-    return ok_ && m.new_quantity == 7;
+    return ok && m.new_quantity == 7;
 }
 
 static int
-read_obj_enabled_ops(
-    const struct Bytes* in,
-    int* id)
+r_obj_enabled_ops(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgObjEnabledOps*) =
+        BY_MASK(packet_obj_enabled_ops, out);
     MsgObjEnabledOps m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
-    READ_BACK(packet_obj_enabled_ops_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = m.id;
-    return ok_;
+    return ok;
 }
 
 /* Slot 0 holds `id`, slot 1 is empty, slot 2 holds 995. */
 static int
-inv_full(
-    int id,
-    struct Bytes* out)
+w_inv_full(int mask, int id, struct Bytes* out)
 {
-    const struct ToriRSServerWire* wire = wire243();
     int ids[3] = { id, -1, 995 };
     int counts[3] = { 300, 0, 1 };
     struct RsprotBuf buf;
 
-    if( !wire )
-        return 0;
     rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
-    wire->payload->inv_full(&buf, -1, 93, ids, counts, 3);
+    wire_for(mask)->payload->inv_full(&buf, -1, 93, ids, counts, 3);
     out->size = (int)buf.wpos;
     return 1;
 }
 
 static int
-read_inv_full(
-    const struct Bytes* in,
-    int* id)
+r_inv_full(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgUpdateInvFull*) =
+        BY_MASK(packet_update_inv_full, out);
     static MsgUpdateInvFullSlot slots[MSG_UPDATE_INV_FULL_MAX_SLOTS];
     MsgUpdateInvFull m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
     m.slots = slots;
-    READ_BACK(packet_update_inv_full_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = slots[0].id;
-    return ok_ && m.capacity == 3 && slots[0].count == 300 && slots[1].id == -1 &&
+    return ok && m.capacity == 3 && slots[0].count == 300 && slots[1].id == -1 &&
            slots[2].id == 995;
 }
 
 static int
-inv_partial(
-    int id,
-    struct Bytes* out)
+w_inv_partial(int mask, int id, struct Bytes* out)
 {
-    const struct ToriRSServerWire* wire = wire243();
     int slot_ids[2] = { 4, 9 };
     int ids[2] = { id, -1 };
     int counts[2] = { 2, 0 };
     struct RsprotBuf buf;
 
-    if( !wire )
-        return 0;
     rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
-    wire->payload->inv_partial(&buf, -1, 93, slot_ids, ids, counts, 2);
+    wire_for(mask)->payload->inv_partial(&buf, -1, 93, slot_ids, ids, counts, 2);
     out->size = (int)buf.wpos;
     return 1;
 }
 
 static int
-read_inv_partial(
-    const struct Bytes* in,
-    int* id)
+r_inv_partial(int mask, const struct Bytes* in, int* id)
 {
+    static void (*const k[MASKS])(RsprotExec*, MsgUpdateInvPartial*) =
+        BY_MASK(packet_update_inv_partial, out);
     static MsgUpdateInvPartialSlot slots[MSG_UPDATE_INV_PARTIAL_MAX_SLOTS];
     MsgUpdateInvPartial m;
-    int ok_;
+    int ok;
 
     memset(&m, 0, sizeof(m));
     m.slots = slots;
-    READ_BACK(packet_update_inv_partial_osrs243_out, in, m);
+    READ_BACK(k[mask], in, m, ok);
     *id = slots[0].id;
-    return ok_ && m.count == 2 && slots[0].slot == 4 && slots[1].slot == 9 && slots[1].id == -1;
+    return ok && m.count == 2 && slots[0].slot == 4 && slots[1].slot == 9 && slots[1].id == -1;
 }
 
-/* NPC_INFO TRANSFORMATION: the server's branch (torirs_server_encode.c) and
- * the client's reader. */
+#define COM_UID ((149 << 16) | 3)
+
 static int
-transformation(
-    int npc_type,
-    struct Bytes* out)
+w_if_setobject(int mask, int id, struct Bytes* out)
 {
     struct RsprotBuf buf;
 
     rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
-    if( rsprot_wide_ids() & RSPROT_WIDE_NPC )
-        rsprot_p4_1234(&buf, npc_type);
-    else
-        rsprot_p2_21(&buf, npc_type);
+    wire_for(mask)->payload->if_setobject(&buf, COM_UID, id, 12);
     out->size = (int)buf.wpos;
     return 1;
 }
 
 static int
-read_transformation(
-    const struct Bytes* in,
-    int* id)
+r_if_setobject(int mask, const struct Bytes* in, int* id)
 {
-    RsprotInfoOp ops[8];
-    uint8_t bytes[64];
-    RsprotInfoList list;
-    RsprotInfoBlocks t;
-    RsprotInfoValueEnc enc = { .value = rsprot_g2_21 }; /* npc_info_osrs243.c's */
+    static void (*const k[MASKS])(RsprotExec*, MsgIfSetObject*) =
+        BY_MASK(packet_if_setobject, out);
+    MsgIfSetObject m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.obj;
+    return ok && m.combined_id == COM_UID && m.count == 12;
+}
+
+static int
+w_if_setnpchead(int mask, int id, struct Bytes* out)
+{
+    struct RsprotBuf buf;
+
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    wire_for(mask)->payload->if_setnpchead(&buf, COM_UID, id);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_if_setnpchead(int mask, const struct Bytes* in, int* id)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgIfSetNpcHead*) =
+        BY_MASK(packet_if_setnpchead, out);
+    MsgIfSetNpcHead m;
+    int ok;
+
+    memset(&m, 0, sizeof(m));
+    READ_BACK(k[mask], in, m, ok);
+    *id = m.npc;
+    return ok && m.combined_id == COM_UID;
+}
+
+/* NPC_INFO TRANSFORMATION: the revision's writer, read at the width the
+ * revision's stream declares (spec/streams/npc_info.ini). */
+static int
+w_transformation(int mask, int id, struct Bytes* out)
+{
+    const NpcInfoV6Write* k = npc_info_v6_write(rev_for(mask));
+    struct RsprotBuf buf;
+
+    assert(k);
+    rsprot_buf_wrap(&buf, out->data, sizeof(out->data));
+    k->transformation.value(&buf, id);
+    out->size = (int)buf.wpos;
+    return 1;
+}
+
+static int
+r_transformation(int mask, const struct Bytes* in, int* id)
+{
     RsprotBuf c;
 
-    rsprot_info_list_init(&list, ops, 8, bytes, sizeof(bytes));
-    rsprot_info_list_begin(&list);
-    rsprot_buf_wrap_read(&c, (void*)in->data, in->size);
-    memset(&t, 0, sizeof(t));
-    t.b = &c;
-    t.out = &list;
-    if( !rsprot_info_transformation(&t, 1, &enc) )
-        return 0;
-    *id = t.retyped_type;
-    return t.retyped && (int)c.rpos == in->size;
+    rsprot_buf_wrap_read(&c, (void*)in->data, (size_t)in->size);
+    *id = (mask & WIDE_NPC) ? (int)rsprot_g4_1234(&c) : (int)rsprot_g2_21(&c);
+    return !c.err && (int)c.rpos == in->size;
 }
+
+/* ------------------------------------------------------------------ */
+/* Inbound: the client's codec writes, the server's wire translates     */
+/* ------------------------------------------------------------------ */
+
+/* The canonical body the wire hands the world for `in`, or 0. */
+static int
+translate(
+    int mask,
+    int wire_opcode,
+    const struct Bytes* in,
+    struct Bytes* body,
+    int* name)
+{
+    const struct ToriRSServerWire* wire = wire_for(mask);
+
+    *name = wire->translate_in(wire_opcode, wire->packetout_name(wire_opcode), in->data, in->size,
+                               body->data, (int)sizeof(body->data), &body->size);
+    return *name != PKTOUT_NAME_NONE;
+}
+
+static int
+w_opobj1(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgOpObj1V2*) = BY_MASK(packet_opobj1_v2, in);
+    MsgOpObj1V2 m;
+
+    memset(&m, 0, sizeof(m));
+    m.x = 3222;
+    m.z = 3218;
+    m.id = id;
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+static int
+r_opobj1(int mask, const struct Bytes* in, int* id)
+{
+    struct Bytes body;
+    RsprotBuf c;
+    int name;
+    int x, z;
+
+    if( !translate(mask, RSPROT_OSRS243_CLIENT_OPOBJ1_V2, in, &body, &name) )
+        return 0;
+    rsprot_buf_wrap_read(&c, body.data, (size_t)body.size);
+    x = rsprot_g2_12(&c);
+    z = rsprot_g2_12(&c);
+    *id = (int)rsprot_g4_1234(&c);
+    return name == PKTOUT_NAME_OPOBJ1 && x == 3222 && z == 3218 && !c.err &&
+           (int)c.rpos == body.size;
+}
+
+static int
+w_oploc6(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgOpLoc6*) = BY_MASK(packet_oploc6, in);
+    MsgOpLoc6 m = { .id = id };
+
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+static int
+w_opnpc6(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgOpNpc6*) = BY_MASK(packet_opnpc6, in);
+    MsgOpNpc6 m = { .id = id };
+
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+/* OPLOC6 / OPNPC6 (examine): `p4 id`. */
+static int
+r_examine(int mask, int wire_opcode, int want, const struct Bytes* in, int* id)
+{
+    struct Bytes body;
+    RsprotBuf c;
+    int name;
+
+    if( !translate(mask, wire_opcode, in, &body, &name) )
+        return 0;
+    rsprot_buf_wrap_read(&c, body.data, (size_t)body.size);
+    *id = (int)rsprot_g4_1234(&c);
+    return name == want && !c.err && (int)c.rpos == body.size;
+}
+
+static int
+r_oploc6(int mask, const struct Bytes* in, int* id)
+{
+    return r_examine(mask, RSPROT_OSRS243_CLIENT_OPLOC6, PKTOUT_NAME_OPLOC6, in, id);
+}
+
+static int
+r_opnpc6(int mask, const struct Bytes* in, int* id)
+{
+    return r_examine(mask, RSPROT_OSRS243_CLIENT_OPNPC6, PKTOUT_NAME_OPNPC6, in, id);
+}
+
+static int
+w_if_buttonx(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgIfButtonX*) = BY_MASK(packet_if_buttonx, in);
+    MsgIfButtonX m;
+
+    memset(&m, 0, sizeof(m));
+    m.combined_id = COM_UID;
+    m.sub = 5;
+    m.obj = id;
+    m.op = 2;
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+static int
+r_if_buttonx(int mask, const struct Bytes* in, int* id)
+{
+    struct Bytes body;
+    struct WireIfButton button;
+    int name;
+
+    if( !translate(mask, RSPROT_OSRS243_CLIENT_IF_BUTTONX, in, &body, &name) )
+        return 0;
+    if( name != PKTOUT_NAME_IF_BUTTONX || !wire_if_button_read_body(body.data, body.size, 0, &button) )
+        return 0;
+    *id = button.object_id;
+    return button.component_id == COM_UID && button.sub == 5 && button.op == 2;
+}
+
+static int
+w_resume_objdialog(int mask, int id, struct Bytes* out)
+{
+    static void (*const k[MASKS])(RsprotExec*, MsgResumePObjDialog*) =
+        BY_MASK(packet_resume_p_objdialog, in);
+    MsgResumePObjDialog m = { .obj = id };
+
+    WRITE_WITH(k[mask], m, out);
+    return 1;
+}
+
+static int
+r_resume_objdialog(int mask, const struct Bytes* in, int* id)
+{
+    struct Bytes body;
+    int32_t obj;
+    int name;
+
+    if( !translate(mask, RSPROT_OSRS243_CLIENT_RESUME_P_OBJDIALOG, in, &body, &name) )
+        return 0;
+    if( name != PKTOUT_NAME_RESUME_P_OBJDIALOG ||
+        !wire_resume_object_read_body(body.data, body.size, &obj) )
+        return 0;
+    *id = obj;
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
 
 struct Case
 {
     const char* name;
     unsigned bit;
-    int (*write)(int id, struct Bytes* out);
-    int (*read)(const struct Bytes* in, int* id);
+    int (*write)(int mask, int id, struct Bytes* out);
+    int (*read)(int mask, const struct Bytes* in, int* id);
     /* Id fields the packet carries: what wide adds, two bytes each. */
     int id_fields;
 };
 
-static int
-w_loc_add(int id, struct Bytes* out)
-{
-    return zone(PKT_NAME_LOC_ADD_CHANGE, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE, id, out);
-}
-static int
-w_obj_add(int id, struct Bytes* out)
-{
-    return zone(PKT_NAME_OBJ_ADD, TORIRSSERVER_ZONE_EV_OBJ_ADD, id, out);
-}
-static int
-w_obj_del(int id, struct Bytes* out)
-{
-    return zone(PKT_NAME_OBJ_DEL, TORIRSSERVER_ZONE_EV_OBJ_DEL, id, out);
-}
-static int
-w_obj_count(int id, struct Bytes* out)
-{
-    return zone(PKT_NAME_OBJ_COUNT, TORIRSSERVER_ZONE_EV_OBJ_COUNT, id, out);
-}
-static int
-w_obj_reveal(int id, struct Bytes* out)
-{
-    return zone(PKT_NAME_OBJ_REVEAL, TORIRSSERVER_ZONE_EV_OBJ_ADD, id, out);
-}
-
 static const struct Case k_cases[] = {
-    { "LOC_ADD_CHANGE (loc)", RSPROT_WIDE_LOC, w_loc_add, read_loc_add, 1 },
-    { "OBJ_ADD (obj)", RSPROT_WIDE_OBJ, w_obj_add, read_obj_add, 1 },
-    { "OBJ_DEL (obj)", RSPROT_WIDE_OBJ, w_obj_del, read_obj_del, 1 },
-    { "OBJ_COUNT (obj)", RSPROT_WIDE_OBJ, w_obj_count, read_obj_count, 1 },
-    { "OBJ_ENABLED_OPS (obj)", RSPROT_WIDE_OBJ, w_obj_reveal, read_obj_enabled_ops, 1 },
+    { "LOC_ADD_CHANGE", WIDE_LOC, w_loc_add, r_loc_add, 1 },
+    { "OBJ_ADD", WIDE_OBJ, w_obj_add, r_obj_add, 1 },
+    { "OBJ_DEL", WIDE_OBJ, w_obj_del, r_obj_del, 1 },
+    { "OBJ_COUNT", WIDE_OBJ, w_obj_count, r_obj_count, 1 },
+    { "OBJ_ENABLED_OPS", WIDE_OBJ, w_obj_reveal, r_obj_enabled_ops, 1 },
     /* Three slots, each an id field (the empty one too: id + 1 = 0). */
-    { "UPDATE_INV_FULL (obj)", RSPROT_WIDE_OBJ, inv_full, read_inv_full, 3 },
-    { "UPDATE_INV_PARTIAL (obj)", RSPROT_WIDE_OBJ, inv_partial, read_inv_partial, 2 },
-    { "NPC_INFO TRANSFORMATION (npc)", RSPROT_WIDE_NPC, transformation, read_transformation, 1 },
+    { "UPDATE_INV_FULL", WIDE_OBJ, w_inv_full, r_inv_full, 3 },
+    { "UPDATE_INV_PARTIAL", WIDE_OBJ, w_inv_partial, r_inv_partial, 2 },
+    { "IF_SETOBJECT", WIDE_OBJ, w_if_setobject, r_if_setobject, 1 },
+    { "IF_SETNPCHEAD", WIDE_NPC, w_if_setnpchead, r_if_setnpchead, 1 },
+    { "NPC_INFO TRANSFORMATION", WIDE_NPC, w_transformation, r_transformation, 1 },
+    { "OPOBJ1 (in)", WIDE_OBJ, w_opobj1, r_opobj1, 1 },
+    { "OPLOC6 (in)", WIDE_LOC, w_oploc6, r_oploc6, 1 },
+    { "OPNPC6 (in)", WIDE_NPC, w_opnpc6, r_opnpc6, 1 },
+    { "IF_BUTTONX (in)", WIDE_OBJ, w_if_buttonx, r_if_buttonx, 1 },
+    { "RESUME_P_OBJDIALOG (in)", WIDE_OBJ, w_resume_objdialog, r_resume_objdialog, 1 },
 };
 
 #define CASE_COUNT ((int)(sizeof(k_cases) / sizeof(k_cases[0])))
@@ -354,69 +597,51 @@ static const struct Case k_cases[] = {
 int
 main(void)
 {
-    struct Bytes narrow[CASE_COUNT];
+    struct Bytes base[CASE_COUNT];
     char what[160];
 
-    /* Off: the revision's own widths. */
-    rsprot_wide_ids_set(0);
+    /* osrs243 itself: the reference bytes every narrow row must equal. */
     for( int i = 0; i < CASE_COUNT; i++ )
     {
         int got = -2;
 
-        memset(&narrow[i], 0, sizeof(narrow[i]));
-        snprintf(what, sizeof(what), "narrow: %s carries 15056", k_cases[i].name);
-        check(k_cases[i].write(15056, &narrow[i]) && k_cases[i].read(&narrow[i], &got) &&
+        memset(&base[i], 0, sizeof(base[i]));
+        snprintf(what, sizeof(what), "osrs243: %s carries 15056", k_cases[i].name);
+        check(k_cases[i].write(0, 15056, &base[i]) && k_cases[i].read(0, &base[i], &got) &&
                   got == 15056,
               what);
     }
 
-    /* On: four bytes, an id past 16 bits survives. */
-    rsprot_wide_ids_set(RSPROT_WIDE_LOC | RSPROT_WIDE_NPC | RSPROT_WIDE_OBJ);
-    for( int i = 0; i < CASE_COUNT; i++ )
+    for( int mask = 1; mask < MASKS; mask++ )
     {
-        struct Bytes wide;
-        struct Bytes small;
-        int got = -2;
+        for( int i = 0; i < CASE_COUNT; i++ )
+        {
+            const struct Case* c = &k_cases[i];
+            struct Bytes b;
+            int got = -2;
 
-        snprintf(what, sizeof(what), "wide: %s carries 70001", k_cases[i].name);
-        check(k_cases[i].write(70001, &wide) && k_cases[i].read(&wide, &got) && got == 70001, what);
-        snprintf(what, sizeof(what), "wide: %s carries 0x00FFFFFE", k_cases[i].name);
-        check(k_cases[i].write(0x00FFFFFE, &wide) && k_cases[i].read(&wide, &got) &&
-                  got == 0x00FFFFFE,
-              what);
-        snprintf(what, sizeof(what), "wide: %s is %d byte(s) longer", k_cases[i].name,
-                 2 * k_cases[i].id_fields);
-        check(k_cases[i].write(15056, &small) &&
-                  small.size == narrow[i].size + 2 * k_cases[i].id_fields,
-              what);
-    }
-
-    /* Only the named types widen. */
-    rsprot_wide_ids_set(RSPROT_WIDE_LOC);
-    for( int i = 0; i < CASE_COUNT; i++ )
-    {
-        struct Bytes b;
-
-        snprintf(what, sizeof(what), "wide=loc: %s is %s", k_cases[i].name,
-                 k_cases[i].bit == RSPROT_WIDE_LOC ? "wide" : "narrow");
-        check(k_cases[i].write(15056, &b) &&
-                  (k_cases[i].bit == RSPROT_WIDE_LOC ? b.size != narrow[i].size
-                                                     : b.size == narrow[i].size &&
-                                                           memcmp(b.data, narrow[i].data,
-                                                                  (size_t)b.size) == 0),
-              what);
-    }
-
-    /* Off again: byte for byte the first run. */
-    rsprot_wide_ids_set(0);
-    for( int i = 0; i < CASE_COUNT; i++ )
-    {
-        struct Bytes b;
-
-        snprintf(what, sizeof(what), "off: %s is byte-for-byte unchanged", k_cases[i].name);
-        check(k_cases[i].write(15056, &b) && b.size == narrow[i].size &&
-                  memcmp(b.data, narrow[i].data, (size_t)b.size) == 0,
-              what);
+            snprintf(what, sizeof(what), "osrs243.%d: %s carries 15056", mask, c->name);
+            check(c->write(mask, 15056, &b) && c->read(mask, &b, &got) && got == 15056, what);
+            if( (mask & c->bit) == 0 )
+            {
+                snprintf(what, sizeof(what), "osrs243.%d: %s is osrs243's, byte for byte", mask,
+                         c->name);
+                check(b.size == base[i].size &&
+                          memcmp(b.data, base[i].data, (size_t)b.size) == 0,
+                      what);
+                continue;
+            }
+            snprintf(what, sizeof(what), "osrs243.%d: %s is %d byte(s) longer", mask, c->name,
+                     2 * c->id_fields);
+            check(b.size == base[i].size + 2 * c->id_fields, what);
+            snprintf(what, sizeof(what), "osrs243.%d: %s carries 70001", mask, c->name);
+            got = -2;
+            check(c->write(mask, 70001, &b) && c->read(mask, &b, &got) && got == 70001, what);
+            snprintf(what, sizeof(what), "osrs243.%d: %s carries 0x00FFFFFE", mask, c->name);
+            got = -2;
+            check(c->write(mask, 0x00FFFFFE, &b) && c->read(mask, &b, &got) && got == 0x00FFFFFE,
+                  what);
+        }
     }
 
     printf("wide_ids_wire: %d checks, %d failed\n", g_checks, g_failures);

@@ -920,19 +920,3 @@ rsprot_schema_fixed_size(const RsprotSchema *schema)
     }
     return total;
 }
-
-/* ---- wide ids (rsprot_exec.h) ------------------------------------------- */
-
-static uint32_t g_rsprot_wide_ids;
-
-void
-rsprot_wide_ids_set(uint32_t mask)
-{
-    g_rsprot_wide_ids = mask;
-}
-
-uint32_t
-rsprot_wide_ids(void)
-{
-    return g_rsprot_wide_ids;
-}

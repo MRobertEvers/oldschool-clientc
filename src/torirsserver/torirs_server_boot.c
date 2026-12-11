@@ -20,7 +20,6 @@
 #include "features/features.h"
 
 #include "rscache_profile.h"
-#include "rsprot_exec.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -295,7 +294,6 @@ boot_load_server_cache(
         if( !failed )
         {
             ToriRSServer_SetWideIds(wide);
-            rsprot_wide_ids_set(wide);
             if( wide )
             {
                 char names[64];
@@ -587,4 +585,22 @@ ToriRSServer_BootFree(void)
     /* The vessel configs are the cache's, freed with it
      * (ToriRSServer_CacheClose). */
     ToriRSServer_ContentFree();
+}
+
+const struct ToriRSServerWire*
+ToriRSServer_BootWire(const struct ToriRSServerWire* wire)
+{
+    const struct ToriRSServerWire* derived;
+    char names[64];
+
+    assert(wire);
+    derived = ToriRSServer_WireForWideIds(wire, ToriRSServer_WideIds());
+    if( derived )
+        return derived;
+    RSCache_WideName(ToriRSServer_WideIds(), names, sizeof(names));
+    fprintf(stderr,
+            "torirsserver: REFUSING TO BOOT: the server cache was built with [ids] wide = %s, and "
+            "the %s wire has no revision with those ids wide (osrs243 has: osrs243.<set>)\n",
+            names, wire->name);
+    return NULL;
 }

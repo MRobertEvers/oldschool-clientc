@@ -457,6 +457,15 @@ struct ToriRSServerWire
 {
     char const* name;
     int revision;
+    /** RSProt's id for the revision this wire speaks (RsprotRev.id): its codec
+     *  rows, prot table and info-stream layouts. osrs243's derived revisions
+     *  (wide ids, docs/PACK_REVCONFIG.md) share `revision` 243 and differ
+     *  here. 0 for the wires that write by hand (230, 239, osrs1). */
+    uint32_t rsprot_rev;
+    /** The PLAYER_INFO appearance block's shape (enum AppearanceEncoding,
+     *  pkt_player_appearance.h) where the wire writes the 239+ block:
+     *  APPEARANCE_ENC_V5, or osrs243's derived revisions' wide encodings. */
+    int appearance;
 
     /** Canonical PKT_NAME_* -> wire opcode. **-1 means the revision has no
      *  such packet**, which is a real answer and not an error: the caller
@@ -667,6 +676,33 @@ ToriRSServer_Wire242(void);
 /** The revision-243 wire (wire/osrs243/osrs243_wire.c). */
 const struct ToriRSServerWire*
 ToriRSServer_Wire243(void);
+/* osrs243's derived revisions, osrs243.<wide set> (RSCACHE_WIDE_* bits): the
+ * same wire with each wide type's ids four bytes (3rd/rsprot/spec/tables/
+ * osrs243_<n>.ini). */
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_1(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_2(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_3(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_4(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_5(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_6(void);
+const struct ToriRSServerWire*
+ToriRSServer_Wire243_7(void);
+
+/**
+ * The wire a world with the wide set `wide` (RSCACHE_WIDE_*) speaks in place
+ * of `wire`: `wire` itself for an empty set, osrs243's derived revision for
+ * that set when `wire` is osrs243, else NULL (only osrs243 has wide layouts).
+ */
+const struct ToriRSServerWire*
+ToriRSServer_WireForWideIds(
+    const struct ToriRSServerWire* wire,
+    uint32_t wide);
 
 /** The osrs1 wire: Old School's 2013 launch client (wire/osrs1/osrs1_wire.c). */
 const struct ToriRSServerWire*
@@ -847,20 +883,5 @@ ToriRSServer_WireDropTablePrint(const struct ToriRSServerWire* wire, char const*
 uint32_t const*
 ToriRSServer_WireDropTotals(void);
 
-/**
- * 1 when `wire` writes and reads the wide-id fields (docs/PACK_REVCONFIG.md,
- * "Wide ids on the client"): the OSRS wires from 241 on, whose payloads are
- * RSProt's shared codecs (RSPROT_ID). 0 for 230 and 239, whose hand-written
- * payloads are always narrow: a world with a wide set refuses them at boot.
- */
-int
-ToriRSServer_WireCarriesWideIds(const struct ToriRSServerWire* wire);
-
-/**
- * The boot's check of the two: 1 when the world's wide set is empty or `wire`
- * carries it; else 0 after one line on stderr naming both.
- */
-int
-ToriRSServer_WireWideCheck(const struct ToriRSServerWire* wire);
 
 #endif

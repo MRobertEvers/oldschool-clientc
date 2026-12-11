@@ -25,7 +25,7 @@ import os
 import re
 import sys
 
-from rsprot_spec import load_packet, load_stream, load_table, parse_rev
+from rsprot_spec import load_packet, load_stream, load_table, parse_rev, table_bases, layout_for
 from rsprot_gen_write import put_h, write_files
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +34,8 @@ GENERATOR = "tools/rsprot_gen.py"
 
 # Every revision with a prot table: what a `revs` run expands over.
 REVISIONS = sorted(parse_rev(n[:-4]) for n in os.listdir(os.path.join(SPEC, "tables")) if n.endswith(".ini"))
+# Derived revisions (a table with `base =`), each with its base.
+DERIVED = table_bases(os.path.join(SPEC, "tables"))
 
 
 def expand(lo, hi):
@@ -62,11 +64,15 @@ DIRECTION = {"out": "server -> client", "in": "client -> server"}
 
 
 def packet_layout_rows(p):
-    """The version table's rows: (lo, hi, version) sorted by revision."""
+    """The version table's rows: (lo, hi, version) sorted by revision. A derived
+    revision no layout names calls its base's layout."""
     rows = []
     for i, layout in enumerate(p["layouts"], 1):
         for lo, hi in layout["revs"]:
             rows.append((lo, hi, i))
+    for rev, base in sorted(DERIVED.items()):
+        if layout_for(p, rev) is None and layout_for(p, base) is not None:
+            rows.append((rev, rev, layout_for(p, base) + 1))
     return sorted(rows)
 
 
@@ -672,8 +678,22 @@ def unity_c(files):
 
 # --- entry points against range tables -------------------------------------
 
-RANGE_ROW_RE = re.compile(
-    r"\{ RSPROT_(OSRSM|OSRS)_ID\((\d+)\), RSPROT_(?:OSRSM|OSRS)_ID\((\d+)\), \(RsprotCodecFn\)(packet_\w+) \}")
+# One end of a range row: RSPROT_OSRS_ID(n) is (n, 0); RSPROT_OSRS_DERIVED_ID(n)
+# (n, 255), the last revision derived from n; RSPROT_REV_ID(RSPROT_FAMILY_OSRS,
+# n, m) (n, m), a derived revision itself.
+REV_END = (r"RSPROT_(?:(OSRSM|OSRS)_ID\((\d+)\)|OSRS_DERIVED_ID\((\d+)\)|"
+           r"REV_ID\(RSPROT_FAMILY_(OSRSM|OSRS), (\d+), (\d+)\))")
+RANGE_ROW_RE = re.compile(r"\{ " + REV_END + r",\s*" + REV_END + r",\s*\(RsprotCodecFn\)(packet_\w+) \}")
+
+
+def rev_end(groups):
+    """(family, major, minor) of one REV_END match's six groups."""
+    fam, n, derived, fam2, n2, minor = groups
+    if fam:
+        return fam.lower(), int(n), 0
+    if derived:
+        return "osrs", int(derived), 255
+    return fam2.lower(), int(n2), int(minor)
 
 
 def entry_point_problems(files):
@@ -681,9 +701,11 @@ def entry_point_problems(files):
     packet_<f>_<rev>_<dir> for exactly the revisions its range table covers,
     as the version that table names: a revision's executor calls the entry
     point, and the registry reads the table, so the two may not disagree.
-    Covers the osrs and osrsm families (the rs family's codecs are generated)."""
-    revs = sorted((m.group(1), int(m.group(2))) for m in (re.match(r"(osrsm|osrs)(\d+)_prot\.h$", n)
-                                                         for n in listing(files, "gen", ".h")) if m)
+    Covers the osrs and osrsm families (the rs family's codecs are generated),
+    derived revisions (osrs243_4) included."""
+    revs = sorted((m.group(1), int(m.group(2)), int(m.group(3) or 0))
+                  for m in (re.match(r"(osrsm|osrs)(\d+)(?:_(\d+))?_prot\.h$", n)
+                            for n in listing(files, "gen", ".h")) if m)
     out = []
     for name in listing(files, "packets", ".c"):
         f = name[:-2]
@@ -691,16 +713,24 @@ def entry_point_problems(files):
         h = on_disk_or(files, "packets/%s.h" % f)
         for m in re.finditer(r"const RsprotVersionRange rsprot_(\w+)_(out|in)\[\] = \{(.*?)\n\};", c, re.S):
             snake, d, body = m.groups()
-            want = set()
-            for fam, lo, hi, fn in RANGE_ROW_RE.findall(body):
-                fam = fam.lower()
-                want |= set((rf, r, fn) for rf, r in revs if rf == fam and int(lo) <= r <= int(hi))
-            have = set((rf, int(r), fn) for rf, r, fn in re.findall(
-                r"^#define packet_%s_(osrsm|osrs)(\d+)_%s (\w+)$" % (snake, d), h, re.M))
-            for rf, r, fn in sorted(want - have):
-                out.append("packets/%s.h: no packet_%s_%s%d_%s (its range table calls %s)" % (f, snake, rf, r, d, fn))
-            for rf, r, fn in sorted(have - want):
-                out.append("packets/%s.h: packet_%s_%s%d_%s -> %s, which its range table does not say" % (f, snake, rf, r, d, fn))
+            want = {}
+            for row in RANGE_ROW_RE.findall(body):
+                lo, hi, fn = rev_end(row[0:6]), rev_end(row[6:12]), row[12]
+                for rf, r, minor in revs:
+                    if rf == lo[0] and lo[1:] <= (r, minor) <= hi[1:]:
+                        want.setdefault((rf, r, minor), fn)  # the first row that holds it
+            want = set((rf, r, minor, fn) for (rf, r, minor), fn in want.items())
+            have = set((rf, int(r), int(minor or 0), fn) for rf, r, minor, fn in re.findall(
+                r"^#define packet_%s_(osrsm|osrs)(\d+)(?:_(\d+))?_%s (\w+)$" % (snake, d), h, re.M))
+
+            def label(rf, r, minor):
+                return "%s%d%s" % (rf, r, "_%d" % minor if minor else "")
+            for rf, r, minor, fn in sorted(want - have):
+                out.append("packets/%s.h: no packet_%s_%s_%s (its range table calls %s)" % (
+                    f, snake, label(rf, r, minor), d, fn))
+            for rf, r, minor, fn in sorted(have - want):
+                out.append("packets/%s.h: packet_%s_%s_%s -> %s, which its range table does not say" % (
+                    f, snake, label(rf, r, minor), d, fn))
     return out
 
 

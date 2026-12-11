@@ -14,7 +14,7 @@ packet_message_clanchannel_v1_out(RsprotExec *x, MsgMessageClanchannel *m)
 }
 
 const RsprotVersionRange rsprot_message_clanchannel_out[] = {
-    { RSPROT_OSRS_ID(222), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_message_clanchannel_v1_out },
+    { RSPROT_OSRS_ID(222), RSPROT_OSRS_DERIVED_ID(243), (RsprotCodecFn)packet_message_clanchannel_v1_out },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_message_clanchannel_v1_out },
 };
 

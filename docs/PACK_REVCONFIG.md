@@ -802,19 +802,39 @@ wide forms cannot read the same word as a different set.
   record keeps its bytes. `torirspack build` therefore writes both caches wide.
 - **The stamp.** The tag is `wide=<types>` (RSCACHE_WIDE order), in the server
   cache's `stamp` group and the client cache's `pack.stamp`.
+- **A wide set is a revision.** As in rscache, where a byte layout is a form
+  and a revision table names the forms, the wire's wide layouts are a
+  revision of their own and no codec reads a flag. RSProt has a derived
+  revision `osrs243.<mask>` per set (loc = 1, npc = 2, obj = 4; ident and
+  files `osrs243_<mask>`): `spec/tables/osrs243_<mask>.ini` says
+  `[table] base = osrs243`, so it inherits every prot, with a fixed size
+  recomputed from the layout it gets; a packet spec gives the derived
+  revisions their own `[layout]` only where an id field widens to `U4_1234`
+  (rows `revs = osrs243.4-243.7` and the like), and every other packet
+  keeps osrs243's layout; a stream (`spec/streams/npc_info.ini`) inherits
+  osrs243's sections and overrides one constant
+  (`[osrs243.{2,3,6,7}:v6:constants] transformation.value`). A hand-written
+  packet's range ends at `RSPROT_OSRS_DERIVED_ID(243)`, so it covers them.
+  Off is osrs243 itself: no osrs243 byte changed.
 - **The server** takes the set from its server cache's stamp at boot
   (`ToriRSServer_ServCacheWide`, `ToriRSServer_SetWideIds`), widens
-  `ToriRSServer_CacheProfile` / `PackProfile`, states it for the wire
-  (`rsprot_wide_ids_set`) and logs `wide ids: loc npc obj`. It refuses a stamp
-  it cannot read, a revision with no wide forms, and a wire whose payloads are
-  hand-written narrow (230, 239: `ToriRSServer_WireWideCheck`). A reload whose
-  rebuilt cache has another set is refused: restart.
-- **The wire.** The server's writer and the client's reader at 241..243 are one
-  generated rsprot codec. A field that can be wide is written in its spec as
-  `code = RSPROT_ID(x, RSPROT_WIDE_<TYPE>, <prim>, m->id);` (or
-  `RSPROT_XFORM_ID` for `id + 1` fields): the revision's primitive when the
-  process's set lacks the type, `U4_1234` when it has it. So both ends change
-  together and off is the spec's own bytes.
+  `ToriRSServer_CacheProfile` / `PackProfile`, and serves the derived wire
+  `osrs243_<mask>` in place of osrs243 (`ToriRSServer_BootWire`,
+  `ToriRSServer_WireForWideIds`; `wire/osrs243/osrs243_<mask>_wire.c` are the
+  osrs243 shim over the derived prot table and rsprot revision, plus the
+  appearance encoding). It logs `wide ids: loc npc obj` and refuses a stamp it
+  cannot read and a wire with no derived revision (anything but osrs243). A
+  reload whose rebuilt cache has another set is refused: restart.
+- **Canonical inbound bodies.** The world handlers read one canonical body per
+  packet (`wire/core/wire_in.h`, one writer each); its content ids (loc, npc,
+  obj) are four bytes at every revision. Each revision's translate writes the
+  id it decoded, so a wide revision needs no body of its own, and the bots,
+  scripted runs and selftests build their bodies with the same writers.
+- **PLAYER_INFO appearance** is a hand-written block: its encoding is a
+  property of the wire (`ToriRSServerWire.appearance`, the client's
+  `appearance=` in `src/net/rev/revisions.ini`). `v6_wide_obj`,
+  `v6_wide_npc` and `v6_wide_npc_obj` are v5 with a worn obj written as the
+  marker `0xFFFE` then `p4 obj`, and a transmog npc as `p4`.
 - **The client** reads `[features] wide_ids` from its client revconfig
   (`loc npc obj`, `all`, `none`; unstated is none) and, before any profile is
   built, checks it against the cache (`app_wide_ids_settle`,
@@ -825,14 +845,19 @@ wide forms cannot read the same word as a different set.
   serve pack.stamp). A flag that disagrees with the stamp, a wide flag on a
   cache with no pack.stamp or no directory, a stamp it cannot read, and a
   revision with no wide forms each refuse the boot with one sentence naming
-  both sets. Then the set is the process's (`rsprot_wide_ids_set`): the
-  packet codecs, the game thread's profile (`app_provider_set_cache_profile`)
-  and the decode workers' (`PlatformX_IO_InitCacheId`) read it. The web
-  io_server and the browser build do not yet.
+  both sets. Then the set picks the protocol revision `osrs243_<mask>`
+  (`GameProtoRev_ByName`; its executor `src/net/rev/osrs243_<mask>/` is
+  generated like osrs243's, from the derived codecs) and widens the game
+  thread's profile (`app_provider_set_cache_profile`) and the decode
+  workers' (`Platform_IO_InitCacheWide`). The web io_server and the browser
+  build do not yet.
 
 Tests: `make -C 3rd/rscache BUILD=<dir> <dir>/test_wide_ids` (codecs and
-profile), `make -C src test-wide-ids-wire` (server writers against the
-client's codec, off / on / off), `make -C src test-wide-ids-stamp` (the stamp
+profile), `make -C src test-wide-ids-wire` (every osrs243 wire against the
+client's codec for the same revision, outbound and inbound: narrow rows byte
+for byte osrs243's, wide rows two bytes longer per id and carrying 70,001 and
+0x00FFFFFE), `make -C src test-torirsserver-wide-ids` (the appearance block
+in each encoding), `make -C src test-wide-ids-stamp` (the stamp
 torirspack writes against the client's check), and
 `make -C src cache-wide-compare NARROW=<dir> WIDE=<dir> IDS="70000 70001"`,
 which compares a narrow and a wide `torirspack` build of one tree.
@@ -855,12 +880,10 @@ Every place a client-visible id is held in fewer than 32 bits, on osrs243.
 **done**: wide when the type is; **not narrow**: already 32 bits (or
 unbounded); **not yet**: still the revision's width. In the cache a narrow
 field that a wide id would overflow is refused: the record does not encode and
-the build fails, naming it. **On the wire it is not**: rsprot's fixed-width
-writers keep the low bytes, and the server's `TORIRSSERVER_WIRE_CLIENT_ID`
-checks only the server range. So with obj wide, an obj above 65,535 is right
-on the ground and in inventories but wrong in IF_SETOBJECT, a worn slot or an
-OPOBJ click: the "not yet" wire rows are the next work, before such ids are
-used.
+the build fails, naming it. **On the wire it is not yet**: rsprot's
+fixed-width writers keep the low bytes, and the server's
+`TORIRSSERVER_WIRE_CLIENT_ID` checks only the server range. So a "not yet"
+wire row is wrong for an id its width cannot hold.
 
 Cache records (rscache forms; `get` / `put` parts in `src/forms/<area>/`):
 
@@ -912,9 +935,9 @@ codec unless named):
 | NPC_INFO add record | type | npc | 12/14/17/24 bits | not narrow (holds every client id below 0x01000000) |
 | NPC_INFO TRANSFORMATION | type | npc | u16 | **done** |
 | LOC_ADD_CHANGE_V3, OBJ_CUSTOMISE/UNCUSTOMISE, *_SPECIFIC | id | loc, obj, model | u16/u24 | not yet (not sent) |
-| IF_SETOBJECT | obj | obj | u16, fixed size | not yet |
-| IF_SETNPCHEAD | npc | npc | u16, fixed size | not yet |
-| PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | not yet |
+| IF_SETOBJECT | obj | obj | u16, fixed size | **done** |
+| IF_SETNPCHEAD | npc | npc | u16, fixed size | **done** |
+| PLAYER_INFO appearance | worn obj (obj + 0x800); transmog npc | obj, npc | u16 | **done** |
 | PLAYER_INFO appearance, NPC_INFO BAS | stand/walk/... | seq | u16 | not yet |
 | LOC_ANIM, IF_SETANIM, PLAYER/NPC_INFO SEQUENCE | seq | seq | u16 | not yet |
 | MAP_PROJANIM, MAP_ANIM, SCRIPTEDPROJ, *_SPOTANIM | spotanim | spotanim | u16 | not yet |
@@ -923,19 +946,16 @@ codec unless named):
 | IF_OPENTOP, IF_OPENSUB; every COM field | interface | interface | u16 | not yet |
 | SYNTH_SOUND, SOUND_AREA, MIDI_*, AMBIENTSOUND | sound | synth, midi | u16 | not yet |
 | IF_SETMODEL_V2, IF_SETPLAYERMODEL_OBJ, RUNCLIENTSCRIPT | model, obj, script, args | -- | u32 | not narrow |
-| OPLOC1..5_V3, OPLOC6, OPLOCT_V2 | loc | loc | u24 on the wire | not yet: the server's canonical body (`wire_in_tile`) and `handle_oploc*` read 16 bits |
-| OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | not yet |
-| OPNPC6 | npc type | npc | u16, fixed size | not yet |
+| OPLOC1..5_V3, OPLOC6, OPLOCT, OPLOCT_V2 | loc | loc | u24 (V3); u16 | **done** (V3 already u24; the canonical body p4) |
+| OPOBJ1..6, OPOBJT, OPNPCT, OPLOCT, OPPLAYERT, IF_BUTTONX/SUBOP/D/T, RESUME_P_OBJDIALOG | obj | obj | u16, fixed size | **done** |
+| OPNPC6 | npc type | npc | u16, fixed size | **done** |
 
-A fixed-size prot (IF_SETOBJECT, IF_SETNPCHEAD, the client's OP* packets)
-needs its size in both prot tables to follow the set, so it is left for the
-next step together with the inbound canonical bodies.
-
-Totals, by table row: **done 8** (cache 4: loc multiloc, npc multinpc, obj
-links, obj count variants; wire 4 rows, 8 packets: LOC_ADD_CHANGE_V2, OBJ_ADD,
-OBJ_DEL, OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL,
-NPC_INFO TRANSFORMATION); **not narrow 6** (cache 4, wire 2); **not yet 40**
-(cache 26, wire 14).
+Totals, by table row: **done 14** (cache 4: loc multiloc, npc multinpc, obj
+links, obj count variants; wire 10 rows: LOC_ADD_CHANGE_V2, OBJ_ADD, OBJ_DEL,
+OBJ_COUNT, OBJ_ENABLED_OPS, UPDATE_INV_FULL, UPDATE_INV_PARTIAL, NPC_INFO
+TRANSFORMATION, IF_SETOBJECT, IF_SETNPCHEAD, the appearance's worn objs and
+transmog, the client's loc, obj and npc ops); **not narrow 6** (cache 4,
+wire 2); **not yet 34** (cache 26, wire 8).
 
 ## Names, not ids, on disk
 

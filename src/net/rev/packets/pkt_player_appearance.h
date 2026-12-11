@@ -195,7 +195,16 @@ enum AppearanceEncoding
      * osrs1 reader (3rd/rsprot/streams/info_osrs1.c) hands it over in this
      * order.
      */
-    APPEARANCE_ENC_OS1 = 7
+    APPEARANCE_ENC_OS1 = 7,
+    /*
+     * osrs243's derived revisions with wide ids (docs/PACK_REVCONFIG.md, "Wide
+     * ids on the client"; src/net/rev/revisions.ini osrs243_<set>): v6, with
+     * every worn obj APPEARANCE_WIRE_OBJ_WIDE and the obj in four bytes (OBJ),
+     * the transmog npc after APPEARANCE_WIRE_TRANSMOG four bytes (NPC), or both.
+     */
+    APPEARANCE_ENC_V6_WIDE_OBJ = 8,
+    APPEARANCE_ENC_V6_WIDE_NPC = 9,
+    APPEARANCE_ENC_V6_WIDE_NPC_OBJ = 10
 };
 
 /* Wire tags, stated together so a mismatch is one line apart rather than one
@@ -206,12 +215,18 @@ enum AppearanceEncoding
 /* 239 only, and only in the first equipment entry: the rest of the equipment
  * array is replaced by a 2-byte npc id and the player renders as that npc. */
 #define APPEARANCE_WIRE_TRANSMOG 0xffff
+/* The wide-obj encodings' worn obj: this word, then the obj in four bytes, in
+ * place of `0x800 + obj`. In those encodings no obj uses the tagged form, so
+ * the word (which narrow would be obj 63486) is free. */
+#define APPEARANCE_WIRE_OBJ_WIDE 0xfffe
 
 static inline int
 Appearance_WireObjTag(enum AppearanceEncoding encoding)
 {
     return (encoding == APPEARANCE_ENC_V3 || encoding == APPEARANCE_ENC_V4 ||
-            encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6)
+            encoding == APPEARANCE_ENC_V5 || encoding == APPEARANCE_ENC_V6 ||
+            encoding == APPEARANCE_ENC_V6_WIDE_OBJ || encoding == APPEARANCE_ENC_V6_WIDE_NPC ||
+            encoding == APPEARANCE_ENC_V6_WIDE_NPC_OBJ)
                ? APPEARANCE_WIRE_OBJ_TAG_V5
                : APPEARANCE_WIRE_OBJ_TAG_CLASSIC;
 }

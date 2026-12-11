@@ -302,8 +302,19 @@ packet_opnpct_v27_in(RsprotExec *x, MsgOpNpcT *m)
     RSPROT_U2_12_ADD128(x, m->selected_sub);
 }
 
+/* v28 -- revs osrs243.4-243.7. */
+void
+packet_opnpct_v28_in(RsprotExec *x, MsgOpNpcT *m)
+{
+    RSPROT_U2_21(x, m->index);
+    RSPROT_U2_21(x, m->selected_sub);
+    RSPROT_U1_SUB128(x, m->control_key);
+    RSPROT_COM_1234(x, m->selected_combined_id);
+    RSPROT_U4_1234(x, m->selected_obj);
+}
+
 /*
- * 30 row(s) for 27 layout(s). A revision not listed has no OPNPCT and
+ * 34 row(s) for 28 layout(s). A revision not listed has no OPNPCT and
  * picks NULL.
  */
 const RsprotVersionRange rsprot_opnpct_in[] = {
@@ -331,6 +342,10 @@ const RsprotVersionRange rsprot_opnpct_in[] = {
     { RSPROT_OSRS_ID(241), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_opnpct_v21_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_opnpct_v22_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_opnpct_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1), (RsprotCodecFn)packet_opnpct_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2), (RsprotCodecFn)packet_opnpct_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3), (RsprotCodecFn)packet_opnpct_v24_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_opnpct_v28_in },
     { RSPROT_RS_ID(225, 0), RSPROT_RS_ID(225, 0), (RsprotCodecFn)packet_opnpct_v23_in },
     { RSPROT_RS_ID(245, 2), RSPROT_RS_ID(245, 2), (RsprotCodecFn)packet_opnpct_v23_in },
     { RSPROT_RS_ID(254, 0), RSPROT_RS_ID(254, 0), (RsprotCodecFn)packet_opnpct_v23_in },

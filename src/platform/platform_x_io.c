@@ -22,7 +22,6 @@
 #endif
 
 #include "asyncio.h"
-#include "rsprot_exec.h"
 #include "platform/platform_x_http.h"
 
 /* The launch service's items (raid seam37; see answer_launch_item). These
@@ -489,6 +488,30 @@ PlatformX_IO_InitScriptPath(
  * map locs are encrypted the key store is made here, with the LOADED keys of
  * `<dir>/xteas.json` when the lane ships one (platform/platform_map_keys.h).
  */
+/*
+ * The wide-id set the cache was built with (app_wide_ids_settle): the decode
+ * workers' profile reads the same wide forms as the game thread's
+ * (RSCache_ProfileWiden). After InitCacheId.
+ */
+void
+PlatformX_IO_InitCacheWide(
+    struct PlatformX_IO* px,
+    uint32_t wide)
+{
+    assert(px);
+#if TORIRS_PLATFORM_X_IO_WORKER_DECODE
+    if( wide )
+    {
+        bool widened = px->cache_profile.rev && RSCache_ProfileWiden(&px->cache_profile, wide);
+        /* app_wide_ids_settle refused a revision with no wide forms. */
+        assert(widened);
+        (void)widened;
+    }
+#else
+    (void)wide;
+#endif
+}
+
 void
 PlatformX_IO_InitCacheId(
     struct PlatformX_IO* px,
@@ -511,10 +534,6 @@ PlatformX_IO_InitCacheId(
     px->map_keys_path[0] = '\0';
 #if TORIRS_PLATFORM_X_IO_WORKER_DECODE
     px->cache_profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
-    /* The process's wide-id set (app_wide_ids_settle): workers decode with
-     * the same forms as the game thread. */
-    if( px->cache_profile.rev && rsprot_wide_ids() )
-        RSCache_ProfileWiden(&px->cache_profile, rsprot_wide_ids());
 #endif
     if( dir )
     {
