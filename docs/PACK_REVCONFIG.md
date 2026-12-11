@@ -431,8 +431,9 @@ unpacked, the OS1 models that 243 does not have. The same holds for
 ```
 <content>/models/ sprites/ maps/ ...   one pool per kind, for every revision
 <content>/configs/                     config records, one set of files per revision
-<content>/server/scripts/              scripts, by feature, with a subfolder where a
-                                       revision needs its own version
+<content>/server/scripts/<rev>/        scripts, one folder per revision, features inside
+                                       it; a revision's folder holds only the scripts
+                                       that changed at that revision
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
 ```
 
@@ -465,12 +466,14 @@ directory that is included because it exists.
 
 - **Assets and records:** only the lines in the revision's pack files.
 - **Scripts:** the server section's scripts pack file lists every script
-  source it compiles, by path. `server/scripts/` is organised by feature;
-  where a revision needs its own version of a feature, that version sits
-  in a subfolder (`server/scripts/tutorial/osrs1/`). A pack file may name
-  any version: if a script did not have to change between 239 and 243,
-  the 243 pack names the 239 one. OS1's client is a different client, so
-  the OS1 pack names its own.
+  source it compiles, by path. Scripts are filed by revision first and
+  feature second: `server/scripts/osrs1/tutorial/`,
+  `server/scripts/osrs243/tutorial/`. A revision's folder holds only the
+  scripts that had to change at that revision, so opening it shows at a
+  glance what changed from the one before. A pack file may name any
+  revision's version: if a script did not have to change between 239 and
+  243, the 243 pack names the 239 one. OS1's client is a different
+  client, so the OS1 pack names its own.
 - **Server tables, spawns, registers:** named the same way. If the OS1
   pack wants the skill table or a field register, a line says so.
 - **The engine's own ids** (the names the server's C code looks up) are
@@ -519,8 +522,8 @@ shared folders, and it names everything it packs.
     33_scripts.pack                   every script source the OS1 world compiles
 <content>/models/osrs1/ ...           the assets OS1 has and 243 does not
 <content>/configs/osrs1/              OS1's records and name tables (the unpack)
-<content>/server/scripts/tutorial/osrs1/       Tutorial Island for the OS1 client
-<content>/server/scripts/<new account>/osrs1/  the new-account flow for the OS1 client
+<content>/server/scripts/osrs1/tutorial/       Tutorial Island for the OS1 client
+<content>/server/scripts/osrs1/<new account>/  the new-account flow for the OS1 client
 ```
 
 **What the OS1 world is, for now:** Tutorial Island and the new-account
