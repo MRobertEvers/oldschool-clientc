@@ -884,6 +884,37 @@ loc_table_osrs_code(
     return flat ? (u16 ? 5 : 7) : (u16 ? 1 : 6);
 }
 
+/* Whether an OldSchool layout writes any model of `table`: an RS2 group of no
+ * models has no OldSchool spelling, so a table of only those is written as
+ * an empty statement. */
+static bool
+loc_table_osrs_nonempty(const LocTable* table)
+{
+    return loc_table_has_entries(table) && loc_table_osrs_entries(table) > 0;
+}
+
+/* The interactivity loc_finish_fixups derives from the regular table: as the
+ * record holds it, or (`as_osrs`) as a decode of the OldSchool spelling
+ * would hold it, where empty RS2 groups are gone. */
+static bool
+loc_table_derives_interactive(
+    const LocTable* table,
+    bool as_osrs)
+{
+    if( !as_osrs )
+        return table->models && (!table->shapes || table->shapes[0] == 10);
+    if( !loc_table_osrs_nonempty(table) )
+        return false;
+    if( loc_table_osrs_flat(table) )
+        return true;
+    for( int i = 0; i < table->count; i++ )
+    {
+        if( loc_table_group(table, i) > 0 )
+            return table->shapes[i] == 10;
+    }
+    return false;
+}
+
 /* What loc_table_write_osrs needs; false refuses the record (L4). */
 static bool
 loc_table_osrs_fits(
@@ -958,7 +989,7 @@ loc_models_osrs_write(
     const LocTable* table = &loc->model_table;
     if( shaped || flat )
     {
-        if( !loc_table_has_entries(table) )
+        if( !loc_table_osrs_nonempty(table) )
         {
             /* Stated with no entries. */
             p1(buffer, shaped ? (has_int ? 6 : 1) : (has_int ? 7 : 5));
@@ -971,7 +1002,7 @@ loc_models_osrs_write(
     /* The low-detail table after the regular one, so a decode of what this
      * writes puts each back where it was. */
     const LocTable* low = &loc->low_detail_model_table;
-    if( loc_table_has_entries(low) )
+    if( loc_table_osrs_nonempty(low) )
         loc_table_write_osrs(buffer, low, loc_table_osrs_code(low, has_int));
 }
 
@@ -996,10 +1027,16 @@ loc_models_osrs_fits(
         if( !loc_table_osrs_fits(table, has_int) )
             return false;
     }
-    if( loc_table_has_entries(low) )
+    /* Empty RS2 groups are not written: where the interactivity the decode
+     * derives from the table would change with them, the record cannot go
+     * out this way. */
+    if( !LOCP_HAS(loc, INTERACTIVE) && loc->_actions_seen <= 0 &&
+        loc_table_derives_interactive(table, false) != loc_table_derives_interactive(table, true) )
+        return false;
+    if( loc_table_osrs_nonempty(low) )
     {
         /* Written first, it would decode as the regular table. */
-        if( !(shaped || flat) || !loc_table_has_entries(table) )
+        if( !(shaped || flat) || !loc_table_osrs_nonempty(table) )
             return false;
         if( !loc_table_osrs_fits(low, has_int) )
             return false;
@@ -2838,7 +2875,8 @@ loc_params_free(struct RSCache_Params* params)
 /* 249: params. A repeated 249 replaces the earlier params and frees them
  * (L3: they leaked). A block that runs past the record leaves no arrays
  * (RSCache_BufferGparams logs it): the record is rejected rather than stated
- * with empty params, which an encoder would write back as a real empty block. */
+ * with empty params, which an encoder would write back as a real empty block;
+ * an earlier 249's params are gone with it, and so is their statement. */
 static bool
 loc_params_get(
     void* record,
@@ -2846,10 +2884,13 @@ loc_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    struct RSCache_Params* params = &LOC_DEF(record)->params;
-    loc_params_free(params);
-    RSCache_BufferGparams(buffer, params);
-    return params->keys != NULL;
+    struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
+    loc_params_free(&loc->params);
+    RSCache_BufferGparams(buffer, &loc->params);
+    if( loc->params.keys )
+        return true;
+    LOCP_UNSTATE(loc, PARAMS);
+    return false;
 }
 
 static void
