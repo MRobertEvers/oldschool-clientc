@@ -143,7 +143,8 @@ ToriRSServer_ContentPackName(enum ToriRSServerPackKind kind);
 int64_t
 ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind);
 
-/** Tests: state `kind`'s first server-only id without a content tree. */
+/** State `kind`'s first server-only id (a cache boot, tests); a negative
+ *  `base` forgets it, so the band applies again. */
 void
 ToriRSServer_ContentSetServerOnlyBase(
     enum ToriRSServerPackKind kind,

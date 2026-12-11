@@ -756,7 +756,7 @@ test_wire(struct ToriRSServerPlayer* player)
     /* The band: what a namespace whose tables were not loaded falls back to
      * (the scripts above loaded a tree whose tables pin these wide ids). */
     for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
-        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, 0);
+        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, -1);
 
     /* A varp is never written past the client's varp array: the encoder drops
      * it there (the selftest's "official-client varp boundary" captures that
@@ -837,7 +837,7 @@ test_wire_namespaces(struct ToriRSServerPlayer* player)
     CHECK(ToriRSServer_WireLeakCount() == 0, "and nothing leaked in this process");
 
     for( int k = 0; k < TORIRSSERVER_PACK_COUNT; k++ )
-        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, 0);
+        ToriRSServer_ContentSetServerOnlyBase((enum ToriRSServerPackKind)k, -1);
 }
 
 int

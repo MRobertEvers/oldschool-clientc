@@ -467,9 +467,11 @@ pack_load(
     return loaded;
 }
 
-/* Per namespace, the first server-only id (0: not loaded), and how many
- * server-only ids the encoder has been handed (ToriRSServer_WireClientId). */
+/* Per namespace, the first server-only id and whether one was recorded, and
+ * how many server-only ids the encoder has been handed
+ * (ToriRSServer_WireClientId). */
 static int64_t g_server_only_base[TORIRSSERVER_PACK_COUNT];
+static uint8_t g_server_only_set[TORIRSSERVER_PACK_COUNT];
 static int g_wire_leaks;
 
 /**
@@ -514,6 +516,7 @@ pack_load_names(
     /* The whole tree's numbering, whichever table asked: every id at or past
      * it is server-only (ToriRSServer_WireClientId). */
     g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
+    g_server_only_set[pack - g_packs] = 1;
     RSCache_NameIdsFree(&ids);
     return loaded;
 }
@@ -552,8 +555,8 @@ ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind)
 {
     assert(kind >= 0);
     assert(kind < TORIRSSERVER_PACK_COUNT);
-    return g_server_only_base[kind] > 0 ? g_server_only_base[kind]
-                                        : (int64_t)TORIRSSERVER_ID_SERVER_BASE;
+    return g_server_only_set[kind] ? g_server_only_base[kind]
+                                   : (int64_t)TORIRSSERVER_ID_SERVER_BASE;
 }
 
 void
@@ -563,7 +566,8 @@ ToriRSServer_ContentSetServerOnlyBase(
 {
     assert(kind >= 0);
     assert(kind < TORIRSSERVER_PACK_COUNT);
-    g_server_only_base[kind] = base;
+    g_server_only_base[kind] = base < 0 ? 0 : base;
+    g_server_only_set[kind] = base >= 0;
 }
 
 int
@@ -3745,6 +3749,46 @@ content_cache_fields(
 /* `cache`: the server cache this boot reads (torirs_server_servcache.h), or
  * NULL for today's server pack. With one, the six registers and the `category`
  * and `stat` names come from it and not from the tree. */
+/*
+ * Booted from a server cache, a namespace's first server-only id is the first
+ * id the client cache does not hold: the cache's own list of client ids per
+ * config kind (`client_ids`, the same bound the varp array is sized by). That
+ * is the composed build's answer, which is what the wire is talking to; the
+ * text tree, if any is beside the cache, may say more lanes than were packed.
+ */
+static void
+content_cache_server_only_bases(const struct ToriRSServerCache* cache)
+{
+    static const struct
+    {
+        enum ToriRSServerPackKind kind;
+        int config_kind;
+    } k_kinds[] = {
+        { TORIRSSERVER_PACK_NPC,      RSCACHE_DAT2_CONFIG_KIND_NPC       },
+        { TORIRSSERVER_PACK_OBJ,      RSCACHE_DAT2_CONFIG_KIND_OBJECT    },
+        { TORIRSSERVER_PACK_LOC,      RSCACHE_DAT2_CONFIG_KIND_LOCS      },
+        { TORIRSSERVER_PACK_SEQ,      RSCACHE_DAT2_CONFIG_KIND_SEQUENCE  },
+        { TORIRSSERVER_PACK_SPOTANIM, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM  },
+        { TORIRSSERVER_PACK_INV,      RSCACHE_DAT2_CONFIG_KIND_INV       },
+        { TORIRSSERVER_PACK_VARP,     RSCACHE_DAT2_CONFIG_KIND_VARPLAYER },
+    };
+
+    assert(cache);
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
+    {
+        int bound = ToriRSServer_ServCacheClientIdBound(cache, k_kinds[i].config_kind);
+
+        if( bound < 0 )
+        {
+            CONTENT_ERROR("server cache %s: no client id list for %s, so the wire cannot tell "
+                          "its server-only ids\n",
+                          cache->dir, pack_kind_name(k_kinds[i].kind));
+            continue;
+        }
+        ToriRSServer_ContentSetServerOnlyBase(k_kinds[i].kind, bound);
+    }
+}
+
 static int
 content_load_symbols(
     const char* dir,
@@ -3847,6 +3891,8 @@ content_load_symbols(
      * that writes it keeps its other records. */
     snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
     ToriRSServer_ContentLoadRenames(path);
+    if( cache )
+        content_cache_server_only_bases(cache);
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);
     g_names_from_cache = 0;
