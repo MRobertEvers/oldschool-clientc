@@ -22,6 +22,9 @@
  *       RSCache_MapTerrainFlags (which asserts).
  *   Short terrain / locs streams and truncated underlays are refused (D1 for
  *   the map and flo decoders).
+ *   S3  dat2 spotanim recolour / retexture lists past 16 pairs lost every pair
+ *       after the 16th (fixed arrays): the lists are allocated to the count
+ *       read, and every pair re-encodes.
  */
 #include "rscache_test.h"
 
@@ -440,6 +443,102 @@ test_underlay_truncated(void)
     }
 }
 
+/* A spotanim stating `recol` recolour and `retex` retexture pairs, the pair
+ * values distinct per position. */
+static int
+spotanim_lists_record(
+    uint8_t* out,
+    int recol,
+    int retex)
+{
+    int n = 0;
+    out[n++] = 1; /* model 0x0102 */
+    out[n++] = 0x01;
+    out[n++] = 0x02;
+    out[n++] = 40;
+    out[n++] = (uint8_t)recol;
+    for( int i = 0; i < recol; i++ )
+    {
+        out[n++] = 0x10;
+        out[n++] = (uint8_t)i;
+        out[n++] = 0x20;
+        out[n++] = (uint8_t)i;
+    }
+    out[n++] = 41;
+    out[n++] = (uint8_t)retex;
+    for( int i = 0; i < retex; i++ )
+    {
+        out[n++] = 0x30;
+        out[n++] = (uint8_t)i;
+        out[n++] = 0x40;
+        out[n++] = (uint8_t)i;
+    }
+    out[n++] = 0;
+    return n;
+}
+
+static void
+test_s3_spotanim_long_lists(void)
+{
+    RSCACHE_TEST_GROUP("S3: a spotanim colour list past 16 pairs is carried whole and re-encodes");
+    static const char* const k_profiles[] = { "osrs184", "osrs239", "osrs243", "rs727" };
+    static const int k_counts[][2] = { { 0, 0 }, { 16, 17 }, { 20, 3 }, { 255, 255 } };
+    for( size_t p = 0; p < sizeof(k_profiles) / sizeof(k_profiles[0]); p++ )
+    {
+        struct RSCache prof = profile(k_profiles[p]);
+        for( size_t c = 0; c < sizeof(k_counts) / sizeof(k_counts[0]); c++ )
+        {
+            int recol = k_counts[c][0];
+            int retex = k_counts[c][1];
+            uint8_t* rec = malloc(8 + 4 * 255 * 2 + 8);
+            assert(rec);
+            int size = spotanim_lists_record(rec, recol, retex);
+
+            struct RSCache_Dat2ConfigSpotanim s;
+            RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(&s, &prof, rec, size);
+            RSCACHE_CHECK_EQ(s._consumed, size);
+            RSCACHE_CHECK_EQ(s.recol_count, recol);
+            RSCACHE_CHECK_EQ(s.retex_count, retex);
+            bool pairs_ok = true;
+            for( int i = 0; i < s.recol_count && i < recol; i++ )
+                pairs_ok = pairs_ok && s.recol_s[i] == (0x1000 | i) && s.recol_d[i] == (0x2000 | i);
+            for( int i = 0; i < s.retex_count && i < retex; i++ )
+                pairs_ok = pairs_ok && s.retex_s[i] == (0x3000 | i) && s.retex_d[i] == (0x4000 | i);
+            RSCACHE_CHECK(pairs_ok);
+
+            /* Every pair is written back, in the stream's own order. */
+            uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(&s);
+            RSCACHE_CHECK(bound >= (uint32_t)size);
+            uint8_t* out = malloc(bound);
+            assert(out);
+            uint32_t n = RSCache_Dat2ConfigSpotanimEncodeProfile(&prof, &s, out, bound);
+            RSCACHE_CHECK_EQ(n, (uint32_t)size);
+            RSCACHE_CHECK(n == (uint32_t)size && memcmp(out, rec, n) == 0);
+            free(out);
+            RSCache_Dat2ConfigSpotanimFreeInplace(&s);
+            free(rec);
+        }
+    }
+
+    /* A repeated list replaces the earlier one (last wins), whatever its
+     * length. */
+    static const uint8_t k_twice[] = { 40, 2, 0, 1, 0, 2, 0, 3, 0, 4, 40, 1, 0, 9, 0, 8, 0 };
+    struct RSCache_Dat2ConfigSpotanim s;
+    RSCache_Dat2ConfigSpotanimDecodeInplace(&s, k_twice, (int)sizeof(k_twice));
+    RSCACHE_CHECK_EQ(s._consumed, (int)sizeof(k_twice));
+    RSCACHE_CHECK_EQ(s.recol_count, 1);
+    RSCACHE_CHECK(s.recol_count == 1 && s.recol_s[0] == 9 && s.recol_d[0] == 8);
+    RSCache_Dat2ConfigSpotanimFreeInplace(&s);
+
+    /* A list cut short is a truncated record. */
+    uint8_t rec[64];
+    int size = spotanim_lists_record(rec, 5, 0);
+    RSCache_Dat2ConfigSpotanimDecodeInplace(&s, rec, 12);
+    RSCACHE_CHECK_EQ(s._consumed, 0);
+    RSCache_Dat2ConfigSpotanimFreeInplace(&s);
+    (void)size;
+}
+
 int
 main(void)
 {
@@ -455,6 +554,7 @@ main(void)
     test_m1_terrain_legacy_entry();
     test_short_map_streams();
     test_underlay_truncated();
+    test_s3_spotanim_long_lists();
 
     if( rscache_test_failures )
     {

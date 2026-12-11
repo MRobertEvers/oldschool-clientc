@@ -16,33 +16,64 @@
 #include <stdio.h>
 #include <string.h>
 
+/* Release one colour list (both sides) and zero its count. */
+static void
+spotanim_colour_list_release(
+    int** from_list,
+    int** to_list,
+    int* count)
+{
+    RSCACHE_FREE(*from_list);
+    RSCACHE_FREE(*to_list);
+    *from_list = NULL;
+    *to_list = NULL;
+    *count = 0;
+}
+
+/*
+ * One side of a colour list, allocated for `count` pairs and never fewer than
+ * RSCACHE_SPOTANIM_COLOUR_SLOTS: a decoded record's first 16 slots are always
+ * writable, as they were when the lists were 16-slot arrays (cachepack's
+ * spotanim packer fills slots by number into a decoded empty record). The
+ * count, not the capacity, says how many pairs are the record's.
+ */
+static int*
+spotanim_list_alloc(int count)
+{
+    int capacity = count > RSCACHE_SPOTANIM_COLOUR_SLOTS ? count : RSCACHE_SPOTANIM_COLOUR_SLOTS;
+    int* list = RSCACHE_CALLOC((size_t)capacity, sizeof(int));
+    assert(list);
+    return list;
+}
+
 /*
  * A count-prefixed (from, to) pair list: u8 count, then count x (u16, u16).
  *
- * Returns how many pairs were stored. Pairs past RSCACHE_SPOTANIM_COLOUR_SLOTS are
- * consumed and dropped so the stream stays aligned -- the count is a byte and could
- * in principle exceed the slots the struct carries.
+ * Every pair is kept: the lists are reallocated for the count read (S3; they
+ * used to be 16-slot arrays and dropped every pair past them). A repeated
+ * opcode replaces the earlier list (last wins). A list cut short latches the
+ * buffer (the driver then rejects the record); the pairs it did not reach
+ * read as 0 and are released with the record.
  */
-static int
+static void
 spotanim_colour_list_get(
-    int* from_slots,
-    int* to_slots,
+    int** from_list,
+    int** to_list,
+    int* count_out,
     struct RSCache_Buffer* buffer)
 {
+    spotanim_colour_list_release(from_list, to_list, count_out);
     int count = g1(buffer);
-    int stored = 0;
+    int* from = spotanim_list_alloc(count);
+    int* to = spotanim_list_alloc(count);
     for( int i = 0; i < count; i++ )
     {
-        int from = g2_12(buffer);
-        int to = g2_12(buffer);
-        if( i < RSCACHE_SPOTANIM_COLOUR_SLOTS )
-        {
-            from_slots[i] = from;
-            to_slots[i] = to;
-            stored = i + 1;
-        }
+        from[i] = g2_12(buffer);
+        to[i] = g2_12(buffer);
     }
-    return stored;
+    *from_list = from;
+    *to_list = to;
+    *count_out = count;
 }
 
 static void
@@ -60,10 +91,17 @@ spotanim_set_defaults(struct RSCache_Dat2ConfigSpotanim* s)
     s->terrain_height = -1;
 }
 
+/* The decoder's record: defaults, and the four lists empty with their
+ * capacity floor (spotanim_list_alloc). */
 static void
 spotanim_init(void* record)
 {
-    spotanim_set_defaults((struct RSCache_Dat2ConfigSpotanim*)record);
+    struct RSCache_Dat2ConfigSpotanim* s = (struct RSCache_Dat2ConfigSpotanim*)record;
+    spotanim_set_defaults(s);
+    s->recol_s = spotanim_list_alloc(0);
+    s->recol_d = spotanim_list_alloc(0);
+    s->retex_s = spotanim_list_alloc(0);
+    s->retex_d = spotanim_list_alloc(0);
 }
 
 /* An unlisted code: today's decoder said so on stdout and stopped. */
@@ -248,7 +286,7 @@ spotanim_recol_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_REC(record);
-    s->recol_count = spotanim_colour_list_get(s->recol_s, s->recol_d, buffer);
+    spotanim_colour_list_get(&s->recol_s, &s->recol_d, &s->recol_count, buffer);
     return true;
 }
 
@@ -260,7 +298,7 @@ spotanim_retex_get(
 {
     (void)state;
     struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_REC(record);
-    s->retex_count = spotanim_colour_list_get(s->retex_s, s->retex_d, buffer);
+    spotanim_colour_list_get(&s->retex_s, &s->retex_d, &s->retex_count, buffer);
     return true;
 }
 
@@ -355,9 +393,14 @@ spotanim_colour_list_put(
     const int* from_slots,
     const int* to_slots)
 {
-    /* A hand-built count past the slots would read past the arrays. */
+    /* The lists hold `count` pairs; a count past 255 does not fit the u8
+     * prefix and the fits probe refuses the record (opstream.h, Encode). */
     assert(count >= 0);
-    assert(count <= RSCACHE_SPOTANIM_COLOUR_SLOTS);
+    if( count > 0 )
+    {
+        assert(from_slots);
+        assert(to_slots);
+    }
     p1(buffer, code);
     p1(buffer, count);
     for( int i = 0; i < count; i++ )
