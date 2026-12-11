@@ -847,10 +847,25 @@ TorirsPack_StampLoadClient(
     }
     length = fread(text, 1, sizeof(text), in);
     fclose(in);
-    if( length == sizeof(text) || !RSCache_PackStampParse(text, length, stamp) )
+    if( length == sizeof(text) )
     {
         snprintf(err, err_size, "%s is not a stamp", path);
         return 0;
+    }
+    {
+        int parsed = RSCache_PackStampParse(text, length, stamp);
+
+        if( parsed == RSCACHE_PACKSTAMP_OLD )
+        {
+            snprintf(err, err_size, "%s is an older build's stamp (it names no pack revconfig): "
+                                    "rebuild the caches with `torirspack build`", path);
+            return 0;
+        }
+        if( parsed != RSCACHE_PACKSTAMP_OK )
+        {
+            snprintf(err, err_size, "%s is not a stamp", path);
+            return 0;
+        }
     }
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(client_dir);
     if( !disk )
@@ -897,9 +912,15 @@ TorirsPack_StampLoadServer(
         snprintf(err, err_size, "%s: index %d group %d does not load", server_dir, index, group);
     else
     {
-        ok = files.count == 1 && files.ids[0] == 0 &&
-             RSCache_PackStampParse((const char*)files.data[0], files.sizes[0], stamp);
-        if( !ok )
+        int parsed = files.count == 1 && files.ids[0] == 0
+                         ? RSCache_PackStampParse((const char*)files.data[0], files.sizes[0], stamp)
+                         : RSCACHE_PACKSTAMP_BAD;
+
+        ok = parsed == RSCACHE_PACKSTAMP_OK;
+        if( parsed == RSCACHE_PACKSTAMP_OLD )
+            snprintf(err, err_size, "%s: an older build's stamp (it names no pack revconfig): "
+                                    "rebuild the caches with `torirspack build`", server_dir);
+        else if( !ok )
             snprintf(err, err_size, "%s: index %d group %d is not a stamp", server_dir, index,
                      group);
         TorirsPack_GroupFilesFree(&files);

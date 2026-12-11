@@ -16,7 +16,7 @@ packet_opheld4_os1_v1_in(RsprotExec *x, MsgOpheld *m)
 {
     RSPROT_COM_2143(x, m->combined_id);
     RSPROT_U2_12_ADD128(x, m->sub);
-    RSPROT_U2_21(x, m->obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->obj);
 }
 
 /*

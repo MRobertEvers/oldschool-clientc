@@ -24,7 +24,12 @@
  *       no client cache.
  *
  *   torirspack build <pack_revconfig> --client-out DIR --server-out DIR
- *                    [--base DIR] [--rev NAME] [--state FILE]
+ *                    [--base DIR | --exact] [--rev NAME] [--state FILE]
+ *       `--exact`: the client output is the revision's own cache. No base is
+ *       read: the build starts from an empty stand-in and cachepack's exact
+ *       finish re-states every group and reference table from the statements
+ *       beside the pack revconfig (pack/<rev>/<stem>.groups, ...); the stamp's
+ *       master CRC is read back from the finished cache on disk.
  *       Both outputs from one load, one policy and one build state, stamped
  *       alike: the layout hash, the client output's master-index CRC and the
  *       wide set; the server cache holds it in its `stamp` group, the client
@@ -74,6 +79,7 @@
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "../torirsserver/torirs_pack_lock.h"
 
+#include "cp_exact.h"
 #include "cp_revconfig.h"
 #include "dat2disk.h"
 #include "rscache_packrevconfig.h"
@@ -93,17 +99,55 @@
 #define torirspack_mkdir(p) mkdir(p, 0755)
 #endif
 
+/* The empty stand-in an exact build starts from: the dat2, its indexes, the
+ * directory. A previous run's goes first (tool_dat2_create keeps a cache). */
+static void
+exact_empty_remove(const char* dir)
+{
+    char path[1300];
+
+    assert(dir);
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
+    remove(path);
+    for( int i = 0; i <= 255; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, i);
+        remove(path);
+    }
+    remove(dir);
+}
+
+/* The master-index CRC of the cache in `dir`, from its own reference tables. */
+static int
+disk_master_crc(
+    const char* dir,
+    uint32_t* out_crc)
+{
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+    char why[512] = "";
+    uint8_t* master = NULL;
+    size_t size = 0;
+
+    if( disk )
+        master = RSCache_MasterIndexBuild(disk, &size, out_crc, why, sizeof(why));
+    RSCache_MasterIndexFree(master);
+    RSCache_Dat2DiskFree(disk);
+    if( !master )
+        fprintf(stderr, "torirspack: %s: no master index %s\n", dir, why);
+    return master != NULL;
+}
+
 static void
 usage(void)
 {
     fprintf(stderr,
             "usage: torirspack check  <pack_revconfig> [--state FILE]\n"
-            "       torirspack client <pack_revconfig> --out DIR [--base DIR] [--rev NAME]\n"
+            "       torirspack client <pack_revconfig> --out DIR [--base DIR | --exact] [--rev NAME]\n"
             "                         [--state FILE]\n"
             "       torirspack server <pack_revconfig> --out DIR [--client DIR] [--base DIR]\n"
             "                         [--rev NAME] [--state FILE]\n"
             "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
-            "                         [--base DIR] [--rev NAME] [--state FILE]\n"
+            "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
@@ -319,9 +363,16 @@ build_stamp(
     struct RSCache_PackStamp* stamp)
 {
     char tag[RSCACHE_PACKSTAMP_TAG_MAX + 1];
+    char name[RSCACHE_PACKSTAMP_NAME_MAX];
     uint32_t length = TorirsPack_StampTag(&s->carried.wide, tag, sizeof(tag));
+    /* The pack revconfig's stem: what a client revconfig's [pack] revconfig
+     * names. One past RSCACHE_PACKSTAMP_NAME_MAX is a file named to be
+     * refused. */
+    int named = RSCache_PackStampNameOf(s->config.path, name, sizeof(name));
 
-    RSCache_PackStampInit(stamp, s->config.hash, master_crc, tag, length);
+    assert(named);
+    (void)named;
+    RSCache_PackStampInit(stamp, name, s->config.hash, master_crc, tag, length);
 }
 
 static int
@@ -971,6 +1022,7 @@ main(
     const char* server_out = NULL;
     const char* client_dir = NULL;
     const char* base = NULL;
+    int exact = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
     struct Session session;
@@ -1039,6 +1091,8 @@ main(
             rev = argv[++i];
         else if( strcmp(argv[i], "--state") == 0 && i + 1 < argc )
             state_path = argv[++i];
+        else if( strcmp(argv[i], "--exact") == 0 )
+            exact = 1;
         else
         {
             usage();
@@ -1051,6 +1105,15 @@ main(
     if( strcmp(command, "check") != 0 && !is_client && !is_server && !is_build )
     {
         usage();
+        return 2;
+    }
+    /* `--exact`: the client output is the revision's own cache, every group and
+     * reference table re-stated from the statements beside the pack revconfig
+     * (cp_exact.h). It reads no base cache, so --base is refused. */
+    if( exact && (base || !(is_client || is_build)) )
+    {
+        fprintf(stderr, "torirspack: --exact is for `client` and `build`, and reads no base: "
+                        "drop --base\n");
         return 2;
     }
     if( ((is_client || is_server) && !out_dir) || (is_build && (!client_out || !server_out)) ||
@@ -1111,6 +1174,14 @@ main(
 
         memset(&ctx, 0, sizeof(ctx));
         ctx.warn_limit = 20;
+        /* An exact build starts from an empty stand-in beside the staged client
+         * output, never from a base cache (cachepack pack --revconfig --exact). */
+        if( exact )
+        {
+            snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s.exact-empty",
+                     stages[client_stage].staged);
+            exact_empty_remove(ctx.rev_empty_base);
+        }
         ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
         if( !ok )
             print_error(&err);
@@ -1135,9 +1206,29 @@ main(
                                                &err);
             if( ok && session.carried.sources.keys[0] )
                 ok = copy_keys(session.carried.sources.keys, dir);
+            /* The exact finish rewrites every container and reference table, so
+             * the stamp's master CRC is read back from the bytes on disk after
+             * it: a pre-finish value could never match the cache served. */
+            if( ok && exact )
+            {
+                if( !cp_exact_tree_states(&ctx) )
+                {
+                    fprintf(stderr, "torirspack: --exact: the layout states no tables (no "
+                                    "<index>.groups beside %s)\n", path);
+                    ok = 0;
+                }
+                else if( !cp_exact_finish(&ctx, dir) )
+                {
+                    fprintf(stderr, "torirspack: the exact finish of the client output failed "
+                                    "(see above)\n");
+                    ok = 0;
+                }
+                else
+                    ok = disk_master_crc(dir, &master_crc);
+            }
             if( ok )
-                printf("torirspack: wrote the client output for %s: master index CRC %08x\n",
-                       stages[client_stage].target, master_crc);
+                printf("torirspack: wrote the client output for %s: master index CRC %08x%s\n",
+                       stages[client_stage].target, master_crc, exact ? " (exact)" : "");
             else if( err.message[0] )
                 print_error(&err);
             if( ok && is_build )
@@ -1175,6 +1266,8 @@ main(
         if( ok && (is_server || is_build) )
             ok = write_server(&session, &ctx, &stamp, stages[server_stage].staged);
         cp_rev_close(&ctx);
+        if( ctx.rev_empty_base[0] )
+            exact_empty_remove(ctx.rev_empty_base);
         if( ok )
         {
             char why[1024];

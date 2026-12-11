@@ -359,6 +359,10 @@ struct RSCache_Dat2ConfigNpc
  * dat2_config_loc.h, applied here for the same reason.
  */
 #define RSCACHE_CONFIG_NPC_DECODE_RS2_BUILD669 512
+/** Ours, not Jagex's (docs/PACK_REVCONFIG.md, "Wide ids on the client"):
+ * npc_osrs_v9 with the 106/118 multinpc's npc ids four bytes (-1 none). A
+ * pack revconfig's `[ids] wide = npc` selects it. */
+#define RSCACHE_CONFIG_NPC_DECODE_WIDE_NPC_IDS 2048
 
 /**
  * The era flags word for this cache: a name for the form its npc records are

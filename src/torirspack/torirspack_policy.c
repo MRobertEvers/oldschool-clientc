@@ -3,6 +3,8 @@
  */
 #include "torirspack_policy.h"
 
+#include "rscache_profile.h"
+
 #include <assert.h>
 #include <ctype.h>
 #include <stdarg.h>
@@ -85,7 +87,9 @@ TorirsPack_ClientLimit(
 {
     assert(wide);
     assert(type);
-    if( wide->all )
+    /* `all` is every type with a wide form (RSCACHE_WIDE_ALL); the rest keep
+     * their client field until they get one. */
+    if( wide->all && RSCache_WideTypeBit(type, strlen(type)) )
         return TORIRSPACK_SERVER_BASE - 1;
     for( int w = 0; w < wide->count; w++ )
         if( strcmp(wide->types[w], type) == 0 )
@@ -152,6 +156,12 @@ wide_word(
     if( !RSCache_PackRevTypeNamed(ctx->config, name) )
         return TorirsPack_ErrorAdd(ctx->errors, ctx->value->revconfig, ctx->value->line,
                                    "[ids] wide: %s is no config type of this layout", name);
+    /* Codecs, wire and client readers exist per type (docs/PACK_REVCONFIG.md,
+     * "Wide ids on the client"); a type without them cannot be wide. */
+    if( !RSCache_WideTypeBit(name, length) )
+        return TorirsPack_ErrorAdd(ctx->errors, ctx->value->revconfig, ctx->value->line,
+                                   "[ids] wide: %s has no wide form yet (wide types: loc npc obj)",
+                                   name);
     for( int w = 0; w < ctx->out->count; w++ )
         if( strcmp(ctx->out->types[w], name) == 0 )
             return 1;

@@ -167,6 +167,146 @@ static const WorldEntityInfoV7Write k_worldentity_info_osrs243_write = {
     .ext_count = 2,
 };
 
+/* osrs243.1 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_1_write = {
+    .revision = "osrs243.1",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.2 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_2_write = {
+    .revision = "osrs243.2",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.3 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_3_write = {
+    .revision = "osrs243.3",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.4 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_4_write = {
+    .revision = "osrs243.4",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.5 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_5_write = {
+    .revision = "osrs243.5",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.6 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_6_write = {
+    .revision = "osrs243.6",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
+/* osrs243.7 */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_7_write = {
+    .revision = "osrs243.7",
+    .spawn = {
+        { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
+        { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_ID, rsprot_p2_12 },
+        { RSPROT_WE_SPAWN_SIZE_PACKED, rsprot_p1_sub128 },
+        { RSPROT_WE_SPAWN_FINE, NULL },
+        { RSPROT_WE_SPAWN_EXT_PAYLOAD, NULL },
+    },
+    .spawn_count = 6,
+    .ext_flag = rsprot_p1,
+    .ext = {
+        { 0x1, RSPROT_WE_EXT_OPS, { rsprot_p1_sub128 } },
+        { 0x2, RSPROT_WE_EXT_SEQUENCE, { rsprot_p2_12_add128, rsprot_p1 } },
+    },
+    .ext_count = 2,
+};
+
 const WorldEntityInfoV7Write *
 worldentity_info_v7_write(RsprotRev rev)
 {
@@ -179,6 +319,13 @@ worldentity_info_v7_write(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return &k_worldentity_info_osrs241_write;
     case RSPROT_OSRS_ID(242): return &k_worldentity_info_osrs242_write;
     case RSPROT_OSRS_ID(243): return &k_worldentity_info_osrs243_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 1): return &k_worldentity_info_osrs243_1_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 2): return &k_worldentity_info_osrs243_2_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 3): return &k_worldentity_info_osrs243_3_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 4): return &k_worldentity_info_osrs243_4_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 5): return &k_worldentity_info_osrs243_5_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 6): return &k_worldentity_info_osrs243_6_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return &k_worldentity_info_osrs243_7_write;
     default: return NULL;
     }
 }

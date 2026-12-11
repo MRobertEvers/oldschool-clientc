@@ -71,12 +71,12 @@ What it states, and where each fact comes from:
                       `configs/all.<type>.compack` adds the ids its base
                       index does not hold, pinned, as a client table
                       (`tables/<lane>.<type>.compack`).
-  [name_hashes]       A group whose pack line carries `hashname("...")` or
+  name hashes         A group whose pack line carries `hashname("...")` or
                       `hashcode(N)` has a reference-table name hash that is
-                      not the hash of its name. The pack-file grammar has no
-                      place for it (a name has no spaces), so it is written
-                      to `<pack>.hashes` (`<group id> = <hash>`) and named
-                      here, a carried section cachepack reads.
+                      not the hash of its name; the field goes on the group's
+                      line in the revision's .pack, the grammar a tree's pack
+                      line has (3rd/rscache/src/rscache_packline.h). There
+                      is no `[name_hashes]` section: the loader refuses it.
 
   pure client         For a revconfig named for a Jagex revision (`osrs243`;
                       `--pure` / `--tree-client` override), the client half is
@@ -84,7 +84,10 @@ What it states, and where each fact comes from:
                       (docs/PACK_REVCONFIG.md, "A labelled revision matches its
                       cache exactly"). `[sources] client = pure` makes the
                       packers encode client records from `configs/all.<type>`
-                      alone and carry the gamevals from the base; and here every
+                      alone and pack index 24 from the cache's own gameval
+                      groups the tree states (gamevals/<rev>/<name>.bin, from
+                      tools/pack_pure_split.py; each stated name must be the
+                      tree's name for that id, its kind stripped); and here every
                       client table and pack file is held to the base cache's
                       inventory: a record id, a config group, an asset group or
                       a gameval group the base does not hold is not listed for
@@ -392,7 +395,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     redirects = pure_assets(pure_assets_file) if pure else {}
     candidates = []     # lane_candidates.txt lines
     files = {}          # relative path under out_dir -> text
-    hashes = {}         # index -> pack basename of its .hashes
     client_packs = {}   # index -> pack basename
     server_packs = {}
     stats = {"groups": 0, "types": 0, "tables": 0, "split_ledgers": 0,
@@ -418,7 +420,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     for index, f in sorted(index_packs.items()):
         path = os.path.join(pack_dir, f)
         lines = []
-        hash_lines = []
         if index == 2:
             server_lines = []
             for gid, value, n in read_id_table(path, "pack"):
@@ -478,26 +479,26 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                               % (pure_assets_file, index, gid, redirects[(index, gid)][0],
                                  name, f))
                 candidates.append("asset %d %d %s" % (index, gid, name))
-                if index in inventory.get("named", ()) and not attr:
-                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(name)))
-                name = "%s/%s" % (out_name, name)
-            lines.append("%d = %s" % (gid, name))
+                if index not in inventory.get("named", ()) and not attr:
+                    # An index the base cache stores no names for: the group
+                    # was named `<rev>/<name>` before file() existed, and its
+                    # hash is kept so the pure pair's bytes do not move. A
+                    # number, not hashname(): a hashname is also the spelling
+                    # scripts use, and theirs is the tree's name.
+                    attr = "hashcode(%d)" % dat2_name_hash("%s/%s" % (out_name, name))
+            # The fields after the name, as a tree's pack line has them
+            # (3rd/rscache/src/rscache_packline.h): the name hash the tree's
+            # line states, then, for a redirect, where its files are. The
+            # name stays the tree's: scripts and the name hash know it by that.
+            fields = ""
             if attr:
-                m = HASH_ATTR.match(attr)
-                if m.group(2) is not None:
-                    hash_lines.append("%d = %s" % (gid, m.group(2)))
-                else:
-                    text = re.sub(r'\\(["\\])', r"\1", m.group(3))
-                    hash_lines.append("%d = %d" % (gid, dat2_name_hash(text)))
+                fields += " " + HASH_ATTR.match(attr).group(1)
+                stats["hashes"] += 1
+            if (index, gid) in redirects:
+                fields += ' file("%s/%s")' % (out_name, name)
+            lines.append("%d = %s%s" % (gid, name, fields))
         files[f] = header % f + "\n".join(lines) + "\n"
         client_packs[index] = f
-        if hash_lines:
-            hname = os.path.splitext(f)[0] + ".hashes"
-            files[hname] = ("; Reference-table name hashes that are not the hash of the "
-                            "group's name\n; (pack/%s's hashcode()/hashname()). "
-                            "`<group id> = <hash>`.\n\n" % f) + "\n".join(hash_lines) + "\n"
-            hashes[index] = hname
-            stats["hashes"] += len(hash_lines)
 
     # ---- index 24: the gamevals ------------------------------------------
     # A revision's unpack has a gameval index only if its cache had one.
@@ -506,6 +507,16 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
         candidates += ["group 24 %d %s" % (g, n) for g, n in gv
                        if g not in inventory.get(24, {})]
         gv = [(g, n) for g, n in gv if g in inventory.get(24, {})]
+        # The cache's own gameval groups, stated in the pool by
+        # tools/pack_pure_split.py (gamevals/<rev>/<name>.bin): Jagex's names
+        # are the cache's statement, not the tree's to derive.
+        for g, n in gv:
+            if not os.path.isfile(os.path.join(content, "gamevals", out_name, n + ".bin")):
+                raise Gap("gamevals/%s/%s.bin: a pure layout packs the cache's gameval "
+                          "group %d from it; run tools/pack_pure_split.py --apply"
+                          % (out_name, n, g))
+        gameval_names_check(content, out_name, gv)
+        gv = [(g, "%s/%s" % (out_name, n)) for g, n in gv]
     if gv:
         files["24_gamevals.pack"] = (
             "; Generated by tools/pack_revconfig_init.py: the gameval index has no\n"
@@ -596,7 +607,8 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                   ("lanes = %s\n" % " ".join(included)) if included else "",
                   ("; The client half is the base revision's cache and nothing else:\n"
                    "; client records from configs/all.<type> alone, gamevals from the\n"
-                   "; base. What the tree adds is the server's (lane_candidates.txt).\n"
+                   "; cache's own groups stated in gamevals/<rev>/. What the tree adds is\n"
+                   "; the server's (lane_candidates.txt).\n"
                    "client = pure\n") if pure else
                   ("; The client half is the merged tree's: what the tree adds and changes\n"
                    "; is on the client too.\n"
@@ -613,9 +625,6 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                    "lane_candidates = lane_candidates.txt\n%s"
                    % ("assets = %s\n" % rel(os.path.abspath(pure_assets_file), out_dir)
                       if pure_assets_file else ""))
-    if hashes:
-        out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
-                   "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -834,6 +843,51 @@ def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidate
     return out_client, moved + server
 
 
+# The gameval groups whose names the tree also holds, as the name table of
+# the config type its ids are (the kind a var's tree name carries is stripped).
+# Sprites (12) and the nested dbtable (10) and interface (14) groups are not
+# checked: the cache's names there are a spelling the tree does not keep
+# (`icon_...,60`), or a structure, not a name per id.
+GAMEVAL_CHECKED = {3: ("varp", "varp_"), 4: ("varbit", "varbit_"), 15: ("varc", "varc_"),
+                   7: ("seq", ""), 8: ("spotanim", ""), 9: ("dbrow", "")}
+
+
+def gameval_names_check(content, out_name, gv):
+    """Every name a stated gameval group gives an id is the tree's name for
+    that id, its kind stripped; else a Gap naming both spellings. Needs no base
+    cache: the stated groups are files of the tree."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pack_cache_compare import container_body, split
+    from pack_client_records_compare import split_files
+    wrong = []
+    for g, n in gv:
+        if g not in GAMEVAL_CHECKED:
+            continue
+        ty, kind = GAMEVAL_CHECKED[g]
+        stem = os.path.join(content, "gamevals", out_name, n)
+        with open(stem + ".bin", "rb") as f:
+            stored = f.read()
+        ids = [i for i, _, _ in read_id_table(stem + ".memberpack", "memberpack")] \
+            if os.path.isfile(stem + ".memberpack") else [0]
+        stated = split_files(container_body(split(stored)[0]), ids)
+        table = os.path.join(content, "configs", "all.%s.compack" % ty)
+        tree = {i: nm.split(" //")[0].split("\t//")[0].strip()
+                for i, nm, _ in read_id_table(table, "compack")} \
+            if os.path.isfile(table) else {}
+        for i in sorted(stated):
+            name = stated[i].decode("latin-1")
+            mine = tree.get(i)
+            bare = mine[len(kind):] if mine is not None and kind and mine.startswith(kind) \
+                else mine
+            if bare != name:
+                wrong.append("%s %d: the cache names it `%s`, the tree `%s`"
+                             % (ty, i, name, mine))
+    if wrong:
+        raise Gap("%d gameval name(s) the tree spells differently from the cache it "
+                  "states (gamevals/%s/), first: %s" % (len(wrong), out_name,
+                                                         "; ".join(wrong[:5])))
+
+
 def gameval_groups(content):
     """[(group id, name)] of index 24."""
     out = {}
@@ -926,17 +980,12 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
 
     client_packs = {}
     server_packs = {}
-    hashes = {}
     for f in sorted(os.listdir(out_dir)):
         m = PACK_FILE.match(f)
         if m and int(m.group(1)) != 2 and int(m.group(1)) < SERVER_INDEX:
-            index = int(m.group(1))
-            client_packs[index] = f
-            # The cache's name hashes that are not the hash of a line's name:
-            # the unpack's <n>_<x>.hashes beside the pack file, named as it is.
-            hname = os.path.splitext(f)[0] + ".hashes"
-            if os.path.isfile(os.path.join(out_dir, hname)):
-                hashes[index] = hname
+            # The cache's name hashes are on the pack file's lines
+            # (`hashname("...")` / `hashcode(N)`, rscache_packline.h).
+            client_packs[int(m.group(1))] = f
 
     # Config groups: the revision's own member indexes, whole; the server
     # section of those records (world.ini [sources] configs) is the server's only.
@@ -1036,9 +1085,6 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
     if engine_ids:
         text += "; What the engine's built-in names mean in this world.\nids = %s\n" % engine_ids
     out.append(text)
-    if hashes:
-        out.append("[name_hashes]\n; index = group name hashes that are not the hash of "
-                   "the name\n" + "".join("%d = %s\n" % (i, hashes[i]) for i in sorted(hashes)))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +

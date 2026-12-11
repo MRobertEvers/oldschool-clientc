@@ -1,4 +1,5 @@
 #include "test_harness.h"
+#include "revconfig_load.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -261,5 +262,54 @@ test_load(void)
                             "the one item is the section after [logout]");
         TEST_ASSERT(count_kind(server_fields, RCFIELD_FRAME_CAP_FPS) == 1, "and keeps its key");
         revconfig_buffer_free(server_fields);
+    }
+
+    /* `key = value` is `key=value`: the reader keeps the spaces either side of
+     * the '=', and the loader trims them, so a spaced key is the key and its
+     * value is the value -- never the unknown key "painter_draw_distance ". */
+    {
+        static char const spaced_ini[] = "[features]\n"
+                                         "painter_draw_distance = 40\n"
+                                         "\tera\t=\tosrs  \n";
+        struct RevConfigBuffer* spaced = revconfig_buffer_new(16);
+        int const before = RevConfigLoad_UnknownKeys();
+        int saw_distance = 0;
+        int saw_era = 0;
+
+        TEST_ASSERT(spaced != NULL, "alloc");
+        revconfig_load_fields_from_ini_bytes(
+            (const uint8_t*)spaced_ini, (uint32_t)(sizeof(spaced_ini) - 1), spaced);
+        for( uint32_t i = 0; i < spaced->field_count; i++ )
+        {
+            if( spaced->fields[i].kind == RCFIELD_FEATURES_PAINTER_DRAW_DISTANCE )
+                saw_distance = strcmp(spaced->fields[i].value, "40") == 0;
+            if( spaced->fields[i].kind == RCFIELD_FEATURES_ERA )
+                saw_era = strcmp(spaced->fields[i].value, "osrs") == 0;
+        }
+        TEST_ASSERT(saw_distance, "a spaced key reads as the key, its value trimmed");
+        TEST_ASSERT(saw_era, "tabs and trailing spaces around a value are trimmed too");
+        TEST_ASSERT(RevConfigLoad_UnknownKeys() == before, "and neither is an unknown key");
+        revconfig_buffer_free(spaced);
+    }
+
+    /* A key its section does not read is counted (and said, with its line),
+     * in a fixed-vocabulary section and in the generic dispatch alike. */
+    {
+        static char const unknown_ini[] = "[features]\n"
+                                          "paintr_draw_distance=40\n"
+                                          "[component:x]\n"
+                                          "type=cross\n"
+                                          "widht=3\n"
+                                          "[memory]\n"
+                                          "heap=1\n";
+        struct RevConfigBuffer* unknown = revconfig_buffer_new(16);
+        int const before = RevConfigLoad_UnknownKeys();
+
+        TEST_ASSERT(unknown != NULL, "alloc");
+        revconfig_load_fields_from_ini_bytes(
+            (const uint8_t*)unknown_ini, (uint32_t)(sizeof(unknown_ini) - 1), unknown);
+        TEST_ASSERT(RevConfigLoad_UnknownKeys() - before == 3,
+                    "a misspelt [features], [component] and [memory] key are each counted");
+        revconfig_buffer_free(unknown);
     }
 }

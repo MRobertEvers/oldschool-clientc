@@ -37,12 +37,26 @@ net_out_opcode(
  */
 
 /*
+ * An obj field of a client op: the id whole, or -1 ("not an item") for a
+ * negative one. Each revision's layout writes its own "not an item": the
+ * field is `IDN_<prim>` (RSPROT_ID_OR_NONE), which puts -1 on the wire as
+ * all-ones, 0xffff in two bytes; and a narrow layout aborts on an id that
+ * does not fit, where a revision with wide obj ids (osrs243.<set>,
+ * docs/PACK_REVCONFIG.md) carries it in four. So no caller says 0xffff.
+ */
+static int
+out_obj(int obj_id)
+{
+    return obj_id < 0 ? -1 : obj_id;
+}
+
+/*
  * IF_BUTTONX — the packet twenty-two canonical names collapse into.
  *
  * From revision ~237 OldSchool stopped giving each verb its own opcode:
  * OPHELD1..5, INV_BUTTON1..5 and IF_BUTTON1..10 are all
  * `p4 combinedId, p2 sub, p2 obj, p1 op`, and the op number is a FIELD. `obj`
- * is the discriminator the server reads back — 0xffff means "not an item", so
+ * is the discriminator the server reads back — "not an item" (out_obj), so
  * a plain widget click and an inventory verb differ by that alone.
  *
  * Returns -1 when this revision has no IF_BUTTONX row, which is what every
@@ -66,13 +80,14 @@ out_if_buttonx(
         return -1;
     a.combined_id = component_id;
     a.sub = sub & 0xffff;
-    a.obj = obj_id & 0xffff;
+    a.obj = out_obj(obj_id);
     a.op = op_num & 0xff;
     return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONX, &a);
 }
 
-/** The sentinel IF_BUTTONX's `obj` carries when the click is not on an item. */
-#define OUT_IF_BUTTONX_OBJ_NONE 0xffff
+/** IF_BUTTONX's `obj` when the click is not on an item: -1, which each
+ *  revision's layout writes as its own sentinel (out_obj). */
+#define OUT_IF_BUTTONX_OBJ_NONE (-1)
 
 /* Defined beside the other alt-order writers it needs; used by the use-on
  * builders above them. */
@@ -243,7 +258,7 @@ net_out_if_script_trigger(struct GameProtoRevTable const* rev,
     a.crc = crc;
     a.combined_id = component_id;
     a.sub = child & 0xffff;
-    a.obj = object_id & 0xffff;
+    a.obj = out_obj(object_id);
     a.copy = tail;
     a.copy_length = (int32_t)t.position;
     written = proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SCRIPT_TRIGGER, &a);
@@ -835,7 +850,7 @@ net_out_opheld_subop(
 
         a.combined_id = component_id;
         a.sub = slot & 0xffff;
-        a.obj = obj_id & 0xffff;
+        a.obj = out_obj(obj_id);
         a.op = OPHELD_IF_BUTTONX_OP[op_num - 1] & 0xff;
         a.subop = subop;
         return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_SUBOP, &a);
@@ -971,10 +986,10 @@ out_if_buttont(
         return -1;
     a.target_combined_id = target_com;
     a.target_sub = target_sub & 0xffff;
-    a.target_obj = target_obj & 0xffff;
+    a.target_obj = out_obj(target_obj);
     a.selected_combined_id = selected_com;
     a.selected_sub = selected_sub & 0xffff;
-    a.selected_obj = selected_obj & 0xffff;
+    a.selected_obj = out_obj(selected_obj);
     return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_IF_BUTTONT, &a);
 }
 
@@ -998,10 +1013,10 @@ net_out_inv_buttond(
     struct ProtoOutArgs a = { 0 };
 
     a.selected_combined_id = src_com;
-    a.selected_obj = src_obj & 0xffff;
+    a.selected_obj = out_obj(src_obj);
     a.selected_sub = src_slot & 0xffff;
     a.target_combined_id = dst_com;
-    a.target_obj = dst_obj & 0xffff;
+    a.target_obj = out_obj(dst_obj);
     a.target_sub = dst_slot & 0xffff;
     a.combined_id = src_com;
     a.mode = mode;
@@ -1049,7 +1064,7 @@ out_proto_t(
 {
     a->selected_combined_id = selected_com;
     a->selected_sub = selected_sub & 0xffff;
-    a->selected_obj = selected_obj & 0xffff;
+    a->selected_obj = out_obj(selected_obj);
     return proto_encode(rev, random_out, buf, cap, out_name, a);
 }
 
@@ -1087,7 +1102,7 @@ net_out_oploct(
     a.z = abs_z;
     a.id = loc_id;
     return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPLOCT, &a, spell_component_id,
-                       0xffff, 0xffff);
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1208,7 +1223,7 @@ net_out_opnpct(
 
     a.index = npc_slot;
     return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPNPCT, &a, spell_component_id,
-                       0xffff, 0xffff);
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1266,7 +1281,7 @@ net_out_opobjt(
     a.z = abs_z;
     a.id = obj_id;
     return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPOBJT, &a, spell_component_id,
-                       0xffff, 0xffff);
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int
@@ -1327,7 +1342,7 @@ net_out_opplayert(
 
     a.index = player_slot;
     return out_proto_t(rev, random_out, buf, cap, PKTOUT_NAME_OPPLAYERT, &a, spell_component_id,
-                       0xffff, 0xffff);
+                       0xffff, OUT_IF_BUTTONX_OBJ_NONE);
 }
 
 int

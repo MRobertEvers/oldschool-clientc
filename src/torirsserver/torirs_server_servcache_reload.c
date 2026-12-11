@@ -448,6 +448,28 @@ reload_prepare(
                dir, running->client_dir);
         return 0;
     }
+    {
+        struct RSCache running_profile = ToriRSServer_CacheProfile();
+        uint32_t const running_wide = RSCache_ProfileWide(&running_profile);
+        uint32_t wide = 0;
+
+        if( !ToriRSServer_ServCacheWide(cache, "RELOAD REFUSED", &wide) )
+        {
+            refuse(result, "the server cache %s's wide-id set does not read (see the server log)",
+                   dir);
+            return 0;
+        }
+        /* Every client's codecs and the wire follow the set: a change is a
+         * new world, not a reload. */
+        if( wide != running_wide )
+        {
+            refuse(result,
+                   "the server cache %s was built with another [ids] wide set than the running "
+                   "world's: restart",
+                   dir);
+            return 0;
+        }
+    }
     if( !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
     {
         refuse(result,

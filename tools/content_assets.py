@@ -276,10 +276,6 @@ def plan(scratch, content, rev, identifiers):
         index = pool_index[kind]
         reused = written = 0
         new_lines = []
-        # The cache's name hash of each group whose line's name does not hash
-        # to it: `<stem>.hashes` beside the pack file (`<group> = <hash>`),
-        # which the pack revconfig names ([name_hashes]).
-        hashes = []
         for i, e in entries:
             if not e:
                 new_lines.append(lines[i])
@@ -298,6 +294,10 @@ def plan(scratch, content, rev, identifiers):
                 for s in suf:
                     out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
                 written += 1
+            # The cache's name hash, when the line's name does not hash to it,
+            # is on the line before file(): `hashname("...")` or `hashcode(N)`
+            # (3rd/rscache/src/rscache_packline.h).
+            field = ""
             if int(gid) in table and "hashname(" not in rest and "hashcode(" not in rest:
                 known = [tree_pack[int(gid)]] if int(gid) in tree_pack else []
                 field, own_name = hash_field(name, where, table[int(gid)], known)
@@ -306,17 +306,10 @@ def plan(scratch, content, rev, identifiers):
                     name = own_name
                 elif own_name and own_name != name:
                     field = ' hashname("%s")' % own_name
-                if field:
-                    hashes.append("%s = %d" % (gid, table[int(gid)]))
-            new_lines.append("%s=%s%s file(\"%s\")" % (gid, name, rest, where))
+            new_lines.append("%s=%s%s%s file(\"%s\")" % (gid, name, field, rest, where))
         # The folder the `file("...")` paths are in: every reader of the line.
         new_lines.insert(0, "// files: %s/" % kind)
         out["pack/%s/%s" % (rev, pack_name)] = ("\n".join(new_lines) + "\n").encode()
-        if hashes:
-            out["pack/%s/%s.hashes" % (rev, pack_name[:-len(".pack")])] = (
-                "; Reference-table name hashes that are not the hash of the group's name\n"
-                "; (the cache's own; pack/%s/%s). `<group id> = <hash>`.\n\n" % (rev, pack_name)
-                + "\n".join(hashes) + "\n").encode()
         report.append("  %-22s %-11s %6d group(s): %6d already in %s/, %6d new in %s/%s/"
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev))
     # The unpack's records, and its statements about them (configs/<rev>/

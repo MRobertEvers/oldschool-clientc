@@ -100,6 +100,8 @@ void packet_update_inv_full_v24_out(RsprotExec *x, MsgUpdateInvFull *m);
 void packet_update_inv_full_v25_out(RsprotExec *x, MsgUpdateInvFull *m);
 /* v26 -- revs osrs1. */
 void packet_update_inv_full_v26_out(RsprotExec *x, MsgUpdateInvFull *m);
+/* v27 -- revs osrs243.4-243.7. */
+void packet_update_inv_full_v27_out(RsprotExec *x, MsgUpdateInvFull *m);
 
 /* Per-revision entry points: what revision R calls is packet_update_inv_full_<R>_out. */
 #define packet_update_inv_full_osrs1_out packet_update_inv_full_v26_out
@@ -126,6 +128,13 @@ void packet_update_inv_full_v26_out(RsprotExec *x, MsgUpdateInvFull *m);
 #define packet_update_inv_full_osrs241_out packet_update_inv_full_v21_out
 #define packet_update_inv_full_osrs242_out packet_update_inv_full_v22_out
 #define packet_update_inv_full_osrs243_out packet_update_inv_full_v23_out
+#define packet_update_inv_full_osrs243_1_out packet_update_inv_full_v23_out
+#define packet_update_inv_full_osrs243_2_out packet_update_inv_full_v23_out
+#define packet_update_inv_full_osrs243_3_out packet_update_inv_full_v23_out
+#define packet_update_inv_full_osrs243_4_out packet_update_inv_full_v27_out
+#define packet_update_inv_full_osrs243_5_out packet_update_inv_full_v27_out
+#define packet_update_inv_full_osrs243_6_out packet_update_inv_full_v27_out
+#define packet_update_inv_full_osrs243_7_out packet_update_inv_full_v27_out
 #define packet_update_inv_full_osrsm241_out packet_update_inv_full_v24_out
 #define packet_update_inv_full_osrsm242_out packet_update_inv_full_v25_out
 

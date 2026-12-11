@@ -9,6 +9,7 @@
  * (net/rsprox_recording.h), with client packets interleaved so the reader has
  * to frame both directions to find the server's.
  */
+#include "net/login/login_osrs_block.h"
 #include "cmd/cmdbus.h"
 #include "net/net.h"
 #include "net/net_out.h"
@@ -345,6 +346,7 @@ test_replay_plays_a_recording(void)
     TEST_CHECK(rec.frames[2].tick == 1);
 
     ToriRS_Network_Init(&net, rev, TEST_RSA_E, TEST_RSA_N);
+    ToriRS_Network_SetPackRevconfig(&net, OSRS_LOGIN_PACK_NONE);
     CmdBus_Init(&bus);
     t = NetTransport_NewReplay(&rec, rev);
     TEST_CHECK(NetTransport_IsReplay(t));
@@ -583,6 +585,7 @@ run_reconnect(
 
     memset(out, 0, sizeof(*out));
     ToriRS_Network_Init(&net, rev, TEST_RSA_E, TEST_RSA_N);
+    ToriRS_Network_SetPackRevconfig(&net, OSRS_LOGIN_PACK_NONE);
     CmdBus_Init(&bus);
     t = NetTransport_NewReplay(rec, rev);
     NetTransport_ReplaySetUnlocked(t, 1);
@@ -804,6 +807,7 @@ test_replay_answers_prompts_where_the_recording_did(void)
     TEST_CHECK(rec.inputs[1].opcode == rev->packetout_code(PKTOUT_NAME_RESUME_P_OBJDIALOG));
 
     ToriRS_Network_Init(&net, rev, TEST_RSA_E, TEST_RSA_N);
+    ToriRS_Network_SetPackRevconfig(&net, OSRS_LOGIN_PACK_NONE);
     CmdBus_Init(&bus);
     t = NetTransport_NewReplay(&rec, rev);
     NetTransport_ReplaySetUnlocked(t, 1);

@@ -264,12 +264,17 @@ audit_records(
         }
         if( info->category != npc->category )
             category_wrong++;
+        /* The server keeps an op the stream spells "hidden" with its spelling
+         * (torirs_server_npcinfo.c: a fishing spot's op4/op5 is what a skilling
+         * loop resumes on), where the decoder's `actions` drops it as the
+         * client does: the op the server holds is `actions` else
+         * `hidden_actions`, and it must read back present and spelled alike. */
         for( int op = 0; op < 5; op++ )
         {
-            int want = npc->actions[op] != NULL;
-            int got = info->ops[op] != NULL;
+            const char* want = npc->actions[op] ? npc->actions[op] : npc->hidden_actions[op];
+            const char* got = info->ops[op];
 
-            if( want != got )
+            if( (want != NULL) != (got != NULL) || (want && strcmp(want, got) != 0) )
                 ops_wrong++;
         }
 

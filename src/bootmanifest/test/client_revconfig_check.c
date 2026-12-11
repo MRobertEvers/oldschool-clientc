@@ -8,7 +8,9 @@
  * (BootManifest_LoadFile), which refuses the pre-phase-8 keys and file names
  * itself; each file it names (`client_revconfig=`, `client_revconfig_ui=`) must
  * open, and is then read as the client reads it (RevConfigProfile_LoadSources,
- * which aborts on a malformed `[pack]`). A profile (a file with a `[profile]`
+ * which aborts on a malformed `[pack]`), the manifest's own [revconfig:...]
+ * sections included; a key a section does not read fails the file
+ * (RevConfigLoad_UnknownKeys). A profile (a file with a `[profile]`
  * section) is checked through the manifest its `world=` names, plus any
  * `client_revconfig*` key in its `[override:ui:boot]`, resolved against that
  * manifest's directory as the launcher does. Prints one line per file and
@@ -16,6 +18,7 @@
  */
 #include "bootmanifest/bootmanifest.h"
 #include "revconfig/revconfig_profile.h"
+#include "revconfig/revconfig_load.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,10 +78,18 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
     if( (ui[0] && !file_exists(ui)) || (entry[0] && !file_exists(entry)) )
         return;
     RevConfigProfile_Init(&profile);
-    RevConfigProfile_LoadSources(&profile, ui[0] ? ui : NULL, entry[0] ? entry : NULL, NULL);
-    /* Required of every client revconfig (RevConfigProfile_RequireFeatures). */
-    if( entry[0] && profile.features.inv_component_mirror < 0 )
-        fail(label, "[features] inv_component_mirror= is not stated by", entry);
+    {
+        /* The manifest's own [revconfig:...] sections too, as the client reads
+         * them: a key no section knows is a fault in any of the three. */
+        int const unknown_before = RevConfigLoad_UnknownKeys();
+        RevConfigProfile_LoadSources(&profile, ui[0] ? ui : NULL, entry[0] ? entry : NULL, manifest);
+        if( RevConfigLoad_UnknownKeys() != unknown_before )
+            fail(label, "a revconfig source holds a key its section does not read (above):", manifest);
+    }
+    /* Required of every client revconfig, or of the manifest's own
+     * [revconfig:features] where it has none (RevConfigProfile_RequireFeatures). */
+    if( profile.features.inv_component_mirror < 0 )
+        fail(label, "[features] inv_component_mirror= is not stated for", manifest);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

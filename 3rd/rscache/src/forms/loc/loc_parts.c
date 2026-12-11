@@ -2099,9 +2099,9 @@ loc_read_multi(
     struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
     bool with_default,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24 */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 (wide) */)
 {
-    int none = id_kind == 2 ? 0xffffff : 65535;
+    int none = id_kind == 3 ? -1 : id_kind == 2 ? 0xffffff : 65535;
 
     loc->transform_varbit = g2_12(buffer);
     if( loc->transform_varbit == 65535 )
@@ -2114,7 +2114,10 @@ loc_read_multi(
     int var3 = -1;
     if( with_default )
     {
-        var3 = id_kind == 2 ? g3_123(buffer) : id_kind == 1 ? gsmart2or4null(buffer) : g2_12(buffer);
+        var3 = id_kind == 3   ? (int)g4_1234(buffer)
+               : id_kind == 2 ? g3_123(buffer)
+               : id_kind == 1 ? gsmart2or4null(buffer)
+                              : g2_12(buffer);
         if( var3 == none )
             var3 = -1;
     }
@@ -2127,7 +2130,10 @@ loc_read_multi(
 
     for( int i = 0; i <= count; i++ )
     {
-        int transform = id_kind == 2 ? g3_123(buffer) : id_kind == 1 ? gsmart2or4null(buffer) : g2_12(buffer);
+        int transform = id_kind == 3   ? (int)g4_1234(buffer)
+                        : id_kind == 2 ? g3_123(buffer)
+                        : id_kind == 1 ? gsmart2or4null(buffer)
+                                       : g2_12(buffer);
         if( transform == none )
             transform = -1;
         loc->transforms[i] = transform;
@@ -2168,6 +2174,18 @@ loc_multi_big_get(
     return true;
 }
 
+/* Wide loc ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): 97 / 98
+ * with four-byte loc ids, -1 none. */
+static bool
+loc_multi32_get(
+    void* record,
+    struct RSCache_Buffer* buffer,
+    struct RSCache_OpState* state)
+{
+    loc_read_multi(LOC_DEF(record), buffer, state->code == 98, 3);
+    return true;
+}
+
 /* 242+: 97 (no default) / 98 (default), u24 ids. */
 static bool
 loc_multi24_get(
@@ -2183,7 +2201,7 @@ static void
 loc_write_multi(
     const struct RSCache_Dat2ConfigLoc* loc,
     struct RSCache_Buffer* buffer,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24 */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */)
 {
     bool multi_default = LOCP_HAS(loc, MULTI_DEFAULT);
     if( !LOCP_HAS(loc, MULTI) && !multi_default )
@@ -2194,8 +2212,9 @@ loc_write_multi(
     int trailing = loc->transforms[loc->transform_count - 1];
     int listed = loc->transform_count - 1;
     bool multi24 = id_kind == 2;
+    bool multi32 = id_kind == 3;
 
-    if( multi24 )
+    if( multi24 || multi32 )
         p1(buffer, multi_default ? 98 : 97);
     else
         p1(buffer, multi_default ? 92 : 77);
@@ -2203,7 +2222,9 @@ loc_write_multi(
     p2_12(buffer, loc->transform_varp == -1 ? 65535 : loc->transform_varp);
     if( multi_default )
     {
-        if( multi24 )
+        if( multi32 )
+            p4_1234(buffer, trailing);
+        else if( multi24 )
             p3_123(buffer, trailing == -1 ? 0xffffff : trailing);
         else
             loc_write_short_id(buffer, id_kind == 1, trailing == -1 ? 65535 : trailing);
@@ -2211,7 +2232,9 @@ loc_write_multi(
     p1(buffer, listed - 1);
     for( int i = 0; i < listed; i++ )
     {
-        if( multi24 )
+        if( multi32 )
+            p4_1234(buffer, loc->transforms[i]);
+        else if( multi24 )
             p3_123(buffer, loc->transforms[i] == -1 ? 0xffffff : loc->transforms[i]);
         else
             loc_write_short_id(
@@ -2229,7 +2252,7 @@ loc_write_multi(
 static bool
 loc_multi_fits(
     const struct RSCache_Dat2ConfigLoc* loc,
-    int id_kind /* 0 u16, 1 big-smart, 2 u24 */)
+    int id_kind /* 0 u16, 1 big-smart, 2 u24, 3 i32 */)
 {
     bool multi = LOCP_HAS(loc, MULTI);
     bool multi_default = LOCP_HAS(loc, MULTI_DEFAULT);
@@ -2290,6 +2313,15 @@ loc_multi24_fits(
     return loc_multi_fits(loc, 2);
 }
 
+static bool
+loc_multi32_fits(
+    const struct RSCache_Dat2ConfigLoc* loc,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    return loc_multi_fits(loc, 3);
+}
+
 static void
 loc_multi_u16_put(
     const void* record,
@@ -2318,6 +2350,16 @@ loc_multi24_put(
 {
     (void)row;
     loc_write_multi(LOC_CDEF(record), buffer, 2);
+}
+
+static void
+loc_multi32_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    loc_write_multi(LOC_CDEF(record), buffer, 3);
 }
 
 /* ---- ambient sound ------------------------------------------------------- */
@@ -2900,7 +2942,7 @@ loc_params_get(
     (void)state;
     struct RSCache_Dat2ConfigLoc* loc = LOC_DEF(record);
     loc_params_free(&loc->params);
-    RSCache_BufferGparams(buffer, &loc->params);
+    RSCache_BufferGparams(buffer, &loc->params, RSCACHE_PARAM_KEY_U24);
     if( loc->params.keys )
         return true;
     LOCP_UNSTATE(loc, PARAMS);
@@ -2914,7 +2956,7 @@ loc_params_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    pparams(buffer, &LOC_CDEF(record)->params);
+    pparams(buffer, &LOC_CDEF(record)->params, RSCACHE_PARAM_KEY_U24);
 }
 
 /* A count byte, 3-byte keys, and kinds the reader tells apart; a decoded
@@ -3012,6 +3054,8 @@ static const struct
     { loc_multi_big_put, loc_multi_big_fits,
       { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
     { loc_multi24_put, loc_multi24_fits,
+      { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
+    { loc_multi32_put, loc_multi32_fits,
       { RSCACHE_LOC_FIELD_MULTI, RSCACHE_LOC_FIELD_MULTI_DEFAULT, -1 } },
     { loc_entity_ops_put, loc_entity_ops_fits,
       { RSCACHE_LOC_FIELD_SUB_OPS, RSCACHE_LOC_FIELD_COND_OPS, RSCACHE_LOC_FIELD_COND_SUB_OPS } },

@@ -14,16 +14,16 @@
  * which is what the server's own hand-kept 241/242 tables were.
  *
  * Bodies that did not change between 239 and 242 (the dialogs, the social
- * names, CLIENT_CHEAT, the two chat messages, IF_BUTTONX/IF_SUBOP) are taken
- * from the raw payload by `wire_in_body`, the same at every revision.
+ * names, CLIENT_CHEAT, the two chat messages) are taken from the raw payload
+ * by `wire_in_body`, the same at every revision. IF_BUTTONX, IF_SUBOP and
+ * RESUME_P_OBJDIALOG carry an obj, so `wire_in_body` decodes their classic
+ * layout and writes the canonical body below.
  *
  * Every writer appends to `w`; the translator finishes with `wire_in_done`.
  */
 
 #include "rsprot_buf.h"
 #include "rsprot_exec.h"
-
-#include "rsprot_buf.h"
 
 #include <stdint.h>
 
@@ -63,9 +63,50 @@ wire_in_done(struct RsprotBuf const* w, int name, int* out_len);
 void
 wire_in_index(struct RsprotBuf* w, int index);
 
-/** OPLOC<n>, OPOBJ<n>: `p2 x, p2 z, p2 id`. */
+/*
+ * The canonical bodies' content ids are four bytes, whatever width the
+ * revision's wire gives them: a revision's translate (its codec, or the
+ * classic layouts below) writes the id it read, and the world handler reads
+ * four bytes. A revision with wide ids (osrs243_<set>, docs/PACK_REVCONFIG.md)
+ * then needs no form of its own here.
+ */
+
+/** OPLOC<n>, OPOBJ<n>: `p2 x, p2 z, p4 id`. */
 void
 wire_in_tile(struct RsprotBuf* w, int x, int z, int id);
+
+/** OPHELD<n>: `p4 obj, p2 slot, p4 com`. */
+void
+wire_in_held(struct RsprotBuf* w, int obj, int slot, int com);
+
+/** OPHELDU: the clicked item's `wire_in_held`, then the carried one's. */
+void
+wire_in_held_on_held(
+    struct RsprotBuf* w,
+    int obj,
+    int slot,
+    int com,
+    int use_obj,
+    int use_slot,
+    int use_com);
+
+/**
+ * The use-on tail OPNPCU / OPPLAYERU / OPLOCU / OPOBJU end with, after their
+ * index or tile: `p4 use_obj, p2 use_slot, p2 use_com` (the component's low
+ * half; `useon_tail` checks the slot, not the component).
+ */
+void
+wire_in_useon(struct RsprotBuf* w, int use_obj, int use_slot, int use_com);
+
+struct WireIfButton;
+
+/** IF_BUTTONX / IF_SUBOP: `p4 component, p2 sub, p4 obj, p1 op[, p1 subop]`. */
+void
+wire_in_if_button(struct RsprotBuf* w, const struct WireIfButton* button, int has_subop);
+
+/** RESUME_P_OBJDIALOG: `p4 obj`. */
+void
+wire_in_resume_object(struct RsprotBuf* w, int obj);
 
 /**
  * The T ("targeted") form of an op on an npc or player: the index, then either
@@ -135,7 +176,7 @@ wire_in_set_heading(struct RsprotBuf* w, int heading);
 
 /**
  * IF_SCRIPT_TRIGGER, in the body the interface router decodes
- * (wire_if_script_trigger_decode): its twelve-byte header, then the typed
+ * (wire_if_script_trigger_decode): its fourteen-byte header (a four-byte obj), then the typed
  * arguments copied whole. Returns 0 when the result does not decode.
  */
 int

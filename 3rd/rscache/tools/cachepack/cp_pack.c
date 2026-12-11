@@ -2972,10 +2972,11 @@ pack_type(
 
         if( ctx->client_pure )
         {
-            /* Only a record the revision's cache holds; a rank-0 block the
-             * cache does not (or a `[default]` block) is the server's. */
-            if( record_is_defaults_block(rec) ||
-                record_in_base_cache(ctx, type_id, &routing, rec, &id) != 1 )
+            /* The export's records, and not its `[default]` block. Which ids the
+             * client holds is the layout's (its client tables; cp_revconfig.c
+             * refuses a written record the output does not list), not a base
+             * cache's: an exact build has none. */
+            if( record_is_defaults_block(rec) )
             {
                 pure_skipped++;
                 continue;
@@ -3033,8 +3034,8 @@ pack_type(
     free(buffer);
     cp_merge_free(&pure);
     if( pure_skipped )
-        printf("  %-11s   pure client: %d rank-0 record(s) the base cache does not hold left "
-               "to the server\n", type->name, pure_skipped);
+        printf("  %-11s   pure client: the export's [default] block left to the server\n",
+               type->name);
     /* The server half of every record, now that the client set is known. */
     if( server_dir && !pack_server_records(ctx, type_id, &merged, server_dir, stats, &routing,
                                            client_ids, client_id_count) )

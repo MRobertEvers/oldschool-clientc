@@ -76,6 +76,18 @@ int
 ToriRSServer_BootLoad(const struct ToriRSServerBootConfig* config);
 
 /**
+ * The wire this world speaks: `wire`, or for a server cache built with
+ * `[ids] wide` (the booted profile's, ToriRSServer_ResolveProfiles) the
+ * revision derived from it for that set (ToriRSServer_WireForWideIds:
+ * osrs243.<set>). NULL after a refusal on stderr when `wire` has no such
+ * revision, or is a derived wire whose set is not the cache's. Call after
+ * ToriRSServer_BootLoad.
+ */
+struct ToriRSServerWire;
+const struct ToriRSServerWire*
+ToriRSServer_BootWire(const struct ToriRSServerWire* wire);
+
+/**
  * Load every config record and the content tree's non-config data, from the
  * server pack (`ToriRSServer_ServPackDir(content_dir, cache_dir)`; `cache_dir`
  * may be NULL). The one load both the

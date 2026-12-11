@@ -2779,10 +2779,23 @@ cs2_seed_script_names(struct cp_cs2_state* state)
 
         char stem[1600];
         char path[1700];
-        cp_asset_path(state->ctx, asset, cp_asset_file(state->ctx, CP_ASSET_SCRIPT, id), stem,
-                      sizeof(stem));
+        /* The name callers use is read from the source at the script's NAME
+         * when there is one; a file("...") elsewhere is only where the packed
+         * bytes come from. A pure layout packs the cache's copy of a script
+         * the tree edited (file("osrs243/torirs_settings_get"), whose header
+         * says `[proc,script6716]`) while the tree's scripts call it by the
+         * tree's name (`~torirs_settings_get`). Without a source at the name,
+         * the file's header is the only one there is. */
+        cp_asset_path(state->ctx, asset, file, stem, sizeof(stem));
         snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
         FILE* source = fopen(path, "rb");
+        if( !source )
+        {
+            cp_asset_path(state->ctx, asset, cp_asset_file(state->ctx, CP_ASSET_SCRIPT, id),
+                          stem, sizeof(stem));
+            snprintf(path, sizeof(path), "%s.%s", stem, asset->codec->ext);
+            source = fopen(path, "rb");
+        }
         if( !source )
         {
             /* Bytecode-only (`.cs2b`): no header to read, but the pack names

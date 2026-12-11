@@ -45,6 +45,11 @@ typedef struct RsprotRev
 #define RSPROT_OSRS_ID(n) RSPROT_REV_ID(RSPROT_FAMILY_OSRS, (n), 0)
 #define RSPROT_RS_ID(n, minor) RSPROT_REV_ID(RSPROT_FAMILY_RS, (n), (minor))
 #define RSPROT_OSRSM_ID(n) RSPROT_REV_ID(RSPROT_FAMILY_OSRSM, (n), 0)
+/* The last revision derived from OSRS revision n (spec/tables, `base =`):
+ * osrs243.<minor> -- osrs243 with wide ids, the minor its wide set
+ * (docs/PACK_REVCONFIG.md, "Wide ids on the client"). A hand-written codec's
+ * range that ends at n ends here, so the derived revisions call it too. */
+#define RSPROT_OSRS_DERIVED_ID(n) RSPROT_REV_ID(RSPROT_FAMILY_OSRS, (n), 0xFF)
 
 static inline RsprotRev
 rsprot_osrs(int n)

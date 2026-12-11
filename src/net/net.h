@@ -162,6 +162,24 @@ struct ToriRS_Network
      */
     uint32_t archive_crc[TORIRS_NET_ARCHIVE_CRC_MAX];
     int archive_crc_count;
+    /**
+     * The pack revconfig this client's cache comes from: the stem of its
+     * client revconfig's `[pack] revconfig`, or OSRS_LOGIN_PACK_NONE for a
+     * cache no pack built. Stated by the app (ToriRS_Network_SetPackRevconfig)
+     * before a marked OSRS login, which asserts it was: the ToriRS login
+     * carries it with the revision's name, and the server refuses a login
+     * whose pair is not its own (docs/PACK_REVCONFIG.md, "The agreement": it
+     * holds for a JS5-filled cache too).
+     */
+    char pack_revconfig[64];
+    /**
+     * Log in as a stock client: the OSRS block's subVersion is not ours and
+     * the block carries no agreement, so it is byte for byte what a client
+     * that is not this tree's sends, and the server sends it no control
+     * frames. 0 (ours) unless ToriRS_Network_SetLoginStock said so: a test
+     * standing in for a stock client.
+     */
+    int login_stock;
 
     loginproto_seed_fn seed_fn;
     void* seed_user;
@@ -273,6 +291,17 @@ ToriRS_Network_SetArchiveCrcs(
     struct ToriRS_Network* net,
     uint32_t const* crc,
     int count);
+
+/** The pack revconfig name the next login states (see `pack_revconfig`):
+ *  1 .. OSRS_LOGIN_AGREEMENT_NAME_MAX - 1 bytes. */
+void
+ToriRS_Network_SetPackRevconfig(
+    struct ToriRS_Network* net,
+    char const* name);
+
+/** Log in as a stock client from now on (see `login_stock`). */
+void
+ToriRS_Network_SetLoginStock(struct ToriRS_Network* net);
 
 /** Deterministic client seed (tests / record-replay). */
 void

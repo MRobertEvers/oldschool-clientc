@@ -33,6 +33,16 @@ to the same names). `make -C src check-client-revconfig` loads every manifest in
 `manifests/` and every profile in `profiles/` and fails on a revconfig file that
 does not resolve.
 
+## Spelling: spaces, and keys a section does not read
+
+`key = value` and `key=value` are the same line: the loader trims spaces and
+tabs on both sides of the `=` (`revconfig_load.c`). A key the section it sits
+in does not read is a configuration fault, never a setting quietly left at its
+default: it is said with its file and line
+(`revconfig: <file>:<line>: [features] has no key 'paintr_draw_distance'`),
+the client refuses to boot after saying every one, and
+`make -C src check-client-revconfig` fails the manifest that reaches it.
+
 ## `[features] inv_component_mirror`: required, 0 or 1
 
 Every client revconfig states it (a manifest with no client revconfig states it

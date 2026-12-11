@@ -18,14 +18,14 @@ packet_opworldentityt_v1_in(RsprotExec *x, MsgOpWorldEntityT *m)
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_U1(x, m->control_key);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
 }
 
 /* v2 -- revs osrs234. */
 void
 packet_opworldentityt_v2_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U2_21(x, m->index);
@@ -36,7 +36,7 @@ packet_opworldentityt_v2_in(RsprotExec *x, MsgOpWorldEntityT *m)
 void
 packet_opworldentityt_v3_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
-    RSPROT_U2_21(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21, m->selected_obj);
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_COM_2143(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->index);
@@ -50,7 +50,7 @@ packet_opworldentityt_v4_in(RsprotExec *x, MsgOpWorldEntityT *m)
     RSPROT_U2_12(x, m->selected_sub);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_21_ADD128(x, m->index);
-    RSPROT_U2_12_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12_ADD128, m->selected_obj);
     RSPROT_U1_SUB128(x, m->control_key);
 }
 
@@ -59,7 +59,7 @@ void
 packet_opworldentityt_v5_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
     RSPROT_U2_21(x, m->index);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U1_NEG(x, m->control_key);
     RSPROT_COM_2143(x, m->selected_combined_id);
@@ -69,7 +69,7 @@ packet_opworldentityt_v5_in(RsprotExec *x, MsgOpWorldEntityT *m)
 void
 packet_opworldentityt_v6_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U2_12(x, m->index);
     RSPROT_COM_4321(x, m->selected_combined_id);
     RSPROT_U1_ADD128(x, m->control_key);
@@ -82,7 +82,7 @@ packet_opworldentityt_v7_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
     RSPROT_U2_12_ADD128(x, m->index);
     RSPROT_COM_3412(x, m->selected_combined_id);
-    RSPROT_U2_21_ADD128(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_21_ADD128, m->selected_obj);
     RSPROT_U2_21_ADD128(x, m->selected_sub);
     RSPROT_U1_NEG(x, m->control_key);
 }
@@ -93,7 +93,7 @@ packet_opworldentityt_v8_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_U2_12_ADD128(x, m->selected_sub);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U1_SUB128(x, m->control_key);
 }
@@ -102,7 +102,7 @@ packet_opworldentityt_v8_in(RsprotExec *x, MsgOpWorldEntityT *m)
 void
 packet_opworldentityt_v9_in(RsprotExec *x, MsgOpWorldEntityT *m)
 {
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
     RSPROT_U1(x, m->control_key);
     RSPROT_COM_1234(x, m->selected_combined_id);
     RSPROT_U2_12(x, m->index);
@@ -117,7 +117,7 @@ packet_opworldentityt_v10_in(RsprotExec *x, MsgOpWorldEntityT *m)
     RSPROT_U2_21(x, m->selected_sub);
     RSPROT_U2_21_ADD128(x, m->index);
     RSPROT_COM_4321(x, m->selected_combined_id);
-    RSPROT_U2_12(x, m->selected_obj);
+    RSPROT_ID_OR_NONE(x, U2_12, m->selected_obj);
 }
 
 /*

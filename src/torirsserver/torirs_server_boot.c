@@ -20,6 +20,7 @@
 #include "features/features.h"
 
 #include "rscache_profile.h"
+#include "rscache_rev.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -313,6 +314,34 @@ boot_load_server_cache(
              !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, server_cache_dir,
                                                 "REFUSING TO BOOT") ||
              !ToriRSServer_ServCacheLanesCheck(cache, "REFUSING TO BOOT");
+    /* The wide set the pack revconfig stated, as its stamp records it: every
+     * profile and wire field reads it from here on (docs/PACK_REVCONFIG.md,
+     * "Wide ids on the client"). */
+    if( !failed )
+    {
+        uint32_t wide = 0;
+
+        failed = !ToriRSServer_ServCacheWide(cache, "REFUSING TO BOOT", &wide);
+        if( !failed )
+        {
+            /* The set picks the revision: osrs243_<set>, by name. The stamp
+             * check refused a set the revision has no wide forms for. */
+            struct RSCache base = ToriRSServer_CacheProfile();
+            const struct RSCache_Rev* derived = RSCache_RevDerived(RSCache_ProfileRev(&base), wide);
+
+            assert(derived);
+            ToriRSServer_SetCacheRevisionName(derived->name);
+            if( wide )
+            {
+                char names[64];
+
+                RSCache_WideName(wide, names, sizeof(names));
+                fprintf(stderr, "torirsserver: wide ids: %s (the server cache's stamp; the "
+                                "codecs and the wire read these as 32 bits)\n",
+                        names);
+            }
+        }
+    }
     if( !failed )
     {
         int stale = ToriRSServer_ServCacheInputsCheck(cache, content_dir);
@@ -608,4 +637,40 @@ ToriRSServer_BootFree(void)
     /* The vessel configs are the cache's, freed with it
      * (ToriRSServer_CacheClose). */
     ToriRSServer_ContentFree();
+}
+
+const struct ToriRSServerWire*
+ToriRSServer_BootWire(const struct ToriRSServerWire* wire)
+{
+    struct RSCache profile = ToriRSServer_CacheProfile();
+    uint32_t const wide = RSCache_ProfileWide(&profile);
+    const struct ToriRSServerWire* derived;
+    char names[64];
+    char wire_names[64];
+
+    assert(wire);
+    RSCache_WideName(wide, names, sizeof(names));
+    /* The wire named (`--rev`, TORIRSSERVER_REV, a revconfig's wire=) is the
+     * cache's own, or the base its set derives from. */
+    if( wire->wide_ids == wide )
+        return wire;
+    if( wire->wide_ids )
+    {
+        /* A derived wire named outright: its set is not the cache's. */
+        RSCache_WideName(wire->wide_ids, wire_names, sizeof(wire_names));
+        fprintf(stderr,
+                "torirsserver: REFUSING TO BOOT: the %s wire carries [ids] wide = %s, and the "
+                "server cache was built with [ids] wide = %s (name the base wire, or a cache "
+                "built with that set)\n",
+                wire->name, wire_names, names);
+        return NULL;
+    }
+    derived = ToriRSServer_WireForWideIds(wire, wide);
+    if( derived )
+        return derived;
+    fprintf(stderr,
+            "torirsserver: REFUSING TO BOOT: the server cache was built with [ids] wide = %s, and "
+            "the %s wire has no revision with those ids wide (osrs243 has: osrs243.<set>)\n",
+            names, wire->name);
+    return NULL;
 }

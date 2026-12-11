@@ -1,0 +1,321 @@
+/*
+ * Wide ids (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the wide forms
+ * of loc, npc and obj, and the profile that selects them.
+ *
+ *   - RSCache_WideParse / WideName / ProfileWiden / ProfileWide;
+ *   - per type: a record holding ids above 65,535 decodes wide, encodes wide
+ *     to the same bytes, and the same record is refused by the narrow form;
+ *   - narrow unchanged: the plain osrs243 profile still names the Jagex forms
+ *     and a narrow record round-trips to its own bytes.
+ *
+ * Needs no cache on disk, so it never skips.
+ */
+
+#include "rscache_test.h"
+
+#include <rscache.h>
+#include <string.h>
+
+static struct RSCache
+plain243(void)
+{
+    struct RSCache p;
+    RSCACHE_CHECK(RSCache_ProfileByName("osrs243", &p));
+    return p;
+}
+
+static struct RSCache
+wide243(uint32_t mask)
+{
+    struct RSCache p = plain243();
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, mask));
+    return p;
+}
+
+static void
+test_profile(void)
+{
+    RSCACHE_TEST_GROUP("profile");
+    uint32_t mask = 99;
+    char bad[16];
+    char name[64];
+
+    RSCACHE_CHECK(RSCache_WideParse("loc npc", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC);
+    RSCACHE_CHECK(RSCache_WideParse("all", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_EQ(mask, RSCACHE_WIDE_ALL);
+    RSCACHE_CHECK(RSCache_WideParse("", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_EQ(mask, 0);
+    mask = 5;
+    RSCACHE_CHECK(!RSCache_WideParse("loc seq", &mask, bad, sizeof(bad)));
+    RSCACHE_CHECK_STR_EQ(bad, "seq");
+    RSCACHE_CHECK_EQ(mask, 5);
+    RSCache_WideName(RSCACHE_WIDE_OBJ | RSCACHE_WIDE_LOC, name, sizeof(name));
+    RSCACHE_CHECK_STR_EQ(name, "loc obj");
+    RSCache_WideName(0, name, sizeof(name));
+    RSCACHE_CHECK_STR_EQ(name, "");
+
+    struct RSCache p = plain243();
+    RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), 0);
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, 0));
+    RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_v4);
+
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_LOC | RSCACHE_WIDE_OBJ));
+    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_LOC | RSCACHE_WIDE_OBJ);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_wide_v1);
+    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_v9);
+    RSCACHE_CHECK(p.rev->obj.obj == &obj_osrs_wide_v1);
+    /* Identity unchanged: RSCache_ProfileRev accepts it. */
+    RSCACHE_CHECK(RSCache_ProfileRev(&p) == p.rev);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocFlags(&p) & RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS,
+                     RSCACHE_CONFIG_LOC_DECODE_WIDE_LOC_IDS);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjFlags(&p) & RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS,
+                     RSCACHE_CONFIG_OBJ_DECODE_WIDE_OBJ_IDS);
+    /* Re-widening starts from the plain table. */
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, RSCACHE_WIDE_NPC));
+    RSCACHE_CHECK_EQ(RSCache_ProfileWide(&p), RSCACHE_WIDE_NPC);
+    RSCACHE_CHECK(p.rev->loc.loc == &loc_osrs_v4);
+    RSCACHE_CHECK(p.rev->npc.npc == &npc_osrs_wide_v1);
+    RSCACHE_CHECK(RSCache_ProfileWiden(&p, 0));
+    RSCACHE_CHECK(p.rev == &RSCACHE_REV_OSRS243);
+
+    /* Only osrs243 has wide forms; Jagex tables are never widened. */
+    struct RSCache old;
+    RSCACHE_CHECK(RSCache_ProfileByName("osrs242", &old));
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&old, RSCACHE_WIDE_LOC));
+    RSCACHE_CHECK(old.rev == &RSCACHE_REV_OSRS242);
+    RSCACHE_CHECK(RSCache_ProfileWiden(&old, 0));
+    RSCACHE_CHECK(!RSCache_ProfileWiden(&p, 0x80));
+    for( int m = 0; m < 8; m++ )
+        RSCACHE_CHECK(RSCache_OpFormVerify(RSCACHE_REV_OSRS243_WIDE[m].loc.loc));
+}
+
+/* Big-endian helpers for hand-made records. */
+static int
+put2(uint8_t* b, int at, int v)
+{
+    b[at] = (uint8_t)(v >> 8);
+    b[at + 1] = (uint8_t)v;
+    return at + 2;
+}
+
+static int
+put4(uint8_t* b, int at, int v)
+{
+    b[at] = (uint8_t)((uint32_t)v >> 24);
+    b[at + 1] = (uint8_t)((uint32_t)v >> 16);
+    b[at + 2] = (uint8_t)((uint32_t)v >> 8);
+    b[at + 3] = (uint8_t)v;
+    return at + 4;
+}
+
+static void
+test_loc(void)
+{
+    RSCACHE_TEST_GROUP("loc");
+    struct RSCache wide = wide243(RSCACHE_WIDE_LOC);
+    struct RSCache narrow = plain243();
+    uint8_t in[64];
+    uint8_t out[256];
+    int n = 0;
+
+    /* 98: varbit 1, varp none, default 70000, two listed: 70001, 0x7000000. */
+    in[n++] = 98;
+    n = put2(in, n, 1);
+    n = put2(in, n, 0xFFFF);
+    n = put4(in, n, 70000);
+    in[n++] = 1;
+    n = put4(in, n, 70001);
+    n = put4(in, n, 0x7000000);
+    in[n++] = 0;
+
+    struct RSCache_Dat2ConfigLoc* loc = RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)in, n);
+    RSCACHE_CHECK(loc != NULL);
+    RSCACHE_CHECK_EQ(loc->transform_count, 3);
+    RSCACHE_CHECK_EQ(loc->transforms[0], 70001);
+    RSCACHE_CHECK_EQ(loc->transforms[1], 0x7000000);
+    RSCACHE_CHECK_EQ(loc->transforms[2], 70000);
+    RSCACHE_CHECK_EQ(loc->transform_varbit, 1);
+    RSCACHE_CHECK_EQ(loc->transform_varp, -1);
+
+    uint32_t w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+    RSCACHE_CHECK_EQ(w, n);
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    /* The narrow (Jagex 242+) form's three-byte ids cannot hold 0x7000000. */
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out)), 0);
+
+    /* A none in the list survives wide (-1 is 0xFFFFFFFF). */
+    loc->transforms[0] = -1;
+    w = RSCache_Dat2ConfigLocEncode(&wide, loc, out, sizeof(out));
+    struct RSCache_Dat2ConfigLoc* back = RSCache_Dat2ConfigLocNewDecodeProfile(&wide, (char*)out, (int)w);
+    RSCACHE_CHECK_EQ(back->transforms[0], -1);
+    RSCACHE_CHECK_EQ(back->transforms[1], 0x7000000);
+    RSCache_Dat2ConfigLocFree(back);
+    RSCache_Dat2ConfigLocFree(loc);
+
+    /* Narrow unchanged: Jagex's 98 with u24 ids round-trips under osrs243. */
+    n = 0;
+    in[n++] = 98;
+    n = put2(in, n, 1);
+    n = put2(in, n, 0xFFFF);
+    in[n++] = 0x01, in[n++] = 0x11, in[n++] = 0x70; /* 70000 */
+    in[n++] = 0;
+    in[n++] = 0xFF, in[n++] = 0xFF, in[n++] = 0xFF; /* none */
+    in[n++] = 0;
+    loc = RSCache_Dat2ConfigLocNewDecodeProfile(&narrow, (char*)in, n);
+    RSCACHE_CHECK_EQ(loc->transforms[0], -1);
+    RSCACHE_CHECK_EQ(loc->transforms[1], 70000);
+    w = RSCache_Dat2ConfigLocEncode(&narrow, loc, out, sizeof(out));
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    RSCache_Dat2ConfigLocFree(loc);
+}
+
+static void
+test_npc(void)
+{
+    RSCACHE_TEST_GROUP("npc");
+    struct RSCache wide = wide243(RSCACHE_WIDE_NPC);
+    struct RSCache narrow = plain243();
+    uint8_t in[64];
+    uint8_t out[512];
+    int n = 0;
+
+    /* 118: varbit 2, varp none, default 70000, two listed: 70001, none. */
+    in[n++] = 118;
+    n = put2(in, n, 2);
+    n = put2(in, n, 0xFFFF);
+    n = put4(in, n, 70000);
+    in[n++] = 1;
+    n = put4(in, n, 70001);
+    n = put4(in, n, -1);
+    in[n++] = 0;
+
+    struct RSCache_Dat2ConfigNpc* npc = RSCache_Dat2ConfigNpcNewDecodeProfile(&wide, (char*)in, n);
+    RSCACHE_CHECK(npc != NULL);
+    RSCACHE_CHECK_EQ(npc->configs_count, 3);
+    RSCACHE_CHECK_EQ(npc->configs[0], 70001);
+    RSCACHE_CHECK_EQ(npc->configs[1], -1);
+    RSCACHE_CHECK_EQ(npc->configs[2], 70000);
+    RSCACHE_CHECK_EQ(npc->varbit_id, 2);
+    uint32_t w = RSCache_Dat2ConfigNpcEncodeProfile(&wide, npc, out, sizeof(out));
+    RSCACHE_CHECK_EQ(w, n);
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out)), 0);
+    RSCache_Dat2ConfigNpcFree(npc);
+
+    /* Narrow unchanged. */
+    n = 0;
+    in[n++] = 106;
+    n = put2(in, n, 2);
+    n = put2(in, n, 0xFFFF);
+    in[n++] = 1;
+    n = put2(in, n, 7);
+    n = put2(in, n, 0xFFFF);
+    in[n++] = 0;
+    npc = RSCache_Dat2ConfigNpcNewDecodeProfile(&narrow, (char*)in, n);
+    RSCACHE_CHECK_EQ(npc->configs[0], 7);
+    RSCACHE_CHECK_EQ(npc->configs[1], -1);
+    w = RSCache_Dat2ConfigNpcEncodeProfile(&narrow, npc, out, sizeof(out));
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    RSCache_Dat2ConfigNpcFree(npc);
+}
+
+static void
+test_obj(void)
+{
+    RSCACHE_TEST_GROUP("obj");
+    struct RSCache wide = wide243(RSCACHE_WIDE_OBJ);
+    struct RSCache narrow = plain243();
+    uint8_t in[64];
+    uint8_t out[512];
+    int n = 0;
+
+    in[n++] = 97;
+    n = put4(in, n, 70000);
+    in[n++] = 98;
+    n = put4(in, n, 70001);
+    in[n++] = 100;
+    n = put4(in, n, 70002);
+    n = put2(in, n, 5);
+    in[n++] = 139;
+    n = put4(in, n, 70005);
+    in[n++] = 140;
+    n = put4(in, n, 70006);
+    in[n++] = 148;
+    n = put4(in, n, 70003);
+    in[n++] = 149;
+    n = put4(in, n, 70004);
+    in[n++] = 0;
+
+    struct RSCache_Dat2ConfigObj* obj = RSCache_Dat2ConfigObjNewDecodeProfile(&wide, (char*)in, n);
+    RSCACHE_CHECK(obj != NULL);
+    RSCACHE_CHECK_EQ(obj->noted_id, 70000);
+    RSCACHE_CHECK_EQ(obj->noted_template, 70001);
+    RSCACHE_CHECK_EQ(obj->count_obj[0], 70002);
+    RSCACHE_CHECK_EQ(obj->count_co[0], 5);
+    RSCACHE_CHECK_EQ(obj->placeholder_id, 70003);
+    RSCACHE_CHECK_EQ(obj->placeholder_template_id, 70004);
+    RSCACHE_CHECK_EQ(obj->bought_id, 70005);
+    RSCACHE_CHECK_EQ(obj->bought_template_id, 70006);
+    uint32_t w = RSCache_Dat2ConfigObjEncodeProfile(&wide, obj, out, sizeof(out));
+    RSCACHE_CHECK_EQ(w, n);
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    RSCACHE_CHECK_EQ(RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out)), 0);
+    RSCache_Dat2ConfigObjFree(obj);
+
+    /* Narrow unchanged. */
+    n = 0;
+    in[n++] = 97;
+    n = put2(in, n, 1000);
+    in[n++] = 100;
+    n = put2(in, n, 1001);
+    n = put2(in, n, 5);
+    in[n++] = 0;
+    obj = RSCache_Dat2ConfigObjNewDecodeProfile(&narrow, (char*)in, n);
+    RSCACHE_CHECK_EQ(obj->noted_id, 1000);
+    RSCACHE_CHECK_EQ(obj->count_obj[0], 1001);
+    w = RSCache_Dat2ConfigObjEncodeProfile(&narrow, obj, out, sizeof(out));
+    RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+    RSCache_Dat2ConfigObjFree(obj);
+}
+
+/* A wide set is a revision: osrs243_<set>, picked by name like any other. */
+static void
+test_derived_revisions(void)
+{
+    struct RSCache p;
+    char name[32];
+
+    printf("-- derived revisions\n");
+    for( uint32_t m = 1; m < 8; m++ )
+    {
+        snprintf(name, sizeof(name), "osrs243_%u", (unsigned)m);
+        RSCACHE_CHECK(RSCache_ProfileByName(name, &p));
+        RSCACHE_CHECK(RSCache_ProfileWide(&p) == m);
+        RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, m) == p.rev);
+        RSCACHE_CHECK(strcmp(p.rev->name, name) == 0);
+        /* The identity stays osrs243's: an identity finds the base. */
+        RSCACHE_CHECK(p.revision == 243);
+        RSCACHE_CHECK(RSCache_RevForIdentity(p.game, p.epoch, p.revision, p.quirks) ==
+                      &RSCACHE_REV_OSRS243);
+        /* A derived revision's base is osrs243. */
+        RSCACHE_CHECK(RSCache_RevDerived(p.rev, 0) == &RSCACHE_REV_OSRS243);
+    }
+    RSCACHE_CHECK(RSCache_RevDerived(&RSCACHE_REV_OSRS243, 0) == &RSCACHE_REV_OSRS243);
+    RSCACHE_CHECK(RSCache_RevDerived(RSCache_RevByName("osrs239"), RSCACHE_WIDE_LOC) == NULL);
+    RSCACHE_CHECK(!RSCache_ProfileByName("osrs243_8", &p));
+}
+
+int
+main(void)
+{
+    printf("wide id tests\n");
+    test_profile();
+    test_loc();
+    test_npc();
+    test_obj();
+    test_derived_revisions();
+    return rscache_test_report("wide_ids");
+}
