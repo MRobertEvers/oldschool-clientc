@@ -520,14 +520,20 @@ def stage_content(stage: Path, layout_scripts: bool = False) -> None:
         shutil.copy2(src, out / name)
         total += src.stat().st_size
 
-    # port/renames.compack: the names a cache upgrade changed, which a save's
-    # load follows before it calls a name unknown (docs/PACK_REVCONFIG.md,
-    # "Names, not ids, on disk"). Only that file of port/; none yet is no renames.
-    renames = CONTENT / "port" / "renames.compack"
-    if renames.is_file():
+    # port/: the two files a save's load reads (docs/PACK_REVCONFIG.md, "Names,
+    # not ids, on disk"); nothing else of port/ ships.
+    #   renames.compack      the names a cache upgrade changed, followed before a
+    #                        name is called unknown; none yet is no renames.
+    #   save_old_ids.compack what our own numeric ids meant before names: without
+    #                        it a pre-names save's [varps] 7501 = 1 is held, not
+    #                        loaded, and the player loses what it records.
+    for name in ("renames.compack", "save_old_ids.compack"):
+        src = CONTENT / "port" / name
+        if not src.is_file():
+            continue
         (out / "port").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(renames, out / "port" / renames.name)
-        total += renames.stat().st_size
+        shutil.copy2(src, out / "port" / name)
+        total += src.stat().st_size
     log(f"content: {total / 1e6:.0f} MB")
 
 
