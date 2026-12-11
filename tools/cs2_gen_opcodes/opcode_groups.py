@@ -158,12 +158,16 @@ def group_for_opcode(opcode: int) -> OpcodeGroup | None:
 # instructions; the generated CS2_OpcodeGroup enum lists them after the ranges.
 #   RS2_634 -- the RS2 634 client's commands that are not OldSchool's command at
 #              the same wire id (canonical.RS2_634_COMMANDS).
+#   OSRS1   -- the OldSchool launch client's (rev 1) commands that are not the
+#              later OldSchool command at the same wire id
+#              (canonical.OSRS1_COMMANDS).
 #   UNDEFINED -- UNDEFINED_WIRE_ID alone: what a wire id the script's dialect
 #              does not define becomes at load (canonical.UNDEFINED_WIRE_ID).
 #   JIT     -- the load-time jit's instructions (jit_instructions.py): no cache
 #              spells them and no dialect maps to them.
 CANONICAL_ONLY_GROUPS: tuple[tuple[str, str, str], ...] = (
     ("RS2_634", "rs2-634", "the RS2 634 client's commands that differ from OldSchool's"),
+    ("OSRS1", "osrs1", "the OldSchool launch client's (rev 1) commands that differ from later OldSchool's"),
     ("UNDEFINED", "undefined", "what a wire id the script's dialect does not define becomes at load"),
     ("JIT", "jit", "what only the loader writes into the array the loop runs: the end, the hand to a handler, the jit's proven and fused forms"),
 )

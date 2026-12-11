@@ -2404,6 +2404,63 @@ CS2VM2_Op_CC_SetSize(
     return CS2VM_EXECNO_OK;
 }
 
+/* The launch client's cc_setposition / cc_setsize (OldSchool rev 1) take
+ * only (x, y) / (width, height): the component has no position or size
+ * modes yet, so the request carries mode 0 (absolute). */
+int
+CS2VM2_Op_CC_SetPositionV1(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame,
+    int operand)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+
+    int x, y;
+    if( CS2VM2_TakeInt(vm, &took, &y) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &x) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_CC_SETPOSITION;
+    request.u.CC_SETPOSITION.component_id = CS2VM2_DotOrActiveComponentId(vm, operand);
+    request.u.CC_SETPOSITION.x = x;
+    request.u.CC_SETPOSITION.y = y;
+    request.u.CC_SETPOSITION.xmode = 0;
+    request.u.CC_SETPOSITION.ymode = 0;
+    return CS2VM2_Ask(vm, &request, took);
+}
+
+int
+CS2VM2_Op_CC_SetSizeV1(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame,
+    int operand)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+
+    int w, h;
+    if( CS2VM2_TakeInt(vm, &took, &h) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &w) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_CC_SETSIZE;
+    request.u.CC_SETSIZE.component_id = CS2VM2_DotOrActiveComponentId(vm, operand);
+    request.u.CC_SETSIZE.width = w;
+    request.u.CC_SETSIZE.height = h;
+    request.u.CC_SETSIZE.wmode = 0;
+    request.u.CC_SETSIZE.hmode = 0;
+    return CS2VM2_Ask(vm, &request, took);
+}
+
 int
 CS2VM2_Op_CC_SetGraphic(
     struct CS2VM2_Thread* vm,
@@ -2871,6 +2928,24 @@ CS2VM2_Op_SoundSong(
         fade_in_delay,
         fade_in_speed,
         took);
+}
+
+/* sound_song(id) of the launch client (OldSchool rev 1): no fade
+ * parameters; the request carries zero fades. */
+int
+CS2VM2_Op_SoundSongV1(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame,
+    int operand)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    int id = 0;
+
+    (void)frame;
+    (void)operand;
+    if( CS2VM2_TakeInt(vm, &took, &id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    return sound_request(vm, CS2VM_HOST_REQUEST_SOUND_SONG, id, 0, 0, 0, 0, 0, 0, 0, took);
 }
 
 int
@@ -4919,6 +4994,68 @@ CS2VM2_Op_IF_SetSize(
         return result;
 
     return CS2VM_EXECNO_OK;
+}
+
+/* if_setposition / if_setsize of the launch client (OldSchool rev 1):
+ * (x, y, component) / (width, height, component), no modes. */
+int
+CS2VM2_Op_IF_SetPositionV1(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame,
+    int operand)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+    (void)operand;
+
+    int component_id, x, y;
+    if( CS2VM2_TakeInt(vm, &took, &component_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &y) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &x) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_IF_SETPOSITION;
+    request.u.IF_SETPOSITION.component_id = component_id;
+    request.u.IF_SETPOSITION.x = x;
+    request.u.IF_SETPOSITION.y = y;
+    request.u.IF_SETPOSITION.xmode = 0;
+    request.u.IF_SETPOSITION.ymode = 0;
+    return CS2VM2_Ask(vm, &request, took);
+}
+
+int
+CS2VM2_Op_IF_SetSizeV1(
+    struct CS2VM2_Thread* vm,
+    struct CS2VM2_Frame* frame,
+    int operand)
+{
+    struct CS2VM2_Took took = CS2VM2_TOOK_NOTHING;
+    (void)frame;
+    assert(vm);
+    assert(frame);
+    (void)operand;
+
+    int component_id, w, h;
+    if( CS2VM2_TakeInt(vm, &took, &component_id) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &h) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+    if( CS2VM2_TakeInt(vm, &took, &w) != CS2VM_EXECNO_OK )
+        return CS2VM_EXECNO_ERROR;
+
+    struct CS2VM_HostRequest request;
+    request.kind = CS2VM_HOST_REQUEST_IF_SETSIZE;
+    request.u.IF_SETSIZE.component_id = component_id;
+    request.u.IF_SETSIZE.width = w;
+    request.u.IF_SETSIZE.height = h;
+    request.u.IF_SETSIZE.wmode = 0;
+    request.u.IF_SETSIZE.hmode = 0;
+    return CS2VM2_Ask(vm, &request, took);
 }
 
 int
@@ -12267,10 +12404,12 @@ CS2VM2_Op_Social(
         if( CS2VM2_TakeInt(vm, &took, &index) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         break;
-    case CS2_OP_FRIEND_GETNAME:
+    case CS2_OP_FRIEND_GETNAME_V1:
+    case CS2_OP_FRIEND_GETNAME_V2:
     case CS2_OP_FRIEND_GETWORLD:
     case CS2_OP_FRIEND_GETRANK:
-    case CS2_OP_IGNORE_GETNAME:
+    case CS2_OP_IGNORE_GETNAME_V1:
+    case CS2_OP_IGNORE_GETNAME_V2:
         if( CS2VM2_TakeInt(vm, &took, &index) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         break;
@@ -12291,23 +12430,28 @@ CS2VM2_Op_Social(
         return CS2VM_EXECNO_ERROR;
     }
 
-#define CS2VM_SOCIAL_CASE(request_name)                                                            \
-    case CS2_OP_##request_name:                                                                    \
+/* _AS: a versioned instruction asks its family's one request kind; the host
+ * tells the versions apart by `opcode`. */
+#define CS2VM_SOCIAL_CASE_AS(op_name, request_name)                                                \
+    case CS2_OP_##op_name:                                                                         \
         request.kind = CS2VM_HOST_REQUEST_##request_name;                                          \
         request.u.request_name.opcode = opcode;                                                    \
         request.u.request_name.index = index;                                                      \
         request.u.request_name.name = name;                                                        \
         break
+#define CS2VM_SOCIAL_CASE(request_name) CS2VM_SOCIAL_CASE_AS(request_name, request_name)
     switch( opcode )
     {
         CS2VM_SOCIAL_CASE(FRIEND_COUNT);
-        CS2VM_SOCIAL_CASE(FRIEND_GETNAME);
+        CS2VM_SOCIAL_CASE_AS(FRIEND_GETNAME_V1, FRIEND_GETNAME);
+        CS2VM_SOCIAL_CASE_AS(FRIEND_GETNAME_V2, FRIEND_GETNAME);
         CS2VM_SOCIAL_CASE(FRIEND_GETWORLD);
         CS2VM_SOCIAL_CASE(FRIEND_GETRANK);
         CS2VM_SOCIAL_CASE(FRIEND_ADD);
         CS2VM_SOCIAL_CASE(FRIEND_DEL);
         CS2VM_SOCIAL_CASE(IGNORE_COUNT);
-        CS2VM_SOCIAL_CASE(IGNORE_GETNAME);
+        CS2VM_SOCIAL_CASE_AS(IGNORE_GETNAME_V1, IGNORE_GETNAME);
+        CS2VM_SOCIAL_CASE_AS(IGNORE_GETNAME_V2, IGNORE_GETNAME);
         CS2VM_SOCIAL_CASE(IGNORE_ADD);
         CS2VM_SOCIAL_CASE(IGNORE_DEL);
         CS2VM_SOCIAL_CASE(FRIEND_TEST);
@@ -12333,6 +12477,7 @@ CS2VM2_Op_Social(
         return CS2VM_EXECNO_ERROR;
     }
 #undef CS2VM_SOCIAL_CASE
+#undef CS2VM_SOCIAL_CASE_AS
     return CS2VM2_Ask(vm, &request, took);
 }
 
@@ -12374,8 +12519,19 @@ CS2VM2_Op_Chat(
     case CS2_OP_CHAT_GETMESSAGEFILTER:
     case CS2_OP_CHAT_GETTIMESTAMPS:
     case CS2_OP_STAFFMODLEVEL:
+    /* The launch client counts every line ever added, of any type. */
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V1:
         break;
-    case CS2_OP_CHAT_GETHISTORYLENGTH:
+    /* The launch client's chat history is one list of the last 100 lines,
+     * newest first, read column by column with the line index. */
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTEXT:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTYPE:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYNAME:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYCHANNEL:
+        if( CS2VM2_TakeInt(vm, &took, &line) != CS2VM_EXECNO_OK )
+            return CS2VM_EXECNO_ERROR;
+        break;
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V2:
         if( CS2VM2_TakeInt(vm, &took, &type) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         break;
@@ -12428,7 +12584,14 @@ CS2VM2_Op_Chat(
         if( CS2VM2_TakeStr(vm, &took, &name) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         break;
-    case CS2_OP_CHAT_SENDPUBLIC:
+    case CS2_OP_CHAT_SENDPUBLIC_V1:
+        /* chat_sendpublic(mes) of the launch client: no colour/effect int --
+         * the client reads the colour and effect prefixes out of the text,
+         * and a "::" line is a cheat (Client.doCheat). */
+        if( CS2VM2_TakeStr(vm, &took, &text) != CS2VM_EXECNO_OK )
+            return CS2VM_EXECNO_ERROR;
+        break;
+    case CS2_OP_CHAT_SENDPUBLIC_V2:
         /*
          * chat_sendpublic(string mes, int colour_effect) — the decompiler's
          * prototype (cs2_command.gen.h arg pool: STRING then INT).
@@ -12458,8 +12621,8 @@ CS2VM2_Op_Chat(
         return CS2VM_EXECNO_ERROR;
     }
 
-#define CS2VM_CHAT_CASE(request_name)                                                              \
-    case CS2_OP_##request_name:                                                                    \
+#define CS2VM_CHAT_CASE_AS(op_name, request_name)                                                  \
+    case CS2_OP_##op_name:                                                                         \
         request.kind = CS2VM_HOST_REQUEST_##request_name;                                          \
         request.u.request_name.opcode = opcode;                                                    \
         request.u.request_name.public_mode = public_mode;                                          \
@@ -12473,6 +12636,7 @@ CS2VM2_Op_Chat(
         request.u.request_name.name = name;                                                        \
         request.u.request_name.text = text;                                                        \
         break
+#define CS2VM_CHAT_CASE(request_name) CS2VM_CHAT_CASE_AS(request_name, request_name)
     switch( opcode )
     {
         CS2VM_CHAT_CASE(MES);
@@ -12482,12 +12646,14 @@ CS2VM2_Op_Chat(
         CS2VM_CHAT_CASE(CHAT_GETHISTORY_BYTYPEANDLINE_PRE195);
         CS2VM_CHAT_CASE(CHAT_GETHISTORY_BYUID_PRE195);
         CS2VM_CHAT_CASE(CHAT_GETFILTER_PRIVATE);
-        CS2VM_CHAT_CASE(CHAT_SENDPUBLIC);
+        CS2VM_CHAT_CASE_AS(CHAT_SENDPUBLIC_V1, CHAT_SENDPUBLIC);
+        CS2VM_CHAT_CASE_AS(CHAT_SENDPUBLIC_V2, CHAT_SENDPUBLIC);
         CS2VM_CHAT_CASE(CHAT_SENDPRIVATE);
         CS2VM_CHAT_CASE(CHAT_SENDCLAN);
         CS2VM_CHAT_CASE(CHAT_PLAYERNAME);
         CS2VM_CHAT_CASE(CHAT_GETFILTER_TRADE);
-        CS2VM_CHAT_CASE(CHAT_GETHISTORYLENGTH);
+        CS2VM_CHAT_CASE_AS(CHAT_GETHISTORYLENGTH_V1, CHAT_GETHISTORYLENGTH);
+        CS2VM_CHAT_CASE_AS(CHAT_GETHISTORYLENGTH_V2, CHAT_GETHISTORYLENGTH);
         CS2VM_CHAT_CASE(CHAT_GETNEXTUID);
         CS2VM_CHAT_CASE(CHAT_GETPREVUID);
         CS2VM_CHAT_CASE(DOCHEAT);
@@ -12497,11 +12663,16 @@ CS2VM2_Op_Chat(
         CS2VM_CHAT_CASE(CHAT_GETTIMESTAMPS);
         CS2VM_CHAT_CASE(CHAT_GETHISTORY_BYTYPEANDLINE);
         CS2VM_CHAT_CASE(CHAT_GETHISTORY_BYUID);
+        CS2VM_CHAT_CASE(OSRS1_CHAT_GETHISTORYTEXT);
+        CS2VM_CHAT_CASE(OSRS1_CHAT_GETHISTORYTYPE);
+        CS2VM_CHAT_CASE(OSRS1_CHAT_GETHISTORYNAME);
+        CS2VM_CHAT_CASE(OSRS1_CHAT_GETHISTORYCHANNEL);
     default:
         assert(0 && "chat opcode missing exact request arm");
         return CS2VM_EXECNO_ERROR;
     }
 #undef CS2VM_CHAT_CASE
+#undef CS2VM_CHAT_CASE_AS
     return CS2VM2_Ask(vm, &request, took);
 }
 
@@ -13655,9 +13826,13 @@ CS2VM2_RunOp(
     /* === CS2 opcode group: component-layout (1000..1099 / 2000..2099) ===
      * component position, size and visibility setters.
      * rev-239 dispatch: Statics.method6889 -> method5842. */
-    case CS2_OP_CC_SETPOSITION:
+    case CS2_OP_CC_SETPOSITION_V1:
+        return CS2VM2_Op_CC_SetPositionV1(vm, frame, operand);
+    case CS2_OP_CC_SETPOSITION_V2:
         return CS2VM2_Op_CC_SetPosition(vm, frame, operand);
-    case CS2_OP_CC_SETSIZE:
+    case CS2_OP_CC_SETSIZE_V1:
+        return CS2VM2_Op_CC_SetSizeV1(vm, frame, operand);
+    case CS2_OP_CC_SETSIZE_V2:
         return CS2VM2_Op_CC_SetSize(vm, frame, operand);
     case CS2_OP_CC_SETNOCLICKTHROUGH:
         return CS2VM2_Op_CC_SetNoClickThrough(vm, frame, operand);
@@ -13665,9 +13840,13 @@ CS2VM2_RunOp(
         return CS2VM2_Op_CC_SetHide(vm, frame, operand);
     case CS2_OP_IF_SETHIDE:
         return CS2VM2_Op_IF_SetHide(vm, frame, operand);
-    case CS2_OP_IF_SETPOSITION:
+    case CS2_OP_IF_SETPOSITION_V1:
+        return CS2VM2_Op_IF_SetPositionV1(vm, frame, operand);
+    case CS2_OP_IF_SETPOSITION_V2:
         return CS2VM2_Op_IF_SetPosition(vm, frame, operand);
-    case CS2_OP_IF_SETSIZE:
+    case CS2_OP_IF_SETSIZE_V1:
+        return CS2VM2_Op_IF_SetSizeV1(vm, frame, operand);
+    case CS2_OP_IF_SETSIZE_V2:
         return CS2VM2_Op_IF_SetSize(vm, frame, operand);
     case CS2_OP_CC_SETNOSCROLLTHROUGH:
         return CS2VM2_Op_CC_WidgetInt(
@@ -14635,7 +14814,9 @@ CS2VM2_RunOp(
         return CS2VM2_Op_ClientRejects(vm, opcode);
     case CS2_OP_SOUND_SYNTH:
         return CS2VM2_Op_SoundSynth(vm, frame, operand);
-    case CS2_OP_SOUND_SONG:
+    case CS2_OP_SOUND_SONG_V1:
+        return CS2VM2_Op_SoundSongV1(vm, frame, operand);
+    case CS2_OP_SOUND_SONG_V2:
         return CS2VM2_Op_SoundSong(vm, frame, operand);
     case CS2_OP_SOUND_JINGLE:
         return CS2VM2_Op_SoundJingle(vm, frame, operand);
@@ -14880,7 +15061,8 @@ CS2VM2_RunOp(
      * empty state however full the store was.
      */
     case CS2_OP_FRIEND_COUNT:
-    case CS2_OP_FRIEND_GETNAME:
+    case CS2_OP_FRIEND_GETNAME_V1:
+    case CS2_OP_FRIEND_GETNAME_V2:
     case CS2_OP_FRIEND_GETWORLD:
     case CS2_OP_FRIEND_GETRANK:
     case CS2_OP_FRIEND_ADD:
@@ -14889,7 +15071,8 @@ CS2VM2_RunOp(
     case CS2_OP_IGNORE_ADD:
     case CS2_OP_IGNORE_DEL:
     case CS2_OP_IGNORE_COUNT:
-    case CS2_OP_IGNORE_GETNAME:
+    case CS2_OP_IGNORE_GETNAME_V1:
+    case CS2_OP_IGNORE_GETNAME_V2:
     case CS2_OP_IGNORE_TEST:
     /* Friend / ignore list sort chains: Statics.java:49348 method6641. */
     case CS2_OP_FRIENDLIST_SORT_RESET:
@@ -15204,7 +15387,8 @@ CS2VM2_RunOp(
     case CS2_OP_CHAT_GETFILTER_TRADE:
     case CS2_OP_CHAT_SETFILTER:
     case CS2_OP_CHAT_SENDPRIVATE:
-    case CS2_OP_CHAT_SENDPUBLIC:
+    case CS2_OP_CHAT_SENDPUBLIC_V1:
+    case CS2_OP_CHAT_SENDPUBLIC_V2:
     case CS2_OP_CHAT_PLAYERNAME:
     case CS2_OP_DOCHEAT:
     /* The history family, which is what the cache's chatbox is built out of:
@@ -15213,7 +15397,8 @@ CS2VM2_RunOp(
      * because a script's own message is a message like any other, and
      * STAFFMODLEVEL because the chatbox asks it before drawing the report
      * options on a line. */
-    case CS2_OP_CHAT_GETHISTORYLENGTH:
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V1:
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V2:
     case CS2_OP_CHAT_GETNEXTUID:
     case CS2_OP_CHAT_GETPREVUID:
     case CS2_OP_CHAT_GETHISTORY_BYUID_PRE195:
@@ -16076,6 +16261,19 @@ CS2VM2_RunOp(
     case CS2_OP_RS2_GETINT_C:
     case CS2_OP_RS2_GETINT_D:
         return CS2VM2_Op_StackMetaStub(vm, frame, opcode, operand);
+
+    /* === CS2 opcode group: osrs1 (no wire range) ===
+     * the OldSchool launch client's (rev 1) commands that differ from later
+     * OldSchool's. The OSRS_1 dialect maps the wire ids where the launch
+     * client spells a different command to these (canonical.py). Its chat
+     * history is one list of the last 100 lines, newest first, read a column
+     * at a time by line index (Client.chatText/chatType/chatUsername/
+     * chatScreenName). */
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTEXT:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTYPE:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYNAME:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYCHANNEL:
+        return CS2VM2_Op_Chat(vm, opcode);
 
     /* === CS2 opcode group: undefined (no wire range) ===
      * what a wire id the script's dialect does not define becomes at load. */

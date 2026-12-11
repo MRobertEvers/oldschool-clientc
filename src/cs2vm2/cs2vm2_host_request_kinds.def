@@ -1,5 +1,7 @@
 /*
- * Hosted CS2 opcodes, in strict cs2_opcode.h order.
+ * Hosted CS2 opcodes, in strict cs2_opcode.h order. An OSRS1_ command (the
+ * launch client's command at a wire id a later command reuses) is a row of its
+ * own, right after the later command's row at the same wire id.
  *
  * Every row supplies one exact opcode name, its canonical value, and that
  * opcode's direct public request fields. The public struct and union arm are
@@ -614,11 +616,15 @@ CS2VM_HOST_REQUEST_KIND(CHAT_GETFILTER_PUBLIC, 5000, (int opcode; int public_mod
 CS2VM_HOST_REQUEST_KIND(CHAT_SETFILTER, 5001, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_SENDABUSEREPORT, 5002, (struct CS2VM_HostSignatureArgs args;))
 CS2VM_HOST_REQUEST_KIND(CHAT_GETHISTORY_BYTYPEANDLINE_PRE195, 5003, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
+CS2VM_HOST_REQUEST_KIND(OSRS1_CHAT_GETHISTORYTEXT, 5003, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_GETHISTORY_BYUID_PRE195, 5004, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
+CS2VM_HOST_REQUEST_KIND(OSRS1_CHAT_GETHISTORYTYPE, 5004, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_GETFILTER_PRIVATE, 5005, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_SENDPUBLIC, 5008, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_SENDPRIVATE, 5009, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_SENDCLAN, 5010, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
+CS2VM_HOST_REQUEST_KIND(OSRS1_CHAT_GETHISTORYNAME, 5010, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
+CS2VM_HOST_REQUEST_KIND(OSRS1_CHAT_GETHISTORYCHANNEL, 5011, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_PLAYERNAME, 5015, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_GETFILTER_TRADE, 5016, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))
 CS2VM_HOST_REQUEST_KIND(CHAT_GETHISTORYLENGTH, 5017, (int opcode; int public_mode; int private_mode; int trade_mode; int type; int line; int uid; int timestamps; int colour_effect; struct CS2VM2_Str* name; struct CS2VM2_Str* text;))

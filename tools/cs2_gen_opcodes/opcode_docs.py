@@ -1979,6 +1979,81 @@ OPCODE_DOCS: dict[str, OpcodeDoc] = {
         str_in=("text",),
         notes="MOBILE_KEYBOARDSHOWSTRING (6522) from rev 243: V1 and one more int, pushed last (script 1838 passes a constant 0). Its meaning is not read yet; the host gets V1's request.",
     ),
+    # OldSchool rev 1 (the launch client, ScriptRunner.executeScript): the V1 of
+    # each family its stack shape differs from the later client's in.
+    "CC_SETPOSITION_V1": OpcodeDoc(
+        summary="Set position, absolute (no modes)",
+        operand="0 = active component, 1 = dot component",
+        int_in=("x", "y"),
+        notes="CC_SETPOSITION (1000) at rev 1: no layout modes, the two ints are the position. The host gets CC_SETPOSITION with both modes 0 (absolute from the top left), which is what rev 1 sets.",
+    ),
+    "CC_SETSIZE_V1": OpcodeDoc(
+        summary="Set size, absolute (no modes)",
+        operand="0 = active component, 1 = dot component",
+        int_in=("w", "h"),
+        notes="CC_SETSIZE (1001) at rev 1: no layout modes. The host gets CC_SETSIZE with both modes 0 (absolute).",
+    ),
+    "IF_SETPOSITION_V1": OpcodeDoc(
+        summary="Set position, absolute (no modes)",
+        int_in=("x", "y", "component"),
+        notes="IF_SETPOSITION (2000) at rev 1: no layout modes; component is top of int stack. The host gets IF_SETPOSITION with both modes 0.",
+    ),
+    "IF_SETSIZE_V1": OpcodeDoc(
+        summary="Set size, absolute (no modes)",
+        int_in=("width", "height", "component"),
+        notes="IF_SETSIZE (2001) at rev 1: no layout modes; component is top of int stack. The host gets IF_SETSIZE with both modes 0.",
+    ),
+    "SOUND_SONG_V1": OpcodeDoc(
+        summary="Play a song (no fades)",
+        int_in=("id",),
+        notes="SOUND_SONG (3201) at rev 1 (Client.playSongs): the song id alone, -1 stops the music. The host gets SOUND_SONG with every fade 0.",
+    ),
+    "FRIEND_GETNAME_V1": OpcodeDoc(
+        summary="Friend's name by index",
+        int_in=("index",),
+        str_out=("name",),
+        notes="FRIEND_GETNAME (3601) at rev 1: the name alone (no previous name), \"\" past the list or before the friend server is up.",
+    ),
+    "IGNORE_GETNAME_V1": OpcodeDoc(
+        summary="Ignored player's name by index",
+        int_in=("index",),
+        str_out=("name",),
+        notes="IGNORE_GETNAME (3622) at rev 1: the name alone (no previous name).",
+    ),
+    "CHAT_SENDPUBLIC_V1": OpcodeDoc(
+        summary="Say a line in public chat",
+        str_in=("mes",),
+        notes="CHAT_SENDPUBLIC (5008) at rev 1: the line alone. A line starting \"::\" is a cheat (sent without the \"::\"); otherwise the colour and effect prefixes (\"red:\", \"wave:\", ...) are read off it when the message is built, as rev 1 does. The host gets CHAT_SENDPUBLIC with chat type 0.",
+    ),
+    "CHAT_GETHISTORYLENGTH_V1": OpcodeDoc(
+        summary="Lines ever added to the chat history",
+        int_out=("count",),
+        notes="CHAT_GETHISTORYLENGTH (5017) at rev 1 (Client.chatHistoryLength): pops no type; counts every line added, not the lines held, so a script keeps it in a varc to see a new line arrive.",
+    ),
+    "OSRS1_CHAT_GETHISTORYTEXT": OpcodeDoc(
+        summary="Text of a chat history line",
+        int_in=("line",),
+        str_out=("text",),
+        notes="Rev 1's 5003 (Client.chatText[line]): line 0 is the newest of the last 100 lines of every type. \"\" past the end.",
+    ),
+    "OSRS1_CHAT_GETHISTORYTYPE": OpcodeDoc(
+        summary="Type of a chat history line",
+        int_in=("line",),
+        int_out=("type",),
+        notes="Rev 1's 5004 (Client.chatType[line]): -1 past the end.",
+    ),
+    "OSRS1_CHAT_GETHISTORYNAME": OpcodeDoc(
+        summary="Sender of a chat history line",
+        int_in=("line",),
+        str_out=("name",),
+        notes="Rev 1's 5010 (Client.chatUsername[line]): the name as printed, a staff crown's <img=n> included; \"\" for a system line or past the end.",
+    ),
+    "OSRS1_CHAT_GETHISTORYCHANNEL": OpcodeDoc(
+        summary="Channel of a chat history line",
+        int_in=("line",),
+        str_out=("channel",),
+        notes="Rev 1's 5011 (Client.chatScreenName[line]): the clan channel's name for a clan line (type 9), \"\" otherwise or past the end.",
+    ),
     "CC_CREATE_V1": OpcodeDoc(
         summary="Create dynamic child component, three arguments",
         operand="0 = active component, 1 = dot component",

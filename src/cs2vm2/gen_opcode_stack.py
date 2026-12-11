@@ -751,7 +751,7 @@ def parse_opcode_h(instructions) -> tuple[
         catalogue_version = ins.version_of is not None and (
             canonical.VERSIONED[ins.wire][canonical.OSRS_VERSIONS[ins.wire]] == ins.name
         )
-        if ins.rs2 or ins.wire is None or (ins.version_of is not None and not catalogue_version):
+        if ins.own_section or ins.wire is None or (ins.version_of is not None and not catalogue_version):
             own[name] = sig
             if saw:
                 own_documented.add(name)
@@ -766,7 +766,7 @@ def parse_meta_names(instructions) -> dict[int, str]:
     """OldSchool wire id -> its command's name (a versioned family's base name)."""
     names: dict[int, str] = {}
     for ins in instructions:
-        if ins.wire is not None and not ins.rs2:
+        if ins.wire is not None and not ins.own_section:
             names[ins.wire] = ins.version_of or ins.name
     return names
 
@@ -804,9 +804,9 @@ def dispatch_keys(instructions) -> dict[str, object]:
         if ins.wire is None:
             keys["CS2_OP_" + ins.name] = ins.name
             continue
-        key = ins.name if ins.rs2 else ins.wire
+        key = ins.name if ins.own_section else ins.wire
         keys["CS2_OP_" + ins.name] = key
-        if not ins.rs2:
+        if not ins.own_section:
             by_wire[ins.wire] = key
     for wire, aliases in gen_opcodes.LOCAL_ALIASES.items():
         for alias in aliases:
@@ -1129,7 +1129,7 @@ def main() -> None:
     # Every row the wire-level work above gave a signature names a command
     # some dialect's table defines: an id the VM would have run with a known
     # shape is never one its dialects refuse at load.
-    wire_ids = {ins.wire for ins in instructions if ins.wire is not None and not ins.rs2}
+    wire_ids = {ins.wire for ins in instructions if ins.wire is not None and not ins.own_section}
     orphans = sorted(op for op in known if op not in wire_ids)
     if orphans:
         print(
@@ -1201,9 +1201,9 @@ def main() -> None:
         catalogue_version = ins.version_of is None or (
             canonical.VERSIONED[ins.wire][canonical.OSRS_VERSIONS[ins.wire]] == ins.name
         )
-        if ins.rs2 or ins.wire is None or not catalogue_version:
+        if ins.own_section or ins.wire is None or not catalogue_version:
             ii, si, io, so = own_entries.get(ins.name, (0, 0, 0, 0))
-            key = ins.name if ins.rs2 or ins.wire is None else ins.wire
+            key = ins.name if ins.own_section or ins.wire is None else ins.wire
             kn = tier(key, ins.name in own_documented)
             lines.append(f"    [CS2_OP_{ins.name}] = {{ {ii}, {si}, {io}, {so}, {kn} }},")
         else:
@@ -1219,7 +1219,7 @@ def main() -> None:
     # CS2VM2_Op_StackMetaStub from their row above.
     own_cases = parse_run_op_cases()
     alias_names = {a for aliases in gen_opcodes.LOCAL_ALIASES.values() for a in aliases}
-    by_wire = {ins.wire: ins.name for ins in instructions if ins.wire is not None and not ins.rs2}
+    by_wire = {ins.wire: ins.name for ins in instructions if ins.wire is not None and not ins.own_section}
     for wire, aliases in gen_opcodes.LOCAL_ALIASES.items():
         if any(a in own_cases for a in aliases):
             own_cases.add(by_wire[wire])

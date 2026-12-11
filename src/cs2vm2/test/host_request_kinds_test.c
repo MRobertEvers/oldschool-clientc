@@ -38,8 +38,8 @@ enum
 };
 
 _Static_assert(
-    HOST_REQUEST_MANIFEST_COUNT == 914,
-    "the CS2VM host-request manifest must contain all 914 host opcodes");
+    HOST_REQUEST_MANIFEST_COUNT == 918,
+    "the CS2VM host-request manifest must contain all 918 host opcodes");
 _Static_assert(
     (int)CS2VM_HOST_REQUEST_COUNT == HOST_REQUEST_MANIFEST_COUNT,
     "the request kinds are exactly the manifest's rows");
@@ -109,7 +109,12 @@ main(void)
                 entry->request_kind);
             failures++;
         }
-        if( i > 0 && HOST_REQUEST_KINDS[i - 1].wire >= entry->wire )
+        /* An OSRS1_ row is the launch client's different command at a wire
+         * a later command also spells; it follows that row, at the same wire. */
+        int const same_wire_allowed =
+            i > 0 && HOST_REQUEST_KINDS[i - 1].wire == entry->wire &&
+            CS2_OpcodeGroupOf(ins) == CS2_OPCODE_GROUP_OSRS1;
+        if( i > 0 && HOST_REQUEST_KINDS[i - 1].wire >= entry->wire && !same_wire_allowed )
         {
             fprintf(
                 stderr,
@@ -127,6 +132,14 @@ main(void)
         CS2VM_HostRequestKindOf(CS2_OP_CC_CREATE_V2) != CS2VM_HOST_REQUEST_CC_CREATE )
     {
         fprintf(stderr, "FAIL: CC_CREATE_V1 and _V2 must both ask CC_CREATE\n");
+        failures++;
+    }
+    if( CS2VM_HostRequestKindOf(CS2_OP_CHAT_SENDPUBLIC_V1) != CS2VM_HOST_REQUEST_CHAT_SENDPUBLIC ||
+        CS2VM_HostRequestKindOf(CS2_OP_CHAT_SENDPUBLIC_V2) != CS2VM_HOST_REQUEST_CHAT_SENDPUBLIC ||
+        CS2VM_HostRequestKindOf(CS2_OP_IF_SETSIZE_V1) != CS2VM_HOST_REQUEST_IF_SETSIZE ||
+        CS2VM_HostRequestKindOf(CS2_OP_IF_SETSIZE_V2) != CS2VM_HOST_REQUEST_IF_SETSIZE )
+    {
+        fprintf(stderr, "FAIL: the launch families' V1 and _V2 must ask one kind\n");
         failures++;
     }
 

@@ -447,5 +447,8 @@ opcodes.
   `SWITCH`, 4500 → `STRUCT_PARAM`) are per-id translations that cross group
   boundaries by design; they are correct as they stand and the group table
   should not be used to constrain them.
+  The OldSchool launch dialect (`OSRS_1`) does the same for its four
+  `OSRS1_` chat-history reads (5003/5004/5010/5011), which are a group of
+  their own (`osrs1`) after `rs2-634`.
 - **Signatures.** Pop/push counts and prototypes are a separate audit
   (`docs/CS2_REV239_ROUNDTRIP_QUEUE.md`). Nothing here changes an arity.

@@ -249,7 +249,7 @@ def validate_dispatch_grouping(instructions: list[Instruction]) -> None:
 
     run_op = dispatch_body()
     group_by_name = {f"CS2_OP_{ins.name}": ins.group for ins in instructions}
-    by_wire = {ins.wire: ins for ins in instructions if ins.wire is not None and not ins.rs2}
+    by_wire = {ins.wire: ins for ins in instructions if ins.wire is not None and not ins.own_section}
     for opcode, aliases in LOCAL_ALIASES.items():
         for alias in aliases:
             group_by_name[f"CS2_OP_{alias}"] = by_wire[opcode].group
@@ -482,7 +482,7 @@ def emit_header(
         "{",
     ]
     aliases_by_name: dict[str, tuple[str, ...]] = {}
-    by_wire = {ins.wire: ins for ins in instructions if ins.wire is not None and not ins.rs2}
+    by_wire = {ins.wire: ins for ins in instructions if ins.wire is not None and not ins.own_section}
     for wire, aliases in LOCAL_ALIASES.items():
         aliases_by_name[by_wire[wire].name] = aliases
     emitted_spans: set[tuple[int, int]] = set()
@@ -514,7 +514,7 @@ def emit_header(
                 if key not in emitted_spans:
                     emitted_spans.add(key)
                     lines.extend(["", *("    " + l for l in format_group_banner(group, span))])
-        if ins.wire is not None and not ins.rs2 and ins.wire in SECTION_COMMENTS and ins.version_of is None:
+        if ins.wire is not None and not ins.own_section and ins.wire in SECTION_COMMENTS and ins.version_of is None:
             lines.extend("    " + l for l in SECTION_COMMENTS[ins.wire])
         doc = OPCODE_DOCS.get(ins.doc_name) or (OPCODE_DOCS.get(ins.version_of) if ins.version_of else None)
         if ins.summary:
@@ -525,6 +525,8 @@ def emit_header(
             tail = ""
         elif ins.rs2:
             tail = f" /* rs2_634 wire {ins.wire} */"
+        elif ins.osrs1:
+            tail = f" /* osrs1 wire {ins.wire} */"
         else:
             tail = f" /* wire {ins.wire} */"
         lines.append(f"    CS2_OP_{ins.name} = {value},{tail}")
@@ -556,13 +558,13 @@ def emit_header(
             members = [
                 i
                 for i, ins in enumerate(instructions)
-                if not ins.fast and not ins.rs2 and ins.wire is not None and span.contains(ins.wire)
+                if not ins.fast and not ins.own_section and ins.wire is not None and span.contains(ins.wire)
             ]
             begin = members[0] if members else next(
                 (
                     i
                     for i, ins in enumerate(instructions)
-                    if not ins.fast and (ins.rs2 or ins.wire is None or ins.wire >= span.hi)
+                    if not ins.fast and (ins.own_section or ins.wire is None or ins.wire >= span.hi)
                 ),
                 len(instructions),
             )
@@ -706,7 +708,7 @@ def emit_group_functions() -> list[str]:
 def instruction_operand_kind(ins: Instruction) -> str:
     if ins.wire is None:
         return "CS2_OPERAND_INT32"
-    if ins.rs2:
+    if ins.own_section:
         return operand_kind(ins.wire)
     return meta_operand_kind(ins.wire)
 
@@ -716,6 +718,8 @@ def instruction_handler_kind(ins: Instruction) -> str:
         return "CS2_HANDLER_VM"
     if ins.rs2:
         return "CS2_HANDLER_HOST" if ins.name in canonical.RS2_634_HOST_COMMANDS else "CS2_HANDLER_VM"
+    if ins.osrs1:
+        return "CS2_HANDLER_HOST"
     return handler_kind(ins.wire)
 
 
@@ -822,6 +826,14 @@ def parse_host_request_rows() -> list[tuple[str, int]]:
     ]
 
 
+def own_section_targets(instructions: list[Instruction]) -> dict[str, Instruction]:
+    """The OSRS1 commands, by name: a .def row that names one is that
+    instruction's own request (its wire id is the launch client's, which the
+    later command's row at the same id precedes)."""
+
+    return {ins.name: ins for ins in instructions if ins.osrs1}
+
+
 def emit_host_kind_of_inc(instructions: list[Instruction]) -> str:
     """Canonical instruction -> request kind + 1, for CS2VM_HostRequestKindOf.
 
@@ -829,18 +841,26 @@ def emit_host_kind_of_inc(instructions: list[Instruction]) -> str:
     canonical instruction that is that command asks its kind: the command
     itself, or each version of a versioned one (CC_CREATE_V1 and _V2 both ask
     CC_CREATE). The RS2 634 section asks nothing through this table: the one
-    RS2 command that reaches the host names its kind in its body."""
+    RS2 command that reaches the host names its kind in its body. An OSRS1
+    command is a row of its own, named as the instruction is, following the
+    row of the later command at its wire id (own_section_targets)."""
 
     rows = parse_host_request_rows()
     by_wire: dict[int, list[Instruction]] = {}
     for ins in instructions:
-        if ins.wire is not None and not ins.rs2:
+        if ins.wire is not None and not ins.own_section:
             by_wire.setdefault(ins.wire, []).append(ins)
+    own = own_section_targets(instructions)
     lines = [
         "/* Generated by tools/cs2_gen_opcodes/gen_opcodes.py from cs2vm2_host_request_kinds.def.",
         " * Not a header: the body of CS2VM_HostRequestKindOf's table (cs2vm2_host.h). */",
     ]
     for kind, wire in rows:
+        if kind in own:
+            if own[kind].wire != wire:
+                raise ValueError(f"host request {kind}: wire {wire}, the instruction's is {own[kind].wire}")
+            lines.append(f"[CS2_OP_{kind}] = (uint16_t)(CS2VM_HOST_REQUEST_{kind} + 1),")
+            continue
         targets = by_wire.get(wire)
         if not targets:
             raise ValueError(f"host request {kind}: wire {wire} is no canonical instruction")
@@ -860,13 +880,17 @@ def emit_host_instruction_inc(instructions: list[Instruction]) -> str:
 
     by_wire: dict[int, list[Instruction]] = {}
     for ins in instructions:
-        if ins.wire is not None and not ins.rs2:
+        if ins.wire is not None and not ins.own_section:
             by_wire.setdefault(ins.wire, []).append(ins)
+    own = own_section_targets(instructions)
     lines = [
         "/* Generated by tools/cs2_gen_opcodes/gen_opcodes.py from cs2vm2_host_request_kinds.def.",
         " * Not a header: the body of CS2VM_HostRequestInstruction's table (cs2vm2_host.h). */",
     ]
     for kind, wire in parse_host_request_rows():
+        if kind in own:
+            lines.append(f"CS2_OP_{kind}, /* {kind} */")
+            continue
         targets = by_wire[wire]
         native = next(t for t in targets if t.version_of is None or canonical_name_of(t.version_of) == t.name)
         lines.append(f"CS2_OP_{native.name}, /* {kind} */")

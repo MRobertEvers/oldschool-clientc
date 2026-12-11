@@ -63,12 +63,14 @@ main(void)
     CHECK_GROUP(14000, CS2_OPCODE_GROUP_UNKNOWN);
 
     /* Canonical instructions: an OldSchool command's group is its wire id's,
-     * the RS2 634 section and UNDEFINED_WIRE_ID are groups of their own, and
+     * the RS2 634 and OSRS1 sections and UNDEFINED_WIRE_ID are groups of
+     * their own, and
      * each group is the range its generated BEGIN/END constants name -- the
      * property every range test on the dense numbering (the wasm split of
      * CS2VM2_RunOp) relies on. */
 #define CANONICAL_ONLY(meta_)                                                                      \
-    ((meta_)->group == CS2_OPCODE_GROUP_RS2_634 || (meta_)->group == CS2_OPCODE_GROUP_UNDEFINED)
+    ((meta_)->group == CS2_OPCODE_GROUP_RS2_634 || (meta_)->group == CS2_OPCODE_GROUP_OSRS1 ||    \
+     (meta_)->group == CS2_OPCODE_GROUP_UNDEFINED)
     for( int op = 0; op < CS2_OP_PLAIN_COUNT; op++ )
     {
         struct CS2_OpcodeMeta const* meta = cs2_opcode_meta_lookup(op);
@@ -105,6 +107,7 @@ main(void)
     CHECK_RANGE(CS2_OPS_CLIENT_STATE_BEGIN, CS2_OPS_CLIENT_STATE_END, CS2_OPCODE_GROUP_CLIENT_STATE);
     CHECK_RANGE(CS2_OPS_STRING_BEGIN, CS2_OPS_STRING_END, CS2_OPCODE_GROUP_STRING);
     CHECK_RANGE(CS2_OPS_RS2_634_BEGIN, CS2_OPS_RS2_634_END, CS2_OPCODE_GROUP_RS2_634);
+    CHECK_RANGE(CS2_OPS_OSRS1_BEGIN, CS2_OPS_OSRS1_END, CS2_OPCODE_GROUP_OSRS1);
     CHECK_RANGE(CS2_OPS_UNDEFINED_BEGIN, CS2_OPS_UNDEFINED_END, CS2_OPCODE_GROUP_UNDEFINED);
 #undef CHECK_RANGE
 #undef CANONICAL_ONLY

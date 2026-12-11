@@ -9233,13 +9233,21 @@ exec_social(
      * PREVIOUS name ("" when they have not renamed). Script 125 branches on
      * `string_length($string1) > 0` to offer "Reveal previous name".
      */
-    case CS2_OP_FRIEND_GETNAME:
+    /* The launch client (OldSchool rev 1) has no previous names: just the
+     * display name. */
+    case CS2_OP_FRIEND_GETNAME_V1:
+        RS_Social_FriendName(social, index, name, (int)sizeof(name));
+        return CS2VM2_PushStr(vm, CS2VM2_StrDup(vm, name));
+    case CS2_OP_IGNORE_GETNAME_V1:
+        RS_Social_IgnoreName(social, index, name, (int)sizeof(name));
+        return CS2VM2_PushStr(vm, CS2VM2_StrDup(vm, name));
+    case CS2_OP_FRIEND_GETNAME_V2:
         RS_Social_FriendName(social, index, name, (int)sizeof(name));
         if( CS2VM2_PushStr(vm, CS2VM2_StrDup(vm, name)) != CS2VM_EXECNO_OK )
             return CS2VM_EXECNO_ERROR;
         RS_Social_FriendPreviousName(social, index, name, (int)sizeof(name));
         return CS2VM2_PushStr(vm, CS2VM2_StrDup(vm, name));
-    case CS2_OP_IGNORE_GETNAME:
+    case CS2_OP_IGNORE_GETNAME_V2:
         /* The name, then the previous name, as 3601 (deob 3622:
          * class454.method10200 / method10201). */
         RS_Social_IgnoreName(social, index, name, (int)sizeof(name));
@@ -9461,7 +9469,35 @@ exec_chat(
         return CS2VM_EXECNO_OK;
     }
 
-    case CS2_OP_CHAT_SENDPUBLIC:
+    case CS2_OP_CHAT_SENDPUBLIC_V1:
+    {
+        struct RS_CS2SocialSend send;
+
+        /* The launch client's chat_sendpublic(mes) is also its cheat path:
+         * Client.java sends a line that starts "::" as a cheat, the "::"
+         * stripped, and anything else as public chat. The colour and effect
+         * prefixes ("red:", "wave:") stay in the text; the rev-1 encoder
+         * reads them from there. */
+        assert(text);
+        if( !text[0] )
+            return CS2VM_EXECNO_OK;
+        memset(&send, 0, sizeof(send));
+        if( text[0] == ':' && text[1] == ':' )
+        {
+            send.kind = RS_CS2_SOCIAL_SEND_CHEAT;
+            snprintf(send.text, sizeof(send.text), "%s", text + 2);
+        }
+        else
+        {
+            send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
+            send.colour_effect = 0;
+            snprintf(send.text, sizeof(send.text), "%s", text);
+        }
+        rs_cs2_social_send_push(host, &send);
+        return CS2VM_EXECNO_OK;
+    }
+
+    case CS2_OP_CHAT_SENDPUBLIC_V2:
     {
         struct RS_CS2SocialSend send;
 
@@ -9505,9 +9541,42 @@ exec_chat(
      * Every host that runs scripts has a chat store (RS_CS2Host_SetChat);
      * a message that has fallen out of its ring answers as the reference
      * does, an empty history rather than a refusal. */
-    case CS2_OP_CHAT_GETHISTORYLENGTH:
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V2:
         assert(host->chat);
         return CS2VM2_PushInt(vm, RS_Chat_TypeCount(host->chat, type));
+
+    /* ---- the launch client's (OldSchool rev 1) history ----------------
+     *
+     * One list of the last 100 lines of every type, newest first
+     * (Client.chatText / chatType / chatUsername / chatScreenName), read a
+     * column at a time by line index -- which is RS_Chat.messages[]. Its
+     * length is the count of lines ever added (Client.chatHistoryLength):
+     * scripts 80 and 192 keep it in a varc to notice a new line, so it must
+     * keep growing after the list is full. A line past the end answers as
+     * the reference's empty slot does: "" for the strings, -1 for the type. */
+    case CS2_OP_CHAT_GETHISTORYLENGTH_V1:
+        assert(host->chat);
+        return CS2VM2_PushInt(vm, host->chat->next_message_serial);
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTEXT:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYTYPE:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYNAME:
+    case CS2_OP_OSRS1_CHAT_GETHISTORYCHANNEL:
+    {
+        struct RS_ChatMessage const* message = NULL;
+
+        assert(host->chat);
+        if( line >= 0 && line < host->chat->message_count )
+            message = &host->chat->messages[line];
+        if( opcode == CS2_OP_OSRS1_CHAT_GETHISTORYTYPE )
+            return CS2VM2_PushInt(vm, message ? message->type : -1);
+        if( opcode == CS2_OP_OSRS1_CHAT_GETHISTORYTEXT )
+            return rs_cs2_push_text(vm, message ? message->text : "");
+        if( opcode == CS2_OP_OSRS1_CHAT_GETHISTORYNAME )
+            return rs_cs2_push_text(vm, message ? message->sender : "");
+        /* The clan channel a type-9 line was said in. RS_Chat keeps no
+         * channel name per line, so every line answers "". */
+        return rs_cs2_push_text(vm, "");
+    }
 
     case CS2_OP_CHAT_GETNEXTUID:
         assert(host->chat);
@@ -12417,6 +12486,14 @@ RS_CS2Host_Exec(
         RS_CS2_CHAT_CASE(CHAT_GETHISTORY_BYTYPEANDLINE);
 
         RS_CS2_CHAT_CASE(CHAT_GETHISTORY_BYUID);
+
+        RS_CS2_CHAT_CASE(OSRS1_CHAT_GETHISTORYTEXT);
+
+        RS_CS2_CHAT_CASE(OSRS1_CHAT_GETHISTORYTYPE);
+
+        RS_CS2_CHAT_CASE(OSRS1_CHAT_GETHISTORYNAME);
+
+        RS_CS2_CHAT_CASE(OSRS1_CHAT_GETHISTORYCHANNEL);
 
     case CS2VM_HOST_REQUEST_SETWINDOWMODE:
         /* Reject anything outside the dialect's own domain rather than

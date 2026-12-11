@@ -94,6 +94,10 @@ extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS;
 extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS_230;
 /* OldSchool through rev 229: CC_CREATE_V1, numbered arrays. */
 extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS_229;
+/* OldSchool rev 1, the launch build (verified against its client): the 312
+ * commands it defines, CC_CREATE_V1, numbered arrays, the V1s of the setters
+ * and getters whose arity changed later, and the OSRS1_ chat history. */
+extern struct CS2VM2_Dialect const CS2VM2_DIALECT_OSRS_1;
 /* RS2 on dat2, verified against the 634 client: CC_CREATE_V1, handle arrays,
  * SWITCH at 51, STRUCT_PARAM at 4500, and the RS2_ commands. */
 extern struct CS2VM2_Dialect const CS2VM2_DIALECT_RS2_634;

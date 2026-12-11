@@ -27,7 +27,7 @@ enum
 };
 
 _Static_assert(
-    HOST_REQUEST_PRODUCER_COUNT == 914,
+    HOST_REQUEST_PRODUCER_COUNT == 918,
     "the producer replay test must exercise every hosted opcode");
 
 struct CaptureHost

@@ -43,7 +43,8 @@
  */
 
 /** Pick the dialect for a cache profile: RS2 on dat2 -> RS2_634; OldSchool
- *  through 229 -> OSRS_229, 230 -> OSRS_230; any other (and an OldSchool cache
+ *  rev 1 on dat2 (the launch build) -> OSRS_1; through 229 -> OSRS_229,
+ *  230 -> OSRS_230; from 243 -> OSRS_243; any other (and an OldSchool cache
  *  of unknown revision) -> OSRS, the native one. */
 struct CS2VM2_Dialect const*
 CS2_DialectForCache(const struct RSCache* cache);

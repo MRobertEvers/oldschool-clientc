@@ -72,13 +72,38 @@ VERSIONED: dict[int, tuple[str, ...]] = {
     # Rev 243 gave the mobile string keyboard a third argument: script 1838
     # pushes a constant int after the text and the limit it passed at 242.
     6522: ("MOBILE_KEYBOARDSHOWSTRING_V1", "MOBILE_KEYBOARDSHOWSTRING_V2"),
+    # The launch client (rev 1, ScriptRunner.executeScript) has no layout
+    # modes: position and size are two absolute ints (V1); later revisions
+    # push the x/y (w/h) modes after them (V2).
+    1000: ("CC_SETPOSITION_V1", "CC_SETPOSITION_V2"),
+    1001: ("CC_SETSIZE_V1", "CC_SETSIZE_V2"),
+    2000: ("IF_SETPOSITION_V1", "IF_SETPOSITION_V2"),
+    2001: ("IF_SETSIZE_V1", "IF_SETSIZE_V2"),
+    # Rev 1's sound_song is the song id alone; later ones add the fades.
+    3201: ("SOUND_SONG_V1", "SOUND_SONG_V2"),
+    # Rev 1's friend and ignore lists know no previous name: one string.
+    3601: ("FRIEND_GETNAME_V1", "FRIEND_GETNAME_V2"),
+    3622: ("IGNORE_GETNAME_V1", "IGNORE_GETNAME_V2"),
+    # Rev 1's public chat is the line alone (the client reads "::" and the
+    # colour/effect prefixes off it); later ones pass the chat type too.
+    5008: ("CHAT_SENDPUBLIC_V1", "CHAT_SENDPUBLIC_V2"),
+    # Rev 1's history length is the count of lines ever added (the chatbox
+    # keeps it in a varc to notice a new line); later ones count one type.
+    5017: ("CHAT_GETHISTORYLENGTH_V1", "CHAT_GETHISTORYLENGTH_V2"),
 }
+
+# The families only the launch client (rev 1) runs at V1: every other dialect
+# runs their V2, the command each of those dialects had before rev 1 was told
+# apart (so their tables are what they were).
+OSRS1_FAMILIES: frozenset[int] = frozenset({1000, 1001, 2000, 2001, 3201, 3601, 3622, 5008, 5017})
 
 # Which version of each VERSIONED family the OldSchool dialect of revs 231-242
 # (`osrs`) runs: the meaning the rev-239 client's command catalogue describes,
 # which gen_opcode_stack.py checks the hand-written signatures against. Not
 # always the newest: 6522's second version is 243's.
-OSRS_VERSIONS: dict[int, int] = {100: 1, 44: 1, 45: 1, 46: 1, 6522: 0}
+OSRS_VERSIONS: dict[int, int] = {
+    100: 1, 44: 1, 45: 1, 46: 1, 6522: 0, **{wire: 1 for wire in OSRS1_FAMILIES}
+}
 
 # The RS2 634 client's commands whose wire id names a different command (or a
 # command this VM does not implement for 634) than OldSchool's: wire id ->
@@ -138,6 +163,53 @@ RS2_634_HOST_COMMANDS: frozenset[str] = frozenset({"RS2_CC_GETPARAM"})
 # The group the RS2 634 section belongs to (opcode_groups.CANONICAL_ONLY_GROUPS).
 RS2_634_GROUP = "RS2_634"
 
+# The OldSchool launch client's (rev 1, 16 Feb 2013) commands at wire ids where
+# later OldSchool clients spell another command: wire id -> canonical name. The
+# 2007-era chat history is one flat list of the last 100 lines, read by line
+# (0 newest) across every type (Client.chatText/chatType/chatUsername/
+# chatScreenName); the later commands at these ids read a per-type ring or send
+# clan chat. Their stack signatures are the launch client's (opcode_docs.py).
+OSRS1_COMMANDS: dict[int, str] = {
+    5003: "OSRS1_CHAT_GETHISTORYTEXT",
+    5004: "OSRS1_CHAT_GETHISTORYTYPE",
+    5010: "OSRS1_CHAT_GETHISTORYNAME",
+    5011: "OSRS1_CHAT_GETHISTORYCHANNEL",
+}
+
+# The group the OSRS1 section belongs to (opcode_groups.CANONICAL_ONLY_GROUPS).
+OSRS1_GROUP = "OSRS1"
+
+# Every wire id the launch client's ScriptRunner.executeScript implements
+# (/home deob: src_osrs1_lostcity jagex3/client/ScriptRunner.java); an id it
+# does not name throws IllegalStateException there, so the dialect leaves it
+# undefined. 312 ids: the VM core without SWITCH, longs or 49/50; CC/IF
+# setters, getters and hooks of the 1000..2999 ranges; and the commands to 5017.
+_OSRS1_CC_SETTERS = (
+    1000, 1001, 1003,
+    *range(1100, 1121),
+    1200, 1201, 1202,
+    *range(1300, 1308),
+)
+_OSRS1_HOOKS = (*range(1400, 1413), *range(1414, 1425))
+OSRS1_WIRES: frozenset[int] = frozenset({
+    0, 1, 2, 3, 6, 7, 8, 9, 10, 21, 25, 27, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+    42, 43, 44, 45, 46, 47, 48,
+    100, 101, 102, 200,
+    *_OSRS1_CC_SETTERS, *(w + 1000 for w in _OSRS1_CC_SETTERS),
+    *_OSRS1_HOOKS, *(w + 1000 for w in _OSRS1_HOOKS),
+    *range(1500, 1506), *range(1600, 1609), 1700, 1701, 1702, 1800, 1801, 1802,
+    *range(2500, 2506), *range(2600, 2609), 2700, 2701, 2702, 2800, 2801, 2802,
+    3100, 3101, *range(3103, 3110),
+    3200, 3201, 3202,
+    *range(3300, 3319), 3321, 3322, 3323,
+    3400, 3408,
+    *range(3600, 3610), *range(3611, 3626),
+    *range(4000, 4016),
+    *range(4100, 4121),
+    *range(4200, 4208),
+    5000, 5001, 5002, 5003, 5004, 5005, 5008, 5009, 5010, 5011, 5015, 5016, 5017,
+})
+
 # What a wire id the script's dialect does not define becomes at load: one
 # instruction, after the RS2 634 section, which no dialect maps to. The wire id
 # is kept beside the script (CS2VM2_Script.undefined_wires); run, the
@@ -165,10 +237,19 @@ class Instruction:
     version_of: str | None = None
     # True for the RS2 634 section.
     rs2: bool = False
+    # True for the OSRS1 section (OSRS1_COMMANDS).
+    osrs1: bool = False
     # True for a FAST instruction (fast_instructions.py).
     fast: bool = False
     # A JIT instruction's one-line description (jit_instructions.py).
     summary: str | None = None
+
+    @property
+    def own_section(self) -> bool:
+        """An RS2 634 or OSRS1 command: an instruction of its own beside the
+        OldSchool command its wire id names in the native dialect, never the
+        row that wire id keys."""
+        return self.rs2 or self.osrs1
 
 
 @dataclass(frozen=True)
@@ -199,6 +280,8 @@ def build_instructions(entries: list[tuple[str, int]]) -> list[Instruction]:
             general.append(Instruction(name, wire, group.enum_name, name, fast=name in FAST))
     for wire, name in sorted(RS2_634_COMMANDS.items()):
         general.append(Instruction(name, wire, RS2_634_GROUP, name, rs2=True))
+    for wire, name in sorted(OSRS1_COMMANDS.items()):
+        general.append(Instruction(name, wire, OSRS1_GROUP, name, osrs1=True))
     general.append(Instruction(UNDEFINED_WIRE_ID, None, UNDEFINED_GROUP, UNDEFINED_WIRE_ID))
     missing = sorted(FAST - {ins.name for ins in general if ins.fast})
     if missing:
@@ -231,11 +314,22 @@ def build_dialects(entries: list[tuple[str, int]]) -> list[Dialect]:
     keyboard_v1 = {6522: 0}
     keyboard_v2 = {6522: 1}
 
-    osrs243 = base({100: 1, **arrays_v2, **keyboard_v2})
+    later = {wire: 1 for wire in OSRS1_FAMILIES}
+    launch = {wire: 0 for wire in OSRS1_FAMILIES}
+
+    osrs243 = base({100: 1, **arrays_v2, **keyboard_v2, **later})
     osrs = base(OSRS_VERSIONS)
-    osrs230 = base({100: 1, **arrays_v1, **keyboard_v1})
-    osrs229 = base({100: 0, **arrays_v1, **keyboard_v1})
-    rs2 = base({100: 0, **arrays_v2, **keyboard_v1})
+    osrs230 = base({100: 1, **arrays_v1, **keyboard_v1, **later})
+    osrs229 = base({100: 0, **arrays_v1, **keyboard_v1, **later})
+    rs2 = base({100: 0, **arrays_v2, **keyboard_v1, **later})
+    # The launch client: only the ids it implements, CC_CREATE_V1, numbered
+    # arrays, the V1 of every launch family, and its own chat history reads.
+    missing = sorted(OSRS1_WIRES - set(names_by_wire))
+    if missing:
+        raise ValueError(f"OSRS1 wire ids no OldSchool command names: {missing}")
+    launch_all = base({100: 0, **arrays_v1, **keyboard_v1, **launch})
+    osrs1 = {wire: launch_all[wire] for wire in OSRS1_WIRES}
+    osrs1.update(OSRS1_COMMANDS)
     rs2_preferred: dict[str, int] = {}
     for wire, name in RS2_634_RENUMBERED.items():
         rs2[wire] = name
@@ -249,6 +343,14 @@ def build_dialects(entries: list[tuple[str, int]]) -> list[Dialect]:
         Dialect("OSRS", "osrs", "OldSchool revs 231-242: CC_CREATE_V2, handle arrays (V2)", osrs, {}),
         Dialect("OSRS_230", "osrs230", "OldSchool rev 230: CC_CREATE_V2, numbered arrays (V1)", osrs230, {}),
         Dialect("OSRS_229", "osrs229", "OldSchool through rev 229: CC_CREATE_V1, numbered arrays (V1)", osrs229, {}),
+        Dialect(
+            "OSRS_1",
+            "osrs1",
+            "OldSchool rev 1 (the 2013 launch client): only the ids its ScriptRunner implements, CC_CREATE_V1, "
+            "numbered arrays (V1), the launch families' V1 and the OSRS1_ chat history reads",
+            osrs1,
+            {},
+        ),
         Dialect(
             "RS2_634",
             "rs2_634",
@@ -308,5 +410,5 @@ def validate(instructions: list[Instruction], dialects: list[Dialect]) -> None:
         raise ValueError(f"canonical instructions no dialect reaches: {unreached}")
     groups = {g.enum_name for g in OPCODE_GROUPS}
     for ins in instructions:
-        if ins.group not in groups and ins.group not in (RS2_634_GROUP, UNDEFINED_GROUP):
+        if ins.group not in groups and ins.group not in (RS2_634_GROUP, OSRS1_GROUP, UNDEFINED_GROUP):
             raise ValueError(f"{ins.name}: unknown group {ins.group}")

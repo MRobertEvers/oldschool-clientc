@@ -420,6 +420,33 @@ called them, and they were removed when yields stopped taking a mark (2026-11-24
 against real bytecode rather than intuition — a transposition is silent on symmetric
 data and can lurk indefinitely.
 
+## Dialects
+
+A cache spells commands by **wire id**; the VM runs **canonical
+instructions** (`enum CS2_Op`). A dialect (`cs2vm2_dialect.h`, generated into
+`cs2vm2_dialects.gen.inc` from `tools/cs2_gen_opcodes/canonical.py`) is the
+complete table from one era's wire ids to them, applied once at load;
+`CS2_DialectForCache` (`src/engine/cs2_opcode_dialect.c`) picks it per cache
+profile.
+
+| dialect | caches | what differs |
+|---|---|---|
+| `OSRS_243` | OldSchool from rev 243 | as `OSRS`, and `MOBILE_KEYBOARDSHOWSTRING_V2` |
+| `OSRS` | OldSchool 231-242, and an unknown revision | the native one: `CC_CREATE_V2`, handle arrays |
+| `OSRS_230` | OldSchool rev 230 | `CC_CREATE_V2`, numbered arrays (`_V1`) |
+| `OSRS_229` | OldSchool through rev 229 | `CC_CREATE_V1`, numbered arrays |
+| `OSRS_1` | OldSchool rev 1 on dat2 (the 2013 launch build) | only the 312 commands its client implements; `CC_CREATE_V1`, numbered arrays, the `_V1` of `CC_/IF_SETPOSITION`, `CC_/IF_SETSIZE`, `SOUND_SONG`, `FRIEND_/IGNORE_GETNAME`, `CHAT_SENDPUBLIC`, `CHAT_GETHISTORYLENGTH`, and the `OSRS1_` chat-history reads at 5003/5004/5010/5011 |
+| `RS2_634` | RS2 on dat2 | `SWITCH` at 51, `STRUCT_PARAM` at 4500, the `RS2_` commands |
+
+A command whose stack shape changed between eras is a **versioned family**
+(`_V1`, `_V2`): every version asks the family's one host request kind, and the
+host tells them apart by the request's `opcode` field where it has one. A
+different command at a wire id a later era also spells gets its own section
+(`RS2_`, `OSRS1_`, each a group of its own after the general range). Any id a
+dialect does not define loads as `UNDEFINED_WIRE_ID`.
+`make -C src test-cs2-dialect-osrs1` checks the launch dialect against every
+script of `cache.osrs1` (load, a static stack check, three scripts run).
+
 ## Opcode table regeneration
 
 After updating `cs2_opcode.h` or `cs2_opcode_meta.c`:

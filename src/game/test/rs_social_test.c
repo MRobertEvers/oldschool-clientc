@@ -442,7 +442,7 @@ test_vm_dispatch(void)
         struct RecordingHost host;
         int const pushes[1] = { 3 };
         memset(&host, 0, sizeof(host));
-        run_op(&host, CS2_OP_FRIEND_GETNAME, 0, pushes, 1, NULL, NULL, NULL);
+        run_op(&host, CS2_OP_FRIEND_GETNAME_V2, 0, pushes, 1, NULL, NULL, NULL);
         CHECK(host.calls == 1, "friend_getname reaches the host");
         CHECK(host.kind == CS2VM_HOST_REQUEST_FRIEND_GETNAME, "as a FRIEND_GETNAME request");
         CHECK(host.social_index == 3, "carrying the index it was given, got %d", host.social_index);
@@ -497,7 +497,7 @@ test_vm_dispatch(void)
         int const pushes[2] = { STR_PUSH, 0x0102 };
         char const* strs[1] = { "hi there" };
         memset(&host, 0, sizeof(host));
-        run_op(&host, CS2_OP_CHAT_SENDPUBLIC, 0, pushes, 2, strs, NULL, NULL);
+        run_op(&host, CS2_OP_CHAT_SENDPUBLIC_V2, 0, pushes, 2, strs, NULL, NULL);
         CHECK(host.calls == 1, "chat_sendpublic reaches the host");
         CHECK(host.kind == CS2VM_HOST_REQUEST_CHAT_SENDPUBLIC, "as a CHAT_SENDPUBLIC request");
         CHECK(
@@ -675,7 +675,7 @@ test_host_ops(void)
      * previous name. Pushing one shifts clientscript 125's string stack and
      * fails somewhere else entirely, which is why it is asserted here.
      */
-    call_social(t, CS2_OP_FRIEND_GETNAME, 0, NULL);
+    call_social(t, CS2_OP_FRIEND_GETNAME_V2, 0, NULL);
     CHECK(CS2VM2_PopStr(t, &sv) == CS2VM_EXECNO_OK, "friend_getname pushes a second string");
     CHECK(sv && sv->len == 0, "which is empty for a friend who never renamed");
     CHECK(CS2VM2_PopStr(t, &sv2) == CS2VM_EXECNO_OK, "and a first");
@@ -684,7 +684,7 @@ test_host_ops(void)
     /* A renamed friend's previous name and rank, as UPDATE_FRIENDLIST gave them. */
     snprintf(social.friend_previous_name[0], RS_SOCIAL_NAME_LEN, "%s", "Old\xa0" "Bob");
     social.friend_rank[0] = 3;
-    call_social(t, CS2_OP_FRIEND_GETNAME, 0, NULL);
+    call_social(t, CS2_OP_FRIEND_GETNAME_V2, 0, NULL);
     CS2VM2_PopStr(t, &sv);
     CS2VM2_PopStr(t, &sv2);
     CHECK(sv && strcmp(sv->text, "Old\xa0" "Bob") == 0, "the second string is the previous name as the wire spelled it, got \"%s\"", sv ? sv->text : "(null)");
@@ -1008,13 +1008,13 @@ test_stack_table(void)
 {
     static struct StackWant const wants[] = {
         { CS2_OP_FRIEND_COUNT, "friend_count() -> int", 0, 0, 1, 0 },
-        { CS2_OP_FRIEND_GETNAME, "friend_getname(index) -> name, prev", 1, 0, 0, 2 },
+        { CS2_OP_FRIEND_GETNAME_V2, "friend_getname(index) -> name, prev", 1, 0, 0, 2 },
         { CS2_OP_FRIEND_GETWORLD, "friend_getworld(index) -> world", 1, 0, 1, 0 },
         { CS2_OP_FRIEND_ADD, "friend_add(username)", 0, 1, 0, 0 },
-        { CS2_OP_IGNORE_GETNAME, "ignore_getname(index) -> name, prev", 1, 0, 0, 2 },
+        { CS2_OP_IGNORE_GETNAME_V2, "ignore_getname(index) -> name, prev", 1, 0, 0, 2 },
         { CS2_OP_CHAT_SETFILTER, "chat_setfilter(public, private, trade)", 3, 0, 0, 0 },
         { CS2_OP_CHAT_SENDPRIVATE, "chat_sendprivate(username, mes)", 0, 2, 0, 0 },
-        { CS2_OP_CHAT_SENDPUBLIC, "chat_sendpublic(mes, colour_effect)", 1, 1, 0, 0 },
+        { CS2_OP_CHAT_SENDPUBLIC_V2, "chat_sendpublic(mes, colour_effect)", 1, 1, 0, 0 },
         { CS2_OP_DOCHEAT, "docheat(text)", 0, 1, 0, 0 },
     };
 
