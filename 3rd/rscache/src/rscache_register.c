@@ -272,6 +272,19 @@ parse_row(
         parse_types(reg, field, value);
     else if( strcmp(key, "values") == 0 )
         parse_words(reg, field, value);
+    else if( strcmp(key, "server_section") == 0 )
+    {
+        if( strcmp(value, "adds") == 0 )
+            field->server_section = RSCACHE_REGISTER_SERVER_SECTION_ADDS;
+        else if( strcmp(value, "own") == 0 )
+            field->server_section = RSCACHE_REGISTER_SERVER_SECTION_OWN;
+        else
+        {
+            fprintf(stderr, "fields/%s.ini: [%s.%s] server_section = `%s` is not adds or own\n",
+                    reg->type, reg->type, field->name, value);
+            reg->rejected++;
+        }
+    }
     /* Anything else is a row another reader owns. */
 }
 

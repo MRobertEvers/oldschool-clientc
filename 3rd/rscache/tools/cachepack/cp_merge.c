@@ -473,6 +473,19 @@ revision_client_key(
     const struct CP_MergeSet* set,
     const char* key);
 
+enum CP_ClientKeyVerdict
+cp_client_key_verdict(
+    const struct RSCache_RegisterField* field,
+    int cache_states,
+    int equal)
+{
+    if( equal )
+        return CP_CLIENT_KEY_REDUNDANT;
+    if( field && field->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS && !cache_states )
+        return CP_CLIENT_KEY_ACCEPT;
+    return CP_CLIENT_KEY_DIFFERS;
+}
+
 int
 cp_merge_client_key(
     const struct CP_MergeSet* set,
@@ -489,10 +502,17 @@ revision_client_key(
     const struct RSCache_RegisterField* field =
         set->fields ? RSCache_RegisterFindLine(set->fields, key) : NULL;
 
+    const struct CP_KeySpec* spec;
+
+    /* `server_section = own`: this revision's client never reads it from the
+     * record (loc and npc `desc` in 243), whatever the codec can decode. */
+    if( field && field->server_section == RSCACHE_REGISTER_SERVER_SECTION_OWN )
+        return 0;
     if( field && (field->client == RSCACHE_REGISTER_CLIENT_NATIVE ||
                   field->text == RSCACHE_REGISTER_TEXT_PARAM) )
         return 1;
-    return set->keys && cp_key_spec_in(set->keys, key) != NULL;
+    spec = set->keys ? cp_key_spec_in(set->keys, key) : NULL;
+    return spec && !(spec->flags & CP_KEY_TEXT_ONLY);
 }
 
 static int

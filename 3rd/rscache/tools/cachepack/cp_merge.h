@@ -167,6 +167,31 @@ cp_merge_rank_for(int index, const char* path);
  * and the `*.generated.*` tables; 3 what a person wrote.
  */
 
+struct RSCache_RegisterField;
+
+/** What a server section's line for a client key is, against the cache's copy
+ *  of the record (cp_pack.c client_keys_check). */
+enum CP_ClientKeyVerdict
+{
+    /** The line is allowed and never listed: an `adds` key the cache states
+     *  none of (the value stays in the server half). */
+    CP_CLIENT_KEY_ACCEPT = 0,
+    /** The cache's own value: the line is redundant and is deleted. */
+    CP_CLIENT_KEY_REDUNDANT,
+    /** It disagrees with the cache (or states what the cache does not):
+     *  refused unless listed as debt. */
+    CP_CLIENT_KEY_DIFFERS,
+};
+
+/** `field` is the key's register row or NULL; `cache_states` is whether the
+ *  cache's copy states a value (not absent, not `default`); `equal` whether
+ *  the line says what the cache's copy says (both stating nothing counts). */
+enum CP_ClientKeyVerdict
+cp_client_key_verdict(
+    const struct RSCache_RegisterField* field,
+    int cache_states,
+    int equal);
+
 /** 1 when `key` is one the client reads: the type's key table encodes it, or
  *  a register field the client reads (`client = native`, `text = param`). */
 int

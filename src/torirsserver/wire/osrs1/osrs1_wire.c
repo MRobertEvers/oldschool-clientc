@@ -1346,12 +1346,19 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
         rsprot_p4_1234(&w, m.id);
         break;
     }
+    /*
+     * W1_SPELL_ONLY: revision 1's OPxxxT carries no selected obj and no slot
+     * (the use-on is OPxxxU, an opcode of its own), so it is always a cast.
+     * The shared wire_in_*_target tells a cast from a use-on by the obj and
+     * slot sentinels; with no obj field it read 0, took every cast for a
+     * use-on, and the spell's trigger never ran. Write the spell tail.
+     */
     case PKTOUT_NAME_OPLOCT:
     {
         MsgOpLocT m = { 0 };
         DECODE1(oploct, m);
-        name = wire_in_tile_target(&w, PKTOUT_NAME_OPLOCT, PKTOUT_NAME_OPLOCU, m.x, m.z, m.id,
-                                   m.selected_obj, m.selected_sub, m.selected_combined_id);
+        wire_in_tile(&w, m.x, m.z, m.id);
+        rsprot_p4_1234(&w, (uint32_t)m.selected_combined_id); /* W1_SPELL_ONLY */
         break;
     }
     case PKTOUT_NAME_OPLOCU:
@@ -1409,8 +1416,8 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     {
         MsgOpNpcT m = { 0 };
         DECODE1(opnpct, m);
-        name = wire_in_index_target(&w, PKTOUT_NAME_OPNPCT, PKTOUT_NAME_OPNPCU, m.index,
-                                    m.selected_obj, m.selected_sub, m.selected_combined_id);
+        wire_in_index(&w, m.index);
+        rsprot_p4_1234(&w, (uint32_t)m.selected_combined_id); /* W1_SPELL_ONLY */
         break;
     }
     case PKTOUT_NAME_OPNPCU:
@@ -1461,8 +1468,8 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     {
         MsgOpObjT m = { 0 };
         DECODE1(opobjt, m);
-        name = wire_in_tile_target(&w, PKTOUT_NAME_OPOBJT, PKTOUT_NAME_OPOBJU, m.x, m.z, m.id,
-                                   m.selected_obj, m.selected_sub, m.selected_combined_id);
+        wire_in_tile(&w, m.x, m.z, m.id);
+        rsprot_p4_1234(&w, (uint32_t)m.selected_combined_id); /* W1_SPELL_ONLY */
         break;
     }
     case PKTOUT_NAME_OPOBJU:
@@ -1534,8 +1541,8 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
     {
         MsgOpPlayerT m = { 0 };
         DECODE1(opplayert, m);
-        name = wire_in_index_target(&w, PKTOUT_NAME_OPPLAYERT, PKTOUT_NAME_OPPLAYERU, m.index,
-                                    m.selected_obj, m.selected_sub, m.selected_combined_id);
+        wire_in_index(&w, m.index);
+        rsprot_p4_1234(&w, (uint32_t)m.selected_combined_id); /* W1_SPELL_ONLY */
         break;
     }
     case PKTOUT_NAME_OPPLAYERU:
@@ -1813,6 +1820,7 @@ static const struct ToriRSServerWire k_w1_wire = {
     .appearance = APPEARANCE_ENC_OS1,
     .npc_type_max = TORIRSSERVER_NPC_CONFIG_MAX,
     .local_pid = WIRE_PID_LOGIN_REPLY,
+    .rebuild_keys_skip_tutorial_squares = 1,
     .payload = &k_w1_payload,
     .transcribed = k_w1_transcribed,
     .transcribed_count = (int)(sizeof(k_w1_transcribed) / sizeof(k_w1_transcribed[0])),

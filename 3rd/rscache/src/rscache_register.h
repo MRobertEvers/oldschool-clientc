@@ -79,6 +79,27 @@ enum RSCache_RegisterClient
     RSCACHE_REGISTER_CLIENT_ERROR,
 };
 
+/**
+ * What a server section may state for a key the client reads (`server_section`
+ * row). The client half of a record the cache holds is the cache's; this only
+ * decides what a server section's line for the key means (cachepack
+ * client_keys_check).
+ */
+enum RSCache_RegisterServerSection
+{
+    /** Default: a server section stating it disagrees with the cache unless
+     *  it is the cache's own value (and then it is redundant). */
+    RSCACHE_REGISTER_SERVER_SECTION_NONE = 0,
+    /** `adds`: a server section may state it for a record whose cache copy
+     *  states none, and the value stays in the server half. Where the cache
+     *  states one, the server's line is refused (equal: redundant; other:
+     *  wrong). */
+    RSCACHE_REGISTER_SERVER_SECTION_ADDS,
+    /** `own`: this revision's client never reads it from the record, so a
+     *  server section's value is the server's alone and never a disagreement. */
+    RSCACHE_REGISTER_SERVER_SECTION_OWN,
+};
+
 /** A server-band payload width. NONE: the field has no home in the band. */
 enum RSCache_RegisterWire
 {
@@ -137,6 +158,7 @@ struct RSCache_RegisterField
     char words[RSCACHE_REGISTER_WORDS_MAX][24];
     int word_values[RSCACHE_REGISTER_WORDS_MAX];
     int word_count;
+    enum RSCache_RegisterServerSection server_section;
 };
 
 struct RSCache_Register

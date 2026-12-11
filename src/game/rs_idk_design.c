@@ -214,7 +214,15 @@ RS_IdkDesign_Button(
     assert(design && provider);
 
     if( client_code >= RS_CC_CHANGE_HEAD_L && client_code <= RS_CC_SWITCH_TO_FEMALE )
-        RS_IdkDesign_EnsureResolved(design, provider);
+    {
+        /* Count again on every button: the preview's first frame may have
+         * resolved the table from the kits a previous session's players had
+         * made resident (the male ones an existing account wears) before the
+         * mount's whole-table load landed, and a count that stops there has
+         * no female kit to switch to and no kit past it to step onto. */
+        if( RS_IdkDesign_EnsureResolved(design, provider) )
+            RS_IdkDesign_ResolveKitCount(design, provider);
+    }
 
     if( client_code >= RS_CC_CHANGE_HEAD_L && client_code <= RS_CC_CHANGE_FEET_R )
     {
