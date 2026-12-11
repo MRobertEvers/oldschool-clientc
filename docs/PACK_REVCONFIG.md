@@ -858,7 +858,9 @@ follow, and the list above exists only until the content meets them:
   jewellery is used on it). None becomes a `torirs` record. The same holds
   for the 73 npc params the cache states otherwise.
 
-`torirs` holds the custom settings script, halloween 2026 and thistlewick.
+`torirs` holds the custom settings script, halloween 2026 and thistlewick,
+and what the old live lane carried, which the owner confirmed stays: the
+login-screen picture, sprites and song, the fps-cap scripts and enum_3504.
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
 
