@@ -16044,8 +16044,20 @@ ToriRSServer_WorldHandle(
     srv = player->world;
     ToriRSServer_WorldSetActive(srv, player);
     /* The reference's `lastResponse` (NetworkPlayer.decodeIn): any packet,
-     * keepalives included, says the client is there. */
-    player->last_response_tick = (int32_t)srv->tick;
+     * keepalives included, says the client is there.
+     *
+     * Only for a player with a client. A slot with no session (the in-process
+     * fixture player the selftest stands up) logs in with this clock at
+     * TORIRSSERVER_INPUT_TICK_NEVER -- "no client to time out" -- and a packet
+     * handed straight to the world must not arm it: the fixture sends input
+     * when its test clicks and nothing in between, so its first click started
+     * phase_logouts' 100-tick no-response clock and every stanza longer than
+     * that found its player logging out. `ToriRSServer_PlayerIsValid` then
+     * answered false, and npcs dropped the player as a target (the cow, the
+     * goblin, ToA and ToB bosses never swung), hunts skipped them, and their
+     * interactions ended. */
+    if( player->session )
+        player->last_response_tick = (int32_t)srv->tick;
 
     /* A loading rev-239 WorldView is not a playable client. It may report its
      * canvas and liveness, but clicks/resumes/movement must not start scripts
