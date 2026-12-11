@@ -29,9 +29,11 @@
 
 #include "lc_pack.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include "tool_posix_compat.h"
 
 /* Not `build/test_pack` — that is the test binary's own path, and mkdir would
@@ -139,8 +141,8 @@ test_round_trip(void)
     RSCACHE_CHECK(lc_pack_load(&pack, path, "param", 0));
     RSCACHE_CHECK_EQ(pack.malformed, 0);
 
-    RSCACHE_CHECK_STR_EQ(pack.names[14], "attackrate");
-    RSCACHE_CHECK_STR_EQ(pack.names[2634], "npc_hitpoints");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 14), "attackrate");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 2634), "npc_hitpoints");
     RSCACHE_CHECK_EQ(pack.max, 2636);
 
     /* The trailing note is readable as text, without the `//` or the padding. */
@@ -162,7 +164,7 @@ test_round_trip(void)
     struct LC_Pack reread;
     RSCACHE_CHECK(lc_pack_load(&reread, again, "param", 0));
     RSCACHE_CHECK_EQ(reread.max, pack.max);
-    RSCACHE_CHECK_STR_EQ(reread.names[14], "attackrate");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&reread, 14), "attackrate");
     RSCACHE_CHECK_STR_EQ(lc_pack_note(&reread, 14), "cache: attackrate");
     lc_pack_free(&reread);
     lc_pack_free(&pack);
@@ -318,8 +320,8 @@ test_malformed_lines_are_counted(void)
     /* Skipped, as the engine's own loader skips them — but counted, so a pack
      * that is being silently thinned says so. */
     RSCACHE_CHECK_EQ(pack.malformed, 2);
-    RSCACHE_CHECK_STR_EQ(pack.names[3], "goblin");
-    RSCACHE_CHECK_STR_EQ(pack.names[9], "guard");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 3), "goblin");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 9), "guard");
     lc_pack_free(&pack);
 }
 
@@ -336,7 +338,7 @@ test_spacing_normalises(void)
     RSCACHE_CHECK(lc_pack_load(&pack, path, "varp", 0));
     /* Whitespace around the `=` is not part of the name. It used to be, which
      * made `bankcert` unresolvable in a file that looked correct. */
-    RSCACHE_CHECK_STR_EQ(pack.names[115], "bankcert");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 115), "bankcert");
     RSCACHE_CHECK_EQ(lc_pack_find(&pack, "bankcert"), 115);
     RSCACHE_CHECK(lc_pack_save(&pack, path));
 
@@ -407,9 +409,9 @@ test_hash_both_on_one_line_is_malformed(void)
     struct LC_Pack pack;
     RSCACHE_CHECK(lc_pack_load(&pack, path, "script", 0));
     RSCACHE_CHECK_EQ(pack.malformed, 2);
-    RSCACHE_CHECK_STR_EQ(pack.names[1], "ok");
-    RSCACHE_CHECK(pack.names[2] == NULL);
-    RSCACHE_CHECK(pack.names[3] == NULL);
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 1), "ok");
+    RSCACHE_CHECK(lc_pack_name(&pack, 2) == NULL);
+    RSCACHE_CHECK(lc_pack_name(&pack, 3) == NULL);
     lc_pack_free(&pack);
 }
 
@@ -469,6 +471,173 @@ test_sparse_keeps_hashed_filler(void)
     lc_pack_free(&pack);
 }
 
+/* ---- sparse ids ---------------------------------------------------------- */
+
+/* Peak resident set so far, in KiB. ru_maxrss is KiB on Linux and bytes on
+ * macOS; this is the process's high-water mark, so a delta across a block is
+ * an upper bound on what the block itself cost. */
+static long
+peak_rss_kib(void)
+{
+    struct rusage usage;
+    getrusage(RUSAGE_SELF, &usage);
+#if defined(__APPLE__)
+    return (long)(usage.ru_maxrss / 1024);
+#else
+    return (long)usage.ru_maxrss;
+#endif
+}
+
+#define SPARSE_LOW_COUNT 3000
+#define SPARSE_BAND_BASE 0x01000000
+#define SPARSE_BAND_COUNT 4000
+#define SPARSE_BAND_RUN 3992
+
+/* A run from the band's base, the way the allocator hands them out, then a few
+ * a megabyte apart so the walk and the save cross empty stretches. */
+static int
+sparse_band_id(int k)
+{
+    if( k < SPARSE_BAND_RUN )
+        return SPARSE_BAND_BASE + k;
+    return SPARSE_BAND_BASE + (k - SPARSE_BAND_RUN + 1) * 0x100000;
+}
+
+/*
+ * A pack of ordinary low ids plus a band at 0x01000000 (docs/PACK_REVCONFIG.md,
+ * "32-bit ids on the server").
+ *
+ * The table used to be six arrays indexed by id and grown to the highest one, so
+ * one band id cost 0x01000000 slots per column: about 1.6 GB resident for this
+ * fixture, and a table per namespace per lane OOM-killed the server pack. The
+ * memory a table holds must follow how many names it lists, not how large they
+ * are — checked here by the process's peak RSS (getrusage), which the old layout
+ * fails by three orders of magnitude, and by the table's own accounting.
+ */
+static void
+test_sparse_band_ids(void)
+{
+    char path[512];
+    char again[512];
+    char line[128];
+    size_t cap = (size_t)(SPARSE_LOW_COUNT + SPARSE_BAND_COUNT) * 64 + 4096;
+    char* text = malloc(cap);
+    size_t len = 0;
+
+    RSCACHE_TEST_GROUP("sparse band ids");
+    assert(text);
+    tmp_path(path, sizeof(path), "sparse_band.pack");
+    tmp_path(again, sizeof(again), "sparse_band.out.pack");
+
+    len += (size_t)snprintf(text + len, cap - len, "// Low ids, then the server band.\n\n");
+    for( int id = 0; id < SPARSE_LOW_COUNT; id++ )
+    {
+        if( id == SPARSE_LOW_COUNT / 2 )
+            len += (size_t)snprintf(text + len, cap - len, "// Halfway.\n");
+        snprintf(line, sizeof(line), id % 100 == 0 ? "%d=low_%d  // every hundredth\n"
+                                                   : "%d=low_%d\n",
+                 id, id);
+        len += (size_t)snprintf(text + len, cap - len, "%s", line);
+    }
+    len += (size_t)snprintf(text + len, cap - len, "\n// The band starts here.\n");
+    for( int k = 0; k < SPARSE_BAND_COUNT; k++ )
+    {
+        if( k % 500 == 0 )
+            snprintf(line, sizeof(line), "%d=band_%d hashcode(%d)\n", sparse_band_id(k), k, -k);
+        else
+            snprintf(line, sizeof(line), "%d=band_%d\n", sparse_band_id(k), k);
+        len += (size_t)snprintf(text + len, cap - len, "%s", line);
+    }
+    len += (size_t)snprintf(text + len, cap - len, "\n// End of the band.\n");
+    RSCACHE_CHECK(write_file(path, text));
+
+    long rss_before = peak_rss_kib();
+    struct LC_Pack pack;
+    RSCACHE_CHECK(lc_pack_load(&pack, path, "npc", 0));
+    long rss_after = peak_rss_kib();
+
+    /* The load itself: a few hundred KiB of strings and pages. 64 MiB leaves
+     * room for allocator noise and is still 25x under the old cost. */
+    RSCACHE_CHECK(rss_after - rss_before < 64 * 1024);
+    RSCACHE_CHECK(lc_pack_storage_bytes(&pack) < 1024u * 1024u);
+    RSCACHE_CHECK_EQ(pack.count, SPARSE_LOW_COUNT + SPARSE_BAND_COUNT);
+    RSCACHE_CHECK_EQ(pack.max, sparse_band_id(SPARSE_BAND_COUNT - 1) + 1);
+    RSCACHE_CHECK_EQ(pack.malformed, 0);
+
+    /* By id and by name, at both ends. */
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, 7), "low_7");
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&pack, sparse_band_id(1234)), "band_1234");
+    RSCACHE_CHECK(lc_pack_name(&pack, sparse_band_id(SPARSE_BAND_COUNT - 1) - 1) == NULL);
+    RSCACHE_CHECK(lc_pack_name(&pack, SPARSE_LOW_COUNT) == NULL);
+    RSCACHE_CHECK(lc_pack_name(&pack, -1) == NULL);
+    RSCACHE_CHECK(lc_pack_name(&pack, 0x7fffffff) == NULL);
+    RSCACHE_CHECK_EQ(lc_pack_find(&pack, "low_2999"), 2999);
+    RSCACHE_CHECK_EQ(lc_pack_find(&pack, "band_3999"), sparse_band_id(3999));
+    RSCACHE_CHECK_EQ(lc_pack_find(&pack, "band_4000"), -1);
+    int code = 1;
+    RSCACHE_CHECK(lc_pack_hashcode(&pack, sparse_band_id(500), &code) && code == -500);
+    RSCACHE_CHECK_STR_EQ(lc_pack_note(&pack, 300), "every hundredth");
+    RSCACHE_CHECK_STR_EQ(lc_pack_preceding(&pack, sparse_band_id(0)),
+                         "\n// The band starts here.\n");
+
+    /* In order, every listed id once, nothing else. */
+    int seen = 0;
+    int last = -1;
+    int ordered = 1;
+    LC_PACK_FOR_EACH(&pack, id)
+    {
+        int expect = seen < SPARSE_LOW_COUNT ? seen : sparse_band_id(seen - SPARSE_LOW_COUNT);
+        ordered &= id > last && id == expect;
+        last = id;
+        seen++;
+    }
+    RSCACHE_CHECK(ordered);
+    RSCACHE_CHECK_EQ(seen, SPARSE_LOW_COUNT + SPARSE_BAND_COUNT);
+    RSCACHE_CHECK_EQ(lc_pack_next(&pack, SPARSE_LOW_COUNT - 1), sparse_band_id(0));
+    RSCACHE_CHECK_EQ(lc_pack_next(&pack, sparse_band_id(SPARSE_BAND_COUNT - 1)), -1);
+
+    /* Saved and reloaded byte for byte: the fixture is canonical, so the save
+     * is the fixture, and a save of the reload is the save. */
+    remove(again);
+    RSCACHE_CHECK(lc_pack_save(&pack, again));
+    char* saved = read_file(again);
+    RSCACHE_CHECK(saved && strcmp(saved, text) == 0);
+    struct LC_Pack reread;
+    RSCACHE_CHECK(lc_pack_load(&reread, again, "npc", 0));
+    RSCACHE_CHECK_EQ(reread.count, pack.count);
+    RSCACHE_CHECK_EQ(reread.max, pack.max);
+    RSCACHE_CHECK(lc_pack_save(&reread, again));
+    char* resaved = read_file(again);
+    RSCACHE_CHECK(resaved && saved && strcmp(resaved, saved) == 0);
+    RSCACHE_CHECK(peak_rss_kib() - rss_before < 64 * 1024);
+
+    /* Removing the top id lowers max to the next listed id, across the gap. */
+    RSCACHE_CHECK(lc_pack_remove(&reread, sparse_band_id(SPARSE_BAND_COUNT - 1)));
+    RSCACHE_CHECK_EQ(reread.max, sparse_band_id(SPARSE_BAND_COUNT - 2) + 1);
+    for( int k = 0; k < SPARSE_BAND_COUNT - 1; k++ )
+        lc_pack_remove(&reread, sparse_band_id(k));
+    RSCACHE_CHECK_EQ(reread.max, SPARSE_LOW_COUNT);
+
+    /* Nothing special about the band: the top of the id space is one page.
+     * LC_PACK_ID_MAX, not INT32_MAX, so `max` (one past it) is still an int. */
+    RSCACHE_CHECK(lc_pack_set(&reread, LC_PACK_ID_MAX, "top"));
+    RSCACHE_CHECK(!lc_pack_set(&reread, 0x7fffffff, "past_top"));
+    RSCACHE_CHECK_EQ(reread.max, 0x7fffffff);
+    RSCACHE_CHECK_STR_EQ(lc_pack_name(&reread, LC_PACK_ID_MAX), "top");
+    RSCACHE_CHECK_EQ(lc_pack_find(&reread, "top"), LC_PACK_ID_MAX);
+    RSCACHE_CHECK_EQ(lc_pack_next(&reread, SPARSE_LOW_COUNT - 1), LC_PACK_ID_MAX);
+    RSCACHE_CHECK_EQ(lc_pack_next(&reread, LC_PACK_ID_MAX), -1);
+    RSCACHE_CHECK_EQ(lc_pack_next(&reread, 0x7fffffff), -1);
+    RSCACHE_CHECK(lc_pack_storage_bytes(&reread) < 1024u * 1024u);
+    RSCACHE_CHECK(peak_rss_kib() - rss_before < 64 * 1024);
+
+    free(resaved);
+    free(saved);
+    free(text);
+    lc_pack_free(&reread);
+    lc_pack_free(&pack);
+}
+
 int
 main(void)
 {
@@ -483,5 +652,6 @@ main(void)
     test_hash_both_on_one_line_is_malformed();
     test_hash_survives_merge_and_rename();
     test_sparse_keeps_hashed_filler();
+    test_sparse_band_ids();
     return rscache_test_report("pack");
 }

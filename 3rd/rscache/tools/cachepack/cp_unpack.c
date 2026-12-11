@@ -239,9 +239,9 @@ report_stale_names(
     FILE* out = NULL;
     char path[1400];
 
-    for( int id = 0; id < pack->capacity; id++ )
+    LC_PACK_FOR_EACH(pack, id)
     {
-        if( !pack->names || !pack->names[id] || !pack->names[id][0] )
+        if( !lc_pack_name(pack, id)[0] )
             continue;
         if( cp_group_find_id(group, id) >= 0 )
             continue;
@@ -259,7 +259,7 @@ report_stale_names(
             }
         }
         if( out )
-            fprintf(out, "%d=%s\n", id, pack->names[id]);
+            fprintf(out, "%d=%s\n", id, lc_pack_name(pack, id));
         stale++;
     }
     if( out )
