@@ -29,6 +29,7 @@
 #endif
 
 static const char* CACHE_DIRS[] = {
+    "cache.osrs1",
     "cache.kronos",
     "cache.osrs184",
     "cache.osrs230",
@@ -44,6 +45,7 @@ struct cache_profile_entry
 };
 
 static const struct cache_profile_entry CACHE_PROFILES[] = {
+    { "cache.osrs1", "osrs1" },
     { "cache.kronos", "kronos" },
     { "cache.osrs184", "osrs184" },
     { "cache.osrs230", "osrs230" },

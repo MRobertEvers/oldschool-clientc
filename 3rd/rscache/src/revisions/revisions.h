@@ -97,6 +97,10 @@ RSCache_ProfileDat2Rs643(void);
 struct RSCache
 RSCache_ProfileDat2Rs727(void);
 
+/** OSRS 1, the February 2013 launch build (`cache.osrs1`). */
+struct RSCache
+RSCache_ProfileDat2Osrs1(void);
+
 /** Kronos-flavoured OSRS 184 (`cache.kronos`). Carries RSCACHE_QUIRK_KRONOS. */
 struct RSCache
 RSCache_ProfileDat2Osrs184Kronos(void);

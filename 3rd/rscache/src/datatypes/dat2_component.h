@@ -288,7 +288,28 @@ enum RSCache_Dat2ComponentDecodeEra
 {
     RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS = 0,
     RSCACHE_DAT2_COMPONENT_DECODE_ERA_643,
+    /** The OldSchool launch build (rev 1). IF1 is the OSRS record unchanged; IF3
+     *  (IfType.decode3) is the OSRS record *without* the four size/position mode
+     *  bytes, type 0's no-click-through byte, type 6's trailing short (and the
+     *  mode-gated override shorts) and type 9's direction byte. Type 5's flag byte
+     *  is a plain tiling boolean. Hooks and transmit lists are the OSRS ones. */
+    RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS1,
 };
+
+/* --- codec versions --------------------------------------------------------
+ * The dat2 component codec, selected by RSCache_Dat2ComponentCodecVersion and
+ * carried into the decoder as the `era` of RSCache_Dat2ComponentDecodeRev. The
+ * slot is shared with the dat1 component codec (rev_dat1_lc225.c pins 1 there),
+ * so the dat2 numbers start past the dat1 ones; a dat2 profile only ever sees
+ * these. */
+#define RSCACHE_CODEC_DAT2_COMPONENT_OSRS 10
+#define RSCACHE_CODEC_DAT2_COMPONENT_RS2 11
+/** OldSchool launch build, see RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS1. */
+#define RSCACHE_CODEC_DAT2_COMPONENT_OSRS1 12
+
+/** Which dat2 component codec this cache uses. */
+int
+RSCache_Dat2ComponentCodecVersion(const struct RSCache* cache);
 
 /** Interfaces reference-table version at which OSRS revision 237 widened the
  *  type-6 model ids from u16 to i32 (if1 reads two, if3 one). RuneLite gates

@@ -51,11 +51,7 @@ read_arguments(
     }
     struct RSCache_Dat2ComponentScriptVar* args =
         RSCACHE_CALLOC((size_t)len, sizeof(struct RSCache_Dat2ComponentScriptVar));
-    if( !args )
-    {
-        *outLen = 0;
-        return NULL;
-    }
+    assert(args);
     for( int32_t i = 0; i < len; i++ )
     {
         int t = g1(buf);
@@ -88,11 +84,7 @@ read_triggers(
         return NULL;
     }
     int32_t* t = RSCACHE_MALLOC(sizeof(int32_t) * (size_t)len);
-    if( !t )
-    {
-        *outLen = 0;
-        return NULL;
-    }
+    assert(t);
     for( int32_t i = 0; i < len; i++ )
         t[i] = (int32_t)g4(buf);
     *outLen = len;
@@ -248,7 +240,26 @@ RSCache_Dat2ComponentDecodeRevFromProfile(
         .index_revision = index_revision,
         .game_revision = (int32_t)cache->revision,
     };
+    /* The launch-build IF3 record is a third shape, and only a revision module
+     * can say a cache has it (the pin), so it overrides the family default. */
+    if( RSCache_Dat2ComponentCodecVersion(cache) == RSCACHE_CODEC_DAT2_COMPONENT_OSRS1 )
+        rev.era = RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS1;
     return rev;
+}
+
+int
+RSCache_Dat2ComponentCodecVersion(const struct RSCache* cache)
+{
+    assert(cache);
+    int derived = RSCache_IsRs2Dat2(cache) ? RSCACHE_CODEC_DAT2_COMPONENT_RS2
+                                           : RSCACHE_CODEC_DAT2_COMPONENT_OSRS;
+    return RSCache_CodecVersionOr(cache, RSCACHE_TYPE_COMPONENT, derived);
+}
+
+static bool
+rev_is_osrs1(struct RSCache_Dat2ComponentDecodeRev rev)
+{
+    return rev.era == RSCACHE_DAT2_COMPONENT_DECODE_ERA_OSRS1;
 }
 
 static bool
@@ -935,21 +946,36 @@ RSCache_Dat2ComponentDecodeIf3(
     self->clientCode = g2(buf);
     self->baseX = g2b(buf);
     self->baseY = g2b(buf);
-    if( self->type == 9 )
+    if( rev_is_osrs1(rev) )
     {
-        self->baseWidth = g2b(buf);
-        self->baseHeight = g2b(buf);
+        /* Launch build: a line's width is unsigned and only its height signed
+         * (IfType.decode3), and there are no size/position modes at all — every
+         * IF3 component is absolute. */
+        self->baseWidth = g2(buf);
+        self->baseHeight = self->type == 9 ? g2b(buf) : g2(buf);
+        self->widthMode = 0;
+        self->heightMode = 0;
+        self->xMode = 0;
+        self->yMode = 0;
     }
     else
     {
-        self->baseWidth = g2(buf);
-        self->baseHeight = g2(buf);
-    }
+        if( self->type == 9 )
+        {
+            self->baseWidth = g2b(buf);
+            self->baseHeight = g2b(buf);
+        }
+        else
+        {
+            self->baseWidth = g2(buf);
+            self->baseHeight = g2(buf);
+        }
 
-    self->widthMode = g1b(buf);
-    self->heightMode = g1b(buf);
-    self->xMode = g1b(buf);
-    self->yMode = g1b(buf);
+        self->widthMode = g1b(buf);
+        self->heightMode = g1b(buf);
+        self->xMode = g1b(buf);
+        self->yMode = g1b(buf);
+    }
 
     self->layer = g2(buf);
     if( self->layer == 65535 )
@@ -963,12 +989,20 @@ RSCache_Dat2ComponentDecodeIf3(
     {
         self->scrollWidth = g2(buf);
         self->scrollHeight = g2(buf);
-        self->noClickThrough = (g1(buf) == 1);
+        if( !rev_is_osrs1(rev) )
+            self->noClickThrough = (g1(buf) == 1);
     }
     if( self->type == 5 )
     {
         self->graphic = (int32_t)g4(buf);
         self->angle = (int32_t)g2(buf);
+        if( rev_is_osrs1(rev) )
+        {
+            /* Launch build: a plain tiling boolean (`g1 == 1`); no alpha bit. */
+            self->tiled = (g1(buf) == 1);
+            self->alpha = false;
+        }
+        else
         {
             uint8_t flags = (uint8_t)g1(buf);
             self->alpha = (flags & 0x2) != 0;
@@ -1012,7 +1046,10 @@ RSCache_Dat2ComponentDecodeIf3(
         if( self->modelSeqId == 65535 )
             self->modelSeqId = -1;
         self->modelOrthographic = (g1(buf) == 1);
-        self->aShort50 = (int16_t)g2(buf);
+        /* Launch build: the record ends at the orthographic flag. Its modes are
+         * all zero, so the mode-gated override shorts below are absent too. */
+        if( !rev_is_osrs1(rev) )
+            self->aShort50 = (int16_t)g2(buf);
         if( rev_is_643(rev) )
         {
             self->aShort49 = (int16_t)g2(buf);
@@ -1058,7 +1095,8 @@ RSCache_Dat2ComponentDecodeIf3(
     {
         self->lineWidth = g1(buf);
         self->color = (int32_t)g4(buf);
-        self->lineDirection = (g1(buf) == 1);
+        if( !rev_is_osrs1(rev) )
+            self->lineDirection = (g1(buf) == 1);
     }
 
     self->clickMask = g3(buf);
@@ -1467,10 +1505,13 @@ RSCache_Dat2ComponentEncodeIf3(
     p2(&buf, self->baseWidth);
     p2(&buf, self->baseHeight);
 
-    p1(&buf, (uint8_t)self->widthMode);
-    p1(&buf, (uint8_t)self->heightMode);
-    p1(&buf, (uint8_t)self->xMode);
-    p1(&buf, (uint8_t)self->yMode);
+    if( !rev_is_osrs1(rev) )
+    {
+        p1(&buf, (uint8_t)self->widthMode);
+        p1(&buf, (uint8_t)self->heightMode);
+        p1(&buf, (uint8_t)self->xMode);
+        p1(&buf, (uint8_t)self->yMode);
+    }
 
     /* Stored relative to the owning interface; the decoder adds it back. */
     if( self->layer == -1 )
@@ -1484,13 +1525,17 @@ RSCache_Dat2ComponentEncodeIf3(
     {
         p2(&buf, self->scrollWidth);
         p2(&buf, self->scrollHeight);
-        p1(&buf, self->noClickThrough ? 1 : 0);
+        if( !rev_is_osrs1(rev) )
+            p1(&buf, self->noClickThrough ? 1 : 0);
     }
     if( self->type == 5 )
     {
         p4(&buf, self->graphic);
         p2(&buf, self->angle);
-        p1(&buf, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
+        if( rev_is_osrs1(rev) )
+            p1(&buf, self->tiled ? 1 : 0);
+        else
+            p1(&buf, (self->alpha ? 0x2 : 0) | (self->tiled ? 0x1 : 0));
         p1(&buf, self->transparency);
         p1(&buf, self->outline);
         p4(&buf, self->graphicShadow);
@@ -1515,7 +1560,8 @@ RSCache_Dat2ComponentEncodeIf3(
         p2(&buf, self->modelZoom);
         p2(&buf, self->modelSeqId == -1 ? 65535 : (self->modelSeqId & 0xFFFF));
         p1(&buf, self->modelOrthographic ? 1 : 0);
-        p2(&buf, (uint16_t)self->aShort50);
+        if( !rev_is_osrs1(rev) )
+            p2(&buf, (uint16_t)self->aShort50);
         /* Both override shorts travel together whenever either size mode is
          * dynamic — see the decoder's note; gating them separately misaligns
          * everything after. */
@@ -1545,7 +1591,8 @@ RSCache_Dat2ComponentEncodeIf3(
     {
         p1(&buf, self->lineWidth);
         p4(&buf, self->color);
-        p1(&buf, self->lineDirection ? 1 : 0);
+        if( !rev_is_osrs1(rev) )
+            p1(&buf, self->lineDirection ? 1 : 0);
     }
 
     p3(&buf, self->clickMask);

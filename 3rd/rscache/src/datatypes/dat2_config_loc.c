@@ -72,6 +72,9 @@ RSCache_Dat2ConfigLocFlags(const struct RSCache* cache)
     if( codec == RSCACHE_CODEC_LOC_RS2_530 )
         flags |= RSCACHE_CONFIG_LOC_DECODE_RS2_530;
 
+    if( codec == RSCACHE_CODEC_LOC_OSRS1 )
+        flags |= RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN;
+
     if( codec == RSCACHE_CODEC_LOC_RS2 || codec == RSCACHE_CODEC_LOC_RS2_727 )
         flags |= RSCACHE_CONFIG_LOC_DECODE_RS2_NESTED_MODELS;
 
@@ -672,7 +675,8 @@ RSCache_Dat2ConfigLocEncodeFlags(
      * changes the *encode* as well as the decode.
      */
     bool no_retain =
-        (flags & (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2)) != 0;
+        (flags & (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2 |
+                  RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN)) != 0;
     if( LOC_HAS(SOUND) )
     {
         p1(&buffer, 78);
@@ -1613,7 +1617,8 @@ RSCache_Dat2ConfigLocDecodeOp(
             loc->ambient_sound_id = g2(buffer);
             loc->ambient_sound_distance = g1(buffer);
             if( !(flags &
-                  (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2)) )
+                  (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2 |
+                   RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN)) )
                 loc->ambient_sound_retain = g1(buffer);
             LOC_STATE(SOUND);
             break;
@@ -1624,7 +1629,8 @@ RSCache_Dat2ConfigLocDecodeOp(
             loc->ambient_sound_ticks_max = g2(buffer);
             loc->ambient_sound_distance = g1(buffer);
             if( !(flags &
-                  (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2)) )
+                  (RSCACHE_CONFIG_LOC_DECODE_KRONOS | RSCACHE_CONFIG_LOC_DECODE_RS2 |
+                   RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN)) )
                 loc->ambient_sound_retain = g1(buffer);
             int count = g1(buffer);
             RSCACHE_FREE(loc->ambient_sound_ids);

@@ -384,6 +384,10 @@ struct RSCache_Dat2ConfigLoc
 /** Rev 242+: the multiloc is opcodes 97/98 with three-byte loc ids (0xffffff
  * is none); 242 writes every 77/92 record that way. */
 #define RSCACHE_CONFIG_LOC_DECODE_REV242_MULTI24 512
+/** OldSchool launch stream (RSCACHE_CODEC_LOC_OSRS1): opcodes 78/79 carry no
+ *  ambient_sound_retain byte after the distance. Same wire effect as the Kronos
+ *  quirk, but a property of the revision rather than of a client build. */
+#define RSCACHE_CONFIG_LOC_DECODE_NO_SOUND_RETAIN 1024
 
 /* --- codec versions -------------------------------------------------------- */
 /*
@@ -408,6 +412,15 @@ struct RSCache_Dat2ConfigLoc
 #define RSCACHE_CODEC_LOC_RS2_727 3
 /** Rev 530 RS2 opcode semantics with the earlier flat opcode 1/5 model lists. */
 #define RSCACHE_CODEC_LOC_RS2_530 4
+/**
+ * The OldSchool launch build (rev 1, February 2013). The OSRS opcode table as the
+ * launch client's LocType.decode reads it: opcodes 78 (`u16 sound, u8 range`) and
+ * 79 (`u16 min, u16 max, u8 range, u8 count, count x u16`) have no retain byte.
+ * Every other opcode it knows is the OSRS codec's own width. Measured on
+ * cache.osrs1: 26210/26210 records consume exactly under this codec, 26061 under
+ * RSCACHE_CODEC_LOC_OSRS.
+ */
+#define RSCACHE_CODEC_LOC_OSRS1 5
 
 /** Which loc codec this cache uses. */
 int
