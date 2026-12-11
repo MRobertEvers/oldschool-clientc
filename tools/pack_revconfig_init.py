@@ -508,6 +508,13 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                               % (pure_assets_file, index, gid, redirects[(index, gid)][0],
                                  name, f))
                 candidates.append("asset %d %d %s" % (index, gid, name))
+                if index not in inventory.get("named", ()) and not attr:
+                    # An index the base cache stores no names for: the group
+                    # was named `<rev>/<name>` before file() existed, and its
+                    # hash is kept so the pure pair's bytes do not move. A
+                    # number, not hashname(): a hashname is also the spelling
+                    # scripts use, and theirs is the tree's name.
+                    attr = "hashcode(%d)" % dat2_name_hash("%s/%s" % (out_name, name))
             # The fields after the name, as a tree's pack line has them
             # (3rd/rscache/src/rscache_packline.h): the name hash the tree's
             # line states, then, for a redirect, where its files are. The

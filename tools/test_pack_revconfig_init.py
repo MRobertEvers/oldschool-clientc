@@ -346,7 +346,7 @@ class Tree(unittest.TestCase):
         of a group the tree edited, from <dir>/<rev>/<name>; named indexes keep
         the original name, so its hash and the scripts' references stay."""
         put(self.root, "pack/osrs243/pure_assets.txt",
-            "// generated\n7 0 npc/goblin models\n")
+            "// generated\n7 0 npc/goblin models\n12 2 plain scripts\n")
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}, 1: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}, "named": {7}}
         init.generate(self.root, "osrs243", None, pure=True, inventory=inventory,
@@ -355,6 +355,11 @@ class Tree(unittest.TestCase):
         self.assertIn("assets = pure_assets.txt", read(out, "pack_revconfig_osrs243.ini"))
         self.assertEqual(body(read(out, "7_models.pack")),
                          ['0 = npc/goblin file("osrs243/npc/goblin")', "1 = npc/hans"])
+        # An index the base stores no names for keeps the hash the group had
+        # when it was named osrs243/<name>.
+        self.assertIn('2 = plain hashcode(%d) file("osrs243/plain")'
+                      % init.dat2_name_hash("osrs243/plain"),
+                      body(read(out, "12_clientscripts.pack")))
         self.assertIn("asset 7 0 npc/goblin", body(read(out, "lane_candidates.txt")))
 
     def test_edits_are_named(self):
