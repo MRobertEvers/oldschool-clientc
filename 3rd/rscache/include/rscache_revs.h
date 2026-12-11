@@ -41,7 +41,7 @@ extern const struct RSCache_Rev RSCACHE_REV_OSRS243;
 /** osrs243 with wide ids, by RSCACHE_WIDE_* mask (not in rscache_revs[]:
  *  RSCache_ProfileWiden hands them out). */
 /** osrs243's derived revisions (src/revisions/tables/osrs243_wide.c):
- *  osrs243_loc_npc_obj, osrs243_param, osrs243_loc_npc_obj_param; and each
+ *  osrs243_loc_npc_obj_seq, osrs243_param, osrs243_loc_npc_obj_seq_param; and each
  *  one's wide set (RSCACHE_WIDE_*). */
 #define RSCACHE_REV_OSRS243_DERIVED_COUNT 3
 extern const struct RSCache_Rev RSCACHE_REV_OSRS243_DERIVED[RSCACHE_REV_OSRS243_DERIVED_COUNT];

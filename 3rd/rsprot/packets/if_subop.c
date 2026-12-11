@@ -32,7 +32,7 @@ packet_if_subop_v2_in(RsprotExec *x, MsgIfSubOp *m)
     RSPROT_U1(x, m->subop);
 }
 
-/* v3 -- revs osrs243_loc_npc_obj. */
+/* v3 -- revs osrs243_loc_npc_obj_seq. */
 void
 packet_if_subop_v3_in(RsprotExec *x, MsgIfSubOp *m)
 {
@@ -51,7 +51,7 @@ const RsprotVersionRange rsprot_if_subop_in[] = {
     { RSPROT_OSRS_ID(224), RSPROT_OSRS_ID(241), (RsprotCodecFn)packet_if_subop_v1_in },
     { RSPROT_OSRS_ID(242), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_if_subop_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_if_subop_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_if_subop_v3_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_if_subop_v3_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_if_subop_v2_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_if_subop_v2_in },
 };

@@ -200,7 +200,7 @@ app_rebuild_rig_dump(
             p->view_placement.has_abs ? p->view_placement.abs_x : -1,
             p->view_placement.has_abs ? p->view_placement.abs_z : -1,
             p->view_placement.home_view,
-            p->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)p->animation.primary.anim_id,
+            p->animation.primary.anim_id == (int32_t)-1 ? -1 : (int)p->animation.primary.anim_id,
             p->view_placement.parked,
             p->view_placement.parked_by_step ? " by_step" : "");
     }
@@ -223,7 +223,7 @@ app_rebuild_rig_dump(
             e->draw_position.x,
             e->draw_position.z,
             e->view_placement.home_view,
-            e->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)e->animation.primary.anim_id);
+            e->animation.primary.anim_id == (int32_t)-1 ? -1 : (int)e->animation.primary.anim_id);
     }
     n = 0;
     pool = &world->entities.obj_stack;
@@ -580,7 +580,7 @@ app_rebuild_rig_tick(struct App* app)
                             f,
                             "seq npc %d %d parked=%d\n",
                             e->server_slot,
-                            e->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)e->animation.primary.anim_id,
+                            e->animation.primary.anim_id == (int32_t)-1 ? -1 : (int)e->animation.primary.anim_id,
                             e->view_placement.parked);
                 }
                 for( int i = World_EntityPoolHead(&world->entities.player); i != WORLD_ENTITY_NIL;
@@ -593,7 +593,7 @@ app_rebuild_rig_tick(struct App* app)
                             f,
                             "seq player %d %d parked=%d draw=%.2f,%.2f route_length=%d grid=%d,%d\n",
                             i,
-                            p->animation.primary.anim_id == (uint16_t)-1 ? -1 : (int)p->animation.primary.anim_id,
+                            p->animation.primary.anim_id == (int32_t)-1 ? -1 : (int)p->animation.primary.anim_id,
                             p->view_placement.parked,
                             p->draw_position.fx + world->_base_tile_x * 128.0f,
                             p->draw_position.fz + world->_base_tile_z * 128.0f,

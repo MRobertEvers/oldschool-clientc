@@ -167,9 +167,9 @@ static const WorldEntityInfoV7Write k_worldentity_info_osrs243_write = {
     .ext_count = 2,
 };
 
-/* osrs243_loc_npc_obj */
-static const WorldEntityInfoV7Write k_worldentity_info_osrs243_loc_npc_obj_write = {
-    .revision = "osrs243_loc_npc_obj",
+/* osrs243_loc_npc_obj_seq */
+static const WorldEntityInfoV7Write k_worldentity_info_osrs243_loc_npc_obj_seq_write = {
+    .revision = "osrs243_loc_npc_obj_seq",
     .spawn = {
         { RSPROT_WE_SPAWN_PRIORITY, rsprot_p1 },
         { RSPROT_WE_SPAWN_EXT_FLAGS, rsprot_p1_sub128 },
@@ -199,7 +199,7 @@ worldentity_info_v7_write(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return &k_worldentity_info_osrs241_write;
     case RSPROT_OSRS_ID(242): return &k_worldentity_info_osrs242_write;
     case RSPROT_OSRS_ID(243): return &k_worldentity_info_osrs243_write;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return &k_worldentity_info_osrs243_loc_npc_obj_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return &k_worldentity_info_osrs243_loc_npc_obj_seq_write;
     default: return NULL;
     }
 }

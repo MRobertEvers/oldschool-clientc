@@ -50,7 +50,7 @@ npc_info_large_v6_osrs(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return npc_info_large_v6_osrs241;
     case RSPROT_OSRS_ID(242): return npc_info_large_v6_osrs242;
     case RSPROT_OSRS_ID(243): return npc_info_large_v6_osrs243;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return npc_info_large_v6_osrs243_loc_npc_obj;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return npc_info_large_v6_osrs243_loc_npc_obj_seq;
     default: return NULL;
     }
 }
@@ -108,7 +108,7 @@ npc_info_small_v6_osrs(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return npc_info_small_v6_osrs241;
     case RSPROT_OSRS_ID(242): return npc_info_small_v6_osrs242;
     case RSPROT_OSRS_ID(243): return npc_info_small_v6_osrs243;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return npc_info_small_v6_osrs243_loc_npc_obj;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return npc_info_small_v6_osrs243_loc_npc_obj_seq;
     default: return NULL;
     }
 }

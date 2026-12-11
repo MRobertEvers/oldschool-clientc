@@ -2738,11 +2738,11 @@ World_ActorRouteAbortAnim(
 
     if( World_MoverModel(world) != TORIRS_MOVER_FRAME_DELTA )
         return;
-    if( animation->primary.anim_id == (uint16_t)-1 )
+    if( animation->primary.anim_id == (int32_t)-1 )
         return;
     if( World_SeqPostanimMove(world, seq) != 1 )
         return;
-    animation->primary.anim_id = (uint16_t)-1;
+    animation->primary.anim_id = (int32_t)-1;
     animation->primary.frame = 0;
     animation->primary.cycle = 0;
     animation->primary.delay = 0;
@@ -3648,14 +3648,14 @@ World_SetAnimationTrack(
                                                          : &animation->primary;
     if( animation_id < 0 )
     {
-        step->anim_id = (uint16_t)-1;
+        step->anim_id = (int32_t)-1;
         step->frame = 0;
         step->cycle = 0;
         return;
     }
-    if( step->anim_id != (uint16_t)animation_id )
+    if( step->anim_id != (int32_t)animation_id )
     {
-        step->anim_id = (uint16_t)animation_id;
+        step->anim_id = (int32_t)animation_id;
         step->frame = 0;
         step->cycle = 0;
         World_SeqWant(world, animation_id);
@@ -3783,11 +3783,11 @@ world_seq_want_tracks(
     struct World* world,
     struct WorldEntityFacet_Animation const* animation)
 {
-    if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 )
+    if( animation->primary.anim_id != (int32_t)-1 && animation->primary.anim_id != 0 )
         World_SeqWant(world, animation->primary.anim_id);
     if( animation->pending_set )
         World_SeqWant(world, animation->pending_anim_id);
-    if( animation->secondary.anim_id != (uint16_t)-1 && animation->secondary.anim_id != 0 )
+    if( animation->secondary.anim_id != (int32_t)-1 && animation->secondary.anim_id != 0 )
         World_SeqWant(world, animation->secondary.anim_id);
 }
 
@@ -4166,7 +4166,7 @@ world_restart_readyanim_under_action(
 {
     if( delay != 0 || readyanim < 0 )
         return;
-    if( animation->secondary.anim_id != (uint16_t)readyanim )
+    if( animation->secondary.anim_id != (int32_t)readyanim )
         return;
     animation->secondary.frame = 0;
     animation->secondary.cycle = 0;
@@ -4189,7 +4189,7 @@ world_apply_primary_animation(
 {
     if( seq_id < 0 )
     {
-        animation->primary.anim_id = (uint16_t)-1;
+        animation->primary.anim_id = (int32_t)-1;
         animation->primary.frame = 0;
         animation->primary.cycle = 0;
         animation->primary.delay = 0;
@@ -4202,7 +4202,7 @@ world_apply_primary_animation(
      * in the client's assets table however often it is sent. */
     World_SeqWant(world, seq_id);
 
-    if( animation->primary.anim_id == (uint16_t)seq_id )
+    if( animation->primary.anim_id == (int32_t)seq_id )
     {
         int restart = World_SeqDuplicateBehavior(world, seq_id);
         /*
@@ -4251,17 +4251,17 @@ world_apply_primary_animation(
      * TzKal-Zuk's zuk_attack (forcedpriority 10) under his zuk_defend (6) on
      * the first swing of the fight. The decision waits for the load instead.
      */
-    if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
+    if( animation->primary.anim_id != (int32_t)-1 && animation->primary.anim_id != 0 &&
         (World_SeqPriority(world, seq_id) < 0 ||
          World_SeqPriority(world, animation->primary.anim_id) < 0) )
     {
         animation->pending_set = 1;
-        animation->pending_anim_id = (uint16_t)seq_id;
+        animation->pending_anim_id = (int32_t)seq_id;
         animation->pending_delay = (uint8_t)delay;
         animation->pending_cycle = world->cycle;
         return;
     }
-    if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
+    if( animation->primary.anim_id != (int32_t)-1 && animation->primary.anim_id != 0 &&
         World_SeqPriority(world, seq_id) <
             World_SeqPriority(world, animation->primary.anim_id) )
     {
@@ -4278,11 +4278,11 @@ world_apply_primary_animation(
             seq_id,
             World_SeqPriority(world, seq_id),
             (int)animation->primary.anim_id,
-            (int)(int16_t)animation->secondary.anim_id,
+            (int)animation->secondary.anim_id,
             (int)animation->secondary.frame,
             (int)animation->secondary.cycle);
 
-    animation->primary.anim_id = (uint16_t)seq_id;
+    animation->primary.anim_id = (int32_t)seq_id;
     animation->primary.frame = 0;
     animation->primary.cycle = 0;
     animation->primary.delay = (uint8_t)delay;
@@ -4310,7 +4310,7 @@ World_ResolvePendingPrimaryAnimation(
     seq_id = animation->pending_anim_id;
     if( World_SeqPriority(world, seq_id) < 0 )
         return;
-    if( animation->primary.anim_id != (uint16_t)-1 && animation->primary.anim_id != 0 &&
+    if( animation->primary.anim_id != (int32_t)-1 && animation->primary.anim_id != 0 &&
         World_SeqPriority(world, animation->primary.anim_id) < 0 )
         return;
     /* The start delay counts from the packet, not from the load. */
@@ -5018,7 +5018,7 @@ World_NpcHeadCustom(
 static void
 world_stop_primary(struct WorldEntityFacet_Animation* anim)
 {
-    anim->primary.anim_id = (uint16_t)-1;
+    anim->primary.anim_id = (int32_t)-1;
     anim->primary.frame = 0;
     anim->primary.cycle = 0;
     anim->primary.loop = 0;
@@ -5055,7 +5055,7 @@ world_freeze_set(
         if( f->frozen )
         {
             f->drawn = *anim;
-            f->drawn.primary.anim_id = (uint16_t)-1;
+            f->drawn.primary.anim_id = (int32_t)-1;
             f->drawn.primary.frame = 0;
             f->drawn.primary.cycle = 0;
             f->drawn.primary.loop = 0;

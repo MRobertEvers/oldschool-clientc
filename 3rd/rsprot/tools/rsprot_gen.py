@@ -708,7 +708,7 @@ def entry_point_problems(files):
     as the version that table names: a revision's executor calls the entry
     point, and the registry reads the table, so the two may not disagree.
     Covers the osrs and osrsm families (the rs family's codecs are generated),
-    derived revisions (osrs243_loc_npc_obj) included."""
+    derived revisions (osrs243_loc_npc_obj_seq) included."""
     revs = sorted((r.family, r.major, r.minor)
                   for r in (parse_rev(n[:-len("_prot.h")])
                             for n in listing(files, "gen", ".h")

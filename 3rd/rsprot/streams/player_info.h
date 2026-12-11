@@ -58,7 +58,7 @@ int player_info_osrsm241(
     RsprotPlayerInfo *pi, const uint8_t *data, int32_t len, RsprotInfoList *out);
 int player_info_osrsm242(
     RsprotPlayerInfo *pi, const uint8_t *data, int32_t len, RsprotInfoList *out);
-int player_info_osrs243_loc_npc_obj(
+int player_info_osrs243_loc_npc_obj_seq(
     RsprotPlayerInfo *pi, const uint8_t *data, int32_t len, RsprotInfoList *out);
 
 /** player_info_osrs<revision>, or NULL where the revision has no such prot. */

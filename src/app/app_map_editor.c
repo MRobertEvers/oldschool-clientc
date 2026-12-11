@@ -4551,7 +4551,7 @@ app_spawn_preview_land_npc(
         return 0;
     npc->editor_preview = true;
     /* Held on the ready pose's first frame: the cycle steps nothing further. */
-    npc->animation.secondary.anim_id = (uint16_t)npc->idle_animations.readyanim;
+    npc->animation.secondary.anim_id = (int32_t)npc->idle_animations.readyanim;
     npc->animation.secondary.frame = 0;
     npc->animation.secondary.cycle = 0;
     npc->animation.held = true;

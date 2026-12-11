@@ -556,7 +556,7 @@ drive_ui_fill_npc_pose(struct WorldEntity_NPC const* npc, struct DriveNpcRow* ou
     idle = &npc->idle_animations;
     /* The same "no track" pair anim_step_active and World_ApplySecondaryAnim
      * use: 0xFFFF is cleared, 0 is a fresh entity's zeroed track. */
-    if( npc->animation.secondary.anim_id == (uint16_t)-1 || npc->animation.secondary.anim_id == 0 )
+    if( npc->animation.secondary.anim_id == (int32_t)-1 || npc->animation.secondary.anim_id == 0 )
     {
         seq = -1;
         out->pose_frame = -1;
@@ -611,7 +611,7 @@ drive_ui_fill_npc_state(
             anim = -1;
     }
     out->anim_id = anim;
-    out->anim_frame = (anim >= 0 && npc->animation.primary.anim_id == (uint16_t)anim)
+    out->anim_frame = (anim >= 0 && npc->animation.primary.anim_id == (int32_t)anim)
         ? npc->animation.primary.frame
         : 0;
     out->spotanim_id = npc->spotanim_packet_id;
