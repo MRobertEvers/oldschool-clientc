@@ -50,14 +50,14 @@
  * record is then the wrong ground. Under the picker: a name, "New underlay
  * of this colour" and "New overlay of this colour". Either copies the
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
- * Record panel's Copy to new: the id is the allocator's, the line goes into
- * pack/<type>.alloc and pack/<type>.client, the block into
+ * Record panel's Copy to new: the id is the next pinned one, the `id=name`
+ * line goes into pack/<type>.names (a client cache holds it), the block into
  * configs/all.<type>), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
- * The records the tree made are what pack/underlay.alloc and
- * pack/overlay.alloc name, and each well lists them all, used or not: that
+ * The records the tree made are what pack/underlay.names and
+ * pack/overlay.names pin, and each well lists them all, used or not: that
  * is "in the palette". Their ids are past the cache's (the cache's own
  * underlays fill 1..256), which is why a tile's underlay is sixteen bits
  * (editor_types.h EDITOR_UNDERLAY_MAX).
@@ -208,7 +208,7 @@ struct PaletteList
     int count;
 };
 
-/** One floor record the tree made (a line of pack/<type>.alloc). */
+/** One floor record the tree made (a pinned line of pack/<type>.names). */
 struct PaletteCustom
 {
     /** The file id (config id + 1) and the record's name. */
@@ -722,8 +722,9 @@ palette_custom_add(
     snprintf(custom->name, sizeof(custom->name), "%s", name);
 }
 
-/** The list of `kind` again from its ledger's text: one `id=name` a line
- *  (comments and the allocator's marker are not such lines). A record that
+/** The list of `kind` again from its name table's text: one pinned
+ *  `id=name` a line (comments and bare server-only names are not such
+ *  lines; a floor the client draws is pinned). A record that
  *  was listed keeps what the window was told of it. */
 static void
 palette_custom_read(
@@ -811,7 +812,7 @@ palette_custom_define(
     custom->defined_text = doc->text;
     custom->defined_revision = doc->revision;
     /* No block: the record was taken back (an undo). The window keeps what
-     * it was told; nothing lists it once the ledger's line is gone too. */
+     * it was told; nothing lists it once the table's line is gone too. */
     if( doc->length == 0 )
         return;
     Editor_CfgBlockInit(&block);
@@ -841,7 +842,7 @@ palette_custom_define(
 }
 
 /**
- * Follow the records the tree made: the two ledgers (opened once, read
+ * Follow the records the tree made: the two name tables (opened once, read
  * again when their text moved) and each record's own document. Run in every
  * window that has this module, shown or not, so the window that draws the
  * world knows a record the Palette of another window made.
@@ -860,7 +861,7 @@ palette_custom_follow(
         self->ledger_opened = 1;
         for( int kind = 0; kind < 2; kind++ )
         {
-            snprintf(key, sizeof(key), "pack:%s.alloc", k_floor_types[kind]);
+            snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
             (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
         }
     }
@@ -868,7 +869,7 @@ palette_custom_follow(
     {
         const struct Editor_TextDoc* ledger;
 
-        snprintf(key, sizeof(key), "pack:%s.alloc", k_floor_types[kind]);
+        snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
         ledger = palette_doc(ui, EDITOR_DOC_TEXT, key);
         if( ledger && ledger->loaded
             && (ledger->text != self->ledger_text[kind] || ledger->revision != self->ledger_revision[kind]) )
@@ -2148,8 +2149,7 @@ palette_pick_typed(
  * of the same colour is the first one again. 0 when the typed text is not a
  * name a `[block]` header can carry here: a-z, 0-9 and _, at most
  * PALETTE_NAME_MAX - 1 bytes, and not `<type>_<number>`, which is how the
- * cache's own records are spelled (the allocator reads such a block as a
- * claim on that number).
+ * cache's own unnamed records are spelled.
  */
 static int
 palette_new_name(

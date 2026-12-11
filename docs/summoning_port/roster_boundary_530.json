@@ -5598,7 +5598,7 @@
    },
    "expected_pet_npc_rows": 176,
    "expected_source_files": 643,
-   "expected_pack_references": 1844,
+   "expected_pack_references": 1153,
    "source_fingerprint_sha256": "911e6113f3afba6fe5e59b4ac7211dd06772d0c7693f33a3af61405653b6eda5",
    "legacy_synth_sources": [
     188,

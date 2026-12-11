@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import config_text
+import name_ids
 from summoning_script_sources import definition, read_module
 
 
@@ -153,16 +154,14 @@ def main() -> int:
         expect(f"data=icon,{guide_only_name}\n" in fetch_row,
                "Fetch Casket's rev-727 guide row is not bound to its packed object")
 
-        obj_alloc = key_value_lines(lane / "pack/obj.alloc")
-        obj_client = {
-            line.strip()
-            for line in (lane / "pack/obj.client").read_text(encoding="utf-8").splitlines()
-            if line.strip() and not line.lstrip().startswith("//")
-        }
-        allocated = {obj_id: name for obj_id, name in obj_alloc.items() if name in packed_names}
+        # Client-visible: pinned (`id=name`) in the lane's pack/obj.names.
+        obj_pinned = {ident: name for ident, name in name_ids.read_table(str(lane / "pack/obj.names"))
+                      if ident is not None}
+        allocated = {obj_id: name for obj_id, name in obj_pinned.items() if name in packed_names}
         expect(len(allocated) == 68 and set(allocated.values()) == packed_names,
-               "all 68 visible guide scroll objs are not uniquely allocated")
-        expect(packed_names <= obj_client, "one or more scroll objs are absent from obj.client")
+               "all 68 visible guide scroll objs are not uniquely pinned")
+        expect(packed_names <= set(obj_pinned.values()),
+               "one or more scroll objs are not pinned in the lane's obj.names")
 
         model_pack = key_value_lines(lane / "pack/7_models.pack")
         model_ids = {int(record["model"]) for record in records.values()}

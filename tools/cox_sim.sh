@@ -9,12 +9,13 @@
 # nothing had a heartbeat at all (COX_PLAN.md S11.3 F0).
 #
 # Pipeline, in order, and every step is load-bearing:
-#   1. ss_allocate.py      - ids for any new varp (the trace channel needs two)
-#   2. stage constants     - sscompile reads a STAGED copy, not the tree
-#   3. sscompile           - and its result is CHECKED; a failed compile leaves
+#   1. stage constants     - sscompile reads a STAGED copy, not the tree
+#   2. sscompile           - and its result is CHECKED; a failed compile leaves
 #                            the old script.dat in place and the harness then
 #                            happily reports on yesterday's raid
-#   4. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
+#   3. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
+# (A new varp needs no id step: its name in pack/varp.names is numbered by the
+# build, tools/name_ids.py.)
 #
 # Usage:
 #   tools/cox_sim.sh                 # 64 ticks per encounter
@@ -44,9 +45,6 @@ mkdir -p build/cox_sim
 
 [ -x src/build_opt/sscompile ] || make -C src sscompile >/dev/null
 make -C src ToriRSServer >/dev/null 2>&1 || make -C src ToriRSServer
-
-echo "--- allocate ids ---"
-python3 tools/ss_allocate.py --tree $C >/dev/null
 
 echo "--- compile ---"
 src/build_opt/sscompile \

@@ -71,6 +71,7 @@
  *       order, the event names, the lanes, the per-file ranges and the
  *       suppression counts. Prints the totals; exit 0 when nothing differs.
  */
+#include "torirspack_clientids.h"
 #include "torirspack_compare.h"
 #include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
@@ -151,7 +152,8 @@ usage(void)
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
-            "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n");
+            "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n"
+            "       torirspack client-ids <client cache dir> <content root> [revision]\n");
 }
 
 static void
@@ -1093,6 +1095,18 @@ main(
             return 2;
         }
         return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    if( strcmp(command, "client-ids") == 0 )
+    {
+        if( argc != 4 && argc != 5 )
+        {
+            usage();
+            return 2;
+        }
+        return TorirsPack_ClientIdsCheck(argv[2], argv[3], argc == 5 ? atoi(argv[4]) : 243,
+                                         stdout) == 0
+                   ? 0
+                   : 1;
     }
     if( strcmp(command, "compare-server") == 0 )
     {

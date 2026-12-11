@@ -45,6 +45,7 @@
 #include "torirs_spawn_text.h"
 
 #include <rscache.h>
+#include "rscache_nameids.h"
 #include "rscache_valuetype.h"
 
 #include <ctype.h>
@@ -469,6 +470,115 @@ pack_load(
     }
     fclose(file);
     return loaded;
+}
+
+/* Per namespace, the first server-only id and whether one was recorded, and
+ * how many server-only ids the encoder has been handed
+ * (ToriRSServer_WireClientId). */
+static int64_t g_server_only_base[TORIRSSERVER_PACK_COUNT];
+static uint8_t g_server_only_set[TORIRSSERVER_PACK_COUNT];
+static int g_wire_leaks;
+
+/**
+ * Our names of kind `name` that one table holds: the content root's
+ * (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
+ * gives them (rscache_nameids.h: every reader numbers them the same way).
+ * A table that does not load is a content error.
+ */
+static int
+pack_load_names(
+    struct Pack* pack,
+    const char* content_root,
+    const char* name,
+    const char* lane)
+{
+    struct RSCache_NameIds ids;
+    char err[1600];
+    int lane_index = -1;
+    int loaded = 0;
+
+    if( !RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err)) )
+    {
+        CONTENT_ERROR("%s\n", err);
+        return 0;
+    }
+    if( lane )
+    {
+        lane_index = -2;
+        for( int l = 0; l < ids.lane_count; l++ )
+        {
+            if( strcmp(ids.lanes[l], lane) == 0 )
+                lane_index = l;
+        }
+    }
+    for( int r = 0; r < ids.count; r++ )
+    {
+        if( ids.rows[r].lane != lane_index )
+            continue;
+        pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
+        loaded++;
+    }
+    /* The whole tree's numbering, whichever table asked: every id at or past
+     * it is server-only (ToriRSServer_WireClientId). */
+    g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
+    g_server_only_set[pack - g_packs] = 1;
+    RSCache_NameIdsFree(&ids);
+    return loaded;
+}
+
+/*
+ * The wire's guard (docs/PACK_REVCONFIG.md, "The wire"). A server-only record
+ * has no client counterpart, so its id written into a client-bound packet field
+ * names nothing on the client, or a different record. Where server-only ids
+ * start is the name tables' rule (RSCache_ServerOnlyIdBase, one function, one
+ * constant), recorded per namespace as the tables load; a namespace whose
+ * tables were not loaded falls back to the band, TORIRSSERVER_ID_SERVER_BASE.
+ */
+void
+ToriRSServer_WireClientId(
+    enum ToriRSServerPackKind kind,
+    int64_t id)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    if( id < 0 || id < ToriRSServer_ContentServerOnlyBase(kind) )
+        return;
+    g_wire_leaks++;
+    if( g_wire_leaks <= 16 )
+        fprintf(stderr,
+                "torirsserver: server-only %s id %lld (%s) written to a client-bound packet "
+                "field\n",
+                ToriRSServer_ContentPackName(kind), (long long)id,
+                ToriRSServer_ContentSymbolName(kind, (int)id)
+                    ? ToriRSServer_ContentSymbolName(kind, (int)id)
+                    : "?");
+    assert(!"a server-only id reached a client-bound packet field");
+}
+
+int64_t
+ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    return g_server_only_set[kind] ? g_server_only_base[kind]
+                                   : (int64_t)TORIRSSERVER_ID_SERVER_BASE;
+}
+
+void
+ToriRSServer_ContentSetServerOnlyBase(
+    enum ToriRSServerPackKind kind,
+    int64_t base)
+{
+    assert(kind >= 0);
+    assert(kind < TORIRSSERVER_PACK_COUNT);
+    g_server_only_base[kind] = base < 0 ? 0 : base;
+    g_server_only_set[kind] = base >= 0;
+}
+
+int
+ToriRSServer_WireLeakCount(void)
+{
+    return g_wire_leaks;
 }
 
 /* The server cache's `names <rev>` (TorirsPack_Lanes.names_rev): the world's
@@ -1120,8 +1230,8 @@ load_ported_pack_symbols(const char* dir)
                 continue; /* the server cache's table (content_load_symbols) */
             snprintf(path, sizeof(path), "%s/pack/%s.pack", lane, name);
             loaded += pack_load(&g_packs[kind], path, 1);
-            snprintf(path, sizeof(path), "%s/pack/%s.alloc", lane, name);
-            loaded += pack_load(&g_packs[kind], path, 1);
+            /* The lane's own names (pack/<name>.names). */
+            loaded += pack_load_names(&g_packs[kind], dir, name, entry->d_name);
         }
     }
     closedir(handle);
@@ -3786,6 +3896,46 @@ content_cache_fields(
 /* `cache`: the server cache this boot reads (torirs_server_servcache.h), or
  * NULL for today's server pack. With one, the six registers and the `category`
  * and `stat` names come from it and not from the tree. */
+/*
+ * Booted from a server cache, a namespace's first server-only id is the first
+ * id the client cache does not hold: the cache's own list of client ids per
+ * config kind (`client_ids`, the same bound the varp array is sized by). That
+ * is the composed build's answer, which is what the wire is talking to; the
+ * text tree, if any is beside the cache, may say more lanes than were packed.
+ */
+static void
+content_cache_server_only_bases(const struct ToriRSServerCache* cache)
+{
+    static const struct
+    {
+        enum ToriRSServerPackKind kind;
+        int config_kind;
+    } k_kinds[] = {
+        { TORIRSSERVER_PACK_NPC,      RSCACHE_DAT2_CONFIG_KIND_NPC       },
+        { TORIRSSERVER_PACK_OBJ,      RSCACHE_DAT2_CONFIG_KIND_OBJECT    },
+        { TORIRSSERVER_PACK_LOC,      RSCACHE_DAT2_CONFIG_KIND_LOCS      },
+        { TORIRSSERVER_PACK_SEQ,      RSCACHE_DAT2_CONFIG_KIND_SEQUENCE  },
+        { TORIRSSERVER_PACK_SPOTANIM, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM  },
+        { TORIRSSERVER_PACK_INV,      RSCACHE_DAT2_CONFIG_KIND_INV       },
+        { TORIRSSERVER_PACK_VARP,     RSCACHE_DAT2_CONFIG_KIND_VARPLAYER },
+    };
+
+    assert(cache);
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
+    {
+        int bound = ToriRSServer_ServCacheClientIdBound(cache, k_kinds[i].config_kind);
+
+        if( bound < 0 )
+        {
+            CONTENT_ERROR("server cache %s: no client id list for %s, so the wire cannot tell "
+                          "its server-only ids\n",
+                          cache->dir, pack_kind_name(k_kinds[i].kind));
+            continue;
+        }
+        ToriRSServer_ContentSetServerOnlyBase(k_kinds[i].kind, bound);
+    }
+}
+
 static int
 content_load_symbols(
     const char* dir,
@@ -3887,19 +4037,31 @@ content_load_symbols(
                        file);
         }
         symbols += pack_load(&g_packs[kind], path, 0);
-        /* The server's allocation ledger, layered into the same namespace. The
-         * compack is the cache's member index and `pack/<ns>.alloc` holds the
-         * ids ss_allocate.py handed out past its high-water mark — one
-         * namespace, two files, so a rename in either is caught by
-         * `validate_symbols` exactly as a duplicate inside one file is. Absent
-         * for most kinds, and `pack_load` reads absence as zero symbols. */
+        /* Our names, layered into the same namespace: `pack/<ns>.names`, with
+         * the ids the build gives them (rscache_nameids.h). One namespace, two
+         * files, so a rename in either is caught by `validate_symbols` exactly
+         * as a duplicate inside one file is. Absent for most kinds. A world on
+         * a revision's own names (`names <rev>`) has none of the tree's: its
+         * names are the cache's, and a table of ours beside them is not read,
+         * so it is refused rather than ignored. */
+        if( !g_names_rev[0] )
+            symbols += pack_load_names(&g_packs[kind], dir, name, NULL);
+        else
         {
             char file[256];
+            FILE* table;
 
-            snprintf(file, sizeof(file), "%s.alloc", name);
+            snprintf(file, sizeof(file), "%s.names", name);
             names_path(path, sizeof(path), dir, "pack", file);
+            table = fopen(path, "rb");
+            if( table )
+            {
+                fclose(table);
+                CONTENT_ERROR("%s: a revision's own table of our names is not read "
+                              "(names <rev> worlds hold the cache's names only)\n",
+                              path);
+            }
         }
-        symbols += pack_load(&g_packs[kind], path, 1);
     }
     /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
      * Not under pack/ or configs/: sscompile reads every .compack in pack/ as
@@ -3913,6 +4075,8 @@ content_load_symbols(
         snprintf(path, sizeof(path), "%s/port/renames.compack", dir);
         ToriRSServer_ContentLoadRenames(path);
     }
+    if( cache )
+        content_cache_server_only_bases(cache);
     /* Same imported namespace layers passed to sscompile in the build. */
     symbols += load_ported_pack_symbols(dir);
     g_names_from_cache = 0;
@@ -3997,7 +4161,33 @@ ToriRSServer_ContentLoad(
     {
         int unmapped = -1;
         int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, -1, NULL, NULL);
+        int64_t server_need = ToriRSServer_VarpSlots()->server_count;
 
+        /*
+         * A server-only varp the tables declare but the pack has no record of
+         * -- a lane's own (`ported/<lane>/pack/varp.names`) in a build that
+         * composes no lane -- still has its id: the numbering is the whole
+         * tree's (rscache_nameids.h). The mapping takes it as long as the
+         * server-only slots hold it; only past them is it an error.
+         */
+        for( int i = 0; i < count; i++ )
+        {
+            int id = -1;
+
+            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, NULL);
+            if( TORIRSSERVER_ID_IS_SERVER_ONLY(id)
+                && (int64_t)id - TORIRSSERVER_ID_SERVER_BASE + 1 > server_need )
+                server_need = (int64_t)id - TORIRSSERVER_ID_SERVER_BASE + 1;
+        }
+        if( server_need > ToriRSServer_VarpSlots()->server_count
+            && ToriRSServer_VarpSlots()->client_top + server_need
+                   <= ToriRSServer_VarpSlots()->capacity )
+        {
+            struct ToriRSServerIdSlots grown = *ToriRSServer_VarpSlots();
+
+            grown.server_count = (int32_t)server_need;
+            ToriRSServer_VarpSlotsSet(&grown);
+        }
         for( int i = 0; i < count; i++ )
         {
             int id = -1;

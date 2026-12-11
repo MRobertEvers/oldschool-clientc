@@ -1786,14 +1786,14 @@ save_as_overlay_plan(
  * underlay or overlay definition to a new name with a fresh id (design #save
  * "Save as new").
  *
- * The id is chosen the way tools/ss_allocate.py would choose it
- * (editor_alloc.h) over the tree's layers, with the ledger and the member
- * index read from their OPEN documents when they are open — an allocation
- * not saved yet holds its id, one an undo took back does not. The copy goes
- * out as ordinary FACT_CMDs in one undo step: the ledger line, the
- * pack/<type>.client line (the copy is a cache record with model data, so it
- * needs a client half; the allocation alone routes it server-side), the
- * CFG_BLOCK add and every field of the source -- and, for a loc, npc or obj,
+ * The copy is a cache record with model data, so a client must hold it: it
+ * is a PINNED line of pack/<type>.names, `id=name` at the namespace's next
+ * pinned id (editor_alloc.h), numbered over the tree's name tables and
+ * member indexes with the table and the member index read from their OPEN
+ * documents when they are open — a copy not saved yet holds its id, one an
+ * undo took back does not. The copy goes out as ordinary FACT_CMDs in one
+ * undo step: the table line, the CFG_BLOCK add and every field of the
+ * source -- and, for a loc, npc or obj,
  * the source's SERVER fields into the copy's own authored overlay
  * (save_as_overlay_plan), so a copied monster fights as its source does.
  */
@@ -1815,13 +1815,12 @@ handle_save_as(
     char doc_key[EDITOR_DOC_KEY_MAX];
     struct Editor_TextDoc* source;
     struct Editor_TextDoc* target;
-    struct Editor_TextDoc* ledger;
-    struct Editor_TextDoc* client;
+    struct Editor_TextDoc* table;
     struct Editor_TextDoc* index = NULL;
     struct Editor_DocHandle handle;
     struct Editor_AllocNs state;
     struct Editor_AllocCopyRequest request;
-    struct Editor_AllocText ledger_text;
+    struct Editor_AllocText table_text;
     struct Editor_AllocText index_text;
     struct Editor_AllocResult result;
     struct Editor_Cmd* commands;
@@ -1853,11 +1852,11 @@ handle_save_as(
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
         return;
     }
-    /* The types whose records are a block of fields and an id the allocator
-     * hands out. The floors are two of them (the Palette's New underlay /
-     * New overlay): their ids are the ledger's too -- a ported lane's
-     * underlays are in its pack/underlay.alloc and pack/underlay.client the
-     * same way -- and a map states one as the id + 1. */
+    /* The types whose records are a block of fields and an id a name table
+     * pins. The floors are two of them (the Palette's New underlay / New
+     * overlay): their ids are pinned in pack/<type>.names too -- a ported
+     * lane's underlays are in its pack/underlay.names the same way -- and a
+     * map states one as the id + 1. */
     if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0
         && strcmp(type, "underlay") != 0 && strcmp(type, "overlay") != 0 )
     {
@@ -1872,7 +1871,7 @@ handle_save_as(
         return;
     }
     /* The new record must be nobody's: no block of that name on disk or in
-     * the authority. The allocator refuses a name any id layer binds. */
+     * the authority. The allocator refuses a name any table binds. */
     target = authority_text_doc(maped, EDITOR_DOC_CFG, new_key);
     if( !target || target->length > 0 )
     {
@@ -1880,11 +1879,9 @@ handle_save_as(
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
         return;
     }
-    Editor_AllocDocKey(type, "alloc", doc_key, sizeof(doc_key));
-    ledger = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-    Editor_AllocDocKey(type, "client", doc_key, sizeof(doc_key));
-    client = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-    if( !ledger || !client )
+    Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key));
+    table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
+    if( !table )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
         return;
@@ -1895,12 +1892,14 @@ handle_save_as(
         && handle.text->loaded )
         index = handle.text;
 
-    ledger_text = alloc_text_of(ledger);
+    table_text = alloc_text_of(table);
     if( index )
         index_text = alloc_text_of(index);
     if( !Editor_AllocNsLoadWith(
-            &state, maped->content_dir, type, index ? &index_text : NULL, &ledger_text) )
+            &state, maped->content_dir, type, index ? &index_text : NULL, &table_text) )
     {
+        TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: %s\n", key, new_key, state.error);
+        Editor_AllocNsFree(&state);
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
         return;
     }
@@ -1911,11 +1910,8 @@ handle_save_as(
     request.source_text = source->text;
     request.source_length = source->length;
     request.new_name = new_name;
-    request.target = EDITOR_ALLOC_LEDGER;
-    request.member_client = 1;
-    request.member_server = 0;
-    request.id_file = ledger_text;
-    request.client_file = alloc_text_of(client);
+    request.target = EDITOR_ALLOC_CLIENT;
+    request.names_file = table_text;
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);
@@ -1964,11 +1960,11 @@ handle_save_as(
     {
         int const kind = save_as_catalog_kind(type);
         if( maped->catalog && kind >= 0 )
-            ToriRSMapEdCatalog_PendingAdd(maped->catalog, (uint32_t)kind, result.id, result.name);
+            ToriRSMapEdCatalog_PendingAdd(maped->catalog, (uint32_t)kind, (int)result.id, result.name);
     }
 
     TORIRS_LOG("torirsmaped: copied %s to %s:%s, id %d (%d commands, %d of them its server overlay)\n", key,
-        type, result.name, result.id, result.command_count + overlay_count, overlay_count);
+        type, result.name, (int)result.id, result.command_count + overlay_count, overlay_count);
     send_status_extra(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_OK, (uint32_t)result.id);
 }
 

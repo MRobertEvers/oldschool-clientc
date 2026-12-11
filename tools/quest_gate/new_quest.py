@@ -671,7 +671,7 @@ _VAR_NAMES: dict[str, str] | None = None
 def var_name(name: str) -> str | None:
     """`name` spelled with its kind and id (`cookquest` or `varp_cookquest`
     -> `varp_cookquest`), looked up in all.varp/varbit/varc.compack and
-    pack/varp.alloc; None when no declared var has that name."""
+    our pack/varp.names; None when no declared var has that name."""
     global _VAR_NAMES
     if _VAR_NAMES is None:
         _VAR_NAMES = lint_quest.load_var_names()
@@ -2017,9 +2017,7 @@ def generate(
     dbrow_names = qhe.load_compack_names(
         REPO / "OSRS-Content" / "osrs-content" / "configs" / "all.dbrow.compack"
     )
-    dbrow_names |= qhe.load_compack_names(
-        REPO / "OSRS-Content" / "osrs-content" / "pack" / "dbrow.alloc"
-    )
+    dbrow_names |= qhe.load_our_names(REPO / "OSRS-Content" / "osrs-content", "dbrow")
     row_guess = qhe.guess_quest_dbrow(helper_name, text, dbrow_names)
     # questhelper_extract.guess_quest_dbrow's own fallback candidate comes
     # from a bare `Quest\.([A-Z0-9_]+)` regex over the WHOLE file, which

@@ -464,6 +464,44 @@ def merge_index_rows(label: str, base_rows: list[str], lane_rows: list[str]) -> 
     return [f"{ident}={names[ident]}" for ident in sorted(names)]
 
 
+def merge_names_rows(label: str, base_rows: list[str], lane_rows: list[str]) -> list[str]:
+    """Union a base and a lane name table (`pack/<ns>.names`, tools/name_ids.py)
+    into the one table of a full stage.
+
+    A line is `id=name` (pinned: a client cache holds the record) or `name`
+    (server-only, numbered by the build). One name stays one line, in first
+    appearance order: a pin in either table pins it (the lane pins what its
+    client holds, which the root may list unpinned), and two different pins of
+    one name, or one id pinned to two names, refuse — the same rule
+    rscache_nameids.h states for the tree.
+    """
+
+    order: list[str] = []
+    pins: dict[str, int | None] = {}
+    owner: dict[int, str] = {}
+    for row in (*base_rows, *lane_rows):
+        ident_text, _, name = row.rpartition("=")
+        name = name.strip()
+        ident = None
+        if ident_text:
+            try:
+                ident = int(ident_text)
+            except ValueError as exc:
+                raise fail(f"{label}: a name table line is `id=name` or `name`: {row!r}") from exc
+        if name not in pins:
+            order.append(name)
+            pins[name] = None
+        if ident is None:
+            continue
+        if pins[name] is not None and pins[name] != ident:
+            raise fail(f"{label}: '{name}' is pinned at {pins[name]} and at {ident}")
+        if owner.get(ident, name) != name:
+            raise fail(f"{label}: id {ident} is pinned to '{owner[ident]}' and to '{name}'")
+        pins[name] = ident
+        owner[ident] = name
+    return [name if pins[name] is None else f"{pins[name]}={name}" for name in order]
+
+
 def merge_pack_indexes(tree: Path, out: Path) -> int:
     """Union the base pack indexes into the staged lane ones, for a full stage.
 
@@ -486,7 +524,10 @@ def merge_pack_indexes(tree: Path, out: Path) -> int:
             continue
         preamble, base_rows = split_index(source)
         _, lane_rows = split_index(destination)
-        rows = merge_index_rows(source.name, base_rows, lane_rows)
+        if source.suffix == ".names":
+            rows = merge_names_rows(source.name, base_rows, lane_rows)
+        else:
+            rows = merge_index_rows(source.name, base_rows, lane_rows)
         destination.write_text("\n".join((*preamble, *rows)).rstrip("\n") + "\n")
     return created
 

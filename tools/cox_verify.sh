@@ -7,12 +7,13 @@
 # constant look like it was still correct, and cost hours of chasing a
 # non-existent bug in the debugproc dispatcher. Never suppress these commands.
 #
-# One staging step is mandatory and easy to forget: ss_allocate.py, which
-# assigns ids to new records. There used to be a second -- a staged COPY of the
-# constant tree, so that editing a .constant and forgetting to re-stage silently
-# compiled the old value. sscompile reads the tree's own constants directly now
-# (the one generated value, a lane's feature flag, comes from the lane
-# descriptor), so that trap is gone with the step.
+# There used to be two staging steps: ss_allocate.py, which assigned ids to new
+# records (gone: a new record's name goes in pack/<ns>.names and the build
+# numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
+# that editing a .constant and forgetting to re-stage silently compiled the old
+# value. sscompile reads the tree's own constants directly now (the one
+# generated value, a lane's feature flag, comes from the lane descriptor), so
+# that trap is gone with the step.
 #
 # The lane list is gone from the command line for the same reason: which content
 # lanes go into a pack comes from `ported/<lane>/lane.ini` (--content-root), not
@@ -28,9 +29,6 @@ C=OSRS-Content/osrs-content
 
 [ -x src/build_opt/sscompile ] || make -C src sscompile >/dev/null
 [ -x src/build_opt/torirsserver ] || make -C src ToriRSServer >/dev/null
-
-echo "--- allocate ids ---"
-python3 tools/ss_allocate.py --tree $C >/dev/null
 
 echo "--- compile ---"
 src/build_opt/sscompile \

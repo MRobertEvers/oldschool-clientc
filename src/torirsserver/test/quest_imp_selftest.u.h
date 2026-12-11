@@ -202,9 +202,9 @@ selftest_quest_imp(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                        obj_white >= 0 && obj_yellow >= 0 && obj_red >= 0 &&
                        obj_amulet >= 0 && varp_imp >= 0 && varp_settle >= 0 &&
                        varp_qp >= 0 && chatmenu > 0 &&
-                       varp_imp < TORIRSSERVER_VARP_COUNT &&
-                       varp_settle < TORIRSSERVER_VARP_COUNT &&
-                       varp_qp < TORIRSSERVER_VARP_COUNT,
+                       ToriRSServer_VarpSlot(varp_imp) >= 0 &&
+                       ToriRSServer_VarpSlot(varp_settle) >= 0 &&
+                       ToriRSServer_VarpSlot(varp_qp) >= 0,
                    "Imp Catcher symbols should resolve inside the varp table");
     if( npc_mizgog < 0 || npc_grayzag < 0 || obj_black < 0 || obj_white < 0 ||
         obj_yellow < 0 || obj_red < 0 || obj_amulet < 0 || varp_imp < 0 ||

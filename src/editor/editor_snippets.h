@@ -129,11 +129,11 @@ Editor_SnippetRender(
  * server/scripts/quests/quest_<name>, modelled on quests/quest_cook:
  *
  *   configs/quest_<name>.varp      the quest's variable, under the name the
- *                                  panel allocated ([varp<N>_<name>_quest],
- *                                  its id in the lane's pack/varp.alloc), so
- *                                  the script builds before any RUN; or
- *                                  [<name>_quest] with no id when it could
- *                                  not, which the first RUN numbers
+ *                                  panel listed ([varp_torirs_<name>_quest],
+ *                                  a bare line of the lane's pack/varp.names
+ *                                  the build numbers), so the script builds
+ *                                  before any RUN; or [<name>_quest] when it
+ *                                  could not list it
  *   configs/quest_<name>.constant  ^<name>_not_started / _started / _complete
  *   scripts/quest_<name>.rs2       three cheats that set the stage
  *                                  (::<name>, ::<name>_start, ::<name>_done)

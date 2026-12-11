@@ -26,8 +26,8 @@ Usage
                                               note lands in last_failure for the next taker)
     claim.py done <batch> [--pr N] [--no-build]
                                               finish a batch: merge origin/v3 into the
-                                              branch in both repos (v3's pack/*.alloc win,
-                                              then the pack is rebuilt), push both branches,
+                                              branch in both repos (pack/*.names tables are
+                                              unioned, then the pack is rebuilt), push both branches,
                                               print the PR table; with --pr, stamp the v3
                                               claims with the PR number
     claim.py content-lock <pass>              take the content lock
@@ -106,7 +106,8 @@ REPO = HERE.parent.parent
 QUEUE_REL = "test/quests/QUEUE.tsv"
 LOCK_REL = "test/quests/CONTENT_LOCK"
 SUBMODULE = "OSRS-Content"
-ALLOC_GLOB = "osrs-content/pack/*.alloc"
+# Our name tables (tools/name_ids.py), the root's and each lane's.
+NAMES_GLOBS = ("osrs-content/pack/*.names", "osrs-content/ported/*/pack/*.names")
 REMOTE = "origin"
 BRANCH = "v3"
 WORKTREE_REL = "build/claim_v3_worktree"
@@ -471,10 +472,39 @@ def cmd_pr_sync(args) -> int:
 
 # ------------------------------------------------------------------ done
 
-def merge_v3_into_branch(repo: Path, label: str, take_theirs_globs, build_cmd=None) -> list:
+def union_names(ours: str, theirs: str, path: str) -> str:
+    """A conflicted name table (`pack/<ns>.names`), merged: origin's text as
+    it stands, then every line of the batch's that names a record origin's
+    does not, in the batch's order. Unpinned names store no id (the build
+    numbers them, rscache_nameids.h), so appending them is the whole merge;
+    a name the two pin at different ids is a real conflict and refuses."""
+    def rows(text):
+        out = {}
+        for raw in text.splitlines():
+            s = raw.strip()
+            if not s or s.startswith(("//", "#", ";")):
+                continue
+            tok = s.split()[0]
+            ident, _, name = tok.rpartition("=")
+            out.setdefault(name, (ident or None, raw))
+        return out
+
+    mine, origin = rows(ours), rows(theirs)
+    out = theirs if theirs.endswith("\n") or not theirs else theirs + "\n"
+    for name, (ident, raw) in mine.items():
+        if name in origin:
+            if ident and origin[name][0] and ident != origin[name][0]:
+                raise Refused("%s: `%s` is pinned at %s on the batch and %s on %s -- merge by hand"
+                              % (path, name, ident, origin[name][0], upstream()))
+            continue
+        out += raw.rstrip("\n") + "\n"
+    return out
+
+
+def merge_v3_into_branch(repo: Path, label: str, union_globs, build_cmd=None) -> list:
     """git merge origin/v3 in `repo` (on its batch branch). Conflicts in the
-    named globs take origin's copy; TSV conflicts go through merge-tsv;
-    anything else refuses with the merge aborted."""
+    named globs (name tables) are unioned (union_names); TSV conflicts go
+    through merge-tsv; anything else refuses with the merge aborted."""
     git("fetch", REMOTE, repo=repo)
     proc = git("merge", "--no-edit", upstream(), repo=repo, check=False)
     notes = []
@@ -483,12 +513,13 @@ def merge_v3_into_branch(repo: Path, label: str, take_theirs_globs, build_cmd=No
     conflicted = [p for p in git("diff", "--name-only", "--diff-filter=U", repo=repo).stdout.split() if p]
     unresolved = []
     for path in conflicted:
-        if any(Path(path).match(g) for g in take_theirs_globs):
-            theirs = git("show", "%s:%s" % (upstream(), path), repo=repo)
+        if any(Path(path).match(g) for g in union_globs):
+            ours = git("show", ":2:%s" % path, repo=repo, check=False).stdout
+            theirs = git("show", ":3:%s" % path, repo=repo, check=False).stdout
             with open(repo / path, "w", encoding="utf-8", newline="") as handle:
-                handle.write(theirs.stdout)
+                handle.write(union_names(ours, theirs, path))
             git("add", "--", path, repo=repo)
-            notes.append("%s: took origin/v3's copy" % path)
+            notes.append("%s: origin/v3's table plus the batch's new names" % path)
         elif path.endswith(".tsv") and repo == REPO:
             notes.append(merge_tsv(path))
         else:
@@ -519,22 +550,15 @@ def cmd_done(args) -> int:
             raise Refused("%s has uncommitted changes; a batch lands only committed work:\n  %s"
                           % (label, "\n  ".join(dirty[:12])))
     notes = []
-    # 1. the submodule: v3's alloc files win, then the pack is rebuilt so the
-    #    batch's new ids are allocated after everything v3 already has.
-    notes += merge_v3_into_branch(sub, SUBMODULE, [ALLOC_GLOB])
+    # 1. the submodule: name tables are unioned (a batch's new names append
+    #    to v3's), then the pack is rebuilt to prove the merge compiles.
+    notes += merge_v3_into_branch(sub, SUBMODULE, NAMES_GLOBS)
     if not args.no_build:
         make = subprocess.run(["make", "-C", str(REPO / "src"), "torirsserver-scripts"],
                               capture_output=True, text=True)
         if make.returncode != 0:
             raise Refused("the script pack did not rebuild after merging %s into %s:\n%s"
                           % (upstream(), SUBMODULE, (make.stderr or make.stdout)[-3000:]))
-        changed = [l.split()[-1] for l in git("status", "--porcelain", "--", "osrs-content/pack",
-                                              repo=sub).stdout.splitlines()]
-        if changed:
-            git("add", "--", *changed, repo=sub)
-            git("commit", "-m", "quests: pack alloc files rebuilt on %s after merging %s"
-                % (batch, upstream()), "--", *changed, repo=sub)
-            notes.append("%s: alloc files re-allocated after the merge (%d file(s))" % (SUBMODULE, len(changed)))
     # 2. the parent: merge v3 (TSVs row by row), point the gitlink at the
     #    merged submodule.
     notes += merge_v3_into_branch(REPO, "parent", [])
@@ -767,7 +791,7 @@ def main() -> int:
     p.add_argument("batch")
     p.add_argument("--pr", type=int, help="the PR's number, once opened: stamps the v3 claims with it")
     p.add_argument("--ignore", action="append", metavar="PATH", help="a dirty path that is not the batch's (repeatable): left alone and not counted as uncommitted work")
-    p.add_argument("--no-build", action="store_true", help="skip the script-pack rebuild after the alloc merge")
+    p.add_argument("--no-build", action="store_true", help="skip the script-pack rebuild after the merge")
     p.set_defaults(func=cmd_done)
     p = sub.add_parser("content-lock", help="take test/quests/CONTENT_LOCK")
     p.add_argument("pass_name", metavar="pass")

@@ -36,6 +36,7 @@
 #include "torirs_maped.h"
 #include "editor/editor_doc.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -99,9 +100,8 @@ typedef pthread_t cat_warm_thread_t;
 enum cat_src_type
 {
     CAT_SRC_PACK = 0,
-    CAT_SRC_ALLOC,
-    CAT_SRC_MEMBER_CLIENT,
-    CAT_SRC_MEMBER_SERVER,
+    /** pack/<ns>.names: our names, numbered by RSCache_NameIdsLoad. */
+    CAT_SRC_NAMES,
     CAT_SRC_COMPACK,
     CAT_SRC_CONFIG,
     CAT_SRC_OVERLAY,
@@ -1041,7 +1041,7 @@ cat_trim(
         (*e)--;
 }
 
-/** `id=name[ extra]` tables: pack/<t>.pack, pack/<ns>.alloc, compacks.
+/** `id=name[ extra]` tables: pack/<t>.pack, compacks.
  *  A PART of the file, as cat_parse_blocks_at takes one: whole lines, `*line`
  *  the lines before them; stops at a line start once `deadline_ms` has
  *  passed (0: never) and returns the bytes consumed. */
@@ -1125,34 +1125,44 @@ cat_parse_idname(
     (void)cat_parse_idname_at(src, text, size, &line, kind, prov, table, 0.0);
 }
 
-/** pack/<ns>.client|.server: one name per line. */
+/**
+ * pack/<ns>.names, the content root's table: every name with the id the
+ * build gives it (RSCache_NameIdsLoad, the one rule every reader numbers by:
+ * a pinned line's id, else the server-only id its place in the tree's tables
+ * gives it). A pinned name is the client's half too (PROV_CLIENT), a bare one
+ * server-only (PROV_SERVER). A table that does not load lists nothing; the
+ * reason is logged.
+ */
 static void
-cat_parse_members(
+cat_parse_names(
+    struct ToriRSMapEdCatalog* catalog,
     struct cat_source* src,
-    const char* text,
-    size_t size,
-    int kind,
-    int prov)
+    const char* ns,
+    int kind)
 {
-    const char* p = text;
-    const char* end = text + size;
-    uint32_t line = 0;
+    struct RSCache_NameIds ids;
+    char err[512];
 
-    while( p < end )
+    err[0] = '\0';
+    if( !RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err)) )
     {
-        const char* le;
-        const char* next = cat_next_line(p, end, &le);
-        const char* s = p;
-        line++;
-        cat_trim(&s, &le);
-        if( s < le && s[0] != '/' )
-        {
-            struct cat_contrib* c = cat_contrib_add(src, kind, prov);
-            c->line = line;
-            c->name = cat_pool_add(src, s, (size_t)(le - s));
-        }
-        p = next;
+        TORIRS_LOG("torirsmaped: catalog: pack/%s.names does not load: %s\n", ns, err);
+        return;
     }
+    for( int i = 0; i < ids.count; i++ )
+    {
+        const struct RSCache_NameId* row = &ids.rows[i];
+        struct cat_contrib* c;
+
+        if( row->lane != -1 || row->repeat )
+            continue;
+        c = cat_contrib_add(
+            src, kind, TORIRSMAPED_PROV_NAMES | (row->pinned ? TORIRSMAPED_PROV_CLIENT : TORIRSMAPED_PROV_SERVER));
+        c->id = (int)row->id;
+        c->line = (uint32_t)row->line;
+        c->name = cat_pool_str(src, row->name);
+    }
+    RSCache_NameIdsFree(&ids);
 }
 
 struct cat_block
@@ -1970,9 +1980,11 @@ cat_parse_source(
     cat_source_clear(src);
     if( src->type == CAT_SRC_PENDING )
     {
-        /* What the ledger line and the block will say once they are files:
-         * the id (as pack/<type>.alloc binds it), then the block. */
-        struct cat_contrib* c = cat_contrib_add(src, src->kind, TORIRSMAPED_PROV_ALLOC);
+        /* What the table line and the block will say once they are files:
+         * the id (pinned in pack/<type>.names: a copy is a client record),
+         * then the block. */
+        struct cat_contrib* c =
+            cat_contrib_add(src, src->kind, TORIRSMAPED_PROV_NAMES | TORIRSMAPED_PROV_CLIENT);
         const char* name = strrchr(src->path, '#');
         assert(name);
         c->id = src->mem_id;
@@ -1995,6 +2007,13 @@ cat_parse_source(
         c->line = 1;
         return;
     }
+    if( src->type == CAT_SRC_NAMES )
+    {
+        /* Numbered over the whole tree, not this file alone. */
+        cat_stem(src->path, stem, sizeof(stem));
+        cat_parse_names(catalog, src, stem, src->kind);
+        return;
+    }
     if( src->type == CAT_SRC_CS2 || src->type == CAT_SRC_JL2 )
         max = 4096;
     text = cat_read(catalog, src->path, (size_t)src->size, max, &size);
@@ -2008,17 +2027,8 @@ cat_parse_source(
         cat_parse_idname(src, text, size, src->kind, TORIRSMAPED_PROV_PACK,
             src->kind == TORIRSMAPED_CATALOG_PACK ? stem : NULL);
         break;
-    case CAT_SRC_ALLOC:
-        cat_parse_idname(src, text, size, src->kind, TORIRSMAPED_PROV_ALLOC, NULL);
-        break;
     case CAT_SRC_COMPACK:
         cat_parse_idname(src, text, size, src->kind, TORIRSMAPED_PROV_COMPACK, NULL);
-        break;
-    case CAT_SRC_MEMBER_CLIENT:
-        cat_parse_members(src, text, size, src->kind, TORIRSMAPED_PROV_CLIENT);
-        break;
-    case CAT_SRC_MEMBER_SERVER:
-        cat_parse_members(src, text, size, src->kind, TORIRSMAPED_PROV_SERVER);
         break;
     case CAT_SRC_CONFIG:
         cat_parse_blocks(src, text, size, src->kind, TORIRSMAPED_PROV_CACHE, 0);
@@ -2207,15 +2217,13 @@ cat_classify_pack(
         *out_kind = cat_pack_kind(stem);
         return 1;
     }
-    if( strcmp(ext, "alloc") == 0 || strcmp(ext, "client") == 0 || strcmp(ext, "server") == 0 )
+    if( strcmp(ext, "names") == 0 )
     {
         int kind = cat_config_kind(stem, strlen(stem));
         if( kind < 0 )
             return 0;
         *out_kind = kind;
-        *out_type = ext[0] == 'a'   ? CAT_SRC_ALLOC
-                    : ext[0] == 'c' ? CAT_SRC_MEMBER_CLIENT
-                                    : CAT_SRC_MEMBER_SERVER;
+        *out_type = CAT_SRC_NAMES;
         return 1;
     }
     return 0;
@@ -3226,9 +3234,9 @@ cat_merge_derived(struct ToriRSMapEdCatalog* catalog)
  *  wins" relies on. Source types in no pass are not merged (spawn counts and
  *  world-map claims feed the atlas from their sources). */
 static const int k_cat_merge_order[][5] = {
-    { CAT_SRC_COMPACK, CAT_SRC_PACK, CAT_SRC_ALLOC, CAT_SRC_IF_COMPACK, CAT_SRC_CS2 },
+    { CAT_SRC_COMPACK, CAT_SRC_PACK, CAT_SRC_NAMES, CAT_SRC_IF_COMPACK, CAT_SRC_CS2 },
     { CAT_SRC_CONFIG, CAT_SRC_JM2, CAT_SRC_JL2, CAT_SRC_IF, CAT_SRC_CS2B },
-    { CAT_SRC_OVERLAY, CAT_SRC_NPC_STATS, CAT_SRC_NPC_COMBAT, CAT_SRC_MEMBER_CLIENT, CAT_SRC_MEMBER_SERVER },
+    { CAT_SRC_OVERLAY, CAT_SRC_NPC_STATS, CAT_SRC_NPC_COMBAT, -1, -1 },
     { CAT_SRC_RS2, CAT_SRC_PENDING, -1, -1, -1 },
 };
 #define CAT_MERGE_PASSES ((int)(sizeof(k_cat_merge_order) / sizeof(k_cat_merge_order[0])))
@@ -3466,9 +3474,19 @@ cat_finish(
     }
     for( int i = 0; i < catalog->source_count && !maps_changed; i++ )
         maps_changed = catalog->sources[i].dirty && cat_is_maps_type(catalog->sources[i].type);
+    /* A name table's server-only ids hang on its kind's compack (the
+     * high-water mark): a compack that moved renumbers the table. */
+    for( int i = 0; i < catalog->source_count; i++ )
+    {
+        if( !catalog->sources[i].dirty || catalog->sources[i].type != CAT_SRC_COMPACK )
+            continue;
+        for( int j = 0; j < catalog->source_count; j++ )
+            if( catalog->sources[j].type == CAT_SRC_NAMES && catalog->sources[j].kind == catalog->sources[i].kind )
+                catalog->sources[j].dirty = 1;
+    }
     {
         /* TORIRS_CATALOG_TRACE=1: where the parse time went, by source type */
-        static const char* const type_names[] = { "pack", "alloc", "client", "server",
+        static const char* const type_names[] = { "pack", "names",
             "compack", "config", "overlay", "npc_stats", "npc_combat", "if_compack", "if",
             "cs2", "cs2b", "rs2", "spawn", "jm2", "jl2", "wma", "wmc" };
         double type_ms[sizeof(type_names) / sizeof(type_names[0])];
@@ -3779,7 +3797,7 @@ cat_warm_queue(struct ToriRSMapEdCatalog* catalog)
         job->bytes_total += src->size;
         /* Records are mostly named by the id tables (a compack line is ~16
          * bytes); every other merged file names a few. */
-        if( src->type == CAT_SRC_COMPACK || src->type == CAT_SRC_PACK || src->type == CAT_SRC_ALLOC )
+        if( src->type == CAT_SRC_COMPACK || src->type == CAT_SRC_PACK || src->type == CAT_SRC_NAMES )
             estimate += src->size / 16;
         else if( cat_merge_pass(src->type) < CAT_MERGE_PASSES )
             estimate += 2;

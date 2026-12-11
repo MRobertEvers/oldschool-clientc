@@ -2,75 +2,57 @@
 #define SRC_EDITOR_EDITOR_ALLOC_H
 
 /**
- * Id allocation for new records, by tools/ss_allocate.py's rules
- * (docs/MAPED_DESIGN.html #documents "Pack and membership", #vars, #save).
+ * Names and ids for new records, by the tree's one id rule
+ * (docs/PACK_REVCONFIG.md, "Name tables: one format, one id rule" and "How
+ * unpinned names get ids"; 3rd/rscache/src/rscache_nameids.h).
  *
- * A new config record needs a number, and the number is the one thing two
- * writers must never both choose. ss_allocate.py is the authority on how one
- * is chosen; this mirrors it rule for rule so an id the editor hands out is
- * the id the build would have handed out, and editor_alloc_test holds the two
- * to the same answer on the real tree:
+ * A new config record is a new line in the namespace's name table,
+ * `pack/<ns>.names` in the content root:
  *
- *   - The id is one past the highest id ANY layer claims — the namespace's
- *     member index (`configs/all.<ns>.compack`, or `pack/<ns>.pack` for
- *     3_interfaces / component / stat / category), every lane's member index
- *     and ledger under `ported/<lane>/` in name order, the numeric `[<ns>_N]`
- *     blocks of `configs/all.<ns>`, and the ledger `pack/<ns>.alloc` itself —
- *     but never below the namespace's floor: `content.ini`'s `base =` for
- *     `[namespace:<ns>]`, else the register's (src/content/content_register.c).
- *   - A name any layer already binds is not allocated again. For varp, varbit
- *     and varc a name carries its kind and id (`varp6400_my_counter`), so the
- *     bare name a layer holds prefixed is known too; a new var's name is
- *     coined `<prefix><id>_<name>`, and a name that already spells a prefix
- *     keeps that id when it is free and at or above the floor.
- *   - A namespace whose `ids` axis is not `server` is never allocated into
- *     the ledger (a cache-owned id is read off the cache, not invented).
- *   - The ledger is appended to, never rewritten: an empty one gets
- *     ss_allocate.py's header, one without the marker line gets the marker,
- *     then `id=name`.
+ *   - a SERVER-ONLY record is a bare `name` line. No id is chosen and none is
+ *     written: the build numbers every unpinned name
+ *     (RSCache_ServerOnlyIdBase(high-water) + n, in order of first
+ *     appearance), and nothing on disk may store an id we gave one;
+ *   - a CLIENT-VISIBLE record (one a client cache holds, e.g. a copied loc
+ *     with model data) is a pinned `id=name` line, id = the namespace's
+ *     high-water mark + 1: the next pinned id. (Pinning it moves the
+ *     server-only ids up by one; they are recomputed, never stored.)
  *
- * Plus the one rule the server adds: varps live in the server headroom, so a
- * varp at or past TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM
- * (6400 + 3456, torirs_server.h) is refused rather than handed out to be
- * dropped by the server's bounds check.
+ * The id the editor shows for a new name in-session is the id
+ * RSCache_NameIdsLoad gives it once the line is in the table: the state
+ * below holds every table's text (the root's from its open document when
+ * one is open, so a second new name before a save lands after the first)
+ * and numbers them by the loader's rule after every append. Names the
+ * cache's member index binds (`configs/all.<ns>.compack`, root and lanes)
+ * are taken as well: a name is never listed twice. editor_alloc_test holds
+ * the numbering to RSCache_NameIdsLoad on the real tree and on fixtures.
  *
- * NOTHING HERE WRITES A FILE. The result of an allocation is a list of
- * commands — TEXT_SPLICEs appending the ledger / member-index line and the
- * membership lines, and a CFG_BLOCK add for the record — that the authority
- * applies as one stroke, so the allocation is undoable, every mirror sees it,
- * and Save writes it like any other edit. The TEXT documents they address:
+ * Vars (varp, varbit, varc) carry their kind in their name: a new one is
+ * coined `<kind>_torirs_<name>`, a bare name a table holds prefixed is that
+ * var, and a full name is taken as written. Varps live in the server's varp
+ * array, so a varp id at or past TORIRSSERVER_VARP_COUNT (torirs_server.h)
+ * is refused rather than handed out to be dropped by the server's bounds
+ * check.
  *
- *   "pack:<ns>.alloc"    pack/<ns>.alloc            the ledger
- *   "pack:<ns>.client"   pack/<ns>.client           membership, client half
- *   "pack:<ns>.server"   pack/<ns>.server           membership, server half
- *   "compack:<ns>"       configs/all.<ns>.compack   the member index
- *   "pack:<ns>.pack"     pack/<ns>.pack             member index, non-config
- *
- * Loading reads the tree (read-only); planning takes the CURRENT text of each
- * document it appends to, which is the open document's text when one is open
- * — so a second allocation before a save lands after the first.
+ * NOTHING HERE WRITES A FILE. The result is a list of commands -- TEXT_SPLICEs
+ * appending the table line, and a CFG_BLOCK add for the record -- that the
+ * authority applies as one stroke, so it is undoable, every mirror sees it,
+ * and Save writes it like any other edit. The TEXT document is
+ * "pack:<ns>.names" (Editor_AllocDocKey).
  */
 
 #include "editor_cmd.h"
 
 #include <stddef.h>
-
-/** The varp ceiling: TORIRSSERVER_VARP_CACHE_MAX (6400) +
- *  TORIRSSERVER_VARP_SERVER_HEADROOM (3456). editor_alloc_test checks it
- *  against torirs_server.h. */
-#define EDITOR_ALLOC_VARP_CEILING 9856
-
-/** ss_allocate.py's marker line, verbatim. */
-#define EDITOR_ALLOC_MARKER                                                                        \
-    "// --- allocated below this line by tools/ss_allocate.py; do not hand-edit ---"
+#include <stdint.h>
 
 enum Editor_AllocTarget
 {
-    /** The id line goes into the ledger, pack/<ns>.alloc: a server-owned id. */
-    EDITOR_ALLOC_LEDGER = 0,
-    /** The id line goes into the member index (configs/all.<ns>.compack, or
-     *  pack/<ns>.pack): a new cache record, e.g. a varbit the client decodes. */
-    EDITOR_ALLOC_MEMBER_INDEX,
+    /** A bare `name` line: server-only, numbered by the build. */
+    EDITOR_ALLOC_SERVER_ONLY = 0,
+    /** A pinned `id=name` line at the next pinned id: a client cache holds
+     *  the record. */
+    EDITOR_ALLOC_CLIENT,
 };
 
 enum Editor_AllocStatus
@@ -78,16 +60,13 @@ enum Editor_AllocStatus
     EDITOR_ALLOC_OK = 0,
     /** The name is already bound; the result carries its id and spelling. */
     EDITOR_ALLOC_EXISTS,
-    /** This namespace cannot be allocated into this target (cache-owned ids
-     *  into the ledger, a composed or protocol-fixed namespace). */
+    /** This namespace's ids are not numbered from a table (component: a
+     *  composed id). */
     EDITOR_ALLOC_REFUSED,
-    /** Past the namespace's ceiling (varps beyond the server headroom). */
+    /** Past the namespace's ceiling (varps beyond the server's array). */
     EDITOR_ALLOC_FULL,
     /** Not a name a `[block]` header can carry, or too long once prefixed. */
     EDITOR_ALLOC_BAD_NAME,
-    /** A prefixed name states an id something else holds, or one below the
-     *  floor. */
-    EDITOR_ALLOC_ID_TAKEN,
     /** The output command array is too small. */
     EDITOR_ALLOC_NO_ROOM,
 };
@@ -98,16 +77,7 @@ struct Editor_AllocNames
     char** names;
     /** Per slot: the full spelling a bare name stands for, or NULL. */
     char** spellings;
-    int* ids;
-    int capacity;
-    int count;
-};
-
-/** A set of ids, open addressing. */
-struct Editor_AllocIds
-{
-    int* slots;
-    unsigned char* used;
+    int64_t* ids;
     int capacity;
     int count;
 };
@@ -115,78 +85,58 @@ struct Editor_AllocIds
 struct Editor_AllocNs
 {
     char ns[48];
-    /** The floor: content.ini `base`, else the register's; 0 = none. */
-    int floor;
-    /** First id that may not be handed out; 0 = no ceiling. */
-    int ceiling;
-    /** content.ini `ids =` for this namespace is `server` (the default when
-     *  unstated, as ss_allocate.py's id_authority). */
-    int ids_server;
-    /** Composed (component) or protocol-fixed (`ids = protocol`) ids: no
-     *  counter can produce one. */
+    /** First client-range id that may not be handed out (0 = no ceiling);
+     *  server-only ids (from server_base) are bounded by the server's
+     *  server-only slots instead (varps: TORIRSSERVER_VARP_SERVER_ONLY_MAX). */
+    int64_t ceiling;
+    /** Composed ids (component): no table numbers one. */
     int not_allocatable;
-    /** "varp" / "varb" / "varc", or "" (ss_allocate.py's VAR_PREFIX). */
+    /** "varp_" / "varbit_" / "varc_", or "". */
     char prefix[8];
 
-    /** Highest id the non-ledger layers claim (members + numeric blocks),
-     *  and the ledger's, -1 when none. */
-    int highest_other;
-    int highest_ledger;
+    /** The highest id the member indexes (`configs/all.<ns>.compack`, the
+     *  root's and every lane's) hold, -1 when none. */
+    int64_t index_high;
+    /** Every directory under `ported/`, sorted: the lanes. */
+    int lane_count;
+    char** lanes;
+    /** The tables in the loader's order: [0] the root's pack/<ns>.names,
+     *  then each lane's (ported/<lane>/pack/<ns>.names, lanes by name).
+     *  Owned copies; an absent table is empty. */
+    int table_count;
+    char** table_text;
+    size_t* table_length;
 
-    /** The ledger's bindings (a later line rebinds, as a dict does) and every
-     *  other layer's (the first binding of a name wins). */
-    struct Editor_AllocNames ledger;
-    struct Editor_AllocNames other;
-    /** For prefixed namespaces: the bare name of every prefixed binding ->
-     *  its full spelling's id. */
+    /* What the rule gives the tables (recomputed after every append). */
+    /** 0 when a table is malformed or binds a name two ways; `error` says
+     *  where. Nothing is allocated from such a state. */
+    int valid;
+    char error[512];
+    /** The highest pinned id anywhere (member indexes and pinned lines),
+     *  -1 when none, and the first server-only id it gives. */
+    int64_t high_water;
+    int64_t server_base;
+    /** Distinct unpinned names first met in the root's table: a bare name
+     *  appended to it takes server_base + this. */
+    int root_unpinned;
+    /** Every table name -> its id; the member indexes' names -> theirs; for
+     *  prefixed namespaces, the rest of every prefixed name -> its id and
+     *  full spelling. */
+    struct Editor_AllocNames tables;
+    struct Editor_AllocNames members;
     struct Editor_AllocNames bare;
-    /** Every id a binding holds. */
-    struct Editor_AllocIds held;
-
-    /** The next id to try; -1 until the first allocation fixes it at
-     *  max(mark, floor). Adopting a prefixed name does not move it. */
-    int cursor;
 };
-
-/** Start an empty namespace state. `floor` 0 = none. */
-void
-Editor_AllocNsInit(
-    struct Editor_AllocNs* state,
-    const char* ns,
-    int floor,
-    int ids_server);
 
 /** Frees and zeroes. NULL-tolerant. */
 void
 Editor_AllocNsFree(struct Editor_AllocNs* state);
 
-/** Feed a member layer: `id=name` lines (a member index, a lane's ledger). */
-void
-Editor_AllocNsAddMembers(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length);
-
-/** Feed THE ledger, pack/<ns>.alloc (the marker line is skipped). */
-void
-Editor_AllocNsAddLedger(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length);
-
-/** Feed configs/all.<ns>: its numeric `[<ns>_N]` headers raise the mark. */
-void
-Editor_AllocNsAddConfig(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length);
-
 /**
- * Build the state for `ns` from the content tree at `content_dir`, the way
- * ss_allocate.py reads it: floor and ids axis from content.ini (register
- * defaults under it), the member index, each lane's member index and ledger,
- * the numeric blocks, the ledger. Read-only. Returns 0 only when the content
- * root cannot be read at all.
+ * Build the state for `ns` from the content tree at `content_dir`: the
+ * member indexes and every name table, as RSCache_NameIdsLoad reads them.
+ * Read-only. Returns 0 when the content root cannot be read at all, or a
+ * table is malformed (`state->error` says which line); the state is still
+ * initialised and must be freed.
  */
 int
 Editor_AllocNsLoad(
@@ -197,10 +147,10 @@ Editor_AllocNsLoad(
 struct Editor_AllocText;
 
 /**
- * Editor_AllocNsLoad with the member index and the ledger taken from the
- * given texts instead of the files — the CURRENT text of an open document
- * (an allocation not yet saved, or one an undo took back). NULL reads the
- * file; a text whose `text` is NULL is an absent (empty) layer.
+ * Editor_AllocNsLoad with the root's member index and the root's name table
+ * taken from the given texts instead of the files -- the CURRENT text of an
+ * open document (a new name not saved yet, or one an undo took back). NULL
+ * reads the file; a text whose `text` is NULL is an absent (empty) one.
  */
 int
 Editor_AllocNsLoadWith(
@@ -208,38 +158,37 @@ Editor_AllocNsLoadWith(
     const char* content_dir,
     const char* ns,
     const struct Editor_AllocText* index_text,
-    const struct Editor_AllocText* ledger_text);
+    const struct Editor_AllocText* names_text);
 
-/** 1 when any layer binds `name` (for a var, its prefixed spelling too):
- *  the id and the bound spelling, each when asked for. */
+/** 1 when a table or a member index binds `name` (for a var, its prefixed
+ *  spelling too): the id and the bound spelling, each when asked for. */
 int
 Editor_AllocNsLookup(
     const struct Editor_AllocNs* state,
     const char* name,
-    int* out_id,
+    int64_t* out_id,
     char* out_spelling,
     size_t spelling_size);
 
-/** max(highest claimed + 1, floor): ss_allocate.py's `base` before it skips
- *  held ids. */
-int
-Editor_AllocNsBase(const struct Editor_AllocNs* state);
-
-/** The id the next fresh name would get. */
-int
-Editor_AllocNsNextId(struct Editor_AllocNs* state);
+/** The id the next fresh name appended to the root's table would get. */
+int64_t
+Editor_AllocNsNextId(
+    const struct Editor_AllocNs* state,
+    enum Editor_AllocTarget target);
 
 /**
- * Choose an id and spelling for `name` and record them in the state, so the
- * next call allocates past them. EDITOR_ALLOC_EXISTS fills the bound id and
- * spelling instead. Nothing is emitted.
+ * Choose a spelling for `name`, append its line to the state's copy of the
+ * root's table and renumber, so the next call allocates past it. The id is
+ * the one RSCache_NameIdsLoad gives the name after the append.
+ * EDITOR_ALLOC_EXISTS fills the bound id and spelling instead. Nothing is
+ * emitted.
  */
 enum Editor_AllocStatus
 Editor_AllocNsCoin(
     struct Editor_AllocNs* state,
     enum Editor_AllocTarget target,
     const char* name,
-    int* out_id,
+    int64_t* out_id,
     char* out_name,
     size_t name_size);
 
@@ -253,8 +202,10 @@ struct Editor_AllocText
 };
 
 /**
- * TEXT document keys for the files above. `which` is "alloc", "client",
- * "server" or "index" (the member index). Returns 0 when it does not fit.
+ * TEXT document keys: `which` "names" is "pack:<ns>.names", the namespace's
+ * name table; "index" is its member index ("compack:<ns>", or
+ * "pack:<ns>.pack" for 3_interfaces / component / stat / category). Returns
+ * 0 when it does not fit or `which` is neither.
  */
 int
 Editor_AllocDocKey(
@@ -264,16 +215,15 @@ Editor_AllocDocKey(
     size_t out_size);
 
 /**
- * The bytes ss_allocate.py's write_pack appends to the ledger `current` for
- * one new `id=name`: a missing final newline, the header when the ledger is
- * empty, the marker when it has none, then the line. Returns the length, or
- * 0 when `out_size` is too small.
+ * The bytes appended to the name table `current` for one new line: a missing
+ * final newline, a short header when the table is empty, then `name` (`id`
+ * < 0) or `id=name`. Returns the length, or 0 when `out_size` is too small.
  */
 size_t
-Editor_AllocLedgerAppend(
+Editor_AllocNamesAppend(
     const char* ns,
     const struct Editor_AllocText* current,
-    int id,
+    int64_t id,
     const char* name,
     char* out,
     size_t out_size);
@@ -299,33 +249,25 @@ struct Editor_AllocRequest
     /** The name as the user typed it (bare for a var; prefixed is adopted). */
     const char* name;
     enum Editor_AllocTarget target;
-    /** Name the record in pack/<ns>.client / pack/<ns>.server too. A
-     *  ledger-allocated record is server-side by its allocation alone; it
-     *  needs a client line when the client must decode it. */
-    int member_client;
-    int member_server;
     /** Also emit CFG_BLOCK add for "<ns>:<coined name>". */
     int add_record;
-    /** Current texts: the ledger or the member index (whichever `target`
-     *  names), and the two membership files. */
-    struct Editor_AllocText id_file;
-    struct Editor_AllocText client_file;
-    struct Editor_AllocText server_file;
+    /** The root's name table's current text (the state's root table must be
+     *  this text: Editor_AllocNsLoadWith it). */
+    struct Editor_AllocText names_file;
 };
 
 struct Editor_AllocResult
 {
     enum Editor_AllocStatus status;
-    int id;
+    int64_t id;
     char name[EDITOR_CMD_NAME_MAX];
     int command_count;
 };
 
 /**
- * Allocate and emit: Coin, then the id line (ledger or member index), the
- * membership lines not already present, and the record's CFG_BLOCK add, in
- * that order, into `out`. On anything but EDITOR_ALLOC_OK no command is
- * emitted and the state is unchanged (EXISTS fills the bound id and name).
+ * Allocate and emit: Coin, then the table line and the record's CFG_BLOCK
+ * add, in that order, into `out`. On anything but EDITOR_ALLOC_OK no command
+ * is emitted and the state is unchanged (EXISTS fills the bound id and name).
  */
 enum Editor_AllocStatus
 Editor_AllocPlan(
@@ -348,27 +290,23 @@ struct Editor_AllocCopyRequest
     size_t source_length;
     /** The copy's name as typed. */
     const char* new_name;
-    /** Where the id goes (EDITOR_ALLOC_LEDGER for a server-allocated id),
-     *  and which membership lines the copy needs. */
+    /** Server-only or client-visible (a copy with model data a client
+     *  draws is EDITOR_ALLOC_CLIENT). */
     enum Editor_AllocTarget target;
-    int member_client;
-    int member_server;
-    /** Current texts, as Editor_AllocRequest. */
-    struct Editor_AllocText id_file;
-    struct Editor_AllocText client_file;
-    struct Editor_AllocText server_file;
+    /** The root's name table's current text, as Editor_AllocRequest. */
+    struct Editor_AllocText names_file;
 };
 
-/** Commands one copy of `source_length` bytes can need at most: the id line
- *  and the two membership lines (each split into splices), the CFG_BLOCK add,
- *  and one command per line of the source. */
+/** Commands one copy of `source_length` bytes can need at most: the table
+ *  line (split into splices), the CFG_BLOCK add, and one command per line of
+ *  the source. */
 int
 Editor_AllocCopyCommandBound(const struct Editor_AllocCopyRequest* request);
 
 /**
  * A config record copied to a new name with a fresh id, as one list of
  * commands for one undo step: everything Editor_AllocPlan emits for the new
- * name (the id line, the membership lines, the CFG_BLOCK add of
+ * name (the table line, the CFG_BLOCK add of
  * "<ns>:<new name>"), then every FIELD line of the source block, in order,
  * on the new record — a CFG_FIELD insert positioned at its line
  * ("key#occurrence@line"), or, for a value CFG_FIELD cannot carry (empty, or

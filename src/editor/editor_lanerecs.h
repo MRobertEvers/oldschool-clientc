@@ -14,8 +14,8 @@
  *   the provider's miss         a record of an earlier session, met when a
  *                               square that places it loads or a panel asks
  *                               for it (CacheProvider_SetAbsentRecordSource).
- *                               Its name is the lane's ledger's
- *                               (pack/<type>.alloc: `id=name`), its fields
+ *                               Its name is the lane's name table's
+ *                               (pack/<type>.names: `id=name`), its fields
  *                               the CFG document "<type>:<name>".
  *
  * and one way it stays right: Editor_LaneRecords_Tick, once a frame,

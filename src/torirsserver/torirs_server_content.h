@@ -135,6 +135,35 @@ enum ToriRSServerPackKind
 const char*
 ToriRSServer_ContentPackName(enum ToriRSServerPackKind kind);
 
+/**
+ * The first server-only id of `kind`'s namespace: what the name tables'
+ * loader numbered from (RSCache_ServerOnlyIdBase), recorded as the tables
+ * load; TORIRSSERVER_ID_SERVER_BASE for a namespace whose tables were not.
+ */
+int64_t
+ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind);
+
+/** State `kind`'s first server-only id (a cache boot, tests); a negative
+ *  `base` forgets it, so the band applies again. */
+void
+ToriRSServer_ContentSetServerOnlyBase(
+    enum ToriRSServerPackKind kind,
+    int64_t base);
+
+/**
+ * `id`, of `kind`, is about to be written into a client-bound packet field.
+ * A server-only id is the caller's bug: counted, logged, and an assert
+ * (TORIRSSERVER_WIRE_CLIENT_ID). Negatives (the protocol's "none") pass.
+ */
+void
+ToriRSServer_WireClientId(
+    enum ToriRSServerPackKind kind,
+    int64_t id);
+
+/** How many server-only ids ToriRSServer_WireClientId has been handed. */
+int
+ToriRSServer_WireLeakCount(void);
+
 /** The `default=` declared for a param in `configs/all.param`, or 0 when it
  *  declares none — the cache decoder's own zeroed-record value. This is what
  *  answers `oc_param`/`nc_param` for a record that carries no row; 365 of the

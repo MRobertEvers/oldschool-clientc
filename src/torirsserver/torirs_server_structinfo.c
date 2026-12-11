@@ -92,6 +92,9 @@ ToriRSServer_StructInfoLoad(struct RSCache_ServerPack* pack)
     if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_STRUCT, &records) )
         return -1;
 
+    /* Server bodies: 32-bit param keys where the revision has the forms. */
+    struct RSCache profile = ToriRSServer_PackProfile();
+
     for( int i = 0; i < records.count; i++ )
     {
         struct RSCache_Dat2ConfigStruct record;
@@ -100,7 +103,7 @@ ToriRSServer_StructInfoLoad(struct RSCache_ServerPack* pack)
             continue;
         memset(&record, 0, sizeof(record));
         record.id = records.ids[i];
-        RSCache_Dat2ConfigStructDecodeInplace(&record, (char*)records.files[i], (int)records.sizes[i]);
+        RSCache_Dat2ConfigStructDecodeProfile(&profile, &record, records.files[i], (int)records.sizes[i]);
         ToriRSServer_ParamTableRead(&g_struct_params, records.ids[i], &record.params);
         RSCache_Dat2ConfigStructFreeInplace(&record);
     }

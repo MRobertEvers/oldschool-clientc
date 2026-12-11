@@ -62,10 +62,9 @@ def main() -> int:
         put(lane / "configs/rs2012.loc", "[rs2012_loc_1]\nname=Ported\n")
         put(lane / "configs/rs2012.inv", "[rs2012_qbd_rewardinv]\nsize=10\n")
         put(lane / "configs/rs2012.overlay", "[rs2012_overlay_1]\ncolour=0x010203\n")
-        put(lane / "pack/inv.alloc", "2000=rs2012_qbd_rewardinv\n")
-        put(lane / "pack/inv.client", "rs2012_qbd_rewardinv\n")
-        put(lane / "pack/loc.alloc", "63000=rs2012_loc_1\n")
-        put(lane / "pack/loc.client", "rs2012_loc_1\n")
+        # The lane's name tables: both records are client-visible, so pinned.
+        put(lane / "pack/inv.names", "2000=rs2012_qbd_rewardinv\n")
+        put(lane / "pack/loc.names", "63000=rs2012_loc_1\n")
         put(lane / "pack/5_maps.pack", "10074=m39_90\n")
         put(lane / "pack/4_soundeffects.pack", "16000=ported/rs2012_qbd_td/fixture_synth\n")
         put(lane / "pack/6_musictracks.pack", "1118=ported/rs2012_qbd_td/fixture_song\n")
@@ -113,7 +112,7 @@ def main() -> int:
         if stage_result != 0:
             raise AssertionError(f"stage returned {stage_result}")
         physical_count = sum(path.is_file() for path in out.rglob("*"))
-        assert physical_count == 35
+        assert physical_count == 33
         assert f"staged {physical_count} files" in output.getvalue()
 
         # Historical members 0/1 shadow only the disposable output.
@@ -143,20 +142,17 @@ def main() -> int:
         # Config layers and their id authorities coexist in the sparse stage.
         assert (out / "configs/all.loc.compack").read_text() == "1=base_loc\n"
         assert "[rs2012_loc_1]" in (out / "configs/rs2012.loc").read_text()
-        assert (out / "pack/loc.alloc").read_text() == "63000=rs2012_loc_1\n"
-        # The QBD coffer is server-allocated but runtime sizing is cache-backed.
-        # Its sparse config, allocation and explicit client membership must
-        # therefore travel together; losing any one recreates an unknown
+        assert (out / "pack/loc.names").read_text() == "63000=rs2012_loc_1\n"
+        # The QBD coffer is ours but runtime sizing is cache-backed. Its sparse
+        # config and its pinned name (the client holds it at 2000) must
+        # therefore travel together; losing either recreates an unknown
         # container 2000 abort when the coffer calls inv_transmit.
         assert (out / "configs/all.inv.compack").read_text() == "0=base_inv\n"
         assert (out / "configs/rs2012.inv").read_text() == (
             "[rs2012_qbd_rewardinv]\nsize=10\n"
         )
-        assert (out / "pack/inv.alloc").read_text() == (
+        assert (out / "pack/inv.names").read_text() == (
             "2000=rs2012_qbd_rewardinv\n"
-        )
-        assert (out / "pack/inv.client").read_text() == (
-            "rs2012_qbd_rewardinv\n"
         )
         # Every audio table required by the QBD lane is staged with both its
         # archive authority and exact payload; omitting songs used to make the

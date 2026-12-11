@@ -627,9 +627,15 @@ ToriRSServer_PackProfile(void)
 {
     /* The content tree's revision, when it names another; else the cache's,
      * the revision picked by name included. */
-    if( g_pack_revision > 0 && g_pack_revision != g_cache_revision )
-        return revision_profile(g_pack_revision);
-    return ToriRSServer_CacheProfile();
+    struct RSCache profile = (g_pack_revision > 0 && g_pack_revision != g_cache_revision)
+                                 ? revision_profile(g_pack_revision)
+                                 : ToriRSServer_CacheProfile();
+
+    /* Server bodies carry 32-bit param keys where the revision has the forms
+     * for them (cachepack pack_server_records widens the same way); a
+     * revision without them keeps its own. */
+    (void)RSCache_ProfileWiden(&profile, RSCache_ProfileWide(&profile) | RSCACHE_WIDE_PARAM);
+    return profile;
 }
 
 struct ToriRSServerSceneWindow*
