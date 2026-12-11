@@ -39,6 +39,12 @@ vars    Every varp, varbit and varc name loses its id
         so an old spelling committed after the first run is still rewritten.
         varn and vars names carry no id and no Jagex name can share them;
         they are left as spelled.
+        A Jagex id whose gameval (index 24) gives a name must carry that
+        name: any other spelling is an ERROR naming both, and the step
+        writes nothing until the tree says the cache's name. An id whose
+        gameval gives none is listed for review (an older revision's name,
+        or ours on a Jagex id: say so with `--ours` or `// authored`). On a
+        revision whose gameval labels every var, that list is empty.
 
 maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
         instead of by id: `0 2 12: 64459 4 3` -> `0 2 12: qbd_cave_wall 4 3`.
@@ -46,12 +52,13 @@ maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
         the tree's (a name is used only where the lane's tables bind it
         exactly once).
 
-tables  Our name tables lose their ids. Each `pack/<type>.alloc` (and a
-        lane's) becomes a bare-name table, split by side: names
-        `<type>.client` lists go to `pack/names/<type>.client.names`, the rest
-        to `pack/names/<type>.server.names`; `.client`, `.server` and
-        `.alloc` are deleted. A table the client cache reads keeps its ids
-        (see `CLIENT_PINNED`).
+tables  Our name tables lose their ids (rule 3). Each `pack/<type>.alloc`
+        (the root's and each lane's) becomes `pack/<type>.names` in the same
+        line order: a name that tree's `<type>.client` listed stays pinned
+        (`id=name`, a client cache holds it), every other one is a bare name
+        the build numbers (rscache_nameids.h); `.alloc`, `.client`,
+        `.server` and content.ini's `[namespace:*] base =` floors go.
+        `--report-ids FILE` writes `ns old new name lane` per record.
 
 `--code <repo>` applies the vars rename to that checkout's text sources too
 (C, headers, Python, makefiles, docs), the same whole-token rule.
@@ -261,6 +268,10 @@ class VarMap:
         # this tree authored on a Jagex id. Nothing in the tree says which;
         # a `// authored` note on the line, or `--ours`, says ours.
         self.review: list[tuple[str, int, str, str | None]] = []
+        # Names at an id the cache holds whose gameval DOES give a name, and
+        # a different one: an error, with both spellings (the cache's name
+        # wins; nothing is renamed by this tool on its own say-so).
+        self.mismatch: list[tuple[str, int, str, str]] = []
         ours_list = ours_list or set()
         files = cache_file_ids(cache, 2)
         in_cache = {k: set(files.get(g, [])) for k, g in CONFIG_GROUP.items()}
@@ -284,9 +295,23 @@ class VarMap:
                 rest = m.group(3) if m else None
                 ours = (ident not in in_cache[kind] and name in main_blocks) \
                     or ident in authored[kind] or name in ours_list or (rest in ours_list)
-                if m and ident in in_cache[kind] and rest != f"{kind}_{ident}" \
-                        and gameval[kind] and gameval[kind].get(ident) != rest:
-                    self.review.append((kind, ident, name, gameval[kind].get(ident)))
+                # The name as the cache would say it: the old spelling's tail,
+                # or a migrated Jagex spelling's (`varbit_<base>`).
+                if m:
+                    cur = rest
+                elif name == f"{kind}_{ident}":
+                    cur = name  # the placeholder, as the old spelling's tail was
+                elif name.startswith(f"{kind}_") and not name.startswith(f"{kind}_{TORIRS}_"):
+                    cur = name[len(kind) + 1:]
+                else:
+                    cur = None
+                given = gameval[kind].get(ident) if gameval[kind] else None
+                if cur is not None and ident in in_cache[kind] and not ours and given \
+                        and given != cur:
+                    self.mismatch.append((kind, ident, name, new_var_name(kind, ident, given, False)))
+                elif cur is not None and ident in in_cache[kind] and cur != f"{kind}_{ident}" \
+                        and gameval[kind] and given is None:
+                    self.review.append((kind, ident, name, None))
                 self._add(kind, ident, name, ours=ours, why="table")
             for ident, name in read_table(tree / "pack" / f"{kind}.alloc"):
                 self._add(kind, ident, name, ours=True, why="alloc")
@@ -683,6 +708,13 @@ def step_vars(args, report: list[str]) -> None:
         if args.ours.exists():
             ours_list = {l.split("//")[0].strip() for l in args.ours.read_text().splitlines()} - {""}
     varmap = VarMap(tree, args.cache, ours_list)
+    if varmap.mismatch:
+        report.append(f"vars: ERROR: {len(varmap.mismatch)} Jagex id(s) whose gameval gives a name "
+                      "carry another; the cache's name is the name (nothing written):")
+        for kind, ident, name, want in varmap.mismatch:
+            report.append(f"  {kind} {ident}: the tree spells `{name}`, gameval says `{want}`")
+        args.errors = getattr(args, "errors", 0) + len(varmap.mismatch)
+        return
     repo = Path(subprocess.run(["git", "-C", str(tree), "rev-parse", "--show-toplevel"],
                                capture_output=True, text=True, check=True).stdout.strip())
     files = git_files(repo)
@@ -1037,7 +1069,7 @@ def main() -> int:
     print("\n".join(report))
     if args.report:
         args.report.write_text("\n".join(report) + "\n")
-    return 0
+    return 1 if getattr(args, "errors", 0) else 0
 
 
 if __name__ == "__main__":

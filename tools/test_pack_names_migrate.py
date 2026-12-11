@@ -128,6 +128,30 @@ class Migrate(unittest.TestCase):
         m.step_maps(self.args(), [])
         self.assertEqual(before, self.snapshot())
 
+    def test_gameval_name_wins(self):
+        """A Jagex id whose gameval gives a name must carry it: an error with
+        both spellings, and nothing written; the cache's own name passes."""
+        saved = m.cache_group_files
+        gameval = {4: {0: b"golem\0", 1: b"settings_toggle\0"}}  # varbit gameval group
+        m.cache_group_files = lambda cache, index, group: gameval.get(group, {}) \
+            if index == m.GAMEVAL_INDEX else saved(cache, index, group)
+        try:
+            before = self.snapshot()
+            report = []
+            args = self.args()
+            m.step_vars(args, report)
+            self.assertEqual(args.errors, 1, report)
+            self.assertTrue(any("varbit 1: the tree spells `varb1_varbit_1`, gameval says "
+                                "`varbit_settings_toggle`" in line for line in report), report)
+            self.assertEqual(before, self.snapshot(), "an error writes nothing")
+            (self.tree / "configs/all.varbit.compack").write_text(
+                "0=varb0_golem\n1=varb1_settings_toggle\n5=varb5_gone\n7=varb7_menagerie\n")
+            args = self.args()
+            m.step_vars(args, [])
+            self.assertFalse(getattr(args, "errors", 0), "the cache's name passes")
+        finally:
+            m.cache_group_files = saved
+
     def test_tables_step(self):
         (self.tree / "pack/loc.client").write_text("// ours a client sees\nthistle_door\n")
         (self.tree / "pack/loc.server").write_text("some_jagex_loc\n")
