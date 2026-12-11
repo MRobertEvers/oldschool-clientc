@@ -401,6 +401,13 @@ PlatformX_IO_InitDat2Disk(
     px->dat2_disk = disk;
 }
 
+bool
+PlatformX_IO_HasDat2Disk(const struct PlatformX_IO* px)
+{
+    assert(px);
+    return px->dat2_disk != NULL;
+}
+
 int
 PlatformX_IO_ArchiveCrcs(
     struct PlatformX_IO* px,
@@ -416,8 +423,7 @@ PlatformX_IO_ArchiveCrcs(
     assert(px);
     assert(crc);
     assert(capacity > 0);
-    if( !px->dat2_disk )
-        return 0;
+    assert(px->dat2_disk);
     master = RSCache_MasterIndexBuild(px->dat2_disk, &size, &master_crc, err, sizeof(err));
     if( !master )
     {

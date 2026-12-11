@@ -707,16 +707,9 @@ main(
             rev_from = "--rev";
         }
 
-<<<<<<< ours
-    wire = rev_name ? ToriRSServer_WireByName(rev_name) : ToriRSServer_WireDefault();
-    if( !wire )
-    {
-        fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
-=======
     /* The server revconfig (TORIRSSERVER_SERVER_REVCONFIG): read before
      * anything else, because it states the wire. Unset, nothing changes. */
     if( !ToriRSServer_RevconfigBoot() )
->>>>>>> theirs
         return 1;
     if( ToriRSServer_Revconfig() )
     {
@@ -744,7 +737,7 @@ main(
         wire = rev_name ? ToriRSServer_WireByName(rev_name) : ToriRSServer_WireDefault();
         if( !wire )
         {
-            fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
+            fprintf(stderr, "torirsserver: unknown --rev '%s' (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n", rev_name);
             return 1;
         }
     }

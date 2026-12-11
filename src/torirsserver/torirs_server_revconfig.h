@@ -116,6 +116,12 @@ ToriRSServer_RevconfigLayoutCheck(
     const char* server_cache_dir,
     const char* refusal);
 
+/** For a test: make `rc` (a parsed file, layout_hash set by the test) the
+ *  process's server revconfig without the boot's file and pack-revconfig
+ *  reads. */
+void
+ToriRSServer_RevconfigInstall(const struct ToriRSServerRevconfig* rc);
+
 /** For a test: forget the process's server revconfig. */
 void
 ToriRSServer_RevconfigReset(void);

@@ -241,11 +241,12 @@ build_login_block(struct LoginOsrs* h)
     p4_1234(&bbuf, 0); /* reflectionCheckerConst */
     {
         /* The CRC of each reference table of the cache this client runs from,
-         * in the revision's slots (login_osrs_block.h). A client whose app
+         * in the block's slots (login_osrs_block.h). A client whose app
          * stated none (ToriRS_Network_SetArchiveCrcs: no dat2 cache on this
-         * side, or a test) sends what it always sent: the jag checksums the
-         * revision table carries for indexes 0-8, zeros for the rest -- which
-         * a server with the check off does not read. */
+         * side, the browser build, or a test) sends the bytes it always sent:
+         * the jag checksums the revision table carries for indexes 0-8, zeros
+         * for the rest -- which a server with the check off does not read,
+         * and one with it on answers "game updated". */
         int const revision = h->net->rev->number ? h->net->rev->number
                                                  : h->net->rev->client_version;
         struct OsrsLoginCrcLayout const layout = osrs_login_crc_layout(revision);

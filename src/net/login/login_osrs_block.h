@@ -56,12 +56,11 @@
  *        HostPlatformStats            (see below -- ~30 fields, mostly zeroable)
  *        p1   secondClientType        need not equal the header's since 237
  *        p4   reflectionCheckerConst
- *        23 archive CRCs, in a per-revision order and four byte orders
+ *        23 archive CRCs, in a scrambled order and four byte orders
  *
  * THE CRC BLOCK is the part worth stating explicitly, because it is the one
  * place where "looks right" and "is right" diverge silently. The 23 CRCs are
- * NOT written in index order and NOT all big-endian, and the order changes
- * from revision to revision. Each entry is one of four byte orders, named
+ * NOT written in index order and NOT all big-endian. Each entry is one of four byte orders, named
  * here for RSProt's accessors (rsprot_buf.h spells the same bytes by position):
  *
  *   g4      B3 B2 B1 B0   (big endian)        rsprot_g4_1234
@@ -71,36 +70,32 @@
  *
  * (B3 is the most significant byte.) An entry is the CRC-32 of one index's
  * reference-table container as the master index (255/255) states it; the
- * client writes it from the cache it runs from. Every layout has one slot
- * that carries a literal 0 where index 16 would be: OldSchool has no index 16.
+ * client writes it from the cache it runs from. The slot that carried index
+ * 16 carries a literal 0: OldSchool has no index 16 (and this client always
+ * wrote 0 there).
  *
- * The CRCs are the LAST 4 * count bytes of the XTEA body: the client encrypts
- * the body right after them (deob client.java, the login state's
- * `method14198(seed, start, end)` after `Statics.method8908`), so a reader
- * finds them from the end without walking the variable-length host platform
- * stats before them.
+ * The CRCs are the LAST 4 * count bytes of the XTEA body (login_osrs.c
+ * encrypts the body right after them), so a reader finds them from the end
+ * without walking the variable-length host platform stats before them.
  *
- * Where each layout comes from (the deob trees in ~/deob, the GamePack's own
- * writer; tools are not involved):
+ * ONE layout, 239's (RSProt 239's LoginBlockDecoder.decodeCrc), is written
+ * and read at every revision this tree speaks. Jagex's own clients permute
+ * the block differently from revision to revision; this block is only ever
+ * exchanged between this tree's client and this tree's server, and keeping
+ * 239's order everywhere keeps every revision's login bytes what they were
+ * before the server read them. A server that must read a Jagex client's block
+ * needs that revision's permutation here first.
  *
- *   239, 240  src_osrs239_rl1_12_33 class/method2607 (RSProt 239's
- *             LoginBlockDecoder.decodeCrc agrees); 240 has no deob: as 239.
- *   241       src_osrs241_rl1_13_3 Statics.method7069.
- *   242, 243  src_osrs242_rl1_13_6 Statics.method8908; 243 has no deob in
- *             this tree: UNCERTAIN, as 242. Below 239 there is no OSRS client
- *             in this tree that writes this block but ours: as 239.
- *
- * Getting a layout wrong does not fail a login on a server that does not
+ * Getting the layout wrong does not fail a login on a server that does not
  * check (the server revconfig's [login] check_crcs, off by default); on one
  * that does, it refuses every login with "game updated".
  */
 
 #include <stdint.h>
 
-/** Slots in every layout this tree knows (each revision's own count is
- *  OsrsLoginCrcLayout.count). */
+/** Slots in the CRC block (OsrsLoginCrcLayout.count). */
 #define OSRS_LOGIN_CRC_COUNT 23
-/** The most slots any layout has: the bound a reader allocates for. */
+/** The highest index a slot can name, plus one: the bound a decoder fills. */
 #define OSRS_LOGIN_CRC_MAX 32
 /** A slot that carries a literal 0, no index's CRC. */
 #define OSRS_LOGIN_CRC_NO_INDEX 0xFF
@@ -126,7 +121,7 @@ struct OsrsLoginCrcSlot
     uint8_t order;
 };
 
-/* 239: deob src_osrs239_rl1_12_33 method2607. */
+/* RSProt 239 LoginBlockDecoder.decodeCrc: the order at every revision (above). */
 static const struct OsrsLoginCrcSlot g_osrs_login_crc_order_239[OSRS_LOGIN_CRC_COUNT] = {
     { 18, OSRS_LOGIN_CRC_ALT2 }, { 19, OSRS_LOGIN_CRC_ALT2 }, { 22, OSRS_LOGIN_CRC_BE },
     { 12, OSRS_LOGIN_CRC_LE },   { 9, OSRS_LOGIN_CRC_LE },    { 1, OSRS_LOGIN_CRC_ALT2 },
@@ -138,64 +133,25 @@ static const struct OsrsLoginCrcSlot g_osrs_login_crc_order_239[OSRS_LOGIN_CRC_C
     { 6, OSRS_LOGIN_CRC_LE },    { 14, OSRS_LOGIN_CRC_ALT3 }, { 15, OSRS_LOGIN_CRC_LE },
 };
 
-/* 241: deob src_osrs241_rl1_13_3 Statics.method7069. */
-static const struct OsrsLoginCrcSlot g_osrs_login_crc_order_241[OSRS_LOGIN_CRC_COUNT] = {
-    { 5, OSRS_LOGIN_CRC_ALT3 },  { 4, OSRS_LOGIN_CRC_ALT3 },  { 1, OSRS_LOGIN_CRC_BE },
-    { 17, OSRS_LOGIN_CRC_BE },   { 21, OSRS_LOGIN_CRC_ALT2 }, { 9, OSRS_LOGIN_CRC_ALT3 },
-    { 8, OSRS_LOGIN_CRC_LE },    { 22, OSRS_LOGIN_CRC_ALT2 }, { 15, OSRS_LOGIN_CRC_ALT3 },
-    { 19, OSRS_LOGIN_CRC_LE },   { 7, OSRS_LOGIN_CRC_ALT3 },  { 0, OSRS_LOGIN_CRC_ALT3 },
-    { 18, OSRS_LOGIN_CRC_ALT3 }, { 12, OSRS_LOGIN_CRC_ALT3 }, { 11, OSRS_LOGIN_CRC_LE },
-    { 14, OSRS_LOGIN_CRC_ALT2 }, { 3, OSRS_LOGIN_CRC_BE },    { 13, OSRS_LOGIN_CRC_ALT3 },
-    { 2, OSRS_LOGIN_CRC_BE },    { 10, OSRS_LOGIN_CRC_ALT2 }, { 6, OSRS_LOGIN_CRC_BE },
-    { OSRS_LOGIN_CRC_NO_INDEX, OSRS_LOGIN_CRC_LE },           { 20, OSRS_LOGIN_CRC_LE },
-};
-
-/* 242: deob src_osrs242_rl1_13_6 Statics.method8908. */
-static const struct OsrsLoginCrcSlot g_osrs_login_crc_order_242[OSRS_LOGIN_CRC_COUNT] = {
-    { 2, OSRS_LOGIN_CRC_ALT3 },  { 15, OSRS_LOGIN_CRC_ALT2 }, { 8, OSRS_LOGIN_CRC_ALT3 },
-    { 12, OSRS_LOGIN_CRC_ALT2 }, { 22, OSRS_LOGIN_CRC_LE },   { 19, OSRS_LOGIN_CRC_ALT3 },
-    { 1, OSRS_LOGIN_CRC_LE },    { 7, OSRS_LOGIN_CRC_LE },    { 17, OSRS_LOGIN_CRC_BE },
-    { 14, OSRS_LOGIN_CRC_ALT3 }, { 5, OSRS_LOGIN_CRC_BE },    { 13, OSRS_LOGIN_CRC_LE },
-    { 11, OSRS_LOGIN_CRC_ALT2 }, { 20, OSRS_LOGIN_CRC_ALT2 }, { 3, OSRS_LOGIN_CRC_ALT3 },
-    { 6, OSRS_LOGIN_CRC_LE },    { 18, OSRS_LOGIN_CRC_LE },   { 21, OSRS_LOGIN_CRC_ALT3 },
-    { 10, OSRS_LOGIN_CRC_LE },   { 4, OSRS_LOGIN_CRC_BE },
-    { OSRS_LOGIN_CRC_NO_INDEX, OSRS_LOGIN_CRC_LE },           { 0, OSRS_LOGIN_CRC_ALT3 },
-    { 9, OSRS_LOGIN_CRC_LE },
-};
-
-/** A revision's CRC block: `count` slots in wire order. */
+/** The CRC block: `count` slots in wire order. */
 struct OsrsLoginCrcLayout
 {
-    /** The deob the order was read from (see above). */
+    /** Where the order was read from (see above). */
     const char* source;
     int count;
     const struct OsrsLoginCrcSlot* slots;
 };
 
-/** The CRC block a client of `revision` writes and a server of it reads. */
+/** The CRC block a client of `revision` writes and a server of it reads:
+ *  239's at every revision (see above). */
 static inline struct OsrsLoginCrcLayout
 osrs_login_crc_layout(int revision)
 {
     struct OsrsLoginCrcLayout layout;
 
-    if( revision >= 242 )
-    {
-        layout.source = revision == 242 ? "deob osrs242 Statics.method8908"
-                                         : "deob osrs242 Statics.method8908 (no deob of this "
-                                           "revision: assumed)";
-        layout.slots = g_osrs_login_crc_order_242;
-    }
-    else if( revision == 241 )
-    {
-        layout.source = "deob osrs241 Statics.method7069";
-        layout.slots = g_osrs_login_crc_order_241;
-    }
-    else
-    {
-        layout.source = revision == 239 ? "deob osrs239 method2607"
-                                        : "deob osrs239 method2607 (assumed)";
-        layout.slots = g_osrs_login_crc_order_239;
-    }
+    (void)revision;
+    layout.source = "RSProt 239 LoginBlockDecoder.decodeCrc";
+    layout.slots = g_osrs_login_crc_order_239;
     layout.count = OSRS_LOGIN_CRC_COUNT;
     return layout;
 }

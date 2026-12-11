@@ -1057,12 +1057,12 @@ app_login_refresh_archive_crcs(struct App* app)
 {
 #if !defined(TORIRS_PLATFORM_WEB)
     uint32_t crc[TORIRS_NET_ARCHIVE_CRC_MAX];
-    int count;
+    int count = 0;
 
     assert(app);
-    if( !app->net )
-        return;
-    count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
+    assert(app->net);
+    if( PlatformX_IO_HasDat2Disk(app->frame_runner.px) )
+        count = PlatformX_IO_ArchiveCrcs(app->frame_runner.px, crc, TORIRS_NET_ARCHIVE_CRC_MAX);
     ToriRS_Network_SetArchiveCrcs(app->net, crc, count);
 #else
     (void)app;

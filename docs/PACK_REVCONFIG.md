@@ -770,7 +770,21 @@ gets it beside its files (`pack.stamp`).
    it sends 2004-era checksums and zeros). The server compares them with
    its client cache and answers a mismatch with the "game updated" login
    response, not a session. A client running from a local cache with no JS5
-   shows that message and must be given a new package.
+   shows that message and must be given a new package. *Built, off unless
+   the server revconfig's `[login] check_crcs = 1`.* The native client reads
+   the CRCs at every login from the master index rscache builds over its
+   dat2 cache's reference tables (`PlatformX_IO_ArchiveCrcs`), so a JS5
+   client states what it has synced by then. The block keeps 239's slot
+   order at every revision (`login_osrs_block.h`): a client that states no
+   CRCs (a dat1 cache, the browser build, the tests) writes exactly the
+   bytes it wrote before, and a check-on server answers it "game updated".
+   The server holds the block to the master index its JS5 store serves,
+   which the boot has already held to the server cache's stamp (point 1).
+   The check needs a wire whose block carries the CRCs in the decrypted
+   body: osrs239 and later. osrs230 and the `osrs1` login
+   (`step_login_os1`, nine dat1 archive checksums in a 2013 block) are
+   not checked; a server revconfig asking for the check on those wires
+   refuses to boot.
 
 rscache owns the pack revconfig parser, the build state, the layout hash and
 the master-index function. The stamp's content beyond those two numbers (the
@@ -1026,8 +1040,20 @@ re-reads the new directory.
    allocator, the hiscores quest-point name), and the cache-upgrade tool
    that names new Jagex vars. The migration writes a rename line for each
    so a save holding the old spelling loads.
-7. **`server_revconfig`.** The pack revconfig it serves, the wire format,
+7. **`server_revconfig`.** *(done.)* The pack revconfig it serves, the wire format,
    `[logout]`. The client sends real CRCs and the server checks them.
+   `server_revconfig_<rev>.ini` (`src/torirsserver/torirs_server_revconfig.h`
+   has the grammar) is written beside the pack revconfig by
+   `tools/pack_revconfig_init.py`: `[server] pack_revconfig`, `wire`;
+   `[logout] no_connection_ticks`, `no_response_ticks` (copied from the
+   client revconfig's `[logout]`, the only server rule the client profiles
+   held); `[login] check_crcs = 0`. An unknown section or key is an error.
+   `TORIRSSERVER_SERVER_REVCONFIG` names it; the server then boots only
+   from a server cache (`TORIRSSERVER_SERVER_CACHE`) whose stamp carries
+   the layout hash of the pack revconfig it names, its wire beats `--rev`,
+   and its `[logout]` keys beat the client revconfig's. Unset, nothing
+   changes. `build_package.py --server-cache` stages it and points
+   torirsd.ini at it. Tested by `make -C src test-torirsserver-revconfig`.
 8. **`client_revconfig` rename** and its pack revconfig reference.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,

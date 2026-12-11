@@ -407,7 +407,7 @@ ToriRSServer_RevconfigBoot(void)
     {
         fprintf(stderr,
                 "torirsserver: REFUSING TO BOOT: the server revconfig %s: [server] wire '%s' is "
-                "not a wire this server writes (osrs230, osrs239, osrs241, osrs242, osrs243)\n",
+                "not a wire this server writes (osrs1, osrs230, osrs239, osrs241, osrs242, osrs243)\n",
                 path, rc.wire);
         return 0;
     }
@@ -487,6 +487,14 @@ ToriRSServer_RevconfigLayoutCheck(
             refusal, server_cache_dir, rc->path, (unsigned long long)layout_hash,
             rc->pack_revconfig, (unsigned long long)rc->layout_hash, rc->pack_revconfig);
     return 0;
+}
+
+void
+ToriRSServer_RevconfigInstall(const struct ToriRSServerRevconfig* rc)
+{
+    assert(rc);
+    g_revconfig = *rc;
+    g_revconfig_loaded = 1;
 }
 
 void
