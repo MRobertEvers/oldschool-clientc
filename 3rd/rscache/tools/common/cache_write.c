@@ -502,8 +502,8 @@ tool_port_commit_dat2(
         else
         {
             struct RSCache_ModelProvenance* prov = NULL;
-            struct RSCache_Model* model =
-                RSCache_ModelNewDecodeProvenance(bytes.data, bytes.size, &prov);
+            struct RSCache_Model* model = RSCache_ModelNewDecodeProfileProvenance(
+                &src->profile, bytes.data, bytes.size, &prov);
             if( model )
             {
                 uint32_t bound = RSCache_ModelEncodeBound(model, prov);
@@ -922,8 +922,8 @@ tool_port_commit_dat1(
                 if( !tool_dat2_archive_bytes(src_dat2, table, src_id, &bytes) )
                     continue;
                 struct RSCache_ModelProvenance* prov = NULL;
-                struct RSCache_Model* model =
-                    RSCache_ModelNewDecodeProvenance(bytes.data, bytes.size, &prov);
+                struct RSCache_Model* model = RSCache_ModelNewDecodeProfileProvenance(
+                    &src_dat2->profile, bytes.data, bytes.size, &prov);
                 if( model )
                 {
                     uint32_t ob2_size = 0;

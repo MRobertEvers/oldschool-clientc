@@ -71,8 +71,8 @@ worldmap_read_tile(
     if( (flags & 1) != 0 )
     {
         if( (flags & 2) != 0 )
-            out->overlay[0][index] = (uint16_t)RSCache_BufferG2(buffer);
-        out->underlay[index] = (uint16_t)RSCache_BufferG2(buffer);
+            out->overlay[0][index] = (uint16_t)RSCache_BufferG2_12(buffer);
+        out->underlay[index] = (uint16_t)RSCache_BufferG2_12(buffer);
         return true;
     }
 
@@ -83,14 +83,14 @@ worldmap_read_tile(
     bool has_overlays = (flags & 2) != 0;
     bool has_locs = (flags & 4) != 0;
 
-    out->underlay[index] = (uint16_t)RSCache_BufferG2(buffer);
+    out->underlay[index] = (uint16_t)RSCache_BufferG2_12(buffer);
 
     if( has_overlays )
     {
         int overlay_count = RSCache_BufferG1(buffer);
         for( int plane = 0; plane < overlay_count; plane++ )
         {
-            int overlay_id = RSCache_BufferG2(buffer);
+            int overlay_id = RSCache_BufferG2_12(buffer);
             if( overlay_id == 0 )
                 continue;
             int overlay_info = RSCache_BufferG1(buffer);
@@ -120,7 +120,7 @@ worldmap_read_tile(
                  * looks like garbage or the stream runs out mid-tile, which is
                  * indistinguishable from "the format is unknown" unless you are
                  * looking for a fixed-width field specifically. */
-                int loc_id = (int)(RSCache_BufferG4(buffer) & 0x7fffffff);
+                int loc_id = (int)(RSCache_BufferG4_1234(buffer) & 0x7fffffff);
                 int info = RSCache_BufferG1(buffer);
                 if( plane >= out->planes || plane >= RSCACHE_WORLDMAP_MAX_PLANES )
                     continue;

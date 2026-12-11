@@ -21,7 +21,7 @@ decode_bas_type(
         codec_version == RSCACHE_CODEC_BAS_RS2_U16 ||
         codec_version == RSCACHE_CODEC_BAS_RS2_727);
     const int bigsmart = codec_version == RSCACHE_CODEC_BAS_RS2_727;
-#define GSEQ(buf) (bigsmart ? gbigsmart((buf)) : g2((buf)))
+#define GSEQ(buf) (bigsmart ? gsmart2or4null((buf)) : g2_12((buf)))
 #define FIXSEQ(value)                                                                            \
     do                                                                                            \
     {                                                                                             \
@@ -60,7 +60,7 @@ decode_bas_type(
             int body_part = g1(buffer);
             (void)body_part;
             for( int i = 0; i < 6; i++ )
-                g2(buffer); /* signed short on the wire; value unused here */
+                g2_12(buffer); /* signed short on the wire; value unused here */
         }
         else if( opcode == 28 )
         {
@@ -74,7 +74,7 @@ decode_bas_type(
         }
         else if( opcode == 30 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 31 )
         {
@@ -82,11 +82,11 @@ decode_bas_type(
         }
         else if( opcode == 32 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 33 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 34 )
         {
@@ -94,11 +94,11 @@ decode_bas_type(
         }
         else if( opcode == 35 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 36 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 37 )
         {
@@ -125,7 +125,7 @@ decode_bas_type(
         }
         else if( opcode >= 43 && opcode <= 45 )
         {
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode >= 46 && opcode <= 51 )
         {
@@ -155,14 +155,14 @@ decode_bas_type(
         else if( opcode == 55 )
         {
             g1(buffer);
-            g2(buffer);
+            g2_12(buffer);
         }
         else if( opcode == 56 )
         {
             g1(buffer);
-            g2(buffer);
-            g2(buffer);
-            g2(buffer);
+            g2_12(buffer);
+            g2_12(buffer);
+            g2_12(buffer);
         }
         else
         {
@@ -254,24 +254,24 @@ RSCache_Dat2ConfigBasEncode(
     if( bas->idle_seq_id >= 0 || bas->walk_seq_id >= 0 )
     {
         p1(&buffer, 1);
-        p2(&buffer, bas->idle_seq_id >= 0 ? bas->idle_seq_id : 0xFFFF);
-        p2(&buffer, bas->walk_seq_id >= 0 ? bas->walk_seq_id : 0xFFFF);
+        p2_12(&buffer, bas->idle_seq_id >= 0 ? bas->idle_seq_id : 0xFFFF);
+        p2_12(&buffer, bas->walk_seq_id >= 0 ? bas->walk_seq_id : 0xFFFF);
     }
 
     if( bas->walk_back_seq_id >= 0 )
     {
         p1(&buffer, 40);
-        p2(&buffer, bas->walk_back_seq_id);
+        p2_12(&buffer, bas->walk_back_seq_id);
     }
     if( bas->walk_left_seq_id >= 0 )
     {
         p1(&buffer, 41);
-        p2(&buffer, bas->walk_left_seq_id);
+        p2_12(&buffer, bas->walk_left_seq_id);
     }
     if( bas->walk_right_seq_id >= 0 )
     {
         p1(&buffer, 42);
-        p2(&buffer, bas->walk_right_seq_id);
+        p2_12(&buffer, bas->walk_right_seq_id);
     }
 
     p1(&buffer, 0);

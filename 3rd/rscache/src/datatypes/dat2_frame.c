@@ -95,7 +95,7 @@ frame_new_decode(
     }
 
     // Read the framemap archive index and length
-    int framemap_archive_index = g2(buffer);
+    int framemap_archive_index = g2_12(buffer);
     assert(framemap_archive_index == framemap->id);
     int length = g1(buffer);
     assert(length <= framemap->length && "frame flag count exceeds framemap length");
@@ -164,7 +164,7 @@ frame_new_decode(
         // Read translation values based on flags
         if( (var9 & 1) != 0 )
         {
-            scratch_translator_x[index] = gshortsmart(&data);
+            scratch_translator_x[index] = gsmart1or2s(&data);
         }
         else
         {
@@ -173,7 +173,7 @@ frame_new_decode(
 
         if( (var9 & 2) != 0 )
         {
-            scratch_translator_y[index] = gshortsmart(&data);
+            scratch_translator_y[index] = gsmart1or2s(&data);
         }
         else
         {
@@ -182,7 +182,7 @@ frame_new_decode(
 
         if( (var9 & 4) != 0 )
         {
-            scratch_translator_z[index] = gshortsmart(&data);
+            scratch_translator_z[index] = gsmart1or2s(&data);
         }
         else
         {
@@ -311,7 +311,7 @@ RSCache_Dat2FrameEncodeCodec(
     if( codec_version == RSCACHE_CODEC_FRAME_V2 )
         p1(&buffer, 0);
 
-    p2(&buffer, def->framemap_id);
+    p2_12(&buffer, def->framemap_id);
     p1(&buffer, def->flag_count);
 
     /* The flag stream verbatim. Reproducing it rather than deriving it is what makes
@@ -354,11 +354,11 @@ RSCache_Dat2FrameEncodeCodec(
 
         int flags = def->bone_flags[bone];
         if( flags & 1 )
-            pshortsmart(&buffer, def->translator_arg_x[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_x[i] << shift);
         if( flags & 2 )
-            pshortsmart(&buffer, def->translator_arg_y[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_y[i] << shift);
         if( flags & 4 )
-            pshortsmart(&buffer, def->translator_arg_z[i] << shift);
+            psmart1or2s(&buffer, def->translator_arg_z[i] << shift);
     }
 
     return buffer.position;
@@ -388,7 +388,7 @@ RSCache_Dat2FrameFramemapIdFromFileCodec(
     };
     if( codec_version == RSCACHE_CODEC_FRAME_V2 )
         (void)g1(&buffer);
-    return g2(&buffer);
+    return g2_12(&buffer);
 }
 
 int

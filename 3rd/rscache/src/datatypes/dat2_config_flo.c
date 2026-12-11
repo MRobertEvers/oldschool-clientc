@@ -91,7 +91,7 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
 
         if( opcode == 1 )
         {
-            int color = g3(&buffer);
+            int color = g3_123(&buffer);
             overlay->rgb_color = color;
             RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_COLOUR);
         }
@@ -114,12 +114,12 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
         else if( opcode == 6 && !(flags & RSCACHE_CONFIG_FLO_DECODE_RS2) )
         {
             RSCACHE_FREE(overlay->flotype_name);
-            overlay->flotype_name = gstringnewline(&buffer);
+            overlay->flotype_name = gstrnl(&buffer);
             RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_FLOTYPE_NAME);
         }
         else if( opcode == 7 )
         {
-            int secondary_color = g3(&buffer);
+            int secondary_color = g3_123(&buffer);
             overlay->secondary_rgb_color = secondary_color;
             RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_BLEND_COLOUR);
         }
@@ -136,7 +136,7 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
             {
             case 3:
             {
-                int texture = g2(&buffer);
+                int texture = g2_12(&buffer);
                 overlay->texture = texture == 65535 ? -1 : texture;
                 RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_TEXTURE);
                 break;
@@ -146,7 +146,7 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
             case 12: /* flag: underlayOverrides = true */
                 break;
             case 9:
-                overlay->rs2_scale = g2(&buffer) << 2;
+                overlay->rs2_scale = g2_12(&buffer) << 2;
                 RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_RS2_SCALE);
                 break;
             case 11:
@@ -154,7 +154,7 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
                 RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_RS2_OPCODE_11);
                 break;
             case 13:
-                overlay->rs2_water_colour = g3(&buffer);
+                overlay->rs2_water_colour = g3_123(&buffer);
                 RSCache_PresenceSet(&overlay->present, RSCACHE_OVERLAY_FIELD_RS2_WATER_COLOUR);
                 break;
             case 14:
@@ -164,7 +164,7 @@ RSCache_Dat2ConfigOverlayDecodeInplaceFlags(
             case 15:
             {
                 /* secondaryTextureId — must be consumed so later opcodes stay aligned. */
-                int texture = g2(&buffer);
+                int texture = g2_12(&buffer);
                 overlay->rs2_secondary_texture = texture == 65535 ? -1 : texture;
                 RSCache_PresenceSet(&overlay->present,
                                     RSCACHE_OVERLAY_FIELD_RS2_SECONDARY_TEXTURE);
@@ -209,7 +209,7 @@ RSCache_Dat2ConfigOverlayEncode(
     if( RSCache_PresenceHas(&overlay->present, RSCACHE_OVERLAY_FIELD_COLOUR) )
     {
         p1(&buffer, 1);
-        p3(&buffer, overlay->rgb_color);
+        p3_123(&buffer, overlay->rgb_color);
     }
     if( RSCache_PresenceHas(&overlay->present, RSCACHE_OVERLAY_FIELD_TEXTURE) )
     {
@@ -228,13 +228,13 @@ RSCache_Dat2ConfigOverlayEncode(
     {
         assert(overlay->flotype_name);
         p1(&buffer, 6);
-        /* dat1-era field: newline terminated, matching gstringnewline. */
-        pjstr(&buffer, overlay->flotype_name, RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        /* dat1-era field: newline terminated, matching gstrnl. */
+        pstrnl(&buffer, overlay->flotype_name);
     }
     if( RSCache_PresenceHas(&overlay->present, RSCACHE_OVERLAY_FIELD_BLEND_COLOUR) )
     {
         p1(&buffer, 7);
-        p3(&buffer, overlay->secondary_rgb_color);
+        p3_123(&buffer, overlay->secondary_rgb_color);
     }
 
     p1(&buffer, 0);
@@ -260,7 +260,7 @@ RSCache_Dat2ConfigUnderlayEncode(
     if( RSCache_PresenceHas(&underlay->present, RSCACHE_UNDERLAY_FIELD_COLOUR) )
     {
         p1(&buffer, 1);
-        p3(&buffer, underlay->rgb_color);
+        p3_123(&buffer, underlay->rgb_color);
     }
 
     p1(&buffer, 0);
@@ -331,7 +331,7 @@ RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
 
         if( opcode == 1 )
         {
-            int color = g3(&buffer);
+            int color = g3_123(&buffer);
             underlay->rgb_color = color;
             RSCache_PresenceSet(&underlay->present, RSCACHE_UNDERLAY_FIELD_COLOUR);
         }
@@ -344,13 +344,13 @@ RSCache_Dat2ConfigUnderlayDecodeInplaceFlags(
             {
             case 2:
             {
-                int texture = g2(&buffer);
+                int texture = g2_12(&buffer);
                 underlay->rs2_texture = texture == 65535 ? -1 : texture;
                 RSCache_PresenceSet(&underlay->present, RSCACHE_UNDERLAY_FIELD_RS2_TEXTURE);
                 break;
             }
             case 3:
-                underlay->rs2_scale = g2(&buffer) << 2;
+                underlay->rs2_scale = g2_12(&buffer) << 2;
                 RSCache_PresenceSet(&underlay->present, RSCACHE_UNDERLAY_FIELD_RS2_SCALE);
                 break;
             case 4: /* flag: blockShadow = false */

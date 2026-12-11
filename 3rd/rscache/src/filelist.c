@@ -121,7 +121,7 @@ filelist_new_from_decode(
         int chunk_size = 0;
         for( int id = 0; id < num_files; id++ )
         {
-            int delta = g4(&buffer);
+            int delta = g4_1234(&buffer);
             chunk_size += delta;
             chunk_sizes[chunk][id] = chunk_size;
             sizes[id] += chunk_size;
@@ -154,7 +154,7 @@ filelist_new_from_decode(
         for( int id = 0; id < num_files; id++ )
         {
             int chunk_size = chunk_sizes[chunk][id];
-            greadto(
+            gdata(
                 &buffer,
                 filelist->files[id] + file_offsets[id],
                 sizes[id] - file_offsets[id],
@@ -306,7 +306,7 @@ RSCache_FileListSplitStep(
     {
         if( split->phase == SPLIT_SIZES )
         {
-            int delta = g4(&buffer);
+            int delta = g4_1234(&buffer);
 
             split->chunk_size += delta;
             if( split->chunk_sizes )
@@ -374,7 +374,7 @@ RSCache_FileListSplitStep(
             uint32_t const size = split->block[id] - start;
             char* copy = (char*)(split->block + n);
 
-            greadto(
+            gdata(
                 &buffer,
                 copy + start + (uint32_t)split->file_offsets[id],
                 (int)size - split->file_offsets[id],
@@ -506,19 +506,19 @@ RSCache_FileListEncode(
      * append the table to the file's own bytes. */
     if( filelist->file_count == 1 )
     {
-        pbuf(&buffer, (const uint8_t*)filelist->files[0], filelist->file_sizes[0]);
+        pdata(&buffer, (const uint8_t*)filelist->files[0], filelist->file_sizes[0]);
         return buffer.position;
     }
 
     for( int i = 0; i < filelist->file_count; i++ )
-        pbuf(&buffer, (const uint8_t*)filelist->files[i], filelist->file_sizes[i]);
+        pdata(&buffer, (const uint8_t*)filelist->files[i], filelist->file_sizes[i]);
 
     /* Single chunk: the deltas are the successive differences of the file sizes,
      * which the decoder accumulates back into per-file chunk sizes. */
     int previous = 0;
     for( int i = 0; i < filelist->file_count; i++ )
     {
-        p4(&buffer, filelist->file_sizes[i] - previous);
+        p4_1234(&buffer, filelist->file_sizes[i] - previous);
         previous = filelist->file_sizes[i];
     }
 
@@ -549,8 +549,8 @@ RSCache_FileListDatNewFromDecode(
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, data, data_size);
     struct RSCache_FileListDat* filelist = NULL;
-    int actual_size = g3(&buffer);
-    int size = g3(&buffer);
+    int actual_size = g3_123(&buffer);
+    int size = g3_123(&buffer);
 
     bool is_compressed = actual_size != size;
 
@@ -564,7 +564,7 @@ RSCache_FileListDatNewFromDecode(
         if( !compressed_data )
             return NULL;
 
-        int bytes_read = greadto(&buffer, compressed_data, size, size);
+        int bytes_read = gdata(&buffer, compressed_data, size, size);
         if( bytes_read < size )
         {
             RSCACHE_FREE(compressed_data);
@@ -604,7 +604,7 @@ RSCache_FileListDatNewFromDecode(
         meta_buffer = data_buffer;
     }
 
-    int file_count = g2(&meta_buffer);
+    int file_count = g2_12(&meta_buffer);
     data_buffer.position = meta_buffer.position + (uint32_t)file_count * 10u;
 
     filelist = RSCACHE_MALLOC(sizeof(struct RSCache_FileListDat));
@@ -627,9 +627,9 @@ RSCache_FileListDatNewFromDecode(
 
     for( int i = 0; i < file_count; i++ )
     {
-        int name_hash = g4(&meta_buffer);
-        int file_actual_size = g3(&meta_buffer);
-        int file_size = g3(&meta_buffer);
+        int name_hash = g4_1234(&meta_buffer);
+        int file_actual_size = g3_123(&meta_buffer);
+        int file_size = g3_123(&meta_buffer);
 
         char* file_data = NULL;
 
@@ -639,7 +639,7 @@ RSCache_FileListDatNewFromDecode(
             if( !file_data )
                 goto error;
 
-            int bytes_read = greadto(&data_buffer, file_data, file_size, file_size);
+            int bytes_read = gdata(&data_buffer, file_data, file_size, file_size);
             if( bytes_read < file_size )
             {
                 RSCACHE_FREE(file_data);
@@ -652,7 +652,7 @@ RSCache_FileListDatNewFromDecode(
             if( !compressed_file_data )
                 goto error;
 
-            int bytes_read = greadto(&data_buffer, compressed_file_data, file_size, file_size);
+            int bytes_read = gdata(&data_buffer, compressed_file_data, file_size, file_size);
             if( bytes_read < file_size )
             {
                 RSCACHE_FREE(compressed_file_data);
@@ -791,16 +791,16 @@ RSCache_FileListDatEncode(
     struct RSCache_Buffer body_buffer;
     RSCache_BufferInit(&body_buffer, body, body_capacity);
 
-    p2(&body_buffer, filelist->file_count);
+    p2_12(&body_buffer, filelist->file_count);
 
     /* Reserve the table; the per-file compressed sizes are patched in below once
      * known. Position is recorded so the patch does not have to re-derive it. */
     uint32_t table_position = body_buffer.position;
     for( int i = 0; i < filelist->file_count; i++ )
     {
-        p4(&body_buffer, filelist->file_name_hashes[i]);
-        p3(&body_buffer, filelist->file_sizes[i]); /* uncompressed */
-        p3(&body_buffer, 0);                        /* compressed, patched below */
+        p4_1234(&body_buffer, filelist->file_name_hashes[i]);
+        p3_123(&body_buffer, filelist->file_sizes[i]); /* uncompressed */
+        p3_123(&body_buffer, 0);                        /* compressed, patched below */
     }
 
     for( int i = 0; i < filelist->file_count; i++ )
@@ -809,7 +809,7 @@ RSCache_FileListDatEncode(
         if( whole_archive )
         {
             /* The outer stream compresses everything, so members go in plain. */
-            pbuf(&body_buffer, (const uint8_t*)filelist->files[i], filelist->file_sizes[i]);
+            pdata(&body_buffer, (const uint8_t*)filelist->files[i], filelist->file_sizes[i]);
             stored = (uint32_t)filelist->file_sizes[i];
         }
         else
@@ -863,17 +863,17 @@ RSCache_FileListDatEncode(
         }
 
         /* Unequal sizes are the signal for "whole archive compressed". */
-        p3(&out_buffer, (int)body_size);
-        p3(&out_buffer, (int)packed_size);
-        pbuf(&out_buffer, packed, (int)packed_size);
+        p3_123(&out_buffer, (int)body_size);
+        p3_123(&out_buffer, (int)packed_size);
+        pdata(&out_buffer, packed, (int)packed_size);
         RSCACHE_FREE(packed);
     }
     else
     {
         /* Equal sizes are the signal for "each file compressed separately". */
-        p3(&out_buffer, (int)body_size);
-        p3(&out_buffer, (int)body_size);
-        pbuf(&out_buffer, body, (int)body_size);
+        p3_123(&out_buffer, (int)body_size);
+        p3_123(&out_buffer, (int)body_size);
+        pdata(&out_buffer, body, (int)body_size);
     }
 
     RSCACHE_FREE(body);
@@ -893,7 +893,7 @@ RSCache_FileListDatIndexedNewFromDecode(
 
     struct RSCache_Buffer index_buffer;
     RSCache_BufferInit(&index_buffer, (uint8_t*)index_data, (uint32_t)index_data_size);
-    int index_count = g2(&index_buffer);
+    int index_count = g2_12(&index_buffer);
 
     filelist->offsets = RSCACHE_MALLOC(index_count * sizeof(int));
     filelist->offset_count = index_count;
@@ -908,7 +908,7 @@ RSCache_FileListDatIndexedNewFromDecode(
     {
         filelist->offsets[i] = offset;
 
-        int delta = g2(&index_buffer);
+        int delta = g2_12(&index_buffer);
         offset += delta;
     }
 
@@ -949,7 +949,7 @@ RSCache_FileListDatIndexedEncodeIndex(
     if( out_capacity < RSCache_FileListDatIndexedEncodeIndexBound(filelist) )
         return 0;
 
-    p2(&buffer, filelist->offset_count);
+    p2_12(&buffer, filelist->offset_count);
 
     for( int i = 0; i < filelist->offset_count; i++ )
     {
@@ -966,7 +966,7 @@ RSCache_FileListDatIndexedEncodeIndex(
 
         if( length < 0 || length > 0xFFFF )
             return 0;
-        p2(&buffer, length);
+        p2_12(&buffer, length);
     }
 
     return buffer.position;

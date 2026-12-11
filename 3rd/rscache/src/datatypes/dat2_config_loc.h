@@ -239,7 +239,7 @@ struct RSCache_Dat2ConfigLoc
      * decodes at opcode 18 and `dat2_config_obj.c` at 94. 0 is "no category
      * stated" and is the decoder's default, exactly as it is for the other two.
      *
-     * It was `g2(buffer); // Skip unsigned short` until 2026-08-02. That it is a
+     * It was `g2_12(buffer); // Skip unsigned short` until 2026-08-02. That it is a
      * *category* rather than some other u16 was not taken on faith: the ids
      * group semantically (684 is 58 records every one of which is a bank booth,
      * 237 is 11 bank chests) and they share a space with the other two domains

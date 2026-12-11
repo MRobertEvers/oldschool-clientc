@@ -176,7 +176,7 @@ seq_sound_record_v1_get(
     struct RSCache_Dat2ConfigFrameSound* sound,
     struct RSCache_Buffer* buffer)
 {
-    int bits = g3(buffer);
+    int bits = g3_123(buffer);
     sound->location = bits & 15;
     sound->id = bits >> 8;
     sound->loops = (bits >> 4) & 7;
@@ -190,7 +190,7 @@ seq_sound_record_v2_get(
     struct RSCache_Dat2ConfigFrameSound* sound,
     struct RSCache_Buffer* buffer)
 {
-    sound->id = g2(buffer);
+    sound->id = g2_12(buffer);
     sound->loops = g1(buffer);
     sound->location = g1(buffer);
     sound->retain = g1(buffer);
@@ -203,7 +203,7 @@ seq_sound_record_v3_get(
     struct RSCache_Dat2ConfigFrameSound* sound,
     struct RSCache_Buffer* buffer)
 {
-    sound->id = g2(buffer);
+    sound->id = g2_12(buffer);
     sound->weight = g1(buffer);
     sound->loops = g1(buffer);
     sound->location = g1(buffer);
@@ -227,18 +227,18 @@ seq_frames_get(
 {
     struct RSCache_Dat2ConfigSequence* def = SEQ_DEF(record);
     (void)state;
-    int count = g2(buffer);
+    int count = g2_12(buffer);
     /* A repeated opcode 1 replaces the arrays without freeing them: kept as the
      * old decoders had it (reported, not fixed, by the forms migration). */
     def->frame_count = count;
     def->frame_lengths = seq_alloc_ints(count);
     def->frame_ids = seq_alloc_ints(count);
     for( int i = 0; i < count; i++ )
-        def->frame_lengths[i] = g2(buffer);
+        def->frame_lengths[i] = g2_12(buffer);
     for( int i = 0; i < count; i++ )
-        def->frame_ids[i] = g2(buffer);
+        def->frame_ids[i] = g2_12(buffer);
     for( int i = 0; i < count; i++ )
-        def->frame_ids[i] += g2(buffer) << 16;
+        def->frame_ids[i] += g2_12(buffer) << 16;
     return true;
 }
 
@@ -250,14 +250,14 @@ seq_frames_put(
 {
     const struct RSCache_Dat2ConfigSequence* def = SEQ_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, def->frame_count);
+    p2_12(buffer, def->frame_count);
     for( int i = 0; i < def->frame_count; i++ )
-        p2(buffer, def->frame_lengths[i]);
+        p2_12(buffer, def->frame_lengths[i]);
     /* Frame ids are split: low 16 bits for every frame, then the high 16. */
     for( int i = 0; i < def->frame_count; i++ )
-        p2(buffer, def->frame_ids[i] & 0xFFFF);
+        p2_12(buffer, def->frame_ids[i] & 0xFFFF);
     for( int i = 0; i < def->frame_count; i++ )
-        p2(buffer, (def->frame_ids[i] >> 16) & 0xFFFF);
+        p2_12(buffer, (def->frame_ids[i] >> 16) & 0xFFFF);
 }
 
 static bool
@@ -267,7 +267,7 @@ seq_frame_step_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_DEF(record)->frame_step = g2(buffer);
+    SEQ_DEF(record)->frame_step = g2_12(buffer);
     return true;
 }
 
@@ -278,7 +278,7 @@ seq_frame_step_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p2(buffer, SEQ_CDEF(record)->frame_step);
+    p2_12(buffer, SEQ_CDEF(record)->frame_step);
 }
 
 static bool
@@ -368,7 +368,7 @@ seq_left_hand_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_DEF(record)->left_hand_item = g2(buffer);
+    SEQ_DEF(record)->left_hand_item = g2_12(buffer);
     return true;
 }
 
@@ -379,7 +379,7 @@ seq_left_hand_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p2(buffer, SEQ_CDEF(record)->left_hand_item);
+    p2_12(buffer, SEQ_CDEF(record)->left_hand_item);
 }
 
 static bool
@@ -389,7 +389,7 @@ seq_right_hand_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_DEF(record)->right_hand_item = g2(buffer);
+    SEQ_DEF(record)->right_hand_item = g2_12(buffer);
     return true;
 }
 
@@ -400,7 +400,7 @@ seq_right_hand_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p2(buffer, SEQ_CDEF(record)->right_hand_item);
+    p2_12(buffer, SEQ_CDEF(record)->right_hand_item);
 }
 
 static bool
@@ -499,9 +499,9 @@ seq_chat_frames_get(
     def->chat_frame_id_count = count;
     def->chat_frame_ids = seq_alloc_ints(count);
     for( int i = 0; i < count; i++ )
-        def->chat_frame_ids[i] = g2(buffer);
+        def->chat_frame_ids[i] = g2_12(buffer);
     for( int i = 0; i < count; i++ )
-        def->chat_frame_ids[i] += g2(buffer) << 16;
+        def->chat_frame_ids[i] += g2_12(buffer) << 16;
     return true;
 }
 
@@ -516,9 +516,9 @@ seq_chat_frames_put(
     p1(buffer, def->chat_frame_id_count);
     /* Split low/high halves, exactly as opcode 1 does for frame ids. */
     for( int i = 0; i < def->chat_frame_id_count; i++ )
-        p2(buffer, def->chat_frame_ids[i] & 0xFFFF);
+        p2_12(buffer, def->chat_frame_ids[i] & 0xFFFF);
     for( int i = 0; i < def->chat_frame_id_count; i++ )
-        p2(buffer, (def->chat_frame_ids[i] >> 16) & 0xFFFF);
+        p2_12(buffer, (def->chat_frame_ids[i] >> 16) & 0xFFFF);
 }
 
 /* ---- OldSchool maya fields (numbers move between v1/v2 and v3) ----------- */
@@ -530,7 +530,7 @@ seq_maya_id_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_DEF(record)->anim_maya_id = g4(buffer);
+    SEQ_DEF(record)->anim_maya_id = g4_1234(buffer);
     return true;
 }
 
@@ -541,7 +541,7 @@ seq_maya_id_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p4(buffer, SEQ_CDEF(record)->anim_maya_id);
+    p4_1234(buffer, SEQ_CDEF(record)->anim_maya_id);
 }
 
 static bool
@@ -552,8 +552,8 @@ seq_maya_range_get(
 {
     struct RSCache_Dat2ConfigSequence* def = SEQ_DEF(record);
     (void)state;
-    def->anim_maya_start = g2(buffer);
-    def->anim_maya_end = g2(buffer);
+    def->anim_maya_start = g2_12(buffer);
+    def->anim_maya_end = g2_12(buffer);
     return true;
 }
 
@@ -565,8 +565,8 @@ seq_maya_range_put(
 {
     const struct RSCache_Dat2ConfigSequence* def = SEQ_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, def->anim_maya_start);
-    p2(buffer, def->anim_maya_end);
+    p2_12(buffer, def->anim_maya_start);
+    p2_12(buffer, def->anim_maya_end);
 }
 
 /* rev226+ opcode 16: a single signed byte (RuneLite/xrsps SeqType). */
@@ -588,7 +588,7 @@ seq_vertical_offset_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p1b(buffer, SEQ_CDEF(record)->vertical_offset);
+    p1s(buffer, SEQ_CDEF(record)->vertical_offset);
 }
 
 static bool
@@ -638,7 +638,7 @@ seq_debug_name_nul_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    SEQ_DEF(record)->debug_name = gcstring(buffer);
+    SEQ_DEF(record)->debug_name = gjstr(buffer);
     return true;
 }
 
@@ -649,7 +649,7 @@ seq_debug_name_nul_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    pjstr(buffer, SEQ_CDEF(record)->debug_name, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, SEQ_CDEF(record)->debug_name);
 }
 
 static bool
@@ -677,8 +677,8 @@ seq_blend_table_get(
     int count = g1(buffer);
     for( int i = 0; i < count; i++ )
     {
-        (void)g2(buffer); /* frame */
-        (void)g2(buffer); /* interval */
+        (void)g2_12(buffer); /* frame */
+        (void)g2_12(buffer); /* interval */
     }
     return true;
 }
@@ -747,7 +747,7 @@ seq_sounds_positional_v1_put(
     {
         const struct RSCache_Dat2ConfigFrameSound* sound =
             seq_sound_for_frame(&def->frame_sounds, frame);
-        p3(buffer, sound ? seq_sound_record_v1_bits(sound) : 0);
+        p3_123(buffer, sound ? seq_sound_record_v1_bits(sound) : 0);
     }
 }
 
@@ -765,7 +765,7 @@ seq_sounds_positional_v2_put(
     {
         const struct RSCache_Dat2ConfigFrameSound* sound =
             seq_sound_for_frame(&def->frame_sounds, frame);
-        p2(buffer, sound ? sound->id : 0);
+        p2_12(buffer, sound ? sound->id : 0);
         p1(buffer, sound ? sound->loops : 0);
         p1(buffer, sound ? sound->location : 0);
         p1(buffer, sound ? sound->retain : 0);
@@ -778,10 +778,10 @@ seq_sounds_framed_get(
     struct RSCache_Buffer* buffer,
     void (*sound_get)(struct RSCache_Dat2ConfigFrameSound*, struct RSCache_Buffer*))
 {
-    int count = g2(buffer);
+    int count = g2_12(buffer);
     for( int i = 0; i < count; ++i )
     {
-        int frame = g2(buffer);
+        int frame = g2_12(buffer);
         struct RSCache_Dat2ConfigFrameSound sound = { 0 };
         sound_get(&sound, buffer);
         if( seq_sound_keep(&sound) )
@@ -831,12 +831,12 @@ seq_sounds_framed_v3_put(
 {
     const struct RSCache_Dat2ConfigSequence* def = SEQ_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, def->frame_sounds.count);
+    p2_12(buffer, def->frame_sounds.count);
     for( int i = 0; i < def->frame_sounds.count; i++ )
     {
         const struct RSCache_Dat2ConfigFrameSound* sound = &def->frame_sounds.sounds[i];
-        p2(buffer, def->frame_sounds.frames[i]);
-        p2(buffer, sound->id);
+        p2_12(buffer, def->frame_sounds.frames[i]);
+        p2_12(buffer, sound->id);
         p1(buffer, sound->weight);
         p1(buffer, sound->loops);
         p1(buffer, sound->location);
@@ -862,7 +862,7 @@ seq_sounds_rs2_get(
 {
     struct RSCache_Dat2ConfigSequence* def = SEQ_DEF(record);
     (void)state;
-    int frame_count = g2(buffer);
+    int frame_count = g2_12(buffer);
     for( int frame = 0; frame < frame_count; frame++ )
     {
         int sound_count = g1(buffer);
@@ -884,7 +884,7 @@ seq_sounds_rs2_get(
         for( int i = 1; i < sound_count; i++ )
         {
             struct RSCache_Dat2ConfigFrameSound alternative = sound;
-            alternative.id = g2(buffer);
+            alternative.id = g2_12(buffer);
             if( alternative.id >= 1 && alternative.loops >= 1 )
                 seq_add_frame_sound(&def->frame_sounds, frame, alternative);
         }
@@ -904,7 +904,7 @@ seq_sounds_rs2_put(
     const struct RSCache_Dat2ConfigSequence* def = SEQ_CDEF(record);
     int count = seq_sound_highest_frame(&def->frame_sounds) + 1;
     p1(buffer, row->code);
-    p2(buffer, count);
+    p2_12(buffer, count);
     for( int frame = 0; frame < count; frame++ )
     {
         int written = 0;
@@ -916,9 +916,9 @@ seq_sounds_rs2_put(
                 continue;
             sound = &def->frame_sounds.sounds[i];
             if( written == 0 )
-                p3(buffer, seq_sound_record_v1_bits(sound));
+                p3_123(buffer, seq_sound_record_v1_bits(sound));
             else
-                p2(buffer, sound->id);
+                p2_12(buffer, sound->id);
             written++;
         }
     }
@@ -998,8 +998,8 @@ seq_rs2_sound_rate_get(
     (void)record;
     (void)state;
     (void)g1(buffer);
-    (void)g2(buffer);
-    (void)g2(buffer);
+    (void)g2_12(buffer);
+    (void)g2_12(buffer);
     return true;
 }
 
@@ -1016,14 +1016,14 @@ seq_rs2_params_skip_get(
     for( int i = 0; i < count; i++ )
     {
         bool string_value = g1(buffer) == 1;
-        (void)g3(buffer);
+        (void)g3_123(buffer);
         if( string_value )
         {
-            char* value = gcstring(buffer);
+            char* value = gjstr(buffer);
             RSCACHE_FREE(value);
         }
         else
-            (void)g4(buffer);
+            (void)g4_1234(buffer);
     }
     return true;
 }

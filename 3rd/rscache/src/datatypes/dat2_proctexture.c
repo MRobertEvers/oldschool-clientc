@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* g1/g1b/g2/g2b/g3/g4 come from rsbuffer.h, like every other datatype here. */
+/* g1/g1s/g2/g2s_12/g3/g4 come from rsbuffer.h, like every other datatype here. */
 
 uint32_t
 RSCache_Dat2ProcTextureFlags(const struct RSCache* cache)
@@ -172,7 +172,7 @@ RSCache_Dat2MaterialTableNewDecode(
     buffer.position = 0;
     buffer.size = (uint32_t)data_size;
 
-    count = g2(&buffer);
+    count = g2_12(&buffer);
     if( count < 0 || count > 0xFFFF )
         return NULL;
 
@@ -210,11 +210,11 @@ RSCache_Dat2MaterialTableNewDecode(
 
     MATERIAL_COLUMN(m->small = (g1(&buffer) == 1))
     MATERIAL_COLUMN(m->disabled = (g1(&buffer) == 1))
-    MATERIAL_COLUMN(m->brightness = (int8_t)g1b(&buffer))
-    MATERIAL_COLUMN(m->blanch = (int8_t)g1b(&buffer))
-    MATERIAL_COLUMN(m->shader_id = (int8_t)g1b(&buffer))
-    MATERIAL_COLUMN(m->shader_param = (int8_t)g1b(&buffer))
-    MATERIAL_COLUMN(m->average_hsl = g2(&buffer))
+    MATERIAL_COLUMN(m->brightness = (int8_t)g1s(&buffer))
+    MATERIAL_COLUMN(m->blanch = (int8_t)g1s(&buffer))
+    MATERIAL_COLUMN(m->shader_id = (int8_t)g1s(&buffer))
+    MATERIAL_COLUMN(m->shader_param = (int8_t)g1s(&buffer))
+    MATERIAL_COLUMN(m->average_hsl = g2_12(&buffer))
 
     /* Second block is optional and detected by bytes remaining, exactly as the reference
      * does — there is no count or flag for it. */
@@ -222,13 +222,13 @@ RSCache_Dat2MaterialTableNewDecode(
     {
         table->has_extended = true;
 
-        MATERIAL_COLUMN(m->anim_u = (int8_t)g1b(&buffer))
-        MATERIAL_COLUMN(m->anim_v = (int8_t)g1b(&buffer))
+        MATERIAL_COLUMN(m->anim_u = (int8_t)g1s(&buffer))
+        MATERIAL_COLUMN(m->anim_v = (int8_t)g1s(&buffer))
         /* An unused column the reference reads and discards. Kept as a skip so the stride
          * stays right rather than silently absorbing it into the next field. */
-        MATERIAL_COLUMN((void)g1b(&buffer))
+        MATERIAL_COLUMN((void)g1s(&buffer))
         MATERIAL_COLUMN(m->flip_v = (g1(&buffer) == 1))
-        MATERIAL_COLUMN(m->mipmap = (int8_t)g1b(&buffer))
+        MATERIAL_COLUMN(m->mipmap = (int8_t)g1s(&buffer))
         MATERIAL_COLUMN(m->repeat_s = (g1(&buffer) == 1))
         MATERIAL_COLUMN(m->repeat_t = (g1(&buffer) == 1))
         MATERIAL_COLUMN(m->float_texture = (g1(&buffer) == 1))
@@ -236,7 +236,7 @@ RSCache_Dat2MaterialTableNewDecode(
         if( flags & RSCACHE_PROCTEX_HAS_COMBINE_MODE )
         {
             MATERIAL_COLUMN(m->combine_mode = (uint8_t)g1(&buffer))
-            MATERIAL_COLUMN(m->shader_param2 = g4(&buffer))
+            MATERIAL_COLUMN(m->shader_param2 = g4_1234(&buffer))
         }
         if( flags & RSCACHE_PROCTEX_HAS_ALPHA_BLENDING )
             MATERIAL_COLUMN(m->alpha_mode = (uint8_t)g1(&buffer))
@@ -447,35 +447,35 @@ proctex_decode_rasterizer(
          * rather than at the draw site keeps -1 meaning "not drawn" for every shape.
          */
         case 0: /* line: two points, colour, width */
-            shape->x[0] = g2b(buffer);
-            shape->y[0] = g2b(buffer);
-            shape->x[1] = g2b(buffer);
-            shape->y[1] = g2b(buffer);
+            shape->x[0] = g2s_12(buffer);
+            shape->y[0] = g2s_12(buffer);
+            shape->x[1] = g2s_12(buffer);
+            shape->y[1] = g2s_12(buffer);
             shape->fill_colour = -1;
-            shape->outline_colour = g3(buffer);
+            shape->outline_colour = g3_123(buffer);
             shape->outline_width = (uint8_t)g1(buffer);
             break;
         case 1: /* cubic bezier: four points, colour, width */
-            shape->x[0] = g2b(buffer);
-            shape->y[0] = g2b(buffer);
-            shape->x[1] = g2b(buffer);
-            shape->y[1] = g2b(buffer);
-            shape->x[2] = g2b(buffer);
-            shape->y[2] = g2b(buffer);
-            shape->x[3] = g2b(buffer);
-            shape->y[3] = g2b(buffer);
+            shape->x[0] = g2s_12(buffer);
+            shape->y[0] = g2s_12(buffer);
+            shape->x[1] = g2s_12(buffer);
+            shape->y[1] = g2s_12(buffer);
+            shape->x[2] = g2s_12(buffer);
+            shape->y[2] = g2s_12(buffer);
+            shape->x[3] = g2s_12(buffer);
+            shape->y[3] = g2s_12(buffer);
             shape->fill_colour = -1;
-            shape->outline_colour = g3(buffer);
+            shape->outline_colour = g3_123(buffer);
             shape->outline_width = (uint8_t)g1(buffer);
             break;
         case 2: /* rectangle: two corners, fill, outline, width */
         case 3: /* ellipse: centre, radii, fill, outline, width — same byte layout */
-            shape->x[0] = g2b(buffer);
-            shape->y[0] = g2b(buffer);
-            shape->x[1] = g2b(buffer);
-            shape->y[1] = g2b(buffer);
-            shape->fill_colour = g3(buffer);
-            shape->outline_colour = g3(buffer);
+            shape->x[0] = g2s_12(buffer);
+            shape->y[0] = g2s_12(buffer);
+            shape->x[1] = g2s_12(buffer);
+            shape->y[1] = g2s_12(buffer);
+            shape->fill_colour = g3_123(buffer);
+            shape->outline_colour = g3_123(buffer);
             shape->outline_width = (uint8_t)g1(buffer);
             break;
         default:
@@ -513,7 +513,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_CONST_COLOUR:
         if( field == 0 )
         {
-            int rgb = g3(buffer);
+            int rgb = g3_123(buffer);
             /* Stored 8-bit per channel, held at 12.4 fixed point like every other colour
              * value in the graph. */
             op->u.const_colour.r = ((rgb >> 16) & 0xFF) << 4;
@@ -557,12 +557,12 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_CLAMP:
         if( field == 0 )
         {
-            op->u.clamp.min = g2(buffer);
+            op->u.clamp.min = g2_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.clamp.max = g2(buffer);
+            op->u.clamp.max = g2_12(buffer);
             return true;
         }
         if( field == 2 )
@@ -575,12 +575,12 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_BINARY:
         if( field == 0 )
         {
-            op->u.binary.min_value = g2(buffer);
+            op->u.binary.min_value = g2_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.binary.max_value = g2(buffer);
+            op->u.binary.max_value = g2_12(buffer);
             return true;
         }
         return false;
@@ -588,12 +588,12 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_RANGE:
         if( field == 0 )
         {
-            op->u.range.field0 = g2(buffer);
+            op->u.range.field0 = g2_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.range.field1 = g2(buffer);
+            op->u.range.field1 = g2_12(buffer);
             return true;
         }
         if( field == 2 )
@@ -625,8 +625,8 @@ proctex_decode_field(
             op->u.curve.marker_count = (uint8_t)(marker_count < max ? marker_count : max);
             for( i = 0; i < marker_count; i++ )
             {
-                int key = g2(buffer);
-                int value = g2(buffer);
+                int key = g2_12(buffer);
+                int value = g2_12(buffer);
                 if( i < max )
                 {
                     op->u.curve.markers[i].key = key;
@@ -653,7 +653,7 @@ proctex_decode_field(
                 op->u.gradient.stop_count = (uint8_t)(count < max ? count : max);
                 for( i = 0; i < count; i++ )
                 {
-                    int position = g2(buffer);
+                    int position = g2_12(buffer);
                     int r = g1(buffer) << 4;
                     int g = g1(buffer) << 4;
                     int b = g1(buffer) << 4;
@@ -673,17 +673,17 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_COLOUR_STRIP:
         if( field == 0 )
         {
-            op->u.colour_strip.r = g2(buffer);
+            op->u.colour_strip.r = g2_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.colour_strip.g = g2(buffer);
+            op->u.colour_strip.g = g2_12(buffer);
             return true;
         }
         if( field == 2 )
         {
-            op->u.colour_strip.b = g2(buffer);
+            op->u.colour_strip.b = g2_12(buffer);
             return true;
         }
         return false;
@@ -691,17 +691,17 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_HSL:
         if( field == 0 )
         {
-            op->u.hsl.delta_hue = g2b(buffer);
+            op->u.hsl.delta_hue = g2s_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.hsl.delta_saturation = ((int)(int8_t)g1b(buffer) << 12) / 100;
+            op->u.hsl.delta_saturation = ((int)(int8_t)g1s(buffer) << 12) / 100;
             return true;
         }
         if( field == 2 )
         {
-            op->u.hsl.delta_light = ((int)(int8_t)g1b(buffer) << 12) / 100;
+            op->u.hsl.delta_light = ((int)(int8_t)g1s(buffer) << 12) / 100;
             return true;
         }
         return false;
@@ -765,22 +765,22 @@ proctex_decode_field(
             op->u.bricks.seed = (uint8_t)g1(buffer);
             return true;
         case 2:
-            op->u.bricks.field2 = g2(buffer);
+            op->u.bricks.field2 = g2_12(buffer);
             return true;
         case 3:
-            op->u.bricks.field3 = g2(buffer);
+            op->u.bricks.field3 = g2_12(buffer);
             return true;
         case 4:
-            op->u.bricks.field4 = g2(buffer);
+            op->u.bricks.field4 = g2_12(buffer);
             return true;
         case 5:
-            op->u.bricks.field5 = g2(buffer);
+            op->u.bricks.field5 = g2_12(buffer);
             return true;
         case 6:
-            op->u.bricks.field6 = g2(buffer);
+            op->u.bricks.field6 = g2_12(buffer);
             return true;
         case 7:
-            op->u.bricks.field7 = g2(buffer);
+            op->u.bricks.field7 = g2_12(buffer);
             return true;
         default:
             return false;
@@ -793,28 +793,28 @@ proctex_decode_field(
             op->u.irregular_bricks.seed = (uint8_t)g1(buffer);
             return true;
         case 1:
-            op->u.irregular_bricks.field1 = g2(buffer);
+            op->u.irregular_bricks.field1 = g2_12(buffer);
             return true;
         case 2:
-            op->u.irregular_bricks.field2 = g2(buffer);
+            op->u.irregular_bricks.field2 = g2_12(buffer);
             return true;
         case 3:
-            op->u.irregular_bricks.field3 = g2(buffer);
+            op->u.irregular_bricks.field3 = g2_12(buffer);
             return true;
         case 4:
-            op->u.irregular_bricks.field4 = g2(buffer);
+            op->u.irregular_bricks.field4 = g2_12(buffer);
             return true;
         case 5:
-            op->u.irregular_bricks.field5 = g2(buffer);
+            op->u.irregular_bricks.field5 = g2_12(buffer);
             return true;
         case 6:
             op->u.irregular_bricks.field6 = (uint8_t)g1(buffer);
             return true;
         case 7:
-            op->u.irregular_bricks.field7 = g2(buffer);
+            op->u.irregular_bricks.field7 = g2_12(buffer);
             return true;
         case 8:
-            op->u.irregular_bricks.field8 = g2(buffer);
+            op->u.irregular_bricks.field8 = g2_12(buffer);
             return true;
         default:
             return false;
@@ -833,7 +833,7 @@ proctex_decode_field(
         }
         if( field == 2 )
         {
-            op->u.herringbone.ratio = g2(buffer);
+            op->u.herringbone.ratio = g2_12(buffer);
             return true;
         }
         return false;
@@ -841,7 +841,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_WEAVE:
         if( field == 0 )
         {
-            op->u.weave.thickness = g2(buffer);
+            op->u.weave.thickness = g2_12(buffer);
             return true;
         }
         return false;
@@ -862,7 +862,7 @@ proctex_decode_field(
              * writer's ordering. */
             int i;
             int max = (int)(sizeof(op->u.perlin.amplitudes) / sizeof(op->u.perlin.amplitudes[0]));
-            op->u.perlin.field2 = g2b(buffer);
+            op->u.perlin.field2 = g2s_12(buffer);
             if( op->u.perlin.field2 < 0 )
             {
                 int n = op->u.perlin.octaves;
@@ -870,10 +870,10 @@ proctex_decode_field(
                     n = max;
                 op->u.perlin.amplitude_count = (uint8_t)n;
                 for( i = 0; i < n; i++ )
-                    op->u.perlin.amplitudes[i] = (int16_t)g2b(buffer);
+                    op->u.perlin.amplitudes[i] = (int16_t)g2s_12(buffer);
                 /* Any octaves beyond our fixed store still occupy stream bytes. */
                 for( ; i < op->u.perlin.octaves; i++ )
-                    (void)g2b(buffer);
+                    (void)g2s_12(buffer);
             }
             return true;
         }
@@ -903,7 +903,7 @@ proctex_decode_field(
             op->u.voronoi.rng_seed = (uint8_t)g1(buffer);
             return true;
         case 2:
-            op->u.voronoi.field2 = g2(buffer);
+            op->u.voronoi.field2 = g2_12(buffer);
             return true;
         case 3:
             op->u.voronoi.field3 = (uint8_t)g1(buffer);
@@ -928,16 +928,16 @@ proctex_decode_field(
             op->u.line_noise.seed = (uint8_t)g1(buffer);
             return true;
         case 1:
-            op->u.line_noise.count = g2(buffer);
+            op->u.line_noise.count = g2_12(buffer);
             return true;
         case 2:
             op->u.line_noise.length = (uint8_t)g1(buffer);
             return true;
         case 3:
-            op->u.line_noise.min_angle = g2(buffer);
+            op->u.line_noise.min_angle = g2_12(buffer);
             return true;
         case 4:
-            op->u.line_noise.max_angle = g2(buffer);
+            op->u.line_noise.max_angle = g2_12(buffer);
             return true;
         default:
             return false;
@@ -947,16 +947,16 @@ proctex_decode_field(
         switch( field )
         {
         case 0:
-            op->u.brightness.max_value = g2(buffer);
+            op->u.brightness.max_value = g2_12(buffer);
             return true;
         case 1:
-            op->u.brightness.blue_factor = g2(buffer);
+            op->u.brightness.blue_factor = g2_12(buffer);
             return true;
         case 2:
-            op->u.brightness.green_factor = g2(buffer);
+            op->u.brightness.green_factor = g2_12(buffer);
             return true;
         case 3:
-            op->u.brightness.red_factor = g2(buffer);
+            op->u.brightness.red_factor = g2_12(buffer);
             return true;
         case 4:
         {
@@ -964,7 +964,7 @@ proctex_decode_field(
              * blue shifts do not line up with the red, and the blue term masks to 0 so it is
              * always zero. Kept faithful rather than "corrected": if it is a bug it is one
              * the shipped client also has, and the pixels have to match. */
-            int rgb = g3(buffer);
+            int rgb = g3_123(buffer);
             op->u.brightness.colour_delta[0] = (rgb & 0xFF0000) << 4;
             op->u.brightness.colour_delta[1] = (rgb >> 4) & 0xFF0;
             op->u.brightness.colour_delta[2] = 0;
@@ -978,7 +978,7 @@ proctex_decode_field(
         /* Field 0 is unused by the reference; 1 and 2 only. */
         if( field == 1 )
         {
-            op->u.edge_detect.multiplier = g2(buffer);
+            op->u.edge_detect.multiplier = g2_12(buffer);
             return true;
         }
         if( field == 2 )
@@ -991,7 +991,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_MONO_EDGE_DETECT:
         if( field == 0 )
         {
-            op->u.edge_detect.multiplier = g2(buffer);
+            op->u.edge_detect.multiplier = g2_12(buffer);
             return true;
         }
         return false;
@@ -999,17 +999,17 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_EMBOSS:
         if( field == 0 )
         {
-            op->u.emboss.field0 = g2(buffer);
+            op->u.emboss.field0 = g2_12(buffer);
             return true;
         }
         if( field == 1 )
         {
-            op->u.emboss.field1 = g2(buffer);
+            op->u.emboss.field1 = g2_12(buffer);
             return true;
         }
         if( field == 2 )
         {
-            op->u.emboss.field2 = g2(buffer);
+            op->u.emboss.field2 = g2_12(buffer);
             return true;
         }
         return false;
@@ -1017,7 +1017,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_TRIG_WARP:
         if( field == 0 )
         {
-            op->u.trig_warp.hypotenuse_multiplier = g2(buffer) << 4;
+            op->u.trig_warp.hypotenuse_multiplier = g2_12(buffer) << 4;
             return true;
         }
         if( field == 1 )
@@ -1044,7 +1044,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_TILING_SPRITE:
         if( field == 0 )
         {
-            op->u.sprite_source.sprite_id = g2(buffer);
+            op->u.sprite_source.sprite_id = g2_12(buffer);
             return true;
         }
         return false;
@@ -1052,7 +1052,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_TEXTURE_SOURCE:
         if( field == 0 )
         {
-            op->u.texture_source.texture_id = g2(buffer);
+            op->u.texture_source.texture_id = g2_12(buffer);
             return true;
         }
         return false;
@@ -1065,7 +1065,7 @@ proctex_decode_field(
         }
         if( field == 1 )
         {
-            op->u.square_waveform.field1 = g2(buffer);
+            op->u.square_waveform.field1 = g2_12(buffer);
             return true;
         }
         if( field == 2 )
@@ -1078,7 +1078,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_MANDELBROT:
         if( field >= 0 && field <= 3 )
         {
-            op->u.mandelbrot.field[field] = g2(buffer);
+            op->u.mandelbrot.field[field] = g2_12(buffer);
             return true;
         }
         return false;
@@ -1086,7 +1086,7 @@ proctex_decode_field(
     case RSCACHE_PROCTEX_OP37:
         if( field >= 0 && field <= 6 )
         {
-            op->u.op37.field[field] = g2(buffer);
+            op->u.op37.field[field] = g2_12(buffer);
             return true;
         }
         return false;
@@ -1309,8 +1309,8 @@ RSCache_Dat2ProcTextureNewDecode(
         texture->repeat_s = (g1(&buffer) == 1);
         texture->repeat_t = (g1(&buffer) == 1);
         texture->combine_mode = (uint8_t)(g1(&buffer) & 0x3);
-        texture->anim_u = (int8_t)g1b(&buffer);
-        texture->anim_v = (int8_t)g1b(&buffer);
+        texture->anim_u = (int8_t)g1s(&buffer);
+        texture->anim_v = (int8_t)g1s(&buffer);
 
         /* Three more fields the reference stops short of — see the header note. Consumed so
          * exact consumption stays a usable check, not interpreted. */

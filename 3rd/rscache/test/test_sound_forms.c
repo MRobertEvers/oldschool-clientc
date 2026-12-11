@@ -188,8 +188,8 @@ decode_envelope_stages(
             return false;
         for( int i = 0; i < envelope->stage_count; i++ )
         {
-            envelope->times[i] = g2(buffer);
-            envelope->levels[i] = g2(buffer);
+            envelope->times[i] = g2_12(buffer);
+            envelope->levels[i] = g2_12(buffer);
         }
     }
     return true;
@@ -203,8 +203,8 @@ decode_envelope(
     memset(envelope, 0, sizeof(*envelope));
     SOUND_NEED(buffer, 10);
     envelope->form = g1(buffer);
-    envelope->start = g4(buffer);
-    envelope->end = g4(buffer);
+    envelope->start = g4_1234(buffer);
+    envelope->end = g4_1234(buffer);
     return decode_envelope_stages(envelope, buffer);
 }
 
@@ -262,8 +262,8 @@ decode_filter(
         return true;
 
     SOUND_NEED(buffer, 5);
-    filter->inverse_gain[0] = g2(buffer);
-    filter->inverse_gain[1] = g2(buffer);
+    filter->inverse_gain[0] = g2_12(buffer);
+    filter->inverse_gain[1] = g2_12(buffer);
     filter->migrated = g1(buffer);
 
     for( int dir = 0; dir < 2; dir++ )
@@ -271,8 +271,8 @@ decode_filter(
         for( int pair = 0; pair < declared[dir]; pair++ )
         {
             SOUND_NEED(buffer, 4);
-            int octave = g2(buffer);
-            int gain = g2(buffer);
+            int octave = g2_12(buffer);
+            int gain = g2_12(buffer);
             if( pair < RSCACHE_SOUND_FILTER_PAIRS )
             {
                 filter->octaves[dir][0][pair] = octave;
@@ -290,8 +290,8 @@ decode_filter(
             if( distinct )
             {
                 SOUND_NEED(buffer, 4);
-                octave = g2(buffer);
-                gain = g2(buffer);
+                octave = g2_12(buffer);
+                gain = g2_12(buffer);
             }
             else if( pair < RSCACHE_SOUND_FILTER_PAIRS )
             {
@@ -368,28 +368,28 @@ decode_tone(
         int volume;
         if( !usmart_width(buffer) )
             return false;
-        volume = gushortsmart(buffer);
+        volume = gsmart1or2(buffer);
         if( volume == 0 )
             break;
         tone->harmonic_volume[harmonic] = volume;
         if( !usmart_width(buffer) )
             return false;
-        tone->harmonic_semitone[harmonic] = gshortsmart(buffer);
+        tone->harmonic_semitone[harmonic] = gsmart1or2s(buffer);
         if( !usmart_width(buffer) )
             return false;
-        tone->harmonic_delay[harmonic] = gushortsmart(buffer);
+        tone->harmonic_delay[harmonic] = gsmart1or2(buffer);
         tone->harmonic_count = harmonic + 1;
     }
 
     if( !usmart_width(buffer) )
         return false;
-    tone->reverb_delay = gushortsmart(buffer);
+    tone->reverb_delay = gsmart1or2(buffer);
     if( !usmart_width(buffer) )
         return false;
-    tone->reverb_volume = gushortsmart(buffer);
+    tone->reverb_volume = gsmart1or2(buffer);
     SOUND_NEED(buffer, 4);
-    tone->length = g2(buffer);
-    tone->start = g2(buffer);
+    tone->length = g2_12(buffer);
+    tone->start = g2_12(buffer);
 
     if( flags & RSCACHE_SOUND_HAS_FILTER )
     {
@@ -436,8 +436,8 @@ decode_effect(
             return false;
     }
     SOUND_NEED(buffer, 4);
-    effect->loop_begin = g2(buffer);
-    effect->loop_end = g2(buffer);
+    effect->loop_begin = g2_12(buffer);
+    effect->loop_end = g2_12(buffer);
     return true;
 }
 
@@ -500,7 +500,7 @@ oracle_SoundBankNewDecode(
 
         if( RSCache_BufferRemaining(&buffer) < 2 )
             goto error; /* ran out before the 65535 terminator */
-        id = g2(&buffer);
+        id = g2_12(&buffer);
         if( id == 65535 )
             break;
 
@@ -573,8 +573,8 @@ encode_envelope_stages(
     p1(buffer, envelope->stage_count);
     for( int i = 0; i < envelope->stage_count; i++ )
     {
-        p2(buffer, envelope->times[i]);
-        p2(buffer, envelope->levels[i]);
+        p2_12(buffer, envelope->times[i]);
+        p2_12(buffer, envelope->levels[i]);
     }
 }
 
@@ -584,8 +584,8 @@ encode_envelope(
     struct RSCache_Buffer* buffer)
 {
     p1(buffer, envelope->form);
-    p4(buffer, envelope->start);
-    p4(buffer, envelope->end);
+    p4_1234(buffer, envelope->start);
+    p4_1234(buffer, envelope->end);
     encode_envelope_stages(envelope, buffer);
 }
 
@@ -598,21 +598,21 @@ encode_filter(
     p1(buffer, packed);
     if( packed == 0 )
         return;
-    p2(buffer, filter->inverse_gain[0]);
-    p2(buffer, filter->inverse_gain[1]);
+    p2_12(buffer, filter->inverse_gain[0]);
+    p2_12(buffer, filter->inverse_gain[1]);
     p1(buffer, filter->migrated);
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < filter->pairs[dir]; pair++ )
         {
-            p2(buffer, filter->octaves[dir][0][pair]);
-            p2(buffer, filter->gain[dir][0][pair]);
+            p2_12(buffer, filter->octaves[dir][0][pair]);
+            p2_12(buffer, filter->gain[dir][0][pair]);
         }
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < filter->pairs[dir]; pair++ )
             if( (filter->migrated & ((1 << (dir * 4)) << pair)) != 0 )
             {
-                p2(buffer, filter->octaves[dir][1][pair]);
-                p2(buffer, filter->gain[dir][1][pair]);
+                p2_12(buffer, filter->octaves[dir][1][pair]);
+                p2_12(buffer, filter->gain[dir][1][pair]);
             }
     if( filter->has_envelope )
         encode_envelope_stages(&filter->envelope, buffer);
@@ -656,19 +656,19 @@ encode_tone(
 
     for( int harmonic = 0; harmonic < tone->harmonic_count; harmonic++ )
     {
-        pushortsmart(buffer, tone->harmonic_volume[harmonic]);
-        pshortsmart(buffer, tone->harmonic_semitone[harmonic]);
-        pushortsmart(buffer, tone->harmonic_delay[harmonic]);
+        psmart1or2(buffer, tone->harmonic_volume[harmonic]);
+        psmart1or2s(buffer, tone->harmonic_semitone[harmonic]);
+        psmart1or2(buffer, tone->harmonic_delay[harmonic]);
     }
     /* The reader's loop runs at most RSCACHE_SOUND_HARMONICS times, so a full
      * list needs no terminator — it stops on the count alone. */
     if( tone->harmonic_count < RSCACHE_SOUND_HARMONICS )
-        pushortsmart(buffer, 0);
+        psmart1or2(buffer, 0);
 
-    pushortsmart(buffer, tone->reverb_delay);
-    pushortsmart(buffer, tone->reverb_volume);
-    p2(buffer, tone->length);
-    p2(buffer, tone->start);
+    psmart1or2(buffer, tone->reverb_delay);
+    psmart1or2(buffer, tone->reverb_volume);
+    p2_12(buffer, tone->length);
+    p2_12(buffer, tone->start);
 
     if( flags & RSCACHE_SOUND_HAS_FILTER )
         encode_filter(&tone->filter, buffer);
@@ -689,8 +689,8 @@ encode_effect(
         }
         encode_tone(effect->tones[slot], buffer, flags);
     }
-    p2(buffer, effect->loop_begin);
-    p2(buffer, effect->loop_end);
+    p2_12(buffer, effect->loop_begin);
+    p2_12(buffer, effect->loop_end);
 }
 
 static uint32_t
@@ -777,10 +777,10 @@ oracle_SoundBankEncode(
         int sound_id = bank->order[index];
         if( sound_id < 0 || sound_id >= bank->count || !bank->effects[sound_id] )
             continue;
-        p2(&buffer, sound_id);
+        p2_12(&buffer, sound_id);
         encode_effect(bank->effects[sound_id], &buffer, flags);
     }
-    p2(&buffer, 65535);
+    p2_12(&buffer, 65535);
     return RSCache_BufferLength(&buffer);
 }
 
@@ -2213,13 +2213,13 @@ t_gen_envelope(
 {
     int stages = t_below(7);
     p1(b, nonzero_form ? t_range(1, 4) : t_below(5));
-    p4(b, t_range(-2000, 100000));
-    p4(b, t_range(-2000, 100000));
+    p4_1234(b, t_range(-2000, 100000));
+    p4_1234(b, t_range(-2000, 100000));
     p1(b, stages);
     for( int i = 0; i < stages; i++ )
     {
-        p2(b, t_chance(20) ? 65535 : t_below(65536));
-        p2(b, t_below(65536));
+        p2_12(b, t_chance(20) ? 65535 : t_below(65536));
+        p2_12(b, t_below(65536));
     }
 }
 
@@ -2269,21 +2269,21 @@ t_gen_filter(
     inverse_gain[0] = t_below(65536);
     inverse_gain[1] = t_chance(50) ? inverse_gain[0] : t_below(65536);
     migrated = t_chance(40) ? 0 : t_below(256);
-    p2(b, inverse_gain[0]);
-    p2(b, inverse_gain[1]);
+    p2_12(b, inverse_gain[0]);
+    p2_12(b, inverse_gain[1]);
     p1(b, migrated);
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < declared[dir]; pair++ )
         {
-            p2(b, t_below(65536)); /* octave */
-            p2(b, t_below(20000)); /* gain: keep the IIR from running away */
+            p2_12(b, t_below(65536)); /* octave */
+            p2_12(b, t_below(20000)); /* gain: keep the IIR from running away */
         }
     for( int dir = 0; dir < 2; dir++ )
         for( int pair = 0; pair < declared[dir]; pair++ )
             if( (migrated & ((1 << (dir * 4)) << pair)) != 0 )
             {
-                p2(b, t_below(65536));
-                p2(b, t_below(20000));
+                p2_12(b, t_below(65536));
+                p2_12(b, t_below(20000));
             }
     if( migrated != 0 || inverse_gain[1] != inverse_gain[0] )
     {
@@ -2291,8 +2291,8 @@ t_gen_filter(
         p1(b, stages);
         for( int i = 0; i < stages; i++ )
         {
-            p2(b, t_below(65536));
-            p2(b, t_below(65536));
+            p2_12(b, t_below(65536));
+            p2_12(b, t_below(65536));
         }
     }
 }
@@ -2315,18 +2315,18 @@ t_gen_tone(
     t_gen_pair(b);
     for( int h = 0; h < harmonics; h++ )
     {
-        pushortsmart(b, t_chance(10) ? t_range(1, 32767) : t_range(1, 200));
-        pshortsmart(b, t_chance(20) ? t_range(-16384, 16383) : t_range(-64, 63));
-        pushortsmart(b, t_chance(10) ? t_range(0, 32767) : t_range(0, 60));
+        psmart1or2(b, t_chance(10) ? t_range(1, 32767) : t_range(1, 200));
+        psmart1or2s(b, t_chance(20) ? t_range(-16384, 16383) : t_range(-64, 63));
+        psmart1or2(b, t_chance(10) ? t_range(0, 32767) : t_range(0, 60));
     }
     if( harmonics < RSCACHE_SOUND_HARMONICS )
-        pushortsmart(b, 0);
-    pushortsmart(b, t_chance(40) ? 0 : t_range(0, 300));
-    pushortsmart(b, t_chance(10) ? 0 : t_range(0, 150));
+        psmart1or2(b, 0);
+    psmart1or2(b, t_chance(40) ? 0 : t_range(0, 300));
+    psmart1or2(b, t_chance(10) ? 0 : t_range(0, 150));
     length = t_chance(10) ? t_below(12) : t_range(0, 500);
     start = t_chance(30) ? 0 : t_range(0, 300);
-    p2(b, length);
-    p2(b, start);
+    p2_12(b, length);
+    p2_12(b, start);
     if( filter )
         t_gen_filter(b, dropped);
     return start + length;
@@ -2390,8 +2390,8 @@ t_gen_record(
         begin = t_below(65536);
         end = t_below(65536);
     }
-    p2(&b, begin);
-    p2(&b, end);
+    p2_12(&b, begin);
+    p2_12(&b, end);
     r->size = (int)RSCache_BufferLength(&b);
 }
 
@@ -2746,11 +2746,11 @@ t_test_banks(const struct t_combo* combo)
                     dup = true;
             t_gen_record(r, combo->oracle_flags != 0);
             dropped = dropped || r->dropped;
-            p2(&b, ids[k]);
+            p2_12(&b, ids[k]);
             memcpy(bank_bytes + b.position, r->bytes, (size_t)r->size);
             b.position += (uint32_t)r->size;
         }
-        p2(&b, 65535);
+        p2_12(&b, 65535);
 
         copy = t_copy(bank_bytes, (int)b.position);
         old_bank = oracle_SoundBankNewDecode(NULL, copy, (int)b.position);

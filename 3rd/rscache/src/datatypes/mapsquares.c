@@ -28,9 +28,9 @@ RSCache_MapSquaresNewDecode(
     struct RSCache_Buffer buffer = { .data = (uint8_t*)data, .size = (uint32_t)data_size, .position = 0 };
     for( int i = 0; i < count; i++ )
     {
-        map_squares->squares[i].map_id = g2(&buffer);
-        map_squares->squares[i].terrain_archive_id = g2(&buffer);
-        map_squares->squares[i].loc_archive_id = g2(&buffer);
+        map_squares->squares[i].map_id = g2_12(&buffer);
+        map_squares->squares[i].terrain_archive_id = g2_12(&buffer);
+        map_squares->squares[i].loc_archive_id = g2_12(&buffer);
         map_squares->squares[i].members = g1(&buffer) == 1;
     }
 
