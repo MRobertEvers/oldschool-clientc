@@ -66,6 +66,7 @@ RSCache_Dat2TextureFreeInplace(struct RSCache_Dat2Texture* texture)
     RSCACHE_FREE(texture->sprite_ids);
     RSCACHE_FREE(texture->sprite_types);
     RSCACHE_FREE(texture->transforms);
+    RSCACHE_FREE(texture->sprite_unread);
 }
 
 struct RSCache_Dat2Texture*

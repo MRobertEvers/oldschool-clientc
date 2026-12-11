@@ -21,6 +21,9 @@
  *   G8  Font metrics had no encoder, and font_metrics_v2 dropped its two
  *       reserved and four vertical-metric bytes: both are kept and both
  *       layouts write back byte for byte.
+ *   G9  texture_v1 dropped the run of count-1 bytes after the sprite types
+ *       (the client ignores it) and re-encoded zeros there: it is kept, and a
+ *       multi-sprite record writes back byte for byte.
  */
 #include "rscache_test.h"
 
@@ -32,6 +35,7 @@
 #include "rscache.h"
 #include "rscache_alloc.h"
 #include "rscache_profile.h"
+#include "rscache_rev.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -553,6 +557,36 @@ test_g8_font_metrics_encode(void)
     RSCACHE_CHECK(memcmp(out, blob, sizeof(blob)) == 0);
 }
 
+static void
+test_g9_texture_unread_run(void)
+{
+    RSCACHE_TEST_GROUP("G9: a multi-sprite texture keeps its unread run and writes back byte for byte");
+    static const uint8_t k_rec[] = {
+        0x12, 0x34,             /* average hsl */
+        1,                      /* opaque */
+        3,                      /* three sprites */
+        0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C,
+        1, 2,                   /* types */
+        0x77, 0x88,             /* the run the client ignores */
+        0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 3,
+        4, 5,                   /* animation direction, speed */
+    };
+    struct RSCache rs643;
+    RSCACHE_CHECK(RSCache_ProfileByName("rs643", &rs643));
+    RSCACHE_CHECK(RSCache_ProfileRev(&rs643)->gfx.texture == &RSCACHE_TEXTURE_V1);
+    struct RSCache_Dat2Texture* t =
+        RSCache_Dat2TextureNewDecodeProfile(&rs643, (char*)k_rec, (int)sizeof(k_rec));
+    RSCACHE_CHECK(t != NULL);
+    if( !t )
+        return;
+    RSCACHE_CHECK(t->sprite_unread != NULL);
+    uint8_t out[256];
+    uint32_t n = RSCache_Dat2TextureEncodeProfile(&rs643, t, out, sizeof(out));
+    RSCACHE_CHECK_EQ(n, (uint32_t)sizeof(k_rec));
+    RSCACHE_CHECK(n == sizeof(k_rec) && memcmp(out, k_rec, sizeof(k_rec)) == 0);
+    RSCache_Dat2TextureFree(t);
+}
+
 int
 main(void)
 {
@@ -569,6 +603,7 @@ main(void)
     test_g3_rasterizer();
     test_g7_proctex_truncated();
     test_g8_font_metrics_encode();
+    test_g9_texture_unread_run();
 
     RSCACHE_TEST_GROUP("nothing the tests decoded is still allocated");
     RSCACHE_CHECK_EQ(g_live, 0);

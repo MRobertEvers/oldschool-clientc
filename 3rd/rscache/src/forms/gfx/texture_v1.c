@@ -6,8 +6,8 @@
  *   [type u8 x (count-1), an unread run u8 x (count-1)] when count > 1,
  *   transform i32 x count, animation direction u8, animation speed u8
  *
- * The unread run's values are lost on decode, so a multi-sprite record
- * re-encodes them as zero: the one field that keeps it from being byte-exact.
+ * The client reads the unread run and ignores it; the record keeps it
+ * (`sprite_unread`, G9) so a multi-sprite record re-encodes byte for byte.
  * A record shorter than its layout is rejected (F4; the pre-forms codec read
  * the missing bytes as zeros). A count of 0 leaves the arrays NULL (G4).
  */
@@ -28,9 +28,11 @@ texture_decode_fail(struct RSCache_Dat2Texture* def)
     RSCACHE_FREE(def->sprite_ids);
     RSCACHE_FREE(def->sprite_types);
     RSCACHE_FREE(def->transforms);
+    RSCACHE_FREE(def->sprite_unread);
     def->sprite_ids = NULL;
     def->sprite_types = NULL;
     def->transforms = NULL;
+    def->sprite_unread = NULL;
     def->sprite_ids_count = 0;
 }
 
@@ -65,13 +67,15 @@ texture_v1_decode(
     {
         def->sprite_types = RSCACHE_MALLOC((size_t)(count - 1) * sizeof(int));
         assert(def->sprite_types);
+        def->sprite_unread = RSCACHE_MALLOC((size_t)(count - 1) * sizeof(int));
+        assert(def->sprite_unread);
 
         for( int i = 0; i < count - 1; i++ )
             def->sprite_types[i] = g1(&buffer);
 
-        /* A run the reference reads and discards. */
+        /* A run the reference reads and ignores: kept for the encoder (G9). */
         for( int i = 0; i < count - 1; i++ )
-            (void)g1(&buffer);
+            def->sprite_unread[i] = g1(&buffer);
     }
 
     for( int i = 0; i < count; i++ )
@@ -110,9 +114,9 @@ texture_v1_put(
         for( int i = 0; i < count - 1; i++ )
             p1(buffer, texture->sprite_types ? texture->sprite_types[i] : 0);
 
-        /* The discarded run: its values are not recoverable. */
+        /* The run the client ignores, as decoded (zeros when hand-built). */
         for( int i = 0; i < count - 1; i++ )
-            p1(buffer, 0);
+            p1(buffer, texture->sprite_unread ? texture->sprite_unread[i] : 0);
     }
 
     for( int i = 0; i < count; i++ )

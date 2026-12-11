@@ -392,6 +392,13 @@ texture_eq(const struct RSCache_Dat2Texture* a, const struct RSCache_Dat2Texture
     return true;
 }
 
+/* EXEMPTION (G9): texture_v1 now keeps the run after the sprite types that
+ * the old decoder read and dropped, and writes it back; the old encoder wrote
+ * zeros there. The old encoder is compared against the new one on a copy
+ * without the run; the new one must reproduce the input bytes. */
+static int g_g9_exempt;
+static int g_g9_identical;
+
 static struct RSCache g_tex_profiles[64];
 static int g_tex_profile_count = 0;
 static int g_tex_f4 = 0;
@@ -429,12 +436,29 @@ texture_check(const struct bytes* b)
             RSCACHE_CHECK(texture_eq(o, n));
         if( n )
         {
+            struct RSCache_Dat2Texture without_run = *n;
+            without_run.sprite_unread = NULL;
+            if( n->sprite_unread )
+                g_g9_exempt++;
             memset(a, 0xAA, sizeof(a));
             memset(c, 0xAA, sizeof(c));
             RSCACHE_CHECK_EQ(
                 Old_Dat2TextureEncodeProfile(ORACLE_OF(prof), n, a, sizeof(a)),
-                RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c)));
+                RSCache_Dat2TextureEncodeProfile(prof, &without_run, c, sizeof(c)));
             RSCACHE_CHECK(memcmp(a, c, sizeof(a)) == 0);
+            /* The new encoder gives back the bytes it decoded, wherever the
+             * opaque byte is spelled 0 or 1 (any other value reads as one of
+             * those two). */
+            const struct RSCache_TextureForm* tf = RSCache_ProfileRev(prof)->gfx.texture;
+            int need = texture_need(tf, b);
+            int opaque_at = tf == &RSCACHE_TEXTURE_V2 ? 4 : 2;
+            uint32_t w = RSCache_Dat2TextureEncodeProfile(prof, n, c, sizeof(c));
+            if( w > 0 && b->exact[opaque_at] <= 1 )
+            {
+                RSCACHE_CHECK_EQ(w, (uint32_t)need);
+                RSCACHE_CHECK(memcmp(c, b->exact, (size_t)need) == 0);
+                g_g9_identical++;
+            }
         }
         Old_Dat2TextureFree(o);
         RSCache_Dat2TextureFree(n);
@@ -524,6 +548,12 @@ test_textures(void)
         bytes_free(&b);
     }
     printf("  textures: %d short records rejected (F4)\n", g_tex_f4);
+    printf(
+        "  textures: %d re-encoded byte-identical, %d with the unread run kept (G9)\n",
+        g_g9_identical,
+        g_g9_exempt);
+    RSCACHE_CHECK(g_g9_identical > 0);
+    RSCACHE_CHECK(g_g9_exempt > 0);
     RSCACHE_CHECK(g_tex_f4 > 0);
 }
 
