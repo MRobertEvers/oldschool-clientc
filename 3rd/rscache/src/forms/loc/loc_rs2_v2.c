@@ -1,6 +1,6 @@
 /*
- * loc_rs2_v2: RS2 634 / 643 locs (flag word RS2 | RS2_NESTED_MODELS; codec pin
- * RSCACHE_CODEC_LOC_RS2).
+ * loc_rs2_v2: RS2 634 / 643 locs (flag word RS2 | RS2_NESTED_MODELS; once
+ * codec pin 2).
  *
  * loc_rs2_v1 with nested model lists: 1 is `u8 count`, then per entry `u8
  * shape, u8 model_count, model_count x u16`; 5 carries two such blocks (the

@@ -15,8 +15,8 @@
  * can never hand a form the wrong struct. Every revision states every member
  * (src/revisions/slots/slots_npc.h), including for records it does not have:
  * a dat1 profile handed to the dat2 npc entry points always decoded the RS2
- * layout (npc_rs2_v1), so that is stated rather than left NULL. A public entry
- * point uses its legacy-profile bridge ONLY when `cache->rev` is NULL.
+ * layout (npc_rs2_v1), so that is stated rather than left NULL. A profile without a revision
+ * table is refused (RSCache_ProfileRev asserts).
  */
 
 #include "npc_forms.h"

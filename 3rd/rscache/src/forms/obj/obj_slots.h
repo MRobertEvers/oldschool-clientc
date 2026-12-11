@@ -15,8 +15,8 @@
  * can never hand a form the wrong struct. Every revision states every member
  * (src/revisions/slots/slots_obj.h), including for records it does not have:
  * a dat1 profile handed to the dat2 obj entry points always read and wrote the
- * OldSchool base layout, so its `obj` / `obj_encode` say obj_osrs_v1. A public
- * entry point uses its legacy-profile bridge ONLY when `cache->rev` is NULL.
+ * OldSchool base layout, so its `obj` / `obj_encode` say obj_osrs_v1. A profile
+ * without a revision table is refused (RSCache_ProfileRev asserts).
  */
 
 #include "obj_forms.h"

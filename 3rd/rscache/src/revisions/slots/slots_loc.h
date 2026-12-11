@@ -13,14 +13,14 @@
  *
  * Every value is the form whose flag word equals what
  * RSCache_Dat2ConfigLocFlags derived for that revision's profile before the
- * forms migration (game, epoch, revision, quirks and the codec pins of
- * src/revisions/rev_*.c): dat1 -> DAT; the Kronos 184 build -> KRONOS (its
- * quirk is its own revision, osrs184_kronos); OldSchool 220..236 -> OSRS_220,
- * 237..241 adds REV237_*, 242+ adds REV242_MULTI24; the 530/558 pin
- * (RSCACHE_CODEC_LOC_RS2_530) -> RS2|RS2_530; the 634/643 pin
- * (RSCACHE_CODEC_LOC_RS2) -> RS2|RS2_NESTED_MODELS; the 727 pin
- * (RSCACHE_CODEC_LOC_RS2_727) adds LARGE_MODEL_IDS. test_loc_forms checks
- * each against a verbatim copy of that derivation.
+ * forms migration (game, epoch, revision, quirks and the loc codec pins the
+ * RS2 profile functions then carried): dat1 -> DAT; the Kronos 184 build ->
+ * KRONOS (its quirk is its own revision, osrs184_kronos); stock OldSchool 184
+ * (below 220) -> the base OSRS layout; OldSchool 220..236 -> OSRS_220,
+ * 237..241 adds REV237_*, 242+ adds REV242_MULTI24; the 530/558 pin ->
+ * RS2|RS2_530; the 634/643 pin -> RS2|RS2_NESTED_MODELS; the 727 pin adds
+ * LARGE_MODEL_IDS. test_loc_forms checks each against a verbatim copy of that
+ * derivation, fed those historical pins.
  */
 
 #include "../../forms/loc/loc_slots.h"

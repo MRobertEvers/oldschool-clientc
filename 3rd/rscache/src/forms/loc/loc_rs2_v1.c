@@ -1,6 +1,6 @@
 /*
- * loc_rs2_v1: RS2 530 / 558 locs (flag word RS2 | RS2_530; codec pin
- * RSCACHE_CODEC_LOC_RS2_530).
+ * loc_rs2_v1: RS2 530 / 558 locs (flag word RS2 | RS2_530; once codec
+ * pin 4).
  *
  * The RS2 opcode meanings over the earlier flat 1/5 model lists: 78/79 carry
  * no retain byte, 82/90/91/96 are bare flags kept as nothing, 94 is contour

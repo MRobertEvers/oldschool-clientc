@@ -1293,7 +1293,9 @@ a trailing `SynthFilter` + envelope when the engine was rewritten. The two flavo
 indistinguishable byte-for-byte at record level — the only signal is that a whole container
 stops consuming exactly, which is a property of the *file*, not the record. Parse 254 with
 filters and it desyncs on the second record; parse 377 without and it desyncs immediately.
-So `RSCache_SoundCodecVersion` states the boundary from the profile, at RS2 revision 377.
+So the revision table states the boundary: each revision's sound slots
+(`src/revisions/slots/slots_sound.h`, read through `RSCache_SoundSlotsFor`) name the synth
+form, and the filtered `RSCACHE_SYNTH_V2` starts at the rs377 table.
 
 *Gap:* no cache in the corpus sits between 255 and 376, so the exact revision that
 introduced the filter is unmeasured. 377 is the earliest cache that has it and 254 the

@@ -23,10 +23,14 @@
  *
  * 1. Add `rev_<epoch>_<name>.c` here with a single
  *    `RSCache_Profile<Name>(void)` starting from `RSCache_ProfileZero()`, and
- *    set all four identity fields (game, epoch, revision, quirks) plus any
- *    codec pins.
+ *    set all four identity fields (game, epoch, revision, quirks), any codec
+ *    pins an unmigrated datatype still reads, and `cache.rev`.
  * 2. Declare it below and add it to the table in revisions.c.
  * 3. Add its `#include` to rscache_unity.c.
+ * 4. Add its table, src/revisions/tables/<name>.c, with a slots macro in every
+ *    src/revisions/slots/slots_<area>.h, and register it (src/rscache_rev.c,
+ *    include/rscache_revs.h). A profile without a table cannot decode the
+ *    migrated datatypes: they assert `rev`.
  *
  * Do not add per-revision field logic to a datatype's decoder. If a revision
  * needs a field the shared codec does not have, either extend the codec behind a

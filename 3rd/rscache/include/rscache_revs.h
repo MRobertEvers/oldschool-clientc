@@ -60,9 +60,9 @@ RSCache_RevByName(const char* name);
 /**
  * The stock (quirk-free) table for an exact (game, epoch, revision), or NULL
  * when none is listed -- a lookup miss, not an error. No nearest-revision
- * borrowing. Quirk builds are not returned: (oldschool, dat2, 184) is NULL
- * because only the Kronos build of 184 is listed; use RSCache_RevForIdentity
- * or RSCache_RevByName for those.
+ * borrowing. Quirk builds are not returned: (oldschool, dat2, 184) is the
+ * stock osrs184 table, never osrs184_kronos; use RSCache_RevForIdentity or
+ * RSCache_RevByName for those.
  */
 const struct RSCache_Rev*
 RSCache_RevFor(
