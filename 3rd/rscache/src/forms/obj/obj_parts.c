@@ -142,33 +142,33 @@ obj_finish_consumed(
         PUT(buffer, OBJ_CDEF(record)->FIELD);                                                      \
     }
 
-OBJ_SCALAR(zoom2d, zoom2d, g2, p2)
-OBJ_SCALAR(xan2d, xan2d, g2, p2)
-OBJ_SCALAR(yan2d, yan2d, g2, p2)
-OBJ_SCALAR(zan2d, zan2d, g2, p2)
-OBJ_SCALAR(xof2d, offset_x2d, g2b, p2b)
-OBJ_SCALAR(yof2d, offset_y2d, g2b, p2b)
-OBJ_SCALAR(cost, cost, g4, p4)
-OBJ_SCALAR(wearpos, wearpos_1, g1b, p1b)
-OBJ_SCALAR(wearpos2, wearpos_2, g1b, p1b)
+OBJ_SCALAR(zoom2d, zoom2d, g2_12, p2_12)
+OBJ_SCALAR(xan2d, xan2d, g2_12, p2_12)
+OBJ_SCALAR(yan2d, yan2d, g2_12, p2_12)
+OBJ_SCALAR(zan2d, zan2d, g2_12, p2_12)
+OBJ_SCALAR(xof2d, offset_x2d, g2s_12, p2s_12)
+OBJ_SCALAR(yof2d, offset_y2d, g2s_12, p2s_12)
+OBJ_SCALAR(cost, cost, g4_1234, p4_1234)
+OBJ_SCALAR(wearpos, wearpos_1, g1s, p1s)
+OBJ_SCALAR(wearpos2, wearpos_2, g1s, p1s)
 OBJ_SCALAR(wearpos3, wearpos_3, g1, p1)
-OBJ_SCALAR(shift_click_drop, shift_click_drop_index, g1b, p1b)
-OBJ_SCALAR(weight, weight, g2b, p2b)
-OBJ_SCALAR(category, category, g2, p2)
-OBJ_SCALAR(certlink, noted_id, g2, p2)
-OBJ_SCALAR(certtemplate, noted_template, g2, p2)
-OBJ_SCALAR(resize_x, resize_x, g2, p2)
-OBJ_SCALAR(resize_y, resize_y, g2, p2)
-OBJ_SCALAR(resize_z, resize_z, g2, p2)
-OBJ_SCALAR(ambient, ambient, g1b, p1b)
-/* One byte, not two: this read `g2` once and swallowed the next opcode byte
+OBJ_SCALAR(shift_click_drop, shift_click_drop_index, g1s, p1s)
+OBJ_SCALAR(weight, weight, g2s_12, p2s_12)
+OBJ_SCALAR(category, category, g2_12, p2_12)
+OBJ_SCALAR(certlink, noted_id, g2_12, p2_12)
+OBJ_SCALAR(certtemplate, noted_template, g2_12, p2_12)
+OBJ_SCALAR(resize_x, resize_x, g2_12, p2_12)
+OBJ_SCALAR(resize_y, resize_y, g2_12, p2_12)
+OBJ_SCALAR(resize_z, resize_z, g2_12, p2_12)
+OBJ_SCALAR(ambient, ambient, g1s, p1s)
+/* One byte, not two: this read `g2_12` once and swallowed the next opcode byte
  * (79 osrs239 records stopped early); settled against the reference decoder,
  * whose opcode 115 is the `& 255` single-byte read. */
 OBJ_SCALAR(team, team, g1, p1)
-OBJ_SCALAR(boughtlink, bought_id, g2, p2)
-OBJ_SCALAR(boughttemplate, bought_template_id, g2, p2)
-OBJ_SCALAR(placeholderlink, placeholder_id, g2, p2)
-OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2, p2)
+OBJ_SCALAR(boughtlink, bought_id, g2_12, p2_12)
+OBJ_SCALAR(boughttemplate, bought_template_id, g2_12, p2_12)
+OBJ_SCALAR(placeholderlink, placeholder_id, g2_12, p2_12)
+OBJ_SCALAR(placeholdertemplate, placeholder_template_id, g2_12, p2_12)
 
 #undef OBJ_SCALAR
 
@@ -188,10 +188,10 @@ OBJ_SCALAR_GET(wearpos2_u8, wearpos_2, g1)
 /* 634 opcode 134: pick-size shift, unsigned (670's 0x86 reads it signed). */
 OBJ_SCALAR_GET(shift_click_drop_u8, shift_click_drop_index, g1)
 /* 530 opcode 96: 2009scape reads a signed byte; the 634 client reads it unsigned. */
-OBJ_SCALAR_GET(item_type_s8, item_type, g1b)
+OBJ_SCALAR_GET(item_type_s8, item_type, g1s)
 OBJ_SCALAR_GET(item_type_u8, item_type, g1)
-OBJ_SCALAR_GET(lend, lend_id, g2)
-OBJ_SCALAR_GET(lend_template, lend_template_id, g2)
+OBJ_SCALAR_GET(lend, lend_id, g2_12)
+OBJ_SCALAR_GET(lend_template, lend_template_id, g2_12)
 
 #undef OBJ_SCALAR_GET
 
@@ -203,7 +203,7 @@ obj_contrast_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    OBJ_DEF(record)->contrast = g1b(buffer) * 5;
+    OBJ_DEF(record)->contrast = g1s(buffer) * 5;
     return true;
 }
 
@@ -214,7 +214,7 @@ obj_contrast_put(
     const struct RSCache_OpRow* row)
 {
     p1(buffer, row->code);
-    p1b(buffer, OBJ_CDEF(record)->contrast / 5);
+    p1s(buffer, OBJ_CDEF(record)->contrast / 5);
 }
 
 /* ---- payload-free flags ------------------------------------------------- */
@@ -360,14 +360,14 @@ obj_stackable2_put(
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
         (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = g2(buffer);                                                       \
+        OBJ_DEF(record)->FIELD = g2_12(buffer);                                                       \
         return true;                                                                               \
     }                                                                                              \
     static bool obj_##NAME##_varuint_get(                                                          \
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
         (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = gvaruint(buffer);                                                 \
+        OBJ_DEF(record)->FIELD = gsmart2or4(buffer);                                                 \
         return true;                                                                               \
     }                                                                                              \
     static void obj_##NAME##_narrow_put(                                                           \
@@ -377,7 +377,7 @@ obj_stackable2_put(
         if( value > 0xFFFF )                                                                       \
             return;                                                                                \
         p1(buffer, row->code);                                                                     \
-        p2(buffer, value);                                                                         \
+        p2_12(buffer, value);                                                                         \
     }                                                                                              \
     static void obj_##NAME##_wide_big_put(                                                         \
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
@@ -386,13 +386,13 @@ obj_stackable2_put(
         if( value <= 0xFFFF )                                                                      \
             return;                                                                                \
         p1(buffer, row->code);                                                                     \
-        p4(buffer, value);                                                                         \
+        p4_1234(buffer, value);                                                                         \
     }                                                                                              \
     static void obj_##NAME##_wide_put(                                                             \
         const void* record, struct RSCache_Buffer* buffer, const struct RSCache_OpRow* row)        \
     {                                                                                              \
         p1(buffer, row->code);                                                                     \
-        p4(buffer, OBJ_CDEF(record)->FIELD);                                                       \
+        p4_1234(buffer, OBJ_CDEF(record)->FIELD);                                                       \
     }
 
 #define OBJ_MODEL(NAME, FIELD)                                                                     \
@@ -401,7 +401,7 @@ obj_stackable2_put(
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
         (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = g4(buffer);                                                       \
+        OBJ_DEF(record)->FIELD = g4_1234(buffer);                                                       \
         return true;                                                                               \
     }
 
@@ -418,7 +418,7 @@ obj_stackable2_put(
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
         (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = g2(buffer);                                                       \
+        OBJ_DEF(record)->FIELD = g2_12(buffer);                                                       \
         OBJ_DEF(record)->OFFSET = g1(buffer);                                                      \
         return true;                                                                               \
     }                                                                                              \
@@ -426,7 +426,7 @@ obj_stackable2_put(
         void* record, struct RSCache_Buffer* buffer, struct RSCache_OpState* state)                \
     {                                                                                              \
         (void)state;                                                                               \
-        OBJ_DEF(record)->FIELD = g4(buffer);                                                       \
+        OBJ_DEF(record)->FIELD = g4_1234(buffer);                                                       \
         OBJ_DEF(record)->OFFSET = g1(buffer);                                                      \
         return true;                                                                               \
     }                                                                                              \
@@ -476,7 +476,7 @@ obj_string_replace(
     struct RSCache_Buffer* buffer,
     char** slot)
 {
-    char* s = gcstring(buffer);
+    char* s = gjstr(buffer);
     RSCACHE_FREE(*slot);
     *slot = s;
 }
@@ -500,7 +500,7 @@ obj_name_put(
 {
     assert(OBJ_CDEF(record)->name);
     p1(buffer, row->code);
-    pjstr(buffer, OBJ_CDEF(record)->name, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, OBJ_CDEF(record)->name);
 }
 
 static bool
@@ -522,7 +522,7 @@ obj_desc_put(
 {
     assert(OBJ_CDEF(record)->examine);
     p1(buffer, row->code);
-    pjstr(buffer, OBJ_CDEF(record)->examine, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, OBJ_CDEF(record)->examine);
 }
 
 /* OldSchool 9 and RS2 0xA4 (combine shard name): a string read and dropped.
@@ -535,7 +535,7 @@ obj_skip_string_get(
 {
     (void)record;
     (void)state;
-    RSCACHE_FREE(gcstring(buffer));
+    RSCACHE_FREE(gjstr(buffer));
     return true;
 }
 
@@ -556,7 +556,7 @@ obj_op_hidden_get(
     RSCACHE_FREE(object->actions[idx]);
     RSCACHE_FREE(object->hidden_actions[idx]);
     object->hidden_actions[idx] = NULL;
-    object->actions[idx] = gcstring(buffer);
+    object->actions[idx] = gjstr(buffer);
     if( object->actions[idx] && strcasecmp(object->actions[idx], "Hidden") == 0 )
     {
         object->hidden_actions[idx] = object->actions[idx];
@@ -592,7 +592,7 @@ obj_op_put(
     const char* text = object->actions[idx] ? object->actions[idx] : object->hidden_actions[idx];
     assert(text);
     p1(buffer, row->code);
-    pjstr(buffer, text, RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, text);
 }
 
 /* Interface ops 35-39, slot from the row's field (IOP1..IOP5). */
@@ -620,7 +620,7 @@ obj_iop_put(
     assert(idx < 5);
     assert(OBJ_CDEF(record)->if_actions[idx]);
     p1(buffer, row->code);
-    pjstr(buffer, OBJ_CDEF(record)->if_actions[idx], RSCACHE_JSTR_TERMINATOR_NULL);
+    pjstr(buffer, OBJ_CDEF(record)->if_actions[idx]);
 }
 
 /* ---- recolour / retexture pairs ----------------------------------------- */
@@ -643,8 +643,8 @@ obj_pairs_osrs_read(
     assert(*to);
     for( int i = 0; i < count; i++ )
     {
-        (*from)[i] = g2(buffer);
-        (*to)[i] = g2(buffer);
+        (*from)[i] = g2_12(buffer);
+        (*to)[i] = g2_12(buffer);
     }
     *count_out = count;
 }
@@ -673,8 +673,8 @@ obj_pairs_rs2_read(
     *count_out = count > 0 ? count : 0;
     for( int i = 0; i < count; i++ )
     {
-        (*from)[i] = g2(buffer);
-        (*to)[i] = g2(buffer);
+        (*from)[i] = g2_12(buffer);
+        (*to)[i] = g2_12(buffer);
     }
 }
 
@@ -690,8 +690,8 @@ obj_pairs_put(
     p1(buffer, count);
     for( int i = 0; i < count; i++ )
     {
-        p2(buffer, from[i]);
-        p2(buffer, to[i]);
+        p2_12(buffer, from[i]);
+        p2_12(buffer, to[i]);
     }
 }
 
@@ -756,7 +756,7 @@ obj_recol_smart_get(
 {
     struct RSCache_Dat2ConfigObj* object = OBJ_DEF(record);
     (void)state;
-    int count = gushortsmart(buffer);
+    int count = gsmart1or2(buffer);
     obj_pairs_rs2_read(
         buffer, count, &object->recolors_from, &object->recolors_to, &object->recolor_count);
     return true;
@@ -770,7 +770,7 @@ obj_retex_smart_get(
 {
     struct RSCache_Dat2ConfigObj* object = OBJ_DEF(record);
     (void)state;
-    int count = gushortsmart(buffer);
+    int count = gsmart1or2(buffer);
     obj_pairs_rs2_read(
         buffer, count, &object->retextures_from, &object->retextures_to, &object->retexture_count);
     return true;
@@ -827,7 +827,7 @@ obj_subops_get(
         int sub_action_id = g1(buffer) - 1;
         if( sub_action_id == -1 )
             break;
-        char* string = gcstring(buffer);
+        char* string = gjstr(buffer);
         if( valid && sub_action_id >= 0 && sub_action_id < 20 )
         {
             RSCACHE_FREE(object->sub_actions[action_id][sub_action_id]);
@@ -862,7 +862,7 @@ obj_subops_put(
                 continue;
             /* Indices are stored one-based; zero terminates the list. */
             p1(buffer, sub + 1);
-            pjstr(buffer, object->sub_actions[action][sub], RSCACHE_JSTR_TERMINATOR_NULL);
+            pjstr(buffer, object->sub_actions[action][sub]);
         }
         p1(buffer, 0);
     }
@@ -880,8 +880,8 @@ obj_countobj_get(
     int idx = state->row->field - RSCACHE_OBJ_FIELD_COUNTOBJ1;
     assert(idx >= 0);
     assert(idx < 10);
-    object->count_obj[idx] = g2(buffer);
-    object->count_co[idx] = g2(buffer);
+    object->count_obj[idx] = g2_12(buffer);
+    object->count_co[idx] = g2_12(buffer);
     return true;
 }
 
@@ -895,8 +895,8 @@ obj_countobj_put(
     assert(idx >= 0);
     assert(idx < 10);
     p1(buffer, row->code);
-    p2(buffer, OBJ_CDEF(record)->count_obj[idx]);
-    p2(buffer, OBJ_CDEF(record)->count_co[idx]);
+    p2_12(buffer, OBJ_CDEF(record)->count_obj[idx]);
+    p2_12(buffer, OBJ_CDEF(record)->count_co[idx]);
 }
 
 /* ---- rev 237+ entity ops (200-202) -------------------------------------- */
@@ -959,7 +959,7 @@ obj_params_get(
     struct RSCache_OpState* state)
 {
     (void)state;
-    RSCache_BufferReadParams(buffer, &OBJ_DEF(record)->params);
+    RSCache_BufferGparams(buffer, &OBJ_DEF(record)->params);
     return true;
 }
 
@@ -982,12 +982,12 @@ obj_op161_get(
 {
     struct RSCache_Dat2ConfigObj* object = OBJ_DEF(record);
     (void)state;
-    int count = g2(buffer);
+    int count = g2_12(buffer);
     RSCACHE_FREE(object->op161);
     object->op161 = RSCACHE_MALLOC((count > 0 ? count : 1) * sizeof(int));
     assert(object->op161);
     for( int i = 0; i < count; i++ )
-        object->op161[i] = g2(buffer);
+        object->op161[i] = g2_12(buffer);
     object->op161_count = count;
     return true;
 }
@@ -1000,9 +1000,9 @@ obj_op161_put(
 {
     const struct RSCache_Dat2ConfigObj* object = OBJ_CDEF(record);
     p1(buffer, row->code);
-    p2(buffer, object->op161_count);
+    p2_12(buffer, object->op161_count);
     for( int i = 0; i < object->op161_count; i++ )
-        p2(buffer, object->op161[i]);
+        p2_12(buffer, object->op161[i]);
 }
 
 /* ---- RS2 opcodes consumed at the right width and dropped ---------------- */
@@ -1042,7 +1042,7 @@ obj_skip_u16_get(
 {
     (void)record;
     (void)state;
-    g2(buffer);
+    g2_12(buffer);
     return true;
 }
 
@@ -1054,7 +1054,7 @@ obj_skip_i32_get(
 {
     (void)record;
     (void)state;
-    g4(buffer);
+    g4_1234(buffer);
     return true;
 }
 
@@ -1066,8 +1066,8 @@ obj_skip_2i32_get(
 {
     (void)record;
     (void)state;
-    g4(buffer);
-    g4(buffer);
+    g4_1234(buffer);
+    g4_1234(buffer);
     return true;
 }
 
@@ -1096,7 +1096,7 @@ obj_skip_u8_u16_get(
     (void)record;
     (void)state;
     g1(buffer);
-    g2(buffer);
+    g2_12(buffer);
     return true;
 }
 
@@ -1124,7 +1124,7 @@ obj_skip_smart_byte_pairs_get(
 {
     (void)record;
     (void)state;
-    int length = gushortsmart(buffer);
+    int length = gsmart1or2(buffer);
     for( int i = 0; i < length; i++ )
     {
         g1(buffer);
@@ -1144,7 +1144,7 @@ obj_skip_u8_u16s_get(
     (void)state;
     int count = g1(buffer);
     for( int i = 0; i < count; i++ )
-        g2(buffer);
+        g2_12(buffer);
     return true;
 }
 
@@ -1157,9 +1157,9 @@ obj_skip_smart_u16s_get(
 {
     (void)record;
     (void)state;
-    int length = gushortsmart(buffer);
+    int length = gsmart1or2(buffer);
     for( int i = 0; i < length; i++ )
-        g2(buffer);
+        g2_12(buffer);
     return true;
 }
 

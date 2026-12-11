@@ -117,9 +117,9 @@ obj_put_model(
 
     p1(buffer, wide ? wide_opcode : narrow_opcode);
     if( wide )
-        p4(buffer, value);
+        p4_1234(buffer, value);
     else
-        p2(buffer, value);
+        p2_12(buffer, value);
     if( offset >= 0 )
         p1(buffer, offset);
 }
@@ -161,28 +161,28 @@ RSCache_Dat2ConfigObjEncodeFlags(
     {
         assert(object->name);
         p1(&buffer, 2);
-        pjstr(&buffer, object->name, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, object->name);
     }
     if( OBJ_HAS(DESC) )
     {
         assert(object->examine);
         p1(&buffer, 3);
-        pjstr(&buffer, object->examine, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, object->examine);
     }
 
-    OBJ_P_IF(ZOOM2D, 4, p2(&buffer, object->zoom2d));
-    OBJ_P_IF(XAN2D, 5, p2(&buffer, object->xan2d));
-    OBJ_P_IF(YAN2D, 6, p2(&buffer, object->yan2d));
-    OBJ_P_IF(XOF2D, 7, p2b(&buffer, object->offset_x2d));
-    OBJ_P_IF(YOF2D, 8, p2b(&buffer, object->offset_y2d));
+    OBJ_P_IF(ZOOM2D, 4, p2_12(&buffer, object->zoom2d));
+    OBJ_P_IF(XAN2D, 5, p2_12(&buffer, object->xan2d));
+    OBJ_P_IF(YAN2D, 6, p2_12(&buffer, object->yan2d));
+    OBJ_P_IF(XOF2D, 7, p2s_12(&buffer, object->offset_x2d));
+    OBJ_P_IF(YOF2D, 8, p2s_12(&buffer, object->offset_y2d));
     /* Opcode 9 is a string the decoder discards, so it cannot be reproduced. */
     /* Stackable is one field with two opcodes: 11 says 1, 160 (below) says 2. An
      * RS2 0xA5 ("never stackable", 0) has no OldSchool opcode. */
     if( OBJ_HAS(STACKABLE) && object->stacking_behaviour == 1 )
         p1(&buffer, 11);
-    OBJ_P_IF(COST, 12, p4(&buffer, object->cost));
-    OBJ_P_IF(WEARPOS, 13, p1b(&buffer, object->wearpos_1));
-    OBJ_P_IF(WEARPOS2, 14, p1b(&buffer, object->wearpos_2));
+    OBJ_P_IF(COST, 12, p4_1234(&buffer, object->cost));
+    OBJ_P_IF(WEARPOS, 13, p1s(&buffer, object->wearpos_1));
+    OBJ_P_IF(WEARPOS2, 14, p1s(&buffer, object->wearpos_2));
     if( (flags & RSCACHE_CONFIG_OBJ_DECODE_REV238_UNTRADEABLE) && OBJ_HAS(UNTRADEABLE) )
         p1(&buffer, 15);
     if( OBJ_HAS(MEMBERS) )
@@ -206,7 +206,7 @@ RSCache_Dat2ConfigObjEncodeFlags(
         const char* text = object->actions[i] ? object->actions[i] : object->hidden_actions[i];
         assert(text);
         p1(&buffer, 30 + i);
-        pjstr(&buffer, text, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, text);
     }
     for( int i = 0; i < 5; i++ )
     {
@@ -214,7 +214,7 @@ RSCache_Dat2ConfigObjEncodeFlags(
             continue;
         assert(object->if_actions[i]);
         p1(&buffer, 35 + i);
-        pjstr(&buffer, object->if_actions[i], RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&buffer, object->if_actions[i]);
     }
 
     if( OBJ_HAS(RECOL) )
@@ -223,8 +223,8 @@ RSCache_Dat2ConfigObjEncodeFlags(
         p1(&buffer, object->recolor_count);
         for( int i = 0; i < object->recolor_count; i++ )
         {
-            p2(&buffer, object->recolors_from[i]);
-            p2(&buffer, object->recolors_to[i]);
+            p2_12(&buffer, object->recolors_from[i]);
+            p2_12(&buffer, object->recolors_to[i]);
         }
     }
     if( OBJ_HAS(RETEX) )
@@ -233,12 +233,12 @@ RSCache_Dat2ConfigObjEncodeFlags(
         p1(&buffer, object->retexture_count);
         for( int i = 0; i < object->retexture_count; i++ )
         {
-            p2(&buffer, object->retextures_from[i]);
-            p2(&buffer, object->retextures_to[i]);
+            p2_12(&buffer, object->retextures_from[i]);
+            p2_12(&buffer, object->retextures_to[i]);
         }
     }
 
-    OBJ_P_IF(SHIFT_CLICK_DROP, 42, p1b(&buffer, object->shift_click_drop_index));
+    OBJ_P_IF(SHIFT_CLICK_DROP, 42, p1s(&buffer, object->shift_click_drop_index));
 
     /* Opcode 43: one sub-op list per ground op it names, each terminated by a
      * zero index. A stated list may be empty. */
@@ -254,13 +254,13 @@ RSCache_Dat2ConfigObjEncodeFlags(
                 continue;
             /* Indices are stored one-based; zero terminates the list. */
             p1(&buffer, sub + 1);
-            pjstr(&buffer, object->sub_actions[action][sub], RSCACHE_JSTR_TERMINATOR_NULL);
+            pjstr(&buffer, object->sub_actions[action][sub]);
         }
         p1(&buffer, 0);
     }
 
     OBJ_P_IF(GE_TRADEABLE, 65, (void)0);
-    OBJ_P_IF(WEIGHT, 75, p2b(&buffer, object->weight));
+    OBJ_P_IF(WEIGHT, 75, p2s_12(&buffer, object->weight));
 
     if( OBJ_HAS(MANWEAR3) )
         obj_put_model(&buffer, flags, 78, 47, object->male_model_2, -1);
@@ -275,31 +275,31 @@ RSCache_Dat2ConfigObjEncodeFlags(
     if( OBJ_HAS(WOMANHEAD2) )
         obj_put_model(&buffer, flags, 93, 54, object->female_head_model_2, -1);
 
-    OBJ_P_IF(CATEGORY, 94, p2(&buffer, object->category));
-    OBJ_P_IF(ZAN2D, 95, p2(&buffer, object->zan2d));
-    OBJ_P_IF(CERTLINK, 97, p2(&buffer, object->noted_id));
-    OBJ_P_IF(CERTTEMPLATE, 98, p2(&buffer, object->noted_template));
+    OBJ_P_IF(CATEGORY, 94, p2_12(&buffer, object->category));
+    OBJ_P_IF(ZAN2D, 95, p2_12(&buffer, object->zan2d));
+    OBJ_P_IF(CERTLINK, 97, p2_12(&buffer, object->noted_id));
+    OBJ_P_IF(CERTTEMPLATE, 98, p2_12(&buffer, object->noted_template));
 
     for( int i = 0; i < 10; i++ )
     {
         if( !RSCache_PresenceHas(has, RSCACHE_OBJ_FIELD_COUNTOBJ1 + i) )
             continue;
         p1(&buffer, 100 + i);
-        p2(&buffer, object->count_obj[i]);
-        p2(&buffer, object->count_co[i]);
+        p2_12(&buffer, object->count_obj[i]);
+        p2_12(&buffer, object->count_co[i]);
     }
 
-    OBJ_P_IF(RESIZEX, 110, p2(&buffer, object->resize_x));
-    OBJ_P_IF(RESIZEY, 111, p2(&buffer, object->resize_y));
-    OBJ_P_IF(RESIZEZ, 112, p2(&buffer, object->resize_z));
-    OBJ_P_IF(AMBIENT, 113, p1b(&buffer, object->ambient));
+    OBJ_P_IF(RESIZEX, 110, p2_12(&buffer, object->resize_x));
+    OBJ_P_IF(RESIZEY, 111, p2_12(&buffer, object->resize_y));
+    OBJ_P_IF(RESIZEZ, 112, p2_12(&buffer, object->resize_z));
+    OBJ_P_IF(AMBIENT, 113, p1s(&buffer, object->ambient));
     /* The decoder multiplies the stored byte by 5, so divide going back out. */
-    OBJ_P_IF(CONTRAST, 114, p1b(&buffer, object->contrast / 5));
+    OBJ_P_IF(CONTRAST, 114, p1s(&buffer, object->contrast / 5));
     OBJ_P_IF(TEAM, 115, p1(&buffer, object->team));
-    OBJ_P_IF(BOUGHTLINK, 139, p2(&buffer, object->bought_id));
-    OBJ_P_IF(BOUGHTTEMPLATE, 140, p2(&buffer, object->bought_template_id));
-    OBJ_P_IF(PLACEHOLDERLINK, 148, p2(&buffer, object->placeholder_id));
-    OBJ_P_IF(PLACEHOLDERTEMPLATE, 149, p2(&buffer, object->placeholder_template_id));
+    OBJ_P_IF(BOUGHTLINK, 139, p2_12(&buffer, object->bought_id));
+    OBJ_P_IF(BOUGHTTEMPLATE, 140, p2_12(&buffer, object->bought_template_id));
+    OBJ_P_IF(PLACEHOLDERLINK, 148, p2_12(&buffer, object->placeholder_id));
+    OBJ_P_IF(PLACEHOLDERTEMPLATE, 149, p2_12(&buffer, object->placeholder_template_id));
 
     if( OBJ_HAS(STACKABLE) && object->stacking_behaviour == 2 )
         p1(&buffer, 160);
@@ -323,9 +323,9 @@ RSCache_Dat2ConfigObjEncodeFlags(
     if( (flags & RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251) && OBJ_HAS(OP161) )
     {
         p1(&buffer, 161);
-        p2(&buffer, object->op161_count);
+        p2_12(&buffer, object->op161_count);
         for( int i = 0; i < object->op161_count; i++ )
-            p2(&buffer, object->op161[i]);
+            p2_12(&buffer, object->op161[i]);
     }
     if( (flags & RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251) && OBJ_HAS(OP251) )
         p1(&buffer, 251);
@@ -509,7 +509,7 @@ obj_b670_read_string(
     struct RSCache_Buffer* buffer,
     char** slot)
 {
-    char* s = gcstring(buffer);
+    char* s = gjstr(buffer);
     /* null-sentinel: NULL slot: read the string and discard it */
     if( !slot )
     {
@@ -527,7 +527,7 @@ obj_b670_read_pairs(
     int** out_to,
     int* out_count)
 {
-    int length = gushortsmart(buffer);
+    int length = gsmart1or2(buffer);
 
     RSCACHE_FREE(*out_from);
     RSCACHE_FREE(*out_to);
@@ -537,8 +537,8 @@ obj_b670_read_pairs(
 
     for( int i = 0; i < length; i++ )
     {
-        int from = g2(buffer);
-        int to = g2(buffer);
+        int from = g2_12(buffer);
+        int to = g2_12(buffer);
         if( *out_count )
         {
             (*out_from)[i] = from;
@@ -598,7 +598,7 @@ obj_decode_op_rs2_634(
     switch( opcode )
     {
     case 18: /* multi stack size */
-        g2(buffer);
+        g2_12(buffer);
         return true;
     case 96: /* unsigned here, where the 530 client reads a signed byte */
         object->item_type = g1(buffer);
@@ -608,7 +608,7 @@ obj_decode_op_rs2_634(
     {
         int count = g1(buffer);
         for( int i = 0; i < count; i++ )
-            g2(buffer);
+            g2_12(buffer);
         return true;
     }
     case 134:
@@ -628,23 +628,23 @@ obj_decode_op_rs2_530(
 {
     switch( opcode )
     {
-    case 1: object->inventory_model_id = g2(buffer); OBJ_SET(MODEL); return true;
+    case 1: object->inventory_model_id = g2_12(buffer); OBJ_SET(MODEL); return true;
     case 2: obj_b670_read_string(buffer, &object->name); OBJ_SET(NAME); return true;
     case 3: obj_b670_read_string(buffer, &object->examine); OBJ_SET(DESC); return true;
-    case 4: object->zoom2d = g2(buffer); OBJ_SET(ZOOM2D); return true;
-    case 5: object->xan2d = g2(buffer); OBJ_SET(XAN2D); return true;
-    case 6: object->yan2d = g2(buffer); OBJ_SET(YAN2D); return true;
-    case 7: object->offset_x2d = g2b(buffer); OBJ_SET(XOF2D); return true;
-    case 8: object->offset_y2d = g2b(buffer); OBJ_SET(YOF2D); return true;
+    case 4: object->zoom2d = g2_12(buffer); OBJ_SET(ZOOM2D); return true;
+    case 5: object->xan2d = g2_12(buffer); OBJ_SET(XAN2D); return true;
+    case 6: object->yan2d = g2_12(buffer); OBJ_SET(YAN2D); return true;
+    case 7: object->offset_x2d = g2s_12(buffer); OBJ_SET(XOF2D); return true;
+    case 8: object->offset_y2d = g2s_12(buffer); OBJ_SET(YOF2D); return true;
     case 10: return true; /* unused, payload-free in the 530 client */
     case 11: object->stacking_behaviour = 1; OBJ_SET(STACKABLE); return true;
-    case 12: object->cost = g4(buffer); OBJ_SET(COST); return true;
+    case 12: object->cost = g4_1234(buffer); OBJ_SET(COST); return true;
     case 16: object->is_members = true; OBJ_SET(MEMBERS); return true;
 
-    case 23: object->male_model_0 = g2(buffer); OBJ_SET(MANWEAR); return true;
-    case 24: object->male_model_1 = g2(buffer); OBJ_SET(MANWEAR2); return true;
-    case 25: object->female_model_0 = g2(buffer); OBJ_SET(WOMANWEAR); return true;
-    case 26: object->female_model_1 = g2(buffer); OBJ_SET(WOMANWEAR2); return true;
+    case 23: object->male_model_0 = g2_12(buffer); OBJ_SET(MANWEAR); return true;
+    case 24: object->male_model_1 = g2_12(buffer); OBJ_SET(MANWEAR2); return true;
+    case 25: object->female_model_0 = g2_12(buffer); OBJ_SET(WOMANWEAR); return true;
+    case 26: object->female_model_1 = g2_12(buffer); OBJ_SET(WOMANWEAR2); return true;
 
     case 30:
     case 31:
@@ -677,8 +677,8 @@ obj_decode_op_rs2_530(
         *stored = (*from && *to) ? count : 0;
         for( int i = 0; i < count; i++ )
         {
-            int a = g2(buffer);
-            int b = g2(buffer);
+            int a = g2_12(buffer);
+            int b = g2_12(buffer);
             if( *stored )
             {
                 (*from)[i] = a;
@@ -699,16 +699,16 @@ obj_decode_op_rs2_530(
         return true;
     }
     case 65: object->ge_tradeable = true; OBJ_SET(GE_TRADEABLE); return true;
-    case 78: object->male_model_2 = g2(buffer); OBJ_SET(MANWEAR3); return true;
-    case 79: object->female_model_2 = g2(buffer); OBJ_SET(WOMANWEAR3); return true;
-    case 90: object->male_head_model = g2(buffer); OBJ_SET(MANHEAD); return true;
-    case 91: object->female_head_model = g2(buffer); OBJ_SET(WOMANHEAD); return true;
-    case 92: object->male_head_model_2 = g2(buffer); OBJ_SET(MANHEAD2); return true;
-    case 93: object->female_head_model_2 = g2(buffer); OBJ_SET(WOMANHEAD2); return true;
-    case 95: object->zan2d = g2(buffer); OBJ_SET(ZAN2D); return true;
-    case 96: object->item_type = g1b(buffer); OBJ_SET(RS2_ITEM_TYPE); return true;
-    case 97: object->noted_id = g2(buffer); OBJ_SET(CERTLINK); return true;
-    case 98: object->noted_template = g2(buffer); OBJ_SET(CERTTEMPLATE); return true;
+    case 78: object->male_model_2 = g2_12(buffer); OBJ_SET(MANWEAR3); return true;
+    case 79: object->female_model_2 = g2_12(buffer); OBJ_SET(WOMANWEAR3); return true;
+    case 90: object->male_head_model = g2_12(buffer); OBJ_SET(MANHEAD); return true;
+    case 91: object->female_head_model = g2_12(buffer); OBJ_SET(WOMANHEAD); return true;
+    case 92: object->male_head_model_2 = g2_12(buffer); OBJ_SET(MANHEAD2); return true;
+    case 93: object->female_head_model_2 = g2_12(buffer); OBJ_SET(WOMANHEAD2); return true;
+    case 95: object->zan2d = g2_12(buffer); OBJ_SET(ZAN2D); return true;
+    case 96: object->item_type = g1s(buffer); OBJ_SET(RS2_ITEM_TYPE); return true;
+    case 97: object->noted_id = g2_12(buffer); OBJ_SET(CERTLINK); return true;
+    case 98: object->noted_template = g2_12(buffer); OBJ_SET(CERTTEMPLATE); return true;
 
     case 100:
     case 101:
@@ -720,18 +720,18 @@ obj_decode_op_rs2_530(
     case 107:
     case 108:
     case 109:
-        object->count_obj[opcode - 100] = g2(buffer);
-        object->count_co[opcode - 100] = g2(buffer);
+        object->count_obj[opcode - 100] = g2_12(buffer);
+        object->count_co[opcode - 100] = g2_12(buffer);
         OBJ_SET_AT(COUNTOBJ1, opcode - 100);
         return true;
-    case 110: object->resize_x = g2(buffer); OBJ_SET(RESIZEX); return true;
-    case 111: object->resize_y = g2(buffer); OBJ_SET(RESIZEY); return true;
-    case 112: object->resize_z = g2(buffer); OBJ_SET(RESIZEZ); return true;
-    case 113: object->ambient = g1b(buffer); OBJ_SET(AMBIENT); return true;
-    case 114: object->contrast = g1b(buffer) * 5; OBJ_SET(CONTRAST); return true;
+    case 110: object->resize_x = g2_12(buffer); OBJ_SET(RESIZEX); return true;
+    case 111: object->resize_y = g2_12(buffer); OBJ_SET(RESIZEY); return true;
+    case 112: object->resize_z = g2_12(buffer); OBJ_SET(RESIZEZ); return true;
+    case 113: object->ambient = g1s(buffer); OBJ_SET(AMBIENT); return true;
+    case 114: object->contrast = g1s(buffer) * 5; OBJ_SET(CONTRAST); return true;
     case 115: object->team = g1(buffer); OBJ_SET(TEAM); return true;
-    case 121: object->lend_id = g2(buffer); OBJ_SET(RS2_LEND); return true;
-    case 122: object->lend_template_id = g2(buffer); OBJ_SET(RS2_LEND_TEMPLATE); return true;
+    case 121: object->lend_id = g2_12(buffer); OBJ_SET(RS2_LEND); return true;
+    case 122: object->lend_template_id = g2_12(buffer); OBJ_SET(RS2_LEND_TEMPLATE); return true;
 
     case 125:
     case 126:
@@ -741,10 +741,10 @@ obj_decode_op_rs2_530(
     case 128:
     case 129:
     case 130:
-        g1(buffer); g2(buffer);
+        g1(buffer); g2_12(buffer);
         return true;
     case 249:
-        RSCache_BufferReadParams(buffer, &object->params);
+        RSCache_BufferGparams(buffer, &object->params);
         OBJ_SET(PARAMS);
         return true;
     default:
@@ -762,47 +762,47 @@ obj_decode_op_rs2_b670(
     {
     /* Every model field is a varuint here — the whole reason for this codec. */
     case 0x01:
-        object->inventory_model_id = gvaruint(buffer);
+        object->inventory_model_id = gsmart2or4(buffer);
         OBJ_SET(MODEL);
         return true;
     case 0x17: /* male model 0; the trailing type byte went away at build 502 */
-        object->male_model_0 = gvaruint(buffer);
+        object->male_model_0 = gsmart2or4(buffer);
         OBJ_SET(MANWEAR);
         return true;
     case 0x18:
-        object->male_model_1 = gvaruint(buffer);
+        object->male_model_1 = gsmart2or4(buffer);
         OBJ_SET(MANWEAR2);
         return true;
     case 0x19: /* female model 0 */
-        object->female_model_0 = gvaruint(buffer);
+        object->female_model_0 = gsmart2or4(buffer);
         OBJ_SET(WOMANWEAR);
         return true;
     case 0x1A:
-        object->female_model_1 = gvaruint(buffer);
+        object->female_model_1 = gsmart2or4(buffer);
         OBJ_SET(WOMANWEAR2);
         return true;
     case 0x4E:
-        object->male_model_2 = gvaruint(buffer);
+        object->male_model_2 = gsmart2or4(buffer);
         OBJ_SET(MANWEAR3);
         return true;
     case 0x4F:
-        object->female_model_2 = gvaruint(buffer);
+        object->female_model_2 = gsmart2or4(buffer);
         OBJ_SET(WOMANWEAR3);
         return true;
     case 0x5A:
-        object->male_head_model = gvaruint(buffer);
+        object->male_head_model = gsmart2or4(buffer);
         OBJ_SET(MANHEAD);
         return true;
     case 0x5B:
-        object->female_head_model = gvaruint(buffer);
+        object->female_head_model = gsmart2or4(buffer);
         OBJ_SET(WOMANHEAD);
         return true;
     case 0x5C:
-        object->male_head_model_2 = gvaruint(buffer);
+        object->male_head_model_2 = gsmart2or4(buffer);
         OBJ_SET(MANHEAD2);
         return true;
     case 0x5D:
-        object->female_head_model_2 = gvaruint(buffer);
+        object->female_head_model_2 = gsmart2or4(buffer);
         OBJ_SET(WOMANHEAD2);
         return true;
 
@@ -836,27 +836,27 @@ obj_decode_op_rs2_b670(
         return true;
 
     case 0x04:
-        object->zoom2d = g2(buffer);
+        object->zoom2d = g2_12(buffer);
         OBJ_SET(ZOOM2D);
         return true;
     case 0x05:
-        object->xan2d = g2(buffer);
+        object->xan2d = g2_12(buffer);
         OBJ_SET(XAN2D);
         return true;
     case 0x06:
-        object->yan2d = g2(buffer);
+        object->yan2d = g2_12(buffer);
         OBJ_SET(YAN2D);
         return true;
     case 0x5F:
-        object->zan2d = g2(buffer);
+        object->zan2d = g2_12(buffer);
         OBJ_SET(ZAN2D);
         return true;
     case 0x07:
-        object->offset_x2d = g2b(buffer);
+        object->offset_x2d = g2s_12(buffer);
         OBJ_SET(XOF2D);
         return true;
     case 0x08:
-        object->offset_y2d = g2b(buffer);
+        object->offset_y2d = g2s_12(buffer);
         OBJ_SET(YOF2D);
         return true;
 
@@ -869,7 +869,7 @@ obj_decode_op_rs2_b670(
         OBJ_SET(STACKABLE);
         return true;
     case 0x0C:
-        object->cost = g4(buffer);
+        object->cost = g4_1234(buffer);
         OBJ_SET(COST);
         return true;
     case 0x0D:
@@ -905,7 +905,7 @@ obj_decode_op_rs2_b670(
         return true;
     case 0x2A: /* recolour palette: (index, value) byte pairs */
     {
-        int length = gushortsmart(buffer);
+        int length = gsmart1or2(buffer);
         for( int i = 0; i < length; i++ )
         {
             g1(buffer);
@@ -915,23 +915,23 @@ obj_decode_op_rs2_b670(
     }
 
     case 0x5E:
-        object->category = g2(buffer);
+        object->category = g2_12(buffer);
         OBJ_SET(CATEGORY);
         return true;
     case 0x61:
-        object->noted_id = g2(buffer);
+        object->noted_id = g2_12(buffer);
         OBJ_SET(CERTLINK);
         return true;
     case 0x62:
-        object->noted_template = g2(buffer);
+        object->noted_template = g2_12(buffer);
         OBJ_SET(CERTTEMPLATE);
         return true;
     case 0x8B: /* bind link / bought id */
-        object->bought_id = g2(buffer);
+        object->bought_id = g2_12(buffer);
         OBJ_SET(BOUGHTLINK);
         return true;
     case 0x8C:
-        object->bought_template_id = g2(buffer);
+        object->bought_template_id = g2_12(buffer);
         OBJ_SET(BOUGHTTEMPLATE);
         return true;
     case 0x73:
@@ -939,7 +939,7 @@ obj_decode_op_rs2_b670(
         OBJ_SET(TEAM);
         return true;
     case 0x86: /* pick size shift */
-        object->shift_click_drop_index = g1b(buffer);
+        object->shift_click_drop_index = g1s(buffer);
         OBJ_SET(SHIFT_CLICK_DROP);
         return true;
 
@@ -953,34 +953,34 @@ obj_decode_op_rs2_b670(
     case 0x6B:
     case 0x6C:
     case 0x6D:
-        object->count_obj[opcode - 0x64] = g2(buffer);
-        object->count_co[opcode - 0x64] = g2(buffer);
+        object->count_obj[opcode - 0x64] = g2_12(buffer);
+        object->count_co[opcode - 0x64] = g2_12(buffer);
         OBJ_SET_AT(COUNTOBJ1, opcode - 0x64);
         return true;
 
     case 0x6E:
-        object->resize_x = g2(buffer);
+        object->resize_x = g2_12(buffer);
         OBJ_SET(RESIZEX);
         return true;
     case 0x6F:
-        object->resize_y = g2(buffer);
+        object->resize_y = g2_12(buffer);
         OBJ_SET(RESIZEY);
         return true;
     case 0x70:
-        object->resize_z = g2(buffer);
+        object->resize_z = g2_12(buffer);
         OBJ_SET(RESIZEZ);
         return true;
     case 0x71:
-        object->ambient = g1b(buffer);
+        object->ambient = g1s(buffer);
         OBJ_SET(AMBIENT);
         return true;
     case 0x72:
-        object->contrast = g1b(buffer) * 5;
+        object->contrast = g1s(buffer) * 5;
         OBJ_SET(CONTRAST);
         return true;
 
     case 0xF9:
-        RSCache_BufferReadParams(buffer, &object->params);
+        RSCache_BufferGparams(buffer, &object->params);
         OBJ_SET(PARAMS);
         return true;
 
@@ -1017,12 +1017,12 @@ obj_decode_op_rs2_b670(
     case 0xA1:
     case 0xA2:
     case 0xA3:
-        g2(buffer);
+        g2_12(buffer);
         return true;
 
     case 0x2B: /* name colour */
     case 0x45: /* buy limit */
-        g4(buffer);
+        g4_1234(buffer);
         return true;
 
     case 0x7D: /* male wear translate */
@@ -1037,19 +1037,19 @@ obj_decode_op_rs2_b670(
     case 0x81:
     case 0x82:
         g1(buffer);
-        g2(buffer);
+        g2_12(buffer);
         return true;
 
     case 0xB5: /* big value: two ints */
-        g4(buffer);
-        g4(buffer);
+        g4_1234(buffer);
+        g4_1234(buffer);
         return true;
 
     case 0x84: /* quest ids */
     {
-        int length = gushortsmart(buffer);
+        int length = gsmart1or2(buffer);
         for( int i = 0; i < length; i++ )
-            g2(buffer);
+            g2_12(buffer);
         return true;
     }
 
@@ -1079,56 +1079,56 @@ RSCache_Dat2ConfigObjDecodeOp(
         switch( opcode )
         {
         case 1:
-            object->inventory_model_id = g2(buffer);
+            object->inventory_model_id = g2_12(buffer);
             OBJ_SET(MODEL);
             break;
         case 2:
             RSCACHE_FREE(object->name);
-            object->name = gcstring(buffer);
+            object->name = gjstr(buffer);
             OBJ_SET(NAME);
             break;
         case 3:
             RSCACHE_FREE(object->examine);
-            object->examine = gcstring(buffer);
+            object->examine = gjstr(buffer);
             OBJ_SET(DESC);
             break;
         case 4:
-            object->zoom2d = g2(buffer);
+            object->zoom2d = g2_12(buffer);
             OBJ_SET(ZOOM2D);
             break;
         case 5:
-            object->xan2d = g2(buffer);
+            object->xan2d = g2_12(buffer);
             OBJ_SET(XAN2D);
             break;
         case 6:
-            object->yan2d = g2(buffer);
+            object->yan2d = g2_12(buffer);
             OBJ_SET(YAN2D);
             break;
         case 7:
-            object->offset_x2d = g2b(buffer);
+            object->offset_x2d = g2s_12(buffer);
             OBJ_SET(XOF2D);
             break;
         case 8:
-            object->offset_y2d = g2b(buffer);
+            object->offset_y2d = g2s_12(buffer);
             OBJ_SET(YOF2D);
             break;
         case 9:
-            RSCACHE_FREE(gcstring(buffer));
+            RSCACHE_FREE(gjstr(buffer));
             break;
         case 11:
             object->stacking_behaviour = 1;
             OBJ_SET(STACKABLE);
             break;
         case 12:
-            object->cost = g4(buffer);
+            object->cost = g4_1234(buffer);
             OBJ_SET(COST);
             break;
         case 13:
-            object->wearpos_1 = g1b(buffer);
+            object->wearpos_1 = g1s(buffer);
             OBJ_SET(WEARPOS);
             break;
         case 14:
-            object->wearpos_2 = g1b(buffer);
+            object->wearpos_2 = g1s(buffer);
             OBJ_SET(WEARPOS2);
             break;
         case 15:
@@ -1142,21 +1142,21 @@ RSCache_Dat2ConfigObjDecodeOp(
             OBJ_SET(MEMBERS);
             break;
         case 23:
-            object->male_model_0 = g2(buffer);
+            object->male_model_0 = g2_12(buffer);
             object->male_offset = g1(buffer);
             OBJ_SET(MANWEAR);
             break;
         case 24:
-            object->male_model_1 = g2(buffer);
+            object->male_model_1 = g2_12(buffer);
             OBJ_SET(MANWEAR2);
             break;
         case 25:
-            object->female_model_0 = g2(buffer);
+            object->female_model_0 = g2_12(buffer);
             object->female_offset = g1(buffer);
             OBJ_SET(WOMANWEAR);
             break;
         case 26:
-            object->female_model_1 = g2(buffer);
+            object->female_model_1 = g2_12(buffer);
             OBJ_SET(WOMANWEAR2);
             break;
         case 27:
@@ -1173,7 +1173,7 @@ RSCache_Dat2ConfigObjDecodeOp(
             RSCACHE_FREE(object->actions[idx]);
             RSCACHE_FREE(object->hidden_actions[idx]);
             object->hidden_actions[idx] = NULL;
-            object->actions[idx] = gcstring(buffer);
+            object->actions[idx] = gjstr(buffer);
             /* The client hides an op spelled "hidden"; keep the spelling so the
              * stated opcode can be written back. */
             if( object->actions[idx] && strcasecmp(object->actions[idx], "Hidden") == 0 )
@@ -1190,7 +1190,7 @@ RSCache_Dat2ConfigObjDecodeOp(
         case 38:
         case 39:
             RSCACHE_FREE(object->if_actions[opcode - 35]);
-            object->if_actions[opcode - 35] = gcstring(buffer);
+            object->if_actions[opcode - 35] = gjstr(buffer);
             OBJ_SET_AT(IOP1, opcode - 35);
             break;
         case 40:
@@ -1202,8 +1202,8 @@ RSCache_Dat2ConfigObjDecodeOp(
             object->recolors_to = RSCACHE_MALLOC(recolor_count * sizeof(int));
             for( int i = 0; i < recolor_count; i++ )
             {
-                object->recolors_from[i] = g2(buffer);
-                object->recolors_to[i] = g2(buffer);
+                object->recolors_from[i] = g2_12(buffer);
+                object->recolors_to[i] = g2_12(buffer);
             }
             object->recolor_count = recolor_count;
             OBJ_SET(RECOL);
@@ -1218,15 +1218,15 @@ RSCache_Dat2ConfigObjDecodeOp(
             object->retextures_to = RSCACHE_MALLOC(retexture_count * sizeof(int));
             for( int i = 0; i < retexture_count; i++ )
             {
-                object->retextures_from[i] = g2(buffer);
-                object->retextures_to[i] = g2(buffer);
+                object->retextures_from[i] = g2_12(buffer);
+                object->retextures_to[i] = g2_12(buffer);
             }
             object->retexture_count = retexture_count;
             OBJ_SET(RETEX);
             break;
         }
         case 42:
-            object->shift_click_drop_index = g1b(buffer);
+            object->shift_click_drop_index = g1s(buffer);
             OBJ_SET(SHIFT_CLICK_DROP);
             break;
         case 43:
@@ -1244,7 +1244,7 @@ RSCache_Dat2ConfigObjDecodeOp(
                 int sub_action_id = g1(buffer) - 1;
                 if( sub_action_id == -1 )
                     break;
-                char* string = gcstring(buffer);
+                char* string = gjstr(buffer);
                 if( valid && sub_action_id >= 0 && sub_action_id < 20 )
                 {
                     RSCACHE_FREE(object->sub_actions[action_id][sub_action_id]);
@@ -1261,69 +1261,69 @@ RSCache_Dat2ConfigObjDecodeOp(
         case 44:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->inventory_model_id = g4(buffer);
+            object->inventory_model_id = g4_1234(buffer);
             OBJ_SET(MODEL);
             break;
         case 45:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->male_model_0 = g4(buffer);
+            object->male_model_0 = g4_1234(buffer);
             object->male_offset = g1(buffer);
             OBJ_SET(MANWEAR);
             break;
         case 46:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->male_model_1 = g4(buffer);
+            object->male_model_1 = g4_1234(buffer);
             OBJ_SET(MANWEAR2);
             break;
         case 47:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->male_model_2 = g4(buffer);
+            object->male_model_2 = g4_1234(buffer);
             OBJ_SET(MANWEAR3);
             break;
         case 48:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->female_model_0 = g4(buffer);
+            object->female_model_0 = g4_1234(buffer);
             object->female_offset = g1(buffer);
             OBJ_SET(WOMANWEAR);
             break;
         case 49:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->female_model_1 = g4(buffer);
+            object->female_model_1 = g4_1234(buffer);
             OBJ_SET(WOMANWEAR2);
             break;
         case 50:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->female_model_2 = g4(buffer);
+            object->female_model_2 = g4_1234(buffer);
             OBJ_SET(WOMANWEAR3);
             break;
         case 51:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->male_head_model = g4(buffer);
+            object->male_head_model = g4_1234(buffer);
             OBJ_SET(MANHEAD);
             break;
         case 52:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->male_head_model_2 = g4(buffer);
+            object->male_head_model_2 = g4_1234(buffer);
             OBJ_SET(MANHEAD2);
             break;
         case 53:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->female_head_model = g4(buffer);
+            object->female_head_model = g4_1234(buffer);
             OBJ_SET(WOMANHEAD);
             break;
         case 54:
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV237_INT_MODEL_IDS) )
                 return false;
-            object->female_head_model_2 = g4(buffer);
+            object->female_head_model_2 = g4_1234(buffer);
             OBJ_SET(WOMANHEAD2);
             break;
         case 65:
@@ -1331,47 +1331,47 @@ RSCache_Dat2ConfigObjDecodeOp(
             OBJ_SET(GE_TRADEABLE);
             break;
         case 75:
-            object->weight = g2b(buffer);
+            object->weight = g2s_12(buffer);
             OBJ_SET(WEIGHT);
             break;
         case 78:
-            object->male_model_2 = g2(buffer);
+            object->male_model_2 = g2_12(buffer);
             OBJ_SET(MANWEAR3);
             break;
         case 79:
-            object->female_model_2 = g2(buffer);
+            object->female_model_2 = g2_12(buffer);
             OBJ_SET(WOMANWEAR3);
             break;
         case 90:
-            object->male_head_model = g2(buffer);
+            object->male_head_model = g2_12(buffer);
             OBJ_SET(MANHEAD);
             break;
         case 91:
-            object->female_head_model = g2(buffer);
+            object->female_head_model = g2_12(buffer);
             OBJ_SET(WOMANHEAD);
             break;
         case 92:
-            object->male_head_model_2 = g2(buffer);
+            object->male_head_model_2 = g2_12(buffer);
             OBJ_SET(MANHEAD2);
             break;
         case 93:
-            object->female_head_model_2 = g2(buffer);
+            object->female_head_model_2 = g2_12(buffer);
             OBJ_SET(WOMANHEAD2);
             break;
         case 94:
-            object->category = g2(buffer);
+            object->category = g2_12(buffer);
             OBJ_SET(CATEGORY);
             break;
         case 95:
-            object->zan2d = g2(buffer);
+            object->zan2d = g2_12(buffer);
             OBJ_SET(ZAN2D);
             break;
         case 97:
-            object->noted_id = g2(buffer);
+            object->noted_id = g2_12(buffer);
             OBJ_SET(CERTLINK);
             break;
         case 98:
-            object->noted_template = g2(buffer);
+            object->noted_template = g2_12(buffer);
             OBJ_SET(CERTTEMPLATE);
             break;
         case 100:
@@ -1384,35 +1384,35 @@ RSCache_Dat2ConfigObjDecodeOp(
         case 107:
         case 108:
         case 109:
-            object->count_obj[opcode - 100] = g2(buffer);
-            object->count_co[opcode - 100] = g2(buffer);
+            object->count_obj[opcode - 100] = g2_12(buffer);
+            object->count_co[opcode - 100] = g2_12(buffer);
             OBJ_SET_AT(COUNTOBJ1, opcode - 100);
             break;
         case 110:
-            object->resize_x = g2(buffer);
+            object->resize_x = g2_12(buffer);
             OBJ_SET(RESIZEX);
             break;
         case 111:
-            object->resize_y = g2(buffer);
+            object->resize_y = g2_12(buffer);
             OBJ_SET(RESIZEY);
             break;
         case 112:
-            object->resize_z = g2(buffer);
+            object->resize_z = g2_12(buffer);
             OBJ_SET(RESIZEZ);
             break;
         case 113:
-            object->ambient = g1b(buffer);
+            object->ambient = g1s(buffer);
             OBJ_SET(AMBIENT);
             break;
         case 114:
-            object->contrast = g1b(buffer) * 5;
+            object->contrast = g1s(buffer) * 5;
             OBJ_SET(CONTRAST);
             break;
         case 115:
             /*
              * One byte, not two.
              *
-             * This read `g2` and swallowed the following opcode byte, so every
+             * This read `g2_12` and swallowed the following opcode byte, so every
              * record carrying a team misparsed from here on. It stayed invisible
              * because the misparse usually landed on a zero and was taken for the
              * terminator: 79 obj records in osrs239 stopped 85-107 bytes early
@@ -1427,19 +1427,19 @@ RSCache_Dat2ConfigObjDecodeOp(
             OBJ_SET(TEAM);
             break;
         case 139:
-            object->bought_id = g2(buffer);
+            object->bought_id = g2_12(buffer);
             OBJ_SET(BOUGHTLINK);
             break;
         case 140:
-            object->bought_template_id = g2(buffer);
+            object->bought_template_id = g2_12(buffer);
             OBJ_SET(BOUGHTTEMPLATE);
             break;
         case 148:
-            object->placeholder_id = g2(buffer);
+            object->placeholder_id = g2_12(buffer);
             OBJ_SET(PLACEHOLDERLINK);
             break;
         case 149:
-            object->placeholder_template_id = g2(buffer);
+            object->placeholder_template_id = g2_12(buffer);
             OBJ_SET(PLACEHOLDERTEMPLATE);
             break;
         case 160:
@@ -1467,7 +1467,7 @@ RSCache_Dat2ConfigObjDecodeOp(
             OBJ_SET(ENTITY_COND_SUB_OPS);
             break;
         case 249:
-            RSCache_BufferReadParams(buffer, &object->params);
+            RSCache_BufferGparams(buffer, &object->params);
             OBJ_SET(PARAMS);
             break;
         case 251:
@@ -1479,12 +1479,12 @@ RSCache_Dat2ConfigObjDecodeOp(
         {
             if( !(flags & RSCACHE_CONFIG_OBJ_DECODE_REV241_OP251) )
                 return false;
-            int count = g2(buffer);
+            int count = g2_12(buffer);
             RSCACHE_FREE(object->op161);
             object->op161 = RSCACHE_MALLOC((count > 0 ? count : 1) * sizeof(int));
             assert(object->op161);
             for( int i = 0; i < count; i++ )
-                object->op161[i] = g2(buffer);
+                object->op161[i] = g2_12(buffer);
             object->op161_count = count;
             OBJ_SET(OP161);
             break;

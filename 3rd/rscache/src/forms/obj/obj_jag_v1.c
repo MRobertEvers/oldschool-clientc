@@ -117,31 +117,31 @@ obj_jag_noted(
         return obj_jag_noted(OBJ_JAG(record), state);                                              \
     }
 
-OBJ_JAG_SCALAR(model, model, g2)
-OBJ_JAG_SCALAR(zoom2d, zoom2d, g2)
-OBJ_JAG_SCALAR(xan2d, xan2d, g2)
-OBJ_JAG_SCALAR(yan2d, yan2d, g2)
-OBJ_JAG_SCALAR(code10, code10, g2)
-OBJ_JAG_SCALAR(cost, cost, g4)
-OBJ_JAG_SCALAR(manwear2, manwear2, g2)
-OBJ_JAG_SCALAR(womanwear2, womanwear2, g2)
-OBJ_JAG_SCALAR(manwear3, manwear3, g2)
-OBJ_JAG_SCALAR(womanwear3, womanwear3, g2)
-OBJ_JAG_SCALAR(manhead, manhead, g2)
-OBJ_JAG_SCALAR(womanhead, womanhead, g2)
-OBJ_JAG_SCALAR(manhead2, manhead2, g2)
-OBJ_JAG_SCALAR(womanhead2, womanhead2, g2)
-OBJ_JAG_SCALAR(zan2d, zan2d, g2)
-OBJ_JAG_SCALAR(certlink, certlink, g2)
-OBJ_JAG_SCALAR(certtemplate, certtemplate, g2)
-OBJ_JAG_SCALAR(resizex, resizex, g2)
-OBJ_JAG_SCALAR(resizey, resizey, g2)
-OBJ_JAG_SCALAR(resizez, resizez, g2)
-OBJ_JAG_SCALAR(ambient, ambient, g1b)
+OBJ_JAG_SCALAR(model, model, g2_12)
+OBJ_JAG_SCALAR(zoom2d, zoom2d, g2_12)
+OBJ_JAG_SCALAR(xan2d, xan2d, g2_12)
+OBJ_JAG_SCALAR(yan2d, yan2d, g2_12)
+OBJ_JAG_SCALAR(code10, code10, g2_12)
+OBJ_JAG_SCALAR(cost, cost, g4_1234)
+OBJ_JAG_SCALAR(manwear2, manwear2, g2_12)
+OBJ_JAG_SCALAR(womanwear2, womanwear2, g2_12)
+OBJ_JAG_SCALAR(manwear3, manwear3, g2_12)
+OBJ_JAG_SCALAR(womanwear3, womanwear3, g2_12)
+OBJ_JAG_SCALAR(manhead, manhead, g2_12)
+OBJ_JAG_SCALAR(womanhead, womanhead, g2_12)
+OBJ_JAG_SCALAR(manhead2, manhead2, g2_12)
+OBJ_JAG_SCALAR(womanhead2, womanhead2, g2_12)
+OBJ_JAG_SCALAR(zan2d, zan2d, g2_12)
+OBJ_JAG_SCALAR(certlink, certlink, g2_12)
+OBJ_JAG_SCALAR(certtemplate, certtemplate, g2_12)
+OBJ_JAG_SCALAR(resizex, resizex, g2_12)
+OBJ_JAG_SCALAR(resizey, resizey, g2_12)
+OBJ_JAG_SCALAR(resizez, resizez, g2_12)
+OBJ_JAG_SCALAR(ambient, ambient, g1s)
 
 #undef OBJ_JAG_SCALAR
 
-/* 7/8: g2b already yields -32768..32767, so the range fold below never fires;
+/* 7/8: g2s_12 already yields -32768..32767, so the range fold below never fires;
  * kept as the decoder had it. */
 static bool
 obj_jag_xof2d_get(
@@ -150,7 +150,7 @@ obj_jag_xof2d_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
-    obj->xof2d = g2b(buffer);
+    obj->xof2d = g2s_12(buffer);
     if( obj->xof2d > 32767 )
         obj->xof2d -= 65536;
     return obj_jag_noted(obj, state);
@@ -163,7 +163,7 @@ obj_jag_yof2d_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
-    obj->yof2d = g2b(buffer);
+    obj->yof2d = g2s_12(buffer);
     if( obj->yof2d > 32767 )
         obj->yof2d -= 65536;
     return obj_jag_noted(obj, state);
@@ -175,7 +175,7 @@ obj_jag_contrast_get(
     struct RSCache_Buffer* buffer,
     struct RSCache_OpState* state)
 {
-    OBJ_JAG(record)->contrast = g1b(buffer) * 5;
+    OBJ_JAG(record)->contrast = g1s(buffer) * 5;
     return obj_jag_noted(OBJ_JAG(record), state);
 }
 
@@ -220,7 +220,7 @@ obj_jag_name_get(
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     RSCACHE_FREE(obj->name);
-    obj->name = gstringnewline(buffer);
+    obj->name = gstrnl(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -232,7 +232,7 @@ obj_jag_desc_get(
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     RSCACHE_FREE(obj->desc);
-    obj->desc = gstringnewline(buffer);
+    obj->desc = gstrnl(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -243,8 +243,8 @@ obj_jag_manwear_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
-    obj->manwear = g2(buffer);
-    obj->manwearOffsetY = g1b(buffer);
+    obj->manwear = g2_12(buffer);
+    obj->manwearOffsetY = g1s(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -255,8 +255,8 @@ obj_jag_womanwear_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
-    obj->womanwear = g2(buffer);
-    obj->womanwearOffsetY = g1b(buffer);
+    obj->womanwear = g2_12(buffer);
+    obj->womanwearOffsetY = g1s(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -272,7 +272,7 @@ obj_jag_op_get(
 {
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     int idx = state->code - 30;
-    char* action = gstringnewline(buffer);
+    char* action = gstrnl(buffer);
     if( action != NULL )
     {
         const char* hidden_str = "hidden";
@@ -322,7 +322,7 @@ obj_jag_iop_get(
     struct RSCache_Dat1ConfigObj* obj = OBJ_JAG(record);
     int idx = state->code - 35;
     RSCACHE_FREE(obj->iop[idx]);
-    obj->iop[idx] = gstringnewline(buffer);
+    obj->iop[idx] = gstrnl(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -343,8 +343,8 @@ obj_jag_recol_get(
     obj->recol_count = count;
     for( int i = 0; i < count; i++ )
     {
-        obj->recol_s[i] = g2(buffer);
-        obj->recol_d[i] = g2(buffer);
+        obj->recol_s[i] = g2_12(buffer);
+        obj->recol_d[i] = g2_12(buffer);
     }
     return obj_jag_noted(obj, state);
 }
@@ -366,8 +366,8 @@ obj_jag_countobj_get(
         memset(obj->countobj, 0, 10 * sizeof(int));
         memset(obj->countco, 0, 10 * sizeof(int));
     }
-    obj->countobj[state->code - 100] = g2(buffer);
-    obj->countco[state->code - 100] = g2(buffer);
+    obj->countobj[state->code - 100] = g2_12(buffer);
+    obj->countco[state->code - 100] = g2_12(buffer);
     return obj_jag_noted(obj, state);
 }
 
@@ -383,47 +383,47 @@ obj_jag_put_payload(
     if( opcode >= 30 && opcode < 35 )
     {
         const char* act = obj->op[opcode - 30];
-        pjstr(buffer, act ? act : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(buffer, act ? act : "");
         return;
     }
     if( opcode >= 35 && opcode < 40 )
     {
         const char* act = obj->iop[opcode - 35];
-        pjstr(buffer, act ? act : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(buffer, act ? act : "");
         return;
     }
     if( opcode >= 100 && opcode < 110 )
     {
-        p2(buffer, obj->countobj[opcode - 100]);
-        p2(buffer, obj->countco[opcode - 100]);
+        p2_12(buffer, obj->countobj[opcode - 100]);
+        p2_12(buffer, obj->countco[opcode - 100]);
         return;
     }
 
     switch( opcode )
     {
     case 1:
-        p2(buffer, obj->model);
+        p2_12(buffer, obj->model);
         break;
     case 2:
-        pjstr(buffer, obj->name ? obj->name : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(buffer, obj->name ? obj->name : "");
         break;
     case 3:
-        pjstr(buffer, obj->desc ? obj->desc : "", RSCACHE_JSTR_TERMINATOR_NEWLINE);
+        pstrnl(buffer, obj->desc ? obj->desc : "");
         break;
     case 4:
-        p2(buffer, obj->zoom2d);
+        p2_12(buffer, obj->zoom2d);
         break;
     case 5:
-        p2(buffer, obj->xan2d);
+        p2_12(buffer, obj->xan2d);
         break;
     case 6:
-        p2(buffer, obj->yan2d);
+        p2_12(buffer, obj->yan2d);
         break;
     case 7:
-        p2b(buffer, obj->xof2d);
+        p2s_12(buffer, obj->xof2d);
         break;
     case 8:
-        p2b(buffer, obj->yof2d);
+        p2s_12(buffer, obj->yof2d);
         break;
     case 9:
     case 11:
@@ -431,75 +431,75 @@ obj_jag_put_payload(
         /* Bare flags: the opcode byte is the whole payload. */
         break;
     case 10:
-        p2(buffer, obj->code10);
+        p2_12(buffer, obj->code10);
         break;
     case 12:
-        p4(buffer, obj->cost);
+        p4_1234(buffer, obj->cost);
         break;
     case 23:
-        p2(buffer, obj->manwear);
-        p1b(buffer, obj->manwearOffsetY);
+        p2_12(buffer, obj->manwear);
+        p1s(buffer, obj->manwearOffsetY);
         break;
     case 24:
-        p2(buffer, obj->manwear2);
+        p2_12(buffer, obj->manwear2);
         break;
     case 25:
-        p2(buffer, obj->womanwear);
-        p1b(buffer, obj->womanwearOffsetY);
+        p2_12(buffer, obj->womanwear);
+        p1s(buffer, obj->womanwearOffsetY);
         break;
     case 26:
-        p2(buffer, obj->womanwear2);
+        p2_12(buffer, obj->womanwear2);
         break;
     case 40:
         p1(buffer, obj->recol_count);
         for( int rec = 0; rec < obj->recol_count; rec++ )
         {
-            p2(buffer, obj->recol_s[rec]);
-            p2(buffer, obj->recol_d[rec]);
+            p2_12(buffer, obj->recol_s[rec]);
+            p2_12(buffer, obj->recol_d[rec]);
         }
         break;
     case 78:
-        p2(buffer, obj->manwear3);
+        p2_12(buffer, obj->manwear3);
         break;
     case 79:
-        p2(buffer, obj->womanwear3);
+        p2_12(buffer, obj->womanwear3);
         break;
     case 90:
-        p2(buffer, obj->manhead);
+        p2_12(buffer, obj->manhead);
         break;
     case 91:
-        p2(buffer, obj->womanhead);
+        p2_12(buffer, obj->womanhead);
         break;
     case 92:
-        p2(buffer, obj->manhead2);
+        p2_12(buffer, obj->manhead2);
         break;
     case 93:
-        p2(buffer, obj->womanhead2);
+        p2_12(buffer, obj->womanhead2);
         break;
     case 95:
-        p2(buffer, obj->zan2d);
+        p2_12(buffer, obj->zan2d);
         break;
     case 97:
-        p2(buffer, obj->certlink);
+        p2_12(buffer, obj->certlink);
         break;
     case 98:
-        p2(buffer, obj->certtemplate);
+        p2_12(buffer, obj->certtemplate);
         break;
     case 110:
-        p2(buffer, obj->resizex);
+        p2_12(buffer, obj->resizex);
         break;
     case 111:
-        p2(buffer, obj->resizey);
+        p2_12(buffer, obj->resizey);
         break;
     case 112:
-        p2(buffer, obj->resizez);
+        p2_12(buffer, obj->resizez);
         break;
     case 113:
-        p1b(buffer, obj->ambient);
+        p1s(buffer, obj->ambient);
         break;
     case 114:
         /* The decoder multiplies by five, so the wire value is the fifth. */
-        p1b(buffer, obj->contrast / 5);
+        p1s(buffer, obj->contrast / 5);
         break;
     default:
         /* encode_check refused every code this layout does not list. */

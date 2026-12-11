@@ -772,14 +772,14 @@ rnd_entity_ops(
         else
         {
             if( kind == 2 )
-                p2(&w, rnd_edge(0, 0xFFFF));
-            p2(&w, rnd_edge(0, 0xFFFF));
-            p2(&w, rnd_edge(0, 0xFFFF));
-            p4(&w, (int)rnd());
-            p4(&w, (int)rnd());
+                p2_12(&w, rnd_edge(0, 0xFFFF));
+            p2_12(&w, rnd_edge(0, 0xFFFF));
+            p2_12(&w, rnd_edge(0, 0xFFFF));
+            p4_1234(&w, (int)rnd());
+            p4_1234(&w, (int)rnd());
         }
         char* text = rnd_string();
-        pjstr(&w, text, RSCACHE_JSTR_TERMINATOR_NULL);
+        pjstr(&w, text);
         RSCACHE_FREE(text);
         struct RSCache_Buffer rd;
         RSCache_BufferInit(&rd, bytes, w.position);
@@ -813,25 +813,25 @@ rnd_params(struct RSCache_Params* params)
     {
         int kind = rnd_range(0, 2);
         p1(&w, kind);
-        p3(&w, rnd_edge(0, 0xFFFFFF));
+        p3_123(&w, rnd_edge(0, 0xFFFFFF));
         if( kind == RSCACHE_PARAM_STRING )
         {
             char* text = rnd_string();
-            pjstr(&w, text, RSCACHE_JSTR_TERMINATOR_NULL);
+            pjstr(&w, text);
             RSCACHE_FREE(text);
         }
         else if( kind == RSCACHE_PARAM_LONG )
         {
-            p4(&w, (int)rnd());
-            p4(&w, (int)rnd());
+            p4_1234(&w, (int)rnd());
+            p4_1234(&w, (int)rnd());
         }
         else
-            p4(&w, (int)rnd());
+            p4_1234(&w, (int)rnd());
     }
     p1(&w, 0); /* slack: the long reader wants a byte past its payload */
     struct RSCache_Buffer rd;
     RSCache_BufferInit(&rd, bytes, w.position);
-    RSCache_BufferReadParams(&rd, params);
+    RSCache_BufferGparams(&rd, params);
 }
 
 static void
