@@ -45,6 +45,7 @@
  */
 
 #include "mem/torirs_mem.h"
+#include "content/content_register.h"
 #include "ssc.h"
 #include "ssc_build.h"
 #include "ssc_hash.h"
@@ -935,7 +936,6 @@ collect_constants(
     while( (entry = readdir(handle)) != NULL )
     {
         char path[1400];
-        char marker[1450];
         struct stat st;
         size_t n = strlen(entry->d_name);
 
@@ -946,8 +946,7 @@ collect_constants(
             continue;
         if( S_ISDIR(st.st_mode) )
         {
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( stat(marker, &st) != 0 )
+            if( !ContentRegister_IsRevisionDir(path) )
                 collect_constants(path, files, count);
             continue;
         }
