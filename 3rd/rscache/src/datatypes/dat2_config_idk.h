@@ -83,6 +83,12 @@ RSCache_Dat2ConfigIdkFree(struct RSCache_Dat2ConfigIdk* idk);
 void
 RSCache_Dat2ConfigIdkFreeInplace(struct RSCache_Dat2ConfigIdk* idk);
 
+/** Decode into a caller-owned record; `_consumed` is 0 for a record that
+ *  runs out before its terminator (D1).
+ *
+ *  S1: the record may be uninitialised memory, so whatever it held is
+ *  overwritten, not freed: FreeInplace a record before decoding into it
+ *  again. Its arrays afterwards are the decoder's, released by FreeInplace. */
 void
 RSCache_Dat2ConfigIdkDecodeInplace(
     struct RSCache_Dat2ConfigIdk* idk,

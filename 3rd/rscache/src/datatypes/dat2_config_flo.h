@@ -110,7 +110,12 @@ struct RSCache_Dat2ConfigOverlay*
 RSCache_Dat2ConfigOverlayNewDecode(
     char* buffer,
     int buffer_size);
-/** Decode with the revision table's overlay form; returns bytes consumed. */
+/** Decode with the revision table's overlay form; returns bytes consumed
+ *  (0 for a record that runs out before its terminator). *
+ *  S1: the record may be uninitialised memory, so whatever it held is
+ *  overwritten, not freed: FreeInplace a record before decoding into it
+ *  again. Every pointer in it afterwards (flotype_name) is the decoder's,
+ *  released by FreeInplace. */
 int
 RSCache_Dat2ConfigOverlayDecodeInplaceProfile(
     const struct RSCache* cache,

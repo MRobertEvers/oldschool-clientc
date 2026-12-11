@@ -131,7 +131,11 @@ RSCache_Dat2ConfigSpotanimEncodeProfile(
 void
 RSCache_Dat2ConfigSpotanimInit(struct RSCache_Dat2ConfigSpotanim* spotanim);
 
-/** Decode into a caller-owned record. `NewDecode` is this plus an allocation. */
+/** Decode into a caller-owned record. `NewDecode` is this plus an allocation. *
+ *  S1: the record may be uninitialised memory, so whatever it held is
+ *  overwritten, not freed: FreeInplace a record before decoding into it
+ *  again. Every pointer in it afterwards (name) is the decoder's,
+ *  released by FreeInplace. */
 void
 RSCache_Dat2ConfigSpotanimDecodeInplace(
     struct RSCache_Dat2ConfigSpotanim* spotanim,

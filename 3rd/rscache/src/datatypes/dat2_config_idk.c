@@ -28,7 +28,9 @@ RSCache_Dat2ConfigIdkNewDecode(
 void
 RSCache_Dat2ConfigIdkFreeInplace(struct RSCache_Dat2ConfigIdk* idk)
 {
-    assert(idk);
+    /* A deallocator: NULL is a no-op. */
+    if( !idk )
+        return;
     RSCACHE_FREE(idk->model_ids);
     RSCACHE_FREE(idk->recolors_from);
     RSCACHE_FREE(idk->recolors_to);
