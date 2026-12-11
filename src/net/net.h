@@ -67,6 +67,10 @@ enum ToriRS_NetOutType
  */
 #define TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED (-100)
 
+/** Reference tables a login block can state a CRC for (the master index's
+ *  entries, 255/0 .. 255/63). */
+#define TORIRS_NET_ARCHIVE_CRC_MAX 64
+
 struct RevPacket;
 
 /** A LostCity 225 map file packet's consumer (ToriRS_Network_SetMapDataSink). */
@@ -148,6 +152,16 @@ struct ToriRS_Network
      *  The app sets it with the identity above. */
     int lowmem;
     int platform_type;
+    /**
+     * The CRC of each reference table of the cache this client runs from
+     * (255/i, as its master index states it), for the OSRS login block's CRC
+     * slots (login_osrs.c, login_osrs_block.h): `archive_crc[i]` for index i,
+     * 0 for an index the cache does not have. `archive_crc_count` is 0 until
+     * the app states them (ToriRS_Network_SetArchiveCrcs); the block then
+     * carries the revision table's old values.
+     */
+    uint32_t archive_crc[TORIRS_NET_ARCHIVE_CRC_MAX];
+    int archive_crc_count;
 
     loginproto_seed_fn seed_fn;
     void* seed_user;
@@ -248,6 +262,17 @@ ToriRS_Network_Enable(struct ToriRS_Network* net);
 /** Was `net` enabled? False for a handle nothing called Enable on. */
 int
 ToriRS_Network_Enabled(struct ToriRS_Network const* net);
+
+/**
+ * The reference-table CRCs the next login states (see `archive_crc`): `crc[i]`
+ * for index i, `count` entries (at most TORIRS_NET_ARCHIVE_CRC_MAX). A count
+ * of 0 forgets them.
+ */
+void
+ToriRS_Network_SetArchiveCrcs(
+    struct ToriRS_Network* net,
+    uint32_t const* crc,
+    int count);
 
 /** Deterministic client seed (tests / record-replay). */
 void

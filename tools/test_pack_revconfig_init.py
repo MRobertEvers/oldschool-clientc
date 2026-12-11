@@ -253,6 +253,34 @@ class Tree(unittest.TestCase):
                          ["24_gamevals.pack"])
         self.assertIn("16 = gameval_16", read(out, "24_gamevals.pack"))
 
+    def test_server_revconfig(self):
+        """server_revconfig_<name>.ini beside the pack revconfig: the pack
+        revconfig by its name, the wire (the name unless --wire), the [logout]
+        clocks the client's revconfig states and the CRC check off."""
+        cache_ini = os.path.join(self.root, "rc", "osrs243_dat2_cache.ini")
+        put(self.root, "rc/osrs243_dat2_cache.ini",
+            "[features]\nx=1\n[logout]\n; a comment\nno_connection_ticks=500 ; five minutes\n"
+            "no_response_ticks = 420\n[lowmem]\nlogin_flag=1\n")
+        init.generate(self.root, "osrs243", None, client_revconfig=cache_ini)
+        out = os.path.join(self.root, "pack/osrs243")
+        self.assertEqual(body(read(out, "server_revconfig_osrs243.ini")),
+                         ["[server]", "pack_revconfig = pack_revconfig_osrs243.ini",
+                          "wire = osrs243", "[logout]", "no_connection_ticks = 500",
+                          "no_response_ticks = 420", "[login]", "check_crcs = 0"])
+        # Not reached from the pack revconfig, so not in the layout hash.
+        self.assertNotIn("server_revconfig", read(out, "pack_revconfig_osrs243.ini"))
+        # A client revconfig with no [logout] states none; --wire is kept.
+        put(self.root, "rc/osrs243_dat2_cache.ini", "[features]\nx=1\n")
+        init.generate(self.root, "osrs243", None, force=True, wire="osrs242",
+                      client_revconfig=cache_ini)
+        self.assertEqual(body(read(out, "server_revconfig_osrs243.ini")),
+                         ["[server]", "pack_revconfig = pack_revconfig_osrs243.ini",
+                          "wire = osrs242", "[logout]", "[login]", "check_crcs = 0"])
+        # A [logout] key the server does not read stops the run.
+        put(self.root, "rc/osrs243_dat2_cache.ini", "[logout]\nidle_ticks=5\n")
+        with self.assertRaises(init.Gap):
+            init.generate(self.root, "osrs243", None, force=True, client_revconfig=cache_ini)
+
     def test_existing_needs_force(self):
         init.generate(self.root, "osrs243", None)
         with self.assertRaises(SystemExit):
