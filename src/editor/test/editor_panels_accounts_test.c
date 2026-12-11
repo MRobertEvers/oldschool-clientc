@@ -379,10 +379,14 @@ status_moved(void)
 static void
 test_panel(const char* root)
 {
-    struct Editor peer;
-    struct EditorHost peer_host;
-    struct ToriRSChrome pv_chrome;
-    struct EditorUi pv_ui;
+    /* Static, not automatic: an Editor is ~12.6 MB, over the main thread's
+     * default 8 MB stack, and the peer window's EditorUi and chrome come with
+     * it. As locals the frame overflowed on entry (SIGSEGV before line one).
+     * test_panel runs once. */
+    static struct Editor peer;
+    static struct EditorHost peer_host;
+    static struct ToriRSChrome pv_chrome;
+    static struct EditorUi pv_ui;
     char save[1200];
     int panel;
     int dropdown;
