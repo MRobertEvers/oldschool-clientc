@@ -66,4 +66,16 @@ const struct RSCache_Rev RSCACHE_REV_OSRS243_WIDE[8] = {
     RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_7", RSCACHE_OBJ_SLOTS_OSRS243_WIDE,
                                    RSCACHE_NPC_SLOTS_OSRS243_WIDE, RSCACHE_LOC_SLOTS_OSRS243_WIDE),
 };
+
+/* With `param` (RSCACHE_WIDE_PARAM, 8): 4-byte param keys in every type that
+ * carries params. Stated for the sets a client can take, osrs243 and the full
+ * loc npc obj set, since the server's bodies widen whichever of those its
+ * pack states by param (docs/PACK_REVCONFIG.md). [0] is mask 8, [1] mask 15. */
+const struct RSCache_Rev RSCACHE_REV_OSRS243_PARAM[2] = {
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_param", RSCACHE_OBJ_SLOTS_OSRS243_PARAM,
+                                   RSCACHE_NPC_SLOTS_OSRS243_PARAM, RSCACHE_LOC_SLOTS_OSRS243_PARAM),
+    RSCACHE_REV_OSRS243_WIDE_ENTRY("osrs243_loc_npc_obj_param", RSCACHE_OBJ_SLOTS_OSRS243_WIDE_PARAM,
+                                   RSCACHE_NPC_SLOTS_OSRS243_WIDE_PARAM,
+                                   RSCACHE_LOC_SLOTS_OSRS243_WIDE_PARAM),
+};
 // clang-format on

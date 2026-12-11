@@ -36,6 +36,8 @@ extern const struct RSCache_OpForm loc_osrs_v2;
 extern const struct RSCache_OpForm loc_osrs_v3;
 extern const struct RSCache_OpForm loc_osrs_v4;
 extern const struct RSCache_OpForm loc_osrs_wide_v1;
+extern const struct RSCache_OpForm loc_osrs_wide_param_v1;
+extern const struct RSCache_OpForm loc_osrs_param_v1;
 extern const struct RSCache_OpForm loc_rs2_v1;
 extern const struct RSCache_OpForm loc_rs2_v2;
 extern const struct RSCache_OpForm loc_rs2_v3;

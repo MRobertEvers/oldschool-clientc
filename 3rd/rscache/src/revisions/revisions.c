@@ -92,6 +92,14 @@ RSCache_ProfileByName(
             return true;
         }
     }
+    for( int i = 0; i < 2; i++ )
+    {
+        if( strcmp(RSCACHE_REV_OSRS243_PARAM[i].name, name) == 0 )
+        {
+            *out = RSCache_ProfileFromRev(&RSCACHE_REV_OSRS243_PARAM[i]);
+            return true;
+        }
+    }
     return false;
 }
 
@@ -125,6 +133,7 @@ static const struct
     { "loc", RSCACHE_WIDE_LOC },
     { "npc", RSCACHE_WIDE_NPC },
     { "obj", RSCACHE_WIDE_OBJ },
+    { "param", RSCACHE_WIDE_PARAM },
 };
 
 #define WIDE_TYPE_COUNT ((int)(sizeof(k_wide_types) / sizeof(k_wide_types[0])))
@@ -139,6 +148,10 @@ wide_table_mask(const struct RSCache_Rev* rev)
         if( rev == &RSCACHE_REV_OSRS243_WIDE[m] )
             return m;
     }
+    if( rev == &RSCACHE_REV_OSRS243_PARAM[0] )
+        return (int)RSCACHE_WIDE_PARAM;
+    if( rev == &RSCACHE_REV_OSRS243_PARAM[1] )
+        return (int)(RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM);
     return -1;
 }
 
@@ -232,7 +245,7 @@ RSCache_RevDerived(
     uint32_t mask)
 {
     assert(rev);
-    if( mask & ~RSCACHE_WIDE_ALL )
+    if( mask & ~(RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM) )
         return NULL;
     /* A derived revision derives from its base. */
     if( wide_table_mask(rev) >= 0 )
@@ -242,7 +255,14 @@ RSCache_RevDerived(
     /* Only the latest revision has wide forms: ours sit beside its layout. */
     if( rev != &RSCACHE_REV_OSRS243 )
         return NULL;
-    return &RSCACHE_REV_OSRS243_WIDE[mask];
+    if( !(mask & RSCACHE_WIDE_PARAM) )
+        return &RSCACHE_REV_OSRS243_WIDE[mask];
+    /* With param: only the sets a client can take have a table. */
+    if( mask == RSCACHE_WIDE_PARAM )
+        return &RSCACHE_REV_OSRS243_PARAM[0];
+    if( mask == (RSCACHE_WIDE_ALL | RSCACHE_WIDE_PARAM) )
+        return &RSCACHE_REV_OSRS243_PARAM[1];
+    return NULL;
 }
 
 bool

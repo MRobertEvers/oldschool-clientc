@@ -164,6 +164,8 @@ RSCache_ProfileZero(void);
  *   loc  loc_osrs_wide_v1: the multiloc's loc ids (97/98)
  *   npc  npc_osrs_wide_v1: the multinpc's npc ids (106/118)
  *   obj  obj_osrs_wide_v1: cert, bought and placeholder links, count variants
+ *   param  *_osrs_param_v1 / *_osrs_wide_param_v1: opcode 249's key, 4 bytes
+ *          (rsbuffer.h, enum RSCache_ParamKey); the width is the form's
  *
  * Map loc files need no wide form: their loc ids are extended-smart deltas,
  * unbounded on every revision.
@@ -171,7 +173,12 @@ RSCache_ProfileZero(void);
 #define RSCACHE_WIDE_LOC 1u
 #define RSCACHE_WIDE_NPC 2u
 #define RSCACHE_WIDE_OBJ 4u
-/** Every type with a wide form; what `all` means. */
+/** 4-byte param keys (opcode 249) in every type that carries params
+ *  (obj/npc/loc_osrs_param_v1, *_wide_param_v1). Not in `all`: what the
+ *  server's bodies take for every record, and a client only by naming it.
+ *  Tables exist for `param` and `loc npc obj param` (RSCache_RevDerived). */
+#define RSCACHE_WIDE_PARAM 8u
+/** Every id type with a wide form; what `all` means. */
 #define RSCACHE_WIDE_ALL (RSCACHE_WIDE_LOC | RSCACHE_WIDE_NPC | RSCACHE_WIDE_OBJ)
 
 /** The bit of a type name ("loc", "npc", "obj"), or 0 for a type with no
