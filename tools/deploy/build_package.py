@@ -24,7 +24,9 @@ servers (docs/WEB_SERVERS.md) with nothing else installed:
                                 game world boots from, and cache.<world> is
                                 then the client cache `torirspack build` wrote
                                 with it, one stamped pair (server_cache_dir()
-                                and docs/PACK_REVCONFIG.md)
+                                and docs/PACK_REVCONFIG.md); the server reads
+                                its rules from the server revconfig beside the
+                                staged pack revconfig (server_revconfig_staged())
     content/osrs-content/    the slice of the content tree the server opens
     manifests/                  the boot manifest, rewritten for this layout
     revconfig/, script/         what the page fetches through /boot/
@@ -228,6 +230,14 @@ def stage_world_content(stage: Path) -> None:
 
 def revconfig_path() -> Path:
     return CONTENT / "pack" / WORLD / f"pack_revconfig_{WORLD}.ini"
+
+
+def server_revconfig_staged() -> str:
+    """The server revconfig pack_revconfig_init.py writes beside the pack
+    revconfig, as the staged server opens it (relative to the package root,
+    inside the staged content): its pack_revconfig is relative to it, so it
+    names the staged pack revconfig."""
+    return f"content/osrs-content/pack/{WORLD}/server_revconfig_{WORLD}.ini"
 
 
 def generate_revconfig() -> Path:
@@ -1186,7 +1196,12 @@ def write_daemon_config(stage: Path, game_port: int, web_port: int, gate_url: st
         server_cache_env = ("; The world boots from the pair one `torirspack build` wrote "
                             "(--server-cache): this\n"
                             "; server cache and the client cache above, stamped together.\n"
-                            f"TORIRSSERVER_SERVER_CACHE = {server_cache_dir()}\n")
+                            f"TORIRSSERVER_SERVER_CACHE = {server_cache_dir()}\n"
+                            "; The world's rules for the revision (docs/PACK_REVCONFIG.md, "
+                            "phase 7): the pack\n"
+                            "; revconfig the server cache must be built from, the wire, "
+                            "[logout], [login].\n"
+                            f"TORIRSSERVER_SERVER_REVCONFIG = {server_revconfig_staged()}\n")
     if deploy_cmd:
         # The website's Deploy page and /api/deploy (src/websiteserver/website_deploy.h).
         gate_env += f"TORIRS_DEPLOY_CMD = {deploy_cmd}\n"
@@ -1413,6 +1428,9 @@ def main() -> int:
         stage_world_content(stage)
     else:
         stage_content(stage)
+    if args.server_cache and not (stage / server_revconfig_staged()).is_file():
+        die(f"--server-cache: the stage has no {server_revconfig_staged()} "
+            "(tools/pack_revconfig_init.py writes it beside the pack revconfig)")
     stage_admin_art(stage, args.jobs)
     stage_site_art(stage)
     write_manifest(stage, args.game_port, args.ws_host, args.auth)
