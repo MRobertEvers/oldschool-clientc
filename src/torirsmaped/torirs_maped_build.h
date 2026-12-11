@@ -235,9 +235,8 @@ enum
  *   <live_dir>/play            the play client's manifest, cache and prefs
  *   <live_dir>/logs            server.log, js5.log, io.log, play.log
  *
- * The id allocation `torirsserver-packs` runs first still appends to the
- * content tree's pack/<ns>.alloc ledgers: that is what allocation is. A lane
- * whose content tree is read-only cannot build packs.
+ * The packs read the content tree's name tables (pack/<ns>.names) and
+ * number them as they build: nothing writes an id back into the tree.
  */
 struct ToriRSMapEdLane
 {

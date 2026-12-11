@@ -2,8 +2,9 @@
 
 #include "editor_cfg.h"
 
-#include "content/content_register.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
+#include "torirsserver/torirs_server.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -81,16 +82,15 @@ names_grow(struct Editor_AllocNames* map)
     *map = next;
 }
 
-/** Bind `name` (length bytes). `replace`: a dict assignment; else
- *  setdefault. `spelling` (may be NULL) is kept beside a new binding.
- *  Returns 1 when the binding changed. */
+/** Bind `name` (length bytes) unless it is bound (the first binding wins).
+ *  `spelling` (may be NULL) is kept beside a new binding. Returns 1 when the
+ *  name was new. */
 static int
 names_put_spelled(
     struct Editor_AllocNames* map,
     const char* name,
     size_t length,
-    int id,
-    int replace,
+    int64_t id,
     const char* spelling,
     size_t spelling_length)
 {
@@ -100,12 +100,7 @@ names_put_spelled(
         names_grow(map);
     slot = names_slot(map, name, length);
     if( map->names[slot] )
-    {
-        if( !replace || map->ids[slot] == id )
-            return 0;
-        map->ids[slot] = id;
-        return 1;
-    }
+        return 0;
     map->names[slot] = ToriMem_Alloc(ToriMem_Editor(), length + 1);
     assert(map->names[slot]);
     memcpy(map->names[slot], name, length);
@@ -127,10 +122,9 @@ names_put(
     struct Editor_AllocNames* map,
     const char* name,
     size_t length,
-    int id,
-    int replace)
+    int64_t id)
 {
-    return names_put_spelled(map, name, length, id, replace, NULL, 0);
+    return names_put_spelled(map, name, length, id, NULL, 0);
 }
 
 /** 1 when `name` is bound: its id, and its spelling (the stored spelling
@@ -140,7 +134,7 @@ names_get(
     const struct Editor_AllocNames* map,
     const char* name,
     size_t length,
-    int* out_id,
+    int64_t* out_id,
     const char** out_spelling)
 {
     int slot;
@@ -169,80 +163,10 @@ names_free(struct Editor_AllocNames* map)
     memset(map, 0, sizeof(*map));
 }
 
-/* ---- id set ----------------------------------------------------------------- */
-
-static int
-ids_slot(
-    const struct Editor_AllocIds* set,
-    int id)
-{
-    uint32_t mask = (uint32_t)set->capacity - 1;
-    uint32_t at = ((uint32_t)id * 2654435761u) & mask;
-
-    while( set->used[at] && set->slots[at] != id )
-        at = (at + 1) & mask;
-    return (int)at;
-}
-
-static void ids_add(struct Editor_AllocIds* set, int id);
-
-static void
-ids_grow(struct Editor_AllocIds* set)
-{
-    struct Editor_AllocIds old = *set;
-
-    set->capacity = old.capacity ? old.capacity * 2 : 1024;
-    set->count = 0;
-    set->slots = ToriMem_Calloc(ToriMem_Editor(), (size_t)set->capacity, sizeof(*set->slots));
-    set->used = ToriMem_Calloc(ToriMem_Editor(), (size_t)set->capacity, 1);
-    assert(set->slots);
-    assert(set->used);
-    for( int i = 0; i < old.capacity; i++ )
-    {
-        if( old.used[i] )
-            ids_add(set, old.slots[i]);
-    }
-    ToriMem_Free(ToriMem_Editor(), old.slots);
-    ToriMem_Free(ToriMem_Editor(), old.used);
-}
-
-static void
-ids_add(
-    struct Editor_AllocIds* set,
-    int id)
-{
-    int slot;
-
-    if( (set->count + 1) * 10 >= set->capacity * 7 )
-        ids_grow(set);
-    slot = ids_slot(set, id);
-    if( set->used[slot] )
-        return;
-    set->used[slot] = 1;
-    set->slots[slot] = id;
-    set->count++;
-}
-
-static int
-ids_has(
-    const struct Editor_AllocIds* set,
-    int id)
-{
-    return set->capacity > 0 && set->used[ids_slot(set, id)];
-}
-
-static void
-ids_free(struct Editor_AllocIds* set)
-{
-    ToriMem_Free(ToriMem_Editor(), set->slots);
-    ToriMem_Free(ToriMem_Editor(), set->used);
-    memset(set, 0, sizeof(*set));
-}
-
 /* ---- state -------------------------------------------------------------------- */
 
 /** A var's kind as its name spells it (docs/PACK_REVCONFIG.md, "Names, not
- *  ids, on disk"); ours add `torirs_` after it. ss_allocate.py's VAR_PREFIX. */
+ *  ids, on disk"); ours add `torirs_` after it. */
 static const char*
 var_prefix(const char* ns)
 {
@@ -257,7 +181,7 @@ var_prefix(const char* ns)
 
 #define VAR_OURS "torirs_"
 
-/** ss_allocate.py's NON_CONFIG_NAMESPACES: their member index is a pack. */
+/** The namespaces whose member index is a pack, not a compack. */
 static int
 non_config(const char* ns)
 {
@@ -265,27 +189,33 @@ non_config(const char* ns)
            || strcmp(ns, "stat") == 0 || strcmp(ns, "category") == 0;
 }
 
-void
-Editor_AllocNsInit(
+static void
+state_init(
     struct Editor_AllocNs* state,
-    const char* ns,
-    int floor,
-    int ids_server)
+    const char* ns)
 {
-    assert(state);
-    assert(ns);
     assert(strlen(ns) < sizeof(state->ns));
 
     memset(state, 0, sizeof(*state));
     snprintf(state->ns, sizeof(state->ns), "%s", ns);
     snprintf(state->prefix, sizeof(state->prefix), "%s", var_prefix(ns));
-    state->floor = floor;
-    state->ids_server = ids_server;
     state->not_allocatable = strcmp(ns, "component") == 0;
-    state->ceiling = strcmp(ns, "varp") == 0 ? EDITOR_ALLOC_VARP_CEILING : 0;
-    state->highest_other = -1;
-    state->highest_ledger = -1;
-    state->cursor = -1;
+    state->ceiling = strcmp(ns, "varp") == 0 ? (int64_t)TORIRSSERVER_VARP_COUNT : 0;
+    state->index_high = -1;
+    state->high_water = -1;
+}
+
+/** Drop what the rule computed (the tables' names and the counts). */
+static void
+numbering_free(struct Editor_AllocNs* state)
+{
+    names_free(&state->tables);
+    names_free(&state->bare);
+    state->valid = 0;
+    state->error[0] = '\0';
+    state->high_water = -1;
+    state->server_base = 0;
+    state->root_unpinned = 0;
 }
 
 void
@@ -293,27 +223,28 @@ Editor_AllocNsFree(struct Editor_AllocNs* state)
 {
     if( !state )
         return;
-    names_free(&state->ledger);
-    names_free(&state->other);
-    names_free(&state->bare);
-    ids_free(&state->held);
+    numbering_free(state);
+    names_free(&state->members);
+    for( int i = 0; i < state->table_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), state->table_text[i]);
+    ToriMem_Free(ToriMem_Editor(), state->table_text);
+    ToriMem_Free(ToriMem_Editor(), state->table_length);
+    for( int i = 0; i < state->lane_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), state->lanes[i]);
+    ToriMem_Free(ToriMem_Editor(), state->lanes);
     memset(state, 0, sizeof(*state));
 }
 
-/** `<prefix>[torirs_]<rest>`, a var's full name: the offset of rest, or 0.
- *  A name carries no id; `*out_id` is always -1. */
+/** `<prefix>[torirs_]<rest>`, a var's full name: the offset of rest, or 0. */
 static size_t
 prefixed_rest(
     const struct Editor_AllocNs* state,
     const char* name,
-    size_t length,
-    int* out_id)
+    size_t length)
 {
     size_t prefix_length = strlen(state->prefix);
     size_t at;
 
-    if( out_id )
-        *out_id = -1;
     if( prefix_length == 0 || length <= prefix_length
         || memcmp(name, state->prefix, prefix_length) != 0 )
         return 0;
@@ -328,271 +259,128 @@ note_bare(
     struct Editor_AllocNs* state,
     const char* name,
     size_t length,
-    int id)
+    int64_t id)
 {
-    size_t rest = prefixed_rest(state, name, length, NULL);
+    size_t rest = prefixed_rest(state, name, length);
 
     if( rest )
-        names_put_spelled(&state->bare, name + rest, length - rest, id, 0, name, length);
+        names_put_spelled(&state->bare, name + rest, length - rest, id, name, length);
 }
 
-/** Rebuild the held set: every id the ledger's (final) bindings and the
- *  other layers' (first) bindings hold — ss_allocate.py's `held`. */
-static void
-rebuild_held(struct Editor_AllocNs* state)
-{
-    ids_free(&state->held);
-    for( int i = 0; i < state->ledger.capacity; i++ )
-    {
-        if( state->ledger.names[i] )
-            ids_add(&state->held, state->ledger.ids[i]);
-    }
-    for( int i = 0; i < state->other.capacity; i++ )
-    {
-        if( state->other.names[i] )
-            ids_add(&state->held, state->other.ids[i]);
-    }
-}
+/* ---- reading tables --------------------------------------------------------- */
 
+/**
+ * One table line, read exactly as rscache_nameids.c reads it: leading spaces
+ * and tabs and trailing whitespace go; `//`, `#` and `;` start a comment
+ * line; the first space or tab ends the line; then `id=name` (all digits
+ * before the first '=', something after it) or `name`. Returns 0 for a blank
+ * or comment line, 1 pinned (`*out_id`), 2 unpinned, -1 malformed;
+ * [*out_name, *out_name + *out_length) is the name.
+ */
 static int
-ledger_highest(const struct Editor_AllocNs* state)
-{
-    int highest = -1;
-
-    for( int i = 0; i < state->ledger.capacity; i++ )
-    {
-        if( state->ledger.names[i] && state->ledger.ids[i] > highest )
-            highest = state->ledger.ids[i];
-    }
-    return highest;
-}
-
-/* ---- reading layers --------------------------------------------------------- */
-
-static int
-is_space(char c)
-{
-    return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f';
-}
-
-/** Trim [*start, *end) of whitespace. */
-static void
-trim(
-    const char* text,
-    size_t* start,
-    size_t* end)
-{
-    while( *start < *end && is_space(text[*start]) )
-        (*start)++;
-    while( *end > *start && is_space(text[*end - 1]) )
-        (*end)--;
-}
-
-/** `ident.strip().lstrip('-').isdigit()` then int(): 1 and the value. */
-static int
-parse_ident(
+parse_line(
     const char* text,
     size_t start,
     size_t end,
-    int* out)
+    int64_t* out_id,
+    const char** out_name,
+    size_t* out_length)
 {
-    long value = 0;
-    int negative = 0;
+    const char* equals;
+    size_t cut;
 
-    trim(text, &start, &end);
-    while( start < end && text[start] == '-' )
-    {
-        negative = 1;
+    while( start < end && (text[start] == ' ' || text[start] == '\t') )
         start++;
-    }
-    if( start == end )
+    while( end > start
+           && (text[end - 1] == '\n' || text[end - 1] == '\r' || text[end - 1] == ' ' || text[end - 1] == '\t') )
+        end--;
+    if( start == end || (end - start >= 2 && text[start] == '/' && text[start + 1] == '/') || text[start] == '#'
+        || text[start] == ';' )
         return 0;
-    for( size_t i = start; i < end; i++ )
+    for( cut = start; cut < end; cut++ )
     {
-        if( !isdigit((unsigned char)text[i]) )
-            return 0;
-        if( value < 1000000000L )
-            value = value * 10 + (text[i] - '0');
-    }
-    *out = negative ? -(int)value : (int)value;
-    return 1;
-}
-
-/** The script's name cleanup (drop a trailing "// note" and the space
- *  before it, then strip): cut at the first "//", trim. */
-static void
-clean_name(
-    const char* text,
-    size_t* start,
-    size_t* end)
-{
-    for( size_t i = *start; i + 1 < *end; i++ )
-    {
-        if( text[i] == '/' && text[i + 1] == '/' )
+        if( text[cut] == ' ' || text[cut] == '\t' )
         {
-            *end = i;
+            end = cut;
             break;
         }
     }
-    trim(text, start, end);
+    equals = memchr(text + start, '=', end - start);
+    if( !equals )
+    {
+        *out_name = text + start;
+        *out_length = end - start;
+        return 2;
+    }
+    if( equals == text + start || equals + 1 == text + end )
+        return -1;
+    {
+        int64_t id = 0;
+
+        for( const char* d = text + start; d < equals; d++ )
+        {
+            if( *d < '0' || *d > '9' )
+                return -1;
+            if( id < INT64_MAX / 10 - 10 )
+                id = id * 10 + (*d - '0');
+        }
+        *out_id = id;
+    }
+    *out_name = equals + 1;
+    *out_length = (size_t)(text + end - (equals + 1));
+    return 1;
 }
 
-/** Calls `line(state, text, start, end)` for every line (no newline). */
-static void
+/** Calls `line(state, user, text, start, end, number)` for every line (no
+ *  newline), `number` 1-based; stops at the first 0. Returns 0 then. */
+static int
 each_line(
     struct Editor_AllocNs* state,
+    void* user,
     const char* text,
     size_t length,
-    void (*line)(struct Editor_AllocNs*, const char*, size_t, size_t))
+    int (*line)(struct Editor_AllocNs*, void*, const char*, size_t, size_t, int))
 {
     size_t at = 0;
+    int number = 0;
 
     while( at < length )
     {
         const char* newline = memchr(text + at, '\n', length - at);
         size_t stop = newline ? (size_t)(newline - text) : length;
 
-        line(state, text, at, stop);
+        number++;
+        if( !line(state, user, text, at, stop, number) )
+            return 0;
         at = newline ? stop + 1 : length;
     }
+    return 1;
 }
 
-static void
+/** A member index line: its name is bound and, for a compack (`user`
+ *  non-NULL: the loader's high-water reads compacks only), its id raises the
+ *  mark. */
+static int
 member_line(
     struct Editor_AllocNs* state,
+    void* user,
     const char* text,
     size_t start,
-    size_t end)
+    size_t end,
+    int number)
 {
-    const char* equals;
-    size_t name_start;
-    size_t name_end;
-    int id;
+    int64_t id = -1;
+    const char* name;
+    size_t length;
 
-    trim(text, &start, &end);
-    if( start == end || (end - start >= 2 && text[start] == '/' && text[start + 1] == '/') )
-        return;
-    equals = memchr(text + start, '=', end - start);
-    if( !equals )
-        return;
-    if( !parse_ident(text, start, (size_t)(equals - text), &id) )
-        return;
-    name_start = (size_t)(equals - text) + 1;
-    name_end = end;
-    clean_name(text, &name_start, &name_end);
-    if( names_put(&state->other, text + name_start, name_end - name_start, id, 0) )
-        note_bare(state, text + name_start, name_end - name_start, id);
-    if( id > state->highest_other )
-        state->highest_other = id;
-}
-
-static int
-is_marker(
-    const char* text,
-    size_t start,
-    size_t end)
-{
-    static const char marker[] = EDITOR_ALLOC_MARKER;
-
-    trim(text, &start, &end);
-    return end - start == sizeof(marker) - 1 && memcmp(text + start, marker, end - start) == 0;
-}
-
-static void
-ledger_line(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t start,
-    size_t end)
-{
-    const char* equals;
-    size_t name_start;
-    size_t name_end;
-    int id;
-
-    if( is_marker(text, start, end) )
-        return;
-    equals = memchr(text + start, '=', end - start);
-    if( !equals || !parse_ident(text, start, (size_t)(equals - text), &id) )
-        return;
-    name_start = (size_t)(equals - text) + 1;
-    name_end = end;
-    clean_name(text, &name_start, &name_end);
-    if( names_put(&state->ledger, text + name_start, name_end - name_start, id, 1) )
-        note_bare(state, text + name_start, name_end - name_start, id);
-}
-
-static void
-config_line(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t start,
-    size_t end)
-{
-    size_t ns_length = strlen(state->ns);
-    size_t at = start;
-    long id = 0;
-    size_t digits = 0;
-
-    while( at < end && is_space(text[at]) )
-        at++;
-    if( at >= end || text[at] != '[' )
-        return;
-    at++;
-    if( end - at < ns_length + 1 || memcmp(text + at, state->ns, ns_length) != 0
-        || text[at + ns_length] != '_' )
-        return;
-    at += ns_length + 1;
-    while( at < end && isdigit((unsigned char)text[at]) )
-    {
-        if( id < 1000000000L )
-            id = id * 10 + (text[at] - '0');
-        at++;
-        digits++;
-    }
-    if( digits == 0 || at >= end || text[at] != ']' )
-        return;
-    for( at++; at < end; at++ )
-    {
-        if( !is_space(text[at]) )
-            return;
-    }
-    if( (int)id > state->highest_other )
-        state->highest_other = (int)id;
-}
-
-void
-Editor_AllocNsAddMembers(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length)
-{
-    assert(state);
-    assert(text || length == 0);
-    each_line(state, text, length, member_line);
-}
-
-void
-Editor_AllocNsAddLedger(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length)
-{
-    assert(state);
-    assert(text || length == 0);
-    each_line(state, text, length, ledger_line);
-    state->highest_ledger = ledger_highest(state);
-}
-
-void
-Editor_AllocNsAddConfig(
-    struct Editor_AllocNs* state,
-    const char* text,
-    size_t length)
-{
-    assert(state);
-    assert(text || length == 0);
-    each_line(state, text, length, config_line);
+    (void)number;
+    if( parse_line(text, start, end, &id, &name, &length) != 1 )
+        return 1;
+    if( user && id > state->index_high )
+        state->index_high = id;
+    if( names_put(&state->members, name, length, id) )
+        note_bare(state, name, length, id);
+    return 1;
 }
 
 /* ---- the tree ------------------------------------------------------------------ */
@@ -629,115 +417,97 @@ read_file(
     return data;
 }
 
+/** Feed a member index from `text` when it is given (an open document's
+ *  current text; text NULL = absent), else from the file at `path`.
+ *  `counts`: its ids raise the mark (a compack). */
 static void
-feed_file(
+feed_members(
     struct Editor_AllocNs* state,
     const char* path,
-    void (*feed)(struct Editor_AllocNs*, const char*, size_t))
+    const struct Editor_AllocText* text,
+    int counts)
 {
+    void* user = counts ? state : NULL;
     size_t length;
-    char* text = read_file(path, &length);
+    char* data;
 
-    if( !text )
-        return; /* an absent layer is an empty one */
-    feed(state, text, length);
-    ToriMem_Free(ToriMem_Editor(), text);
+    /* null-sentinel: no text: read the file */
+    if( text )
+    {
+        if( text->text && text->length > 0 )
+            each_line(state, user, text->text, text->length, member_line);
+        return;
+    }
+    data = read_file(path, &length);
+    if( !data )
+        return; /* an absent index is an empty one */
+    each_line(state, user, data, length, member_line);
+    ToriMem_Free(ToriMem_Editor(), data);
 }
 
+/** A tree's member indexes for `ns`: the compack, whose ids are the mark,
+ *  and for a non-config namespace its pack/<ns>.pack, whose names are
+ *  bound but whose ids the loader does not count. `index_text` stands for
+ *  the namespace's own index (Editor_AllocDocKey "index"). */
 static void
-member_index_path(
-    char* out,
-    size_t out_size,
-    const char* tree,
-    const char* ns)
-{
-    if( non_config(ns) )
-        snprintf(out, out_size, "%s/pack/%s.pack", tree, ns);
-    else
-        snprintf(out, out_size, "%s/configs/all.%s.compack", tree, ns);
-}
-
-/** content.ini's `key` for `[namespace:<ns>]`, ss_allocate.py's reading:
- *  `[;#]` starts a comment, lines are stripped. `first`: the first match
- *  (declared_base returns at it), else the last (id_authority's dict). */
-static int
-content_ini_value(
+feed_tree_members(
+    struct Editor_AllocNs* state,
     const char* tree,
     const char* ns,
-    const char* key,
-    int first,
-    char* out,
-    size_t out_size)
+    const struct Editor_AllocText* index_text)
 {
-    char path[4096];
-    size_t length;
-    char* text;
-    size_t at = 0;
-    int in_section = 0;
-    int found = 0;
+    char path[4600];
 
-    snprintf(path, sizeof(path), "%s/content.ini", tree);
-    text = read_file(path, &length);
-    if( !text )
-        return 0;
-    while( at < length )
+    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", tree, ns);
+    if( non_config(ns) )
     {
-        const char* newline = memchr(text + at, '\n', length - at);
-        size_t stop = newline ? (size_t)(newline - text) : length;
-        size_t start = at;
-        size_t end = stop;
-        const char* equals;
+        feed_members(state, path, NULL, 1);
+        snprintf(path, sizeof(path), "%s/pack/%s.pack", tree, ns);
+        feed_members(state, path, index_text, 0);
+    }
+    else
+        feed_members(state, path, index_text, 1);
+}
 
-        at = newline ? stop + 1 : length;
-        for( size_t i = start; i < end; i++ )
-        {
-            if( text[i] == ';' || text[i] == '#' )
-            {
-                end = i;
-                break;
-            }
-        }
-        trim(text, &start, &end);
-        /* Only `[namespace:<name>]` changes the section, as the script's
-         * regex: any other bracketed line is just a line without '='. */
-        if( end - start > 12 && memcmp(text + start, "[namespace:", 11) == 0 && text[end - 1] == ']' )
-        {
-            int word = 1;
+/** Append a table: `text` (copied) when given, else the file at `path`. */
+static void
+add_table(
+    struct Editor_AllocNs* state,
+    const char* path,
+    const struct Editor_AllocText* text)
+{
+    char* data = NULL;
+    size_t length = 0;
 
-            for( size_t i = start + 11; i < end - 1; i++ )
-                word &= isalnum((unsigned char)text[i]) || text[i] == '_';
-            if( word )
-            {
-                in_section = end - 1 - (start + 11) == strlen(ns)
-                             && memcmp(text + start + 11, ns, strlen(ns)) == 0;
-                continue;
-            }
-        }
-        if( !in_section )
-            continue;
-        equals = memchr(text + start, '=', end - start);
-        if( !equals )
-            continue;
+    /* null-sentinel: no text: read the file */
+    if( text )
+    {
+        length = text->text ? text->length : 0;
+        data = ToriMem_Alloc(ToriMem_Editor(), length + 1);
+        assert(data);
+        if( length > 0 )
+            memcpy(data, text->text, length);
+        data[length] = '\0';
+    }
+    else
+    {
+        data = read_file(path, &length);
+        if( !data )
         {
-            size_t key_start = start;
-            size_t key_end = (size_t)(equals - text);
-            size_t value_start = key_end + 1;
-            size_t value_end = end;
-
-            trim(text, &key_start, &key_end);
-            trim(text, &value_start, &value_end);
-            if( key_end - key_start == strlen(key)
-                && memcmp(text + key_start, key, key_end - key_start) == 0 )
-            {
-                snprintf(out, out_size, "%.*s", (int)(value_end - value_start), text + value_start);
-                found = 1;
-                if( first )
-                    break;
-            }
+            data = ToriMem_Alloc(ToriMem_Editor(), 1);
+            assert(data);
+            data[0] = '\0';
         }
     }
-    ToriMem_Free(ToriMem_Editor(), text);
-    return found;
+    state->table_text = ToriMem_Realloc(
+        ToriMem_Editor(), state->table_text, sizeof(*state->table_text) * (size_t)(state->table_count + 1));
+    state->table_length = ToriMem_Realloc(
+        ToriMem_Editor(), state->table_length, sizeof(*state->table_length) * (size_t)(state->table_count + 1));
+    assert(state->table_text);
+    assert(state->table_length);
+    state->table_text[state->table_count] = data;
+    state->table_length[state->table_count] = length;
+    state->table_count++;
 }
 
 static int
@@ -746,6 +516,195 @@ compare_strings(
     const void* b)
 {
     return strcmp(*(char* const*)a, *(char* const*)b);
+}
+
+/** Every directory under `<content_dir>/ported`, sorted: the loader's lanes. */
+static void
+list_lanes(
+    struct Editor_AllocNs* state,
+    const char* content_dir)
+{
+    char path[4096];
+    DIR* dir;
+    struct dirent* entry;
+    int capacity = 0;
+    struct stat st;
+
+    snprintf(path, sizeof(path), "%s/ported", content_dir);
+    dir = opendir(path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char lane_path[4400];
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(lane_path, sizeof(lane_path), "%s/%s", path, entry->d_name);
+        if( stat(lane_path, &st) != 0 || !S_ISDIR(st.st_mode) )
+            continue;
+        if( state->lane_count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 16;
+            state->lanes = ToriMem_Realloc(ToriMem_Editor(), state->lanes, sizeof(*state->lanes) * (size_t)capacity);
+            assert(state->lanes);
+        }
+        state->lanes[state->lane_count] = ToriMem_Strdup(ToriMem_Editor(), entry->d_name);
+        assert(state->lanes[state->lane_count]);
+        state->lane_count++;
+    }
+    closedir(dir);
+    /* Not with no lanes: qsort's base is declared nonnull (editor_vars.c's
+     * lanes, the same crash at -O3). */
+    if( state->lane_count > 1 )
+        qsort(state->lanes, (size_t)state->lane_count, sizeof(*state->lanes), compare_strings);
+}
+
+/* ---- the rule ------------------------------------------------------------------- */
+
+/** Where table `t` lives, for an error. */
+static void
+table_where(
+    const struct Editor_AllocNs* state,
+    int t,
+    char* out,
+    size_t out_size)
+{
+    if( t == 0 )
+        snprintf(out, out_size, "pack/%s.names", state->ns);
+    else
+        snprintf(out, out_size, "ported/%s/pack/%s.names", state->lanes[t - 1], state->ns);
+}
+
+/** What one name of the tables is while numbering. */
+struct number_name
+{
+    int64_t pin;
+    int table;
+};
+
+struct number_pass
+{
+    int table;
+    /** name -> index into `found` (its id field). */
+    struct Editor_AllocNames index;
+    struct number_name* found;
+    int count;
+    int capacity;
+};
+
+static int
+number_line(
+    struct Editor_AllocNs* state,
+    void* user,
+    const char* text,
+    size_t start,
+    size_t end,
+    int number)
+{
+    struct number_pass* pass = user;
+    int64_t id = -1;
+    int64_t at;
+    const char* name;
+    const char* spelling;
+    size_t length;
+    int kind = parse_line(text, start, end, &id, &name, &length);
+
+    if( kind == 0 )
+        return 1;
+    if( kind < 0 )
+    {
+        char where[300];
+
+        table_where(state, pass->table, where, sizeof(where));
+        snprintf(state->error, sizeof(state->error), "%s:%d: a name table line is `id=name` or `name`", where,
+            number);
+        return 0;
+    }
+    if( !names_get(&pass->index, name, length, &at, &spelling) )
+    {
+        if( pass->count == pass->capacity )
+        {
+            pass->capacity = pass->capacity ? pass->capacity * 2 : 256;
+            pass->found =
+                ToriMem_Realloc(ToriMem_Editor(), pass->found, sizeof(*pass->found) * (size_t)pass->capacity);
+            assert(pass->found);
+        }
+        at = pass->count++;
+        pass->found[at].pin = -1;
+        pass->found[at].table = pass->table;
+        names_put(&pass->index, name, length, at);
+    }
+    if( kind == 1 )
+    {
+        /* A name pinned in any table has that id in every table; two pins of
+         * one name must agree. */
+        if( pass->found[at].pin >= 0 && pass->found[at].pin != id )
+        {
+            snprintf(state->error, sizeof(state->error), "%s: `%.*s` is pinned at %lld and at %lld (line %d)",
+                state->ns, (int)length, name, (long long)pass->found[at].pin, (long long)id, number);
+            return 0;
+        }
+        pass->found[at].pin = id;
+        if( id > state->high_water )
+            state->high_water = id;
+    }
+    return 1;
+}
+
+/** Number the tables by the loader's rule (rscache_nameids.h): fills
+ *  `tables`, `bare`, the mark, the base and root_unpinned. 0 when a table
+ *  is malformed (`error`). */
+static int
+renumber(struct Editor_AllocNs* state)
+{
+    struct number_pass pass;
+    int64_t next;
+    int ok = 1;
+
+    numbering_free(state);
+    memset(&pass, 0, sizeof(pass));
+    state->high_water = state->index_high;
+    for( int t = 0; ok && t < state->table_count; t++ )
+    {
+        pass.table = t;
+        ok = each_line(state, &pass, state->table_text[t], state->table_length[t], number_line);
+    }
+    if( ok )
+    {
+        state->server_base = (int64_t)RSCache_ServerOnlyIdBase(state->high_water);
+        next = state->server_base;
+        /* The index map's slots hold each name's position: walk the names in
+         * that order, so ids go by first appearance. */
+        {
+            const char** order = ToriMem_Calloc(ToriMem_Editor(), (size_t)(pass.count ? pass.count : 1), sizeof(*order));
+
+            assert(order);
+            for( int i = 0; i < pass.index.capacity; i++ )
+                if( pass.index.names[i] )
+                    order[pass.index.ids[i]] = pass.index.names[i];
+            for( int d = 0; d < pass.count; d++ )
+            {
+                int64_t id = pass.found[d].pin >= 0 ? pass.found[d].pin : next++;
+                size_t length = strlen(order[d]);
+
+                if( pass.found[d].pin < 0 && pass.found[d].table == 0 )
+                    state->root_unpinned++;
+                names_put(&state->tables, order[d], length, id);
+                note_bare(state, order[d], length, id);
+            }
+            ToriMem_Free(ToriMem_Editor(), order);
+        }
+        /* The member indexes' prefixed names, after the tables' (the first
+         * binding of a rest wins, the tables' first). */
+        for( int i = 0; i < state->members.capacity; i++ )
+            if( state->members.names[i] )
+                note_bare(state, state->members.names[i], strlen(state->members.names[i]), state->members.ids[i]);
+        state->valid = 1;
+    }
+    names_free(&pass.index);
+    ToriMem_Free(ToriMem_Editor(), pass.found);
+    return ok;
 }
 
 int
@@ -757,129 +716,48 @@ Editor_AllocNsLoad(
     return Editor_AllocNsLoadWith(state, content_dir, ns, NULL, NULL);
 }
 
-/** Feed one layer from `text` when it is given (an open document's current
- *  text; text NULL = absent), else from the file at `path`. */
-static void
-feed_layer(
-    struct Editor_AllocNs* state,
-    const char* path,
-    const struct Editor_AllocText* text,
-    void (*feed)(struct Editor_AllocNs*, const char*, size_t))
-{
-    /* null-sentinel: no text: feed the file */
-    if( !text )
-    {
-        feed_file(state, path, feed);
-        return;
-    }
-    if( text->text && text->length > 0 )
-        feed(state, text->text, text->length);
-}
-
 int
 Editor_AllocNsLoadWith(
     struct Editor_AllocNs* state,
     const char* content_dir,
     const char* ns,
     const struct Editor_AllocText* index_text,
-    const struct Editor_AllocText* ledger_text)
+    const struct Editor_AllocText* names_text)
 {
-    char value[64];
     char path[4096];
-    int floor = 0;
-    int ids_server = 1;
     struct stat st;
 
     assert(state);
     assert(content_dir);
     assert(ns);
 
+    state_init(state, ns);
     if( stat(content_dir, &st) != 0 || !S_ISDIR(st.st_mode) )
+    {
+        snprintf(state->error, sizeof(state->error), "%s: not a content folder", content_dir);
         return 0;
-
-    /* The floor: content.ini overlays the register's built-in table. */
-    if( content_ini_value(content_dir, ns, "base", 1, value, sizeof(value)) )
-        floor = strcmp(value, "none") == 0 ? 0 : atoi(value);
-    else
-    {
-        struct ContentRegister defaults;
-        const struct ContentNamespace* entry;
-
-        ContentRegister_Defaults(&defaults);
-        entry = ContentRegister_Find(&defaults, ns);
-        floor = entry ? entry->server_base : 0;
     }
-    if( content_ini_value(content_dir, ns, "ids", 0, value, sizeof(value)) )
-        ids_server = strcmp(value, "server") == 0;
+    list_lanes(state, content_dir);
 
-    Editor_AllocNsInit(state, ns, floor, ids_server);
-    if( content_ini_value(content_dir, ns, "ids", 0, value, sizeof(value))
-        && strcmp(value, "protocol") == 0 )
-        state->not_allocatable = 1;
-
-    /* The cache layer's member index, then every lane's, in name order. */
-    member_index_path(path, sizeof(path), content_dir, ns);
-    feed_layer(state, path, index_text, Editor_AllocNsAddMembers);
-    snprintf(path, sizeof(path), "%s/ported", content_dir);
+    /* The mark: the cache's member index and every lane's. */
+    feed_tree_members(state, content_dir, ns, index_text);
+    for( int l = 0; l < state->lane_count; l++ )
     {
-        DIR* dir = opendir(path);
-        char** lanes = NULL;
-        int count = 0;
-        int capacity = 0;
-        struct dirent* entry;
+        char lane_tree[4400];
 
-        while( dir && (entry = readdir(dir)) != NULL )
-        {
-            char lane_path[4096];
-
-            if( entry->d_name[0] == '.' )
-                continue;
-            snprintf(lane_path, sizeof(lane_path), "%s/%s", path, entry->d_name);
-            if( stat(lane_path, &st) != 0 || !S_ISDIR(st.st_mode) )
-                continue;
-            if( count == capacity )
-            {
-                capacity = capacity ? capacity * 2 : 16;
-                lanes = ToriMem_Realloc(ToriMem_Editor(), lanes, sizeof(*lanes) * (size_t)capacity);
-                assert(lanes);
-            }
-            lanes[count] = ToriMem_Strdup(ToriMem_Editor(), entry->d_name);
-            assert(lanes[count]);
-            count++;
-        }
-        if( dir )
-            closedir(dir);
-        /* Not with no lanes: lanes is NULL then, and qsort's base is declared
-         * nonnull, so the optimizer took lanes for non-NULL and dropped the
-         * NULL test in the inlined ToriMem_Free below (a tree with no ported/
-         * crashed every copy at -O3 and ran at -O0). */
-        if( count > 1 )
-            qsort(lanes, (size_t)count, sizeof(*lanes), compare_strings);
-        for( int i = 0; i < count; i++ )
-        {
-            char lane_tree[4096];
-
-            snprintf(lane_tree, sizeof(lane_tree), "%s/%s", path, lanes[i]);
-            {
-                char lane_file[4200];
-
-                member_index_path(lane_file, sizeof(lane_file), lane_tree, ns);
-                feed_file(state, lane_file, Editor_AllocNsAddMembers);
-                snprintf(lane_file, sizeof(lane_file), "%s/pack/%s.alloc", lane_tree, ns);
-                feed_file(state, lane_file, Editor_AllocNsAddMembers);
-            }
-            ToriMem_Free(ToriMem_Editor(), lanes[i]);
-        }
-        ToriMem_Free(ToriMem_Editor(), lanes);
+        snprintf(lane_tree, sizeof(lane_tree), "%s/ported/%s", content_dir, state->lanes[l]);
+        feed_tree_members(state, lane_tree, ns, NULL);
     }
 
-    /* Unnamed cache records are as real as named ones. */
-    snprintf(path, sizeof(path), "%s/configs/all.%s", content_dir, ns);
-    feed_file(state, path, Editor_AllocNsAddConfig);
-
-    snprintf(path, sizeof(path), "%s/pack/%s.alloc", content_dir, ns);
-    feed_layer(state, path, ledger_text, Editor_AllocNsAddLedger);
-    return 1;
+    /* The tables: the root's, then each lane's in name order. */
+    snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
+    add_table(state, path, names_text);
+    for( int l = 0; l < state->lane_count; l++ )
+    {
+        snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_dir, state->lanes[l], ns);
+        add_table(state, path, NULL);
+    }
+    return renumber(state);
 }
 
 /* ---- choosing ------------------------------------------------------------------- */
@@ -888,23 +766,23 @@ int
 Editor_AllocNsLookup(
     const struct Editor_AllocNs* state,
     const char* name,
-    int* out_id,
+    int64_t* out_id,
     char* out_spelling,
     size_t spelling_size)
 {
     size_t length;
     const char* spelling = NULL;
-    int id = -1;
+    int64_t id = -1;
     int found;
 
     assert(state);
     assert(name);
 
     length = strlen(name);
-    found = names_get(&state->ledger, name, length, &id, &spelling);
+    found = names_get(&state->tables, name, length, &id, &spelling);
     if( !found )
-        found = names_get(&state->other, name, length, &id, &spelling);
-    /* A bare name some layer holds prefixed is that var. */
+        found = names_get(&state->members, name, length, &id, &spelling);
+    /* A bare name some table holds prefixed is that var. */
     if( !found && state->prefix[0] )
         found = names_get(&state->bare, name, length, &id, &spelling);
     if( !found )
@@ -916,42 +794,23 @@ Editor_AllocNsLookup(
     return 1;
 }
 
-int
-Editor_AllocNsBase(const struct Editor_AllocNs* state)
-{
-    int highest;
-    int mark;
-
-    assert(state);
-
-    highest = state->highest_other > state->highest_ledger ? state->highest_other
-                                                           : state->highest_ledger;
-    mark = highest + 1;
-    return mark > state->floor ? mark : state->floor;
-}
-
-static int
-next_free(
-    struct Editor_AllocNs* state,
-    int from)
-{
-    rebuild_held(state);
-    while( ids_has(&state->held, from) )
-        from++;
-    return from;
-}
-
-int
-Editor_AllocNsNextId(struct Editor_AllocNs* state)
+int64_t
+Editor_AllocNsNextId(
+    const struct Editor_AllocNs* state,
+    enum Editor_AllocTarget target)
 {
     assert(state);
-    return next_free(state, state->cursor >= 0 ? state->cursor : Editor_AllocNsBase(state));
+    assert(state->valid);
+    if( target == EDITOR_ALLOC_CLIENT )
+        return state->high_water + 1;
+    return state->server_base + state->root_unpinned;
 }
 
 static int
 block_name_valid(const char* name)
 {
-    /* ss_allocate.py's `[block]`: [A-Za-z0-9_+.-]+. */
+    /* A `[block]` header's name: [A-Za-z0-9_+.-]+ (so never a comment, an
+     * '=' or whitespace in a table line). */
     if( !name[0] )
         return 0;
     for( const char* at = name; *at; at++ )
@@ -962,23 +821,20 @@ block_name_valid(const char* name)
     return 1;
 }
 
-/** Choose without recording. `*out_adopted` is 0: a name holds no id to adopt. */
+/** Choose without recording. */
 static enum Editor_AllocStatus
 choose(
     struct Editor_AllocNs* state,
     enum Editor_AllocTarget target,
     const char* name,
-    int* out_id,
+    int64_t* out_id,
     char* out_name,
-    size_t name_size,
-    int* out_adopted)
+    size_t name_size)
 {
-    int prefixed_id = -1;
     size_t rest;
     int written;
 
-    *out_adopted = 0;
-    if( state->not_allocatable || (target == EDITOR_ALLOC_LEDGER && !state->ids_server) )
+    if( state->not_allocatable || !state->valid )
         return EDITOR_ALLOC_REFUSED;
     if( !block_name_valid(name) )
         return EDITOR_ALLOC_BAD_NAME;
@@ -986,63 +842,57 @@ choose(
     if( Editor_AllocNsLookup(state, name, out_id, out_name, name_size) )
         return EDITOR_ALLOC_EXISTS;
 
-    rest = prefixed_rest(state, name, strlen(name), &prefixed_id);
-    if( rest )
-    {
-        /* A full name (`varp_torirs_x`): the name another layer holds under
-         * its rest is that var; otherwise it is allocated as written. */
-        if( Editor_AllocNsLookup(state, name + rest, out_id, out_name, name_size) )
-            return EDITOR_ALLOC_EXISTS;
-        *out_id = Editor_AllocNsNextId(state);
-        if( state->ceiling > 0 && *out_id >= state->ceiling )
-            return EDITOR_ALLOC_FULL;
-        if( strlen(name) + 1 > name_size || strlen(name) + 1 > EDITOR_CMD_NAME_MAX )
-            return EDITOR_ALLOC_BAD_NAME;
-        snprintf(out_name, name_size, "%s", name);
-        return EDITOR_ALLOC_OK;
-    }
-
-    *out_id = Editor_AllocNsNextId(state);
+    rest = prefixed_rest(state, name, strlen(name));
+    /* A full name (`varp_torirs_x`): the name a table holds under its rest
+     * is that var; otherwise it is taken as written. */
+    if( rest && Editor_AllocNsLookup(state, name + rest, out_id, out_name, name_size) )
+        return EDITOR_ALLOC_EXISTS;
+    *out_id = Editor_AllocNsNextId(state, target);
     if( state->ceiling > 0 && *out_id >= state->ceiling )
         return EDITOR_ALLOC_FULL;
-    if( state->prefix[0] )
-        written = snprintf(out_name, name_size, "%s" VAR_OURS "%s", state->prefix, name);
-    else
+    if( rest || !state->prefix[0] )
         written = snprintf(out_name, name_size, "%s", name);
+    else
+        written = snprintf(out_name, name_size, "%s" VAR_OURS "%s", state->prefix, name);
     if( written < 0 || (size_t)written >= name_size || written + 1 > EDITOR_CMD_NAME_MAX )
         return EDITOR_ALLOC_BAD_NAME;
     return EDITOR_ALLOC_OK;
 }
 
+/** Append `bytes` to the state's copy of the root's table and renumber. */
 static void
 record(
     struct Editor_AllocNs* state,
-    enum Editor_AllocTarget target,
-    int id,
-    const char* name,
-    int adopted)
+    const char* bytes,
+    size_t length)
 {
-    size_t length = strlen(name);
+    char* text;
 
-    /* The base is fixed before the first binding moves the mark, as the
-     * script computes it once per run; an adopted id does not move it. */
-    if( state->cursor < 0 )
-        state->cursor = Editor_AllocNsBase(state);
-    if( !adopted )
-        state->cursor = id + 1;
-    if( target == EDITOR_ALLOC_LEDGER )
-    {
-        names_put(&state->ledger, name, length, id, 1);
-        if( id > state->highest_ledger )
-            state->highest_ledger = id;
-    }
-    else
-    {
-        names_put(&state->other, name, length, id, 0);
-        if( id > state->highest_other )
-            state->highest_other = id;
-    }
-    note_bare(state, name, length, id);
+    assert(state->table_count > 0);
+    text = ToriMem_Realloc(ToriMem_Editor(), state->table_text[0], state->table_length[0] + length + 1);
+    assert(text);
+    memcpy(text + state->table_length[0], bytes, length);
+    state->table_length[0] += length;
+    text[state->table_length[0]] = '\0';
+    state->table_text[0] = text;
+    /* The tables were valid before and gained one well-formed line of a
+     * name nobody binds: they still are. */
+    if( !renumber(state) )
+        assert(0 && "a coined name broke the name table");
+}
+
+/** The bytes of the coined line against the state's root table. */
+static size_t
+coined_line(
+    const struct Editor_AllocNs* state,
+    const struct Editor_AllocText* current,
+    enum Editor_AllocTarget target,
+    int64_t id,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    return Editor_AllocNamesAppend(state->ns, current, target == EDITOR_ALLOC_CLIENT ? id : -1, name, out, out_size);
 }
 
 enum Editor_AllocStatus
@@ -1050,12 +900,11 @@ Editor_AllocNsCoin(
     struct Editor_AllocNs* state,
     enum Editor_AllocTarget target,
     const char* name,
-    int* out_id,
+    int64_t* out_id,
     char* out_name,
     size_t name_size)
 {
     enum Editor_AllocStatus status;
-    int adopted;
 
     assert(state);
     assert(name);
@@ -1065,9 +914,24 @@ Editor_AllocNsCoin(
 
     out_name[0] = '\0';
     *out_id = -1;
-    status = choose(state, target, name, out_id, out_name, name_size, &adopted);
+    status = choose(state, target, name, out_id, out_name, name_size);
     if( status == EDITOR_ALLOC_OK )
-        record(state, target, *out_id, out_name, adopted);
+    {
+        struct Editor_AllocText current;
+        char bytes[4096];
+        size_t length;
+        int64_t check = -1;
+
+        current.text = state->table_text[0];
+        current.length = state->table_length[0];
+        length = coined_line(state, &current, target, *out_id, out_name, bytes, sizeof(bytes));
+        assert(length > 0);
+        record(state, bytes, length);
+        /* The id handed out is the one the rule gives the line. */
+        assert(Editor_AllocNsLookup(state, out_name, &check, NULL, 0));
+        assert(check == *out_id);
+        (void)check;
+    }
     return status;
 }
 
@@ -1093,29 +957,18 @@ Editor_AllocDocKey(
         else
             written = snprintf(out, out_size, "compack:%s", ns);
     }
-    else if( strcmp(which, "alloc") == 0 || strcmp(which, "client") == 0
-             || strcmp(which, "server") == 0 )
-        written = snprintf(out, out_size, "pack:%s.%s", ns, which);
+    else if( strcmp(which, "names") == 0 )
+        written = snprintf(out, out_size, "pack:%s.names", ns);
     else
         return 0;
     return written > 0 && (size_t)written < out_size;
 }
 
-static const char* const k_ledger_header[] = {
-    "// The `%s` namespace: ids this server allocated.",
-    "//",
-    "// The server's allocation ledger \xe2\x80\x94 one layer of the namespace whose other",
-    "// layer is configs/all.%s.compack, the cache's member index. Every reader",
-    "// loads both and refuses a name bound in each. Being listed here also routes",
-    "// the record server-side in `cachepack pack`: the allocation is the",
-    "// membership, so no pack/%s.server line is needed.",
-    "//",
-    "// Appended by tools/ss_allocate.py from the `[block]` names in",
-    "// server/scripts/**/configs/*.%s, allocated from one past the largest id",
-    "// anything else claims. See docs/CONTENT_PACK_PLAN.md \302\2474.",
-    "//",
-    "// Prose anywhere in this file survives: the allocator only ever appends, and",
-    "// never rewrites a line it did not add.",
+static const char* const k_names_header[] = {
+    "// Our %s names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").",
+    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.",
+    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a",
+    "// new one at the end and never write an id for it.",
 };
 
 /** Append formatted bytes to out[*at]; 0 when they do not fit. */
@@ -1142,19 +995,16 @@ put(
 }
 
 size_t
-Editor_AllocLedgerAppend(
+Editor_AllocNamesAppend(
     const char* ns,
     const struct Editor_AllocText* current,
-    int id,
+    int64_t id,
     const char* name,
     char* out,
     size_t out_size)
 {
-    const char* text;
     size_t length;
     size_t at = 0;
-    int has_marker = 0;
-    int last_blank = 1;
     int ok = 1;
 
     assert(ns);
@@ -1162,49 +1012,23 @@ Editor_AllocLedgerAppend(
     assert(name);
     assert(out);
 
-    text = current->text ? current->text : "";
     length = current->text ? current->length : 0;
-
-    /* Read the ledger the way write_pack does: its lines, any marker, and
-     * whether the last line is blank. */
-    {
-        size_t line_at = 0;
-
-        while( line_at < length )
-        {
-            const char* newline = memchr(text + line_at, '\n', length - line_at);
-            size_t stop = newline ? (size_t)(newline - text) : length;
-            size_t start = line_at;
-            size_t end = stop;
-
-            if( is_marker(text, start, end) )
-                has_marker = 1;
-            trim(text, &start, &end);
-            last_blank = start == end;
-            line_at = newline ? stop + 1 : length;
-        }
-    }
-
-    if( length > 0 && text[length - 1] != '\n' )
+    if( length > 0 && current->text[length - 1] != '\n' )
         ok &= put(out, out_size, &at, "\n");
     if( length == 0 )
     {
-        for( size_t i = 0; i < sizeof(k_ledger_header) / sizeof(k_ledger_header[0]); i++ )
+        for( size_t i = 0; i < sizeof(k_names_header) / sizeof(k_names_header[0]); i++ )
         {
             char line[256];
 
-            snprintf(line, sizeof(line), k_ledger_header[i], ns);
+            snprintf(line, sizeof(line), k_names_header[i], ns);
             ok &= put(out, out_size, &at, "%s\n", line);
         }
-        last_blank = 0;
     }
-    if( !has_marker )
-    {
-        if( !last_blank )
-            ok &= put(out, out_size, &at, "\n");
-        ok &= put(out, out_size, &at, "%s\n", EDITOR_ALLOC_MARKER);
-    }
-    ok &= put(out, out_size, &at, "%d=%s\n", id, name);
+    if( id >= 0 )
+        ok &= put(out, out_size, &at, "%lld=%s\n", (long long)id, name);
+    else
+        ok &= put(out, out_size, &at, "%s\n", name);
     return ok ? at : 0;
 }
 
@@ -1248,49 +1072,6 @@ Editor_AllocEmitAppend(
     return count;
 }
 
-/** One line appended to a text: a missing final newline first. */
-static size_t
-line_append(
-    const struct Editor_AllocText* current,
-    const char* line,
-    char* out,
-    size_t out_size)
-{
-    size_t at = 0;
-    int ok = 1;
-
-    if( current->text && current->length > 0 && current->text[current->length - 1] != '\n' )
-        ok &= put(out, out_size, &at, "\n");
-    ok &= put(out, out_size, &at, "%s\n", line);
-    return ok ? at : 0;
-}
-
-/** 1 when a membership file already names `name` on a line of its own. */
-static int
-names_line(
-    const struct Editor_AllocText* current,
-    const char* name)
-{
-    size_t at = 0;
-    size_t name_length = strlen(name);
-
-    if( !current->text )
-        return 0;
-    while( at < current->length )
-    {
-        const char* newline = memchr(current->text + at, '\n', current->length - at);
-        size_t stop = newline ? (size_t)(newline - current->text) : current->length;
-        size_t start = at;
-        size_t end = stop;
-
-        trim(current->text, &start, &end);
-        if( end - start == name_length && memcmp(current->text + start, name, name_length) == 0 )
-            return 1;
-        at = newline ? stop + 1 : current->length;
-    }
-    return 0;
-}
-
 enum Editor_AllocStatus
 Editor_AllocPlan(
     struct Editor_AllocNs* state,
@@ -1302,7 +1083,6 @@ Editor_AllocPlan(
     char key[EDITOR_DOC_KEY_MAX];
     char bytes[4096];
     size_t length;
-    int adopted;
     int count = 0;
     int written;
 
@@ -1313,57 +1093,24 @@ Editor_AllocPlan(
     assert(out || max == 0);
     assert(result);
     assert(strcmp(request->ns, state->ns) == 0);
+    /* The state numbers the text the commands append to. */
+    assert(state->table_count > 0);
+    assert(state->table_length[0] == (request->names_file.text ? request->names_file.length : 0));
 
     memset(result, 0, sizeof(*result));
     result->id = -1;
-    result->status = choose(
-        state,
-        request->target,
-        request->name,
-        &result->id,
-        result->name,
-        sizeof(result->name),
-        &adopted);
+    result->status = choose(state, request->target, request->name, &result->id, result->name, sizeof(result->name));
     if( result->status != EDITOR_ALLOC_OK )
         return result->status;
 
-    /* The id line. */
-    if( request->target == EDITOR_ALLOC_LEDGER )
-    {
-        Editor_AllocDocKey(state->ns, "alloc", key, sizeof(key));
-        length = Editor_AllocLedgerAppend(
-            state->ns, &request->id_file, result->id, result->name, bytes, sizeof(bytes));
-    }
-    else
-    {
-        char line[EDITOR_CMD_NAME_MAX + 16];
-
-        Editor_AllocDocKey(state->ns, "index", key, sizeof(key));
-        snprintf(line, sizeof(line), "%d=%s", result->id, result->name);
-        length = line_append(&request->id_file, line, bytes, sizeof(bytes));
-    }
+    /* The table line. */
+    Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
+    length = coined_line(state, &request->names_file, request->target, result->id, result->name, bytes, sizeof(bytes));
     assert(length > 0);
-    written = Editor_AllocEmitAppend(key, &request->id_file, bytes, length, out + count, max - count);
+    written = Editor_AllocEmitAppend(key, &request->names_file, bytes, length, out + count, max - count);
     if( written < 0 )
         goto no_room;
     count += written;
-
-    /* Membership, where it is not already stated. */
-    for( int half = 0; half < 2; half++ )
-    {
-        int wanted = half == 0 ? request->member_client : request->member_server;
-        const struct Editor_AllocText* file =
-            half == 0 ? &request->client_file : &request->server_file;
-
-        if( !wanted || names_line(file, result->name) )
-            continue;
-        Editor_AllocDocKey(state->ns, half == 0 ? "client" : "server", key, sizeof(key));
-        length = line_append(file, result->name, bytes, sizeof(bytes));
-        written = Editor_AllocEmitAppend(key, file, bytes, length, out + count, max - count);
-        if( written < 0 )
-            goto no_room;
-        count += written;
-    }
 
     /* The record itself. */
     if( request->add_record )
@@ -1377,7 +1124,14 @@ Editor_AllocPlan(
         count++;
     }
 
-    record(state, request->target, result->id, result->name, adopted);
+    {
+        int64_t check = -1;
+
+        record(state, bytes, length);
+        assert(Editor_AllocNsLookup(state, result->name, &check, NULL, 0));
+        assert(check == result->id);
+        (void)check;
+    }
     result->command_count = count;
     return EDITOR_ALLOC_OK;
 
@@ -1398,9 +1152,9 @@ Editor_AllocCopyCommandBound(const struct Editor_AllocCopyRequest* request)
     assert(request->source_text || request->source_length == 0);
     for( size_t i = 0; i < request->source_length; i++ )
         lines += request->source_text[i] == '\n';
-    /* id line + two membership lines, each at most a few splices of a
-     * header-sized append, plus the block add. */
-    return lines + 3 * 8 + 1;
+    /* the table line, at most a few splices of a header-sized append, plus
+     * the block add. */
+    return lines + 8 + 1;
 }
 
 /** "key=value\n" as a TEXT_SPLICE at `offset` of the new record. */
@@ -1553,12 +1307,8 @@ Editor_AllocCopyPlan(
     alloc.ns = request->ns;
     alloc.name = request->new_name;
     alloc.target = request->target;
-    alloc.member_client = request->member_client;
-    alloc.member_server = request->member_server;
     alloc.add_record = 1;
-    alloc.id_file = request->id_file;
-    alloc.client_file = request->client_file;
-    alloc.server_file = request->server_file;
+    alloc.names_file = request->names_file;
     status = Editor_AllocPlan(state, &alloc, out, max, result);
     if( status != EDITOR_ALLOC_OK )
     {

@@ -1454,7 +1454,7 @@ main(
         struct Editor_DocHandle handle;
         int id = -1;
         char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\n";
-        char const* client_text = "// npc client half\n";
+        char const* names_text = "// our npc names\n";
         FILE* f;
 
         snprintf(dir, sizeof(dir), "%s/configs", scratch);
@@ -1476,11 +1476,11 @@ main(
             fputs("0=src_npc\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/pack/npc.client", scratch);
+        snprintf(path, sizeof(path), "%s/pack/npc.names", scratch);
         f = fopen(path, "wb");
         if( f )
         {
-            fputs(client_text, f);
+            fputs(names_text, f);
             fclose(f);
         }
 
@@ -1522,13 +1522,15 @@ main(
             Editor_HostCatalogPageFree(&page);
         }
 
-        /* Client 2's mirror holds the membership file: it must follow. */
-        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "pack:npc.client"),
-            "a second Client mirrors pack:npc.client");
+        /* Client 2's mirror holds the name table: it must follow. */
+        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "pack:npc.names"),
+            "a second Client mirrors pack:npc.names");
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:src_npc", "npc:copy_npc", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies npc:src_npc to npc:copy_npc");
-        check(id == 20000, "the copy takes the npc floor id (20000)");
+        /* The compack's highest is 0: a copy is a client record, pinned at the
+         * next id (rscache_nameids.h). */
+        check(id == 1, "the copy takes the next pinned npc id (1)");
         /* Its server half, in the same step: the overlays resolved (the
          * authored value where both state a field, a param by its name) into
          * the copy's own authored overlay. */
@@ -1553,28 +1555,28 @@ main(
             int has_op = 0;
             memset(&record, 0, sizeof(record));
             check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, -1, "copy_npc", &record) == EDITOR_HOST_OK
-                      && record.id == 20000 && record.display && strcmp(record.display, "Src") == 0,
+                      && record.id == 1 && record.display && strcmp(record.display, "Src") == 0,
                 "the unsaved copy is a catalog record by name, with its id and display name");
             for( int i = 0; i < record.field_count; i++ )
                 has_op |= strcmp(record.fields[i].key, "op1") == 0 && strcmp(record.fields[i].value, "Talk-to") == 0;
             check(has_op, "its record view reads the unsaved block's fields");
             Editor_HostCatalogRecordFree(&record);
             memset(&record, 0, sizeof(record));
-            check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, 20000, "", &record) == EDITOR_HOST_OK
+            check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, 1, "", &record) == EDITOR_HOST_OK
                       && record.name && strcmp(record.name, "copy_npc") == 0,
                 "and by id");
             Editor_HostCatalogRecordFree(&record);
             memset(&page, 0, sizeof(page));
             check(Editor_HostMapEdCatalogQuery(&a, TORIRSMAPED_CATALOG_NPC, "copy_n", 0, 0, 0, &page) == EDITOR_HOST_OK
-                      && page.row_count == 1 && strcmp(page.rows[0].name, "copy_npc") == 0 && page.rows[0].id == 20000,
+                      && page.row_count == 1 && strcmp(page.rows[0].name, "copy_npc") == 0 && page.rows[0].id == 1,
                 "Find lists the unsaved copy");
             Editor_HostCatalogPageFree(&page);
         }
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.client", &handle) && handle.text
-                  && handle.text->length == strlen(client_text) + strlen("copy_npc\n")
-                  && memcmp(handle.text->text + strlen(client_text), "copy_npc\n", 9) == 0,
-            "the other Client's mirror receives the membership line as FACT_CMDs");
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+                  && handle.text->length == strlen(names_text) + strlen("1=copy_npc\n")
+                  && memcmp(handle.text->text + strlen(names_text), "1=copy_npc\n", 11) == 0,
+            "the other Client's mirror receives the pinned table line as FACT_CMDs");
         memset(&text, 0, sizeof(text));
         check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG, "npc:copy_npc", &text) == EDITOR_HOST_OK
                   && text.part_count == 1
@@ -1585,10 +1587,10 @@ main(
             "the copy opens as [copy_npc] with every field of the source");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:npc.alloc", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:npc.names", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
-                  && strstr((char const*)text.parts[0].data, "\n20000=copy_npc\n") != NULL,
-            "the ledger holds 20000=copy_npc");
+                  && strstr((char const*)text.parts[0].data, "\n1=copy_npc\n") != NULL,
+            "the name table pins 1=copy_npc");
         Editor_HostDocTextFree(&text);
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:src_npc", "npc:copy_npc", &id)
                   == EDITOR_HOST_REFUSED,
@@ -1598,9 +1600,9 @@ main(
             "SAVE_AS of a square is UNSUPPORTED (that is DOC_CREATE)");
         check(Editor_HostMapEdUndo(&a) > 0, "undo takes the copy back");
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.client", &handle) && handle.text
-                  && handle.text->length == strlen(client_text),
-            "and the other mirror's membership file is its old bytes");
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+                  && handle.text->length == strlen(names_text),
+            "and the other mirror's name table is its old bytes");
         {
             struct EditorHost_CatalogRecord record;
             memset(&text, 0, sizeof(text));
@@ -1618,7 +1620,7 @@ main(
             check(Editor_HostMapEdRedo(&a) > 0, "redo makes the copy again");
             memset(&record, 0, sizeof(record));
             check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, -1, "copy_npc", &record) == EDITOR_HOST_OK
-                      && record.id == 20000,
+                      && record.id == 1,
                 "and the catalog lists it again");
             Editor_HostCatalogRecordFree(&record);
             check(Editor_HostMapEdUndo(&a) > 0, "undo again, for what follows");
@@ -1654,7 +1656,7 @@ main(
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "underlay:underlay_0", "underlay:my_grass", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies underlay:underlay_0 to underlay:my_grass");
-        check(id == 400, "the copy takes the underlay floor id (400)");
+        check(id == 1, "the copy takes the next pinned underlay id (1)");
         memset(&text, 0, sizeof(text));
         check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG, "underlay:my_grass", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].size == strlen("[my_grass]\ncolour=0x282820\n")
@@ -1662,16 +1664,10 @@ main(
             "the copy opens as [my_grass] with the source's colour");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:underlay.alloc", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:underlay.names", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
-                  && strstr((char const*)text.parts[0].data, "\n400=my_grass\n") != NULL,
-            "the ledger holds 400=my_grass");
-        Editor_HostDocTextFree(&text);
-        memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:underlay.client", &text) == EDITOR_HOST_OK
-                  && text.part_count == 1 && text.parts[0].data
-                  && strstr((char const*)text.parts[0].data, "my_grass\n") != NULL,
-            "and the client half names it, so the cache build packs the record");
+                  && strstr((char const*)text.parts[0].data, "\n1=my_grass\n") != NULL,
+            "the new name table pins 1=my_grass, so the cache build packs the record");
         Editor_HostDocTextFree(&text);
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "underlay:underlay_0", "underlay:my_grass", &id)
                   == EDITOR_HOST_REFUSED,

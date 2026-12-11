@@ -1,7 +1,9 @@
 #include "editor_vars.h"
 
 #include "editor_cfg.h"
+#include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -551,6 +553,43 @@ feed_overlays(
     ToriMem_Free(ToriMem_Editor(), names);
 }
 
+/** Our varp names, the root's pack/varp.names (as before, the lanes'
+ *  tables are not this tree's vars), with the ids the build gives them
+ *  (rscache_nameids.h: the lanes' tables count toward the numbering), fed as
+ *  `<id>=<name>` lines. A table that does not load feeds nothing; the reason
+ *  is logged. */
+static void
+feed_varp_names(
+    struct Editor_VarsIndex* index,
+    const char* content_dir)
+{
+    struct RSCache_NameIds ids;
+    char err[512];
+    char* text;
+    size_t capacity = 1;
+    size_t used = 0;
+
+    err[0] = '\0';
+    if( !RSCache_NameIdsLoad(content_dir, "varp", &ids, err, (int)sizeof(err)) )
+    {
+        TORIRS_LOG("editor: pack/varp.names does not load: %s\n", err);
+        return;
+    }
+    for( int i = 0; i < ids.count; i++ )
+        capacity += strlen(ids.rows[i].name) + 16;
+    text = ToriMem_Alloc(ToriMem_Editor(), capacity);
+    assert(text);
+    for( int i = 0; i < ids.count; i++ )
+    {
+        if( ids.rows[i].repeat || ids.rows[i].lane != -1 )
+            continue;
+        used += (size_t)snprintf(text + used, capacity - used, "%u=%s\n", ids.rows[i].id, ids.rows[i].name);
+    }
+    Editor_VarsAddVarps(index, text, used);
+    ToriMem_Free(ToriMem_Editor(), text);
+    RSCache_NameIdsFree(&ids);
+}
+
 int
 Editor_VarsIndexLoad(
     struct Editor_VarsIndex* index,
@@ -563,8 +602,7 @@ Editor_VarsIndexLoad(
 
     snprintf(path, sizeof(path), "%s/configs/all.varp.compack", content_dir);
     feed(index, path, Editor_VarsAddVarps);
-    snprintf(path, sizeof(path), "%s/pack/varp.alloc", content_dir);
-    feed(index, path, Editor_VarsAddVarps);
+    feed_varp_names(index, content_dir);
     snprintf(path, sizeof(path), "%s/configs/all.varbit.compack", content_dir);
     feed(index, path, Editor_VarsAddVarbits);
     snprintf(path, sizeof(path), "%s/configs/all.varbit", content_dir);

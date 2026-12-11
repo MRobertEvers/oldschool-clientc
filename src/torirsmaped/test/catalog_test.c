@@ -7,9 +7,10 @@
  * a ToriRSMapEd would take the tree's lock, which writes a file):
  *   - builds the index and prints how long it took, then refreshes with
  *     nothing changed and prints that;
- *   - every name in every pack/<t>.pack, pack/<ns>.alloc,
- *     configs/all.<type>.compack and interfaces/<name>.compack is found by
- *     exact search with its id;
+ *   - every name in every pack/<t>.pack, configs/all.<type>.compack and
+ *     interfaces/<name>.compack is found by exact search with its id, and
+ *     every name in every pack/<ns>.names with the id RSCache_NameIdsLoad
+ *     gives it;
  *   - the atlas holds every square on disk, the surface and a dungeon are
  *     claimed by the right world-map areas, the instance squares are not.
  *
@@ -31,6 +32,7 @@
 #include "editor/editor_host.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
+#include "rscache_nameids.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -260,6 +262,51 @@ check_names_in(
     free(text);
 }
 
+/** Exact-search every name of the root's pack/<ns>.names under `kind`,
+ *  with the id the one rule gives it (RSCache_NameIdsLoad). */
+static void
+check_table_names(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* content,
+    const char* ns,
+    uint32_t kind,
+    struct name_tally* tally)
+{
+    struct RSCache_NameIds ids;
+    char err[512];
+    char line[1024];
+    int records[64];
+
+    snprintf(line, sizeof(line), "pack/%s.names loads", ns);
+    check(RSCache_NameIdsLoad(content, ns, &ids, err, (int)sizeof(err)), line);
+    tally->files++;
+    for( int r = 0; r < ids.count; r++ )
+    {
+        const struct RSCache_NameId* row = &ids.rows[r];
+        int found = 0;
+        int count;
+
+        if( row->lane != -1 || row->repeat )
+            continue;
+        count = ToriRSMapEdCatalog_Query(catalog, kind, row->name, TORIRSMAPED_CATALOG_EXACT, records, 64);
+        for( int i = 0; i < count && i < 64 && !found; i++ )
+        {
+            struct ToriRSMapEdCatalogEntry entry;
+            ToriRSMapEdCatalog_Entry(catalog, records[i], &entry);
+            found = entry.kind == kind && strcmp(entry.name, row->name) == 0 && entry.id == (int)row->id;
+        }
+        tally->names++;
+        if( !found )
+        {
+            if( tally->missing < 10 )
+                fprintf(stderr, "FAIL: pack/%s.names: %s (id %u) not found by exact search\n", ns, row->name,
+                    row->id);
+            tally->missing++;
+        }
+    }
+    RSCache_NameIdsFree(&ids);
+}
+
 static int
 ends_with(
     const char* s,
@@ -276,7 +323,7 @@ check_every_pack_name(
     const char* content)
 {
     struct name_tally packs = { 0, 0, 0 };
-    struct name_tally allocs = { 0, 0, 0 };
+    struct name_tally tables = { 0, 0, 0 };
     struct name_tally compacks = { 0, 0, 0 };
     struct name_tally ifaces = { 0, 0, 0 };
     char dir_path[1024];
@@ -297,14 +344,14 @@ check_every_pack_name(
             snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 5), entry->d_name);
             check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
         }
-        else if( ends_with(entry->d_name, ".alloc") )
+        else if( ends_with(entry->d_name, ".names") )
         {
             int kind;
             snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 6), entry->d_name);
             kind = config_kind(stem);
-            check(kind >= 0, "every pack/<ns>.alloc names a config kind");
+            check(kind >= 0, "every pack/<ns>.names names a config kind");
             if( kind >= 0 )
-                check_names_in(catalog, path, (uint32_t)kind, "", &allocs);
+                check_table_names(catalog, content, stem, (uint32_t)kind, &tables);
         }
     }
     if( dir )
@@ -347,14 +394,14 @@ check_every_pack_name(
         closedir(dir);
 
     printf("catalog: exact search found %ld/%ld names in %ld pack/*.pack, %ld/%ld in %ld "
-           ".alloc, %ld/%ld in %ld config compacks, %ld/%ld components in %ld interfaces\n",
-        packs.names - packs.missing, packs.names, packs.files, allocs.names - allocs.missing,
-        allocs.names, allocs.files, compacks.names - compacks.missing, compacks.names,
+           ".names, %ld/%ld in %ld config compacks, %ld/%ld components in %ld interfaces\n",
+        packs.names - packs.missing, packs.names, packs.files, tables.names - tables.missing,
+        tables.names, tables.files, compacks.names - compacks.missing, compacks.names,
         compacks.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
     snprintf(line, sizeof(line), "every name in pack/*.pack is found (%ld missing)", packs.missing);
     check(packs.missing == 0 && packs.names > 100000, line);
-    snprintf(line, sizeof(line), "every name in pack/*.alloc is found (%ld missing)", allocs.missing);
-    check(allocs.missing == 0 && allocs.names > 1000, line);
+    snprintf(line, sizeof(line), "every name in pack/*.names is found with its id (%ld missing)", tables.missing);
+    check(tables.missing == 0 && tables.names > 1000, line);
     snprintf(line, sizeof(line), "every compack name is found (%ld missing)", compacks.missing);
     check(compacks.missing == 0 && compacks.names > 100000, line);
     snprintf(line, sizeof(line), "every interface component is found (%ld missing)", ifaces.missing);

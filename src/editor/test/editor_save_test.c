@@ -308,10 +308,13 @@ main(
             fclose(f);
     }
 
-    /* A loc the tree allocated is written by its name (docs/PACK_REVCONFIG.md,
-     * "Names, not ids, on disk"): the host turns the name into the id its
-     * table binds on load and back into the name on save; Jagex's locs stay
-     * numbers. A lane square reads its lane's table. */
+    /* A loc of ours is written by its name (docs/PACK_REVCONFIG.md, "Names,
+     * not ids, on disk"): the host turns the name into the id the build gives
+     * it (RSCache_NameIdsLoad: a pin, else the server-only id its place in
+     * the tables gives it) on load and back into the name on save; Jagex's
+     * locs stay numbers. A lane square reads its lane's table too. Here: the
+     * mark is 65000, so the root's bare `root_bare` is 65001 and the lane's
+     * bare `lane_wall` 65002. */
     {
         char path[1300];
         FILE* f;
@@ -321,28 +324,31 @@ main(
 
         snprintf(path, sizeof(path), "%s/pack", argv[1]);
         mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/pack/loc.alloc", argv[1]);
+        snprintf(path, sizeof(path), "%s/pack/loc.names", argv[1]);
         f = fopen(path, "wb");
-        fputs("// ours\n65000=test_crate\n", f);
+        fputs("// ours\n65000=test_crate\nroot_bare\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/ported/lane1/pack", argv[1]);
         mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/ported/lane1/pack/loc.alloc", argv[1]);
+        snprintf(path, sizeof(path), "%s/ported/lane1/pack/loc.names", argv[1]);
         f = fopen(path, "wb");
-        fputs("64400=lane_wall\n", f);
+        fputs("lane_wall\n", f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/ported/lane1/maps", argv[1]);
         mkdir_p(path);
         snprintf(path, sizeof(path), "%s/ported/lane1/maps/m40_90.jl2", argv[1]);
         f = fopen(path, "wb");
-        fputs("// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n", f);
+        fputs("// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
+              "0 5 5: root_bare 10\n",
+            f);
         fclose(f);
 
         check(host.vtable->doc_load(host.user_data, EDITOR_DOC_SQUARE, "ported/lane1/maps/m40_90", 1, &blob)
                       == EDITOR_HOST_OK
                   && blob.data
                   && strcmp(blob.data,
-                         "// a lane square\n==== LOC ====\n0 2 12: 64400 4 3\n0 3 3: 65000 10\n0 4 4: 1234 10 1\n")
+                         "// a lane square\n==== LOC ====\n0 2 12: 65002 4 3\n0 3 3: 65000 10\n0 4 4: 1234 10 1\n"
+                         "0 5 5: 65001 10\n")
                          == 0,
             "a .jl2's loc names load as the ids their tables bind");
         if( blob.data )
@@ -354,7 +360,8 @@ main(
             text = slurp(path, &size);
             check(text
                       && strcmp(text,
-                             "// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n")
+                             "// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
+                             "0 5 5: root_bare 10\n")
                              == 0,
                 "a save writes the tree's locs by name and Jagex's by id");
             free(text);

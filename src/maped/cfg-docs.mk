@@ -11,17 +11,15 @@ MAPED_CLIENT_SRCS += editor/editor_cfg.c
 MAPED_SERVER_SRCS += editor/editor_cfg.c
 
 # SAVE_AS (a config record copied to a new name, torirs_maped.c
-# handle_save_as) allocates the id with editor_alloc.c, which reads the
-# namespace floors from the content register. Every binary that links
-# torirs_maped.c links them: torirsmaped and the tests through
-# MAPED_SERVER_SRCS, the client through MAPED_CLIENT_SRCS (it already links
-# ini.o; with EMBED_SERVER=1 the server's own list carries the register).
-MAPED_SERVER_SRCS += editor/editor_alloc.c content/content_register.c $(INI_SRC)
+# handle_save_as), New quest and the catalog number names with editor_alloc.c
+# and the tree's one id rule, 3rd/rscache/src/rscache_nameids.c (the loader
+# every reader of pack/<ns>.names uses). Every binary that links torirs_maped.c
+# links them: torirsmaped and the tests through MAPED_SERVER_SRCS, the client
+# through MAPED_CLIENT_SRCS -- which takes editor_alloc.c only: the client
+# links rscache_unity.o, which already carries rscache_nameids.c.
+MAPED_SERVER_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC)
 MAPED_CLIENT_SRCS += editor/editor_alloc.c
-ifneq ($(EMBED_SERVER),1)
-MAPED_CLIENT_SRCS += content/content_register.c
-endif
-test-torirsmaped-embed: TORIMEM_SRCS += editor/editor_alloc.c content/content_register.c $(INI_SRC)
+test-torirsmaped-embed: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC)
 
 # The editor tests in src/makefile list their sources by hand, and that file is
 # closed to this owner. A target-specific append puts the codec on exactly
@@ -30,6 +28,10 @@ test-torirsmaped-embed: TORIMEM_SRCS += editor/editor_alloc.c content/content_re
 # line, or the codec links twice.
 test-editor-cmd test-editor-jm2 test-editor-derive test-editor-save test-torirsmaped-embed: \
 	TORIMEM_SRCS += editor/editor_cfg.c
+
+# editor_host_local.c names a .jl2's locs through the loc name tables
+# (RSCache_NameIdsLoad); the save test links it by hand in src/makefile.
+test-editor-save: TORIMEM_SRCS += $(RSCACHE_DIR)/src/rscache_nameids.c
 
 # The codec: the byte-exact round trip over every configs/all.* and every
 # server/scripts/**/configs/*.{loc,npc,obj,varp,varbit,enum,struct,param,inv}
@@ -46,26 +48,24 @@ test-editor-cfg:
 
 EDITOR_TREE_TESTS += test-editor-cfg
 
-# Id allocation against tools/ss_allocate.py itself: the oracle imports the
-# script and prints, per namespace, what it would allocate and the ledger bytes
-# write_pack would leave (under $(OBJ_DIR)/tmp, never the tree); the test loads
-# the same namespaces from the tree and must match every number and, by
-# applying its commands to the ledger's text, every byte. Read-only.
-EDITOR_ALLOC_TEST_NAMESPACES = enum struct dbtable dbrow param mesanim inv varn varp vars \
-	npc obj loc seq spotanim varbit varc category 3_interfaces
+# New names against the tree's one id rule: every name of every table (and,
+# after each coin, of the table with the new line in it, written under
+# $(OBJ_DIR)/tmp/editor_alloc beside links to the tree's configs/ and ported/)
+# must have the id RSCache_NameIdsLoad gives it; then the rules on fixture
+# trees, the plan and its undo, and copies of real records. The tree is only
+# read.
+EDITOR_ALLOC_TEST_NAMESPACES = enum struct dbtable dbrow param inv varn varp vars \
+	npc obj loc seq spotanim varbit varc underlay overlay
 .PHONY: test-editor-alloc
 test-editor-alloc:
 	rm -rf $(OBJ_DIR)/tmp/editor_alloc
 	mkdir -p $(OBJ_DIR)/tmp/editor_alloc
-	python3 -I editor/test/editor_alloc_oracle.py $(REPO_ROOT)/tools $(EDITOR_CONTENT_DIR) \
-		$(OBJ_DIR)/tmp/editor_alloc editor_alloc_probe $(EDITOR_ALLOC_TEST_NAMESPACES) \
-		> $(OBJ_DIR)/tmp/editor_alloc/oracle.txt
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_alloc_test $(TORIMEM_SRCS) \
 		editor/editor_alloc.c editor/editor_cfg.c editor/editor_doc.c editor/editor_cmd.c \
-		editor/editor_jm2.c editor/editor_spawn.c content/content_register.c $(INI_SRC) \
+		editor/editor_jm2.c editor/editor_spawn.c $(RSCACHE_DIR)/src/rscache_nameids.c \
 		editor/test/editor_alloc_test.c $(MAPED_TEST_LDFLAGS)
-	./$(OBJ_DIR)/editor_alloc_test $(EDITOR_CONTENT_DIR) $(OBJ_DIR)/tmp/editor_alloc/oracle.txt \
-		$(OBJ_DIR)/tmp/editor_alloc
+	./$(OBJ_DIR)/editor_alloc_test $(EDITOR_CONTENT_DIR) $(abspath $(OBJ_DIR)/tmp/editor_alloc) \
+		$(EDITOR_ALLOC_TEST_NAMESPACES)
 
 EDITOR_TREE_TESTS += test-editor-alloc
 
@@ -77,7 +77,8 @@ test-editor-vars:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_vars_test $(TORIMEM_SRCS) \
 		editor/editor_vars.c editor/editor_cfg.c editor/editor_doc.c editor/editor_cmd.c \
-		editor/editor_jm2.c editor/editor_spawn.c editor/test/editor_vars_test.c $(MAPED_TEST_LDFLAGS)
+		editor/editor_jm2.c editor/editor_spawn.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+		editor/test/editor_vars_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_vars_test $(EDITOR_CONTENT_DIR)
 
 EDITOR_TREE_TESTS += test-editor-vars
