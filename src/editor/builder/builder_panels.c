@@ -3522,6 +3522,15 @@ sp_preview_label(
         ToriRSChrome_SetText(ui->chrome, self->w_preview_label, "");
         return;
     }
+    /* Said only while the world shows it: closing the panel or Stop preview
+     * withdraws the preview, and the knob alone does not bring it back. */
+    if( self->published_kind == 0 )
+    {
+        snprintf(line, sizeof(line), "%s: not previewed; move the knob to show a value",
+                 self->shell.var);
+        ToriRSChrome_SetText(ui->chrome, self->w_preview_label, line);
+        return;
+    }
     child = Builder_ShellResolveChild(&self->shell, value);
     snprintf(line, sizeof(line), "%s = %d shows %s (slot %d)", self->shell.var, value,
              child ? child : "nothing (hidden)", Builder_ShellResolve(&self->shell, value) + 1);
@@ -3860,8 +3869,12 @@ sp_preview_apply(
     {
         if( self->preview[i].kind == kind && self->preview[i].id == id )
         {
+            /* The world shows it (a scene's Enter, another view): this
+             * panel's preview now, which Stop preview withdraws. */
             ToriRSChrome_SliderSet(ui->chrome, self->w_preview, self->preview[i].value);
             self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
+            self->published_kind = kind;
+            self->published_id = id;
             sp_preview_label(ui, self);
         }
     }
@@ -3896,6 +3909,7 @@ sp_publish_preview(
     self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
     self->published_kind = kind;
     self->published_id = id;
+    sp_preview_label(ui, self);
     if( self->services.state_set )
         self->services.state_set(self->services.user_data, TORIRSMAPED_STATE_VAR_PREVIEW, values,
                                  count);
@@ -3914,7 +3928,6 @@ sp_stop_preview(
     int kept = 0;
     int had = 0;
 
-    (void)ui;
     if( self->published_kind == 0 )
         return 0;
     for( int i = 0; i < self->preview_count; i++ )
@@ -3929,6 +3942,7 @@ sp_stop_preview(
     self->preview_count = kept;
     self->published_kind = 0;
     self->published_id = 0;
+    sp_preview_label(ui, self);
     if( !had )
         return 0;
     count = Builder_PreviewEncode(self->preview, self->preview_count, values, TORIRSMAPED_STATE_VALUES_MAX);
