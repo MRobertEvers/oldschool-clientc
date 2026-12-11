@@ -228,6 +228,8 @@ Editor_AllocNsFree(struct Editor_AllocNs* state)
     for( int i = 0; i < state->table_count; i++ )
         ToriMem_Free(ToriMem_Editor(), state->table_text[i]);
     ToriMem_Free(ToriMem_Editor(), state->table_text);
+    ToriMem_Free(ToriMem_Editor(), state->content_dir);
+    ToriMem_Free(ToriMem_Editor(), state->index_text);
     ToriMem_Free(ToriMem_Editor(), state->table_length);
     for( int i = 0; i < state->lane_count; i++ )
         ToriMem_Free(ToriMem_Editor(), state->lanes[i]);
@@ -597,149 +599,65 @@ list_lanes(
 
 /* ---- the rule ------------------------------------------------------------------- */
 
-/** Where table `t` lives, for an error. */
-static void
-table_where(
-    const struct Editor_AllocNs* state,
-    int t,
-    char* out,
-    size_t out_size)
-{
-    if( t == 0 )
-        snprintf(out, out_size, "pack/%s.names", state->ns);
-    else
-        snprintf(out, out_size, "ported/%s/pack/%s.names", state->lanes[t - 1], state->ns);
-}
-
-/** What one name of the tables is while numbering. */
-struct number_name
-{
-    int64_t pin;
-    int table;
-};
-
-struct number_pass
-{
-    int table;
-    /** name -> index into `found` (its id field). */
-    struct Editor_AllocNames index;
-    struct number_name* found;
-    int count;
-    int capacity;
-};
-
-static int
-number_line(
-    struct Editor_AllocNs* state,
-    void* user,
-    const char* text,
-    size_t start,
-    size_t end,
-    int number)
-{
-    struct number_pass* pass = user;
-    int64_t id = -1;
-    int64_t at;
-    const char* name;
-    const char* spelling;
-    size_t length;
-    int kind = parse_line(text, start, end, &id, &name, &length);
-
-    if( kind == 0 )
-        return 1;
-    if( kind < 0 )
-    {
-        char where[300];
-
-        table_where(state, pass->table, where, sizeof(where));
-        snprintf(state->error, sizeof(state->error), "%s:%d: a name table line is `id=name` or `name`", where,
-            number);
-        return 0;
-    }
-    if( !names_get(&pass->index, name, length, &at, &spelling) )
-    {
-        if( pass->count == pass->capacity )
-        {
-            pass->capacity = pass->capacity ? pass->capacity * 2 : 256;
-            pass->found =
-                ToriMem_Realloc(ToriMem_Editor(), pass->found, sizeof(*pass->found) * (size_t)pass->capacity);
-            assert(pass->found);
-        }
-        at = pass->count++;
-        pass->found[at].pin = -1;
-        pass->found[at].table = pass->table;
-        names_put(&pass->index, name, length, at);
-    }
-    if( kind == 1 )
-    {
-        /* A name pinned in any table has that id in every table; two pins of
-         * one name must agree. */
-        if( pass->found[at].pin >= 0 && pass->found[at].pin != id )
-        {
-            snprintf(state->error, sizeof(state->error), "%s: `%.*s` is pinned at %lld and at %lld (line %d)",
-                state->ns, (int)length, name, (long long)pass->found[at].pin, (long long)id, number);
-            return 0;
-        }
-        pass->found[at].pin = id;
-        if( id > state->high_water )
-            state->high_water = id;
-    }
-    return 1;
-}
-
-/** Number the tables by the loader's rule (rscache_nameids.h): fills
- *  `tables`, `bare`, the mark, the base and root_unpinned. 0 when a table
- *  is malformed (`error`). */
+/** Number the tables by the loader itself (RSCache_NameIdsLoadOverlay over
+ *  the state's root table and member index): fills `tables`, `bare`, the
+ *  mark, the base and root_unpinned. 0 when a table is malformed or binds a
+ *  name two ways (`error`). */
 static int
 renumber(struct Editor_AllocNs* state)
 {
-    struct number_pass pass;
-    int64_t next;
-    int ok = 1;
+    struct RSCache_NameIdsText texts[2];
+    char names_path[128];
+    char index_path[160];
+    struct RSCache_NameIds ids;
+    int count = 0;
 
+    assert(state->content_dir);
+    assert(state->table_count > 0);
     numbering_free(state);
-    memset(&pass, 0, sizeof(pass));
-    state->high_water = state->index_high;
-    for( int t = 0; ok && t < state->table_count; t++ )
+    snprintf(names_path, sizeof(names_path), "pack/%s.names", state->ns);
+    texts[count].path = names_path;
+    texts[count].text = state->table_text[0];
+    texts[count].length = state->table_length[0];
+    count++;
+    /* A config namespace's open member index is its compack, which the
+     * loader's mark reads; a non-config one's is pack/<ns>.pack, which only
+     * binds names (feed_tree_members). */
+    if( state->has_index_text && !non_config(state->ns) )
     {
-        pass.table = t;
-        ok = each_line(state, &pass, state->table_text[t], state->table_length[t], number_line);
+        snprintf(index_path, sizeof(index_path), "configs/all.%s.compack", state->ns);
+        texts[count].path = index_path;
+        texts[count].text = state->index_text;
+        texts[count].length = state->index_length;
+        count++;
     }
-    if( ok )
+    if( !RSCache_NameIdsLoadOverlay(
+            state->content_dir, state->ns, NULL, texts, count, &ids, state->error, (int)sizeof(state->error)) )
+        return 0;
+    state->high_water = ids.high_water;
+    state->server_base = (int64_t)ids.server_base;
+    for( int i = 0; i < ids.count; i++ )
     {
-        state->server_base = (int64_t)RSCache_ServerOnlyIdBase(state->high_water);
-        next = state->server_base;
-        /* The index map's slots hold each name's position: walk the names in
-         * that order, so ids go by first appearance. */
-        {
-            const char** order = ToriMem_Calloc(ToriMem_Editor(), (size_t)(pass.count ? pass.count : 1), sizeof(*order));
+        const struct RSCache_NameId* row = &ids.rows[i];
+        size_t const length = strlen(row->name);
 
-            assert(order);
-            for( int i = 0; i < pass.index.capacity; i++ )
-                if( pass.index.names[i] )
-                    order[pass.index.ids[i]] = pass.index.names[i];
-            for( int d = 0; d < pass.count; d++ )
-            {
-                int64_t id = pass.found[d].pin >= 0 ? pass.found[d].pin : next++;
-                size_t length = strlen(order[d]);
-
-                if( pass.found[d].pin < 0 && pass.found[d].table == 0 )
-                    state->root_unpinned++;
-                names_put(&state->tables, order[d], length, id);
-                note_bare(state, order[d], length, id);
-            }
-            ToriMem_Free(ToriMem_Editor(), order);
-        }
-        /* The member indexes' prefixed names, after the tables' (the first
-         * binding of a rest wins, the tables' first). */
-        for( int i = 0; i < state->members.capacity; i++ )
-            if( state->members.names[i] )
-                note_bare(state, state->members.names[i], strlen(state->members.names[i]), state->members.ids[i]);
-        state->valid = 1;
+        if( row->repeat )
+            continue;
+        /* First met in the root's table and pinned nowhere (a pin is below
+         * the band): a bare name appended to it numbers after these. */
+        if( row->lane == -1 && (int64_t)row->id >= state->server_base )
+            state->root_unpinned++;
+        names_put(&state->tables, row->name, length, (int64_t)row->id);
+        note_bare(state, row->name, length, (int64_t)row->id);
     }
-    names_free(&pass.index);
-    ToriMem_Free(ToriMem_Editor(), pass.found);
-    return ok;
+    RSCache_NameIdsFree(&ids);
+    /* The member indexes' prefixed names, after the tables' (the first
+     * binding of a rest wins, the tables' first). */
+    for( int i = 0; i < state->members.capacity; i++ )
+        if( state->members.names[i] )
+            note_bare(state, state->members.names[i], strlen(state->members.names[i]), state->members.ids[i]);
+    state->valid = 1;
+    return 1;
 }
 
 int
@@ -772,6 +690,24 @@ Editor_AllocNsLoadWith(
         snprintf(state->error, sizeof(state->error), "%s: not a content folder", content_dir);
         return 0;
     }
+    {
+        size_t const length = strlen(content_dir);
+
+        state->content_dir = ToriMem_Alloc(ToriMem_Editor(), length + 1);
+        assert(state->content_dir);
+        memcpy(state->content_dir, content_dir, length + 1);
+    }
+    /* null-sentinel: no index text: the loader reads the file */
+    if( index_text )
+    {
+        state->index_length = index_text->text ? index_text->length : 0;
+        state->index_text = ToriMem_Alloc(ToriMem_Editor(), state->index_length + 1);
+        assert(state->index_text);
+        if( state->index_length > 0 )
+            memcpy(state->index_text, index_text->text, state->index_length);
+        state->index_text[state->index_length] = '\0';
+        state->has_index_text = 1;
+    }
     list_lanes(state, content_dir);
 
     /* The mark: the cache's member index and every lane's. */
@@ -785,14 +721,10 @@ Editor_AllocNsLoadWith(
     }
     feed_world_tables(state, content_dir, ns);
 
-    /* The tables: the root's, then each lane's in name order. */
+    /* The root's table, as the state numbers it (the loader reads the
+     * lanes' from disk). */
     snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
     add_table(state, path, names_text);
-    for( int l = 0; l < state->lane_count; l++ )
-    {
-        snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_dir, state->lanes[l], ns);
-        add_table(state, path, NULL);
-    }
     return renumber(state);
 }
 

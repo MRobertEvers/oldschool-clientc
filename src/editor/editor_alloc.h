@@ -100,12 +100,19 @@ struct Editor_AllocNs
     /** Every directory under `ported/`, sorted: the lanes. */
     int lane_count;
     char** lanes;
-    /** The tables in the loader's order: [0] the root's pack/<ns>.names,
-     *  then each lane's (ported/<lane>/pack/<ns>.names, lanes by name).
-     *  Owned copies; an absent table is empty. */
+    /** [0] the root's pack/<ns>.names as the state numbers it (an owned
+     *  copy, coined lines appended; absent is empty). The lanes' tables are
+     *  read from disk by the loader. */
     int table_count;
     char** table_text;
     size_t* table_length;
+    /** Where the loader reads every other file (RSCache_NameIdsLoadOverlay),
+     *  and the member index's open text standing for its file (a config
+     *  namespace's configs/all.<ns>.compack), owned, when one was given. */
+    char* content_dir;
+    char* index_text;
+    size_t index_length;
+    int has_index_text;
 
     /* What the rule gives the tables (recomputed after every append). */
     /** 0 when a table is malformed or binds a name two ways; `error` says

@@ -445,6 +445,37 @@ test_rules(const char* scratch_dir)
     check(agree(&state, root, "loc", "rules (two pins)") == -1, "rules: the loader refuses them too");
     Editor_AllocNsFree(&state);
 
+    /* RSCache_NameIdsLoadOverlay: an open document's text stands for its
+     * file, the table's and the member index's alike. */
+    snprintf(root, sizeof(root), "%s/rules_overlay", scratch_dir);
+    write_text(root, "pack/npc.names", "1=a\nb\n");
+    write_text(root, "configs/all.npc.compack", "1=a\n");
+    {
+        struct RSCache_NameIds ids;
+        struct RSCache_NameIdsText texts[2] = {
+            { "pack/npc.names", "1=a\nb\nc\n", 10 },
+            { "configs/all.npc.compack", "1=a\n700=big\n", 13 },
+        };
+        const struct RSCache_NameId* c;
+        char err[256];
+
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 2, &ids, err, (int)sizeof(err)),
+            "overlay: the open texts load");
+        c = RSCache_NameIdsFind(&ids, "c");
+        check(c && c->id == ids.server_base + 1, "overlay: a line only the open table has numbers in it");
+        check(ids.high_water == 700, "overlay: the open index's ids are the mark");
+        RSCache_NameIdsFree(&ids);
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, NULL, 0, &ids, err, (int)sizeof(err))
+                  && !RSCache_NameIdsFind(&ids, "c") && ids.high_water == 1,
+            "overlay: with none, the files");
+        RSCache_NameIdsFree(&ids);
+        texts[0].text = NULL;
+        texts[0].length = 0;
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 1, &ids, err, (int)sizeof(err)) && ids.count == 0,
+            "overlay: an empty open table is empty, not the file");
+        RSCache_NameIdsFree(&ids);
+    }
+
     /* No table at all: an empty namespace, and the first line brings the
      * table's header. */
     snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
