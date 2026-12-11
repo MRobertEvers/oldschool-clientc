@@ -578,8 +578,23 @@ walk_all(
     }
     if( spawns && spawns[0] )
     {
-        snprintf(path, sizeof(path), "%s/%s", content_dir, spawns);
-        ToriRSSpawnText_Walk(path, file, user);
+        /* One or more directories (a world names its own spawn folder, which
+         * the tree's walk does not enter, after the tree's). */
+        const char* word = spawns;
+
+        while( *word )
+        {
+            size_t length = strcspn(word, " ");
+
+            if( length > 0 )
+            {
+                snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, word);
+                ToriRSSpawnText_Walk(path, file, user);
+            }
+            word += length;
+            while( *word == ' ' )
+                word++;
+        }
     }
     if( blobs && blobs[0] )
     {

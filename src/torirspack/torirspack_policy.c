@@ -209,7 +209,7 @@ TorirsPack_WideRead(
             continue;
         }
         /* One spelling per set: the types in RSCACHE_WIDE_* order, none
-         * twice -- what names the revision (osrs243_loc_npc_obj). */
+         * twice -- what names the revision (osrs243_loc_npc_obj_seq). */
         {
             uint32_t ignored = 0;
             char bad[64];
@@ -473,25 +473,23 @@ read_sources(
         {
             spawns = value;
             if( !value->value[0] || strlen(value->value) >= sizeof(out->spawns) ||
-                strchr(value->value, ' ') || strchr(value->value, '\t') )
+                strchr(value->value, '\t') )
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] spawns: one directory under the content "
-                                         "root");
+                                         "[sources] spawns: directories under the content "
+                                         "root, by spaces (the tree's, then a world's own)");
             else
                 snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
         }
-        else if( strcmp(value->key, "edits") == 0 )
-            ; /* cachepack's (cp_rev_open): the tree's edits files, by name */
-        else if( strcmp(value->key, "client") == 0 )
+        else if( strcmp(value->key, "statements") == 0 )
         {
-            if( strcmp(value->value, "pure") == 0 )
-                out->client_pure = 1;
-            else if( strcmp(value->value, "tree") == 0 )
-                out->client_pure = 0;
-            else
+            /* cachepack's (cp_rev_open): the revision folder whose statements
+             * a world over that revision's cache reads. */
+            char dir[1100];
+
+            resolve(value, value->value, dir, sizeof(dir));
+            if( !is_dir(dir) )
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] client = %s: `pure` or `tree`",
-                                         value->value);
+                                         "[sources] statements: %s is not a directory", dir);
         }
         else if( strcmp(value->key, "registers") == 0 )
         {
@@ -551,7 +549,7 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
                                      "lanes, scripts, spawns, registers, server_keys, keys, ids, "
-                                     "names, client, edits",
+                                     "names, statements",
                                      value->key);
     }
     if( !configs )
@@ -587,11 +585,24 @@ read_sources(
     if( spawns && out->spawns[0] )
     {
         char path[1600];
+        const char* word = out->spawns;
 
-        snprintf(path, sizeof(path), "%s/%s", out->content, out->spawns);
-        if( !is_dir(path) )
-            ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
-                                     "[sources] spawns: %s is not a directory", path);
+        /* Each of its directories (the tree's, then a world's own). */
+        while( *word )
+        {
+            size_t length = strcspn(word, " ");
+
+            if( length > 0 )
+            {
+                snprintf(path, sizeof(path), "%s/%.*s", out->content, (int)length, word);
+                if( !is_dir(path) )
+                    ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
+                                             "[sources] spawns: %s is not a directory", path);
+            }
+            word += length;
+            while( *word == ' ' )
+                word++;
+        }
     }
     return ok;
 }

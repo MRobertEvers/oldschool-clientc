@@ -59,11 +59,11 @@
 #define RSCACHE_LOC_SLOTS_OSRS243 { .loc = &loc_osrs_v4 }
 /* `[ids] wide` names this type (docs/PACK_REVCONFIG.md, "Wide ids on the
  * client"); src/revisions/tables/osrs243_wide.c. */
-#define RSCACHE_LOC_SLOTS_OSRS243_WIDE { .loc = &loc_osrs_wide_v1 }
+#define RSCACHE_LOC_SLOTS_OSRS243_WIDE { .loc = &loc_osrs_wide_v2 }
 /* With `param` in the set: 4-byte param keys (opcode 249), and what the
  * server's bodies use for every record; src/revisions/tables/osrs243_wide.c. */
 #define RSCACHE_LOC_SLOTS_OSRS243_PARAM { .loc = &loc_osrs_param_v1 }
-#define RSCACHE_LOC_SLOTS_OSRS243_WIDE_PARAM { .loc = &loc_osrs_wide_param_v1 }
+#define RSCACHE_LOC_SLOTS_OSRS243_WIDE_PARAM { .loc = &loc_osrs_wide_param_v2 }
 #define RSCACHE_LOC_SLOTS_RS530 { .loc = &loc_rs2_v1 }
 #define RSCACHE_LOC_SLOTS_RS558 { .loc = &loc_rs2_v1 }
 #define RSCACHE_LOC_SLOTS_RS634 { .loc = &loc_rs2_v2 }

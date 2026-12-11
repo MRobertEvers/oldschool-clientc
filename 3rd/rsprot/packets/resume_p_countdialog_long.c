@@ -31,7 +31,7 @@ packet_resume_p_countdialog_long_v2_in(RsprotExec *x, MsgResumePCountDialogLong 
 const RsprotVersionRange rsprot_resume_p_countdialog_long_in[] = {
     { RSPROT_OSRS_ID(237), RSPROT_OSRS_ID(242), (RsprotCodecFn)packet_resume_p_countdialog_long_v1_in },
     { RSPROT_OSRS_ID(243), RSPROT_OSRS_ID(243), (RsprotCodecFn)packet_resume_p_countdialog_long_v1_in },
-    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7), (RsprotCodecFn)packet_resume_p_countdialog_long_v1_in },
+    { RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15), (RsprotCodecFn)packet_resume_p_countdialog_long_v1_in },
     { RSPROT_OSRSM_ID(241), RSPROT_OSRSM_ID(241), (RsprotCodecFn)packet_resume_p_countdialog_long_v2_in },
     { RSPROT_OSRSM_ID(242), RSPROT_OSRSM_ID(242), (RsprotCodecFn)packet_resume_p_countdialog_long_v2_in },
 };

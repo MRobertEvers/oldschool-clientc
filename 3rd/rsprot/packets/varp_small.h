@@ -82,7 +82,7 @@ void packet_varp_small_v19_out(RsprotExec *x, MsgVarpSmall *m);
 #define packet_varp_small_osrs241_out packet_varp_small_v4_out
 #define packet_varp_small_osrs242_out packet_varp_small_v11_out
 #define packet_varp_small_osrs243_out packet_varp_small_v6_out
-#define packet_varp_small_osrs243_loc_npc_obj_out packet_varp_small_v6_out
+#define packet_varp_small_osrs243_loc_npc_obj_seq_out packet_varp_small_v6_out
 #define packet_varp_small_rs225_out packet_varp_small_v16_out
 #define packet_varp_small_rs245_2_out packet_varp_small_v16_out
 #define packet_varp_small_rs254_out packet_varp_small_v16_out

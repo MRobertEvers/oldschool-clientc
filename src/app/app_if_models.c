@@ -1091,7 +1091,7 @@ app_player_model_poll(struct App* app)
     /* The entity's movement track — the one the walk/run/idle seqs live on, and
      * the one the viewport model is playing. Its readyanim is the fallback for
      * the window between spawn and the first cycle that stamps the track. */
-    if( lp->animation.secondary.anim_id != (uint16_t)-1 && lp->animation.secondary.anim_id != 0 )
+    if( lp->animation.secondary.anim_id != (int32_t)-1 && lp->animation.secondary.anim_id != 0 )
     {
         seq_id = lp->animation.secondary.anim_id;
         seq_frame = lp->animation.secondary.frame;

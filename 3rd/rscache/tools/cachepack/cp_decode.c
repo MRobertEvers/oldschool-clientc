@@ -2825,7 +2825,20 @@ cs2_seed_script_names(struct cp_cs2_state* state)
             if( line[0] != '[' )
                 continue;
             char* close = strchr(line, ']');
-            if( close )
+            char* comma = strchr(line, ',');
+            if( close && comma && comma < close && strncmp(comma + 1, "script", 6) == 0 &&
+                atoi(comma + 7) == id && strcmp(file, comma + 1) != 0 )
+            {
+                /* `[proc,script<id>]`: the unpack's placeholder, kept in the
+                 * bytes of a cache-made source (the name is encoded). The tree
+                 * calls the script by its pack line's name: the cache's 6716
+                 * is `~torirs_settings_get` to every caller. */
+                char named[1024];
+
+                snprintf(named, sizeof(named), "%.*s,%s]", (int)(comma - line), line, file);
+                RSCache_CS2_NamesSetScript(&state->names, id, named);
+            }
+            else if( close )
             {
                 close[1] = '\0';
                 RSCache_CS2_NamesSetScript(&state->names, id, line);

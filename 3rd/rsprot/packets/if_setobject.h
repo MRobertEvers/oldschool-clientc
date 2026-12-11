@@ -73,7 +73,7 @@ void packet_if_setobject_v25_out(RsprotExec *x, MsgIfSetObject *m);
 void packet_if_setobject_v26_out(RsprotExec *x, MsgIfSetObject *m);
 /* v27 -- revs osrs1. */
 void packet_if_setobject_v27_out(RsprotExec *x, MsgIfSetObject *m);
-/* v28 -- revs osrs243_loc_npc_obj. */
+/* v28 -- revs osrs243_loc_npc_obj_seq. */
 void packet_if_setobject_v28_out(RsprotExec *x, MsgIfSetObject *m);
 
 /* Per-revision entry points: what revision R calls is packet_if_setobject_<R>_out. */
@@ -101,7 +101,7 @@ void packet_if_setobject_v28_out(RsprotExec *x, MsgIfSetObject *m);
 #define packet_if_setobject_osrs241_out packet_if_setobject_v21_out
 #define packet_if_setobject_osrs242_out packet_if_setobject_v22_out
 #define packet_if_setobject_osrs243_out packet_if_setobject_v24_out
-#define packet_if_setobject_osrs243_loc_npc_obj_out packet_if_setobject_v28_out
+#define packet_if_setobject_osrs243_loc_npc_obj_seq_out packet_if_setobject_v28_out
 #define packet_if_setobject_rs225_out packet_if_setobject_v23_out
 #define packet_if_setobject_rs245_2_out packet_if_setobject_v23_out
 #define packet_if_setobject_rs254_out packet_if_setobject_v23_out

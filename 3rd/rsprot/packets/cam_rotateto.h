@@ -47,7 +47,7 @@ void packet_cam_rotateto_v2_out(RsprotExec *x, MsgCamRotateTo *m);
 #define packet_cam_rotateto_osrs241_out packet_cam_rotateto_v1_out
 #define packet_cam_rotateto_osrs242_out packet_cam_rotateto_v1_out
 #define packet_cam_rotateto_osrs243_out packet_cam_rotateto_v1_out
-#define packet_cam_rotateto_osrs243_loc_npc_obj_out packet_cam_rotateto_v1_out
+#define packet_cam_rotateto_osrs243_loc_npc_obj_seq_out packet_cam_rotateto_v1_out
 #define packet_cam_rotateto_osrsm241_out packet_cam_rotateto_v2_out
 #define packet_cam_rotateto_osrsm242_out packet_cam_rotateto_v2_out
 

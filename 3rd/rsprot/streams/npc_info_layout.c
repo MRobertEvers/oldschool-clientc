@@ -823,9 +823,9 @@ static const NpcInfoV6Write k_npc_info_osrs243_write = {
     },
 };
 
-/* osrs243_loc_npc_obj */
-static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_write = {
-    .revision = "osrs243_loc_npc_obj",
+/* osrs243_loc_npc_obj_seq */
+static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_seq_write = {
+    .revision = "osrs243_loc_npc_obj_seq",
     .ext = { 0x4, 0x2000, 0x200000 },
     .bit = {
         [RSPROT_NPC_INFO_B_HEAD_CUSTOMISATION_V2] = 0x80000,
@@ -940,7 +940,7 @@ static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_write = {
         .end_fill = rsprot_p1,
     },
     .sequence = {
-        .id = rsprot_p2_21_add128,
+        .id = rsprot_p4_1234,
         .delay = rsprot_p1,
     },
     .body_customisation_v2 = {
@@ -1011,21 +1011,21 @@ static const NpcInfoV6Write k_npc_info_osrs243_loc_npc_obj_write = {
     },
     .base_animation_set = {
         .flag = rsprot_p4_4321,
-        .anims[0] = rsprot_p2_12,
-        .anims[1] = rsprot_p2_12,
-        .anims[2] = rsprot_p2_12,
-        .anims[3] = rsprot_p2_12_add128,
-        .anims[4] = rsprot_p2_12,
-        .anims[5] = rsprot_p2_21,
-        .anims[6] = rsprot_p2_21_add128,
-        .anims[7] = rsprot_p2_21_add128,
-        .anims[8] = rsprot_p2_12_add128,
-        .anims[9] = rsprot_p2_21_add128,
-        .anims[10] = rsprot_p2_12,
-        .anims[11] = rsprot_p2_21,
-        .anims[12] = rsprot_p2_21,
-        .anims[13] = rsprot_p2_21_add128,
-        .anims[14] = rsprot_p2_12,
+        .anims[0] = rsprot_p4_1234,
+        .anims[1] = rsprot_p4_1234,
+        .anims[2] = rsprot_p4_1234,
+        .anims[3] = rsprot_p4_1234,
+        .anims[4] = rsprot_p4_1234,
+        .anims[5] = rsprot_p4_1234,
+        .anims[6] = rsprot_p4_1234,
+        .anims[7] = rsprot_p4_1234,
+        .anims[8] = rsprot_p4_1234,
+        .anims[9] = rsprot_p4_1234,
+        .anims[10] = rsprot_p4_1234,
+        .anims[11] = rsprot_p4_1234,
+        .anims[12] = rsprot_p4_1234,
+        .anims[13] = rsprot_p4_1234,
+        .anims[14] = rsprot_p4_1234,
     },
 };
 
@@ -1037,7 +1037,7 @@ npc_info_v6_write(RsprotRev rev)
     case RSPROT_OSRS_ID(241): return &k_npc_info_osrs241_write;
     case RSPROT_OSRS_ID(242): return &k_npc_info_osrs242_write;
     case RSPROT_OSRS_ID(243): return &k_npc_info_osrs243_write;
-    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 7): return &k_npc_info_osrs243_loc_npc_obj_write;
+    case RSPROT_REV_ID(RSPROT_FAMILY_OSRS, 243, 15): return &k_npc_info_osrs243_loc_npc_obj_seq_write;
     default: return NULL;
     }
 }

@@ -114,7 +114,7 @@ test_seq_rows_and_events(void)
         World_Cycle(world, 1);
     CHECK(count_events(world, WorldEventKind_AnimFrameSound, 900) == 1,
           "one frame sound: frame 2 has one, frames 1 and 3 do not");
-    CHECK(npc->animation.primary.anim_id == (uint16_t)-1, "one loop of four 2-cycle frames, then done");
+    CHECK(npc->animation.primary.anim_id == (int32_t)-1, "one loop of four 2-cycle frames, then done");
     World_EventsClear(world);
 
     World_NpcSetPrimaryAnimation(world, ni, 900, 0);

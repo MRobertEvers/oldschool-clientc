@@ -465,11 +465,13 @@ int
 rsprot_info_sequence(RsprotInfoBlocks *t, uint32_t bit, const RsprotInfoSequenceEnc *e)
 {
     int before = begin(t, RSPROT_IK_SEQUENCE, bit);
+    int32_t at = t->b->rpos;
     int32_t id = RD(id);
+    int32_t id_width = t->b->rpos - at;
     int32_t delay = RD(delay);
     RsprotInfoOp *op = rsprot_info_emit(t->out, RSPROT_OP_SEQUENCE);
 
-    op->sequence.sequence_id = id_or_none(id);
+    op->sequence.sequence_id = id_or_none_width(id, id_width);
     op->sequence.delay = (uint8_t)delay;
     return block_end(t, before, RSPROT_IK_SEQUENCE, bit);
 }
@@ -905,8 +907,17 @@ rsprot_info_bas_change(RsprotInfoBlocks *t, uint32_t bit, const RsprotInfoBasCha
     int32_t a[15];
     RsprotInfoOp *op;
 
-    for (int i = 0; i < 15; i++)
-        a[i] = (mask & (1 << i)) != 0 ? id_or_none(e->anims[i](t->b)) : -1;
+    for (int i = 0; i < 15; i++) {
+        int32_t at = t->b->rpos;
+        int32_t v;
+
+        if ((mask & (1 << i)) == 0) {
+            a[i] = -1;
+            continue;
+        }
+        v = e->anims[i](t->b);
+        a[i] = id_or_none_width(v, t->b->rpos - at);
+    }
     op = rsprot_info_emit(t->out, RSPROT_OP_BAS_CHANGE);
     op->bas_change.mask = (uint32_t)mask;
     op->bas_change.turnanim = a[0];

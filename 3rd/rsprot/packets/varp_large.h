@@ -84,7 +84,7 @@ void packet_varp_large_v20_out(RsprotExec *x, MsgVarpLarge *m);
 #define packet_varp_large_osrs241_out packet_varp_large_v15_out
 #define packet_varp_large_osrs242_out packet_varp_large_v16_out
 #define packet_varp_large_osrs243_out packet_varp_large_v10_out
-#define packet_varp_large_osrs243_loc_npc_obj_out packet_varp_large_v10_out
+#define packet_varp_large_osrs243_loc_npc_obj_seq_out packet_varp_large_v10_out
 #define packet_varp_large_rs225_out packet_varp_large_v17_out
 #define packet_varp_large_rs245_2_out packet_varp_large_v17_out
 #define packet_varp_large_rs254_out packet_varp_large_v17_out

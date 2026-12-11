@@ -265,9 +265,9 @@ npc_trace_state(struct World* world)
             "primary=%d delay=%d frame=%d secondary=%d\n",
             npc->npc_id, i, (int)world->cycle, npc->grid_position.x, npc->grid_position.z,
             npc->pathing.route_length, npc->orientation.yaw, npc->orientation.dst_yaw,
-            npc->facing.entity_id, (int)(int16_t)npc->animation.primary.anim_id,
+            npc->facing.entity_id, (int)npc->animation.primary.anim_id,
             npc->animation.primary.delay, npc->animation.primary.frame,
-            (int)(int16_t)npc->animation.secondary.anim_id);
+            (int)npc->animation.secondary.anim_id);
     }
 }
 

@@ -179,6 +179,27 @@ lane_compack_layer(
                               &names->alloc[type_id], compack, type);
 }
 
+/* A world's own name table (`configs/torirs/<type>.names`, pinned `id=name`
+ * lines): its records' ids, layered over the tree's like a lane's ledger. */
+int
+cp_names_load_world_table(
+    struct CP_Names* names,
+    const char* type,
+    const char* path)
+{
+    int type_id = cp_type_by_name(type);
+
+    assert(names);
+    assert(path);
+    if( type_id < 0 )
+    {
+        fprintf(stderr, "cachepack: %s: %s is not a config type cachepack encodes\n", path,
+                type);
+        return 0;
+    }
+    return merge_ported_alloc(&names->alloc[type_id], path, type);
+}
+
 int
 cp_names_load_ported_allocs(
     struct CP_Names* names,

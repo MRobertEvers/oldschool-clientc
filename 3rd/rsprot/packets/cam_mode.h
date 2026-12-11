@@ -46,7 +46,7 @@ void packet_cam_mode_v2_out(RsprotExec *x, MsgCamMode *m);
 #define packet_cam_mode_osrs241_out packet_cam_mode_v1_out
 #define packet_cam_mode_osrs242_out packet_cam_mode_v1_out
 #define packet_cam_mode_osrs243_out packet_cam_mode_v1_out
-#define packet_cam_mode_osrs243_loc_npc_obj_out packet_cam_mode_v1_out
+#define packet_cam_mode_osrs243_loc_npc_obj_seq_out packet_cam_mode_v1_out
 #define packet_cam_mode_osrsm241_out packet_cam_mode_v2_out
 #define packet_cam_mode_osrsm242_out packet_cam_mode_v2_out
 
