@@ -785,24 +785,46 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
 
   Which keys count as "read by the client" is the revision's: a field the
   register marks `native` or a param, or a key the type's codec states,
-  unless the codec marks it `CP_KEY_TEXT_ONLY` (no opcode carries it in any
-  revision: a varc's `type`, which only the script compiler reads; its 197
-  lines left the list by that rule). `category` is compared as the id it
-  resolves to: the export writes `category=684`, an authored section
-  `category=door_closed`.
+  except:
+  - a codec key marked `CP_KEY_TEXT_ONLY`, which no opcode carries in any
+    revision (a varc's `type`, read only by the script compiler: 197 lines
+    left the list by this rule);
+  - a register field marked `server_section = own`, which this revision's
+    client does not read from the record: loc and npc `desc` (Jagex's 243
+    cache states opcode 3 on 0 of 63,926 locs and 0 of 17,004 npcs, against
+    18,014 objs; examine text for locs and npcs comes from the server).
+    6,582 lines left the list.
 
-  The list was written on 2026-12-11 (`CACHEPACK_CLIENT_KEYS_WRITE`), after
-  deleting the 606 lines that only repeated the cache's value (446, then
-  105 loc and 55 obj `category` lines the text compare had missed; the
-  server pack is unchanged by either). One `<type> <key> <record>` per
-  line, sorted, so it reads grouped by type and key. 11,221 entries:
+  A register field marked `server_section = adds` (loc and obj `category`)
+  may be stated by a server section only for a record whose cache copy
+  states none; the value reaches the server half only (the server pack's
+  record body), never the client cache. Where the cache states one, the
+  server's line is refused: equal is redundant, other is wrong. 3,852 loc
+  and 32 obj additions left the list by this rule. `category` is compared
+  as the id it resolves to: the export writes `category=684`, an authored
+  section `category=door_closed`. The rule is pinned by
+  `torirspack_policy_test` (`test_client_key_rules`); the pure client's
+  byte-for-byte equality with the cache is the build-level proof that no
+  added category reaches a client.
 
-  | group | entries | the decision |
-  | --- | --- | --- |
-  | category | loc 4,419; obj 33 | asked of the owner: the cache's value, or the server's under a server-only key |
-  | desc | loc 3,475; npc 3,107 | our 243 forms decode opcode 3 (loc_osrs_v4, npc_osrs_v8/v9), which Jagex's 243 cache states on 0 locs and 0 npcs (18,014 objs): if the real client has no loc/npc opcode 3, the forms drop it and these leave by rule; else the register rules `desc` server-only |
-  | values the cache states otherwise | param autodisable 14; npc `param:<name>` 73 | the cache's value, or the server's kept as a server-only key or param |
-  | fields a player sees | 100: loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each (`docs/osrs243_client_drift.tsv`) | per group, the cache's value or a torirs record |
+  One `<type> <key> <record>` per line, sorted, so it reads grouped by type
+  and key. 755 entries, every one debt for the content to fix (the server
+  takes the cache's value; nothing becomes a `torirs` record):
+
+  | group | entries |
+  | --- | --- |
+  | category the server states differently | loc 567; obj 1 |
+  | npc params the cache states otherwise | 73 `npc param:<name> <record>` |
+  | param autodisable | 14 |
+  | fields a player sees (`docs/osrs243_client_drift.tsv`) | 100: loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each |
+
+  **Rewriting the list** after fixing content is one command, and it only
+  removes: `make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>`
+  builds the pure pair with `CACHEPACK_CLIENT_KEYS_WRITE` into a scratch
+  folder, and `tools/client_keys_shrink.py` refuses (writing nothing) an
+  entry the list does not have and any line that only restates the cache's
+  value, naming each. Never edit the list by hand. When it is empty, the
+  file and both `client_keys` lines are deleted and the refusal is absolute.
 
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
@@ -2285,6 +2307,13 @@ Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.
 
 ## Open points
+
+- The 243 loc and npc forms (`src/forms/loc/loc_osrs_v4.c`,
+  `src/forms/npc/npc_osrs_v8.c`, `npc_osrs_v9.c`) still accept opcode 3
+  (`desc`), which the official client does not read for locs and npcs:
+  Jagex's 243 cache states it on 0 of 63,926 locs and 0 of 17,004 npcs
+  (objs: 18,014 of 35,077). The register rules it `server_section = own`
+  (fields/loc.ini, fields/npc.ini); the forms are unchanged.
 
 - The `[default]` record's file id (`0x00FFFFFF`) only has to be outside
   both the client range and the server range.

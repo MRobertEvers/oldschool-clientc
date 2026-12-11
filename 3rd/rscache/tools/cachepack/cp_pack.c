@@ -327,7 +327,10 @@ client_keys_check(
             const char* value = block->lines[l].value;
             const char* cache = NULL;
             char entry[512];
-            char* const* found;
+            char* const* found = NULL;
+            enum CP_ClientKeyVerdict verdict;
+            int adds = 0;
+            int param_line = 0;
 
             if( strcmp(key, "param") == 0 )
             {
@@ -352,6 +355,7 @@ client_keys_check(
                 }
                 if( !cache || strcmp(cache, value) == 0 )
                     continue;
+                param_line = 1;
                 snprintf(entry, sizeof(entry), "%s param:%.*s %s", type, (int)name_len, value,
                          block->debugname);
             }
@@ -369,9 +373,23 @@ client_keys_check(
                 }
                 snprintf(entry, sizeof(entry), "%s %s %s", type, key, block->debugname);
             }
+            {
+                const struct RSCache_RegisterField* field =
+                    param_line || !merged->fields ? NULL
+                                                  : RSCache_RegisterFindLine(merged->fields, key);
+                int cache_states = cache && !cp_value_is_default(cache);
+                int equal = cache ? client_value_equal(ctx, key, cache, value)
+                                  : cp_value_is_default(value);
+
+                verdict = param_line ? CP_CLIENT_KEY_DIFFERS
+                                     : cp_client_key_verdict(field, cache_states, equal);
+                adds = field && field->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS;
+            }
+            if( verdict == CP_CLIENT_KEY_ACCEPT )
+                continue;
             if( ctx->client_keys_write[0] )
             {
-                if( cache && client_value_equal(ctx, key, cache, value) )
+                if( verdict == CP_CLIENT_KEY_REDUNDANT )
                 {
                     char line[1600];
 
@@ -388,23 +406,27 @@ client_keys_check(
                 found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
                                 sizeof(*ctx->client_keys), ck_compare);
             }
-            if( !found )
-            {
-                fprintf(stderr,
-                        "cachepack: %s [%s]: `%s` is a key the client reads, stated in a "
-                        "server section; state it in the record's client section, or "
-                        "delete it (%s does not list it, and only shrinks)\n",
-                        path, block->debugname, key, ctx->client_keys_path);
-                ok = 0;
-                continue;
-            }
-            ctx->client_key_hits[found - ctx->client_keys] = 1;
-            if( cache && client_value_equal(ctx, key, cache, value) )
+            if( found )
+                ctx->client_key_hits[found - ctx->client_keys] = 1;
+            if( verdict == CP_CLIENT_KEY_REDUNDANT )
             {
                 fprintf(stderr,
                         "cachepack: %s [%s]: `%s=%s` is the cache's own value: delete the "
-                        "line and its entry `%s` in %s\n",
-                        path, block->debugname, key, value, entry, ctx->client_keys_path);
+                        "line%s%s%s\n",
+                        path, block->debugname, key, value, found ? " and its entry `" : "",
+                        found ? entry : "", found ? "` in the client-keys list" : "");
+                ok = 0;
+            }
+            else if( !found )
+            {
+                fprintf(stderr,
+                        "cachepack: %s [%s]: `%s=%s` disagrees with the cache's copy of the "
+                        "record (%s): the server agrees with the cache on a key the client "
+                        "reads%s. Fix the content (delete the line, or bind what needs it to "
+                        "the cache's value); %s does not list it, and only shrinks\n",
+                        path, block->debugname, key, value, cache ? cache : "none",
+                        adds ? ", and may only add one where the cache states none" : "",
+                        ctx->client_keys_path);
                 ok = 0;
             }
         }
