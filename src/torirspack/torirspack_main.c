@@ -30,11 +30,18 @@
  *       wide set; the server cache holds it in its `stamp` group, the client
  *       cache beside its files as pack.stamp.
  *
- *   `client`, `server` and `build` hold each output directory's build lock,
- *   `<dir>/.pack.lock` (torirs_pack_lock.h), exclusive while they write it:
- *   a server reading the directory (TORIRSSERVER_SERVER_CACHE) holds it
- *   shared, and each waits for the other, saying so. A directory that already
- *   holds a cache is still refused: every build writes a fresh one.
+ *   `client`, `server` and `build` replace each output directory whole
+ *   (torirs_pack_lock.h, ToriRSServer_PackStage*): the outputs are written
+ *   into staging directories beside the targets, `.<name>.pack-tmp.<pid>`,
+ *   and only when every output was written are they swapped into place, all
+ *   together, under the targets' build locks `<dir>/.pack.lock` taken
+ *   exclusive (server before client). A server reading a directory
+ *   (TORIRSSERVER_SERVER_CACHE) holds its lock shared, so it sees the old
+ *   pair or the new pair, never half of one; a failed or interrupted build
+ *   leaves the old caches untouched, and what an interrupted one left beside
+ *   them is removed by the next build. On Windows (no rename of a directory
+ *   with open files) the outputs are written in place and a directory that
+ *   already holds a cache is refused, as before.
  *
  *   torirspack stamp-check <client cache dir> <server cache dir>
  *       Exit 0 when the two belong to one build: the stamps match and the
@@ -881,36 +888,37 @@ main(
         struct RSCache_PackRevError err;
         struct RSCache_PackStamp stamp;
         uint32_t master_crc = 0;
-        /* Each output directory's build lock (torirs_pack_lock.h), exclusive
-         * from before the first byte is written until the last: a server
-         * reading the directory holds it shared, so it never sees half a
-         * cache, and a build never writes under a server that is reading. In
-         * order client then server, the same order every build takes them. */
-        const char* lock_dirs[2] = { is_build ? client_out : (is_client ? out_dir : NULL),
-                                     is_build ? server_out : (is_server ? out_dir : NULL) };
-        long locks[2] = { -1, -1 };
+        /* Each output directory is replaced whole (torirs_pack_lock.h): the
+         * build writes a staging directory beside it, holding that one's lock
+         * exclusive, and only a build that succeeded is swapped into place,
+         * under the targets' locks, server before client (the order a
+         * reading server takes them). Until then the old cache stays whole
+         * and readable; a failed or interrupted build leaves it untouched. */
+        const char* targets[2] = { is_build ? server_out : (is_server ? out_dir : NULL),
+                                   is_build ? client_out : (is_client ? out_dir : NULL) };
+        struct ToriRSServerPackStage stages[2];
+        int stage_count = 0;
+        int server_stage = -1;
+        int client_stage = -1;
 
-        for( int l = 0; l < 2; l++ )
+        memset(stages, 0, sizeof(stages));
+        for( int t = 0; t < 2; t++ )
         {
-            if( !lock_dirs[l] )
+            if( !targets[t] )
                 continue;
-            if( !make_dir(lock_dirs[l]) )
+            if( !ToriRSServer_PackStageBegin(&stages[stage_count], targets[t], "torirspack") )
             {
-                for( int k = 0; k < l; k++ )
-                    ToriRSServer_PackUnlock(locks[k]);
+                fprintf(stderr, "torirspack: nothing written; %s is as it was\n", targets[t]);
+                for( int k = 0; k < stage_count; k++ )
+                    ToriRSServer_PackStageAbort(&stages[k]);
                 session_free(&session);
                 return 1;
             }
-            locks[l] = ToriRSServer_PackLockExclusive(lock_dirs[l], "torirspack");
-            if( locks[l] < 0 )
-            {
-                fprintf(stderr, "torirspack: cannot lock %s/.pack.lock; nothing written\n",
-                        lock_dirs[l]);
-                for( int k = 0; k < l; k++ )
-                    ToriRSServer_PackUnlock(locks[k]);
-                session_free(&session);
-                return 1;
-            }
+            if( t == 0 )
+                server_stage = stage_count;
+            else
+                client_stage = stage_count;
+            stage_count++;
         }
 
         memset(&ctx, 0, sizeof(ctx));
@@ -920,13 +928,13 @@ main(
             print_error(&err);
         if( ok && (is_client || is_build) )
         {
-            const char* dir = is_build ? client_out : out_dir;
+            const char* dir = stages[client_stage].staged;
 
             ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir, &master_crc,
                                                &err);
             if( ok )
-                printf("torirspack: wrote the client output into %s: master index CRC %08x\n",
-                       dir, master_crc);
+                printf("torirspack: wrote the client output for %s: master index CRC %08x\n",
+                       stages[client_stage].target, master_crc);
             else if( err.message[0] )
                 print_error(&err);
             if( ok && is_build )
@@ -941,11 +949,13 @@ main(
             {
                 /* The master CRC of the client cache named, from its own
                  * reference tables (it need not carry a pack.stamp). */
+                long client_lock = ToriRSServer_PackLockShared(client_dir);
                 struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(client_dir);
                 char why[512] = "";
                 uint8_t* master = NULL;
                 size_t size = 0;
 
+                ToriRSServer_PackUnlock(client_lock);
                 if( disk )
                     master = RSCache_MasterIndexBuild(disk, &size, &master_crc, why, sizeof(why));
                 ok = master != NULL;
@@ -960,10 +970,30 @@ main(
             build_stamp(&session, master_crc, &stamp);
         }
         if( ok && (is_server || is_build) )
-            ok = write_server(&session, &ctx, &stamp, is_build ? server_out : out_dir);
+            ok = write_server(&session, &ctx, &stamp, stages[server_stage].staged);
         cp_rev_close(&ctx);
-        for( int l = 1; l >= 0; l-- )
-            ToriRSServer_PackUnlock(locks[l]);
+        if( ok )
+        {
+            char why[1024];
+
+            ok = ToriRSServer_PackStageCommit(stages, stage_count, "torirspack", why, sizeof(why));
+            if( ok )
+                for( int k = 0; k < stage_count; k++ )
+                    printf("torirspack: %s replaced\n", stages[k].target);
+            else
+                fprintf(stderr, "torirspack: not swapped into place: %s; every output is as it "
+                                "was\n",
+                        why);
+        }
+        else
+        {
+            for( int k = 0; k < stage_count; k++ )
+            {
+                ToriRSServer_PackStageAbort(&stages[k]);
+                fprintf(stderr, "torirspack: the build failed; %s is as it was\n",
+                        stages[k].target);
+            }
+        }
         if( ok && state_path )
             ok = write_state(&session, state_path);
     }

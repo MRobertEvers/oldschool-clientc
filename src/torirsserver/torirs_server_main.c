@@ -73,6 +73,7 @@
 #include "torirs_server_host.h"
 #include "torirs_server_oauth.h"
 #include "torirs_server_save.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_session.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_savefile.h"
@@ -864,6 +865,9 @@ main(
 
     /* No server pack, or a stale one: the message names the command that
      * builds it, and the world does not start on half a content load. */
+    /* Booted from a server cache, the JS5 store is opened while the boot holds
+     * the cache pair's locks, and pinned to it (torirs_server_servcache.h). */
+    ToriRSServer_ServCacheSetClientOpener(ToriRSServer_SessionJs5OpenPinned);
     if( ToriRSServer_BootLoad(&config) == TORIRSSERVER_BOOT_NO_PACK )
     {
         ToriRSServer_BootFree();

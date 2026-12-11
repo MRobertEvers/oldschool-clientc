@@ -1375,7 +1375,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_debug_json.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
-	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c \
+	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
 	torirsserver/torirs_server_paramtable.c \
@@ -9484,10 +9484,37 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
 		$(RSPROT_INCLUDES) -o $(OBJ_DIR)/servcache_equal_test torirsserver/test/servcache_equal_test.c \
+		torirsserver/test/servcache_dump.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
 	@test -n "$(SERVCACHE_ARGS)" || { echo "test-torirsserver-servcache: set SERVCACHE_ARGS" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
+
+# A live reload in the server-cache mode leaves the world holding what today's
+# reload does, edit by edit (an npc's server field, a script body, a `.spawn`
+# row added and removed, a suppression row, nothing at all), and the reload's
+# refusals (another composition, a stamp that no longer matches, a build
+# holding the lock). The driver copies the content tree, rebuilds each mode's
+# inputs the way a developer would (cachepack + sscompile + the text for
+# today's mode; sscompile + `torirspack build` into the existing directories
+# for the server cache) and compares the two worlds' dumps.
+# SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
+# revconfig> <scratch dir> [<a revconfig of other lanes, for the lanes refusal>]; LANES= the
+# revconfig's lanes.
+.PHONY: test-torirsserver-servcache-reload
+test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
+		$(RSPROT_INCLUDES) -o $(OBJ_DIR)/servcache_reload_test torirsserver/test/servcache_reload_test.c \
+		torirsserver/test/servcache_dump.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+	$(MAKE) torirspack
+	$(MAKE) -C $(RSCACHE_DIR)/tools cachepack
+	@test -n "$(SERVCACHE_RELOAD_ARGS)" || { echo "test-torirsserver-servcache-reload: set SERVCACHE_RELOAD_ARGS" >&2; exit 2; }
+	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
+		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
+		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
+		$(SERVCACHE_RELOAD_ARGS)
 
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every

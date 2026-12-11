@@ -28,8 +28,10 @@
  *      and every obj row, in roster and list order); the two dumps must be
  *      identical. The old boot reads the `.spawn` text, the new one the
  *      cache's mapspawns index. After its dump the new-mode child checks that
- *      a spawn reload (the content half, and a control-link RELOAD) is
- *      refused and leaves the tables alone.
+ *      the content half of a spawn reload refuses `.spawn` text, and that a
+ *      control-link RELOAD naming a spawn file re-reads the unchanged cache
+ *      pair as a no-op (OK, nothing added or removed) and leaves the tables
+ *      alone. servcache_reload_test.c covers reloads that change something.
  *
  * Usage: servcache_equal_test <content> <server pack> <server cache>
  *                             <script pack dir> <client cache> <scratch dir>
@@ -42,6 +44,7 @@
 #include "torirs_server_control.h"
 #include "torirs_server_servcache.h"
 #include "torirs_server_servpack.h"
+#include "servcache_dump.h"
 
 #include "content/content_fields.h"
 #include "serverscript/ssvm_provider.h"
@@ -624,160 +627,14 @@ scripts_compare(
 
 /* ---- 3. two boots ------------------------------------------------------- */
 
-struct SymRow
-{
-    int id;
-    const char* name;
-};
-
-static int
-sym_row_cmp(
-    const void* a,
-    const void* b)
-{
-    const struct SymRow* x = a;
-    const struct SymRow* y = b;
-
-    if( x->id != y->id )
-        return x->id < y->id ? -1 : 1;
-    return strcmp(x->name, y->name);
-}
-
-static void
-dump_state(FILE* out)
-{
-    fprintf(out, "errors %d\n", ToriRSServer_ContentErrorCount());
-    fprintf(out, "objinfo %d npcinfo %d locinfo %d structinfo %d structparams %d\n",
-            ToriRSServer_ObjInfoCount(), ToriRSServer_NpcInfoCount(), ToriRSServer_LocInfoCount(),
-            ToriRSServer_StructInfoCount(), ToriRSServer_StructInfoParamCount());
-    fprintf(out, "locinfo params %d overlaid %d names %d sizes %d categories %d ops %d\n",
-            ToriRSServer_LocInfoParamCount(), ToriRSServer_LocInfoParamOverlaidCount(),
-            ToriRSServer_LocInfoNameCount(), ToriRSServer_LocInfoSizeCount(),
-            ToriRSServer_LocInfoCategoryCount(), ToriRSServer_LocInfoOpCount());
-    fprintf(out, "varp slots client_top %d server_count %d\n",
-            ToriRSServer_VarpSlots()->client_top, ToriRSServer_VarpSlots()->server_count);
-    for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
-    {
-        int count = ToriRSServer_ContentSymbolWalk((enum ToriRSServerPackKind)kind, -1, NULL,
-                                                   NULL);
-
-        fprintf(out, "symbols %d count %d bound %d\n", kind, count,
-                ToriRSServer_ContentSymbolCount((enum ToriRSServerPackKind)kind));
-        /* By id: a server cache's name table holds no file order, so the walk
-         * order of `category` and `stat` is ids ascending, not pack/<ns>.pack's
-         * line order. Lookups are by name or id; the walk is compared as a set. */
-        struct SymRow* rows = calloc((size_t)(count ? count : 1), sizeof(*rows));
-
-        assert(rows);
-        for( int i = 0; i < count; i++ )
-        {
-            const char* name = NULL;
-
-            rows[i].id = -1;
-            ToriRSServer_ContentSymbolWalk((enum ToriRSServerPackKind)kind, i, &rows[i].id, &name);
-            rows[i].name = name ? name : "-";
-        }
-        qsort(rows, (size_t)count, sizeof(*rows), sym_row_cmp);
-        for( int i = 0; i < count; i++ )
-            fprintf(out, "sym %d %d %s %d\n", kind, rows[i].id, rows[i].name,
-                    ToriRSServer_ContentSymbolIsMinted((enum ToriRSServerPackKind)kind,
-                                                       rows[i].id));
-        free(rows);
-    }
-    {
-        int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_NPC, -1, NULL, NULL);
-        const struct ToriRSServerNpcDef* d = ToriRSServer_ContentNpcDefault();
-
-        fprintf(out, "npcdefault %d %d %d %d %d %d %d %d %d\n", d->hitpoints, d->attack,
-                d->respawnrate, d->wanderrange, d->blockwalk, d->huntmode, d->huntrange,
-                d->maxrange, d->attackrate);
-        for( int i = 0; i < count; i++ )
-        {
-            int id = -1;
-
-            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_NPC, i, &id, NULL);
-            d = ToriRSServer_ContentNpc(id);
-            if( !d )
-                continue;
-            fprintf(out,
-                    "npc %d %s hp %d att %d str %d def %d mag %d rng %d resp %d timer %d dd %d "
-                    "wr %d bw %d bs %d mr %d nm %d ts %d face %d hm %d hr %d mx %d gc %d ret %d "
-                    "fm %d hb %d hs %d ar %d arng %d dt %d anims %d %d %d drop %d snd %d %d %d "
-                    "params %d patrol %d mode %d/%d\n",
-                    id, d->symbol ? d->symbol : "-", d->hitpoints, d->attack, d->strength,
-                    d->defence, d->magic, d->ranged, d->respawnrate, d->timer, d->death_delay,
-                    d->wanderrange, d->blockwalk, d->blocksight, d->moverestrict, d->nomove,
-                    d->turnspeed, d->facing, (int)d->huntmode, d->huntrange, d->maxrange,
-                    d->givechase, d->retaliate, d->forcemulti, d->healthbar, d->hitsplat,
-                    d->attackrate, d->attackrange, d->damagetype, d->attack_anim,
-                    d->defend_anim, d->death_anim, d->death_drop, d->attack_sound,
-                    d->defend_sound, d->death_sound, d->param_count, d->patrol_count,
-                    d->defaultmode, d->defaultmode_stated);
-            for( int b = 0; b < TORIRSSERVER_PARAM_BONUS_COUNT; b++ )
-                fprintf(out, " %d", d->bonus[b]);
-            fprintf(out, "\n");
-        }
-    }
-    {
-        int count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, -1, NULL, NULL);
-
-        for( int i = 0; i < count; i++ )
-        {
-            int id = -1;
-            const struct ToriRSServerVarpDef* v;
-
-            ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, NULL);
-            v = ToriRSServer_ContentVarp(id);
-            fprintf(out, "varp %d slot %d", id, ToriRSServer_VarpSlot(id));
-            if( v )
-                fprintf(out, " %s %d %d %d %d %d %d", v->symbol ? v->symbol : "-", v->transmit,
-                        v->protect, v->scope_perm, v->clientcode, v->wholewrite_allowed,
-                        v->wholeread_allowed);
-            fprintf(out, "\n");
-        }
-    }
-    for( int i = 0;; i++ )
-    {
-        const struct ToriRSServerLocDef* l = ToriRSServer_ContentLocAt(i);
-
-        if( !l )
-            break;
-        fprintf(out, "loc %d %s %d %d\n", l->loc_id, l->symbol ? l->symbol : "-", l->category,
-                l->next_loc_stage);
-    }
-    /* The spawn tables, every row in order: an npc's roster position is its
-     * static-spawn number and decides its slot, and ground objs stack in list
-     * order. An npc row's event by NAME: its index is only a position in this
-     * process's event table. */
-    {
-        int count = 0;
-        const struct ToriRSServerMapNpcSpawn* npcs = ToriRSServer_ContentNpcSpawns(&count);
-
-        fprintf(out, "npc spawns %d\n", count);
-        for( int i = 0; i < count; i++ )
-        {
-            const char* event = npcs[i].event >= 0 ? ToriRSServer_ContentEventName(npcs[i].event)
-                                                   : "-";
-
-            fprintf(out, "spawn npc %d %d %d %d %d %s\n", i, npcs[i].npc_id, npcs[i].x,
-                    npcs[i].z, npcs[i].level, event ? event : "(event without a name)");
-        }
-    }
-    {
-        int count = 0;
-        const struct ToriRSServerMapObjSpawn* objs = ToriRSServer_ContentObjSpawns(&count);
-
-        fprintf(out, "obj spawns %d\n", count);
-        for( int i = 0; i < count; i++ )
-            fprintf(out, "spawn obj %d %d %d %d %d %d\n", i, objs[i].obj_id, objs[i].count,
-                    objs[i].x, objs[i].z, objs[i].level);
-    }
-}
+/* The dump both boots write: servcache_dump.c. */
 
 /*
- * In the new mode, after the dump: every way back to the `.spawn` text after
- * boot refuses and leaves the tables as the cache gave them. 1 when it does;
- * 0 after saying what did not refuse (on stderr: the child's log).
+ * In the new mode, after the dump: the `.spawn` text is never read after boot
+ * (the content half refuses it), and a RELOAD naming a spawn file reloads the
+ * cache pair, unchanged here, as a no-op. 1 when both hold and the tables are
+ * as the cache gave them; 0 after saying what did not (on stderr: the child's
+ * log).
  */
 static int
 spawn_reload_refused(const char* content)
@@ -792,7 +649,7 @@ spawn_reload_refused(const char* content)
     int count_before = 0;
     int count_after = 0;
     int ok = 1;
-    int refused_line = 0;
+    int unchanged_line = 0;
 
     snprintf(scripts_dir, sizeof(scripts_dir), "%s/server/scripts", content);
     npcs = ToriRSServer_ContentNpcSpawns(&count_before);
@@ -813,7 +670,7 @@ spawn_reload_refused(const char* content)
     }
 
     /* The control link's RELOAD, as the map editor sends it after a spawn
-     * save. */
+     * save: the rebuilt pair is re-read whole, and nothing was rebuilt. */
     request = calloc(1, sizeof(*request));
     srv = calloc(1, sizeof(*srv));
     assert(request);
@@ -822,13 +679,15 @@ spawn_reload_refused(const char* content)
     snprintf(request->spawn_files[0], sizeof(request->spawn_files[0]), "%s", file);
     ToriRSServer_Reload(srv, request, result);
     for( int i = 0; i < result->line_count; i++ )
-        refused_line |= strstr(result->lines[i], "spawns: 0 of 1 file(s) re-read") != NULL;
-    if( result->status != TORIRSSERVER_RELOAD_FAILED || result->spawns_changed != 0 ||
-        !refused_line )
+        unchanged_line |= strstr(result->lines[i], "spawns: the mapspawns index is unchanged") != NULL;
+    if( result->status != TORIRSSERVER_RELOAD_OK || result->spawns_changed != 0 ||
+        result->groups_replaced != 0 || !unchanged_line )
     {
-        fprintf(stderr, "servcache-equal: a RELOAD naming a spawn file was not refused (status "
-                        "%d, %d changed, refusal line %s)\n",
-                (int)result->status, result->spawns_changed, refused_line ? "present" : "absent");
+        fprintf(stderr, "servcache-equal: a RELOAD of the unchanged cache was not a no-op "
+                        "(status %d, %d spawn(s) changed, %d group(s) replaced, unchanged line "
+                        "%s)\n",
+                (int)result->status, result->spawns_changed, result->groups_replaced,
+                unchanged_line ? "present" : "absent");
         ok = 0;
     }
 
@@ -882,7 +741,7 @@ boot_dump(
             _exit(3);
         out = fopen(path, "w");
         assert(out);
-        dump_state(out);
+        ServCacheDump_State(out);
         fclose(out);
         if( server_cache && !spawn_reload_refused(content) )
         {
@@ -921,7 +780,9 @@ boots_compare(
     if( old_rc != 0 )
         fail("the boot on today's pack failed (%d; %s)", old_rc, old_log);
     if( new_rc == 4 )
-        fail("on the server cache, a spawn reload was not refused (%s)", new_log);
+        fail("on the server cache, spawn text was read or an unchanged RELOAD was not a no-op "
+             "(%s)",
+             new_log);
     else if( new_rc != 0 )
         fail("the boot on the server cache failed (%d; %s)", new_rc, new_log);
     if( old_rc || new_rc )

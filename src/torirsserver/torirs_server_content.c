@@ -2295,49 +2295,64 @@ ToriRSServer_ContentSpawnsRefused(void)
     return g_spawns_refused;
 }
 
-int
-ToriRSServer_ContentLoadSpawnsFromCache(
+/* A server cache's mapspawns index, decoded and held to the lanes, ready to
+ * become the spawn tables (spawns_install). */
+struct ToriRSServerSpawnsStaged
+{
+    struct ToriRSMapSpawns spawns;
+    int event_slot[TORIRS_SPAWN_EVENT_MAX];
+    char content_dir[1024];
+    char cache_dir[1024];
+};
+
+/* Decode `cache`'s mapspawns index and check its lanes against `lanes`.
+ * Interns its event names (additive: a name the running tables do not use is
+ * a harmless extra entry). NULL with `why` on any refusal. */
+static struct ToriRSServerSpawnsStaged*
+spawns_stage(
     struct ToriRSServerCache* cache,
     const char* content_dir,
     const char* const* lanes,
-    int lane_count)
+    int lane_count,
+    char* why,
+    size_t why_cap)
 {
+    struct ToriRSServerSpawnsStaged* staged;
     struct TorirsPack_GroupFiles info;
     struct TorirsPack_GroupFiles squares;
-    struct ToriRSMapSpawns spawns;
-    int event_slot[TORIRS_SPAWN_EVENT_MAX];
-    char why[512] = "";
     int found_info;
     int found_squares;
     int ok;
 
-    assert(cache);
-    assert(cache->disk);
-    assert(lane_count >= 0);
-    if( lane_count > 0 )
-        assert(lanes);
-    spawn_tables_free();
-    g_spawns_from_cache = 0;
-
+    why[0] = '\0';
+    staged = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*staged));
+    assert(staged);
+    if( content_dir )
+        snprintf(staged->content_dir, sizeof(staged->content_dir), "%s", content_dir);
+    snprintf(staged->cache_dir, sizeof(staged->cache_dir), "%s", cache->dir);
     found_info = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP, &info);
     found_squares = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP_SQUARES, &squares);
     if( found_info <= 0 || found_squares <= 0 )
-        snprintf(why, sizeof(why), "group `%s` %s, group `%s` %s", TORIRS_MAPSPAWNS_GROUP,
+        snprintf(why, why_cap, "group `%s` %s, group `%s` %s", TORIRS_MAPSPAWNS_GROUP,
                  found_info < 0 ? "does not load" : (found_info ? "found" : "is missing"),
                  TORIRS_MAPSPAWNS_GROUP_SQUARES,
                  found_squares < 0 ? "does not load" : (found_squares ? "found" : "is missing"));
     else if( info.count != 1 || info.ids[0] != 0 )
-        snprintf(why, sizeof(why), "group `%s` holds %d file(s), not the one file 0",
+        snprintf(why, why_cap, "group `%s` holds %d file(s), not the one file 0",
                  TORIRS_MAPSPAWNS_GROUP, info.count);
     ok = !why[0] && ToriRSMapSpawns_Decode(info.data[0], info.sizes[0], squares.count,
                                            squares.ids, (const uint8_t* const*)squares.data,
-                                           squares.sizes, &spawns, why, sizeof(why));
+                                           squares.sizes, &staged->spawns, why, why_cap);
     TorirsPack_GroupFilesFree(&info);
     TorirsPack_GroupFilesFree(&squares);
     if( !ok )
     {
-        CONTENT_ERROR("the server cache %s's mapspawns index: %s\n", cache->dir, why);
-        return -1;
+        char inner[512];
+
+        snprintf(inner, sizeof(inner), "%s", why);
+        snprintf(why, why_cap, "the server cache %s's mapspawns index: %s", cache->dir, inner);
+        ToriMem_Free(ToriMem_ServerContent(), staged);
+        return NULL;
     }
 
     /* The lanes the index merged must be the lanes this world loads, in the
@@ -2345,76 +2360,87 @@ ToriRSServer_ContentLoadSpawnsFromCache(
      * world built with it. */
     {
         const char* index_lanes[TORIRS_MAPSPAWNS_LANES_MAX];
-        int same = spawns.lane_count == lane_count;
+        int same = staged->spawns.lane_count == lane_count;
 
-        for( int l = 0; l < spawns.lane_count; l++ )
-            index_lanes[l] = spawns.lanes[l];
+        for( int l = 0; l < staged->spawns.lane_count; l++ )
+            index_lanes[l] = staged->spawns.lanes[l];
         for( int l = 0; same && l < lane_count; l++ )
         {
             assert(lanes[l]);
-            same = strcmp(spawns.lanes[l], lanes[l]) == 0;
+            same = strcmp(staged->spawns.lanes[l], lanes[l]) == 0;
         }
         if( !same )
         {
             char built[600];
             char loaded[600];
 
-            spawn_lanes_text(index_lanes, spawns.lane_count, built, sizeof(built));
+            spawn_lanes_text(index_lanes, staged->spawns.lane_count, built, sizeof(built));
             spawn_lanes_text(lanes, lane_count, loaded, sizeof(loaded));
-            CONTENT_ERROR("the server cache %s's mapspawns index was built with lane(s) %s; this "
-                          "world loads lane(s) %s. Its rows are refused rather than stood up "
-                          "beside records and scripts from another composition: build the "
-                          "cache from a pack revconfig whose [sources] lanes matches\n",
-                          cache->dir, built, loaded);
-            ToriRSMapSpawns_Free(&spawns);
-            return -1;
+            snprintf(why, why_cap,
+                     "the server cache %s's mapspawns index was built with lane(s) %s; this "
+                     "world loads lane(s) %s. Its rows are refused rather than stood up beside "
+                     "records and scripts from another composition: build the cache from a "
+                     "pack revconfig whose [sources] lanes matches",
+                     cache->dir, built, loaded);
+            ToriRSServer_ContentSpawnsStagedFree(staged);
+            return NULL;
         }
     }
 
     /* The build's event index -> this process's: interned in the build's
      * order, so a fresh process gets the same numbers the text would. */
-    for( int e = 0; e < spawns.events.count; e++ )
+    for( int e = 0; e < staged->spawns.events.count; e++ )
     {
-        event_slot[e] = ToriRSSpawnText_EventIntern(&g_spawn_events, spawns.events.names[e]);
-        if( event_slot[e] < 0 )
+        staged->event_slot[e] =
+            ToriRSSpawnText_EventIntern(&g_spawn_events, staged->spawns.events.names[e]);
+        if( staged->event_slot[e] < 0 )
         {
-            CONTENT_ERROR("the server cache's mapspawns index: more than %d world events tag "
-                          "spawns\n",
-                          TORIRS_SPAWN_EVENT_MAX);
-            ToriRSMapSpawns_Free(&spawns);
-            return -1;
+            snprintf(why, why_cap,
+                     "the server cache's mapspawns index: more than %d world events tag spawns",
+                     TORIRS_SPAWN_EVENT_MAX);
+            ToriRSServer_ContentSpawnsStagedFree(staged);
+            return NULL;
         }
     }
+    return staged;
+}
 
-    if( spawns.npc_count > 0 )
+/* `staged` becomes the spawn tables (consumed). */
+static void
+spawns_install(struct ToriRSServerSpawnsStaged* staged)
+{
+    const struct ToriRSMapSpawns* spawns = &staged->spawns;
+
+    spawn_tables_free();
+    if( spawns->npc_count > 0 )
     {
         g_npc_spawns = ToriMem_Alloc(ToriMem_ServerContent(),
-                                     (size_t)spawns.npc_count * sizeof(*g_npc_spawns));
+                                     (size_t)spawns->npc_count * sizeof(*g_npc_spawns));
         assert(g_npc_spawns);
-        for( int i = 0; i < spawns.npc_count; i++ )
+        for( int i = 0; i < spawns->npc_count; i++ )
         {
-            g_npc_spawns[i] = spawns.npcs[i];
+            g_npc_spawns[i] = spawns->npcs[i];
             if( g_npc_spawns[i].event >= 0 )
-                g_npc_spawns[i].event = event_slot[g_npc_spawns[i].event];
+                g_npc_spawns[i].event = staged->event_slot[g_npc_spawns[i].event];
         }
-        g_npc_spawn_count = g_npc_spawn_capacity = spawns.npc_count;
+        g_npc_spawn_count = g_npc_spawn_capacity = spawns->npc_count;
     }
-    if( spawns.obj_count > 0 )
+    if( spawns->obj_count > 0 )
     {
         g_obj_spawns = ToriMem_Alloc(ToriMem_ServerContent(),
-                                     (size_t)spawns.obj_count * sizeof(*g_obj_spawns));
+                                     (size_t)spawns->obj_count * sizeof(*g_obj_spawns));
         assert(g_obj_spawns);
-        memcpy(g_obj_spawns, spawns.objs, (size_t)spawns.obj_count * sizeof(*g_obj_spawns));
-        g_obj_spawn_count = g_obj_spawn_capacity = spawns.obj_count;
+        memcpy(g_obj_spawns, spawns->objs, (size_t)spawns->obj_count * sizeof(*g_obj_spawns));
+        g_obj_spawn_count = g_obj_spawn_capacity = spawns->obj_count;
     }
-    for( int f = 0; f < spawns.file_count; f++ )
+    for( int f = 0; f < spawns->file_count; f++ )
     {
-        const struct ToriRSMapSpawnsFile* file = &spawns.files[f];
+        const struct ToriRSMapSpawnsFile* file = &spawns->files[f];
         struct SpawnFileRows* rows;
         char rel[1600];
 
-        if( file->origin == TORIRS_MAPSPAWNS_ORIGIN_LANE && content_dir )
-            snprintf(rel, sizeof(rel), "%s/%s", content_dir, file->path);
+        if( file->origin == TORIRS_MAPSPAWNS_ORIGIN_LANE && staged->content_dir[0] )
+            snprintf(rel, sizeof(rel), "%s/%s", staged->content_dir, file->path);
         else
             snprintf(rel, sizeof(rel), "%s", file->path);
         rows = spawn_file_add(rel);
@@ -2427,16 +2453,77 @@ ToriRSServer_ContentLoadSpawnsFromCache(
                                                             rows->obj_count, sizeof(*g_obj_spawns))
                                          : NULL;
     }
-    ok = (int)spawns.suppressed;
     g_spawns_from_cache = 1;
     fprintf(stderr,
             "torirsserver: spawns from the server cache %s's mapspawns index: %d npc, %d obj in "
             "%d file(s), %d event(s), %d lane(s), %u suppressed at build; no .spawn text is "
             "read\n",
-            cache->dir, g_npc_spawn_count, g_obj_spawn_count, spawns.file_count,
-            spawns.events.count, spawns.lane_count, spawns.suppressed);
-    ToriRSMapSpawns_Free(&spawns);
-    return ok;
+            staged->cache_dir, g_npc_spawn_count, g_obj_spawn_count, spawns->file_count,
+            spawns->events.count, spawns->lane_count, spawns->suppressed);
+    ToriRSServer_ContentSpawnsStagedFree(staged);
+}
+
+struct ToriRSServerSpawnsStaged*
+ToriRSServer_ContentSpawnsStage(
+    struct ToriRSServerCache* cache,
+    const char* content_dir,
+    const char* const* lanes,
+    int lane_count,
+    char* why,
+    size_t why_cap)
+{
+    assert(cache);
+    assert(cache->disk);
+    assert(why);
+    assert(lane_count >= 0);
+    if( lane_count > 0 )
+        assert(lanes);
+    return spawns_stage(cache, content_dir, lanes, lane_count, why, why_cap);
+}
+
+void
+ToriRSServer_ContentSpawnsInstall(struct ToriRSServerSpawnsStaged* staged)
+{
+    assert(staged);
+    spawns_install(staged);
+}
+
+void
+ToriRSServer_ContentSpawnsStagedFree(struct ToriRSServerSpawnsStaged* staged)
+{
+    if( !staged )
+        return;
+    ToriRSMapSpawns_Free(&staged->spawns);
+    ToriMem_Free(ToriMem_ServerContent(), staged);
+}
+
+int
+ToriRSServer_ContentLoadSpawnsFromCache(
+    struct ToriRSServerCache* cache,
+    const char* content_dir,
+    const char* const* lanes,
+    int lane_count)
+{
+    struct ToriRSServerSpawnsStaged* staged;
+    char why[1400];
+    int suppressed;
+
+    assert(cache);
+    assert(cache->disk);
+    assert(lane_count >= 0);
+    if( lane_count > 0 )
+        assert(lanes);
+    spawn_tables_free();
+    g_spawns_from_cache = 0;
+    staged = spawns_stage(cache, content_dir, lanes, lane_count, why, sizeof(why));
+    if( !staged )
+    {
+        CONTENT_ERROR("%s\n", why);
+        return -1;
+    }
+    suppressed = (int)staged->spawns.suppressed;
+    spawns_install(staged);
+    return suppressed;
 }
 
 /* Merged tables again from every file's rows, in walk order, then the
@@ -2550,9 +2637,10 @@ ToriRSServer_ContentReloadSpawnFiles(
          * suppressions, with no `-name` rows to re-apply. Merging one file's
          * text into them would stand up a world no build describes. */
         fprintf(stderr,
-                "torirsserver: reload: spawns REFUSED: they came from the server cache's "
-                "mapspawns index, and live reload of spawns is not supported in that mode; "
-                "%d file(s) not read (rebuild the cache with `torirspack build` and restart)\n",
+                "torirsserver: reload: spawn text REFUSED: the spawns came from the server "
+                "cache's mapspawns index, and they reload from the rebuilt cache, never from "
+                "`.spawn` text; %d file(s) not read (rebuild the cache with `torirspack build` "
+                "and RELOAD)\n",
                 file_count);
         return 0;
     }
@@ -4337,6 +4425,21 @@ content_reload_check_record(
 
 /* The structure only: RSCache_BandDecode applies no binding, so the check has
  * no side effect (the obj binding writes the requirement table). */
+/* A band as the boot reads it, into `record` only: today's pack's band
+ * format, or a server cache's server section (g_band_sections). The bytes
+ * consumed, -1 when it does not decode. */
+static int
+content_band_decode_raw(
+    const struct RSCache_Register* fields,
+    struct RSCache_BandRecord* record,
+    const uint8_t* band,
+    uint32_t size)
+{
+    if( g_band_sections )
+        return TorirsPack_SectionDecode(fields, record, band, size);
+    return RSCache_BandDecode(fields, record, band, (int)size);
+}
+
 static void
 content_reload_check_band(
     void* context,
@@ -4350,7 +4453,7 @@ content_reload_check_band(
     assert(check);
     (void)id;
     RSCache_BandRecordReset(&record);
-    if( RSCache_BandDecode(check->fields, &record, band, (int)size) != (int)size )
+    if( content_band_decode_raw(check->fields, &record, band, size) != (int)size )
         check->failed++;
     RSCache_BandRecordFree(&record);
 }
@@ -4409,7 +4512,7 @@ content_reload_check(
             return 0;
         }
         RSCache_BandRecordReset(&record);
-        whole = RSCache_BandDecode(fields, &record, band, (int)size) == (int)size;
+        whole = content_band_decode_raw(fields, &record, band, size) == (int)size;
         RSCache_BandRecordFree(&record);
         RSCACHE_FREE(owned);
         if( !whole )
@@ -4419,6 +4522,24 @@ content_reload_check(
         }
     }
     return 1;
+}
+
+int
+ToriRSServer_ContentReloadCheck(
+    struct RSCache_ServerPack* pack,
+    int config_kind,
+    char* why,
+    size_t why_size)
+{
+    assert(pack);
+    assert(why);
+    why[0] = '\0';
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_LOCS )
+        return content_reload_check(pack, config_kind, &g_loc_fields, why, why_size);
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
+        return content_reload_check(pack, config_kind, &g_npc_fields, why, why_size);
+    assert(config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT);
+    return content_reload_check(pack, config_kind, &g_obj_fields, why, why_size);
 }
 
 int

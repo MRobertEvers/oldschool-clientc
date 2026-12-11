@@ -22,6 +22,7 @@
 #include "torirs_server_shop.h"
 #include "torirs_server_boot.h"
 #include "torirs_server_claim.h"
+#include "torirs_server_servcache.h"
 #include "torirs_server_session.h"
 #include "torirs_server_transport.h"
 
@@ -177,6 +178,9 @@ ToriRSServer_EmbedStart(char const* rev_name)
     /* No server pack, or a stale one: no world. The message has already named
      * the command that builds it; starting on half a content load is the
      * failure the refusal exists to prevent. */
+    /* Booted from a server cache, the JS5 store is opened while the boot holds
+     * the cache pair's locks, and pinned to it (torirs_server_servcache.h). */
+    ToriRSServer_ServCacheSetClientOpener(ToriRSServer_SessionJs5OpenPinned);
     if( ToriRSServer_BootLoad(&embed->config) == TORIRSSERVER_BOOT_NO_PACK )
     {
         ToriRSServer_BootFree();

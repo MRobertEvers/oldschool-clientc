@@ -200,8 +200,10 @@ row, fails the build with its file and line instead of the boot.
   merged list, and the reader puts each row back there. Event names are
   stored in the order the text loader interns them, and the per-file ranges
   let the reader rebuild the per-file record the reload diff uses.
-- **Suppressed rows are not in the index.** A live reload that deletes a
-  `-name` row therefore cannot bring back what the build removed.
+- **Suppressed rows are not in the index.** A live reload therefore reloads
+  the whole rebuilt index, never one file's text over it: deleting a `-name`
+  row and rebuilding brings the row back (see "Live reload from the server
+  cache").
 - **At boot the index is the only source.** A server booted from the server
   cache reads its spawns from the index and opens no `.spawn` file. A cache
   with no `mapspawns` index refuses to boot; it never falls back to the
@@ -717,6 +719,109 @@ the master-index function. The stamp's content beyond those two numbers (the
 wide-id set) and both checks are the server's and the client's, in code they
 share under `src/`.
 
+## Replacing a cache
+
+`torirspack build` (and `client`, `server`) may write into directories that
+already hold caches, including the pair a running server boots from and
+reloads (`src/torirsserver/torirs_pack_lock.{h,c}`, `torirspack_main.c`).
+
+- **Staging.** Each output is written into a sibling,
+  `<parent>/.<name>.pack-tmp.<pid>`, made fresh, whose own `.pack.lock` the
+  build holds exclusive from the moment it makes it. Nothing is written at
+  the target while the build runs, so a reader never sees half a cache and
+  a failed build leaves every target as it was (the staging directories are
+  removed).
+- **The swap**, only when the whole build succeeded, for all outputs of the
+  run together: flush every file of every staging directory; take each
+  TARGET's `.pack.lock` exclusive, server cache first, then client cache
+  (the order readers take them); exchange each staging directory with its
+  target, one atomic `renameat2(RENAME_EXCHANGE)` on Linux,
+  `renamex_np(RENAME_SWAP)` on macOS (where neither works: target renamed
+  aside, staging renamed in, back again if that fails); release the locks;
+  delete the old caches, which now sit at the staging names. If any
+  exchange fails, the ones already done are exchanged back while the locks
+  are still held. The locks are held for the renames only, milliseconds.
+- **The lock lives inside the directory it guards**, so replacing the
+  directory replaces the lock file. Every take, shared or exclusive, checks
+  after it is granted that the file it locked is still the one at
+  `<dir>/.pack.lock` (same device and inode) and starts again if not. A
+  reader that waited out a swap ends up holding the new cache's lock.
+- **Readers.** A boot holds the server cache's lock shared, then the client
+  cache's, for its whole read, so it reads one build's pair. Files it keeps
+  open afterwards (the running cache, the world's client cache handle, the
+  JS5 store) stay readable after the swap deletes the old directories: POSIX
+  keeps an unlinked open file alive. Nothing re-opens a path later except
+  under the locks (the reload, below).
+- **Interrupted builds.** A staging directory's name carries the builder's
+  pid; the next build of the same target removes every staging sibling
+  whose lock it can take at once and whose pid is gone, and says so. A
+  build killed before the swap leaves the targets untouched; one killed
+  between the two exchanges leaves a pair from two builds, which every boot
+  and reload refuses by its stamp check until the next build replaces both;
+  with the two-rename fallback, a kill between the two renames of one
+  target leaves no directory at the target (the old one is beside it).
+- **Windows** cannot rename a directory while any file in it is open (the
+  locks are open files, and a running server keeps the client cache open).
+  There the staging directory is the target itself, written in place under
+  its exclusive lock, and a target that already holds a cache is refused
+  as before. Replacing a cache under a running server is POSIX only.
+
+## Live reload from the server cache
+
+With `TORIRSSERVER_SERVER_CACHE` set, the control link's RELOAD re-reads the
+rebuilt pair whole (`torirs_server_servcache_reload.c`). The request's rows
+(script pack, server-pack groups, squares, spawn files) are not read: the
+pair is the unit. At the tick boundary:
+
+1. **Locks.** The server cache's `.pack.lock` shared, then the client
+   cache's, each waited for at most `TORIRSSERVER_RELOAD_LOCK_WAIT_MS`
+   (default 5000). A build holds them only for its swap, so a reload during
+   a build reads the old pair (a no-op) and one that meets the swap waits
+   for it and reads the new pair. A wait that runs out is FAILED, nothing
+   read.
+2. **Checks**, as a boot makes them: the stamp against the client cache the
+   world serves; the lanes, which must also be the running world's (another
+   composition is FAILED: restart); freshness (a line naming how many inputs
+   changed; FAILED under `TORIRSSERVER_STALE=refuse` or without a manifest).
+3. **Diff** against the running cache: the handle the world booted from (or
+   last reloaded), kept open with its reference tables. Per config kind
+   (index 2's group CRCs), the registers (`fields`), the `category` and
+   `stat` name tables, the scripts (the `scripts` group and its index), the
+   `mapspawns` groups, and the client master index. A change to what the
+   world reads only at boot -- a register, a name table, a kind that today's
+   reload answers with a restart (param, enum, varp, inv, idk, varbit,
+   dbrow, dbtable) -- is RESTART_NEEDED and nothing is applied. Today's
+   reload applies the rest in that case; this one does not, so the running
+   world is always one build.
+4. **Prepare** every change before applying any: each changed loc, npc or
+   obj kind passes the check today's reload makes; the scripts load into a
+   shadow table and pass today's checks (opcodes, the reserved queue,
+   renumbering) and per-script diff; the `mapspawns` index decodes against
+   the running lanes. Any failure is FAILED with the world untouched.
+5. **Apply**: the JS5 store (when the client master changed; it is the one
+   step that can still fail, so it goes first), the changed config kinds
+   through today's per-kind loaders (npc defs re-pointed, a REBUILD owed for
+   locs), the scripts at the tick boundary with the old table retired as
+   today, the spawns diffed exactly as `WorldReloadSpawns` diffs the text
+   (pairing by id and tile; the index has suppressions applied), the
+   world's client cache handle, and the rebuilt cache becomes the running
+   one. Nothing changed is a no-op that says so.
+
+**The client side.** Today's reload knowingly takes client-visible changes
+live (docs/serverpack.md, "The hot-reload contract", point 5): the editor
+rewrites the client cache, clients are sent CACHE_INVALIDATE for the
+rewritten archives, JS5 re-reads the directory, loc and square changes owe
+a REBUILD; a stock client sees the change at its next login. The new mode
+keeps that guarantee and closes the gap before the reload: the JS5 store is
+opened while the boot holds the pair's locks and pinned (it no longer
+re-reads the directory on its own), so a rebuilt client cache is served
+only once the reload has swapped the server half in. A changed client
+master index is therefore reloaded, not refused: every archive whose CRC or
+version differs between the two client caches is invalidated in every
+connected client, changed map squares (found by their `m`/`l` name hash)
+are re-read with a REBUILD for the players who hold them, and the JS5 store
+re-reads the new directory.
+
 ## What goes away
 
 - `pack/<type>.alloc`, `pack/<type>.client`, `pack/<type>.server`
@@ -802,14 +907,25 @@ share under `src/`.
      `rs558_ancient_curses`, the cache matches today's lane pack and
      scripts (208,983 records and 56,778 scripts, 0 differ) and the
      selftest is the same in both modes.
-   - *Not in the new mode yet; each refuses or says so, none falls back to
-     today's pack:* live reload of records, of scripts and of spawns. A
-     build still refuses a directory that already holds a cache, so the
-     lock covers a fresh directory being written; replacing a cache under
-     a running server needs build-to-temporary-then-rename, which comes
-     with live reload. Today's deploy pairs a lane-free server pack with
-     lane scripts; the new mode refuses that mix, so making it the default
-     means building one composition end to end.
+   - *Replacing a cache and live reload: done.* `torirspack` builds into
+     staging directories and swaps both outputs into place under their
+     locks ("Replacing a cache"); a server booted from the server cache
+     reloads the rebuilt pair whole, all or nothing ("Live reload from the
+     server cache"). `make -C src test-torirsserver-servcache-reload` runs
+     a world on today's pack and one on the server cache side by side
+     through the same edits (an npc's server field, a script body, a
+     `.spawn` row added and removed, a suppression row, nothing at all):
+     after each RELOAD the two worlds' dumps are identical (442,098 lines:
+     every record table, script and spawn row, every live npc and ground
+     obj); and the refusals (another composition, a stamp that no longer
+     matches, a build holding the lock past the wait) leave the world as
+     it was.
+   - *Still to do before the new mode is the deploy's default:* today's
+     deploy pairs a lane-free server pack with lane scripts; the new mode
+     refuses that mix, so the package has to build one composition end to
+     end with `torirspack build` (`tools/deploy/build_package.py`,
+     `tools/build_packs.py`). Windows cannot replace a cache under a
+     running server (see "Replacing a cache").
 6. **Content migration.** Lane map text and any other id-holding content
    file move to names; our tables lose their ids and become unpinned; the
    `.alloc`, `.client` and `.server` files, the allocator and the rebase

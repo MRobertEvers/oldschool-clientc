@@ -130,14 +130,122 @@ ToriRSServer_ServCacheClose(struct ToriRSServerCache* cache)
 {
     if( !cache )
         return;
-    for( int kind = 0; kind < TORIRSSERVER_SERVCACHE_KINDS; kind++ )
-        TorirsPack_GroupFilesFree(&cache->kinds[kind]);
+    ToriRSServer_ServCacheDropRecords(cache);
     TorirsPack_GroupFilesFree(&cache->fields);
     TorirsPack_GroupFilesFree(&cache->client_ids);
     TorirsPack_GroupFilesFree(&cache->inputs);
     if( cache->disk )
         RSCache_Dat2DiskFree(cache->disk);
+    if( cache->client_disk )
+        RSCache_Dat2DiskFree(cache->client_disk);
     memset(cache, 0, sizeof(*cache));
+}
+
+void
+ToriRSServer_ServCacheDropRecords(struct ToriRSServerCache* cache)
+{
+    assert(cache);
+    for( int kind = 0; kind < TORIRSSERVER_SERVCACHE_KINDS; kind++ )
+        TorirsPack_GroupFilesFree(&cache->kinds[kind]);
+    memset(cache->kind_state, 0, sizeof(cache->kind_state));
+}
+
+static struct ToriRSServerCache* g_running;
+static ToriRSServerServCacheClientFn g_client_opener;
+
+struct ToriRSServerCache*
+ToriRSServer_ServCacheRunning(void)
+{
+    return g_running;
+}
+
+void
+ToriRSServer_ServCacheSetRunning(struct ToriRSServerCache* cache)
+{
+    assert(cache);
+    assert(cache->disk);
+    assert(cache != g_running);
+    ToriRSServer_ServCacheDropRecords(cache);
+    ToriRSServer_ServCacheRunningFree();
+    g_running = cache;
+}
+
+void
+ToriRSServer_ServCacheRunningFree(void)
+{
+    if( !g_running )
+        return;
+    ToriRSServer_ServCacheClose(g_running);
+    free(g_running);
+    g_running = NULL;
+}
+
+void
+ToriRSServer_ServCacheResolveClientDir(
+    const char* dir,
+    char* out,
+    size_t cap)
+{
+    char probe[1200];
+    FILE* f;
+
+    assert(dir);
+    assert(out);
+    snprintf(probe, sizeof(probe), "%s/main_file_cache.idx255", dir);
+    f = fopen(probe, "rb");
+    if( !f )
+    {
+        snprintf(probe, sizeof(probe), "../%s/main_file_cache.idx255", dir);
+        f = fopen(probe, "rb");
+        if( f )
+        {
+            fclose(f);
+            snprintf(out, cap, "../%s", dir);
+            return;
+        }
+    }
+    else
+        fclose(f);
+    snprintf(out, cap, "%s", dir);
+}
+
+int
+ToriRSServer_ServCacheOpenClient(struct ToriRSServerCache* cache)
+{
+    assert(cache);
+    assert(cache->client_dir[0]);
+    assert(!cache->client_disk);
+    cache->client_disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(cache->client_dir);
+    if( !cache->client_disk )
+    {
+        fprintf(stderr, "torirsserver: the client cache %s does not open as a dat2 cache\n",
+                cache->client_dir);
+        return 0;
+    }
+    return 1;
+}
+
+struct RSCache_Dat2Disk*
+ToriRSServer_ServCacheTakeClient(struct ToriRSServerCache* cache)
+{
+    struct RSCache_Dat2Disk* disk;
+
+    assert(cache);
+    disk = cache->client_disk;
+    cache->client_disk = NULL;
+    return disk;
+}
+
+void
+ToriRSServer_ServCacheSetClientOpener(ToriRSServerServCacheClientFn opener)
+{
+    g_client_opener = opener;
+}
+
+ToriRSServerServCacheClientFn
+ToriRSServer_ServCacheClientOpener(void)
+{
+    return g_client_opener;
 }
 
 int
@@ -304,44 +412,36 @@ tag_text(
 
 int
 ToriRSServer_ServCacheStampCheck(
-    const struct ToriRSServerCache* cache,
-    const char* client_dir)
+    struct ToriRSServerCache* cache,
+    const char* client_dir,
+    const char* refusal)
 {
     char resolved[1100];
     char err[1600];
     char ours_tag[2 * RSCACHE_PACKSTAMP_TAG_MAX + 8];
     char theirs_tag[2 * RSCACHE_PACKSTAMP_TAG_MAX + 8];
     struct RSCache_PackStamp client;
-    struct RSCache_Dat2Disk* probe;
     uint32_t actual = 0;
     int ok = 1;
 
     assert(cache);
     assert(client_dir);
+    assert(refusal);
     /* The directory the world opens (ToriRSServer_CacheOpen): the one ../
      * fallback, so a server run from src/ checks the cache it serves. */
-    snprintf(resolved, sizeof(resolved), "%s", client_dir);
-    probe = RSCache_Dat2DiskNewReadOnlyFromDirectory(resolved);
-    if( !probe )
-    {
-        snprintf(resolved, sizeof(resolved), "../%s", client_dir);
-        probe = RSCache_Dat2DiskNewReadOnlyFromDirectory(resolved);
-        if( !probe )
-            snprintf(resolved, sizeof(resolved), "%s", client_dir);
-    }
-    if( probe )
-        RSCache_Dat2DiskFree(probe);
+    ToriRSServer_ServCacheResolveClientDir(client_dir, resolved, sizeof(resolved));
+    snprintf(cache->client_dir, sizeof(cache->client_dir), "%s", resolved);
     tag_text(&cache->stamp, ours_tag, sizeof(ours_tag));
     if( !TorirsPack_StampLoadClient(resolved, &client, &actual, err, sizeof(err)) )
     {
         fprintf(stderr,
-                "torirsserver: REFUSING TO BOOT: the client cache this server serves "
+                "torirsserver: %s: the client cache this server serves "
                 "(TORIRSSERVER_CACHE=%s) cannot be checked against the server cache %s: %s.\n"
                 "torirsserver:   the server cache's stamp: layout_hash=%016llx master_crc=%08x "
                 "tag=%s\n"
                 "torirsserver:   serve the client cache the same `torirspack build` wrote "
                 "(--client-out)\n",
-                resolved, cache->dir, err, (unsigned long long)cache->stamp.layout_hash,
+                refusal, resolved, cache->dir, err, (unsigned long long)cache->stamp.layout_hash,
                 cache->stamp.master_crc, ours_tag);
         return 0;
     }
@@ -349,14 +449,14 @@ ToriRSServer_ServCacheStampCheck(
     if( !RSCache_PackStampMatch(&cache->stamp, &client) )
     {
         fprintf(stderr,
-                "torirsserver: REFUSING TO BOOT: the client cache %s is not the one the server "
+                "torirsserver: %s: the client cache %s is not the one the server "
                 "cache %s was built with:\n"
                 "torirsserver:   layout_hash  server %016llx  client %016llx%s\n"
                 "torirsserver:   master_crc   server %08x  client %08x%s\n"
                 "torirsserver:   tag          server %s  client %s%s\n"
                 "torirsserver:   build both with one `torirspack build` and serve its "
                 "--client-out\n",
-                resolved, cache->dir, (unsigned long long)cache->stamp.layout_hash,
+                refusal, resolved, cache->dir, (unsigned long long)cache->stamp.layout_hash,
                 (unsigned long long)client.layout_hash,
                 cache->stamp.layout_hash != client.layout_hash ? "  DIFFER" : "",
                 cache->stamp.master_crc, client.master_crc,
@@ -371,11 +471,11 @@ ToriRSServer_ServCacheStampCheck(
     if( actual != cache->stamp.master_crc )
     {
         fprintf(stderr,
-                "torirsserver: REFUSING TO BOOT: the client cache %s does not have the master "
+                "torirsserver: %s: the client cache %s does not have the master "
                 "index its stamp names: its reference tables make master_crc %08x, the server "
                 "cache %s was built against %08x -- the cache was changed after the build, or "
                 "the pack.stamp was copied onto another cache\n",
-                resolved, actual, cache->dir, cache->stamp.master_crc);
+                refusal, resolved, actual, cache->dir, cache->stamp.master_crc);
         ok = 0;
     }
     if( ok )
@@ -387,20 +487,23 @@ ToriRSServer_ServCacheStampCheck(
 }
 
 int
-ToriRSServer_ServCacheLanesCheck(const struct ToriRSServerCache* cache)
+ToriRSServer_ServCacheLanesCheck(
+    const struct ToriRSServerCache* cache,
+    const char* refusal)
 {
     char records[1200];
     char scripts[1200];
 
     assert(cache);
+    assert(refusal);
     TorirsPack_LaneListText(&cache->lanes.records, records, sizeof(records));
     if( cache->has_scripts != cache->lanes.has_scripts )
     {
         fprintf(stderr,
-                "torirsserver: REFUSING TO BOOT: the server cache %s %s scripts, and its `%s` "
+                "torirsserver: %s: the server cache %s %s scripts, and its `%s` "
                 "group %s which lanes they were compiled with -- a cache this build of "
                 "`torirspack` did not write; rebuild it\n",
-                cache->dir, cache->has_scripts ? "packs" : "packs no", TORIRSPACK_GROUP_LANES,
+                refusal, cache->dir, cache->has_scripts ? "packs" : "packs no", TORIRSPACK_GROUP_LANES,
                 cache->lanes.has_scripts ? "says" : "does not say");
         return 0;
     }
@@ -409,11 +512,11 @@ ToriRSServer_ServCacheLanesCheck(const struct ToriRSServerCache* cache)
     {
         TorirsPack_LaneListText(&cache->lanes.scripts, scripts, sizeof(scripts));
         fprintf(stderr,
-                "torirsserver: REFUSING TO BOOT: the server cache %s's records were composed "
+                "torirsserver: %s: the server cache %s's records were composed "
                 "with lane(s) %s and its scripts compiled with lane(s) %s: a script would run "
                 "against records of another composition. Compile the scripts with the "
                 "records' lanes and rebuild the cache\n",
-                cache->dir, records, scripts);
+                refusal, cache->dir, records, scripts);
         return 0;
     }
     fprintf(stderr, "torirsserver: the server cache %s was composed with lane(s) %s%s\n",
@@ -424,20 +527,16 @@ ToriRSServer_ServCacheLanesCheck(const struct ToriRSServerCache* cache)
 }
 
 void
-ToriRSServer_ServCacheStampText(
-    const char* dir,
+ToriRSServer_ServCacheRunningStampText(
     char* out,
     size_t cap)
 {
-    struct RSCache_PackStamp stamp;
-    char err[1600];
-
-    assert(dir);
     assert(out);
-    if( !TorirsPack_StampLoadServer(dir, &stamp, err, sizeof(err)) )
+    if( !g_running )
     {
         snprintf(out, cap, "%s", "");
         return;
     }
-    snprintf(out, cap, "%016llx:%08x", (unsigned long long)stamp.layout_hash, stamp.master_crc);
+    snprintf(out, cap, "%016llx:%08x", (unsigned long long)g_running->stamp.layout_hash,
+             g_running->stamp.master_crc);
 }

@@ -860,7 +860,10 @@ test_control_link(
     /* Behind the gate: a bad ticket is refused, so is a good one for a login
      * that is not staff, and a staff login's is accepted. Staff is the
      * account site's rule (ToriRSServer_AuthLoginIsStaff): a player account
-     * linked to the login with admin = 1, made here the way the site does. */
+     * linked to the login with admin = 1, made here the way the site does.
+     * The gate asks it through the world's hook, which torirsserver's main
+     * points at the account server; this process hosts the accounts itself. */
+    srv->login_is_staff = ToriRSServer_AuthLoginIsStaff;
     {
         char const* problem = NULL;
         char token[TORIRSSERVER_LINK_TOKEN_HEX + 1];

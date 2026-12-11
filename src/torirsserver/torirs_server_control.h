@@ -250,6 +250,40 @@ ToriRSServer_ScriptsReload(
     char* why,
     size_t why_cap);
 
+struct SSVM_Provider;
+struct ToriRSServerCache;
+
+/**
+ * The server-cache reload's script half, in two steps so nothing is swapped
+ * before every other part of the reload has been checked. Prepare loads the
+ * rebuilt cache's scripts into a shadow table (from `cache`'s open disk) and
+ * runs ToriRSServer_ScriptsReload's checks against the running table
+ * (opcodes, the reserved queue, renumbering) and its per-script diff;
+ * `*out_shadow` is NULL when nothing changed or no table runs yet. 1, or 0
+ * with `why` (nothing is touched).
+ */
+int
+ToriRSServer_ScriptsReloadPrepare(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap);
+
+/** Swap a prepared shadow in, at this tick boundary, the old table retired
+ *  as ToriRSServer_ScriptsReload retires it. */
+void
+ToriRSServer_ScriptsReloadCommit(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int changed,
+    const char* from);
+
+/** A prepared shadow the reload did not swap in. NULL is fine. */
+void
+ToriRSServer_ScriptsReloadDiscard(struct SSVM_Provider* shadow);
+
 /** Free every retired table no holder runs on. Returns how many remain. */
 int
 ToriRSServer_ScriptsRetireSweep(struct ToriRSServer* srv);
@@ -313,6 +347,32 @@ ToriRSServer_ServPackReloadGroups(
     struct ToriRSServerReloadResult* result,
     int* out_refused);
 
+/**
+ * 1 when a reload replaces config kind `config_kind` live (seq, healthbar,
+ * struct, loc, obj, npc: ToriRSServer_ReloadConfigKind); 0 with the reason a
+ * restart is needed for any other.
+ */
+int
+ToriRSServer_ReloadConfigKindLive(
+    int config_kind,
+    char* why,
+    size_t why_size);
+
+/* torirs_server_servcache_reload.c */
+
+/**
+ * ToriRSServer_Reload when the server booted from a server cache
+ * (TORIRSSERVER_SERVER_CACHE): re-read the rebuilt pair whole, under its
+ * locks, check it, and swap in what changed, all or nothing. The request's
+ * rows are not read (the pair is the unit). docs/PACK_REVCONFIG.md, "Live
+ * reload from the server cache".
+ */
+void
+ToriRSServer_ServCacheReload(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerReloadRequest* request,
+    struct ToriRSServerReloadResult* result);
+
 /** The pack's fingerprint as text, for CTL_FACT_STATUS. */
 void
 ToriRSServer_ServPackStampText(
@@ -359,6 +419,32 @@ ToriRSServer_WorldReloadSpawns(
     struct ToriRSServerReloadResult* result);
 
 /**
+ * The server-cache reload's spawn half: install `staged` (the rebuilt cache's
+ * mapspawns index, checked by ToriRSServer_ContentSpawnsStage; consumed) as
+ * the spawn tables and diff the roster and the ground spawns against the old
+ * ones exactly as ToriRSServer_WorldReloadSpawns does. Returns spawns added
+ * plus removed.
+ */
+struct ToriRSServerSpawnsStaged;
+
+int
+ToriRSServer_WorldReloadSpawnsStaged(
+    struct ToriRSServer* srv,
+    struct ToriRSServerSpawnsStaged* staged);
+
+/**
+ * The squares a server-cache reload found changed in the client cache, with
+ * the world's cache handle already the rebuilt one (ToriRSServer_CacheAdopt):
+ * ToriRSServer_WorldReloadSquares without opening the cache again.
+ */
+int
+ToriRSServer_WorldReloadSquaresHeld(
+    struct ToriRSServer* srv,
+    const int* map_x,
+    const int* map_z,
+    int count);
+
+/**
  * 1 once, and cleared, when `player`'s next REBUILD_REGION should say
  * reload=1 (a reloaded square is in its window). For the encoder.
  */
@@ -390,7 +476,8 @@ ToriRSServer_SendCacheInvalidate(
  * the merged rows. The generated lane (areas/world/configs) is boot-only and
  * is refused into `result`'s restart list. Refused whole (0, nothing read)
  * while the tables are a server cache's mapspawns index
- * (ToriRSServer_ContentLoadSpawnsFromCache). Returns 1 when the tables were
+ * (ToriRSServer_ContentLoadSpawnsFromCache): those reload from the rebuilt
+ * cache (ToriRSServer_WorldReloadSpawnsStaged). Returns 1 when the tables were
  * rebuilt. Call ToriRSServer_ContentNpcSpawns / ObjSpawns again after: the
  * arrays move.
  */
@@ -400,5 +487,44 @@ ToriRSServer_ContentReloadSpawnFiles(
     const char* const* files,
     int file_count,
     struct ToriRSServerReloadResult* result);
+
+struct ToriRSServerCache;
+
+/**
+ * The server-cache reload's check of a rebuilt cache's mapspawns index: it
+ * decodes, and it was merged from `lanes` in that order (the running
+ * world's). Returns the decoded index, ready for
+ * ToriRSServer_WorldReloadSpawnsStaged, or NULL after a report into `why`;
+ * the running tables are not touched either way.
+ */
+struct ToriRSServerSpawnsStaged*
+ToriRSServer_ContentSpawnsStage(
+    struct ToriRSServerCache* cache,
+    const char* content_dir,
+    const char* const* lanes,
+    int lane_count,
+    char* why,
+    size_t why_cap);
+
+/** Replace the spawn tables with `staged` (consumed). */
+void
+ToriRSServer_ContentSpawnsInstall(struct ToriRSServerSpawnsStaged* staged);
+
+/** A staged index the reload did not install. NULL is fine. */
+void
+ToriRSServer_ContentSpawnsStagedFree(struct ToriRSServerSpawnsStaged* staged);
+
+/**
+ * The check ToriRSServer_ContentReload{Locs,Npcs,Objs} run before they touch
+ * anything, on its own: 1 when `config_kind` (loc, npc or obj) in `pack`
+ * would be taken, 0 with `why` when the reload would refuse it. The
+ * server-cache reload runs it for every changed kind before it applies any.
+ */
+int
+ToriRSServer_ContentReloadCheck(
+    struct RSCache_ServerPack* pack,
+    int config_kind,
+    char* why,
+    size_t why_size);
 
 #endif

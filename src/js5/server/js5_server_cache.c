@@ -53,6 +53,9 @@ struct Js5ServerCache
      * the writer is mid-file, so a failed refresh keeps the old snapshot and is
      * retried; only the first is worth a message. */
     unsigned refresh_failures;
+    /* Js5ServerCacheSetPinned: the stat refresh is off, only
+     * Js5ServerCacheReload changes what is served. */
+    bool pinned;
 };
 
 static uint32_t
@@ -313,20 +316,17 @@ Js5ServerCacheOpen(const char* cache_dir)
     return cache;
 }
 
-int
-Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache)
+/* Rebuild the store from its directory into a scratch store and swap it in
+ * only on success: 1 reloaded, -1 the directory does not validate (the
+ * working snapshot stays). */
+static int
+js5_server_rebuild(
+    struct Js5ServerCache* cache,
+    const struct Js5ServerCacheStamp* stamp)
 {
-    struct Js5ServerCacheStamp stamp;
     struct Js5ServerCache probe;
 
-    assert(cache);
-    stamp = js5_server_stamp(cache->directory);
-    if( js5_server_stamp_equal(&stamp, &cache->stamp) )
-        return 0;
-
     /*
-     * Rebuild into a scratch store first and swap only on success.
-     *
      * A repack in progress genuinely looks corrupt — the writer is mid-file and
      * the reference tables do not yet describe what the dat2 holds — so a
      * failed rebuild must leave the working snapshot in place and be retried,
@@ -364,7 +364,7 @@ Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache)
         cache->reference_version, probe.reference_version, sizeof(cache->reference_version));
     memcpy(
         cache->reference_present, probe.reference_present, sizeof(cache->reference_present));
-    cache->stamp = stamp;
+    cache->stamp = *stamp;
     cache->refresh_failures = 0u;
 
     /*
@@ -379,6 +379,39 @@ Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache)
         cache->directory,
         cache->master_size);
     return 1;
+}
+
+int
+Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache)
+{
+    struct Js5ServerCacheStamp stamp;
+
+    assert(cache);
+    if( cache->pinned )
+        return 0;
+    stamp = js5_server_stamp(cache->directory);
+    if( js5_server_stamp_equal(&stamp, &cache->stamp) )
+        return 0;
+    return js5_server_rebuild(cache, &stamp);
+}
+
+void
+Js5ServerCacheSetPinned(
+    struct Js5ServerCache* cache,
+    bool pinned)
+{
+    assert(cache);
+    cache->pinned = pinned;
+}
+
+int
+Js5ServerCacheReload(struct Js5ServerCache* cache)
+{
+    struct Js5ServerCacheStamp stamp;
+
+    assert(cache);
+    stamp = js5_server_stamp(cache->directory);
+    return js5_server_rebuild(cache, &stamp);
 }
 
 void

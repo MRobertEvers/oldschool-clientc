@@ -1,6 +1,7 @@
 #ifndef SRC_JS5_SERVER_JS5_SERVER_CACHE_H
 #define SRC_JS5_SERVER_JS5_SERVER_CACHE_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -56,6 +57,26 @@ Js5ServerCacheFree(struct Js5ServerCache* cache);
  */
 int
 Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache);
+
+/*
+ * Pin the store: Js5ServerCacheRefreshIfStale no longer looks at the
+ * directory, and only Js5ServerCacheReload changes what is served. For a
+ * server that serves the client half of a cache pair (torirsserver's
+ * TORIRSSERVER_SERVER_CACHE): a build that replaces the directory must not be
+ * served before the world has reloaded the server half.
+ */
+void
+Js5ServerCacheSetPinned(
+    struct Js5ServerCache* cache,
+    bool pinned);
+
+/*
+ * Rebuild the store from its directory now, whatever its stamp says: 1 when
+ * it was reloaded, -1 when the directory does not validate (the previous
+ * contents keep being served).
+ */
+int
+Js5ServerCacheReload(struct Js5ServerCache* cache);
 
 /* Load an owned exact container. Local u16/u32 version trailers are removed. */
 enum Js5ServerCacheResult
