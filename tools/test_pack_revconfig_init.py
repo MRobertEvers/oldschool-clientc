@@ -68,7 +68,8 @@ class Tree(unittest.TestCase):
         self.assertIn("revision = 243", rc)
         self.assertIn("content = ../..", rc)
         self.assertIn("rev = osrs243", rc)
-        self.assertIn("base = /caches/cache.osrs243", rc)
+        self.assertNotIn("\nbase =", rc)  # the build's argument, not the file's
+        self.assertIn("client = tree", rc)
         # lane_b is default=on, lane_a only says it in a comment.
         self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
         self.assertIn("lanes = lane_b", rc)
@@ -428,7 +429,7 @@ class Revision(unittest.TestCase):
         # Records: the unpack's export, then the world's; no 243 lane, no
         # server/scripts of the tree.
         self.assertIn("\nconfigs = configs ../../ported/osrs1/configs\n", rc)
-        self.assertIn("\nlanes = \n", rc)
+        self.assertNotIn("\nlanes =", rc)  # none: no line
         self.assertEqual(stats["lanes"], [])
         self.assertIn("\nscripts = ../../ported/osrs1/scripts/build\n", rc)
         self.assertIn("\nspawns = ../../ported/osrs1/configs\n", rc)

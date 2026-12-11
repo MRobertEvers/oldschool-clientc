@@ -344,7 +344,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def generate(content, out_name, base, force=False, scripts=None, lanes_named=None,
              assets=None, world=None, wire=None, client_revconfig=None, pure=False,
-             inventory=None, pure_assets_file=None):
+             inventory=None, pure_assets_file=None, check=False):
     """`assets`/`world`: the revision mode (docs/PACK_REVCONFIG.md "A second
     revision: OS1"). `assets` is the pure unpack of a cache under the tree
     (`assets/osrs1`): its meta.ini, pack files and member indexes are what the
@@ -358,9 +358,10 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     `pure`: hold the client half to the base cache (module doc, "pure
     client"); `inventory` stands in for reading the base (tests)."""
     content = os.path.abspath(content)
+    scripts_named = scripts is not None
     out_dir = os.path.join(content, "pack", out_name)
     revconfig = os.path.join(out_dir, "pack_revconfig_%s.ini" % out_name)
-    if os.path.exists(revconfig) and not force:
+    if os.path.exists(revconfig) and not force and not check:
         raise SystemExit("pack_revconfig_init: %s exists (--force to rewrite)" % revconfig)
 
     if (assets is None) != (world is None):
@@ -374,6 +375,13 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                 raise Gap("%s is not a directory" % d)
         if scripts is None:
             scripts = os.path.join(world, "scripts", "build")
+            # The world's scripts are its layout's when it has script sources,
+            # compiled yet or not.
+            scripts_named = any(
+                n.endswith(".rs2")
+                for d, subdirs, names in os.walk(os.path.join(world, "scripts"))
+                if os.path.relpath(d, os.path.join(world, "scripts")).split(os.sep)[0]
+                != "build" for n in names)
     pack_dir = os.path.join(content, "pack")
 
     ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
@@ -544,10 +552,13 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     if SERVER_INDEX in client_packs:
         raise Gap("pack/: the client already uses index %d, the server-only index"
                   % SERVER_INDEX)
+    # A scripts directory named on the command line is the layout's whether or
+    # not it is compiled yet: a committed revconfig must not depend on the
+    # state of a build directory. Unnamed, the default is used when it exists.
     if scripts is None:
         scripts = os.path.join(content, "server", "scripts", "build")
     scripts = os.path.abspath(scripts)
-    have_scripts = os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
+    have_scripts = scripts_named or os.path.isfile(os.path.join(scripts, SCRIPTS_PACK))
     if have_scripts and SCRIPTS_INDEX in client_packs:
         raise Gap("pack/: the client already uses index %d, the scripts index" % SCRIPTS_INDEX)
     engine_ids = os.path.join(world, ENGINE_IDS_FILE) if world else None
@@ -609,25 +620,29 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                "; tools/pack_revconfig_init.py from the tree's files as they are.\n" % out_name)
     out.append("[pack]\nrevision = %s\nepoch = dat2\n" % revision)
     out.append("[sources]\n"
-               "; The content tree, the cache a bake starts from, the record-block\n"
-               "; directories (first = the cache's export, rank 0; the rest overlay it,\n"
-               "; in this order) and the lanes the bake includes. `rev` is the\n"
-               "; profile the cache is read and written under.\n"
-               "content = %s\n%s%s"
+               "; The content tree, the record-block directories (first = the cache's\n"
+               "; export, rank 0; the rest overlay it, in this order) and the lanes the\n"
+               "; bake includes (none: no `lanes` line). `rev` is the profile the cache\n"
+               "; is read and written under. The base cache is the build's argument\n"
+               "; (torirspack build --base DIR), not a path in this file.\n"
+               "content = %s\n%s"
                "configs = %s\n%s"
-               "lanes = %s\n%s%s%s"
-               % (rel(content, out_dir), ("base = %s\n" % base) if base else "",
+               "%s%s%s%s"
+               % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
                   ("; The tree's own values for the cache's records, directly above the\n"
                    "; export (tools/pack_pure_split.py).\n"
                    "edits = %s\n" % " ".join(rel(os.path.join(content, "configs", e), out_dir)
                                              for e in edits)) if edits else "",
-                  " ".join(included),
+                  ("lanes = %s\n" % " ".join(included)) if included else "",
                   ("; The client half is the base revision's cache and nothing else:\n"
                    "; client records from configs/all.<type> alone, gamevals from the\n"
                    "; base. What the tree adds is the server's (lane_candidates.txt).\n"
-                   "client = pure\n") if pure else "",
+                   "client = pure\n") if pure else
+                  ("; The client half is the merged tree's: what the tree adds and changes\n"
+                   "; is on the client too.\n"
+                   "client = tree\n"),
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
                    "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
                   ("; The .spawn files under the content root the map spawns index is built\n"
@@ -685,8 +700,25 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
     files["server_revconfig_%s.ini" % out_name] = server_revconfig_text(
         out_name, wire or out_name, client_revconfig)
 
-    os.makedirs(os.path.join(out_dir, "tables"), exist_ok=True)
     stats["unchanged"] = 0
+    stats["differ"] = []
+    if check:
+        # What a regeneration would write, against what is there: nothing is
+        # written. A file of the folder no generator writes is not looked at.
+        for name, text in sorted(files.items()):
+            path = os.path.join(out_dir, name)
+            have = None
+            if os.path.isfile(path):
+                with open(path, "rb") as fh:
+                    have = fh.read()
+            if have == text.encode("latin-1"):
+                stats["unchanged"] += 1
+            else:
+                stats["differ"].append(name)
+        stats["files"] = len(files)
+        stats["lanes"] = included
+        return revconfig, stats
+    os.makedirs(os.path.join(out_dir, "tables"), exist_ok=True)
     for name, text in sorted(files.items()):
         path = os.path.join(out_dir, name)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -917,6 +949,12 @@ def main(argv):
                                       "there is one, becomes the server's scripts index")
     ap.add_argument("--wire", help="the server revconfig's [server] wire (default: the "
                                    "name, as the package's --rev)")
+    ap.add_argument("--client-revconfig", help="the client revconfig whose [logout] the "
+                                               "server revconfig carries (default: "
+                                               "revconfig/<name>/client_revconfig_<name>.ini)")
+    ap.add_argument("--check", action="store_true",
+                    help="write nothing: exit 1 naming every file of the folder that differs "
+                         "from what this run would write (the committed layout is stale)")
     ap.add_argument("--assets", help="revision mode: the unpack of a cache, under the tree "
                                      "(assets/osrs1); its files are the client cache")
     ap.add_argument("--world", help="revision mode: that revision's own server files "
@@ -939,10 +977,23 @@ def main(argv):
         path, stats = generate(args.content, name, args.base, args.force, args.scripts,
                                args.lane, args.assets, args.world,
                                wire=args.wire, pure=pure,
-                               pure_assets_file=args.pure_assets)
+                               pure_assets_file=args.pure_assets,
+                               client_revconfig=args.client_revconfig, check=args.check)
     except Gap as gap:
         print("pack_revconfig_init: design gap: %s" % gap, file=sys.stderr)
         return 1
+    if args.check:
+        if stats["differ"]:
+            print("pack_revconfig_init: %s is stale: %d of its %d generated file(s) differ "
+                  "from what the generator writes: %s. Regenerate it (make -C src "
+                  "pack-revconfig-%s) and commit."
+                  % (os.path.dirname(path), len(stats["differ"]), stats["files"],
+                     " ".join(stats["differ"][:8]) + (" ..." if len(stats["differ"]) > 8 else ""),
+                     name), file=sys.stderr)
+            return 1
+        print("%s: all %d generated file(s) as the generator writes them"
+              % (os.path.dirname(path), stats["files"]))
+        return 0
     print("wrote %s (%d of its %d files already held these bytes and were left alone)"
           % (path, stats["unchanged"], stats["files"]))
     print("  server revconfig: %s" % os.path.join(os.path.dirname(path),

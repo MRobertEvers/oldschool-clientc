@@ -365,10 +365,9 @@ include = ../osrs243/pack_revconfig_osrs243.ini   ; a lane, or a variant
 
 [sources]
 content = ../..
-base    = ../../../cache.osrs243
 rev     = osrs243
 configs = configs server/scripts
-lanes   =
+client  = pure
 
 [name_hashes]
 8 = 8_sprites.hashes
@@ -377,9 +376,12 @@ lanes   =
 - `[sources]` is the packers' section, carried by rscache as written.
   `content` is the content tree, `configs` the directories searched for
   record blocks (a custom world names only its own), `lanes` the lanes
-  built in, `rev` the cache profile, and `base` the cache a client output
-  starts from. `--base` on the command line overrides `base`, so the file
-  need not hold a path from one machine.
+  built in (no `lanes` line when there are none), `rev` the cache
+  profile, and `client` whether the client half is the base revision's
+  cache (`pure`) or the merged tree's (`tree`): always stated. The cache a
+  client output starts from is the build's argument (`torirspack build
+  --base DIR`, the make targets' `TORIRSSERVER_CACHE_BASE`), never a path
+  in a committed file.
 - **The client output is the base cache plus the tree's edits.** A group
   the tree has no source for is carried from the base whole, and each
   index's table version, group versions and name flags continue from the
@@ -577,6 +579,22 @@ Three pieces, each checkable on its own (2026-12-11):
   `--assets` adds every other index on decompressed bytes, a sprite as the
   pixels it draws (its encoding is the sprite codec's gate).
 
+**Two committed layouts, two pairs, neither the other's default.** A build
+reads a committed pack revconfig and never writes one.
+
+| layout | built by | its client |
+| --- | --- | --- |
+| `pack/osrs243/` | `make -C src torirsserver-servcache` | cache.osrs243 and nothing else: the tree's own records (`lane_candidates.txt`) and its 17 edited asset groups are not in it, so a world on it shows holes where our content is |
+| `pack/osrs243_tree/` | `make -C src torirsserver-servcache-tree`, and what `build_package.py --server-cache` ships | the merged tree, as the live world's client needs, until a lane carries the tree's own |
+
+`make -C src pack-revconfig-osrs243` (`--pure --pure-assets
+pack/osrs243/pure_assets.txt`), `pack-revconfig-osrs243_tree` and
+`pack-revconfig-osrs1` regenerate them (then commit), and
+`check-pack-revconfigs`, part of `check-content-staleness`, fails when a
+committed one is not what the generator writes (`pack_revconfig_init.py
+--check`, which writes nothing). Each target's first line says which pair
+it builds.
+
 Measured on the osrs243 tree (OSRS-Content 43446ccae, 2026-12-11; the same
 on 84c06c28a, after the var rename, with clientscript 6716 a 17th asset
 group):
@@ -629,8 +647,9 @@ script reads like the one it came from.
 # configs/osrs1/ and the pack files' id lines (deterministic; a second run
 # changes nothing)
 python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <content>
-# the revconfig (committed; regenerating changes nothing unless its inputs did)
-python3 tools/pack_revconfig_init.py --content <content> --name osrs1
+# the revconfig (committed; a build never writes it; regenerating changes
+# nothing unless its inputs did; check-pack-revconfigs says when it is stale)
+make -C src pack-revconfig-osrs1
 # scripts compiled, the pair built and stamp-checked:
 make -C src torirsserver-servcache-world WORLD=osrs1     # -> build/servcache/osrs1/{client,server}
 # a world on the OS1 wire
@@ -1212,8 +1231,10 @@ re-reads the new directory.
      changed 26 compiled scripts: `inv` resolved to `2_configs.server.pack`'s
      5). `--server-cache --lane <lane>` is refused: a cache lane
      (torirslive) is baked over the cache by three cachepack passes no pack
-     revconfig states. `make -C src torirsserver-servcache` is the same
-     pair for a developer. On the osrs243 tree (no lane `default=on`, so
+     revconfig states. `make -C src torirsserver-servcache-tree` is the same
+     pair for a developer (the package builds the committed
+     `pack/osrs243_tree/`; `torirsserver-servcache` is the pure osrs243
+     pair, see "The pure client"). On the osrs243 tree (no lane `default=on`, so
      the composition is no lanes): the staged pair against the same
      build's server pack and script pack, and against a default package's
      built before any revconfig existed, is 207,655 records, 56,223
