@@ -915,8 +915,12 @@ wide forms cannot read the same word as a different set.
   (server-only params, ids from 0x01000000), and a client takes one only by
   naming `param`; `all` does not include it. A narrow form refuses a record
   whose key is past 24 bits (Encode 0); `Pparams` with `U24` aborts on one.
-  Struct, inv and mapelement still decode with three-byte keys; their forms
-  come next.
+  Struct and inv have forms too (`struct_osrs_v1` / `struct_osrs_param_v1`,
+  `inv_osrs_v1` / `inv_osrs_param_v1`, the revision's `misc.struct_config` /
+  `misc.inv` slots) and profile entry points
+  (`RSCache_Dat2Config{Struct,Inv}{Decode,DecodeOp,Encode,EncodeBound}Profile`);
+  their entry points without a profile keep three-byte keys. Mapelement still
+  decodes with three-byte keys only.
 - **The packer.** `cachepack`'s revconfig build (`cp_rev_open`) reads
   `[ids] wide` and encodes the client output with the widened profile; the
   base cache stays read in its own layout. A base record that survives into a

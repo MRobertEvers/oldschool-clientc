@@ -426,6 +426,57 @@ test_param(void)
         RSCache_Dat2ConfigObjFree(obj);
     }
 
+    /* Struct and inv, through their profile entry points: the same 249 map
+     * (in[] without its terminator is one opcode; inv adds a size). */
+    for( int s = 0; s < 2; s++ )
+    {
+        struct RSCache wide = wide243(sets[s]);
+        struct RSCache_Dat2ConfigStruct st;
+        struct RSCache_Dat2ConfigInv inv;
+        uint8_t inv_in[64];
+        int inv_n = 0;
+
+        memset(&st, 0, sizeof(st));
+        RSCache_Dat2ConfigStructDecodeProfile(&wide, &st, in, n);
+        RSCACHE_CHECK_EQ(st.params.count, 1);
+        RSCACHE_CHECK_EQ(st.params.keys[0], 0x01000001);
+        w = RSCache_Dat2ConfigStructEncodeProfile(&wide, &st, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)n && memcmp(in, out, (size_t)n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncodeBoundProfile(&wide, &st), (uint32_t)n);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncodeProfile(&narrow, &st, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigStructFreeInplace(&st);
+
+        inv_in[inv_n++] = 2;
+        inv_in[inv_n++] = 0;
+        inv_in[inv_n++] = 28;
+        memcpy(inv_in + inv_n, in, (size_t)n);
+        inv_n += n;
+        memset(&inv, 0, sizeof(inv));
+        RSCache_Dat2ConfigInvDecodeProfile(&wide, &inv, inv_in, inv_n);
+        RSCACHE_CHECK_EQ(inv.size, 28);
+        RSCACHE_CHECK_EQ(inv.params.keys[0], 0x01000001);
+        RSCACHE_CHECK_EQ(inv._consumed, inv_n);
+        w = RSCache_Dat2ConfigInvEncodeProfile(&wide, &inv, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)inv_n && memcmp(inv_in, out, (size_t)inv_n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigInvEncodeBoundProfile(&wide, &inv), (uint32_t)inv_n);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigInvEncodeProfile(&narrow, &inv, out, sizeof(out)), 0);
+        RSCache_Dat2ConfigInvFreeInplace(&inv);
+    }
+    /* Narrow: the profile entry points write what the old ones write. */
+    {
+        struct RSCache_Dat2ConfigStruct st;
+        uint8_t legacy[64];
+
+        memset(&st, 0, sizeof(st));
+        RSCache_Dat2ConfigStructDecodeProfile(&narrow, &st, small, small_n);
+        RSCACHE_CHECK_EQ(st.params.keys[0], 5);
+        w = RSCache_Dat2ConfigStructEncodeProfile(&narrow, &st, out, sizeof(out));
+        RSCACHE_CHECK(w == (uint32_t)small_n && memcmp(small, out, (size_t)small_n) == 0);
+        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigStructEncode(&st, legacy, sizeof(legacy)), w);
+        RSCACHE_CHECK(memcmp(legacy, out, w) == 0);
+        RSCache_Dat2ConfigStructFreeInplace(&st);
+    }
+
     /* Narrow unchanged: osrs243's forms keep 3-byte keys. */
     {
         struct RSCache_Dat2ConfigObj* obj =
