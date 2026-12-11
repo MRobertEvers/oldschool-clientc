@@ -5316,10 +5316,12 @@ selftest_backpack_op_interrupts(struct ToriRSServer* srv)
             npc->huntmode = TORIRSSERVER_HUNT_NONE;
             npc->max_hitpoints = 400;
             npc->hitpoints = 400;
-            p->stat_level[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            p->stat_boosted[TORIRSSERVER_STAT_HITPOINTS] = 99;
-            ToriRSServer_CombatSyncHitpoints(p);
-            p->hitpoints = p->max_hitpoints;
+            /* Through CombatSetLevel, xp and all: the base level is the xp's
+             * (`ToriRSServer_CombatAddXp` re-reads it, as LostCity's addXp
+             * does), so a level written without its xp lasted until the first
+             * hit that landed paid Hitpoints xp -- level 1 again, and the
+             * goblin's next swing killed the player mid-section. */
+            ToriRSServer_CombatSetLevel(p, TORIRSSERVER_STAT_HITPOINTS, 99);
             worn_set(p, TORIRSSERVER_WEAR_WEAPON, -1, 0);
 
             /* 1. Pathing, then a backpack op. */
