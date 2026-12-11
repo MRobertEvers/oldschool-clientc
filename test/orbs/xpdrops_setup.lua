@@ -25,10 +25,10 @@ return {
             return value
         end
 
-        local SIZE = "varb4693_xpdrops_size"
-        local COLOUR = "varb4695_xpdrops_colour"
-        local COUNTER = "varb4697_xpdrops_counter_type"
-        local FAKES = "varb8120_xpdrops_fakesoff"
+        local SIZE = "varbit_xpdrops_size"
+        local COLOUR = "varbit_xpdrops_colour"
+        local COUNTER = "varbit_xpdrops_counter_type"
+        local FAKES = "varbit_xpdrops_fakesoff"
         -- One row of each kind: an enum list's middle row, its last row, a
         -- skill list's "Most recent" (sub 32 = value 31), a one-bit list.
         local picks = {

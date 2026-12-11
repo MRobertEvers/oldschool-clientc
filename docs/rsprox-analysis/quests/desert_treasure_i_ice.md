@@ -15,9 +15,9 @@ Files: `quest_deserttreasure/scripts/dt_ice.rs2`, `configs/dt_ice.constant`, `co
 | `fd_icewarrior_mumfree` 381 / `dadfree` 380 | [2633] / [2685], the tick after the emptying splat | same |
 | `cws_warning_11` 3861 (varp 1046, perm+transmit stated in quest_druidspirit.varp) | 0->1 [1029], 1->2 [2101] | counted per view, 7 = never (Death Plateau shape; toggle UNVERIFIED) |
 
-Old `varp6618_dt_ice_stage` -> subquest: 0->0, 1(cake)->1, 2(agreed)->2, 3(kamil)->3, 4(reunion)->4, 100->5.
+Old `varp_torirs_dt_ice_stage` -> subquest: 0->0, 1(cake)->1, 2(agreed)->2, 3(kamil)->3, 4(reunion)->4, 100->5.
 Still WRITTEN (not read) at each step because `dt_kamil.rs2` reads it; the Kamil agent must read
-`%varb382_fd_icewarrior_subquest = 2` and then this write can go. No other private varp of this section is used.
+`%varbit_fd_icewarrior_subquest = 2` and then this write can go. No other private varp of this section is used.
 
 ## Part 1: the action inventory of the window, a verdict per row
 
@@ -74,7 +74,7 @@ The old code teleported two tiles at once and said the line first with no anim, 
 |---|---|
 | `synth_sound windy` (1862) every 10 ticks (gaps within a trip: 10 x110, 11 x3, 12 x4, 16 x1, 20 x2; the longer ones are while a page or box is open) | `[timer,dt_ice_cold]`, 10 ticks, windy synth |
 | every skill but Hitpoints -1 on that tick: 62 ticks 23 stats, 38 ticks 22 (Sailing at 1); Prayer -2 when a protection prayer is up (the prayer drain) | `dt_cold_drain`: 23 skills incl. Prayer, Sailing, floor 1 (it was 5 combat skills) |
-| `sa_energy` 1000 -> 0 | `%varp300_sa_energy = 0` |
+| `sa_energy` 1000 -> 0 | `%varp_sa_energy = 0` |
 | run energy empty (the run toggle is switched off [1055]) | `healenergy(-10000)` (kept) |
 | NO message at all in the recording | the old "The bitter cold saps your strength." deleted |
 | splat 16 value 1 on T+1 (113 of 122); hitpoints never below 12 in the window | queue 0 -> T+1, damage 1, never the last point |

@@ -1,6 +1,6 @@
 Olaf's Quest notes (parity b53; source = wiki oldid 15355207 + Quest Helper, no LostCity copy)
 
-Gate: The Fremennik Trials done (varp347_viking), Woodcutting 50, Firemaking 40.
+Gate: The Fremennik Trials done (varp_viking), Woodcutting 50, Firemaking 40.
 Olaf stands at 2724,3729. Ingrid 2670,3662 (guide says 2670,3670). Volf 2659,3698.
 Ingrid gives bread, Volf gives a shark; either is the "food" Olaf asks for.
 Olaf asks for food after the fire (stage 40): the option "Alright, here, have some food.

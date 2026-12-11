@@ -33,7 +33,7 @@ end
 -- (owner 2026-10-22; spent to nothing before the death).
 local function die_and_restart(t, label, boss)
     local was = square(t)
-    t.cheat("::setvar varp300_sa_energy 0", false)
+    t.cheat("::setvar varp_sa_energy 0", false)
     t.ticks(1)
     t.cheat("::die", false)
     local r = t.msg.await("Practice mode: the room starts again", 15)
@@ -47,7 +47,7 @@ local function die_and_restart(t, label, boss)
     t.ticks(6)
     local kept, note = kit(t)
     t.check(label .. ".kept", kept, note)
-    local _, spec = t.var.varp("varp300_sa_energy")
+    local _, spec = t.var.varp("varp_sa_energy")
     t.check(label .. ".special", spec == 1000, "special energy " .. tostring(spec))
     t.check(label .. ".no_failure", t.msg.expect("You failed to survive") ~= "ok", "the raid was failed")
 end

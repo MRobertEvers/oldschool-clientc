@@ -161,7 +161,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb2326_fairy2_queencure_quest",
+            varp = "varbit_fairy2_queencure_quest",
             constants = {
                 not_started = 0, waiting = 5, may_start = 10, started = 20, grotto = 30, permission = 40,
                 hideout = 45, steal = 50, stolen = 60, given = 65, essence = 70, flower_vial = 72,
@@ -173,7 +173,7 @@ return {
         })
         t.ticklog.start()
         local function stage(name, want)
-            local _, v = t.var.server("varb2326_fairy2_queencure_quest")
+            local _, v = t.var.server("varbit_fairy2_queencure_quest")
             t.check("stage." .. name, v == want, "stage " .. tostring(v) .. " want " .. tostring(want))
         end
         local function tile_text()
@@ -377,7 +377,7 @@ return {
             tele("pockets" .. try, "0_38_69_14_12")
             t.player.talk_to("fairy_godfather_multi", 3)
             t.ticks(14)
-            local _, v = t.var.server("varb2326_fairy2_queencure_quest")
+            local _, v = t.var.server("varbit_fairy2_queencure_quest")
             if v == 60 then break end
             if at(3139, 3228) then
                 knocked = knocked + 1
@@ -423,7 +423,7 @@ return {
         t.cheat("::wield dragon_scimitar")
         t.ticks(1)
         for _ = 1, 30 do
-            local _, killed = t.var.server("varb2382_fairy2_gorak_killed")
+            local _, killed = t.var.server("varbit_fairy2_gorak_killed")
             if killed == 1 then break end
             t.player.attack("fairytale2_gorak", 2, 10)
             t.ticks(8)

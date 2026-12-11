@@ -114,7 +114,7 @@ return {
             t.ticks(2)
         end
 
-        -- varp6436_excalibur_components_progress and varp6434_beehive_free are
+        -- varp_torirs_excalibur_components_progress and varp_torirs_beehive_free are
         -- transmit=no: t.var.server reads the client's copy (0), so their bits are
         -- graded by what they open (the beggar, the candle, the wax, Thrantax) and
         -- by the tick log's varp rows.
@@ -175,7 +175,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp14_arthur",
+            varp = "varp_arthur",
             constants = {
                 not_started = 0, started = 1, spoken_gawain = 2, spoken_lancelot = 3,
                 spoken_morgan_lefaye = 4, excalibur_bound = 5, freed_merlin = 6, complete = 7,
@@ -235,8 +235,8 @@ return {
         t.exec("talkToArhein", t.player.talk_to, "arhein", 1)
         dialog("talkToArhein-dialog", { "/Where abouts do you make deliveries/", "/Can you drop me off/" })
         do
-            local vr, vv = t.var.server("varb18283_arhein_met")
-            t.check("arhein.met", vr == "ok" and vv == 1, "varb18283_arhein_met " .. tostring(vr) .. " " .. tostring(vv) .. " (want 1 after his introduction)")
+            local vr, vv = t.var.server("varbit_arhein_met")
+            t.check("arhein.met", vr == "ok" and vv == 1, "varbit_arhein_met " .. tostring(vr) .. " " .. tostring(vv) .. " (want 1 after his introduction)")
         end
 
         -- hideInArheinCrate (behind the Candle Maker's shop; open ground). The ride is a
@@ -253,7 +253,7 @@ return {
         t.ticks(5)
         t.exec("hideInArheinCrate-inside", t.chat.play, { "mesbox:You climb inside the crate" })
         do
-            local vr, vv = t.var.server("varb542_cutscene_status")
+            local vr, vv = t.var.server("varbit_cutscene_status")
             t.check("crate.cutscene_locked", vr == "ok" and vv == 1, "cutscene_status " .. tostring(vr) .. " " .. tostring(vv) .. " (want 1 inside the crate)")
         end
         -- the two "And wait..." pages are the same page twice: clicked through unphotographed
@@ -292,7 +292,7 @@ return {
         t.exec("hideInArheinCrate-out", t.chat.play, { "mesbox:You climb out of the crate" })
         t.ticks(3)
         do
-            local vr, vv = t.var.server("varb542_cutscene_status")
+            local vr, vv = t.var.server("varbit_cutscene_status")
             t.check("crate.cutscene_unlocked", vr == "ok" and vv == 0, "cutscene_status " .. tostring(vr) .. " " .. tostring(vv) .. " (want 0 on the jetty)")
         end
         do
@@ -412,7 +412,7 @@ return {
         do local r, d = t.shop.close(); t.check("arhein-shop-close", r == "ok", tostring(r) .. ": " .. tostring(d)) end
 
         -- optionalUseRepellent: Use the repellent on a hive (bees.rs2 [label,pour_repellent_bees]
-        -- sets %varp6434_beehive_free and keeps the repellent), then Use the bucket for the wax
+        -- sets %varp_torirs_beehive_free and keeps the repellent), then Use the bucket for the wax
         t.exec("goto-optionalUseRepellent", t.player.goto_tile, 2758, 3439, 0)
         do
             local hive = t.player.by_symbol("loc", "merlin_beehive")

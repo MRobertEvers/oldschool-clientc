@@ -120,8 +120,8 @@ return {
         t.expect("vault.story", (story:find("As you approach the spirit", 1, true)
             and story:find("I take it you're Osmumten?", 1, true)
             and story:find("We shall see if it is enough.", 1, true)) and "ok" or "fail", story:sub(1, 300))
-        t.expect("vault.met", server(t, "varb14464_itt_met_osmumten") == 2 and "ok" or "fail",
-            "itt_met_osmumten " .. server(t, "varb14464_itt_met_osmumten"))
+        t.expect("vault.met", server(t, "varbit_itt_met_osmumten") == 2 and "ok" or "fail",
+            "itt_met_osmumten " .. server(t, "varbit_itt_met_osmumten"))
         t.expect("vault.choose", t.chat.choose("Yes."))
         t.ticks(6)
         local _, tile = t.world.tile()

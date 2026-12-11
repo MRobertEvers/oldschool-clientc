@@ -24,7 +24,7 @@ local function ask(t, step)
     t.exec(step .. ".question", t.ui.await_open, "macro_certer", 10)
     -- The right answer is not on the wire: read the server's own copy of
     -- varp9597 (right button x 16 + question).
-    local vr, v = t.var.server("varp9597_macro_certer_answer")
+    local vr, v = t.var.server("varp_torirs_macro_certer_answer")
     t.check(step .. ".state", vr == "ok" and v and v >= 16, "answer state " .. tostring(v))
     if vr ~= "ok" or not v or v < 16 then return nil end
     return math.floor(v / 16)

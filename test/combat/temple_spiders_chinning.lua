@@ -39,7 +39,7 @@ local function run(t)
     -- The den is multi: every blast splashes the spiders round its target.
     t.ticks(2)
     t.check("ts.multi", server_var(t, "varbit4605_multiway_indicator") == 1
-        or server_var(t, "varb4605_multiway_indicator") == 1, "multiway indicator")
+        or server_var(t, "varbit_multiway_indicator") == 1, "multiway indicator")
 
     -- Chinning: keep throwing until several spiders have died.
     t.ticklog.mark("leg.chin")

@@ -223,7 +223,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1028_twocats_quest", -- a VARBIT (id 1028) packed into the
+            varp = "varbit_twocats_quest", -- a VARBIT (id 1028) packed into the
             -- carrier varp `[twocats]` (protect=no/transmit=yes/scope=perm,
             -- atailoftwocats.varp) -- t.quest.bind resolves either kind
             -- transparently (QUEST_AUTHORING.md section 3).
@@ -254,7 +254,7 @@ return {
 
         -- Captured here (not exposed by quest.bind) for the hand-rolled
         -- quest.points row at completion -- section 8's recipe.
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
 
         -- ---------------------------------------------------------------
         -- Travel (docs/QUEST_ORCHESTRATOR.md standing rules, 2026-10-03):
@@ -511,7 +511,7 @@ return {
                 local found, turns = 0, 0
                 for i = 1, 17 do
                     t.ticks(2)
-                    local fr, fv = t.var.server("varp7841_twocats_locator_found")
+                    local fr, fv = t.var.server("varp_torirs_twocats_locator_found")
                     if fr == "ok" and fv == 1 then
                         found = 1
                         break
@@ -521,7 +521,7 @@ return {
                     end
                     turns = turns + 1
                 end
-                local _, dir = t.var.server("varb1034_twocats_locator_direction")
+                local _, dir = t.var.server("varbit_twocats_locator_direction")
                 local hr, here = t.world.tile()
                 t.check(step .. ".dial_lit." .. hop, found == 1 and hr == "ok",
                     "turned the right whisker " .. turns .. " time(s); found=" .. found
@@ -530,7 +530,7 @@ return {
                 if found == 1 and r_whisker then
                     t.ui.invoke(r_whisker, 1)
                     t.ticks(2)
-                    local nr, nv = t.var.server("varp7841_twocats_locator_found")
+                    local nr, nv = t.var.server("varp_torirs_twocats_locator_found")
                     near = (nr == "ok" and nv == 1)
                 end
                 t.key("escape")
@@ -821,7 +821,7 @@ return {
             "npc:Meow.",
             "player:Hmm... My cat is trying to say something",
         })
-        t.expect("reldo.unworn_stays_gertrude_done", t.var.await_server("varb1028_twocats_quest", 25, 3))
+        t.expect("reldo.unworn_stays_gertrude_done", t.var.await_server("varbit_twocats_quest", 25, 3))
         t.exec("amulet_e.equip2", t.player.equip, "twocats_amuletofcatspeak")
         t.exec("talkToReldo", t.player.talk_to, "reldo", 1)
         t.exec("talkToReldo-dialog", t.chat.play, {
@@ -859,7 +859,7 @@ return {
             "player:Let's go!",
         })
         t.expect("quest.stage.reldo_done", t.quest.expect_stage("reldo_done"))
-        t.expect("reldo.withbook", t.var.await_server("varb1036_twocats_reldo", 1, 3))
+        t.expect("reldo.withbook", t.var.await_server("varbit_twocats_reldo", 1, 3))
 
         -- Out of the castle the way in, door by door, to the street.
         pass_door("castleOut3", "fai_varrock_castle_door", "fai_varrock_castle_door_open", 3210, 3490, 3210, 3491, 3210, 3489, "the corridor south of the library")
@@ -1067,30 +1067,30 @@ return {
         pass_door("patchOut", "poordoor", "poordooropen", 2920, 3561, 2920, 3561, 2920, 3562, "the patch garden")
         local patch = t.player.by_symbol("loc", "twocats_patch")
         local useRake_result, useRake_detail = t.player.use_on("rake", patch)
-        local rake_r, rake_d = t.var.await_server("varb1033_twocats_chores_tidygarden", 3, 120)
+        local rake_r, rake_d = t.var.await_server("varbit_twocats_chores_tidygarden", 3, 120)
         t.check("useRake", rake_r == "ok",
             "use_on(rake, twocats_patch) -> " .. tostring(useRake_result) .. " " .. tostring(useRake_detail)
                 .. "; tidygarden -> 3: " .. tostring(rake_r) .. " " .. tostring(rake_d))
         t.expect("chore.weeds_collected", t.inv.await("weeds", 3, 10))
         t.expect("chore.rake_kept", t.inv.expect_has("rake", 1))
         t.exec("plantSeeds", t.player.use_on, "potato_seed", patch)
-        t.expect("quest.stage.tidygarden_planted", t.var.await_server("varb1033_twocats_chores_tidygarden", 4, 10))
+        t.expect("quest.stage.tidygarden_planted", t.var.await_server("varbit_twocats_chores_tidygarden", 4, 10))
         t.expect("chore.seeds_used", t.inv.expect_absent("potato_seed"))
         pass_door("patchIn", "poordoor", "poordooropen", 2920, 3561, 2920, 3562, 2920, 3561, "inside Unferth's room")
 
         -- makeBed
         t.exec("makeBed", t.player.click_loc, "twocats_bed", 1)
-        t.expect("quest.stage.bed_made", t.var.await_server("varb1029_twocats_chores_tidyhouse", 1, 10))
+        t.expect("quest.stage.bed_made", t.var.await_server("varbit_twocats_chores_tidyhouse", 1, 10))
 
         -- useLogsOnFireplace / lightLogs (the lighting itself is a bare
         -- anim + p_delay, no chat line -- use_on's own settle times out on
         -- success, so it is graded on the varbit read back, not the click).
         local fireplace = t.player.by_symbol("loc", "twocats_fireplace")
         t.exec("useLogsOnFireplace", t.player.use_on, "logs", fireplace)
-        t.expect("quest.stage.logs_placed", t.var.await_server("varb1030_twocats_chores_warmhuman", 1, 10))
+        t.expect("quest.stage.logs_placed", t.var.await_server("varbit_twocats_chores_warmhuman", 1, 10))
         t.expect("chore.logs_used", t.inv.expect_absent("logs"))
         local lightLogs_result, lightLogs_detail = t.player.use_on("tinderbox", fireplace)
-        local light_r, light_d = t.var.await_server("varb1030_twocats_chores_warmhuman", 2, 10)
+        local light_r, light_d = t.var.await_server("varbit_twocats_chores_warmhuman", 2, 10)
         t.check("lightLogs", light_r == "ok",
             "use_on(tinderbox, twocats_fireplace) -> " .. tostring(lightLogs_result) .. " " .. tostring(lightLogs_detail)
                 .. "; warmhuman -> 2: " .. tostring(light_r) .. " " .. tostring(light_d)
@@ -1099,17 +1099,17 @@ return {
         -- useChocolateCakeOnTable / useMilkOnTable
         local table_loc = t.player.by_symbol("loc", "twocats_table")
         t.exec("useChocolateCakeOnTable", t.player.use_on, "chocolate_cake", table_loc)
-        t.expect("quest.stage.cake_placed", t.var.await_server("varb1031_twocats_chores_feedhuman", 3, 10))
+        t.expect("quest.stage.cake_placed", t.var.await_server("varbit_twocats_chores_feedhuman", 3, 10))
         t.expect("chore.cake_used", t.inv.expect_absent("chocolate_cake"))
         t.exec("useMilkOnTable", t.player.use_on, "bucket_milk", table_loc)
-        t.expect("quest.stage.milk_placed", t.var.await_server("varb1031_twocats_chores_feedhuman", 4, 10))
+        t.expect("quest.stage.milk_placed", t.var.await_server("varbit_twocats_chores_feedhuman", 4, 10))
         t.expect("chore.milk_used", t.inv.expect_absent("bucket_milk"))
         t.expect("chore.bucket_returned_empty", t.inv.expect_has("bucket_empty", 1))
 
         -- useShearsOnUnferth (same silent-trigger shape as lightLogs)
         local unferth = t.player.by_symbol("npc", "twocats_unferth")
         local useShears_result, useShears_detail = t.player.use_on("shears", unferth)
-        local shears_r, shears_d = t.var.await_server("varb1032_twocats_chores_tidyhuman", 8, 250)
+        local shears_r, shears_d = t.var.await_server("varbit_twocats_chores_tidyhuman", 8, 250)
         t.check("useShearsOnUnferth", shears_r == "ok",
             "use_on(shears, twocats_unferth) -> " .. tostring(useShears_result) .. " " .. tostring(useShears_detail)
                 .. "; tidyhuman -> 8: " .. tostring(shears_r) .. " " .. tostring(shears_d))
@@ -1118,7 +1118,7 @@ return {
         -- (docs/QUEST_SERVER_CHEATS.md:120), graded on the varbit reaching 8
         -- and then on the cat's own 40->45 announcement.
         local grow_result = t.cheat("::twocats_growpotatoes")
-        local grown_r, grown_d = t.var.await_server("varb1033_twocats_chores_tidygarden", 8, 10)
+        local grown_r, grown_d = t.var.await_server("varbit_twocats_chores_tidygarden", 8, 10)
         t.check("garden.grown", grown_r == "ok",
             "::twocats_growpotatoes -> " .. tostring(grow_result) .. "; tidygarden -> 8: " .. tostring(grown_r) .. " " .. tostring(grown_d))
         t.exec("chores.finished-dialog", t.chat.play, {
@@ -1200,7 +1200,7 @@ return {
             "player:Good day Unferth, I am Doctor ",
             "npc:No you're not! A Doctor wouldn't be holding that",
         })
-        t.expect("cure.refused_stays_hat_given", t.var.await_server("varb1028_twocats_quest", 55, 2))
+        t.expect("cure.refused_stays_hat_given", t.var.await_server("varbit_twocats_quest", 55, 2))
         t.exec("cure.unequip_sword", t.player.unequip, "bronze_sword")
         t.exec("talkToUnferthAsDoctor", t.player.talk_to, "twocats_unferth", 1)
         t.exec("talkToUnferthAsDoctor-dialog", t.chat.play, {
@@ -1297,7 +1297,7 @@ return {
             "player:I'll be going now.",
             "npc:Before you go, I found the strangest thing. Ther",
         })
-        t.expect("quest.stage.complete", t.var.await_server("varb1028_twocats_quest", 70, 10))
+        t.expect("quest.stage.complete", t.var.await_server("varbit_twocats_quest", 70, 10))
         t.ticks(3) -- completion is asynchronous (section 8): let the queued
         -- [queue,twocats_quest_complete] land before reading the present.
 
@@ -1326,7 +1326,7 @@ return {
         t.check("quest.scroll_close", scroll_close_result == "ok",
             "scroll.close() -> " .. tostring(scroll_close_result))
 
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         local points_delta = (qp_after_result == "ok" and qp_before_result == "ok")
             and (qp_after - qp_before) or nil
         t.step("quest.points", points_delta == 2 and "PASS" or "FAIL",

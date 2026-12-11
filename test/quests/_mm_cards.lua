@@ -15,7 +15,7 @@
 --
 --     python3 tools/quest_gate/run.py --script test/quests/_mm_cards.lua --name mm_cards --fixture fresh_lumbridge.ini --no-publish
 local function tab(t)
-    local _, v = t.var.server("varp3883_music_current_track")
+    local _, v = t.var.server("varp_music_current_track")
     return v
 end
 

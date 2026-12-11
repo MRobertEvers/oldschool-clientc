@@ -257,7 +257,7 @@ return {
         }
 
         t.quest.bind({
-            varp = "varp192_murderquest",
+            varp = "varp_murderquest",
             constants = { not_started = 0, started = 1, complete = 2 },
             display = "Murder Mystery",
             points = 3,
@@ -433,7 +433,7 @@ return {
                 "murder_inspect_window (quest_murder_window.rs2:63-81) ran its " ..
                 "mesbox but granted no thread within 8 ticks of the chain ending: " ..
                 "none of murderthreadg/r/b turned up in the backpack. Without a " ..
-                "colour, %varp195_murdersus (no transmit body) cannot be narrowed to a pair " ..
+                "colour, %varp_murdersus (no transmit body) cannot be narrowed to a pair " ..
                 "from real state.")
             return
         end

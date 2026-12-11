@@ -70,7 +70,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb9655_dov",
+            varp = "varbit_dov",
             constants = {
                 not_started = 0,
                 started = 2,
@@ -107,11 +107,11 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         local function stage()
-            local _, v = t.var.server("varb9655_dov")
+            local _, v = t.var.server("varbit_dov")
             return tonumber(v)
         end
         local function at_stage(name, value, ticks)
-            local r = t.var.await_server("varb9655_dov", value, ticks or 6)
+            local r = t.var.await_server("varbit_dov", value, ticks or 6)
             t.expect("quest.stage." .. name, t.quest.expect_stage(name))
             return r == "ok"
         end
@@ -179,16 +179,16 @@ return {
         end
 
         local function prayer(name, want_on)
-            local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+            local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             if (on == 1) ~= want_on then
                 t.ui.tab("prayer")
                 t.ticks(2)
                 local _, w = t.ui.widget("prayerbook:prayer15")
                 t.ui.invoke(w, 1)
                 t.ticks(2)
-                _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+                _, on = t.var.varbit("varbit_prayer_protectfrommelee")
             end
-            t.check(name, (on == 1) == want_on, "varb4118_prayer_protectfrommelee " .. tostring(on))
+            t.check(name, (on == 1) == want_on, "varbit_prayer_protectfrommelee " .. tostring(on))
         end
         local function fight(name, npc)
             t.exec(name .. ".present", t.npc.await_present, npc, 14, 10)
@@ -216,23 +216,23 @@ return {
         t.exec("walk-inspectPlant", t.player.walk_to, 3280, 3514, 20)
         t.exec("inspectPlant", t.player.click_loc, "dov_hunting_plant_initial", 1, { at = { 3280, 3516, 0 } })
         converse("inspectPlant-dialog", {}, { "Look! Footprints." })
-        t.exec("inspectPlant.flag", t.var.await_server, "varb9659_dov_hunting_trail_1", 1, 6)
+        t.exec("inspectPlant.flag", t.var.await_server, "varbit_dov_hunting_trail_1", 1, 6)
         at_stage("trail_plant", 6)
 
         -- inspectRock: the small rocks to the west (3260,3514).
         t.exec("inspectRock", t.player.click_loc, "dov_hunting_boulder1", 1, { at = { 3260, 3514, 0 } })
-        t.exec("inspectRock.flag", t.var.await_server, "varb9660_dov_hunting_trail_2", 1, 6)
+        t.exec("inspectRock.flag", t.var.await_server, "varbit_dov_hunting_trail_2", 1, 6)
 
         -- inspectPlant2: south, the plant south-west of the inn (3269,3480).
         t.exec("goto-inspectPlant2", t.player.goto_tile, 3270, 3484, 0)
         t.exec("inspectPlant2", t.player.click_loc, "dov_hunting_plant1", 1, { at = { 3269, 3480, 0 } })
-        t.exec("inspectPlant2.flag", t.var.await_server, "varb9661_dov_hunting_trail_3", 1, 6)
+        t.exec("inspectPlant2.flag", t.var.await_server, "varbit_dov_hunting_trail_3", 1, 6)
 
         -- inspectBush1: the spiny bush south-east of the Saradomin statue (3293,3463): the grubby key.
         t.exec("goto-inspectBush1", t.player.goto_tile, 3293, 3466, 0)
         t.exec("inspectBush1", t.player.click_loc, "dov_hunting_plant2", 1, { at = { 3293, 3463, 0 } })
         converse("inspectBush1-dialog", {}, { "you find a key", "A key? I wonder what it opens" })
-        t.exec("inspectBush1.flag", t.var.await_server, "varb9662_dov_hunting_trail_4", 1, 6)
+        t.exec("inspectBush1.flag", t.var.await_server, "varbit_dov_hunting_trail_4", 1, 6)
         t.exec("inspectBush1.key", t.inv.await, "dov_base_key", 1, 6)
         at_stage("trail_key", 8)
 
@@ -241,12 +241,12 @@ return {
         t.exec("inspectBush2.memberGate", t.player.pass_door, { closed = "fai_varrock_member_gatel",
             open = "fai_varrock_member_gatel_open", at = { 3319, 3468, 0 }, near = { 3318, 3468 }, far = { 3321, 3468 } })
         t.exec("inspectBush2", t.player.click_loc, "dov_hunting_bush1", 1, { at = { 3325, 3470, 0 } })
-        t.exec("inspectBush2.flag", t.var.await_server, "varb9663_dov_hunting_trail_5", 1, 6)
+        t.exec("inspectBush2.flag", t.var.await_server, "varbit_dov_hunting_trail_5", 1, 6)
 
         -- inspectBush3: the small bush further east (3349,3495).
         t.exec("goto-inspectBush3", t.player.goto_tile, 3347, 3493, 0)
         t.exec("inspectBush3", t.player.click_loc, "dov_hunting_bush2", 1, { at = { 3349, 3495, 0 } })
-        t.exec("inspectBush3.flag", t.var.await_server, "varb9664_dov_hunting_trail_6", 1, 6)
+        t.exec("inspectBush3.flag", t.var.await_server, "varbit_dov_hunting_trail_6", 1, 6)
         at_stage("trail_done", 10)
 
         -- inspectTrapdoor: north, by the Wilderness ditch (3343,3515). At stage 10 it reads "Open": the
@@ -386,7 +386,7 @@ return {
             "Zemouregal has his heart.", "The Imcando Dwarves of Camdozaal.", "speak to this Ramarno" })
         -- The one conversation passes 30 (Elias, dov_elias.rs2 @dov_elias_palace_report) and ends at 32
         -- (Rovin, dov_rovin.rs2 @dov_rovin_send_to_forge).
-        t.check("talkToRovin", stage() == 32, "varb9655_dov=" .. tostring(stage())
+        t.check("talkToRovin", stage() == 32, "varbit_dov=" .. tostring(stage())
             .. " after Elias took the player up and Rovin sent them to Ramarno")
         at_stage("rovin_forge_sent", 32)
         local _, upstairs = t.world.tile()
@@ -410,7 +410,7 @@ return {
         -- at his workshop by the Sacred Forge (camdozaal_ramarno_multi 2959,5809).
         t.exec("talkToRamarno.intro", t.player.talk_to, "camdozaal_ramarno_entrance_multi", 1)
         t.chat.drain({})
-        t.exec("talkToRamarno.introSet", t.var.await_server, "varb12068_camdozaal_ramarno_intro", 1, 6)
+        t.exec("talkToRamarno.introSet", t.var.await_server, "varbit_camdozaal_ramarno_intro", 1, 6)
         t.exec("talkToRamarno.walk", t.player.walk_to, 2959, 5807, 60)
         t.exec("talkToRamarno.talk", t.player.talk_to, "camdozaal_ramarno_multi", 1)
         converse("talkToRamarno", { "I need your help with a shield." }, { "Hello again.",
@@ -482,7 +482,7 @@ return {
         -- readCensus (44 -> 46): the Varrock Census on its lectern (3214,3497).
         t.exec("readCensus", t.player.click_loc, "dov_varrock_ledger", 1, { at = { 3214, 3497, 0 } })
         at_stage("census", 46)
-        t.exec("readCensus.flag", t.var.await_server, "varb9668_dov_read_census", 1, 6)
+        t.exec("readCensus.flag", t.var.await_server, "varbit_dov_read_census", 1, 6)
         t.exec("readCensus.libraryDoorOut", t.player.pass_door, { closed = CASTLE_DOOR, open = CASTLE_DOOR_OPEN,
             at = { 3210, 3490, 0 }, near = { 3210, 3491 }, far = { 3210, 3489 } })
 
@@ -505,8 +505,8 @@ return {
             { 3205, 3486 }, { 3205, 3478 }, { 3207, 3476 }, { 3211, 3475 }, { 3215, 3472 }, { 3217, 3472 } })
         t.exec("talkToAeonisigOutsideInstance.throneDoorIn", t.player.pass_door, { closed = CASTLE_DOOR,
             open = CASTLE_DOOR_OPEN, at = { 3218, 3472, 0 }, near = { 3217, 3472 }, far = { 3219, 3472 } })
-        descendant("talkToAeonisigOutsideInstance", "myq3_aeonisig_roalds_advisor", {}, "varb9670_dov_shield_aeonisig")
-        descendant("talkToRoaldOutsideInstance", "king_roald", {}, "varb9669_dov_shield_roald")
+        descendant("talkToAeonisigOutsideInstance", "myq3_aeonisig_roalds_advisor", {}, "varbit_dov_shield_aeonisig")
+        descendant("talkToRoaldOutsideInstance", "king_roald", {}, "varbit_dov_shield_roald")
         t.exec("talkToRoaldOutsideInstance.throneDoorOut", t.player.pass_door, { closed = CASTLE_DOOR,
             open = CASTLE_DOOR_OPEN, at = { 3218, 3472, 0 }, near = { 3219, 3472 }, far = { 3217, 3472 } })
 
@@ -515,22 +515,22 @@ return {
             { 3208, 3472 } })
         t.exec("talkToPrysinOutsideInstance.doorIn", t.player.pass_door, { closed = CASTLE_DOOR, open = CASTLE_DOOR_OPEN,
             at = { 3207, 3472, 0 }, near = { 3207, 3472 }, far = { 3205, 3472 } })
-        descendant("talkToPrysinOutsideInstance", "sir_prysin", {}, "varb9671_dov_shield_prysin")
+        descendant("talkToPrysinOutsideInstance", "sir_prysin", {}, "varbit_dov_shield_prysin")
         t.exec("talkToPrysinOutsideInstance.doorOut", t.player.pass_door, { closed = CASTLE_DOOR, open = CASTLE_DOOR_OPEN,
             at = { 3207, 3472, 0 }, near = { 3206, 3472 }, far = { 3208, 3472 } })
         t.exec("talkToRomeo.walkOutOfPalace", t.player.walk_route, { { 3211, 3472 }, { 3212, 3468 }, { 3212, 3460 } })
 
         -- talkToRomeo: Varrock Square.
         t.exec("goto-talkToRomeo", t.player.goto_tile, 3211, 3428, 0)
-        descendant("talkToRomeo", "romeo", {}, "varb9673_dov_shield_romeo")
+        descendant("talkToRomeo", "romeo", {}, "varbit_dov_shield_romeo")
 
         -- talkToHorvik: his armour shop north-east of the square (open doorway; reach.py REACH).
         t.exec("goto-talkToHorvik", t.player.goto_tile, 3229, 3432, 0)
-        descendant("talkToHorvik", "horvik_the_armourer", { "I need your help with a shield." }, "varb9672_dov_shield_horvik")
+        descendant("talkToHorvik", "horvik_the_armourer", { "I need your help with a shield." }, "varbit_dov_shield_horvik")
 
         -- talkToHalen: Curator Haig in the Varrock Museum (reach.py from the square: REACH, no closed door).
         t.exec("goto-talkToHalen", t.player.goto_tile, 3255, 3440, 0)
-        descendant("talkToHalen", "curator", { "I need your help with the zombie invasion." }, "varb9676_dov_shield_haig")
+        descendant("talkToHalen", "curator", { "I need your help with the zombie invasion." }, "varbit_dov_shield_haig")
         at_stage("candidates_done", 48)
 
         -- @@LEG6@@

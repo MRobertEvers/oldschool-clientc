@@ -37,9 +37,9 @@ end
 local function play_until(t, name, stage, ticks)
     local pages, waited = 0, 0
     while waited < ticks do
-        local _, v = t.var.server("varb7255_myq5")
+        local _, v = t.var.server("varbit_myq5")
         if v ~= nil and v >= stage then
-            t.check(name, true, "varb7255_myq5 = " .. v .. " after " .. waited .. " tick(s), " .. pages .. " drain(s)")
+            t.check(name, true, "varbit_myq5 = " .. v .. " after " .. waited .. " tick(s), " .. pages .. " drain(s)")
             return true
         end
         if t.chat.kind() ~= "none" then
@@ -50,8 +50,8 @@ local function play_until(t, name, stage, ticks)
             waited = waited + 1
         end
     end
-    local _, v = t.var.server("varb7255_myq5")
-    t.check(name, false, "varb7255_myq5 = " .. tostring(v) .. ", wanted >= " .. stage .. " within " .. ticks .. " tick(s)")
+    local _, v = t.var.server("varbit_myq5")
+    t.check(name, false, "varbit_myq5 = " .. tostring(v) .. ", wanted >= " .. stage .. " within " .. ticks .. " tick(s)")
     return false
 end
 
@@ -82,9 +82,9 @@ local function carl_tile(t, ox, oz)
     return row.x - ox, row.z - oz
 end
 
--- The run orb to `on` (varp173_option_run).
+-- The run orb to `on` (varp_option_run).
 local function set_run(t, on)
-    local _, run = t.var.server("varp173_option_run")
+    local _, run = t.var.server("varp_option_run")
     if (run == 1) ~= on then
         local _, orb = t.ui.widget("orbs:runbutton")
         t.exec("run." .. (on and "on" or "off"), t.ui.invoke, orb, 1)
@@ -421,7 +421,7 @@ return {
         "::complete quest_tasteofhope",
         -- Darkness of Hallowvale left the Burgh boat in the water (doh_burgh.rs2
         -- sets it on the first sail); ::complete sets the quest's varp only.
-        "::setvar varb2587_myq3_sea_boat_visible 1",
+        "::setvar varbit_myq3_sea_boat_visible 1",
         "::setlevel woodcutting 70",
         "::setlevel fletching 60",
         "::setlevel crafting 56",
@@ -456,7 +456,7 @@ return {
         "::give vyre_shoes 1",
     },
     bind = {
-        varp = "varb7255_myq5",
+        varp = "varbit_myq5",
         constants = {
             not_started = 0, started = 2, hameln = 4, carl = 6, barrel = 8, barrel_seen = 10,
             follow = 12, kroy_lab = 14, kroy_fight = 16, tables = 18, report_slepe = 20,
@@ -495,7 +495,7 @@ return {
                     t.check("veliafBurghHideout", tostring(d):find("Nothing interesting happens", 1, true) ~= nil,
                         "talk_to -> " .. tostring(r) .. " " .. tostring(d))
                 end
-                t.exec("veliafBurghHideout.sent", t.var.await_server, "varb10352_myq5_veliaf_location", 1, 10)
+                t.exec("veliafBurghHideout.sent", t.var.await_server, "varbit_myq5_veliaf_location", 1, 10)
                 t.exec("goto-startQuest", t.player.goto_tile, 3729, 3316, 0)
                 talk(t, "startQuest", "myq5_veliaf_slepe", { "Yes.", "I'd better get going." })
                 t.expect("quest.stage.hameln", t.quest.expect_stage("hameln"))
@@ -511,7 +511,7 @@ return {
                 t.exec("inspectBarrel", t.player.click_loc, "myq5_barrel", 1)
                 local r1, d1 = t.chat.drain({ max_pages = 300 })
                 t.expect("inspectBarrel.pages", r1, d1)
-                t.expect("quest.stage.follow", t.var.await_server("varb7255_myq5", 12, 120))
+                t.expect("quest.stage.follow", t.var.await_server("varbit_myq5", 12, 120))
                 -- "Alright then Carl. Let's see what you're hiding..." clicked: the
                 -- chase's copy, Carl in it.
                 local rc, dc = t.chat.drain({ max_pages = 30 })
@@ -525,13 +525,13 @@ return {
                 t.exec("killKroy.dead", t.npc.await_dead_engaged, 500, 10, { eat = { item = "shark", below = 50, op = 1 } })
                 local r3, d3 = t.chat.drain({ max_pages = 30 })
                 t.expect("killKroy.line", r3, d3)
-                t.expect("quest.stage.tables", t.var.await_server("varb7255_myq5", 18, 20))
+                t.expect("quest.stage.tables", t.var.await_server("varbit_myq5", 18, 20))
                 t.exec("destroyLab2", t.player.click_loc, "myq5_kroy_table_2", 1)
                 t.ticks(4)
                 t.exec("destroyLab", t.player.click_loc, "myq5_kroy_table_1", 1)
                 local r4, d4 = t.chat.drain({ max_pages = 30 })
                 t.expect("destroyLab.line", r4, d4)
-                t.expect("quest.stage.report_slepe", t.var.await_server("varb7255_myq5", 20, 20))
+                t.expect("quest.stage.report_slepe", t.var.await_server("varbit_myq5", 20, 20))
                 t.exec("leaveKroyLab", t.player.click_loc, "myq5_slepe_door_leave", 1)
                 t.expect("leaveKroyLab.out", t.await({ level = function()
                     local here = tile(t)
@@ -663,7 +663,7 @@ return {
                 -- Burgh de Rott.
                 local rf, df = t.chat.drain({ max_pages = 20 })
                 t.expect("talkToIvanAfterTrek", rf, df)
-                t.expect("quest.stage.boathouse", t.var.await_server("varb7255_myq5", 40, 60))
+                t.expect("quest.stage.boathouse", t.var.await_server("varbit_myq5", 40, 60))
             end,
         },
 
@@ -823,7 +823,7 @@ return {
                 t.exec("wearDisguise.shoes", t.player.equip, "vyrelord_shoes")
                 t.exec("goto-enterDarkmeyer", t.player.goto_tile, 3627, 3328, 0)
                 t.exec("enterDarkmeyer", t.player.click_loc, "darkm_outer_wall_3h_crack", 1)
-                t.expect("quest.stage.in_darkmeyer", t.var.await_server("varb7255_myq5", 92, 10))
+                t.expect("quest.stage.in_darkmeyer", t.var.await_server("varbit_myq5", 92, 10))
                 t.ticks(3)
                 -- [5380]: Desmodus from 3612,3362.
                 t.exec("goto-talkToDesmodus", t.player.goto_tile, 3612, 3362, 0)
@@ -844,7 +844,7 @@ return {
                 t.expect("quest.stage.arboretum", t.quest.expect_stage("arboretum"))
                 -- [5768]: through the doors.
                 t.exec("enterArboretum", t.player.click_loc, "darkm_arboretum_doubledoorl", 1)
-                t.expect("quest.stage.arboretum_in", t.var.await_server("varb7255_myq5", 104, 10))
+                t.expect("quest.stage.arboretum_in", t.var.await_server("varbit_myq5", 104, 10))
                 t.ticks(2)
                 t.exec("getNote", t.player.click_loc, "myq5_arboretum_shelves", 1)
                 t.expect("getNote.note", t.inv.await("myq5_arboretum_note", 1, 20))
@@ -887,7 +887,7 @@ return {
                 set_valve(t, "valveNorth", "myq5_valve_north", north or 0)
                 set_valve(t, "valveSouth", "myq5_valve_south", south or 0)
                 t.exec("cutLogs", t.player.click_loc, "blisterwood_tree", 1)
-                t.expect("quest.stage.logs", t.var.await_server("varb7255_myq5", 112, 20))
+                t.expect("quest.stage.logs", t.var.await_server("varbit_myq5", 112, 20))
                 t.expect("cutLogs.eight", t.inv.await("blisterwood_logs", 8, 600))
                 t.exec("cutLogs.stop", t.player.goto_tile, 3632, 3362, 0)
                 -- Darkmeyer's guards ([ai_hunt]): disguised, none took the

@@ -95,8 +95,8 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::setlevel attack 99",
         "::setlevel strength 99",
         "::setlevel defence 99",
@@ -319,7 +319,7 @@ return {
             t.check("ezekiel.sworddodge.unhurt", rolled ~= nil and #struck == 0,
                 string.format("roll at %s, band hits %s", tostring(rolled), table.concat(struck, " ")))
             -- A dodge that clears a hit gives back 3% (the wiki).
-            local _, energy = t.var.varp("varp300_sa_energy")
+            local _, energy = t.var.varp("varp_sa_energy")
             t.check("ezekiel.sworddodge.energy", energy == 530, "special energy " .. tostring(energy) .. ", want 530")
             t.cheat("::tfaspec 1000", false)
         end
@@ -365,7 +365,7 @@ return {
                     if not hit_at[a.tick] then clean = clean + 1 end
                 end
             end
-            local _, energy = t.var.varp("varp300_sa_energy")
+            local _, energy = t.var.varp("varp_sa_energy")
             t.note(string.format("volley dodges %s (h: struck), energy %s", table.concat(rolls, " "), tostring(energy)))
             t.check("ezekiel.volley.energy", clean > 0 and energy == 30 * clean,
                 string.format("%d clean dodges, special energy %s", clean, tostring(energy)))

@@ -196,10 +196,10 @@ function CV.ids(opts)
         { "xbow", "obj", "xbows_crossbow_dragon" }, { "assembler", "obj", QD.COX.ava_name() },
         { "dhide_body", "obj", "black_dragonhide_body" }, { "chaps", "obj", "black_dragonhide_chaps" },
         { "fury", "obj", "enchanted_onyx_amulet" }, { "defender", "obj", "dragon_parryingdagger" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
         { "style_slot_2", "component", "combat_interface:style_slot_2" },
         { "style_slot_3", "component", "combat_interface:style_slot_3" },
-        { "poison", "varp", "varp102_poison" },
+        { "poison", "varp", "varp_poison" },
         { "trident", "obj", "toxic_tots_charged" }, { "shadow", "obj", "tumekens_shadow" }, { "occult", "obj", "occult_necklace" },
         { "imbued_cape", "obj", "ma2_saradomin_cape" }, { "mystic_top", "obj", "mystic_robe_top" },
         { "mystic_bottom", "obj", "mystic_robe_bottom" },
@@ -1648,7 +1648,7 @@ function CV.strategy(S, F, B)
     -- THE LOOP: the portal from under her, back to the safe tile (and out of
     -- the loop -- she shoots then -- hp kept up with Xeric's aid)
     intents.mode = (v.ves and v.ves.npc_id == ids.enraged) and "loop" or "open"
-    -- Longrange, once the weapon is worn (varp43_com_mode 2; a powered staff's
+    -- Longrange, once the weapon is worn (varp_com_mode 2; a powered staff's
     -- button writes 3, clamped to 2 at its first swing)
     if W.slot == nil then v.style_ok = true end
     if QD.raid._tob_worn(S, ids[W.obj]) and not v.style_ok then

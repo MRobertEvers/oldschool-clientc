@@ -19,7 +19,7 @@ scripts/delrith.rs2, configs/quest_demon.constant, configs/quest_demon.npc}`,
 `quests/scripts/questpoints.rs2` (the jingle), engine `npc_setpassthru` (below);
 test `test/quests/demon.lua`; `docs/quests/CUTSCENES.tsv` row `demon`.
 
-## The stage ladder (`%varb2561_demonslayer_main`) and the side varbits
+## The stage ladder (`%varbit_demonslayer_main`) and the side varbits
 
 | var | 4375 tick | written on |
 |---|---|---|
@@ -33,7 +33,7 @@ test `test/quests/demon.lua`; `docs/quests/CUTSCENES.tsv` row `demon`.
 | main 3 | [1319] | the continue on "...back into the dark dimension from which he came." |
 
 The bones count and Traiborn's start are server-only (no var moves at [699], [711]): ours keeps
-`varp7818_demon_bones_given` / `varp7821_demon_traiborn_started`.
+`varp_torirs_demon_bones_given` / `varp_torirs_demon_traiborn_started`.
 
 ## Pages and menus
 

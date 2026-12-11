@@ -21,7 +21,7 @@ gallons read off the drawn scroll and the Darkmeyer guard probe.
 
 ## The stage ladder
 
-`%varb7255_myq5` steps by two, 0 .. 138, each value written on the recorded
+`%varbit_myq5` steps by two, 0 .. 138, each value written on the recorded
 tick of the action that earns it. The table with the tick and the page for
 every value is in `configs/sinsofthefather.constant`. Index 4 walks the same values.
 

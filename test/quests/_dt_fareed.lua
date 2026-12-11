@@ -8,8 +8,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 60000,
     setup = {
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb386_fd_firewargate 1",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fd_firewargate 1",
         "::setlevel hitpoints 99",
         "::setlevel prayer 99",
         "::setlevel magic 75",
@@ -78,8 +78,8 @@ return {
         t.exec("kill", t.npc.await_dead_engaged, 500, 80, { eat = { item = "shark", below = 50 } })
         t.ticks(6)
         t.ticklog.mark("leg.after")
-        t.check("kill.varbit", var("varb376_fd_killed_firewarrior") == 1,
-            "fd_killed_firewarrior " .. tostring(var("varb376_fd_killed_firewarrior")))
+        t.check("kill.varbit", var("varbit_fd_killed_firewarrior") == 1,
+            "fd_killed_firewarrior " .. tostring(var("varbit_fd_killed_firewarrior")))
         t.check("kill.diamond", count("fd_diamond_fire") == 1, "smoke diamonds held: " .. count("fd_diamond_fire"))
         t.check("kill.message", said("You take the Diamond of Smoke from the ashes of the warrior.", 12),
             "the diamond line in chat")

@@ -51,7 +51,7 @@ pos=10,66
 
 [node,work]
 kind=branch
-obj=varp7_mock_quest_progress
+obj=varp_torirs_mock_quest_progress
 arm=<|2|job
 next=nowork
 pos=146,66
@@ -65,7 +65,7 @@ pos=282,66
 
 [node,start]
 kind=quest
-obj=varp7_mock_quest_progress
+obj=varp_torirs_mock_quest_progress
 value=2
 quest=start
 next=thanks

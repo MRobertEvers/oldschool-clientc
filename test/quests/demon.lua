@@ -53,7 +53,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb2561_demonslayer_main",
+            varp = "varbit_demonslayer_main",
             constants = {
                 not_started = 0,
                 talked_aris = 1,
@@ -340,7 +340,7 @@ return {
             "player:OK, I think I've washed the key down into the sewer.",
         })
         t.chat.close()
-        t.exec("useFilledBucketOnDrain.var", t.var.await_server, "varb2568_delrith_drain_key", 1, 8)
+        t.exec("useFilledBucketOnDrain.var", t.var.await_server, "varbit_delrith_drain_key", 1, 8)
         t.expect("useFilledBucketOnDrain.waterGone", t.inv.expect_absent("bucket_water"))
         t.exec("useFilledBucketOnDrain.bucketBack", t.inv.await, "bucket_empty", 1, 4)
 
@@ -467,7 +467,7 @@ return {
         t.expect("keys.gone", t.inv.expect_absent("silverlight_key_1"))
         t.expect("keys.gone2", t.inv.expect_absent("silverlight_key_2"))
         t.expect("keys.gone3", t.inv.expect_absent("silverlight_key_3"))
-        t.exec("case.var", t.var.await_server, "varb2567_delrith_silverlight_case", 1, 5)
+        t.exec("case.var", t.var.await_server, "varbit_delrith_silverlight_case", 1, 5)
         t.exec("prysin2.after", t.chat.play, {
             "objbox:Sir Prysin hands you a very shiny sword.",
             "npc:That sword belonged to my great-grandfather.",
@@ -502,7 +502,7 @@ return {
             { op = "lookat", height = 300 },
             { op = "reset" },
         } })
-        t.exec("summon.seen", t.var.await_server, "varb2569_delrith_seen_summoning_cutscene", 1, 5)
+        t.exec("summon.seen", t.var.await_server, "varbit_delrith_seen_summoning_cutscene", 1, 5)
         -- As recorded ([1245..1264]): off the circle's west edge is out of the
         -- copy, onto the same tile in the world ([1250]); back in, a new copy
         -- with Delrith south of the broken table and three wizards ([1264]).

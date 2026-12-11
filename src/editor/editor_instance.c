@@ -797,7 +797,7 @@ Editor_InstanceTriggerText(
             "    mes(\"There is no room for another instance just now.\");\n"
             "    return;\n"
             "}\n"
-            "%%varp6600_map_instance_handle = $handle;\n"
+            "%%varp_torirs_map_instance_handle = $handle;\n"
             "p_telejump(map_instance_coord($handle, %d, %d, %d));\n",
             base, plan->w, plan->h, script->x - plan->dst_x0 * EDITOR_SQUARE_X,
             script->z - plan->dst_z0 * EDITOR_SQUARE_Z, script->level);

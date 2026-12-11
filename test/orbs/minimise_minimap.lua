@@ -49,8 +49,8 @@ local function map_round(t, name, op)
     t.expect(name .. ".orbs_nomap_back", t.ui.await_open("orbs_nomap", 2))
     t.ticks(1)
     t.shot(name .. "_closed")
-    t.check(name .. ".still_minimised", varbit(t, "varb12986_minimap_toggle") == 1,
-        "minimap_toggle " .. tostring(varbit(t, "varb12986_minimap_toggle")))
+    t.check(name .. ".still_minimised", varbit(t, "varbit_minimap_toggle") == 1,
+        "minimap_toggle " .. tostring(varbit(t, "varbit_minimap_toggle")))
     t.ticks(2)
 end
 
@@ -64,15 +64,15 @@ return {
         t.expect("orbs.open", t.ui.await_open("orbs", 5))
         t.ticks(3)
         t.shot("shown")
-        t.check("start.shown", varbit(t, "varb12986_minimap_toggle") == 0,
-            "minimap_toggle " .. tostring(varbit(t, "varb12986_minimap_toggle")))
+        t.check("start.shown", varbit(t, "varbit_minimap_toggle") == 0,
+            "minimap_toggle " .. tostring(varbit(t, "varbit_minimap_toggle")))
 
         local ok, d = press(t, "orbs:worldmap", 4)
         t.expect("minimise.press", ok and "ok" or "fail", d)
         t.expect("minimise.orbs_nomap", t.ui.await_open("orbs_nomap", 2))
         t.expect("minimise.orbs_gone", t.ui.await_close("orbs", 1))
-        t.check("minimise.varbit", varbit(t, "varb12986_minimap_toggle") == 1,
-            "minimap_toggle " .. tostring(varbit(t, "varb12986_minimap_toggle")))
+        t.check("minimise.varbit", varbit(t, "varbit_minimap_toggle") == 1,
+            "minimap_toggle " .. tostring(varbit(t, "varbit_minimap_toggle")))
         t.ticks(3)
         t.shot("minimised")
 
@@ -80,18 +80,18 @@ return {
         map_round(t, "fullscreen2", 3)
         map_round(t, "floating", 2)
 
-        local run = server(t, "varp173_option_run")
+        local run = server(t, "varp_option_run")
         ok, d = press(t, "orbs_nomap:runbutton", 1)
         t.ticks(2)
-        t.check("nomap.run_orb", ok and server(t, "varp173_option_run") == 1 - run,
-            d .. "; option_run " .. tostring(run) .. " -> " .. tostring(server(t, "varp173_option_run")))
+        t.check("nomap.run_orb", ok and server(t, "varp_option_run") == 1 - run,
+            d .. "; option_run " .. tostring(run) .. " -> " .. tostring(server(t, "varp_option_run")))
 
         ok, d = press(t, "orbs_nomap:worldmap", 4)
         t.expect("restore.press", ok and "ok" or "fail", d)
         t.expect("restore.orbs", t.ui.await_open("orbs", 2))
         t.expect("restore.orbs_nomap_gone", t.ui.await_close("orbs_nomap", 1))
-        t.check("restore.varbit", varbit(t, "varb12986_minimap_toggle") == 0,
-            "minimap_toggle " .. tostring(varbit(t, "varb12986_minimap_toggle")))
+        t.check("restore.varbit", varbit(t, "varbit_minimap_toggle") == 0,
+            "minimap_toggle " .. tostring(varbit(t, "varbit_minimap_toggle")))
         t.ticks(3)
         t.shot("restored")
     end,

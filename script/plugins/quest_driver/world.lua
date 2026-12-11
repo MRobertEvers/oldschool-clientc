@@ -891,7 +891,7 @@ end
 -- return, if any, goes into the detail); a table
 --   { eat = "shark", below = 60, antipoison = true | { "<dose>", ... } }
 -- eats one `eat` when Hitpoints is below `below`, and drinks one antipoison
--- dose (the four-dose family by default) while varp102_poison is non-zero.
+-- dose (the four-dose family by default) while varp_poison is non-zero.
 -- Answers the text of what it did ("" for nothing).
 function QD.player._run_vitals(vitals)
     if vitals == nil then
@@ -921,7 +921,7 @@ function QD.player._run_vitals(vitals)
         end
     end
     if vitals.antipoison then
-        local poison_result, poison = QD.var.varp("varp102_poison")
+        local poison_result, poison = QD.var.varp("varp_poison")
         if poison_result == "ok" and (tonumber(poison) or 0) > 0 then
             local doses = type(vitals.antipoison) == "table" and vitals.antipoison
                 or QD.player._antipoison_doses
@@ -935,7 +935,7 @@ function QD.player._run_vitals(vitals)
                     break
                 end
             end
-            parts[#parts + 1] = "poisoned (varp102_poison " .. tostring(poison) .. "): "
+            parts[#parts + 1] = "poisoned (varp_poison " .. tostring(poison) .. "): "
                 .. (drank and ("drank " .. drank) or "no antipoison dose carried")
         end
     end
@@ -1922,7 +1922,7 @@ end
 -- read content can see: date_minutes, date_runeday). The quest's own
 -- catch-up still does the work -- its softtimer, or the next op that calls
 -- it -- so the row after this one reads the QUEST's effect back
--- (`t.var.await("varb823_forget_farming", 8, 110)`), never the cheat's.
+-- (`t.var.await("varbit_forget_farming", 8, 110)`), never the cheat's.
 --
 -- The reading: the cheat's reply names the new date_minutes, and the verb
 -- waits for the CLIENT's copy of varp date_minutes (teleport_cooldowns.varp,
@@ -1944,7 +1944,7 @@ function QD.clock.skip(minutes)
             .. tostring(minutes)
     end
     local text = string.format("::clockskip %d", minutes)
-    local before_result, before = QD.var.varp("varp3078_date_minutes")
+    local before_result, before = QD.var.varp("varp_date_minutes")
     local serial_result, since = api_drive.message_serial()
     if serial_result ~= "ok" then
         return serial_result, "clock.skip: message_serial " .. tostring(since)
@@ -1985,7 +1985,7 @@ function QD.clock.skip(minutes)
     if not want then
         return "timeout", text .. " ran but its reply never arrived (last: " .. tostring(reply) .. ")"
     end
-    local awaited, note = QD.var.await("varp3078_date_minutes", want, 5)
+    local awaited, note = QD.var.await("varp_date_minutes", want, 5)
     if awaited ~= "ok" then
         return awaited, text .. ": the server says date_minutes " .. tostring(want)
             .. " but the client varp never showed it (" .. tostring(note) .. ")"

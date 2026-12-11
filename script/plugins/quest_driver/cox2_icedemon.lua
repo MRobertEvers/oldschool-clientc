@@ -63,7 +63,7 @@ function CI.ids(opts)
         { "pipe", "obj", "toxic_blowpipe_loaded" },
         { "boulder", "spotanim", "raids_icedemon_iceball_travel" },
         { "style_slot_1", "component", "combat_interface:style_slot_1" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")
@@ -643,9 +643,9 @@ QD.T2.register("cox_icedemon", {
         local ids = S.ids
         for press = 1, 4 do
             local mr, mode = api_drive.varp(ids.com_mode)
-            assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+            assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
             if mode == 1 then break end
-            assert(press <= 3, S.who .. ": three style presses and varp43_com_mode reads " .. tostring(mode))
+            assert(press <= 3, S.who .. ": three style presses and varp_com_mode reads " .. tostring(mode))
             QD.raid._tob_tab(S, ids.combat_tab)
             local pr, pd = api_drive.if_click(ids.style_slot_1, 1)
             assert(pr == "ok", S.who .. ": the style press answered " .. tostring(pr) .. " " .. tostring(pd))

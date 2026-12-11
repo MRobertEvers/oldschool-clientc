@@ -21,7 +21,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 600000,
     setup = {
-        "::setvar varb9809_colosseum_boss_cutscene_seen 1",
+        "::setvar varbit_colosseum_boss_cutscene_seen 1",
         "::clearinv",
         "::setlevel hitpoints 99", "::setlevel defence 99",
         "::god 1",

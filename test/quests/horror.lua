@@ -25,7 +25,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setvar varb13714_barcrawl_progress 2", -- the quest's prerequisite, and the Barbarian Outpost guard's (RSProx 4474 [1073]: the gate opens)
+        "::setvar varbit_barcrawl_progress 2", -- the quest's prerequisite, and the Barbarian Outpost guard's (RSProx 4474 [1073]: the gate opens)
         "::give airrune 300", -- the wall takes one; the rest feed the strike spells on the mother
         "::give waterrune 300",
         "::give earthrune 300",
@@ -49,7 +49,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb34_horrorquest",
+            varp = "varbit_horrorquest",
             constants = {
                 not_started = 0,
                 started = 1,

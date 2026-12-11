@@ -30,7 +30,7 @@ return {
     },
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp112_itgronigen",
+            varp = "varp_itgronigen",
             constants = {
                 not_started = 0, started = 1, given_planks = 2, given_bronze = 3, given_glass = 4,
                 given_mould = 5, sent_telescope = 6, complete = 7, claimed_wine = 8,
@@ -200,7 +200,7 @@ return {
         })
         t.ticks(2)
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
-        local _, sign = t.var.server("varb3828_observatory_starsign")
+        local _, sign = t.var.server("varbit_observatory_starsign")
         t.check("start.sign", type(sign) == "number" and sign >= 0 and sign <= 11,
             "starsign = " .. tostring(sign) .. " (rolled with the start, index 4412 [550])")
         sign = type(sign) == "number" and sign or 0
@@ -341,7 +341,7 @@ return {
             t.exec(name, t.player.click_loc, "qip_obs_vstairs2", 1, { at = { 2458, 3186 } })
             t.check(name .. ".warning", t.ui.await_open("cws_warning_9", 12) == "ok", "cws_warning_9 open")
             warnings = warnings + 1
-            t.exec(name .. ".count", t.var.await, "varb3859_cws_warning_9", warnings, 5)
+            t.exec(name .. ".count", t.var.await, "varbit_cws_warning_9", warnings, 5)
             local wr, yes = t.ui.widget("cws_warning_9:warn1")
             t.check(name .. ".yesWidget", wr == "ok", "cws_warning_9:warn1 -> " .. tostring(wr))
             t.exec(name .. ".yes", t.ui.invoke, yes, 1)
@@ -354,7 +354,7 @@ return {
         t.ticklog.mark("leg.dungeon")
         vstairs_down("enterDungeon")
         t.ticks(2)
-        local _, choice = t.var.server("varb3827_observatory_chestchoice")
+        local _, choice = t.var.server("varbit_observatory_chestchoice")
         t.check("chestchoice", choice == 0 or choice == 1 or choice == 2,
             "chest choice = " .. tostring(choice) .. " (rolled with the start, 0, 1 or 2)")
         local closed = { [0] = "qip_obs_dungeon_chest_closed", [1] = "qip_obs_dungeon_chest_closed2", [2] = "qip_obs_dungeon_chest_closed3" }
@@ -557,7 +557,7 @@ return {
             t.note("scene.cutscene: no camera reader in this lane; the camera rows are the live client's")
         end
         t.ticks(5)
-        t.exec("scene.seen", t.var.await, "varb3838_observatory_cutscene_seen", 1, 5)
+        t.exec("scene.seen", t.var.await, "varbit_observatory_cutscene_seen", 1, 5)
         local back_r, back = t.world.tile()
         t.check("scene.landing", back_r == "ok" and back.x == 2438 and back.z == 3163 and back.level == 0,
             "after the scene at " .. tostring(back_r == "ok" and (back.x .. "," .. back.z .. "," .. back.level) or back)
@@ -585,7 +585,7 @@ return {
         t.exec("viewTelescope", t.player.click_loc, "qip_obs_tele_gear_upper_multi", 1)
         t.expect("viewTelescope.looked", t.msg.expect("You look through the telescope."))
         t.check("viewTelescope.open", t.ui.await_open("qip_obs_telescope", 8) == "ok", "qip_obs_telescope open")
-        t.exec("viewTelescope.looked_var", t.var.await, "varb3836_observatory_scopelooked", 1, 5)
+        t.exec("viewTelescope.looked_var", t.var.await, "varbit_observatory_scopelooked", 1, 5)
         local cr, closeb = t.ui.widget("qip_obs_telescope:close_button")
         t.check("viewTelescope.closeWidget", cr == "ok", "qip_obs_telescope:close_button -> " .. tostring(cr))
         t.exec("viewTelescope.close", t.ui.invoke, closeb, 1)

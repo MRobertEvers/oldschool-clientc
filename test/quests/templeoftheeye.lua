@@ -1,6 +1,6 @@
 -- Temple of the Eye. Content:
 --   OSRS-Content/osrs-content/server/scripts/quests/quest_templeoftheeye/scripts/templeoftheeye.rs2
---   configs/templeoftheeye.constant (stages 0..130, %varb13738_tote on varp3405_tote_primary),
+--   configs/templeoftheeye.constant (stages 0..130, %varbit_tote on varp_tote_primary),
 --   configs/templeoftheeye.spawn (Persten, the apprentices), configs/templeoftheeye_maplink.dbrow
 --   (the temple's way out).
 -- Guide: quest-helper helpers/quests/templeoftheeye/TempleOfTheEye.java (`python3 tools/quest_gate/ladder.py
@@ -36,14 +36,14 @@ return {
     setup = {
         "::clearinv", -- the fixture's fourteen tutorial slots, so the quest items fit
         "::setlevel runecraft 10", -- the quest's own requirement (^toe_req_runecraft, :18 ~toe_has_runecraft)
-        "::complete miniquest_entertheabyss", -- the other start gate (%varp492_abyssal_miniquest, :12)
+        "::complete miniquest_entertheabyss", -- the other start gate (%varp_abyssal_miniquest, :12)
         "::give bronze_pickaxe 1", -- Quest Helper kit for the Guardians tutorial (Pickaxe)
         "::give chisel 1", -- Quest Helper kit for the Guardians tutorial (Chisel)
     },
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb13738_tote",
+            varp = "varbit_tote",
             constants = {
                 not_started = 0, persten = 5, mage = 10, tea = 15, mage2 = 20, abyss = 25, dark = 30,
                 runes = 35, dark2 = 40, persten2 = 45, amulet_back = 55, archmage = 60, archmage_wait = 65,
@@ -117,9 +117,9 @@ return {
 
         -- The start gates @toe_persten_start reads: Runecraft 10, then Enter the Abyss.
         stage("not_started")
-        local vr, vv = t.var.varp("varp492_abyssal_miniquest")
+        local vr, vv = t.var.varp("varp_abyssal_miniquest")
         t.expect("requirements.enterTheAbyss", (vr == "ok" and vv == 4) and "ok" or "refused",
-            "varp492_abyssal_miniquest -> " .. tostring(vr) .. " " .. tostring(vv) .. " (want 4, ^eta_complete)")
+            "varp_abyssal_miniquest -> " .. tostring(vr) .. " " .. tostring(vv) .. " (want 4, ^eta_complete)")
         local rr, rs = t.skill.read("runecraft")
         local rc_level = (rr == "ok" and type(rs) == "table") and rs.level or nil
         t.check("requirements.runecraft", rc_level ~= nil and rc_level >= 10,

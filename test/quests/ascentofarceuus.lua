@@ -22,7 +22,7 @@ return {
 
     run = function(t)
         local r0, d0 = t.quest.bind({
-            varp = "varb7856_arcquest",
+            varp = "varbit_arcquest",
             constants = {
                 not_started = 0, andrews = 1, mori2 = 2, souls = 3, souls2 = 4, arceuus = 5,
                 kaal = 7, grave = 8, track = 9, soul = 10, kaal2 = 11, rocks = 12, finish = 13,

@@ -33,7 +33,7 @@ return {
         "::give rune_platelegs 1",
         "::give rune_kiteshield 1",
         "::give shark 12",
-        "::setvar varp6531_femi_help 2",
+        "::setvar varp_torirs_femi_help 2",
         "::tele 0_38_54_34_40",
     },
 
@@ -42,7 +42,7 @@ return {
         t.ticks(3)
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp150_grandtree",
+            varp = "varp_grandtree",
             constants = {
                 not_started = 0, started = 10, spoken_hazelmere = 20, relayed_message_narnode = 30,
                 spoken_glough = 40, found_prisoner = 50, spoken_prisoner = 60, found_journal = 70,
@@ -712,7 +712,7 @@ return {
             { "largeroot2_gnome", 2481, 9904 }, { "largeroot_gnome", 2485, 9885 }, { "largeroot_gnome", 2490, 9889 },
             { "largeroot2_gnome", 2467, 9872 },
         }
-        local rr, ri = t.var.server("varp6544_daconia_rock_root")
+        local rr, ri = t.var.server("varp_torirs_daconia_rock_root")
         local root = roots[(ri or 0) + 1]
         t.check("roots.rolled", rr == "ok" and root ~= nil, "daconia_rock_root = " .. tostring(ri))
         local route = { { root[2], root[3] - 1 } }

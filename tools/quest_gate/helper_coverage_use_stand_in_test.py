@@ -82,7 +82,7 @@ ELENA_ROWS = ("1\tuseRopeOnGrill\tPASS\t8\t105-useRopeOnGrill\t%s\n"
               "3\tquest.stage.tied_rope\tPASS\t1\t\t%s\n")
 ELENA_EFFECT = ("page none->mesbox (text) [backpack: lost rope 1->0]",
                 "1 page(s): any:*=mesbox 'You tie the end of the r'",
-                "9 -- varp165_elenaquest (varp) = 9 (tied_rope)")
+                "9 -- varp_elenaquest (varp) = 9 (tied_rope)")
 
 TOTEM_TALKS = ('        t.exec("talkToKangaiMau", t.player.talk_to, "kangai_mau", 1)\n'
                '        t.exec("talkToKangaiMau-dialog", t.chat.play, { "*" })\n'

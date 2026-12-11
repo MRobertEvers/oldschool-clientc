@@ -77,7 +77,7 @@ try1	21->21 refused protectfrommagic on refused: You can't use protection prayer
 try2	22->22 refused protectfrommagic on refused: You can't use protection prayers at the moment. -- pressed prayerbook:prayer13 (component 3
 try3	23->23 refused protectfrommagic on refused: You can't use protection prayers at the moment. -- pressed prayerbook:prayer13 (component 3
 try4	24->24 refused protectfrommagic on refused: You can't use protection prayers at the moment. -- pressed prayerbook:prayer13 (component 3
-try5	25->25 ok protectfrommagic on: pressed prayerbook:prayer13 (component 35454997) on drive tick 25; varb4116_prayer_protectfrommagic 0 ->
+try5	25->25 ok protectfrommagic on: pressed prayerbook:prayer13 (component 35454997) on drive tick 25; varbit_prayer_protectfrommagic 0 ->
 6	pass=6 fail=0
 
 ## HITPOINTS (spec_sotetseg_hp_entry, spec_sotetseg_hp_hard, spec_sotetseg_2 for normal; ::tobwhy; solo = scale 1)

@@ -98,7 +98,7 @@ return {
         for _, s in ipairs({ "attack", "strength", "ranged", "magic", "prayer" }) do
             t.cheat("::setlevel " .. s .. " 99", false)
         end
-        t.cheat("setvar varp172_option_nodef 1", false)
+        t.cheat("setvar varp_option_nodef 1", false)
         go(t, 3151, 3674)
         local taken, last = false, ""
         for _ = 1, 30 do

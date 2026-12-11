@@ -96,9 +96,9 @@ for _, sv in ipairs({ { "attack", 97 }, { "defence", 99 }, { "strength", 98 }, {
     kit[#kit + 1] = "::setlevel " .. sv[1] .. " " .. sv[2]
 end
 for _, line in ipairs({
-    "::setvar varb4070_spellbook 3",
-    "::setvar varb16284_chasm_voice_progress 2",
-    "::setvar varp9561_yama_contract_signed 1",
+    "::setvar varbit_spellbook 3",
+    "::setvar varbit_chasm_voice_progress 2",
+    "::setvar varp_torirs_yama_contract_signed 1",
     "::give viking_helmet_magic 1", "::wield viking_helmet_magic",
     "::give ma2_saradomin_cape 1", "::wield ma2_saradomin_cape",
     "::give occult_necklace 1", "::wield occult_necklace",

@@ -41,7 +41,7 @@ return {
         "::give rune_scimitar 2",
         "::wield rune_scimitar",
         "::give shark 10",
-        "::setvar varp226_ballquest 1",
+        "::setvar varp_ballquest 1",
     },
     run = function(t)
         -- A level is the stat's BASE level, stated by the server (not the
@@ -68,7 +68,7 @@ return {
             "worn rune_scimitar " .. tostring(worn_result) .. " " .. tostring(worn)
                 .. " (the second of two given; one stays in the backpack)")
         t.expect("setup.give_shark", t.inv.expect_has("shark", 10))
-        t.expect("setup.setvar", t.var.await_server("varp226_ballquest", 1, 1))
+        t.expect("setup.setvar", t.var.await_server("varp_ballquest", 1, 1))
         t.finish(0)
     end,
 }

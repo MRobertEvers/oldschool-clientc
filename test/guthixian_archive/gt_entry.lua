@@ -54,7 +54,7 @@ return {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
         -- The Alliance's letter already read (tfa_messenger.lua has the messenger).
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
         "::setlevel agility 99",
         "::give teleportscroll_guthixian_temple 5",
     },
@@ -94,7 +94,7 @@ return {
         -- ([214], [310]) have no continue.
         local start
         for _ = 1, 40 do
-            local r, v = t.var.varbit("varb542_cutscene_status")
+            local r, v = t.var.varbit("varbit_cutscene_status")
             if r == "ok" and v == 1 then
                 start = select(2, t.tick())
                 break

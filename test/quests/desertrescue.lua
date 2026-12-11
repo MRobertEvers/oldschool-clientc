@@ -65,7 +65,7 @@ return {
 
     run = function(t)
         local br, bd = t.quest.bind({
-            varp = "varp197_desertrescue",
+            varp = "varp_desertrescue",
             constants = { not_started = 0, complete = 30 },
             row = "quest_touristtrap",
             display = "Tourist Trap",
@@ -218,7 +218,7 @@ return {
             "player:Do you have any ideas",
             "npc:I did go looking for her myself",
         })
-        t.exec("quest.stage.started", t.var.await_server, "varp197_desertrescue", 1, 15)
+        t.exec("quest.stage.started", t.var.await_server, "varp_desertrescue", 1, 15)
 
         -- ================= The Mercenary Captain's duel =================
         t.exec("goto-talkToCaptain", t.player.goto_tile, 3270, 3029, 0)
@@ -246,7 +246,7 @@ return {
             "*",
             "*",
         })
-        t.exec("quest.stage.approached_captain", t.var.await_server, "varp197_desertrescue", 3, 15)
+        t.exec("quest.stage.approached_captain", t.var.await_server, "varp_desertrescue", 3, 15)
         t.exec("talkToCaptain-attack", t.player.attack, "desertminingcaptain", 2, 20)
         local capDeadR, capDeadD = t.npc.await_dead_engaged(90, 8, { eat = { item = "lobster", below = 50 } })
         t.check("talkToCaptain-dead", capDeadR, capDeadD)
@@ -262,12 +262,12 @@ return {
         t.check("talkToCaptain-margin", capLowest ~= nil and capLowest >= 25 and capFoodR == "ok" and capFood >= 1,
             "Mercenary Captain: lowest hp " .. tostring(capLowest) .. "/99, lobsters staged 4, left " .. tostring(capFood)
                 .. " (" .. tostring(capFoodR) .. ") (margin: lowest hp >= 25, a quarter of 99, AND food left)")
-        t.exec("quest.stage.killed_capt", t.var.await_server, "varp197_desertrescue", 4, 15)
+        t.exec("quest.stage.killed_capt", t.var.await_server, "varp_desertrescue", 4, 15)
         t.exec("talkToCaptain-key", t.inv.await, "metal_key", 1, 5)
 
         -- ================= Into the camp; the clothes slave =================
         t.exec("enterCamp", t.player.cross_gate, CAMP_IN)
-        t.exec("quest.stage.entered_camp", t.var.await_server, "varp197_desertrescue", 5, 15)
+        t.exec("quest.stage.entered_camp", t.var.await_server, "varp_desertrescue", 5, 15)
 
         -- In-camp travel (reach.py 3274,3029 -> 3302,3026: REACH closed-doors
         -- len=31; 3302,3025 was a solid tile).
@@ -330,10 +330,10 @@ return {
             t.exec("talkToSlave-retry" .. i, t.chat.choose, retryRow)
         end
         t.check("talkToSlave-lockpicked", tradeRow ~= nil, "reached the trade menu -> " .. tostring(tradeRow))
-        t.exec("quest.stage.freed_slave", t.var.await_server, "varp197_desertrescue", 7, 15)
+        t.exec("quest.stage.freed_slave", t.var.await_server, "varp_desertrescue", 7, 15)
         t.exec("talkToSlave-dialog-2", t.chat.choose, tradeRow or "Yes, I'll trade.")
         t.exec("talkToSlave-dialog-2-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.traded_clothes", t.var.await_server, "varp197_desertrescue", 8, 15)
+        t.exec("quest.stage.traded_clothes", t.var.await_server, "varp_desertrescue", 8, 15)
         t.exec("talkToSlave-shirt", t.inv.expect_has, "slave_shirt", 1)
         t.exec("talkToSlave-robe", t.inv.expect_has, "slave_robe", 1)
         t.exec("talkToSlave-boots", t.inv.expect_has, "slave_boots", 1)
@@ -352,7 +352,7 @@ return {
         t.exec("goto-enterMine", t.player.goto_tile, 3301, 3035, 0)
         t.exec("enterMine", t.player.cross_gate, MINE_IN)
         mine_side("enterMine-mineSide")
-        t.exec("quest.stage.entered_mine", t.var.await_server, "varp197_desertrescue", 9, 15)
+        t.exec("quest.stage.entered_mine", t.var.await_server, "varp_desertrescue", 9, 15)
 
         t.exec("talkToGuard-route", t.player.walk_route, DOOR_TO_GUARD, { level = 0 })
         t.exec("talkToGuard", t.player.talk_to, "tourtrap_qip_desert_mining_guard_still_2", 1)
@@ -373,7 +373,7 @@ return {
             "*",
             "*",
         })
-        t.exec("quest.stage.finding_pineapple", t.var.await_server, "varp197_desertrescue", 10, 15)
+        t.exec("quest.stage.finding_pineapple", t.var.await_server, "varp_desertrescue", 10, 15)
 
         -- leaveMine: walked back round the cave to the door's mine side, then
         -- the door (quest_desertrescue.rs2:262-265 p_teleport 3301,3036).
@@ -419,7 +419,7 @@ return {
             "*",
             "*",
         })
-        t.exec("quest.stage.given_bedobin_key", t.var.await_server, "varp197_desertrescue", 11, 15)
+        t.exec("quest.stage.given_bedobin_key", t.var.await_server, "varp_desertrescue", 11, 15)
         t.exec("talkToShabim-key", t.inv.expect_has, "thbedobinkey", 1)
 
         -- ================= Captain Siad's chest =================
@@ -461,12 +461,12 @@ return {
             "*",
             "*",
         })
-        local rsail, vsail = t.var.server("varp6656_desertrescue_map_mechanisms")
+        local rsail, vsail = t.var.server("varp_torirs_desertrescue_map_mechanisms")
         t.check("talkToSiad-distracted", rsail == "ok" and vsail and (math.floor(vsail / 256) % 2) == 1, "map_mechanisms -> " .. tostring(vsail) .. " (bit 8 = distracted_siad)")
 
         t.exec("searchChest", t.player.click_loc, "captain_siads_chest_closed", 1)
         t.exec("searchChest-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.retrieved_plans", t.var.await_server, "varp197_desertrescue", 12, 15)
+        t.exec("quest.stage.retrieved_plans", t.var.await_server, "varp_desertrescue", 12, 15)
         t.exec("searchChest-plans", t.inv.await, "thcaptplans", 1, 5)
 
         -- ================= Al Shabim: show the plans =================
@@ -494,7 +494,7 @@ return {
             "*",
             "*",
         })
-        t.exec("quest.stage.shown_plans_shabim", t.var.await_server, "varp197_desertrescue", 13, 15)
+        t.exec("quest.stage.shown_plans_shabim", t.var.await_server, "varp_desertrescue", 13, 15)
 
         -- ================= The Bedabin tent: anvil and darts =================
         t.exec("goto-talkToTentGuard", t.player.goto_tile, 3170, 3044, 0)
@@ -572,7 +572,7 @@ return {
         t.check("useAnvil-barsUsed", barsR0 == "ok" and barsR1 == "ok" and bars0 - bars1 >= 1,
             "bronze_bar " .. tostring(bars0) .. " -> " .. tostring(bars1) .. " (one per swing, want at least one gone)")
         t.exec("useAnvil-tip", t.inv.await, "thprotodarttip", 1, 10)
-        t.exec("quest.stage.made_dart_tip", t.var.await_server, "varp197_desertrescue", 14, 15)
+        t.exec("quest.stage.made_dart_tip", t.var.await_server, "varp_desertrescue", 14, 15)
 
         local featR0, feat0 = t.inv.count("feather")
         t.exec("useFeatherOnTip", t.player.use_item_on_item, "feather", "thprotodarttip")
@@ -590,7 +590,7 @@ return {
         local featR1, feat1 = t.inv.count("feather")
         t.check("useFeatherOnTip-feathersUsed", featR0 == "ok" and featR1 == "ok" and feat0 - feat1 >= 10 and (feat0 - feat1) % 10 == 0,
             "feather " .. tostring(feat0) .. " -> " .. tostring(feat1) .. " (ten per try)")
-        t.exec("quest.stage.finished_dart", t.var.await_server, "varp197_desertrescue", 15, 15)
+        t.exec("quest.stage.finished_dart", t.var.await_server, "varp_desertrescue", 15, 15)
 
         -- bedabin_nomad_guard.rs2 [oploc1,bedabin_tentdoor]: from inside
         -- (coordz >= the door's 3046) "You walk out of the tent." p_teleport
@@ -610,7 +610,7 @@ return {
         local ar1 = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "Al Shabim's second half after if_close" }, 10)
         t.check("bringPrototypeToShabim-reopen", ar1 == "ok", "await reopen -> " .. tostring(ar1))
         t.exec("bringPrototypeToShabim-dialog-2", t.chat.drain, { shots = true, max_pages = 15 })
-        t.exec("quest.stage.learned_darts", t.var.await_server, "varp197_desertrescue", 16, 15)
+        t.exec("quest.stage.learned_darts", t.var.await_server, "varp_desertrescue", 16, 15)
         t.exec("bringPrototypeToShabim-darts", t.inv.expect_has, "bronze_dart", 6)
         -- trap 24: al_shabim.rs2's shabim_showdart grants the pineapple on
         -- the VERY LAST page of the drain above (inv_add right before its
@@ -639,7 +639,7 @@ return {
         t.exec("talkToGuardWithPineapple", t.player.talk_to, "tourtrap_qip_desert_mining_guard_still_2", 1)
         t.exec("talkToGuardWithPineapple-note", t.chat.drain, { shots = true, max_pages = 10 })
         t.ticks(2)
-        t.exec("quest.stage.given_pineapple", t.var.await_server, "varp197_desertrescue", 17, 15)
+        t.exec("quest.stage.given_pineapple", t.var.await_server, "varp_desertrescue", 17, 15)
         t.exec("talkToGuardWithPineapple-consumed", t.inv.expect_absent, "tentipineapple")
 
         -- ================= The deep mine; the barrel; the mine cart =================
@@ -682,7 +682,7 @@ return {
                 and math.abs(cartTile.z - 9431) <= 1,
             "after the cart: " .. tostring(cartTile and cartTile.x) .. "," .. tostring(cartTile and cartTile.z) .. ","
                 .. tostring(cartTile and cartTile.level) .. " (want within 1 of 3319,9431,0)")
-        t.exec("quest.stage.used_mine_cart", t.var.await_server, "varp197_desertrescue", 18, 15)
+        t.exec("quest.stage.used_mine_cart", t.var.await_server, "varp_desertrescue", 18, 15)
 
         -- ================= Ana =================
         -- Travel in the far room (reach.py 3319,9431 -> 3300,9465 REACH len=61;
@@ -708,7 +708,7 @@ return {
         t.check("useBarrelOnAna-reopen", awAna == "ok", "await reopen -> " .. tostring(awAna))
         t.exec("useBarrelOnAna-note", t.chat.drain, { shots = true, max_pages = 10 })
         t.ticks(2)
-        t.exec("quest.stage.caught_ana", t.var.await_server, "varp197_desertrescue", 19, 15)
+        t.exec("quest.stage.caught_ana", t.var.await_server, "varp_desertrescue", 19, 15)
         t.exec("useBarrelOnAna-inbarrel", t.inv.await, "thanainabarrel", 1, 5)
         item_gone("useBarrelOnAna-emptyGone", "thminebarrel_empty") -- ana.rs2:125-126
 
@@ -717,7 +717,7 @@ return {
         t.exec("useBarrelOnMineCart", t.player.use_on, "thanainabarrel", t.player.by_symbol("loc", "touristtrap_minecart"))
         t.exec("useBarrelOnMineCart-note", t.chat.drain, { shots = true, max_pages = 10 })
         -- The barrel scene runs 44 ticks before the stage (RSProx 4531 [10298..10342]).
-        t.exec("quest.stage.ana_minecart", t.var.await_server, "varp197_desertrescue", 20, 60)
+        t.exec("quest.stage.ana_minecart", t.var.await_server, "varp_desertrescue", 20, 60)
         item_gone("useBarrelOnMineCart-barrelGone", "thanainabarrel") -- quest_desertrescue.rs2:698
 
         -- Same [oploc2,touristtrap_minecart] agility roll as enterMineCart
@@ -753,7 +753,7 @@ return {
             t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the barrel search's box, second press" }, 6)
         end
         t.exec("searchBarrelsForAna-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.retrieved_ana_minecart", t.var.await_server, "varp197_desertrescue", 21, 15)
+        t.exec("quest.stage.retrieved_ana_minecart", t.var.await_server, "varp_desertrescue", 21, 15)
         -- trap 24: the stage var and the inv_add that hands Ana's barrel
         -- back are two different channels -- the stage read above landing
         -- does not prove the container has synced yet. Poll for it.
@@ -788,7 +788,7 @@ return {
             "*",
             "*",
         })
-        t.exec("quest.stage.ana_lift", t.var.await_server, "varp197_desertrescue", 22, 15)
+        t.exec("quest.stage.ana_lift", t.var.await_server, "varp_desertrescue", 22, 15)
 
         -- ================= Back to the surface; the winch; the wooden cart =================
         -- Deep-mine travel back to the cave's east side (REACH len=3 from the
@@ -816,17 +816,17 @@ return {
         local awWinch = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the winch's own mesbox after its p_delay(3)" }, 15)
         t.check("operateWinch-open", awWinch == "ok", "await open -> " .. tostring(awWinch))
         t.exec("operateWinch-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.retrieved_ana_lift", t.var.await_server, "varp197_desertrescue", 23, 15)
+        t.exec("quest.stage.retrieved_ana_lift", t.var.await_server, "varp_desertrescue", 23, 15)
 
         t.exec("searchWinchBarrel", t.player.click_loc, "tourtrap_qip_anabarrel_winchside_multi", 2)
         t.exec("searchWinchBarrel-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.retrieved_ana_liftbarrel", t.var.await_server, "varp197_desertrescue", 24, 15)
+        t.exec("quest.stage.retrieved_ana_liftbarrel", t.var.await_server, "varp_desertrescue", 24, 15)
 
         -- In-camp travel (3289,3025 was a solid tile; 3289,3026 REACH).
         t.exec("goto-useBarrelOnCart", t.player.goto_tile, 3289, 3026, 0)
         t.exec("useBarrelOnCart", t.player.use_on, "thanainabarrel", t.player.by_symbol("loc", "tourtrap_qip_multi_flatback_cart"))
         t.exec("useBarrelOnCart-note", t.chat.drain, { shots = true, max_pages = 10 })
-        t.exec("quest.stage.ana_on_mining_cart", t.var.await_server, "varp197_desertrescue", 25, 15)
+        t.exec("quest.stage.ana_on_mining_cart", t.var.await_server, "varp_desertrescue", 25, 15)
         item_gone("useBarrelOnCart-barrelGone", "thanainabarrel") -- quest_desertrescue.rs2:783
 
         t.exec("talkToDriver", t.player.talk_to, "mining_cart_driver", 1)
@@ -867,7 +867,7 @@ return {
             "*",
             "*",
         })
-        local rrr, rrv = t.var.server("varp6656_desertrescue_map_mechanisms")
+        local rrr, rrv = t.var.server("varp_torirs_desertrescue_map_mechanisms")
         t.check("talkToDriver-ready", rrr == "ok" and rrv and (math.floor(rrv / 65536) % 2) == 1, "map_mechanisms -> " .. tostring(rrv) .. " (bit 16 = ready_rescue)")
 
         t.exec("useBarrelOnCart2", t.player.click_loc, "tourtrap_qip_multi_flatback_cart", 2)
@@ -875,7 +875,7 @@ return {
         local awCart = t.await({ level = function() return t.chat.kind() ~= "none" end, note = "the cart departs, narrated after if_close" }, 10)
         t.check("useBarrelOnCart2-reopen", awCart == "ok", "await reopen -> " .. tostring(awCart))
         t.exec("useBarrelOnCart2-note", t.chat.drain, { shots = true, max_pages = 5 })
-        t.exec("quest.stage.escaped", t.var.await_server, "varp197_desertrescue", 26, 15)
+        t.exec("quest.stage.escaped", t.var.await_server, "varp_desertrescue", 26, 15)
         t.exec("useBarrelOnCart2-barrel", t.inv.await, "thanainabarrel", 1, 5)
         -- The escape: [oploc2,tourtrap_qip_multi_flatback_cart] p_teleport(0_50_47_58_21)
         -- = 3258,3029, past the gates on the desert side.
@@ -902,7 +902,7 @@ return {
         -- box's click is the stage, "Hi Ana!" and Irena's two pages, then
         -- the skill menu -- one conversation.
         t.exec("returnToIrena-dialog", t.chat.drain, { shots = true, max_pages = 20, stop_at = "options" })
-        t.exec("quest.stage.saved_ana", t.var.await_server, "varp197_desertrescue", 27, 15)
+        t.exec("quest.stage.saved_ana", t.var.await_server, "varp_desertrescue", 27, 15)
         t.exec("talkToAnaThanks-key", t.inv.await, "thgoodminekey", 1, 10)
         local snapOk, snap = t.skill.snapshot()
         t.check("skill.snapshot", snapOk == "ok", "skill.snapshot -> " .. tostring(snapOk))
@@ -924,7 +924,7 @@ return {
             "*",
         })
         t.ticks(3)
-        t.exec("quest.stage.complete", t.var.await_server, "varp197_desertrescue", 30, 15)
+        t.exec("quest.stage.complete", t.var.await_server, "varp_desertrescue", 30, 15)
 
         t.exec("reward.fletching_xp", t.skill.expect_gain, "fletching", 9300, snap)
         t.quest.expect_complete()

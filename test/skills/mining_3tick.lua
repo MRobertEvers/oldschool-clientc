@@ -101,7 +101,7 @@ return {
         "::clearinv",
         "::setlevel mining 99",
         "::setlevel herblore 57",
-        "::setvar varp80_druidquest ^druid_complete",
+        "::setvar varp_druidquest ^druid_complete",
         "::setlevel hitpoints 99",
         "::give rune_pickaxe 1",
         "::give pestle_and_mortar 1",

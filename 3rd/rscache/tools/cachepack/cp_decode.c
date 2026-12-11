@@ -1965,8 +1965,32 @@ map_read(
 
         if( section == CP_JM2_LOC )
         {
+            /*
+             * `<loc> <shape> [<angle>]`, the loc by id (Jagex's: an id of the
+             * cache is a fact of it) or by name (a lane's own loc: nothing on
+             * disk holds an id the tree assigned, docs/PACK_REVCONFIG.md
+             * "Names, not ids, on disk"). A name the tables do not bind is a
+             * broken square, not a loc 0.
+             */
             int loc_id = 0, shape = 0, angle = 0;
-            int fields = sscanf(rest, "%d %d %d", &loc_id, &shape, &angle);
+            int fields;
+            char loc_name[256];
+
+            while( *rest == ' ' || *rest == '\t' )
+                rest++;
+            if( (*rest >= 'a' && *rest <= 'z') || (*rest >= 'A' && *rest <= 'Z') || *rest == '_' )
+            {
+                fields = sscanf(rest, "%255s %d %d", loc_name, &shape, &angle);
+                loc_id = fields >= 1 ? cp_name_find(ctx, CP_TYPE_LOC, loc_name) : -1;
+                if( loc_id < 0 )
+                {
+                    fprintf(stderr, "cachepack: %s: loc '%s' is not a loc this tree names\n", path, loc_name);
+                    ok = 0;
+                    break;
+                }
+            }
+            else
+                fields = sscanf(rest, "%d %d %d", &loc_id, &shape, &angle);
             if( fields < 2 )
             {
                 ok = 0;

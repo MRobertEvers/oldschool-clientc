@@ -12,12 +12,12 @@ which is the 2004 quest on a rev-254 cache. Three things in this revision's cach
 there at all, so a port of the scripts could not contain them:
 
 - **The dug hole.** `plaguemudpatch2` (2532, the only patch the map places) is a multiloc on
-  `%varb1785_plaguecity_dug_mud_pile`: 0 `plague_mud`, 1 `plague_hole` ("Dug hole", op1
+  `%varbit_plaguecity_dug_mud_pile`: 0 `plague_mud`, 1 `plague_hole` ("Dug hole", op1
   Climb-down). LostCity has no multiloc and no varbit, so nothing wrote 1785 and the hole never
   appeared; the way back down was the spade again.
 - **The grill.** `plague_grill` (11422, wall decor over the pipe at 2514,9739, op1 Open) on
-  `%varb1787_plaguecity_pipe` (0/1 drawn, 2 gone), plus three floor-rope multilocs on the same
-  bit (drawn at 1), and `%varb1786_plaguecity_checked_grill`. LostCity bound the rope to the pipe
+  `%varbit_plaguecity_pipe` (0/1 drawn, 2 gone), plus three floor-rope multilocs on the same
+  bit (drawn at 1), and `%varbit_plaguecity_checked_grill`. LostCity bound the rope to the pipe
   (2541, placed nowhere in this cache), so the port had no grill to open and no rope to show.
 - **The pull scene.** Edmond's "gets a good grip on the rope... you both fly backwards" was a
   2004 mesbox. OldSchool plays it as a scene in a copy of the sewer square with three animated
@@ -28,7 +28,7 @@ And the port never checked the cache's multiloc wiring (`multivarbit=` in `confi
 against the scripts, or any recording; there was none of this quest until 4360. Every
 dialogue page was LostCity's 2004 text too: 122 of 122 recorded pages differed.
 
-Also wrong from the port: Edmond's shells (`%varb1783_plaguecity_can_see_edmond_up_top`)
+Also wrong from the port: Edmond's shells (`%varbit_plaguecity_can_see_edmond_up_top`)
 were put back up top on the mud-pile climb and on leaving the sewer. The recording keeps him
 in the sewer from the dig ([693]) to Elena's release ([1126]); the garden had no Edmond at
 stage 8 ([750]).

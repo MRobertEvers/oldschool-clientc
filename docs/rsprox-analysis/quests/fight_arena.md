@@ -14,7 +14,7 @@ actors. None of the 2004 text survived: the recordings have 177 pages and none
 matched it. The cache carried the rework unused (`content_asset_inventory.py`): the
 Head Guard, the Door Guards, `arena_guard5..7`, every `*_cutscene` actor, the
 `*_cage` pens, `fightarena_door2_escape`, `arena_prisondoor_noop`, and varbits
-14717..14720 on `varp3741_arenaquest_secondary`.
+14717..14720 on `varp_arenaquest_secondary`.
 
 Files: `quests/quest_arena/scripts/arena_cutscenes.rs2` (the frame, the copies, every
 scene and round), `lady_servil.rs2`, `khazard_guard.rs2` (the guards, the Head Guard, the
@@ -94,7 +94,7 @@ one tile (13 steps, all within one tile of 2616,3168: `wanderrange=1`; at the de
 
 ## Variables
 
-`varp3741_arenaquest_secondary` (varbits 14717 met Sammy, 14718..14720 the scorpion,
+`varp_arenaquest_secondary` (varbits 14717 met Sammy, 14718..14720 the scorpion,
 Bouncer and General scenes) was generated `scope=temp, transmit=no`; 4396 [0] re-sends
 all three at login: now `perm`, `transmit=yes`. `varp_transmit_audit.py` on both
 transcripts lists no other arena variable.

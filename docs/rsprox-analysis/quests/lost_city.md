@@ -162,7 +162,7 @@ Lives' paths (4591): [149] another player's (Amb86 on 3139,3211), N/W to 3136,32
 | [1049] | L+1: `tree_spirit` added on 2860,9737 facing south, `[say]` "You must defeat me before touching the tree!" in the add; no player seq | same | matched |
 | [1050..1052] | the spirit steps and faces the player; first swing [1052] (`ghost_update_normal_attack`, `ghost_attack`; `ghost_hit` on its hits; `ghost_update_normal_defend` with the impact delay) | npc_anims.generated | matched by config (Tests) |
 | [1117] -> [1118] -> [1122] | the killing hit; the death seq + `ghost_death` + `enabled_ops 0`; gone | death_delay 2 | **4** |
-| [1121] -> [1122] | the next tree op (L+1): stage 3 and the mesbox "With the Tree Spirit defeated you can now chop the tree." | stage 3 and the mesbox at the kill, from the death trigger | **rebuilt**: the death leaves a server-side mark (`%varp6998_zanaris_spirit_killed`), the op writes the stage |
+| [1121] -> [1122] | the next tree op (L+1): stage 3 and the mesbox "With the Tree Spirit defeated you can now chop the tree." | stage 3 and the mesbox at the kill, from the death trigger | **rebuilt**: the death leaves a server-side mark (`%varp_torirs_zanaris_spirit_killed`), the op writes the stage |
 | [1125] | the mesbox's continue: `human_woodcutting_bronze_axe` | — | the script runs on into the chop |
 | [1127] | "You cut a branch from the Dramen tree.", stage 4, the branch, `[sequence] -1`; no sound, no xp | a `woodchop_4` synth, the branch on O | rebuilt: seq on O, the rest on O+2 ([1130]->[1132], [1137]->[1139], 3/3) |
 | [1241] | knife on branch, on the click while running: "You carve the branch into a staff.", stage 5, the swap; no seq, sound or xp | same | matched |
@@ -210,7 +210,7 @@ With the staff wielded, from outside ([1334]):
 |---|---|---|
 | varp 147 `zanaris` 0..6 | [239] 1, [386] 2, [1122] 3, [1127] 4, [1241] 5, [1339] 6 | `perm`, `transmit=yes`; same ticks (Tests) |
 | `last_quest_id`, `last_started_quest_*`, `last_completed_quest_*` (16741.., 16760.., 16767..) | with every stage write | not sent by any quest here: **Open** (shared) |
-| `%varp6998_zanaris_spirit_killed` | — | authored, `perm`, `transmit=no` |
+| `%varp_torirs_zanaris_spirit_killed` | — | authored, `perm`, `transmit=no` |
 
 ## Tests
 

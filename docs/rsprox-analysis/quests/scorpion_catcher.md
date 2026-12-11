@@ -220,7 +220,7 @@ the recorded way.
    unrelated drift. A scratch run of the patched importer drops exactly this row.
 2. The Abbot's join sets Jagex's `monastery_enter` (varbit 4907), and its base varp 190
    is now `perm, transmit=yes`. A save holding the old server-only
-   `%varp6426_prayer_guild` is moved over on the next ladder or Abbot click
+   `%varp_torirs_prayer_guild` is moved over on the next ladder or Abbot click
    (`~prayer_guild_migrate`). The test reads the client's varbit: 1.
 3. The no-axe line waits `p_arrivedelay` (L+2, [940]).
 4. `~objbox_scaled_page` now sends Jagex's order: the open, `objbox_setbuttons`, the

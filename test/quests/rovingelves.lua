@@ -147,7 +147,7 @@ return {
         -- quest_waterfall_locs.rs2:47-51).
         "::setlevel agility 56",
         "::give 4doseantipoison 2",
-        "::setvar varp328_regicide_quest ^regicide_complete", -- no ::complete arm for Regicide; prerequisite only, never the quest under test
+        "::setvar varp_regicide_quest ^regicide_complete", -- no ::complete arm for Regicide; prerequisite only, never the quest under test
         "::complete quest_waterfall",
     },
 
@@ -296,7 +296,7 @@ return {
                 t.player.inv_op("shark", 1)
                 t.ticks(2)
             end
-            local pr, poison = t.var.varp("varp102_poison")
+            local pr, poison = t.var.varp("varp_poison")
             if pr == "ok" and (tonumber(poison) or 0) > 0 then
                 for _, dose in ipairs({ "1doseantipoison", "2doseantipoison", "3doseantipoison", "4doseantipoison" }) do
                     local dr, n = t.inv.count(dose)
@@ -436,7 +436,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp6937_rovingelves_quest",
+            varp = "varp_torirs_rovingelves_quest",
             constants = {
                 not_started = 0,
                 spoken_islwyn = 10,
@@ -453,7 +453,7 @@ return {
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
         t.ticks(3) -- setup cheats' effect is not client-side yet
 
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
         t.check("qp.baseline", qp_before_result == "ok" and qp_before == 1,
             "t.var.varp(\"qp\") before any quest progress -> " .. tostring(qp_before_result)
                 .. " " .. tostring(qp_before) .. " (want 1: setup's ::complete quest_waterfall awards Waterfall"
@@ -1159,7 +1159,7 @@ return {
                 .. tostring(scroll_title and scroll_title.name))
         t.scroll.close()
 
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         t.check("quest.points", qp_after_result == "ok" and qp_before_result == "ok"
             and qp_after == qp_before + 1,
             "qp (varp) " .. tostring(qp_before) .. " -> " .. tostring(qp_after)

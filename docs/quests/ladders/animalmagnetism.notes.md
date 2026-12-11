@@ -21,7 +21,7 @@ Malcolm takes it (choice "Okay, you need it more than I do, I suppose.") 76 -> 8
 The next talk is the chicken scene (pages only, no actors or camera) and ends at
 100. Malcolm sells on the talk after: "Could I buy those chickens now, then?" then
 "Could I buy 2 chickens?" (or one at a time). 10 ecto-tokens each; bring 20.
-Ava takes the chickens one at a time or both (%varp9594_anma_progress bit 0).
+Ava takes the chickens one at a time or both (%varp_torirs_anma_progress bit 0).
 Alice's shop is option 1 of her menu, or Trade (op 3). Both open farming_shop_4.
 The witch wants 5 iron bars, hands back one Selected iron (anma_iron_bar).
 Hammer it inside the Rimmington mine box (anma.constant anma_rimm_mine_*).

@@ -48,7 +48,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp307_druidspirit",
+            varp = "varp_druidspirit",
             constants = {
                 not_started = 0, started = 5, entered_swamp = 10, failed_talk = 15,
                 spoken_filliman = 20, shown_mirror = 25, given_journal = 30, received_spell = 35,
@@ -83,7 +83,7 @@ return {
             t.exec(step, t.player.click_loc, "mortmyre_metalgateclosed_l", 1, { at = { 3444, 3458, 0 } })
             t.check(step .. ".warning", t.ui.await_open("cws_warning_20", 12) == "ok", "cws_warning_20 open")
             warnings = warnings + 1
-            t.exec(step .. ".count", t.var.await, "varb3870_cws_warning_20", warnings, 5)
+            t.exec(step .. ".count", t.var.await, "varbit_cws_warning_20", warnings, 5)
             local wr, yes = t.ui.widget("cws_warning_20:warn1")
             t.check(step .. ".enterWidget", wr == "ok", "cws_warning_20:warn1 -> " .. tostring(wr))
             t.exec(step .. ".enter", t.ui.invoke, yes, 1)
@@ -191,7 +191,7 @@ return {
             "player:And you. See you later.",
         })
         t.chat.close()
-        t.exec("talkToDrezel-advice-var", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("talkToDrezel-advice-var", t.var.await_server, "varp_priestperil", 61, 8)
         -- The start (4592 [379..452]): the offer, the confirm, the pies with the stage, the menu.
         t.ticklog.mark("leg.start")
         t.exec("talkToDrezel", t.player.talk_to, "priestperiltrappedmonk2", 1)
@@ -366,7 +366,7 @@ return {
             "player:But can you bless me?",
             "npc:Very well my friend, prepare yourself",
         })
-        t.exec("talkToDrezelForBlessing-var", t.var.await_server, "varp307_druidspirit", 40, 12)
+        t.exec("talkToDrezelForBlessing-var", t.var.await_server, "varp_druidspirit", 40, 12)
         t.exec("talkToDrezelForBlessing-dialog2", t.chat.play, {
             "npc:There you go my friend, you're now blessed",
             "player:Many thanks!",
@@ -428,12 +428,12 @@ return {
         t.exec("walk-useMushroom", t.player.walk_to, 3440, 3336)
         t.exec("useMushroom", t.player.use_on, "mortmyremushroom", t.player.by_symbol("loc", "stonedisc_ds_nature"))
         t.exec("useMushroom-msg", t.msg.expect, "The stone seems to absorb the fungus.")
-        t.exec("useMushroom-bit", t.var.await_server, "varp6875_druidspirit_bits", 1, 10)
+        t.exec("useMushroom-bit", t.var.await_server, "varp_torirs_druidspirit_bits", 1, 10)
         t.exec("useSpellCard", t.player.use_on, "bloom_spell", t.player.by_symbol("loc", "stonedisc_ds_spirit"))
         t.exec("useSpellCard-msg", t.msg.expect, "The stone seems to absorb the spell scroll.")
         t.exec("useSpellCard-dialog", t.chat.play, { "npc:Aha, yes, that seems right well done!" })
         t.chat.close()
-        t.exec("useSpellCard-bit", t.var.await_server, "varp6875_druidspirit_bits", 3, 10)
+        t.exec("useSpellCard-bit", t.var.await_server, "varp_torirs_druidspirit_bits", 3, 10)
 
         -- tellFillimanToCast / standOnOrange: the ritual, 55 -> 60
         t.exec("walk-standOnOrange", t.player.walk_to, 3440, 3335)
@@ -655,7 +655,7 @@ return {
             "npc:Many thanks my friend, you have completed your quest!",
             "end",
         })
-        t.var.await_server("varp307_druidspirit", 110, 40)
+        t.var.await_server("varp_druidspirit", 110, 40)
         t.check("finish.scroll", t.ui.await_open("questscroll", 12) == "ok", "questscroll open")
         t.ticks(1)
         -- expect_complete reads the scroll's title and shuts it: the farewell follows the close.

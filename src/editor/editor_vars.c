@@ -19,11 +19,11 @@ kind_prefix(enum Editor_VarKind kind)
     switch( kind )
     {
     case EDITOR_VAR_VARP:
-        return "varp";
+        return "varp_";
     case EDITOR_VAR_VARBIT:
-        return "varb";
+        return "varbit_";
     case EDITOR_VAR_VARC:
-        return "varc";
+        return "varc_";
     }
     return "";
 }
@@ -32,67 +32,48 @@ int
 Editor_VarsNameParse(
     const char* name,
     enum Editor_VarKind* out_kind,
-    int* out_id,
     char* out_base,
     size_t base_size)
 {
-    enum Editor_VarKind kind;
-    const char* at;
-    long id = 0;
+    static const enum Editor_VarKind k_kinds[] = { EDITOR_VAR_VARP, EDITOR_VAR_VARBIT, EDITOR_VAR_VARC };
 
     assert(name);
 
-    if( strncmp(name, "varp", 4) == 0 )
-        kind = EDITOR_VAR_VARP;
-    else if( strncmp(name, "varb", 4) == 0 )
-        kind = EDITOR_VAR_VARBIT;
-    else if( strncmp(name, "varc", 4) == 0 )
-        kind = EDITOR_VAR_VARC;
-    else
-        return 0;
-    at = name + 4;
-    if( !isdigit((unsigned char)*at) )
-        return 0;
-    while( isdigit((unsigned char)*at) )
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
     {
-        if( id < 100000000 )
-            id = id * 10 + (*at - '0');
-        at++;
+        const char* prefix = kind_prefix(k_kinds[i]);
+        size_t length = strlen(prefix);
+
+        if( strncmp(name, prefix, length) != 0 || name[length] == '\0' )
+            continue;
+        if( out_kind )
+            *out_kind = k_kinds[i];
+        if( out_base )
+            snprintf(out_base, base_size, "%s", name + length);
+        return 1;
     }
-    if( *at != '_' || at[1] == '\0' )
-        return 0;
-    if( out_kind )
-        *out_kind = kind;
-    if( out_id )
-        *out_id = (int)id;
-    if( out_base )
-        snprintf(out_base, base_size, "%s", at + 1);
-    return 1;
+    return 0;
 }
 
 int
 Editor_VarsName(
     enum Editor_VarKind kind,
-    int id,
     const char* name,
     char* out,
     size_t out_size)
 {
     enum Editor_VarKind parsed_kind;
-    int parsed_id;
-    const char* base = name;
-    char bare[256];
     int written;
 
     assert(name);
     assert(out);
 
-    if( id < 0 || name[0] == '\0' )
+    if( name[0] == '\0' )
         return 0;
-    if( Editor_VarsNameParse(name, &parsed_kind, &parsed_id, bare, sizeof(bare))
-        && parsed_kind == kind && parsed_id == id )
-        base = bare;
-    written = snprintf(out, out_size, "%s%d_%s", kind_prefix(kind), id, base);
+    if( Editor_VarsNameParse(name, &parsed_kind, NULL, 0) && parsed_kind == kind )
+        written = snprintf(out, out_size, "%s", name);
+    else
+        written = snprintf(out, out_size, "%storirs_%s", kind_prefix(kind), name);
     return written > 0 && (size_t)written < out_size;
 }
 
@@ -247,8 +228,17 @@ varp_add(
 {
     struct Editor_VarpName* entry;
 
-    if( varp_find(index, name) >= 0 )
+    int found = varp_find(index, name);
+
+    if( found >= 0 )
+    {
+        /* A table line read after the block that declared the varp pins it. */
+        if( id >= 0 && index->varps[found].id >= EDITOR_VARS_UNPINNED_BASE )
+            index->varps[found].id = id;
         return;
+    }
+    if( id < 0 )
+        id = EDITOR_VARS_UNPINNED_BASE + index->varp_unpinned++;
     if( index->varp_count == index->varp_capacity )
     {
         index->varp_capacity = index->varp_capacity ? index->varp_capacity * 2 : 1024;
@@ -291,9 +281,10 @@ Editor_VarsAddVarps(
         {
             enum Editor_VarKind kind;
 
+            /* A `[varp_x]` block: a varp whether or not a table pins it. */
             if( copy_name(name, sizeof(name), text + line.start + 1, line.part)
-                && Editor_VarsNameParse(name, &kind, &id, NULL, 0) && kind == EDITOR_VAR_VARP )
-                varp_add(index, name, id);
+                && Editor_VarsNameParse(name, &kind, NULL, 0) && kind == EDITOR_VAR_VARP )
+                varp_add(index, name, -1);
         }
         else if( line.kind == EDITOR_CFG_LINE_FIELD
                  && parse_int(text + line.start, line.part, &id) )
@@ -360,8 +351,6 @@ varbit_add(
     entry->basevar = -1;
     entry->startbit = -1;
     entry->endbit = -1;
-    if( !Editor_VarsNameParse(name, NULL, &entry->id, NULL, 0) )
-        entry->id = -1;
     if( index->varbit_count * 2 + 2 > index->varbit_slot_capacity )
         slots_rebuild(
             &index->varbit_slots,
@@ -592,27 +581,15 @@ Editor_VarsVarpId(
     const struct Editor_VarsIndex* index,
     const char* name)
 {
-    enum Editor_VarKind kind;
-    int id;
     int found;
 
     assert(index);
     assert(name);
 
-    if( Editor_VarsNameParse(name, &kind, &id, NULL, 0) && kind == EDITOR_VAR_VARP )
-        return id;
+    /* The full spelling only: `quest` is not `varp_quest`. */
     found = varp_find(index, name);
     if( found >= 0 )
         return index->varps[found].id;
-    /* A bare name whose prefixed spelling is bound. */
-    for( int i = 0; i < index->varp_count; i++ )
-    {
-        char bare[EDITOR_VARS_NAME_MAX];
-
-        if( Editor_VarsNameParse(index->varps[i].name, &kind, &id, bare, sizeof(bare))
-            && strcmp(bare, name) == 0 )
-            return index->varps[i].id;
-    }
     return -1;
 }
 
@@ -889,13 +866,12 @@ Editor_VarsEmitVarbit(
     for( int i = 0; i < index->varp_count; i++ )
     {
         enum Editor_VarKind kind;
-        int id;
 
-        /* The prefixed spelling, which is what basevar= values carry. */
+        /* The full `varp_` spelling, which is what basevar= values carry. */
         if( index->varps[i].id == varp
             && (!varp_name
-                || (Editor_VarsNameParse(index->varps[i].name, &kind, &id, NULL, 0)
-                    && kind == EDITOR_VAR_VARP && id == varp)) )
+                || (Editor_VarsNameParse(index->varps[i].name, &kind, NULL, 0)
+                    && kind == EDITOR_VAR_VARP)) )
             varp_name = index->varps[i].name;
     }
     if( !varp_name )

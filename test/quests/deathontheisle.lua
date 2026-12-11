@@ -28,7 +28,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local bind_r, bind_d = t.quest.bind({
-            varp = "varb11210_doti",
+            varp = "varbit_doti",
             constants = { not_started = 0, complete = 50 },
             row = "quest_deathontheisle",
             display = "Death on the Isle",
@@ -36,7 +36,7 @@ return {
         })
         t.step("quest.bind", bind_r == "ok" and "PASS" or "FAIL", bind_d)
         local function stage(name, value, ticks)
-            t.expect("stage." .. name, t.var.await_server("varb11210_doti", value, ticks or 15))
+            t.expect("stage." .. name, t.var.await_server("varbit_doti", value, ticks or 15))
         end
         local function count(sym)
             local r, n = t.inv.count(sym)
@@ -227,7 +227,7 @@ return {
         t.exec("pavo.first", t.player.talk_to, "doti_pavo_downstairs", 1)
         t.exec("pavo.first-dialog", t.chat.play, { "npc:Excuse me! You there!", "player:Hi there. How can I be of service?", "npc:I could do with... another drink.", "player:Do you have a preference? Wine, or somethi", "npc:Alcoholic? I'll have you know that I, Pavo",
         })
-        t.expect("met.pavo", t.var.await_server("varb11213_doti_met_pavo", 1, 5))
+        t.expect("met.pavo", t.var.await_server("varbit_doti_met_pavo", 1, 5))
         t.exec("xocotla.first", t.player.talk_to, "doti_xocotla_downstairs", 1)
         t.exec("xocotla.first-dialog", t.chat.play, { "player:Good day to you.", "npc:Nilsal to you as well. You seem different", "player:It is. How could you tell?", "npc:You see similar things on boats. People lo", "player:Oh, I hadn't noticed I was...", "npc:Few ever do.", "player:So do you spend a lot of time on boats?", "npc:I run something of a shipping company. If", "player:Well, I don't typically find myself in nee",
         })
@@ -347,7 +347,7 @@ return {
         t.exec("patzi.inv", t.player.talk_to, "doti_patzi_inside_downstairs", 1)
         t.exec("patzi.inv-dialog", t.chat.play, { "npc:Oh, this is exciting isn't it!", "player:I got arrested for murder because you sent", "npc:Did you at least manage to find what I sen", "player:The Principum Red? Of course. Constantiniu", "npc:See Adala, you were right!", "npc:What self-respecting man would have a wine", "npc:It's a shame we're locked down up here. I'", "player:Are you blaming Livius for his own murder?", "npc:Of course not! I'm just ruing a missed cha",
         })
-        t.expect("flag.patzi", t.var.await_server("varb11234_doti_investigated_patzi", 1, 5))
+        t.expect("flag.patzi", t.var.await_server("varbit_doti_investigated_patzi", 1, 5))
         t.exec("cellar.again", t.player.click_loc, "aldarin_cellar_entrance", 1)
         t.ticks(8)
         t.exec("clue4", t.player.click_loc, "doti_clue4_multi", 1)
@@ -596,7 +596,7 @@ return {
         t.ticks(4)
         local adala_fought = t.player.attack("doti_adala_boss", 2, 400)
         t.check("fight.attacked", adala_fought ~= nil, "the attack went in")
-        t.expect("stage.adala_32", t.var.await_server("varb11210_doti", 32, 400))
+        t.expect("stage.adala_32", t.var.await_server("varbit_doti", 32, 400))
         t.exec("adala.win", t.chat.play, {
             "npc:Stop! You're too good for me! You win!",
             "player:Are you ready to confess now?",
@@ -766,7 +766,7 @@ return {
         t.ticks(2)
         -- An attack with no page: the driver has nothing to settle on, the var is the check.
         t.player.talk_to("doti_backupactor", 1)
-        t.expect("final3", t.var.await_server("varb11258_doti_final_fight", 3, 12))
+        t.expect("final3", t.var.await_server("varbit_doti_final_fight", 3, 12))
         t.exec("naiatli.a2", t.player.talk_to, "doti_naiatli", 3)
         t.exec("naiatli.a2-dialog", t.chat.play, { "npc:How could you be this powerful?", "player:It's all part of my grand plan. I grow str", "npc:I can't keep up with this!", "player:Then flee again, ignoble hero!",
         })

@@ -12,7 +12,7 @@ Map positions differ from the guide: the port uses its own regions.
 - Swamp: Slimetoes/Mossfists at 3169,3170 / 3171,3170 (slice_sergeant_*_swamp). Briefing needs a
   LIT light (any lit lantern, torch, lamp, candle; a tinderbox alone is refused).
 - Dark hole `goblin_cave_entrance` 3169,3172 needs a rope the first time; it is tied
-  (varb279_swamp_caves_roped_entrance) and consumed. Arrive 3169,9571; the ladder
+  (varbit_swamp_caves_roped_entrance) and consumed. Arrive 3169,9571; the ladder
   `slice_ladder_laddertop_swamp` 3171,9568 leads to the base at 2397,5558.
 - Base puzzle: click `slice_stealth_crate_stacked` (hiding=1, you stand at ~2400,5538), wait
   ~10 ticks for a guard at the corner, then walk to 2412,5537 (reached_snipers=1). Walking
