@@ -129,8 +129,8 @@ bake(
     {
         snprintf(path, sizeof(path), "%s/framemaps/base_%d.base", content, maya->base_id);
         data = read_file(path, &size);
-        *fm_out = RSCache_Dat2FramemapNewDecodeCodec(
-            maya->base_id, data, size, RSCACHE_CODEC_FRAMEMAP_V1);
+        *fm_out = RSCache_Dat2FramemapNewDecode2(
+            maya->base_id, data, size);
         assert(*fm_out);
         free(data);
         *base_out = RSCache_Dat2SkeletalBaseNewFromFramemap(*fm_out);

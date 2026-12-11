@@ -283,6 +283,28 @@ test_new_tables_pin_old_derivation(void)
     }
 }
 
+/* Every table names a form for every gfx / anim slot: a NULL slot would make
+ * the forwarding entry point assert on a listed profile. */
+static void
+test_gfx_anim_slots_complete(void)
+{
+    RSCACHE_TEST_GROUP("every table fills its gfx and anim slots");
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        const struct RSCache_Rev* t = rscache_revs[i];
+        RSCACHE_CHECK(t->gfx.texture != NULL);
+        RSCACHE_CHECK(t->gfx.proctex != NULL);
+        RSCACHE_CHECK(t->gfx.materials != NULL);
+        RSCACHE_CHECK(t->gfx.sprites != NULL);
+        RSCACHE_CHECK(t->gfx.font_metrics != NULL);
+        RSCACHE_CHECK(t->anim.frame != NULL);
+        RSCACHE_CHECK(t->anim.framemap != NULL);
+        /* Procedural textures are an RS2 dat2 system. */
+        if( t->gfx.procedural )
+            RSCACHE_CHECK(t->game == RSCACHE_GAME_RS2 && t->epoch == RSCACHE_EPOCH_DAT2);
+    }
+}
+
 int
 main(void)
 {
@@ -292,5 +314,6 @@ main(void)
     test_by_identity();
     test_profiles_point_at_tables();
     test_new_tables_pin_old_derivation();
+    test_gfx_anim_slots_complete();
     return rscache_test_report("revs");
 }

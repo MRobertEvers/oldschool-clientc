@@ -21,8 +21,8 @@ test_decode_v1_osrs_layout(void)
     blob[256] = 12;
 
     struct RSCache_Dat2FontMetrics m;
-    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeCodec(
-        blob, (int)sizeof(blob), RSCACHE_CODEC_FONT_METRICS_V1, &m));
+    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeForm(
+        &RSCACHE_FONT_METRICS_V1, blob, (int)sizeof(blob), &m));
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)'A'], 7);
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)'B'], 8);
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)' '], 4);
@@ -56,8 +56,8 @@ test_decode_v2_rs2_layout(void)
     blob[262] = 4;
 
     struct RSCache_Dat2FontMetrics m;
-    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeCodec(
-        blob, (int)sizeof(blob), RSCACHE_CODEC_FONT_METRICS_V2, &m));
+    RSCACHE_CHECK(RSCache_Dat2FontMetricsDecodeForm(
+        &RSCACHE_FONT_METRICS_V2, blob, (int)sizeof(blob), &m));
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)'A'], 9);
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)'B'], 8);
     RSCACHE_CHECK_EQ(m.advance[(unsigned char)' '], 4);
@@ -76,10 +76,10 @@ test_decode_truncated_blob(void)
     memset(short_v2, 1, sizeof(short_v2));
 
     struct RSCache_Dat2FontMetrics m;
-    RSCACHE_CHECK(!RSCache_Dat2FontMetricsDecodeCodec(
-        short_v1, (int)sizeof(short_v1), RSCACHE_CODEC_FONT_METRICS_V1, &m));
-    RSCACHE_CHECK(!RSCache_Dat2FontMetricsDecodeCodec(
-        short_v2, (int)sizeof(short_v2), RSCACHE_CODEC_FONT_METRICS_V2, &m));
+    RSCACHE_CHECK(!RSCache_Dat2FontMetricsDecodeForm(
+        &RSCACHE_FONT_METRICS_V1, short_v1, (int)sizeof(short_v1), &m));
+    RSCACHE_CHECK(!RSCache_Dat2FontMetricsDecodeForm(
+        &RSCACHE_FONT_METRICS_V2, short_v2, (int)sizeof(short_v2), &m));
 }
 
 static void

@@ -480,8 +480,6 @@ main(int argc, char** argv)
         return 0;
     }
 
-    uint32_t flags = RSCache_Dat2ProcTextureFlags(&profile);
-
     int total = 0;
     int decoded = 0;
     int short_decodes = 0;
@@ -517,7 +515,8 @@ main(int argc, char** argv)
             }
         }
 
-        program = RSCache_Dat2ProcTextureNewDecode(archive->data, archive->data_size, id, flags);
+        program = RSCache_Dat2ProcTextureNewDecodeProfile(
+            &profile, archive->data, archive->data_size, id);
         if( program )
         {
             g_entries[id].program = program;

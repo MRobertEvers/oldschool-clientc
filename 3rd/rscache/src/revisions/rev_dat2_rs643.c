@@ -39,18 +39,16 @@ RSCache_ProfileDat2Rs643(void)
  *          models, rather than each model naming its shape).
  *   flo  — overlay opcode 3 *conflicts*: a u16 texture here, a bare flag in the older
  *          reading.
- *   frame — RS >= 610: leading unused byte before the framemap id, and ORIGIN/
+ *   frame (table slot, frame_v2) — RS >= 610: leading unused byte before the framemap id, and ORIGIN/
  *           TRANSLATE / ROTATE transforms stored at higher precision (>>2 / >>4 on
- *           read). Without this pin, idle frames fail to decode and NPCs stay in
+ *           read). Without it, idle frames fail to decode and NPCs stay in
  *           bind pose.
- *   framemap — RS >= 481/530: transform_actor bytes and masks shorts sit between
- *           the type list and the bone-group lengths. Without this pin every
+ *   framemap (table slot, framemap_v3) — RS >= 481/530: transform_actor bytes and masks shorts sit between
+ *           the type list and the bone-group lengths. Without it every
  *           bone group is read as empty and animation moves nothing.
  */
-    /* Animation frames: leading unused byte + higher-precision transforms (rev 610+). */
-    cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
-    /* Skeletons / SeqBase: transform_actor + masks (rev 530+). */
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
+    /* Every layout of this revision is a slot of its revision table
+     * (RSCACHE_REV_RS643), not a codec pin. */
 
     /*
      * obj and seq — the two types this profile used to read at the wrong widths.

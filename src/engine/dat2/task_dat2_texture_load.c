@@ -714,10 +714,10 @@ Task_Dat2TextureLoad_Run(
             archive = RSCache_IO_Dat2MaterialTableDecode(io, 0);
             if( archive )
             {
-                task->bc->materials = RSCache_Dat2MaterialTableNewDecode(
+                task->bc->materials = RSCache_Dat2MaterialTableNewDecodeProfile(
+                    CacheProvider_Profile(&task->bc->base),
                     archive->data,
-                    archive->data_size,
-                    RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
+                    archive->data_size);
                 RSCache_Dat2DiskArchiveFree(archive);
                 archive = NULL;
             }
@@ -750,11 +750,11 @@ Task_Dat2TextureLoad_Run(
             PT_EXIT(&task->pt);
         }
 
-        task->proc_def = RSCache_Dat2ProcTextureNewDecode(
+        task->proc_def = RSCache_Dat2ProcTextureNewDecodeProfile(
+            CacheProvider_Profile(&task->bc->base),
             archive->data,
             archive->data_size,
-            task->texture_id,
-            RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
+            task->texture_id);
         RSCache_Dat2DiskArchiveFree(archive);
         archive = NULL;
 
@@ -793,11 +793,11 @@ Task_Dat2TextureLoad_Run(
                 archive = RSCache_IO_Dat2ProcTextureDecode(io, 0);
                 if( !archive )
                     continue;
-                dep = RSCache_Dat2ProcTextureNewDecode(
+                dep = RSCache_Dat2ProcTextureNewDecodeProfile(
+                    CacheProvider_Profile(&task->bc->base),
                     archive->data,
                     archive->data_size,
-                    task->dep_texture_id,
-                    RSCache_Dat2ProcTextureFlags(CacheProvider_Profile(&task->bc->base)));
+                    task->dep_texture_id);
                 RSCache_Dat2DiskArchiveFree(archive);
                 archive = NULL;
                 if( !dep )

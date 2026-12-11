@@ -45,15 +45,16 @@
  *
  * ## Era gates within this system
  *
- * Recorded on the profile rather than rediscovered per call site:
+ * Canonical forms (src/forms/gfx/gfx_forms.h), named by the revision table:
  *
- *   revision >= 537  the monochrome ("mod") operation slot is present in the tail
- *   revision >= 555  material animU/animV win over the texture definition's own
+ *   revision >= 537  the monochrome ("mod") output selector follows the alpha one
+ *                    (proctex_v2; before it proctex_v1)
  *   revision >= 582  material combine_mode + shader_param2 columns present
  *   revision >= 629  alpha_mode column present, and the `alpha` column is *absent*
+ *                    (material_v2 has both changes; before 582, material_v1)
  *
- * 643 satisfies all four. They are exposed as flags so a different RS2 revision decodes
- * correctly without editing this file.
+ * 643 has all of them. (Material animU/animV winning over the texture definition's
+ * own, from 555, is a rendering rule, not a layout: nothing here decodes it.)
  */
 
 /** Operation type ids, as stored. Names follow rs-map-viewer's factory. */
@@ -101,12 +102,6 @@ enum RSCache_ProcTexOpType
     RSCACHE_PROCTEX_SPRITE_SOURCE = 39,
     RSCACHE_PROCTEX_OP_COUNT = 40,
 };
-
-/** Decode flags, from the profile. See the era-gate table above. */
-#define RSCACHE_PROCTEX_HAS_MOD_OP 0x1u
-#define RSCACHE_PROCTEX_MATERIAL_ANIM_WINS 0x2u
-#define RSCACHE_PROCTEX_HAS_COMBINE_MODE 0x4u
-#define RSCACHE_PROCTEX_HAS_ALPHA_BLENDING 0x8u
 
 /** Max operations in one graph — the count is a u8, so this is the format's own bound. */
 #define RSCACHE_PROCTEX_MAX_OPS 256
@@ -483,36 +478,39 @@ struct RSCache_Dat2MaterialTable
     int32_t _consumed;
 };
 
-/** Decode flags for this cache — RSCACHE_PROCTEX_* bitmask. */
-uint32_t
-RSCache_Dat2ProcTextureFlags(const struct RSCache* cache);
-
 /**
  * Does this cache use procedural textures rather than sprite-backed ones?
  *
  * `materials_table_present` must say whether table 26 exists, because the reference gates on
  * exactly that and not on the revision alone — a cache can be new enough and still lack it.
+ * The revision half is the profile's revision table (`rev->gfx.procedural`): RS2 dat2 from
+ * 474. OldSchool never uses this system, whatever its revision.
  */
 bool
 RSCache_Dat2UsesProcTextures(
     const struct RSCache* cache,
     bool materials_table_present);
 
+/** Decode the materials table in the form the profile's revision table names. NULL for
+ *  fewer than two bytes. */
 struct RSCache_Dat2MaterialTable*
-RSCache_Dat2MaterialTableNewDecode(
+RSCache_Dat2MaterialTableNewDecodeProfile(
+    const struct RSCache* cache,
     const char* data,
-    int data_size,
-    uint32_t flags);
+    int data_size);
 
 void
 RSCache_Dat2MaterialTableFree(struct RSCache_Dat2MaterialTable* table);
 
+/** Decode one texture program in the form the profile's revision table names. NULL for
+ *  an empty record or a bad operation count; an unknown operation type or field stops the
+ *  graph there with a short `_consumed`. */
 struct RSCache_Dat2ProcTexture*
-RSCache_Dat2ProcTextureNewDecode(
+RSCache_Dat2ProcTextureNewDecodeProfile(
+    const struct RSCache* cache,
     const char* data,
     int data_size,
-    int texture_id,
-    uint32_t flags);
+    int texture_id);
 
 void
 RSCache_Dat2ProcTextureFree(struct RSCache_Dat2ProcTexture* texture);

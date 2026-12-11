@@ -45,8 +45,8 @@
  *             `NPC_RS2_BUILD669` here would be the 727 reading and costs 27%.
  *   spotanim  Deliberately derived, likewise: 100% as it stands, 55.9% under
  *             727's pin.
- *   frame     `FRAME_V2`, as 643: the threshold is 610 and 634 is past it.
- *   framemap  `FRAMEMAP_V3`, as every RS2 profile from 530 up.
+ *   frame     frame_v2 (table slot), as 643: the threshold is 610 and 634 is past it.
+ *   framemap  framemap_v3 (table slot), as every RS2 profile from 530 up.
  *   flo       The RS2 lineage's overlay/underlay forms, named by the table
  *             (misc.underlay / misc.overlay).
  *
@@ -77,10 +77,8 @@ RSCache_ProfileDat2Rs634(void)
     cache.quirks = RSCACHE_QUIRK_NONE;
 
     /* Shared with 643 — the RS2 branch's structural differences from OldSchool. */
-    /* Animation frames: leading unused byte + higher-precision transforms (610+). */
-    cache.codec[RSCACHE_TYPE_FRAME] = RSCACHE_CODEC_FRAME_V2;
-    /* Skeletons / SeqBase: transform_actor + masks (530+). */
-    cache.codec[RSCACHE_TYPE_FRAMEMAP] = RSCACHE_CODEC_FRAMEMAP_V3;
+    /* Every layout of this revision is a slot of its revision table
+     * (RSCACHE_REV_RS634), not a codec pin. */
 
     /* SPOTANIM is deliberately derived; see the header comment. The loc, obj
      * (the 634 client's own item table) and npc layouts are the revision

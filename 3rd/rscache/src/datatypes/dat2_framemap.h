@@ -73,30 +73,23 @@ struct RSCache_Dat2Framemap
 };
 
 /*
- * Framemap wire formats. Pin via cache->codec[RSCACHE_TYPE_FRAMEMAP], or leave
- * AUTO and let RSCache_Dat2FramemapCodecVersion derive from the profile:
+ * Framemap wire formats are canonical forms (src/forms/anim/anim_forms.h):
  *
- *   V1 — OSRS / RS2 < 481:  [count][types…][group_lens…][bones…]
- *   V2 — RS2 >= 481:        …types…[transform_actor…][group_lens…]…
- *   V3 — RS2 >= 530:        …types…[transform_actor…][masks u16…][group_lens…]…
+ *   framemap_v1 — OSRS / RS2 < 481:  [count][types...][group_lens...][bones...]
+ *   framemap_v2 — RS2 >= 481:        ...types...[transform_actor...][group_lens...]...
+ *   framemap_v3 — RS2 >= 530:        ...types...[transform_actor...][masks u16...][group_lens...]...
  *
- * See rs-map-viewer Dat2SeqBase.load.
+ * See rs-map-viewer Dat2SeqBase.load. A cache's revision table names its form
+ * (`rev->anim.framemap`); the *Profile entry points go through it.
  */
-#define RSCACHE_CODEC_FRAMEMAP_V1 1
-#define RSCACHE_CODEC_FRAMEMAP_V2 2
-#define RSCACHE_CODEC_FRAMEMAP_V3 3
 
 struct RSCache;
-
-/** Which framemap codec this cache needs. */
-int
-RSCache_Dat2FramemapCodecVersion(const struct RSCache* cache);
-
+struct RSCache_FramemapForm;
 struct RSCache_Dat2Disk;
 struct RSCache_Dat2DiskArchive;
 struct RSCache_ReferenceTable;
 
-/** Decode as V1. Prefer NewFromArchiveProfile at call sites that know the cache. */
+/** Decode as framemap_v1. Prefer NewFromArchiveProfile at call sites that know the cache. */
 struct RSCache_Dat2Framemap*
 RSCache_Dat2FramemapNewFromArchive(
     struct RSCache_Dat2DiskArchive* archive,
@@ -120,15 +113,15 @@ RSCache_Dat2FramemapIdFromFrameArchive(
     char* data,
     int data_size);
 
-/** Decode with an explicit codec version (RSCACHE_CODEC_FRAMEMAP_V1..V3). */
+/** Decode with a named form (&RSCACHE_FRAMEMAP_V1 .. &RSCACHE_FRAMEMAP_V3). */
 struct RSCache_Dat2Framemap*
-RSCache_Dat2FramemapNewDecodeCodec(
+RSCache_Dat2FramemapNewDecodeForm(
+    const struct RSCache_FramemapForm* form,
     int id,
     char* data,
-    int data_size,
-    int codec_version);
+    int data_size);
 
-/** Decode using the codec the profile selects. */
+/** Decode with the form the profile's revision table names. */
 struct RSCache_Dat2Framemap*
 RSCache_Dat2FramemapNewDecodeProfile(
     const struct RSCache* cache,
@@ -136,7 +129,7 @@ RSCache_Dat2FramemapNewDecodeProfile(
     char* data,
     int data_size);
 
-/** Decode as V1. Prefer NewDecodeProfile / NewDecodeCodec. */
+/** Decode as framemap_v1. Prefer NewDecodeProfile / NewDecodeForm. */
 struct RSCache_Dat2Framemap*
 RSCache_Dat2FramemapNewDecode2(
     int id,
@@ -144,15 +137,15 @@ RSCache_Dat2FramemapNewDecode2(
     int data_size);
 
 /**
- * Encode a framemap.
+ * Encode a framemap in the layout the record itself carries.
  *
  * A fixed layout rather than an opcode stream. The `id` is *not* part of the
  * payload — it comes from the archive/file id — so it is not written.
  *
- * When `has_transform_actor` / `has_masks` are set the matching arrays are
- * emitted between the type list and the group lengths (V2 / V3). Any trailing
- * skeletal-base / unread pad captured in `tail` is appended verbatim, so a
- * decode→encode round-trip is byte-exact for both OSRS and RS2 archives.
+ * The record picks the form: `has_masks` framemap_v3, else `has_transform_actor`
+ * framemap_v2, else framemap_v1. Any trailing skeletal-base / unread pad
+ * captured in `tail` is appended verbatim, so a decode→encode round-trip is
+ * byte-exact for both OSRS and RS2 archives.
  *
  * Returns bytes written, or 0 on failure.
  */
@@ -162,12 +155,20 @@ RSCache_Dat2FramemapEncode(
     uint8_t* out,
     uint32_t out_capacity);
 
-/** Encode for an explicit destination wire format. Arrays introduced after
- *  that format are intentionally omitted; required arrays must be present. */
+/** Encode in a named destination form. Arrays introduced after that layout are
+ *  intentionally omitted; the ones it carries must be present. */
 uint32_t
-RSCache_Dat2FramemapEncodeCodec(
+RSCache_Dat2FramemapEncodeForm(
+    const struct RSCache_FramemapForm* form,
     const struct RSCache_Dat2Framemap* def,
-    int codec_version,
+    uint8_t* out,
+    uint32_t out_capacity);
+
+/** As EncodeForm, in the form the profile's revision table names. */
+uint32_t
+RSCache_Dat2FramemapEncodeProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2Framemap* def,
     uint8_t* out,
     uint32_t out_capacity);
 
@@ -175,11 +176,17 @@ RSCache_Dat2FramemapEncodeCodec(
 uint32_t
 RSCache_Dat2FramemapEncodeBound(const struct RSCache_Dat2Framemap* def);
 
-/** Exact output size for RSCache_Dat2FramemapEncodeCodec. */
+/** Exact output size for RSCache_Dat2FramemapEncodeForm. */
 uint32_t
-RSCache_Dat2FramemapEncodeBoundCodec(
-    const struct RSCache_Dat2Framemap* def,
-    int codec_version);
+RSCache_Dat2FramemapEncodeBoundForm(
+    const struct RSCache_FramemapForm* form,
+    const struct RSCache_Dat2Framemap* def);
+
+/** Exact output size for RSCache_Dat2FramemapEncodeProfile. */
+uint32_t
+RSCache_Dat2FramemapEncodeBoundProfile(
+    const struct RSCache* cache,
+    const struct RSCache_Dat2Framemap* def);
 
 void
 RSCache_Dat2FramemapFree(struct RSCache_Dat2Framemap* framemap);

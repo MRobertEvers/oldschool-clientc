@@ -6,6 +6,8 @@
 
 #include "../../rscache_rev.h"
 #include "../slots/slots_sound.h"
+#include "../slots/slots_gfx.h"
+#include "../slots/slots_anim.h"
 #include "../slots/slots_music.h"
 #include "../slots/slots_model.h"
 #include "../slots/slots_seq.h"
@@ -21,6 +23,8 @@ const struct RSCache_Rev RSCACHE_REV_OSRS239 = {
     .revision = 239,
     .quirks = RSCACHE_QUIRK_NONE,
     .sound = RSCACHE_SOUND_SLOTS_OSRS239,
+    .gfx = RSCACHE_GFX_SLOTS_OSRS239,
+    .anim = RSCACHE_ANIM_SLOTS_OSRS239,
     .music = RSCACHE_MUSIC_SLOTS_OSRS239,
     .model = RSCACHE_MODEL_SLOTS_OSRS239,
     .seq = RSCACHE_SEQ_SLOTS_OSRS239,
