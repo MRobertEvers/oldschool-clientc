@@ -2086,8 +2086,14 @@ compile_unit(struct Build* build, int u, struct SSC_Diag* diag)
     unit_clear_output(unit);
     build->current_unit = u;
     SSC_SetWeakSource(build->compiler, unit->weak);
+    /* The blobs record the file relative to the content root (unit->rel, as
+     * the manifest spells it): an absolute path made every script's bytes,
+     * and the server cache's master index CRC, depend on where the tree was
+     * checked out. A file outside the root stays absolute (manifest_path). */
+    SSC_SetSourceSpelling(build->compiler, unit->rel);
     memset(diag, 0, sizeof(*diag));
     ok = SSC_CompileFile(build->compiler, unit->path, diag);
+    SSC_SetSourceSpelling(build->compiler, "");
     SSC_SetWeakSource(build->compiler, 0);
     build->current_unit = -1;
     unit->ambiguous = SSC_AmbiguousNameCount(build->compiler) - before;
