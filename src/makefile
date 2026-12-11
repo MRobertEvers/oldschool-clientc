@@ -9382,8 +9382,11 @@ test-run-energy: $(OBJ_DIR)
 .PHONY: test-torirsserver-mapinstance
 test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
-	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest \
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_MapInstanceTest
@@ -9418,7 +9421,10 @@ test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/split_test $(TORIMEM_SRCS) \
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
-		serverscript/ssvm_strpool.c \
+		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/split_test
