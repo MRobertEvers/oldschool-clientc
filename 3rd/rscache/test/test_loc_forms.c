@@ -2302,6 +2302,11 @@ test_slots(void)
 
         /* The oracle reads the loc pin the profile function used to set. */
         struct RSCacheOracle pinned = oracle_historical_pins(profile);
+        /* The one deliberate departure: the old derivation read stock 184
+         * locs with the retain byte (loc_osrs_v1); the real Jagex 184 cache
+         * has none, so the table names the Kronos layout (slots_loc.h). */
+        if( profile.rev == &RSCACHE_REV_OSRS184 )
+            pinned.quirks |= RSCACHE_QUIRK_KRONOS;
         int old_flags = Old_Dat2ConfigLocFlags(&pinned);
         const struct RSCache_OpForm* want = form_of_flags(old_flags);
         if( profile.rev->loc.loc != want )

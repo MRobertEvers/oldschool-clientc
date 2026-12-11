@@ -230,7 +230,7 @@ test_new_tables_pin_old_derivation(void)
     const struct new_table_pin pins[] = {
         { &RSCACHE_REV_OSRS184, RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 184,
           RSCACHE_QUIRK_NONE, &obj_osrs_v1, NULL, &npc_osrs_v1, NULL,
-          &loc_osrs_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
+          &loc_osrs_kronos_v1, &seq_osrs_v1, NULL, &bas_rs2_v1, &RSCACHE_SYNTH_V2,
           &RSCACHE_SYNTH_ARCHIVE_V1, &RSCACHE_SYNTH_MIX_V2, &RSCACHE_MODEL_SET_OSRS_OB2, true },
         { &RSCACHE_REV_RS377, RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT1, 377, RSCACHE_QUIRK_NONE,
           /* npc NULL: a dat1 revision has no dat2 npc records (N8). */

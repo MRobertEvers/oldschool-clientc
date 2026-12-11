@@ -33,9 +33,24 @@ static const char* CACHE_DIRS[] = {
     "cache.kronos",
     "cache.osrs184",
     "cache.osrs230",
+    "cache.osrs231",
+    "cache.osrs232",
+    "cache.osrs233",
+    "cache.osrs234",
+    "cache.osrs235",
+    "cache.osrs236",
+    "cache.osrs237",
+    "cache.osrs238",
     "cache.osrs239",
+    "cache.osrs241",
+    "cache.osrs242",
+    "cache.osrs243",
+    "cache.rs530",
+    "cache.rs558",
+    "cache.rs634",
     "cache.643",
     "cache.rs643",
+    "cache.rs727",
 };
 
 struct cache_profile_entry
@@ -46,13 +61,29 @@ struct cache_profile_entry
 
 static const struct cache_profile_entry CACHE_PROFILES[] = {
     { "cache.kronos", "kronos" },
-    /* Kronos-shaped: its locs consume exactly only with the Kronos quirk
-     * (EXCEPTIONS.md D9). "osrs184" names the stock build. */
-    { "cache.osrs184", "kronos" },
+    /* The real Jagex 184 dump (OpenRS2 #109). Its locs have no retain byte
+     * after 78/79 (EXCEPTIONS.md D9 found that on this shape first), which
+     * the stock osrs184 table now names. */
+    { "cache.osrs184", "osrs184" },
     { "cache.osrs230", "osrs230" },
     { "cache.osrs239", "osrs239" },
+    { "cache.osrs231", "osrs231" },
+    { "cache.osrs232", "osrs232" },
+    { "cache.osrs233", "osrs233" },
+    { "cache.osrs234", "osrs234" },
+    { "cache.osrs235", "osrs235" },
+    { "cache.osrs236", "osrs236" },
+    { "cache.osrs237", "osrs237" },
+    { "cache.osrs238", "osrs238" },
+    { "cache.osrs241", "osrs241" },
+    { "cache.osrs242", "osrs242" },
+    { "cache.osrs243", "osrs243" },
+    { "cache.rs530", "rs530" },
+    { "cache.rs558", "rs558" },
+    { "cache.rs634", "rs634" },
     { "cache.643", "643" },
     { "cache.rs643", "643" },
+    { "cache.rs727", "rs727" },
 };
 
 /** Revision name for a labelled cache directory, or NULL when unmapped. */
@@ -172,10 +203,11 @@ struct consumption_allowance
 
 static const struct consumption_allowance CONSUMPTION_ALLOWANCES[] = {
     /* Sequence 8127 carries a 291-frame opcode-1 block and then an opcode the v1
-     * codec does not know, so the decode stops at 1863 of 2631 bytes. Kronos is a
-     * custom client build, so a record with a newer field than its archive revision
-     * implies is plausible; the specific opcode has not been identified and is not
-     * guessed at. One record in 8526. */
+     * codec does not know, so the decode stops at 1863 of 2631 bytes. Not a Kronos
+     * oddity: the real Jagex 184 dump (OpenRS2 #109, cache.osrs184) carries the same
+     * record, and seq_osrs_v1 leaves 768 of its bytes unread there too
+     * (tools/formcensus). The opcode has not been identified and is not guessed at.
+     * One record in 8523. */
     { "sequence", "cache.kronos", 1, "seq 8127: unknown opcode after a 291-frame block" },
     { "sequence", "cache.osrs184", 1, "seq 8127: unknown opcode after a 291-frame block" },
 };

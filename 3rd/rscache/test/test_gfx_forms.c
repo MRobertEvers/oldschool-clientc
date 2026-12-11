@@ -1409,8 +1409,13 @@ static void
 test_corpus(const char* root)
 {
     RSCACHE_TEST_GROUP("(g) every texture / sprite pack / font of real caches");
-    static const char* const names[] = { "osrs230", "osrs239", "osrs243" };
-    for( int i = 0; i < 3; i++ )
+    /* Every OldSchool layout the tables name, where the corpus has a cache
+     * (tools/fetch_cache_osrs*.sh; cache.osrs184 is the real Jagex 184). */
+    static const char* const names[] = {
+        "osrs184", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
+        "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+    };
+    for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {
         char dir[1024];
         snprintf(dir, sizeof(dir), "%s/cache.%s", root, names[i]);
@@ -1433,7 +1438,7 @@ main(int argc, char** argv)
     printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
     test_font_metrics();
     printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
-    /* The real caches: the root holding cache.osrs230/239/243 (default ../..,
+    /* The real caches: the root holding the cache.osrs<N> corpus (default ../..,
      * the repository root when run from 3rd/rscache). Missing ones are skipped. */
     test_corpus(argc > 1 ? argv[1] : "../..");
     printf("  [%.1fs]\n", (double)(clock() - t0) / CLOCKS_PER_SEC);
