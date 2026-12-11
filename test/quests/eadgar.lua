@@ -67,7 +67,7 @@ return {
         "::complete quest_druidicritual", -- quest_cheat.rs2's dispatch row is quest_druidicritual, not quest_druid
         "::complete quest_trollstronghold", -- quest_cheat.rs2:1338: %troll_quest = ^troll_complete (50); the stronghold's own
         -- travel locs (troll_climbingrocks, troll_stronghold_entrance, the prison door) gate on it
-        "::setvar varb0_troll_freed_eadgar 1", -- the cheat arm above sets only %troll_quest; freeing Eadgar is part of the same
+        "::setvar varbit_troll_freed_eadgar 1", -- the cheat arm above sets only %troll_quest; freeing Eadgar is part of the same
         -- completed quest (sanfew.rs2's troll gate and troll_mad_eadgar_entrance's level-2 cave read this flag)
         "::setlevel agility 99", -- troll_climbingrocks needs 15 to attempt and rolls stat_random(agility,...) to cross
         -- without a fall (quest_troll.rs2 @rockslide_obstacle); this is armour for a real prerequisite traversal
@@ -101,7 +101,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp335_eadgar_quest",
+            varp = "varp_eadgar_quest",
             constants = {
                 not_started = 0,
                 started = 10,
@@ -1098,9 +1098,9 @@ return {
 
         -- Walk, do not run, through the crate room: the hops are timed at a
         -- walk (b58 probe 5: the run had run out and the player walked one
-        -- tile a tick into troll_sguard3). varp173_option_run is the run
+        -- tile a tick into troll_sguard3). varp_option_run is the run
         -- orb's own toggle (interface_orbs/scripts/orbs.rs2:82-87).
-        local run_r, run_v = t.var.varp("varp173_option_run")
+        local run_r, run_v = t.var.varp("varp_option_run")
         if run_r == "ok" and run_v == 1 then
             local wr, wid = t.ui.widget("orbs:runbutton")
             if wr == "ok" then
@@ -1108,9 +1108,9 @@ return {
             end
             t.ticks(2)
         end
-        local run_r2, run_v2 = t.var.varp("varp173_option_run")
+        local run_r2, run_v2 = t.var.varp("varp_option_run")
         t.check("crateRoom.walking", run_r2 == "ok" and run_v2 == 0,
-            "varp173_option_run " .. tostring(run_r) .. " " .. tostring(run_v) .. " -> " .. tostring(run_r2) .. " " .. tostring(run_v2)
+            "varp_option_run " .. tostring(run_r) .. " " .. tostring(run_v) .. " -> " .. tostring(run_r2) .. " " .. tostring(run_v2)
                 .. " (want 0: the run orb off, so the hops below move one tile a tick)")
 
         local goutweed_got = false
@@ -1205,7 +1205,7 @@ return {
         -- ---------------------------------------------------------------
         local _, herblore_snap = t.skill.snapshot() -- read only; reward.herblore_xp below is the assertion
 
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
         teleport_down("teleportCamelotToSanfew")
         t.exec("goto-sanfew-2", t.player.goto_tile, 2890, 3428, 0)
         sanfew_in("turnin", "returnUpToSanfew")
@@ -1224,7 +1224,7 @@ return {
 
         t.quest.expect_complete()
         t.exec("reward.herblore_xp", t.skill.expect_gain, "herblore", 11000, herblore_snap)
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         t.check("reward.questpoint", type(qp_before) == "number" and type(qp_after) == "number" and qp_after - qp_before == 1,
             "quest points " .. tostring(qp_before_result) .. " " .. tostring(qp_before) .. " -> " .. tostring(qp_after_result) .. " "
                 .. tostring(qp_after) .. " (the scroll shows 1 Quest Point)")

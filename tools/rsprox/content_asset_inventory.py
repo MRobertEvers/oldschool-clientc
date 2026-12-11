@@ -7,7 +7,7 @@ Written after Romeo & Juliet (2026-10-24). The quest was ported from LostCity's
 carried OSRS's 2007 rewrite in plain sight: jingles `cadava_potion_romeo_juliet`
 and `romeo_falls_in_love_romeo_juliet`, seqs `human_drink_from_vial_cadava` and
 `human_apothecary_create_potion`, the crypt's `romeo_juliet_*` locs, the sleeping
-congregation npcs, `varb1838_romjul_juliet_visible` (Juliet's multinpc switch)
+congregation npcs, `varbit_romjul_juliet_visible` (Juliet's multinpc switch)
 and `fai_varrock_cadavabush_tailored` (a per-player bush on `varb6530`). Nothing
 referenced any of them; each one was a scene, a mechanic or a state the port did
 not have.

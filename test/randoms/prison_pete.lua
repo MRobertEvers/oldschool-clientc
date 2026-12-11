@@ -115,7 +115,7 @@ return {
         })
         t.check("present.line", t.msg.expect("Your reward is:") == "ok", "the present line [3657]")
         t.exec("present.thanks", t.chat.play, { "player:Thanks! See you around!" })
-        t.check("macro_last", select(2, t.var.server("varb10056_macro_last")) == 6, "macro_last = 6")
+        t.check("macro_last", select(2, t.var.server("varbit_macro_last")) == 6, "macro_last = 6")
         t.finish(0)
     end,
 }

@@ -581,7 +581,7 @@ giantspider1        3200  3238 0
 
 <!-- ============================================================ -->
 <h2 id="vars"><span class="num">13</span>Varp and varbit editor (R12)</h2>
-<p>Vars have two homes. The cache half (<code>configs/all.varp</code>, <code>all.varbit</code>) carries what the client decodes: a varp's <code>clientcode</code>, a varbit's <code>basevar</code>, <code>startbit</code>, <code>endbit</code>. The server half (<code>.varp</code> overlays under <code>server/scripts/</code>, <code>fields/varp.ini</code>) carries <code>transmit</code>, <code>scope</code>, <code>protect</code>. Names carry kind and id: <code>varp29_cookquest</code>, <code>varb346_golem_a</code>, enforced by lint and by <code>tools/var_prefix_names.py</code>.</p>
+<p>Vars have two homes. The cache half (<code>configs/all.varp</code>, <code>all.varbit</code>) carries what the client decodes: a varp's <code>clientcode</code>, a varbit's <code>basevar</code>, <code>startbit</code>, <code>endbit</code>. The server half (<code>.varp</code> overlays under <code>server/scripts/</code>, <code>fields/varp.ini</code>) carries <code>transmit</code>, <code>scope</code>, <code>protect</code>. Names carry kind and id: <code>varp_cookquest</code>, <code>varbit_golem_a</code>, enforced by lint and by <code>tools/var_prefix_names.py</code>.</p>
 
 <h3>The panel</h3>
 <ul>
@@ -591,7 +591,7 @@ giantspider1        3200  3238 0
   <li><strong>New varbit:</strong> pick a basevar, then a free bit range from the bit map; the editor refuses an overlap. Written to <code>configs/all.varbit</code> with its compack line, which <code>cachepack pack</code> encodes into the client cache; a server-only varbit is also fine (the server has its own carrier table).</li>
   <li><strong>Constants:</strong> a var's named values are <code>^constants</code> in <code>.constant</code> files; the editor shows and edits the ones whose comment or name references the var, and the builders offer them in comparisons.</li>
   <li><strong>Preview value:</strong> set the session's <code>STATE_VAR_PREVIEW</code> for a var, which drives multiloc and multinpc resolution in every view.</li>
-  <li><strong>Live value:</strong> when attached, read the followed player's value and set it, through <code>::getvar</code>/<code>::setvar</code> debugprocs (<code>::setvar varp101_qp 43</code> is the existing form).</li>
+  <li><strong>Live value:</strong> when attached, read the followed player's value and set it, through <code>::getvar</code>/<code>::setvar</code> debugprocs (<code>::setvar varp_qp 43</code> is the existing form).</li>
 </ul>
 
 <!-- ============================================================ -->

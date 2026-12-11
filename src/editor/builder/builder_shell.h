@@ -167,7 +167,7 @@ struct Builder_PreviewVar
     int value;
 };
 
-/** The id a tree-spelled var name carries ("varb346_golem_a" -> 346,
+/** The id a tree-spelled var name carries ("varbit_golem_a" -> 346,
  *  kind VARBIT), or 0 when the name is not prefixed. */
 int
 Builder_VarNameId(

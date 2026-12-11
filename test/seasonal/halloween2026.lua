@@ -19,33 +19,33 @@
 -- Pages the recording reaches are played verbatim (chat.play); the scare and
 -- candy lines are rolled, so those pages are read and continued, not named.
 
-local MAIN = "varb16579_hw26_main"
+local MAIN = "varbit_hw26_main"
 
 local JACKS = {
-    { 1, 2950, 3219, "varb16583_hw26_jackolantern_smashed_1" },
-    { 8, 2954, 3206, "varb16614_hw26_jackolantern_smashed_8" },
-    { 5, 2946, 3210, "varb16611_hw26_jackolantern_smashed_5" },
-    { 6, 2962, 3215, "varb16612_hw26_jackolantern_smashed_6" },
-    { 3, 2966, 3203, "varb16585_hw26_jackolantern_smashed_3" },
-    { 7, 2964, 3208, "varb16613_hw26_jackolantern_smashed_7" },
-    { 4, 2951, 3201, "varb16610_hw26_jackolantern_smashed_4" },
-    { 2, 2971, 3216, "varb16584_hw26_jackolantern_smashed_2" },
+    { 1, 2950, 3219, "varbit_hw26_jackolantern_smashed_1" },
+    { 8, 2954, 3206, "varbit_hw26_jackolantern_smashed_8" },
+    { 5, 2946, 3210, "varbit_hw26_jackolantern_smashed_5" },
+    { 6, 2962, 3215, "varbit_hw26_jackolantern_smashed_6" },
+    { 3, 2966, 3203, "varbit_hw26_jackolantern_smashed_3" },
+    { 7, 2964, 3208, "varbit_hw26_jackolantern_smashed_7" },
+    { 4, 2951, 3201, "varbit_hw26_jackolantern_smashed_4" },
+    { 2, 2971, 3216, "varbit_hw26_jackolantern_smashed_2" },
 }
 
 local CHILDREN = {
-    { 3, "varb16625_hw26_child_tricked_3" },
-    { 1, "varb16615_hw26_child_tricked_1" },
-    { 5, "varb16627_hw26_child_tricked_5" },
-    { 4, "varb16626_hw26_child_tricked_4" },
-    { 2, "varb16618_hw26_child_tricked_2" },
+    { 3, "varbit_hw26_child_tricked_3" },
+    { 1, "varbit_hw26_child_tricked_1" },
+    { 5, "varbit_hw26_child_tricked_5" },
+    { 4, "varbit_hw26_child_tricked_4" },
+    { 2, "varbit_hw26_child_tricked_2" },
 }
 
 local ADULTS = {
-    { 3, "varb16637_hw26_adult_tricked_3" },
-    { 1, "varb16628_hw26_adult_tricked_1" },
-    { 4, "varb16638_hw26_adult_tricked_4" },
-    { 2, "varb16636_hw26_adult_tricked_2" },
-    { 5, "varb16645_hw26_adult_tricked_5" },
+    { 3, "varbit_hw26_adult_tricked_3" },
+    { 1, "varbit_hw26_adult_tricked_1" },
+    { 4, "varbit_hw26_adult_tricked_4" },
+    { 2, "varbit_hw26_adult_tricked_2" },
+    { 5, "varbit_hw26_adult_tricked_5" },
 }
 
 local function stage(t, name, value, ticks)
@@ -129,7 +129,7 @@ return {
             "player:This feels a little mean-spirited, but I'll give it a go.",
         })
         stage(t, "pumpkins.stage", 15)
-        t.check("pumpkins.emote_trick", t.var.await("varb15322_emote_trick", 1, 5))
+        t.check("pumpkins.emote_trick", t.var.await("varbit_emote_trick", 1, 5))
         t.ticklog.mark("leg.spook")
 
         -- The costume: the recorder's slime ghost set (five Halloween items).

@@ -103,7 +103,7 @@ local function into_morytania(t, p, advice)
             "npc:wolf form is incredibly powerful",
             "player:Okay, I will keep it equipped",
         })
-        t.exec(p .. ".drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec(p .. ".drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
     end
 end
 
@@ -236,7 +236,7 @@ local function mine_and_leave(t, name)
         t.player.use_on("castle_drakan_daeyalt_ore", cart)
         t.ticks(2)
         if load % 5 == 0 then
-            local _, loaded = t.var.varbit("varb2588_myq3_sang_punish_mining_cart")
+            local _, loaded = t.var.varbit("varbit_myq3_sang_punish_mining_cart")
             t.check(name .. ".loaded" .. load, loaded == load, "cart holds " .. tostring(loaded) .. " of 15 loads after " .. load .. " ore")
         end
     end
@@ -345,7 +345,7 @@ return {
         "::setlevel prayer 43", -- margin: Protect from Melee for Vanstrom (Quest Helper: "Tank Vanstrom for 5 hits or use Protect from Melee"); no quest script reads prayer or combat level (grep doh_*.rs2: only stat_base agility/mining/crafting/strength)
     },
     bind = {
-        varp = "varb2573_myq3_main_quest",
+        varp = "varbit_myq3_main_quest",
         constants = {
             not_started = 0,
             started = 10,
@@ -428,7 +428,7 @@ return {
                 -- pushBoat: the mended boat goes down the chute (doh_burgh.rs2:179)
                 t.exec("pushBoat", t.player.click_loc, "sang_boat_broken_multiloc", 1)
                 t.ticks(6)
-                t.exec("pushBoat.visible", t.var.await_server, "varb2587_myq3_sea_boat_visible", 1, 6)
+                t.exec("pushBoat.visible", t.var.await_server, "varbit_myq3_sea_boat_visible", 1, 6)
 
                 -- boardBoat: the boat afloat (doh_burgh.rs2:230)
                 t.exec("boardBoat", t.player.click_loc, "sang_boat_water_multiloc", 1)
@@ -479,7 +479,7 @@ return {
                 t.expect("quest.stage.ral_directions", t.quest.expect_stage("ral_directions"))
 
                 local _, stage = t.quest.stage()
-                t.note("leg.1.end: tile " .. at(t) .. " stage varb2573_myq3_main_quest=" .. tostring(stage) .. " (ral_directions); next: Old Man Ral, southwest of the city")
+                t.note("leg.1.end: tile " .. at(t) .. " stage varbit_myq3_main_quest=" .. tostring(stage) .. " (ral_directions); next: Old Man Ral, southwest of the city")
                 -- LEG 1 END
             end,
         },
@@ -616,7 +616,7 @@ return {
                 t.check("course.ladder32d.at", tile(t).level == 1, "tile " .. at(t) .. " messages: " .. said(t, 2))
                 t.exec("travelToFixLadder", t.player.click_loc, "myq3_agil_33_ladder_floor_multi", 1)
                 t.ticks(4)
-                t.exec("travelToFixLadder.fixed", t.var.await_server, "varb2598_myq3_agil_laddertop_wall", 2, 6)
+                t.exec("travelToFixLadder.fixed", t.var.await_server, "varbit_myq3_agil_laddertop_wall", 2, 6)
                 t.exec("course.ladder33d", t.player.click_loc, "myq3_agil_33_ladder_floor_multi", 1)
                 t.ticks(4)
                 t.check("course.ladder33d.at", tile(t).level == 0, "tile " .. at(t) .. " messages: " .. said(t, 2))
@@ -644,7 +644,7 @@ return {
                 t.check("course.wallpush.at", tile(t).z <= 3252, "tile " .. at(t) .. " (want the secret room) messages: " .. said(t, 2))
                 t.exec("pressDecoratedWall", t.player.click_loc, "sang_myreque_hideout_symbol_multi", 1)
                 t.ticks(4)
-                t.exec("pressDecoratedWall.click", t.var.await_server, "varb2590_myq3_hideout_trapdoor", 1, 6)
+                t.exec("pressDecoratedWall.click", t.var.await_server, "varbit_myq3_hideout_trapdoor", 1, 6)
                 t.exec("enterRug", t.player.click_loc, "sang_myreque_hideout_rug_trapdoor_unhidden", 1)
                 t.ticks(4)
                 t.expect("quest.stage.at_hideout", t.quest.expect_stage(80))
@@ -658,7 +658,7 @@ return {
                 t.exec("talkToVertida-dialog", t.chat.drain, { max_pages = 8 })
                 t.ticks(3)
                 t.expect("quest.stage.vertida_met", t.quest.expect_stage(90))
-                t.note("leg.2.end: tile " .. at(t) .. ", stage varb2573_myq3_main_quest=90, backpack hammer, knife, Vertida's message for Veliaf")
+                t.note("leg.2.end: tile " .. at(t) .. ", stage varbit_myq3_main_quest=90, backpack hammer, knife, Vertida's message for Veliaf")
                 -- LEG 2 END
             end,
         },
@@ -686,7 +686,7 @@ return {
                     "npc:Drezel sent word",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.veliaf_warned", t.var.expect("varb2573_myq3_main_quest", 110))
+                t.expect("quest.stage.veliaf_warned", t.var.expect("varbit_myq3_main_quest", 110))
                 inn_out(t, "leaveVeliaf")
 
                 -- goDownToDrezel: the trapdoor east of Paterdomus, out by the village gate and overland
@@ -709,7 +709,7 @@ return {
                     "player:I'll take a look.",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.bush_wait", t.var.expect("varb2573_myq3_main_quest", 120))
+                t.expect("quest.stage.bush_wait", t.var.expect("varbit_myq3_main_quest", 120))
 
                 -- leaveDrezelToBushes: the cellar's two doors (area_mausoleum/scripts/gates.rs2:7, :25), then the west ladder
                 t.player.walk_to(3433, 9897, 20)
@@ -730,7 +730,7 @@ return {
                 t.note("searchBushes.found: tile " .. at(t) .. " chat " .. tostring(t.chat.kind()) .. " messages: " .. said(t, 3))
                 t.exec("searchBushes-dialog", t.chat.drain, { max_pages = 4 })
                 t.ticks(3)
-                t.expect("quest.stage.bushes_done", t.var.expect("varb2573_myq3_main_quest", 130))
+                t.expect("quest.stage.bushes_done", t.var.expect("varbit_myq3_main_quest", 130))
 
                 -- returnFromBushesToDrezel: the surface trapdoor at 3405,3507
                 t.exec("walk-returnFromBushesToDrezel", t.player.walk_to, 3405, 3505, 30)
@@ -753,7 +753,7 @@ return {
                 t.exec("talkToDrezel.runes", t.player.talk_to, "priestperiltrappedmonk2", 1)
                 t.exec("talkToDrezel.runes-dialog", t.chat.drain, { max_pages = 8 })
                 t.ticks(2)
-                t.expect("quest.stage.runes_given", t.var.expect("varb2573_myq3_main_quest", 135))
+                t.expect("quest.stage.runes_given", t.var.expect("varbit_myq3_main_quest", 135))
                 local _, law = t.inv.count("lawrune")
                 t.check("talkToDrezel.runes.held", (law or 0) >= 3, "law " .. tostring(law) .. " fire " .. tostring(select(2, t.inv.count("firerune"))) .. " air " .. tostring(select(2, t.inv.count("airrune"))) .. " (want Drezel's law rune on top of the two staged ones left)")
 
@@ -777,7 +777,7 @@ return {
                     "npc:Go back to your friends",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.roald_told", t.var.expect("varb2573_myq3_main_quest", 170))
+                t.expect("quest.stage.roald_told", t.var.expect("varbit_myq3_main_quest", 170))
                 -- Aeonisig's free teleport back to Paterdomus (doh_urgent.rs2:117, only at stage 170;
                 -- Quest Helper's talkToRoald dialog step "Yes thanks. I'll accept the free teleport.")
                 t.exec("talkToRoald.aeonisig", t.player.talk_to, "myq3_aeonisig_roalds_advisor", 1)
@@ -800,7 +800,7 @@ return {
                     "npc:Then the Myreque in Meiyerditch need to hear it too",
                 })
                 t.ticks(2)
-                t.expect("quest.stage.veliaf_told", t.var.expect("varb2573_myq3_main_quest", 180))
+                t.expect("quest.stage.veliaf_told", t.var.expect("varbit_myq3_main_quest", 180))
                 inn_out(t, "leaveVeliaf2")
 
                 -- goToMines (Quest Helper getToNorthMeiy: boardBoat, then a Vyrewatch in Meiyerditch):
@@ -823,10 +823,10 @@ return {
                 -- returnToMeiyBase: press the decorated wall (doh_meiyerditch.rs2:539)
                 t.exec("returnToMeiyBase", t.player.click_loc, "sang_myreque_hideout_symbol_multi", 1)
                 t.ticks(3)
-                local _, trap = t.var.varbit("varb2590_myq3_hideout_trapdoor")
-                t.check("returnToMeiyBase.pressed", (trap or 0) >= 1, "varb2590_myq3_hideout_trapdoor " .. tostring(trap) .. " tile " .. at(t) .. " messages: " .. said(t, 2))
+                local _, trap = t.var.varbit("varbit_myq3_hideout_trapdoor")
+                t.check("returnToMeiyBase.pressed", (trap or 0) >= 1, "varbit_myq3_hideout_trapdoor " .. tostring(trap) .. " tile " .. at(t) .. " messages: " .. said(t, 2))
                 local _, q = t.quest.stage()
-                t.check("leg.3.end", q == 180, "tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(q) .. ", backpack hammer, knife, bronze_pickaxe")
+                t.check("leg.3.end", q == 180, "tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(q) .. ", backpack hammer, knife, bronze_pickaxe")
                 -- LEG 3 END
             end,
         },
@@ -942,7 +942,7 @@ return {
                 t.ticks(5)
                 t.expect("drawWestWall.sketch", t.inv.expect_has("myq3_castle_sketch_2", 1))
                 t.expect("quest.stage.sketch_south_start", t.quest.expect_stage(220))
-                t.note("leg.4.end: tile " .. at(t) .. ", stage varb2573_myq3_main_quest=220 (sketch_south_start); next: the south sickle logo (3572,3331), Vanstrom")
+                t.note("leg.4.end: tile " .. at(t) .. ", stage varbit_myq3_main_quest=220 (sketch_south_start); next: the south sickle logo (3572,3331), Vanstrom")
                 -- LEG 4 END
             end,
         },
@@ -965,9 +965,9 @@ return {
                     local wr, w = t.ui.widget("prayerbook:prayer15")
                     t.ui.invoke(w, 1)
                     t.ticks(2)
-                    local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
+                    local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
                     local _, pr = t.skill.read("prayer")
-                    t.check("tankVanstrom.protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varb4118_prayer_protectfrommelee " .. tostring(on) .. "; prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
+                    t.check("tankVanstrom.protectMelee", tab_result == "ok" and wr == "ok" and on == 1, "varbit_prayer_protectfrommelee " .. tostring(on) .. "; prayer " .. tostring(type(pr) == "table" and (tostring(pr.level) .. "/" .. tostring(pr.base_level)) or pr))
                 end
                 -- drawSouthWall: charcoal on papyrus on the south logo brings Vanstrom down (doh_castle.rs2:138)
                 t.exec("drawSouthWall", t.player.use_item_on_item, "charcoal", "papyrus")
@@ -994,8 +994,8 @@ return {
                     local _, w = t.ui.widget("prayerbook:prayer15")
                     t.ui.invoke(w, 1)
                     t.ticks(2)
-                    local _, on = t.var.varbit("varb4118_prayer_protectfrommelee")
-                    t.note("tankVanstrom.prayerOff: varb4118_prayer_protectfrommelee " .. tostring(on))
+                    local _, on = t.var.varbit("varbit_prayer_protectfrommelee")
+                    t.note("tankVanstrom.prayerOff: varbit_prayer_protectfrommelee " .. tostring(on))
                 end
                 -- talkToSarius (doh_castle.rs2:223)
                 t.exec("talkToSarius", t.player.talk_to, "myq3_sarius_guile", 1)
@@ -1047,7 +1047,7 @@ return {
                 t.ticks(5)
                 landed(t, "leaveMeiyerBase.down", "3626,9619,0")
                 hideout_up(t, "leaveMeiyerBase")
-                t.note("leg.5.end: tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (safalaan_briefed); next: the portrait")
+                t.note("leg.5.end: tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (safalaan_briefed); next: the portrait")
                 -- LEG 5 END
             end,
         },
@@ -1071,7 +1071,7 @@ return {
                 local portrait = t.player.by_symbol("loc", "myq3_statue_painting_multi")
                 t.exec("useKnifeOnPortrait", t.player.use_on, "knife", portrait)
                 t.ticks(5)
-                t.exec("useKnifeOnPortrait.slashed", t.var.await_server, "varb2595_myq3_statue_key_painting_state", 1, 8)
+                t.exec("useKnifeOnPortrait.slashed", t.var.await_server, "varbit_myq3_statue_key_painting_state", 1, 8)
                 t.exec("useKnifeOnPortrait.said", t.msg.expect, "You slash the portrait open with your knife.")
                 t.exec("useKnifeOnPortrait.key", t.player.click_loc, "myq3_statue_painting_multi", 1)
                 t.ticks(3)
@@ -1123,7 +1123,7 @@ return {
                 local tapestry = t.player.by_symbol("loc", "myq3_lab_tapestry_multi")
                 t.exec("useKnifeOnTapestry", t.player.use_on, "knife", tapestry)
                 t.ticks(5)
-                t.exec("useKnifeOnTapestry.slashed", t.var.await_server, "varb2594_myq3_tapestry_state", 1, 8)
+                t.exec("useKnifeOnTapestry.slashed", t.var.await_server, "varbit_myq3_tapestry_state", 1, 8)
                 -- through the slashed tapestry (doh_lab.rs2:128, a hop to the far side)
                 t.exec("useKnifeOnTapestry.through", t.player.click_loc, "myq3_lab_tapestry_multi", 1)
                 t.ticks(4)
@@ -1215,7 +1215,7 @@ return {
                 t.exec("xp.thieving", t.skill.expect_gain, "thieving", 6000, snap)
                 t.exec("xp.construction", t.skill.expect_gain, "construction", 2000, snap)
                 t.quest.expect_complete()
-                t.note("leg.6.finish: tile " .. at(t) .. ", stage varb2573_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (complete)")
+                t.note("leg.6.finish: tile " .. at(t) .. ", stage varbit_myq3_main_quest=" .. tostring(select(2, t.quest.stage())) .. " (complete)")
                 -- LEG 6 END
             end,
         },

@@ -60,7 +60,7 @@ return {
         -- the wire audit against RSProx 4373 reads this (build/quest_gate/<run>/ticklog.tsv)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp178_vampire",
+            varp = "varp_vampire",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -349,7 +349,7 @@ return {
             snapshot_detail = "attack reading unavailable: " .. tostring(attack_before)
         end
         t.check("attack.snapshot", snapshot_result == "ok" and type(attack_before) == "table", snapshot_detail)
-        t.exec("vampire.complete_var", t.var.await_server, "varp178_vampire", 3, 15)
+        t.exec("vampire.complete_var", t.var.await_server, "varp_vampire", 3, 15)
         local gone_result = t.npc.nearest("count_draynor", 10)
         t.check("killDraynor.dead", gone_result ~= "ok",
             "count_draynor within 10 tiles after the completion: " .. tostring(gone_result) .. " (want none)")

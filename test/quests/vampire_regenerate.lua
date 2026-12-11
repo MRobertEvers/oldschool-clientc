@@ -24,8 +24,8 @@ return {
 
     run = function(t)
         t.ticklog.start()
-        local setvar_result = t.cheat("::setvar varp178_vampire 2")
-        t.check("setup.stage", setvar_result == "ok", "::setvar varp178_vampire 2 -> " .. tostring(setvar_result))
+        local setvar_result = t.cheat("::setvar varp_vampire 2")
+        t.check("setup.stage", setvar_result == "ok", "::setvar varp_vampire 2 -> " .. tostring(setvar_result))
 
         -- Into the manor and down the crypt stairs (vampire.lua's route).
         t.exec("goto-manor", t.player.goto_tile, 3108, 3351, 0)
@@ -65,7 +65,7 @@ return {
         local alive_result = t.npc.nearest("count_draynor", 10)
         t.check("regenerate.alive", alive_result == "ok",
             "count_draynor within 10 tiles three ticks after the regenerate: " .. tostring(alive_result))
-        local stage_result = t.var.await_server("varp178_vampire", 2, 1)
+        local stage_result = t.var.await_server("varp_vampire", 2, 1)
         t.check("regenerate.stage", stage_result == "ok", "stage still 2: " .. tostring(stage_result))
 
         -- Out by the stairs, as the recorder did ([509..511]); the copy and the

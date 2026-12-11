@@ -25,7 +25,7 @@ Tools: `tools/rsprox/rsprox_cutscene.py` (drafts each scene), `tools/rsprox/rspr
 (every page with its mood), `tools/rsprox/rsprox_interact.py --list` (every client op), a
 per-tick viewer over the default, `--raw` and `--bas` transcripts.
 
-## The stage ladder (`%varb6071_corscurs_progress`) and the crew bits
+## The stage ladder (`%varbit_corscurs_progress`) and the crew bits
 
 | value | tick | written by |
 |---|---|---|
@@ -89,7 +89,7 @@ player far outside the map (Gnocci's 13772,13144; Colin's 10904,13521; the teles
 12608,14656; the hut's 10522,15641) while the default transcript prints the template tile.
 Tock's walk to Rimmington is not a copy: the player stands unseen on the real Rimmington shore
 (2918,3231) while the camera pans along it. Ours: `~cc_copy_enter(copy, dx, dz, level)` (one
-fresh copy per scene, `%varp9414_cc_copy` says which, for the logout backstop).
+fresh copy per scene, `%varp_torirs_cc_copy` says which, for the logout backstop).
 
 The frame, the same in all five:
 
@@ -189,7 +189,7 @@ mood was checked against the 226 recorded pages: all match.
 Fixed on the way, outside the quest:
 - `general_use/scripts/spade.rs2`: every dig now sounds `digspade` (recorded 3 of 3).
 - `skill_combat/scripts/npc_combat_magic.rs2`: a player's first block against a caster went
-  out as seq 0 (`%varp6959_com_defendanim` filled only by the hit roll after it); recorded
+  out as seq 0 (`%varp_torirs_com_defendanim` filled only by the hit roll after it); recorded
   `human_sword_def` on the first cast.
 - `ladders_stairs/configs/maplink_landings.dbrow`: the cove's hut stairs, Ithoi's ramp and the
   vine ladder's other three sides.

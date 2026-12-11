@@ -226,8 +226,12 @@ struct ToriRSMapEdAcctQuest
 {
     char dbrow[64];
     char display[64];
-    /** 0 none (a proc arm), 1 varp, 2 varbit. */
+    /** 0 none (a proc arm), 1 varp, 2 varbit: the kind its name spells. */
     int var_kind;
+    /** The var's full name as the arm spells it (`varp_cookquest`). */
+    char var[96];
+    /** Its id, from the catalog; -1 until the catalog has answered. A name
+     *  carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). */
     int var_id;
     /** The constant's name and value its arm writes; value -1 unresolved. */
     char constant[64];

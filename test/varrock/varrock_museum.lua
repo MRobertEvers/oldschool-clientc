@@ -128,7 +128,7 @@ return {
         "::complete quest_merlinscrystal", "::complete quest_demonslayer", "::complete quest_grandtree",
         "::complete quest_makinghistory", "::complete quest_priestinperil", "::complete quest_inaidofthemyreque",
         "::complete quest_hazeelcult", "::complete quest_runemysteries",
-        "::setvar varb3637_vm_kudos 28",
+        "::setvar varbit_vm_kudos 28",
         "::setlevel agility 42",
         "::clearinv",
     },
@@ -153,15 +153,15 @@ return {
         for _, p in ipairs(MINAS_PAGES) do pages[#pages + 1] = p end
         t.exec("minas.dialog", t.chat.play, pages)
         t.ticks(2)
-        local _, kudos = t.var.server("varb3637_vm_kudos")
+        local _, kudos = t.var.server("varbit_vm_kudos")
         t.check("minas.kudos", kudos == 83, "vm_kudos = " .. tostring(kudos))
-        for _, v in ipairs({ "varb3650_vm_staff_of_armadyl", "varb3656_vm_soa", "varb3652_vm_observatory",
-            "varb3655_vm_excalibur", "varb3653_vm_silverlight", "varb3658_vm_glider", "varb3654_vm_lathas",
-            "varb3659_vm_ardy", "varb3661_vm_runes" }) do
+        for _, v in ipairs({ "varbit_vm_staff_of_armadyl", "varbit_vm_soa", "varbit_vm_observatory",
+            "varbit_vm_excalibur", "varbit_vm_silverlight", "varbit_vm_glider", "varbit_vm_lathas",
+            "varbit_vm_ardy", "varbit_vm_runes" }) do
             local _, val = t.var.server(v)
             t.check("minas." .. v, val == 1, v .. " = " .. tostring(val))
         end
-        local _, salve = t.var.server("varb3651_vm_salveknights")
+        local _, salve = t.var.server("varbit_vm_salveknights")
         t.check("minas.salve", salve == 2, "vm_salveknights = " .. tostring(salve))
         for _, lamp in ipairs({ "vm_reward_arrav", "vm_reward_merlin", "vm_reward_history" }) do
             t.exec("minas." .. lamp, t.inv.await, lamp, 1, 3)

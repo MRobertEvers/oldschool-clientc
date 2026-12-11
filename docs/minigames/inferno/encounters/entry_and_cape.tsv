@@ -8,7 +8,7 @@ entry.city_gate_item	item shown to the TzHaar-Ket guard to enter Mor Ul Rek	tzha
 entry.city_gate_consumes	fire capes lost by showing it to the guard	0	count	[jagex]	A	sources/newsposts/wiki_Update_The_Inferno.wikitext:23	-	exact
 entry.entrance_op_varbit_value	value of varb5646 at which the Cave entrance offers Jump-in	2	count	[cache]	A	sources/cache_locs.txt:1602-1605; sources/cache_locs.txt:486-491	-	exact
 entry.entrance_noop_values	values of varb5646 at which the Cave entrance has no op	0,1	count	[cache]	A	sources/cache_locs.txt:1602-1605	-	exact
-entry.sacrifice_varbit_bits	bit width of varb5646_inferno_sacrificed_firecape	2	count	[cache]	A	sources/cache_vars.txt:37-42	-	exact
+entry.sacrifice_varbit_bits	bit width of varbit_inferno_sacrificed_firecape	2	count	[cache]	A	sources/cache_vars.txt:37-42	-	exact
 entry.entrance_loc_name	name of the Cave entrance loc, both multiloc states	The Inferno	text	[cache]	A	sources/cache_locs.txt:476; sources/cache_locs.txt:486	-	exact
 entry.entrance_op1_label	op 1 label of the entrance once it is clickable	Jump-in	text	[cache]	A	sources/cache_locs.txt:491	-	exact
 entry.entrance_loc_width	entrance loc footprint width	6	tiles	[cache]	A	sources/cache_locs.txt:1597	-	exact

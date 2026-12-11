@@ -961,7 +961,7 @@ absorb_player_damage(struct ToriRSServer* srv, struct ToriRSServerPlayer* player
     if( type == hitsplat_poison() )
         return amount;
 
-    varbit_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb3956_nzone_absorb_potion_effects");
+    varbit_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_nzone_absorb_potion_effects");
     if( varbit_id < 0 )
         return amount;
     pool = ToriRSServer_VarbitGet(player, varbit_id);
@@ -2708,7 +2708,7 @@ ToriRSServer_TileMultiway(
 /*
  * The single-way state, by name.
  *
- * Content owns all of it: `%varp9695_lastcombat` and `%varp6431_aggressive_npc`
+ * Content owns all of it: `%varp_torirs_lastcombat` and `%varp_torirs_aggressive_npc`
  * on the player, `%npc_lastcombat` and `%npc_aggressive_player` on the npc,
  * written by `[proc,npc_set_attack_vars]` and `[proc,npc_retaliate]` and read by
  * `[proc,player_in_combat_check]` (skill_combat/combat.rs2). The engine reads
@@ -2720,7 +2720,7 @@ ToriRSServer_TileMultiway(
 static int
 singles_varp_lastcombat(void)
 {
-    int id = ToriRSServer_WorldVarp("varp9695_lastcombat");
+    int id = ToriRSServer_WorldVarp("varp_torirs_lastcombat");
 
     assert(id >= 0);
     return id;
@@ -2729,7 +2729,7 @@ singles_varp_lastcombat(void)
 static int
 singles_varp_aggressive_npc(void)
 {
-    int id = ToriRSServer_WorldVarp("varp6431_aggressive_npc");
+    int id = ToriRSServer_WorldVarp("varp_torirs_aggressive_npc");
 
     assert(id >= 0);
     return id;

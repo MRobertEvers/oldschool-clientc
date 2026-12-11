@@ -14,7 +14,7 @@
 --
 -- The appearance itself has no reader here; what the makeover wrote is read
 -- back from the character-design panel's varps it keeps in step
--- (varp7806_design_kit_hair & co., player/configs/player_design.varp).
+-- (varp_torirs_design_kit_hair & co., player/configs/player_design.varp).
 --
 --   TORIRS_STDERR_UNBUFFERED=1 ./src/build_<you>_opt/torirsserver --scriptrun \
 --       test/raids/makeover_tour.lua --bots 1 --name mk --ticks 20000 \
@@ -135,7 +135,7 @@ return {
             if r ~= "ok" then
                 return false
             end
-            local have = H.server("varb4130_makeover_interface_type")
+            local have = H.server("varbit_makeover_interface_type")
             return t.check(tag .. ".tab", have == tab, "tab " .. tostring(have) .. " want " .. tab)
         end
         function H.tab(tag, tab, want)
@@ -147,13 +147,13 @@ return {
             end
             t.exec(tag, H.press, "makeover:burger_menu_frame", 10 + 2 * tab)
             t.ticks(2)
-            local have = H.server("varb4130_makeover_interface_type")
+            local have = H.server("varbit_makeover_interface_type")
             t.check(tag .. ".tab", have == want and H.modal(), "tab " .. tostring(have) .. " want " .. want
                 .. "; " .. H.last_messages(1))
         end
         -- A row other than the one worn (the card the server highlighted).
         function H.other_row(want)
-            local worn = H.server("varp3788_makeover_hair")
+            local worn = H.server("varp_makeover_hair")
             if worn == want * 5 then
                 return want + 1
             end
@@ -179,8 +179,8 @@ return {
             H.tab("hair.to_hair", 0, 0)
             H.card("hair", H.other_row(3))
             H.colour("hair", 5)
-            t.check("hair.selected", H.server("varp3789_makeover_colour") == 5,
-                "colour varp " .. H.server("varp3789_makeover_colour"))
+            t.check("hair.selected", H.server("varp_makeover_colour") == 5,
+                "colour varp " .. H.server("varp_makeover_colour"))
             H.confirm("hair")
         end
         local hair_after = H.look("hair")
@@ -244,7 +244,7 @@ return {
             return "not_found", table.concat(seen, " | ")
         end
         function H.building()
-            return H.server("varb2176_poh_building_mode") == 1
+            return H.server("varbit_poh_building_mode") == 1
         end
         function H.set_building(tag, on)
             if H.building() == on then
@@ -338,11 +338,11 @@ return {
             local kit_before = H.look("feet")
             t.exec("shoebox.click", t.player.click_loc, "poh_wardrobe_1", 1, { at = box })
             if H.opened("shoebox", 6) then
-                local sel = H.server("varp3788_makeover_hair")
+                local sel = H.server("varp_makeover_hair")
                 H.card("shoebox", 1)
-                t.check("shoebox.style_refused", H.server("varp3788_makeover_hair") == sel
+                t.check("shoebox.style_refused", H.server("varp_makeover_hair") == sel
                     and H.last_messages(1):find("can't change that style", 1, true) ~= nil,
-                    "selection " .. sel .. " -> " .. H.server("varp3788_makeover_hair") .. "; " .. H.last_messages(1))
+                    "selection " .. sel .. " -> " .. H.server("varp_makeover_hair") .. "; " .. H.last_messages(1))
                 -- A Shoe box offers no wristwear tab.
                 H.tab("shoebox.to_hands", 7, 6)
                 t.check("shoebox.hands_refused", H.last_messages(1):find("can't change that here", 1, true) ~= nil,

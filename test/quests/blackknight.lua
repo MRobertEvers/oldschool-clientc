@@ -59,13 +59,13 @@ return {
         -- dies to three of them).
         "::setlevel hitpoints 45",
         "::setlevel defence 30",
-        "::setvar varp101_qp 12",           -- prerequisite quest points, not blackknight's own reward
+        "::setvar varp_qp 12",           -- prerequisite quest points, not blackknight's own reward
     },
 
     run = function(t)
         t.ticklog.start()
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp130_spy",
+            varp = "varp_spy",
             constants = {
                 not_started = 0,
                 started = 1,

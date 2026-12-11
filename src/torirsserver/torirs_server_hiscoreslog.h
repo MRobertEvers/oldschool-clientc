@@ -34,7 +34,7 @@ struct ToriRSServerPlayer;
 #define TORIRSSERVER_HISCORESLOG_LABEL_MAX 80
 /* A minute: how stale the hiscores may be while someone is training. */
 #define TORIRSSERVER_HISCORESLOG_FLUSH_TICKS 100
-/* configs/all.varp varp101_qp. */
+/* configs/all.varp varp_qp. */
 #define TORIRSSERVER_HISCORESLOG_VARP_QP 101
 
 enum ToriRSServerHiscoresLogKind

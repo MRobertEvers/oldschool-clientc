@@ -49,6 +49,17 @@ struct RevConfigProfile
      *  memory.lowmem is 1: RevConfigProfile_RequireLowmem says so.
      *  @see struct RevConfigLowmemItem */
     struct RevConfigLowmemItem lowmem;
+
+    /** `[pack] revconfig = <name>` of the client revconfig entry
+     *  (`client_revconfig_<rev>.ini`): the file name of the pack revconfig whose
+     *  client cache this profile expects, e.g. `pack_revconfig_osrs243.ini` --
+     *  a name, never a path, since a shipped client has no content tree. The
+     *  same name the server revconfig's `[server] pack_revconfig` resolves to.
+     *  "" when the entry names none (a revision with no pack revconfig: the dat1
+     *  caches). Today the client states it in the log and holds it for the
+     *  stamp agreement (docs/PACK_REVCONFIG.md, "Agreement between client and
+     *  server"); nothing else reads it. */
+    char pack_revconfig[128];
 };
 
 /** Seed the defaults: no feature stated, and the camera
@@ -75,6 +86,11 @@ RevConfigProfile_AddItems(
  * Parse the three RevConfig sources a boot manifest can name, in load order.
  * Any of them may be NULL or "". `inline_ini` is read under the `revconfig`
  * section prefix, i.e. it is the boot manifest itself.
+ *
+ * `[pack]` is read from `cache_ini` alone, the client revconfig entry: its one
+ * key `revconfig` fills profile->pack_revconfig. Any other key in `[pack]`, or
+ * a value that is empty or holds a directory separator, is a configuration
+ * fault: it is named, and the client aborts, in every build.
  */
 void
 RevConfigProfile_LoadSources(

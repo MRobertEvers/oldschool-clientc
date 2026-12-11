@@ -73,7 +73,7 @@ point_tolerance(
 }
 
 /* The layout points a person presses: the title's Existing User and Login
- * buttons (osrs239_ui.ini btn_existing_user 389,271 147x41; btn_login
+ * buttons (client_revconfig_osrs239_ui.ini btn_existing_user 389,271 147x41; btn_login
  * 229,301), the corners, and a point near the far edge. */
 static int const k_layout_points[][2] = {
     { 462, 291 }, { 302, 321 }, { 0, 0 }, { 1, 1 }, { 380, 250 }, { 700, 480 },

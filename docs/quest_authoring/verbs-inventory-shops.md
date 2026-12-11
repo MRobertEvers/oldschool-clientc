@@ -226,7 +226,7 @@ reaction and then assert the content's own varp (Throne of Miscellania's `misc_a
 
 The verb settles on a new game-message line, and some content answers an emote with a dialogue
 and a var write but no game message. Below Ice Mountain's Flex for Checkal opens his dialogue and
-sets `varb12065_bim_checkal` to 40, so `t.player.emote` answers `timeout`. Wrapped in `t.exec`,
+sets `varbit_bim_checkal` to 40, so `t.player.emote` answers `timeout`. Wrapped in `t.exec`,
 that `timeout` is a FAIL row although the step worked. Call the verb directly, read the dialogue
 next (`t.chat.drain` or `t.chat.play`), then grade the var in one `t.check` that carries the verb's
 answer in its detail (`belowicemountain.lua:74-79`:

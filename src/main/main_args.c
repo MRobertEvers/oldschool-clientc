@@ -7,7 +7,7 @@ main_print_usage(char const* program)
 {
     TORIRS_ERR(
         "usage: %s [cache_dir] [interface_id] [--manifest <boot.ini>] "
-        "[--dat1|--dat2] [--revconfig <ui.ini>] [--revconfig-cache <cache.ini>] "
+        "[--dat1|--dat2] [--revconfig <client_revconfig_<rev>_ui.ini>] [--revconfig-cache <client_revconfig_<rev>.ini>] "
         "[--bmp] [--connect host[:port]] [--port N] [--offline] [--user U] "
         "[--pass P] [--rev lc254|lc245_2|lc289|osrs230|osrs239|osrs241|osrs242|osrs243] "
         "[--js5|--no-js5] [--js5-host H] [--js5-port N] "

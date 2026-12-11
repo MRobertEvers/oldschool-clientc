@@ -197,7 +197,7 @@ early on `!def->transmit` -- a varp whose per-quest `configs/*.varp` does not de
 transmit OFF, so every varbit packed into it is written server-side and then seen by nobody and
 saved nowhere. `t.var.server(<varbit>)` is the CLIENT's record of the last server-confirmed varp, so
 it answers `ok / 0` rather than `not_found` and reads exactly like content that did not run: Throne
-of Miscellania's 10,000gp reward read 0 from every channel, and `::setvar varb74_misc_coffers 4242`
+of Miscellania's 10,000gp reward read 0 from every channel, and `::setvar varbit_misc_coffers 4242`
 answered ok and read back 0.
 
 Declare the carrier `protect=no / transmit=yes / scope=perm` in the quest's own `configs/*.varp`
@@ -327,7 +327,7 @@ committed `eadgar.lua` predates the arm and still `::setvar`s it).
 
 An arm writes the stage that the quest's own completion script writes: its `^*_complete`
 constant (QUEST_SERVER_CHEATS.md, `::complete <quest row>`). It writes no later optional stage.
-`::complete quest_priestinperil` sets `%varp302_priestperil = ^priestperil_complete` (60) and
+`::complete quest_priestinperil` sets `%varp_priestperil = ^priestperil_complete` (60) and
 mausoleum bit 20 (`quests/scripts/quest_cheat.rs2:993-1003`). Stage 61,
 `^priestperil_access_holy_barrier`, comes only from Drezel's optional Morytania warning
 (`mausoleum_drezel.rs2:147`). Animal Magnetism has `^anma_pip_gate = 61` (`anma.constant:37`), so
@@ -352,11 +352,11 @@ owner rule (e) forbids writing a prerequisite's varp.
   `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `grep -n '^\[quest_' OSRS-Content/osrs-content/configs/all.dbrow` and fix the
   scaffold's line before the first run.
 - `quest_treegnomevillage` and `quest_undergroundpass` had no arm, and the b44 authors wrote
-  `::setvar varp111_treequest 9` (Monkey Madness) and `::setvar varp161_upass ^upass_complete` plus
-  `::setvar varb9125_upass_lathas_met 1` (Regicide) instead. That is the route the rule above forbids.
+  `::setvar varp_treequest 9` (Monkey Madness) and `::setvar varp_upass ^upass_complete` plus
+  `::setvar varbit_upass_lathas_met 1` (Regicide) instead. That is the route the rule above forbids.
   Both arms exist since parity3g (2026-10-01, QUEST_SERVER_CHEATS.md "Arms added by parity3g"):
   write `::complete quest_undergroundpass` and `::complete quest_treegnomevillage`. The Underground
-  Pass arm writes `%varp161_upass` only. Regicide's walk through the pass also reads the orb, badge
+  Pass arm writes `%varp_upass` only. Regicide's walk through the pass also reads the orb, badge
   and unicorn varbits (`upass_caveorb_1..4`, `upass_paladinbadge_1..3`, `upass_cave_unicorn`) and
   `upass_lathas_met`, which a finished Underground Pass has set. Those are state the completion
   implies, so they belong in the arm: report it as a `quest_cheat.rs2` seam and do not `::setvar`

@@ -18,7 +18,7 @@ return {
     run = function(t)
         t.ticklog.start()
         local function stage(name, want)
-            local _, v = t.var.server("varb4391_snakeboss_info")
+            local _, v = t.var.server("varbit_snakeboss_info")
             t.check("stage." .. name, v == want, "snakeboss_info " .. tostring(v) .. " want " .. tostring(want))
         end
         local function await_page(n)
@@ -84,7 +84,7 @@ return {
         t.chat.continue_()
         local present = t.npc.await_present("snakeboss_boss_ranged", 30, 8)
         t.check("rise", present == "ok", "Zulrah rose: " .. tostring(present))
-        local _, active = t.var.server("varp6553_zulrah_active")
+        local _, active = t.var.server("varp_torirs_zulrah_active")
         t.check("active", active == 1, "zulrah_active " .. tostring(active))
         t.ticks(8)
 
@@ -110,7 +110,7 @@ return {
         t.ticks(2)
         t.player.use_item_on_item("teleportscroll_zulandra", "bookofscrolls_empty")
         t.ticks(2)
-        local _, stored = t.var.server("varb5683_bookofscrolls_zulandra")
+        local _, stored = t.var.server("varbit_bookofscrolls_zulandra")
         t.check("book.stored", stored == 4, "zulandra scrolls in the book " .. tostring(stored))
     end,
 }

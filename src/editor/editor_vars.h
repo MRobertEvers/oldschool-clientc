@@ -16,9 +16,14 @@
  * order (a later statement of a field wins), and the varp names that
  * `basevar=` values spell (`configs/all.varp.compack`, `pack/varp.alloc`).
  *
- * Names carry kind and id (OSRS-Content/tools/var_prefix_names.py):
- * `varp<id>_<name>`, `varb<id>_<name>`, `varc<id>_<name>`. Editor_VarsName
- * coins one and, like that tool, does not prefix a name twice.
+ * A var's name is its kind and its name, with no id (docs/PACK_REVCONFIG.md,
+ * "Names, not ids, on disk"): `varp_<name>`, `varbit_<name>`, `varc_<name>`,
+ * and a var that is not Jagex's has `torirs` after the kind
+ * (`varp_torirs_bankpin_code`). Editor_VarsName coins one of ours and does
+ * not prefix a name twice. The id comes only from a table line (`id=name`);
+ * a var no line pins (ours, which the build numbers) gets an id of the
+ * index's own, EDITOR_VARS_UNPINNED_BASE up in the order it was read, which
+ * is good for telling two varps apart and for nothing else.
  */
 
 #include "editor_cmd.h"
@@ -41,39 +46,41 @@ enum Editor_VarKind
  *  79 bytes, and an index that dropped them would draw their bits free. */
 #define EDITOR_VARS_NAME_MAX 128
 
+/** The first id the index gives a varp no table line pins: the server's
+ *  first server-only id, so it can never be read as one of Jagex's. */
+#define EDITOR_VARS_UNPINNED_BASE 0x01000000
+
 /**
- * `<prefix><id>_<name>`: "varp", "varb" or "varc". A `name` that already
- * carries this kind's prefix with this id is not prefixed again (the tool's
- * base_name); any other spelling is kept whole. Returns 0 for an empty name,
- * a negative id, or a result that does not fit `out_size`.
+ * One of our vars' names: `<kind>_torirs_<name>`, kind "varp", "varbit" or
+ * "varc". A `name` that already starts with this kind's `<kind>_` is kept
+ * whole (it is a full name, Jagex's or ours). Returns 0 for an empty name or
+ * a result that does not fit `out_size`.
  */
 int
 Editor_VarsName(
     enum Editor_VarKind kind,
-    int id,
     const char* name,
     char* out,
     size_t out_size);
 
 /**
- * Read a prefixed name back: kind, id and the bare name. Returns 0 when
- * `name` is not `(varp|varb|varc)<digits>_<rest>`.
+ * Read a full name back: its kind and the name after `<kind>_` (with any
+ * `torirs_` kept). Returns 0 when `name` is not `(varp|varbit|varc)_<rest>`.
  */
 int
 Editor_VarsNameParse(
     const char* name,
     enum Editor_VarKind* out_kind,
-    int* out_id,
     char* out_base,
     size_t base_size);
 
 struct Editor_Varbit
 {
     char name[EDITOR_VARS_NAME_MAX];
-    /** From the name's prefix or a member line; -1 when neither states it. */
+    /** From a member line (`id=name`); -1 when none states it. */
     int id;
     /** The `basevar=` value as written, and the varp it resolves to (-1:
-     *  unresolved — no prefix and no varp of that name). */
+     *  unresolved — no varp of that name). */
     char basevar_name[EDITOR_VARS_NAME_MAX];
     int basevar;
     /** -1 when not stated (or `default`). */
@@ -104,6 +111,8 @@ struct Editor_VarsIndex
     struct Editor_VarpName* varps;
     int varp_count;
     int varp_capacity;
+    /** Varps no table line pinned so far (EDITOR_VARS_UNPINNED_BASE up). */
+    int varp_unpinned;
 
     /** Owned name -> index slot tables (open addressing, -1 = empty) over
      *  `varbits` and `varps`. */

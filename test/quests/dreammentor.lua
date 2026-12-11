@@ -38,7 +38,7 @@ return {
         "::complete quest_eadgarsruse", -- guide requirement: Eadgar's Ruse
     },
     bind = {
-        varp = "varb3618_dream_prog",
+        varp = "varbit_dream_prog",
         constants = {
             not_started = 0,
             found_cyrisus = 4,
@@ -123,7 +123,7 @@ return {
             t.exec("feed4Food-4-page", t.chat.drain, { max_pages = 20 })
         end
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("feed4Food-bars", hv == 20 and sv == 0, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
         t.expect("quest.stage.stage2_feeding", t.quest.expect_stage("stage2_feeding"))
 
@@ -135,7 +135,7 @@ return {
         t.exec("talkToCyrisus2-r1-second", t.chat.choose, "Of course.")
         t.exec("talkToCyrisus2-r1-tail", t.chat.drain, { max_pages = 40 })
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("talkToCyrisus2-bars", hv == 20 and sv == 8, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
         t.expect("quest.stage.feeding_second", t.quest.expect_stage("feeding_second"))
 
@@ -151,7 +151,7 @@ return {
             t.exec("feed4Food2-4-page", t.chat.drain, { max_pages = 20 })
         end
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("feed4Food2-bars", hv == 40 and sv == 8, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
 
         -- ---- talkToCyrisus3: rounds 2-4 until Spirit 32 (stage 8 -> 12) ----
@@ -174,7 +174,7 @@ return {
         t.exec("talkToCyrisus3-3-r4-second", t.chat.choose, "Just being honest.")
         t.exec("talkToCyrisus3-3-r4-tail", t.chat.drain, { max_pages = 40 })
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("talkToCyrisus3-bars", hv == 40 and sv == 32, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
         t.expect("quest.stage.stage3_feeding", t.quest.expect_stage("stage3_feeding"))
 
@@ -194,7 +194,7 @@ return {
             t.exec("feed6Food-6-page", t.chat.drain, { max_pages = 20 })
         end
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("feed6Food-bars", hv == 70 and sv == 32, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
 
         -- ---- talkToCyrisus4: rounds 5-9 until Spirit 72 (stage 12 -> 16) ----
@@ -229,12 +229,12 @@ return {
         t.exec("talkToCyrisus4-5-r9-second", t.chat.choose, "Not that I'm bragging or anything.")
         t.exec("talkToCyrisus4-5-r9-tail", t.chat.drain, { max_pages = 40 })
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("talkToCyrisus4-bars", hv == 70 and sv == 72, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
         t.expect("quest.stage.need_gear", t.quest.expect_stage("need_gear"))
 
-        do local _, tile = t.world.tile(); local _, level = t.world.level(); local _, stage = t.var.server("varb3618_dream_prog")
-            local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, tile = t.world.tile(); local _, level = t.world.level(); local _, stage = t.var.server("varbit_dream_prog")
+            local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             local _, sh = t.inv.count("shark"); local _, lo = t.inv.count("lobster"); local _, sw = t.inv.count("swordfish")
             t.check("leg.1.end", stage == 16 and level == 2 and sh == 4 and lo == 2 and sw == 2, "quiet: tile " .. tostring(tile and (tile.x .. "," .. tile.z)) .. " level " .. tostring(level) .. ", dream_prog read from the server " .. tostring(stage) .. " (need_gear), Health " .. tostring(hv) .. " Spirit " .. tostring(sv) .. "; 14 pieces fed, left for leg 2's six and the fight: shark " .. tostring(sh) .. " (want 4), lobster " .. tostring(lo) .. " (want 2), swordfish " .. tostring(sw) .. " (want 2)") end
         end },
@@ -272,7 +272,7 @@ return {
         do local ok = t.ui.await_open("dream_armour", 15)
             t.check("talkToJack-bank-open", ok == "ok", "Cyrisus's bank screen (interface dream_armour) open: " .. tostring(ok)) end
         -- the melee set ((attack+strength)*2 >= ranged*3 and magic*3 on base levels, dreammentor_shared.rs2 [proc,dreammentor_pick_style]): helm 15, body 2, legs 27, boots 30, weapon 19
-        do local picks = { { 15, "dragon med helm", "varb3627_dream_arma_item1" }, { 2, "Ahrim's robetop", "varb3628_dream_arma_item2" }, { 27, "Ahrim's robeskirt", "varb3629_dream_arma_item3" }, { 30, "ranger boots", "varb3630_dream_arma_item4" }, { 19, "abyssal whip", "varb3631_dream_arma_item5" } }
+        do local picks = { { 15, "dragon med helm", "varbit_dream_arma_item1" }, { 2, "Ahrim's robetop", "varbit_dream_arma_item2" }, { 27, "Ahrim's robeskirt", "varbit_dream_arma_item3" }, { 30, "ranger boots", "varbit_dream_arma_item4" }, { 19, "abyssal whip", "varbit_dream_arma_item5" } }
             for _, p in ipairs(picks) do
                 local _, w = t.ui.widget("dream_armour:bank_layer", p[1])
                 t.ui.invoke(w, 1) -- hollow verb: the row below reads the chest varbit back
@@ -282,8 +282,8 @@ return {
             end
         end
         t.ticks(2)
-        do local _, h = t.var.varbit("varb3627_dream_arma_item1"); local _, b = t.var.varbit("varb3628_dream_arma_item2")
-            local _, l = t.var.varbit("varb3629_dream_arma_item3"); local _, f = t.var.varbit("varb3630_dream_arma_item4"); local _, wp = t.var.varbit("varb3631_dream_arma_item5")
+        do local _, h = t.var.varbit("varbit_dream_arma_item1"); local _, b = t.var.varbit("varbit_dream_arma_item2")
+            local _, l = t.var.varbit("varbit_dream_arma_item3"); local _, f = t.var.varbit("varbit_dream_arma_item4"); local _, wp = t.var.varbit("varbit_dream_arma_item5")
             t.check("talkToJack-chest-filled", h == 15 and b == 2 and l == 27 and f == 30 and wp == 19, "chest slots read from the varbits: helm " .. tostring(h) .. " body " .. tostring(b) .. " legs " .. tostring(l) .. " boots " .. tostring(f) .. " weapon " .. tostring(wp)) end
         t.key("escape")
         t.ticks(2)
@@ -313,7 +313,7 @@ return {
         t.exec("giveCyrisusGear-topic", t.chat.choose, "Talk about the Armament")
         t.exec("giveCyrisusGear-pages", t.chat.drain, { max_pages = 40 })
         t.ticks(2)
-        do local _, av = t.var.varbit("varb3623_dream_armament")
+        do local _, av = t.var.varbit("varbit_dream_armament")
             t.check("giveCyrisusGear-armament", av == 100, "Armament read from the client: " .. tostring(av) .. "%") end
 
         t.exec("giveCyrisusGear-dressed", t.npc.await_present, "dream_cyrisus_melee", 20, 20)
@@ -334,7 +334,7 @@ return {
             t.exec("useFood3-6-page", t.chat.drain, { max_pages = 20 })
         end
         t.ticks(2)
-        do local _, hv = t.var.varbit("varb3621_dream_health"); local _, sv = t.var.varbit("varb3622_dream_spirit")
+        do local _, hv = t.var.varbit("varbit_dream_health"); local _, sv = t.var.varbit("varbit_dream_spirit")
             t.check("useFood3-bars", hv == 100 and sv == 72, "Cyrisus bars read from the client: Health " .. tostring(hv) .. "%, Spirit " .. tostring(sv) .. "%") end
 
         -- ---- supportCyrisusToRecovery: rounds 10-13 until Spirit 100 (each right answer is 8) ----
@@ -353,7 +353,7 @@ return {
             t.exec(n .. "-second", t.chat.choose, r[2])
             t.exec(n .. "-tail", t.chat.drain, { max_pages = 40 })
             t.ticks(2)
-            local _, sv = t.var.varbit("varb3622_dream_spirit")
+            local _, sv = t.var.varbit("varbit_dream_spirit")
             local want = math.min(100, 72 + 8 * i) -- 8 per right answer from 72, capped at 100 (round 13: 104 -> 100)
             t.check(n .. "-spirit", sv == want, "Spirit read from the client after round " .. (9 + i) .. ": " .. tostring(sv) .. "% (want " .. want .. "%)")
         end
@@ -384,7 +384,7 @@ return {
         t.expect("quest.stage.dream_ready", t.quest.expect_stage("dream_ready"))
         t.expect("talkToOneiromancer-vial", t.inv.expect_has("dream_vial_empty", 1))
 
-        do local _, tile = t.world.tile(); local _, level = t.world.level(); local _, stage = t.var.server("varb3618_dream_prog")
+        do local _, tile = t.world.tile(); local _, level = t.world.level(); local _, stage = t.var.server("varbit_dream_prog")
             local _, sh = t.inv.count("shark"); local _, lo = t.inv.count("lobster"); local _, sw = t.inv.count("swordfish")
             t.check("leg.2.end", stage == 24 and level == 0 and sh == 2 and lo == 0 and sw == 0, "quiet: tile " .. tostring(tile and (tile.x .. "," .. tile.z)) .. " level " .. tostring(level) .. ", dream_prog read from the server " .. tostring(stage) .. " (dream_ready); the 20 fed pieces gone, left: shark " .. tostring(sh) .. " (want 2), lobster " .. tostring(lo) .. " (want 0), swordfish " .. tostring(sw) .. " (want 0)") end
         end },

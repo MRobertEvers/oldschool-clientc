@@ -49,7 +49,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb16758_scrambled",
+            varp = "varbit_scrambled",
             constants = {
                 not_started = 0, started = 2, start = 4, inspect = 6, king = 8, gather = 14,
                 men = 16, eggs = 18, judge = 20, panic = 22, fix = 24, finish = 26, complete = 30,
@@ -186,7 +186,7 @@ return {
             "npc:Perfect! You'll find him in the western part of town, not far from here.",
             "player:Okay, I'll be back soon.",
         })
-        t.expect("talkToAcatzin-agreed", t.var.expect("varb16765_scrambled_kings_man_3", 2))
+        t.expect("talkToAcatzin-agreed", t.var.expect("varbit_scrambled_kings_man_3", 2))
 
         -- 1.4 getEmptyBowl: the bowl on the inn's table (wiki Bowl spawn 1230,3120).
         t.exec("getEmptyBowl", t.player.click_obj, "bowl_empty")
@@ -229,7 +229,7 @@ return {
             "choose:Yes.",
             "mesbox:You successfully repair the whetstone.",
         })
-        t.expect("acatzinFixWhetstone-fixed", t.var.expect("varb16765_scrambled_kings_man_3", 4))
+        t.expect("acatzinFixWhetstone-fixed", t.var.expect("varbit_scrambled_kings_man_3", 4))
         t.expect("acatzinFixWhetstone-hammer-kept", t.inv.expect_has("hammer", 1))
 
         -- 1.9 acatzinTalkToBlacksmithAgain: the damaged axe.
@@ -271,7 +271,7 @@ return {
             "player:Okay, here's the axe.",
             "*",
         })
-        t.expect("acatzinReturnRepairedAxe-left", t.var.expect("varb16765_scrambled_kings_man_3", 7))
+        t.expect("acatzinReturnRepairedAxe-left", t.var.expect("varbit_scrambled_kings_man_3", 7))
 
         -- 2.18 talkToNezketi: in the Tal Teklan temple (1224,3105): the empty cup.
         t.exec("goto-talkToNezketi", t.player.goto_tile, 1225, 3106, 0)
@@ -321,7 +321,7 @@ return {
             "player:I see. Well, maybe I can help out with that?",
             "npc:That would be appreciated.",
         })
-        t.expect("talkToKauayotl-agreed", t.var.expect("varb16764_scrambled_kings_man_2", 2))
+        t.expect("talkToKauayotl-agreed", t.var.expect("varbit_scrambled_kings_man_2", 2))
 
         -- 2.13 getDamianaLeaves: the damiana by the eastern entrance (1250,3110).
         t.exec("getDamianaLeaves", t.player.click_loc, "damiana_shrub", 1)
@@ -355,7 +355,7 @@ return {
             "choose:Yes.",
             "mesbox:You manage to repair the cart.",
         })
-        t.expect("kauayotlRepairCart-fixed", t.var.expect("varb16764_scrambled_kings_man_2", 3))
+        t.expect("kauayotlRepairCart-fixed", t.var.expect("varbit_scrambled_kings_man_2", 3))
 
         -- 2.17 talkToKauayotlAgain.
         t.exec("talkToKauayotlAgain", t.player.talk_to, "scrambled_kings_man_2", 1)
@@ -366,7 +366,7 @@ return {
             "npc:I will go there at once.",
             "mesbox:Kauayotl departs for the temple.",
         })
-        t.expect("talkToKauayotlAgain-left", t.var.expect("varb16764_scrambled_kings_man_2", 7))
+        t.expect("talkToKauayotlAgain-left", t.var.expect("varbit_scrambled_kings_man_2", 7))
 
         -- 2.23 giveTeaToNezketi.
         t.exec("goto-giveTeaToNezketi", t.player.goto_tile, 1225, 3106, 0)

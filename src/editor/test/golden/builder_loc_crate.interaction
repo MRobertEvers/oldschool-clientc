@@ -14,10 +14,10 @@ label=Search
 step=anim|human_pickuptable|||
 step=sound|pick2|||
 step=delay|1|||
-step=if_var|varp7_mock_quest_progress|=|2|
+step=if_var|varp_torirs_mock_quest_progress|=|2|
 step=mes||||You find a bucket in the crate.
 step=give|bucket_empty|1||
-step=set_var|varp7_mock_quest_progress|3||
+step=set_var|varp_torirs_mock_quest_progress|3||
 step=else||||
 step=mes||||There is nothing interesting in the crate.
 step=end||||

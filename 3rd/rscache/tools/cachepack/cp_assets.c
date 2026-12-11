@@ -20,6 +20,7 @@ extern const struct CP_AssetCodec cp_codec_defaults;
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
+#include "xtea_config.h"
 
 #include "datatypes/dat2_config_idk.h"
 #include "datatypes/dat2_config_loc.h"
@@ -758,9 +759,9 @@ cp_assets_name_worldmap(struct CP_Ctx* ctx)
         int archive_id = rt->ids[i];
         char name[64];
 
-        if( archive_id >= 0 && archive_id < pack->capacity && pack->names &&
-            pack->names[archive_id] &&
-            lc_pack_synthetic_id(asset->filler, pack->names[archive_id]) != archive_id )
+        if( archive_id >= 0 && 
+            lc_pack_name(pack, archive_id) &&
+            lc_pack_synthetic_id(asset->filler, lc_pack_name(pack, archive_id)) != archive_id )
             continue; /* someone named it; a re-seed never renames */
 
         if( archive_id < (int)(sizeof(k_kinds) / sizeof(k_kinds[0])) )
@@ -1039,7 +1040,7 @@ cp_archive_filter_validate(
             return 0;
         }
         const struct LC_Pack* pack = &ctx->names.asset_packs[pick->asset];
-        if( pick->archive >= pack->max || !pack->names || !pack->names[pick->archive] )
+        if( pick->archive >= pack->max || !lc_pack_name(pack, pick->archive) )
         {
             fprintf(stderr, "cachepack: %s selects unknown archive %s=%d\n", path,
                     cp_asset(pick->asset)->dir, pick->archive);
@@ -1214,6 +1215,25 @@ report_orphans(
                orphans, first);
 }
 
+/*
+ * The XTEA key a map group is encrypted with, or NULL when it is stored plain.
+ *
+ * xteas.json lists every loc group of an encrypted cache, and gives the ones
+ * Jagex stored plain the key 0,0,0,0 (cache.osrs1: 145 of 926). A zero key is
+ * not "no encryption" to XTEA -- it is a key like any other -- so treating it
+ * as one encrypted every plain square on the way back in.
+ */
+static uint32_t*
+cp_asset_xtea_key(
+    int table_id,
+    int archive_id)
+{
+    int32_t* key = RSCache_XteaConfigFindKey(table_id, archive_id);
+    if( !key || (!key[0] && !key[1] && !key[2] && !key[3]) )
+        return NULL;
+    return (uint32_t*)key;
+}
+
 static int
 export_one(
     struct CP_Ctx* ctx,
@@ -1242,13 +1262,13 @@ export_one(
     for( int a = 0; a < rt->id_count; a++ )
     {
         int archive_id = rt->ids[a];
-        /* An encrypted group opens with its key (tool_dat2_open loads the
-         * cache's xteas.json); with no key it is read as stored, as before. */
+        /* An encrypted group opens with its key, from the cache's xteas.json
+         * (tool_dat2_open and cp_exact_keys_unpack load it); with no key, or
+         * an all-zero one, it is read as stored. Pack encrypts it again with
+         * the same key. */
         struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoadDecrypted(
             ctx->cache.disk, table_id, archive_id,
-            (asset->flags & CP_ASSET_ENCRYPTED)
-                ? RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id)
-                : NULL);
+            (asset->flags & CP_ASSET_ENCRYPTED) ? cp_asset_xtea_key(table_id, archive_id) : NULL);
         if( !archive )
         {
             /* Map archives before OldSchool 237 are XTEA encrypted, and a square
@@ -1334,8 +1354,7 @@ export_one(
                         const char* listed = NULL;
                         char fallback[128];
 
-                        if( file_id >= 0 && file_id < members.capacity && members.names )
-                            listed = members.names[file_id];
+                        listed = lc_pack_name(&members, file_id);
                         if( !listed )
                         {
                             /* The world map names its members after the maps, so a
@@ -1622,6 +1641,24 @@ put_archive(
     return rc == 0;
 }
 
+void
+cp_asset_path(
+    const struct CP_Ctx* ctx,
+    const struct CP_Asset* asset,
+    const char* name,
+    char* out,
+    size_t cap)
+{
+    assert(ctx);
+    assert(asset);
+    assert(name);
+    assert(out);
+    if( name[0] == '/' )
+        snprintf(out, cap, "%s%s", ctx->srcdir, name);
+    else
+        snprintf(out, cap, "%s/%s/%s", ctx->srcdir, asset->dir, name);
+}
+
 /*
  * One archive's payload from the tree: the codec's form first, then a split
  * archive's members, then the raw file, then `<name>.memberpack`'s member ids
@@ -1649,7 +1686,7 @@ cp_asset_payload(
     assert(out_file_ids);
     assert(out_file_count);
     char base[1600];
-    snprintf(base, sizeof(base), "%s/%s/%s", ctx->srcdir, asset->dir, name);
+    cp_asset_path(ctx, asset, name, base, sizeof(base));
 
     uint8_t* payload = NULL;
     int payload_size = 0;
@@ -1694,23 +1731,23 @@ cp_asset_payload(
         {
             struct RSCache_FileList list;
             memset(&list, 0, sizeof(list));
-            list.files = calloc((size_t)members.max, sizeof(char*));
-            list.file_sizes = calloc((size_t)members.max, sizeof(int));
-            int* ids = calloc((size_t)members.max, sizeof(int));
+            list.files = calloc((size_t)members.count, sizeof(char*));
+            list.file_sizes = calloc((size_t)members.count, sizeof(int));
+            int* ids = calloc((size_t)members.count, sizeof(int));
             int missing = 0;
 
             if( list.files && list.file_sizes && ids )
             {
-                for( int member = 0; member < members.max; member++ )
+                LC_PACK_FOR_EACH(&members, member)
                 {
-                    const char* listed = members.names[member];
+                    const char* listed = lc_pack_name(&members, member);
                     uint8_t* bytes = NULL;
                     int bytes_size = 0;
                     char member_path[1700];
 
                     if( !listed )
                         continue;
-                    snprintf(member_path, sizeof(member_path), "%s/%s/%s", ctx->srcdir, asset->dir, listed);
+                    cp_asset_path(ctx, asset, listed, member_path, sizeof(member_path));
                     if( !read_file(member_path, &bytes, &bytes_size) )
                     {
                         missing++;
@@ -1800,12 +1837,12 @@ cp_asset_payload(
         if( members.max > 0 )
         {
             int count = 0;
-            for( int member = 0; member < members.max; member++ )
-                if( members.names && members.names[member] ) count++;
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) count++;
             file_ids = malloc((size_t)count * sizeof(int));
             assert(file_ids || count == 0);
-            for( int member = 0; member < members.max; member++ )
-                if( members.names && members.names[member] ) file_ids[file_count++] = member;
+            LC_PACK_FOR_EACH(&members, member)
+                if( lc_pack_name(&members, member) ) file_ids[file_count++] = member;
         }
         lc_pack_free(&members);
     }
@@ -1869,11 +1906,11 @@ import_one(
     if( !filter )
         tool_prefetch_begin(&prefetch, root);
 
-    for( int archive_id = 0; archive_id < pack->max; archive_id++ )
+    LC_PACK_FOR_EACH(pack, archive_id)
     {
         if( filter && !cp_archive_filter_contains(filter, id, archive_id) )
             continue;
-        const char* name = pack->names ? pack->names[archive_id] : NULL;
+        const char* name = lc_pack_name(pack, archive_id);
         if( !name )
             continue;
 
@@ -1955,7 +1992,7 @@ import_one(
 
         uint32_t* key = NULL;
         if( asset->flags & CP_ASSET_ENCRYPTED )
-            key = RSCache_Dat2DiskArchiveXteaKey(ctx->cache.disk, table_id, archive_id);
+            key = cp_asset_xtea_key(table_id, archive_id);
 
         if( !out_cache_dir )
         {
@@ -2197,17 +2234,17 @@ verify_split_archive(
     cp_member_pack_load(&back, stem, "filepack", asset->pack);
     struct RSCache_FileList list;
     memset(&list, 0, sizeof(list));
-    list.files = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(char*));
-    list.file_sizes = calloc((size_t)(back.max > 0 ? back.max : 1), sizeof(int));
-    for( int member = 0; member < back.max; member++ )
+    list.files = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(char*));
+    list.file_sizes = calloc((size_t)(back.count > 0 ? back.count : 1), sizeof(int));
+    LC_PACK_FOR_EACH(&back, member)
     {
         uint8_t* bytes = NULL;
         int bytes_size = 0;
         char path[1800];
 
-        if( !back.names[member] )
+        if( !lc_pack_name(&back, member) )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", root, back.names[member]);
+        snprintf(path, sizeof(path), "%s/%s", root, lc_pack_name(&back, member));
         if( !read_file(path, &bytes, &bytes_size) )
             continue;
         list.files[list.file_count] = (char*)bytes;
@@ -2391,6 +2428,13 @@ cp_assets_verify(
     printf("  %-19s %8s %8s %8s %8s   %6s %6s %6s\n", "table", "records", "exact", "same-len",
            "differ", "codec", "declin", "unread");
 
+    /* A codec that states what the cache held beside the pack files (the
+     * sprite encodings) states it in the scratch, read back from there: the
+     * round trip must not write into the --src tree. */
+    char statedir[sizeof(ctx->statedir)];
+    memcpy(statedir, ctx->statedir, sizeof(statedir));
+    snprintf(ctx->statedir, sizeof(ctx->statedir), "%s/pack", tmpdir);
+
     int ok = 1;
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
     {
@@ -2399,6 +2443,7 @@ cp_assets_verify(
         if( !verify_one_asset(ctx, i, tmpdir) )
             ok = 0;
     }
+    memcpy(ctx->statedir, statedir, sizeof(statedir));
 
     printf("\n`differ` is the only column that fails a run: it means the payload came back a\n"
            "different length, i.e. a field did not survive. `same-len` is byte ordering —\n"

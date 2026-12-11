@@ -75,9 +75,7 @@
 static const char*
 name_of(const struct LC_Pack* pack, int id)
 {
-    if( id < 0 || id > pack->max || !pack->names )
-        return NULL;
-    return pack->names[id];
+    return lc_pack_name(pack, id);
 }
 
 /* ---- name tokenising ---------------------------------------------------- */

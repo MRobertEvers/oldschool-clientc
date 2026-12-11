@@ -58,7 +58,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb3185_anma_main",
+            varp = "varbit_anma_main",
             constants = {
                 not_started = 0, fetch_chickens = 10, talk_alice = 20, return_malcolm = 30,
                 return_alice = 40, return_malcolm2 = 50, return_alice2 = 60, talk_crone = 70,
@@ -184,7 +184,7 @@ return {
                 "player:I'll keep an eye out for them.",
                 "npc:Right, I think that's everything.",
             })
-            t.exec(step .. ".drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+            t.exec(step .. ".drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
             t.exec(step .. ".holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
                 at = { 3440, 9886, 0 }, near = { 3440, 9887 },
                 far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -232,9 +232,9 @@ return {
         ava_in("talkToAva")
         t.exec("talkToAva", t.player.talk_to, "anma_assistant", 1)
         t.ticks(2)
-        local pip_r, pip_v = t.var.varp("varp302_priestperil")
+        local pip_r, pip_v = t.var.varp("varp_priestperil")
         t.check("prereq-priestinperil-state", pip_r == "ok" and pip_v == 60,
-            "after ::complete quest_priestinperil varp302_priestperil = " .. tostring(pip_v)
+            "after ::complete quest_priestinperil varp_priestperil = " .. tostring(pip_v)
             .. " (quest_cheat.rs2:1011 sets ^priestperil_complete = 60)")
         t.exec("talkToAva-dialogue", t.chat.play, {
             "npc:Hello and welcome to my humble abode",
@@ -632,8 +632,8 @@ return {
             local _, sw = t.ui.widget("anma_rgb:anma_buton_" .. n .. "_on")
             local inv_r = t.ui.invoke(sw, 1)
             t.ticks(2)
-            local _, bit_value = t.var.varp("varp6879_anma_note_bits")
-            t.check("translateNotes-switch" .. n, inv_r == "ok", "clicked anma_buton_" .. n .. "_on (component " .. tostring(sw) .. "); varp6879_anma_note_bits = " .. tostring(bit_value))
+            local _, bit_value = t.var.varp("varp_torirs_anma_note_bits")
+            t.check("translateNotes-switch" .. n, inv_r == "ok", "clicked anma_buton_" .. n .. "_on (component " .. tostring(sw) .. "); varp_torirs_anma_note_bits = " .. tostring(bit_value))
         end
         t.expect("translateNotes-message", t.msg.expect("It suddenly all makes sense."))
         t.ticks(2)

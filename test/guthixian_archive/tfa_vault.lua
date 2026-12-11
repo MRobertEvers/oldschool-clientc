@@ -37,8 +37,8 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::goto 4128 5556 0",
     },
     run = function(t)
@@ -67,7 +67,7 @@ return {
         local c1 = { a.x - 3, a.z + 19 }
         local c2 = { a.x + 3, a.z + 19 }
         t.ticks(10)
-        local _, v = t.var.varp("varp5922_tfa_loot_temp_1")
+        local _, v = t.var.varp("varp_tfa_loot_temp_1")
         t.check("vault.own_chest", v ~= nil and v % 16 == 1, "own chest " .. tostring(v))
         -- Someone else's chest does nothing.
         t.player.talk_to("tfa_rewards_chest_vault_2_closed", 1, { at = c2 })

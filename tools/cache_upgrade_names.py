@@ -16,9 +16,11 @@ So, per id, with the raw unpacks of both caches as base and theirs:
     theirs == base         Jagex never renamed it          -> ours   (authored kept)
     both changed           a real conflict                 -> theirs, and logged
 
-"Equal" compares var names without their `varp<id>_`/`varb<id>_`/`varc<id>_`
-prefix (OSRS-Content README "Var names carry their kind and id"); a var name
-taken from 241 gets the prefix back. An id 241 no longer has keeps the tree's
+"Equal" compares var names without their kind (`varp_`, `varbit_`, `varc_`;
+docs/PACK_REVCONFIG.md "Names, not ids, on disk"), and without the id the
+spelling before that carried (`varp<id>_`, `varb<id>_`, `varc<id>_`); a var
+name taken from the new cache gets its kind back (`varp_<name>`). A filler
+(`varbit_5607`, an id Jagex has not named) already spells its kind. An id 241 no longer has keeps the tree's
 line (unpack drops the record; the name is then an orphan the compiler reports).
 The exception is an interface component the new cache deleted: its line is
 dropped, because the name usually lives on at another id of the same interface
@@ -55,8 +57,9 @@ import sys
 from pathlib import Path
 
 LINE_RE = re.compile(r"^(-?\d+)=([^\s]+)(.*)$")
-VAR_PREFIX = re.compile(r"^(varb|varp|varc)\d+_")
-VAR_KIND = {"all.varbit.compack": "varb", "all.varp.compack": "varp", "all.varc.compack": "varc"}
+# A var's kind, as its name spells it now, or with the id it carried before.
+VAR_PREFIX = re.compile(r"^(?:(?:varb|varp|varc)\d+_|(?:varbit|varp|varc)_(?!\d+$))")
+VAR_KIND = {"all.varbit.compack": "varbit", "all.varp.compack": "varp", "all.varc.compack": "varc"}
 
 
 def read_names(path: Path) -> dict[int, str]:
@@ -72,6 +75,14 @@ def read_names(path: Path) -> dict[int, str]:
 
 def norm(name: str) -> str:
     return VAR_PREFIX.sub("", name)
+
+
+def var_name(kind: str, raw: str) -> str:
+    """A Jagex var's full name from the cache's spelling: `varp_<name>`. A
+    filler (`varp_6271`) and a name that already spells its kind are kept."""
+    if raw.startswith(f"{kind}_"):
+        return raw
+    return f"{kind}_{raw}"
 
 
 def name_files(tree: Path) -> list[Path]:
@@ -141,7 +152,7 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
     cache's member index and the server's allocation ledger. Exactly as they
-    are spelled: a save's `bankpin_code` is not `varp6402_bankpin_code`."""
+    are spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
         names = set(read_names(tree / "configs" / f"all.{kind}.compack").values())
@@ -294,7 +305,7 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
                 and not rebuilt and base_name not in theirs_names:
             out.append(ln)
             continue
-        new = f"{kind}{ident}_{theirs_name}" if kind else theirs_name
+        new = var_name(kind, theirs_name) if kind else theirs_name
         if base_name is None:
             # The old cache had no record here: `ours` is the tree's own record
             # on an id the cache left blank, and the new cache's is another one.

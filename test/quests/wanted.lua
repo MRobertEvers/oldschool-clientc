@@ -96,7 +96,7 @@ return {
         local function scene_done(var)
             return function()
                 local _, v = t.var.server(var)
-                local _, cs = t.var.server("varb542_cutscene_status")
+                local _, cs = t.var.server("varbit_cutscene_status")
                 return v == 1 and cs == 0 and t.chat.kind() == "none"
             end
         end
@@ -257,14 +257,14 @@ return {
             t.exec(pfx .. ".gate2", t.player.cross_gate, { loc = "pip_underground_door2", at = { 3431, 9897, 0 },
                 near = { 3430, 9897 }, far_ok = function(tile) return tile.z > 6400 and tile.x >= 3432 end,
                 far_desc = "Drezel's side of the second gate, x >= 3432", ticks = 60 })
-            local ppr, ppv = t.var.server("varp302_priestperil")
+            local ppr, ppv = t.var.server("varp_priestperil")
             if ppr == "ok" and ppv == 60 then
                 -- Priest in Peril's farewell advice (the dagger is in the bank: ~obj_gettotal counts it).
                 t.exec(pfx .. ".talkToDrezel", t.player.talk_to, "priestperiltrappedmonk2", 1)
                 -- Priest in Peril rebuilt from RSProx 4459 (mausoleum_drezel.rs2): the blessing, then his menu.
                 t.exec(pfx .. ".talkToDrezel-dialog", converse, { "And you. See you later." })
             end
-            t.exec(pfx .. ".drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+            t.exec(pfx .. ".drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
             t.exec(pfx .. ".holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
                 at = { 3440, 9886, 0 }, near = { 3440, 9887 },
                 far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -309,7 +309,7 @@ return {
 
         -- The Gnome Stronghold gate (gnome_gate.rs2 [oploc1,gnome_areagate]): a press from either
         -- entrance force-moves the player three tiles through it (south entrance 2461,3382, north
-        -- 2461,3385). While %varp6531_femi_help = 0 a press from the south with Femi within 6 tiles
+        -- 2461,3385). While %varp_torirs_femi_help = 0 a press from the south with Femi within 6 tiles
         -- opens her boxes instead (gnome_gate.rs2:36-38 -> femi.rs2 @grandtree_femi_boxes); declining
         -- sets femi_help 1 (femi.rs2:84-87), and the gate is then crossed by its verb.
         local function stronghold_gate_in(pfx)   -- from the pool hop 2461,3379 (open ground south of the gate)
@@ -326,9 +326,9 @@ return {
                 t.exec(pfx .. ".femiBoxes-dialog", t.chat.play, {
                     "npc:Hello there", "player:Hi!", "npc:Could you help me lift", "options",
                     "choose:Sorry, I'm a bit busy.", "player:Sorry, I'm a bit busy.", "npc:Oh, OK, I'll do it myself." })
-                local femi_result, femi_help = t.var.server("varp6531_femi_help")
+                local femi_result, femi_help = t.var.server("varp_torirs_femi_help")
                 t.check(pfx .. ".femiDeclined", femi_result == "ok" and femi_help == 1,
-                    "click_loc gnome_areagate -> " .. tostring(press_result) .. "; varp6531_femi_help = " .. tostring(femi_help)
+                    "click_loc gnome_areagate -> " .. tostring(press_result) .. "; varp_torirs_femi_help = " .. tostring(femi_help)
                         .. " (" .. tostring(femi_result) .. "), want 1: her boxes declined (femi.rs2:84-87)")
                 t.exec(pfx .. ".gateIn", t.player.cross_gate, { loc = "gnome_areagate", at = { 2459, 3383, 0 }, near = { 2461, 3382 },
                     far_ok = function(tile) return tile.z >= 3385 end, far_desc = "inside the Stronghold, z >= 3385" })
@@ -477,7 +477,7 @@ return {
         end
 
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1051_wanted_main",
+            varp = "varbit_wanted_main",
             constants = {
                 not_started = 0,
                 started = 1,
@@ -496,7 +496,7 @@ return {
             points = 1,
         })
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
-        local qp_before_result, qp_before = t.var.varp("varp101_qp")
+        local qp_before_result, qp_before = t.var.varp("varp_qp")
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
         do
             local _, scim = t.inv.count("rune_scimitar")
@@ -583,8 +583,8 @@ return {
         t.exec("contact1.op", t.player.inv_op, "wanted_crystal_ball", 2)
         -- [947..1047]: the first call, then the assignment.
         t.exec("contact1.dialog", converse, { "Current Assignment" })
-        t.expect("commorb.contacted", t.var.await_server("varb1054_wanted_contacted_savant", 1, 10))
-        t.expect("commorb.intel", t.var.await_server("varb1053_wanted_commorb_intel", 1, 10))
+        t.expect("commorb.contacted", t.var.await_server("varbit_wanted_contacted_savant", 1, 10))
+        t.expect("commorb.intel", t.var.await_server("varbit_wanted_commorb_intel", 1, 10))
 
         -- 6b. The observation records, played in the White Knights' Castle courtyard where the
         -- recorder watched them (RSProx index 4464 [1296..1521], [1567..1781]): each a scene in a
@@ -596,7 +596,7 @@ return {
             t.exec("record" .. rec .. ".play", t.player.inv_op, "wanted_crystal_ball", 4)
             t.exec("record" .. rec .. ".scene", converse, { "Current Assignment", "Solus Observation Record " .. rec }, { wait_ticks = 40 })
             t.await({ level = function()
-                local _, v = t.var.server("varb542_cutscene_status")
+                local _, v = t.var.server("varbit_cutscene_status")
                 return v == 0
             end, note = "record " .. rec .. " over" }, 260)
             local ar, at = t.world.tile()
@@ -622,7 +622,7 @@ return {
         t.exec("daquarius1.talk", t.player.talk_to, "lord_daquarius", 1)
         -- [2223..2484]: the threat, Savant's advice.
         t.exec("daquarius1.dialog", converse, {})
-        t.expect("daquarius.hint_talked", t.var.await_server("varb1055_wanted_daquarius_hint", 1, 10))
+        t.expect("daquarius.hint_talked", t.var.await_server("varbit_wanted_daquarius_hint", 1, 10))
 
         -- 8. Kill a Black Knight after talking to Daquarius (drop_tables/scripts/black_knight.rs2)
         t.exec("blackknight.attack", t.player.attack, "black_knight", 2, 20)
@@ -635,13 +635,13 @@ return {
         -- [2536]: his "Stop!" on the drop tick; the hint on its click [2539].
         t.await({ level = function() return t.chat.kind() ~= "none" end, note = "Lord Daquarius's Stop! page" }, 10)
         t.exec("daquarius.stop", converse, {})
-        t.expect("daquarius.hint_dead", t.var.await_server("varb1055_wanted_daquarius_hint", 2, 10))
+        t.expect("daquarius.hint_dead", t.var.await_server("varbit_wanted_daquarius_hint", 2, 10))
 
         -- 9. Daquarius gives in: Solus is somewhere with fur "not from a bear"
         t.exec("daquarius2.talk", t.player.talk_to, "lord_daquarius", 1)
         -- [2580..2598]; the mage not yet paid, Savant sends the player on (UNVERIFIED, wiki).
         t.exec("daquarius2.dialog", converse, {})
-        t.expect("daquarius.exposition", t.var.await_server("varb1058_wanted_lord_d_exposition", 1, 10))
+        t.expect("daquarius.exposition", t.var.await_server("varbit_wanted_lord_d_exposition", 1, 10))
 
         -- 10. Mage of Zamorak, Varrock Zamorakian chapel: 20 un-noted essence for the tip.
         -- Out of the base through the door pressed to get in (standing open unless it swung back),
@@ -664,7 +664,7 @@ return {
         -- [1117..1194] his story and price; [1943..1966] the essence and what he knows;
         -- Daquarius already questioned, so the Canifis deduction is here (UNVERIFIED, wiki).
         t.exec("mage1.dialog", converse, { "Solus Dellagar." })
-        t.expect("mage.price", t.var.await_server("varb1056_wanted_zammy_mage_hint", 1, 10))
+        t.expect("mage.price", t.var.await_server("varbit_wanted_zammy_mage_hint", 1, 10))
         t.exec("mage2.talk", t.player.talk_to, "rcu_zammy_mage1_edge", 1)
         t.exec("mage2.dialog", converse, { "Solus Dellagar." })
         t.expect("quest.stage.hunt", t.quest.expect_stage("hunt"))
@@ -691,12 +691,12 @@ return {
         t.exec("canifis.goto", t.player.goto_tile, 3485, 3481, 0)
         t.await({ level = function() return t.chat.kind() ~= "none" end, note = "Savant's Canifis briefing" }, 20)
         t.exec("canifis.briefing", converse, {}, { open = 10 })
-        t.expect("canifis.mission1", t.var.await_server("varb1065_wanted_mission1", 1, 10))
+        t.expect("canifis.mission1", t.var.await_server("varbit_wanted_mission1", 1, 10))
         -- The recorded scan tile, 4 from Solus's 3488,3489 [2831].
         t.exec("canifis.scanTile", t.player.walk_to, 3492, 3485, 30)
         t.exec("canifis.scan", t.player.inv_op, "wanted_crystal_ball", 1)
-        t.exec("canifis.scene", converse, {}, { open = 10, done = scene_done("varb1066_wanted_mission1complete") })
-        t.expect("canifis.done", t.var.await_server("varb1066_wanted_mission1complete", 1, 10))
+        t.exec("canifis.scene", converse, {}, { open = 10, done = scene_done("varbit_wanted_mission1complete") })
+        t.expect("canifis.done", t.var.await_server("varbit_wanted_mission1complete", 1, 10))
 
         -- Read back which pool id got drawn for position 2 (missions 5-19).
         local pos2_id = read_pool_draw()
@@ -713,14 +713,14 @@ return {
         end
         to_scan_tile("pos2", pos2_id)
         t.exec("pos2.scan", t.player.inv_op, "wanted_crystal_ball", 1)
-        t.exec("pos2.scene", converse, {}, { open = 10, done = scene_done("varb1067_wanted_mission2") })
+        t.exec("pos2.scene", converse, {}, { open = 10, done = scene_done("varbit_wanted_mission2") })
         local camelot_result, camelot_tile = t.world.tile()
         t.check("pos2.teleported_camelot", camelot_result == "ok" and camelot_tile ~= nil
                 and camelot_tile.x == 2759 and camelot_tile.z == 3480,
             "player tile " .. tostring(camelot_result == "ok" and (camelot_tile.x .. "," .. camelot_tile.z .. "," .. camelot_tile.level) or camelot_result)
                 .. " (Teleother Camelot lands 2759,3480: RSProx index 4464 [3289])")
         t.expect("pos2.blue_cape", t.inv.expect_has("blue_cape", 1))
-        t.expect("hunt.pos2_complete", t.var.await_server("varb1067_wanted_mission2", 1, 10))
+        t.expect("hunt.pos2_complete", t.var.await_server("varbit_wanted_mission2", 1, 10))
 
         -- 13. Champions' Guild (fixed): Solus casts Smoke Barrage -- no damage, no poison.
         -- Camelot is past the members' gate from Varrock: Varrock Teleport, then 3213,3424 -> the
@@ -735,8 +735,8 @@ return {
             chat_optional = "the guild master greets only an entering player (champions_guild.rs2:12)" })
         t.exec("cg.scanTile", t.player.walk_to, 3194, 3357, 20) -- [3459]
         t.exec("cg.scan", t.player.inv_op, "wanted_crystal_ball", 1)
-        t.exec("cg.scene", converse, {}, { open = 10, done = scene_done("varb1068_wanted_mission2complete") })
-        t.expect("hunt.pos2_marked_complete", t.var.await_server("varb1068_wanted_mission2complete", 1, 10))
+        t.exec("cg.scene", converse, {}, { open = 10, done = scene_done("varbit_wanted_mission2complete") })
+        t.expect("hunt.pos2_marked_complete", t.var.await_server("varbit_wanted_mission2complete", 1, 10))
         t.exec("cg.openGuildDoorOut", t.player.cross_gate, { loc = "championdoor", at = { 3191, 3363, 0 }, near = { 3191, 3362 },
             far_ok = function(tile) return tile.z >= 3363 end, far_desc = "out of the guild, z >= 3363", far = { 3191, 3367 } })
 
@@ -756,7 +756,7 @@ return {
         local hp_before_result, hp_before_reading = t.skill.read("hitpoints")
         t.step("pos4.hp_before", hp_before_result == "ok" and "PASS" or "FAIL", "hitpoints=" .. tostring(hp_before_reading and hp_before_reading.level))
         t.exec("pos4.scan", t.player.inv_op, "wanted_crystal_ball", 1)
-        t.exec("pos4.scene", converse, {}, { open = 10, done = scene_done("varb1069_wanted_mission3") })
+        t.exec("pos4.scene", converse, {}, { open = 10, done = scene_done("varbit_wanted_mission3") })
         local hp_after_result, hp_after_reading = t.skill.read("hitpoints")
         -- read after the scene (~150 ticks): one regenerated hitpoint is allowed
         t.check("pos4.flames_damage", hp_after_result == "ok" and hp_after_reading ~= nil and hp_after_reading.level >= 10 and hp_after_reading.level <= 11,
@@ -771,7 +771,7 @@ return {
             t.ticks(5)
         end
         t.expect("pos4.bone_spear", t.inv.expect_has("cave_goblin_bone_spear", 1))
-        t.expect("hunt.pos4_complete", t.var.await_server("varb1069_wanted_mission3", 1, 10))
+        t.expect("hunt.pos4_complete", t.var.await_server("varbit_wanted_mission3", 1, 10))
 
         -- 15. Dorgesh-Kaan mine (fixed): the 'hostage' Woman who is Solus. The castle's wakeup tile
         -- 2970,3345 -> Lumbridge's courtyard (REACH 445); the kitchen is a doorway (REACH 30), the
@@ -787,8 +787,8 @@ return {
         t.exec("dk.goto", t.player.goto_tile, 3315, 9629, 0)
         t.exec("dk.scanTile", t.player.walk_to, 3310, 9612, 40) -- [3993]
         t.exec("dk.scan", t.player.inv_op, "wanted_crystal_ball", 1)
-        t.exec("dk.scene", converse, {}, { open = 10, done = scene_done("varb1070_wanted_mission3complete") })
-        t.expect("hunt.pos5_complete", t.var.await_server("varb1070_wanted_mission3complete", 1, 10))
+        t.exec("dk.scene", converse, {}, { open = 10, done = scene_done("varbit_wanted_mission3complete") })
+        t.expect("hunt.pos5_complete", t.var.await_server("varbit_wanted_mission3complete", 1, 10))
 
         -- Read back which pool id got drawn for position 6.
         local pos6_id = read_pool_draw()
@@ -823,13 +823,13 @@ return {
             t.check("pos6.margin", low ~= nil and low >= 25 and sharks ~= nil and sharks >= 1, "lowest hp " .. tostring(low) .. " (want >= 25), sharks left " .. tostring(sharks) .. " (want >= 1): " .. tostring(k6d))
         end
         t.await({ level = function() return t.chat.kind() == "objbox" or t.chat.kind() == "npc" end, note = "Savant's transfer" }, 10)
-        t.exec("pos6.savant", converse, {}, { done = function() local _, v = t.var.server("varb1071_wanted_mission4"); return v == 1 end })
+        t.exec("pos6.savant", converse, {}, { done = function() local _, v = t.var.server("varbit_wanted_mission4"); return v == 1 end })
         t.expect("pos6.essence", t.inv.expect_has("cert_blankrune_high", 20))
-        t.expect("hunt.pos6_complete", t.var.await_server("varb1071_wanted_mission4", 1, 10))
+        t.expect("hunt.pos6_complete", t.var.await_server("varbit_wanted_mission4", 1, 10))
         do
             local chain_ok, chain_txt = true, ""
             -- A stop's bit goes back to 0 as it completes (RSProx index 4464 [3352]: mission13 1 -> 0).
-            for _, vn in ipairs({ "varb1068_wanted_mission2complete", "varb1070_wanted_mission3complete", "varb1071_wanted_mission4" }) do
+            for _, vn in ipairs({ "varbit_wanted_mission2complete", "varbit_wanted_mission3complete", "varbit_wanted_mission4" }) do
                 local vr, vv = t.var.server(vn)
                 chain_ok = chain_ok and vr == "ok" and vv == 1
                 chain_txt = chain_txt .. vn .. "=" .. tostring(vv) .. " "
@@ -868,7 +868,7 @@ return {
         end
         t.expect("quest.stage.final_battle", t.quest.expect_stage("final_battle"))
         -- Savant's pages, the fade and the way back to where the teleport came from [4951..4972].
-        t.exec("mine.after", converse, {}, { open = 10, done = function() local _, v = t.var.server("varb542_cutscene_status"); return v == 0 and t.chat.kind() == "none" end })
+        t.exec("mine.after", converse, {}, { open = 10, done = function() local _, v = t.var.server("varbit_cutscene_status"); return v == 0 and t.chat.kind() == "none" end })
         t.expect("trophy.held", t.inv.expect_has("wanted_solus_trophy", 1))
         t.exec("aubury.shopDoorOut", t.player.pass_door, { closed = "fai_varrock_poor_door", open = "fai_varrock_poor_door_open",
             at = { 3253, 3398, 0 }, near = { 3253, 3400 }, far = { 3253, 3396 },
@@ -923,7 +923,7 @@ return {
         t.exec("amik3.after", converse, {})
 
         -- Rewards (wiki Wanted!): 1 quest point and 5,000 Slayer experience.
-        local qp_after_result, qp_after = t.var.varp("varp101_qp")
+        local qp_after_result, qp_after = t.var.varp("varp_qp")
         t.check("quest.points", qp_after_result == "ok" and qp_before_result == "ok"
             and qp_after == qp_before + 1,
             "qp (varp) " .. tostring(qp_before) .. " -> " .. tostring(qp_after) .. " (want +1)")

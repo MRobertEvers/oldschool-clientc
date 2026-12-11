@@ -123,7 +123,7 @@ when the quest gate is green.
 4. **Stages and every var.** A table of every quest varp/varbit write: value, the page or
    click it goes out with, tick. For every base varp a quest varbit sits on, check the
    generated block's `scope`/`transmit` (`_explicit/configs/server_fields.generated.varp`): TGV's
-   five varbits sat on `varp279_awarded_points`, `temp, transmit=no` -- never sent, lost at
+   five varbits sat on `varp_awarded_points`, `temp, transmit=no` -- never sent, lost at
    logout. Read BOTH fields for EVERY word the quest writes, sent or not: only `scope=perm`
    is saved. Monkey Madness I (2026-11-14) kept all four of its state words (varps 371..374)
    `temp`, so every sub-stage was dropped at logout, and the unsent one hid an npc's op: a
@@ -604,7 +604,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
 - **Inventory ops:** `if_buttonx com=inventory:items op=N` is the obj's iop N-1 (`op=2` = Read /
   Drink = `[opheld1,..]`; `op=3` Wield; `op=7` Drop).
 - **Notes and letters** are not mesboxes: `letterscroll` (interface 70) is filled line by line
-  (`lj1..lj100`, `%varp334_pagepos` counting each one, every count sent), then
+  (`lj1..lj100`, `%varp_pagepos` counting each one, every count sent), then
   `toplevel_mainmodal_open` (2524) and `if_opensub mainmodal`. Write the stage before the scroll.
 - **A scene with no op line in front of it is an area trigger.** Find the first answer (the fade,
   the varbit) and the player's tiles before it: it fires on the first tick the player's tile *read
@@ -920,7 +920,7 @@ mist_cutscenes.rs2`); A Night at the Theatre's memories (`natt_memory.rs2`) are 
 outside the map (x/z > 6400, e.g. 1615,4828 -> 11855,8155), the static npcs `[del]`eted, the cast
 `[add]`ed with high indices. The default transcript translates that back to the template, so it
 looks like a one-tile move. Jagex makes a NEW copy for every scene (and for every re-entry of a
-room); ours goes into `%varp6600_map_instance_handle`, tiles as offsets from the square's SW tile
+room); ours goes into `%varp_torirs_map_instance_handle`, tiles as offsets from the square's SW tile
 (`~mist_at(dx, dz)`), the old copy freed after the move.
 
 **Build the copy Jagex builds: the same zones, the same LEVELS.** REQUIRED for every scene and
@@ -1173,7 +1173,7 @@ Ezekiel's dodges (2026-10-21) and Dreadnoth's blood (2026-10-22) both passed sha
   recorded death and what still arrived (Dreadnoth: the heavy shot never lands, the light shot's
   hit still does, a landing due on the death tick does).
 - **The raider's own reaction to a hit:** the defend seq on every hit the content deals
-  (`anim(%varp6959_com_defendanim)`), unless an attack takes the slot; measure it per room
+  (`anim(%varp_torirs_com_defendanim)`), unless an attack takes the slot; measure it per room
   (dn_block.py: Dreadnoth 2167/2167, Ezekiel 202/203, but two other Archive rooms mostly
   not). A spectated recording shows every raider's seqs: use `--all-players`.
 

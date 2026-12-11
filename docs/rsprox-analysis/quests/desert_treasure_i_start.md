@@ -14,7 +14,7 @@ The tree was compiled privately (`sscompile`, rc=0, nothing in a dt_/itexam file
 | fd_glass/steelbar/magiclog 367/366/365 | +1 per unit on the click tick [1144] [1147] [1149] | +N at once | +1 per unit, one "You hand over ..." line each |
 | fd_charcoal/ash/bloodrune/bones | [1161] [1164] [1166] [1169] | same | same, with Eblis's thanks page |
 | fd_mirror_present 392 | 0 -> 1 with stage 10 [1174] | with the old stage 10 | with stage 10 |
-| `%varp6606_dt_bought_beer` | no recorded var: stage 7 is written by the NEXT talk after the beer ([2654]) | flag | KEPT (the only place a purchase can be remembered); only set at stage 6 |
+| `%varp_torirs_dt_bought_beer` | no recorded var: stage 7 is written by the NEXT talk after the beer ([2654]) | flag | KEPT (the only place a purchase can be remembered); only set at stage 6 |
 Old -> new stage mapping: old 1 etchings=1, old 2 translating (Terry has them) = 2 then 3, old 3 have_translation = 4, old 4 read_notes = 5, old 5 bandit_camp = 6, old 6 heard_diamonds = 8 (7 is "the beer"), old 7 gather_mirrors = 9, old 10 mirrors_ready = 10 (11 is the hunts).
 Base varps 440/441/442 already state `scope=perm`, `transmit=yes` in `deserttreasure.varp`; the generated block states only wholewrite/wholeread. Nothing to move.
 `last_quest_id` (16741) and `last_started_quest_*` (16760..16763) are written with the quest start and with every stage write in the recording ([661], [1339], [2654]); no script in the tree writes them (engine, not mine): Open.

@@ -221,7 +221,7 @@ local HAND = { sym = nil }
 local function hand_reset() HAND.sym = nil end
 
 local function hand_after_insert(t)
-    local _, cur = t.var.server("varp856_eyeglo_coin_selected")
+    local _, cur = t.var.server("varp_eyeglo_coin_selected")
     if cur == nil or cur < 0 then HAND.sym = nil end
 end
 
@@ -232,7 +232,7 @@ local function select_disc(t, sym)
         return false
     end
     if HAND.sym == sym then
-        local _, cur = t.var.server("varp856_eyeglo_coin_selected")
+        local _, cur = t.var.server("varp_eyeglo_coin_selected")
         if cur ~= nil and cur >= 0 then return true end
     end
     local ok = press(t, "eyeglo_side:inv_layer", slots[sym])
@@ -292,7 +292,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb2497_eyeglo_quest",
+            varp = "varbit_eyeglo_quest",
             constants = {
                 not_started = 0, started = 1, told = 2, listened = 5, heard = 15, sabotaged = 20,
                 discussed = 21, inspected = 22, glue_hint = 23, repaired = 25, discs_given = 27,
@@ -324,12 +324,12 @@ return {
             t.exec(name, t.player.cross_gate, { loc = "gnome_areagate", at = { 2459, 3383, 0 }, near = { 2461, 3385 },
                 far_ok = function(tile) return tile.z <= 3382 end, far_desc = "south of the Stronghold gate, z <= 3382" })
         end
-        -- from south of the gate: while %varp6531_femi_help = 0 a press with Femi within 6 tiles opens her
+        -- from south of the gate: while %varp_torirs_femi_help = 0 a press with Femi within 6 tiles opens her
         -- boxes instead of the gate (gnome_gate.rs2:31-32 -> femi.rs2 @grandtree_femi_boxes); helping sets 2.
         local function enter_stronghold(pfx)
             t.exec("goto-" .. pfx .. ".gate", t.player.goto_tile, 2461, 3379, 0)
             t.exec(pfx .. ".gateApproach", t.player.walk_route, { { 2461, 3382 } })
-            if sv("varp6531_femi_help") ~= 0 then
+            if sv("varp_torirs_femi_help") ~= 0 then
                 gate_in(pfx .. ".gateIn")
                 return
             end
@@ -346,9 +346,9 @@ return {
                 t.expect(pfx .. ".femiBoxes.thanks_page", t.await({ level = function() return t.chat.kind() == "npc" end,
                     note = "Femi's thanks after the boxes" }, 20))
                 t.exec(pfx .. ".femiBoxes-dialog-2", t.chat.play, { "npc:Thanks again friend", "end" })
-                local fr, fh = t.var.server("varp6531_femi_help")
+                local fr, fh = t.var.server("varp_torirs_femi_help")
                 t.check(pfx .. ".femiHelped", fr == "ok" and fh == 2,
-                    "click_loc gnome_areagate -> " .. tostring(press_result) .. "; varp6531_femi_help = " .. tostring(fh)
+                    "click_loc gnome_areagate -> " .. tostring(press_result) .. "; varp_torirs_femi_help = " .. tostring(fh)
                         .. " (" .. tostring(fr) .. "), want 2: the boxes lifted (femi.rs2 @grandtree_femi_boxes)")
                 gate_in(pfx .. ".gateIn")
             else
@@ -419,7 +419,7 @@ return {
         t.exec("goto-inspectBowl", t.player.goto_tile, 2391, 9813, 0)
         t.exec("inspectBowl", t.player.click_loc, "eyeglo_singing_bowl", 1)
         t.ticks(2)
-        t.check("inspectBowl.seen", sv("varb2515_eyeglo_bowl_seen") == 1, "varb2515_eyeglo_bowl_seen=" .. tostring(sv("varb2515_eyeglo_bowl_seen")))
+        t.check("inspectBowl.seen", sv("varbit_eyeglo_bowl_seen") == 1, "varbit_eyeglo_bowl_seen=" .. tostring(sv("varbit_eyeglo_bowl_seen")))
         goto_machine("inspectPanel")
         t.exec("inspectPanel", t.player.click_loc, "eyeglo_machine_clue_panel", 1)
         t.expect("inspectPanel.open", t.ui.await_open("eyeglo_clue_panel", 10))
@@ -434,7 +434,7 @@ return {
         t.expect("inspectMachine.refused", t.msg.expect("You have not unlocked the machine yet"))
         t.key("escape")
         t.ticks(2)
-        t.check("inspectMachine.seen", sv("varb2516_eyeglo_machine_seen") == 1, "varb2516_eyeglo_machine_seen=" .. tostring(sv("varb2516_eyeglo_machine_seen")))
+        t.check("inspectMachine.seen", sv("varbit_eyeglo_machine_seen") == 1, "varbit_eyeglo_machine_seen=" .. tostring(sv("varbit_eyeglo_machine_seen")))
 
         -- ===== talkToBrimstailAgain (1.5)
         goto_brimstail("talkToBrimstailAgain")
@@ -485,7 +485,7 @@ return {
         talk("talkToBrimstailAfterHazelmere", "I've visited Hazelmere, he told me all sorts of interesting things.")
         t.ticks(2)
         t.expect("quest.stage.sabotaged", t.quest.expect_stage("sabotaged"))
-        t.check("sabotaged.broken", sv("varb2502_eyeglo_machine_broken") == 1, "varb2502_eyeglo_machine_broken=" .. tostring(sv("varb2502_eyeglo_machine_broken")))
+        t.check("sabotaged.broken", sv("varbit_eyeglo_machine_broken") == 1, "varbit_eyeglo_machine_broken=" .. tostring(sv("varbit_eyeglo_machine_broken")))
         talk("sabotage", "The machine is broken, I suspect sabotage...!")
         t.ticks(2)
         t.expect("quest.stage.discussed", t.quest.expect_stage("discussed"))
@@ -537,10 +537,10 @@ return {
         t.exec("unlockMachine.click", t.player.click_loc, "eyeglo_gnome_machine_02_multiloc", 1)
         t.expect("unlockMachine.open", t.ui.await_open("eyeglo_gnome_machine_locked", 10))
         t.ticks(3)
-        local cv1 = sv("varb2510_eyeglo_coin_value_1")
-        local cv2 = sv("varb2511_eyeglo_coin_value_2")
-        local cv3 = sv("varb2512_eyeglo_coin_value_3")
-        local cv4 = sv("varb2513_eyeglo_coin_value_4")
+        local cv1 = sv("varbit_eyeglo_coin_value_1")
+        local cv2 = sv("varbit_eyeglo_coin_value_2")
+        local cv3 = sv("varbit_eyeglo_coin_value_3")
+        local cv4 = sv("varbit_eyeglo_coin_value_4")
         t.check("unlockMachine.targets", cv1 > 0 and cv2 > 0 and cv3 > 0 and cv4 > 0, "targets " .. cv1 .. "," .. cv2 .. "," .. cv3 .. "," .. cv4)
         t.key("escape")
         t.ticks(2)
@@ -673,13 +673,13 @@ return {
         select_disc(t, found[1][1].sym)
         press(t, "eyeglo_gnome_machine_locked:unlock_comp_insert")
         hand_after_insert(t)
-        t.check("unlockMachine.inserted", sv("varb2539_eyeglo_unlock_val") == cv1, "unlock_val=" .. tostring(sv("varb2539_eyeglo_unlock_val")) .. " want " .. cv1)
+        t.check("unlockMachine.inserted", sv("varbit_eyeglo_unlock_val") == cv1, "unlock_val=" .. tostring(sv("varbit_eyeglo_unlock_val")) .. " want " .. cv1)
         press(t, "eyeglo_gnome_machine_locked:unlock_button")
         t.expect("unlockMachine.msg", t.msg.expect("The front panel of the machine is unlocked! Well done."))
         t.key("escape")
         t.ticks(2)
         t.expect("quest.stage.ready", t.quest.expect_stage("ready"))
-        t.check("unlockMachine.state", sv("varb2502_eyeglo_machine_broken") == 2, "varb2502_eyeglo_machine_broken=" .. tostring(sv("varb2502_eyeglo_machine_broken")))
+        t.check("unlockMachine.state", sv("varbit_eyeglo_machine_broken") == 2, "varbit_eyeglo_machine_broken=" .. tostring(sv("varbit_eyeglo_machine_broken")))
 
         -- ===== operate the machine (still the unlockMachine puzzle step), reveal
         goto_brimstail("ready")
@@ -699,8 +699,8 @@ return {
                 inserted[#inserted + 1] = row .. ":" .. d.sym
             end
         end
-        t.check("operate.rows", sv("varb2540_eyeglo_operate1_val") == cv2 and sv("varb2541_eyeglo_operate2_val") == cv3 and sv("varb2542_eyeglo_operate3_val") == cv4,
-            "row sums " .. tostring(sv("varb2540_eyeglo_operate1_val")) .. "," .. tostring(sv("varb2541_eyeglo_operate2_val")) .. "," .. tostring(sv("varb2542_eyeglo_operate3_val")) .. " want " .. cv2 .. "," .. cv3 .. "," .. cv4
+        t.check("operate.rows", sv("varbit_eyeglo_operate1_val") == cv2 and sv("varbit_eyeglo_operate2_val") == cv3 and sv("varbit_eyeglo_operate3_val") == cv4,
+            "row sums " .. tostring(sv("varbit_eyeglo_operate1_val")) .. "," .. tostring(sv("varbit_eyeglo_operate2_val")) .. "," .. tostring(sv("varbit_eyeglo_operate3_val")) .. " want " .. cv2 .. "," .. cv3 .. "," .. cv4
                 .. " (inserted " .. table.concat(inserted, " ") .. ")")
         press(t, "eyeglo_gnome_machine_unlocked:correct")
         t.ticks(4)
@@ -747,27 +747,27 @@ return {
 
         cave_out("hunt.caveExit")
         t.exec("goto-killCreature5", t.player.goto_tile, 2461, 3390, 0)
-        kill({ name = "eyeglo_fluffie_5", var = "varb2508_eyeglo_killed_eye_5", label = "killCreature5" })
+        kill({ name = "eyeglo_fluffie_5", var = "varbit_eyeglo_killed_eye_5", label = "killCreature5" })
         t.exec("goto-killCreature6", t.player.goto_tile, 2462, 3444, 0)
-        kill({ name = "eyeglo_fluffie_6", var = "varb2509_eyeglo_killed_eye_6", label = "killCreature6" })
+        kill({ name = "eyeglo_fluffie_6", var = "varbit_eyeglo_killed_eye_6", label = "killCreature6" })
         t.exec("goto-killCreature4", t.player.goto_tile, 2422, 3524, 0)
-        kill({ name = "eyeglo_fluffie_4", var = "varb2507_eyeglo_killed_eye_4", label = "killCreature4" })
+        kill({ name = "eyeglo_fluffie_4", var = "varbit_eyeglo_killed_eye_4", label = "killCreature4" })
         tree_door_in("hunt.treeDoorIn")
         for _, l in ipairs(TREE_LADDERS_UP) do
             t.exec(l[1], t.player.climb, { loc = l[2], op = l[3], op_name = "Climb-up",
                 at = { 2466, 3495, l[4] }, src = { 2466, 3494 }, dest = { 2466, 3494, l[4] + 1 } })
         end
         t.ticks(3)
-        kill({ name = "eyeglo_fluffie_3", var = "varb2506_eyeglo_killed_eye_3", label = "killCreature3" })
+        kill({ name = "eyeglo_fluffie_3", var = "varbit_eyeglo_killed_eye_3", label = "killCreature3" })
         for _, l in ipairs(TREE_LADDERS_DOWN) do
             t.exec(l[1], t.player.climb, { loc = l[2], op = l[3], op_name = "Climb-down",
                 at = { 2466, 3495, l[4] }, src = { 2466, 3494 }, dest = { 2466, 3494, l[4] - 1 } })
         end
         t.ticks(3)
-        kill({ name = "eyeglo_fluffie_2", var = "varb2505_eyeglo_killed_eye_2", label = "killCreature2" })
+        kill({ name = "eyeglo_fluffie_2", var = "varbit_eyeglo_killed_eye_2", label = "killCreature2" })
         tree_door_out("hunt.treeDoorOut")
         cave_in("hunt.enterCave")
-        kill({ name = "eyeglo_fluffie_1", var = "varb2504_eyeglo_killed_eye_1", label = "killCreature1" })
+        kill({ name = "eyeglo_fluffie_1", var = "varbit_eyeglo_killed_eye_1", label = "killCreature1" })
         t.expect("quest.stage.all_dead", t.quest.expect_stage("all_dead"))
         goto_brimstail("allDead")
         talk("allDead", "I've killed all of the spies.", 20)

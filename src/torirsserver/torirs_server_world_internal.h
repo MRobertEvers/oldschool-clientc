@@ -251,7 +251,7 @@ ToriRSServer_BusyUpdate(
     struct ToriRSServer* srv,
     struct ToriRSServerPlayer* player);
 
-/* Content wrote `%varb12393_busy`: hold it, and send what busy now is. */
+/* Content wrote `%varbit_busy`: hold it, and send what busy now is. */
 int
 ToriRSServer_BusyHold(
     struct ToriRSServer* srv,

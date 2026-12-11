@@ -62,7 +62,7 @@ XP by 16: the recorded per-action 72/51/52 are the wiki's 4.5/3.2/3.3.
   - make-X: "What metal would you like to add?"
   - "How many would you like to add?" (1 / X / All)
 - **Obor branch.** The hand-in branches on the Obor kill count
-  (`varp1529_total_hillgiant_boss_kills`). The recording took the "at least 1"
+  (`varp_total_hillgiant_boss_kills`). The recording took the "at least 1"
   branch.
 
 ## The cutscene (T = the fade after "No... follow.")

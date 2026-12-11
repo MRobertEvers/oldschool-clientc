@@ -32,8 +32,8 @@ return {
         "::give rune_arrow 1000",
         "::wield rune_arrow",
         "::give shark 20",
-        "::setvar varp317_troll_quest ^troll_started",
-        "::setvar varb4_troll_told ^true",
+        "::setvar varp_troll_quest ^troll_started",
+        "::setvar varbit_troll_told ^true",
     },
 
     run = function(t)
@@ -140,7 +140,7 @@ return {
         local function challenge(leg)
             t.exec(leg .. ".dad", t.npc.await_present, DAD, 24, 10)
             local pressed, press_detail = t.player.attack(DAD, 2, 8)
-            local _, accepted = t.var.server("varb3_troll_accepted_challenge")
+            local _, accepted = t.var.server("varbit_troll_accepted_challenge")
             t.check(leg .. ".accepted", accepted == 1 and t.chat.kind() == "npc",
                 "Attack -> " .. tostring(pressed) .. " (" .. tostring(press_detail) .. "); troll_accepted_challenge "
                 .. tostring(accepted) .. ", chat " .. t.chat.kind() .. " (4455 [718]: the varbit with Dad's page)")
@@ -154,8 +154,8 @@ return {
         t.exec("a.pray", t.prayer.set, "protectfrommelee", true)
         challenge("a")
         fight("a")
-        local _, stage_a = t.var.server("varp317_troll_quest")
-        local _, death_a = t.var.server("varb5_troll_to_the_death")
+        local _, stage_a = t.var.server("varp_troll_quest")
+        local _, death_a = t.var.server("varbit_troll_to_the_death")
         t.check("a.stage", stage_a == 20 and death_a == 1,
             "at the surrender page: troll_quest " .. tostring(stage_a) .. " (want 20), troll_to_the_death "
             .. tostring(death_a) .. " (want 1; both before the answer, 4455 [925])")
@@ -182,15 +182,15 @@ return {
         ------------------------------------------------------------------
         -- Leg B: unprayed, "I'm not done yet! Prepare to die!"
         ------------------------------------------------------------------
-        t.cheat("::setvar varp317_troll_quest ^troll_started")
-        t.cheat("::setvar varb3_troll_accepted_challenge ^false")
-        t.cheat("::setvar varb5_troll_to_the_death ^false")
+        t.cheat("::setvar varp_troll_quest ^troll_started")
+        t.cheat("::setvar varbit_troll_accepted_challenge ^false")
+        t.cheat("::setvar varbit_troll_to_the_death ^false")
         t.ticks(2)
         local since_b = mark("leg.b")
         challenge("b")
         fight("b")
-        local _, stage_b = t.var.server("varp317_troll_quest")
-        local _, death_b = t.var.server("varb5_troll_to_the_death")
+        local _, stage_b = t.var.server("varp_troll_quest")
+        local _, death_b = t.var.server("varbit_troll_to_the_death")
         t.check("b.stage", stage_b == 20 and death_b == 1,
             "at the surrender page: troll_quest " .. tostring(stage_b) .. ", troll_to_the_death " .. tostring(death_b))
         t.exec("b.answer", t.chat.play, {
@@ -228,7 +228,7 @@ return {
         local trunks_o, plains_o = swings_since(serial_out)
         t.check("b.stands_down", trunks_o + plains_o == 0,
             "Dad's swings in the 16 ticks after the player left the arena: " .. (trunks_o + plains_o))
-        local _, stage_end = t.var.server("varp317_troll_quest")
+        local _, stage_end = t.var.server("varp_troll_quest")
         t.check("stage.end", stage_end == 20, "troll_quest " .. tostring(stage_end))
     end,
 }

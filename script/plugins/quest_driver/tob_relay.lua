@@ -58,15 +58,15 @@ function QD.raid.tob_relay_test(mode, opts)
         kit[#kit + 1] = "::setlevel " .. s .. " 99"
     end
     for _, line in ipairs({
-        "::setvar varb3888_kr_quest ^kr_complete",
-        "::setvar varb3909_kr_knightwaves_state 8",
-        "::setvar varb5451_prayer_rigour_unlocked 1",
-        "::setvar varb5452_prayer_augury_unlocked 1",
-        "::setvar varb5453_prayer_preserve_unlocked 1",
-        "::setvar varb16097_prayer_deadeye_unlocked 1",
-        "::setvar varb16098_prayer_mystic_vigour_unlocked 1",
-        "::setvar varb358_deserttreasure ^dt_complete",
-        "::setvar varb4070_spellbook 1",
+        "::setvar varbit_kr_quest ^kr_complete",
+        "::setvar varbit_kr_knightwaves_state 8",
+        "::setvar varbit_prayer_rigour_unlocked 1",
+        "::setvar varbit_prayer_augury_unlocked 1",
+        "::setvar varbit_prayer_preserve_unlocked 1",
+        "::setvar varbit_prayer_deadeye_unlocked 1",
+        "::setvar varbit_prayer_mystic_vigour_unlocked 1",
+        "::setvar varbit_deserttreasure ^dt_complete",
+        "::setvar varbit_spellbook 1",
         -- barbarian vial smashing: a last dose leaves no vial (owner 2026-10-12)
         "::setvar varp8023_barbarian_vial_smash 1",
     }) do kit[#kit + 1] = line end
@@ -107,9 +107,9 @@ function QD.raid.tob_relay_test(mode, opts)
         "::~charge toxic_tots_charged 2500",
         "::give dragon_warhammer 1",
         "::give bh_rune_pouch 1",
-        "::setvar varb29_rune_pouch_type_1 2", "::setvar varb1624_rune_pouch_quantity_1 600",
-        "::setvar varb1622_rune_pouch_type_2 7", "::setvar varb1625_rune_pouch_quantity_2 400",
-        "::setvar varb1623_rune_pouch_type_3 8", "::setvar varb1626_rune_pouch_quantity_3 200",
+        "::setvar varbit_rune_pouch_type_1 2", "::setvar varbit_rune_pouch_quantity_1 600",
+        "::setvar varbit_rune_pouch_type_2 7", "::setvar varbit_rune_pouch_quantity_2 400",
+        "::setvar varbit_rune_pouch_type_3 8", "::setvar varbit_rune_pouch_quantity_3 200",
     }) do kit[#kit + 1] = line end
     -- VERZIK P3'S SPECIAL WEAPON (owner, 2026-10-12: "p3 should be using dragon
     -- dagger or dragon claws or crystal halberd as the spec weapons, not dragon
@@ -435,7 +435,7 @@ function QD.raid.tob_relay_test(mode, opts)
             t.key("escape")
             return
         end
-        local _, points = t.var.varbit("varb6460_tob_midwaychest_points")
+        local _, points = t.var.varbit("varbit_tob_midwaychest_points")
         points = tonumber(points) or 0
         local p0, bought = points, {}
         -- (slots kept free: the Nylocas' and Verzik's gear switches need room to
@@ -452,7 +452,7 @@ function QD.raid.tob_relay_test(mode, opts)
             if wr ~= "ok" then return false end
             if t.ui.invoke(cell, 2) ~= "ok" then return false end
             t.ticks(1)
-            local _, now = t.var.varbit("varb6460_tob_midwaychest_points")
+            local _, now = t.var.varbit("varbit_tob_midwaychest_points")
             now = tonumber(now) or points
             if now >= points then return false end
             points = now

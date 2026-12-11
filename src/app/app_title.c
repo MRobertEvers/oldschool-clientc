@@ -156,7 +156,7 @@ app_title_flames_start(struct App* app)
      *
      * A wider backdrop (titlewide.png, 1089) is centred on the 765 frame and
      * does: its strips are cut 22 columns OUTSIDE each frame edge, and the
-     * profile places the two components there with no lean (osrs242_ui.ini).
+     * profile places the two components there with no lean (client_revconfig_osrs242_ui.ini).
      * Cut flush with the frame instead, the fire leant 22 columns out of its
      * own strip and lost them: on a canvas wider than 765 (a phone's 895) the
      * outer edge of each flame stopped dead in mid-air.

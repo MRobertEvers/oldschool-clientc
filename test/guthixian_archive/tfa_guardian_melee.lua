@@ -63,8 +63,8 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_whileguthixsleeps",
-        "::setvar varb16354_wgs_tfa_shortcut_unlocked 1",
-        "::setvar varb16426_tfa_miniquest 2",
+        "::setvar varbit_wgs_tfa_shortcut_unlocked 1",
+        "::setvar varbit_tfa_miniquest 2",
         "::setlevel hitpoints 99",
         "::setlevel prayer 99",
         "::setlevel ranged 99",

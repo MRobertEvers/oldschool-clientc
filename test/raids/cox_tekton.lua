@@ -25,8 +25,8 @@ local function kit()
         lines[#lines + 1] = "::setlevel " .. s .. " 99"
     end
     for _, line in ipairs({
-        "::setvar varb3888_kr_quest ^kr_complete",
-        "::setvar varb3909_kr_knightwaves_state 8",
+        "::setvar varbit_kr_quest ^kr_complete",
+        "::setvar varbit_kr_knightwaves_state 8",
     }) do lines[#lines + 1] = line end
     for _, obj in ipairs({ "fris_kingly_helm", "barbassault_penance_fighter_torso", "black_dragonhide_chaps",
             "hundred_gauntlets_level_10", "abyssal_tentacle", "dragon_parryingdagger", "enchanted_onyx_amulet",

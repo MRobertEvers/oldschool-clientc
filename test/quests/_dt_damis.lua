@@ -9,8 +9,8 @@ return {
     fixture = "fresh_lumbridge.ini",
     max_frames = 80000,
     setup = {
-        "::setvar varb358_deserttreasure 11",
-        "::setvar varb383_fd_shadowwarrior_quest 3",
+        "::setvar varbit_deserttreasure 11",
+        "::setvar varbit_fd_shadowwarrior_quest 3",
         "::setlevel hitpoints 99",
         "::setlevel prayer 70",
         "::setlevel magic 99",
@@ -53,7 +53,7 @@ return {
                     break
                 end
             end
-            if var("varb4118_prayer_protectfrommelee") ~= 1 then protect_melee() end
+            if var("varbit_prayer_protectfrommelee") ~= 1 then protect_melee() end
         end
 
         t.ticks(2)
@@ -66,8 +66,8 @@ return {
         t.ticklog.mark("leg.cross")
         t.exec("cross", t.player.walk_to, 2739, 5089, 6)
         t.ticks(2)
-        t.check("spawn.hint", var("varb14192_current_hint_arrow") == 7,
-            "current_hint_arrow " .. tostring(var("varb14192_current_hint_arrow")))
+        t.check("spawn.hint", var("varbit_current_hint_arrow") == 7,
+            "current_hint_arrow " .. tostring(var("varbit_current_hint_arrow")))
 
         -- water blasts to both kills; he comes beside the player and swings
         t.ticklog.mark("leg.form1")
@@ -75,7 +75,7 @@ return {
         local casts = 0
         local answers = {}
         for _ = 1, 200 do
-            local stage = var("varb383_fd_shadowwarrior_quest")
+            local stage = var("varbit_fd_shadowwarrior_quest")
             if stage == 5 then break end
             if stage == 4 and not form2_marked then
                 t.ticklog.mark("leg.form2")
@@ -93,10 +93,10 @@ return {
         t.check("form1.transform", form2_marked, "fd_shadowwarrior_quest reached 4 (the second form); casts " .. summary)
         t.ticks(8)
         t.ticklog.mark("leg.after")
-        t.check("kill.stage", var("varb383_fd_shadowwarrior_quest") == 5,
-            "fd_shadowwarrior_quest " .. tostring(var("varb383_fd_shadowwarrior_quest")) .. " after " .. casts .. " casts")
-        t.check("kill.hint", var("varb14192_current_hint_arrow") == 0,
-            "current_hint_arrow " .. tostring(var("varb14192_current_hint_arrow")))
+        t.check("kill.stage", var("varbit_fd_shadowwarrior_quest") == 5,
+            "fd_shadowwarrior_quest " .. tostring(var("varbit_fd_shadowwarrior_quest")) .. " after " .. casts .. " casts")
+        t.check("kill.hint", var("varbit_current_hint_arrow") == 0,
+            "current_hint_arrow " .. tostring(var("varbit_current_hint_arrow")))
 
         -- the diamond on his death tile, owner only ([1151]); the generic pickup ([1153]..[1154])
         t.exec("diamond.take", t.player.click_obj, "fd_dark_diamond", 3)

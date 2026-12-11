@@ -1220,7 +1220,7 @@ def body_lines(lines, line):
     _01's body is `@eaa_academic_talk;`, not nothing. Reading up to the first
     `[` gave every header but the last of a stack an empty body (b71: EAA's
     talkToAcademic graded CONTENT_GAP, "[opnpc1,fortis_academic_01] never
-    reads %varb11193_eaa")."""
+    reads %varbit_eaa")."""
     index = line
     while index < len(lines):
         text = lines[index].strip()

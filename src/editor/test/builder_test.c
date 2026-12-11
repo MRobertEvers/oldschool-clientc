@@ -195,10 +195,10 @@ fixture_loc(struct Builder_Model* model)
     step(t, BUILDER_STEP_ANIM, "human_pickuptable", "", "", "");
     step(t, BUILDER_STEP_SOUND, "pick2", "", "", "");
     step(t, BUILDER_STEP_DELAY, "1", "", "", "");
-    step(t, BUILDER_STEP_IF_VAR, "varp7_mock_quest_progress", "=", "2", "");
+    step(t, BUILDER_STEP_IF_VAR, "varp_torirs_mock_quest_progress", "=", "2", "");
     step(t, BUILDER_STEP_MES, "", "", "", "You find a bucket in the crate.");
     step(t, BUILDER_STEP_GIVE, "bucket_empty", "1", "", "");
-    step(t, BUILDER_STEP_SET_VAR, "varp7_mock_quest_progress", "3", "", "");
+    step(t, BUILDER_STEP_SET_VAR, "varp_torirs_mock_quest_progress", "3", "", "");
     step(t, BUILDER_STEP_ELSE, "", "", "", "");
     step(t, BUILDER_STEP_MES, "", "", "", "There is nothing interesting in the crate.");
     step(t, BUILDER_STEP_END, "", "", "", "");
@@ -271,7 +271,7 @@ fixture_npc(
     n = node(model, "served", BUILDER_NODE_OBJBOX, "The patron hands you a beer.", "thanks");
     snprintf(n->obj, sizeof(n->obj), "%s", "beer");
     n = node(model, "work", BUILDER_NODE_BRANCH, "", "nowork");
-    snprintf(n->obj, sizeof(n->obj), "%s", "varp7_mock_quest_progress");
+    snprintf(n->obj, sizeof(n->obj), "%s", "varp_torirs_mock_quest_progress");
     n->arm_count = 1;
     snprintf(n->arms[0].cmp, sizeof(n->arms[0].cmp), "%s", "<");
     snprintf(n->arms[0].value, sizeof(n->arms[0].value), "%s", "2");
@@ -280,7 +280,7 @@ fixture_npc(
     snprintf(n->expr, sizeof(n->expr), "%s", "neutral");
     n = node(model, "start", BUILDER_NODE_QUEST, "", "thanks");
     n->quest = BUILDER_QUEST_START;
-    snprintf(n->obj, sizeof(n->obj), "%s", "varp7_mock_quest_progress");
+    snprintf(n->obj, sizeof(n->obj), "%s", "varp_torirs_mock_quest_progress");
     snprintf(n->value, sizeof(n->value), "%s", "2");
     n = node(model, "nowork", BUILDER_NODE_NPC, "Not today. Anything else?", "ask");
     snprintf(n->expr, sizeof(n->expr), "%s", "sad");
@@ -541,7 +541,7 @@ test_dialogue(void)
     check(contains(text, "[label,ed_port_roberts_bar_patron_thanks]")
               && count_of(text, "@ed_port_roberts_bar_patron_thanks;") == 2,
           "a tail two arms share is written once and jumped to twice");
-    check(contains(text, "if (%varp7_mock_quest_progress < 2) {") && contains(text, "} else {"),
+    check(contains(text, "if (%varp_torirs_mock_quest_progress < 2) {") && contains(text, "} else {"),
           "a branch is if / else with the default arm");
     check(contains(text, "Welcome to the bar, <displayname>."), "{player} becomes the display-name helper");
     check(contains(text, "~chatplayer_anim(^chat_happy, \"A beer, please.\");"),
@@ -549,7 +549,7 @@ test_dialogue(void)
     check(contains(text, "~chatplayer(\"Thanks.\");"), "a player page without one");
     check(contains(text, "if (inv_total(inv, coins) < 2) {"), "a dialogue step uses the loc vocabulary");
     check(contains(text, "~objbox(beer, \"The patron hands you a beer.\");"), "an item box");
-    check(contains(text, "%varp7_mock_quest_progress = 2;"), "the quest start writes the progress var");
+    check(contains(text, "%varp_torirs_mock_quest_progress = 2;"), "the quest start writes the progress var");
     check(contains(text, "    return;\n") || contains(text, "return;\n"), "an End returns");
     check(issues.errors == 0, "the fixture has no errors");
 
@@ -907,7 +907,7 @@ shell_sweep(
 static void
 test_shell(const char* content)
 {
-    static const char k_block[] = "[ed_shell]\nname=Thing\nmultivarbit=varb346_golem_a\nmultivarp=default\n"
+    static const char k_block[] = "[ed_shell]\nname=Thing\nmultivarbit=varbit_golem_a\nmultivarp=default\n"
                                   "multinpc1=-1\nmultinpc2=ed_child_a\nmultinpc4=ed_child_b\n"
                                   "multinpc5=ed_child_c\nop1=Talk-to\n\n";
     static const char k_plain[] = "[ed_plain]\nname=Rock\nmultivarbit=default\nmultivarp=default\n"
@@ -921,7 +921,7 @@ test_shell(const char* content)
 
     check(Builder_ShellParse(&shell, BUILDER_SUBJECT_NPC, k_block, strlen(k_block)), "a multinpc is a shell");
     check(shell.slot_count == 5 && shell.var_kind == BUILDER_SHELL_VAR_VARBIT
-              && strcmp(shell.var, "varb346_golem_a") == 0,
+              && strcmp(shell.var, "varbit_golem_a") == 0,
           "1-based slots up to the highest stated, and the varbit");
     check(Builder_ShellSlotHidden(&shell.slots[0]) && Builder_ShellSlotHidden(&shell.slots[2]),
           "-1 and a skipped slot are hidden");
@@ -948,7 +948,7 @@ test_shell(const char* content)
 
     edited = shell;
     edited.var_kind = BUILDER_SHELL_VAR_VARP;
-    snprintf(edited.var, sizeof(edited.var), "%s", "varp7_mock_quest_progress");
+    snprintf(edited.var, sizeof(edited.var), "%s", "varp_torirs_mock_quest_progress");
     Builder_ShellRemoveSlot(&edited, 4);
     check(shell_roundtrip(doc, "npc:ed_shell", k_block, strlen(k_block), &edited, &count) && count == 3,
           "switching to a varp clears the varbit and dropping the last slot removes its line");
@@ -957,7 +957,7 @@ test_shell(const char* content)
     check(shell.slot_count == 0 && strcmp(shell.name, "ed_plain") == 0, "a plain loc is not a shell");
     edited = shell;
     edited.var_kind = BUILDER_SHELL_VAR_VARBIT;
-    snprintf(edited.var, sizeof(edited.var), "%s", "varb346_golem_a");
+    snprintf(edited.var, sizeof(edited.var), "%s", "varbit_golem_a");
     Builder_ShellInsertSlot(&edited, 0, "ed_rock_full");
     Builder_ShellInsertSlot(&edited, 1, "-1");
     check(shell_roundtrip(doc, "loc:ed_plain", k_plain, strlen(k_plain), &edited, &count) && count == 4,
@@ -989,9 +989,9 @@ test_preview(void)
     int count = 0;
     int n;
 
-    check(Builder_VarNameId("varb346_golem_a", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
+    check(Builder_VarNameId("varbit_golem_a", &kind, &id) && kind == BUILDER_PREVIEW_VARBIT && id == 346,
           "a varbit's id comes from its name");
-    check(Builder_VarNameId("varp7_mock_quest_progress", &kind, &id) && kind == BUILDER_PREVIEW_VARP && id == 7,
+    check(Builder_VarNameId("varp_torirs_mock_quest_progress", &kind, &id) && kind == BUILDER_PREVIEW_VARP && id == 7,
           "a varp's too");
     check(!Builder_VarNameId("cooksquest", &kind, &id), "an unprefixed name has no id");
     for( int i = 0; i < 7; i++ )
@@ -1629,7 +1629,7 @@ test_authority(const char* tmp)
 
         /* The shell editor publishes the preview value. */
         {
-            static const char k_shell[] = "[ed_shell_loc]\nmultivarbit=varb346_golem_a\nmultivarp=-1\n"
+            static const char k_shell[] = "[ed_shell_loc]\nmultivarbit=varbit_golem_a\nmultivarp=-1\n"
                                           "multiloc1=ed_a\nmultiloc2=-1\nmultiloc3=ed_b\n";
             struct EditorUiPanel* sp = Editor_UiFindPanel(&ui, BUILDER_PANEL_SHELL);
             struct Editor_DocHandle handle;
@@ -1985,7 +1985,7 @@ lint_var_known(
     const char* name)
 {
     (void)user_data;
-    return strcmp(name, "varp7_mock_quest_progress") == 0;
+    return strcmp(name, "varp_torirs_mock_quest_progress") == 0;
 }
 
 static int
@@ -2140,7 +2140,7 @@ name_known_fake(
 {
     (void)user_data;
     if( kind == BUILDER_NAME_VAR )
-        return strcmp(name, "varp7_mock_quest_progress") == 0;
+        return strcmp(name, "varp_torirs_mock_quest_progress") == 0;
     return strcmp(name, "chatplayer") == 0;
 }
 

@@ -105,8 +105,8 @@ Learner/Void example inventory (:294-330). Every seat carries the same set.
 - **Supplies**: `br_4dose2restore` x5, `br_4dose2combat` x2,
   `br_4doserangerspotion` x2, `br_4dosepotionofsaradomin` x4, `anglerfish` x4;
   one slot free. Topped up at the chests (section 6).
-- **Prayer unlocks** (`::setvar`, every seat): `varb3888_kr_quest
-  ^kr_complete` and `varb3909_kr_knightwaves_state 8` (Piety, Chivalry);
+- **Prayer unlocks** (`::setvar`, every seat): `varbit_kr_quest
+  ^kr_complete` and `varbit_kr_knightwaves_state 8` (Piety, Chivalry);
   `varb5451/5452/5453_prayer_*_unlocked 1` (Rigour, Augury, Preserve);
   `varb16097/16098` (Deadeye, Mystic Vigour). Content finding: nothing in the
   content checks these yet (`[proc,prayer_checks]` gates on level only), and
@@ -120,7 +120,7 @@ them (OPHELD clears it).
 **The freezer** (Maiden; the wiki's trio has exactly one, :612 "in solo to trio
 there is one freezer", and Ice Barrage is "essentially mandatory", :600): the
 seat that leads the orb order (seat 1, the leader: "let the freezers lead in
-orb order", :597) also carries Ancient Magicks (`::setvar varb4070_spellbook
+orb order", :597) also carries Ancient Magicks (`::setvar varbit_spellbook
 1`) and the Ice Barrage runes. The Learner inventory keeps them in a rune
 pouch (:321-330); there is no pouch-loading cheat, so the runes ride loose
 (`waterrune`, `deathrune`, `bloodrune`: three stacks, two supply slots fewer
@@ -1102,7 +1102,7 @@ at every distance: 1,239 of 1,241 walking crabs).
    room every seat walks to the room's door before the ready barrier. Rules and
    sources: ROOM_TRANSITIONS.md.
 4. **Supply chests** after Bloat and after Sotetseg (`tob_midway_chest_closed`
-   -> `tob_midway_stores`, a points store; `varb6460_tob_midwaychest_points`):
+   -> `tob_midway_stores`, a points store; `varbit_tob_midwaychest_points`):
    each seat buys restores first, then food, for the rooms ahead.
 5. **Dawnbringer**: after Xarpus, seat 1 searches the skeleton.
 6. **Verzik**, then the trapdoor (`tob_dungeon_verzik_throne_door_opened`), the

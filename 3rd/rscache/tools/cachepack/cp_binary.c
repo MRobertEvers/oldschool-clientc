@@ -874,7 +874,7 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
          * filler. `config_`, not `configs_`: the sparse save elides
          * `<type>_<id>` filler and these lines are the file's whole point. */
         const char* name =
-            archive_id < index.max && index.names ? index.names[archive_id] : NULL;
+            lc_pack_name(&index, archive_id);
         char filler[32];
         if( !name )
         {
@@ -884,7 +884,7 @@ cp_raw_groups_export(struct CP_Ctx* ctx)
                 lc_pack_free(&index);
                 return 0;
             }
-            name = index.names[archive_id];
+            name = lc_pack_name(&index, archive_id);
         }
 
         int size = 0;
@@ -987,9 +987,9 @@ cp_raw_groups_import(
     int written = 0;
     int missing = 0;
     int dirty = 0;
-    for( int archive_id = 0; archive_id < index.max; archive_id++ )
+    LC_PACK_FOR_EACH(&index, archive_id)
     {
-        const char* name = index.names ? index.names[archive_id] : NULL;
+        const char* name = lc_pack_name(&index, archive_id);
         if( !name )
             continue;
         if( raw_group_claimed(ctx, config_table, archive_id) )
@@ -1048,7 +1048,7 @@ cp_raw_groups_import(
                 cp_member_pack_load(&members, stem, "memberpack", "record");
                 if( members.max > 0 )
                 {
-                    file_ids = malloc((size_t)members.max * sizeof(int));
+                    file_ids = malloc((size_t)members.count * sizeof(int));
                     if( !file_ids )
                     {
                         lc_pack_free(&members);
@@ -1056,8 +1056,8 @@ cp_raw_groups_import(
                         lc_pack_free(&index);
                         return 0;
                     }
-                    for( int member = 0; member < members.max; member++ )
-                        if( members.names && members.names[member] )
+                    LC_PACK_FOR_EACH(&members, member)
+                        if( lc_pack_name(&members, member) )
                             file_ids[file_count++] = member;
                 }
                 lc_pack_free(&members);

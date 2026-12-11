@@ -5,7 +5,7 @@ return {
         -- ::complete quest_xmarksthespot is not a prerequisite: Veos's Port Sarim ferry runs only after X Marks the Spot (cok_veos_sarim_gate, clientofkourend.rs2)
         "::setlevel attack 99", "::setlevel strength 99", "::setlevel defence 99", "::setlevel hitpoints 99", "::setlevel crafting 30", "::setlevel construction 26", "::complete quest_xmarksthespot" },
     run = function(t)
-        t.quest.bind({ varp = "varb693_ga",
+        t.quest.bind({ varp = "varbit_ga",
             constants = { not_started = 0, mary = 2, flour = 4, gate = 8, trail = 10, lair = 12, gordon2 = 14, mary2 = 16, clay = 18, gordon_clay = 20, fur = 22, gordon_fur = 24, dye = 26, gordon_dye = 28, mount = 30, finish = 32, complete = 34 },
             display = "Getting Ahead", points = 1,
             row = "quest_gettingahead" })
@@ -87,7 +87,7 @@ return {
         t.exec("goto-gate", t.player.goto_tile, 1256, 3686, 0)
         local gate = t.player.by_symbol("loc", "ga_fencegate_l")
         t.exec("ga.flourGate", t.player.use_on, "pot_flour", gate)
-        t.exec("ga.trail", t.var.await, "varb693_ga", 10, 30)
+        t.exec("ga.trail", t.var.await, "varbit_ga", 10, 30)
         t.exec("ga.potBack", t.inv.await, "pot_empty", 1, 3)
         -- 10: follow the trail: pickaxe, clay, planks, bear fur, cave
         t.exec("goto-rocks", t.player.goto_tile, 1223, 3655, 0)
@@ -112,13 +112,13 @@ return {
         t.exec("goto-cave", t.player.goto_tile, 1212, 3650, 0)
         t.exec("ga.cave", t.player.click_loc, "ga_cave", 1)
         t.exec("ga.cave.chat", t.chat.play, { "options", "choose:Yes." })
-        t.exec("ga.cave.lair", t.var.await, "varb693_ga", 12, 10)
+        t.exec("ga.cave.lair", t.var.await, "varbit_ga", 12, 10)
         t.exec("ga.beastPresent", t.npc.await_present, "ga_beast", 20, 10)
         t.exec("ga.attack", t.player.attack, "ga_beast", 2, 40)
         t.exec("ga.kill", t.npc.await_dead_engaged, 300, 12, { eat = { item = "shark", below = 40 } })
         t.check("ga.special", t.msg.expect("stamps the ground") == "ok", "rock-fall special seen")
         t.check("ga.rockhit", t.msg.expect("rock crashes") == "ok", "rock damage seen")
-        t.exec("ga.stage14", t.var.await, "varb693_ga", 14, 5)
+        t.exec("ga.stage14", t.var.await, "varbit_ga", 14, 5)
         t.exec("ga.skeleton", t.player.click_loc, "ga_skeleton", 1)
         t.exec("ga.skeleton.has", t.inv.await, "ga_journal", 1, 10)
         t.exec("ga.journal", t.player.inv_op, "ga_journal", 1)
@@ -201,7 +201,7 @@ return {
         t.player.walk_to(1239, 3684, 10)
         t.exec("ga.build", t.player.click_loc, "ga_mounted_head_hotspot", 1)
         t.exec("ga.build.chat", t.chat.play, { "options", "choose:Yes." })
-        t.exec("ga.build.stage", t.var.await, "varb693_ga", 32, 10)
+        t.exec("ga.build.stage", t.var.await, "varbit_ga", 32, 10)
         t.exec("ga.build.planksGone", t.inv.await_all, { woodplank = 0 }, 3)
         house_out("leave4")
         t.exec("goto-gordon5", t.player.goto_tile, 1247, 3686, 0)

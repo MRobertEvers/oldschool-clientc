@@ -28,7 +28,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb334_feud_var",
+            varp = "varbit_feud_var",
             constants = {
                 not_started = 0, started = 1, drunk_told = 2, gangs_asked = 3,
                 camels_bought = 4, receipts_given = 5, joined = 6, picked_one = 7,
@@ -181,7 +181,7 @@ return {
         t.exec("urchin", t.player.talk_to, "feud_street_urchin", 1)
         t.exec("urchin-pages", t.chat.drain, {})
         t.expect("quest.stage.urchin_distracting", t.quest.expect_stage("urchin_distracting"))
-        local mark_a, mark_b = t.var.server("varb329_feud_closest_villager")
+        local mark_a, mark_b = t.var.server("varbit_feud_closest_villager")
         local mark = tonumber(mark_b) or tonumber(mark_a)
         t.check("urchin-mark", mark ~= nil and mark >= 1 and mark <= 3, "the urchin's mark: villager " .. tostring(mark))
         t.exec("pocket2", t.player.talk_to, "feud_villager_multi_" .. tostring(mark or 2), 3)

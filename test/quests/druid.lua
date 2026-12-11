@@ -61,7 +61,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varp80_druidquest",
+            varp = "varp_druidquest",
             constants = {
                 complete = 4,
                 given_ingredients = 3,

@@ -59,7 +59,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb1803_fairy_farmers_quest",
+            varp = "varbit_fairy_farmers_quest",
             constants = {
                 not_started = 0, started = 10, gardeners_done = 20, godfather = 30, nuff = 40,
                 zandar = 50, malignius = 60, enchanted = 70, secateurs = 80, complete = 90,
@@ -70,7 +70,7 @@ return {
         })
         t.ticklog.start()
         local function stage(name, want)
-            local _, v = t.var.server("varb1803_fairy_farmers_quest")
+            local _, v = t.var.server("varbit_fairy_farmers_quest")
             t.check("stage." .. name, v == want, "stage " .. tostring(v) .. " want " .. tostring(want))
         end
         local function plain(s)
@@ -282,9 +282,9 @@ return {
         tele("shed", "0_50_49_1_33")
         t.exec("shed", t.player.click_loc, "zanarisdoor", 1, { at = { 3202, 3169, 0 } })
         t.ticks(8)
-        local _, gf = t.var.server("varb1808_fairy_godfather_check")
+        local _, gf = t.var.server("varbit_fairy_godfather_check")
         t.check("zanaris.godfather_check", gf == 1, "varbit 1808 " .. tostring(gf))
-        local _, qc = t.var.server("varb1807_fairy_queen_check")
+        local _, qc = t.var.server("varbit_fairy_queen_check")
         t.check("zanaris.queen_check", qc == 1, "varbit 1807 " .. tostring(qc))
         tele("godfather", "0_38_69_14_13")
         talk("godfather", "fairy_godfather_multi", {
@@ -464,15 +464,15 @@ return {
             "player:Great, thanks very much.",
         })
         stage("malignius", 60)
-        local _, i1 = t.var.server("varb1804_fairy_nature_item1")
-        local _, i2 = t.var.server("varb1805_fairy_nature_item2")
-        local _, i3 = t.var.server("varb1806_fairy_nature_item3")
+        local _, i1 = t.var.server("varbit_fairy_nature_item1")
+        local _, i2 = t.var.server("varbit_fairy_nature_item2")
+        local _, i3 = t.var.server("varbit_fairy_nature_item3")
         t.check("roll", i1 ~= nil and i1 >= 0 and i1 <= 28 and i2 == i1 + 1 and i3 == i1 + 2,
             "rows " .. tostring(i1) .. ", " .. tostring(i2) .. ", " .. tostring(i3))
         -- The recorded roll, for the journal's rows [2324].
-        t.cheat("::setvar varb1804_fairy_nature_item1 26", false)
-        t.cheat("::setvar varb1805_fairy_nature_item2 27", false)
-        t.cheat("::setvar varb1806_fairy_nature_item3 28", false)
+        t.cheat("::setvar varbit_fairy_nature_item1 26", false)
+        t.cheat("::setvar varbit_fairy_nature_item2 27", false)
+        t.cheat("::setvar varbit_fairy_nature_item3 28", false)
         t.ticks(2)
         local J_ESSENCE = join(J_ZANARIS, {
             "<str>I spoke to fairy Nuff who sent me, with a list of the Fairy",
@@ -539,7 +539,7 @@ return {
         local base_x, base_z = tile_in.x - 28, tile_in.z - 27
         t.exec("grove.walk", t.player.goto_tile, base_x + 7, base_z + 25, 0)
         -- Protect from Melee as the recorder had it [4249]: 41 of 41 of its swings 0.
-        local _, pray_now = t.var.varbit("varb4118_prayer_protectfrommelee")
+        local _, pray_now = t.var.varbit("varbit_prayer_protectfrommelee")
         if pray_now ~= 1 then
             t.ui.tab("prayer")
             t.ticks(2)
@@ -547,7 +547,7 @@ return {
             t.ui.invoke(pw, 1)
             t.ticks(2)
         end
-        local _, pray_on = t.var.varbit("varb4118_prayer_protectfrommelee")
+        local _, pray_on = t.var.varbit("varbit_prayer_protectfrommelee")
         t.check("grove.protect_melee", pray_on == 1, "varb4118 " .. tostring(pray_on))
         t.ui.tab("inventory")
         local attack_result, attack_detail
@@ -597,7 +597,7 @@ return {
         t.ticks(2)
         t.expect("rating.line", t.msg.expect("You gave a 5/5 rating to a quest: "))
         t.check("rating.closed", t.ui.await_close("questscroll", 6) == "ok", "the scroll shut with the rating")
-        local _, qp = t.var.server("varp101_qp")
+        local _, qp = t.var.server("varp_qp")
         t.note("qp after the quest: " .. tostring(qp))
 
         -- Malignius's sale of a new pair after the quest [wiki].

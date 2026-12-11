@@ -5,14 +5,14 @@ local function plain_read(s)
     return (string.gsub(string.gsub(s, "<[^>]*>", ""), "^%s*(.-)%s*$", "%1"))
 end
 local VARBITS = {
-    { 2, "varb1832_dragonslayer_secret_told" }, { 6, "varb3741_dragonslayer_crandor_found_secret_door" },
-    { 11, "varb3742_dragonslayer_instructions_melzar" }, { 12, "varb3743_dragonslayer_instructions_oracle" },
-    { 13, "varb3744_dragonslayer_instructions_wormbrain" }, { 14, "varb3745_dragonslayer_instructions_ship" },
-    { 15, "varb3746_dragonslayer_instructions_shield" }, { 17, "varb3747_dragonslayer_used_silk" },
-    { 18, "varb3748_dragonslayer_used_bowl_unfired" }, { 19, "varb3749_dragonslayer_used_lobster_pot" },
-    { 20, "varb3750_dragonslayer_used_wizards_mind_bomb" }, { 21, "varb3751_dragonslayer_asked_ned" },
-    { 22, "varb3752_dragonslayer_ned_knows_ship_is_fixed" }, { 23, "varb3753_dragonslayer_asked_generals" },
-    { 24, "varb18306_dragonslayer_champion_explained_elvarg" },
+    { 2, "varbit_dragonslayer_secret_told" }, { 6, "varbit_dragonslayer_crandor_found_secret_door" },
+    { 11, "varbit_dragonslayer_instructions_melzar" }, { 12, "varbit_dragonslayer_instructions_oracle" },
+    { 13, "varbit_dragonslayer_instructions_wormbrain" }, { 14, "varbit_dragonslayer_instructions_ship" },
+    { 15, "varbit_dragonslayer_instructions_shield" }, { 17, "varbit_dragonslayer_used_silk" },
+    { 18, "varbit_dragonslayer_used_bowl_unfired" }, { 19, "varbit_dragonslayer_used_lobster_pot" },
+    { 20, "varbit_dragonslayer_used_wizards_mind_bomb" }, { 21, "varbit_dragonslayer_asked_ned" },
+    { 22, "varbit_dragonslayer_ned_knows_ship_is_fixed" }, { 23, "varbit_dragonslayer_asked_generals" },
+    { 24, "varbit_dragonslayer_champion_explained_elvarg" },
 }
 local STATES = {
     { cite = '4556 [233]', stage = 1, var = 0, items = {  }, rows = {
@@ -274,7 +274,7 @@ return {
                 local on = math.floor(st.var / (2 ^ vb[1])) % 2
                 set("::setvar " .. vb[2] .. " " .. on)
             end
-            set("::setvar varp176_dragonquest " .. st.stage)
+            set("::setvar varp_dragonquest " .. st.stage)
             local r, j = t.ui.journal_open("Dragon Slayer I")
             if r == "ok" then
                 t.ui.journal_close()

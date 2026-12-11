@@ -43,7 +43,7 @@ return {
     setup = {
         "::setlevel hitpoints 99", "::setlevel prayer 99", "::setlevel defence 99",
         "::setlevel ranged 99", "::setlevel magic 99",
-        "::setvar varp172_option_nodef 1",
+        "::setvar varp_option_nodef 1",
         "::give magic_shortbow 1", "::give rune_arrow 1000",
     },
     run = function(t)
@@ -139,7 +139,7 @@ return {
         end
         t.check("zulrah.killed", gone ~= nil, "Zulrah gone on tick " .. tostring(gone))
         t.ticks(10)
-        local _, kills = t.var.server("varp1518_total_snakeboss_kills")
+        local _, kills = t.var.server("varp_total_snakeboss_kills")
         t.check("zulrah.handoff", kills == 1, "the session's kill count after the death: " .. tostring(kills))
     end,
 }

@@ -94,7 +94,7 @@ Files: `quest_golem/scripts/golem.rs2` (the golem, start, completion, journal),
 
 ## 2. Stages and vars
 
-`varp437_golem_quest` is `perm, transmit=yes`: every write below reaches the
+`varp_golem_quest` is `perm, transmit=yes`: every write below reaches the
 client. `golem_a` (346) is the stage; `golem_b` (347) the research.
 
 | var | old -> new | tick | goes out with |

@@ -50,10 +50,10 @@ finished in VS Code (the last is entirely the editor's).
 // scope=perm keeps it across logins. transmit=no: only the server reads it;
 // write transmit=yes when a client script must see it.
 //
-// A script reads and writes it as %varp9517_thistlewick_quest
+// A script reads and writes it as %varp_torirs_thistlewick_quest
 // A variable's name carries its kind and its id. One written with neither, [my_name],
 // is given both by the first RUN, here and in every script of the lane that reads it.
-[varp9517_thistlewick_quest]
+[varp_torirs_thistlewick_quest]
 scope=perm
 clientcode=default
 transmit=no
@@ -92,7 +92,7 @@ wholeread=deny
 //   Greyfang (in the den)         the boss (thistle_den.rs2); drops his pelt
 //   Elder Bramwen                 takes the pelt: the legend was true
 //
-// %varp9517_thistlewick_quest takes the ^thistlewick_* stages in
+// %varp_torirs_thistlewick_quest takes the ^thistlewick_* stages in
 // ../configs/quest_thistlewick.constant.
 //
 // Every npc, loc and obj named here is a Catalog "Copy to new" of a cache
@@ -101,15 +101,15 @@ wholeread=deny
 // --------------------------------------------------------- Elder Bramwen ----
 
 [opnpc1,thistle_elder]
-if (%varp9517_thistlewick_quest = ^thistlewick_not_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_not_started) {
     @thistle_elder_offer;
-} else if (%varp9517_thistlewick_quest = ^thistlewick_slain) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_slain) {
     @thistle_elder_finish;
-} else if (%varp9517_thistlewick_quest = ^thistlewick_complete) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_complete) {
     ~chatnpc_anim(^chat_happy, "Not a sheep lost since you went down there. Thistlewick owes you, friend.");
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_started) {
     ~chatnpc_anim(^chat_quiz, "Have you spoken to Odo? He sat up with the flock last night.");
     ~chatnpc_anim(^chat_neutral, "You'll find him walking round the sheep pen, just east of the old mill.");
     return;
@@ -132,7 +132,7 @@ switch_int (~p_choice3("Out of the ground?", 1, "What can I do?", 2, "I'm only p
 }
 ~chatnpc_anim(^chat_quiz, "Will you find out what is taking our sheep, and put an end to it?");
 if (~p_choice2_header("Yes.", 1, "No.", 2, "Start The Thistlewick Howl?") = 1) {
-    %varp9517_thistlewick_quest = ^thistlewick_started;
+    %varp_torirs_thistlewick_quest = ^thistlewick_started;
     mes("You've started a new quest: @q_mes@The Thistlewick Howl</col>");
     ~chatplayer_anim(^chat_happy, "I'll find your sheep-thief.");
     ~chatnpc_anim(^chat_happy, "Bless you. Start with Odo, our shepherd. He sat up with the flock last night.");
@@ -150,17 +150,17 @@ if (inv_total(inv, thistle_pelt) < 1) {
 ~chatnpc_anim(^chat_shock, "That grey... Greyfang! Grandmother's stories were true, then.");
 ~chatnpc_anim(^chat_happy, "We'll wall that cellar up properly this time. Take this, with the whole village's thanks.");
 inv_del(inv, thistle_pelt, 1);
-%varp9517_thistlewick_quest = ^thistlewick_complete;
+%varp_torirs_thistlewick_quest = ^thistlewick_complete;
 ~thistlewick_rewards;
 
 // ------------------------------------------------------------------ Odo ----
 
 [opnpc1,thistle_shepherd]
-if (%varp9517_thistlewick_quest = ^thistlewick_not_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_not_started) {
     ~chatnpc_anim(^chat_neutral, "Can't stop to chat. I've the flock to count, and there are fewer sheep in that pen every morning.");
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_started) {
     ~chatplayer_anim(^chat_quiz, "The elder says you sat up with the flock last night.");
     ~chatnpc_anim(^chat_worried, "I did. Near midnight something grey came over the wall, quick as you like, and took a ewe by the neck.");
     ~chatnpc_anim(^chat_worried, "I followed its tracks in the mud. Paws as wide as my hand, straight to the old mill and in under the back door.");
@@ -168,10 +168,10 @@ if (%varp9517_thistlewick_quest = ^thistlewick_started) {
     ~chatplayer_anim(^chat_quiz, "Can I get into the cellar?");
     ~chatnpc_anim(^chat_neutral, "The miller left me the key. I hid it in the hay bales by the mill, so the children couldn't go poking about down there.");
     ~chatnpc_anim(^chat_worried, "Dig it out if you're brave enough. I'm not going down there.");
-    %varp9517_thistlewick_quest = ^thistlewick_heard;
+    %varp_torirs_thistlewick_quest = ^thistlewick_heard;
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_heard) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_heard) {
     if (inv_total(inv, thistle_cellar_key) > 0) {
         ~chatnpc_anim(^chat_worried, "You found it, then. The cellar door is inside the mill. Mind yourself.");
         return;
@@ -179,11 +179,11 @@ if (%varp9517_thistlewick_quest = ^thistlewick_heard) {
     ~chatnpc_anim(^chat_neutral, "The key's in the hay bales by the mill door. Right at the bottom, where no child would dig.");
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_unlocked) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_unlocked) {
     ~chatnpc_anim(^chat_worried, "Still hear it at night, I do. Whatever's down there, it's still down there.");
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_slain) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_slain) {
     ~chatnpc_anim(^chat_shock, "You went down there and came back? Then the elder will want to see you, and whatever you found.");
     return;
 }
@@ -192,7 +192,7 @@ if (%varp9517_thistlewick_quest = ^thistlewick_slain) {
 // ------------------------------------------------------------- hay bales ----
 
 [oploc1,thistle_haybales]
-if (%varp9517_thistlewick_quest ! ^thistlewick_heard) {
+if (%varp_torirs_thistlewick_quest ! ^thistlewick_heard) {
     mes("Just hay.");
     return;
 }
@@ -215,22 +215,22 @@ inv_add(inv, thistle_cellar_key, 1);
 if (map_instance_find(coord) ! ^map_instance_none) {
     return;
 }
-if (%varp9517_thistlewick_quest < ^thistlewick_heard) {
+if (%varp_torirs_thistlewick_quest < ^thistlewick_heard) {
     mes("The cellar door is locked. Deep scratches score the boards around it.");
     return;
 }
-if (%varp9517_thistlewick_quest = ^thistlewick_heard) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_heard) {
     if (inv_total(inv, thistle_cellar_key) < 1) {
         mes("The cellar door is locked. Odo hid the key in the hay bales by the mill.");
         return;
     }
     inv_del(inv, thistle_cellar_key, 1);
-    %varp9517_thistlewick_quest = ^thistlewick_unlocked;
+    %varp_torirs_thistlewick_quest = ^thistlewick_unlocked;
     mes("The old key turns stiffly. Cold air and the smell of wet fur come up from below.");
     ~thistle_den_enter(true);
     return;
 }
-if (%varp9517_thistlewick_quest >= ^thistlewick_slain) {
+if (%varp_torirs_thistlewick_quest >= ^thistlewick_slain) {
     mes("You climb down into the empty den.");
 }
 ~thistle_den_enter(false);
@@ -241,25 +241,25 @@ if (%varp9517_thistlewick_quest >= ^thistlewick_slain) {
 // cache's), so the journal opens with ::thistlewick_journal.
 [proc,thistlewick_journal]
 def_string $text;
-if (%varp9517_thistlewick_quest = ^thistlewick_not_started) {
+if (%varp_torirs_thistlewick_quest = ^thistlewick_not_started) {
     $text = append(^journal_todo, "I can start this quest by speaking to ");
     $text = append($text, ^journal_highlight);
     $text = append($text, "Elder Bramwen");
     $text = append($text, ^journal_todo);
     $text = append($text, " in the hall at Thistlewick.");
-} else if (%varp9517_thistlewick_quest = ^thistlewick_started) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_started) {
     $text = append(^journal_done, "Something takes Thistlewick's sheep at night, and a howl comes up out of the ground.|");
     $text = append($text, ^journal_todo);
     $text = append($text, "Elder Bramwen asked me to find out what. I should ask Odo the shepherd, who sat up with the flock.");
-} else if (%varp9517_thistlewick_quest = ^thistlewick_heard) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_heard) {
     $text = append(^journal_done, "Odo followed huge paw prints into the shut mill, to its cellar door.|");
     $text = append($text, ^journal_todo);
     $text = append($text, "He hid the cellar key at the bottom of the hay bales by the mill. I should find it and see what is down there.");
-} else if (%varp9517_thistlewick_quest = ^thistlewick_unlocked) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_unlocked) {
     $text = append(^journal_done, "I unlocked the mill's cellar. Beyond it is a cave: Greyfang's old den.|");
     $text = append($text, ^journal_todo);
     $text = append($text, "Something still lives down there. I should go back down and deal with it.");
-} else if (%varp9517_thistlewick_quest = ^thistlewick_slain) {
+} else if (%varp_torirs_thistlewick_quest = ^thistlewick_slain) {
     $text = append(^journal_done, "I killed Greyfang, the wolf in the cave under the mill.|");
     $text = append($text, ^journal_todo);
     $text = append($text, "I should take his pelt to Elder Bramwen.");
@@ -285,15 +285,15 @@ mes("Congratulations, you've completed a quest: @q_mes@The Thistlewick Howl</col
 // ::thistlewick_done, ::thistlewick_journal, ::thistlewick_tele, ::thistlewick_test.
 
 [debugproc,thistlewick]
-%varp9517_thistlewick_quest = ^thistlewick_not_started;
+%varp_torirs_thistlewick_quest = ^thistlewick_not_started;
 mes("Thistlewick: not started.");
 
 [debugproc,thistlewick_start]
-%varp9517_thistlewick_quest = ^thistlewick_started;
+%varp_torirs_thistlewick_quest = ^thistlewick_started;
 mes("Thistlewick: started.");
 
 [debugproc,thistlewick_done]
-%varp9517_thistlewick_quest = ^thistlewick_complete;
+%varp_torirs_thistlewick_quest = ^thistlewick_complete;
 mes("Thistlewick: complete.");
 
 [debugproc,thistlewick_journal]
@@ -371,15 +371,15 @@ if ($handle = ^map_instance_none) {
     mes("There is no room for another instance just now.");
     return;
 }
-%varp6600_map_instance_handle = $handle;
+%varp_torirs_map_instance_handle = $handle;
 p_telejump(map_instance_coord($handle, 32, 20, 0));
 // The template's own npcs (its spawn rows) stand in this copy too, each on its
 // tile; they go with the copy. Delete the line for an empty copy.
 map_instance_spawnnpcs($handle);
 
 // Greyfang is dead: the den is empty, and a pelt not yet taken lies on his bed.
-if (%varp9517_thistlewick_quest >= ^thistlewick_slain) {
-    if (%varp9517_thistlewick_quest = ^thistlewick_slain & inv_total(inv, thistle_pelt) < 1) {
+if (%varp_torirs_thistlewick_quest >= ^thistlewick_slain) {
+    if (%varp_torirs_thistlewick_quest = ^thistlewick_slain & inv_total(inv, thistle_pelt) < 1) {
         obj_add(map_instance_coord($handle, 32, 36, 0), thistle_pelt, 1, 200);
         mes("Greyfang's pelt still lies on his bed of straw.");
     }
@@ -485,8 +485,8 @@ map_instance_var_set(map_instance_find(npc_coord), $reg, $value);
 // The death: the quest moves on, and the pelt drops where he fell.
 [ai_queue3,thistle_greyfang]
 if (npc_findhero = true) {
-    if (%varp9517_thistlewick_quest = ^thistlewick_unlocked) {
-        %varp9517_thistlewick_quest = ^thistlewick_slain;
+    if (%varp_torirs_thistlewick_quest = ^thistlewick_unlocked) {
+        %varp_torirs_thistlewick_quest = ^thistlewick_slain;
         mes("Greyfang falls. The howling under Thistlewick is over.");
         obj_add(npc_coord, thistle_pelt, 1, 200);
     }

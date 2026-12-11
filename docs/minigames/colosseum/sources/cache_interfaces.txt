@@ -2896,29 +2896,29 @@
   	$ammo_obj9 = inv_getobj(inv_879, 0);    (scripts/combat_interface_sp_redraw_187.cs2:79)
   (only the lines that name a selected record are quoted)
 
-[clientscript 546] wear_updateslot_546    (pack/12_clientscripts.pack:547)  why= reads varbit varb9800_colosseum_sol_grapple_pending
-  if (%varb9800_colosseum_sol_grapple_pending = 1) {    (scripts/wear_updateslot_546.cs2:16)
+[clientscript 546] wear_updateslot_546    (pack/12_clientscripts.pack:547)  why= reads varbit varbit_colosseum_sol_grapple_pending
+  if (%varbit_colosseum_sol_grapple_pending = 1) {    (scripts/wear_updateslot_546.cs2:16)
   (only the lines that name a selected record are quoted)
 
-[clientscript 974] deathkeep_left_redraw_974    (pack/12_clientscripts.pack:975)  why= reads varp varp4142_dizanas_quiver_temp_ammo, reads varp varp4141_dizanas_quiver_temp_ammo_amount
-  		$lost_subid_int14, $lost_y_int15 = ~torirs_deathkeep_emptied_slot(%varp4142_dizanas_quiver_temp_ammo, %varp4141_dizanas_quiver_temp_ammo_amount, $columns_int1, $gap_int2, $margin_int3, $lost_subid_int14, "Dizana's quiver");    (scripts/deathkeep_left_redraw_974.cs2:74)
-  		$grave_subid_int12, $grave_y_int13 = ~torirs_deathkeep_item_slot(%varp4142_dizanas_quiver_temp_ammo, %varp4141_dizanas_quiver_temp_ammo_amount, $columns_int1, $gap_int2, $margin_int3, $grave_subid_int12, "Dizana's quiver");    (scripts/deathkeep_left_redraw_974.cs2:76)
+[clientscript 974] deathkeep_left_redraw_974    (pack/12_clientscripts.pack:975)  why= reads varp varp_dizanas_quiver_temp_ammo, reads varp varp_dizanas_quiver_temp_ammo_amount
+  		$lost_subid_int14, $lost_y_int15 = ~torirs_deathkeep_emptied_slot(%varp_dizanas_quiver_temp_ammo, %varp_dizanas_quiver_temp_ammo_amount, $columns_int1, $gap_int2, $margin_int3, $lost_subid_int14, "Dizana's quiver");    (scripts/deathkeep_left_redraw_974.cs2:74)
+  		$grave_subid_int12, $grave_y_int13 = ~torirs_deathkeep_item_slot(%varp_dizanas_quiver_temp_ammo, %varp_dizanas_quiver_temp_ammo_amount, $columns_int1, $gap_int2, $margin_int3, $grave_subid_int12, "Dizana's quiver");    (scripts/deathkeep_left_redraw_974.cs2:76)
   (only the lines that name a selected record are quoted)
 
-[clientscript 1797] torirs_zone_scale    (pack/12_clientscripts.pack:1797)  why= reads varp varp4131_total_colosseum_waves_completed
-  	} else if (~inzone(29641745, 298617908, %varp3916_gravestone_creation_death_coord) = 1 & %varp4131_total_colosseum_waves_completed < 100) {    (scripts/torirs_zone_scale.cs2:15)
+[clientscript 1797] torirs_zone_scale    (pack/12_clientscripts.pack:1797)  why= reads varp varp_total_colosseum_waves_completed
+  	} else if (~inzone(29641745, 298617908, %varp_gravestone_creation_death_coord) = 1 & %varp_total_colosseum_waves_completed < 100) {    (scripts/torirs_zone_scale.cs2:15)
   (only the lines that name a selected record are quoted)
 
-[clientscript 3522] torirs_setbonus_text    (pack/12_clientscripts.pack:3522)  why= reads varbit varb9992_worn_items_dizanas_quiver_charged
-  if (%varb9992_worn_items_dizanas_quiver_charged = 1) {    (scripts/torirs_setbonus_text.cs2:94)
+[clientscript 3522] torirs_setbonus_text    (pack/12_clientscripts.pack:3522)  why= reads varbit varbit_worn_items_dizanas_quiver_charged
+  if (%varbit_worn_items_dizanas_quiver_charged = 1) {    (scripts/torirs_setbonus_text.cs2:94)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4103] torirs_collection_boss_complete    (pack/12_clientscripts.pack:4103)  why= reads varbit varb9990_collection_bosses_colosseum_completed
-  		return(%varb9990_collection_bosses_colosseum_completed);    (scripts/torirs_collection_boss_complete.cs2:98)
+[clientscript 4103] torirs_collection_boss_complete    (pack/12_clientscripts.pack:4103)  why= reads varbit varbit_collection_bosses_colosseum_completed
+  		return(%varbit_collection_bosses_colosseum_completed);    (scripts/torirs_collection_boss_complete.cs2:98)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4780] ca_specific_taskcount    (pack/12_clientscripts.pack:4780)  why= reads varbit varb9778_ca_total_tasks_completed_colosseum
-  		$taskcount_int1 = %varb9778_ca_total_tasks_completed_colosseum;    (scripts/ca_specific_taskcount.cs2:50)
+[clientscript 4780] ca_specific_taskcount    (pack/12_clientscripts.pack:4780)  why= reads varbit varbit_ca_total_tasks_completed_colosseum
+  		$taskcount_int1 = %varbit_ca_total_tasks_completed_colosseum;    (scripts/ca_specific_taskcount.cs2:50)
   (only the lines that name a selected record are quoted)
 
 [clientscript 4918] torirs_inv_total_value_preview    (pack/12_clientscripts.pack:4918)  why= reads interface colosseum_intermission, reads inv colosseum_rewards
@@ -2957,16 +2957,16 @@
   	return(struct_param($modifier_struct0, param_1897));    (scripts/torirs_colosseum_mod_desc2.cs2:9)
   }    (scripts/torirs_colosseum_mod_desc2.cs2:10)
 
-[clientscript 4922] torirs_var4130_tier    (pack/12_clientscripts.pack:4922)  why= reads varp varp4130_colosseum_glory
-  if (%varp4130_colosseum_glory < 2000) {    (scripts/torirs_var4130_tier.cs2:3)
-  } else if (%varp4130_colosseum_glory < 5000) {    (scripts/torirs_var4130_tier.cs2:5)
-  } else if (%varp4130_colosseum_glory < 8000) {    (scripts/torirs_var4130_tier.cs2:7)
-  } else if (%varp4130_colosseum_glory < 12000) {    (scripts/torirs_var4130_tier.cs2:9)
-  } else if (%varp4130_colosseum_glory < 16000) {    (scripts/torirs_var4130_tier.cs2:11)
-  } else if (%varp4130_colosseum_glory < 20000) {    (scripts/torirs_var4130_tier.cs2:13)
+[clientscript 4922] torirs_var4130_tier    (pack/12_clientscripts.pack:4922)  why= reads varp varp_colosseum_glory
+  if (%varp_colosseum_glory < 2000) {    (scripts/torirs_var4130_tier.cs2:3)
+  } else if (%varp_colosseum_glory < 5000) {    (scripts/torirs_var4130_tier.cs2:5)
+  } else if (%varp_colosseum_glory < 8000) {    (scripts/torirs_var4130_tier.cs2:7)
+  } else if (%varp_colosseum_glory < 12000) {    (scripts/torirs_var4130_tier.cs2:9)
+  } else if (%varp_colosseum_glory < 16000) {    (scripts/torirs_var4130_tier.cs2:11)
+  } else if (%varp_colosseum_glory < 20000) {    (scripts/torirs_var4130_tier.cs2:13)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4923] torirs_colosseum_reward_chest    (pack/12_clientscripts.pack:4923)  why= name, reads varc varc1195_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
+[clientscript 4923] torirs_colosseum_reward_chest    (pack/12_clientscripts.pack:4923)  why= name, reads varc varc_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
   // 4923    (scripts/torirs_colosseum_reward_chest.cs2:1)
   [clientscript,torirs_colosseum_reward_chest](int $points_int0, int $modifiers_int1)    (scripts/torirs_colosseum_reward_chest.cs2:2)
   def_int $root_int2 = 56623105;    (scripts/torirs_colosseum_reward_chest.cs2:3)
@@ -2974,7 +2974,7 @@
   def_int $content_int4 = 56623107;    (scripts/torirs_colosseum_reward_chest.cs2:5)
   def_string $title_string0 = "Fortis Colosseum";    (scripts/torirs_colosseum_reward_chest.cs2:6)
   ~steelborder_228($frame_int3, $title_string0, 0);    (scripts/torirs_colosseum_reward_chest.cs2:7)
-  %varc1195_colosseum_reward_chest_2_tab = 0;    (scripts/torirs_colosseum_reward_chest.cs2:8)
+  %varc_colosseum_reward_chest_2_tab = 0;    (scripts/torirs_colosseum_reward_chest.cs2:8)
   def_component $box_component5 = interface_864:5;    (scripts/torirs_colosseum_reward_chest.cs2:9)
   ~torirs_framed_box_draw($box_component5, 0, 0, 0, if_getwidth($box_component5), if_getheight($box_component5), 3712, 7496785);    (scripts/torirs_colosseum_reward_chest.cs2:10)
   ~torirs_loot_summary_tabs;    (scripts/torirs_colosseum_reward_chest.cs2:11)
@@ -2983,13 +2983,13 @@
   def_int $card_int7 = 56623114;    (scripts/torirs_colosseum_reward_chest.cs2:14)
   def_int $card_int8 = 56623115;    (scripts/torirs_colosseum_reward_chest.cs2:15)
   ~torirs_colosseum_modifiers_list_draw($modifiers_int1, $card_int6, $card_int7, $card_int8);    (scripts/torirs_colosseum_reward_chest.cs2:16)
-  %varc1195_colosseum_reward_chest_2_tab = 0;    (scripts/torirs_colosseum_reward_chest.cs2:17)
+  %varc_colosseum_reward_chest_2_tab = 0;    (scripts/torirs_colosseum_reward_chest.cs2:17)
   ~colosseum_reward_chest_2_update_tab_content;    (scripts/torirs_colosseum_reward_chest.cs2:18)
 
-[clientscript 4924] torirs_loot_summary_tabs    (pack/12_clientscripts.pack:4924)  why= reads varc varc1195_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
+[clientscript 4924] torirs_loot_summary_tabs    (pack/12_clientscripts.pack:4924)  why= reads varc varc_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
   def_component $tabs_component0 = interface_864:6;    (scripts/torirs_loot_summary_tabs.cs2:3)
-  $x_int1 = ~torirs_framed_tab($tabs_component0, $x_int1, 0, $tab_width_int2, 4, 7496785, "Loot", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(0, %varc1195_colosseum_reward_chest_2_tab));    (scripts/torirs_loot_summary_tabs.cs2:7)
-  $x_int1 = ~torirs_framed_tab($tabs_component0, $x_int1, 1, $tab_width_int2, 4, 7496785, "Summary", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(1, %varc1195_colosseum_reward_chest_2_tab));    (scripts/torirs_loot_summary_tabs.cs2:9)
+  $x_int1 = ~torirs_framed_tab($tabs_component0, $x_int1, 0, $tab_width_int2, 4, 7496785, "Loot", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(0, %varc_colosseum_reward_chest_2_tab));    (scripts/torirs_loot_summary_tabs.cs2:7)
+  $x_int1 = ~torirs_framed_tab($tabs_component0, $x_int1, 1, $tab_width_int2, 4, 7496785, "Summary", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(1, %varc_colosseum_reward_chest_2_tab));    (scripts/torirs_loot_summary_tabs.cs2:9)
   (only the lines that name a selected record are quoted)
 
 [clientscript 4925] colosseum_reward_chest_2_tab_click    (pack/12_clientscripts.pack:4925)  why= name
@@ -2997,21 +2997,21 @@
   [clientscript,colosseum_reward_chest_2_tab_click](int $tab_int0)    (scripts/colosseum_reward_chest_2_tab_click.cs2:2)
   ~colosseum_reward_chest_2_update_tab_change($tab_int0);    (scripts/colosseum_reward_chest_2_tab_click.cs2:3)
 
-[clientscript 4926] colosseum_reward_chest_2_update_tab_change    (pack/12_clientscripts.pack:4926)  why= name, reads varc varc1195_colosseum_reward_chest_2_tab
+[clientscript 4926] colosseum_reward_chest_2_update_tab_change    (pack/12_clientscripts.pack:4926)  why= name, reads varc varc_colosseum_reward_chest_2_tab
   // 4926    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:1)
   [proc,colosseum_reward_chest_2_update_tab_change](int $tab_int0)    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:2)
-  %varc1195_colosseum_reward_chest_2_tab = $tab_int0;    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:3)
+  %varc_colosseum_reward_chest_2_tab = $tab_int0;    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:3)
   ~torirs_loot_summary_tabs;    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:4)
   ~colosseum_reward_chest_2_update_tab_content;    (scripts/colosseum_reward_chest_2_update_tab_change.cs2:5)
 
-[clientscript 4927] colosseum_reward_chest_2_update_tab_content    (pack/12_clientscripts.pack:4927)  why= name, reads varc varc1195_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
+[clientscript 4927] colosseum_reward_chest_2_update_tab_content    (pack/12_clientscripts.pack:4927)  why= name, reads varc varc_colosseum_reward_chest_2_tab, reads interface colosseum_reward_chest_2
   // 4927    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:1)
   [proc,colosseum_reward_chest_2_update_tab_content]    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:2)
   def_component $summary_component0 = interface_864:7;    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:3)
   def_component $loot_component1 = interface_864:12;    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:4)
   if_sethide(true, $summary_component0);    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:5)
   if_sethide(true, $loot_component1);    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:6)
-  switch_int (%varc1195_colosseum_reward_chest_2_tab) {    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:7)
+  switch_int (%varc_colosseum_reward_chest_2_tab) {    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:7)
   	case 0 :    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:8)
   		if_sethide(false, $loot_component1);    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:9)
   	case 1 :    (scripts/colosseum_reward_chest_2_update_tab_content.cs2:10)
@@ -3066,17 +3066,17 @@
   def_component $text_component1 = interface_864:18;    (scripts/torirs_gp_text.cs2:3)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4930] colosseum_reward_chest_2_summary_draw    (pack/12_clientscripts.pack:4930)  why= name, reads interface colosseum_reward_chest_2, reads varp varp4136_colosseum_last_wave_duration, reads varp varp4137_colosseum_total_duration, reads varp varp4132_colosseum_current_glory, reads varp varp4134_colosseum_wave_damage_taken
+[clientscript 4930] colosseum_reward_chest_2_summary_draw    (pack/12_clientscripts.pack:4930)  why= name, reads interface colosseum_reward_chest_2, reads varp varp_colosseum_last_wave_duration, reads varp varp_colosseum_total_duration, reads varp varp_colosseum_current_glory, reads varp varp_colosseum_wave_damage_taken
   // 4930    (scripts/colosseum_reward_chest_2_summary_draw.cs2:1)
   [proc,colosseum_reward_chest_2_summary_draw](int $wave_int0, int $flag_int1)    (scripts/colosseum_reward_chest_2_summary_draw.cs2:2)
   def_component $summary_component2 = interface_864:7;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:3)
   cc_deleteall($summary_component2);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:4)
   def_int $unused_int3 = 0;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:5)
-  def_string $time_text_string0 = ~torirs_secs_hms(~torirs_scale60_round(%varp4136_colosseum_last_wave_duration), 1);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:6)
-  def_int $total_secs_int4 = ~torirs_scale60_round(%varp4137_colosseum_total_duration);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:7)
+  def_string $time_text_string0 = ~torirs_secs_hms(~torirs_scale60_round(%varp_colosseum_last_wave_duration), 1);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:6)
+  def_int $total_secs_int4 = ~torirs_scale60_round(%varp_colosseum_total_duration);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:7)
   def_string $total_time_string1 = ~torirs_secs_hms($total_secs_int4, 1);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:8)
-  def_string $glory_string2 = tostring(%varp4132_colosseum_current_glory);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:9)
-  if (%varp4132_colosseum_current_glory = ^max_32bit_int) {    (scripts/colosseum_reward_chest_2_summary_draw.cs2:10)
+  def_string $glory_string2 = tostring(%varp_colosseum_current_glory);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:9)
+  if (%varp_colosseum_current_glory = ^max_32bit_int) {    (scripts/colosseum_reward_chest_2_summary_draw.cs2:10)
   	$glory_string2 = "Lots!";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:11)
   }    (scripts/colosseum_reward_chest_2_summary_draw.cs2:12)
   def_int $wave_bonus_int5 = calc(100 * $wave_int0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:13)
@@ -3084,7 +3084,7 @@
   	$wave_bonus_int5 = calc($wave_bonus_int5 + 1000);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:15)
   }    (scripts/colosseum_reward_chest_2_summary_draw.cs2:16)
   def_int $speed_bonus_int6 = 0;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:17)
-  def_int $secs_int7 = %varp4136_colosseum_last_wave_duration;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:18)
+  def_int $secs_int7 = %varp_colosseum_last_wave_duration;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:18)
   if ($secs_int7 > 0 & $secs_int7 < 500) {    (scripts/colosseum_reward_chest_2_summary_draw.cs2:19)
   	$speed_bonus_int6 = calc((500 - $secs_int7) * $wave_int0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:20)
   }    (scripts/colosseum_reward_chest_2_summary_draw.cs2:21)
@@ -3106,7 +3106,7 @@
   	$index_count9 = calc($index_count9 + 1);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:37)
   }    (scripts/colosseum_reward_chest_2_summary_draw.cs2:38)
   def_int $damage_bonus_int13 = 0;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:39)
-  if (%varp4134_colosseum_wave_damage_taken <= 0) {    (scripts/colosseum_reward_chest_2_summary_draw.cs2:40)
+  if (%varp_colosseum_wave_damage_taken <= 0) {    (scripts/colosseum_reward_chest_2_summary_draw.cs2:40)
   	$damage_bonus_int13 = calc($wave_int0 * 100);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:41)
   }    (scripts/colosseum_reward_chest_2_summary_draw.cs2:42)
   def_string $line_string3 = "Wave complete: ";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:43)
@@ -3123,7 +3123,7 @@
   ~torirs_cc_create_text($summary_component2, 5, 495, 0, 49, 2, 0, 8192, 20, 2, 0, $line_string3, 1, 16777215, 0, 1, 0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:54)
   $line_string3 = "Damage taken: ";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:55)
   ~torirs_cc_create_text($summary_component2, 6, 495, 0, 71, 0, 0, 8192, 20, 2, 0, $line_string3, 1, 16750623, 2, 1, 0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:56)
-  $line_string3 = " <col=0dc10d>+<tostring($damage_bonus_int13)></col> (<tostring(%varp4134_colosseum_wave_damage_taken)>)";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:57)
+  $line_string3 = " <col=0dc10d>+<tostring($damage_bonus_int13)></col> (<tostring(%varp_colosseum_wave_damage_taken)>)";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:57)
   ~torirs_cc_create_text($summary_component2, 7, 495, 0, 71, 2, 0, 8192, 20, 2, 0, $line_string3, 1, 16777215, 0, 1, 0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:58)
   $line_string3 = "Total Glory";    (scripts/colosseum_reward_chest_2_summary_draw.cs2:59)
   ~torirs_cc_create_text($summary_component2, 8, 496, 0, 100, 0, 0, 8192, 20, 2, 0, $line_string3, 1, 16750623, 1, 1, 0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:60)
@@ -3134,7 +3134,7 @@
   $line_string3 = $total_time_string1;    (scripts/colosseum_reward_chest_2_summary_draw.cs2:65)
   ~torirs_cc_create_text($summary_component2, 11, 495, 0, 120, 2, 0, 8192, 20, 2, 0, $line_string3, 1, 16777215, 1, 1, 0);    (scripts/colosseum_reward_chest_2_summary_draw.cs2:66)
 
-[clientscript 4931] torirs_colosseum_intermission    (pack/12_clientscripts.pack:4931)  why= name, reads interface colosseum_intermission_2, reads inv colosseum_rewards_previous, reads inv colosseum_rewards_future, reads varc varc1196_colosseum_intermission_2_tab
+[clientscript 4931] torirs_colosseum_intermission    (pack/12_clientscripts.pack:4931)  why= name, reads interface colosseum_intermission_2, reads inv colosseum_rewards_previous, reads inv colosseum_rewards_future, reads varc varc_colosseum_intermission_2_tab
   // 4931    (scripts/torirs_colosseum_intermission.cs2:1)
   [clientscript,torirs_colosseum_intermission](int $wave_int0, int $mod_int1, int $mod_int2, int $mod_int3, int $loot_gp_int4, int $kept_gp_int5, int $earned_gp_int6, int $modifiers_int7)    (scripts/torirs_colosseum_intermission.cs2:2)
   def_int $root_int8 = 56688641;    (scripts/torirs_colosseum_intermission.cs2:3)
@@ -3209,7 +3209,7 @@
   if_settext("<~tostring_spacer($kept_gp_int5, $comma_string1)> GP", $kept_gp_component23);    (scripts/torirs_colosseum_intermission.cs2:72)
   ~torirs_colosseum_claim_continue_draw($wave_int0);    (scripts/torirs_colosseum_intermission.cs2:73)
   ~torirs_colosseum_mod_set_tabs($mod_int1, $mod_int2, $mod_int3, $wave_int0);    (scripts/torirs_colosseum_intermission.cs2:74)
-  %varc1196_colosseum_intermission_2_tab = 0;    (scripts/torirs_colosseum_intermission.cs2:75)
+  %varc_colosseum_intermission_2_tab = 0;    (scripts/torirs_colosseum_intermission.cs2:75)
   def_component $mods_box_component24 = interface_865:24;    (scripts/torirs_colosseum_intermission.cs2:76)
   ~torirs_framed_box_draw($mods_box_component24, 0, 0, 0, if_getwidth($mods_box_component24), if_getheight($mods_box_component24), 3712, 7496785);    (scripts/torirs_colosseum_intermission.cs2:77)
   ~torirs_colosseum_view_tabs;    (scripts/torirs_colosseum_intermission.cs2:78)
@@ -3225,7 +3225,7 @@
   def_int $card_int27 = 56688674;    (scripts/torirs_colosseum_intermission.cs2:88)
   ~torirs_colosseum_modifiers_list_draw($modifiers_int7, $card_int25, $card_int26, $card_int27);    (scripts/torirs_colosseum_intermission.cs2:89)
 
-[clientscript 4932] torirs_colosseum_claim_continue_draw    (pack/12_clientscripts.pack:4932)  why= name, reads interface colosseum_intermission_2, reads varbit varb9788_colosseum_selected_modifier
+[clientscript 4932] torirs_colosseum_claim_continue_draw    (pack/12_clientscripts.pack:4932)  why= name, reads interface colosseum_intermission_2, reads varbit varbit_colosseum_selected_modifier
   // 4932    (scripts/torirs_colosseum_claim_continue_draw.cs2:1)
   [proc,torirs_colosseum_claim_continue_draw](int $gold_int0)    (scripts/torirs_colosseum_claim_continue_draw.cs2:2)
   def_component $continue_component1 = interface_865:41;    (scripts/torirs_colosseum_claim_continue_draw.cs2:3)
@@ -3242,7 +3242,7 @@
   	if_setonmouseleave(null, $claim_component2);    (scripts/torirs_colosseum_claim_continue_draw.cs2:14)
   }    (scripts/torirs_colosseum_claim_continue_draw.cs2:15)
   $sub_int3 = 0;    (scripts/torirs_colosseum_claim_continue_draw.cs2:16)
-  if (%varb9788_colosseum_selected_modifier > 0) {    (scripts/torirs_colosseum_claim_continue_draw.cs2:17)
+  if (%varbit_colosseum_selected_modifier > 0) {    (scripts/torirs_colosseum_claim_continue_draw.cs2:17)
   	~torirs_stone_label_hover("Continue", $continue_component1, 495, 0);    (scripts/torirs_colosseum_claim_continue_draw.cs2:18)
   } else {    (scripts/torirs_colosseum_claim_continue_draw.cs2:19)
   	$sub_int3 = ~v2_stone_button_486($continue_component1);    (scripts/torirs_colosseum_claim_continue_draw.cs2:20)
@@ -3263,12 +3263,12 @@
   ~torirs_colosseum_mod_set_card(56688656, 2, $choice_int0, $choice_int1, $choice_int2, $has_loot_int3);    (scripts/torirs_colosseum_mod_set_tabs.cs2:4)
   ~torirs_colosseum_mod_set_card(56688657, 3, $choice_int0, $choice_int1, $choice_int2, $has_loot_int3);    (scripts/torirs_colosseum_mod_set_tabs.cs2:5)
 
-[clientscript 4935] torirs_colosseum_mod_set_card    (pack/12_clientscripts.pack:4935)  why= name, reads varbit varb9788_colosseum_selected_modifier
+[clientscript 4935] torirs_colosseum_mod_set_card    (pack/12_clientscripts.pack:4935)  why= name, reads varbit varbit_colosseum_selected_modifier
   // 4935    (scripts/torirs_colosseum_mod_set_card.cs2:1)
   [proc,torirs_colosseum_mod_set_card](component $card_component0, int $slot_int1, int $choice_int2, int $choice_int3, int $choice_int4, int $has_loot_int5)    (scripts/torirs_colosseum_mod_set_card.cs2:2)
   def_struct $modifier_struct6 = null;    (scripts/torirs_colosseum_mod_set_card.cs2:3)
   def_int $selected_int7 = 0;    (scripts/torirs_colosseum_mod_set_card.cs2:4)
-  if (%varb9788_colosseum_selected_modifier = $slot_int1) {    (scripts/torirs_colosseum_mod_set_card.cs2:5)
+  if (%varbit_colosseum_selected_modifier = $slot_int1) {    (scripts/torirs_colosseum_mod_set_card.cs2:5)
   	$selected_int7 = 1;    (scripts/torirs_colosseum_mod_set_card.cs2:6)
   }    (scripts/torirs_colosseum_mod_set_card.cs2:7)
   switch_int ($slot_int1) {    (scripts/torirs_colosseum_mod_set_card.cs2:8)
@@ -3312,7 +3312,7 @@
   if_setopbase("<col=ff9040><$name_string0></col>", $card_component0);    (scripts/torirs_colosseum_mod_set_card.cs2:46)
   if_setonop("torirs_toggle_vb9788($slot_int1, $choice_int2, $choice_int3, $choice_int4, $has_loot_int5)", $card_component0);    (scripts/torirs_colosseum_mod_set_card.cs2:47)
 
-[clientscript 4936] torirs_colosseum_mod_hover    (pack/12_clientscripts.pack:4936)  why= name, reads interface colosseum_intermission_2, reads varc varc1196_colosseum_intermission_2_tab
+[clientscript 4936] torirs_colosseum_mod_hover    (pack/12_clientscripts.pack:4936)  why= name, reads interface colosseum_intermission_2, reads varc varc_colosseum_intermission_2_tab
   // 4936    (scripts/torirs_colosseum_mod_hover.cs2:1)
   [clientscript,torirs_colosseum_mod_hover](component $card_component0, int $comsubid1, int $colour2, int $slot_int3)    (scripts/torirs_colosseum_mod_hover.cs2:2)
   def_component $prompt_component4 = interface_865:26;    (scripts/torirs_colosseum_mod_hover.cs2:3)
@@ -3325,7 +3325,7 @@
   if ($colour2 = 0xb8a182) {    (scripts/torirs_colosseum_mod_hover.cs2:10)
   	sound_synth(synth_7986, 1, 0);    (scripts/torirs_colosseum_mod_hover.cs2:11)
   }    (scripts/torirs_colosseum_mod_hover.cs2:12)
-  if (%varc1196_colosseum_intermission_2_tab = 0) {    (scripts/torirs_colosseum_mod_hover.cs2:13)
+  if (%varc_colosseum_intermission_2_tab = 0) {    (scripts/torirs_colosseum_mod_hover.cs2:13)
   	if_sethide(true, $prompt_component4);    (scripts/torirs_colosseum_mod_hover.cs2:14)
   	if_sethide(true, $detail_component5);    (scripts/torirs_colosseum_mod_hover.cs2:15)
   	if_sethide(true, $detail_component6);    (scripts/torirs_colosseum_mod_hover.cs2:16)
@@ -3348,24 +3348,24 @@
   }    (scripts/torirs_colosseum_mod_unhover.cs2:5)
   ~colosseum_intermission_2_update_tab_content;    (scripts/torirs_colosseum_mod_unhover.cs2:6)
 
-[clientscript 4938] torirs_toggle_vb9788    (pack/12_clientscripts.pack:4938)  why= reads varbit varb9788_colosseum_selected_modifier
-  if (%varb9788_colosseum_selected_modifier = $modifier_int0) {    (scripts/torirs_toggle_vb9788.cs2:3)
-  	%varb9788_colosseum_selected_modifier = 0;    (scripts/torirs_toggle_vb9788.cs2:4)
-  	%varb9788_colosseum_selected_modifier = $modifier_int0;    (scripts/torirs_toggle_vb9788.cs2:6)
+[clientscript 4938] torirs_toggle_vb9788    (pack/12_clientscripts.pack:4938)  why= reads varbit varbit_colosseum_selected_modifier
+  if (%varbit_colosseum_selected_modifier = $modifier_int0) {    (scripts/torirs_toggle_vb9788.cs2:3)
+  	%varbit_colosseum_selected_modifier = 0;    (scripts/torirs_toggle_vb9788.cs2:4)
+  	%varbit_colosseum_selected_modifier = $modifier_int0;    (scripts/torirs_toggle_vb9788.cs2:6)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4939] torirs_colosseum_view_tabs    (pack/12_clientscripts.pack:4939)  why= name, reads interface colosseum_intermission_2, reads varc varc1196_colosseum_intermission_2_tab
+[clientscript 4939] torirs_colosseum_view_tabs    (pack/12_clientscripts.pack:4939)  why= name, reads interface colosseum_intermission_2, reads varc varc_colosseum_intermission_2_tab
   // 4939    (scripts/torirs_colosseum_view_tabs.cs2:1)
   [proc,torirs_colosseum_view_tabs]    (scripts/torirs_colosseum_view_tabs.cs2:2)
   def_component $tabs_component0 = interface_865:25;    (scripts/torirs_colosseum_view_tabs.cs2:3)
   cc_deleteall($tabs_component0);    (scripts/torirs_colosseum_view_tabs.cs2:4)
   def_int $index_int1 = 0;    (scripts/torirs_colosseum_view_tabs.cs2:5)
   def_int $tab_width_int2 = calc((if_getwidth($tabs_component0) - 6) / 3);    (scripts/torirs_colosseum_view_tabs.cs2:6)
-  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 0, $tab_width_int2, 3, 7496785, "Modifiers", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(0, %varc1196_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:7)
+  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 0, $tab_width_int2, 3, 7496785, "Modifiers", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(0, %varc_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:7)
   cc_setonclick("colosseum_intermission_2_tab_click(0)");    (scripts/torirs_colosseum_view_tabs.cs2:8)
-  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 1, $tab_width_int2, 3, 7496785, "Loot", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(1, %varc1196_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:9)
+  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 1, $tab_width_int2, 3, 7496785, "Loot", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(1, %varc_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:9)
   cc_setonclick("colosseum_intermission_2_tab_click(1)");    (scripts/torirs_colosseum_view_tabs.cs2:10)
-  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 2, $tab_width_int2, 3, 7496785, "Summary", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(2, %varc1196_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:11)
+  $index_int1 = ~torirs_framed_tab($tabs_component0, $index_int1, 2, $tab_width_int2, 3, 7496785, "Summary", 495, 16750623, 0, -1, 0, 0, 0, 0, ~torirs_int_eq(2, %varc_colosseum_intermission_2_tab));    (scripts/torirs_colosseum_view_tabs.cs2:11)
   cc_setonclick("colosseum_intermission_2_tab_click(2)");    (scripts/torirs_colosseum_view_tabs.cs2:12)
 
 [clientscript 4940] torirs_colosseum_mod_select_copy    (pack/12_clientscripts.pack:4940)  why= name, reads interface colosseum_intermission_2
@@ -3447,17 +3447,17 @@
   def_string $comma_string0 = ",";    (scripts/torirs_colosseum_earned_loot_draw.cs2:32)
   ~torirs_cc_create_text($list_component2, $index_int3, 495, 0, 0, 0, 2, 0, 20, 1, 0, "<~tostring_spacer($gold_int0, $comma_string0)> GP", 1, 16777215, 1, 1, 0);    (scripts/torirs_colosseum_earned_loot_draw.cs2:33)
 
-[clientscript 4943] colosseum_intermission_2_summary_draw    (pack/12_clientscripts.pack:4943)  why= name, reads varp varp4136_colosseum_last_wave_duration, reads varp varp4137_colosseum_total_duration, reads varp varp4132_colosseum_current_glory, reads varp varp4134_colosseum_wave_damage_taken, reads interface colosseum_intermission_2
+[clientscript 4943] colosseum_intermission_2_summary_draw    (pack/12_clientscripts.pack:4943)  why= name, reads varp varp_colosseum_last_wave_duration, reads varp varp_colosseum_total_duration, reads varp varp_colosseum_current_glory, reads varp varp_colosseum_wave_damage_taken, reads interface colosseum_intermission_2
   // 4943    (scripts/colosseum_intermission_2_summary_draw.cs2:1)
   [proc,colosseum_intermission_2_summary_draw](int $wave_int0, int $flag_int1)    (scripts/colosseum_intermission_2_summary_draw.cs2:2)
   def_component $summary_component2 = interface_865:38;    (scripts/colosseum_intermission_2_summary_draw.cs2:3)
   cc_deleteall($summary_component2);    (scripts/colosseum_intermission_2_summary_draw.cs2:4)
   def_int $unused_int3 = 0;    (scripts/colosseum_intermission_2_summary_draw.cs2:5)
-  def_string $time_text_string0 = ~torirs_secs_hms(~torirs_scale60_round(%varp4136_colosseum_last_wave_duration), 1);    (scripts/colosseum_intermission_2_summary_draw.cs2:6)
-  def_int $total_secs_int4 = ~torirs_scale60_round(%varp4137_colosseum_total_duration);    (scripts/colosseum_intermission_2_summary_draw.cs2:7)
+  def_string $time_text_string0 = ~torirs_secs_hms(~torirs_scale60_round(%varp_colosseum_last_wave_duration), 1);    (scripts/colosseum_intermission_2_summary_draw.cs2:6)
+  def_int $total_secs_int4 = ~torirs_scale60_round(%varp_colosseum_total_duration);    (scripts/colosseum_intermission_2_summary_draw.cs2:7)
   def_string $total_time_string1 = ~torirs_secs_hms($total_secs_int4, 1);    (scripts/colosseum_intermission_2_summary_draw.cs2:8)
-  def_string $glory_string2 = tostring(%varp4132_colosseum_current_glory);    (scripts/colosseum_intermission_2_summary_draw.cs2:9)
-  if (%varp4132_colosseum_current_glory = ^max_32bit_int) {    (scripts/colosseum_intermission_2_summary_draw.cs2:10)
+  def_string $glory_string2 = tostring(%varp_colosseum_current_glory);    (scripts/colosseum_intermission_2_summary_draw.cs2:9)
+  if (%varp_colosseum_current_glory = ^max_32bit_int) {    (scripts/colosseum_intermission_2_summary_draw.cs2:10)
   	$glory_string2 = "Lots!";    (scripts/colosseum_intermission_2_summary_draw.cs2:11)
   }    (scripts/colosseum_intermission_2_summary_draw.cs2:12)
   def_int $wave_bonus_int5 = calc(100 * $wave_int0);    (scripts/colosseum_intermission_2_summary_draw.cs2:13)
@@ -3465,7 +3465,7 @@
   	$wave_bonus_int5 = calc($wave_bonus_int5 + 1000);    (scripts/colosseum_intermission_2_summary_draw.cs2:15)
   }    (scripts/colosseum_intermission_2_summary_draw.cs2:16)
   def_int $speed_bonus_int6 = 0;    (scripts/colosseum_intermission_2_summary_draw.cs2:17)
-  def_int $secs_int7 = %varp4136_colosseum_last_wave_duration;    (scripts/colosseum_intermission_2_summary_draw.cs2:18)
+  def_int $secs_int7 = %varp_colosseum_last_wave_duration;    (scripts/colosseum_intermission_2_summary_draw.cs2:18)
   if ($secs_int7 > 0 & $secs_int7 < 500) {    (scripts/colosseum_intermission_2_summary_draw.cs2:19)
   	$speed_bonus_int6 = calc((500 - $secs_int7) * $wave_int0);    (scripts/colosseum_intermission_2_summary_draw.cs2:20)
   }    (scripts/colosseum_intermission_2_summary_draw.cs2:21)
@@ -3487,7 +3487,7 @@
   	$index_count9 = calc($index_count9 + 1);    (scripts/colosseum_intermission_2_summary_draw.cs2:37)
   }    (scripts/colosseum_intermission_2_summary_draw.cs2:38)
   def_int $damage_bonus_int13 = 0;    (scripts/colosseum_intermission_2_summary_draw.cs2:39)
-  if (%varp4134_colosseum_wave_damage_taken <= 0) {    (scripts/colosseum_intermission_2_summary_draw.cs2:40)
+  if (%varp_colosseum_wave_damage_taken <= 0) {    (scripts/colosseum_intermission_2_summary_draw.cs2:40)
   	$damage_bonus_int13 = calc($wave_int0 * 100);    (scripts/colosseum_intermission_2_summary_draw.cs2:41)
   }    (scripts/colosseum_intermission_2_summary_draw.cs2:42)
   def_string $line_string3 = "Wave complete: ";    (scripts/colosseum_intermission_2_summary_draw.cs2:43)
@@ -3504,7 +3504,7 @@
   ~torirs_cc_create_text($summary_component2, 5, 495, 0, 44, 2, 0, 8192, 20, 2, 0, $line_string3, 1, 16777215, 0, 1, 0);    (scripts/colosseum_intermission_2_summary_draw.cs2:54)
   $line_string3 = "Damage taken: ";    (scripts/colosseum_intermission_2_summary_draw.cs2:55)
   ~torirs_cc_create_text($summary_component2, 6, 495, 0, 66, 0, 0, 8192, 20, 2, 0, $line_string3, 1, 16750623, 2, 1, 0);    (scripts/colosseum_intermission_2_summary_draw.cs2:56)
-  $line_string3 = " <col=0dc10d>+<tostring($damage_bonus_int13)></col> (<tostring(%varp4134_colosseum_wave_damage_taken)>)";    (scripts/colosseum_intermission_2_summary_draw.cs2:57)
+  $line_string3 = " <col=0dc10d>+<tostring($damage_bonus_int13)></col> (<tostring(%varp_colosseum_wave_damage_taken)>)";    (scripts/colosseum_intermission_2_summary_draw.cs2:57)
   ~torirs_cc_create_text($summary_component2, 7, 495, 0, 66, 2, 0, 8192, 20, 2, 0, $line_string3, 1, 16777215, 0, 1, 0);    (scripts/colosseum_intermission_2_summary_draw.cs2:58)
   $line_string3 = "Total Glory";    (scripts/colosseum_intermission_2_summary_draw.cs2:59)
   ~torirs_cc_create_text($summary_component2, 8, 496, 0, 95, 0, 0, 8192, 20, 2, 0, $line_string3, 1, 16750623, 1, 1, 0);    (scripts/colosseum_intermission_2_summary_draw.cs2:60)
@@ -3582,14 +3582,14 @@
   [clientscript,colosseum_intermission_2_tab_click](int $tab_int0)    (scripts/colosseum_intermission_2_tab_click.cs2:2)
   ~torirs_colosseum_tab_set($tab_int0);    (scripts/colosseum_intermission_2_tab_click.cs2:3)
 
-[clientscript 4948] torirs_colosseum_tab_set    (pack/12_clientscripts.pack:4948)  why= name, reads varc varc1196_colosseum_intermission_2_tab
+[clientscript 4948] torirs_colosseum_tab_set    (pack/12_clientscripts.pack:4948)  why= name, reads varc varc_colosseum_intermission_2_tab
   // 4948    (scripts/torirs_colosseum_tab_set.cs2:1)
   [proc,torirs_colosseum_tab_set](int $tab_int0)    (scripts/torirs_colosseum_tab_set.cs2:2)
-  %varc1196_colosseum_intermission_2_tab = $tab_int0;    (scripts/torirs_colosseum_tab_set.cs2:3)
+  %varc_colosseum_intermission_2_tab = $tab_int0;    (scripts/torirs_colosseum_tab_set.cs2:3)
   ~torirs_colosseum_view_tabs;    (scripts/torirs_colosseum_tab_set.cs2:4)
   ~colosseum_intermission_2_update_tab_content;    (scripts/torirs_colosseum_tab_set.cs2:5)
 
-[clientscript 4949] colosseum_intermission_2_update_tab_content    (pack/12_clientscripts.pack:4949)  why= name, reads interface colosseum_intermission_2, reads varc varc1196_colosseum_intermission_2_tab, reads varbit varb9788_colosseum_selected_modifier
+[clientscript 4949] colosseum_intermission_2_update_tab_content    (pack/12_clientscripts.pack:4949)  why= name, reads interface colosseum_intermission_2, reads varc varc_colosseum_intermission_2_tab, reads varbit varbit_colosseum_selected_modifier
   // 4949    (scripts/colosseum_intermission_2_update_tab_content.cs2:1)
   [proc,colosseum_intermission_2_update_tab_content]    (scripts/colosseum_intermission_2_update_tab_content.cs2:2)
   def_component $panel_component0 = interface_865:26;    (scripts/colosseum_intermission_2_update_tab_content.cs2:3)
@@ -3607,10 +3607,10 @@
   if_sethide(true, $panel_component5);    (scripts/colosseum_intermission_2_update_tab_content.cs2:15)
   if_sethide(true, $panel_component6);    (scripts/colosseum_intermission_2_update_tab_content.cs2:16)
   def_int $unused_int7 = 0;    (scripts/colosseum_intermission_2_update_tab_content.cs2:17)
-  switch_int (%varc1196_colosseum_intermission_2_tab) {    (scripts/colosseum_intermission_2_update_tab_content.cs2:18)
+  switch_int (%varc_colosseum_intermission_2_tab) {    (scripts/colosseum_intermission_2_update_tab_content.cs2:18)
   	case 0 :    (scripts/colosseum_intermission_2_update_tab_content.cs2:19)
   		if_sethide(false, $panel_component6);    (scripts/colosseum_intermission_2_update_tab_content.cs2:20)
-  		switch_int (%varb9788_colosseum_selected_modifier) {    (scripts/colosseum_intermission_2_update_tab_content.cs2:21)
+  		switch_int (%varbit_colosseum_selected_modifier) {    (scripts/colosseum_intermission_2_update_tab_content.cs2:21)
   			case 0 :    (scripts/colosseum_intermission_2_update_tab_content.cs2:22)
   				if_sethide(false, $panel_component0);    (scripts/colosseum_intermission_2_update_tab_content.cs2:23)
   			case 1 :    (scripts/colosseum_intermission_2_update_tab_content.cs2:24)
@@ -3646,11 +3646,11 @@
   def_component $tip_component0 = interface_865:19;    (scripts/torirs_colosseum_tip_hide.cs2:3)
   if_sethide(true, $tip_component0);    (scripts/torirs_colosseum_tip_hide.cs2:4)
 
-[clientscript 4954] torirs_colosseum_claim_open    (pack/12_clientscripts.pack:4954)  why= name, reads varc varc1194_colosseum_selected_modifier_client
+[clientscript 4954] torirs_colosseum_claim_open    (pack/12_clientscripts.pack:4954)  why= name, reads varc varc_colosseum_selected_modifier_client
   // 4954    (scripts/torirs_colosseum_claim_open.cs2:1)
   [clientscript,torirs_colosseum_claim_open](int $mode_int0, int $frame_int1, int $loot_box_int2, int $summary_stats_int3, int $summary_list_int4, int $kept_box_int5, int $list_int6, int $list_int7, int $arg_int8, int $arg_int9, int $arg_int10, int $continue_button_int11, int $claim_button_int12, int $loot_gp_int13, int $kept_gp_int14, int $total_text_int15, int $best_text_int16, int $wave_int17, int $wave_claim_int18, int $modifiers_int19, int $reset_int20, int $box_int21, int $confirm_int22, int $cancel_int23, int $text_int24)    (scripts/torirs_colosseum_claim_open.cs2:2)
   if ($reset_int20 = 1) {    (scripts/torirs_colosseum_claim_open.cs2:3)
-  	%varc1194_colosseum_selected_modifier_client = 0;    (scripts/torirs_colosseum_claim_open.cs2:4)
+  	%varc_colosseum_selected_modifier_client = 0;    (scripts/torirs_colosseum_claim_open.cs2:4)
   }    (scripts/torirs_colosseum_claim_open.cs2:5)
   ~colosseum_intermission_draw($mode_int0, $frame_int1, $loot_box_int2, $summary_stats_int3, $summary_list_int4, $kept_box_int5, $list_int6, $list_int7, $arg_int8, $arg_int9, $arg_int10, $continue_button_int11, $claim_button_int12, $loot_gp_int13, $kept_gp_int14, $total_text_int15, $best_text_int16, $wave_int17, $wave_claim_int18, $modifiers_int19, $box_int21, $confirm_int22, $cancel_int23, $text_int24);    (scripts/torirs_colosseum_claim_open.cs2:6)
   ~torirs_colosseum_claim_loot_confirm($box_int21, $confirm_int22, $cancel_int23, $text_int24, $claim_button_int12);    (scripts/torirs_colosseum_claim_open.cs2:7)
@@ -3681,24 +3681,24 @@
   	if_setonop("torirs_colosseum_claim_open(0, $frame_int1, $loot_box_int2, $summary_stats_int3, $summary_list_int4, $kept_box_int5, $list_component6, $list_component7, $arg_int8, $arg_int9, $arg_int10, $continue_button_int11, $claim_button_int12, $loot_gp_int13, $kept_gp_int14, $total_text_int15, $best_text_int16, $wave_int17, $wave_claim_int18, $modifiers_int19, 0, $confirm_box_int20, $confirm_button_int21, $cancel_button_int22, $confirm_text_int23)", interface_626:39);    (scripts/colosseum_intermission_draw.cs2:23)
   }    (scripts/colosseum_intermission_draw.cs2:24)
 
-[clientscript 4956] torirs_colosseum_wave_complete    (pack/12_clientscripts.pack:4956)  why= name, reads varp varp4136_colosseum_last_wave_duration, reads varp varp4137_colosseum_total_duration, reads varp varp4132_colosseum_current_glory, reads varp varp4134_colosseum_wave_damage_taken
+[clientscript 4956] torirs_colosseum_wave_complete    (pack/12_clientscripts.pack:4956)  why= name, reads varp varp_colosseum_last_wave_duration, reads varp varp_colosseum_total_duration, reads varp varp_colosseum_current_glory, reads varp varp_colosseum_wave_damage_taken
   // 4956    (scripts/torirs_colosseum_wave_complete.cs2:1)
   [proc,torirs_colosseum_wave_complete](component $list_component0, component $stats_component1, component $total_text_component2, component $best_text_component3, int $wave_int4, int $modifiers_int5)    (scripts/torirs_colosseum_wave_complete.cs2:2)
   def_int $scrollbar_int6 = 41025544;    (scripts/torirs_colosseum_wave_complete.cs2:3)
-  def_int $time_secs_int7 = ~torirs_scale60_round(%varp4136_colosseum_last_wave_duration);    (scripts/torirs_colosseum_wave_complete.cs2:4)
+  def_int $time_secs_int7 = ~torirs_scale60_round(%varp_colosseum_last_wave_duration);    (scripts/torirs_colosseum_wave_complete.cs2:4)
   def_string $time_string0 = ~torirs_secs_hms($time_secs_int7, 1);    (scripts/torirs_colosseum_wave_complete.cs2:5)
-  def_int $best_secs_int8 = ~torirs_scale60_round(%varp4137_colosseum_total_duration);    (scripts/torirs_colosseum_wave_complete.cs2:6)
+  def_int $best_secs_int8 = ~torirs_scale60_round(%varp_colosseum_total_duration);    (scripts/torirs_colosseum_wave_complete.cs2:6)
   def_string $best_string1 = ~torirs_secs_hms($best_secs_int8, 1);    (scripts/torirs_colosseum_wave_complete.cs2:7)
-  def_string $total_string2 = tostring(%varp4132_colosseum_current_glory);    (scripts/torirs_colosseum_wave_complete.cs2:8)
-  if (%varp4132_colosseum_current_glory = ^max_32bit_int) {    (scripts/torirs_colosseum_wave_complete.cs2:9)
+  def_string $total_string2 = tostring(%varp_colosseum_current_glory);    (scripts/torirs_colosseum_wave_complete.cs2:8)
+  if (%varp_colosseum_current_glory = ^max_32bit_int) {    (scripts/torirs_colosseum_wave_complete.cs2:9)
   	$total_string2 = "Lots!";    (scripts/torirs_colosseum_wave_complete.cs2:10)
   }    (scripts/torirs_colosseum_wave_complete.cs2:11)
   def_int $index_int9 = 0;    (scripts/torirs_colosseum_wave_complete.cs2:12)
   def_int $height10 = 30;    (scripts/torirs_colosseum_wave_complete.cs2:13)
   def_int $spare_int11 = 0;    (scripts/torirs_colosseum_wave_complete.cs2:14)
-  def_int $time_int12 = %varp4136_colosseum_last_wave_duration;    (scripts/torirs_colosseum_wave_complete.cs2:15)
+  def_int $time_int12 = %varp_colosseum_last_wave_duration;    (scripts/torirs_colosseum_wave_complete.cs2:15)
   def_int $bonus_int13 = 0;    (scripts/torirs_colosseum_wave_complete.cs2:16)
-  if (%varp4134_colosseum_wave_damage_taken <= 0) {    (scripts/torirs_colosseum_wave_complete.cs2:17)
+  if (%varp_colosseum_wave_damage_taken <= 0) {    (scripts/torirs_colosseum_wave_complete.cs2:17)
   	$bonus_int13 = calc($wave_int4 * 100);    (scripts/torirs_colosseum_wave_complete.cs2:18)
   }    (scripts/torirs_colosseum_wave_complete.cs2:19)
   def_int $wave_points_int14 = calc(100 * $wave_int4);    (scripts/torirs_colosseum_wave_complete.cs2:20)
@@ -3801,7 +3801,7 @@
   cc_settextshadow(true);    (scripts/torirs_colosseum_wave_complete.cs2:117)
   cc_settextalign(^settextalign_left, ^settextalign_centre, 0);    (scripts/torirs_colosseum_wave_complete.cs2:118)
   cc_setsize(8192, 28, ^setsize_2, ^setsize_abs);    (scripts/torirs_colosseum_wave_complete.cs2:119)
-  cc_settext("<col=0dc10d>+<tostring($bonus_int13)></col> (<tostring(%varp4134_colosseum_wave_damage_taken)>)");    (scripts/torirs_colosseum_wave_complete.cs2:120)
+  cc_settext("<col=0dc10d>+<tostring($bonus_int13)></col> (<tostring(%varp_colosseum_wave_damage_taken)>)");    (scripts/torirs_colosseum_wave_complete.cs2:120)
   $count17 = 0;    (scripts/torirs_colosseum_wave_complete.cs2:121)
   $count18 = enum_getoutputcount(enum_5312);    (scripts/torirs_colosseum_wave_complete.cs2:122)
   $modifier_struct19 = null;    (scripts/torirs_colosseum_wave_complete.cs2:123)
@@ -3884,7 +3884,7 @@
   [proc,torirs_colosseum_claim_inv](component $loot_box_component0, component $kept_box_component1, component $loot_list_component2, component $kept_list_component3, int $arg_int4, int $arg_int5, int $arg_int6, int $continue_int7, int $claim_int8, component $loot_gp_component9, component $kept_gp_component10, int $pending_int11, int $wave_int12)    (scripts/torirs_colosseum_claim_inv.cs2:2)
   def_int $index_int13 = 0;    (scripts/torirs_colosseum_claim_inv.cs2:3)
   ~thinbox_715(interface_626:20, 0);    (scripts/torirs_colosseum_claim_inv.cs2:4)
-  def_int $gp_int14 = %varp261_if1;    (scripts/torirs_colosseum_claim_inv.cs2:5)
+  def_int $gp_int14 = %varp_if1;    (scripts/torirs_colosseum_claim_inv.cs2:5)
   def_string $comma_string0 = ",";    (scripts/torirs_colosseum_claim_inv.cs2:6)
   if_settext("<~tostring_spacer($gp_int14, $comma_string0)> GP", $loot_gp_component9);    (scripts/torirs_colosseum_claim_inv.cs2:7)
   def_int $size15 = 0;    (scripts/torirs_colosseum_claim_inv.cs2:8)
@@ -3918,7 +3918,7 @@
   	$size15 = calc($size15 + 1);    (scripts/torirs_colosseum_claim_inv.cs2:36)
   }    (scripts/torirs_colosseum_claim_inv.cs2:37)
   $size15 = 0;    (scripts/torirs_colosseum_claim_inv.cs2:38)
-  $gp_int14 = %varp262_if2;    (scripts/torirs_colosseum_claim_inv.cs2:39)
+  $gp_int14 = %varp_if2;    (scripts/torirs_colosseum_claim_inv.cs2:39)
   if_settext("<~tostring_spacer($gp_int14, $comma_string0)> GP", $kept_gp_component10);    (scripts/torirs_colosseum_claim_inv.cs2:40)
   $size16 = inv_size(inv_844);    (scripts/torirs_colosseum_claim_inv.cs2:41)
   $index_int13 = 0;    (scripts/torirs_colosseum_claim_inv.cs2:42)
@@ -3944,7 +3944,7 @@
   	$size15 = calc($size15 + 1);    (scripts/torirs_colosseum_claim_inv.cs2:62)
   }    (scripts/torirs_colosseum_claim_inv.cs2:63)
   $index_int13 = 0;    (scripts/torirs_colosseum_claim_inv.cs2:64)
-  if (%varp263_if3 > %varp261_if1) {    (scripts/torirs_colosseum_claim_inv.cs2:65)
+  if (%varp_if3 > %varp_if1) {    (scripts/torirs_colosseum_claim_inv.cs2:65)
   	if_sethide(false, interface_626:29);    (scripts/torirs_colosseum_claim_inv.cs2:66)
   	cc_deleteall(interface_626:29);    (scripts/torirs_colosseum_claim_inv.cs2:67)
   	cc_create(interface_626:29, ^iftype_graphic, $index_int13, 0);    (scripts/torirs_colosseum_claim_inv.cs2:68)
@@ -3969,14 +3969,14 @@
 [clientscript 4960] torirs_colosseum_modifier_slots_draw    (pack/12_clientscripts.pack:4960)  why= name
   // 4960    (scripts/torirs_colosseum_modifier_slots_draw.cs2:1)
   [proc,torirs_colosseum_modifier_slots_draw](int $has_loot_int0)    (scripts/torirs_colosseum_modifier_slots_draw.cs2:2)
-  def_struct $modifier_struct1 = enum(int, struct, enum_5312, %varp264_if4);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:3)
-  def_struct $modifier_struct2 = enum(int, struct, enum_5312, %varp265_if5);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:4)
-  def_struct $modifier_struct3 = enum(int, struct, enum_5312, %varp266_if6);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:5)
+  def_struct $modifier_struct1 = enum(int, struct, enum_5312, %varp_if4);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:3)
+  def_struct $modifier_struct2 = enum(int, struct, enum_5312, %varp_if5);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:4)
+  def_struct $modifier_struct3 = enum(int, struct, enum_5312, %varp_if6);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:5)
   ~torirs_colosseum_modifier_card(41025567, $modifier_struct1, 1, $has_loot_int0);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:6)
   ~torirs_colosseum_modifier_card(41025568, $modifier_struct2, 2, $has_loot_int0);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:7)
   ~torirs_colosseum_modifier_card(41025569, $modifier_struct3, 3, $has_loot_int0);    (scripts/torirs_colosseum_modifier_slots_draw.cs2:8)
 
-[clientscript 4961] torirs_colosseum_modifier_card    (pack/12_clientscripts.pack:4961)  why= name, reads varc varc1194_colosseum_selected_modifier_client
+[clientscript 4961] torirs_colosseum_modifier_card    (pack/12_clientscripts.pack:4961)  why= name, reads varc varc_colosseum_selected_modifier_client
   // 4961    (scripts/torirs_colosseum_modifier_card.cs2:1)
   [proc,torirs_colosseum_modifier_card](component $card_component0, struct $modifier_struct1, int $slot_int2, int $has_loot_int3)    (scripts/torirs_colosseum_modifier_card.cs2:2)
   def_string $name_string0 = struct_param($modifier_struct1, param_1896);    (scripts/torirs_colosseum_modifier_card.cs2:3)
@@ -4010,7 +4010,7 @@
   cc_setcolour(^white);    (scripts/torirs_colosseum_modifier_card.cs2:31)
   cc_setfill(true);    (scripts/torirs_colosseum_modifier_card.cs2:32)
   cc_settrans(255);    (scripts/torirs_colosseum_modifier_card.cs2:33)
-  if (%varc1194_colosseum_selected_modifier_client = $slot_int2) {    (scripts/torirs_colosseum_modifier_card.cs2:34)
+  if (%varc_colosseum_selected_modifier_client = $slot_int2) {    (scripts/torirs_colosseum_modifier_card.cs2:34)
   	cc_settrans(200);    (scripts/torirs_colosseum_modifier_card.cs2:35)
   	if_setonmouseover(null, $card_component0);    (scripts/torirs_colosseum_modifier_card.cs2:36)
   	if_setonmouseleave(null, $card_component0);    (scripts/torirs_colosseum_modifier_card.cs2:37)
@@ -4032,14 +4032,14 @@
   .cc_setgraphic($icon_graphic8);    (scripts/torirs_colosseum_modifier_card.cs2:53)
   $index_int10 = calc($index_int10 + 1);    (scripts/torirs_colosseum_modifier_card.cs2:54)
 
-[clientscript 4962] torirs_colosseum_continue_claim_draw    (pack/12_clientscripts.pack:4962)  why= name, reads varc varc1194_colosseum_selected_modifier_client
+[clientscript 4962] torirs_colosseum_continue_claim_draw    (pack/12_clientscripts.pack:4962)  why= name, reads varc varc_colosseum_selected_modifier_client
   // 4962    (scripts/torirs_colosseum_continue_claim_draw.cs2:1)
   [proc,torirs_colosseum_continue_claim_draw](component $continue_component0, component $claim_component1, int $show_claim_int2)    (scripts/torirs_colosseum_continue_claim_draw.cs2:2)
   def_int $comsubid3 = ~v2_stone_button_486($continue_component0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:3)
   def_string $label_string0 = "Continue";    (scripts/torirs_colosseum_continue_claim_draw.cs2:4)
   def_int $mobile_int4 = ~on_mobile;    (scripts/torirs_colosseum_continue_claim_draw.cs2:5)
   def_int $text_colour_int5 = 61456;    (scripts/torirs_colosseum_continue_claim_draw.cs2:6)
-  if (%varc1194_colosseum_selected_modifier_client = 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:7)
+  if (%varc_colosseum_selected_modifier_client = 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:7)
   	$text_colour_int5 = 10461087;    (scripts/torirs_colosseum_continue_claim_draw.cs2:8)
   }    (scripts/torirs_colosseum_continue_claim_draw.cs2:9)
   if_setop(1, $label_string0, $continue_component0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:10)
@@ -4051,11 +4051,11 @@
   cc_settextshadow(true);    (scripts/torirs_colosseum_continue_claim_draw.cs2:16)
   cc_setcolour($text_colour_int5);    (scripts/torirs_colosseum_continue_claim_draw.cs2:17)
   cc_settextalign(^settextalign_centre, ^settextalign_centre, 0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:18)
-  if (%varc1194_colosseum_selected_modifier_client = 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:19)
+  if (%varc_colosseum_selected_modifier_client = 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:19)
   	if_settrans(190, $continue_component0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:20)
   }    (scripts/torirs_colosseum_continue_claim_draw.cs2:21)
   cc_sethide(false);    (scripts/torirs_colosseum_continue_claim_draw.cs2:22)
-  if ($mobile_int4 = 0 & %varc1194_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:23)
+  if ($mobile_int4 = 0 & %varc_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_continue_claim_draw.cs2:23)
   	if_setonmouseleave("torirs_stone_btn_caption_hook($continue_component0, 0, $label_string0, $text_colour_int5)", $continue_component0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:24)
   	if_setonmouserepeat("torirs_stone_btn_caption_hook($continue_component0, 1, $label_string0, $text_colour_int5)", $continue_component0);    (scripts/torirs_colosseum_continue_claim_draw.cs2:25)
   } else {    (scripts/torirs_colosseum_continue_claim_draw.cs2:26)
@@ -4109,20 +4109,20 @@
   	~torirs_colosseum_modifier_detail_panel($detail_int2, 0);    (scripts/torirs_colosseum_mod_detail_hover.cs2:13)
   }    (scripts/torirs_colosseum_mod_detail_hover.cs2:14)
 
-[clientscript 4965] torirs_colosseum_modifier_detail_panel    (pack/12_clientscripts.pack:4965)  why= name, reads interface colosseum_intermission, reads varc varc1194_colosseum_selected_modifier_client
+[clientscript 4965] torirs_colosseum_modifier_detail_panel    (pack/12_clientscripts.pack:4965)  why= name, reads interface colosseum_intermission, reads varc varc_colosseum_selected_modifier_client
   // 4965    (scripts/torirs_colosseum_modifier_detail_panel.cs2:1)
   [proc,torirs_colosseum_modifier_detail_panel](int $slot_int0, int $show_int1)    (scripts/torirs_colosseum_modifier_detail_panel.cs2:2)
   cc_deleteall(interface_626:20);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:3)
   def_int $index_int2 = 0;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:4)
   def_int $modifier_id_int3 = 0;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:5)
-  if ($slot_int0 = 0 & %varc1194_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:6)
-  	$slot_int0 = %varc1194_colosseum_selected_modifier_client;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:7)
+  if ($slot_int0 = 0 & %varc_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:6)
+  	$slot_int0 = %varc_colosseum_selected_modifier_client;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:7)
   } else if ($slot_int0 = 1) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:8)
-  	$modifier_id_int3 = %varp264_if4;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:9)
+  	$modifier_id_int3 = %varp_if4;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:9)
   } else if ($slot_int0 = 2) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:10)
-  	$modifier_id_int3 = %varp265_if5;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:11)
+  	$modifier_id_int3 = %varp_if5;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:11)
   } else if ($slot_int0 = 3) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:12)
-  	$modifier_id_int3 = %varp266_if6;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:13)
+  	$modifier_id_int3 = %varp_if6;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:13)
   }    (scripts/torirs_colosseum_modifier_detail_panel.cs2:14)
   def_struct $modifier_struct4 = enum(int, struct, enum_5312, $modifier_id_int3);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:15)
   def_string $name_string0 = struct_param($modifier_struct4, param_1896);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:16)
@@ -4167,14 +4167,14 @@
   	cc_settextshadow(true);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:55)
   	cc_setcolour(0x0dc10d);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:56)
   	cc_settextalign(^settextalign_centre, ^settextalign_centre, 0);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:57)
-  } else if (%varc1194_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:58)
-  	$modifier_id_int3 = %varc1194_colosseum_selected_modifier_client;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:59)
+  } else if (%varc_colosseum_selected_modifier_client ! 0) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:58)
+  	$modifier_id_int3 = %varc_colosseum_selected_modifier_client;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:59)
   	if ($modifier_id_int3 = 1) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:60)
-  		$modifier_id_int3 = %varp264_if4;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:61)
+  		$modifier_id_int3 = %varp_if4;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:61)
   	} else if ($modifier_id_int3 = 2) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:62)
-  		$modifier_id_int3 = %varp265_if5;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:63)
+  		$modifier_id_int3 = %varp_if5;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:63)
   	} else if ($modifier_id_int3 = 3) {    (scripts/torirs_colosseum_modifier_detail_panel.cs2:64)
-  		$modifier_id_int3 = %varp266_if6;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:65)
+  		$modifier_id_int3 = %varp_if6;    (scripts/torirs_colosseum_modifier_detail_panel.cs2:65)
   	}    (scripts/torirs_colosseum_modifier_detail_panel.cs2:66)
   	$modifier_struct4 = enum(int, struct, enum_5312, $modifier_id_int3);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:67)
   	$name_string0 = struct_param($modifier_struct4, param_1896);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:68)
@@ -4207,10 +4207,10 @@
   	cc_settextalign(^settextalign_centre, ^settextalign_centre, 0);    (scripts/torirs_colosseum_modifier_detail_panel.cs2:95)
   }    (scripts/torirs_colosseum_modifier_detail_panel.cs2:96)
 
-[clientscript 4966] torirs_toggle_varcint1194    (pack/12_clientscripts.pack:4966)  why= reads varc varc1194_colosseum_selected_modifier_client
-  if ($modifier_int2 = %varc1194_colosseum_selected_modifier_client) {    (scripts/torirs_toggle_varcint1194.cs2:6)
-  	%varc1194_colosseum_selected_modifier_client = 0;    (scripts/torirs_toggle_varcint1194.cs2:7)
-  	%varc1194_colosseum_selected_modifier_client = $modifier_int2;    (scripts/torirs_toggle_varcint1194.cs2:9)
+[clientscript 4966] torirs_toggle_varcint1194    (pack/12_clientscripts.pack:4966)  why= reads varc varc_colosseum_selected_modifier_client
+  if ($modifier_int2 = %varc_colosseum_selected_modifier_client) {    (scripts/torirs_toggle_varcint1194.cs2:6)
+  	%varc_colosseum_selected_modifier_client = 0;    (scripts/torirs_toggle_varcint1194.cs2:7)
+  	%varc_colosseum_selected_modifier_client = $modifier_int2;    (scripts/torirs_toggle_varcint1194.cs2:9)
   (only the lines that name a selected record are quoted)
 
 [clientscript 4969] torirs_colosseum_claim_loot_confirm    (pack/12_clientscripts.pack:4969)  why= name, reads inv colosseum_rewards_future
@@ -4276,34 +4276,34 @@
   if_sethide(true, interface_626:6);    (scripts/colosseum_confirm_cancel.cs2:4)
   ~torirs_stone_btn_caption($button_int0, 0, "Claim", 16724530);    (scripts/colosseum_confirm_cancel.cs2:5)
 
-[clientscript 4975] torirs_obj_slot_redraw    (pack/12_clientscripts.pack:4975)  why= reads varp varp4142_dizanas_quiver_temp_ammo, reads varp varp4141_dizanas_quiver_temp_ammo_amount
-  ~torirs_obj_remove_slot($parent_component0, $subid_int1, %varp4142_dizanas_quiver_temp_ammo, %varp4141_dizanas_quiver_temp_ammo_amount);    (scripts/torirs_obj_slot_redraw.cs2:5)
+[clientscript 4975] torirs_obj_slot_redraw    (pack/12_clientscripts.pack:4975)  why= reads varp varp_dizanas_quiver_temp_ammo, reads varp varp_dizanas_quiver_temp_ammo_amount
+  ~torirs_obj_remove_slot($parent_component0, $subid_int1, %varp_dizanas_quiver_temp_ammo, %varp_dizanas_quiver_temp_ammo_amount);    (scripts/torirs_obj_slot_redraw.cs2:5)
   (only the lines that name a selected record are quoted)
 
-[clientscript 4980] torirs_colosseum_mod_rank    (pack/12_clientscripts.pack:4980)  why= name, reads varbit varb9790_colosseum_modifier_blasphemy_stacks_client, reads varbit varb9791_colosseum_modifier_toxicity_stacks_client, reads varbit varb4588_colosseum_modifier_mantimayhem_stacks_client, reads varbit varb9792_colosseum_modifier_reentry_stacks_client, reads varbit varb9795_colosseum_modifier_myopia_stacks_client, reads varbit varb9796_colosseum_modifier_frailty_stacks_client, reads varbit varb9797_colosseum_modifier_solarflare_stacks_client, reads varbit varb9798_colosseum_modifier_relentless_stacks_client, reads varbit varb9799_colosseum_modifier_volatility_stacks_client, reads varbit varb10681_colosseum_modifier_doom_stacks_client
+[clientscript 4980] torirs_colosseum_mod_rank    (pack/12_clientscripts.pack:4980)  why= name, reads varbit varbit_colosseum_modifier_blasphemy_stacks_client, reads varbit varbit_colosseum_modifier_toxicity_stacks_client, reads varbit varbit_colosseum_modifier_mantimayhem_stacks_client, reads varbit varbit_colosseum_modifier_reentry_stacks_client, reads varbit varbit_colosseum_modifier_myopia_stacks_client, reads varbit varbit_colosseum_modifier_frailty_stacks_client, reads varbit varbit_colosseum_modifier_solarflare_stacks_client, reads varbit varbit_colosseum_modifier_relentless_stacks_client, reads varbit varbit_colosseum_modifier_volatility_stacks_client, reads varbit varbit_colosseum_modifier_doom_stacks_client
   // 4980    (scripts/torirs_colosseum_mod_rank.cs2:1)
   [proc,torirs_colosseum_mod_rank](int $modifier_id_int0)(int)    (scripts/torirs_colosseum_mod_rank.cs2:2)
   switch_int ($modifier_id_int0) {    (scripts/torirs_colosseum_mod_rank.cs2:3)
   	case 894 :    (scripts/torirs_colosseum_mod_rank.cs2:4)
-  		return(%varb9790_colosseum_modifier_blasphemy_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:5)
+  		return(%varbit_colosseum_modifier_blasphemy_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:5)
   	case 892 :    (scripts/torirs_colosseum_mod_rank.cs2:6)
-  		return(%varb9791_colosseum_modifier_toxicity_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:7)
+  		return(%varbit_colosseum_modifier_toxicity_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:7)
   	case 915 :    (scripts/torirs_colosseum_mod_rank.cs2:8)
-  		return(%varb4588_colosseum_modifier_mantimayhem_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:9)
+  		return(%varbit_colosseum_modifier_mantimayhem_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:9)
   	case 891 :    (scripts/torirs_colosseum_mod_rank.cs2:10)
-  		return(%varb9792_colosseum_modifier_reentry_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:11)
+  		return(%varbit_colosseum_modifier_reentry_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:11)
   	case 903 :    (scripts/torirs_colosseum_mod_rank.cs2:12)
-  		return(%varb9795_colosseum_modifier_myopia_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:13)
+  		return(%varbit_colosseum_modifier_myopia_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:13)
   	case 906 :    (scripts/torirs_colosseum_mod_rank.cs2:14)
-  		return(%varb9796_colosseum_modifier_frailty_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:15)
+  		return(%varbit_colosseum_modifier_frailty_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:15)
   	case 902 :    (scripts/torirs_colosseum_mod_rank.cs2:16)
-  		return(%varb9797_colosseum_modifier_solarflare_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:17)
+  		return(%varbit_colosseum_modifier_solarflare_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:17)
   	case 897 :    (scripts/torirs_colosseum_mod_rank.cs2:18)
-  		return(%varb9798_colosseum_modifier_relentless_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:19)
+  		return(%varbit_colosseum_modifier_relentless_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:19)
   	case 893 :    (scripts/torirs_colosseum_mod_rank.cs2:20)
-  		return(%varb9799_colosseum_modifier_volatility_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:21)
+  		return(%varbit_colosseum_modifier_volatility_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:21)
   	case 900 :    (scripts/torirs_colosseum_mod_rank.cs2:22)
-  		return(%varb10681_colosseum_modifier_doom_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:23)
+  		return(%varbit_colosseum_modifier_doom_stacks_client);    (scripts/torirs_colosseum_mod_rank.cs2:23)
   	case default :    (scripts/torirs_colosseum_mod_rank.cs2:24)
   		return(0);    (scripts/torirs_colosseum_mod_rank.cs2:25)
   }    (scripts/torirs_colosseum_mod_rank.cs2:26)
@@ -4328,7 +4328,7 @@
   	$icon_trans3 = 0;    (scripts/torirs_dizanas_quiver_setup.cs2:12)
   } else if (~torirs_inv_has_param1910(93) = 0) {    (scripts/torirs_dizanas_quiver_setup.cs2:13)
   	return;    (scripts/torirs_dizanas_quiver_setup.cs2:14)
-  } else if (%varp904_qp_total = 1337 & ~torirs_var3717_bit13 = 1) {    (scripts/torirs_dizanas_quiver_setup.cs2:15)
+  } else if (%varp_qp_total = 1337 & ~torirs_var3717_bit13 = 1) {    (scripts/torirs_dizanas_quiver_setup.cs2:15)
   	return;    (scripts/torirs_dizanas_quiver_setup.cs2:16)
   }    (scripts/torirs_dizanas_quiver_setup.cs2:17)
   if (stat_base(ranged) < 75) {    (scripts/torirs_dizanas_quiver_setup.cs2:18)
@@ -4342,11 +4342,11 @@
   cc_settrans($icon_trans3);    (scripts/torirs_dizanas_quiver_setup.cs2:26)
   ~torirs_dizanas_quiver_slot_draw($slot_component1, $active_int2);    (scripts/torirs_dizanas_quiver_setup.cs2:27)
 
-[clientscript 5026] torirs_dizanas_quiver_slot_draw    (pack/12_clientscripts.pack:5026)  why= name, reads varp varp4142_dizanas_quiver_temp_ammo, reads varp varp4141_dizanas_quiver_temp_ammo_amount
+[clientscript 5026] torirs_dizanas_quiver_slot_draw    (pack/12_clientscripts.pack:5026)  why= name, reads varp varp_dizanas_quiver_temp_ammo, reads varp varp_dizanas_quiver_temp_ammo_amount
   // 5026    (scripts/torirs_dizanas_quiver_slot_draw.cs2:1)
   [proc,torirs_dizanas_quiver_slot_draw](component $slot_component0, int $active_int1)    (scripts/torirs_dizanas_quiver_slot_draw.cs2:2)
-  def_int $ammo_count_num2 = %varp4141_dizanas_quiver_temp_ammo_amount;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:3)
-  def_obj $ammo_obj3 = %varp4142_dizanas_quiver_temp_ammo;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:4)
+  def_int $ammo_count_num2 = %varp_dizanas_quiver_temp_ammo_amount;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:3)
+  def_obj $ammo_obj3 = %varp_dizanas_quiver_temp_ammo;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:4)
   def_int $trans_int4 = 0;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:5)
   if ($active_int1 = 0) {    (scripts/torirs_dizanas_quiver_slot_draw.cs2:6)
   	$trans_int4 = 150;    (scripts/torirs_dizanas_quiver_slot_draw.cs2:7)
@@ -4375,8 +4375,8 @@
   	if_setopbase("<col=ff9040><~torirs_obj_name_verzik($ammo_obj3)></col>", $slot_component0);    (scripts/torirs_dizanas_quiver_slot_draw.cs2:30)
   }    (scripts/torirs_dizanas_quiver_slot_draw.cs2:31)
 
-[clientscript 5923] torirs_buff_bar_value    (pack/12_clientscripts.pack:5923)  why= reads varbit varb9801_colosseum_doom_stacks_client
-  			return(%varb9801_colosseum_doom_stacks_client);    (scripts/torirs_buff_bar_value.cs2:466)
+[clientscript 5923] torirs_buff_bar_value    (pack/12_clientscripts.pack:5923)  why= reads varbit varbit_colosseum_doom_stacks_client
+  			return(%varbit_colosseum_doom_stacks_client);    (scripts/torirs_buff_bar_value.cs2:466)
   (only the lines that name a selected record are quoted)
 
 [clientscript 7599] torirs_combat_style_tip    (pack/12_clientscripts.pack:7599)  why= reads inv dizanas_quiver_ammo

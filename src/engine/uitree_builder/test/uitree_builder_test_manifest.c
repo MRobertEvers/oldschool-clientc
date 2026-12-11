@@ -237,8 +237,8 @@ test_viewport_widgets_from_shipped_revconfig(void)
     struct UIBuilderTreeOp const* multiway = NULL;
     struct UIBuilderTreeOp const* reboot = NULL;
 
-    src.ui_ini_path = "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini";
-    src.cache_ini_path = "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini";
+    src.ui_ini_path = "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini";
+    src.cache_ini_path = "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini";
     src.root_interface_id = 161;
 
     uibuilder_manifest_init(&manifest);
@@ -614,8 +614,8 @@ test_title_group_from_shipped_revconfig(void)
     int progress = 0;
     int world = 0;
 
-    src.ui_ini_path = "../revconfig/rs245_2lc/rs245_2lc_dat1_ui.ini";
-    src.cache_ini_path = "../revconfig/rs245_2lc/rs245_2lc_dat1_cache.ini";
+    src.ui_ini_path = "../revconfig/rs245_2lc/client_revconfig_rs245_2lc_ui.ini";
+    src.cache_ini_path = "../revconfig/rs245_2lc/client_revconfig_rs245_2lc.ini";
     src.root_interface_id = 161;
     src.layout_group = "title";
 

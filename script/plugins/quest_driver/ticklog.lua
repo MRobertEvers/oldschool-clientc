@@ -119,7 +119,7 @@ QD.ticklog.FIELDS = {
     -- after the run with tools/raid_gate/raid_report.py (its MISTAKES block)
     -- or grep the file. Their serial column repeats the last real row's.
     -- `raider`: every logged-in player, every tick, after the tick's real
-    -- rows. hp/prayer = the boosted levels; `prayers` = varp83_prayer0 (every
+    -- rows. hp/prayer = the boosted levels; `prayers` = varp_prayer0 (every
     -- prayer lit, one bit each: configs/all.varbit startbit); `weapon` = the
     -- worn weapon obj or -1; `style` = com_mode; `spec` = varp300 (0..1000).
     -- The label adds "hpmax H prmax P head I input N tgt S": input 1 = a

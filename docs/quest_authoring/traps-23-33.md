@@ -370,7 +370,7 @@ FIXED (seam pass matthew-mbp-m4-b49-seam2): Dwarf Cannon's toolkit was green on 
 `t.ui.invoke(w, 1)` presses that no click makes, and Grim Tales' piano (15 keys, unarmed) took no
 press at all; both now bind `[if_button,...]` (`mcannon_broken_cannon.rs2`, 7;
 `grim_witchhouse.rs2`, 15). `mcannon.lua` presses op 0 (114/0 to the scroll); the piano's 8-note
-sequence on op 0 sets `varb3698_grim_piano_used` (scratch 22/0); conformance row
+sequence on op 0 sets `varbit_grim_piano_used` (scratch 22/0); conformance row
 `seam.if1_toolkit_and_piano_op0`. The op-1 arming at `mcannon_broken_cannon.rs2:87-93` is left in
 (an op-1 press now falls through to `[if_button,...]`). The last numbered binding seam1's scan of
 all 580 left on an IF1 name is `wornitems:call_follower` (summoning lane, compiled off).

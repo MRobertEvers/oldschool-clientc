@@ -76,7 +76,7 @@ return {
     fixture = "fresh_lumbridge.ini",
     setup = {
         "::clearinv",
-        "::setvar varp101_qp 43",      -- prerequisite quest points (^tog_qp_req), earned elsewhere -- not this quest's own reward
+        "::setvar varp_qp 43",      -- prerequisite quest points (^tog_qp_req), earned elsewhere -- not this quest's own reward
         "::setlevel firemaking 49",
         "::setlevel crafting 20",
         "::setlevel mining 20",
@@ -102,7 +102,7 @@ return {
         -- row of its own) -- quest.stage/expect_stage resolve that
         -- transparently.
         t.quest.bind({
-            varp = "varb451_tog_juna_bowl",
+            varp = "varbit_tog_juna_bowl",
             constants = {
                 not_started = 0,
                 need_bowl = 1,

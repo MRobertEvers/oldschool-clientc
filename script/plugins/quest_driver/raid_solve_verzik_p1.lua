@@ -110,7 +110,7 @@ function QD.raid._vzp1_ids(weapon)
         weapon = sym("obj", weapon or "scythe_of_vitur"),
         inv = sym("inv", "inv"), worn = sym("inv", "worn"),
         hitpoints = sym("stat", "hitpoints"),
-        energy = sym("varp", "varp300_sa_energy"),
+        energy = sym("varp", "varp_sa_energy"),
         food = sym("obj", "anglerfish"),
         backpack = QD.raid._vzp1_component("inventory:items"),
         spec_orb = QD.raid._vzp1_component("orbs:specbutton"),

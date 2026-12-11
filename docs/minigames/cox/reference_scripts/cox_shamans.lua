@@ -205,7 +205,7 @@ return {
                     t.player.inv_op("br_1dose2restore", 1)
                 end
             end
-            local vr, poison = t.var.varp("varp102_poison")
+            local vr, poison = t.var.varp("varp_poison")
             if vr == "ok" then
                 local p = tonumber(poison) or 0
                 if p > sm.poison_peak then sm.poison_peak = p end
@@ -497,7 +497,7 @@ return {
             "measured " .. tostring(size) .. " tiles, npc.state.size on landing"
                 .. " (spec 3 tiles, grade C, tol exact)")
         spec_row("shamans.poison", sm.poison_peak >= 12,
-            "measured " .. tostring(sm.poison_peak) .. " count, peak varp102_poison"
+            "measured " .. tostring(sm.poison_peak) .. " count, peak varp_poison"
                 .. " antipoisons=" .. sm.antipoisons
                 .. " (spec 12 count, grade D, tol exact)")
         if regen_period ~= nil then

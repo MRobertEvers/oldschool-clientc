@@ -21,7 +21,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb3523_surok_quest",
+            varp = "varbit_surok_quest",
             constants = {
                 not_started = 0, collect_papers = 10, letter_to_surok = 20, wand_task = 30,
                 letter_to_rat = 50, see_zaff = 60, arrest = 70, report_rat = 80, complete = 150,
@@ -351,7 +351,7 @@ return {
 
         -- ------------------------------------------------------------ fightRoald
         t.exec("fightRoald", t.player.attack, "surok_king", 2, 20)
-        -- whatliesbelow_king.rs2 [ai_queue2/3,surok_king] sets %varb3526_surok_spoken = 1 when the
+        -- whatliesbelow_king.rs2 [ai_queue2/3,surok_king] sets %varbit_surok_spoken = 1 when the
         -- king is beaten down; hitpoints sampled every 2 ticks for the margin row, a shark under 25.
         local roald_fight = {}
         do
@@ -364,12 +364,12 @@ return {
                     note_low(roald_fight, hp.level)
                     if hp.level < 25 then t.player.inv_op("shark", 1) end
                 end
-                local vr, vv = t.var.server("varb3526_surok_spoken")
+                local vr, vv = t.var.server("varbit_surok_spoken")
                 wv = vv
                 if vr == "ok" and vv == 1 then break end
             end
             t.check("fightRoald.weakened", wv == 1,
-                "varb3526_surok_spoken = " .. tostring(wv) .. " after " .. rounds .. " rounds of 2 ticks (want 1: the king beaten down)")
+                "varbit_surok_spoken = " .. tostring(wv) .. " after " .. rounds .. " rounds of 2 ticks (want 1: the king beaten down)")
         end
         margin_row("fightRoald.margin", roald_fight, "King Roald (level 47), hitpoints sampled every 2 ticks")
         t.exec("fightRoald.ring", t.player.inv_op, "surok_ring", 3)

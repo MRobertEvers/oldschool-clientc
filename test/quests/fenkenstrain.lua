@@ -65,8 +65,8 @@ return {
     setup = {
         "::clearinv",
         -- The quest's own gate (fenkenstrain.rs2:6-22 [proc,fenk_has_requirements]):
-        -- %varp107_prieststart >= ^priest_started (Restless Ghost started) and
-        -- %varp302_priestperil >= ^fenk_pip_gate = 61 (fenkenstrain.constant:22),
+        -- %varp_prieststart >= ^priest_started (Restless Ghost started) and
+        -- %varp_priestperil >= ^fenk_pip_gate = 61 (fenkenstrain.constant:22),
         -- the value Drezel's farewell advice sets AFTER Priest in Peril's
         -- completion (60 -> 61, mausoleum_drezel.rs2:145-154). The two
         -- `::complete` lines stage the prerequisite quests (as mortton.lua and
@@ -115,7 +115,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varb13715_creatureoffenkenstrain",
+            varp = "varbit_creatureoffenkenstrain",
             constants = {
                 not_started = 0, sign_read = 1, hired = 2, parts = 3,
                 lightning = 4, alive = 5, tower = 6, spoke_creature = 7,
@@ -331,7 +331,7 @@ return {
             "choose:And you. See you later.",
             "player:And you. See you later.",
         })
-        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp302_priestperil", 61, 8)
+        t.exec("enterMorytania.drezelAdvice", t.var.await_server, "varp_priestperil", 61, 8)
         t.exec("enterMorytania.holyBarrier", t.player.cross_gate, { loc = "pip_underground_wall_side_withportal",
             at = { 3440, 9886, 0 }, near = { 3440, 9887 },
             far_ok = function(tile) return tile.x == 3423 and tile.z == 3485 end,
@@ -456,8 +456,8 @@ return {
             "player:Would you show me where the place was?",
             "npc:Well, oi s'pose oi've got 10 minutes",
         })
-        t.exec("talkToGardenerForHead.flag", t.var.await_server, "varb193_fenk_spoken_to_gardener", 1, 10)
-        t.exec("talkToGardenerForHead.guide", t.var.await_server, "varb185_fenk_gardener_directions", 1, 10)
+        t.exec("talkToGardenerForHead.flag", t.var.await_server, "varbit_fenk_spoken_to_gardener", 1, 10)
+        t.exec("talkToGardenerForHead.guide", t.var.await_server, "varbit_fenk_gardener_directions", 1, 10)
         -- [2165]: the guide, talked to in the castle's square, says a line
         -- overhead and opens no page.
         t.ticklog.mark("guide.say")
@@ -488,7 +488,7 @@ return {
             "objbox:... and you unearth a decapitated",
         })
         t.exec("goToHeadGrave.held", t.inv.await, "fenk_head_empty", 1, 10)
-        t.exec("goToHeadGrave.guideGone", t.var.await_server, "varb185_fenk_gardener_directions", 0, 10)
+        t.exec("goToHeadGrave.guideGone", t.var.await_server, "varbit_fenk_gardener_directions", 0, 10)
 
         t.exec("combinedHead", t.player.use_item_on_item, "fenk_head_empty", "fenk_brain")
         t.exec("combinedHead-dialog", t.chat.play, { "objbox:You squeeze the pickled brain" })
@@ -502,7 +502,7 @@ return {
         t.exec("useStarOnGrave-dialog", t.chat.play, {
             "objbox:The star amulet fits exactly",
         })
-        t.exec("useStarOnGrave.flag", t.var.await_server, "varb192_fenk_coffin", 1, 10)
+        t.exec("useStarOnGrave.flag", t.var.await_server, "varbit_fenk_coffin", 1, 10)
         t.check("useStarOnGrave.amuletUsed", t.inv.expect_absent("fenk_star_amulet"))
 
         t.exec("enterExperimentCave", t.player.click_loc, "fenk_coffin", 1, { at = { 3578, 3527, 0 } })
@@ -538,7 +538,7 @@ return {
         t.exec("goto-mausoleumDoor", t.player.goto_tile, 3511, 9957, 0)
         local door_target = t.player.by_symbol("loc", "fenk_mausoleum_door")
         t.exec("openMausoleumDoor", t.player.use_on, "fenk_mausoleum_key", door_target, { at = { 3510, 9957, 0 } })
-        t.exec("openMausoleumDoor.flag", t.var.await_server, "varb199_fenk_unlocked_cavern", 1, 10)
+        t.exec("openMausoleumDoor.flag", t.var.await_server, "varbit_fenk_unlocked_cavern", 1, 10)
         await_tile(function(tt) return tt.x == 3510 and tt.z == 9957 end, 6, "openMausoleumDoor.through")
         t.check("openMausoleumDoor.keyUsed", t.inv.expect_absent("fenk_mausoleum_key"))
         climb("leaveExperimentCave", "ladder_from_cellar_directional", { 3504, 9970, 0 }, { 3504, 9969 }, { 3504, 3569, 0, 1 })
@@ -629,7 +629,7 @@ return {
         -- player into the shed.
         walk("searchForBrush.atShedDoor", 3548, 3565, 0)
         t.exec("openShedDoor", t.player.click_loc, "fenk_shed_door", 1, { at = { 3548, 3565, 0 } })
-        t.exec("openShedDoor.flag", t.var.await_server, "varb200_fenk_unlocked_shed", 1, 10)
+        t.exec("openShedDoor.flag", t.var.await_server, "varbit_fenk_unlocked_shed", 1, 10)
         await_tile(function(tt) return tt.x == 3547 and tt.z == 3565 end, 6, "openShedDoor.through")
         t.check("openShedDoor.keyUsed", t.inv.expect_absent("fenk_shed_key"))
         t.exec("searchForBrush.open", t.player.click_loc, "fenk_broomcupboard", 1)
@@ -749,7 +749,7 @@ return {
         -- [3469..3470]: Open with the key held spends it, unlocks the door
         -- and steps the player into the Tower.
         t.exec("openLockedDoor", t.player.click_loc, "fenk_tower_door", 1, { at = { 3548, 3551, 1 } })
-        t.exec("openLockedDoor.flag", t.var.await_server, "varb198_fenk_unlocked_tower", 1, 10)
+        t.exec("openLockedDoor.flag", t.var.await_server, "varbit_fenk_unlocked_tower", 1, 10)
         await_tile(function(tt) return tt.level == 1 and tt.x == 3548 and tt.z == 3552 end, 6, "openLockedDoor.through")
         t.check("openLockedDoor.keyUsed", t.inv.expect_absent("fenk_tower_key"))
         climb("goToMonsterFloor2", "ladder", { 3548, 3554, 1 }, { 3548, 3553 }, { 3548, 3553, 2, 1 })
@@ -810,7 +810,7 @@ return {
         t.exec("pickPocketFenkenstrain.held", t.inv.await, "ring_of_charos", 1, 10)
         t.exec("pickPocketFenkenstrain.line", t.msg.expect, "You steal the Ring of Charos from Fenkenstrain.")
         t.expect("quest.stage.complete", t.quest.expect_stage("complete"))
-        t.exec("pickPocketFenkenstrain.switch", t.var.await_server, "varp399_fenk_quest", 8, 10)
+        t.exec("pickPocketFenkenstrain.switch", t.var.await_server, "varp_fenk_quest", 8, 10)
 
         t.ticks(3)
         t.settle()

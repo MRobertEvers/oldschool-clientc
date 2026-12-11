@@ -180,13 +180,13 @@ selftest_quest_haunted(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
     npc_prof = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "professor_oddenstein");
     npc_chicken = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "ernest_multichicken");
     npc_ernest = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "ernest");
-    varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp32_haunted");
-    settle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp7822_haunted_settle");
-    qp_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp101_qp");
-    lever_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp33_ernestlever");
-    door_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp668_ernestdoors");
-    fountain_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp6409_haunted_manor_fountain_poisoned");
-    portal_check = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varb1766_slayer_killerwatt_portal_check");
+    varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_haunted");
+    settle = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_haunted_settle");
+    qp_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_qp");
+    lever_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_ernestlever");
+    door_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_ernestdoors");
+    fountain_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_torirs_haunted_manor_fountain_poisoned");
+    portal_check = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARBIT, "varbit_slayer_killerwatt_portal_check");
     obj_poison = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "poison");
     obj_food = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "fish_food");
     obj_poisoned = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "poisoned_fish_food");
@@ -489,9 +489,12 @@ selftest_quest_haunted(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
         SELFTEST_CHECK(selftest_count(player, obj_gauge) == 0 && selftest_count(player, obj_oil) == 0 &&
                            selftest_count(player, obj_tube) == 0,
                        "hand-in should consume the three machine parts");
+        /* 500 since the 3 November 2026 update (with an Antique Lamp); RSProx
+         * index 4363, recorded before it, pays 300 (quest_haunted.rs2
+         * ~haunted_commit). */
         if( obj_coins > 0 )
-            SELFTEST_CHECK(selftest_count(player, obj_coins) == coins_before + 300,
-                           "hand-in should grant 300 coins, %d -> %d", coins_before,
+            SELFTEST_CHECK(selftest_count(player, obj_coins) == coins_before + 500,
+                           "hand-in should grant 500 coins, %d -> %d", coins_before,
                            selftest_count(player, obj_coins));
         if( qp_varp > 0 )
             SELFTEST_CHECK(ToriRSServer_Varp(player, qp_varp) == qp_before + 4,
@@ -500,7 +503,7 @@ selftest_quest_haunted(struct ToriRSServer* srv, struct ToriRSServerPlayer* play
         if( ToriRSServer_Varp(player, varp) == 3 )
             fprintf(stderr,
                     "HAUNTED PASS: handin_complete trigger=opnpc1,professor_oddenstein "
-                    "observable=haunted=3 coins+300 qp+4\n");
+                    "observable=haunted=3 coins+500 qp+4\n");
     }
 
     if( chicken_slot >= 0 && npc_chicken > 0 )

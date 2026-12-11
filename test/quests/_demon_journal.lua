@@ -12,8 +12,8 @@ local function plain(s) return (string.gsub(s, "<[^>]*>", "")) end
 local function plain_read(s) return (string.gsub(plain(s), "^%s*(.-)%s*$", "%1")) end
 
 local VARS = {
-    "varb2561_demonslayer_main", "varb2567_delrith_silverlight_case",
-    "varp7821_demon_traiborn_started", "varp7818_demon_bones_given",
+    "varbit_demonslayer_main", "varbit_delrith_silverlight_case",
+    "varp_torirs_demon_traiborn_started", "varp_torirs_demon_bones_given",
 }
 local KEYS = { "silverlight_key_1", "silverlight_key_2", "silverlight_key_3" }
 
@@ -31,10 +31,10 @@ end
 local SILVERLIGHT = "<col=000080>To defeat the <col=800000>demon<col=000080> I need the magical sword of <col=800000>Silverlight<col=000080>."
 
 local STATES = {
-    { name = "talked to Aris", set = { varb2561_demonslayer_main = 1 }, rows = rows(
+    { name = "talked to Aris", set = { varbit_demonslayer_main = 1 }, rows = rows(
         "", SILVERLIGHT,
         "<col=000080>I should ask <col=800000>Sir Prysin<col=000080> in <col=800000>Varrock Palace<col=000080> where it is.") },
-    { name = "key hunt, no keys", set = { varb2561_demonslayer_main = 2 }, rows = rows(
+    { name = "key hunt, no keys", set = { varbit_demonslayer_main = 2 }, rows = rows(
         "", SILVERLIGHT,
         "<col=800000>Sir Prysin<col=000080> needs <col=800000>3 keys<col=000080> before he can give me <col=800000>Silverlight<col=000080>.",
         "",
@@ -44,7 +44,7 @@ local STATES = {
         "<col=000080>The <col=800000>3rd Key<col=000080> is with Wizard Traiborn at the Wizards' Tower,",
         "<col=000080>south of Draynor Village.") },
     { name = "key hunt, Rovin's key, Traiborn owed 18 bones",
-      set = { varb2561_demonslayer_main = 2, varp7821_demon_traiborn_started = 1, varp7818_demon_bones_given = 7 },
+      set = { varbit_demonslayer_main = 2, varp_torirs_demon_traiborn_started = 1, varp_torirs_demon_bones_given = 7 },
       keys = { "silverlight_key_2" }, rows = rows(
         "", SILVERLIGHT,
         "<col=800000>Sir Prysin<col=000080> needs <col=800000>3 keys<col=000080> before he can give me <col=800000>Silverlight<col=000080>.",
@@ -55,17 +55,17 @@ local STATES = {
         "<col=000080>The <col=800000>3rd Key<col=000080> is with Wizard Traiborn at the Wizards' Tower,",
         "<col=000080>south of Draynor Village.",
         "<col=800000>Traiborn<col=000080> needs <col=800000>18<col=000080> more <col=800000>bones<col=000080>.") },
-    { name = "key hunt, all 3 keys", set = { varb2561_demonslayer_main = 2 },
+    { name = "key hunt, all 3 keys", set = { varbit_demonslayer_main = 2 },
       keys = { "silverlight_key_1", "silverlight_key_2", "silverlight_key_3" }, rows = rows(
         "", SILVERLIGHT,
         "<col=000080>Now I have <col=800000>all 3 keys<col=000080> I should go and speak to <col=800000>Sir",
         "<col=800000>Prysin<col=000080> and collect the magical sword <col=800000>Silverlight<col=000080> from him.") },
-    { name = "Silverlight", set = { varb2561_demonslayer_main = 2, varb2567_delrith_silverlight_case = 1 }, rows = rows(
+    { name = "Silverlight", set = { varbit_demonslayer_main = 2, varbit_delrith_silverlight_case = 1 }, rows = rows(
         "<str>I reclaimed the magical sword Silverlight from Sir Prysin.",
         "",
         "<col=000080>Now I should go to the stone circle south of the city and",
         "<col=000080>destroy <col=800000>Delrith<col=000080> using <col=800000>Silverlight<col=000080>!") },
-    { name = "complete", set = { varb2561_demonslayer_main = 3, varb2567_delrith_silverlight_case = 1 }, rows = rows(
+    { name = "complete", set = { varbit_demonslayer_main = 3, varbit_delrith_silverlight_case = 1 }, rows = rows(
         "",
         "<str>I reclaimed the magical sword Silverlight from Sir Prysin.",
         "<str>Using its power I managed to destroy the demon Delrith",
@@ -77,7 +77,7 @@ local STATES = {
 return {
     id = "demon_journal",
     fixture = "fresh_lumbridge.ini",
-    setup = { "::clearinv", "::setvar varp7820_demon_save_v2 1" },
+    setup = { "::clearinv", "::setvar varp_torirs_demon_save_v2 1" },
     run = function(t)
         t.ticks(3)
         local api_drive = t.drive.api()

@@ -122,7 +122,7 @@ return {
 
     run = function(t)
         local bind_result, bind_detail = t.quest.bind({
-            varp = "varb1444_elidquest",
+            varp = "varbit_elidquest",
             constants = {
                 not_started = 0,
                 started = 5,

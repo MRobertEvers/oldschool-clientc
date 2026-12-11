@@ -18,7 +18,7 @@ local function count(t, name) local _, n = t.inv.count(name) return tonumber(n) 
 -- The server's Warmth (tenths); drink a dose under half, the way a player would.
 local warned = false
 local function warmth(t)
-    local r, v, src = t.var.server("varb11434_wint_warmth")
+    local r, v, src = t.var.server("varbit_wint_warmth")
     if not warned then
         warned = true
         t.check("warmth.read", r == "ok", string.format("%s %s %s", tostring(r), tostring(v), tostring(src)))
@@ -71,7 +71,7 @@ return {
         "::clearinv",
         "::setlevel firemaking 99", "::setlevel woodcutting 99", "::setlevel fletching 99",
         "::setlevel herblore 99", "::setlevel construction 99", "::setlevel hitpoints 99",
-        "::setvar varp6476_wint_ignisia 1",
+        "::setvar varp_torirs_wint_ignisia 1",
         "::give dragon_axe", "::give knife", "::give tinderbox", "::give hammer",
         "::give wint_potion4 16",
         -- The pyromancer outfit: four warm items, as every recorded player wore.

@@ -163,7 +163,7 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
 
 - The choice between waves is interface 626 `colosseum_intermission` / 865
   `colosseum_intermission_2`, drawn by clientscripts 4931-4965 (the `torirs_colosseum_mod_*`
-  labels), with `varb9788_colosseum_selected_modifier`, `varc1194` and `varc1196` the
+  labels), with `varbit_colosseum_selected_modifier`, `varc1194` and `varc1196` the
   selection and tab, and invs `colosseum_rewards_future`/`_previous` (4 slots) the reward
   preview. All of it is `not_built`.
 - Bees! reads the varbit named `toxicity` (`torirs_colosseum_mod_rank.cs2`, case 892):
@@ -172,7 +172,7 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
   12826 `colosseum_solar_flare` (no name, stat4 25). Their seqs and the
   `varl_audio_modifier_*` sounds (synth `colosseummodifiers`, 61) are the modifiers unit;
   the bee jar (2707/2708) and totem (2687/2688) spotanims are unbound.
-- `varb9801_colosseum_doom_stacks_client` is read by `torirs_buff_bar_value` (the buff bar).
+- `varbit_colosseum_doom_stacks_client` is read by `torirs_buff_bar_value` (the buff bar).
 
 ## 4. Sol Heredit (`sol_heredit`)
 
@@ -191,9 +191,9 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
   `_crystal_*`, `explosion_*`); 76 are frame sounds of a selected seq, 215 are in the menu
   only. **Two thirds of Sol's sounds have no binding**: the server must play them, and the
   cache does not say when.
-- Vars: `varb9800_colosseum_sol_grapple_pending` is read by `wear_updateslot_546` (the
-  equipment slot redraw); `varb9810_colosseum_sol_failures`,
-  `varb9809_colosseum_boss_cutscene_seen` are read by no clientscript.
+- Vars: `varbit_colosseum_sol_grapple_pending` is read by `wear_updateslot_546` (the
+  equipment slot redraw); `varbit_colosseum_sol_failures`,
+  `varbit_colosseum_boss_cutscene_seen` are read by no clientscript.
 - The phases, the pools, the shrinking arena and the enrage are not cache data.
 
 ## 5. Lobby, entry and the surrounding systems
@@ -202,13 +202,13 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
   **Leave**), 12809 Gloria (Talk-to; filed under rewards by her symbol `colosseum_glory`),
   13110-13113 lobby Guards (Talk-to), 13420/13421 Ueman and Seia, Teoki of Ralos/Ranul
   (Talk-to), 12833 Passionate Supporter (op2 Attack, stat4 10; unit unknown), 13362
-  `quetzal_colosseum` and its five `multivarbit=varb9958_quetzal_colosseum` children (the
+  `quetzal_colosseum` and its five `multivarbit=varbit_quetzal_colosseum` children (the
   quetzal landing; already driven by our `quetzal_transport.rs2`).
 - **Vars nobody in the cache reads** (the server's own state, `unknown_purpose`):
-  `varb9807_colosseum_master_intro`, `varb9804_colosseum_gloria_met`,
-  `varb9993_colosseum_entry_warning`, `varb9808_colosseum_passionate_supporter_speech`,
-  `varb9806_colosseum_herb_patch_chat`, `varb11410_colosseum_highest_wave`,
-  `varp4133_colosseum_wave_start_time`, `varp4139_colosseum_killtime`,
+  `varbit_colosseum_master_intro`, `varbit_colosseum_gloria_met`,
+  `varbit_colosseum_entry_warning`, `varbit_colosseum_passionate_supporter_speech`,
+  `varbit_colosseum_herb_patch_chat`, `varbit_colosseum_highest_wave`,
+  `varp_colosseum_wave_start_time`, `varp_colosseum_killtime`,
   `varb9811/9812_colosseum_killtime_best/latest`. Their names are not purposes.
 - **Interfaces:** 867 `colosseum_scoreboard` (the lobby loc's View-stats/View-glory; hooks
   only, no reader), 866 `colosseum_reward` (title "Wave Complete!"), 626/865 the
@@ -223,7 +223,7 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
 
 ## 6. Rewards and glory
 
-- **Glory** (`varp4130_colosseum_glory`, `varp4132_colosseum_current_glory`): the cache
+- **Glory** (`varp_colosseum_glory`, `varp_colosseum_current_glory`): the cache
   has the client's display of a wave's glory and the glory tiers, not the server's
   formula. Clientscripts 4956 and 4943 (`sources/cache_interfaces.txt:3684-3725, 3450-3491`):
   100 x wave, +1000 on wave 12; speed bonus (500 - varp4136) x wave when varp4136 is
@@ -233,13 +233,13 @@ struct_891 Reentry "Javelins leave a temporary pool of molten sand where they la
   `emote_checkunlocked.cs2:106` locks emote 53 until tier 6. dbrow
   `hiscores_activity_colosseum_glory` puts varp4130 on the hiscores.
 - **The reward pool:** invs `colosseum_rewards` (16), `_future` and `_previous` (4 each);
-  `varb9802_colosseum_loot_opened` and `varp4138_colosseum_rewards_1` are read by nothing.
+  `varbit_colosseum_loot_opened` and `varp_colosseum_rewards_1` are read by nothing.
   No loot table is cache data.
 - **Collection log** (`enum_5414` via struct_909 `param_690`, read as namedobj by
   `collection_draw_log.cs2:60`): Smol heredit 28960, Dizana's quiver (uncharged) 28947,
   Sunfire fanatic cuirass 28936 / chausses 28939 / helm 28933, Echo crystal 28942,
   Tonalztics of ralos (uncharged) 28919, Sunfire splinters 28924, uncut onyx 6571;
-  `varb9990_collection_bosses_colosseum_completed`.
+  `varbit_collection_bosses_colosseum_completed`.
 - **Pet:** Smol Heredit 12857 (follower) and 12767 (house menagerie), varbits 9814/9816.
 - **Combat achievements:** thirteen task structs with `param_1312=25` (929-945; the
   "Colosseum Grand Champion", "Speed-Chaser" 28:00 and "Speed-Runner" 24:00 tasks, wave 4/7

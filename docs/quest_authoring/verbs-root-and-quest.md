@@ -22,7 +22,7 @@ player stands -- it needs no `goto_tile` first, unlike the click-based grind it 
 
 `::setvar` takes an EXACT name in either pack first (exact varbit, then exact varp) and only then
 guesses by substring (varp, then varbit). Write the name with its kind and id
-(`::setvar varb1372_agrith_quest ^sots_fight`, `::setvar varb20106_cowquest ^iom_fight`): it is
+(`::setvar varbit_agrith_quest ^sots_fight`, `::setvar varbit_cowquest ^iom_fight`): it is
 always exact. A bare name falls to the substring guess, which refuses an ambiguous one
 (`Which qp? ...`); lint refuses a bare name outright (verbs-state-and-vars: Var names carry their
 kind and id). Before

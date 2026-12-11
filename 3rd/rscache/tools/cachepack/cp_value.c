@@ -306,9 +306,9 @@ value_pack_name(
     const struct LC_Pack* pack,
     int id)
 {
-    if( id < 0 || id >= pack->capacity || !pack->names )
+    if( id < 0 )
         return NULL;
-    return pack->names[id];
+    return lc_pack_name(pack, id);
 }
 
 /*

@@ -43,12 +43,12 @@ def quest(setup, body, test_id=TEST_ID):
 """ % (test_id, setup, body)
 
 
-BIND = '        t.quest.bind{ row = "quest_cook", varp = "varp29_cookquest" }\n'
+BIND = '        t.quest.bind{ row = "quest_cook", varp = "varp_cookquest" }\n'
 
 LEGS = """return {
     id = "%s",
     setup = { "::clearinv", "::give egg 1", "::bankgive shark 5" },
-    bind = { row = "quest_cook", varp = "varp29_cookquest" },
+    bind = { row = "quest_cook", varp = "varp_cookquest" },
     legs = {
         { name = "one", run = function(t)
             t.check("one.end", true, "a quiet boundary")

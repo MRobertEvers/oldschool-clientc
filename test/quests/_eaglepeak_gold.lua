@@ -9,7 +9,7 @@ return {
     id = "eaglepeak_gold",
     fixture = "fresh_lumbridge.ini",
     max_frames = 120000,
-    setup = { "::clearinv", "::setlevel hunter 27", "::setvar varb2780_eaglepeak_quest 15", "::give eaglepeak_bird_seed 60" },
+    setup = { "::clearinv", "::setlevel hunter 27", "::setvar varbit_eaglepeak_quest 15", "::give eaglepeak_bird_seed 60" },
     run = function(t)
         t.ticks(3)
         local GATE1, GATE2, GATE3, GATE4 = 1, 2, 4, 8
@@ -89,7 +89,7 @@ return {
             for _, word in ipairs(cases(feeder)) do
                 n = n + 1
                 local name = string.format("leaf%02d.%s.%d", n, feeder[1], word)
-                t.cheat("::setvar varb3089_eaglepeak_puzzle1_reset " .. word)
+                t.cheat("::setvar varbit_eaglepeak_puzzle1_reset " .. word)
                 t.cheat("::tele 3_31_77_37_54")
                 t.ticks(3)
                 t.exec(name .. ".enter", t.player.click_loc, "eaglepeak_puzzle1_entrancemid", 1, { settle_edge = function()
@@ -112,7 +112,7 @@ return {
                         t.exec(name, t.player.use_on, "eaglepeak_bird_seed", t.player.by_symbol("loc", feeder[1]))
                     end
                     t.ticks(16)
-                    t.expect(name .. ".word", t.var.expect("varb3089_eaglepeak_puzzle1_reset", expect(word, feeder)))
+                    t.expect(name .. ".word", t.var.expect("varbit_eaglepeak_puzzle1_reset", expect(word, feeder)))
                 else
                     t.check(name .. ".copy", false, "not in the copy")
                 end
@@ -122,7 +122,7 @@ return {
         for i, lever in ipairs({ { "eaglepeak_puzzle1_lever1", 1936, 4902, GATE1 }, { "eaglepeak_puzzle1_lever2", 1926, 4915, GATE2 },
                 { "eaglepeak_puzzle1_lever3", 1944, 4911, GATE3 }, { "eaglepeak_puzzle1_lever4", 1977, 4891, GATE4 } }) do
             local name = "lever" .. i
-            t.cheat("::setvar varb3089_eaglepeak_puzzle1_reset 0")
+            t.cheat("::setvar varbit_eaglepeak_puzzle1_reset 0")
             t.cheat("::tele 3_31_77_37_54")
             t.ticks(3)
             t.exec(name .. ".enter", t.player.click_loc, "eaglepeak_puzzle1_entrancemid", 1, { settle_edge = function()
@@ -137,10 +137,10 @@ return {
                 t.ticks(2)
                 t.exec(name .. ".down", t.player.click_loc, lever[1], 1)
                 t.ticks(3)
-                t.expect(name .. ".on", t.var.expect("varb3089_eaglepeak_puzzle1_reset", lever[4]))
+                t.expect(name .. ".on", t.var.expect("varbit_eaglepeak_puzzle1_reset", lever[4]))
                 t.exec(name .. ".up", t.player.click_loc, lever[1], 2)
                 t.ticks(3)
-                t.expect(name .. ".off", t.var.expect("varb3089_eaglepeak_puzzle1_reset", 0))
+                t.expect(name .. ".off", t.var.expect("varbit_eaglepeak_puzzle1_reset", 0))
             end
         end
     end,

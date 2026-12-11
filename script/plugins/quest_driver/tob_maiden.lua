@@ -134,9 +134,9 @@ function QD.raid._maiden_ids()
         { "melee_helm", "obj", "game_pest_melee_helm" }, { "tentacle", "obj", "abyssal_tentacle" },
         { "torture", "obj", "zenyte_amulet_enchanted" }, { "fire_cape", "obj", "tzhaar_cape_fire" },
         { "barrage", "component", "magic_spellbook:ice_barrage" },
-        { "hud", "varbit", "varb6448_tob_client_waveprogress_val" },
+        { "hud", "varbit", "varbit_tob_client_waveprogress_val" },
         { "rapid_slot", "component", "combat_interface:style_slot_1" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")

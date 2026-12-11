@@ -5,7 +5,7 @@ index	step	verdict	ticks	shots	detail
 3	jukebox.sorrow_locked_fresh	PASS	0	003-jukebox.sorrow_locked_fresh	music:jukebox[370] 'The Maiden's Sorrow' op1 -> matched: You have not unlocked this piece of music yet!
 4	lobby.goto	PASS	0	004-lobby.goto	at 3677,3219,0 from 3206,3233,0
 5	lobby.playing	PASS	1	005-lobby.playing	music:now_playing_text reads 'Welcome to the Theatre' (has 'Welcome to the Theatre')
-6	lobby.engine_region_unlock_bug	PASS	3	006-lobby.engine_region_unlock_bug	musicmulti_18=0 unlocked {}; varp18_musicplay=256 (bit 8 = 256 is the region unlock written to the wrong varp)
+6	lobby.engine_region_unlock_bug	PASS	3	006-lobby.engine_region_unlock_bug	musicmulti_18=0 unlocked {}; varp_musicplay=256 (bit 8 = 256 is the region unlock written to the wrong varp)
 7	maiden.enter	PASS	2	007-maiden.enter	in tob maiden (entry) at 6452,94,0; boss present (tob_maiden_100_story slot 64 at 6426,92); handle 1, started 0, fight 6448,94,0
 8	maiden.unlock_sorrow	PASS	0		musicmulti_18=1024 unlocked {10:The Maiden's Sorrow}; now playing 'The Maiden's Sorrow' [frame unchanged]
 9	maiden.playing	PASS	0		music:now_playing_text reads 'The Maiden's Sorrow' (has 'The Maiden's Sorrow') [frame unchanged]

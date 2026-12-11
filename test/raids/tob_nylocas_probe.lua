@@ -23,13 +23,13 @@ end
 -- (varb3909, 8 = completed); Rigour, Augury and Preserve their scrolls
 -- (varb5451-5453, raids_perm_transmit); Deadeye and Mystic Vigour theirs.
 for _, line in ipairs({
-    "::setvar varb3888_kr_quest ^kr_complete",
-    "::setvar varb3909_kr_knightwaves_state 8",
-    "::setvar varb5451_prayer_rigour_unlocked 1",
-    "::setvar varb5452_prayer_augury_unlocked 1",
-    "::setvar varb5453_prayer_preserve_unlocked 1",
-    "::setvar varb16097_prayer_deadeye_unlocked 1",
-    "::setvar varb16098_prayer_mystic_vigour_unlocked 1",
+    "::setvar varbit_kr_quest ^kr_complete",
+    "::setvar varbit_kr_knightwaves_state 8",
+    "::setvar varbit_prayer_rigour_unlocked 1",
+    "::setvar varbit_prayer_augury_unlocked 1",
+    "::setvar varbit_prayer_preserve_unlocked 1",
+    "::setvar varbit_prayer_deadeye_unlocked 1",
+    "::setvar varbit_prayer_mystic_vigour_unlocked 1",
 }) do kit[#kit + 1] = line end
 for _, obj in ipairs(WORN) do
     kit[#kit + 1] = "::give " .. obj .. " 1"

@@ -31,7 +31,7 @@ return {
         "::clearinv",
         "::setlevel defence 99", "::setlevel hitpoints 99", "::setlevel prayer 99", "::setlevel magic 99",
         "::setlevel agility 99",
-        "::setvar varb5452_prayer_augury_unlocked 1",
+        "::setvar varbit_prayer_augury_unlocked 1",
         "::setvar varp8023_barbarian_vial_smash 1",
         -- Synq's room line (1:25:34): "The shadow is the best weapon to use on
         -- the portal" -- Tumeken's shadow, charged, with the max magic set

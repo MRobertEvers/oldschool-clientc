@@ -6,21 +6,21 @@
 --     python3 tools/quest_gate/run.py --script test/quests/_dt_journal.lua --name dt_journal --fixture fresh_lumbridge.ini
 local function plain(s) return (string.gsub(s, "<[^>]*>", "")) end
 local function plain_read(s) return (string.gsub(plain(s), "^%s*(.-)%s*$", "%1")) end
-local VARS = { "varb358_deserttreasure", "varb369_fd_ash", "varb384_fd_banditchest_disarmed", "varb371_fd_bloodrune", "varb368_fd_bones", "varb370_fd_charcoal", "varb390_fd_column_blood", "varb387_fd_column_fire", "varb389_fd_column_ice", "varb388_fd_column_shadow", "varb364_fd_firechest", "varb386_fd_firewargate", "varb374_fd_fw_warningspam", "varb367_fd_glass", "varb380_fd_icewarrior_dadfree", "varb377_fd_icewarrior_dead", "varb381_fd_icewarrior_mumfree", "varb382_fd_icewarrior_subquest", "varb378_fd_icewarrior_trollskilled", "varb376_fd_killed_firewarrior", "varb375_fd_killed_ninja", "varb365_fd_magiclog", "varb392_fd_mirror_present", "varb385_fd_shadowwar_intro", "varb383_fd_shadowwarrior_quest", "varb366_fd_steelbar", "varb360_fd_torch_count1", "varb361_fd_torch_count2", "varb362_fd_torch_count3", "varb363_fd_torch_count4", "varb359_fd_trollchild_intro", "varb372_fdvw_cutscene", "varb373_fdvw_subquest" }
+local VARS = { "varbit_deserttreasure", "varbit_fd_ash", "varbit_fd_banditchest_disarmed", "varbit_fd_bloodrune", "varbit_fd_bones", "varbit_fd_charcoal", "varbit_fd_column_blood", "varbit_fd_column_fire", "varbit_fd_column_ice", "varbit_fd_column_shadow", "varbit_fd_firechest", "varbit_fd_firewargate", "varbit_fd_fw_warningspam", "varbit_fd_glass", "varbit_fd_icewarrior_dadfree", "varbit_fd_icewarrior_dead", "varbit_fd_icewarrior_mumfree", "varbit_fd_icewarrior_subquest", "varbit_fd_icewarrior_trollskilled", "varbit_fd_killed_firewarrior", "varbit_fd_killed_ninja", "varbit_fd_magiclog", "varbit_fd_mirror_present", "varbit_fd_shadowwar_intro", "varbit_fd_shadowwarrior_quest", "varbit_fd_steelbar", "varbit_fd_torch_count1", "varbit_fd_torch_count2", "varbit_fd_torch_count3", "varbit_fd_torch_count4", "varbit_fd_trollchild_intro", "varbit_fdvw_cutscene", "varbit_fdvw_subquest" }
 local STATES = {
-    { name = "4621 [724], 4621 [724], 4621 [940]", set = { varb358_deserttreasure = 1 }, rows = {
+    { name = "4621 [724], 4621 [724], 4621 [940]", set = { varbit_deserttreasure = 1 }, rows = {
         "<col=000080>The <col=800000>archaeologist<col=000080> has given me some <col=800000>etchings from a stone",
         "<col=800000>tablet<col=000080> that he discovered in the desert somewhere, and",
         "<col=000080>asked me to take it to an archaeological expert called <col=800000>Terry",
         "<col=800000>Balando<col=000080> at the Varrock <col=800000>digsite.",
     } },
-    { name = "4621 [1021]", set = { varb358_deserttreasure = 3 }, rows = {
+    { name = "4621 [1021]", set = { varbit_deserttreasure = 3 }, rows = {
         "<str>I took some etchings of a stone tablet discovered by the",
         "<str>archaeologist in the desert to Terry Balando at the Varrock",
         "<str>digsite.",
         "<col=000080>I should get the <col=800000>translation notes<col=000080> from <col=800000>Terry Balando.",
     } },
-    { name = "4621 [1048]", set = { varb358_deserttreasure = 4 }, rows = {
+    { name = "4621 [1048]", set = { varbit_deserttreasure = 4 }, rows = {
         "<str>I took some etchings of a stone tablet discovered by the",
         "<str>archaeologist in the desert to Terry Balando at the Varrock",
         "<str>digsite.",
@@ -28,7 +28,7 @@ local STATES = {
         "<col=000080>tablet and asked me to return them to the <col=800000>archaeologist<col=000080> in",
         "<col=000080>the <col=800000>Bedabin Camp.",
     } },
-    { name = "4621 [1347], 4621 [1401]", set = { varb358_deserttreasure = 5 }, rows = {
+    { name = "4621 [1347], 4621 [1401]", set = { varbit_deserttreasure = 5 }, rows = {
         "<str>I took some etchings of a stone tablet discovered by the",
         "<str>archaeologist in the desert to Terry Balando at the Varrock",
         "<str>digsite.",
@@ -37,7 +37,7 @@ local STATES = {
         "<col=000080>I should find out what the <col=800000>archaeologist<col=000080> has to say about the",
         "<col=000080><col=800000>translation notes.",
     } },
-    { name = "4621 [1437]", set = { varb358_deserttreasure = 6 }, rows = {
+    { name = "4621 [1437]", set = { varbit_deserttreasure = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -45,7 +45,7 @@ local STATES = {
         "<col=000080>I should head South to the <col=800000>Bandit Camp<col=000080> and try to find out",
         "<col=000080>more about this <col=800000>treasure.",
     } },
-    { name = "4622 [195]", set = { varb358_deserttreasure = 8 }, rows = {
+    { name = "4622 [195]", set = { varbit_deserttreasure = 8 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -56,7 +56,7 @@ local STATES = {
         "<col=000080>I should ask around the <col=800000>Bandit Camp<col=000080> and see if anyone else",
         "<col=000080>has any information about the <col=800000>Four Diamonds of Azzanadra.",
     } },
-    { name = "4622 [275], 4622 [303], 4622 [366], 4622 [798]", set = { varb358_deserttreasure = 9 }, rows = {
+    { name = "4622 [275], 4622 [303], 4622 [366], 4622 [798]", set = { varbit_deserttreasure = 9 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -78,7 +78,7 @@ local STATES = {
         "<col=800000>Some charcoal",
         "<col=800000>A bloodrune",
     } },
-    { name = "4622 [1190]", set = { varb358_deserttreasure = 10, varb369_fd_ash = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb367_fd_glass = 6, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4622 [1190]", set = { varbit_deserttreasure = 10, varbit_fd_ash = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_glass = 6, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -95,7 +95,7 @@ local STATES = {
         "<col=000080>has set up the scrying glasses, and use them to try and track",
         "<col=000080>down the <col=800000>Four Diamonds of Azzanadra.",
     } },
-    { name = "4622 [1265], 4622 [1404], 4622 [1565]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb367_fd_glass = 6, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4622 [1265], 4622 [1404], 4622 [1565]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_glass = 6, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -122,7 +122,7 @@ local STATES = {
         "<col=800000>Diamond of Shadow.",
         "",
     } },
-    { name = "4623 [1878]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb366_fd_steelbar = 6, varb360_fd_torch_count1 = 1, varb361_fd_torch_count2 = 1, varb362_fd_torch_count3 = 1, varb363_fd_torch_count4 = 1 }, rows = {
+    { name = "4623 [1878]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_steelbar = 6, varbit_fd_torch_count1 = 1, varbit_fd_torch_count2 = 1, varbit_fd_torch_count3 = 1, varbit_fd_torch_count4 = 1 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -149,7 +149,7 @@ local STATES = {
         "<col=800000>Diamond of Shadow.",
         "",
     } },
-    { name = "4625 [310]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb383_fd_shadowwarrior_quest = 2, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4625 [310]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwarrior_quest = 2, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -181,7 +181,7 @@ local STATES = {
         "<col=800000>cross.",
         "",
     } },
-    { name = "4625 [1540]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb383_fd_shadowwarrior_quest = 2, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4625 [1540]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwarrior_quest = 2, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -213,7 +213,7 @@ local STATES = {
         "<col=800000>cross.",
         "",
     } },
-    { name = "4626 [384]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb383_fd_shadowwarrior_quest = 3, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4626 [384]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwarrior_quest = 3, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -250,7 +250,7 @@ local STATES = {
         "<col=000080>by to where he is...",
         "",
     } },
-    { name = "4627 [446], 4628 [96], 4628 [106]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4627 [446], 4628 [96], 4628 [106]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -276,7 +276,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4628 [951]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb382_fd_icewarrior_subquest = 1, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4628 [951]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_subquest = 1, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -304,7 +304,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4628 [1006]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb382_fd_icewarrior_subquest = 2, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6 }, rows = {
+    { name = "4628 [1006]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_subquest = 2, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -334,40 +334,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4628 [1705], 4628 [2501]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb377_fd_icewarrior_dead = 1, varb382_fd_icewarrior_subquest = 3, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1 }, rows = {
-        "<str>The archaeologist I met in the desert seemed to think that",
-        "<str>there was some hidden treasure in the desert somewhere, I",
-        "<str>agreed to help him find it in return for a fifty percent share",
-        "<str>of whatever we found.",
-        "<str>I headed South and found a Bandit Camp.",
-        "<str>After some searching, the barman let slip some information",
-        "<str>about the 'Four Diamonds of Azzanadra'.",
-        "<str>I asked around the Bandit Camp and discovered someone who",
-        "<str>was willing to help me find the diamonds, by using a magic",
-        "<str>spell and some scrying glasses.",
-        "<str>I brought Eblis the ingredients so that he could cast the spell",
-        "<str>to see the places touched by the magic of the diamonds.",
-        "",
-        "<col=000080>I can use the <col=800000>scrying glasses<col=000080> to help find the",
-        "<col=800000>Diamond of Blood.",
-        "",
-        "<str>I defeated a fire warrior, and now have the Diamond of Smoke.",
-        "",
-        "<str>I met a crying ice troll child to the North of Trollheim.",
-        "<str>I managed to cheer him up slightly with a sweet treat.",
-        "<str>After speaking with him, I discovered that his parents had",
-        "<str>been hurt by a 'bad man' who had the Diamond of Ice, and I",
-        "<str>agreed to help him rescue them.",
-        "<str>While heading through the cold icy wastes, I was attacked by",
-        "<str>an ice warrior named Kamil, and managed to defeat him.",
-        "<str>Was this the 'bad man' the troll child had spoken of?",
-        "<col=000080>I should head further into the icy area to try and find them.",
-        "",
-        "<str>I defeated a warrior named Damis and now have the Diamond",
-        "<str>of Shadow.",
-        "",
-    } },
-    { name = "4628 [2655]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 3, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1 }, rows = {
+    { name = "4628 [1705], 4628 [2501]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_subquest = 3, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -400,7 +367,40 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4628 [3369]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1 }, rows = {
+    { name = "4628 [2655]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 3, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1 }, rows = {
+        "<str>The archaeologist I met in the desert seemed to think that",
+        "<str>there was some hidden treasure in the desert somewhere, I",
+        "<str>agreed to help him find it in return for a fifty percent share",
+        "<str>of whatever we found.",
+        "<str>I headed South and found a Bandit Camp.",
+        "<str>After some searching, the barman let slip some information",
+        "<str>about the 'Four Diamonds of Azzanadra'.",
+        "<str>I asked around the Bandit Camp and discovered someone who",
+        "<str>was willing to help me find the diamonds, by using a magic",
+        "<str>spell and some scrying glasses.",
+        "<str>I brought Eblis the ingredients so that he could cast the spell",
+        "<str>to see the places touched by the magic of the diamonds.",
+        "",
+        "<col=000080>I can use the <col=800000>scrying glasses<col=000080> to help find the",
+        "<col=800000>Diamond of Blood.",
+        "",
+        "<str>I defeated a fire warrior, and now have the Diamond of Smoke.",
+        "",
+        "<str>I met a crying ice troll child to the North of Trollheim.",
+        "<str>I managed to cheer him up slightly with a sweet treat.",
+        "<str>After speaking with him, I discovered that his parents had",
+        "<str>been hurt by a 'bad man' who had the Diamond of Ice, and I",
+        "<str>agreed to help him rescue them.",
+        "<str>While heading through the cold icy wastes, I was attacked by",
+        "<str>an ice warrior named Kamil, and managed to defeat him.",
+        "<str>Was this the 'bad man' the troll child had spoken of?",
+        "<col=000080>I should head further into the icy area to try and find them.",
+        "",
+        "<str>I defeated a warrior named Damis and now have the Diamond",
+        "<str>of Shadow.",
+        "",
+    } },
+    { name = "4628 [3369]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -426,7 +426,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4628 [3861]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1, varb373_fdvw_subquest = 1 }, rows = {
+    { name = "4628 [3861]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1, varbit_fdvw_subquest = 1 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -461,7 +461,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4629 [178], 4629 [759], 4629 [1218]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1, varb373_fdvw_subquest = 2 }, rows = {
+    { name = "4629 [178], 4629 [759], 4629 [1218]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1, varbit_fdvw_subquest = 2 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -504,7 +504,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4629 [3446]", set = { varb358_deserttreasure = 11, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1, varb373_fdvw_subquest = 3 }, rows = {
+    { name = "4629 [3446]", set = { varbit_deserttreasure = 11, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1, varbit_fdvw_subquest = 3 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -543,7 +543,7 @@ local STATES = {
         "<str>of Shadow.",
         "",
     } },
-    { name = "4629 [3497], 4629 [3871], 4629 [4298]", set = { varb358_deserttreasure = 12, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1, varb373_fdvw_subquest = 4 }, rows = {
+    { name = "4629 [3497], 4629 [3871], 4629 [4298]", set = { varbit_deserttreasure = 12, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1, varbit_fdvw_subquest = 4 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",
@@ -559,7 +559,7 @@ local STATES = {
         "<col=000080>should take them all to <col=800000>Eblis<col=000080> and find out what is so special",
         "<col=000080>about them.",
     } },
-    { name = "4629 [4615]", set = { varb358_deserttreasure = 13, varb369_fd_ash = 1, varb384_fd_banditchest_disarmed = 1, varb371_fd_bloodrune = 1, varb368_fd_bones = 1, varb370_fd_charcoal = 1, varb390_fd_column_blood = 1, varb387_fd_column_fire = 1, varb389_fd_column_ice = 1, varb388_fd_column_shadow = 1, varb364_fd_firechest = 1, varb386_fd_firewargate = 1, varb374_fd_fw_warningspam = 1, varb367_fd_glass = 6, varb380_fd_icewarrior_dadfree = 1, varb377_fd_icewarrior_dead = 1, varb381_fd_icewarrior_mumfree = 1, varb382_fd_icewarrior_subquest = 5, varb378_fd_icewarrior_trollskilled = 5, varb376_fd_killed_firewarrior = 1, varb375_fd_killed_ninja = 1, varb365_fd_magiclog = 12, varb392_fd_mirror_present = 1, varb385_fd_shadowwar_intro = 1, varb383_fd_shadowwarrior_quest = 5, varb366_fd_steelbar = 6, varb359_fd_trollchild_intro = 1, varb372_fdvw_cutscene = 1, varb373_fdvw_subquest = 4 }, rows = {
+    { name = "4629 [4615]", set = { varbit_deserttreasure = 13, varbit_fd_ash = 1, varbit_fd_banditchest_disarmed = 1, varbit_fd_bloodrune = 1, varbit_fd_bones = 1, varbit_fd_charcoal = 1, varbit_fd_column_blood = 1, varbit_fd_column_fire = 1, varbit_fd_column_ice = 1, varbit_fd_column_shadow = 1, varbit_fd_firechest = 1, varbit_fd_firewargate = 1, varbit_fd_fw_warningspam = 1, varbit_fd_glass = 6, varbit_fd_icewarrior_dadfree = 1, varbit_fd_icewarrior_dead = 1, varbit_fd_icewarrior_mumfree = 1, varbit_fd_icewarrior_subquest = 5, varbit_fd_icewarrior_trollskilled = 5, varbit_fd_killed_firewarrior = 1, varbit_fd_killed_ninja = 1, varbit_fd_magiclog = 12, varbit_fd_mirror_present = 1, varbit_fd_shadowwar_intro = 1, varbit_fd_shadowwarrior_quest = 5, varbit_fd_steelbar = 6, varbit_fd_trollchild_intro = 1, varbit_fdvw_cutscene = 1, varbit_fdvw_subquest = 4 }, rows = {
         "<str>The archaeologist I met in the desert seemed to think that",
         "<str>there was some hidden treasure in the desert somewhere, I",
         "<str>agreed to help him find it in return for a fifty percent share",

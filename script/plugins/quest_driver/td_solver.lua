@@ -69,7 +69,7 @@ function TD.ids(opts)
         { "emberlight", "obj", "emberlight" }, { "defender", "obj", "infernal_defender" },
         { "bow", "obj", "scorching_bow" },
         { "style_slot", "component", "combat_interface:style_slot_2" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")
@@ -400,9 +400,9 @@ function TD.enter(S)
     local ids = S.ids
     for press = 1, 4 do
         local mr, cm = api_drive.varp(ids.com_mode)
-        assert(mr == "ok", S.who .. ": varp43_com_mode answered " .. tostring(mr))
+        assert(mr == "ok", S.who .. ": varp_com_mode answered " .. tostring(mr))
         if cm == TD.V.STYLE then break end
-        assert(press <= 3, S.who .. ": three style presses and varp43_com_mode reads " .. tostring(cm))
+        assert(press <= 3, S.who .. ": three style presses and varp_com_mode reads " .. tostring(cm))
         QD.raid._tob_tab(S, ids.combat_tab)
         local pr, pd = api_drive.if_click(ids.style_slot, 1)
         assert(pr == "ok", S.who .. ": the style press answered " .. tostring(pr) .. " " .. tostring(pd))

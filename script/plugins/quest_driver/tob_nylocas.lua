@@ -97,7 +97,7 @@ function QD.raid._nylo_ids()
         { "torture", "obj", "zenyte_amulet_enchanted" }, { "fire_cape", "obj", "tzhaar_cape_fire" },
         { "rapid_slot", "component", "combat_interface:style_slot_1" },
         { "barrage", "component", "magic_spellbook:ice_barrage" },
-        { "com_mode", "varp", "varp43_com_mode" },
+        { "com_mode", "varp", "varp_com_mode" },
     })
     for k, v in pairs(room) do ids[k] = v end
     local tr, combat_tab = api_drive.tab_by_name("combat")

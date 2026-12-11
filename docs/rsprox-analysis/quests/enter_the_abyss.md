@@ -188,11 +188,11 @@ them, and the wiki has no journal transcript); they reuse the recorded wording.
 ## 7. Vars that reach the client
 
 Every quest varbit (13730-13737) and Rune Mysteries' (13720-13729) sit on
-`varp3404_runemysteries_secondary`. The generated block had it `scope=temp,
+`varp_runemysteries_secondary`. The generated block had it `scope=temp,
 transmit=no`: never sent, and lost at logout. It is now `perm, transmit=yes` in
 `entertheabyss.varp`, with those lines deleted from the generated block (the
 TGV varp279 pattern). varp 492 and 491 were already perm/transmit.
-`essencemine_portal` is on `varp638_swansong_temp` (temp, transmit=yes):
+`essencemine_portal` is on `varp_swansong_temp` (temp, transmit=yes):
 matched.
 
 ## Wire audit (our tick log, private packs)

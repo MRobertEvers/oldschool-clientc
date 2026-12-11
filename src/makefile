@@ -6881,7 +6881,7 @@ check-unit-tests:
 # like check-pt-switch: the tool is the gate, the makefile only names it.
 .PHONY: check-revconfig-roles
 check-revconfig-roles:
-	python3 $(REPO_ROOT)/tools/revconfig_roles_from_pack.py --check
+	python3 $(REPO_ROOT)/tools/revconfig_roles_from_pack.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 # The quest driver's Lua/C ABI: every api_drive.<name>(...) call site in
 # script/plugins/quest_driver/*.lua matched against its C registration
@@ -8331,7 +8331,7 @@ check-settings-player-vars:
 check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-npc-style-defaults check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
 
 check-godwars-manifest:
-	@cd $(REPO_ROOT) && python3 tools/generate_godwars_combat_manifest.py --check
+	@cd $(REPO_ROOT) && python3 tools/generate_godwars_combat_manifest.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-godwars-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_godwars_contract.py
@@ -8341,11 +8341,11 @@ check-godwars-contract:
 # when an unrelated content contract blocks the aggregate torirsserver-scripts gate.
 .PHONY: godwars-evidence check-godwars-evidence test-godwars-restart
 godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
-	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --skip-contracts \
+	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
 check-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
-	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --check --skip-contracts \
+	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --check --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
 test-godwars-restart: torirsserver
@@ -8462,31 +8462,31 @@ check-npc-style-defaults:
 	@cd $(REPO_ROOT) && python3 tools/check_npc_style_defaults.py
 
 check-corpbane:
-	@cd $(REPO_ROOT) && python3 tools/gen_corpbane_weapons.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_corpbane_weapons.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-agility-courses:
 	@cd $(REPO_ROOT) && python3 tools/check_agility_course_contract.py
 
 check-spellbooks:
-	@cd $(REPO_ROOT) && python3 tools/gen_spellbook_tables.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_spellbook_tables.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-dbtable-rows:
-	@cd $(REPO_ROOT) && python3 tools/check_dbtable_rows.py --check
+	@cd $(REPO_ROOT) && python3 tools/check_dbtable_rows.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-agility-shortcuts:
-	@cd $(REPO_ROOT) && python3 tools/gen_agility_shortcuts.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_agility_shortcuts.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-krystilia-tasks:
-	@cd $(REPO_ROOT) && python3 tools/gen_krystilia_tasks.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_krystilia_tasks.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-chompy-hats:
-	@cd $(REPO_ROOT) && python3 tools/gen_chompy_hats.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_chompy_hats.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-konar-locations:
-	@cd $(REPO_ROOT) && python3 tools/gen_konar_locations.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_konar_locations.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-clan-crystals:
-	@cd $(REPO_ROOT) && python3 tools/gen_clan_crystals.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_clan_crystals.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-boss-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_boss_contract.py
@@ -8902,7 +8902,7 @@ test-summoning-phase5b:
 # the gates: it cannot pass until the corpus cohort is re-based onto free ranges
 # (npc/obj 27248+/47248+) or retired.
 test-summoning-phase5c-corpus:
-	@cd $(REPO_ROOT) && python3 tools/generate_summoning_corpus.py --check
+	@cd $(REPO_ROOT) && python3 tools/generate_summoning_corpus.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase5c_corpus.py
 
 # Phase 6a adds only a cache-native, player-owned BoB inventory foundation.
@@ -9774,7 +9774,7 @@ test-port: test-summoning-phase5a test-summoning-phase5b test-summoning-phase6 t
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check -v
 	@cd $(REPO_ROOT) && python3 tools/port_summoning_ids.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/gen_dbindex.py --check
+	@cd $(REPO_ROOT) && python3 tools/gen_dbindex.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/check_summoning_isolation.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/ladder_import.py \
@@ -9826,14 +9826,16 @@ test-servercodec: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tomm
 # which reads as a door that cannot be clicked. Only a round trip catches it.
 .PHONY: test-loc-ops-wire
 test-loc-ops-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
-		$(OBJ_DIR)/jbase37.o
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) $(RSPROT_INCLUDES) -o $(OBJ_DIR)/loc_ops_wire_test $(TORIMEM_SRCS) \
 		torirsserver/test/loc_ops_wire_test.c \
 		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_interface_state.c \
-		net/wordpack.c $(RSCACHE_DIR)/src/rsbuffer.c $(RSCACHE_DIR)/src/rscache_alloc.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
 		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
-		$(OBJ_DIR)/jbase37.o -lm
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/loc_ops_wire_test
 
 test-content-register: $(OBJ_DIR)
@@ -9981,6 +9983,23 @@ test-bootmanifest: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	./$(OBJ_DIR)/bootmanifest_test
+
+# Every boot manifest in manifests/ and every launcher profile in profiles/
+# resolves its client revconfig (docs/PACK_REVCONFIG.md, phase 8): loaded with
+# the real manifest loader (which refuses the pre-phase-8 keys and names), each
+# named client_revconfig*.ini opened and read as the client reads it.
+.PHONY: check-client-revconfig
+check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/bootmanifest -I$(SRC_DIR)/revconfig -o $(OBJ_DIR)/client_revconfig_check \
+		$(TORIMEM_SRCS) bootmanifest/bootmanifest.c executor_config.c features/features.c \
+		ui/torirs_chrome_exec_kind.c input/torirs_keymap.c $(INI_SRC) \
+		revconfig/revconfig.c revconfig/revconfig_load.c revconfig/revconfig_refs.c \
+		revconfig/revconfig_profile.c ui/torirs_chrome_inkwell.c \
+		bootmanifest/test/client_revconfig_check.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	cd $(REPO_ROOT) && $(SRC_DIR)/$(OBJ_DIR)/client_revconfig_check manifests/*.ini profiles/*.ini
 
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.

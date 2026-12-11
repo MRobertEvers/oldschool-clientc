@@ -4,7 +4,7 @@ Spawns: nobody in the Fortis half stood anywhere. Now in quest_ethicallyacquired
 Herminius 1712,3163; Regulus 1701,3143; Artima 1766,3101; two citizens, two academics, two tourists spread round 1709-1716,3161-3168.
 The Fortis Cothon crew are crew_man3/woman3 at 1742-1744,3136 (not man1 as the guide says). Port Sarim crew are also man3/woman3 (3039,3193 / 3042,3192) beside Stan 3039,3192. All six crew models and Stan are bound.
 
-Visitors: the informant is random per player, a citizen or a tourist, never an academic. The roll is kept in varb11199_eaa_shame (1 citizen, 2 tourist) until stage 28. Talk to all three kinds until stage 8.
+Visitors: the informant is random per player, a citizen or a tourist, never an academic. The roll is kept in varbit_eaa_shame (1 citizen, 2 tourist) until stage 28. Talk to all three kinds until stage 8.
 Stage 4 needs the tools (varb11195) BEFORE the second inspect of the case.
 
 Doors/barriers: Varrock Museum storeroom door vm_store_room_door (3266,3456) is locked until you hold the storeroom key (from pickpocketing the curator, op3 Pickpocket at stage 24). The single crate eaa_large_crate (3266,3458) is searched from 3266,3459; the decoy eaa_large_crates (3267,3458) from 3267,3457. The case shows the diadem only after completion (varb11207).

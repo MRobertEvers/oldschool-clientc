@@ -26,7 +26,7 @@ return {
 
     run = function(t)
         t.quest.bind({
-            varp = "varp63_runemysteries",
+            varp = "varp_runemysteries",
             constants = {
                 complete = 6,
                 given_package = 4,

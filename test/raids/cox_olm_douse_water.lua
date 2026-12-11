@@ -57,7 +57,7 @@ return {
     id = "cox_olm_douse_water",
     fixture = "fresh_lumbridge.ini",
     max_frames = 20000,
-    setup = { "::maxstats", "::complete quest_lunardiplomacy", "::complete quest_dreammentor", "::setvar varb4070_spellbook 2",
+    setup = { "::maxstats", "::complete quest_lunardiplomacy", "::complete quest_dreammentor", "::setvar varbit_spellbook 2",
               "::give raids_vial_water 1", "::give astralrune 10", "::give waterrune 30", "::give firerune 10" },
     run = run,
 }

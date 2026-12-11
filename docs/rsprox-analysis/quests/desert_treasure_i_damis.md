@@ -79,7 +79,7 @@ repeats allowed: uniform `random(7)`.
 |---|---|---|
 | other npcs pass through him | [877]: two skeletons and a dog idle on his tile (2740,5084); wiki | `blockwalk=none` |
 | multi-combat room | `multiway_indicator` 0->1 at x 2728 on z 5072 (4626 [734], 4627 [641], [674], [697]), back at 2727 ([1174], [663], [692]); 7 splats on one tick [882] | **fixed:** 11 zones appended to `maps/multiway.csv` (the rev-254 file has no Shadow Dungeon); before it, dtdamis1's Damis dropped his mode after one swing and every cast was refused |
-| the player held one tick | `busy` 0->1 [875], 1->0 [876] | `%varb12393_busy` hold on kill + 1, released by a player queue on kill + 2 (wire: varp 3077 bit 16) |
+| the player held one tick | `busy` 0->1 [875], 1->0 [876] | `%varbit_busy` hold on kill + 1, released by a player queue on kill + 2 (wire: varp 3077 bit 16) |
 | immune / weakness / heal | none recorded ("Your target is currently immune to that spell" [770] is a snare on a snared npc: generic) | none |
 
 ## 5. Hit causes (`rsprox_hit_causes.py --npc 'damis|skeleton|shadow_dog' --by-prayer`)
@@ -108,7 +108,7 @@ repeats allowed: uniform `random(7)`.
 - `configs/deserttreasure.constant`: `^dt_damis_stand` 0_42_79_51_32 -> 0_42_79_52_33 (the recorded add
   tile); the drain constant's comment.
 - `maps/multiway.csv`: the Shadow Dungeon's east zones (rule 4.4).
-- Old varps no longer read here: `varp6622_dt_shadow_stage` (3 -> 383=3, 100 -> 383=5; mapping in the
+- Old varps no longer read here: `varp_torirs_dt_shadow_stage` (3 -> 383=3, 100 -> 383=5; mapping in the
   shadow doc), `varp6621_dt_damis_fighting` (temp; replaced by `npc_find`, nothing to migrate).
 
 ## 8. Open

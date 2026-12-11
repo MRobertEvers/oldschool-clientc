@@ -61,7 +61,7 @@ Shared files are listed in §5 with the reason each is closed.
 | `src/ui/uitree_role.{c,h}`, `src/engine/uitree_role_load.c` | the matcher list and the `fallback` hook |
 | `src/app/app_role_derive.c` | `App_RoleDeriveFallback` |
 | `tools/revconfig_roles_from_pack.py` | generator + `--check` (stub exists, exits 2) |
-| `revconfig/osrs239/osrs239_dat2_roles.gen.ini` (new) and the `[iface:]` sections | generated roles go in a **separate** file chained by the existing loader (`src/engine/uitree_role_load.c:206-221`), never into the hand-edited ini |
+| `revconfig/osrs239/client_revconfig_osrs239_roles.gen.ini` (new) and the `[iface:]` sections | generated roles go in a **separate** file chained by the existing loader (`src/engine/uitree_role_load.c:206-221`), never into the hand-edited ini |
 
 The makefile target `check-revconfig-roles` is already added and calls your
 script. You do not edit `src/makefile`.
