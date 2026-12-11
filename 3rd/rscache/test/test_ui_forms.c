@@ -257,7 +257,11 @@ component_same(
     STRINGS(CMP_STR)
 #undef CMP_STR
 
-    int cells = a->baseWidth * a->baseHeight;
+    /* The grid exists only for IF1 types 2/7, whose dimensions the generator
+     * keeps small; any other record's random dimensions may overflow an int. */
+    int cells = (a->objTypes || a->objCounts || b->objTypes || b->objCounts)
+                    ? (int)((long)a->baseWidth * (long)a->baseHeight)
+                    : 0;
     if( !ints_same(a->objTypes, b->objTypes, cells) || !ints_same(a->objCounts, b->objCounts, cells) )
         return false;
     if( !ints_same(a->invSlotOffsetX, b->invSlotOffsetX, 20) ||
