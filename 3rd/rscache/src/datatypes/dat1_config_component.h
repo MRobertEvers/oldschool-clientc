@@ -127,6 +127,10 @@ struct RSCache_Dat1ComponentStr
  * NULL. An empty option of an OK / TOGGLE / SELECT / CONTINUE button is the
  * button's own word ("Ok", "Select", "Continue"), as the heap record's is.
  */
+/** The most inventory slots (width x height) a dat1 component may state; a
+ *  view that states more is damaged (RSCache_Dat1ComponentViewRead: -1). */
+#define RSCACHE_DAT1_COMPONENT_INV_MAX_CELLS 65536
+
 struct RSCache_Dat1ComponentView
 {
     int id;

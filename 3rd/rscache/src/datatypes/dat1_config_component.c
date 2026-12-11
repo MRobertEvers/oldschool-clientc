@@ -102,6 +102,14 @@ RSCache_Dat1ComponentViewRead(
      * failure (-1), not the assert it used to be. */
     if( RSCache_BufferShortRead(&buffer) || buffer.position > buffer.size )
         return -1;
+    /* An inventory's slots are width x height, allocated on decode and stored
+     * nowhere in the record: a size past any real grid (two u16s reach 4G
+     * slots) is damage, not an allocation to attempt (as C1 for IF1 grids). */
+    if( (out->type == RSCACHE_DAT1_COMPONENT_TYPE_INV ||
+         out->type == RSCACHE_DAT1_COMPONENT_TYPE_INV_TEXT) &&
+        (out->width < 0 || out->height < 0 ||
+         (int64_t)out->width * (int64_t)out->height > RSCACHE_DAT1_COMPONENT_INV_MAX_CELLS) )
+        return -1;
     return (int)buffer.position;
 }
 
@@ -221,7 +229,10 @@ component_from_view(
             int n;
             const uint8_t* ops = RSCache_Dat1ComponentViewScript(v, i, &n);
             c->scripts_lengths[i] = n;
+            if( n <= 0 )
+                continue;
             c->scripts[i] = RSCACHE_CALLOC(n, sizeof(int));
+            assert(c->scripts[i]);
             for( int j = 0; j < n; j++ )
                 c->scripts[i][j] = (ops[2 * j] << 8) | ops[2 * j + 1];
         }
@@ -232,17 +243,30 @@ component_from_view(
         c->scroll = v->scroll;
         c->hide = v->hide;
         c->children_count = v->children_count;
-        c->children = RSCACHE_CALLOC(v->children_count, sizeof(int));
-        c->childX = RSCACHE_CALLOC(v->children_count, sizeof(int));
-        c->childY = RSCACHE_CALLOC(v->children_count, sizeof(int));
+        if( v->children_count > 0 )
+        {
+            c->children = RSCACHE_CALLOC(v->children_count, sizeof(int));
+            c->childX = RSCACHE_CALLOC(v->children_count, sizeof(int));
+            c->childY = RSCACHE_CALLOC(v->children_count, sizeof(int));
+            assert(c->children);
+            assert(c->childX);
+            assert(c->childY);
+        }
         for( int i = 0; i < v->children_count; i++ )
             RSCache_Dat1ComponentViewChild(v, i, &c->children[i], &c->childX[i], &c->childY[i]);
     }
 
     if( v->type == RSCACHE_DAT1_COMPONENT_TYPE_INV || v->type == RSCACHE_DAT1_COMPONENT_TYPE_INV_TEXT )
     {
-        c->invSlotObjId = RSCACHE_CALLOC(v->width * v->height, sizeof(int));
-        c->invSlotObjCount = RSCACHE_CALLOC(v->width * v->height, sizeof(int));
+        /* Bounded by RSCache_Dat1ComponentViewRead. */
+        int cells = v->width * v->height;
+        if( cells > 0 )
+        {
+            c->invSlotObjId = RSCACHE_CALLOC(cells, sizeof(int));
+            c->invSlotObjCount = RSCACHE_CALLOC(cells, sizeof(int));
+            assert(c->invSlotObjId);
+            assert(c->invSlotObjCount);
+        }
     }
     c->draggable = v->draggable;
     c->interactable = v->interactable;

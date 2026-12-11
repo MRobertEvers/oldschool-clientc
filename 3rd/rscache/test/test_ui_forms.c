@@ -900,6 +900,12 @@ run_forked(const struct Job* job)
     return out;
 }
 
+/* EXEMPTION (M2, dat1 components): the new heap record leaves an array with
+ * no elements NULL (it no longer asks calloc for zero bytes and asserts every
+ * allocation); the old one held a calloc(0) pointer. Set only around the
+ * dat1 old/new comparisons, where an empty array then digests as absent. */
+static bool g_empty_is_absent = false;
+
 static uint64_t
 ints_digest(
     uint64_t h,
@@ -907,6 +913,8 @@ ints_digest(
     int n)
 {
     h = fnv(h, &n, sizeof(n));
+    if( g_empty_is_absent && n <= 0 )
+        p = NULL;
     if( p && n > 0 )
         h = fnv(h, p, (size_t)n * sizeof(int));
     else
@@ -997,6 +1005,7 @@ test_dat1_cache254(const char* dir)
     {
         uint8_t* data = (uint8_t*)jag->files[idx];
         int size = jag->file_sizes[idx];
+        g_empty_is_absent = true; /* EXEMPTION (M2, dat1 components) */
 
         /* The real archive in its own variant, and the heap lists, each old
          * and new in a child: the old ListNewDecode asserts on this archive (a
@@ -1103,6 +1112,7 @@ test_dat1_cache254(const char* dir)
                same, died, d1_walks, differ);
         RSCACHE_CHECK(same > 0);
         RSCACHE_CHECK_EQ(differ, 0);
+        g_empty_is_absent = false;
     }
     if( jag )
         RSCache_FileListDatFree(jag);
