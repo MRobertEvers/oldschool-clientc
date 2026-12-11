@@ -361,6 +361,20 @@ test_revision_dir(const char* build_dir)
     inv = SSC_SymbolsFindValue(&symbols, "inv");
     check(inv && inv->value == 93 && inv->kind == SSC_SYM_INV,
           "revision: a bare `inv` is the inv 93, not a group 5");
+    {
+        /* The compiler's own `inv` TYPE seed is not a second meaning of the
+         * value `inv`: counting it made all 32 bare `inv`s warn, labelled
+         * `? 118` -- a kind no content file owns. */
+        const struct SSC_Symbol* kinds[4];
+
+        SSC_SymbolsSeedBuiltins(&symbols);
+        check(SSC_SymbolsFind(&symbols, "inv", SSC_SYM_TYPE) != NULL,
+              "revision: the `inv` type is still seeded");
+        check(SSC_SymbolsValueKinds(&symbols, "inv", kinds, 4) == 1,
+              "revision: a bare `inv` has one value meaning, not a type too");
+        check(strcmp(SSC_SymbolKindLabel(SSC_SYM_TYPE), "type") == 0,
+              "a seeded kind is labelled by what it is, not `?`");
+    }
     check(SSC_SymbolsFind(&symbols, "underlay", SSC_SYM_UNKNOWN) == NULL,
           "revision: its groups.pack does not reach the compile");
     check(SSC_SymbolsFind(&symbols, "osrs1_only_obj", SSC_SYM_UNKNOWN) == NULL,
