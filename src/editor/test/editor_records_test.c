@@ -100,6 +100,30 @@ row_of(
     return at >= 0 ? &record->rows[at] : NULL;
 }
 
+/* The cache's own layer is spelled NULL (editor_cfg.h: Editor_CfgLayerRank,
+ * Editor_CfgRecordAddLayer, Editor_CfgKeyOverlay all say so), and "" the same.
+ * The Locs, Record, npc and encounter panels all pass NULL for it; an
+ * assert(overlay) in Editor_CfgLayerRank aborted every one of them (a
+ * segfault on the overlay[0] read in an NDEBUG build), first seen as the
+ * map editor dying when a loc was picked in the Catalog. */
+static void
+test_cache_layer_sentinel(void)
+{
+    struct Editor_CfgRecord record;
+    static const char k_block[] = "[crate]\nname=Crate\n";
+
+    CHECK(Editor_CfgLayerRank(NULL) == 0, "NULL is the cache's layer: rank 0");
+    CHECK(Editor_CfgLayerRank("") == 0, "\"\" is too");
+    CHECK(Editor_CfgLayerRank("ported/lane/configs/x.loc") == 1, "a ported lane's layer is rank 1");
+    CHECK(Editor_CfgLayerRank("areas/x/configs/x.loc") == 2, "an authored overlay is rank 2");
+    Editor_CfgRecordInit(&record, "loc", "crate");
+    CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");
+    CHECK(record.layer_count == 1 && record.layers[0].rank == 0 && record.layers[0].present
+              && strcmp(record.layers[0].label, "configs/all.loc") == 0,
+        "as rank 0, configs/all.loc, holding the block");
+    Editor_CfgRecordFree(&record);
+}
+
 static void
 make_record(
     struct Editor_CfgRecord* record,
@@ -382,6 +406,7 @@ main(void)
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
     test_register();
+    test_cache_layer_sentinel();
     test_record();
     test_search();
     test_changed();
