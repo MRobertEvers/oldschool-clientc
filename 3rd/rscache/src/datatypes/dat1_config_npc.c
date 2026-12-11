@@ -2,6 +2,8 @@
 #include "../rscache_alloc.h"
 
 #include "../filelist.h"
+#include "../forms/npc/npc_forms.h"
+#include "../forms/parts/opstream.h"
 #include "../rsbuffer.h"
 
 #include <assert.h>
@@ -11,64 +13,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-// name: string | null = null;
-// desc: string | null = null;
-// size: number = 1;
-// models: Uint16Array | null = null;
-// heads: Uint16Array | null = null;
-// readyanim: number = -1;
-// walkanim: number = -1;
-// walkanim_b: number = -1;
-// walkanim_r: number = -1;
-// walkanim_l: number = -1;
-// animHasAlpha: boolean = false;
-// recol_s: Uint16Array | null = null;
-// recol_d: Uint16Array | null = null;
-// op: (string | null)[] | null = null;
-// resizex: number = -1;
-// resizey: number = -1;
-// resizez: number = -1;
-// minimap: boolean = true;
-// vislevel: number = -1;
-// resizeh: number = 128;
-// resizev: number = 128;
-// alwaysontop: boolean = false;
-// headicon: number = -1;
-// static modelCache: LruCache | null = new LruCache(30);
-// ambient: number = 0;
-// contrast: number = 0;
+/*
+ * The decoder and the encoder are a canonical form now: src/forms/npc/
+ * npc_jag_v1.c, run by the opcode-stream driver (src/forms/parts/opstream.h).
+ * What stays here is the public API forwarding to it, the indexed list, and
+ * the record's lifetime. dat1 has one npc layout, so nothing takes a profile.
+ */
+
 void
 RSCache_Dat1ConfigNpcInit(struct RSCache_Dat1ConfigNpc* npc)
 {
-    memset(npc, 0, sizeof(struct RSCache_Dat1ConfigNpc));
-    npc->name = NULL;
-    npc->desc = NULL;
-    npc->size = 1;
-    npc->models = NULL;
-    npc->models_count = 0;
-    npc->heads = NULL;
-    npc->heads_count = 0;
-    npc->readyanim = -1;
-    npc->walkanim = -1;
-    npc->walkanim_b = -1;
-    npc->walkanim_r = -1;
-    npc->walkanim_l = -1;
-    npc->animHasAlpha = false;
-    npc->recol_s = NULL;
-    npc->recol_d = NULL;
-    npc->recol_count = 0;
-    npc->resizex = -1;
-    npc->resizey = -1;
-    npc->resizez = -1;
-    npc->minimap = true;
-    npc->vislevel = -1;
-    npc->resizeh = 128;
-    npc->resizev = 128;
-    npc->alwaysontop = false;
-    npc->headicon = -1;
-    npc->turnspeed = 32;
-    npc->ambient = 0;
-    npc->contrast = 0;
+    assert(npc);
+    npc_jag_init(npc);
 }
 
 bool
@@ -79,228 +35,34 @@ RSCache_Dat1ConfigNpcDecodeOp(
     unsigned flags)
 {
     (void)flags; /* dat1 npc has no era-dependent opcode. */
+    assert(npc);
+    assert(buffer);
 
-    switch( opcode )
-    {
-    case 1:
-    {
-        int count = g1(buffer);
-        npc->models = RSCACHE_MALLOC(count * sizeof(int));
-        npc->models_count = count;
-        for( int i = 0; i < count; i++ )
-        {
-            npc->models[i] = g2_12(buffer);
-        }
-        break;
-    }
-    case 2:
-    {
-        RSCACHE_FREE(npc->name);
-        npc->name = gstrnl(buffer);
-        break;
-    }
-    case 3:
-    {
-        RSCACHE_FREE(npc->desc);
-        npc->desc = gstrnl(buffer);
-        break;
-    }
-    case 12:
-    {
-        npc->size = g1s(buffer);
-        break;
-    }
-    case 13:
-    {
-        npc->readyanim = g2_12(buffer);
-        break;
-    }
-    case 14:
-    {
-        npc->walkanim = g2_12(buffer);
-        break;
-    }
-    case 16:
-    {
-        npc->animHasAlpha = true;
-        break;
-    }
-    case 17:
-    {
-        npc->walkanim = g2_12(buffer);
-        npc->walkanim_b = g2_12(buffer);
-        npc->walkanim_r = g2_12(buffer);
-        npc->walkanim_l = g2_12(buffer);
-        break;
-    }
-    case 30 ... 39:
-    {
-        char* action = gstrnl(buffer);
-        int op_idx = opcode - 30;
-        if( op_idx >= 5 )
-        {
-            RSCACHE_FREE(action);
-            break;
-        }
-        if( action != NULL )
-        {
-            char* hidden_str = "hidden";
-            int is_hidden = 1;
-            int len = strlen(action);
-            if( len == 6 )
-            {
-                for( int i = 0; i < len; i++ )
-                {
-                    if( tolower(action[i]) != hidden_str[i] )
-                    {
-                        is_hidden = 0;
-                        break;
-                    }
-                }
-            }
-            else
-            {
-                is_hidden = 0;
-            }
-
-            if( is_hidden )
-            {
-                RSCACHE_FREE(action);
-                RSCACHE_FREE(npc->op[op_idx]);
-                npc->op[op_idx] = NULL;
-            }
-            else
-            {
-                RSCACHE_FREE(npc->op[op_idx]);
-                npc->op[op_idx] = action;
-            }
-        }
-        else
-        {
-            RSCACHE_FREE(npc->op[op_idx]);
-            npc->op[op_idx] = NULL;
-        }
-        break;
-    }
-    case 40:
-    {
-        int count = g1(buffer);
-        npc->recol_s = RSCACHE_MALLOC(count * sizeof(int));
-        npc->recol_d = RSCACHE_MALLOC(count * sizeof(int));
-        npc->recol_count = count;
-        for( int i = 0; i < count; i++ )
-        {
-            npc->recol_s[i] = g2_12(buffer);
-            npc->recol_d[i] = g2_12(buffer);
-        }
-        break;
-    }
-    case 60:
-    {
-        int count = g1(buffer);
-        npc->heads = RSCACHE_MALLOC(count * sizeof(int));
-        npc->heads_count = count;
-        for( int i = 0; i < count; i++ )
-        {
-            npc->heads[i] = g2_12(buffer);
-        }
-        break;
-    }
-    case 90:
-    {
-        npc->resizex = g2_12(buffer);
-        break;
-    }
-    case 91:
-    {
-        npc->resizey = g2_12(buffer);
-        break;
-    }
-    case 92:
-    {
-        npc->resizez = g2_12(buffer);
-        break;
-    }
-    case 93:
-    {
-        npc->minimap = false;
-        break;
-    }
-    case 95:
-    {
-        npc->vislevel = g2_12(buffer);
-        break;
-    }
-    case 97:
-    {
-        npc->resizeh = g2_12(buffer);
-        break;
-    }
-    case 98:
-    {
-        npc->resizev = g2_12(buffer);
-        break;
-    }
-    case 99:
-    {
-        npc->alwaysontop = true;
-        break;
-    }
-    case 100:
-    {
-        npc->ambient = g1s(buffer);
-        break;
-    }
-    case 101:
-    {
-        npc->contrast = g1s(buffer) * 5;
-        break;
-    }
-    case 102:
-    {
-        npc->headicon = g2_12(buffer);
-        break;
-    }
-    case 103:
-    {
-        npc->turnspeed = g2_12(buffer);
-        break;
-    }
-    default:
-        return false;
-    }
-    return true;
+    struct RSCache_OpState state;
+    RSCache_OpStateInit(&state, &npc_jag_v1);
+    return RSCache_OpStreamDecodeOp(&npc_jag_v1, npc, opcode, buffer, &state);
 }
 
 struct RSCache_Dat1ConfigNpc*
 RSCache_Dat1ConfigNpcDecodeOne(struct RSCache_Buffer* buffer)
 {
+    assert(buffer);
     struct RSCache_Dat1ConfigNpc* npc = RSCACHE_MALLOC(sizeof(struct RSCache_Dat1ConfigNpc));
+    assert(npc);
 
-    RSCache_Dat1ConfigNpcInit(npc);
-
-    while( true )
+    /* The form zeroes and defaults the record (record_init). */
+    enum RSCache_OpEnd end = RSCache_OpStreamDecode(&npc_jag_v1, npc, buffer);
+    if( end == RSCACHE_OP_END_EXHAUSTED )
     {
-        if( buffer->position >= buffer->size )
-        {
-            assert(false && "Buffer position exceeded data size");
-            RSCache_Dat1ConfigNpcFree(npc);
-            return NULL;
-        }
-
-        int opcode = g1(buffer);
-        if( opcode == 0 )
-        {
-            break;
-        }
-
-        if( !RSCache_Dat1ConfigNpcDecodeOp(npc, opcode, buffer, 0) )
-        {
-            /* npc.dat is addressed through npc.idx, so an unknown opcode costs
-             * only this record — but it still means the layout is wrong. */
-            assert(false && "Unrecognized opcode");
-            break;
-        }
+        assert(false && "Buffer position exceeded data size");
+        RSCache_Dat1ConfigNpcFree(npc);
+        return NULL;
+    }
+    if( end == RSCACHE_OP_END_UNKNOWN )
+    {
+        /* npc.dat is addressed through npc.idx, so an unknown opcode costs
+         * only this record -- but it still means the layout is wrong. */
+        assert(false && "Unrecognized opcode");
     }
     return npc;
 }
@@ -452,139 +214,5 @@ RSCache_Dat1ConfigNpcEncode(
 
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, out, out_capacity);
-
-    if( npc->models_count > 0 )
-    {
-        assert(npc->models != NULL);
-        p1(&buffer, 1);
-        p1(&buffer, npc->models_count);
-        for( int i = 0; i < npc->models_count; i++ )
-            p2_12(&buffer, npc->models[i]);
-    }
-    if( npc->name )
-    {
-        p1(&buffer, 2);
-        pstrnl(&buffer, npc->name);
-    }
-    if( npc->desc )
-    {
-        p1(&buffer, 3);
-        pstrnl(&buffer, npc->desc);
-    }
-    if( npc->size != 1 )
-    {
-        p1(&buffer, 12);
-        p1s(&buffer, npc->size);
-    }
-    if( npc->readyanim != -1 )
-    {
-        p1(&buffer, 13);
-        p2_12(&buffer, npc->readyanim);
-    }
-
-    /* Opcode 17 carries walk + turn variants; opcode 14 is walk alone. */
-    if( npc->walkanim_b != -1 || npc->walkanim_r != -1 || npc->walkanim_l != -1 )
-    {
-        p1(&buffer, 17);
-        p2_12(&buffer, npc->walkanim);
-        p2_12(&buffer, npc->walkanim_b);
-        p2_12(&buffer, npc->walkanim_r);
-        p2_12(&buffer, npc->walkanim_l);
-    }
-    else if( npc->walkanim != -1 )
-    {
-        p1(&buffer, 14);
-        p2_12(&buffer, npc->walkanim);
-    }
-
-    if( npc->animHasAlpha )
-        p1(&buffer, 16);
-
-    for( int i = 0; i < 5; i++ )
-    {
-        if( npc->op[i] )
-        {
-            p1(&buffer, 30 + i);
-            pstrnl(&buffer, npc->op[i]);
-        }
-    }
-
-    if( npc->recol_count > 0 )
-    {
-        assert(npc->recol_s && npc->recol_d);
-        p1(&buffer, 40);
-        p1(&buffer, npc->recol_count);
-        for( int i = 0; i < npc->recol_count; i++ )
-        {
-            p2_12(&buffer, npc->recol_s[i]);
-            p2_12(&buffer, npc->recol_d[i]);
-        }
-    }
-
-    if( npc->heads_count > 0 )
-    {
-        assert(npc->heads != NULL);
-        p1(&buffer, 60);
-        p1(&buffer, npc->heads_count);
-        for( int i = 0; i < npc->heads_count; i++ )
-            p2_12(&buffer, npc->heads[i]);
-    }
-
-    if( npc->resizex != -1 )
-    {
-        p1(&buffer, 90);
-        p2_12(&buffer, npc->resizex);
-    }
-    if( npc->resizey != -1 )
-    {
-        p1(&buffer, 91);
-        p2_12(&buffer, npc->resizey);
-    }
-    if( npc->resizez != -1 )
-    {
-        p1(&buffer, 92);
-        p2_12(&buffer, npc->resizez);
-    }
-    if( !npc->minimap )
-        p1(&buffer, 93);
-    if( npc->vislevel != -1 )
-    {
-        p1(&buffer, 95);
-        p2_12(&buffer, npc->vislevel);
-    }
-    if( npc->resizeh != 128 )
-    {
-        p1(&buffer, 97);
-        p2_12(&buffer, npc->resizeh);
-    }
-    if( npc->resizev != 128 )
-    {
-        p1(&buffer, 98);
-        p2_12(&buffer, npc->resizev);
-    }
-    if( npc->alwaysontop )
-        p1(&buffer, 99);
-    if( npc->ambient != 0 )
-    {
-        p1(&buffer, 100);
-        p1s(&buffer, npc->ambient);
-    }
-    if( npc->contrast != 0 )
-    {
-        p1(&buffer, 101);
-        p1s(&buffer, npc->contrast / 5);
-    }
-    if( npc->headicon != -1 )
-    {
-        p1(&buffer, 102);
-        p2_12(&buffer, npc->headicon);
-    }
-    if( npc->turnspeed != 32 )
-    {
-        p1(&buffer, 103);
-        p2_12(&buffer, npc->turnspeed);
-    }
-
-    p1(&buffer, 0);
-    return buffer.position;
+    return RSCache_OpStreamEncode(&npc_jag_v1, npc, &buffer);
 }
