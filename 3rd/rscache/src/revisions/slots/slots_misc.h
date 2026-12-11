@@ -11,6 +11,13 @@
  *     #define RSCACHE_MISC_SLOTS_OSRS239 { .decode_x = x_v3_decode, ... }
  * Data only: no `if`, `switch`, `for`, `while` or `?:` (make check-forms).
  * `{ 0 }` means "not migrated yet": every member NULL.
+ *
+ * C3: a dat1 revision (lc225 .. rs377) has no dat2 interface components (its
+ * interfaces are `component_jag`) and no dat2 spotanim records (its spotanims
+ * are dat1_config_spotanim's), so `component`, `spotanim` and
+ * `spotanim_encode` are NULL there and their callers assert a form. RS2 530 ..
+ * 643 have no opcode 3 (OldSchool 237 added it), so they encode with
+ * spotanim_osrs_v1; rs727 encodes its own layout, spotanim_rs2_v1.
  */
 
 #include "../../forms/misc/misc_slots.h"
@@ -24,12 +31,12 @@
         .underlay = &underlay_osrs_v1, \
         .overlay = &overlay_osrs_v1, \
         .overlay_encode = &overlay_osrs_v1, \
-        .component = &component_osrs_v1, \
+        .component = NULL, \
         .component_jag = &component_jag_v1, \
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
-        .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v1 \
+        .spotanim = NULL, \
+        .spotanim_encode = NULL \
     }
 #define RSCACHE_MISC_SLOTS_LC245_2 \
     { \
@@ -40,12 +47,12 @@
         .underlay = &underlay_osrs_v1, \
         .overlay = &overlay_osrs_v1, \
         .overlay_encode = &overlay_osrs_v1, \
-        .component = &component_osrs_v2, \
+        .component = NULL, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
-        .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim = NULL, \
+        .spotanim_encode = NULL \
     }
 #define RSCACHE_MISC_SLOTS_LC254 \
     { \
@@ -56,12 +63,12 @@
         .underlay = &underlay_osrs_v1, \
         .overlay = &overlay_osrs_v1, \
         .overlay_encode = &overlay_osrs_v1, \
-        .component = &component_osrs_v2, \
+        .component = NULL, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
-        .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim = NULL, \
+        .spotanim_encode = NULL \
     }
 #define RSCACHE_MISC_SLOTS_LC289 \
     { \
@@ -72,12 +79,12 @@
         .underlay = &underlay_osrs_v1, \
         .overlay = &overlay_osrs_v1, \
         .overlay_encode = &overlay_osrs_v1, \
-        .component = &component_osrs_v2, \
+        .component = NULL, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
-        .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim = NULL, \
+        .spotanim_encode = NULL \
     }
 #define RSCACHE_MISC_SLOTS_RS377 \
     { \
@@ -88,12 +95,12 @@
         .underlay = &underlay_osrs_v1, \
         .overlay = &overlay_osrs_v1, \
         .overlay_encode = &overlay_osrs_v1, \
-        .component = &component_osrs_v2, \
+        .component = NULL, \
         .component_jag = &component_jag_v2, \
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
-        .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim = NULL, \
+        .spotanim_encode = NULL \
     }
 #define RSCACHE_MISC_SLOTS_OSRS184_KRONOS \
     { \
@@ -349,7 +356,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS558 \
     { \
@@ -365,7 +372,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634 \
     { \
@@ -381,7 +388,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS634_VOID \
     { \
@@ -397,7 +404,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643 \
     { \
@@ -413,7 +420,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS643_VOID \
     { \
@@ -429,7 +436,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_osrs_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_osrs_v1 \
     }
 #define RSCACHE_MISC_SLOTS_RS727 \
     { \
@@ -445,7 +452,7 @@
         .worldmap_icons = &worldmap_icons_v1, \
         .clientscript = &clientscript_v1, \
         .spotanim = &spotanim_rs2_v1, \
-        .spotanim_encode = &spotanim_osrs_v2 \
+        .spotanim_encode = &spotanim_rs2_v1 \
     }
 
 #endif

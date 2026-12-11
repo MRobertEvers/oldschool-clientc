@@ -342,6 +342,16 @@ test_slots(void)
         for( int i = 0; i < rscache_revs_count; i++ )
             if( rscache_revs[i] == profile.rev )
                 covered[i] = true;
+        /* EXEMPTION (C3): the old ladder gave a dat1 revision a dat2
+         * component layout because it never checked the game; a dat1 cache's
+         * interfaces are component_jag, so the slot is NULL and
+         * RSCache_Dat2ComponentDecodeRevFromProfile asserts a form. */
+        if( profile.epoch == RSCACHE_EPOCH_DAT1 )
+        {
+            RSCACHE_CHECK(profile.rev->misc.component == NULL);
+            RSCACHE_CHECK(profile.rev->misc.component_jag != NULL);
+            continue;
+        }
         for( int r = 0; r < INDEX_REVISIONS; r++ )
         {
             const struct RSCache_ComponentForm* want =

@@ -438,7 +438,8 @@ RSCache_MapTerrainEncodeBoundFor(
 }
 
 /* Codes that would decode as another kind of code: an overlay code outside
- * 2..49, settings outside 1..32 (code 50..81), a negative underlay. */
+ * 2..49, settings past 32 (code 50..81). Ids too wide for their writer are
+ * the fits probe's to refuse. */
 static bool
 map_terrain_fits(const struct RSCache_MapTerrain* map_terrain)
 {
@@ -447,9 +448,7 @@ map_terrain_fits(const struct RSCache_MapTerrain* map_terrain)
         const struct RSCache_MapFloor* tile = &map_terrain->tiles_xyz[i];
         if( tile->attr_opcode != 0 && (tile->attr_opcode < 2 || tile->attr_opcode > 49) )
             return false;
-        if( tile->settings < 0 || tile->settings > 32 )
-            return false;
-        if( tile->underlay_id < 0 || tile->overlay_id < 0 )
+        if( tile->settings > 32 )
             return false;
         if( map_terrain->trailing_size < 0 )
             return false;

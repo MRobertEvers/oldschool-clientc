@@ -37,7 +37,7 @@ enum RSCache_Dat2ConfigSpotanimField
     RSCACHE_SPOTANIM_FIELD_CONTRAST,  /* 8 */
     RSCACHE_SPOTANIM_FIELD_NAME,      /* OldSchool 9 */
     RSCACHE_SPOTANIM_FIELD_UNKNOWN10, /* 10 */
-    RSCACHE_SPOTANIM_FIELD_TERRAIN,   /* RS2-727 9, 11..16: consumed, never encoded */
+    RSCACHE_SPOTANIM_FIELD_TERRAIN,   /* RS2-727 9, 11..16 (spotanim_rs2_v1 only) */
     RSCACHE_SPOTANIM_FIELD_RECOL,     /* 40 */
     RSCACHE_SPOTANIM_FIELD_RETEX,     /* 41 */
     RSCACHE_SPOTANIM_FIELD_COUNT
@@ -65,6 +65,10 @@ struct RSCache_Dat2ConfigSpotanim
      *  and reports these but deliberately does not encode them into OSRS. */
     int terrain_mode;
     int terrain_height;
+    /** The terrain opcode the record came in (9, 11..16; the last one when
+     *  several), so spotanim_rs2_v1 re-encodes it; 0 for a record built by
+     *  hand, which takes the shortest opcode that states mode and height. */
+    int terrain_opcode;
     int recol_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];
     int recol_d[RSCACHE_SPOTANIM_COLOUR_SLOTS];
     int retex_s[RSCACHE_SPOTANIM_COLOUR_SLOTS];

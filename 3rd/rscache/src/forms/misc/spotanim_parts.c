@@ -207,6 +207,7 @@ spotanim_terrain_get(
     struct RSCache_OpState* state)
 {
     struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_REC(record);
+    s->terrain_opcode = state->code;
     if( state->code == 9 )
     {
         s->terrain_mode = 3;
@@ -384,4 +385,113 @@ spotanim_retex_put(
 {
     const struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_CREC(record);
     spotanim_colour_list_put(buffer, row->code, s->retex_count, s->retex_s, s->retex_d);
+}
+
+/* ---- RS2 727 encode rows (spotanim_rs2_v1) ---------------------------------- */
+
+/* Opcode 1 is a BigSmart (-1 or [0, INT_MAX]); a record that came in with
+ * opcode 3 keeps it. A model below -1 does not fit psmart2or4null, so the
+ * fits probe refuses the record (opstream.h, Encode). */
+static void
+spotanim_model_bigsmart_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    const struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_CREC(record);
+    if( s->model_opcode == 3 )
+    {
+        p1(buffer, 3);
+        p4_1234(buffer, s->model);
+        return;
+    }
+    p1(buffer, 1);
+    psmart2or4null(buffer, s->model);
+}
+
+static void
+spotanim_anim_bigsmart_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    p1(buffer, row->code);
+    psmart2or4null(buffer, SPOTANIM_CREC(record)->anim);
+}
+
+/* The height opcode a mode-only terrain opcode (11..13) is preceded by when
+ * the height is not the default: 15 when it fits a u16, else 16. */
+static int
+spotanim_terrain_height_opcode(int height)
+{
+    return (height >= 0 && height <= 0xFFFF) ? 15 : 16;
+}
+
+/*
+ * The terrain opcode that states (mode, height) by itself, or by 11..13 after
+ * a height opcode; 0 when no opcode sequence can. A recorded opcode that still
+ * states the record wins, so an untouched record re-encodes as it came.
+ */
+static int
+spotanim_terrain_opcode(const struct RSCache_Dat2ConfigSpotanim* s)
+{
+    int mode = s->terrain_mode;
+    int height = s->terrain_height;
+    int op = s->terrain_opcode;
+    if( mode == 1 || mode == 4 || mode == 5 )
+        return mode == 1 ? 11 : mode == 4 ? 12 : 13;
+    if( mode == 2 )
+        return (height >= 0 && height <= 255 * 256 && height % 256 == 0) ? 14 : 0;
+    if( mode != 3 )
+        return 0;
+    if( height == 8224 && (op == 9 || op == 0) )
+        return 9;
+    if( op == 16 )
+        return 16;
+    return spotanim_terrain_height_opcode(height);
+}
+
+static void
+spotanim_terrain_put(
+    const void* record,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache_OpRow* row)
+{
+    (void)row;
+    const struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_CREC(record);
+    int op = spotanim_terrain_opcode(s);
+    /* spotanim_rs2_encode_check refused every record this is 0 for. */
+    assert(op != 0);
+    if( op >= 11 && op <= 13 && s->terrain_height != -1 )
+    {
+        /* The mode opcode keeps the height an earlier opcode set. */
+        int hop = spotanim_terrain_height_opcode(s->terrain_height);
+        p1(buffer, hop);
+        if( hop == 15 )
+            p2_12(buffer, s->terrain_height);
+        else
+            p4_1234(buffer, s->terrain_height);
+    }
+    p1(buffer, op);
+    if( op == 14 )
+        p1(buffer, s->terrain_height / 256);
+    else if( op == 15 )
+        p2_12(buffer, s->terrain_height);
+    else if( op == 16 )
+        p4_1234(buffer, s->terrain_height);
+}
+
+/* What spotanim_rs2_v1 cannot write: a name (RS2 has no opcode for it; it
+ * would be dropped), or a terrain state no opcode sequence produces. */
+static bool
+spotanim_rs2_encode_check(const void* record)
+{
+    const struct RSCache_Dat2ConfigSpotanim* s = SPOTANIM_CREC(record);
+    if( RSCache_PresenceHas(&s->present, RSCACHE_SPOTANIM_FIELD_NAME) )
+        return false;
+    if( RSCache_PresenceHas(&s->present, RSCACHE_SPOTANIM_FIELD_TERRAIN) &&
+        spotanim_terrain_opcode(s) == 0 )
+        return false;
+    return true;
 }

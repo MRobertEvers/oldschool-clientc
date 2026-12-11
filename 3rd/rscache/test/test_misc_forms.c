@@ -1154,7 +1154,154 @@ spotanim_same(
     struct RSCache_Dat2ConfigSpotanim y = *b;
     x.name = NULL;
     y.name = NULL;
+    /* EXEMPTION (S2): the old decoder had no `terrain_opcode` (the opcode
+     * spotanim_rs2_v1's new encoder re-writes); only the new side sets it. */
+    x.terrain_opcode = 0;
+    y.terrain_opcode = 0;
     return memcmp(&x, &y, sizeof(x)) == 0;
+}
+
+/* Every byte the same, terrain_opcode included (new against new). */
+static bool
+spotanim_identical(
+    const struct RSCache_Dat2ConfigSpotanim* a,
+    const struct RSCache_Dat2ConfigSpotanim* b)
+{
+    return spotanim_same(a, b) && a->terrain_opcode == b->terrain_opcode;
+}
+
+static bool
+spotanim_fits(const struct RSCache_Dat2ConfigSpotanim* e);
+
+static int g_spot_rs2_roundtrips;
+static int g_spot_rs2_refused;
+static int g_spot_rs2_mismatch;
+
+/* S2: spotanim_rs2_v1 encodes; what it writes decodes back to the record
+ * (model width, terrain opcode and all), and what it refuses is a record it
+ * cannot state: a name, a terrain state no opcode sequence makes, a value its
+ * writers do not take. */
+static void
+spotanim_rs2_roundtrip(
+    const struct RSCache* rs727,
+    const struct RSCache_Dat2ConfigSpotanim* e,
+    bool decoded)
+{
+    uint8_t out[1024];
+    uint32_t bound = RSCache_Dat2ConfigSpotanimEncodeBound(e);
+    assert(bound <= sizeof(out));
+    uint32_t n = RSCache_Dat2ConfigSpotanimEncodeProfile(rs727, e, out, bound);
+    if( n == 0 )
+    {
+        g_spot_rs2_refused++;
+        bool named = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_NAME);
+        bool terrain = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_TERRAIN);
+        bool model = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_MODEL);
+        bool anim = RSCache_PresenceHas(&e->present, RSCACHE_SPOTANIM_FIELD_ANIM);
+        /* A record spotanim_rs2_v1 decoded, or one every field of which is in
+         * range, must encode. */
+        if( decoded || (!named && !terrain && spotanim_fits(e) && (!model || e->model >= -1) &&
+                        (!anim || e->anim >= -1)) )
+        {
+            if( g_spot_rs2_mismatch < 5 )
+                printf("   rs2 refused: decoded %d model %d/%d anim %d terrain %d mode %d h %d\n",
+                       decoded, e->model, e->model_opcode, e->anim, terrain, e->terrain_mode, e->terrain_height);
+            g_spot_rs2_mismatch++;
+        }
+        return;
+    }
+    struct RSCache_Dat2ConfigSpotanim back;
+    memset(&back, 0, sizeof(back));
+    RSCache_Dat2ConfigSpotanimDecodeInplaceProfile(&back, rs727, out, (int)n);
+    struct RSCache_Dat2ConfigSpotanim want = *e;
+    want._consumed = (int)n;
+    /* A hand-built model comes back as the opcode it was written with. */
+    if( want.model_opcode == 0 && RSCache_PresenceHas(&want.present, RSCACHE_SPOTANIM_FIELD_MODEL) )
+        want.model_opcode = 1;
+    /* A hand-built terrain state comes back with the opcode it was written in. */
+    if( RSCache_PresenceHas(&want.present, RSCACHE_SPOTANIM_FIELD_TERRAIN) )
+        want.terrain_opcode = back.terrain_opcode;
+    /* Fields not stated keep the defaults on both sides. */
+    g_spot_rs2_roundtrips++;
+    if( back.present.bits[0] != want.present.bits[0] )
+        g_spot_rs2_mismatch++;
+    else
+    {
+        struct RSCache_Dat2ConfigSpotanim w = want;
+        struct RSCache_Dat2ConfigSpotanim d;
+        RSCache_Dat2ConfigSpotanimInit(&d);
+        /* Compare only stated fields: copy the unstated ones from back. */
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_MODEL) )
+        {
+            w.model = back.model;
+            w.model_opcode = back.model_opcode;
+        }
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_ANIM) )
+            w.anim = back.anim;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RESIZEH) )
+            w.resizeh = back.resizeh;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RESIZEV) )
+            w.resizev = back.resizev;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_ANGLE) )
+            w.angle = back.angle;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_AMBIENT) )
+            w.ambient = back.ambient;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_CONTRAST) )
+            w.contrast = back.contrast;
+        /* Opcode 10 is the flag: stated means set, whatever a hand-built
+         * record holds. */
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_UNKNOWN10) )
+            w.unknown10 = back.unknown10;
+        else
+            w.unknown10 = true;
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_TERRAIN) )
+        {
+            w.terrain_mode = back.terrain_mode;
+            w.terrain_height = back.terrain_height;
+            w.terrain_opcode = back.terrain_opcode;
+        }
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RECOL) )
+        {
+            memcpy(w.recol_s, back.recol_s, sizeof(w.recol_s));
+            memcpy(w.recol_d, back.recol_d, sizeof(w.recol_d));
+            w.recol_count = back.recol_count;
+        }
+        if( !RSCache_PresenceHas(&w.present, RSCACHE_SPOTANIM_FIELD_RETEX) )
+        {
+            memcpy(w.retex_s, back.retex_s, sizeof(w.retex_s));
+            memcpy(w.retex_d, back.retex_d, sizeof(w.retex_d));
+            w.retex_count = back.retex_count;
+        }
+        /* Pairs past the count are not on the wire. */
+        for( int i = w.recol_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+        {
+            w.recol_s[i] = back.recol_s[i];
+            w.recol_d[i] = back.recol_d[i];
+        }
+        for( int i = w.retex_count; i < RSCACHE_SPOTANIM_COLOUR_SLOTS; i++ )
+        {
+            w.retex_s[i] = back.retex_s[i];
+            w.retex_d[i] = back.retex_d[i];
+        }
+        if( !spotanim_identical(&w, &back) )
+        {
+            if( g_spot_rs2_mismatch < 5 )
+            {
+                printf("   rs2 round trip differs (%u bytes)\n", n);
+                const uint8_t* pw = (const uint8_t*)&w;
+                const uint8_t* pb = (const uint8_t*)&back;
+                for( size_t k = 0; k < sizeof(w); k++ )
+                    if( pw[k] != pb[k] )
+                    {
+                        printf("     byte %zu: want %02x got %02x\n", k, pw[k], pb[k]);
+                        break;
+                    }
+                printf("     model %d/%d vs %d/%d anim %d vs %d terr %d/%d/%d vs %d/%d/%d c %d %d\n", w.model, w.model_opcode, back.model, back.model_opcode, w.anim, back.anim, w.terrain_mode, w.terrain_height, w.terrain_opcode, back.terrain_mode, back.terrain_height, back.terrain_opcode, w._consumed, back._consumed);
+            }
+            g_spot_rs2_mismatch++;
+        }
+    }
+    RSCache_Dat2ConfigSpotanimFreeInplace(&back);
 }
 
 /* EXEMPTION (D3), as hitsplat_fits. A model is written with opcode 3 (an
@@ -1226,7 +1373,26 @@ spotanim_encode_compare(const struct RSCache_Dat2ConfigSpotanim* e)
         struct RSCache profile;
         if( !profile_named(k_profile_names[p], &profile) )
             continue;
-        na = Old_Dat2ConfigSpotanimEncodeRevision(profile.revision, e, a, bound);
+        /* EXEMPTION (C3): a dat1 revision names no dat2 spotanim encoder. */
+        if( profile.epoch == RSCACHE_EPOCH_DAT1 )
+        {
+            RSCACHE_CHECK(profile.rev->misc.spotanim_encode == NULL);
+            continue;
+        }
+        /* EXEMPTION (S2): rs727 writes its own layout, checked by
+         * spotanim_rs2_roundtrip. */
+        if( profile.rev->misc.spotanim_encode == &spotanim_rs2_v1 )
+        {
+            spotanim_rs2_roundtrip(&profile, e, false);
+            continue;
+        }
+        /* EXEMPTION (C3): RS2 530..643 have no opcode 3; the old
+         * `revision >= 237` gave them OldSchool 237's hand-built opcode 3.
+         * They write as OldSchool before 237. */
+        int old_revision = profile.revision;
+        if( profile.game == RSCACHE_GAME_RS2 )
+            old_revision = 236;
+        na = Old_Dat2ConfigSpotanimEncodeRevision(old_revision, e, a, bound);
         nb = RSCache_Dat2ConfigSpotanimEncodeProfile(&profile, e, b, bound);
         g_spot_encodes++;
         if( na != nb || memcmp(a, b, na) != 0 )
@@ -1250,6 +1416,13 @@ spotanim_input(
         struct RSCache profile;
         if( !profile_named(k_profiles[p], &profile) )
             continue;
+        /* EXEMPTION (C3): a dat1 revision has no dat2 spotanim layout; the
+         * slot is NULL and the decoders assert a form. */
+        if( profile.epoch == RSCACHE_EPOCH_DAT1 )
+        {
+            RSCACHE_CHECK(profile.rev->misc.spotanim == NULL);
+            continue;
+        }
         struct RSCacheOracle old_profile = spotanim_old_profile(&profile);
         memset(&o, 0, sizeof(o));
         memset(&n, 0, sizeof(n));
@@ -1265,6 +1438,9 @@ spotanim_input(
             g_spot_mismatch++;
         if( !d1 && strcmp(log_o, log_n) != 0 )
             g_spot_log_mismatch++;
+        /* S2: a whole rs2 record re-encodes to itself. */
+        if( profile.rev->misc.spotanim == &spotanim_rs2_v1 && n._consumed > 0 )
+            spotanim_rs2_roundtrip(&profile, &n, true);
         RSCache_Dat2ConfigSpotanimFreeInplace(&o);
         RSCache_Dat2ConfigSpotanimFreeInplace(&n);
 
@@ -1348,9 +1524,21 @@ test_spotanim(void)
             old_codec == RSCACHE_CODEC_SPOTANIM_RS2_727 ? &spotanim_rs2_v1 : &spotanim_osrs_v1;
         RSCACHE_CHECK(old_codec == RSCACHE_CODEC_SPOTANIM_RS2_727 ||
                       old_codec == RSCACHE_CODEC_SPOTANIM_OSRS);
-        RSCACHE_CHECK(profile.rev->misc.spotanim == want);
+        /* EXEMPTION (C3): the old ladder never checked the game. A dat1
+         * revision has no dat2 spotanims (NULL); RS2 530..643 have no opcode 3
+         * (v1); rs727 writes its own layout (S2). */
         const struct RSCache_OpForm* want_encode =
             profile.revision >= 237 ? &spotanim_osrs_v2 : &spotanim_osrs_v1;
+        if( profile.epoch == RSCACHE_EPOCH_DAT1 )
+        {
+            want = NULL;
+            want_encode = NULL;
+        }
+        else if( want == &spotanim_rs2_v1 )
+            want_encode = &spotanim_rs2_v1;
+        else if( profile.game == RSCACHE_GAME_RS2 )
+            want_encode = &spotanim_osrs_v1;
+        RSCACHE_CHECK(profile.rev->misc.spotanim == want);
         RSCACHE_CHECK(profile.rev->misc.spotanim_encode == want_encode);
     }
     RSCACHE_CHECK(RSCache_OpFormVerify(&spotanim_osrs_v1));
@@ -1375,6 +1563,9 @@ test_spotanim(void)
     RSCACHE_CHECK_EQ(g_spot_mismatch, 0);
     RSCACHE_CHECK_EQ(g_spot_encode_mismatch, 0);
     RSCACHE_CHECK_EQ(g_spot_log_mismatch, 0);
+    printf("   rs2: %d round trips, %d refused\n", g_spot_rs2_roundtrips, g_spot_rs2_refused);
+    RSCACHE_CHECK(g_spot_rs2_roundtrips > 0);
+    RSCACHE_CHECK_EQ(g_spot_rs2_mismatch, 0);
 }
 
 /* ---- 3. cache254 -------------------------------------------------------------------- */

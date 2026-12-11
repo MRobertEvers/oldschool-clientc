@@ -12,8 +12,9 @@
  *                      9 name, 10 flag                      it fits a u16
  *   spotanim_osrs_v2   the same                             with opcode 3:
  *                                                           OldSchool 237 on
- *   spotanim_rs2_v1    RS2 727: 1/2 BigSmart, 9 and 11..16  (decode only)
- *                      terrain conformance
+ *   spotanim_rs2_v1    RS2 727: 1/2 BigSmart, 9 and 11..16  with opcode 1 (a
+ *                      terrain conformance                  BigSmart); refuses
+ *                                                           a name
  *
  * A decoded record re-encodes in the opcode its model came in. Unknown codes
  * print "Unrecognized dat2 spotanim opcode" and stop the record with
