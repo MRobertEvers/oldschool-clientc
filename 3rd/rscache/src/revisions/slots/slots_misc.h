@@ -15,32 +15,59 @@
 
 #include "../../forms/misc/misc_slots.h"
 
-#define RSCACHE_MISC_SLOTS_LC225 { 0 }
-#define RSCACHE_MISC_SLOTS_LC245_2 { 0 }
-#define RSCACHE_MISC_SLOTS_LC254 { 0 }
-#define RSCACHE_MISC_SLOTS_LC289 { 0 }
-#define RSCACHE_MISC_SLOTS_RS377 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS184_KRONOS { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS184 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS230 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS231 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS232 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS233 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS234 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS235 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS236 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS237 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS238 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS239 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS241 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS242 { 0 }
-#define RSCACHE_MISC_SLOTS_OSRS243 { 0 }
-#define RSCACHE_MISC_SLOTS_RS530 { 0 }
-#define RSCACHE_MISC_SLOTS_RS558 { 0 }
-#define RSCACHE_MISC_SLOTS_RS634 { 0 }
-#define RSCACHE_MISC_SLOTS_RS634_VOID { 0 }
-#define RSCACHE_MISC_SLOTS_RS643 { 0 }
-#define RSCACHE_MISC_SLOTS_RS643_VOID { 0 }
-#define RSCACHE_MISC_SLOTS_RS727 { 0 }
+#define RSCACHE_MISC_SLOTS_LC225 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_LC245_2 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_LC254 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_LC289 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_RS377 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS184_KRONOS \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS184 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS230 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS231 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS232 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS233 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS234 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS235 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS236 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS237 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS238 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS239 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS241 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS242 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_OSRS243 \
+    { .map_terrain = &map_terrain_v2, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_RS530 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_RS558 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_RS634 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_RS634_VOID \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_RS643 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
+#define RSCACHE_MISC_SLOTS_RS643_VOID \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_plain_v1 }
+#define RSCACHE_MISC_SLOTS_RS727 \
+    { .map_terrain = &map_terrain_v1, .map_locs = &map_locs_xtea_v1 }
 
 #endif

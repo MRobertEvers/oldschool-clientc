@@ -16,11 +16,17 @@
  * for a member leaves it NULL (the `{ 0 }` initialiser does that).
  */
 
+#include "map_forms.h"
+
 struct RSCache_MiscSlots
 {
-    /** Placeholder so the struct is not empty before the first misc form
-     *  lands. Delete it in the same change that adds the first real member. */
-    int _unmigrated;
+    /** Map square terrain tile stream (map_terrain_v1 u8, v2 u16). Stated
+     *  for every revision, dat1 included: a dat1 profile handed to the dat2
+     *  map entry points decoded u8. */
+    const struct RSCache_MapTerrainForm* map_terrain;
+    /** How a square's loc archive is stored (map_locs_plain_v1,
+     *  map_locs_xtea_v1): the answer RSCache_MapLocsEncrypted gives. */
+    const struct RSCache_MapLocsForm* map_locs;
 };
 
 #endif

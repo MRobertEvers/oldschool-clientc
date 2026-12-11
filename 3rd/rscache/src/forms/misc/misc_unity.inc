@@ -5,3 +5,10 @@
  * area-local part in this directory, nothing else. Paths are relative to
  * this file.
  */
+
+// clang-format off
+#include "map_terrain_parts.c"
+#include "map_terrain_v1.c"
+#include "map_terrain_v2.c"
+#include "map_locs_forms.c"
+// clang-format on

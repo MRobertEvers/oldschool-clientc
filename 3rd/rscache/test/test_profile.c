@@ -275,9 +275,9 @@ test_map_locs_encrypted(void)
     RSCACHE_CHECK(RSCache_ProfileByName("643", &cache));
     RSCACHE_CHECK(RSCache_MapLocsEncrypted(&cache));
 
-    cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 413, 0);
-    RSCACHE_CHECK(!RSCache_MapLocsEncrypted(&cache));
-    cache = RSCache_ProfileForIdentity(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 414, 0);
+    /* The answer is the revision table's (misc.map_locs): an identity no
+     * table lists has none to give. The earliest RS2 dat2 table is keyed. */
+    RSCACHE_CHECK(RSCache_ProfileByName("rs530", &cache));
     RSCACHE_CHECK(RSCache_MapLocsEncrypted(&cache));
 
     RSCACHE_CHECK(RSCache_ProfileByName("kronos", &cache));
