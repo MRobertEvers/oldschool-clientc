@@ -122,6 +122,37 @@ file_has(
     return found;
 }
 
+/* Put `line` into the file at `path` just after the first `header`; 0 when
+ * it has no such header. */
+static int
+insert_after(
+    const char* path,
+    const char* header,
+    const char* line)
+{
+    size_t size;
+    char* text = slurp(path, &size);
+    char* at = text ? strstr(text, header) : NULL;
+    char* edited;
+    size_t head;
+
+    if( !at )
+    {
+        free(text);
+        return 0;
+    }
+    head = (size_t)(at - text) + strlen(header);
+    edited = malloc(size + strlen(line) + 1);
+    assert(edited);
+    memcpy(edited, text, head);
+    memcpy(edited + head, line, strlen(line));
+    memcpy(edited + head + strlen(line), text + head, size - head + 1);
+    write_text(path, edited);
+    free(edited);
+    free(text);
+    return 1;
+}
+
 /* ---- pure pieces ------------------------------------------------------------- */
 
 static void
@@ -1218,6 +1249,31 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(at >= 0 && view_quest(&view, "quest_cooksassistant") >= 0
               && view.quest_state[view_quest(&view, "quest_cooksassistant")] == TORIRSMAPED_QUEST_COMPLETE,
         "view: Cook's Assistant complete once varp 29 reaches 2 (the broadcast after SET)");
+
+    /* A save names a record by its full spelling and matches only that
+     * (docs/PACK_REVCONFIG.md "Names, not ids, on disk"): a bare var name
+     * (`cookquest`), or an obj's display name (`Coins`), is no record here;
+     * the server holds such a line under [kept.<section>], and an edit
+     * leaves it as it was. */
+    check(insert_after(path, "[varps]\n", "cookquest = 7\n"), "spelling: a bare varp line goes into the save");
+    check(insert_after(path, "[bank]\n", "7 = Coins 5\n"), "spelling: a display-name bank line goes in too");
+    ToriRSMapEd_PutString(&payload, "tester_one");
+    mark(&a);
+    conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_VIEW, &payload);
+    at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNT, 2000);
+    check(at >= 0, "spelling: the view is answered");
+    if( at >= 0 )
+    {
+        decode_view(&a.facts[at], &view);
+        check(view.varp_count == 2 && view.varp_id[0] == 29 && view.varp_value[0] == 2,
+            "spelling: the bare 'cookquest = 7' is not varp 29, and is no varp of the view");
+        check(view.bank_count == 1, "spelling: 'Coins' (a display name) is no obj of the bank");
+    }
+    check(set_ok(&a, "tester_one", "varps.29", "3", &status) && file_has(path, "varp29_cookquest = 3\n")
+              && file_has(path, "\ncookquest = 7\n") && file_has(path, "\n7 = Coins 5\n"),
+        "spelling: an edit of varp 29 writes its full spelling and leaves the bare line as it was");
+    check(set_ok(&a, "tester_one", "varps.29", "2", &status) && file_has(path, "varp29_cookquest = 2\n"),
+        "spelling: varp 29 back to 2");
 
     /* Quests: the index, and the queue. */
     mark(&a);

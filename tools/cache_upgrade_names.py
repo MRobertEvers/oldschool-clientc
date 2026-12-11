@@ -119,7 +119,9 @@ def rename_pairs(rows) -> list[tuple[str, str, str]]:
         m = re.fullmatch(r"configs/all\.(\w+)\.compack", f)
         if not m or m.group(1) not in RENAME_TYPES or why == "authored":
             continue
-        if old == new or norm(old) == norm(new):
+        # A var's prefix is part of its name: `varp5_x` -> `x` is a rename
+        # (a save matches only the full spelling, "Names, not ids, on disk").
+        if old == new:
             continue
         out.append((m.group(1), old, new))
     return out
@@ -138,13 +140,13 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
-    cache's member index and the server's allocation ledger. A var name also
-    as its bare form, which the server matches either way round."""
+    cache's member index and the server's allocation ledger. Exactly as they
+    are spelled: a save's `bankpin_code` is not `varp6402_bankpin_code`."""
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
         names = set(read_names(tree / "configs" / f"all.{kind}.compack").values())
         names |= set(read_names(tree / "pack" / f"{kind}.alloc").values())
-        live[kind] = names | {norm(n) for n in names}
+        live[kind] = names
     return live
 
 
@@ -185,8 +187,7 @@ def renames_merge(text: str, pairs: list[tuple[str, str, str]], live: dict[str, 
         entries[key] = new
 
     def is_live(kind: str, name: str) -> bool:
-        names = live.get(kind, set())
-        return name in names or norm(name) in names
+        return name in live.get(kind, set())
 
     final: dict[tuple[str, str], str | None] = {}
     for key in entries:
@@ -199,7 +200,7 @@ def renames_merge(text: str, pairs: list[tuple[str, str, str]], live: dict[str, 
         while (kind, cur) in entries and cur not in seen and not is_live(kind, cur):
             seen.add(cur)
             cur = entries[(kind, cur)]
-        if cur in seen or norm(cur) == norm(old):
+        if cur in seen:
             final[key] = None  # a cycle: no name in it is the record's now
         else:
             final[key] = cur

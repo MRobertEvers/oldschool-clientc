@@ -37,7 +37,7 @@ def entries(text):
 
 
 def live(**kinds):
-    return {k: set(v) | {names.norm(n) for n in v} for k, v in kinds.items()}
+    return {k: set(v) for k, v in kinds.items()}
 
 
 class MergeTest(unittest.TestCase):
@@ -71,10 +71,17 @@ class MergeTest(unittest.TestCase):
         text = names.renames_merge("namedobj a=b\n", [("obj", "a", "c")], live(obj={"c"}), "243")
         self.assertEqual(entries(text), {("obj", "a"): "c"})
 
-    def test_a_var_prefix_is_matched_either_way_round(self):
-        # `varp448_a` is live as `a` to the server: the line would never be read.
+    def test_a_var_name_is_live_only_as_spelled(self):
+        # The server matches a save's name only as the table spells it: with
+        # `a` live, a save's `varp448_a` is not it, and the line is read.
         text = names.renames_merge("", [("varp", "varp448_a", "varp448_b")], live(varp={"a"}), "x")
-        self.assertEqual(entries(text), {})
+        self.assertEqual(entries(text), {("varp", "varp448_a"): "varp448_b"})
+
+    def test_a_full_spelling_renamed_to_a_new_full_spelling(self):
+        # What the content migration writes: Jagex's spelling to the tree's.
+        text = names.renames_merge("", [("varp", "varp6402_bankpin_code", "varp_bankpin_code")],
+                                   live(varp={"varp_bankpin_code"}), "x")
+        self.assertEqual(entries(text), {("varp", "varp6402_bankpin_code"): "varp_bankpin_code"})
 
     def test_existing_lines_and_comments_stay_where_they_are(self):
         existing = "// header\nobj keep=me\n"
@@ -94,9 +101,11 @@ class PairsTest(unittest.TestCase):
     ]
 
     def test_only_renames_of_one_record_in_a_type_the_server_reads(self):
+        # `varp5_x` -> `x` is a rename: a save's `varp5_x` does not match `x`.
         self.assertEqual(names.rename_pairs(self.ROWS), [
             ("obj", "old_sword", "new_sword"),
             ("varbit", "varb2_mine", "varb2_jagex"),
+            ("varp", "varp5_x", "x"),
         ])
 
 

@@ -30,7 +30,8 @@ SERVER = os.path.join(ROOT, "src", "build_botrun_opt", "torirsserver")
 LOADOUTS = os.path.join(ROOT, "test", "raids", "fixtures", "loadouts")
 BASE = os.path.join(ROOT, "test", "raids", "fixtures", "fresh_lumbridge.ini")
 KEEP = ("stats", "inv", "inv_var", "worn", "worn_var")
-QUEST_CHEAT = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "quests", "scripts",
+CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+QUEST_CHEAT = os.path.join(CONTENT, "server", "scripts", "quests", "scripts",
                            "quest_cheat.rs2")
 
 
@@ -143,25 +144,55 @@ end
             f.write("[player]\n" + "".join(base.get("player", [])))
             # the kit's varps (quests done, spec energy, settings) under the base
             # account's two (the tutorial and the character creator finished)
-            # A save keys a varp by NAME (`varp281_tutorial = 1000`) and one
-            # from before names by id (`281 = 1000`): one varp either way,
-            # written once, under its name when either side has it.
-            merged, token, order = {}, {}, []
-            for line in snapped.get("varps", []) + base.get("varps", []):
-                m = re.match(r"^(\w+)\s*=\s*(-?\d+)", line)
-                if m:
-                    named = re.match(r"^varp(\d+)_", m.group(1))
-                    key = m.group(1) if m.group(1).isdigit() else named.group(1) if named else m.group(1)
-                    if key not in merged:
-                        order.append(key)
-                        token[key] = m.group(1)
-                    elif token[key].isdigit():
-                        token[key] = m.group(1)
-                    merged[key] = m.group(2)
-            f.write("[varps]\n" + "".join("%s = %s\n" % (token[k], merged[k]) for k in order) + "\n")
+            merged = merge_varps(snapped.get("varps", []) + base.get("varps", []), varp_names())
+            f.write("[varps]\n" + "".join("%s = %s\n" % (k, v) for k, v in merged) + "\n")
             write_kept_sections(f, snapped)
         print("wrote", os.path.relpath(path, ROOT))
     shutil.rmtree(work)
+
+
+def varp_names(content=CONTENT):
+    """The varp name table the server boots with, id -> name: the cache's
+    (configs/all.varp.compack) and the ids the content tree assigned itself
+    (pack/varp.alloc), `<id>=<name>` lines both. Empty when the content tree
+    is not checked out here."""
+    names = {}
+    for rel in (("configs", "all.varp.compack"), ("pack", "varp.alloc")):
+        path = os.path.join(content, *rel)
+        if not os.path.exists(path):
+            continue
+        for line in open(path):
+            m = re.match(r"^(\d+)=(\w+)\s*$", line)
+            if m:
+                names[int(m.group(1))] = m.group(2)
+    return names
+
+
+def merge_varps(lines, names):
+    """`[varps]` lines as [(token, value)]: one per varp, in the order each
+    first appears, with the value of its last line (the base account's over
+    the kit's).
+
+    A save keys a varp by its name, spelled exactly as the name table has it
+    (`varp281_tutorial = 1000`), and a save from before names by its id
+    (`281 = 1000`). A load matches only that exact spelling
+    (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"), so this does too: an
+    id is the varp `names` gives it, and is written under that name; a name is
+    only itself. `bankpin_code` is not `varp6402_bankpin_code`, and neither
+    is `varp6402_other`: a name the table does not have stays a line of its
+    own, which the server holds under [kept.varps]."""
+    merged, order = {}, []
+    for line in lines:
+        m = re.match(r"^(\w+)\s*=\s*(-?\d+)", line)
+        if not m:
+            continue
+        token = m.group(1)
+        if token.isdigit() and int(token) in names:
+            token = names[int(token)]
+        if token not in merged:
+            order.append(token)
+        merged[token] = m.group(2)
+    return [(k, merged[k]) for k in order]
 
 
 def write_kept_sections(f, snapped):

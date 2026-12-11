@@ -3220,6 +3220,178 @@ selftest_save_kept_placement(
     ToriRSServer_PohReset(&player->poh);
 }
 
+/* 1 when `name` is a var's Jagex spelling, `varp<id>_<rest>` /
+ * `varb<id>_<rest>`; `*out_rest` is <rest>. */
+static int
+selftest_var_spelled_with_id(
+    const char* name,
+    const char** out_rest)
+{
+    const char* c;
+
+    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
+        return 0;
+    c = name + 4;
+    if( !isdigit((unsigned char)*c) )
+        return 0;
+    while( isdigit((unsigned char)*c) )
+        c++;
+    if( *c != '_' || !c[1] )
+        return 0;
+    *out_rest = c + 1;
+    return 1;
+}
+
+/*
+ * A save writes a var by its full spelling, the name exactly as its name table
+ * has it (`varp6402_bankpin_code`), and a load matches only that
+ * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). A name spelled any
+ * other way -- the bare `bankpin_code`, or the prefix put on a name the table
+ * spells without one -- is a name the content does not have: the rename table
+ * may name it, and otherwise the line is held and written back unchanged.
+ *
+ * `renames_path` is the caller's scratch rename table, loaded and rewritten
+ * here; the caller puts the content's own back.
+ */
+static void
+selftest_save_var_spelling(
+    struct ToriRSServerPlayer* player,
+    const char* path,
+    const char* renames_path)
+{
+    char full[96];
+    char bare[96];
+    char text[1024];
+    char needle[160];
+    const char* rest = NULL;
+    const char* unprefixed = NULL;
+    int varp = -1;
+    int other = -1;
+    int before = 0;
+
+    /* A perm varp spelled with its id, whose bare rest is no name of its own:
+     * varp6402_bankpin_code when this content has it. */
+    for( int i = 0, count = 1; i < count; i++ )
+    {
+        int id;
+        const char* name;
+        const struct ToriRSServerVarpDef* def;
+
+        count = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_VARP, i, &id, &name);
+        if( i >= count )
+            break;
+        if( !selftest_var_spelled_with_id(name, &rest) )
+        {
+            if( other < 0 && strlen(name) < 60 )
+            {
+                other = id;
+                unprefixed = name;
+            }
+            continue;
+        }
+        def = ToriRSServer_ContentVarp(id);
+        if( !def || !def->scope_perm || ToriRSServer_VarpSlot(id) < 0 || strlen(name) >= 60 ||
+            ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, rest) >= 0 )
+            continue;
+        if( varp < 0 || strcmp(name, "varp6402_bankpin_code") == 0 )
+        {
+            varp = id;
+            snprintf(full, sizeof(full), "%s", name);
+            snprintf(bare, sizeof(bare), "%s", rest);
+        }
+    }
+    SELFTEST_CHECK(varp >= 0, "a perm varp spelled varp<id>_<name> for the spelling fixture");
+    if( varp < 0 )
+        return;
+    before = (int)ToriRSServer_Varp(player, varp);
+
+    /* ---- the writer spells it as the table does ---------------------- */
+    {
+        char buf[32];
+
+        SELFTEST_CHECK(strcmp(ToriRSServer_SaveName(TORIRSSERVER_PACK_VARP, varp, buf, sizeof(buf)),
+                              full) == 0,
+                       "a save names varp %d '%s', its full spelling", varp, full);
+    }
+
+    /* ---- the load matches only that spelling ------------------------- */
+    SELFTEST_CHECK(selftest_write_save(renames_path, "// <type> <old>=<new>\n"),
+                   "the empty rename table should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, full) == varp,
+                   "'%s' is varp %d", full, varp);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "the bare '%s' is no varp: a name is matched as the table spells it, got %d",
+                   bare, ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare));
+    snprintf(text, sizeof(text), "varp99999_%s", bare);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "'%s' is no varp: the id in a name is part of its spelling, got %d", text,
+                   ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text));
+    if( other >= 0 )
+    {
+        snprintf(text, sizeof(text), "varp%d_%s", other, unprefixed);
+        SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) ==
+                           TORIRSSERVER_SAVE_ID_UNKNOWN,
+                       "'%s' is not the varp the table spells '%s', got %d", text, unprefixed,
+                       ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text));
+    }
+
+    /* ---- the bare spelling is held, and written back unchanged ------- */
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\n%s = 4242\n", bare);
+    SELFTEST_CHECK(selftest_write_save(path, text), "the bare-varp save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == ToriRSServer_WorldVarpDefault(varp),
+                   "'%s = 4242' does not set %s (%d)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp));
+    SELFTEST_CHECK(player->save_kept.count == 1 && selftest_kept_find(player, "varps", bare) >= 0,
+                   "the bare line is held under varps (%d held)", player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4242\n", bare);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) &&
+                       selftest_save_has(path, "[kept.varps]\n") && selftest_save_has(path, needle),
+                   "the next save writes it back under [kept.varps] as '%s = 4242'", bare);
+    snprintf(needle, sizeof(needle), "\n%s = ", full);
+    SELFTEST_CHECK(!selftest_save_has(path, needle),
+                   "and writes no '%s' line for it", full);
+
+    /* ---- a later load places it only when the rename table names it -- */
+    snprintf(text, sizeof(text), "varp %s=%s\n", bare, full);
+    SELFTEST_CHECK(selftest_write_save(renames_path, text), "the bare-name rename should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    snprintf(text, sizeof(text), "varp99999_%s", bare);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, text) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "a rename of '%s' does not rename '%s' too", bare, text);
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "the held save reads back");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 4242 && player->save_kept.count == 0,
+                   "the rename places the held '%s' in %s (%d, %d held)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp), player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4242\n", full);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) && selftest_save_has(path, needle) &&
+                       !selftest_save_has(path, "[kept.varps]\n"),
+                   "and the next save writes it as '%s = 4242'", full);
+
+    /* ---- an old full spelling renamed to a new full spelling --------- */
+    /* What a content migration writes: `varp varp6402_bankpin_code=
+     * varp_bankpin_code`. Here the table has the Jagex spelling, so the old
+     * one is the tree's own kind-only spelling. */
+    snprintf(text, sizeof(text), "varp varp_%s=%s\n", bare, full);
+    SELFTEST_CHECK(selftest_write_save(renames_path, text), "the full-spelling rename should be written");
+    ToriRSServer_ContentLoadRenames(renames_path);
+    snprintf(text, sizeof(text), "[player]\nversion = 1\n[varps]\nvarp_%s = 4343\n", bare);
+    SELFTEST_CHECK(selftest_write_save(path, text), "the renamed-varp save should be written");
+    SELFTEST_CHECK(ToriRSServer_LoadPlayer(player, path), "and read");
+    SELFTEST_CHECK(ToriRSServer_Varp(player, varp) == 4343 && player->save_kept.count == 0,
+                   "'varp_%s' loads into %s through the rename (%d, %d held)", bare, full,
+                   (int)ToriRSServer_Varp(player, varp), player->save_kept.count);
+    snprintf(needle, sizeof(needle), "\n%s = 4343\n", full);
+    SELFTEST_CHECK(ToriRSServer_SavePlayer(player, path) && selftest_save_has(path, needle),
+                   "and the next save writes '%s = 4343'", full);
+    SELFTEST_CHECK(ToriRSServer_SaveId(TORIRSSERVER_PACK_VARP, bare) == TORIRSSERVER_SAVE_ID_UNKNOWN,
+                   "that rename does not name the bare '%s'", bare);
+
+    ToriRSServer_VarpPut(player, varp, before);
+    ToriRSServer_SaveKeptFree(&player->save_kept);
+}
+
 /*
  * A save line that names a record this content does not have is held, not
  * dropped (torirs_server_save_kept.h): written back by every save, and placed
@@ -3405,6 +3577,7 @@ selftest_save_kept(struct ToriRSServerPlayer* player)
                        selftest_save_has(path, "\n3 = bronze_sword 1\n") &&
                        !selftest_save_has(path, "zz_old_sword"),
                    "and its next save names it as the content does now");
+    selftest_save_var_spelling(player, path, renames_path);
     ToriRSServer_ContentLoadRenames(renames_before);
     remove(renames_path);
     remove(path);

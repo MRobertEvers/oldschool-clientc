@@ -122,7 +122,9 @@ ToriRSServer_LoadPlayerFrom(
     const char* path);
 
 /**
- * How a save spells record `id` of `kind`: its name, `null` for a negative id,
+ * How a save spells record `id` of `kind`: its name exactly as its table has
+ * it (a var's full spelling, `varp6402_bankpin_code`, never the bare
+ * `bankpin_code`), `null` for a negative id,
  * or -- for an id no table names -- the number, which loads back the old way.
  * Returns `buf` or a table's own string; `buf` holds at least 16 bytes.
  */
@@ -144,12 +146,13 @@ enum
 };
 
 /**
- * The id a save's token names: a name in `kind`'s table, or a number (a save
- * written before names). A var name is also matched without its `varp<id>_`
- * prefix, either way round, so a record keeps its value when the content
- * renames it from `varp6402_bankpin_code` to `bankpin_code` or back. A name
- * the content no longer has is looked up in its rename table
- * (ToriRSServer_ContentRenamed) before it is called unknown.
+ * The id a save's token names: a name spelled exactly as `kind`'s table spells
+ * it, or a number (a save written before names). There is no matching with or
+ * without a var's `varp<id>_` prefix: `bankpin_code` is not
+ * `varp6402_bankpin_code`. A name the content does not have is looked up in
+ * its rename table (ToriRSServer_ContentRenamed, `<type> <old>=<new>`, old and
+ * new both full spellings) before it is called unknown, and an unknown name's
+ * line is kept.
  */
 int
 ToriRSServer_SaveId(

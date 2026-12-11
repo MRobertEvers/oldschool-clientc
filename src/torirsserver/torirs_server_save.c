@@ -87,24 +87,12 @@ save_token_is_number(const char* token)
     return 1;
 }
 
-/* `varp6402_bankpin_code` -> `bankpin_code`; NULL when the name carries no
- * var kind-and-id prefix. */
-static const char*
-save_var_base(const char* name)
-{
-    const char* c;
-
-    if( strncmp(name, "varp", 4) != 0 && strncmp(name, "varb", 4) != 0 )
-        return NULL;
-    c = name + 4;
-    if( !isdigit((unsigned char)*c) )
-        return NULL;
-    while( isdigit((unsigned char)*c) )
-        c++;
-    return *c == '_' && c[1] ? c + 1 : NULL;
-}
-
-/* The id `token` names as it is written, with no rename applied. */
+/* The id `token` names as it is written, with no rename applied: the name
+ * exactly as `kind`'s table spells it, and nothing else. A var's
+ * `varp<id>_` / `varb<id>_` prefix is part of its name; a save that spells
+ * it with the prefix dropped (or added) names a record the content does not
+ * have, which the rename table may name and the load otherwise keeps
+ * (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"). */
 static int
 save_id_direct(
     enum ToriRSServerPackKind kind,
@@ -119,22 +107,6 @@ save_id_direct(
     id = ToriRSServer_ContentSymbol(kind, token);
     if( id >= 0 )
         return id;
-    if( kind == TORIRSSERVER_PACK_VARP || kind == TORIRSSERVER_PACK_VARBIT )
-    {
-        /* Saved with the prefix, named without it now (or the reverse). */
-        const char* base = save_var_base(token);
-
-        if( base )
-        {
-            id = ToriRSServer_ContentSymbol(kind, base);
-            if( id < 0 )
-                id = ToriRSServer_ContentVarSymbol(kind, base);
-        }
-        else
-            id = ToriRSServer_ContentVarSymbol(kind, token);
-        if( id >= 0 )
-            return id;
-    }
     return TORIRSSERVER_SAVE_ID_UNKNOWN;
 }
 
@@ -157,15 +129,6 @@ ToriRSServer_SaveId(
     {
         const char* renamed = ToriRSServer_ContentRenamed(kind, token);
 
-        /* A var renamed under its prefixed name or its bare one, whichever
-         * way round the save spells it (save_id_direct's rule). */
-        if( !renamed && (kind == TORIRSSERVER_PACK_VARP || kind == TORIRSSERVER_PACK_VARBIT) )
-        {
-            const char* base = save_var_base(token);
-
-            if( base )
-                renamed = ToriRSServer_ContentRenamed(kind, base);
-        }
         if( !renamed )
             break;
         token = renamed;

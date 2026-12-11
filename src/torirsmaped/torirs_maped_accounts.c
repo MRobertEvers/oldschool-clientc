@@ -742,6 +742,12 @@ acct_var_name(
  * compacks and pack/<ns>.alloc both). Before the catalog is built a name
  * resolves to -1 and a write falls back to the number -- a legacy token the
  * server accepts, never a wrong one.
+ *
+ * A token matches only a record's name exactly as its table spells it, as the
+ * server's load does (ToriRSServer_SaveId; docs/PACK_REVCONFIG.md, "Names,
+ * not ids, on disk"): not its display name, and not a var's name with its
+ * `varp<id>_` prefix dropped. A token spelled otherwise is a name the content
+ * does not have, which the server keeps under [kept.<section>].
  */
 static int
 acct_token_id(
@@ -757,9 +763,19 @@ acct_token_id(
     numeric = strtol(token, &end, 10);
     if( end && end != token && *end == '\0' )
         return numeric >= 0 ? (int)numeric : -1;
-    if( acct_catalog_find(maped, kind, token, &entry) < 0 )
+    if( !maped->catalog || !ToriRSMapEdCatalog_Built(maped->catalog) )
         return -1;
-    return (int)entry.id;
+    {
+        int records[8];
+        int total = ToriRSMapEdCatalog_Query(maped->catalog, kind, token, TORIRSMAPED_CATALOG_EXACT, records, 8);
+        for( int i = 0; i < total && i < 8; i++ )
+        {
+            ToriRSMapEdCatalog_Entry(maped->catalog, records[i], &entry);
+            if( entry.kind == kind && strcmp(entry.name, token) == 0 )
+                return (int)entry.id;
+        }
+    }
+    return -1;
 }
 
 /** `id` as a save writes it: its catalog name, else the number. */
