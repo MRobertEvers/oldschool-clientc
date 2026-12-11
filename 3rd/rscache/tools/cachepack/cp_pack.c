@@ -2160,12 +2160,17 @@ param_is_server_only(
  * built with 0, keeps every param; its encoder writes a wide key for one past
  * the 24-bit range, RSCACHE_PARAM_WIDE_KEY). `out_withheld` counts the lines
  * left out.
+ *
+ * `project` 0 is the pure client's view (CP_Ctx.client_pure): the record is
+ * the cache's export, so its params pass as they are (the cache holds none of
+ * ours) and no register field is projected into it.
  */
 static int
 client_view_build(
     struct CP_Ctx* ctx,
     const struct RSCache_Register* fields,
     const struct CP_MergedRecord* rec,
+    int project,
     struct CP_ClientView* view,
     int* out_projected,
     int* out_errors,
@@ -2191,6 +2196,17 @@ client_view_build(
          * find no declaration, and hand `cp_obj.c` a line whose middle column is a
          * stat name where a param kind belongs.
          */
+        /* A pure client's record is the cache's export (`project` off): every
+         * `param=` line in it is a param the cache's own record carries, so it
+         * stays, whatever the register says the tree's value of it is for
+         * (`[npc.attackrate] client = drop` is param 14, which Jagex's npcs
+         * state). */
+        if( !field && !project && strcmp(rec->lines[i].key, "param") == 0 )
+        {
+            if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
+                return 0;
+            continue;
+        }
         if( !field && strcmp(rec->lines[i].key, "param") == 0 )
         {
             char subkey[128];
@@ -2241,7 +2257,7 @@ client_view_build(
      * statement is also the *merged* one, so an authored override has already won
      * by the time this runs.
      */
-    for( int f = 0; f < fields->count; f++ )
+    for( int f = 0; project && f < fields->count; f++ )
     {
         const struct RSCache_RegisterField* field = &fields->entries[f];
         char scratch[512];
@@ -2666,7 +2682,8 @@ pack_server_records(
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, fields, rec, &view, &projected, &view_errors, 0, &withheld) )
+        if( !client_view_build(ctx, fields, rec, 1, &view, &projected, &view_errors, 0,
+                               &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -2926,6 +2943,45 @@ pack_type(
 
     RSCache_RegisterLoad(&fields, ctx->srcdir, type->name);
 
+    /*
+     * A pure client (`[sources] client = pure`, CP_Ctx.client_pure): the client
+     * records are the rank-0 layer's alone, merged on their own. Not the rank-0
+     * lines of `merged`: an overlay that restates a key REPLACES the rank-0 line
+     * there, so the cache's value is no longer in it.
+     */
+    struct CP_MergeSet pure;
+    const struct CP_MergeSet* client_set = &merged;
+    int pure_skipped = 0;
+
+    memset(&pure, 0, sizeof(pure));
+    if( ctx->client_pure )
+    {
+        struct CP_ConfigFile layer;
+
+        assert(!server_dir);
+        assert(cp_merge_rank_for(0, found[0]) == 0);
+        pure.keys = type->keys;
+        pure.fields = cp_ctx_fields(ctx, type_id);
+        if( !cp_config_file_load(&layer, found[0]) )
+        {
+            fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
+                    found[0]);
+            routing_free(&routing);
+            cp_merge_free(&merged);
+            return 0;
+        }
+        ok = cp_merge_add(&pure, &layer, 0, found[0]);
+        cp_config_file_free(&layer);
+        if( !ok )
+        {
+            routing_free(&routing);
+            cp_merge_free(&pure);
+            cp_merge_free(&merged);
+            return 0;
+        }
+        client_set = &pure;
+    }
+
     /* One buffer for every record. 64 KB is comfortably past the largest config
      * record in any cache measured (the widest loc is under 2 KB); an encoder that
      * needs more returns 0 rather than overrunning, and that is reported. */
@@ -2935,22 +2991,34 @@ pack_type(
 
     assert(buffer);
 
-    for( int i = 0; i < merged.count; i++ )
+    for( int i = 0; i < client_set->count; i++ )
     {
-        const struct CP_MergedRecord* rec = &merged.records[i];
+        const struct CP_MergedRecord* rec = &client_set->records[i];
         struct CP_ClientView view;
         int id = 0;
         uint32_t size;
 
-        if( !routing_client_member(ctx, type_id, &fields, &routing, rec,
-                                   &stats->membership_errors) )
+        if( ctx->client_pure )
+        {
+            /* Only a record the revision's cache holds; a rank-0 block the
+             * cache does not (or a `[default]` block) is the server's. */
+            if( record_is_defaults_block(rec) ||
+                record_in_base_cache(ctx, type_id, &routing, rec, &id) != 1 )
+            {
+                pure_skipped++;
+                continue;
+            }
+        }
+        else if( !routing_client_member(ctx, type_id, &fields, &routing, rec,
+                                        &stats->membership_errors) )
             continue;
         if( !resolve_id(ctx, type_id, rec->debugname, &id) )
         {
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, &fields, rec, &view, &projected, &view_errors, 1, &withheld) )
+        if( !client_view_build(ctx, &fields, rec, !ctx->client_pure, &view, &projected,
+                               &view_errors, 1, &withheld) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -2991,6 +3059,10 @@ pack_type(
     }
 
     free(buffer);
+    cp_merge_free(&pure);
+    if( pure_skipped )
+        printf("  %-11s   pure client: %d rank-0 record(s) the base cache does not hold left "
+               "to the server\n", type->name, pure_skipped);
     /* The server half of every record, now that the client set is known. */
     if( server_dir && !pack_server_records(ctx, type_id, &merged, server_dir, stats, &routing,
                                            client_ids, client_id_count) )

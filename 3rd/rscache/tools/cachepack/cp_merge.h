@@ -142,8 +142,11 @@ struct CP_MergeSet
  * Three layers, not two, and the third one exists because the tree has files
  * nobody wrote by hand. `index == 0` is the cache export (rank 0). Above it the
  * authored layer splits: `*.generated.*` — `combat_stats.generated.npc`,
- * `npc_anims.generated.npc`, the machine tables — merges at rank 1, and a file
- * a person wrote at rank 2, so the person wins.
+ * `npc_anims.generated.npc`, the machine tables — merges at rank 2, and a file
+ * a person wrote at rank 3, so the person wins. Rank 1, between the export and
+ * both, is `configs/treeedits.<type>`: the tree's own values for the cache's
+ * records, moved out of the export so it is the cache's alone (the ranks
+ * below).
  *
  * That is not this reader's opinion; it is `torirs_server_content.c`'s, which has
  * always loaded npc configs in three passes (`load_npc_default_config`, then
@@ -161,6 +164,29 @@ struct CP_MergeSet
  */
 int
 cp_merge_rank_for(int index, const char* path);
+
+/*
+ * Ranks: 0 the cache's export (`configs/all.<type>`); 1 the tree's edits to it
+ * (`configs/treeedits.<type>`, tools/pack_pure_split.py); 2 a lane's own configs
+ * and the `*.generated.*` tables; 3 what a person wrote.
+ */
+#define CP_MERGE_TREEEDITS_PREFIX "treeedits."
+#define CP_MERGE_EDITS_MAX 64
+
+/** The edits files of a pack revconfig's `[sources] edits`, as the walk spells
+ *  their paths; `count` -1 forgets them (a build with no layout). */
+void
+cp_merge_edits_set(
+    const char* const* paths,
+    int count);
+
+/** 1 when `path` is one of them. */
+int
+cp_merge_edits_named(const char* path);
+enum
+{
+    CP_MERGE_RANK_TREEEDITS = 1,
+};
 
 /**
  * Fold `file` into `set` at `rank`.
