@@ -30,7 +30,7 @@ RSCache_Dat2ConfigStructDecodeInplace(
         int opcode = g1(&buf);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigStructDecodeOp(entry, opcode, &buf, 0) )
+        if( !RSCache_Dat2ConfigStructDecodeOp(entry, opcode, &buf) )
             break;
     }
 }
@@ -40,10 +40,8 @@ bool
 RSCache_Dat2ConfigStructDecodeOp(
     struct RSCache_Dat2ConfigStruct* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 249 )
     {
         RSCache_BufferGparams(buffer, &entry->params);

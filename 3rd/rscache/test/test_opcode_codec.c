@@ -187,11 +187,16 @@ struct ServerInv
 };
 
 static bool
-server_inv_decode_op(void* record, int opcode, struct RSCache_Buffer* buffer, unsigned flags)
+server_inv_decode_op(
+    void* record,
+    int opcode,
+    struct RSCache_Buffer* buffer,
+    const struct RSCache* cache)
 {
     struct ServerInv* self = (struct ServerInv*)record;
 
-    if( RSCache_Dat2ConfigInvDecodeOp(&self->base, opcode, buffer, flags) )
+    (void)cache; /* inv has one layout in every revision */
+    if( RSCache_Dat2ConfigInvDecodeOp(&self->base, opcode, buffer) )
         return true;
     if( opcode == SERVER_INV_RESPAWN )
     {
@@ -215,7 +220,6 @@ static const struct RSCache_OpcodeCodec k_server_inv = {
     .record_size = sizeof(struct ServerInv),
     .record_init = cpc_server_inv_init,
     .record_free = NULL,
-    .flags_for = NULL,
     .decode_op = server_inv_decode_op,
     .decode = NULL,
     .encode = NULL,

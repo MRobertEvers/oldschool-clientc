@@ -73,8 +73,7 @@ bool
 RSCache_Dat1ConfigNpcDecodeOp(
     struct RSCache_Dat1ConfigNpc* npc,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Release what the record owns, leaving the struct itself to the caller. */
 void

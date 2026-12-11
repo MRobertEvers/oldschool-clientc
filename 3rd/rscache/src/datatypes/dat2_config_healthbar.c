@@ -21,7 +21,7 @@ RSCache_Dat2ConfigHealthbarDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigHealthbarDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigHealthbarDecodeOp(entry, opcode, buffer) )
             return;
     }
 }
@@ -47,10 +47,8 @@ bool
 RSCache_Dat2ConfigHealthbarDecodeOp(
     struct RSCache_Dat2ConfigHealthbar* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     switch( opcode )
     {
     case 2:

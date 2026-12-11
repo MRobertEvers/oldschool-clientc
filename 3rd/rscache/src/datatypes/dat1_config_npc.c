@@ -31,10 +31,8 @@ bool
 RSCache_Dat1ConfigNpcDecodeOp(
     struct RSCache_Dat1ConfigNpc* npc,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* dat1 npc has no era-dependent opcode. */
     assert(npc);
     assert(buffer);
 

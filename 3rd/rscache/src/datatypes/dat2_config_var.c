@@ -26,7 +26,7 @@ RSCache_Dat2ConfigVarbitDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarbitDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -48,10 +48,8 @@ bool
 RSCache_Dat2ConfigVarbitDecodeOp(
     struct RSCache_Dat2ConfigVarbit* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 1 )
     {
         entry->basevar = g2_12(buffer);
@@ -184,7 +182,7 @@ RSCache_Dat2ConfigVarplayerDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarplayerDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -193,10 +191,8 @@ bool
 RSCache_Dat2ConfigVarplayerDecodeOp(
     struct RSCache_Dat2ConfigVarplayer* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 5 )
     {
         entry->clientcode = g2_12(buffer);
@@ -275,7 +271,7 @@ RSCache_Dat2ConfigVarclientDecode(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer, 0) )
+        if( !RSCache_Dat2ConfigVarclientDecodeOp(entry, opcode, buffer) )
             break;
     }
 }
@@ -284,10 +280,8 @@ bool
 RSCache_Dat2ConfigVarclientDecodeOp(
     struct RSCache_Dat2ConfigVarclient* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     if( opcode == 2 )
     {
         entry->persist = 1;

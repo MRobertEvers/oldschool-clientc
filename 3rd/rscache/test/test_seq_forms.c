@@ -1134,7 +1134,7 @@ jag_decode_op_compare(
     RSCache_BufferInit(&old_buf, (uint8_t*)payload, (uint32_t)size);
     RSCache_BufferInit(&new_buf, (uint8_t*)payload, (uint32_t)size);
     bool old_ok = Old_Dat1ConfigSeqDecodeOp(&old_rec, code, &old_buf, 0);
-    bool new_ok = RSCache_Dat1ConfigSeqDecodeOp(&new_rec, code, &new_buf, 0);
+    bool new_ok = RSCache_Dat1ConfigSeqDecodeOp(&new_rec, code, &new_buf);
     if( (old_ok != new_ok || old_buf.position != new_buf.position ||
          jag_diff(&old_rec, &new_rec) != NULL) &&
         g_jag_mismatch++ < 10 )

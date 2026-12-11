@@ -1137,8 +1137,8 @@ test_l5_profiles(void)
         RSCache_Dat2ConfigLocFreeInplace(&b);
     }
 
-    /* The flags entry points opcode_codec keeps take only a word some profile
-     * answers; any other is the caller's bug. */
+    /* The per-opcode entry point opcode_codec keeps takes a profile with a
+     * revision table; one without is the caller's bug. */
     fflush(stdout);
     pid_t pid = fork();
     assert(pid >= 0);
@@ -1152,8 +1152,8 @@ test_l5_profiles(void)
         uint8_t payload[] = { 1 };
         struct RSCache_Buffer buffer;
         RSCache_BufferInit(&buffer, payload, sizeof(payload));
-        (void)RSCache_Dat2ConfigLocDecodeOp(
-            &loc, 14, &buffer, RSCACHE_CONFIG_LOC_DECODE_LARGE_MODEL_IDS);
+        struct RSCache bare = RSCache_ProfileZero();
+        (void)RSCache_Dat2ConfigLocDecodeOp(&loc, 14, &buffer, &bare);
         _exit(0);
     }
     int status = 0;

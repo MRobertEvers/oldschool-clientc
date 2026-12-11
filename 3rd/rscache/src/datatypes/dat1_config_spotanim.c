@@ -27,10 +27,8 @@ bool
 RSCache_Dat1ConfigSpotanimDecodeOp(
     struct RSCache_Dat1ConfigSpotanim* spotanim,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* dat1 spotanim has no era-dependent opcode. */
 
     if( opcode == 1 )
         spotanim->model = g2_12(buffer);
@@ -94,7 +92,7 @@ RSCache_Dat1ConfigSpotanimDecodeInplace(
         if( opcode == 0 )
             break;
 
-        if( !RSCache_Dat1ConfigSpotanimDecodeOp(spotanim, opcode, &buffer, 0) )
+        if( !RSCache_Dat1ConfigSpotanimDecodeOp(spotanim, opcode, &buffer) )
         {
             /* An unknown opcode desynchronises the rest of the table (entries
              * are only sequentially addressable), so stop here rather than

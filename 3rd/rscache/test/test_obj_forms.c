@@ -23,7 +23,7 @@
  *      field for field (presence, defaults, `_consumed`, every owned list).
  *   2. Random bytes, truncations and corrupted encodings decoded as every
  *      form, through the whole-record entry points and opcode by opcode
- *      through DecodeOp(flags): identical records, consumption, return values
+ *      through DecodeOp (old: flag word, new: profile): identical records, consumption, return values
  *      and log lines (stdout and stderr).
  *   3. dat1 (obj_jag_v1): random opcode lists (repeats, unencodable codes)
  *      encoded old vs new incl. the capacity refusal; every encoding,
@@ -601,13 +601,14 @@ decode_mismatch(
     }
 }
 
-/* Decode opcode by opcode through DecodeOp(flags), the way opcode_codec.c's
- * shared loop does; returns the cursor where it stopped. */
+/* Decode opcode by opcode through DecodeOp, the way opcode_codec.c's shared
+ * loop does, as form `j` (the old side by its flag word, the new by the
+ * revision profile naming it); returns the cursor where it stopped. */
 static int
 decode_by_op(
     bool old_side,
     struct RSCache_Dat2ConfigObj* r,
-    int flags,
+    int j,
     const uint8_t* bytes,
     int size)
 {
@@ -622,8 +623,9 @@ decode_by_op(
         int opcode = g1(&buffer);
         if( opcode == 0 )
             break;
-        bool ok = old_side ? Old_Dat2ConfigObjDecodeOp(r, opcode, &buffer, (unsigned)flags)
-                           : RSCache_Dat2ConfigObjDecodeOp(r, opcode, &buffer, (unsigned)flags);
+        bool ok = old_side
+                      ? Old_Dat2ConfigObjDecodeOp(r, opcode, &buffer, (unsigned)k_forms[j].flags)
+                      : RSCache_Dat2ConfigObjDecodeOp(r, opcode, &buffer, &g_revprof[j]);
         if( !ok )
             break;
     }
@@ -680,7 +682,7 @@ params_truncated(
  * Decode `bytes` as form `j` every way there is -- the oracle through a
  * hand-built profile, the new public entry point through a revision profile
  * (slots), the driver directly,
- * and opcode by opcode through DecodeOp(flags) old and new -- and require
+ * and opcode by opcode through DecodeOp old and new -- and require
  * identical records.
  */
 static void
@@ -713,8 +715,8 @@ decode_compare(
     enum RSCache_OpEnd direct_end = RSCache_OpStreamDecode(k_forms[j].decode, &direct, &buffer);
     /* The per-opcode protocol logs to a side of its own (not compared). */
     capture_to(capture, 3);
-    int at_old = decode_by_op(true, &op_old, k_forms[j].flags, bytes, size);
-    int at_new = decode_by_op(false, &op_new, k_forms[j].flags, bytes, size);
+    int at_old = decode_by_op(true, &op_old, j, bytes, size);
+    int at_new = decode_by_op(false, &op_new, j, bytes, size);
     capture_restore(capture);
     g_decodes++;
 
@@ -1500,7 +1502,7 @@ jag_old_loop(
             break;
         }
         bool ok = old_side ? Old_Dat1ConfigObjDecodeOp(obj, opcode, &buffer, 0)
-                           : RSCache_Dat1ConfigObjDecodeOp(obj, opcode, &buffer, 0);
+                           : RSCache_Dat1ConfigObjDecodeOp(obj, opcode, &buffer);
         if( !ok )
         {
             why = 2;

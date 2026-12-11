@@ -167,8 +167,7 @@ bool
 RSCache_Dat2ConfigHealthbarDecodeOp(
     struct RSCache_Dat2ConfigHealthbar* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags);
+    struct RSCache_Buffer* buffer);
 
 /** Writes exactly the fields `present` names. Byte-exact on every record in the
  *  corpus. Returns bytes written, or 0 when `out_capacity` is below the bound. */

@@ -1451,10 +1451,10 @@ dat2_buildcache_locs_init_from_archive_based(
             { "osrs237", "osrs237" },
             { "osrs242", "osrs242" },
         };
-        TORIRS_LOG("loc_scan: archive revision=%d files=%d (flags for revision: 0x%x)\n",
+        TORIRS_LOG("loc_scan: archive revision=%d files=%d (loc form for revision: %s)\n",
             archive->revision,
             filelist->file_count,
-            RSCache_Dat2ConfigLocFlags(CacheProvider_Profile(&dat2_buildcache->base)));
+            RSCache_ProfileRev(CacheProvider_Profile(&dat2_buildcache->base))->loc.loc->name);
         for( size_t c = 0; c < sizeof(combos) / sizeof(combos[0]); c++ )
         {
             int exact = 0;

@@ -67,7 +67,7 @@ RSCache_Dat2ConfigParamDecodeInplace(
         int opcode = g1(&buf);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigParamDecodeOp(entry, opcode, &buf, 0) )
+        if( !RSCache_Dat2ConfigParamDecodeOp(entry, opcode, &buf) )
             break;
     }
     entry->_consumed = (int)buf.position;
@@ -88,10 +88,8 @@ bool
 RSCache_Dat2ConfigParamDecodeOp(
     struct RSCache_Dat2ConfigParam* entry,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* No era-dependent opcode in this type. */
     switch( opcode )
     {
     case 1:

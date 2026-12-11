@@ -557,6 +557,22 @@ form_of_flags(int flags)
     return NULL;
 }
 
+/* A profile whose revision table names the form `flags` spells: what the
+ * per-opcode entry points take. Every loc form is some table's slot. */
+static struct RSCache
+profile_of_flags(int flags)
+{
+    const struct RSCache_OpForm* form = form_of_flags(flags);
+    assert(form);
+    for( int i = 0; i < rscache_revs_count; i++ )
+    {
+        if( rscache_revs[i]->loc.loc == form )
+            return RSCache_ProfileFromRev(rscache_revs[i]);
+    }
+    assert(!"loc form named by no revision table");
+    return RSCache_ProfileZero();
+}
+
 /* ---- calling each side under the assert catcher --------------------------- */
 
 struct Outcome
@@ -2131,6 +2147,7 @@ decode_op_loop(
     struct Outcome out = { false, NULL };
     jmp_buf here;
     struct RSCache_Buffer buffer;
+    struct RSCache profile = profile_of_flags(flags);
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     memset(loc, 0, sizeof(*loc));
     if( setjmp(here) == 0 )
@@ -2146,7 +2163,7 @@ decode_op_loop(
             if( code == 0 )
                 break;
             bool ok = side == 0 ? Old_Dat2ConfigLocDecodeOp(loc, code, &buffer, (unsigned)flags)
-                                : RSCache_Dat2ConfigLocDecodeOp(loc, code, &buffer, (unsigned)flags);
+                                : RSCache_Dat2ConfigLocDecodeOp(loc, code, &buffer, &profile);
             if( !ok )
                 break;
         }
@@ -2154,7 +2171,7 @@ decode_op_loop(
         if( side == 0 )
             Old_Dat2ConfigLocFinish(loc, (unsigned)flags);
         else
-            RSCache_Dat2ConfigLocFinish(loc, (unsigned)flags);
+            RSCache_Dat2ConfigLocFinish(loc);
         g_assert_jmp = NULL;
     }
     else

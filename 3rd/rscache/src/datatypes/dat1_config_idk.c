@@ -38,10 +38,8 @@ bool
 RSCache_Dat1ConfigIdkDecodeOp(
     struct RSCache_Dat1ConfigIdk* idk,
     int opcode,
-    struct RSCache_Buffer* buffer,
-    unsigned flags)
+    struct RSCache_Buffer* buffer)
 {
-    (void)flags; /* dat1 idk has no era-dependent opcode. */
 
     switch( opcode )
     {
@@ -108,7 +106,7 @@ decode_idk(struct RSCache_Buffer* inb)
             break;
         }
 
-        if( !RSCache_Dat1ConfigIdkDecodeOp(idk, opcode, &buffer, 0) )
+        if( !RSCache_Dat1ConfigIdkDecodeOp(idk, opcode, &buffer) )
         {
             /* The records are one concatenated stream, so an unknown opcode
              * loses every id after this one, not just this one. */

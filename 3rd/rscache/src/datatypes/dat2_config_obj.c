@@ -22,8 +22,8 @@
  * lifetime.
  *
  * The flag words (RSCACHE_CONFIG_OBJ_DECODE_*) survive only as NAMES OF
- * FORMS for callers outside the library -- opcode_codec.c's `flags_for`/`decode_op`, cachepack (which tests
- * the bits for "does this era have opcode 15/251/200"), dump_stats, tests.
+ * FORMS for callers outside the library -- cachepack (which tests the bits
+ * for "does this era have opcode 15/251/200") and tests.
  * Nothing below branches on a bit: a flag word is looked up whole in
  * k_obj_forms[].
  */
@@ -56,20 +56,6 @@ static const struct
 };
 
 #define OBJ_FORM_COUNT ((int)(sizeof(k_obj_forms) / sizeof(k_obj_forms[0])))
-
-/* A flag word -> its entry. Every word a caller holds came from
- * RSCache_Dat2ConfigObjFlags; any other is a contract violation. */
-static int
-obj_entry_for_flags(int flags)
-{
-    for( int i = 0; i < OBJ_FORM_COUNT; i++ )
-    {
-        if( k_obj_forms[i].flags == flags )
-            return i;
-    }
-    assert(!"not a flag word RSCache_Dat2ConfigObjFlags answers");
-    return 0;
-}
 
 /* A revision's slot -> its entry. */
 static int
@@ -202,13 +188,14 @@ RSCache_Dat2ConfigObjDecodeOp(
     struct RSCache_Dat2ConfigObj* object,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags)
+    const struct RSCache* cache)
 {
-    const struct RSCache_OpForm* form = k_obj_forms[obj_entry_for_flags((int)flags)].form;
-    struct RSCache_OpState state;
-
     assert(object);
     assert(buffer);
+    assert(cache);
+    const struct RSCache_OpForm* form = k_obj_forms[obj_entry_for_profile(cache)].form;
+    struct RSCache_OpState state;
+
     RSCache_OpStateInit(&state, form);
     return RSCache_OpStreamDecodeOp(form, object, opcode, buffer, &state);
 }

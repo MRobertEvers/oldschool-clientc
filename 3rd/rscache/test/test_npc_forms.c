@@ -1207,7 +1207,6 @@ npc_per_op_new(
 {
     memset(npc, 0, sizeof(*npc));
     RSCache_Dat2ConfigNpcInit(npc);
-    unsigned flags = (unsigned)RSCache_Dat2ConfigNpcFlags(profile);
     struct RSCache_Buffer buffer;
     RSCache_BufferInit(&buffer, (uint8_t*)data, (uint32_t)size);
     while( buffer.position < buffer.size )
@@ -1215,10 +1214,10 @@ npc_per_op_new(
         int opcode = g1(&buffer);
         if( opcode == 0 )
             break;
-        if( !RSCache_Dat2ConfigNpcDecodeOp(npc, opcode, &buffer, flags) )
+        if( !RSCache_Dat2ConfigNpcDecodeOp(npc, opcode, &buffer, profile) )
             break;
     }
-    RSCache_Dat2ConfigNpcFinish(npc, flags);
+    RSCache_Dat2ConfigNpcFinish(npc, profile);
 }
 
 /*
@@ -1679,7 +1678,7 @@ test_npc_hooks(void)
             a.footprint_size = b.footprint_size = rnd_edge(0, 0xFFFF);
         }
         Old_Dat2ConfigNpcFinish(&a, k_npc_forms[j].flags);
-        RSCache_Dat2ConfigNpcFinish(&b, k_npc_forms[j].flags);
+        RSCache_Dat2ConfigNpcFinish(&b, &g_rev[j]);
         RSCACHE_CHECK(npc_diff(&a, &b) == NULL);
     }
 }
@@ -1844,7 +1843,7 @@ jag_per_op_compare(
     while( more_b && bb.position < bb.size )
     {
         int op = g1(&bb);
-        more_b = op != 0 && RSCache_Dat1ConfigNpcDecodeOp(&b, op, &bb, 0);
+        more_b = op != 0 && RSCache_Dat1ConfigNpcDecodeOp(&b, op, &bb);
     }
     g_jag_decodes++;
     const char* diff = jag_diff(&a, &b);

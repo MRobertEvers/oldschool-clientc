@@ -75,6 +75,7 @@
 #define RSCACHE_CODEC_FLO_RS2 2
 #define RSCACHE_CODEC_SPOTANIM_OSRS 1
 #define RSCACHE_CODEC_SPOTANIM_RS2_727 2
+#define RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS 1
 
 // clang-format off
 #include "oracle_enter.h"
@@ -402,7 +403,6 @@ test_slots(void)
         RSCACHE_CHECK(misc->underlay == (old_rs2 ? &underlay_rs2_v1 : &underlay_osrs_v1));
         RSCACHE_CHECK(misc->overlay == (old_rs2 ? &overlay_rs2_v1 : &overlay_osrs_v1));
         RSCACHE_CHECK(misc->overlay_encode == (old_rs2 ? NULL : &overlay_osrs_v1));
-        RSCACHE_CHECK_EQ(RSCache_Dat2ConfigHitsplatFlags(&profile), old_hitsplat);
         RSCACHE_CHECK_EQ(RSCache_Dat2ConfigOverlayHasEncoder(&profile), !old_rs2);
     }
     for( int i = 0; i < rscache_revs_count; i++ )
@@ -538,7 +538,8 @@ idk_input(
         if( code == 0 )
             break;
         bool ko = Old_Dat2ConfigIdkDecodeOp(&o, code, &bo, rnd() & 1);
-        bool kn = RSCache_Dat2ConfigIdkDecodeOp(&n, code, &bn, rnd() & 1);
+        (void)rnd(); /* the old flags draw; keeps the random stream as it was */
+        bool kn = RSCache_Dat2ConfigIdkDecodeOp(&n, code, &bn);
         if( ko != kn || bo.position != bn.position )
         {
             g_idk_mismatch++;
@@ -665,9 +666,15 @@ hitsplat_input(
         hitsplat_encode_compare(&h);
     }
 
-    /* The DecodeOp loop, under both flag words. */
+    /* The DecodeOp loop, under both flag words: the old side takes the word,
+     * the new side a profile whose table names that word's form (rs643:
+     * hitsplat_absent_v1, osrs239: hitsplat_osrs_v1). */
     for( unsigned flags = 0; flags <= RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS; flags++ )
     {
+        struct RSCache hit_profile;
+        bool named = profile_named(flags ? "osrs239" : "rs643", &hit_profile);
+        assert(named);
+        (void)named;
         memset(&o, 0, sizeof(o));
         memset(&n, 0, sizeof(n));
         Old_Dat2ConfigHitsplatInit(&o);
@@ -685,7 +692,7 @@ hitsplat_input(
             if( code == 0 )
                 break;
             bool ko = Old_Dat2ConfigHitsplatDecodeOp(&o, code, &bo, flags);
-            bool kn = RSCache_Dat2ConfigHitsplatDecodeOp(&n, code, &bn, flags);
+            bool kn = RSCache_Dat2ConfigHitsplatDecodeOp(&n, code, &bn, &hit_profile);
             if( ko != kn || bo.position != bn.position )
             {
                 g_hit_mismatch++;

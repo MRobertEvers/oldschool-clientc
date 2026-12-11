@@ -8,52 +8,12 @@
 #include <assert.h>
 #include <string.h>
 
-/*
- * The flag word RSCache_Dat2ConfigHitsplatFlags answers, and the per-opcode
- * entry point takes, for each form: the one way the opcode-codec registry
- * (src/opcode_codec.c `flags_for`) still names a layout.
- */
-static const struct
-{
-    int flags;
-    const struct RSCache_OpForm* form;
-} k_hitsplat_forms[] = {
-    { RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS, &hitsplat_osrs_v1 },
-    { 0, &hitsplat_absent_v1 },
-};
-#define HITSPLAT_FORM_COUNT ((int)(sizeof(k_hitsplat_forms) / sizeof(k_hitsplat_forms[0])))
-
-static const struct RSCache_OpForm*
-hitsplat_form_for_flags(unsigned flags)
-{
-    for( int i = 0; i < HITSPLAT_FORM_COUNT; i++ )
-    {
-        if( (unsigned)k_hitsplat_forms[i].flags == flags )
-            return k_hitsplat_forms[i].form;
-    }
-    assert(!"not a flag word RSCache_Dat2ConfigHitsplatFlags answers");
-    return &hitsplat_absent_v1;
-}
-
 static const struct RSCache_OpForm*
 hitsplat_form_for_profile(const struct RSCache* cache)
 {
     const struct RSCache_OpForm* form = RSCache_ProfileRev(cache)->misc.hitsplat;
     assert(form);
     return form;
-}
-
-int
-RSCache_Dat2ConfigHitsplatFlags(const struct RSCache* cache)
-{
-    const struct RSCache_OpForm* form = hitsplat_form_for_profile(cache);
-    for( int i = 0; i < HITSPLAT_FORM_COUNT; i++ )
-    {
-        if( k_hitsplat_forms[i].form == form )
-            return k_hitsplat_forms[i].flags;
-    }
-    assert(!"hitsplat slot names a form with no flag word");
-    return 0;
 }
 
 void
@@ -77,12 +37,13 @@ RSCache_Dat2ConfigHitsplatDecodeOp(
     struct RSCache_Dat2ConfigHitsplat* entry,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags)
+    const struct RSCache* cache)
 {
-    const struct RSCache_OpForm* form = hitsplat_form_for_flags(flags);
-    struct RSCache_OpState state;
     assert(entry);
     assert(buffer);
+    assert(cache);
+    const struct RSCache_OpForm* form = hitsplat_form_for_profile(cache);
+    struct RSCache_OpState state;
     RSCache_OpStateInit(&state, form);
     return RSCache_OpStreamDecodeOp(form, entry, opcode, buffer, &state);
 }

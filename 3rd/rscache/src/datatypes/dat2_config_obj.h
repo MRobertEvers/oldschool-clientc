@@ -361,16 +361,16 @@ RSCache_Dat2ConfigObjInit(struct RSCache_Dat2ConfigObj* object);
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
  *
  * The extension point a server-side obj record delegates through. See
- * `opcode_codec.h`. `flags` is not optional: it is RSCache_Dat2ConfigObjFlags'
- * answer and names the form (opcodes 160 and 200-202 exist only from rev
- * 237/239 and are refused below that).
+ * `opcode_codec.h`. The layout is the form `cache`'s revision table names
+ * (opcodes 160 and 200-202 exist only from rev 237/239 and are refused below
+ * that).
  */
 bool
 RSCache_Dat2ConfigObjDecodeOp(
     struct RSCache_Dat2ConfigObj* object,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
 /** Release what the record owns, leaving the struct to the caller. Split out of
  *  `Free` so a caller holding the record by value can release it without the

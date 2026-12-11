@@ -162,9 +162,9 @@ struct RSCache;
  * Group 32 is a hitsplat config **only in the OldSchool lineage**. Decoding it out
  * of a pre-EoC RS2 cache is meaningless — `cache.rs643` yields 2008 "records" and
  * `cache.rs727_preeoc` 2574, none of which parse under either reader. So the
- * opcode set is gated behind `RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS`; with no flags
- * every opcode comes back unclaimed and `_consumed` stays short, which is the
- * loud failure every caller already checks for.
+ * RS2 and dat1 revision tables name hitsplat_absent_v1: every opcode comes back
+ * unclaimed and `_consumed` stays short, which is the loud failure every
+ * caller already checks for.
  */
 /**
  * The fields a hitsplat stream can state, for `RSCache_Dat2ConfigHitsplat.present`.
@@ -285,19 +285,6 @@ struct RSCache_Dat2ConfigHitsplat
     int _consumed;
 };
 
-/** The OldSchool opcode set. Without it every opcode comes back unclaimed. */
-#define RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS 1
-
-/**
- * The flag word of this profile's hitsplat form, for the `flags_for` hook of
- * `opcode_codec.h`: RSCACHE_CONFIG_HITSPLAT_DECODE_OSRS where the revision
- * table names hitsplat_osrs_v1 (every OldSchool table), 0 where it names
- * hitsplat_absent_v1 (RS2, whose group 32 is BAS, and dat1). A profile with no
- * revision table is refused (RSCache_ProfileRev).
- */
-int
-RSCache_Dat2ConfigHitsplatFlags(const struct RSCache* cache);
-
 /** Decode an OldSchool record (hitsplat_osrs_v1) from a cursor, so back-to-back
  *  records in one buffer can be walked. */
 void
@@ -321,15 +308,17 @@ RSCache_Dat2ConfigHitsplatInit(struct RSCache_Dat2ConfigHitsplat* entry);
  * Handle one opcode, advancing `buffer`. True when consumed, false when unknown.
  *
  * The extension point: a server-side record that embeds this one calls this first
- * and handles only what comes back false. See `opcode_codec.h`. `flags` is
- * the word RSCache_Dat2ConfigHitsplatFlags answered; 0 claims nothing.
+ * and handles only what comes back false. See `opcode_codec.h`. The layout is
+ * the form `cache`'s revision table names: hitsplat_osrs_v1 on every OldSchool
+ * table, hitsplat_absent_v1 (claims nothing) on RS2, whose group 32 is BAS,
+ * and dat1. A profile with no revision table asserts.
  */
 bool
 RSCache_Dat2ConfigHitsplatDecodeOp(
     struct RSCache_Dat2ConfigHitsplat* entry,
     int opcode,
     struct RSCache_Buffer* buffer,
-    unsigned flags);
+    const struct RSCache* cache);
 
 /** Decode one OldSchool record (hitsplat_osrs_v1) and record `_consumed`. Stops
  *  on an unknown opcode rather than guessing its width, leaving `_consumed`
