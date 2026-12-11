@@ -518,6 +518,18 @@ There is no file that is merged over another revision's records, and no
 switch that makes one layout pack "the tree's" client: what a client
 holds is what its pack files name.
 
+- **A full trio.** `pack_revconfig_torirs.ini`, `server_revconfig_torirs.ini`
+  and `client_revconfig_torirs.ini` (in `revconfig/torirs/`, a file of its
+  own that the live manifest names). The wire and the cache profile stay
+  osrs243's; nothing chains to the osrs243 files.
+- **Custom is a place.** Everything of ours a client sees is under a
+  `torirs/` folder of its kind: `<kind>/torirs/<name>` for an asset,
+  `configs/torirs/*.<type>` for a record only we have or one we replace.
+  Nothing unpacked from a cache is ever under a `torirs/` folder, and
+  nothing of ours on the client side is outside one. A check proves the
+  other half when the cache is present: every cache-made file a pack
+  names equals what `cachepack unpack` of the revision that introduced it
+  writes.
 - **Assets.** The pool's plain file (`interfaces/gauntlet_recipes.if`) is
   what the revision that introduced it shipped. A world's changed version
   sits in that world's subfolder (`interfaces/torirs/gauntlet_recipes.if`)
@@ -1327,7 +1339,8 @@ re-reads the new directory.
      source caches agrees. What the unpack states beside a revision's
      pack files: `<stem>.groups` (the reference table and each group's
      container), `8_sprites.encoding`, `12_clientscripts.long.vars`,
-     `5_maps.xteas.json`, and `configs/all.<type>.order` for opcode order.
+     `5_maps.xteas.json`, and `configs/<rev>/all.<type>.order` for opcode
+     order.
      The container writer is `3rd/rscache/src/container_exact.c` on the
      vendored zlib 1.3.1 and bzip2 1.0.8; it is tool code and is not in
      the library's unity build.
@@ -1335,13 +1348,27 @@ re-reads the new directory.
      groups 3, 4, 9 and 12) no longer carry a placeholder name for an
      entry the tree does not name, and group 12 keeps the separator in
      its names. Every other group of the 243 pair is unchanged.
-     *Still open:* the revconfig path of `cachepack exact` opens
-     `[sources] base`; `torirspack build` does not run the exact finish
-     on a labelled client output; the sprite palette is read from
-     `pack.meta` (sprite 871 differs between revisions); a pack line
-     names a shared file as `/name` here and as `file("...")` in the OS1
-     layout, and one of the two has to go; the statement files are not
-     yet committed under `pack/<rev>/`.
+     *The statements live with the revision.* One place: `pack/<rev>/`,
+     beside `pack_revconfig_<rev>.ini`, the revision's `.pack` files and
+     its `.hashes`; an unpacked tree writes them there too (`<rev>` is
+     meta.ini's `rev_name`), and the config record orders go to
+     `configs/<rev>/all.<type>.order`. The sprite palette is one of those
+     statements: `8_sprites.encoding` states it per revision (sprite 871
+     is stored with another palette in osrs1 than in osrs243), `pack.meta`
+     no longer carries one, and it is not read for one while the revision
+     states any sprite.
+     *Exact needs no base.* `pack --revconfig --exact` and `cachepack
+     exact --revconfig` read neither `[sources] base` nor `--base`: the
+     build starts from an empty cache and every group and table is stated
+     from `pack/<rev>/`. Both caches pass with the base path pointing at a
+     directory that does not exist.
+     *One spelling for a shared file.* A pack line names the group, and
+     `file("<path>")` at its end says where its files are under the kind's
+     folder (`232=npc_232_head file("osrs1/npc/npc_232_head")`); a line
+     without it keeps the name as the place. cachepack and the revconfig
+     loader both read it, and unpack keeps it; the `/name` form is gone.
+     *Still open:* `torirspack build` does not run the exact finish on a
+     labelled client output.
    **5b. The labelled revision's client half is its cache.** The osrs243
    tree's own edits to Jagex records, its server params and the records
    and assets only it has leave the client half: `configs/all.<type>`

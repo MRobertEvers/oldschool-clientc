@@ -158,6 +158,9 @@ cp_rev_open(
 {
     const struct RSCache_PackRevValue* content = rv_value(config, "sources", "content");
     const struct RSCache_PackRevValue* base = rv_value(config, "sources", "base");
+    /* One rule for the base cache: the revconfig never names one. A pack is
+     * given it (`--base`, `torirspack build --base`); an exact pack reads none
+     * (ctx->rev_empty_base, set by --exact). */
     const struct RSCache_PackRevValue* rev = rv_value(config, "sources", "rev");
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
     const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
@@ -182,8 +185,15 @@ cp_rev_open(
         return rv_fail(err, config->path, 0, "[sources] content is not stated");
     if( !configs )
         return rv_fail(err, config->path, 0, "[sources] configs is not stated");
-    if( !base_override && !base )
-        return rv_fail(err, config->path, 0, "[sources] base is not stated (or pass --base)");
+    if( base )
+        return rv_fail(err, base->revconfig, base->line,
+                       "[sources] base: a revconfig names no base cache (pass --base to a "
+                       "pack; --exact reads none)");
+    /* An exact build (ctx->rev_empty_base) reads no base: every group and
+     * table is re-stated from the revision's statements afterwards. */
+    assert(!(ctx->rev_empty_base[0] && base_override));
+    if( !ctx->rev_empty_base[0] && !base_override )
+        return rv_fail(err, config->path, 0, "no base cache: pass --base (or --exact)");
     rev_name = rev_override ? rev_override : (rev ? rev->value : NULL);
     if( !rev_name || !rev_name[0] )
         return rv_fail(err, config->path, 0, "[sources] rev is not stated (or pass --rev)");
@@ -227,10 +237,10 @@ cp_rev_open(
                            "key, the default) or `optional`");
         ctx->server_keys_optional = strcmp(server_keys->value, "optional") == 0;
     }
-    if( base_override )
-        snprintf(g_rv.base, sizeof(g_rv.base), "%s", base_override);
+    if( ctx->rev_empty_base[0] )
+        snprintf(g_rv.base, sizeof(g_rv.base), "%s", ctx->rev_empty_base);
     else
-        rv_path(base, base->value, g_rv.base, sizeof(g_rv.base));
+        snprintf(g_rv.base, sizeof(g_rv.base), "%s", base_override);
 
     g_rv.root_count = rv_words(configs->value, &g_rv.roots[0][0], sizeof(g_rv.roots[0]),
                                RV_MAX_ROOTS);
@@ -251,7 +261,12 @@ cp_rev_open(
         return rv_fail(err, rev ? rev->revconfig : config->path, rev ? rev->line : 0,
                        "%s is not a cachepack profile", rev_name);
     snprintf(ctx->rev_name, sizeof(ctx->rev_name), "%s", rev_name);
-    if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
+    if( ctx->rev_empty_base[0] )
+    {
+        if( !tool_dat2_create(g_rv.base) )
+            return rv_fail(err, g_rv.base, 0, "cannot create the empty stand-in cache");
+    }
+    else if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
         return rv_fail(err, g_rv.base, 0, "is not the cache %s/meta.ini was unpacked from",
                        ctx->srcdir);
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
@@ -535,7 +550,8 @@ rv_raw_group(
     int* ids;
     int count = 0;
 
-    snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir, group->name);
+    snprintf(stem, sizeof(stem), "%s/%s/%s", b->ctx->srcdir, dir,
+             group->file ? group->file : group->name);
     snprintf(path, sizeof(path), "%s.bin", stem);
     if( !rv_read_file(path, &g->whole, &g->whole_size) )
         return rv_fail(&b->pending, group->pack, group->line, "%s: no %s/%s.bin to carry",
@@ -714,6 +730,21 @@ rv_config_type(
     }
     if( have_base )
         cp_group_free(&base);
+    /* On the empty stand-in the records also go into it (committed after
+     * every type, rv_prepare_configs): the scripts compile later against what
+     * the cache holds -- param types, dbtable columns -- and a base would have
+     * held them. */
+    if( ctx->rev_empty_base[0] )
+    {
+        for( int i = 0; i < g->file_count; i++ )
+        {
+            bool put = RSCache_Dat2EditPutFile(edit, b->table_id, (int)group->id,
+                                               (int)g->file_ids[i], g->file_data[i],
+                                               g->file_sizes[i]);
+            assert(put);
+            (void)put;
+        }
+    }
 
     /* The layout's records for this output against what was written. */
     {
@@ -790,6 +821,9 @@ rv_prepare_configs(struct rv_build* b)
         if( (group->outputs & b->bit) && group->type )
             ok = rv_config_type(b, group, edit, &any_put);
     }
+    if( ok && b->ctx->rev_empty_base[0] && !RSCache_Dat2EditCommit(edit, g_rv.base) )
+        ok = rv_fail(&b->pending, g_rv.base, 0, "the config records did not write into the "
+                                                "empty stand-in cache");
     RSCache_Dat2EditFree(edit);
     if( any_put )
         b->passes++;
@@ -1030,14 +1064,17 @@ rv_prepare_assets(struct rv_build* b)
 
         if( !(group->outputs & b->bit) )
             continue;
-        got = cp_asset_payload(ctx, (enum CP_AssetId)asset, (int)group->id, group->name, &payload,
+        /* The group's files: its line's file("...") path, or its name. */
+        const char* file = group->file ? group->file : group->name;
+
+        got = cp_asset_payload(ctx, (enum CP_AssetId)asset, (int)group->id, file, &payload,
                                &payload_size, &ids, &id_count);
         if( got != CP_ASSET_PAYLOAD_OK || !payload )
         {
             free(payload);
             free(ids);
             ok = rv_fail(&b->pending, group->pack, group->line, "%s/%s: %s", cp_asset(asset)->dir,
-                         group->name,
+                         file,
                          got == CP_ASSET_PAYLOAD_DECLINED ? "the codec declined it"
                                                           : "no file in the tree");
             break;
@@ -1091,7 +1128,11 @@ rv_index_format(
     b->table_id = (int)index->id;
     b->groups = calloc((size_t)index->group_count + 1, sizeof(*b->groups));
     assert(b->groups);
-    b->table = RSCache_Dat2DiskReferenceTable(ctx->cache.disk, b->table_id);
+    /* No base: the table starts empty, and the statements restate it. */
+    if( ctx->rev_empty_base[0] )
+        b->table = cp_reference_ensure(ctx, b->table_id);
+    else
+        b->table = RSCache_Dat2DiskReferenceTable(ctx->cache.disk, b->table_id);
     b->groups_whole = 0;
     b->groups_files = 0;
 

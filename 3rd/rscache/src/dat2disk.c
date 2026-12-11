@@ -1140,6 +1140,13 @@ dat2disk_ensure_reference_table_loaded(
     if( disk->lazy_tables &&
         (disk->tables_present & ((uint64_t)1 << table_id)) == 0 )
         return NULL;
+    /* An eager disk's NULL entry is either a table the cache does not ship or
+     * one created since the open (commit_table). The cache answers which, as
+     * at the open: no idxN is an ordinary absence and is not reported (the
+     * revision a cache was packed for does not list RS2's 23..34). Not
+     * remembered, so a table committed later still loads. */
+    if( !disk->lazy_tables && !dat2disk_table_present(disk, table_id) )
+        return NULL;
 
     struct RSCache_Dat2DiskArchive* table_archive =
         RSCache_Dat2DiskArchiveNewReferenceTableLoad(disk, table_id);

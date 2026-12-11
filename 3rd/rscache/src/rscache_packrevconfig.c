@@ -617,7 +617,10 @@ pr_index_free(struct RSCache_PackRevIndex* index)
     }
     RSCACHE_FREE(index->packs);
     for( int i = 0; i < index->group_count; i++ )
+    {
         RSCACHE_FREE(index->groups[i].name);
+        RSCACHE_FREE(index->groups[i].file);
+    }
     RSCACHE_FREE(index->groups);
     RSCACHE_FREE(index->by_name);
     RSCACHE_FREE(index->by_id);
@@ -1350,25 +1353,66 @@ pr_pack_line(
     int pinned = 0;
     struct RSCache_PackRevGroup* group;
     char* name_copy;
+    char* file = NULL;
     int slot;
 
     while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
         left_length--;
+    /* `file("<path>")`, last on a group line: where the group's files are under
+     * its kind's folder, when that is not its name. */
+    if( !at_sign && left_length > 2 && line[left_length - 1] == ')' &&
+        line[left_length - 2] == '"' )
+    {
+        size_t open = left_length - 2;
+        size_t path_end = open;
+
+        while( open > 0 && line[open - 1] != '"' )
+            open--;
+        if( open >= 6 && memcmp(line + open - 6, "file(\"", 6) == 0 )
+        {
+            size_t field = open - 6;
+            size_t path_length = path_end - open;
+            const char* path = line + open;
+
+            if( field == 0 || !isspace((unsigned char)line[field - 1]) || path_length == 0 ||
+                path[0] == '/' || memchr(path, '\\', path_length) )
+                return pr_fail(ctx->err, pack, line_no,
+                               "file(\"...\") wants a relative path after the name, got '%.*s'",
+                               (int)line_length, line);
+            for( size_t i = 0; i + 1 < path_length; i++ )
+            {
+                if( (i == 0 || path[i - 1] == '/') && path[i] == '.' && path[i + 1] == '.' &&
+                    (i + 2 == path_length || path[i + 2] == '/') )
+                    return pr_fail(ctx->err, pack, line_no, "file(\"%.*s\"): no `..` in a path",
+                                   (int)path_length, path);
+            }
+            file = pr_strndup(path, path_length);
+            left_length = field;
+            while( left_length > 0 && isspace((unsigned char)line[left_length - 1]) )
+                left_length--;
+        }
+    }
     name_length = left_length;
     if( pr_split(line, left_length, &key, &key_length, &value, &value_length) )
     {
         if( !pr_parse_u32(key, key_length, &id) )
+        {
+            RSCACHE_FREE(file);
             return pr_fail(ctx->err, pack, line_no,
                            "want `<group> = <name>` or `<name>`, got '%.*s'", (int)line_length,
                            line);
+        }
         pinned = 1;
         name = value;
         name_length = value_length;
     }
     if( !pr_name_ok(name, name_length) )
+    {
+        RSCACHE_FREE(file);
         return pr_fail(ctx->err, pack, line_no,
                        "'%.*s' is not a group name (no spaces, `=` or `@`)", (int)name_length,
                        name);
+    }
 
     name_copy = pr_strndup(name, name_length);
     slot = pr_map_get(groups, name_copy);
@@ -1376,6 +1420,19 @@ pr_pack_line(
     {
         group = &index->groups[slot];
         RSCACHE_FREE(name_copy);
+        if( (group->file == NULL) != (file == NULL) ||
+            (file && strcmp(group->file, file) != 0) )
+        {
+            int failed = pr_fail(ctx->err, pack, line_no,
+                                 "%s names its files as %s here but as %s in %s line %d",
+                                 group->name, file ? file : "its name",
+                                 group->file ? group->file : "its name", group->pack,
+                                 group->line);
+            RSCACHE_FREE(file);
+            return failed;
+        }
+        RSCACHE_FREE(file);
+        file = NULL;
         if( (group->type != NULL) != (at_sign != NULL) )
             return pr_fail(ctx->err, pack, line_no, "%s has %s here but %s in %s line %d",
                            group->name, at_sign ? "tables" : "no tables",
@@ -1411,6 +1468,8 @@ pr_pack_line(
         slot = index->group_count++;
         group = &index->groups[slot];
         group->name = name_copy;
+        group->file = file;
+        file = NULL;
         group->id = id;
         group->pinned = (uint8_t)pinned;
         group->id_class = -1;

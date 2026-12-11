@@ -8,7 +8,8 @@
  * them in the order its source text had them, which differs from record to
  * record, and some records state a field twice (the decoder keeps one; the other
  * is still in the bytes). Neither is a value the record's text can carry, so
- * unpack writes them beside it, in `configs/all.<type>.order`:
+ * unpack writes them with the revision's records, in
+ * `configs/<rev>/all.<type>.order` (cp_order_path):
  *
  *     <id>=<token> <token> ...
  *
@@ -71,7 +72,7 @@ cp_order_unpack_record(
 
 /**
  * Pack: rearrange `buffer` (the `size` bytes pack wrote for record `id`) in the
- * order `configs/all.<type>.order` gives it. Returns the new size (unchanged
+ * order `configs/<rev>/all.<type>.order` gives it. Returns the new size (unchanged
  * when the file names no order for `id`).
  */
 uint32_t
@@ -86,5 +87,14 @@ cp_order_apply(
 /** Release what cp_order_apply loaded. */
 void
 cp_order_release(void);
+
+/** `<src>/configs/<rev>/all.<type>.order`: one revision's stored orders, with
+ *  that revision's records. */
+void
+cp_order_path(
+    const struct CP_Ctx* ctx,
+    const char* type,
+    char* out,
+    size_t cap);
 
 #endif
