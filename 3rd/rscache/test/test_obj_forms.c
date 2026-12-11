@@ -31,6 +31,10 @@
  *   4. cache254 (argv[1], default <root>/cache254.lostcity): every obj.dat
  *      entry decodes identically through old and new and re-encodes to the
  *      same bytes.
+ *   4b. Real OSRS caches (<root>/cache.osrs230, 239, 243; skipped, loudly,
+ *      when absent): every obj decodes identically old vs new and whole,
+ *      re-encodes losslessly, and stays byte-exact wherever the old encoder
+ *      was.
  *   5. Slots: every revision table's obj slots are the forms the old
  *      derivation (RSCache_Dat2ConfigObjFlags, incl. profile pins) selects for
  *      that revision's profile (fed the obj pins its profile function used to
@@ -55,6 +59,7 @@
 #include "rscache_test.h"
 
 #include "dat1disk.h"
+#include "dat2disk.h"
 #include "datatypes/dat1_config_obj.h"
 #include "datatypes/dat2_config_obj.h"
 #include "datatypes/dat2_entity_ops.h"
@@ -2040,6 +2045,145 @@ test_slots(void)
     }
 }
 
+/* ---- real OSRS caches ------------------------------------------------------- */
+
+static bool
+obj_kept_same(
+    const struct RSCache_Dat2ConfigObj* a,
+    const struct RSCache_Dat2ConfigObj* b)
+{
+    if( a->raw_ops.count != b->raw_ops.count )
+        return false;
+    for( int i = 0; i < a->raw_ops.count; i++ )
+    {
+        const struct RSCache_Dat2ConfigObjRawOp* x = &a->raw_ops.ops[i];
+        const struct RSCache_Dat2ConfigObjRawOp* y = NULL;
+        for( int k = 0; k < b->raw_ops.count; k++ )
+        {
+            if( b->raw_ops.ops[k].code == x->code )
+                y = &b->raw_ops.ops[k];
+        }
+        if( !y || y->size != x->size || (x->size > 0 && memcmp(x->bytes, y->bytes, (size_t)x->size)) )
+            return false;
+    }
+    return true;
+}
+
+/*
+ * Every obj record of a real OSRS cache (<root>/cache.osrs<rev>, symlinked
+ * into a worktree; skipped loudly when absent): old and new decode the same
+ * record, consume the whole record, the new decode -> encode -> decode is
+ * lossless, and the new encoder is byte-exact wherever the old one was.
+ */
+static void
+test_real_cache(
+    const char* dir,
+    int revision,
+    const char* profile_name)
+{
+    char title[160];
+    snprintf(title, sizeof(title), "real cache %s: every obj, old vs new and round trip", dir);
+    RSCACHE_TEST_GROUP(title);
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewFromDirectory(dir);
+    if( !disk )
+    {
+        printf("   SKIPPED: no cache at %s\n", dir);
+        return;
+    }
+    struct RSCache profile;
+    bool ok = RSCache_ProfileByName(profile_name, &profile);
+    RSCACHE_CHECK(ok);
+    RSCache_Dat2DiskSetProfile(disk, &profile);
+    struct RSCache hand = RSCache_ProfileZero();
+    hand.game = RSCACHE_GAME_OLDSCHOOL;
+    hand.epoch = RSCACHE_EPOCH_DAT2;
+    hand.revision = revision;
+
+    struct RSCache_RecordAddress addr = RSCache_RecordAddressFor(&profile, RSCACHE_TYPE_OBJ);
+    int table = RSCache_Dat2DiskTableId(disk, addr.table);
+    RSCACHE_CHECK(table != RSCACHE_DAT2_DISK_TABLE_ABSENT);
+    struct RSCache_Dat2DiskArchive* archive = RSCache_Dat2DiskArchiveNewLoad(disk, table, addr.group);
+    RSCACHE_CHECK(archive != NULL);
+    if( !archive )
+    {
+        RSCache_Dat2DiskFree(disk);
+        return;
+    }
+    RSCACHE_CHECK(RSCache_Dat2DiskArchiveInitMetadata(disk, archive));
+    struct RSCache_FileList* files =
+        RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
+    RSCACHE_CHECK(files != NULL);
+
+    int records = 0, same_decode = 0, whole = 0, lossless = 0, refused = 0, same_length = 0;
+    int old_exact = 0, new_exact = 0, lost_exact = 0, with_raw = 0;
+    for( int f = 0; files && f < files->file_count; f++ )
+    {
+        int size = files->file_sizes[f];
+        if( size <= 0 )
+            continue;
+        records++;
+        char* data = malloc((size_t)size);
+        assert(data);
+        memcpy(data, files->files[f], (size_t)size);
+        struct RSCache_Dat2ConfigObj* a = Old_Dat2ConfigObjNewDecodeProfile(&hand, data, size);
+        struct RSCache_Dat2ConfigObj* b = RSCache_Dat2ConfigObjNewDecodeProfile(&profile, data, size);
+        const char* diff = obj_diff(a, b);
+        same_decode += diff == NULL;
+        if( diff && records - same_decode <= 3 )
+            printf("   obj %d decodes differently: %s\n", f, diff);
+        whole += b->_consumed == size;
+        with_raw += b->raw_ops.count > 0;
+
+        uint32_t abound = Old_Dat2ConfigObjEncodeBound(a);
+        uint8_t* ea = malloc(abound);
+        assert(ea);
+        uint32_t na = Old_Dat2ConfigObjEncodeProfile(&hand, a, ea, abound);
+        uint32_t bbound = RSCache_Dat2ConfigObjEncodeBound(b);
+        uint8_t* eb = malloc(bbound);
+        assert(eb);
+        uint32_t nb = RSCache_Dat2ConfigObjEncodeProfile(&profile, b, eb, bbound);
+        refused += nb == 0;
+        bool a_exact = na == (uint32_t)size && memcmp(ea, data, na) == 0;
+        bool b_exact = nb == (uint32_t)size && memcmp(eb, data, nb) == 0;
+        old_exact += a_exact;
+        new_exact += b_exact;
+        lost_exact += a_exact && !b_exact;
+        same_length += nb == (uint32_t)size;
+        if( nb > 0 )
+        {
+            struct RSCache_Dat2ConfigObj* c =
+                RSCache_Dat2ConfigObjNewDecodeProfile(&profile, (char*)eb, (int)nb);
+            bool c_whole = c->_consumed == (int)nb;
+            c->_consumed = b->_consumed;
+            const char* back = obj_diff(b, c);
+            if( c_whole && !back && obj_kept_same(b, c) )
+                lossless++;
+            else if( records - lossless - refused <= 3 )
+                printf("   obj %d does not round-trip: %s\n", f, back ? back : "kept ops / consumed");
+            RSCache_Dat2ConfigObjFree(c);
+        }
+        free(ea);
+        free(eb);
+        Old_Dat2ConfigObjFree(a);
+        RSCache_Dat2ConfigObjFree(b);
+        free(data);
+    }
+    printf("   %d objs: %d decode as before, %d consumed whole, %d keep raw ops; re-encode %d lossless, "
+           "%d refused, %d the original's length; byte-exact %d before, %d now (the encoder writes\n"
+           "   table order, the cache does not: those of its length differ only in opcode order;\n   a shorter one repeated an opcode, whose last value is kept and written once)\n",
+           records, same_decode, whole, with_raw, lossless, refused, same_length, old_exact, new_exact);
+    RSCACHE_CHECK(records > 1000);
+    RSCACHE_CHECK_EQ(same_decode, records);
+    RSCACHE_CHECK_EQ(whole, records);
+    RSCACHE_CHECK_EQ(refused, 0);
+    RSCACHE_CHECK_EQ(lossless, records);
+    RSCACHE_CHECK_EQ(lost_exact, 0);
+    RSCACHE_CHECK(new_exact >= old_exact);
+    RSCache_FileListFree(files);
+    RSCache_Dat2DiskArchiveFree(archive);
+    RSCache_Dat2DiskFree(disk);
+}
+
 int
 main(
     int argc,
@@ -2057,6 +2201,9 @@ main(
     test_dat2_quirks();
     test_dat1();
     test_cache254(cache254);
+    test_real_cache("../../cache.osrs230", 230, "osrs230");
+    test_real_cache("../../cache.osrs239", 239, "osrs239");
+    test_real_cache("../../cache.osrs243", 243, "osrs243");
 
     if( rscache_test_failures )
     {
