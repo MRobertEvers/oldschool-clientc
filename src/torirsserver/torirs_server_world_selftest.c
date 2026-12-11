@@ -29953,9 +29953,23 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(hut_door > 0 && selfstage > 0,
                        "pack should name farming_shed_poordoor and door_selfstage: %d/%d",
                        hut_door, selfstage);
-        SELFTEST_CHECK(hut_door > 0 && ToriRSServer_LocCategory(hut_door) == selfstage,
-                       "doors_selfstage.loc should file the hut door under door_selfstage, got %d",
-                       hut_door > 0 ? ToriRSServer_LocCategory(hut_door) : -1);
+        /* The cache files the hut door under its own category (167, every
+         * kind of door), which the server does not restate: its leaf kind is
+         * the server-only `door_kind` param (doors_selfstage.loc), which the
+         * partner search reads (~loc_door_kind). */
+        {
+            const int door_kind = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_PARAM, "door_kind");
+            const struct ToriRSServerParamRow* kind =
+                hut_door > 0 && door_kind >= 0 ? ToriRSServer_LocParam(hut_door, door_kind) : NULL;
+
+            SELFTEST_CHECK(hut_door > 0 && ToriRSServer_LocCategory(hut_door) != selfstage,
+                           "the hut door keeps the cache's category, not door_selfstage, got %d",
+                           hut_door > 0 ? ToriRSServer_LocCategory(hut_door) : -1);
+            SELFTEST_CHECK(kind && kind->ival == selfstage,
+                           "doors_selfstage.loc should state the hut door's door_kind door_selfstage "
+                           "(%d), got %d",
+                           selfstage, kind ? kind->ival : -1);
+        }
 
         selftest_park_player(srv, shut_x, shut_z - 1);
         if( hut_door > 0 )
@@ -30297,9 +30311,13 @@ ToriRSServer_WorldSelftest(void)
          * one of the five that left, and it left on purpose — this number moved
          * because the content got more correct, not less. Update it with the
          * content; do not chase it back up. Cache records only: a minted copy
-         * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin. */
-        SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 231,
-                       "and 231 cache loc records share it, got %d",
+         * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin.
+         * 231 -> 206 on 2026-12-11: the 25 the cache files under a category
+         * of its own (664, 733, 1758, 2221) keep it, bound by name or by that
+         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The
+         * server agrees with the cache"). */
+        SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 206,
+                       "and 206 cache loc records share it, got %d",
                        climb_up > 0 ? selftest_cache_loc_category_members(climb_up) : -1);
 
         slot = ladder > 0 ? ToriRSServer_SceneFindLoc(3229, 3224, 0, ladder) : -1;
@@ -30419,10 +30437,11 @@ ToriRSServer_WorldSelftest(void)
                 player->level = 1;
             }
 
-            /* And the same ladder's other half. `laddertop` is filed under
-             * `climb_down_ladder` even though the cache states category 553 on
-             * it — 553 is not a name in pack/category.pack, and the importer
-             * refuses only over categories somebody has named. */
+            /* And the same ladder's other half. `laddertop` keeps the cache's
+             * category 553, which the server does not restate (it mixes
+             * ladders and other climbs, so 553 is not bound as a whole):
+             * ladders.rs2 binds `laddertop` by name beside
+             * `[oploc1,_climb_down_ladder]`. */
             {
                 const int top = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "laddertop");
                 const int climb_down =
@@ -30432,9 +30451,13 @@ ToriRSServer_WorldSelftest(void)
                 int down_anim = -1;
 
                 SELFTEST_CHECK(top > 0 && climb_down > 0 &&
-                                   ToriRSServer_LocCategory(top) == climb_down,
-                               "laddertop reads climb_down_ladder (%d), got %d", climb_down,
-                               top > 0 ? ToriRSServer_LocCategory(top) : -1);
+                                   ToriRSServer_LocCategory(top) != climb_down,
+                               "laddertop keeps the cache's category, not climb_down_ladder (%d), "
+                               "got %d",
+                               climb_down, top > 0 ? ToriRSServer_LocCategory(top) : -1);
+                SELFTEST_CHECK(!srv->scripts_ok ||
+                                   SSVM_ProviderGetByName(srv->scripts, "[oploc1,laddertop]") != NULL,
+                               "[oploc1,laddertop] should be bound by name");
                 if( top > 0 && ToriRSServer_SceneFindLoc(3229, 3224, 1, top) >= 0 )
                 {
                     rsprot_buf_wrap(&tile_w, payload, sizeof(payload));
@@ -30775,9 +30798,13 @@ ToriRSServer_WorldSelftest(void)
          * Witchaven lever door, famcrest_doori2h1, which left doors.loc for the
          * quest's own [oploc1] (crest_witchaven.rs2; content d68478d1f, "Family
          * Crest from RSProx"). Cache records only: a minted copy (The
-         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin. */
-        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 297,
-                       "and doors.loc states door_closed 297 times for cache records, got %d",
+         * Thistlewick Howl's thistle_cellar_door) is its lane's to pin.
+         * 297 -> 204 on 2026-12-11: the 93 the cache files under a category
+         * of its own (167, 182, 206, 1760, ...) keep it, and are bound by name
+         * or by that category beside `_door_closed` (docs/PACK_REVCONFIG.md,
+         * "The server agrees with the cache"). */
+        SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 204,
+                       "and doors.loc states door_closed 204 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));
         {
             int gate_main_closed =
@@ -30810,12 +30837,14 @@ ToriRSServer_WorldSelftest(void)
              * `--suggest-pairs` added 5 more door_closed pairs and moved one of
              * them (kr_seers) here as well: 290 + 5 - 2 = 293, 68 + 1 = 69. A leaf that lost
              * its side is a door that opens half way, which is what this whole
-             * rung exists to keep from happening silently. */
-            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_left_closed) == 69,
-                           "doubledoors.loc states door_left_closed 69 times, got %d",
+             * rung exists to keep from happening silently. 69 -> 60 and 58 on
+             * 2026-12-11: the leaves the cache files under a category of its
+             * own keep it and state their side as the `door_kind` param. */
+            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_left_closed) == 60,
+                           "doubledoors.loc states door_left_closed 60 times, got %d",
                            ToriRSServer_LocCategoryMembers(door_left_closed));
-            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_right_closed) == 69,
-                           "doubledoors.loc states door_right_closed 69 times, got %d",
+            SELFTEST_CHECK(ToriRSServer_LocCategoryMembers(door_right_closed) == 58,
+                           "doubledoors.loc states door_right_closed 58 times, got %d",
                            ToriRSServer_LocCategoryMembers(door_right_closed));
         }
 
