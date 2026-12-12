@@ -1286,41 +1286,36 @@ selftest_reset_world(
  * masks nobody asked for. Resetting is cheaper than ordering the sections.
  */
 /*
- * Is an optional content lane in THIS build?
+ * Is a world's own content in the script pack this selftest loaded?
  *
- * A lane can be left out (`ported/<lane>/lane.ini`'s `default=off`, or simply
- * not named in `TORIRSSERVER_SCRIPT_LANES`), and when it is, its server scripts
- * are subtracted from the compile. Its CONFIGS are not: `walk_configs` walks
- * `server/scripts` whole and `load_ported_pack_symbols` layers every lane's
- * pack unconditionally, so the lane's npcs, varps and locs all still resolve.
- * That is why a stanza cannot ask "does this npc exist" to find out -- the
- * only thing that actually goes missing is the SCRIPT.
- *
- * Skipping is LOUD, for the reason `tools/check_selftest_registration.py`
- * exists: a stanza that silently does not run reads exactly like a passing
- * one. The line names the lane and the probe, so a build that meant to have
- * the lane and does not can be told apart from one that meant to leave it out.
+ * Some stanzas exercise scripts only one world compiles (the torirs_extras
+ * world's, pack/torirs_extras/scripts.sources). Against another world's pack
+ * the script is absent, so the stanza skips -- LOUDLY, for the reason
+ * `tools/check_selftest_registration.py` exists: a stanza that silently does
+ * not run reads exactly like a passing one. The line names the world and the
+ * probe, so a build that meant to have it and does not can be told apart from
+ * one that is another world's.
  */
 static int
-selftest_lane_present(
+selftest_world_present(
     struct ToriRSServer* srv,
-    const char* lane,
+    const char* world,
     const char* probe)
 {
     if( srv->scripts && SSVM_ProviderGetByName(srv->scripts, probe) )
         return 1;
     fprintf(stderr,
-            "  SKIP  content lane `%s` is not in this build (`%s` is not in the "
-            "pack) — build with TORIRSSERVER_SCRIPT_LANES=\"%s\" to run these\n",
-            lane, probe, lane);
+            "  SKIP  world `%s`'s scripts are not in this pack (`%s` is not in it) "
+            "— run against that world's script pack to run these\n",
+            world, probe);
     return 0;
 }
 
-/* The lane these stanzas belong to, and the one script each asks for. Named
- * once so a rename in the lane is one edit rather than six. */
-#define SELFTEST_LANE_RS2012 "rs2012_qbd_td"
-#define SELFTEST_LANE_RS2012_PROBE "[proc,rs2012_qbd_coord]"
-#define SELFTEST_LANE_RS2012_TD_PROBE "[proc,rs2012_td_init]"
+/* The world these stanzas belong to, and the one script each asks for. Named
+ * once so a rename is one edit rather than six. */
+#define SELFTEST_WORLD_EXTRAS "torirs_extras"
+#define SELFTEST_EXTRAS_QBD_PROBE "[proc,rs2012_qbd_coord]"
+#define SELFTEST_EXTRAS_TD_PROBE "[proc,rs2012_td_init]"
 
 /* A stanza that is done with a secondary player drops it here rather than by
  * clearing `active`: the slot's bank, containers, varp map and input queue are
@@ -16492,8 +16487,9 @@ ToriRSServer_WorldSelftest(void)
         static const uint8_t setmodel[] = {
             0x77, 0x88, 0x55, 0x66, 0x44, 0x33, 0x22, 0x11,
         };
+        /* obj 0x2b3c, for the reason setplayermodel_obj gives. */
         static const uint8_t setobject[] = {
-            0x33, 0x44, 0x11, 0x22, 0x55, 0xe6, 0x77, 0x88, 0x99, 0xaa,
+            0x33, 0x44, 0x11, 0x22, 0x2b, 0xbc, 0x77, 0x88, 0x99, 0xaa,
         };
         static const uint8_t setposition[] = {
             0xf8, 0x56, 0x33, 0x44, 0x11, 0x22, 0xb4, 0x12,
@@ -16517,19 +16513,22 @@ ToriRSServer_WorldSelftest(void)
             0x33, 0x44, 0x11, 0x22, 0x55,
         };
         static const uint8_t setplayermodel_obj[] = {
-            /* obj 0x00667788: an obj id below the server-only range
-             * (0x01000000), which the encoder refuses on the wire. */
-            0x33, 0x44, 0x11, 0x22, 0x66, 0x00, 0x88, 0x77,
+            /* obj 0x2b3c: a record every world's client cache holds (osrs1's
+             * objs end at 11685). An id the client cache does not hold is
+             * server-only, and the wire's guard counts it as a leak
+             * (ToriRSServer_WireClientId); so is every id in this stanza. */
+            0x33, 0x44, 0x11, 0x22, 0x00, 0x00, 0x3c, 0x2b,
         };
         static const uint8_t setplayermodel_self[] = {
             0x7f, 0x11, 0x22, 0x33, 0x44,
         };
-        static const uint8_t stoptransmit[] = { 0x12, 0xb4 };
+        /* inv 0x0123: a record every world's client cache holds. */
+        static const uint8_t stoptransmit[] = { 0x01, 0xa3 };
         static const uint8_t invpartial[] = {
             0xff, 0xff, 0xff, 0xff, /* normal IF3 combined-id sentinel */
-            0x12, 0x34,             /* inventory id */
+            0x01, 0x23,             /* inventory id */
             0x00, 0x00, 0x00,       /* slot 0 empty: no count follows */
-            0x01, 0x55, 0x67, 0x07, /* slot 1 obj 0x5566, count 7 */
+            0x01, 0x2b, 0x3d, 0x07, /* slot 1 obj 0x2b3c, count 7 */
         };
         static const uint8_t active_world[] = { 0x00, 0x00, 0x02 };
         static const struct
@@ -16590,7 +16589,7 @@ ToriRSServer_WorldSelftest(void)
             ToriRSServer_SendIfSetcolour(player, 0x11223344, 0x5566);
             ToriRSServer_SendIfSethide(player, 0x11223344, 1);
             ToriRSServer_SendIfSetmodel(player, 0x11223344, 0x55667788);
-            ToriRSServer_SendIfSetobject(player, 0x11223344, 0x5566, 0x778899aa);
+            ToriRSServer_SendIfSetobject(player, 0x11223344, 0x2b3c, 0x778899aa);
             ToriRSServer_SendIfSetposition(player, 0x11223344, 0x1234, 0x5678);
             ToriRSServer_SendIfSetscroll(player, 0x11223344, 0x5566);
             ToriRSServer_SendIfSetrotatespeed(player, 0x11223344, 0x5566, 0x7788);
@@ -16601,16 +16600,16 @@ ToriRSServer_WorldSelftest(void)
                 player, 0x11223344, 0x55, 0x66);
             ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
             ToriRSServer_SendIfSetplayermodelObj(
-                player, 0x11223344, 0x00667788);
+                player, 0x11223344, 0x2b3c);
             ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
-            ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x1234);
+            ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123);
             {
                 const struct ToriRSServerItem slots[] = {
                     { .obj_id = -1, .count = 0 },
-                    { .obj_id = 0x5566, .count = 7 },
+                    { .obj_id = 0x2b3c, .count = 7 },
                 };
 
-                ToriRSServer_SendInvPartial(player, -1, 0x1234, slots, 2, 0x3);
+                ToriRSServer_SendInvPartial(player, -1, 0x0123, slots, 2, 0x3);
             }
             ToriRSServer_SendSetActiveWorld(player);
             ToriRSServer_CaptureEnd(srv);
@@ -16669,7 +16668,7 @@ ToriRSServer_WorldSelftest(void)
                 ToriRSServer_CaptureBegin(srv, &capture);
                 ToriRSServer_SendIfMovesub(player, 0x11223344, 0x55667788);
                 ToriRSServer_SendIfSethide(player, 0x11223344, 1);
-                ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x1234);
+                ToriRSServer_SendInvStopTransmit(player, 0x11223344, 0x0123);
                 ToriRSServer_SendIfSetrotatespeed(
                     player, 0x11223344, 0x5566, 0x7788);
                 ToriRSServer_SendIfSetangle(
@@ -16679,7 +16678,7 @@ ToriRSServer_WorldSelftest(void)
                     player, 0x11223344, 0x55, 0x66);
                 ToriRSServer_SendIfSetplayermodelBodytype(player, 0x11223344, 0x55);
                 ToriRSServer_SendIfSetplayermodelObj(
-                    player, 0x11223344, 0x00667788);
+                    player, 0x11223344, 0x2b3c);
                 ToriRSServer_SendIfSetplayermodelSelf(player, 0x11223344, 1);
                 ToriRSServer_CaptureEnd(srv);
                 srv->wire = saved_wire;
@@ -17488,10 +17487,13 @@ ToriRSServer_WorldSelftest(void)
                 static struct ToriRSServerCapture projectile_capture;
                 const struct ToriRSServerWire* saved_wire = srv->wire;
                 const struct ToriRSServerWire* wire239 = ToriRSServer_WireByName("osrs239");
-                const int spotanim = 32760;
+                /* Ids every world's client cache holds (osrs1's spotanims end
+                 * at 1180): one past it is server-only, and the wire's guard
+                 * counts it as a leak (ToriRSServer_WireClientId). */
+                const int spotanim = 1160;
                 /* A second id, so the two assertions below cannot be satisfied
                  * by the same packet. */
-                const int map_spotanim = 32762;
+                const int map_spotanim = 1162;
                 uint16_t ops[] = {
                     SS_OP_PUSH_CONSTANT_INT, SS_OP_PUSH_CONSTANT_INT,
                     SS_OP_PUSH_CONSTANT_INT, SS_OP_PUSH_CONSTANT_INT,
@@ -17585,7 +17587,7 @@ ToriRSServer_WorldSelftest(void)
                 static struct ToriRSServerCapture npc_proj_capture;
                 const struct ToriRSServerWire* saved_wire = srv->wire;
                 const struct ToriRSServerWire* wire239 = ToriRSServer_WireByName("osrs239");
-                const int spotanim = 32761;
+                const int spotanim = 1161; /* a client id, as above */
                 struct ToriRSServerPlayerSlotMap saved_slots = player->npc_slots;
                 int target_slot =
                     ToriRSServer_WorldNpcSpawn(srv, 1, player->x + 1, player->z + 1, player->level);
@@ -31989,7 +31991,7 @@ ToriRSServer_WorldSelftest(void)
          * through advance_player proves a locked first or second tile cannot
          * be skipped by running. */
         fprintf(stderr, "ToriRSServer selftest: QBD per-step movement gate\n");
-        if( !selftest_lane_present(srv, SELFTEST_LANE_RS2012, SELFTEST_LANE_RS2012_PROBE) )
+        if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS, SELFTEST_EXTRAS_QBD_PROBE) )
         {
             /* Nothing to assert and nothing wrong: the lane is optional. */
         }
@@ -64103,8 +64105,8 @@ ToriRSServer_WorldSelftest(void)
         {
             fprintf(stderr, "  SKIP  no compiled script pack\n");
         }
-        else if( !selftest_lane_present(srv, SELFTEST_LANE_RS2012,
-                                        SELFTEST_LANE_RS2012_PROBE) )
+        else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS,
+                                        SELFTEST_EXTRAS_QBD_PROBE) )
         {
             /* Optional lane, left out of this build. */
         }
@@ -64235,7 +64237,7 @@ ToriRSServer_WorldSelftest(void)
         {
             fprintf(stderr, "  SKIP  no compiled script pack\n");
         }
-        else if( !selftest_lane_present(srv, SELFTEST_LANE_RS2012, SELFTEST_LANE_RS2012_PROBE) )
+        else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS, SELFTEST_EXTRAS_QBD_PROBE) )
         {
             /* Optional lane, left out of this build. */
         }
@@ -64344,8 +64346,8 @@ ToriRSServer_WorldSelftest(void)
                         ran = ToriRSServer_ScriptsRunDebugproc(srv, "rs2012qbdclaimtest");
                         ToriRSServer_CaptureEnd(srv);
 
-                        for( int i = ToriRSServer_CaptureFind(
-                                 &claim_capture, 90 /* MESSAGE_GAME */, 0);
+                        for( int i = ToriRSServer_CaptureFindNamed(
+                                 &claim_capture, PKT_NAME_MESSAGE_GAME, 0);
                              i >= 0;
                              i = ToriRSServer_CaptureFindNamed(&claim_capture, PKT_NAME_MESSAGE_GAME, i + 1) )
                         {
@@ -65008,12 +65010,51 @@ ToriRSServer_WorldSelftest(void)
                                 player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
                         selftest_tick(srv);
                     }
+                    /* Arrival prepares the coffer and opens nothing: the
+                     * player still searches it (content 23f4099a4e, "arriving
+                     * in the room is not a search"). */
+                    for( int i = 0; i < player->interfaces.mount_count; i++ )
+                        coffer_mounts +=
+                            player->interfaces.mounts[i].interface_id == qbd_coffer;
+                    for( int i = 0; i < TORIRSSERVER_QUEUE_MAX; i++ )
+                        arrival_queues += player->queue[i].active &&
+                                          player->queue[i].script_id == coffer_arrive->id;
+                    SELFTEST_CHECK(coffer_mounts == 0 && arrival_queues == 0,
+                                   "reward re-entry should prepare the coffer without "
+                                   "opening it, got mounts=%d queue=%d",
+                                   coffer_mounts, arrival_queues);
+                    {
+                        int coffer_lx = ToriRSServer_ContentConstantInt(
+                            "rs2012_qbd_reward_coffer_lx", -1);
+                        int coffer_lz = ToriRSServer_ContentConstantInt(
+                            "rs2012_qbd_reward_coffer_lz", -1);
+                        int inst_x = 0;
+                        int inst_z = 0;
+                        int slot;
+                        struct ToriRSServerSceneLoc* placed;
+
+                        ToriRSServer_MapInstanceBase(handle, &inst_x, &inst_z);
+                        slot = ToriRSServer_SceneFindLocExact(inst_x + coffer_lx,
+                                                              inst_z + coffer_lz,
+                                                              player->level,
+                                                              10 /* centrepiece_straight */);
+                        placed = ToriRSServer_SceneLoc(slot);
+                        SELFTEST_CHECK(placed && placed->active &&
+                                           ToriRSServer_ScriptsRunTriggerOnLoc(
+                                               srv, SS_TRIGGER_OPLOC1, placed->loc_id,
+                                               ToriRSServer_LocCategory(placed->loc_id),
+                                               slot) == TORIRSSERVER_TRIGGER_RAN,
+                                       "searching the prepared coffer should reach content, "
+                                       "slot=%d",
+                                       slot);
+                    }
+                    coffer_mounts = 0;
                     for( int i = 0; i < player->interfaces.mount_count; i++ )
                         coffer_mounts +=
                             player->interfaces.mounts[i].interface_id == qbd_coffer;
                     SELFTEST_CHECK(
                         coffer_mounts == 1,
-                        "reward re-entry should mount the Dragonkin coffer once, got %d",
+                        "searching the coffer should mount the Dragonkin coffer once, got %d",
                         coffer_mounts);
                     SELFTEST_CHECK(ToriRSServer_BankInvSize(qbd_reward_inv) == 10,
                                    "the composed cache should size QBD reward inv %d at 10, "
@@ -65027,9 +65068,6 @@ ToriRSServer_WorldSelftest(void)
                             contents_listeners +=
                                 reward_container->listeners[i].component == qbd_coffer_contents;
                     }
-                    for( int i = 0; i < TORIRSSERVER_QUEUE_MAX; i++ )
-                        arrival_queues += player->queue[i].active &&
-                                          player->queue[i].script_id == coffer_arrive->id;
                     for( int i = 0; i < player->interfaces.event_count; i++ )
                         close_armed +=
                             player->interfaces.events[i].component_uid == qbd_coffer_close &&
@@ -65037,14 +65075,14 @@ ToriRSServer_WorldSelftest(void)
                             player->interfaces.events[i].end == -1;
                     SELFTEST_CHECK(reward_container && reward_container->slots == 10 &&
                                        contents_listeners == 1,
-                                   "coffer arrival should finish inv_transmit onto contents; "
+                                   "the coffer search should finish inv_transmit onto contents; "
                                    "container=%p slots=%d listeners=%d",
                                    (void*)reward_container,
                                    reward_container ? reward_container->slots : -1,
                                    contents_listeners);
                     SELFTEST_CHECK(arrival_queues == 0 && close_armed == 1 &&
                                        player->active_script == NULL,
-                                   "coffer arrival should finish through its final event arm "
+                                   "the coffer search should finish through its final event arm "
                                    "without an SSVM abort; queue=%d close=%d active=%p",
                                    arrival_queues, close_armed,
                                    (void*)player->active_script);
@@ -65464,8 +65502,8 @@ ToriRSServer_WorldSelftest(void)
         {
             fprintf(stderr, "  SKIP  no compiled script pack\n");
         }
-        else if( !selftest_lane_present(srv, SELFTEST_LANE_RS2012,
-                                        SELFTEST_LANE_RS2012_TD_PROBE) )
+        else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS,
+                                        SELFTEST_EXTRAS_TD_PROBE) )
         {
             /* Optional lane, left out of this build. */
         }
@@ -65494,8 +65532,21 @@ ToriRSServer_WorldSelftest(void)
             int height = 0;
             int cave_baked;
             int fixture_ok;
+            /* Where leaving lands: the content's own constant, Lumbridge since
+             * 2026-10-07 (48b7a8e430: the cache-727 temple mouth, 2527,5827,2,
+             * is solid Hallowed Sepulchre floor in this cache). */
+            const char* safe = ToriRSServer_ContentConstant("rs2012_td_outside_safe");
+            int safe_level = -1, safe_mx = 0, safe_mz = 0, safe_lx = 0, safe_lz = 0;
+            int safe_parts = safe ? sscanf(safe, "%d_%d_%d_%d_%d", &safe_level, &safe_mx,
+                                           &safe_mz, &safe_lx, &safe_lz)
+                                  : 0;
+            int safe_x = safe_mx * 64 + safe_lx;
+            int safe_z = safe_mz * 64 + safe_lz;
 
             selftest_reset_world(srv, player, 402, 402);
+            SELFTEST_CHECK(safe_parts == 5,
+                           "^rs2012_td_outside_safe should be a coord, got '%s'",
+                           safe ? safe : "(none)");
             SELFTEST_CHECK(SSVM_ProviderGetByName(srv->scripts, "[logout,_]") != NULL,
                            "the tree should bind [logout,_] — without it this stanza "
                            "proves nothing");
@@ -65593,11 +65644,12 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(selftest_count_npcs_in_rect_types(
                                        srv, base_x, base_z, width, height, td_types, 3) == 0,
                                    "logout should leave no TD npcs in the reusable square");
-                    SELFTEST_CHECK(player->x == 2527 && player->z == 5827 &&
-                                       player->level == 2,
-                                   "TD logout should use its source-adjacent safe tile, got "
+                    SELFTEST_CHECK(player->x == safe_x && player->z == safe_z &&
+                                       player->level == safe_level,
+                                   "TD logout should use ^rs2012_td_outside_safe %d,%d,%d, got "
                                    "%d,%d,%d",
-                                   player->x, player->z, player->level);
+                                   safe_x, safe_z, safe_level, player->x, player->z,
+                                   player->level);
 
                     SELFTEST_CHECK(ToriRSServer_ScriptsRunDebugproc(srv, "rs2012tdbypass") ==
                                        TORIRSSERVER_TRIGGER_RAN,
@@ -65650,8 +65702,8 @@ ToriRSServer_WorldSelftest(void)
                     SELFTEST_CHECK(ToriRSServer_MapInstanceLiveCount() == 0 &&
                                        selftest_count_npcs_in_rect_types(
                                            srv, base_x, base_z, width, height, td_types, 3) == 0 &&
-                                       player->x == 2527 && player->z == 5827 &&
-                                       player->level == 2,
+                                       player->x == safe_x && player->z == safe_z &&
+                                       player->level == safe_level,
                                    "the cave exit should move outside and release all TD state");
 
                     /* Death holds the square for the visible corpse delay, but
@@ -65663,6 +65715,24 @@ ToriRSServer_WorldSelftest(void)
                     reused = ToriRSServer_MapInstanceFind(player->x, player->z);
                     SELFTEST_CHECK(reused == handle,
                                    "the death fixture should reuse the same instance slot");
+                    /* The entry's teleport leaves a rebuild barrier (and a
+                     * replacement rebuild behind it), and phase_players skips
+                     * a barred player wholesale: the death's first turn would
+                     * never run inside the tick this stanza measures. Let the
+                     * handshake finish first, the way a client's acks would. */
+                    for( int ack = 0; ack < 4 && (player->rebuild_scene_pending ||
+                                                  player->login_scene_pending);
+                         ack++ )
+                        selftest_tick(srv);
+                    SELFTEST_CHECK(!player->rebuild_scene_pending,
+                                   "the death fixture should clear its rebuild barrier");
+                    /* [login] clears the retrieval area (~retrieval_area_leave)
+                     * and this fixture never logs in, so the temp varp still
+                     * reads 0, ^retrieval_zul_gwenwynig: the death would go to
+                     * Zul-Gwenwynig's storage and drop no bones at all. */
+                    ToriRSServer_VarpPut(player,
+                                         ToriRSServer_WorldVarp("varp_torirs_retrieval_area"),
+                                         ToriRSServer_ContentConstantInt("retrieval_none", -1));
                     selftest_content_damage(srv, player->hitpoints);
                     selftest_tick(srv);
                     SELFTEST_CHECK(player->dying &&
@@ -65694,7 +65764,8 @@ ToriRSServer_WorldSelftest(void)
 
                             if( !obj->active || obj->obj_id != 526 /* bones */ )
                                 continue;
-                            safe_bones += obj->x == 2527 && obj->z == 5827 && obj->level == 2;
+                            safe_bones += obj->x == safe_x && obj->z == safe_z &&
+                                          obj->level == safe_level;
                             instance_bones += obj->x >= base_x && obj->x < base_x + width &&
                                               obj->z >= base_z && obj->z < base_z + height;
                         }
@@ -65784,12 +65855,11 @@ ToriRSServer_WorldSelftest(void)
                         /* The teleport's rebuild flag is raised by the zone
                          * phase of the first tick AFTER it, and phase_players
                          * skips a rebuild-pending player wholesale — the
-                         * armed wave queue would freeze. Acknowledge inside
-                         * the loop, the same handshake the TD death fixture
-                         * performs mid-flow. */
-                        if( player->rebuild_scene_pending )
-                            selftest_handle(
-                                player, PKTOUT_NAME_MAP_BUILD_COMPLETE, NULL, 0);
+                         * armed wave queue would freeze. selftest_tick queues
+                         * the acknowledgement ahead of its own tick. Never
+                         * selftest_handle here: that runs a whole uncounted
+                         * world tick, and every wave then lands one loop
+                         * iteration early (2/9/16). */
                         ToriRSServer_CaptureBegin(srv, &wall_capture);
                         selftest_tick(srv);
                         ToriRSServer_CaptureEnd(srv);
