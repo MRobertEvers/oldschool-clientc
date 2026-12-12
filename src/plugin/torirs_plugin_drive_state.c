@@ -185,7 +185,10 @@ DriveState_VarpContent(struct App* app, int varp_id, int* out_value)
          * exactly this, so a quest never sees it -- but a verb must not
          * dereference its way through the one frame that could. */
         return DRIVE_NOT_FOUND;
-    if( varp_id >= TORIRSSERVER_VARP_COUNT )
+    /* The slot map, not the old dense bound: a server-only varp's id sits past
+     * TORIRSSERVER_VARP_COUNT (varp_torirs_sg_sweet is 16778720) and read
+     * not_found for every quest test (d_var_content's rule). */
+    if( ToriRSServer_VarpSlot(varp_id) < 0 )
         return DRIVE_NOT_FOUND;
     *out_value = (int)ToriRSServer_VarpsGet(&player->varps, varp_id);
     return DRIVE_OK;
@@ -248,7 +251,7 @@ drive_state_varbit_content(
     result = DriveState_VarbitBaseVarp(app, varbit_id, &base);
     if( result != DRIVE_OK )
         return result;
-    if( base >= TORIRSSERVER_VARP_COUNT )
+    if( ToriRSServer_VarpSlot(base) < 0 )
         return DRIVE_NOT_FOUND;
     def = ToriRSServer_ContentVarp(base);
     *out_base_varp = base;
