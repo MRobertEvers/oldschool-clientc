@@ -499,6 +499,10 @@ ToriRSServer_ContentWorldTablesRefused(void)
     return g_world_tables_refused;
 }
 
+/* 1 once a world table has been read this boot (the boot line says so then,
+ * and only then: osrs1 is a revision folder with no tables of its own). */
+static int g_world_tables_read;
+
 static void
 content_boot_world(
     const char* dir,
@@ -506,11 +510,20 @@ content_boot_world(
 {
     const char* stem;
     const char* end;
+    char world[64];
     char marker[1200];
+    char pack_path[1200];
+    char pin_ref[160];
+    char own_ref[160];
+    char line[4096];
     struct stat st;
+    FILE* f;
+    int have_folder;
+    int named = 0;
 
     g_boot_world[0] = '\0';
     g_world_tables_refused = 0;
+    g_world_tables_read = 0;
     /* null-sentinel: a boot from the content tree alone has no world */
     if( !cache || !cache->stamp.name[0] )
         return;
@@ -518,82 +531,86 @@ content_boot_world(
     if( strncmp(stem, "pack_revconfig_", 15) == 0 )
         stem += 15;
     end = strstr(stem, ".ini");
-    snprintf(g_boot_world, sizeof(g_boot_world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
-    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, g_boot_world);
-    if( !g_boot_world[0] || stat(marker, &st) != 0 )
-    {
-        g_boot_world[0] = '\0';
+    snprintf(world, sizeof(world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
+    if( !world[0] )
         return;
-    }
-    /* Every table of the world's that its server pack was built from must be
-     * here: pack/<world>/2_configs.server.pack names them, as
-     * `../../configs/<world>/<ns>.names` (its pins) and as
-     * `tables/<world>.<ns>.server.names` (its own server-only names, from
-     * the same file). A missing one is refused, not booted world-less: the
-     * server would name none of that world's records (thistle_pelt was held
-     * from every save that way). A real branch: the package is -DNDEBUG. */
-    {
-        char pack_path[1200];
-        FILE* f;
-        char line[4096];
-        char pin_ref[160];
-        char own_ref[160];
-        int found_pack = 0;
+    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, world);
+    have_folder = stat(marker, &st) == 0;
 
-        snprintf(pack_path, sizeof(pack_path), "%s/pack/%s/2_configs.server.pack", dir, g_boot_world);
-        snprintf(pin_ref, sizeof(pin_ref), "configs/%s/", g_boot_world);
-        snprintf(own_ref, sizeof(own_ref), "tables/%s.", g_boot_world);
-        f = fopen(pack_path, "rb");
-        if( !f )
+    /* Which world the cache is, and which tables it needs, are the pack's to
+     * say, not the folder marker's: pack/<world>/2_configs.server.pack names
+     * them, as `../../configs/<world>/<ns>.names` (its pins) and as
+     * `tables/<world>.<ns>.server.names` (its own server-only names, from
+     * the same file). A pack that names none (osrs243, osrs1) boots without
+     * a world table. One that names some needs configs/<world> and every one
+     * of them, or the boot is refused, not run world-less: the server would
+     * name none of that world's records (thistle_pelt was held from every
+     * save that way). Real branches: the package is -DNDEBUG. */
+    snprintf(pack_path, sizeof(pack_path), "%s/pack/%s/2_configs.server.pack", dir, world);
+    f = fopen(pack_path, "rb");
+    if( !f )
+    {
+        if( have_folder )
         {
             CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's tables "
                           "cannot be checked\n",
                 cache->stamp.name, pack_path);
             g_world_tables_refused = 1;
-            return;
         }
-        found_pack = 1;
-        while( fgets(line, sizeof(line), f) )
-        {
-            for( char* at = line; at && *at; )
-            {
-                char ns[64];
-                char* pin = strstr(at, pin_ref);
-                char* own = strstr(at, own_ref);
-                char* hit = pin && (!own || pin < own) ? pin : own;
-                size_t n = 0;
-                char* from;
-
-                if( !hit )
-                    break;
-                from = hit + (hit == pin ? strlen(pin_ref) : strlen(own_ref));
-                while( from[n] && from[n] != '.' && from[n] != ' ' && from[n] != '\n' && n + 1 < sizeof(ns) )
-                {
-                    ns[n] = from[n];
-                    n++;
-                }
-                ns[n] = '\0';
-                at = from + n;
-                /* Only a name table is one: `configs/<world>/<ns>.names` or
-                 * `tables/<world>.<ns>.server.names`. A revision's folder
-                 * also holds its records (`configs/osrs1/all.npc.compack`),
-                 * which are not tables and name no `all.names`. */
-                if( n == 0 )
-                    continue;
-                if( strncmp(from + n, hit == pin ? ".names" : ".server.names",
-                            hit == pin ? 6 : 13) != 0 )
-                    continue;
-                snprintf(marker, sizeof(marker), "%s/configs/%s/%s.names", dir, g_boot_world, ns);
-                if( stat(marker, &st) != 0 && ++g_world_tables_refused )
-                    CONTENT_ERROR("the server cache was built from %s with the world's own %s names, and this "
-                                  "content has no configs/%s/%s.names: the world would name none of its %s "
-                                  "records\n",
-                        cache->stamp.name, ns, g_boot_world, ns, ns);
-            }
-        }
-        fclose(f);
-        (void)found_pack;
+        return;
     }
+    snprintf(pin_ref, sizeof(pin_ref), "configs/%s/", world);
+    snprintf(own_ref, sizeof(own_ref), "tables/%s.", world);
+    while( fgets(line, sizeof(line), f) )
+    {
+        for( char* at = line; at && *at; )
+        {
+            char ns[64];
+            char* pin = strstr(at, pin_ref);
+            char* own = strstr(at, own_ref);
+            char* hit = pin && (!own || pin < own) ? pin : own;
+            size_t n = 0;
+            char* from;
+
+            if( !hit )
+                break;
+            from = hit + (hit == pin ? strlen(pin_ref) : strlen(own_ref));
+            while( from[n] && from[n] != '.' && from[n] != ' ' && from[n] != '\n' && n + 1 < sizeof(ns) )
+            {
+                ns[n] = from[n];
+                n++;
+            }
+            ns[n] = '\0';
+            at = from + n;
+            /* Only a name table is one: `configs/<world>/<ns>.names` or
+             * `tables/<world>.<ns>.server.names`. A revision's folder
+             * also holds its records (`configs/osrs1/all.npc.compack`),
+             * which are not tables and name no `all.names`. */
+            if( n == 0 )
+                continue;
+            if( strncmp(from + n, hit == pin ? ".names" : ".server.names", hit == pin ? 6 : 13) != 0 )
+                continue;
+            if( named++ == 0 && !have_folder )
+            {
+                CONTENT_ERROR("the server cache was built from %s, whose %s names the world's own tables, and "
+                              "this content has no configs/%s (its .revision): the world would name none of its "
+                              "records\n",
+                    cache->stamp.name, pack_path, world);
+                g_world_tables_refused = 1;
+            }
+            if( !have_folder )
+                continue;
+            snprintf(marker, sizeof(marker), "%s/configs/%s/%s.names", dir, world, ns);
+            if( stat(marker, &st) != 0 && ++g_world_tables_refused )
+                CONTENT_ERROR("the server cache was built from %s with the world's own %s names, and this "
+                              "content has no configs/%s/%s.names: the world would name none of its %s "
+                              "records\n",
+                    cache->stamp.name, ns, world, ns, ns);
+        }
+    }
+    fclose(f);
+    if( have_folder )
+        snprintf(g_boot_world, sizeof(g_boot_world), "%s", world);
 }
 
 static int
@@ -623,6 +640,10 @@ pack_load_names(
         snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", content_root, g_boot_world, name);
         world = stat(world_table, &st) == 0;
     }
+    if( world && !g_world_tables_read++ )
+        fprintf(stderr, "torirsserver: the server cache is world %s's: its own names (configs/%s/*.names) "
+                        "are read with the tree's\n",
+            g_boot_world, g_boot_world);
     if( world )
         ok = RSCache_NameIdsLoadWorld(content_root, name, world_table, &ids, err, (int)sizeof(err));
     else
@@ -4268,10 +4289,6 @@ content_load_symbols(
      */
     ContentRegister_Load(&reg, dir);
     content_boot_world(dir, cache);
-    if( g_boot_world[0] )
-        fprintf(stderr, "torirsserver: the server cache is world %s's: its own names (configs/%s/*.names) "
-                        "are read with the tree's\n",
-            g_boot_world, g_boot_world);
     g_band_sections = cache != NULL;
     g_names_from_cache = cache != NULL;
     snprintf(g_names_rev, sizeof(g_names_rev), "%s", cache ? cache->lanes.names_rev : "");
