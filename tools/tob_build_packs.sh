@@ -1,9 +1,6 @@
 #!/bin/sh
-# Build every server pack: the pristine script pack `ToriRSServer --selftest`
-# reads, the lane script pack `run-live.sh` loads for
-# manifests/manifest_osrs239_torirs.ini, and the server pack. They are separate
-# compiles, not copies (`lanes: 0 of 3` vs `2 of 3`) — see memory
-# `two-script-packs-live-vs-selftest`.
+# Build every server pack: the script pack `ToriRSServer --selftest` reads, and
+# the server pack.
 #
 # One command, and it is incremental: a script edit recompiles that file and
 # what depends on it, a config edit repacks that record's type, and nothing to do

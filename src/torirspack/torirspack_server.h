@@ -22,8 +22,8 @@
  *                      the client codec of the type encodes from the merged
  *                      record (today's server pack, groups `type + 64`), its
  *                      own terminating opcode 0 included. A record with no
- *                      client-format body (a type with no encoder, a band on a
- *                      lane overlay, `[default]`) has NO client section: zero
+ *                      client-format body (a type with no encoder, a server-only
+ *                      band, `[default]`) has NO client section: zero
  *                      bytes. That is not the body `0` (one byte), which is a
  *                      record whose client fields are all defaults (3,369 of
  *                      osrs243's idks, 8,103 varps): the server holds a client
@@ -87,13 +87,9 @@
  *                those bytes is the register every band of the type was made
  *                with (the build checks each band against it), so a reader
  *                needs nothing beside the cache to read a server section.
- *   lanes        one file: which lanes the records were composed with
- *                (`[sources] lanes`) and, when the cache packs scripts, which
- *                lanes sscompile compiled them with (TorirsPack_LanesEncode,
- *                torirspack_format.h). The build refuses a layout whose
- *                `ported/<lane>/configs` roots, `[sources] lanes` and scripts
- *                disagree; the server refuses such a cache again at boot,
- *                and holds the mapspawns index's own lane list to it.
+ *   names        one file: whose names the records are under -- a
+ *                revision's own (`[sources] names = revision`: osrs1) or the
+ *                tree's (TorirsPack_NamesEncode, torirspack_format.h).
  *   inputs       file 0: every file the build read, with its size, mtime and
  *                hash (torirsserver/torirs_pack_inputs.h); file 1, when the
  *                cache packs scripts: sscompile's `pack.manifest`, byte for

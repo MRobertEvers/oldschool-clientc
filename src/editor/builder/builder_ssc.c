@@ -425,15 +425,10 @@ Builder_SscInit(
 
 /* ---- staging ------------------------------------------------------------- */
 
-#define STAGE_SKIP_MAX 32
-
 struct stage_walk
 {
     struct Builder_Ssc* ssc;
     char source_root[PATH_MAX];
-    /** Lane script directories, relative to server/scripts. */
-    char skip[STAGE_SKIP_MAX][256];
-    int skip_count;
 };
 
 static int
@@ -443,6 +438,12 @@ staged_extension(const char* name)
                                                 ".varbit", ".pack",     ".compack", ".names" };
     size_t length = strlen(name);
 
+    /* A world's own folder (server/scripts/<world>/) is marked by a
+     * `.revision` file, and sscompile's --src walk never enters a marked
+     * folder: the stage keeps the mark, or it compiles every world at once. */
+    if( strcmp(name, ".revision") == 0 )
+        return 1;
+
     for( size_t i = 0; i < sizeof(k_extensions) / sizeof(k_extensions[0]); i++ )
     {
         size_t extension = strlen(k_extensions[i]);
@@ -450,45 +451,6 @@ staged_extension(const char* name)
             return 1;
     }
     return 0;
-}
-
-static void
-read_lane_skips(struct stage_walk* walk)
-{
-    char ported[PATH_MAX];
-    DIR* dir;
-    struct dirent* entry;
-
-    snprintf(ported, sizeof(ported), "%s/ported", walk->ssc->content_root);
-    dir = opendir(ported);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char ini[PATH_MAX];
-        char line[512];
-        FILE* file;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(ini, sizeof(ini), "%s/%s/lane.ini", ported, entry->d_name);
-        file = fopen(ini, "r");
-        if( !file )
-            continue;
-        while( fgets(line, sizeof(line), file) )
-        {
-            static const char k_key[] = "scripts=server/scripts/";
-            size_t length = strlen(line);
-            while( length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r'
-                                  || line[length - 1] == ' ') )
-                line[--length] = '\0';
-            if( strncmp(line, k_key, sizeof(k_key) - 1) == 0 && walk->skip_count < STAGE_SKIP_MAX )
-                copy_path(walk->skip[walk->skip_count++], sizeof(walk->skip[0]),
-                          line + sizeof(k_key) - 1);
-        }
-        fclose(file);
-    }
-    closedir(dir);
 }
 
 static int
@@ -500,23 +462,6 @@ skipped_dir(
         return 1;
     /* server/scripts/build*: compiler outputs, gigabytes, never inputs. */
     return top && strncmp(name, "build", 5) == 0;
-}
-
-/** A lane's script directory: its sources are subtracted from a lane-less
- *  compile by their REAL path, which a stage copy does not have, so they are
- *  not staged at all. Its .constant files are, because the constant walk
- *  reads every one under --src whether the lane compiles or not. */
-static int
-lane_dir(
-    const struct stage_walk* walk,
-    const char* rel)
-{
-    for( int i = 0; i < walk->skip_count; i++ )
-    {
-        if( strcmp(rel, walk->skip[i]) == 0 )
-            return 1;
-    }
-    return 0;
 }
 
 static int
@@ -580,8 +525,7 @@ copy_file(
 static void
 stage_tree(
     struct stage_walk* walk,
-    const char* rel,
-    int in_lane)
+    const char* rel)
 {
     char source_dir[PATH_MAX];
     DIR* dir;
@@ -609,12 +553,10 @@ stage_tree(
         if( S_ISDIR(info.st_mode) )
         {
             if( !skipped_dir(entry->d_name, rel[0] == '\0') )
-                stage_tree(walk, child_rel, in_lane || lane_dir(walk, child_rel));
+                stage_tree(walk, child_rel);
             continue;
         }
         if( !S_ISREG(info.st_mode) || !staged_extension(entry->d_name) || is_put(ssc, child_rel) )
-            continue;
-        if( in_lane && strcmp(entry->d_name + strlen(entry->d_name) - 4, ".rs2") == 0 )
             continue;
         snprintf(target, sizeof(target), "%s/%s", ssc->stage, child_rel);
         if( stat(target, &staged) == 0 && staged.st_size == info.st_size
@@ -632,8 +574,7 @@ stage_tree(
 static void
 drop_stale(
     struct stage_walk* walk,
-    const char* rel,
-    int in_lane)
+    const char* rel)
 {
     char stage_dir[PATH_MAX];
     DIR* dir;
@@ -659,15 +600,13 @@ drop_stale(
             continue;
         if( S_ISDIR(info.st_mode) )
         {
-            drop_stale(walk, child_rel, in_lane || lane_dir(walk, child_rel));
+            drop_stale(walk, child_rel);
             continue;
         }
         snprintf(source, sizeof(source), "%s/%s", walk->source_root, child_rel);
         if( is_put(ssc, child_rel) )
             continue;
-        if( stat(source, &info) == 0
-            && !(in_lane && strlen(entry->d_name) > 4
-                 && strcmp(entry->d_name + strlen(entry->d_name) - 4, ".rs2") == 0) )
+        if( stat(source, &info) == 0 )
             continue;
         if( unlink(staged_path) == 0 )
             ssc->last_dropped++;
@@ -691,9 +630,8 @@ Builder_SscStage(struct Builder_Ssc* ssc)
     ssc->last_kept = 0;
     if( !make_dirs(ssc->stage) || !make_dirs(ssc->out) )
         return 0;
-    read_lane_skips(&walk);
-    stage_tree(&walk, "", 0);
-    drop_stale(&walk, "", 0);
+    stage_tree(&walk, "");
+    drop_stale(&walk, "");
     ssc->staged = 1;
     return 1;
 }

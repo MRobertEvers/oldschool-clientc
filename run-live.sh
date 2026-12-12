@@ -20,32 +20,17 @@
 # default because it reports the whole steady-state heap and buries everything
 # else.
 #
-#   TORIRS_SANITIZE=1 ./run-live.sh manifests/manifest_osrs239_torirs.ini --soft3d
+#   TORIRS_SANITIZE=1 ./run-live.sh manifests/manifest_torirs_extras.ini --soft3d
 #
-# A manifest naming a marked-lane cache (cache.osrs239.rs2012,
-# cache.osrs239.summoning) gets that cache baked here when the content tree has
-# moved under it, because nothing else bakes those. TORIRS_FORCE_CACHE_BAKE=1
-# bakes without asking.
-#
-# The ordinary content bake (cache.osrs239.baked, `torirsserver-cache`) is checked
-# the same way and for the same reason -- it is what puts an edited config,
-# interface, CS2 script or sprite in front of a client -- both when a manifest
-# boots it directly and as layer 0 under an overlay that is based on it.
-#
-# One chain is NOT based on it: anything rooted at cache.osrs239.rs2012 is
-# composed on the pristine cache.osrs239, so ordinary content cannot enter it at
-# any freshness. That case prints what is missing rather than baking, since no
-# bake reachable from here would carry it.
+# A manifest naming the content bake (cache.<rev>.baked, `torirsserver-cache`) gets
+# it baked here when the content tree has moved under it -- it is what puts an
+# edited config, interface, CS2 script or sprite in front of a client.
+# TORIRS_FORCE_CACHE_BAKE=1 bakes without asking. A world's pair (pack/<world>/,
+# torirsserver-servcache-<world>) is its own build and is not baked here.
 #
 # The server script pack is compiled here too, when anything sscompile reads is
 # newer than the last compile. TORIRS_FORCE_SCRIPT_BUILD=1 recompiles without
 # asking.
-#
-# WHICH content lanes go into that pack is the manifest's `[content:lanes]`
-# section — `lane=scape2009_summoning`, one per line — and a lane not named is
-# not compiled at all, rather than compiled with its feature flag at 0. The
-# lanes a tree declares are its own (`ported/<lane>/lane.ini`); list them with
-# `make -C src torirsserver-lanes`.
 #
 # TORIRS_PREPARE_ONLY=1 does both of those and stops, without building or
 # launching a client -- how run-runelite.sh borrows this file's bake policy
@@ -154,30 +139,6 @@ GAME_PORT=$(sed -n 's/^[[:space:]]*port[[:space:]]*=[[:space:]]*//p' "$MANIFEST"
 RAW_SERVER_SCRIPTS=$(sed -n 's/^[[:space:]]*scripts[[:space:]]*=[[:space:]]*//p' "$MANIFEST" | head -1)
 RAW_CACHE_DIR=$(sed -n 's/^[[:space:]]*dir[[:space:]]*=[[:space:]]*//p' "$MANIFEST" | head -1)
 
-# Which content lanes this profile's script pack is built from — `[content:lanes]`,
-# one `lane=` per line (src/serverscript/ssc_lane.h).
-#
-# Section-scoped, unlike every other read above: `lane` is a plausible key
-# elsewhere, and a manifest-wide sed would pick up a `[revconfig:…]` record that
-# happens to use the word. The keys above are read manifest-wide because each of
-# them appears exactly once and always in the section it belongs to; this one is
-# a repeated key, so it is worth reading properly.
-#
-# This replaces guessing the lane set from the OUTPUT DIRECTORY'S NAME, which is
-# what the build_summoning/build_curses/build_summoning_curses case below used to
-# do. That could only ever recognise lanes the launcher had been taught, so a new
-# lane was not launchable until this file learned its suffix — and a manifest that
-# named a directory the pattern did not match silently got the pristine pack.
-MANIFEST_LANES=$(awk '
-    /^[[:space:]]*\[/ { in_section = ($0 ~ /^[[:space:]]*\[content:/); next }
-    in_section && /^[[:space:]]*lane[[:space:]]*=/ {
-        sub(/^[[:space:]]*lane[[:space:]]*=[[:space:]]*/, "")
-        sub(/[[:space:]]*$/, "")
-        if( $0 != "" ) printf "%s ", $0
-    }
-' "$MANIFEST")
-MANIFEST_LANES=${MANIFEST_LANES% }
-
 # BootManifest_LoadFile resolves cache and script paths against the manifest's
 # directory. The standalone mock must receive the same resolved paths as the
 # browser client and io_server, including for `subdir/boot.ini` invocations.
@@ -217,34 +178,25 @@ case "$SERVER_SCRIPTS" in
 esac
 CACHE_DIR=$(manifest_path "$RAW_CACHE_DIR")
 
-# Every embedded run compiles the server scripts, and torirsserver-scripts feeds both
-# ported/ lanes to sscompile unconditionally (SUMMONING_CLIENT_LANE and
-# RS2012_QBD_TD_CLIENT_LANE in src/makefile). A checkout without them dies on a
-# missing all.varbit.compack several targets deep, which reads as a broken
-# working copy rather than the wrong content root — so find the tree instead of
-# demanding the caller name it. TORIRSSERVER_CONTENT_DIR already set wins, and is
+# Every embedded run compiles the server scripts from a content tree. A wrong
+# content root dies several targets deep, which reads as a broken working copy
+# rather than the wrong root -- so find the tree instead of demanding the caller
+# name it. TORIRSSERVER_CONTENT_DIR already set wins, and is
 # obeyed as given: mid-port, the caller knows better than this check.
 #
 # run-live.ps1 does the same, in the same order, and the two must stay in step.
-content_tree_has_lanes() {
-    [ -d "$1/ported/scape2009_summoning" ] && [ -d "$1/ported/rs2012_qbd_td" ]
+content_tree_ok() {
+    [ -f "$1/meta.ini" ] && [ -d "$1/server/scripts" ] && [ -d "$1/pack" ]
 }
 
 if [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
-    content_tree_has_lanes "$TORIRSSERVER_CONTENT_DIR" || echo \
-        "run-live.sh: TORIRSSERVER_CONTENT_DIR=$TORIRSSERVER_CONTENT_DIR has no ported/ lanes -- the bakes will likely fail" >&2
+    content_tree_ok "$TORIRSSERVER_CONTENT_DIR" || echo \
+        "run-live.sh: TORIRSSERVER_CONTENT_DIR=$TORIRSSERVER_CONTENT_DIR is not a content tree (meta.ini, pack/, server/scripts/) -- the builds will likely fail" >&2
 else
-    # The submodule first, then checkouts under build/. This used to be
-    # reversed -- build/osrs-content-rs2012 (a worktree on
-    # rs2012-facebake-v10-m60) carried 596 rebaked .ob3 the submodule's main
-    # didn't have, so carrying the ported/ lane DIRECTORIES wasn't proof main
-    # had the current bake. main has since gained its own rebake and moved
-    # past that worktree's merge point on more than just the rs2012 lane, so
-    # a frozen build/ worktree is now the stale tree, and the submodule --
-    # what everyone actually commits to -- is preferred again. See
-    # run-live.ps1.
+    # The submodule first -- what everyone actually commits to -- then
+    # checkouts under build/. See run-live.ps1.
     for candidate in OSRS-Content/osrs-content build/*/osrs-content; do
-        if content_tree_has_lanes "$candidate"; then
+        if content_tree_ok "$candidate"; then
             TORIRSSERVER_CONTENT_DIR=$(cd "$candidate" && pwd)
             export TORIRSSERVER_CONTENT_DIR
             break
@@ -428,8 +380,7 @@ fi
 # simply does not exist, which reads as "the cheat is broken".
 #
 # So the pack is checked here for every embedded/native or mock/web live run —
-# but torirsserver-scripts/torirsserver-scripts-summoning have no output file matching
-# their own target name, so `make` reruns the ~15k-script sscompile pass
+# but torirsserver-scripts has no output file matching its own target name, so `make` reruns the ~15k-script sscompile pass
 # unconditionally, .PHONY or not. Ask the predicate `make` would apply if the
 # target were a real file — see tools/server_scripts_stale.py, which owns the
 # input set and is the only implementation of it (run-live.ps1 calls the same
@@ -440,8 +391,8 @@ fi
 # wrongly skipped one costs a session spent debugging content that was never
 # compiled.
 build_scripts() {
-    # Most manifests carry no scripts= at all -- it only needs stating when
-    # build_summoning applies instead of torirsserver-scripts' own default output,
+    # Most manifests carry no scripts= at all -- it only needs stating when the
+    # pack goes somewhere other than torirsserver-scripts' own default output,
     # which is $TORIRSSERVER_CONTENT_DIR/server/scripts/build (src/makefile). The
     # content-tree discovery above has already run by this point, so
     # TORIRSSERVER_CONTENT_DIR is set unless no candidate tree was found at all --
@@ -474,24 +425,15 @@ build_scripts() {
             return 0
         fi
     fi
-    if [ -n "$MANIFEST_LANES" ]; then
-        echo "run-live.sh: building the server script pack (lanes: $MANIFEST_LANES)..." >&2
-    else
-        echo "run-live.sh: building the server script pack..." >&2
-    fi
-    # A profile that names lanes gets exactly those, compiled into the directory
-    # it named. A profile that names none is the pristine one, and goes through
-    # `torirsserver-scripts` — the only target carrying the full set of content
-    # contracts (God Wars, quest combat, agility XP, …). Those gates guard the
-    # base tree, and the base tree is what that build is.
+    echo "run-live.sh: building the server script pack..." >&2
+    # Into the directory the profile named, when it named one.
     #
     # -j: those ~30 contracts are independent read-only scripts with no
     # prerequisites, so run serially their sum (~1.5 min on Windows) was the
     # build; in parallel it is the slowest one.
     _jobs="${NUMBER_OF_PROCESSORS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
-    if [ -n "$MANIFEST_LANES" ] || [ -n "$RAW_SERVER_SCRIPTS" ]; then
-        make -C src -j"$_jobs" torirsserver-scripts-lanes \
-            TORIRSSERVER_SCRIPT_LANES="$MANIFEST_LANES" \
+    if [ -n "$RAW_SERVER_SCRIPTS" ]; then
+        make -C src -j"$_jobs" torirsserver-scripts \
             ${_out:+TORIRSSERVER_SCRIPT_OUT="$_out"} || exit 1
     else
         make -C src -j"$_jobs" torirsserver-scripts || exit 1
@@ -521,77 +463,19 @@ build_scripts() {
     fi
 }
 
-# The same argument, one layer down, for the marked lanes.
+# The same argument, one layer down, for the content bake.
 #
-# `ported/` is excluded from the ordinary content walk on purpose, so a lane's
-# records reach a client through exactly one route: its own bake. Nothing else
-# writes cache.osrs239.rs2012 or cache.osrs239.summoning — not `torirsserver-cache`,
-# which walks the tree without the lanes, and certainly not the pristine
-# cache.osrs239 the other manifests boot. A launcher that skips this step runs
-# today's client against whichever bake happened to be on disk, which is how six
-# freshly imported QBD models can be committed, staged, and still not in game.
-#
-# Those targets are .PHONY, though: asking unconditionally spends a full copy of
-# a 440 MB base cache plus a repack and a verify on every single launch. So ask
-# the predicate `make` would apply if the target were a real file — see
-# tools/cache_overlay_stale.py, which owns the input set for both lanes and is
-# the only implementation of it (run-live.ps1 calls the same script).
+# `torirsserver-cache` is the target that walks the tree proper -- configs/,
+# interfaces, CS2, sprites, maps -- and writes cache.<rev>.baked. It is .PHONY:
+# asking unconditionally spends a full copy of a 440 MB base cache plus a repack
+# and a verify on every single launch. So ask the predicate `make` would apply if
+# the target were a real file -- tools/content_cache_stale.py, which owns the
+# input set and is the only implementation of it (run-live.ps1 calls the same
+# script).
 #
 # Anything other than exit 1 bakes. A predicate that could not answer must never
 # be read as "up to date": a needless bake costs two minutes, and a wrongly
 # skipped one costs a session spent debugging content that was never packed.
-#
-# $6 is the cache the named bake writes, and defaults to the one the manifest
-# boots. It is a parameter because a composed lane layers two bakes: the first
-# writes an intermediate the client never opens, and asking the predicate about
-# $CACHE_DIR there would compare a lane against a cache it did not produce.
-cache_overlay() {
-    _label=$1
-    _lane=$2
-    _base=$3
-    _stager=$4
-    _target=$5
-    _cache=${6:-$CACHE_DIR}
-    # --tree: the script's own default is the OSRS-Content submodule, and the
-    # whole point of the discovery above is that the tree in use is often a
-    # build/ checkout instead. Left to the default the predicate watches a tree
-    # nobody is building from and answers "fresh" for a lane that moved.
-    if python3 tools/cache_overlay_stale.py \
-            --cache "$_cache" --lane "$_lane" --base "$_base" \
-            ${TORIRSSERVER_CONTENT_DIR:+--tree "$TORIRSSERVER_CONTENT_DIR"} \
-            --input "$_stager" --input src/makefile \
-            --input 3rd/rscache/tools/cachepack >&2; then
-        _stale=0
-    else
-        _stale=$?
-    fi
-    if [ "$_stale" = 1 ]; then
-        echo "run-live.sh: $_label cache overlay is up to date (TORIRS_FORCE_CACHE_BAKE=1 to rebake)" >&2
-        return 0
-    fi
-    echo "run-live.sh: building the $_label cache overlay..." >&2
-    make -C src "$_target" || exit 1
-}
-
-# Layer 0: the ORDINARY content bake, under everything above.
-#
-# `torirsserver-cache` is the target that walks the tree proper — configs/,
-# interfaces, CS2, sprites, maps — and writes cache.osrs239.baked. Nothing asked
-# for it here until now, and nothing else asks for it either, so the hole was
-# exactly as wide as the one the lane check closes and shaped the same way: a
-# manifest naming `cache.osrs239.baked` booted whichever bake somebody last ran
-# by hand, and the summoning/curses overlays stacked on that base inherited its
-# staleness silently. `configs/all.hitsplat` was a day newer than the cache
-# every client in this tree was booting when this was written.
-#
-# The predicate is the same script with no --lane (tools/cache_overlay_stale.py),
-# for the same reason the lane check is: one implementation, and `make` would
-# apply this rule itself if the target were a real file.
-#
-# $1 is the cache to bake. That is the OVERLAY'S BASE, not $CACHE_DIR, whenever
-# this runs as a layer under one — and once it rebakes, the overlay's own
-# predicate sees a base newer than itself and rebakes in turn, which is how one
-# content edit propagates all the way up a composition.
 cache_base_bake() {
     _cache=$1
     # `make -C src` resolves a relative path against src/, not the repo root.
@@ -599,7 +483,9 @@ cache_base_bake() {
         /*) _abs=$_cache ;;
         *) _abs=$(pwd)/$_cache ;;
     esac
-    if python3 tools/cache_overlay_stale.py \
+    # --tree: the script's own default is the OSRS-Content submodule, and the
+    # tree in use is often a build/ checkout instead.
+    if python3 tools/content_cache_stale.py \
             --cache "$_cache" \
             --base "${TORIRSSERVER_CACHE_BASE:-cache.${OSRS_REV}}" \
             ${TORIRSSERVER_CONTENT_DIR:+--tree "$TORIRSSERVER_CONTENT_DIR"} \
@@ -617,122 +503,20 @@ cache_base_bake() {
     make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR="$_abs" || exit 1
 }
 
-# The same question where there is no bake that could answer it.
-#
-# A cache in the rs2012 chain is composed on the PRISTINE `cache.osrs239`
-# (RS2012_CACHE_BASE, src/makefile) rather than on the content bake, and each
-# stager copies only its own `ported/` lane on top. So the ordinary tree is not
-# an input to that chain at any freshness: rebaking every layer would not put a
-# single edited config in it. Say so instead — the alternative is what this file
-# spent six sessions learning to avoid, a launcher that looks prepared.
-#
-# Note the inverted rule: a predicate that could not answer stays SILENT here.
-# For a bake, "cannot answer" must mean bake; for a warning, it would mean crying
-# wolf on every launch of a checkout without python3.
-cache_base_warn() {
-    _cache=$1
-    if python3 tools/cache_overlay_stale.py \
-            --cache "$_cache" \
-            ${TORIRSSERVER_CONTENT_DIR:+--tree "$TORIRSSERVER_CONTENT_DIR"} >&2; then
-        _stale=0
-    else
-        _stale=$?
-    fi
-    [ "$_stale" = 0 ] || return 0
-    echo "run-live.sh: ^^ $_cache is composed on the pristine cache.${OSRS_REV}, so" >&2
-    echo "  those ordinary-content edits are NOT in it and no bake here can put" >&2
-    echo "  them there. Server-side work (.rs2, params, npc/loc server fields)" >&2
-    echo "  travels by the script pack and is unaffected. For client-visible" >&2
-    echo "  edits, rebase the chain: make -C src torirsserver-cache, then rerun with" >&2
-    echo "  RS2012_CACHE_BASE=\$PWD/cache.${OSRS_REV}.baked TORIRS_FORCE_CACHE_BAKE=1" >&2
-}
-
-# The bases match the Makefile's `?=` defaults, and honour the same overrides:
-# a caller that moves SUMMONING_CACHE_BASE must not leave the freshness check
-# watching a cache the bake no longer reads.
-#
-# A composed cache is deleted and repacked from scratch, which takes minutes and
-# tears the cache out from under anything else reading it (a second client, an
+# The bake is deleted and repacked from scratch, which takes minutes and tears
+# the cache out from under anything else reading it (a second client, an
 # osrsify search wave). TORIRS_NO_CACHE_BAKE=1 runs against the cache as it
 # already stands -- the right choice while iterating on C or on scripts, and the
 # wrong one the moment the content tree changed.
-build_cache_overlay() {
+build_content_cache() {
     if [ "${TORIRS_NO_CACHE_BAKE:-0}" = "1" ]; then
         echo "run-live.sh: TORIRS_NO_CACHE_BAKE=1 -- using $CACHE_DIR as it stands" >&2
         return 0
     fi
     case "$CACHE_DIR" in
-        # The composed lane, in the order the Makefile composes it: the QBD/TD
-        # bake writes the intermediate this one then uses as its base, so a
-        # rebuilt first layer makes the second stale by its own predicate
-        # (--base is one of the inputs it stamps against). Neither arm below
-        # can match this name -- `*cache.osrs239.rs2012` does not match a
-        # string that continues past `rs2012` -- so it needs its own.
-        # Three layers, composed in Makefile order. Longest name first: the
-        # `*cache.osrs239.rs2012-summoning` arm below would otherwise never
-        # match this one, but a `*`-prefixed glob DOES match a longer suffix, so
-        # this has to be tested before it.
-        *cache.${OSRS_REV}.rs2012-summoning-curses)
-            _rs2012_base=${RS2012_CACHE_DIR:-cache.${OSRS_REV}.rs2012}
-            _rs2012_summ=cache.${OSRS_REV}.rs2012-summoning
-            cache_overlay "RS2012 QBD/TD" rs2012_qbd_td \
-                "${RS2012_CACHE_BASE:-cache.${OSRS_REV}}" \
-                tools/stage_rs2012_overlay.py torirsserver-cache-rs2012 \
-                "$_rs2012_base"
-            cache_overlay "Summoning over QBD/TD" scape2009_summoning \
-                "$_rs2012_base" \
-                tools/stage_summoning_overlay.py torirsserver-cache-rs2012-summoning \
-                "$_rs2012_summ"
-            cache_overlay "Ancient Curses over Summoning" rs558_ancient_curses \
-                "$_rs2012_summ" \
-                tools/stage_curses_overlay.py torirsserver-cache-all
-            cache_base_warn "$CACHE_DIR"
-            ;;
-        # Rooted on the content bake, so layer 0 runs first: a rebuilt base is
-        # one of the overlay predicate's own inputs, which is what carries an
-        # ordinary-content edit up into the overlay without a second rule.
-        *cache.${OSRS_REV}.curses)
-            cache_base_bake "${CURSES_CACHE_BASE:-cache.${OSRS_REV}.baked}"
-            cache_overlay "Ancient Curses" rs558_ancient_curses \
-                "${CURSES_CACHE_BASE:-cache.${OSRS_REV}.baked}" \
-                tools/stage_curses_overlay.py torirsserver-cache-curses
-            ;;
-        *cache.${OSRS_REV}.rs2012-summoning)
-            _rs2012_base=${RS2012_CACHE_DIR:-cache.${OSRS_REV}.rs2012}
-            cache_overlay "RS2012 QBD/TD" rs2012_qbd_td \
-                "${RS2012_CACHE_BASE:-cache.${OSRS_REV}}" \
-                tools/stage_rs2012_overlay.py torirsserver-cache-rs2012 \
-                "$_rs2012_base"
-            cache_overlay "Summoning over QBD/TD" scape2009_summoning \
-                "$_rs2012_base" \
-                tools/stage_summoning_overlay.py torirsserver-cache-rs2012-summoning
-            cache_base_warn "$CACHE_DIR"
-            ;;
-        *cache.${OSRS_REV}.summoning)
-            cache_base_bake "${SUMMONING_CACHE_BASE:-cache.${OSRS_REV}.baked}"
-            cache_overlay "Summoning" scape2009_summoning \
-                "${SUMMONING_CACHE_BASE:-cache.${OSRS_REV}.baked}" \
-                tools/stage_summoning_overlay.py torirsserver-cache-summoning
-            ;;
-        # The QBD/TD lane's cache is composed, not shipped, so a manifest
-        # naming it is a manifest asking for this bake.
-        #
-        # The merge that left conflict markers in this file also left a second,
-        # unreachable copy of this arm — same pattern, so `case` could never
-        # take it. Its one distinct act was `make torirsserver-servpack` alongside
-        # the bake (the server half of the same tree: the npc/loc server fields
-        # the boot reads out of <content>/server/pack). That never ran, so it
-        # is not restored here; add it deliberately if the lane turns out to
-        # need it.
-        *cache.${OSRS_REV}.rs2012)
-            cache_overlay "RS2012 QBD/TD" rs2012_qbd_td \
-                "${RS2012_CACHE_BASE:-cache.${OSRS_REV}}" \
-                tools/stage_rs2012_overlay.py torirsserver-cache-rs2012
-            cache_base_warn "$CACHE_DIR"
-            ;;
-        # A manifest that boots the ordinary bake itself (the osrs239-net profile (profiles/osrs239-net.ini)).
-        # It had no arm at all, so the one cache every non-lane profile runs on was
-        # the only one nothing ever checked.
+        # A manifest that boots the content bake itself (the osrs239-net profile,
+        # profiles/osrs239-net.ini). Every other cache is shipped (cache.<rev>)
+        # or a world's pair, built by its own target.
         *cache.${OSRS_REV}.baked)
             cache_base_bake "$CACHE_DIR"
             ;;
@@ -740,35 +524,13 @@ build_cache_overlay() {
 }
 
 # The server pack: every config record the world server boots from (it reads no
-# config text). The lanes are the cache composition's -- the same ported/ lanes
-# the overlay bakes above layer in -- and a composition with lanes gets its own
-# pack directory beside its cache, so two compositions never share one. cachepack
-# stamps the pack with its tree's fingerprint and skips the rebuild when it
-# matches; the server refuses a pack whose stamp does not.
-servpack_lanes() {
-    case "$CACHE_DIR" in
-        *cache.${OSRS_REV}.rs2012-summoning-curses) echo "rs2012_qbd_td scape2009_summoning rs558_ancient_curses" ;;
-        *cache.${OSRS_REV}.rs2012-summoning) echo "rs2012_qbd_td scape2009_summoning" ;;
-        *cache.${OSRS_REV}.rs2012) echo "rs2012_qbd_td" ;;
-        *cache.${OSRS_REV}.summoning) echo "scape2009_summoning" ;;
-        *cache.${OSRS_REV}.curses) echo "rs558_ancient_curses" ;;
-        *) echo "" ;;
-    esac
-}
-
+# config text). cachepack stamps the pack with its tree's fingerprint and skips
+# the rebuild when it matches; the server refuses a pack whose stamp does not.
 build_server_pack() {
-    _lanes=$(servpack_lanes)
-    if [ -n "$_lanes" ]; then
-        TORIRSSERVER_PACK_DIR="${CACHE_DIR%/}.serverpack"
-        export TORIRSSERVER_PACK_DIR
-    else
-        unset TORIRSSERVER_PACK_DIR
-    fi
-    echo "run-live.sh: server pack${_lanes:+ (lanes: $_lanes)}..." >&2
+    unset TORIRSSERVER_PACK_DIR
+    echo "run-live.sh: server pack..." >&2
     make -C src torirsserver-servpack \
-        ${TORIRSSERVER_CONTENT_DIR:+TORIRSSERVER_CONTENT_DIR="$TORIRSSERVER_CONTENT_DIR"} \
-        SERVPACK_LANES="$_lanes" \
-        SERVPACK_OUT="${TORIRSSERVER_PACK_DIR:-}" || exit 1
+        ${TORIRSSERVER_CONTENT_DIR:+TORIRSSERVER_CONTENT_DIR="$TORIRSSERVER_CONTENT_DIR"} || exit 1
 }
 
 # Cache and scripts are one consistency boundary: skipping only one leaves a
@@ -785,22 +547,17 @@ prepare_live_content() {
         # letting the flag hit a wall it was designed to walk through.
         TORIRSSERVER_ALLOW_STALE_SCRIPTS=1
         export TORIRSSERVER_ALLOW_STALE_SCRIPTS
-        # The server pack's opt-out, for the same reason. The lane composition's
-        # pack directory is still chosen, so a skip boots the right pack.
+        # The server pack's opt-out, for the same reason.
         TORIRSSERVER_ALLOW_STALE_PACK=1
         export TORIRSSERVER_ALLOW_STALE_PACK
-        if [ -n "$(servpack_lanes)" ]; then
-            TORIRSSERVER_PACK_DIR="${CACHE_DIR%/}.serverpack"
-            export TORIRSSERVER_PACK_DIR
-        fi
         return 0
     fi
-    build_cache_overlay
+    build_content_cache
     build_scripts
     build_server_pack
 }
 
-# TORIRS_PREPARE_ONLY=1 runs the manifest-driven preparation above -- the lane
+# TORIRS_PREPARE_ONLY=1 runs the manifest-driven preparation above -- the content
 # cache bake and the server script pack -- and stops, without building or
 # launching a client. run-runelite.sh uses it: a RuneLite run needs the same
 # baked cache and the same compiled scripts as a native run, and a second

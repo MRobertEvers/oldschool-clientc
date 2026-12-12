@@ -495,7 +495,7 @@ test_parse_reports_bad_input(void)
 }
 
 /** An underlay is as wide as the map's u16 opcode holds. The field was a
- *  byte, so a square that stated an underlay past 255 -- a ported lane's own
+ *  byte, so a square that stated an underlay past 255 -- a world's own
  *  (`u1102`), or one made in the editor (the cache's fill 1..256) -- was
  *  refused whole. */
 static void

@@ -7,22 +7,25 @@
 #include <string.h>
 
 int
-Editor_NewSquareLaneValid(const char* lane)
+Editor_NewSquareWorldValid(const char* world)
 {
     size_t length;
+    int x;
+    int z;
 
-    assert(lane);
+    assert(world);
 
-    length = strlen(lane);
-    if( length == 0 || length >= EDITOR_LANE_NAME_MAX )
+    length = strlen(world);
+    if( length == 0 || length >= EDITOR_WORLD_NAME_MAX )
         return 0;
     for( size_t i = 0; i < length; i++ )
     {
-        char const c = lane[i];
+        char const c = world[i];
         if( !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-') )
             return 0;
     }
-    return 1;
+    /* maps/ holds the tree's squares beside the worlds' folders. */
+    return !Editor_SquareKeyParse(world, &x, &z);
 }
 
 static const char*
@@ -80,16 +83,16 @@ Editor_NewSquareValidate(
     /* Where it lives. */
     if( form->storage < 0 )
     {
-        if( !Editor_NewSquareLaneValid(form->new_lane) )
+        if( !Editor_NewSquareWorldValid(form->new_world) )
         {
             snprintf(
                 check->message, sizeof(check->message),
-                "name the new lane: letters, digits, '_' or '-'");
+                "name the new world: a-z, 0-9, '_' or '-', not a square's name");
             return 0;
         }
-        snprintf(check->storage, sizeof(check->storage), "ported/%s/maps", form->new_lane);
+        snprintf(check->storage, sizeof(check->storage), "maps/%s", form->new_world);
         storage_index = Editor_PickerStorageIndex(picker, check->storage);
-        check->creates_lane = storage_index < 0;
+        check->creates_world = storage_index < 0;
     }
     else
     {
@@ -156,19 +159,19 @@ Editor_NewSquareValidate(
 
     {
         int const elsewhere = Editor_PickerFind(picker, form->map_x, form->map_z, -1);
-        const char* lane_note = check->creates_lane ? " (new lane)" : "";
+        const char* world_note = check->creates_world ? " (new world)" : "";
         if( elsewhere >= 0 )
         {
             char owner[EDITOR_NEWFORM_MESSAGE_MAX / 2];
             newform_owner(picker, elsewhere, owner, sizeof(owner));
             snprintf(
                 check->message, sizeof(check->message), "creates %s in %s%s; also in %s", key,
-                newform_storage_label(check->storage), lane_note, owner);
+                newform_storage_label(check->storage), world_note, owner);
         }
         else
             snprintf(
                 check->message, sizeof(check->message), "creates %s in %s%s", key,
-                newform_storage_label(check->storage), lane_note);
+                newform_storage_label(check->storage), world_note);
     }
 
     if( request )
@@ -276,7 +279,7 @@ Editor_NewSquareBlockCheck(
         snprintf(out->message, sizeof(out->message), "this server lists no maps/ to make %s in", first);
         return 0;
     }
-    cell.new_lane[0] = '\0';
+    cell.new_world[0] = '\0';
     for( int dz = 0; dz < out->h; dz++ )
     {
         for( int dx = 0; dx < out->w; dx++ )

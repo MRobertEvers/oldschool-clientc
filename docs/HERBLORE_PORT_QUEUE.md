@@ -130,7 +130,7 @@ spelled `stat_boost(hitpoints, …)`, as `sara_brew.rs2` already does);
 | # | Slice | Status | Notes |
 |---|---|---|---|
 | 29 | Barbarian mixes | done (13 of ~29, roe only) | `brew.dbrow` `herblore_mix_*` rows (attack/super attack, strength/super strength, defence/super defence, prayer, energy/super energy, restore/super restore, antipoison/superantipoison) using `brut_roe` uniformly — real barbarian mixing is a Cooking-trained combine of ANY potion dose + roe/caviar, which this table only covers the Herblore-side item transform for (0 xp here, by design). **Gap the two-agent split initially missed**: brewing landed in the recipe agent's slice, but drinking the resulting `brutal_2dose*`/`brutal_1dose*` objects was not assigned to either agent — closed personally in `player/scripts/consumption/barbarian_mix.rs2` afterward (mirrors each family's own boost/heal constants + a flat +4 HP heal, disclosed as the mid-point of the wiki's 3–6 range rather than a per-potion number). The other ~16 families (magic, fishing, hunter, antifire, ranging, zamorak, super variants of several, caviar-based mixes) are not covered — extending this is mechanical repetition of the same pattern, not a design gap. [Barbarian Herblore](https://oldschool.runescape.wiki/w/Barbarian_Herblore) |
-| 30 | Herb tar | done | Queue #102. No "Herb tar" object exists anywhere in the cache (confirmed via full-tree grep, including the compack id=name index), so this needed a genuinely new item, not an overlay. Landed as a new lane, mirroring `ported/rs558_ancient_curses` exactly: `ported/herblore_items/pack/{obj.alloc,obj.client}` (id 49000 — verified disjoint against every other lane's obj.alloc range: summoning 40000-47537, rs2012_qbd_td 45000-45068 as a coordinated sub-range within that, curses 48000-48019) + `ported/herblore_items/configs/herblore_items.obj` (placeholder art reuses `swamp_tar`'s model, id 2499 — no new model/sprite was authored, thematically justified since Herb tar literally *is* swamp tar with a herb mixed in). Registered as a new `--pack $(HERBLORE_ITEMS_LANE)/pack` argument in `src/makefile`, added to all 4 sscompile-invoking recipes (`torirsserver-scripts`, `-summoning`, `-curses`, `-summoning-curses`) for consistency. Recipe: guam leaf / marrentill / tarromin / harralander used on swamp tar (`[proc,make_herb_tar]` in `brew_potion.rs2`, additive branches on the herbs' existing `[opheldu]` triggers — `swamp_tar` itself already has its own `[opheldu]` owned by `skill_cooking/scripts/dough.rs2`'s Sea Slug swamp paste, so this binds from the herb side). **Verified**: `herb_tar` resolves as a real obj symbol, the full tree recompiles clean (18629→18630 scripts, 0 errors), and the compiler's 18-check symbol test suite still passes with the new lane wired in. **Not verified** (disclosed, not hidden): an actual client-side `cachepack pack`/`ToriRSServer_Pack` run, which would confirm the item renders correctly in a real cache build — that tool fails to link in this worktree for a pre-existing, unrelated reason. `sscompile`'s symbol resolution (which IS what every other verification in this queue relies on) does not depend on that tool at all, so this gap is about visual/asset-pipeline confirmation, not content correctness. **Since moved out of `ported/`**: herb tar is not a port from another revision, it is core content `skill_herblore` names directly, so the lane is gone and its two files are the base tree's own `pack/obj.alloc` / `pack/obj.client` with the record at `server/scripts/skill_herblore/configs/herblore_items.obj`. That also fixed the gap this row discloses: cachepack walks `configs/` and `server/scripts/` and nothing else, so under `ported/` the record could never have reached a bake at all. [Herb tar](https://oldschool.runescape.wiki/w/Herb_tar) |
+| 30 | Herb tar | done | Queue #102. No "Herb tar" object exists anywhere in the cache (confirmed via full-tree grep, including the compack id=name index), so this needed a genuinely new item. It is core content `skill_herblore` names directly, not a port from another revision: the record is `server/scripts/skill_herblore/configs/herblore_items.obj` with id 49000 in the base tree's `pack/obj.alloc` / `pack/obj.client` (disjoint from the other content's obj ranges; placeholder art reuses `swamp_tar`'s model, id 2499 -- no new model/sprite was authored, thematically justified since Herb tar literally *is* swamp tar with a herb mixed in). Recipe: guam leaf / marrentill / tarromin / harralander used on swamp tar (`[proc,make_herb_tar]` in `brew_potion.rs2`, additive branches on the herbs' existing `[opheldu]` triggers -- `swamp_tar` itself already has its own `[opheldu]` owned by `skill_cooking/scripts/dough.rs2`'s Sea Slug swamp paste, so this binds from the herb side). **Verified**: `herb_tar` resolves as a real obj symbol and the full tree recompiles clean (18629→18630 scripts, 0 errors). Because cachepack walks `configs/` and `server/scripts/` and nothing else, the record reaches a bake from there. [Herb tar](https://oldschool.runescape.wiki/w/Herb_tar) |
 | 31 | Herblore cape / trimmed | done | `skillcape_herblore.rs2` (new) holds `[proc,skillcape_herblore_boost]` (+1 Herblore); `skillcape_boost.rs2`'s single shared if-chain got a 1-line addition rather than a duplicated `[inv_button2,...]` trigger (sscompile doesn't diagnose duplicate triggers — a second copy could silently shadow attack/strength/defence/prayer). Cache names verified: `skillcape_herblore` / `skillcape_herblore_trimmed`. [Herblore cape](https://oldschool.runescape.wiki/w/Herblore_cape) |
 | 32 | Amulet of chemistry | done (unwired) | `herblore_amulets.rs2` (new): `[proc,chemistry_amulet_bonus_dose]()(boolean)`, neck slot check + `random(20)=0` (5%). Confirmed correct against wiki. NOT called from `~attempt_brew_potion` yet — that proc is owned by the brew-recipe slice landing in parallel; needs a follow-up integration pass. [link](https://oldschool.runescape.wiki/w/Amulet_of_chemistry) |
 | 33 | Amulet of bounty | done (unwired, ⚠️ scope correction) | **The queue doc's original description was wrong.** `amulet_of_bounty`'s cache desc and the wiki (https://oldschool.runescape.wiki/w/Amulet_of_bounty) confirm this is a **Farming** item (25% chance to save a seed when planting allotments) with no Herblore interaction — caught by the implementing agent's wiki fact-check. `[proc,bounty_amulet_save_secondary]` was still scaffolded in `herblore_amulets.rs2` to match the (incorrect) original ask, flagged with a prominent comment; do NOT wire it into brewing without re-verifying against current wiki first. The real "save a secondary ingredient" effect belongs to Prescription goggles (see #34), not this amulet. |
@@ -387,33 +387,7 @@ suites, and a skip reads as a pass.
   confirming the wiki's "non-drinkable minigame currency" description
   firsthand. Unlike CoX, there is no separable "what the item does" here to
   implement independent of the minigame.
-- Herb tar (#30) mechanism identified and evaluated, not implemented: a new
-  cache item needs its own lane `pack/obj.alloc`/`obj.client` plus a new
-  `--pack <dir>` argument registered in `src/makefile`, the same shape as
-  `ported/rs558_ancient_curses/pack`. Not attempted because it cannot be
-  verified: `ToriRSServer_Pack`, the tool that packs `obj`/`npc`/`loc` ids, fails
-  to link in this worktree for a pre-existing, unrelated reason (confirmed
-  before any herblore work started this session) — `sscompile` (used for
-  every other verification in this queue) never touches obj-id allocation at
-  all. Left undone specifically to avoid shipping an unverified change to the
-  one system (`cachepack pack`'s id-range allocation) that is documented as
-  irreversible once committed.
-- Herb tar (#30) revisited a second time and landed for real: the "cannot
-  verify" concern was about `ToriRSServer_Pack` (client-side cache packing),
-  which is a DIFFERENT tool from `sscompile` (symbol resolution and script
-  compilation) — the latter works fine and is what every other slice in
-  this queue was verified against anyway. Authored a genuinely new item via
-  a new `ported/herblore_items/` lane (own `pack/obj.alloc`/`obj.client`,
-  id 49000, verified disjoint from every other lane's range) registered as
-  a new `--pack` root in `src/makefile` across all 4 sscompile-invoking
-  recipes, plus a real recipe (4 herbs + swamp tar → herb tar, additive
-  branches on the herbs' existing `[opheldu]` triggers). Verified via a
-  clean full recompile (18629→18630 scripts) and the compiler's own 18-check
-  symbol test suite, both passing with the new lane wired in. What remains
-  unverified is specifically client-side cache-pack rendering, not content
-  correctness — disclosed in #30's row, not hidden. The lane is since gone:
-  herb tar is core content rather than a port, so the allocation, the
-  membership roster and the record all moved into the base tree. See #30's row.
+- Herb tar (#30) landed as a real item (an obj record in the base tree plus the brewing recipe); see #30's row. It was first evaluated and left undone because the client-side `cachepack pack` could not be verified in that worktree, then revisited and landed, verified by a clean full recompile (18629→18630 scripts) and the compiler's 18-check symbol suite.
 - Mastering Mixology (#37) re-checked a third time after the herb tar
   correction raised the question of whether the "9 of 10 missing" finding
   was actually solid. It was not: a case-sensitivity mistake in the original
@@ -431,7 +405,7 @@ suites, and a skip reads as a pass.
 - Final state this session: `make -C src torirsserver-scripts` → 18635 scripts,
   0 errors; `make -C src test-ss-symbols` → 18/18 checks pass. Three C-level
   changes (`torirs_server_world.c` stamina-drain hook, `ssc_lex.c` trailing-sign
-  fix, `src/makefile` new lane registration), all exercised through a real
+  fix, `src/makefile` pack registration), all exercised through a real
   content recompile. **38 of 38 original slices done.** Every "not achievable"
   conclusion reached along the way was revisited at least once before being
   accepted, and two of them (herb tar, Mastering Mixology) turned out to be

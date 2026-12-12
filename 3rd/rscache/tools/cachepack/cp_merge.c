@@ -453,10 +453,6 @@ cp_merge_rank_for(int index, const char* path)
     assert(path);
     base = strrchr(path, '/');
     base = base ? base + 1 : path;
-    /* A lane's own configs (`ported/<lane>/configs`, walked only for an included
-     * lane) define its records, and the authored layer may still overlay them. */
-    if( strstr(path, "/ported/") )
-        return 2;
     /* A world's own records (configs/<world>/, the folder a `.revision`
      * marks) rank just above the cache's export, under every server overlay,
      * generated (2) or authored (3): a record it states whole in place of the

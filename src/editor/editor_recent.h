@@ -16,7 +16,7 @@
  *     [recent]
  *     version = 1
  *     square = m50_50
- *     square = ported/testlane/m50_50
+ *     square = maps/torirs/m50_50
  *     [camera]
  *     scheme = unity
  *
@@ -43,7 +43,7 @@ enum Editor_CameraScheme
 
 struct Editor_Recent
 {
-    /** Newest first: "m50_50", or "<storage>/m50_50" for a lane square. */
+    /** Newest first: "m50_50", or "<storage>/m50_50" for a world's square. */
     char keys[EDITOR_RECENT_MAX][EDITOR_DOC_KEY_MAX];
     int count;
     enum Editor_CameraScheme camera_scheme;

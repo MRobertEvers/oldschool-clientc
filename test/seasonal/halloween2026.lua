@@ -3,15 +3,15 @@
 -- switch both ways: the cast is absent until `::event halloween2026 on`, and
 -- the cast and the map's onion crate go again with `off`.
 --
--- The event is a lane (OSRS-Content/osrs-content/ported/halloween2026/lane.ini)
--- and RETIRED since 2026-11-18: this test runs against packs built with the
--- lane (`default=on`, or `sscompile --lane halloween2026` and `cachepack pack
--- --server-only --lane halloween2026` into private directories). Last run
+-- The event is the torirs world's (server/scripts/torirs/halloween2026, read
+-- only by pack/torirs) and RETIRED since 2026-11-18: this test runs against
+-- that world's pair (make -C src torirsserver-servcache-torirs). Last run
 -- 78/78, 882 ticks, against OpenRS2 #2772, whose cache no longer has the
 -- trick-or-treaters: they are the tree's own npcs 27410..27441.
 --
 --   TORIRSSERVER_DEV=1 TORIRSSERVER_STAFF_LEVEL=2 \
---   TORIRSSERVER_SCRIPTS=<pack dir> TORIRSSERVER_PACK_DIR=<servpack> \
+--   TORIRSSERVER_CACHE=build/servcache/torirs/client \
+--   TORIRSSERVER_SERVER_CACHE=build/servcache/torirs/server \
 --   src/build_hw26_opt/torirsserver --scriptrun test/seasonal/halloween2026.lua \
 --       --bots 1 --name hw26 --ticks 4000 --session build/hw26 \
 --       --fixture test/quests/fixtures/fresh_lumbridge.ini

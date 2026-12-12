@@ -2,8 +2,7 @@
  * sscompile — RuneScript source to script.dat / script.idx.
  *
  *   sscompile --src DIR --out DIR [--pack DIR]... [--component-root DIR]...
- *             [--constants DIR] [--content-root DIR] [--seams DIR]...
- *             [--lane NAME]... [--no-lane NAME]... [--list-lanes]
+ *             [--constants DIR] [--content-root DIR] [--sources FILE]
  *
  * --src        directory of .rs2 sources, searched recursively
  * --out        where script.dat and script.idx are written
@@ -17,12 +16,9 @@
  *              leaking its records into the ordinary client walk.
  * --constants  root to search for .constant files (defaults to <src>)
  * --content-root
- *              the tree holding `ported/` (defaults to <src>/../..)
- * --seams      a source root whose declarations are defaults a lane may replace
- *              (defaults to <src>/lane_seams when that directory exists)
- * --lane       compile this lane, named by its directory under `ported/`
- * --no-lane    leave this lane out even though its descriptor says default=on
- * --list-lanes print the lanes this tree declares, and stop
+ *              the content tree (defaults to <src>/../..)
+ * --sources    a world's script list (pack/<world>/scripts.sources): compile
+ *              exactly what it names (docs/PACK_REVCONFIG.md, "No root")
  * --full       recompile every unit (the incremental build keeps the ids)
  * --renumber   forget the stable ids and number the tree afresh
  * --verbose    print every unit's line, not only those that compiled
@@ -34,11 +30,6 @@
  * compiled to and what it asked the symbol table, and only the files whose text
  * or answers moved compile again. See ssc_build.h and docs/serverpack.md.
  *
- * Lanes are described by `<content-root>/ported/<lane>/lane.ini` and nothing
- * else — see ssc_lane.h. A lane the build does not select contributes no
- * scripts, no symbols and no component names, and its feature constant reads 0;
- * its server scripts are subtracted from the `--src` walk they live inside.
- *
  * Sources are compiled in sorted path order so script ids are stable across
  * machines. That matters more than it looks: a gosub is compiled to a script
  * *id*, so an unstable ordering silently repoints every call in the pack.
@@ -49,7 +40,6 @@
 #include "ssc.h"
 #include "ssc_build.h"
 #include "ssc_hash.h"
-#include "ssc_lane.h"
 #include "ssvm_provider.h"
 #include "rscache_nameids.h"
 
@@ -72,8 +62,6 @@ collect_constants(
 
 enum
 {
-    /* Explicit --pack roots plus every enabled lane's. Was 8, which the four
-     * lanes and two defaults already filled. */
     SSC_MAIN_MAX_PACKS = 64,
     SSC_MAIN_MAX_COMPONENT_ROOTS = 64,
     SSC_MAIN_MAX_SOURCE_ROOTS = 64,
@@ -87,7 +75,7 @@ usage(void)
     fprintf(stderr,
             "usage: sscompile --src DIR --out DIR [--pack DIR]... "
             "[--component-root DIR]... [--constants DIR] [--content-root DIR] "
-            "[--seams DIR]... [--lane NAME]... [--no-lane NAME]... [--list-lanes] [--serve DIR]\n"
+            "[--serve DIR]\n"
             "                 [--sources FILE]  (compile exactly the .rs2 files FILE lists, one per\n"
             "                                    line, relative to the content root; `dir/` lines\n"
             "                                    are roots; `<official> -> <copy>` leaves the\n"
@@ -114,7 +102,6 @@ struct SymbolSources
     const char* constants;
     const char* content_root;
     const char* src;
-    const struct SSC_LaneSet* lane_set;
     /* `--sources`: the `.constant` files the list names (no constant walk). */
     const char* const* constant_files;
     int constant_file_count;
@@ -134,7 +121,6 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
     int constant_count = 0;
     int dbcolumn_count = 0;
     int i;
-    int j;
 
     for( i = 0; i < sources->pack_count; i++ )
     {
@@ -157,27 +143,6 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
             continue;
         }
         symbol_count += loaded;
-    }
-    /* A lane's single-file indexes, after its directories: same table, and the
-     * file is named because the directory around it must not be read. */
-    for( i = 0; i < sources->lane_set->count; i++ )
-    {
-        const struct SSC_Lane* lane = &sources->lane_set->lanes[i];
-
-        if( !lane->enabled )
-            continue;
-        for( j = 0; j < lane->pack_file_count; j++ )
-        {
-            int loaded = SSC_SymbolsLoadPackFile(symbols, lane->pack_files[j]);
-
-            if( loaded < 0 )
-            {
-                fprintf(stderr, "sscompile: lane '%s' names a missing index %s\n", lane->name,
-                        lane->pack_files[j]);
-                return 0;
-            }
-            symbol_count += loaded;
-        }
     }
     /*
      * Components, after the packs because they compose against the interface ids
@@ -237,33 +202,6 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
             return 0;
         }
         constant_count += loaded;
-    }
-    /*
-     * Every lane's flag, both ways round.
-     *
-     * A lane that is off still has to *have* its constant, at 0: shared files
-     * test `^curses_enabled` unconditionally, and an undefined constant is a
-     * compile error rather than a false. This is the build's answer, not
-     * content's — no file in the tree can know which lanes this pack was asked
-     * for — which is why it is declared here rather than staged into a copy of
-     * the constant tree, as it was when a python step owned the same two values.
-     */
-    for( i = 0; i < sources->lane_set->count; i++ )
-    {
-        const struct SSC_Lane* lane = &sources->lane_set->lanes[i];
-        char origin[256];
-
-        if( !lane->constant[0] )
-            continue;
-        snprintf(origin, sizeof(origin), "lane %s", lane->name);
-        if( !SSC_SymbolsDefineConstant(symbols, lane->constant, lane->enabled ? "1" : "0",
-                                       origin) )
-        {
-            fprintf(stderr, "sscompile: lane '%s' cannot declare ^%s\n", lane->name,
-                    lane->constant);
-            return 0;
-        }
-        constant_count += (constant_count >= 0);
     }
     SSC_SymbolsSeedBuiltins(symbols);
 
@@ -326,37 +264,24 @@ ssc_main_body(int argc, char** argv)
     int component_root_count = 0;
     const char* constants = NULL;
     const char* content_root = NULL;
-    const char* seams[SSC_MAIN_MAX_SOURCE_ROOTS];
-    int seam_count = 0;
-    const char* wanted_lanes[SSC_LANE_MAX];
-    int wanted_lane_count = 0;
-    const char* unwanted_lanes[SSC_LANE_MAX];
-    int unwanted_lane_count = 0;
-    int list_lanes = 0;
     int full = 0;
     int renumber = 0;
     int verbose = 0;
     int dry_run = 0;
     const char* explain = NULL;
-    char lanes_label[512];
     struct SymbolSources sources;
-    struct SSC_LaneSet lane_set;
     struct SSC_SourceRoot source_roots[SSC_MAIN_MAX_SOURCE_ROOTS];
     int source_root_count = 0;
-    /* Every lane's script directories, plus the seam roots, plus the scripts a
-     * `--sources` list replaces. */
-    const char* excludes[SSC_LANE_MAX * SSC_LANE_PATHS_MAX + SSC_MAIN_MAX_SOURCE_ROOTS +
-                         SSC_MAIN_MAX_REPLACED];
+    /* The scripts a `--sources` list replaces. */
+    const char* excludes[SSC_MAIN_MAX_REPLACED];
     /* `<official> -> <copy>`: the official script, left out of every walk, and
      * the world's copy, which a directory line of the same list compiles. */
     char replaced[SSC_MAIN_MAX_REPLACED][2][1024];
     int replaced_count = 0;
     int exclude_count = 0;
-    int enabled_lane_count = 0;
     char pack_default[1024];
     char configs_default[1024];
     char content_root_default[1024];
-    char seam_default[1024];
     struct SSC_Symbols symbols;
     struct SSC_Compiler* compiler;
     const char* serve = NULL;
@@ -409,36 +334,6 @@ ssc_main_body(int argc, char** argv)
         }
         else if( strcmp(argv[i], "--content-root") == 0 && i + 1 < argc )
             content_root = argv[++i];
-        else if( strcmp(argv[i], "--seams") == 0 && i + 1 < argc )
-        {
-            if( seam_count == (int)(sizeof(seams) / sizeof(seams[0])) )
-            {
-                fprintf(stderr, "sscompile: too many --seams directories\n");
-                return 2;
-            }
-            seams[seam_count++] = argv[++i];
-        }
-        else if( strcmp(argv[i], "--lane") == 0 && i + 1 < argc )
-        {
-            if( wanted_lane_count == (int)(sizeof(wanted_lanes) / sizeof(wanted_lanes[0])) )
-            {
-                fprintf(stderr, "sscompile: too many --lane names\n");
-                return 2;
-            }
-            wanted_lanes[wanted_lane_count++] = argv[++i];
-        }
-        else if( strcmp(argv[i], "--no-lane") == 0 && i + 1 < argc )
-        {
-            if( unwanted_lane_count ==
-                (int)(sizeof(unwanted_lanes) / sizeof(unwanted_lanes[0])) )
-            {
-                fprintf(stderr, "sscompile: too many --no-lane names\n");
-                return 2;
-            }
-            unwanted_lanes[unwanted_lane_count++] = argv[++i];
-        }
-        else if( strcmp(argv[i], "--list-lanes") == 0 )
-            list_lanes = 1;
         else if( strcmp(argv[i], "--full") == 0 )
             full = 1;
         else if( strcmp(argv[i], "--renumber") == 0 )
@@ -456,7 +351,7 @@ ssc_main_body(int argc, char** argv)
         }
     }
 
-    if( (!src && !sources_list) || (!out && !list_lanes) )
+    if( (!src && !sources_list) || !out )
     {
         usage();
         return 2;
@@ -464,7 +359,7 @@ ssc_main_body(int argc, char** argv)
     /*
      * A directory line in `--sources` (`server/scripts/`, ending in `/`): every
      * script under it, as `--src` walks it (a `.revision` folder below is never
-     * entered). The first one IS the `--src` root, with its lanes, seams and
+     * entered). The first one IS the `--src` root, with its
      * constants, so a list of just `server/scripts/` compiles exactly what
      * `--src server/scripts` does; a later one (`server/scripts/torirs/`, a
      * world's own folder) is one more source root, entered although marked,
@@ -577,8 +472,8 @@ ssc_main_body(int argc, char** argv)
         }
         excludes[exclude_count++] = replaced[i][0];
     }
-    /* `--sources` compiles exactly the listed set: no tree walk, no lanes, no
-     * seams (docs/PACK_REVCONFIG.md, "Nothing inherits"). It needs the content
+    /* `--sources` compiles exactly the listed set (docs/PACK_REVCONFIG.md,
+     * "Nothing inherits"). It needs the content
      * root the list is relative to. */
     if( sources_list && (!content_root || (src && src != sources_src)) )
     {
@@ -594,68 +489,6 @@ ssc_main_body(int argc, char** argv)
         content_root = content_root_default;
     }
 
-    /*
-     * Lanes, before anything is loaded: they contribute packs, component roots,
-     * constants and sources, and subtract sources.
-     */
-    /* `--sources` discovers no lanes: the set stays empty. */
-    memset(&lane_set, 0, sizeof(lane_set));
-    if( (!sources_list || src) && SSC_LanesDiscover(&lane_set, content_root) < 0 )
-        return 2;
-    for( i = 0; i < lane_set.count; i++ )
-        lane_set.lanes[i].enabled = lane_set.lanes[i].enabled_by_default;
-    for( i = 0; i < wanted_lane_count; i++ )
-    {
-        struct SSC_Lane* lane = SSC_LaneFind(&lane_set, wanted_lanes[i]);
-
-        /*
-         * Fatal, and it has to be. A misspelled lane name that merely warned
-         * would produce a pack missing a whole body of content, which reads as
-         * "the feature is broken" rather than "the build did not include it" —
-         * the exact confusion lanes exist to end.
-         */
-        if( !lane )
-        {
-            fprintf(stderr, "sscompile: no lane '%s' under %s/ported\n", wanted_lanes[i],
-                    content_root);
-            fprintf(stderr, "  declared lanes:%s", lane_set.count ? "" : " (none)");
-            for( j = 0; j < lane_set.count; j++ )
-                fprintf(stderr, " %s", lane_set.lanes[j].name);
-            fprintf(stderr, "\n");
-            return 2;
-        }
-        lane->enabled = 1;
-    }
-    for( i = 0; i < unwanted_lane_count; i++ )
-    {
-        struct SSC_Lane* lane = SSC_LaneFind(&lane_set, unwanted_lanes[i]);
-
-        if( !lane )
-        {
-            fprintf(stderr, "sscompile: no lane '%s' under %s/ported\n", unwanted_lanes[i],
-                    content_root);
-            return 2;
-        }
-        lane->enabled = 0;
-    }
-
-    if( list_lanes )
-    {
-        for( i = 0; i < lane_set.count; i++ )
-        {
-            const struct SSC_Lane* lane = &lane_set.lanes[i];
-
-            printf("%s\t%s\tdefault=%s\tconstant=%s\n", lane->name,
-                   lane->enabled ? "on" : "off", lane->enabled_by_default ? "on" : "off",
-                   lane->constant[0] ? lane->constant : "-");
-        }
-        return 0;
-    }
-
-    /*
-     * The tree's own defaults before any lane's, so `pack_count == 0` still
-     * means "the caller named no pack directory" rather than "no lane did".
-     */
     if( pack_count == 0 )
     {
         /*
@@ -679,60 +512,6 @@ ssc_main_body(int argc, char** argv)
         packs[pack_count++] = pack_default;
         snprintf(configs_default, sizeof(configs_default), "%s/../../configs", src);
         packs[pack_count++] = configs_default;
-    }
-
-    for( i = 0; i < lane_set.count; i++ )
-    {
-        struct SSC_Lane* lane = &lane_set.lanes[i];
-
-        if( lane->enabled )
-            enabled_lane_count++;
-        for( j = 0; j < lane->script_count; j++ )
-        {
-            /*
-             * A lane's server scripts sit *inside* the `--src` tree, so the
-             * exclusion is unconditional and the lane's own root is what puts
-             * them back. Excluding only when the lane was off looked equivalent
-             * and was not: an enabled lane was then walked twice, once by `--src`
-             * and once as its own root, and every name in it was a duplicate
-             * declaration. An exclusion never cancels its own root
-             * (SSC_CompileRoots), which is what makes the pair work.
-             *
-             * A lane whose scripts directory does not exist excludes nothing and
-             * adds an empty root; both are no-ops.
-             */
-            excludes[exclude_count++] = lane->scripts[j];
-            if( !lane->enabled )
-                continue;
-            if( source_root_count == SSC_MAIN_MAX_SOURCE_ROOTS )
-            {
-                fprintf(stderr, "sscompile: too many lane source roots\n");
-                return 2;
-            }
-            source_roots[source_root_count].dir = lane->scripts[j];
-            source_roots[source_root_count].weak = 0;
-            source_root_count++;
-        }
-        if( !lane->enabled )
-            continue;
-        for( j = 0; j < lane->pack_count; j++ )
-        {
-            if( pack_count == SSC_MAIN_MAX_PACKS )
-            {
-                fprintf(stderr, "sscompile: too many --pack directories\n");
-                return 2;
-            }
-            packs[pack_count++] = lane->packs[j];
-        }
-        for( j = 0; j < lane->component_root_count; j++ )
-        {
-            if( component_root_count == SSC_MAIN_MAX_COMPONENT_ROOTS )
-            {
-                fprintf(stderr, "sscompile: too many --component-root directories\n");
-                return 2;
-            }
-            component_roots[component_root_count++] = lane->component_roots[j];
-        }
     }
 
     if( !constants )
@@ -800,12 +579,8 @@ ssc_main_body(int argc, char** argv)
         }
     }
 
-    /*
-     * `--src` last among the strong roots and the seams last of all, so the
-     * declaration order is: the base tree, then the lanes it does have, then the
-     * defaults for the lanes it does not. Only that order lets a seam see that
-     * its name is already taken (SSC_CompileRoots).
-     */
+    /* `--src` first, then a `--sources` list's other directory lines, in the
+     * list's order. */
     if( source_root_count == SSC_MAIN_MAX_SOURCE_ROOTS )
     {
         fprintf(stderr, "sscompile: too many source roots\n");
@@ -814,7 +589,6 @@ ssc_main_body(int argc, char** argv)
     if( src )
     {
         source_roots[source_root_count].dir = src;
-        source_roots[source_root_count].weak = 0;
         source_root_count++;
     }
     for( i = 0; i < sources_root_count; i++ )
@@ -825,29 +599,8 @@ ssc_main_body(int argc, char** argv)
             return 1;
         }
         source_roots[source_root_count].dir = sources_roots[i];
-        source_roots[source_root_count].weak = 0;
         source_root_count++;
     }
-    /* The convention, so a tree that has seams does not have to say so on every
-     * command line and one that has none needs no flag at all. */
-    if( seam_count == 0 && src )
-    {
-        snprintf(seam_default, sizeof(seam_default), "%s/lane_seams", src);
-        if( path_exists(seam_default) )
-            seams[seam_count++] = seam_default;
-    }
-    for( i = 0; i < seam_count; i++ )
-    {
-        if( source_root_count == SSC_MAIN_MAX_SOURCE_ROOTS )
-        {
-            fprintf(stderr, "sscompile: too many source roots\n");
-            return 1;
-        }
-        source_roots[source_root_count].dir = seams[i];
-        source_roots[source_root_count].weak = 1;
-        source_root_count++;
-    }
-
     sources.packs = packs;
     sources.pack_count = pack_count;
     sources.component_roots = component_roots;
@@ -855,7 +608,6 @@ ssc_main_body(int argc, char** argv)
     sources.constants = constants;
     sources.content_root = content_root;
     sources.src = src;
-    sources.lane_set = &lane_set;
     sources.constant_files = (const char* const*)constant_files;
     sources.constant_file_count = constant_file_count;
     for( i = 0; i < sources_root_count; i++ )
@@ -863,32 +615,12 @@ ssc_main_body(int argc, char** argv)
     sources.extra_roots = sources_root_ptrs;
     sources.extra_root_count = sources_root_count;
 
-    /* Named, not counted. "3 of 4 lanes" is exactly the report that lets a
-     * session spend an hour on content that was never compiled. */
-    lanes_label[0] = '\0';
-    if( lane_set.count )
-    {
-        printf("lanes: %d of %d compiled —", enabled_lane_count, lane_set.count);
-        for( i = 0; i < lane_set.count; i++ )
-        {
-            printf(" %s=%s", lane_set.lanes[i].name, lane_set.lanes[i].enabled ? "on" : "off");
-            if( lane_set.lanes[i].enabled )
-            {
-                size_t used = strlen(lanes_label);
-
-                snprintf(lanes_label + used, sizeof(lanes_label) - used, "%s%s", used ? " " : "",
-                         lane_set.lanes[i].name);
-            }
-        }
-        printf("\n");
-    }
-
     /*
      * The incremental build, unless a --serve session wants the whole program in
      * memory to recompile against. Everything that decides what a unit compiles
      * to without being a file the build reads goes into the configuration key:
-     * the compiler binary, the format version, the lane selection and each
-     * lane's descriptor, and every root and pack directory in order.
+     * the compiler binary, the format version, and every root and pack
+     * directory in order.
      */
     if( !serve )
     {
@@ -904,18 +636,9 @@ ssc_main_body(int argc, char** argv)
             key = ssc_hash_str(key, constants);
         key = ssc_hash_str(key, content_root);
         for( i = 0; i < source_root_count; i++ )
-            key = ssc_hash_u64(ssc_hash_str(key, source_roots[i].dir), (uint64_t)source_roots[i].weak);
+            key = ssc_hash_str(key, source_roots[i].dir);
         for( i = 0; i < exclude_count; i++ )
             key = ssc_hash_str(key, excludes[i]);
-        for( i = 0; i < lane_set.count; i++ )
-        {
-            const struct SSC_Lane* lane = &lane_set.lanes[i];
-
-            key = ssc_hash_str(key, lane->name);
-            key = ssc_hash_u64(key, (uint64_t)lane->enabled);
-            key = ssc_hash_str(key, lane->constant);
-        }
-
         /* The listed files by path, and each constant file by its stamp too:
          * the build tracks the scripts' own stamps, not a constant file's. */
         for( i = 0; i < source_file_count; i++ )
@@ -945,7 +668,6 @@ ssc_main_body(int argc, char** argv)
         options.excludes = excludes;
         options.exclude_count = exclude_count;
         options.config_key = key;
-        options.lanes = lanes_label;
         options.load_symbols = load_symbols;
         options.load_context = &sources;
         options.full = full;
@@ -1078,12 +800,11 @@ int
 main(int argc, char** argv)
 {
 #ifdef _WIN32
-    /* Every path the compiler builds and compares is '/'-separated (a lane's
-     * script directories are recognised by prefix), and Windows tools hand it
-     * '\' (Python's os.path.join in tools/build_packs.py): a base pack whose
-     * --src read "...\server\scripts" took the lanes' scripts as its own and
-     * failed 100 units. Its arguments are paths and names, so all are made
-     * '/'. Windows accepts either separator. */
+    /* Every path the compiler builds and compares is '/'-separated (an
+     * excluded script is recognised by prefix), and Windows tools hand it
+     * '\' (Python's os.path.join in tools/build_packs.py). Its arguments are
+     * paths and names, so all are made '/'. Windows accepts either
+     * separator. */
     for( int i = 1; i < argc; i++ )
         for( char* scan = argv[i]; *scan; scan++ )
             if( *scan == '\\' )

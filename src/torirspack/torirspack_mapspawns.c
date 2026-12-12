@@ -20,7 +20,6 @@ struct Collect
     uint32_t bit;
     struct TorirsPack_Errors* errors;
     /* the file being read */
-    int origin;
     const char* strip;
     /* the merge, before suppressions */
     struct ToriRSServerMapNpcSpawn* npcs;
@@ -189,7 +188,6 @@ on_file(
     c->files = grow(c->files, &c->file_capacity, c->file_count, sizeof(*c->files));
     file = &c->files[c->file_count++];
     memset(file, 0, sizeof(*file));
-    file->origin = c->origin;
     file->path = strdup(rel);
     assert(file->path);
     file->npc_first = (uint32_t)c->npc_count;
@@ -220,8 +218,6 @@ TorirsPack_MapSpawnsCollect(
     int output,
     const char* content,
     const char* spawns_dir,
-    const char (*lanes)[128],
-    int lane_count,
     struct ToriRSMapSpawns* out,
     struct TorirsPack_MapSpawnsStats* stats,
     struct TorirsPack_Errors* errors)
@@ -237,8 +233,6 @@ TorirsPack_MapSpawnsCollect(
     assert(output < config->output_count);
     assert(content);
     assert(spawns_dir);
-    assert(lane_count >= 0);
-    assert(lane_count == 0 || lanes);
     assert(out);
     assert(stats);
     assert(errors);
@@ -256,14 +250,9 @@ TorirsPack_MapSpawnsCollect(
         return TorirsPack_ErrorAdd(errors, config->path, 0,
                                    "the layout has no %s type: spawns name npcs and objs",
                                    c.types[TORIRS_SPAWN_NPC] ? "obj" : "npc");
-    if( lane_count > TORIRS_MAPSPAWNS_LANES_MAX )
-        return TorirsPack_ErrorAdd(errors, config->path, 0, "more than %d lanes",
-                                   TORIRS_MAPSPAWNS_LANES_MAX);
 
-    /* The base tree (and a world's own spawn folder after it: `spawns` may
-     * name several directories), then each lane:
-     * ToriRSServer_ContentLoadSpawnsWithLanes. */
-    c.origin = TORIRS_MAPSPAWNS_ORIGIN_SPAWNS;
+    /* The base tree, and a world's own spawn folder after it: `spawns` may
+     * name several directories (ToriRSServer_ContentLoadSpawns). */
     {
         const char* word = spawns_dir;
         char dirs[4][1600];
@@ -288,17 +277,6 @@ TorirsPack_MapSpawnsCollect(
                 word++;
         }
         snprintf(dir, sizeof(dir), "%s", d ? dirs[0] : content);
-    }
-    c.origin = TORIRS_MAPSPAWNS_ORIGIN_LANE;
-    c.strip = content;
-    for( int l = 0; l < lane_count; l++ )
-    {
-        char lane_dir[1600];
-
-        snprintf(lane_dir, sizeof(lane_dir), "%s/ported/%s/configs", content, lanes[l]);
-        ToriRSSpawnText_Walk(lane_dir, on_file, &c);
-        snprintf(out->lanes[l], sizeof(out->lanes[l]), "%s", lanes[l]);
-        out->lane_count++;
     }
     stats->files = c.file_count;
     stats->npc_rows = c.npc_count;
@@ -374,9 +352,8 @@ TorirsPack_MapSpawnsAdd(
     assert(encoded);
     memset(encoded, 0, sizeof(*encoded));
     memset(&errors, 0, sizeof(errors));
-    ok = TorirsPack_MapSpawnsCollect(config, output, sources->content, sources->spawns,
-                                     sources->lanes, sources->lane_count, &spawns, &stats,
-                                     &errors);
+    ok = TorirsPack_MapSpawnsCollect(config, output, sources->content, sources->spawns, &spawns,
+                                     &stats, &errors);
     for( int e = 0; e < errors.count; e++ )
     {
         const struct RSCache_PackRevError* error = &errors.list[e];
@@ -400,10 +377,10 @@ TorirsPack_MapSpawnsAdd(
         ToriRSMapSpawns_Encode(&spawns, encoded);
         for( int s = 0; s < encoded->square_count; s++ )
             square_bytes += encoded->square_sizes[s];
-        printf("  spawns     %d file(s) (%d lane(s)): %d npc row(s), %d obj row(s), %d "
+        printf("  spawns     %d file(s): %d npc row(s), %d obj row(s), %d "
                "suppression row(s) removing %d spawn(s) (%d matched nothing): %d npc and %d obj "
                "in %d square(s), %d event(s); %u + %u bytes\n",
-               stats.files, spawns.lane_count, stats.npc_rows, stats.obj_rows,
+               stats.files, stats.npc_rows, stats.obj_rows,
                stats.suppression_rows, stats.suppressed, stats.unmatched, spawns.npc_count,
                spawns.obj_count, encoded->square_count, spawns.events.count, encoded->info_size,
                square_bytes);
@@ -549,14 +526,6 @@ TorirsPack_MapSpawnsCompare(
             note(&other, out, "  event %d: text %s, index %s\n", e, text->events.names[e],
                  index->events.names[e]);
     }
-    if( text->lane_count != index->lane_count )
-        note(&other, out, "  lanes: text %d, index %d\n", text->lane_count, index->lane_count);
-    for( int l = 0; l < text->lane_count && l < index->lane_count; l++ )
-    {
-        if( strcmp(text->lanes[l], index->lanes[l]) != 0 )
-            note(&other, out, "  lane %d: text %s, index %s\n", l, text->lanes[l],
-                 index->lanes[l]);
-    }
     if( text->file_count != index->file_count )
         note(&other, out, "  files: text %d, index %d\n", text->file_count, index->file_count);
     for( int f = 0; f < text->file_count && f < index->file_count; f++ )
@@ -564,12 +533,11 @@ TorirsPack_MapSpawnsCompare(
         const struct ToriRSMapSpawnsFile* a = &text->files[f];
         const struct ToriRSMapSpawnsFile* b = &index->files[f];
 
-        if( a->origin != b->origin || strcmp(a->path, b->path) != 0 ||
+        if( strcmp(a->path, b->path) != 0 ||
             a->npc_first != b->npc_first || a->npc_count != b->npc_count ||
             a->obj_first != b->obj_first || a->obj_count != b->obj_count )
-            note(&other, out, "  file %d: text %d %s %u+%u %u+%u, index %d %s %u+%u %u+%u\n", f,
-                 a->origin, a->path, a->npc_first, a->npc_count, a->obj_first, a->obj_count,
-                 b->origin, b->path, b->npc_first, b->npc_count, b->obj_first, b->obj_count);
+            note(&other, out, "  file %d: text %s %u+%u %u+%u, index %s %u+%u %u+%u\n", f,
+                 a->path, a->npc_first, a->npc_count, a->obj_first, a->obj_count, b->path, b->npc_first, b->npc_count, b->obj_first, b->obj_count);
     }
     if( text->suppression_rows != index->suppression_rows || text->suppressed != index->suppressed )
         note(&other, out, "  suppressions: text %u rows removing %u, index %u removing %u\n",

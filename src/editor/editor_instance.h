@@ -84,7 +84,7 @@ struct Editor_InstanceSquare
 {
     int map_x;
     int map_z;
-    /** The source's full key ("m50_50", "ported/<lane>/maps/m50_50"). */
+    /** The source's full key ("m50_50", "maps/torirs/m50_50"). */
     char key[EDITOR_DOC_KEY_MAX];
 };
 

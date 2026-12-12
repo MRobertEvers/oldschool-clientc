@@ -69,7 +69,7 @@ test_round_trip(void)
         "area A | level 0 | rects 1 2 3 4",
         ("# header\n\narea Lumbridge castle | level 0 | rects 3205 3208 3225 3226 | colour 2 | note The castle\n"
          "// a slash comment\n"
-         "collection Lumbridge | squares m50_50 m50_51 ported/testlane/maps/m50_50 | note Start\n\n"),
+         "collection Lumbridge | squares m50_50 m50_51 maps/testworld/m50_50 | note Start\n\n"),
         ("area   Spaced  name   |level all|  rects 10 20 30 40 ,  50 60 70 80|note  x\r\n"
          "collection Empty | squares\r\n"),
         "area B | rects 5 5 5 5 | level 3 | color 7\n",
@@ -146,7 +146,7 @@ test_refusals(void)
     CHECK(!Editor_AreaNameValid("#x"), "a comment marker");
     CHECK(!Editor_AreaNameValid(""), "empty");
     CHECK(Editor_CollectionKeyValid("m50_50"), "bare key");
-    CHECK(Editor_CollectionKeyValid("ported/testlane/maps/m16_101"), "storage key");
+    CHECK(Editor_CollectionKeyValid("maps/testworld/m16_101"), "storage key");
     CHECK(!Editor_CollectionKeyValid("m50_50x"), "trailing junk");
     CHECK(!Editor_CollectionKeyValid("/abs/m1_1"), "absolute storage");
 }
@@ -193,9 +193,9 @@ test_format(void)
     snprintf(coll[0].name, sizeof(coll[0].name), "Lumbridge");
     CHECK(Editor_CollectionAdd(&coll[0], "m50_50"), "add a key");
     CHECK(!Editor_CollectionAdd(&coll[0], "m50_50"), "not twice");
-    CHECK(Editor_CollectionAdd(&coll[0], "ported/testlane/maps/m50_51"), "a storage key");
+    CHECK(Editor_CollectionAdd(&coll[0], "maps/testworld/m50_51"), "a storage key");
     Editor_CollectionFormat(&coll[0], row, sizeof(row));
-    CHECK(strcmp(row, "collection Lumbridge | squares m50_50 ported/testlane/maps/m50_51") == 0, "row: '%s'", row);
+    CHECK(strcmp(row, "collection Lumbridge | squares m50_50 maps/testworld/m50_51") == 0, "row: '%s'", row);
     CHECK(Editor_AreasParseLine(row, NULL, &coll[1]) == EDITOR_AREAS_LINE_COLLECTION, "parses back");
     CHECK(memcmp(&coll[0], &coll[1], sizeof(coll[0])) == 0, "the same collection");
     CHECK(Editor_CollectionRemove(&coll[0], "m50_50") && coll[0].square_count == 1, "remove");

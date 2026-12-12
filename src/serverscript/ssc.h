@@ -249,7 +249,7 @@ typedef void (*SSC_QueryObserver)(void* context, int query, const char* name, in
 typedef void (*SSC_InputObserver)(void* context, const char* path, int is_dir);
 struct dirent;
 /** SSC_DirEntryIsDir's question, answered by the incremental build from what
- *  it already knows (ssc_build.c): an editor lane's tree is one symlink per
+ *  it already knows (ssc_build.c): an editor save lane's tree is one symlink per
  *  file, and every loader's walk would stat the same ~56,000 again. */
 typedef int (*SSC_EntryIsDirAsker)(void* context, const struct dirent* entry, const char* path);
 
@@ -345,42 +345,11 @@ SSC_SymbolsLoadPack(
     const char* path,
     enum SSC_SymbolKind kind);
 
-/**
- * Loads one `id=name` pack file, taking its kind from its filename.
- *
- * The single-file form of SSC_SymbolsLoadPackDir, for a lane that needs exactly
- * one index out of a directory holding many. A lane's own `configs/` is the
- * case that forced it: the whole directory is known-stale against that lane's
- * own `pack/`, so loading all of it drags that drift into every other lane's
- * symbol table, while the one aggregate compack beside it is all that is wanted.
- */
-int
-SSC_SymbolsLoadPackFile(
-    struct SSC_Symbols* symbols,
-    const char* path);
-
 /** Loads a `^name value` constant file. */
 int
 SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path);
-
-/**
- * Declare `^name` with a literal value that has no file behind it.
- *
- * A lane's feature flag: `^curses_enabled` is 1 in a build that compiled the
- * Ancient Curses lane and 0 in one that did not, and shared files test it
- * unconditionally — an undefined constant is a compile error, not a false. It
- * comes from the build's lane selection rather than from content, so nothing in
- * the tree can state it. `origin` names what declared it, for the duplicate
- * diagnostic. Returns 0 when the name is already declared.
- */
-int
-SSC_SymbolsDefineConstant(
-    struct SSC_Symbols* symbols,
-    const char* name,
-    const char* text,
-    const char* origin);
 
 /** The file a pack revconfig's directory holds (`pack_revconfig_<name>.ini`). */
 #define SSC_PACK_REVCONFIG_PREFIX "pack_revconfig_"
@@ -637,17 +606,14 @@ SSC_ScanDeclarations(
 /**
  * Check one declaration against everything registered so far.
  *
- * Returns 1 when it needs an id (pass it to SSC_DeclareAt), 0 when it is a lane
- * seam a strong root already declared (no id; the compile pass drops its body),
- * -1 on a duplicate, with `diag` filled in. Register every strong root's
- * declarations before any weak (`weak` = 1) one.
+ * Returns 1 when it needs an id (pass it to SSC_DeclareAt), -1 on a
+ * duplicate, with `diag` filled in.
  */
 int
 SSC_DeclarePrepare(
     struct SSC_Compiler* compiler,
     const struct SSC_Decl* decl,
     const char* path,
-    int weak,
     struct SSC_Diag* diag);
 
 /** Register a prepared declaration at script id `id`, which must be free. */
@@ -655,8 +621,7 @@ int
 SSC_DeclareAt(
     struct SSC_Compiler* compiler,
     const struct SSC_Decl* decl,
-    int id,
-    int weak);
+    int id);
 
 /** Grow the id table to at least `size` slots — the ids of retired scripts
  *  stay in the pack as empty slots rather than being reused. */
@@ -676,32 +641,17 @@ SSC_CompileDir(
     const char* dir,
     struct SSC_Diag* diag);
 
-/**
- * One directory of `.rs2` sources, and what a name declared in it means.
- *
- * `weak` marks a *seam*: a definition the base tree provides so that a call site
- * compiles whether or not the lane that really implements it is in this build.
- * A strong (non-weak) definition of the same name — which is what a lane ships —
- * replaces it outright, body included. Without this the two are simply a
- * duplicate script name, which SSC_Declare refuses, so the base tree could never
- * name a lane's procedure and every lane was mandatory.
- *
- * Weak only ever loses to strong. Two weak definitions of one name, or two
- * strong ones, are still the duplicate they always were.
- */
+/** One directory of `.rs2` sources. */
 struct SSC_SourceRoot
 {
     const char* dir;
-    int weak;
 };
 
 /**
  * Compile several source roots as one pack, skipping anything under `excludes`.
  *
- * The exclusions are path prefixes, and they exist because a lane's server
- * scripts live *inside* the base tree (`server/scripts/ported_<lane>`): a build
- * that leaves the lane out has to subtract that subtree from the base walk, not
- * merely decline to add it.
+ * The exclusions are path prefixes: the official scripts a world replaces
+ * with its own copies (a `--sources` list's `<official> -> <copy>` lines).
  *
  * Paths are sorted across all roots together, so a file's script id does not
  * depend on which root it arrived through.
@@ -752,18 +702,6 @@ uint64_t
 SSC_ScriptQueryDigest(
     struct SSC_Compiler* compiler,
     const char* name);
-
-/** A seam name a strong root took over (its body is not compiled). */
-int
-SSC_IsShadowed(
-    struct SSC_Compiler* compiler,
-    const char* name);
-
-/** Mark the files compiled next as a lane seam root's (see SSC_SourceRoot). */
-void
-SSC_SetWeakSource(
-    struct SSC_Compiler* compiler,
-    int weak);
 
 /** What the scripts compiled next record as their source path
  *  (SSVM_Script.source_path) in place of the path they are read from; "" for

@@ -169,7 +169,7 @@ transcoded and verified in the marked Summoning overlay.
 
 The ordinary familiar arrival effect is implemented for both initial pouch
 summoning and **Call familiar** in
-[`summoning_core.rs2`](../../OSRS-Content/osrs-content/server/scripts/ported_scape2009_summoning/scripts/summoning_core.rs2).
+[`summoning_core.rs2`](../../OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/scripts/summoning_core.rs2).
 Immediately after the familiar is added or relocated, the active NPC receives
 the size-appropriate spot graphic and sound `188` is played. Dreadfowl uses
 the small graphic; Spirit wolf and Spirit terrorbird use the large graphic.
@@ -207,7 +207,7 @@ Runtime verification observes target sequence `20312` advancing on spotanim
 `20001` for Dreadfowl and `20002` for Spirit wolf. Captured frames show the
 complete familiar remaining visible while the translucent shard ring changes
 shape around its feet. All new configs, models, animation data, scripts, and
-pack membership remain inside `ported/scape2009_summoning`; no original target
+pack membership remain inside the torirs_extras world's `summoning/` folders; no original target
 cache content is edited.
 
 ## Confidence and limitations

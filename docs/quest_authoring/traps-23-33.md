@@ -373,7 +373,7 @@ press at all; both now bind `[if_button,...]` (`mcannon_broken_cannon.rs2`, 7;
 sequence on op 0 sets `varbit_grim_piano_used` (scratch 22/0); conformance row
 `seam.if1_toolkit_and_piano_op0`. The op-1 arming at `mcannon_broken_cannon.rs2:87-93` is left in
 (an op-1 press now falls through to `[if_button,...]`). The last numbered binding seam1's scan of
-all 580 left on an IF1 name is `wornitems:call_follower` (summoning lane, compiled off).
+all 580 left on an IF1 name is `wornitems:call_follower` (Summoning, in the torirs_extras world only).
 
 `%if1..%if6` are `scope=temp` screen scratch since seam24 (every open screen refills them; Death's
 Coffer's balance is `%death_coffer_balance`, and `~death_coffer_login_migrate` moves a pre-seam23

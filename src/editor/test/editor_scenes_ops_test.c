@@ -1099,7 +1099,7 @@ test_lane_life_cycle(void)
     CHECK(strcmp(text, "1.5 MB") == 0, "sizes: megabytes to one place (%s)", text);
     CHECK(Editor_LanesPathSquare("maps/m67_50.jm2", &x, &z) && x == 67 && z == 50, "a terrain file names its square (%d,%d)",
         x, z);
-    CHECK(Editor_LanesPathSquare("ported/some_lane/maps/m3_104.jm2", &x, &z) && x == 3 && z == 104,
+    CHECK(Editor_LanesPathSquare("maps/some_world/m3_104.jm2", &x, &z) && x == 3 && z == 104,
         "in any storage (%d,%d)", x, z);
     CHECK(!Editor_LanesPathSquare("maps/m67_50.jl2", &x, &z) && !Editor_LanesPathSquare("maps/m67_50.jm2.tmp", &x, &z)
               && !Editor_LanesPathSquare("server/scripts/quest.rs2", &x, &z),

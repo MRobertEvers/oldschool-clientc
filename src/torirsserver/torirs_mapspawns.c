@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INFO_FIXED 36u
+#define INFO_FIXED 32u
 #define NPC_ROW 14u
 #define OBJ_ROW 15u
 
@@ -160,8 +160,6 @@ ToriRSMapSpawns_Encode(
     assert(spawns->obj_count == 0 || spawns->objs);
     assert(spawns->events.count >= 0);
     assert(spawns->events.count <= TORIRS_SPAWN_EVENT_MAX);
-    assert(spawns->lane_count >= 0);
-    assert(spawns->lane_count <= TORIRS_MAPSPAWNS_LANES_MAX);
     assert(spawns->file_count == 0 || spawns->files);
     memset(out, 0, sizeof(*out));
 
@@ -262,25 +260,19 @@ ToriRSMapSpawns_Encode(
     put32(&info, (uint32_t)out->square_count);
     put32(&info, (uint32_t)spawns->file_count);
     put32(&info, (uint32_t)spawns->events.count);
-    put32(&info, (uint32_t)spawns->lane_count);
     put32(&info, spawns->suppression_rows);
     put32(&info, spawns->suppressed);
     for( int e = 0; e < spawns->events.count; e++ )
         put_text(&info, spawns->events.names[e]);
-    for( int l = 0; l < spawns->lane_count; l++ )
-        put_text(&info, spawns->lanes[l]);
     for( int f = 0; f < spawns->file_count; f++ )
     {
         const struct ToriRSMapSpawnsFile* file = &spawns->files[f];
 
         assert(file->path);
-        assert(file->origin == TORIRS_MAPSPAWNS_ORIGIN_SPAWNS ||
-               file->origin == TORIRS_MAPSPAWNS_ORIGIN_LANE);
         assert(file->npc_first == npc_next);
         assert(file->obj_first == obj_next);
         npc_next += file->npc_count;
         obj_next += file->obj_count;
-        put8(&info, (uint32_t)file->origin);
         put_text(&info, file->path);
         put32(&info, file->npc_first);
         put32(&info, file->npc_count);
@@ -409,7 +401,6 @@ ToriRSMapSpawns_Decode(
     uint32_t stated_squares;
     uint32_t file_count;
     uint32_t event_count;
-    uint32_t lane_count;
     uint8_t* npc_seen;
     uint8_t* obj_seen;
     uint32_t npc_next = 0;
@@ -432,7 +423,6 @@ ToriRSMapSpawns_Decode(
     stated_squares = get32(&r);
     file_count = get32(&r);
     event_count = get32(&r);
-    lane_count = get32(&r);
     out->suppression_rows = get32(&r);
     out->suppressed = get32(&r);
     if( r.bad )
@@ -447,9 +437,6 @@ ToriRSMapSpawns_Decode(
     if( event_count > TORIRS_SPAWN_EVENT_MAX )
         return fail(out, why, why_size, "%u event names, more than %d", event_count,
                     TORIRS_SPAWN_EVENT_MAX);
-    if( lane_count > TORIRS_MAPSPAWNS_LANES_MAX )
-        return fail(out, why, why_size, "%u lanes, more than %d", lane_count,
-                    TORIRS_MAPSPAWNS_LANES_MAX);
     if( npc_count > 0x7FFFFFFFu || obj_count > 0x7FFFFFFFu || file_count > 0x7FFFFFFFu )
         return fail(out, why, why_size, "a count past 2^31");
     for( uint32_t e = 0; e < event_count; e++ )
@@ -462,15 +449,6 @@ ToriRSMapSpawns_Decode(
         memcpy(out->events.names[e], name, strlen(name) + 1);
         out->events.count++;
     }
-    for( uint32_t l = 0; l < lane_count; l++ )
-    {
-        const char* name = get_text(&r, TORIRS_MAPSPAWNS_LANE_NAME);
-
-        if( !name || !name[0] )
-            return fail(out, why, why_size, "lane name %u is missing or too long", l);
-        memcpy(out->lanes[l], name, strlen(name) + 1);
-        out->lane_count++;
-    }
     out->files = calloc((size_t)file_count + 1, sizeof(*out->files));
     assert(out->files);
     for( uint32_t f = 0; f < file_count; f++ )
@@ -478,7 +456,6 @@ ToriRSMapSpawns_Decode(
         struct ToriRSMapSpawnsFile* file = &out->files[f];
         const char* path;
 
-        file->origin = (int)get8(&r);
         path = get_text(&r, 4096);
         file->npc_first = get32(&r);
         file->npc_count = get32(&r);
@@ -489,10 +466,6 @@ ToriRSMapSpawns_Decode(
         file->path = strdup(path);
         assert(file->path);
         out->file_count++;
-        if( file->origin != TORIRS_MAPSPAWNS_ORIGIN_SPAWNS &&
-            file->origin != TORIRS_MAPSPAWNS_ORIGIN_LANE )
-            return fail(out, why, why_size, "file %u (%s): origin %d", f, file->path,
-                        file->origin);
         if( file->npc_first != npc_next || file->obj_first != obj_next ||
             file->npc_count > npc_count - npc_next || file->obj_count > obj_count - obj_next )
             return fail(out, why, why_size, "file %u (%s): its ranges do not follow the "

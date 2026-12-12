@@ -163,8 +163,8 @@ int
 cp_merge_rank_for(int index, const char* path);
 
 /*
- * Ranks: 0 the cache's export (`configs/all.<type>`); 2 a lane's own configs
- * and the `*.generated.*` tables; 3 what a person wrote.
+ * Ranks: 0 the cache's export (`configs/all.<type>`); 1 a world's own records
+ * (configs/<world>/); 2 the `*.generated.*` tables; 3 what a person wrote.
  */
 
 struct RSCache_RegisterField;

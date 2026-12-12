@@ -68,7 +68,7 @@ static const char k_fixture[] =
     "scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp\n"
     "\n"
     "// a cave nobody maps\r\n"
-    "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
+    "scene   tutorial-cave |  note  lit by the trigger | squares maps/tutorial/m16_101\r\n"
     "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
     "scene cooks-kitchen | squares m50_50";
 
@@ -115,8 +115,8 @@ test_round_trip(void)
     CHECK(Editor_ScenesGet(&file, "tutorial-cave", &scene)
               && scene.segments == (EDITOR_SCENE_SEG_NOTE | EDITOR_SCENE_SEG_SQUARES)
               && strcmp(scene.note, "lit by the trigger") == 0
-              && strcmp(scene.squares[0], "ported/tutorial/maps/m16_101") == 0,
-        "a hand-written line: segments in any order, spaces trimmed, a lane storage");
+              && strcmp(scene.squares[0], "maps/tutorial/m16_101") == 0,
+        "a hand-written line: segments in any order, spaces trimmed, a world storage");
     CHECK(Editor_ScenesGet(&file, "cooks-kitchen", &scene) && scene.level == 0 && !scene.above
               && scene.preview_count == 2 && scene.preview[1].value == -2
               && strcmp(scene.preview[1].var, "varbit_golem") == 0,
@@ -249,7 +249,7 @@ test_format(void)
     scene.segments = EDITOR_SCENE_SEG_SQUARES;
     scene.square_count = EDITOR_SCENE_SQUARES_MAX;
     for( int i = 0; i < scene.square_count; i++ )
-        snprintf(scene.squares[i], sizeof(scene.squares[i]), "ported/a_lane_with_a_long_name/maps/m%d_%d", 100 + i, 100);
+        snprintf(scene.squares[i], sizeof(scene.squares[i]), "maps/a_world_with_a_longer_name_here/m%d_%d", 100 + i, 100);
     CHECK(Editor_SceneValid(&scene) && Editor_ScenesFormat(&scene, lines, masks) == 0,
         "sixteen long keys do not fit a line: refused, never cut");
     CHECK(!Editor_SceneNameValid("has space") && !Editor_SceneNameValid("#x") && !Editor_SceneNameValid("")
@@ -359,7 +359,7 @@ test_plans(void)
             "3224,3219,1\n"
             "\n"
             "// a cave nobody maps\r\n"
-            "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
+            "scene   tutorial-cave |  note  lit by the trigger | squares maps/tutorial/m16_101\r\n"
             "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | squares m50_50";
         check_plan("update the smithy", k_fixture, cmd, n, k_after);
@@ -382,7 +382,7 @@ test_plans(void)
             "scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp\n"
             "\n"
             "// a cave nobody maps\r\n"
-            "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
+            "scene   tutorial-cave |  note  lit by the trigger | squares maps/tutorial/m16_101\r\n"
             "scene cooks-kitchen | squares m50_50\n"
             "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | note the range";
@@ -398,8 +398,8 @@ test_plans(void)
     CHECK(strcmp(label, "Rename scene tutorial-cave to cave") == 0, "label: %s", label);
     {
         char after[4096];
-        const char* old_line = "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r";
-        const char* new_line = "scene cave | squares ported/tutorial/maps/m16_101 | note lit by the trigger";
+        const char* old_line = "scene   tutorial-cave |  note  lit by the trigger | squares maps/tutorial/m16_101\r";
+        const char* new_line = "scene cave | squares maps/tutorial/m16_101 | note lit by the trigger";
         char* at;
         snprintf(after, sizeof(after), "%s", k_fixture);
         at = strstr(after, old_line);
@@ -424,7 +424,7 @@ test_plans(void)
             "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
             "\n"
             "// a cave nobody maps\r\n"
-            "scene   tutorial-cave |  note  lit by the trigger | squares ported/tutorial/maps/m16_101\r\n"
+            "scene   tutorial-cave |  note  lit by the trigger | squares maps/tutorial/m16_101\r\n"
             "scene cooks-kitchen | level 0 | preview varp29=11 varbit_golem=-2\n"
             "scene cooks-kitchen | squares m50_50";
         check_plan("delete the smithy", k_fixture, cmd, n, k_after);

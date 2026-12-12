@@ -1,8 +1,8 @@
 """Reading cachepack config text: `[name]` blocks of `key=value` lines.
 
-The content tree's config text (rank 0 `configs/all.<type>`, and the rank-1
-`server/scripts/**/configs/*.<type>` / `ported/**/configs/*.<type>` overlays)
-states every key of a record. A key the record does not set is written with a
+The content tree's config text (rank 0 `configs/all.<type>`, a world's own
+records `configs/<world>/*.<type>`, and the rank-1
+`server/scripts/**/configs/*.<type>` overlays) states every key of a record. A key the record does not set is written with a
 MARKER instead of being left out:
 
     name=default      the field is ABSENT -- exactly as if the line were missing

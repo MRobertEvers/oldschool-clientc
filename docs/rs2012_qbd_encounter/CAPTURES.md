@@ -24,12 +24,12 @@ SDL_VIDEODRIVER=dummy TORIRSSERVER_SAVES=<scratch-saves> TORIRS_NO_CACHE_BAKE=1 
 TORIRS_NET_CHEAT='rs2012qbdmanifest;rs2012qbdheal;…;rs2012qbddrain;rs2012qbdrestore;…' \
 TORIRS_NET_CHEAT_EVERY=180 TORIRS_NET_CHEAT_ROTATE=1 \
 TORIRS_BMP_SERIES=<dir>,400,20,240 TORIRS_MAX_FRAMES=5600 \
-./run-live.sh manifests/manifest_osrs239_rs2012.ini qbdshot test
+./run-live.sh <a torirs_extras manifest> qbdshot test
 ```
 
 `TORIRSSERVER_SAVES` must point at a scratch directory — headless runs write the
 save back, so a shared one carries state (and deaths) between runs.
-`TORIRS_NO_CACHE_BAKE=1` avoids the from-scratch `cache.osrs239.rs2012`
+`TORIRS_NO_CACHE_BAKE=1` avoids the from-scratch `<the torirs_extras cache>`
 repack that `RS2012_QBD_TD.md` records as corrupting QBD's awake render.
 
 ## What the captures show
@@ -82,7 +82,7 @@ offset, which is why each wall type needs its own spawn anchor (§6.1).
 
   | Suspect | Evidence it is not the cause |
   |---|---|
-  | Invisible/missing mesh | lane `rs2012_model_70761.ob3` renders opaque standalone |
+  | Invisible/missing mesh | import `rs2012_model_70761.ob3` renders opaque standalone |
   | Broken rig/animation | same model posed by a frame of its own seq 16883 renders correctly |
   | NPC type not resolving | `entity_sync: npc type replacement=25004 … model=installed` |
   | Model failed to build | same line reports `installed`, i.e. a non-NULL model |
@@ -104,7 +104,7 @@ offset, which is why each wall type needs its own spawn anchor (§6.1).
   those faces down the erase path instead, which is what the source client's
   SD fallback does. The soul's record is consistent again — 1,931 gouraud
   faces, `face_textures` all -1, colours intact at HSL 36..50372 — and 22,710
-  faces across the lane changed with it.
+  faces across the import changed with it.
 
   It did not make the soul appear. A/B capture, `::rs2012qbdsoul` against an
   identical run with the spawn removed: the two viewports differ by 2,564
@@ -115,13 +115,13 @@ offset, which is why each wall type needs its own spawn anchor (§6.1).
   think the two share a cause in the draw path rather than in the data.
 
   What remains untested is the only link never exercised: the model as it
-  exists **in the composed cache** (archive 110004 of `cache.osrs239.rs2012`)
-  rather than as the lane `.ob3`. Every check above that "proved the model"
-  used the lane file via `rs2012_model_view --model <file>`; the client loads
+  exists **in the composed cache** (archive 110004 of `<the torirs_extras cache>`)
+  rather than as the import `.ob3`. Every check above that "proved the model"
+  used the import file via `rs2012_model_view --model <file>`; the client loads
   the cache archive. A degenerate cache copy — zero faces, or collapsed by
   the OB3/material fallback — would present exactly this signature: builds
   non-NULL, registers, draws nothing. Next step is to extract archive 110004
-  from the composed cache and diff it against the lane file, i.e. audit the
+  from the composed cache and diff it against the import file, i.e. audit the
   backporter's model bake for this id.
 
 - The QA account (99 stats, anti-dragon shield, heal every ~3.6 s) still

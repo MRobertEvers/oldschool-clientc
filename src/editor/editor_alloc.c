@@ -231,9 +231,6 @@ Editor_AllocNsFree(struct Editor_AllocNs* state)
     ToriMem_Free(ToriMem_Editor(), state->content_dir);
     ToriMem_Free(ToriMem_Editor(), state->index_text);
     ToriMem_Free(ToriMem_Editor(), state->table_length);
-    for( int i = 0; i < state->lane_count; i++ )
-        ToriMem_Free(ToriMem_Editor(), state->lanes[i]);
-    ToriMem_Free(ToriMem_Editor(), state->lanes);
     memset(state, 0, sizeof(*state));
 }
 
@@ -449,7 +446,7 @@ feed_members(
 
 /** A tree's member indexes for `ns`: the compack, whose ids are the mark,
  *  and for a non-config namespace its `<pack_dir>/<ns>.pack` (the content
- *  tree's pack/<rev>/, a lane's pack/), whose names are bound but whose ids
+ *  tree's pack/<rev>/), whose names are bound but whose ids
  *  the loader does not count. `index_text` stands for the namespace's own
  *  index (Editor_AllocDocKey "index"). */
 static void
@@ -549,56 +546,6 @@ add_table(
     state->table_count++;
 }
 
-static int
-compare_strings(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(char* const*)a, *(char* const*)b);
-}
-
-/** Every directory under `<content_dir>/ported`, sorted: the loader's lanes. */
-static void
-list_lanes(
-    struct Editor_AllocNs* state,
-    const char* content_dir)
-{
-    char path[4096];
-    DIR* dir;
-    struct dirent* entry;
-    int capacity = 0;
-    struct stat st;
-
-    snprintf(path, sizeof(path), "%s/ported", content_dir);
-    dir = opendir(path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char lane_path[4400];
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(lane_path, sizeof(lane_path), "%s/%s", path, entry->d_name);
-        if( stat(lane_path, &st) != 0 || !S_ISDIR(st.st_mode) )
-            continue;
-        if( state->lane_count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 16;
-            state->lanes = ToriMem_Realloc(ToriMem_Editor(), state->lanes, sizeof(*state->lanes) * (size_t)capacity);
-            assert(state->lanes);
-        }
-        state->lanes[state->lane_count] = ToriMem_Strdup(ToriMem_Editor(), entry->d_name);
-        assert(state->lanes[state->lane_count]);
-        state->lane_count++;
-    }
-    closedir(dir);
-    /* Not with no lanes: qsort's base is declared nonnull (editor_vars.c's
-     * lanes, the same crash at -O3). */
-    if( state->lane_count > 1 )
-        qsort(state->lanes, (size_t)state->lane_count, sizeof(*state->lanes), compare_strings);
-}
-
 /* ---- the rule ------------------------------------------------------------------- */
 
 /** Number the tables by the loader itself (RSCache_NameIdsLoadOverlay over
@@ -647,7 +594,7 @@ renumber(struct Editor_AllocNs* state)
             continue;
         /* First met in the root's table and pinned nowhere (a pin is below
          * the band): a bare name appended to it numbers after these. */
-        if( row->lane == -1 && (int64_t)row->id >= state->server_base )
+        if( !row->world && (int64_t)row->id >= state->server_base )
             state->root_unpinned++;
         names_put(&state->tables, row->name, length, (int64_t)row->id);
         note_bare(state, row->name, length, (int64_t)row->id);
@@ -716,24 +663,13 @@ Editor_AllocNsLoadWith(
         state->index_text[state->index_length] = '\0';
         state->has_index_text = 1;
     }
-    list_lanes(state, content_dir);
-
-    /* The mark: the cache's member index and every lane's. */
+    /* The mark: the cache's member index, then every world's pins. */
     snprintf(path, sizeof(path), "%s/pack/%s", content_dir, state->tree_rev);
     feed_tree_members(state, content_dir, path, ns, index_text);
-    for( int l = 0; l < state->lane_count; l++ )
-    {
-        char lane_tree[4400];
-        char lane_pack[4600];
-
-        snprintf(lane_tree, sizeof(lane_tree), "%s/ported/%s", content_dir, state->lanes[l]);
-        snprintf(lane_pack, sizeof(lane_pack), "%s/pack", lane_tree);
-        feed_tree_members(state, lane_tree, lane_pack, ns, NULL);
-    }
     feed_world_tables(state, content_dir, ns);
 
-    /* The tree's table, as the state numbers it (the loader reads the
-     * lanes' from disk). */
+    /* The tree's table, as the state numbers it (the loader reads every
+     * world's pins from disk). */
     snprintf(path, sizeof(path), "%s/pack/%s/%s.names", content_dir, state->tree_rev, ns);
     add_table(state, path, names_text);
     return renumber(state);

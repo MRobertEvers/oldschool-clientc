@@ -25,7 +25,7 @@
  *   empty cell     a click focuses it (the pane names it empty); New square
  *                  makes a scratch square, placed by Save (below)
  *   Find           m50_50, "50 50", an absolute tile "3222 3218" (pinned),
- *                  an area or region name, a collection name, lane:<name>,
+ *                  an area or region name, a collection name, world:<name>,
  *                  instance: (edpanel_picker_find.h); a cell is shown at
  *                  least EDITOR_PICKER_ZOOM_SHOW px a square and focused
  *   keys           with the well focused (context K, docs/MAPED_HOTKEYS.md
@@ -179,7 +179,7 @@ _Static_assert(SQUARES_SWEEP_SIDE * SQUARES_SWEEP_SIDE <= EDITOR_UI_OPEN_SET_MAX
 enum
 {
     SQUARES_AREA_PAGE = 0,
-    SQUARES_AREA_LANE,
+    SQUARES_AREA_WORLD,
     SQUARES_AREA_INSTANCE,
 };
 
@@ -294,17 +294,17 @@ struct SquaresPanel
     int pin_z;
     int pin_level;
 
-    /** The Area dropdown's rows: the atlas's pages, then "lane: <name>" per
-     *  lane storage, then "Instance space"; rebuilt with the atlas (the
+    /** The Area dropdown's rows: the atlas's pages, then "world: <name>" per
+     *  world storage, then "Instance space"; rebuilt with the atlas (the
      *  dropdown borrows them). */
     char (*area_labels)[TORIRS_CHROME_LABEL_MAX];
     const char** area_rows;
     int area_row_count;
     int area_row_cap;
-    /** What the dropdown shows: a page (SQUARES_AREA_PAGE), a lane's squares
-     *  (`area_lane` its storage), the instance space. */
+    /** What the dropdown shows: a page (SQUARES_AREA_PAGE), a world's squares
+     *  (`area_world` its storage), the instance space. */
     int area_mode;
-    int area_lane;
+    int area_world;
 
     /* The open-set strip: a GRAPH under the atlas. */
     int strip;
@@ -343,7 +343,7 @@ struct SquaresPanel
     int pick_mode;
     int row_pick;
     int dropdown_place;
-    int input_place_lane;
+    int input_place_world;
     /** Copy to's "with its spawns" (a scratch square's Place always brings
      *  them: it is a move). */
     int check_place_spawns;
@@ -364,7 +364,7 @@ struct SquaresPanel
     int place_said_x;
     int place_said_z;
     /** The Stored in rows: label, and the picker storage index (-1 = a new
-     *  lane named in input_place_lane). */
+     *  world named in input_place_world). */
     char place_labels[SQUARES_STORAGE_ROWS + 1][TORIRS_CHROME_LABEL_MAX];
     const char* place_rows[SQUARES_STORAGE_ROWS + 1];
     int place_index[SQUARES_STORAGE_ROWS + 1];
@@ -493,20 +493,20 @@ Editor_Squares_StorageName(
 
 /* ---- the atlas ------------------------------------------------------------------- */
 
-/** The storage the Area dropdown's lane row `row` stands for, or -1 when
- *  the row is no lane's. */
+/** The storage the Area dropdown's world row `row` stands for, or -1 when
+ *  the row is no world's. */
 static int
-squares_area_row_lane(
+squares_area_row_world(
     const struct SquaresPanel* self,
     int row)
 {
     const struct Editor_Picker* picker = &self->picker;
-    char lane[EDITOR_PICKER_NAME_MAX];
+    char world[EDITOR_PICKER_NAME_MAX];
     int at = picker->tab_count;
 
     for( int s = 0; s < picker->storage_count; s++ )
     {
-        if( !Editor_PickerLaneName(picker->storages[s], lane) )
+        if( !Editor_PickerWorldName(picker->storages[s], world) )
             continue;
         if( at == row )
             return s;
@@ -521,9 +521,9 @@ squares_area_row(const struct SquaresPanel* self)
 {
     if( self->area_mode == SQUARES_AREA_INSTANCE )
         return self->area_row_count - 1;
-    if( self->area_mode == SQUARES_AREA_LANE )
+    if( self->area_mode == SQUARES_AREA_WORLD )
         for( int row = self->picker.tab_count; row < self->area_row_count; row++ )
-            if( squares_area_row_lane(self, row) == self->area_lane )
+            if( squares_area_row_world(self, row) == self->area_world )
                 return row;
     return self->picker.active_tab;
 }
@@ -538,8 +538,8 @@ squares_area_show(
 
 /**
  * The Area dropdown (design section 5): the surface, each dungeon map, each
- * instance map, Unmapped (the atlas's pages), then each lane's squares as
- * "lane: <name>", then "Instance space". Built when the atlas arrives, never
+ * instance map, Unmapped (the atlas's pages), then each world's squares as
+ * "world: <name>", then "Instance space". Built when the atlas arrives, never
  * per frame; the dropdown borrows the rows.
  */
 static void
@@ -549,7 +549,7 @@ squares_point_widgets(
 {
     struct Editor_Picker* picker = &self->picker;
     int const need = picker->tab_count + picker->storage_count + 1;
-    char lane[EDITOR_PICKER_NAME_MAX];
+    char world[EDITOR_PICKER_NAME_MAX];
     int n = 0;
 
     if( need > self->area_row_cap )
@@ -570,9 +570,9 @@ squares_point_widgets(
     }
     for( int s = 0; s < picker->storage_count; s++ )
     {
-        if( !Editor_PickerLaneName(picker->storages[s], lane) )
+        if( !Editor_PickerWorldName(picker->storages[s], world) )
             continue;
-        snprintf(self->area_labels[n], TORIRS_CHROME_LABEL_MAX, "lane: %s", lane);
+        snprintf(self->area_labels[n], TORIRS_CHROME_LABEL_MAX, "world: %s", world);
         self->area_rows[n] = self->area_labels[n];
         n++;
     }
@@ -586,9 +586,9 @@ squares_point_widgets(
         n++;
     }
     self->area_row_count = n;
-    /* A lane the atlas no longer holds: back to its page. */
-    if( self->area_mode == SQUARES_AREA_LANE
-        && (self->area_lane >= picker->storage_count || picker->storage_filter != self->area_lane) )
+    /* A world the atlas no longer holds: back to its page. */
+    if( self->area_mode == SQUARES_AREA_WORLD
+        && (self->area_world >= picker->storage_count || picker->storage_filter != self->area_world) )
         self->area_mode = SQUARES_AREA_PAGE;
     ToriRSChrome_DropdownSetOptions(ui->chrome, self->dropdown_area, self->area_rows, n, squares_area_row(self));
 }
@@ -705,8 +705,8 @@ squares_take_atlas(
     struct SquaresPanel* self,
     const struct EditorHost_CatalogSquares* atlas)
 {
-    /* The lane rows follow the storages, so the rows are rebuilt with every
-     * atlas (a new lane is a new row), not only when the pages changed. */
+    /* The world rows follow the storages, so the rows are rebuilt with every
+     * atlas (a new world is a new row), not only when the pages changed. */
     (void)Editor_PickerSetAtlas(&self->picker, atlas);
     /* The cells the user left the pointer and the focus on are answered from
      * the new atlas: after a Place the pointer still stands on the cell it
@@ -1703,12 +1703,12 @@ squares_world_tab(const struct Editor_Picker* picker)
     return picker->active_tab;
 }
 
-/** Back to a page from a lane or the instance space: the lane's storage
+/** Back to a page from a world or the instance space: the world's storage
  *  filter goes with it. */
 static void
 squares_leave_area_mode(struct SquaresPanel* self)
 {
-    if( self->area_mode == SQUARES_AREA_LANE )
+    if( self->area_mode == SQUARES_AREA_WORLD )
         self->picker.storage_filter = -1;
     self->area_mode = SQUARES_AREA_PAGE;
 }
@@ -1738,13 +1738,13 @@ squares_frame_rect(
 }
 
 static void
-squares_show_lane(
+squares_show_world(
     struct EditorUi* ui,
     struct SquaresPanel* self,
     int storage)
 {
     struct Editor_Picker* picker = &self->picker;
-    char lane[EDITOR_PICKER_NAME_MAX];
+    char world[EDITOR_PICKER_NAME_MAX];
     int count = 0;
     int x0 = 1 << 30;
     int x1 = -1;
@@ -1756,8 +1756,8 @@ squares_show_lane(
     if( picker->tab_count > 0 )
         Editor_PickerSetTab(picker, squares_world_tab(picker));
     picker->storage_filter = storage;
-    self->area_mode = SQUARES_AREA_LANE;
-    self->area_lane = storage;
+    self->area_mode = SQUARES_AREA_WORLD;
+    self->area_world = storage;
     for( int i = 0; i < picker->square_count; i++ )
     {
         const struct Editor_PickerSquare* square = &picker->squares[i];
@@ -1773,8 +1773,8 @@ squares_show_lane(
         squares_frame_rect(ui, self, x0, x1, z0, z1);
     ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_storage, storage + 1);
     squares_area_show(ui, self);
-    (void)Editor_PickerLaneName(picker->storages[storage], lane);
-    Editor_UiLog(ui, "editor: lane %s: %d square%s", lane, count, count == 1 ? "" : "s");
+    (void)Editor_PickerWorldName(picker->storages[storage], world);
+    Editor_UiLog(ui, "editor: world %s: %d square%s", world, count, count == 1 ? "" : "s");
     self->user_view = 1;
     self->dirty = 1;
 }
@@ -1856,13 +1856,13 @@ squares_find(
     if( !Editor_PickerFindParse(text, &query) )
     {
         Editor_UiStatus(ui, "Find: '%s' is not a square, tile or name (m50_50, 50 50, 3222 3218, Lumbridge, "
-                            "lane:name, instance:)", text);
+                            "world:name, instance:)", text);
         return 0;
     }
     if( !Editor_PickerFindResolve(picker, &query, names, name_count, &match) )
     {
-        if( query.kind == EDITOR_PICKER_FIND_LANE )
-            Editor_UiStatus(ui, "Find: no lane is called '%s'", query.name);
+        if( query.kind == EDITOR_PICKER_FIND_WORLD )
+            Editor_UiStatus(ui, "Find: no world is called '%s'", query.name);
         else
             Editor_UiStatus(ui, "Find: no area, region or collection is called '%s'", query.name);
         return 0;
@@ -1891,15 +1891,15 @@ squares_find(
             && picker->tabs[squares_world_tab(picker)].area == EDITOR_PICKER_TAB_FULL
             && !Editor_PickerSquareOnTab(picker, match.square, picker->active_tab) )
             result.tab = squares_world_tab(picker);
-        /* A lane's page keeps showing a square of the lane; anything else
+        /* A world's page keeps showing a square of the world; anything else
          * goes back to the page the square is on. */
         if( self->area_mode == SQUARES_AREA_INSTANCE
-            || (self->area_mode == SQUARES_AREA_LANE
-                && (match.square < 0 || picker->squares[match.square].storage != self->area_lane)) )
+            || (self->area_mode == SQUARES_AREA_WORLD
+                && (match.square < 0 || picker->squares[match.square].storage != self->area_world)) )
         {
-            int const was_lane = self->area_mode == SQUARES_AREA_LANE;
+            int const was_world = self->area_mode == SQUARES_AREA_WORLD;
             squares_leave_area_mode(self);
-            if( was_lane )
+            if( was_world )
                 ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_storage, 0);
         }
         /* Shown at least EDITOR_PICKER_ZOOM_SHOW px a square, centred,
@@ -1940,8 +1940,8 @@ squares_find(
         (void)Editor_SquarePicker_SetCollection(ui, name);
         break;
     }
-    case EDITOR_PICKER_MATCH_LANE:
-        squares_show_lane(ui, self, match.storage);
+    case EDITOR_PICKER_MATCH_WORLD:
+        squares_show_world(ui, self, match.storage);
         break;
     case EDITOR_PICKER_MATCH_INSTANCE:
         squares_show_instance(ui, self);
@@ -2957,7 +2957,7 @@ squares_key_chord(
 /* ---- the pick: Open squares and Place ------------------------------------------- */
 
 /** Place's Stored in rows: every storage but the scratch one, maps/ chosen,
- *  then New lane. */
+ *  then New world. */
 static void
 squares_pick_storages(
     struct EditorUi* ui,
@@ -2983,7 +2983,7 @@ squares_pick_storages(
             selected = n;
         n++;
     }
-    snprintf(self->place_labels[n], TORIRS_CHROME_LABEL_MAX, "New lane...");
+    snprintf(self->place_labels[n], TORIRS_CHROME_LABEL_MAX, "New world...");
     self->place_rows[n] = self->place_labels[n];
     self->place_index[n] = -1;
     n++;
@@ -2992,7 +2992,7 @@ squares_pick_storages(
 }
 
 /** The pick's widgets: the line over the well always (the browsing hint, or
- *  the pick's instruction and verdict); under the well Stored in (and Lane,
+ *  the pick's instruction and verdict); under the well Stored in (and World,
  *  for a new one) while placing, Open while sweeping, Cancel for both. They
  *  are under it so that showing them shortens the well from its foot: its
  *  top, and with it every cell, stays where the pointer left it. */
@@ -3004,7 +3004,7 @@ squares_pick_layout(
     int const browse = self->pick_mode == SQUARES_PICK_BROWSE;
     int const place = self->pick_mode == SQUARES_PICK_PLACE;
     int const row = ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_place);
-    int const new_lane = place && row >= 0 && row < self->place_count && self->place_index[row] < 0;
+    int const new_world = place && row >= 0 && row < self->place_count && self->place_index[row] < 0;
 
     if( browse )
     {
@@ -3012,7 +3012,7 @@ squares_pick_layout(
         ToriRSChrome_SetColor(ui->chrome, self->row_pick, ui->chrome->theme.text_dim);
     }
     ToriRSChrome_SetHidden(ui->chrome, self->dropdown_place, !place);
-    ToriRSChrome_SetHidden(ui->chrome, self->input_place_lane, !new_lane);
+    ToriRSChrome_SetHidden(ui->chrome, self->input_place_world, !new_world);
     ToriRSChrome_SetHidden(ui->chrome, self->check_place_spawns, !place || self->place_scratch);
     ToriRSChrome_SetHidden(ui->chrome, self->button_pick_go, self->pick_mode != SQUARES_PICK_SWEEP);
     ToriRSChrome_SetHidden(ui->chrome, self->button_pick_cancel, browse);
@@ -3061,7 +3061,7 @@ squares_pick_enter(
     if( mode == SQUARES_PICK_PLACE )
     {
         squares_pick_storages(ui, self);
-        ToriRSChrome_SetText(ui->chrome, self->input_place_lane, "");
+        ToriRSChrome_SetText(ui->chrome, self->input_place_world, "");
     }
     squares_pick_layout(ui, self);
     self->map_from_find = 0;
@@ -3075,7 +3075,7 @@ squares_pick_enter(
  * only the squares the world map gives that area, so a square made in this
  * session (unmapped, east of the surface) was not on the page a Place or an
  * Open squares sweep opened on -- the cell read as empty ground and the next
- * square was placed blind (F9). A collection's or a lane's page is the
+ * square was placed blind (F9). A collection's or a world's page is the
  * user's own choice and stays. The view is theirs from here: the bar's rows
  * resize the well, and a fitted page would rescale under the pointer.
  */
@@ -3295,7 +3295,7 @@ squares_place_form(
     form->map_x = map_x;
     form->map_z = map_z;
     form->storage = row >= 0 && row < self->place_count ? self->place_index[row] : 1 << 20;
-    snprintf(form->new_lane, sizeof(form->new_lane), "%s", ToriRSChrome_Text(ui->chrome, self->input_place_lane));
+    snprintf(form->new_world, sizeof(form->new_world), "%s", ToriRSChrome_Text(ui->chrome, self->input_place_world));
     form->template_kind = EDITOR_DOC_TEMPLATE_COPY;
     snprintf(form->source_key, sizeof(form->source_key), "%s", self->place_source);
 }
@@ -3531,7 +3531,7 @@ squares_pick_activate(
         squares_sweep_open(ui, self);
         return 1;
     }
-    if( widget == self->dropdown_place || widget == self->input_place_lane )
+    if( widget == self->dropdown_place || widget == self->input_place_world )
     {
         squares_pick_layout(ui, self);
         self->place_said_valid = -1;
@@ -3867,19 +3867,19 @@ squares_activate(
     if( widget == self->dropdown_area )
     {
         int const row = ToriRSChrome_DropdownSelected(ui->chrome, widget);
-        int const lane = squares_area_row_lane(self, row);
+        int const world = squares_area_row_world(self, row);
         if( row >= 0 && row < picker->tab_count )
         {
-            int const was_lane = self->area_mode == SQUARES_AREA_LANE;
+            int const was_world = self->area_mode == SQUARES_AREA_WORLD;
             squares_leave_area_mode(self);
-            if( was_lane )
+            if( was_world )
                 ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_storage, picker->storage_filter + 1);
             Editor_PickerSetTab(picker, row);
             self->user_view = 0;
             self->dirty = 1;
         }
-        else if( lane >= 0 )
-            squares_show_lane(ui, self, lane);
+        else if( world >= 0 )
+            squares_show_world(ui, self, world);
         else if( row == self->area_row_count - 1 && Editor_PickerInstanceTab(picker) < 0 )
             squares_show_instance(ui, self);
         return 1;
@@ -3895,8 +3895,8 @@ squares_activate(
     {
         int const row = ToriRSChrome_DropdownSelected(ui->chrome, widget);
         picker->storage_filter = row > 0 && row - 1 < picker->storage_count ? row - 1 : -1;
-        /* Another storage is no longer the lane's page. */
-        if( self->area_mode == SQUARES_AREA_LANE && picker->storage_filter != self->area_lane )
+        /* Another storage is no longer the world's page. */
+        if( self->area_mode == SQUARES_AREA_WORLD && picker->storage_filter != self->area_world )
         {
             self->area_mode = SQUARES_AREA_PAGE;
             squares_area_show(ui, self);
@@ -4404,7 +4404,7 @@ Editor_SquarePicker_Register(struct EditorUi* ui)
         chrome, TORIRS_CHROME_PANEL_WINDOW, x, edp_px(ui, EDP_TOP_Y), edp_px(ui, EDP_PICKER_W), "Squares");
     assert(self->panel >= 0);
     self->input_search = ToriRSChrome_TextInput(chrome, self->panel, "Find", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_search, "m50_50, 50 50, 3222 3218, a name, lane:x, instance:");
+    ToriRSChrome_SetTooltip(chrome, self->input_search, "m50_50, 50 50, 3222 3218, a name, world:x, instance:");
     self->dropdown_area = ToriRSChrome_Dropdown(chrome, self->panel, "Area", k_loading_titles, 1, 0);
     self->dropdown_storage = ToriRSChrome_Dropdown(chrome, self->panel, "Storage", NULL, 0, -1);
     self->dropdown_collection = ToriRSChrome_Dropdown(chrome, self->panel, "Collection", NULL, 0, -1);
@@ -4463,9 +4463,9 @@ Editor_SquarePicker_Register(struct EditorUi* ui)
     self->row_hover = ToriRSChrome_Label(chrome, self->map_panel, " ");
     self->dropdown_place = ToriRSChrome_Dropdown(chrome, self->map_panel, "Stored in", NULL, 0, -1);
     ToriRSChrome_SetTooltip(chrome, self->dropdown_place,
-        "maps/ is what the cache pack reads; a lane ships with its lane");
-    self->input_place_lane = ToriRSChrome_TextInput(chrome, self->map_panel, "Lane", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_place_lane, "The new lane's directory: ported/<lane>/maps");
+        "maps/ is what the cache pack reads; maps/<world>/ is a world's");
+    self->input_place_world = ToriRSChrome_TextInput(chrome, self->map_panel, "World", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_place_world, "The new world's folder: maps/<world>");
     self->check_place_spawns = ToriRSChrome_Checkbox(chrome, self->map_panel, "with its spawns", 1);
     ToriRSChrome_SetTooltip(chrome, self->check_place_spawns,
         "The copy brings the source square's npcs and ground items");

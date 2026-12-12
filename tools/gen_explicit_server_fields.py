@@ -221,19 +221,13 @@ def wiki_title_for_id(npc_id: int) -> str | None:
     return _ID_INDEX.get(npc_id)
 
 
-# A lane's npc ids are its own revision's, not OldSchool's: joining one to a
-# wiki page by id would name some unrelated monster.
-JOIN_BY_ID = True
-
-
 def wiki_death_drop(gameval: str, npc_id: int) -> tuple[str, str]:
     """(value, source note). `null` whenever the wiki gives no answer."""
     if gameval in _DD_CACHE:
         return _DD_CACHE[gameval]
-    answer = ("null", "no wiki page names npc %d" % npc_id if JOIN_BY_ID
-              else "a lane npc: no OldSchool wiki page is its")
+    answer = ("null", "no wiki page names npc %d" % npc_id)
     res = wd.resolved_title(gameval)
-    if res is None and JOIN_BY_ID and wiki_title_for_id(npc_id):
+    if res is None and wiki_title_for_id(npc_id):
         res = (wiki_title_for_id(npc_id), [npc_id])
     if res is not None:
         title, ids = res
@@ -381,18 +375,13 @@ DEFAULT_LINE_RE = re.compile(r"^(\s*)(?:param=)?([a-z_]+)[=,]default\s*(//.*)?$"
 BLOCK_RE = re.compile(r"^\s*\[([^\]]+)\]")
 
 
-def rewrite_authored(values: Values, records: dict, write: bool,
-                     lane: str | None = None) -> set[tuple[str, str, str]]:
+def rewrite_authored(values: Values, records: dict, write: bool) -> set[tuple[str, str, str]]:
     """An authored `<field>=default` is a default too, and it outranks the
     generated layer (cp_merge_rank_for: authored 2, *.generated.* 1), so it
     would hide the value written there. State the value on that line instead.
-    Only this build's records -- the report leaves out a lane's (cachepack
-    counts those when the lane is built), and an authored overlay of a lane
-    record that said `=default` defers to the lane's own value there."""
+    Only this build's records."""
     done: set[tuple[str, str, str]] = set()
     roots = [os.path.join(CONTENT, "server", "scripts")]
-    if lane:
-        roots.append(os.path.join(CONTENT, "ported", lane, "configs"))
     for t, fields in BAND_FIELDS.items():
         for dirpath, _, files in (w for root in roots for w in os.walk(root)):
             for name in files:
@@ -563,20 +552,14 @@ def main() -> int:
     ap.add_argument("--dump", help="TORIRS_DEFS_DUMP output (the band pass)")
     ap.add_argument("--params", action="store_true",
                     help="the second pass: state every value-defaulted tree param")
-    ap.add_argument("--lane", help="a lane's pass: --report and --dump from a build with "
-                    "this lane, output into ported/<lane>/configs")
     ap.add_argument("--write", action="store_true", help="write the files (else: counts only)")
     args = ap.parse_args()
-    global OUT_DIR, JOIN_BY_ID
-    if args.lane:
-        OUT_DIR = os.path.join(CONTENT, "ported", args.lane, "configs")
-        JOIN_BY_ID = False
     if args.params:
         return params_pass(read_report(args.report)[0], args.write)
 
     records, order = read_report(args.report)
     values = Values(args.dump)
-    rewritten = rewrite_authored(values, records, args.write, args.lane)
+    rewritten = rewrite_authored(values, records, args.write)
 
     out: dict[str, list[str]] = collections.defaultdict(list)
     members: dict[str, list[str]] = collections.defaultdict(list)
@@ -614,9 +597,8 @@ def main() -> int:
             f.write(header)
             f.write("\n".join(blocks))
         print("wrote %s (%d blocks)" % (os.path.relpath(path, REPO), len(blocks)))
-    if not args.lane:
-        for t in ("npc", "loc", "varp"):
-            add_members(t, members[t])
+    for t in ("npc", "loc", "varp"):
+        add_members(t, members[t])
     return 0
 
 

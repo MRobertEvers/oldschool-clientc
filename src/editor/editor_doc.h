@@ -5,7 +5,8 @@
  * The editor's document: every document currently open, in authored form,
  * keyed by (kind, key) — docs/MAPED_DESIGN.html #documents.
  *
- *   SQUARE  map squares (`maps/m<x>_<z>.jm2` + `.jl2`, or a lane's copy),
+ *   SQUARE  map squares (`maps/m<x>_<z>.jm2` + `.jl2`, or a world's copy
+ *           under `maps/<world>/`),
  *           parsed into Editor_Square by editor_jm2.c.
  *   SPAWN   a square's EDITED spawn file
  *           (`server/scripts/areas/edited/configs/m<x>_<z>.spawn`), parsed
@@ -95,7 +96,7 @@ struct Editor_Doc
     struct Editor_Square squares[EDITOR_DOC_MAX_SQUARES];
     int square_count;
     /** Per square, by index: where it is stored ("" = the content tree's
-     *  `maps/`, else "ported/<lane>/maps"), and whether DOC_CREATE made it
+     *  `maps/`, else a world's "maps/<world>"), and whether DOC_CREATE made it
      *  (a created square writes its `.filepack` and both halves on save). */
     char square_storage[EDITOR_DOC_MAX_SQUARES][EDITOR_DOC_STORAGE_MAX];
     unsigned char square_created[EDITOR_DOC_MAX_SQUARES];
@@ -195,8 +196,8 @@ Editor_DocKeyValid(
     const char* key);
 
 /** 1 for a square storage: "" or "maps" (the content tree's maps/),
- *  "maps/<world>" (a world's own squares, maps/torirs),
- *  "ported/<lane>/maps", or EDITOR_DOC_SCRATCH_STORAGE. */
+ *  "maps/<world>" (a world's own squares, maps/torirs), or
+ *  EDITOR_DOC_SCRATCH_STORAGE. */
 int
 Editor_DocStorageValid(const char* storage);
 
@@ -237,7 +238,7 @@ int
 Editor_SquareIsBlank(const struct Editor_Square* square);
 
 /**
- * Split a square key that may carry its storage ("ported/x/maps/m16_101",
+ * Split a square key that may carry its storage ("maps/torirs/m16_101",
  * "maps/m50_50", "m50_50") into the storage ("" for maps/) and the bare key.
  * Returns 0 when either half is invalid.
  */

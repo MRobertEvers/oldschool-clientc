@@ -794,9 +794,6 @@ lookup_answer(int op, int type, int id, const char* name)
         h = got ? hash_str(h, got) : hash_u64(h, 0x6e756c6cull);
         break;
     }
-    case CP_LOOKUP_NAME_LANE:
-        h = hash_u64(h, (uint64_t)cp_name_is_lane(g_ctx, (enum CP_TypeId)type, name));
-        break;
     case CP_LOOKUP_CONST_INT:
     {
         char caret[1100];
@@ -1122,12 +1119,10 @@ relative_to(const char* srcdir, const char* path)
 static int
 collect_input_list(
     const char* srcdir,
-    const char* const* lanes,
-    int lane_count,
     struct RSCache_EntryKinds* kinds,
     char*** out_rels)
 {
-    int count = RSCache_ServerPackInputsKinds(srcdir, lanes, lane_count, kinds, out_rels);
+    int count = RSCache_ServerPackInputsKinds(srcdir, kinds, out_rels);
     char** rels = *out_rels;
 
     rels = (char**)realloc(rels, (size_t)(count + 2) * sizeof(char*));
@@ -1229,22 +1224,10 @@ type_files_key(
 /* The up-to-date check, from stats alone                              */
 /* ------------------------------------------------------------------ */
 
-static uint64_t
-lanes_digest(const char* const* lanes, int lane_count)
-{
-    uint64_t h = hash_u64(0x7f4a7c159e3779b9ull, (uint64_t)lane_count);
-
-    for( int l = 0; l < lane_count; l++ )
-        h = hash_str(h, lanes[l]);
-    return h;
-}
-
 int
 cp_server_up_to_date(
     const char* srcdir,
     const char* server_dir,
-    const char* const* lanes,
-    int lane_count,
     const char* argv0)
 {
     char path[1300];
@@ -1259,9 +1242,9 @@ cp_server_up_to_date(
     snprintf(path, sizeof(path), "%s/cp.state", server_dir);
     if( state_read(&state, path) )
         return 0;
-    /* The binary and the lanes are inside the global key, which needs the
-     * whole tree to recompute; the stat check below cannot see them, so the
-     * state records them in the first two inputs' place: see stat_identity. */
+    /* The binary is inside the global key, which needs the whole tree to
+     * recompute; the stat check below cannot see it, so the state records it
+     * as a pseudo-input: see stat_identity. */
     memset(&index, 0, sizeof(index));
     index.items = state.inputs;
     index.count = state.input_count;
@@ -1269,14 +1252,14 @@ cp_server_up_to_date(
     {
         int at = inputs_find(&index, "#identity");
 
-        if( at < 0 || state.inputs[at].hash != hash_u64(binary, lanes_digest(lanes, lane_count)) )
+        if( at < 0 || state.inputs[at].hash != binary )
             fresh = 0;
     }
     if( fresh )
     {
         struct RSCache_EntryKinds* kinds = RSCache_EntryKindsNew();
 
-        count = collect_input_list(srcdir, lanes, lane_count, kinds, &rels);
+        count = collect_input_list(srcdir, kinds, &rels);
         RSCache_EntryKindsFree(kinds);
     }
     else
@@ -1367,7 +1350,7 @@ unit_reusable(
         if( lookup_answer(lookup->op, lookup->type, lookup->id, lookup->name) != lookup->digest )
         {
             static const char* const ops[] = { "?",           "name",        "allocated name",
-                                               "name of id",  "lane name",   "constant",
+                                               "name of id",  "(retired)",   "constant",
                                                "constant" };
 
             if( lookup->op == CP_LOOKUP_NAME_GET )
@@ -1542,11 +1525,10 @@ cp_pack_server_incremental(
 
     /* --- the inputs, and the global key --- */
     mark = now_seconds();
-    rel_count = collect_input_list(ctx->srcdir, ctx->lanes, ctx->lane_count, cp_entry_kinds(ctx), &rels);
+    rel_count = collect_input_list(ctx->srcdir, cp_entry_kinds(ctx), &rels);
     tree_pack_rel(ctx->srcdir, tree_pack, sizeof(tree_pack));
     global = hash_u64(0x8bb84b93962eacc9ull, STATE_FORMAT);
     global = hash_u64(global, executable_hash(NULL));
-    global = hash_u64(global, lanes_digest(ctx->lanes, ctx->lane_count));
     global = hash_u64(global, (uint64_t)ctx->profile.game);
     global = hash_u64(global, (uint64_t)ctx->profile.revision);
     global = hash_str(global, ctx->srcdir);
@@ -1569,7 +1551,7 @@ cp_pack_server_incremental(
     global_changed = !previous.loaded || previous.global != global;
     if( !note && global_changed )
         note = "a global input changed (fields, content.ini, meta.ini, an asset or interface "
-               "index, the param types, the binary or the lanes): every type repacks";
+               "index, the param types or the binary): every type repacks";
     t_inputs = now_seconds() - mark;
     if( note )
         printf("cachepack: %s\n", note);
@@ -1821,10 +1803,6 @@ cp_pack_server_incremental(
     buf_printf(&manifest, "# Written by cachepack. docs/serverpack.md describes every line.\n");
     buf_printf(&manifest, "config %016llx\n", (unsigned long long)global);
     buf_printf(&manifest, "generation %u\n", next.generation);
-    buf_printf(&manifest, "lanes");
-    for( int l = 0; l < ctx->lane_count; l++ )
-        buf_printf(&manifest, " %s", ctx->lanes[l]);
-    buf_printf(&manifest, "%s\n", ctx->lane_count ? "" : " -");
     buf_printf(&manifest, "output main_file_cache.dat2 %lld %016llx\n", (long long)store_size,
                (unsigned long long)store_hash);
     for( int i = 0; i < inputs.count; i++ )
@@ -1854,7 +1832,7 @@ cp_pack_server_incremental(
         status = 0;
 
     /* The state keeps every input with its hash, and one pseudo-input carrying
-     * the binary and the lanes for cp_server_up_to_date. */
+     * the binary for cp_server_up_to_date. */
     next.input_count = inputs.count + 1;
     next.inputs = (struct Input*)calloc((size_t)next.input_count, sizeof(struct Input));
     assert(next.inputs);
@@ -1864,8 +1842,7 @@ cp_pack_server_incremental(
         inputs.items[i].rel = NULL;
     }
     next.inputs[inputs.count].rel = strdup("#identity");
-    next.inputs[inputs.count].hash =
-        hash_u64(executable_hash(NULL), lanes_digest(ctx->lanes, ctx->lane_count));
+    next.inputs[inputs.count].hash = executable_hash(NULL);
     snprintf(path, sizeof(path), "%s/cp.state", server_dir);
     if( status && !state_write(&next, path) )
         status = 0;
@@ -2169,11 +2146,10 @@ cp_pack_client_incremental(
 
     /* The global key: the server pack's, under its own seed, plus the
      * selection (a --types build keys only what it packed). */
-    rel_count = collect_input_list(ctx->srcdir, ctx->lanes, ctx->lane_count, cp_entry_kinds(ctx), &rels);
+    rel_count = collect_input_list(ctx->srcdir, cp_entry_kinds(ctx), &rels);
     tree_pack_rel(ctx->srcdir, tree_pack, sizeof(tree_pack));
     global = hash_u64(0x3c6ef372fe94f82bull, STATE_FORMAT);
     global = hash_u64(global, executable_hash(NULL));
-    global = hash_u64(global, lanes_digest(ctx->lanes, ctx->lane_count));
     global = hash_u64(global, (uint64_t)ctx->profile.game);
     global = hash_u64(global, (uint64_t)ctx->profile.revision);
     global = hash_str(global, ctx->srcdir);
@@ -2197,7 +2173,7 @@ cp_pack_client_incremental(
     global_changed = !previous.loaded || previous.global != global;
     if( !note && global_changed )
         note = "a global input changed (fields, content.ini, meta.ini, an asset or interface "
-               "index, the param types, the binary or the lanes): every type repacks";
+               "index, the param types or the binary): every type repacks";
     if( note )
         printf("cachepack: %s\n", note);
 

@@ -476,16 +476,6 @@ read_sources(
             if( !for_words(value->value, store_word, &words) )
                 ok = 0;
         }
-        else if( strcmp(value->key, "lanes") == 0 )
-        {
-            out->lane_count = 0;
-            words.out = &out->lanes[0][0];
-            words.word_size = sizeof(out->lanes[0]);
-            words.capacity = TORIRSPACK_LANES_MAX;
-            words.count = &out->lane_count;
-            if( !for_words(value->value, store_word, &words) )
-                ok = 0;
-        }
         else if( strcmp(value->key, "scripts") == 0 )
         {
             resolve(value, value->value, out->scripts, sizeof(out->scripts));
@@ -577,7 +567,7 @@ read_sources(
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "lanes, scripts, spawns, registers, server_keys, keys, ids, "
+                                     "scripts, spawns, registers, server_keys, keys, ids, "
                                      "names, statements, client_keys",
                                      value->key);
     }
@@ -601,15 +591,6 @@ read_sources(
         if( !is_dir(path) )
             ok = TorirsPack_ErrorAdd(errors, configs->revconfig, configs->line,
                                      "[sources] configs: %s is not a directory", path);
-    }
-    for( int l = 0; l < out->lane_count; l++ )
-    {
-        char path[1600];
-
-        snprintf(path, sizeof(path), "%s/ported/%s", out->content, out->lanes[l]);
-        if( !is_dir(path) )
-            ok = TorirsPack_ErrorAdd(errors, config->path, 0, "[sources] lanes: no lane %s",
-                                     path);
     }
     if( spawns && out->spawns[0] )
     {

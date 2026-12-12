@@ -9,8 +9,8 @@
  *     decoder must refuse;
  *   - the composition: walk order across directories, rows across squares,
  *     a suppression in one file removing a spawn another (later) file makes,
- *     `event=` names interned in the order met, a `#<id>` row, a lane's rows
- *     after the base tree's, and the per-file ranges;
+ *     `event=` names interned in the order met, a `#<id>` row, a world's own
+ *     spawn folders' rows after the tree's, and the per-file ranges;
  *   - the index through RSCache_PackBuild and back (TorirsPack_MapSpawnsRead),
  *     compared row by row;
  *   - the build's refusals, each with its file and line: an unknown npc, obj
@@ -145,14 +145,11 @@ test_format(void)
     in.obj_count = 2;
     ToriRSSpawnText_EventIntern(&in.events, "fest");
     ToriRSSpawnText_EventIntern(&in.events, "yule");
-    in.lane_count = 1;
-    strcpy(in.lanes[0], "lane1");
     memset(files, 0, sizeof(files));
     files[0].path = (char*)"a/m50_50.spawn";
     files[0].npc_count = 3;
     files[0].obj_count = 1;
-    files[1].origin = TORIRS_MAPSPAWNS_ORIGIN_LANE;
-    files[1].path = (char*)"ported/lane1/configs/x.spawn";
+    files[1].path = (char*)"world/x.spawn";
     files[1].npc_first = 3;
     files[1].npc_count = 1;
     files[1].obj_first = 1;
@@ -173,9 +170,7 @@ test_format(void)
     CHECK(back.npc_count == 4 && memcmp(back.npcs, npcs, sizeof(npcs)) == 0);
     CHECK(back.obj_count == 2 && memcmp(back.objs, objs, sizeof(objs)) == 0);
     CHECK(back.events.count == 2 && strcmp(back.events.names[1], "yule") == 0);
-    CHECK(back.lane_count == 1 && strcmp(back.lanes[0], "lane1") == 0);
-    CHECK(back.file_count == 2 && back.files[1].origin == TORIRS_MAPSPAWNS_ORIGIN_LANE &&
-          strcmp(back.files[1].path, "ported/lane1/configs/x.spawn") == 0 &&
+    CHECK(back.file_count == 2 && strcmp(back.files[1].path, "world/x.spawn") == 0 &&
           back.files[1].npc_first == 3 && back.files[1].obj_first == 1);
     CHECK(back.suppression_rows == 3 && back.suppressed == 2);
     ToriRSMapSpawns_Free(&back);
@@ -186,9 +181,9 @@ test_format(void)
         uint8_t keep;
 
         /* a version this reader does not read */
-        e.info[3] = 2;
-        CHECK(!decode(&e, &back, why, sizeof(why)) && strstr(why, "version"));
         e.info[3] = 1;
+        CHECK(!decode(&e, &back, why, sizeof(why)) && strstr(why, "version"));
+        e.info[3] = 2;
         /* the header cut short */
         e.info_size = 20;
         CHECK(!decode(&e, &back, why, sizeof(why)));
@@ -319,8 +314,8 @@ write_world(void)
         "guard        3206 3206 0\n");
     put("t/server/scripts/notes.txt", "==== NPC ====\nnobody 1 1 0\n");
     put("t/server/scripts/.hidden/h.spawn", "==== NPC ====\nnobody 1 1 0\n");
-    put("t/ported/lane1/configs/l.spawn", "==== NPC event=lanefest ====\nhans 3210 3210 0\n");
-    put("t/ported/lane2/configs/l.spawn", "==== NPC ====\nman 3211 3211 0\n");
+    put("t/world1/l.spawn", "==== NPC event=worldfest ====\nhans 3210 3210 0\n");
+    put("t/world2/l.spawn", "==== NPC ====\nman 3211 3211 0\n");
 }
 
 static int
@@ -359,7 +354,6 @@ test_collect_and_build(void)
     struct RSCache_PackRevError err;
     char content[700];
     char out_dir[700];
-    char lanes[2][128] = { "lane1", "lane2" };
     uint32_t crc = 0;
     int squares = 0;
     int output;
@@ -372,8 +366,8 @@ test_collect_and_build(void)
     output = RSCache_PackRevOutputNamed(&l.config, "server");
     snprintf(content, sizeof(content), "%s/t", g_dir);
     memset(&errors, 0, sizeof(errors));
-    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content, "server/scripts",
-                                      (const char(*)[128])lanes, 2, &text, &stats, &errors));
+    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content, "server/scripts world1 world2",
+                                      &text, &stats, &errors));
     for( int e = 0; e < errors.count; e++ )
         fprintf(stderr, "  %s:%d: %s\n", errors.list[e].file, errors.list[e].line,
                 errors.list[e].message);
@@ -394,11 +388,11 @@ test_collect_and_build(void)
     CHECK(npc_is(&text, 5, 0x01000000, 3203, 3204, 0, NULL)); /* server-only */
     CHECK(npc_is(&text, 6, 1, 3204, 3204, 0, "yule"));
     CHECK(npc_is(&text, 7, 3, 3206, 3206, 0, "fest"));
-    CHECK(npc_is(&text, 8, 0, 3210, 3210, 0, "lanefest"));
+    CHECK(npc_is(&text, 8, 0, 3210, 3210, 0, "worldfest"));
     CHECK(npc_is(&text, 9, 1, 3211, 3211, 0, NULL));
     CHECK(text.events.count == 3 && strcmp(text.events.names[0], "fest") == 0 &&
           strcmp(text.events.names[1], "yule") == 0 &&
-          strcmp(text.events.names[2], "lanefest") == 0);
+          strcmp(text.events.names[2], "worldfest") == 0);
     /* The objs, a stack of three on one tile in file order. */
     CHECK(text.obj_count == 3);
     CHECK(text.obj_count == 3 && text.objs[0].obj_id == 526 && text.objs[0].count == 5 &&
@@ -411,24 +405,18 @@ test_collect_and_build(void)
         CHECK(strcmp(text.files[0].path, "a/m50_50.spawn") == 0);
         CHECK(strcmp(text.files[1].path, "a/sub/x.spawn") == 0);
         CHECK(strcmp(text.files[2].path, "b.spawn") == 0);
-        CHECK(strcmp(text.files[3].path, "ported/lane1/configs/l.spawn") == 0);
-        CHECK(strcmp(text.files[4].path, "ported/lane2/configs/l.spawn") == 0);
-        CHECK(text.files[0].origin == TORIRS_MAPSPAWNS_ORIGIN_SPAWNS &&
-              text.files[3].origin == TORIRS_MAPSPAWNS_ORIGIN_LANE);
+        CHECK(strcmp(text.files[3].path, "l.spawn") == 0);
+        CHECK(strcmp(text.files[4].path, "l.spawn") == 0);
         CHECK(text.files[1].npc_first == 2 && text.files[1].npc_count == 1);
         CHECK(text.files[1].obj_first == 1 && text.files[1].obj_count == 2);
         CHECK(text.files[2].npc_first == 3 && text.files[2].npc_count == 5);
         CHECK(text.files[4].npc_first == 9 && text.files[4].npc_count == 1);
     }
-    CHECK(text.lane_count == 2 && strcmp(text.lanes[1], "lane2") == 0);
 
     /* Through the server output and back. */
     memset(&sources, 0, sizeof(sources));
     snprintf(sources.content, sizeof(sources.content), "%s", content);
-    snprintf(sources.spawns, sizeof(sources.spawns), "server/scripts");
-    sources.lane_count = 2;
-    strcpy(sources.lanes[0], "lane1");
-    strcpy(sources.lanes[1], "lane2");
+    snprintf(sources.spawns, sizeof(sources.spawns), "server/scripts world1 world2");
     snprintf(out_dir, sizeof(out_dir), "%s/server", g_dir);
     mkdir(out_dir, 0755);
     server = TorirsPack_ServerNew(&l.config, output);
@@ -493,8 +481,8 @@ refused(
     put(rel, text);
     snprintf(content, sizeof(content), "%s/bad", g_dir);
     memset(&errors, 0, sizeof(errors));
-    ok = TorirsPack_MapSpawnsCollect(&l->config, 0, content, "server/scripts", NULL, 0, &out,
-                                     &stats, &errors);
+    ok = TorirsPack_MapSpawnsCollect(&l->config, 0, content, "server/scripts", &out, &stats,
+                                     &errors);
     CHECK(!ok);
     CHECK(errors.count == 1);
     if( errors.count >= 1 )

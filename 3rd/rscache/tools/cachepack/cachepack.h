@@ -398,22 +398,6 @@ struct CP_Names
      */
     struct LC_Pack alloc[CP_TYPE_COUNT];
     /**
-     * The subset of `alloc` an imported lane minted (`ported/<lane>/pack/<ns>.alloc`).
-     * A record with one of these names is defined whole in its lane; a
-     * `server/scripts` block for it is an overlay of that record, partial like any
-     * overlay, and the lane's own bake checks the full record.
-     */
-    struct LC_Pack lane[CP_TYPE_COUNT];
-    /**
-     * The records an included lane's own member index adds
-     * (`ported/<lane>/configs/all.<ns>.compack`, `merge_lane_compack`): also
-     * set in `packs`, and kept here as well because they are a *routing*
-     * statement too, the client-side twin of `alloc`'s: the lane's cache holds
-     * them, so the packer routes them to the client without a membership line
-     * (`routing_client_member`). Empty unless a lane is included.
-     */
-    struct LC_Pack lane_client[CP_TYPE_COUNT];
-    /**
      * Our names a client cache holds: the pinned lines (`id=name`) of the
      * content root's `pack/<rev>/<ns>.names` (rscache_nameids.h). Also in `alloc`.
      * A routing statement, the client half `<ns>.client` used to make: the
@@ -514,15 +498,6 @@ cp_names_load(
     struct CP_Names* names,
     const char* srcdir);
 
-/**
- * Layer `<srcdir>/ported/<lane>/pack/<type>.alloc` over the ordinary namespace
- * view. Pack and membership call this because server overlays may name imported
- * records. Import deliberately does not: saving one lane must not absorb every
- * other lane's allocations.
- *
- * Conflicting ids or names are fatal; an identical repeated binding is merely
- * redundant, matching the runtime symbol loader.
- */
 /** A world's own `<type>.names` table (a `.names` in a `.revision` folder,
  *  configs/torirs/), read with the tree's (RSCache_NameIdsLoadWorld, the one
  *  reader under `srcdir`). Its pins layer into `alloc` and route to the
@@ -535,13 +510,6 @@ cp_names_load_world_table(
     const char* srcdir,
     const char* type,
     const char* path);
-
-int
-cp_names_load_ported_allocs(
-    struct CP_Names* names,
-    const char* srcdir,
-    const char* const* included_lanes,
-    int included_lane_count);
 
 int
 cp_names_save(
@@ -710,18 +678,8 @@ struct CP_Constant
     int value;
 };
 
-enum
-{
-    CP_MAX_LANES = 8,
-};
-
 struct CP_Ctx
 {
-    /** `--lane <name>`: lanes whose `ported/<name>/configs` are walked as
-     *  definitions (below the authored overlays), so their records are whole
-     *  records here rather than overlays of a record defined elsewhere. */
-    const char* lanes[CP_MAX_LANES];
-    int lane_count;
     /** `--server-out <dir>`: where the server pack goes; "" = <src>/server/pack. */
     char server_out[1024];
     /** This cachepack's identity (its executable's size and mtime), stamped into
@@ -1274,8 +1232,8 @@ cp_intlist_free(struct CP_IntList* list);
 struct RSCache_EntryKinds*
 cp_entry_kinds(struct CP_Ctx* ctx);
 
-/** Walk the content roots every command merges: `configs` (rank 0), each
- *  `--lane`'s `ported/<lane>/configs`, then `server/scripts`. */
+/** Walk the content roots every command merges: `configs` (rank 0), then
+ *  `server/scripts`. */
 void
 cp_walk_content(struct CP_Ctx* ctx);
 
@@ -1298,13 +1256,6 @@ cp_server_dir(
     const struct CP_Ctx* ctx,
     char* out,
     size_t out_size);
-
-/** True if `name` is a record an imported lane minted (CP_Names.lane). */
-int
-cp_name_is_lane(
-    const struct CP_Ctx* ctx,
-    enum CP_TypeId type,
-    const char* name);
 
 /** Type every param from the open cache's own param records (unpack, verify),
  *  instead of from the tree's text, which an unpack is about to rewrite. */

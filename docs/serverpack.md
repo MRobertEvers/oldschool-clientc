@@ -4,8 +4,8 @@ The server boots from three packs built out of `OSRS-Content/osrs-content`:
 
 | pack | built by | where | what |
 |---|---|---|---|
-| base script pack | `sscompile` | `server/scripts/build/` | `script.dat` + `script.idx`, every `.rs2` with no lane |
-| lane script pack | `sscompile --lane …` | `server/scripts/build_summoning_curses/` | the same plus the Summoning and Curses lanes |
+| osrs243 script pack | `sscompile` | `server/scripts/build/` | `script.dat` + `script.idx`, the official scripts |
+| a world's script pack | `sscompile --sources pack/<world>/scripts.sources --content-root <content>` | `server/scripts/build_torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
 | server pack | `cachepack pack --server-only` | `server/pack/` | a dat2 store of every config record the server reads |
 
 One command builds all three, full or incremental — they are the same command:
@@ -16,7 +16,7 @@ PACKS_ARGS=--verbose ./tools/tob_build_packs.sh               # every unit's lin
 PACKS_ARGS="--explain tob_maiden.rs2" ./tools/tob_build_packs.sh   # why is it stale?
 ```
 
-`make torirsserver-scripts`, `torirsserver-scripts-lanes` and `torirsserver-servpack`
+`make torirsserver-scripts`, `torirsserver-scripts-torirs_extras` and `torirsserver-servpack`
 still work and are incremental too (they call the same tools).
 
 ## Measured (2026-10-09, the owner's Mac, a frozen snapshot of the tree)
@@ -24,7 +24,7 @@ still work and are incremental too (they call the same tools).
 | | before | after |
 |---|---|---|
 | base script pack, full | 28.9 s | 2.7 s |
-| lane script pack, full | 26.5 s | 2.7 s (in parallel with the base) |
+| world script pack (torirs_extras), full | 26.5 s | 2.7 s (in parallel with the base) |
 | server pack, full | 114 s (124 s via make) | 12.6 s |
 | **all three, full** (`make torirsserver-packs`, no state) | ~170 s sequential | **14.0 s** wall |
 | one `.rs2` body edit (`tob_verzik.rs2`) | 60 s (`tob_build_packs.sh`) | **1.1 s** (1 unit per script pack) |
@@ -63,8 +63,8 @@ A unit is one `.rs2` file. What it compiled to depends on:
    answer: symbol lookups (`SSC_SymbolsFind`, `FindValue`, `ValueKinds`, the
    varbit-carrier table) and script lookups (a callee's id and signature —
    argument counts, return counts, the declared parameter kinds);
-3. the configuration: the compiler binary's bytes, the format version, the lane
-   selection, every root, exclusion and pack directory (`config` in the manifest).
+3. the configuration: the compiler binary's bytes, the format version, the world's
+   scripts.sources, every root, exclusion and pack directory (`config` in the manifest).
 
 A build stats every unit (hashing only those whose size or mtime moved), re-asks
 every recorded question against the new tables (~100,000 distinct questions,
@@ -83,7 +83,7 @@ all day.
 
 Declarations (names and signatures) are a pure function of a file's text, so a
 reused unit's declarations are reused too; only the registration against the
-whole pack (the duplicate rules, lane seams) runs every build.
+whole pack (the duplicate rules) runs every build.
 
 ### Server pack (3rd/rscache/tools/cachepack/cp_incremental.c)
 
@@ -95,13 +95,12 @@ it. A type's output depends on:
 
 1. its own files: every `*.<type>` the walk finds, `pack/<type>.client` and
    `.server` (routing), and for `dbrow` every `*.dbtable` (its schemas);
-2. its recorded lookups: names (`cp_name_find`, `_find_alloc`, `_get`,
-   `_is_lane`) and constants (`cp_resolve_caret`, `cp_value_constant_text`), each
+2. its recorded lookups: names (`cp_name_find`, `_find_alloc`, `_get`) and constants (`cp_resolve_caret`, `cp_value_constant_text`), each
    with a digest of the answer — so adding a varp to `pack/varp.alloc`, or editing
    a `.constant`, repacks only the types that looked it up;
 3. the global key — what no encoder's lookups can be traced through: `fields/`,
    `content.ini`, `meta.ini`, the asset/stat/category packs, the interface member
-   indexes, the param-type table, this binary, the lanes. Any change there repacks
+   indexes, the param-type table, this binary. Any change there repacks
    every type (12.6 s).
 
 A type that mints a name while packing (`cp_name_ensure`) changes what later
@@ -151,13 +150,12 @@ tools and the server).
 
 ```
 torirs-script-pack 1
-config <hex>                    the configuration key (binary, lanes, roots)
+config <hex>                    the configuration key (binary, roots)
 generation <n>                  +1 whenever script.dat or script.idx changes
-lanes <names | ->
 output script.dat <size> <hash>
 output script.idx <size> <hash>
-root strong|weak <dir>          the source roots, as the compiler walked them
-exclude <dir>                   subtrees subtracted from them (lanes not built)
+root <dir>                      the source roots, as the compiler walked them
+exclude <dir>                   subtrees subtracted from them
 input <size> <mtime_ns> <hash> <path>          a file the symbol table was read from
 unit <size> <mtime_ns> <hash> <rev> <path>     a source file and its revision
 script <id> <hash> <rev> <unit> <name>         a compiled script: blob hash, revision
@@ -170,7 +168,6 @@ retired <id> <name>                            an id whose script is gone
 torirs-server-pack 1
 config <hex>                    the global key
 generation <n>
-lanes <names | ->
 output main_file_cache.dat2 <size> <hash>
 input <size> <mtime_ns> <hash> <path>          every file the pack is built from
 unit <type> <key> <rev> <archives>             a config type
@@ -414,7 +411,7 @@ stale     server/scripts/interface_bank/scripts/bank_worn.rs2 — 1 of 98 record
 - **The symbol table is reloaded whenever any of its inputs moved** (~0.35 s);
   the replay then decides which units actually recompile. Loading it is cheaper
   than tracking which loader read what.
-- **The two script packs are compiled separately.** Each has its own ids (a lane
+- **The two script packs are compiled separately.** Each has its own ids (a world
   inserts scripts into the sorted order of a fresh numbering), so their bytecode
   differs; they run in parallel instead.
 - **A changed compiler or cachepack binary rebuilds everything**, by design: its

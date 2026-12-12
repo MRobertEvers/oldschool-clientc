@@ -420,8 +420,6 @@ def cmd_show(args):
     print("transport   %s" % (plan.manifest.transport or "(none)"))
     print("chrome      %s" % (plan.manifest.chrome_executor or "(default)"))
     print("cache       %s" % (plan.manifest.cache_dir or "(none)"))
-    lanes = plan.manifest.lanes
-    print("lanes       %s" % (", ".join(lanes) if lanes else "(tree defaults)"))
 
     derived = plan.manifest.derived()
     print("derived     %s"

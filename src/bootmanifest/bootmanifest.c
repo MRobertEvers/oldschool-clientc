@@ -413,7 +413,6 @@ enum bm_section
     BM_SECTION_DEBUG_HOTKEYS,
     BM_SECTION_FEATURES,
     BM_SECTION_RENDER,
-    BM_SECTION_CONTENT,
     BM_SECTION_EDITOR,
     BM_SECTION_WORLD,
     BM_SECTION_CHROME,
@@ -451,8 +450,6 @@ bm_section_of(char const* header)
         return BM_SECTION_FEATURES;
     if( strncmp(header, "render:", 7) == 0 )
         return BM_SECTION_RENDER;
-    if( strncmp(header, "content:", 8) == 0 )
-        return BM_SECTION_CONTENT;
     if( strncmp(header, "editor:", 7) == 0 )
         return BM_SECTION_EDITOR;
     if( strncmp(header, "world:", 6) == 0 )
@@ -494,31 +491,6 @@ bm_set_kv(
                 "%s",
                 value);
             bm->client_arg_count++;
-            return;
-        }
-        break;
-
-    case BM_SECTION_CONTENT:
-        /* Read and kept, not acted on: the lanes are a BUILD input (which
-         * content went into the script pack `scripts=` names), and the launcher
-         * is what reads them back out. Parsing them here rather than only in
-         * the shell keeps one spelling of the key, and keeps the section from
-         * being reported as unknown by every client that boots the file. */
-        if( strcmp(key, "lane") == 0 )
-        {
-            if( bm->lane_count >= BOOTMANIFEST_LANE_MAX )
-            {
-                TORIRS_LOG("bootmanifest: [content:lanes] holds at most %d lanes\n",
-                    BOOTMANIFEST_LANE_MAX);
-                bm->lanes_error = 1;
-                return;
-            }
-            snprintf(
-                bm->lanes[bm->lane_count],
-                sizeof(bm->lanes[bm->lane_count]),
-                "%s",
-                value);
-            bm->lane_count++;
             return;
         }
         break;

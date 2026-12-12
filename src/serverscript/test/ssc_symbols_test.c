@@ -26,6 +26,7 @@
 #include "ssc.h"
 
 #include "content/content_register.h"
+#include "rscache_nameids.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -223,12 +224,10 @@ reported(const struct Observed* observed, const char* path)
  * There is no pack/ root: the tree's tables are in its revision's folder,
  * `pack/<rev>/` (meta.ini's rev_name), and sscompile's `--pack` is that
  * folder. tools/pack_revconfig_init.py writes the revision's pack revconfig
- * beside those sources: the ini, the tables restated by side and, for every
- * lane the revconfig includes, that lane's member-index additions
- * (`tables/<lane>.<type>.compack`), the per-side group lists
- * (`2_configs.client.pack`, `2_configs.server.pack`) and the generated
- * indexes (`32_server.pack`). Reading those resolved a lane's records in a
- * compile with no `--lane`, and `inv` once resolved to a config group. Only
+ * beside those sources: the ini, the tables restated by side, the per-side
+ * group lists (`2_configs.client.pack`, `2_configs.server.pack`) and the
+ * generated indexes (`32_server.pack`). Reading those once resolved records
+ * no compile asked for, and `inv` once resolved to a config group. Only
  * the sources are symbols; without its ini the folder is read like any other.
  */
 static void
@@ -253,14 +252,14 @@ test_revconfig_dir(const char* build_dir)
 
     snprintf(path, sizeof(path), "%s/obj.names", pack);
     write_file(path, "60000=tree_obj\n");
-    /* The generator's files: the revconfig, a restated ledger and a lane's
-     * member-index additions, which the compile must not see. */
+    /* The generator's files: the revconfig, a restated ledger and a table in
+     * a subfolder (tables/), which the compile must not see. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_t.ini", pack);
     write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n");
     snprintf(path, sizeof(path), "%s/obj.client.names", tables);
     write_file(path, "60000=tree_obj\n");
-    snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
-    write_file(path, "61000=lane_only_obj\n");
+    snprintf(path, sizeof(path), "%s/sub.obj.compack", tables);
+    write_file(path, "61000=subfolder_only_obj\n");
     /* The case that miscompiled: the server's index-2 pack file names config
      * groups, and its suffix kept it from being taken for an archive-level
      * index, so `inv` resolved to group 5 in 26 scripts. */
@@ -280,8 +279,8 @@ test_revconfig_dir(const char* build_dir)
     check(SSC_IsPackRevConfigDir(pack) == 1, "a dir with pack_revconfig_*.ini is one");
     check(SSC_IsPackRevConfigDir(plain) == 0, "a dir without one is not");
     check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "the tree's own table resolves");
-    check(SSC_SymbolsFind(&symbols, "lane_only_obj", SSC_SYM_UNKNOWN) == NULL,
-          "a revconfig's lane table does not reach the compile");
+    check(SSC_SymbolsFind(&symbols, "subfolder_only_obj", SSC_SYM_UNKNOWN) == NULL,
+          "a revconfig's subfolder table does not reach the compile");
     check(SSC_SymbolsFind(&symbols, "revconfig_group", SSC_SYM_UNKNOWN) == NULL,
           "nor its 2_configs.server.pack");
     check(SSC_SymbolsFind(&symbols, "server_group", SSC_SYM_UNKNOWN) == NULL,
@@ -290,7 +289,7 @@ test_revconfig_dir(const char* build_dir)
           "nor any folder of the revision's");
     snprintf(path, sizeof(path), "%s/obj.names", pack);
     check(reported(&observed, path) == 0, "the tree's table is a file input");
-    snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
+    snprintf(path, sizeof(path), "%s/sub.obj.compack", tables);
     check(reported(&observed, path) == -1, "and none of the generated files is");
     SSC_SymbolsFree(&symbols);
 
@@ -587,7 +586,10 @@ test_live_tree(const char* content_dir)
         return;
     }
 
-    snprintf(pack, sizeof(pack), "%s/pack", content_dir);
+    /* The tree's names are its revision's folder, pack/<rev>/: there is no
+     * pack/ root (docs/PACK_REVCONFIG.md, "No root: one folder per world"). */
+    check(RSCache_TreePackDir(content_dir, pack, sizeof(pack)) != 0,
+          "live tree: the tree names its revision's pack folder");
     snprintf(configs, sizeof(configs), "%s/configs", content_dir);
     snprintf(interfaces, sizeof(interfaces), "%s/interfaces", content_dir);
 

@@ -1,33 +1,20 @@
 #!/usr/bin/env python3
-"""Does a cache still match the content tree it was baked from?
+"""Does the content bake still match the content tree it was baked from?
 
-Two modes, one contract.
-
-**With `--lane`**: a marked-lane overlay.  The `ported/` lanes are excluded from
-the ordinary content walk on purpose, so the only thing that puts their records
-in front of a client is the lane's own bake (`torirsserver-cache-rs2012`,
-`torirsserver-cache-summoning`).
-
-**Without `--lane`**: the ordinary content bake — `torirsserver-cache`, the target
-that walks the tree proper and writes `cache.osrs239.baked`.  This mode arrived
-late, and its absence was a hole exactly as wide as the one the lane mode was
-written to close: nothing watched the ordinary tree at all, so a launcher would
+The ordinary content bake -- `torirsserver-cache`, the target that walks the
+tree proper and writes `cache.<rev>.baked` -- is `.PHONY`: asking for it always
+spends a full copy of a ~440 MB base cache plus a repack and a verify, which is
+far too much to pay on every launch, and not asking at all lets a launcher
 answer "up to date" for a cache whose `configs/`, interfaces, CS2 and sprites
-were months behind the tree, and every lane overlay stacked on top inherited
-that staleness through its own `--base`.
-
-Both targets are `.PHONY`: asking for one always spends a full copy of a ~440 MB
-base cache plus a repack and a verify, which is far too much to pay on every
-launch — and not asking at all is how six freshly imported QBD models can sit
-committed, staged, and still invisible in game.
+are months behind the tree.
 
 So answer the question `make` would answer for itself if the target were a real
 file, and let the launchers act on it:
 
-    exit 0   bake — the cache is missing, incomplete, or something it reads is
+    exit 0   bake -- the cache is missing, incomplete, or something it reads is
              newer than the cache itself
-    exit 1   skip — every input is older than the cache
-    exit 2   error — usage, or an input that should exist does not
+    exit 1   skip -- every input is older than the cache
+    exit 2   error -- usage, or an input that should exist does not
 
 Callers must treat anything that is not exactly 1 as "bake".  A predicate that
 cannot answer must not be read as "up to date": the failure mode of a needless
@@ -49,25 +36,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
-
-# Both stagers require the same layout: the lane at `ported/<name>`, and its
-# binary payloads at `<asset root>/ported/<name>`.  This is the union of the two
-# ASSET_ROOTS tuples (stage_rs2012_overlay.py, stage_summoning_overlay.py); a
-# root a given lane does not use simply does not exist and is skipped.
-ASSET_ROOTS = (
-    "models",
-    "animsets",
-    "framemaps",
-    "sprites",
-    "textures",
-    "synth",
-    "samples",
-    "patches",
-    "songs",
-    "maps",
-    "interfaces",
-    "scripts",
-)
 
 # What `cachepack pack --src` reads when `torirsserver-cache` walks the tree proper,
 # named from cachepack itself rather than guessed: `configs/` and
@@ -133,14 +101,6 @@ CONFIG_EXTS = frozenset((
 ))
 
 
-# The lanes are pruned from the ordinary walk because the ordinary bake does not
-# read them (that is what `ported/` means) and because their own mode, above,
-# already watches them. Without this, editing a lane would rebake the base cache
-# AND the overlay, and only the second one would carry the edit.
-def is_lane_dir(name: str) -> bool:
-    return name == "ported"
-
-
 STALE, FRESH, ERROR = 0, 1, 2
 
 
@@ -196,22 +156,12 @@ def newest_under(path: Path, prune=None, exts=None) -> tuple[float, Path] | None
     return newest
 
 
-def inputs_for(tree: Path, lane: str, base: Path | None,
-               extra: list[Path]) -> list[tuple[Path, object, object]]:
-    paths = [tree / "ported" / lane]
-    paths += [tree / root / "ported" / lane for root in ASSET_ROOTS]
-    if base is not None:
-        paths.append(base)
-    paths += extra
-    return [(path, None, None) for path in paths]
-
-
 def content_inputs_for(tree: Path, base: Path | None,
                        extra: list[Path]) -> list[tuple[Path, object, object]]:
-    """The ordinary bake's inputs: the tree proper, minus the marked lanes."""
+    """The ordinary bake's inputs: the tree proper."""
 
     paths: list[tuple[Path, object, object]] = [
-        (tree / root, is_lane_dir, None) for root in CONTENT_ROOTS
+        (tree / root, None, None) for root in CONTENT_ROOTS
     ]
     paths.append((tree / "server" / "scripts", None, CONFIG_EXTS))
     if base is not None:
@@ -223,16 +173,13 @@ def content_inputs_for(tree: Path, base: Path | None,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True,
-                        help="the composed cache the bake writes")
-    parser.add_argument("--lane", default=None,
-                        help="lane directory name below ported/; omit to ask "
-                             "about the ordinary content bake instead")
+                        help="the cache the bake writes")
     parser.add_argument("--tree", type=Path, default=DEFAULT_TREE)
     parser.add_argument("--base", type=Path, default=None,
                         help="pristine cache the bake copies first")
     parser.add_argument("--input", type=Path, action="append", default=[],
                         dest="extra",
-                        help="additional input (stager, Makefile, packer); "
+                        help="additional input (Makefile, packer); "
                              "repeatable, missing paths are skipped")
     parser.add_argument("--force", action="store_true",
                         help="report stale without looking (also "
@@ -240,31 +187,23 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.force or os.environ.get("TORIRS_FORCE_CACHE_BAKE") == "1":
-        print("cache_overlay_stale: forced")
+        print("content_cache_stale: forced")
         return STALE
 
-    if args.lane is not None:
-        lane_dir = args.tree / "ported" / args.lane
-        if not lane_dir.is_dir():
-            print(f"cache_overlay_stale: no lane at {lane_dir}", file=sys.stderr)
-            return ERROR
-    elif not (args.tree / "configs").is_dir():
-        # The same argument as the misspelled lane: a --tree that is not a
-        # content tree is a caller that cannot be answered, and "nothing has
-        # changed" is the one answer that must never be invented.
-        print(f"cache_overlay_stale: no content tree at {args.tree}",
+    if not (args.tree / "configs").is_dir():
+        # A --tree that is not a content tree is a caller that cannot be
+        # answered, and "nothing has changed" is the one answer that must
+        # never be invented.
+        print(f"content_cache_stale: no content tree at {args.tree}",
               file=sys.stderr)
         return ERROR
 
     stamp = oldest_cache_mtime(args.cache)
     if stamp is None:
-        print(f"cache_overlay_stale: no cache at {args.cache}")
+        print(f"content_cache_stale: no cache at {args.cache}")
         return STALE
 
-    if args.lane is not None:
-        inputs = inputs_for(args.tree, args.lane, args.base, args.extra)
-    else:
-        inputs = content_inputs_for(args.tree, args.base, args.extra)
+    inputs = content_inputs_for(args.tree, args.base, args.extra)
 
     for path, prune, exts in inputs:
         newest = newest_under(path, prune, exts)
@@ -272,10 +211,10 @@ def main() -> int:
             continue
         when, member = newest
         if when > stamp:
-            print(f"cache_overlay_stale: {member} is newer than {args.cache}")
+            print(f"content_cache_stale: {member} is newer than {args.cache}")
             return STALE
 
-    print(f"cache_overlay_stale: {args.cache} is up to date")
+    print(f"content_cache_stale: {args.cache} is up to date")
     return FRESH
 
 

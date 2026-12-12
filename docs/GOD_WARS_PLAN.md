@@ -465,7 +465,7 @@ diagnostic evidence.
   path and were acknowledged by the server.
 - [x] That run found an official-client compatibility defect before it became
   a silent acceptance claim: the base cache has client varp IDs `0..5704`, but
-  the optional Ancient Curses lane declares later IDs. The server now measures
+  the optional Ancient Curses content (the torirs_extras world) declares later IDs. The server now measures
   the active cache's actual varp capacity and refuses to encode either
   `VARP_SMALL` or `VARP_LARGE` beyond it. The automated restart probe pins the
   base capacity at 5,705, proves ID 3,078 still emits both encodings, and proves

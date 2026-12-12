@@ -1,5 +1,5 @@
 /*
- * map_port -- transcode named RS2 map squares into an OSRS LostCity tree lane.
+ * map_port -- transcode named RS2 map squares into a staging folder of an OSRS tree.
  *
  * Late RS2 stores terrain and XTEA-encrypted scenery as two named archives
  * (mX_Z and lX_Z), with one-byte terrain opcodes. Modern OldSchool stores the
@@ -11,9 +11,9 @@
  *   - inventories every scenery/floor dependency;
  *   - rewrites every scenery id through cachepack import's TSV ledger;
  *   - gives referenced floors an isolated destination band; and
- *   - writes editable .jm2/.jl2 plus the map/floor pack metadata to a lane.
+ *   - writes editable .jm2/.jl2 plus the map/floor pack metadata to --out.
  *
- * The lane is deliberately not the content tree's root. A staging build can
+ * The output is deliberately not the content tree's root. A staging build can
  * overlay it without replacing checked-in modern squares (some 2012 route
  * squares also exist in OSRS 239).
  *
@@ -24,7 +24,9 @@
  *     --inventory build/rs2012_map_inventory.tsv
  *
  *   map_port ... --ledger OSRS-Content/osrs-content/port/rs2012_qbd_td.map \
- *     --out OSRS-Content/osrs-content/ported/rs2012_qbd_td --apply
+ *     --out build/rs2012_qbd_td_map_port --apply
+ *
+ * A world takes the squares from there into maps/<world>/ (maps/torirs_extras).
  */
 
 #include "asset_access.h"
@@ -118,7 +120,7 @@ usage(const char* argv0)
     fprintf(
         stderr,
         "Usage: %s --rev NAME --cache DIR --squares X_Z,... --inventory FILE\n"
-        "          [--ledger FILE --material-ledger TSV --out LANE --base-tree TREE]\n"
+        "          [--ledger FILE --material-ledger TSV --out DIR --base-tree TREE]\n"
         "          [--underlay-base N --overlay-base N --apply]\n",
         argv0);
 }
@@ -870,7 +872,7 @@ write_floor_configs(
     int bases[] = { underlay_base, overlay_base };
     for( int kind = 0; kind < 2; kind++ )
     {
-        /* The lane's pack/<kind>.names: every floor is client-visible, so every line is
+        /* The output's pack/<kind>.names: every floor is client-visible, so every line is
          * pinned (`id=name`), which is what routes it to the client cache. */
         snprintf(path, sizeof(path), "%s/pack/%s.names", out_root, kinds[kind]);
         if( !ensure_parent(path) )
@@ -1146,6 +1148,6 @@ main(int argc, char** argv)
     free(overlays.v);
     tool_dat2_close(&cache);
     if( ok && opt.apply )
-        printf("map_port: wrote isolated map lane %s\n", opt.out);
+        printf("map_port: wrote isolated map port %s\n", opt.out);
     return ok ? 0 : 1;
 }

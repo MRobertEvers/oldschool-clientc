@@ -7,9 +7,9 @@
  * (docs/MAPED_DESIGN.html #squares).
  *
  *   where it lives  the coordinates and the storage: the content tree's
- *                   maps/ (what the cache pack reads), an existing lane
- *                   (ported/<lane>/maps/), or a lane the dialog creates by
- *                   naming it. A square whose coordinates are taken in that
+ *                   maps/ (what the cache pack reads), an existing world's
+ *                   own (maps/<world>/), or a world folder the dialog
+ *                   creates by naming it. A square whose coordinates are taken in that
  *                   storage is refused, naming the owner.
  *   what it starts  empty, a copy of the picker's selection, or a flat fill
  *                   at an authored height and underlay.
@@ -32,7 +32,7 @@
 #include "edpanel_picker.h"
 #include "edpanels.h"
 
-#define EDITOR_LANE_NAME_MAX 48
+#define EDITOR_WORLD_NAME_MAX 48
 #define EDITOR_NEWFORM_MESSAGE_MAX 160
 #define EDITOR_NEWFORM_PLACE_MAX 24
 /** A block made in one Create: at most this many squares a side, so it is
@@ -56,9 +56,10 @@ struct Editor_NewSquareForm
     enum Editor_NewSquareMode mode;
     int map_x;
     int map_z;
-    /** Index into the picker's storages, or -1: create the lane `new_lane`. */
+    /** Index into the picker's storages, or -1: the world folder
+     *  `new_world`, maps/<new_world>, made by the first save. */
     int storage;
-    char new_lane[EDITOR_LANE_NAME_MAX];
+    char new_world[EDITOR_WORLD_NAME_MAX];
     enum Editor_DocTemplate template_kind;
     /** The square a COPY copies ("m50_50", or with its storage). */
     char source_key[EDITOR_DOC_KEY_MAX];
@@ -82,13 +83,14 @@ struct Editor_NewSquareCheck
     char message[EDITOR_NEWFORM_MESSAGE_MAX];
     /** The storage the request names ("" = maps/). */
     char storage[EDITOR_DOC_STORAGE_MAX];
-    /** The lane is new: nothing of it exists until the first save. */
-    int creates_lane;
+    /** The world folder is new: nothing of it exists until the first save. */
+    int creates_world;
 };
 
-/** A lane directory name the content tree accepts: [a-z0-9_-], 1..47. */
+/** A world folder name the content tree accepts under maps/: [a-z0-9_-],
+ *  1..47, and not a square's name (m50_50). */
 int
-Editor_NewSquareLaneValid(const char* lane);
+Editor_NewSquareWorldValid(const char* world);
 
 /**
  * Check `form` against the atlas and build the request. `request` may be NULL

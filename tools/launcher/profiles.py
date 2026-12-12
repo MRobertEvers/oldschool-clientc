@@ -117,11 +117,6 @@ class Manifest:
         raw = self.ini.get("net:boot", "scripts")
         return self.resolve_path(raw) if raw else None
 
-    # -- content --------------------------------------------------------
-    @property
-    def lanes(self):
-        return self.ini.get_all("content:lanes", "lane")
-
     # -- editor ---------------------------------------------------------
     @property
     def is_editor(self):

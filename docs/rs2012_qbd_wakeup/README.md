@@ -66,33 +66,32 @@ mingw32-make -C src EMBED_SERVER=1 CC=gcc win64
 cp src/torirs_win64.exe dist/win64/torirs.exe
 ```
 
-`torirsserver-scripts`/`torirsserver-servpack` do **not** depend on `torirsserver-cache-rs2012`
+`torirsserver-scripts`/`torirsserver-servpack` do **not** depend on `torirsserver-servcache-torirs_extras`
 (the client-facing asset cache) — they only need `sscompile` and the
 `server/pack` band. Rebuilding just those two is enough for a script/constant
 change to take effect; you do not need a full cache rebuild for that.
 
 ### A pre-existing, unrelated build break this hit along the way
 
-`torirsserver-scripts` fails out of the box on `OSRS-Content/.../ported_scape2009_
-summoning/scripts/summoning_spirit_wolf.rs2:22: unknown variable
+`torirsserver-scripts` fails out of the box on `the Summoning
+scripts (`summoning_spirit_wolf.rs2:22`): unknown variable
 '%content_restrict_summoning_serverside'`. The varbit is declared
-(`ported/scape2009_summoning/configs/summoning.varbit`) but `sscompile`'s
-`--pack` list for that lane only includes `pack/`, not `configs/` — and the
+(the Summoning content's `configs/summoning.varbit`) but `sscompile`'s
+`--pack` list for that build only included `pack/`, not `configs/` — and the
 symbol lives in the aggregate `configs/all.varbit.compack`, not the standalone
 `.varbit` file. Fixed in `src/makefile` by staging just that one file
 (`SUMMONING_VARBIT_STAGE`) into an extra `--pack` path, rather than adding the
 whole `configs/` directory — that directory holds ~1600 text records for every
-summoning cohort creature that are known-stale against the lane's own `pack/`
-(see the `torirsserver-cache-summoning` comment in the makefile), and pointing
-`sscompile` at all of it reintroduces that drift into every other lane's
-symbol table. Confirmed the hard way: doing it the broad way was tried first
+summoning cohort creature that are known-stale against its own `pack/`,
+and pointing `sscompile` at all of it reintroduced that drift into the other
+builds' symbol tables. (History: Summoning and QBD are now one world, torirs_extras, compiled from one `scripts.sources`.) Confirmed the hard way: doing it the broad way was tried first
 and it visibly corrupted QBD's own rendering (see below) — the scoped,
 single-file fix does not.
 
 ## Open issue: cache-rebuild also broke QBD's render — separate from the above, unresolved
 
 Getting `torirsserver-scripts` to rebuild at all first required running
-`torirsserver-cache-rs2012`, which deletes and fully repacks `cache.osrs239.rs2012`
+`torirsserver-servcache-torirs_extras`, which deletes and fully repacks `<the torirs_extras cache>`
 from scratch. That repack's own `cachepack verify` step failed on real,
 pre-existing fidelity checks (sprite payloads changing length; `script 0`
 failing to decode with `trailer=modern`) — on the very first attempt, before
@@ -103,14 +102,14 @@ fresh runs and independent of the scripts fix above (confirmed with the
 properly-scoped summoning fix in place, so it is not the same regression).
 
 This was not present before the from-scratch cache rebuild — a capture taken
-earlier in this investigation, against the *original* `cache.osrs239.rs2012`
+earlier in this investigation, against the *original* `<the torirs_extras cache>`
 (committed timestamp before any of this session's cache work), shows the
 correct pose at the same point in the encounter. The regression tracks with
 *rebuilding the cache*, not with any source edit in this thread, and most
 likely shares a cause with the `cachepack verify` failures above (something in
 the RS2012 asset re-port that the previously-shipped, un-rebuilt cache was
 masking). **Not investigated further** — flagged here for whoever picks up
-the cache/asset side. `cache.osrs239.rs2012` is gitignored, so this only
+the cache/asset side. `<the torirs_extras cache>` is gitignored, so this only
 affects local rebuilds; nothing in git is broken by it.
 
 ## Diagnostic tooling added this session
@@ -147,12 +146,12 @@ someone needs to diff decoded keyframe data directly.
 
 ```sh
 SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=1400 TORIRS_ANIM_DEBUG=1 \
-  ./src/torirs_win64.exe --manifest manifests/manifest_osrs239_rs2012.ini \
+  ./src/torirs_win64.exe --manifest <a torirs_extras manifest> \
   --user <name> --pass test --soft3d 2>&1 \
   | grep -E "^queue: script.*FIRE|message_game: The Queen"
 ```
 
-`manifests/manifest_osrs239_rs2012.ini` carries `[net:boot] cheat=rs2012qbdmanifest`,
+`<a torirs_extras manifest>` carries `[net:boot] cheat=rs2012qbdmanifest`,
 which starts the encounter automatically on login. Login/asset-load latency
 jitters by hundreds of frames run to run, so don't rely on absolute frame
 numbers across separate processes — correlate within one run (see the

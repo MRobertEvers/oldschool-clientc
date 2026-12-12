@@ -2,10 +2,10 @@
 """Build every server pack: `make -C src torirsserver-packs` runs this.
 
     build_packs.py --sscompile BIN --cachepack BIN --content DIR --out DIR
-                   [--lane-out DIR --lanes "a b"] [--servpack-out DIR]
+                   [--servpack-out DIR]
                    [--full] [--verbose] [--explain FILE]
 
-In parallel: the base script pack, the lane script pack and the server pack.
+In parallel: the script pack and the server pack.
 There is no id-allocation step: our names' ids are computed from
 `pack/<rev>/<ns>.names` by every reader (rscache_nameids.h). Each pack is
 incremental (docs/serverpack.md), so a build with nothing to do costs a
@@ -15,7 +15,7 @@ Every tool's output is printed in full, in order, under a header naming the
 pack: nothing is cut to a last line. Each tool prints one line per unit it
 rebuilt and why, and writes every unit's line to `pack.log` beside its pack.
 The last line is the summary with each step's wall time. `--explain FILE`
-asks sscompile why that file's unit in each script pack is (or is not) stale,
+asks sscompile why that file's unit in the script pack is (or is not) stale,
 and builds nothing.
 
 Exit status: 0 when every step succeeded, else 1.
@@ -45,9 +45,7 @@ def main():
     ap.add_argument("--sscompile", required=True)
     ap.add_argument("--cachepack", required=True)
     ap.add_argument("--content", required=True)
-    ap.add_argument("--out", required=True, help="the base script pack's directory")
-    ap.add_argument("--lane-out", help="the lane script pack's directory")
-    ap.add_argument("--lanes", default="", help="the lanes compiled into --lane-out")
+    ap.add_argument("--out", required=True, help="the script pack's directory")
     ap.add_argument("--servpack-out", help="the server pack (default <content>/server/pack)")
     ap.add_argument("--defaults", choices=("warn", "error"), default="warn",
                     help="a record leaving a server field to a default: warn, or refuse the pack")
@@ -62,31 +60,20 @@ def main():
     args.cachepack = os.path.abspath(args.cachepack)
 
     scripts = os.path.join(args.content, "server", "scripts")
-    lanes = args.lanes.split()
-    script_packs = [("script pack (base)", args.out, [])]
-    if args.lane_out and lanes:
-        script_packs.append(("script pack (%s)" % " ".join(lanes), args.lane_out, lanes))
 
-    def sscompile(out, pack_lanes, *extra):
-        command = [args.sscompile, "--src", scripts, "--out", out, "--content-root", args.content]
-        for lane in pack_lanes:
-            command += ["--lane", lane]
-        return command + list(extra)
+    def sscompile(*extra):
+        return [args.sscompile, "--src", scripts, "--out", args.out,
+                "--content-root", args.content] + list(extra)
 
     if args.explain:
-        status = 0
-        for name, out, pack_lanes in script_packs:
-            print("== %s -> %s" % (name, out), flush=True)
-            status |= subprocess.call(sscompile(out, pack_lanes, "--explain", args.explain))
-        return 1 if status else 0
+        print("== script pack -> %s" % args.out, flush=True)
+        return 1 if subprocess.call(sscompile("--explain", args.explain)) else 0
 
     started = time.monotonic()
     timings = []
     extra = (["--full"] if args.full else []) + (["--verbose"] if args.verbose else [])
-    jobs = []
-    for name, out, pack_lanes in script_packs:
-        os.makedirs(out, exist_ok=True)
-        jobs.append(run("%s -> %s" % (name, out), sscompile(out, pack_lanes, *extra)))
+    os.makedirs(args.out, exist_ok=True)
+    jobs = [run("script pack -> %s" % args.out, sscompile(*extra))]
     servpack = [args.cachepack, "pack", "--src", args.content, "--server-only",
                 "--defaults=" + args.defaults]
     if args.servpack_out:

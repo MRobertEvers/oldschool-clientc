@@ -70,15 +70,15 @@ endif
 # failed ("[torirsserver-packs]", "[maped-client-cache]"): the RUN message
 # reads them (torirs_maped_build.c).
 #
-# A BRAND-NEW lane (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT /
-# TORIRSSERVER_PACKS_LANE_OUT) is seeded from the tree's own pack outputs,
+# A BRAND-NEW lane (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT)
+# is seeded from the tree's own pack outputs,
 # incremental state included, and the build then brings it up to date -- a copy
 # of a few hundred MB instead of a 20 s repack of the server pack and a 3 s
-# compile of each script pack. Skipped while the tree's pack is mid-write
+# compile of the script pack. Skipped while the tree's pack is mid-write
 # (.pack.lock) and when the tree has none. Nothing is written under the tree.
 #
 #   make -C src -j2 maped-run-build TORIRSSERVER_CONTENT_DIR=<tree> \
-#       TORIRSSERVER_SCRIPT_OUT=<live>/scripts TORIRSSERVER_PACKS_LANE_OUT=<live>/scripts_lanes \
+#       TORIRSSERVER_SCRIPT_OUT=<live>/scripts \
 #       SERVPACK_OUT=<live>/servpack MAPED_LIVE_CACHE=<live>/cache [MAPED_MAP_ARCHIVES=<list>] \
 #       TORIRSSERVER_CACHE_BASE=<base cache> MAPED_CACHE_REV=osrs242 OBJVERIFY_SKIP=1
 .PHONY: maped-lane-seed
@@ -93,8 +93,7 @@ maped-lane-seed:
 		echo "maped-lane-seed: $$what seeded from $$src"; \
 	}; \
 	seed "$(SERVPACK_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/pack" "server pack"; \
-	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack (base)"; \
-	seed "$(TORIRSSERVER_PACKS_LANE_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning_curses" "script pack (lanes)"
+	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack"
 
 # The manifest's pack revconfig, regenerated from the lane's tree before
 # anything packs (the owner's ruling of 2026-12-11): a Save that adds a name

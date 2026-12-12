@@ -387,8 +387,6 @@ check_manifest_text(
     int root_count = 0;
     char* excludes[128];
     int exclude_count = 0;
-    char* lanes[16];
-    int lane_count = 0;
     const char* content_dir = check->content_dir;
 
     check->entries = NULL;
@@ -405,31 +403,12 @@ check_manifest_text(
 
         if( strncmp(line, "root ", 5) == 0 && root_count < 64 )
         {
-            char* space = strchr(line + 5, ' ');
-
-            if( space )
-                roots[root_count++] = space + 1;
+            roots[root_count++] = line + 5;
             continue;
         }
         if( strncmp(line, "exclude ", 8) == 0 && exclude_count < 128 )
         {
             excludes[exclude_count++] = line + 8;
-            continue;
-        }
-        if( strncmp(line, "lanes ", 6) == 0 )
-        {
-            for( char* word = line + 6; *word && lane_count < 16; )
-            {
-                char* end = strchr(word, ' ');
-
-                if( end )
-                    *end = '\0';
-                if( strcmp(word, "-") != 0 )
-                    lanes[lane_count++] = word;
-                if( !end )
-                    break;
-                word = end + 1;
-            }
             continue;
         }
         /* `input <size> <mtime> <hash> <rel>` in both manifests, and the script
@@ -504,8 +483,7 @@ check_manifest_text(
     if( check->server_pack )
     {
         char** inputs = NULL;
-        int input_count = RSCache_ServerPackInputs(content_dir, (const char* const*)lanes, lane_count,
-                                                   &inputs);
+        int input_count = RSCache_ServerPackInputs(content_dir, &inputs);
 
         for( int i = 0; i < input_count; i++ )
         {

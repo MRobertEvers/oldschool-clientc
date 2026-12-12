@@ -106,9 +106,9 @@ REPO = HERE.parent.parent
 QUEUE_REL = "test/quests/QUEUE.tsv"
 LOCK_REL = "test/quests/CONTENT_LOCK"
 SUBMODULE = "OSRS-Content"
-# Our name tables (tools/name_ids.py): each world folder's (pack/<rev>/; there
-# is no pack/ root) and each lane's.
-NAMES_GLOBS = ("osrs-content/pack/*/*.names", "osrs-content/ported/*/pack/*.names")
+# Our name tables (tools/name_ids.py): each revision folder's (pack/<rev>/;
+# there is no pack/ root) and each world's own (configs/<world>/).
+NAMES_GLOBS = ("osrs-content/pack/*/*.names", "osrs-content/configs/*/*.names")
 REMOTE = "origin"
 BRANCH = "v3"
 WORKTREE_REL = "build/claim_v3_worktree"

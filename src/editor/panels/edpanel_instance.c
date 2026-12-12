@@ -11,7 +11,7 @@
  *                free..., the lowest free rectangle of the source's size in
  *                instance space with no square in any storage
  *                (Editor_InstanceFindFree), marked in the picker.
- *   Storage      maps/ or a lane's ported/<lane>/maps, as New square.
+ *   Storage      maps/ or a world's maps/<world>, as New square.
  *   Name         the .wma's area, the trigger's directory, a collection.
  *   Map area     worldmap/areas/<name>.wma, or none (hidden).
  *   Entry        a runtime map instance (the default when the lane's server
@@ -115,7 +115,7 @@ struct InstancePanel
     int button_find;
     int row_free;
     int dropdown_storage;
-    int input_lane;
+    int input_world;
     int input_name;
     int radio_map[2];
     int radio_entry[3];
@@ -494,14 +494,14 @@ Editor_InstanceValidate(
     /* The storage. */
     if( form->storage < 0 )
     {
-        if( !Editor_NewSquareLaneValid(form->new_lane) )
+        if( !Editor_NewSquareWorldValid(form->new_world) )
         {
-            snprintf(check->message, sizeof(check->message), "name the new lane: letters, digits, '_' or '-'");
+            snprintf(check->message, sizeof(check->message), "name the new world: a-z, 0-9, '_' or '-', not a square's name");
             return 0;
         }
-        snprintf(check->storage, sizeof(check->storage), "ported/%s/maps", form->new_lane);
+        snprintf(check->storage, sizeof(check->storage), "maps/%s", form->new_world);
         storage_index = Editor_PickerStorageIndex(picker, check->storage);
-        check->creates_lane = storage_index < 0;
+        check->creates_world = storage_index < 0;
     }
     else
     {
@@ -601,7 +601,7 @@ Editor_InstanceValidate(
             snprintf(npc_text, sizeof(npc_text), ", npc %.40s", form->npc);
         snprintf(check->message, sizeof(check->message), "creates %d square%s at m%d_%d in %s%s%s%s%s%s%s%s",
             plan->count, plan->count == 1 ? "" : "s", plan->dst_x0, plan->dst_z0,
-            instance_storage_label(check->storage), check->creates_lane ? " (new lane)" : "",
+            instance_storage_label(check->storage), check->creates_world ? " (new world)" : "",
             form->map_area ? ", a .wma" : "", form->entry != EDITOR_INSTANCE_ENTRY_NONE ? ", a trigger to " : "",
             form->entry != EDITOR_INSTANCE_ENTRY_NONE ? coord : "", exit_text, npc_text, "; unsaved until Save");
     }
@@ -936,7 +936,7 @@ instance_read(
         form->dst_x = form->dst_z = -1;
     row = ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_storage);
     form->storage = row >= 0 && row < self->storage_count ? self->storage_index[row] : 1 << 20;
-    snprintf(form->new_lane, sizeof(form->new_lane), "%s", ToriRSChrome_Text(ui->chrome, self->input_lane));
+    snprintf(form->new_world, sizeof(form->new_world), "%s", ToriRSChrome_Text(ui->chrome, self->input_world));
     snprintf(form->name, sizeof(form->name), "%s", ToriRSChrome_Text(ui->chrome, self->input_name));
     form->map_area = ToriRSChrome_Checked(ui->chrome, self->radio_map[0]);
     form->entry = EDITOR_INSTANCE_ENTRY_TELEPORT;
@@ -989,11 +989,11 @@ instance_layout(
     const struct Editor_InstanceForm* form)
 {
     int const row = ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_storage);
-    int const new_lane = row >= 0 && row < self->storage_count && self->storage_index[row] < 0;
+    int const new_world = row >= 0 && row < self->storage_count && self->storage_index[row] < 0;
     int const has_entry = form->entry != EDITOR_INSTANCE_ENTRY_NONE;
     int const runtime = form->entry == EDITOR_INSTANCE_ENTRY_RUNTIME;
 
-    ToriRSChrome_SetHidden(ui->chrome, self->input_lane, !new_lane);
+    ToriRSChrome_SetHidden(ui->chrome, self->input_world, !new_world);
     ToriRSChrome_SetHidden(ui->chrome, self->input_loc, !has_entry);
     ToriRSChrome_SetHidden(ui->chrome, self->input_coord, !has_entry);
     /* A row that does not apply is not shown: the exit's tile only with an
@@ -1172,7 +1172,7 @@ instance_fill_storages(
         self->storage_index[n] = i;
         n++;
     }
-    snprintf(self->storage_labels[n], TORIRS_CHROME_LABEL_MAX, "New lane...");
+    snprintf(self->storage_labels[n], TORIRS_CHROME_LABEL_MAX, "New world...");
     self->storage_rows[n] = self->storage_labels[n];
     self->storage_index[n] = -1;
     n++;
@@ -1318,7 +1318,7 @@ Editor_Instance_Open(struct EditorUi* ui)
     ToriRSChrome_SetChecked(ui->chrome, self->check_areas, 0);
     ToriRSChrome_DropdownSetOptions(ui->chrome, self->dropdown_levels, k_level_rows, 5, 0);
     ToriRSChrome_SetText(ui->chrome, self->input_dest, "");
-    ToriRSChrome_SetText(ui->chrome, self->input_lane, "");
+    ToriRSChrome_SetText(ui->chrome, self->input_world, "");
     ToriRSChrome_SetText(ui->chrome, self->row_free, "");
     ToriRSChrome_SetHidden(ui->chrome, self->row_free, 1);
     ToriRSChrome_SetText(ui->chrome, self->input_coord, "");
@@ -1962,8 +1962,8 @@ Editor_Instance_Widget(
         return self->row_free;
     case EDITOR_INSTANCE_W_STORAGE:
         return self->dropdown_storage;
-    case EDITOR_INSTANCE_W_LANE:
-        return self->input_lane;
+    case EDITOR_INSTANCE_W_WORLD:
+        return self->input_world;
     case EDITOR_INSTANCE_W_NAME:
         return self->input_name;
     case EDITOR_INSTANCE_W_MAP_ADD:
@@ -2093,7 +2093,7 @@ instance_activate(
     }
     if( widget == self->dropdown_source || widget == self->check_terrain || widget == self->check_locs
         || widget == self->check_spawns || widget == self->check_areas || widget == self->dropdown_levels
-        || widget == self->input_dest || widget == self->dropdown_storage || widget == self->input_lane
+        || widget == self->input_dest || widget == self->dropdown_storage || widget == self->input_world
         || widget == self->input_name || widget == self->radio_map[0] || widget == self->radio_map[1]
         || widget == self->radio_entry[0] || widget == self->radio_entry[1] || widget == self->radio_entry[2]
         || widget == self->input_loc || widget == self->input_coord || widget == self->input_exit
@@ -2144,8 +2144,9 @@ Editor_Instance_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->button_find, "Lowest free box in instance space");
     self->row_free = ToriRSChrome_Label(chrome, self->panel, "");
     self->dropdown_storage = ToriRSChrome_Dropdown(chrome, self->panel, "Stored in", NULL, 0, -1);
-    ToriRSChrome_SetTooltip(chrome, self->dropdown_storage, "maps/ or a lane's ported/<lane>/maps");
-    self->input_lane = ToriRSChrome_TextInput(chrome, self->panel, "Lane", "");
+    ToriRSChrome_SetTooltip(chrome, self->dropdown_storage, "maps/ or a world's own maps/<world>");
+    self->input_world = ToriRSChrome_TextInput(chrome, self->panel, "World", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_world, "The new world's folder: maps/<world>");
     self->input_name = ToriRSChrome_TextInput(chrome, self->panel, "Name", "");
     ToriRSChrome_SetTooltip(chrome, self->input_name, "Area name, script directory, collection");
     self->radio_map[0] = ToriRSChrome_Radio(chrome, self->panel, "Map area: add a .wma", INSTANCE_GROUP_MAP, 1);

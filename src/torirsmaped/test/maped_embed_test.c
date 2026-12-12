@@ -1397,29 +1397,29 @@ main(
             "DOC_CREATE refuses a square that exists in that storage");
 
         snprintf(create.key, sizeof(create.key), "m51_50");
-        snprintf(create.storage, sizeof(create.storage), "ported/../maps");
+        snprintf(create.storage, sizeof(create.storage), "maps/../configs");
         check(
             Editor_HostMapEdDocCreate(&a, &create) == EDITOR_HOST_REFUSED,
-            "DOC_CREATE refuses a storage that is not maps/ or a lane");
+            "DOC_CREATE refuses a storage that is not maps/ or a world's");
 
-        snprintf(create.storage, sizeof(create.storage), "ported/testlane/maps");
+        snprintf(create.storage, sizeof(create.storage), "maps/testworld");
         create.template_kind = EDITOR_DOC_TEMPLATE_FLAT;
         create.fill_height = 20;
         create.fill_underlay = 5;
         ma.cmds_seen = 0;
         check(
             Editor_HostMapEdDocCreate(&a, &create) == EDITOR_HOST_OK,
-            "DOC_CREATE makes a flat square in a lane");
+            "DOC_CREATE makes a flat square in a world's folder");
         drain(&a, &ma);
         check(ma.cmds_seen == 4096, "the fill arrived as 4096 tile commands");
         check(
-            Editor_HostMapEdDocOpen(&b, EDITOR_DOC_SQUARE, "ported/testlane/maps/m51_50", &text)
+            Editor_HostMapEdDocOpen(&b, EDITOR_DOC_SQUARE, "maps/testworld/m51_50", &text)
                     == EDITOR_HOST_OK
-                && strcmp(text.storage, "ported/testlane/maps") == 0 && text.dirty == 3
+                && strcmp(text.storage, "maps/testworld") == 0 && text.dirty == 3
                 && text.parts[0].data && strstr(text.parts[0].data, "0 0 0: h20 u5"),
-            "another Client opens the new square: lane storage, unsaved, filled");
+            "another Client opens the new square: the world's storage, unsaved, filled");
         Editor_HostDocTextFree(&text);
-        snprintf(path, sizeof(path), "%s/ported/testlane/maps/m51_50.jm2", scratch);
+        snprintf(path, sizeof(path), "%s/maps/testworld/m51_50.jm2", scratch);
         disk = slurp(path, &disk_size);
         check(disk == NULL, "nothing is written before Save");
         free(disk);
@@ -1434,7 +1434,7 @@ main(
             "DOC_CREATE makes a height 0 fill");
         drain(&a, &ma);
         check(
-            Editor_HostMapEdDocOpen(&b, EDITOR_DOC_SQUARE, "ported/testlane/maps/m59_50", &text)
+            Editor_HostMapEdDocOpen(&b, EDITOR_DOC_SQUARE, "maps/testworld/m59_50", &text)
                     == EDITOR_HOST_OK
                 && text.parts[0].data && strstr(text.parts[0].data, "0 0 0: u5"),
             "a height 0 fill has no h token: the perlin ground");
@@ -1443,7 +1443,7 @@ main(
 
         create.template_kind = EDITOR_DOC_TEMPLATE_COPY;
         snprintf(create.key, sizeof(create.key), "m52_50");
-        snprintf(create.storage, sizeof(create.storage), "ported/testlane/maps");
+        snprintf(create.storage, sizeof(create.storage), "maps/testworld");
         snprintf(create.source_key, sizeof(create.source_key), "m50_50");
         check(
             Editor_HostMapEdDocCreate(&a, &create) == EDITOR_HOST_OK,
@@ -1452,7 +1452,7 @@ main(
         {
             struct EditorHost_DocText source;
             Editor_HostMapEdDocOpen(&a, EDITOR_DOC_SQUARE, "m50_50", &source);
-            Editor_HostMapEdDocOpen(&a, EDITOR_DOC_SQUARE, "ported/testlane/maps/m52_50", &text);
+            Editor_HostMapEdDocOpen(&a, EDITOR_DOC_SQUARE, "maps/testworld/m52_50", &text);
             check(
                 text.parts[1].size == source.parts[1].size
                     && memcmp(text.parts[1].data, source.parts[1].data, source.parts[1].size)
@@ -1465,15 +1465,15 @@ main(
         check(Editor_HostMapEdSave(&a, EDITOR_DOC_SQUARE, "m51_50") == 1, "SAVE writes the new square");
         drain(&a, &ma);
         disk = slurp(path, &disk_size);
-        check(disk && strstr(disk, "0 63 63: h20 u5"), "its .jm2 landed in the lane");
+        check(disk && strstr(disk, "0 63 63: h20 u5"), "its .jm2 landed in the world's folder");
         free(disk);
-        snprintf(path, sizeof(path), "%s/ported/testlane/maps/m51_50.filepack", scratch);
+        snprintf(path, sizeof(path), "%s/maps/testworld/m51_50.filepack", scratch);
         disk = slurp(path, &disk_size);
         check(
             disk && strcmp(disk, "0=m51_50.jm2\n1=m51_50.jl2\n") == 0,
             "with its .filepack line");
         free(disk);
-        snprintf(path, sizeof(path), "%s/ported/testlane/maps/m51_50.jl2", scratch);
+        snprintf(path, sizeof(path), "%s/maps/testworld/m51_50.jl2", scratch);
         disk = slurp(path, &disk_size);
         check(disk != NULL, "and its (empty) .jl2");
         free(disk);

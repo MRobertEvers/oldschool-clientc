@@ -205,7 +205,7 @@ Check `oc_name` before committing either — do not assume.
   returns nothing.
 - **`skillmulti` is server-side dead** (see above).
 - **`p_countdialog` + `last_int` already works** (bank, farming tools;
-  `ported_scape2009_summoning/scripts/summoning_infuse.rs2:31-52` is a proper
+  `torirs_extras/summoning/scripts/summoning_infuse.rs2:31-52` is a proper
   1/5/10/X/max shape) — numeric entry is reachable today without new engine work.
 - **`weakqueue` is implemented** (`torirs_server_scripts.c:3035`, `:7739`) and
   [`SERVER_QUEUES.md`](SERVER_QUEUES.md) §1 names "Make-X, fletching, smithing

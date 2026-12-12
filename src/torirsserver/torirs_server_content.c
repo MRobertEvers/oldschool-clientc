@@ -480,8 +480,8 @@ static uint8_t g_server_only_set[TORIRSSERVER_PACK_COUNT];
 static int g_wire_leaks;
 
 /**
- * Our names of kind `name` that one table holds: the tree's
- * `pack/<rev>/<name>.names` (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
+ * Our names of kind `name`: the tree's `pack/<rev>/<name>.names`, and on a
+ * world's server cache the world's own table too, with the ids the build
  * gives them (rscache_nameids.h: every reader numbers them the same way).
  * A table that does not load is a content error.
  */
@@ -617,23 +617,20 @@ static int
 pack_load_names(
     struct Pack* pack,
     const char* content_root,
-    const char* name,
-    const char* lane)
+    const char* name)
 {
     struct RSCache_NameIds ids;
     char err[1600];
     char world_table[1400];
-    int lane_index = -1;
     int loaded = 0;
     int world = 0;
     int ok;
 
-    /* The root's names (`lane` NULL) on a world's server cache are the
-     * world's too: its own table, configs/<world>/<ns>.names, read last by
-     * the one rule (RSCache_NameIdsLoadWorld), so thistle_pelt is a name on
-     * the torirs world as varbit_hw26_main is. Its rows' lane is
-     * RSCACHE_NAMEIDS_WORLD. */
-    if( !lane && g_boot_world[0] )
+    /* The tree's names on a world's server cache are the world's too: its
+     * own table, configs/<world>/<ns>.names, read last by the one rule
+     * (RSCache_NameIdsLoadWorld), so thistle_pelt is a name on the torirs
+     * world as varbit_hw26_main is. Its rows' `world` is 1. */
+    if( g_boot_world[0] )
     {
         struct stat st;
 
@@ -653,19 +650,8 @@ pack_load_names(
         CONTENT_ERROR("%s\n", err);
         return 0;
     }
-    if( lane )
-    {
-        lane_index = -2;
-        for( int l = 0; l < ids.lane_count; l++ )
-        {
-            if( strcmp(ids.lanes[l], lane) == 0 )
-                lane_index = l;
-        }
-    }
     for( int r = 0; r < ids.count; r++ )
     {
-        if( ids.rows[r].lane != lane_index && !(world && ids.rows[r].lane == RSCACHE_NAMEIDS_WORLD) )
-            continue;
         pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
         loaded++;
     }
@@ -732,8 +718,8 @@ ToriRSServer_WireLeakCount(void)
     return g_wire_leaks;
 }
 
-/* The server cache's `names <rev>` (TorirsPack_Lanes.names_rev): the world's
- * names are the tree's pack/<rev>/ and configs/<rev>/, and the tree's lanes,
+/* The server cache's `names` group's `rev <rev>` (TorirsPack_Names.rev): the
+ * world's names are the tree's pack/<rev>/ and configs/<rev>/, and the tree's
  * renames and constants are not the world's. Empty: the tree's own. */
 static char g_names_rev[64];
 
@@ -906,56 +892,6 @@ load_component_symbols_from_root(
 }
 
 /*
- * Marked client-content lanes may extend an existing interface without making
- * that extension part of a flag-off cache bake.  Their RuneScript compiler is
- * given the lane as a --component-root; the runtime needs the same name->uid
- * view so it can find name-addressed component triggers.  Component uids above
- * the script lookup-key's 21-bit subject range (including every stats child)
- * cannot be recovered from the numeric trigger index alone.
- *
- * Loading these names does not mount an interface or expose a cache record.  It
- * only lets an already-selected server script pack resolve a packet uid back to
- * the spelling under which that pack was compiled.  Existing children must be
- * restated identically; a lane can add a child, but cannot silently rename one.
- */
-static int
-load_ported_component_symbols(const char* dir)
-{
-    DIR* handle;
-    struct dirent* entry;
-    char ported[1024];
-    char lane[1024];
-    int loaded = 0;
-
-    if( g_names_rev[0] )
-        return 0; /* a revision's world has no lanes of the tree's */
-    snprintf(ported, sizeof(ported), "%s/ported", dir);
-    handle = opendir(ported);
-    if( !handle )
-        return 0;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char overlays[1152];
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(lane, sizeof(lane), "%s/%s", ported, entry->d_name);
-        if( ToriRSServer_PathIsDir(lane) )
-        {
-            loaded += load_component_symbols_from_root(lane, 1);
-            /* Existing-interface additions live here so the feature-off lane
-             * never replaces the base archive. The script compiler receives
-             * this as an explicit component root; give runtime packet dispatch
-             * the same name-to-uid view. */
-            snprintf(overlays, sizeof(overlays), "%s/interface_overlays", lane);
-            loaded += load_component_symbols_from_root(overlays, 1);
-        }
-    }
-    closedir(handle);
-    return loaded;
-}
-
-/*
  * One past the highest id this pack names.
  *
  * `count` is the number of ENTRIES, and a `.compack` is dense in practice but
@@ -968,9 +904,9 @@ load_ported_component_symbols(const char* dir)
  *
  * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/all.<ns>.compack`
  * is the cache's member index; both load into one namespace, so this is the
- * only thing that can still tell them apart afterwards. A lane's own
- * `pack/<rev>/<ns>.{pack,alloc}` counts as minted too -- a lane exists to bring
- * records the base cache does not have.
+ * only thing that can still tell them apart afterwards. A world's own
+ * `configs/<world>/<index>_<name>.pack` counts as minted too -- a world exists
+ * to bring records the base cache does not have.
  */
 int
 ToriRSServer_ContentSymbolIsMinted(
@@ -1352,64 +1288,9 @@ pack_kind_name(enum ToriRSServerPackKind kind)
 }
 
 /*
- * Imported client lanes own minted ids outside the rank-0 cache's member
- * compacks.  The ServerScript compiler layers each lane's pack directory over
- * the ordinary symbols; the runtime must resolve server overlay headers through
- * the same view (`[rs2012_tormented_demon_melee]`, for example), or the script
- * compiles while its npc definition silently fails to load.
- *
- * Keep this generic over marked directories below `ported/`: Summoning and the
- * RS2012 QBD/TD lane use the same `.alloc` contract, and future lanes should not
- * require another hard-coded root in C.  `validate_symbols` below still rejects
- * either a duplicate id with a different name or a duplicate name with a
- * different id after all layers have been read.
- */
-static int
-load_ported_pack_symbols(const char* dir)
-{
-    DIR* handle;
-    struct dirent* entry;
-    char ported[1024];
-    char lane[1024];
-    char path[1280];
-    int loaded = 0;
-
-    if( g_names_rev[0] )
-        return 0; /* a revision's world has no lanes of the tree's */
-    snprintf(ported, sizeof(ported), "%s/ported", dir);
-    handle = opendir(ported);
-    if( !handle )
-        return 0;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(lane, sizeof(lane), "%s/%s", ported, entry->d_name);
-        if( !ToriRSServer_PathIsDir(lane) )
-            continue;
-        for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
-        {
-            const char* name = pack_kind_name((enum ToriRSServerPackKind)kind);
-
-            if( kind == TORIRSSERVER_PACK_COMPONENT )
-                continue; /* composed from lane interface compacks below */
-            if( g_names_from_cache &&
-                (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
-                continue; /* the server cache's table (content_load_symbols) */
-            snprintf(path, sizeof(path), "%s/pack/%s.pack", lane, name);
-            loaded += pack_load(&g_packs[kind], path, 1);
-            /* The lane's own names (pack/<name>.names). */
-            loaded += pack_load_names(&g_packs[kind], dir, name, entry->d_name);
-        }
-    }
-    closedir(handle);
-    return loaded;
-}
-
-/*
  * A world's own groups (configs/<world>/<index>_<name>.pack: the extras world's
  * interfaces and sound effects, docs/PACK_REVCONFIG.md "The extras world"),
- * layered over the tree's packs as a lane's were. The world is the boot's
+ * layered over the tree's packs. The world is the boot's
  * (g_boot_world); a world with no such file adds nothing. Its interfaces'
  * children come from the `file("...")` each line names
  * (interfaces/<file>.compack): a child the tree's interface already has must
@@ -2905,32 +2786,11 @@ load_spawn_config_tracked(
 int
 ToriRSServer_ContentLoadSpawns(const char* scripts_dir)
 {
-    return ToriRSServer_ContentLoadSpawnsWithLanes(scripts_dir, NULL, NULL, 0);
-}
-
-int
-ToriRSServer_ContentLoadSpawnsWithLanes(
-    const char* scripts_dir,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count)
-{
     assert(scripts_dir);
-    assert(lane_count >= 0);
 
     g_spawns_from_cache = 0;
     snprintf(g_spawn_scripts_dir, sizeof(g_spawn_scripts_dir), "%s", scripts_dir);
     ToriRSSpawnText_Walk(scripts_dir, load_spawn_config_tracked, NULL);
-    for( int l = 0; l < lane_count; l++ )
-    {
-        char path[1024];
-
-        assert(content_dir);
-        assert(lanes);
-        assert(lanes[l]);
-        snprintf(path, sizeof(path), "%s/ported/%s/configs", content_dir, lanes[l]);
-        ToriRSSpawnText_Walk(path, load_spawn_config_tracked, NULL);
-    }
     return spawn_apply_suppressions();
 }
 
@@ -2974,46 +2834,26 @@ spawn_tables_free(void)
     g_spawn_file_capacity = 0;
 }
 
-/* "`a`, `b`" or "none", for a refusal naming two lane lists. */
-static void
-spawn_lanes_text(
-    const char* const* lanes,
-    int lane_count,
-    char* out,
-    size_t cap)
-{
-    size_t at = 0;
-
-    snprintf(out, cap, "%s", "none");
-    for( int l = 0; l < lane_count && at + 4 < cap; l++ )
-        at += (size_t)snprintf(out + at, cap - at, "%s`%s`", l ? ", " : "", lanes[l]);
-}
-
 int
 ToriRSServer_ContentSpawnsRefused(void)
 {
     return g_spawns_refused;
 }
 
-/* A server cache's mapspawns index, decoded and held to the lanes, ready to
- * become the spawn tables (spawns_install). */
+/* A server cache's mapspawns index, decoded, ready to become the spawn
+ * tables (spawns_install). */
 struct ToriRSServerSpawnsStaged
 {
     struct ToriRSMapSpawns spawns;
     int event_slot[TORIRS_SPAWN_EVENT_MAX];
-    char content_dir[1024];
     char cache_dir[1024];
 };
 
-/* Decode `cache`'s mapspawns index and check its lanes against `lanes`.
- * Interns its event names (additive: a name the running tables do not use is
+/* Decode `cache`'s mapspawns index. Interns its event names (additive: a name the running tables do not use is
  * a harmless extra entry). NULL with `why` on any refusal. */
 static struct ToriRSServerSpawnsStaged*
 spawns_stage(
     struct ToriRSServerCache* cache,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count,
     char* why,
     size_t why_cap)
 {
@@ -3027,8 +2867,6 @@ spawns_stage(
     why[0] = '\0';
     staged = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*staged));
     assert(staged);
-    if( content_dir )
-        snprintf(staged->content_dir, sizeof(staged->content_dir), "%s", content_dir);
     snprintf(staged->cache_dir, sizeof(staged->cache_dir), "%s", cache->dir);
     found_info = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP, &info);
     found_squares = spawn_cache_group(cache, TORIRS_MAPSPAWNS_GROUP_SQUARES, &squares);
@@ -3053,38 +2891,6 @@ spawns_stage(
         snprintf(why, why_cap, "the server cache %s's mapspawns index: %s", cache->dir, inner);
         ToriMem_Free(ToriMem_ServerContent(), staged);
         return NULL;
-    }
-
-    /* The lanes the index merged must be the lanes this world loads, in the
-     * same order: a lane's rows name the lane's records and stand only in a
-     * world built with it. */
-    {
-        const char* index_lanes[TORIRS_MAPSPAWNS_LANES_MAX];
-        int same = staged->spawns.lane_count == lane_count;
-
-        for( int l = 0; l < staged->spawns.lane_count; l++ )
-            index_lanes[l] = staged->spawns.lanes[l];
-        for( int l = 0; same && l < lane_count; l++ )
-        {
-            assert(lanes[l]);
-            same = strcmp(staged->spawns.lanes[l], lanes[l]) == 0;
-        }
-        if( !same )
-        {
-            char built[600];
-            char loaded[600];
-
-            spawn_lanes_text(index_lanes, staged->spawns.lane_count, built, sizeof(built));
-            spawn_lanes_text(lanes, lane_count, loaded, sizeof(loaded));
-            snprintf(why, why_cap,
-                     "the server cache %s's mapspawns index was built with lane(s) %s; this "
-                     "world loads lane(s) %s. Its rows are refused rather than stood up beside "
-                     "records and scripts from another composition: build the cache from a "
-                     "pack revconfig whose [sources] lanes matches",
-                     cache->dir, built, loaded);
-            ToriRSServer_ContentSpawnsStagedFree(staged);
-            return NULL;
-        }
     }
 
     /* The build's event index -> this process's: interned in the build's
@@ -3137,13 +2943,7 @@ spawns_install(struct ToriRSServerSpawnsStaged* staged)
     {
         const struct ToriRSMapSpawnsFile* file = &spawns->files[f];
         struct SpawnFileRows* rows;
-        char rel[1600];
-
-        if( file->origin == TORIRS_MAPSPAWNS_ORIGIN_LANE && staged->content_dir[0] )
-            snprintf(rel, sizeof(rel), "%s/%s", staged->content_dir, file->path);
-        else
-            snprintf(rel, sizeof(rel), "%s", file->path);
-        rows = spawn_file_add(rel);
+        rows = spawn_file_add(file->path);
         rows->npc_count = (int)file->npc_count;
         rows->obj_count = (int)file->obj_count;
         rows->npcs = rows->npc_count > 0 ? spawn_rows_copy(g_npc_spawns + file->npc_first,
@@ -3156,29 +2956,22 @@ spawns_install(struct ToriRSServerSpawnsStaged* staged)
     g_spawns_from_cache = 1;
     fprintf(stderr,
             "torirsserver: spawns from the server cache %s's mapspawns index: %d npc, %d obj in "
-            "%d file(s), %d event(s), %d lane(s), %u suppressed at build; no .spawn text is "
-            "read\n",
+            "%d file(s), %d event(s), %u suppressed at build; no .spawn text is read\n",
             staged->cache_dir, g_npc_spawn_count, g_obj_spawn_count, spawns->file_count,
-            spawns->events.count, spawns->lane_count, spawns->suppressed);
+            spawns->events.count, spawns->suppressed);
     ToriRSServer_ContentSpawnsStagedFree(staged);
 }
 
 struct ToriRSServerSpawnsStaged*
 ToriRSServer_ContentSpawnsStage(
     struct ToriRSServerCache* cache,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count,
     char* why,
     size_t why_cap)
 {
     assert(cache);
     assert(cache->disk);
     assert(why);
-    assert(lane_count >= 0);
-    if( lane_count > 0 )
-        assert(lanes);
-    return spawns_stage(cache, content_dir, lanes, lane_count, why, why_cap);
+    return spawns_stage(cache, why, why_cap);
 }
 
 void
@@ -3198,11 +2991,7 @@ ToriRSServer_ContentSpawnsStagedFree(struct ToriRSServerSpawnsStaged* staged)
 }
 
 int
-ToriRSServer_ContentLoadSpawnsFromCache(
-    struct ToriRSServerCache* cache,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count)
+ToriRSServer_ContentLoadSpawnsFromCache(struct ToriRSServerCache* cache)
 {
     struct ToriRSServerSpawnsStaged* staged;
     char why[1400];
@@ -3210,12 +2999,9 @@ ToriRSServer_ContentLoadSpawnsFromCache(
 
     assert(cache);
     assert(cache->disk);
-    assert(lane_count >= 0);
-    if( lane_count > 0 )
-        assert(lanes);
     spawn_tables_free();
     g_spawns_from_cache = 0;
-    staged = spawns_stage(cache, content_dir, lanes, lane_count, why, sizeof(why));
+    staged = spawns_stage(cache, why, sizeof(why));
     if( !staged )
     {
         CONTENT_ERROR("%s\n", why);
@@ -4308,7 +4094,7 @@ symbol_ids(
 
 /*
  * The symbol tables alone: the register, every namespace's `id=name` index,
- * the renames, the ported lanes and the components, checked against each
+ * the renames, the world's own groups and the components, checked against each
  * other. The first half of ToriRSServer_ContentLoad, and all a reader of
  * names (a save, a probe) needs from a tree. Returns the symbol count.
  */
@@ -4346,7 +4132,7 @@ content_cache_fields(
  * id the client cache does not hold: the cache's own list of client ids per
  * config kind (`client_ids`, the same bound the varp array is sized by). That
  * is the composed build's answer, which is what the wire is talking to; the
- * text tree, if any is beside the cache, may say more lanes than were packed.
+ * text tree, if any is beside the cache, may name more than was packed.
  */
 static void
 content_cache_server_only_bases(const struct ToriRSServerCache* cache)
@@ -4404,7 +4190,7 @@ content_load_symbols(
     content_boot_world(dir, cache);
     g_band_sections = cache != NULL;
     g_names_from_cache = cache != NULL;
-    snprintf(g_names_rev, sizeof(g_names_rev), "%s", cache ? cache->lanes.names_rev : "");
+    snprintf(g_names_rev, sizeof(g_names_rev), "%s", cache ? cache->names.rev : "");
     if( cache )
     {
         content_cache_fields(&g_npc_fields, cache, RSCACHE_DAT2_CONFIG_KIND_NPC, "npc");
@@ -4456,7 +4242,7 @@ content_load_symbols(
         if( cache && (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
         {
             /* The server cache's name table, the build's pack/<rev>/<ns>.pack: the
-             * tree's file, its `.alloc` and any lane's are not read. */
+             * tree's file and its `.alloc` are not read. */
             int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
                                                     &g_packs[kind]);
 
@@ -4491,7 +4277,7 @@ content_load_symbols(
          * names are the cache's, and a table of ours beside them is not read,
          * so it is refused rather than ignored. */
         if( !g_names_rev[0] )
-            symbols += pack_load_names(&g_packs[kind], dir, name, NULL);
+            symbols += pack_load_names(&g_packs[kind], dir, name);
         else
         {
             char file[256];
@@ -4526,12 +4312,9 @@ content_load_symbols(
     }
     if( cache )
         content_cache_server_only_bases(cache);
-    /* Same imported namespace layers passed to sscompile in the build. */
-    symbols += load_ported_pack_symbols(dir);
     g_names_from_cache = 0;
     /* After the loop: it needs the interface pack to already be loaded. */
     symbols += load_component_symbols_from_root(dir, 0);
-    symbols += load_ported_component_symbols(dir);
     /* After the tree's components: the world's interfaces add to them. */
     symbols += load_world_pack_symbols(dir);
 
@@ -4616,8 +4399,8 @@ ToriRSServer_ContentLoad(
 
         /*
          * A server-only varp the tables declare but the pack has no record of
-         * -- a lane's own (`ported/<lane>/pack/varp.names`) in a build that
-         * composes no lane -- still has its id: the numbering is the whole
+         * -- another world's own (`configs/<world>/varp.names`) in a build of
+         * this one -- still has its id: the numbering is the whole
          * tree's (rscache_nameids.h). The mapping takes it as long as the
          * server-only slots hold it; only past them is it an error.
          */
@@ -4788,27 +4571,17 @@ ToriRSServer_ContentLoad(
                 param_types, enums, idks, varps, shops);
     }
     /* After the configs: a spawn names an npc or an obj, and the name has to
-     * resolve against the packs the loader has already read. The lanes are the
-     * server pack's own (its stamp): a lane's rows stand in a world whose pack
-     * holds that lane's records, and in no other.
+     * resolve against the packs the loader has already read.
      *
      * Over a server cache the spawns are its mapspawns index, names resolved
-     * and suppressions applied by the build, and no `.spawn` text is read. The
-     * lanes are the ones the cache's records were composed with (its `lanes`
-     * group): an index merged from any other list is refused, as is a cache
-     * with no index: the boot stops (ToriRSServer_ContentSpawnsRefused), it
+     * and suppressions applied by the build, and no `.spawn` text is read. A
+     * cache with no index is refused: the boot stops (ToriRSServer_ContentSpawnsRefused), it
      * never falls back to the text. */
     if( ToriRSServer_ServPackCache(pack) )
     {
         struct ToriRSServerCache* cache = ToriRSServer_ServPackCache(pack);
-        const char* lanes[TORIRSPACK_LANE_LIST_MAX] = { 0 };
 
-        assert(cache->lanes.records.count >= 0);
-        assert(cache->lanes.records.count <= TORIRSPACK_LANE_LIST_MAX);
-        for( int l = 0; l < cache->lanes.records.count; l++ )
-            lanes[l] = cache->lanes.records.names[l];
-        if( ToriRSServer_ContentLoadSpawnsFromCache(cache, dir, lanes,
-                                                    cache->lanes.records.count) < 0 )
+        if( ToriRSServer_ContentLoadSpawnsFromCache(cache) < 0 )
         {
             fprintf(stderr,
                     "torirsserver: REFUSING TO BOOT: the server cache %s gives no spawns this "
@@ -4820,19 +4593,7 @@ ToriRSServer_ContentLoad(
         }
     }
     else
-    {
-        struct RSCache_ServerPackStamp stamp;
-        const char* lanes[RSCACHE_SERVERPACK_STAMP_LANES] = { 0 };
-
-        memset(&stamp, 0, sizeof(stamp));
-        if( !RSCache_ServerPackStampRead(pack->dir, &stamp) )
-            stamp.lane_count = 0; /* The boot check has already said so (ToriRSServer_ServPackFresh). */
-        assert(stamp.lane_count >= 0);
-        assert(stamp.lane_count <= RSCACHE_SERVERPACK_STAMP_LANES);
-        for( int l = 0; l < stamp.lane_count; l++ )
-            lanes[l] = stamp.lanes[l];
-        ToriRSServer_ContentLoadSpawnsWithLanes(path, dir, lanes, stamp.lane_count);
-    }
+        ToriRSServer_ContentLoadSpawns(path);
 
     snprintf(path, sizeof(path), "%s/maps/multiway.csv", dir);
     load_multiway(path);

@@ -193,7 +193,7 @@ struct EditorHost_VTable
      * caller cannot name a file outside the content root.
      *
      *   SQUARE  part 0 `.jm2`, 1 `.jl2`, 2 `.filepack`; the key may carry
-     *           its storage ("ported/<lane>/maps/m16_101").
+     *           its storage ("maps/torirs/m16_101").
      *   SPAWN   part 0, the edited `.spawn`.
      *   CFG     part 0, the `[name]` block's text out of `configs/all.<type>`
      *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
@@ -543,7 +543,7 @@ struct EditorHost_DocText
     enum Editor_DocKind kind;
     /** The canonical key: a square's storage prefix moves to `storage`. */
     char key[EDITOR_DOC_KEY_MAX];
-    /** Squares only: "" for the content tree's maps/, else the lane's. */
+    /** Squares only: "" for the content tree's maps/, else the world's. */
     char storage[EDITOR_DOC_STORAGE_MAX];
     /** Bit 0: the first part is unsaved (a square's terrain, any other
      *  document's text). Bit 1: the second part (a square's locs). */
@@ -561,7 +561,7 @@ Editor_HostDocTextFree(struct EditorHost_DocText* text);
 /**
  * Open (kind, key) in the AUTHORITATIVE document and receive its current
  * text — another Client's unsaved edits included. A SQUARE key may carry its
- * storage ("ported/<lane>/maps/m16_101"). The v1 SQUARE_OPEN alias below
+ * storage ("maps/torirs/m16_101"). The v1 SQUARE_OPEN alias below
  * answers the same text for a square.
  */
 enum EditorHost_Status
@@ -605,7 +605,7 @@ struct EditorHost_DocCreate
     enum Editor_DocKind kind;
     /** "m<x>_<z>". */
     char key[EDITOR_DOC_KEY_MAX];
-    /** "" (or "maps") for the content tree's maps/, "ported/<lane>/maps". */
+    /** "" (or "maps") for the content tree's maps/, "maps/<world>". */
     char storage[EDITOR_DOC_STORAGE_MAX];
     enum Editor_DocTemplate template_kind;
     /** TEMPLATE_COPY: the square to copy, which may carry its storage. */
@@ -908,7 +908,7 @@ struct EditorHost_CatalogSquare
 
 struct EditorHost_CatalogSquares
 {
-    /** "maps" first, then "ported/<lane>/maps" for every lane directory —
+    /** "maps" first, then "maps/<world>" for every world directory —
      *  what the New dialog offers as storage. */
     int storage_count;
     const char* const* storages;

@@ -73,7 +73,7 @@
  *   area-remove <name>     AREA_REMOVE
  *   collection-set <name> [<square key>...] [note <text|->] [rename <new>]
  *                          COLLECTION_SET: the named collection of squares
- *                          ("m50_50", "ported/<lane>/maps/m16_101"); keys
+ *                          ("m50_50", "maps/torirs/m16_101"); keys
  *                          replace the list, none keeps it
  *   collection-remove <name>
  *                          COLLECTION_REMOVE

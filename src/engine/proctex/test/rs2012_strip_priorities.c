@@ -1,5 +1,6 @@
 /*
- * Strip face render priorities from the imported RS2012 model lane.
+ * Strip face render priorities from the imported RS2012 models of the
+ * torirs_extras world (models/torirs_extras/rs2012_model_*.ob3).
  *
  * Face render priorities are a painter's-algorithm crutch: with no depth
  * buffer, the artist pins a face into a draw band so it lands in front of or
@@ -14,9 +15,9 @@
  * back under the full depth sort, which is what a model authored against a
  * z-buffer expects. See docs/qbd_toridraw_streaks_debug.md.
  *
- * This rewrites the lane's OB3 assets in place rather than gating the engine,
- * so the property travels with the content that has it and OSRS models keep
- * their (meaningful) priorities.
+ * This rewrites the world's rs2012 OB3 assets in place rather than gating the
+ * engine, so the property travels with the content that has it and OSRS models
+ * keep their (meaningful) priorities.
  *
  * Build and run:
  *   make -C src rs2012-strip-priorities
@@ -24,7 +25,11 @@
  *   src/build/rs2012_strip_priorities --apply    # rewrite the .ob3 files
  *
  * Re-pack the cache afterwards: the models are assets, so the change only
- * reaches a client through `make -C src torirsserver-cache-rs2012`.
+ * reaches a client through `make -C src torirsserver-servcache-torirs_extras`.
+ *
+ * The world's model folder also holds the summoning and curses models, which
+ * are OSRS-authored and whose priorities mean something: only files named
+ * rs2012_model_* are touched.
  */
 
 #include "datatypes/model.h"
@@ -38,7 +43,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DEFAULT_LANE "OSRS-Content/osrs-content/models/ported/rs2012_qbd_td"
+#define DEFAULT_DIR "OSRS-Content/osrs-content/models/torirs_extras"
+#define MODEL_PREFIX "rs2012_model_"
 
 struct stats
 {
@@ -209,15 +215,15 @@ usage(const char* argv0)
 {
     fprintf(
         stderr,
-        "Usage: %s [--lane DIR] [--apply]\n"
-        "Default lane: " DEFAULT_LANE "\n",
+        "Usage: %s [--dir DIR] [--apply]\n"
+        "Default dir: " DEFAULT_DIR " (its " MODEL_PREFIX "*.ob3 only)\n",
         argv0);
 }
 
 int
 main(int argc, char** argv)
 {
-    const char* lane = DEFAULT_LANE;
+    const char* models_dir = DEFAULT_DIR;
     bool apply = false;
     struct stats st = { 0 };
     DIR* dir;
@@ -226,8 +232,8 @@ main(int argc, char** argv)
 
     for( int i = 1; i < argc; i++ )
     {
-        if( strcmp(argv[i], "--lane") == 0 && i + 1 < argc )
-            lane = argv[++i];
+        if( strcmp(argv[i], "--dir") == 0 && i + 1 < argc )
+            models_dir = argv[++i];
         else if( strcmp(argv[i], "--apply") == 0 )
             apply = true;
         else
@@ -237,19 +243,20 @@ main(int argc, char** argv)
         }
     }
 
-    dir = opendir(lane);
+    dir = opendir(models_dir);
     if( !dir )
     {
-        fprintf(stderr, "rs2012_strip_priorities: cannot open lane %s: %s\n", lane,
+        fprintf(stderr, "rs2012_strip_priorities: cannot open %s: %s\n", models_dir,
                 strerror(errno));
         return 1;
     }
 
     while( (entry = readdir(dir)) != NULL )
     {
-        if( !has_suffix(entry->d_name, ".ob3") )
+        if( strncmp(entry->d_name, MODEL_PREFIX, strlen(MODEL_PREFIX)) != 0 ||
+            !has_suffix(entry->d_name, ".ob3") )
             continue;
-        snprintf(path, sizeof(path), "%s/%s", lane, entry->d_name);
+        snprintf(path, sizeof(path), "%s/%s", models_dir, entry->d_name);
         strip_one(path, apply, &st);
     }
     closedir(dir);

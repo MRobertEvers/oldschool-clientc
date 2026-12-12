@@ -36,7 +36,7 @@ BUILD = {
 NEUTRAL = {"mkdir", "cd", "echo", "printf", "true", ":", "exit"}
 # A sub-make goal that is a file is a build. These named goals are builds too.
 # Any other named goal is not built here: a test-* or check-* goal is swept on
-# its own, and the rest (torirsserver-servpack, torirsserver-scripts-lanes,
+# its own, and the rest (torirsserver-servpack, torirsserver-scripts,
 # torirsserver-cache-check: content compiles and packs; `all`, `torirsserver`:
 # the whole client or server, built by their own targets) must not run.
 MAKE_GOALS_ALLOWED = {"cachepack"}

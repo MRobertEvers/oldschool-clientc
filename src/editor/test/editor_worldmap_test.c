@@ -15,7 +15,7 @@
  *   detail    edpanel_picker.h Editor_PickerLodAt: every band of the
  *             design's table, and the picture each draws through the real
  *             chrome from a synthetic atlas (no content tree): colours and
- *             the page outline under 12, the picture and a lane's inset to
+ *             the page outline under 12, the picture and a world's inset to
  *             40, outlines / spawn dots / the hover label to 96, icons /
  *             names / loc counts / the zone grid from 96, labels
  *             ellipsised to their cell
@@ -293,12 +293,12 @@ static struct ToriRSChrome g_chrome;
 static int g_graph = -1;
 
 /** An atlas of squares [x0, x1] x [z0, z1] in maps/, the surface claiming
- *  them, every one `spawns` spawns and `locs` locs; plus, when `lane`, one
- *  lane square at (50, 49) and one instance-space square at (5, 120).
+ *  them, every one `spawns` spawns and `locs` locs; plus, when `world`, one
+ *  world square at (50, 49) and one instance-space square at (5, 120).
  *  Static storage: the picker copies it. */
 static struct EditorHost_CatalogSquare g_rows[96 * 96 + 4];
 static int g_row_areas[1] = { 0 };
-static const char* const g_storages[2] = { "maps", "ported/mylane/maps" };
+static const char* const g_storages[2] = { "maps", "maps/myworld" };
 static const struct EditorHost_CatalogArea g_areas[1] = { { "main", "Gielinor Surface", 1 } };
 
 static void
@@ -310,7 +310,7 @@ atlas_build(
     int z1,
     int spawns,
     int locs,
-    int lane)
+    int world)
 {
     int n = 0;
     memset(atlas, 0, sizeof(*atlas));
@@ -330,7 +330,7 @@ atlas_build(
             row->area_count = 1;
             row->areas = g_row_areas;
         }
-    if( lane )
+    if( world )
     {
         struct EditorHost_CatalogSquare* row = &g_rows[n++];
         memset(row, 0, sizeof(*row));
@@ -481,12 +481,12 @@ test_lod_table(void)
 
     Editor_PickerLodAt(8.0, &lod);
     CHECK(lod.colour_cells && lod.page_outline && !lod.pictures && !lod.icons && !lod.names && !lod.hover_label
-              && !lod.state_outlines && !lod.spawn_dots && !lod.loc_count && !lod.zone_grid && !lod.lane_inset,
+              && !lod.state_outlines && !lod.spawn_dots && !lod.loc_count && !lod.zone_grid && !lod.world_inset,
         "under 12: the average colour and the page's outline, nothing else");
     Editor_PickerLodAt(24.0, &lod);
-    CHECK(!lod.colour_cells && !lod.page_outline && lod.pictures && lod.lane_inset && !lod.icons && !lod.names
+    CHECK(!lod.colour_cells && !lod.page_outline && lod.pictures && lod.world_inset && !lod.icons && !lod.names
               && !lod.hover_label && !lod.state_outlines && !lod.spawn_dots && !lod.loc_count && !lod.zone_grid,
-        "12 to 40: the picture (and a lane's inset), no icons, no labels");
+        "12 to 40: the picture (and a world's inset), no icons, no labels");
     Editor_PickerLodAt(60.0, &lod);
     CHECK(lod.pictures && lod.state_outlines && lod.spawn_dots && lod.hover_label && !lod.icons && !lod.names
               && !lod.loc_count && !lod.zone_grid,
@@ -531,7 +531,7 @@ test_lod_draw(void)
     CHECK(items_of(TORIRS_CHROME_GRAPH_IMAGE, 1, 0) == 1, "24 px a square: the picture, no icon (%d images)",
         items_of(TORIRS_CHROME_GRAPH_IMAGE, 1, 0));
     CHECK(items_of(TORIRS_CHROME_GRAPH_RECT, 0, 0x406020) == 0, "...no square filled over it");
-    CHECK(items_of(TORIRS_CHROME_GRAPH_RECT_OUTLINE, 0, colors.lane) == 1, "...the lane's square: the blue inset");
+    CHECK(items_of(TORIRS_CHROME_GRAPH_RECT_OUTLINE, 0, colors.world) == 1, "...the world's square: the blue inset");
     CHECK(items_of(TORIRS_CHROME_GRAPH_RECT_OUTLINE, 0, colors.dirty) == 0, "...no unsaved outline below 40");
     CHECK(items_of(TORIRS_CHROME_GRAPH_RECT, 0, colors.spawn) == 0, "...no spawn dots below 40");
     CHECK(!text_drawn("Lumbridge"), "...no names below 96");

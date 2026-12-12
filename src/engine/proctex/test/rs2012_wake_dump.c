@@ -6,7 +6,7 @@
  *
  * Usage: rs2012_wake_dump --cache DIR --seq NAME
  *   NAME is a [rs2012_seq_NNNNN] section in
- *   OSRS-Content/osrs-content/ported/rs2012_qbd_td/configs/rs2012.seq
+ *   OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq
  */
 #include "datatypes/dat2_frame.h"
 #include "datatypes/dat2_framemap.h"
@@ -33,7 +33,7 @@ main(int argc, char** argv)
 {
     const char* cache_dir = NULL;
     const char* seq_cfg =
-        "OSRS-Content/osrs-content/ported/rs2012_qbd_td/configs/rs2012.seq";
+        "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq";
     const char* seq_name = NULL;
 
     for( int i = 1; i < argc; i++ )
@@ -51,7 +51,7 @@ main(int argc, char** argv)
         return 2;
     }
 
-    /* Parse the frame id list for this seq straight out of the ported text
+    /* Parse the frame id list for this seq straight out of the world's text
      * config — same source tools/rs2012_qbd_wake_frames.sh uses. */
     FILE* f = fopen(seq_cfg, "rb");
     if( !f )

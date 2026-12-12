@@ -1109,7 +1109,7 @@ actively-editing sessions (`minigame_toa/toa_kephri.rs2` — unknown constant
 `^toa_kephri_phase_dead`; `quest_totem/totem_mansion.rs2` — `human_climbstairs`
 is not a command), and `cox_verify.sh`'s own isolated-tree fallback is
 separately blocked by a pre-existing, already-committed bug in
-`ported_rs558_ancient_curses/scripts/curses.rs2` (confirmed present at `HEAD`
+`torirs_extras/curses/scripts/curses.rs2` (confirmed present at `HEAD`
 via `git show`, unrelated to this task). None of these three files were
 touched by this pass. Consequently gates #132–133 and #135–141 were
 design-reviewed by hand rather than mutated-and-restored live — lower

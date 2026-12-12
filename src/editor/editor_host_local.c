@@ -477,8 +477,9 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's `pack/<rev>/loc.names` and, for a square under
- * `ported/<lane>/`, that lane's, with the ids the build gives their names
+ * The tables: the main tree's `pack/<rev>/loc.names` and, for a world's own
+ * square (`maps/<world>/`), the world's `configs/<world>/loc.names`, with
+ * the ids the build gives their names
  * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
  * numbers it).
  */
@@ -532,8 +533,6 @@ jl2_names_load(
 {
     struct RSCache_NameIds ids;
     char err[512];
-    int lane = -2;
-
     char world[64];
     char label[64];
     int loaded;
@@ -550,7 +549,6 @@ jl2_names_load(
 
         snprintf(table, sizeof(table), "%s/configs/%s/loc.names", host->content_dir, world);
         loaded = RSCache_NameIdsLoadWorld(host->content_dir, "loc", table, &ids, err, (int)sizeof(err));
-        lane = RSCACHE_NAMEIDS_WORLD;
     }
     else
         loaded = RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err));
@@ -561,22 +559,8 @@ jl2_names_load(
         TORIRS_LOG("editor: the loc name tables do not load: %s\n", err);
         return;
     }
-    if( strncmp(relative, "ported/", 7) == 0 )
-    {
-        const char* slash = strchr(relative + 7, '/');
-
-        for( int l = 0; slash && l < ids.lane_count; l++ )
-            if( strlen(ids.lanes[l]) == (size_t)(slash - (relative + 7))
-                && memcmp(ids.lanes[l], relative + 7, (size_t)(slash - (relative + 7))) == 0 )
-                lane = l;
-    }
     for( int i = 0; i < ids.count; i++ )
-    {
-        const struct RSCache_NameId* row = &ids.rows[i];
-
-        if( row->lane == -1 || row->lane == lane )
-            jl2_names_add(out, row->name, (int)row->id);
-    }
+        jl2_names_add(out, ids.rows[i].name, (int)ids.rows[i].id);
     RSCache_NameIdsFree(&ids);
 }
 

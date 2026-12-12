@@ -463,149 +463,33 @@ TorirsPack_RegisterSame(
     return same;
 }
 
-/* ---- lanes ------------------------------------------------------------------- */
-
-int
-TorirsPack_LaneListParse(
-    const char* words,
-    struct TorirsPack_LaneList* out)
-{
-    assert(words);
-    assert(out);
-    memset(out, 0, sizeof(*out));
-    while( *words )
-    {
-        size_t length = 0;
-
-        while( *words == ' ' || *words == '\t' )
-            words++;
-        if( !*words )
-            break;
-        while( words[length] && words[length] != ' ' && words[length] != '\t' )
-            length++;
-        if( !(length == 1 && words[0] == '-') )
-        {
-            if( out->count == TORIRSPACK_LANE_LIST_MAX || length >= TORIRSPACK_LANE_NAME_MAX )
-                return 0;
-            memcpy(out->names[out->count], words, length);
-            out->names[out->count][length] = '\0';
-            out->count++;
-        }
-        words += length;
-    }
-    return 1;
-}
-
-static int
-lane_listed(
-    const struct TorirsPack_LaneList* list,
-    const char* name)
-{
-    for( int l = 0; l < list->count; l++ )
-    {
-        if( strcmp(list->names[l], name) == 0 )
-            return 1;
-    }
-    return 0;
-}
-
-int
-TorirsPack_LaneListSameSet(
-    const struct TorirsPack_LaneList* a,
-    const struct TorirsPack_LaneList* b)
-{
-    assert(a);
-    assert(b);
-    for( int l = 0; l < a->count; l++ )
-    {
-        if( !lane_listed(b, a->names[l]) )
-            return 0;
-    }
-    for( int l = 0; l < b->count; l++ )
-    {
-        if( !lane_listed(a, b->names[l]) )
-            return 0;
-    }
-    return 1;
-}
-
-int
-TorirsPack_LaneListSame(
-    const struct TorirsPack_LaneList* a,
-    const struct TorirsPack_LaneList* b)
-{
-    assert(a);
-    assert(b);
-    if( a->count != b->count )
-        return 0;
-    for( int l = 0; l < a->count; l++ )
-    {
-        if( strcmp(a->names[l], b->names[l]) != 0 )
-            return 0;
-    }
-    return 1;
-}
-
-void
-TorirsPack_LaneListText(
-    const struct TorirsPack_LaneList* list,
-    char* out,
-    size_t out_size)
-{
-    size_t at = 0;
-
-    assert(list);
-    assert(out);
-    assert(out_size > 0);
-    snprintf(out, out_size, "%s", "none");
-    for( int l = 0; l < list->count && at + 4 < out_size; l++ )
-        at += (size_t)snprintf(out + at, out_size - at, "%s`%s`", l ? ", " : "", list->names[l]);
-}
-
-static size_t
-lane_line(
-    char* out,
-    size_t cap,
-    const char* key,
-    const struct TorirsPack_LaneList* list)
-{
-    size_t at = (size_t)snprintf(out, cap, "%s", key);
-
-    for( int l = 0; l < list->count; l++ )
-        at += (size_t)snprintf(out + at, cap - at, " %s", list->names[l]);
-    at += (size_t)snprintf(out + at, cap - at, "%s\n", list->count ? "" : " -");
-    return at;
-}
+/* ---- names ------------------------------------------------------------------- */
 
 uint8_t*
-TorirsPack_LanesEncode(
-    const struct TorirsPack_Lanes* lanes,
+TorirsPack_NamesEncode(
+    const struct TorirsPack_Names* names,
     uint32_t* out_size)
 {
-    size_t cap = 64 + 2 * TORIRSPACK_LANE_LIST_MAX * (TORIRSPACK_LANE_NAME_MAX + 1) + 32 +
-                 sizeof(lanes->names_rev) + 8;
+    size_t cap = 64 + sizeof(names->rev) + 8;
     char* text = malloc(cap);
     size_t at;
 
-    assert(lanes);
+    assert(names);
     assert(out_size);
     assert(text);
-    at = (size_t)snprintf(text, cap, "%s\n", TORIRSPACK_LANES_HEADER);
-    at += lane_line(text + at, cap - at, "records", &lanes->records);
-    if( lanes->has_scripts )
-        at += lane_line(text + at, cap - at, "scripts", &lanes->scripts);
-    if( lanes->names_rev[0] )
-        at += (size_t)snprintf(text + at, cap - at, "names %s\n", lanes->names_rev);
+    at = (size_t)snprintf(text, cap, "%s\n", TORIRSPACK_NAMES_HEADER);
+    if( names->rev[0] )
+        at += (size_t)snprintf(text + at, cap - at, "rev %s\n", names->rev);
     assert(at < cap);
     *out_size = (uint32_t)at;
     return (uint8_t*)text;
 }
 
 int
-TorirsPack_LanesDecode(
+TorirsPack_NamesDecode(
     const uint8_t* data,
     uint32_t size,
-    struct TorirsPack_Lanes* out,
+    struct TorirsPack_Names* out,
     char* why,
     size_t why_size)
 {
@@ -613,7 +497,6 @@ TorirsPack_LanesDecode(
     char* line;
     char* next;
     int line_number = 0;
-    int have_records = 0;
     int ok = 1;
 
     assert(data);
@@ -633,48 +516,25 @@ TorirsPack_LanesDecode(
         line_number++;
         if( line_number == 1 )
         {
-            if( strcmp(line, TORIRSPACK_LANES_HEADER) != 0 )
+            if( strcmp(line, TORIRSPACK_NAMES_HEADER) != 0 )
             {
-                snprintf(why, why_size, "the first line is not `%s`", TORIRSPACK_LANES_HEADER);
+                snprintf(why, why_size, "the first line is not `%s`", TORIRSPACK_NAMES_HEADER);
                 ok = 0;
             }
             continue;
         }
-        if( strncmp(line, "records ", 8) == 0 && !have_records )
+        if( strncmp(line, "rev ", 4) == 0 && !out->rev[0] && line[4] &&
+            strlen(line + 4) < sizeof(out->rev) && !strchr(line + 4, ' ') )
         {
-            have_records = 1;
-            if( !TorirsPack_LaneListParse(line + 8, &out->records) )
-            {
-                snprintf(why, why_size, "line %d: more than %d lanes, or a name too long",
-                         line_number, TORIRSPACK_LANE_LIST_MAX);
-                ok = 0;
-            }
+            snprintf(out->rev, sizeof(out->rev), "%s", line + 4);
             continue;
         }
-        if( strncmp(line, "scripts ", 8) == 0 && !out->has_scripts )
-        {
-            out->has_scripts = 1;
-            if( !TorirsPack_LaneListParse(line + 8, &out->scripts) )
-            {
-                snprintf(why, why_size, "line %d: more than %d lanes, or a name too long",
-                         line_number, TORIRSPACK_LANE_LIST_MAX);
-                ok = 0;
-            }
-            continue;
-        }
-        if( strncmp(line, "names ", 6) == 0 && !out->names_rev[0] && line[6] &&
-            strlen(line + 6) < sizeof(out->names_rev) && !strchr(line + 6, ' ') )
-        {
-            snprintf(out->names_rev, sizeof(out->names_rev), "%s", line + 6);
-            continue;
-        }
-        snprintf(why, why_size, "line %d is not one `records`, `scripts` or `names` line",
-                 line_number);
+        snprintf(why, why_size, "line %d is not one `rev` line", line_number);
         ok = 0;
     }
-    if( ok && !have_records )
+    if( ok && !line_number )
     {
-        snprintf(why, why_size, "%s", line_number ? "no `records` line" : "empty");
+        snprintf(why, why_size, "empty");
         ok = 0;
     }
     free(text);

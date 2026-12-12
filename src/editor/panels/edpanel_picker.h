@@ -123,8 +123,8 @@ struct Editor_PickerLod
     int page_outline;
     /** The world-map pictures under the grid. */
     int pictures;
-    /** A lane's squares: the blue inset. */
-    int lane_inset;
+    /** A world's squares: the blue inset. */
+    int world_inset;
     /** Open here / unsaved / created outlines. */
     int state_outlines;
     /** A dot per EDITOR_PICKER_SPAWNS_PER_DOT spawns. */
@@ -607,7 +607,7 @@ Editor_PickerSelect(
 int
 Editor_PickerSelectedCount(const struct Editor_Picker* picker);
 
-/** "m50_50" or "ported/<lane>/maps/m50_50": square `index`'s full key. */
+/** "m50_50" or "maps/<world>/m50_50": square `index`'s full key. */
 void
 Editor_PickerSquareKey(
     const struct Editor_Picker* picker,
@@ -615,7 +615,7 @@ Editor_PickerSquareKey(
     char out[EDITOR_DOC_KEY_MAX]);
 
 /** Show only the squares whose full keys ("m50_50",
- *  "ported/<lane>/maps/m16_101") are in `keys` (`count` of them); a count
+ *  "maps/torirs/m16_101") are in `keys` (`count` of them); a count
  *  below 0 turns the filter off. A key the atlas does not hold is kept and
  *  shown once a refresh brings it. Returns the squares shown. */
 int
@@ -685,8 +685,8 @@ struct Editor_PickerColors
     uint32_t created;
     uint32_t frame;
     uint32_t self_frame;
-    /** A lane's square: the inset. */
-    uint32_t lane;
+    /** A world's square: the inset. */
+    uint32_t world;
     /** Instance space where no square is: the hatching. */
     uint32_t hatch;
     /** The zone lines at close zooms, and the spawn dots. */
@@ -705,7 +705,7 @@ Editor_PickerDefaultColors(struct Editor_PickerColors* colors);
 /**
  * Restate the GRAPH well's picture at the zoom's level of detail
  * (Editor_PickerLodAt): the active tab's cells (thumbnail colour below 12 px
- * a square, else the map under them), a lane's inset, open squares outlined,
+ * a square, else the map under them), a world's inset, open squares outlined,
  * dirty ones in the accent, the selection, axis labels, instance space
  * hatched, and every view window in `frames` (`self_slot` drawn as this
  * window's). Never more than EDITOR_PICKER_ITEMS_BUDGET items: what the user

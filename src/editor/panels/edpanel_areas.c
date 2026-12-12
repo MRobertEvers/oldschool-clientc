@@ -563,7 +563,7 @@ Editor_Areas_GoTo(struct EditorUi* ui)
 
 /* ---- collections -------------------------------------------------------------------- */
 
-/** "m50_50" or "ported/<lane>/maps/m50_50" of the current square: the picker's
+/** "m50_50" or "maps/<world>/m50_50" of the current square: the picker's
  *  focus, else the latched tile's square. */
 static int
 areas_current_square(

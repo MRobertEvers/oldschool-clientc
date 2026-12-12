@@ -14,7 +14,7 @@
 > What stays true is the **analysis**: which imported materials are masks rather
 > than diffuse maps, which are greyscale, and what each is used with. That is
 > the part worth keeping, and it is why this folder was not deleted with the
-> kernels. The problem it describes — a lane whose materials cannot be drawn as
+> kernels. The problem it describes — an import whose materials cannot be drawn as
 > surfaces — is still open. See
 > [`../qbd_port_compare/README.md`](../qbd_port_compare/README.md).
 
@@ -35,7 +35,7 @@ established that these materials existed and why they were being discarded),
 
 ## 1. What the problem is
 
-39 of the lane's 256 materials bake with **no fully-opaque texel at all**. They
+39 of the import's 256 materials bake with **no fully-opaque texel at all**. They
 are not textures of a surface; they are overlays — a hair fringe, a soft patch,
 a torn fur edge — whose shape lives in the alpha channel and whose RGB is a
 greyscale detail pattern.
@@ -62,7 +62,7 @@ we drew the mask's literal grey.
 **The coverage was being thrown away.** OSRS239 textures are colour-keyed — a
 texel is drawn or skipped — so a continuous alpha ramp had to be thresholded,
 which invents holes the source never had. That is what made the QBD's neck
-stripe. The lane's answer until now was to discard these materials entirely and
+stripe. The import's answer until now was to discard these materials entirely and
 fall the faces back to flat colour (`RS2012_BACKPORT.md` §3), which is correct
 but loses the detail.
 
@@ -155,7 +155,7 @@ normalisation, and the decision that a material is a mask at all.
 
 Only 42 of 256 materials reach a kernel. The other 204 fail the ledger's `valid`
 flag and the bake **erases the texture reference from the face before the raster
-ever sees it** — 274,715 lane faces. On the Queen Black Dragon that is 8,551 of
+ever sees it** — 274,715 import faces. On the Queen Black Dragon that is 8,551 of
 9,012 faces: the body, the scales, the head are all still flat colour, and no
 kernel can change that, because those faces no longer name a texture.
 
@@ -167,7 +167,7 @@ and 75 average 236 and 231 — near-white, which is what a mask looks like when
 nothing tints it).
 
 **Tested, and it does not.** With modulate in place and the fallback lifted for
-every greyscale material, lane fallback faces drop 274,715 → 26,294 and the
+every greyscale material, import fallback faces drop 274,715 → 26,294 and the
 arena renders as white and green striped shards — the same failure, now tinted.
 Being a greyscale detail map is necessary for a mask and nowhere near
 sufficient: these are HD effect programs whose baked 128×128 frame is not a
@@ -189,7 +189,7 @@ is upstream of everything here.
 - **Stock OSRS content is untouched.** The mechanism is an optional trailing
   byte that stock records never carry plus a sprite plane the format already
   defines. A reader that predates the extension stops at seven bytes.
-- The bake **skips hand-authored lane models** (`rs2012_model_<id>_<suffix>`):
+- The bake **skips hand-authored import models** (`rs2012_model_<id>_<suffix>`):
   they have no RS727 source to re-read and no source materials to remap.
 
 ## 5. Verifying
@@ -203,8 +203,8 @@ src/build_win64/rs2012_material_bake.exe --alpha-textures --alpha-report
 
 # apply, keep priorities (do NOT run rs2012_strip_priorities), re-pack, run
 src/build_win64/rs2012_material_bake.exe --alpha-textures --apply
-make -C src torirsserver-cache-rs2012
-./dist/win64/torirs.exe --manifest manifests/manifest_osrs239_rs2012.ini --soft3d
+make -C src torirsserver-servcache-torirs_extras
+./dist/win64/torirs.exe --manifest <a torirs_extras manifest> --soft3d
 ```
 
 Runtime evidence that the path is live, with `TORIRS_RASTER_TEX_DEBUG=1`:
@@ -223,7 +223,7 @@ Those are the masks' own texture ids - the fringe, the fur edge and the neck
 blob - with nothing between them and the face. `tex_miss=0` means every textured
 face found its texture.
 
-> **Two known gates fail for unrelated reasons.** `torirsserver-cache-rs2012` exits
+> **Two known gates fail for unrelated reasons.** `torirsserver-servcache-torirs_extras` exits
 > non-zero *after* producing the cache: the sprite fidelity gate reports every
 > sprite as length-changed, and it does so for the **stock** `cache.osrs239`
 > too (8559/8559, including the `codec` column, which is the library's own

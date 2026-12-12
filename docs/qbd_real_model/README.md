@@ -12,7 +12,7 @@ model: 4816 vertices, 6863 faces, textured 0, alpha 166
 ```
 
 **That `textured 0` is an artifact of the command that produced it.**
-`rs2012_model_view` strips texture ids unless `--textures` or `--lane-textures`
+`rs2012_model_view` strips texture ids unless `--textures` or `--world-textures`
 is passed, and `--stats` reports the model *after* the strip. The same model
 asked properly:
 
@@ -36,11 +36,11 @@ longer exist — they were removed with the imported-material kernels they fed:
 |---|---|
 | the `--alpha-textures` bake referencing masks | 2.3% — not it |
 | RS727 face priorities sorting her inside-out | `--ignore-priorities` still 36% off — not it |
-| re-authoring priorities against today's lane | 0.1% — not it |
+| re-authoring priorities against today's import | 0.1% — not it |
 
 ## What it was
 
-The npc does not draw the plain lane models:
+The npc does not draw the plain import models:
 
 ```
 [rs2012_qbd_default]  model1=110000  model2=110001
@@ -49,7 +49,7 @@ The npc does not draw the plain lane models:
 110001 = rs2012_model_69766_authored
 ```
 
-Those `_authored` copies had been regenerated (timestamp 22:47) from the lane
+Those `_authored` copies had been regenerated (timestamp 22:47) from the import
 while it was in the `--detail-textures` state — the bake configuration that also
 turned the whole arena into green and white striping and was backed out. Their
 **face colours** came out wrong, and since the model is nothing but face
@@ -61,7 +61,7 @@ fix, and is what the "after" panel shows: dark red-brown head, cream horns,
 purple frill — the reference palette.
 
 ```sh
-L=OSRS-Content/osrs-content/models/ported/rs2012_qbd_td
+L=OSRS-Content/osrs-content/models/torirs_extras
 for m in 70260 69766 70267 70268 70761 69765; do
   cp docs/rs2012_qbd_priorities/run/rs2012_model_$m.ob3 $L/rs2012_model_${m}_authored.ob3
 done
@@ -71,10 +71,10 @@ The previous copies are backed up in `build/qbd_authored_backup/`.
 
 ## Two things still outstanding
 
-**The plain lane models still render white and black in the client** — and that
+**The plain import models still render white and black in the client** — and that
 one is now understood. It is not their face colours, which are correct: strip
-the textures and the lane model draws the right dragon. It is that 6,533 of its
-faces carry imported greyscale materials and the lane's texture records carry no
+the textures and the import model draws the right dragon. It is that 6,533 of its
+faces carry imported greyscale materials and the import's texture records carry no
 kernel flags, so every one of them draws through the stock opaque kernel with
 the mask as the surface. Diagnosis, pictures and the two raster bugs it turned
 up are in [`../qbd_port_compare/README.md`](../qbd_port_compare/README.md).

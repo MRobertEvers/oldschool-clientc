@@ -11,7 +11,7 @@
  *   - its own text (size, mtime and a 64-bit content hash);
  *   - every question it asked while compiling — each symbol-table lookup and
  *     each script name it called, with a digest of the answer it got;
- *   - the compiler and the build's configuration (lanes, roots, packs).
+ *   - the compiler and the build's configuration (roots, packs).
  *
  * A build re-reads the tree's mtimes, re-asks every recorded question against
  * the new tables, and compiles only the units whose text or answers moved.
@@ -55,11 +55,9 @@ struct SSC_BuildOptions
     const char* const* source_files;
     int source_file_count;
     /** Everything about the configuration that is not a file the build reads:
-     *  the lane selection, the pack directory list, the compiler version. A
+     *  the pack directory list, the compiler version. A
      *  different value recompiles every unit (and keeps the ids). */
     uint64_t config_key;
-    /** For the manifest only: "scape2009_summoning rs558_ancient_curses" or "". */
-    const char* lanes;
 
     SSC_SymbolLoader load_symbols;
     void* load_context;

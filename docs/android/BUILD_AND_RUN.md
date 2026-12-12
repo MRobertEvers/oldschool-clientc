@@ -329,7 +329,7 @@ and a POSIX `sh` exactly as `build_windows.ps1` does, then adds `-C src` and
 ```
 
 `-j` is opt-in on purpose. The compile lanes are parallel-safe; the content
-bakes are not, because `torirsserver-cache-rs2012` and `torirsserver-cache-summoning`
+bakes are not, because the `torirsserver-servcache-*` targets
 have prerequisites that each rebuild the shared `cachepack` binary, and racing
 those corrupts the tool mid-link.
 
@@ -667,14 +667,15 @@ an explicit argument still wins.
 The client's revision is passed through the transport, so the embed cannot boot
 on a different wire than the client speaks.
 
-A manifest naming a **composed** cache — one built by a bake rather than
-shipped — also gets that bake before the client starts, so the launcher and the
-cache cannot drift apart:
-
-| Manifest | Cache | Built by |
-|---|---|---|
-| `manifests/manifest_osrs239_rs2012.ini` (QBD), `manifests/manifest_osrs239_rs2012_td.ini` (Tormented Demons) | `cache.osrs239.rs2012` | `torirsserver-cache-rs2012` + `torirsserver-servpack` |
-| `manifests/manifest_osrs239_summoning.ini` | `cache.osrs239.summoning` | `torirsserver-cache-summoning` |
+A manifest naming a world whose cache is built by a bake rather than shipped
+also gets that bake before the client starts, so the launcher and the cache
+cannot drift apart. A world is one pack revconfig (`pack/<world>/`): `osrs243`,
+`torirs`, `torirs_extras` (torirs plus Summoning, QBD / Tormented Demons and the
+Ancient Curses) and `osrs1`; its server cache is built by
+`torirsserver-servcache-<world>` (`torirsserver-servcache` for osrs243,
+`torirsserver-servcache-world WORLD=osrs1`) and its scripts by
+`torirsserver-scripts-<world>`. The old per-feature composed caches
+(`cache.osrs239.rs2012`, `.summoning`, `.curses`) and their manifests are gone.
 
 The bake deletes and repacks the cache, which takes minutes and tears it out
 from under anything else reading it (a second client, an osrsify search wave).
@@ -682,47 +683,41 @@ from under anything else reading it (a second client, an osrsify search wave).
 while iterating on C or on scripts, and the wrong one the moment the content
 tree changed.
 
-Those bakes read the OSRS-Content tree, and they need its `ported/` lanes. Both
-launchers still check for `ported/scape2009_summoning` and
-`ported/rs2012_qbd_td` before picking a tree, because a checkout without them
-fails on a missing `all.varbit.compack`, which names nothing about the real
-problem.
-
-What `torirsserver-scripts` does *not* do any more is compile them.
-`ported/rs2012_qbd_td` is `default=off` alongside the two that always were, so
-the bare pack is pristine rev 239 — no royal dragonhide in the tanner, no
-dragonbone sets in the equipment tables, no 2012 Dragon claws. A profile that
-wants the lane asks for it by name (`[content:lanes]` in
-`manifests/manifest_osrs239_rs2012.ini`, or `make torirsserver-scripts-rs2012`),
-which is also what keeps its composed cache and its script pack on the same
-namespace.
+Those bakes read the OSRS-Content tree and need the world's own folders
+(`pack/<world>/`, `configs/<world>/`, `server/scripts/<world>/`); a checkout
+without them fails on a missing name table, which names nothing about the real
+problem. `torirsserver-scripts` compiles only osrs243's official scripts, so the
+bare pack is pristine rev 243 — no royal dragonhide in the tanner, no dragonbone
+sets in the equipment tables, no 2012 Dragon claws. A profile that wants them
+selects the torirs_extras world, which keeps its cache and its script pack on
+the same namespace.
 
 Neither launcher makes you know which checkout that is. Both look at
 `OSRS-Content/osrs-content` first, then each `build/*/osrs-content`, and
-take the first one carrying both lanes:
+take the first one carrying the world's folders:
 
 ```powershell
-.\run-live.ps1 manifests/manifest_osrs239_rs2012.ini      # finds the tree itself
+.\run-live.ps1 manifests/manifest_osrs243.ini      # finds the tree itself
 ```
 
 `TORIRS_PRINT_ONLY=1` reports which tree was chosen and how (`auto` or
 `TORIRSSERVER_CONTENT_DIR`) without building anything. To override the choice, name
-it — an explicit tree is obeyed even when it lacks the lanes, with a warning
+it — an explicit tree is obeyed even when it lacks the world's folders, with a warning
 rather than a substitution, because mid-port the caller knows better. Both
 launchers take the same override, `TORIRSSERVER_CONTENT_DIR` — there is no separate
 `-ContentDir` flag on the PowerShell side:
 
 ```powershell
 $env:TORIRSSERVER_CONTENT_DIR = "$PWD\some\other\osrs-content"
-.\run-live.ps1 manifests/manifest_osrs239_rs2012.ini
+.\run-live.ps1 manifests/manifest_osrs243.ini
 ```
 
 ```sh
 TORIRSSERVER_CONTENT_DIR=$PWD/some/other/osrs-content \
-  ./run-live.sh manifests/manifest_osrs239_rs2012.ini
+  ./run-live.sh manifests/manifest_osrs243.ini
 ```
 
-If no candidate carries the lanes, the run stops before building and lists
+If no candidate carries them, the run stops before building and lists
 every path it looked at.
 
 ### 6.2 ToriRSServer standalone socket server

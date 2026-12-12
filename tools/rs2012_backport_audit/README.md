@@ -156,7 +156,7 @@ recurring set of artifact classes. Each maps to a metric in the UI:
 10. **Texture-path divergence** — the depth-tested texture kernels divide per
     pixel and have no affine twin; textured faces shimmer differently between
     pipelines. The audit reports exposure (textured face count); render both
-    routes with `--textures`/`--lane-textures` on the viewer when it matters.
+    routes with `--textures`/`--world-textures` on the viewer when it matters.
 
 ## Camera discipline (why the numbers are comparable)
 

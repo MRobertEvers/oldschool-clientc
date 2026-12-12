@@ -909,28 +909,28 @@ test_includes(void)
     struct RSCache_PackRevError err;
     enum RSCache_PackRevResult result;
 
-    RSCACHE_TEST_GROUP("include: a lane adds tables and carried lines to its base");
+    RSCACHE_TEST_GROUP("include: a world adds tables and carried lines to its base");
     write_base();
-    mkdirs("lane");
-    put("lane/pack_revconfig_lane.ini",
+    mkdirs("world");
+    put("world/pack_revconfig_world.ini",
         "[pack]\n"
         "revision = 243\n"
         "include = ../base/pack_revconfig.ini\n"
         "[sources]\n"
-        "configs = lane_configs\n"
-        "configs = lane_configs\n"
+        "configs = world_configs\n"
+        "configs = world_configs\n"
         "[ids]\n"
         "wide = varp\n"
         "[dat2_pack:client]\n"
-        "2 = 2_configs.lane.pack\n"
+        "2 = 2_configs.world.pack\n"
         "[dat2_pack:server]\n"
-        "2 = 2_configs.lane.pack\n"
-        "2 = 2_configs.lane.server.pack\n");
-    put("lane/2_configs.lane.pack", "9 = npc @ npc.compack\n");
-    put("lane/2_configs.lane.server.pack", "npc @ npc.server.compack\n");
-    put("lane/npc.compack", "lane_pet\n");
-    put("lane/npc.server.compack", "lane_boss\n");
-    result = load("lane/pack_revconfig_lane.ini", &k_policy, NULL, &config, &err);
+        "2 = 2_configs.world.pack\n"
+        "2 = 2_configs.world.server.pack\n");
+    put("world/2_configs.world.pack", "9 = npc @ npc.compack\n");
+    put("world/2_configs.world.server.pack", "npc @ npc.server.compack\n");
+    put("world/npc.compack", "world_pet\n");
+    put("world/npc.server.compack", "world_boss\n");
+    result = load("world/pack_revconfig_world.ini", &k_policy, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     if( result == RSCACHE_PACKREV_OK )
     {
@@ -941,8 +941,8 @@ test_includes(void)
         /* The base's tables come first in table order: its ids do not move. */
         RSCACHE_CHECK_EQ(id_of(npc, "queen_black_dragon"), 6);
         RSCACHE_CHECK_EQ(id_of(npc, "zz_client_only"), 8);
-        RSCACHE_CHECK_EQ(id_of(npc, "lane_pet"), 9);
-        RSCACHE_CHECK_EQ(id_of(npc, "lane_boss"), HIGH);
+        RSCACHE_CHECK_EQ(id_of(npc, "world_pet"), 9);
+        RSCACHE_CHECK_EQ(id_of(npc, "world_boss"), HIGH);
         RSCACHE_CHECK(npc && npc->table_count == 5);
         /* The index line appended its pack files to the base's. */
         RSCACHE_CHECK(index && index->pack_count == 5);
@@ -951,8 +951,8 @@ test_includes(void)
         v = RSCache_PackRevValueNext(&config, "sources", "configs", -1);
         RSCACHE_CHECK(v >= 0 && ends_with(config.values[v].dir, "/base"));
         v = RSCache_PackRevValueNext(&config, "sources", "configs", v);
-        RSCACHE_CHECK(v >= 0 && ends_with(config.values[v].dir, "/lane") &&
-                      strcmp(config.values[v].value, "lane_configs") == 0 &&
+        RSCACHE_CHECK(v >= 0 && ends_with(config.values[v].dir, "/world") &&
+                      strcmp(config.values[v].value, "world_configs") == 0 &&
                       config.values[v].line == 5);
         v = RSCache_PackRevValueNext(&config, "sources", "configs", v);
         RSCACHE_CHECK(v >= 0 && config.values[v].line == 6);
@@ -960,7 +960,7 @@ test_includes(void)
         v = RSCache_PackRevValueNext(&config, "ids", "wide", -1);
         RSCACHE_CHECK(v >= 0 && strcmp(config.values[v].value, "varp") == 0);
         /* Every file reached is in the hash's list, once: 2 revconfigs, the
-         * base's 5 pack files and 5 tables, the lane's 2 pack files and 2
+         * base's 5 pack files and 5 tables, the world's 2 pack files and 2
          * tables. */
         RSCACHE_CHECK_EQ(config.file_count, 2 + 5 + 5 + 2 + 2);
     }
@@ -969,18 +969,18 @@ test_includes(void)
     RSCache_PackRevFree(&config);
 
     RSCACHE_TEST_GROUP("include: a duplicate name across an include is still an error");
-    put("lane/npc.server.compack", "hans\n");
-    RSCACHE_CHECK(load_fails_at("lane/pack_revconfig_lane.ini", "one namespace",
-                                "/lane/npc.server.compack", 1));
-    put("lane/npc.server.compack", "lane_boss\n");
-    put("lane/npc.compack", "0=lane_pet\n");
-    RSCACHE_CHECK(load_fails("lane/pack_revconfig_lane.ini", "pinned twice"));
-    put("lane/npc.compack", "lane_pet\n");
+    put("world/npc.server.compack", "hans\n");
+    RSCACHE_CHECK(load_fails_at("world/pack_revconfig_world.ini", "one namespace",
+                                "/world/npc.server.compack", 1));
+    put("world/npc.server.compack", "world_boss\n");
+    put("world/npc.compack", "0=world_pet\n");
+    RSCACHE_CHECK(load_fails("world/pack_revconfig_world.ini", "pinned twice"));
+    put("world/npc.compack", "world_pet\n");
     /* Including can only add: a second listing of a base pack file is an
      * error, not a replacement. */
-    put("lane/again.ini", "[pack]\nrevision = 243\ninclude = ../base/pack_revconfig.ini\n"
+    put("world/again.ini", "[pack]\nrevision = 243\ninclude = ../base/pack_revconfig.ini\n"
                           "[dat2_pack:client]\n2 = ../base/2_configs.pack\n");
-    RSCACHE_CHECK(load_fails("lane/again.ini", "is already index 2's pack in client"));
+    RSCACHE_CHECK(load_fails("world/again.ini", "is already index 2's pack in client"));
 
     RSCACHE_TEST_GROUP("include: cycles, diamonds, a revision that disagrees");
     mkdirs("cycle");

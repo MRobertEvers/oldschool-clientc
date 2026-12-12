@@ -32,8 +32,8 @@ def read_manifest(path):
         words = line.split()
         if not words:
             continue
-        if words[0] == "root" and len(words) >= 3:
-            roots.append(words[2])
+        if words[0] == "root" and len(words) >= 2:
+            roots.append(words[-1])
         elif words[0] == "exclude" and len(words) >= 2:
             excludes.append(words[1])
         elif words[0] in ("input", "unit") and len(words) >= 2:

@@ -601,8 +601,8 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "-j2%s%s", "", "");
     /* src/maped/live-editor.mk: maped-lane-packs seeds a brand-new lane from
      * the tree's own pack outputs, then tools/build_packs.py under the
-     * project's own target (allocation, the base and lane script packs and
-     * the server pack, incremental); maped-client-cache is cachepack pack
+     * project's own target (the script pack and the server pack,
+     * incremental); maped-client-cache is cachepack pack
      * --incremental into the live cache, then the named map squares;
      * maped-run-build is both at once under -j2. */
     if( job->what == TORIRSMAPED_BUILD_PACKS )
@@ -622,7 +622,6 @@ ToriRSMapEd_BuildCommand(
     if( packs )
     {
         build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", lane->live_dir, "");
-        build_arg(out, "TORIRSSERVER_PACKS_LANE_OUT=%s/scripts_lanes%s", lane->live_dir, "");
         build_arg(out, "SERVPACK_OUT=%s/servpack%s", lane->live_dir, "");
     }
     if( client )

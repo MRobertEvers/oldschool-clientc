@@ -2,7 +2,7 @@
  * Workbench 6.5, part 2, headless: the instance helper's dialog
  * (panels/edpanel_instance.c) against the real chrome model and an embedded
  * ToriRSMapEd over a SYNTHETIC content tree written under the directory
- * given -- two hand-written squares, their spawns, a lane square in instance
+ * given -- two hand-written squares, their spawns, a world's square in instance
  * space, an AREAS file; no cache, no OSRS-Content:
  *
  *   ./editor_instance_ops_test <tmp-content-dir>
@@ -12,7 +12,7 @@
  *             named), a bad loc, a landing tile outside, the runtime chip
  *             disabled with its reason, a .wma name already in the tree, a
  *             source past 16 squares, a runtime box past 2x2
- *   find      Find free lands past a lane's square in instance space and
+ *   find      Find free lands past a world's square in instance space and
  *             marks the box in the picker
  *   create    ONE undo step (two DOC_CREATEs in the stroke, the spawns
  *             rebased, the area copy, the collection, the .wma, the .rs2),
@@ -175,8 +175,8 @@ make_dir(
 static void
 write_fixture(const char* root)
 {
-    static const char* const dirs[] = { "", "configs", "maps", "pack", "editor", "ported", "ported/testlane",
-        "ported/testlane/maps", "worldmap", "worldmap/areas", "server", "server/scripts", "server/scripts/areas",
+    static const char* const dirs[] = { "", "configs", "maps", "pack", "editor", "maps/testworld",
+        "worldmap", "worldmap/areas", "server", "server/scripts", "server/scripts/areas",
         "server/scripts/areas/edited", "server/scripts/areas/edited/configs", "server/scripts/areas/world",
         "server/scripts/areas/world/configs" };
     for( size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++ )
@@ -189,7 +189,7 @@ write_fixture(const char* root)
     write_text(root, "maps/m50_50.jl2", k_jl2_a);
     write_text(root, "maps/m50_51.jm2", k_jm2_b);
     write_text(root, "maps/m50_51.jl2", k_jl2_b);
-    write_text(root, "ported/testlane/maps/m0_100.jm2", "==== MAP ====\n0 1 1: h3\n");
+    write_text(root, "maps/testworld/m0_100.jm2", "==== MAP ====\n0 1 1: h3\n");
     write_text(root, "server/scripts/areas/edited/configs/m50_50.spawn", k_spawn_a);
     write_text(root, "server/scripts/areas/world/configs/m50_51.spawn", k_spawn_b);
     write_text(root, "editor/areas.txt", k_areas);
@@ -396,7 +396,7 @@ test_open_and_refusals(const char* root)
     CHECK(strstr(check_row(), "m50_51 is taken (maps/, unmapped)") != NULL, "a taken key names its owner (%s)",
         check_row());
     set_text(EDITOR_INSTANCE_W_DEST, "m0_100");
-    CHECK(strstr(check_row(), "m0_100 is taken (ported/testlane/maps, ") != NULL,
+    CHECK(strstr(check_row(), "m0_100 is taken (maps/testworld, ") != NULL,
         "taken in another storage counts (%s)", check_row());
 
     /* A free one, then no name. */
@@ -519,8 +519,8 @@ test_open_and_refusals(const char* root)
         form.dst_x = 5;
         form.storage = -1;
         form.entry = EDITOR_INSTANCE_ENTRY_TELEPORT;
-        CHECK(!Editor_InstanceValidate(picker, &form, &check) && strstr(check.message, "name the new lane") != NULL,
-            "a new lane with no name: said (%s)", check.message);
+        CHECK(!Editor_InstanceValidate(picker, &form, &check) && strstr(check.message, "name the new world") != NULL,
+            "a new world with no name: said (%s)", check.message);
 
         /* The entry rows' own refusals, on one good square. */
         memset(&form, 0, sizeof(form));
@@ -603,11 +603,11 @@ test_open_and_refusals(const char* root)
             "an exit loc its category scripts: the same note (%s)", check.note);
     }
 
-    /* Find free: the lane's m0_100 is in the way of a 1x2 at x 0. */
+    /* Find free: the world's m0_100 is in the way of a 1x2 at x 0. */
     find = W(EDITOR_INSTANCE_W_FIND);
     activate(find);
     CHECK(strcmp(ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_DEST)), "m1_100") == 0,
-        "Find free lands beside the lane's square, at m1_100 (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_DEST)));
+        "Find free lands beside the world's square, at m1_100 (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_DEST)));
     picker = edp_squares_picker(&g_ui);
     CHECK(picker->mark_x == 1 && picker->mark_z == 100 && picker->mark_w == 1 && picker->mark_h == 2,
         "and marks m1_100 1x2 in the picker (%d %d %dx%d)", picker->mark_x, picker->mark_z, picker->mark_w,
@@ -767,10 +767,10 @@ test_create_undo_save(const char* root)
             square.area, square.flags);
         CHECK(ToriRSMapEdCatalog_Square(catalog, "m1_101", &square) && strcmp(square.area, "tutorial_cave") == 0,
             "and m1_101 (%s)", square.area);
-        CHECK(ToriRSMapEdCatalog_Square(catalog, "ported/testlane/maps/m0_100", &square)
+        CHECK(ToriRSMapEdCatalog_Square(catalog, "maps/testworld/m0_100", &square)
                   ? (square.flags & TORIRSMAPED_SQUARE_INSTANCE) != 0
                   : 1,
-            "the lane square stays unmapped instance space");
+            "the world's square stays unmapped instance space");
         ToriRSMapEdCatalog_Free(catalog);
     }
     (void)handle;

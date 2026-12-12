@@ -5,7 +5,7 @@
  *   ./editor_panels_test <tmp-content-dir>
  *
  * The content dir is a small tree the make target copies (two maps/ squares
- * and a neighbour, a lane holding one of them, an empty lane, the world-map
+ * and a neighbour, a world holding one of them, an empty world, the world-map
  * areas, the floor configs, a generated spawn file). Everything this test
  * writes lands there.
  */
@@ -1635,7 +1635,7 @@ test_picker(void)
     struct EditorHost_CatalogSquares atlas;
     struct Editor_PickerSearch search;
     int index;
-    int lane_index;
+    int world_index;
     int map_x;
     int map_z;
     int x;
@@ -1648,14 +1648,14 @@ test_picker(void)
     Editor_PickerSetAtlas(&g_picker, &atlas);
     Editor_HostCatalogSquaresFree(&atlas);
 
-    CHECK(g_picker.storage_count >= 3, "storages: maps plus both lanes, the empty one too (%d)",
+    CHECK(g_picker.storage_count >= 3, "storages: maps plus both worlds, the empty one too (%d)",
         g_picker.storage_count);
     CHECK(Editor_PickerStorageIndex(&g_picker, "maps") == 0 && Editor_PickerStorageIndex(&g_picker, "") == 0,
         "maps/ is storage 0, by either spelling");
-    CHECK(Editor_PickerStorageIndex(&g_picker, "ported/emptylane/maps") > 0, "the empty lane is listed");
+    CHECK(Editor_PickerStorageIndex(&g_picker, "maps/emptyworld") > 0, "the empty world is listed");
     index = Editor_PickerFind(&g_picker, 50, 50, 0);
-    lane_index = Editor_PickerFind(&g_picker, 50, 50, Editor_PickerStorageIndex(&g_picker, "ported/testlane/maps"));
-    CHECK(index >= 0 && lane_index >= 0 && index != lane_index, "m50_50 is in maps/ and in the lane");
+    world_index = Editor_PickerFind(&g_picker, 50, 50, Editor_PickerStorageIndex(&g_picker, "maps/testworld"));
+    CHECK(index >= 0 && world_index >= 0 && index != world_index, "m50_50 is in maps/ and in the world");
     CHECK(Editor_PickerFind(&g_picker, 50, 50, -1) == index, "an any-storage lookup prefers maps/");
     CHECK(g_picker.tab_count >= 1, "there is at least one tab (%d)", g_picker.tab_count);
     if( index < 0 )
@@ -1673,8 +1673,8 @@ test_picker(void)
     CHECK(g_picker.squares[index].rgb != 0, "m50_50 has a thumbnail colour");
     {
         char key[EDITOR_DOC_KEY_MAX];
-        Editor_PickerSquareKey(&g_picker, lane_index, key);
-        CHECK(strcmp(key, "ported/testlane/maps/m50_50") == 0, "a lane square's key carries its storage (%s)", key);
+        Editor_PickerSquareKey(&g_picker, world_index, key);
+        CHECK(strcmp(key, "maps/testworld/m50_50") == 0, "a world square's key carries its storage (%s)", key);
     }
 
     /* Tabs: the surface first, the dungeon its own, Unmapped last. */
@@ -1811,8 +1811,8 @@ test_newform(void)
     struct Editor_NewSquareForm form;
     struct Editor_NewSquareCheck check;
     struct EditorHost_DocCreate request;
-    int const empty_lane = Editor_PickerStorageIndex(&g_picker, "ported/emptylane/maps");
-    int const test_lane = Editor_PickerStorageIndex(&g_picker, "ported/testlane/maps");
+    int const empty_world = Editor_PickerStorageIndex(&g_picker, "maps/emptyworld");
+    int const test_world = Editor_PickerStorageIndex(&g_picker, "maps/testworld");
 
     memset(&form, 0, sizeof(form));
     form.mode = EDITOR_NEW_SQUARE_NEW;
@@ -1822,25 +1822,27 @@ test_newform(void)
     CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL) && strstr(check.message, "already exists")
               && strstr(check.message, "maps/"),
         "m50_50 in maps/ is refused, naming the owner (%s)", check.message);
-    form.storage = test_lane;
-    CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "...and in the lane that holds it");
-    form.storage = empty_lane;
-    CHECK(Editor_NewSquareValidate(&g_picker, &form, &check, &request), "...but not in the empty lane (%s)",
+    form.storage = test_world;
+    CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "...and in the world that holds it");
+    form.storage = empty_world;
+    CHECK(Editor_NewSquareValidate(&g_picker, &form, &check, &request), "...but not in the empty world (%s)",
         check.message);
-    CHECK(strcmp(request.storage, "ported/emptylane/maps") == 0 && strcmp(request.key, "m50_50") == 0
+    CHECK(strcmp(request.storage, "maps/emptyworld") == 0 && strcmp(request.key, "m50_50") == 0
               && request.template_kind == EDITOR_DOC_TEMPLATE_EMPTY,
-        "the request names the key, the lane and the empty template");
+        "the request names the key, the world and the empty template");
     CHECK(strstr(check.message, "also in") != NULL, "it says where else the square is (%s)", check.message);
 
     form.storage = -1;
-    snprintf(form.new_lane, sizeof(form.new_lane), "Bad Name");
-    CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "a lane name with spaces is refused");
-    snprintf(form.new_lane, sizeof(form.new_lane), "fresh_lane");
+    snprintf(form.new_world, sizeof(form.new_world), "Bad Name");
+    CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "a world name with spaces is refused");
+    snprintf(form.new_world, sizeof(form.new_world), "m60_60");
+    CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "a world named like a square is refused");
+    snprintf(form.new_world, sizeof(form.new_world), "fresh_world");
     form.map_x = 60;
     form.map_z = 60;
-    CHECK(Editor_NewSquareValidate(&g_picker, &form, &check, &request) && check.creates_lane
-              && strcmp(request.storage, "ported/fresh_lane/maps") == 0,
-        "a new lane is created by naming it (%s)", check.message);
+    CHECK(Editor_NewSquareValidate(&g_picker, &form, &check, &request) && check.creates_world
+              && strcmp(request.storage, "maps/fresh_world") == 0,
+        "a new world is created by naming it (%s)", check.message);
 
     form.storage = 0;
     form.template_kind = EDITOR_DOC_TEMPLATE_COPY;
@@ -1989,7 +1991,7 @@ test_newform(void)
         Editor_DocInit(doc, NULL);
         (void)Editor_DocOpenSquare(doc, 50, 50);
         square = Editor_DocOpenSquare(doc, 72, 56);
-        Editor_DocSquareSetStorage(doc, square, "ported/testlane/maps");
+        Editor_DocSquareSetStorage(doc, square, "maps/testworld");
         memset(&loc, 0, sizeof(loc));
         loc.loc_id = 7;
         loc.shape = 10;
@@ -2001,7 +2003,7 @@ test_newform(void)
             "closing the first drops it (%d left)", doc->square_count);
         square = Editor_DocFindSquare(doc, 72, 56);
         CHECK(square == &doc->squares[0] && square->loc_count == 1 && square->locs[0].loc_id == 7
-                  && strcmp(Editor_DocSquareStorage(doc, square), "ported/testlane/maps") == 0,
+                  && strcmp(Editor_DocSquareStorage(doc, square), "maps/testworld") == 0,
             "the next moves down with its locs and its storage");
         square = Editor_DocFindSquare(doc, 90, 240);
         CHECK(square == &doc->squares[1] && Editor_DocStorageIsScratch(Editor_DocSquareStorage(doc, square)),
@@ -2042,7 +2044,7 @@ test_newform(void)
     form.storage = 0;
     snprintf(form.source_key, sizeof(form.source_key), "m50_50");
     CHECK(!Editor_NewSquareValidate(&g_picker, &form, &check, NULL), "save as new into its own storage is refused");
-    form.storage = empty_lane;
+    form.storage = empty_world;
     CHECK(Editor_NewSquareValidate(&g_picker, &form, &check, &request)
               && request.template_kind == EDITOR_DOC_TEMPLATE_COPY,
         "save as new into another storage is a copy");
@@ -2396,16 +2398,16 @@ test_chrome(void)
         int const area = find_widget(squares_panel, TORIRS_CHROME_W_DROPDOWN, "Area");
         CHECK(find_widget(squares_panel, TORIRS_CHROME_W_TABSTRIP, NULL) < 0,
             "no tab strip: ~50 area labels in one row cannot be read");
-        /* Every area plus Unmapped, then a "lane: <name>" row per lane
+        /* Every area plus Unmapped, then a "world: <name>" row per world
          * storage (workbench 6.4), then Instance space when no tab is it. */
-        int lanes = 0;
-        char lane[EDITOR_PICKER_NAME_MAX];
+        int worlds = 0;
+        char world[EDITOR_PICKER_NAME_MAX];
         for( int s = 0; s < picker->storage_count; s++ )
-            lanes += Editor_PickerLaneName(picker->storages[s], lane) ? 1 : 0;
-        int const rows = picker->tab_count + lanes + (Editor_PickerInstanceTab(picker) < 0 ? 1 : 0);
-        CHECK(lanes >= 1 && area >= 0 && g_chrome.widgets[area].option_count == rows,
-            "the Area dropdown lists every area plus Unmapped, then the lanes (%d of %d, %d lanes)",
-            area >= 0 ? g_chrome.widgets[area].option_count : -1, rows, lanes);
+            worlds += Editor_PickerWorldName(picker->storages[s], world) ? 1 : 0;
+        int const rows = picker->tab_count + worlds + (Editor_PickerInstanceTab(picker) < 0 ? 1 : 0);
+        CHECK(worlds >= 1 && area >= 0 && g_chrome.widgets[area].option_count == rows,
+            "the Area dropdown lists every area plus Unmapped, then the worlds (%d of %d, %d worlds)",
+            area >= 0 ? g_chrome.widgets[area].option_count : -1, rows, worlds);
         (void)search;
         search_field("m50_50");
         CHECK(picker->items_drawn > 4, "the well was drawn (%d items)", picker->items_drawn);
@@ -2575,7 +2577,7 @@ test_chrome(void)
         int create;
         int map_panel;
         int place_storage;
-        int lane_row = -1;
+        int world_row = -1;
         int scratch_x;
         int scratch_z;
         int x;
@@ -2658,13 +2660,13 @@ test_chrome(void)
         {
             CHECK(!strstr(g_chrome.widgets[place_storage].options[i], EDITOR_DOC_SCRATCH_STORAGE),
                 "...that never offers the scratch storage");
-            if( strstr(g_chrome.widgets[place_storage].options[i], "emptylane") )
-                lane_row = i;
+            if( strstr(g_chrome.widgets[place_storage].options[i], "emptyworld") )
+                world_row = i;
         }
-        CHECK(lane_row >= 0, "the storage list names the empty lane");
+        CHECK(world_row >= 0, "the storage list names the empty world");
         CHECK(strstr(g_chrome.widgets[place_storage].options[g_chrome.widgets[place_storage].option_count - 1],
-                  "New lane"),
-            "...and offers a new lane last");
+                  "New world"),
+            "...and offers a new world last");
 
         /* A taken cell is refused where it is hovered; a free one places. */
         search_field("m50_50");
@@ -9957,15 +9959,15 @@ test_command_palette(void)
     /* Recent squares: an open notes the square; the File menu lists it and
      * the palette's empty box offers it first. */
     Editor_UiOpenSquare(&g_ui, 50, 51, "", -1, 0);
-    Editor_UiOpenSquare(&g_ui, 50, 50, "ported/testlane", 1, 0);
+    Editor_UiOpenSquare(&g_ui, 50, 50, "maps/testworld", 1, 0);
     frame();
     frame();
-    CHECK(g_ui.recent.count == 2 && strcmp(g_ui.recent.keys[0], "ported/testlane/m50_50") == 0
+    CHECK(g_ui.recent.count == 2 && strcmp(g_ui.recent.keys[0], "maps/testworld/m50_50") == 0
               && strcmp(g_ui.recent.keys[1], "m50_51") == 0,
         "recent: opens are noted newest first (%d: %s)", g_ui.recent.count, g_ui.recent.keys[0]);
     {
         int const file = menu_drop("File");
-        CHECK(menu_row(file, "Recent squares") != NULL && menu_row(file, "  ported/testlane/m50_50") != NULL
+        CHECK(menu_row(file, "Recent squares") != NULL && menu_row(file, "  maps/testworld/m50_50") != NULL
                   && menu_row(file, "  m50_51") != NULL,
             "recent: File lists Recent squares and both rows");
         opens = g_window.open_calls;
@@ -9991,7 +9993,7 @@ test_command_palette(void)
     list = Editor_CmdPalette_List(&g_ui);
     CHECK(list && list->row_count > 2 && list->row_group[0] == EDITOR_CMDPAL_RECENT
               && list->row_kind[1] == EDITOR_CMDPAL_ROW_ITEM
-              && strcmp(list->items[list->row_item[1]].label, "ported/testlane/m50_50") == 0
+              && strcmp(list->items[list->row_item[1]].label, "maps/testworld/m50_50") == 0
               && list->items[list->row_item[1]].kind == EDITOR_CMDPAL_KIND_RECENT
               && strcmp(list->items[list->row_item[2]].label, "m50_51") == 0,
         "palette: an empty box lists the recents first (%s)",

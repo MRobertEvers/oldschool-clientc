@@ -31,8 +31,8 @@ in an older ledger entry:
 | `struct Mock230Server*` / `struct Mock230Player*` | `struct ToriRSServer*` / `struct ToriRSServerPlayer*` (struct MEMBER field names, e.g. `player->hitpoints`, `player->chatmodal_group`, are UNCHANGED) |
 | `MOCK230_PACK_LOC` etc (enum `Mock230PackKind`) | `TORIRSSERVER_PACK_LOC` etc (enum `ToriRSServerPackKind`) |
 | `MOCK230_INV_SLOTS`, `MOCK230_NPC_MAX`, ... | `TORIRSSERVER_INV_SLOTS`, `TORIRSSERVER_NPC_MAX`, ... |
-| `mock230-scripts`, `mock230-scripts-lanes` (make targets) | `torirsserver-scripts`, `torirsserver-scripts-lanes` |
-| `MOCK230_SCRIPT_OUT`, `MOCK230_SCRIPT_LANES`, `MOCK230_CONTENT_DIR` (build-time env) | `TORIRSSERVER_SCRIPT_OUT`, `TORIRSSERVER_SCRIPT_LANES`, `TORIRSSERVER_CONTENT_DIR` |
+| `mock230-scripts` (make target) | `torirsserver-scripts` |
+| `MOCK230_SCRIPT_OUT`, `MOCK230_CONTENT_DIR` (build-time env) | `TORIRSSERVER_SCRIPT_OUT`, `TORIRSSERVER_CONTENT_DIR` |
 | `MOCK230_REV`, `MOCK230_CACHE`, `MOCK230_VERBOSE`, `MOCK230_ALLOW_STALE_SCRIPTS`, `MOCK230_SAVES` (runtime env, read via `getenv`) | `TORIRSSERVER_REV`, `TORIRSSERVER_CACHE`, `TORIRSSERVER_VERBOSE`, `TORIRSSERVER_ALLOW_STALE_SCRIPTS`, `TORIRSSERVER_SAVES` |
 | `"mock230 selftest: ..."` fprintf prefix in `--selftest` output | `"ToriRSServer selftest: ..."` |
 | `TORIRS_ANIM_DEBUG`, `SS_TRIGGER_OPLOC1`/`SS_TRIGGER_*`, `SSVM_*` | **unchanged** — these live outside the renamed engine dir (`src/serverscript/`) |
@@ -41,7 +41,7 @@ in an older ledger entry:
 everything about §1's build loop shape are otherwise identical — only the
 names changed. Confirmed working end to end under the new names during the
 Jungle Potion audit (2026-08-20): rebuild `sscompile`, then
-`make -C src torirsserver-scripts-lanes TORIRSSERVER_SCRIPT_LANES=""
+`make -C src torirsserver-scripts
 TORIRSSERVER_SCRIPT_OUT=<absolute path> PLATFORM_OBJ_BASE=<scratch>`, then
 `make -C src torirsserver PLATFORM_OBJ_BASE=<scratch>`, then
 `./src/<scratch>_opt/torirsserver --selftest`.
@@ -171,7 +171,7 @@ Rules that keep this honest:
   (`TORIRSSERVER_ALLOW_STALE_SCRIPTS=1` is the escape hatch); do not "fix" a
   refusal by setting the env var — rebuild the pack it names.
 - **Selftest flavours cover different stanzas.** No env = the real baseline
-  (0 failures). `TORIRSSERVER_CACHE=cache.osrs239.rs2012` adds QBD/TD;
+  (0 failures). `TORIRSSERVER_CACHE=<the torirs_extras cache>` adds QBD/TD;
   `+ TORIRSSERVER_REV=osrs239` adds Inferno/Zuk/ToB and has a **standing ~203-
   failure baseline** — a result there is a *delta against its own baseline*,
   never a boolean. Run the flavour that covers what you changed. Always the

@@ -37,8 +37,8 @@ enum
 
 /**
  * Where the pack is, in order: `TORIRSSERVER_PACK_DIR` when set; else
- * `<cache_dir>.serverpack` when it exists -- a lane composition's own pack, written
- * beside the cache it pairs with (`make torirsserver-servpack SERVPACK_LANES=...
+ * `<cache_dir>.serverpack` when it exists -- a cache's own pack, written beside
+ * the cache it pairs with (`make torirsserver-servpack
  * SERVPACK_OUT=<cache>.serverpack`, which run-live.sh does); else
  * `<content_dir>/server/pack`. `cache_dir` may be NULL.
  */
@@ -96,8 +96,7 @@ ToriRSServer_ServPackCache(const struct RSCache_ServerPack* pack);
 
 /**
  * Is the pack at `pack_dir` the one its tree would write now? Its stamp's
- * fingerprint (rscache_serverpack.h) is recomputed over `content_dir` with the
- * lanes it names. 1 when it matches; 0 after naming the fix when it does not or
+ * fingerprint (rscache_serverpack.h) is recomputed over `content_dir`. 1 when it matches; 0 after naming the fix when it does not or
  * there is no stamp -- unless TORIRSSERVER_ALLOW_STALE_PACK=1, the caller saying
  * in as many words that stale is what it wants (run-live.sh --skip-checks).
  */

@@ -155,7 +155,7 @@ Editor_LoadSquare(
  * Editor_LoadSquare does that), a spawn file, a config record, an interface,
  * a script — by asking the authority for its current text (DOC_OPEN).
  * Re-opening a loaded document re-syncs it from the authority. A SQUARE key
- * may carry its storage ("ported/<lane>/maps/m16_101").
+ * may carry its storage ("maps/torirs/m16_101").
  *
  * Returns 1 on success.
  */

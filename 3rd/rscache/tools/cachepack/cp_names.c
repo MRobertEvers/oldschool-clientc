@@ -28,16 +28,6 @@
 #define cp_mkdir(p) mkdir(p, 0755)
 #endif
 
-static int
-compare_string_ptrs(
-    const void* lhs,
-    const void* rhs)
-{
-    const char* const* left = (const char* const*)lhs;
-    const char* const* right = (const char* const*)rhs;
-    return strcmp(*left, *right);
-}
-
 /* The name a pack binds to `id`, or NULL. The one direct read of an
  * LC_Pack's storage here, so a sparse LC_Pack changes this line only. */
 static const char*
@@ -49,9 +39,9 @@ pack_name_at(
 }
 
 /**
- * Merge the rows of our name tables (rscache_nameids.h) that `lane` holds
- * (-1: the content root's) into `target`, without giving either collision a
- * winner. Pinned rows also go to `client` when it is not NULL: a client cache
+ * Merge the rows of our name tables (rscache_nameids.h) from the tree's table
+ * (`world` 0) or a world's own (`world` 1) into `target`, without giving
+ * either collision a winner. Pinned rows also go to `client` when it is not NULL: a client cache
  * holds them, so they route to the client (`routing_client_member`).
  */
 static int
@@ -59,27 +49,25 @@ merge_name_rows(
     struct LC_Pack* target,
     struct LC_Pack* client,
     const struct RSCache_NameIds* ids,
-    int lane,
+    int world,
     const char* type,
     const char* source)
 {
     char where[1200];
 
     /* Where the rows come from, for the messages: a world's own table, or the
-     * tree's (pack/<rev>/<type>.names) or a lane's pack/<type>.names. */
+     * tree's (pack/<rev>/<type>.names). */
     if( source )
         snprintf(where, sizeof(where), "%s", source);
-    else if( lane < 0 )
-        snprintf(where, sizeof(where), "the tree's %s.names", type);
     else
-        snprintf(where, sizeof(where), "%s's pack/%s.names", ids->lanes[lane], type);
+        snprintf(where, sizeof(where), "the tree's %s.names", type);
     for( int r = 0; r < ids->count; r++ )
     {
         const struct RSCache_NameId* row = &ids->rows[r];
         const char* at_id;
         int at_name;
 
-        if( row->lane != lane )
+        if( row->world != world )
             continue;
         at_id = pack_name_at(target, (int)row->id);
         at_name = lc_pack_find(target, row->name);
@@ -107,92 +95,8 @@ merge_name_rows(
     return 1;
 }
 
-/*
- * An included lane's own member index (`ported/<lane>/configs/all.<type>.compack`):
- * the base cache's names plus the records the lane adds at fixed ids (curses'
- * varbits 20411..20413). Only the additions are layered in, into the member
- * index -- they are client records the lane's cache holds, not server
- * allocations. A base id keeps the base's name; an added name that the base
- * already uses for another id is fatal.
- */
-static int
-merge_lane_compack(
-    struct LC_Pack* target,
-    struct LC_Pack* added,
-    const struct LC_Pack* allocated,
-    const char* path,
-    const char* type)
-{
-    struct LC_Pack layer;
-    struct stat info;
-    int ok = 1;
-
-    /* A lane with no index of this type adds nothing. */
-    if( stat(path, &info) != 0 )
-        return 1;
-    if( !lc_pack_load(&layer, path, type, 0) )
-        return 0;
-    for( int id = lc_pack_next(&layer, -1); id >= 0 && ok; id = lc_pack_next(&layer, id) )
-    {
-        const char* name = lc_pack_name(&layer, id);
-        const char* at_id = lc_pack_name(target, id);
-
-        if( !name )
-            continue;
-        /* The lane's copy of the base ids is a snapshot (gen_curses_lane_configs
-         * writes base + its own); the base index is the authority for its ids. */
-        if( at_id )
-            continue;
-        /* A record the lane allocates is its ledger's, not the member index's. */
-        if( lc_pack_find(allocated, name) >= 0 )
-            continue;
-        if( lc_pack_find(target, name) >= 0 )
-        {
-            fprintf(stderr, "cachepack: `%s` is %s %d in the base index and %d in %s\n", name,
-                    type, lc_pack_find(target, name), id, path);
-            ok = 0;
-            continue;
-        }
-        {
-            /* lc_pack_set fails only on an allocation (id is >= 0 here). */
-            int set_target = lc_pack_set(target, id, name);
-            int set_added = lc_pack_set(added, id, name);
-
-            assert(set_target);
-            assert(set_added);
-            (void)set_target;
-            (void)set_added;
-        }
-    }
-    lc_pack_free(&layer);
-    return ok;
-}
-
-/** An included lane's member index, layered after its ledger (see above). */
-static int
-lane_compack_layer(
-    struct CP_Names* names,
-    const char* root,
-    const char* lane,
-    int type_id,
-    const char* type,
-    const char* const* included_lanes,
-    int included_lane_count)
-{
-    char compack[1600];
-    int included = 0;
-
-    for( int l = 0; l < included_lane_count; l++ )
-        included |= strcmp(included_lanes[l], lane) == 0;
-    if( !included )
-        return 1;
-    snprintf(compack, sizeof(compack), "%s/%s/configs/all.%s.compack", root, lane, type);
-    return merge_lane_compack(&names->packs[type_id], &names->lane_client[type_id],
-                              &names->alloc[type_id], compack, type);
-}
-
 /* A world's own name table (`configs/torirs/<type>.names`, pinned `id=name`
- * lines): its records' ids, layered over the tree's like a lane's ledger. */
+ * lines): its records' ids, layered over the tree's. */
 int
 cp_names_load_world_table(
     struct CP_Names* names,
@@ -226,144 +130,10 @@ cp_names_load_world_table(
             return 0;
         }
         ok = merge_name_rows(&names->alloc[type_id], &names->client_ours[type_id], &ids,
-                             RSCACHE_NAMEIDS_WORLD, type, path);
+                             1, type, path);
         RSCache_NameIdsFree(&ids);
         return ok;
     }
-}
-
-int
-cp_names_load_ported_allocs(
-    struct CP_Names* names,
-    const char* srcdir,
-    const char* const* included_lanes,
-    int included_lane_count)
-{
-    char root[1200];
-    DIR* handle;
-    struct dirent* entry;
-    char** lanes = NULL;
-    int lane_count = 0;
-    int lane_capacity = 0;
-    int ok = 1;
-
-    snprintf(root, sizeof(root), "%s/ported", srcdir);
-    handle = opendir(root);
-    if( !handle )
-        return 1; /* A content tree with no imported lanes is ordinary. */
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1400];
-        struct stat info;
-        char* copy;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", root, entry->d_name);
-        if( stat(path, &info) != 0 || !S_ISDIR(info.st_mode) )
-            continue;
-        if( lane_count == lane_capacity )
-        {
-            int next = lane_capacity ? lane_capacity * 2 : 8;
-            char** grown = (char**)realloc(lanes, (size_t)next * sizeof(*grown));
-
-            if( !grown )
-            {
-                ok = 0;
-                break;
-            }
-            lanes = grown;
-            lane_capacity = next;
-        }
-        copy = strdup(entry->d_name);
-        if( !copy )
-        {
-            ok = 0;
-            break;
-        }
-        lanes[lane_count++] = copy;
-    }
-    closedir(handle);
-
-    /* Never let readdir order decide which path a collision diagnostic names. */
-    qsort(lanes, (size_t)lane_count, sizeof(*lanes), compare_string_ptrs);
-    for( int type_id = 0; ok && type_id < CP_TYPE_COUNT; type_id++ )
-    {
-        const char* type = cp_type(type_id)->name;
-        struct RSCache_NameIds ids;
-        char err[1600];
-
-        if( !RSCache_NameIdsLoad(srcdir, type, &ids, err, (int)sizeof(err)) )
-        {
-            fprintf(stderr, "cachepack: %s\n", err);
-            ok = 0;
-            break;
-        }
-        for( int lane = 0; ok && lane < lane_count; lane++ )
-        {
-            int row_lane = -1;
-            int included = 0;
-
-            for( int l = 0; l < ids.lane_count; l++ )
-            {
-                if( strcmp(ids.lanes[l], lanes[lane]) == 0 )
-                    row_lane = l;
-            }
-            /* An included lane's records are defined by its own configs in this
-             * run, so they are ordinary names here, not overlays of another's. */
-            for( int l = 0; l < included_lane_count; l++ )
-                included |= strcmp(included_lanes[l], lanes[lane]) == 0;
-            ok = merge_name_rows(&names->alloc[type_id], NULL, &ids, row_lane, type, NULL) &&
-                 (included || merge_name_rows(&names->lane[type_id], NULL, &ids, row_lane, type, NULL)) &&
-                 lane_compack_layer(names, root, lanes[lane], type_id, type, included_lanes,
-                                    included_lane_count);
-        }
-        RSCache_NameIdsFree(&ids);
-    }
-
-    for( int i = 0; i < lane_count; i++ )
-        free(lanes[i]);
-    free(lanes);
-    if( !ok )
-        return 0;
-
-    /* Hold the imported layer against the cache member index too. The ordinary
-     * loader performs this check before this function is called; repeat it after
-     * the new layer exists instead of weakening that diagnostic. */
-    for( int type_id = 0; type_id < CP_TYPE_COUNT; type_id++ )
-    {
-        const struct CP_Type* type = cp_type(type_id);
-        const struct LC_Pack* pack = &names->packs[type_id];
-        const struct LC_Pack* alloc = &names->alloc[type_id];
-
-        LC_PACK_FOR_EACH(alloc, id)
-        {
-            const char* name =
-                lc_pack_name(alloc, id);
-
-            if( !name )
-                continue;
-            if( lc_pack_name(pack, id) )
-            {
-                fprintf(stderr,
-                        "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
-                        "and a lane's pack/%s.names (`%s`) — the layers must be disjoint\n",
-                        type->name, id, type->name, lc_pack_name(pack, id), type->name, name);
-                return 0;
-            }
-            if( lc_pack_find(pack, name) >= 0 )
-            {
-                fprintf(stderr,
-                        "cachepack: `%s` is named by both configs/all.%s.compack (%s %d) "
-                        "and a lane's pack/%s.names (%s %d) — the layers must be disjoint\n",
-                        name, type->name, type->name, lc_pack_find(pack, name), type->name,
-                        type->name, id);
-                return 0;
-            }
-        }
-    }
-    return 1;
 }
 
 /**
@@ -548,7 +318,7 @@ cp_names_load(
                     fprintf(stderr, "cachepack: %s\n", err);
                     return 0;
                 }
-                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, -1, t->name, NULL) )
+                if( !merge_name_rows(&names->alloc[i], &names->client_ours[i], &ids, 0, t->name, NULL) )
                 {
                     RSCache_NameIdsFree(&ids);
                     return 0;
@@ -776,8 +546,6 @@ cp_names_free(struct CP_Names* names)
     {
         lc_pack_free(&names->packs[i]);
         lc_pack_free(&names->alloc[i]);
-        lc_pack_free(&names->lane[i]);
-        lc_pack_free(&names->lane_client[i]);
         lc_pack_free(&names->client_ours[i]);
     }
     for( int i = 0; i < CP_ASSET_COUNT; i++ )
@@ -2371,17 +2139,4 @@ cp_names_emit_gamevals(
     }
     printf("Gamevals: %d archive(s) written\n", archives);
     return 1;
-}
-
-int
-cp_name_is_lane(
-    const struct CP_Ctx* ctx,
-    enum CP_TypeId type,
-    const char* name)
-{
-    assert(ctx);
-    assert(name);
-    if( g_cp_recording )
-        cp_lookup_note(CP_LOOKUP_NAME_LANE, type, 0, name);
-    return lc_pack_find(&ctx->names.lane[type], name) >= 0;
 }

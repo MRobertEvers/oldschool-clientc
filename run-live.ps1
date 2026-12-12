@@ -15,7 +15,7 @@
     Parsing one raw argument array by hand, the same way the shell script
     shifts $1, removes that whole class of surprise.
 
-    The manifest (manifests/manifest_osrs239_rs2012.ini, manifests/manifest_osrs230.ini, ...)
+    The manifest (manifests/manifest_osrs243.ini, manifests/manifest_osrs230.ini, ...)
     names the cache, rev, transport, host/port and RSA keys, and everything
     this script decides it reads from there:
 
@@ -29,21 +29,16 @@
         has no host filesystem for the embedded server's cache, content tree,
         or script pack -- so it starts a native ToriRSServer child instead, and
         the browser reaches it over WebSocket.
-      * a manifest naming a composed cache (cache.osrs239.rs2012,
-        cache.osrs239.summoning) is a manifest asking for that bake, so the
-        overlay is built before the client runs -- but only when it is stale.
-        tools\cache_overlay_stale.py owns that decision and is shared with
-        run-live.sh, so the two launchers cannot drift.
-      * the ordinary content bake (cache.osrs239.baked, torirsserver-cache) is
-        checked by the same script with no --lane, both when a manifest boots
-        it directly and as layer 0 under an overlay based on it. It is what
-        puts an edited config, interface, CS2 script or sprite in front of a
-        client, and nothing watched it at all until that was added.
-      * [content:lanes] names the content lanes the script pack is compiled
-        from; scripts= says where that pack lands.
-      * the OSRS-Content tree is discovered, not demanded: the first checkout
-        carrying both ported\ lanes wins, build\ checkouts before the submodule
-        (the submodule tracks main, which has the lanes but not their facebake).
+      * a manifest naming the content bake (cache.osrs239.baked,
+        torirsserver-cache) gets it baked before the client runs -- but only
+        when it is stale. tools\content_cache_stale.py owns that decision and
+        is shared with run-live.sh, so the two launchers cannot drift. It is
+        what puts an edited config, interface, CS2 script or sprite in front of
+        a client.
+      * scripts= says where the script pack lands.
+      * the OSRS-Content tree is discovered, not demanded: the submodule first,
+        then build\ checkouts; a content tree is one with meta.ini, pack\ and
+        server\scripts\.
         Override it with $env:TORIRSSERVER_CONTENT_DIR, the same variable
         run-live.sh honours -- there is no -ContentDir flag here either, for
         the same reason there is no -User/-Pass.
@@ -87,7 +82,7 @@
 .PARAMETER RawArgs
     `[--skip-checks] [web] <manifest.ini> [user] [pass] [client args...]`,
     exactly as run-live.sh takes $@. The literal first value `web` switches
-    this script into web mode. `--skip-checks` skips cache-overlay and
+    this script into web mode. `--skip-checks` skips content-cache and
     server-script preparation while retaining the incremental client build.
     Next comes the manifest path (required), then an optional user, then an
     optional pass -- each omitted one falls back to the manifest's own
@@ -97,11 +92,11 @@
     ambiguous parameter name before this script is ever entered.
 
 .EXAMPLE
-    .\run-live.ps1 manifests/manifest_osrs239_rs2012.ini
-    .\run-live.ps1 manifests/manifest_osrs239_rs2012.ini --opengl3
+    .\run-live.ps1 manifests/manifest_osrs243.ini
+    .\run-live.ps1 manifests/manifest_osrs243.ini --opengl3
     .\run-live.ps1 manifests/manifest_osrs230.ini qbdrepro test --soft3d
     .\run-live.ps1 --skip-checks manifests/manifest_osrs230.ini qbdrepro test
-    .\run-live.ps1 web manifests/manifest_osrs239_rs2012.ini
+    .\run-live.ps1 web manifests/manifest_osrs243.ini
     .\run-live.ps1 web manifests/manifest_osrs230.ini qbdrepro test --offline
 #>
 [CmdletBinding()]
@@ -184,29 +179,6 @@ function Get-ManifestValue([string]$Key) {
     return ''
 }
 
-# Which content lanes this profile's script pack is built from --
-# `[content:lanes]`, one `lane=` per line (src/serverscript/ssc_lane.h).
-#
-# Section-scoped, unlike Get-ManifestValue: `lane` is a repeated key, and a
-# manifest-wide match would also pick up a `[revconfig:...]` record that happens
-# to use the word. run-live.sh reads it with the same rule.
-#
-# This replaces guessing the lane set from the OUTPUT DIRECTORY'S NAME
-# (`*build_summoning`, `*build_curses`), which could only recognise lanes this
-# launcher had been taught: a new lane was not launchable until both launchers
-# learned its suffix.
-function Get-ManifestLanes {
-    $lanes = @()
-    $inSection = $false
-    foreach ($line in $manifestText) {
-        if ($line -match '^\s*\[') { $inSection = ($line -match '^\s*\[content:'); continue }
-        if ($inSection -and $line -match '^\s*lane\s*=\s*(.*?)\s*$' -and $Matches[1]) {
-            $lanes += $Matches[1]
-        }
-    }
-    return $lanes
-}
-
 $rev = Get-ManifestValue 'rev'
 if (-not $rev) {
     Write-Error "run-live.ps1: no rev= in [net:boot] of '$Manifest'"
@@ -214,7 +186,6 @@ if (-not $rev) {
 }
 $cacheDir = Get-ManifestValue 'dir'
 $serverScripts = Get-ManifestValue 'scripts'
-$manifestLanes = Get-ManifestLanes
 $manifestTransport = Get-ManifestValue 'transport'
 # Named $manifestHost, never $Host -- that is PowerShell's own automatic
 # variable for the hosting application, and assigning it corrupts the console.
@@ -223,48 +194,27 @@ $gamePort = Get-ManifestValue 'port'
 
 # ---------------------------------------------------------------- content tree
 #
-# Every embedded or mock run compiles the server scripts, and torirsserver-scripts
-# reads both ported\ lanes unconditionally -- SUMMONING_CLIENT_LANE and
-# RS2012_QBD_TD_CLIENT_LANE in src/makefile, as --pack and --component-root
-# arguments to sscompile. A checkout without them does not fail anywhere near the
-# tree: it dies on a missing all.varbit.compack several targets deep, which reads
-# as a broken working copy rather than the wrong content root.
+# Every embedded or mock run compiles the server scripts from a content tree. A
+# wrong content root does not fail anywhere near the tree: it dies several
+# targets deep, which reads as a broken working copy rather than the wrong root.
 #
-# So the tree is found rather than demanded. The caller should not have to know
-# which of several checkouts is the one parked on the porting branch.
-$ContentLanes = @('ported\scape2009_summoning', 'ported\rs2012_qbd_td')
-
+# So the tree is found rather than demanded: one with meta.ini, pack\ and
+# server\scripts\. The caller should not have to know which of several
+# checkouts is the one to use.
 function Test-ContentTree([string]$Dir) {
     if (-not (Test-Path -LiteralPath $Dir -PathType Container)) { return $false }
-    foreach ($lane in $ContentLanes) {
-        if (-not (Test-Path -LiteralPath (Join-Path $Dir $lane) -PathType Container)) { return $false }
+    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'meta.ini') -PathType Leaf)) { return $false }
+    foreach ($sub in @('pack', 'server\scripts')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $Dir $sub) -PathType Container)) { return $false }
     }
     return $true
 }
 
-# The submodule first, then checkouts under build\.
-#
-# This used to be the other way around: build\osrs-content-rs2012, a worktree
-# parked on branch rs2012-facebake-v10-m60, carried 596 rebaked .ob3 the
-# submodule's main didn't have, so main having the ported/ lane DIRECTORIES
-# wasn't proof it had the current bake, and build\ was preferred to avoid
-# silently picking pre-facebake models.
-#
-# That is no longer true. main gained its own rebake (2026-08-13,
-# e53b0fd476 "QBD: re-bake the RS2012 lane") and has since moved past
-# build\osrs-content-rs2012's merge point on every front that has been
-# checked, not just rs2012_qbd_td -- server\scripts\minigames\minigame_inferno
-# on the submodule is newer than the same files on the worktree too. A worktree
-# frozen on an old branch is exactly the tree this discovery must not pick
-# silently: a launch would compile whatever content nobody has written for
-# weeks, with nothing reporting the mismatch. So the submodule -- the tree
-# everyone actually commits to -- wins by default again, and build\ is the
-# fallback for anyone who has no submodule checkout with the lanes at all.
-#
-# build\ is gitignored, so these never collide with the tree git tracks.
-# Reaching for a build\ checkout on purpose (e.g. a fresh facebake worktree
-# that hasn't been merged yet) still works via $env:TORIRSSERVER_CONTENT_DIR, which
-# is obeyed as given, in front of this whole function.
+# The submodule first -- the tree everyone actually commits to -- then
+# checkouts under build\. build\ is gitignored, so these never collide with the
+# tree git tracks. Reaching for a build\ checkout on purpose still works via
+# $env:TORIRSSERVER_CONTENT_DIR, which is obeyed as given, in front of this
+# whole function.
 function Get-ContentCandidates {
     $candidates = @(Join-Path $repo 'OSRS-Content\osrs-content')
     $buildRoot = Join-Path $repo 'build'
@@ -284,8 +234,7 @@ function Set-ContentTree([string]$Dir) {
     # Two variables, one tree, and they must not disagree.
     #
     # TORIRSSERVER_CONTENT_DIR is the BUILD side: src/makefile reads it to decide
-    # which tree to compile the server script pack from and to stage the cache
-    # overlay out of. TORIRSSERVER_CONTENT is the RUNTIME side: torirs_server_boot.c's
+    # which tree to compile the server script pack and the content cache from. TORIRSSERVER_CONTENT is the RUNTIME side: torirs_server_boot.c's
     # resolve_content_dir() reads it, and with it unset falls back to a
     # hardcoded "OSRS-Content/osrs-content" -- the submodule, whatever tree
     # the build just used.
@@ -321,21 +270,20 @@ if ($env:TORIRSSERVER_CONTENT_DIR) {
 }
 if ($contentChoice -ne 'auto' -and $env:TORIRSSERVER_CONTENT_DIR -and
     -not (Test-ContentTree $env:TORIRSSERVER_CONTENT_DIR)) {
-    Write-Host ("run-live.ps1: $contentChoice tree $env:TORIRSSERVER_CONTENT_DIR is missing " +
-        "$($ContentLanes -join ' / ') -- the bakes will likely fail") -ForegroundColor Yellow
+    Write-Host ("run-live.ps1: $contentChoice tree $env:TORIRSSERVER_CONTENT_DIR is not a content " +
+        "tree (meta.ini, pack\, server\scripts\) -- the builds will likely fail") -ForegroundColor Yellow
 }
 
 # Only the builds need a content tree, so this is checked where a build is
 # about to run and not at startup: TORIRS_NO_BUILD=1 and --offline are both
 # legitimate ways to run without one. Shared by the native-embed and
-# web-ToriRSServer branches below -- both compile the server script pack, and
-# torirsserver-scripts is the thing that actually requires both ported\ lanes.
+# web-ToriRSServer branches below -- both compile the server script pack.
 function Assert-ContentTree {
     if (-not $env:TORIRSSERVER_CONTENT_DIR) {
-        Write-Host "run-live.ps1: no OSRS-Content tree carrying $($ContentLanes -join ' and ')." -ForegroundColor Red
+        Write-Host "run-live.ps1: no OSRS-Content tree (meta.ini, pack\, server\scripts\)." -ForegroundColor Red
         Write-Host '  Looked at:' -ForegroundColor Red
         foreach ($candidate in Get-ContentCandidates) { Write-Host "    $candidate" -ForegroundColor Red }
-        Write-Host '  Set $env:TORIRSSERVER_CONTENT_DIR to the checkout that has them.' -ForegroundColor Red
+        Write-Host '  Set $env:TORIRSSERVER_CONTENT_DIR to the content checkout.' -ForegroundColor Red
         exit 1
     }
 }
@@ -539,7 +487,7 @@ function Invoke-Make {
     }
 }
 
-# Build-CacheOverlay runs before the Push-Location further down, so the cwd is
+# Build-ContentCache runs before the Push-Location further down, so the cwd is
 # still the caller's. Every path handed to the predicate is absolutised here
 # rather than relying on one.
 function Resolve-RepoPath([string]$Path) {
@@ -555,7 +503,7 @@ function Resolve-CachePath([string]$Path) {
     return (Join-Path (Split-Path -Parent $manifestPath) $Path)
 }
 
-# tools\cache_overlay_stale.py is the only implementation of this predicate and
+# tools\content_cache_stale.py is the only implementation of this predicate and
 # is shared with run-live.sh, so the two launchers cannot drift.
 #
 # Anything other than exit 1 bakes. A predicate that could not answer -- no
@@ -563,15 +511,9 @@ function Resolve-CachePath([string]$Path) {
 # date": the failure mode of a needless bake is two minutes, and the failure
 # mode of a skipped one is a session spent debugging content that was never in
 # the cache. TORIRS_FORCE_CACHE_BAKE=1 is read by the script itself, so there is
-# no branch for it here.
-#
-# An empty -Lane asks the other half of the same predicate: the ORDINARY content
-# bake (`torirsserver-cache`, which walks the tree proper and writes
-# cache.osrs239.baked) rather than a marked lane. Nothing watched that until it
-# was added, so the one cache every non-lane profile boots was the only one with
-# no freshness rule at all -- see run-live.sh's cache_base_bake.
-function Test-CacheOverlayFresh {
-    param([string]$Lane, [string]$Base, [string]$Stager, [string]$Cache)
+# no branch for it here. See run-live.sh's cache_base_bake.
+function Test-ContentCacheFresh {
+    param([string]$Base, [string]$Cache)
 
     if (-not $Cache) { $Cache = $cacheDir }
 
@@ -588,28 +530,24 @@ function Test-CacheOverlayFresh {
     }
     if (-not $py) {
         Write-Host 'run-live.ps1: no python3 on PATH -- baking rather than assuming the cache is fresh' -ForegroundColor Yellow
-        $script:CacheStaleExit = 2
         return $false
     }
 
     # --tree, which run-live.sh also passes: the script's own default is the
     # OSRS-Content submodule, and the whole point of the discovery above is that
     # the tree in use is often a build\ checkout instead. Left to the default the
-    # predicate watches a tree nobody is building from and answers "fresh" for a
-    # lane that moved.
+    # predicate watches a tree nobody is building from and answers "fresh" for
+    # content that moved.
     $treeArgs = @()
     if ($env:TORIRSSERVER_CONTENT_DIR) { $treeArgs = @('--tree', $env:TORIRSSERVER_CONTENT_DIR) }
 
     # Captured, not left to flow straight to the pipeline: an uncaptured native
     # call's stdout becomes part of THIS FUNCTION's own return value, and
-    # `if (Test-CacheOverlayFresh ...)` was coercing that [print-line, $bool]
+    # `if (Test-ContentCacheFresh ...)` was coercing that [print-line, $bool]
     # 2-element array to $true unconditionally -- PowerShell treats any array
     # of more than one element as truthy regardless of what it contains, so the
     # $false case never reached the caller. Assignment is what stops the
     # python process's stdout from leaking into the function's output stream.
-    $laneArgs = @()
-    if ($Lane) { $laneArgs = @('--lane', $Lane, '--input', (Resolve-RepoPath $Stager)) }
-
     # An empty -Base omits the flag rather than resolving to the repo root: a
     # `--base` pointing at the whole checkout would make every file in it an
     # input, and the predicate would answer "stale" forever.
@@ -617,135 +555,48 @@ function Test-CacheOverlayFresh {
     if ($Base) { $baseArgs = @('--base', (Resolve-RepoPath $Base)) }
 
     $global:LASTEXITCODE = 0
-    $stdout = & $py.Source (Join-Path $repo 'tools\cache_overlay_stale.py') `
-        --cache (Resolve-CachePath $Cache) @laneArgs @baseArgs @treeArgs `
+    $stdout = & $py.Source (Join-Path $repo 'tools\content_cache_stale.py') `
+        --cache (Resolve-CachePath $Cache) @baseArgs @treeArgs `
         --input (Resolve-RepoPath 'src\makefile') `
         --input (Resolve-RepoPath '3rd\rscache\tools\cachepack')
     if ($stdout) { $stdout | ForEach-Object { Write-Host $_ } }
-    # The bool answers "skip?", which is exit 1 alone. The warn path needs the
-    # three-way answer -- 0 stale, 2 could-not-answer -- so keep the raw exit
-    # beside it rather than collapsing both into "not fresh".
-    $script:CacheStaleExit = $LASTEXITCODE
     return ($LASTEXITCODE -eq 1)
 }
 
-# A composed cache is deleted and repacked from scratch, which takes minutes and
-# tears the cache out from under anything else reading it (a second client, an
+# The bake is deleted and repacked from scratch, which takes minutes and tears
+# the cache out from under anything else reading it (a second client, an
 # osrsify search wave). TORIRS_NO_CACHE_BAKE=1 runs against the cache as it
 # already stands -- the right choice while iterating on C or on scripts, and the
 # wrong one the moment the content tree changed.
 #
-# Those targets are .PHONY, though, so asking unconditionally spends the full
+# The target is .PHONY, though, so asking unconditionally spends the full
 # copy-repack-verify on every single launch. Ask the predicate `make` would
 # apply if the target were a real file instead.
 #
-# The bases match the makefile's `?=` defaults and honour the same overrides: a
-# caller that moves SUMMONING_CACHE_BASE must not leave the freshness check
-# watching a cache the bake no longer reads.
-function Build-CacheOverlay {
-    $summoningBase = if ($env:SUMMONING_CACHE_BASE) { $env:SUMMONING_CACHE_BASE } else { 'cache.osrs239.baked' }
-    $rs2012Base = if ($env:RS2012_CACHE_BASE) { $env:RS2012_CACHE_BASE } else { 'cache.osrs239' }
-
-    $lane = switch -Wildcard ($cacheDir) {
-        '*cache.osrs239.summoning' {
-            @{
-                Label      = 'Summoning'
-                Lane       = 'scape2009_summoning'
-                Base       = $summoningBase
-                Stager     = 'tools\stage_summoning_overlay.py'
-                Targets    = @('torirsserver-cache-summoning')
-                # Rooted on the content bake, so layer 0 runs first: a rebuilt
-                # base is one of this overlay's own predicate inputs, which is
-                # what carries an ordinary-content edit up into it.
-                BaseAction = 'bake'
-                BaseCache  = $summoningBase
-            }
-            break
-        }
-        # The ordinary bake itself (the osrs239-net profile (profiles/osrs239-net.ini)). It had no arm at
-        # all, so the one cache every non-lane profile runs on was the only one
-        # nothing ever checked.
-        '*cache.osrs239.baked' {
-            @{
-                Label      = 'content'
-                BaseAction = 'bake'
-                BaseCache  = 'cache.osrs239.baked'
-            }
-            break
-        }
-        # The QBD/TD lane. torirsserver-servpack is the server half of the same tree
-        # (the npc/loc server fields the boot reads out of <content>/server/pack);
-        # without it the world falls back to a text parse of content the bake has
-        # already moved.
-        '*cache.osrs239.rs2012' {
-            @{
-                Label   = 'RS2012 QBD/TD'
-                Lane    = 'rs2012_qbd_td'
-                Base    = $rs2012Base
-                Stager  = 'tools\stage_rs2012_overlay.py'
-                Targets = @('torirsserver-cache-rs2012', 'torirsserver-servpack')
-                # Composed on the PRISTINE cache.osrs239 (RS2012_CACHE_BASE),
-                # so the ordinary tree is not an input to this chain at any
-                # freshness and there is no bake to ask for. Report, do not
-                # bake.
-                BaseAction = 'warn'
-            }
-            break
-        }
-        default { $null }
-    }
-    if (-not $lane) { return }
+# Only a manifest that boots the content bake itself asks (the osrs239-net
+# profile, profiles/osrs239-net.ini). Every other cache is shipped
+# (cache.<rev>) or a world's pair, built by its own target.
+function Build-ContentCache {
+    if (-not ($cacheDir -like '*cache.osrs239.baked')) { return }
 
     if ($env:TORIRS_NO_CACHE_BAKE -eq '1') {
         Write-Host "run-live.ps1: TORIRS_NO_CACHE_BAKE=1 -- using $cacheDir as it stands" -ForegroundColor Yellow
         return
     }
 
-    if ($lane.BaseAction -eq 'bake') {
-        $contentBase = if ($env:TORIRSSERVER_CACHE_BASE) { $env:TORIRSSERVER_CACHE_BASE } else { 'cache.osrs239' }
-        if (Test-CacheOverlayFresh -Lane '' -Base $contentBase -Cache $lane.BaseCache) {
-            Write-Host "run-live.ps1: content cache $($lane.BaseCache) is up to date (TORIRS_FORCE_CACHE_BAKE=1 to rebake)" -ForegroundColor Yellow
-        }
-        elseif ($lane.BaseCache -ne 'cache.osrs239.baked') {
-            # TORIRSSERVER_CACHE_DIR would have to reach the makefile as an MSYS path
-            # (make.ps1 passes VAR=value through untouched, but the recipe is
-            # POSIX sh). Rather than invent that translation, say what to run.
-            Write-Host "run-live.ps1: $($lane.BaseCache) is stale; bake it with .\make.ps1 torirsserver-cache TORIRSSERVER_CACHE_DIR=..." -ForegroundColor Yellow
-        }
-        else {
-            Write-Host "run-live.ps1: baking the content cache $($lane.BaseCache)..." -ForegroundColor Cyan
-            Invoke-Make -Targets @('torirsserver-cache')
-        }
+    $contentBase = if ($env:TORIRSSERVER_CACHE_BASE) { $env:TORIRSSERVER_CACHE_BASE } else { 'cache.osrs239' }
+    if (Test-ContentCacheFresh -Base $contentBase -Cache 'cache.osrs239.baked') {
+        Write-Host "run-live.ps1: content cache cache.osrs239.baked is up to date (TORIRS_FORCE_CACHE_BAKE=1 to rebake)" -ForegroundColor Yellow
+        return
     }
-
-    if (-not $lane.Lane) { return }
-
-    if (Test-CacheOverlayFresh -Lane $lane.Lane -Base $lane.Base -Stager $lane.Stager) {
-        Write-Host "run-live.ps1: $($lane.Label) cache overlay is up to date (TORIRS_FORCE_CACHE_BAKE=1 to rebake)" -ForegroundColor Yellow
-    }
-    else {
-        Write-Host "run-live.ps1: baking $cacheDir ($($lane.Targets -join ' '))..." -ForegroundColor Cyan
-        Invoke-Make -Targets $lane.Targets
-    }
-
-    # The same question where no bake can answer it: ordinary-content edits
-    # cannot enter a pristine-rooted chain. A predicate that could not answer
-    # stays SILENT here -- for a bake, "cannot answer" must mean bake; for a
-    # warning it would mean crying wolf on every launch without python3.
-    if ($lane.BaseAction -eq 'warn') {
-        Test-CacheOverlayFresh -Lane '' -Base '' -Cache $cacheDir | Out-Null
-        if ($script:CacheStaleExit -eq 0) {
-            Write-Host "run-live.ps1: ^^ $cacheDir is composed on the pristine cache.osrs239, so those" -ForegroundColor Yellow
-            Write-Host "  ordinary-content edits are NOT in it and no bake here can put them there." -ForegroundColor Yellow
-            Write-Host "  Server-side work (.rs2, params, npc/loc server fields) is unaffected." -ForegroundColor Yellow
-        }
-    }
+    Write-Host "run-live.ps1: baking the content cache cache.osrs239.baked..." -ForegroundColor Cyan
+    Invoke-Make -Targets @('torirsserver-cache')
 }
 
 # tools\server_scripts_stale.py is the only implementation of this predicate
 # and is shared with run-live.sh, so the two launchers cannot drift.
 #
-# Anything other than exit 1 rebuilds, for the same reason Test-CacheOverlayFresh
+# Anything other than exit 1 rebuilds, for the same reason Test-ContentCacheFresh
 # treats a python-less PATH or a thrown exception as "bake": the failure mode of
 # a needless sscompile pass is a few seconds, and the failure mode of a skipped
 # one is a live session quietly running scripts nobody wrote.
@@ -772,7 +623,7 @@ function Test-ServerScriptsFresh {
     if ($env:TORIRSSERVER_CONTENT_DIR) { $treeArgs = @('--tree', $env:TORIRSSERVER_CONTENT_DIR) }
 
     # Captured, not left to flow straight to the pipeline: see the matching
-    # comment on Test-CacheOverlayFresh -- an uncaptured native call's stdout
+    # comment on Test-ContentCacheFresh -- an uncaptured native call's stdout
     # becomes part of THIS FUNCTION's own return value, and the caller's
     # `if (Test-ServerScriptsFresh ...)` was coercing that [print-line, $bool]
     # 2-element array to $true unconditionally regardless of what $bool was.
@@ -788,7 +639,7 @@ function Test-ServerScriptsFresh {
 
 function Build-Scripts {
     # Most manifests carry no scripts= at all -- it only needs stating when a
-    # lane profile wants its own output instead of torirsserver-scripts' default,
+    # profile wants its own output instead of torirsserver-scripts' default,
     # which is $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build (src/makefile). Assert-
     # ContentTree has already run by every call site, so $env:TORIRSSERVER_CONTENT_DIR
     # is set.
@@ -803,17 +654,11 @@ function Build-Scripts {
         return
     }
 
-    # A profile that names lanes gets exactly those, compiled where it said. A
-    # profile that names none is the pristine one and goes through
-    # `torirsserver-scripts`, the only target carrying the full set of content
-    # contracts. Same split as run-live.sh's build_scripts.
-    if ($manifestLanes.Count -gt 0 -or $serverScripts) {
-        $laneText = if ($manifestLanes.Count) { $manifestLanes -join ' ' } else { '(defaults only)' }
-        Write-Host "run-live.ps1: building the server script pack (lanes: $laneText)..." -ForegroundColor Cyan
-        Invoke-Make -Targets @(
-            'torirsserver-scripts-lanes',
-            "TORIRSSERVER_SCRIPT_LANES=$($manifestLanes -join ' ')",
-            "TORIRSSERVER_SCRIPT_OUT=$outDir")
+    # Compiled where the profile said, when it said. Same split as run-live.sh's
+    # build_scripts.
+    if ($serverScripts) {
+        Write-Host "run-live.ps1: building the server script pack into $outDir..." -ForegroundColor Cyan
+        Invoke-Make -Targets @('torirsserver-scripts', "TORIRSSERVER_SCRIPT_OUT=$outDir")
         return
     }
 
@@ -822,33 +667,11 @@ function Build-Scripts {
 }
 
 # The server pack: every config record the world server boots from (it reads no
-# config text). Same lane mapping as run-live.sh's servpack_lanes: a composition
-# with lanes gets its own pack beside its cache (<cache>.serverpack), which the
-# server finds by itself. cachepack skips the rebuild when the pack's stamp
-# matches its tree; the server refuses a pack whose stamp does not.
-function Get-ServpackLanes {
-    switch -Wildcard ($cacheDir) {
-        '*cache.osrs239.rs2012-summoning-curses' { return 'rs2012_qbd_td scape2009_summoning rs558_ancient_curses' }
-        '*cache.osrs239.rs2012-summoning' { return 'rs2012_qbd_td scape2009_summoning' }
-        '*cache.osrs239.rs2012' { return 'rs2012_qbd_td' }
-        '*cache.osrs239.summoning' { return 'scape2009_summoning' }
-        '*cache.osrs239.curses' { return 'rs558_ancient_curses' }
-        default { return '' }
-    }
-}
-
+# config text). cachepack skips the rebuild when the pack's stamp matches its
+# tree; the server refuses a pack whose stamp does not.
 function Build-ServerPack {
-    $lanes = Get-ServpackLanes
-    $targets = @('torirsserver-servpack')
-    if ($lanes) {
-        $out = ($cacheDir.TrimEnd('\', '/')) + '.serverpack'
-        $targets += "SERVPACK_LANES=$lanes"
-        $targets += "SERVPACK_OUT=$out"
-        Write-Host "run-live.ps1: server pack (lanes: $lanes)..." -ForegroundColor Cyan
-    } else {
-        Write-Host 'run-live.ps1: server pack...' -ForegroundColor Cyan
-    }
-    Invoke-Make -Targets $targets
+    Write-Host 'run-live.ps1: server pack...' -ForegroundColor Cyan
+    Invoke-Make -Targets @('torirsserver-servpack')
 }
 
 # Cache and scripts are one consistency boundary. Keep the fast path together
@@ -860,7 +683,7 @@ function Prepare-LiveContent {
         $env:TORIRSSERVER_ALLOW_STALE_PACK = '1'
         return
     }
-    Build-CacheOverlay
+    Build-ContentCache
     Build-Scripts
     Build-ServerPack
 }

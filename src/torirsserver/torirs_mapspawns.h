@@ -15,25 +15,21 @@
  *   group `spawns`, one file, id 0: the roster's frame. All integers
  *   big-endian.
  *
- *       u32 version            TORIRS_MAPSPAWNS_VERSION (1)
+ *       u32 version            TORIRS_MAPSPAWNS_VERSION (2; 1 carried a
+ *                              lane list and a per-file origin byte)
  *       u32 npc_count          rows in the npc roster
  *       u32 obj_count          rows in the obj list
  *       u32 square_count       files of `spawn_squares`
  *       u32 file_count         .spawn files the build read (below)
  *       u32 event_count        event names (below), <= 32
- *       u32 lane_count         lanes the build merged (below)
  *       u32 suppression_rows   `-name` rows the build read
  *       u32 suppressed         spawns those rows removed
  *       event_count x  name, 0         an npc row's `event` indexes this
  *                                      list: interned in the order the
  *                                      build met each `event=` header
- *       lane_count  x  name, 0         ported/<lane> merged after the base
- *       file_count  x  u8  origin      0: under the spawns directory
- *                                      (`[sources] spawns`), 1: a lane's
- *                                      (`ported/<lane>/configs`)
- *                      path, 0         relative to the spawns directory
- *                                      (origin 0) or to the content root
- *                                      (origin 1), `/`-separated
+ *       file_count  x  path, 0         relative to the spawns directory
+ *                                      (`[sources] spawns`) it is under,
+ *                                      `/`-separated
  *                      u32 npc_first, u32 npc_count
  *                      u32 obj_first, u32 obj_count
  *                                      the file's surviving rows: a range of
@@ -69,22 +65,13 @@
 
 #define TORIRS_MAPSPAWNS_GROUP "spawns"
 #define TORIRS_MAPSPAWNS_GROUP_SQUARES "spawn_squares"
-#define TORIRS_MAPSPAWNS_VERSION 1u
+#define TORIRS_MAPSPAWNS_VERSION 2u
 #define TORIRS_MAPSPAWNS_NO_EVENT 0xFFu
-#define TORIRS_MAPSPAWNS_LANES_MAX 32
-#define TORIRS_MAPSPAWNS_LANE_NAME 128
 /** World tiles a row may stand on: 0..16383 (a square id fits 16 bits). */
 #define TORIRS_MAPSPAWNS_TILE_LIMIT 16384
 
-enum
-{
-    TORIRS_MAPSPAWNS_ORIGIN_SPAWNS = 0,
-    TORIRS_MAPSPAWNS_ORIGIN_LANE = 1,
-};
-
 struct ToriRSMapSpawnsFile
 {
-    int origin;
     char* path;
     uint32_t npc_first;
     uint32_t npc_count;
@@ -100,8 +87,6 @@ struct ToriRSMapSpawns
     int obj_count;
     struct ToriRSServerMapObjSpawn* objs;
     struct ToriRSSpawnEvents events;
-    int lane_count;
-    char lanes[TORIRS_MAPSPAWNS_LANES_MAX][TORIRS_MAPSPAWNS_LANE_NAME];
     int file_count;
     struct ToriRSMapSpawnsFile* files;
     uint32_t suppression_rows;

@@ -146,7 +146,7 @@ write_world(void)
         "[pack]\nrevision = 243\nepoch = dat2\n"
         "[ids]\nwide = all\n"
         "[sources]\ncontent = ../../content\nbase = /nowhere/cache\nrev = osrs243\n"
-        "configs = configs server/scripts\nlanes = \n"
+        "configs = configs server/scripts\n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = s.pack\n7 = m.pack\n");
     put("world/pack/w/c.pack", "9 = npc @ npc.compack npc.client.names\n"
@@ -214,7 +214,6 @@ test_policy(void)
     CHECK(strcmp(carried.sources.rev, "osrs243") == 0);
     CHECK(carried.sources.root_count == 2 &&
           strcmp(carried.sources.roots[1], "server/scripts") == 0);
-    CHECK(carried.sources.lane_count == 0);
     CHECK(ends_with(carried.renames.path, "/content/port/renames.compack"));
     CHECK(carried.renames.count == 1 &&
           strcmp(carried.renames.list[0].old_name, "old_guard") == 0 &&

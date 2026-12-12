@@ -4,7 +4,7 @@
  *
  *   Find       the parser over every form it takes, and the resolver over a
  *              synthetic atlas: square, tile (pinned), area, region,
- *              collection, lane, instance space, and the refusals
+ *              collection, world, instance space, and the refusals
  *   focus      the arrows over the atlas through the well's keys (the K rows
  *              of the hotkey table), Enter / Shift+Enter / Backspace /
  *              Escape, the view following the focus, the focus outlined
@@ -14,7 +14,7 @@
  *              the guard, a drag reorders
  *   pane       every row measured against its track: none longer without an
  *              ellipsis, a cut row's tooltip says it whole; Recent
- *   Area       the dropdown's "lane: <name>" and "Instance space" rows
+ *   Area       the dropdown's "world: <name>" and "Instance space" rows
  *
  *   ./editor_picker_test
  *
@@ -60,9 +60,9 @@ static int g_failed;
  *   a dungeon     m51_150, area 1 (a long display name, for the pane)
  *   unmapped      m30_30
  *   instance      m5_120 (in the instance space, unmapped)
- *   a lane        ported/mylane/maps: m50_50 (area 0) and m16_101 (unmapped)
+ *   a world        maps/myworld: m50_50 (area 0) and m16_101 (unmapped)
  */
-static const char* const k_storages[2] = { "maps", "ported/mylane/maps" };
+static const char* const k_storages[2] = { "maps", "maps/myworld" };
 static struct EditorHost_CatalogArea g_areas[2];
 static struct EditorHost_CatalogSquare g_rows[64];
 static int g_area0[1] = { 0 };
@@ -152,14 +152,14 @@ test_find_parse(void)
     CHECK(!Editor_PickerFindParse("99999 3", &q), "parse: a tile past the world");
     CHECK(!Editor_PickerFindParse("", &q), "parse: empty");
     CHECK(!Editor_PickerFindParse("   ", &q), "parse: blanks");
-    CHECK(Editor_PickerFindParse("lane:mylane", &q) && q.kind == EDITOR_PICKER_FIND_LANE
-              && strcmp(q.name, "mylane") == 0,
-        "parse: lane:mylane ('%s')", q.name);
-    CHECK(Editor_PickerFindParse(" LANE: my lane ", &q) && q.kind == EDITOR_PICKER_FIND_LANE
-              && strcmp(q.name, "my lane") == 0,
-        "parse: LANE: is a lane, the name trimmed ('%s')", q.name);
-    CHECK(!Editor_PickerFindParse("lane:", &q), "parse: lane: with no name");
-    CHECK(!Editor_PickerFindParse("lane:   ", &q), "parse: lane: with blanks");
+    CHECK(Editor_PickerFindParse("world:myworld", &q) && q.kind == EDITOR_PICKER_FIND_WORLD
+              && strcmp(q.name, "myworld") == 0,
+        "parse: world:myworld ('%s')", q.name);
+    CHECK(Editor_PickerFindParse(" WORLD: my world ", &q) && q.kind == EDITOR_PICKER_FIND_WORLD
+              && strcmp(q.name, "my world") == 0,
+        "parse: WORLD: is a world, the name trimmed ('%s')", q.name);
+    CHECK(!Editor_PickerFindParse("world:", &q), "parse: world: with no name");
+    CHECK(!Editor_PickerFindParse("world:   ", &q), "parse: world: with blanks");
     CHECK(Editor_PickerFindParse("instance:", &q) && q.kind == EDITOR_PICKER_FIND_INSTANCE && q.name[0] == '\0',
         "parse: instance: is the instance space");
     CHECK(Editor_PickerFindParse("Instance: tutorial cave", &q) && q.kind == EDITOR_PICKER_FIND_INSTANCE
@@ -217,7 +217,7 @@ test_find_resolve(void)
     picker.storage_filter = 1;
     CHECK(Editor_PickerFindParse("m50_50", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
               && m.square == Editor_PickerFind(&picker, 50, 50, 1),
-        "resolve: from a lane's page, m50_50 is the lane's copy");
+        "resolve: from a world's page, m50_50 is the world's copy");
     picker.storage_filter = -1;
 
     CHECK(Editor_PickerFindParse("gielinor surface", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
@@ -235,16 +235,16 @@ test_find_resolve(void)
     CHECK(Editor_PickerFindParse("smith", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
               && m.kind == EDITOR_PICKER_MATCH_COLLECTION && m.collection == 1,
         "resolve: part of a collection's name");
-    CHECK(Editor_PickerFindParse("lane:mylane", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
-              && m.kind == EDITOR_PICKER_MATCH_LANE && m.storage == 1,
-        "resolve: lane:mylane is storage 1");
-    CHECK(Editor_PickerFindParse("lane:MY", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
-              && m.kind == EDITOR_PICKER_MATCH_LANE && m.storage == 1,
-        "resolve: part of a lane's name");
-    CHECK(Editor_PickerFindParse("lane:nope", &q) && !Editor_PickerFindResolve(&picker, &q, names, 2, &m),
-        "resolve: no such lane");
-    CHECK(Editor_PickerFindParse("lane:maps", &q) && !Editor_PickerFindResolve(&picker, &q, names, 2, &m),
-        "resolve: maps/ is no lane");
+    CHECK(Editor_PickerFindParse("world:myworld", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
+              && m.kind == EDITOR_PICKER_MATCH_WORLD && m.storage == 1,
+        "resolve: world:myworld is storage 1");
+    CHECK(Editor_PickerFindParse("world:MY", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
+              && m.kind == EDITOR_PICKER_MATCH_WORLD && m.storage == 1,
+        "resolve: part of a world's name");
+    CHECK(Editor_PickerFindParse("world:nope", &q) && !Editor_PickerFindResolve(&picker, &q, names, 2, &m),
+        "resolve: no such world");
+    CHECK(Editor_PickerFindParse("world:maps", &q) && !Editor_PickerFindResolve(&picker, &q, names, 2, &m),
+        "resolve: maps/ is no world");
     CHECK(Editor_PickerFindParse("instance:", &q) && Editor_PickerFindResolve(&picker, &q, names, 2, &m)
               && m.kind == EDITOR_PICKER_MATCH_INSTANCE,
         "resolve: instance: is the instance space");
@@ -256,15 +256,17 @@ test_find_resolve(void)
     CHECK(Editor_PickerFindParse("cooks", &q) && !Editor_PickerFindResolve(&picker, &q, NULL, 0, &m),
         "resolve: with no collections, no collection matches");
     {
-        char lane[EDITOR_PICKER_NAME_MAX];
-        CHECK(Editor_PickerLaneName("ported/mylane/maps", lane) && strcmp(lane, "mylane") == 0, "lane name");
-        CHECK(Editor_PickerLaneName("ported/mylane/maps/m16_101", lane) && strcmp(lane, "mylane") == 0,
-            "lane name of a key");
-        CHECK(!Editor_PickerLaneName("maps", lane) && lane[0] == '\0', "maps/ has no lane name");
-        Editor_PickerChipText("ported/mylane/maps/m16_101", lane);
-        CHECK(strcmp(lane, "mylane/m16_101") == 0, "chip text of a lane's square ('%s')", lane);
-        Editor_PickerChipText("m50_50", lane);
-        CHECK(strcmp(lane, "m50_50") == 0, "chip text of maps/ ('%s')", lane);
+        char world[EDITOR_PICKER_NAME_MAX];
+        CHECK(Editor_PickerWorldName("maps/myworld", world) && strcmp(world, "myworld") == 0, "world name");
+        CHECK(Editor_PickerWorldName("maps/myworld/m16_101", world) && strcmp(world, "myworld") == 0,
+            "world name of a key");
+        CHECK(!Editor_PickerWorldName("maps", world) && world[0] == '\0', "maps/ has no world name");
+        CHECK(!Editor_PickerWorldName("maps/m16_101", world) && world[0] == '\0',
+            "nor has the tree's square spelled with its folder");
+        Editor_PickerChipText("maps/myworld/m16_101", world);
+        CHECK(strcmp(world, "myworld/m16_101") == 0, "chip text of a world's square ('%s')", world);
+        Editor_PickerChipText("m50_50", world);
+        CHECK(strcmp(world, "m50_50") == 0, "chip text of maps/ ('%s')", world);
     }
     Editor_PickerFree(&picker);
 }
@@ -734,12 +736,12 @@ test_panel_find_and_keys(void)
     }
 
     /* The other Find forms through the panel. */
-    CHECK(Editor_SquarePicker_Find(&g_ui, "lane:mylane"), "find: lane:mylane");
+    CHECK(Editor_SquarePicker_Find(&g_ui, "world:myworld"), "find: world:myworld");
     frame();
-    CHECK(picker->storage_filter == 1, "find: the lane's squares only (storage %d)", picker->storage_filter);
+    CHECK(picker->storage_filter == 1, "find: the world's squares only (storage %d)", picker->storage_filter);
     CHECK(Editor_PickerSquareVisible(picker, Editor_PickerFind(picker, 16, 101, 1))
               && !Editor_PickerSquareVisible(picker, Editor_PickerFind(picker, 51, 51, 0)),
-        "find: the lane's m16_101 shows, maps/ m51_51 does not");
+        "find: the world's m16_101 shows, maps/ m51_51 does not");
     CHECK(Editor_SquarePicker_Find(&g_ui, "instance:"), "find: instance:");
     frame();
     {
@@ -755,8 +757,8 @@ test_panel_find_and_keys(void)
                   && vx + vw > EDITOR_PICKER_INSTANCE_X1 && vz <= 120 && vz + vh > 120,
             "find: the instance space is framed, m5_120 in view ([%d,%d %dx%d])", vx, vz, vw, vh);
     }
-    CHECK(!Editor_SquarePicker_Find(&g_ui, "lane:nope") && status_says("no lane"),
-        "find: an unknown lane says so ('%s')", Editor_UiStatusText(&g_ui));
+    CHECK(!Editor_SquarePicker_Find(&g_ui, "world:nope") && status_says("no world"),
+        "find: an unknown world says so ('%s')", Editor_UiStatusText(&g_ui));
     CHECK(!Editor_SquarePicker_Find(&g_ui, "m50"), "find: m50 is refused");
     CHECK(status_says("Find:"), "find: ...with a word ('%s')", Editor_UiStatusText(&g_ui));
     CHECK(Editor_SquarePicker_Find(&g_ui, "Gielinor"), "find: an area by name");
@@ -816,7 +818,7 @@ test_panel_area_rows(void)
     int const area = widget_in(panel, TORIRS_CHROME_W_DROPDOWN, "Area");
     struct Editor_Picker* picker = picker_of();
     const struct ToriRSChromeWidget* w;
-    int lane_row = -1;
+    int world_row = -1;
     int instance_row = -1;
     int instance_rows = 0;
 
@@ -826,32 +828,32 @@ test_panel_area_rows(void)
     w = &g_chrome.widgets[area];
     for( int i = 0; i < w->option_count; i++ )
     {
-        if( strcmp(w->options[i], "lane: mylane") == 0 )
-            lane_row = i;
+        if( strcmp(w->options[i], "world: myworld") == 0 )
+            world_row = i;
         if( strcmp(w->options[i], "Instance space") == 0 )
         {
             instance_row = i;
             instance_rows++;
         }
     }
-    CHECK(lane_row == picker->tab_count, "area: 'lane: mylane' follows the pages (row %d of %d)", lane_row,
+    CHECK(world_row == picker->tab_count, "area: 'world: myworld' follows the pages (row %d of %d)", world_row,
         w->option_count);
     /* The picker's own Instance space page is the row (its tab), once. */
     CHECK(instance_rows == 1 && instance_row == Editor_PickerInstanceTab(picker),
         "area: 'Instance space' is the picker's page, listed once (row %d of %d rows, tab %d)", instance_row,
         instance_rows, Editor_PickerInstanceTab(picker));
-    if( lane_row < 0 || instance_row < 0 )
+    if( world_row < 0 || instance_row < 0 )
         return;
-    ToriRSChrome_DropdownSetSelected(&g_chrome, area, lane_row);
+    ToriRSChrome_DropdownSetSelected(&g_chrome, area, world_row);
     activate(area);
-    CHECK(picker->storage_filter == 1 && ToriRSChrome_DropdownSelected(&g_chrome, area) == lane_row,
-        "area: the lane row shows the lane's squares and stays chosen (%d, %d)", picker->storage_filter,
+    CHECK(picker->storage_filter == 1 && ToriRSChrome_DropdownSelected(&g_chrome, area) == world_row,
+        "area: the world row shows the world's squares and stays chosen (%d, %d)", picker->storage_filter,
         ToriRSChrome_DropdownSelected(&g_chrome, area));
     ToriRSChrome_DropdownSetSelected(&g_chrome, area, instance_row);
     activate(area);
     CHECK(picker->storage_filter == -1 && ToriRSChrome_DropdownSelected(&g_chrome, area) == instance_row
               && picker->active_tab == Editor_PickerInstanceTab(picker),
-        "area: Instance space leaves the lane, shows its page and stays chosen");
+        "area: Instance space leaves the world, shows its page and stays chosen");
     ToriRSChrome_DropdownSetSelected(&g_chrome, area, 0);
     activate(area);
     CHECK(picker->active_tab == 0 && ToriRSChrome_DropdownSelected(&g_chrome, area) == 0, "area: a page again");
@@ -1077,7 +1079,7 @@ test_panel_strip(void)
         "strip: three chips (%d, %d shown)", count, shown);
     n = strip_items(strip, texts, EDITOR_PICKER_OPEN_SET_MAX, &right, &more);
     CHECK(n == 3 && strcmp(texts[0], "m50_50") == 0 && strcmp(texts[1], "m51_50") == 0
-              && strcmp(texts[2], "mylane/m16_101") == 0,
+              && strcmp(texts[2], "myworld/m16_101") == 0,
         "strip: in open order ('%s' '%s' '%s')", n > 0 ? texts[0] : "-", n > 1 ? texts[1] : "-",
         n > 2 ? texts[2] : "-");
     {

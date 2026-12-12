@@ -7,14 +7,11 @@
  * through the server's own parser (src/torirsserver/torirs_spawn_text.h), with
  * names resolved against the layout and suppressions applied.
  *
- * The composition is the text loader's (ToriRSServer_ContentLoadSpawnsWithLanes):
- * every `.spawn` under `<content>/<[sources] spawns>` in the loader's walk
- * order, then, for each lane of `[sources] lanes` in its order, every `.spawn`
- * under `<content>/ported/<lane>/configs`; then every `-name` row of any of
- * them removes the spawns it names. The generated pack revconfig's `lanes` is
- * the set the server pack's stamp carries for a default bake (every lane whose
- * lane.ini says `default=on`, by name), so the index holds exactly what the
- * server loads from that pack.
+ * The composition is the text loader's (ToriRSServer_ContentLoadSpawns): every
+ * `.spawn` under each directory of `<content>/<[sources] spawns>` (the tree's,
+ * then a world's own) in the loader's walk order; then every `-name` row of
+ * any of them removes the spawns it names. So the index holds exactly what the
+ * server loads from that text.
  *
  * A name is a record of the npc (obj) type that the server output lists; a
  * `#<id>` row must name such a record too. Anything the server's loader would
@@ -56,8 +53,6 @@ TorirsPack_MapSpawnsCollect(
     int output,
     const char* content,
     const char* spawns_dir,
-    const char (*lanes)[128],
-    int lane_count,
     struct ToriRSMapSpawns* out,
     struct TorirsPack_MapSpawnsStats* stats,
     struct TorirsPack_Errors* errors);
@@ -84,7 +79,7 @@ TorirsPack_MapSpawnsRead(
     int* out_squares);
 
 /**
- * Every row (in order), event name, lane, file and count of `text` against
+ * Every row (in order), event name, file and count of `text` against
  * `index`. Prints each difference (the first 20 of a kind) to `out`; returns
  * the number of differences.
  */

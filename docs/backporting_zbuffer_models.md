@@ -37,7 +37,7 @@ priorities must be chosen across the merge. Nothing else: no cache, no client.
 make -C src rs2012-face-priorities      # builds with OpenMP
 
 src/build_win64_opt/rs2012_face_priorities \
-    --in  lane/head.ob3  --in  lane/body.ob3 \
+    --in  models/torirs_extras/head.ob3  --in  models/torirs_extras/body.ob3 \
     --out out/head.ob3   --out out/body.ob3 \
     --judge-tile 288 \
     --slow 2500 --slow-seed 0x51F0D5
@@ -98,7 +98,7 @@ src/build_win64_opt/rs2012_model_view --model out/head.ob3 --model out/body.ob3 
 
 # wire into the cache as a SEPARATE npc (template; edit ids and names):
 #   tools/rs2012_qbd_register_authored.py
-# then re-pack:  make -C src torirsserver-cache-rs2012
+# then re-pack:  make -C src torirsserver-servcache-torirs_extras
 ```
 
 The register script pattern keeps the original npc untouched and adds the
@@ -107,8 +107,8 @@ ported one beside it, so the two can be A/B'd in the client.
 ### Known limits
 
 - **Animations**: `--cache` + `--frames` samples poses too, but only if the
-  lane's animation assets decode under the destination cache (§Rule 2a — on
-  the rs2012 lane they currently do not; the tool detects the collapse and
+  import's animation assets decode under the destination cache (§Rule 2a — on
+  the rs2012 import they currently do not; the tool detects the collapse and
   refuses rather than ranking garbage).
 - The judge strips textures (it carries no texture map); a heavily textured
   model is judged on geometry and flat colour.
@@ -126,28 +126,27 @@ judge, ~20 min:
 ```sh
 make -C src rs2012-face-priorities
 src/build_win64_opt/rs2012_face_priorities \
-    --in  OSRS-Content/osrs-content/models/ported/rs2012_qbd_td/rs2012_model_70260.ob3 \
-    --in  OSRS-Content/osrs-content/models/ported/rs2012_qbd_td/rs2012_model_69766.ob3 \
+    --in  OSRS-Content/osrs-content/models/torirs_extras/rs2012_model_70260.ob3 \
+    --in  OSRS-Content/osrs-content/models/torirs_extras/rs2012_model_69766.ob3 \
     --out docs/rs2012_qbd_priorities/slow/rs2012_model_70260.ob3 \
     --out docs/rs2012_qbd_priorities/slow/rs2012_model_69766.ob3 \
     --views 12 --pitches 4 --judge-tile 288 --slow 2500 --slow-seed 0x51F0D5
-# log: docs/rs2012_qbd_priorities/slow/qbd_default_stock.log
 # result: depth-sort base 82,238 wrong px -> annealed 81,855; ~365 faces banded
 ```
 
 **2. Into the encounter's model ids.** The encounter script
 (`rs2012_qbd_session.rs2`) spawns npcs 25000/25003, which name models
-110000/110001. Copy the outputs into the lane under new names and repoint
+110000/110001. Copy the outputs into the torirs_extras world under new names and repoint
 those two ids — the original `.ob3` files are never touched, and one line per
 id reverts it:
 
 ```sh
 cp docs/rs2012_qbd_priorities/slow/rs2012_model_70260.ob3 \
-   OSRS-Content/.../rs2012_qbd_td/rs2012_model_70260_authored.ob3   # likewise 69766
-# in ported/rs2012_qbd_td/pack/7_models.pack:
-#   110000=ported/rs2012_qbd_td/rs2012_model_70260_authored
-#   110001=ported/rs2012_qbd_td/rs2012_model_69766_authored
-make -C src torirsserver-cache-rs2012
+   OSRS-Content/.../models/torirs_extras/rs2012_model_70260_authored.ob3   # likewise 69766
+# in pack/torirs_extras/7_models.pack:
+#   110000=torirs_extras/rs2012_model_70260_authored
+#   110001=torirs_extras/rs2012_model_69766_authored
+make -C src torirsserver-servcache-torirs_extras
 # exits non-zero at its final verify step (pre-existing sprites/scripts
 # length-check failure, present before this work); the cache itself is
 # written and passes torirsserver-cache-check.
@@ -155,11 +154,11 @@ make -C src torirsserver-cache-rs2012
 
 **3. Proof the encounter uses the ported model.** Three links, each checked
 against the packed cache the encounter manifest boots
-(`manifests/manifest_osrs239_rs2012.ini` → `cache.osrs239.rs2012`):
+(`<a torirs_extras manifest>` → `<the torirs_extras cache>`):
 
 ```sh
 # npc -> model id (from the packed cache, not the source tree)
-cachepack unpack --cache cache.osrs239.rs2012 --rev osrs239 --types npc ...
+cachepack unpack --cache <the torirs_extras cache> --rev osrs239 --types npc ...
 #   [npc_25000] model1=110000 model2=110001   (same for 25003)
 
 # model id -> bytes: walk idx7's sector chain and byte-compare groups
@@ -179,7 +178,7 @@ attempt and what it found, because the next person will hit the same wall:
 TORIRSSERVER_STAFF_LEVEL=2 TORIRSSERVER_VERBOSE=1 TORIRS_MAX_FRAMES=600 \
 TORIRS_SIM_CMD="150,rs2012qbdmanifest" \
 TORIRS_BMP_SERIES="build/qbd_encounter,150,10,45" \
-  ./dist/win64/torirs.exe --manifest manifests/manifest_osrs239_rs2012.ini --offline
+  ./dist/win64/torirs.exe --manifest <a torirs_extras manifest> --offline
 ```
 
 - `TORIRSSERVER_STAFF_LEVEL=2` is required — without it the login never advertises
@@ -193,12 +192,10 @@ TORIRS_BMP_SERIES="build/qbd_encounter,150,10,45" \
   session lost to exactly this).
 - Rebuilding the pack (`make -C src torirsserver-scripts`) fails in the same
   summoning file — `unknown variable '%content_restrict_summoning_serverside'`,
-  a varbit declared in the summoning lane's `configs/` which the compiler is
-  not handed. That lane is mid-change (its own recent commits); fixing its
-  symbol flow is its owner's call, not this port's.
+  a varbit declared in the Summoning content's `configs/`, which that run's compiler was not handed. Fixing that symbol flow was the Summoning owner's call, not this port's. (Since then both are one world, torirs_extras, compiled from one `scripts.sources`.)
 
 So: the cache-level chain is proven byte-exact; the on-screen encounter shot
-waits on the summoning lane compiling again (or its `script.dat` being
+waits on the Summoning scripts compiling again (or its `script.dat` being
 refreshed by its owner). Nothing in this port blocks on it, and nothing in
 this port caused it.
 
@@ -231,7 +228,7 @@ One more trap inside the fix: the first repack after the content swap shipped
 the OLD bytes anyway, because `build/rs2012-overlay/` still held a stale copy
 and the staging step does not overwrite an existing staged file. Same-path
 content changes need `rm -rf build/rs2012-overlay` before
-`make -C src torirsserver-cache-rs2012`. Verified after the clean repack:
+`make -C src torirsserver-servcache-torirs_extras`. Verified after the clean repack:
 
 ```
 cache 110000 sha1 65456e2c66e1  = authored   (encounter model1)
@@ -337,7 +334,7 @@ segments, measures, solves and writes. It never writes its input — `--in` and
 `--out` are separate paths.
 
 **[`tools/rs2012_qbd_prio.sh`](../tools/rs2012_qbd_prio.sh)** wires both into
-one command per lane. Copy it and change the model table for a new one.
+one command per import. Copy it and change the model table for a new one.
 
 ---
 
@@ -430,11 +427,11 @@ them. So pose is a sampling axis of its own, orthogonal to camera angle:
 
 ```sh
 src/build/rs2012_face_priorities --in a.ob3 --in b.ob3 \
-    --cache cache.osrs239.rs2012 \
+    --cache <the torirs_extras cache> \
     --frames <the sequence config's packed frame ids> --frame-stride 6
 ```
 
-Load the frames **through the cache**, not from the lane's staged `.anim` and
+Load the frames **through the cache**, not from the import's staged `.anim` and
 `.base` files. Those are pass-through assets — the importer copies the bytes —
 so what is on disk is encoded in the SOURCE revision, while the codec that
 decodes them is a property of the DESTINATION cache. Going through
@@ -474,19 +471,19 @@ separated. You do not have to detect conflicts, only to count honestly.
 ```sh
 # 1. analyse and write, alongside the source and never over it
 src/build/rs2012_face_priorities \
-    --in  lane/model_A.ob3 --in  lane/model_B.ob3 \
+    --in  models/torirs_extras/model_A.ob3 --in  models/torirs_extras/model_B.ob3 \
     --out out/model_A.ob3  --out out/model_B.ob3 \
     --report --views 24 --pitches 7 --res 256
 
 # 2. verify with the renderer, not with the solver's own prediction
-src/build/rs2012_model_view --model lane/model_A.ob3 --model lane/model_B.ob3 \
+src/build/rs2012_model_view --model models/torirs_extras/model_A.ob3 --model models/torirs_extras/model_B.ob3 \
     --out before.bmp --angles 8 --pitch 190,300,383 --tile 300 --score
 src/build/rs2012_model_view --model out/model_A.ob3  --model out/model_B.ob3 \
     --out after.bmp  --angles 8 --pitch 190,300,383 --tile 300 --score
 
-# 3. only then copy into the lane and re-pack
-cp out/*.ob3 OSRS-Content/osrs-content/models/ported/<lane>/
-make -C src torirsserver-cache-rs2012            # the QBD lane's re-pack target
+# 3. only then copy into the world and re-pack
+cp out/*.ob3 OSRS-Content/osrs-content/models/torirs_extras/
+make -C src torirsserver-servcache-torirs_extras   # the QBD world's re-pack target
 ```
 
 Step 2 is not optional. The solver optimises a first-order model of the sort;
@@ -525,7 +522,7 @@ if( provenance->header_flag_count > 1 )
 Do not "fix" it by passing `provenance = NULL` — that discards the OB3 tail,
 which carries particle and billboard sections the library preserves verbatim
 without interpreting. Round-trip and re-decode every file you write; both tools
-do, and it is the only thing standing between a bad byte and a broken lane.
+do, and it is the only thing standing between a bad byte and a broken world.
 
 **Screen vertices are centre-relative.** `scene->screen_vertices_x/y` come out
 of the projection *without* the viewport offset; the raster adds

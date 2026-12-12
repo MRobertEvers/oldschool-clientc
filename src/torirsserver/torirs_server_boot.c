@@ -224,9 +224,8 @@ boot_load_pack(
 
 /*
  * TORIRSSERVER_SERVER_CACHE: the same loaders over the server cache
- * (torirs_server_servcache.h), after the stamp check, the lane check and the
- * freshness check, with the spawns from its mapspawns index
- * (ToriRSServer_ContentLoad), merged from the lanes the cache records.
+ * (torirs_server_servcache.h), after the stamp check and the freshness check,
+ * with the spawns from its mapspawns index (ToriRSServer_ContentLoad).
  *
  * Freshness is today's rule for a pack with a manifest: every input that
  * changed since the build is named, and the cache runs as built unless
@@ -258,8 +257,8 @@ boot_server_cache_pack_revision(
     char dir[1200];
     int revision;
 
-    if( cache->lanes.names_rev[0] )
-        snprintf(dir, sizeof(dir), "%s/pack/%s", content_dir, cache->lanes.names_rev);
+    if( cache->names.rev[0] )
+        snprintf(dir, sizeof(dir), "%s/pack/%s", content_dir, cache->names.rev);
     else
         snprintf(dir, sizeof(dir), "%s", content_dir);
     revision = boot_content_revision(dir);
@@ -318,8 +317,7 @@ boot_load_server_cache(
         boot_server_cache_pack_revision(cache, content_dir);
     failed = failed || !ToriRSServer_ServCacheStampCheck(cache, cache_dir, "REFUSING TO BOOT") ||
              !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, server_cache_dir,
-                                                "REFUSING TO BOOT") ||
-             !ToriRSServer_ServCacheLanesCheck(cache, "REFUSING TO BOOT");
+                                                "REFUSING TO BOOT");
     /* The wide set the pack revconfig stated, as its stamp records it: every
      * profile and wire field reads it from here on (docs/PACK_REVCONFIG.md,
      * "Wide ids on the client"). */

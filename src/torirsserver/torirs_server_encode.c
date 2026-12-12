@@ -3365,8 +3365,8 @@ ToriRSServer_SendVarpSmall(
     struct RsprotBuf buf;
     int client_count = ToriRSServer_VarpClientCount();
 
-    /* A transmit declaration can belong to a cache-overlay lane that is not
-     * active. Never encode an id the connected client's varp array cannot
+    /* A transmit declaration can belong to a world whose records the
+     * connected client's cache does not hold. Never encode an id the connected client's varp array cannot
      * address; the official client treats it as a fatal protocol error. (A
      * varp of ours no client cache holds, transmit=yes or not, stops here too:
      * the array ends at the client-routed varps.) */

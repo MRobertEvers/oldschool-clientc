@@ -32,7 +32,6 @@
  *   base    = <the base cache directory>
  *   rev     = <cachepack profile name, e.g. osrs243>
  *   configs = <walk roots under content; the first is rank 0>
- *   lanes   = <lanes whose allocs are loaded as names>
  *
  * A group's reference-table name hash is its line's hashname("...") /
  * hashcode(N) (RSCache_PackRevGroup.hash), else its name's.

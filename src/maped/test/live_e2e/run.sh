@@ -7,8 +7,8 @@
 #
 #   content/  a writable mirror of OSRS-Content/osrs-content (mirror.py): the
 #             editor server saves into it and the pack build reads it
-#   lane/     the live dir: scripts/, scripts_lanes/, servpack/ (copies of the
-#             tree's three packs), cache/ (a copy of cache.osrs242), the
+#   lane/     the live dir: scripts/, servpack/ (copies of the
+#             tree's two packs), cache/ (a copy of cache.osrs242), the
 #             scriptrun's logs
 #
 # 1. torirsmaped serves the mirror with --live-dir lane/, its launch settings
@@ -76,7 +76,6 @@ mkdir -p "$dir/lane"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
 cp -R "$content_src/server/pack" "$dir/lane/servpack"
 cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
-cp -R "$content_src/server/scripts/build_summoning_curses" "$dir/lane/scripts_lanes"
 cp -R "$repo/cache.osrs242/" "$dir/lane/cache"
 say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
 

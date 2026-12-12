@@ -4,7 +4,7 @@
  * class of input the build reads -- a record source, a name table, a `.spawn`
  * file, a script blob, the pack revconfig outside the tree -- is changed,
  * removed and added in turn, and each difference must be named; a touch that
- * keeps the bytes, and a file of a lane the build did not compose, must not be.
+ * keeps the bytes must not be.
  *
  *   make -C src PLATFORM_OBJ_BASE=<objdir> test-pack-inputs
  */
@@ -160,14 +160,12 @@ static void
 build(void)
 {
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(g_content);
-    const char* lanes[1] = { "lane_a" };
     char path[1024];
 
     free(g_text);
     /* The tree the content root sits in: the layout and the script outputs
      * beside the tree are spelled through it (`../layout/...`). */
     TorirsPackInputs_SetRoot(inputs, g_root);
-    TorirsPackInputs_SetLanes(inputs, lanes, 1);
     TorirsPackInputs_SetSpawns(inputs, "server/scripts");
     snprintf(path, sizeof(path), "%s/out/scripts/blobs", g_root);
     TorirsPackInputs_SetBlobs(inputs, path);
@@ -220,10 +218,6 @@ main(void)
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3218 0\n");
     put("tree/server/scripts/area/hans.rs2", "[opnpc1,hans]\n");
     put("tree/server/scripts/area/hans.constant", "^x = 1\n");
-    put("tree/ported/lane_a/configs/a.npc", "[a]\n");
-    put("tree/ported/lane_a/configs/a.spawn", "==== NPC ====\na 3222 3219 0\n");
-    put("tree/ported/lane_b/configs/b.npc", "[b]\n");
-    put("tree/ported/lane_b/pack/npc.names", "27500=b\n");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 243\n");
     /* A game server's rules beside a pack revconfig in pack/<rev>/: read by
      * the server, built into no cache. */
@@ -234,8 +228,8 @@ main(void)
 
     build();
     printf("manifest: %zu bytes\n%s", g_length, g_text);
-    CHECK(strncmp(g_text, "torirs-server-cache-inputs 2\nlanes lane_a\nspawns server/scripts\n", 64) == 0,
-          "the header, lanes and spawns lines");
+    CHECK(strncmp(g_text, "torirs-server-cache-inputs 3\nspawns server/scripts\n", 51) == 0,
+          "the header and spawns lines");
     {
         /* `input <size> <hash> <path>`: no mtime, so the bytes are the
          * content's and not the build's. */
@@ -251,9 +245,6 @@ main(void)
     CHECK(strstr(g_text, "\nroot ..\n") != NULL, "the root line");
     CHECK(strstr(g_text, " configs/npc/hans.npc\n") != NULL, "a record source, relative");
     CHECK(strstr(g_text, " server/scripts/area/m50_50.spawn\n") != NULL, "a .spawn file");
-    CHECK(strstr(g_text, " ported/lane_a/configs/a.npc\n") != NULL, "the lane's records");
-    CHECK(strstr(g_text, " ported/lane_b/pack/npc.names\n") != NULL, "every lane's ledger");
-    CHECK(strstr(g_text, "ported/lane_b/configs") == NULL, "not another lane's records");
     CHECK(strstr(g_text, "hans.rs2") == NULL, "not a script source (sscompile's manifest)");
     CHECK(strstr(g_text, " ../layout/pack_revconfig.ini\n") != NULL,
           "the revconfig outside the content root, through the root");
@@ -286,50 +277,13 @@ main(void)
         CHECK(rename(expect, path) == 0, "inputs.stat back");
     }
 
-    printf("a version 1 manifest (mtimes inline) still reads:\n");
-    {
-        /* v2 -> v1: `input <size> <mtime> <hash> <path>`, mtime 0 (no file's),
-         * so each is hashed and found unchanged. */
-        size_t cap = g_length * 2 + 64;
-        char* v1 = malloc(cap);
-        size_t at = 0;
-        char* copy = strdup(g_text);
-        char* saved = g_text;
-        size_t saved_length = g_length;
-
-        assert(v1);
-        assert(copy);
-        for( char* line = strtok(copy, "\n"); line; line = strtok(NULL, "\n") )
-        {
-            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) == 0 )
-                at += (size_t)snprintf(v1 + at, cap - at, "%s\n", TORIRS_PACK_INPUTS_HEADER_V1);
-            else if( strncmp(line, "input ", 6) == 0 )
-            {
-                char* space = strchr(line + 6, ' ');
-
-                *space = '\0';
-                at += (size_t)snprintf(v1 + at, cap - at, "input %s 0 %s\n", line + 6, space + 1);
-            }
-            else
-                at += (size_t)snprintf(v1 + at, cap - at, "%s\n", line);
-        }
-        g_text = v1;
-        g_length = at;
-        CHECK(check(&seen) == 0, "a v1 manifest of a fresh tree is fresh");
-        g_text = saved;
-        g_length = saved_length;
-        free(v1);
-        free(copy);
-    }
-
     printf("the server revconfig edited:\n");
     put("tree/pack/osrs243/server_revconfig_osrs243.ini", "[login]\ncheck_crcs = 1\n");
     CHECK(check(&seen) == 0, "turning the login check on does not make the cache stale");
 
-    printf("touched (same bytes), and a lane the build did not compose grows:\n");
+    printf("touched (same bytes):\n");
     touch("tree/configs/npc/hans.npc");
-    put("tree/ported/lane_b/configs/b2.npc", "[b2]\n");
-    CHECK(check(&seen) == 0, "a touch and another lane's file are not differences");
+    CHECK(check(&seen) == 0, "a touch is not a difference");
     CHECK(g_stat.present && g_stat.hashed == 1,
           "the touched file is the one inputs.stat no longer vouches for: %d hashed",
           g_stat.hashed);
@@ -354,7 +308,7 @@ main(void)
     CHECK(check(&seen) == 0, "a rebuilt manifest is fresh");
     put("tree/configs/npc/goblin.npc", "[goblin]\n");
     put("tree/server/scripts/area2/m51_50.spawn", "==== NPC ====\n");
-    put("tree/ported/lane_a/configs/a2.obj", "[a2]\n");
+    put("tree/configs/npc/goblin2.obj", "[goblin2]\n");
     put("out/scripts/blobs/2", "body2");
     drop("tree/server/scripts/area/m50_50.spawn");
     drop("out/scripts/scripts.info");
@@ -362,7 +316,7 @@ main(void)
     CHECK(check(&seen) == 7, "four new and three removed, %d seen", seen.count);
     CHECK(seen_has(&seen, "new configs/npc/goblin.npc"), "a new record source");
     CHECK(seen_has(&seen, "new server/scripts/area2/m51_50.spawn"), "a new .spawn file");
-    CHECK(seen_has(&seen, "new ported/lane_a/configs/a2.obj"), "a new file of a composed lane");
+    CHECK(seen_has(&seen, "new configs/npc/goblin2.obj"), "a second new record source");
     CHECK(seen_has(&seen, "new ../out/scripts/blobs/2"), "a new blob");
     CHECK(seen_has(&seen, "removed server/scripts/area/m50_50.spawn"), "a removed .spawn file");
     CHECK(seen_has(&seen, "removed configs/all.npc.compack"), "a removed name table");
@@ -388,9 +342,8 @@ main(void)
             "# Written by sscompile.\n"
             "config 833ef39852a77d89\n"
             "generation 9\n"
-            "lanes -\n"
             "output script.dat 29012093 d525e84420913528\n"
-            "root strong server/scripts\n"
+            "root server/scripts\n"
             "exclude server/scripts/seasonal/x\n"
             "script 0 795ea0b4d2f86bbd 3 0 [ai_queue1,al_kharid_warrior]\n"
             "retired 7 [proc,gone]\n"
@@ -404,9 +357,8 @@ main(void)
         printf("%s", stored ? stored : "(null)\n");
         CHECK(stored && strcmp(stored,
                                TORIRS_SCRIPT_PACK_STORED_HEADER "\n"
-                               "lanes -\n"
                                "output script.dat 29012093 d525e84420913528\n"
-                               "root strong server/scripts\n"
+                               "root server/scripts\n"
                                "exclude server/scripts/seasonal/x\n"
                                "input 426 f21f746028ee3d3d pack/osrs243/stat.pack\n"
                                "unit 805 73ac065f3b4a0d25 server/scripts/a/b.rs2\n") == 0,
@@ -428,7 +380,7 @@ main(void)
                                  why, sizeof(why)) == -1 &&
               why[0],
           "a foreign header is refused: %s", why);
-    CHECK(TorirsPackInputs_Check("torirs-server-cache-inputs 1\ninput x\n", 37, g_content, &g_stat,
+    CHECK(TorirsPackInputs_Check("torirs-server-cache-inputs 3\ninput x\n", 37, g_content, &g_stat,
                                  seen_report, &seen, why, sizeof(why)) == -1,
           "a broken input line is refused: %s", why);
 

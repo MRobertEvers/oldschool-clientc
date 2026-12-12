@@ -58,7 +58,7 @@ struct Import_Footprints { struct Import_Footprint* v; int n, cap; };
 struct Import_Manifest
 {
     char from_rev[64], from_cache[1024], to_rev[64], to_tree[1024];
-    char lane[256], ledger[512], prefix[96], config_stem[96];
+    char dest[256], ledger[512], prefix[96], config_stem[96];
     int npc_base, obj_base, loc_base, spotanim_base;
     int model_base, seq_base, animset_base, framemap_base, synth_base;
     int sample_base, sample_identity_min, sample_setup_dest;
@@ -82,7 +82,7 @@ struct Import_Manifest
      * manifest: silence selects the textured path rather than opting out of
      * it. Porting HD procedural materials that way makes models that are worse
      * than untextured (see docs/summoning_port/TEXTURE_REVIEW.md — the whole
-     * Summoning lane went invisible, then came back looking like rock), so a
+     * Summoning port went invisible, then came back looking like rock), so a
      * cross-era manifest should state the mode it wants rather than inherit
      * this one.
      */
@@ -301,7 +301,7 @@ static int parse_footprint(const char* key, const char* value, struct Import_Foo
     return 1;
 }
 
-/* A reviewed lane-wide map keeps every bounded cohort on the same material
+/* A reviewed port-wide map keeps every bounded cohort on the same material
  * policy without copying 680 hand-approved rows into each manifest. */
 static int load_texture_map_file(const char* manifest_path, struct Import_Manifest* m)
 {
@@ -345,7 +345,6 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
 {
     memset(m, 0, sizeof(*m));
     tool_id_map_init(&m->texture_map);
-    snprintf(m->lane, sizeof(m->lane), "ported/scape2009_summoning");
     snprintf(m->prefix, sizeof(m->prefix), "summoning");
     m->npc_base = 20000;
     m->obj_base = 40000;
@@ -382,7 +381,7 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
             else if( strcmp(key, "from_cache") == 0 ) join_manifest_path(m->from_cache, sizeof(m->from_cache), path, value);
             else if( strcmp(key, "to_rev") == 0 ) snprintf(m->to_rev, sizeof(m->to_rev), "%s", value);
             else if( strcmp(key, "to_tree") == 0 ) join_manifest_path(m->to_tree, sizeof(m->to_tree), path, value);
-            else if( strcmp(key, "lane") == 0 ) snprintf(m->lane, sizeof(m->lane), "%s", value);
+            else if( strcmp(key, "dest") == 0 ) snprintf(m->dest, sizeof(m->dest), "%s", value);
             else if( strcmp(key, "ledger") == 0 ) snprintf(m->ledger, sizeof(m->ledger), "%s", value);
             else if( strcmp(key, "prefix") == 0 ) snprintf(m->prefix, sizeof(m->prefix), "%s", value);
             else if( strcmp(key, "config_stem") == 0 ) snprintf(m->config_stem, sizeof(m->config_stem), "%s", value);
@@ -445,7 +444,7 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
             }
             else if( strcmp(key, "from_rev") != 0 && strcmp(key, "from_cache") != 0 &&
                      strcmp(key, "to_rev") != 0 && strcmp(key, "to_tree") != 0 &&
-                     strcmp(key, "lane") != 0 && strcmp(key, "ledger") != 0 &&
+                     strcmp(key, "dest") != 0 && strcmp(key, "ledger") != 0 &&
                      strcmp(key, "prefix") != 0 && strcmp(key, "config_stem") != 0 &&
                      strcmp(key, "material_mode") != 0 )
             {
@@ -532,12 +531,12 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
     if( !m->config_stem[0] )
         snprintf(m->config_stem, sizeof(m->config_stem), "%s", m->prefix);
     if( !m->from_rev[0] || !m->from_cache[0] || !m->to_rev[0] || !m->to_tree[0] ||
-        !m->prefix[0] || strchr(m->prefix, '/') || strchr(m->config_stem, '/') ||
+        !m->dest[0] || !m->prefix[0] || strchr(m->prefix, '/') || strchr(m->config_stem, '/') ||
         (m->npcs.n == 0 && m->objs.n == 0 && m->models.n == 0 && m->seqs.n == 0 &&
          m->spotanims.n == 0 && m->locs.n == 0 && m->synths.n == 0 &&
          m->songs.n == 0 && m->patches.n == 0 && m->samples.n == 0) )
     {
-        fprintf(stderr, "cachepack import: manifest needs from_rev/from_cache/to_rev/to_tree and exports\n");
+        fprintf(stderr, "cachepack import: manifest needs from_rev/from_cache/to_rev/to_tree/dest and exports\n");
         return 0;
     }
     return 1;
@@ -571,14 +570,14 @@ static int ints_contains(const struct Import_Ints* ids, int id)
 
 /*
  * A manifest ledger only records prior imports made through this manifest. A
- * port lane can already own ids allocated by its roster or another manifest,
- * however, and those ids are just as unavailable. Reserve the whole lane's
- * allocation file before assigning the next import id. This keeps a new
+ * destination can already own ids allocated by its roster or another manifest,
+ * however, and those ids are just as unavailable. Reserve the whole
+ * destination's name table before assigning the next import id. This keeps a new
  * special-move object from overwriting an existing familiar pouch at the
  * default object base, while retaining ledger mappings as the authority for
  * source-id stability.
  */
-static int reserve_lane_allocations(
+static int reserve_dest_allocations(
     struct Import_Ints* reserved,
     const struct Import_Manifest* m,
     const char* kind)
@@ -588,8 +587,8 @@ static int reserve_lane_allocations(
     FILE* alloc;
     int ok = 1;
 
-    if( !m->lane[0] ) return 1;
-    snprintf(path, sizeof(path), "%s/%s/pack/%s.names", m->to_tree, m->lane, kind);
+    if( !m->dest[0] ) return 1;
+    snprintf(path, sizeof(path), "%s/%s/pack/%s.names", m->to_tree, m->dest, kind);
     alloc = fopen(path, "rb");
     if( !alloc )
     {
@@ -731,10 +730,10 @@ static int map_allocate(
         }
     }
 
-    /* The destination lane may pre-date this manifest or share its base with
+    /* The destination may pre-date this manifest or share its base with
      * another asset cohort. Those allocations are not present in the ledger,
      * but are still occupied runtime ids. */
-    if( ok ) ok = reserve_lane_allocations(&reserved, m, kind);
+    if( ok ) ok = reserve_dest_allocations(&reserved, m, kind);
 
     for( int i = 0; ok && i < ids->n; i++ )
     {
@@ -872,20 +871,20 @@ static int emit_config(struct CP_Ctx* ctx, enum CP_TypeId type, int id,
     return ok;
 }
 
-static int save_alloc(struct CP_Ctx* ctx, enum CP_TypeId type, const char* tree, const char* lane)
+static int save_alloc(struct CP_Ctx* ctx, enum CP_TypeId type, const char* tree, const char* dest)
 {
-    /* `id=name` lines: an imported record is the lane's cache's, so pinned
+    /* `id=name` lines: an imported record is the destination cache's, so pinned
      * (rscache_nameids.h). */
-    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.names", tree, lane, cp_type(type)->name);
-    char dir[1400]; snprintf(dir, sizeof(dir), "%s/%s/pack", tree, lane); mkdir_p(dir);
+    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.names", tree, dest, cp_type(type)->name);
+    char dir[1400]; snprintf(dir, sizeof(dir), "%s/%s/pack", tree, dest); mkdir_p(dir);
     return lc_pack_save(&ctx->names.alloc[type], path);
 }
 
 static int save_asset_pack(const struct LC_Pack* pack, const char* tree,
-                           const char* lane, const char* packname)
+                           const char* dest, const char* packname)
 {
     char dir[1400], path[1500];
-    snprintf(dir, sizeof(dir), "%s/%s/pack", tree, lane); mkdir_p(dir);
+    snprintf(dir, sizeof(dir), "%s/%s/pack", tree, dest); mkdir_p(dir);
     snprintf(path, sizeof(path), "%s/%s.pack", dir, packname);
     return lc_pack_save(pack, path);
 }
@@ -895,7 +894,7 @@ static int save_client_membership(const struct Import_Manifest* m, const char* n
                                   const struct Import_Ints* ids, const char* closure_kind)
 {
     /* No membership file (docs/PACK_REVCONFIG.md, phase 6): an imported
-     * record is pinned in the lane's pack/<ns>.names (save_alloc), and a
+     * record is pinned in the destination's pack/<ns>.names (save_alloc), and a
      * pinned name is the client's. */
     (void)m;
     (void)ns;
@@ -1495,7 +1494,7 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
     }
     else if( m->legacy_scape2009 )
     {
-        /* Historical compatibility: the checked-in Summoning lane was authored
+        /* Historical compatibility: the checked-in Summoning port was authored
          * before texture dependency import existed and its tests require the
          * same untextured V2/V3 output. New manifests never take this branch. */
         free(model->face_textures); model->face_textures = NULL;
@@ -1546,7 +1545,7 @@ static int write_model_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
 
     const char* ext = m->legacy_scape2009 ? "model" : cp_asset_extension(CP_ASSET_MODEL, out, (int)n);
     char path[1500];
-    snprintf(path, sizeof(path), "%s/models/%s/%s_model_%d.%s", m->to_tree, m->lane,
+    snprintf(path, sizeof(path), "%s/models/%s/%s_model_%d.%s", m->to_tree, m->dest,
              m->prefix, source_id, ext);
     /* Dry-runs must traverse the exact model/transcode path so an incomplete
      * texture_map is caught before an import mutates the content tree. */
@@ -1570,7 +1569,7 @@ static int write_framemap_asset(const struct Import_Manifest* m, struct Tool_Dat
     uint32_t n = out ? RSCache_Dat2FramemapEncodeProfile(to, fm, out, bound) : 0;
     char path[1500];
     snprintf(path, sizeof(path), "%s/framemaps/%s/%s_framemap_%d.base", m->to_tree,
-             m->lane, m->prefix, source_id);
+             m->dest, m->prefix, source_id);
     int ok = n && write_bytes(path, out, n);
     if( !ok ) fprintf(stderr, "cachepack import: framemap %d transcode failed\n", source_id);
     free(out); RSCache_Dat2FramemapFree(fm);
@@ -1634,7 +1633,7 @@ static int write_frame_archive(const struct Import_Manifest* m, struct Tool_Dat2
     uint32_t n = out ? RSCache_FileListEncode(files, out, bound) : 0;
     char path[1500];
     snprintf(path, sizeof(path), "%s/animsets/%s/%s_animset_%d.anim", m->to_tree,
-             m->lane, m->prefix, source_id);
+             m->dest, m->prefix, source_id);
     ok = ok && n && write_bytes(path, out, n);
     if( ok )
     {
@@ -1648,7 +1647,7 @@ static int write_frame_archive(const struct Import_Manifest* m, struct Tool_Dat2
         }
         char stem[1500];
         snprintf(stem, sizeof(stem), "%s/animsets/%s/%s_animset_%d", m->to_tree,
-                 m->lane, m->prefix, source_id);
+                 m->dest, m->prefix, source_id);
         ok = cp_member_pack_save(&members, stem, "memberpack");
         lc_pack_free(&members);
     }
@@ -1677,7 +1676,7 @@ static int write_synth_asset(const struct Import_Manifest* m, struct Tool_Dat2Ca
     }
     char path[1500];
     snprintf(path, sizeof(path), "%s/synth/%s/%s_synth_%d.synth", m->to_tree,
-             m->lane, m->prefix, source_id);
+             m->dest, m->prefix, source_id);
     int ok = write_bytes(path, ar->data, (size_t)ar->data_size);
     RSCache_Dat2DiskArchiveFree(ar);
     return ok;
@@ -1764,7 +1763,7 @@ static int write_raw_audio_asset(const struct Import_Manifest* m,
     }
     char path[1500];
     snprintf(path, sizeof(path), "%s/%s/%s/%s_%s_%d.%s", m->to_tree, directory,
-             m->lane, m->prefix, stem, source_id, extension);
+             m->dest, m->prefix, stem, source_id, extension);
     int ok = write_bytes(path, raw.data, (size_t)raw.size);
     tool_bytes_free(&raw);
     return ok;
@@ -1790,7 +1789,7 @@ static int write_sample_setup_asset(const struct Import_Manifest* m,
     RSCache_VorbisSetupFree(setup);
     char path[1500];
     snprintf(path, sizeof(path), "%s/samples/%s/%s_sample_setup_727.sample",
-             m->to_tree, m->lane, m->prefix);
+             m->to_tree, m->dest, m->prefix);
     int ok = write_bytes(path, raw.data, (size_t)raw.size);
     tool_bytes_free(&raw);
     return ok;
@@ -2122,7 +2121,7 @@ static int import_run(struct Import_Manifest* m, int apply)
     snprintf(patch_pack.type, sizeof(patch_pack.type), "15_musicpatches");
     for( int i = 0; ok && i < models.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_model_%d", m->lane, m->prefix, models.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s/%s_model_%d", m->dest, m->prefix, models.v[i]);
         ok = lc_pack_set(&model_pack, map_id(&model_map, models.v[i]), name);
     }
     for( int i = 0; ok && i < seqs.n; i++ )
@@ -2132,41 +2131,41 @@ static int import_run(struct Import_Manifest* m, int apply)
     }
     for( int i = 0; ok && i < frames.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_animset_%d", m->lane, m->prefix, frames.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s/%s_animset_%d", m->dest, m->prefix, frames.v[i]);
         ok = lc_pack_set(&frame_pack, map_id(&frame_map, frames.v[i]), name);
     }
     for( int i = 0; ok && i < framemaps.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_framemap_%d", m->lane, m->prefix, framemaps.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s/%s_framemap_%d", m->dest, m->prefix, framemaps.v[i]);
         ok = lc_pack_set(&fm_pack, map_id(&fm_map, framemaps.v[i]), name);
     }
     for( int i = 0; ok && i < synths.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_synth_%d", m->lane, m->prefix, synths.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s/%s_synth_%d", m->dest, m->prefix, synths.v[i]);
         ok = lc_pack_set(&synth_pack, map_id(&synth_map, synths.v[i]), name);
     }
     if( ok && (samples.n || songs.n) )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_sample_setup_727", m->lane, m->prefix);
+        snprintf(name, sizeof(name), "%s/%s_sample_setup_727", m->dest, m->prefix);
         ok = lc_pack_set(&sample_pack, m->sample_setup_dest, name);
     }
     for( int i = 0; ok && i < samples.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_sample_%d", m->lane, m->prefix, samples.v[i]);
+        snprintf(name, sizeof(name), "%s/%s_sample_%d", m->dest, m->prefix, samples.v[i]);
         ok = lc_pack_set(&sample_pack, map_id(&sample_map, samples.v[i]), name);
     }
     for( int i = 0; ok && i < songs.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_song_%d", m->lane, m->prefix, songs.v[i]);
+        snprintf(name, sizeof(name), "%s/%s_song_%d", m->dest, m->prefix, songs.v[i]);
         ok = lc_pack_set(&song_pack, songs.v[i], name);
     }
     for( int i = 0; ok && i < patches.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_patch_%d", m->lane, m->prefix, patches.v[i]);
+        snprintf(name, sizeof(name), "%s/%s_patch_%d", m->dest, m->prefix, patches.v[i]);
         ok = lc_pack_set(&patch_pack, patches.v[i], name);
     }
 #define REGISTER_EXPORTS(field, cpkind, map) \
@@ -2217,7 +2216,7 @@ static int import_run(struct Import_Manifest* m, int apply)
                                        patches.v[i], "patches", "patch", "patch");
 
         char configdir[1500], path[1550];
-        snprintf(configdir, sizeof(configdir), "%s/%s/configs", m->to_tree, m->lane);
+        snprintf(configdir, sizeof(configdir), "%s/%s/configs", m->to_tree, m->dest);
         mkdir_p(configdir);
 
         snprintf(path, sizeof(path), "%s/%s.seq", configdir, m->config_stem);
@@ -2472,18 +2471,18 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( locout ) fclose(locout); else if( m->locs.n ) ok = 0;
 
-#define SAVE_ALLOC_IF(field, kind) if( ok && m->field.n ) ok = save_alloc(&emit, kind, m->to_tree, m->lane)
+#define SAVE_ALLOC_IF(field, kind) if( ok && m->field.n ) ok = save_alloc(&emit, kind, m->to_tree, m->dest)
         SAVE_ALLOC_IF(npcs, CP_TYPE_NPC); SAVE_ALLOC_IF(objs, CP_TYPE_OBJ);
         SAVE_ALLOC_IF(locs, CP_TYPE_LOC); SAVE_ALLOC_IF(spotanims, CP_TYPE_SPOTANIM);
 #undef SAVE_ALLOC_IF
-        if( ok && seqs.n ) ok = save_alloc(&emit, CP_TYPE_SEQ, m->to_tree, m->lane);
-        if( ok && models.n ) ok = save_asset_pack(&model_pack, m->to_tree, m->lane, "7_models");
-        if( ok && frames.n ) ok = save_asset_pack(&frame_pack, m->to_tree, m->lane, "0_animations");
-        if( ok && framemaps.n ) ok = save_asset_pack(&fm_pack, m->to_tree, m->lane, "1_skeletons");
-        if( ok && synths.n ) ok = save_asset_pack(&synth_pack, m->to_tree, m->lane, "4_soundeffects");
-        if( ok && songs.n ) ok = save_asset_pack(&song_pack, m->to_tree, m->lane, "6_musictracks");
-        if( ok && samples.n ) ok = save_asset_pack(&sample_pack, m->to_tree, m->lane, "14_musicsamples");
-        if( ok && patches.n ) ok = save_asset_pack(&patch_pack, m->to_tree, m->lane, "15_musicpatches");
+        if( ok && seqs.n ) ok = save_alloc(&emit, CP_TYPE_SEQ, m->to_tree, m->dest);
+        if( ok && models.n ) ok = save_asset_pack(&model_pack, m->to_tree, m->dest, "7_models");
+        if( ok && frames.n ) ok = save_asset_pack(&frame_pack, m->to_tree, m->dest, "0_animations");
+        if( ok && framemaps.n ) ok = save_asset_pack(&fm_pack, m->to_tree, m->dest, "1_skeletons");
+        if( ok && synths.n ) ok = save_asset_pack(&synth_pack, m->to_tree, m->dest, "4_soundeffects");
+        if( ok && songs.n ) ok = save_asset_pack(&song_pack, m->to_tree, m->dest, "6_musictracks");
+        if( ok && samples.n ) ok = save_asset_pack(&sample_pack, m->to_tree, m->dest, "14_musicsamples");
+        if( ok && patches.n ) ok = save_asset_pack(&patch_pack, m->to_tree, m->dest, "15_musicpatches");
         if( ok && m->npcs.n ) ok = save_client_membership(m, "npc", &m->npcs, NULL, NULL);
         if( ok && m->objs.n ) ok = save_client_membership(m, "obj", &m->objs, NULL, NULL);
         if( ok && m->locs.n ) ok = save_client_membership(m, "loc", &m->locs, NULL, NULL);

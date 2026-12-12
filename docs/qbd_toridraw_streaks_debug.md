@@ -240,7 +240,7 @@ cp -f src/torirs src/torirs_ubsan
 env TORIDRAW_DEBUG_NDJSON=1 TORIDRAW_DEBUG_RUN=fixN \
   TORIRS_TRANSPORT=embed TORIRSSERVER_REV=osrs239 \
   UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
-  ./src/torirs_ubsan --manifest manifests/manifest_osrs239_rs2012.ini \
+  ./src/torirs_ubsan --manifest <a torirs_extras manifest> \
   --user qbdrepro --pass test --soft3d \
   2>/tmp/toridraw_ubsan.log
 ```
@@ -321,16 +321,16 @@ Re-pack afterwards; models are assets:
 
 ```sh
 make -C src rs2012-strip-priorities && src/build/rs2012_strip_priorities --apply
-make -C src torirsserver-cache-rs2012
+make -C src torirsserver-servcache-torirs_extras
 ```
 
 ## The grey QBD is not a missing texture
 
 Do not "fix" this by referencing the HD-only materials. It was tried.
 
-The lane bakes 256 materials, but `valid=0` for **204** of them, and
+The QBD import bakes 256 materials, but `valid=0` for **204** of them, and
 `rs2012_material_bake` erases the texture on every face naming one — 274,715
-lane faces — falling back to the face's flat HSL colour. That looks like the
+faces — falling back to the face's flat HSL colour. That looks like the
 cause of the untextured grey, and it is not: referencing those 204 instead
 renders the arena as **blown-out white shards**, because they are HD-only
 programs whose baked 128×128 approximation is not a diffuse map. The source
@@ -449,7 +449,7 @@ in the live client, which is how a traversal fault is told from a geometry one.
 | `3rd/toridraw/triangles/toridraw_triangle_clip.u.c` | Slope reciprocal fallback |
 | `src/engine/world_builder/world_sharelight.u.c` | Adjacency buffer fix |
 | `src/makefile` | `TORIDRAW_NO_SIMD` / `ENABLE_UBSAN` |
-| `manifests/manifest_osrs239_rs2012.ini` | QBD repro manifest |
+| `<a torirs_extras manifest>` | QBD repro manifest |
 | `saves/qbdrepro.ini` | Repro save |
 
 ---
@@ -515,7 +515,7 @@ fails the matching CHECKs.
 ### Reproducing it
 
 `tools/qbd_anim_compound_harness.sh` mirrors
-`./run-live.sh manifests/manifest_osrs239_torirs.ini --soft3d` and drives the encounter
+`./run-live.sh manifests/manifest_torirs_extras.ini --soft3d` and drives the encounter
 to the artefact restore. Two things it gets wrong if you rebuild it from
 scratch:
 

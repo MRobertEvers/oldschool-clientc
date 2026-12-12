@@ -1,21 +1,18 @@
 """Rebuilding what a world is derived from, driven by the manifest.
 
-A world is not just a manifest: it is a composed cache and a compiled server
+A world is not just a manifest: it is a cache and a compiled server
 script pack, both derived from the content tree, and both invisible when stale
 — an edited config that never reached the cache looks exactly like a config
 that was never written.
 
 `run-live.sh` already knows how to decide this, but it knows it as code: a
-table of which lane implies which bake target, which lineage is pristine-rooted
-and must refuse rather than rebuild. That table can only recognise worlds it
-has been taught. A manifest that declares its own derivations needs no such
-table, which is the same move `[content:lanes]` already made when it stopped
-the launcher from guessing lanes out of a directory name.
+case on the cache's name. That can only recognise worlds it has been taught.
+A manifest that declares its own derivations needs no such table.
 
     [derived:cache]
-    out=../cache.osrs239.summoning
-    check=tools/cache_overlay_stale.py --cache {out} --lane scape2009_summoning
-    target=torirsserver-cache-summoning
+    out=../cache.osrs243.baked
+    check=tools/content_cache_stale.py --cache {out}
+    target=torirsserver-cache
     make_args=TORIRSSERVER_CACHE_DIR={out}
 
 `{out}` expands to the absolute path of `out=` (manifest-relative, like every
@@ -116,7 +113,7 @@ def prepare_derived(manifest, repo_root, force=False, verbose=False):
     """Check and rebuild every `[derived:*]` block the manifest declares.
 
     Returns (results, ok). Blocks run in file order, so a manifest can state a
-    base bake before the overlay stacked on it.
+    base before what is built on it.
     """
     results = []
     for name, fields in manifest.derived():

@@ -14,8 +14,8 @@ So the backport pipeline needs a judge where BOTH classes come through
   classic/: the low-poly classic look — natives sampled from the small end
             of the cache's size distribution
   import/:  the high-poly look — the largest natives (modern OSRS remaster
-            art) plus every RS2012 ported-lane model (the exact imports the
-            backporter is trying to make look classic)
+            art) plus every RS2012 import (models/torirs_extras/rs2012_*,
+            the exact imports the backporter is trying to make look classic)
 
 File size is the poly-count proxy (bytes scale with faces/verts); a guard
 band between the classes keeps labels clean. Tiles/flags are identical to
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_VIEWER = os.path.join(REPO, "src", "build_win64_opt", "rs2012_model_view.exe")
 DEFAULT_MODELS = os.path.join(REPO, "OSRS-Content", "osrs-content", "models")
-DEFAULT_LANE = os.path.join(DEFAULT_MODELS, "ported", "rs2012_qbd_td")
+DEFAULT_IMPORTS = os.path.join(DEFAULT_MODELS, "torirs_extras", "rs2012_*.ob3")
 DEFAULT_OUT = os.path.join(HERE, "data_engine")
 
 # Percentile bands of the size-sorted native model list. The gap between
@@ -83,8 +83,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--viewer", default=DEFAULT_VIEWER)
     ap.add_argument("--models-dir", default=DEFAULT_MODELS)
-    ap.add_argument("--lane", default=DEFAULT_LANE,
-                    help="ported-lane dir whose .ob3 models all join the "
+    ap.add_argument("--imports", default=DEFAULT_IMPORTS,
+                    help="glob of .ob3 models that all join the "
                          "import class (empty string to skip)")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--per-class", type=int, default=1400,
@@ -109,10 +109,10 @@ def main():
     imports = (rng.sample(import_band, args.per_class)
                if len(import_band) > args.per_class else import_band)
 
-    lane_models = []
-    if args.lane:
-        lane_models = sorted(glob.glob(os.path.join(args.lane, "*.ob3")))
-        imports = imports + lane_models
+    import_models = []
+    if args.imports:
+        import_models = sorted(glob.glob(args.imports))
+        imports = imports + import_models
 
     def size_range(paths):
         sizes = [os.path.getsize(p) for p in paths]
@@ -120,7 +120,7 @@ def main():
 
     print(f"{n} natives; classic: {len(classic)} sampled of "
           f"{len(classic_band)} in band ({size_range(classic)}); "
-          f"import: {len(imports)} ({len(lane_models)} lane models, "
+          f"import: {len(imports)} ({len(import_models)} RS2012 imports, "
           f"{size_range(imports)})")
 
     render_class(args.viewer, classic,

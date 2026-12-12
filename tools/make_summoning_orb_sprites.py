@@ -33,7 +33,7 @@ this orb the fifth one rather than a copy of the fourth:
            bigger box, so the icon can be placed at the disc's own x/y like the
            other four instead of at an offset of its own.
 
-The output is `sprites/ported/scape2009_summoning/<name>/` — a BMP plus the
+The output is `sprites/torirs_extras/<name>/` — a BMP plus the
 `pack.meta` sidecar cachepack reads back, with the palette rewritten to match
 the pixels, because sprite_read resolves each pixel through the RECORDED
 palette and a colour that is not in it lands on the nearest one that is.
@@ -51,7 +51,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SPRITES = REPO_ROOT / "OSRS-Content" / "osrs-content" / "sprites"
-LANE = SPRITES / "ported" / "scape2009_summoning"
+LANE = SPRITES / "torirs_extras"
 
 # Cyan (192 deg) to teal-green (168 deg). Small enough that the orb still reads
 # as a member of the set beside the blue special-attack one, far enough that
@@ -249,7 +249,7 @@ def main() -> int:
         "Sprite 1059 (orb_filler,0) — the unlit gauge every orb covers its disc with.",
     )
     make_reboxed_icon(
-        "ported/scape2009_summoning/summoning_orb_icon",
+        "torirs_extras/summoning_orb_icon",
         "summoning_orb_icon",
         26,
         "The rev-530 orb wolf head, reboxed 20x20 -> 26x26 to match orb_icon,0..3.\n"

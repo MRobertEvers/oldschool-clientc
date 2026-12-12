@@ -48,8 +48,6 @@ struct TorirsPackInputs
      * way up to it from the content root (`../..`). Empty: none. */
     char root_canon[PATH_CAP];
     char root_up[PATH_CAP];
-    int lane_count;
-    char lanes[TORIRS_PACK_INPUTS_LANES_MAX][128];
     char spawns[PATH_CAP];
     char blobs[PATH_CAP];
     /* TorirsPackInputs_SetWalk: the directories walked in place of the
@@ -71,7 +69,8 @@ path_is_absolute(const char* path)
 
 /* `path` made absolute (against the working directory) and lexically
  * normalised: `/` separators, no `.`, no `..`, no doubled or trailing `/`.
- * Links are not followed: a lane mirror of symlinks keeps its own paths. */
+ * Links are not followed: an editor save lane's mirror of symlinks keeps its
+ * own paths. */
 static void
 path_canon(
     const char* path,
@@ -355,27 +354,6 @@ TorirsPackInputs_Free(struct TorirsPackInputs* inputs)
 }
 
 void
-TorirsPackInputs_SetLanes(
-    struct TorirsPackInputs* inputs,
-    const char* const* lanes,
-    int lane_count)
-{
-    assert(inputs);
-    assert(lane_count >= 0);
-    assert(lane_count <= TORIRS_PACK_INPUTS_LANES_MAX);
-    if( lane_count > 0 )
-        assert(lanes);
-    inputs->lane_count = lane_count;
-    for( int l = 0; l < lane_count; l++ )
-    {
-        assert(lanes[l]);
-        assert(lanes[l][0]);
-        assert(strlen(lanes[l]) < sizeof(inputs->lanes[l]));
-        snprintf(inputs->lanes[l], sizeof(inputs->lanes[l]), "%s", lanes[l]);
-    }
-}
-
-void
 TorirsPackInputs_SetSpawns(
     struct TorirsPackInputs* inputs,
     const char* spawns_dir)
@@ -530,8 +508,6 @@ walk_dir(
 static void
 walk_all(
     const char* content_dir,
-    const char* const* lanes,
-    int lane_count,
     const char* spawns,
     const char* blobs,
     const char* walk,
@@ -565,7 +541,7 @@ walk_all(
     else
     {
         char** listed = NULL;
-        int listed_count = RSCache_ServerPackInputs(content_dir, lanes, lane_count, &listed);
+        int listed_count = RSCache_ServerPackInputs(content_dir, &listed);
 
         for( int i = 0; i < listed_count; i++ )
         {
@@ -606,15 +582,12 @@ walk_all(
 int
 TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs)
 {
-    const char* lanes[TORIRS_PACK_INPUTS_LANES_MAX];
     struct WalkAdd walk;
 
     assert(inputs);
-    for( int l = 0; l < inputs->lane_count; l++ )
-        lanes[l] = inputs->lanes[l];
     walk.inputs = inputs;
     walk.added = 0;
-    walk_all(inputs->content, lanes, inputs->lane_count, inputs->spawns, inputs->blobs,
+    walk_all(inputs->content, inputs->spawns, inputs->blobs,
              inputs->walk, walk_add_file, &walk);
     return walk.added;
 }
@@ -632,7 +605,7 @@ TorirsPackInputs_Text(
     struct TorirsPackInputs* inputs,
     size_t* out_length)
 {
-    size_t capacity = 256 + sizeof(inputs->lanes) + sizeof(inputs->spawns) + sizeof(inputs->blobs) +
+    size_t capacity = 256 + sizeof(inputs->spawns) + sizeof(inputs->blobs) +
                       sizeof(inputs->walk);
     size_t at = 0;
     char* text;
@@ -678,11 +651,8 @@ TorirsPackInputs_Text(
     }
     text = malloc(capacity);
     assert(text);
-    at += (size_t)snprintf(text + at, capacity - at, "%s\nlanes", TORIRS_PACK_INPUTS_HEADER);
-    for( int l = 0; l < inputs->lane_count; l++ )
-        at += (size_t)snprintf(text + at, capacity - at, " %s", inputs->lanes[l]);
     at += (size_t)snprintf(text + at, capacity - at, "%s\nspawns %s\nblobs %s\n",
-                           inputs->lane_count ? "" : " -",
+                           TORIRS_PACK_INPUTS_HEADER,
                            inputs->spawns[0] ? inputs->spawns : "-",
                            inputs->blobs[0] ? inputs->blobs : "-");
     if( inputs->root_up[0] )
@@ -904,8 +874,7 @@ TorirsPackInputs_ScriptManifestStored(
             at += (size_t)snprintf(out + at, capacity - at, "%s %lld %016" PRIx64 " %.*s\n",
                                    is_unit ? "unit" : "input", fsize, hash, (int)path_length, path);
         }
-        else if( (length > 6 && strncmp(line, "lanes ", 6) == 0) ||
-                 (length > 5 && strncmp(line, "root ", 5) == 0) ||
+        else if( (length > 5 && strncmp(line, "root ", 5) == 0) ||
                  (length > 8 && strncmp(line, "exclude ", 8) == 0) ||
                  (length > 7 && strncmp(line, "output ", 7) == 0) )
         {
@@ -1133,13 +1102,10 @@ TorirsPackInputs_Check(
     char* why,
     size_t why_size)
 {
-    int version = 0;
     struct Check check;
     char* copy;
     char* line;
     char* next;
-    const char* lanes[TORIRS_PACK_INPUTS_LANES_MAX];
-    int lane_count = 0;
     const char* spawns = NULL;
     const char* blobs = NULL;
     const char* walk = NULL;
@@ -1170,28 +1136,9 @@ TorirsPackInputs_Check(
         line_number++;
         if( line_number == 1 )
         {
-            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) == 0 )
-                version = 2;
-            else if( strcmp(line, TORIRS_PACK_INPUTS_HEADER_V1) == 0 )
-                version = 1;
-            else
+            if( strcmp(line, TORIRS_PACK_INPUTS_HEADER) != 0 )
                 result = check_fail(why, why_size, "not `" TORIRS_PACK_INPUTS_HEADER "`",
                                     line_number);
-            continue;
-        }
-        if( strncmp(line, "lanes ", 6) == 0 )
-        {
-            for( char* word = strtok(line + 6, " "); word; word = strtok(NULL, " ") )
-            {
-                if( strcmp(word, "-") == 0 )
-                    continue;
-                if( lane_count == TORIRS_PACK_INPUTS_LANES_MAX )
-                {
-                    result = check_fail(why, why_size, "too many lanes", line_number);
-                    break;
-                }
-                lanes[lane_count++] = word;
-            }
             continue;
         }
         if( strncmp(line, "spawns ", 7) == 0 )
@@ -1230,13 +1177,10 @@ TorirsPackInputs_Check(
             int at = 0;
 
             memset(&entry, 0, sizeof(entry));
-            /* Version 2 has no mtime: inputs.stat's, when it vouches, is
-             * filled in below; -1 matches no file, so the bytes are read. */
+            /* No mtime: inputs.stat's, when it vouches, is filled in below;
+             * -1 matches no file, so the bytes are read. */
             entry.mtime = -1;
-            if( (version == 1 ? sscanf(line + 6, "%lld %lld %" SCNx64 " %n", &entry.size,
-                                       &entry.mtime, &entry.hash, &at) != 3
-                              : sscanf(line + 6, "%lld %" SCNx64 " %n", &entry.size, &entry.hash,
-                                       &at) != 2) ||
+            if( sscanf(line + 6, "%lld %" SCNx64 " %n", &entry.size, &entry.hash, &at) != 2 ||
                 at <= 0 || !line[6 + at] )
             {
                 result = check_fail(why, why_size, "an `input` line that does not read",
@@ -1244,8 +1188,7 @@ TorirsPackInputs_Check(
                 continue;
             }
             entry.path = line + 6 + at;
-            if( version == 2 )
-                TorirsPackInputsStat_Hint(hints, entry.path, entry.size, &entry.mtime);
+            TorirsPackInputsStat_Hint(hints, entry.path, entry.size, &entry.mtime);
             if( check.count == capacity )
             {
                 capacity = capacity ? capacity * 2 : 4096;
@@ -1256,7 +1199,7 @@ TorirsPackInputs_Check(
             continue;
         }
         if( line[0] )
-            result = check_fail(why, why_size, "a line that is not lanes, spawns, blobs, root or input",
+            result = check_fail(why, why_size, "a line that is not spawns, blobs, root, walk or input",
                                 line_number);
     }
     if( result == 0 && line_number == 0 )
@@ -1313,7 +1256,7 @@ TorirsPackInputs_Check(
         check.differences++;
         report(user, "edited", entry->path);
     }
-    walk_all(content_dir, lanes, lane_count, spawns, blobs, walk, check_new, &check);
+    walk_all(content_dir, spawns, blobs, walk, check_new, &check);
 
     free(check.slots);
     free(check.entries);

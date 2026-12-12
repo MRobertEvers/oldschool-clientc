@@ -1,7 +1,7 @@
 # Familiar "Interact" (npc op1) — source references and port
 
 Status: fixed 2026-08-12. Implementation lives in
-`OSRS-Content/osrs-content/server/scripts/ported_scape2009_summoning/scripts/summoning_interact.rs2`;
+`OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/scripts/summoning_interact.rs2`;
 acceptance is `make -C src test-summoning-interact`.
 
 ## The defect
@@ -78,7 +78,7 @@ graahk 7363/7364 and lava titan 8700.
 So in 2009scape, Interact on a familiar that is not one of those three finds no
 plugin, `open` returns `false`, and the click produces nothing visible.
 
-Clockwork cat — the one pet in this lane — carries `op1=Pick-up`, not Interact,
+Clockwork cat — the one pet in this port — carries `op1=Pick-up`, not Interact,
 and is handled by `summoning_pet_clockwork_cat.rs2`. That plugin therefore has
 no port here.
 
@@ -277,7 +277,7 @@ Two smaller notes:
   changed; the teleport branch needs the same relocation without the
   "You call your familiar." line. That relocation is
   `Familiar.update` (`Familiar.java:271-274`), which re-calls a familiar left
-  more than 12 tiles behind its owner — this lane's tick has no distance check,
+  more than 12 tiles behind its owner — this port's tick has no distance check,
   so the recall is issued at the teleport instead of waiting for one.
 * `App_SimulateNpcOp` / `TORIRS_SIM_OPNPC="frame,op,npc"` (`src/app.c`,
   `src/main.c`) — the npc counterpart of the existing `TORIRS_SIM_OPLOC` hook.
@@ -296,7 +296,7 @@ Two smaller notes:
   2009scape has no npc dismiss option either. They are left alone: removing them
   is a separate decision from fixing op1.
 * `interact-with` (`FamiliarNPCOptionPlugin.java:44-45`, → `KittenInteractDialogue`)
-  and `pick-up` are pet operations. 24 records in the client lane carry
+  and `pick-up` are pet operations. 24 records in the client records carry
   `op4=Interact-with`; none of them is a row of `~summoning_familiar_npc`.
 * Selecting a row inside the option box is not covered end-to-end. `~p_choice_open`
   builds its rows with `cc_create`, so there is no component id to address and the

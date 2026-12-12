@@ -56,11 +56,6 @@ CSRC_CANDIDATES = [
 CSRC = next((d for d in CSRC_CANDIDATES if os.path.isdir(d)),
             CSRC_CANDIDATES[0])
 
-# Lanes that are compiled off carry stanzas that legitimately never run. The
-# lane list is printed by sscompile; keeping the names here rather than parsing
-# its output means this tool still works when the compiler has not been run.
-DISABLED_LANE_DIRS = ("ported_rs558_ancient_curses", "ported_scape2009_summoning",
-                      "rs558_ancient_curses", "scape2009_summoning")
 
 # Known-dead stanzas, recorded rather than deleted. Each line says who should
 # decide. Removing a name from this list without either registering the stanza
@@ -102,12 +97,6 @@ def read_or_none(path):
 
 
 UNREADABLE = []
-
-
-def in_disabled_lane(path):
-    """True when path is inside a lane excluded from the stock script pack."""
-    return any(part in DISABLED_LANE_DIRS
-               for part in os.path.normpath(path).split(os.sep))
 
 
 def main():
@@ -155,16 +144,12 @@ def main():
         procs = set(re.findall(r"^\[debugproc,([a-z0-9_]+)\]", text, re.M))
         if not procs or (procs & driven):
             continue
-        if in_disabled_lane(path):
-            continue
         undriven.append((len(re.findall("FAIL", text)), path, sorted(procs)))
     undriven.sort(reverse=True)
 
     dead = []
     for name, path in sorted(defined.items()):
         if name in registered or name in called:
-            continue
-        if in_disabled_lane(path):
             continue
         dead.append((name, path))
 

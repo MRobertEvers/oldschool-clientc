@@ -554,7 +554,7 @@ The named areas and square collections (the AREAS document,
 `area-set` upserts by name (ABSOLUTE tiles, inclusive, up to 16
 rectangles; quote a name with a space); an existing area keeps its colour and
 note unless given, `rename` renames it in the same step. `collection-set`
-keys are the picker's (`m50_50`, `ported/<lane>/maps/m16_101`); keys replace
+keys are the picker's (`m50_50`, `maps/<world>/m16_101`); keys replace
 the list, none keeps it. Each verb is one undo step, unsaved until `save`.
 `areas` prints the records. `TORIRS_EDITOR_AREAS=dock,select=<area>,goto`
 (and `tall`, `tab=collections`, `collection=<name>`) docks the Areas panel, selects,
@@ -3073,7 +3073,7 @@ Not done here / open:
   `__EMSCRIPTEN__`) is compiled natively only; the map's element ICONS are
   scene sprites with no pixels sent, so the web map has no icons yet.
 - The squares panel's readout shows "not all drawn" but not `drop_text`; the
-  Area dropdown's "lane: name" entries, Find's `instance:` and the "New or
+  Area dropdown's "world: name" entries, Find's `instance:` and the "New or
   Instance can make one" action on a hatched cell are the navigation slice's.
 - The design's "white dashed" camera window and "yellow: open here" colours
   are not applied (the selection keeps yellow, open-here its cyan inset).
@@ -3092,8 +3092,9 @@ What landed:
 - **Find** (src/editor/panels/edpanel_picker_find.{h,c}, pure).
   `Editor_PickerFindParse` reads the text alone: `m50_50`, `50 50` / `50,50`,
   `3222 3218 [level]` (a tile: the square holding it, PINNED), a name,
-  `lane:<name>`, `instance:` / `instance:<name>`; it refuses `m50`, a square
-  past 255, a level past 3, `lane:` alone, four numbers, one number.
+  `world:<name>` (was `lane:<name>` until 2026-12-12), `instance:` /
+  `instance:<name>`; it refuses `m50`, a square past 255, a level past 3,
+  `world:` alone, four numbers, one number.
   `Editor_PickerFindResolve` answers it against an atlas and the AREAS
   document's collection names: a cell (an empty one is where New makes it;
   from a lane's page the lane's copy first), an Area page (title, internal or
@@ -3174,8 +3175,8 @@ What landed:
   layout gives the panel a height that would leave the atlas under 200 px,
   the rows past the heading (and the five actions past Open and Add, and
   Recent) fold away; content-sized they are open.
-- **The Area dropdown** lists the atlas's pages, then "lane: <name>" per lane
-  storage, then "Instance space" (rows built with the atlas; the dropdown
+- **The Area dropdown** lists the atlas's pages, then "world: <name>" per
+  world's map storage (`maps/<world>/`), then "Instance space" (rows built with the atlas; the dropdown
   borrows them). A lane row filters to the lane on the Full map page; a page
   row afterwards drops the lane's filter.
 - Entry points for a headless window and the tests:
@@ -3887,7 +3888,7 @@ What landed:
   "instance space 0..19 x 100..255 has N free" and marks the box in the
   picker (`Editor_Picker.mark_*`, outlined at every zoom in the created
   colour; `Editor_SquarePicker_Mark`, `Editor_SquarePicker_Sources`);
-  Stored in (maps/, every lane, New lane...); Name; Map area (add a .wma /
+  Stored in (maps/, every world's maps/<world>/, New world...); Name; Map area (add a .wma /
   none); Entry (teleport trigger / runtime map instance / none); Trigger loc;
   Lands at (empty: the first square's middle). Every change re-checks the
   form (`Editor_InstanceValidate`, chrome-free) and the check row says why
@@ -3895,8 +3896,8 @@ What landed:
   a trigger to 0_16_101_32_32; unsaved until Save"); Create is disabled until
   it is good. Refused, with the reason: no source, more than 16, a key named
   twice, no destination, a box past 255, a destination square taken in any
-  storage ("m0_100 is taken (ported/testlane/maps, unmapped)"), a lane with
-  no name, a name not [a-z0-9_], no loc, a bad or outside landing coord, the
+  storage ("m0_100 is taken (maps/testworld, unmapped)"), a name
+  that is empty, a name not [a-z0-9_], no loc, a bad or outside landing coord, the
   runtime entry without the capability or past 2x2; at Create, a .wma or a
   trigger file that already has text, a collection of that name, a server
   without DOC_CREATE_STROKE, an open stroke.
@@ -5762,7 +5763,7 @@ cause, and is in the commit named.
 - **A killed play client read "exited (status -1)"**: the spawner port lost
   the signal (the live code's contract is minus the signal). 76b66da0a.
 - **cfg-copy (Copy to new) crashed the editor server** in any tree with no
-  `ported/` lanes: the allocator sorted a NULL lane list with qsort, whose
+  world folders: the allocator sorted a NULL list with qsort, whose
   base is declared nonnull, and under LTO GCC dropped the NULL test in the
   inlined ToriMem_Free after it (a crash at -O3, fine at -O0; found with an
   ASan build of the daemon). The same shape in editor_vars.c. And **make
@@ -6327,7 +6328,8 @@ working set.
 - **Save places it.** Save all (Ctrl+S) saves everything else, then, when a
   scratch square holds work (`Editor_NewSquare_UnplacedScratch`), opens the
   Square map in Place (`Editor_SquarePicker_Place`): a bar over the well
-  with the instruction, Stored in (maps/, every lane, New lane...) and
+  with the instruction, Stored in (maps/, every world's maps/<world>/, New
+  world...) and
   Cancel. The hovered cell is checked as a destination with
   `Editor_NewSquareValidate` and outlined green, or in the accent with the
   reason in the bar; a click DOC_CREATEs a copy there, clears the scratch

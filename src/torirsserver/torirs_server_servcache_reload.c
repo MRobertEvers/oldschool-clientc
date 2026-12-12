@@ -9,8 +9,8 @@
  *      at most TORIRSSERVER_RELOAD_LOCK_WAIT_MS (default 5000) for each. A
  *      wait that runs out is a clean refusal: nothing was read.
  *   2. It is checked as a boot checks it: the stamp against the client cache,
- *      the lanes (and they must be the running world's: another composition
- *      is a restart), the freshness of its inputs (a warning; a refusal under
+ *      the names revision (it must be the running world's: another is a
+ *      restart), the freshness of its inputs (a warning; a refusal under
  *      TORIRSSERVER_STALE=refuse, or when the manifest does not read).
  *   3. It is diffed against the running cache (torirs_server_servcache.h,
  *      "The running cache"): every config kind's group, the registers, the
@@ -21,7 +21,7 @@
  *   4. Everything that changed is prepared before anything is applied: each
  *      changed loc/npc/obj kind passes ToriRSServer_ContentReloadCheck, the
  *      scripts load into a shadow table and pass ToriRSServer_ScriptsReload's
- *      checks, the mapspawns index decodes against the running lanes. Any
+ *      checks, the mapspawns index decodes. Any
  *      failure is FAILED with the running world untouched.
  *   5. Then, at this tick boundary: the JS5 store (when the client master
  *      changed; the one step that can still fail, so it goes first), the
@@ -349,18 +349,6 @@ client_diff_squares(
     return count;
 }
 
-/* The two lane lists are the same composition: records in order, scripts as
- * a set (as the boot's own check holds them). */
-static int
-lanes_same(
-    const struct TorirsPack_Lanes* a,
-    const struct TorirsPack_Lanes* b)
-{
-    return TorirsPack_LaneListSame(&a->records, &b->records) &&
-           a->has_scripts == b->has_scripts &&
-           (!a->has_scripts || TorirsPack_LaneListSameSet(&a->scripts, &b->scripts));
-}
-
 /* Everything a reload prepares before it applies anything. */
 struct ServCacheReloadPlan
 {
@@ -478,24 +466,13 @@ reload_prepare(
                dir);
         return 0;
     }
-    if( !ToriRSServer_ServCacheLanesCheck(cache, "RELOAD REFUSED") )
+    if( strcmp(running->names.rev, cache->names.rev) != 0 )
     {
-        refuse(result, "the server cache %s's lanes do not agree with themselves (see the "
-                       "server log)",
-               dir);
-        return 0;
-    }
-    if( !lanes_same(&running->lanes, &cache->lanes) )
-    {
-        char was[600];
-        char now[600];
-
-        TorirsPack_LaneListText(&running->lanes.records, was, sizeof(was));
-        TorirsPack_LaneListText(&cache->lanes.records, now, sizeof(now));
         refuse(result,
-               "the rebuilt cache was composed with lane(s) %s; the running world with %s. "
-               "Another composition is a restart, not a reload",
-               now, was);
+               "the rebuilt cache's records use the name tables of `%s`; the running world's "
+               "`%s`. Another revision's names are a restart, not a reload",
+               cache->names.rev[0] ? cache->names.rev : "(the tree's)",
+               running->names.rev[0] ? running->names.rev : "(the tree's)");
         return 0;
     }
     {
@@ -612,14 +589,9 @@ reload_prepare(
     if( !named_group_same(running, cache, TORIRS_MAPSPAWNS_GROUP) ||
         !named_group_same(running, cache, TORIRS_MAPSPAWNS_GROUP_SQUARES) )
     {
-        const char* lanes[TORIRSPACK_LANE_LIST_MAX] = { 0 };
         char spawn_why[1400];
 
-        for( int l = 0; l < running->lanes.records.count; l++ )
-            lanes[l] = running->lanes.records.names[l];
-        plan->spawns = ToriRSServer_ContentSpawnsStage(cache, ToriRSServer_BootContentDir(), lanes,
-                                                       running->lanes.records.count, spawn_why,
-                                                       sizeof(spawn_why));
+        plan->spawns = ToriRSServer_ContentSpawnsStage(cache, spawn_why, sizeof(spawn_why));
         if( !plan->spawns )
         {
             refuse(result, "spawns: %s", spawn_why);

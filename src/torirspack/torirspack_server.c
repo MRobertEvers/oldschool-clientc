@@ -217,7 +217,7 @@ struct TorirsPack_Server
     uint8_t* blob;
     int scripts_written;
     /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
-     * `lanes`, `inputs`, `engine_ids` and the mapspawns index's two.
+     * `names`, `inputs`, `engine_ids` and the mapspawns index's two.
      * Borrowed. */
     int extra_count;
     struct ts_extra

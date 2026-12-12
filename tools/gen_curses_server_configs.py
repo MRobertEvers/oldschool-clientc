@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-import os
-import sys
 """Generate the Ancient Curses server-side configs from the rev558 book table.
 
 Names, levels and book order come from
@@ -19,13 +17,17 @@ comments they are written into:
 
   group   mutual-exclusion sets, from Void_RS2011Server's prayers.toml.
 
-Writes under OSRS-Content/osrs-content/server/scripts/ported_rs558_ancient_curses:
+Writes under OSRS-Content/osrs-content/server/scripts/torirs_extras/curses (the
+torirs_extras world's):
   configs/curses.constant  ^curse_* indices, ^curse_count, group ids
   configs/curses.dbtable   the table
   configs/curses.dbrow     20 rows
 """
 
 from __future__ import annotations
+
+import os
+import sys
 
 import csv
 from pathlib import Path
@@ -35,7 +37,7 @@ import config_text  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "docs/rs558_ancient_curses/tables/curses_book.csv"
-LANE = ROOT / "OSRS-Content/osrs-content/server/scripts/ported_rs558_ancient_curses"
+OUT = ROOT / "OSRS-Content/osrs-content/server/scripts/torirs_extras/curses"
 
 # drain = 3.6 / wiki-seconds-per-point (ANCIENT_CURSES.md §6.1)
 #
@@ -69,7 +71,7 @@ GROUPS = {
     "Turmoil": [10, 11, 13, 14, 15, 16],
 }
 
-# Overhead icons — frames of the `headicons_prayer` sprite group, which the lane
+# Overhead icons — frames of the `headicons_prayer` sprite group, which the world
 # ships whole (tools/gen_curses_headicons.py) with rev558's own six curse icons
 # appended after the base cache's 24. -1 means the curse draws none.
 #
@@ -110,8 +112,8 @@ def main() -> int:
     rows = list(csv.DictReader(BOOK.open()))
     if len(rows) != 20:
         raise SystemExit(f"expected 20 curses, found {len(rows)}")
-    (LANE / "configs").mkdir(parents=True, exist_ok=True)
-    (LANE / "scripts").mkdir(parents=True, exist_ok=True)
+    (OUT / "configs").mkdir(parents=True, exist_ok=True)
+    (OUT / "scripts").mkdir(parents=True, exist_ok=True)
 
     out = [GENERATED,
            "// Curse indices, in book order — the cache's enum 863 order, which is",
@@ -151,9 +153,9 @@ def main() -> int:
             "// number in the headicon column is indistinguishable from a wrong one."]
     out += [f"^headicon_curse_{slug(name)} = {icon}"
             for name, icon in sorted(HEADICON.items(), key=lambda kv: kv[1])]
-    (LANE / "configs/curses.constant").write_text("\n".join(out) + "\n")
+    (OUT / "configs/curses.constant").write_text("\n".join(out) + "\n")
 
-    config_text.write_config(LANE / "configs/curses.dbtable", 
+    config_text.write_config(OUT / "configs/curses.dbtable", 
         GENERATED +
         "//\n"
         "// Mirrors skill_prayer/configs/prayers.dbtable. `bit` and `curse` hold the\n"
@@ -186,7 +188,7 @@ def main() -> int:
                  f"data=headicon,{('^headicon_curse_' + s) if name in HEADICON else -1}"]
         body += [f"data=group,{g}" for g in GROUPS[name]]
         body.append("")
-    config_text.write_config(LANE / "configs/curses.dbrow", "\n".join(body) + "\n")
+    config_text.write_config(OUT / "configs/curses.dbrow", "\n".join(body) + "\n")
 
     print(f"wrote curses.constant / .dbtable / .dbrow for {len(rows)} curses")
     return 0

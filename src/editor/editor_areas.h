@@ -31,7 +31,7 @@
  * segments in any order, each at most once. Rectangles are ABSOLUTE world
  * tiles, inclusive on both corners; `level all` (stored -1) spans every
  * plane. A square key is the picker's: "m50_50", or with its storage
- * "ported/<lane>/maps/m16_101". A name is unique per kind, holds no `|`,
+ * "maps/torirs/m16_101". A name is unique per kind, holds no `|`,
  * does not start or end with a space; a note holds no `|`.
  *
  * LINE-PRESERVING, like editor_spawn.c: every line keeps its own bytes, so

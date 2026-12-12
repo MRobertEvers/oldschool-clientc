@@ -5,7 +5,7 @@
 
 What the migration must do, each on a tree built under a temporary directory:
 Jagex's var names lose their id, ours gain `torirs`, an unnamed var's name is
-its id, a stale gameval line keeps Jagex's shape, a lane's own var is ours;
+its id, a stale gameval line keeps Jagex's shape;
 every spelling in configs, scripts and clientscripts follows; one rename line
 per var lands in port/renames.compack; a .jl2 names the tree's own locs; the
 cache upgrade's bare names get their kind; and every step run twice changes
@@ -35,10 +35,6 @@ FILES = {
     "meta.ini": "[cache]\nrev_name = osrs243\n",
     "pack/osrs243/varp.alloc": "// ours\n6400=varp6400_bankpin\n6401=varp6401_ge_offer\n",
     "pack/osrs243/loc.alloc": "65000=thistle_door\n",
-    "ported/lane1/configs/all.varbit.compack": "0=varb0_golem\n9=varb9_lane_thing\n",
-    "ported/lane1/configs/lane.varbit": "[varb9_lane_thing]\nbasevar=varp2_qp\n",
-    "ported/lane1/pack/loc.alloc": "64400=lane_wall\n",
-    "ported/lane1/maps/m40_90.jl2": "// lane\n==== LOC ====\n0 2 12: 64400 4 3\n0 3 3: 1234 10\n",
     "maps/m1_1.jl2": "==== LOC ====\n0 1 1: 65000 10 2\n0 2 2: 64400 10\n",
     "server/scripts/q/q.rs2": "[proc,q]\n%varp0_cookquest = 1;\nmes(\"%varp6400_bankpin set\");\n"
                               "%varbit_golem_x = 1;\n%varb1_varbit_1 = %varp2_qp;\n",
@@ -97,7 +93,6 @@ class Migrate(unittest.TestCase):
         self.assertEqual(vm.map["varb7_menagerie"], "varbit_torirs_menagerie",
                          "a block at an id the cache lacks is ours")
         self.assertEqual(vm.map["varb5_gone"], "varbit_gone", "a stale gameval line with no block is Jagex's")
-        self.assertEqual(vm.map["varb9_lane_thing"], "varbit_torirs_lane_thing", "a lane's own var is ours")
         self.assertEqual(vm.map["varc0_meslayermode"], "varc_meslayermode")
 
     def test_vars_step_and_idempotence(self):
@@ -114,7 +109,7 @@ class Migrate(unittest.TestCase):
         renames = read(self.tree, "port/renames.compack")
         self.assertIn("varp varp6400_bankpin=varp_torirs_bankpin\n", renames)
         self.assertIn("varbit varb0_golem=varbit_golem\n", renames)
-        self.assertEqual(sum(1 for l in renames.splitlines() if l and not l.startswith("//")), 10,
+        self.assertEqual(sum(1 for l in renames.splitlines() if l and not l.startswith("//")), 9,
                          "one line per varp and varbit (a varc is never saved)")
         before = self.snapshot()
         m.step_vars(self.args(), [])
@@ -131,10 +126,8 @@ class Migrate(unittest.TestCase):
 
     def test_maps_step_and_idempotence(self):
         m.step_maps(self.args(), [])
-        self.assertEqual(read(self.tree, "ported/lane1/maps/m40_90.jl2"),
-                         "// lane\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: 1234 10\n")
         self.assertEqual(read(self.tree, "maps/m1_1.jl2"), "==== LOC ====\n0 1 1: thistle_door 10 2\n0 2 2: 64400 10\n",
-                         "a main square reads the main ledger only")
+                         "a square names the tree's own locs; an id the tree did not allocate stays")
         before = self.snapshot()
         m.step_maps(self.args(), [])
         self.assertEqual(before, self.snapshot())
@@ -166,7 +159,6 @@ class Migrate(unittest.TestCase):
     def test_tables_step(self):
         (self.tree / "pack/osrs243/loc.client").write_text("// ours a client sees\nthistle_door\n")
         (self.tree / "pack/osrs243/loc.server").write_text("some_jagex_loc\n")
-        (self.tree / "ported/lane1/pack/loc.client").write_text("lane_wall\n")
         (self.tree / "content.ini").write_text(
             "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\nbase = 6400\n\n"
             "[namespace:loc]\nbase=64000\nnames = cache\n")
@@ -193,11 +185,8 @@ class Migrate(unittest.TestCase):
         self.assertNotIn("6400=", names)
         self.assertIn("65000=thistle_door\n", read(self.tree, "pack/osrs243/loc.names"),
                       "a name a client cache holds keeps its id")
-        self.assertIn("64400=lane_wall\n", read(self.tree, "ported/lane1/pack/loc.names"),
-                      "a lane's too")
         for gone in ("pack/osrs243/varp.alloc", "pack/osrs243/loc.alloc", "pack/osrs243/loc.client",
-                     "pack/osrs243/loc.server",
-                     "ported/lane1/pack/loc.alloc"):
+                     "pack/osrs243/loc.server"):
             self.assertFalse((self.tree / gone).exists(), gone)
         import name_ids
         ids = {n: i for n, i, _p, _l in name_ids.name_ids(str(self.tree), "varp")}

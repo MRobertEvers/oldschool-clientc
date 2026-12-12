@@ -37,16 +37,16 @@ depth test correctly changes nothing rather than changing something.
 
 ## Why the client's dragon is white and black
 
-The lane model is **not** untextured — 6,533 of its 6,863 faces carry a texture,
-and 225 of the lane's 256 imported materials are **greyscale**: their RGB is a
+The import model is **not** untextured — 6,533 of its 6,863 faces carry a texture,
+and 225 of the import's 256 imported materials are **greyscale**: their RGB is a
 detail pattern, not a colour. Drawn through the stock opaque kernel, which
 treats the texture as the surface, a greyscale mask *is* a white and black
 surface.
 
-![face colours vs lane textures](images/why_white.png)
+![face colours vs import textures](images/why_white.png)
 
-Top: the lane model with its textures stripped, so only its face colours draw —
-the dragon is correct. Bottom: the same model with the lane's textures, which is
+Top: the import model with its textures stripped, so only its face colours draw —
+the dragon is correct. Bottom: the same model with the import's textures, which is
 what the client packs. Same geometry, same face colours, same camera.
 
 To render `rs2012_model_70260.ob3` untextured yourself:

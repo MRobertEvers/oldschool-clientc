@@ -145,31 +145,26 @@ interface belongs inside `wornitems:universe`.
 
 ## Build and run
 
-From the repository root, build and launch the entire Summoning lane with one
-command:
+Summoning is part of the `torirs_extras` world (torirs plus Summoning, the
+QBD / Tormented Demons import and the Ancient Curses). Build and run that
+world's server pack and cache:
 
 ```sh
-./run-live.sh manifests/manifest_osrs239_summoning.ini
+make -C src torirsserver-scripts-torirs_extras torirsserver-servcache-torirs_extras
+make -C src torirs EMBED_SERVER=1
 ```
 
-The launcher reads the cache, compiled-script directory, credentials, renderer,
-and embedded transport from that manifest. It rebuilds the Summoning cache and
-Summoning-only script pack before compiling and starting the embedded client.
+then launch the client against a manifest that selects the torirs_extras world
+(its server scripts are `server/scripts/build_torirs_extras`, its client
+revconfig `revconfig/torirs_extras/client_revconfig_torirs_extras.ini`). The
+old per-lane manifest and overlay cache are gone, and the original osrs243 and
+torirs worlds, caches and content trees are not modified by this selection.
+`TORIRSSERVER_CACHE` and `TORIRSSERVER_SCRIPTS` remain higher-priority overrides
+for diagnostics.
 
-If those artifacts are already built, the equivalent direct client invocation
-is:
-
-```sh
-./src/torirs --manifest manifests/manifest_osrs239_summoning.ini
-```
-
-`manifests/manifest_osrs239_summoning.ini` selects `cache.osrs239.summoning`, the
-`build_summoning` server scripts, embedded transport, development credentials,
-Soft3D, level 99 Summoning, the persisted Summoning unlock, all three playable
-familiar pouches, the Clockwork cat, and Spirit wolf infusion supplies.
-`TORIRSSERVER_CACHE` and `TORIRSSERVER_SCRIPTS` are no longer required. They remain
-higher-priority overrides for diagnostics. The original `manifests/manifest_osrs239.ini`,
-cache, and content trees are not modified by this selection.
+The test setup the old manifest carried is still what to ask for: level 99
+Summoning, the persisted Summoning unlock, all three playable familiar pouches,
+the Clockwork cat, and Spirit wolf infusion supplies.
 
 Nothing is summoned automatically. Use a pouch's real Summon option, then open
 Equipment → Summoning. Use the Clockwork cat's real item action to test the pet
@@ -185,11 +180,11 @@ material conversion, and verification details are in
 
 ## Cache repacking
 
-The Summoning cache must be repacked when overlay interfaces, CS2, models, or
+The torirs_extras cache must be repacked when overlay interfaces, CS2, models, or
 texture mappings change:
 
 ```sh
-make -C src torirsserver-cache-summoning torirsserver-scripts-summoning
+make -C src torirsserver-servcache-torirs_extras torirsserver-scripts-torirs_extras
 make -C src torirs EMBED_SERVER=1
 ```
 

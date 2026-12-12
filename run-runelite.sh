@@ -3,7 +3,7 @@
 # the recompiled deob gamepack, against this repo's mock server.
 #
 #   ./run-runelite.sh                            manifests/manifest_osrs239.ini
-#   ./run-runelite.sh manifests/manifest_osrs239_rs2012.ini
+#   ./run-runelite.sh manifests/manifest_osrs243.ini
 #   ./run-runelite.sh --stop | --status
 #   ./run-runelite.sh -- --developer-mode        args after -- go to RuneLite
 #   ./run-runelite.sh --live                     the live world: the NUC on the LAN
@@ -16,7 +16,7 @@
 # the browser's own, so its password filler fills it.
 #
 # This is run-live.sh's counterpart: the same manifest selects the same cache,
-# the same lane bake and the same server script pack, and the only thing that
+# the same content bake and the same server script pack, and the only thing that
 # changes is which client draws the pixels. run-live.sh builds src/torirs and
 # (for osrs230/osrs239) links the server into it; here the client is a JVM
 # process that cannot be linked into anything, so the server runs beside it and
@@ -241,7 +241,7 @@ esac
 # The client keeps its own on-disk cache under ~/jagexcache/<cachedir>, and a
 # client of one revision reading a cache another wrote fails on the first
 # archive whose format moved -- so never 'oldschool' (the live client's), and
-# never one lane's directory for another lane's bake. The pristine cache keeps
+# never one cache's directory for another cache's bake. The pristine cache keeps
 # the name RUNNING.md and run-osrs239.sh already seeded, so the common case
 # reuses a copy that is already on disk.
 case "$(basename "$CACHE_DIR")" in
@@ -332,12 +332,12 @@ esac
 # first (what everyone commits to), then checkouts under build/. This is the one
 # thing duplicated from that file, because the bake below is a child process and
 # cannot export a variable back to this one.
-content_tree_has_lanes() {
-    [ -d "$1/ported/scape2009_summoning" ] && [ -d "$1/ported/rs2012_qbd_td" ]
+content_tree_ok() {
+    [ -f "$1/meta.ini" ] && [ -d "$1/server/scripts" ] && [ -d "$1/pack" ]
 }
 if [ -z "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
     for candidate in OSRS-Content/osrs-content build/*/osrs-content; do
-        if content_tree_has_lanes "$candidate"; then
+        if content_tree_ok "$candidate"; then
             TORIRSSERVER_CONTENT_DIR=$(cd "$candidate" && pwd)
             break
         fi
@@ -350,9 +350,9 @@ if [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
     export TORIRSSERVER_CONTENT_DIR TORIRSSERVER_CONTENT="$TORIRSSERVER_CONTENT_DIR"
 fi
 
-# The lane cache bake and the server script pack are run-live.sh's, invoked
+# The content cache bake and the server script pack are run-live.sh's, invoked
 # rather than reimplemented: a live server loads whatever script.dat was last
-# compiled, and a lane cache is written by nothing else, so a launcher that
+# compiled, and the content bake is written by nothing else, so a launcher that
 # skips this runs today's client against last week's content and reports
 # nothing. TORIRS_FORCE_SCRIPT_BUILD / TORIRS_FORCE_CACHE_BAKE / TORIRS_NO_CACHE_BAKE
 # all still apply -- they are read on that side.
@@ -569,7 +569,7 @@ done
 # Required, not an optimisation: the client fetches reference tables over JS5
 # and then reads GROUPS from its own on-disk cache, so an unseeded one stalls on
 # the first group with no error. Re-seeded when the served cache is newer --
-# a lane rebake otherwise leaves the client reading the previous bake's groups.
+# a rebake otherwise leaves the client reading the previous bake's groups.
 seed_cache() {
     local src=$CACHE_DIR/main_file_cache.dat2
     [ -f "$src" ] || die "no $src to seed the client cache from"

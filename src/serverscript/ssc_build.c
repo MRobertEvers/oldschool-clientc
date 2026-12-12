@@ -568,8 +568,11 @@ map_grow(struct Map* map)
 enum
 {
     STATE_MAGIC_0 = 0x54534353u, /* "SCST" */
-    /* 2: each script carries its local names (script.dbg). */
+    /* 2: each script carries its local names (script.dbg). 3: a unit has no
+     * seam flag (a format-2 state is read, its byte skipped, and its ids
+     * kept). */
     STATE_FORMAT = 2,
+    STATE_FORMAT_SEAMLESS = 3,
 };
 
 /** One recorded question and the digest of its answer. */
@@ -611,7 +614,6 @@ struct Unit
 {
     char* path; /* as the compiler is handed it, and as it embeds it */
     char* rel;  /* the manifest's spelling */
-    int weak;
     int64_t size;
     int64_t mtime;
     uint64_t hash;
@@ -619,7 +621,7 @@ struct Unit
 
     struct SSC_Decl* decls;
     int decl_count;
-    int32_t* ids; /* per decl: the id, or -1 for a seam a lane took over */
+    int32_t* ids; /* per decl: the id */
 
     uint32_t* queries;
     int query_count;
@@ -966,6 +968,7 @@ state_read(struct State* state, const char* path, uint64_t config_key)
     char* data = read_whole(path, &length);
     struct Reader reader;
     uint32_t count;
+    uint32_t format = 0;
 
     memset(state, 0, sizeof(*state));
     if( !data )
@@ -973,7 +976,8 @@ state_read(struct State* state, const char* path, uint64_t config_key)
     memset(&reader, 0, sizeof(reader));
     reader.data = (const uint8_t*)data;
     reader.length = length;
-    if( rd_u32(&reader) != STATE_MAGIC_0 || rd_u32(&reader) != STATE_FORMAT )
+    if( rd_u32(&reader) != STATE_MAGIC_0 ||
+        ((format = rd_u32(&reader)) != STATE_FORMAT && format != STATE_FORMAT_SEAMLESS) )
     {
         ToriMem_Free(ToriMem_Compiler(), data);
         return "state file is from another format; numbering afresh";
@@ -1043,7 +1047,8 @@ state_read(struct State* state, const char* path, uint64_t config_key)
 
         unit->path = rd_str(&reader);
         unit->rel = rd_str(&reader);
-        unit->weak = rd_u8(&reader);
+        if( format == STATE_FORMAT )
+            (void)rd_u8(&reader); /* the retired seam flag, always 0 */
         unit->size = (int64_t)rd_u64(&reader);
         unit->mtime = (int64_t)rd_u64(&reader);
         unit->hash = rd_u64(&reader);
@@ -1163,7 +1168,7 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
 
     memset(&buf, 0, sizeof(buf));
     buf_u32(&buf, STATE_MAGIC_0);
-    buf_u32(&buf, STATE_FORMAT);
+    buf_u32(&buf, STATE_FORMAT_SEAMLESS);
     buf_u64(&buf, build->options->config_key);
     buf_u32(&buf, generation);
 
@@ -1218,7 +1223,6 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
 
         buf_str(&buf, unit->path);
         buf_str(&buf, unit->rel);
-        buf_u8(&buf, (uint8_t)unit->weak);
         buf_u64(&buf, (uint64_t)unit->size);
         buf_u64(&buf, (uint64_t)unit->mtime);
         buf_u64(&buf, unit->hash);
@@ -2104,7 +2108,6 @@ compile_unit(struct Build* build, int u, struct SSC_Diag* diag)
 
     unit_clear_output(unit);
     build->current_unit = u;
-    SSC_SetWeakSource(build->compiler, unit->weak);
     /* The blobs record the file relative to the content root (unit->rel, as
      * the manifest spells it): an absolute path made every script's bytes,
      * and the server cache's master index CRC, depend on where the tree was
@@ -2113,7 +2116,6 @@ compile_unit(struct Build* build, int u, struct SSC_Diag* diag)
     memset(diag, 0, sizeof(*diag));
     ok = SSC_CompileFile(build->compiler, unit->path, diag);
     SSC_SetSourceSpelling(build->compiler, "");
-    SSC_SetWeakSource(build->compiler, 0);
     build->current_unit = -1;
     unit->ambiguous = SSC_AmbiguousNameCount(build->compiler) - before;
     if( !ok )
@@ -2180,7 +2182,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     double t_state = 0;
     double t_inputs = 0;
     struct WalkList strong;
-    struct WalkList weak;
     int changed_files = 0;
     int removed_units = 0;
     int removed_scripts = 0;
@@ -2262,16 +2263,13 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     generation = build->previous.generation;
 
     snprintf(path, sizeof(path), "%s/pack.log", options->out);
-    logf_(build, 0, "sscompile pack log: %s%s%s\n", options->out,
-          options->lanes && options->lanes[0] ? " lanes: " : "",
-          options->lanes ? options->lanes : "");
+    logf_(build, 0, "sscompile pack log: %s\n", options->out);
     if( state_note )
         logf_(build, !options->explain, "sscompile: %s\n", state_note);
 
     /* --- walk --- */
     t_mark = now_seconds();
     memset(&strong, 0, sizeof(strong));
-    memset(&weak, 0, sizeof(weak));
     for( int i = 0; i < options->source_file_count; i++ )
     {
         struct stat info;
@@ -2314,25 +2312,21 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
             kept[kept_count++] = exclusion;
         }
-        walk_sources(build, options->roots[i].dir, kept, kept_count,
-                     options->roots[i].weak ? &weak : &strong);
+        walk_sources(build, options->roots[i].dir, kept, kept_count, &strong);
     }
-    /* An empty list has no array (`--sources` builds have no weak roots), and
-     * qsort's array may not be NULL even for a count of 0. */
+    /* An empty list has no array, and qsort's array may not be NULL even for
+     * a count of 0. */
     if( strong.count > 0 )
         qsort(strong.files, (size_t)strong.count, sizeof(struct WalkFile), walk_file_compare);
-    if( weak.count > 0 )
-        qsort(weak.files, (size_t)weak.count, sizeof(struct WalkFile), walk_file_compare);
 
-    build->unit_capacity = strong.count + weak.count;
+    build->unit_capacity = strong.count;
     build->units = (struct Unit*)ToriMem_Calloc(
         ToriMem_Compiler(),
         build->unit_capacity ? (size_t)build->unit_capacity : 1,
         sizeof(struct Unit));
     assert(build->units);
-    for( int pass = 0; pass < 2; pass++ )
     {
-        struct WalkList* list = pass == 0 ? &strong : &weak;
+        struct WalkList* list = &strong;
 
         for( int i = 0; i < list->count; i++ )
         {
@@ -2346,7 +2340,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             unit->path = list->files[i].path;
             list->files[i].path = NULL;
             unit->rel = manifest_path(build->content_normal, unit->path);
-            unit->weak = pass == 1;
             unit->size = list->files[i].size;
             unit->mtime = list->files[i].mtime;
             unit->why_query = -1;
@@ -2355,7 +2348,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 struct Unit* old = &build->previous.units[found];
 
                 unit->previous_size = old->size;
-                if( old->size == unit->size && old->mtime == unit->mtime && old->weak == unit->weak )
+                if( old->size == unit->size && old->mtime == unit->mtime )
                 {
                     unit->hash = old->hash;
                     unit->status = UNIT_UNCHANGED;
@@ -2365,7 +2358,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                     int ok;
 
                     unit->hash = hash_file(unit->path, &ok);
-                    unit->status = ok && unit->hash == old->hash && old->weak == unit->weak
+                    unit->status = ok && unit->hash == old->hash
                                        ? UNIT_TOUCHED
                                        : UNIT_EDITED;
                 }
@@ -2394,7 +2387,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         }
     }
     ToriMem_Free(ToriMem_Compiler(), strong.files);
-    ToriMem_Free(ToriMem_Compiler(), weak.files);
     for( int i = 0; i < build->previous.unit_count; i++ )
     {
         const struct Unit* old = &build->previous.units[i];
@@ -2516,7 +2508,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             for( int d = 0; d < unit->decl_count; d++ )
             {
                 int prepared = SSC_DeclarePrepare(build->compiler, &unit->decls[d], unit->path,
-                                                  unit->weak, &diag);
+                                                  &diag);
 
                 if( prepared < 0 )
                 {
@@ -2524,18 +2516,15 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                     errors++;
                     break;
                 }
-                ids[d] = -1;
-                if( prepared == 0 )
-                    continue;
                 ids[d] = id_for(build, unit->decls[d].name);
-                if( !SSC_DeclareAt(build->compiler, &unit->decls[d], ids[d], unit->weak) )
+                if( !SSC_DeclareAt(build->compiler, &unit->decls[d], ids[d]) )
                 {
                     errors++;
                     break;
                 }
             }
-            /* A reused unit whose names now sit at other ids (only possible
-             * when a seam changed hands) compiles again. */
+            /* A reused unit whose names now sit at other ids compiles
+             * again. */
             if( unit->ids && !errors )
             {
                 for( int d = 0; d < unit->decl_count; d++ )
@@ -2609,8 +2598,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             else if( unit->why_query >= 0 )
                 snprintf(why, sizeof(why), "%d of %d recorded answer(s) changed",
                          unit->changed_answers, unit->query_count);
-            else if( unit->weak )
-                snprintf(why, sizeof(why), "lane seam (always compiled)");
             else
                 snprintf(why, sizeof(why), "%s", state_note ? state_note : "configuration");
             printf("stale     %s — %s\n", unit->rel, why);
@@ -2677,8 +2664,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             snprintf(why, sizeof(why), "answer changed: %s%s", described,
                      unit->changed_answers > 1 ? " (and more)" : "");
         }
-        else if( unit->weak )
-            snprintf(why, sizeof(why), "lane seam");
         else
             snprintf(why, sizeof(why), "%s", state_note ? "full build" : "ids moved");
         if( !compile_unit(build, u, &diag) )
@@ -2834,7 +2819,6 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         buf_printf(&manifest, "# Written by sscompile. docs/serverpack.md describes every line.\n");
         buf_printf(&manifest, "config %016llx\n", (unsigned long long)options->config_key);
         buf_printf(&manifest, "generation %u\n", generation);
-        buf_printf(&manifest, "lanes %s\n", options->lanes && options->lanes[0] ? options->lanes : "-");
         buf_printf(&manifest, "output script.dat %lld %016llx\n", (long long)dat_size,
                    (unsigned long long)dat_hash);
         buf_printf(&manifest, "output script.idx %lld %016llx\n", (long long)idx_size,
@@ -2843,7 +2827,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         {
             char* rel = manifest_path(build->content_normal, options->roots[i].dir);
 
-            buf_printf(&manifest, "root %s %s\n", options->roots[i].weak ? "weak" : "strong", rel);
+            buf_printf(&manifest, "root %s\n", rel);
             ToriMem_Free(ToriMem_Compiler(), rel);
         }
         for( int i = 0; i < options->exclude_count; i++ )

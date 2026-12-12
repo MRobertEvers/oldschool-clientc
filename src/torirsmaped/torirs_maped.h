@@ -142,7 +142,7 @@
  *                                                bytes)
  *                  (a square answers two parts, jm2 then jl2, dirty bit 0
  *                   terrain and bit 1 locs, and its key may carry a storage
- *                   prefix "ported/<lane>/maps/m16_101"; every other kind one
+ *                   prefix "maps/torirs/m16_101"; every other kind one
  *                   part. SQUARE_OPEN stays as the v1 alias of the square
  *                   form and answers the same text.)
  *     DOC_CLOSE    u32 kind, string key     -> FACT_STATUS

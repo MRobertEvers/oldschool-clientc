@@ -580,7 +580,7 @@ enum
      * is what made it findable at all.
      *
      * Raised 2048 -> 3072 with rev 241: the tree's block moved to 6400..8235
-     * and ported lanes' own varps that 241 reached were re-minted from 9000
+     * and the then-lanes' own varps that 241 reached were re-minted from 9000
      * (tools/alloc_rebase.py --lane-floor), clear of the main block's growth.
      *
      * Raised 3072 -> 3200 when the world grave (player/configs/gravestone.varp,
@@ -2253,9 +2253,9 @@ ToriRSServer_FlagDefaultOn(const char* name);
 
 /*
  * World events (`srv->world_events`): holiday content switched on and off at
- * run time. Whether a holiday is in the build at all is its lane's business
- * (`<content>/ported/<event>/lane.ini`, `default=on|off`; a retired event is a
- * lane left out); this switch is whether an event that is in the build is
+ * run time. Whether a holiday is in the build at all is its world's business
+ * (a world's scripts.sources lists the event's folder; a retired event is a
+ * folder left out); this switch is whether an event that is in the build is
  * running. `FromEnv` reads TORIRSSERVER_EVENTS ("halloween2026,
  * xmas2026") into a freshly built server; every construction site calls it
  * beside `members_world`. `Set` switches one name and re-runs the static spawn
@@ -8178,9 +8178,9 @@ ToriRSServer_SeqPriority(int seq_id);
  *
  * `ToriRSServer_SeqPriority` cannot say: an id past the end of the table answers
  * with the default, which is indistinguishable from a record that really states
- * 5. That matters for content living in a lane cache — a check about a lane
- * animation run against the pristine cache would compare two defaults and read
- * as a genuine result. Callers that mean "skip unless this lane is loaded" ask
+ * 5. That matters for content living in one world's cache — a check about that
+ * world's animation run against the pristine cache would compare two defaults
+ * and read as a genuine result. Callers that mean "skip unless it is loaded" ask
  * here first.
  */
 int

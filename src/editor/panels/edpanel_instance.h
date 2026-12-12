@@ -56,9 +56,10 @@ struct Editor_InstanceForm
     /** The destination box's south-west square; -1 when not given. */
     int dst_x;
     int dst_z;
-    /** Index into the picker's storages, or -1: the lane `new_lane`. */
+    /** Index into the picker's storages, or -1: the world folder
+     *  `new_world` (maps/<new_world>). */
     int storage;
-    char new_lane[EDITOR_LANE_NAME_MAX];
+    char new_world[EDITOR_WORLD_NAME_MAX];
     char name[EDITOR_INSTANCE_NAME_MAX];
     /** 1: add worldmap/areas/<name>.wma. */
     int map_area;
@@ -106,7 +107,7 @@ struct Editor_InstanceCheck
     char message[EDITOR_INSTANCE_MESSAGE_MAX];
     /** The squares' storage ("" = maps/). */
     char storage[EDITOR_DOC_STORAGE_MAX];
-    int creates_lane;
+    int creates_world;
     struct Editor_InstancePlan plan;
     /** The trigger's landing tile. */
     int entry_level;

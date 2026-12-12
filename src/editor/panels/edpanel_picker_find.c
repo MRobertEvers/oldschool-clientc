@@ -100,7 +100,7 @@ find_numbers(
     return count;
 }
 
-/** "lane:" / "instance:" (any case) at the start of `text`: the rest. */
+/** "world:" / "instance:" (any case) at the start of `text`: the rest. */
 static const char*
 find_prefix(
     const char* text,
@@ -131,11 +131,11 @@ Editor_PickerFindParse(
     if( find_trim(text, trimmed) == 0 )
         return 0;
 
-    if( (rest = find_prefix(trimmed, "lane:")) != NULL )
+    if( (rest = find_prefix(trimmed, "world:")) != NULL )
     {
         if( find_trim(rest, out->name) == 0 )
             return 0;
-        out->kind = EDITOR_PICKER_FIND_LANE;
+        out->kind = EDITOR_PICKER_FIND_WORLD;
         return 1;
     }
     if( (rest = find_prefix(trimmed, "instance:")) != NULL )
@@ -187,24 +187,32 @@ Editor_PickerFindParse(
 }
 
 int
-Editor_PickerLaneName(
+Editor_PickerWorldName(
     const char* storage,
     char out[EDITOR_PICKER_NAME_MAX])
 {
     const char* end;
     size_t length;
+    int x;
+    int z;
 
     assert(storage);
     assert(out);
     out[0] = '\0';
-    if( strncmp(storage, "ported/", 7) != 0 )
+    if( strncmp(storage, "maps/", 5) != 0 )
         return 0;
-    end = strchr(storage + 7, '/');
-    length = end ? (size_t)(end - (storage + 7)) : strlen(storage + 7);
+    end = strchr(storage + 5, '/');
+    length = end ? (size_t)(end - (storage + 5)) : strlen(storage + 5);
     if( length == 0 || length >= EDITOR_PICKER_NAME_MAX )
         return 0;
-    memcpy(out, storage + 7, length);
+    memcpy(out, storage + 5, length);
     out[length] = '\0';
+    /* "maps/m50_50" is the tree's own square, spelled with its folder. */
+    if( Editor_SquareKeyParse(out, &x, &z) )
+    {
+        out[0] = '\0';
+        return 0;
+    }
     return 1;
 }
 
@@ -281,8 +289,8 @@ Editor_PickerFindResolve(
             out->pin_z = query->tile_z;
             out->pin_level = query->level;
         }
-        /* The page's own storage first: from a lane's page, m16_101 is the
-         * lane's copy. */
+        /* The page's own storage first: from a world's page, m16_101 is the
+         * world's copy. */
         if( picker->storage_filter >= 0 )
             out->square = Editor_PickerFind(picker, query->map_x, query->map_z, picker->storage_filter);
         if( out->square < 0 )
@@ -297,17 +305,17 @@ Editor_PickerFindResolve(
     case EDITOR_PICKER_FIND_NAME:
         return find_name(picker, query->name, collections, collection_count, out);
 
-    case EDITOR_PICKER_FIND_LANE:
+    case EDITOR_PICKER_FIND_WORLD:
     {
-        char lane[EDITOR_PICKER_NAME_MAX];
+        char world[EDITOR_PICKER_NAME_MAX];
         for( int pass = 0; pass < 2; pass++ )
             for( int s = 0; s < picker->storage_count; s++ )
             {
-                if( !Editor_PickerLaneName(picker->storages[s], lane) )
+                if( !Editor_PickerWorldName(picker->storages[s], world) )
                     continue;
-                if( pass == 0 ? find_iequals(lane, query->name) : find_icontains(lane, query->name) )
+                if( pass == 0 ? find_iequals(world, query->name) : find_icontains(world, query->name) )
                 {
-                    out->kind = EDITOR_PICKER_MATCH_LANE;
+                    out->kind = EDITOR_PICKER_MATCH_WORLD;
                     out->storage = s;
                     return 1;
                 }

@@ -49,7 +49,7 @@ through make.ps1, which puts the repository's MinGW and emsdk toolchains on
 PATH; elsewhere it is plain `make -C src`.
 
 What is deliberately NOT in the package: the 11 GB `server/scripts/selftest`
-tree, the alternate script lanes (`build_summoning` and friends), and the map
+tree, the other worlds' compiled script packs (`build_<world>`), and the map
 files the server never opens (only `maps/*.jm2` and `multiway.csv` are read --
 see load_maps in torirs_server_content.c). Player saves land in `saves/`
 beside the binaries at run time, so a redeploy over an old unpack keeps them.
@@ -80,10 +80,6 @@ SCRIPT_PACK = CONTENT / "server" / "scripts" / "build"
 # and the start scripts' templates take it as their {world} field.
 WORLD = "osrs243"
 PACKAGE_NAME = "torirs-osrs243"
-# A cache lane (--lane): ported/<lane>/cache baked over cache.<world> by
-# `make torirsserver-cache-<lane>` and shipped under the world's own cache name,
-# so the manifest and the servers' environment are the same with or without it.
-LANE = ""
 
 
 IS_WINDOWS = os.name == "nt"
@@ -91,10 +87,11 @@ EXE = ".exe" if IS_WINDOWS else ""
 
 # The content directories torirsserver opens, relative to the content root
 # (grep torirs_server_content.c for `%s/`): configs/all.* and the compacks,
-# the interface packs, the ported lanes, the pack cache in server/pack, the
-# script sources it walks for .npc/.loc/.obj/.inv/.spawn/.dbtable/... and the
-# compiled pack under server/scripts/build.
-CONTENT_DIRS = ("configs", "fields", "interfaces", "ported", "pack", "server/pack")
+# the interface packs, the worlds' pack revconfigs under pack/<world>/, the
+# pack cache in server/pack, the script sources it walks for
+# .npc/.loc/.obj/.inv/.spawn/.dbtable/... and the compiled pack under
+# server/scripts/build.
+CONTENT_DIRS = ("configs", "fields", "interfaces", "pack", "server/pack")
 
 
 def log(msg: str) -> None:
@@ -163,9 +160,8 @@ def scripts_stale() -> bool:
 # `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "The
 # server cache"; TORIRSSERVER_SERVER_CACHE), not from server/pack and
 # script.dat. The composition is the default package's: the scripts
-# `make torirsserver-scripts` compiles (no --lane: the base tree and every
-# `default=on` lane) and a pack revconfig generated with no --lane (the same
-# lanes, by the same rule), which torirspack refuses to pair if they differ.
+# `make torirsserver-scripts` compiles and a pack revconfig generated for the
+# same world, which torirspack refuses to pair if they differ.
 #
 # The revconfig is generated where the design keeps it, `<content>/pack/
 # <world>/`, and the scripts are the default pack's, `server/scripts/build`:
@@ -544,7 +540,7 @@ def stage_content(stage: Path, layout_scripts: bool = False) -> None:
         total += copy_tree(src, out / rel)
 
     # server/scripts: the sources the server walks plus the compiled default
-    # pack. Not the 11 GB selftest corpus, not the alternate lanes.
+    # pack. Not the 11 GB selftest corpus, not the other worlds' packs.
     def keep_scripts(rel: Path, is_dir: bool) -> bool:
         top = rel.parts[0] if rel.parts else ""
         if top == "selftest":
@@ -1406,7 +1402,7 @@ def stage_scripts(stage: Path, game_port: int, web_port: int, ws_host: str,
     (stage / "install-windows-task.ps1").write_text(INSTALL_PS1.format(**fmt), encoding="utf-8", newline="\r\n")
     (stage / "README.md").write_text(README.format(**fmt), encoding="utf-8")
     (stage / "VERSION.txt").write_text(
-        f"{PACKAGE_NAME}\ncommit={sha}\ncontent={content_sha}\nlane={LANE or '-'}\n"
+        f"{PACKAGE_NAME}\ncommit={sha}\ncontent={content_sha}\n"
         + (f"server_cache={server_cache_dir()}\n" if server_cache else "")
         + f"built={date}\nhost={platform.platform()}\n", encoding="utf-8")
     if not IS_WINDOWS:
@@ -1467,9 +1463,9 @@ def main() -> int:
                     help="which world: its cache.<world>, manifests/manifest_<world>.ini and "
                          "revconfig/<world> (default osrs243, the current revision)")
     ap.add_argument("--lane", default="",
-                    help="ship cache.<world>.<lane> (make torirsserver-cache-<lane>, baked "
-                         "from ported/<lane>/cache) as cache.<world>. The live world's "
-                         "own content is not a lane: --server-cache builds pack/torirs")
+                    help="accepted only as `--lane torirslive`, the old spelling of "
+                         "--server-cache (the live host's build script). There are no "
+                         "lanes: a world is a pack revconfig, pack/<world>/")
     ap.add_argument("--server-cache", action="store_true",
                     help="boot the world from a client cache and server cache built as one "
                          "stamped pair by `torirspack build` (TORIRSSERVER_SERVER_CACHE; "
@@ -1478,13 +1474,12 @@ def main() -> int:
                          "into <content>/pack/<world>/. The client cache replaces "
                          "cache.<world>; the server cache is staged beside it as "
                          "cache.<world>.server. For a revision's own world (an unpack in "
-                         "<content>/assets/<world> and ported/<world>/lane.ini, e.g. "
-                         "--world osrs1) the pair is make torirsserver-servcache-world's "
+                         "<content>/assets/<world> and a hand-written "
+                         "<content>/pack/<world>/world.ini, e.g. --world osrs1) the pair is make torirsserver-servcache-world's "
                          "and the content staged is that world's alone")
     args = ap.parse_args()
-    global WORLD, PACKAGE_NAME, LANE
+    global WORLD, PACKAGE_NAME
     WORLD = args.world
-    LANE = args.lane
     PACKAGE_NAME = f"torirs-{WORLD}"
     for need in (REPO / f"cache.{WORLD}", REPO / "manifests" / f"manifest_{WORLD}.ini",
                  REPO / "revconfig" / WORLD):
@@ -1492,7 +1487,7 @@ def main() -> int:
             die(f"--world {WORLD}: {need} does not exist")
     if args.skip_build:
         args.skip_servers = args.skip_scripts = args.skip_web = True
-    if LANE == "torirslive":
+    if args.lane == "torirslive":
         # The live host's own build script (~/torirs/build.sh, outside this
         # repository) still says `--lane torirslive`. The lane is gone: the live
         # world's own content is pack/torirs, which --server-cache builds. So
@@ -1501,17 +1496,10 @@ def main() -> int:
         print("note: --lane torirslive is the old spelling of --server-cache; "
               "building --server-cache (pack/torirs). Change the flag in the "
               "build script when convenient.", flush=True)
-        LANE = ""
         args.server_cache = True
-    if args.server_cache and LANE:
-        # A cache lane is baked over cache.<world> after the fact (three
-        # cachepack passes: configs, CS2, assets), which no pack revconfig
-        # states; baked over the pair's client cache it would no longer match
-        # the server cache's stamp, and the server refuses that pair.
-        die(f"--server-cache cannot ship --lane {LANE}: the lane's cache is baked over "
-            f"cache.{WORLD} by `make torirsserver-cache-{LANE}`, outside the pack revconfig, "
-            f"so its client cache would not be the one the server cache is stamped with. "
-            f"Build without --server-cache for this lane")
+    elif args.lane:
+        die(f"--lane {args.lane}: there are no lanes; a world is a pack revconfig "
+            f"(pack/<world>/), built with --server-cache")
 
     started = time.time()
     sha = git("rev-parse", "--short=10", "HEAD")
@@ -1606,11 +1594,6 @@ def main() -> int:
         stage_world_server_cache(stage, pack_bin)
     elif args.server_cache:
         build_server_cache(stage, pack_bin, revconfig)
-    elif LANE:
-        # Rebaked every time: a copy of the base and a dozen archives, and a
-        # stale lane cache would ship last week's base under this week's name.
-        make([f"torirsserver-cache-{LANE}"], jobs=1)
-        cache_src = REPO / f"cache.{WORLD}.{LANE}"
     else:
         cache_src = REPO / f"cache.{WORLD}"
     if not args.server_cache:

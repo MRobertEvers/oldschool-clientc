@@ -1,6 +1,6 @@
 # Summoning render verification
 
-These captures were generated from `cache.osrs239.summoning` with the compiled
+These captures were generated from `<the torirs_extras cache>` with the compiled
 `build_summoning` server scripts and the software 3D renderer.
 
 - `terrorbird_world_and_familiar_tab.png` shows one Spirit terrorbird rendered

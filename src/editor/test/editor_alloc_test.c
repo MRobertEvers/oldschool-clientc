@@ -8,15 +8,15 @@
  * real tree has, in the editor's state, the id RSCache_NameIdsLoad gives it,
  * and the mark and the server-only base agree. Then a server-only name and a
  * client name are coined, one after the other; after each the root's table
- * with the new line in it is written to a scratch tree (beside links to the
- * real tree's configs/ and ported/) and loaded again by RSCache_NameIdsLoad:
+ * with the new line in it is written to a scratch tree (beside a link to the
+ * real tree's configs/) and loaded again by RSCache_NameIdsLoad:
  * the coined name must have the id the editor handed out, and every other
  * name the id the editor now gives it.
  *
  * Then the rules on fixture trees written under the scratch directory (the
- * mark from the root's and the lanes' compacks and every pin, first
- * appearance across the root and the lanes, a lane pinning a root name, a
- * malformed table, two pins of one name, a var's spelling, the varp
+ * mark from the compack and every pin, a world's too, first appearance in
+ * the root's table, a world's own table, a malformed table, two pins of one
+ * name, a var's spelling, the varp
  * ceiling, a composed namespace), the plan and its undo, copies of real
  * records, and the server half of a copy.
  *
@@ -246,7 +246,7 @@ agree(
     }
 }
 
-/** A scratch tree whose configs/ and ported/ are the real tree's (links),
+/** A scratch tree whose configs/ is the real tree's (a link),
  *  which names the real tree's revision, and whose pack/<rev>/<ns>.names is
  *  `text`. */
 static void
@@ -274,19 +274,12 @@ scratch_tree(
         snprintf(path, sizeof(path), "%s/pack/%s/%s.names", scratch, rev, ns);
     }
     write_bytes(path, text, length);
-    for( int i = 0; i < 2; i++ )
+    snprintf(path, sizeof(path), "%s/configs", scratch);
+    snprintf(target, sizeof(target), "%s/configs", content_dir);
+    if( lstat(path, &st) != 0 && stat(target, &st) == 0 && symlink(target, path) != 0 )
     {
-        const char* sub = i == 0 ? "configs" : "ported";
-
-        snprintf(path, sizeof(path), "%s/%s", scratch, sub);
-        snprintf(target, sizeof(target), "%s/%s", content_dir, sub);
-        if( lstat(path, &st) == 0 || stat(target, &st) != 0 )
-            continue;
-        if( symlink(target, path) != 0 )
-        {
-            fprintf(stderr, "symlink %s: %s\n", path, strerror(errno));
-            exit(2);
-        }
+        fprintf(stderr, "symlink %s: %s\n", path, strerror(errno));
+        exit(2);
     }
 }
 
@@ -344,7 +337,7 @@ test_against_loader(
                 row = RSCache_NameIdsFind(&ids_after, names[i]);
                 snprintf(what, sizeof(what), "%s: the loader gives `%s` the id the editor handed out (%lld, %lld)", ns,
                     names[i], (long long)ids[i], row ? (long long)row->id : -1LL);
-                check(row && (int64_t)row->id == ids[i] && row->pinned == (i == 1) && row->lane == -1, what);
+                check(row && (int64_t)row->id == ids[i] && row->pinned == (i == 1) && !row->world, what);
                 RSCache_NameIdsFree(&ids_after);
             }
             coined++;
@@ -365,26 +358,24 @@ test_rules(const char* scratch_dir)
     int64_t id;
     int64_t sb;
 
-    /* The mark: the root's and the lanes' compacks and every pin. First
-     * appearance: the root's table, then each lane's in name order. */
+    /* The mark: the cache's compack and every pin, a world's too. First
+     * appearance: the root's table, in line order. */
     snprintf(root, sizeof(root), "%s/rules_enum", scratch_dir);
     fixture_tree(root);
     write_text(root, "configs/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
     write_text(root, "configs/all.enum", "[enum_900]\nx=1\n");
     write_text(root, "pack/t/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
-    write_text(root, "ported/b_lane/pack/enum.names", "lane_b\nours_one\n");
-    write_text(root, "ported/a_lane/pack/enum.names", "ours_two\nlane_a\n");
-    write_text(root, "ported/a_lane/configs/all.enum.compack", "150=lane_cache\n");
+    write_text(root, "configs/w/.revision", "w\n");
+    write_text(root, "configs/w/enum.names", "150=world_pin\n");
     check(Editor_AllocNsLoad(&state, root, "enum"), "rules: the fixture loads");
     check(state.high_water == 150, "rules: the mark is the highest of the compacks and the pins");
     check(state.server_base == (int64_t)RSCache_ServerOnlyIdBase(state.high_water),
         "rules: server-only ids start where the loader's rule says");
     sb = state.server_base;
-    check(agree(&state, root, "enum", "rules") == 7, "rules: the loader agrees, line for line");
+    check(agree(&state, root, "enum", "rules") == 3, "rules: the loader agrees, line for line");
     check(Editor_AllocNsLookup(&state, "ours_one", &id, NULL, 0) && id == sb, "rules: the root's first bare name");
-    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == sb + 2,
-        "rules: a lane's names follow the root's, lanes in name order");
-    check(Editor_AllocNsLookup(&state, "lane_b", &id, NULL, 0) && id == sb + 3, "rules: then the next lane's");
+    check(Editor_AllocNsLookup(&state, "ours_two", &id, NULL, 0) && id == sb + 1, "rules: then the next");
+    check(Editor_AllocNsLookup(&state, "world_pin", &id, NULL, 0) && id == 150, "rules: a world's pin is bound");
     check(Editor_AllocNsLookup(&state, "b", &id, name, sizeof(name)) && id == 7 && strcmp(name, "b") == 0,
         "rules: a compack name is bound, a trailing // note not part of it");
     check(!Editor_AllocNsLookup(&state, "enum_900", &id, NULL, 0), "rules: a numeric block is no name");
@@ -394,8 +385,6 @@ test_rules(const char* scratch_dir)
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "fresh", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == sb + 2 && strcmp(name, "fresh") == 0,
         "rules: a fresh server-only name");
-    check(Editor_AllocNsLookup(&state, "lane_a", &id, NULL, 0) && id == sb + 3,
-        "rules: and the lanes' server-only names move up one");
     check(state.table_length[0] > 6 && memcmp(state.table_text[0] + state.table_length[0] - 6, "fresh\n", 6) == 0,
         "rules: the root's table ends with the bare line, no id");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "pinned", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
@@ -404,12 +393,13 @@ test_rules(const char* scratch_dir)
     check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == sb + 2,
         "rules: and no server-only id moves (they start at the band, not past the pins)");
     write_text(root, "pack/t/enum.names", state.table_text[0]);
-    check(agree(&state, root, "enum", "rules after two coins") == 9, "rules: the loader agrees after both");
+    check(agree(&state, root, "enum", "rules after two coins") == 5, "rules: the loader agrees after both");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "a", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 5,
         "rules: a name a compack binds exists");
-    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "lane_b", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS,
-        "rules: a name a lane's table lists exists");
+    check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "world_pin", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
+              && id == 150,
+        "rules: a name a world's table pins exists");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "bad name", &id, name, sizeof(name))
               == EDITOR_ALLOC_BAD_NAME,
         "rules: a name a header cannot carry is refused");
@@ -439,20 +429,6 @@ test_rules(const char* scratch_dir)
     check(agree(&state, root, "loc", "rules (world)") == 1, "rules: the loader agrees on the tree's tables");
     Editor_AllocNsFree(&state);
 
-    /* A lane pins a name the root lists bare: that id everywhere, and the
-     * name takes no server-only place. */
-    snprintf(root, sizeof(root), "%s/rules_pinned", scratch_dir);
-    fixture_tree(root);
-    write_text(root, "pack/t/obj.names", "shared\nalone\n");
-    write_text(root, "ported/q/pack/obj.names", "40=shared\n");
-    check(Editor_AllocNsLoad(&state, root, "obj"), "rules: a lane's pin loads");
-    check(Editor_AllocNsLookup(&state, "shared", &id, NULL, 0) && id == 40, "rules: the lane's pin holds everywhere");
-    sb = state.server_base;
-    check(Editor_AllocNsLookup(&state, "alone", &id, NULL, 0) && id == sb, "rules: and takes no server-only place");
-    check(Editor_AllocNsNextId(&state, EDITOR_ALLOC_SERVER_ONLY) == sb + 1, "rules: the next is after `alone`");
-    check(agree(&state, root, "obj", "rules (lane pin)") == 3, "rules: the loader agrees");
-    Editor_AllocNsFree(&state);
-
     /* A malformed table and two pins of one name: nothing is coined. */
     snprintf(root, sizeof(root), "%s/rules_bad", scratch_dir);
     fixture_tree(root);
@@ -463,8 +439,7 @@ test_rules(const char* scratch_dir)
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
         "rules: nothing is coined from it");
     Editor_AllocNsFree(&state);
-    write_text(root, "pack/t/loc.names", "1=dup\n");
-    write_text(root, "ported/l/pack/loc.names", "2=dup\n");
+    write_text(root, "pack/t/loc.names", "1=dup\n2=dup\n");
     check(!Editor_AllocNsLoad(&state, root, "loc") && strstr(state.error, "dup") != NULL,
         "rules: two pins of one name say which");
     check(agree(&state, root, "loc", "rules (two pins)") == -1, "rules: the loader refuses them too");

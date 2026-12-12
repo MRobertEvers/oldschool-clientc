@@ -3,9 +3,10 @@
 A var's name carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on
 disk"): `varp_<name>`, `varbit_<name>`, ours `varp_torirs_<name>`. A tool that
 needs the number reads it here, from the tables the server reads:
-`configs/all.<kind>.compack` and each lane's own, and our names
-(the tree's `pack/<rev>/<kind>.names` and every lane's), whose ids are the build's
-(tools/name_ids.py: a server-only var's id is computed, never stored).
+`configs/all.<kind>.compack`, and our names (the tree's
+`pack/<rev>/<kind>.names`, and with `world` that world's own
+`configs/<world>/<kind>.names`), whose ids are the build's (tools/name_ids.py:
+a server-only var's id is computed, never stored).
 
     from var_ids import var_ids
     ids = var_ids(content)          # {("varp", "varp_qp"): 101, ...}
@@ -26,22 +27,21 @@ def _read(path, kind, out):
             out.setdefault((kind, m.group(2)), int(m.group(1)))
 
 
-def var_ids(content, lanes=True):
-    """(kind, full name) -> id, kind "varp", "varbit" or "varc". With
-    `lanes` False, our names are the root table's only."""
+def var_ids(content, world=None):
+    """(kind, full name) -> id, kind "varp", "varbit" or "varc". `world`
+    (torirs_extras, ...) adds that world's own names, numbered after the
+    tree's as the world's build numbers them."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}
-    roots = [content]
-    ported = os.path.join(content, "ported")
-    if lanes and os.path.isdir(ported):
-        roots += [os.path.join(ported, d) for d in sorted(os.listdir(ported))]
-    for root in roots:
-        for kind in ("varp", "varbit", "varc"):
-            _read(os.path.join(root, "configs", "all.%s.compack" % kind), kind, out)
     for kind in ("varp", "varbit", "varc"):
-        for name, ident, _pinned, lane in name_ids.name_ids(content, kind):
-            if lanes or lane is None:
-                out.setdefault((kind, name), ident)
+        _read(os.path.join(content, "configs", "all.%s.compack" % kind), kind, out)
+    for kind in ("varp", "varbit", "varc"):
+        table = None
+        if world is not None:
+            path = name_ids.world_table(content, world, kind)
+            table = path if os.path.isfile(path) else None
+        for name, ident, _pinned, _table in name_ids.name_ids(content, kind, world=table):
+            out.setdefault((kind, name), ident)
     return out

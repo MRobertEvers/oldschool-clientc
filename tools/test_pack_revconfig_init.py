@@ -108,9 +108,9 @@ class Tree(unittest.TestCase):
         self.assertIn("rev = osrs243", rc)
         self.assertNotIn("\nbase =", rc)  # the build's argument, not the file's
         self.assertNotIn("client =", rc)  # the group lines say what the client holds
-        # There are no lanes: the record roots are the tree's.
+        # The record roots are the tree's.
         self.assertIn("configs = configs server/scripts", rc)
-        self.assertNotIn("lanes =", rc)
+        self.assertNotIn("\nlanes", rc)
         self.assertNotIn("[name_hashes]", rc)
         self.assertIn("[dat2_pack:client]", rc)
         self.assertIn("24 = 24_gamevals.pack", rc)
@@ -120,7 +120,7 @@ class Tree(unittest.TestCase):
         # The server-only index: the packer's three groups, then every
         # `pack/osrs243/<ns>.pack` that is not an index's pack file, as a name table.
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs",
             "5 = category @ category.pack", "6 = stat @ stat.pack"])
         self.assertEqual(stats["name_tables"], 2)
         # No compiled scripts: no scripts index, no `scripts` group or source.
@@ -171,7 +171,7 @@ class Tree(unittest.TestCase):
                                         "33 = ../../server/scripts/build/scripts.pack"])
         self.assertNotIn("33 =", rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0])
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs",
             "5 = scripts", "6 = category @ category.pack", "7 = stat @ stat.pack"])
         # Elsewhere, by --scripts.
         other = os.path.join(self.root, "elsewhere")
@@ -281,7 +281,7 @@ class Tree(unittest.TestCase):
 
     def test_pure_client(self):
         """--pure: the client half lists only what the base cache holds; the
-        rest stays the server's, pinned, and is a lane candidate. The
+        rest stays the server's, pinned, and is a candidate. The
         revision's own source pack files are the cache's groups: one the
         cache lacks refuses the layout."""
         put(self.root, "configs/all.npc.compack", "0=hans\n1=man\n2=ours_in_all\n")
@@ -411,7 +411,7 @@ class Tree(unittest.TestCase):
         self.assertIn("sub/fam.npc", str(e.exception))
 
     def test_spawns_behind_a_link(self):
-        """A lane mirrors the tree with directory links: a .spawn behind one is
+        """An editor lane mirrors the tree with directory links: a .spawn behind one is
         still the tree's, and its map spawns index is still written."""
         real = os.path.join(self.root, "elsewhere", "areas")
         put(self.root, "elsewhere/areas/m50_50.spawn", "==== NPC ====\nman 3200 3200 0\n")
@@ -495,7 +495,6 @@ class Revision(unittest.TestCase):
         put(r, "configs/all.npc.compack", "0=hans\n")
         put(r, "server/scripts/build/scripts.pack", "0 = [proc,a]\n")
         put(r, "server/scripts/x/configs/m.spawn", "==== NPC ====\n")
-        put(r, "ported/lane_b/lane.ini", "default=on\n")
         put(r, "fields/npc.ini", "")
         p = "pack/osrs1/"
         put(r, p + "meta.ini", "[cache]\nepoch = 2\nrevision = 1\nrev_name = osrs1\n"
@@ -534,7 +533,7 @@ class Revision(unittest.TestCase):
         self.assertIn("\ncontent = ../..\n", rc)
         self.assertIn("\nrev = osrs1\n", rc)
         self.assertIn("\nconfigs = configs/osrs1\n", rc)
-        self.assertNotIn("\nlanes =", rc)  # none: no line
+        self.assertNotIn("\nlanes", rc)
         self.assertNotIn("\nbase =", rc)  # torirspack build --base
         self.assertNotIn("client =", rc)
         # Its names are pack/osrs1/ and configs/osrs1/, not the tree's.
@@ -563,7 +562,7 @@ class Revision(unittest.TestCase):
         self.assertEqual(read(out, "5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         self.assertEqual(body(read(out, "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs",
             "5 = scripts", "6 = engine_ids", "7 = stat @ ../../server/scripts/osrs1/stat.pack"])
 
     def test_nothing_unnamed(self):
@@ -575,7 +574,7 @@ class Revision(unittest.TestCase):
         for line in ("\nids =", "\nspawns =", "\nscripts =", "34 =", "33 =", "registers"):
             self.assertNotIn(line, rc)
         self.assertEqual(body(read(os.path.dirname(path), "32_server.pack")), [
-            "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs"])
+            "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs"])
 
     def test_tree_output_unchanged_by_revision(self):
         path, stats = init.generate(self.root, "osrs243", "/caches/cache.osrs243")

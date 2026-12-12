@@ -755,7 +755,7 @@ maped_world_map_line(
  * line points the group there, so the tree's maps/<name> -- which every
  * other revision packs -- is never written. Its member files and filepack
  * are copied; both halves are then written whole. OK with nothing to do
- * (no world, or the square is a world's, a lane's or scratch already).
+ * (no world, or the square is a world's or scratch already).
  */
 static enum EditorHost_Status
 square_move_to_world(
@@ -1034,7 +1034,7 @@ handle_bake(
 /* Document handlers                                                   */
 /* ------------------------------------------------------------------ */
 
-/** "m50_50" or "ported/<lane>/maps/m50_50": the key the file layer takes. */
+/** "m50_50" or "maps/<world>/m50_50": the key the file layer takes. */
 static void
 square_file_key(
     char* out,
@@ -1054,7 +1054,7 @@ square_file_key(
  * alias, which has no storage to name.
  *
  * REFUSED when the square is open from a DIFFERENT storage: the document is
- * keyed by coordinates (one world, one square per place), so a lane's copy
+ * keyed by coordinates (one world, one square per place), so a world's copy
  * and the tree's cannot both be open.
  */
 static enum EditorHost_Status
@@ -2344,8 +2344,8 @@ handle_save_as(
     }
     /* The types whose records are a block of fields and an id a name table
      * pins. The floors are two of them (the Palette's New underlay / New
-     * overlay): their ids are pinned in pack/<rev>/<type>.names too -- a ported
-     * lane's underlays are in its pack/<rev>/underlay.names the same way -- and a
+     * overlay): their ids are pinned in pack/<rev>/<type>.names too -- a world's
+     * underlays are in its configs/<world>/underlay.names the same way -- and a
      * map states one as the id + 1. */
     if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0
         && strcmp(type, "underlay") != 0 && strcmp(type, "overlay") != 0 )

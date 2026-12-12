@@ -9,7 +9,7 @@
  * dbrow every `*.dbtable`), on the name and constant lookups its encoders make,
  * and on a short list of global inputs no encoder can be traced through
  * (fields/, content.ini, meta.ini, the asset and interface indexes, the param
- * types, this binary, the lanes). `<server_dir>/cp.state` keeps, per type, the
+ * types, this binary). `<server_dir>/cp.state` keeps, per type, the
  * hash of its files, every lookup with a digest of its answer, the archives it
  * wrote and what it printed. A build reuses a type whose files and answers did
  * not move, byte for byte, and repacks the rest.
@@ -33,7 +33,7 @@ enum CP_Lookup
     CP_LOOKUP_NAME_FIND = 1,  /* cp_name_find(type, name) -> id */
     CP_LOOKUP_NAME_ALLOC = 2, /* cp_name_find_alloc(type, name) -> id */
     CP_LOOKUP_NAME_GET = 3,   /* cp_name_get(type, id) -> name */
-    CP_LOOKUP_NAME_LANE = 4,  /* cp_name_is_lane(type, name) */
+    /* 4 was cp_name_is_lane, with the lanes; not reused. */
     CP_LOOKUP_CONST_INT = 5,  /* cp_resolve_caret(^name) -> int */
     CP_LOOKUP_CONST_TEXT = 6, /* cp_value_constant_text(name) -> text */
 };
@@ -78,8 +78,6 @@ int
 cp_server_up_to_date(
     const char* srcdir,
     const char* server_dir,
-    const char* const* lanes,
-    int lane_count,
     const char* argv0);
 
 /** Per type and names: see cp_pack.c. */
@@ -153,7 +151,7 @@ cp_server_stamp_write(
  * model. A unit is one config type; its key is the same hash of its own files
  * and routing files, its recorded lookups are replayed the same way, and the
  * global inputs (fields/, content.ini, meta.ini, the asset and interface
- * indexes, the param types, this binary, the lanes) repack every type when
+ * indexes, the param types, this binary) repack every type when
  * they move. `<out>/cp.client.state` keeps the keys and lookups.
  *
  * What differs is the output. The client cache is written IN PLACE (copied

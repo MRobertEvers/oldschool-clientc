@@ -29,15 +29,15 @@ run=${TORIRS_SHOT_RUNS:-$here/runs}/$name; rm -rf $run; mkdir -p $run/saves
 mobile=0
 case $lane in
   cs2|classic548)
-        manifest=manifest_osrs239_curses.ini; mode=0; frame='gameframe-layout/classic-fixed';    extra_args=() ;;
+        manifest=manifest_osrs239.ini; mode=0; frame='gameframe-layout/classic-fixed';    extra_args=() ;;
   classic161)
-        manifest=manifest_osrs239_curses.ini; mode=1; frame='gameframe-layout/classic-fixed';    extra_args=() ;;
+        manifest=manifest_osrs239.ini; mode=1; frame='gameframe-layout/classic-fixed';    extra_args=() ;;
   modern164)
-        manifest=manifest_osrs239_curses.ini; mode=2; frame='gameframe-layout/modern-resizable'; extra_args=() ;;
+        manifest=manifest_osrs239.ini; mode=2; frame='gameframe-layout/modern-resizable'; extra_args=() ;;
   stone601)
-        manifest=manifest_osrs239_curses.ini; mode=0; frame='mobile-gameframe/stone-drawer';     extra_args=(); mobile=1 ;;
+        manifest=manifest_osrs239.ini; mode=0; frame='mobile-gameframe/stone-drawer';     extra_args=(); mobile=1 ;;
   native548)
-        manifest=manifest_osrs239_curses.ini; mode=0; frame=auto;                                extra_args=() ;;
+        manifest=manifest_osrs239.ini; mode=0; frame=auto;                                extra_args=() ;;
   cs1|dat1_254)
         manifest=manifest_rs254lc.ini;        mode=0; frame=auto;                                extra_args=(--offline) ;;
   # The CS1 lane LOGGED IN, against a real LostCity server. @see lostcity.sh

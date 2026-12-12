@@ -1,5 +1,7 @@
 # Summoning texture review
 
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
+
 Rev-530 textures are procedural material graphs; osrs239 textures are sprite-backed records.
 There is no lossless id conversion.  This file is the approval record for the deliberately
 human part of the Summoning port: no `signoff` value becomes `ok` without a reviewer looking
@@ -8,7 +10,7 @@ at both the rig-labelled and material renders.
 ## The setting in force: `material_mode=face_colour`
 
 **Every shipping cohort manifest states `material_mode=face_colour` inside its
-`[import:...]` section, and the lane is authored with that mode.**  Read this section before
+`[import:...]` section, and the Summoning assets are authored with that mode.**  Read this section before
 changing a manifest or re-running an import; the mode decides what the models look like, and
 the wrong one is not obviously wrong at import time.
 
@@ -23,10 +25,10 @@ the wrong one is not obviously wrong at import time.
 `mapped_texture` is the default whenever a texture map is in scope — and for a legacy
 `[import:scape2009]` manifest one always is, because `load_texture_map_file` loads
 `texture_map_530_to_239.ini` automatically when the manifest states no `[texture_map]` of its
-own.  So **omitting `material_mode` silently selects `mapped_texture`**, which is how the lane
+own.  So **omitting `material_mode` silently selects `mapped_texture`**, which is how the assets
 acquired it without anyone choosing it.
 
-That mode is wrong for this lane, twice over:
+That mode is wrong for these assets, twice over:
 
 1. **It made the familiars invisible.**  A rev-530 model's textured faces are mapped by HD
    render types 1-3 (cylinder/cube/sphere), and OB3/V3 stores no p/m/n triangle for those —
@@ -41,10 +43,10 @@ That mode is wrong for this lane, twice over:
    unicorn as a dark blob, the pyrelord as a black smudge.  Under `face_colour` they are a
    grey steel titan, a white unicorn and a red pyrelord — the models as authored.
 
-`face_colour` reproduces the pre-texture-map lane byte-for-byte (verified against commit
+`face_colour` reproduces the pre-texture-map import byte-for-byte (verified against commit
 `3eb10a0d81` for 139 of the 145 re-authored models; the other six postdate it).
 
-Re-author the lane with:
+Re-author the assets with:
 
 ```sh
 make -C 3rd/rscache/tools cachepack
@@ -52,16 +54,16 @@ for manifest in docs/summoning_port/*_530.ini; do
   case "$(basename "$manifest")" in corpus_cohort_530.ini|roster_assets_530.ini) continue;; esac
   3rd/rscache/tools/cachepack/cachepack import --manifest "$manifest" --apply --textures-only
 done
-make -C src torirsserver-cache-summoning
+make -C src torirsserver-servcache-torirs_extras
 ```
 
-The two skipped manifests write **review-only** lanes and must not be re-run: `corpus_cohort`
+The two skipped manifests write **review-only** assets and must not be re-run: `corpus_cohort`
 authors 121 unadmitted models, and `roster_assets` rewrites the frozen roster, which
 `test_summoning_phase5a` rejects as "preserved review-only source fingerprint changed".
 
 `texture_map_530_to_239.ini` is retained, not deleted: it is still the approval record below,
 and it is what a future `material_mode=mapped_texture` manifest would consume.  Nothing in the
-shipping lane reads it while `face_colour` is in force.
+shipping import reads it while `face_colour` is in force.
 
 ## Review procedure
 
@@ -71,7 +73,7 @@ For each admitted model, render a source/target pair twice:
 3rd/rscache/tools/anim_compare/anim_compare \
   --a-rev rs530 --a-cache /Users/matthewevers/Documents/git_repos/2009scape/Server/data/cache \
   --a-seq <source-seq> --a-model <source-model> \
-  --b-cache cache.osrs239.summoning --b-rev osrs239 \
+  --b-cache <the torirs_extras cache> --b-rev osrs239 \
   --b-seq <target-seq> --b-model <target-model> \
   --frames 0-0 --size 256x256 --by-label --sheet --out build/summoning-texture-review/<name>/by-label
 
@@ -106,7 +108,7 @@ for manifest in docs/summoning_port/*_cohort_530.ini \
   3rd/rscache/tools/cachepack/cachepack import \
     --manifest "$manifest" --apply --textures-only
 done
-make -C src torirsserver-cache-summoning
+make -C src torirsserver-servcache-torirs_extras
 ```
 
 The importer requires exactly 680 rows, and refuses a textured model whose source material is
@@ -130,7 +132,7 @@ approved import cannot leak a source material id into the destination cache.
 rendered by `anim_compare`, which does not draw through the destination's SD raster — so they
 could not show what the mapped textures actually did in the client, which was to erase the
 model.  Dreadfowl survived the switch to `mapped_texture` looking correct only because almost
-none of its faces are textured; the heavily-textured familiars did not.  The lane is authored
+none of its faces are textured; the heavily-textured familiars did not.  The assets are authored
 `material_mode=face_colour` and these mappings are inert.  Any future re-approval must judge
 the material result from a **client screenshot**, not an `anim_compare` sheet — that is the
 concrete form of the "do not infer approval from an untextured render" rule above.

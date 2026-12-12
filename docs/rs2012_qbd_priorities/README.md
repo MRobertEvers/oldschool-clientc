@@ -9,7 +9,7 @@ npc's model1 and model2 merged as the client merges them), rendered by
 Regenerate everything below with:
 
 ```sh
-tools/rs2012_qbd_prio.sh          # writes run/, never the lane
+tools/rs2012_qbd_prio.sh          # writes run/, never the import
 ```
 
 ## The pictures
@@ -17,7 +17,7 @@ tools/rs2012_qbd_prio.sh          # writes run/, never the lane
 | | |
 |---|---|
 | [00_head_before_after.png](images/00_head_before_after.png) | the pair stacked, if you only look at one |
-| [01_head_before.png](images/01_head_before.png) | lane as shipped: RS727 priorities honoured |
+| [01_head_before.png](images/01_head_before.png) | import as shipped: RS727 priorities honoured |
 | [02_head_after.png](images/02_head_after.png) | authored bands |
 | [03_head_zbuffer_reference.png](images/03_head_zbuffer_reference.png) | what a z-buffer would show, flat shaded |
 | [04_error_mask_before.png](images/04_error_mask_before.png) | red = a surface painted in front of one that is nearer |
@@ -61,7 +61,7 @@ can be compared in the engine rather than only in this folder:
 ```sh
 tools/rs2012_qbd_prio.sh                          # solve -> docs/rs2012_qbd_priorities/run/
 python3 tools/rs2012_qbd_register_authored.py     # register, idempotent
-make -C src torirsserver-cache-rs2012                  # re-pack
+make -C src torirsserver-servcache-torirs_extras                  # re-pack
 ```
 
 | | symbol | npc id | model1 / model2 |
@@ -75,6 +75,6 @@ names, and those differ from the originals only in their face render
 priorities. Anything that looks different between the two is the sort and
 nothing else.
 
-The lane's own records are untouched: this adds files and lines, it replaces
+The import's own records are untouched: this adds files and lines, it replaces
 nothing. Spawning it needs a server-side spawn like any other npc; nothing in
 the encounter code references it.

@@ -18,7 +18,7 @@ test-spawn-codec:
 		$(EDITOR_CONTENT_DIR)/server/scripts
 
 # The server loader's suppression row (`-name x z level`), through
-# ToriRSServer_ContentLoadSpawns on a temp two-lane spawn tree written under
+# ToriRSServer_ContentLoadSpawns on a temp two-file spawn tree written under
 # $(OBJ_DIR)/tmp. Links the content loader the way ToriRSServer_Pack does,
 # minus that tool's main().
 SPAWN_SUPPRESS_TEST_OBJS = rscache_unity.o bzip.o bzip_encode.o miniz.o xteas.o

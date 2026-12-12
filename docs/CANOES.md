@@ -472,7 +472,7 @@ TORIRSSERVER_SAVES=$scratch/saves SDL_VIDEODRIVER=dummy \
 TORIRS_ORBIT_CAM=512,300,110 TORIRS_MAX_FRAMES=600 \
 TORIRS_BMP_SERIES=$scratch/chop,330,12,20 \
 TORIRS_SIM_OPLOC="330,1,3241,3235,12163" TORIRS_NET_CHEAT="canoe 1" \
-./run-live.sh --skip-checks manifests/manifest_osrs239_torirs.ini asdf a
+./run-live.sh --skip-checks manifests/manifest_osrs243.ini asdf a
 ```
 
 The player swings the axe, the tree **falls over through seq 3304** rather than

@@ -48,7 +48,7 @@ test-boot-bar
 test-boot-pump-stats
 test-bootmanifest
 test-cache-mounts
-test-cache-overlay-stale
+test-content-cache-stale
 test-cache-provider-invalidate
 test-cache-provider-obj-index
 test-cache-trim

@@ -13,7 +13,7 @@
  *   Lumbridge         an area or region name (a page of the Area dropdown),
  *                     else a collection name (the AREAS document); exact
  *                     names first, then the first that contains the text
- *   lane:mylane       a lane's squares (storage ported/mylane/maps)
+ *   world:torirs      a world's own squares (storage maps/torirs)
  *   instance:         the instance space (EDITOR_PICKER_INSTANCE_*): the
  *                     unmapped high-coordinate squares instances are built in
  *   instance:<name>   an area or collection of that name
@@ -46,8 +46,8 @@ enum Editor_PickerFindKind
     EDITOR_PICKER_FIND_TILE,
     /** Anything else: an area, region or collection name. */
     EDITOR_PICKER_FIND_NAME,
-    /** "lane:<name>". */
-    EDITOR_PICKER_FIND_LANE,
+    /** "world:<name>". */
+    EDITOR_PICKER_FIND_WORLD,
     /** "instance:" (name empty) or "instance:<name>". */
     EDITOR_PICKER_FIND_INSTANCE,
 };
@@ -62,13 +62,13 @@ struct Editor_PickerFindQuery
     int tile_x;
     int tile_z;
     int level;
-    /** NAME, LANE, INSTANCE: the name, trimmed (may be "" for INSTANCE). */
+    /** NAME, WORLD, INSTANCE: the name, trimmed (may be "" for INSTANCE). */
     char name[EDITOR_PICKER_NAME_MAX];
 };
 
 /**
  * Parse `text`. Returns 0 when it says nothing Find can use: empty, "m50"
- * without its z, a square coordinate past 255, a level past 3, "lane:" with
+ * without its z, a square coordinate past 255, a level past 3, "world:" with
  * no name, more than three numbers. Pure.
  */
 int
@@ -86,8 +86,8 @@ enum Editor_PickerFindMatchKind
     EDITOR_PICKER_MATCH_AREA,
     /** A collection: `collection` (index into the names given). */
     EDITOR_PICKER_MATCH_COLLECTION,
-    /** A lane's squares: `storage`. */
-    EDITOR_PICKER_MATCH_LANE,
+    /** A world's squares: `storage`. */
+    EDITOR_PICKER_MATCH_WORLD,
     /** The instance space. */
     EDITOR_PICKER_MATCH_INSTANCE,
 };
@@ -110,7 +110,7 @@ struct Editor_PickerFindMatch
 /**
  * Answer `query` against `picker`'s atlas and the `collection_count`
  * collection names (`collections` may be NULL when the count is 0). Returns
- * 0 when nothing matches: a name no area, region or collection has, a lane
+ * 0 when nothing matches: a name no area, region or collection has, a world
  * the atlas holds no storage for. A cell always matches (an empty one is
  * where New would create). A square on the current page stays on it. Pure.
  */
@@ -122,11 +122,11 @@ Editor_PickerFindResolve(
     int collection_count,
     struct Editor_PickerFindMatch* out);
 
-/** The lane name of storage `storage` ("ported/<lane>/maps" -> "<lane>"),
- *  or of a lane square's full key ("ported/<lane>/maps/m16_101"); 0 (and
- *  "") when it is not a lane's (maps/). */
+/** The world name of storage `storage` ("maps/<world>" -> "<world>"), or
+ *  of a world square's full key ("maps/<world>/m16_101"); 0 (and "") when
+ *  it is not a world's (maps/, "maps/m16_101", scratch). */
 int
-Editor_PickerLaneName(
+Editor_PickerWorldName(
     const char* storage,
     char out[EDITOR_PICKER_NAME_MAX]);
 

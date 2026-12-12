@@ -245,22 +245,6 @@ struct SSC_Compiler
      */
     const char* last_dbcolumn_types;
 
-    /**
-     * Set while the file being read is a lane seam (struct SSC_SourceRoot's
-     * `weak`), so a name a real lane already declared is stepped over here
-     * rather than reported as a duplicate.
-     */
-    int weak_source;
-    /** Script id -> 1 when a strong root declared it. A weak declaration is an
-     *  override candidate only against those: two weak files sharing a name is
-     *  the ordinary duplicate, not a seam. */
-    uint8_t* name_strong;
-    /** The seam names a lane took over, so the compile pass drops those bodies
-     *  instead of writing them over the lane's at the same id. */
-    char (*shadowed)[SSC_MAX_NAME];
-    int shadowed_count;
-    int shadowed_capacity;
-
     /** Optional: told every script name a compile looks up (ssc_build.c). */
     SSC_QueryObserver observe;
     void* observe_context;
@@ -544,39 +528,6 @@ script_name_index(struct SSC_Compiler* compiler, int id)
 
     if( compiler->name_slots[slot] < 0 )
         compiler->name_slots[slot] = id;
-}
-
-/* ------------------------------------------------------------------ */
-/* Lane seams                                                          */
-/* ------------------------------------------------------------------ */
-
-/** Was this name declared by a lane, leaving the base tree's seam unused? */
-static int
-is_shadowed(struct SSC_Compiler* compiler, const char* name)
-{
-    int i;
-
-    for( i = 0; i < compiler->shadowed_count; i++ )
-    {
-        if( strcmp(compiler->shadowed[i], name) == 0 )
-            return 1;
-    }
-    return 0;
-}
-
-static void
-shadow_add(struct SSC_Compiler* compiler, const char* name)
-{
-    if( compiler->shadowed_count == compiler->shadowed_capacity )
-    {
-        int capacity = compiler->shadowed_capacity ? compiler->shadowed_capacity * 2 : 32;
-        char (*grown)[SSC_MAX_NAME] = (char (*)[SSC_MAX_NAME])ToriMem_Realloc(
-            ToriMem_Compiler(), compiler->shadowed, (size_t)capacity * SSC_MAX_NAME);
-
-        compiler->shadowed = grown;
-        compiler->shadowed_capacity = capacity;
-    }
-    snprintf(compiler->shadowed[compiler->shadowed_count++], SSC_MAX_NAME, "%s", name);
 }
 
 /*
@@ -3539,7 +3490,6 @@ SSC_New(struct SSC_Symbols* symbols)
     compiler->name_param_kinds = (uint8_t (*)[SS_MAX_PARAM_TYPES])ToriMem_Calloc(
         ToriMem_Compiler(), SSC_MAX_SCRIPTS, SS_MAX_PARAM_TYPES);
     compiler->name_capacity = SSC_MAX_SCRIPTS;
-    compiler->name_strong = (uint8_t*)ToriMem_Calloc(ToriMem_Compiler(), SSC_MAX_SCRIPTS, 1);
     compiler->name_slots =
         (int32_t*)ToriMem_Alloc(ToriMem_Compiler(), SSC_NAME_SLOTS * sizeof(int32_t));
     memset(compiler->name_slots, -1, SSC_NAME_SLOTS * sizeof(int32_t));
@@ -3563,14 +3513,12 @@ SSC_Free(struct SSC_Compiler* compiler)
     ToriMem_Free(ToriMem_Compiler(), compiler->scripts);
     ToriMem_Free(ToriMem_Compiler(), compiler->names);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_slots);
-    ToriMem_Free(ToriMem_Compiler(), compiler->name_strong);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_int_args);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_str_args);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_str_return);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_int_returns);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_str_returns);
     ToriMem_Free(ToriMem_Compiler(), compiler->name_param_kinds);
-    ToriMem_Free(ToriMem_Compiler(), compiler->shadowed);
     ToriMem_Free(ToriMem_Compiler(), compiler);
 }
 
@@ -3642,7 +3590,7 @@ read_file(const char* path, size_t* out_length)
  * and signatures, nothing that depends on any other file or on the symbol
  * table — so an incremental build can keep a file's declarations and skip
  * reading it. SSC_DeclarePrepare and SSC_DeclareAt then register those against
- * the whole pack: the duplicate rules, the seam rule, and the id. The id is the
+ * the whole pack: the duplicate rules and the id. The id is the
  * caller's to choose (ssc_build.c keeps them stable across builds); SSC_Declare
  * is the old single-call form and hands out the next free id.
  */
@@ -3829,7 +3777,6 @@ SSC_DeclarePrepare(
     struct SSC_Compiler* compiler,
     const struct SSC_Decl* decl,
     const char* path,
-    int weak,
     struct SSC_Diag* diag)
 {
     int existing;
@@ -3839,23 +3786,6 @@ SSC_DeclarePrepare(
     assert(path);
 
     existing = script_id_for_name(compiler, decl->name);
-
-    /*
-     * A seam a lane took over. The lane's declaration already holds the
-     * name and this one must not become a second id — that is precisely
-     * the duplicate the check below refuses. Recorded rather than merely
-     * skipped, because the emit pass has to drop this body too: it would
-     * otherwise resolve the same name back to the lane's id and write
-     * the default over the lane's real script.
-     *
-     * Only against the strong roots. Two seams sharing a name, or two
-     * lanes, is the ordinary duplicate and is still an error.
-     */
-    if( weak && existing >= 0 && compiler->name_strong[existing] )
-    {
-        shadow_add(compiler, decl->name);
-        return 0;
-    }
 
     /*
      * Some script names are singleton entry points. Two declarations
@@ -3927,8 +3857,7 @@ int
 SSC_DeclareAt(
     struct SSC_Compiler* compiler,
     const struct SSC_Decl* decl,
-    int id,
-    int weak)
+    int id)
 {
     assert(compiler);
     assert(decl);
@@ -3943,7 +3872,6 @@ SSC_DeclareAt(
 
     snprintf(compiler->names[id], SSC_MAX_NAME, "%s", decl->name);
     script_name_index(compiler, id);
-    compiler->name_strong[id] = (uint8_t)!weak;
     compiler->name_int_args[id] = decl->int_args;
     compiler->name_str_args[id] = decl->str_args;
     compiler->name_str_return[id] = decl->str_return;
@@ -3981,12 +3909,10 @@ SSC_Declare(
     ok = 1;
     for( int i = 0; i < count && ok; i++ )
     {
-        int prepared = SSC_DeclarePrepare(compiler, &decls[i], path, compiler->weak_source, diag);
-
-        if( prepared < 0 )
+        if( SSC_DeclarePrepare(compiler, &decls[i], path, diag) < 0 )
             ok = 0;
-        else if( prepared > 0 )
-            ok = SSC_DeclareAt(compiler, &decls[i], compiler->name_count, compiler->weak_source);
+        else
+            ok = SSC_DeclareAt(compiler, &decls[i], compiler->name_count);
     }
     ToriMem_Free(ToriMem_Compiler(), decls);
     return ok;
@@ -4392,32 +4318,6 @@ SSC_CompileFile(
             continue;
         }
 
-        /*
-         * The other half of the seam override (see SSC_Declare): this name
-         * belongs to a lane in this build, so the default body is discarded
-         * rather than finished. finish_script resolves by name, and the name now
-         * answers with the lane's id — writing there would replace the lane's
-         * script with the stub, which is the failure this whole mechanism
-         * exists to avoid, and it would do it silently.
-         *
-         * A shadowed seam cannot carry stacked headers with it: those names
-         * would alias onto a body that is not being emitted. Say so rather than
-         * dropping them.
-         */
-        if( compiler->weak_source && is_shadowed(compiler, compiler->build.name) )
-        {
-            if( pending_count )
-            {
-                fail(compiler,
-                     "lane seam '%s' shares a body with %d other declaration(s); "
-                     "give each seam its own body",
-                     compiler->build.name, pending_count);
-                break;
-            }
-            build_release_strings(compiler);
-            continue;
-        }
-
         if( !finish_script(compiler) )
             break;
 
@@ -4451,8 +4351,8 @@ compare_paths(const void* a, const void* b)
 /**
  * Is `path` this exclusion, or inside it?
  *
- * Compared as whole path components, so excluding `.../ported_curses` cannot
- * also take `.../ported_curses_extra` with it.
+ * Compared as whole path components, so excluding `.../cooking` cannot also
+ * take `.../cooking_extra` with it.
  */
 static int
 path_is_within(const char* path, const char* prefix)
@@ -4557,12 +4457,9 @@ SSC_CompileRoots(
     int exclude_count,
     struct SSC_Diag* diag)
 {
-    char** strong = NULL;
-    int strong_count = 0;
-    int strong_capacity = 0;
-    char** weak = NULL;
-    int weak_count = 0;
-    int weak_capacity = 0;
+    char** sources = NULL;
+    int source_count = 0;
+    int source_capacity = 0;
     int ok = 1;
     int i;
 
@@ -4583,8 +4480,8 @@ SSC_CompileRoots(
          * never cancels a root of its own.
          *
          * Every other root is an exclusion too, and that is not a convenience:
-         * a lane's scripts and the base tree's seams both live *inside* `--src`,
-         * so without this each of them is walked twice — once by the root that
+         * a world's own folder (server/scripts/torirs/) lives *inside* the
+         * tree's `server/scripts/`, so without this it is walked twice — once by the root that
          * contains it and once as itself — and every name in it is a duplicate
          * declaration. Deriving it here rather than asking each caller to
          * subtract its own roots is what keeps that from being a footgun with
@@ -4607,45 +4504,23 @@ SSC_CompileRoots(
             assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
             kept[kept_count++] = exclusion;
         }
-        if( roots[i].weak )
-            collect_sources(roots[i].dir, kept, kept_count, &weak, &weak_count,
-                            &weak_capacity);
-        else
-            collect_sources(roots[i].dir, kept, kept_count, &strong, &strong_count,
-                            &strong_capacity);
+        collect_sources(roots[i].dir, kept, kept_count, &sources, &source_count,
+                        &source_capacity);
     }
     /* Sorted so script ids are stable across machines — the container indexes
      * by id, and a gosub compiled today must still resolve tomorrow. Sorted
      * across roots rather than per root, so which root a file arrived through
      * cannot move it. */
-    qsort(strong, (size_t)strong_count, sizeof(char*), compare_paths);
-    qsort(weak, (size_t)weak_count, sizeof(char*), compare_paths);
+    qsort(sources, (size_t)source_count, sizeof(char*), compare_paths);
 
-    /*
-     * Every strong name first. A seam only knows it lost once the lane that
-     * defines the same name has been declared, and the declare pass is a single
-     * forward walk, so the two sets cannot be interleaved.
-     */
-    for( i = 0; i < strong_count && ok; i++ )
-        ok = SSC_Declare(compiler, strong[i], diag);
-    compiler->weak_source = 1;
-    for( i = 0; i < weak_count && ok; i++ )
-        ok = SSC_Declare(compiler, weak[i], diag);
-    compiler->weak_source = 0;
+    for( i = 0; i < source_count && ok; i++ )
+        ok = SSC_Declare(compiler, sources[i], diag);
+    for( i = 0; i < source_count && ok; i++ )
+        ok = SSC_CompileFile(compiler, sources[i], diag);
 
-    for( i = 0; i < strong_count && ok; i++ )
-        ok = SSC_CompileFile(compiler, strong[i], diag);
-    compiler->weak_source = 1;
-    for( i = 0; i < weak_count && ok; i++ )
-        ok = SSC_CompileFile(compiler, weak[i], diag);
-    compiler->weak_source = 0;
-
-    for( i = 0; i < strong_count; i++ )
-        ToriMem_Free(ToriMem_Compiler(), strong[i]);
-    ToriMem_Free(ToriMem_Compiler(), strong);
-    for( i = 0; i < weak_count; i++ )
-        ToriMem_Free(ToriMem_Compiler(), weak[i]);
-    ToriMem_Free(ToriMem_Compiler(), weak);
+    for( i = 0; i < source_count; i++ )
+        ToriMem_Free(ToriMem_Compiler(), sources[i]);
+    ToriMem_Free(ToriMem_Compiler(), sources);
     return ok;
 }
 
@@ -4661,7 +4536,6 @@ SSC_CompileDir(
     assert(dir);
 
     root.dir = dir;
-    root.weak = 0;
     return SSC_CompileRoots(compiler, &root, 1, NULL, 0, diag);
 }
 
@@ -4703,7 +4577,6 @@ SSC_RecompileFile(struct SSC_Compiler* compiler, const char* path, struct SSC_Di
     }
     /* The declaration-only candidate owns no script bodies yet. */
     next->name_count = compiler->name_count;
-    memcpy(next->name_strong, compiler->name_strong, (size_t)compiler->name_count);
     memcpy(next->names, compiler->names, (size_t)compiler->name_count * sizeof(*compiler->names));
     memcpy(next->name_slots, compiler->name_slots, SSC_NAME_SLOTS * sizeof(int32_t));
 #define COPY_DECL(field) memcpy(next->field, compiler->field, (size_t)compiler->name_count * sizeof(*compiler->field))
@@ -4889,7 +4762,6 @@ SSC_ScriptQueryDigest(
     h = ssc_hash_u64(h, (uint64_t)(uint32_t)id);
     if( id < 0 )
         return h;
-    h = ssc_hash_u64(h, compiler->name_strong[id]);
     h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_int_args[id]);
     h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_args[id]);
     h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_return[id]);
@@ -4897,25 +4769,6 @@ SSC_ScriptQueryDigest(
     h = ssc_hash_u64(h, (uint64_t)(uint8_t)compiler->name_str_returns[id]);
     return ssc_hash_u64(h, ssc_hash_bytes(compiler->name_param_kinds[id], SS_MAX_PARAM_TYPES,
                                           SSC_HASH_SEED));
-}
-
-int
-SSC_IsShadowed(
-    struct SSC_Compiler* compiler,
-    const char* name)
-{
-    assert(compiler);
-    assert(name);
-    return is_shadowed(compiler, name);
-}
-
-void
-SSC_SetWeakSource(
-    struct SSC_Compiler* compiler,
-    int weak)
-{
-    assert(compiler);
-    compiler->weak_source = weak;
 }
 
 void

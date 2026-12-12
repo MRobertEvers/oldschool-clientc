@@ -324,7 +324,7 @@ enforces that when it validates a reference table and fails the boot with
 `JS5_ERROR_REFERENCE` (11) rather than truncating the id, which would silently
 serve a different archive.
 
-This is not theoretical here. `cache.osrs239.summoning` holds model ids up to
+This is not theoretical here. `<the torirs_extras cache>` holds model ids up to
 124175 in table 7, so it **cannot be served over JS5** as built:
 
 ```
@@ -335,7 +335,7 @@ cache: the JS5 server answered (1.0MB) but the client rejected its metadata —
 ```
 
 It is a property of the cache and not of this lane: the desktop client and
-`make -C src test-js5 JS5_TEST_CACHE=cache.osrs239.summoning` fail at the same
+`make -C src test-js5 JS5_TEST_CACHE=<the torirs_extras cache>` fail at the same
 table with the same code. Serving such a cache needs either ids packed under
 65536 or a protocol that can carry a wider one. The removed wire lane had no
 such limit; with it gone, those caches cannot be run in a browser today.

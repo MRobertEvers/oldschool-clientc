@@ -322,13 +322,14 @@ struct cat_job_dir
 struct cat_job
 {
     enum cat_job_phase phase;
-    /** The next root to open: k_cat_roots, then `lanes`. */
+    /** The next root to open: k_cat_roots, then `storages`. */
     int root;
     int depth;
     struct cat_job_dir stack[CAT_JOB_DEPTH];
-    /** "maps" and the lanes' maps/, in the order the full scan walks them. */
-    char** lanes;
-    int lane_count;
+    /** "maps" and the worlds' maps/<world>, in the order the full scan
+     *  walks them. */
+    char** storages;
+    int storage_count;
     struct ToriRSMapEdCatalogStats stats;
     /** The warm build on its worker thread (cat_warm_thread_start / join):
      *  while `thread_live`, the thread owns every field of the catalog and
@@ -392,11 +393,11 @@ struct ToriRSMapEdCatalog
     int32_t* path_slots;
     int path_slot_count;
 
-    /** "maps", then "ported/<lane>/maps" per lane directory, by name. */
+    /** "maps", then "maps/<world>" per world folder, by name. */
     char** storages;
     int storage_count;
     /** The last maps scan changed the list: square rows index it, so the
-     *  merge must run even when no file changed (a new, empty lane). */
+     *  merge must run even when no file changed (a new, empty world). */
     int storages_changed;
 
     /* the merge */
@@ -441,7 +442,7 @@ struct ToriRSMapEdCatalog
     /** Bumped by every merge; the held query is keyed on it. */
     uint32_t revision;
     /** Bumped by a merge of a built index that took in a maps change (a
-     *  square file parsed or gone, a lane): the atlas holders want it. */
+     *  square file parsed or gone, a world): the atlas holders want it. */
     uint32_t maps_revision;
     /** Record indices by kind (cat_kind_index), for `kind_index_revision`. */
     int32_t* kind_records;
@@ -1179,7 +1180,7 @@ cat_parse_names(
         const struct RSCache_NameId* row = &ids.rows[i];
         struct cat_contrib* c;
 
-        if( (row->lane != -1 && row->lane != RSCACHE_NAMEIDS_WORLD) || row->repeat )
+        if( row->repeat )
             continue;
         c = cat_contrib_add(
             src, kind, TORIRSMAPED_PROV_NAMES | (row->pinned ? TORIRSMAPED_PROV_CLIENT : TORIRSMAPED_PROV_SERVER));
@@ -1705,10 +1706,9 @@ cat_parse_spawn(
     }
 }
 
-/** The square's key from its file path: "maps/m50_50.jm2" -> "m50_50",
- *  "ported/l/maps/m16_101.jl2" -> "ported/l/maps/m16_101", a world's
- *  "maps/torirs/m30_30.jm2" -> "maps/torirs/m30_30" (its storage, as
- *  cat_square_storage_index matches it). */
+/** The square's key from its file path: "maps/m50_50.jm2" -> "m50_50", a
+ *  world's "maps/torirs/m30_30.jm2" -> "maps/torirs/m30_30" (its storage,
+ *  as cat_square_storage_index matches it). */
 static void
 cat_square_key(
     const char* path,
@@ -2579,88 +2579,96 @@ cat_storage_cmp(
 }
 
 static void
-cat_lanes_free(
-    char** lanes,
+cat_storages_free(
+    char** dirs,
     int count)
 {
     for( int i = 0; i < count; i++ )
-        ToriMem_Free(ToriMem_Editor(), lanes[i]);
-    ToriMem_Free(ToriMem_Editor(), lanes);
+        ToriMem_Free(ToriMem_Editor(), dirs[i]);
+    ToriMem_Free(ToriMem_Editor(), dirs);
 }
 
 static void
-cat_lanes_add(
-    char*** lanes,
+cat_storages_add(
+    char*** dirs,
     int* count,
     int* cap,
     const char* storage)
 {
-    *lanes = cat_grow(*lanes, cap, *count + 1, sizeof(**lanes));
-    (*lanes)[*count] = ToriMem_Strdup(ToriMem_Editor(), storage);
-    assert((*lanes)[*count]);
+    *dirs = cat_grow(*dirs, cap, *count + 1, sizeof(**dirs));
+    (*dirs)[*count] = ToriMem_Strdup(ToriMem_Editor(), storage);
+    assert((*dirs)[*count]);
     (*count)++;
 }
 
-/** "maps", then "ported/<lane>/maps" for every lane directory, in the
- *  order the directory lists them (the order the scan walks them). */
+/** Whether `name`, an entry of maps/, could be a world's folder: not a dot
+ *  name, and not shaped like a square's file ("m50_50.jm2", "l26_66.map"). */
+static int
+cat_world_dir_name(const char* name)
+{
+    int x;
+    int z;
+    int used = 0;
+
+    if( name[0] == '\0' || name[0] == '.' || strchr(name, '.') )
+        return 0;
+    if( sscanf(name, "m%d_%d%n", &x, &z, &used) == 2 && name[used] == '\0' )
+        return 0;
+    return 1;
+}
+
+/** "maps", then "maps/<world>" for every world folder under maps/
+ *  (maps/osrs1, maps/torirs), in the order the directory lists them (the
+ *  order the scan walks them). */
 static char**
-cat_lanes(
+cat_storage_dirs(
     struct ToriRSMapEdCatalog* catalog,
     int* out_count)
 {
     char dir_path[CAT_PATH_MAX * 2];
     DIR* dir;
     struct dirent* entry;
-    char** lanes = NULL;
+    char** storages = NULL;
     int count = 0;
     int cap = 0;
 
-    cat_lanes_add(&lanes, &count, &cap, "maps");
-    /* The active world's own squares (cat_world_note ran first). */
-    if( g_cat_world[0] )
-    {
-        char world_maps[CAT_PATH_MAX];
-        struct stat st;
-
-        snprintf(world_maps, sizeof(world_maps), "maps/%s", g_cat_world);
-        snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, world_maps);
-        if( stat(dir_path, &st) == 0 && S_ISDIR(st.st_mode) )
-            cat_lanes_add(&lanes, &count, &cap, world_maps);
-    }
-    snprintf(dir_path, sizeof(dir_path), "%s/ported", catalog->content_dir);
+    cat_storages_add(&storages, &count, &cap, "maps");
+    snprintf(dir_path, sizeof(dir_path), "%s/maps", catalog->content_dir);
     dir = opendir(dir_path);
     while( dir && (entry = readdir(dir)) != NULL )
     {
         char full[CAT_PATH_MAX * 2];
         char storage[CAT_PATH_MAX];
         struct stat st;
-        if( entry->d_name[0] == '.' )
+        /* maps/ holds every square's files: only a name with no '.' is
+         * stat'ed. */
+        if( !cat_world_dir_name(entry->d_name) )
             continue;
-        snprintf(full, sizeof(full), "%s/ported/%s", catalog->content_dir, entry->d_name);
+        snprintf(full, sizeof(full), "%s/maps/%s", catalog->content_dir, entry->d_name);
         catalog->counters.stats++;
         if( stat(full, &st) != 0 || !S_ISDIR(st.st_mode) )
             continue;
-        snprintf(storage, sizeof(storage), "ported/%s/maps", entry->d_name);
-        cat_lanes_add(&lanes, &count, &cap, storage);
+        snprintf(storage, sizeof(storage), "maps/%s", entry->d_name);
+        cat_storages_add(&storages, &count, &cap, storage);
     }
     if( dir )
         closedir(dir);
     *out_count = count;
-    return lanes;
+    return storages;
 }
 
-/** A copy of `lanes` as the storage list holds it: "maps", then the lanes
+/** A copy of `dirs` as the storage list holds it: "maps", then the worlds
  *  by name. */
 static char**
-cat_lanes_sorted(
-    char* const* lanes,
+cat_storages_sorted(
+    char* const* dirs,
     int count)
 {
     char** sorted = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*sorted));
     assert(sorted);
     for( int i = 0; i < count; i++ )
     {
-        sorted[i] = ToriMem_Strdup(ToriMem_Editor(), lanes[i]);
+        sorted[i] = ToriMem_Strdup(ToriMem_Editor(), dirs[i]);
         assert(sorted[i]);
     }
     if( count > 2 )
@@ -2669,7 +2677,7 @@ cat_lanes_sorted(
 }
 
 static int
-cat_lanes_same(
+cat_storages_same(
     char* const* a,
     int a_count,
     char* const* b,
@@ -2691,23 +2699,23 @@ cat_storages_adopt(
     char** sorted,
     int count)
 {
-    catalog->storages_changed = !cat_lanes_same(catalog->storages, catalog->storage_count, sorted, count);
-    cat_lanes_free(catalog->storages, catalog->storage_count);
+    catalog->storages_changed = !cat_storages_same(catalog->storages, catalog->storage_count, sorted, count);
+    cat_storages_free(catalog->storages, catalog->storage_count);
     catalog->storages = sorted;
     catalog->storage_count = count;
 }
 
-/** maps/, then every lane's maps/; rebuilds the storage list. */
+/** maps/, then every world's maps/<world>; rebuilds the storage list. */
 static void
 cat_scan_maps(struct ToriRSMapEdCatalog* catalog)
 {
     int count;
-    char** lanes = cat_lanes(catalog, &count);
+    char** dirs = cat_storage_dirs(catalog, &count);
 
     for( int i = 0; i < count; i++ )
-        cat_walk(catalog, lanes[i], 0, cat_classify_maps);
-    cat_storages_adopt(catalog, cat_lanes_sorted(lanes, count), count);
-    cat_lanes_free(lanes, count);
+        cat_walk(catalog, dirs[i], 0, cat_classify_maps);
+    cat_storages_adopt(catalog, cat_storages_sorted(dirs, count), count);
+    cat_storages_free(dirs, count);
 }
 
 static int
@@ -2847,7 +2855,7 @@ cat_merge_contrib(
     if( !name || !c->prov )
         return;
     /* Every trigger header is its own record: two files may both say
-     * [opheld1,x] for different lanes, and a record view shows each. */
+     * [opheld1,x] for different worlds, and a record view shows each. */
     r = c->kind == TORIRSMAPED_CATALOG_TRIGGER ? -1
                                                : cat_record_find_merge(catalog, c->kind, name, c->id);
     if( r < 0 )
@@ -3147,7 +3155,7 @@ cat_merge_atlas(struct ToriRSMapEdCatalog* catalog)
 {
     /* Both tables by record id, as long as the highest id the tree states:
      * the underlays were 256 slots, the cache's own, and a record made in
-     * the tree (or a ported lane's, 1100 and up) coloured nothing. */
+     * the tree (or a world's, 1100 and up) coloured nothing. */
     int32_t* ul_rgb = NULL;
     int ul_count = 0;
     int32_t* ov_rgb = NULL;
@@ -3819,9 +3827,9 @@ cat_job_abort(struct ToriRSMapEdCatalog* catalog)
     struct cat_job* job = &catalog->job;
     while( job->depth > 0 )
         closedir(job->stack[--job->depth].dir);
-    cat_lanes_free(job->lanes, job->lane_count);
-    job->lanes = NULL;
-    job->lane_count = 0;
+    cat_storages_free(job->storages, job->storage_count);
+    job->storages = NULL;
+    job->storage_count = 0;
     ToriMem_Free(ToriMem_Editor(), job->queue);
     job->queue = NULL;
     job->queue_count = 0;
@@ -4116,7 +4124,7 @@ cat_warm_step(
 
 /**
  * Start a pass: the warm build when there is no index, else a freshness
- * sweep. A sweep that finds the lane directories changed (a lane came or
+ * sweep. A sweep that finds the world folders changed (a world came or
  * went: every square's storage index may move) runs the whole refresh at
  * once instead, and the job stays idle.
  */
@@ -4136,18 +4144,18 @@ cat_job_begin(struct ToriRSMapEdCatalog* catalog)
         catalog->sources[i].seen = 0;
     if( catalog->path_slot_count == 0 )
         cat_path_index_rebuild(catalog);
-    job->lanes = cat_lanes(catalog, &job->lane_count);
-    sorted = cat_lanes_sorted(job->lanes, job->lane_count);
+    job->storages = cat_storage_dirs(catalog, &job->storage_count);
+    sorted = cat_storages_sorted(job->storages, job->storage_count);
     if( !catalog->built )
-        cat_storages_adopt(catalog, sorted, job->lane_count);
-    else if( !cat_lanes_same(catalog->storages, catalog->storage_count, sorted, job->lane_count) )
+        cat_storages_adopt(catalog, sorted, job->storage_count);
+    else if( !cat_storages_same(catalog->storages, catalog->storage_count, sorted, job->storage_count) )
     {
-        cat_lanes_free(sorted, job->lane_count);
+        cat_storages_free(sorted, job->storage_count);
         (void)cat_refresh(catalog, 0, NULL);
         return;
     }
     else
-        cat_lanes_free(sorted, job->lane_count);
+        cat_storages_free(sorted, job->storage_count);
     job->phase = CAT_JOB_SCAN;
 }
 
@@ -4183,10 +4191,10 @@ cat_job_step(
                 char dir_path[CAT_PATH_MAX * 2];
                 const char* root_rel;
                 DIR* dir;
-                if( job->root >= CAT_ROOT_COUNT + job->lane_count )
+                if( job->root >= CAT_ROOT_COUNT + job->storage_count )
                     break;
                 root_rel = job->root < CAT_ROOT_COUNT ? cat_root_rel(catalog, job->root)
-                                                      : job->lanes[job->root - CAT_ROOT_COUNT];
+                                                      : job->storages[job->root - CAT_ROOT_COUNT];
                 snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, root_rel);
                 dir = root_rel[0] ? opendir(dir_path) : NULL;
                 if( dir )
@@ -4531,7 +4539,7 @@ ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog)
  * its type and kind when some walk records it as a source, else 0 (outside
  * every root, below a root that is not walked recursively, under a name
  * starting with '.', or a name no classifier takes). A square file's maps
- * storage ("maps" or "ported/<lane>/maps") goes to `storage`, "" otherwise.
+ * storage ("maps" or "maps/<world>") goes to `storage`, "" otherwise.
  */
 static int
 cat_classify_path(
@@ -4572,19 +4580,10 @@ cat_classify_path(
         }
         return k_cat_roots[r].classify(rel_dir, name, out_type, out_kind);
     }
-    /* maps/, the active world's "maps/<world>", or a lane's:
-     * "ported/<lane>/maps" (cat_lanes). */
+    /* maps/, or a world's "maps/<world>" (cat_storage_dirs). */
     if( strcmp(rel_dir, "maps") != 0
-        && !(g_cat_world[0] && strncmp(rel_dir, "maps/", 5) == 0 && strcmp(rel_dir + 5, g_cat_world) == 0) )
-    {
-        const char* lane = rel_dir + 7;
-        const char* lane_end;
-        if( strncmp(rel_dir, "ported/", 7) != 0 || lane[0] == '.' )
-            return 0;
-        lane_end = strchr(lane, '/');
-        if( !lane_end || lane_end == lane || strcmp(lane_end, "/maps") != 0 )
-            return 0;
-    }
+        && (strncmp(rel_dir, "maps/", 5) != 0 || strchr(rel_dir + 5, '/') || !cat_world_dir_name(rel_dir + 5)) )
+        return 0;
     if( !cat_classify_maps(rel_dir, name, out_type, out_kind) )
         return 0;
     snprintf(storage, storage_size, "%s", rel_dir);
@@ -4734,24 +4733,24 @@ ToriRSMapEdCatalog_RefreshPaths(
         touched[touched_count++] = index;
     }
 
-    /* A square in a lane directory the storage list does not have: list the
-     * lanes again (what RefreshMaps's scan would have adopted). A sweep in
-     * flight walks the lane list it began with and would drop that lane's
+    /* A square in a world folder the storage list does not have: list the
+     * worlds again (what RefreshMaps's scan would have adopted). A sweep in
+     * flight walks the world list it began with and would drop that world's
      * squares as unseen at its end, so it goes; its reason to run (the
      * interval, or a save's `invalid`) still stands for the next request. */
     if( storages_stale )
     {
-        int lane_count;
-        char** lanes = cat_lanes(catalog, &lane_count);
-        char** sorted = cat_lanes_sorted(lanes, lane_count);
-        cat_lanes_free(lanes, lane_count);
-        if( cat_lanes_same(catalog->storages, catalog->storage_count, sorted, lane_count) )
-            cat_lanes_free(sorted, lane_count);
+        int dir_count;
+        char** dirs = cat_storage_dirs(catalog, &dir_count);
+        char** sorted = cat_storages_sorted(dirs, dir_count);
+        cat_storages_free(dirs, dir_count);
+        if( cat_storages_same(catalog->storages, catalog->storage_count, sorted, dir_count) )
+            cat_storages_free(sorted, dir_count);
         else
         {
             if( catalog->job.phase == CAT_JOB_SCAN )
                 cat_job_abort(catalog);
-            cat_storages_adopt(catalog, sorted, lane_count);
+            cat_storages_adopt(catalog, sorted, dir_count);
         }
     }
 
@@ -4778,7 +4777,7 @@ ToriRSMapEdCatalog_RefreshPaths(
     ToriMem_Free(ToriMem_Editor(), gone);
 
     /* RefreshMaps's rule (cat_finish): any change merges; a square file
-     * parsed or gone, or the lane list moved, is a maps change. */
+     * parsed or gone, or the world list moved, is a maps change. */
     t2 = cat_now_ms();
     maps_changed |= catalog->storages_changed;
     changed = parsed > 0 || removed > 0 || catalog->storages_changed;
@@ -4795,7 +4794,7 @@ ToriRSMapEdCatalog_RefreshPaths(
     if( getenv("TORIRS_CATALOG_TRACE") )
         fprintf(stderr,
             "catalog: refresh paths: %d named, %d parsed, %d removed%s; stat %.1f ms, parse %.1f ms, merge %.1f ms\n",
-            count, parsed, removed, storages_stale ? ", lanes re-listed" : "", t1 - t0, t2 - t1, cat_now_ms() - t2);
+            count, parsed, removed, storages_stale ? ", worlds re-listed" : "", t1 - t0, t2 - t1, cat_now_ms() - t2);
     /* all.loc alone is 86 MB: do not keep its buffer for the server's life */
     if( catalog->scratch_cap > 4 * 1024 * 1024 )
     {
@@ -6440,7 +6439,7 @@ cat_merge_rank(const struct cat_source* src)
     case CAT_SRC_OVERLAY:
         base = strrchr(src->path, '/');
         base = base ? base + 1 : src->path;
-        return strstr(src->path, "ported/") || strstr(base, ".generated.") ? 2 : 3;
+        return strstr(base, ".generated.") ? 2 : 3;
     default:
         return -1;
     }
@@ -6765,7 +6764,7 @@ ToriRSMapEdCatalog_EncodeSquares(
     assert(doc->square_count <= EDITOR_DOC_MAX_SQUARES);
 
     /* The authority's open squares: flag their rows, and give a row to the
-     * ones that are not on disk yet. A created square in a lane directory
+     * ones that are not on disk yet. A created square in a world folder
      * that does not exist yet brings its storage along. */
     doc_flags = ToriMem_Calloc(ToriMem_Editor(), (size_t)catalog->square_count + 1, sizeof(uint32_t));
     assert(doc_flags);

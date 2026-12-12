@@ -86,12 +86,12 @@ test_world_table(void)
                                    &ids, err, (int)sizeof(err)));
     CHECK(ids.count == 4);
     row = RSCache_NameIdsFind(&ids, "varp_torirs_world_quest");
-    CHECK(row && row->lane == RSCACHE_NAMEIDS_WORLD && !row->pinned &&
+    CHECK(row && row->world && !row->pinned &&
           row->id == RSCACHE_SERVER_ONLY_BAND + 2);
     row = RSCache_NameIdsFind(&ids, "varp_world_client");
-    CHECK(row && row->lane == RSCACHE_NAMEIDS_WORLD && row->pinned && row->id == 4000 && row->line == 2);
+    CHECK(row && row->world && row->pinned && row->id == 4000 && row->line == 2);
     row = RSCache_NameIdsFind(&ids, "varp_torirs_b");
-    CHECK(row && row->lane == -1 && row->id == tree.rows[1].id);
+    CHECK(row && !row->world && row->id == tree.rows[1].id);
     RSCache_NameIdsFree(&ids);
     RSCache_NameIdsFree(&tree);
 

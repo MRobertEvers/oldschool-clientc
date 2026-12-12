@@ -1,5 +1,7 @@
 # Phase 5c: corpus familiar/pouch cohort — Luna handoff
 
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
+
 **Status:** planned. This is the next Summoning slice; it authorizes no import or runtime change by itself.
 
 “Luna” is the implementing agent in this handoff, not the unrelated diary-rabbit NPC named Luna. The project has no existing “Phase 5.6” label, so this document uses the next queue label, **5c**, to avoid conflating an agent/model version with a porting phase.
@@ -88,7 +90,7 @@ Void torcher, Void shifter, and Rune minotaur remain in the 45. Their unusual so
 
 4. Do not accept pets, scrolls, tertiary inputs, potions, source synths, source audio closure, combat attack/defend/death animation roles, locs, spotanims, wilderness forms, or a bare summoning generated name. The manifest uses npc_sounds=no and exports only the selected NPC and pouch roots.
 
-5. Work only in the separately staged Summoning lane and its matching asset roots. Never move the review roster to another live lane, park it under a suffix, or make the ordinary flag-off cache see it.
+5. Work only in the torirs_extras world's `summoning/` folders and its matching asset roots. Never move the review roster to another world, park it under a suffix, or make the torirs or osrs243 world see it.
 
 6. Do not run ASAN on this Mac. Every client acceptance run uses a fresh TORIRSSERVER_SAVES=$(mktemp -d) and a normal embedded build.
 
@@ -100,7 +102,7 @@ Void torcher, Void shifter, and Rune minotaur remain in the 45. Their unusual so
 | docs/summoning_port/corpus_cohort_530.ini | Generated narrow importer manifest. It exports only the 45 NPC and 45 pouch roots with npc_sounds=no. |
 | OSRS-Content/osrs-content/port/summoning_corpus_530.map | Separate exact corpus closure ledger; every row is minted/unreviewed until a distinct human material review. |
 | docs/summoning_port/roster_boundary_530.json | Adds the corpus prefix, all 90 roots, one dedicated ledger record, and measured non-overlapping reservations; keeps Dreadfowl and review-only data unchanged. |
-| cohort-named lane files/assets | summoning_cohort_corpus.{npc,obj,seq,...}, cohort-named model/animset/framemap files, and cohort-only pack/allocation rows. |
+| cohort-named world files/assets | summoning_cohort_corpus.{npc,obj,seq,...}, cohort-named model/animset/framemap files, and cohort-only pack/allocation rows. |
 | source-catalog generator/checker | Rebuilds the catalog/INI deterministically and rejects any source-set drift before import. |
 | corpus structural and runtime tests | New phase-5c tests; the existing phase-5a and phase-5b tests remain regressions. |
 
@@ -167,7 +169,7 @@ If a dry import discovers a pet, synth/audio, scroll, combat-only sequence, unsu
 
 ### 4. Apply only the measured closure and sanitize the visible surface
 
-After the catalog, boundary, and dry-run closure agree, run the apply once into the cohort-named lane. Check that the new ledger has exactly the catalog's rows, each with an exact summoning_cohort_corpus_* destination name and minted/unreviewed disposition/signoff.
+After the catalog, boundary, and dry-run closure agree, run the apply once into the cohort-named files. Check that the new ledger has exactly the catalog's rows, each with an exact summoning_cohort_corpus_* destination name and minted/unreviewed disposition/signoff.
 
 Audit generated NPC and pouch configs before staging:
 
@@ -181,7 +183,7 @@ Make sanitation deterministic and testable—prefer importer policy or a checked
 
 ### 5. Generate a multi-familiar runtime registry
 
-Refactor the two-familiar dispatch in ported/scape2009_summoning/scripts/summoning_spirit_wolf.rs2 into shared lifecycle code plus a checked generated corpus dispatch fragment. Do not create 45 divergent copies of the Dreadfowl script.
+Refactor the two-familiar dispatch in server/scripts/torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2 into shared lifecycle code plus a checked generated corpus dispatch fragment. Do not create 45 divergent copies of the Dreadfowl script.
 
 For each catalog row, generate:
 
@@ -197,7 +199,7 @@ The generic lifecycle must preserve current gates (feature enabled, level, point
 
 ### 6. Add permanent structural gates
 
-Add tools/test_summoning_phase5c_corpus.py and a test-summoning-phase5c-corpus Make target. Make torirsserver-cache-summoning and test-port depend on it, but keep client acceptance separate from ordinary flag-off cache construction.
+Add tools/test_summoning_phase5c_corpus.py and a test-summoning-phase5c-corpus Make target. Make torirsserver-servcache-torirs_extras and test-port depend on it, but keep client acceptance separate from ordinary torirs cache construction.
 
 The structural test must execute a non-zero number of checks and prove:
 
@@ -234,8 +236,8 @@ Run all feature-on outputs in disposable directories. The final evidence set is:
     python3 tools/test_summoning_phase5a.py --tree OSRS-Content/osrs-content
     make -C src test-summoning-phase5b
     make -C src test-summoning-phase5c-corpus
-    make -C src torirsserver-cache-summoning
-    make -C src torirsserver-scripts-summoning
+    make -C src torirsserver-servcache-torirs_extras
+    make -C src torirsserver-scripts-torirs_extras
     make -C src test-summoning-phase5c-corpus-runtime
     make -C src test-summoning-isolation
     make -C src test-summoning-byte-identity \

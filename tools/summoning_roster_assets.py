@@ -187,7 +187,7 @@ def build_manifest(
         "from_cache=../../../2009scape/Server/data/cache",
         "to_rev=osrs239",
         "to_tree=../../OSRS-Content/osrs-content",
-        "lane=ported/scape2009_summoning",
+        "dest=scape2009_summoning",
         "ledger=port/summoning_530.map",
         "# A dedicated prefix prevents this candidate from truncating the Spirit-wolf cohort configs.",
         "prefix=summoning_roster_530",

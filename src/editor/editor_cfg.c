@@ -1647,12 +1647,12 @@ Editor_CfgLayerRank(const char* overlay)
     if( !overlay || !overlay[0] )
         return 0;
     /* A world's own record (configs/<world>/, editor_alloc.h): its client
-     * section, as a ported lane's own records are. */
+     * section, a generated layer's rank. */
     if( strncmp(overlay, "world:", 6) == 0 )
         return 1;
     base = strrchr(overlay, '/');
     base = base ? base + 1 : overlay;
-    if( strstr(overlay, "ported/") || strstr(base, ".generated.") )
+    if( strstr(base, ".generated.") )
         return 1;
     return 2;
 }

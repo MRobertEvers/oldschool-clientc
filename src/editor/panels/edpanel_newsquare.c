@@ -74,7 +74,7 @@ struct NewSquarePanel
     int panel;
     int row_intro;
     int dropdown_storage;
-    int input_lane;
+    int input_world;
     int row_template;
     int radio_template[3];
     int row_source;
@@ -104,7 +104,7 @@ struct NewSquarePanel
     /** The scratch square New offers to reopen ("" none). */
     char unplaced_key[EDITOR_DOC_KEY_MAX];
 
-    /** Storage rows: label, and the picker storage index (-1 = new lane). */
+    /** Storage rows: label, and the picker storage index (-1 = new world). */
     char storage_labels[NEWSQUARE_STORAGE_ROWS][TORIRS_CHROME_LABEL_MAX];
     const char* storage_rows[NEWSQUARE_STORAGE_ROWS];
     int storage_index[NEWSQUARE_STORAGE_ROWS];
@@ -177,7 +177,7 @@ newsquare_read(
     form->storage = row >= 0 && row < self->storage_count ? self->storage_index[row] : -2;
     if( form->storage == -2 )
         form->storage = 1 << 20; /* nothing chosen: out of range, refused */
-    snprintf(form->new_lane, sizeof(form->new_lane), "%s", ToriRSChrome_Text(ui->chrome, self->input_lane));
+    snprintf(form->new_world, sizeof(form->new_world), "%s", ToriRSChrome_Text(ui->chrome, self->input_world));
     form->template_kind = EDITOR_DOC_TEMPLATE_EMPTY;
     for( int i = 0; i < 3; i++ )
         if( ToriRSChrome_Checked(ui->chrome, self->radio_template[i]) )
@@ -206,14 +206,14 @@ newsquare_layout(
     int const save_as = self->mode == EDITOR_NEW_SQUARE_SAVE_AS;
     int template_kind = EDITOR_DOC_TEMPLATE_EMPTY;
     int row = ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_storage);
-    int const new_lane = row >= 0 && row < self->storage_count && self->storage_index[row] < 0;
+    int const new_world = row >= 0 && row < self->storage_count && self->storage_index[row] < 0;
 
     for( int i = 0; i < 3; i++ )
         if( ToriRSChrome_Checked(ui->chrome, self->radio_template[i]) )
             template_kind = i;
 
     ToriRSChrome_SetHidden(ui->chrome, self->dropdown_storage, !save_as);
-    ToriRSChrome_SetHidden(ui->chrome, self->input_lane, !save_as || !new_lane);
+    ToriRSChrome_SetHidden(ui->chrome, self->input_world, !save_as || !new_world);
     ToriRSChrome_SetHidden(ui->chrome, self->row_template, save_as);
     for( int i = 0; i < 3; i++ )
         ToriRSChrome_SetHidden(ui->chrome, self->radio_template[i], save_as);
@@ -428,7 +428,7 @@ newsquare_fill_storages(
             n++;
         }
     }
-    snprintf(self->storage_labels[n], TORIRS_CHROME_LABEL_MAX, "New lane...");
+    snprintf(self->storage_labels[n], TORIRS_CHROME_LABEL_MAX, "New world...");
     self->storage_rows[n] = self->storage_labels[n];
     self->storage_index[n] = -1;
     n++;
@@ -482,7 +482,7 @@ Editor_NewSquare_Open(
                 }
         }
     }
-    ToriRSChrome_SetText(ui->chrome, self->input_lane, "");
+    ToriRSChrome_SetText(ui->chrome, self->input_world, "");
     newsquare_fill_storages(ui, self, prefer);
 
     if( mode == EDITOR_NEW_SQUARE_NEW )
@@ -705,7 +705,7 @@ newsquare_create_block(
     cell = *form;
     cell.mode = EDITOR_NEW_SQUARE_NEW;
     cell.storage = Editor_PickerStorageIndex(picker, "maps");
-    cell.new_lane[0] = '\0';
+    cell.new_world[0] = '\0';
     for( int i = 0; i < block.count; i++ )
     {
         struct Editor_NewSquareCheck check;
@@ -964,7 +964,7 @@ newsquare_activate(
         ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
         return 1;
     }
-    if( widget == self->input_lane || widget == self->dropdown_storage || widget == self->slider_height
+    if( widget == self->input_world || widget == self->dropdown_storage || widget == self->slider_height
         || widget == self->input_place || widget == self->dropdown_block
         || widget == self->slider_underlay || widget == self->radio_template[0]
         || widget == self->radio_template[1] || widget == self->radio_template[2] || widget == self->check_spawns )
@@ -1004,9 +1004,9 @@ Editor_NewSquare_Register(struct EditorUi* ui)
     self->row_intro = ToriRSChrome_Label(chrome, self->panel, "");
     self->dropdown_storage = ToriRSChrome_Dropdown(chrome, self->panel, "Stored in", NULL, 0, -1);
     ToriRSChrome_SetTooltip(chrome, self->dropdown_storage,
-        "maps/ is what the cache pack reads; a lane ships with its lane");
-    self->input_lane = ToriRSChrome_TextInput(chrome, self->panel, "Lane", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_lane, "The new lane's directory: ported/<lane>/maps");
+        "maps/ is what the cache pack reads; maps/<world>/ is a world's");
+    self->input_world = ToriRSChrome_TextInput(chrome, self->panel, "World", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_world, "The new world's folder: maps/<world>");
     self->row_template = ToriRSChrome_Label(chrome, self->panel, "Starts as");
     for( int i = 0; i < 3; i++ )
         self->radio_template[i] =

@@ -118,9 +118,9 @@ Mechanics:
 ### What "several animations" means here, honestly
 
 The tool accepts `--cache` + `--frames` and treats pose as a sampling axis —
-every pose × every angle feeds one set of counters. On the QBD lane this axis
+every pose × every angle feeds one set of counters. On the QBD import this axis
 is **dark**: every animation frame collapses the model to a point because the
-lane's framemaps do not decode under the destination cache's codec (see
+import's framemaps do not decode under the destination cache's codec (see
 `docs/backporting_zbuffer_models.md` §Rule 2a). The pose guard detects the
 collapse, drops the poses, and refuses to author rather than rank against
 garbage. Until the framemap decode is fixed, both searches run on the bind
@@ -159,7 +159,7 @@ climb, floor 40                     37526   14.383%      3
 as shipped (inherited)              48841   18.720%      8
 ```
 
-The headline for this lane is unchanged and now machine-verified per run: the
+The headline for this import is unchanged and now machine-verified per run: the
 inherited RS727 priorities are the worst candidate by 3×, and nothing beats
 stripping them. The tool writes the depth-sort model and says so.
 
@@ -192,7 +192,7 @@ numbers instead of the flattering one. Until the internal painter reproduces
 the engine's flexible-priority splice and its exact bucket order, the slow
 search optimizes a close cousin of the truth.
 
-**Verdict for this lane:** ship the fast winner (strip). The slow machinery
+**Verdict for this import:** ship the fast winner (strip). The slow machinery
 works, finds genuine improvements under its objective, refuses ties, and bakes
 its fuzz into valid `.ob3`s — but its measured advantage does not yet survive
 contact with the real sorter, and a tool that ships on its own say-so against
@@ -267,6 +267,6 @@ pixels provably behind the true surface. Stricter metric, same verdict.
   judge above: the engine now scores every candidate itself. The internal
   painter remains available (`--internal-judge`) purely as a fast proposer
   diagnostic.
-- **Animation axis dark on this lane** (framemap codec, above).
+- **Animation axis dark on this import** (framemap codec, above).
 - **The smoke test showed the fast table can differ run to run** with sampling
   density; the seeds and densities in this record are what the numbers mean.

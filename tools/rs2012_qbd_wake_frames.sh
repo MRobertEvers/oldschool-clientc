@@ -2,7 +2,7 @@
 #
 # Render the QBD encounter start — seq rs2012_seq_16714, the wake the session
 # script queues at rs2012_qbd_wake — one folder per animation frame, each with
-# the lane model as it ships and the priority-authored model side by side.
+# the world's model as it ships and the priority-authored model side by side.
 #
 #   tools/rs2012_qbd_wake_frames.sh            # all 108 frames
 #   STRIDE=4 tools/rs2012_qbd_wake_frames.sh   # every 4th
@@ -13,9 +13,10 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-LANE="${LANE:-OSRS-Content/osrs-content/models/ported/rs2012_qbd_td}"
+LANE="${LANE:-OSRS-Content/osrs-content/models/torirs_extras}"
 AUTHORED="${AUTHORED:-docs/rs2012_qbd_priorities/run}"
-CACHE="${CACHE:-cache.osrs239.rs2012}"
+# The torirs_extras world's client cache: make -C src torirsserver-servcache-torirs_extras
+CACHE="${CACHE:-build/servcache/torirs_extras/client}"
 OUT="${OUT:-docs/rs2012_qbd_wake}"
 SEQ="${SEQ:-rs2012_seq_16714}"
 STRIDE="${STRIDE:-1}"
@@ -38,7 +39,7 @@ import re, sys
 sys.path.insert(0, "tools")
 import config_text
 cfg = config_text.read_text(
-    "OSRS-Content/osrs-content/ported/rs2012_qbd_td/configs/rs2012.seq")
+    "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq")
 block = re.search(rf"\[{sys.argv[1]}\]\n(.*?)(?=\n\[|\Z)", cfg, re.S).group(1)
 ids = [m.group(1) for m in re.finditer(r"frame=(\d+),(\d+)", block)]
 with open("build/wake.frames", "w", newline="\n") as f:

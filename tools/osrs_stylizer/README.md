@@ -366,7 +366,7 @@ animations working. Everything here scores renders from the repo's own
 `gen_engine_poly_corpus.py` renders BOTH classes through `rs2012_model_view`
 (4 yaws, pitch 128, 256px on `#808080` — the classic corpus recipe): class
 `osrs` = classic small cache natives, class `highpoly` = the imported
-high-poly lane (`models/ported/**` plus the densest natives). Because the
+high-poly set (`models/torirs_extras/**` plus the densest natives). Because the
 renderer is identical for both, the only separable signal left is the *mesh
 style itself* — poly density, silhouette, faceting.
 
@@ -434,12 +434,12 @@ to happen up front — a bake or a repair applied afterwards would be measured
 as damage the reduction caused.
 
 **Material backport** (`--backport`) re-runs `rs2012_material_bake` on the
-lane before the search sees the parts. This has to come first because the bake
+QBD import before the search sees the parts. This has to come first because the bake
 changes face *counts*, not just colours — fully transparent faces are dropped
 — so a baseline banked before it is a baseline of a different model. The baked
 OB3s land in `<run>/backport/` and the content tree is never written to.
 `--matte N` is the main dial (0 keeps the HD texture's full contrast, 100
-flattens each material to one colour; the current lane carries 60), with
+flattens each material to one colour; the current import carries 60), with
 `--face-color-bake`, `--face-color-strength`, `--no-face-alpha-bake` and
 `--wisp-alpha` deciding what happens to faces whose material was erased.
 `--backport-cache` is the HD cache materials are read *from* and is not
@@ -583,7 +583,7 @@ the same guided flow in `--mode author`, prefilled from the run that produced
 the candidate: `--author-from` points at that exact `cand/<tag>` (or `best/`),
 the source stays whatever the search used (its preset, or all four of
 model/seq/seqcfg/cache), `--author-out` is the directory those parts were read
-from, `--pack` is that lane's `pack/7_models.pack`, and the pack ids are
+from, `--pack` is the torirs_extras world's `pack/torirs_extras/7_models.pack`, and the pack ids are
 the numeric stems of the original filenames in preset order — which is the
 pairing `--mode author` assumes. Where the parts came from is read off
 `config.model`, or the preset when the run passed only `--preset`; explicitly
@@ -645,9 +645,9 @@ real asset:
 ```bash
 python osrsify.py --mode author --preset qbd \
     --author-from tools/osrs_stylizer/runs/<study>/best \
-    --author-out OSRS-Content/osrs-content/models/ported/rs2012_qbd_td \
+    --author-out OSRS-Content/osrs-content/models/torirs_extras \
     --author-suffix _lowpoly \
-    --pack OSRS-Content/osrs-content/ported/rs2012_qbd_td/pack/7_models.pack \
+    --pack OSRS-Content/osrs-content/pack/torirs_extras/7_models.pack \
     --pack-id 110662 --pack-id 110663 \
     --max-verts 6000 --max-faces 6000
 ```
@@ -680,7 +680,7 @@ python osrsify.py --mode author --preset qbd \
 Two things this deliberately does **not** do: it leaves the npc record alone
 (repointing a form's `model1=`/`model2=` at a new id is an editorial decision,
 not a mechanical one), and it does not re-pack the cache. It prints both as
-the next steps — the second is `make -C src torirsserver-cache-rs2012`.
+the next steps — the second is `make -C src torirsserver-servcache-torirs_extras`.
 
 ---
 

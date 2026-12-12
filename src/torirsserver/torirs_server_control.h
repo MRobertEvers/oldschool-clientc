@@ -492,17 +492,13 @@ struct ToriRSServerCache;
 
 /**
  * The server-cache reload's check of a rebuilt cache's mapspawns index: it
- * decodes, and it was merged from `lanes` in that order (the running
- * world's). Returns the decoded index, ready for
+ * decodes. Returns the decoded index, ready for
  * ToriRSServer_WorldReloadSpawnsStaged, or NULL after a report into `why`;
  * the running tables are not touched either way.
  */
 struct ToriRSServerSpawnsStaged*
 ToriRSServer_ContentSpawnsStage(
     struct ToriRSServerCache* cache,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count,
     char* why,
     size_t why_cap);
 

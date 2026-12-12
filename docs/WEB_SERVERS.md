@@ -397,10 +397,10 @@ live world's layout, pack/torirs (scripts from `build_torirs` too): this is
 the live deploy's command. The client cache is built with no base
 (`--exact`), so every group the world does not change is the pristine
 `cache.<world>`'s own bytes, and a client holding that cache fetches only the
-world's groups (10). It refuses `--lane`: a cache lane is baked over the
-cache outside the pack revconfig, and the server refuses a client cache its
-server cache is not stamped with. `--lane torirslive` is the old spelling
-of `--server-cache` and builds the same package, with a note in the log. `make -C src torirsserver-servcache` builds the same pair for a
+world's groups (10). `--lane torirslive` is the old spelling of
+`--server-cache` (the live host's build script still passes it) and builds
+the same package, with a note in the log; any other `--lane` is refused,
+since there are no lanes: a world is a pack revconfig. `make -C src torirsserver-servcache` builds the same pair for a
 developer into `build/servcache/<world>/`.
 
 Behind a TLS-terminating reverse proxy: `ws=ws` on `https://host/torirs/`

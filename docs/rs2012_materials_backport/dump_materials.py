@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the lane's mask materials, and what the raster makes of them, to PNG.
+"""Render the QBD import's mask materials, and what the raster makes of them, to PNG.
 
 HISTORICAL: the --alpha-textures flag this needs was removed with the
 imported-material kernels, so the first command below no longer runs and the
@@ -28,7 +28,7 @@ import sys
 
 from PIL import Image, ImageDraw
 
-TREE = "OSRS-Content/osrs-content/sprites/ported/rs2012_qbd_td"
+TREE = "OSRS-Content/osrs-content/sprites/torirs_extras"
 OUT = "docs/rs2012_materials_backport/images"
 REPORT = "docs/rs2012_materials_backport/bake_report.txt"
 

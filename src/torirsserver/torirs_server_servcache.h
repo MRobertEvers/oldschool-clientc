@@ -25,11 +25,9 @@
  *     A cache with no such index, or one that does not decode, is a refusal
  *     to boot.
  *
- * Lanes: the `lanes` group says which lanes the records were composed with
- * (`[sources] lanes`) and which the scripts were compiled with; the mapspawns
- * index says which its rows were merged from. The boot loads exactly those
- * lanes and refuses a cache whose three lists disagree
- * (ToriRSServer_ServCacheLanesCheck, ToriRSServer_ContentLoadSpawnsFromCache).
+ * Names: the `names` group says which revision's name tables the records
+ * were encoded with (`rev <rev>` for a world whose pack revconfig keeps its
+ * own, `[sources] names = revision`); the boot reads that revision's meta.ini.
  *
  * Freshness: the `inputs` group lists every file the build read, with its
  * size and hash, and sscompile's manifest of the script sources. The boot
@@ -94,8 +92,9 @@ struct ToriRSServerCache
     struct TorirsPack_GroupFiles fields;
     /** `client_ids`: file id = config kind, a TorirsPack_IdsEncode list. */
     struct TorirsPack_GroupFiles client_ids;
-    /** `lanes`: what the records (and the scripts) were composed with. */
-    struct TorirsPack_Lanes lanes;
+    /** `names`: the revision whose name tables the records were encoded
+     *  with ("" the content tree's own). */
+    struct TorirsPack_Names names;
     /** 1 when the cache packs scripts (it has a `scripts` group). */
     int has_scripts;
     /** `inputs`: file 0 the build's input manifest (torirs_pack_inputs.h),
@@ -117,7 +116,7 @@ struct ToriRSServerCache
 };
 
 /**
- * Open the server cache at `dir`: its `stamp`, `fields`, `client_ids`, `lanes`
+ * Open the server cache at `dir`: its `stamp`, `fields`, `client_ids`, `names`
  * and `inputs` groups must read. 1, or 0 after saying which part is missing.
  */
 int
@@ -290,18 +289,6 @@ ToriRSServer_ServCacheWide(
     const struct ToriRSServerCache* cache,
     const char* refusal,
     uint32_t* out_mask);
-
-/**
- * The boot's lane check: the lanes the scripts were compiled with (when the
- * cache packs scripts) must be the records' lanes, as a set, and a cache that
- * packs scripts must say which. 1, or 0 after a refusal naming both lists.
- * The spawns' lanes are held to the records' by
- * ToriRSServer_ContentLoadSpawnsFromCache, in order.
- */
-int
-ToriRSServer_ServCacheLanesCheck(
-    const struct ToriRSServerCache* cache,
-    const char* refusal);
 
 /** The running cache's stamp as one line, `<layout hash>:<master crc>`; ""
  *  before a boot from a server cache. For the control channel's status: what

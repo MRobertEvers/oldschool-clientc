@@ -2,6 +2,8 @@
 
 **Source:** `2009scape` (RS2 rev 530, Jan 2009) · **Target:** this repo + `OSRS-Content/osrs-content` (OldSchool rev 239)
 
+**Where it lives now (2026-12):** the port is part of the `torirs_extras` world (torirs plus Summoning, QBD / Tormented Demons and Ancient Curses): `configs/torirs_extras/summoning/`, `server/scripts/torirs_extras/summoning/`, `<kind>/torirs_extras/`. The overlay caches, the flag-off bake and `stage_summoning_overlay.py` described below were replaced by that world's own pack revconfig; where a section below describes them it is the design history. Build with `make -C src torirsserver-scripts-torirs_extras torirsserver-servcache-torirs_extras`.
+
 **Status:** Phases 0–4 and all 77 bounded Phase-5 familiar/pouch cohorts are implemented. The
 completion lanes below supersede the former Phase-7 holdbacks for Wolf Whistle, safe audio, and
 the separately-lifecycled pets.
@@ -17,7 +19,7 @@ Unsafe synths remain withheld unless their source payload is transcoded and veri
 target codec.
 
 Summoning is **not an OldSchool skill**. This is a deliberate, feature-flagged port of RS2 content
-into an OSRS-shaped tree, kept in a marked lane (`ported/scape2009_summoning/`) so it is never
+into an OSRS-shaped tree, kept in the `torirs_extras` world (its `summoning/` folders) so it is never
 mistaken for authentic osrs239 content. It reverses a written skip-list policy in five places
 (§9).
 
@@ -118,7 +120,7 @@ definition in the same packet as a transformed unsigned 16-bit `p2Alt3` / `UShor
 Thus type 20000 is valid; the extended-definition path, not the direct 14-bit initial field,
 governs it. Do not scope, tier, or budget this port around the initial-field width.
 
-Consequences for this lane:
+Consequences for this port:
 
 - Port all 82 familiars. No tiering for id reasons.
 - Wilderness combat twins (`id+1`) remain descoped for behavioural reasons (no wilderness in this
@@ -194,7 +196,7 @@ New code required: ~900 LOC library + ~1,600 LOC `cachepack import`.
 
 | layer | mechanism | gates |
 |---|---|---|
-| **Asset presence** | a separate baked cache (`cache.osrs239.summoning`) from a chained overlay | whether summoning records exist at all |
+| **Asset presence** | the `torirs_extras` world's own pack revconfig (`pack/torirs_extras/`); `torirs` and `osrs243` do not carry the records | whether summoning records exist at all |
 | **Client display** | `script_8950` case 24 → `content_restrict_summoning_serverside` varbit (F2) | tab cell, total level, guide, lock overlay |
 | **Server behaviour** | one `^summoning_enabled` ServerScript constant, checked at the top of every ported proc | all gameplay |
 
@@ -224,12 +226,12 @@ header:
 
 ```
 OSRS-Content/osrs-content/
-  ported/scape2009_summoning/            PROVENANCE.md + configs (.npc .obj .loc .seq .spotanim)
-  models/ported/scape2009_summoning/     *.model
-  animsets/ported/scape2009_summoning/
-  framemaps/ported/scape2009_summoning/
-  sprites/ported/scape2009_summoning/
-  server/scripts/ported_scape2009_summoning/   *.rs2
+  configs/torirs_extras/summoning/       PROVENANCE.md + configs (.npc .obj .loc .seq .spotanim)
+  models/torirs_extras/                  *.model
+  animsets/torirs_extras/
+  framemaps/torirs_extras/
+  sprites/torirs_extras/
+  server/scripts/torirs_extras/summoning/   *.rs2
   port/summoning_530.map                 530 id ⟶ 239 id ⟶ disposition ⟶ signoff
 ```
 
@@ -247,7 +249,7 @@ name, a `PROVENANCE.md`, and the mandatory per-file header.
 ## 5. Phase 0 — Governance & guardrails · ~3–4 d
 
 The port is currently **illegal under the repo's own written policy**; the agent loops will keep
-deleting the lane until that is fixed.
+deleting the port until that is fixed.
 
 - [x] `docs/PORTING_GUIDE.md:35` — drop Summoning from the skip clause, point at the new queue
 - [x] `docs/PORTING_GUIDE.md:683` — drop Summoning from the §4.5 skip-list sentence
@@ -262,8 +264,7 @@ deleting the lane until that is fixed.
 - [x] `docs/SUMMONING_PORT_QUEUE.md` — the per-slice loop doc, in the house queue format
 - [x] `port/summoning_530.map` ledger + `tools/port_summoning_ids.py --check`, wired into
       `make -C src test-port`
-- [x] **Byte-identity harness** — prove the flag-off bake is unchanged. `stage_summoning_overlay.py`
-      does not exist; this is new work and the whole isolation claim rests on it
+- [x] **Byte-identity harness** — prove the flag-off bake is unchanged. (the overlay stager, since deleted; the isolation claim now rests on the torirs and osrs243 worlds simply not carrying the records)
 - [x] `check_summoning_isolation.py` — **must print and assert a non-zero check count.** A skip
       that reads as a pass is the #1 risk (§8)
 - [x] **Spike the membership add-path** on a throwaway obj before designing on top. All five
@@ -421,7 +422,7 @@ Varrock, log out and back in, it is still there, the timer expires, it leaves.
 **Phase 4 — skill surfaces (~12–18 d).** Skill guide (dbtable 212/213). The former `dbindex`
 gap is closed: `tools/gen_dbindex.py` deterministically regenerates all 147 table indexes, and its
 mutation test proves an omitted or misordered key fails before byte-exact repair. The Summoning
-rows live in the marked lane and the real client acceptance right-clicks the Summoning stats cell,
+rows live in the torirs_extras world and the real client acceptance right-clicks the Summoning stats cell,
 sends op2, opens `skill_guide_v2`, renders the live Spirit wolf row through `db_find`, and sends its
 pouch through the object/model renderer. Note `script_9176.cs2b` is **bytecode-only**, so the
 guide's Overview tab remains unmodified. The Summoning-points orb is now live in interface 160:
@@ -636,7 +637,7 @@ make -C src test-content-register test-servercodec test-ss-symbols \
 # cache fidelity (read 3rd/rscache/EXCEPTIONS.md FIRST)
 make -C src test-cachepack-fidelity
 
-# the flag-on bake — MUST print "compiled N, failed 0"; a CS2 failure is near-silent
+# the torirs_extras bake — MUST print "compiled N, failed 0"; a CS2 failure is near-silent
 # headless proof, per slice, left permanent
 TORIRSSERVER_SAVES=$(mktemp -d) ...
 ```

@@ -35,7 +35,11 @@ def git(repo, *args):
 
 def ledgers(repo, rev, kind):
     files = git(repo, "ls-tree", "-r", "--name-only", rev).split("\n")
-    want = re.compile(r"^osrs-content/(ported/[^/]+/)?pack/%s\.alloc$" % re.escape(kind))
+    # The root's ledger and each of the (since removed) content lanes'
+    # `<dir>/<lane>/pack/<kind>.alloc`, as they stood at --rev; at the
+    # recorded rev (34d45c9646) this is the same set the lane-named pattern
+    # selected.
+    want = re.compile(r"^osrs-content/([^/]+/[^/]+/)?pack/%s\.alloc$" % re.escape(kind))
     return sorted(f for f in files if want.match(f))
 
 

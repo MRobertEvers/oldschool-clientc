@@ -68,22 +68,13 @@ cp_entry_kinds(struct CP_Ctx* ctx)
 void
 cp_walk_content(struct CP_Ctx* ctx)
 {
-    const char* roots[2 + CP_MAX_LANES];
-    int ranks[2 + CP_MAX_LANES];
-    char lane_roots[CP_MAX_LANES][1100];
+    const char* roots[2];
+    int ranks[2];
     int count = 0;
 
     assert(ctx);
     roots[count] = "configs";
     ranks[count++] = 0;
-    /* An included lane's configs define its records; they sit between the
-     * machine export and the authored overlays (cp_merge_rank_for). */
-    for( int l = 0; l < ctx->lane_count; l++ )
-    {
-        snprintf(lane_roots[l], sizeof(lane_roots[l]), "ported/%s/configs", ctx->lanes[l]);
-        roots[count] = lane_roots[l];
-        ranks[count++] = 1;
-    }
     roots[count] = "server/scripts";
     ranks[count++] = 1;
     cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, count);
@@ -99,11 +90,8 @@ cp_server_stamp_write(
     assert(ctx);
     assert(server_dir);
     memset(&stamp, 0, sizeof(stamp));
-    stamp.fingerprint = RSCache_ServerPackFingerprint(ctx->srcdir, ctx->lanes, ctx->lane_count);
+    stamp.fingerprint = RSCache_ServerPackFingerprint(ctx->srcdir);
     stamp.writer = ctx->writer;
-    for( int l = 0; l < ctx->lane_count && l < RSCACHE_SERVERPACK_STAMP_LANES; l++ )
-        snprintf(stamp.lanes[l], sizeof(stamp.lanes[l]), "%s", ctx->lanes[l]);
-    stamp.lane_count = ctx->lane_count;
     if( RSCache_ServerPackStampWrite(server_dir, &stamp) )
         return 1;
     fprintf(stderr, "cachepack: cannot write %s/stamp.txt\n", server_dir);
@@ -136,15 +124,9 @@ server_pack_fresh(
 
     if( ctx->force_server || !RSCache_ServerPackStampRead(server_dir, &stamp) )
         return 0;
-    if( stamp.writer != ctx->writer || stamp.lane_count != ctx->lane_count )
+    if( stamp.writer != ctx->writer )
         return 0;
-    for( int l = 0; l < ctx->lane_count; l++ )
-    {
-        if( strcmp(stamp.lanes[l], ctx->lanes[l]) != 0 )
-            return 0;
-    }
-    return stamp.fingerprint ==
-           RSCache_ServerPackFingerprint(ctx->srcdir, ctx->lanes, ctx->lane_count);
+    return stamp.fingerprint == RSCache_ServerPackFingerprint(ctx->srcdir);
 }
 
 void
@@ -734,13 +716,11 @@ merged_records_check(
         view.debugname = rec->debugname;
         view.lines = lines;
         view.count = rec->count;
-        /* A block for a record an imported lane defines is an overlay of that
-         * record, partial like any overlay; every other record states every key
-         * (rank 0 already did, so this is what catches a new record). */
-        /* `[default]` is not a record: it states what a record is before any
-         * block describes it, so only the keys it sets mean anything. */
-        if( !(rec->origin_rank > 0 && cp_name_is_lane(ctx, type_id, rec->debugname)) &&
-            !record_is_defaults_block(rec) &&
+        /* Every record states every key (rank 0 already did, so this is what
+         * catches a new record). `[default]` is not a record: it states what a
+         * record is before any block describes it, so only the keys it sets
+         * mean anything. */
+        if( !record_is_defaults_block(rec) &&
             !cp_keys_check_config_full(ctx, type, fields, &view, rec->debugname) )
             failed++;
         if( fields_spelling_check(ctx, fields, rec) )
@@ -1508,14 +1488,6 @@ routing_client_member(
         routing->client_by_name++;
         return 1;
     }
-    /* An included lane's member index added it (`CP_Names.lane_client`): the
-     * lane's cache holds it, as the base cache holds the records below. Only
-     * a run that includes a lane has any. */
-    if( lc_pack_find(&ctx->names.lane_client[type_id], rec->debugname) >= 0 )
-    {
-        routing->client_by_name++;
-        return 1;
-    }
     if( in_cache == 1 )
     {
         routing->client_by_substrate++;
@@ -2087,13 +2059,11 @@ pack_server_type(
         RSCache_BandRecordFree(&record);
         stated = server_band_build(ctx, &fields, rec, tally, &record);
         /* Before the skip: a record that states no band field at all relies on a
-         * default for every one of them. A record of a lane this build does not
-         * include, or a tree block whose name it has no id for, is not a record
-         * here: its lane's build states it, and counts it. */
+         * default for every one of them. A tree block whose name it has no id
+         * for is not a record here. */
         if( stated >= 0 &&
             (rec->origin_rank == 0 || record_is_defaults_block(rec) ||
-             (!cp_name_is_lane(ctx, type_id, rec->debugname) &&
-              cp_name_find(ctx, type_id, rec->debugname) >= 0)) )
+             cp_name_find(ctx, type_id, rec->debugname) >= 0) )
         {
             defaults_note(defaults, &fields, rec, &record, stated);
             if( ctx->defaults_report )
@@ -2825,9 +2795,7 @@ server_records_archive_write(
  * side membership routes it to, because the server needs a server-only record's
  * body as much as a shared one's.
  *
- * Not here: `[default]` (not a record), and a block that overlays a record an
- * imported lane defines whole (its body is the lane's, and this view of it is
- * partial — counted and reported, never encoded as if it were complete).
+ * Not here: `[default]` (not a record).
  */
 static int
 compare_int(
@@ -2899,7 +2867,6 @@ pack_server_records_in(
     struct ServerRecordBody* bodies;
     uint8_t* buffer;
     int count = 0;
-    int lane_overlays = 0;
     int projected = 0;
     int view_errors = 0;
     int withheld = 0;
@@ -2919,11 +2886,6 @@ pack_server_records_in(
 
         if( record_is_defaults_block(rec) )
             continue;
-        if( rec->origin_rank > 0 && cp_name_is_lane(ctx, type_id, rec->debugname) )
-        {
-            lane_overlays++;
-            continue;
-        }
         if( !resolve_id(ctx, type_id, rec->debugname, &id) )
         {
             stats->failed++;
@@ -2977,8 +2939,6 @@ pack_server_records_in(
         free(bodies);
         printf("  %-11s server: %d client body(ies), %d bytes to the sink", type->name,
                stats->server_client_records, stats->server_client_bytes);
-        if( lane_overlays )
-            printf(" (%d lane overlay(s) left to their lane)", lane_overlays);
         printf("\n");
         if( view_errors )
         {
@@ -3049,8 +3009,6 @@ pack_server_records_in(
     printf("  %-11s server pack: %d client record(s), %d bytes in idx%d", type->name,
            stats->server_client_records, stats->server_client_bytes,
            RSCache_ServerPackRecordsGroup(type->config_kind));
-    if( lane_overlays )
-        printf(" (%d lane overlay(s) left to their lane)", lane_overlays);
     printf("\n");
     if( view_errors )
     {
@@ -3737,8 +3695,6 @@ cp_missing_run(
                                             rec->count ? rec->lines[0].origin : "-" };
             struct CP_Config view;
 
-            if( rec->origin_rank > 0 && cp_name_is_lane(ctx, (enum CP_TypeId)t, rec->debugname) )
-                continue;
             if( rec->count > capacity )
             {
                 capacity = rec->count * 2;

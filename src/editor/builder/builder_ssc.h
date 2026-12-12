@@ -9,8 +9,8 @@
  * The content tree is read-only to the editor, and the generated text is not
  * on disk until a save, so the compile runs against a STAGE: a private copy
  * of what sscompile reads from server/scripts (the .rs2 sources, .constant,
- * .dbtable, .varp, .varbit and pack files -- never the build outputs, never a
- * lane's script directories, which a lane-less compile subtracts), with the
+ * .dbtable, .varp, .varbit and pack files, and the `.revision` marks that keep
+ * a world's own folder out of the walk -- never the build outputs), with the
  * generated files written over it. --out is a sibling directory of the stage.
  * Both live under a work directory the caller names, which this module
  * refuses to put inside the content root: the work directory is the only

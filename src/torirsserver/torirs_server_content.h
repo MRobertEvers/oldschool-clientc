@@ -898,7 +898,7 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
 /**
  * Whether this id was minted by content rather than named by the cache.
  *
- * True for anything read out of `pack/<rev>/<ns>.alloc` or a lane's own pack. The
+ * True for anything read out of `pack/<rev>/<ns>.alloc` or a world's own pack. The
  * distinction is invisible after load -- both files are one namespace on
  * purpose -- and is needed where a config block for a MINTED record
  * legitimately states the cache-side fields a bake will write, while the same
@@ -1071,8 +1071,8 @@ ToriRSServer_ContentLoad(
 
 /**
  * The symbol tables alone (the first half of ToriRSServer_ContentLoad): the
- * register, each namespace's `id=name` index, the renames, the lanes and the
- * components, validated. Frees what was loaded before. For a reader of names
+ * register, each namespace's `id=name` index, the renames, the world's own groups
+ * and the components, validated. Frees what was loaded before. For a reader of names
  * that needs no server pack: a save resolving its varps by name. Returns the
  * number of symbols read.
  */
@@ -1165,26 +1165,10 @@ int
 ToriRSServer_ContentLoadSpawns(const char* scripts_dir);
 
 /**
- * The same, with the spawn rows of the lanes this world is built with: every
- * `.spawn` under `<content_dir>/ported/<lane>/configs`, merged after the
- * scripts tree's and before the suppressions apply. A lane keeps its rows
- * there, beside its records, so a build that leaves the lane out reads none of
- * them (a seasonal event's cast, src/serverscript/ssc_lane.h). A lane with no
- * such directory contributes nothing. `content_dir` and `lanes` may be NULL
- * only when `lane_count` is 0.
- */
-int
-ToriRSServer_ContentLoadSpawnsWithLanes(
-    const char* scripts_dir,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count);
-
-/**
  * The spawn tables from the server cache's `mapspawns` index
  * (torirs_mapspawns.h; written by `torirspack build`) instead of the `.spawn`
  * text: what ToriRSServer_ContentLoad calls in place of
- * ToriRSServer_ContentLoadSpawnsWithLanes when the server boots from a server
+ * ToriRSServer_ContentLoadSpawns when the server boots from a server
  * cache (TORIRSSERVER_SERVER_CACHE). Reads no `.spawn` file.
  *
  * Fills exactly what the text loader fills, in the same order: the npc roster
@@ -1198,35 +1182,22 @@ ToriRSServer_ContentLoadSpawnsWithLanes(
  * The index holds the rows AFTER the suppressions and no `-name` rows, so the
  * tables it fills cannot take a live reload of one file's text:
  * ToriRSServer_ContentReloadSpawnFiles refuses while they are loaded.
- * `content_dir` turns a lane file's content-relative path back into the path
- * the text loader records (`<content_dir>/ported/<lane>/configs/...`); NULL
- * leaves it content-relative.
- *
- * `lanes` (`lane_count` names; NULL when 0) are the lanes the rest of this
- * world was loaded with. The index's own lane list must be exactly these, in
- * order; otherwise its rows are refused, since a lane's rows name that lane's
- * records. The boot passes none: a server cache records no lanes yet.
  *
  * Returns the spawns the build's suppressions removed (what the text loader
  * returns), or -1, with a content error, when the cache has no `mapspawns`
- * index, it does not decode, or its lanes are not `lanes` (the tables are
- * then empty). `cache` is an open server cache (ToriRSServer_ServCacheOpen,
+ * index or it does not decode (the tables are then empty). `cache` is an open server cache (ToriRSServer_ServCacheOpen,
  * torirs_server_servcache.h); the index's two groups are found by name
  * (TorirsPack_FindNamedGroup).
  */
 struct ToriRSServerCache;
 
 int
-ToriRSServer_ContentLoadSpawnsFromCache(
-    struct ToriRSServerCache* cache,
-    const char* content_dir,
-    const char* const* lanes,
-    int lane_count);
+ToriRSServer_ContentLoadSpawnsFromCache(struct ToriRSServerCache* cache);
 
 /**
  * 1 when the last ToriRSServer_ContentLoad was over a server cache
  * (ToriRSServer_ServPackCache) whose mapspawns index it refused -- missing,
- * undecodable, or built with lanes this world does not load. The boot refuses
+ * or undecodable. The boot refuses
  * then (torirs_server_boot.c): content errors alone do not stop a boot, and a
  * world with no spawns, or with the text's in place of the cache's, is not the
  * world the cache describes. Cleared by ToriRSServer_ContentFree.

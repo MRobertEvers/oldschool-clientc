@@ -21,7 +21,7 @@
  *   scripts/<name>.cs2                  clientscript / proc headers (+ .cs2b flag)
  *   server/scripts/.../<file>.rs2       trigger headers `[trigger,subject]`
  *   server/scripts/.../<file>.spawn     spawn rows, counted per square
- *   maps/, ported/<lane>/maps/     squares: `.jm2` level-0 colours, `.jl2` locs
+ *   maps/, maps/<world>/           squares: `.jm2` level-0 colours, `.jl2` locs
  *   worldmap/areas/<x>.wma, .wmc   which world-map area claims each square
  *
  * Every source file is parsed on its own and remembered with its mtime and
@@ -130,8 +130,8 @@
  *                    only to a server with TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS)
  *       -> FACT_CATALOG_SQUARES u32 status,
  *                               u32 storage_count, storage_count * string
- *                               ("maps", "ported/<lane>/maps" — every lane
- *                               directory, with or without squares yet),
+ *                               ("maps", "maps/<world>" — every world
+ *                               folder, with or without squares yet),
  *                               u32 area_count, area_count * (string internal,
  *                               string external, u32 is_main),
  *                               u32 row_count, row_count * (i32 map_x,
@@ -295,7 +295,7 @@ enum ToriRSMapEdCatalogKind
     TORIRSMAPED_CATALOG_CS2,
     /** "<trigger>,<subject>" from an .rs2 header; one record per header. */
     TORIRSMAPED_CATALOG_TRIGGER,
-    /** "m<x>_<z>", or "ported/<lane>/maps/m<x>_<z>" for a lane's square. */
+    /** "m<x>_<z>", or "maps/<world>/m<x>_<z>" for a world's square. */
     TORIRSMAPED_CATALOG_SQUARE,
     TORIRSMAPED_CATALOG_KIND_COUNT,
 };
@@ -353,7 +353,7 @@ enum ToriRSMapEdCatalogProvenance
     TORIRSMAPED_PROV_STATS = 128,
     /** A .cs2 header, an .rs2 trigger header, or an .if file. */
     TORIRSMAPED_PROV_SCRIPT = 256,
-    /** maps/ or a lane's maps/. */
+    /** maps/ or a world's maps/<world>. */
     TORIRSMAPED_PROV_MAP = 512,
 };
 
@@ -505,7 +505,7 @@ ToriRSMapEdCatalog_Refresh(
     int force,
     struct ToriRSMapEdCatalogStats* out_stats);
 
-/** Only maps/ and the lanes' maps/ are re-stated (~11,900 files, ~0.2 s on
+/** Only maps/ and the worlds' maps/<world> are re-stated (~11,900 files, ~0.2 s on
  *  Windows), and the next query sweeps the whole tree. For a change whose
  *  files nobody can name: a lane's Discard. A save names its files and calls
  *  ToriRSMapEdCatalog_RefreshPaths instead. */
@@ -520,12 +520,12 @@ ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog);
  * is skipped), stat'ed once, and re-parsed even when its mtime and size say
  * nothing changed (Windows mtimes are whole seconds); one that is gone drops
  * its source. Then, if anything changed, one full merge. Nothing else is
- * stat'ed, unless a square lands in a lane directory the storage list lacks
- * (then ported/ is listed again).
+ * stat'ed, unless a square lands in a world folder the storage list lacks
+ * (then maps/ is listed again).
  *
  * Leaves the refresh interval and a pending sweep's reason alone, and a sweep
  * in flight runs on (it would see these files unchanged) -- except when the
- * lane list moved, which ends it. maps_revision, revision and the storage
+ * world list moved, which ends it. maps_revision, revision and the storage
  * list move exactly as RefreshMaps would move them for the same change.
  * Before the index is built it does nothing (the build reads the tree as it
  * stands). `count` 0 does nothing; otherwise `rels` and every entry must be
@@ -628,7 +628,7 @@ ToriRSMapEdCatalog_Service(
     double budget_ms);
 
 /** Changes when a merge of a built index took in a square file that changed,
- *  came or went (or a lane): the service pass then broadcasts the atlas, as
+ *  came or went (or a world): the service pass then broadcasts the atlas, as
  *  a save does (torirs_maped_live.c ToriRSMapEd_Service). */
 uint32_t
 ToriRSMapEdCatalog_MapsRevision(const struct ToriRSMapEdCatalog* catalog);
@@ -814,7 +814,7 @@ ToriRSMapEdCatalog_Field(
     char* out,
     size_t out_size);
 
-/** One atlas row, by square key ("m50_50" or a lane key). Returns 0 when the
+/** One atlas row, by square key ("m50_50" or a world's key). Returns 0 when the
  *  tree has no such square. `out_area_name` gets the primary area's
  *  internal name, or "none". */
 struct ToriRSMapEdCatalogSquare

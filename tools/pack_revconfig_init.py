@@ -36,8 +36,9 @@ What it states, and where each fact comes from:
                       build's stamp), group `client_ids` (per config type, the
                       ids the client cache also holds), group `fields` (per
                       config type, the register its records were written
-                      with), group `lanes` (the lanes the records and the
-                      scripts were composed with), group `inputs` (every file
+                      with), group `names` (the revision whose name tables
+                      the records use, for a `names = revision` world),
+                      group `inputs` (every file
                       the build read, for the server's freshness check) and
                       one name-table
                       group per server-only namespace, `<ns> @ <ns>.pack`
@@ -57,7 +58,7 @@ What it states, and where each fact comes from:
                       (server/scripts): index SPAWNS_INDEX (34) =
                       `34_mapspawns.pack` (groups `spawns` and
                       `spawn_squares`, written by the server's packer from
-                      those files and the included lanes' `configs`), and
+                      those files), and
                       `[sources] spawns` naming the directory.
   name tables         `configs/all.<type>.compack` is listed unchanged
                       (pinned: the cache's ids). Our names
@@ -73,14 +74,10 @@ What it states, and where each fact comes from:
                       of ours is server-only (0x01000000 + n).
   [sources]           The content root, the base cache, its profile name
                       (meta.ini rev_name), the record-block
-                      directories in rank order. There are no lanes: what a
-                      world adds is its own folders (docs/PACK_REVCONFIG.md,
-                      "No root: one folder per world"). rscache carries them;
-                      cachepack and the server's packer read them. Formerly an
-                      included lane's
-                      `configs/all.<type>.compack` adds the ids its base
-                      index does not hold, pinned, as a client table
-                      (`tables/<lane>.<type>.compack`).
+                      directories in rank order. What a world adds is its
+                      own folders (docs/PACK_REVCONFIG.md, "No root: one
+                      folder per world"). rscache carries them; cachepack and
+                      the server's packer read them.
   name hashes         A group whose pack line carries `hashname("...")` or
                       `hashcode(N)` has a reference-table name hash that is
                       not the hash of its name; the field goes on the group's
@@ -142,10 +139,10 @@ CONFIGS_CLIENT_PACK = "2_configs.client.pack"
 # 0..36.
 SERVER_INDEX = 32
 # Its fixed groups; the server's packer (src/torirspack) supplies their bytes
-# and finds them by name (the index stores name hashes). `lanes` is the lanes
-# the cache was composed with, `inputs` every file the build read
-# (src/torirspack/torirspack_format.h).
-SERVER_GROUPS = ["stamp", "client_ids", "fields", "lanes", "inputs"]
+# and finds them by name (the index stores name hashes). `names` is the
+# revision whose name tables the records use (empty: the tree's), `inputs`
+# every file the build read (src/torirspack/torirspack_format.h).
+SERVER_GROUPS = ["stamp", "client_ids", "fields", "names", "inputs"]
 # Added after them when the tree has compiled scripts.
 SCRIPTS_GROUP = "scripts"
 # The server cache's scripts index: the pack file sscompile writes beside its
@@ -154,8 +151,7 @@ SCRIPTS_INDEX = 33
 SCRIPTS_PACK = "scripts.pack"
 # The server cache's map spawns (src/torirsserver/torirs_mapspawns.h): built by
 # the server's packer from the `.spawn` files under SPAWNS_DIR (relative to the
-# content root) and each included lane's `ported/<lane>/configs`, the
-# composition the server's text loader reads. Server only.
+# content root), what the server's text loader reads. Server only.
 SPAWNS_INDEX = 34
 SPAWNS_DIR = "server/scripts"
 SPAWNS_GROUPS = ["spawns", "spawn_squares"]
@@ -261,7 +257,7 @@ LABELLED = re.compile(r"^osrs\d+$")
 
 
 def is_labelled(name):
-    """A pack revconfig named for a Jagex revision (`osrs243`), not a lane."""
+    """A pack revconfig named for a Jagex revision (`osrs243`), not a world."""
     return bool(LABELLED.match(name))
 
 
@@ -312,9 +308,9 @@ def name_tables(content, roots):
             ty = f[:-len(".names")]
             path = os.path.join(top, f)
             try:
-                rows = [(i, nm, pinned) for nm, i, pinned, lane
+                rows = [(i, nm, pinned) for nm, i, pinned, table
                         in name_ids.name_ids(content, ty, repeats=True, world=path)
-                        if lane == name_ids.WORLD]
+                        if table == name_ids.WORLD]
             except ValueError as e:
                 raise Gap(str(e))
             for _i, name, _p in rows:
@@ -836,8 +832,8 @@ def generate(content, out_name, base, force=False, scripts=None,
         spawns_pack = "%d_mapspawns.pack" % SPAWNS_INDEX
         files[spawns_pack] = (
             "; Generated by tools/pack_revconfig_init.py: the server cache's map spawns.\n"
-            "; Both groups are written by the server's packer from [sources] spawns and\n"
-            "; the included lanes' configs (src/torirsserver/torirs_mapspawns.h).\n\n"
+            "; Both groups are written by the server's packer from [sources] spawns\n"
+            "; (src/torirsserver/torirs_mapspawns.h).\n\n"
             + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
         server_packs[SPAWNS_INDEX] = spawns_pack
         stats["spawns"] = SPAWNS_DIR
@@ -973,16 +969,16 @@ def type_tables(content, out_dir, ty, files, stats):
         rows = name_ids.name_ids(content, ty, repeats=True)
     except ValueError as e:
         raise Gap(str(e))
-    client_names = {nm for nm, _i, pinned, lane in rows if pinned and lane is None}
+    client_names = {nm for nm, _i, pinned, table in rows if pinned and table is None}
     ledgers = [("", os.path.join(pack_dir, "%s.names" % ty))] if any(r[3] is None for r in rows) else []
     client_lines = []
     server = []
     seen = {}
-    for lane, path in ledgers:
+    for tag, path in ledgers:
         entries = []
         restated = 0
-        for nm, i, _pinned, row_lane in rows:
-            if (row_lane or "") != lane:
+        for nm, i, _pinned, table in rows:
+            if table is not None:
                 continue
             if not name_ok(nm):
                 raise Gap("%s: %r is not a pack revconfig name" % (path, nm))
@@ -996,7 +992,6 @@ def type_tables(content, out_dir, ty, files, stats):
         theirs = [(i, nm) for i, nm in entries if nm not in client_names]
         stats["client_alloc"] += len(mine)
         stats["server_alloc"] += len(theirs)
-        tag = ("%s." % lane) if lane else ""
         if theirs:
             name = "tables/%s%s.server.names" % (tag, ty)
             files[name] = ("; The server-only names of %s, with the ids the build gives them "
@@ -1022,8 +1017,8 @@ def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidate
     The client keeps `configs/all.<ty>.compack`'s lines whose id the base cache
     holds (the file itself when that is every line, else `tables/<ty>.cache.compack`).
     Its other lines (`tables/<ty>.tree.compack`) and every other client table (the
-    ledgers' client lines, a lane's member index) move to the server, pinned as
-    they were, and each of their records is a lane candidate."""
+    ledgers' client lines) move to the server, pinned as they were, and each
+    of their records is a candidate (a record the base cache lacks)."""
     first = os.path.normpath(os.path.join(out_dir, client[0]))
     entries = read_id_table(first, "compack")
     keep = [(i, nm) for i, nm, _ in entries if i in base_ids]
@@ -1326,7 +1321,6 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
             else:
                 stats["differ"].append(name)
         stats["files"] = len(files)
-        stats["lanes"] = []
         return revconfig, stats
     for name, body in sorted(files.items()):
         path = os.path.join(out_dir, name)
@@ -1339,7 +1333,6 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
         with open(path, "wb") as fh:
             fh.write(data)
     stats["files"] = len(files)
-    stats["lanes"] = []
     return revconfig, stats
 
 

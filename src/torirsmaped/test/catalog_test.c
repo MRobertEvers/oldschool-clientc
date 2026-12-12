@@ -26,7 +26,7 @@
  * Part D, the same tree through the API: ToriRSMapEdCatalog_RefreshPaths, what
  * a save calls with the files it wrote -- a saved square's loc count (even at
  * the same size and mtime), a new square, a deleted one, a spawn file, an
- * overlay, a new lane, and a sweep in flight -- each for one stat.
+ * overlay, a new world, and a sweep in flight -- each for one stat.
  */
 
 #include "editor/editor_host.h"
@@ -286,7 +286,7 @@ check_table_names(
         int found = 0;
         int count;
 
-        if( row->lane != -1 || row->repeat )
+        if( row->world || row->repeat )
             continue;
         count = ToriRSMapEdCatalog_Query(catalog, kind, row->name, TORIRSMAPED_CATALOG_EXACT, records, 64);
         for( int i = 0; i < count && i < 64 && !found; i++ )
@@ -480,15 +480,21 @@ part_a(const char* content)
     {
         DIR* dir;
         struct dirent* entry;
-        snprintf(path, sizeof(path), "%s/ported", content);
+        /* Every world's own squares: maps/<world>, a folder whose name is
+         * not a square's (maps/m50_50/ holds a square's parts). */
         dir = opendir(path);
         while( dir && (entry = readdir(dir)) != NULL )
         {
-            char lane[2048];
-            if( entry->d_name[0] == '.' )
+            char world[2048];
+            int x;
+            int z;
+            int used = 0;
+            if( entry->d_name[0] == '.' || strchr(entry->d_name, '.') )
                 continue;
-            snprintf(lane, sizeof(lane), "%s/ported/%s/maps", content, entry->d_name);
-            squares_on_disk += count_files(lane, ".jm2");
+            if( sscanf(entry->d_name, "m%d_%d%n", &x, &z, &used) == 2 && entry->d_name[used] == '\0' )
+                continue;
+            snprintf(world, sizeof(world), "%s/maps/%s", content, entry->d_name);
+            squares_on_disk += count_files(world, ".jm2");
         }
         if( dir )
             closedir(dir);
@@ -496,7 +502,7 @@ part_a(const char* content)
     printf("catalog: atlas %d squares, %d .jm2 on disk\n", ToriRSMapEdCatalog_SquareCount(catalog),
         squares_on_disk);
     check(ToriRSMapEdCatalog_SquareCount(catalog) == squares_on_disk,
-        "the atlas has a row for every .jm2 in maps/ and every lane");
+        "the atlas has a row for every .jm2 in maps/ and every world's");
 
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square), "m50_50 is in the atlas");
     check(strcmp(square.area, "main") == 0, "m50_50 is claimed by the surface");
@@ -531,9 +537,9 @@ part_a(const char* content)
     printf("catalog: %d squares claimed by no world-map area (the Unmapped tab)\n", unmapped);
     check(unmapped > 0 && unmapped < squares_on_disk / 2, "instance squares are unmapped, most are not");
 
-    snprintf(path, sizeof(path), "ported/rs2012_qbd_td/maps/m16_101");
+    snprintf(path, sizeof(path), "maps/torirs_extras/m16_101");
     if( ToriRSMapEdCatalog_Square(catalog, path, &square) )
-        check(strcmp(square.storage, "ported/rs2012_qbd_td/maps") == 0, "a lane square keeps its storage");
+        check(strcmp(square.storage, "maps/torirs_extras") == 0, "a world's square keeps its storage");
 
     /* queries the panel makes */
     start = clock();
@@ -684,7 +690,7 @@ build_scratch(
     };
     static const char* const dirs[] = {
         "configs", "maps", "worldmap/areas", "pack/t", "server/scripts/areas/world/configs",
-        "server/scripts/test_area/configs", "server/scripts/test_area/scripts", "ported/testlane",
+        "server/scripts/test_area/configs", "server/scripts/test_area/scripts", "maps/testworld",
     };
     int ok = 1;
 
@@ -910,8 +916,8 @@ part_b(const char* root)
     /* the atlas */
     check(Editor_HostMapEdCatalogSquares(&host, &atlas) == EDITOR_HOST_OK, "CATALOG_SQUARES answers");
     check(atlas.storage_count == 2 && strcmp(atlas.storages[0], "maps") == 0
-              && strcmp(atlas.storages[1], "ported/testlane/maps") == 0,
-        "storages: maps/, and the lane directory that has no squares yet");
+              && strcmp(atlas.storages[1], "maps/testworld") == 0,
+        "storages: maps/, and the world folder that has no squares yet");
     check(atlas.area_count == 52, "the 52 world-map areas");
     check(atlas.square_count == 1, "one square on disk");
     sq = atlas_square(&atlas, 50, 50, "maps");
@@ -934,12 +940,12 @@ part_b(const char* root)
     memset(&create, 0, sizeof(create));
     create.kind = EDITOR_DOC_SQUARE;
     snprintf(create.key, sizeof(create.key), "m51_50");
-    snprintf(create.storage, sizeof(create.storage), "ported/testlane/maps");
+    snprintf(create.storage, sizeof(create.storage), "maps/testworld");
     create.template_kind = EDITOR_DOC_TEMPLATE_EMPTY;
-    check(Editor_HostMapEdDocCreate(&host, &create) == EDITOR_HOST_OK, "DOC_CREATE in the lane");
+    check(Editor_HostMapEdDocCreate(&host, &create) == EDITOR_HOST_OK, "DOC_CREATE in the world's folder");
     Editor_HostMapEdDrainFacts(&host, &sink);
     check(Editor_HostMapEdCatalogSquaresChanged(&host, &atlas) == 1, "DOC_CREATE broadcasts the atlas");
-    sq = atlas_square(&atlas, 51, 50, "ported/testlane/maps");
+    sq = atlas_square(&atlas, 51, 50, "maps/testworld");
     check(sq && (sq->flags & TORIRSMAPED_SQUARE_CREATED) && (sq->flags & TORIRSMAPED_SQUARE_OPEN)
               && !(sq->flags & TORIRSMAPED_SQUARE_HAS_JM2),
         "the created square's row: open, created, nothing on disk");
@@ -950,7 +956,7 @@ part_b(const char* root)
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_SQUARE, "m51_50") == 1, "Save writes the new square");
     Editor_HostMapEdDrainFacts(&host, &sink);
     check(Editor_HostMapEdCatalogSquaresChanged(&host, &atlas) == 1, "the save broadcasts the atlas");
-    sq = atlas_square(&atlas, 51, 50, "ported/testlane/maps");
+    sq = atlas_square(&atlas, 51, 50, "maps/testworld");
     check(sq && !(sq->flags & TORIRSMAPED_SQUARE_CREATED) && (sq->flags & TORIRSMAPED_SQUARE_HAS_JM2)
               && (sq->flags & TORIRSMAPED_SQUARE_OPEN),
         "now on disk, still open, no longer 'created'");
@@ -994,14 +1000,14 @@ part_c(const char* root)
     ToriRSMapEdCatalog_RefreshMaps(catalog);
     check(!ToriRSMapEdCatalog_Square(catalog, "m52_50", &square), "a deleted square leaves the atlas");
 
-    /* A new, empty lane that sorts before the one holding a square: no file
+    /* A new, empty world that sorts before the one holding a square: no file
      * changed, but every row's storage index moved. */
-    snprintf(path, sizeof(path), "%s/ported/alane", root);
+    snprintf(path, sizeof(path), "%s/maps/aworld", root);
     make_dirs(path);
     ToriRSMapEdCatalog_RefreshMaps(catalog);
-    check(ToriRSMapEdCatalog_Square(catalog, "ported/testlane/maps/m51_50", &square)
-              && strcmp(square.storage, "ported/testlane/maps") == 0,
-        "a new lane directory does not shift another lane's squares");
+    check(ToriRSMapEdCatalog_Square(catalog, "maps/testworld/m51_50", &square)
+              && strcmp(square.storage, "maps/testworld") == 0,
+        "a new world folder does not shift another world's squares");
 
     ToriRSMapEdCatalog_Free(catalog);
 }
@@ -1143,7 +1149,7 @@ part_d(
     /* Paths no scan records: nothing stat'ed, nothing merged. */
     {
         const char* rels[] = { "maps/m50_50.filepack", "editor/areas.txt", "pack/t/sub/x.pack",
-            "server/scripts/.hidden/x.rs2", "maps/sub/m50_50.jm2", "ported/x/y/maps/m50_50.jm2" };
+            "server/scripts/.hidden/x.rs2", "maps/m50_50/m50_50.jm2", "maps/x/y/m50_50.jm2", "maps/.w/m50_50.jm2" };
         long const merges = merges_of(catalog);
         before = stats_of(catalog);
         check(ToriRSMapEdCatalog_RefreshPaths(catalog, rels, (int)(sizeof(rels) / sizeof(rels[0]))) == 0,
@@ -1156,22 +1162,22 @@ part_d(
     check(ToriRSMapEdCatalog_Refresh(catalog, 0, &stats) == 0 && stats.parsed == 0 && stats_of(catalog) == before,
         "RefreshPaths left no whole-tree refresh owed");
 
-    /* A square in a lane directory the storage list does not have yet. */
-    snprintf(path, sizeof(path), "%s/ported/blane/maps", root);
+    /* A square in a world folder the storage list does not have yet. */
+    snprintf(path, sizeof(path), "%s/maps/bworld", root);
     make_dirs(path);
     snprintf(from, sizeof(from), "%s/maps/m50_50.jm2", root);
-    snprintf(path, sizeof(path), "%s/ported/blane/maps/m54_50.jm2", root);
-    check(copy_file(from, path), "ported/blane/maps/m54_50.jm2 written");
+    snprintf(path, sizeof(path), "%s/maps/bworld/m54_50.jm2", root);
+    check(copy_file(from, path), "maps/bworld/m54_50.jm2 written");
     {
-        const char* rels[1] = { "ported/blane/maps/m54_50.jm2" };
-        check(ToriRSMapEdCatalog_RefreshPaths(catalog, rels, 1) == 1, "a square in a new lane changes the index");
+        const char* rels[1] = { "maps/bworld/m54_50.jm2" };
+        check(ToriRSMapEdCatalog_RefreshPaths(catalog, rels, 1) == 1, "a square in a new world changes the index");
     }
-    check(ToriRSMapEdCatalog_Square(catalog, "ported/blane/maps/m54_50", &square)
-              && strcmp(square.storage, "ported/blane/maps") == 0,
-        "the new lane's square has its own storage");
-    check(ToriRSMapEdCatalog_Square(catalog, "ported/testlane/maps/m51_50", &square)
-              && strcmp(square.storage, "ported/testlane/maps") == 0,
-        "and another lane's square keeps its own");
+    check(ToriRSMapEdCatalog_Square(catalog, "maps/bworld/m54_50", &square)
+              && strcmp(square.storage, "maps/bworld") == 0,
+        "the new world's square has its own storage");
+    check(ToriRSMapEdCatalog_Square(catalog, "maps/testworld/m51_50", &square)
+              && strcmp(square.storage, "maps/testworld") == 0,
+        "and another world's square keeps its own");
 
     /* A sweep in flight runs on, and keeps what the save added. */
     ToriRSMapEdCatalog_SetRefreshInterval(catalog, 0);
@@ -1184,14 +1190,14 @@ part_d(
     (void)refresh_one(catalog, "maps/m55_50.jm2", "a new square mid-sweep");
     check(ToriRSMapEdCatalog_Square(catalog, "m55_50", &square), "the square is in the atlas at once");
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.loc_count == 3
-              && ToriRSMapEdCatalog_Square(catalog, "ported/blane/maps/m54_50", &square),
+              && ToriRSMapEdCatalog_Square(catalog, "maps/bworld/m54_50", &square),
         "and nothing the sweep has not reached yet left the index");
     check(ToriRSMapEdCatalog_Working(catalog), "and the sweep was not ended");
     for( int i = 0; i < 100000 && ToriRSMapEdCatalog_Working(catalog); i++ )
         (void)ToriRSMapEdCatalog_Service(catalog, 1000.0);
     check(!ToriRSMapEdCatalog_Working(catalog), "the sweep ends");
     check(ToriRSMapEdCatalog_Square(catalog, "m55_50", &square)
-              && ToriRSMapEdCatalog_Square(catalog, "ported/blane/maps/m54_50", &square)
+              && ToriRSMapEdCatalog_Square(catalog, "maps/bworld/m54_50", &square)
               && ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.loc_count == 3,
         "and what the saves added is still there");
     remove(path);

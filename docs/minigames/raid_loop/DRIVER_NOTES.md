@@ -1448,8 +1448,7 @@ outside its files, and changed nothing. The fixers' reports are under
 - Make a scratchpad copy of osrs-content as a symlink farm, with configs/, pack/,
   server/pack and server/scripts (minus build* and selftest) copied, so ss_allocate's
   writes stay private.
-- Build its pack with `make -C src torirsserver-scripts-lanes TORIRSSERVER_SCRIPT_LANES=
-  TORIRSSERVER_CONTENT_DIR=<copy> TORIRSSERVER_SCRIPT_OUT=<copy>/server/scripts/build`.
+- Build its pack with `make -C src torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<copy> TORIRSSERVER_SCRIPT_OUT=<copy>/server/scripts/build`.
 - Run with `TORIRSSERVER_CONTENT=<copy> python3 tools/quest_gate/run.py ...
   --no-publish`. Damage rolls are the same in both trees, so a before/after diff shows
   only the timing.
@@ -4081,7 +4080,7 @@ yet a test (SEAM_LEDGER.md, seam15).
   `git show HEAD:./server/scripts/...`.
 - Compile it with `src/build_opt/sscompile --src <shadow>/server/scripts --out
   <shadow>/server/scripts/build --content-root <shadow>`. The content root must be the shadow,
-  or the lane.ini path match fails.
+  or the content-relative path match fails.
 - Run with `TORIRSSERVER_SCRIPTS=<shadow>/server/scripts/build`. The server only warns on a
   stale pack. The script count is the same as the real pack's (42432).
 
@@ -6809,8 +6808,8 @@ are not attacks in the count.
 ## Proving a server op that no committed content calls (seam41)
 
 Compile a scratch pack with `build_opt/sscompile --src <tree>/server/scripts --out
-<scratch> --content-root <tree> --seams <scratch seams dir>` (the dir holds
-`lane_seams/*.rs2` plus the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
+<scratch> --content-root <tree> --sources <scratch scripts.sources>` (a copy of a world's
+`pack/<world>/scripts.sources` with a line adding the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
 the env reaches the leader's embedded server. `QUEST_BINARY=<HEAD build>` gives the
 before. The seam41 probe for a bound `p_oploc` is kept in the pass state dir
 (`probe/s41_oploc_probe.rs2`), not in the tree, so it has no conformance row.

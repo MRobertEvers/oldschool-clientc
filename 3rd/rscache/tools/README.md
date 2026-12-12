@@ -212,7 +212,7 @@ what the config references.
 ## `map_port`
 
 Transcode whole late-RS2 map squares into an isolated modern-OldSchool source
-lane. This is not a raw archive copy: RS2 has separately named `mX_Z` terrain and
+folder (a world's own `maps/<world>/`). This is not a raw archive copy: RS2 has separately named `mX_Z` terrain and
 XTEA-encrypted `lX_Z` scenery archives, one-byte floor opcodes, and source loc
 ids. OSRS 239 groups both streams under archive `(X << 8 | Z)`, uses two-byte
 floor opcodes, and needs the imported loc ids.
@@ -231,7 +231,7 @@ resulting ledger:
   --inventory ../../../build/rs2012_map_inventory.tsv \
   --ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.map \
   --material-ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.materials.tsv \
-  --out ../../../OSRS-Content/osrs-content/ported/rs2012_qbd_td \
+  --out ../../../OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td \
   --base-tree ../../../OSRS-Content/osrs-content --apply
 ```
 
@@ -255,8 +255,8 @@ authoritative: newly discovered floors append after their established ids
 rather than shifting every previously emitted terrain operand.
 
 Server-dynamic source placements whose loc-map archive is absent are declared
-in the lane's `BASE_PLACEMENTS.tsv`. `tools/stage_rs2012_overlay.py` merges them
-into a disposable copy of the destination square through the loc import ledger;
+in the torirs_extras world's `configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv`. They are
+merged into the destination square (`maps/torirs_extras/`) through the loc import ledger;
 the checked-in OSRS terrain, loc member, filepack and auxiliary members remain
 unchanged.
 

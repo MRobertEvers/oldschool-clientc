@@ -281,7 +281,7 @@ final class BootProfile
         return needsServer != null ? 1 : 0;
     }
 
-    /** `manifest_osrs239_rs2012.ini` -> `osrs239 rs2012`. */
+    /** `manifest_osrs243_sailing.ini` -> `osrs243 sailing`. */
     private static String displayName(String filename)
     {
         String s = filename;

@@ -79,7 +79,6 @@ TorirsPack_WideMask(const struct TorirsPack_Wide* wide);
 
 /* `[sources]`, paths resolved against the revconfig that stated them. */
 #define TORIRSPACK_ROOTS_MAX 16
-#define TORIRSPACK_LANES_MAX 8
 
 struct TorirsPack_Sources
 {
@@ -88,17 +87,14 @@ struct TorirsPack_Sources
     char rev[64];
     int root_count;
     char roots[TORIRSPACK_ROOTS_MAX][512];
-    int lane_count;
-    char lanes[TORIRSPACK_LANES_MAX][128];
     /** `scripts = <dir>`: sscompile's output directory, whose blobs
      *  (`blobs/<id>`, `scripts.info`, `script.dbg`) the server output's scripts
      *  index is packed from, and whose `scripts.pack` is that index's pack
      *  file. Empty when the layout packs no scripts. */
     char scripts[1024];
     /** `spawns = <dir>`, relative to `content` (`server/scripts`): the
-     *  directory whose `.spawn` files, with each lane's
-     *  `ported/<lane>/configs`, the server output's mapspawns index is built
-     *  from (torirspack_mapspawns.h). Empty when the layout packs no spawns. */
+     *  directory (or directories: the tree's, then a world's own) whose
+     *  `.spawn` files the server output's mapspawns index is built from (torirspack_mapspawns.h). Empty when the layout packs no spawns. */
     char spawns[512];
     /** `registers = <dir>`: the tree whose `fields/<type>.ini` are the
      *  server-field registers, when `content` holds none (an asset tree

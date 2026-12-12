@@ -1,7 +1,7 @@
 # `rs2012_material_bake` — the RS727 → OSRS239 porting rules
 
-The backporter for the QBD / Tormented Demon lane
-(`ported/rs2012_qbd_td`, 660 models). Source is
+The backporter for the QBD / Tormented Demon import
+(the `torirs_extras` world's `models/torirs_extras/rs2012_model_*`, 660 models). Source is
 [`src/engine/proctex/test/rs2012_material_bake.c`](../../src/engine/proctex/test/rs2012_material_bake.c);
 build it with `make -C src rs2012-material-bake` (or `.\make.ps1
 rs2012-material-bake`) and it lands at `src/build_win64_opt/rs2012_material_bake.exe`.
@@ -11,35 +11,35 @@ OSRS-Content, so pulling the content repo and packing a cache is enough; see §9
 Run it when you are changing the port itself.
 
 ```sh
-# rebake the lane the way it ships, then re-pack the cache
-make -C src rs2012-lane-bake          # --matte 60 --apply, into TORIRSSERVER_CONTENT_DIR
-make -C src torirsserver-cache-rs2012
+# rebake the import the way it ships, then re-pack the cache
+make -C src rs2012-bake          # --matte 60 --apply, into TORIRSSERVER_CONTENT_DIR
+make -C src torirsserver-servcache-torirs_extras
 
 # prove the bake is reproducible (two bakes into scratch dirs, must be identical)
-make -C src rs2012-lane-bake-check
+make -C src rs2012-bake-check
 ```
 
 Both need the RS727 source cache — `cache.rs727_preeoc`, ~461 MB, matched by
 `.gitignore`'s `cache.*/`, so a clone does not carry it and it has to be
 obtained out of band. Point `RS2012_SRC_CACHE=<dir>` at it if it is not at the
 repo root; the targets fail with that instruction rather than baking something
-wrong. `RS2012_LANE_MATTE` (60) is the one load-bearing tuning value and lives
+wrong. `RS2012_BAKE_MATTE` (60) is the one load-bearing tuning value and lives
 in the makefile because it used to live only in a branch name.
 
 Underneath, the targets are just:
 
 ```sh
-# dry run — writes OB3s to a scratch dir, never touches the lane
+# dry run — writes OB3s to a scratch dir, never touches the import
 src/build_win64_opt/rs2012_material_bake.exe \
     --cache cache.rs727_preeoc \
     --matte 60 --models-out /tmp/models
 
-# the same thing, written into the lane
+# the same thing, written into the import
 … --matte 60 --apply
 ```
 
 `--models-out` and `--apply` are independent: **`--models-out` alone never
-writes the lane**, so a cache packed after one shows no change. That is the
+writes the import**, so a cache packed after one shows no change. That is the
 usual explanation for "I re-backported and the cachepack didn't pick it up."
 
 **This document is the rule list.** Every decision the tool makes about a face
@@ -47,18 +47,18 @@ is one of the rules below, each with the flag that changes it and the evidence
 it rests on. Two things are worth knowing before reading them:
 
 - **The tool is byte-reproducible**, and there is a make target that proves it:
-  `make -C src rs2012-lane-bake-check` bakes twice into scratch directories and
+  `make -C src rs2012-bake-check` bakes twice into scratch directories and
   fails if the two differ. It was *not* reproducible until the `p[256]` fix
   described in §9 — 246 of 512 material frames and 392 of 660 models used to
   differ between two runs on identical arguments — so a difference against an
-  older lane is expected and is not evidence about a flag.
+  older import is expected and is not evidence about a flag.
 - **Most rules are inferences, and they are labelled.** RS727's material table
   carries `valid` and `alpha_mode`; everything else — is this a mask, a
   membrane, a wisp — is read back out of the baked frame. Where a rule
   contradicts the table, it says so, because those are the rules that have gone
   wrong before.
 
-Related: [`../../RS2012_BACKPORT.md`](../../RS2012_BACKPORT.md) (why the lane
+Related: [`../../RS2012_BACKPORT.md`](../../RS2012_BACKPORT.md) (why the import
 exists), [`HISTORICAL_alpha_kernels.md`](HISTORICAL_alpha_kernels.md) (the
 removed renderer half, and the per-material mask analysis that is still valid),
 [`../../tools/rs2012_backport_audit/README.md`](../../tools/rs2012_backport_audit/README.md)
@@ -76,17 +76,17 @@ per material, whether that frame can be a destination texture at all — and whe
 it cannot, what to do with the faces that named it.
 
 Almost all of them cannot. Of 256 materials, **204 are erased**, taking ~295,000
-lane faces with them. The rules below are mostly about those faces.
+import faces with them. The rules below are mostly about those faces.
 
 ## 1. Which models are ported
 
-Every model reachable from the lane's config closure, remapped through
+Every model reachable from the import's config closure, remapped through
 `pack/7_models.pack` to destination ids from 110000.
 
-- **Hand-authored lane models are skipped** — a model whose lane name carries a
+- **Hand-authored import models are skipped** — a model whose import name carries a
   suffix (`rs2012_model_<id>_<suffix>`) has no RS727 source to re-read and no
-  source materials to remap. Two on this lane; the run prints
-  `skipped 2 authored lane model(s) with no RS727 source`.
+  source materials to remap. Two on this import; the run prints
+  `skipped 2 authored import model(s) with no RS727 source`.
 - A model that is not OB3, or cannot be reopened, is a hard failure — the tool
   refuses rather than shipping it unconverted.
 
@@ -108,7 +108,7 @@ detail map is necessary for a mask and nowhere near sufficient.
 `blend_layer` disqualifies separately, and for a format reason: OSRS239 textures
 are **colour-keyed**, not alpha-blended — a texel is drawn or skipped.
 Thresholding a continuous alpha ramp invents holes the source never had. On this
-lane the two populations are cleanly separated: every diffuse map is 100% alpha
+import the two populations are cleanly separated: every diffuse map is 100% alpha
 255, every blend layer is 0%.
 
 Kept faces are rewritten to the destination texture id and **never enter the
@@ -124,7 +124,7 @@ Both are computed once per material from the un-quantised frame:
   texels are fully opaque. *Is the alpha channel continuous?*
 - **`greyscale`** — mean per-texel spread between brightest and darkest channel,
   over covered texels only, below `GREYSCALE_CHROMA_LIMIT` (30). *Does the RGB
-  mean anything?* The lane's distribution is bimodal either side of it: 225 of
+  mean anything?* The import's distribution is bimodal either side of it: 225 of
   256 materials sit under 30, a separate cluster of real coloured maps sits at
   90+.
 
@@ -146,7 +146,7 @@ footprint. Nothing is thresholded: a blend layer's coverage *is* its alpha.
 
 - **Degenerate projector fallback.** A face whose UV projector is unusable (bad
   index, or zero area) has no footprint. It falls back to the material's global
-  frame mean, and is counted as `degenerate` — 111,935 faces on this lane,
+  frame mean, and is counted as `degenerate` — 111,935 faces on this import,
   mostly animated projectors. **A degenerate face keeps its authored alpha**: a
   global mean is a guess about the projector, not evidence about this face, and
   inventing translucency from it turned whole surfaces (the QBD's neck shells
@@ -166,7 +166,7 @@ footprint. Nothing is thresholded: a blend layer's coverage *is* its alpha.
 | `tint` | `out = mix(base, footprint_mean, k)` | absolute — a diffuse-like map, where the material's colour *is* the surface colour |
 | `modulate` | `out = base * mix(1, footprint_mean/material_mean, k)` | relative — the model keeps its authored tone and gains only the frame's spatial variation |
 
-**`modulate` is the lane default** because every QBD material is a greyscale
+**`modulate` is the import default** because every QBD material is a greyscale
 detail map whose absolute level is meaningless. `tint` on those is the
 "blown-out white" failure in a different costume.
 
@@ -201,7 +201,7 @@ solid (a > 0.9) — how much hard silhouette the frame has anywhere.
 table's own 629+ alpha-blending column: the HD engine composites this material
 on screen, so a texel's alpha is literal screen opacity. Coverage therefore maps
 to face alpha directly, bypassing the gamma and the cap. Rule 1 selects exactly
-three materials lane-wide (1520, 1688, 2121), each a dense bimodal frame — a
+three materials import-wide (1520, 1688, 2121), each a dense bimodal frame — a
 real surface with hard-edged holes torn in it, like the QBD's ragged dorsal
 crest. Rule 3 is the QBD's neck membranes.
 
@@ -212,7 +212,7 @@ HD. Only a footprint landing entirely in a hole (coverage < 0.02) produces
 alpha here.
 
 **Rule 2 is an inference, and it contradicts the table.** Every material the
-wisp rule selects on this lane carries `alpha_mode == 0` — HD saying *draw
+wisp rule selects on this import carries `alpha_mode == 0` — HD saying *draw
 opaque*. The rule overrides that on the argument that an invalid row has no
 layer stack for its alpha to mask, so a frame covering almost nothing with no
 hard silhouette anywhere cannot have been a solid surface. That is right for a
@@ -231,7 +231,7 @@ the inference is allowed to go:
 
 `screen` is what ghosted the arena. It put 36,527 faces through an uncapped map
 — material 214 at coverage 0.097 → `sqrt` 0.311 → alpha 176, 69% see-through on
-375 of the rocks' 826 faces. Lane-wide it left the braziers at 85% translucent,
+375 of the rocks' 826 faces. Import-wide it left the braziers at 85% translucent,
 the dragonbone set at ~50%, and four locs rendering as literally nothing.
 
 `off` is the default because a 660-model side-by-side showed it restoring every
@@ -290,7 +290,7 @@ OSRS surfaces are matte. The HD frames this bake samples carry the source
 engine's baked-in specular, so neighbouring faces of one material can land 30+
 lightness steps apart — a gloss gradient the destination style does not have.
 
-`--matte N` (0-100, default **0 = off**; the lane ships **60**) runs a per-model
+`--matte N` (0-100, default **0 = off**; the import ships **60**) runs a per-model
 post-pass over every face *this bake coloured*:
 
 1. compress each face's HSL16 lightness toward the mean lightness of its source
@@ -305,7 +305,7 @@ model did not change."
 
 ## 6. What is emitted
 
-- sparse lane sprite/texture records (`textures/texture_0.{texture,compack}`),
+- sparse import sprite/texture records (`textures/texture_0.{texture,compack}`),
   ids from `DEST_TEXTURE_BASE` 211 / `DEST_SPRITE_BASE` 8535, quantised to the
   deterministic 6×7×6 sprite palette;
 - the five historical **map-floor overlay** materials reserved first and in
@@ -314,7 +314,7 @@ model did not change."
 - an exact metadata ledger (TSV), with runtime features the OSRS texture record
   cannot express recorded **per row** rather than silently claimed as exact
   (`alpha-threshold-128`, `dual-axis-animation-dominant-axis-only`, …);
-- the rewritten OB3s, either into the lane (`--apply`) or flat into a directory
+- the rewritten OB3s, either into the import (`--apply`) or flat into a directory
   (`--models-out DIR`, which works without `--apply`).
 
 The tool refuses, rather than approximating: unsupported program graphs, absent
@@ -337,7 +337,7 @@ faces.
 | `--face-alpha-gamma F` | 0.45 | 3.4 |
 | `--face-alpha-cap N` | 64 | 3.4 |
 | `--face-synth off` / `--face-synth-k N` / `--face-synth-hole F` | on, 3, 0.20 | 4 |
-| `--matte 0-100` | 0 (lane ships 60) | 5 |
+| `--matte 0-100` | 0 (import ships 60) | 5 |
 
 Diagnostics: `--face-bake-debug MODEL` (per-material sampling census for one
 source model), `--face-dump CSV` (one row per erased-material face, written
@@ -378,11 +378,11 @@ Sheets live in [`sheets/`](sheets/):
 - `attempt3_determinism_fix_m60.png` — the same configuration after the `p[256]`
   fix (§9). Also 80 translucent / 31 heavy: the fix changed 429 of 660 models,
   but only in the procedural texture noise, which is what it should have done.
-  **This is the lane as it ships.**
+  **This is the import as it ships.**
 
 ## 9. Reproducibility — how another machine gets these models
 
-Two machines on the same OSRS-Content commit must render the same lane. Two
+Two machines on the same OSRS-Content commit must render the same import. Two
 separate things had to be true for that, and only one of them is about this
 tool.
 
@@ -401,7 +401,7 @@ machine.
 
 It is `calloc(512, 1)` now. Two bakes on identical arguments went from **246 of
 512 material frames and 392 of 660 models differing** to **0 and 0**.
-`rs2012-lane-bake-check` is the standing gate. Only the offline bake was ever
+`rs2012-bake-check` is the standing gate. Only the offline bake was ever
 affected: `proctex_generator.o` links into `test-proctex-coverage` and
 `rs2012-material-bake` and nothing else, so no shipped client read that table.
 
@@ -409,17 +409,17 @@ affected: `proctex_generator.o` links into `test-proctex-coverage` and
 
 This is the part that bites, and it is not a tool problem. The baked OB3s are
 **tracked content** — they live in OSRS-Content at
-`osrs-content/models/ported/rs2012_qbd_td/`. A machine that pulls the content
-repo and runs `make -C src torirsserver-cache-rs2012` therefore needs no RS727 cache
+`osrs-content/models/torirs_extras/`. A machine that pulls the content
+repo and runs `make -C src torirsserver-servcache-torirs_extras` therefore needs no RS727 cache
 and no bake at all; it packs the models the commit carries.
 
 Which means: if a rebake is not committed *and reachable from the commit the
 superproject's submodule pointer names*, nobody else sees it. The failure is
 silent — `cachepack pack --base` keeps the base cache's bytes for anything the
-overlay does not supply, so a stale or unstaged lane ships the *old* models
+overlay does not supply, so a stale or unstaged import ships the *old* models
 rather than erroring. The checklist after a rebake is:
 
-1. commit the lane in OSRS-Content;
+1. commit the import in OSRS-Content;
 2. merge it to the branch the superproject tracks and push;
 3. bump the `OSRS-Content` submodule pointer in this repo, commit, push.
 

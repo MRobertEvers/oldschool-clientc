@@ -63,7 +63,7 @@ enum Editor_DocKind
 /** Bytes in a document key, the terminator included. */
 #define EDITOR_DOC_KEY_MAX 128
 /** Bytes in a square's storage name ("" = the content tree's maps/,
- *  "ported/<lane>/maps" = a lane), the terminator included. */
+ *  "maps/<world>" = a world's own), the terminator included. */
 #define EDITOR_DOC_STORAGE_MAX 128
 
 /** One document, by name. What FACT_SAVED lists and the save paths take. */

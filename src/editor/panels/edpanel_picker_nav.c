@@ -310,7 +310,7 @@ Editor_PickerChipText(
     char out[EDITOR_PICKER_NAME_MAX])
 {
     const char* square;
-    char lane[EDITOR_PICKER_NAME_MAX];
+    char world[EDITOR_PICKER_NAME_MAX];
 
     assert(key);
     assert(out);
@@ -338,8 +338,8 @@ Editor_PickerChipText(
                 }
             }
     }
-    if( Editor_PickerLaneName(key, lane) )
-        snprintf(out, EDITOR_PICKER_NAME_MAX, "%s/%s", lane, square + 1);
+    if( Editor_PickerWorldName(key, world) )
+        snprintf(out, EDITOR_PICKER_NAME_MAX, "%s/%s", world, square + 1);
     else
         snprintf(out, EDITOR_PICKER_NAME_MAX, "%s", key);
 }

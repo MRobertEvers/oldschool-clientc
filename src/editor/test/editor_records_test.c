@@ -114,7 +114,8 @@ test_cache_layer_sentinel(void)
 
     CHECK(Editor_CfgLayerRank(NULL) == 0, "NULL is the cache's layer: rank 0");
     CHECK(Editor_CfgLayerRank("") == 0, "\"\" is too");
-    CHECK(Editor_CfgLayerRank("ported/lane/configs/x.loc") == 1, "a ported lane's layer is rank 1");
+    CHECK(Editor_CfgLayerRank("world:torirs") == 1, "a world's own record is rank 1");
+    CHECK(Editor_CfgLayerRank("areas/x/configs/x.generated.loc") == 1, "a generated overlay is rank 1");
     CHECK(Editor_CfgLayerRank("areas/x/configs/x.loc") == 2, "an authored overlay is rank 2");
     Editor_CfgRecordInit(&record, "loc", "crate");
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");

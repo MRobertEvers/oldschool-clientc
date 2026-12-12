@@ -10,13 +10,14 @@ batch makes 56-76 runs.
 This module keeps "never boot a stale pack" and drops the rebuild when nothing
 the pack is built from changed. The test is a STAT fingerprint (path, size,
 mtime_ns -- never file contents) over exactly what sscompile reads (INPUT_*
-below; derived from ssc_main.c, ssc_symbols.c and ssc_lane.c: our names' ids
-come from `pack/<rev>/<ns>.names` and each lane's, rscache_nameids.h), plus the
+below; derived from ssc_main.c and ssc_symbols.c: our names' ids come from
+`pack/<rev>/<ns>.names` and each world's `configs/<world>/<ns>.names`,
+rscache_nameids.h), plus the
 compiler's own
 sources, the Makefile rules that drive them, and -- recorded after the build --
 the sscompile binary and the pack files themselves, so a pack rewritten by
-anything other than this helper (a direct make, a lane build into the same
-directory) is never taken as current.
+anything other than this helper (a direct make into the same directory) is
+never taken as current.
 
 The fingerprint lives beside the pack, in
 <content>/server/scripts/build/pack.fingerprint: OSRS-Content's .gitignore
@@ -100,10 +101,10 @@ def script_extensions():
 
 
 # Whole trees, every file: sscompile's --pack defaults (<content>/pack, whose
-# <rev>/<ns>.names are our name tables, and <content>/configs, walked
-# recursively), the lanes (ported/: lane.ini, lane packs, each lane's
-# own pack/ name tables, pack_files, component roots, lane configs).
-INPUT_TREES = ["pack", "configs", "ported"]
+# <rev>/<ns>.names are our name tables and <world>/ the worlds' pack
+# revconfigs and scripts.sources, and <content>/configs, walked recursively,
+# the worlds' own configs/<world>/ included).
+INPUT_TREES = ["pack", "configs"]
 # Single files: the content register, the compiler's sources.
 INPUT_FILES = [
     os.path.join(CONTENT, "content.ini"),
@@ -119,10 +120,9 @@ INPUT_FILES = [
 ]
 # The Makefile's rules for the pack: hashed as TEXT (the file's mtime moves
 # with every unrelated edit to a 5,000-line Makefile).
-MAKE_TARGETS = ["torirsserver-scripts", "torirsserver-scripts-lanes", "sscompile"]
+MAKE_TARGETS = ["torirsserver-scripts", "sscompile"]
 MAKE_VARIABLES = ["SSC_SRCS", "SS_SRCS", "SSC_CFLAGS", "RSPROT_BUF_SRC", "INI_SRC",
-                  "TORIRSSERVER_CONTENT_DIR", "TORIRSSERVER_SCRIPT_OUT",
-                  "TORIRSSERVER_SCRIPT_LANES"]
+                  "TORIRSSERVER_CONTENT_DIR", "TORIRSSERVER_SCRIPT_OUT"]
 
 
 def _stat_line(path, st):
@@ -387,8 +387,8 @@ SERVPACK_ALLOWED = "booting anyway"
 
 def servpack_input_fingerprint():
     """(hex digest, files counted) over the files RSCache_ServerPackFingerprint
-    reads for the default (lane-less) pack: configs/, fields/, pack/ whole;
-    interfaces/**.compack; server/scripts/** config files; ported/*/pack/."""
+    reads for the default pack: configs/, fields/, pack/ whole;
+    interfaces/**.compack; server/scripts/** config files."""
     digest = hashlib.sha256()
     count = 0
     for tree in ("configs", "fields", "pack"):
@@ -401,12 +401,6 @@ def servpack_input_fingerprint():
     count += _walk(os.path.join(CONTENT, "server", "scripts"), digest,
                    accept=lambda name: os.path.splitext(name)[1]
                    in SERVPACK_SCRIPT_CONFIG_EXTENSIONS)
-    ported = os.path.join(CONTENT, "ported")
-    lanes = sorted(e.name for e in os.scandir(ported)
-                   if not e.name.startswith(".")) if os.path.isdir(ported) else []
-    for lane in lanes:
-        digest.update(("ported %s\n" % lane).encode("utf-8"))
-        count += _walk(os.path.join(ported, lane, "pack"), digest)
     return digest.hexdigest(), count
 
 

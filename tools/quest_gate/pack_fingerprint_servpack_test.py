@@ -19,11 +19,11 @@ cachepack, no client.
 
   case                    want
   fingerprint_scope       the stat fingerprint moves for exactly the files
-                          RSCache_ServerPackFingerprint reads (configs/,
-                          fields/, pack/, interfaces/**.compack,
-                          server/scripts/** config files, ported/*/pack/) and
-                          not for others (.rs2, a lane's configs/, a .txt
-                          in interfaces/)
+                          RSCache_ServerPackFingerprint reads (configs/ with
+                          the worlds' configs/<world>/, fields/, pack/ with
+                          the worlds' pack/<world>/, interfaces/**.compack,
+                          server/scripts/** config files) and not for others
+                          (.rs2, a .txt in interfaces/)
   current_after_build     a build records the fingerprint; the next ensure
                           says current without calling cachepack; an input
                           edit makes it call cachepack again
@@ -83,7 +83,7 @@ class Tree:
         for rel in ("configs/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
                     "interfaces/bank.compack", "interfaces/notes.txt",
                     "server/scripts/a.rs2", "server/scripts/area/b.obj",
-                    "ported/lane1/pack/x.pack", "ported/lane1/configs/y.obj"):
+                    "pack/torirs_extras/scripts.sources", "configs/torirs_extras/y.obj"):
             write(os.path.join(self.content, rel), "v1\n")
         self.saved = {name: getattr(pf, name) for name in (
             "CONTENT", "SERVPACK_DIR", "SERVPACK_FINGERPRINT_PATH", "LOCK_PATH",
@@ -190,8 +190,9 @@ def case_fingerprint_scope():
     try:
         base, _ = pf.servpack_input_fingerprint()
         moves = ["configs/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
-                 "server/scripts/area/b.obj", "ported/lane1/pack/x.pack"]
-        stays = ["server/scripts/a.rs2", "ported/lane1/configs/y.obj", "interfaces/notes.txt"]
+                 "server/scripts/area/b.obj", "pack/torirs_extras/scripts.sources",
+                 "configs/torirs_extras/y.obj"]
+        stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]
         for rel in moves + stays:
             before, _ = pf.servpack_input_fingerprint()
             write(os.path.join(tree.content, rel), "v2 %s\n" % rel)

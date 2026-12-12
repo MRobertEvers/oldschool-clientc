@@ -1746,14 +1746,13 @@ endif
 endif
 
 .PHONY: test-toridraw-mini test-toridraw-mini-16bpp test-toridraw-rscache test-toridraw-small toridraw-tables-gen test-toridraw-tables-precomputed toridraw-model-to-ppm
-.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-scripts-summoning torirsserver-scripts-curses torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-cs2 test-summoning-isolation test-summoning-import test-summoning-byte-identity torirsserver-cache-summoning torirsserver-cache-curses torirsserver-cache-all torirsserver-scripts-summoning-curses test-curses-cs2 test-curses-isolation test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c torirsserver-cache-rs2012-summoning
-.PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5a test-summoning-phase5b test-summoning-phase5c-corpus test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
+.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c
+.PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5b test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
 .PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
 .PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-trspk-batch32 test-es3-index-pack
 .PHONY: check-gauntlet-contract test-poh-menagerie test-poh-league-hall test-poh-house-styles
 .PHONY: check-design-colours check-design-panel
-.PHONY: torirsserver-scripts-lanes torirsserver-lanes torirsserver-scripts-rs2012
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
 
 # torirsmaped and its ctl are POSIX only (arpa/inet.h, symlink, two-argument
@@ -4297,79 +4296,81 @@ rs2012-material-bake: $(OBJ_DIR) $(OBJ_DIR)/proctex_generator.o $(OBJ_DIR)/rscac
 		$(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(LDFLAGS)
 
-.PHONY: rs2012-lane-bake rs2012-lane-bake-check
+.PHONY: rs2012-bake rs2012-bake-check
 
 # The RS727 source cache the bake reads. It is ~461MB and matched by
 # .gitignore's `cache.*/`, so it is NOT carried by a clone and every machine
 # must obtain it out of band; the recipe fails with that instruction rather
 # than baking something wrong. Override with RS2012_SRC_CACHE=<dir>.
 RS2012_SRC_CACHE ?= $(REPO_ROOT)/cache.rs727_preeoc
-# The lane ships matte 60. This is the tool's `--matte` flag, not its default
-# (which is 0), which is why it must live somewhere a build can read rather
-# than in a branch name.
-RS2012_LANE_MATTE ?= 60
+# The world's QBD/TD content ships matte 60. This is the tool's `--matte` flag,
+# not its default (which is 0), which is why it must live somewhere a build can
+# read rather than in a branch name.
+RS2012_BAKE_MATTE ?= 60
 
 define RS2012_REQUIRE_SRC_CACHE
 	@test -f "$(RS2012_SRC_CACHE)/main_file_cache.dat2" || { \
-		echo "rs2012-lane-bake: no RS727 source cache at $(RS2012_SRC_CACHE)" >&2; \
+		echo "rs2012-bake: no RS727 source cache at $(RS2012_SRC_CACHE)" >&2; \
 		echo "  It is ~461MB and deliberately not in the repo (.gitignore: cache.*/)." >&2; \
 		echo "  Copy it there, or pass RS2012_SRC_CACHE=<dir>." >&2; exit 1; }
 endef
 
-# A bake is not a compile: it reads the lane's directories directly, so it names
-# its own path here rather than discovering it from lane.ini the way the script
-# compile does. Recursive `=` so TORIRSSERVER_CONTENT_DIR (defined further down, and
-# overridable) is expanded when a recipe runs.
-RS2012_QBD_TD_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/rs2012_qbd_td
+# The bake reads and writes the torirs_extras world's folders
+# (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"): its records and
+# index packs in configs/torirs_extras/, its assets in models/, sprites/ and
+# textures/torirs_extras/. The tool names those paths itself under --tree; this
+# is the one the recipe checks. Recursive `=` so TORIRSSERVER_CONTENT_DIR
+# (defined further down, and overridable) is expanded when a recipe runs.
+RS2012_WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/configs/torirs_extras
 
 # Both the source cache and the tree are usually supplied from outside, and on
 # Windows the usual mistake is a backslash path, which make's shell eats
 # silently -- the bake then reports a missing pack under a mangled name. Check
-# the lane up front and say which variable is wrong.
-define RS2012_REQUIRE_LANE
-	@test -d "$(RS2012_QBD_TD_LANE)" || { \
-		echo "rs2012-lane-bake: no lane at $(RS2012_QBD_TD_LANE)" >&2; \
+# the world up front and say which variable is wrong.
+define RS2012_REQUIRE_WORLD
+	@test -d "$(RS2012_WORLD_DIR)" || { \
+		echo "rs2012-bake: no torirs_extras world at $(RS2012_WORLD_DIR)" >&2; \
 		echo "  TORIRSSERVER_CONTENT_DIR=$(TORIRSSERVER_CONTENT_DIR)" >&2; \
-		echo "  is not a content tree carrying ported/rs2012_qbd_td." >&2; \
+		echo "  is not a content tree carrying configs/torirs_extras." >&2; \
 		case '$(TORIRSSERVER_CONTENT_DIR)' in *\\*) \
 			echo "  (that path contains backslashes -- use forward slashes)" >&2;; esac; \
 		exit 1; }
 endef
 
-# Re-backport the QBD/TD lane from the RS727 cache into the content tree, then
-# tell you to re-pack. Writes $(TORIRSSERVER_CONTENT_DIR) in place -- point that at
-# the tree you mean (see the note at TORIRSSERVER_CONTENT_DIR).
+# Re-backport the world's QBD/TD content from the RS727 cache into the content
+# tree, then tell you to re-pack. Writes $(TORIRSSERVER_CONTENT_DIR) in place --
+# point that at the tree you mean (see the note at TORIRSSERVER_CONTENT_DIR).
 #
 # This exists because the bake was previously a hand-typed command whose one
 # load-bearing flag (--matte) lived only in a branch name, so no two machines
 # ran it the same way. It is byte-reproducible as of the p[256] fix in
-# proctex_ops.u.c; `rs2012-lane-bake-check` is the gate that keeps it that way.
-rs2012-lane-bake: rs2012-material-bake
+# proctex_ops.u.c; `rs2012-bake-check` is the gate that keeps it that way.
+rs2012-bake: rs2012-material-bake
 	$(RS2012_REQUIRE_SRC_CACHE)
-	$(RS2012_REQUIRE_LANE)
+	$(RS2012_REQUIRE_WORLD)
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/rs2012_material_bake \
 		--cache $(RS2012_SRC_CACHE) --tree $(TORIRSSERVER_CONTENT_DIR) \
-		--matte $(RS2012_LANE_MATTE) --apply
-	@echo "rs2012-lane-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run torirsserver-cache-rs2012"
+		--matte $(RS2012_BAKE_MATTE) --apply
+	@echo "rs2012-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run make -C src pack-revconfig-torirs_extras torirsserver-servcache-torirs_extras"
 
 # Determinism gate. Two bakes into disposable directories must be byte-identical;
 # if they are not, the bake has picked up uninitialised or address-dependent
-# state again and no two machines will agree on the lane. Writes nothing to the
-# content tree.
-rs2012-lane-bake-check: rs2012-material-bake
+# state again and no two machines will agree on the world's models. Writes
+# nothing to the content tree.
+rs2012-bake-check: rs2012-material-bake
 	$(RS2012_REQUIRE_SRC_CACHE)
-	$(RS2012_REQUIRE_LANE)
+	$(RS2012_REQUIRE_WORLD)
 	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 		cd $(REPO_ROOT) && for run in a b; do \
 			mkdir -p "$$tmp/$$run"; \
 			./src/$(OBJ_DIR)/rs2012_material_bake \
 				--cache $(RS2012_SRC_CACHE) --tree $(TORIRSSERVER_CONTENT_DIR) \
-				--matte $(RS2012_LANE_MATTE) --models-out "$$tmp/$$run" >/dev/null || exit 1; \
+				--matte $(RS2012_BAKE_MATTE) --models-out "$$tmp/$$run" >/dev/null || exit 1; \
 		done; \
 		if diff -r "$$tmp/a" "$$tmp/b" >/dev/null; then \
-			echo "rs2012-lane-bake-check: deterministic ($$(ls "$$tmp/a" | wc -l) models identical across two runs)"; \
+			echo "rs2012-bake-check: deterministic ($$(ls "$$tmp/a" | wc -l) models identical across two runs)"; \
 		else \
-			echo "rs2012-lane-bake-check: NOT deterministic -- two runs differ:" >&2; \
+			echo "rs2012-bake-check: NOT deterministic -- two runs differ:" >&2; \
 			diff -rq "$$tmp/a" "$$tmp/b" | head -20 >&2; exit 1; \
 		fi
 
@@ -4377,7 +4378,8 @@ rs2012-lane-bake-check: rs2012-material-bake
 
 # RS2012 models were authored against a z-buffered client, so their face render
 # priorities never ordered anything; honouring them overrides ToriDraw's depth
-# sort. Rewrites the lane's OB3 assets, so re-run torirsserver-cache-rs2012 after.
+# sort. Rewrites the world's rs2012 OB3 assets (models/torirs_extras/), so re-run
+# torirsserver-servcache-torirs_extras after.
 rs2012-strip-priorities: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs2012_strip_priorities \
@@ -5386,7 +5388,7 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 # script and immediately run it.
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
-	serverscript/ssc_compile.c serverscript/ssc_lane.c \
+	serverscript/ssc_compile.c \
 	$(RSCACHE_DIR)/src/rscache_nameids.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger
@@ -8279,20 +8281,14 @@ test-torirsserver-bank: torirsserver-bank
 # of C and playing a second, silently different game.
 # Ids are rev-230 ids from cache.osrs239, NOT LostCity's.
 #
-# `?=` so a content tree elsewhere (a second clone parked on a porting branch,
-# which is how the ported/ lanes are usually carried) can be selected by
+# `?=` so a content tree elsewhere (a second clone parked on a porting branch)
+# can be selected by
 # exporting TORIRSSERVER_CONTENT_DIR once, instead of repeating it on every make
 # command line. A command-line assignment still wins over both.
 TORIRSSERVER_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
-# The four ported/ lanes used to be spelled out here â SUMMONING_CLIENT_LANE,
-# RS2012_QBD_TD_CLIENT_LANE, CURSES_CLIENT_LANE, HERBLORE_ITEMS_LANE â and
-# threaded through every compile recipe as --pack and --component-root roots.
-# Each lane now describes itself in `<content>/ported/<lane>/lane.ini`, which is
-# what makes adding a fifth lane, or leaving one out, a content edit rather than
-# a makefile edit. See the torirsserver-scripts-lanes recipe below and
-# src/serverscript/ssc_lane.h. The cache bakes and the per-lane cs2 tests still
-# name their own lane paths (SUMMONING_LANE, CURSES_LANE, RS2012_QBD_TD_LANE):
-# a bake is not a compile and reads different directories.
+# A world's own content is its pack revconfig (pack/<world>/,
+# docs/PACK_REVCONFIG.md): its configs/<world> and server/scripts/<world>
+# folders and its scripts.sources lines. Nothing here names one.
 #
 # `pack/` is the one symbol file per namespace (docs/CONTENT_PACK_PLAN.md Â§3).
 # `names/` is the layer it replaced and may not exist; sscompile skips a missing
@@ -8334,8 +8330,8 @@ check-wintertodt-rewards:
 #
 #     make -C src check-content-audits
 #
-# The cache half of the crystal-set gate is unchanged: torirsserver-cache and
-# its lane variants still depend on check-crystal-set-contract directly, so the
+# The cache half of the crystal-set gate is unchanged: torirsserver-cache
+# still depends on check-crystal-set-contract directly, so the
 # bake that packs the clientscript half cannot ship half a fix. What is gone is
 # only the per-compile repeat on the server half.
 .PHONY: check-content-audits
@@ -8368,7 +8364,7 @@ check-godwars-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_godwars_contract.py
 
 # These targets consume the already-compiled full content pack. Keeping the
-# script build separate lets a God Wars evidence run diagnose its own lane even
+# script build separate lets a God Wars evidence run diagnose itself even
 # when an unrelated content contract blocks the aggregate torirsserver-scripts gate.
 .PHONY: godwars-evidence check-godwars-evidence test-godwars-restart
 godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
@@ -8560,84 +8556,34 @@ test-poh-servants:
 	@cd $(REPO_ROOT) && python3 tools/check_poh_servants.py
 
 # ---------------------------------------------------------------------------
-# The script pack, and which content lanes go into it
+# The script pack
 # ---------------------------------------------------------------------------
-#
-# One recipe, parameterised by the lane list. It used to be four near-identical
-# ones â default, summoning-on, curses-on, both-on â each repeating seven --pack
-# roots, three --component-roots and a python step that staged a copy of the
-# whole constant tree just to write one `^flag = 0`. A fifth lane meant a fifth
-# copy of all of it, and there was no way to spell "compile without this lane":
-# every recipe passed every lane's symbols and compiled every lane's scripts,
-# with only the flag telling them apart at runtime.
-#
-# Now a lane describes itself, in `<content>/ported/<lane>/lane.ini`, and
-# sscompile reads that (src/serverscript/ssc_lane.h). Nothing below names a lane
-# path, a lane's packs or a lane's components; TORIRSSERVER_SCRIPT_LANES names lanes,
-# and a lane not named is genuinely not in the pack.
 #
 # The two --pack defaults sscompile applies with no --pack at all are exactly
 # the tree's revision folder, $(TORIRSSERVER_CONTENT_DIR)/pack/<meta.ini rev_name>
 # (pack/osrs243: there is no pack/ root), and /configs, and --constants defaults to --src,
 # which is the real tree rather than a staged copy of it. So the whole command
-# is the source, the output and the lanes.
-TORIRSSERVER_SCRIPT_LANES ?=
+# is the source and the output. A world's scripts are its own build
+# (torirsserver-scripts-<world>, below).
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
 # and its id is the name table's (pack/<rev>/<ns>.names, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
-# The staleness checks hang off torirsserver-scripts, the contracts off
-# check-content-contracts and the settled audits off check-content-audits
-# (see above); none is repeated here. A lane build
-# compiles the same tree the default pack already gated.
-torirsserver-scripts-lanes: sscompile
-	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
-	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
-		--out $(TORIRSSERVER_SCRIPT_OUT) \
-		--content-root $(TORIRSSERVER_CONTENT_DIR) \
-		$(foreach lane,$(TORIRSSERVER_SCRIPT_LANES),--lane $(lane))
-
-# What lanes this tree declares, and which of them a bare build would compile.
-torirsserver-lanes: sscompile
-	@./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
-		--content-root $(TORIRSSERVER_CONTENT_DIR) --list-lanes
-
-# The ordinary pack: the base tree plus the lanes whose descriptors say
-# `default=on` â the additive ones base content already names (the QBD's records,
-# herb tar). The gated lanes are off, and off now means absent rather than
-# present-but-flagged.
 #
 # It carries only the staleness checks (check-content-staleness): a generated
 # enum that no longer matches its generator. The content contracts are tests,
 # not freshness, and run from check-content-contracts / test-content instead,
 # so a launch that touches a script does not re-prove them all.
-torirsserver-scripts: check-content-staleness
-	@$(MAKE) torirsserver-scripts-lanes \
-		TORIRSSERVER_SCRIPT_LANES= \
-		TORIRSSERVER_SCRIPT_OUT=$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+torirsserver-scripts: check-content-staleness sscompile
+	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
+	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
+		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
+		--out $(TORIRSSERVER_SCRIPT_OUT) \
+		--content-root $(TORIRSSERVER_CONTENT_DIR)
 
-# Summoning on. Same sources, same symbol roots; the lane is added rather than
-# unlocked, so nothing about the default pack can drift into this one.
-torirsserver-scripts-summoning:
-	@echo "torirsserver-scripts-summoning: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
-
-# Ancient Curses on, Summoning off: the two lanes are independent, and a build
-# that wants both is the target below rather than this one twice.
-torirsserver-scripts-curses:
-	@echo "torirsserver-scripts-curses: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
-
-# QBD / Tormented Demons on. The lane was `default=on` until base content
-# stopped naming its objs; it is asked for by name now, here and in
-# manifests/manifest_osrs239_rs2012.ini, and the pack goes to its own directory
-# so the pristine one stays pristine.
-torirsserver-scripts-rs2012:
-	@echo "torirsserver-scripts-rs2012: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
-
-test-summoning-phase3: torirsserver-scripts torirsserver-scripts-summoning test-wire-player-info
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase3.py
+test-summoning-phase3: test-wire-player-info
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase3.py --tree $(TORIRSSERVER_CONTENT_DIR)
 
 # The server band, `torirsserver-scripts`' sibling (PORTING_GUIDE Â§3.6 item 1): the
 # npc/loc server fields the boot reads from <content>/server/pack instead of
@@ -8646,16 +8592,13 @@ test-summoning-phase3: torirsserver-scripts torirsserver-scripts-summoning test-
 # this the boot warns and falls back to the text parse â which is still a real
 # fallback, unlike the script pack's, whose absence now turns the engine's
 # trigger fallbacks off rather than on (osrs230_mockserver.md Â§3.18).
-.PHONY: test-rs2012-server-overlay torirsserver-cache-rs2012 test-cache-overlay-stale \
-	test-droptable-versions test-loc-var-audit check-loc-var-carriers
+.PHONY: test-content-cache-stale test-droptable-versions test-loc-var-audit check-loc-var-carriers
 
-# The freshness predicate the launchers (run-live.sh, run-live.bat) apply before
-# asking for a marked-lane bake at all. It decides whether a lane's records are
-# in the cache the client is about to boot, so its failure mode is a session run
-# against content that was never packed. Hermetic and sub-second, and a
-# prerequisite of both bakes so it cannot rot alongside a lane's layout.
-test-cache-overlay-stale:
-	@cd $(REPO_ROOT) && python3 tools/test_cache_overlay_stale.py
+# The freshness predicate the launchers (run-live.sh, run-live.ps1) apply before
+# asking for the content bake (torirsserver-cache) at all. Its failure mode is a
+# session run against content that was never packed. Hermetic and sub-second.
+test-content-cache-stale:
+	@cd $(REPO_ROOT) && python3 tools/test_content_cache_stale.py
 
 # tools/loc_var_audit.py's own tests. Hermetic and sub-second.
 test-loc-var-audit:
@@ -8682,28 +8625,17 @@ check-loc-var-carriers:
 test-droptable-versions:
 	@cd $(REPO_ROOT) && python3 tools/test_droptable_versions.py
 
-test-rs2012-server-overlay:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@cd $(REPO_ROOT) && python3 tools/test_rs2012_server_overlay.py \
-		--cachepack $(CACHEPACK_BIN)
-
 # The server pack: every config record the server boots from (it reads no config
 # text). Run before every boot -- it is incremental (cp_incremental.c), so an
 # unchanged tree costs a stat of its inputs (~0.1 s), and the server names every
 # input that changed since it was built (pack.manifest; docs/serverpack.md).
-# A lane composition has its own pack:
-#   make torirsserver-servpack SERVPACK_LANES="rs2012_qbd_td" SERVPACK_OUT=<dir>
+# A pack elsewhere:
+#   make torirsserver-servpack SERVPACK_OUT=<dir>
 # and the server reads it through TORIRSSERVER_PACK_DIR=<dir>.
-SERVPACK_LANES ?=
 SERVPACK_OUT ?=
 # What a record leaving a server field to a default is: `warn` reports it,
 # `error` refuses the pack (cachepack --defaults; no implicit defaults).
 CACHEPACK_DEFAULTS ?= warn
-.PHONY: torirsserver-servpack-summoning
-# The Summoning composition's pack, beside its cache (the server finds it there).
-torirsserver-servpack-summoning:
-	@$(MAKE) --no-print-directory torirsserver-servpack SERVPACK_LANES=scape2009_summoning \
-		SERVPACK_OUT=$(SUMMONING_CACHE_DIR).serverpack
 #
 # This target used to clear the stamp and rewrite <content>/server/pack in place
 # for ~150 s, and every run booting meanwhile died "has no stamp"; the default
@@ -8722,7 +8654,6 @@ torirsserver-servpack-direct:
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack \
 		--src $(TORIRSSERVER_CONTENT_DIR) --server-only \
-		$(foreach lane,$(SERVPACK_LANES),--lane $(lane)) \
 		$(if $(SERVPACK_OUT),--server-out $(SERVPACK_OUT),) \
 		--defaults=$(CACHEPACK_DEFAULTS)
 
@@ -8732,10 +8663,8 @@ torirsserver-servpack-direct:
 #
 #   make -C src torirsserver-packs
 #
-# The id allocation, then three builds side by side: the base script pack
-# (TORIRSSERVER_SCRIPT_OUT), the lane script pack (TORIRSSERVER_PACKS_LANES into
-# TORIRSSERVER_PACKS_LANE_OUT) and the server pack (SERVPACK_OUT, default
-# <content>/server/pack). Each is incremental — a script edit recompiles that
+# Two builds side by side: the script pack (TORIRSSERVER_SCRIPT_OUT) and the
+# server pack (SERVPACK_OUT, default <content>/server/pack). Each is incremental — a script edit recompiles that
 # file and what depends on it, a config edit repacks that record's type — and a
 # build with nothing to do takes a fraction of a second, so there is no separate
 # "is it fresh?" step to run first. Every tool's output is printed in full, in
@@ -8744,8 +8673,6 @@ torirsserver-servpack-direct:
 #
 # This is what tools/tob_build_packs.sh runs. It does not run the content
 # contracts (`torirsserver-scripts` does, for the default pack).
-TORIRSSERVER_PACKS_LANES ?= scape2009_summoning rs558_ancient_curses
-TORIRSSERVER_PACKS_LANE_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning_curses
 .PHONY: torirsserver-packs
 torirsserver-packs: sscompile
 	$(if $(MAPED_RUN_TOOLS_BUILT),,@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
@@ -8753,7 +8680,6 @@ torirsserver-packs: sscompile
 		--sscompile src/$(SSC_BIN) --cachepack $(CACHEPACK_BIN) \
 		--content $(TORIRSSERVER_CONTENT_DIR) \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
-		--lane-out $(TORIRSSERVER_PACKS_LANE_OUT) --lanes "$(TORIRSSERVER_PACKS_LANES)" \
 		$(if $(SERVPACK_OUT),--servpack-out $(SERVPACK_OUT),) \
 		--defaults $(CACHEPACK_DEFAULTS) $(PACKS_ARGS)
 
@@ -8791,11 +8717,6 @@ torirsserver-packs: sscompile
 # cleared.
 TORIRSSERVER_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 TORIRSSERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
-# RuneStar's CS2 name tables, for the lane decompile tests below only (they
-# print names when they list a lane's scripts). `cachepack` never reads them: a
-# bake takes every name from the content tree, and its own `decompile.ini`
-# settles what the bytecode alone cannot.
-RUNESTAR_CS2_NAMES ?= $(HOME)/Documents/git_repos/cs2/src/main/resources/org/runestar/cs2
 torirsserver-cache: check-crystal-set-contract check-design-panel
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@# --base is optional. With one, the pristine cache is copied and every record
@@ -8836,97 +8757,11 @@ torirsserver-cache-check:
 	fi; \
 	echo "torirsserver-cache-check: all $(words $(TORIRSSERVER_CACHE_TABLES)) tables present in $(TORIRSSERVER_CACHE_DIR)"
 
-# The cache-727 QBD/TD client records are isolated below `ported/` and therefore
-# do not enter an ordinary `torirsserver-cache` bake. Compose that marked lane through
-# its audited sparse stager, then verify the client-facing interface/sprite/script
-# archives against the resulting cache. `manifests/manifest_osrs239_rs2012.ini` points the
-# client at this directory; main.c hands the same resolved path to the embedded
-# mock, so scene/NPC reads and JS5 cannot fall back to pristine cache.osrs239.
-RS2012_OVERLAY_DIR = $(REPO_ROOT)/build/rs2012-overlay
-RS2012_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
-RS2012_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).rs2012
-
-torirsserver-cache-rs2012: check-crystal-set-contract test-rs2012-server-overlay test-cache-overlay-stale
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack audioprobe
-	@# --base is optional, exactly as in torirsserver-cache. With a base cache the
-	@# stager emits the sparse lane overlay and the pack resolves everything
-	@# else from the base -- much less to copy and to write. Without one it
-	@# stages the base tree behind the lane (--full) and unions the pack
-	@# indexes, so the content repo alone produces a complete cache. The two
-	@# routes must agree on the lane; `torirsserver-cache-rs2012-check` proves it.
-	@cd $(REPO_ROOT) && python3 tools/test_stage_rs2012_overlay.py
-	@cd $(REPO_ROOT) && python3 tools/stage_rs2012_overlay.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --out $(RS2012_OVERLAY_DIR) \
-		$(if $(wildcard $(RS2012_CACHE_BASE)),,--full)
-	@cd $(REPO_ROOT) && python3 tools/test_rs2012_audio_bridge.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) --staged $(RS2012_OVERLAY_DIR)
-	@test "$(abspath $(RS2012_CACHE_DIR))" != "$(REPO_ROOT)" -a \
-		"$(abspath $(RS2012_CACHE_DIR))" != "$(abspath $(RS2012_CACHE_BASE))" -a \
-		"$(abspath $(RS2012_CACHE_DIR))" != "/" || { \
-		echo "torirsserver-cache-rs2012: unsafe output $(RS2012_CACHE_DIR)" >&2; exit 1; }
-	rm -rf "$(RS2012_CACHE_DIR)"
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack \
-		--src $(RS2012_OVERLAY_DIR) \
-		$(if $(wildcard $(RS2012_CACHE_BASE)),--base $(RS2012_CACHE_BASE),) \
-		--out $(RS2012_CACHE_DIR) --rev $(OSRS_REV) --assets --binary --gamevals
-	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(RS2012_CACHE_DIR)
-	@tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
-		cd $(REPO_ROOT) && $(CACHEPACK_BIN) verify \
-			--cache $(RS2012_CACHE_DIR) --rev $(OSRS_REV) --src $(RS2012_OVERLAY_DIR) \
-			--assets=interfaces,sprites,scripts,synth,songs,samples,patches --tmp "$$tmp"
-	@cd $(REPO_ROOT) && python3 tools/test_rs2012_audio_bridge.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) \
-		--cache $(RS2012_CACHE_DIR) --audioprobe $(AUDIOPROBE_BIN)
-	@echo "torirsserver-cache-rs2012: use ./run-live.sh manifests/manifest_osrs239_rs2012.ini"
-
-# The 2009scape Summoning client records are deliberately absent from the
-# ordinary content walk.  A feature-on cache is a second pass over the explicit
-# marked-lane staging tree.  Its CS2 gate is separate because the committed
-# ordinary tree has known stale sources: cachepack keeps base bytes when a
-# source declines, so only an exact non-zero `compiled N, failed 0` is evidence.
-SUMMONING_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/scape2009_summoning
-SUMMONING_OVERLAY_DIR = $(REPO_ROOT)/build/summoning-overlay
-SUMMONING_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
-SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).summoning
-
-test-summoning-cs2:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cs2
-	@test -d "$(RUNESTAR_CS2_NAMES)" || { \
-		echo "test-summoning-cs2: missing RuneStar names: $(RUNESTAR_CS2_NAMES)" >&2; exit 1; }
-	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		expected=$$(find "$(SUMMONING_LANE)/scripts" -type f -name '*.cs2' | wc -l | tr -d ' '); \
-		[ "$$expected" -gt 0 ] || { echo "test-summoning-cs2: zero scripts" >&2; exit 1; }; \
-		$(CS2_BIN) compile --src "$(SUMMONING_LANE)/scripts" \
-			--raw "$(TORIRSSERVER_CACHE_BASE)" --rev $(OSRS_REV) \
-			--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" >"$$log" 2>&1; \
-		cat "$$log"; \
-		grep -qx "compiled $$expected, failed 0" "$$log" || { \
-			echo "test-summoning-cs2: expected compiled $$expected, failed 0" >&2; exit 1; }
-
-test-summoning-isolation:
-	@cd $(REPO_ROOT) && python3 tools/check_summoning_isolation.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-
-# Phase 5a establishes whether a generated roster candidate may enter the
-# feature-on cache at all. It deliberately has no roster render/summon proof;
-# that bounded cohort acceptance is Phase 5b.
-test-summoning-phase5a:
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase5a.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR)
-
 # Phase 5b admits one exact closure beside the held review-only experiment.
 # It runs before a feature-on bake, never before the ordinary cache path.
 test-summoning-phase5b:
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase5b.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR)
-
-# Superseded by the 77 per-familiar cohorts merged from v3, which cover all 45
-# of this cohort's sources and claim its destination ranges. Kept, but out of
-# the gates: it cannot pass until the corpus cohort is re-based onto free ranges
-# (npc/obj 27248+/47248+) or retired.
-test-summoning-phase5c-corpus:
-	@cd $(REPO_ROOT) && python3 tools/generate_summoning_corpus.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase5c_corpus.py
 
 # Phase 6a adds only a cache-native, player-owned BoB inventory foundation.
 # UI, actual familiar transfer rules, and shared shop scope remain separate.
@@ -8934,9 +8769,10 @@ test-summoning-phase6:
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase6.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR)
 
-test-summoning-phase6-cache:
+test-summoning-phase6-cache: torirsserver-servcache-torirs_extras
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase6_cache.py \
-		--cache $(SUMMONING_CACHE_DIR)
+		--pair $(SERVCACHE_EXTRAS_OUT) --cachepack $(CACHEPACK_BIN)
 
 # Every active familiar has a source scroll mapping. Shared scrolls collapse
 # those 78 mappings to 67 rev-530 objects; the guide's later Fetch Casket row
@@ -8961,36 +8797,35 @@ test-summoning-source-provenance:
 # Runtime proof is intentionally separate from the cache and port gates. It
 # retains the Phase-5b structural/staging fingerprint as a prerequisite, builds
 # a normal non-ASAN embedded client, and drives a fresh real pouch UI.
-test-summoning-phase5b-runtime: test-summoning-phase5b torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase5b-runtime: test-summoning-phase5b torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 ENABLE_ASAN=0 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase5b_runtime.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase6b: torirsserver-cache-summoning torirsserver-scripts-summoning
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase6b.py
+test-summoning-phase6b: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase6b.py --pair $(SERVCACHE_EXTRAS_OUT)
 
-test-summoning-phase7d: torirsserver-cache-summoning torirsserver-scripts-summoning
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase7d.py
+test-summoning-phase7d: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase7d.py --pair $(SERVCACHE_EXTRAS_OUT)
 
 # Familiar npc op1. Needs the client because the proof is the real OPNPC1
 # packet; --static-only drops that and checks the bindings and source values.
-test-summoning-interact: torirsserver-cache-summoning torirsserver-scripts-summoning
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_interact.py
+test-summoning-interact: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_interact.py --pair $(SERVCACHE_EXTRAS_OUT)
 
 # The familiar leash: an owner who teleports away gets their familiar back.
 # Needs the client because where an npc stands is only observable through a
 # live session; --static-only drops that and checks the shared leash range.
-test-summoning-leash: torirsserver-cache-summoning torirsserver-scripts-summoning
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_leash.py
+test-summoning-leash: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_leash.py --pair $(SERVCACHE_EXTRAS_OUT)
 
 # The same leash across a map instance, for both kinds of follower. Nobody walks
 # into a private copy of a square, so this is the crossing `playerfollow` cannot
 # make â and a pet had no tick to leash from at all. Two client runs.
-test-summoning-instance: torirsserver-cache-summoning torirsserver-scripts-summoning
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_instance.py
+test-summoning-instance: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/test_summoning_instance.py --pair $(SERVCACHE_EXTRAS_OUT)
 
 # Recompile summoning_dialogue.rs2 from the checked-in transcript corpus. The
 # corpus itself is a one-off wiki pull â `build_familiar_dialogue_corpus.py
@@ -9001,244 +8836,65 @@ summoning-dialogue:
 
 test-summoning-phase7f: torirsserver-pack
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase7f.py
+
+summoning-texture-review: torirsserver-servcache-torirs_extras
+	@cd $(REPO_ROOT) && python3 tools/build_summoning_texture_review.py
 	@cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_Pack$(PLATFORM_EXE_SUFFIX) \
 		--content $(TORIRSSERVER_CONTENT_DIR) --cache $(TORIRSSERVER_CACHE_BASE) --check-only
 
-summoning-texture-review: torirsserver-cache-summoning
-	@cd $(REPO_ROOT) && python3 tools/build_summoning_texture_review.py
 
-test-summoning-import:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@cd $(REPO_ROOT) && python3 tools/test_summoning_import.py
-
-# Supply two snapshots around any ordinary/flag-off operation.  The helper
-# compares every regular cache file and refuses a vacuous zero-check pass.
-test-summoning-byte-identity:
-	@test -n "$(SUMMONING_CACHE_BEFORE)" -a -n "$(SUMMONING_CACHE_AFTER)" || { \
-		echo "usage: make test-summoning-byte-identity SUMMONING_CACHE_BEFORE=... SUMMONING_CACHE_AFTER=..." >&2; exit 1; }
-	@test "$(abspath $(SUMMONING_CACHE_BEFORE))" != "$(abspath $(SUMMONING_CACHE_AFTER))" || { \
-		echo "test-summoning-byte-identity: before and after must be distinct snapshots" >&2; exit 1; }
-	@cd $(REPO_ROOT) && python3 tools/stage_summoning_overlay.py \
-		--compare-cache "$(SUMMONING_CACHE_BEFORE)" "$(SUMMONING_CACHE_AFTER)"
-
-# ------------------------------------------------------------------
-# Ancient Curses feature-on cache
-# ------------------------------------------------------------------
-#
-# Based on cache.osrs239.baked, so the flag-on cache is the ordinary content
-# plus the lane rather than the pristine cache plus the lane.
-#
-# The two assertions after the pack decompile the patches back out and look for
-# the third book's arm. `cachepack pack` itself now fails on a script that does
-# not compile or does not link, so a pack that exits zero shipped every script
-# the tree states; the assertions check the lane's own content landed.
-CURSES_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
-CURSES_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).curses
-CURSES_OVERLAY_DIR = $(REPO_ROOT)/build/curses-overlay
-# As with SUMMONING_LANE: the cs2 test compiles the lane's own scripts, so it
-# needs the path, not the lane.ini discovery the server-script build uses.
-CURSES_LANE = $(TORIRSSERVER_CONTENT_DIR)/ported/rs558_ancient_curses
-
-torirsserver-cache-curses: check-crystal-set-contract test-curses-isolation test-curses-cs2
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack cs2
-	@test -f "$(CURSES_CACHE_BASE)/main_file_cache.dat2" || { \
-		echo "torirsserver-cache-curses: no base cache at $(CURSES_CACHE_BASE); run torirsserver-cache first" >&2; exit 1; }
-	@cd $(REPO_ROOT) && python3 tools/stage_curses_overlay.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --out $(CURSES_OVERLAY_DIR)
-	rm -rf "$(CURSES_CACHE_DIR)"
-	@cd $(REPO_ROOT) && \
-		$(CACHEPACK_BIN) pack --src $(CURSES_OVERLAY_DIR) \
-		--base $(CURSES_CACHE_BASE) --out $(CURSES_CACHE_DIR) \
-		--rev $(OSRS_REV) --assets --binary --gamevals
-	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(CURSES_CACHE_DIR)
-	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		$(CS2_BIN) decompile --cache "$(CURSES_CACHE_DIR)" --rev $(OSRS_REV) \
-		--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" 463 547 6723 7053 7054 7055 7823 >"$$log" 2>&1; \
-		cat "$$log"; \
-		grep -Rqs 'return(6035)' "$$tmp" || { echo "torirsserver-cache-curses: script 7823 has no curses arm in the baked cache" >&2; exit 1; }; \
-		grep -Rqs 'varbit20412' "$$tmp" || { echo "torirsserver-cache-curses: the active-mask varbit did not reach the baked cache" >&2; exit 1; }; \
-		echo "curses cs2: third-book arm and mask varbit present in $(CURSES_CACHE_DIR)"
-
-# ------------------------------------------------------------------
-# All lanes on: the combination manifests/manifest_osrs239_torirs.ini boots
-# ------------------------------------------------------------------
-#
-# The default manifest carries rs2012 + Summoning + Ancient Curses, so it needs
-# a script pack with BOTH content flags set and a cache with all three lanes
-# staged. The lanes are independent, so this is a chain rather than a merge:
-# rs2012-summoning is baked first and the curses overlay goes on top of it.
-CURSES_ALL_CACHE_BASE = $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning
-CURSES_ALL_CACHE_DIR = $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning-curses
-
-# Both gated lanes at once, for manifests/manifest_osrs239_torirs.ini. Two names on one
-# line rather than a third recipe: that the combination is expressible at all,
-# without restating either lane's inputs, is the point of the descriptors.
-torirsserver-scripts-summoning-curses:
-	@$(MAKE) torirsserver-scripts-lanes \
-		TORIRSSERVER_SCRIPT_LANES="scape2009_summoning rs558_ancient_curses" \
-		TORIRSSERVER_SCRIPT_OUT=$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning_curses
-
-# The curses overlay on top of the rs2012+Summoning cache. Same recipe as
-# torirsserver-cache-curses with the base and output moved, which is why the id
-# bases were picked clear of every other lane in the first place.
-#
-# The rs2012+Summoning cache is treated as an INPUT that must already exist,
-# not as a target to rebuild. Rebuilding it runs test-summoning-phase5a, which
-# is currently red for reasons that predate this lane: port/summoning_530.map is
-# committed with 311 seq and 21 synth rows while the test's preserved
-# fingerprint still expects 305 and 8 (the "summoning based on Nocturne"
-# commit moved one and not the other). That is the Summoning lane's to fix â
-# muting it here to green this build is exactly what
-# .cursor/rules/no-park-sibling-content.mdc forbids â but neither should a
-# stale fingerprint in another lane block this one from baking.
-#
-#   make -C src torirsserver-cache-rs2012-summoning   # when that test is green again
-torirsserver-cache-all:
-	@test -f "$(CURSES_ALL_CACHE_BASE)/main_file_cache.dat2" || { \
-		echo "torirsserver-cache-all: no base cache at $(CURSES_ALL_CACHE_BASE)." >&2; \
-		echo "  build it with: make -C src torirsserver-cache-rs2012-summoning" >&2; exit 1; }
-	@$(MAKE) --no-print-directory torirsserver-cache-curses \
-		CURSES_CACHE_BASE=$(CURSES_ALL_CACHE_BASE) \
-		CURSES_CACHE_DIR=$(CURSES_ALL_CACHE_DIR)
-
-# The lane's clientscripts must all compile before anything bakes: a decline
-# ships base-cache bytes with only a counter to say so.
-test-curses-cs2:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cs2
-	@test -d "$(RUNESTAR_CS2_NAMES)" || { \
-		echo "test-curses-cs2: missing RuneStar names: $(RUNESTAR_CS2_NAMES)" >&2; exit 1; }
-	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		expected=$$(find "$(CURSES_LANE)/scripts" -type f -name '*.cs2' | wc -l | tr -d ' '); \
-		[ "$$expected" -gt 0 ] || { echo "test-curses-cs2: zero scripts" >&2; exit 1; }; \
-		$(CS2_BIN) compile --src "$(CURSES_LANE)/scripts" \
-			--cache "$(TORIRSSERVER_CACHE_BASE)" --rev $(OSRS_REV) \
-			--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" >"$$log" 2>&1; \
-		cat "$$log"; \
-		grep -qx "compiled $$expected, failed 0" "$$log" || { \
-			echo "test-curses-cs2: expected compiled $$expected, failed 0" >&2; exit 1; }
-
-test-curses-isolation:
-	@cd $(REPO_ROOT) && python3 tools/check_curses_isolation.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-
-torirsserver-cache-summoning: check-crystal-set-contract test-summoning-isolation test-summoning-phase5a test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-cs2 test-cache-overlay-stale
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack cs2
-	@test -f "$(SUMMONING_CACHE_BASE)/main_file_cache.dat2" || { \
-		echo "torirsserver-cache-summoning: no base cache at $(SUMMONING_CACHE_BASE)" >&2; exit 1; }
-	@cd $(REPO_ROOT) && python3 tools/stage_summoning_overlay.py \
-		--tree $(TORIRSSERVER_CONTENT_DIR) --out $(SUMMONING_OVERLAY_DIR)
-	rm -rf "$(SUMMONING_CACHE_DIR)"
-	@cd $(REPO_ROOT) && \
-		$(CACHEPACK_BIN) pack --src $(SUMMONING_OVERLAY_DIR) \
-		--base $(SUMMONING_CACHE_BASE) --out $(SUMMONING_CACHE_DIR) \
-		--rev $(OSRS_REV) --assets --binary --gamevals
-	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(SUMMONING_CACHE_DIR)
-	@$(MAKE) --no-print-directory test-summoning-phase6-cache
-	@tmp=$$(mktemp -d); log=$$(mktemp); trap 'rm -rf "$$tmp" "$$log"' EXIT; \
-		$(CS2_BIN) decompile --cache "$(SUMMONING_CACHE_DIR)" --rev $(OSRS_REV) \
-		--names "$(RUNESTAR_CS2_NAMES)" --out "$$tmp" 393 1198 1904 8950 12000 12001 12002 12003 12004 >"$$log" 2>&1; \
-		cat "$$log"; grep -qx 'decompiled 9, failed 0, total 9' "$$log"; \
-		grep -Rqs '^\[clientscript,.*\](component .*int .*int .*int .*)' "$$tmp"; \
-		grep -Rqs 'case 24 :' "$$tmp"; grep -Rqs 'varbit20411' "$$tmp"; \
-		echo "torirsserver-cache-summoning: verified 9 clientscript archives"
-
-# The live world's cache is the torirs pair's client (torirsserver-servcache-torirs,
-# pack/torirs): the torirslive lane and its three-pass bake are gone.
-
-# Both marked lanes in one cache, for manifests/manifest_osrs239_rs2012_summoning.ini.
-#
-# Neither lane's own bake carries the other's records â `ported/` is out of the
-# ordinary content walk precisely so that a lane reaches a client through one
-# route only â so a session that wants a familiar fighting the dragon needs the
-# two composed. Composition is layering, not a third stager: `cachepack pack`
-# keeps every base byte a source does not claim, so the Summoning overlay
-# packed over the QBD/TD cache leaves the imported rev-727 npc/loc/model ids
-# exactly as that bake wrote them.
-#
-# Order is QBD/TD first. The Summoning lane's CS2 is authored and gated against
-# the pristine cache (test-summoning-cs2 compiles with --raw TORIRSSERVER_CACHE_BASE),
-# so it is the layer that must land last, on top of whatever the other lane
-# staged.
-#
-# Base and output must be different directories: torirsserver-cache-summoning deletes
-# its output before packing, so aiming both at one path would delete the base
-# mid-recipe. The QBD/TD cache is reused as-is rather than rebuilt into a
-# private copy â it is the same bytes manifests/manifest_osrs239_rs2012.ini boots, which
-# is what makes a defect seen here reproducible there.
-RS2012_SUMMONING_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).rs2012-summoning
-
-.PHONY: torirsserver-cache-rs2012-summoning
-torirsserver-cache-rs2012-summoning:
-	@test -f "$(RS2012_CACHE_DIR)/main_file_cache.dat2" || { \
-		echo "torirsserver-cache-rs2012-summoning: no QBD/TD base at $(RS2012_CACHE_DIR)" >&2; \
-		echo "  That cache is this composition's first layer; bake it with" >&2; \
-		echo "    $(MAKE) -C src torirsserver-cache-rs2012" >&2; \
-		exit 1; }
-	@test "$(abspath $(RS2012_SUMMONING_CACHE_DIR))" != "$(abspath $(RS2012_CACHE_DIR))" || { \
-		echo "torirsserver-cache-rs2012-summoning: output must differ from its base" >&2; exit 1; }
-	@$(MAKE) --no-print-directory torirsserver-cache-summoning \
-		SUMMONING_CACHE_BASE=$(RS2012_CACHE_DIR) \
-		SUMMONING_CACHE_DIR=$(RS2012_SUMMONING_CACHE_DIR)
-	@echo "torirsserver-cache-rs2012-summoning: use ./run-live.sh manifests/manifest_osrs239_rs2012_summoning.ini"
-
-test-summoning-phase1: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase1: torirsserver-servcache-torirs_extras torirsserver-servcache-torirs
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase1.py \
-		--client $(SRC_DIR)/torirs --flag-on $(SUMMONING_CACHE_DIR) \
-		--flag-off $(REPO_ROOT)/cache.$(OSRS_REV) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--base-pair $(SERVCACHE_WORLD_OUT) --manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase4: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase4: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase4.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase4c: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase4c: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase4c.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase4d: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase4d: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase4d.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
 # Ordinary world replies must not be mistaken for unfinished CS2/UI ticks, and
 # a real settlement pause must not discard its pending mouse-up. This burst used
 # to inject ten releases but reach the world-click path only six or seven times.
-test-cs2-world-click-responsiveness: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-cs2-world-click-responsiveness: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_cs2_world_click_responsiveness.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--content $(TORIRSSERVER_CONTENT_DIR) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase4e: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase4e: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase4e.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
-test-summoning-phase4f: torirsserver-cache-summoning torirsserver-scripts-summoning torirsserver-servpack-summoning
+test-summoning-phase4f: torirsserver-servcache-torirs_extras
 	@$(MAKE) --no-print-directory PLATFORM_OBJ_BASE=$(PLATFORM_OBJ_BASE) \
 		EMBED_SERVER=1 TORIDRAW_OPT=1 all
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase4f.py \
-		--client $(SRC_DIR)/torirs --cache $(SUMMONING_CACHE_DIR) \
-		--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning \
-		--manifest $(REPO_ROOT)/manifests/manifest_osrs239.ini
+		--client $(SRC_DIR)/torirs --pair $(SERVCACHE_EXTRAS_OUT) \
+		--manifest $(REPO_ROOT)/manifests/manifest_$(SERVCACHE_EXTRAS_NAME).ini
 
 # Content validator + cache exporter. Separate binary from the server: it needs
 # the same content and cache readers but none of the socket or tick code, and it
@@ -9529,14 +9185,13 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 # A live reload in the server-cache mode leaves the world holding what today's
 # reload does, edit by edit (an npc's server field, a script body, a `.spawn`
 # row added and removed, a suppression row, nothing at all), and the reload's
-# refusals (another composition, a stamp that no longer matches, a build
+# refusals (another world, a stamp that no longer matches, a build
 # holding the lock). The driver copies the content tree, rebuilds each mode's
 # inputs the way a developer would (cachepack + sscompile + the text for
 # today's mode; sscompile + `torirspack build` into the existing directories
 # for the server cache) and compares the two worlds' dumps.
 # SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
-# revconfig> <scratch dir> [<a revconfig of other lanes, for the lanes refusal>]; LANES= the
-# revconfig's lanes.
+# revconfig> <scratch dir> [<another world's revconfig, for the world refusal>].
 .PHONY: test-torirsserver-servcache-reload
 test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9748,7 +9403,7 @@ test-membership:
 # reason stated above it: a bar in a command nobody types is not covered. The
 # name diff needs the LostCity checkout and says so and passes when it is absent
 # â a bar that cannot run has not failed.
-test-port: test-summoning-phase5a test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets
+test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets
 	@echo "--- port: the name-resolution gate ---"
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
@@ -10857,9 +10512,8 @@ torirspack: torirspack-lib
 		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
-# in one command: the default composition (no lane: the scripts
-# torirsserver-scripts compiles, and a pack revconfig generated with no --lane,
-# which takes the same `default=on` lanes), written into
+# in one command: the tree's own world (the scripts torirsserver-scripts
+# compiles, and the revision's pack revconfig), written into
 # <content>/pack/$(SERVCACHE_NAME)/, then `torirspack build` of both caches into
 # SERVCACHE_OUT and the stamp check the server makes. A world boots from them with
 #   TORIRSSERVER_CACHE=$(SERVCACHE_OUT)/client TORIRSSERVER_SERVER_CACHE=$(SERVCACHE_OUT)/server
@@ -11156,7 +10810,7 @@ TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_s
 
 # The `.spawn` parser and the mapspawns index on a small tree and revconfig
 # the test writes: the format's round trip and refusals, order across files
-# and squares, suppressions, events, lanes, the index through RSCache_PackBuild,
+# and squares, suppressions, events, the index through RSCache_PackBuild,
 # and the build errors (unknown npc / obj / event, malformed rows, off the
 # map), each with its file and line. No cache, no content tree.
 .PHONY: test-torirspack-mapspawns

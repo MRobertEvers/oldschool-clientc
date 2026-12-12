@@ -25,9 +25,8 @@ vars    Every varp, varbit and varc name loses its id
 
         Ours (`torirs` after the kind) is every name a ledger allocated
         (`pack/<rev>/varp.alloc`), every table line at an id the revision's cache
-        does not hold that has a record block (the server varbits 20414..,
-        a lane's additions), and a lane's own spelling of an id that it
-        declares a block for. A line with no block anywhere is a stale
+        does not hold that has a record block (the server varbits 20414..).
+        A line with no block anywhere is a stale
         gameval line the cache upgrade kept and keeps Jagex's shape.
         The name is rewritten wherever it is spelled: it is a single token
         that carries its id, so a whole-token match cannot hit anything
@@ -46,14 +45,14 @@ vars    Every varp, varbit and varc name loses its id
         or ours on a Jagex id: say so with `--ours` or `// authored`). On a
         revision whose gameval labels every var, that list is empty.
 
-maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
-        instead of by id: `0 2 12: 64459 4 3` -> `0 2 12: qbd_cave_wall 4 3`.
+maps    Map text (`maps/*.jl2`) places the tree's own locs by name instead
+        of by id: `0 1 1: 65000 10 2` -> `0 1 1: thistle_door 10 2`.
         A loc id Jagex's cache names keeps its id only when the name is not
-        the tree's (a name is used only where the lane's tables bind it
+        the tree's (a name is used only where the tree's tables bind it
         exactly once).
 
 tables  Our name tables lose their ids (rule 3). Each `<type>.alloc` (the
-        tree's pack/<rev>/ and each lane's pack/) becomes `<type>.names` in the same
+        tree's pack/<rev>/) becomes `<type>.names` in the same
         line order: a name that tree's `<type>.client` listed stays pinned
         (`id=name`, a client cache holds it), every other one is a bare name
         the build numbers (rscache_nameids.h); `.alloc`, `.client`,
@@ -241,7 +240,7 @@ def read_table(path: Path) -> list[tuple[int, str]]:
 
 def tree_pack(tree: Path) -> Path:
     """The tree's own pack folder, `pack/<rev>/` by its meta.ini
-    (tools/name_ids.py tree_pack). A lane's is `ported/<lane>/pack/`."""
+    (tools/name_ids.py tree_pack)."""
     sys.path.insert(0, str(HERE))
     import name_ids  # noqa: E402
     return Path(name_ids.tree_pack(str(tree)))
@@ -295,8 +294,6 @@ class VarMap:
                 gameval[k] = {}
         authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / f"all.{k}.compack")
                         if "authored" in note} for k in OLD_PREFIX}
-        lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
-            if (tree / "ported").is_dir() else []
 
         for kind in OLD_PREFIX:
             main_blocks = block_names([tree / "configs", tree / "server"], kind)
@@ -326,19 +323,6 @@ class VarMap:
                 self._add(kind, ident, name, ours=ours, why="table")
             for ident, name in read_table(tree_pack(tree) / f"{kind}.alloc"):
                 self._add(kind, ident, name, ours=True, why="alloc")
-            # A lane's line is ours when any tree declares its record: two
-            # lanes carry one copy of `content_restrict_summoning_serverside`
-            # and only one of them its block.
-            lane_blocks = main_blocks | block_names(
-                [d for lane in lanes for d in (lane / "configs", lane / "server")], kind)
-            for lane in lanes:
-                for ident, name in read_table(lane / "configs" / f"all.{kind}.compack"):
-                    if base.get(ident) == name:
-                        continue
-                    self._add(kind, ident, name, ours=name in lane_blocks,
-                              why=f"lane {lane.name}")
-                for ident, name in read_table(lane / "pack" / f"{kind}.alloc"):
-                    self._add(kind, ident, name, ours=True, why=f"lane {lane.name} alloc")
 
         # Renames this tool wrote on an earlier run: still the answer for an
         # old spelling that reappears.
@@ -353,7 +337,7 @@ class VarMap:
         # not take): `varc181_x` is `varc_x` when varc 181 is called that now.
         self.current: dict[tuple[str, int], set[str]] = {}
         for kind in OLD_PREFIX:
-            for root, pack in [(tree, tree_pack(tree))] + [(lane, lane / "pack") for lane in lanes]:
+            for root, pack in [(tree, tree_pack(tree))]:
                 for path in (root / "configs" / f"all.{kind}.compack", pack / f"{kind}.alloc"):
                     for ident, name in read_table(path):
                         self.current.setdefault((kind, ident), set()).add(name)
@@ -363,7 +347,7 @@ class VarMap:
             key = (self.kind[old], new)
             other = seen.get(key)
             # Two spellings of one id may land on one name only when they are
-            # one record (a lane's copy of a main line is skipped above).
+            # one record.
             if other is not None and other != old:
                 o, n = OLD_VAR.match(other), OLD_VAR.match(old)
                 if not (o and n and o.group(2) == n.group(2)):
@@ -641,7 +625,7 @@ NAMES_HEADER = (
 
 def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
     """`transmit=yes` -> `transmit=no` in the `.varp` blocks of `names`, in
-    the root and every lane. The names whose line changed (or would), sorted."""
+    the tree. The names whose line changed (or would), sorted."""
     hit = set()
     for path in [p for p in git_files(tree) if p.suffix == ".varp"]:
         text = path.read_text(encoding="utf-8", errors="surrogateescape")
@@ -664,7 +648,7 @@ def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
 def step_tables(args, report: list[str]) -> None:
     """Our name tables lose their ids (rule 3 of phase 6).
 
-    Each `<type>.alloc` (the tree's pack/<rev>/, each lane's pack/) becomes
+    Each `<type>.alloc` (the tree's pack/<rev>/) becomes
     `<type>.names` beside it in the same line order: a name some `.client` list
     names stays pinned (`id=name`: a client cache holds it), every other one
     is a bare name the build numbers (rscache_nameids.h). `.alloc`, `.client`
@@ -676,9 +660,7 @@ def step_tables(args, report: list[str]) -> None:
     import name_ids  # noqa: E402
 
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
-        if (tree / "ported").is_dir() else []
-    roots = [("main", tree, tree_pack(tree))] + [(lane.name, lane, lane / "pack") for lane in lanes]
+    roots = [("main", tree, tree_pack(tree))]
     kinds = sorted({p.name[:-6] for _n, _r, pack in roots for p in pack.glob("*.alloc")})
     # A table pins exactly the names its own tree's `.client` listed: that
     # tree's client cache holds them. A tree's `.client` may list a name only
@@ -909,23 +891,21 @@ def read_renames_text(text: str) -> list[str]:
 # ---------------------------------------------------------------- maps
 #
 # A `.jl2` line is `<level> <x> <z>: <loc> <shape> [<angle>]`. A loc the tree
-# allocated (a ledger line: `pack/loc.alloc`, a lane's `ported/<lane>/pack/
-# loc.alloc`, or after the tables step a bare-name table) is written by its
-# name; Jagex's locs keep their ids, which are facts of the cache.
+# allocated (a ledger line: `pack/<rev>/loc.alloc`, or after the tables step
+# its name table) is written by its name; Jagex's locs keep their ids, which
+# are facts of the cache.
 
 JL2_LINE = re.compile(r"^(\s*\d+\s+\d+\s+\d+:\s*)(\d+)(\s+\d+.*)$")
 JL2_NAMED = re.compile(r"^(\s*\d+\s+\d+\s+\d+:\s*)([A-Za-z_][A-Za-z0-9_]*)(\s+\d+.*)$")
 
 
-def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
-    """id -> name of every loc the tree allocated that a square of `lane`
-    (or of the main tree, `None`) can place: the main ledger and the lane's."""
+def our_loc_ids(tree: Path) -> dict[int, str]:
+    """id -> name of every loc the tree allocated that a square of the tree
+    can place."""
     out: dict[int, str] = {}
     # A loc a client cache holds is pinned in our table (`pack/<rev>/loc.names`;
     # before rule 3, `loc.alloc` beside it).
     sources = [tree_pack(tree) / "loc.alloc", tree_pack(tree) / "loc.names"]
-    if lane is not None:
-        sources += [lane / "pack" / "loc.alloc", lane / "pack" / "loc.names"]
     for path in sources:
         for ident, name in read_table(path):
             if ident in out and out[ident] != name:
@@ -941,14 +921,11 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
 
 def step_maps(args, report: list[str]) -> None:
     tree = args.content
-    lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
-        if (tree / "ported").is_dir() else []
-    roots = [(None, tree / "maps")] + [(lane, lane / "maps") for lane in lanes]
     files = lines = 0
-    for lane, maps in roots:
+    for maps in (tree / "maps",):
         if not maps.is_dir():
             continue
-        ours = our_loc_ids(tree, lane)
+        ours = our_loc_ids(tree)
         if not ours:
             continue
         for path in sorted(maps.glob("*.jl2")):
@@ -989,8 +966,7 @@ def is_full(kind: str, name: str) -> bool:
 
 
 class BareNames:
-    """bare spelling -> full name, for the vars of one tree (a lane reads its
-    own tables first, then the main tree's)."""
+    """bare spelling -> full name, for the vars of one tree."""
 
     def __init__(self, tree: Path, parent: "BareNames | None" = None) -> None:
         self.map: dict[str, str] = {}
@@ -1088,9 +1064,6 @@ def name_bare_vars(tree: Path, write: bool) -> tuple[int, int]:
     is referenced (the cache upgrade's step after an unpack). Returns
     (references, files). Idempotent: a full name is never touched."""
     main = BareNames(tree)
-    lanes = {}
-    if (tree / "ported").is_dir():
-        lanes = {p.name: BareNames(p, main) for p in sorted((tree / "ported").iterdir()) if p.is_dir() and not is_revision_dir(p)}
     refs = files = 0
     for root, dirs, names in walk_tree(tree):
         rel_root = Path(root).relative_to(tree)
@@ -1099,14 +1072,7 @@ def name_bare_vars(tree: Path, write: bool) -> tuple[int, int]:
         for f in sorted(names):
             path = Path(root) / f
             rel = path.relative_to(tree)
-            parts = rel.parts
             table = main
-            if len(parts) > 1 and parts[0] == "ported":
-                table = lanes.get(parts[1], main)
-            else:
-                for part in parts:
-                    if part.startswith("ported_") and part[7:] in lanes:
-                        table = lanes[part[7:]]
             text = text_of(path)
             if text is None:
                 continue

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """World clicks must survive CS2 frame-settlement pauses.
 
-This drives the native C client and embedded revision-239 server.  An active
+This drives the native C client and embedded server on the torirs_extras
+world's pair (make -C src torirsserver-servcache-torirs_extras).  An active
 Spirit wolf keeps the Summoning timer/client-script path busy while ten ordinary
 world clicks are released in a short burst. Before the transaction/input fixes,
 the deterministic sequence produced ten release lines but only six or seven
@@ -27,13 +28,10 @@ CLICK_Y = 200
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_summoning",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=REPO / "build/servcache/torirs_extras",
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--content", type=Path, default=REPO / "OSRS-Content/osrs-content")
+    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_torirs_extras.ini")
     parser.add_argument(
         "--out", type=Path, default=REPO / "build/cs2-world-click-responsiveness"
     )
@@ -41,8 +39,8 @@ def main() -> int:
 
     required = (
         ("client", args.client),
-        ("cache", args.cache / "main_file_cache.dat2"),
-        ("server scripts", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     )
     missing = [f"missing {label}: {path}" for label, path in required if not valid_file(path)]
@@ -54,11 +52,15 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="cs2_world_click_saves_") as saves:
         env = os.environ.copy()
+        env.pop("TORIRSSERVER_SCRIPTS", None)
         env.update(
             {
                 "TORIRSSERVER_SAVES": saves,
-                "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-                "TORIRSSERVER_CACHE": str(args.cache.resolve()),
+                "TORIRSSERVER_CACHE": str((args.pair / "client").resolve()),
+                "TORIRSSERVER_SERVER_CACHE": str((args.pair / "server").resolve()),
+                "TORIRSSERVER_CONTENT": str(args.content.resolve()),
+                "TORIRS_PLUGINS": "0",
+                "TORIRS_WINDOW_HIDDEN": "1",
                 "SDL_VIDEODRIVER": "dummy",
                 "SDL_AUDIODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "235",
@@ -71,7 +73,7 @@ def main() -> int:
         result = subprocess.run(
             [
                 str(args.client.resolve()),
-                str(args.cache.resolve()),
+                str((args.pair / "client").resolve()),
                 "--manifest",
                 str(args.manifest.resolve()),
                 "--soft3d",

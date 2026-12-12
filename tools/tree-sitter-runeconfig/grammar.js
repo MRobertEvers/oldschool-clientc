@@ -91,8 +91,8 @@ module.exports = grammar({
     // pack/varp.alloc: `5727=bankpin_code`. The id leads, which is what tells
     // this apart from a property (whose key always carries a letter).
     //
-    // The bound name is not always name-shaped: an overlay tree's pack lines
-    // carry a path (`26000=ported/rs558_ancient_curses/curses_animset_2998`)
+    // The bound name is not always name-shaped: the tree's index pack lines
+    // carry a path (`0=npc/royal_dwarf_citizen1_head`, pack/<rev>/7_models.pack)
     // and a component index can bind a numeric name (`4=01`).
     id_binding: ($) =>
       seq(field('id', $.number), '=', optional(field('name', $.value_item)), $._newline),

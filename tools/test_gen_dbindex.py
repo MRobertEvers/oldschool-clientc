@@ -105,7 +105,7 @@ def main() -> int:
             "70000=summoning_test_subsection\n"
             "70001=summoning_test_empty\n", encoding="utf-8"
         )
-        authored = configs / "ported/test.dbrow"
+        authored = configs / "authored/test.dbrow"
         authored.parent.mkdir(parents=True)
         authored.write_text(
             "[summoning_test_subsection]\n"

@@ -113,7 +113,7 @@ Constants, allocations and name indexes
 ^max_32bit_int = 2147483647
 5727=bankpin_code
 4=01
-26000=ported/rs558_ancient_curses/curses_animset_2998
+0=npc/royal_dwarf_citizen1_head
 
 --------------------------------------------------------------------------------
 

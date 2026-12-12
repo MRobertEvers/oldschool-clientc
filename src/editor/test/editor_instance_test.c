@@ -105,7 +105,7 @@ test_find_free(void)
 static void
 test_rebase(void)
 {
-    static const char* const keys[2] = { "m50_50", "ported/tutorial/maps/m50_51" };
+    static const char* const keys[2] = { "m50_50", "maps/tutorial/m50_51" };
     static const char* const twice[2] = { "m50_50", "maps/m50_50" };
     static const char* const bad[1] = { "m50" };
     struct Editor_InstancePlan plan;
@@ -148,7 +148,7 @@ test_rebase(void)
     CHECK(plan.src_x0 == 50 && plan.src_z0 == 50 && plan.w == 1 && plan.h == 2, "the box is m50_50 1x2 (%d %d %dx%d)",
         plan.src_x0, plan.src_z0, plan.w, plan.h);
     CHECK(plan.sources[1].map_x == 50 && plan.sources[1].map_z == 51
-              && strcmp(plan.sources[1].key, "ported/tutorial/maps/m50_51") == 0,
+              && strcmp(plan.sources[1].key, "maps/tutorial/m50_51") == 0,
         "the storage key keeps its storage and parses its coordinates");
     plan.dst_x0 = 16;
     plan.dst_z0 = 101;

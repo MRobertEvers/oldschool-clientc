@@ -1,9 +1,9 @@
 # Queen Black Dragon — audio audit
 
 What the 29-May-2012 encounter is supposed to *sound* like, where each piece
-lives in `cache.rs727_preeoc`, and where it lands in `cache.osrs239.rs2012`.
+lives in `cache.rs727_preeoc`, and where it lands in `<the torirs_extras cache>`.
 Companion to `ENCOUNTER.md` (the encounter script) and `RESEARCH.md` (the
-timing provenance); `RS2012_QBD_TD.md` and the lane's `PROVENANCE.md` are the
+timing provenance); `RS2012_QBD_TD.md` and the import's `PROVENANCE.md` are the
 port ledger.
 
 Every source id below was read out of `cache.rs727_preeoc` for this audit —
@@ -96,7 +96,7 @@ The instance is built with `map_instance_from_square`, so the emitters come
 with the square and `world_builder_add_loc_area_sound` registers each one.
 Loc opcode 78 (single continuous id) and 79 (random set with a tick gap) both
 decode, and both halves of the id namespace resolve: 16000+ hits index 4
-directly, 14000+ falls through to the imported index-14 lane.
+directly, 14000+ falls through to the imported index-14 import.
 
 The glowing artefacts add one more: `rs2012_loc_70777/80/83/86` (the
 "unguarded" forms) carry `soundid=15635, sounddistance=15`, so an artefact
@@ -116,7 +116,7 @@ encounter to one fixed sample, and — because the importer's audio closure walk
 The destination could always carry them: the 226+ record stores an explicit
 frame per entry, so alternatives are just repeated entries on one frame, and
 `app_play_frame_sounds` already widens the run and rolls it by weight (67
-osrs239 frames use exactly this). The lane's `PROVENANCE.md` claim that "the
+osrs239 frames use exactly this). The import's `PROVENANCE.md` claim that "the
 OSRS239 destination record has no equivalent field" was wrong.
 
 19 frames across 12 sequences declared alternatives; **23 sample payloads** were
@@ -194,7 +194,7 @@ teardown says nothing about ambience at all.
 ```sh
 # Content tree + composed cache, including every sample payload
 python3 tools/test_rs2012_audio_bridge.py
-make -C src torirsserver-cache-rs2012
+make -C src torirsserver-servcache-torirs_extras
 
 # The codec change itself
 make -C 3rd/rscache build/test_rs530_codec && 3rd/rscache/build/test_rs530_codec
@@ -208,12 +208,12 @@ Vorbis setup, 2 songs, 1 patch; 184 sequence sound events of which 177 are
 recorded samples and 7 are index-4 synths; 103 loc sound references over 72
 unique ids; and every one of them resolving to a packed archive. With
 `--cache` it re-decodes all 106 samples, both songs and the patch out of
-`cache.osrs239.rs2012` through `audioprobe`.
+`<the torirs_extras cache>` through `audioprobe`.
 
 Spot check that the alternatives really reached the cache:
 
 ```sh
-3rd/rscache/tools/cachepack/cachepack unpack --cache cache.osrs239.rs2012 \
+3rd/rscache/tools/cachepack/cachepack unpack --cache <the torirs_extras cache> \
   --rev osrs239 --src /tmp/qbd --types seq
 # the bite: three sounds on frame 3
 awk '/^\[seq_22001\]$/{f=1;next} /^\[/{f=0} f && /^sound=/' /tmp/qbd/configs/all.seq

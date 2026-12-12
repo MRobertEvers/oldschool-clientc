@@ -63,11 +63,6 @@ mkdir -p "$ISO" "$OUT"
 cp -R "$CONTENT/server" "$ISO/"
 cp -R "$CONTENT/interfaces" "$ISO/"
 cp -R "$CONTENT/pack" "$ISO/"
-# `ported` is a symlink, not a copy. It is where the lane descriptors live, and
-# without it this tree declares no lanes at all -- which would leave every lane's
-# server scripts (copied above, inside `server/`) in the --src walk with none of
-# their symbols, and the run would fail in content the CoX work never touched.
-ln -s "$CONTENT/ported" "$ISO/ported"
 
 # Files the CoX work owns but which live OUTSIDE the package. Reverting these
 # would silently drop the change under test: the points hook lives in the shared
@@ -92,10 +87,9 @@ for f in $(git -C "$CONTENT" ls-files --others --exclude-standard | grep 'server
 done
 echo "reverted $reverted in-flight script(s), removed $removed untracked"
 
-# --content-root is the isolated tree, which reaches every lane through the
-# `ported` symlink staged above; --pack is stated because this tree borrows the
-# shared `configs/` while keeping its own `pack/<rev>/`, which is not the default
-# pair. Nothing here names a lane: `ported/<lane>/lane.ini` does.
+# --content-root is the isolated tree; --pack is stated because this tree
+# borrows the shared `configs/` while keeping its own `pack/<rev>/`, which is
+# not the default pair.
 compile() {
     "$SSC" --src "$ISO/server/scripts" --out "$OUT" \
         --content-root "$ISO" \

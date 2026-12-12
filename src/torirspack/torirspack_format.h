@@ -42,8 +42,8 @@
 /** Beside the client cache's files. */
 #define TORIRSPACK_STAMP_FILE "pack.stamp"
 
-/** The server-only index's `lanes` group: one file, TorirsPack_LanesEncode's. */
-#define TORIRSPACK_GROUP_LANES "lanes"
+/** The server-only index's `names` group: one file, TorirsPack_NamesEncode's. */
+#define TORIRSPACK_GROUP_NAMES "names"
 /** The `inputs` group: file 0 is the build's input manifest
  *  (torirsserver/torirs_pack_inputs.h); file 1, present when the cache packs
  *  scripts, is sscompile's `pack.manifest` exactly as the build read it. */
@@ -164,87 +164,39 @@ TorirsPack_IdsDecode(
     uint32_t* out,
     int max);
 
-/* ---- lanes ----------------------------------------------------------------- */
+/* ---- names ----------------------------------------------------------------- */
 
 /*
- * Which lanes a server cache was composed with: the `lanes` group's one file,
- * text, each line ending `\n`:
+ * Whose names a server cache's records are under: the `names` group's one
+ * file, text, each line ending `\n`:
  *
- *   torirs-server-cache-lanes 1
- *   records <lane>... | -     [sources] lanes, in its order: the lanes whose
- *                             `ported/<lane>/configs` the records were
- *                             gathered from and whose member indexes and
- *                             ledgers name them
- *   scripts <lane>... | -     present exactly when the cache packs scripts:
- *                             the lanes sscompile compiled them with (its
- *                             pack.manifest's `lanes` line, in its order)
- *
- * The spawns' lanes are the mapspawns index's own (torirs_mapspawns.h), so
- * they are not repeated here. A boot requires the three to agree: the scripts'
- * as a set (sscompile lists them in its own order), the spawns' in order (it
- * is the merge order).
+ *   torirs-server-cache-names 1
+ *   rev <rev>          optional: the build's `[sources] names = revision`
+ *                      (a revision's own world, osrs1): the world's names are
+ *                      the tree's pack/<rev>/ and configs/<rev>/, not the
+ *                      tree's own, and the tree's renames and constants are
+ *                      not the world's. Absent: the tree's names.
  */
-#define TORIRSPACK_LANES_HEADER "torirs-server-cache-lanes 1"
-#define TORIRSPACK_LANE_LIST_MAX 8
-#define TORIRSPACK_LANE_NAME_MAX 128
+#define TORIRSPACK_NAMES_HEADER "torirs-server-cache-names 1"
 
-struct TorirsPack_LaneList
+struct TorirsPack_Names
 {
-    int count;
-    char names[TORIRSPACK_LANE_LIST_MAX][TORIRSPACK_LANE_NAME_MAX];
+    /** The `rev` line's revision, or empty for the tree's names. */
+    char rev[64];
 };
 
-struct TorirsPack_Lanes
-{
-    struct TorirsPack_LaneList records;
-    /** 1 when the `scripts` line is there (the cache packs scripts). */
-    int has_scripts;
-    struct TorirsPack_LaneList scripts;
-    /** The optional `names <rev>` line: the build's `[sources] names =
-     *  revision` -- the world's names are the tree's pack/<rev>/ and
-     *  configs/<rev>/, not its pack/ and configs/, and the tree's lanes,
-     *  renames and constants are not the world's. Empty: the tree's. */
-    char names_rev[64];
-};
-
-/** Whitespace-separated lane names (`-` alone, or nothing, for none) into
- *  `*out`. 1, or 0 when there are too many or one is too long. */
-int
-TorirsPack_LaneListParse(
-    const char* words,
-    struct TorirsPack_LaneList* out);
-
-/** 1 when `a` and `b` name the same lanes, in any order. */
-int
-TorirsPack_LaneListSameSet(
-    const struct TorirsPack_LaneList* a,
-    const struct TorirsPack_LaneList* b);
-
-/** 1 when `a` and `b` name the same lanes in the same order. */
-int
-TorirsPack_LaneListSame(
-    const struct TorirsPack_LaneList* a,
-    const struct TorirsPack_LaneList* b);
-
-/** "`a`, `b`", or "none": for a message naming a list. */
-void
-TorirsPack_LaneListText(
-    const struct TorirsPack_LaneList* list,
-    char* out,
-    size_t out_size);
-
-/** The `lanes` file for `lanes`. Returns a malloc'd text of `*out_size` bytes. */
+/** The `names` file for `names`. Returns a malloc'd text of `*out_size` bytes. */
 uint8_t*
-TorirsPack_LanesEncode(
-    const struct TorirsPack_Lanes* lanes,
+TorirsPack_NamesEncode(
+    const struct TorirsPack_Names* names,
     uint32_t* out_size);
 
-/** Read a `lanes` file. 1, or 0 with why in `why`. */
+/** Read a `names` file. 1, or 0 with why in `why`. */
 int
-TorirsPack_LanesDecode(
+TorirsPack_NamesDecode(
     const uint8_t* data,
     uint32_t size,
-    struct TorirsPack_Lanes* out,
+    struct TorirsPack_Names* out,
     char* why,
     size_t why_size);
 

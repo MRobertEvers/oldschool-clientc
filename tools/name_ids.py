@@ -2,17 +2,17 @@
 
 A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the tree's own
 revision's folder (`<rev>` is meta.ini's `[cache] rev_name`: pack/osrs243/;
-nothing at the top of pack/ is read), and each lane's
-(`ported/<lane>/pack/<ns>.names`): `id=name` is pinned (a record a client
-cache holds), `name` is unpinned (server-only). The high-water mark is
-the highest pinned id anywhere in the tree (`configs/all.<ns>.compack`, every
-lane's, every pinned line of ours); an unpinned name takes
-server_only_base(high water) + n in table order (root, then lanes by name)
-then line order; a repeat of an earlier line is that record.
-(docs/PACK_REVCONFIG.md, "How unpinned names get ids".)
+nothing at the top of pack/ is read), and a world's own
+(`configs/<world>/<ns>.names`, a folder a `.revision` marks): `id=name` is
+pinned (a record a client cache holds), `name` is unpinned (server-only).
+The high-water mark is the highest pinned id anywhere in the tree
+(`configs/all.<ns>.compack`, every pinned line of ours, every world's pins);
+an unpinned name takes server_only_base(high water) + n in table order (the
+tree's, then the world's) then line order; a repeat of an earlier line is that
+record. (docs/PACK_REVCONFIG.md, "How unpinned names get ids".)
 
     from name_ids import name_ids
-    rows = name_ids(content, "varp")   # [(name, id, pinned, lane), ...]
+    rows = name_ids(content, "varp")   # [(name, id, pinned, table), ...]
 """
 import configparser
 import os
@@ -47,7 +47,8 @@ def _lines(path):
                 yield None, s, number
 
 
-# rscache_nameids.h's RSCACHE_NAMEIDS_WORLD: the `lane` of a world table's rows.
+# The `table` of a world table's rows (rscache_nameids.h: `world` 1); the
+# tree's rows have None.
 WORLD = "<world>"
 
 # Types every record of which ships in the client that packs it: a world
@@ -95,20 +96,15 @@ def tree_pack(content):
     return os.path.join(content, "pack", tree_rev(content))
 
 
-def lanes(content):
-    ported = os.path.join(content, "ported")
-    if not os.path.isdir(ported):
-        return []
-    return sorted(d for d in os.listdir(ported)
-                  if not d.startswith(".") and os.path.isdir(os.path.join(ported, d)))
+def world_table(content, world, ns):
+    """`configs/<world>/<ns>.names`: a world's own table."""
+    return os.path.join(content, "configs", world, f"{ns}.names")
 
 
 def high_water(content, ns):
     high = -1
     paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
-    paths += [os.path.join(content, "ported", l, "configs", f"all.{ns}.compack") for l in lanes(content)]
     paths += [os.path.join(tree_pack(content), f"{ns}.names")]
-    paths += [os.path.join(content, "ported", l, "pack", f"{ns}.names") for l in lanes(content)]
     # Every world's pins too (configs/<world>/<ns>.names in a .revision folder).
     configs = os.path.join(content, "configs")
     if os.path.isdir(configs):
@@ -122,28 +118,26 @@ def high_water(content, ns):
 
 
 def name_ids(content, ns, repeats=False, world=None):
-    """[(name, id, pinned, lane)] for namespace `ns`, lane None for the tree's
-    own table (pack/<rev>/):
-    one row per name, its first table's lane and pinned-ness (rscache_nameids.c
+    """[(name, id, pinned, table)] for namespace `ns`, table None for the
+    tree's own table (pack/<rev>/), WORLD for `world`'s:
+    one row per name, its first table and pinned-ness (rscache_nameids.c
     lists every line; with `repeats` so does this, each line's own pinned-ness).
     A name pinned in any table has that id everywhere; other names take
     server_only_base(high water) + n in order of first appearance. `world`, a
-    world's own table (configs/<world>/<ns>.names), is read last, its rows'
-    lane WORLD (RSCache_NameIdsLoadWorld): its server-only names number after
+    world's own table (configs/<world>/<ns>.names, a path), is read last, its
+    rows' table WORLD (RSCache_NameIdsLoadWorld): its server-only names number after
     every tree name."""
     base = server_only_base(high_water(content, ns))
-    tables = [(None, os.path.join(tree_pack(content), f"{ns}.names"))]
-    tables += [(l, os.path.join(content, "ported", l, "pack", f"{ns}.names")) for l in lanes(content)]
-    lines = [(lane, ident, name, number, path) for lane, path in tables
-             for ident, name, number in _lines(path)]
+    path = os.path.join(tree_pack(content), f"{ns}.names")
+    lines = [(None, ident, name, number, path) for ident, name, number in _lines(path)]
     if world is not None:
         lines += [(WORLD, ident, name, number, world) for ident, name, number in _world_lines(world, ns)]
         # A world's pins count toward the high-water mark too (rscache_nameids.c).
-        pins = [ident for lane, ident, _n, _l, _p in lines if lane == WORLD and ident is not None]
+        pins = [ident for table, ident, _n, _l, _p in lines if table == WORLD and ident is not None]
         if pins:
             base = server_only_base(max(high_water(content, ns), max(pins)))
     pins, order = {}, []
-    for lane, ident, name, number, path in lines:
+    for _table, ident, name, number, path in lines:
         if name not in pins:
             pins[name] = None
             order.append(name)
@@ -159,22 +153,20 @@ def name_ids(content, ns, repeats=False, world=None):
             ids[name] = base + n
             n += 1
     rows, seen = [], set()
-    for lane, ident, name, _number, _path in lines:
+    for table, ident, name, _number, _path in lines:
         if name in seen and not repeats:
             continue
         seen.add(name)
-        rows.append((name, ids[name], ident is not None, lane))
+        rows.append((name, ids[name], ident is not None, table))
     return rows
 
 
 def namespaces(content):
-    """Every namespace any tree of `content` has a `.names` table for."""
-    out = set()
-    for pack in [tree_pack(content)] + [os.path.join(content, "ported", l, "pack")
-                                        for l in lanes(content)]:
-        if os.path.isdir(pack):
-            out |= {f[:-6] for f in os.listdir(pack) if f.endswith(".names")}
-    return sorted(out)
+    """Every namespace the tree of `content` has a `.names` table for."""
+    pack = tree_pack(content)
+    if not os.path.isdir(pack):
+        return []
+    return sorted(f[:-6] for f in os.listdir(pack) if f.endswith(".names"))
 
 
 # ---------------------------------------------------------------- helpers
@@ -189,29 +181,30 @@ HEADER = (
 )
 
 
-def table_path(content, ns, lane=None):
-    """`<ns>.names` of the tree (`lane` None: pack/<rev>/, tree_pack) or of
-    `ported/<lane>/pack/`."""
-    if lane is None:
+def table_path(content, ns, world=None):
+    """`<ns>.names` of the tree (`world` None: pack/<rev>/, tree_pack) or of
+    a world (configs/<world>/)."""
+    if world is None:
         return os.path.join(tree_pack(content), f"{ns}.names")
-    return os.path.join(content, "ported", lane, "pack", f"{ns}.names")
+    return world_table(content, world, ns)
 
 
-def id_map(content, ns, lane=None):
-    """{name: id} the build gives namespace `ns`: every table's names when
-    `lane` is None, else only the names `ported/<lane>/pack/<ns>.names`
-    lists (with the ids the whole tree gives them). Raises ValueError on a
+def id_map(content, ns, world=None):
+    """{name: id} the build gives namespace `ns`: the tree's names when
+    `world` is None, else only the names configs/<world>/<ns>.names lists
+    (with the ids the build of that world gives them). Raises ValueError on a
     malformed table or a name bound two ways."""
-    rows = name_ids(content, ns, repeats=lane is not None)
-    return {name: ident for name, ident, _p, row_lane in rows
-            if lane is None or row_lane == lane}
+    if world is None:
+        return {name: ident for name, ident, _p, _t in name_ids(content, ns)}
+    rows = name_ids(content, ns, repeats=True, world=world_table(content, world, ns))
+    return {name: ident for name, ident, _p, table in rows if table == WORLD}
 
 
-def pinned(content, ns, lane=None):
-    """The names pinned (`id=name`) in one tree's own table: the tree's
-    (pack/<rev>/) when `lane` is None, else `ported/<lane>`'s. These are the records that tree's
-    client cache holds ("is it client-visible")."""
-    return {name for ident, name, _n in _lines(table_path(content, ns, lane))
+def pinned(content, ns, world=None):
+    """The names pinned (`id=name`) in one table: the tree's (pack/<rev>/)
+    when `world` is None, else configs/<world>/'s. These are the records that
+    tree's or world's client cache holds ("is it client-visible")."""
+    return {name for ident, name, _n in _lines(table_path(content, ns, world))
             if ident is not None}
 
 
@@ -278,11 +271,10 @@ def write_table(path, entries, ns):
 
 def cache_names(content, ns):
     """Every name the cache layer binds in namespace `ns`: the member index
-    `configs/all.<ns>.compack` and every lane's. These are Jagex's (or a
-    lane's cache) records; our tables never list them."""
+    `configs/all.<ns>.compack`. These are Jagex's records; our tables never
+    list them."""
     out = set()
     paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
-    paths += [os.path.join(content, "ported", l, "configs", f"all.{ns}.compack") for l in lanes(content)]
     for path in paths:
         for _ident, name, _n in _lines(path):
             out.add(name)

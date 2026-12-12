@@ -8,8 +8,8 @@
  *
  * A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the folder of
  * the tree's own revision (RSCache_TreeRev: meta.ini's `[cache] rev_name`,
- * pack/osrs243/; there is no pack/ root), and each lane's
- * (`ported/<lane>/pack/<ns>.names`). A line is `id=name`
+ * pack/osrs243/; there is no pack/ root), and each world's own
+ * (`configs/<world>/<ns>.names`, RSCache_NameIdsLoadWorld). A line is `id=name`
  * (pinned: a record a client cache holds, whose id that cache fixes) or
  * `name` (unpinned: server-only, numbered by the build). Comments are lines
  * starting `//`, `#` or `;`, and ` //` after a name ends it.
@@ -19,18 +19,17 @@
  * RSCache_NameIdsLoad, so they agree by construction:
  *
  *   - the high-water mark is the highest pinned id the namespace has in any
- *     table of the tree: `configs/all.<ns>.compack` (the cache's member index)
- *     and every lane's, every pinned line of ours, and every world's pins
+ *     table of the tree: `configs/all.<ns>.compack` (the cache's member
+ *     index), every pinned line of ours, and every world's pins
  *     (configs/<world>/<ns>.names in a `.revision` folder), so a record the
- *     tree pins never takes an id a world's client ships. Every lane counts,
- *     included in a composition or not, so an id never depends on which
- *     lanes a build composes;
- *   - a name pinned in any table has that id in every table: a lane may pin
- *     a name the root lists unpinned (the lane's client cache holds it, the
- *     root's does not), and two pins of one name must agree;
+ *     tree pins never takes an id a world's client ships. Every world counts,
+ *     loaded or not, so an id never depends on which world a build is;
+ *   - a name pinned in any table has that id in every table: a world may pin
+ *     a name the tree lists unpinned (the world's client cache holds it, the
+ *     tree's does not), and two pins of one name must agree;
  *   - every other name takes RSCache_ServerOnlyIdBase(high-water) + n, n
  *     counting such names in order of first appearance: table order (the
- *     root's table, then each lane's in name order), then line order;
+ *     tree's table, then the world's), then line order;
  *   - a world's own table (RSCache_NameIdsLoadWorld) is read last, so its
  *     unpinned names number after every name of the tree's;
  *   - every line is a row, with its own table's pinned-ness (which is what
@@ -66,13 +65,13 @@ struct RSCache_NameId
      *  tree packs holds the record. 0: `name` alone (the id may still be a
      *  pin from another table). */
     uint8_t pinned;
-    /** -1: the content root's table; RSCACHE_NAMEIDS_WORLD: a world's own
-     *  table (RSCache_NameIdsLoadWorld); else an index into `lanes`. */
-    int lane;
+    /** 0: the tree's table; 1: the world's own table
+     *  (RSCache_NameIdsLoadWorld). */
+    int world;
     /** 1-based line in its table, for diagnostics. */
     int line;
-    /** 1: the same name and id as an earlier table's row (a lane repeating a
-     *  root line): that record, listed again for the table that repeats it. */
+    /** 1: the same name and id as an earlier table's row (a world repeating
+     *  a tree line): that record, listed again for the table that repeats it. */
     uint8_t repeat;
 };
 
@@ -81,9 +80,6 @@ struct RSCache_NameIds
     char ns[64];
     int count;
     struct RSCache_NameId* rows;
-    /** Every directory under `ported/`, sorted: the lanes `lane` indexes. */
-    int lane_count;
-    char** lanes;
     /** The highest pinned id of the namespace anywhere in the tree, -1 when
      *  it has none; and the first server-only id it gives. */
     int64_t high_water;
@@ -93,7 +89,7 @@ struct RSCache_NameIds
 /** The tree's own revision, meta.ini's `[cache] rev_name` (`osrs243`), into
  *  `rev`: its folder, `<content_root>/pack/<rev>/`, holds the tree's pack
  *  files and name tables. 0 (and `rev` empty) when `<content_root>/meta.ini`
- *  names none: such a tree has no tables of ours outside its lanes. */
+ *  names none: such a tree has no tables of ours. */
 int
 RSCache_TreeRev(
     const char* content_root,
@@ -120,12 +116,9 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size);
 
-/** `lane` of a world table's rows (RSCache_NameIdsLoadWorld). */
-#define RSCACHE_NAMEIDS_WORLD (-3)
-
 /** RSCache_NameIdsLoad, then one world's own table (`world_table`, a
  *  `.names` in a folder a `.revision` file marks: configs/torirs/<ns>.names)
- *  read last by the same line rule, its rows' `lane` RSCACHE_NAMEIDS_WORLD.
+ *  read last by the same line rule, its rows' `world` 1.
  *  A pinned line is a record the world's client ships; an unpinned one is the
  *  world's own server-only name, numbered after every tree name so the
  *  tree's ids do not depend on the world. Refused (0, `err` naming the file

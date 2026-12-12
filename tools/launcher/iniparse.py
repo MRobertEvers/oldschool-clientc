@@ -3,8 +3,8 @@
 This is the dialect `src/bootmanifest/bootmanifest.c` accepts, and the reasons
 configparser cannot stand in for it are specific:
 
-  * A key may REPEAT inside a section (`lane=`, `arg=`, `c=`). configparser
-    keeps the last one, which would silently drop every content lane but the
+  * A key may REPEAT inside a section (`arg=`, `c=`). configparser
+    keeps the last one, which would silently drop every value but the
     final one.
   * `[revconfig:layout:root]` separates records with a bare `=` line.
   * Section names carry colons (`[revconfig:component:world]`).

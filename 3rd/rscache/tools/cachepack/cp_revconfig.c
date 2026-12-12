@@ -28,10 +28,9 @@
 
 #define RV_MAX_ROOTS 16
 
-/* What cp_rev_open read from [sources]; ctx->lanes point in here. */
+/* What cp_rev_open read from [sources]. */
 static struct
 {
-    char lanes[CP_MAX_LANES][128];
     char roots[RV_MAX_ROOTS][512];
     int root_count;
     char base[1024];
@@ -239,7 +238,6 @@ cp_rev_open(
      * (ctx->rev_empty_base, set by --exact). */
     const struct RSCache_PackRevValue* rev = rv_value(config, "sources", "rev");
     const struct RSCache_PackRevValue* configs = rv_value(config, "sources", "configs");
-    const struct RSCache_PackRevValue* lanes = rv_value(config, "sources", "lanes");
     const struct RSCache_PackRevValue* client = rv_value(config, "sources", "client");
     const struct RSCache_PackRevValue* registers = rv_value(config, "sources", "registers");
     const struct RSCache_PackRevValue* server_keys = rv_value(config, "sources", "server_keys");
@@ -250,7 +248,6 @@ cp_rev_open(
     const char* rev_name;
     const char* roots[RV_MAX_ROOTS];
     int ranks[RV_MAX_ROOTS];
-    int lane_count;
 
     assert(ctx);
     assert(config);
@@ -377,15 +374,6 @@ cp_rev_open(
     if( g_rv.root_count < 1 )
         return rv_fail(err, configs->revconfig, configs->line,
                        "[sources] configs: 1..%d roots under the content tree", RV_MAX_ROOTS);
-    lane_count = lanes ? rv_words(lanes->value, &g_rv.lanes[0][0], sizeof(g_rv.lanes[0]),
-                                  CP_MAX_LANES)
-                       : 0;
-    if( lane_count < 0 )
-        return rv_fail(err, lanes->revconfig, lanes->line, "[sources] lanes: at most %d lanes",
-                       CP_MAX_LANES);
-    for( int l = 0; l < lane_count; l++ )
-        ctx->lanes[l] = g_rv.lanes[l];
-    ctx->lane_count = lane_count;
 
     if( !tool_resolve_profile(rev_name, NULL, NULL, NULL, NULL, &ctx->profile) )
         return rv_fail(err, rev ? rev->revconfig : config->path, rev ? rev->line : 0,
@@ -415,10 +403,6 @@ cp_rev_open(
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
         return rv_fail(err, ctx->srcdir, 0, "the names did not load (see above)");
     g_rv.open = 1;
-    /* A revision that keeps its own names has no lanes of the tree's. */
-    if( !(names_at && strcmp(names_at->value, "revision") == 0) &&
-        !cp_names_load_ported_allocs(&ctx->names, ctx->srcdir, ctx->lanes, ctx->lane_count) )
-        return rv_fail(err, ctx->srcdir, 0, "the lane ledgers did not load (see above)");
     /* A world's own name tables: the `<type>.names` in a configs root marked
      * `.revision` (configs/torirs/), beside the records the world states.
      * Its pins are the records its client ships; its unpinned names are its

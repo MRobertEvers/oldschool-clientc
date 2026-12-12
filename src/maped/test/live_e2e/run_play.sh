@@ -75,7 +75,6 @@ if [ -n "${LIVE_E2E_MIRROR_HOOK:-}" ]; then
 fi
 cp -R "$content_src/server/pack" "$dir/lane/servpack"
 cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
-cp -R "$content_src/server/scripts/build_summoning_curses" "$dir/lane/scripts_lanes"
 cp -R "$repo/cache.osrs242/" "$dir/lane/cache"
 say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
 

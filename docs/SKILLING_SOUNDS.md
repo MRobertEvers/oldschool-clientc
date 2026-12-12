@@ -448,7 +448,7 @@ Slayer has 0 `anim(` sites in our tree — it is assignment/tracking, so its
 sounds are for the *content* the tasks point at, not for `skill_slayer/` itself.
 Lowest priority.
 
-### 4.18 Summoning — `ported_scape2009_summoning/`
+### 4.18 Summoning — `torirs_extras/summoning/`
 
 One row, and it is thin: `lore_craft_pouch` (4671) for infusing a pouch at an
 obelisk. Layer **W** by name. Familiar *combat* audio is a different problem
@@ -633,7 +633,7 @@ work for two of the five skills:
 - **Slayer**: 2 sites, both in `slayer_specials.rs2`'s task-monster finishers, neither of which carries a player anim to hang a sound off: `shatter` when a gargoyle cracks apart under a rock hammer, `sizzle` when a rockslug dissolves under a bag of salt. The desert-lizard icy-water finisher has no comparable name and was left silent rather than guessed. Confirmed slayer's statue/bucket/door content (§4.17's `slayer_statuemove`/`slayer_throwbucket`/`slayerdoors`) genuinely isn't ported in this tree — nothing to wire.
 - **Summoning**: 1 site. `summoning_infuse.rs2` had an explicit deferral comment — "the source craft sound is beyond the documented safe cross-revision audio boundary" — for the spirit wolf pouch infusion. That caution was about an *unverified cross-revision id*; `lore_craft_pouch` is a name native to *this* cache's own sound pack, not ported from anywhere, so it carries none of the risk the comment was guarding against. Wired it and rewrote the comment to say why.
 
-Verification: both `make torirsserver-scripts` (14,241 scripts — one more than Phase 2's 14,240, unrelated to this change) and `make torirsserver-scripts-summoning` compile clean with the same pre-existing notes and zero new errors. `make test-sound` green. The agility collision above is the concrete case for §5.0 rule 3's warning: a name not in an earlier collision sweep can still collide, because the sweep only covers names known at the time it ran — re-check any name this document doesn't already list.
+Verification: both `make torirsserver-scripts` (14,241 scripts — one more than Phase 2's 14,240, unrelated to this change) and `make torirsserver-scripts-torirs_extras` compile clean with the same pre-existing notes and zero new errors. `make test-sound` green. The agility collision above is the concrete case for §5.0 rule 3's warning: a name not in an earlier collision sweep can still collide, because the sweep only covers names known at the time it ran — re-check any name this document doesn't already list.
 
 ### 5.5 Optional engine work, if the polish is wanted
 

@@ -7,8 +7,10 @@ trees, remaps every cache reference, removes only those foreign hooks, and
 gives the server descriptive component names for the replacement behaviour.
 
 Binary models/sequences belong to ``import_rs2012``.  This tool owns the two
-interface archives and their 32 sprite archives.  It merges its sprite rows
-with the material-bake rows already present in the isolated RS2012 lane.
+interface archives and their 32 sprite archives.  It merges its rows into the
+torirs_extras world's index packs (configs/torirs_extras/3_interfaces.pack and
+8_sprites.pack, beside the material-bake rows already there); its files are
+interfaces/torirs_extras/ and sprites/torirs_extras/.
 """
 
 from __future__ import annotations
@@ -26,7 +28,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 DEFAULT_CACHE = REPO_ROOT / "cache.rs727_preeoc"
 DEFAULT_CACHEPACK = REPO_ROOT / "3rd/rscache/tools/cachepack/cachepack"
-LANE = Path("ported/rs2012_qbd_td")
+# The torirs_extras world (docs/PACK_REVCONFIG.md, "The extras world:
+# torirs_extras"): its index packs, and the folder name its files sit under in
+# each kind's directory.
+WORLD = "torirs_extras"
+WORLD_CONFIGS = Path("configs") / WORLD
 
 INTERFACES = {
     1284: "rs2012_qbd_coffer",
@@ -96,7 +102,7 @@ def parse_pack(path: Path) -> dict[int, str]:
     result: dict[int, str] = {}
     names: set[str] = set()
     for line_number, raw in enumerate(path.read_text().splitlines(), 1):
-        line = raw.split("#", 1)[0].split(";", 1)[0].strip()
+        line = raw.split("//", 1)[0].split("#", 1)[0].split(";", 1)[0].strip()
         if not line:
             continue
         if "=" not in line:
@@ -106,7 +112,9 @@ def parse_pack(path: Path) -> dict[int, str]:
             ident = int(ident_text)
         except ValueError as exc:
             raise fail(f"{path}:{line_number}: non-numeric id") from exc
-        name = name.strip()
+        # A world index pack row is `id = name file("<world>/name")`: the
+        # record is its name.
+        name = name.strip().split()[0] if name.strip() else name.strip()
         if ident in result or name in names:
             raise fail(f"{path}:{line_number}: duplicate id or name")
         result[ident] = name
@@ -227,6 +235,29 @@ def write_pack(path: Path, rows: dict[int, str]) -> None:
     path.write_text("".join(f"{ident}={rows[ident]}\n" for ident in sorted(rows)))
 
 
+def write_world_pack(path: Path, rows: dict[int, str]) -> None:
+    """Write `rows` into a world index pack, `id = name file("<world>/name")`,
+    in place: an id's line is rewritten where it stands, a new id appended,
+    and every other line (the header, the other rows) kept."""
+    lines = path.read_text().splitlines() if path.exists() else []
+    stated = parse_pack(path)
+    at: dict[int, int] = {}
+    for index, raw in enumerate(lines):
+        ident_text = raw.split("//", 1)[0].split("=", 1)[0].strip()
+        if "=" in raw.split("//", 1)[0] and ident_text.isdigit():
+            at[int(ident_text)] = index
+    for ident in sorted(rows):
+        if stated.get(ident) == rows[ident]:
+            continue  # already stated, however it is spelled
+        line = f'{ident} = {rows[ident]} file("{WORLD}/{rows[ident]}")'
+        if ident in at:
+            lines[at[ident]] = line
+        else:
+            lines.append(line)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+
+
 def locate_sources(root: Path) -> tuple[Path, Path]:
     interfaces = root / "interfaces"
     sprites = root / "sprites"
@@ -266,7 +297,6 @@ def port(
     apply: bool,
 ) -> None:
     tree = tree.resolve()
-    lane = tree / LANE
     ledger = parse_ledger(tree / "port/rs2012_qbd_td.map")
     sprite_map = {
         source: SPRITE_BASE + index for index, source in enumerate(SPRITE_SOURCES)
@@ -297,8 +327,8 @@ def port(
         if not list(directory.glob("*.bmp")):
             raise fail(f"source sprite {source} has no decoded frames")
 
-    lane_interface_pack = lane / "pack/3_interfaces.pack"
-    interface_rows = parse_pack(lane_interface_pack)
+    world_interface_pack = tree / WORLD_CONFIGS / "3_interfaces.pack"
+    interface_rows = parse_pack(world_interface_pack)
     for ident, name in INTERFACES.items():
         if ident in interface_rows and interface_rows[ident] != name:
             raise fail(f"interface id {ident} collides with {interface_rows[ident]}")
@@ -306,10 +336,10 @@ def port(
             raise fail(f"interface name {name} already has another id")
         interface_rows[ident] = name
 
-    lane_sprite_pack = lane / "pack/8_sprites.pack"
-    sprite_rows = parse_pack(lane_sprite_pack)
+    world_sprite_pack = tree / WORLD_CONFIGS / "8_sprites.pack"
+    sprite_rows = parse_pack(world_sprite_pack)
     for source, destination in sprite_map.items():
-        name = f"ported/rs2012_qbd_td/rs2012_qbd_sprite_{source}"
+        name = f"rs2012_qbd_sprite_{source}"
         if destination in sprite_rows and sprite_rows[destination] != name:
             raise fail(f"sprite id {destination} collides with {sprite_rows[destination]}")
         if name in sprite_rows.values() and sprite_rows.get(destination) != name:
@@ -324,7 +354,7 @@ def port(
         )
         return
 
-    interface_out = lane / "interfaces"
+    interface_out = tree / "interfaces" / WORLD
     interface_out.mkdir(parents=True, exist_ok=True)
     for interface, name in INTERFACES.items():
         (interface_out / f"{name}.if").write_text(transformed[interface])
@@ -334,7 +364,7 @@ def port(
         }
         write_pack(interface_out / f"{name}.compack", compack_rows)
 
-    sprite_out = tree / "sprites" / LANE
+    sprite_out = tree / "sprites" / WORLD
     sprite_out.mkdir(parents=True, exist_ok=True)
     for source in SPRITE_SOURCES:
         destination = sprite_out / f"rs2012_qbd_sprite_{source}"
@@ -344,8 +374,8 @@ def port(
                 raise fail(f"source sprite contains a non-plain file: {source_file}")
             shutil.copy2(source_file, destination / source_file.name)
 
-    write_pack(lane_interface_pack, interface_rows)
-    write_pack(lane_sprite_pack, sprite_rows)
+    write_world_pack(world_interface_pack, interface_rows)
+    write_world_pack(world_sprite_pack, sprite_rows)
     print(
         "port_rs2012_qbd_ui: wrote authentic QBD interfaces 1284/1285 and "
         f"sprites {SPRITE_BASE}..{SPRITE_BASE + len(SPRITE_SOURCES) - 1}"

@@ -44,9 +44,9 @@ Outputs, all regenerated together so they cannot drift:
 
   docs/summoning_port/familiar_normal_combat_530.csv
       one row per admitted familiar type, the audit record.
-  .../ported_scape2009_summoning/configs/summoning_normal_combat.npc
+  server/scripts/torirs_extras/summoning/configs/summoning_normal_combat.npc
       the server-side stat/bonus overlay for the familiars that need one.
-  .../ported_scape2009_summoning/scripts/summoning_combat_table.rs2
+  server/scripts/torirs_extras/summoning/scripts/summoning_combat_table.rs2
       the registry procs the tick reads.
 
 Usage:
@@ -64,7 +64,14 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-LANE = os.path.join(CONTENT, "server", "scripts", "ported_scape2009_summoning")
+# The torirs_extras world's summoning server folder (docs/PACK_REVCONFIG.md,
+# "The extras world: torirs_extras").
+LANE = os.path.join(CONTENT, "server", "scripts", "torirs_extras", "summoning")
+# The world's own records and index packs (`id = name file("torirs_extras/...")`).
+WORLD_CONFIGS = os.path.join(CONTENT, "configs", "torirs_extras")
+# What the world did not carry over: the whole review-only roster and the
+# assets no pack listed.
+UNPORTED = os.path.join(CONTENT, "port", "torirs_extras_unported", "summoning")
 DOCS = os.path.join(REPO, "docs", "summoning_port")
 
 # The two familiars whose roster entry name does not match their registry npc
@@ -226,20 +233,24 @@ def lore_sounds(slots):
     }
 
 
-def pack_path(*parts):
-    return os.path.join(CONTENT, "ported", "scape2009_summoning", *parts)
+LEDGER_LINE = re.compile(r"^\s*(\d+)\s*=\s*([^\s\"]+)")
+
+
+def ledger_line_name(line):
+    """The record a ledger line names: `<id>=<name>` (a name table),
+    `<id> = <name> file("torirs_extras/<name>")` (a world index pack) or the
+    old `<id>=<path>`; None for any other line."""
+    m = LEDGER_LINE.match(line)
+    return m.group(2).rsplit("/", 1)[-1] if m else None
 
 
 def read_pack_index(name):
-    """`<id>=<path>` ledger -> {id: record name}, ignoring the path prefix."""
+    """A world ledger -> {id: record name}."""
     out = {}
-    for line in open(pack_path("pack", name), encoding="latin-1"):
-        line = line.strip()
-        if "=" not in line or line.startswith("#"):
-            continue
-        key, value = line.split("=", 1)
-        if key.isdigit():
-            out[int(key)] = value.rsplit("/", 1)[-1]
+    for line in open(os.path.join(WORLD_CONFIGS, name), encoding="latin-1"):
+        m = LEDGER_LINE.match(line)
+        if m:
+            out[int(m.group(1))] = m.group(2).rsplit("/", 1)[-1]
     return out
 
 
@@ -252,10 +263,13 @@ def seq_frame_archives(names):
     be admitted without the archive that holds its frames, and nothing else in
     the tree states that link.
     """
-    text = config_text.read_text(pack_path("configs", "summoning_roster_530.seq"),
-                                 encoding="latin-1")
-    blocks = {m.group(1): m.group(2) for m in
-              re.finditer(r"^\[(\w+)\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S)}
+    blocks = {}
+    # The world's admitted roster sequences first, then the whole roster.
+    for path in (os.path.join(WORLD_CONFIGS, "summoning_familiar_admitted_530.seq"),
+                 os.path.join(UNPORTED, "review_only", "configs", "summoning_roster_530.seq")):
+        text = config_text.read_text(path, encoding="latin-1")
+        for m in re.finditer(r"^\[(\w+)\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S):
+            blocks.setdefault(m.group(1), m.group(2))
     archives = set()
     for name in names:
         body = blocks.get(name)
@@ -273,10 +287,12 @@ def archive_framemaps(archive_names):
     destination framemap id, big-endian.  A frame archive whose framemap is
     absent from the cache animates nothing, so this closure has to follow it.
     """
-    root = os.path.join(CONTENT, "animsets", "ported", "scape2009_summoning")
+    roots = (os.path.join(CONTENT, "animsets", "torirs_extras"),
+             os.path.join(UNPORTED, "unlisted", "animsets"))
     framemaps = set()
     for name in archive_names:
-        path = os.path.join(root, name + ".anim")
+        path = next((p for p in (os.path.join(r, name + ".anim") for r in roots)
+                     if os.path.isfile(p)), os.path.join(roots[0], name + ".anim"))
         if not os.path.isfile(path):
             raise SystemExit("frame archive binary is missing: %s" % path)
         with open(path, "rb") as handle:
@@ -630,7 +646,7 @@ GENERATED_NPC = "summoning_normal_combat.npc"
 
 
 def existing_blocks():
-    """npc name -> the lane `.npc` file that already declares it.
+    """npc name -> the world `.npc` file that already declares it.
 
     `walk_configs` loads these files in sorted order and `ToriRSServer_ContentNpc`
     returns the FIRST block for an id, so a second block for one npc is not
@@ -694,12 +710,12 @@ def needs_block(row):
 
 
 def write_overlay(path, text, encoding="utf-8"):
-    """Write a lane `.npc` overlay verbatim.
+    """Write a world `.npc` overlay verbatim.
 
     `config_text.write_config` completes every block whose name is not in
     `configs/all.npc.compack` with `key=default` for each unstated key, on the
     reading that such a block is a NEW record.  These blocks are overlays of the
-    lane's own familiar records (ported/scape2009_summoning/configs), which that
+    world's own familiar records (configs/torirs_extras), which that
     cache-name file does not list, so completion would pad each overlay with
     `model=default`, `name=default`... for keys it has no business stating.
     """
@@ -986,9 +1002,10 @@ def write_audio_table(rows):
 BOUNDARY = os.path.join(DOCS, "roster_boundary_530.json")
 
 # The line-oriented tables a record is spelled in (its name table and the
-# asset packs), in the lane's pack/ (pack_path).  The stage filters these
-# line by line, so admitting a record means retaining its line in each one it
-# appears in.
+# asset packs), in the world's configs/torirs_extras/.  Admitting a record
+# means its line in each one it appears in; a review-only record the world
+# does not list yet has no line there, and is added to the world's packs by
+# hand (its files are under UNPORTED).
 PACK_LEDGERS = {
     "seq": ("seq.names",),
     "frame_archive": ("0_animations.pack",),
@@ -1034,12 +1051,12 @@ def pack_lines_for(names):
     lines = []
     for ledgers in PACK_LEDGERS.values():
         for ledger in ledgers:
-            path = pack_path("pack", ledger)
+            path = os.path.join(WORLD_CONFIGS, ledger)
             if not os.path.isfile(path):
                 continue
             for line in open(path, encoding="latin-1"):
                 line = line.rstrip("\n")
-                if line.rsplit("/", 1)[-1].split("=")[-1] in wanted:
+                if ledger_line_name(line) in wanted:
                     lines.append(line)
     return sorted(set(lines))
 
@@ -1051,7 +1068,7 @@ def write_boundary(rows):
             if name not in review_only]
     data["admitted_review_references"] = sorted(set(kept) | review_only)
     kept_lines = [line for line in data.get("admitted_review_pack_lines", [])
-                  if line.rsplit("/", 1)[-1].split("=")[-1] not in review_only]
+                  if ledger_line_name(line) not in review_only]
     data["admitted_review_pack_lines"] = sorted(
         set(kept_lines) | set(pack_lines_for(review_only)))
     with open(BOUNDARY, "w") as handle:
@@ -1066,9 +1083,9 @@ def main():
                     help="root of a 2009scape checkout (rev 530)")
     ap.add_argument("--fold", action="store_true",
                     help="append the missing generated rows to the block that "
-                         "owns each familiar in another lane .npc file")
+                         "owns each familiar in another world .npc file")
     ap.add_argument("--audit", action="store_true",
-                    help="report armed familiars whose block another lane .npc "
+                    help="report armed familiars whose block another world .npc "
                          "file owns, and what that block is missing")
     args = ap.parse_args()
     rows = build(args.source)

@@ -225,8 +225,7 @@ enum
  * live server runs. Everything a build writes lands under `live_dir`, which
  * must not be inside `content_dir` (ToriRSMapEd_LaneValid):
  *
- *   <live_dir>/scripts         the base script pack (TORIRSSERVER_SCRIPT_OUT)
- *   <live_dir>/scripts_lanes   the lane script pack (TORIRSSERVER_PACKS_LANE_OUT)
+ *   <live_dir>/scripts         the script pack (TORIRSSERVER_SCRIPT_OUT)
  *   <live_dir>/servpack        the server pack (SERVPACK_OUT)
  *   <live_dir>/cache           the client cache the live JS5 serves
  *   <live_dir>/map_archives.txt the squares the next client build repacks

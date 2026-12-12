@@ -997,8 +997,8 @@ Editor_PickerSquareAt(
 
     if( !Editor_PickerCellAt(picker, x, y, &map_x, &map_z) )
         return -1;
-    /* Topmost wins, as drawn: the content tree's copy is drawn over a lane's
-     * (the Storage filter reaches the lane's). */
+    /* Topmost wins, as drawn: the content tree's copy is drawn over a world's
+     * (the Storage filter reaches the world's). */
     for( int i = 0; i < picker->square_count; i++ )
         if( picker->squares[i].map_x == map_x && picker->squares[i].map_z == map_z
             && picker_visible(picker, i) )
@@ -1295,7 +1295,7 @@ Editor_PickerDefaultColors(struct Editor_PickerColors* colors)
     colors->created = 0x6fd06f;
     colors->frame = 0x4fa8ff;
     colors->self_frame = 0xff4fd0;
-    colors->lane = 0x3f6fff;
+    colors->world = 0x3f6fff;
     colors->hatch = 0x3a352b;
     colors->zone = 0x302c24;
     colors->spawn = 0xf0e0a0;
@@ -1539,7 +1539,7 @@ Editor_PickerLodAt(
     out->colour_cells = out->band == EDITOR_PICKER_LOD_COLOUR;
     out->page_outline = out->band == EDITOR_PICKER_LOD_COLOUR;
     out->pictures = out->band >= EDITOR_PICKER_LOD_PICTURE;
-    out->lane_inset = out->band >= EDITOR_PICKER_LOD_PICTURE;
+    out->world_inset = out->band >= EDITOR_PICKER_LOD_PICTURE;
     out->state_outlines = out->band >= EDITOR_PICKER_LOD_DETAIL;
     out->spawn_dots = out->band >= EDITOR_PICKER_LOD_DETAIL;
     out->hover_label = out->band >= EDITOR_PICKER_LOD_DETAIL;
@@ -2053,7 +2053,7 @@ picker_paint(
 
     /* Cells, then outlines over them, so an outline is never painted over by
      * a neighbour's fill. Passes 0/1 fill, 2/3 outline; the even pass takes
-     * the lanes, the odd one the content tree's maps/, so maps/ is on top. */
+     * the worlds', the odd one the content tree's maps/, so maps/ is on top. */
     for( int pass = 0; pass < 4; pass++ )
     {
         int const want_maps = pass & 1;
@@ -2130,7 +2130,7 @@ picker_paint(
                 paint_square_detail(picker, square, &lod, colors, x, y, w, h, paint);
 
             /* The selection (yellow) at every zoom; from 40 px a square
-             * unsaved (accent) and created (green), the whole cell. A lane's
+             * unsaved (accent) and created (green), the whole cell. A world's
              * square: a blue 1 px inset. The squares in this window's own
              * world (EDITOR_PICKER_OPEN_HERE): an inset in their own colour,
              * so the open set never reads as a selection. */
@@ -2149,14 +2149,14 @@ picker_paint(
                 outline = colors->created;
                 has_outline = 1;
             }
-            if( lod.lane_inset && !is_maps && w >= 5 && h >= 5 )
+            if( lod.world_inset && !is_maps && w >= 5 && h >= 5 )
             {
                 int ix = x + 1;
                 int iy = y + 1;
                 int iw = w - 2;
                 int ih = h - 2;
                 if( picker_clip(picker, &ix, &iy, &iw, &ih) && paint_room(paint, EDITOR_PICKER_DROP_OUTLINES) )
-                    ToriRSChrome_GraphRect(chrome, graph, ix, iy, iw, ih, colors->lane, 0, 0);
+                    ToriRSChrome_GraphRect(chrome, graph, ix, iy, iw, ih, colors->world, 0, 0);
             }
             if( lod.state_outlines && (square->flags & EDITOR_PICKER_OPEN_HERE) && w >= 9 && h >= 9 )
             {

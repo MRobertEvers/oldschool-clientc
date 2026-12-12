@@ -97,13 +97,14 @@ From PORTING_GUIDE §4.3, plus this queue's additions:
 - The slice's row in §5 is updated with what was ported, what was deferred,
   and why.
 
-### 0.5 Lane policy
+### 0.5 World policy
 
-Ported bodies that a build may want to leave out get a content lane
-(`ported/<lane>/lane.ini` + `manifest [content:lanes]`, see
-`content-lanes-are-self-describing`). Default: **no new lane** — this content
-belongs in the base tree. Open a lane only for NR-custom systems that a vanilla
-build would not want (Wave E), and say so in the slice row.
+Content a build may want to leave out lives in a world (a pack revconfig under
+`pack/<world>/`, see `PACK_REVCONFIG.md`); there are no content lanes any more.
+Default: **no new world** — this content belongs in the torirs world or the
+base tree. Open a world (or a gated folder inside torirs_extras) only for
+NR-custom systems that a vanilla build would not want (Wave E), and say so in
+the slice row.
 
 ---
 
@@ -337,7 +338,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 
 ### Wave E — Near-Reality custom and meta systems
 
-Default to a content lane (§0.5) for this wave — a vanilla build should be able
+Default to a separate world (§0.5) for this wave — a vanilla build should be able
 to leave it out.
 
 | # | Slice | NR | Ours | Status | Notes |
@@ -3993,8 +3994,8 @@ with and without, and what was explicitly deferred with its reason.
   it may be redundant rather than missing, and that is someone's call to make.
 
   Two stanzas are legitimately unreachable and the tool knows why:
-  `selftest_curses_sa_energy_scale` lives in `ported_rs558_ancient_curses`,
-  which is a compiled-off lane.
+  `selftest_curses_sa_energy_scale` lives in the Ancient Curses scripts
+  (`server/scripts/torirs_extras/curses/`), which only the torirs_extras world compiles.
 
 - 2026-08-20 — **B13 Mage Arena II — the base class that decides which attack happens.**
   The three bosses' own specials were already here; `MageArenaBossBase` is what
@@ -4847,7 +4848,7 @@ These change what gets built and are the user's call, not the port's:
    to implement. Wave E is Near-Reality's own game design (boons, PvM arena,
    tournaments, loot keys, middleman, donation). Porting it makes this tree an
    NR clone rather than an OSRS server. Recommendation: build Wave E behind a
-   content lane so both builds exist; confirm before E1.
+   separate world so both builds exist; confirm before E1.
 2. **Persistence surface.** Grand Exchange (A8), hiscores (E17), clans (E14),
    presets (E15) and middleman history (E4) all need durable cross-session
    storage this tree does not have. That is an **engine** slice, not content —

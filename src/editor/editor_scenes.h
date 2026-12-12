@@ -33,7 +33,7 @@
  * kinds it holds). A name is 1..63 printable bytes, no space, no `|`.
  *
  *   squares   1..16 square keys, the picker's ("m50_50",
- *             "ported/<lane>/maps/m16_101").
+ *             "maps/torirs/m16_101").
  *   camera    the World's orbit pose: the point looked at as ABSOLUTE tiles
  *             with an optional fraction (3222.5; held in fine units, 128 a
  *             tile, written with the fewest digits that read back exactly),

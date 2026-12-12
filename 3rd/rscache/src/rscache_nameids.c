@@ -26,22 +26,6 @@ nameids_strdup(const char* s)
     return d;
 }
 
-static int
-nameids_cmp_str(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(char* const*)a, *(char* const*)b);
-}
-
-static int
-nameids_is_dir(const char* path)
-{
-    struct stat info;
-
-    return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
-}
-
 int
 RSCache_TreeRev(
     const char* content_root,
@@ -115,42 +99,6 @@ RSCache_TreePackDir(
         return 0;
     snprintf(out, out_size, "%s/pack/%s", content_root, rev);
     return 1;
-}
-
-/* Every directory under `<root>/ported`, sorted by name. */
-static void
-nameids_lanes(
-    const char* root,
-    struct RSCache_NameIds* out)
-{
-    char path[2048];
-    DIR* dir;
-    struct dirent* entry;
-    int capacity = 0;
-
-    snprintf(path, sizeof(path), "%s/ported", root);
-    dir = opendir(path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char sub[2600];
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(sub, sizeof(sub), "%s/%s", path, entry->d_name);
-        if( !nameids_is_dir(sub) )
-            continue;
-        if( out->lane_count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 8;
-            out->lanes = realloc(out->lanes, sizeof(*out->lanes) * (size_t)capacity);
-            assert(out->lanes);
-        }
-        out->lanes[out->lane_count++] = nameids_strdup(entry->d_name);
-    }
-    closedir(dir);
-    qsort(out->lanes, (size_t)out->lane_count, sizeof(*out->lanes), nameids_cmp_str);
 }
 
 /* A table line, comments and whitespace stripped: 0 blank or comment, 1
@@ -322,7 +270,7 @@ struct nameids_line
 {
     char* name;
     int64_t id; /* -1: unpinned */
-    int lane;
+    int world;
     int line;
 };
 
@@ -331,7 +279,7 @@ static int
 nameids_read_table(
     const struct nameids_overlay* overlay,
     const char* path,
-    int lane,
+    int world,
     struct nameids_line** lines,
     int* count,
     int* capacity,
@@ -370,7 +318,7 @@ nameids_read_table(
         }
         (*lines)[*count].name = nameids_strdup(name);
         (*lines)[*count].id = kind == 1 ? id : -1;
-        (*lines)[*count].lane = lane;
+        (*lines)[*count].world = world;
         (*lines)[*count].line = number;
         (*count)++;
     }
@@ -464,20 +412,10 @@ nameids_load(
 
     memset(out, 0, sizeof(*out));
     snprintf(out->ns, sizeof(out->ns), "%s", ns);
-    nameids_lanes(content_root, out);
 
-    /* The high-water mark: the cache's member index and every lane's. */
+    /* The high-water mark: the cache's member index. */
     snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content_root, ns);
     out->high_water = nameids_file_high(overlay, path);
-    for( int l = 0; l < out->lane_count; l++ )
-    {
-        int64_t high;
-
-        snprintf(path, sizeof(path), "%s/ported/%s/configs/all.%s.compack", content_root, out->lanes[l], ns);
-        high = nameids_file_high(overlay, path);
-        if( high > out->high_water )
-            out->high_water = high;
-    }
 
     /* Every world's pins too (configs/<world>/<ns>.names, a folder a
      * `.revision` file marks): ids a world's client ships, which a record
@@ -515,14 +453,9 @@ nameids_load(
         if( RSCache_TreePackDir(content_root, tree_pack, sizeof(tree_pack)) )
         {
             snprintf(path, sizeof(path), "%s/%s.names", tree_pack, ns);
-            ok = nameids_read_table(overlay, path, -1, &lines, &line_count, &line_capacity, err,
+            ok = nameids_read_table(overlay, path, 0, &lines, &line_count, &line_capacity, err,
                                     err_size);
         }
-    }
-    for( int l = 0; ok && l < out->lane_count; l++ )
-    {
-        snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_root, out->lanes[l], ns);
-        ok = nameids_read_table(overlay, path, l, &lines, &line_count, &line_capacity, err, err_size);
     }
     /* A world's own table last: its unpinned names number after the tree's,
      * so the tree's ids are the same with or without it. A world names its
@@ -541,7 +474,7 @@ nameids_load(
         else
         {
             nameids_close(&probe);
-            ok = nameids_read_table(overlay, world_table, RSCACHE_NAMEIDS_WORLD, &lines, &line_count,
+            ok = nameids_read_table(overlay, world_table, 1, &lines, &line_count,
                                     &line_capacity, err, err_size) &&
                  nameids_check_world(world_table, ns, lines, from, line_count, err, err_size);
         }
@@ -555,8 +488,8 @@ nameids_load(
 
     /* Each line's distinct name (`line_name[i]`), by first appearance, and
      * the name's pin: a name pinned in any table has that id in every table.
-     * A lane may pin a name the root lists unpinned (the lane's client holds
-     * it, the root's does not); two pins must agree. */
+     * A world may pin a name the tree lists unpinned (the world's client
+     * holds it, the tree's does not); two pins must agree. */
     {
         int distinct = 0;
         int* line_name = malloc(sizeof(*line_name) * (size_t)(line_count ? line_count : 1));
@@ -632,7 +565,7 @@ nameids_load(
                 lines[i].name = NULL;
                 row->id = ids[d];
                 row->pinned = lines[i].id >= 0;
-                row->lane = lines[i].lane;
+                row->world = lines[i].world;
                 row->line = lines[i].line;
                 row->repeat = seen[d];
                 seen[d] = 1;
@@ -713,9 +646,6 @@ RSCache_NameIdsFree(struct RSCache_NameIds* ids)
     for( int i = 0; i < ids->count; i++ )
         free(ids->rows[i].name);
     free(ids->rows);
-    for( int l = 0; l < ids->lane_count; l++ )
-        free(ids->lanes[l]);
-    free(ids->lanes);
     memset(ids, 0, sizeof(*ids));
 }
 

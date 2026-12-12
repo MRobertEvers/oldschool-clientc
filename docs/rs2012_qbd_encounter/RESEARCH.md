@@ -134,7 +134,7 @@ of fake NPCs — same server damage model, authentic visual.
   (ClientProj wraps unconditionally; the C object-frame path may not).
 - Wall-cast seq 16746 → 22007: 150 cycles (3.0 s), sounds at frame 0
   (sample 14984) and frame 23 (14896), both present as idx14 archives.
-- **Nothing is missing from `cache.osrs239.rs2012`** (or `-summoning`) for
+- **Nothing is missing from `<the torirs_extras cache>`** (or `-summoning`) for
   the moving wall: all 25 spotanim configs, wall models, seqs, animation
   archives 22000/22005/22010, framemaps, and both samples verified present.
   No extraction from `cache.rs727_preeoc` required.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Register the priority-authored QBD as its own npc, beside the original.
 
-The point is A/B: the lane keeps `rs2012_qbd_default` exactly as it is, and
+The point is A/B: the world keeps `rs2012_qbd_default` exactly as it is, and
 this adds `rs2012_qbd_prioritized_authored` ("QBD_Prioritized_Authored") built
 from the same geometry with the bands `rs2012_face_priorities` solved. Same
 model, same animations, same size — only the face render priorities differ, so
@@ -11,18 +11,19 @@ Run the solve first; this only copies what it produced:
 
     tools/rs2012_qbd_prio.sh
     python3 tools/rs2012_qbd_register_authored.py
-    make -C src torirsserver-cache-rs2012
+    make -C src pack-revconfig-torirs_extras torirsserver-servcache-torirs_extras
 
 Idempotent: re-running replaces the block and the lines rather than doubling
 them, so re-solving the models is a two-command refresh.
 
 Five files have to agree or the npc is half-present in a way nothing reports:
 
-    models/ported/<lane>/*.ob3          the geometry
-    ported/<lane>/pack/7_models.pack    id -> path, how the packer finds it
-    ported/<lane>/configs/rs2012.npc    the record itself
-    ported/<lane>/pack/npc.names        `id=symbol`: pinned, the client sees it
-    port/<lane>.map                     the provenance ledger
+    models/torirs_extras/*.ob3               the geometry
+    configs/torirs_extras/7_models.pack      `id = name file("torirs_extras/name")`,
+                                             how the packer finds it
+    configs/torirs_extras/rs2012.npc         the record itself
+    configs/torirs_extras/npc.names          `id=symbol`: pinned, the client sees it
+    port/rs2012_qbd_td.map                   the provenance ledger
 """
 
 import pathlib
@@ -32,8 +33,10 @@ import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 TREE = REPO / "OSRS-Content" / "osrs-content"
-LANE = TREE / "ported" / "rs2012_qbd_td"
-MODELS = TREE / "models" / "ported" / "rs2012_qbd_td"
+# The torirs_extras world's own records and index packs (docs/PACK_REVCONFIG.md,
+# "The extras world: torirs_extras").
+WORLD = TREE / "configs" / "torirs_extras"
+MODELS = TREE / "models" / "torirs_extras"
 SOLVED = REPO / "docs" / "rs2012_qbd_priorities" / "run"
 
 NPC_SYMBOL = "rs2012_qbd_prioritized_authored"
@@ -41,7 +44,7 @@ NPC_NAME = "QBD_Prioritized_Authored"
 NPC_ID = 25010
 CLONE_OF = "rs2012_qbd_default"
 # (source model id, destination id) — the default form's model1 and model2.
-# Ids continue the lane's model band, which ends at 110659.
+# Ids continue the world's rs2012 model band, which ends at 110659.
 PAIRS = [(70260, 110660), (69766, 110661)]
 
 
@@ -53,16 +56,18 @@ def main() -> int:
             return 1
         shutil.copyfile(src, MODELS / f"rs2012_model_{src_id}_authored.ob3")
 
-    pack = LANE / "pack" / "7_models.pack"
-    prefixes = tuple(f"{dest}=" for _, dest in PAIRS)
-    lines = [l for l in pack.read_text().splitlines() if not l.startswith(prefixes)]
+    pack = WORLD / "7_models.pack"
+    dests = {str(dest) for _, dest in PAIRS}
+    lines = [l for l in pack.read_text().splitlines()
+             if l.partition("=")[0].strip() not in dests]
     for src_id, dest in PAIRS:
-        lines.append(f"{dest}=ported/rs2012_qbd_td/rs2012_model_{src_id}_authored")
+        name = f"rs2012_model_{src_id}_authored"
+        lines.append(f'{dest} = {name} file("torirs_extras/{name}")')
     pack.write_text("\n".join(lines) + "\n")
 
     # Cloned field by field from the form it is being compared against, so the
     # only difference between the two npcs is the models they name.
-    cfg = LANE / "configs" / "rs2012.npc"
+    cfg = WORLD / "rs2012.npc"
     text = re.sub(rf"\n\[{NPC_SYMBOL}\].*?(?=\n\[|\Z)", "", cfg.read_text(), flags=re.S)
     donor = re.search(rf"\[{CLONE_OF}\]\n(.*?)(?=\n\[)", text, re.S)
     if not donor:
@@ -79,9 +84,9 @@ def main() -> int:
         block.append(line)
     cfg.write_text(text.rstrip("\n") + "\n\n" + "\n".join(block) + "\n")
 
-    # The lane's npc table (tools/name_ids.py): the npc is client-visible, so
+    # The world's npc table (tools/name_ids.py): the npc is client-visible, so
     # it is pinned at its id. Any earlier line for the symbol or the id goes.
-    table = LANE / "pack" / "npc.names"
+    table = WORLD / "npc.names"
     rows = [
         l
         for l in table.read_text().splitlines()
@@ -108,7 +113,8 @@ def main() -> int:
     ledger.write_text("\n".join(rows) + "\n")
 
     print(f"registered {NPC_SYMBOL} as npc {NPC_ID}, models {[d for _, d in PAIRS]}")
-    print("re-pack with: make -C src torirsserver-cache-rs2012")
+    print("re-pack with: make -C src pack-revconfig-torirs_extras "
+          "torirsserver-servcache-torirs_extras")
     return 0
 
 

@@ -24,10 +24,12 @@ protects, measured on 239 -> 241 (2026-10-20):
                    store no id: the build numbers them past the highest
                    pinned id, the new cache's included (rscache_nameids.h),
                    so a newer cache never reaches one and nothing is moved.
- 4. lane ids       ported lanes' pinned locs and underlays (`id=name` in
-                   `ported/<lane>/pack/<ns>.names`) the new cache reaches are
+ 4. world ids      the worlds' pinned locs and underlays (`id=name` in
+                   `configs/<world>/<ns>.names`) the new cache reaches are
                    re-minted above it, inside what the wire and map format
-                   allow (port/lane_id_rebase_<rev>.map).
+                   allow, one mapping for every world (torirs_extras restates
+                   torirs's names at the same ids), their `maps/<world>/`
+                   rewritten to match (port/lane_id_rebase_<rev>.map).
  5. unpack         cachepack unpack --cache <new> onto the work copy.
  6. CS2            the tree's scripts compile to the cache's exact bytecode
                    (9,725/9,725 in cache.osrs239.baked); what is authored in
@@ -397,7 +399,7 @@ def step_authored_interfaces(old: Path, base: Path, raw_old: Path, raw_new: Path
     log(f"interfaces: {carried} authored files carried")
 
 
-# What a ported lane mints in a CACHE-indexed namespace, per namespace: where a
+# What a world mints in a CACHE-indexed namespace, per namespace: where a
 # re-mint starts, the id ceiling the wire or map format allows, and how its
 # map files spell the id.
 LANE_IDS = {
@@ -410,52 +412,72 @@ LANE_IDS = {
 }
 
 
+def tree_worlds(x: Path) -> list[str]:
+    """The worlds built on the tree's cache: every `pack/<world>/` that is not a
+    revision of its own (`.revision`, osrs1) and not the tree's revision
+    folder (meta.ini [cache] rev_name), whose `configs/<world>/` is a world
+    folder (`.revision`)."""
+    meta = (x / "meta.ini").read_text(encoding="utf-8")
+    m = re.search(r"^\s*rev_name\s*=\s*(\S+)", meta, re.M)
+    assert m, f"{x / 'meta.ini'}: no [cache] rev_name"
+    worlds = []
+    for d in sorted((x / "pack").iterdir()):
+        if not d.is_dir() or d.name == m.group(1) or (d / ".revision").exists():
+            continue
+        if (x / "configs" / d.name / ".revision").exists():
+            worlds.append(d.name)
+    return worlds
+
+
 def step_lane_ids(x: Path, raw_new: Path, floors: dict[str, int], rev: str, log: Log) -> None:
-    """Re-mint ported lanes' ids that the new cache now reaches, above it."""
+    """Re-mint the worlds' pinned ids that the new cache now reaches, above it.
+
+    The worlds share one mapping per namespace: a world restates an earlier
+    world's names at the same ids, so moving them apart would break that."""
     rows = []
+    worlds = tree_worlds(x)
     for ns, spec in LANE_IDS.items():
         cache_max = max(read_pack(raw_new / "configs" / f"all.{ns}.compack"), default=-1)
         nxt = floors[ns]
-        assert nxt > cache_max, f"{ns}: lane floor {nxt} is not above the cache's {cache_max}"
-        for lane in sorted((x / "ported").iterdir()):
-            # Only pinned lines carry an id; a bare (server-only) name is
-            # numbered by the build above every pinned id, so it never needs
-            # moving.
-            table = lane / "pack" / f"{ns}.names"
-            if not table.exists():
-                continue
+        assert nxt > cache_max, f"{ns}: world floor {nxt} is not above the cache's {cache_max}"
+        # Only pinned lines carry an id; a bare (server-only) name is numbered
+        # by the build above every pinned id, so it never needs moving.
+        tables = [(w, x / "configs" / w / f"{ns}.names") for w in worlds]
+        tables = [(w, t) for w, t in tables if t.exists()]
+        ids = sorted({int(m.group(1)) for _, t in tables
+                      for m in re.finditer(r"^(\d+)=", t.read_text(encoding="utf-8"), re.M)})
+        if not ids or min(ids) > cache_max:
+            continue
+        lo = min(ids)
+        delta = nxt - lo
+        assert max(ids) + delta <= spec["cap"], f"{ns}: world ids would pass {spec['cap']}"
+        mapping = {i: i + delta for i in ids}
+        for w, table in tables:
             text = table.read_text(encoding="utf-8")
-            ids = sorted(int(m.group(1)) for m in re.finditer(r"^(\d+)=", text, re.M))
-            if not ids or min(ids) > cache_max:
-                continue
-            lo = min(ids)
-            delta = nxt - lo
-            assert max(ids) + delta <= spec["cap"], f"{lane.name}: {ns} ids would pass {spec['cap']}"
-            mapping = {i: i + delta for i in ids}
-            nxt = max(ids) + delta + 1
             table.write_text(re.sub(r"^(\d+)=", lambda m: f"{mapping[int(m.group(1))]}=", text, flags=re.M),
                              encoding="utf-8")
-            off = spec["map_offset"]
-            maps = (lane / "maps").glob(spec["map_glob"]) if (lane / "maps").is_dir() else []
-            for mf in maps:
+            log(f"world {w}: {ns} {lo}..{max(ids)} -> {lo + delta}..{max(ids) + delta}")
+        off = spec["map_offset"]
+        for w in worlds:
+            wmaps = x / "maps" / w
+            for mf in (wmaps.glob(spec["map_glob"]) if wmaps.is_dir() else []):
                 t = mf.read_text(encoding="utf-8")
                 t2 = re.sub(spec["map_re"],
                             lambda m: m.group(1) + str(mapping.get(int(m.group(2)) - off, int(m.group(2)) - off) + off),
                             t, flags=re.M)
                 if t2 != t:
                     mf.write_text(t2, encoding="utf-8")
-            # The import ledgers' destination column (kind, src id, src name, DEST id, ..., minted).
-            for mp in (x / "port").glob("*.map"):
-                t = mp.read_text(encoding="utf-8")
-                t2 = re.sub(r"^(" + ns + r"\t[^\t]*\t[^\t]*\t)(\d+)(\t[^\t]*\tminted)",
-                            lambda m: m.group(1) + str(mapping.get(int(m.group(2)), int(m.group(2)))) + m.group(3),
-                            t, flags=re.M)
-                if t2 != t:
-                    mp.write_text(t2, encoding="utf-8")
-            rows += [f"{lane.name}\t{ns}\t{o}\t{n}" for o, n in mapping.items()]
-            log(f"lane {lane.name}: {ns} {lo}..{max(ids)} -> {lo + delta}..{max(ids) + delta}")
+        # The import ledgers' destination column (kind, src id, src name, DEST id, ..., minted).
+        for mp in (x / "port").glob("*.map"):
+            t = mp.read_text(encoding="utf-8")
+            t2 = re.sub(r"^(" + ns + r"\t[^\t]*\t[^\t]*\t)(\d+)(\t[^\t]*\tminted)",
+                        lambda m: m.group(1) + str(mapping.get(int(m.group(2)), int(m.group(2)))) + m.group(3),
+                        t, flags=re.M)
+            if t2 != t:
+                mp.write_text(t2, encoding="utf-8")
+        rows += [f"{','.join(w for w, _ in tables)}\t{ns}\t{o}\t{n}" for o, n in mapping.items()]
     (x / "port" / f"lane_id_rebase_{rev}.map").write_text(
-        "lane\tkind\told_id\tnew_id\n" + "\n".join(rows) + "\n", encoding="utf-8")
+        "world\tkind\told_id\tnew_id\n" + "\n".join(rows) + "\n", encoding="utf-8")
 
 
 def step_removed_records(x: Path, raw_old: Path, raw_new: Path, rev: str, log: Log) -> None:
@@ -548,7 +570,9 @@ def step_rename_refs(x: Path, rev: str, log: Log) -> None:
     touched = 0
     patterns = x / "port" / f".rename_refs_{rev}.tmp"
     patterns.write_text("\n".join(sorted(ren)) + "\n", encoding="utf-8")
-    for root in ("server", "pack", "ported"):
+    # The worlds' own records and name tables (configs/<world>/) as well:
+    # cachepack's export rewrites only the tree's configs/.
+    for root in ("server", "pack", *(f"configs/{w}" for w in tree_worlds(x))):
         # Fixed strings as the cheap filter; the token regex below is exact.
         out = subprocess.run(["grep", "-rlIF", "-f", str(patterns), root,
                               "--exclude-dir=build", "--exclude-dir=wiki"],
@@ -597,7 +621,8 @@ def step_authored_new_keys(x: Path, raw_old: Path, raw_new: Path, log: Log) -> N
         added = new_keys(raw_old, raw_new, kind)
         if not added:
             continue
-        files = [p for root in (x / "server" / "scripts", x / "ported") for p in root.rglob(f"*.{kind}")]
+        roots = [x / "server" / "scripts"] + [x / "configs" / w for w in tree_worlds(x)]
+        files = [p for root in roots for p in root.rglob(f"*.{kind}")]
         total = 0
         for f in files:
             raw = f.read_bytes()

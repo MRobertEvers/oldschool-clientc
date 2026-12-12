@@ -1489,7 +1489,7 @@ filed under `helpers/miniquests/` are at the end.
   sscompile` clean rebuild, then `mingw32-make -C src torirsserver-scripts` — ran
   to completion through all `quest_hetty`/`hetty`/`rat` files with zero
   diagnostics on them; sole failure is the pre-existing, unrelated
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (out of scope, not touched).
   Same grep-first check surfaced 4 more stale `pending` rows already fully
   LC-owned (not yet caught by the 2026-08-06 rebuild) — fixed alongside since
@@ -1571,7 +1571,7 @@ filed under `helpers/miniquests/` are at the end.
   "not set up yet" rather than silently no-opping); `mingw32-make -C src
   sscompile` clean, `mingw32-make -C src torirsserver-scripts` zero diagnostics
   on any new/touched file (only the pre-existing, unrelated
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` failure, out of scope); next =
   Devious Minds (#21) — re-verified pending (grep for `deviousmonk`,
   `rcuzammyma`, wizard-tower/rune-essence terms: no hits beyond the
@@ -1633,7 +1633,7 @@ filed under `helpers/miniquests/` are at the end.
   `mingw32-make -C src sscompile` clean; `mingw32-make -C src torirsserver-scripts`
   — full corpus build, zero diagnostics on any new/touched file, only
   failure in the whole tree is the pre-existing unrelated
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope).
   Staleness sweep with spare budget: #24 A Tail of Two Cats was still
   marked `pending` in the main table despite being `done` since slice 1
@@ -1717,7 +1717,7 @@ filed under `helpers/miniquests/` are at the end.
   build, zero diagnostics on any new/touched file (confirmed by grepping the
   full build log for `makinghistory`/`kinglathas`/`silver_merchant`: no
   matches outside intent), only failure in the whole tree is the pre-existing
-  unrelated `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2`
+  unrelated `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2`
   missing `%content_restrict_summoning_serverside` (untouched, out of scope);
   dbrow allocator report shows the same single pre-existing stale row
   (`66540=quest_asoulsbane`, unrelated) and no new stale entries —
@@ -1830,7 +1830,7 @@ filed under `helpers/miniquests/` are at the end.
   by grepping the full build log for `handsand`/`betty.rs2`/`zogre_finish`/
   `pies.rs2`/`brew_potion`/`quest_journal.rs2`: no matches outside intent),
   only failure in the whole tree is the pre-existing unrelated
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope); dbrow
   allocator report shows the same single pre-existing stale row
   (`66540=quest_asoulsbane`, unrelated) and no new stale entries --
@@ -1927,7 +1927,7 @@ filed under `helpers/miniquests/` are at the end.
   file (confirmed by grepping the full build log case-insensitively for
   `elid`: zero matches anywhere, including the diagnostics section); only
   failure in the whole tree is the pre-existing unrelated
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope, same as
   every prior slice's report) -- this also means `sscompile` writes no
   output at all this run (all-or-nothing across the whole tree), so this was
@@ -2042,7 +2042,7 @@ filed under `helpers/miniquests/` are at the end.
   `general_bentnoze`/`sergeant_mossfists`/`sergeant_slimetoes`/
   `lotg_oldak`: only hit is the expected new-varp-id allocator log line for
   the three authored varps), only failure in the whole tree is the
-  pre-existing unrelated `ported_scape2009_summoning/scripts/
+  pre-existing unrelated `torirs_extras/summoning/scripts/
   summoning_spirit_wolf.rs2` missing `%content_restrict_summoning_serverside`
   (untouched, out of scope); dbrow allocator report shows the same single
   pre-existing stale row (`66540=quest_asoulsbane`, unrelated) and no new
@@ -2135,7 +2135,7 @@ filed under `helpers/miniquests/` are at the end.
   hits (no diagnostics touch any of them); also re-checked
   `quest_defenderofvarrock`/`quest_hunt`/`quest_cog`/`captain_rovin`/
   `crest_dimintheis`/`dov_*`: zero hits. Only failure in the whole tree is
-  the pre-existing unrelated `ported_scape2009_summoning/scripts/
+  the pre-existing unrelated `torirs_extras/summoning/scripts/
   summoning_spirit_wolf.rs2` missing `%content_restrict_summoning_serverside`
   (untouched, out of scope, same as every prior slice on this queue). dbrow
   allocator report shows the same single pre-existing stale row
@@ -2211,15 +2211,14 @@ filed under `helpers/miniquests/` are at the end.
   Talk-to left to the engine's generic default chat, non-gating).
   **Also fixed two genuine pre-existing compile-blocking bugs hit while
   verifying** (same license as the prior tick's `chat_worried` fix): (1)
-  `src/makefile`'s `torirsserver-scripts`/`torirsserver-scripts-summoning` targets
-  passed `--pack .../ported/scape2009_summoning/pack` but never
-  `.../configs`, so the summoning lane's own `content_restrict_summoning_serverside`
-  varbit (declared in `ported/scape2009_summoning/configs/summoning.varbit`)
-  was never visible to the compiler -- added the missing `--pack` line to
-  both targets, mirroring the main tree's existing `pack`+`configs` pair.
+  `src/makefile`'s script targets (then including the Summoning one) passed the Summoning
+  `pack` directory but never its `configs`, so the Summoning content's own
+  `content_restrict_summoning_serverside` varbit (declared in its
+  `summoning.varbit`) was never visible to the compiler -- added the missing
+  `--pack` line, mirroring the main tree's existing `pack`+`configs` pair. (History: Summoning is now part of the torirs_extras world, compiled from one `scripts.sources`.)
   This is more consequential than it looks: `SSC_CompileDir` sorts all
   `.rs2` paths and stops at the **first** hard error (`ssc_compile.c:2932-2935`),
-  and `ported_scape2009_summoning` sorts alphabetically before `quests`
+  and the Summoning script directory sorted alphabetically before `quests`
   (`p` < `q`) -- so with the bug present, `torirsserver-scripts` was silently
   never reaching **any** file under `server/scripts/quests/` (or anything
   else `>= "q"`) at all, meaning the "grep the log for my own files" bar
@@ -2237,9 +2236,8 @@ filed under `helpers/miniquests/` are at the end.
   already `done`.
 - **re-verification tick (2026-08-11):** confirmed the prior tick's makefile
   fix in person before touching anything else -- `src/makefile:1733-1734`
-  carries the `--pack $(SUMMONING_CLIENT_LANE)/pack` +
-  `--pack $(SUMMONING_CLIENT_LANE)/configs` pair on the `torirsserver-scripts`
-  target, and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
+  carries the Summoning `--pack .../pack` + `--pack .../configs` pair on the
+  `torirsserver-scripts` target (since replaced by the torirs_extras world's `scripts.sources`), and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
   (13354 scripts compiled, 0 case-insensitive `error` hits in the full log,
   166 lines total). Spot-checked all six named earlier "done" slices --
   Roving Elves (#17), Devious Minds (#21), Making History (#37), The Hand in
@@ -2992,7 +2990,7 @@ filed under `helpers/miniquests/` are at the end.
   **First build attempt accidentally ran from the main repo checkout
   (`c:/Users/mrobe/Documents/git_repos/3d-raster`) instead of this worktree**
   and hit an unrelated pre-existing failure in the main checkout's own
-  `ported_scape2009_summoning/scripts/summoning_spirit_wolf.rs2` (undeclared
+  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` (undeclared
   symbol `summoning_scroll_howl_scroll`, nothing to do with this slice) --
   caught by noticing the build output paths pointed at the main repo, not the
   worktree; re-ran `mingw32-make -C src sscompile` then `mingw32-make -C src

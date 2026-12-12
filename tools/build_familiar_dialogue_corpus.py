@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SCRIPT_LANE = REPO / "OSRS-Content/osrs-content/server/scripts/ported_scape2009_summoning"
+SUMMONING = REPO / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
 CORPUS = REPO / "docs/summoning_port/familiar_dialogue.json"
 API = "https://runescape.wiki/api.php"
 UA = "3draster-summoning-port/1.0 (one-off familiar dialogue transcript pull)"
@@ -64,8 +64,8 @@ PAGE_OVERRIDE = {
 
 
 def registry() -> tuple[dict[int, str], dict[int, int]]:
-    source = (SCRIPT_LANE / "scripts/summoning_registry.rs2").read_text(encoding="utf-8")
-    constants = (SCRIPT_LANE / "configs/summoning.constant").read_text(encoding="utf-8")
+    source = (SUMMONING / "scripts/summoning_registry.rs2").read_text(encoding="utf-8")
+    constants = (SUMMONING / "configs/summoning.constant").read_text(encoding="utf-8")
     consts = {m.group(1): m.group(2) for m in re.finditer(r"^\^(\S+) = (\S+)$", constants, re.M)}
 
     def value(token: str) -> str:

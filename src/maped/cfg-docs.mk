@@ -50,7 +50,7 @@ EDITOR_TREE_TESTS += test-editor-cfg
 
 # New names against the tree's one id rule: every name of every table (and,
 # after each coin, of the table with the new line in it, written under
-# $(OBJ_DIR)/tmp/editor_alloc beside links to the tree's configs/ and ported/)
+# $(OBJ_DIR)/tmp/editor_alloc beside a link to the tree's configs/)
 # must have the id RSCache_NameIdsLoad gives it; then the rules on fixture
 # trees, the plan and its undo, and copies of real records. The tree is only
 # read.

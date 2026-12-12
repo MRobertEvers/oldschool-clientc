@@ -18,7 +18,7 @@
 # The third panel this harness used to draw - a port through per-face HD/SD
 # material kernels - is gone with the kernels themselves. See the README.
 #
-# Nothing here writes the lane, packs a cache or touches the client.
+# Nothing here writes the world's models, packs a cache or touches the client.
 #
 #   tools/qbd_port_compare.sh                  # every form
 #   FORMS=default tools/qbd_port_compare.sh
@@ -28,7 +28,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
 TREE="${TREE:-OSRS-Content/osrs-content}"
-LANE="${LANE:-$TREE/models/ported/rs2012_qbd_td}"
+LANE="${LANE:-$TREE/models/torirs_extras}"
 PRIO="${PRIO:-docs/rs2012_qbd_priorities/run}"
 OUT="${OUT:-docs/qbd_port_compare}"
 BIN="${BIN:-src/build_win64_opt}"
@@ -69,7 +69,7 @@ render() {
         args+=(--model "$path")
     done
     # shellcheck disable=SC2046
-    "$VIEW" "${args[@]}" --lane-textures "$TREE" $(view_args_for "$form") "$@" \
+    "$VIEW" "${args[@]}" --world-textures "$TREE" $(view_args_for "$form") "$@" \
         --bg 202430 --out "$OUT/images/${form}_${label}.bmp" >/dev/null 2>&1 ||
         { echo "  ! $label failed"; return 1; }
     echo "  $label"

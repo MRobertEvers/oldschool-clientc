@@ -1276,9 +1276,9 @@ test_ergonomics(void)
     Editor_RecentInit(&recent);
     Editor_RecentNote(&recent, 50, 50, "");
     Editor_RecentNote(&recent, 50, 51, "maps");
-    Editor_RecentNote(&recent, 50, 50, "ported/testlane");
+    Editor_RecentNote(&recent, 50, 50, "maps/testworld");
     Editor_RecentNote(&recent, 50, 50, "");
-    CHECK(recent.count == 3 && strcmp(recent.keys[0], "m50_50") == 0 && strcmp(recent.keys[1], "ported/testlane/m50_50") == 0
+    CHECK(recent.count == 3 && strcmp(recent.keys[0], "m50_50") == 0 && strcmp(recent.keys[1], "maps/testworld/m50_50") == 0
               && strcmp(recent.keys[2], "m50_51") == 0,
         "the ring is newest first, a square once (%d: %s, %s, %s)", recent.count, recent.keys[0], recent.keys[1],
         recent.keys[2]);
@@ -1295,12 +1295,12 @@ test_ergonomics(void)
               && strcmp(again.keys[9], recent.keys[9]) == 0,
         "the file decodes to the same ring and scheme");
     ToriMem_Free(ToriMem_Process(), data);
-    CHECK(Editor_RecentDecode(&again, "[recent]\nsquare = nonsense\nsquare = ported/x/m1_2\n[camera]\nscheme = zork\n", 62)
+    CHECK(Editor_RecentDecode(&again, "[recent]\nsquare = nonsense\nsquare = maps/x/m1_2\n[camera]\nscheme = zork\n", 62)
                   == 1
               && again.count == 1 && again.camera_scheme == EDITOR_CAMERA_SCHEME_DEFAULT
               && Editor_RecentEntry(&again, 0, &mx, &mz, storage, (int)sizeof(storage)) && mx == 1 && mz == 2
-              && strcmp(storage, "ported/x") == 0,
-        "a bad square or scheme word is skipped, a lane key parses (%d, %s)", again.count, again.keys[0]);
+              && strcmp(storage, "maps/x") == 0,
+        "a bad square or scheme word is skipped, a world key parses (%d, %s)", again.count, again.keys[0]);
     CHECK(!Editor_RecentParseKey("m50", &mx, &mz, storage, (int)sizeof(storage))
               && !Editor_RecentParseKey("x50_50", &mx, &mz, storage, (int)sizeof(storage)),
         "a key is m<x>_<z>");

@@ -31,8 +31,8 @@ column.
 > **A second strip, same arena.** The sweep this fixed is clean, and a strip
 > still appeared from some camera angles. That one is not an ordering fault at
 > all: the two floor slabs are anchored a half tile off the geometry they draw,
-> so their footprints never cover their own western lip. Fixed in the rs2012
-> lane's map and config, not in the painter —
+> so their footprints never cover their own western lip. Fixed in the QBD import's
+> map and config (the torirs_extras world), not in the painter —
 > [§16](#16-the-second-strip-which-is-not-a-painter-bug).
 
 ---
@@ -94,7 +94,7 @@ attributes the pixels that changed:
 
 ```sh
 TORIRS_PIXOWNER='355,375,150,250' TORIRS_PIXOWNER_OUT=/tmp/pixowner.txt \
-  ./src/torirs_win64.exe --manifest manifests/manifest_osrs239_rs2012.ini \
+  ./src/torirs_win64.exe --manifest <a torirs_extras manifest> \
   --user qbdvisual --pass test --soft3d
 ```
 
@@ -128,7 +128,7 @@ every geometry emission, in order, with the tile and plane each belongs to.
 
 ```sh
 TORIRS_WEDGELOG=/tmp/wedge.log TORIRS_WEDGELOG_AT=800 TORIRS_WEDGELOG_FRAMES=1 \
-  ./src/torirs_win64.exe --manifest manifests/manifest_osrs239_rs2012.ini \
+  ./src/torirs_win64.exe --manifest <a torirs_extras manifest> \
   --user qbdvisual --pass test --soft3d
 ```
 
@@ -196,7 +196,7 @@ investigation there was no way to swap them in the live client, so
 `TORIRS_PAINTER_W3D=1` was added to [`src/app.c`](src/app.c):
 
 ```sh
-TORIRS_PAINTER_W3D=1 ./src/torirs_win64.exe --manifest manifests/manifest_osrs239_rs2012.ini ...
+TORIRS_PAINTER_W3D=1 ./src/torirs_win64.exe --manifest <a torirs_extras manifest> ...
 ```
 
 Same scene, same frame, the other traversal. This is the lever that separates
@@ -601,15 +601,15 @@ fire anywhere it was not already wrong.
 ## 13. Reproducing it yourself
 
 ```sh
-# build the lane's cache and the client
-make -C src torirsserver-cache-rs2012
+# build the torirs_extras world's cache and the client
+make -C src torirsserver-servcache-torirs_extras
 ./build_windows.ps1 -Opt                     # or: make -C src release
 
 # 1. see it (or not) — 850 frames, exit with a screenshot
 SDL_VIDEODRIVER=dummy TORIDRAW_RASTER_SCANLINE=1 \
 TORIRS_MAX_FRAMES=850 TORIRS_SIM_WINDOW='500,1200x800' \
 TORIRS_EXIT_BMP=/tmp/qbd.bmp \
-  ./src/torirs_win64.exe --manifest manifests/manifest_osrs239_rs2012.ini \
+  ./src/torirs_win64.exe --manifest <a torirs_extras manifest> \
   --user qbdvisual --pass test --soft3d
 
 # 2. who owns the strip's pixels
@@ -689,7 +689,7 @@ from the eye never increases across a frame's command stream.**
 A strip kept appearing over the platform from some camera angles after the fix
 above shipped. It has the same symptom and a different cause: the arena floor
 locs are anchored a half tile off the geometry they draw. **Fixed in content, no
-engine change** — `maps/m22_99.jl2` + `configs/rs2012.loc` in the rs2012 lane.
+engine change** — `maps/m22_99.jl2` + `configs/rs2012.loc` in the torirs_extras world (`configs/torirs_extras/rs2012.loc`).
 
 ### The sweep is clean; the footprint is a lie
 
@@ -759,7 +759,7 @@ against its neighbours — the ring around the seal hexagon did exactly that.
 Moving *everything* is not a safe answer either, because `offsetx`/`offsetz` are
 applied after the rotation (`world_scenery.u.c` — `ToriDraw_ModelOrient` then
 `ToriDraw_ModelTranslate`), so one offset moves a 180°-placed instance the wrong
-way, and most of the lane's overhanging locs are placed at mixed angles.
+way, and most of the arena's overhanging locs are placed at mixed angles.
 
 The lesson: **any correction that moves art is wrong here.** The art is right;
 the footprint under it is not.
@@ -771,7 +771,7 @@ that tile straight back with an offset, so the model origin — `anchor*128 +
 64*size + offset` — is byte-identical to what it was. Nothing drawn moves; only
 the rectangle the painter orders it by.
 
-`OSRS-Content/.../ported/rs2012_qbd_td/maps/m22_99.jl2` (plain text, `level x
+`OSRS-Content/.../maps/torirs_extras/m22_99.jl2` (plain text, `level x
 z: loc shape angle`):
 
 ```
@@ -800,7 +800,7 @@ collision map.
 
 ### Results
 
-Eight camera yaws at pitch 383, stock lane vs fixed lane, same binary:
+Eight camera yaws at pitch 383, stock map vs fixed map, same binary:
 
 | | |
 |---|---|
@@ -831,10 +831,10 @@ looks like content, not like a bug.
 
 ```sh
 python3 tools/test_rs2012_map_port.py
-make -C src torirsserver-cache-rs2012
+make -C src torirsserver-servcache-torirs_extras
 ```
 
-### The rest of the lane
+### The rest of the arena
 
 The same measurement across every placed loc finds **22 more** with geometry
 outside their footprint, 20 of them left alone here because they are placed at

@@ -12,6 +12,7 @@
  * Writes only inside the scratch directory it is given.
  */
 
+#include "editor/editor_alloc.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
@@ -313,7 +314,8 @@ main(
      * not ids, on disk"): the host turns the name into the id the build gives
      * it (RSCache_NameIdsLoad: a pin, else the server-only id its place in
      * the tables gives it) on load and back into the name on save; Jagex's
-     * locs stay numbers. A lane square reads its lane's table too. Every loc
+     * locs stay numbers. A world's own square (maps/<world>/, the active
+ * world's) reads the world's table (configs/<world>/loc.names) too. Every loc
      * a map places is client-visible, so pinned: a bare (server-only) name
      * would be in the band, which no client map can hold. */
     {
@@ -335,39 +337,52 @@ main(
         f = fopen(path, "wb");
         fputs("// ours\n65000=test_crate\n65001=root_bare\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/ported/lane1/pack", argv[1]);
+        /* The world w1: its folder (a `.revision` marks it), its table, and
+         * the pack revconfig that names it the active world. */
+        snprintf(path, sizeof(path), "%s/configs/w1", argv[1]);
         mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/ported/lane1/pack/loc.names", argv[1]);
+        snprintf(path, sizeof(path), "%s/configs/w1/.revision", argv[1]);
         f = fopen(path, "wb");
-        fputs("65002=lane_wall\n", f);
+        fputs("w1\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/ported/lane1/maps", argv[1]);
-        mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/ported/lane1/maps/m40_90.jl2", argv[1]);
+        snprintf(path, sizeof(path), "%s/configs/w1/loc.names", argv[1]);
         f = fopen(path, "wb");
-        fputs("// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
+        fputs("65002=world_wall\n", f);
+        fclose(f);
+        snprintf(path, sizeof(path), "%s/pack/w1", argv[1]);
+        mkdir_p(path);
+        snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", argv[1]);
+        f = fopen(path, "wb");
+        fputs("[sources]\nconfigs = configs configs/w1\n", f);
+        fclose(f);
+        Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
+        snprintf(path, sizeof(path), "%s/maps/w1", argv[1]);
+        mkdir_p(path);
+        snprintf(path, sizeof(path), "%s/maps/w1/m40_90.jl2", argv[1]);
+        f = fopen(path, "wb");
+        fputs("// a world's square\n==== LOC ====\n0 2 12: world_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
               "0 5 5: root_bare 10\n",
             f);
         fclose(f);
 
-        check(host.vtable->doc_load(host.user_data, EDITOR_DOC_SQUARE, "ported/lane1/maps/m40_90", 1, &blob)
+        check(host.vtable->doc_load(host.user_data, EDITOR_DOC_SQUARE, "maps/w1/m40_90", 1, &blob)
                       == EDITOR_HOST_OK
                   && blob.data
                   && strcmp(blob.data,
-                         "// a lane square\n==== LOC ====\n0 2 12: 65002 4 3\n0 3 3: 65000 10\n0 4 4: 1234 10 1\n"
+                         "// a world's square\n==== LOC ====\n0 2 12: 65002 4 3\n0 3 3: 65000 10\n0 4 4: 1234 10 1\n"
                          "0 5 5: 65001 10\n")
                          == 0,
             "a .jl2's loc names load as the ids their tables bind");
         if( blob.data )
         {
             check(host.vtable->doc_save(
-                      host.user_data, EDITOR_DOC_SQUARE, "ported/lane1/maps/m40_90", 1, blob.data, blob.size)
+                      host.user_data, EDITOR_DOC_SQUARE, "maps/w1/m40_90", 1, blob.data, blob.size)
                       == EDITOR_HOST_OK,
-                "the lane square saves");
+                "the world's square saves");
             text = slurp(path, &size);
             check(text
                       && strcmp(text,
-                             "// a lane square\n==== LOC ====\n0 2 12: lane_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
+                             "// a world's square\n==== LOC ====\n0 2 12: world_wall 4 3\n0 3 3: test_crate 10\n0 4 4: 1234 10 1\n"
                              "0 5 5: root_bare 10\n")
                              == 0,
                 "a save writes the tree's locs by name and Jagex's by id");
@@ -378,10 +393,11 @@ main(
         f = fopen(path, "wb");
         fputs("==== LOC ====\n0 2 12: no_such_loc 4 3\n", f);
         fclose(f);
-        check(host.vtable->doc_load(host.user_data, EDITOR_DOC_SQUARE, "ported/lane1/maps/m40_90", 1, &blob)
+        check(host.vtable->doc_load(host.user_data, EDITOR_DOC_SQUARE, "maps/w1/m40_90", 1, &blob)
                   == EDITOR_HOST_IO_ERROR,
             "a loc name no table binds fails the load");
         Editor_HostBlobFree(&blob);
+        Editor_AllocSetPackRevconfig(NULL);
     }
 
     host.vtable->session(host.user_data, 0);

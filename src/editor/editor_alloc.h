@@ -24,7 +24,7 @@
  * below holds every table's text (the root's from its open document when
  * one is open, so a second new name before a save lands after the first)
  * and numbers them by the loader's rule after every append. Names the
- * cache's member index binds (`configs/all.<ns>.compack`, root and lanes)
+ * cache's member index binds (`configs/all.<ns>.compack`)
  * are taken as well: a name is never listed twice. editor_alloc_test holds
  * the numbering to RSCache_NameIdsLoad on the real tree and on fixtures.
  *
@@ -95,17 +95,14 @@ struct Editor_AllocNs
     /** "varp_" / "varbit_" / "varc_", or "". */
     char prefix[8];
 
-    /** The highest id the member indexes (`configs/all.<ns>.compack`, the
-     *  root's and every lane's) hold, -1 when none. */
+    /** The highest id the member index (`configs/all.<ns>.compack`) holds,
+     *  -1 when none. */
     int64_t index_high;
-    /** Every directory under `ported/`, sorted: the lanes. */
-    int lane_count;
-    char** lanes;
     /** The tree's own revision (meta.ini's rev_name): its folder,
      *  pack/<tree_rev>/, holds the tree's name table and pack files. */
     char tree_rev[64];
     /** [0] the tree's pack/<tree_rev>/<ns>.names as the state numbers it (an owned
-     *  copy, coined lines appended; absent is empty). The lanes' tables are
+     *  copy, coined lines appended; absent is empty). The worlds' tables are
      *  read from disk by the loader. */
     int table_count;
     char** table_text;

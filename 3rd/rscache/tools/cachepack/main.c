@@ -33,8 +33,7 @@ usage(void)
         "                   [--assets] [--binary] [--gamevals]\n"
         "  cachepack pack   --src DIR --out DIR --rev NAME --asset-only\n"
         "                   --assets=interfaces,scripts [--archive-list FILE]\n"
-        "  cachepack pack   --src DIR --server-only [--lane NAME]... [--no-lane NAME]...\n"
-        "                   [--server-out DIR] [--force]\n"
+        "  cachepack pack   --src DIR --server-only [--server-out DIR] [--force]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR [--base DIR] [--rev NAME]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR --exact [--rev NAME]\n"
         "                   (no base is read: every group and table is stated from the\n"
@@ -82,13 +81,9 @@ usage(void)
         "          declares; plus the name tables of the namespaces the cache has no\n"
         "          table for (stat, category) at group 128 up. Rebuilt whole on every\n"
         "          run, so --types makes the config half of it partial. --server-only\n"
-        "          writes just that server pack — no cache is opened, no --out needed —\n"
-        "          --lane NAME walks ported/NAME/configs too (its records are\n"
-        "          defined there, below the authored overlays). A lane whose\n"
-        "          ported/NAME/lane.ini says default=on is in every pack without\n"
-        "          being named; --no-lane NAME leaves one out. --server-out puts\n"
-        "          the server pack somewhere other than <src>/server/pack, one per\n"
-        "          lane composition. The pack is stamped with its tree's fingerprint;\n"
+        "          writes just that server pack — no cache is opened, no --out needed.\n"
+        "          --server-out puts the server pack somewhere other than\n"
+        "          <src>/server/pack. The pack is stamped with its tree's fingerprint;\n"
         "          a --server-only run whose stamp matches does nothing (--force\n"
         "          rewrites), and the server refuses a pack whose stamp does not.\n"
         "          --defaults=warn (the default) reports every server field a record\n"
@@ -359,132 +354,6 @@ print_keys(
     return 0;
 }
 
-static int
-lane_name_order(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
-/* 1 when `<src>/ported/<name>/lane.ini` says `default=on` (or `1`, `yes`), the
- * spelling sscompile reads (src/serverscript/ssc_lane.c). */
-static int
-lane_default_on(
-    const char* src_dir,
-    const char* name)
-{
-    char path[2048];
-    char line[1024];
-    FILE* file;
-    int on = 0;
-
-    assert(src_dir);
-    assert(name);
-    snprintf(path, sizeof(path), "%s/ported/%s/lane.ini", src_dir, name);
-    file = fopen(path, "rb");
-    if( !file )
-        return 0; /* A directory under ported/ with no descriptor is not a lane. */
-    while( fgets(line, sizeof(line), file) )
-    {
-        char* key = line;
-        char* value;
-        size_t length;
-
-        while( *key == ' ' || *key == '\t' )
-            key++;
-        if( strncmp(key, "default", 7) != 0 )
-            continue;
-        value = key + 7;
-        while( *value == ' ' || *value == '\t' )
-            value++;
-        if( *value != '=' )
-            continue;
-        value++;
-        while( *value == ' ' || *value == '\t' )
-            value++;
-        length = strcspn(value, " \t\r\n;");
-        on = (length == 2 && strncmp(value, "on", 2) == 0) || (length == 1 && value[0] == '1') ||
-             (length == 3 && strncmp(value, "yes", 3) == 0);
-    }
-    fclose(file);
-    return on;
-}
-
-/*
- * The lanes a pack is built with: the ones named by --lane, and every lane
- * whose own lane.ini says `default=on`, less the ones named by --no-lane.
- *
- * sscompile has always compiled a default-on lane's scripts without being
- * asked; this is the same rule for its records (ported/<lane>/configs), so one
- * line in lane.ini puts a lane in a world or takes it out -- scripts, records
- * and spawn rows together. A seasonal event is such a lane. Default-on names
- * are appended in name order, so the pack's stamp does not depend on readdir.
- * Returns the new count, or -1 when there are more than CP_MAX_LANES.
- */
-static int
-lanes_with_defaults(
-    const char* src_dir,
-    const char** lanes,
-    int lane_count,
-    const char* const* no_lanes,
-    int no_lane_count)
-{
-    char dir[2048];
-    DIR* handle;
-    struct dirent* entry;
-    const char* found[CP_MAX_LANES];
-    int found_count = 0;
-    int kept = 0;
-
-    assert(src_dir);
-    assert(lanes);
-    assert(lane_count >= 0);
-    assert(no_lane_count >= 0);
-    assert(no_lane_count == 0 || no_lanes);
-
-    snprintf(dir, sizeof(dir), "%s/ported", src_dir);
-    handle = opendir(dir);
-    while( handle && (entry = readdir(handle)) != NULL )
-    {
-        int named = 0;
-
-        if( entry->d_name[0] == '.' || !lane_default_on(src_dir, entry->d_name) )
-            continue;
-        for( int l = 0; l < lane_count; l++ )
-            named |= strcmp(lanes[l], entry->d_name) == 0;
-        if( named )
-            continue;
-        if( found_count == CP_MAX_LANES )
-        {
-            closedir(handle);
-            return -1;
-        }
-        found[found_count] = strdup(entry->d_name);
-        assert(found[found_count]);
-        found_count++;
-    }
-    if( handle )
-        closedir(handle);
-    qsort(found, (size_t)found_count, sizeof(*found), lane_name_order);
-    for( int f = 0; f < found_count; f++ )
-    {
-        if( lane_count == CP_MAX_LANES )
-            return -1;
-        lanes[lane_count++] = found[f];
-    }
-    for( int l = 0; l < lane_count; l++ )
-    {
-        int dropped = 0;
-
-        for( int n = 0; n < no_lane_count; n++ )
-            dropped |= strcmp(lanes[l], no_lanes[n]) == 0;
-        if( !dropped )
-            lanes[kept++] = lanes[l];
-    }
-    return kept;
-}
-
 /*
  * `pack --revconfig FILE --output NAME --out DIR`: the layout loaded with no id
  * policy (one class after the highest pin; a server's packer loads it with its
@@ -688,10 +557,6 @@ main(int argc, char** argv)
     const char* compare_rev = NULL;
     const char* types_csv = NULL;
     const char* binary_tables = NULL;
-    const char* lanes[CP_MAX_LANES];
-    int lane_count = 0;
-    const char* no_lanes[CP_MAX_LANES];
-    int no_lane_count = 0;
     const char* server_out = NULL;
     int force_server = 0;
     int defaults_error = 0;
@@ -732,24 +597,6 @@ main(int argc, char** argv)
             server_only = 1;
         else if( strcmp(arg, "--incremental") == 0 )
             incremental = 1;
-        else if( strcmp(arg, "--lane") == 0 && i + 1 < argc )
-        {
-            if( lane_count == CP_MAX_LANES )
-            {
-                fprintf(stderr, "cachepack: at most %d --lane options\n", CP_MAX_LANES);
-                return 1;
-            }
-            lanes[lane_count++] = argv[++i];
-        }
-        else if( strcmp(arg, "--no-lane") == 0 && i + 1 < argc )
-        {
-            if( no_lane_count == CP_MAX_LANES )
-            {
-                fprintf(stderr, "cachepack: at most %d --no-lane options\n", CP_MAX_LANES);
-                return 1;
-            }
-            no_lanes[no_lane_count++] = argv[++i];
-        }
         else if( strcmp(arg, "--defaults-report") == 0 && i + 1 < argc )
             defaults_report = argv[++i];
         else if( strcmp(arg, "--server-out") == 0 && i + 1 < argc )
@@ -852,24 +699,10 @@ main(int argc, char** argv)
     if( types_csv && !parse_types(types_csv, &sel) )
         return 1;
 
-    if( strcmp(command, "pack") == 0 )
-    {
-        lane_count = lanes_with_defaults(src_dir, lanes, lane_count, no_lanes, no_lane_count);
-        if( lane_count < 0 )
-        {
-            fprintf(stderr, "cachepack: more than %d lanes (--lane plus every default=on lane.ini)\n",
-                    CP_MAX_LANES);
-            return 1;
-        }
-    }
-
     struct CP_Ctx ctx;
     memset(&ctx, 0, sizeof(ctx));
     ctx.warn_limit = warn_limit;
     snprintf(ctx.srcdir, sizeof(ctx.srcdir), "%s", src_dir);
-    for( int l = 0; l < lane_count; l++ )
-        ctx.lanes[l] = lanes[l];
-    ctx.lane_count = lane_count;
     ctx.force_server = force_server;
     ctx.defaults_error = defaults_error;
     if( defaults_report )
@@ -950,24 +783,12 @@ main(int argc, char** argv)
             snprintf(server_dir, sizeof(server_dir), "%s", server_out);
         else
             snprintf(server_dir, sizeof(server_dir), "%s/server/pack", src_dir);
-        if( cp_server_up_to_date(src_dir, server_dir, (const char* const*)ctx.lanes, ctx.lane_count,
-                                 argv[0]) )
+        if( cp_server_up_to_date(src_dir, server_dir, argv[0]) )
             return 0;
     }
 
     if( !cp_names_load(&ctx.names, src_dir) )
         return 1;
-    /* `server/scripts` may overlay records minted by an isolated client lane.
-     * The compiler and runtime already layer each ported lane's pack; these commands
-     * must resolve the same names. Import intentionally keeps the root-only view
-     * so writing one lane cannot copy every other lane's ledger into it. */
-    if( (strcmp(command, "pack") == 0 || strcmp(command, "membership") == 0 ||
-         strcmp(command, "missing") == 0) &&
-        !cp_names_load_ported_allocs(&ctx.names, src_dir, ctx.lanes, ctx.lane_count) )
-    {
-        cp_names_free(&ctx.names);
-        return 1;
-    }
 
     int rc = 1;
     if( strcmp(command, "unpack") == 0 || strcmp(command, "verify") == 0 )

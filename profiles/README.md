@@ -96,9 +96,9 @@ family glued on where a revision has more than one — `rs289lc` and `rs254lc` a
 Lost City builds.
 
 A `-suffix` after that is a *way of running* the same world, not a different
-world: `osrs239-web`, `osrs239-asan`, `osrs239-net`. Content lanes read the same
-way, because a lane is a world variant reached through one profile —
-`osrs239-summoning`, `osrs239-curses`, `osrs239-rs2012`.
+world: `osrs239-web`, `osrs239-asan`, `osrs239-net`. A body of content that not every build carries is its own world (a pack
+revconfig under `<content>/pack/<world>/`: `osrs243`, `torirs`, `torirs_extras`,
+`osrs1`), not a profile.
 
 The profile's name is its filename, so this is the whole registry; nothing
 inside a profile restates it.
@@ -106,7 +106,7 @@ inside a profile restates it.
 ## The split: worlds vs profiles
 
 A **manifest** (`manifests/*.ini`) is a WORLD — a cache lineage, a revision,
-content lanes, UI chrome, the era of client behaviour. A **profile** is a way
+the content world, UI chrome, the era of client behaviour. A **profile** is a way
 of running one.
 
 The rule that keeps this from growing back into fourteen near-identical
@@ -200,7 +200,7 @@ Before launching, the composed cache and the compiled script pack are checked
 and rebuilt if stale. Two routes:
 
 * **`[derived:*]` blocks in the manifest** (see
-  `manifests/manifest_osrs239_summoning.ini`) — the world declares what it is
+  `manifests/manifest_osrs243.ini`) — the world declares what it is
   built from, and the launcher stays generic over it.
 * **otherwise `run-live.sh`**, through its existing `TORIRS_PREPARE_ONLY=1`
   seam — the same door `run-runelite.sh` already uses to borrow that bake

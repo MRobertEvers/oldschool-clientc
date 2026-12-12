@@ -11,8 +11,7 @@
  *
  * The text, one line each, ending `\n`:
  *
- *   torirs-server-cache-inputs 2
- *   lanes <lane>... | -         the lanes the build composed ([sources] lanes)
+ *   torirs-server-cache-inputs 3
  *   spawns <dir> | -            [sources] spawns, relative to the content root
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
  *   root <..[/..]>              optional (TorirsPackInputs_SetRoot): the tree the
@@ -26,7 +25,7 @@
  * content root the build read, or absolute (it starts with `/`, or a drive
  * letter and `:`) when the file was outside it: sscompile's output usually
  * is. With a `root` line, a file outside the content root but under the root
- * is spelled through it (`../../ported/osrs1/configs/x.spawn` for a content
+ * is spelled through it (`../../server/scripts/areas/x.spawn` for a content
  * root of `assets/osrs1`), so a package that stages the tree as it is boots
  * fresh wherever it is unpacked. <hash> is 16 hex digits of ssc_hash_bytes over the file's bytes
  * (SSC_HASH_SEED), the hash sscompile's and cachepack's own manifests use.
@@ -35,15 +34,14 @@
  * whether it changed.
  *
  * What the build lists (TorirsPackInputs_AddWalks, then each AddFile):
- *   - the record sources and name tables in the tree: RSCache_ServerPackInputs
- *     over the build's lanes, less what TorirsPackInputs_IsCacheInput leaves
- *     out (configs/, fields/, pack/, interfaces/'s
- *     .compack files, server/scripts' config files, ported/<lane>/configs for
- *     each lane, ported/<any>/pack): the same set, by the same function, as
+ *   - the record sources and name tables in the tree: RSCache_ServerPackInputs,
+ *     less what TorirsPackInputs_IsCacheInput leaves out (configs/, fields/,
+ *     pack/, interfaces/'s .compack files, server/scripts' config files): the
+ *     same set, by the same function, as
  *     today's server pack's fingerprint and manifest, since the server output's
  *     records are gathered by the same cachepack code;
  *   - every `.spawn` file under the spawns directory (ToriRSSpawnText_Walk, the
- *     walk the mapspawns index is built by; a lane's are under its configs);
+ *     walk the mapspawns index is built by);
  *   - every file in the blobs directory (one compiled script each);
  *   - the files the caller adds: the pack revconfig, its includes, every pack
  *     file and name table it reached (RSCache_PackRevConfig.files, which
@@ -51,7 +49,7 @@
  *
  * The check: every `input` is stat'd; a missing one is `removed`, one whose
  * bytes differ `edited`. Then the walks above are made again over the content
- * tree with the manifest's lanes, spawns and blobs lines; a file no `input`
+ * tree with the manifest's spawns, blobs and walk lines; a file no `input`
  * line names is `new`. A file the caller added from outside those walks (a
  * revconfig outside pack/) is held to its bytes; a new one there cannot be
  * found, and needs a line in a file that is listed to be read at all.
@@ -63,12 +61,11 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Version 2 carries no mtime and no absolute path: two builds of one commit,
- * in two checkouts at two times, write the same bytes, so the server cache's
- * master index CRC is the content's and not the build's. Version 1
- * (`input <size> <mtime_ns> <hash> <path>`, written before) is still read. */
-#define TORIRS_PACK_INPUTS_HEADER "torirs-server-cache-inputs 2"
-#define TORIRS_PACK_INPUTS_HEADER_V1 "torirs-server-cache-inputs 1"
+/* No mtime and no absolute path: two builds of one commit, in two checkouts
+ * at two times, write the same bytes, so the server cache's master index CRC
+ * is the content's and not the build's. Version 3 has no `lanes` line; an
+ * older manifest is refused, and the cache rebuilt. */
+#define TORIRS_PACK_INPUTS_HEADER "torirs-server-cache-inputs 3"
 
 /*
  * The mtimes, beside the cache and outside its indexed groups: the file
@@ -87,7 +84,7 @@
 /*
  * The copy of sscompile's pack.manifest the server cache stores (the `inputs`
  * group's file 1): what the boot check reads of it and nothing that varies
- * from build to build. Kept: `lanes`, `root`, `exclude`, `output`, and every
+ * from build to build. Kept: `root`, `exclude`, `output`, and every
  * `input` and `unit` as `<kind> <size> <hash> <path>`. Dropped: `config` (the
  * compiler's build key: it moves with every compiler commit, even one whose
  * output is byte for byte the same), `generation` (a count of this checkout's
@@ -97,7 +94,6 @@
  * bytes, which the scripts group and `output` lines carry.
  */
 #define TORIRS_SCRIPT_PACK_STORED_HEADER "torirs-script-pack-stored 1"
-#define TORIRS_PACK_INPUTS_LANES_MAX 16
 
 /* ---- writing (torirspack) ------------------------------------------------- */
 
@@ -109,13 +105,6 @@ TorirsPackInputs_New(const char* content_dir);
 
 void
 TorirsPackInputs_Free(struct TorirsPackInputs* inputs);
-
-/** The build's lanes, in its order; at most TORIRS_PACK_INPUTS_LANES_MAX. */
-void
-TorirsPackInputs_SetLanes(
-    struct TorirsPackInputs* inputs,
-    const char* const* lanes,
-    int lane_count);
 
 /** `[sources] spawns`, relative to the content root. */
 void

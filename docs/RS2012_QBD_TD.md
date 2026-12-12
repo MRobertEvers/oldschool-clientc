@@ -3,7 +3,7 @@
 Implementation, cache-port, and evidence record for the 2012 combat profile in
 `OSRS-Content` and `ToriRSServer`.
 
-Last updated: 10 August 2026.
+Last updated: 10 August 2026. The content-lane and overlay-cache machinery named in the verification history below has since been replaced: the port is the `torirs_extras` world (section 8.1).
 
 ## 1. Scope and historical boundary
 
@@ -601,7 +601,7 @@ per-attack table now lives.
 - Soul sequences carry no embedded audio.
 
 Revision-727 sequence opcode 18 selects recorded index-14 audio; it is not an
-ordinary animation flag. The full lane carries 184 frame-sound events — 177
+ordinary animation flag. The full import carries 184 frame-sound events — 177
 recorded plus seven synthesized — of which 129 are the alternatives on the 19
 frames that declare a random set. Every ID resolves in the destination packs.
 
@@ -710,7 +710,7 @@ with confirmation, and Examine, plus Take all, Bank all, Abandon all with
 confirmation, and Close. The coffer changes to its empty loc only after the
 last entry is transferred or deliberately discarded.
 
-The same inventory definition is carried in the sparse client-cache lane as
+The same inventory definition is carried in the torirs_extras world's client cache as
 well as the server allocation. ToriRSServer therefore creates the ten-slot custom
 container on first use, transmits it to the authentic coffer component, and
 persists its owned contents through save/logout; it is not a script-only name
@@ -780,7 +780,7 @@ physical book cannot reset unlock state.
 | 24372 / 24374 | royal hide / leather |
 | 24376 / 24379 / 24382 | royal vambraces / chaps / body |
 
-The isolated cache lane also imports the six source note partners 14473,
+The torirs_extras world's cache also imports the six source note partners 14473,
 14475, 14477, 14485, 15273, and 20269. They link back to the imported ruined
 armour parts, Dragon claws, rocktail, and infernal ashes rather than resolving
 their source numbers to unrelated OSRS239 placeholder items. A packed-cache
@@ -898,7 +898,7 @@ The release encounter changes offensive style on an approximately 16-second
 timer, independent of its six-tick ordinary attacks (B). It is not a block of
 exactly five attacks. The implementation uses a 27-game-tick timer. Its Rage
 cast uses cache/open727-supported sequence 10918 and the Magic cast/projectile;
-10642 is retained in the cache lane but has no verified semantic label and is
+10642 is retained in the world's cache but has no verified semantic label and is
 not assigned. Sequence 10924 is likewise imported but unassigned.
 
 The transition launches a small through-scenery area attack. Surviving period
@@ -1002,13 +1002,16 @@ target HP ceilings, and XP-domain scaling remain correct for the special.
 
 ## 8. Cache-port architecture
 
-### 8.1 Isolated lane and allocation
+### 8.1 The torirs_extras world and allocation
 
 Manifest: `ports/rs2012_qbd_td.ini`.
 
-Lane: `OSRS-Content/osrs-content/ported/rs2012_qbd_td` plus matching
-`models/`, `animsets/`, `framemaps/`, `synth/`, `samples/`, `patches/`, and
-`songs/` ported subtrees.
+World: `torirs_extras` (torirs plus Summoning, QBD / Tormented Demons and
+Ancient Curses). Its files: `configs/torirs_extras/rs2012_qbd_td/` (provenance,
+base placements), `server/scripts/torirs_extras/rs2012_qbd/` and
+`rs2012_tormented_demons/`, and `<kind>/torirs_extras/` for `models/`,
+`animsets/`, `framemaps/`, `synth/`, `samples/`, `patches/`, `songs/`,
+`maps/` and `interfaces/`.
 
 #### Revision-239 NPC_INFO high-definition rule
 
@@ -1127,7 +1130,7 @@ The historical cache-decoder field name `valid` is misleading. The supplied
 `isGroundMesh = readUnsignedByte() == 0`; it is not an `isSd` or global
 HD-only flag. The 727 mesh renderer conditionally removes those selectors when
 its model-render flags include `0x40`. OSRS239 has no equivalent combination of
-procedural material and model flag, so the lane's OB3 compatibility fallback
+procedural material and model flag, so the world's OB3 compatibility fallback
 clears texture ID, UV coordinate, and textured-face-info state together while
 retaining the original face HSL for normal lighting. It applies that fallback
 to 274,715 faces across the 660-model closure and retains all 256 baked assets
@@ -1171,7 +1174,7 @@ QBD:
 - `.../scripts/rs2012_qbd_selftest.rs2`
 - `.../scripts/rs2012_royal_crossbow.rs2`
 - `.../scripts/rs2012_grotworm_route.rs2`
-- `OSRS-Content/osrs-content/ported/rs2012_qbd_td/interfaces/rs2012_qbd_hud.if`
+- `OSRS-Content/osrs-content/interfaces/torirs_extras/rs2012_qbd_hud.if`
 - `.../interfaces/rs2012_qbd_coffer.if` and their `.compack` files
 - `.../scripts/rs2012_qbd_hud_pool.cs2`
 - `.../scripts/rs2012_qbd_hud_pool_fade.cs2`
@@ -1181,7 +1184,7 @@ QBD:
 
 TD:
 
-- `OSRS-Content/osrs-content/server/scripts/areas/area_rs2012_tormented_demons/configs/`
+- `OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_tormented_demons/configs/`
 - `.../scripts/rs2012_td_encounter.rs2`
 - `.../scripts/rs2012_td_combat.rs2`
 - `.../scripts/rs2012_td_player_hit.rs2`
@@ -1194,12 +1197,10 @@ Map/cache port:
 
 - `3rd/rscache/tools/map_port/main.c`
 - `ports/rs2012_qbd_td.ini`
-- `OSRS-Content/osrs-content/ported/rs2012_qbd_td/maps/`
-- `OSRS-Content/osrs-content/ported/rs2012_qbd_td/BASE_PLACEMENTS.tsv`
-- `tools/stage_rs2012_overlay.py`
+- `OSRS-Content/osrs-content/maps/torirs_extras/`
+- `OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv`
 - `tools/test_rs2012_map_port.py`
 - `tools/test_rs2012_grotworm_routes.py`
-- `tools/test_stage_rs2012_overlay.py`
 - `tools/port_rs2012_qbd_ui.py`
 - `tools/test_rs2012_qbd_ui_port.py`
 - `tools/test_rs2012_qbd_combat_contract.py`
@@ -1211,9 +1212,8 @@ Map/cache port:
 - `3rd/rscache/tools/audioprobe/main.c`
 - `src/engine/proctex/test/rs2012_material_bake.c`
 - `OSRS-Content/osrs-content/port/rs2012_qbd_td.materials.tsv`
-- `OSRS-Content/osrs-content/ported/rs2012_qbd_td/PROVENANCE.md`
-- `manifests/manifest_osrs239_rs2012.ini`, `manifests/manifest_osrs239_rs2012_td.ini`, and the
-  `torirsserver-cache-rs2012` make target
+- `OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/PROVENANCE.md`
+- the `torirsserver-scripts-torirs_extras` and `torirsserver-servcache-torirs_extras` make targets
 
 Global integration is limited to the shared player-hit preparation point,
 ranged Royal-bolt/crossbow validation, QBD/TD death, logout, and arbitrary
@@ -1224,10 +1224,10 @@ in the `rs2012` namespace.
 
 ## 10. Build, staging, and verification
 
-The feature lane is included as both a compiler pack and component root for
-`make -C src torirsserver-scripts`. The cache half is baked through a disposable
-staged overlay, not by flattening foreign configs into the base OSRS239 source
-tree. The source-to-destination ledger is checked before every apply so adding a
+The world's scripts are compiled by `make -C src torirsserver-scripts-torirs_extras`
+(`pack/torirs_extras/scripts.sources`) and its cache by
+`torirsserver-servcache-torirs_extras`; the foreign configs live in the
+world's own folders, not flattened into the osrs243 or torirs trees. The source-to-destination ledger is checked before every apply so adding a
 dependency cannot silently renumber an existing symbol.
 
 ### 10.1 Automated checks completed
@@ -1237,7 +1237,7 @@ The following are completed machine checks, not a list of aspirations:
 - `cachepack import` and the append-stable ledgers resolve every recursive
   NPC/object/location/spotanim/model/sequence/frame/framemap/synth dependency
   without an unknown key, source-ID leak, or allocation overlap with base
-  OSRS239 or the separate Summoning lane.
+  osrs243, torirs or the Summoning content.
 - The material bridge decodes, rewrites, encodes, and decodes all 660 destination
   models. It preserves mapping arrays for ordinary materials, applies the
   complete OB3 HSL fallback to 274,715 `isGroundMesh` face selectors, and
@@ -1247,8 +1247,6 @@ The following are completed machine checks, not a list of aspirations:
   source placement tuples, 1,006 map-referenced loc configs, 12 underlays, and
   12 overlays; the surface placement is audited separately because it was
   server-dynamic in revision 727.
-- `tools/test_stage_rs2012_overlay.py` proves hermetic staging, including
-  retention of base map members 2–4 and unchanged source-tree hashes.
 - `tools/test_rs2012_grotworm_routes.py` proves all four bidirectional cave
   links, nine option triggers (including the non-traversing `Investigate`), and
   eight arrivals exactly one tile outside the rotated destination footprints.
@@ -1282,7 +1280,7 @@ The following are completed machine checks, not a list of aspirations:
   6249→17000 remap, and 1119→1118→stop dispatch. `cachepack verify` compares
   synth/song/sample/patch bytes after composition; `audioprobe` decoded all
   83/83 foreign samples, both songs, and patch 1157 from the result.
-- The final sparse overlay contains **1,593 physical files**. `cachepack pack`
+- The final import (as staged when it was verified) contained **1,593 physical files**. `cachepack pack`
   accepts **1,291 config records and 1,150 asset archives**: one ten-slot
   inventory, 31 animation-frame archives, 29 framemaps, two interfaces, two
   native clientscripts, 29 synths, two songs, 84 index-14 sample/setup
@@ -1428,7 +1426,7 @@ Media/world pass:
   one explicit local random-jewel rung; it does not claim the page's entire
   generic table or ring-of-wealth rate was recovered.
 - Extra IDs in an RS727 sequence opcode-13 sound set are random alternatives.
-  OSRS239 has no equivalent selector in this lane, so the destination sequence
+  OSRS239 has no equivalent selector in this port, so the destination sequence
   retains only the primary event; alternatives remain recorded in §5.4 rather
   than being played simultaneously or silently relabelled as imported assets.
 

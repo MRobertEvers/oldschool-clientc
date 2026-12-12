@@ -288,7 +288,7 @@ def decode_bmp(path: Path) -> BMP:
     pixel_offset = struct.unpack_from("<I", data, 10)[0]
     dib_size = struct.unpack_from("<I", data, 14)[0]
     if dib_size < 40 or 14 + dib_size > len(data):
-        raise SuiteError(f"{path}: unsupported/truncated DIB header ({dib_size})")
+        raise SuiteError(f"{path}: unsupported or truncated DIB header ({dib_size})")
     width, signed_height = struct.unpack_from("<ii", data, 18)
     planes, bits = struct.unpack_from("<HH", data, 26)
     compression = struct.unpack_from("<I", data, 30)[0]

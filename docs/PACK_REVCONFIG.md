@@ -149,7 +149,7 @@ directly, with no files between, if that is ever wanted.
 
 Npc and obj spawns are `.spawn` text: 1,037 files on the osrs243 tree (about
 25,100 npc rows and 2,300 obj rows), most generated one per map square, plus
-hand-written ones and a lane's. Loc "spawns" are not spawns: they are the
+hand-written ones and a world's own. Loc "spawns" are not spawns: they are the
 map squares of index 5.
 
 The `.spawn` grammar is one module (`torirs_spawn_text`) that the server's
@@ -158,10 +158,11 @@ callback the caller supplies. The packer resolves them against the layout's
 tables, so a spawn that names an unknown npc, obj or event, or a malformed
 row, fails the build with its file and line instead of the boot.
 
-- **`[sources] spawns = <dir>`** (relative to the content root) names the
-  directory the packer walks, and `lanes =` the lanes merged after it. The
-  generator writes the default composition: the base tree plus the lanes
-  whose descriptor says `default=on`.
+- **`[sources] spawns = <dir>...`** (relative to the content root) names the
+  directories the packer walks, in order: `server/scripts` on osrs243, then
+  a world's own folders (`server/scripts/torirs`, `server/scripts/torirs_extras`).
+  The tree's walk does not enter a world's folder; only a world that lists it
+  reads it.
 - **The `mapspawns` index** (34 on osrs243, `34_mapspawns.pack`) has two
   groups, found by name. All integers are big-endian, names end with a 0,
   and every id is 32 bits.
@@ -169,15 +170,13 @@ row, fails the build with its file and line instead of the boot.
   `spawns`, one file: the frame.
 
   ```
-  u32 version (1)
+  u32 version (2; 1 carried a lane list and a per-file origin byte)
   u32 npc_count, obj_count          ; rows in the npc roster and the obj list
   u32 square_count, file_count
-  u32 event_count (at most 32), lane_count
+  u32 event_count (at most 32)
   u32 suppression_rows, suppressed  ; `-name` rows read, spawns they removed
   event_count x name                ; an npc row's event indexes this list
-  lane_count  x name
-  file_count  x u8 origin           ; 0: under the spawns directory, 1: a lane's
-                path
+  file_count  x path                ; relative to the spawns directory it is under
                 u32 npc_first, npc_count, obj_first, obj_count
   ```
 
@@ -194,9 +193,8 @@ row, fails the build with its file and line instead of the boot.
 - **Load order is kept.** The server depends on the order spawns are merged
   in: an npc's roster position is its static-spawn number and decides its
   npc slot, and ground objs are added in list order, which decides stacking
-  on a tile. The text loader walks the directory sorted by name, appends
-  rows in line order, then the lanes, and applies suppressions once after
-  the whole merge. So every row stores its `order`, its position in the
+  on a tile. The text loader walks each directory sorted by name, appends
+  rows in line order, and applies suppressions once after the whole merge. So every row stores its `order`, its position in the
   merged list, and the reader puts each row back there. Event names are
   stored in the order the text loader interns them, and the per-file ranges
   let the reader rebuild the per-file record the reload diff uses.
@@ -207,8 +205,7 @@ row, fails the build with its file and line instead of the boot.
 - **At boot the index is the only source.** A server booted from the server
   cache reads its spawns from the index and opens no `.spawn` file. A cache
   with no `mapspawns` index refuses to boot; it never falls back to the
-  text. The boot also refuses an index whose lane list is not the lanes it
-  loads, because a lane's rows name that lane's records.
+  text.
 - **The build is stricter than the text loader** in two places: `#<id>` must
   be a record the output lists (the server accepts any id), and a tile off
   the map is an error.
@@ -361,7 +358,7 @@ Ids are 32-bit everywhere on the server. For the records of a config type:
 [pack]
 revision = 243
 epoch = dat2
-include = ../osrs243/pack_revconfig_osrs243.ini   ; a lane, or a variant
+include = ../osrs243/pack_revconfig_osrs243.ini   ; a world built on osrs243
 
 [sources]
 content = ../..
@@ -372,8 +369,7 @@ client  = pure
 
 - `[sources]` is the packers' section, carried by rscache as written.
   `content` is the content tree, `configs` the directories searched for
-  record blocks (a custom world names only its own), `lanes` the lanes
-  built in (no `lanes` line when there are none), `rev` the cache
+  record blocks (a custom world names only its own), `rev` the cache
   profile, and `client` whether the client half is the base revision's
   cache (`pure`) or the merged tree's (`tree`): always stated. The cache a
   client output starts from is the build's argument (`torirspack build
@@ -392,8 +388,9 @@ client  = pure
   section and its `.hashes` files are gone; the loader refuses the section.
 - `include` adds another pack revconfig's indexes, groups and tables to this
   one. It can only **add**: a second line for the same index or group
-  appends its tables, and a duplicate name is still an error. A lane is a
-  pack revconfig that includes its base and lists its own tables.
+  appends its tables, and a duplicate name is still an error. A world built
+  on a revision is a pack revconfig that includes it and lists its own
+  tables (`torirs`, `torirs_extras`).
 
 ### A completely custom world
 
@@ -453,11 +450,13 @@ its own folder:
   server cache's `inputs` group and the boot's staleness check share)
   walks each world folder under `pack/` except a `.revision` one, and
   never a file at the top of `pack/`.
-- **No lanes (phase 2, 2026-12-12).** `ported/`, its three `lane.ini`
-  files, the lane tables (`tables/<lane>.<ns>.server.names`) and
-  `server/scripts/lane_seams/` are gone. What the summoning, curses and
-  QBD/TD lanes carried is the `torirs_extras` world's (below). A world
-  composes nothing it does not list.
+- **No lanes (phases 2 and 3, 2026-12-12).** The marked-lane folder, its
+  three descriptor files, the lane name tables and the seam scripts are
+  gone, and so are sscompile's lane options, the server cache's lanes
+  group (group 3 is `names` now), the lane manifests and profiles, the
+  overlay stagers and the Makefile's lane targets. What the summoning,
+  curses and QBD/TD lanes carried is the `torirs_extras` world's (below).
+  A world composes nothing it does not list.
 - **osrs243 names nothing of ours.** Its name tables hold the 243 cache's
   names and the official content's server-only names. `curse_table`, the
   20 `curse_*` and the `rs2012_royal_*` dbrows, `zbuffer_model`, the
@@ -470,10 +469,6 @@ its own folder:
   layout and fails if a committed file differs; `tools/test_pack_revconfig_init.py`
   (`test_no_root`) holds the generator to reading nothing at the top of
   `pack/`.
-
-What is left for phase 3: `sscompile --lane` and `ssc_lane.h`, the
-server's lanes group and its lane loaders, the lane manifests and the
-Makefile's lane targets, none of which any world uses any more.
 
 ## A labelled revision matches its cache exactly
 
@@ -1338,7 +1333,7 @@ sscompile, torirsserver) takes the pack files, member indexes, records and
 `meta.ini` from `pack/osrs1/` and `configs/osrs1/` instead of the tree's
 `pack/` and `configs/`. There is no build layout and no link farm: the
 builds read the content tree as it is. The server cache records the
-revision (its `lanes` group's `names osrs1` line), and the server reads
+revision (its `names` group's `rev osrs1` line), and the server reads
 its names from the same folders when it boots from that cache. The inputs
 manifest fingerprints only `pack/osrs1/` and the revconfig's configs roots
 (a `walk` line), so an edit to the 243 tree does not make the OS1 pair
@@ -1367,8 +1362,7 @@ clientscripts). The unpack prints the counts per type.
   from the content root. A `.rs2` line is a script, a `.constant` line
   constants they read. `sscompile --sources <file> --content-root <tree>
   --pack pack/osrs1 --pack configs/osrs1` compiles exactly that set
-  against the revision's names (no walk of `server/scripts`, no lanes, no
-  seams). A revision's folder (`server/scripts/osrs1/<feature>/`) holds
+  against the revision's names (no walk of `server/scripts`). A revision's folder (`server/scripts/osrs1/<feature>/`) holds
   only its own scripts; a line may name another revision's file as it is
   (OS1 names 243's `chat.constant`, `tutorial.constant` and
   `lootdrop.constant`, whose `^lootdrop_duration` the engine reads).
@@ -1607,44 +1601,36 @@ The server-only data that is not a record lives in a server-only index
 | `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
 | `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
 | `category`, `stat` | server-only name tables: one file per name, file id = its id |
-| `lanes` | the lanes this cache was composed with (below) |
+| `names` | whose names this cache was built with (below) |
 | `inputs` | every file the build read, so a boot can tell a stale cache (below) |
 
-**`lanes`**, one text file:
+**`names`**, one text file (group 3; it was `lanes` until 2026-12-12):
 
 ```
-torirs-server-cache-lanes 1
-records <lane> <lane>... | -
-scripts <lane> <lane>... | -
+torirs-server-cache-names 1
+rev <rev>            ; only for `[sources] names = revision` (osrs1)
 ```
 
-`records` is `[sources] lanes`, in order. `scripts` is there exactly when
-the cache packs scripts, and is the lane list sscompile compiled with. The
-spawns' lanes are the ones the `mapspawns` index already stores. The build
-refuses a layout whose records, spawns and scripts were not composed from
-the same lanes, and the boot checks it again: records and scripts must name
-the same lanes in any order (sscompile orders lanes its own way), spawns
-must match records in order, because that is the merge order. It is its own
-group, not lines in `stamp`, because the stamp is the library's format and
-must match the client's `pack.stamp` byte for byte. At most 8 lanes.
-
-A lane's records reach the layout as tables: the generator's `--lane`
-(repeatable; default-on lanes follow the named ones) turns a lane's member
-index into a pinned client table holding only what the lane adds, and
-cachepack routes those names to the client output.
+With no `rev` line the world's names are the tree's (`pack/<rev>/` and the
+world's own `configs/<world>/<ns>.names`); with one they are that revision's
+folders. A reload refuses a cache whose `rev` differs from the running one's:
+another revision's names are a restart. It is its own group, not lines in
+`stamp`, because the stamp is the library's format and must match the
+client's `pack.stamp` byte for byte.
 
 **`inputs`**, file 0, text:
 
 ```
-torirs-server-cache-inputs 1
-lanes <lane>... | -
-spawns <dir> | -
+torirs-server-cache-inputs 3
+spawns <dir>... | -
 blobs <dir> | -
-input <size> <mtime_ns> <hash16> <path>     ; sorted by path, one per file
+root <..[/..]>                    ; optional: the tree the content root sits in
+walk <dir>...                     ; optional: walked in place of the tree's inputs
+input <size> <hash> <path>        ; sorted by path, one per file
 ```
 
 It lists every file the build read: the record sources, registers, ledgers
-and name tables of the content tree and of the composed lanes, every
+and name tables of the content tree and of the world's own folders, every
 `.spawn` file, every script blob with `scripts.info` and `scripts.pack`,
 and the pack revconfig with everything it reached. A path is relative to
 the content root, or absolute outside it. File 1, when the cache packs
@@ -2389,8 +2375,8 @@ pair is the unit. At the tick boundary:
    for it and reads the new pair. A wait that runs out is FAILED, nothing
    read.
 2. **Checks**, as a boot makes them: the stamp against the client cache the
-   world serves; the lanes, which must also be the running world's (another
-   composition is FAILED: restart); freshness (a line naming how many inputs
+   world serves; the names (`names`), whose revision must also be the
+   running world's (another revision's names are FAILED: restart); freshness (a line naming how many inputs
    changed; FAILED under `TORIRSSERVER_STALE=refuse` or without a manifest).
 3. **Diff** against the running cache: the handle the world booted from (or
    last reloaded), kept open with its reference tables. Per config kind
@@ -2405,8 +2391,7 @@ pair is the unit. At the tick boundary:
 4. **Prepare** every change before applying any: each changed loc, npc or
    obj kind passes the check today's reload makes; the scripts load into a
    shadow table and pass today's checks (opcodes, the reserved queue,
-   renumbering) and per-script diff; the `mapspawns` index decodes against
-   the running lanes. Any failure is FAILED with the world untouched.
+   renumbering) and per-script diff; the `mapspawns` index decodes. Any failure is FAILED with the world untouched.
 5. **Apply**: the JS5 store (when the client master changed; it is the one
    step that can still fail, so it goes first), the changed config kinds
    through today's per-kind loaders (npc defs re-pointed, a REBUILD owed for

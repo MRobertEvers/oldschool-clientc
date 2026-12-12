@@ -139,7 +139,7 @@ the task rather than a blocker on it:
 - **The slayer task varps** (394, 395, 2096) — `skill_slayer/` exists; whether it
   writes those specific varps is unchecked.
 
-If either is genuinely absent, write it in the content lane rather than in C —
+If either is genuinely absent, write it in content (RuneScript) rather than in C —
 the helper reads varps precisely so that the task state stays content's.
 
 ## How to know it worked

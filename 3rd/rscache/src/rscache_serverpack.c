@@ -675,9 +675,7 @@ static void
 fingerprint_collect(
     struct FingerprintFiles* files,
     struct RSCache_EntryKinds* kinds,
-    const char* srcdir,
-    const char* const* lanes,
-    int lane_count)
+    const char* srcdir)
 {
     memset(files, 0, sizeof(*files));
     fingerprint_walk(files, kinds, srcdir, "configs", 0, NULL);
@@ -685,40 +683,12 @@ fingerprint_collect(
     fingerprint_walk_pack_folders(files, kinds, srcdir);
     fingerprint_walk(files, kinds, srcdir, "interfaces", 0, "compack");
     fingerprint_walk(files, kinds, srcdir, "server/scripts", 1, NULL);
-    for( int l = 0; l < lane_count; l++ )
-    {
-        char rel[512];
-
-        snprintf(rel, sizeof(rel), "ported/%s/configs", lanes[l]);
-        fingerprint_walk(files, kinds, srcdir, rel, 0, NULL);
-    }
-    {
-        char dir[2048];
-        DIR* handle;
-        struct dirent* entry;
-
-        snprintf(dir, sizeof(dir), "%s/ported", srcdir);
-        handle = opendir(dir);
-        while( handle && (entry = readdir(handle)) != NULL )
-        {
-            char rel[512];
-
-            if( entry->d_name[0] == '.' )
-                continue;
-            snprintf(rel, sizeof(rel), "ported/%s/pack", entry->d_name);
-            fingerprint_walk(files, kinds, srcdir, rel, 0, NULL);
-        }
-        if( handle )
-            closedir(handle);
-    }
     qsort(files->paths, (size_t)files->count, sizeof(*files->paths), fingerprint_order);
 }
 
 int
 RSCache_ServerPackInputsKinds(
     const char* srcdir,
-    const char* const* lanes,
-    int lane_count,
     struct RSCache_EntryKinds* kinds,
     char*** out_paths)
 {
@@ -727,9 +697,7 @@ RSCache_ServerPackInputsKinds(
     assert(srcdir);
     assert(kinds);
     assert(out_paths);
-    assert(lane_count >= 0);
-    assert(lane_count == 0 || lanes);
-    fingerprint_collect(&files, kinds, srcdir, lanes, lane_count);
+    fingerprint_collect(&files, kinds, srcdir);
     *out_paths = files.paths;
     return files.count;
 }
@@ -737,22 +705,17 @@ RSCache_ServerPackInputsKinds(
 int
 RSCache_ServerPackInputs(
     const char* srcdir,
-    const char* const* lanes,
-    int lane_count,
     char*** out_paths)
 {
     struct RSCache_EntryKinds* kinds = RSCache_EntryKindsNew();
-    int const count = RSCache_ServerPackInputsKinds(srcdir, lanes, lane_count, kinds, out_paths);
+    int const count = RSCache_ServerPackInputsKinds(srcdir, kinds, out_paths);
 
     RSCache_EntryKindsFree(kinds);
     return count;
 }
 
 uint64_t
-RSCache_ServerPackFingerprint(
-    const char* srcdir,
-    const char* const* lanes,
-    int lane_count)
+RSCache_ServerPackFingerprint(const char* srcdir)
 {
     enum
     {
@@ -764,19 +727,15 @@ RSCache_ServerPackFingerprint(
     int version = RSCACHE_SERVERPACK_VERSION;
 
     assert(srcdir);
-    assert(lane_count >= 0);
-    assert(lane_count == 0 || lanes);
     assert(chunk);
     {
         struct RSCache_EntryKinds* kinds = RSCache_EntryKindsNew();
 
-        fingerprint_collect(&files, kinds, srcdir, lanes, lane_count);
+        fingerprint_collect(&files, kinds, srcdir);
         RSCache_EntryKindsFree(kinds);
     }
 
     hash = fnv1a(hash, &version, sizeof(version));
-    for( int l = 0; l < lane_count; l++ )
-        hash = fnv1a(hash, lanes[l], strlen(lanes[l]) + 1);
     for( int i = 0; i < files.count; i++ )
     {
         char path[2048];
@@ -825,8 +784,6 @@ RSCache_ServerPackStampWrite(
         return 0;
     fprintf(file, "serverpack %d\nfingerprint %016" PRIx64 "\nwriter %016" PRIx64 "\n",
             RSCACHE_SERVERPACK_VERSION, stamp->fingerprint, stamp->writer);
-    for( int l = 0; l < stamp->lane_count; l++ )
-        fprintf(file, "lane %s\n", stamp->lanes[l]);
     fclose(file);
     return 1;
 }
@@ -851,9 +808,6 @@ RSCache_ServerPackStampRead(
         return 0;
     while( fgets(line, sizeof(line), file) )
     {
-        char word[64];
-        char lane[64];
-
         if( sscanf(line, "serverpack %d", &version) == 1 )
             continue;
         if( sscanf(line, "fingerprint %" SCNx64, &stamp->fingerprint) == 1 )
@@ -863,9 +817,6 @@ RSCache_ServerPackStampRead(
         }
         if( sscanf(line, "writer %" SCNx64, &stamp->writer) == 1 )
             continue;
-        if( sscanf(line, "%63s %63s", word, lane) == 2 && strcmp(word, "lane") == 0 &&
-            stamp->lane_count < RSCACHE_SERVERPACK_STAMP_LANES )
-            snprintf(stamp->lanes[stamp->lane_count++], sizeof(stamp->lanes[0]), "%s", lane);
     }
     fclose(file);
     return version == RSCACHE_SERVERPACK_VERSION && have_fingerprint;

@@ -437,7 +437,7 @@ cast. `npc_delay` stays only for LostCity's own scripted pauses (cabbage 1 tick,
 
 (c) Proving content against HEAD without mutating the shared tree: `git -C OSRS-Content worktree
 add --detach <scratch>/wt HEAD`, copy server/pack into it, build its pack with `make -C src
-torirsserver-scripts-lanes TORIRSSERVER_SCRIPT_LANES= TORIRSSERVER_CONTENT_DIR=<wt>/osrs-content
+torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<wt>/osrs-content
 TORIRSSERVER_SCRIPT_OUT=<wt>/osrs-content/server/scripts/build`, then
 `TORIRSSERVER_CONTENT=<wt>/osrs-content run.py --script ...`.
 

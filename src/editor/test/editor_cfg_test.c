@@ -7,9 +7,9 @@
  * `server/scripts/.../configs/<file>.{loc,npc,obj,varp,varbit,enum,struct,param,inv}`
  * indexes into contiguous blocks, and every block (and the preamble) parses
  * into lines and emits back from the parsed parts byte for byte. The files
- * of those types elsewhere under server/scripts and every file under a
- * lane's `ported/<lane>/configs/` are held to the same rule and counted
- * apart, so the brief's number stays the brief's.
+ * of those types elsewhere under server/scripts and every typed record
+ * file of a world's own `configs/<world>/` are held to the same rule and
+ * counted apart, so the brief's number stays the brief's.
  *
  * On the real records, an edit and its inverse leave the block as it was and
  * a block put back into its file changes no byte outside the block. Then the
@@ -430,27 +430,6 @@ walk_scripts(
 }
 
 static void
-walk_all(
-    const char* dir,
-    struct Totals* totals)
-{
-    int count;
-    char** names = list_dir(dir, &count);
-
-    for( int i = 0; i < count; i++ )
-    {
-        char path[4096];
-
-        snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
-        if( is_dir(path) )
-            walk_all(path, totals);
-        else
-            round_trip_file(totals, path);
-    }
-    free_list(names, count);
-}
-
-static void
 report(
     const char* what,
     const struct Totals* totals)
@@ -474,7 +453,7 @@ test_tree(const char* content_dir)
     struct Totals cache = { 0 };
     struct Totals server = { 0 };
     struct Totals elsewhere = { 0 };
-    struct Totals lanes = { 0 };
+    struct Totals worlds = { 0 };
     char path[4096];
     int count;
     char** names;
@@ -496,15 +475,33 @@ test_tree(const char* content_dir)
     snprintf(path, sizeof(path), "%s/server/scripts", content_dir);
     walk_scripts(path, 0, &server, &elsewhere);
 
-    snprintf(path, sizeof(path), "%s/ported", content_dir);
+    /* A world's own records: configs/<world>/<name>.<type>, a folder a
+     * `.revision` file marks. */
+    snprintf(path, sizeof(path), "%s/configs", content_dir);
     names = list_dir(path, &count);
     for( int i = 0; i < count; i++ )
     {
-        char lane[4096];
+        char world[4096];
+        char marker[4200];
+        struct stat st;
+        int world_count;
+        char** world_names;
 
-        snprintf(lane, sizeof(lane), "%s/%s/configs", path, names[i]);
-        if( is_dir(lane) )
-            walk_all(lane, &lanes);
+        snprintf(world, sizeof(world), "%s/%s", path, names[i]);
+        snprintf(marker, sizeof(marker), "%s/.revision", world);
+        if( !is_dir(world) || stat(marker, &st) != 0 )
+            continue;
+        world_names = list_dir(world, &world_count);
+        for( int j = 0; j < world_count; j++ )
+        {
+            char file[4400];
+
+            if( !has_extension(world_names[j]) )
+                continue;
+            snprintf(file, sizeof(file), "%s/%s", world, world_names[j]);
+            round_trip_file(&worlds, file);
+        }
+        free_list(world_names, world_count);
     }
     free_list(names, count);
 
@@ -512,7 +509,7 @@ test_tree(const char* content_dir)
     report("configs/all.*", &cache);
     report("server/scripts/**/configs/*.<type>", &server);
     report("server/scripts typed, not configs/", &elsewhere);
-    report("ported/*/configs/*", &lanes);
+    report("configs/<world>/*.<type>", &worlds);
     printf(
         "  brief set: %d files (%d configs/all.* + %d server overlays), %d not byte-exact\n",
         cache.files + server.files,
@@ -525,9 +522,9 @@ test_tree(const char* content_dir)
     check(cache.failed_files == 0, "configs/all.* round-trip byte-exact");
     check(server.failed_files == 0, "server overlays round-trip byte-exact");
     check(elsewhere.failed_files == 0, "typed files outside configs/ round-trip byte-exact");
-    check(lanes.failed_files == 0, "lane configs round-trip byte-exact");
+    check(worlds.failed_files == 0, "a world's own records round-trip byte-exact");
     check(
-        cache.failed_edits + server.failed_edits + elsewhere.failed_edits + lanes.failed_edits == 0,
+        cache.failed_edits + server.failed_edits + elsewhere.failed_edits + worlds.failed_edits == 0,
         "an edit and its undo leave every probed record byte-exact");
     check(cache.edits > 1000, "the edit probe ran on real records");
 }

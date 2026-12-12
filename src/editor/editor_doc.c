@@ -436,7 +436,6 @@ int
 Editor_DocStorageValid(const char* storage)
 {
     size_t length;
-    const char* lane;
 
     assert(storage);
 
@@ -444,30 +443,14 @@ Editor_DocStorageValid(const char* storage)
         return 1;
     length = strlen(storage);
     /* A world's own squares: "maps/<world>" (maps/torirs). */
-    if( strncmp(storage, "maps/", 5) == 0 )
-    {
-        if( length <= 5 || length >= EDITOR_DOC_STORAGE_MAX )
-            return 0;
-        for( const char* at = storage + 5; *at; at++ )
-        {
-            if( !isalnum((unsigned char)*at) && *at != '_' && *at != '-' )
-                return 0;
-        }
-        return 1;
-    }
-    if( length >= EDITOR_DOC_STORAGE_MAX || strncmp(storage, "ported/", 7) != 0 || length < 13 )
+    if( strncmp(storage, "maps/", 5) != 0 || length <= 5 || length >= EDITOR_DOC_STORAGE_MAX )
         return 0;
-    if( strcmp(storage + length - 5, "/maps") != 0 )
-        return 0;
-
-    /* The lane: one name between "ported/" and "/maps". */
-    lane = storage + 7;
-    for( const char* at = lane; at < storage + length - 5; at++ )
+    for( const char* at = storage + 5; *at; at++ )
     {
         if( !isalnum((unsigned char)*at) && *at != '_' && *at != '-' )
             return 0;
     }
-    return storage + length - 5 > lane;
+    return 1;
 }
 
 int

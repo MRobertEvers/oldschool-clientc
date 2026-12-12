@@ -23,7 +23,7 @@ worktree=${3:-${here:h:h}}; worktree=${worktree:A}
 repo=${TORIRS_GATE_REPO:-${here:h:h}}; repo=${repo:A}
 
 mkdir -p $out/manifests
-for m in manifest_osrs239_curses manifest_rs254lc; do
+for m in manifest_osrs239 manifest_rs254lc; do
   python3 - "$repo/manifests/$m.ini" "$out/manifests/$m.ini" "$repo" "$worktree" <<'PY'
 import re, sys
 src, dst, repo, worktree = sys.argv[1:5]
@@ -48,10 +48,10 @@ M=$out/manifests
 # before anyone noticed the captures contained no trace of them.
 export TORIRS_GATE_SCRIPT_DIR=${TORIRS_GATE_SCRIPT_DIR:-$worktree/script}
 
-$here/lane.sh $out native548  $bin 0 0 $M/manifest_osrs239_curses.ini
-$here/lane.sh $out native161  $bin 1 0 $M/manifest_osrs239_curses.ini
-$here/lane.sh $out native164  $bin 2 0 $M/manifest_osrs239_curses.ini
-$here/lane.sh $out mobile601  $bin 0 1 $M/manifest_osrs239_curses.ini
+$here/lane.sh $out native548  $bin 0 0 $M/manifest_osrs239.ini
+$here/lane.sh $out native161  $bin 1 0 $M/manifest_osrs239.ini
+$here/lane.sh $out native164  $bin 2 0 $M/manifest_osrs239.ini
+$here/lane.sh $out mobile601  $bin 0 1 $M/manifest_osrs239.ini
 $here/lane.sh $out dat1_254   $bin 0 0 $M/manifest_rs254lc.ini --offline
 $here/lane.sh $out dat1_mobile $bin 0 1 $M/manifest_rs254lc.ini --offline
 
@@ -72,11 +72,11 @@ $here/lane.sh $out dat1_mobile $bin 0 1 $M/manifest_rs254lc.ini --offline
 # with a frame that owns the whole right column.
 TORIRS_GATE_FRAMES=900 \
 TORIRS_GATE_SIM_CMD='500,layout 2' \
-$here/lane.sh $out remount164 $bin 0 0 $M/manifest_osrs239_curses.ini
+$here/lane.sh $out remount164 $bin 0 0 $M/manifest_osrs239.ini
 
 TORIRS_GATE_FRAMES=900 \
 TORIRS_GATE_SIM_CMD='500,layout 0' \
-$here/lane.sh $out remount548 $bin 2 0 $M/manifest_osrs239_curses.ini
+$here/lane.sh $out remount548 $bin 2 0 $M/manifest_osrs239.ini
 
 for t in native548 native161 native164 mobile601 dat1_254 dat1_mobile remount164 remount548; do
   printf "%-12s exit=%s bounds=%s roles=%s owned=%s\n" $t \

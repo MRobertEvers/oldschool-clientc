@@ -398,7 +398,7 @@ Editor_CfgOverlayKey(
  *
  *   rank 0   configs/all.<type>                    the cache half, every key
  *   rank 1   a server/scripts file whose basename holds `.generated.`
- *            (and an included lane's ported/<lane>/configs): generated
+ *            (and a world's own record, configs/<world>/): generated
  *   rank 2   every other `.<type>` file under server/scripts: authored
  *
  * A higher rank wins; within a rank the later file in sorted path order
@@ -638,7 +638,7 @@ void
 Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
 /** The rank of a layer: NULL / "" (configs/all.<type>) 0, a `.generated.`
- *  basename, a ported lane or a world's own record ("world:<world>/...") 1,
+ *  basename or a world's own record ("world:<world>/...") 1,
  *  else 2. */
 int
 Editor_CfgLayerRank(const char* overlay);

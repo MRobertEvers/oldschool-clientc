@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Complete config records that must state every key and do not.
 
-Every rank-0 record and every NEW record (one no rank-0 block and no imported
-lane defines) states every key of its type, client and server, `key=default`
+Every rank-0 record and every NEW record (one no rank-0 block defines) states every key of its type, client and server, `key=default`
 when it does not set the field (3rd/rscache/tools/cachepack/cp_text.h). This
 asks cachepack which keys are missing -- `cachepack missing` merges the tree
 exactly as `pack` does -- and appends `<key>=default` to the record's block in
@@ -22,10 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CACHEPACK = os.path.join(HERE, "..", "3rd", "rscache", "tools", "cachepack", "cachepack")
 
 
-def missing(cachepack, src, rev, lanes=()):
+def missing(cachepack, src, rev):
     argv = [cachepack, "missing", "--src", src, "--rev", rev]
-    for lane in lanes:
-        argv += ["--lane", lane]
     out = subprocess.run(argv,
                          check=True, capture_output=True, text=True, encoding="latin-1").stdout
     by_file = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -33,14 +30,15 @@ def missing(cachepack, src, rev, lanes=()):
         kind, record, path, key, marker = line.split("\t")
         if path == "-":
             # A block with no lines carries no origin; find it by its header.
-            path = find_block(src, lanes, kind, record)
+            path = find_block(src, kind, record)
         by_file[path][record].append((key, marker))
     return by_file
 
 
-def find_block(src, lanes, kind, record):
-    """The file holding `[record]` among the walked `.<kind>` files."""
-    roots = ["configs", "server/scripts"] + ["ported/%s/configs" % lane for lane in lanes]
+def find_block(src, kind, record):
+    """The file holding `[record]` among the walked `.<kind>` files (a world's
+    own records sit in configs/<world>/, under the configs walk)."""
+    roots = ["configs", "server/scripts"]
     header = "[%s]" % record
     for root in roots:
         for dirpath, _dirs, files in os.walk(os.path.join(src, root)):
@@ -93,12 +91,9 @@ def main():
     parser.add_argument("--rev", default="osrs239")
     parser.add_argument("--cachepack", default=DEFAULT_CACHEPACK)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--lane", action="append", default=[],
-                        help="also complete an imported lane's own records "
-                             "(ported/<lane>/configs), as a pack including it reads them")
     args = parser.parse_args()
 
-    by_file = missing(args.cachepack, args.src, args.rev, args.lane)
+    by_file = missing(args.cachepack, args.src, args.rev)
     total = sum(len(k) for r in by_file.values() for k in r.values())
     records = sum(len(r) for r in by_file.values())
     if args.check:

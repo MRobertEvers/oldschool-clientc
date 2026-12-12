@@ -11,13 +11,11 @@
 # records (gone: a new record's name goes in pack/<rev>/<ns>.names and the build
 # numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
 # that editing a .constant and forgetting to re-stage silently compiled the old
-# value. sscompile reads the tree's own constants directly now (the one
-# generated value, a lane's feature flag, comes from the lane descriptor), so
-# that trap is gone with the step.
+# value. sscompile reads the tree's own constants directly now, so that trap
+# is gone with the step.
 #
-# The lane list is gone from the command line for the same reason: which content
-# lanes go into a pack comes from `ported/<lane>/lane.ini` (--content-root), not
-# from seven --pack flags that every copy of this pipeline had to repeat.
+# The lane list is gone from the command line too: there are no lanes; a world
+# is a pack revconfig (pack/<world>/) and composes only what it lists.
 #
 # Usage: tools/cox_verify.sh
 
@@ -66,14 +64,13 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     rm -rf "$ISO/server/scripts/minigames/minigame_cox"
     cp -R "$C/server/scripts/minigames/minigame_cox" \
           "$ISO/server/scripts/minigames/minigame_cox"
-    for d in ported configs maps npc_combat npc_stats dbindex fields; do
+    for d in configs maps npc_combat npc_stats dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
     mkdir -p "$ISO/server/scripts/build"
     # --pack is stated here and only here: the isolated tree has its own
     # `pack/<rev>/` (its allocations) but borrows the shared tree's `configs/`, which
-    # is not the two-directory default. Lanes still come from the isolated
-    # tree's own --content-root, through the `ported` symlink staged above.
+    # is not the two-directory default.
     src/build_opt/sscompile --src "$ISO/server/scripts" \
         --out "$ISO/server/scripts/build" \
         --content-root "$ISO" \

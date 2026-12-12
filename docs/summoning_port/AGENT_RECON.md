@@ -1,5 +1,7 @@
 
 
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
+
 > **Binding corrections for every report below:** an OSRS239 NPC_INFO v5 add carries a 16-bit
 > per-client NPC index (`0xffff` terminator), then a 14-bit initial NPC definition. Definition ids
 > 16384..65535 set the add's extended/update flag and use update-mask `0x1` to replace the
@@ -1523,7 +1525,7 @@ snprintf(manifest.area, sizeof(manifest.area), "%s", "areas/area_ported");
 ### RECOMMENDATION (GUESS)
 
 Nothing forbids a new top-level `server/scripts/` dir. The plan should combine:
-1. `server/scripts/ported_scape2009_summoning/{configs,scripts}` (or `skill_summoning_ported/`) — new top-level dir, provenance in the name;
+1. a ported-content directory under `server/scripts/` (now `server/scripts/torirs_extras/summoning/`) — new top-level dir, provenance in the name;
 2. `[namespace:<ns>] names = imported` blocks in `content.ini` for any name table crawled out of the 530 cache;
 3. the existing per-file `// Policy: 2009scape <Class>.java` header on every `.rs2`;
 4. a new `port/summoning_530.map` ledger under `test-port`.
@@ -1866,11 +1868,11 @@ Model archive id 100000 > 65535: **safe**. Verified `header_size_for_archive` (`
 
 **Assets: works today, zero tool changes.** The pack name *is* the path under the table dir (`cp_assets.c:1355-1400` `import_one` walks the pack, `snprintf(root, "%s/%s", ctx->srcdir, asset->dir)`). Already in use (`models/npc/…`, `models/idk/`, `models/loc/`). So:
 ```
-pack/7_models.pack        100000=ported/scape2009/summoning/spirit_wolf
-models/ported/scape2009/summoning/spirit_wolf.model
+pack/7_models.pack        100000=torirs_extras/spirit_wolf
+models/torirs_extras/spirit_wolf.model
 ```
 
-**Configs: works today via rank-1 overlays.** `cp_pack.c:1669` (and `:1788, :2169, :2605`) — `static const char* const ROOTS[] = { "configs", "server/scripts" };` ranks `{0,1}`. Any `.npc`/`.obj`/`.seq`/`.param` file anywhere under `server/scripts/**` is a rank-1 overlay. So `server/scripts/ported_summoning/configs/*.npc` works with no change. `CP_WALK_MAX_ROOTS = 4` (`cp_walk.h:35`) leaves room for a real third root (e.g. `ported/`) at the cost of editing 4 identical `ROOTS[]` literals.
+**Configs: works today via rank-1 overlays.** `cp_pack.c:1669` (and `:1788, :2169, :2605`) — `static const char* const ROOTS[] = { "configs", "server/scripts" };` ranks `{0,1}`. Any `.npc`/`.obj`/`.seq`/`.param` file anywhere under `server/scripts/**` is a rank-1 overlay. So a configs folder under `server/scripts/` works with no change. `CP_WALK_MAX_ROOTS = 4` (`cp_walk.h:35`) leaves room for a real third root (e.g. a per-world folder) at the cost of editing 4 identical `ROOTS[]` literals.
 
 **Note**: `configs/all.<type>` (rank 0) is the machine export of the cache and gets rewritten by `unpack`. Ported records **must not** live there.
 
@@ -2577,7 +2579,7 @@ Two adjacent mechanisms worth knowing:
 
 ### 6a. Do NOT put "summoning" in `features.h` (unless you find real engine divergence)
 
-The table is documented as *client behaviour that changed between game generations* (`features.h:5-26`), resolved from **cache lineage** (`features.c:191`). Summoning is not an era divergence — it is a content lane, and it is one the cache lineage cannot imply. Adding `int summoning_enabled` would be the first field with no era semantics and would make `ToriRS_Features_ForCache` a liar.
+The table is documented as *client behaviour that changed between game generations* (`features.h:5-26`), resolved from **cache lineage** (`features.c:191`). Summoning is not an era divergence — it is a content world, and it is one the cache lineage cannot imply. Adding `int summoning_enabled` would be the first field with no era semantics and would make `ToriRS_Features_ForCache` a liar.
 
 More importantly, the engine probably doesn't need it: a familiar is an NPC, a pouch is an obj, a scroll is an obj, the tab is CS2, the orb is a widget. The one place C is definitely wrong today:
 
@@ -2591,7 +2593,7 @@ This is the strongest gate and it already defaults to OFF. Evidence: `cp_fields.
 
 - Put ported records under a distinct rank-1 root, e.g. `OSRS-Content/osrs-content/server/scripts/ported_2009scape/summoning/**` (the walkers are recursive — `torirs_server_content.c:2868`, `ssc_compile.c:2867` — so no loader change is needed).
 - Client-visible records (pouch objs, familiar npcs, obelisk locs, the tab interface) must be opted in **per entity** via `pack/obj.client`, `pack/npc.client`, `pack/loc.client`. `npc.client` and `loc.client` already exist; **`pack/obj.client` does NOT and must be created** (`cp_membership.h` "creates only files that do not exist"; `cachepack membership` seeds it). Prefer this over flipping `fields/obj.ini` `records = client`, which is one boolean for the whole 30k-obj namespace.
-- The bake target is a **different cache directory**: `make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs239.summoning` (`src/makefile:1677-1690`) and a `manifests/manifest_osrs239_summoning.ini` whose only real diff is `[cache:boot] dir=`. **Booting `manifests/manifest_osrs239.ini` (pristine `cache.osrs239`) is the flag-off client, for free.**
+- The bake target is a **different cache directory**: `make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs239.summoning` (`src/makefile:1677-1690`) and a `<a torirs_extras manifest>` whose only real diff is `[cache:boot] dir=`. **Booting `manifests/manifest_osrs239.ini` (pristine `cache.osrs239`) is the flag-off client, for free.**
 
 ### 6c. Gate 2 — the server runtime gate
 

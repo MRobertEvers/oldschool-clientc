@@ -643,24 +643,6 @@ SSC_SymbolsLoadPack(
 }
 
 int
-SSC_SymbolsDefineConstant(
-    struct SSC_Symbols* symbols,
-    const char* name,
-    const char* text,
-    const char* origin)
-{
-    assert(symbols);
-    assert(name);
-    assert(text);
-    assert(origin);
-
-    if( !SSC_SymbolsAdd(symbols, name, 0, SSC_SYM_CONSTANT, text) )
-        return 0;
-    symbols->entries[symbols->count - 1].origin = ToriMem_Strdup(ToriMem_Compiler(), origin);
-    return 1;
-}
-
-int
 SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path)
@@ -972,26 +954,6 @@ SSC_IsPackRevConfigDir(const char* dir)
     return found;
 }
 
-int
-SSC_SymbolsLoadPackFile(
-    struct SSC_Symbols* symbols,
-    const char* path)
-{
-    const char* base;
-    const char* slash;
-
-    assert(symbols);
-    assert(path);
-
-    base = path;
-    for( slash = path; *slash; slash++ )
-    {
-        if( *slash == '/' || *slash == '\\' )
-            base = slash + 1;
-    }
-    return SSC_SymbolsLoadPack(symbols, path, kind_for_pack(base));
-}
-
 /*
  * Is `dir` the tree's own revision folder, `<root>/pack/<rev>` with `<rev>` the
  * root's meta.ini rev_name (RSCache_TreeRev)? Writes `<root>` into `root`.
@@ -1017,7 +979,7 @@ ssc_tree_pack_dir(
 
 /*
  * One `<ns>.names` table: `dir` is the tree's revision folder `<root>/pack/<rev>`
- * or `<root>/ported/<lane>/pack`. Its rows, with the ids every reader gives them
+ * or a world's own folder `<root>/configs/<world>`. Its rows, with the ids every reader gives them
  * (rscache_nameids.h), added as `kind`. The loader reads the namespace's other
  * tables too (their pins and the high-water mark decide this table's ids), so
  * each is reported as an input.
@@ -1030,17 +992,12 @@ load_names_table(
     enum SSC_SymbolKind kind)
 {
     char root[1024];
-    char lane[256];
     char ns[128];
     struct RSCache_NameIds ids;
     char err[1600];
-    size_t length = strlen(dir);
-    int lane_index = -1;
     int loaded = 0;
-    const char* ported;
 
     snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".names")), file);
-    lane[0] = '\0';
     /* A world's own table (configs/torirs/<ns>.names, in a folder `.revision`
      * marks): pins only, read by the same line rule. */
     if( ssc_revision_dir(dir) )
@@ -1067,7 +1024,7 @@ load_names_table(
             symbols->observe_input(symbols->observe_context, path, 0);
         for( int r = 0; r < ids.count; r++ )
         {
-            if( ids.rows[r].lane != RSCACHE_NAMEIDS_WORLD )
+            if( !ids.rows[r].world )
                 continue;
             if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
                 loaded++;
@@ -1075,37 +1032,20 @@ load_names_table(
         RSCache_NameIdsFree(&ids);
         return loaded;
     }
-    /* `<root>/pack/<rev>` -> root; `<root>/ported/<lane>/pack` -> root and
-     * lane. A table anywhere else is in no place a reader numbers it. */
+    /* `<root>/pack/<rev>` -> root. A table anywhere else is in no place a
+     * reader numbers it. */
     if( !ssc_tree_pack_dir(dir, root, sizeof(root)) )
     {
-        ported = strstr(dir, "/ported/");
-        if( length < 5 || strcmp(dir + length - 5, "/pack") != 0 || !ported ||
-            strchr(ported + 8, '/') != dir + length - 5 )
-        {
-            fprintf(stderr,
-                    "sscompile: %s/%s: a name table is the tree's pack/<rev>/<ns>.names, a "
-                    "lane's (ported/<lane>/pack/), or a world's own (in a .revision folder)\n",
-                    dir, file);
-            return -1;
-        }
-        snprintf(root, sizeof(root), "%.*s", (int)(ported - dir), dir);
-        snprintf(lane, sizeof(lane), "%.*s", (int)(length - 5 - (size_t)(ported + 8 - dir)),
-                 ported + 8);
+        fprintf(stderr,
+                "sscompile: %s/%s: a name table is the tree's pack/<rev>/<ns>.names or a "
+                "world's own (in a .revision folder)\n",
+                dir, file);
+        return -1;
     }
     if( !RSCache_NameIdsLoad(root, ns, &ids, err, (int)sizeof(err)) )
     {
         fprintf(stderr, "sscompile: %s\n", err);
         return -1;
-    }
-    if( lane[0] )
-    {
-        lane_index = -2;
-        for( int l = 0; l < ids.lane_count; l++ )
-        {
-            if( strcmp(ids.lanes[l], lane) == 0 )
-                lane_index = l;
-        }
     }
     if( symbols->observe_input )
     {
@@ -1116,7 +1056,7 @@ load_names_table(
     }
     for( int r = 0; r < ids.count; r++ )
     {
-        if( ids.rows[r].lane != lane_index )
+        if( ids.rows[r].world )
             continue;
         if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
             loaded++;
@@ -1164,12 +1104,9 @@ SSC_SymbolsLoadPackDir(
              * Not a pack revconfig's directory (`pack/<name>/`, which
              * tools/pack_revconfig_init.py writes and `torirspack build`
              * reads; docs/PACK_REVCONFIG.md). Its tables restate the tree's
-             * own (`.alloc` ledgers split by side, every included lane's
-             * member index as `tables/<lane>.<type>.compack`), so reading
-             * them gave a compile with no `--lane` the lane records' names
-             * and made what a compile produces depend on whether, and for
-             * which lanes, a revconfig had been generated in the tree
-             * since. The directory is reported, not read: an ini removed
+             * own (split by side), so reading them made what a compile
+             * produces depend on whether a revconfig had been generated in
+             * the tree since. The directory is reported, not read: an ini removed
              * from it changes its mtime, which is what makes the next
              * incremental build read it again.
              */

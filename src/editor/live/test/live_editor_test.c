@@ -611,9 +611,9 @@ main(
         ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
         snprintf(path, sizeof(path),
             "make -C %s/src --no-print-directory maped-lane-packs TORIRSSERVER_CONTENT_DIR=%s "
-            "TORIRSSERVER_SCRIPT_OUT=%s/scripts TORIRSSERVER_PACKS_LANE_OUT=%s/scripts_lanes "
+            "TORIRSSERVER_SCRIPT_OUT=%s/scripts "
             "SERVPACK_OUT=%s/servpack OBJVERIFY_SKIP=1",
-            repo_root, content, live, live, live);
+            repo_root, content, live, live);
         check(strcmp(line, path) == 0, "command: the packs make line");
         if( strcmp(line, path) != 0 )
             fprintf(stderr, "  got  %s\n  want %s\n", line, path);

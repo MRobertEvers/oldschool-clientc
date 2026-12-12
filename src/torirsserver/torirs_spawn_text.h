@@ -4,7 +4,7 @@
 /*
  * The `.spawn` text: where the world's npcs and ground objs stand. The ONE
  * parser of the grammar, shared by the game server's loader
- * (torirs_server_content.c, ToriRSServer_ContentLoadSpawnsWithLanes) and the
+ * (torirs_server_content.c, ToriRSServer_ContentLoadSpawns) and the
  * server's packer (src/torirspack/torirspack_mapspawns.c, the `mapspawns`
  * index). It depends on nothing but libc: names are resolved, rows kept and
  * errors reported through callbacks the caller supplies.

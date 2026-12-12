@@ -225,8 +225,6 @@ RSCache_ServerPackIdsDecode(
  *   configs/  fields/  pack/  interfaces/ (its .compack files)
  *   server/scripts/  -- the config files only (a config type's extension,
  *                       .constant, .compack), so a script edit does not stale it
- *   ported/<lane>/configs/  for each included lane
- *   ported/<any>/pack/      every lane's ledger names records
  * hashed in sorted path order with the pack format version, so the answer does
  * not depend on directory order.
  */
@@ -238,14 +236,12 @@ RSCache_ServerPackIdsDecode(
 int
 RSCache_ServerPackInputs(
     const char* srcdir,
-    const char* const* lanes,
-    int lane_count,
     char*** out_paths);
 
 /*
  * Is a directory entry whose d_type does not say (a symlink, DT_UNKNOWN) a
  * directory? Answered by stat() once per path, then remembered. An editor
- * lane's content is a mirror of one symlink per file, so every entry is such
+ * save lane's content is a mirror of one symlink per file, so every entry is such
  * a one, each stat goes through its link, and a tool that walks the tree twice
  * (cachepack's content walk, then the server pack's input list) paid for the
  * ~56,000 entries under server/scripts twice. Only for a walk over a tree that
@@ -269,30 +265,18 @@ RSCache_EntryKindsIsDir(
 int
 RSCache_ServerPackInputsKinds(
     const char* srcdir,
-    const char* const* lanes,
-    int lane_count,
     struct RSCache_EntryKinds* kinds,
     char*** out_paths);
 
 uint64_t
-RSCache_ServerPackFingerprint(
-    const char* srcdir,
-    const char* const* lanes,
-    int lane_count);
+RSCache_ServerPackFingerprint(const char* srcdir);
 
-enum
-{
-    RSCACHE_SERVERPACK_STAMP_LANES = 8,
-};
-
-/** What a pack was written from: its tree's fingerprint, the included lanes, and
- *  the writer's own identity (cachepack's, so a new cachepack rewrites). */
+/** What a pack was written from: its tree's fingerprint and the writer's own
+ *  identity (cachepack's, so a new cachepack rewrites). */
 struct RSCache_ServerPackStamp
 {
     uint64_t fingerprint;
     uint64_t writer;
-    char lanes[RSCACHE_SERVERPACK_STAMP_LANES][64];
-    int lane_count;
 };
 
 /** Write `<dir>/stamp.txt`. Returns 1, or 0 when the file cannot be written. */

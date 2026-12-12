@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is a compiled server script pack still current against its sources?
 
-`torirsserver-scripts`/`torirsserver-scripts-summoning` have no output file matching
+`torirsserver-scripts`/`torirsserver-scripts-<world>` have no output file matching
 their own target name, so `make` reruns their recipe -- a ~15k-script
 sscompile pass -- on every single launch, `.PHONY` or not. That is safe but
 slow, so the launchers ask this predicate first and skip the make invocation
@@ -12,8 +12,8 @@ were last written.
     exit 1   skip  -- every input is older than the output
     exit 2   error -- usage, or a --tree whose server/scripts is missing
 
-Callers must treat anything that is not exactly 1 as "bake" -- see
-cache_overlay_stale.py for the same contract and the reasoning behind it.
+Callers must treat anything that is not exactly 1 as "bake": an error must
+never be read as "current".
 
 The stamp is the OLDEST mtime of script.dat/script.idx, not the newest: a
 compile that died between the two leaves one current and one stale, and the
@@ -34,12 +34,11 @@ DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 # server/scripts holds both the .rs2 sources sscompile reads (--src) and the
 # build*/ directories sscompile writes into. Walking the source tree for
 # freshness must prune the output dirs, or the plain build would always look
-# stale right after a lane build runs, and vice versa.
+# stale right after a world's build (build_<world>) runs, and vice versa.
 #
-# By PREFIX, not by a list of names. The list was ("build", "build_summoning"),
-# from when those were the only two packs anyone compiled; `build_curses` and
-# `build_summoning_curses` arrived later and were never added, so each of them
-# made every other pack look stale forever. Now that a pack's output directory
+# By PREFIX, not by a list of names: a list of known names once missed two
+# packs added later, and each of them made every other pack look stale forever.
+# Now that a pack's output directory
 # is a build parameter (TORIRSSERVER_SCRIPT_OUT) rather than one of a fixed few, a
 # list of known names cannot be kept correct at all.
 def is_output_dir(path) -> bool:
@@ -122,21 +121,22 @@ def newest_under(path: Path, prune=None) -> tuple[float, Path] | None:
 
 
 def inputs_for(tree: Path, extra: list[Path]) -> list[tuple[Path, object]]:
-    # The lane component-roots are walked whole rather than limited to their
-    # `pack`/`configs`/`interface_overlays` subdirectories: sscompile only
-    # reads a subset of each lane, but a broader freshness check only ever
+    # configs/ is walked whole (the worlds' own configs/<world>/ included):
+    # sscompile reads only a subset, but a broader freshness check only ever
     # costs an unnecessary rebuild, never a missed one.
     paths = [
         (tree / "server" / "scripts", is_output_dir),
         (tree / "configs", None),
-        # Every lane, rather than the two that existed when this was written:
-        # a lane is discovered from `ported/<lane>/lane.ini` now, so a list of
-        # lane names here would have to be kept in step with the tree by hand,
-        # and the failure mode of forgetting is a lane whose edits never
-        # trigger a recompile.
-        (tree / "ported", None),
     ]
     paths += [(p, None) for p in tree_pack_sources(tree)]
+    # A world's script list (`sscompile --sources pack/<world>/scripts.sources`):
+    # every world's, rather than the one --out was compiled for, by the same
+    # rule. Not the rest of pack/<world>/: the generator rewrites it after a
+    # compile.
+    pack = tree / "pack"
+    if pack.is_dir():
+        paths += [(w / "scripts.sources", None) for w in sorted(pack.iterdir())
+                  if (w / "scripts.sources").is_file()]
     paths += [(p, None) for p in extra]
     return paths
 
@@ -144,7 +144,7 @@ def inputs_for(tree: Path, extra: list[Path]) -> list[tuple[Path, object]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True,
-                        help="server/scripts/build or .../build_summoning")
+                        help="server/scripts/build or .../build_<world>")
     parser.add_argument("--tree", type=Path, default=DEFAULT_TREE)
     parser.add_argument("--input", type=Path, action="append", default=[],
                         dest="extra",

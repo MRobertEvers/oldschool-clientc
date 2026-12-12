@@ -68,7 +68,7 @@
  *       The map spawns gate: the layout's `.spawn` composition read again
  *       through the server's parser (torirspack_mapspawns.h) against the
  *       server cache's mapspawns index: every npc and obj row in roster
- *       order, the event names, the lanes, the per-file ranges and the
+ *       order, the event names, the per-file ranges and the
  *       suppression counts. Prints the totals; exit 0 when nothing differs.
  */
 #include "torirspack_clientids.h"
@@ -275,8 +275,8 @@ print_counts(const struct Session* s)
     printf("  wide: %s", s->carried.wide.all ? "all" : (s->carried.wide.count ? "" : "none"));
     for( int w = 0; w < s->carried.wide.count; w++ )
         printf("%s%s", w ? " " : "", s->carried.wide.types[w]);
-    printf("\n  sources: content %s, %d root(s), %d lane(s)%s%s\n", s->carried.sources.content,
-           s->carried.sources.root_count, s->carried.sources.lane_count,
+    printf("\n  sources: content %s, %d root(s)%s%s\n", s->carried.sources.content,
+           s->carried.sources.root_count,
            s->carried.sources.base[0] ? ", base " : "", s->carried.sources.base);
     printf("  renames: %s (%d)\n",
            s->carried.renames.path[0] ? s->carried.renames.path : "none",
@@ -383,18 +383,12 @@ layout_lists_group(
     int output,
     const char* name);
 
-/* [sources] lanes fits both records of it. */
-_Static_assert(TORIRSPACK_LANES_MAX == TORIRSPACK_LANE_LIST_MAX, "the lanes group's list");
-_Static_assert(TORIRSPACK_LANES_MAX <= TORIRS_PACK_INPUTS_LANES_MAX, "the input manifest's");
-_Static_assert(sizeof(((struct TorirsPack_Sources*)0)->lanes[0]) == TORIRSPACK_LANE_NAME_MAX,
-               "a lane name");
-
-/* What the server output's `lanes` and `inputs` groups hold; borrowed by the
+/* What the server output's `names` and `inputs` groups hold; borrowed by the
  * build (TorirsPack_ServerGroup) until it returns. */
 struct BuildRecord
 {
-    uint8_t* lanes;
-    uint32_t lanes_size;
+    uint8_t* names;
+    uint32_t names_size;
     char* manifest;
     size_t manifest_size;
     char* scripts_manifest;
@@ -415,7 +409,7 @@ struct BuildRecord
 static void
 build_record_free(struct BuildRecord* record)
 {
-    free(record->lanes);
+    free(record->names);
     free(record->manifest);
     free(record->scripts_manifest);
     free(record->stat_text);
@@ -424,144 +418,24 @@ build_record_free(struct BuildRecord* record)
 }
 
 /*
- * The lanes this build composes, checked against each other before anything
- * is written: `[sources] lanes`, the `ported/<lane>/configs` roots of
- * `[sources] configs` (each lane's records are gathered from its root, so the
- * two must name the same lanes), and, when the layout packs scripts, the
- * lanes sscompile compiled them with (its pack.manifest's `lanes` line; a set,
- * since sscompile lists them in its own order). A cache whose parts were
- * composed differently is refused here, and again by the server at boot.
+ * sscompile's pack.manifest beside the scripts the layout packs, as read
+ * (malloc'd, `*out_size` bytes). NULL, having said why, when it does not read.
  */
-static int
-build_lanes(
+static char*
+read_scripts_manifest(
     const struct Session* s,
-    struct TorirsPack_Lanes* out,
-    char** out_scripts_manifest,
-    size_t* out_scripts_manifest_size)
+    size_t* out_size)
 {
-    const struct TorirsPack_Sources* sources = &s->carried.sources;
-    char a[1200];
-    char b[1200];
-    int ok = 1;
+    char path[1200];
+    char* text;
 
-    memset(out, 0, sizeof(*out));
-    *out_scripts_manifest = NULL;
-    *out_scripts_manifest_size = 0;
-    assert(sources->lane_count <= TORIRSPACK_LANE_LIST_MAX);
-    for( int l = 0; l < sources->lane_count; l++ )
-        snprintf(out->records.names[l], sizeof(out->records.names[l]), "%s", sources->lanes[l]);
-    out->records.count = sources->lane_count;
-
-    for( int r = 0; r < sources->root_count; r++ )
-    {
-        const char* root = sources->roots[r];
-        size_t length = strlen(root);
-        char lane[TORIRSPACK_LANE_NAME_MAX];
-        int named = 0;
-
-        if( strncmp(root, "ported/", 7) != 0 || length < 7 + 8 ||
-            strcmp(root + length - 8, "/configs") != 0 || length - 15 >= sizeof(lane) )
-            continue;
-        memcpy(lane, root + 7, length - 15);
-        lane[length - 15] = '\0';
-        for( int l = 0; l < out->records.count; l++ )
-            named |= strcmp(out->records.names[l], lane) == 0;
-        if( !named )
-        {
-            fprintf(stderr, "torirspack: %s: [sources] configs names %s, and [sources] lanes "
-                            "does not name lane %s\n",
-                    s->config.path, root, lane);
-            ok = 0;
-        }
-    }
-    for( int l = 0; l < out->records.count; l++ )
-    {
-        char root[TORIRSPACK_LANE_NAME_MAX + 32];
-        int listed = 0;
-
-        snprintf(root, sizeof(root), "ported/%s/configs", out->records.names[l]);
-        for( int r = 0; r < sources->root_count; r++ )
-            listed |= strcmp(sources->roots[r], root) == 0;
-        if( !listed )
-        {
-            fprintf(stderr, "torirspack: %s: [sources] lanes names %s, and [sources] configs "
-                            "does not name %s, where its records are\n",
-                    s->config.path, out->records.names[l], root);
-            ok = 0;
-        }
-    }
-
-    if( sources->scripts[0] )
-    {
-        char path[1200];
-        size_t length = 0;
-        char* text;
-        char* line;
-
-        snprintf(path, sizeof(path), "%s/%s", sources->scripts, TORIRSPACK_SCRIPTS_MANIFEST);
-        text = read_all(path, &length);
-        out->has_scripts = 1;
-        line = NULL;
-        if( text )
-        {
-            /* The text with a terminator, for the line search; the group
-             * gets the bytes as read. */
-            char* copy = malloc(length + 1);
-
-            assert(copy);
-            memcpy(copy, text, length);
-            copy[length] = '\0';
-            for( char* at = copy; at && *at; )
-            {
-                char* end = strchr(at, '\n');
-
-                if( end )
-                    *end = '\0';
-                if( strncmp(at, "lanes ", 6) == 0 )
-                {
-                    line = at + 6;
-                    break;
-                }
-                at = end ? end + 1 : NULL;
-            }
-            if( !line )
-                fprintf(stderr, "torirspack: %s has no `lanes` line: which lanes the scripts "
-                                "were compiled with cannot be told\n",
-                        path);
-            else if( !TorirsPack_LaneListParse(line, &out->scripts) )
-            {
-                fprintf(stderr, "torirspack: %s: more than %d lanes\n", path,
-                        TORIRSPACK_LANE_LIST_MAX);
-                line = NULL;
-            }
-            free(copy);
-        }
-        else
-            fprintf(stderr, "torirspack: %s does not read (sscompile writes it beside "
-                            "script.dat): which lanes the scripts were compiled with cannot be "
-                            "told\n",
-                    path);
-        if( !line )
-        {
-            free(text);
-            return 0;
-        }
-        if( !TorirsPack_LaneListSameSet(&out->records, &out->scripts) )
-        {
-            TorirsPack_LaneListText(&out->records, a, sizeof(a));
-            TorirsPack_LaneListText(&out->scripts, b, sizeof(b));
-            fprintf(stderr,
-                    "torirspack: the records compose lane(s) %s ([sources] lanes), and the "
-                    "scripts in %s were compiled with lane(s) %s: compile them with the same "
-                    "lanes (sscompile --lane), or name those in [sources] lanes\n",
-                    a, sources->scripts, b);
-            free(text);
-            return 0;
-        }
-        *out_scripts_manifest = text;
-        *out_scripts_manifest_size = length;
-    }
-    return ok;
+    snprintf(path, sizeof(path), "%s/%s", s->carried.sources.scripts,
+             TORIRSPACK_SCRIPTS_MANIFEST);
+    text = read_all(path, out_size);
+    if( !text )
+        fprintf(stderr, "torirspack: %s does not read (sscompile writes it beside script.dat)\n",
+                path);
+    return text;
 }
 
 /*
@@ -580,7 +454,6 @@ build_inputs(
 {
     const struct TorirsPack_Sources* sources = &s->carried.sources;
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(sources->content);
-    const char* lanes[TORIRSPACK_LANES_MAX];
     char path[1200];
     int walked;
     int ok = 1;
@@ -592,9 +465,6 @@ build_inputs(
     if( sources->registers[0] && TorirsPackInputs_IsAncestor(sources->registers, sources->content) )
         TorirsPackInputs_SetRoot(inputs, sources->registers);
 
-    for( int l = 0; l < sources->lane_count; l++ )
-        lanes[l] = sources->lanes[l];
-    TorirsPackInputs_SetLanes(inputs, lanes, sources->lane_count);
     if( sources->spawns[0] )
         TorirsPackInputs_SetSpawns(inputs, sources->spawns);
     /* `names = revision`: the revision's own names and records, and the other
@@ -761,7 +631,7 @@ read_engine_ids(
     return text;
 }
 
-/* The `lanes` and `inputs` groups into `server`. 1, or 0 having said why. */
+/* The `names` and `inputs` groups into `server`. 1, or 0 having said why. */
 static int
 write_server_record(
     struct Session* s,
@@ -769,23 +639,26 @@ write_server_record(
     int output,
     struct BuildRecord* record)
 {
-    struct TorirsPack_Lanes lanes;
-    char text[1200];
+    struct TorirsPack_Names names;
 
     memset(record, 0, sizeof(*record));
-    if( !layout_lists_group(&s->config, output, TORIRSPACK_GROUP_LANES) ||
+    if( !layout_lists_group(&s->config, output, TORIRSPACK_GROUP_NAMES) ||
         !layout_lists_group(&s->config, output, TORIRSPACK_GROUP_INPUTS) )
     {
         fprintf(stderr,
                 "torirspack: the server output lists no `%s` or no `%s` group: a server cache "
-                "records the lanes it was composed with and every input it read, and the "
+                "records whose names its records are under and every input it read, and the "
                 "server refuses one without them. Regenerate the pack revconfig "
                 "(tools/pack_revconfig_init.py)\n",
-                TORIRSPACK_GROUP_LANES, TORIRSPACK_GROUP_INPUTS);
+                TORIRSPACK_GROUP_NAMES, TORIRSPACK_GROUP_INPUTS);
         return 0;
     }
-    if( !build_lanes(s, &lanes, &record->scripts_manifest, &record->scripts_manifest_size) )
-        return 0;
+    if( s->carried.sources.scripts[0] )
+    {
+        record->scripts_manifest = read_scripts_manifest(s, &record->scripts_manifest_size);
+        if( !record->scripts_manifest )
+            return 0;
+    }
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
                                     &record->stat_text, &record->stat_size);
@@ -810,17 +683,10 @@ write_server_record(
         record->scripts_manifest = stored;
         record->scripts_manifest_size = stored_size;
     }
+    memset(&names, 0, sizeof(names));
     if( s->carried.sources.names_revision )
-        snprintf(lanes.names_rev, sizeof(lanes.names_rev), "%s", s->carried.sources.rev);
-    record->lanes = TorirsPack_LanesEncode(&lanes, &record->lanes_size);
-    TorirsPack_LaneListText(&lanes.records, text, sizeof(text));
-    printf("torirspack: lanes: records %s", text);
-    if( lanes.has_scripts )
-    {
-        TorirsPack_LaneListText(&lanes.scripts, text, sizeof(text));
-        printf(", scripts %s", text);
-    }
-    printf("\n");
+        snprintf(names.rev, sizeof(names.rev), "%s", s->carried.sources.rev);
+    record->names = TorirsPack_NamesEncode(&names, &record->names_size);
 
     record->zero = 0;
     record->input_ids[0] = TORIRSPACK_INPUTS_FILE_MANIFEST;
@@ -861,8 +727,8 @@ write_server_record(
             return 0;
     }
     /* TorirsPack_ServerGroup borrows the arrays: they live in `record`. */
-    return TorirsPack_ServerGroup(server, TORIRSPACK_GROUP_LANES, 1, &record->zero,
-                                  (const uint8_t* const*)&record->lanes, &record->lanes_size) &&
+    return TorirsPack_ServerGroup(server, TORIRSPACK_GROUP_NAMES, 1, &record->zero,
+                                  (const uint8_t* const*)&record->names, &record->names_size) &&
            TorirsPack_ServerGroup(server, TORIRSPACK_GROUP_INPUTS, record->input_count,
                                   record->input_ids, record->input_data, record->input_sizes);
 }
@@ -986,9 +852,7 @@ compare_spawns(
     if( ok )
     {
         ok = TorirsPack_MapSpawnsCollect(&session.config, output, session.carried.sources.content,
-                                         session.carried.sources.spawns,
-                                         session.carried.sources.lanes,
-                                         session.carried.sources.lane_count, &text, &stats,
+                                         session.carried.sources.spawns, &text, &stats,
                                          &errors);
         for( int e = 0; e < errors.count; e++ )
             print_error(&errors.list[e]);
@@ -997,10 +861,10 @@ compare_spawns(
     if( ok )
     {
         differences = TorirsPack_MapSpawnsCompare(&text, &index, stdout);
-        printf("torirspack: spawns: %d file(s), %d lane(s); text %d npc row(s) and %d obj "
+        printf("torirspack: spawns: %d file(s); text %d npc row(s) and %d obj "
                "row(s), %d suppression row(s) removing %d (%d matched nothing); index %d npc and "
                "%d obj in %d square(s), %d event(s), %u suppressed at build; %d difference(s)\n",
-               stats.files, text.lane_count, stats.npc_rows, stats.obj_rows,
+               stats.files, stats.npc_rows, stats.obj_rows,
                stats.suppression_rows, stats.suppressed, stats.unmatched, index.npc_count,
                index.obj_count, squares, index.events.count, index.suppressed, differences);
         ok = differences == 0;

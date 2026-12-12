@@ -3,13 +3,12 @@
 # refusals. Run by `make -C src test-torirsserver-servcache-reload`.
 #
 # usage: servcache_reload_test.sh <servcache_reload_test> <sscompile> <torirspack> <cachepack>
-#            <tree> <pack revconfig> <scratch> [<revconfig of other lanes>]
+#            <tree> <pack revconfig> <scratch> [<another world's revconfig>]
 #   <tree>      a content tree of YOUR OWN (a scratch copy): the test edits
 #               files in it and puts them back on exit
 #   <pack revconfig>  the tree's revconfig, already built once is not needed:
 #               the test builds it; its [sources] scripts directory is where
 #               sscompile writes, for both worlds
-#   LANES="a b" the revconfig's lanes (sscompile and cachepack get them too)
 #
 # Two worlds run side by side from the same tree: one on today's server pack +
 # script pack + `.spawn` text, one on the server cache. Each step edits the
@@ -19,7 +18,6 @@
 # runs from), sends both a RELOAD, and compares the two worlds' dumps.
 set -u
 BIN=$1 SSC=$2 TP=$3 CP=$4 TREE=$5 RC=$6 SCR=$7 OTHER_RC=${8:-}
-LANES=${LANES:-}
 mkdir -p "$SCR"
 SCR=$(cd "$SCR" && pwd)
 TREE=$(cd "$TREE" && pwd)
@@ -28,7 +26,6 @@ SCRIPTS=$(sed -n 's/^scripts *= *//p' "$RC" | head -1)
 case $SCRIPTS in /*) ;; *) SCRIPTS=$RCDIR/$SCRIPTS ;; esac
 mkdir -p "$SCRIPTS"; SCRIPTS=$(cd "$SCRIPTS" && pwd)
 CLI=$SCR/cli SRV=$SCR/srv OLDPACK=$SCR/oldpack
-LARGS=""; for l in $LANES; do LARGS="$LARGS --lane $l"; done
 CHECKS=0 FAILS=0
 check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
 
@@ -47,8 +44,8 @@ cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]
 trap cleanup EXIT
 
 t0=$(date +%s)
-compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" $LARGS > "$SCR/ssc.log" 2>&1; }
-oldpack(){ "$CP" pack --src "$TREE" --server-only $LARGS --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
+compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
+oldpack(){ "$CP" pack --src "$TREE" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
 build(){ "$TP" build "${1:-$RC}" --exact --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
 
 compile; check $? "sscompile"
@@ -193,15 +190,15 @@ send new reload; answer new > "$SCR/client.answer"
 cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"; build; send new reload; answer new > "$SCR/client_back.answer"
 [ "$(status new)" = 0 ]; check $? "client master: the edit undone and reloaded"
 
-# Another composition: refused, a restart.
+# Another world: refused, a restart.
 if [ -n "$OTHER_RC" ]; then
-  send new dump "$SCR/lanes_before.new.dump"; before=$SCR/lanes_before.new.dump
-  build "$OTHER_RC"; check $? "lanes: the other composition built into the same directories"
-  send new reload; answer new > "$SCR/lanes.answer"
-  [ "$(status new)" = 2 ] && grep -q "lane(s)" "$SCR/lanes.answer"; check $? "lanes: refused"
-  same_world lanes
-  build; send new reload; answer new > "$SCR/lanes_back.answer"
-  [ "$(status new)" = 0 ]; check $? "lanes: this composition rebuilt and reloaded"
+  send new dump "$SCR/world_before.new.dump"; before=$SCR/world_before.new.dump
+  build "$OTHER_RC"; check $? "world: the other world built into the same directories"
+  send new reload; answer new > "$SCR/world.answer"
+  [ "$(status new)" = 2 ]; check $? "world: refused"
+  same_world world
+  build; send new reload; answer new > "$SCR/world_back.answer"
+  [ "$(status new)" = 0 ]; check $? "world: this world rebuilt and reloaded"
 fi
 
 send old quit; send new quit
