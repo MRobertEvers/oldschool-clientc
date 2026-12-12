@@ -51,7 +51,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SPRITES = REPO_ROOT / "OSRS-Content" / "osrs-content" / "sprites"
-LANE = SPRITES / "torirs_extras"
+WORLD_SPRITES = SPRITES / "torirs_extras"
 
 # Cyan (192 deg) to teal-green (168 deg). Small enough that the orb still reads
 # as a member of the set beside the blue special-attack one, far enough that
@@ -184,7 +184,7 @@ def make_mirrored_chrome(src_name: str, out_name: str, provenance: str) -> None:
     palette, geometry, pixels = source(src_name)
     width, height, crop_w, crop_h, off_x, off_y = geometry
     write_group(
-        LANE / out_name,
+        WORLD_SPRITES / out_name,
         provenance,
         palette,
         (width, height, crop_w, crop_h, width - crop_w - off_x, off_y),
@@ -194,7 +194,7 @@ def make_mirrored_chrome(src_name: str, out_name: str, provenance: str) -> None:
 
 def make_copy(src_name: str, out_name: str, provenance: str) -> None:
     palette, geometry, pixels = source(src_name)
-    write_group(LANE / out_name, provenance, palette, geometry, pixels)
+    write_group(WORLD_SPRITES / out_name, provenance, palette, geometry, pixels)
 
 
 def make_gauge(src_name: str, out_name: str, provenance: str) -> None:
@@ -207,7 +207,7 @@ def make_gauge(src_name: str, out_name: str, provenance: str) -> None:
     for pixel in pixels:
         rgb, alpha = pixel & 0xFFFFFF, pixel & 0xFF000000
         out.append(alpha | remap.get(rgb, rgb))
-    write_group(LANE / out_name, provenance, rotated, geometry, out)
+    write_group(WORLD_SPRITES / out_name, provenance, rotated, geometry, out)
 
 
 def make_reboxed_icon(src_name: str, out_name: str, box: int, provenance: str) -> None:
@@ -216,7 +216,7 @@ def make_reboxed_icon(src_name: str, out_name: str, box: int, provenance: str) -
     if crop_w > box or crop_h > box:
         raise SystemExit(f"{src_name}: {crop_w}x{crop_h} of art does not fit a {box}x{box} box")
     write_group(
-        LANE / out_name,
+        WORLD_SPRITES / out_name,
         provenance,
         palette,
         (box, box, crop_w, crop_h, (box - crop_w) // 2, (box - crop_h) // 2),
@@ -263,7 +263,7 @@ def main() -> int:
         "summoning_orb_empty",
         "summoning_orb_icon",
     ):
-        print(f"wrote {(LANE / name).relative_to(REPO_ROOT)}")
+        print(f"wrote {(WORLD_SPRITES / name).relative_to(REPO_ROOT)}")
     return 0
 
 

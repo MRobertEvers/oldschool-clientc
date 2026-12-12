@@ -55,19 +55,16 @@ SIDEBAR_HEAD = (SIDEBAR_GROUP << 16) | 13
 SIDEBAR_CALL = (SIDEBAR_GROUP << 16) | 27
 SIDEBAR_DISMISS = (SIDEBAR_GROUP << 16) | 29
 
-# Server-only varps: their ids are the build's (tools/name_ids.py), never
-# written down, so the runtime reads them the way the server numbers them.
-VARP_NAMES = {
-    "active": "varp_torirs_summoning_familiar_active",
-    "accumulator": "varp_torirs_summoning_familiar_point_accumulator",
-    "ticks": "varp_torirs_summoning_familiar_ticks",
-    "type": "varp_torirs_summoning_familiar_type",
-}
-_VARP_IDS = world.ids(CONTENT, "varp")
-VARP_ACTIVE = _VARP_IDS[VARP_NAMES["active"]]
-VARP_ACCUMULATOR = _VARP_IDS[VARP_NAMES["accumulator"]]
-VARP_TICKS = _VARP_IDS[VARP_NAMES["ticks"]]
-VARP_TYPE = _VARP_IDS[VARP_NAMES["type"]]
+# The familiar's persisted varps. A save names its varps, so the runtime
+# reads and writes them by name. `active` is a client record (the summoning
+# orb reads it: configs/torirs_extras/varp.names pins it at 6275); the other
+# three are server-only, listed bare and numbered by the build.
+VARP_ACTIVE = "varp_torirs_summoning_familiar_active"
+VARP_ACCUMULATOR = "varp_torirs_summoning_familiar_point_accumulator"
+VARP_TICKS = "varp_torirs_summoning_familiar_ticks"
+VARP_TYPE = "varp_torirs_summoning_familiar_type"
+VARP_ACTIVE_ID = 6275
+SERVER_ONLY_VARPS = (VARP_ACCUMULATOR, VARP_TICKS, VARP_TYPE)
 DREAD_TYPE = 2
 SUMMONING_STAT = 24
 
@@ -119,7 +116,7 @@ def main() -> int:
                 # Open the actual sidebar after the real item action so the
                 # exit frame proves the active portrait before the separate
                 # Call/Dismiss clone intentionally hides it.
-                "TORIRS_SIM_CLICK_AT": "220,540,230,1;270,540,260;350,635,185;410,677,226",
+                "TORIRS_SIM_CLICK_AT": "220,582,230,1;270,582,260;350,677,185;410,576,228",
                 "TORIRSSERVER_VERBOSE": "1",
                 "TORIRS_MINIMENU_DEBUG": "1",
                 "TORIRS_CLICK_DEBUG": "1",
@@ -146,9 +143,9 @@ def main() -> int:
             actual.stdout, "actual pouch", expect, sidebar_expected=True, sidebar_at_exit=True
         )
 
-        actual_state = parse_save(actual_saves / "guest.ini")
+        actual_state = parse_save(world.save_path(actual_saves, args.manifest))
         expect(
-            actual_state.inventory.get(DREAD_POUCH_ID, 0) == 0,
+            actual_state.inventory.get(DREAD_POUCH, 0) == 0,
             "actual pouch: Dreadfowl pouch remained after the Summon action",
         )
         expect(
@@ -176,7 +173,7 @@ def main() -> int:
         # Altering the temporary timer/accumulator only compresses a 100-tick
         # cadence observation; it never creates a familiar or invokes summon.
         cadence_control = clone_dread_save(actual_saves, root_path / "cadence_control", 0)
-        control_before = parse_save(cadence_control / "guest.ini")
+        control_before = parse_save(world.save_path(cadence_control, args.manifest))
         control = run_client(
             args,
             cadence_control,
@@ -189,14 +186,14 @@ def main() -> int:
         assert_cadence(
             "cadence control",
             control_before,
-            parse_save(cadence_control / "guest.ini"),
+            parse_save(world.save_path(cadence_control, args.manifest)),
             0,
             0,
             expect,
         )
 
         cadence_boundary = clone_dread_save(actual_saves, root_path / "cadence_boundary", 99)
-        boundary_before = parse_save(cadence_boundary / "guest.ini")
+        boundary_before = parse_save(world.save_path(cadence_boundary, args.manifest))
         boundary = run_client(
             args,
             cadence_boundary,
@@ -209,7 +206,7 @@ def main() -> int:
         assert_cadence(
             "cadence boundary",
             boundary_before,
-            parse_save(cadence_boundary / "guest.ini"),
+            parse_save(world.save_path(cadence_boundary, args.manifest)),
             99,
             1,
             expect,
@@ -223,9 +220,10 @@ def main() -> int:
             buttons_saves,
             {
                 **runtime_env(args.out / "buttons.bmp", 620),
-                # Open Equipment, use its top-right familiar entry button,
-                # then exercise Call and Dismiss in the mounted familiar view.
-                "TORIRS_SIM_CLICK_AT": "350,635,185;430,677,226;500,550,440;560,600,440",
+                # Open Equipment, use its top-left familiar entry button
+                # (wornitems.if summoning_entry, x=8), then exercise Call and
+                # Dismiss in the mounted familiar view. The frame is 807 wide.
+                "TORIRS_SIM_CLICK_AT": "350,677,185;430,576,228;500,591,440;560,644,440",
                 "TORIRS_CLICK_DEBUG": "1",
             },
         )
@@ -234,7 +232,7 @@ def main() -> int:
         expect("CS2VM2: abort" not in buttons.stdout, "sidebar buttons: clientscript aborted")
         assert_live_dreadfowl(buttons.stdout, "sidebar relog", expect, sidebar_expected=True)
         assert_sidebar_buttons(buttons.stdout, expect)
-        buttons_state = parse_save(buttons_saves / "guest.ini")
+        buttons_state = parse_save(world.save_path(buttons_saves, args.manifest))
         for label, varp in (
             ("active", VARP_ACTIVE),
             ("type", VARP_TYPE),
@@ -352,9 +350,13 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    # Server-only: listed bare in configs/torirs_extras/varp.names (no id written).
+    # configs/torirs_extras/varp.names: `active` pinned for the orb, the rest
+    # bare (server-only, no id written).
     listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
-    for name in VARP_NAMES.values():
+    check(listed.get(VARP_ACTIVE) == VARP_ACTIVE_ID,
+          f"{VARP_ACTIVE} is not pinned at {VARP_ACTIVE_ID} in the world's varp.names: "
+          f"{listed.get(VARP_ACTIVE, 'absent')!r}")
+    for name in SERVER_ONLY_VARPS:
         check(name in listed and listed[name] is None,
               f"{name} is not a bare (server-only) line of the world's varp.names: {listed.get(name, 'absent')!r}")
     varp_cfg = config_text.filter_text(read(varp_cfg_path))
@@ -374,7 +376,7 @@ def assert_actual_pouch_path(log: str, expect: object) -> None:
     check = expect
     check(
         re.search(
-            r'row\[3\] action=2231 op=5 kind=2 id=\d+ "Summon @lre@ Dreadfowl pouch"', log
+            r'row\[3\] action=2231 op=5 kind=2 id=\d+ "Summon @lre@Dreadfowl pouch"', log
         ) is not None,
         "actual pouch: visible Summon row is not native action=2231/op=5",
     )
@@ -445,7 +447,7 @@ def assert_live_dreadfowl(
         )
     if sidebar_at_exit:
         check(
-            re.search(rf"EMIT_EXIT.*kind=5.*\({SIDEBAR_GROUP}\|13\).*model=\d+", log) is not None,
+            re.search(rf"EMIT_EXIT.*kind=6.*\({SIDEBAR_GROUP}\|13\).*model=\d+", log) is not None,
             f"{label}: composed Dreadfowl sidebar head did not reach the final draw list",
         )
 
@@ -535,6 +537,7 @@ def runtime_env(bmp: Path, max_frames: int) -> dict[str, str]:
 def run_client(
     args: argparse.Namespace, saves: Path, extra: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    world.seed_save(saves, args.manifest)
     env = world.client_env(args.pair, world.content())
     # A caller's shell must not accidentally turn a no-cheat relog into a
     # debug-created state. Keep the deliberately supplied case values only.
@@ -561,9 +564,11 @@ def run_client(
         }
     )
     env.update(extra)
+    # A run with no cheat of its own must not send the manifest's either.
+    manifest = args.manifest if "TORIRS_NET_CHEAT" in extra else world.no_cheat_manifest(args.manifest)
     try:
         return subprocess.run(
-            [str(args.client), str(args.pair.resolve() / "client"), "--manifest", str(args.manifest), "--soft3d"],
+            [str(args.client), str(args.pair.resolve() / "client"), "--manifest", str(manifest), "--soft3d"],
             cwd=REPO,
             env=env,
             text=True,
@@ -585,8 +590,8 @@ class SavedState:
     def __init__(
         self,
         stats: dict[int, tuple[int, int]],
-        inventory: dict[int, int],
-        varps: dict[int, int],
+        inventory: dict[str, int],
+        varps: dict[str, int],
     ) -> None:
         self.stats = stats
         self.inventory = inventory
@@ -594,11 +599,13 @@ class SavedState:
 
 
 def parse_save(path: Path) -> SavedState:
+    """Stats by stat id; the inventory and the varps by the names the save
+    writes (an older save's numeric ids are kept as their digit strings)."""
     text = read(path)
     section = ""
     stats: dict[int, tuple[int, int]] = {}
-    inventory: dict[int, int] = {}
-    varps: dict[int, int] = {}
+    inventory: dict[str, int] = {}
+    varps: dict[str, int] = {}
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith(";"):
@@ -606,27 +613,27 @@ def parse_save(path: Path) -> SavedState:
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1]
             continue
-        match = re.fullmatch(r"(\d+)\s*=\s*(-?\d+)(?:\s+(-?\d+))?(?:\s+(-?\d+))?", line)
+        match = re.fullmatch(r"(\w+)\s*=\s*(-?\w+)(?:\s+(-?\d+))?(?:\s+(-?\d+))?", line)
         if not match:
             continue
-        key = int(match.group(1))
-        first = int(match.group(2))
+        key, token = match.group(1), match.group(2)
         second = int(match.group(3)) if match.group(3) is not None else 0
         third = int(match.group(4)) if match.group(4) is not None else None
-        if section == "stats" and match.group(3) is not None:
+        if section == "stats" and key.isdigit() and match.group(3) is not None:
+            first = int(token)
             # Current saves use ``boosted xp``. Accept the former
             # ``level boosted xp`` spelling too, keeping boosted as current.
-            stats[key] = (first if third is None else second, second if third is None else third)
+            stats[int(key)] = (first if third is None else second, second if third is None else third)
         elif section == "inv" and match.group(3) is not None:
-            inventory[first] = inventory.get(first, 0) + second
-        elif section == "varps":
-            varps[key] = first
+            inventory[token] = inventory.get(token, 0) + second
+        elif section == "varps" and re.fullmatch(r"-?\d+", token):
+            varps[key] = int(token)
     return SavedState(stats, inventory, varps)
 
 
 def clone_dread_save(source: Path, destination: Path, accumulator: int) -> Path:
     shutil.copytree(source, destination)
-    save = destination / "guest.ini"
+    save = world.save_path(destination)
     set_ini_values(
         save,
         "varps",
@@ -640,7 +647,7 @@ def clone_dread_save(source: Path, destination: Path, accumulator: int) -> Path:
     return destination
 
 
-def set_ini_values(path: Path, section: str, values: dict[int, int]) -> None:
+def set_ini_values(path: Path, section: str, values: dict[str, int]) -> None:
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
     section_index = next(
         (i for i, raw in enumerate(lines) if raw.strip() == f"[{section}]"), None
@@ -655,7 +662,7 @@ def set_ini_values(path: Path, section: str, values: dict[int, int]) -> None:
         len(lines),
     )
     for key, value in values.items():
-        matcher = re.compile(rf"^(\s*{key}\s*=\s*).*$")
+        matcher = re.compile(rf"^(\s*{re.escape(key)}\s*=\s*).*$")
         found = next(
             (i for i in range(section_index + 1, end) if matcher.match(lines[i].rstrip("\r\n"))),
             None,

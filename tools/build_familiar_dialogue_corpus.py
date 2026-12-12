@@ -159,7 +159,7 @@ PLAIN_DIALOGUE = re.compile(r"^(Dialogues?|When spoken to)$", re.I)
 # stay in the random pool; the state ones cannot, because nothing here models
 # "has a mirror shield equipped".
 ORDERING_CONDITION = re.compile(r"^(always first|after conversation \d+|randomly after )", re.I)
-# The one state condition this lane can actually answer: the beast-of-burden
+# The one state condition this port can actually answer: the beast-of-burden
 # inventory is a real container here (`summoning_bob`, 12 slots). Spirit
 # terrorbird's three conversations partition it (<=10 / 11 / 12), so with these
 # understood it always has something to say; without them it has nothing.
@@ -168,7 +168,7 @@ BOB_ITEMS = re.compile(r"^With .+ having (\d+)( or less)? items in inventory\.?$
 # Every other condition the wiki records needs a concrete obj/category token
 # from THIS cache, and most of the wiki's items either don't exist in this
 # content pack under the expected name or need a mechanic (area, familiar-
-# carried state) this lane has nothing to check against. Each is verified
+# carried state) this port has nothing to check against. Each is verified
 # against `configs/all.obj` and `pack/<rev>/category.pack` before being listed here —
 # see docs/summoning_port/FAMILIAR_INTERACT.md for the full per-condition audit.
 # Anything not in this table stays in `conditional`, unimplemented, with the
@@ -418,7 +418,7 @@ def main() -> int:
         entry["chat_level"] = levels[type_id] + 10
         problems.extend(entry.pop("unparsed"))
 
-        # Conditions this lane can actually check move out of `conditional`
+        # Conditions this port can actually check move out of `conditional`
         # into `conversations`, in front of the random pool — the wiki's own
         # shape: the special line when the condition holds, the ordinary pool
         # otherwise.

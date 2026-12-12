@@ -75,9 +75,9 @@ def pinned(root: Path, ns: str) -> dict[str, int]:
 def ids(root: Path, ns: str) -> dict[str, int]:
     """{name: id} the build gives every name of the world's table, pinned or
     server-only (name_ids.name_ids with the world table read last)."""
-    return {name: ident for name, ident, _pinned, lane
+    return {name: ident for name, ident, _pinned, which
             in name_ids.name_ids(str(root), ns, world=str(table(root, ns)))
-            if lane == name_ids.WORLD}
+            if which == name_ids.WORLD}
 
 
 _PACK_LINE = re.compile(r'^(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]+)"\))?')
@@ -195,6 +195,40 @@ def client_env(pair_dir: Path | str | None, root: Path) -> dict[str, str]:
     })
     env.pop("TORIRSSERVER_SCRIPTS", None)
     return env
+
+
+def no_cheat_manifest(manifest: Path | str = MANIFEST, as_world: str | None = None) -> Path:
+    """A copy of `manifest` without its `[net:boot] cheat=` line, for a run
+    that must send no cheat: the client sends the manifest's cheat whenever
+    TORIRS_NET_CHEAT is unset or empty (app_tick.c), and the world's manifest
+    levels Prayer and Summoning to 99. The copy is build/manifests/<stem>_nocheat.ini,
+    one folder deeper than manifests/, so its `../` paths gain one `../`.
+
+    `as_world` (e.g. "torirs") also points the copy's client revconfigs and
+    pair at that world: torirs has no play manifest of its own, and a client
+    refuses a cache built from another pack revconfig than its client
+    revconfig names."""
+    source = Path(manifest).resolve()
+    suffix = f"_{as_world}" if as_world else ""
+    out = REPO / "build" / "manifests" / f"{source.stem}{suffix}_nocheat.ini"
+    lines = []
+    for raw in source.read_text(encoding="utf-8").splitlines():
+        key, sep, value = raw.partition("=")
+        if sep and key.strip() == "cheat":
+            continue
+        if sep and value.strip().startswith("../"):
+            value = "../" + value.strip()
+            if as_world:
+                value = value.replace(f"revconfig/{WORLD}/client_revconfig_{WORLD}",
+                                      f"revconfig/{as_world}/client_revconfig_{as_world}")
+                value = value.replace(f"servcache/{WORLD}", f"servcache/{as_world}")
+            raw = f"{key}={value}"
+        lines.append(raw)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    if not out.exists() or out.read_text(encoding="utf-8") != text:
+        out.write_text(text, encoding="utf-8")
+    return out
 
 
 FIXTURE_SAVE = REPO / "test" / "quests" / "fixtures" / "fresh_lumbridge.ini"

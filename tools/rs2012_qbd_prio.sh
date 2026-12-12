@@ -27,7 +27,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-LANE="${LANE:-OSRS-Content/osrs-content/models/torirs_extras}"
+MODELS="${MODELS:-OSRS-Content/osrs-content/models/torirs_extras}"
 OUT="${OUT:-docs/rs2012_qbd_priorities/run}"
 FORMS="${FORMS:-default crystal hardened soul worm}"
 
@@ -80,9 +80,9 @@ for form in $FORMS; do
     models="$(models_for "$form")"
     in_args=() out_args=() before=() after=()
     for m in $models; do
-        in_args+=(--in "$LANE/rs2012_model_$m.ob3")
+        in_args+=(--in "$MODELS/rs2012_model_$m.ob3")
         out_args+=(--out "$OUT/rs2012_model_$m.ob3")
-        before+=(--model "$LANE/rs2012_model_$m.ob3")
+        before+=(--model "$MODELS/rs2012_model_$m.ob3")
         after+=(--model "$OUT/rs2012_model_$m.ob3")
     done
 

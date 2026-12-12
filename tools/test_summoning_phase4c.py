@@ -136,7 +136,7 @@ def main() -> int:
         "this build has no embedded server" not in result.stdout,
         "client was built without the embedded mock server",
     )
-    # 20027, not 1072: the hovered plate is this lane's own mirrored copy now.
+    # 20027, not 1072: the hovered plate is this port's own mirrored copy now.
     expect(
         "static graphic=20027 abs=643,138 57x34 hidden=0" in result.stdout,
         "modern hovered orb backing did not render in the visible minimap arc",

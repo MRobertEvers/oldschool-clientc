@@ -1002,7 +1002,7 @@ def seed(manifest_path: Path, boundary_path: Path, tree: Path) -> int:
         return 1
 
     lines = [
-        "# port/summoning_530.map — rev-530 ids translated into the osrs239 Summoning lane.",
+        "# port/summoning_530.map — rev-530 ids translated into the osrs239 Summoning port.",
         "#",
         "# Generated source columns are checked against docs/summoning_port/pouches_530.json.",
         "# Destination, disposition and signoff columns are human decisions and are never regenerated.",

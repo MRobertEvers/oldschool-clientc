@@ -39,7 +39,7 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    lane = args.tree / "server/scripts/torirs_extras/summoning"
+    summoning_scripts = args.tree / "server/scripts/torirs_extras/summoning"
     scripts = script_dir(args.tree)
     paths = script_paths(scripts)
     source = read_all(scripts)
@@ -179,7 +179,7 @@ def main() -> int:
         expect(token in world.compiled_script(args.tree, rel).read_text(encoding="utf-8"),
                f"missing lifecycle hook {token}")
 
-    varps = config_text.read_text(lane / "configs/summoning.varp", encoding="utf-8")
+    varps = config_text.read_text(summoning_scripts / "configs/summoning.varp", encoding="utf-8")
     persisted = set(
         re.findall(
             r"^\[(varp_(?:torirs_)?summoning_familiar_[^\]]+)\]\n(?:[^\n]*\n)*?scope=perm$",
@@ -255,7 +255,7 @@ def main() -> int:
     familiar_if = (
         args.tree / "interfaces/torirs_extras/summoning_familiar.if"
     ).read_text(encoding="utf-8")
-    constants = (lane / "configs/summoning.constant").read_text(encoding="utf-8")
+    constants = (summoning_scripts / "configs/summoning.constant").read_text(encoding="utf-8")
     expect("ifop4=Summon" in client_obj, "Spirit wolf pouch does not expose its bound operation")
     obelisk = config_text.read_text(
         args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.loc",

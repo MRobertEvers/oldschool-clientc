@@ -269,9 +269,9 @@ def main() -> None:
         unnoted_block = block(imported, unnoted_name)
         noted_block = block(imported, noted_name)
         if config_field(unnoted_block, "certlink", unnoted_name) != noted_name:
-            raise AssertionError(f"{unnoted_name}: note link escaped RS2012 lane")
+            raise AssertionError(f"{unnoted_name}: note link escaped the RS2012 port")
         if config_field(noted_block, "certlink", noted_name) != unnoted_name:
-            raise AssertionError(f"{noted_name}: unnoted link escaped RS2012 lane")
+            raise AssertionError(f"{noted_name}: unnoted link escaped the RS2012 port")
         if config_field(noted_block, "certtemplate", noted_name) != "template_for_cert":
             raise AssertionError(f"{noted_name}: incorrect note template")
         if obj_pins.get(unnoted_name) != unnoted_dest:

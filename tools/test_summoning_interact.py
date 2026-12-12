@@ -301,7 +301,7 @@ def main() -> int:
     overlong = [s for s in spoken if len(s) > 220]
     expect(not overlong, f"dialogue strings exceed one chat page: {[len(s) for s in overlong][:3]}")
 
-    # 6b. Curated guards — the 15 wiki conditions this lane can actually check
+    # 6b. Curated guards — the 15 wiki conditions this port can actually check
     #     against real objs/categories in this cache, verified live (bones,
     #     firemaking_logs, weapon_pickaxe, raw_shark all traced through a real
     #     dialogue box during this change).

@@ -40,7 +40,7 @@ remains browsable; Ctrl+C stops it.
 - Python 3, ideally with Pillow (`pip install pillow`). Without Pillow the
   shots stay BMP and the flicker/crack metrics are skipped.
 - A packed dat2 cache carrying the animations (`cache.osrs239.rs2012` at the
-  repo root for the QBD lane) and the lane's text seq config for frame lists.
+  repo root for the QBD port) and the port's text seq config for frame lists.
 
 ## The live view
 

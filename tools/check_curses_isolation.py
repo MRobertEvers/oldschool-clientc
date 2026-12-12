@@ -16,7 +16,8 @@ differently and two of them fail silently:
 
 A zero-check pass is a vacuous pass — the count is printed and a run that
 verified nothing exits non-zero. That is the lesson recorded against the
-Summoning lane's own isolation checker, and it applies verbatim here.
+Summoning port's own isolation checker (tools/check_summoning_isolation.py),
+and it applies verbatim here.
 """
 
 from __future__ import annotations
@@ -26,12 +27,12 @@ import re
 import sys
 from pathlib import Path
 
-CLIENT_LANE = Path("configs/torirs_extras") / "curses"
-SERVER_LANE = Path("server/scripts/torirs_extras") / "curses"
+CLIENT_DIR = Path("configs/torirs_extras") / "curses"
+SERVER_DIR = Path("server/scripts/torirs_extras") / "curses"
 # The world's whole server folder: its curses scripts and its copies of the
 # official scripts that call them (replaces/).
 SERVER_WORLD = Path("server/scripts/torirs_extras")
-# A symbol that could only be this lane's. Two families of false positive have
+# A symbol that could only be this port's. Two families of false positive have
 # to be excluded and both are real records in this tree:
 #
 #   ~cc_curses_solved   The Corsair Curse quest — has an underscore before the
@@ -42,9 +43,9 @@ SERVER_WORLD = Path("server/scripts/torirs_extras")
 #
 # What is left is `^curse_*` constants, `~curse_*`/`~curses_*` procs, `%curse_*`
 # varps, and `curses_*` record names.
-LANE_SYMBOL = re.compile(r"[~^%]curses?_|(?<![A-Za-z0-9_])curses_")
+CURSES_SYMBOL = re.compile(r"[~^%]curses?_|(?<![A-Za-z0-9_])curses_")
 
-# Entry points: anything the engine or another lane can call into. Procs that
+# Entry points: anything the engine or another port can call into. Procs that
 # are only reachable from an already-gated proc do not need their own test, but
 # these do.
 GATED_ENTRY_POINTS = (
@@ -89,12 +90,12 @@ def main() -> int:
     failures: list[str] = []
     checks = 0
 
-    client = tree / CLIENT_LANE
-    server = tree / SERVER_LANE
+    client = tree / CLIENT_DIR
+    server = tree / SERVER_DIR
     for path in (client, server):
         checks += 1
         if not path.is_dir():
-            failures.append(f"missing lane directory: {path}")
+            failures.append(f"missing world directory: {path}")
 
     # 1. provenance must exist, or the stager refuses to run at all
     checks += 1
@@ -132,21 +133,21 @@ def main() -> int:
     allowed_callers: set[Path] = set()
     world = tree / SERVER_WORLD
     for path in sorted(tree.rglob("*.rs2")):
-        if CLIENT_LANE.as_posix() in path.as_posix():
+        if CLIENT_DIR.as_posix() in path.as_posix():
             continue
         if world == path.parent or world in path.parents:
             continue
         # Anchored at a word boundary, or every mention of The Corsair Curse
         # matches: that quest's `~cc_curses_solved` contains the prefix but is
-        # not this lane. Sigils count as boundaries, bare underscores do not.
+        # not this port. Sigils count as boundaries, bare underscores do not.
         # A comment names nothing a build can reach (prayer.rs2's note on
         # `^curse_count`), so only code is searched.
         code = re.sub(r"//[^\n]*", "", path.read_text())
-        if not LANE_SYMBOL.search(code):
+        if not CURSES_SYMBOL.search(code):
             continue
         checks += 1
         if path not in allowed_callers:
-            failures.append(f"curses name leaked into a non-lane script: {path}")
+            failures.append(f"curses name leaked into a script outside the world's folder: {path}")
 
     print(f"check_curses_isolation: {checks} check(s)")
     if checks < 10:
@@ -156,7 +157,7 @@ def main() -> int:
         print(f"  FAIL {message}", file=sys.stderr)
     if failures:
         return 1
-    print("check_curses_isolation: lane is gated and does not leak")
+    print("check_curses_isolation: the curses are gated and do not leak")
     return 0
 
 

@@ -176,6 +176,8 @@ def main() -> int:
     ) -> str:
         bmp = args.out / f"{name}.bmp"
         log_path = args.out / f"{name}.log"
+        # A tutorial graduate, so the run logs in to the game.
+        world.seed_save(saves, args.manifest)
         env = world.client_env(pair_dir, content)
         env.update(
             {
@@ -184,7 +186,9 @@ def main() -> int:
                 "TORIRS_MAX_FRAMES": "430",
                 "TORIRS_EXIT_BMP": str(bmp),
                 "TORIRS_DUMP_TREE_EXIT": "1",
-                "TORIRS_SIM_CLICK_AT": "200,535,186",
+                # The Stats tab of the manifest's 807-wide frame: its
+                # panel's text is only current once the panel is shown.
+                "TORIRS_SIM_CLICK_AT": "200,577,186",
             }
         )
         if cheat is not None:
@@ -201,11 +205,17 @@ def main() -> int:
         else:
             env.pop("TORIRS_SIM_WHEEL", None)
             env.pop("TORIRS_TRACE_DRAG", None)
+        # A run with no cheat of its own must not send the manifest's
+        # (setlevel prayer 99; setlevel summoning 99) either.
+        if pair_dir == args.base_pair:
+            manifest = world.no_cheat_manifest(args.manifest, as_world="torirs")
+        else:
+            manifest = args.manifest if cheat is not None else world.no_cheat_manifest(args.manifest)
         command = [
             str(args.client),
             str(pair_dir.resolve() / "client"),
             "--manifest",
-            str(args.manifest),
+            str(manifest),
             "--soft3d",
         ]
         result = subprocess.run(
@@ -234,7 +244,8 @@ def main() -> int:
             "wolf_whistle_complete",
             args.pair,
             wolf_saves,
-            "tele 3224 3220",
+            # ::tele takes one word: the coord literal of 3224,3220.
+            "tele 0_50_50_24_20",
             f"180,3,3224,3220,{obelisk}",
         )
         wolf_relog = run("wolf_whistle_relog", args.pair, wolf_saves)
@@ -243,7 +254,7 @@ def main() -> int:
             args.pair,
             Path(tempfile.mkdtemp(dir=root)),
             "summoning_unlock",
-            sim_wheel="300,600,300,-1,1",
+            sim_wheel="300,642,300,-1,1",
         )
         persistent_saves = Path(tempfile.mkdtemp(dir=root))
         level20 = run(
@@ -256,7 +267,7 @@ def main() -> int:
         flagoff = run("flag_off", args.base_pair, Path(tempfile.mkdtemp(dir=root)))
 
         expect('text="Total level: 33"' in locked, "account_locked: total still includes Summoning")
-        wolf_save = (wolf_saves / "guest.ini").read_text(encoding="utf-8")
+        wolf_save = world.save_path(wolf_saves, args.manifest).read_text(encoding="utf-8")
         expect(
             "Congratulations! You have completed Wolf Whistle!" in wolf_complete,
             "Wolf Whistle obelisk interaction did not announce itself in the real client",
@@ -266,12 +277,17 @@ def main() -> int:
             and "summoning_wolf_whistle_complete' -> debugproc" not in wolf_complete,
             "Wolf Whistle did not traverse the ordinary client OPLOC3 path",
         )
+        # `<stat> = <boosted> <xp_tenths>`: Summoning's boosted slot is its
+        # points pool, which a level-up leaves where it stands
+        # (ToriRSServer_CombatAddXp), so 276 XP is level 4 with 1 point.
         expect(
-            "24 = 4 2760" in wolf_save,
+            "24 = 1 2760" in wolf_save,
             "Wolf Whistle completion did not grant the source's 276 Summoning XP",
         )
         expect(
-            f"{quest_charm} 275" in wolf_save,
+            # The save names its objs.
+            "summoning_wolf_whistle_gold_charm 275" in wolf_save
+            and quest_charm is not None,
             "Wolf Whistle completion did not persist 275 quest-copy gold charms",
         )
         expect("320<<16|34" in wolf_complete, "Wolf Whistle completion did not unlock the skill tab")
@@ -283,12 +299,15 @@ def main() -> int:
             and "if-opensub: target" not in level1,
             "flag_on_level1: familiar sidebar did not mount into the live gameframe",
         )
+        # Row nine's cell is at y=241 like the Total box beside it (whose text
+        # draws at 448, two below its top), and the icon sits at the cell's
+        # y=0 (asserted on the source above): 446.
         expect(
-            "dynamic graphic=229 abs=513,450 25x25 hidden=0" in level1,
+            "dynamic graphic=229 abs=555,446 25x25 hidden=0" in level1,
             "flag_on_level1: wolf-head sprite is not rendered in row nine",
         )
         expect(
-            "static font=494 color=0xffff00 text=\"Total level: 34\" abs=573,448 126x29"
+            "static font=494 color=0xffff00 text=\"Total level: 34\" abs=615,448 126x29"
             in level1,
             "flag_on_level1: two-cell Total level box does not render beside Summoning",
         )
@@ -306,7 +325,7 @@ def main() -> int:
         expect("320<<16|34" in level20, "flag_on_level20: Summoning cell is absent")
         expect('text="Total level: 53"' in level20, "flag_on_level20: total is not 53")
         expect('text="20"' in level20, "flag_on_level20: level 20 text is absent")
-        save_text = (persistent_saves / "guest.ini").read_text(encoding="utf-8")
+        save_text = world.save_path(persistent_saves, args.manifest).read_text(encoding="utf-8")
         expect("24 = 20 44700" in save_text, "save: stat 24 level/XP did not persist")
         expect("320<<16|34" in persisted, "flag_on_persisted: Summoning cell is absent")
         expect('text="Total level: 53"' in persisted, "flag_on_persisted: total is not 53")

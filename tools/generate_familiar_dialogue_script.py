@@ -226,7 +226,7 @@ def main() -> int:
                 f"// {len(entry['conditional'])} further conversation(s) on this page need "
                 "world state"
             )
-            body.append("// this lane does not model, and are held out of the pool:")
+            body.append("// this port does not model, and are held out of the pool:")
             for held in entry["conditional"]:
                 body.append(f"//   - {held['condition']}")
         body.append(f"[proc,summoning_familiar_chat_{type_id}](npc_uid $familiar)(boolean)")

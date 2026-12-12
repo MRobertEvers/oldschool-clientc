@@ -66,7 +66,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 # The torirs_extras world's summoning server folder (docs/PACK_REVCONFIG.md,
 # "The extras world: torirs_extras").
-LANE = os.path.join(CONTENT, "server", "scripts", "torirs_extras", "summoning")
+SUMMONING_SCRIPTS = os.path.join(CONTENT, "server", "scripts", "torirs_extras", "summoning")
 # The world's own records and index packs (`id = name file("torirs_extras/...")`).
 WORLD_CONFIGS = os.path.join(CONTENT, "configs", "torirs_extras")
 # What the world did not carry over: the whole review-only roster and the
@@ -314,7 +314,7 @@ def archive_framemaps(archive_names):
 
 def read_registry_types():
     """type int -> destination npc name, from the live registry proc."""
-    path = os.path.join(LANE, "scripts", "summoning_registry.rs2")
+    path = os.path.join(SUMMONING_SCRIPTS, "scripts", "summoning_registry.rs2")
     body = open(path).read().split("[proc,summoning_familiar_npc]")[1].split("\n[proc,")[0]
     consts = {
         "^summoning_familiar_spirit_wolf": 1,
@@ -652,7 +652,7 @@ def write_csv(rows):
 
 
 GENERATED_NPC = "summoning_normal_combat.npc"
-# The server-only params the lanes' record bodies carried (attackrate,
+# The server-only params the world's record bodies carried (attackrate,
 # death_drop, ...), moved to a server section of every familiar when the world
 # was made (docs/PACK_REVCONFIG.md, "A world record states client keys
 # only"). It states none of this generator's keys, and the pack merges a
@@ -671,7 +671,7 @@ def existing_blocks():
     belong in the block that already exists.
     """
     out = {}
-    root = os.path.join(LANE, "configs")
+    root = os.path.join(SUMMONING_SCRIPTS, "configs")
     for name in sorted(os.listdir(root)):
         if not name.endswith(".npc") or name in (GENERATED_NPC, SERVER_FIELDS_NPC):
             continue
@@ -760,7 +760,7 @@ def write_npc(rows):
 // every hit taken and the death step plays the second. A beast of burden that
 // never swings still flinches and still dies.
 //
-// A familiar whose block already exists in another lane `.npc` file is absent
+// A familiar whose block already exists in another of the world's `.npc` files is absent
 // here on purpose: `ToriRSServer_ContentNpc` returns the first block for an id, so
 // a second one would be dead and would take these stats with it.  Run this
 // generator with --audit to see which those are and whether the block that owns
@@ -782,7 +782,7 @@ def write_npc(rows):
         out.extend(stat_lines(r))
         out.append("")
         written += 1
-    path = os.path.join(LANE, "configs", GENERATED_NPC)
+    path = os.path.join(SUMMONING_SCRIPTS, "configs", GENERATED_NPC)
     write_overlay(path, "\n".join(out) + "\n")
     return path, written
 
@@ -796,7 +796,7 @@ def audit(rows):
     here rather than left to be discovered as "my familiar hits for 1".
     """
     owned = existing_blocks()
-    root = os.path.join(LANE, "configs")
+    root = os.path.join(SUMMONING_SCRIPTS, "configs")
     findings = 0
     for r in rows:
         if not needs_block(r) or r["npc"] not in owned:
@@ -845,7 +845,7 @@ def fold(rows):
     """Append the missing generated rows to the block that owns each familiar.
 
     `ToriRSServer_ContentNpc` returns the FIRST block for an npc id, so a familiar
-    another lane file already declares cannot be given its stats or animations
+    another of the world's files already declares cannot be given its stats or animations
     from the generated file — they have to go into the block that exists. Doing
     that by hand once per new field is how the four ten-times-lifepoints typos
     and the slot-10 bonus misreading survived as long as they did.
@@ -855,7 +855,7 @@ def fold(rows):
     so it is left alone and `--audit` keeps reporting it.
     """
     owned = existing_blocks()
-    root = os.path.join(LANE, "configs")
+    root = os.path.join(SUMMONING_SCRIPTS, "configs")
     pending = {}
     for r in rows:
         if not needs_block(r) or r["npc"] not in owned:
@@ -971,7 +971,7 @@ def write_table(rows):
         "summoning_familiar_attack_reach", "int",
         lambda r: str(r["reach"]) if r["armed"] else None, "1")
 
-    path = os.path.join(LANE, "scripts", "summoning_combat_table.rs2")
+    path = os.path.join(SUMMONING_SCRIPTS, "scripts", "summoning_combat_table.rs2")
     open(path, "w").write(header + "\n" + "\n".join(body))
     return path
 
@@ -995,7 +995,7 @@ def write_audio_table(rows):
 // set); the ledger says which basis tied each one to its familiar.
 //
 // Attack, defend and death sounds are npc params on the familiar's own record
-// (summoning_normal_combat.npc, or the block another lane file owns), because
+// (summoning_normal_combat.npc, or the block another of the world's files owns), because
 // the engine plays the last two itself.
 //
 // `appear` is the familiar's own arrival sound, on the summon that brings it
@@ -1015,7 +1015,7 @@ def write_audio_table(rows):
     body += switch("summoning_familiar_special_sound", "special_sound")
     body += switch("summoning_familiar_special_sound2", "special_sound2")
     body += switch("summoning_familiar_special_impact_sound", "impact_sound")
-    path = os.path.join(LANE, "scripts", "summoning_audio_table.rs2")
+    path = os.path.join(SUMMONING_SCRIPTS, "scripts", "summoning_audio_table.rs2")
     open(path, "w").write(header + "\n" + "\n".join(body))
     return path
 

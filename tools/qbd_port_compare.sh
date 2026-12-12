@@ -28,7 +28,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
 TREE="${TREE:-OSRS-Content/osrs-content}"
-LANE="${LANE:-$TREE/models/torirs_extras}"
+MODELS="${MODELS:-$TREE/models/torirs_extras}"
 PRIO="${PRIO:-docs/rs2012_qbd_priorities/run}"
 OUT="${OUT:-docs/qbd_port_compare}"
 BIN="${BIN:-src/build_win64_opt}"
@@ -80,10 +80,10 @@ for form in $FORMS; do
     render "$form" priorities "$PRIO"                                   || true
     render "$form" zbuffer    "$PRIO" --ignore-priorities --zbuffer     || true
 
-    # Kept out of the sheet but rendered anyway: the lane as the client draws
-    # it, which is the white-and-black dragon the README explains. Evidence,
+    # Kept out of the sheet but rendered anyway: the world's models as the client draws
+    # them, which is the white-and-black dragon the README explains. Evidence,
     # not a third port.
-    render "$form" lane "$LANE" >/dev/null 2>&1 || true
+    render "$form" world "$MODELS" >/dev/null 2>&1 || true
 done
 
 python3 tools/qbd_port_compare_sheets.py --dir "$OUT/images" --forms "$FORMS"

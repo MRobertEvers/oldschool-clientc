@@ -13,7 +13,7 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 
-LANE="${LANE:-OSRS-Content/osrs-content/models/torirs_extras}"
+MODELS="${MODELS:-OSRS-Content/osrs-content/models/torirs_extras}"
 AUTHORED="${AUTHORED:-docs/rs2012_qbd_priorities/run}"
 # The torirs_extras world's client cache: make -C src torirsserver-servcache-torirs_extras
 CACHE="${CACHE:-build/servcache/torirs_extras/client}"
@@ -59,7 +59,7 @@ for packed in "${FRAMES[@]}"; do
         "$SEQ" "$i" "${#FRAMES[@]}" "$packed" "$((packed >> 16))" "$((packed & 0xFFFF))" \
         > "$dir/frame.txt"
 
-    "$view" --model "$LANE/rs2012_model_70260.ob3" --model "$LANE/rs2012_model_69766.ob3" \
+    "$view" --model "$MODELS/rs2012_model_70260.ob3" --model "$MODELS/rs2012_model_69766.ob3" \
         --out "$dir/before.bmp" --cache "$CACHE" --frames "$packed" $VIEW_ARGS \
         >/dev/null 2>>"$dir/frame.txt" || true
     "$view" --model "$AUTHORED/rs2012_model_70260.ob3" --model "$AUTHORED/rs2012_model_69766.ob3" \

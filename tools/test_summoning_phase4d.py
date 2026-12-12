@@ -46,7 +46,7 @@ def main() -> int:
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
     # The world replaces the Stats tab's staticons2,14 with the wolf head
-    # (sprites/torirs_extras/staticons2_14), where the lane carried it as its
+    # (sprites/torirs_extras/staticons2_14), where the port carried it as its
     # own summoning_staticon group.
     icon = world.assets(world.content(), "sprites") / "staticons2_14/0.bmp"
     expect(

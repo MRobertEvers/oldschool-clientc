@@ -130,10 +130,10 @@ selftest_evidence_field(FILE* out, const char* text)
 
 /*
  * A loc category's members that are CACHE records: the count the cache-fidelity
- * pins below are about. A record content minted (`pack/loc.alloc`, a lane's own
- * pack -- The Thistlewick Howl's thistle_den_ladder, thistle_cellar_door) is a
- * copy that joins a category without being a cache member, so publishing a
- * lane's quest must not move these numbers; its own lane tests pin its records.
+ * pins below are about. A record content minted (a world's own name table --
+ * The Thistlewick Howl's thistle_den_ladder, thistle_cellar_door) is a copy
+ * that joins a category without being a cache member, so publishing a world's
+ * quest must not move these numbers; that world's own tests pin its records.
  * Minted records live only in the overlay, so only that half is walked.
  */
 static int
@@ -1316,6 +1316,7 @@ selftest_world_present(
 #define SELFTEST_WORLD_EXTRAS "torirs_extras"
 #define SELFTEST_EXTRAS_QBD_PROBE "[proc,rs2012_qbd_coord]"
 #define SELFTEST_EXTRAS_TD_PROBE "[proc,rs2012_td_init]"
+#define SELFTEST_EXTRAS_CURSES_SA "[proc,selftest_curses_sa_energy_scale]"
 
 /* A stanza that is done with a secondary player drops it here rather than by
  * clearing `active`: the slot's bank, containers, varp map and input queue are
@@ -6951,7 +6952,7 @@ ToriRSServer_WorldSelftest(void)
      * is what makes every encoder assertable without a socket. */
     player = ToriRSServer_WorldAddPlayer(srv, NULL);
     /* The sequence table is boot's (ToriRSServer_BootLoad), from the server pack
-     * of the composition the run was pointed at -- a lane's records included. */
+     * of the world the run was pointed at -- that world's own records included. */
     /* The selftest's npcs roll the legacy streams whatever the shell holds:
      * a run name (`ToriRSServer.npc_run_seed`) is a gate run's, not this. */
     unsetenv("TORIRSSERVER_RUN_NAME");
@@ -7286,7 +7287,7 @@ ToriRSServer_WorldSelftest(void)
             td_loaded = ToriRSServer_ScriptsLoad(
                 srv, selftest_scripts_dir_from_src());
         fprintf(stderr, "ToriRSServer selftest: Tormented Demon focused runtime\n");
-        SELFTEST_CHECK(td_loaded, "the focused Tormented Demon lane loads a compiled script pack");
+        SELFTEST_CHECK(td_loaded, "the focused Tormented Demon run loads a compiled script pack");
         ToriRSServer_CaptureBegin(srv, &td_only_capture);
         ToriRSServer_ScriptsRunDebugproc(srv, "tdtest");
         ToriRSServer_CaptureEnd(srv);
@@ -24236,8 +24237,8 @@ ToriRSServer_WorldSelftest(void)
              */
             {
                 /* A base-game 5-tick weapon, its speed the cache's: the rs2012
-                 * record this used carries `attackrate` only in that lane's
-                 * content, off in the base pack, and read as unarmed (4). Rapid
+                 * record this used carries `attackrate` only in the
+                 * torirs_extras world, absent elsewhere, and read as unarmed (4). Rapid
                  * is the style varp, not the weapon, so a sword serves both. */
                 int crossbow =
                     ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "rune_longsword");
@@ -50842,6 +50843,22 @@ ToriRSServer_WorldSelftest(void)
                                "%s, got %d of %d", k_cannon[i].what,
                                ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS), k_cannon[i].expect);
             }
+            /* The Ancient Curses' own stanza (selftest_curses.rs2, 5006 on
+             * success, 5104 at its guard). Only the torirs_extras world
+             * compiles it, so it is not a row above: against another world's
+             * pack it is absent, and it says so rather than failing. */
+            if( selftest_world_present(srv, SELFTEST_WORLD_EXTRAS, SELFTEST_EXTRAS_CURSES_SA) )
+            {
+                const struct SSVM_Script* script =
+                    SSVM_ProviderGetByName(srv->scripts, SELFTEST_EXTRAS_CURSES_SA);
+
+                ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, -1);
+                ToriRSServer_ScriptsRunScript(srv, script->id);
+                SELFTEST_CHECK(ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS) == 5006,
+                               "a leeched special attack restores 10%% of ^sa_max_energy "
+                               "(500 -> 600), not a percentage clamped at 100, got %d of 5006",
+                               ToriRSServer_Varp(player, SELFTEST_VARP_QUEST_PROGRESS));
+            }
             ToriRSServer_VarpPut(player, SELFTEST_VARP_QUEST_PROGRESS, 0);
             ToriRSServer_ScriptsFree(srv);
         }
@@ -64108,7 +64125,7 @@ ToriRSServer_WorldSelftest(void)
         else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS,
                                         SELFTEST_EXTRAS_QBD_PROBE) )
         {
-            /* Optional lane, left out of this build. */
+            /* Not the torirs_extras world: nothing of it to test. */
         }
         else
         {
@@ -64239,7 +64256,7 @@ ToriRSServer_WorldSelftest(void)
         }
         else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS, SELFTEST_EXTRAS_QBD_PROBE) )
         {
-            /* Optional lane, left out of this build. */
+            /* Not the torirs_extras world: nothing of it to test. */
         }
         else
         {
@@ -64681,12 +64698,12 @@ ToriRSServer_WorldSelftest(void)
                  * never being seen: she rears back, the next hit lands, and she
                  * drops straight into the defend pose.
                  *
-                 * The lane's records already say the right thing (the attacks
+                 * The port's records already say the right thing (the attacks
                  * carry `forcedpriority=6`, the defend carries none and so takes
                  * the reference default of 5). What this pins is that the
                  * numbers actually REACH the server: the priority table is built
                  * from the sequence archive of whichever cache is loaded, and a
-                 * lane seq missing from it reads as the default — which silently
+                 * port seq missing from it reads as the default — which silently
                  * flattens 6 and 5 to 5 and 5, restoring the tie.
                  */
                 {
@@ -64710,7 +64727,7 @@ ToriRSServer_WorldSelftest(void)
                     else
                     {
                         fprintf(stderr,
-                                "  SKIP  QBD animation priority requires the rs2012 lane\n");
+                                "  SKIP  QBD animation priority requires the torirs_extras world\n");
                     }
                 }
 
@@ -64865,7 +64882,7 @@ ToriRSServer_WorldSelftest(void)
                         SELFTEST_CHECK(ToriRSServer_SeqPriority(die) <
                                            ToriRSServer_SeqPriority(cough),
                                        "the QBD death (seq %d, priority %d) is expected to "
-                                       "rank BELOW the worm cough (seq %d, %d) — if the lane "
+                                       "rank BELOW the worm cough (seq %d, %d) — if the port "
                                        "ever gives it its own priority the stop-cough step "
                                        "is no longer load-bearing and this whole arrangement "
                                        "should be revisited",
@@ -64875,7 +64892,7 @@ ToriRSServer_WorldSelftest(void)
                     else
                     {
                         fprintf(stderr,
-                                "  SKIP  QBD death priority requires the rs2012 lane\n");
+                                "  SKIP  QBD death priority requires the torirs_extras world\n");
                     }
                 }
 
@@ -65505,7 +65522,7 @@ ToriRSServer_WorldSelftest(void)
         else if( !selftest_world_present(srv, SELFTEST_WORLD_EXTRAS,
                                         SELFTEST_EXTRAS_TD_PROBE) )
         {
-            /* Optional lane, left out of this build. */
+            /* Not the torirs_extras world: nothing of it to test. */
         }
         else
         {
