@@ -2494,12 +2494,14 @@ re-reads the new directory.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.
-   *Started:* loc, npc and obj (the multiloc, multinpc and obj link fields;
-   LOC_ADD_CHANGE, the obj zone packets, the inventories, the npc
-   transformation), the stamp both ways, the server's and client's checks
-   ("Wide ids on the client", "What is built"). The audit's "not yet" rows
-   remain, first the obj ids in the appearance block and the fixed-size and
-   inbound packets.
+   *Built:* loc, npc, obj, seq, varp and varbit (the set
+   `osrs243_loc_npc_obj_seq_varp_varbit`), the stamp both ways, the
+   server's and client's checks ("Wide ids on the client", "What is
+   built"); the server's varp id-to-slot map, where an id the pack never
+   declared maps nowhere; varbits decoded through the revision's profile.
+   *Left:* a transmitted var must have a client record (and a strict
+   client), and `[ids] wide = none|<set>` stated in every pack and client
+   revconfig.
 
 10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
     packs back to `cache.osrs243` byte for byte (client master index
