@@ -1269,7 +1269,7 @@ Editor_IfApply(
 
 int
 Editor_DocRecordKey(
-    const struct Editor_Doc* doc,
+    struct Editor_Doc* doc,
     const char* type,
     const char* name,
     char* out,
