@@ -2512,17 +2512,18 @@ re-reads the new directory.
    `revconfig_roles_from_pack.py` read the new names. `make -C src
    check-client-revconfig` loads every manifest and profile and fails on a
    revconfig file that does not resolve.
-9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
-   `[features] wide_ids` in the client revconfig: the codecs' wide forms,
-   the wire's, the client's readers, and the stamp check that they agree.
-   *Built:* loc, npc, obj, seq, varp and varbit (the set
-   `osrs243_loc_npc_obj_seq_varp_varbit`), the stamp both ways, the
-   server's and client's checks ("Wide ids on the client", "What is
-   built"); the server's varp id-to-slot map, where an id the pack never
-   declared maps nowhere; varbits decoded through the revision's profile.
-   *Left:* a transmitted var must have a client record (and a strict
-   client), and `[ids] wide = none|<set>` stated in every pack and client
-   revconfig.
+9. **Wide ids on the client.** *(done.)* `[ids] wide` in the pack
+   revconfig and `[features] wide_ids` in the client revconfig, both
+   always stated (`none` or a set; a missing one is refused by torirspack,
+   cachepack, the client's boot and the checks). Built: loc, npc, obj, seq,
+   varp and varbit (the set `osrs243_loc_npc_obj_seq_varp_varbit`), the
+   codecs' and the wire's wide forms, the stamp both ways ("Wide ids on the
+   client", "What is built"). The server's varp id-to-slot map knows which
+   ids its pack declares; a varp that says `transmit=yes` with no client
+   record stops the boot. The client holds varps by slot, fixed at
+   install: a packet, a cs2 operand or a client write naming a varp the
+   cache does not declare is one error line and is dropped. The three
+   worlds ship `wide = none`.
 
 10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
     packs back to `cache.osrs243` byte for byte (client master index
