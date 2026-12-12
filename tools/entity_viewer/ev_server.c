@@ -1167,7 +1167,11 @@ content_model_path(int model_id, char* out, size_t cap)
 
     if( !g_content_dir )
         return 0;
-    rel = lc_pack_name(&g_model_paths, model_id);
+    /* The line's file("...") when it has one: `models/<rev>/...`, the
+     * revision whose cache the model was first seen in. */
+    rel = lc_pack_file(&g_model_paths, model_id);
+    if( !rel )
+        rel = lc_pack_name(&g_model_paths, model_id);
     if( !rel )
         return 0;
     snprintf(out, cap, "%s/models/%s.model", g_content_dir, rel);

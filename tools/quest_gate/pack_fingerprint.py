@@ -197,13 +197,11 @@ def input_fingerprint():
     for tree in INPUT_TREES:
         digest.update(("tree %s\n" % tree).encode("utf-8"))
         count += _walk(os.path.join(CONTENT, tree), digest)
-    # sscompile opens interfaces/<name>.compack for every interface symbol.
+    # sscompile opens each interface symbol's .compack, where its pack line's
+    # file() says: interfaces/<rev>/ (the first cache it was in), or the top.
     digest.update(b"interfaces\n")
-    interfaces = os.path.join(CONTENT, "interfaces")
-    for entry in sorted(os.scandir(interfaces), key=lambda e: e.name):
-        if entry.name.endswith(".compack") and entry.is_file():
-            digest.update(_stat_line(entry.path, entry.stat()).encode("utf-8"))
-            count += 1
+    count += _walk(os.path.join(CONTENT, "interfaces"), digest,
+                   accept=lambda name: name.endswith(".compack"))
     serverscript = os.path.join(REPO_ROOT, "src", "serverscript")
     for entry in sorted(os.scandir(serverscript), key=lambda e: e.name):
         if entry.is_file() and os.path.splitext(entry.name)[1] in (".c", ".h"):

@@ -221,8 +221,18 @@ def read_names(path):
     return out
 
 
-def split_pack_value(path, n, value):
-    """`name [hashcode(N)|hashname("...")]` -> (name, hash attribute or None)."""
+def split_pack_value(path, n, value, with_file=False):
+    """`name [hashcode(N)|hashname("...")] [file("...")]` -> (name, hash
+    attribute or None), and with `with_file` the `file("...")` path or None
+    (where the group's bytes are: `<asset>/<rev>/...`, the first-seen layout,
+    docs/PACK_REVCONFIG.md)."""
+    file_ = None
+    # A trailing `// comment` follows every field.
+    value = re.sub(r'\s+//.*$', '', value)
+    m = re.search(r'\s*file\("([^"]*)"\)\s*$', value)
+    if m:
+        file_ = m.group(1)
+        value = value[:m.start()]
     parts = value.split(None, 1)
     name = parts[0] if parts else ""
     attr = parts[1].strip() if len(parts) > 1 else None
@@ -234,6 +244,8 @@ def split_pack_value(path, n, value):
     if attr is not None and not HASH_ATTR.match(attr):
         raise Gap("%s:%d: %r after the name is not a hashcode()/hashname() the "
                   "generator knows" % (path, n, attr))
+    if with_file:
+        return name, attr, file_
     return name, attr
 
 
@@ -680,7 +692,7 @@ def generate(content, out_name, base, force=False, scripts=None,
                     path, n, value)[0]))
             continue
         for gid, value, n in read_id_table(path, "pack"):
-            name, attr = split_pack_value(path, n, value)
+            name, attr, file_ = split_pack_value(path, n, value, with_file=True)
             if pure and gid not in inventory[index]:
                 if own:
                     raise Gap("%s/%s:%d: group %d is not in the base cache, and a pure "
@@ -701,6 +713,10 @@ def generate(content, out_name, base, force=False, scripts=None,
                 # The world's own file for a group the cache has.
                 fields += ' file("%s/%s")' % (world_files[index][name], name)
                 world_used.add((index, name))
+            elif file_:
+                # Where the revision's line says the bytes are: the folder of
+                # the cache they were first seen in (`osrs1/`, `osrs243/`).
+                fields += ' file("%s")' % file_
             lines.append("%d = %s%s" % (gid, name, fields))
         # A world's own groups (configs/<world>/<this file>): one the cache
         # lacks is added; one the cache has is the line above, which already

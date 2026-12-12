@@ -42,6 +42,8 @@
 #include <time.h>
 #include <utime.h>
 
+static void tree_path(const char* content, const char* rel, char* out, size_t out_size);
+
 static int g_checks;
 static int g_failures;
 
@@ -383,9 +385,12 @@ check_every_pack_name(
     if( dir )
         closedir(dir);
 
-    snprintf(dir_path, sizeof(dir_path), "%s/interfaces", content);
+    /* The tree revision's interfaces, interfaces/<rev>/ (what the catalog
+     * lists); the few at the top of interfaces/ no pack line names. */
+    tree_path(content, "interfaces/x", dir_path, sizeof(dir_path));
+    dir_path[strlen(dir_path) - 2] = '\0';
     dir = opendir(dir_path);
-    check(dir != NULL, "interfaces/ opens");
+    check(dir != NULL, "interfaces/<rev>/ opens");
     while( dir && (entry = readdir(dir)) != NULL )
     {
         char path[2048];
@@ -475,8 +480,13 @@ part_a(const char* content)
     check_every_pack_name(catalog, content);
 
     /* the atlas */
-    snprintf(path, sizeof(path), "%s/maps", content);
+    /* The tree's own squares, maps/<rev>/ (first seen), and every world's
+     * maps/<world>/. Squares at the top of maps/ no pack names are not the
+     * tree's and not listed. */
+    tree_path(content, "maps/x", path, sizeof(path));
+    path[strlen(path) - 2] = '\0';
     squares_on_disk = count_files(path, ".jm2");
+    snprintf(path, sizeof(path), "%s/maps", content);
     {
         DIR* dir;
         struct dirent* entry;
@@ -494,6 +504,14 @@ part_a(const char* content)
             if( sscanf(entry->d_name, "m%d_%d%n", &x, &z, &used) == 2 && entry->d_name[used] == '\0' )
                 continue;
             snprintf(world, sizeof(world), "%s/maps/%s", content, entry->d_name);
+            {
+                char tree_maps[2048];
+
+                tree_path(content, "maps/x", tree_maps, sizeof(tree_maps));
+                tree_maps[strlen(tree_maps) - 2] = '\0';
+                if( strcmp(world, tree_maps) == 0 )
+                    continue; /* counted above */
+            }
             squares_on_disk += count_files(world, ".jm2");
         }
         if( dir )
@@ -520,7 +538,8 @@ part_a(const char* content)
     {
         DIR* dir;
         struct dirent* entry;
-        snprintf(path, sizeof(path), "%s/maps", content);
+        tree_path(content, "maps/x", path, sizeof(path));
+        path[strlen(path) - 2] = '\0';
         dir = opendir(path);
         while( dir && (entry = readdir(dir)) != NULL )
         {
@@ -675,6 +694,38 @@ static const char* k_overlay_loc =
     "category=overlay_cat\n"
     "extra_overlay_field=yes\n";
 
+/** `<content>/<rel>` of the real tree, with a Jagex asset kind's folder
+ *  (`maps/`, `worldmap/areas/`, `interfaces/`) replaced by the tree
+ *  revision's, `maps/<rev>/`: assets are filed by the first cache they
+ *  appeared in (docs/PACK_REVCONFIG.md, "First seen"). */
+static void
+tree_path(
+    const char* content,
+    const char* rel,
+    char* out,
+    size_t out_size)
+{
+    static const char* const kinds[] = { "maps/", "worldmap/areas/", "interfaces/" };
+    char rev[128];
+    struct stat st;
+
+    snprintf(out, out_size, "%s/%s", content, rel);
+    if( !RSCache_TreeRev(content, rev, sizeof(rev)) )
+        return;
+    for( size_t i = 0; i < sizeof(kinds) / sizeof(kinds[0]); i++ )
+    {
+        size_t length = strlen(kinds[i]);
+        char dir[1024];
+
+        if( strncmp(rel, kinds[i], length) != 0 )
+            continue;
+        snprintf(dir, sizeof(dir), "%s/%.*s/%s", content, (int)(length - 1), kinds[i], rev);
+        if( stat(dir, &st) == 0 && S_ISDIR(st.st_mode) )
+            snprintf(out, out_size, "%s/%s", dir, rel + length);
+        return;
+    }
+}
+
 static int
 build_scratch(
     const char* content,
@@ -701,7 +752,7 @@ build_scratch(
     }
     for( size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++ )
     {
-        snprintf(from, sizeof(from), "%s/%s", content, copies[i]);
+        tree_path(content, copies[i], from, sizeof(from));
         snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);
     }

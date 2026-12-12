@@ -132,7 +132,7 @@ with open(os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack"), enco
     for _line in _h:
         _k, _, _v = _line.strip().partition("=")
         if _k.isdigit():
-            SOUNDS[int(_k)] = _v
+            SOUNDS[int(_k)] = _v.split()[0] if _v.split() else _v  # name, not its file()
 
 
 def angle_toward(dx, dz):

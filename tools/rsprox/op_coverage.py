@@ -131,7 +131,7 @@ class Tree:
 def placements(tree):
     idname = {k: {i: n for n, i in tree.rec[k][1].items()} for k in ("loc", "npc")}
     placed = {"loc": collections.Counter(), "npc": collections.Counter()}
-    for p in glob.glob(os.path.join(ROOT, "maps", "*.jl2")):
+    for p in glob.glob(os.path.join(name_ids.tree_asset_dir(ROOT, "maps"), "*.jl2")):
         sec = None
         for line in open(p):
             if line.startswith("===="):

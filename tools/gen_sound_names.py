@@ -91,6 +91,11 @@ def sanitise(names):
     return out
 
 
+# What follows each line's name (` hashname(..)`, ` file("osrs243/..")`),
+# by id: a rename keeps it, so the group keeps its bytes' path.
+SUFFIX = {}
+
+
 def existing_pack(path):
     rows = {}
     if not path.exists():
@@ -98,8 +103,10 @@ def existing_pack(path):
     for line in path.read_text(encoding="utf-8").splitlines():
         if "=" in line:
             k, v = line.split("=", 1)
+            words = v.strip().split(None, 1)
             try:
-                rows[int(k)] = v.strip()
+                rows[int(k)] = words[0] if words else ""
+                SUFFIX[int(k)] = " " + words[1] if len(words) > 1 else ""
             except ValueError:
                 pass
     return rows
@@ -140,7 +147,7 @@ def main():
 
     if args.write:
         PACK.write_text(
-            "\n".join("%d=%s" % (i, new[i]) for i in sorted(new)) + "\n",
+            "\n".join("%d=%s%s" % (i, new[i], SUFFIX.get(i, "")) for i in sorted(new)) + "\n",
             encoding="utf-8",
         )
         print("wrote %s" % PACK, file=sys.stderr)

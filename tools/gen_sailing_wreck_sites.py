@@ -17,6 +17,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 OUT = os.path.join(CONTENT, "server", "scripts", "sailing", "scripts", "sailing_wreck_sites.rs2")
@@ -52,7 +55,7 @@ def main():
             sys.exit("no loc id for " + sym)
         stump_of[ids[sym]] = kind
     sites = {k: [] for k in KINDS}
-    for path in sorted(glob.glob(os.path.join(CONTENT, "maps", "m*.jl2"))):
+    for path in sorted(glob.glob(os.path.join(name_ids.tree_asset_dir(CONTENT, "maps"), "m*.jl2"))):
         m = re.search(r"m(\d+)_(\d+)\.jl2$", path)
         mx, mz = int(m.group(1)), int(m.group(2))
         with open(path, encoding="utf-8", errors="replace") as f:

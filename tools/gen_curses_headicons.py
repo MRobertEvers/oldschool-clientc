@@ -53,9 +53,11 @@ import argparse
 import shutil
 from pathlib import Path
 
+import name_ids
+
 ROOT = Path(__file__).resolve().parents[1]
 TREE = ROOT / "OSRS-Content/osrs-content"
-BASE_GROUP = TREE / "sprites/headicons_prayer"
+BASE_GROUP = Path(name_ids.asset_path(str(TREE), "sprites", "headicons_prayer"))
 WORLD_OUT = TREE / "sprites/torirs_extras/headicons_prayer"
 
 # rev558 group 440 frame -> the curse it belongs to, in the order they are

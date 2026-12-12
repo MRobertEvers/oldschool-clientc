@@ -42,6 +42,9 @@ import os
 import re
 import statistics
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 from concurrent.futures import ProcessPoolExecutor
 
 # Single spawns our .spawn files already place where a wanderer's median
@@ -183,7 +186,7 @@ def scripted_names():
 
 def cmd_build(args):
     npcs = read_records(os.path.join(CONTENT, "configs", "all.npc"))
-    maps = set(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(CONTENT, "maps", "m*_*.jl2")))
+    maps = set(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(name_ids.tree_asset_dir(CONTENT, "maps"), "m*_*.jl2")))
     ours = our_spawns()
     grid = collections.defaultdict(list)
     squares = set()

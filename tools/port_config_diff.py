@@ -107,7 +107,8 @@ def load_pack(path):
             ident, name = line.split("=", 1)
             if not ident.strip().lstrip("-").isdigit():
                 continue
-            out.setdefault(re.sub(r"\s*//.*$", "", name).strip(), int(ident.strip()))
+            name = re.sub(r"\s*//.*$", "", name).strip()
+            out.setdefault(name.split()[0] if name else name, int(ident.strip()))  # not its file()
     return out
 
 
@@ -167,13 +168,12 @@ class Tree:
         self.unnamed = {"synth", "midi"}
 
         self.components = set()
-        idir = os.path.join(tree, "interfaces")
-        if os.path.isdir(idir):
-            for f in os.listdir(idir):
-                if not f.endswith(".compack"):
-                    continue
-                iface = f[: -len(".compack")]
-                for name in load_pack(os.path.join(idir, f)):
+        # Each interface's .compack is where its pack line's file() says
+        # (interfaces/osrs243/, interfaces/osrs1/: the first cache it was in).
+        for iface, stem in name_ids.asset_files(tree, "interfaces").items():
+            path = os.path.join(tree, "interfaces", stem + ".compack")
+            if os.path.isfile(path):
+                for name in load_pack(path):
                     self.components.add(iface + ":" + name)
 
         self.constants = set()

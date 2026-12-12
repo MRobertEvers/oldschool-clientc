@@ -74,7 +74,7 @@ if os.path.exists(_PACK):
     for _line in open(_PACK, errors="replace"):
         _k, _, _v = _line.strip().partition("=")
         if _k.isdigit():
-            SOUND_NAMES[int(_k)] = _v
+            SOUND_NAMES[int(_k)] = _v.split()[0] if _v.split() else _v  # name, not its file()
 
 
 def num(text, key, default=None):

@@ -569,6 +569,9 @@ def read_id_map(path, encoding="utf-8"):
             if not line or line.startswith("//"):
                 continue
             raw_id, eq, name = line.partition("=")
+            # A pack line may carry fields after the name (`hashname("...")`,
+            # `file("...")`, rscache_packline.h): the name is the first word.
+            name = name.split()[0] if name.split() else name
             if eq and _INT_RE.match(raw_id):
                 by_name.setdefault(name, int(raw_id))
     return by_name
@@ -615,8 +618,8 @@ class Names:
             iface, colon, child = name.partition(":")
             if not colon:
                 raise KeyError("component %r is not interface:child" % name)
-            children = self._map("com:" + iface, os.path.join(
-                self.content, "interfaces", "%s.compack" % iface))
+            children = self._map("com:" + iface, name_ids.asset_path(
+                self.content, "interfaces", iface) + ".compack")
             return (self.id("interface", iface) << 16) | _lookup(children, "component", name, child)
         return _lookup(self.table(kind), kind, name, name)
 

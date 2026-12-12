@@ -172,7 +172,7 @@ def load_synth_names(path):
                 head, tail = line.split("=", 1)
                 head = head.strip()
                 if head.isdigit():
-                    names[int(head)] = tail.strip()
+                    names[int(head)] = tail.split()[0] if tail.split() else ""  # not its file()
     return names
 
 

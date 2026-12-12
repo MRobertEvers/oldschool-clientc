@@ -60,6 +60,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -115,7 +116,7 @@ def slugify(text):
 def read_labels(tree, report):
     """Surface world-map labels: `label<N>=name,x,z,size`, world coords, plane 0."""
     out = []
-    path = os.path.join(tree, "worldmap", "areas", "labels_10.wml")
+    path = name_ids.asset_path(tree, "worldmap/areas", "labels_10") + ".wml"
     if not os.path.exists(path):
         report.append("labels_10.wml missing -- no surface place names")
         return out
@@ -139,7 +140,7 @@ def read_worldmap_areas(tree, report):
     underground.
     """
     out = []
-    path = os.path.join(tree, "worldmap", "areas", "details.wma")
+    path = name_ids.asset_path(tree, "worldmap/areas", "details") + ".wma"
     if not os.path.exists(path):
         report.append("details.wma missing -- no underground map names")
         return out

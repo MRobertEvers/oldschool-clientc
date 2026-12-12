@@ -119,6 +119,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 import config_text
 
 # Layer order is the whole decision procedure: the first one that answers wins.
@@ -435,7 +438,7 @@ def load_roof(content_dir, squares):
     """
     out = {}
     for map_x, map_z in sorted(squares):
-        path = os.path.join(content_dir, "maps", "m%d_%d.jm2" % (map_x, map_z))
+        path = os.path.join(name_ids.tree_asset_dir(content_dir, "maps"), "m%d_%d.jm2" % (map_x, map_z))
         if not os.path.exists(path):
             continue
         section = None

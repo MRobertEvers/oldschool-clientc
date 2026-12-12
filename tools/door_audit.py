@@ -39,6 +39,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 import config_text
 
 DOOR_WORDS = ("door", "gate", "portcullis")
@@ -113,7 +116,7 @@ def load_script_bindings(tree):
 def load_placements(tree):
     placed = collections.Counter()
     shapes = collections.defaultdict(collections.Counter)
-    for p in glob.glob(os.path.join(tree, "maps", "*.jl2")):
+    for p in glob.glob(os.path.join(name_ids.tree_asset_dir(tree, "maps"), "*.jl2")):
         with open(p, encoding="utf8", errors="replace") as f:
             for line in f:
                 m = JL2_LINE_RE.match(line)
@@ -382,7 +385,7 @@ def load_placement_tiles(tree):
     """
     tiles = collections.defaultdict(list)
     by_id = collections.defaultdict(list)
-    for p in glob.glob(os.path.join(tree, "maps", "*.jl2")):
+    for p in glob.glob(os.path.join(name_ids.tree_asset_dir(tree, "maps"), "*.jl2")):
         base = os.path.basename(p)[1:-4]
         mx, mz = (int(v) for v in base.split("_"))
         with open(p, encoding="utf8", errors="replace") as f:

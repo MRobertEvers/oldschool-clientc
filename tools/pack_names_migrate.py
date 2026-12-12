@@ -922,7 +922,10 @@ def our_loc_ids(tree: Path) -> dict[int, str]:
 def step_maps(args, report: list[str]) -> None:
     tree = args.content
     files = lines = 0
-    for maps in (tree / "maps",):
+    import name_ids  # noqa: E402
+
+    # The tree's squares: maps/<rev>/, the first cache they were in.
+    for maps in (Path(name_ids.tree_asset_dir(str(tree), "maps")),):
         if not maps.is_dir():
             continue
         ours = our_loc_ids(tree)

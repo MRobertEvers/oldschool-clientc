@@ -33,6 +33,12 @@ test-editor-cmd test-editor-jm2 test-editor-derive test-editor-save test-torirsm
 # (RSCache_NameIdsLoad); the save test links it by hand in src/makefile.
 test-editor-save: TORIMEM_SRCS += $(RSCACHE_DIR)/src/rscache_nameids.c
 
+# editor_doc.c finds the tree's own asset folders (maps/<rev>/, the first-seen
+# layout) through meta.ini's revision (RSCache_TreeRev): every test that links
+# editor_doc.c by hand links the loader too.
+test-editor-cmd test-editor-jm2 test-editor-region-ops test-editor-npc: \
+	TORIMEM_SRCS += $(RSCACHE_DIR)/src/rscache_nameids.c
+
 # The codec: the byte-exact round trip over every configs/all.* and every
 # server/scripts/**/configs/*.{loc,npc,obj,varp,varbit,enum,struct,param,inv}
 # (plus the typed files elsewhere and the lanes' configs, counted apart), an

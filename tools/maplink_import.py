@@ -485,8 +485,8 @@ def harvest(content, data_dir, include_near_miss):
     loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
     npc_records = read_configs(os.path.join(content, "configs", "all.npc"))
     npc_names = read_compack(os.path.join(content, "configs", "all.npc.compack"))
-    placements = read_placements(os.path.join(content, "maps"))
-    footprints = read_footprints(os.path.join(content, "maps"), loc_names, loc_records)
+    placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
+    footprints = read_footprints(name_ids.tree_asset_dir(content, "maps"), loc_names, loc_records)
 
     tsv_path = os.path.join(data_dir, "transports", "transports.tsv")
     rows = read_tsv(tsv_path)
@@ -583,8 +583,8 @@ def harvest_transitions(content, data_dir):
     loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
     npc_records = read_configs(os.path.join(content, "configs", "all.npc"))
     npc_names = read_compack(os.path.join(content, "configs", "all.npc.compack"))
-    placements = read_placements(os.path.join(content, "maps"))
-    footprints = read_footprints(os.path.join(content, "maps"), loc_names, loc_records)
+    placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
+    footprints = read_footprints(name_ids.tree_asset_dir(content, "maps"), loc_names, loc_records)
 
     accepted = []  # (origin, dest, name, slots, verb, 'transition')
     tile_matched = []  # (row's object id, cache loc name, origin) — accepted by resolve_on_tile
@@ -668,7 +668,7 @@ def harvest_agility(content, data_dir):
     reported and left undone rather than approximated."""
     loc_records = read_configs(os.path.join(content, "configs", "all.loc"))
     loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
-    placements = read_placements(os.path.join(content, "maps"))
+    placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
 
     rows = read_tsv(os.path.join(data_dir, "transports", "agility_shortcuts.tsv"))
     accepted = []  # (origin, dest, name, slots, verb, level)

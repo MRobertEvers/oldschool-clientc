@@ -193,7 +193,7 @@ load_square(
     struct Editor_ParseResult parsed;
 
     Editor_SquareInit(square, map_x, map_z);
-    snprintf(path, sizeof(path), "%s/maps/m%d_%d.jm2", content_dir, map_x, map_z);
+    snprintf(path, sizeof(path), "%s/%s/m%d_%d.jm2", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"), map_x, map_z);
     text = slurp(path, &size);
     if( !text )
         return 0;
@@ -201,7 +201,7 @@ load_square(
     free(text);
     if( parsed.status != EDITOR_PARSE_OK )
         return 0;
-    snprintf(path, sizeof(path), "%s/maps/m%d_%d.jl2", content_dir, map_x, map_z);
+    snprintf(path, sizeof(path), "%s/%s/m%d_%d.jl2", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"), map_x, map_z);
     text = slurp(path, &size);
     if( text )
     {
@@ -2479,7 +2479,7 @@ mirror_phase(
         for( int f = 0; f < 2; f++ )
         {
             const char* ext = f == 0 ? "jm2" : "jl2";
-            snprintf(from, sizeof(from), "%s/maps/m%d_%d.%s", content_dir, k_squares[q][0],
+            snprintf(from, sizeof(from), "%s/%s/m%d_%d.%s", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"), k_squares[q][0],
                 k_squares[q][1], ext);
             snprintf(path, sizeof(path), "%s/maps/m%d_%d.%s", tmp_dir, k_squares[q][0],
                 k_squares[q][1], ext);

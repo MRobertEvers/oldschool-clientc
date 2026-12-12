@@ -33,6 +33,7 @@ import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 import { parseIf, parseCompack, emitCompack, nextFileId } from './if_record.js';
+import { interfacePath } from './pack.js';
 
 export class ExportError extends Error {
     constructor(message) {
@@ -52,7 +53,7 @@ export function saveInterface({
     contentDir, name, edits = {}, scripts = {}, cs2Tool = null, dryRun = false,
 } = {}) {
     if( !contentDir ) throw new ExportError('an export needs a content tree');
-    const ifPath = join(contentDir, 'interfaces', `${name}.if`);
+    const ifPath = interfacePath(contentDir, name, 'if');
     if( !existsSync(ifPath) ) throw new ExportError(`no ${name}.if to edit`);
 
     const original = readFileSync(ifPath, 'utf8');
@@ -157,8 +158,8 @@ function verifyScript(cs2Tool, contentDir, name, source) {
  * silently addresses the new one.
  */
 export function addComponent({ contentDir, name, blockName, fields = {}, dryRun = false } = {}) {
-    const ifPath = join(contentDir, 'interfaces', `${name}.if`);
-    const compackPath = join(contentDir, 'interfaces', `${name}.compack`);
+    const ifPath = interfacePath(contentDir, name, 'if');
+    const compackPath = interfacePath(contentDir, name, 'compack');
     if( !existsSync(ifPath) ) throw new ExportError(`no ${name}.if`);
 
     const record = parseIf(readFileSync(ifPath, 'utf8'));

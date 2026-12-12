@@ -108,7 +108,7 @@ for pack, label in [("4_soundeffects", "sound"), ("3_interfaces", "interface"),
         if "=" not in line:
             continue
         i, _, name = line.partition("=")
-        name = name.strip()
+        name = name.split()[0] if name.split() else ""  # not its file()
         if wanted(name):
             rows.append((int(i), name))
     if rows:

@@ -43,6 +43,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 from cox_template_survey import read_jl2, read_names, square_path  # noqa: E402
 
 ROOT = HERE.parent
@@ -67,7 +68,7 @@ PACK_LOCAL = re.compile(r"~cox_pack_local\((\d+),\s*(\d+)\)")
 
 
 def real_chest_set(names: dict, map_x: int, map_z: int, cell_x: int, cell_z: int) -> set:
-    path = square_path(str(CONTENT / "maps"), map_x, map_z)
+    path = square_path(name_ids.tree_asset_dir(str(CONTENT), "maps"), map_x, map_z)
     found = set()
     for _plane, lx, lz, loc_id in read_jl2(path):
         if names.get(loc_id, "") != "raids_thievingchest_closed":

@@ -22,15 +22,42 @@ export function treePackDir(contentDir) {
     throw new Error(`${join(contentDir, 'meta.ini')} names no [cache] rev_name: its pack/<rev>/ is not known`);
 }
 
-const HASH_SUFFIX = /^(.*?)(\s+hash(?:name|code)\s*\([\s\S]*\))\s*$/;
+/* `name [hashname("..")|hashcode(N)] [file("path")]`: the file() field, when
+ * present, is last (docs/PACK_REVCONFIG.md). */
+const PACK_SUFFIX = /^(.*?)((?:\s+hash(?:name|code)\s*\((?:"[^"]*"|[^)]*)\))?(?:\s+file\s*\("([^"]*)"\))?)\s*$/;
 
-/** Split the canonical asset name from cachepack's optional hash annotation. */
+/**
+ * Split the canonical asset name from cachepack's optional hash annotation and
+ * file() field. `suffix` is everything after the name, kept verbatim so a
+ * rewritten line keeps both; `file` is the file() path or ''.
+ */
 export function splitPackName(value) {
     const text = String(value ?? '').trim();
-    const match = HASH_SUFFIX.exec(text);
+    const match = PACK_SUFFIX.exec(text);
     return match
-        ? { name: match[1].trim(), suffix: match[2] }
-        : { name: text, suffix: '' };
+        ? { name: match[1].trim(), suffix: match[2], file: match[3] ?? '' }
+        : { name: text, suffix: '', file: '' };
+}
+
+/**
+ * Where an interface's source lives: `<contentDir>/interfaces/<file>.<ext>`,
+ * with `<file>` the tree pack line's file() (`osrs243/<name>`, `osrs1/<n>` --
+ * Jagex interfaces sit in the folder of the first cache they appeared in) or,
+ * for an interface no pack line places, its name at the top of interfaces/.
+ */
+export function interfacePath(contentDir, name, ext) {
+    const pack = join(treePackDir(contentDir), '3_interfaces.pack');
+    let stem = name;
+    for( const raw of readFileSync(pack, 'utf8').split('\n') ) {
+        const line = raw.replace(/\/\/.*$/, '').trim();
+        const split = line.indexOf('=');
+        if( split < 1 ) continue;
+        const parsed = splitPackName(line.slice(split + 1));
+        if( parsed.name !== name ) continue;
+        if( parsed.file ) stem = parsed.file;
+        break;
+    }
+    return join(contentDir, 'interfaces', `${stem}.${ext}`);
 }
 
 /** Return only the canonical name used by source filenames and runtime lookup. */

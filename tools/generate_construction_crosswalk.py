@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 import config_text
+import name_ids
 
 from check_construction_catalog import (
     CONSTRUCTION_STAT_ID,
@@ -65,7 +66,7 @@ def room_template_placements(content: Path, room, loc_id_to_name, loc_by_name):
         return []
     source_x = STYLE_ORIGIN_X + offset[0]
     source_z = STYLE_ORIGIN_Z + offset[1]
-    map_path = content / "maps" / f"m{source_x // 64}_{source_z // 64}.jl2"
+    map_path = Path(name_ids.tree_asset_dir(str(content), "maps")) / f"m{source_x // 64}_{source_z // 64}.jl2"
     if not map_path.exists():
         raise CatalogError(f"{room.name}: missing source map {map_path.name}")
     origin_x = source_x % 64

@@ -343,6 +343,9 @@ struct Sym
 {
     char* name;
     int id;
+    /* The line's `file("...")`, where the group's files are (an interface's
+     * compack: `interfaces/<rev>/...`, first seen); NULL: its name. */
+    char* file;
 };
 
 struct SymTable
@@ -373,6 +376,7 @@ sym_add(struct SymTable* t, char const* name, int id)
     t->rows[t->count].name = strdup(name);
     assert(t->rows[t->count].name);
     t->rows[t->count].id = id;
+    t->rows[t->count].file = NULL;
     t->count++;
 }
 
@@ -403,11 +407,22 @@ sym_load(struct SymTable* t, char const* path, char const* prefix)
         if( end == line )
             continue;
         end = eq + 1 + strcspn(eq + 1, "\r\n \t");
-        *end = '\0';
-        if( !eq[1] )
-            continue;
-        snprintf(full, sizeof(full), "%s%s", prefix ? prefix : "", eq + 1);
-        sym_add(t, full, (int)id);
+        {
+            char* file = *end && *end != '\n' && *end != '\r' ? strstr(end + 1, "file(\"") : NULL;
+            char* close = file ? strchr(file + 6, '"') : NULL;
+
+            *end = '\0';
+            if( !eq[1] )
+                continue;
+            snprintf(full, sizeof(full), "%s%s", prefix ? prefix : "", eq + 1);
+            sym_add(t, full, (int)id);
+            if( close )
+            {
+                *close = '\0';
+                t->rows[t->count - 1].file = strdup(file + 6);
+                assert(t->rows[t->count - 1].file);
+            }
+        }
         n++;
     }
     fclose(f);
@@ -513,7 +528,8 @@ sym_load_components(char const* dir)
         char prefix[600];
         int c;
 
-        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", dir, ifaces->rows[i].name);
+        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", dir,
+                 ifaces->rows[i].file ? ifaces->rows[i].file : ifaces->rows[i].name);
         if( !sym_load(&children, path, NULL) )
             continue;
         snprintf(prefix, sizeof(prefix), "%s:", ifaces->rows[i].name);

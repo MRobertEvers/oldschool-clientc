@@ -90,7 +90,7 @@ check_square(
     struct ToriRS_MapFloor* floors;
     int mismatches = 0;
 
-    snprintf(path, sizeof(path), "%s/maps/m%d_%d.jm2", content_dir, map_x, map_z);
+    snprintf(path, sizeof(path), "%s/%s/m%d_%d.jm2", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"), map_x, map_z);
     text = slurp(path, &text_size);
     if( !text )
         return;
@@ -256,7 +256,7 @@ main(
         return 2;
     }
 
-    snprintf(maps_dir, sizeof(maps_dir), "%s/maps", content_dir);
+    snprintf(maps_dir, sizeof(maps_dir), "%s/%s", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"));
     dir = opendir(maps_dir);
     if( !dir )
     {

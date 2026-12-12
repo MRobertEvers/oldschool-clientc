@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 import { delay, evaluate, launchChrome, navigate, openPage } from './cdp.mjs';
 import { serveClient } from '../src/dev_client.js';
+import { interfacePath } from '../src/pack.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -49,7 +50,7 @@ const port = Number(flag('port', '8244'));
  * read came from this edit and from nowhere else.
  */
 const NAME = 'vm_kudos_info';
-const TARGET = join(content, 'interfaces', `${NAME}.if`);
+const TARGET = interfacePath(content, NAME, 'if');
 const FROM = 's:Kudos List';
 const TO = 's:Zzzz Edited';
 

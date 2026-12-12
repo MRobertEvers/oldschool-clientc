@@ -176,7 +176,7 @@ main(
     content_dir = argv[1];
     limit = argc > 2 ? atoi(argv[2]) : 0;
 
-    snprintf(maps_dir, sizeof(maps_dir), "%s/maps", content_dir);
+    snprintf(maps_dir, sizeof(maps_dir), "%s/%s", content_dir, Editor_DocTreeAssetDir(content_dir, "maps"));
     dir = opendir(maps_dir);
     if( !dir )
     {

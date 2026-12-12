@@ -68,9 +68,9 @@ test-editor-panels:
 		$(OBJ_DIR)/tmp/editor_panels/server/scripts/areas/world/configs \
 		$(OBJ_DIR)/tmp/editor_panels/server/scripts/areas/edited/configs
 	for sq in m50_50 m50_51 m51_50 m27_83 m51_196; do \
-		cp $(EDITOR_CONTENT_DIR)/maps/$$sq.jm2 $(EDITOR_CONTENT_DIR)/maps/$$sq.jl2 \
+		cp $(EDITOR_TREE_MAPS)/$$sq.jm2 $(EDITOR_TREE_MAPS)/$$sq.jl2 \
 			$(OBJ_DIR)/tmp/editor_panels/maps/ ; done
-	cp $(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2 \
+	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld/
 	cp $(EDITOR_CONTENT_DIR)/configs/all.underlay $(EDITOR_CONTENT_DIR)/configs/all.overlay \
 		$(EDITOR_CONTENT_DIR)/configs/all.underlay.compack \

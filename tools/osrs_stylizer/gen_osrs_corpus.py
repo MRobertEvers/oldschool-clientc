@@ -29,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 
 DEFAULT_VIEWER = os.path.join(REPO, "src", "build_win64_opt", "rs2012_model_view.exe")
-DEFAULT_MODELS = os.path.join(REPO, "OSRS-Content", "osrs-content", "models")
+# The tree revision's own models: models/<rev>/, the first cache they were in.
+DEFAULT_MODELS = os.path.join(REPO, "OSRS-Content", "osrs-content", "models", "osrs243")
 DEFAULT_OUT = os.path.join(HERE, "data", "osrs")
 
 # Shared with the high-poly corpus renderer: BOTH classes render on this same

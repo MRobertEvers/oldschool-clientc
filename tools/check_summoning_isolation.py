@@ -142,7 +142,7 @@ def check(tree: Path) -> int:
                 continue
             raw_id, name = line.split("=", 1)
             try:
-                lane_script_rows[int(raw_id)] = name
+                lane_script_rows[int(raw_id)] = name.split()[0] if name.split() else ""
             except ValueError:
                 errors.append(f"{lane_scripts}:{line_no}: invalid clientscript id")
         expected_scripts = {

@@ -489,15 +489,19 @@ byte from zlib level 6 (memLevel 8, the fixed header
 --src TREE` is its gate: it packs the tree with no base and fails on any
 group or table that differs.
 
-### One folder per kind of asset, shared by every revision
+### First seen: one folder per kind, one subfolder per revision
 
-Assets are filed by what they are, not by which revision they came from.
-`models/` holds every model the tree has: all of 243's, and after OS1 is
-unpacked, the OS1 models that 243 does not have. The same holds for
-`sprites/`, `maps/`, `interfaces/`, `songs/` and the rest.
+Assets are filed by what they are, then by the first Jagex cache their bytes
+appeared in. Only Jagex's caches count (today `osrs1` and `osrs243`, oldest
+first: `REVISIONS` in tools/content_assets.py). An asset lives in
+`<kind>/<rev>/`, where `<rev>` is the earliest of them that has it, and
+nothing of Jagex's sits at the top of `<kind>/`:
 
 ```
-<content>/models/ sprites/ maps/ ...   one pool per kind, for every revision
+<content>/models/osrs1/                the models OS1's cache has (243 names
+                                       the ones it shares with OS1 here too)
+<content>/models/osrs243/              the models 243 added
+<content>/models/torirs/ torirs_extras/  what the tree authors (not Jagex's)
 <content>/configs/                     config records, one set of files per revision
 <content>/server/scripts/<rev>/        scripts, one folder per revision, features inside
                                        it; a revision's folder holds only the scripts
@@ -505,18 +509,46 @@ unpacked, the OS1 models that 243 does not have. The same holds for
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
 ```
 
-- **A revision's pack file says which file is which id.** `pack/osrs1/7_models.pack`
-  lists OS1's models under the ids Jagex gave them at revision 1, each
-  naming a file in `models/`. `pack/osrs243/7_models.pack` does the same
-  for 243. The two can name the same file under different ids.
+The same holds for every asset kind: `animsets/ framemaps/ interfaces/
+synth/ maps/ songs/ models/ sprites/ textures/ binary/ jingles/ scripts/
+fonts/ samples/ patches/ defaults/ worldmap/{geography,areas,ground}/
+dbindex/ animayas/`.
+
+- **A revision's pack file says which file is which id, always by path.**
+  Every line names its files with `file("<rev>/<name>")`, relative to the
+  kind's folder: `pack/osrs1/7_models.pack` names OS1's models in
+  `models/osrs1/`, and `pack/osrs243/7_models.pack` names 243's in
+  `models/osrs243/` and the ones it shares with OS1 in `models/osrs1/`. The
+  two can name the same file under different ids. The worlds generated from
+  243 (`pack/torirs/`, `pack/torirs_extras/`) carry the same file() fields
+  (tools/pack_revconfig_init.py), except where a world names its own file.
+  A line's name stays the record's symbol; file() is only where its bytes are.
+- **One copy.** Bytes OS1 and 243 both have are one file, in `<kind>/osrs1/`,
+  named by both revisions' packs. Which name it is stored under is the
+  first that fits: an existing `osrs1/` group with those bytes, else 243's
+  name for it, else OS1's.
+- **Category subfolders are part of the name.** `models/npc/`, `loc/`,
+  `obj/`, `spot/`, `idk/` and the like are the group's name
+  (`npc/goblin_head`), so they sit under the revision folder:
+  `models/osrs243/npc/goblin_head.model`. A filepack's members are read
+  beside the filepack (`maps/osrs243/m50_50.filepack` names
+  `m50_50.jm2`, `m50_50/2.bin` in `maps/osrs243/`).
 - **Unpacking a revision adds only what is new.** An asset whose bytes are
-  already in the pool is not written again: the pack line names the file
-  that is there. A new asset is written under the name the unpack gives
-  it, in a subfolder named for the revision that brought it
-  (`models/osrs1/...`), so nothing already in the pool is renamed or
-  replaced.
-- **A file in the pool never changes under a revision that names it.** A
-  different model is a different file.
+  already in `<kind>/<r>/` for that revision or an earlier one is not
+  written again: the pack line names the file that is there. A new asset is
+  written under the name the unpack gives it, in the revision's own folder,
+  so nothing already there is renamed or replaced.
+- **A file never changes under a revision that names it.** A different
+  model is a different file.
+- **`.revision` marks a revision's own pack and records folders, not the
+  tree's.** `<kind>/osrs1/` and `pack/osrs1/` hold `.revision`, so the
+  tree's walks (sscompile's, the server's) do not enter them. `<kind>/osrs243/`
+  does not: 243 is the tree's own revision, and a walk over its assets (the
+  interface `.compack`s, the clientscripts) must see them.
+- **What is not Jagex's stays where it was.** `<kind>/torirs/`,
+  `<kind>/torirs_extras/`, an editor-made area or a custom square at the top of
+  `maps/` are the tree's own; no pack line of a Jagex revision names them.
+  `maps/multiway.csv` and `maps/instance_singleway.csv` are server data.
 - **What Jagex's container said about a group** (its compression type,
   version and name hash) is a fact about that revision's cache, so it is
   stated in that revision's pack file, on the group's line, not beside the

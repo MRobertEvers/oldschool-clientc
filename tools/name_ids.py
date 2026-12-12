@@ -96,6 +96,96 @@ def tree_pack(content):
     return os.path.join(content, "pack", tree_rev(content))
 
 
+# The asset kinds the tree's pack files place, by folder: the pack file of
+# pack/<rev>/ whose lines name that folder's groups (docs/PACK_REVCONFIG.md,
+# "First seen": each asset is in `<kind>/<rev>/`, the earliest Jagex cache its
+# bytes appeared in, and a line's `file("...")` says which folder).
+ASSET_PACKS = {
+    "animsets": "0_animations", "framemaps": "1_skeletons", "interfaces": "3_interfaces",
+    "synth": "4_soundeffects", "maps": "5_maps", "songs": "6_musictracks",
+    "models": "7_models", "sprites": "8_sprites", "textures": "9_textures",
+    "binary": "10_binary", "jingles": "11_musicjingles", "scripts": "12_clientscripts",
+    "fonts": "13_fonts", "samples": "14_musicsamples", "patches": "15_musicpatches",
+    "defaults": "17_defaults", "worldmap/geography": "18_worldmapgeography",
+    "worldmap/areas": "19_worldmap", "worldmap/ground": "20_worldmapground",
+    "dbindex": "21_dbtableindex", "animayas": "22_animayas",
+}
+_FILE_FIELD = re.compile(r'file\("([^"]*)"\)')
+_asset_files_cache = {}
+
+
+def asset_files(content, kind):
+    """{group name: file stem under <content>/<kind>/} of the tree's own pack
+    file for `kind`: the line's `file("...")`, else its name."""
+    key = (os.path.abspath(content), kind)
+    if key not in _asset_files_cache:
+        out = {}
+        path = os.path.join(tree_pack(content), ASSET_PACKS[kind] + ".pack")
+        if os.path.isfile(path):
+            with open(path, encoding="latin-1") as f:
+                for raw in f:
+                    s = raw.strip()
+                    if not s or s.startswith(("//", "#", ";")) or "=" not in s:
+                        continue
+                    ident, _, rest = s.partition("=")
+                    if not ident.strip().isdigit():
+                        continue
+                    parts = rest.split()
+                    if not parts:
+                        continue
+                    m = _FILE_FIELD.search(rest)
+                    out[parts[0]] = m.group(1) if m else parts[0]
+        _asset_files_cache[key] = out
+    return _asset_files_cache[key]
+
+
+def asset_path(content, kind, name):
+    """`<content>/<kind>/<stem>` of the tree's group `name` (add the file's
+    extension): where the tree's pack line says its bytes are. A name the
+    pack does not list is the tree revision's own, `<kind>/<rev>/<name>`."""
+    stem = asset_files(content, kind).get(name)
+    if stem is None:
+        stem = "%s/%s" % (tree_rev(content), name)
+    return os.path.join(content, kind, stem)
+
+
+def tree_asset_dir(content, kind):
+    """`<content>/<kind>/<rev>`: the folder of the assets the tree's revision's
+    cache brought (first seen there); `<content>/<kind>` for a tree with no such
+    folder. An asset an earlier revision already had is in that revision's
+    folder (asset_path finds it); a tool that lists every one of the tree's
+    groups of a kind reads asset_files."""
+    try:
+        d = os.path.join(content, kind, tree_rev(content))
+    except ValueError:
+        return os.path.join(content, kind)
+    return d if os.path.isdir(d) else os.path.join(content, kind)
+
+
+def tree_asset_paths(content, kind, ext):
+    """{group name: `<path>.<ext>`} of every group of the tree's pack file for
+    `kind` whose file has that extension (`.if`, `.cs2`, `.jl2`)."""
+    out = {}
+    for name, stem in sorted(asset_files(content, kind).items()):
+        path = os.path.join(content, kind, stem + "." + ext)
+        if os.path.isfile(path):
+            out[name] = path
+    return out
+
+
+def asset_dirs(content, kind):
+    """The folders under <content>/<kind>/ the tree's groups are in (each
+    revision folder the tree's pack file names), for a tool that walks
+    them: `<kind>/osrs1`, `<kind>/osrs243`, ..."""
+    seen = []
+    for stem in asset_files(content, kind).values():
+        top = stem.split("/", 1)[0] if "/" in stem else ""
+        d = os.path.join(content, kind, top) if top else os.path.join(content, kind)
+        if d not in seen:
+            seen.append(d)
+    return sorted(seen)
+
+
 def world_table(content, world, ns):
     """`configs/<world>/<ns>.names`: a world's own table."""
     return os.path.join(content, "configs", world, f"{ns}.names")

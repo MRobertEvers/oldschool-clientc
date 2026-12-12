@@ -59,6 +59,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONTENT = os.path.join(HERE, "..", "OSRS-Content", "osrs-content")
 
@@ -354,7 +357,7 @@ def survey(maps_dir, names, pitch):
 
 
 def main():
-    maps_dir = os.path.join(CONTENT, "maps")
+    maps_dir = name_ids.tree_asset_dir(CONTENT, "maps")
     names = read_names(os.path.join(CONTENT, "configs", "all.loc.compack"))
 
     if "--find" in sys.argv:

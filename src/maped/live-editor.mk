@@ -202,7 +202,7 @@ test-live-editor:
 	rm -rf $(OBJ_DIR)/tmp/live_editor
 	mkdir -p $(OBJ_DIR)/tmp/live_editor/content/maps \
 		$(OBJ_DIR)/tmp/live_editor/content/server/scripts/areas/edited/configs
-	cp $(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2 \
+	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_editor/content/maps/
 	cp editor/live/test/mock_control_peer.py editor/live/test/fake_server.sh editor/live/test/fake_play.sh \
 		$(OBJ_DIR)/tmp/live_editor/
@@ -264,7 +264,7 @@ test-live-panel:
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_panel
 	mkdir -p $(OBJ_DIR)/tmp/live_panel/content/maps
-	cp $(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2 \
+	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_panel/content/maps/
 	cp editor/live/test/mock_control_peer.py $(OBJ_DIR)/tmp/live_panel/
 	./$(OBJ_DIR)/live_panel_test $(abspath $(OBJ_DIR)/tmp/live_panel) \

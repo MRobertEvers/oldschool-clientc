@@ -28,6 +28,7 @@ import re
 from pathlib import Path
 
 import config_text
+import name_ids
 
 try:
     from PIL import Image, ImageDraw
@@ -292,7 +293,7 @@ def main() -> int:
         entries = []
         for setname in OSRS239_ICON_SETS:
             for idx in range(24):
-                d = OSRS239_SPRITES / f"{setname}_{idx}"
+                d = Path(name_ids.asset_path(str(OSRS239_SPRITES.parent), "sprites", f"{setname}_{idx}"))
                 for img in load_frames(d):
                     entries.append((f"{setname[-8:]}.{idx}", img))
         if entries:

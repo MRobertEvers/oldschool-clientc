@@ -2,12 +2,14 @@
 #include "editor_cfg.h"
 #include "editor_if.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 /* ---- square ------------------------------------------------------------- */
 
@@ -544,6 +546,129 @@ Editor_DocSplitSquareKey(
     if( strcmp(out_storage, "maps") == 0 )
         out_storage[0] = '\0';
     return Editor_DocStorageValid(out_storage) && Editor_DocKeyValid(EDITOR_DOC_SQUARE, out_key);
+}
+
+/* ---- the tree's own asset folders ----------------------------------------- */
+
+const char*
+Editor_DocTreeAssetDir(
+    const char* content_dir,
+    const char* kind)
+{
+    /* One answer per (content, kind): the tree does not change revision under
+     * a running editor. A handful of kinds, so a small table. */
+    static struct
+    {
+        char content[1024];
+        char kind[32];
+        char dir[192];
+    } cache[8];
+    static int count;
+    char rev[128];
+    char full[1400];
+    struct stat st;
+    int slot;
+
+    assert(content_dir);
+    assert(kind);
+    for( int i = 0; i < count; i++ )
+    {
+        if( strcmp(cache[i].content, content_dir) == 0 && strcmp(cache[i].kind, kind) == 0 )
+            return cache[i].dir;
+    }
+    slot = count < (int)(sizeof(cache) / sizeof(cache[0])) ? count++ : 0;
+    snprintf(cache[slot].content, sizeof(cache[slot].content), "%s", content_dir);
+    snprintf(cache[slot].kind, sizeof(cache[slot].kind), "%s", kind);
+    snprintf(cache[slot].dir, sizeof(cache[slot].dir), "%s", kind);
+    if( RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+    {
+        snprintf(full, sizeof(full), "%s/%s/%s", content_dir, kind, rev);
+        if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
+            snprintf(cache[slot].dir, sizeof(cache[slot].dir), "%s/%s", kind, rev);
+    }
+    return cache[slot].dir;
+}
+
+/** The pack file stem (`3_interfaces`) of an asset folder, or NULL. */
+static const char*
+tree_asset_pack(const char* kind)
+{
+    static const char* const k_packs[][2] = {
+        { "interfaces", "3_interfaces" },     { "scripts", "12_clientscripts" },
+        { "worldmap/areas", "19_worldmap" },  { "maps", "5_maps" },
+        { "models", "7_models" },             { "sprites", "8_sprites" },
+        { "fonts", "13_fonts" },              { "synth", "4_soundeffects" },
+    };
+    for( size_t i = 0; i < sizeof(k_packs) / sizeof(k_packs[0]); i++ )
+    {
+        if( strcmp(k_packs[i][0], kind) == 0 )
+            return k_packs[i][1];
+    }
+    return NULL;
+}
+
+int
+Editor_DocTreeAssetPath(
+    const char* content_dir,
+    const char* kind,
+    const char* name,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    const char* stem = tree_asset_pack(kind);
+    char pack_dir[1200];
+    char path[1400];
+    char line[1024];
+    char file[512];
+    FILE* in;
+    int written;
+
+    assert(content_dir);
+    assert(kind);
+    assert(name);
+    assert(ext);
+    assert(out);
+    file[0] = '\0';
+    /* The tree's line for `name`: `<id>=<name> ... file("<path>")`. Read
+     * when asked (a document open), not per frame. */
+    if( stem && RSCache_TreePackDir(content_dir, pack_dir, sizeof(pack_dir)) )
+    {
+        size_t const length = strlen(name);
+
+        snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, stem);
+        in = fopen(path, "rb");
+        while( in && !file[0] && fgets(line, sizeof(line), in) )
+        {
+            char* eq = strchr(line, '=');
+            char* at;
+            char* end;
+
+            if( line[0] < '0' || line[0] > '9' || !eq )
+                continue;
+            eq++;
+            while( *eq == ' ' || *eq == '\t' )
+                eq++;
+            if( strncmp(eq, name, length) != 0 || !strchr(" \t\r\n", eq[length]) )
+                continue;
+            at = strstr(eq + length, "file(\"");
+            if( !at )
+            {
+                snprintf(file, sizeof(file), "%s", name);
+                break;
+            }
+            at += 6;
+            end = strchr(at, '"');
+            if( end )
+                snprintf(file, sizeof(file), "%.*s", (int)(end - at), at);
+        }
+        if( in )
+            fclose(in);
+    }
+    /* No line, or no file(): the name under the kind folder, which is what
+     * cachepack packs for it (cp_asset_file). */
+    written = snprintf(out, out_size, "%s/%s.%s", kind, file[0] ? file : name, ext);
+    return written > 0 && (size_t)written < out_size;
 }
 
 /* ---- document ----------------------------------------------------------- */

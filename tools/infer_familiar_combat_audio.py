@@ -191,7 +191,7 @@ def load_sound_names() -> dict[int, str]:
         if "=" not in line:
             continue
         left, right = line.split("=", 1)
-        names[int(left)] = right.strip()
+        names[int(left)] = right.split()[0] if right.split() else ""  # not its file()
     return names
 
 

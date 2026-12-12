@@ -141,6 +141,15 @@ def world_config_roots(content: Path, world: str) -> list[Path]:
     return roots
 
 
+def tree_dbindex(content: Path) -> Path:
+    """The tree's own indexes: dbindex/<rev>/, the revision whose cache they were
+    first seen in (docs/PACK_REVCONFIG.md, "First seen"). A world's are
+    dbindex/<world>/."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return Path(name_ids.tree_asset_dir(str(content), "dbindex"))
+
+
 def worlds(content: Path) -> list[str]:
     """Every world under pack/ with configs world folders: not the tree's own
     revision folder, not a `.revision` one (osrs1)."""
@@ -230,7 +239,7 @@ def load_rows(
                     raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
                 row_ids[name] = world_ids[name]
     indexed_columns: dict[int, set[int]] = defaultdict(set)
-    for compack in (content / "dbindex").glob("dbindex_*.compack"):
+    for compack in tree_dbindex(content).glob("dbindex_*.compack"):
         table_id = int(compack.stem.split("_", 1)[1])
         for file_id, _name in parse_compack(compack):
             if file_id > 0:
@@ -409,7 +418,7 @@ def main() -> int:
     stale: list[Path] = []
     tree_text: dict[Path, str] = {}
 
-    for path in sorted((content / "dbindex").glob("dbindex_*.dbi")):
+    for path in sorted(tree_dbindex(content).glob("dbindex_*.dbi")):
         table_id = int(path.stem.split("_", 1)[1])
         if table_id not in schemas:
             raise ValueError(f"{path}: no dbtable schema for table {table_id}")
@@ -430,7 +439,7 @@ def main() -> int:
         world_rows = load_rows(content, table_ids, world)
         folder = content / "dbindex" / world
         wanted: dict[Path, tuple[str, bytes]] = {}
-        for path in sorted((content / "dbindex").glob("dbindex_*.dbi")):
+        for path in sorted(tree_dbindex(content).glob("dbindex_*.dbi")):
             table_id = int(path.stem.split("_", 1)[1])
             generated = render_table(
                 path.stem, parse_compack(path.with_suffix(".compack")), schemas[table_id],

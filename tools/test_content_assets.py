@@ -49,10 +49,14 @@ class ContentAssets(unittest.TestCase):
         # The tree's own revision (pack/osrs243/, tools/name_ids.py tree_pack).
         with open(os.path.join(self.content, "meta.ini"), "w") as f:
             f.write("[cache]\nrev_name = osrs243\n")
-        # The pool as another revision left it: one sprite with the same bytes.
-        os.makedirs(os.path.join(self.content, "sprites", "side_icon"))
-        with open(os.path.join(self.content, "sprites", "side_icon", "0.bmp"), "w") as f:
-            f.write("old")
+        # The pool: osrs1 is the first revision, so only sprites/osrs1/ holds
+        # groups its packs may name (docs/PACK_REVCONFIG.md, "First seen"). One
+        # there with the same bytes as sprite_0, under the tree's name for it;
+        # a top-level copy is not the pool and is never named.
+        for where in (("osrs1", "side_icon"), ("side_icon",)):
+            os.makedirs(os.path.join(self.content, "sprites", *where))
+            with open(os.path.join(self.content, "sprites", *where, "0.bmp"), "w") as f:
+                f.write("old")
         self.cachepack = os.path.join(self.root, "cachepack")
         with open(self.cachepack, "w") as f:
             f.write(FAKE_CACHEPACK)
@@ -77,9 +81,10 @@ class ContentAssets(unittest.TestCase):
         # Same bytes as a pool group: named, not written.
         self.assertFalse(os.path.exists(os.path.join(self.content, "sprites/osrs1/sprite_0")))
         self.assertEqual(self.read("pack/osrs1/8_sprites.pack"),
-                         '// files: sprites/\n0=sprite_0 file("side_icon")\n'
+                         '// files: sprites/\n0=sprite_0 file("osrs1/side_icon")\n'
                          '1=sprite_1 file("osrs1/sprite_1")\n')
         self.assertEqual(self.read("sprites/osrs1/sprite_1/0.bmp"), "new")
+        self.assertEqual(self.read("sprites/osrs1/side_icon/0.bmp"), "old")
         self.assertEqual(self.read("sprites/side_icon/0.bmp"), "old")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')

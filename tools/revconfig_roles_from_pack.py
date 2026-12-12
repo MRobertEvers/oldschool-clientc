@@ -192,9 +192,9 @@ def load_pack_ids(path):
             if not line or "=" not in line:
                 continue
             id_str, name = line.split("=", 1)
-            if not id_str.isdigit():
+            if not id_str.isdigit() or not name.split():
                 continue
-            ids[name] = int(id_str)
+            ids[name.split()[0]] = int(id_str)  # a file("...") may follow the name
     return ids
 
 
@@ -211,7 +211,9 @@ def load_compack(pack_name, compack_cache):
     if pack_name in compack_cache:
         return compack_cache[pack_name]
 
-    compack_path = os.path.join(INTERFACES_DIR, pack_name + ".compack")
+    # Where the pack line's file() says: interfaces/<rev>/ (first seen there).
+    stem = name_ids.asset_path(CONTENT_ROOT, "interfaces", pack_name)
+    compack_path = stem + ".compack"
     members = {}
     if os.path.isfile(compack_path):
         with open(compack_path, "r", encoding="utf-8") as f:
@@ -224,7 +226,7 @@ def load_compack(pack_name, compack_cache):
                     continue
                 members[name] = int(idx_str)
     else:
-        if_path = os.path.join(INTERFACES_DIR, pack_name + ".if")
+        if_path = stem + ".if"
         print(
             "tools/revconfig_roles_from_pack.py: no {}.compack -- falling back to "
             "counting [name] headers in {}.if\n".format(pack_name, pack_name),

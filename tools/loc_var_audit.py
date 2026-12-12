@@ -47,6 +47,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 import config_text
 
 # `plane x z: loc shape [angle]` -- the angle is OMITTED when it is 0, which is
@@ -119,7 +122,7 @@ def parse_blocks(path):
 
 def load_placements(tree):
     placed = collections.Counter()
-    for p in glob.glob(os.path.join(tree, "maps", "*.jl2")):
+    for p in glob.glob(os.path.join(name_ids.tree_asset_dir(tree, "maps"), "*.jl2")):
         square = os.path.basename(p)[1:-4]
         with open(p, encoding="utf8", errors="replace") as f:
             for line in f:
@@ -132,7 +135,7 @@ def load_placements(tree):
 def load_squares(tree):
     """loc id -> the map squares it is placed on, for locating a gap in-world."""
     squares = collections.defaultdict(set)
-    for p in glob.glob(os.path.join(tree, "maps", "*.jl2")):
+    for p in glob.glob(os.path.join(name_ids.tree_asset_dir(tree, "maps"), "*.jl2")):
         square = os.path.basename(p)[1:-4]
         with open(p, encoding="utf8", errors="replace") as f:
             for line in f:

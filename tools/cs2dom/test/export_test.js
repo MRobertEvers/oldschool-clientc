@@ -43,6 +43,11 @@ function scratch() {
     mkdirSync(join(root, 'scripts'), { recursive: true });
     writeFileSync(join(root, 'interfaces', 'sample.if'), IF_TEXT);
     writeFileSync(join(root, 'interfaces', 'sample.compack'), COMPACK_TEXT);
+    /* The tree names its revision; no pack line places `sample`, so it is
+     * read from the top of interfaces/. */
+    writeFileSync(join(root, 'meta.ini'), '[cache]\nrev_name=osrs243\n');
+    mkdirSync(join(root, 'pack', 'osrs243'), { recursive: true });
+    writeFileSync(join(root, 'pack', 'osrs243', '3_interfaces.pack'), '0=sample\n');
     return root;
 }
 

@@ -25,6 +25,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 OUT = os.path.join(CONTENT, "server", "scripts", "general", "scripts", "misc",
@@ -77,7 +80,7 @@ def read_rows():
 
 
 def read_components():
-    path = os.path.join(CONTENT, "interfaces", "fairyrings_log.if")
+    path = name_ids.asset_path(CONTENT, "interfaces", "fairyrings_log") + ".if"
     comps = {}
     cur = None
     for line in open(path, encoding="latin-1"):

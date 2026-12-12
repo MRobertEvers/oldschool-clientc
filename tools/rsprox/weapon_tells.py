@@ -30,7 +30,7 @@ def names(pack):
         if "=" in line:
             k, v = line.rstrip("\n").split("=", 1)
             if k.isdigit():
-                out[int(k)] = v
+                out[int(k)] = v.split()[0] if v.split() else v  # not its file()
     return out
 
 

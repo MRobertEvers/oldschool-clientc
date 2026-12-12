@@ -137,7 +137,9 @@ square_path(
     assert(out);
     assert(extension);
 
-    snprintf(out, out_size, "%s/maps/m%d_%d.%s", host->content_dir, map_x, map_z, extension);
+    /* The tree's own squares: maps/<rev> in the first-seen layout. */
+    snprintf(out, out_size, "%s/%s/m%d_%d.%s", host->content_dir, Editor_DocTreeAssetDir(host->content_dir, "maps"),
+             map_x, map_z, extension);
 }
 
 /*
@@ -438,7 +440,7 @@ local_square_list(
     assert(out_count);
     assert(out_coords || max == 0);
 
-    snprintf(maps_dir, sizeof(maps_dir), "%s/maps", host->content_dir);
+    snprintf(maps_dir, sizeof(maps_dir), "%s/%s", host->content_dir, Editor_DocTreeAssetDir(host->content_dir, "maps"));
     dir = opendir(maps_dir);
     if( !dir )
         return EDITOR_HOST_IO_ERROR;
@@ -1310,8 +1312,9 @@ Editor_HostDocPath(
         if( part < 0 || part > 2 || !Editor_DocSplitSquareKey(key, storage, bare)
             || Editor_DocStorageIsScratch(storage) )
             return 0;
-        written = snprintf(
-            out, out_size, "%s/%s.%s", storage[0] ? storage : "maps", bare, extensions[part]);
+        written = snprintf(out, out_size, "%s/%s.%s",
+            storage[0] && strcmp(storage, "maps") != 0 ? storage : Editor_DocTreeAssetDir(content_dir, "maps"),
+            bare, extensions[part]);
         break;
     }
     case EDITOR_DOC_SPAWN:
@@ -1353,7 +1356,8 @@ Editor_HostDocPath(
     case EDITOR_DOC_IFACE:
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
-        written = snprintf(out, out_size, "interfaces/%s.if", key + 3);
+        /* Where the tree's pack line says (interfaces/<rev>/, first seen). */
+        return Editor_DocTreeAssetPath(content_dir, "interfaces", key + 3, "if", out, out_size);
         break;
     case EDITOR_DOC_AREAS:
         /* The named areas and square collections: in the content tree so
@@ -1381,7 +1385,7 @@ Editor_HostDocPath(
         if( strncmp(key, "rs2:", 4) == 0 )
             written = snprintf(out, out_size, "server/scripts/%s", key + 4);
         else if( strncmp(key, "cs2:", 4) == 0 )
-            written = snprintf(out, out_size, "scripts/%s.cs2", key + 4);
+            return Editor_DocTreeAssetPath(content_dir, "scripts", key + 4, "cs2", out, out_size);
         else if( strncmp(key, "pack:", 5) == 0 )
         {
             /* The tree's own revision folder: there is no pack/ root. */

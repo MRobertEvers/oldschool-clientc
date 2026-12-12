@@ -155,7 +155,7 @@ def load_local_synth_names() -> dict[int, str]:
                 continue
             id_s, name = line.split("=", 1)
             try:
-                out[int(id_s)] = name
+                out[int(id_s)] = name.split()[0] if name.split() else name  # not its file()
             except ValueError:
                 continue
     return out

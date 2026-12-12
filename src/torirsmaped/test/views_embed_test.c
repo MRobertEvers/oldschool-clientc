@@ -1555,7 +1555,7 @@ main(
     for( int half = 0; half < 2; half++ )
     {
         char const* ext = half ? "jl2" : "jm2";
-        snprintf(from, sizeof(from), "%s/maps/m50_50.%s", content, ext);
+        snprintf(from, sizeof(from), "%s/%s/m50_50.%s", content, Editor_DocTreeAssetDir(content, "maps"), ext);
         data = slurp(from, &size);
         check(data != NULL, "m50_50 reads from the content tree");
         if( !data )

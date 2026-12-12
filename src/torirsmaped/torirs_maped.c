@@ -19,6 +19,7 @@
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor_doc.h"
 #include "editor/editor_jm2.h"
 #include "mem/torirs_mem.h"
 
@@ -784,7 +785,9 @@ square_move_to_world(
         return status == EDITOR_HOST_ABSENT ? EDITOR_HOST_REFUSED : status;
     }
     /* The members the filepack names besides the two text halves. */
-    snprintf(rel, sizeof(rel), "maps/%s.filepack", bare);
+    /* The tree's own square (maps/<rev>/, first seen): its members are
+     * beside its filepack. */
+    snprintf(rel, sizeof(rel), "%s/%s.filepack", Editor_DocTreeAssetDir(maped->content_dir, "maps"), bare);
     filepack = maped_read_rel(maped, rel, &size);
     if( filepack )
     {
@@ -809,7 +812,8 @@ square_move_to_world(
                     char to[700];
                     char* bytes;
 
-                    snprintf(from, sizeof(from), "maps/%s", member);
+                    snprintf(from, sizeof(from), "%s/%s", Editor_DocTreeAssetDir(maped->content_dir, "maps"),
+                             member);
                     snprintf(to, sizeof(to), "%s/%s", storage, member);
                     bytes = maped_read_rel(maped, from, &member_size);
                     if( !bytes )
@@ -938,16 +942,17 @@ handle_square_save(
         maped->files.user_data, map_x, map_z, jm2_text, jm2_size, jl2_text, jl2_size);
     if( saved_status_wrote(status) )
     {
-        /* The local binding's square_path: maps/ only, no storage. */
-        char rel[64];
+        /* The local binding's square_path: the tree's own squares, no storage. */
+        char rel[256];
+        const char* tree = Editor_DocTreeAssetDir(maped->content_dir, "maps");
         if( jm2_text )
         {
-            snprintf(rel, sizeof(rel), "maps/m%d_%d.jm2", map_x, map_z);
+            snprintf(rel, sizeof(rel), "%s/m%d_%d.jm2", tree, map_x, map_z);
             saved_path_add(maped, rel);
         }
         if( jl2_text )
         {
-            snprintf(rel, sizeof(rel), "maps/m%d_%d.jl2", map_x, map_z);
+            snprintf(rel, sizeof(rel), "%s/m%d_%d.jl2", tree, map_x, map_z);
             saved_path_add(maped, rel);
         }
     }

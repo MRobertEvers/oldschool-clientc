@@ -4,16 +4,21 @@
     python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 \\
         --content <tree> [--cachepack <binary>] [--force] [--check]
 
-Assets are filed by kind, for every revision (docs/PACK_REVCONFIG.md, "One
-folder per kind of asset, shared by every revision"): `models/` holds 243's
-models and the ones another revision adds. This command runs
+Assets are filed by kind and by the first Jagex cache they appeared in
+(docs/PACK_REVCONFIG.md, "First seen: one folder per kind, one subfolder per
+revision"): `models/osrs1/` holds the models OS1's cache has, `models/osrs243/`
+the ones 243 added, and every revision's pack names its groups there. The
+revisions, oldest first, are REVISIONS. This command runs
 `cachepack unpack --rev <rev> --assets` into a scratch directory and files
 what it wrote into the tree:
 
   - Each index's groups (one line of the unpack's `pack/<rev>/<n>_<index>.pack`:
     `id=name`, the group's files being `<kind>/<name>.*` or `<kind>/<name>/`).
-    A group whose files are byte for byte a group already in `<kind>/` is not
-    written: its line names that group's files, `id=<name> file("<path>")`.
+    A group whose files are byte for byte a group already in `<kind>/<r>/`,
+    for `<rev>` or a revision before it, is not written: its line names that
+    group's files, `id=<name> file("<r>/<path>")`. Nothing at the top of
+    `<kind>/` and nothing a later revision brought is pooled: an asset lives
+    in the folder of the first cache it was seen in.
     A new group is written to `<kind>/<rev>/<name>...` and named the same way.
     Nothing outside `<kind>/<rev>/` is written, so nothing already in the pool
     is renamed or replaced.
@@ -230,6 +235,21 @@ def hash_field(name, where, identifier, known=()):
 
 OWN_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 
+# The Jagex revisions the tree files assets for, earliest first: an asset is
+# stored in `<kind>/<rev>/` of the earliest whose cache its bytes appeared in
+# (docs/PACK_REVCONFIG.md, "First seen"). Unpacking a revision reuses what an
+# earlier one stored and writes only new bytes to its own folder.
+REVISIONS = ["osrs1", "osrs243"]
+
+
+def revisions_through(rev):
+    """The revisions whose folders an unpack of `rev` dedupes against: every
+    earlier one, then `rev` itself."""
+    if rev not in REVISIONS:
+        die("%s is not a revision the tree files assets for (REVISIONS: %s)"
+            % (rev, " ".join(REVISIONS)))
+    return REVISIONS[:REVISIONS.index(rev) + 1]
+
 
 def plan(scratch, content, rev, identifiers):
     """{relpath under content: source path or bytes} for everything this
@@ -237,6 +257,7 @@ def plan(scratch, content, rev, identifiers):
     out = {}
     report = []
     pool_index = {}
+    matched = set()
     # Groups whose name the cache's own hash gives back: {unpack name: name}.
     own = {}
     # The scratch unpack ran with --rev: its names folder is pack/<rev>/.
@@ -263,18 +284,24 @@ def plan(scratch, content, rev, identifiers):
         src_groups = groups_of(rel_files(src_root))
         pool_root = os.path.join(content, kind)
         if kind not in pool_index:
-            # The pool's groups by signature, the revision's own folder
-            # included (a second run finds what the first one wrote).
+            # First seen (docs/PACK_REVCONFIG.md): the groups of the earlier
+            # revisions' folders, and this revision's own (a second run finds
+            # what the first one wrote), by signature. Nothing else in
+            # `<kind>/` is looked at: a later revision's folder, a world's, or
+            # anything left at the top is not where an earlier cache's bytes are.
             index = {}
-            if os.path.isdir(pool_root):
-                pool_groups = groups_of(rel_files(pool_root))
+            wanted = set(tuple(sorted(s)) for s in src_groups.values())
+            for r in revisions_through(rev):
+                root = os.path.join(pool_root, r)
+                if not os.path.isdir(root):
+                    continue
+                pool_groups = groups_of(rel_files(root))
                 # Only stems whose suffix set some unpack group has: hashing
                 # the whole pool is what this would otherwise cost.
-                wanted = set(tuple(sorted(s)) for s in src_groups.values())
                 for stem in sorted(pool_groups):
                     suf = pool_groups[stem]
                     if tuple(sorted(suf)) in wanted:
-                        index.setdefault(signature(pool_root, stem, suf), stem)
+                        index.setdefault(signature(root, stem, suf), "%s/%s" % (r, stem))
             pool_index[kind] = index
         index = pool_index[kind]
         reused = written = 0
@@ -289,6 +316,10 @@ def plan(scratch, content, rev, identifiers):
                 die("%s: group %s (%s) has no files in %s/" % (pack_name, gid, name, kind))
             sig = signature(src_root, name, suf)
             where = index.get(sig)
+            if where is not None:
+                # Bytes already in the pool are the pool's file, as they are:
+                # never renamed below (another revision's line may name it).
+                matched.update("%s/%s%s" % (kind, where, s) for s in suf)
             if where is not None and not where.startswith(rev + "/"):
                 reused += 1
             else:
@@ -347,7 +378,7 @@ def plan(scratch, content, rev, identifiers):
                                   and rel.endswith(TEXT_SUFFIXES))
         text_file = text_file or rel.startswith("pack/%s/3_interfaces" % rev) or \
             rel.startswith("configs/%s/groups" % rev)
-        if not text_file:
+        if not text_file or rel in matched:
             continue
         data = src if isinstance(src, bytes) else open(src, "rb").read()
         interface = None
@@ -587,8 +618,8 @@ def tree_names(scratch, content, rev, report):
             continue
         a = interface_blocks(os.path.join(scratch, "interfaces", old + ".if"),
                              os.path.join(scratch, "interfaces", old + ".compack"))
-        b = interface_blocks(os.path.join(content, "interfaces", new + ".if"),
-                             os.path.join(content, "interfaces", new + ".compack"))
+        tree_if = name_ids.asset_path(content, "interfaces", new)
+        b = interface_blocks(tree_if + ".if", tree_if + ".compack")
         same = [c for c in a if c in b and a[c][1:] == b[c][1:]]
         if not a or 2 * len(same) < len(a):
             continue

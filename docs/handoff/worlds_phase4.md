@@ -86,3 +86,86 @@ How to work:
 - Commit through a temp index; never use the shared index.
 - Push only on the owner's word.
 - Use Opus agents to implement (owner's instruction).
+
+## Phase 4 step 1: done (assets, first-seen layout)
+
+Branch `wip/worlds-phase4` in both repos. The rule is written up in
+docs/PACK_REVCONFIG.md, "First seen: one folder per kind, one subfolder per
+revision".
+
+Decisions:
+- **Which revisions count.** Only osrs1 and osrs243 (oldest first; `REVISIONS` in
+  tools/content_assets.py). A group is in `<kind>/osrs1/` if OS1's cache has its
+  bytes, else `<kind>/osrs243/`.
+- **One copy.** Bytes OS1 and 243 share are one file in `<kind>/osrs1/`, named by
+  both packs. The name it is stored under: an `osrs1/` group that already had those
+  bytes (the OS1 unpack's), else 243's name, else OS1's. So the 30 interfaces 243
+  shares with OS1 are `interfaces/osrs1/interface_<id>` (OS1's unpack named them),
+  named `bob_locator_amulet` etc. by both packs' lines.
+- **Category subfolders** (`models/npc/`, `loc/`, `obj/`, `spot/`, `idk/`, ...) are
+  part of the group's name, so they go under the revision folder:
+  `models/osrs243/npc/...`.
+- **Every pack line says file().** pack/osrs243/*.pack (a source) names every
+  group's files: `id=name file("osrs243/name")`. pack/torirs and
+  pack/torirs_extras inherit it (tools/pack_revconfig_init.py keeps a source
+  line's file()); pack/osrs1 comes from tools/content_assets.py, whose pool is now
+  only `<kind>/<r>/` for the revision and those before it.
+- **`.revision`.** `<kind>/osrs243/` has none (243 is the tree's own revision; the
+  tree's walks must see its interfaces and clientscripts). `<kind>/osrs1/` keeps its.
+- **Filepack members** are read beside the filepack (cachepack's generic split
+  path). The four torirs_extras QBD squares' filepacks now name
+  `../osrs243/m<x>_<z>/<n>.bin`.
+- **Left at the top** (no pack names them; not Jagex's, or not placeable):
+  interfaces displayname, hosidius_strip_rewards, mourning_deathalter_list;
+  maps m0_100, m72_56, m72_57, m73_56, m73_57 (custom squares) and the server's
+  multiway.csv / instance_singleway.csv; 58 unnamed models (model_5xxxx,
+  loc/waves_*, ...); worldmap/areas/thistle_den.wma. gamevals/ was already
+  per revision and is untouched.
+
+Counts (groups; "shared" = OS1/243 duplicates collapsed into the one osrs1 file):
+
+| folder | osrs1/ | osrs243/ | shared, dup removed | stale top copies removed |
+|---|---|---|---|---|
+| animsets | 0 | 11432 | 0 | 0 |
+| framemaps | 0 | 2799 | 0 | 0 |
+| interfaces | 0 | 964 | 30 | 0 |
+| synth | 3623 | 9911 | 670 | 9593 |
+| maps | 0 | 2964 | 0 | 0 |
+| songs | 496 | 402 | 104 | 396 |
+| models | 0 | 63074 | 0 | 183 |
+| sprites | 0 | 8829 | 0 | 0 |
+| textures | 0 | 1 | 0 | 0 |
+| binary | 2 | 2 | 0 | 0 |
+| jingles | 265 | 50 | 140 | 174 |
+| scripts (clientscripts) | 0 | 10289 | 0 | 0 |
+| fonts | 5 | 16 | 0 | 0 |
+| samples | 0 | 612 | 0 | 0 |
+| patches | 136 | 56 | 0 | 0 |
+| defaults | 0 | 2 | 0 | 0 |
+| worldmap/geography | 0 | 2115 | 0 | 0 |
+| worldmap/areas | 0 | 54 | 0 | 0 |
+| worldmap/ground | 0 | 2115 | 0 | 0 |
+| dbindex | 0 | 156 | 0 | 0 |
+| animayas | 0 | 1059 | 0 | 0 |
+
+"osrs1/" counts 243's groups moved there plus OS1's own top-level files that
+belonged there. "Stale top copies" were top-level files byte-identical to a file
+already in `<kind>/osrs1/` (left by the earlier OS1 unpack's pooling).
+
+Readers changed to find assets through the pack line's file(), or the tree's
+`<kind>/<rev>/`: cachepack (filepack members, interface compacks, `details`,
+clientscript bytecode check), torirsserver (component compacks), the editor and
+torirsmaped (squares, interfaces, clientscripts, the catalog roots), cs2dom,
+runescript-lsp, entity_viewer, rldrive, and the Python tools (name_ids.py gained
+`asset_files`, `asset_path`, `tree_asset_dir`, `tree_asset_paths`). A pack line's
+name is its first word: readers that took the rest of the line now stop at the
+first space.
+
+Not done:
+- The editor catalog lists `interfaces/<rev>/` only, so the 30 shared interfaces
+  in `interfaces/osrs1/` are not in its interface list.
+- 3rd/rscache/tools/map_port and the cache_upgrade unpack still write
+  `maps/m<x>_<z>.*` at the top (step 2's dedupe tool owns the unpack).
+- A pack line's `file()` is part of pack.stamp's layout_hash and of the server
+  pack's input list, so those two files differ from before; every dat2/idx is
+  byte-identical.

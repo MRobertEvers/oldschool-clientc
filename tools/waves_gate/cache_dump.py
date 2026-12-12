@@ -138,7 +138,7 @@ def pack(content, name):
 
 def jl2(content, square):
     """[(level, x, z, loc id, shape, angle, line)] from maps/m<square>.jl2."""
-    p = content / "maps" / f"m{square}.jl2"
+    p = pathlib.Path(name_ids.tree_asset_dir(str(content), "maps")) / f"m{square}.jl2"
     out = []
     if not p.exists():
         return out
@@ -630,7 +630,7 @@ def run(game_name, content, out, index_path):
                     lst.append(w)
         cs_sel = OrderedDict(sorted(cs_sel.items()))
         for i in S.sel["interface"]:
-            p = content / "interfaces" / f"{ids['interface'][i]}.if"
+            p = pathlib.Path(name_ids.asset_path(str(content), "interfaces", ids['interface'][i]) + ".if")
             if p.exists():
                 for ln, t in enumerate(read_text(p), 1):
                     m = re.match(r"^(on\w+)=i:(\d+)", t)
@@ -841,7 +841,7 @@ def run(game_name, content, out, index_path):
         head = len(lines) + 1
         lines.append(f"[{i}] {sym}    ({pk}/3_interfaces.pack:{n})")
         lines.append(f"  why= {why_text('interface', i)}")
-        p = content / "interfaces" / f"{sym}.if"
+        p = pathlib.Path(name_ids.asset_path(str(content), "interfaces", sym) + ".if")
         comps = game["iface_components"].get(sym)
         if p.exists():
             body = read_text(p)

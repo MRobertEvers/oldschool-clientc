@@ -45,8 +45,9 @@ def load_id_names(path):
             if not line or line.startswith("//") or "=" not in line:
                 continue
             key, name = line.split("=", 1)
-            if not key.isdigit():
+            if not key.isdigit() or not name.split():
                 continue
+            name = name.split()[0]  # a pack line's file("...") follows the name
             by_id[int(key)] = name
             by_name[name] = int(key)
     return by_id, by_name

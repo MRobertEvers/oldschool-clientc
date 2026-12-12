@@ -65,7 +65,7 @@ def load_names():
             for line in handle:
                 key, _, value = line.strip().partition("=")
                 if key.isdigit():
-                    table[int(key)] = value
+                    table[int(key)] = value.split()[0] if value.split() else value  # not its file()
     names["sound"] = table
     return names
 

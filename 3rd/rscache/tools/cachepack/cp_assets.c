@@ -1763,7 +1763,15 @@ cp_asset_payload(
 
                     if( !listed )
                         continue;
-                    cp_asset_path(ctx, asset, listed, member_path, sizeof(member_path));
+                    /* A member is a filename beside the filepack (cp_decode.c,
+                     * "member packs"), as the map and geography codecs read
+                     * theirs: the group's folder is `<kind>/<rev>/` in the
+                     * first-seen layout, not always the kind's folder. */
+                    {
+                        const char* slash = strrchr(base, '/');
+                        snprintf(member_path, sizeof(member_path), "%.*s/%s",
+                                 slash ? (int)(slash - base) : 1, slash ? base : ".", listed);
+                    }
                     if( !read_file(member_path, &bytes, &bytes_size) )
                     {
                         missing++;

@@ -31,12 +31,14 @@ def audit(tree, graph, write=False):
     for line in (Path(name_ids.tree_pack(str(tree))) / "12_clientscripts.pack").read_text().splitlines():
         if not re.match(r"^\d+=", line):
             continue
-        number, stem = line.split("=", 1)
+        number, rest = line.split("=", 1)
         number = int(number)
         # lc_pack's trailing hashname/hashcode columns describe archive
-        # identity; they are not part of the source filename.
-        stem = stem.split()[0]
-        path = tree / "scripts" / (stem + ".cs2")
+        # identity; they are not part of the source filename. Its file("...")
+        # is: scripts/<rev>/, the first cache the script was in.
+        stem = rest.split()[0]
+        where = re.search(r'file\("([^"]*)"\)', rest)
+        path = tree / "scripts" / ((where.group(1) if where else stem) + ".cs2")
         if not path.is_file():
             continue
         source = path.read_text()

@@ -906,6 +906,16 @@ scan_config_file(
                 while( name_end > name_start &&
                        (name_end[-1] == '\r' || name_end[-1] == ' ' || name_end[-1] == '\t') )
                     name_end--;
+                /* A pack line's name is its first word: ` hashname("..")` and
+                 * ` file("osrs243/...")` (where its bytes are) follow it. */
+                for( const char* q = name_start; q < name_end; q++ )
+                {
+                    if( *q == ' ' || *q == '\t' )
+                    {
+                        name_end = q;
+                        break;
+                    }
+                }
                 if( name_end <= name_start )
                     continue;
 

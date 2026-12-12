@@ -20,7 +20,7 @@ import { lower, Cs2domError } from './ir.js';
 import { emitInterface, emitCompack } from './emit_if.js';
 import { emitScript } from './emit_cs2.js';
 import { Ledger } from './ledger.js';
-import { packName } from './pack.js';
+import { interfacePath, packName } from './pack.js';
 import { markerOf, unmark } from './config_text.js';
 
 const MARKER = 'cs2dom';
@@ -118,8 +118,8 @@ export function build(project, { dryRun = false, log = () => {} } = {}) {
 
     const written = [];
     for( const result of results ) {
-        written.push(writeGenerated(join(project.content, 'interfaces', `${result.name}.if`), result.interfaceText));
-        written.push(writeGenerated(join(project.content, 'interfaces', `${result.name}.compack`), result.compackText, false));
+        written.push(writeGenerated(interfacePath(project.content, result.name, 'if'), result.interfaceText));
+        written.push(writeGenerated(interfacePath(project.content, result.name, 'compack'), result.compackText, false));
         for( const script of result.scripts )
             written.push(writeGenerated(join(project.content, 'scripts', `${script.name}.cs2`), script.source));
     }

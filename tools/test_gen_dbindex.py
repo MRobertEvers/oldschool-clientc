@@ -47,15 +47,17 @@ def main() -> int:
         (content / "pack" / rev).mkdir(parents=True)
         for name in ("stat.pack", "category.pack", "3_interfaces.pack"):
             shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / name, content / "pack" / rev / name)
-        (content / "interfaces").mkdir()
-        for compack in (SOURCE / "interfaces").glob("*.compack"):
-            shutil.copy2(compack, content / "interfaces" / compack.name)
-        shutil.copytree(SOURCE / "dbindex", content / "dbindex")
-        # The tree's indexes only: a world's own (dbindex/<world>/) are
-        # tested below with a world of the test's own.
-        for folder in [p for p in (content / "dbindex").iterdir() if p.is_dir()]:
-            shutil.rmtree(folder)
-        total = len(list((content / "dbindex").glob("dbindex_*.dbi")))
+        # The interfaces as the tree files them: each in the folder of the
+        # revision it was first seen in, where its pack line's file() says.
+        for compack in (SOURCE / "interfaces").glob("**/*.compack"):
+            dst = content / compack.relative_to(SOURCE)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(compack, dst)
+        # The tree's indexes only (dbindex/<rev>/): a world's own
+        # (dbindex/<world>/) are tested below with a world of the test's own.
+        shutil.copytree(Path(name_ids.tree_asset_dir(str(SOURCE), "dbindex")), content / "dbindex" / rev)
+        tree = content / "dbindex" / rev
+        total = len(list(tree.glob("dbindex_*.dbi")))
 
         clean = run(content, "--check")
         checks += 1
@@ -64,7 +66,7 @@ def main() -> int:
             print("test_gen_dbindex: pristine regeneration did not match", file=sys.stderr)
             return 1
 
-        target = content / "dbindex/dbindex_212.dbi"
+        target = tree / "dbindex_212.dbi"
         text = target.read_text(encoding="utf-8")
         needle = "index=0:0:9656,9657,9658"
         checks += 1
@@ -87,10 +89,10 @@ def main() -> int:
             print("test_gen_dbindex: repair failed", file=sys.stderr)
             return 1
 
-        source_files = sorted((SOURCE / "dbindex").glob("*.dbi"))
+        source_files = sorted(Path(name_ids.tree_asset_dir(str(SOURCE), "dbindex")).glob("*.dbi"))
         checks += len(source_files)
         for source in source_files:
-            candidate = content / "dbindex" / source.name
+            candidate = tree / source.name
             if source.read_bytes() != candidate.read_bytes():
                 print(f"test_gen_dbindex: repair not byte-identical: {source.name}", file=sys.stderr)
                 return 1
@@ -141,7 +143,7 @@ def main() -> int:
             print(overlay_write.stdout, end="")
             print("test_gen_dbindex: authored row regeneration failed", file=sys.stderr)
             return 1
-        guide_index = (content / "dbindex/dbindex_212.dbi").read_text(encoding="utf-8")
+        guide_index = (tree / "dbindex_212.dbi").read_text(encoding="utf-8")
         checks += 2
         if "index=0:0:" not in guide_index or "70000" not in guide_index:
             print("test_gen_dbindex: authored row missing from master index", file=sys.stderr)
@@ -164,7 +166,7 @@ def main() -> int:
         # A world's rows (configs/<world>/, a .revision folder, pinned in its
         # own dbrow.names) index in the world's own file and never in the
         # tree's: dbindex/<world>/dbindex_212.{dbi,compack}.
-        tree_212 = (content / "dbindex/dbindex_212.dbi").read_bytes()
+        tree_212 = (tree / "dbindex_212.dbi").read_bytes()
         world = configs / "testworld"
         world.mkdir()
         (world / ".revision").write_text("", encoding="utf-8")
@@ -196,7 +198,7 @@ def main() -> int:
         if "index=0:26:70100" not in world_index or "index=0:25:70000" not in world_index:
             print("test_gen_dbindex: the world's index lacks its row or the tree's", file=sys.stderr)
             return 1
-        if (content / "dbindex/dbindex_212.dbi").read_bytes() != tree_212:
+        if (tree / "dbindex_212.dbi").read_bytes() != tree_212:
             print("test_gen_dbindex: a world's row changed the tree's index", file=sys.stderr)
             return 1
         if not (content / "dbindex/testworld/dbindex_212.compack").is_file():

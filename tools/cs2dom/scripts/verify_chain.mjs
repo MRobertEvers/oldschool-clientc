@@ -19,6 +19,7 @@ import { join } from 'node:path';
 
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { interfacePath } from '../src/pack.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -34,7 +35,7 @@ const cachepack = join(REPO, '3rd/rscache/tools/cachepack/cachepack');
 cpSync(join(REPO, 'OSRS-Content/osrs-content'), tree, { recursive: true });
 
 const NAME = 'vm_kudos_info';
-const ifPath = join(tree, 'interfaces', `${NAME}.if`);
+const ifPath = interfacePath(tree, NAME, 'if');
 const before = readFileSync(ifPath, 'utf8');
 const originalWidth = parseIf(before).get('universe', 'width');
 

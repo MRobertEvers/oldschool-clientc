@@ -60,6 +60,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 import config_text
 
 
@@ -935,7 +938,7 @@ def main():
     npc_ids = load_compack(os.path.join(configs, "all.npc.compack"))
     obj_ids = load_compack(os.path.join(configs, "all.obj.compack"))
     npc_blocks = load_blocks(os.path.join(configs, "all.npc"))
-    squares = load_squares(os.path.join(content, "maps"))
+    squares = load_squares(name_ids.tree_asset_dir(content, "maps"))
 
     known = {"npc": set(npc_ids.values()), "obj": set(obj_ids.values())}
     fail_on_rules(["%s names %s %r, which this cache does not have" % (table, kind, name)

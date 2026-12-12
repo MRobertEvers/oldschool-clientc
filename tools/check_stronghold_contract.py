@@ -19,6 +19,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,7 +51,8 @@ GENERATED_MAPLINKS = (
     / "maplink.dbrow"
 )
 LOC_COMPACK = CONTENT / "configs" / "all.loc.compack"
-MAPS = CONTENT / "maps"
+# The tree's squares: maps/<rev>/, the first cache they were in.
+MAPS = Path(name_ids.tree_asset_dir(str(CONTENT), "maps"))
 
 
 GATE_HANDLERS = {

@@ -323,9 +323,10 @@ def load_sound_pack(content_dir):
             if "=" not in line or line.startswith("//"):
                 continue
             k, v = line.split("=", 1)
-            if k.isdigit():
-                by_name[v.strip()] = int(k)
-                by_id[int(k)] = v.strip()
+            if k.isdigit() and v.split():
+                v = v.split()[0]  # the name; a file("...") may follow it
+                by_name[v] = int(k)
+                by_id[int(k)] = v
     return by_name, by_id
 
 

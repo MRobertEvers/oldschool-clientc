@@ -1,4 +1,5 @@
 #include "cachepack.h"
+#include "cp_assets.h"
 #include "cp_incremental.h"
 #include "rscache_valuetype.h"
 
@@ -537,7 +538,10 @@ value_component_find(
         g_compacks.names[n] = strdup(iface_name);
         assert(g_compacks.names[n]);
         memset(&g_compacks.packs[n], 0, sizeof(struct LC_Pack));
-        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", ctx->srcdir, iface_name);
+        /* The compack beside the interface's own file: its pack line's
+         * file("..."), `interfaces/<rev>/...` in the first-seen layout. */
+        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", ctx->srcdir,
+                 cp_asset_file(ctx, CP_ASSET_INTERFACE, iface));
         lc_pack_load(&g_compacks.packs[n], path, "com", 1);
         g_compacks.count = n + 1;
         children = &g_compacks.packs[n];

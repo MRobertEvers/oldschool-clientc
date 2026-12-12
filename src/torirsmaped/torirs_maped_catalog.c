@@ -381,6 +381,9 @@ struct ToriRSMapEdCatalog
      *  where its pack files and name tables are; "" when the tree names no
      *  revision, and then there is nothing of that root to walk. */
     char pack_rel[CAT_PATH_MAX];
+    /** A per_rev root's folder, `<rel>/<rev>` (cat_root_rel); "" when the
+     *  tree has none and the root is its `rel`. */
+    char root_rel[8][CAT_PATH_MAX];
     int refresh_interval_s;
     time_t last_refresh;
     int built;
@@ -1706,6 +1709,24 @@ cat_parse_spawn(
     }
 }
 
+/*
+ * The tree's own assets are filed under the revision whose cache they were
+ * first seen in (docs/PACK_REVCONFIG.md, "First seen"): the tree revision's
+ * squares are `maps/<rev>/` (maps/osrs243), its interfaces `interfaces/<rev>/`,
+ * and so on, and nothing sits at the top of the kind's folder. The storage the
+ * editor calls "maps" (the content tree's squares) is that folder; a tree
+ * whose meta.ini names no revision, or that has no such folder, keeps them in
+ * maps/ itself. Set once, by ToriRSMapEdCatalog_Create.
+ */
+static char g_cat_tree_maps[CAT_PATH_MAX] = "maps";
+
+/** The folder storage `storage` is: "maps" is the tree's (g_cat_tree_maps). */
+static const char*
+cat_storage_dir(const char* storage)
+{
+    return strcmp(storage, "maps") == 0 ? g_cat_tree_maps : storage;
+}
+
 /** The square's key from its file path: "maps/m50_50.jm2" -> "m50_50", a
  *  world's "maps/torirs/m30_30.jm2" -> "maps/torirs/m30_30" (its storage,
  *  as cat_square_storage_index matches it). */
@@ -1717,7 +1738,14 @@ cat_square_key(
 {
     const char* dot = strrchr(path, '.');
     size_t length = dot ? (size_t)(dot - path) : strlen(path);
-    if( strncmp(path, "maps/", 5) == 0 && !strchr(path + 5, '/') )
+    size_t const tree = strlen(g_cat_tree_maps);
+    if( strncmp(path, g_cat_tree_maps, tree) == 0 && path[tree] == '/' && !strchr(path + tree + 1, '/') )
+    {
+        /* The tree's own square: its storage is "maps" (cat_storage_dir). */
+        path += tree + 1;
+        length -= tree + 1;
+    }
+    else if( strncmp(path, "maps/", 5) == 0 && !strchr(path + 5, '/') )
     {
         path += 5;
         length -= 5;
@@ -2541,20 +2569,26 @@ struct cat_root
     const char* rel;
     int recursive;
     cat_classify_fn classify;
+    /** 1: the tree revision's own folder under `rel` (`interfaces/<rev>`,
+     *  the first-seen layout), when the tree has one. */
+    int per_rev;
 };
 
 static const struct cat_root k_cat_roots[] = {
     /* NULL: the tree's revision folder, pack/<rev> (catalog->pack_rel). There
      * is no pack/ root. */
-    { NULL, 0, cat_classify_pack },
+    { NULL, 0, cat_classify_pack, 0 },
     /* Recursive for the active world's configs/<world> (cat_classify_configs). */
-    { "configs", 1, cat_classify_configs },
-    { "server/scripts", 1, cat_classify_scripts_tree },
-    { "npc_stats", 1, cat_classify_npc_stats },
-    { "npc_combat", 1, cat_classify_npc_stats },
-    { "interfaces", 0, cat_classify_interfaces },
-    { "scripts", 0, cat_classify_cs2 },
-    { "worldmap/areas", 0, cat_classify_worldmap },
+    { "configs", 1, cat_classify_configs, 0 },
+    { "server/scripts", 1, cat_classify_scripts_tree, 0 },
+    { "npc_stats", 1, cat_classify_npc_stats, 0 },
+    { "npc_combat", 1, cat_classify_npc_stats, 0 },
+    { "interfaces", 0, cat_classify_interfaces, 1 },
+    { "scripts", 0, cat_classify_cs2, 1 },
+    /* Recursive: 243's details.wma is worldmap/areas/<rev>/ (first seen), and
+     * an area the editor writes (wma:<name>, editor_wma.h) is authored, not a
+     * Jagex asset, so it stays at the top of worldmap/areas/. */
+    { "worldmap/areas", 1, cat_classify_worldmap, 0 },
 };
 #define CAT_ROOT_COUNT ((int)(sizeof(k_cat_roots) / sizeof(k_cat_roots[0])))
 
@@ -2567,6 +2601,8 @@ cat_root_rel(
 {
     assert(r >= 0);
     assert(r < CAT_ROOT_COUNT);
+    if( k_cat_roots[r].per_rev && catalog->root_rel[r][0] )
+        return catalog->root_rel[r];
     return k_cat_roots[r].rel ? k_cat_roots[r].rel : catalog->pack_rel;
 }
 
@@ -2644,6 +2680,10 @@ cat_storage_dirs(
          * stat'ed. */
         if( !cat_world_dir_name(entry->d_name) )
             continue;
+        snprintf(storage, sizeof(storage), "maps/%s", entry->d_name);
+        /* The tree's own squares' folder is the "maps" storage, not a world. */
+        if( strcmp(storage, g_cat_tree_maps) == 0 )
+            continue;
         snprintf(full, sizeof(full), "%s/maps/%s", catalog->content_dir, entry->d_name);
         catalog->counters.stats++;
         if( stat(full, &st) != 0 || !S_ISDIR(st.st_mode) )
@@ -2713,7 +2753,7 @@ cat_scan_maps(struct ToriRSMapEdCatalog* catalog)
     char** dirs = cat_storage_dirs(catalog, &count);
 
     for( int i = 0; i < count; i++ )
-        cat_walk(catalog, dirs[i], 0, cat_classify_maps);
+        cat_walk(catalog, cat_storage_dir(dirs[i]), 0, cat_classify_maps);
     cat_storages_adopt(catalog, cat_storages_sorted(dirs, count), count);
     cat_storages_free(dirs, count);
 }
@@ -3508,7 +3548,27 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
         char rev[128];
 
         if( RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+        {
+            char full[CAT_PATH_MAX * 2];
+            struct stat st;
+
             snprintf(catalog->pack_rel, sizeof(catalog->pack_rel), "pack/%s", rev);
+            assert(CAT_ROOT_COUNT <= (int)(sizeof(catalog->root_rel) / sizeof(catalog->root_rel[0])));
+            for( int r = 0; r < CAT_ROOT_COUNT; r++ )
+            {
+                if( !k_cat_roots[r].per_rev )
+                    continue;
+                snprintf(full, sizeof(full), "%s/%s/%s", content_dir, k_cat_roots[r].rel, rev);
+                if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
+                    snprintf(catalog->root_rel[r], sizeof(catalog->root_rel[r]), "%s/%s", k_cat_roots[r].rel,
+                             rev);
+            }
+            snprintf(full, sizeof(full), "%s/maps/%s", content_dir, rev);
+            if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
+                snprintf(g_cat_tree_maps, sizeof(g_cat_tree_maps), "maps/%s", rev);
+            else
+                snprintf(g_cat_tree_maps, sizeof(g_cat_tree_maps), "maps");
+        }
         else
             TORIRS_LOG("torirsmaped: catalog: %s/meta.ini names no [cache] rev_name; its pack/<rev>/ is not "
                        "listed\n", content_dir);
@@ -4194,7 +4254,7 @@ cat_job_step(
                 if( job->root >= CAT_ROOT_COUNT + job->storage_count )
                     break;
                 root_rel = job->root < CAT_ROOT_COUNT ? cat_root_rel(catalog, job->root)
-                                                      : job->storages[job->root - CAT_ROOT_COUNT];
+                                                      : cat_storage_dir(job->storages[job->root - CAT_ROOT_COUNT]);
                 snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, root_rel);
                 dir = root_rel[0] ? opendir(dir_path) : NULL;
                 if( dir )
@@ -4579,6 +4639,14 @@ cat_classify_path(
             }
         }
         return k_cat_roots[r].classify(rel_dir, name, out_type, out_kind);
+    }
+    /* The tree's own squares' folder (cat_storage_dir): storage "maps". */
+    if( strcmp(rel_dir, g_cat_tree_maps) == 0 && strcmp(rel_dir, "maps") != 0 )
+    {
+        if( !cat_classify_maps(rel_dir, name, out_type, out_kind) )
+            return 0;
+        snprintf(storage, storage_size, "%s", "maps");
+        return 1;
     }
     /* maps/, or a world's "maps/<world>" (cat_storage_dirs). */
     if( strcmp(rel_dir, "maps") != 0

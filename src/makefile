@@ -4873,6 +4873,11 @@ test-preview-state: $(OBJ_DIR) game/preview_state.c game/test/preview_state_test
 # The content root the editor edits. Both map-editor tests are read-only over
 # it; neither writes into a content tree.
 EDITOR_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
+# The tree's own map squares: maps/<rev>/ (meta.ini [cache] rev_name), the
+# folder of the first Jagex cache they appeared in (docs/PACK_REVCONFIG.md,
+# "First seen"). A tree without that folder keeps them in maps/.
+EDITOR_TREE_REV := $(shell sed -n 's/^[[:space:]]*rev_name[[:space:]]*=[[:space:]]*\([^[:space:];]*\).*/\1/p' $(EDITOR_CONTENT_DIR)/meta.ini 2>/dev/null | head -1)
+EDITOR_TREE_MAPS ?= $(firstword $(wildcard $(EDITOR_CONTENT_DIR)/maps/$(EDITOR_TREE_REV)) $(EDITOR_CONTENT_DIR)/maps)
 EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 
 # Document and command layer: undo restoring an authored *absence*, strokes
@@ -5248,7 +5253,7 @@ test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/edit
 	rm -rf $(OBJ_DIR)/editor_save_scratch/maps
 	mkdir -p $(OBJ_DIR)/editor_save_scratch/maps
 	./$(OBJ_DIR)/editor_save_test $(OBJ_DIR)/editor_save_scratch \
-		$(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2
+		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
 
 # The whole ToriRSMapEd loop with no socket: the client-side remote binding,
 # the frame protocol, the server core, and the real file layer, end to end
@@ -5270,7 +5275,7 @@ test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs
 	rm -rf $(OBJ_DIR)/maped_scratch
 	mkdir -p $(OBJ_DIR)/maped_scratch/maps
 	./$(OBJ_DIR)/maped_embed_test $(OBJ_DIR)/maped_scratch \
-		$(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2
+		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
 
 # The multi-PROCESS half: a real daemon, several client processes, and the
 # Client scoping that decides who hears what. Covers what the in-process test
@@ -5286,7 +5291,7 @@ test-torirsmaped-daemon: torirsmaped torirsmapedctl
 	sh torirsmaped/test/maped_daemon_test.sh \
 		$(OBJ_DIR)/torirsmaped $(OBJ_DIR)/torirsmapedctl \
 		$(OBJ_DIR)/maped_daemon_scratch \
-		$(EDITOR_CONTENT_DIR)/maps/m50_50.jm2 $(EDITOR_CONTENT_DIR)/maps/m50_50.jl2
+		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
 endif
 
 # Convex hull (ToriDraw): the silhouette a loc highlight is drawn from, plus the
@@ -5336,14 +5341,14 @@ EDITOR_CACHE_TESTS += test-editor-derive
 # names each content member as skipped instead of failing on a missing file.
 # Each stays a target of its own: `make test-editor-panels` runs it (and
 # fails) wherever it is asked for.
-EDITOR_TREE_READY := $(wildcard $(EDITOR_CONTENT_DIR)/maps/m50_50.jm2)
+EDITOR_TREE_READY := $(wildcard $(EDITOR_TREE_MAPS)/m50_50.jm2)
 EDITOR_CACHE_READY := $(and $(EDITOR_TREE_READY),$(wildcard $(EDITOR_CACHE_DIR)))
 test-editor: $(if $(EDITOR_TREE_READY),$(EDITOR_TREE_TESTS),test-editor-skip-tree)
 test-editor: $(if $(EDITOR_CACHE_READY),$(EDITOR_CACHE_TESTS),test-editor-skip-cache)
 
 .PHONY: test-editor-skip-tree test-editor-skip-cache
 test-editor-skip-tree:
-	@$(foreach t,$(EDITOR_TREE_TESTS),echo "test-editor: SKIPPED $(t) (needs the OSRS-Content tree: no $(EDITOR_CONTENT_DIR)/maps/m50_50.jm2)";)
+	@$(foreach t,$(EDITOR_TREE_TESTS),echo "test-editor: SKIPPED $(t) (needs the OSRS-Content tree: no $(EDITOR_TREE_MAPS)/m50_50.jm2)";)
 test-editor-skip-cache:
 	@$(foreach t,$(EDITOR_CACHE_TESTS),echo "test-editor: SKIPPED $(t) (needs the OSRS-Content tree and the cache at $(EDITOR_CACHE_DIR))";)
 

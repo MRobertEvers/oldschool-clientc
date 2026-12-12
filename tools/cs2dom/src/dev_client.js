@@ -41,7 +41,7 @@ import { extname, join, relative as relativePath, resolve } from 'node:path';
 import { lowerClosure, hookScriptIds } from './dev_records.js';
 import { packCache } from './export.js';
 import { parseIf } from './if_record.js';
-import { treePackDir } from './pack.js';
+import { interfacePath, splitPackName, treePackDir } from './pack.js';
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -427,13 +427,21 @@ function catalogue(state) {
     const entries = [];
     if( state.contentDir )
     {
+        /* An interface's .if sits where its pack line's file() says
+         * (interfaces/osrs243/, interfaces/osrs1/), or at the top of
+         * interfaces/ for one no pack line places. */
         const dir = join(state.contentDir, 'interfaces');
-        const ids = readPack(join(treePackDir(state.contentDir), '3_interfaces.pack'));
+        const packPath = join(treePackDir(state.contentDir), '3_interfaces.pack');
+        const ids = readPack(packPath);
+        const files = readPackFiles(packPath);
+        const names = new Set();
+        for( const [name, file] of files )
+            if( existsSync(join(dir, `${file}.if`)) ) names.add(name);
         if( existsSync(dir) )
-            for( const file of readdirSync(dir).sort() )
+            for( const file of readdirSync(dir) )
+                if( file.endsWith('.if') && !files.has(file.slice(0, -3)) ) names.add(file.slice(0, -3));
+        for( const name of [...names].sort() )
             {
-                if( !file.endsWith('.if') ) continue;
-                const name = file.slice(0, -3);
                 const id = ids.get(name);
                 entries.push({
                     key: `content:${name}`,
@@ -459,8 +467,23 @@ function readPack(path) {
         const split = line.indexOf('=');
         if( split < 1 ) continue;
         const id = Number(line.slice(0, split));
-        const name = line.slice(split + 1).trim();
+        const name = splitPackName(line.slice(split + 1)).name;
         if( Number.isInteger(id) && name ) out.set(name, id);
+    }
+    return out;
+}
+
+/** name -> file() stem of each pack line that has one. */
+function readPackFiles(path) {
+    const out = new Map();
+    if( !existsSync(path) ) return out;
+    for( const raw of readFileSync(path, 'utf8').split('\n') )
+    {
+        const line = raw.replace(/\/\/.*$/, '').trim();
+        const split = line.indexOf('=');
+        if( split < 1 ) continue;
+        const { name, file } = splitPackName(line.slice(split + 1));
+        if( name && file ) out.set(name, file);
     }
     return out;
 }
@@ -479,12 +502,12 @@ function sendRecords(state, key, response) {
     if( source !== 'content' || !state.contentDir )
         return send(response, 404, MIME['.json'], '{"error":"unknown source"}');
 
-    const ifPath = join(state.contentDir, 'interfaces', `${name}.if`);
+    const ifPath = interfacePath(state.contentDir, name, 'if');
     if( !existsSync(ifPath) )
         return send(response, 404, MIME['.json'], `{"error":"no ${name}.if"}`);
 
     const ifText = readFileSync(ifPath, 'utf8');
-    const compackPath = join(state.contentDir, 'interfaces', `${name}.compack`);
+    const compackPath = interfacePath(state.contentDir, name, 'compack');
     const roots = hookScriptIds(parseIf(ifText));
     const { scripts, cs2Source, errors } = lowerClosure(state, roots);
 

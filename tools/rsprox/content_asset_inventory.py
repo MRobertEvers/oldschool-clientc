@@ -191,7 +191,7 @@ def main():
         matched[kind] = [(i, n) for i, n in read_names(path) if pattern.search(n)]
 
     loc_ids = {i for i, _ in matched.get("loc", [])}
-    placed = placed_loc_ids(os.path.join(args.content, "maps"), loc_ids)
+    placed = placed_loc_ids(name_ids.tree_asset_dir(args.content, "maps"), loc_ids)
     unused_total = 0
     for kind, rows in matched.items():
         if not rows:

@@ -23,7 +23,8 @@ const contentDir = process.argv[2]
 const interfaces = join(contentDir, 'interfaces');
 
 let files = [];
-try { files = readdirSync(interfaces); }
+/* interfaces/<rev>/ holds each Jagex interface (the first cache it was in). */
+try { files = readdirSync(interfaces, { recursive: true }); }
 catch( error )
 {
     console.error(`no interfaces at ${interfaces}: ${error.message}`);

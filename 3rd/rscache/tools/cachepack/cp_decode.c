@@ -2745,7 +2745,12 @@ cs2_seed_record_names(struct cp_cs2_state* state)
     struct LC_Pack areas;
     memset(&areas, 0, sizeof(areas));
     char areas_path[1300];
-    snprintf(areas_path, sizeof(areas_path), "%s/worldmap/areas/details.compack", state->ctx->srcdir);
+    {
+        /* `details`' own file, where its pack line says (first-seen layout). */
+        int details = lc_pack_find(&tree->asset_packs[CP_ASSET_WORLDMAP_AREA], "details");
+        snprintf(areas_path, sizeof(areas_path), "%s/worldmap/areas/%s.compack", state->ctx->srcdir,
+                 details >= 0 ? cp_asset_file(state->ctx, CP_ASSET_WORLDMAP_AREA, details) : "details");
+    }
     if( lc_pack_load(&areas, areas_path, "maparea", 1) )
         cs2_seed_pack_names(&state->names, RSCACHE_CS2_NAMES_MAPAREA, &areas);
     lc_pack_free(&areas);
@@ -3211,7 +3216,7 @@ static int
 cs2_tree_has_bytecode(struct CP_Ctx* ctx, int script_id)
 {
     const struct LC_Pack* pack = &ctx->names.asset_packs[CP_ASSET_SCRIPT];
-    const char* file = lc_pack_name(pack, script_id);
+    const char* file = lc_pack_name(pack, script_id) ? cp_asset_file(ctx, CP_ASSET_SCRIPT, script_id) : NULL;
     if( !file )
         return 0;
     char path[1700];

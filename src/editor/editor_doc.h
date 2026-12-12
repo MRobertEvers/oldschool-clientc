@@ -248,6 +248,37 @@ Editor_DocSplitSquareKey(
     char out_storage[EDITOR_DOC_STORAGE_MAX],
     char out_key[EDITOR_DOC_KEY_MAX]);
 
+/**
+ * The folder of the content tree's own assets of `kind` ("maps", "interfaces",
+ * "scripts", "worldmap/areas"), relative to the content root. Each asset is
+ * filed under the revision whose cache it was first seen in
+ * (docs/PACK_REVCONFIG.md, "First seen"): the tree revision's are
+ * `<kind>/<rev>` (meta.ini `[cache] rev_name`, maps/osrs243). A tree that
+ * names no revision, or has no such folder (a test's), keeps them in
+ * `<kind>` itself. The storage "" / "maps" is this folder for squares.
+ */
+const char*
+Editor_DocTreeAssetDir(
+    const char* content_dir,
+    const char* kind);
+
+/**
+ * `<kind>/<file>.<ext>` of the tree's group `name` into `out`, relative to the
+ * content root: where the tree's pack file line (pack/<rev>/<n>_<index>.pack)
+ * says its bytes are, its `file("...")` (an asset OS1 also has is
+ * `interfaces/osrs1/...`); a line with no file(), or a group the pack does
+ * not list yet (one the editor makes), is `<kind>/<name>.<ext>`, the path
+ * cachepack reads for it. Returns 0 when `out` is too small.
+ */
+int
+Editor_DocTreeAssetPath(
+    const char* content_dir,
+    const char* kind,
+    const char* name,
+    const char* ext,
+    char* out,
+    size_t out_size);
+
 /* ---- document ----------------------------------------------------------- */
 
 void

@@ -769,10 +769,12 @@ names_path(
  * Composed at load into the same flat table the other namespaces use, so a lookup
  * stays one pass and `torirs_server_ids.c` still asks for `"bankmain:items"`.
  */
-/* The member index of interface `iface_id` under `dir`: interfaces/<name>, or,
- * for a revision (g_names_rev), the `file("...")` its line in
- * pack/<rev>/3_interfaces.pack names (the file is shared between revisions;
- * the name is this revision's). */
+/* The member index of interface `iface_id` under `dir`: the `file("...")` its
+ * line in the names folder's 3_interfaces.pack names (pack/<rev>/; the tree's
+ * own, pack/osrs243/, for a world over it). Every asset is filed under the
+ * revision whose cache it was first seen in (`interfaces/osrs1/`,
+ * `interfaces/osrs243/`), and the line's name is this revision's; a line with
+ * no file() is interfaces/<name>. */
 static void
 component_compack_path(
     char* out,
@@ -781,7 +783,6 @@ component_compack_path(
     const char* iface_name,
     int iface_id)
 {
-    if( g_names_rev[0] )
     {
         static char loaded_for[1024];
         static char** files;

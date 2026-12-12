@@ -105,7 +105,7 @@ b22 = ImageFont.truetype(FB, 24)
 SCALE = 3
 
 def sprite_image(name):
-    d = os.path.join(SPRITES, name)
+    d = name_ids.asset_path('OSRS-Content/osrs-content', 'sprites', name)  # sprites/<rev>/
     meta = load_meta(d)
     full_w, full_h, cw, ch, ox, oy = [int(v) for v in meta['sprite0'].split(',')]
     im = Image.new('RGBA', (full_w, full_h), (0, 0, 0, 0))

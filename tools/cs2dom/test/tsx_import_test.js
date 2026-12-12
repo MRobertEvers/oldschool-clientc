@@ -181,15 +181,18 @@ test('every interface in the content tree imports and exports unchanged', () => 
     const dir = join(CONTENT, 'interfaces');
     if( !existsSync(dir) ) { console.log('     (no content tree; skipped)'); return; }
 
-    const files = readdirSync(dir).filter((file) => file.endsWith('.if')).sort();
+    /* Jagex interfaces sit in interfaces/<rev>/ (the first cache they
+     * appeared in), editor-made ones at the top: walk every folder. */
+    const files = readdirSync(dir, { recursive: true })
+        .filter((file) => file.endsWith('.if')).sort();
     const differing = [];
     let checked = 0;
 
     for( const file of files )
     {
-        const name = file.slice(0, -3);
+        const name = file.slice(0, -3).split('/').pop();
         const ifText = readFileSync(join(dir, file), 'utf8');
-        const compackPath = join(dir, `${name}.compack`);
+        const compackPath = join(dir, `${file.slice(0, -3)}.compack`);
         const compack = existsSync(compackPath)
             ? parseCompack(readFileSync(compackPath, 'utf8')) : null;
         checked++;
