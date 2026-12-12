@@ -351,7 +351,7 @@ static void
 write_world(void)
 {
     put("w/pack_revconfig_w.ini",
-        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = 2_client.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n32 = 32_server.pack\n");
     put("w/2_client.pack", "9 = npc @ npc.compack\n");
@@ -588,7 +588,7 @@ test_build(void)
         char other[700];
 
         put("nf/pack_revconfig_nf.ini",
-            "[pack]\nrevision = 243\nepoch = dat2\n"
+            "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
             "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n32 = 32_server.pack\n");
         put("nf/2_server.pack", "9 = npc @ ../w/npc.compack\n");
         put("nf/32_server.pack", "0 = stamp\n1 = client_ids\n");
@@ -661,7 +661,7 @@ test_scripts(void)
     memcpy(b, b_name, sizeof(b_name));
     memcpy(b + sizeof(b_name), "\x00\x09", 2);
     put("sw/pack_revconfig_sw.ini",
-        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:server]\nmaster_index = 255\n32 = 32_server.pack\n"
         "33 = ../ssc/scripts.pack\n");
     /* no config type here: no client_ids or fields */

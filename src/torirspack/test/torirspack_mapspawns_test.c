@@ -281,7 +281,7 @@ static void
 write_world(void)
 {
     put("w/pack_revconfig_w.ini",
-        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n"
         "34 = 34_mapspawns.pack\n");
     put("w/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n"
@@ -449,7 +449,7 @@ test_collect_and_build(void)
     /* A layout whose server output lists no mapspawns group refuses the
      * groups the build gathered. */
     put("w2/pack_revconfig_w2.ini",
-        "[pack]\nrevision = 243\nepoch = dat2\n"
+        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n");
     put("w2/2_server.pack", "9 = npc @ ../w/npc.compack ../w/npc.server.compack\n"
                             "10 = obj @ ../w/obj.compack\n");

@@ -254,6 +254,37 @@ test_policy(void)
     unload(&l);
 }
 
+/* `[ids] wide` is stated in every pack revconfig: `none` or a set, never
+ * left out. */
+static void
+test_wide_stated(void)
+{
+    struct Loaded l;
+
+    put("unstated/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
+                          "[sources]\ncontent = content\nconfigs = configs\n"
+                          "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
+    put("unstated/c.pack", "9 = npc @ npc.compack\n");
+    put("unstated/npc.compack", "0=hans\n");
+    put("unstated/content/configs/all.npc", "");
+    load(&l, "unstated/r.ini");
+    CHECK(l.result == RSCACHE_PACKREV_OK);
+    CHECK(has_error(&l.policy.wide_errors, "r.ini", 0, "is not stated"));
+    unload(&l);
+
+    put("none/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
+                      "[sources]\ncontent = content\nconfigs = configs\n"
+                      "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
+    put("none/c.pack", "9 = npc @ npc.compack\n");
+    put("none/npc.compack", "0=hans\n");
+    put("none/content/configs/all.npc", "");
+    load(&l, "none/r.ini");
+    CHECK(l.result == RSCACHE_PACKREV_OK);
+    CHECK(l.policy.wide_errors.count == 0);
+    CHECK(TorirsPack_WideMask(&l.policy.wide) == 0);
+    unload(&l);
+}
+
 /* A wide set is a revision: one no table file names, or spelled another way,
  * is refused at build, with a sentence naming the file it would need. */
 static void
@@ -396,7 +427,7 @@ test_full(void)
 
     put("full/c.pack", "9 = npc @ npc.compack\n");
     put("full/npc.compack", "65535=last\none_more\n");
-    put("full/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
+    put("full/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     load(&l, "full/r.ini");
     CHECK(l.result == RSCACHE_PACKREV_ERROR);
@@ -480,6 +511,7 @@ main(void)
     mkdir(g_dir, 0755);
     test_policy();
     test_wide_sets();
+    test_wide_stated();
     test_errors();
     test_full();
     test_client_key_rules();
