@@ -74,6 +74,27 @@ app_enqueue_open_sub(
     int type);
 
 /**
+ * Seed one audio volume varp, when this revision has it.
+ *
+ * The four ids are the osrs243 gameframe's (RS_CS2_VARP_*). An older cache
+ * does not declare them all -- OS1 has no 3796 -- and the strict varp table
+ * logs a write to an undeclared varp as a fault and drops it. "Does this
+ * cache have the varp?" is a question about the revision, asked here at the
+ * one site that writes these before any server is heard from.
+ */
+static void
+app_boot_seed_volume_varp(
+    struct App* app,
+    int id,
+    int value)
+{
+    assert(app);
+    if( VarPManager_Slot(&app->varps, id) < 0 )
+        return;
+    VarPManager_SetVarpOptimistic(&app->varps, id, value);
+}
+
+/**
  * Tell the provider which cache it is reading.
  *
  * The profile is what rscache's decoders consult instead of a bare revision number.
@@ -887,21 +908,21 @@ Task_AppBoot_Run(
      */
     if( !RS_BootState_ConfigReady(&app->boot) )
     {
-        VarPManager_SetVarpOptimistic(
-            &app->varps,
+        app_boot_seed_volume_varp(
+            app,
             RS_CS2_VARP_MASTER_VOLUME,
             RS_CS2Host_GetOption(
                 &app->host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME));
-        VarPManager_SetVarpOptimistic(
-            &app->varps,
+        app_boot_seed_volume_varp(
+            app,
             RS_CS2_VARP_MUSIC_VOLUME,
             RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_MUSIC_VOLUME));
-        VarPManager_SetVarpOptimistic(
-            &app->varps,
+        app_boot_seed_volume_varp(
+            app,
             RS_CS2_VARP_SOUND_VOLUME,
             RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_SOUND_VOLUME));
-        VarPManager_SetVarpOptimistic(
-            &app->varps,
+        app_boot_seed_volume_varp(
+            app,
             RS_CS2_VARP_AREA_VOLUME,
             RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_AREA_VOLUME));
     }
