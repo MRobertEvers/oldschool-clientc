@@ -1934,6 +1934,25 @@ Nothing on disk may hold an id the build assigned.
     or the compiler, and it is never extended -- a record made after names
     has no number on disk to translate. A number that neither the cache nor
     this record names is still kept.
+  - **A world names its own records.** A server cache built for a world
+    (its stamp's pack revconfig, `pack_revconfig_torirs`) makes the boot
+    read that world's own tables, `configs/<world>/<ns>.names`, with the
+    tree's; a table the world's pack was built from and the content lacks
+    refuses the boot. Without them `thistle_pelt` had no name on the torirs
+    world: the save wrote `49002`, the next load held the line, and
+    `::give` could not find it. `torirsserver --check-world --name
+    <kind>:<name>` checks a name both ways.
+  - **A save loads what it would write.** A `[varps]` line is set only if
+    the content saves that varp (`scope=perm`); any other is held under its
+    name in `[kept.varps]`. A checkpoint (its file has `[clock]`) sets all.
+  - **Checked against the live world (2026-12-12).** Fourteen saves written
+    by the live server (code 02f2dc5d, content 62cbe279c8: raid loadouts,
+    the Yama kit, Theatre of Blood progress, two houses with rooms, and a
+    quest save holding Thistlewick items and progress) were run through the
+    torirs package, by `--migrate-saves` and by a login. All fourteen load
+    with every value equal under its name. One line is held:
+    `[inv] 49000` (`herb_tar`), a record removed as fabricated that no
+    script hands out.
 - **Existing saves are migrated once, at the world's first start.**
   `torirsserver --migrate-saves <saves dir>` rewrites each save through the
   real loader and writer: it writes the save beside the original, reloads

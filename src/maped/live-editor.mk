@@ -34,6 +34,13 @@ MAPED_LIVE_CACHE ?=
 MAPED_MAP_ARCHIVES ?=
 MAPED_CACHE_REV ?= $(OSRS_REV)
 .PHONY: maped-client-cache
+# MAPED_WORLD: see maped-world-pair below.
+MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_REVCONFIG)/.revision),$(MAPED_PACK_REVCONFIG),),)
+
+ifneq ($(MAPED_WORLD),)
+# A world: the pair (maped-world-pair, below).
+maped-client-cache: maped-world-pair
+else
 maped-client-cache:
 	@test -n "$(MAPED_LIVE_CACHE)" || { echo "maped-client-cache: MAPED_LIVE_CACHE is required" >&2; exit 2; }
 	@case "$(abspath $(MAPED_LIVE_CACHE))/" in "$(abspath $(TORIRSSERVER_CONTENT_DIR))"/*) \
@@ -44,6 +51,7 @@ maped-client-cache:
 		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2),--base $(TORIRSSERVER_CACHE_BASE),) \
 		--out $(abspath $(MAPED_LIVE_CACHE)) --rev $(MAPED_CACHE_REV) --defaults=$(CACHEPACK_DEFAULTS) \
 		$(if $(MAPED_MAP_ARCHIVES),--assets=maps --archive-list $(abspath $(MAPED_MAP_ARCHIVES)),)
+endif
 
 # ---------------------------------------------------------------------------
 # RUN's build (torirsmaped/torirs_maped_build.h TORIRSMAPED_BUILD_RUN): the
@@ -101,10 +109,46 @@ maped-pack-revconfig:
 		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
 	fi
 
+# On a WORLD (the owner's ruling of 2026-12-12) RUN builds the world's own
+# pair, as torirsserver-servcache-<world> does: `torirspack build
+# pack/<world>/pack_revconfig_<world>.ini --exact`, its client into the lane's
+# live cache and its server cache beside it (MAPED_LIVE_PAIR), and the RUN
+# server boots that pair (torirs_maped_live.c). The tree's `cachepack pack
+# --src` and the server pack stay for a manifest with no world: they build the
+# tree's layout, which holds none of a world's records or squares.
+# MAPED_WORLD is MAPED_PACK_REVCONFIG when the lane's tree gives it a folder
+# of its own (configs/<world>/.revision), else empty.
+
+.PHONY: maped-world-pair
+maped-world-pair:
+	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
+	@test -n "$(MAPED_LIVE_CACHE)" -a -n "$(MAPED_LIVE_PAIR)" || { echo "maped-world-pair: MAPED_LIVE_CACHE and MAPED_LIVE_PAIR are required" >&2; exit 2; }
+	@# The world's scripts, compiled from the lane's tree into the lane: a
+	@# lane mirrors server/scripts/build_<world> as a link into the base, and
+	@# sscompile writing through it would rewrite the base tree's.
+	@d="$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(MAPED_WORLD)"; if [ -L "$$d" ]; then rm "$$d"; fi; mkdir -p "$$d"
+	@$(MAKE) --no-print-directory torirsserver-scripts-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD)
+	@$(MAKE) --no-print-directory pack-revconfig-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD) > /dev/null
+	@echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated"
+	@$(MAKE) --no-print-directory torirspack
+	@mkdir -p $(MAPED_LIVE_PAIR) $(MAPED_LIVE_CACHE)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
+		--client-out $(abspath $(MAPED_LIVE_CACHE)) --server-out $(abspath $(MAPED_LIVE_PAIR))/server \
+		--state $(abspath $(MAPED_LIVE_PAIR))/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_LIVE_CACHE)) \
+		$(abspath $(MAPED_LIVE_PAIR))/server
+
+ifneq ($(MAPED_WORLD),)
+# A world: BUILD packs, the client cache and RUN all build the one pair.
+.PHONY: maped-lane-packs
+maped-lane-packs: maped-world-pair
+else
 # BUILD packs on a lane: the seed, then the tree's own packs target.
 .PHONY: maped-lane-packs
 maped-lane-packs: maped-lane-seed | maped-pack-revconfig
 	@$(MAKE) --no-print-directory torirsserver-packs
+endif
 
 .PHONY: maped-run-build maped-run-tools
 maped-run-tools: maped-lane-seed
@@ -124,9 +168,13 @@ ifneq ($(MAPED_RUN_TOOLS_BUILT),)
 torirsserver-packs maped-client-cache: | maped-run-tools
 endif
 
+ifneq ($(MAPED_WORLD),)
+maped-run-build: maped-world-pair
+else
 maped-run-build: torirsserver-packs maped-client-cache
 ifneq ($(filter maped-run-build maped-client-cache,$(MAKECMDGOALS)),)
 torirsserver-packs maped-client-cache: | maped-pack-revconfig
+endif
 endif
 
 # ---------------------------------------------------------------------------

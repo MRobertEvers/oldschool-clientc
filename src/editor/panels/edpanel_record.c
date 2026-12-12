@@ -183,6 +183,10 @@ struct RecordPanel
      *  not known. */
     int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
     int overlay_count;
+    /** On a world: the world's own file that states the record
+     *  ("thistle.obj" of configs/<world>/), where its client half is saved;
+     *  empty when the world has no copy yet (the save makes <name>.<type>). */
+    char world_file[64];
     struct Editor_CfgRecord record;
     /** The record when it was opened or last clean: "changed only". */
     struct Editor_CfgRecord base;
@@ -506,10 +510,18 @@ record_resolve(
         if( layer->rank == 1 )
             continue;
         if( layer->rank == 0 && Editor_AllocActiveWorld() )
+        {
             /* On a world the cache's block is saved as the world's own copy
-             * (Editor_HostDocPath): configs/<world>/<name>.<type>. */
-            snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
-                Editor_AllocActiveWorld(), self->record.name, self->record.type);
+             * (Editor_HostDocPath): configs/<world>/<name>.<type>, or the
+             * world file that already states it (editor_host_local.c,
+             * world_cfg_resolve). */
+            if( self->world_file[0] )
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s (world's own)",
+                    Editor_AllocActiveWorld(), self->world_file);
+            else
+                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
+                    Editor_AllocActiveWorld(), self->record.name, self->record.type);
+        }
         else
             snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "%s %s (%s)",
                 layer->present ? "in" : "new block in", record_basename(layer->label),
@@ -2391,11 +2403,19 @@ Editor_Record_Open(
         struct EditorHost_CatalogRecord record;
         size_t const type_length = strlen(type);
         memset(&record, 0, sizeof(record));
+        self->world_file[0] = '\0';
         if( Editor_HostMapEdCatalogRecord(host, kind, -1, self->name, &record) == EDITOR_HOST_OK )
             for( int i = 0; i < record.source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
             {
                 const char* path = record.sources[i].path;
                 size_t const length = strlen(path);
+                const char* world = Editor_AllocActiveWorld();
+                size_t const world_length = world ? strlen(world) : 0;
+                if( world && strncmp(path, "configs/", 8) == 0 && strncmp(path + 8, world, world_length) == 0
+                    && path[8 + world_length] == '/' && length > type_length + 1
+                    && path[length - type_length - 1] == '.' && strcmp(path + length - type_length, type) == 0
+                    && strlen(path + 9 + world_length) < sizeof(self->world_file) )
+                    snprintf(self->world_file, sizeof(self->world_file), "%s", path + 9 + world_length);
                 if( strncmp(path, "server/scripts/", 15) != 0 || length < 15 + type_length + 2
                     || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
                     continue;

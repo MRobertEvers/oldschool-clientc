@@ -10965,6 +10965,19 @@ torirsserver-scripts-torirs: sscompile
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
 		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
+# Every script source the boot would find under a compiled pack's roots is an
+# input of that pack (tools/check_script_pack_inputs.py; the boot's walk is
+# torirs_server_packcheck.c's walk_new_sources). A pack the compiler just wrote
+# must boot fresh; on 2026-12-12 the torirs world's own .varp files were in no
+# manifest and a freshly built torirs pair booted "2 stale".
+.PHONY: check-script-pack-inputs
+check-script-pack-inputs:
+	@$(MAKE) --no-print-directory torirsserver-scripts
+	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
+	python3 $(REPO_ROOT)/tools/check_script_pack_inputs.py $(TORIRSSERVER_CONTENT_DIR) \
+		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/pack.manifest \
+		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)/pack.manifest
+
 torirsserver-servcache-torirs:
 	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire, --exact, no base cache): cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change"
 	@$(MAKE) --no-print-directory torirsserver-scripts
