@@ -13,6 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 WOLF_ICON_SHA256 = "89726834d13ce73b8fff38eb34567ed2e52c7757b2d8405577e801979e4178cd"
@@ -21,13 +23,9 @@ WOLF_ICON_SHA256 = "89726834d13ce73b8fff38eb34567ed2e52c7757b2d8405577e801979e41
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4d")
     args = parser.parse_args()
 
@@ -42,16 +40,15 @@ def main() -> int:
 
     for label, path in (
         ("client", args.client),
-        ("cache", args.cache / "main_file_cache.dat2"),
-        ("script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
-    icon = (
-        REPO
-        / "OSRS-Content/osrs-content/sprites/ported/scape2009_summoning"
-        / "summoning_staticon/0.bmp"
-    )
+    # The world replaces the Stats tab's staticons2,14 with the wolf head
+    # (sprites/torirs_extras/staticons2_14), where the lane carried it as its
+    # own summoning_staticon group.
+    icon = world.assets(world.content(), "sprites") / "staticons2_14/0.bmp"
     expect(
         icon.is_file() and hashlib.sha256(icon.read_bytes()).hexdigest() == WOLF_ICON_SHA256,
         "sidebar icon pixels are not the exact rev-530 sprite-222 wolf head",
@@ -178,12 +175,10 @@ def main() -> int:
 
 
 def base_env(args: argparse.Namespace, saves: str) -> dict[str, str]:
-    env = os.environ.copy()
+    env = world.client_env(args.pair, world.content())
     env.update(
         {
             "TORIRSSERVER_SAVES": saves,
-            "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-            "TORIRSSERVER_CACHE": str(args.cache.resolve()),
             "TORIRS_NET_CHEAT": "summoning_unlock;summoning_demo",
             "SDL_VIDEODRIVER": "dummy",
         }
@@ -201,7 +196,7 @@ def write_save(root: Path, mode: int) -> None:
 
 def run_client(args: argparse.Namespace, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(args.client), str(args.cache), "--manifest", str(args.manifest), "--soft3d"],
+        [str(args.client), str(args.pair.resolve() / "client"), "--manifest", str(args.manifest), "--soft3d"],
         cwd=REPO,
         env=env,
         text=True,

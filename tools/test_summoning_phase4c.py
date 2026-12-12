@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -18,13 +20,9 @@ REPO = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4c")
     args = parser.parse_args()
 
@@ -39,8 +37,8 @@ def main() -> int:
 
     for label, path in (
         ("client", args.client),
-        ("cache", args.cache / "main_file_cache.dat2"),
-        ("script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -50,10 +48,7 @@ def main() -> int:
         print(f"test_summoning_phase4c: {checked} checks, {len(errors)} errors")
         return 1
 
-    sprite_root = (
-        REPO
-        / "OSRS-Content/osrs-content/sprites/ported/scape2009_summoning"
-    )
+    sprite_root = world.assets(world.content(), "sprites")
     # The wolf head is still the exact rev-530 import; only the sprite canvas
     # around it changed, from 20x20 to the 26x26 box every osrs239 orb icon is
     # centred in, so its pixels hash the same as they did before that rebox.
@@ -83,20 +78,18 @@ def main() -> int:
     # rather than only in a comment.
     expect(
         (sprite_root / "summoning_orb_empty" / "0.bmp").read_bytes()
-        == (sprite_root.parents[1] / "orb_filler_0" / "0.bmp").read_bytes(),
-        "the orb's unlit gauge is no longer osrs239's own orb_filler,0",
+        == (sprite_root.parent / "orb_filler_0" / "0.bmp").read_bytes(),
+        "the orb's unlit gauge is no longer the tree's own orb_filler,0 (rerun make_summoning_orb_sprites.py)",
     )
 
     args.out.mkdir(parents=True, exist_ok=True)
     bmp = args.out / "summoning_orb.bmp"
     log_path = args.out / "summoning_orb.log"
     with tempfile.TemporaryDirectory(prefix="summoning_phase4c_saves_") as saves:
-        env = os.environ.copy()
+        env = world.client_env(args.pair, world.content())
         env.update(
             {
                 "TORIRSSERVER_SAVES": saves,
-                "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-                "TORIRSSERVER_CACHE": str(args.cache.resolve()),
                 "TORIRS_NET_CHEAT": "summoning_unlock;summoning_demo",
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "380",
@@ -112,7 +105,7 @@ def main() -> int:
         result = subprocess.run(
             [
                 str(args.client),
-                str(args.cache),
+                str(args.pair.resolve() / "client"),
                 "--manifest",
                 str(args.manifest),
                 "--soft3d",

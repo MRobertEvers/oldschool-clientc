@@ -24,6 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 import config_text
 import name_ids
 from summoning_script_sources import read_all, script_dir
@@ -31,7 +33,7 @@ from summoning_script_sources import read_all, script_dir
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-LANE = CONTENT / "ported/scape2009_summoning"
+WORLD_CONFIGS = world.configs(CONTENT)
 SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 
 DREAD_NPC = "summoning_cohort_dreadfowl_dreadfowl"
@@ -45,7 +47,9 @@ DREAD_READY_SEQ = 23000
 DREAD_WALK_SEQ = 23001
 DREAD_SUMMON_SPOTANIM = 20001
 
-SIDEBAR_GROUP = 969
+# The familiar sidebar's group in the world's interfaces pack.
+SIDEBAR_GROUP = {name: ident for ident, name
+                 in world.pack_rows(CONTENT, "3_interfaces.pack").items()}["summoning_familiar"]
 SIDEBAR_TITLE = (SIDEBAR_GROUP << 16) | 22
 SIDEBAR_HEAD = (SIDEBAR_GROUP << 16) | 13
 SIDEBAR_CALL = (SIDEBAR_GROUP << 16) | 27
@@ -59,7 +63,7 @@ VARP_NAMES = {
     "ticks": "varp_torirs_summoning_familiar_ticks",
     "type": "varp_torirs_summoning_familiar_type",
 }
-_VARP_IDS = name_ids.id_map(str(CONTENT), "varp")
+_VARP_IDS = world.ids(CONTENT, "varp")
 VARP_ACTIVE = _VARP_IDS[VARP_NAMES["active"]]
 VARP_ACCUMULATOR = _VARP_IDS[VARP_NAMES["accumulator"]]
 VARP_TICKS = _VARP_IDS[VARP_NAMES["ticks"]]
@@ -71,11 +75,9 @@ SUMMONING_STAT = 24
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts", type=Path, default=CONTENT / "server/scripts/build_torirs_extras"
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument(
         "--out", type=Path, default=REPO / "build/summoning-phase5b-runtime"
     )
@@ -93,8 +95,8 @@ def main() -> int:
     static_contract(expect)
     for label, path in (
         ("normal embedded client", args.client),
-        ("feature cache", args.cache / "main_file_cache.dat2"),
-        ("feature script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -256,13 +258,13 @@ def static_contract(expect: object) -> None:
     the type, body, ready bind, and composed sidebar head actually load.
     """
     check = expect
-    npc_path = LANE / "configs/summoning_cohort_dreadfowl.npc"
-    obj_path = LANE / "configs/summoning_cohort_dreadfowl.obj"
+    npc_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.npc"
+    obj_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.obj"
     scripts = script_dir(CONTENT)
     constants_path = SCRIPT_LANE / "configs/summoning.constant"
     varp_cfg_path = SCRIPT_LANE / "configs/summoning.varp"
-    names_path = Path(name_ids.tree_pack(str(CONTENT))) / "varp.names"
-    seq_alloc_path = LANE / "pack/seq.names"
+    names_path = world.table(CONTENT, "varp")
+    seq_alloc_path = world.table(CONTENT, "seq")
 
     files = (
         ("Dreadfowl NPC config", npc_path),
@@ -292,7 +294,7 @@ def static_contract(expect: object) -> None:
     check(pouch.get("model") == str(DREAD_POUCH_MODEL), "Dreadfowl pouch does not bind model 120002")
     check(pouch.get("ifop4") == "Summon", "Dreadfowl pouch is not authored as ifop4=Summon")
 
-    # Client-visible: pinned (`id=name`) in the lane's seq table.
+    # Client-visible: pinned (`id=name`) in the world's seq table.
     seq_alloc = read(seq_alloc_path).splitlines()
     check(
         f"{DREAD_READY_SEQ}=summoning_cohort_dreadfowl_seq_5386" in seq_alloc,
@@ -350,11 +352,11 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    # Server-only: listed bare in the tree's pack/<rev>/varp.names (no id written).
+    # Server-only: listed bare in configs/torirs_extras/varp.names (no id written).
     listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
     for name in VARP_NAMES.values():
         check(name in listed and listed[name] is None,
-              f"{name} is not a bare (server-only) line of pack/<rev>/varp.names: {listed.get(name, 'absent')!r}")
+              f"{name} is not a bare (server-only) line of the world's varp.names: {listed.get(name, 'absent')!r}")
     varp_cfg = config_text.filter_text(read(varp_cfg_path))
     for name in (
         "varp_torirs_summoning_familiar_active",
@@ -443,7 +445,7 @@ def assert_live_dreadfowl(
         )
     if sidebar_at_exit:
         check(
-            re.search(r"EMIT_EXIT.*kind=5.*\(969\|13\).*model=\d+", log) is not None,
+            re.search(rf"EMIT_EXIT.*kind=5.*\({SIDEBAR_GROUP}\|13\).*model=\d+", log) is not None,
             f"{label}: composed Dreadfowl sidebar head did not reach the final draw list",
         )
 
@@ -533,7 +535,7 @@ def runtime_env(bmp: Path, max_frames: int) -> dict[str, str]:
 def run_client(
     args: argparse.Namespace, saves: Path, extra: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
-    env = os.environ.copy()
+    env = world.client_env(args.pair, world.content())
     # A caller's shell must not accidentally turn a no-cheat relog into a
     # debug-created state. Keep the deliberately supplied case values only.
     for key in (
@@ -555,15 +557,13 @@ def run_client(
     env.update(
         {
             "TORIRSSERVER_SAVES": str(saves.resolve()),
-            "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-            "TORIRSSERVER_CACHE": str(args.cache.resolve()),
             "SDL_VIDEODRIVER": "dummy",
         }
     )
     env.update(extra)
     try:
         return subprocess.run(
-            [str(args.client), str(args.cache), "--manifest", str(args.manifest), "--soft3d"],
+            [str(args.client), str(args.pair.resolve() / "client"), "--manifest", str(args.manifest), "--soft3d"],
             cwd=REPO,
             env=env,
             text=True,

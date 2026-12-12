@@ -11,23 +11,23 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-SUMMONING_LANE = CONTENT / "ported/scape2009_summoning"
+INTERFACES = world.assets(CONTENT, "interfaces")
+# The Obelisk's id is the world's pin (configs/torirs_extras/loc.names).
+OBELISK = world.pinned(CONTENT, "loc")["summoning_obelisk"]
 SUMMONING_SCRIPTS = CONTENT / "server/scripts/torirs_extras/summoning"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=CONTENT / "server/scripts/build_torirs_extras",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4f")
     args = parser.parse_args()
 
@@ -42,22 +42,23 @@ def main() -> int:
 
     for label, file_path in (
         ("embedded client", args.client),
-        ("feature cache", args.cache / "main_file_cache.dat2"),
-        ("feature script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
-        ("infusion interface", SUMMONING_LANE / "interfaces/summoning_infuse.if"),
-        ("infusion component pack", SUMMONING_LANE / "interfaces/summoning_infuse.compack"),
+        ("infusion interface", INTERFACES / "summoning_infuse.if"),
+        ("infusion component pack", INTERFACES / "summoning_infuse.compack"),
     ):
         expect(file_path.is_file() and file_path.stat().st_size > 0, f"missing {label}: {file_path}")
 
-    interface = read(SUMMONING_LANE / "interfaces/summoning_infuse.if")
-    interface_pack = read(SUMMONING_LANE / "interfaces/summoning_infuse.compack")
-    lane_pack = read(SUMMONING_LANE / "pack/3_interfaces.pack")
+    interface = read(INTERFACES / "summoning_infuse.if")
+    interface_pack = read(INTERFACES / "summoning_infuse.compack")
+    interface_groups = world.pack_rows(CONTENT, "3_interfaces.pack")
     script = read(SUMMONING_SCRIPTS / "scripts/summoning_infuse.rs2")
     points_script = read(SUMMONING_SCRIPTS / "scripts/summoning_points.rs2")
     import_manifest = read(REPO / "docs/summoning_port/spirit_wolf_import.ini")
 
-    expect("12001=summoning_infuse" in lane_pack, "the authored infusion group is not allocated")
+    expect(interface_groups.get(12001) == "summoning_infuse",
+           "the authored infusion group is not allocated")
     expect(
         "[universe]" in interface and "if3=yes" in interface and "width=360" in interface,
         "infusion window is not a fresh target IF3 universe",
@@ -124,9 +125,15 @@ def main() -> int:
         "2209" not in script and "5344" not in script,
         "craft still embeds the source obelisk coordinate",
     )
+    # The craft plays the official lore_craft_pouch (skilling sounds, phase 3,
+    # 2026-08-12); a synth the world itself carries (4_soundeffects.pack) has
+    # not crossed the audio fidelity boundary and must not be played here.
+    world_synths = set(world.pack_rows(CONTENT, "4_soundeffects.pack").values())
+    played = set(re.findall(r"sound_synth\((\w+)", script))
     expect(
-        "sound_synth" not in script,
-        "craft uses a source synth that has not crossed the audio fidelity boundary",
+        not (played & world_synths),
+        "craft uses a source synth that has not crossed the audio fidelity "
+        f"boundary: {sorted(played & world_synths)}",
     )
     expect(
         "12155=blank_pouch" in import_manifest
@@ -135,9 +142,9 @@ def main() -> int:
         "pouch and craft-animation source imports are not documented in the manifest",
     )
 
-    # The client reads these: each is pinned (`id=name`) in the lane's table.
-    obj_alloc = SUMMONING_LANE / "pack/obj.names"
-    seq_alloc = SUMMONING_LANE / "pack/seq.names"
+    # The client reads these: each is pinned (`id=name`) in the world's table.
+    obj_alloc = world.table(CONTENT, "obj")
+    seq_alloc = world.table(CONTENT, "seq")
     pouch_id = allocated_id(obj_alloc, "summoning_spirit_wolf_pouch")
     shard_id = allocated_id(obj_alloc, "summoning_shard")
     charm_id = allocated_id(obj_alloc, "summoning_charm_gold")
@@ -176,11 +183,11 @@ def main() -> int:
     expect("SKIP" not in render_log, "render: client reported SKIP")
     expect("CS2VM2: abort" not in render_log, "render: clientscript aborted")
     expect(
-        "loc_cfg 62201: name='Obelisk' size=2x2 seq=20002" in render_log,
+        f"loc_cfg {OBELISK}: name='Obelisk' size=2x2 seq={idle_seq_id}" in render_log,
         "render: imported runtime Obelisk config did not decode",
     )
-    expect("emit_loc 62201" in render_log, "render: runtime Obelisk never reached the scene draw list")
-    expect("loc=62201 size=2x2" in render_log, "render: ordinary mouse pick did not hit the Obelisk")
+    expect(f"emit_loc {OBELISK}" in render_log, "render: runtime Obelisk never reached the scene draw list")
+    expect(f"loc={OBELISK} size=2x2" in render_log, "render: ordinary mouse pick did not hit the Obelisk")
     expect(
         "sim_click_at: frame=240 move 465,205 right=0" in render_log,
         "render: ordinary Obelisk op1 click was not injected",
@@ -305,8 +312,8 @@ def render_panel(args: argparse.Namespace) -> tuple[int, str, Path]:
                 "TORIRS_ANIM_DEBUG": "1",
                 "TORIRS_PICK_DEBUG": "all",
                 "TORIRS_WORLD_PICK_DEBUG": "1",
-                "TORIRS_LOC_CFG": "62201",
-                "TORIRS_EMIT_LOC": "62201",
+                "TORIRS_LOC_CFG": str(OBELISK),
+                "TORIRS_EMIT_LOC": str(OBELISK),
                 "TORIRS_DUMP_BOUNDS": "12001",
                 "TORIRS_DUMP_EMIT_EXIT": "12001",
                 "TORIRS_EXIT_BMP": str(bmp),
@@ -333,8 +340,8 @@ def make_pouch(args: argparse.Namespace) -> tuple[int, str, str, Path]:
                 "TORIRS_ANIM_DEBUG": "1",
                 "TORIRS_PICK_DEBUG": "all",
                 "TORIRS_WORLD_PICK_DEBUG": "1",
-                "TORIRS_LOC_CFG": "62201",
-                "TORIRS_EMIT_LOC": "62201",
+                "TORIRS_LOC_CFG": str(OBELISK),
+                "TORIRS_EMIT_LOC": str(OBELISK),
                 "TORIRS_EXIT_BMP": str(bmp),
             },
         )
@@ -345,12 +352,10 @@ def make_pouch(args: argparse.Namespace) -> tuple[int, str, str, Path]:
 def run_client(
     args: argparse.Namespace, saves: str, extra: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
-    env = os.environ.copy()
+    env = world.client_env(args.pair, world.content())
     env.update(
         {
             "TORIRSSERVER_SAVES": saves,
-            "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-            "TORIRSSERVER_CACHE": str(args.cache.resolve()),
             "TORIRSSERVER_EXT_DEBUG": "1",
             "SDL_VIDEODRIVER": "dummy",
         }
@@ -359,7 +364,7 @@ def run_client(
     return subprocess.run(
         [
             str(args.client.resolve()),
-            str(args.cache.resolve()),
+            str(args.pair.resolve() / "client"),
             "--manifest",
             str(args.manifest.resolve()),
             "--soft3d",

@@ -33,6 +33,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
@@ -40,7 +42,7 @@ SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks the runtime half here for a reason unrelated to the leash. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree.
-CLIENT = Path(os.environ.get("TORIRS_CLIENT") or REPO / "src/torirs")
+CLIENT = Path(os.environ.get("TORIRS_CLIENT") or world.DEFAULT_CLIENT)
 
 # The leash range, and the gap the familiar is allowed to keep afterwards. One
 # tile is the answer a footprint-aware `npc_range` gives for a familiar standing
@@ -52,11 +54,9 @@ AT_HEEL = 2
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=CLIENT)
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts", type=Path, default=CONTENT / "server/scripts/build_torirs_extras"
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-leash")
     parser.add_argument(
         "--static-only",
@@ -122,8 +122,8 @@ def main() -> int:
 
     for label, path in (
         ("embedded client", args.client),
-        ("feature cache", args.cache / "main_file_cache.dat2"),
-        ("feature script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -132,14 +132,12 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="summoning_leash_saves_") as saves:
-        env = os.environ.copy()
+        env = world.client_env(args.pair, world.content())
         for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_MAX_FRAMES"):
             env.pop(key, None)
         env.update(
             {
                 "TORIRSSERVER_SAVES": saves,
-                "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-                "TORIRSSERVER_CACHE": str(args.cache.resolve()),
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "420",
                 "TORIRS_NET_DEBUG": "1",
@@ -151,7 +149,7 @@ def main() -> int:
         result = subprocess.run(
             [
                 str(args.client.resolve()),
-                str(args.cache.resolve()),
+                str(args.pair.resolve() / "client"),
                 "--manifest",
                 str(args.manifest.resolve()),
                 "--soft3d",

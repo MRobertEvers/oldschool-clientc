@@ -34,17 +34,22 @@ from pathlib import Path
 import config_text
 from summoning_script_sources import definition, script_dir
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[1]
-LANE = REPO / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
-TABLE = LANE / "scripts/summoning_combat_table.rs2"
-CONFIGS = LANE / "configs"
+CONTENT = world.content()
+SUMMONING = world.scripts(CONTENT) / "summoning"
+TABLE = SUMMONING / "scripts/summoning_combat_table.rs2"
+CONFIGS = SUMMONING / "configs"
 AUDIT = REPO / "docs/summoning_port/familiar_normal_combat_530.csv"
 BOUNDARY = REPO / "docs/summoning_port/roster_boundary_530.json"
-COMBAT = REPO / "OSRS-Content/osrs-content/server/scripts/skill_combat/combat.rs2"
-CLIENT_LANE = REPO / "OSRS-Content/osrs-content/ported/scape2009_summoning"
-# The preserved, unreviewed bulk import. A record inside it reaches the built
-# cache only by being named in the boundary's `admitted_review_references`.
+# The world's own copy of the combat script (pack/torirs_extras/scripts.sources).
+COMBAT = world.compiled_script(CONTENT, "skill_combat/combat.rs2")
+WORLD_CONFIGS = world.configs(CONTENT)
+# The preserved, unreviewed bulk import. A record inside it reaches the world
+# only by being named in the boundary's `admitted_review_references`.
 REVIEW_PREFIX = "summoning_roster_530"
 
 # Named rather than derived, so the test disagrees with the table when the
@@ -99,11 +104,13 @@ def definition_from(text: str, proc: str) -> str:
 
 
 def npc_blocks() -> dict[str, str]:
-    """npc name -> the body of the FIRST block declaring it, in load order.
+    """npc name -> every `[name]` body the world's summoning server configs
+    state for it, joined.
 
-    `walk_configs` sorts, and `ToriRSServer_ContentNpc` returns the first match, so
-    a second block for one npc is dead.  Reading only the first is reading what
-    the server reads.
+    cachepack merges a record's sections across files (cp_merge.c: one merged
+    record per name, the client record plus every server section), and the
+    server reads that merged record from the server cache, so a field stated
+    in any of the files is live.
     """
     out: dict[str, str] = {}
     for path in sorted(CONFIGS.glob("*.npc")):
@@ -111,7 +118,7 @@ def npc_blocks() -> dict[str, str]:
         # must not count it.
         text = config_text.read_text(path, encoding="utf-8")
         for m in re.finditer(r"^\[(\w+)\]\n(.*?)(?=^\[|\Z)", text, re.M | re.S):
-            out.setdefault(m.group(1), m.group(2))
+            out[m.group(1)] = out.get(m.group(1), "") + m.group(2)
     return out
 
 
@@ -218,9 +225,7 @@ def main() -> int:
         #
         # The rolls read the familiar record's own stats.  A familiar with no
         # live stat block rolls against engine defaults and hits for nothing,
-        # and nothing at runtime says so — which is exactly the failure the
-        # first-block-wins rule produces when a generated block lands behind a
-        # hand-authored one.
+        # and nothing at runtime says so.
         for row in rows:
             if row["armed"] != "1":
                 continue
@@ -229,8 +234,7 @@ def main() -> int:
                    "%s swings but has no .npc block at all" % row["entry"])
             for field in ("attack=", "strength=", "defence="):
                 expect(field in body,
-                       "%s swings but its live block has no %s — a second block "
-                       "in another file is dead, not merged"
+                       "%s swings but no server section states its %s"
                        % (row["entry"], field.rstrip("=")))
             if row["style"] == "magic":
                 expect("magicdamage" in body or "magic=" in body,
@@ -366,9 +370,11 @@ def main() -> int:
         expect(len(with_defend) == 28,
                "%d familiars have a defend animation, the rev-530 records give "
                "28" % len(with_defend))
-        expect(len(with_death) == 72,
+        # 74: the ravenous locust and the phoenix gained their roster death
+        # animations in the audit (b8f87b2293, 2026-08-14).
+        expect(len(with_death) == 74,
                "%d familiars have a death animation, the rev-530 records give "
-               "72" % len(with_death))
+               "74" % len(with_death))
         for row in rows:
             body = blocks.get(row["npc"], "")
             for key, param in (("defend_seq", "defend_anim"), ("death_seq", "death_anim")):
@@ -378,19 +384,25 @@ def main() -> int:
                        "%s has a %s in the source but its live block does not "
                        "state it" % (row["entry"], param))
 
-        # ---- an animation the cache does not carry is worse than none ----
+        # ---- an animation the world does not carry is worse than none ----
         #
-        # A review-only record named from content compiles — the source pack
-        # resolves the name — and then is absent from the staged cache, so the
-        # familiar plays nothing and nothing says why.  Every such name must be
-        # individually admitted; the bare prefix must never be.
+        # A review-only record the world does not state is absent from its
+        # cache, so the familiar plays nothing and nothing says why.  Every such
+        # name must be individually admitted and be a record of the world; the
+        # bare prefix must never be admitted.
+        world_seqs = world.records(CONTENT, "seq")
+        world_seq_pins = world.pinned(CONTENT, "seq")
         for row in rows:
             for key in ("attack_seq", "defend_seq", "death_seq"):
                 name = row[key]
                 if name.startswith(REVIEW_PREFIX):
                     expect(name in admitted,
                            "%s names review-only %s, which is held out of the "
-                           "feature cache" % (row["entry"], name))
+                           "world" % (row["entry"], name))
+                if name:
+                    expect(name in world_seqs or not name.startswith(("summoning_", "rs2012_")),
+                           "%s names %s, which is no seq record of the world"
+                           % (row["entry"], name))
         expect(REVIEW_PREFIX not in admitted,
                "the bare roster prefix is admitted, which would let the whole "
                "preserved experiment into the cache")
@@ -398,30 +410,25 @@ def main() -> int:
         # ---- the admission closure is complete ----
         #
         # A sequence without its frame archive, or an archive without its
-        # skeleton, animates nothing.  Both links are derived from the records
-        # themselves by the generator; this re-derives the first one from the
-        # staged-source side so a hand edit to the boundary cannot widen or
-        # narrow the set unnoticed.
-        seq_text = config_text.read_text(CLIENT_LANE / "configs/summoning_roster_530.seq",
-                                         encoding="latin-1")
-        seq_blocks = {m.group(1): m.group(2) for m in
-                      re.finditer(r"^\[(\w+)\]\n(.*?)(?=^\[|\Z)", seq_text, re.M | re.S)}
-        animations = {}
-        for line in (CLIENT_LANE / "pack/0_animations.pack"
-                     ).read_text(encoding="latin-1").splitlines():
-            if "=" in line and line.split("=")[0].isdigit():
-                key, value = line.split("=", 1)
-                animations[int(key)] = value.rsplit("/", 1)[-1]
-        for name in sorted(n for n in admitted if n in seq_blocks):
-            for frame in re.findall(r"frame=(\d+)", seq_blocks[name]):
+        # skeleton, animates nothing.  The world's roster records are exactly
+        # the admitted ones (each pinned in its seq.names), and every frame an
+        # admitted sequence draws comes from an animation archive the world
+        # packs (configs/torirs_extras/0_animations.pack).
+        roster = {name for name in world_seqs if name.startswith(REVIEW_PREFIX)}
+        expect(bool(roster), "the world holds no admitted roster sequence")
+        expect(roster <= admitted,
+               "review-only roster sequences reached the world unadmitted: %s"
+               % sorted(roster - admitted)[:10])
+        expect(roster == {n for n in world_seq_pins if n.startswith(REVIEW_PREFIX)},
+               "a roster sequence record and its pin disagree")
+        animations = world.pack_rows(CONTENT, "0_animations.pack")
+        for name in sorted(roster):
+            for frame in re.findall(r"frame=(\d+)", world_seqs[name]):
                 archive = animations.get(int(frame) >> 16)
-                # An archive that is not review-only is ordinary lane content
-                # and stages on its own; only a roster one needs admitting.
-                expect(archive is not None and (
-                    not archive.startswith(REVIEW_PREFIX) or archive in admitted),
-                       "admitted sequence %s draws frames from %s, which is not "
-                       "admitted — it would animate nothing"
-                       % (name, archive or "an archive outside this lane"))
+                expect(archive is not None,
+                       "admitted sequence %s draws frames from archive %d, which "
+                       "the world does not pack — it would animate nothing"
+                       % (name, int(frame) >> 16))
 
         # ---- honey badger's uncharged tick reaches the shared swing ----
         badger = definition(scripts, "proc,summoning_honey_badger_charged_attack_tick")

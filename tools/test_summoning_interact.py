@@ -36,22 +36,23 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 import config_text
-import name_ids
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-LANE = CONTENT / "ported/scape2009_summoning"
+WORLD_CONFIGS = world.configs(CONTENT)
 SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks every runtime check here for a reason unrelated to the test. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree:
 #   mkdir -p src/build_embed && make -C src torirs_embed EMBED_SERVER=1 \
 #       TORIDRAW_OPT=1 PLATFORM_OBJ_BASE=build_embed PLATFORM_TARGET=torirs_embed
-CLIENT = Path(os.environ.get("TORIRS_CLIENT") or REPO / "src/torirs")
-CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_torirs_extras"
-MANIFEST = REPO / "manifests/manifest_osrs239.ini"
+CLIENT = Path(os.environ.get("TORIRS_CLIENT") or world.DEFAULT_CLIENT)
+# The torirs_extras pair the runtime checks boot (--pair).
+PAIR = world.DEFAULT_PAIR
+MANIFEST = world.MANIFEST
 
 # Familiar type ids, from ~summoning_familiar_npc.
 TYPE_GRAAHK = 40
@@ -72,9 +73,9 @@ def familiar_npc_names() -> list[str]:
 
 
 def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
-    """op1..op5 for each named npc record in the client lane."""
+    """op1..op5 for each named npc record in the world's client records."""
     found: dict[str, dict[str, str]] = {}
-    for path in sorted((LANE / "configs").glob("*.npc")):
+    for path in sorted(WORLD_CONFIGS.glob("*.npc")):
         current = None
         # `op2=default` is no op2 at all, not an option labelled "default".
         for raw in config_text.read_lines(path, encoding="utf-8"):
@@ -90,9 +91,9 @@ def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
 
 
 def npc_alloc() -> dict[str, int]:
-    """name -> id of every npc the lane's pack/npc.names lists, with the ids
-    the build gives them (tools/name_ids.py)."""
-    return name_ids.id_map(str(CONTENT), "npc", LANE.name)
+    """name -> id of every npc the world's configs/torirs_extras/npc.names
+    lists, with the ids the build gives them (tools/name_ids.py)."""
+    return world.ids(CONTENT, "npc")
 
 
 def coord_to_absolute(literal: str) -> tuple[int, int]:
@@ -102,14 +103,12 @@ def coord_to_absolute(literal: str) -> tuple[int, int]:
 
 
 def run_client(saves: Path, env_extra: dict[str, str], frames: int) -> str:
-    env = os.environ.copy()
+    env = world.client_env(PAIR, CONTENT)
     for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_SIM_OPNPC", "TORIRS_MAX_FRAMES"):
         env.pop(key, None)
     env.update(
         {
             "TORIRSSERVER_SAVES": str(saves),
-            "TORIRSSERVER_SCRIPTS": str(SCRIPTS),
-            "TORIRSSERVER_CACHE": str(CACHE),
             "SDL_VIDEODRIVER": "dummy",
             "TORIRS_MAX_FRAMES": str(frames),
             "TORIRS_NET_DEBUG": "1",
@@ -117,7 +116,7 @@ def run_client(saves: Path, env_extra: dict[str, str], frames: int) -> str:
     )
     env.update(env_extra)
     result = subprocess.run(
-        [str(CLIENT), str(CACHE), "--manifest", str(MANIFEST), "--soft3d"],
+        [str(CLIENT), str(PAIR.resolve() / "client"), "--manifest", str(MANIFEST), "--soft3d"],
         cwd=REPO,
         env=env,
         text=True,
@@ -152,10 +151,16 @@ def after_op(log: str) -> str:
 
 
 def main() -> int:
+    global CLIENT, PAIR, MANIFEST
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-interact")
     parser.add_argument("--static-only", action="store_true")
+    parser.add_argument("--client", type=Path, default=CLIENT)
+    parser.add_argument("--pair", type=Path, default=PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=MANIFEST)
     args = parser.parse_args()
+    CLIENT, PAIR, MANIFEST = args.client, args.pair, args.manifest
 
     errors: list[str] = []
     checks = 0
@@ -201,7 +206,9 @@ def main() -> int:
     #    debug hook and the silent recall the teleport issues.
     expect(
         "[if_button1,wornitems:call_follower]" in tab
-        and "[if_button,orbs:summoning_orb_button]" in tab
+        # The orb's Call familiar is its op2 row (op1 is the special, op3 the
+        # beast-of-burden storage).
+        and "[if_button2,orbs:summoning_orb_button]\nif (~summoning_account_enabled = false) return;\n~summoning_call_familiar;" in tab
         and "[if_button,summoning_familiar:call]" in tab,
         "Call Follower lost one of its three interface bindings",
     )

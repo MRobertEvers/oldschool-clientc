@@ -1,0 +1,194 @@
+"""The torirs_extras world, as the Summoning, Curses and QBD/TD tests read it.
+
+docs/PACK_REVCONFIG.md, "The extras world: torirs_extras": the world is one
+pack revconfig, torirs plus Summoning, the Queen Black Dragon and the
+Tormented Demons, and the Ancient Curses. Its folders:
+
+    configs/torirs_extras/            name tables (<ns>.names), records, index packs
+    server/scripts/torirs_extras/     its scripts (summoning/, curses/, rs2012_qbd/,
+                                      rs2012_tormented_demons/, replaces/)
+    <kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, ...)
+    pack/torirs_extras/               generated: the pack and its scripts.sources
+
+and its pair, build/servcache/torirs_extras/{client,server}
+(`make -C src torirsserver-servcache-torirs_extras`), which
+manifests/manifest_torirs_extras.ini boots.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+import name_ids
+
+
+REPO = Path(__file__).resolve().parents[1]
+WORLD = "torirs_extras"
+DEFAULT_CONTENT = REPO / "OSRS-Content" / "osrs-content"
+DEFAULT_PAIR = REPO / "build" / "servcache" / WORLD
+DEFAULT_SERVER = REPO / "src" / "build_opt" / "torirsserver"
+DEFAULT_CLIENT = REPO / "src" / "torirs"
+MANIFEST = REPO / "manifests" / f"manifest_{WORLD}.ini"
+
+
+def content(path: Path | str | None = None) -> Path:
+    """The content root: `path`, else $TORIRSSERVER_CONTENT_DIR, else the submodule."""
+    chosen = path or os.environ.get("TORIRSSERVER_CONTENT_DIR") or DEFAULT_CONTENT
+    return Path(chosen).resolve()
+
+
+def configs(root: Path = DEFAULT_CONTENT) -> Path:
+    """configs/torirs_extras/: name tables, records, the world's index packs."""
+    return root / "configs" / WORLD
+
+
+def scripts(root: Path = DEFAULT_CONTENT) -> Path:
+    """server/scripts/torirs_extras/."""
+    return root / "server" / "scripts" / WORLD
+
+
+def assets(root: Path, kind: str) -> Path:
+    """<kind>/torirs_extras/ (models, sprites, interfaces, scripts, synth, ...)."""
+    return root / kind / WORLD
+
+
+def pack_dir(root: Path = DEFAULT_CONTENT) -> Path:
+    """pack/torirs_extras/: the generated pack revconfig and scripts.sources."""
+    return root / "pack" / WORLD
+
+
+def table(root: Path, ns: str) -> Path:
+    """configs/torirs_extras/<ns>.names, the world's one table for `ns`."""
+    return configs(root) / f"{ns}.names"
+
+
+def pinned(root: Path, ns: str) -> dict[str, int]:
+    """{name: id} of the world table's pinned lines (`id=name`): the records
+    the world's client cache holds."""
+    return {name: ident for ident, name in name_ids.read_table(str(table(root, ns)))
+            if ident is not None}
+
+
+def ids(root: Path, ns: str) -> dict[str, int]:
+    """{name: id} the build gives every name of the world's table, pinned or
+    server-only (name_ids.name_ids with the world table read last)."""
+    return {name: ident for name, ident, _pinned, lane
+            in name_ids.name_ids(str(root), ns, world=str(table(root, ns)))
+            if lane == name_ids.WORLD}
+
+
+_PACK_LINE = re.compile(r'^(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]+)"\))?')
+
+
+def pack_rows(root: Path, pack: str) -> dict[int, str]:
+    """{archive id: name} of the world's own index pack
+    (configs/torirs_extras/<pack>: `id = name file("torirs_extras/<name>")`)."""
+    rows: dict[int, str] = {}
+    path = configs(root) / pack
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("//", 1)[0].split(";", 1)[0].strip()
+        match = _PACK_LINE.match(line)
+        if match:
+            rows[int(match.group(1))] = match.group(2)
+    return rows
+
+
+def pack_files(root: Path, pack: str) -> dict[int, str]:
+    """{archive id: file stem} of the world's index pack: the `file("...")`
+    path (relative to the kind's folder), or the name where it states none."""
+    rows: dict[int, str] = {}
+    path = configs(root) / pack
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("//", 1)[0].split(";", 1)[0].strip()
+        match = _PACK_LINE.match(line)
+        if match:
+            rows[int(match.group(1))] = match.group(3) or match.group(2)
+    return rows
+
+
+def script_sources(root: Path = DEFAULT_CONTENT) -> dict[str, str]:
+    """pack/torirs_extras/scripts.sources' arrows: {official script: the
+    world's copy}, both relative to the content root."""
+    arrows: dict[str, str] = {}
+    for raw in (pack_dir(root) / "scripts.sources").read_text(encoding="utf-8").splitlines():
+        line = raw.split("//", 1)[0].strip()
+        if "->" in line:
+            official, copy = (part.strip() for part in line.split("->", 1))
+            arrows[official] = copy
+    return arrows
+
+
+def compiled_script(root: Path, rel: str) -> Path:
+    """The file the world compiles for server/scripts/<rel>: its own copy when
+    scripts.sources names one, else the official script."""
+    official = f"server/scripts/{rel}"
+    return root / script_sources(root).get(official, official)
+
+
+def records(root: Path, kind: str) -> dict[str, str]:
+    """{name: body} of every `[name]` block in configs/torirs_extras/*.<kind>."""
+    out: dict[str, str] = {}
+    header = re.compile(r"^\[([^\]]+)\]\s*$", re.MULTILINE)
+    for path in sorted(configs(root).glob(f"*.{kind}")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        heads = list(header.finditer(text))
+        for index, match in enumerate(heads):
+            end = heads[index + 1].start() if index + 1 < len(heads) else len(text)
+            out[match.group(1)] = text[match.end():end]
+    return out
+
+
+def pair(path: Path | str | None = None) -> tuple[Path, Path]:
+    """(client, server) of a torirs_extras pair directory; raises when either
+    half is missing."""
+    base = Path(path or DEFAULT_PAIR).resolve()
+    client, server = base / "client", base / "server"
+    for half in (client, server):
+        if not (half / "main_file_cache.dat2").is_file():
+            raise FileNotFoundError(
+                f"{half}: no cache; build the pair with "
+                f"`make -C src torirsserver-servcache-{WORLD}` or pass --pair")
+    return client, server
+
+
+def stamp_check(torirspack: Path, client: Path, server: Path) -> None:
+    """`torirspack stamp-check`: the two halves are one build."""
+    result = subprocess.run([str(torirspack), "stamp-check", str(client), str(server)],
+                            capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        raise RuntimeError(f"{client} and {server} are not one build: "
+                           f"{(result.stdout + result.stderr).strip()}")
+
+
+def server_env(pair_dir: Path | str | None, root: Path, saves: Path) -> dict[str, str]:
+    """The environment a torirsserver run on the world's pair needs (its
+    scripts are in the server cache; every run gets its own saves)."""
+    client, server = pair(pair_dir)
+    env = dict(os.environ)
+    env.update({
+        "TORIRSSERVER_CACHE": str(client),
+        "TORIRSSERVER_SERVER_CACHE": str(server),
+        "TORIRSSERVER_CONTENT": str(root),
+        "TORIRSSERVER_SAVES": str(saves),
+    })
+    env.pop("TORIRSSERVER_SCRIPTS", None)
+    return env
+
+
+def client_env(pair_dir: Path | str | None, root: Path) -> dict[str, str]:
+    """The environment an embedded-server client run on the world's pair
+    needs: plugins off, the window hidden, the pair's server half named."""
+    client, server = pair(pair_dir)
+    env = dict(os.environ)
+    env.update({
+        "TORIRS_PLUGINS": "0",
+        "TORIRS_WINDOW_HIDDEN": "1",
+        "TORIRSSERVER_CACHE": str(client),
+        "TORIRSSERVER_SERVER_CACHE": str(server),
+        "TORIRSSERVER_CONTENT": str(root),
+    })
+    env.pop("TORIRSSERVER_SCRIPTS", None)
+    return env

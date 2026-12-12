@@ -4,24 +4,27 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import config_text
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+
 
 ROOT = Path(__file__).resolve().parents[1]
-QBD = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_qbd"
-)
+CONTENT = world.content()
+QBD = world.scripts(CONTENT) / "rs2012_qbd"
 SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
 ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
 COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
 VARPS = QBD / "configs/rs2012_qbd.varp"
 CONSTANTS = QBD / "configs/rs2012_qbd.constant"
-MANIFEST = ROOT / "manifests/manifest_osrs239_rs2012.ini"
-LOGOUT = ROOT / "OSRS-Content/osrs-content/server/scripts/player/logout.rs2"
-DEATH = ROOT / "OSRS-Content/osrs-content/server/scripts/player/death.rs2"
+# The world's own copies of the official logout and death scripts
+# (pack/torirs_extras/scripts.sources).
+LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
+DEATH = world.compiled_script(CONTENT, "player/death.rs2")
 WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
 # The coffer fixture below is a self-test stanza, and the self-test is its own
 # translation unit since it outgrew the world. Read both as one text.
@@ -82,11 +85,11 @@ def main() -> None:
         session, "debugproc,qbd"
     )
     manifest_entry = block(session, "debugproc,rs2012qbdmanifest")
+    # The QA entry (`::rs2012qbdmanifest`) is the only one that bypasses the gate.
     assert (
         "~rs2012_qbd_enter_checked(^rs2012_qbd_release_profile, true);"
         in manifest_entry
     )
-    assert "cheat=rs2012qbdmanifest" in MANIFEST.read_text(encoding="utf-8")
 
     clear = block(session, "proc,rs2012_qbd_clear_state")
     for fragment in (
@@ -182,7 +185,7 @@ def main() -> None:
     print(
         "rs2012 QBD lifecycle: PASS "
         "(owned handle, one-tick departure, preserved coffer, cache-backed coffer "
-        "completion, manifest-only gate bypass)"
+        "completion, debugproc-only gate bypass)"
     )
 
 

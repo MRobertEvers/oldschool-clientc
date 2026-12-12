@@ -10,27 +10,26 @@ and the imported cave opening must remain the ordinary in-game exit.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import config_text
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
-AREA = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_tormented_demons"
-)
+
+CONTENT = world.content()
+AREA = world.scripts(CONTENT) / "rs2012_tormented_demons"
 SCRIPT = AREA / "scripts/rs2012_td_encounter.rs2"
 CONSTANTS = AREA / "configs/rs2012_tormented_demons.constant"
 VARPS = AREA / "configs/rs2012_tormented_demons.varp"
-LOGOUT = ROOT / "OSRS-Content/osrs-content/server/scripts/player/logout.rs2"
-DEATH = ROOT / "OSRS-Content/osrs-content/server/scripts/player/death.rs2"
-SOURCE_MAP = (
-    ROOT / "OSRS-Content/osrs-content/maps/torirs_extras/m39_91.jl2"
-)
-SOURCE_LOCS = (
-    ROOT / "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.loc"
-)
+# The world's own copies of the official logout and death scripts
+# (pack/torirs_extras/scripts.sources).
+LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
+DEATH = world.compiled_script(CONTENT, "player/death.rs2")
+SOURCE_MAP = world.assets(CONTENT, "maps") / "m39_91.jl2"
+SOURCE_LOCS = world.configs(CONTENT) / "rs2012.loc"
 
 
 def block(text: str, header: str) -> str:
@@ -169,13 +168,21 @@ def main() -> None:
     # Source 48248 really is the p2 (2526,5828), angle-2 cave-mouth morph and
     # its post-puzzle child really is 40260.  The chosen return tile is one
     # square south of that 3x2 footprint, not inside the blocking loc.
-    assert "2 30 4: 63203 10 2" in SOURCE_MAP.read_text(encoding="utf-8")
+    # The world's .jl2 names the loc (or writes its pinned id).
+    morph_tokens = ("rs2012_loc_48248", str(world.pinned(CONTENT, "loc")["rs2012_loc_48248"]))
+    placements = set(SOURCE_MAP.read_text(encoding="utf-8").splitlines())
+    assert {f"2 30 4: {token} 10 2" for token in morph_tokens} & placements
     source_locs = config_text.read_text(SOURCE_LOCS, encoding="utf-8")
     morph = block(source_locs, "rs2012_loc_48248")
     cave = block(source_locs, "rs2012_loc_40260")
     assert "multiloc1=rs2012_loc_40260" in morph
     assert "name=Cave opening" in cave and "op1=Climb-through" in cave
-    assert packed_coord(constants_text, "rs2012_td_outside_safe") == (2, 2527, 5827)
+    # The source temple mouth (2,2527,5827) is solid floor inside a Hallowed
+    # Sepulchre square in this world, so leaving and the gravestone land where
+    # a death respawns (the constant's own comment: the b71 landing seam).
+    respawn = (CONTENT / "server/scripts/player/configs/death.constant").read_text(encoding="utf-8")
+    assert packed_coord(constants_text, "rs2012_td_outside_safe") == packed_coord(
+        respawn, "respawn_coord")
 
     print(
         "rs2012 TD lifecycle: PASS "

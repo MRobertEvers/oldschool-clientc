@@ -1,48 +1,33 @@
 #!/usr/bin/env python3
-"""Structural and staging acceptance for the Phase-6a private BoB container.
+"""Structural acceptance for the Phase-6a private BoB container in the torirs_extras world.
 
 This is deliberately a container *foundation*, not a shop or a Beast-of-Burden
-UI.  It admits one cache-native, player-owned thirty-slot inventory into the
-feature-on Summoning overlay, proves that its pinned (client-visible) name stays
-in that lane's name table, and leaves shared scope, stock, restock, and transfer policy to a
-later dedicated slice.
+UI.  The world states one cache-native, player-owned thirty-slot inventory
+(configs/torirs_extras/summoning_bob.inv), pins it in the world's own inv
+table (configs/torirs_extras/inv.names), and leaves it out of the tree's and
+the torirs world's tables, so neither osrs243 nor torirs carries it.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-import importlib.util
-import io
 import sys
-import tempfile
-from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from types import ModuleType
 
 import config_text
 import name_ids
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
-REPO =Path(__file__).resolve().parents[1]
-DEFAULT_TREE = REPO / "OSRS-Content/osrs-content"
-STAGER = REPO / "tools/stage_summoning_overlay.py"
 
-LANE_REL = Path("ported/scape2009_summoning")
+REPO = Path(__file__).resolve().parents[1]
 BOB = "summoning_bob"
 BOB_ID = 2001
 BOB_SIZE = 30
-REVIEW = "summoning_roster_530"
-
-
-def load_module(name: str, path: Path) -> ModuleType:
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot import {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+# The server band the record states (fields/inv.ini): a private, persistent
+# container with no shop policy.
+BOB_SERVER = {"scope": "perm", "restock": "no", "allstock": "no", "stackall": "no"}
 
 
 def parse_sections(path: Path, config: bool = False) -> dict[str, list[tuple[str, str]]]:
@@ -99,61 +84,27 @@ def pinned_names(path: Path) -> list[str]:
     return [name for name, ident in names_table(path).items() if ident is not None]
 
 
-def file_digest(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def validate_bob_record(records: dict[str, list[tuple[str, str]]]) -> str | None:
     if set(records) != {BOB}:
         return f"expected only [{BOB}], got {sorted(records)}"
-    if values(records[BOB], BOB) != {"size": str(BOB_SIZE)}:
-        return f"[{BOB}] must state only size={BOB_SIZE}"
+    if values(records[BOB], BOB) != {"size": str(BOB_SIZE), **BOB_SERVER}:
+        return f"[{BOB}] must state size={BOB_SIZE} and {BOB_SERVER}, no stock"
     return None
 
 
-def validate_lane_membership(lines: list[str]) -> str | None:
-    if lines != [BOB]:
-        return f"the lane's inv.names must pin only {BOB}, got {lines}"
+def validate_world_membership(lines: list[str]) -> str | None:
+    """The world's inv.names pins the BoB (its client holds the record)."""
+    if BOB not in lines:
+        return f"the world's inv.names must pin {BOB}, got {lines}"
     return None
-
-
-def supports_inv_staging(config_suffixes: set[str], admission_suffixes: set[str]) -> bool:
-    return ".inv" in config_suffixes and ".inv" in admission_suffixes
-
-
-def marker_hits(root: Path, stage_module: ModuleType, admission: object,
-                text_suffixes: set[str]) -> list[str]:
-    """Return unadmitted review-cohort references in a staged tree.
-
-    The roster boundary permits a small, explicit set of dependency records
-    from the preserved import experiment.  Looking for the raw prefix alone
-    makes those admitted references indistinguishable from a real staging
-    leak, so use the stager's policy helper as the single source of truth.
-    """
-    found: list[str] = []
-    for path in sorted(root.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(root).as_posix()
-        if stage_module.review_only_tokens(relative, admission):
-            found.append(relative)
-            continue
-        if (path.suffix in text_suffixes and
-                stage_module.review_only_tokens(path.read_bytes().decode("latin-1"), admission)):
-            found.append(relative)
-    return found
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tree", type=Path, default=DEFAULT_TREE)
+    parser.add_argument("--tree", type=Path, default=None,
+                        help="content root (default: $TORIRSSERVER_CONTENT_DIR, else the submodule)")
     args = parser.parse_args()
-    tree = args.tree.resolve()
-    lane = tree / LANE_REL
+    tree = world.content(args.tree)
 
     errors: list[str] = []
     checks = 0
@@ -166,10 +117,11 @@ def main() -> int:
 
     content = tree / "content.ini"
     fields = tree / "fields/inv.ini"
-    config = lane / "configs/summoning_bob.inv"
+    config = world.configs(tree) / "summoning_bob.inv"
     root_names = Path(name_ids.tree_pack(str(tree))) / "inv.names"
-    lane_names = lane / "pack/inv.names"
-    inputs = (content, fields, config, root_names, lane_names)
+    torirs_names = tree / "configs/torirs/inv.names"
+    world_names = world.table(tree, "inv")
+    inputs = (content, fields, config, root_names, world_names)
     expect(all(path.is_file() for path in inputs), "Phase-6a source inputs are incomplete")
     if not all(path.is_file() for path in inputs):
         return finish(errors, checks)
@@ -180,106 +132,69 @@ def main() -> int:
                {"membership": "authored"},
                "content.ini must declare cache-named inv membership as authored only")
 
+        # inv.size is the cache-native half; everything else is the server
+        # band (a shop's definition), dropped from the client.
         field_sections = parse_sections(fields)
         expect(values(field_sections.get("inv.size", []), "inv.size") ==
                {"scope": "client", "client": "native"},
-               "fields/inv.ini must expose only cache-native inv.size")
-        expect(set(field_sections) == {"inv.size"},
-               "fields/inv.ini widened into shared/shop semantics")
+               "fields/inv.ini must expose only cache-native inv.size to the client")
+        for name, entries in field_sections.items():
+            if name == "inv.size":
+                continue
+            field = values(entries, name)
+            expect(field.get("scope") == "server" and field.get("client") == "drop",
+                   f"fields/inv.ini {name} reaches the client: {field}")
 
         record_error = validate_bob_record(parse_sections(config, config=True))
         expect(record_error is None, record_error or "invalid summoning_bob record")
-        # `scope=default` is the unstated scope, i.e. private by default.
         bob_text = config_text.read_text(config, encoding="utf-8")
-        expect("scope=" not in bob_text.lower(),
-               "summoning_bob must remain private by default, not declare scope")
+        expect(not any(line.startswith("stock") for line in bob_text.splitlines()),
+               "summoning_bob must hold no shop stock")
         expect(not any(line.lstrip().startswith(";") for line in bob_text.splitlines()),
                "cachepack config comments must use //, never INI-style ;")
 
+        # Neither the tree (osrs243) nor the torirs world names it: only this
+        # world's table does, pinned (its client holds the record).
         root = names_table(root_names)
-        lane_mapping = names_table(lane_names)
-        # The flag-off client never holds it: the base world's inv.names does
-        # not name it at all; only the lane's table does.
         expect(BOB not in root,
                f"the tree's inv.names must not list {BOB}, got {root.get(BOB)!r}")
-        expect(lane_mapping == {BOB: BOB_ID},
-               f"Summoning lane inv.names changed: {lane_mapping}")
-        ids = name_ids.id_map(str(tree), "inv")
+        if torirs_names.is_file():
+            expect(BOB not in names_table(torirs_names),
+                   f"the torirs world's inv.names must not list {BOB}")
+        world_mapping = names_table(world_names)
+        expect(world_mapping.get(BOB) == BOB_ID,
+               f"the world's inv.names pins {BOB} at {world_mapping.get(BOB)!r}, expected {BOB_ID}")
+        ids = world.ids(tree, "inv")
         expect(ids.get(BOB) == BOB_ID,
                f"the build gives {BOB} inv id {ids.get(BOB)!r}, expected {BOB_ID}")
         expect(BOB_ID >= 2000 and BOB_ID not in {
             ident for name, ident in ids.items() if name != BOB
         }, "summoning_bob is not a distinct inv id")
 
-        membership_error = validate_lane_membership(pinned_names(lane_names))
-        expect(membership_error is None, membership_error or "invalid lane inv.names")
+        membership_error = validate_world_membership(pinned_names(world_names))
+        expect(membership_error is None, membership_error or "invalid world inv.names")
     except (OSError, ValueError) as exc:
         errors.append(f"cannot parse Phase-6a source contract: {exc}")
 
     # Mutation controls hold the little validator helpers themselves to the
-    # contract.  The normal checks above cover the committed files; these ensure
-    # a missing client entry, altered capacity, or a lost staging suffix cannot
+    # contract: an altered capacity or a world table pinning nothing cannot
     # become a false green due to a weakened assertion.
-    expect(validate_bob_record({BOB: [("size", "29")]}) is not None,
+    expect(validate_bob_record({BOB: [("size", "29"), *BOB_SERVER.items()]}) is not None,
            "capacity mutation was accepted")
-    expect(validate_lane_membership([]) is not None,
-           "a lane table pinning nothing was accepted")
-    try:
-        stage_module = load_module("summoning_phase6_stager", STAGER)
-    except (OSError, RuntimeError) as exc:
-        errors.append(f"cannot load staging gate: {exc}")
-    else:
-        expect(supports_inv_staging(stage_module.CONFIG_SUFFIXES,
-                                    stage_module.ADMISSION_TEXT_SUFFIXES),
-               "stager does not classify and admission-audit .inv rank-1 configs")
-        expect(".inv" not in stage_module.REVIEW_FILTER_SUFFIXES,
-               "stager would line-filter a structured .inv config")
-        expect(not supports_inv_staging(stage_module.CONFIG_SUFFIXES - {".inv"},
-                                        stage_module.ADMISSION_TEXT_SUFFIXES),
-               "lost .inv config suffix mutation was accepted")
+    expect(validate_bob_record({BOB: [("size", str(BOB_SIZE)), *{**BOB_SERVER, "scope": "shared"}.items()]})
+           is not None, "shared-scope mutation was accepted")
+    expect(validate_world_membership([]) is not None,
+           "a world table pinning nothing was accepted")
 
-        before = {path: file_digest(path) for path in inputs}
-        with tempfile.TemporaryDirectory(prefix="summoning_phase6_stage_") as temporary:
-            staged = Path(temporary) / "stage"
-            output = io.StringIO()
-            try:
-                with redirect_stdout(output), redirect_stderr(output):
-                    stage_result = stage_module.stage(tree, staged, REPO /
-                                                      "docs/summoning_port/roster_boundary_530.json")
-                    admission = stage_module.load_roster_boundary(
-                        REPO / "docs/summoning_port/roster_boundary_530.json")
-                    exclusion_checks = stage_module.assert_review_only_absent(staged, admission)
-            except (OSError, ValueError) as exc:
-                errors.append(f"feature-on staging failed: {exc}")
-            else:
-                expect(stage_result == 0 and exclusion_checks > 0,
-                       "feature-on staging did not complete its admission audit")
-                staged_config = staged / "configs/summoning_bob.inv"
-                expect(staged_config.is_file(), "feature-on stage omitted summoning_bob.inv")
-                if staged_config.is_file():
-                    expect(validate_bob_record(parse_sections(staged_config, config=True)) is None,
-                           "staged summoning_bob record changed")
-                staged_names = Path(name_ids.tree_pack(str(staged))) / "inv.names"
-                expect(staged_names.is_file() and names_table(staged_names) == {BOB: BOB_ID},
-                       "feature-on stage omitted or changed the BoB pinned name")
-                expect((staged / "fields/inv.ini").is_file(),
-                       "feature-on stage omitted the native inv field contract")
-                review_hits = marker_hits(staged, stage_module, admission,
-                                          stage_module.ADMISSION_TEXT_SUFFIXES)
-                expect(not review_hits,
-                       "feature-on stage leaked review-only roster data: " +
-                       ", ".join(review_hits[:10]))
-        after = {path: file_digest(path) for path in inputs}
-        expect(after == before, "feature-on staging modified a Phase-6a source input")
-
-    # The id rule's own check (what RSCache_NameIdsLoad refuses): every table
-    # of the tree is well formed and no name is bound two ways, in inv and in
-    # every other namespace the tree has a table for.
-    for ns in name_ids.namespaces(str(tree)):
+    # The id rule's own check (what RSCache_NameIdsLoadWorld refuses): every
+    # table of the world is well formed and no name is bound two ways, in inv
+    # and in every other namespace the world has a table for.
+    for table in sorted(world.configs(tree).glob("*.names")):
+        ns = table.name[:-len(".names")]
         try:
-            name_ids.name_ids(str(tree), ns)
+            name_ids.name_ids(str(tree), ns, world=str(table))
         except ValueError as exc:
-            errors.append(f"pack/<rev>/{ns}.names does not load: {exc}")
+            errors.append(f"configs/{world.WORLD}/{ns}.names does not load: {exc}")
         checks += 1
 
     return finish(errors, checks)

@@ -3,30 +3,31 @@
 
 from __future__ import annotations
 
-import os
+import argparse
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-CLIENT = REPO / "src/torirs"
-CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_torirs_extras"
-MANIFEST = REPO / "manifests/manifest_osrs239.ini"
 OUT = REPO / "build/summoning-phase7d"
 NPC, ITEM, BODY, HEAD, READY = 27300, 47300, 123000, 123001, 25300
+# Server-only varps: numbered by the build (tools/name_ids.py), never written down.
+_VARPS = world.ids(CONTENT, "varp")
+PET_ACTIVE = _VARPS["varp_torirs_summoning_pet_active"]
+PET_TYPE = _VARPS["varp_torirs_summoning_pet_type"]
 
 
-def run(saves: Path, clicks: str, frames: int, cheat: str = "") -> str:
-    env = os.environ.copy()
+def run(args: argparse.Namespace, saves: Path, clicks: str, frames: int, cheat: str = "") -> str:
+    env = world.client_env(args.pair, CONTENT)
     for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_MAX_FRAMES"):
         env.pop(key, None)
     env.update({
-        "TORIRSSERVER_SAVES": str(saves), "TORIRSSERVER_SCRIPTS": str(SCRIPTS),
-        "TORIRSSERVER_CACHE": str(CACHE), "SDL_VIDEODRIVER": "dummy",
+        "TORIRSSERVER_SAVES": str(saves), "SDL_VIDEODRIVER": "dummy",
         "TORIRS_SIM_CLICK_AT": clicks, "TORIRS_MAX_FRAMES": str(frames),
         "TORIRS_NET_DEBUG": "1", "TORIRS_CLICK_DEBUG": "1",
         "TORIRS_MINIMENU_DEBUG": "1", "TORIRS_ANIM_DEBUG": "1",
@@ -34,7 +35,8 @@ def run(saves: Path, clicks: str, frames: int, cheat: str = "") -> str:
     })
     if cheat:
         env["TORIRS_NET_CHEAT"] = cheat
-    result = subprocess.run([str(CLIENT), str(CACHE), "--manifest", str(MANIFEST), "--soft3d"],
+    result = subprocess.run([str(args.client), str(args.pair.resolve() / "client"),
+                             "--manifest", str(args.manifest), "--soft3d"],
                             cwd=REPO, env=env, text=True, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, timeout=180, check=False)
     if result.returncode:
@@ -49,6 +51,12 @@ def save_varp(path: Path, varp: int) -> int | None:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", type=Path, default=world.DEFAULT_CLIENT)
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
+    args = parser.parse_args()
     errors: list[str] = []
     checks = 0
 
@@ -58,34 +66,38 @@ def main() -> int:
         if not ok:
             errors.append(message)
 
-    ledger = CONTENT / "port/summoning_clockwork_cat_530.map"
     script_root = CONTENT / "server/scripts/torirs_extras/summoning/scripts"
     pet_script_path = script_root / "summoning_pet_clockwork_cat.rs2"
     core_script_path = script_root / "summoning_core.rs2"
     for path in (
-        CLIENT,
-        CACHE / "main_file_cache.dat2",
-        SCRIPTS / "script.dat",
-        ledger,
+        args.client,
+        args.pair / "client" / "main_file_cache.dat2",
+        args.pair / "server" / "main_file_cache.dat2",
         pet_script_path,
         core_script_path,
     ):
         expect(path.is_file(), f"missing required input {path}")
     if errors:
         return finish(checks, errors)
-    rows = ledger.read_text(encoding="utf-8")
-    for row in (
-        "npc\t3598\tpet_clockwork_cat\t27300\tsummoning_pet_clockwork_cat",
-        "obj\t7771\tpet_clockwork_cat_item\t47300\tsummoning_pet_clockwork_cat_item",
-        "model\t34024\tmodel_34024\t123000",
-        "model\t34040\tmodel_34040\t123001",
-        "model\t34083\tmodel_34083\t123002",
-        "seq\t9158\tseq_9158\t25300",
-        "seq\t9157\tseq_9157\t25301",
-        "frame_archive\t2260\tanimset_2260\t25300",
-        "framemap\t2035\tframemap_2035\t11300",
+    # The pet's closure, as the world pins and packs it (rev-530 npc 3598,
+    # obj 7771, models 34024/34040/34083, seqs 9158/9157, animset 2260,
+    # framemap 2035).
+    for ns, name, ident in (
+        ("npc", "summoning_pet_clockwork_cat", NPC),
+        ("obj", "summoning_pet_clockwork_cat_item", ITEM),
+        ("seq", "summoning_pet_clockwork_cat_ready", READY),
+        ("seq", "summoning_pet_clockwork_cat_walk", 25301),
     ):
-        expect(row in rows, f"ledger lacks {row}")
+        expect(world.pinned(CONTENT, ns).get(name) == ident, f"world {ns}.names does not pin {ident}={name}")
+    for pack, ident, source in (
+        ("7_models.pack", BODY, "model_34024"),
+        ("7_models.pack", HEAD, "model_34040"),
+        ("7_models.pack", 123002, "model_34083"),
+        ("0_animations.pack", 25300, "animset_2260"),
+        ("1_skeletons.pack", 11300, "framemap_2035"),
+    ):
+        expect(source in world.pack_rows(CONTENT, pack).get(ident, ""),
+               f"world {pack} does not pack {source} at {ident}")
     script = "\n".join(
         path.read_text(encoding="utf-8") for path in (pet_script_path, core_script_path)
     )
@@ -110,7 +122,7 @@ def main() -> int:
         saves = Path(root) / "saves"; saves.mkdir()
         # Provision only. The right-click Release row is then selected through
         # the normal inventory menu and canonical OPHELD5 path.
-        release = run(saves, "220,540,230,1;270,540,260", 380,
+        release = run(args, saves, "220,540,230,1;270,540,260", 380,
                       "summoning_unlock;summoning_clockwork_cat")
         (OUT / "release.log").write_text(release)
         expect('"Release @lre@ Clockwork cat"' in release, "real Release row was absent")
@@ -119,9 +131,9 @@ def main() -> int:
         expect(f"model_fmt: id={BODY} " in release, "released pet body model was not loaded")
         expect(re.search(rf"seq_bind: element=\d+ seq={READY} .*kind=1", release) is not None, "released pet ready animation was not bound")
         guest = saves / "guest.ini"
-        expect(save_varp(guest, 6259) == 1 and save_varp(guest, 6260) == 1, "pet active/type state did not persist after release")
+        expect(save_varp(guest, PET_ACTIVE) == 1 and save_varp(guest, PET_TYPE) == 1, "pet active/type state did not persist after release")
 
-        relog = run(saves, "", 260)
+        relog = run(args, saves, "", 260)
         (OUT / "relog.log").write_text(relog)
         expect(f"entity_sync: npc type replacement={NPC}" in relog, "relog did not reconstruct the persisted pet")
         expect("You release your Clockwork cat." not in relog, "relog reconstructed pet by replaying release")
@@ -129,12 +141,12 @@ def main() -> int:
         # ::die queues [queue,player_death], the queue a fatal hit arms,
         # not a direct pet-state shortcut. A Clockwork cat runs off instead of
         # returning an item, preserving its independent pet lifecycle.
-        death = run(saves, "", 420, "summoning_clockwork_cat_die")
+        death = run(args, saves, "", 420, "summoning_clockwork_cat_die")
         (OUT / "death.log").write_text(death)
         expect("Oh dear, you are dead!" in death, "death trigger did not run")
         expect("No familiar" in death, "death did not synchronize the cleared pet state to the sidebar")
         expect(
-            save_varp(guest, 6259) in (None, 0) and save_varp(guest, 6260) in (None, 0),
+            save_varp(guest, PET_ACTIVE) in (None, 0) and save_varp(guest, PET_TYPE) in (None, 0),
             "death did not clear persisted pet state",
         )
     return finish(checks, errors)

@@ -10,12 +10,13 @@ import sys
 from pathlib import Path
 
 import config_text
-import name_ids
 from summoning_script_sources import definition, read_module
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
 
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_TREE = REPO / "OSRS-Content/osrs-content"
 DEFAULT_MANIFEST = REPO / "docs/summoning_port/scroll_assets_530.ini"
 DEFAULT_SPECIAL_MANIFEST = REPO / "docs/summoning_port/special_move_assets_530.ini"
 DEFAULT_POUCHES = REPO / "docs/summoning_port/pouches_530.json"
@@ -23,7 +24,6 @@ DEFAULT_SOURCE = (
     REPO.parent
     / "2009scape/Server/src/main/content/global/skill/summoning/SummoningScroll.java"
 )
-LANE = Path("ported/scape2009_summoning")
 PREFIX = "summoning_scroll_"
 
 
@@ -76,25 +76,17 @@ def named_records(path: Path) -> dict[str, dict[str, str]]:
     return records
 
 
-def key_value_lines(path: Path) -> dict[int, str]:
-    result: dict[int, str] = {}
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("//"):
-            continue
-        key, value = line.split("=", 1)
-        result[int(key)] = value
-    return result
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tree", type=Path, default=DEFAULT_TREE)
+    parser.add_argument("--tree", type=Path, default=None,
+                        help="content root (default: $TORIRSSERVER_CONTENT_DIR, else the submodule)")
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--special-manifest", type=Path, default=DEFAULT_SPECIAL_MANIFEST)
     parser.add_argument("--pouches", type=Path, default=DEFAULT_POUCHES)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     args = parser.parse_args()
+    tree = world.content(args.tree)
+    configs = world.configs(tree)
 
     try:
         exports = parse_exports(args.manifest)
@@ -122,16 +114,15 @@ def main() -> int:
         expect(exports.get(14622) == "rise_from_the_ashes_scroll",
                "Phoenix's commented source scroll is not explicitly imported")
 
-        lane = args.tree / LANE
-        records = named_records(lane / "configs/summoning_scroll.obj")
-        records.update(named_records(lane / "configs/summoning_guide_scroll.obj"))
+        records = named_records(configs / "summoning_scroll.obj")
+        records.update(named_records(configs / "summoning_guide_scroll.obj"))
         expected_names = {PREFIX + name for name in exports.values()}
         guide_only_name = "summoning_guide_scroll_fetch_casket_scroll"
         packed_names = expected_names | {guide_only_name}
         expect(set(records) == packed_names,
                "ported scroll configs differ from the familiar and guide-only manifests")
 
-        guide_text = config_text.read_text(lane / "configs/summoning_guide.dbrow", encoding="utf-8")
+        guide_text = config_text.read_text(configs / "summoning_guide.dbrow", encoding="utf-8")
         guide = {
             match.group(1): match.group(2)
             for match in re.finditer(r"^\[([^]]+)\]\n(.*?)(?=^\[|\Z)", guide_text,
@@ -154,43 +145,35 @@ def main() -> int:
         expect(f"data=icon,{guide_only_name}\n" in fetch_row,
                "Fetch Casket's rev-727 guide row is not bound to its packed object")
 
-        # Client-visible: pinned (`id=name`) in the lane's pack/obj.names.
-        obj_pinned = {ident: name for ident, name in name_ids.read_table(str(lane / "pack/obj.names"))
-                      if ident is not None}
+        # Client-visible: pinned (`id=name`) in the world's obj.names.
+        obj_pinned = {ident: name for name, ident in world.pinned(tree, "obj").items()}
         allocated = {obj_id: name for obj_id, name in obj_pinned.items() if name in packed_names}
         expect(len(allocated) == 68 and set(allocated.values()) == packed_names,
                "all 68 visible guide scroll objs are not uniquely pinned")
         expect(packed_names <= set(obj_pinned.values()),
-               "one or more scroll objs are not pinned in the lane's obj.names")
+               "one or more scroll objs are not pinned in the world's obj.names")
 
-        model_pack = key_value_lines(lane / "pack/7_models.pack")
+        model_pack = world.pack_files(tree, "7_models.pack")
         model_ids = {int(record["model"]) for record in records.values()}
         expect(len(model_ids) == 63, f"expected 63 shared inventory models, got {len(model_ids)}")
         for model_id in model_ids:
             packed = model_pack.get(model_id, "")
             expect(packed.startswith(
-                (f"{LANE.as_posix()}/summoning_scroll_model_",
-                 f"{LANE.as_posix()}/summoning_guide_scroll_model_")),
+                (f"{world.WORLD}/summoning_scroll_model_",
+                 f"{world.WORLD}/summoning_guide_scroll_model_")),
                    f"scroll inventory model {model_id} is not in 7_models.pack")
             model_files = [
-                args.tree / "models" / f"{packed}{suffix}"
+                tree / "models" / f"{packed}{suffix}"
                 for suffix in (".model", ".ob3")
             ]
             expect(any(path.is_file() for path in model_files),
                    f"packed scroll inventory model is missing: {packed}.model/.ob3")
 
-        ledger = (args.tree / "port/summoning_scrolls_530.map").read_text(encoding="utf-8")
-        ledger_objs = {int(match.group(1)) for match in re.finditer(r"^obj\t(\d+)\t", ledger, re.MULTILINE)}
-        ledger_models = {int(match.group(1)) for match in re.finditer(r"^model\t(\d+)\t", ledger, re.MULTILINE)}
-        expect(ledger_objs == source_ids, "scroll ledger object sources differ from the manifest")
-        expect(len(ledger_models) == 62, "scroll ledger does not record all imported models")
-        fetch_ledger = (args.tree / "port/summoning_fetch_casket_727.map").read_text(
-            encoding="utf-8"
-        )
-        expect("obj\t19621\tfetch_casket_scroll\t47467\tsummoning_guide_scroll_" in fetch_ledger,
-               "Fetch Casket object translation is absent from its rev-727 ledger")
-        expect("model\t58228\tmodel_58228\t124062\tsummoning_guide_scroll_" in fetch_ledger,
-               "Fetch Casket model translation is absent from its rev-727 ledger")
+        # Fetch Casket, the rev-727 guide-only scroll: obj 47467, model 124062.
+        expect(obj_pinned.get(47467, "").startswith("summoning_guide_scroll_"),
+               "Fetch Casket's guide object is not pinned at 47467")
+        expect(model_pack.get(124062, "").startswith(f"{world.WORLD}/summoning_guide_scroll_"),
+               "Fetch Casket's model is not packed at 124062")
 
         # Familiar.java applies one shared owner animation/graphic after every
         # successful special. Pin both that source closure and all 78 dispatch
@@ -313,95 +296,79 @@ def main() -> int:
                              (8778, "beaver_magic_logs")):
             expect(f"{source}={name}" in special_text,
                    f"Multichop source log {source} is not imported")
-        special_ledger = (args.tree / "port/summoning_special_moves_530.map").read_text(
-            encoding="utf-8"
-        )
-        expect(re.search(r"^seq\t7660\t.*\t25500\tsummoning_special_move_cast\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "shared special-move sequence is absent from its translation ledger")
-        expect(re.search(r"^spotanim\t1316\t.*\t20003\tsummoning_special_move_gfx\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "shared special-move graphic is absent from its translation ledger")
+        # Every imported special-move record is the world's: pinned in its
+        # seq/spotanim/obj table under the runtime name the scripts use.
+        pins = {kind: world.pinned(tree, kind) for kind in ("seq", "spotanim", "obj")}
+
+        def world_has(kind: str, name: str, ident: int | None = None) -> bool:
+            return name in pins[kind] and (ident is None or pins[kind][name] == ident)
+
+        expect(world_has("seq", "summoning_special_move_cast", 25500),
+               "shared special-move sequence is not a record of the world")
+        expect(world_has("spotanim", "summoning_special_move_gfx", 20003),
+               "shared special-move graphic is not a record of the world")
         for kind, source, runtime in (
             ("spotanim", 1350, "summoning_special_move_spirit_kalphite_sandstorm_gfx"),
             ("spotanim", 1349, "summoning_special_move_spirit_kalphite_sandstorm_projectile"),
             ("seq", 8517, "summoning_special_move_spirit_kalphite_sandstorm"),
         ):
-            expect(re.search(rf"^{kind}\t{source}\t.*\t{runtime}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Sandstorm {kind} source {source} is absent from its translation ledger")
+            expect(world_has(kind, f"{runtime}"),
+                   f"Sandstorm {kind} source {source} is not a record of the world")
         for source, name in ((8136, "call_to_arms_start"), (8137, "call_to_arms_end")):
-            expect(re.search(rf"^seq\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Call to Arms source sequence {source} is absent from its ledger")
+            expect(world_has("seq", f"summoning_special_move_{name}"),
+                   f"Call to Arms source sequence {source} is not a record of the world")
         for source, name in ((1503, "call_to_arms_start_gfx"), (1502, "call_to_arms_end_gfx")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Call to Arms source graphic {source} is absent from its ledger")
-        expect(re.search(r"^seq\t5387\t.*\tsummoning_special_move_dreadfowl_strike\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Dreadfowl Strike animation is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Call to Arms source graphic {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_dreadfowl_strike"),
+               "Dreadfowl Strike animation is not a record of the world")
         for source, name in ((1523, "dreadfowl_strike_gfx"),
                              (1318, "dreadfowl_strike_projectile")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Dreadfowl Strike graphic {source} is absent from its ledger")
-        expect(re.search(r"^seq\t8148\t.*\tsummoning_special_move_thorny_snail_slime_spray\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Slime Spray animation is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Dreadfowl Strike graphic {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_thorny_snail_slime_spray"),
+               "Slime Spray animation is not a record of the world")
         for source, name in ((1385, "thorny_snail_slime_spray_gfx"),
                              (1386, "thorny_snail_slime_spray_projectile"),
                              (1387, "thorny_snail_slime_spray_impact_gfx")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Slime Spray graphic {source} is absent from its ledger")
-        expect(re.search(r"^seq\t7795\t.*\tsummoning_special_move_desert_wyrm_electric_lash\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Electric Lash animation is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Slime Spray graphic {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_desert_wyrm_electric_lash"),
+               "Electric Lash animation is not a record of the world")
         for source, name in ((1410, "desert_wyrm_electric_lash_gfx"),
                              (1411, "desert_wyrm_electric_lash_projectile")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Electric Lash graphic {source} is absent from its ledger")
-        expect(re.search(r"^seq\t8275\t.*\tsummoning_special_move_vampire_bat_vampyre_touch\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Vampyre Touch animation is absent from its ledger")
-        expect(re.search(r"^spotanim\t1323\t.*\tsummoning_special_move_vampire_bat_vampyre_touch_gfx\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Vampyre Touch graphic is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Electric Lash graphic {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_vampire_bat_vampyre_touch"),
+               "Vampyre Touch animation is not a record of the world")
+        expect(world_has("spotanim", "summoning_special_move_vampire_bat_vampyre_touch_gfx"),
+               "Vampyre Touch graphic is not a record of the world")
 
         for source, name in ((7762, "petrifying_gaze"), (8026, "bull_rush")):
-            expect(re.search(rf"^seq\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"shared direct-combat sequence {source} is absent from its ledger")
-        expect(re.search(r"^seq\t5229\t.*\tsummoning_special_move_rending\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Rending sequence is absent from its ledger")
+            expect(world_has("seq", f"summoning_special_move_{name}"),
+                   f"shared direct-combat sequence {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_rending"),
+               "Rending sequence is not a record of the world")
         for source, name in ((1467, "petrifying_gaze_gfx"),
                              (1468, "petrifying_gaze_projectile"),
                              (1469, "petrifying_gaze_impact_gfx"),
                              (1496, "bull_rush_gfx"),
                              (1497, "bull_rush_projectile")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"shared direct-combat graphic {source} is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"shared direct-combat graphic {source} is not a record of the world")
         for source, name in ((1370, "rending_gfx"), (1371, "rending_projectile")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Rending graphic {source} is absent from its ledger")
-        expect(re.search(r"^seq\t7722\t.*\tsummoning_special_move_beaver_multichop\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Multichop animation is absent from its translation ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Rending graphic {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_beaver_multichop"),
+               "Multichop animation is not a record of the world")
         for source, name in ((1393, "forge_regent_inferno_target_gfx"),
                              (1394, "forge_regent_inferno_gfx")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Forge Regent graphic {source} is absent from its translation ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Forge Regent graphic {source} is not a record of the world")
         for source, name in ((1346, "ravenous_locust_famine_gfx"),
                              (1347, "ravenous_locust_famine_target_gfx")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Ravenous Locust graphic {source} is absent from its translation ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Ravenous Locust graphic {source} is not a record of the world")
         for kind, source, name in (
             ("seq", 7928, "honey_badger_insane_ferocity"),
             ("seq", 7998, "ravenous_locust_famine"),
@@ -421,58 +388,41 @@ def main() -> int:
             ("spotanim", 1460, "swamp_titan_swamp_plague_gfx"),
             ("spotanim", 1462, "swamp_titan_swamp_plague_projectile"),
         ):
-            expect(re.search(
-                rf"^{kind}\t{source}\t.*\tsummoning_special_move_{name}\t",
-                special_ledger,
-                re.MULTILINE,
-            ) is not None, f"reconstructed {kind} source {source} is absent from its ledger")
-        expect(re.search(r"^seq\t8183\t.*\tsummoning_special_move_iron_titan_swing\t",
-                         special_ledger, re.MULTILINE) is not None and
-               re.search(r"^spotanim\t1450\t.*\tsummoning_special_move_iron_titan_iron_within_gfx\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Iron Within's source animation closure is absent from its ledger")
-        expect(re.search(r"^seq\t8190\t.*\tsummoning_special_move_steel_titan_swing\t",
-                         special_ledger, re.MULTILINE) is not None and
-               re.search(r"^spotanim\t1445\t.*\tsummoning_special_move_steel_titan_ranged_projectile\t",
-                         special_ledger, re.MULTILINE) is not None and
-               re.search(r"^spotanim\t1449\t.*\tsummoning_special_move_steel_titan_steel_of_legends_gfx\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Steel of Legends' source visual closure is absent from its ledger")
-        expect(re.search(r"^seq\t6261\t.*\tsummoning_special_move_spirit_scorpion_venom_shot\t",
-                         special_ledger, re.MULTILINE) is not None and
-               re.search(r"^spotanim\t1354\t.*\tsummoning_special_move_spirit_scorpion_venom_shot_gfx\t",
-                         special_ledger, re.MULTILINE) is not None and
-               re.search(r"^spotanim\t1355\t.*\tsummoning_special_move_spirit_scorpion_venom_shot_projectile\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Venom Shot's source visual closure is absent from its ledger")
-        expect(re.search(r"^seq\t8211\t.*\tsummoning_special_move_stranger_plant_poisonous_blast\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Poisonous Blast's source sequence is absent from its ledger")
+            expect(world_has(kind, f"summoning_special_move_{name}"), f"reconstructed {kind} source {source} is not a record of the world")
+        expect(world_has("seq", "summoning_special_move_iron_titan_swing") and
+               world_has("spotanim", "summoning_special_move_iron_titan_iron_within_gfx"),
+               "Iron Within's source animation closure is not the world's")
+        expect(world_has("seq", "summoning_special_move_steel_titan_swing") and
+               world_has("spotanim", "summoning_special_move_steel_titan_ranged_projectile") and
+               world_has("spotanim", "summoning_special_move_steel_titan_steel_of_legends_gfx"),
+               "Steel of Legends' source visual closure is not the world's")
+        expect(world_has("seq", "summoning_special_move_spirit_scorpion_venom_shot") and
+               world_has("spotanim", "summoning_special_move_spirit_scorpion_venom_shot_gfx") and
+               world_has("spotanim", "summoning_special_move_spirit_scorpion_venom_shot_projectile"),
+               "Venom Shot's source visual closure is not the world's")
+        expect(world_has("seq", "summoning_special_move_stranger_plant_poisonous_blast"),
+               "Poisonous Blast's source sequence is not a record of the world")
         for source, name in ((1508, "stranger_plant_poisonous_blast_projectile"),
                              (1511, "stranger_plant_poisonous_blast_impact_gfx")):
-            expect(re.search(rf"^spotanim\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Poisonous Blast graphic {source} is absent from its ledger")
+            expect(world_has("spotanim", f"summoning_special_move_{name}"),
+                   f"Poisonous Blast graphic {source} is not a record of the world")
         for source, name in ((8257, "spirit_tz_kih_fireball_assault"),
                              (7758, "giant_chinchompa_explode"),
                              (7820, "smoke_devil_dust_cloud")):
-            expect(re.search(rf"^seq\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"bounded-area familiar source sequence {source} is absent from its ledger")
-        expect(re.search(r"^spotanim\t1364\t.*\tsummoning_special_move_giant_chinchompa_explode_gfx\t",
-                         special_ledger, re.MULTILINE) is not None,
-               "Giant Chinchompa's source graphic is absent from its ledger")
+            expect(world_has("seq", f"summoning_special_move_{name}"),
+                   f"bounded-area familiar source sequence {source} is not a record of the world")
+        expect(world_has("spotanim", "summoning_special_move_giant_chinchompa_explode_gfx"),
+               "Giant Chinchompa's source graphic is not a record of the world")
         for source, name in ((1511, "beaver_logs"), (2862, "beaver_achey_tree_logs"),
                              (1521, "beaver_oak_logs"), (1519, "beaver_willow_logs"),
                              (6333, "beaver_teak_logs"), (10810, "beaver_arctic_pine_logs"),
                              (1517, "beaver_maple_logs"), (6332, "beaver_mahogany_logs"),
                              (12581, "beaver_eucalyptus_logs"), (960, "beaver_yew_logs"),
                              (8778, "beaver_magic_logs")):
-            expect(re.search(rf"^obj\t{source}\t.*\tsummoning_special_move_{name}\t",
-                             special_ledger, re.MULTILINE) is not None,
-                   f"Multichop log {source} is absent from its ledger")
+            expect(world_has("obj", f"summoning_special_move_{name}"),
+                   f"Multichop log {source} is not a record of the world")
 
-        script_root = args.tree / "server/scripts/torirs_extras/summoning/scripts"
+        script_root = world.scripts(tree) / "summoning/scripts"
         special_core = read_module(script_root, "summoning_special_core.rs2")
         scroll_dispatch = re.findall(
             r"^if \(\$type = (\d+)\) return\((summoning_scroll_[a-z0-9_]+)\);$",

@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Headless acceptance for the feature-flagged Summoning stat slice."""
+"""Headless acceptance for the Summoning stat slice.
+
+The "flag" is the world: the torirs_extras pair carries Summoning, the torirs
+pair (`make -C src torirsserver-servcache-torirs`) does not.
+"""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+import torirs_extras_world as world
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -18,10 +25,12 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO_ROOT / "src" / "torirs")
-    parser.add_argument("--flag-on", type=Path, default=REPO_ROOT / "cache.osrs239.summoning")
-    parser.add_argument("--flag-off", type=Path, default=REPO_ROOT / "cache.osrs239")
-    parser.add_argument("--scripts", type=Path, default=REPO_ROOT / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras")
-    parser.add_argument("--manifest", type=Path, default=REPO_ROOT / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/): Summoning on")
+    parser.add_argument("--base-pair", type=Path,
+                        default=REPO_ROOT / "build" / "servcache" / "torirs",
+                        help="the torirs pair (client/ and server/): Summoning off")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "build" / "summoning-phase1")
     args = parser.parse_args()
 
@@ -36,9 +45,10 @@ def main() -> int:
 
     for label, path in (
         ("client", args.client),
-        ("flag-on cache", args.flag_on / "main_file_cache.dat2"),
-        ("flag-off cache", args.flag_off / "main_file_cache.dat2"),
-        ("feature server scripts", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
+        ("base pair client cache", args.base_pair / "client" / "main_file_cache.dat2"),
+        ("base pair server cache", args.base_pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file(), f"missing {label}: {path}")
@@ -50,16 +60,15 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
 
-    content_lane = (
-        REPO_ROOT
-        / "OSRS-Content/osrs-content/ported/scape2009_summoning"
-    )
-    stats_source = (content_lane / "interfaces/stats.if").read_text(encoding="utf-8")
-    icon_path = (
-        REPO_ROOT
-        / "OSRS-Content/osrs-content/sprites/ported/scape2009_summoning"
-        / "summoning_staticon/0.bmp"
-    )
+    content = world.content()
+    stats_source = (world.assets(content, "interfaces") / "stats.if").read_text(encoding="utf-8")
+    # The world replaces staticons2,14 with the rev-530 wolf head.
+    icon_path = world.assets(content, "sprites") / "staticons2_14/0.bmp"
+    obelisk = world.pinned(content, "loc")["summoning_obelisk"]
+    quest_charm = world.pinned(content, "obj")["summoning_wolf_whistle_gold_charm"]
+    # summoning_stats_init's group in the world's clientscripts pack.
+    stats_init_id = {name: ident for ident, name
+                     in world.pack_rows(content, "12_clientscripts.pack").items()}["summoning_stats_init"]
     icon_meta = icon_path.with_name("pack.meta").read_text(encoding="utf-8")
     expect(
         "[sailing]\nif3=yes\ntype=0\nx=127\ny=211" in stats_source,
@@ -75,12 +84,10 @@ def main() -> int:
         in stats_source,
         "source: Summoning is not the first cell on the scrollable ninth row",
     )
-    stats_script = (content_lane / "scripts/summoning_stats_init.cs2").read_text(
-        encoding="utf-8"
-    )
-    native_stats_script = (content_lane / "scripts/script_393.cs2").read_text(
-        encoding="utf-8"
-    )
+    world_scripts = world.assets(content, "scripts")
+    stats_script = (world_scripts / "summoning_stats_init.cs2").read_text(encoding="utf-8")
+    # The native skills keep the tree's own clientscript 393.
+    native_stats_script = (content / "scripts/stats_init.cs2").read_text(encoding="utf-8")
     expect(
         "if_setscrollsize(190, 271, $viewport7);" in stats_script
         and "if_setscrollpos(0, 0, $viewport7);" in stats_script,
@@ -89,11 +96,11 @@ def main() -> int:
     expect(
         'if_setonscrollwheel("summoning_stats_scroll($viewport7, event_mousey)", $viewport7);'
         in stats_script
-        and (content_lane / "scripts/summoning_stats_scroll.cs2").is_file(),
+        and (world_scripts / "summoning_stats_scroll.cs2").is_file(),
         "source: Summoning stats viewport has no IF3 wheel handler",
     )
     expect(
-        "onload=i:1198,i:-2147483645,i:20971553,i:25,i:2" in stats_source,
+        f"onload=i:{stats_init_id},i:-2147483645,i:20971553,i:25,i:2" in stats_source,
         "source: Summoning does not use the rev-530 wolf-head x nudge",
     )
     summoning_cell = stats_source.split("[summoning_stats_cell]", 1)[1]
@@ -106,8 +113,8 @@ def main() -> int:
     expect(
         "cc_setposition(calc(3 + $int3), 0, ^setpos_abs_left, ^setpos_abs_top);"
         in stats_script
-        and "cc_setposition(calc(3 + $int3), 4, ^setpos_abs_left, ^setpos_abs_top);"
-        in native_stats_script,
+        and re.search(r"^cc_setposition\(calc\(3 \+ \$\w*int3\), 4, \^setpos_abs_left, "
+                      r"\^setpos_abs_top\);", native_stats_script, re.M) is not None,
         "source: Summoning/native skill icon offsets are not independently aligned",
     )
     expect(
@@ -161,7 +168,7 @@ def main() -> int:
 
     def run(
         name: str,
-        cache: Path,
+        pair_dir: Path,
         saves: Path,
         cheat: str | None = None,
         sim_oploc: str | None = None,
@@ -169,11 +176,10 @@ def main() -> int:
     ) -> str:
         bmp = args.out / f"{name}.bmp"
         log_path = args.out / f"{name}.log"
-        env = os.environ.copy()
+        env = world.client_env(pair_dir, content)
         env.update(
             {
                 "TORIRSSERVER_SAVES": str(saves),
-                "TORIRSSERVER_SCRIPTS": str(args.scripts),
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "430",
                 "TORIRS_EXIT_BMP": str(bmp),
@@ -197,7 +203,7 @@ def main() -> int:
             env.pop("TORIRS_TRACE_DRAG", None)
         command = [
             str(args.client),
-            str(cache),
+            str(pair_dir.resolve() / "client"),
             "--manifest",
             str(args.manifest),
             "--soft3d",
@@ -222,19 +228,19 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="summoning_phase1_") as temporary:
         root = Path(temporary)
-        locked = run("account_locked", args.flag_on, Path(tempfile.mkdtemp(dir=root)))
+        locked = run("account_locked", args.pair, Path(tempfile.mkdtemp(dir=root)))
         wolf_saves = Path(tempfile.mkdtemp(dir=root))
         wolf_complete = run(
             "wolf_whistle_complete",
-            args.flag_on,
+            args.pair,
             wolf_saves,
             "tele 3224 3220",
-            "180,3,3224,3220,62201",
+            f"180,3,3224,3220,{obelisk}",
         )
-        wolf_relog = run("wolf_whistle_relog", args.flag_on, wolf_saves)
+        wolf_relog = run("wolf_whistle_relog", args.pair, wolf_saves)
         level1 = run(
             "flag_on_level1",
-            args.flag_on,
+            args.pair,
             Path(tempfile.mkdtemp(dir=root)),
             "summoning_unlock",
             sim_wheel="300,600,300,-1,1",
@@ -242,12 +248,12 @@ def main() -> int:
         persistent_saves = Path(tempfile.mkdtemp(dir=root))
         level20 = run(
             "flag_on_level20",
-            args.flag_on,
+            args.pair,
             persistent_saves,
             "summoning_unlock;setlevel summoning 20",
         )
-        persisted = run("flag_on_persisted", args.flag_on, persistent_saves)
-        flagoff = run("flag_off", args.flag_off, Path(tempfile.mkdtemp(dir=root)))
+        persisted = run("flag_on_persisted", args.pair, persistent_saves)
+        flagoff = run("flag_off", args.base_pair, Path(tempfile.mkdtemp(dir=root)))
 
         expect('text="Total level: 33"' in locked, "account_locked: total still includes Summoning")
         wolf_save = (wolf_saves / "guest.ini").read_text(encoding="utf-8")
@@ -256,7 +262,7 @@ def main() -> int:
             "Wolf Whistle obelisk interaction did not announce itself in the real client",
         )
         expect(
-            "sim_oploc: op=3 tile=3224,3220 loc=62201" in wolf_complete
+            f"sim_oploc: op=3 tile=3224,3220 loc={obelisk}" in wolf_complete
             and "summoning_wolf_whistle_complete' -> debugproc" not in wolf_complete,
             "Wolf Whistle did not traverse the ordinary client OPLOC3 path",
         )
@@ -265,7 +271,7 @@ def main() -> int:
             "Wolf Whistle completion did not grant the source's 276 Summoning XP",
         )
         expect(
-            "40256 275" in wolf_save,
+            f"{quest_charm} 275" in wolf_save,
             "Wolf Whistle completion did not persist 275 quest-copy gold charms",
         )
         expect("320<<16|34" in wolf_complete, "Wolf Whistle completion did not unlock the skill tab")

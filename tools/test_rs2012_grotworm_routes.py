@@ -4,22 +4,21 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[1]
-COMPONENT = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_qbd"
-)
+
+CONTENT = world.content()
+COMPONENT = world.scripts(CONTENT) / "rs2012_qbd"
 CONSTANTS = COMPONENT / "configs/rs2012_grotworm_route.constant"
 ROUTES = COMPONENT / "scripts/rs2012_grotworm_route.rs2"
 QBD_SESSION = COMPONENT / "scripts/rs2012_qbd_session.rs2"
-MAPS = ROOT / "OSRS-Content/osrs-content/maps/torirs_extras"
-BASE_PLACEMENTS = (
-    ROOT / "OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv"
-)
-LEDGER = ROOT / "OSRS-Content/osrs-content/port/rs2012_qbd_td.map"
+# The world's map squares, the Grotworm Lair's and the surface square the
+# entrance is added to (m46_50: the tree's square plus that one loc).
+MAPS = world.assets(CONTENT, "maps")
 
 
 # name: (world plane, x, z)
@@ -129,25 +128,16 @@ def assert_adjacent(loc_id: int, arrival: tuple[int, int, int]) -> None:
 
 
 def assert_source_placements() -> None:
-    ledger: dict[int, int] = {}
-    for row in LEDGER.read_text().splitlines():
-        fields = row.split("\t")
-        if len(fields) >= 4 and fields[0] == "loc" and fields[1].isdigit():
-            ledger[int(fields[1])] = int(fields[3])
+    # A `.jl2` names a loc by name or by id; either is the world's pin.
+    pins = world.pinned(CONTENT, "loc")
     for loc_id, (plane, x, z, _width, _length, angle) in SOURCE_LOCS.items():
-        if loc_id == 70792:
-            rows = [
-                row.split("\t")
-                for row in BASE_PLACEMENTS.read_text().splitlines()
-                if row and not row.startswith("#") and not row.startswith("square\t")
-            ]
-            expected = ["46_50", str(plane), str(x % 64), str(z % 64), "70792", "10", str(angle)]
-            assert expected in [row[:7] for row in rows], "surface entrance placement drifted"
-            continue
+        name = f"rs2012_loc_{loc_id}"
+        assert name in pins, f"loc {loc_id}: {name} is not pinned in the world's loc.names"
         square = f"{x // 64}_{z // 64}"
-        expected = f"{plane} {x % 64} {z % 64}: {ledger[loc_id]} 10 {angle}"
         rows = (MAPS / f"m{square}.jl2").read_text().splitlines()
-        assert expected in rows, f"loc {loc_id}: placement/id/angle drifted"
+        expected = {f"{plane} {x % 64} {z % 64}: {token} 10 {angle}"
+                    for token in (name, str(pins[name]))}
+        assert expected & set(rows), f"loc {loc_id}: placement/id/angle drifted in m{square}"
 
 
 def main() -> None:

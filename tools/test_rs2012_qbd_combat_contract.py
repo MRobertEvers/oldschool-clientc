@@ -16,22 +16,31 @@ from pathlib import Path
 
 import config_text
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+
 
 CONTENT = Path("OSRS-Content/osrs-content")
 SCRIPTS = CONTENT / "server/scripts"
-QBD = SCRIPTS / "minigames/minigame_rs2012_qbd"
+# The torirs_extras world's scripts (docs/PACK_REVCONFIG.md, "The extras world").
+WORLD_SCRIPTS = SCRIPTS / world.WORLD
+QBD = WORLD_SCRIPTS / "rs2012_qbd"
+TD = WORLD_SCRIPTS / "rs2012_tormented_demons"
 QBD_CONSTANTS = QBD / "configs/rs2012_qbd.constant"
 QBD_NPCS = QBD / "configs/rs2012_qbd.npc"
 QBD_COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
 QBD_ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
 QBD_SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
 QBD_SELFTEST = QBD / "scripts/rs2012_qbd_selftest.rs2"
-TD_PLAYER_HIT = SCRIPTS / "areas/area_rs2012_tormented_demons/scripts/rs2012_td_player_hit.rs2"
-DRAGON_CLAWS = SCRIPTS / "areas/area_rs2012_tormented_demons/scripts/rs2012_dragon_claws.rs2"
+TD_PLAYER_HIT = TD / "scripts/rs2012_td_player_hit.rs2"
+DRAGON_CLAWS = TD / "scripts/rs2012_dragon_claws.rs2"
 ANTIFIRE_CONSTANTS = SCRIPTS / "player/configs/consumption/antifire.constant"
 ANTIFIRE_SCRIPT = SCRIPTS / "player/scripts/consumption/antifire_potion.rs2"
-LOGIN = SCRIPTS / "player/login.rs2"
-DEATH = SCRIPTS / "player/death.rs2"
+# The official login and death scripts, or the world's own copies of them
+# (pack/torirs_extras/scripts.sources).
+_ARROWS = world.script_sources(world.DEFAULT_CONTENT)
+LOGIN = CONTENT / _ARROWS.get("server/scripts/player/login.rs2", "server/scripts/player/login.rs2")
+DEATH = CONTENT / _ARROWS.get("server/scripts/player/death.rs2", "server/scripts/player/death.rs2")
 
 
 def integer_constants(text: str) -> dict[str, int]:
@@ -86,8 +95,10 @@ def check(root: Path) -> list[str]:
         "super_antifire_decay_interval": 20,
         "super_antifire_duration_units": 30,
     }
+    # The extended potions (extended_*_duration_units) are the official
+    # script's own; the 2012 pair is these four.
     require(
-        antifire_constants == expected_antifire,
+        {name: antifire_constants.get(name) for name in expected_antifire} == expected_antifire,
         f"{ANTIFIRE_CONSTANTS}: expected {expected_antifire}, got {antifire_constants}",
     )
     require(
@@ -135,8 +146,10 @@ def check(root: Path) -> list[str]:
     for fragment in (
         "%varbit_super_antifire_potion = 0;\ncleartimer(super_antifire_decay);",
         "%varbit_antifire_potion = 0;\ncleartimer(antifire_decay);",
-        "%varbit_antifire_potion = ^antifire_duration_units;",
-        "%varbit_super_antifire_potion = ^super_antifire_duration_units;",
+        "~antifire_apply(^antifire_duration_units);",
+        "%varbit_antifire_potion = $units;\nsettimer(antifire_decay, ^antifire_decay_interval);",
+        "~super_antifire_apply(^super_antifire_duration_units);",
+        "%varbit_super_antifire_potion = $units;\nsettimer(super_antifire_decay, ^super_antifire_decay_interval);",
         "[proc,antifire_login]",
         "[proc,antifire_on_death]",
     ):

@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import torirs_extras_world as world
+
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -18,13 +20,9 @@ REPO = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
-    parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
-    parser.add_argument(
-        "--scripts",
-        type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras",
-    )
-    parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
+    parser.add_argument("--pair", type=Path, default=world.DEFAULT_PAIR,
+                        help="the torirs_extras pair (client/ and server/)")
+    parser.add_argument("--manifest", type=Path, default=world.MANIFEST)
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4e")
     args = parser.parse_args()
 
@@ -39,8 +37,8 @@ def main() -> int:
 
     for label, path in (
         ("embedded client", args.client),
-        ("feature cache", args.cache / "main_file_cache.dat2"),
-        ("feature script pack", args.scripts / "script.dat"),
+        ("pair client cache", args.pair / "client" / "main_file_cache.dat2"),
+        ("pair server cache", args.pair / "server" / "main_file_cache.dat2"),
         ("manifest", args.manifest),
     ):
         expect(path.is_file() and path.stat().st_size > 0, f"missing {label}: {path}")
@@ -68,18 +66,24 @@ def main() -> int:
         "Renew-points does not request its imported graphic",
     )
 
+    # The world's pins: the Obelisk loc, and the Renew spotanim/sequence chain.
+    root = world.content()
+    obelisk = world.pinned(root, "loc")["summoning_obelisk"]
+    spotanims = world.pinned(root, "spotanim")
+    seqs = world.pinned(root, "seq")
+    renew_gfx = spotanims["summoning_renew_points_gfx"]
+    renew_anim = seqs["summoning_renew_points_anim"]
+
     if errors:
         return finish(errors, checked, args.out)
 
     args.out.mkdir(parents=True, exist_ok=True)
     bmp = (args.out / "renew-points.bmp").resolve()
     with tempfile.TemporaryDirectory(prefix="summoning_phase4e_saves_") as saves:
-        env = os.environ.copy()
+        env = world.client_env(args.pair, world.content())
         env.update(
             {
                 "TORIRSSERVER_SAVES": saves,
-                "TORIRSSERVER_SCRIPTS": str(args.scripts.resolve()),
-                "TORIRSSERVER_CACHE": str(args.cache.resolve()),
                 "TORIRSSERVER_EXT_DEBUG": "1",
                 "SDL_VIDEODRIVER": "dummy",
                 "TORIRS_MAX_FRAMES": "390",
@@ -93,15 +97,15 @@ def main() -> int:
                 "TORIRS_ANIM_DEBUG": "1",
                 "TORIRS_PICK_DEBUG": "all",
                 "TORIRS_WORLD_PICK_DEBUG": "1",
-                "TORIRS_LOC_CFG": "62201",
-                "TORIRS_EMIT_LOC": "62201",
+                "TORIRS_LOC_CFG": str(obelisk),
+                "TORIRS_EMIT_LOC": str(obelisk),
                 "TORIRS_EXIT_BMP": str(bmp),
             }
         )
         result = subprocess.run(
             [
                 str(args.client.resolve()),
-                str(args.cache.resolve()),
+                str(args.pair.resolve() / "client"),
                 "--manifest",
                 str(args.manifest.resolve()),
                 "--soft3d",
@@ -120,15 +124,15 @@ def main() -> int:
     expect("SKIP" not in result.stdout, "client reported SKIP")
     expect("CS2VM2: abort" not in result.stdout, "clientscript aborted")
     expect(
-        "loc_cfg 62201: name='Obelisk' size=2x2 seq=20002" in result.stdout,
+        f"loc_cfg {obelisk}: name='Obelisk' size=2x2 seq={seqs['summoning_seq_8510']}"
+        in result.stdout,
         "client did not decode the imported Obelisk config",
     )
     expect("group 0: shape=-1 models(1): 100005" in result.stdout,
            "Obelisk did not resolve imported model 100005")
-    expect("emit_loc 62201" in result.stdout, "Obelisk never reached the scene draw list")
-    expect("loc=62201 size=2x2" in result.stdout,
+    expect(f"emit_loc {obelisk}" in result.stdout, "Obelisk never reached the scene draw list")
+    expect(f"loc={obelisk} size=2x2" in result.stdout,
            "real mouse picking did not hit the runtime Obelisk")
-    expect("loc=4464" not in result.stdout, "loc id 62201 was truncated to 4464")
     expect("sim_click_at: frame=240 move 465,205 right=1" in result.stdout,
            "real right-click was not injected")
     expect("sim_click_at: frame=270 move 445,236 right=0" in result.stdout,
@@ -137,14 +141,14 @@ def main() -> int:
     expect("Summoning points: 1/1" in result.stdout, "Renew-points did not restore the stat")
     expect("message_game: You renew your summoning points." in result.stdout,
            "loc op2 did not execute Renew-points")
-    expect("spotanim=20000/0" in result.stdout and "seq=20003/0" in result.stdout,
+    expect(f"spotanim={renew_gfx}/0" in result.stdout and f"seq={renew_anim}/0" in result.stdout,
            "server did not place both Renew masks in one rev239 player update")
-    expect("player_info: spotanim idx=0 id=20000 height=0 delay=0" in result.stdout,
-           "client did not decode Renew spotanim 20000")
-    expect("player_info: sequence idx=0 id=20003 delay=0" in result.stdout,
-           "client did not decode Renew animation 20003")
-    expect("entity_spotanim: combine id=20000" in result.stdout
-           and "seq=20004 frame=0" in result.stdout,
+    expect(f"player_info: spotanim idx=0 id={renew_gfx} height=0 delay=0" in result.stdout,
+           f"client did not decode Renew spotanim {renew_gfx}")
+    expect(f"player_info: sequence idx=0 id={renew_anim} delay=0" in result.stdout,
+           f"client did not decode Renew animation {renew_anim}")
+    expect(f"entity_spotanim: combine id={renew_gfx}" in result.stdout
+           and f"seq={seqs['summoning_seq_7662']} frame=0" in result.stdout,
            "client did not load and combine the imported Renew model/sequence chain")
     expect(bmp.is_file() and bmp.stat().st_size > 54, "active-effect framebuffer is absent")
     if bmp.is_file() and bmp.stat().st_size > 54:

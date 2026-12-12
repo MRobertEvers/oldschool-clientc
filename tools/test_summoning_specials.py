@@ -10,28 +10,23 @@ from pathlib import Path
 import config_text
 from summoning_script_sources import definition, read_all, script_dir
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import torirs_extras_world as world  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[1]
 MOCK_HOST = REPO / "src/torirsserver/torirs_server_scripts.c"
-MOCK_CONTENT = REPO / "src/torirsserver/torirs_server_content.c"
 MOCK_INV = REPO / "src/torirsserver/torirs_server_ops_inv.c"
 MOCK_WORLD = REPO / "src/torirsserver/torirs_server_world.c"
 MOCK_HEADER = REPO / "src/torirsserver/torirs_server.h"
 MOCK_COMBAT = REPO / "src/torirsserver/torirs_server_combat.c"
-PLAYER_RANGED = REPO / "OSRS-Content/osrs-content/server/scripts/skill_combat/scripts/player/player_ranged.rs2"
-INTERFACE = REPO / (
-    "OSRS-Content/osrs-content/ported/scape2009_summoning/"
-    "interfaces/summoning_familiar.if"
-)
-ORBS_INTERFACE = REPO / (
-    "OSRS-Content/osrs-content/ported/scape2009_summoning/"
-    "interfaces/orbs.if"
-)
+CONTENT = world.content()
+# The world's own copy of the ranged swing (pack/torirs_extras/scripts.sources).
+PLAYER_RANGED = world.compiled_script(CONTENT, "skill_combat/scripts/player/player_ranged.rs2")
+INTERFACE = world.assets(CONTENT, "interfaces") / "summoning_familiar.if"
+ORBS_INTERFACE = world.assets(CONTENT, "interfaces") / "orbs.if"
 SPECIAL_MANIFEST = REPO / "docs/summoning_port/special_move_assets_530.ini"
-COMBAT_PROFILES = REPO / (
-    "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/"
-    "configs/summoning_special_combat.npc"
-)
+COMBAT_PROFILES = world.scripts(CONTENT) / "summoning/configs/summoning_special_combat.npc"
 
 
 def expect(condition: bool, message: str) -> None:
@@ -44,7 +39,6 @@ def main() -> int:
         scripts = script_dir()
         text = read_all(scripts)
         mock_host = MOCK_HOST.read_text(encoding="utf-8")
-        mock_content = MOCK_CONTENT.read_text(encoding="utf-8")
         mock_inv = MOCK_INV.read_text(encoding="utf-8")
         mock_world = MOCK_WORLD.read_text(encoding="utf-8")
         mock_header = MOCK_HEADER.read_text(encoding="utf-8")
@@ -178,7 +172,9 @@ def main() -> int:
                "Arctic Blast lacks its source projectile, delayed impact graphic, or maximum hit")
         expect("GraniteLobsterNPC.java: Crushing Claw" in execute and
                "summoning_special_move_granite_lobster_crushing_claw_projectile" in execute and
-               "60, 40, 1, 45, 46, 32, 5" in execute and "randominc(14)" in execute,
+               # The source's start height 60 is quarter units; the port
+               # launches from the lobster's measured height, 19.
+               "19, 40, 1, 45, 46, 32, 5" in execute and "randominc(14)" in execute,
                "Crushing Claw lacks its source ranged projectile or maximum hit")
         expect("MagpieNPC.java: Thieving Fingers" in execute and
                "summoning_special_move_magpie_thieving_fingers" in execute and
@@ -330,7 +326,7 @@ def main() -> int:
         expect("BloatedLeechNPC.java: Blood Drain" in execute and
                "~clear_poison;" in execute and
                "~summoning_bloated_leech_restore_all;" in execute and
-               "damage(uid, hitsplat_damage, add(random(4), 1));" in execute and
+               "~player_damage(hitsplat_damage, add(random(4), 1));" in execute and
                "[proc,summoning_bloated_leech_restore_all]" in text,
                "Blood Drain lacks its poison cure, all-skill restoration, or source self-hit")
         expect("IbisNPC.java: Fish Rain" in execute and
@@ -389,7 +385,7 @@ def main() -> int:
         expect("ForgeRegentNPC.java: Inferno" in forge and
                ".inv_freespace(inv) < 1" in forge and
                "p_delay(2);" in forge and
-               "damage($target, hitsplat_damage, randominc(20));" in forge and
+               "~player_damage(hitsplat_damage, randominc(20));" in forge and
                "inv_delslot(worn, $slot);" in forge and
                "inv_add(inv, $remove, 1);" in forge and
                "summoning_special_move_forge_regent_inferno_target_gfx" in forge,
@@ -593,8 +589,8 @@ def main() -> int:
         expect("hitpoints=750" in steel_profile and "attack=70" in steel_profile and
                "param=magicdamage,120" in steel_profile and "param=rangebonus,120" in steel_profile,
                "Steel Titan's source combat profile is incomplete")
-        expect('strcmp(text, "rangebonus") == 0 || strcmp(text, "magicdamage") == 0' in mock_content,
-               "Steel Titan's source ranged-strength and magic-damage params are not parsed by the host")
+        # The params reach the host packed (the server reads only the server
+        # cache's config data, never the text), so stating them is the contract.
         iron_profile = combat_profiles[
             combat_profiles.index("[summoning_cohort_iron_titan_iron_titan]"):]
         expect("hitpoints=694" in iron_profile and "attack=65" in iron_profile and
@@ -648,17 +644,14 @@ def main() -> int:
                    f"the Summoning orb does not route {trigger} — without it the owner "
                    f"walks to the target before the special runs")
         # Every clientscript the Summoning server scripts invoke has to be both
-        # declared as a constant and present in the lane's clientscript pack —
+        # declared as a constant and present in the world's clientscript pack —
         # a `runclientscript*` to an id the client cannot resolve takes down the
         # rest of the update batch, not just its own call.
-        constants = (REPO / "OSRS-Content/osrs-content/server/scripts"
-                     "/ported_scape2009_summoning/configs/summoning.constant"
+        constants = (world.scripts(CONTENT) / "summoning/configs/summoning.constant"
                      ).read_text(encoding="utf-8")
-        packed = (REPO / "OSRS-Content/osrs-content/ported/scape2009_summoning"
-                  "/pack/12_clientscripts.pack").read_text(encoding="utf-8")
-        packed_ids = {int(line.split("=", 1)[0]) for line in packed.splitlines() if "=" in line}
-        # Only lane-owned scripts are checked here: a constant declared in
-        # another lane's file names a script the base cache already carries.
+        packed_ids = set(world.pack_rows(CONTENT, "12_clientscripts.pack"))
+        # Only the world's own scripts are checked here: a constant declared in
+        # another file names a script the base cache already carries.
         for referenced in sorted(set(re.findall(r"\^clientscript_(\w+)", text))):
             declared = re.search(rf"\^clientscript_{referenced}\s*=\s*(\d+)", constants)
             if declared is None:

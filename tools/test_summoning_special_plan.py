@@ -11,7 +11,7 @@ from summoning_special_registry import IMPLEMENTED, records
 
 
 REPO = Path(__file__).resolve().parents[1]
-PLAN = REPO / "SUMMONING_SPECIALS.md"
+PLAN = REPO / "docs/SUMMONING_SPECIALS.md"
 
 
 def familiar_key(name: str) -> str:

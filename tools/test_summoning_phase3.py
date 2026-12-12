@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Structural regression for the bounded feature-gated familiar runtime."""
+"""Structural regression for the bounded familiar runtime of the
+torirs_extras world (the world, not a flag, is what has Summoning)."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import re
 import sys
 from pathlib import Path
 
 import config_text
+import torirs_extras_world as world
 from summoning_script_sources import (
     EXPECTED_MODULES,
     declaration_owners,
@@ -24,20 +25,10 @@ from summoning_script_sources import (
 REPO = Path(__file__).resolve().parents[1]
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tree", type=Path, default=REPO / "OSRS-Content/osrs-content")
-    parser.add_argument("--off", type=Path)
-    parser.add_argument("--on", type=Path)
+    parser.add_argument("--tree", type=Path, default=world.DEFAULT_CONTENT)
     args = parser.parse_args()
-    if args.off is None:
-        args.off = args.tree / "server/scripts/build"
-    if args.on is None:
-        args.on = args.tree / "server/scripts/build_torirs_extras"
 
     errors: list[str] = []
     checked = 0
@@ -150,9 +141,9 @@ def main() -> int:
         "[opheld4,summoning_cohort_dreadfowl_dreadfowl_pouch]",
         "~summoning_familiar_summon(^summoning_familiar_spirit_wolf, $consume);",
         "~summoning_familiar_summon(^summoning_familiar_dreadfowl, $consume);",
-        "def_npc $npc = ~summoning_familiar_npc($type);",
+        "$npc = ~summoning_familiar_npc($type);",
         "npc_add(movecoord(coord, 1, 0, 0), $npc, 0);",
-        "npc_setowner;",
+        "npc_setfollower;",
         "npc_setmode(playerfollow);",
         "[timer,summoning_tick]",
         "npc_findowned",
@@ -163,7 +154,7 @@ def main() -> int:
     ):
         haystack = source
         if token == "~summoning_on_death;":
-            haystack = (args.tree / "server/scripts/player/death.rs2").read_text(encoding="utf-8")
+            haystack = world.compiled_script(args.tree, "player/death.rs2").read_text(encoding="utf-8")
         expect(token in haystack, f"missing gameplay contract: {token}")
 
     # Every staged pouch exposes Summon through interface operation four; a
@@ -179,12 +170,14 @@ def main() -> int:
     unbound = [pouch for pouch in summon_pouches if f"[opheld4,{pouch}]" not in source]
     expect(not unbound, f"Summon has no opheld4 handler for: {', '.join(unbound)}")
 
+    # The world compiles its own copies of these (pack/torirs_extras/scripts.sources).
     for rel, token in (
-        ("server/scripts/player/login.rs2", "~summoning_login;"),
-        ("server/scripts/player/logout.rs2", "~summoning_logout;"),
-        ("server/scripts/player/death.rs2", "~summoning_on_death;"),
+        ("player/login.rs2", "~summoning_login;"),
+        ("player/logout.rs2", "~summoning_logout;"),
+        ("player/death.rs2", "~summoning_on_death;"),
     ):
-        expect(token in (args.tree / rel).read_text(encoding="utf-8"), f"missing lifecycle hook {token}")
+        expect(token in world.compiled_script(args.tree, rel).read_text(encoding="utf-8"),
+               f"missing lifecycle hook {token}")
 
     varps = config_text.read_text(lane / "configs/summoning.varp", encoding="utf-8")
     persisted = set(
@@ -232,10 +225,7 @@ def main() -> int:
         args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.obj",
         encoding="utf-8"
     )
-    wolf_ledger = (args.tree / "port/summoning_wolf_whistle_530.map").read_text(
-        encoding="utf-8"
-    )
-    # The lane's obj name table: the charm is client-visible, so it is pinned.
+    # The world's obj name table: the charm is client-visible, so it is pinned.
     wolf_obj_names = (args.tree / "configs/torirs_extras/obj.names").read_text(
         encoding="utf-8"
     )
@@ -255,13 +245,13 @@ def main() -> int:
     sidebar_cs2 = (
         args.tree / "scripts/torirs_extras/summoning_sidebar_layout.cs2"
     ).read_text(encoding="utf-8")
-    wornitems_overlay = (
-        args.tree
-        / "ported/scape2009_summoning/interface_overlays/interfaces/wornitems.if"
+    # The world restates wornitems whole; its own entry is the summoning_entry
+    # block, and the native call_follower keeps its op1.
+    wornitems_if = (
+        world.assets(args.tree, "interfaces") / "wornitems.if"
     ).read_text(encoding="utf-8")
-    interface_pack = (
-        args.tree / "configs/torirs_extras/3_interfaces.pack"
-    ).read_text(encoding="utf-8")
+    wornitems_blocks = dict(re.findall(r"^\[(\w+)\]\n(.*?)(?=^\[|\Z)", wornitems_if, re.M | re.S))
+    interface_groups = world.pack_rows(args.tree, "3_interfaces.pack")
     familiar_if = (
         args.tree / "interfaces/torirs_extras/summoning_familiar.if"
     ).read_text(encoding="utf-8")
@@ -276,9 +266,7 @@ def main() -> int:
         "Wolf Whistle has no ordinary client-visible completion interaction",
     )
     expect(
-        "obj\t12527\tquest_charm_gold\t40256\tsummoning_wolf_whistle_gold_charm\tminted\tunreviewed"
-        in wolf_ledger
-        and "40256=summoning_wolf_whistle_gold_charm" in wolf_obj_names.splitlines()
+        "40256=summoning_wolf_whistle_gold_charm" in wolf_obj_names.splitlines()
         and "[summoning_wolf_whistle_gold_charm]" in client_obj,
         "Wolf Whistle quest-copy charm closure is not isolated and pinned",
     )
@@ -320,17 +308,18 @@ def main() -> int:
         "redstone Summoning icon does not restore its compact size or Equipment geometry",
     )
     expect(
-        "[summoning_entry]" in wornitems_overlay
-        and "[summoning_entry_icon]" in wornitems_overlay
-        and "op1=Call follower" not in wornitems_overlay
+        "summoning_entry" in wornitems_blocks
+        and "summoning_entry_icon" in wornitems_blocks
+        and "op1=Call follower" not in wornitems_blocks["summoning_entry"]
+        and "op1=Call follower" in wornitems_blocks.get("call_follower", "")
         and "[if_button1,wornitems:call_follower]" in source
         and "~summoning_call_familiar;" in source
         and "[if_button1,wornitems:summoning_entry]" in source,
         "Summoning entry replaced the native Call follower control",
     )
     expect(
-        "387=wornitems" in interface_pack,
-        "wornitems overlay is not admitted to the feature cache's interface pack",
+        interface_groups.get(387) == "wornitems",
+        "wornitems is not restated in the world's interface pack",
     )
     expect(
         "noclickthrough=yes" in familiar_if,
@@ -346,17 +335,12 @@ def main() -> int:
     ):
         expect(token in constants or token in source, f"missing Dreadfowl timer contract: {token}")
 
-    for label, directory, value in (("off", args.off, 0), ("on", args.on, 1)):
-        dat = directory / "script.dat"
-        idx = directory / "script.idx"
-        expect(dat.is_file() and dat.stat().st_size > 0, f"{label} script.dat is absent")
-        expect(idx.is_file() and idx.stat().st_size > 0, f"{label} script.idx is absent")
-        staged = REPO / f"build/summoning-constants-{label}/ported_scape2009_summoning/configs/summoning_feature.constant"
-        expect(
-            staged.read_text(encoding="utf-8").rstrip().endswith(f"^summoning_enabled = {value}"),
-            f"{label} constant has the wrong value",
-        )
-    expect(sha256(args.off / "script.dat") != sha256(args.on / "script.dat"), "flag did not change bytecode")
+    # The world's scripts still test the old flag; the world states it on.
+    extras_constant = (world.scripts(args.tree) / "torirs_extras.constant").read_text(encoding="utf-8")
+    expect(
+        re.search(r"^\^summoning_enabled = 1$", extras_constant, re.M) is not None,
+        "the torirs_extras world does not declare ^summoning_enabled = 1",
+    )
 
     for error in errors:
         print(f"test_summoning_phase3: error: {error}", file=sys.stderr)
