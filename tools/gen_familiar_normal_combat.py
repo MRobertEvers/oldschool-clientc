@@ -90,7 +90,16 @@ ENTRY_ALIAS = {
 # pre-EoC familiar does most of its fighting.  Transform is not ported, so
 # reading 7329 verbatim would leave a level-85 familiar unable to hit anything.
 # Named here so the audit agrees with the block that already made this choice.
-SOURCE_STAT_OVERRIDE = {7329: 7330}
+#
+# The Ravenous locust is the second.  RavenousLocustNPC.getIds() is {7372,
+# 7373}, and 7372, the record its pouch summons, states no combat stats at all
+# (name only); its other forms, 7373 and 7374, state attack, strength,
+# defence, magic and ranged 60 and 100 lifepoints (2009scape
+# Server/data/configs/npc_configs.json, commit 91bb6be12).  The same 60s every
+# other level-60-band combat familiar's records state (Obsidian golem 7345/
+# 7346, Granite lobster 6849/6850).  Without them the locust swung with no
+# stat block and test_summoning_autoassist failed.
+SOURCE_STAT_OVERRIDE = {7329: 7330, 7372: 7373}
 
 # Familiar types whose ordinary swing is hand-written in summoning_combat.rs2
 # because the source gives it more than one style or an extra charged hit:
@@ -643,6 +652,13 @@ def write_csv(rows):
 
 
 GENERATED_NPC = "summoning_normal_combat.npc"
+# The server-only params the lanes' record bodies carried (attackrate,
+# death_drop, ...), moved to a server section of every familiar when the world
+# was made (docs/PACK_REVCONFIG.md, "A world record states client keys
+# only"). It states none of this generator's keys, and the pack merges a
+# record's sections per key (cp_merge.h rule 2), so its blocks do not own a
+# familiar here: counting them left this file with no stat block at all.
+SERVER_FIELDS_NPC = "server_fields.generated.npc"
 
 
 def existing_blocks():
@@ -657,7 +673,7 @@ def existing_blocks():
     out = {}
     root = os.path.join(LANE, "configs")
     for name in sorted(os.listdir(root)):
-        if not name.endswith(".npc") or name == GENERATED_NPC:
+        if not name.endswith(".npc") or name in (GENERATED_NPC, SERVER_FIELDS_NPC):
             continue
         for block in re.findall(r"^\[(\w+)\]", open(os.path.join(root, name)).read(), re.M):
             out.setdefault(block, name)
@@ -757,6 +773,11 @@ def write_npc(rows):
     for r in rows:
         if not needs_block(r) or r["npc"] in owned:
             continue
+        if r["source_npc"] in SOURCE_STAT_OVERRIDE:
+            out.append("// Stats from 2009scape npc %d, this familiar's other form: npc %d, "
+                       "the one its pouch summons, states none (npc_configs.json; "
+                       "SOURCE_STAT_OVERRIDE)." % (SOURCE_STAT_OVERRIDE[r["source_npc"]],
+                                                   r["source_npc"]))
         out.append("[%s]" % r["npc"])
         out.extend(stat_lines(r))
         out.append("")
