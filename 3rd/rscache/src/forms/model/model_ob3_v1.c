@@ -98,6 +98,40 @@ model_ob3_v1_complex_mapping_read(
     }
 }
 
+/**
+ * FF FF has two dialects past the texture mapping, and only one of them has
+ * the trailing-flag block.
+ *
+ *  - OldSchool (deob class136.method4579, the 239 client; osrs184, kronos):
+ *    a flag byte, read unconditionally, and ten more bytes when it is not 0.
+ *    Header flags are 0 or 1 there (0 of cache.osrs184's 11,294 FF FF files
+ *    set bit 1 or 2), and every file has the byte: none ends its mapping on
+ *    the trailer.
+ *  - RS2 (rs-map-viewer ModelData.decodeV1; the 530, 558, 643 and 2012
+ *    caches): no such byte. The bytes after the mapping are the particle
+ *    effects (header bit 1) and billboards (bit 2) payloads, which are carried
+ *    in the provenance tail, not decoded; a file with neither ends its mapping
+ *    exactly where the version byte or the trailer begins.
+ *
+ * The pre-forms decoder read the flag in both dialects without a bound, so on
+ * an RS2 file it read the trailer's first byte, or the particle count, and
+ * discarded it. Bounding that read (2026-12-10) rejected every RS2 FF FF file
+ * without the payloads: 64,711 of cache.rs643's 65,014 models, all 45,127 of
+ * cache.rs558's and 675 of the torirs_extras world's ported models. So the
+ * block is read only in the dialect that has it: no particle or billboard
+ * bit, and a byte left in front of `limit`.
+ */
+static bool
+model_ob3_v1_has_trailing_flag(
+    int header_flags,
+    int mapping_end,
+    int limit)
+{
+    if( (header_flags & 0x6) != 0 )
+        return false;
+    return mapping_end < limit;
+}
+
 static struct RSCache_Model*
 model_ob3_v1_decode(
     const uint8_t* data,
@@ -242,9 +276,13 @@ model_ob3_v1_decode(
             &b, model, scale, complex_offset, scale_offset, rotation_offset, direction_offset,
             translation_offset);
 
-    /* The trailing-flag block lies in front of the version byte when there is
-     * one, and in front of the trailer in any case. */
-    model_part_trailing_flag_skip(&b, mapping_end, size - 23 - ((header_flags & 0x8) != 0 ? 1 : 0));
+    /* What follows the mapping, in front of the version byte when there is one
+     * and of the trailer in any case, is one of the two dialects' (see
+     * model_ob3_v1_has_trailing_flag). */
+    int tail_limit = size - 23 - ((header_flags & 0x8) != 0 ? 1 : 0);
+    model_part_body_fits(&b, mapping_end, tail_limit);
+    if( model_ob3_v1_has_trailing_flag(header_flags, mapping_end, tail_limit) )
+        model_part_trailing_flag_skip(&b, mapping_end, tail_limit);
 
     return model_part_finish(&b, model);
 }
@@ -368,11 +406,14 @@ model_ob3_v1_encode(
     if( ok && prov )
     {
         /* The decoder reads the trailing-flag block (1 byte, or 11 when the
-         * first is non-zero) at the head of the tail, and under bit 3 the
-         * version byte at its end: a tail -- a hand-made one -- too short to
-         * hold both would not decode. */
-        int need = (prov->tail_size > 0 && prov->tail[0] != 0 ? 11 : 1) +
-                   ((h.face_info_flags & 0x8) != 0 ? 1 : 0);
+         * first is non-zero) at the head of a tail that has one (the
+         * OldSchool dialect, model_ob3_v1_has_trailing_flag), and under bit 3
+         * the version byte at its end: a tail -- a hand-made one -- too short
+         * to hold both would not decode. */
+        int version_bytes = (h.face_info_flags & 0x8) != 0 ? 1 : 0;
+        int need = version_bytes;
+        if( model_ob3_v1_has_trailing_flag(h.face_info_flags, 0, prov->tail_size - version_bytes) )
+            need += prov->tail[0] != 0 ? 11 : 1;
         ok = prov->tail_size >= need;
         if( ok )
             model_enc_tail_provenance(&s, prov);
@@ -419,14 +460,19 @@ model_ob3_v1_cut(struct RSCache_Model* model)
 
 /** The tail after the mapping is the trailing-flag block, the version byte
  *  under bit 3, and -- B11's minimal structure, what this encoder writes --
- *  one byte more; anything past that is unread. */
+ *  one byte more; anything past that is unread. An RS2 tail with particles or
+ *  billboards is the layout's payload (carried, model_ob3_v1_has_trailing_flag),
+ *  and one with neither holds at most the version byte: nothing is unread. */
 static int
 model_ob3_v1_unread(const struct RSCache_ModelProvenance* prov)
 {
     assert(prov);
     if( prov->tail_size <= 0 )
         return 0;
-    int structure = (prov->tail[0] != 0 ? 11 : 1) + 1 + ((prov->header_flags[0] & 0x8) != 0 ? 1 : 0);
+    int version_bytes = (prov->header_flags[0] & 0x8) != 0 ? 1 : 0;
+    if( !model_ob3_v1_has_trailing_flag(prov->header_flags[0], 0, prov->tail_size - version_bytes) )
+        return 0;
+    int structure = (prov->tail[0] != 0 ? 11 : 1) + 1 + version_bytes;
     return prov->tail_size > structure ? prov->tail_size - structure : 0;
 }
 

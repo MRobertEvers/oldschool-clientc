@@ -1175,6 +1175,72 @@ test_misc(void)
         RSCache_ModelFree(m);
         break;
     }
+
+    /* F7: the RS2 dialect of FF FF has no trailing-flag block
+     * (model_ob3_v1_has_trailing_flag). A file whose mapping ends on the
+     * version byte or the trailer decodes, and one whose particle bit
+     * announces a payload too short to be a flag block decodes too; both
+     * re-encode byte for byte from their provenance. */
+    RSCACHE_TEST_GROUP("F7: RS2 FF FF, no trailing-flag block");
+    int rs2_plain = 0, rs2_particles = 0;
+    for( int iter = 0; iter < 400 && (rs2_plain < 20 || rs2_particles < 20); iter++ )
+    {
+        struct RSCache_Model* m = gen_model(&RSCACHE_MODEL_FORM_OB3_V1);
+        struct bytes osrs = enc(&RSCACHE_MODEL_FORM_OB3_V1, m, NULL);
+        if( osrs.size == 0 )
+        {
+            free(osrs.data);
+            RSCache_ModelFree(m);
+            continue;
+        }
+        /* Without a provenance the encoder writes two zero bytes (B11's
+         * minimal OldSchool structure) in front of the version byte. */
+        int version_bytes = (osrs.data[osrs.size - 18] & 0x8) != 0 ? 1 : 0;
+        uint32_t block_at = osrs.size - 23 - (uint32_t)version_bytes - 2;
+        RSCACHE_CHECK_EQ(osrs.data[block_at], 0);
+        RSCACHE_CHECK_EQ(osrs.data[block_at + 1], 0);
+
+        struct bytes rs2 = { malloc(osrs.size), osrs.size - 2 };
+        assert(rs2.data);
+        memcpy(rs2.data, osrs.data, block_at);
+        memcpy(rs2.data + block_at, osrs.data + block_at + 2, osrs.size - block_at - 2);
+
+        bool particles = (iter & 1) != 0;
+        struct bytes in = rs2;
+        if( particles )
+        {
+            /* A non-zero first byte and fewer than 11 bytes: read as a flag
+             * block it would run into the trailer. */
+            static const uint8_t payload[5] = { 1, 0x12, 0x34, 0x56, 0x78 };
+            in = splice(&rs2, block_at, payload, sizeof(payload));
+            in.data[in.size - 18] |= 0x2;
+        }
+
+        struct RSCache_ModelProvenance* p = NULL;
+        struct RSCache_Model* back = dec(&RSCACHE_MODEL_FORM_OB3_V1, &in, &p);
+        RSCACHE_CHECK(back != NULL);
+        if( back )
+        {
+            char why[160] = "";
+            RSCACHE_CHECK(model_canon_equal(m, back, &RSCACHE_MODEL_FORM_OB3_V1, why, sizeof(why)));
+            struct bytes again = enc(&RSCACHE_MODEL_FORM_OB3_V1, back, p);
+            RSCACHE_CHECK(same_bytes(&in, &again));
+            free(again.data);
+            if( particles )
+                rs2_particles++;
+            else
+                rs2_plain++;
+        }
+        RSCache_ModelFree(back);
+        RSCache_ModelProvenanceFree(p);
+        if( particles )
+            free(in.data);
+        free(rs2.data);
+        free(osrs.data);
+        RSCache_ModelFree(m);
+    }
+    RSCACHE_CHECK(rs2_plain >= 20);
+    RSCACHE_CHECK(rs2_particles >= 20);
 }
 
 int

@@ -461,6 +461,15 @@ written back where they were read. What lives there, as the code stands:
   length **exactly** on all 2676 v2 models in four caches (measured by the first cut,
   where ignoring it left every one short by `face_count + 1`). What the block *means*
   is not established.
+- **OB3's block is OldSchool's only.** RS2's FF FF (530, 558, 643, 2012) has no
+  trailing-flag block: after the mapping come the particle (header bit 1) and
+  billboard (bit 2) payloads, or nothing. The pre-forms decoder read the flag
+  unbounded, so on RS2 it read a trailer byte and discarded it; once the forms
+  bounded the read, 64,711 of cache.rs643's 65,014 models and all 45,127 of
+  cache.rs558's were rejected. `model_ob3_v1` reads the block only with neither
+  payload bit set and a byte left before the version byte / trailer
+  (`model_ob3_v1_has_trailing_flag`; no cache.osrs184 FF FF file sets bit 1 or 2
+  or lacks the byte). `test_model_fixes` F7 pins both RS2 shapes.
 
 Consequences, both bounded and deliberate:
 
