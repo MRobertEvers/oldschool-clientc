@@ -1098,8 +1098,41 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   or, where they only restated the param's default, were deleted. A world
   record with no `param` line says `param=default`.
 - **No varbit over a server-only varp.** The server pack writes varbits in
-  the cache's form, whose base varp is two bytes: the curses mask is the
-  varp `varp_torirs_prayer_curses_0` itself, read and written whole.
+  the cache's form, whose base varp is two bytes. The curses masks are
+  client records for that reason: `varp_torirs_prayer_curses_0`/`_1` are
+  pinned at 6273/6274 (the first ids past 243's last varp) and transmit,
+  and `configs/torirs_extras/curses.varbit` lays the two 20-bit masks over
+  them at 20412/20413 for the prayer clientscripts. The server still reads
+  and writes the varp whole.
+- **The curses book's client UI** is 243's own prayer scripts, stated again
+  by name in `scripts/torirs_extras/` with a `prayerbook = 2` arm each, so
+  every caller keeps its id: `prayer_allactive_get`/`_set`,
+  `prayer_active_count`, `quickprayer_selected_get`/`_set`/`_count`
+  (10183-10188), `torirs_prayer_deadeye_icon` (7823, the book's enum:
+  `curses_book`), `prayer_updatebutton_463` (463: repaint on the curse
+  mask; Protect Item is curse 0) and `runweight_visible` (547: the curses
+  glow is Ruinous's). The 239 port edited 463, 547, 6723, 7053-7055 and
+  7823; in 243 the four state helpers moved to 10183-10188, which is why
+  the port is by name and not by the 239 ids.
+- **The QBD materials 243 took the ids of.** The 239 port numbered six rs2012
+  materials 211-216, which are 243's own. Overlay textures are one byte, so
+  the five the floors use moved into the top of that byte (251-255:
+  materials 348, 408, 600, 616, 651), the five unreferenced materials that
+  held those ids moved to 467-471, and material 57 is 472. No model names
+  any of these ids; `configs/torirs_extras/rs2012.overlay` names 251-255.
+- **A split table's records are the world's.** A world table that also
+  names server-only records (`varp.names`, `dbrow.names` here) is split by
+  the generator, and its pins become `pack/torirs_extras/tables/
+  torirs_extras.<type>.client.names`, a folder with no record bodies.
+  cachepack counts such a table as a world table (cp_revconfig.c), so the
+  bodies in `configs/torirs_extras/*.<type>` reach the client: before, the
+  curses varps 6273/6274 and the 207 summoning skill-guide dbrows were
+  "listed for client but has no record" and the client's varp table ended
+  at 6272, so the curses mask never arrived.
+- **Royal dragonhide** is tanned by this world's copies of `tanner.rs2`,
+  `sbott.rs2` and `leatherworker.rs2` (`replaces/`, listed in
+  `scripts.sources`): interface 324 has eight cells, so a player holding
+  the hide is asked first, then tans it at the dragonhide price.
 - **Constants.** The server reads `.constant` files from `server/scripts/`
   and, on a world's server cache, from every later directory line of
   `pack/<world>/scripts.sources` (`server/scripts/torirs/`,
@@ -1108,16 +1141,15 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   `torirsserver-scripts-torirs_extras` (into
   `server/scripts/build_torirs_extras`), `torirsserver-servcache-torirs_extras`;
   `check-pack-revconfigs` and `check-script-pack-inputs` cover it.
-- **Not carried over** (parked under `port/torirs_extras_unported/`):
-  QBD materials 211-216 (their 239-era texture ids are 243's own; the list
-  is `rs2012_qbd_td/textures/DROPPED.txt`; their models draw 243's texture
-  at that id until re-imported), the curses clientscripts 463, 547, 6723,
-  7053-7055 and 7823 (239-era edits of Jagex scripts; in 243, 6723, 7053,
-  7055 and 7823 are different scripts with other signatures, so the
-  curses prayer book has no client UI in this world yet), summoning
-  clientscript 393 (243's own differs only in naming), the summoning
-  sidebar enum overlay, the lane's `orbs` copy, the review-only summoning
-  cohorts and the models no pack listed.
+- **Not carried over** (parked under `port/torirs_extras_unported/`): the
+  review-only summoning cohorts and the models no pack listed. Deleted as
+  superseded: summoning clientscript 393 (the 239 `stats_init` unedited;
+  the world's stats tab runs its own `summoning_stats_init`, 12008), the
+  sidebar enum overlay (tab-14 rows for toplevel components 161:99,
+  548:96 and 164:98, which no 243 toplevel has; Summoning lives in the
+  Equipment tab, `summoning_sidebar_layout`), and the lane's `orbs` copy
+  (`interfaces/torirs_extras/orbs.if` is 243's orbs plus the same summoning
+  orb).
 
 #### What the map editor makes, per manifest
 

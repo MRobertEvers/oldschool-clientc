@@ -958,6 +958,26 @@ rv_config_type(
             snprintf(marker, sizeof(marker), "%s/.revision", ctx->client_roots[r]);
             world_output = stat(marker, &st) == 0;
         }
+        /* A world table that also names server-only records is split by
+         * tools/pack_revconfig_init.py: its pins become the generated
+         * `tables/<world>.<type>.client.names` in pack/<world>/, a folder
+         * that holds no record bodies. That table is the world's client
+         * table all the same (torirs_extras's varp and dbrow pins), so the
+         * world folders below hold its records. */
+        for( int i = 0; i < type->table_count && !world_output; i++ )
+        {
+            const struct RSCache_PackRevTable* table = &type->tables[i];
+            const char* slash = strrchr(table->path, '/');
+            size_t len = strlen(table->path);
+            static const char k_split[] = ".client.names";
+
+            if( !(table->outputs & (1u << b->output)) || !slash )
+                continue;
+            world_output = slash - table->path >= 6 && strncmp(slash - 6, "tables", 6) == 0 &&
+                           (slash - table->path == 6 || slash[-7] == '/') &&
+                           len > sizeof(k_split) - 1 &&
+                           strcmp(table->path + len - (sizeof(k_split) - 1), k_split) == 0;
+        }
         for( int r = 0; world_output && r < g_rv.root_count; r++ )
         {
             char dir[1100];

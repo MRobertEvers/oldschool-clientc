@@ -1,5 +1,44 @@
 #include "main/main_internal.h"
 
+/*
+ * A world pair's server half, for a client booted on its client half.
+ *
+ * `torirspack build` writes a world as two caches side by side,
+ * `<pair>/client` and `<pair>/server`, stamped as one build; the server
+ * refuses a client cache from any other build (`torirspack stamp-check`).
+ * So a manifest that boots `dir=<pair>/client` with the in-process server
+ * means that pair's server half, and saying it twice is a second place for
+ * the two to disagree. Writes "<pair>/server" when `cache_dir` is a pair's
+ * client half (its sibling `server` holds a cache), else nothing.
+ */
+static int
+main_boot_pair_server_half(
+    const char* cache_dir,
+    char* out,
+    size_t out_size)
+{
+    char probe[1200];
+    size_t len;
+    FILE* f;
+
+    assert(cache_dir);
+    assert(out);
+    len = strlen(cache_dir);
+    while( len > 0 && (cache_dir[len - 1] == '/' || cache_dir[len - 1] == '\\') )
+        len--;
+    if( len < 7 || strncmp(cache_dir + len - 6, "client", 6) != 0 ||
+        (cache_dir[len - 7] != '/' && cache_dir[len - 7] != '\\') )
+        return 0;
+    if( snprintf(out, out_size, "%.*sserver", (int)(len - 6), cache_dir) >= (int)out_size )
+        return 0;
+    snprintf(probe, sizeof(probe), "%s/main_file_cache.dat2", out);
+    f = fopen(probe, "rb");
+    if( !f )
+        return 0;
+    fclose(f);
+    return 1;
+}
+
 void
 MainBoot_Net(struct MainHost* host)
 {
@@ -53,6 +92,17 @@ MainBoot_Net(struct MainHost* host)
              * the pristine cache. */
             if( transport_kind == NET_TRANSPORT_EMBED && !getenv("TORIRSSERVER_CACHE") )
                 setenv("TORIRSSERVER_CACHE", host->cfg.cache_dir, 0);
+            /* ...and a pair's client half boots the world from its server
+             * half (main_boot_pair_server_half). An explicit
+             * TORIRSSERVER_SERVER_CACHE still wins. */
+            if( transport_kind == NET_TRANSPORT_EMBED && !getenv("TORIRSSERVER_SERVER_CACHE") )
+            {
+                char server_half[1024];
+
+                if( main_boot_pair_server_half(
+                        host->cfg.cache_dir, server_half, sizeof(server_half)) )
+                    setenv("TORIRSSERVER_SERVER_CACHE", server_half, 0);
+            }
             if( transport_kind == NET_TRANSPORT_EMBED && host->cfg.net.server_scripts &&
                 host->cfg.net.server_scripts[0] && !getenv("TORIRSSERVER_SCRIPTS") )
                 setenv("TORIRSSERVER_SCRIPTS", host->cfg.net.server_scripts, 0);
