@@ -88,6 +88,13 @@ fixture_new(void)
 
     assert(fx);
     VarPManager_Init(&fx->varps);
+    /* The client this models declares varps 0..4095: a VARP naming any other
+     * is a protocol fault (VarPManager_Fault). */
+    {
+        static struct VarPType types[4096];
+
+        VarPManager_SetVarpTypes(&fx->varps, types, 4096);
+    }
     RS_PlayerStats_Init(&fx->stats);
     InvManager_Init(&fx->invs);
     RS_Chat_Init(&fx->chat, "Player");
