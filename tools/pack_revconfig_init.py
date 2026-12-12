@@ -335,7 +335,10 @@ MAPS_INDEX = 5
 MAP_SQUARE = re.compile(r"^m(\d+)_(\d+)$")
 WORLD_KIND_DIRS = {0: "animsets", 1: "framemaps", 3: "interfaces", 4: "synth", 5: "maps",
                    6: "songs", 7: "models", 8: "sprites", 9: "textures", 10: "binary",
-                   12: "scripts", 14: "samples", 15: "patches"}
+                   12: "scripts", 14: "samples", 15: "patches",
+                   # A world's own index of a cache table it adds rows to
+                   # (tools/gen_dbindex.py writes dbindex/<world>/).
+                   21: "dbindex"}
 
 
 def world_asset_files(content, world, out=None):

@@ -1124,6 +1124,20 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   curses varps 6273/6274 and the 207 summoning skill-guide dbrows were
   "listed for client but has no record" and the client's varp table ended
   at 6272, so the curses mask never arrived.
+- **A cache table the world adds rows to has the world's own index.** The
+  client finds rows through the cache's db table index (index 21), not by
+  scanning: the 207 summoning rows reached the client's config group 38 and
+  the guide still opened empty, because `skill_guide_subsections` (212) and
+  `skill_features` (213) were indexed as 243 has them.
+  `tools/gen_dbindex.py` derives a world's index of every table whose rows
+  differ from the tree's (the tree's rows plus the `*.dbrow` files of the
+  world's configs folders, at the ids its `dbrow.names` pins) into
+  `dbindex/torirs_extras/dbindex_<table>.{dbi,compack}`, and the generator
+  names that file on the world's line (`212 = dbindex_212
+  file("torirs_extras/dbindex_212")`; `WORLD_KIND_DIRS[21] = "dbindex"`).
+  The rows are 66,557..66,769, past 16 bits: the client's config store holds
+  db index row ids in 32 bits (`CfgStore_DbFindInt`; it held them in 16, and
+  a release build read row 66,557 as 1,021, a clue-helper row).
 - **Royal dragonhide** is tanned by this world's copies of `tanner.rs2`,
   `sbott.rs2` and `leatherworker.rs2` (`replaces/`, listed in
   `scripts.sources`): interface 324 has eight cells, so a player holding

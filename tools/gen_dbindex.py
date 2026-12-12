@@ -5,6 +5,15 @@ The existing .dbi entry order is retained as an encoding-order hint; all row
 membership is re-derived. New values are appended in a deterministic order.
 This keeps a pristine tree byte-identical while making omitted or stale rows a
 loud check failure.
+
+A world (docs/PACK_REVCONFIG.md, "No root: one folder per world") that adds
+rows to a cache table has its own index for that table: the tree's rows plus
+the `*.dbrow` files directly in its configs world folders, at the ids its own
+dbrow.names pins, written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`.
+tools/pack_revconfig_init.py names that file on the world's index-21 line, so
+the world's client finds its rows with DB_FIND as the cache's own. A table the
+world adds nothing to has no world file. With no --world the tree and every
+world under pack/ are checked or written.
 """
 
 from __future__ import annotations
@@ -103,18 +112,77 @@ def typed_tuple(owner: str, column: config_text.DbColumn, fields, names) -> tupl
         raise ValueError(f"[{owner}] column {column.name}: {error}") from error
 
 
+def world_folders(content: Path) -> set[Path]:
+    """`configs/<world>/` folders (each holds a `.revision`): a world's own
+    records, never the tree's."""
+    configs = content / "configs"
+    return {path for path in configs.iterdir() if (path / ".revision").is_file()}
+
+
+def world_config_roots(content: Path, world: str) -> list[Path]:
+    """The configs world folders pack/<world>/pack_revconfig_<world>.ini's
+    `[sources] configs` lists, in its order (the last is the world's own)."""
+    ini = content / "pack" / world / f"pack_revconfig_{world}.ini"
+    if not ini.is_file():
+        raise ValueError(f"{ini}: no pack revconfig for world {world}")
+    section = ""
+    roots: list[Path] = []
+    for raw in ini.read_text(encoding="utf-8").splitlines():
+        line = raw.split(";", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+        elif section == "sources" and line.startswith("configs") and "=" in line:
+            for rel in line.split("=", 1)[1].split():
+                path = content / rel
+                if (path / ".revision").is_file() and path.parent == content / "configs":
+                    roots.append(path)
+    if not roots or roots[-1].name != world:
+        raise ValueError(f"{ini}: [sources] configs names no configs/{world}/ world folder last")
+    return roots
+
+
+def worlds(content: Path) -> list[str]:
+    """Every world under pack/ with configs world folders: not the tree's own
+    revision folder, not a `.revision` one (osrs1)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    tree = name_ids.tree_rev(str(content))
+    out = []
+    for path in sorted((content / "pack").iterdir()):
+        if not path.is_dir() or path.name == tree or (path / ".revision").exists():
+            continue
+        if (path / f"pack_revconfig_{path.name}.ini").is_file() and \
+                (content / "configs" / path.name / ".revision").is_file():
+            out.append(path.name)
+    return out
+
+
 def load_rows(
     content: Path,
     table_ids: dict[str, int],
+    world: str | None = None,
 ) -> dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]]:
     base_path = content / "configs/all.dbrow"
-    extra_paths = sorted(path for path in (content / "configs").rglob("*.dbrow") if path != base_path)
+    if world is None:
+        excluded = world_folders(content)
+        extra_paths = sorted(
+            path for path in (content / "configs").rglob("*.dbrow")
+            if path != base_path and not any(folder in path.parents for folder in excluded))
+        world_paths: list[Path] = []
+    else:
+        # The tree's own extra rows are the tree's; a world reads them too.
+        excluded = world_folders(content)
+        extra_paths = sorted(
+            path for path in (content / "configs").rglob("*.dbrow")
+            if path != base_path and not any(folder in path.parents for folder in excluded))
+        world_paths = sorted(path for root in world_config_roots(content, world)
+                             for path in root.glob("*.dbrow"))
     schemas, _ = load_schemas(content)
     tables = {name: schemas[table_id].table for name, table_id in table_ids.items()}
     names = config_text.Names(content)
     blocks: dict[str, config_text.DbRow] = {}
     extra_names: dict[Path, list[str]] = {}
-    for path in [base_path, *extra_paths]:
+    for path in [base_path, *extra_paths, *world_paths]:
         try:
             parsed = config_text.parse_dbrows(
                 path.read_text(encoding="latin-1"), tables, unique=True)
@@ -146,6 +214,21 @@ def load_rows(
                 if name in row_ids and row_ids[name] != allocated[name]:
                     raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
                 row_ids[name] = allocated[name]
+    if world_paths:
+        # A world's client rows are pinned in its own table, which restates
+        # every earlier world's (configs/<world>/dbrow.names).
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import name_ids  # noqa: E402
+        names_path = Path(name_ids.world_table(str(content), world, "dbrow"))
+        world_pinned = name_ids.pinned(str(content), "dbrow", world)
+        world_ids = name_ids.id_map(str(content), "dbrow", world)
+        for path in world_paths:
+            for name in extra_names[path]:
+                if name not in world_pinned:
+                    raise ValueError(f"{path}: dbrow [{name}] is not pinned in {names_path}")
+                if name in row_ids and row_ids[name] != world_ids[name]:
+                    raise ValueError(f"dbrow [{name}] has conflicting cache/pinned ids")
+                row_ids[name] = world_ids[name]
     indexed_columns: dict[int, set[int]] = defaultdict(set)
     for compack in (content / "dbindex").glob("dbindex_*.compack"):
         table_id = int(compack.stem.split("_", 1)[1])
@@ -236,6 +319,14 @@ def parse_template_order(path: Path) -> dict[str, dict[int, list[int | str]]]:
     return order
 
 
+def template_blocks(path: Path) -> set[str]:
+    """The blocks a committed index has: the cache's files for its table. A
+    .compack can name more (243's table 0 dropped column 38's file and kept its
+    name); a name with no block is not a file to write."""
+    return {line.strip()[1:-1] for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip().startswith("[") and line.strip().endswith("]")}
+
+
 def quote_value(value: int | str, kind: str) -> str:
     if kind != "string":
         return str(value)
@@ -279,9 +370,12 @@ def render_table(
     schema: Schema,
     table_rows: list[tuple[int, dict[int, list[tuple[int | str, ...]]]]],
     hint: dict[str, dict[int, list[int | str]]],
+    blocks: set[str] | None = None,
 ) -> str:
     output = [HEADER.format(stem=stem)]
     for file_id, block_name in members:
+        if blocks is not None and block_name not in blocks:
+            continue
         kinds, indexes = derive_file(table_rows, schema, file_id)
         output.append(f"[{block_name}]\n")
         for pos, kind in enumerate(kinds):
@@ -303,6 +397,9 @@ def main() -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="fail if any committed index is stale")
     mode.add_argument("--write", action="store_true", help="rewrite stale index files")
+    parser.add_argument(
+        "--world", action="append",
+        help="only this world's indexes besides the tree's (default: every world under pack/)")
     args = parser.parse_args()
 
     content = args.content.resolve()
@@ -310,6 +407,7 @@ def main() -> int:
     rows = load_rows(content, table_ids)
     checked = 0
     stale: list[Path] = []
+    tree_text: dict[Path, str] = {}
 
     for path in sorted((content / "dbindex").glob("dbindex_*.dbi")):
         table_id = int(path.stem.split("_", 1)[1])
@@ -318,13 +416,43 @@ def main() -> int:
         compack = path.with_suffix(".compack")
         members = parse_compack(compack)
         generated = render_table(
-            path.stem, members, schemas[table_id], rows.get(table_id, []), parse_template_order(path)
-        )
+            path.stem, members, schemas[table_id], rows.get(table_id, []), parse_template_order(path),
+            template_blocks(path))
+        tree_text[path] = generated
         checked += 1
         if generated.encode("utf-8") != path.read_bytes():
             stale.append(path)
             if args.write:
                 path.write_text(generated, encoding="utf-8")
+
+    # Each world's own indexes: a table whose rows differ from the tree's.
+    for world in (args.world or worlds(content)):
+        world_rows = load_rows(content, table_ids, world)
+        folder = content / "dbindex" / world
+        wanted: dict[Path, tuple[str, bytes]] = {}
+        for path in sorted((content / "dbindex").glob("dbindex_*.dbi")):
+            table_id = int(path.stem.split("_", 1)[1])
+            generated = render_table(
+                path.stem, parse_compack(path.with_suffix(".compack")), schemas[table_id],
+                world_rows.get(table_id, []), parse_template_order(path), template_blocks(path))
+            if generated != tree_text[path]:
+                wanted[folder / path.name] = (generated, path.with_suffix(".compack").read_bytes())
+        have = set(folder.glob("dbindex_*.dbi")) if folder.is_dir() else set()
+        for path, (text, compack) in sorted(wanted.items()):
+            checked += 1
+            if not path.is_file() or path.read_bytes() != text.encode("utf-8") or \
+                    path.with_suffix(".compack").read_bytes() != compack:
+                stale.append(path)
+                if args.write:
+                    folder.mkdir(exist_ok=True)
+                    path.write_text(text, encoding="utf-8")
+                    path.with_suffix(".compack").write_bytes(compack)
+        for path in sorted(have - set(wanted)):
+            # The world adds nothing to this table any more.
+            stale.append(path)
+            if args.write:
+                path.unlink()
+                path.with_suffix(".compack").unlink(missing_ok=True)
 
     if checked == 0:
         print("gen_dbindex: ERROR: checked zero indexes", file=sys.stderr)

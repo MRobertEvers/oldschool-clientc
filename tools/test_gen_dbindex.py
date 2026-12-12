@@ -51,10 +51,15 @@ def main() -> int:
         for compack in (SOURCE / "interfaces").glob("*.compack"):
             shutil.copy2(compack, content / "interfaces" / compack.name)
         shutil.copytree(SOURCE / "dbindex", content / "dbindex")
+        # The tree's indexes only: a world's own (dbindex/<world>/) are
+        # tested below with a world of the test's own.
+        for folder in [p for p in (content / "dbindex").iterdir() if p.is_dir()]:
+            shutil.rmtree(folder)
+        total = len(list((content / "dbindex").glob("dbindex_*.dbi")))
 
         clean = run(content, "--check")
         checks += 1
-        if clean.returncode != 0 or "verified 147 index files; stale=0" not in clean.stdout:
+        if clean.returncode != 0 or f"verified {total} index files; stale=0" not in clean.stdout:
             print(clean.stdout, end="")
             print("test_gen_dbindex: pristine regeneration did not match", file=sys.stderr)
             return 1
@@ -70,14 +75,14 @@ def main() -> int:
 
         stale = run(content, "--check")
         checks += 1
-        if stale.returncode == 0 or "1 stale of 147 index files" not in stale.stdout:
+        if stale.returncode == 0 or f"1 stale of {total} index files" not in stale.stdout:
             print(stale.stdout, end="")
             print("test_gen_dbindex: omitted/misordered rows were not rejected", file=sys.stderr)
             return 1
 
         repaired = run(content, "--write")
         checks += 1
-        if repaired.returncode != 0 or "rewrote 147 index files; stale=1" not in repaired.stdout:
+        if repaired.returncode != 0 or f"rewrote {total} index files; stale=1" not in repaired.stdout:
             print(repaired.stdout, end="")
             print("test_gen_dbindex: repair failed", file=sys.stderr)
             return 1
@@ -126,7 +131,7 @@ def main() -> int:
         )
         overlay_stale = run(content, "--check")
         checks += 1
-        if overlay_stale.returncode == 0 or "1 stale of 147 index files" not in overlay_stale.stdout:
+        if overlay_stale.returncode == 0 or f"1 stale of {total} index files" not in overlay_stale.stdout:
             print(overlay_stale.stdout, end="")
             print("test_gen_dbindex: authored row did not stale its index", file=sys.stderr)
             return 1
@@ -154,6 +159,59 @@ def main() -> int:
         if "70001" in column_0_block:
             print("test_gen_dbindex: full-key empty row's markers indexed as a value",
                   file=sys.stderr)
+            return 1
+
+        # A world's rows (configs/<world>/, a .revision folder, pinned in its
+        # own dbrow.names) index in the world's own file and never in the
+        # tree's: dbindex/<world>/dbindex_212.{dbi,compack}.
+        tree_212 = (content / "dbindex/dbindex_212.dbi").read_bytes()
+        world = configs / "testworld"
+        world.mkdir()
+        (world / ".revision").write_text("", encoding="utf-8")
+        (world / "dbrow.names").write_text("70100=testworld_subsection\n", encoding="utf-8")
+        (world / "testworld.dbrow").write_text(
+            "[testworld_subsection]\n"
+            "table=skill_guide_subsections\n"
+            "data=skill,26\n"
+            "data=id,0\n"
+            "data=header,Overview\n"
+            "data=membersonly,true\n", encoding="utf-8")
+        (content / "pack/testworld").mkdir()
+        (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
+            "[sources]\ncontent = ../..\nconfigs = configs configs/testworld\n", encoding="utf-8")
+        world_stale = run(content, "--check")
+        checks += 1
+        if world_stale.returncode == 0 or "testworld/dbindex_212.dbi" not in world_stale.stdout:
+            print(world_stale.stdout, end="")
+            print("test_gen_dbindex: a world's row did not ask for its own index", file=sys.stderr)
+            return 1
+        world_write = run(content, "--write")
+        checks += 1
+        if world_write.returncode != 0 or run(content, "--check").returncode != 0:
+            print(world_write.stdout, end="")
+            print("test_gen_dbindex: a world's index did not regenerate", file=sys.stderr)
+            return 1
+        world_index = (content / "dbindex/testworld/dbindex_212.dbi").read_text(encoding="utf-8")
+        checks += 4
+        if "index=0:26:70100" not in world_index or "index=0:25:70000" not in world_index:
+            print("test_gen_dbindex: the world's index lacks its row or the tree's", file=sys.stderr)
+            return 1
+        if (content / "dbindex/dbindex_212.dbi").read_bytes() != tree_212:
+            print("test_gen_dbindex: a world's row changed the tree's index", file=sys.stderr)
+            return 1
+        if not (content / "dbindex/testworld/dbindex_212.compack").is_file():
+            print("test_gen_dbindex: the world's index has no .compack", file=sys.stderr)
+            return 1
+        if len(list((content / "dbindex/testworld").glob("*.dbi"))) != 1:
+            print("test_gen_dbindex: the world wrote an index for a table it adds nothing to",
+                  file=sys.stderr)
+            return 1
+        # A world that adds nothing any more has no index of its own.
+        (world / "testworld.dbrow").unlink()
+        run(content, "--write")
+        checks += 1
+        if (content / "dbindex/testworld/dbindex_212.dbi").exists():
+            print("test_gen_dbindex: a world's stale index was kept", file=sys.stderr)
             return 1
 
     if checks == 0:

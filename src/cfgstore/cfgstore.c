@@ -217,11 +217,11 @@ static int32_t
 db_rows_at(
     const struct CfgStore_DbIndexTuple* tu,
     uint32_t e,
-    const uint16_t** out_rows)
+    const uint32_t** out_rows)
 {
     const uint32_t* keys = (const uint32_t*)(tu + 1);
     const uint32_t* starts = keys + tu->entry_count;
-    const uint16_t* rows = (const uint16_t*)(starts + tu->entry_count + 1);
+    const uint32_t* rows = (const uint32_t*)(starts + tu->entry_count + 1);
     *out_rows = rows + starts[e];
     return (int32_t)(starts[e + 1] - starts[e]);
 }
@@ -231,7 +231,7 @@ CfgStore_DbFindInt(
     const struct CfgStore* s,
     int32_t column_ref,
     int32_t value,
-    const uint16_t** out_rows)
+    const uint32_t** out_rows)
 {
     const struct CfgStore_DbIndexTuple* tu;
     const int32_t* keys;
@@ -263,7 +263,7 @@ CfgStore_DbFindString(
     const struct CfgStore* s,
     int32_t column_ref,
     const char* value,
-    const uint16_t** out_rows)
+    const uint32_t** out_rows)
 {
     const struct CfgStore_DbIndexTuple* tu;
     const uint32_t* keys;
@@ -295,7 +295,7 @@ int32_t
 CfgStore_DbListAll(
     const struct CfgStore* s,
     int32_t table_id,
-    const uint16_t** out_rows)
+    const uint32_t** out_rows)
 {
     const struct CfgStore_DbIndexTuple* tu;
     const int32_t* keys;

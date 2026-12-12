@@ -602,7 +602,7 @@ test_value_ops(void)
      * field 0 of none (test-cfgstore prints the pair it found). */
     {
         int const column = (0 << 12) | (33 << 4);
-        uint16_t const* rows = NULL;
+        uint32_t const* rows = NULL;
         TEST_ASSERT(CfgStore_DbFindInt(store, column | 2, 32000, &rows) > 0, "field 1 of table 0 column 33 holds 32000");
         TEST_ASSERT(CfgStore_DbFindInt(store, column | 1, 32000, &rows) == 0, "and field 0 does not");
         memset(&request, 0, sizeof(request));

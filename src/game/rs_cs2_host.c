@@ -8392,9 +8392,9 @@ db_push_value(
 
 /* The rows a find named, as the iterator holds them (ints). */
 static void
-db_set_iterator_rows16(
+db_set_iterator_rows(
     struct RS_CS2Host* host,
-    uint16_t const* rows,
+    uint32_t const* rows,
     int count)
 {
     int* ints;
@@ -8428,7 +8428,7 @@ db_find_value(
     char const* value_str)
 {
     struct CfgStore const* store = rs_cs2_store(host);
-    uint16_t const* rows = NULL;
+    uint32_t const* rows = NULL;
     int n;
 
     db_set_iterator(host, NULL, 0);
@@ -8438,7 +8438,7 @@ db_find_value(
     else
         n = CfgStore_DbFindInt(store, column, value_int, &rows);
     if( n > 0 )
-        db_set_iterator_rows16(host, rows, n);
+        db_set_iterator_rows(host, rows, n);
 }
 
 /* Handles the full DB_* opcode family. The VM popped the arguments into the
@@ -8545,9 +8545,9 @@ exec_db(
         bool const with_count = (opcode == CS2_OP_DB_LISTALL);
         int const table_id = with_count ? exact_request->u.DB_LISTALL.table_id
                                         : exact_request->u.DB_LISTALL_PRE228.table_id;
-        uint16_t const* rows = NULL;
+        uint32_t const* rows = NULL;
         int const n = CfgStore_DbListAll(rs_cs2_store(host), table_id, &rows);
-        db_set_iterator_rows16(host, rows, n);
+        db_set_iterator_rows(host, rows, n);
         if( with_count )
             return CS2VM2_PushInt(vm, host->db_find_count);
         return CS2VM_EXECNO_OK;

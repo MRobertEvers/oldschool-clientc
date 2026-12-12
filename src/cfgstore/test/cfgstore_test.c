@@ -735,7 +735,7 @@ check_whole_tuple(
     const struct RSCache_DbIndexTuple* tu = &x->tuples[t];
     const struct RSCache_DbIndexTuple* t0 = &x->tuples[0];
     const struct RSCache_DbIndexEntry* want = NULL;
-    const uint16_t* rows = NULL;
+    const uint32_t* rows = NULL;
     int whole = (table << 12) | ((x->file_id - 1) << 4);
     int32_t n;
 
@@ -814,7 +814,7 @@ test_db(void)
                 for( int e = 0; e < tu->entry_count; e++ )
                 {
                     const struct RSCache_DbIndexEntry* en = &tu->entries[e];
-                    const uint16_t* rows = NULL;
+                    const uint32_t* rows = NULL;
                     int32_t n;
                     if( x.file_id == 0 )
                     {
@@ -840,7 +840,7 @@ test_db(void)
                 }
                 if( x.file_id > 0 && tu->base_type == RSCACHE_DB_BASE_INT )
                 {
-                    const uint16_t* rows = NULL;
+                    const uint32_t* rows = NULL;
                     int ref = (table << 12) | ((x.file_id - 1) << 4) | (t + 1);
                     int absent = INT_MIN;
                     for( int e = 0; e < tu->entry_count; e++ )
@@ -852,7 +852,7 @@ test_db(void)
         }
     }
     {
-        const uint16_t* rows;
+        const uint32_t* rows;
         CHECK(CfgStore_DbFindInt(S, (5000 << 12) | (1 << 4), 1, &rows) == 0, "dbindex missing table");
         CHECK(CfgStore_DbListAll(S, -1, &rows) == 0, "dbindex listall -1");
         CHECK(CfgStore_DbRowTable(S, INT_MIN) == -1, "db row INT_MIN");

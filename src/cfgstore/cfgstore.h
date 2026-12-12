@@ -40,11 +40,13 @@
 #include <string.h>
 
 #define CFGSTORE_MAGIC 0x53464743u /* "CGFS" */
-#define CFGSTORE_VERSION 1u
+#define CFGSTORE_VERSION 2u
 
-/* An obj, dbrow or obj-link id is held in 16 bits where the id space allows
- * it (this cache: obj ids < 35,027, db rows < 17,328). The builder asserts the
- * ids fit; a cache past 65,534 needs the wider layout, not a silent wrap. */
+/* An obj or obj-link id is held in 16 bits where the id space allows it
+ * (this cache: obj ids < 35,027). The builder asserts the ids fit; a cache
+ * past 65,534 needs the wider layout, not a silent wrap. A db row id is held
+ * in 32 bits: a world's own rows number past the cache's (torirs_extras's
+ * summoning skill-guide rows are 66,557..66,769). */
 #define CFGSTORE_ID16_NONE 0xFFFFu
 
 /* ---------------------------------------------------------------- layout --- */
@@ -194,7 +196,7 @@ struct CfgStore_DbIndexTuple
     uint8_t pad[3];
     uint32_t entry_count;
     /* uint32_t keys[entry_count] ascending: int, or string ref sorted by bytes;
-     * uint32_t row_start[entry_count + 1]: into this tuple's uint16_t rows[] */
+     * uint32_t row_start[entry_count + 1]: into this tuple's uint32_t rows[] */
 };
 
 struct CfgStore
@@ -1027,7 +1029,7 @@ CfgStore_DbColumnTypes(
 /* DB_FIND 7500 / DB_FIND_REFINE 7507 / DB_LISTALL 7504: the rows whose
  * column holds `value` (an int, or for a string column a CP-1252 string
  * through ..._DbFindString). Returns the count and points *out_rows at the
- * row ids (uint16, ascending as the cache lists them); 0 when absent. The
+ * row ids (uint32, ascending as the cache lists them); 0 when absent. The
  * ref's low nibble names the tuple field searched, field (nibble - 1); a
  * whole-tuple ref (nibble 0) searches field 0 and no other, as the reference
  * does (class692.java 96-102), so the op hands it the ref as it is. */
@@ -1036,21 +1038,21 @@ CfgStore_DbFindInt(
     const struct CfgStore* s,
     int32_t column_ref,
     int32_t value,
-    const uint16_t** out_rows);
+    const uint32_t** out_rows);
 
 int32_t
 CfgStore_DbFindString(
     const struct CfgStore* s,
     int32_t column_ref,
     const char* value,
-    const uint16_t** out_rows);
+    const uint32_t** out_rows);
 
 /* DB_LISTALL 7504: every row of a table. */
 int32_t
 CfgStore_DbListAll(
     const struct CfgStore* s,
     int32_t table_id,
-    const uint16_t** out_rows);
+    const uint32_t** out_rows);
 
 /* ------------------------------------------------------------ lifetime --- */
 

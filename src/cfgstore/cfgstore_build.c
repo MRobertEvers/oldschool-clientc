@@ -1609,11 +1609,11 @@ dbindex_file(
             const struct RSCache_DbIndexEntry* en = &tu->entries[order[e].index];
             for( int r = 0; r < en->row_count; r++ )
             {
-                uint16_t row;
-                assert(en->row_ids[r] >= 0 && en->row_ids[r] < (int)CFGSTORE_ID16_NONE &&
-                       "cfgstore: a db row id past the 16-bit layout");
-                row = (uint16_t)en->row_ids[r];
-                vec_put(&b->db, &row, 2);
+                /* Four bytes: a world's own rows take ids past the cache's
+                 * (torirs_extras pins its skill-guide rows at 66,557..), and
+                 * a release build cut them to 16 bits without a word. */
+                assert(en->row_ids[r] >= 0);
+                vec_put_u32(&b->db, (uint32_t)en->row_ids[r]);
             }
         }
         (void)rows;

@@ -490,7 +490,7 @@ time_lookups(void)
             break;
         case LT_DB_FIND:
             TIME_LOOP(ns_store, st, {
-                const uint16_t* rows;
+                const uint32_t* rows;
                 acc += (uint32_t)CfgStore_DbFindInt(S, x, y, &rows);
             });
             TIME_LOOP(ns_today, st, acc += (uint32_t)today_db_find(x, y));
