@@ -20,6 +20,10 @@ INTERFACES = world.assets(CONTENT, "interfaces")
 # The Obelisk's id is the world's pin (configs/torirs_extras/loc.names).
 OBELISK = world.pinned(CONTENT, "loc")["summoning_obelisk"]
 SUMMONING_SCRIPTS = CONTENT / "server/scripts/torirs_extras/summoning"
+# Where the Obelisk (0_50_50_24_20) draws, standing on world.HOME in the
+# manifest's 807-wide frame, and the infuse panel's Spirit wolf pouch row.
+OBELISK_XY = (505, 195)
+POUCH_ROW_XY = (299, 170)
 
 
 def main() -> int:
@@ -189,7 +193,7 @@ def main() -> int:
     expect(f"emit_loc {OBELISK}" in render_log, "render: runtime Obelisk never reached the scene draw list")
     expect(f"loc={OBELISK} size=2x2" in render_log, "render: ordinary mouse pick did not hit the Obelisk")
     expect(
-        "sim_click_at: frame=240 move 465,205 right=0" in render_log,
+        f"sim_click_at: frame=240 move {OBELISK_XY[0]},{OBELISK_XY[1]} right=0" in render_log,
         "render: ordinary Obelisk op1 click was not injected",
     )
     expect(
@@ -204,12 +208,15 @@ def main() -> int:
         "BOUNDS com=0x2ee10000 (12001|0)" in render_log,
         "render: authored panel has no final layout bounds",
     )
+    # kind=6 is UITREE_EMIT_MODEL (ui/uitree_emit.h).
+    pouch_emit = next(
+        (line for line in render_log.splitlines()
+         if line.startswith("EMIT_EXIT") and "(12001|9)" in line),
+        "",
+    )
     expect(
-        "EMIT_EXIT" in render_log
-        and "(12001|9)" in render_log
-        and "kind=5" in render_log
-        and "model=100002" in render_log,
-        "render: pouch model did not reach the final draw list",
+        " kind=6 " in pouch_emit and " model=100002 " in pouch_emit,
+        f"render: pouch model did not reach the final draw list (got {pouch_emit or 'nothing'})",
     )
     expect(
         render_bmp.is_file() and render_bmp.stat().st_size > 54,
@@ -226,15 +233,15 @@ def main() -> int:
         "make: button action lost its interacted Obelisk",
     )
     expect(
-        "sim_click_at: frame=240 move 465,205 right=0" in craft_log,
+        f"sim_click_at: frame=240 move {OBELISK_XY[0]},{OBELISK_XY[1]} right=0" in craft_log,
         "make: ordinary Obelisk click was not injected",
     )
     expect(
-        "sim_click_at: frame=340 move 257,170 right=0" in craft_log,
+        f"sim_click_at: frame=340 move {POUCH_ROW_XY[0]},{POUCH_ROW_XY[1]} right=0" in craft_log,
         "make: ordinary pouch-row click was not injected",
     )
     expect(
-        "clickdbg: send op1 target=0x3ca0007 sub=-1 state=2" in craft_log,
+        "clickdbg: send op1 target=0x2ee10007 sub=-1 state=2" in craft_log,
         "make: pouch row did not send the real IF_BUTTON1 packet",
     )
     expect(
@@ -259,8 +266,12 @@ def main() -> int:
         f"loopback: seq={infuse_seq_id} " not in craft_log,
         "make: the infusion animation replayed its frame-step loop instead of ending",
     )
-    charge_marker = f"seq_bind: element=19381 seq={charge_seq_id}"
-    idle_marker = f"seq_bind: element=19381 seq={idle_seq_id}"
+    # The Obelisk's scene element, as the client numbered it this run.
+    element = re.search(rf"emit_loc {OBELISK} el=(\d+)", craft_log)
+    expect(element is not None, "make: runtime Obelisk never reached the scene draw list")
+    obelisk_el = element.group(1) if element else "none"
+    charge_marker = f"seq_bind: element={obelisk_el} seq={charge_seq_id} "
+    idle_marker = f"seq_bind: element={obelisk_el} seq={idle_seq_id} "
     charge_at = craft_log.find(charge_marker)
     idle_at = craft_log.find(idle_marker, charge_at + len(charge_marker)) if charge_at >= 0 else -1
     expect(charge_at >= 0, "make: active obelisk charge animation did not reach the client")
@@ -274,7 +285,16 @@ def main() -> int:
         "make: production framebuffer is absent",
     )
 
-    stats, inventory = parse_save(save_text)
+    # The save names its objs; read them back as the ids pinned above.
+    obj_ids = {
+        "summoning_spirit_wolf_pouch": pouch_id,
+        "summoning_shard": shard_id,
+        "summoning_charm_gold": charm_id,
+        "summoning_blank_pouch": blank_pouch_id,
+        "wolf_bones": wolf_bones_id,
+    }
+    stats, inventory, unknown = parse_save(save_text, obj_ids)
+    expect(not unknown, f"save: inventory holds objs this test does not know: {unknown}")
     expect(
         inventory.get(pouch_id, 0) == 1,
         f"save: expected one Spirit wolf pouch {pouch_id}, got {inventory.get(pouch_id, 0)}",
@@ -306,7 +326,7 @@ def render_panel(args: argparse.Namespace) -> tuple[int, str, Path]:
             {
                 "TORIRS_MAX_FRAMES": "340",
                 "TORIRS_NET_CHEAT": "summoning_unlock;summoning_infuse_supplies",
-                "TORIRS_SIM_CLICK_AT": "240,465,205",
+                "TORIRS_SIM_CLICK_AT": f"240,{OBELISK_XY[0]},{OBELISK_XY[1]}",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_NET_DEBUG": "1",
                 "TORIRS_ANIM_DEBUG": "1",
@@ -325,7 +345,7 @@ def render_panel(args: argparse.Namespace) -> tuple[int, str, Path]:
 def make_pouch(args: argparse.Namespace) -> tuple[int, str, str, Path]:
     bmp = (args.out / "make.bmp").resolve()
     with tempfile.TemporaryDirectory(prefix="summoning_phase4f_make_saves_") as saves:
-        save_path = Path(saves) / "guest.ini"
+        save_path = world.save_path(saves, args.manifest)
         result = run_client(
             args,
             saves,
@@ -334,7 +354,7 @@ def make_pouch(args: argparse.Namespace) -> tuple[int, str, str, Path]:
                 "TORIRS_NET_CHEAT": "summoning_unlock;summoning_infuse_supplies",
                 # The first click is the actual runtime loc. The second is the
                 # mounted row's center, after IF_OPENSUB has completed.
-                "TORIRS_SIM_CLICK_AT": "240,465,205;340,257,170",
+                "TORIRS_SIM_CLICK_AT": f"240,{OBELISK_XY[0]},{OBELISK_XY[1]};340,{POUCH_ROW_XY[0]},{POUCH_ROW_XY[1]}",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_NET_DEBUG": "1",
                 "TORIRS_ANIM_DEBUG": "1",
@@ -352,6 +372,7 @@ def make_pouch(args: argparse.Namespace) -> tuple[int, str, str, Path]:
 def run_client(
     args: argparse.Namespace, saves: str, extra: dict[str, str]
 ) -> subprocess.CompletedProcess[str]:
+    world.seed_save(saves, args.manifest, at=world.HOME)
     env = world.client_env(args.pair, world.content())
     env.update(
         {
@@ -399,10 +420,16 @@ def named_config_id(config_path: Path, name: str) -> int | None:
     return None
 
 
-def parse_save(text: str) -> tuple[dict[int, tuple[int, int]], dict[int, int]]:
+def parse_save(
+    text: str, obj_ids: dict[str, int]
+) -> tuple[dict[int, tuple[int, int]], dict[int, int], list[str]]:
+    """Stats and the inventory by obj id. An [inv] line names its obj (or, in
+    an older save, gives its id); a name not in `obj_ids` is returned in the
+    third value rather than dropped."""
     section = ""
     stats: dict[int, tuple[int, int]] = {}
     inventory: dict[int, int] = {}
+    unknown: list[str] = []
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line or line.startswith(";"):
@@ -410,15 +437,22 @@ def parse_save(text: str) -> tuple[dict[int, tuple[int, int]], dict[int, int]]:
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1]
             continue
-        match = re.fullmatch(r"(\d+)\s*=\s*(\d+)\s+(\d+)", line)
+        match = re.fullmatch(r"(\d+)\s*=\s*(\S+)\s+(\d+)", line)
         if not match:
             continue
-        left, first, second = map(int, match.groups())
-        if section == "stats":
-            stats[left] = (first, second)
+        left, token, second = int(match.group(1)), match.group(2), int(match.group(3))
+        if section == "stats" and token.isdigit():
+            stats[left] = (int(token), second)
         elif section == "inv":
-            inventory[first] = inventory.get(first, 0) + second
-    return stats, inventory
+            if token.isdigit():
+                obj = int(token)
+            elif token in obj_ids:
+                obj = obj_ids[token]
+            else:
+                unknown.append(token)
+                continue
+            inventory[obj] = inventory.get(obj, 0) + second
+    return stats, inventory, unknown
 
 
 def read(file_path: Path) -> str:

@@ -52,6 +52,7 @@ def main() -> int:
     bmp = args.out / "skill_guide.bmp"
     log_path = args.out / "skill_guide.log"
     with tempfile.TemporaryDirectory(prefix="summoning_phase4_saves_") as saves:
+        world.seed_save(saves, args.manifest)
         env = world.client_env(args.pair, world.content())
         env.update(
             {
@@ -66,7 +67,7 @@ def main() -> int:
                 # Finish by selecting the Summoning Scrolls subsection. This
                 # makes the final tree and object-icon trace prove the packed
                 # scroll records, rather than only the Overview fallback icon.
-                "TORIRS_SIM_CLICK_AT": "150,536,186;230,525,460,1;260,525,475;360,80,92",
+                "TORIRS_SIM_CLICK_AT": "150,576,186;230,566,460,1;260,566,475;360,80,92",
                 "TORIRS_OBJICON_DEBUG": "1",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_MINIMENU_DEBUG": "1",
@@ -100,12 +101,14 @@ def main() -> int:
         "this build has no embedded server" not in result.stdout,
         "client was built without the embedded mock server",
     )
-    expect("released 536,186" in result.stdout, "Stats tab click did not execute")
-    expect("move 525,460 right=1" in result.stdout, "Summoning menu did not open")
-    expect("released 525,475" in result.stdout, "Summoning guide menu row was not selected")
+    expect("released 576,186" in result.stdout, "Stats tab click did not execute")
+    expect("move 566,460 right=1" in result.stdout, "Summoning menu did not open")
+    expect("released 566,475" in result.stdout, "Summoning guide menu row was not selected")
+    # 243's stats cells name "View <skill> guide" as op1 (the 239 port's
+    # interface had it at op2).
     expect(
-        "clickdbg: send op2 target=0x1400022 sub=-1 state=2" in result.stdout,
-        "Summoning cell did not send IF_BUTTON2",
+        "clickdbg: send op1 target=0x1400022 sub=-1 state=2" in result.stdout,
+        "Summoning cell did not send IF_BUTTON1",
     )
     expect("860<<16|0" in result.stdout, "server did not mount the guide")
     # The final tree is dumped after the Summoning Scrolls subsection click.

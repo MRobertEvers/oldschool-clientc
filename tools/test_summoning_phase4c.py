@@ -61,12 +61,14 @@ def main() -> int:
     # transform of an osrs239 orb sprite, written by
     # tools/make_summoning_orb_sprites.py, which is what makes this orb a member
     # of interface 160's set rather than a rev-530 orb parked beside it. Rerun
-    # that tool if these move; do not repin them by hand.
+    # that tool if these move; do not repin them by hand. (The gauge and the
+    # unlit disc moved with 243's orb art, content b80d72d8b1: the tool
+    # rewrites the tree's files byte for byte, and these are its output.)
     derived_sprites = {
         "summoning_orb_backing": "2327eeacb04b26097442635940785cfa4451d910d97a6be5ff54bb5cb7ff420e",
         "summoning_orb_backing_hover": "fab7b74c936bbbecd552484ea74861f80c7f3dd28d63ac108fa5e95e2680c6c4",
-        "summoning_orb_indicator": "0fc38d6249383bbb6be6808a3a555bf42e5fad3701dda7dfa1be24f7aafec328",
-        "summoning_orb_empty": "7477bdeb15aa6486e09565c147e139d958924cdb42c5a3fd33e7ac42470f931d",
+        "summoning_orb_indicator": "c3942911457f81f163f49dc85e22918a946b50dae48a0f4aa70847dc0dce6d60",
+        "summoning_orb_empty": "6c8288bb9b7a86abf52e8f690740e39bbcbc8761bde44b65b35c98a1ba5ef7d7",
     }
     for name, expected in derived_sprites.items():
         path = sprite_root / name / "0.bmp"
@@ -86,6 +88,7 @@ def main() -> int:
     bmp = args.out / "summoning_orb.bmp"
     log_path = args.out / "summoning_orb.log"
     with tempfile.TemporaryDirectory(prefix="summoning_phase4c_saves_") as saves:
+        world.seed_save(saves, args.manifest)
         env = world.client_env(args.pair, world.content())
         env.update(
             {
@@ -95,7 +98,11 @@ def main() -> int:
                 "TORIRS_MAX_FRAMES": "380",
                 "TORIRS_EXIT_BMP": str(bmp.resolve()),
                 "TORIRS_DUMP_TREE_EXIT": "1",
-                "TORIRS_SIM_CLICK_AT": "210,617,154",
+                # Howl is a targeted special, so the orb's left-click arms the
+                # target cursor; Call familiar is op2, the menu's second row.
+                # Then back onto the plate, whose hovered frame is checked.
+                "TORIRS_SIM_CLICK_AT": "210,659,154,1;240,659,184",
+                "TORIRS_SIM_MOVE_AT": "300,659,154",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_MINIMENU_DEBUG": "1",
                 "TORIRS_SOUND_DEBUG": "1",
@@ -131,13 +138,13 @@ def main() -> int:
     )
     # 20027, not 1072: the hovered plate is this lane's own mirrored copy now.
     expect(
-        "static graphic=20027 abs=601,138 57x34 hidden=0" in result.stdout,
+        "static graphic=20027 abs=643,138 57x34 hidden=0" in result.stdout,
         "modern hovered orb backing did not render in the visible minimap arc",
     )
     # The icon shares the gauge's box at the plate's 4,4 — the mirror of the
     # native orbs' 27,4 — and is 26x26 like every other orb icon in the cache.
     expect(
-        "static graphic=20000 abs=605,142 26x26 hidden=0" in result.stdout,
+        "static graphic=20000 abs=647,142 26x26 hidden=0" in result.stdout,
         "source-authentic wolf orb icon did not render",
     )
     expect(
@@ -150,8 +157,8 @@ def main() -> int:
         "Spirit wolf summon/call did not render the large familiar-arrival graphic",
     )
     expect(
-        "clickdbg: send op1 target=0xa00040 sub=-1 state=2" in result.stdout,
-        "orb did not send its real IF_BUTTON1 packet",
+        "clickdbg: send op2 target=0xa00040 sub=-1 state=2" in result.stdout,
+        "orb's Call familiar row did not send its real IF_BUTTON2 packet",
     )
     expect("message_game: You call your familiar." in result.stdout, "orb click did not call")
     expect(
