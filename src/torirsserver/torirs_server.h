@@ -5661,6 +5661,29 @@ ToriRSServer_VarpSlot(int varp)
     return ToriRSServer_IdSlot(ToriRSServer_VarpSlots(), varp);
 }
 
+/** Report `varp` as undeclared and abort: what ToriRSServer_VarpSlotChecked
+ *  does in every build. */
+_Noreturn void
+ToriRSServer_VarpUndeclared(int varp);
+
+/**
+ * The slot of a varp the caller is about to INDEX a table with. A varp the
+ * server pack does not declare has no slot (-1); indexing with it would read
+ * before the table, so this aborts, naming the varp, in every build --
+ * release included, where an assert would be compiled out. ToriRSServer_Varp
+ * itself needs no such check: it reads the per-player hash by id and never
+ * indexes by slot.
+ */
+static inline int
+ToriRSServer_VarpSlotChecked(int varp)
+{
+    int slot = ToriRSServer_VarpSlot(varp);
+
+    if( slot < 0 )
+        ToriRSServer_VarpUndeclared(varp);
+    return slot;
+}
+
 /** The varp id at `slot` (0 .. TORIRSSERVER_VARP_SLOTS - 1), or -1 when the
  *  slot holds none: a loop over every varp walks slots and asks this. */
 static inline int

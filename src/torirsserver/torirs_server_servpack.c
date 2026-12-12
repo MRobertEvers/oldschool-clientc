@@ -502,6 +502,57 @@ ToriRSServer_ServPackKindFree(struct ToriRSServerKindRecords* records)
 }
 
 int
+ToriRSServer_ServPackClientIds(
+    struct RSCache_ServerPack* pack,
+    int config_kind,
+    int32_t** out_ids,
+    int* out_count)
+{
+    void* owned = NULL;
+    const uint8_t* payload = NULL;
+    uint32_t size = 0;
+    int read;
+    int count;
+
+    assert(pack);
+    assert(out_ids);
+    assert(out_count);
+    if( ToriRSServer_ServPackCache(pack) )
+        return ToriRSServer_ServCacheClientIds(ToriRSServer_ServPackCache(pack), config_kind,
+                                               out_ids, out_count);
+    *out_ids = NULL;
+    *out_count = 0;
+    read = RSCache_ServerPackRead(pack, RSCACHE_SERVERPACK_CLIENT_IDS_GROUP, config_kind,
+                                  RSCACHE_SERVERPACK_KIND_IDS, &owned, &payload, &size);
+    if( read != 1 )
+    {
+        report_invalid(pack, RSCACHE_SERVERPACK_CLIENT_IDS_GROUP, config_kind,
+                       read == RSCACHE_SERVERPACK_ABSENT ? "is missing"
+                                                         : "does not validate");
+        return 0;
+    }
+    count = RSCache_ServerPackIdsDecode(payload, size, NULL, 0);
+    if( count < 0 )
+    {
+        RSCACHE_FREE(owned);
+        report_invalid(pack, RSCACHE_SERVERPACK_CLIENT_IDS_GROUP, config_kind,
+                       "holds a malformed id list");
+        return 0;
+    }
+    if( count > 0 )
+    {
+        int* ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)count * sizeof(int));
+
+        assert(ids);
+        RSCache_ServerPackIdsDecode(payload, size, ids, count);
+        *out_ids = (int32_t*)ids;
+        *out_count = count;
+    }
+    RSCACHE_FREE(owned);
+    return 1;
+}
+
+int
 ToriRSServer_ServPackClientIdBound(
     struct RSCache_ServerPack* pack,
     int config_kind)

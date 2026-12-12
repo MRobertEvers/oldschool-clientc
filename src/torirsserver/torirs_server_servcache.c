@@ -329,6 +329,46 @@ ToriRSServer_ServCacheFields(
 }
 
 int
+ToriRSServer_ServCacheClientIds(
+    const struct ToriRSServerCache* cache,
+    int kind,
+    int32_t** out_ids,
+    int* out_count)
+{
+    int at;
+    int count;
+
+    assert(cache);
+    assert(out_ids);
+    assert(out_count);
+    *out_ids = NULL;
+    *out_count = 0;
+    at = TorirsPack_GroupFilesFind(&cache->client_ids, (uint32_t)kind);
+    if( at < 0 )
+    {
+        fprintf(stderr, "torirsserver: server cache %s: `%s` has no set for config %d\n",
+                cache->dir, TORIRSPACK_GROUP_CLIENT_IDS, kind);
+        return 0;
+    }
+    count = TorirsPack_IdsDecode(cache->client_ids.data[at], cache->client_ids.sizes[at], NULL,
+                                 0);
+    if( count < 0 )
+    {
+        fprintf(stderr, "torirsserver: server cache %s: `%s` config %d is not an id list\n",
+                cache->dir, TORIRSPACK_GROUP_CLIENT_IDS, kind);
+        return 0;
+    }
+    if( count == 0 )
+        return 1;
+    *out_ids = ToriMem_Alloc(ToriMem_ServerContent(), (size_t)count * sizeof(int32_t));
+    assert(*out_ids);
+    for( int i = 0; i < count; i++ )
+        (*out_ids)[i] = (int32_t)get32(cache->client_ids.data[at] + 4 + 4 * (uint32_t)i);
+    *out_count = count;
+    return 1;
+}
+
+int
 ToriRSServer_ServCacheClientIdBound(
     const struct ToriRSServerCache* cache,
     int kind)
