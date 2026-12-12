@@ -88,9 +88,22 @@ maped-lane-seed:
 	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack (base)"; \
 	seed "$(TORIRSSERVER_PACKS_LANE_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning_curses" "script pack (lanes)"
 
+# The manifest's pack revconfig, regenerated from the lane's tree before
+# anything packs (the owner's ruling of 2026-12-11): a Save that adds a name
+# (New quest) or a world's own record or square leaves pack/<name>/'s
+# generated files stale, and check-pack-revconfigs stays strict. The same
+# generator `make pack-revconfig-<name>` runs; MAPED_PACK_REVCONFIG is the
+# name (torirs, osrs243), empty for a session that named none.
+.PHONY: maped-pack-revconfig
+maped-pack-revconfig:
+	@if [ -n "$(MAPED_PACK_REVCONFIG)" ]; then \
+		$(MAKE) --no-print-directory pack-revconfig-$(MAPED_PACK_REVCONFIG) > /dev/null && \
+		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
+	fi
+
 # BUILD packs on a lane: the seed, then the tree's own packs target.
 .PHONY: maped-lane-packs
-maped-lane-packs: maped-lane-seed
+maped-lane-packs: maped-lane-seed | maped-pack-revconfig
 	@$(MAKE) --no-print-directory torirsserver-packs
 
 .PHONY: maped-run-build maped-run-tools
@@ -112,6 +125,9 @@ torirsserver-packs maped-client-cache: | maped-run-tools
 endif
 
 maped-run-build: torirsserver-packs maped-client-cache
+ifneq ($(filter maped-run-build maped-client-cache,$(MAKECMDGOALS)),)
+torirsserver-packs maped-client-cache: | maped-pack-revconfig
+endif
 
 # ---------------------------------------------------------------------------
 # BUILD, RUN and the live link against a real ToriRSMapEd (no chrome): the

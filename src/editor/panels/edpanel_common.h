@@ -87,6 +87,17 @@ edp_apply(
     int count,
     const char* what);
 
+/** 1 when a dirty document feeds the pack revconfig's generated tables (a
+ *  name table, or on a world a record): asked before a Save all, so
+ *  edp_note_tables_stale can say what the save left stale. */
+int
+edp_tables_dirty(struct EditorUi* ui);
+
+/** The status sentence for a Save that left pack/<name>'s generated tables
+ *  stale until RUN or Publish regenerates them (maped-pack-revconfig). */
+void
+edp_note_tables_stale(struct EditorUi* ui);
+
 /** After a Save all: on a labelled revision (Editor_AllocWorld FROZEN), say
  *  in the Console how many client documents (squares, interfaces, records'
  *  client sections) the server refused, and where such content is made. */

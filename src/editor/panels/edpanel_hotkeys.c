@@ -92,6 +92,7 @@ hk_run_file(
         Editor_Instance_Open(ui);
     else if( action == EDITOR_HK_FILE_SAVE_ALL )
     {
+        int const stale = edp_tables_dirty(ui);
         int const saved = ui->editor ? Editor_SaveAll(ui->editor) : -1;
         if( saved < 0 )
             Editor_UiLog(ui, "editor: read-only session, nothing saved");
@@ -99,6 +100,8 @@ hk_run_file(
         {
             Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
             edp_note_frozen_unsaved(ui);
+            if( stale && saved > 0 )
+                edp_note_tables_stale(ui);
             /* A scratch square is not saved but placed: the Square map asks
              * where (docs/MAPED_STATUS.md "Scratch squares"). */
             if( Editor_NewSquare_UnplacedScratch(ui, key) )
