@@ -485,6 +485,36 @@ static int g_wire_leaks;
  * gives them (rscache_nameids.h: every reader numbers them the same way).
  * A table that does not load is a content error.
  */
+/* The world a server cache was built for, when it has a folder of its own:
+ * its stamp's pack revconfig ("pack_revconfig_torirs", or the stem) names
+ * configs/<world>, a folder a `.revision` marks. "" for the tree itself and
+ * for a labelled revision (pack/osrs243 has no such folder). */
+static char g_boot_world[64];
+
+static void
+content_boot_world(
+    const char* dir,
+    const struct ToriRSServerCache* cache)
+{
+    const char* stem;
+    const char* end;
+    char marker[1200];
+    struct stat st;
+
+    g_boot_world[0] = '\0';
+    /* null-sentinel: a boot from the content tree alone has no world */
+    if( !cache || !cache->stamp.name[0] )
+        return;
+    stem = cache->stamp.name;
+    if( strncmp(stem, "pack_revconfig_", 15) == 0 )
+        stem += 15;
+    end = strstr(stem, ".ini");
+    snprintf(g_boot_world, sizeof(g_boot_world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
+    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, g_boot_world);
+    if( !g_boot_world[0] || stat(marker, &st) != 0 )
+        g_boot_world[0] = '\0';
+}
+
 static int
 pack_load_names(
     struct Pack* pack,
@@ -494,10 +524,29 @@ pack_load_names(
 {
     struct RSCache_NameIds ids;
     char err[1600];
+    char world_table[1400];
     int lane_index = -1;
     int loaded = 0;
+    int world = 0;
+    int ok;
 
-    if( !RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err)) )
+    /* The root's names (`lane` NULL) on a world's server cache are the
+     * world's too: its own table, configs/<world>/<ns>.names, read last by
+     * the one rule (RSCache_NameIdsLoadWorld), so thistle_pelt is a name on
+     * the torirs world as varbit_hw26_main is. Its rows' lane is
+     * RSCACHE_NAMEIDS_WORLD. */
+    if( !lane && g_boot_world[0] )
+    {
+        struct stat st;
+
+        snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", content_root, g_boot_world, name);
+        world = stat(world_table, &st) == 0;
+    }
+    if( world )
+        ok = RSCache_NameIdsLoadWorld(content_root, name, world_table, &ids, err, (int)sizeof(err));
+    else
+        ok = RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err));
+    if( !ok )
     {
         CONTENT_ERROR("%s\n", err);
         return 0;
@@ -513,7 +562,7 @@ pack_load_names(
     }
     for( int r = 0; r < ids.count; r++ )
     {
-        if( ids.rows[r].lane != lane_index )
+        if( ids.rows[r].lane != lane_index && !(world && ids.rows[r].lane == RSCACHE_NAMEIDS_WORLD) )
             continue;
         pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
         loaded++;
@@ -4084,6 +4133,11 @@ content_load_symbols(
      * `configs/all.param.compack`'s 58-line header once.
      */
     ContentRegister_Load(&reg, dir);
+    content_boot_world(dir, cache);
+    if( g_boot_world[0] )
+        fprintf(stderr, "torirsserver: the server cache is world %s's: its own names (configs/%s/*.names) "
+                        "are read with the tree's\n",
+            g_boot_world, g_boot_world);
     g_band_sections = cache != NULL;
     g_names_from_cache = cache != NULL;
     snprintf(g_names_rev, sizeof(g_names_rev), "%s", cache ? cache->lanes.names_rev : "");

@@ -934,9 +934,51 @@ main(
         }
         if( check_world )
         {
-            fprintf(stderr, "torirsserver: --check-world: %d content error(s)\n", loaded);
+            /* `--name <kind>:<name>` (repeatable): the booted world names that
+             * record, both ways -- the name gives an id, and the id gives the
+             * name back. A real branch: the package is built -DNDEBUG. */
+            int missing = 0;
+
+            for( int i = 2; i + 1 < argc; i++ )
+            {
+                char const* spec;
+                char const* colon;
+                int found_kind = -1;
+
+                if( strcmp(argv[i], "--name") != 0 )
+                    continue;
+                spec = argv[++i];
+                colon = strchr(spec, ':');
+                for( int kind = 0; colon && kind < TORIRSSERVER_PACK_COUNT; kind++ )
+                {
+                    char const* kind_name = ToriRSServer_ContentPackName((enum ToriRSServerPackKind)kind);
+
+                    if( kind_name && strlen(kind_name) == (size_t)(colon - spec)
+                        && strncmp(kind_name, spec, (size_t)(colon - spec)) == 0 )
+                        found_kind = kind;
+                }
+                if( found_kind < 0 )
+                {
+                    fprintf(stderr, "torirsserver: --check-world --name %s: not <kind>:<name>\n", spec);
+                    missing++;
+                    continue;
+                }
+                {
+                    enum ToriRSServerPackKind const kind = (enum ToriRSServerPackKind)found_kind;
+                    int const id = ToriRSServer_ContentSymbol(kind, colon + 1);
+                    char const* back = id >= 0 ? ToriRSServer_ContentSymbolName(kind, id) : NULL;
+                    int const ok = id >= 0 && back && strcmp(back, colon + 1) == 0;
+
+                    fprintf(stderr, "torirsserver: --check-world: %s %s -> %d -> %s%s\n",
+                        ToriRSServer_ContentPackName(kind), colon + 1, id, back ? back : "(none)",
+                        ok ? "" : "  MISSING");
+                    missing += !ok;
+                }
+            }
+            fprintf(stderr, "torirsserver: --check-world: %d content error(s), %d name(s) missing\n", loaded,
+                missing);
             ToriRSServer_BootFree();
-            return loaded ? 1 : 0;
+            return loaded || missing ? 1 : 0;
         }
     }
 
