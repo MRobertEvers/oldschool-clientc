@@ -43,8 +43,11 @@ def main() -> int:
     lane = TREE / LANE
     interface_pack = parse_pack(lane / "pack/3_interfaces.pack")
     sprite_pack = parse_pack(lane / "pack/8_sprites.pack")
-    base_interfaces = parse_pack(TREE / "pack/3_interfaces.pack")
-    base_sprites = parse_pack(TREE / "pack/8_sprites.pack")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    tree_pack = Path(name_ids.tree_pack(str(TREE)))
+    base_interfaces = parse_pack(tree_pack / "3_interfaces.pack")
+    base_sprites = parse_pack(tree_pack / "8_sprites.pack")
     ledger = parse_ledger(TREE / "port/rs2012_qbd_td.map")
     clientscript_pack = parse_pack(lane / "pack/12_clientscripts.pack")
     require(

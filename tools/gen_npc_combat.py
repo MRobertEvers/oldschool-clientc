@@ -84,7 +84,7 @@ Sound:
       client already plays these — `app_play_frame_sounds` — so there is nothing
       to write and nothing to get wrong.
   s1  LostCity's `param=attack_sound,<name>` / rsmod's ids, resolved through
-      `pack/4_soundeffects.pack`.
+      `pack/<rev>/4_soundeffects.pack`.
   s2  Reserved. See `--validate`: the seq-name/sound-name join is measured there
       and is not enabled, because it does not clear the bar.
   s3  Silence, which the -1 sentinel already supports.
@@ -98,6 +98,7 @@ import sys
 from collections import defaultdict, Counter
 
 import config_text
+import name_ids
 
 # ---------------------------------------------------------------------------
 # Constants that encode a measurement rather than a preference
@@ -313,9 +314,9 @@ def seq_features(all_seq):
 
 
 def load_sound_pack(content_dir):
-    """`pack/4_soundeffects.pack` both ways: name -> id and id -> name."""
+    """`pack/<rev>/4_soundeffects.pack` both ways: name -> id and id -> name."""
     by_name, by_id = {}, {}
-    path = os.path.join(content_dir, "pack", "4_soundeffects.pack")
+    path = os.path.join(name_ids.tree_pack(content_dir), "4_soundeffects.pack")
     with open(path, encoding="latin-1") as f:
         for line in f:
             line = line.strip()
@@ -490,7 +491,7 @@ def name_npcs(content_dir, names):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
     npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
-    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1345,7 +1346,7 @@ def fix_authored(content_dir, out_path, seq_framemaps, npc_rigs, gameval_to_id,
         print("      ... and %d more sounds" % (len(filled_sounds) - 6))
     if write and touched:
         added = name_npcs(content_dir, touched)
-        print("   pack/npc.names: %d name(s) added for edited authored npcs" % added)
+        print("   pack/<rev>/npc.names: %d name(s) added for edited authored npcs" % added)
     if not write:
         print("   (dry run — pass --write to apply)")
     return len(fixed) + len(filled) + len(filled_sounds)
@@ -1636,7 +1637,7 @@ def main():
           % (out_path, emitted, kept_rates, shadowed))
 
     added = name_npcs(args.content, emitted_names)
-    print("pack/npc.names: %d name(s) added" % added)
+    print("pack/<rev>/npc.names: %d name(s) added" % added)
     return 0
 
 

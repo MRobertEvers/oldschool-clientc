@@ -29,6 +29,7 @@
 #include "datatypes/model.h"
 #include "dat2disk.h"
 #include "reference_table.h"
+#include "rscache_nameids.h"
 #include "revisions/revisions.h"
 #include "rscache_profile.h"
 
@@ -2688,7 +2689,10 @@ static int
 validate_destination_sprite_ids(const char* to_tree)
 {
     char path[2048];
-    snprintf(path, sizeof(path), "%s/pack/8_sprites.pack", to_tree);
+    char tree_pack[1800];
+    /* The tree's sprite table is in its revision's folder, pack/<rev>/. */
+    if( !RSCache_TreePackDir(to_tree, tree_pack, sizeof(tree_pack)) ) return 0;
+    snprintf(path, sizeof(path), "%s/8_sprites.pack", tree_pack);
     FILE* file = fopen(path, "rb");
     if( !file ) return 0;
     char line[4096];

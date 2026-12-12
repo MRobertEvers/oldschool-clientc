@@ -211,7 +211,7 @@ def name_npcs(content_dir, names):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
     npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
-    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -401,7 +401,7 @@ def main():
         return 0
 
     added = name_npcs(args.content, [gv for gv, _ in picked.values()])
-    print(f"  pack/npc.names: {added} name(s) added")
+    print(f"  pack/<rev>/npc.names: {added} name(s) added")
 
     lines = [
         "// Per-npc attack / defend / death animations, generated.",

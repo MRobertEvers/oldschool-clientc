@@ -14,7 +14,7 @@ statements that send the same packets on the same ticks, in the order the record
 
 Tiles are printed as `~<name>_at(dx, dz, level)`: offsets from `--origin` (the SW tile of the copied
 template square), so the draft drops into an instance copy unchanged. Every 239 symbol is looked up in
-OSRS-Content/osrs-content (configs/all.*.compack, pack/4_soundeffects.pack, pack/6_musictracks.pack);
+OSRS-Content/osrs-content (configs/all.*.compack, pack/<rev>/4_soundeffects.pack, pack/<rev>/6_musictracks.pack);
 an id the 239 cache names differently is still printed by its 239 name, with the recorded name in a
 comment -- check those (recorded ids are the session's revision).
 
@@ -28,6 +28,8 @@ import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 
 def table(path):
@@ -47,9 +49,9 @@ SEQ = table(os.path.join(ROOT, "configs", "all.seq.compack"))
 SPOT = table(os.path.join(ROOT, "configs", "all.spotanim.compack"))
 LOC = table(os.path.join(ROOT, "configs", "all.loc.compack"))
 OBJ = table(os.path.join(ROOT, "configs", "all.obj.compack"))
-SYNTH = table(os.path.join(ROOT, "pack", "4_soundeffects.pack"))
-MIDI = table(os.path.join(ROOT, "pack", "6_musictracks.pack"))
-JINGLE = table(os.path.join(ROOT, "pack", "11_musicjingles.pack"))
+SYNTH = table(os.path.join(name_ids.tree_pack(ROOT), "4_soundeffects.pack"))
+MIDI = table(os.path.join(name_ids.tree_pack(ROOT), "6_musictracks.pack"))
+JINGLE = table(os.path.join(name_ids.tree_pack(ROOT), "11_musicjingles.pack"))
 SHAPES = {0: "wall_straight", 1: "wall_diagonalcorner", 2: "wall_l", 3: "wall_squarecorner",
           4: "walldecor_straight_nooffset", 9: "wall_diagonal", 10: "centrepiece_straight",
           11: "centrepiece_diagonal", 22: "grounddecor"}

@@ -78,7 +78,7 @@ what a diff of generated output cannot catch.
 
     tools/gen_levelrequire_dbrow.py --tree OSRS-Content/osrs-content [--check]
 
-A new row's name is appended to `pack/dbrow.names` as a bare (server-only)
+A new row's name is appended to `pack/<rev>/dbrow.names` as a bare (server-only)
 line, so the build gives it an id (tools/name_ids.py); `--check` also fails
 when a row is not listed there.
 """
@@ -89,6 +89,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 CONFIG_DIR = 'server/scripts/skill_combat/configs'
 SOURCES = ('equipment.obj', 'equipment_disputed.obj', 'equipment_lostcity.obj')
@@ -124,7 +125,7 @@ def generated_header(sources):
 
 def stat_ids(tree):
     ids = {}
-    with open(os.path.join(tree, 'pack', 'stat.pack'), encoding='utf-8') as handle:
+    with open(os.path.join(name_ids.tree_pack(tree), 'stat.pack'), encoding='utf-8') as handle:
         for line in handle:
             line = re.sub(r'//.*$', '', line).strip()
             if '=' in line:
@@ -196,7 +197,7 @@ def main():
     known = name_ids.cache_names(args.tree, 'dbrow') | set(name_ids.id_map(args.tree, 'dbrow'))
     unnamed = [r for r in rows if r not in known]
     if args.check and unnamed:
-        sys.stderr.write('pack/dbrow.names lacks %d row(s); re-run without --check\n' % len(unnamed))
+        sys.stderr.write('pack/<rev>/dbrow.names lacks %d row(s); re-run without --check\n' % len(unnamed))
         stale = 1
     for path, text in outputs:
         if args.check:
@@ -212,7 +213,7 @@ def main():
         return stale
     added = name_ids.ensure_named(args.tree, 'dbrow', rows)
     if added:
-        sys.stderr.write('pack/dbrow.names: %d name(s) added\n' % len(added))
+        sys.stderr.write('pack/<rev>/dbrow.names: %d name(s) added\n' % len(added))
     return 0
 
 

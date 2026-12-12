@@ -901,7 +901,7 @@ ToriRSMapEdLanes_LinkDirectory(
 static const char* const k_linked[] = { "animayas", "animsets", "binary", "fonts", "framemaps", "jingles",
     "models", "samples", "songs", "sprites", "synth", "textures", "wiki", "npc_combat", NULL };
 /** Copied, not linked. pack/ stays a copy because a lane and its base both
- *  append names to the same tables (pack/<ns>.names), and Follow's
+ *  append names to the same tables (pack/<rev>/<ns>.names), and Follow's
  *  three-way check (follow_copied) needs the lane's own copy and the
  *  ancestor it was taken from (<lane>/ancestor/pack) to tell the lane's
  *  appends from the base's. */

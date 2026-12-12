@@ -920,7 +920,7 @@ def main() -> None:
     print("wrote %s (%d ranged, %d magic bindings)" % (AI_OUT, len(set(ranged_npcs)), len(set(magic_npcs))))
 
     added = name_npcs(CONTENT, emitted_names)
-    print("pack/npc.names: %d name(s) added" % added)
+    print("pack/<rev>/npc.names: %d name(s) added" % added)
 
 
 if __name__ == "__main__":

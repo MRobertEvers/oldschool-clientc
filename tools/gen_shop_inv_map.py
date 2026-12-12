@@ -159,7 +159,7 @@ MODE_VARIANT_RE = re.compile(r"(_(gim|uim|im|leagues|deadman)$)|^deadman_|^april
 
 def load_invs() -> dict[str, str]:
     """gameval name -> id, for every inv the cache or the tree names (ours:
-    pack/inv.names and each lane's, with the build's ids: tools/name_ids.py)."""
+    pack/<rev>/inv.names and each lane's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out: dict[str, str] = {}

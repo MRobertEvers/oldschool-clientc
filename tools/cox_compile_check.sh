@@ -18,7 +18,7 @@
 #
 # What it does NOT do
 # -------------------
-# It does not revert `pack/*.names`. Those are shared name tables: reverting them
+# It does not revert `pack/<rev>/*.names`. Those are shared name tables: reverting them
 # to HEAD drops names that scripts already committed against them use, which
 # breaks unrelated content (agilityarena, tbwt). The copy keeps the
 # working-tree tables, so a residual error in someone else's *committed*
@@ -38,6 +38,10 @@ set -e
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CONTENT="$ROOT/OSRS-Content/osrs-content"
+# The tree's own pack folder is its revision's, pack/<rev>/ (meta.ini
+# [cache] rev_name); there is no pack/ root.
+REV=$(sed -n 's/^rev_name *= *//p' "$CONTENT/meta.ini")
+[ -n "$REV" ] || { echo "$CONTENT/meta.ini names no [cache] rev_name" >&2; exit 2; }
 WORK="${TMPDIR:-/tmp}/cox-compile-check"
 ISO="$WORK/isotree"
 OUT="$WORK/out"
@@ -90,12 +94,12 @@ echo "reverted $reverted in-flight script(s), removed $removed untracked"
 
 # --content-root is the isolated tree, which reaches every lane through the
 # `ported` symlink staged above; --pack is stated because this tree borrows the
-# shared `configs/` while keeping its own `pack/`, which is not the default
+# shared `configs/` while keeping its own `pack/<rev>/`, which is not the default
 # pair. Nothing here names a lane: `ported/<lane>/lane.ini` does.
 compile() {
     "$SSC" --src "$ISO/server/scripts" --out "$OUT" \
         --content-root "$ISO" \
-        --pack "$ISO/pack" \
+        --pack "$ISO/pack/$REV" \
         --pack "$CONTENT/configs" 2>&1 | sed "s|$ISO/server/scripts/||"
 }
 

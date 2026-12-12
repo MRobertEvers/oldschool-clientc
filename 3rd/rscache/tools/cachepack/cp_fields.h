@@ -151,7 +151,7 @@ cp_server_archive_open(
 /*
  * `stat` and `category` are not records the client ignores. They are types the
  * client has no concept of: no config kind, no gameval archive, nothing in the
- * cache to overlay. Today they exist only as `pack/<ns>.pack` text re-read at
+ * cache to overlay. Today they exist only as `pack/<rev>/<ns>.pack` text re-read at
  * every boot, which is the same "re-parsed out of text" problem the server band
  * removed for npc.
  *
@@ -185,7 +185,7 @@ cp_server_archive_open(
 
 struct CP_ServerGroup
 {
-    /** Namespace as `pack/<name>.pack` spells it. */
+    /** Namespace as `pack/<rev>/<name>.pack` spells it. */
     const char* name;
     /** idx number inside `server/pack`, 128..255. */
     int group;

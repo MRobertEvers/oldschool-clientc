@@ -19,13 +19,14 @@ Two passes:
               target where NO member declares opN, so the trigger can never
               fire.  Ranked, because most are benign (see OUTAGE vs resume).
 
-The category authority is pack/category.pack.  port/categories_loc.map is
+The category authority is pack/<rev>/category.pack.  port/categories_loc.map is
 porting triage and disagrees with it; resolving against the triage map reports
 every category-bound feature as unbound.
 """
 import argparse, collections, json, os, re, sys
 
 import config_text
+import name_ids
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get(
@@ -83,7 +84,7 @@ def load_cache():
 def load_categories():
     """Name -> id, from the COMPILE-TIME authority."""
     out = {}
-    with open(os.path.join(ROOT, "pack", "category.pack"),
+    with open(os.path.join(name_ids.tree_pack(ROOT), "category.pack"),
               encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()

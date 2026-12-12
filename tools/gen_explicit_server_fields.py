@@ -58,6 +58,7 @@ OUT_DIR = os.path.join(CONTENT, "server", "scripts", "_explicit", "configs")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_droptable as wd  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 csv.field_size_limit(1 << 20)
 
@@ -118,7 +119,7 @@ def load_names(ns: str) -> dict[int, str]:
 
 def load_categories() -> dict[str, int]:
     out: dict[str, int] = {}
-    with open(os.path.join(CONTENT, "pack", "category.pack"), encoding="utf-8") as f:
+    with open(os.path.join(name_ids.tree_pack(CONTENT), "category.pack"), encoding="utf-8") as f:
         for line in f:
             m = re.match(r"^(\d+)=(\S+)", line)
             if m:
@@ -128,7 +129,7 @@ def load_categories() -> dict[str, int]:
 
 def load_stat_names() -> dict[int, str]:
     out: dict[int, str] = {}
-    with open(os.path.join(CONTENT, "pack", "stat.pack"), encoding="utf-8") as f:
+    with open(os.path.join(name_ids.tree_pack(CONTENT), "stat.pack"), encoding="utf-8") as f:
         for line in f:
             m = re.match(r"^(\d+)=(\S+)", line)
             if m:
@@ -648,13 +649,13 @@ def add_members(ns: str, added: list[str]) -> None:
 
     There are no membership lists (docs/PACK_REVCONFIG.md, phase 6): a record
     that states a server field gets its server half by that alone. A cache
-    record's name is the member index's; one of ours that no `pack/<ns>.names`
-    lists yet is appended to the root's as a bare (server-only) line
+    record's name is the member index's; one of ours that no `pack/<rev>/<ns>.names`
+    lists yet is appended to the tree's as a bare (server-only) line
     (tools/name_ids.py, ensure_named)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     new = name_ids.ensure_named(CONTENT, ns, sorted(set(added)))
-    print("pack/%s.names: %d name(s) added" % (ns, len(new)))
+    print("pack/<rev>/%s.names: %d name(s) added" % (ns, len(new)))
 
 
 if __name__ == "__main__":

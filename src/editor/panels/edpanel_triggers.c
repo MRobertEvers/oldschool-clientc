@@ -66,6 +66,7 @@
 #include "editor/editor_spawn.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
+#include "rscache_nameids.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -1741,7 +1742,7 @@ static const enum Editor_SnippetFile k_quest_files[] = {
 /**
  * A new quest's variable listed now (editor_alloc.h): `<name>_quest` coined
  * varp_torirs_<name>_quest against the tree's name tables, and its line in
- * pack/varp.names -- a bare name: a server-only var, numbered by the build,
+ * pack/<rev>/varp.names -- a bare name: a server-only var, numbered by the build,
  * no id written -- as commands for the caller's stroke. So the quest's
  * script names a variable the server lists: Check passes before the first
  * RUN.
@@ -1781,6 +1782,7 @@ triggers_alloc_quest_var(
     struct Editor_AllocText table;
     char base_name[EDITOR_QUEST_NAME_MAX + 8];
     char path[TRIGGERS_PATH_MAX + 128];
+    char tree_pack[TRIGGERS_PATH_MAX + 64];
     char* disk = NULL;
     size_t disk_length = 0;
     char* root_disk = NULL;
@@ -1799,8 +1801,14 @@ triggers_alloc_quest_var(
         snprintf(why, why_size, "this window has no content folder to read the varp names from");
         return 0;
     }
+    if( !RSCache_TreePackDir(self->content_root, tree_pack, sizeof(tree_pack)) )
+    {
+        snprintf(why, why_size, "%s/meta.ini names no [cache] rev_name, so its varp.names is not known",
+                 self->content_root);
+        return 0;
+    }
     /* The table the line goes to: the active world's own
-     * (configs/<world>/varp.names), else the tree's (pack/varp.names). */
+     * (configs/<world>/varp.names), else the tree's (pack/<rev>/varp.names). */
     if( world )
     {
         int const written = snprintf(out_key, key_size, "configs:%s/varp.names", world);
@@ -1809,7 +1817,7 @@ triggers_alloc_quest_var(
         snprintf(path, sizeof(path), "%s/configs/%s/varp.names", self->content_root, world);
     }
     else
-        snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
+        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, out_key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, out_key, &handle) || !handle.text
         || !handle.text->loaded )
@@ -1865,7 +1873,7 @@ triggers_alloc_quest_var(
     if( world )
     {
         /* The tree's own table numbers the state; the world's takes the line. */
-        snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
+        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
         root_table.text = "";
         root_table.length = 0;
         file = fopen(path, "rb");
@@ -2026,7 +2034,7 @@ Editor_Triggers_NewQuest(
         Editor_UiLog(ui,
             "editor: New quest: %s; the variable is written [varp_torirs_%s_quest] but is not in "
             "%s yet, so a RUN cannot number it until it is listed there",
-            why, name, self->world[0] ? "the world's varp.names" : "pack/varp.names");
+            why, name, self->world[0] ? "the world's varp.names" : "the tree's varp.names");
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryBreak(&ui->editor->history, label);

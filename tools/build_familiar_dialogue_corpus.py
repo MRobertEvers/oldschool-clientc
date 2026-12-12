@@ -169,7 +169,7 @@ BOB_ITEMS = re.compile(r"^With .+ having (\d+)( or less)? items in inventory\.?$
 # from THIS cache, and most of the wiki's items either don't exist in this
 # content pack under the expected name or need a mechanic (area, familiar-
 # carried state) this lane has nothing to check against. Each is verified
-# against `configs/all.obj` and `pack/category.pack` before being listed here —
+# against `configs/all.obj` and `pack/<rev>/category.pack` before being listed here —
 # see docs/summoning_port/FAMILIAR_INTERACT.md for the full per-condition audit.
 # Anything not in this table stays in `conditional`, unimplemented, with the
 # reason recorded in that doc rather than guessed at here.

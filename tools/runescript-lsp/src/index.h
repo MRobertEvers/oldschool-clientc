@@ -91,9 +91,9 @@ enum RS_Kind
 enum RS_Origin
 {
     RS_ORIGIN_RECORD = 0, /**< `[name]` in a .npc/.obj/.varp/... file */
-    RS_ORIGIN_ALLOC,      /**< a line of our pack/<ns>.names */
+    RS_ORIGIN_ALLOC,      /**< a line of our pack/<rev>/<ns>.names */
     RS_ORIGIN_NAMEINDEX,  /**< `id=name` in a .pack/.compack/.memberpack */
-    RS_ORIGIN_MEMBERSHIP, /**< a bare name line in pack/<ns>.client|.server */
+    RS_ORIGIN_MEMBERSHIP, /**< a bare name line in pack/<rev>/<ns>.client|.server */
     RS_ORIGIN_SCRIPT,     /**< a `[trigger,subject]` header */
     RS_ORIGIN_CONSTANT,   /**< `^name = value` */
     RS_ORIGIN_SPAWN,      /**< a row in a .spawn file */
@@ -203,7 +203,7 @@ RS_IsConfigExtension(const char* extension);
 enum RS_Kind
 RS_KindForExtension(const char* extension);
 
-/** The kind a `pack/<stem>.names`-style namespace stem names. */
+/** The kind a `pack/<rev>/<stem>.names`-style namespace stem names. */
 enum RS_Kind
 RS_KindForNamespace(const char* stem);
 

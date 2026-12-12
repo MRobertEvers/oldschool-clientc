@@ -10,7 +10,7 @@ models and the ones another revision adds. This command runs
 `cachepack unpack --rev <rev> --assets` into a scratch directory and files
 what it wrote into the tree:
 
-  - Each index's groups (one line of the unpack's `pack/<n>_<index>.pack`:
+  - Each index's groups (one line of the unpack's `pack/<rev>/<n>_<index>.pack`:
     `id=name`, the group's files being `<kind>/<name>.*` or `<kind>/<name>/`).
     A group whose files are byte for byte a group already in `<kind>/` is not
     written: its line names that group's files, `id=<name> file("<path>")`.
@@ -53,6 +53,8 @@ import shutil
 import subprocess
 import sys
 import zlib
+
+import name_ids
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -237,7 +239,8 @@ def plan(scratch, content, rev, identifiers):
     pool_index = {}
     # Groups whose name the cache's own hash gives back: {unpack name: name}.
     own = {}
-    pack_dir = os.path.join(scratch, "pack")
+    # The scratch unpack ran with --rev: its names folder is pack/<rev>/.
+    pack_dir = os.path.join(scratch, "pack", rev)
     for pack_name in sorted(os.listdir(pack_dir)):
         m = PACK_FILE.match(pack_name)
         if not m:
@@ -252,7 +255,7 @@ def plan(scratch, content, rev, identifiers):
             out["configs/%s/groups.pack" % rev] = ("\n".join(lines) + "\n").encode()
             continue
         table = identifiers.get(int(m.group(1)), {})
-        tree_pack = read_ids(os.path.join(content, "pack", pack_name))
+        tree_pack = read_ids(os.path.join(name_ids.tree_pack(content), pack_name))
         kind = kind_of(scratch, names)
         if kind is None:
             die("%s: no unpack folder holds its groups" % pack_name)
@@ -320,8 +323,11 @@ def plan(scratch, content, rev, identifiers):
     # The unpack's statements beside its pack files (pack/<rev>/: each index's
     # <stem>.groups, 8_sprites.encoding, 12_clientscripts.long.vars,
     # 5_maps.xteas.json, the map keys), keyed by group id: copied as they are.
-    for rel in rel_files(os.path.join(pack_dir, rev)):
-        out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rev, rel)
+    # The pack files themselves were rewritten above.
+    for rel in rel_files(pack_dir):
+        if "/" not in rel and PACK_FILE.match(rel):
+            continue
+        out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rel)
     out["pack/%s/meta.ini" % rev] = os.path.join(scratch, "meta.ini")
     # Each folder this revision writes is marked as the revision's own: no
     # walk of the tree (cachepack's record roots, sscompile, the server
@@ -571,8 +577,8 @@ def tree_names(scratch, content, rev, report):
         report.append("  names: %-9s %6d of %6d take the tree's name (%d by id, %d by a "
                       "display name unique on both sides, %d by look)"
                       % (ty, count, len(mine_ids), by_id, count - by_id - by_look, by_look))
-    mine_ifs = read_ids(os.path.join(scratch, "pack", "3_interfaces.pack"))
-    tree_ifs = read_ids(os.path.join(content, "pack", "3_interfaces.pack"))
+    mine_ifs = read_ids(os.path.join(scratch, "pack", rev, "3_interfaces.pack"))
+    tree_ifs = read_ids(os.path.join(name_ids.tree_pack(content), "3_interfaces.pack"))
     named = coms = 0
     taken = set()
     for i, old in sorted(mine_ifs.items()):

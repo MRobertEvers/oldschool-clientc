@@ -63,7 +63,7 @@ def build_content(tree: Path, cache_time: float) -> None:
 
     old = cache_time - 100
     put(tree / "configs/all.npc", "[maiden]\n", mtime=old)
-    put(tree / "pack/npc.pack", "0=maiden\n", mtime=old)
+    put(tree / "pack/osrs243/npc.names", "0=maiden\n", mtime=old)
     put(tree / "fields/npc.ini", "hitpoints=1\n", mtime=old)
     put(tree / "models/rs_model_1.ob3", mtime=old)
     put(tree / "interfaces/161/0.ifb", mtime=old)
@@ -195,7 +195,7 @@ def main() -> int:
             ("exported config", "configs/all.npc"),
             ("authored config beside its scripts",
              "server/scripts/minigame_tob/configs/tob.npc"),
-            ("name pack", "pack/npc.pack"),
+            ("name table", "pack/osrs243/npc.names"),
             ("field register", "fields/npc.ini"),
             ("asset payload", "models/rs_model_1.ob3"),
             ("interface", "interfaces/161/0.ifb"),

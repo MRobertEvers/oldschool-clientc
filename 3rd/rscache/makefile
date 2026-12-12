@@ -118,7 +118,7 @@ $(BUILD)/test_container_exact: test/test_container_exact.c $(LIB_OBJS) $(EXACT_O
 $(BUILD)/%: test/%.c $(LIB_OBJS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itest -Itools/common -o $@ $< $(LIB_OBJS) $(LDLIBS)
 
-# The pack-file suite is the exception: `pack/<ns>.pack` is text, so it links
+# The pack-file suite is the exception: `pack/<rev>/<ns>.pack` is text, so it links
 # tools/port_lostcity/lc_pack.c and none of the cache library. It lives here
 # rather than under tools/ because the file format is the contract between the
 # tools and the content tree, and a contract wants a test that runs on every
@@ -165,7 +165,7 @@ $(BUILD)/test_fields: test/test_fields.c $(BUILD)/cp_fields.o $(LIB_OBJS) | $(BU
 	$(CC) $(CFLAGS) -Itest -Itools/cachepack -o $@ $< $(BUILD)/cp_fields.o $(LIB_OBJS) $(LDLIBS)
 
 # The membership suite, here for the third instance of the same reason:
-# `pack/<ns>.client` and `pack/<ns>.server` are the on-disk statement of which
+# `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` are the on-disk statement of which
 # *entities* have a half on each side, they are authored text, and the migration
 # that lands them rests on two emissions of the same content being byte-identical
 # (docs/PACK_ENTITY_SPLIT_PLAN.md §4). Text needs no cache, so this never skips.

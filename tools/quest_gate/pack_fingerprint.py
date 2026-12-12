@@ -11,7 +11,7 @@ This module keeps "never boot a stale pack" and drops the rebuild when nothing
 the pack is built from changed. The test is a STAT fingerprint (path, size,
 mtime_ns -- never file contents) over exactly what sscompile reads (INPUT_*
 below; derived from ssc_main.c, ssc_symbols.c and ssc_lane.c: our names' ids
-come from `pack/<ns>.names` and each lane's, rscache_nameids.h), plus the
+come from `pack/<rev>/<ns>.names` and each lane's, rscache_nameids.h), plus the
 compiler's own
 sources, the Makefile rules that drive them, and -- recorded after the build --
 the sscompile binary and the pack files themselves, so a pack rewritten by
@@ -100,9 +100,9 @@ def script_extensions():
 
 
 # Whole trees, every file: sscompile's --pack defaults (<content>/pack, whose
-# `<ns>.names` are our name tables, and <content>/configs, walked
+# <rev>/<ns>.names are our name tables, and <content>/configs, walked
 # recursively), the lanes (ported/: lane.ini, lane packs, each lane's
-# pack/<ns>.names, pack_files, component roots, lane configs).
+# own pack/ name tables, pack_files, component roots, lane configs).
 INPUT_TREES = ["pack", "configs", "ported"]
 # Single files: the content register, the compiler's sources.
 INPUT_FILES = [

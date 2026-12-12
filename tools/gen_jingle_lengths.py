@@ -43,7 +43,9 @@ AUDIOPROBE = ROOT / "3rd/rscache/tools/audioprobe/audioprobe"
 # 886) went out with length 0.
 CACHE = ROOT / "cache.osrs242"
 OUT = ROOT / "src/torirsserver/torirs_server_jingle_lengths.gen.h"
-JINGLE_PACK = ROOT / "OSRS-Content/osrs-content/pack/11_musicjingles.pack"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+JINGLE_PACK = Path(name_ids.tree_pack(str(ROOT / "OSRS-Content/osrs-content"))) / "11_musicjingles.pack"
 JINGLE_COUNT = 1 + max(int(line.split("=", 1)[0]) for line in JINGLE_PACK.read_text().splitlines()
                        if line[:1].isdigit())
 

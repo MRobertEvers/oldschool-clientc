@@ -82,10 +82,15 @@ NAMES = {}
 for space, rel in (("seq", "configs/all.seq.compack"), ("spotanim", "configs/all.spotanim.compack"),
                    ("npc", "configs/all.npc.compack"), ("loc", "configs/all.loc.compack"),
                    ("obj", "configs/all.obj.compack"), ("varbit", "configs/all.varbit.compack"),
-                   ("varp", "configs/all.varp.compack"), ("if", "pack/3_interfaces.pack"),
-                   ("synth", "pack/4_soundeffects.pack"), ("script", "pack/12_clientscripts.pack"),
-                   ("song", "pack/6_musictracks.pack"), ("jingle", "pack/11_musicjingles.pack")):
+                   ("varp", "configs/all.varp.compack")):
     NAMES[space] = load_table(os.path.join(CONTENT, rel))
+# The tree's pack files: pack/<rev>/ (tools/name_ids.py tree_pack).
+sys.path.insert(0, HERE)
+import name_ids  # noqa: E402
+for space, name in (("if", "3_interfaces.pack"), ("synth", "4_soundeffects.pack"),
+                    ("script", "12_clientscripts.pack"), ("song", "6_musictracks.pack"),
+                    ("jingle", "11_musicjingles.pack")):
+    NAMES[space] = load_table(os.path.join(name_ids.tree_pack(CONTENT), name))
 
 
 def nm(space, n):

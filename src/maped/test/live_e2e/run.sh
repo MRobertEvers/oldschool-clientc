@@ -36,6 +36,9 @@ repo=$(cd "$here/../../../.." && pwd)
 obj=${LIVE_E2E_OBJ:-build_opt}
 dir="$repo/src/$obj/tmp/live"
 content_src="$repo/OSRS-Content/osrs-content"
+# The tree's own name tables: pack/<rev>/ (meta.ini [cache] rev_name).
+content_rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
+[ -n "$content_rev" ] || { echo "$content_src/meta.ini names no [cache] rev_name" >&2; exit 2; }
 maped_port=${LIVE_E2E_MAPED_PORT:-43629}
 game_port=${LIVE_E2E_GAME_PORT:-43630}
 js5_port=${LIVE_E2E_JS5_PORT:-43631}
@@ -64,7 +67,7 @@ done
 
 before_hans=$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")
 before_map=$(cksum < "$content_src/maps/m50_50.jm2")
-before_names=$(cat "$content_src"/pack/*.names | cksum)
+before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 before_loc=$(cksum < "$content_src/configs/all.loc")
 before_npc=$(cksum < "$content_src/configs/all.npc")
 
@@ -197,8 +200,8 @@ check "OSRS-Content hans.rs2 untouched" \
     $([ "$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")" = "$before_hans" ] && echo 1 || echo 0) ""
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
-check "OSRS-Content pack/*.names untouched" \
-    $([ "$(cat "$content_src"/pack/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
+check "OSRS-Content pack/$content_rev/*.names untouched" \
+    $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 check "OSRS-Content configs/all.loc untouched" \
     $([ "$(cksum < "$content_src/configs/all.loc")" = "$before_loc" ] && echo 1 || echo 0) ""
 check "OSRS-Content configs/all.npc untouched" \

@@ -715,7 +715,7 @@ run_compile(struct options* options, struct script_store* store, int* ids, int i
     if( options->out_directory )
         tool_mkdir(options->out_directory);
 
-    /* cachepack already seeds this table from pack/12_clientscripts.pack plus
+    /* cachepack already seeds this table from pack/<rev>/12_clientscripts.pack plus
      * each source header. The standalone compiler used by the zero-failure
      * gate did not, so a newly authored clientscript could compile its body
      * but could not name itself (or another new script) in a transmit hook.

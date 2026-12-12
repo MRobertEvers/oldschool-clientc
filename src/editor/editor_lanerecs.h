@@ -15,7 +15,7 @@
  *                               square that places it loads or a panel asks
  *                               for it (CacheProvider_SetAbsentRecordSource).
  *                               Its name is the lane's name table's
- *                               (pack/<type>.names: `id=name`), its fields
+ *                               (pack/<rev>/<type>.names: `id=name`), its fields
  *                               the CFG document "<type>:<name>".
  *
  * and one way it stays right: Editor_LaneRecords_Tick, once a frame,

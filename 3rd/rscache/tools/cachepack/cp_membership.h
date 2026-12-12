@@ -2,7 +2,7 @@
 #define RSCACHE_TOOLS_CACHEPACK_CP_MEMBERSHIP_H
 
 /*
- * `pack/<ns>.client` and `pack/<ns>.server` — which *entities* have a half on
+ * `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` — which *entities* have a half on
  * each side.
  *
  * `fields/<type>.ini` says which **fields** reach which side. This says which
@@ -135,12 +135,13 @@ struct CP_Membership
 const char*
 cp_membership_side_name(enum CP_MembershipSide side);
 
-/** `<srcdir>/pack/<ns>.<side>`. */
+/** `<names_dir>/<ns>.<side>`; `names_dir` is the tree's names folder,
+ *  pack/<rev>/ (cp_tree_dir). */
 void
 cp_membership_path(
     char* out,
     size_t out_size,
-    const char* srcdir,
+    const char* names_dir,
     const char* ns,
     enum CP_MembershipSide side);
 

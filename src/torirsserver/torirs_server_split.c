@@ -5,7 +5,7 @@
  * Quest journal rows in the rev-239 cache are 415x20 single-line widgets.  The
  * official client therefore does not wrap their text; the server splits prose
  * before IF_SETTEXT, just as LostCity's StringOps SPLIT_INIT handler does.  A
- * font id is supplied by content through pack/13_fonts.pack -- no UI or font
+ * font id is supplied by content through pack/<rev>/13_fonts.pack -- no UI or font
  * ids live here.
  */
 

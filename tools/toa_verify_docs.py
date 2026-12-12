@@ -59,7 +59,9 @@ REGIONS = {14160: "Nexus", 14162: "Scabaras", 14164: "Kephri", 14672: "vault",
            14674: "Het", 14676: "Akkha", 15184: "Wardens P1", 15186: "Apmeken",
            15188: "Ba-Ba", 15696: "Wardens P2/P3", 15698: "Crondis",
            15700: "Zebak"}
-maps = (CONTENT / "pack/5_maps.pack").read_text(encoding="cp1252",
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+maps = (pathlib.Path(name_ids.tree_pack(str(CONTENT))) / "5_maps.pack").read_text(encoding="cp1252",
                                                 errors="replace")
 present = set(re.findall(r"=(m\d+_\d+)$", maps, re.M))
 for region, room in REGIONS.items():

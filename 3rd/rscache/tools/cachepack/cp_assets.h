@@ -156,7 +156,7 @@ struct CP_Asset
 {
     /** Directory under the source tree, e.g. "models". */
     const char* dir;
-    /** Pack file basename, e.g. "7_models" -> `pack/7_models.pack`. Carries the
+    /** Pack file basename, e.g. "7_models" -> `pack/<rev>/7_models.pack`. Carries the
      *  cache index, because this file lists that index's archives. */
     const char* pack;
     /**
@@ -165,7 +165,7 @@ struct CP_Asset
      * Deliberately *not* derived from `pack`. Filler is a file name as well as a
      * pack line — an unnamed model is `models/model_412.model` — so tying it to
      * the pack's name means renaming the pack renames 48,000 exported files.
-     * Renaming `pack/model.pack` to `pack/7_models.pack` did exactly that before
+     * Renaming `pack/model.pack` to `pack/<rev>/7_models.pack` did exactly that before
      * this field existed, and left a duplicate of every one of them behind.
      *
      * So the pack file is named for the cache index and the filler keeps the short

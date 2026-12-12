@@ -13,7 +13,7 @@
  *        - each kind's `[default]`, decoded the same way;
  *        - the registers themselves (the tree's and the cache's);
  *        - each kind's client-id bound;
- *        - the `category` and `stat` name tables against pack/<ns>.pack.
+ *        - the `category` and `stat` name tables against pack/<rev>/<ns>.pack.
  *   2. Every script: script.dat/script.idx/script.dbg through
  *      SSVM_ProviderLoadDir against the cache through
  *      ToriRSServer_ServCacheScriptsLoad -- count, loaded, compiler version,
@@ -52,6 +52,7 @@
 
 #include "rscache_alloc.h"
 #include "rscache_band.h"
+#include "rscache_nameids.h"
 #include "rscache_serverpack.h"
 
 #include <assert.h>
@@ -404,7 +405,7 @@ door_kind(
     RSCache_ServerPackClose(old_pack);
 }
 
-/* A name table: the cache's group against `<content>/pack/<ns>.pack`. */
+/* A name table: the cache's group against the tree's `pack/<rev>/<ns>.pack`. */
 struct NameList
 {
     int count;
@@ -458,7 +459,16 @@ door_names(
         fail("the cache has no `%s` table", table);
         return;
     }
-    snprintf(path, sizeof(path), "%s/pack/%s.pack", content, table);
+    {
+        char tree_pack[1100];
+
+        if( !RSCache_TreePackDir(content, tree_pack, sizeof(tree_pack)) )
+        {
+            fail("%s/meta.ini names no [cache] rev_name", content);
+            return;
+        }
+        snprintf(path, sizeof(path), "%s/%s.pack", tree_pack, table);
+    }
     file = fopen(path, "rb");
     if( !file )
     {

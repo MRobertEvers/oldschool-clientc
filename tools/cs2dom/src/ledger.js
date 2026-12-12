@@ -6,7 +6,7 @@
  * a component uid, a varc binding names a script, a saved layout remembers an
  * interface. So ids are allocated once, written down, and never reused. The pack
  * files are where they are written down, because they are already the tree's
- * authority: `pack/3_interfaces.pack` and `pack/12_clientscripts.pack` are what
+ * authority: `pack/<rev>/3_interfaces.pack` and `pack/<rev>/12_clientscripts.pack` are what
  * cachepack reads to decide what an archive id means, and a name with no line in
  * them is an asset that does not get written at all.
  *
@@ -19,7 +19,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { splitPackName } from './pack.js';
+import { splitPackName, treePackDir } from './pack.js';
 
 export class PackFile {
     constructor(path) {
@@ -79,8 +79,8 @@ export class PackFile {
 
 export class Ledger {
     constructor(contentDir) {
-        this.interfaces = new PackFile(join(contentDir, 'pack', '3_interfaces.pack'));
-        this.scripts = new PackFile(join(contentDir, 'pack', '12_clientscripts.pack'));
+        this.interfaces = new PackFile(join(treePackDir(contentDir), '3_interfaces.pack'));
+        this.scripts = new PackFile(join(treePackDir(contentDir), '12_clientscripts.pack'));
     }
 
     interfaceId(name) {

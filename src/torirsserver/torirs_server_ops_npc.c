@@ -285,7 +285,7 @@ ToriRSServer_OpsNpc(
      * throws for an id with no record. Here the record table can legitimately
      * be absent (a server booted without a cache still runs), so an unknown id
      * reports the decoder's own "no category stated" 0 rather than aborting —
-     * and 0 is deliberately not a name in pack/category.pack, so content
+     * and 0 is deliberately not a name in pack/<rev>/category.pack, so content
      * comparing against a named category cannot match it by accident.
      */
     case SS_OP_NPC_CATEGORY:

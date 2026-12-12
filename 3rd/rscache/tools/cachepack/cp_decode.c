@@ -2450,7 +2450,7 @@ cs2_load_param_types(struct cp_cs2_state* state)
  * which RuneStar publishes as `script-names.tsv` and which is deliberately not
  * vendored (EXCEPTIONS.md G5). The tree does not need that file to answer the
  * question *about itself*: every `scripts/<name>.cs2` opens with the header the
- * decompiler wrote, and `pack/12_clientscripts.pack` maps that file to its id.
+ * decompiler wrote, and `pack/<rev>/12_clientscripts.pack` maps that file to its id.
  * Reading the two together is the same id-through-the-pack rule the rest of the
  * packer follows, and it makes the tree self-describing.
  *
@@ -6617,7 +6617,7 @@ const struct CP_AssetCodec cp_codec_worldmap = { "wma", "wmc", worldmap_write, w
  *            while the name described the new target, and keying on the name
  *            would reject exactly that cache.
  *
- *   models   named nowhere at all. `pack/7_models.pack` has them as filler
+ *   models   named nowhere at all. `pack/<rev>/7_models.pack` has them as filler
  *            `model_57378` / `model_57379`, because a model's name there is
  *            recovered from the loc/obj/npc that references it and nothing
  *            references these two but this record. Their names below are read

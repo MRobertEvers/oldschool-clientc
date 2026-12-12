@@ -448,13 +448,15 @@ feed_members(
 }
 
 /** A tree's member indexes for `ns`: the compack, whose ids are the mark,
- *  and for a non-config namespace its pack/<ns>.pack, whose names are
- *  bound but whose ids the loader does not count. `index_text` stands for
- *  the namespace's own index (Editor_AllocDocKey "index"). */
+ *  and for a non-config namespace its `<pack_dir>/<ns>.pack` (the content
+ *  tree's pack/<rev>/, a lane's pack/), whose names are bound but whose ids
+ *  the loader does not count. `index_text` stands for the namespace's own
+ *  index (Editor_AllocDocKey "index"). */
 static void
 feed_tree_members(
     struct Editor_AllocNs* state,
     const char* tree,
+    const char* pack_dir,
     const char* ns,
     const struct Editor_AllocText* index_text)
 {
@@ -464,7 +466,7 @@ feed_tree_members(
     if( non_config(ns) )
     {
         feed_members(state, path, NULL, 1);
-        snprintf(path, sizeof(path), "%s/pack/%s.pack", tree, ns);
+        snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, ns);
         feed_members(state, path, index_text, 0);
     }
     else
@@ -607,7 +609,7 @@ static int
 renumber(struct Editor_AllocNs* state)
 {
     struct RSCache_NameIdsText texts[2];
-    char names_path[128];
+    char names_path[192];
     char index_path[160];
     struct RSCache_NameIds ids;
     int count = 0;
@@ -615,13 +617,13 @@ renumber(struct Editor_AllocNs* state)
     assert(state->content_dir);
     assert(state->table_count > 0);
     numbering_free(state);
-    snprintf(names_path, sizeof(names_path), "pack/%s.names", state->ns);
+    snprintf(names_path, sizeof(names_path), "pack/%s/%s.names", state->tree_rev, state->ns);
     texts[count].path = names_path;
     texts[count].text = state->table_text[0];
     texts[count].length = state->table_length[0];
     count++;
     /* A config namespace's open member index is its compack, which the
-     * loader's mark reads; a non-config one's is pack/<ns>.pack, which only
+     * loader's mark reads; a non-config one's is pack/<rev>/<ns>.pack, which only
      * binds names (feed_tree_members). */
     if( state->has_index_text && !non_config(state->ns) )
     {
@@ -697,6 +699,12 @@ Editor_AllocNsLoadWith(
         assert(state->content_dir);
         memcpy(state->content_dir, content_dir, length + 1);
     }
+    if( !RSCache_TreeRev(content_dir, state->tree_rev, sizeof(state->tree_rev)) )
+    {
+        snprintf(state->error, sizeof(state->error),
+                 "%s/meta.ini names no [cache] rev_name: the tree's tables are in pack/<rev_name>/", content_dir);
+        return 0;
+    }
     /* null-sentinel: no index text: the loader reads the file */
     if( index_text )
     {
@@ -711,19 +719,22 @@ Editor_AllocNsLoadWith(
     list_lanes(state, content_dir);
 
     /* The mark: the cache's member index and every lane's. */
-    feed_tree_members(state, content_dir, ns, index_text);
+    snprintf(path, sizeof(path), "%s/pack/%s", content_dir, state->tree_rev);
+    feed_tree_members(state, content_dir, path, ns, index_text);
     for( int l = 0; l < state->lane_count; l++ )
     {
         char lane_tree[4400];
+        char lane_pack[4600];
 
         snprintf(lane_tree, sizeof(lane_tree), "%s/ported/%s", content_dir, state->lanes[l]);
-        feed_tree_members(state, lane_tree, ns, NULL);
+        snprintf(lane_pack, sizeof(lane_pack), "%s/pack", lane_tree);
+        feed_tree_members(state, lane_tree, lane_pack, ns, NULL);
     }
     feed_world_tables(state, content_dir, ns);
 
-    /* The root's table, as the state numbers it (the loader reads the
+    /* The tree's table, as the state numbers it (the loader reads the
      * lanes' from disk). */
-    snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.names", content_dir, state->tree_rev, ns);
     add_table(state, path, names_text);
     return renumber(state);
 }

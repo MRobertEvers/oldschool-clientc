@@ -128,7 +128,9 @@ lacks() {
 }
 
 rm -rf "$SCRATCH"
-mkdir -p "$SCRATCH/maps" "$SCRATCH/configs" "$SCRATCH/pack"
+# The scratch names its revision, t: its name tables are in pack/t/.
+mkdir -p "$SCRATCH/maps" "$SCRATCH/configs" "$SCRATCH/pack/t"
+printf '[cache]\nrev_name = t\n' > "$SCRATCH/meta.ini"
 cp "$SAMPLE_JM2" "$SCRATCH/maps/"
 cp "$SAMPLE_JL2" "$SCRATCH/maps/"
 
@@ -152,7 +154,7 @@ cp "$SCRATCH/server/scripts/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.
 printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/all.npc"
 printf '0=guard\n' > "$SCRATCH/configs/all.npc.compack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
-printf '// Our loc names.\n' > "$SCRATCH/pack/loc.names"
+printf '// Our loc names.\n' > "$SCRATCH/pack/t/loc.names"
 
 # --repo-root '' disables baking: a test must never shell out to a cache build.
 "$DAEMON" "$PORT" --content-dir "$SCRATCH" --repo-root '' > "$SCRATCH/daemon.log" 2>&1 &
@@ -205,7 +207,7 @@ contains "$SCRATCH/open.log" "dirty map=0 loc=0" "a freshly opened square is cle
 
 # 7. cfg-copy through the daemon.
 cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.before"
-cp "$SCRATCH/pack/loc.names" "$SCRATCH/loc.names.before"
+cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.before"
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_loc > "$SCRATCH/copy.log" 2>&1 || true
 contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
     "cfg-copy pins the next id past the compack's highest (2)"
@@ -224,13 +226,13 @@ else
     diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/all.loc" | head -20
 fi
 { cat "$SCRATCH/loc.names.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.names.expected"
-if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/loc.names"; then
-    check 1 "pack/loc.names gains exactly one pinned 2=copy_loc line"
+if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/t/loc.names"; then
+    check 1 "pack/t/loc.names gains exactly one pinned 2=copy_loc line"
 else
-    check 0 "pack/loc.names gains exactly one pinned 2=copy_loc line"
+    check 0 "pack/t/loc.names gains exactly one pinned 2=copy_loc line"
 fi
 cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.saved"
-cp "$SCRATCH/pack/loc.names" "$SCRATCH/loc.names.saved"
+cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
 contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
@@ -239,7 +241,7 @@ contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
 lacks "$SCRATCH/copy_undo.log" "undo 0 command(s)" "and takes the copy back"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save2.log" 2>&1 || true
-for f in configs/all.loc pack/loc.names; do
+for f in configs/all.loc pack/t/loc.names; do
     b=$(basename "$f")
     if cmp -s "$SCRATCH/$f" "$SCRATCH/$b.saved"; then
         check 1 "after undo + save, $f is byte-identical to before the second copy"

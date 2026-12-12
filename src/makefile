@@ -8577,14 +8577,15 @@ test-poh-servants:
 # and a lane not named is genuinely not in the pack.
 #
 # The two --pack defaults sscompile applies with no --pack at all are exactly
-# $(TORIRSSERVER_CONTENT_DIR)/pack and /configs, and --constants defaults to --src,
+# the tree's revision folder, $(TORIRSSERVER_CONTENT_DIR)/pack/<meta.ini rev_name>
+# (pack/osrs243: there is no pack/ root), and /configs, and --constants defaults to --src,
 # which is the real tree rather than a staged copy of it. So the whole command
 # is the source, the output and the lanes.
 TORIRSSERVER_SCRIPT_LANES ?=
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
-# and its id is the name table's (pack/<ns>.names, numbered by
+# and its id is the name table's (pack/<rev>/<ns>.names, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 # The staleness checks hang off torirsserver-scripts, the contracts off
 # check-content-contracts and the settled audits off check-content-audits
@@ -9249,7 +9250,7 @@ test-summoning-phase4f: torirsserver-cache-summoning torirsserver-scripts-summon
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# The name tables (pack/<ns>.names) come in through rscache_unity.o's
+# The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
@@ -9631,8 +9632,8 @@ test-content: check-content-audits check-content-contracts test-content-register
 # client-side file. After the full server pipeline (allocator, compiler, band â
 # all run by this target's prerequisites), the machine-owned client mirrors must
 # be exactly as git left them: configs/ (the cache's member indexes and text
-# exports), pack/*.pack (layer-0 name tables) and pack/*.client (explicit client
-# claims). The allocator writes pack/<ns>.alloc, the compiler writes
+# exports), pack/$(OSRS_REV)/*.pack (layer-0 name tables) and pack/$(OSRS_REV)/*.client
+# (explicit client claims). The allocator writes pack/<rev>/<ns>.alloc, the compiler writes
 # server/scripts/build, the band writes server/pack â and nothing else moves.
 # This is the gate that turns "server content stays out of the client cache"
 # from a design intent into a failure you can see, and it fails on the tree
@@ -9640,7 +9641,7 @@ test-content: check-content-audits check-content-contracts test-content-register
 test-server-clean: torirsserver-scripts torirsserver-servpack
 	@echo "--- server-clean: a server build must not touch client-side files ---"
 	@cd $(TORIRSSERVER_CONTENT_DIR) && \
-	DIRTY=$$(git status --porcelain -- configs 'pack/*.pack' 'pack/*.client' 2>/dev/null); \
+	DIRTY=$$(git status --porcelain -- configs 'pack/$(OSRS_REV)/*.pack' 'pack/$(OSRS_REV)/*.client' 2>/dev/null); \
 	if [ -n "$$DIRTY" ]; then \
 		echo "test-server-clean: the server pipeline modified client-side files:"; \
 		echo "$$DIRTY"; \
@@ -9650,7 +9651,7 @@ test-server-clean: torirsserver-scripts torirsserver-servpack
 
 # The entity split's agreement checks (docs/PACK_ENTITY_SPLIT_PLAN.md Â§3.3).
 #
-# `pack/<ns>.client` and `pack/<ns>.server` say which *entities* have a half on
+# `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say which *entities* have a half on
 # each side. That fact is stated twice on purpose, and these are the two readings
 # of the second statement:
 #
@@ -9757,7 +9758,7 @@ test-port: test-summoning-phase5a test-summoning-phase5b test-summoning-phase6 t
 	@echo "--- port: the name-resolution gate ---"
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/pack \
+		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/configs \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
@@ -10953,14 +10954,15 @@ client-keys-shrink:
 
 # The live world's scripts: pack/torirs/scripts.sources (the tree's
 # server/scripts/, then the world's own server/scripts/torirs/), compiled
-# against the tree's names and the world's (configs/torirs/*.names).
+# against the revision's names (pack/$(OSRS_REV)/: the world reads osrs243's
+# statements) and the world's own (configs/torirs/*.names).
 .PHONY: torirsserver-scripts-torirs
 torirsserver-scripts-torirs: sscompile
 	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
 	$(abspath $(SSC_BIN)) \
 		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_WORLD_NAME)/scripts.sources \
 		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_WORLD_NAME) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
 		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))

@@ -1138,19 +1138,45 @@ collect_input_list(
     return count;
 }
 
+/* The tree's names folder relative to srcdir (cp_tree_dir: `pack/<rev>`),
+ * with a trailing `/`, into `out`. */
+static void
+tree_pack_rel(
+    const char* srcdir,
+    char* out,
+    size_t out_size)
+{
+    char dir[1100];
+    const char* r;
+
+    cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
+    r = relative_to(srcdir, dir);
+    assert(r);
+    snprintf(out, out_size, "%s/", r);
+}
+
 /* What no encoder's lookups can be traced through: the registers, the meta,
  * the asset/stat/category indexes and the interface members. The name tables
  * (the all.<type>.compack and <type>.names files) and the constants are not
- * here — their lookups are recorded per type instead. */
+ * here — their lookups are recorded per type instead. `pack` is the tree's
+ * names folder (tree_pack_rel). */
 static int
-is_global_input(const char* rel)
+is_global_input(
+    const char* rel,
+    const char* pack)
 {
+    size_t pack_length = strlen(pack);
     size_t length = strlen(rel);
+    const char* name;
 
-    return strcmp(rel, "meta.ini") == 0 || strcmp(rel, "content.ini") == 0 ||
-           strncmp(rel, "fields/", 7) == 0 || strncmp(rel, "interfaces/", 11) == 0 ||
-           strcmp(rel, "pack/stat.pack") == 0 || strcmp(rel, "pack/category.pack") == 0 ||
-           (strncmp(rel, "pack/", 5) == 0 && rel[5] >= '0' && rel[5] <= '9' && length > 5 &&
+    if( strcmp(rel, "meta.ini") == 0 || strcmp(rel, "content.ini") == 0 ||
+        strncmp(rel, "fields/", 7) == 0 || strncmp(rel, "interfaces/", 11) == 0 )
+        return 1;
+    if( strncmp(rel, pack, pack_length) != 0 || strchr(rel + pack_length, '/') )
+        return 0;
+    name = rel + pack_length;
+    return strcmp(name, "stat.pack") == 0 || strcmp(name, "category.pack") == 0 ||
+           (name[0] >= '0' && name[0] <= '9' && length > 5 &&
             strcmp(rel + length - 5, ".pack") == 0);
 }
 
@@ -1178,7 +1204,12 @@ type_files_key(
         key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, r));
     }
     /* Our names: their ids and which are the client's (rscache_nameids.h). */
-    snprintf(rel, sizeof(rel), "pack/%s.names", cp_type(type)->name);
+    {
+        char pack[600];
+
+        tree_pack_rel(ctx->srcdir, pack, sizeof(pack));
+        snprintf(rel, sizeof(rel), "%s%s.names", pack, cp_type(type)->name);
+    }
     key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, rel));
     if( type == CP_TYPE_DBROW )
     {
@@ -1457,6 +1488,7 @@ cp_pack_server_incremental(
     char staging[1400];
     const char* note;
     char** rels = NULL;
+    char tree_pack[600];
     int rel_count;
     uint64_t global;
     int global_changed;
@@ -1511,6 +1543,7 @@ cp_pack_server_incremental(
     /* --- the inputs, and the global key --- */
     mark = now_seconds();
     rel_count = collect_input_list(ctx->srcdir, ctx->lanes, ctx->lane_count, cp_entry_kinds(ctx), &rels);
+    tree_pack_rel(ctx->srcdir, tree_pack, sizeof(tree_pack));
     global = hash_u64(0x8bb84b93962eacc9ull, STATE_FORMAT);
     global = hash_u64(global, executable_hash(NULL));
     global = hash_u64(global, lanes_digest(ctx->lanes, ctx->lane_count));
@@ -1530,7 +1563,7 @@ cp_pack_server_incremental(
     {
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,
                                         ctx->srcdir, rels[i]);
-        if( is_global_input(rels[i]) )
+        if( is_global_input(rels[i], tree_pack) )
             global = input_digest(global, input);
     }
     global_changed = !previous.loaded || previous.global != global;
@@ -1672,7 +1705,7 @@ cp_pack_server_incremental(
     printf("Server pack: %d record(s) in %s, %d unresolved names\n", server_total, server_dir,
            ctx->warn_unresolved_name);
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<ns>.server does not "
+        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
                "claim (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a))\n",
                membership_errors);
     /* As the full build: an unresolved name or a membership error is a failed
@@ -2050,6 +2083,7 @@ cp_pack_client_incremental(
     struct RSCache_Dat2Edit* edit = NULL;
     char path[1400];
     char** rels = NULL;
+    char tree_pack[600];
     const char* note;
     int rel_count = 0;
     int config_table;
@@ -2136,6 +2170,7 @@ cp_pack_client_incremental(
     /* The global key: the server pack's, under its own seed, plus the
      * selection (a --types build keys only what it packed). */
     rel_count = collect_input_list(ctx->srcdir, ctx->lanes, ctx->lane_count, cp_entry_kinds(ctx), &rels);
+    tree_pack_rel(ctx->srcdir, tree_pack, sizeof(tree_pack));
     global = hash_u64(0x3c6ef372fe94f82bull, STATE_FORMAT);
     global = hash_u64(global, executable_hash(NULL));
     global = hash_u64(global, lanes_digest(ctx->lanes, ctx->lane_count));
@@ -2156,7 +2191,7 @@ cp_pack_client_incremental(
         struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,
                                         ctx->srcdir, rels[i]);
 
-        if( is_global_input(rels[i]) )
+        if( is_global_input(rels[i], tree_pack) )
             global = input_digest(global, input);
     }
     global_changed = !previous.loaded || previous.global != global;

@@ -113,7 +113,7 @@ QUEST_DBROW_HINTS = {
 
 
 def load_our_names(content: Path, ns: str) -> set[str]:
-    """Our `ns` names (`pack/<ns>.names`, the root's and every lane's:
+    """Our `ns` names (`pack/<rev>/<ns>.names`, the tree's and every lane's:
     tools/name_ids.py), lower-cased like load_compack_names."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import name_ids  # noqa: E402

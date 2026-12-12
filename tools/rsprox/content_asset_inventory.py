@@ -46,6 +46,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 # type -> the names file (id=name per line)
 SOURCES = {
@@ -60,9 +62,12 @@ SOURCES = {
     "struct": "configs/all.struct.compack",
     "dbrow": "configs/all.dbrow.compack",
     "inv": "configs/all.inv.compack",
-    "jingle": "pack/11_musicjingles.pack",
-    "song": "pack/6_musictracks.pack",
-    "synth": "pack/4_soundeffects.pack",
+}
+# type -> the tree's pack file (pack/<rev>/: tools/name_ids.py tree_pack)
+PACK_SOURCES = {
+    "jingle": "11_musicjingles.pack",
+    "song": "6_musictracks.pack",
+    "synth": "4_soundeffects.pack",
 }
 REFERENCE_EXT = (".rs2", ".npc", ".loc", ".obj", ".spawn", ".varp", ".varbit", ".constant",
                  ".enum", ".dbrow", ".dbtable", ".inv", ".param", ".struct", ".seq")
@@ -177,8 +182,10 @@ def main():
     in_cache = cache_tokens(args.content)
 
     matched = {}
-    for kind, rel in SOURCES.items():
-        path = os.path.join(args.content, rel)
+    paths = {kind: os.path.join(args.content, rel) for kind, rel in SOURCES.items()}
+    paths.update((kind, os.path.join(name_ids.tree_pack(args.content), name))
+                 for kind, name in PACK_SOURCES.items())
+    for kind, path in paths.items():
         if not os.path.exists(path):
             continue
         matched[kind] = [(i, n) for i, n in read_names(path) if pattern.search(n)]

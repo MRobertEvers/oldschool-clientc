@@ -307,7 +307,6 @@ AHOY_SHARED = CONTENT / "quests/quest_ghostsahoy/scripts/ahoy_shared.rs2"
 AHOY_CRONE = CONTENT / "quests/quest_ghostsahoy/scripts/ahoy_crone.rs2"
 AHOY_COOKING = CONTENT / "skill_cooking/scripts/cooking.rs2"
 AHOY_DYES = CONTENT / "skill_crafting/scripts/dye_cape.rs2"
-CATEGORY_PACK = ROOT / "OSRS-Content/osrs-content/pack/category.pack"
 COMBAT_STATS = CONTENT / "skill_combat/combat_stats.rs2"
 PLAYER_DEATH = CONTENT / "player/death.rs2"
 PLAYER_LOGOUT = CONTENT / "player/logout.rs2"
@@ -340,16 +339,17 @@ CONTENT_INI = ROOT / "OSRS-Content/osrs-content/content.ini"
 CONTENT_TREE = ROOT / "OSRS-Content/osrs-content"
 sys.path.insert(0, str(ROOT / "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+CATEGORY_PACK = Path(name_ids.tree_pack(str(CONTENT_TREE))) / "category.pack"
 
 
 def our_names(ns: str) -> set[str]:
-    """Every name our tables list for `ns` (pack/<ns>.names, the root's and
+    """Every name our tables list for `ns` (pack/<rev>/<ns>.names, the tree's and
     every lane's). A server-only name stores no id: the build numbers it."""
     return set(name_ids.id_map(str(CONTENT_TREE), ns))
 
 
 def our_pinned(ns: str) -> dict[str, int]:
-    """name -> id of the names the root's pack/<ns>.names pins (`id=name`):
+    """name -> id of the names the tree's pack/<rev>/<ns>.names pins (`id=name`):
     the records the client cache holds, at the ids that cache fixes."""
     pinned = name_ids.pinned(str(CONTENT_TREE), ns)
     return {n: i for n, i in name_ids.id_map(str(CONTENT_TREE), ns).items() if n in pinned}
@@ -824,7 +824,7 @@ def check_owned_npc_runtime() -> None:
         "NPC-local variable VM",
     )
     require({"chompy_baiter", "chompy_target_toad"} <= our_names("varn"),
-            "NPC-local variable names (pack/varn.names)")
+            "NPC-local variable names (pack/<rev>/varn.names)")
 
 
 def check_witches_experiment() -> None:
@@ -1239,7 +1239,7 @@ def check_grand_tree() -> None:
         "elemental weakness combat mechanics",
     )
     require({"elemental_weakness", "elemental_weakness_percent"} <= our_names("param"),
-            "elemental weakness params missing from pack/param.names")
+            "elemental weakness params missing from pack/<rev>/param.names")
 
 
 def check_underground_pass() -> None:
@@ -2399,7 +2399,7 @@ def check_priest_in_peril() -> None:
         "Priest in Peril fixed monuments and swaps",
     )
     require("varp_torirs_priestperil_mausoleum" in our_names("varp"),
-            "Priest in Peril: durable monument varp missing from pack/varp.names")
+            "Priest in Peril: durable monument varp missing from pack/<rev>/varp.names")
 
     gates = PIP_GATES.read_text()
     require_text(
@@ -3762,7 +3762,7 @@ def check_in_search_of_the_myreque() -> None:
                  "In Search of the Myreque login reconciliation hook")
     require({"varp_torirs_routequest_hound_active", "varp_torirs_routequest_hound_death"}
             <= our_names("varp"),
-            "In Search of the Myreque: private varps missing from pack/varp.names")
+            "In Search of the Myreque: private varps missing from pack/<rev>/varp.names")
 
 
 def _npc_block(text: str, name: str) -> list[str]:

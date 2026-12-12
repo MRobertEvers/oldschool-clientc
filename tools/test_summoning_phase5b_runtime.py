@@ -261,7 +261,7 @@ def static_contract(expect: object) -> None:
     scripts = script_dir(CONTENT)
     constants_path = SCRIPT_LANE / "configs/summoning.constant"
     varp_cfg_path = SCRIPT_LANE / "configs/summoning.varp"
-    names_path = CONTENT / "pack/varp.names"
+    names_path = Path(name_ids.tree_pack(str(CONTENT))) / "varp.names"
     seq_alloc_path = LANE / "pack/seq.names"
 
     files = (
@@ -350,11 +350,11 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    # Server-only: listed bare in the root's pack/varp.names (no id written).
+    # Server-only: listed bare in the tree's pack/<rev>/varp.names (no id written).
     listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
     for name in VARP_NAMES.values():
         check(name in listed and listed[name] is None,
-              f"{name} is not a bare (server-only) line of pack/varp.names: {listed.get(name, 'absent')!r}")
+              f"{name} is not a bare (server-only) line of pack/<rev>/varp.names: {listed.get(name, 'absent')!r}")
     varp_cfg = config_text.filter_text(read(varp_cfg_path))
     for name in (
         "varp_torirs_summoning_familiar_active",

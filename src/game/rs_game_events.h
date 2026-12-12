@@ -44,7 +44,7 @@
  * turns off entirely.
  */
 
-/** Skill ids are the protocol's -- UPDATE_STAT's index, content/pack/stat.pack. */
+/** Skill ids are the protocol's -- UPDATE_STAT's index, content/pack/<rev>/stat.pack. */
 #define RS_GAME_EVENT_SKILL_COUNT 25
 #define RS_GAME_EVENT_SUBJECT_MAX 64
 #define RS_GAME_EVENT_TEXT_MAX 200

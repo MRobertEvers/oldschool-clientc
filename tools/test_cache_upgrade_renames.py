@@ -117,14 +117,21 @@ class TreeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             tree, base, theirs = tmp / "tree", tmp / "base", tmp / "theirs"
-            for d in (tree, base, theirs):
+            # Each tree's pack files are its own revision's folder, pack/<rev>/
+            # (meta.ini rev_name): the new cache's unpack is another revision.
+            for d, rev in ((tree, "osrs242"), (base, "osrs242"), (theirs, "osrs243")):
                 (d / "configs").mkdir(parents=True)
-                (d / "pack").mkdir()
+                (d / "pack" / rev).mkdir(parents=True)
+                (d / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n")
             # 0: Jagex renamed it. 1: the tree's own record on an id the old
             # cache did not have, which the new cache gives another record.
             (base / "configs" / "all.obj.compack").write_text("0=old_sword\n")
             (theirs / "configs" / "all.obj.compack").write_text("0=new_sword\n1=jagex_thing\n")
             (tree / "configs" / "all.obj.compack").write_text("0=old_sword\n1=our_thing\n")
+            # An asset pack, read from each tree's own revision folder.
+            (base / "pack/osrs242/12_clientscripts.pack").write_text("5=old_script\n")
+            (theirs / "pack/osrs243/12_clientscripts.pack").write_text("5=new_script\n")
+            (tree / "pack/osrs242/12_clientscripts.pack").write_text("5=old_script\n")
             (tree / "port").mkdir()
             (tree / "port" / "renames.compack").write_text("// kept\nobj older_sword=old_sword\n")
             log = tree / "port" / "cache_upgrade_names_x.tsv"
@@ -133,6 +140,7 @@ class TreeTest(unittest.TestCase):
                             "--log", log, "--write"], check=True, stdout=subprocess.DEVNULL)
             rows = names.read_log(log)
             self.assertIn(("configs/all.obj.compack", "1", "our_thing", "jagex_thing", "authored"), rows)
+            self.assertEqual((tree / "pack/osrs242/12_clientscripts.pack").read_text(), "5=new_script\n")
             subprocess.run([sys.executable, tool, "--renames", "--tree", tree, "--log", log, "--write"],
                            check=True, stdout=subprocess.DEVNULL)
             text = (tree / "port" / "renames.compack").read_text()

@@ -4,6 +4,7 @@
 #include "builder_ssc.h"
 
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -779,7 +780,14 @@ Builder_SscRun(
     if( !ssc->staged && !Builder_SscStage(ssc) )
         return result->status;
     snprintf(result->log_path, sizeof(result->log_path), "%s/sscompile.log", ssc->work_dir);
-    snprintf(pack, sizeof(pack), "%s/pack", ssc->content_root);
+    /* The tree's own name tables are in its revision's folder, pack/<rev>/
+     * (meta.ini's rev_name); there is no pack/ root. */
+    if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack)) )
+    {
+        snprintf(result->summary, sizeof(result->summary),
+                 "%s/meta.ini names no [cache] rev_name: no pack/<rev>/ to compile against", ssc->content_root);
+        return result->status;
+    }
     snprintf(configs, sizeof(configs), "%s/configs", ssc->content_root);
 
     /* --pack twice is exactly the two defaults sscompile derives from

@@ -3884,7 +3884,7 @@ end
 -- WHICH INTERFACE IS "CHAT".  The chat arm above asks the pack for `chat`,
 -- which is revconfig's [iface:chat] (client_revconfig_osrs239.ini) and NOT a name
 -- the content pack carries -- the pack names group 162 `chatbox`
--- (pack/3_interfaces.pack) -- so on osrs239 that lookup answers not_found
+-- (pack/<rev>/3_interfaces.pack) -- so on osrs239 that lookup answers not_found
 -- and the chat arm never fires (measured: build/quest_gate/seam12_modal_diag2
 -- saw sub_mounted(10551312,113,0) and the dialogue host is 162).  The chat
 -- arm is left exactly as it was; the exclusion here resolves the host by

@@ -8,7 +8,7 @@
 # non-existent bug in the debugproc dispatcher. Never suppress these commands.
 #
 # There used to be two staging steps: ss_allocate.py, which assigned ids to new
-# records (gone: a new record's name goes in pack/<ns>.names and the build
+# records (gone: a new record's name goes in pack/<rev>/<ns>.names and the build
 # numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
 # that editing a .constant and forgetting to re-stage silently compiled the old
 # value. sscompile reads the tree's own constants directly now (the one
@@ -26,6 +26,10 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 C=OSRS-Content/osrs-content
+# The tree's own pack folder is its revision's, pack/<rev>/ (meta.ini
+# [cache] rev_name); there is no pack/ root.
+REV=$(sed -n 's/^rev_name *= *//p' "$C/meta.ini")
+[ -n "$REV" ] || { echo "$C/meta.ini names no [cache] rev_name" >&2; exit 2; }
 
 [ -x src/build_opt/sscompile ] || make -C src sscompile >/dev/null
 [ -x src/build_opt/torirsserver ] || make -C src ToriRSServer >/dev/null
@@ -67,13 +71,13 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     done
     mkdir -p "$ISO/server/scripts/build"
     # --pack is stated here and only here: the isolated tree has its own
-    # `pack/` (its allocations) but borrows the shared tree's `configs/`, which
+    # `pack/<rev>/` (its allocations) but borrows the shared tree's `configs/`, which
     # is not the two-directory default. Lanes still come from the isolated
     # tree's own --content-root, through the `ported` symlink staged above.
     src/build_opt/sscompile --src "$ISO/server/scripts" \
         --out "$ISO/server/scripts/build" \
         --content-root "$ISO" \
-        --pack "$ISO/pack" --pack $C/configs 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
+        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
     # Same rule as the shared-tree compile: an unchecked compile leaves the
     # previous pack in place and the selftest then reports on THAT. This hole
     # cost a spurious green on a mutation test.

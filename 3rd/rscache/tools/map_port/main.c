@@ -870,7 +870,7 @@ write_floor_configs(
     int bases[] = { underlay_base, overlay_base };
     for( int kind = 0; kind < 2; kind++ )
     {
-        /* pack/<kind>.names: every floor is client-visible, so every line is
+        /* The lane's pack/<kind>.names: every floor is client-visible, so every line is
          * pinned (`id=name`), which is what routes it to the client cache. */
         snprintf(path, sizeof(path), "%s/pack/%s.names", out_root, kinds[kind]);
         if( !ensure_parent(path) )

@@ -805,7 +805,7 @@ TorirsPack_ServerCollect(
            records, ctx->warn_unresolved_name - unresolved_before, membership_errors);
     /* today's `pack --server-only` verdicts, in its order */
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<ns>.server does not "
+        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
                "claim\n",
                membership_errors);
     if( !cp_defaults_verdict(ctx) )

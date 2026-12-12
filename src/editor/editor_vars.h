@@ -14,7 +14,7 @@
  * cache half: basevar, startbit, endbit), each server overlay
  * `server/scripts/.../<file>.varbit` laid over it field by field in path
  * order (a later statement of a field wins), and the varp names that
- * `basevar=` values spell (`configs/all.varp.compack`, `pack/varp.names`).
+ * `basevar=` values spell (`configs/all.varp.compack`, `pack/<rev>/varp.names`).
  *
  * A var's name is its kind and its name, with no id (docs/PACK_REVCONFIG.md,
  * "Names, not ids, on disk"): `varp_<name>`, `varbit_<name>`, `varc_<name>`,
@@ -151,7 +151,7 @@ Editor_VarsIndexFree(struct Editor_VarsIndex* index);
 
 /**
  * Feed varp names: `[varp<id>_<name>]` headers (all.varp, an overlay) and
- * `<id>=<name>` member lines (all.varp.compack; pack/varp.names, numbered). The first
+ * `<id>=<name>` member lines (all.varp.compack; pack/<rev>/varp.names, numbered). The first
  * binding of a name wins.
  */
 void
@@ -173,7 +173,7 @@ Editor_VarsAddVarbits(
     size_t length);
 
 /**
- * Feed the tree: all.varp.compack and pack/varp.names (varp names, with the
+ * Feed the tree: all.varp.compack and pack/<rev>/varp.names (varp names, with the
  * ids RSCache_NameIdsLoad gives them),
  * all.varbit.compack, all.varbit, then every `*.varbit` under server/scripts
  * in sorted path order. Read-only; finishes the index. Returns 0 when

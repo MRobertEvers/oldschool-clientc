@@ -54,6 +54,7 @@
 #include "ev_player.h"
 #include "ev_render.h"
 #include "lc_pack.h"
+#include "rscache_nameids.h"
 
 #include "bmp.h"
 #include "toridraw_model_sprite.h"
@@ -186,7 +187,7 @@ static struct LC_Pack g_spotanim_names = { 0 };
 static struct LC_Pack g_loc_names = { 0 };
 static int g_have_names = 0;
 
-/* The content tree, when one is named: its `pack/7_models.pack` says which
+/* The content tree, when one is named: its `pack/<rev>/7_models.pack` says which
  * file each model id was exported to, and an exported file that has since been
  * edited is what the game draws. See content_model_path. */
 static const char* g_content_dir = NULL;
@@ -1152,7 +1153,7 @@ handle_player_model(int fd, const char* query)
 /*
  * Where a spotanim's model actually lives, when the content tree has its own.
  *
- * `pack/7_models.pack` maps a model id to a path under `models/`, and the
+ * `pack/<rev>/7_models.pack` maps a model id to a path under `models/`, and the
  * porter writes the record out there byte for byte. Once someone edits that
  * file the cache's copy and the game's copy are different models, and a viewer
  * reading the cache shows an arc nobody sees in play. Returns 0 when there is
@@ -2953,8 +2954,19 @@ main(int argc, char** argv)
         /* Same directory: a content tree that names records also holds their
          * exported assets, so --names is what turns the override on. */
         g_content_dir = names_dir;
-        snprintf(path, sizeof(path), "%s/pack/7_models.pack", names_dir);
-        lc_pack_load(&g_model_paths, path, "models", 1);
+        {
+            /* The model table is in the tree's own revision folder,
+             * pack/<rev>/7_models.pack (rscache_nameids.h). */
+            char tree_pack[1800];
+
+            if( RSCache_TreePackDir(names_dir, tree_pack, sizeof(tree_pack)) )
+            {
+                snprintf(path, sizeof(path), "%s/7_models.pack", tree_pack);
+                lc_pack_load(&g_model_paths, path, "models", 1);
+            }
+            else
+                fprintf(stderr, "%s/meta.ini names no [cache] rev_name: model paths are off\n", names_dir);
+        }
         g_have_names = 1;
         fprintf(stderr, "gameval names: %d obj, %d loc, %d spotanim\n",
                 lc_pack_named_count(&g_obj_names), lc_pack_named_count(&g_loc_names),

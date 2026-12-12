@@ -20,18 +20,18 @@ while [ $# -gt 0 ]; do
   case "$1" in --src) shift; SRC="$1";; esac
   shift
 done
-mkdir -p "$SRC/configs/osrs1" "$SRC/pack/osrs1" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1" "$SRC/pack"
+mkdir -p "$SRC/configs/osrs1" "$SRC/pack/osrs1" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
 printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
-printf '9=npc\\n' > "$SRC/pack/2_configs.pack"
+printf '9=npc\\n' > "$SRC/pack/osrs1/2_configs.pack"
 printf 'm' > "$SRC/maps/m50_50.map"
 printf 'old' > "$SRC/sprites/sprite_0/0.bmp"
 printf 'new' > "$SRC/sprites/sprite_1/0.bmp"
-printf '0=m50_50\\n' > "$SRC/pack/5_maps.pack"
+printf '0=m50_50\\n' > "$SRC/pack/osrs1/5_maps.pack"
 printf '[]\\n' > "$SRC/pack/osrs1/5_maps.xteas.json"
 printf 'protocol=6\\n' > "$SRC/pack/osrs1/8_sprites.groups"
 printf '0=1 2\\n' > "$SRC/configs/osrs1/all.npc.order"
-printf '0=sprite_0\\n1=sprite_1\\n' > "$SRC/pack/8_sprites.pack"
+printf '0=sprite_0\\n1=sprite_1\\n' > "$SRC/pack/osrs1/8_sprites.pack"
 """
 
 
@@ -45,6 +45,10 @@ class ContentAssets(unittest.TestCase):
         # No reference tables: no index is named.
         open(os.path.join(self.cache, "main_file_cache.idx255"), "wb").close()
         self.content = os.path.join(self.root, "content")
+        os.makedirs(self.content)
+        # The tree's own revision (pack/osrs243/, tools/name_ids.py tree_pack).
+        with open(os.path.join(self.content, "meta.ini"), "w") as f:
+            f.write("[cache]\nrev_name = osrs243\n")
         # The pool as another revision left it: one sprite with the same bytes.
         os.makedirs(os.path.join(self.content, "sprites", "side_icon"))
         with open(os.path.join(self.content, "sprites", "side_icon", "0.bmp"), "w") as f:

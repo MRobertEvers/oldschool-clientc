@@ -33,7 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* pack/13_fonts.pack: 495=p12_full, the journal row font. */
+/* pack/<rev>/13_fonts.pack: 495=p12_full, the journal row font. */
 #define JOURNAL_FONT 495
 /* ^questjournal_text_width */
 #define JOURNAL_WIDTH 350

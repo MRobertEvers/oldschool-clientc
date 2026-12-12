@@ -22,6 +22,9 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 LANE = Path("ported") / "rs558_ancient_curses"
 
 # Asset trees the lane owns a subdirectory of. Each mirrors its destination
@@ -153,7 +156,10 @@ def main() -> int:
         copied += 1
 
     # --- packs, scripts and assets ----------------------------------------
-    staged_packs = copy_tree(lane / "pack", out / "pack", skip=PACK_RUNTIME_ONLY)
+    # The stage copied the tree's meta.ini, so cachepack reads its pack files
+    # from the revision's folder, `<out>/pack/<rev>/` (tools/name_ids.py).
+    staged_pack = out / "pack" / name_ids.tree_rev(str(tree))
+    staged_packs = copy_tree(lane / "pack", staged_pack, skip=PACK_RUNTIME_ONLY)
     if staged_packs == 0:
         raise fail("no pack files staged")
     copied += staged_packs

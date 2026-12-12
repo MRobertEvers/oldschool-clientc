@@ -12,7 +12,7 @@ Writes, under OSRS-Content/osrs-content/server/scripts/skill_farming/:
     scripts/farming_patch_slots.rs2   the per-patch arms, mapzone syncs
     configs/farming_patch_slots.varp  five server varps per patch
     configs/farming_patch_slots.dbrow the farming_patches registry rows
-and appends the varp and dbrow names to pack/varp.names and pack/dbrow.names
+and appends the varp and dbrow names to pack/<rev>/varp.names and pack/<rev>/dbrow.names
 as bare (server-only) lines: the build numbers them (tools/name_ids.py).
 
 Each patch: wrapper loc, family, the map square it is placed in (measured off
@@ -210,7 +210,7 @@ def main():
             print("stale:", p)
         for ns, names in missing.items():
             if names:
-                print("pack/%s.names lacks %d name(s)" % (ns, len(names)))
+                print("pack/<rev>/%s.names lacks %d name(s)" % (ns, len(names)))
         return 1 if stale or any(missing.values()) else 0
     for p, t in outs.items():
         with open(p, "w", encoding="utf-8") as f:

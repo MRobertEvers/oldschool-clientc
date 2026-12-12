@@ -215,7 +215,7 @@ ToriRSServer_OpsLoc(
      * `LocConfigOps.ts:28` push `locType.category` raw, which is 0 for a record
      * that states none. Here it is -1, which is RuneScript's `null` for every
      * config-typed value and is what the `(category)` return type means. 0 is not
-     * available to mean "none" on this side: `pack/category.pack` reserves it and
+     * available to mean "none" on this side: `pack/<rev>/category.pack` reserves it and
      * `ToriRSServer_Pack` refuses to name it, so content comparing against 0 would be
      * comparing against a name that must never exist.
      */

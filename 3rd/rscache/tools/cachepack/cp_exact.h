@@ -48,7 +48,7 @@ cp_exact_keys_unpack(struct CP_Ctx* ctx);
 int
 cp_exact_keys_pack(struct CP_Ctx* ctx);
 
-/** Does the tree state its tables (any pack/<stem>.groups)? */
+/** Does the tree state its tables (any pack/<rev>/<stem>.groups)? */
 int
 cp_exact_tree_states(const struct CP_Ctx* ctx);
 

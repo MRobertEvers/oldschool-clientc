@@ -13,9 +13,10 @@ class ProcHeadersTest(unittest.TestCase):
             base = Path(temporary)
             root = base / "content"
             (root / "scripts").mkdir(parents=True)
-            (root / "pack").mkdir()
+            (root / "pack/osrs243").mkdir(parents=True)
+            (root / "meta.ini").write_text("[cache]\nrev_name = osrs243\n")
             (base / "docs").mkdir()
-            (root / "pack/12_clientscripts.pack").write_text("1=caller\n2=current_helper\n3=wrapper\n4=current_body\n5=current_hook\n")
+            (root / "pack/osrs243/12_clientscripts.pack").write_text("1=caller\n2=current_helper\n3=wrapper\n4=current_body\n5=current_hook\n")
             for name, header, body in (
                 ("caller", "[clientscript,caller]", '~old_helper;\ncc_input_setonfocuschanged("old_hook");\nmes("old_hook");\n'),
                 ("current_helper", "[proc,current_helper]", "return;\n"),
@@ -46,7 +47,8 @@ class ProcHeadersTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "scripts").mkdir()
-            (root / "pack").mkdir()
+            (root / "pack/osrs243").mkdir(parents=True)
+            (root / "meta.ini").write_text("[cache]\nrev_name = osrs243\n")
             entries = {
                 1: ("caller", "~helper;\n~absent_edge;\n"),
                 2: ("helper", "return;\n"),
@@ -54,7 +56,7 @@ class ProcHeadersTest(unittest.TestCase):
                 5: ("recursive", "~recursive;\n"),
                 6: ("absent_edge", "return;\n"),
             }
-            (root / "pack/12_clientscripts.pack").write_text("".join(
+            (root / "pack/osrs243/12_clientscripts.pack").write_text("".join(
                 f'{ident}={name} hashname("[clientscript,{name}]")\n' for ident,(name,_) in entries.items()))
             for ident,(name,body) in entries.items():
                 (root / f"scripts/{name}.cs2").write_text(f"// {ident}\n[clientscript,{name}]\n{body}")

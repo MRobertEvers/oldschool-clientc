@@ -282,7 +282,7 @@ def load_compack(name):
 
 
 def load_ours(name):
-    """The symbol set of our `<name>` names (`pack/<name>.names`, the root's
+    """The symbol set of our `<name>` names (`pack/<rev>/<name>.names`, the tree's
     and every lane's: tools/name_ids.py) -- records this world adds, pinned
     or server-only. A var content declares there is as real as a compack
     one, so the symbol check must not call it a typo."""
@@ -321,7 +321,7 @@ VAR_NAME_SOURCES = (
     (CONFIGS_DIR, "all.varbit.compack", "b"),
     (CONFIGS_DIR, "all.varc.compack", "c"),
 )
-# Our varps (`pack/varp.names`): their ids come from tools/name_ids.py.
+# Our varps (`pack/<rev>/varp.names`): their ids come from tools/name_ids.py.
 VAR_NAME_OURS = (("varp", "p"),)
 VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 
@@ -349,7 +349,7 @@ def load_var_names():
                     yield filename, letter, line, var_id, symbol
         for ns, letter in VAR_NAME_OURS:
             for symbol, var_id in name_ids.id_map(CONTENT_DIR, ns).items():
-                yield "pack/%s.names" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
+                yield "pack/<rev>/%s.names" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
 
     for filename, letter, line, var_id, symbol in lines():
         symbol = symbol.split("//")[0].strip()

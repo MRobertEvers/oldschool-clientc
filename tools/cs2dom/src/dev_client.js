@@ -41,6 +41,7 @@ import { extname, join, relative as relativePath, resolve } from 'node:path';
 import { lowerClosure, hookScriptIds } from './dev_records.js';
 import { packCache } from './export.js';
 import { parseIf } from './if_record.js';
+import { treePackDir } from './pack.js';
 
 const MIME = {
     '.html': 'text/html; charset=utf-8',
@@ -427,7 +428,7 @@ function catalogue(state) {
     if( state.contentDir )
     {
         const dir = join(state.contentDir, 'interfaces');
-        const ids = readPack(join(state.contentDir, 'pack', '3_interfaces.pack'));
+        const ids = readPack(join(treePackDir(state.contentDir), '3_interfaces.pack'));
         if( existsSync(dir) )
             for( const file of readdirSync(dir).sort() )
             {
@@ -489,7 +490,7 @@ function sendRecords(state, key, response) {
 
     send(response, 200, MIME['.json'], JSON.stringify({
         name,
-        interfaceId: readPack(join(state.contentDir, 'pack', '3_interfaces.pack')).get(name) ?? -1,
+        interfaceId: readPack(join(treePackDir(state.contentDir), '3_interfaces.pack')).get(name) ?? -1,
         records: {
             if: ifText,
             compack: existsSync(compackPath) ? readFileSync(compackPath, 'utf8') : '',

@@ -114,7 +114,7 @@ def main() -> int:
                        f"feature cache does not contain inv {BOB_ID}")
                 expect(records.get(cache_name) == {"size": BOB_SIZE},
                        f"feature cache has wrong BoB record: {records.get(cache_name)!r}")
-                # Our name tables (pack/<ns>.names) are the server's naming and
+                # Our name tables (pack/<rev>/<ns>.names) are the server's naming and
                 # must not leak into the client game's gameval table just to
                 # name one private container.  Runtime resolves `summoning_bob`
                 # from the name tables while the cache addresses it by id.

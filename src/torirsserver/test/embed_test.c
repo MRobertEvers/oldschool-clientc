@@ -1272,7 +1272,7 @@ main(void)
         else
         {
             struct SSVM_State state;
-            int jingle_id = 152; /* quest_complete_1 -- pack/11_musicjingles.pack */
+            int jingle_id = 152; /* quest_complete_1 -- pack/<rev>/11_musicjingles.pack */
 
             memset(&state, 0, sizeof(state));
             state.env = world->script_env;

@@ -20,8 +20,23 @@ import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def tree_pack(tree: Path) -> Path:
+    """The tree's pack folder, `pack/<rev>/` (tools/name_ids.py tree_pack)."""
+    return Path(name_ids.tree_pack(str(tree)))
+
+
+def staged_pack(tree: Path, out: Path) -> Path:
+    """The staged tree's pack folder. The stage copies the tree's meta.ini, so
+    its revision is the tree's and cachepack reads `<out>/pack/<rev>/`; a
+    lane's `pack/` lands there."""
+    return out / "pack" / name_ids.tree_rev(str(tree))
 DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 LANE = Path("ported") / "rs2012_qbd_td"
 BASE_PLACEMENTS = "BASE_PLACEMENTS.tsv"
@@ -333,7 +348,7 @@ def merge_base_placements(tree: Path, lane: Path, out: Path) -> int:
     if not placements:
         return 0
     ledger = parse_loc_ledger(tree / "port/rs2012_qbd_td.map")
-    map_pack_path = out / "pack/5_maps.pack"
+    map_pack_path = staged_pack(tree, out) / "5_maps.pack"
     if not map_pack_path.is_file():
         raise fail(f"staged map pack is missing: {map_pack_path}")
     map_names = parse_name_pack(map_pack_path)
@@ -465,7 +480,7 @@ def merge_index_rows(label: str, base_rows: list[str], lane_rows: list[str]) -> 
 
 
 def merge_names_rows(label: str, base_rows: list[str], lane_rows: list[str]) -> list[str]:
-    """Union a base and a lane name table (`pack/<ns>.names`, tools/name_ids.py)
+    """Union a base and a lane name table (`<ns>.names`, tools/name_ids.py)
     into the one table of a full stage.
 
     A line is `id=name` (pinned: a client cache holds the record) or `name`
@@ -505,19 +520,20 @@ def merge_names_rows(label: str, base_rows: list[str], lane_rows: list[str]) -> 
 def merge_pack_indexes(tree: Path, out: Path) -> int:
     """Union the base pack indexes into the staged lane ones, for a full stage.
 
-    Overlay staging leaves `out/pack` holding the lane's indexes alone, because
+    Overlay staging leaves `out/pack/<rev>` holding the lane's indexes alone, because
     `cachepack pack --base` resolves every archive the lane does not name from
     the base cache. A full stage has no base to fall back on, so each index has
     to list the base tree's members too or the cache loses everything the lane
-    did not import.
+    did not import. The base indexes are the tree's own, pack/<rev>/
+    (tools/name_ids.py tree_pack).
     """
 
-    base_pack = tree / "pack"
+    base_pack = tree_pack(tree)
     if not base_pack.is_dir():
         raise fail(f"no base pack indexes under {base_pack}")
     created = 0
     for source in sorted(ensure_plain_tree(base_pack, "base pack index")):
-        destination = out / "pack" / source.relative_to(base_pack)
+        destination = staged_pack(tree, out) / source.relative_to(base_pack)
         if not destination.exists():
             copy_file(source, destination)
             created += 1
@@ -565,7 +581,8 @@ def base_conflict_fingerprints(tree: Path, lane: Path) -> dict[Path, str]:
         if not child.is_dir() or child.name not in {"configs", "pack", *ASSET_ROOTS}:
             continue
         for lane_file in ensure_plain_tree(child, "RS2012 lane"):
-            base = tree / child.name / lane_file.relative_to(child)
+            base_root = tree_pack(tree) if child.name == "pack" else tree / child.name
+            base = base_root / lane_file.relative_to(child)
             # The lane itself can appear below an asset root; it is not a base
             # collision and hashing it would only prove the source copied itself.
             if base.is_file() and lane not in base.parents:
@@ -638,7 +655,9 @@ def stage(tree: Path, out: Path, full: bool = False) -> int:
             continue
         if child.name == LANE_DESCRIPTOR:
             continue
-        if child.is_dir() and child.name in allowed_lane_dirs:
+        if child.is_dir() and child.name == "pack":
+            copied += copy_tree(child, staged_pack(tree, out))
+        elif child.is_dir() and child.name in allowed_lane_dirs:
             copied += copy_tree(child, out / child.name)
         elif child.is_file() and child.suffix in CONFIG_SUFFIXES:
             copy_file(child, out / "configs" / LANE / child.name)

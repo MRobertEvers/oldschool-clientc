@@ -181,7 +181,9 @@ def main():
     npcs, locs = clue_targets(dbrow)
     npc_cfg = parse_blocks(os.path.join(content, "configs", "all.npc"))
     loc_cfg = parse_blocks(os.path.join(content, "configs", "all.loc"))
-    cats = category_names(os.path.join(content, "pack", "category.pack"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    cats = category_names(os.path.join(name_ids.tree_pack(content), "category.pack"))
 
     def cat_of(cfg, name):
         c = cfg.get(name, {}).get("category", ["default"])[0]

@@ -355,7 +355,7 @@ cp_type_by_name(const char* name);
 /*
  * One pack file per namespace.
  *
- * There used to be two arrays per kind — `pack/<ns>.pack` for what the cache's
+ * There used to be two arrays per kind — `pack/<rev>/<ns>.pack` for what the cache's
  * gameval table said and `names/<ns>.pack` for what a human wrote — and the reason
  * was entirely the save path: `cp_names_save` wrote the first straight back out,
  * so an authored name merged into it would be spliced into a file the next unpack
@@ -375,7 +375,7 @@ struct CP_Names
 {
     struct LC_Pack packs[CP_TYPE_COUNT];
     /**
-     * The server's allocation ledger: `pack/<ns>.alloc`, ids `ss_allocate.py`
+     * The server's allocation ledger: `pack/<rev>/<ns>.alloc`, ids `ss_allocate.py`
      * handed out for records the cache does not hold.
      *
      * A second array and not more lines in `packs` — the separation is the
@@ -415,7 +415,7 @@ struct CP_Names
     struct LC_Pack lane_client[CP_TYPE_COUNT];
     /**
      * Our names a client cache holds: the pinned lines (`id=name`) of the
-     * content root's `pack/<ns>.names` (rscache_nameids.h). Also in `alloc`.
+     * content root's `pack/<rev>/<ns>.names` (rscache_nameids.h). Also in `alloc`.
      * A routing statement, the client half `<ns>.client` used to make: the
      * packer routes them to the client (`routing_client_member`).
      */
@@ -467,7 +467,7 @@ struct CP_Names
     int* dbtable_column_count; /* [dbtable_count] */
     int dbtable_count;
     /**
-     * `pack/category.pack` — the one namespace a *config field* refers to that is
+     * `pack/<rev>/category.pack` — the one namespace a *config field* refers to that is
      * not a config type.
      *
      * A category is not a record: the cache has no category group and no gameval
@@ -1039,7 +1039,7 @@ cp_missing_run(
 
 
 /**
- * `membership`: seed `pack/<ns>.client` and `pack/<ns>.server` from the routing
+ * `membership`: seed `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` from the routing
  * the packer already performs, and write nothing else.
  *
  * A separate command rather than a flag on `pack`, because it is not part of
@@ -1143,7 +1143,7 @@ cp_binary_import(
  * a few hundred bytes of near-empty records the client can still ask for. A
  * pack with no --base used to drop them, which is the one way a tree-only
  * cache differed from the original at the index level. They ride as bytes —
- * `configs/<name>.bin`, indexed by `pack/2_configs.pack` like every other
+ * `configs/<name>.bin`, indexed by `pack/<rev>/2_configs.pack` like every other
  * archive of index 2 — because a group with no decoder has no text form to
  * take, and raw is byte-exact by construction.
  *
@@ -1364,8 +1364,8 @@ enum CP_ValueSpell
     CP_VALUE_COORD,     /* level_mx_mz_lx_lz */
     CP_VALUE_REF,       /* a config record's name; `ref` is its CP_TypeId */
     CP_VALUE_ASSET,     /* an asset's name; `ref` is its CP_AssetId */
-    CP_VALUE_STAT,      /* pack/stat.pack */
-    CP_VALUE_CATEGORY,  /* pack/category.pack */
+    CP_VALUE_STAT,      /* pack/<rev>/stat.pack */
+    CP_VALUE_CATEGORY,  /* pack/<rev>/category.pack */
     CP_VALUE_COMPONENT, /* interface:component */
 };
 
@@ -1518,7 +1518,7 @@ cp_resolve_ref_or_null(
  *
  * The `cp_resolve_ref` of the one namespace that is not a config type — see
  * `CP_Names.category`. Same contract: a bare number always wins, a name is looked
- * up in `pack/category.pack`, and an unknown name warns once and returns 0 so the
+ * up in `pack/<rev>/category.pack`, and an unknown name warns once and returns 0 so the
  * record is written without the field rather than with a wrong one.
  */
 int
@@ -1689,12 +1689,19 @@ CP_DECLARE_TYPE(dbtable)
 
 
 /**
- * Where a tree keeps its names: `<srcdir>/<sub>` (`sub` is "pack" or
- * "configs"), or `<srcdir>/<sub>/<rev>` once cp_tree_names_revision(rev) is
- * set: a revision that shares a tree's asset folders keeps its pack files,
- * member indexes, records and meta.ini beside its statements (a revconfig's
- * `[sources] names = revision`; docs/PACK_REVCONFIG.md, "A second revision").
+ * Where a tree keeps its names: `<srcdir>/<sub>/<rev>` once
+ * cp_tree_names_revision(rev) is set: a revision that shares a tree's asset
+ * folders keeps its pack files, member indexes, records and meta.ini beside
+ * its statements (a revconfig's `[sources] names = revision`;
+ * docs/PACK_REVCONFIG.md, "A second revision"). Otherwise the tree's own:
+ * `<srcdir>/pack/<rev>` for "pack", `rev` the tree's revision (cp_tree_rev:
+ * the revconfig's `[sources] rev`, else meta.ini's `[cache] rev_name`; there
+ * is no pack/ root), and `<srcdir>/configs` for "configs". A tree whose
+ * revision is not known exits: main sets it before any command reads a tree
+ * (meta.ini's rev_name, else the command's --rev).
  */
+void
+cp_tree_rev(const char* srcdir, const char* rev);
 void
 cp_tree_names_revision(const char* rev);
 /** The revision cp_tree_names_revision set, or NULL for a tree's own names. */

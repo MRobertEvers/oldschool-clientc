@@ -26,7 +26,7 @@ Usage
                                               note lands in last_failure for the next taker)
     claim.py done <batch> [--pr N] [--no-build]
                                               finish a batch: merge origin/v3 into the
-                                              branch in both repos (pack/*.names tables are
+                                              branch in both repos (pack/<rev>/*.names tables are
                                               unioned, then the pack is rebuilt), push both branches,
                                               print the PR table; with --pr, stamp the v3
                                               claims with the PR number
@@ -106,8 +106,9 @@ REPO = HERE.parent.parent
 QUEUE_REL = "test/quests/QUEUE.tsv"
 LOCK_REL = "test/quests/CONTENT_LOCK"
 SUBMODULE = "OSRS-Content"
-# Our name tables (tools/name_ids.py), the root's and each lane's.
-NAMES_GLOBS = ("osrs-content/pack/*.names", "osrs-content/ported/*/pack/*.names")
+# Our name tables (tools/name_ids.py): each world folder's (pack/<rev>/; there
+# is no pack/ root) and each lane's.
+NAMES_GLOBS = ("osrs-content/pack/*/*.names", "osrs-content/ported/*/pack/*.names")
 REMOTE = "origin"
 BRANCH = "v3"
 WORKTREE_REL = "build/claim_v3_worktree"
@@ -473,7 +474,7 @@ def cmd_pr_sync(args) -> int:
 # ------------------------------------------------------------------ done
 
 def union_names(ours: str, theirs: str, path: str) -> str:
-    """A conflicted name table (`pack/<ns>.names`), merged: origin's text as
+    """A conflicted name table (`pack/<rev>/<ns>.names`), merged: origin's text as
     it stands, then every line of the batch's that names a record origin's
     does not, in the batch's order. Unpinned names store no id (the build
     numbers them, rscache_nameids.h), so appending them is the whole merge;

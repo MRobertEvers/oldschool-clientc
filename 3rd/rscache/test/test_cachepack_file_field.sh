@@ -58,12 +58,12 @@ check "the unpack wrote sprite 970 and script 5 at their names" \
 mkdir -p "$T/sprites/moved" "$T/scripts/moved"
 mv "$T/sprites/sprite_970" "$T/sprites/moved/sprite_970"
 mv "$T/scripts/$script" "$T/scripts/moved/$script"
-sed -i.bak 's#^970=sprite_970$#970=sprite_970 file("moved/sprite_970")#' "$T/pack/8_sprites.pack"
-sed -i.bak 's#^5=script_5$#5=script_5 file("moved/script_5")#' "$T/pack/12_clientscripts.pack"
-rm -f "$T/pack/8_sprites.pack.bak" "$T/pack/12_clientscripts.pack.bak"
+sed -i.bak 's#^970=sprite_970$#970=sprite_970 file("moved/sprite_970")#' "$T/pack/osrs1/8_sprites.pack"
+sed -i.bak 's#^5=script_5$#5=script_5 file("moved/script_5")#' "$T/pack/osrs1/12_clientscripts.pack"
+rm -f "$T/pack/osrs1/8_sprites.pack.bak" "$T/pack/osrs1/12_clientscripts.pack.bak"
 check "the lines carry file()" \
-    'grep -qx "970=sprite_970 file(\"moved/sprite_970\")" "$T/pack/8_sprites.pack" &&
-     grep -qx "5=script_5 file(\"moved/script_5\")" "$T/pack/12_clientscripts.pack"'
+    'grep -qx "970=sprite_970 file(\"moved/sprite_970\")" "$T/pack/osrs1/8_sprites.pack" &&
+     grep -qx "5=script_5 file(\"moved/script_5\")" "$T/pack/osrs1/12_clientscripts.pack"'
 
 "$CP" exact --cache "$CACHE" --rev osrs1 --src "$T" --tmp "$TMP/gate" > "$TMP/exact.log" 2>&1
 check "pack read both from file(): exact PASS" 'grep -q "cachepack exact: PASS" "$TMP/exact.log"'
@@ -74,8 +74,8 @@ rm -rf "$TMP/gate"
 rc=$?
 check "re-unpack ran" '[ $rc -eq 0 ]'
 check "re-unpack keeps file() on both lines" \
-    'grep -qx "970=sprite_970 file(\"moved/sprite_970\")" "$T/pack/8_sprites.pack" &&
-     grep -qx "5=script_5 file(\"moved/script_5\")" "$T/pack/12_clientscripts.pack"'
+    'grep -qx "970=sprite_970 file(\"moved/sprite_970\")" "$T/pack/osrs1/8_sprites.pack" &&
+     grep -qx "5=script_5 file(\"moved/script_5\")" "$T/pack/osrs1/12_clientscripts.pack"'
 check "re-unpack wrote them at the file() path" \
     '[ -f "$T/sprites/moved/sprite_970/pack.meta" ] && [ -f "$T/scripts/moved/$script" ]'
 check "and nothing at the name" \
@@ -83,8 +83,8 @@ check "and nothing at the name" \
 
 # Without file() the moved sprite is looked for at its name, not found, and
 # the gate says which index lost a group.
-sed -i.bak 's#^970=sprite_970 file("moved/sprite_970")$#970=sprite_970#' "$T/pack/8_sprites.pack"
-rm -f "$T/pack/8_sprites.pack.bak"
+sed -i.bak 's#^970=sprite_970 file("moved/sprite_970")$#970=sprite_970#' "$T/pack/osrs1/8_sprites.pack"
+rm -f "$T/pack/osrs1/8_sprites.pack.bak"
 "$CP" exact --cache "$CACHE" --rev osrs1 --src "$T" --tmp "$TMP/gate" > "$TMP/exact2.log" 2>&1
 rc=$?
 check "a line without file() reads at the name: exact fails" '[ $rc -ne 0 ]'

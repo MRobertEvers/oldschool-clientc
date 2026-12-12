@@ -13,6 +13,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SOURCE = REPO / "OSRS-Content/osrs-content"
 GENERATOR = REPO / "tools/gen_dbindex.py"
+sys.path.insert(0, str(REPO / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 
 def run(content: Path, mode: str) -> subprocess.CompletedProcess[str]:
@@ -40,9 +42,11 @@ def main() -> int:
         # the interface names a component value is spelled with.
         for compack in (SOURCE / "configs").glob("*.compack"):
             shutil.copy2(compack, configs / compack.name)
-        (content / "pack").mkdir()
+        rev = name_ids.tree_rev(str(SOURCE))
+        (content / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n", encoding="utf-8")
+        (content / "pack" / rev).mkdir(parents=True)
         for name in ("stat.pack", "category.pack", "3_interfaces.pack"):
-            shutil.copy2(SOURCE / "pack" / name, content / "pack" / name)
+            shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / name, content / "pack" / rev / name)
         (content / "interfaces").mkdir()
         for compack in (SOURCE / "interfaces").glob("*.compack"):
             shutil.copy2(compack, content / "interfaces" / compack.name)
@@ -94,9 +98,9 @@ def main() -> int:
             return 1
 
         # Authored client rows live outside configs/all.dbrow, are pinned in
-        # the tree's name table (pack/dbrow.names), and must become visible to
-        # DB_FIND.
-        pack = content / "pack"
+        # the tree's name table (pack/<rev>/dbrow.names), and must become
+        # visible to DB_FIND.
+        pack = content / "pack" / rev
         (pack / "dbrow.names").write_text(
             "70000=summoning_test_subsection\n"
             "70001=summoning_test_empty\n", encoding="utf-8"

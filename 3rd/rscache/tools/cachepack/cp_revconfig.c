@@ -400,6 +400,9 @@ cp_rev_open(
                        "[sources] names = %s: `tree` or `revision`", names_at->value);
     cp_tree_names_revision(names_at && strcmp(names_at->value, "revision") == 0 ? rev_name
                                                                                 : NULL);
+    /* `tree`: the tree's pack files and names are its revision's folder,
+     * pack/<rev>/ (there is no pack/ root). */
+    cp_tree_rev(ctx->srcdir, rev_name);
     if( ctx->rev_empty_base[0] )
     {
         if( !tool_dat2_create(g_rv.base) )

@@ -154,7 +154,7 @@ end
 def varp_names(content=CONTENT):
     """The varp name table the server boots with, id -> name: the cache's
     (configs/all.varp.compack, `<id>=<name>` lines) and our names
-    (pack/varp.names and each lane's, with the ids the build gives them:
+    (pack/<rev>/varp.names and each lane's, with the ids the build gives them:
     tools/name_ids.py). Empty when the content tree is not checked out
     here."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

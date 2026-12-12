@@ -19,7 +19,9 @@ for line in open(os.path.join(CONTENT, 'configs', 'all.obj.compack'),encoding='l
     k,_,v=line.strip().partition('=')
     if k.isdigit(): objn[int(k)]=v
 snd={}
-for line in open(os.path.join(CONTENT, 'pack', '4_soundeffects.pack'),encoding='latin-1'):
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+for line in open(os.path.join(name_ids.tree_pack(CONTENT), '4_soundeffects.pack'),encoding='latin-1'):
     k,_,v=line.strip().partition('=')
     if k.isdigit(): snd[int(k)]=v
 FAMS=['human_block','leather_hit','blade2','torag_breastplate','dragon_shield','crystal_armour','granite_shield','wood_armour3']

@@ -19,7 +19,7 @@ sites (quest scripts with their own destination) are touched, because
 `teleportation_portals.tsv`/`teleportation_levers.tsv` files) carry no climb
 verb and so no existing category to ride. `configs/maplinks.loc` (generated)
 assigns them a brand new category, `maplink_transition` — allocated by hand
-in `pack/category.pack`, since that file is not part of `sscompile`'s
+in `pack/<rev>/category.pack`, since that file is not part of `sscompile`'s
 automatic id allocation — subject to the same two conflict rules
 `ladder_import.py` applies to `ladders.loc` (don't recategorise a record
 another `.loc` already claims; don't overwrite a named cache category).
@@ -95,6 +95,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 # Every menu verb that changes the player's plane, and BY HOW MANY planes.
 #
@@ -199,7 +200,7 @@ def ops_of(record):
 
 
 def read_category_pack(path):
-    """category id -> name, for pack/category.pack (id=name per line)."""
+    """category id -> name, for pack/<rev>/category.pack (id=name per line)."""
     out = {}
     with open(path, encoding="utf-8") as handle:
         for line in handle:
@@ -1132,7 +1133,7 @@ def main():
     t_table_rows, t_ambiguous, t_dropped_multi = split_unambiguous(t_accepted)
 
     loc_records = read_configs(os.path.join(args.content, "configs", "all.loc"))
-    category_names = read_category_pack(os.path.join(args.content, "pack", "category.pack"))
+    category_names = read_category_pack(os.path.join(name_ids.tree_pack(args.content), "category.pack"))
     other_categories = read_other_loc_categories(args.content, exclude_paths=[transition_loc_path])
     cache_named_categories = {
         name

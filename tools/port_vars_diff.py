@@ -126,8 +126,8 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/all.<ns>.compack) and our name tables (pack/<ns>.names, the
-    root's and every lane's, with the build's ids: tools/name_ids.py)."""
+    (configs/all.<ns>.compack) and our name tables (pack/<rev>/<ns>.names, the
+    tree's and every lane's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}

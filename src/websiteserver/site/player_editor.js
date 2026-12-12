@@ -15,7 +15,7 @@
   var S = JSON.parse(document.getElementById('pe-state').textContent);
   var KEY = S.key;
 
-  /* stat id -> name (pack/stat.pack order). */
+  /* stat id -> name (pack/<rev>/stat.pack order). */
   var SKILL = ['Attack', 'Defence', 'Strength', 'Hitpoints', 'Ranged', 'Prayer', 'Magic', 'Cooking',
     'Woodcutting', 'Fletching', 'Fishing', 'Firemaking', 'Crafting', 'Smithing', 'Mining', 'Herblore',
     'Agility', 'Thieving', 'Slayer', 'Farming', 'Runecraft', 'Hunter', 'Construction', 'Sailing'];

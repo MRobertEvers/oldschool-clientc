@@ -167,7 +167,7 @@ def main() -> int:
     content = tree / "content.ini"
     fields = tree / "fields/inv.ini"
     config = lane / "configs/summoning_bob.inv"
-    root_names = tree / "pack/inv.names"
+    root_names = Path(name_ids.tree_pack(str(tree))) / "inv.names"
     lane_names = lane / "pack/inv.names"
     inputs = (content, fields, config, root_names, lane_names)
     expect(all(path.is_file() for path in inputs), "Phase-6a source inputs are incomplete")
@@ -198,9 +198,10 @@ def main() -> int:
 
         root = names_table(root_names)
         lane_mapping = names_table(lane_names)
-        # The flag-off client never holds it: the root lists it unpinned.
-        expect(BOB in root and root[BOB] is None,
-               f"root inv.names must list {BOB} unpinned, got {root.get(BOB, 'absent')!r}")
+        # The flag-off client never holds it: the base world's inv.names does
+        # not name it at all; only the lane's table does.
+        expect(BOB not in root,
+               f"the tree's inv.names must not list {BOB}, got {root.get(BOB)!r}")
         expect(lane_mapping == {BOB: BOB_ID},
                f"Summoning lane inv.names changed: {lane_mapping}")
         ids = name_ids.id_map(str(tree), "inv")
@@ -258,7 +259,7 @@ def main() -> int:
                 if staged_config.is_file():
                     expect(validate_bob_record(parse_sections(staged_config, config=True)) is None,
                            "staged summoning_bob record changed")
-                staged_names = staged / "pack/inv.names"
+                staged_names = Path(name_ids.tree_pack(str(staged))) / "inv.names"
                 expect(staged_names.is_file() and names_table(staged_names) == {BOB: BOB_ID},
                        "feature-on stage omitted or changed the BoB pinned name")
                 expect((staged / "fields/inv.ini").is_file(),
@@ -278,7 +279,7 @@ def main() -> int:
         try:
             name_ids.name_ids(str(tree), ns)
         except ValueError as exc:
-            errors.append(f"pack/{ns}.names does not load: {exc}")
+            errors.append(f"pack/<rev>/{ns}.names does not load: {exc}")
         checks += 1
 
     return finish(errors, checks)

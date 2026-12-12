@@ -5,7 +5,7 @@
 #include <string.h>
 
 /*
- * Skill names, by protocol id -- content/pack/stat.pack, which is authored
+ * Skill names, by protocol id -- content/pack/<rev>/stat.pack, which is authored
  * rather than imported for exactly this reason: the index is fixed by
  * UPDATE_STAT and by the client's own stat table, so both ends can spell the
  * list out and stay in agreement.

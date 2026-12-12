@@ -24,7 +24,7 @@ vars    Every varp, varbit and varc name loses its id
             varp6402_bankpin_code       -> varp_torirs_bankpin_code (ours)
 
         Ours (`torirs` after the kind) is every name a ledger allocated
-        (`pack/varp.alloc`), every table line at an id the revision's cache
+        (`pack/<rev>/varp.alloc`), every table line at an id the revision's cache
         does not hold that has a record block (the server varbits 20414..,
         a lane's additions), and a lane's own spelling of an id that it
         declares a block for. A line with no block anywhere is a stale
@@ -52,8 +52,8 @@ maps    Lane map text (`ported/*/maps/*.jl2`, `*.jm2`) places locs by name
         the tree's (a name is used only where the lane's tables bind it
         exactly once).
 
-tables  Our name tables lose their ids (rule 3). Each `pack/<type>.alloc`
-        (the root's and each lane's) becomes `pack/<type>.names` in the same
+tables  Our name tables lose their ids (rule 3). Each `<type>.alloc` (the
+        tree's pack/<rev>/ and each lane's pack/) becomes `<type>.names` in the same
         line order: a name that tree's `<type>.client` listed stays pinned
         (`id=name`, a client cache holds it), every other one is a bare name
         the build numbers (rscache_nameids.h); `.alloc`, `.client`,
@@ -239,6 +239,14 @@ def read_table(path: Path) -> list[tuple[int, str]]:
     return out
 
 
+def tree_pack(tree: Path) -> Path:
+    """The tree's own pack folder, `pack/<rev>/` by its meta.ini
+    (tools/name_ids.py tree_pack). A lane's is `ported/<lane>/pack/`."""
+    sys.path.insert(0, str(HERE))
+    import name_ids  # noqa: E402
+    return Path(name_ids.tree_pack(str(tree)))
+
+
 def block_names(dirs: list[Path], kind: str) -> set[str]:
     """Every `[name]` a config file of `kind` declares under `dirs`."""
     names: set[str] = set()
@@ -316,7 +324,7 @@ class VarMap:
                         and gameval[kind] and given is None:
                     self.review.append((kind, ident, name, None))
                 self._add(kind, ident, name, ours=ours, why="table")
-            for ident, name in read_table(tree / "pack" / f"{kind}.alloc"):
+            for ident, name in read_table(tree_pack(tree) / f"{kind}.alloc"):
                 self._add(kind, ident, name, ours=True, why="alloc")
             # A lane's line is ours when any tree declares its record: two
             # lanes carry one copy of `content_restrict_summoning_serverside`
@@ -345,8 +353,8 @@ class VarMap:
         # not take): `varc181_x` is `varc_x` when varc 181 is called that now.
         self.current: dict[tuple[str, int], set[str]] = {}
         for kind in OLD_PREFIX:
-            for root in [tree] + lanes:
-                for path in (root / "configs" / f"all.{kind}.compack", root / "pack" / f"{kind}.alloc"):
+            for root, pack in [(tree, tree_pack(tree))] + [(lane, lane / "pack") for lane in lanes]:
+                for path in (root / "configs" / f"all.{kind}.compack", pack / f"{kind}.alloc"):
                     for ident, name in read_table(path):
                         self.current.setdefault((kind, ident), set()).add(name)
 
@@ -611,7 +619,7 @@ SERVER_ONLY_BASE = 0x01000000
 
 
 def read_names_list(path: Path) -> list[str]:
-    """A membership list (`pack/<type>.client`): one name per line."""
+    """A membership list (`<type>.client`): one name per line."""
     out = []
     if not path.exists():
         return out
@@ -656,8 +664,8 @@ def strip_transmit(tree: Path, names: set[str], write: bool) -> list[str]:
 def step_tables(args, report: list[str]) -> None:
     """Our name tables lose their ids (rule 3 of phase 6).
 
-    Each `pack/<type>.alloc` (the root's, each lane's) becomes
-    `pack/<type>.names` in the same line order: a name some `.client` list
+    Each `<type>.alloc` (the tree's pack/<rev>/, each lane's pack/) becomes
+    `<type>.names` beside it in the same line order: a name some `.client` list
     names stays pinned (`id=name`: a client cache holds it), every other one
     is a bare name the build numbers (rscache_nameids.h). `.alloc`, `.client`
     and `.server` are deleted. With `--report-ids FILE`, `ns old new name
@@ -670,8 +678,8 @@ def step_tables(args, report: list[str]) -> None:
     tree = args.content
     lanes = sorted(p for p in (tree / "ported").iterdir() if p.is_dir() and not is_revision_dir(p)) \
         if (tree / "ported").is_dir() else []
-    roots = [("main", tree)] + [(lane.name, lane) for lane in lanes]
-    kinds = sorted({p.name[:-6] for _n, r in roots for p in (r / "pack").glob("*.alloc")})
+    roots = [("main", tree, tree_pack(tree))] + [(lane.name, lane, lane / "pack") for lane in lanes]
+    kinds = sorted({p.name[:-6] for _n, _r, pack in roots for p in pack.glob("*.alloc")})
     # A table pins exactly the names its own tree's `.client` listed: that
     # tree's client cache holds them. A tree's `.client` may list a name only
     # another tree's ledger holds (the summoning lane's 209 guide dbrows are in
@@ -679,17 +687,17 @@ def step_tables(args, report: list[str]) -> None:
     # root's), so the id is fixed and the record routes to that tree's client
     # only (rscache_nameids.h: a pin anywhere fixes the id everywhere).
     allocs: dict[str, dict[str, int]] = {}
-    for _label, root in roots:
+    for _label, _root, pack in roots:
         for ns in kinds:
-            for ident, name in read_table(root / "pack" / f"{ns}.alloc"):
+            for ident, name in read_table(pack / f"{ns}.alloc"):
                 allocs.setdefault(ns, {}).setdefault(name, ident)
     old: dict[tuple[str, str], int] = {}
     planned: dict[str, dict[str, bool]] = {}   # ns -> name -> pinned in some table
     written = removed = 0
-    for label, root in roots:
+    for label, _root, pack in roots:
         for ns in kinds:
-            alloc = root / "pack" / f"{ns}.alloc"
-            client = set(read_names_list(root / "pack" / f"{ns}.client"))
+            alloc = pack / f"{ns}.alloc"
+            client = set(read_names_list(pack / f"{ns}.client"))
             lines = [NAMES_HEADER.format(ns=ns)]
             have = set()
             for ident, name in read_table(alloc):
@@ -699,20 +707,19 @@ def step_tables(args, report: list[str]) -> None:
                 planned.setdefault(ns, {}).setdefault(name, False)
                 if name in client:
                     planned[ns][name] = True
-            extra = [n for n in read_names_list(root / "pack" / f"{ns}.client")
+            extra = [n for n in read_names_list(pack / f"{ns}.client")
                      if n not in have and n in allocs.get(ns, {})]
             for name in extra:
                 lines.append(f"{allocs[ns][name]}={name}\n")
                 planned.setdefault(ns, {})[name] = True
             if not alloc.exists() and not extra:
                 continue
-            out = root / "pack" / f"{ns}.names"
+            out = pack / f"{ns}.names"
             if args.write:
                 out.write_text("".join(lines), encoding="utf-8")
             written += 1
     gone = []
-    for _label, root in roots:
-        pack = root / "pack"
+    for _label, _root, pack in roots:
         if pack.is_dir():
             gone += sorted(p for p in pack.iterdir() if p.suffix in (".alloc", ".client", ".server"))
     for path in gone:
@@ -722,7 +729,7 @@ def step_tables(args, report: list[str]) -> None:
     # content.ini's `[namespace:*] base = N` floors were ss_allocate.py's; the
     # register now refuses them (content_register.c), so they go too.
     floors = 0
-    for _label, root in roots:
+    for _label, root, _pack in roots:
         ini = root / "content.ini"
         if not ini.is_file():
             continue
@@ -914,9 +921,9 @@ def our_loc_ids(tree: Path, lane: Path | None) -> dict[int, str]:
     """id -> name of every loc the tree allocated that a square of `lane`
     (or of the main tree, `None`) can place: the main ledger and the lane's."""
     out: dict[int, str] = {}
-    # A loc a client cache holds is pinned in our table (`pack/loc.names`;
-    # before rule 3, `pack/loc.alloc`).
-    sources = [tree / "pack" / "loc.alloc", tree / "pack" / "loc.names"]
+    # A loc a client cache holds is pinned in our table (`pack/<rev>/loc.names`;
+    # before rule 3, `loc.alloc` beside it).
+    sources = [tree_pack(tree) / "loc.alloc", tree_pack(tree) / "loc.names"]
     if lane is not None:
         sources += [lane / "pack" / "loc.alloc", lane / "pack" / "loc.names"]
     for path in sources:

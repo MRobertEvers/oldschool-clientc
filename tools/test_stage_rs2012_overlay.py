@@ -43,7 +43,7 @@ def main() -> int:
         out = root / "stage"
         lane = tree / "ported/rs2012_qbd_td"
 
-        put(tree / "meta.ini", "[cache]\n")
+        put(tree / "meta.ini", "[cache]\nrev_name = osrs239\n")
         put(tree / "content.ini", "[content]\n")
         put(tree / "fields/loc.ini", "[name]\nclient=native\n")
         put(tree / "configs/all.inv.compack", "0=base_inv\n")
@@ -138,11 +138,11 @@ def main() -> int:
             assert (out / f"maps/m46_50/{ident}.bin").read_bytes() == base_files[
                 tree / f"maps/m46_50/{ident}.bin"
             ]
-        assert "11826=m46_50\n" in (out / "pack/5_maps.pack").read_text()
+        assert "11826=m46_50\n" in (out / "pack/osrs239/5_maps.pack").read_text()
         # Config layers and their id authorities coexist in the sparse stage.
         assert (out / "configs/all.loc.compack").read_text() == "1=base_loc\n"
         assert "[rs2012_loc_1]" in (out / "configs/rs2012.loc").read_text()
-        assert (out / "pack/loc.names").read_text() == "63000=rs2012_loc_1\n"
+        assert (out / "pack/osrs239/loc.names").read_text() == "63000=rs2012_loc_1\n"
         # The QBD coffer is ours but runtime sizing is cache-backed. Its sparse
         # config and its pinned name (the client holds it at 2000) must
         # therefore travel together; losing either recreates an unknown
@@ -151,7 +151,7 @@ def main() -> int:
         assert (out / "configs/rs2012.inv").read_text() == (
             "[rs2012_qbd_rewardinv]\nsize=10\n"
         )
-        assert (out / "pack/inv.names").read_text() == (
+        assert (out / "pack/osrs239/inv.names").read_text() == (
             "2000=rs2012_qbd_rewardinv\n"
         )
         # Every audio table required by the QBD lane is staged with both its
@@ -163,7 +163,7 @@ def main() -> int:
             "14_musicsamples.pack": "16000=ported/rs2012_qbd_td/fixture_setup\n",
             "15_musicpatches.pack": "1157=ported/rs2012_qbd_td/fixture_patch\n",
         }.items():
-            assert (out / "pack" / pack).read_text() == expected
+            assert (out / "pack/osrs239" / pack).read_text() == expected
         for relative, expected in {
             "synth/ported/rs2012_qbd_td/fixture_synth.synth": b"synth fixture",
             "songs/ported/rs2012_qbd_td/fixture_song.jmid": b"song fixture",

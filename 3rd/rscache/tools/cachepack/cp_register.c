@@ -252,7 +252,7 @@ cp_register_check(void)
         {
             fprintf(stderr,
                     "cachepack: content.ini declares `%s` as `membership = generated`, but "
-                    "nothing generates pack/%s.client or pack/%s.server — the only supported "
+                    "nothing generates %s.client or %s.server — the only supported "
                     "value is `authored`\n",
                     ns, ns, ns);
             violations++;
@@ -266,7 +266,7 @@ cp_register_check(void)
         if( g_entries[i].machine_owned )
             fprintf(stderr,
                     "cachepack: content.ini declares `%s` as `names = cache`, but no gameval "
-                    "archive names it — regenerating pack/%s.pack would delete names nothing "
+                    "archive names it — regenerating %s.pack would delete names nothing "
                     "can put back\n",
                     ns, ns);
         else

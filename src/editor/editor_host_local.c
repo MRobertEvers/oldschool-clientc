@@ -477,7 +477,7 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's `pack/loc.names` and, for a square under
+ * The tables: the main tree's `pack/<rev>/loc.names` and, for a square under
  * `ported/<lane>/`, that lane's, with the ids the build gives their names
  * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
  * numbers it).
@@ -1277,7 +1277,7 @@ local_spawn_save(
         char rel[600];
 
         Editor_SquareKey(key, map_x, map_z);
-        if( !Editor_HostDocPath(EDITOR_DOC_SPAWN, key, 0, rel, sizeof(rel)) )
+        if( !Editor_HostDocPath(host->content_dir, EDITOR_DOC_SPAWN, key, 0, rel, sizeof(rel)) )
             return EDITOR_HOST_REFUSED;
         snprintf(path, sizeof(path), "%s/%s", host->content_dir, rel);
     }
@@ -1299,6 +1299,7 @@ local_spawn_save(
 
 int
 Editor_HostDocPath(
+    const char* content_dir,
     enum Editor_DocKind kind,
     const char* key,
     int part,
@@ -1307,6 +1308,7 @@ Editor_HostDocPath(
 {
     int written;
 
+    assert(content_dir);
     assert(key);
     assert(out);
     assert(out_size > 0);
@@ -1397,7 +1399,14 @@ Editor_HostDocPath(
         else if( strncmp(key, "cs2:", 4) == 0 )
             written = snprintf(out, out_size, "scripts/%s.cs2", key + 4);
         else if( strncmp(key, "pack:", 5) == 0 )
-            written = snprintf(out, out_size, "pack/%s", key + 5);
+        {
+            /* The tree's own revision folder: there is no pack/ root. */
+            char rev[128];
+
+            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+                return 0;
+            written = snprintf(out, out_size, "pack/%s/%s", rev, key + 5);
+        }
         else if( strncmp(key, "compack:", 8) == 0 )
             written = snprintf(out, out_size, "configs/all.%s.compack", key + 8);
         else if( strncmp(key, "configs:", 8) == 0 )
@@ -1770,7 +1779,7 @@ local_doc_load(
     out_blob->size = 0;
     if( kind == EDITOR_DOC_TEXT && part == 0 && Editor_DocKeyValid(kind, key) && strncmp(key, "spawns:", 7) == 0 )
         return scripted_spawns_load(host, key, out_blob);
-    if( !Editor_HostDocPath(kind, key, part, relative, sizeof(relative)) )
+    if( !Editor_HostDocPath(host->content_dir, kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
@@ -1929,7 +1938,7 @@ local_doc_save(
         TORIRS_ERR("editor: refusing to save without the session lock\n");
         return EDITOR_HOST_LOCKED;
     }
-    if( !Editor_HostDocPath(kind, key, part, relative, sizeof(relative)) )
+    if( !Editor_HostDocPath(host->content_dir, kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
     /* A world record authored in a world file is saved back into it. */
     if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )

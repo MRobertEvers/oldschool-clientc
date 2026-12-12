@@ -90,7 +90,7 @@ def _load_var_names() -> dict[str, str]:
     for path in (tree / "configs/all.varbit.compack", tree / "configs/all.varp.compack",
                  tree / "configs/all.varc.compack"):
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
-    # Our varps (pack/varp.names, every lane's): tools/name_ids.py.
+    # Our varps (pack/<rev>/varp.names, every lane's): tools/name_ids.py.
     spelled += list(name_ids.id_map(str(tree), "varp"))
     names = {}
     for name in spelled:

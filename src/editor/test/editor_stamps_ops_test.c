@@ -202,6 +202,8 @@ write_fixture(const char* root)
     make_dir(root, "configs");
     make_dir(root, "maps");
     make_dir(root, "pack");
+    make_dir(root, "pack/t");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
     make_dir(root, "server");
     make_dir(root, "server/scripts");

@@ -35,7 +35,7 @@ if [ ! -x "$CP" ]; then
     exit 1
 fi
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs" "$TMP/tree/pack" "$TMP/tree/interfaces" \
+mkdir -p "$TMP/tree/configs" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
     "$TMP/tree/server/scripts/t" "$TMP/un/configs" "$TMP/re/configs"
 
 # ---- synthetic -------------------------------------------------------------
@@ -47,9 +47,11 @@ printf '0=s_one\n' >"$T/configs/all.struct.compack"
 printf '0=coins\n1=bones\n' >"$T/configs/all.obj.compack"
 printf '0=bank_tab_1\n' >"$T/configs/all.varbit.compack"
 printf '0=row_one\n' >"$T/configs/all.dbrow.compack"
-printf '7=tone\n' >"$T/pack/4_soundeffects.pack"
-printf '0=attack\n2=strength\n' >"$T/pack/stat.pack"
-printf '5=toplevel\n' >"$T/pack/3_interfaces.pack"
+# The names folder is the revision's, pack/<rev>/ (--rev osrs239 below; the
+# tree has no meta.ini to state its own).
+printf '7=tone\n' >"$T/pack/osrs239/4_soundeffects.pack"
+printf '0=attack\n2=strength\n' >"$T/pack/osrs239/stat.pack"
+printf '5=toplevel\n' >"$T/pack/osrs239/3_interfaces.pack"
 printf '3=chat\n' >"$T/interfaces/toplevel.compack"
 cat >"$T/server/scripts/t/t.constant" <<'EOF'
 ^home = 0_50_50_1_1

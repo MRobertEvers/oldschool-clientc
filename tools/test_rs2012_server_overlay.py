@@ -77,7 +77,7 @@ def main() -> int:
         packed = invoke(cachepack, tree)
         combined = packed.stdout + packed.stderr
         assert packed.returncode == 0, combined
-        assert "1 band(s) of names in pack/npc.names" in combined, combined
+        assert "1 band(s) of names in npc.names" in combined, combined
         assert "Server pack: 1 record(s)" in combined, combined
         assert "0 unresolved names" in combined, combined
         assert (tree / "server/pack/main_file_cache.dat2").is_file()

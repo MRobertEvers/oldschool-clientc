@@ -20,7 +20,7 @@ protects, measured on 239 -> 241 (2026-10-20):
                    children 565.. shifted one slot), 0 conflicts. Without it
                    every dialogue opened into `chatbox:567`, which 241 calls
                    `chatoverlay`.
- 3. (no step)     server-only names (`name` alone in `pack/<ns>.names`)
+ 3. (no step)     server-only names (`name` alone in `pack/<rev>/<ns>.names`)
                    store no id: the build numbers them past the highest
                    pinned id, the new cache's included (rscache_nameids.h),
                    so a newer cache never reaches one and nothing is moved.
@@ -88,6 +88,14 @@ TOK = re.compile(r"\$([A-Za-z_][A-Za-z0-9_]*)")
 LOSSLESS = "// @rscache-lossless-v1 "
 BLOCK = re.compile(r"^\[([^\]]+)\]\s*$")
 PACK_LINE = re.compile(r"^(\d+)=(\S+)(.*)$")
+
+
+def tree_pack(tree: Path) -> Path:
+    """A tree's pack folder, `pack/<rev>/` by its meta.ini (tools/name_ids.py
+    tree_pack): an unpack's by the `--rev` it was given."""
+    sys.path.insert(0, str(REPO / "tools"))
+    import name_ids  # noqa: E402
+    return Path(name_ids.tree_pack(str(tree)))
 
 
 class Log:
@@ -197,7 +205,7 @@ def apply_map(text: str, m: dict[str, str]) -> str | None:
 
 def script_files(tree: Path) -> dict[int, Path]:
     """id -> source file (`.cs2`, else `.cs2b`) by the tree's clientscript pack."""
-    names = read_pack(tree / "pack" / "12_clientscripts.pack")
+    names = read_pack(tree_pack(tree) / "12_clientscripts.pack")
     out = {}
     for ident, name in names.items():
         for ext in (".cs2", ".cs2b"):
@@ -251,8 +259,8 @@ def step_cs2(old: Path, raw_old: Path, raw_new: Path, x: Path, rev: str, log: Lo
             if nt != t:
                 src.write_bytes(nt.encode("utf-8", errors="surrogateescape"))
                 log(f"cs2: {src.name} kept by unpack, names re-spelled by id")
-    old_names = read_pack(old / "pack" / "12_clientscripts.pack")
-    x_names = read_pack(x / "pack" / "12_clientscripts.pack")
+    old_names = read_pack(tree_pack(old) / "12_clientscripts.pack")
+    x_names = read_pack(tree_pack(x) / "12_clientscripts.pack")
     ro, rn = script_files(raw_old), script_files(raw_new)
     stale_dir = x / "port" / f"stale_cs2_{rev}"
     counts = {"renamed_exact": 0, "renamed_changed": 0, "no_locals": 0, "unaligned": 0,
@@ -495,10 +503,10 @@ def step_removed_scripts(x: Path, raw_old: Path, raw_new: Path, rev: str, log: L
     `prayer_isavailable` 464, which calls into procs 241 changed, and fails the
     link). The source moves to port/removed_cs2_<rev>/ and its pack line to
     port/removed_cs2_<rev>.pack, kept for the record."""
-    gone = set(read_pack(raw_old / "pack" / "12_clientscripts.pack")) - set(read_pack(raw_new / "pack" / "12_clientscripts.pack"))
+    gone = set(read_pack(tree_pack(raw_old) / "12_clientscripts.pack")) - set(read_pack(tree_pack(raw_new) / "12_clientscripts.pack"))
     if not gone:
         return
-    pack = x / "pack" / "12_clientscripts.pack"
+    pack = tree_pack(x) / "12_clientscripts.pack"
     lines = pack.read_text(encoding="utf-8").splitlines(keepends=True)
     keep, moved = [], []
     for ln in lines:
@@ -514,7 +522,7 @@ def step_removed_scripts(x: Path, raw_old: Path, raw_new: Path, rev: str, log: L
                 os.replace(src, dest / src.name)
     pack.write_text("".join(keep), encoding="utf-8")
     (x / "port" / f"removed_cs2_{rev}.pack").write_text(
-        f"// Clientscripts cache {rev} deleted, moved out of pack/12_clientscripts.pack.\n" + "".join(moved),
+        f"// Clientscripts cache {rev} deleted, moved out of pack/{rev}/12_clientscripts.pack.\n" + "".join(moved),
         encoding="utf-8")
     log(f"clientscripts the new cache deleted: {len(moved)} moved to port/removed_cs2_{rev}/")
 

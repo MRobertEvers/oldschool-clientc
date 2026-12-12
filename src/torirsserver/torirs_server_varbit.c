@@ -6,7 +6,7 @@
  * packs, so authoring them again in a config would be a second source of truth
  * with nothing keeping the two in step.
  *
- * What content owns is the *names*: content/pack/varbit.pack maps
+ * What content owns is the *names*: its varbit names map
  * `weapon_category` to 357 and `combat_level` to 13027, imported from
  * OpenRune's gameval table like every other id.
  *

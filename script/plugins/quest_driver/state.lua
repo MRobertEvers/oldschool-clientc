@@ -628,7 +628,7 @@ function QD.skill.read(name)
 end
 
 -- The stat pack's own fixed protocol table (OSRS-Content/osrs-content/
--- pack/stat.pack: "Skill ids. Fixed by the protocol", torirs_server.h:900-918)
+-- pack/<rev>/stat.pack: "Skill ids. Fixed by the protocol", torirs_server.h:900-918)
 -- -- there is no drive primitive that enumerates stats, only symbol(name)->id
 -- and skill(id)->reading, so snapshot has to name every stat itself to visit
 -- all of them once. Kept off QD (a `QD._` name, private, same convention as

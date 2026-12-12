@@ -13,7 +13,7 @@ symlink for the large pure-asset trees nothing writes:
   - a save writes a temporary beside the target and renames it over the
     symlink, so the edited file becomes a real file in the mirror and the
     original is untouched;
-  - `pack/` is real COPIES: the name tables (`pack/<ns>.names`) are what a
+  - `pack/` is real COPIES: the name tables (`pack/<rev>/<ns>.names`) are what a
     new record appends to, and a tool that rewrites one with open('w') would
     write through a symlink;
   - the pack outputs (`server/scripts/build*`, `server/pack`) are left out:

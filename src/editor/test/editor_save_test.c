@@ -17,6 +17,7 @@
 #include "editor/editor_host.h"
 #include "editor/editor_jm2.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -322,9 +323,15 @@ main(
         size_t size = 0;
         char* text;
 
-        snprintf(path, sizeof(path), "%s/pack", argv[1]);
+        /* The fixture names its revision, t: its tables are in pack/t/. */
+        snprintf(path, sizeof(path), "%s/meta.ini", argv[1]);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("[cache]\nrev_name = t\n", f);
+        fclose(f);
+        snprintf(path, sizeof(path), "%s/pack/t", argv[1]);
         mkdir_p(path);
-        snprintf(path, sizeof(path), "%s/pack/loc.names", argv[1]);
+        snprintf(path, sizeof(path), "%s/pack/t/loc.names", argv[1]);
         f = fopen(path, "wb");
         fputs("// ours\n65000=test_crate\n65001=root_bare\n", f);
         fclose(f);

@@ -124,7 +124,7 @@ tree_membership_path(
     char dir[1100];
 
     cp_tree_dir(dir, sizeof(dir), srcdir, "pack");
-    snprintf(out, out_size, "%s/%s.%s", dir, ns, cp_membership_side_name(side));
+    cp_membership_path(out, out_size, dir, ns, side);
 }
 
 static int
@@ -1228,7 +1228,7 @@ server_band_build(
  * step 3, *enforce*.
  *
  * The field register (`fields/<type>.ini`) says which **fields** reach which
- * side. `pack/<ns>.client` and `pack/<ns>.server` say which **entities** do, and
+ * side. `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say which **entities** do, and
  * until this step nothing read them: the packer asked *where a `[name]` block was
  * authored* — provenance — and consulted one boolean per type. Provenance leaves
  * no artifact a second tool can disagree with, which is the defect the split
@@ -1236,9 +1236,9 @@ server_band_build(
  *
  * ## The rule, per side
  *
- *   client   named in `pack/<ns>.client`, **or** the base cache already holds
+ *   client   named in `pack/<rev>/<ns>.client`, **or** the base cache already holds
  *            (config kind, id).
- *   server   named in `pack/<ns>.server`.
+ *   server   named in `pack/<rev>/<ns>.server`.
  *
  * The second client clause is CONTENT_PACK_PLAN §0's substrate rule stated as a
  * lookup, and it is what lets `<ns>.client` be a *subset* rather than a roster:
@@ -1342,7 +1342,7 @@ struct CP_Routing
     int server_only; /**< records the client side refused, cell (b) or not */
     /* server-side populations */
     int server_by_name;
-    int server_by_alloc; /**< claimed by pack/<ns>.alloc — the allocation is the membership */
+    int server_by_alloc; /**< claimed by pack/<rev>/<ns>.alloc — the allocation is the membership */
     int band_by_alloc;   /**< the same clause, asked by the band gate */
     int server_by_default;
     /* errors */
@@ -1365,7 +1365,7 @@ routing_load(
 
     memset(routing, 0, sizeof(*routing));
     /* No membership files (docs/PACK_REVCONFIG.md, phase 6): a record of ours
-     * a client cache holds is pinned in pack/<ns>.names (`client_ours`), and
+     * a client cache holds is pinned in pack/<rev>/<ns>.names (`client_ours`), and
      * a band is written for a record that states a server field. The two
      * sets stay empty, `present` 0. */
     cp_membership_init(&routing->client, type->name, CP_MEMBERSHIP_CLIENT);
@@ -1528,7 +1528,7 @@ routing_client_member(
          *
          * `configs/all.<type>` is the machine export *of the cache*, so a record
          * the tree did not add is the client's whether or not it also has a
-         * server half — which is exactly what pack/<type>.server's own header
+         * server half — which is exactly what pack/<rev>/<type>.server's own header
          * says: "the two files overlap rather than partition ... 'in the server
          * pack' means 'has a server half', not 'is exclusively ours'".
          *
@@ -1559,10 +1559,10 @@ routing_client_member(
     }
     if( cp_name_find_alloc(ctx, type_id, rec->debugname) >= 0 )
     {
-        /* The allocation ledger claims it. A `pack/<ns>.alloc` id is one
+        /* The allocation ledger claims it. A `pack/<rev>/<ns>.alloc` id is one
          * `ss_allocate.py` handed out past the cache's high-water mark, so the
          * record cannot be the cache's — and restating every allocated name in
-         * `pack/<ns>.server` would be a roster that has to agree with the
+         * `pack/<rev>/<ns>.server` would be a roster that has to agree with the
          * ledger by hand, which is the drift cell (c) kept finding (560 varps,
          * enums, params and structs allocated after the 2026-08-02 seeding,
          * plus every dbrow). The allocation is the membership; `<ns>.client`
@@ -1579,12 +1579,12 @@ routing_client_member(
          * wrong until a file names it, and the exit status says so. */
         if( id < 0 )
             cp_warn(ctx, &routing->cell_c,
-                    "%s [%s] is named by neither pack/%s.client nor pack/%s.server and "
+                    "%s [%s] is named by neither %s.client nor %s.server and "
                     "configs/all.%s.compack gives it no id — nothing can claim it",
                     type->name, rec->debugname, type->name, type->name, type->name);
         else
             cp_warn(ctx, &routing->cell_c,
-                    "%s [%s] is named by neither pack/%s.client nor pack/%s.server, and the "
+                    "%s [%s] is named by neither %s.client nor %s.server, and the "
                     "base cache does not hold %s %d — nothing claims this record",
                     type->name, rec->debugname, type->name, type->name, type->name, id);
         (*errors)++;
@@ -1648,7 +1648,7 @@ routing_server_member(
     {
         cp_warn(ctx, &routing->cell_a,
                 "%s [%s] states %d field(s) fields/%s.ini routes to the server band, and "
-                "pack/%s.server does not name it — an entity cannot carry a field its own "
+                "%s.server does not name it — an entity cannot carry a field its own "
                 "side does not receive",
                 type->name, rec->debugname, stated, type->name, type->name);
         (*errors)++;
@@ -1674,10 +1674,10 @@ routing_report_server(
     const struct CP_Routing* routing)
 {
     if( routing->server_by_name || routing->server_by_default )
-        printf("  %-11s   server: %d by pack/%s.server, %d by the field gate (no file)\n",
+        printf("  %-11s   server: %d by %s.server, %d by the field gate (no file)\n",
                type->name, routing->server_by_name, type->name, routing->server_by_default);
     if( routing->band_by_alloc )
-        printf("  %-11s   server: %d band(s) of names in pack/%s.names\n",
+        printf("  %-11s   server: %d band(s) of names in %s.names\n",
                type->name, routing->band_by_alloc, type->name);
 }
 
@@ -1688,7 +1688,7 @@ routing_report(
     const struct CP_Routing* routing)
 {
     if( routing->client_by_name || routing->client_by_substrate || routing->client_by_rank0 )
-        printf("  %-11s   client: %d pinned in pack/%s.names, %d because the base cache holds "
+        printf("  %-11s   client: %d pinned in %s.names, %d because the base cache holds "
                "them, %d because rank 0 states them\n",
                type->name, routing->client_by_name, type->name, routing->client_by_substrate,
                routing->client_by_rank0);
@@ -1698,7 +1698,7 @@ routing_report(
                "declared for the client (plan §2 cell (b), counted)\n",
                type->name, routing->server_only, routing->cell_b);
     if( routing->server_by_alloc )
-        printf("  %-11s   %d of those are named by pack/%s.names — the name table is "
+        printf("  %-11s   %d of those are named by %s.names — the name table is "
                "the membership\n",
                type->name, routing->server_by_alloc, type->name);
     if( routing->client_by_default )
@@ -2136,7 +2136,7 @@ pack_server_type(
 
         /*
          * The entity gate, after the band and before the id: whether the record
-         * *has* a server half is now a statement in `pack/<type>.server`, and the
+         * *has* a server half is now a statement in `pack/<rev>/<type>.server`, and the
          * band it built is the evidence for or against that statement. Asked here
          * rather than at the top of the loop so the field tallies — and the
          * unresolved-value diagnostics that reach the exit status — still see
@@ -2382,7 +2382,7 @@ states_param(
 }
 
 /*
- * Is `name` a server-only param: one of ours (a `pack/param.names` row) that no
+ * Is `name` a server-only param: one of ours (a `pack/<rev>/param.names` row) that no
  * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "The
  * wire"): no client cache holds the param, its id is ours to renumber, and in
  * the band (0x01000000 + n) opcode 249's 24-bit key cannot even hold it. A
@@ -2517,7 +2517,7 @@ client_view_build(
              * and the tables say no client holds the param: they disagree. */
             fprintf(stderr,
                     "cachepack: %s [%s]: `client = param:%s` projects onto a server-only param "
-                    "-- pin it in pack/param.names, or route the field to the server\n",
+                    "-- pin it in pack/<rev>/param.names, or route the field to the server\n",
                     fields->type, rec->debugname, field->param_name);
             (*out_errors)++;
             continue;
@@ -2588,7 +2588,7 @@ client_view_build(
  * Write the name tables of the namespaces the cache has no table for.
  *
  * `stat` and `category` are not records the client ignores — they are types it
- * has no concept of. They have lived as `pack/<ns>.pack` text re-read at every
+ * has no concept of. They have lived as `pack/<rev>/<ns>.pack` text re-read at every
  * boot, which is the same problem the server band removed for npc, so they get
  * the same destination: an archive in `server/pack`, at a group id from the
  * reserved space `cp_fields.h` justifies.
@@ -3934,7 +3934,7 @@ cp_pack_server_run(
      * until now.
      */
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<ns>.server does not "
+        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
                "claim (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a))\n",
                membership_errors);
     /* Stamped only when the pack is whole and clean: a partial (--types) or
@@ -4327,7 +4327,7 @@ cp_membership_emit(
 /* ---- the membership check, half one: against provenance ------------------ */
 
 /*
- * `cachepack membership --check-only` — hold `pack/<ns>.client` / `.server`
+ * `cachepack membership --check-only` — hold `pack/<rev>/<ns>.client` / `.server`
  * against the *other* statement of the same fact.
  *
  * Step 2 of docs/PACK_ENTITY_SPLIT_PLAN.md §4: *check, do not enforce*. §3.3
@@ -4392,7 +4392,7 @@ struct CP_MembershipVerdict
     int client_cache_record;  /**< rank 0 states it; the file says the tree adds it */
     int client_authored;      /**< agreed */
     /* records neither file names */
-    int server_by_alloc;      /**< claimed by pack/<ns>.alloc — the allocation is the membership */
+    int server_by_alloc;      /**< claimed by pack/<rev>/<ns>.alloc — the allocation is the membership */
     int unclaimed_new;        /**< rank-1-only and in neither file — ERROR, cell (c) */
     int unclaimed_overlay;    /**< an authored overlay on a cache record, unclaimed */
     int unclaimed_unrouted;   /**< ...and it states a field that reaches neither side */
@@ -4520,7 +4520,7 @@ membership_check_type(
         if( !rec )
         {
             cp_warn(ctx, &v->server_unknown,
-                    "pack/%s.server names `%s`, and no config layer states it — the "
+                    "%s.server names `%s`, and no config layer states it — the "
                     "name resolves to no record",
                     type->name, name);
             (*errors)++;
@@ -4541,7 +4541,7 @@ membership_check_type(
             continue;
         }
         cp_warn(ctx, &v->server_no_gate,
-                "pack/%s.server names `%s`, and the tree states nothing for it: no "
+                "%s.server names `%s`, and the tree states nothing for it: no "
                 "block under server/scripts and no field fields/%s.ini routes to the band",
                 type->name, name, type->name);
         (*errors)++;
@@ -4555,7 +4555,7 @@ membership_check_type(
         if( !rec )
         {
             cp_warn(ctx, &v->client_unknown,
-                    "pack/%s.client names `%s`, and no config layer states it — the "
+                    "%s.client names `%s`, and no config layer states it — the "
                     "name resolves to no record",
                     type->name, name);
             (*errors)++;
@@ -4564,7 +4564,7 @@ membership_check_type(
         if( !record_is_client(rec, fields) )
         {
             cp_warn(ctx, &v->client_refused,
-                    "pack/%s.client names `%s`, and the packer's client gate refuses "
+                    "%s.client names `%s`, and the packer's client gate refuses "
                     "it — `records = client` is not stated in fields/%s.ini",
                     type->name, name, type->name);
             (*errors)++;
@@ -4573,7 +4573,7 @@ membership_check_type(
         if( rec->origin_rank == 0 )
         {
             cp_warn(ctx, &v->client_cache_record,
-                    "pack/%s.client names `%s`, which configs/all.%s already states — a "
+                    "%s.client names `%s`, which configs/all.%s already states — a "
                     "membership file lists the records the tree *adds*",
                     type->name, name, type->name);
             continue;
@@ -4616,7 +4616,7 @@ membership_check_type(
         {
             cp_warn(ctx, &v->unclaimed_new,
                     "%s [%s] is stated only under server/scripts and appears in neither "
-                    "pack/%s.client nor pack/%s.server — nothing claims it",
+                    "%s.client nor %s.server — nothing claims it",
                     type->name, rec->debugname, type->name, type->name);
             (*errors)++;
             continue;
@@ -4628,7 +4628,7 @@ membership_check_type(
             {
                 cp_warn(ctx, &v->unclaimed_unrouted,
                         "%s [%s] states `%s`, which fields/%s.ini routes to neither side, "
-                        "and appears in neither pack/%s.client nor pack/%s.server",
+                        "and appears in neither %s.client nor %s.server",
                         type->name, rec->debugname, unrouted, type->name, type->name,
                         type->name);
                 continue;
@@ -4636,7 +4636,7 @@ membership_check_type(
         }
         cp_warn(ctx, &v->unclaimed_overlay,
                 "%s [%s] carries an authored overlay and appears in neither "
-                "pack/%s.client nor pack/%s.server",
+                "%s.client nor %s.server",
                 type->name, rec->debugname, type->name, type->name);
     }
 
@@ -4796,7 +4796,7 @@ cp_membership_check(
                 }
             }
             if( alloc_claimed )
-                printf("  %-11s no membership pair; %d record(s) named by pack/%s.names\n",
+                printf("  %-11s no membership pair; %d record(s) named by %s.names\n",
                        type->name, alloc_claimed, type->name);
             if( invented )
             {
@@ -4862,7 +4862,7 @@ cp_membership_check(
                        type->name, v.client_cache_record, type->name);
             if( v.server_by_alloc )
                 printf("  %-11s   %d record(s) named by neither file and claimed by "
-                       "pack/%s.names\n",
+                       "%s.names\n",
                        type->name, v.server_by_alloc, type->name);
             if( v.unclaimed_overlay )
             {

@@ -55,7 +55,7 @@
  *                      params say `yes`, its dbrows `true`); either reads back
  *     coord            level_mx_mz_lx_lz; `null` for -1
  *     a config record  its name (`null` for -1)
- *     stat, category   the name `pack/stat.pack` / `pack/category.pack` gives
+ *     stat, category   the name `pack/<rev>/stat.pack` / `pack/<rev>/category.pack` gives
  *     component        `interface:component`
  *     synth, interface the asset's name when its pack names it
  *     string           raw (see cp_value_string_*)
@@ -272,7 +272,7 @@ cp_value_id_read(const char* text)
 /* ---- names that are not config records ---------------------------------- */
 
 /*
- * `stat` is a protocol-fixed table the tree states in `pack/stat.pack`, which
+ * `stat` is a protocol-fixed table the tree states in `pack/<rev>/stat.pack`, which
  * cachepack's own name loader does not read; it is loaded here, once per tree.
  * Absent is normal (a fresh unpack directory has none): stats are then numbers.
  */
@@ -471,7 +471,7 @@ cp_value_constant_text(
  *
  * `unpack` and `verify` have the cache's own names (gameval archive 14, in
  * `CP_Names.components`). `pack` opens no cache, so it reads the same names from
- * the tree, where `unpack` wrote them: the interface from `pack/3_interfaces.pack`,
+ * the tree, where `unpack` wrote them: the interface from `pack/<rev>/3_interfaces.pack`,
  * the child from `interfaces/<interface>.compack`. Each `.compack` is loaded once.
  */
 static struct

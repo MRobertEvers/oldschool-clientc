@@ -386,7 +386,7 @@ validate_requirements(void)
 }
 
 /*
- * Every name in `pack/category.pack` names something.
+ * Every name in `pack/<rev>/category.pack` names something.
  *
  * `category` is the tree's one *derived* namespace: LostCity never authors it,
  * it regenerates the table by crawling the `category=` key out of every
@@ -423,7 +423,7 @@ validate_requirements(void)
  *
  *   the cache's      the name is a claim about a cache record and the evidence
  *                    is a record carrying it;
- *   ours             (named in a `pack/category.names` table) no cache record
+ *   ours             (named in a `category.names` table) no cache record
  *                    can carry it, and the evidence is an authored config block
  *                    *stating* it.
  *
@@ -488,7 +488,7 @@ validate_categories(const char* content_dir)
         if( objs == 0 && npcs == 0 && locs == 0 )
         {
             if( is_ours )
-                report_error("category %d (%s) is ours (pack/category.names), so no cache "
+                report_error("category %d (%s) is ours (a category.names table), so no cache "
                              "record can carry it, and no authored .npc/.obj/.loc block "
                              "states it either — a trigger bound to it can never fire",
                              id, name);
@@ -650,7 +650,7 @@ prune_doors(const char* content)
 /*
  * Server-only ids have to clear the cache's own high-water mark.
  *
- * An unpinned name in `pack/<ns>.names` (a record no client cache holds) takes
+ * An unpinned name in `pack/<rev>/<ns>.names` (a record no client cache holds) takes
  * an id past the namespace's pinned high-water mark (rscache_nameids.h,
  * RSCache_ServerOnlyIdBase). The loader computes that mark from the tables:
  * `configs/all.<ns>.compack` and every pinned line of ours. That is only right
@@ -812,7 +812,7 @@ validate_doors(
 
     if( door_closed <= 0 || door_opened <= 0 )
     {
-        report_error("pack/category.pack names no door_closed/door_opened — every pair in "
+        report_error("pack/<rev>/category.pack names no door_closed/door_opened — every pair in "
                      "the door table would go unchecked, which is worse than a bad pair");
         if( archive )
             RSCache_Dat2DiskArchiveFree(archive);

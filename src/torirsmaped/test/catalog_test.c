@@ -7,9 +7,9 @@
  * a ToriRSMapEd would take the tree's lock, which writes a file):
  *   - builds the index and prints how long it took, then refreshes with
  *     nothing changed and prints that;
- *   - every name in every pack/<t>.pack, configs/all.<type>.compack and
+ *   - every name in every pack/<rev>/<t>.pack, configs/all.<type>.compack and
  *     interfaces/<name>.compack is found by exact search with its id, and
- *     every name in every pack/<ns>.names with the id RSCache_NameIdsLoad
+ *     every name in every pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad
  *     gives it;
  *   - the atlas holds every square on disk, the surface and a dungeon are
  *     claimed by the right world-map areas, the instance squares are not.
@@ -262,7 +262,7 @@ check_names_in(
     free(text);
 }
 
-/** Exact-search every name of the root's pack/<ns>.names under `kind`,
+/** Exact-search every name of the tree's pack/<rev>/<ns>.names under `kind`,
  *  with the id the one rule gives it (RSCache_NameIdsLoad). */
 static void
 check_table_names(
@@ -277,7 +277,7 @@ check_table_names(
     char line[1024];
     int records[64];
 
-    snprintf(line, sizeof(line), "pack/%s.names loads", ns);
+    snprintf(line, sizeof(line), "%s.names loads", ns);
     check(RSCache_NameIdsLoad(content, ns, &ids, err, (int)sizeof(err)), line);
     tally->files++;
     for( int r = 0; r < ids.count; r++ )
@@ -299,7 +299,7 @@ check_table_names(
         if( !found )
         {
             if( tally->missing < 10 )
-                fprintf(stderr, "FAIL: pack/%s.names: %s (id %u) not found by exact search\n", ns, row->name,
+                fprintf(stderr, "FAIL: %s.names: %s (id %u) not found by exact search\n", ns, row->name,
                     row->id);
             tally->missing++;
         }
@@ -331,9 +331,10 @@ check_every_pack_name(
     struct dirent* entry;
     char line[256];
 
-    snprintf(dir_path, sizeof(dir_path), "%s/pack", content);
+    /* The tree's own revision folder, pack/<rev>/: there is no pack/ root. */
+    check(RSCache_TreePackDir(content, dir_path, sizeof(dir_path)), "the tree names its revision");
     dir = opendir(dir_path);
-    check(dir != NULL, "pack/ opens");
+    check(dir != NULL, "pack/<rev>/ opens");
     while( dir && (entry = readdir(dir)) != NULL )
     {
         char path[2048];
@@ -342,6 +343,11 @@ check_every_pack_name(
         if( ends_with(entry->d_name, ".pack") )
         {
             snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 5), entry->d_name);
+            /* The layout the revision's pack revconfig generates beside its
+             * sources (the catalog does not list them either). */
+            if( strchr(stem, '.') || strcmp(stem, "24_gamevals") == 0 || strcmp(stem, "32_server") == 0
+                || strcmp(stem, "33_scripts") == 0 || strcmp(stem, "34_mapspawns") == 0 )
+                continue;
             check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
         }
         else if( ends_with(entry->d_name, ".names") )
@@ -349,7 +355,7 @@ check_every_pack_name(
             int kind;
             snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 6), entry->d_name);
             kind = config_kind(stem);
-            check(kind >= 0, "every pack/<ns>.names names a config kind");
+            check(kind >= 0, "every pack/<rev>/<ns>.names names a config kind");
             if( kind >= 0 )
                 check_table_names(catalog, content, stem, (uint32_t)kind, &tables);
         }
@@ -393,14 +399,14 @@ check_every_pack_name(
     if( dir )
         closedir(dir);
 
-    printf("catalog: exact search found %ld/%ld names in %ld pack/*.pack, %ld/%ld in %ld "
+    printf("catalog: exact search found %ld/%ld names in %ld pack/<rev>/*.pack, %ld/%ld in %ld "
            ".names, %ld/%ld in %ld config compacks, %ld/%ld components in %ld interfaces\n",
         packs.names - packs.missing, packs.names, packs.files, tables.names - tables.missing,
         tables.names, tables.files, compacks.names - compacks.missing, compacks.names,
         compacks.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
-    snprintf(line, sizeof(line), "every name in pack/*.pack is found (%ld missing)", packs.missing);
+    snprintf(line, sizeof(line), "every name in pack/<rev>/*.pack is found (%ld missing)", packs.missing);
     check(packs.missing == 0 && packs.names > 100000, line);
-    snprintf(line, sizeof(line), "every name in pack/*.names is found with its id (%ld missing)", tables.missing);
+    snprintf(line, sizeof(line), "every name in pack/<rev>/*.names is found with its id (%ld missing)", tables.missing);
     check(tables.missing == 0 && tables.names > 1000, line);
     snprintf(line, sizeof(line), "every compack name is found (%ld missing)", compacks.missing);
     check(compacks.missing == 0 && compacks.names > 100000, line);
@@ -673,11 +679,11 @@ build_scratch(
     static const char* const copies[] = {
         "configs/all.underlay", "configs/all.underlay.compack", "configs/all.overlay",
         "configs/all.overlay.compack", "maps/m50_50.jm2", "maps/m50_50.jl2",
-        "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc", "pack/stat.pack",
+        "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
         "server/scripts/areas/world/configs/m50_50.spawn",
     };
     static const char* const dirs[] = {
-        "configs", "maps", "worldmap/areas", "pack", "server/scripts/areas/world/configs",
+        "configs", "maps", "worldmap/areas", "pack/t", "server/scripts/areas/world/configs",
         "server/scripts/test_area/configs", "server/scripts/test_area/scripts", "ported/testlane",
     };
     int ok = 1;
@@ -692,6 +698,18 @@ build_scratch(
         snprintf(from, sizeof(from), "%s/%s", content, copies[i]);
         snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);
+    }
+    /* The scratch names its revision, t: its tables are in pack/t/. The stat
+     * table is the real tree's (its pack/<rev>/stat.pack). */
+    {
+        char tree_pack[900];
+
+        check(RSCache_TreePackDir(content, tree_pack, sizeof(tree_pack)), "the content names its revision");
+        snprintf(from, sizeof(from), "%s/stat.pack", tree_pack);
+        snprintf(path, sizeof(path), "%s/pack/t/stat.pack", root);
+        ok &= copy_file(from, path);
+        snprintf(path, sizeof(path), "%s/meta.ini", root);
+        ok &= write_text(path, "[cache]\nrev_name = t\n");
     }
 #define WRITE(rel, text)                                                                           \
     do                                                                                             \
@@ -1124,7 +1142,7 @@ part_d(
 
     /* Paths no scan records: nothing stat'ed, nothing merged. */
     {
-        const char* rels[] = { "maps/m50_50.filepack", "editor/areas.txt", "pack/sub/x.pack",
+        const char* rels[] = { "maps/m50_50.filepack", "editor/areas.txt", "pack/t/sub/x.pack",
             "server/scripts/.hidden/x.rs2", "maps/sub/m50_50.jm2", "ported/x/y/maps/m50_50.jm2" };
         long const merges = merges_of(catalog);
         before = stats_of(catalog);

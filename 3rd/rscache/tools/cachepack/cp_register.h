@@ -9,7 +9,7 @@
  * `content.ini` is the *contract* between them rather than shared code, so this
  * is a second, much smaller reader of the same file. It answers one question:
  *
- *     may cachepack rewrite `pack/<ns>.pack`?
+ *     may cachepack rewrite `pack/<rev>/<ns>.pack`?
  *
  * The answer is no whenever the namespace's `names` authority is anything other
  * than `cache`, because then the file is not machine-owned. Concretely: `stat`
@@ -32,8 +32,8 @@
  *
  * ## The second question: `membership`
  *
- * `pack/<ns>.client` and `pack/<ns>.server` (`cp_membership.h`) are different
- * files from `pack/<ns>.pack` and need their own answer, because `names` cannot
+ * `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` (`cp_membership.h`) are different
+ * files from `pack/<rev>/<ns>.pack` and need their own answer, because `names` cannot
  * carry it. `names = authored` would say the right thing about the membership
  * files and the *wrong* thing about the name table: npc, obj, loc, seq and eight
  * more are named by a gameval archive, so `cp_register_check` refuses to let them
@@ -60,7 +60,7 @@ void
 cp_register_load(const char* srcdir);
 
 /**
- * May cachepack write `pack/<ns>.pack`?
+ * May cachepack write `pack/<rev>/<ns>.pack`?
  *
  * False when the tree declared the namespace's names as authored, derived or
  * imported, and false by default for any namespace with no gameval archive.

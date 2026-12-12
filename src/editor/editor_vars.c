@@ -553,7 +553,7 @@ feed_overlays(
     ToriMem_Free(ToriMem_Editor(), names);
 }
 
-/** Our varp names, the root's pack/varp.names (as before, the lanes'
+/** Our varp names, the tree's pack/<rev>/varp.names (as before, the lanes'
  *  tables are not this tree's vars), with the ids the build gives them
  *  (rscache_nameids.h: the lanes' tables count toward the numbering), fed as
  *  `<id>=<name>` lines. A table that does not load feeds nothing; the reason
@@ -572,7 +572,7 @@ feed_varp_names(
     err[0] = '\0';
     if( !RSCache_NameIdsLoad(content_dir, "varp", &ids, err, (int)sizeof(err)) )
     {
-        TORIRS_LOG("editor: pack/varp.names does not load: %s\n", err);
+        TORIRS_LOG("editor: pack/<rev>/varp.names does not load: %s\n", err);
         return;
     }
     for( int i = 0; i < ids.count; i++ )

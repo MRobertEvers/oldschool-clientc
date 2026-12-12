@@ -23594,7 +23594,7 @@ ToriRSServer_WorldSelftest(void)
              * one line — the decoder reads config opcode 18, ToriRSServer_NpcInfo
              * keeps it, and the id it kept is the id the crawl read out of that
              * record's own group when it minted the name in
-             * `pack/category.pack`. Either half moving breaks it.
+             * `pack/<rev>/category.pack`. Either half moving breaks it.
              *
              * `chicken` and not `goblin`: goblin's 311 is one of the ids the
              * crawl deliberately did *not* name (see port/categories.map), so it
@@ -24434,7 +24434,7 @@ ToriRSServer_WorldSelftest(void)
              *
              * A value here means `npc_combat/bat.combat` said `attack_sound =
              * bat_attack`, `tools/gen_npc_combat.py` resolved that name through
-             * `pack/4_soundeffects.pack` to 292, the compiled config carried the
+             * `pack/<rev>/4_soundeffects.pack` to 292, the compiled config carried the
              * id, `npc_combat.param` declared the param, and the parser filed it
              * — five links, and nothing else in the tree would notice any of
              * them breaking, because a silent npc is the *correct* outcome for
@@ -24541,7 +24541,7 @@ ToriRSServer_WorldSelftest(void)
                  * has to be read in.
                  *
                  * `configs/bas/attack_sounds.obj` spells a swing sound as its
-                 * name in `pack/4_soundeffects.pack`:
+                 * name in `pack/<rev>/4_soundeffects.pack`:
                  * `param=attack_sound_stance1,longbow`. An obj param whose
                  * `.param` block declares no namespace is *guessed* at
                  * (`obj_resolve_param_value`), seq then obj then spotanim then
@@ -29810,7 +29810,7 @@ ToriRSServer_WorldSelftest(void)
              * `door_closed` is `content.ini`'s first server-allocated category
              * (base 8192) and this is the assertion that it *resolved* — the
              * overlay's `category=door_closed` reaching `ToriRSServerLocDef.category`
-             * as a number `pack/category.pack` agrees with. Spelled by name and
+             * as a number `pack/<rev>/category.pack` agrees with. Spelled by name and
              * looked up, because the number is the pack file's to choose.
              */
             SELFTEST_CHECK(def && def->category > 0 &&
@@ -31021,7 +31021,7 @@ ToriRSServer_WorldSelftest(void)
      * This exists because the rung has two halves that fail independently and
      * neither is visible from the other. The cache half is `dat2_config_loc.c`
      * keeping config opcode 61, which nothing else in the selftest reads; the
-     * authored half is `pack/category.pack` resolving a name to an allocated id,
+     * authored half is `pack/<rev>/category.pack` resolving a name to an allocated id,
      * which the door section above asserts one instance of. A test of only one of
      * them passes on a tree where the other is dead, and "the category is -1" is
      * indistinguishable from "no script was bound" at every layer above this.
@@ -31042,7 +31042,7 @@ ToriRSServer_WorldSelftest(void)
         int booth = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "bankbooth");
 
         SELFTEST_CHECK(door_closed > 0 && door_opened > 0,
-                       "pack/category.pack should name both halves of a door: %d/%d",
+                       "pack/<rev>/category.pack should name both halves of a door: %d/%d",
                        door_closed, door_opened);
 
         /* --- source 1, the authored overlay ------------------------------- */
@@ -31090,7 +31090,7 @@ ToriRSServer_WorldSelftest(void)
             int door_right_closed =
                 ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_right_closed");
             SELFTEST_CHECK(gate_main_closed > 0 && gate_outer_closed > 0,
-                           "pack/category.pack should name both fence-gate leaves: %d/%d",
+                           "pack/<rev>/category.pack should name both fence-gate leaves: %d/%d",
                            gate_main_closed, gate_outer_closed);
             /* 5 + the 4 that `tools/door_audit.py --suggest-double-leaf` found
              * placed as long fence gates and wired as single doors (death,
@@ -31173,7 +31173,7 @@ ToriRSServer_WorldSelftest(void)
         }
 
         /* An uncategorised loc is -1, never 0. 0 is the decoder's "unstated" and
-         * `pack/category.pack` refuses to name it, so a 0 reaching the provider
+         * `pack/<rev>/category.pack` refuses to name it, so a 0 reaching the provider
          * could only match a name that must not exist. */
         {
             int uncategorised = -1;
@@ -49223,7 +49223,7 @@ ToriRSServer_WorldSelftest(void)
 
                 memcpy(saved_inv_useon, player->inv, sizeof(saved_inv_useon));
                 SELFTEST_CHECK(fletching >= 0 && crafting >= 0,
-                               "fletching and crafting should resolve in pack/stat.pack, got %d/%d",
+                               "fletching and crafting should resolve in pack/<rev>/stat.pack, got %d/%d",
                                fletching, crafting);
                 for( size_t i = 0; i < sizeof(stats) / sizeof(stats[0]); i++ )
                     if( stats[i] >= 0 )
@@ -51077,7 +51077,7 @@ ToriRSServer_WorldSelftest(void)
                 }
 
                 SELFTEST_CHECK(cooking > 0 && cooking < TORIRSSERVER_STAT_COUNT,
-                               "cooking should resolve out of pack/stat.pack, got %d", cooking);
+                               "cooking should resolve out of pack/<rev>/stat.pack, got %d", cooking);
                 if( cooking < 0 || cooking >= TORIRSSERVER_STAT_COUNT )
                     cooking = 0;
                 cooking_xp_before = player->stat_xp_tenths[cooking];
@@ -65285,7 +65285,7 @@ ToriRSServer_WorldSelftest(void)
                     int want = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY,
                                                       k_picks[i].category);
 
-                    SELFTEST_CHECK(want > 0, "%s: pack/category.pack should name %s, got %d",
+                    SELFTEST_CHECK(want > 0, "%s: pack/<rev>/category.pack should name %s, got %d",
                                    k_picks[i].what, k_picks[i].category, want);
                     SELFTEST_CHECK(ToriRSServer_LocCategory(loc) == want,
                                    "%s: the cache should file it under %s (%d), got %d",

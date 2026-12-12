@@ -807,7 +807,7 @@ cp_binary_import(
  *
  * They ride as raw container bytes under the same two rules as everything else
  * in the tree: the payload is a file in the table's own folder
- * (`configs/<name>.bin`), and the id lives in the index — `pack/2_configs.pack`,
+ * (`configs/<name>.bin`), and the id lives in the index — `pack/<rev>/2_configs.pack`,
  * the same file that names the decoded groups. A group that gains a decoder
  * later simply stops being unclaimed: the type's text form takes over and the
  * `.bin` becomes an orphan to delete, with no migration step.

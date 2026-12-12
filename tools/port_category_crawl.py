@@ -14,14 +14,14 @@ Two domains, one id space, one map file each.
 `npc` came first and `loc` joined it on 2026-08-02, when `dat2_config_loc.c`
 stopped discarding config opcode 61. They are separate *crawls* — a reference
 `.loc` block's `category=` is a different claim from a `.npc` block's — over one
-shared *namespace*: `pack/category.pack` is `id=name` for all three record types
+shared *namespace*: `pack/<rev>/category.pack` is `id=name` for all three record types
 (obj states one too, at opcode 94, and has no reference crawl because LostCity
 authors no obj categories this port needs). So a name minted by one domain is
 visible to the others, which is why `--check` runs every domain and why the pack
 file itself is the collision test: one id, one name, whoever wrote it.
 
 `obj` is deliberately absent as a *crawl* even though `reference_trigger_refs`
-collects the domain. The obj names in `pack/category.pack` were read off the
+collects the domain. The obj names in `pack/<rev>/category.pack` were read off the
 cache by grouping the obj table, not crawled out of the reference, and a crawl
 that re-derived them would answer a question nobody asked.
 
@@ -85,12 +85,15 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 DEFAULT_REF = os.path.expanduser("~/Documents/git_repos/LostCity_Server")
 
-PACK_NAME = os.path.join("pack", "category.pack")
+# The tree's category names: pack/<rev>/category.pack (tools/name_ids.py
+# tree_pack). PACK_NAME is how a message spells it.
+PACK_NAME = os.path.join("pack", "<rev>", "category.pack")
 
 # One map per domain. `npc` keeps the original filename because it is the
 # authority a dozen documents cite by name; a new domain gets a suffix rather
@@ -114,7 +117,7 @@ DOMAINS = {
 DEFAULT_DOMAIN = "npc"
 
 # The disposition vocabulary. `minted` is the only one that asserts the name is
-# in pack/category.pack; every other one asserts it is not.
+# in pack/<rev>/category.pack; every other one asserts it is not.
 MINTED = "minted"
 DISPOSITIONS = {
     MINTED,       # the members agree on one id and the group is that concept
@@ -481,7 +484,7 @@ HEADER = """\
 #   allocated    no cache record states this concept, so the id came from this
 #                tree's own allocation base (8192) rather than being read. A hand
 #                disposition over a derived `orphan`, and the ONE held-back
-#                disposition that REQUIRES the name to be in pack/category.pack —
+#                disposition that REQUIRES the name to be in pack/<rev>/category.pack —
 #                because for an allocated id that file is where the id comes from.
 #                It also requires an authored config block to *state* the
 #                category, which is `ToriRSServer_Pack`'s half of the check, not this
@@ -622,7 +625,7 @@ def check(tree, ref, verbose, domain=DEFAULT_DOMAIN):
               "is the failure" % map_name, file=sys.stderr)
         return 1
 
-    pack = read_pack(os.path.join(tree, PACK_NAME))
+    pack = read_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
     by_name = {}
     for cid, name in pack.items():
         by_name.setdefault(name, cid)
@@ -772,7 +775,7 @@ def main():
         return 0
     if args.check:
         # Every domain, always. The three record types share one
-        # `pack/category.pack`, so checking one map against it and not the other
+        # `pack/<rev>/category.pack`, so checking one map against it and not the other
         # would pass a tree where the two disagree — and `--check` is the build
         # bar, which has no `--domain` to forget to pass. `--report`, `--groups`
         # and `--write-map` are one domain at a time because each is something a

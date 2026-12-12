@@ -9,6 +9,7 @@ Writes one file per config type: the numeric id, the cache's own symbol, and
 import re, sys, pathlib
 
 import config_text
+import name_ids
 
 CONTENT = pathlib.Path(sys.argv[1])
 OUT = pathlib.Path(sys.argv[2])
@@ -99,7 +100,7 @@ for kind, full in [("npc", True), ("loc", False), ("obj", True), ("seq", False),
 # name-only packs: sounds, interfaces, models, sprites
 for pack, label in [("4_soundeffects", "sound"), ("3_interfaces", "interface"),
                     ("0_animations", "anim_archive"), ("8_sprites", "sprite")]:
-    p = CONTENT / "pack" / f"{pack}.pack"
+    p = pathlib.Path(name_ids.tree_pack(str(CONTENT))) / f"{pack}.pack"
     if not p.exists():
         continue
     rows = []
@@ -113,7 +114,7 @@ for pack, label in [("4_soundeffects", "sound"), ("3_interfaces", "interface"),
     if rows:
         rows.sort()
         (OUT / f"cache_{label}_toa.txt").write_text(
-            f"# {label} — {len(rows)} Tombs of Amascut entries from pack/{pack}.pack\n"
+            f"# {label} — {len(rows)} Tombs of Amascut entries from pack/<rev>/{pack}.pack\n"
             + "\n".join(f"{i}\t{n}" for i, n in rows) + "\n", encoding="utf-8")
         print(f"{label}\t{len(rows)}")
 

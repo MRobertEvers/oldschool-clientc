@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import config_text
+import name_ids
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -75,7 +76,7 @@ def check(tree: Path) -> int:
     # and the bare skill spelling `summoning` may occur only here (ported config
     # records use summoning_* so trigger subjects cannot capture this symbol).
     stat_rows: dict[int, str] = {}
-    stat_pack = tree / "pack" / "stat.pack"
+    stat_pack = Path(name_ids.tree_pack(str(tree))) / "stat.pack"
     if stat_pack.is_file():
         for line_no, line in data_lines(stat_pack):
             checked += 1
@@ -117,7 +118,7 @@ def check(tree: Path) -> int:
     # 1198 is a hole in the base clientscript index.  The flag-on lane claims
     # that hole for its dedicated stats cell script; pin both sides so a future
     # cache refresh cannot turn the add into an accidental overwrite.
-    base_scripts = tree / "pack" / "12_clientscripts.pack"
+    base_scripts = Path(name_ids.tree_pack(str(tree))) / "12_clientscripts.pack"
     lane_scripts = lane / "pack" / "12_clientscripts.pack"
     base_script_ids: set[int] = set()
     if base_scripts.is_file():
@@ -207,11 +208,11 @@ def check(tree: Path) -> int:
         if any(path == root or root in path.parents for root in allowed_roots):
             errors.append(f"Summoning client lane contains a symlink: {path} -> {target}")
 
-    # The root's pinned names (`id=name` in pack/<ns>.names: records the base
+    # The tree's pinned names (`id=name` in pack/<rev>/<ns>.names: records the base
     # client cache holds) and its asset packs are the only way otherwise-inert
     # authored records/assets become part of the ordinary bake.  Ported claims
     # belong in the staged lane's pack directory, never here.
-    pack_dir = tree / "pack"
+    pack_dir = Path(name_ids.tree_pack(str(tree)))
     for path in sorted(pack_dir.glob("*.names")) + sorted(pack_dir.glob("[0-9]*.pack")):
         for line_no, line in data_lines(path):
             if path.suffix == ".names" and not re.match(r"^\d+=", line):

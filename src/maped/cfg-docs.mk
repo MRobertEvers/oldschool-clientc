@@ -13,7 +13,7 @@ MAPED_SERVER_SRCS += editor/editor_cfg.c
 # SAVE_AS (a config record copied to a new name, torirs_maped.c
 # handle_save_as), New quest and the catalog number names with editor_alloc.c
 # and the tree's one id rule, 3rd/rscache/src/rscache_nameids.c (the loader
-# every reader of pack/<ns>.names uses). Every binary that links torirs_maped.c
+# every reader of pack/<rev>/<ns>.names uses). Every binary that links torirs_maped.c
 # links them: torirsmaped and the tests through MAPED_SERVER_SRCS, the client
 # through MAPED_CLIENT_SRCS -- which takes editor_alloc.c only: the client
 # links rscache_unity.o, which already carries rscache_nameids.c.

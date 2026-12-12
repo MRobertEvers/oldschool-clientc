@@ -220,53 +220,54 @@ reported(const struct Observed* observed, const char* path)
 }
 
 /*
- * tools/pack_revconfig_init.py writes `pack/<name>/` into the tree it
- * describes: the revconfig, restated name tables and, for every lane the
- * revconfig includes, that lane's member-index additions
- * (`tables/<lane>.<type>.compack`). sscompile's walk of `pack/` recursed into
- * it, so a compile with no `--lane` resolved a lane's records once any
- * revconfig naming that lane had been generated, and the same compile gave
- * different scripts before and after a generation. The walk skips such a
- * directory (it holds a `pack_revconfig_*.ini`) and still reads any other.
+ * There is no pack/ root: the tree's tables are in its revision's folder,
+ * `pack/<rev>/` (meta.ini's rev_name), and sscompile's `--pack` is that
+ * folder. tools/pack_revconfig_init.py writes the revision's pack revconfig
+ * beside those sources: the ini, the tables restated by side and, for every
+ * lane the revconfig includes, that lane's member-index additions
+ * (`tables/<lane>.<type>.compack`), the per-side group lists
+ * (`2_configs.client.pack`, `2_configs.server.pack`) and the generated
+ * indexes (`32_server.pack`). Reading those resolved a lane's records in a
+ * compile with no `--lane`, and `inv` once resolved to a config group. Only
+ * the sources are symbols; without its ini the folder is read like any other.
  */
 static void
 test_revconfig_dir(const char* build_dir)
 {
     struct SSC_Symbols symbols;
     struct Observed observed;
-    char root[512], pack[512], revconfig_dir[600], tables[640], plain[600], path[700];
+    char root[512], pack[600], tables[640], plain[640], path[700];
 
     snprintf(root, sizeof(root), "%s/ssc_symbols_revconfig", build_dir);
     snprintf(pack, sizeof(pack), "%s/pack", root);
-    snprintf(revconfig_dir, sizeof(revconfig_dir), "%s/osrs243lane", pack);
-    snprintf(tables, sizeof(tables), "%s/tables", revconfig_dir);
-    snprintf(plain, sizeof(plain), "%s/extra", pack);
     mkdir(root, 0755);
     mkdir(pack, 0755);
-    mkdir(revconfig_dir, 0755);
+    snprintf(pack, sizeof(pack), "%s/pack/t", root);
+    snprintf(tables, sizeof(tables), "%s/tables", pack);
+    snprintf(plain, sizeof(plain), "%s/extra", pack);
+    mkdir(pack, 0755);
     mkdir(tables, 0755);
     mkdir(plain, 0755);
+    snprintf(path, sizeof(path), "%s/meta.ini", root);
+    write_file(path, "[cache]\nrev_name = t\n");
 
     snprintf(path, sizeof(path), "%s/obj.names", pack);
     write_file(path, "60000=tree_obj\n");
     /* The generator's files: the revconfig, a restated ledger and a lane's
-     * member-index additions, which the tree's own walk must not see. */
-    snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
+     * member-index additions, which the compile must not see. */
+    snprintf(path, sizeof(path), "%s/pack_revconfig_t.ini", pack);
     write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n");
     snprintf(path, sizeof(path), "%s/obj.client.names", tables);
     write_file(path, "60000=tree_obj\n");
     snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
     write_file(path, "61000=lane_only_obj\n");
-    snprintf(path, sizeof(path), "%s/all.npc.compack", revconfig_dir);
-    write_file(path, "62000=revconfig_npc\n");
     /* The case that miscompiled: the server's index-2 pack file names config
      * groups, and its suffix kept it from being taken for an archive-level
      * index, so `inv` resolved to group 5 in 26 scripts. */
-    snprintf(path, sizeof(path), "%s/2_configs.server.pack", revconfig_dir);
+    snprintf(path, sizeof(path), "%s/2_configs.server.pack", pack);
     write_file(path, "5=revconfig_group\n");
-    /* A subdirectory with no revconfig is the tree's own: still read. (A
-     * name table is only ever `<root>/pack/<ns>.names` or a lane's, so the
-     * nested file here is a member index.) */
+    snprintf(path, sizeof(path), "%s/32_server.pack", pack);
+    write_file(path, "9 = server_group\n");
     snprintf(path, sizeof(path), "%s/all.npc.compack", plain);
     write_file(path, "63000=nested_npc\n");
 
@@ -276,32 +277,30 @@ test_revconfig_dir(const char* build_dir)
     symbols.observe_context = &observed;
     SSC_SymbolsLoadPackDir(&symbols, pack);
 
-    check(SSC_IsPackRevConfigDir(revconfig_dir) == 1, "a dir with pack_revconfig_*.ini is one");
+    check(SSC_IsPackRevConfigDir(pack) == 1, "a dir with pack_revconfig_*.ini is one");
     check(SSC_IsPackRevConfigDir(plain) == 0, "a dir without one is not");
-    check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "the tree's ledger resolves");
+    check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "the tree's own table resolves");
     check(SSC_SymbolsFind(&symbols, "lane_only_obj", SSC_SYM_UNKNOWN) == NULL,
           "a revconfig's lane table does not reach the compile");
     check(SSC_SymbolsFind(&symbols, "revconfig_group", SSC_SYM_UNKNOWN) == NULL,
           "nor its 2_configs.server.pack");
-    check(SSC_SymbolsFind(&symbols, "revconfig_npc", SSC_SYM_UNKNOWN) == NULL,
-          "nor does any other file of the revconfig's directory");
-    check(resolved(&symbols, "nested_npc", SSC_SYM_NPC) == 63000,
-          "a plain subdirectory of pack/ is still read");
-    check(reported(&observed, revconfig_dir) == 1,
-          "the skipped directory is reported as a directory input");
+    check(SSC_SymbolsFind(&symbols, "server_group", SSC_SYM_UNKNOWN) == NULL,
+          "nor an index pack no namespace registers (32_server)");
+    check(SSC_SymbolsFind(&symbols, "nested_npc", SSC_SYM_UNKNOWN) == NULL,
+          "nor any folder of the revision's");
+    snprintf(path, sizeof(path), "%s/obj.names", pack);
+    check(reported(&observed, path) == 0, "the tree's table is a file input");
     snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);
-    check(reported(&observed, path) == -1, "and none of its files is");
-    snprintf(path, sizeof(path), "%s/all.npc.compack", plain);
-    check(reported(&observed, path) == 0, "a plain subdirectory's file is a file input");
+    check(reported(&observed, path) == -1, "and none of the generated files is");
     SSC_SymbolsFree(&symbols);
 
-    /* The ini gone, the directory is the tree's again. */
-    snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
+    /* The ini gone, the folder is read like any other. */
+    snprintf(path, sizeof(path), "%s/pack_revconfig_t.ini", pack);
     remove(path);
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, pack);
-    check(resolved(&symbols, "revconfig_npc", SSC_SYM_NPC) == 62000,
-          "without its ini the directory is read like any other");
+    check(resolved(&symbols, "nested_npc", SSC_SYM_NPC) == 63000,
+          "without its ini the folder's subfolders are read");
     SSC_SymbolsFree(&symbols);
 }
 
@@ -609,7 +608,7 @@ test_live_tree(const char* content_dir)
     check(resolved(&symbols, "attackrate", SSC_SYM_PARAM) == 14,
           "live tree: attackrate is param 14");
     /* A pack line such as `12=pvp_store_handle_event_12 hashcode(-1603147075)`
-     * (pack/12_clientscripts.pack) carries provenance for an archive the cache
+     * (pack/<rev>/12_clientscripts.pack) carries provenance for an archive the cache
      * names only by hash; the name ends before it. Without the cut every entry
      * of the packs that carry one loaded under a name no script can spell --
      * which is how `split_init(..., font_496)` once failed against a pack that

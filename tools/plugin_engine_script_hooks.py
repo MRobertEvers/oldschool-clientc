@@ -209,10 +209,12 @@ def main():
         return 0 if args.build else 1
     if not args.stage: parser.error('--stage is required when not checking')
     args.stage.mkdir(parents=True,exist_ok=False)
-    (args.stage/'scripts').mkdir();(args.stage/'pack').mkdir()
+    # The stage's names folder is its revision's, pack/<rev>/ (the pack below
+    # runs with --rev osrs239; there is no pack/ root).
+    (args.stage/'scripts').mkdir();(args.stage/'pack'/'osrs239').mkdir(parents=True)
     name='script_'+str(spec['script_id'])
     (args.stage/'scripts'/(name+'.cs2b')).write_bytes(output)
-    (args.stage/'pack/12_clientscripts.pack').write_text(f"{spec['script_id']}={name}\n")
+    (args.stage/'pack/osrs239/12_clientscripts.pack').write_text(f"{spec['script_id']}={name}\n")
     (args.stage/'archives.txt').write_text(f"scripts={spec['script_id']}\n")
     (args.stage/'hook-receipt.json').write_text(json.dumps(dict(spec=spec,output_sha256=hashlib.sha256(output).hexdigest(),
         runtime_fingerprint=f'{signature:016x}',tool_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()),indent=2)+'\n')

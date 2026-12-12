@@ -110,7 +110,7 @@ RS_KindForNamespace(const char* stem)
             return (enum RS_Kind)i;
     }
     /* The archive-level packs name themselves in the plural, and a couple use
-     * a word the language does not: `pack/7_models.pack`, `0_animations.pack`,
+     * a word the language does not: `pack/<rev>/7_models.pack`, `0_animations.pack`,
      * `12_clientscripts.pack`, `4_soundeffects.pack`. */
     if( strcmp(stem, "models") == 0 )
         return RS_KIND_MODEL;
@@ -853,7 +853,7 @@ scan_config_file(
             continue;
         }
 
-        /* A bare `name` in our name table (`pack/<ns>.names`): a server-only
+        /* A bare `name` in our name table (`pack/<rev>/<ns>.names`): a server-only
          * record, whose id the build gives it (rscache_nameids.h), so none
          * here. */
         if( strcmp(extension, "names") == 0 && is_name_char(*p) )
@@ -935,7 +935,7 @@ scan_config_file(
                         add_alias_at(index, by_id, kind, symbol, NULL);
                     }
 
-                    /* `pack/3_interfaces.pack` says `774=toa_partydetails`,
+                    /* `pack/<rev>/3_interfaces.pack` says `774=toa_partydetails`,
                      * and the decompiler spells that interface `interface_774`
                      * — a name nothing in the tree declares. Binding the alias
                      * to the same line is what makes a decompiled `.cs2`
@@ -1221,7 +1221,7 @@ scan_script_file(struct RS_Index* index, const char* path, int is_client)
 /* Walking a root                                                      */
 /* ------------------------------------------------------------------ */
 
-/** The namespace a `pack/<stem>.<ext>` file describes. */
+/** The namespace a `pack/<rev>/<stem>.<ext>` file describes. */
 static enum RS_Kind
 kind_for_pack_stem(const char* basename)
 {
@@ -1328,7 +1328,7 @@ index_file(struct RS_Index* index, const char* path)
 
     kind = RS_KindForExtension(extension);
 
-    /* `pack/varp.names`, `configs/all.npc.compack`: the namespace is in the
+    /* `pack/<rev>/varp.names`, `configs/all.npc.compack`: the namespace is in the
      * name, not the extension. */
     if( strcmp(extension, "names") == 0 || strcmp(extension, "pack") == 0 ||
         strcmp(extension, "compack") == 0 )

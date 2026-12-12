@@ -38,7 +38,7 @@ enum
     TORIRSMAPED_ACCT_LOADOUT_NAME_MAX = 32,
 };
 
-/** The stat names in protocol order (pack/stat.pack); "?" past the end. */
+/** The stat names in protocol order (pack/<rev>/stat.pack); "?" past the end. */
 static inline const char*
 ToriRSMapEd_AcctStatName(int stat)
 {

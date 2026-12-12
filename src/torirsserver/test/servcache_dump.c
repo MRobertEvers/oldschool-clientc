@@ -54,7 +54,7 @@ ServCacheDump_State(FILE* out)
         fprintf(out, "symbols %d count %d bound %d\n", kind, count,
                 ToriRSServer_ContentSymbolCount((enum ToriRSServerPackKind)kind));
         /* By id: a server cache's name table holds no file order, so the walk
-         * order of `category` and `stat` is ids ascending, not pack/<ns>.pack's
+         * order of `category` and `stat` is ids ascending, not pack/<rev>/<ns>.pack's
          * line order. Lookups are by name or id; the walk is compared as a set. */
         struct SymRow* rows = calloc((size_t)(count ? count : 1), sizeof(*rows));
 

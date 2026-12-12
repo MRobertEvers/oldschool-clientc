@@ -300,7 +300,7 @@ main(
     write_text(path, "base\n");
     snprintf(path, sizeof(path), "%s/worldmap/areas/w.wma", base);
     write_text(path, "w\n");
-    snprintf(path, sizeof(path), "%s/pack/loc.names", base);
+    snprintf(path, sizeof(path), "%s/pack/t/loc.names", base);
     write_text(path, "a\n");
     view_take(&before, base);
 

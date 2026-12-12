@@ -587,6 +587,44 @@ fingerprint_walk(
     closedir(handle);
 }
 
+/* pack/'s world folders: each folder below pack/ except a revision's own
+ * (`.revision`), walked as fingerprint_walk walks it. A file at the top of
+ * pack/ is not an input: there is no pack/ root (docs/PACK_REVCONFIG.md). */
+static void
+fingerprint_walk_pack_folders(
+    struct FingerprintFiles* files,
+    struct RSCache_EntryKinds* kinds,
+    const char* srcdir)
+{
+    char dir[2048];
+    DIR* handle;
+    struct dirent* entry;
+
+    snprintf(dir, sizeof(dir), "%s/pack", srcdir);
+    handle = opendir(dir);
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char child[2048];
+        char path[2048];
+        char marker[2100];
+        struct stat st;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(child, sizeof(child), "pack/%s", entry->d_name);
+        snprintf(path, sizeof(path), "%s/%s", srcdir, child);
+        if( RSCache_EntryKindsIsDir(kinds, path) != 1 )
+            continue;
+        snprintf(marker, sizeof(marker), "%s/.revision", path);
+        if( stat(marker, &st) == 0 )
+            continue;
+        fingerprint_walk(files, kinds, srcdir, child, 0, NULL);
+    }
+    closedir(handle);
+}
+
 static int
 fingerprint_order(
     const void* a,
@@ -644,7 +682,7 @@ fingerprint_collect(
     memset(files, 0, sizeof(*files));
     fingerprint_walk(files, kinds, srcdir, "configs", 0, NULL);
     fingerprint_walk(files, kinds, srcdir, "fields", 0, NULL);
-    fingerprint_walk(files, kinds, srcdir, "pack", 0, NULL);
+    fingerprint_walk_pack_folders(files, kinds, srcdir);
     fingerprint_walk(files, kinds, srcdir, "interfaces", 0, "compack");
     fingerprint_walk(files, kinds, srcdir, "server/scripts", 1, NULL);
     for( int l = 0; l < lane_count; l++ )

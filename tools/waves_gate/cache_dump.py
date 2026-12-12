@@ -49,6 +49,7 @@ from collections import defaultdict, OrderedDict
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import config_text  # noqa: E402  (tools/config_text.py)
+import name_ids  # noqa: E402  (tools/name_ids.py)
 
 # ---------------------------------------------------------------------------
 # Readers. Each returns line numbers so every record can be cited.
@@ -119,9 +120,9 @@ def records(content, kind):
 
 
 def pack(content, name):
-    """id -> (symbol, pack line) from pack/<name>.pack (`id=symbol ...`)."""
+    """id -> (symbol, pack line) from pack/<rev>/<name>.pack (`id=symbol ...`)."""
     out = {}
-    p = content / "pack" / f"{name}.pack"
+    p = pathlib.Path(name_ids.tree_pack(str(content))) / f"{name}.pack"
     if not p.exists():
         return out
     for n, line in enumerate(read_text(p), 1):
@@ -391,6 +392,8 @@ def data_bind(game, content, S, ids, names, recs, cscripts, bound_structs, enum_
 
 def run(game_name, content, out, index_path):
     game = GAMES[game_name]
+    # The tree's pack files, as a dump names them: pack/<rev> (tools/name_ids.py).
+    pk = f"pack/{name_ids.tree_rev(str(content))}"
     kinds = ["npc", "seq", "spotanim", "loc", "obj", "varp", "varbit",
              "enum", "dbrow", "struct"] + game.get("extra_kinds", [])
     ids, names, recs = {}, {}, {}
@@ -815,15 +818,15 @@ def run(game_name, content, out, index_path):
 
     # sounds: name-only pack
     lines = [f"# sound effects -- {len(S.sel['sound'])} selected from "
-             "OSRS-Content/osrs-content/pack/4_soundeffects.pack (Jagex's own names)",
+             f"OSRS-Content/osrs-content/{pk}/4_soundeffects.pack (Jagex's own names)",
              "# why= the selection rule(s); `bind: frame sound of seq N` means the cache",
              "# itself plays it in-band; every other row is a server-side choice.", ""]
     for i in sorted(S.sel["sound"]):
         sym, n = sounds.get(i, ("?", 0))
         head = len(lines) + 1
-        lines.append(f"{i}\t{sym}\t(pack/4_soundeffects.pack:{n})\twhy= {why_text('sound', i)}")
+        lines.append(f"{i}\t{sym}\t({pk}/4_soundeffects.pack:{n})\twhy= {why_text('sound', i)}")
         index["records"].append({"kind": "sound", "id": i, "symbol": sym, "line": head,
-                                 "source": f"pack/4_soundeffects.pack:{n}",
+                                 "source": f"{pk}/4_soundeffects.pack:{n}",
                                  "why": {w: d for w, d in S.sel['sound'][i].items()},
                                  "bindings": []})
     (out / "cache_sounds.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -836,7 +839,7 @@ def run(game_name, content, out, index_path):
     for i in sorted(S.sel["interface"]):
         sym, n = ifaces[i]
         head = len(lines) + 1
-        lines.append(f"[{i}] {sym}    (pack/3_interfaces.pack:{n})")
+        lines.append(f"[{i}] {sym}    ({pk}/3_interfaces.pack:{n})")
         lines.append(f"  why= {why_text('interface', i)}")
         p = content / "interfaces" / f"{sym}.if"
         comps = game["iface_components"].get(sym)
@@ -857,7 +860,7 @@ def run(game_name, content, out, index_path):
         lines.extend(read_by_lines("interface", i))
         lines.append("")
         index["records"].append({"kind": "interface", "id": i, "symbol": sym, "line": head,
-                                 "source": f"pack/3_interfaces.pack:{n}",
+                                 "source": f"{pk}/3_interfaces.pack:{n}",
                                  "why": {w: d for w, d in S.sel['interface'][i].items()},
                                  "bindings": []})
     lines.append("# clientscripts")
@@ -865,7 +868,7 @@ def run(game_name, content, out, index_path):
     for i, whys in cs_sel.items():
         sym, n = cscripts[i]
         head = len(lines) + 1
-        lines.append(f"[clientscript {i}] {sym}    (pack/12_clientscripts.pack:{n})  why= {', '.join(whys)}")
+        lines.append(f"[clientscript {i}] {sym}    ({pk}/12_clientscripts.pack:{n})  why= {', '.join(whys)}")
         p = content / "scripts" / f"{sym}.cs2"
         # a script chosen only because it reads a selected record is quoted
         # at those lines; a script chosen by name or number is quoted whole
@@ -880,7 +883,7 @@ def run(game_name, content, out, index_path):
                 lines.append(f"  (only the lines that name a selected record are quoted)")
         lines.append("")
         index["records"].append({"kind": "clientscript", "id": i, "symbol": sym, "line": head,
-                                 "source": f"pack/12_clientscripts.pack:{n}",
+                                 "source": f"{pk}/12_clientscripts.pack:{n}",
                                  "why": {w: [] for w in whys}, "bindings": []})
     (out / "cache_interfaces.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     counts["interface"] = len(S.sel["interface"])
@@ -934,16 +937,16 @@ def run(game_name, content, out, index_path):
     counts["struct"] = len(struct_rows)
 
     # music and jingles
-    lines = ["# music tracks and jingles -- pack/6_musictracks.pack, pack/11_musicjingles.pack,",
+    lines = [f"# music tracks and jingles -- {pk}/6_musictracks.pack, {pk}/11_musicjingles.pack,",
              "# songs/*.jmid, and the tree's docs/audio/*.tsv rows (paths relative to the worktree)", ""]
     tsv_root = content.parent.parent / "docs" / "audio"
     mus = []
     for i, (sym, n) in songs.items():
         if sym in game["music"] or i in game["music_ids"] or name_match(game, sym):
-            mus.append(("song", i, sym, f"pack/6_musictracks.pack:{n}", "songs"))
+            mus.append(("song", i, sym, f"{pk}/6_musictracks.pack:{n}", "songs"))
     for i, (sym, n) in jingles.items():
         if sym in game["jingles"] or name_match(game, sym):
-            mus.append(("jingle", i, sym, f"pack/11_musicjingles.pack:{n}", "jingles"))
+            mus.append(("jingle", i, sym, f"{pk}/11_musicjingles.pack:{n}", "jingles"))
     for kind, i, sym, src, d in sorted(mus):
         head = len(lines) + 1
         lines.append(f"[{kind} {i}] {sym}    ({src})")
@@ -966,7 +969,7 @@ def run(game_name, content, out, index_path):
                                  "symbol": sym, "line": head, "source": src,
                                  "why": {"name": []}, "bindings": []})
     if not any(k == "jingle" for k, *_ in mus):
-        lines.append("# jingles: no jingle in pack/11_musicjingles.pack matches the name rule "
+        lines.append(f"# jingles: no jingle in {pk}/11_musicjingles.pack matches the name rule "
                      f"or the list {sorted(game['jingles'])}.")
     (out / "cache_music.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     counts["music"] = sum(1 for k, *_ in mus if k == "song")
@@ -1102,7 +1105,7 @@ GAMES = {
         "struct_select": inferno_structs,
         "music": {"inferno"},
         # Mor Ul Rek, the entrance area's track: archive 502 has no recovered
-        # name in pack/6_musictracks.pack (song_502); docs/audio/
+        # name in pack/<rev>/6_musictracks.pack (song_502); docs/audio/
         # music_tracks_osrs239.tsv row 2922 and music_regions.tsv 38_79 name it
         "music_ids": {502},
         "jingles": set(),

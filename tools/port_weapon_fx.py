@@ -68,6 +68,7 @@ import signal
 import sys
 
 import config_text
+import name_ids
 
 HERE =os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -153,7 +154,7 @@ def load_seq_names(path):
 
 
 def load_synth_names(path):
-    """pack/4_soundeffects.pack -> {id: name}.
+    """pack/<rev>/4_soundeffects.pack -> {id: name}.
 
     These used to be `id=synth_id`, the id spelled back at itself, and that is
     why sound params could not be ported: this tool's whole id-safety story is
@@ -294,7 +295,7 @@ class Sources:
         self.objs = load_config(os.path.join(TREE, "configs/all.obj"))
         self.seq_names = load_seq_names(os.path.join(TREE, "configs/all.seq"))
         self.synth_ids = load_synth_names(
-            os.path.join(TREE, "pack/4_soundeffects.pack")
+            os.path.join(name_ids.tree_pack(TREE), "4_soundeffects.pack")
         )
         self.overlays = load_overlays(exclude_overlay)
         self.rsmod = load_objs_toml(OBJS_TOML) if os.path.exists(OBJS_TOML) else {}
@@ -495,7 +496,7 @@ def cmd_write_sounds(src, path):
     ## Why these values are safe to carry across trees
 
     They are names now, not ids. `tools/gen_sound_names.py` fills
-    `pack/4_soundeffects.pack` with Jagex's own config names, so a sound crosses
+    `pack/<rev>/4_soundeffects.pack` with Jagex's own config names, so a sound crosses
     exactly the way an animation does: rsmod's integer is resolved against *this*
     cache's id set and written as the name this cache knows it by, and a row
     whose id this cache lacks is refused rather than written.

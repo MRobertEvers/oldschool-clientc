@@ -10,7 +10,7 @@ port_config_diff — the server-allocated config gate (triage §9 step 3c).
 The five namespaces this covers — `param`, `struct`, `enum`, `dbtable`, `dbrow` —
 are the ones whose ids are *ours*: nothing in cache.osrs239 names a param, a
 struct or an enum the server defines, so each is a bare name in our
-`pack/<ns>.names` and the build numbers it past layer 0's high-water mark
+`pack/<rev>/<ns>.names` and the build numbers it past layer 0's high-water mark
 (tools/name_ids.py). Triage §4
 group C: a 0 % name-resolution rate against the cache is the correct answer here,
 which is exactly why the name-resolution gate (§14) sees nothing in this family.
@@ -152,9 +152,9 @@ class Tree:
             # A ported name listed there is just as landed.
             self.packs[ns].update(name_ids.id_map(tree, ns))
         for ns in ("stat", "category"):
-            self.packs[ns] = load_pack(os.path.join(tree, "pack", "%s.pack" % ns))
+            self.packs[ns] = load_pack(os.path.join(name_ids.tree_pack(tree), "%s.pack" % ns))
         self.packs["interface"] = load_pack(
-            os.path.join(tree, "pack", "3_interfaces.pack"))
+            os.path.join(name_ids.tree_pack(tree), "3_interfaces.pack"))
         self.packs["namedobj"] = self.packs["obj"]
         # `synth` and `midi` have pack files and not one real name in either:
         # 12,010 lines of `synth_<id>` and 881 of `song_<id>`. A filler name is

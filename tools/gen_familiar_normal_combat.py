@@ -986,12 +986,13 @@ def write_audio_table(rows):
 BOUNDARY = os.path.join(DOCS, "roster_boundary_530.json")
 
 # The line-oriented tables a record is spelled in (its name table and the
-# asset packs).  The stage filters these line by line, so admitting a record
-# means retaining its line in each one it appears in.
+# asset packs), in the lane's pack/ (pack_path).  The stage filters these
+# line by line, so admitting a record means retaining its line in each one it
+# appears in.
 PACK_LEDGERS = {
-    "seq": ("pack/seq.names",),
-    "frame_archive": ("pack/0_animations.pack",),
-    "framemap": ("pack/1_skeletons.pack",),
+    "seq": ("seq.names",),
+    "frame_archive": ("0_animations.pack",),
+    "framemap": ("1_skeletons.pack",),
 }
 
 
@@ -1033,7 +1034,7 @@ def pack_lines_for(names):
     lines = []
     for ledgers in PACK_LEDGERS.values():
         for ledger in ledgers:
-            path = pack_path(*ledger.split("/"))
+            path = pack_path("pack", ledger)
             if not os.path.isfile(path):
                 continue
             for line in open(path, encoding="latin-1"):

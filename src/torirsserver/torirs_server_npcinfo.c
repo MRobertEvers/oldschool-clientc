@@ -294,7 +294,7 @@ npc_load_record(
      * accessor applies: a nameless multinpc instance still dispatches, and 1,585
      * of the categorised records in this cache have no name. 0 is the decoder's
      * "no category stated" and is deliberately not a name in
-     * pack/category.pack — binding a trigger to 0 would match everything. */
+     * pack/<rev>/category.pack — binding a trigger to 0 would match everything. */
     g_npcs[id].category = npc->category;
     /* Config opcode 106. Copied rather than borrowed: `RSCache_Dat2ConfigNpcFree`
      * below owns `npc->configs`. Stored above the name gate with `category`, for

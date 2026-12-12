@@ -14,7 +14,7 @@
 #                            the old script.dat in place and the harness then
 #                            happily reports on yesterday's raid
 #   3. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
-# (A new varp needs no id step: its name in pack/varp.names is numbered by the
+# (A new varp needs no id step: its name in pack/<rev>/varp.names is numbered by the
 # build, tools/name_ids.py.)
 #
 # Usage:
@@ -28,6 +28,10 @@ set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 C=OSRS-Content/osrs-content
+# The tree's own pack folder is its revision's, pack/<rev>/ (meta.ini
+# [cache] rev_name); there is no pack/ root.
+REV=$(sed -n 's/^rev_name *= *//p' "$C/meta.ini")
+[ -n "$REV" ] || { echo "$C/meta.ini names no [cache] rev_name" >&2; exit 2; }
 TRACE=build/cox_sim/trace.txt
 
 TICKS=64
@@ -88,12 +92,12 @@ if ! grep -q "^compiled " build/cox_sim/compile.log; then
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
     mkdir -p "$ISO/server/scripts/build"
-    # Own `pack/`, shared `configs/`; lanes through the isolated tree's own
+    # Own `pack/<rev>/`, shared `configs/`; lanes through the isolated tree's own
     # `ported` symlink. Same shape as tools/cox_verify.sh's fallback.
     src/build_opt/sscompile --src "$ISO/server/scripts" \
         --out "$ISO/server/scripts/build" \
         --content-root "$ISO" \
-        --pack "$ISO/pack" --pack $C/configs 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
+        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
     if ! grep -q "^compiled " build/cox_sim/compile_iso.log; then
         echo "ISOLATED COMPILE FAILED - refusing to report a harness result"
         exit 1
@@ -161,9 +165,9 @@ old = "[ai_spawn,olm_head_spawning]\nnpc_settimer(1);"
 assert old in s, "mutation target not found - cox_olm.rs2 moved"
 open(p, 'w').write(s.replace(old, "[ai_spawn,olm_head_spawning]\nnpc_settimer(0);", 1))
 PY
-    PACKDIR=$C/pack
+    PACKDIR=$C/pack/$REV
     ROOTDIR=$C
-    [ -n "$ISO" ] && PACKDIR="$ISO/pack" && ROOTDIR="$ISO"
+    [ -n "$ISO" ] && PACKDIR="$ISO/pack/$REV" && ROOTDIR="$ISO"
     src/build_opt/sscompile --src $SRC --out $SRC/build \
         --content-root $ROOTDIR \
         --pack $PACKDIR --pack $C/configs > build/cox_sim/compile_mutation.log 2>&1

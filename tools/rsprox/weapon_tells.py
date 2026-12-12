@@ -13,9 +13,12 @@ import argparse
 import collections
 import os
 import re
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PACK = os.path.join(ROOT, "OSRS-Content", "osrs-content", "pack")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+PACK = name_ids.tree_pack(os.path.join(ROOT, "OSRS-Content", "osrs-content"))
 
 
 def names(pack):

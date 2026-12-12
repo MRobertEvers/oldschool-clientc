@@ -85,14 +85,26 @@ def var_name(kind: str, raw: str) -> str:
     return f"{kind}_{raw}"
 
 
+def tree_file(tree: Path, rel: Path) -> Path:
+    """`rel` (a name_files path) in `tree`: a `pack/<file>` is in the tree's
+    own revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack),
+    so one rel names the same table in trees of different revisions."""
+    if rel.parts[0] == "pack":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import name_ids  # noqa: E402
+        return Path(name_ids.tree_pack(str(tree))) / rel.relative_to("pack")
+    return tree / rel
+
+
 def name_files(tree: Path) -> list[Path]:
     """Every id=name table the cache names: config member indexes, interface
-    member indexes, and the asset archive packs (`pack/<idx>_<name>.pack`)."""
+    member indexes, and the asset archive packs (`pack/<rev>/<idx>_<name>.pack`,
+    returned as `pack/<idx>_<name>.pack`: tree_file resolves it per tree)."""
     rels = []
     for d, pattern in (("configs", re.compile(r"^all\..+\.compack$")),
                        ("interfaces", re.compile(r".+\.compack$")),
                        ("pack", re.compile(r"^\d+_.+\.pack$"))):
-        root = tree / d
+        root = tree_file(tree, Path(d))
         if not root.is_dir():
             continue
         for f in sorted(os.listdir(root)):
@@ -151,8 +163,8 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
-    cache's member index and our name tables (`pack/<kind>.names`, the
-    root's and every lane's: tools/name_ids.py). Exactly as they are
+    cache's member index and our name tables (`pack/<rev>/<kind>.names`, the
+    tree's and every lane's: tools/name_ids.py). Exactly as they are
     spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
@@ -257,9 +269,9 @@ def write_renames(tree: Path, rows, label: str) -> tuple[str, str]:
 
 
 def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropped: list) -> str | None:
-    ours_path = tree / rel
-    B = read_names(base / rel)
-    T = read_names(theirs / rel)
+    ours_path = tree_file(tree, rel)
+    B = read_names(tree_file(base, rel))
+    T = read_names(tree_file(theirs, rel))
     if not T:
         return None
     kind = VAR_KIND.get(rel.name)
@@ -373,7 +385,7 @@ def main() -> int:
     if not args.write:
         return 0
     for rel, text in edits.items():
-        (args.tree / rel).write_text(text, encoding="utf-8")
+        tree_file(args.tree, rel).write_text(text, encoding="utf-8")
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("w", encoding="utf-8") as fh:
         fh.write("# tools/cache_upgrade_names.py: names changed by the cache upgrade.\n")

@@ -1650,7 +1650,9 @@ def content_index():
     # The cache's own configs carry most categories, as numbers.
     pack_root = os.path.join(os.path.dirname(os.path.dirname(CONTENT_ROOT)))
     category_names = {}
-    category_pack = os.path.join(pack_root, "pack", "category.pack")
+    sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    category_pack = os.path.join(name_ids.tree_pack(pack_root), "category.pack")
     if os.path.isfile(category_pack):
         with open(category_pack, "r", encoding="utf-8", errors="replace") as handle:
             for line in handle:

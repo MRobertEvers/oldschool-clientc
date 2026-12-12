@@ -1274,7 +1274,7 @@ enum
  * underneath (a full helm hides hair + jaw, a platebody hides arms). */
 /*
  * Skills. The index is the protocol's: UPDATE_STAT carries it, the client's own
- * stat table uses it, and content/pack/stat.pack names it. Only the six combat
+ * stat table uses it, and content/pack/<rev>/stat.pack names it. Only the six combat
  * skills are used, but the array includes Sailing (23) and feature-flagged
  * Summoning (24) so every stat id the rev-239 client can store stays in range.
  */
@@ -1682,11 +1682,11 @@ ToriRSServer_ObjInfoParamOverlay(int obj_id, int param_id, int value);
  * cache does not make was unauthorable, and only that kind: the tool ladders are
  * not the example, because this cache already groups all nine axes under 35 and
  * all eight pickaxes under 67. `gem_necklace` is — no record in cache.osrs239
- * carries a category for it, which is why `pack/category.pack` had to allocate
+ * carries a category for it, which is why `pack/<rev>/category.pack` had to allocate
  * one (8212) from the server band, and an allocated id nothing can be assigned
  * to is a name with no members.
  *
- * The id space is `pack/category.pack`, shared with npc and loc; 0 is the
+ * The id space is `pack/<rev>/category.pack`, shared with npc and loc; 0 is the
  * decoder's "unstated" and is refused rather than stored.
  */
 int
@@ -1705,7 +1705,7 @@ ToriRSServer_ObjInfoCount(void);
 /**
  * How many obj records carry this category id.
  *
- * The pack's side of the question. `pack/category.pack` is a *derived* table —
+ * The pack's side of the question. `pack/<rev>/category.pack` is a *derived* table —
  * every line is a claim that this cache groups something under that id — and the
  * only way to check a claim like that is to count the group. Zero means a
  * trigger bound to the name can never fire, which is a content bug the tree can
@@ -1813,7 +1813,7 @@ struct ToriRSServerNpcInfo
      * (`SSVM_ProviderGetByTrigger`: exact type, then category, then `_`).
      *
      * A raw cache id, deliberately: content names one through
-     * `pack/category.pack` and compares, so no name is ever spelled in C.
+     * `pack/<rev>/category.pack` and compares, so no name is ever spelled in C.
      * 9,149 of cache.osrs239's 16,292 npc records carry one, 1,585 of those on
      * a record with no name.
      *
@@ -1894,7 +1894,7 @@ ToriRSServer_NpcResolveTransform(
  * answer "no category" for every one of them, silently, which is the exact
  * failure mode the category rung exists to avoid. This reads the decoded row.
  *
- * Zero is the decoder's zeroed-record default and `pack/category.pack` never
+ * Zero is the decoder's zeroed-record default and `pack/<rev>/category.pack` never
  * names it, so 0 answers -1 here for the same reason `interaction_category`
  * does it for objs: binding a trigger to "unstated" would match every
  * uncategorised npc in the cache.
@@ -2083,7 +2083,7 @@ ToriRSServer_LocFootprint(int loc_id, int* out_width, int* out_length);
  * One field, two sources, one accessor, in this order:
  *
  *   1. the authored overlay — a `.loc` block's `category=` under server/scripts,
- *      resolved through `pack/category.pack` (see `ToriRSServerLocDef.category`);
+ *      resolved through `pack/<rev>/category.pack` (see `ToriRSServerLocDef.category`);
  *   2. the cache's own config opcode 61, on 8,407 of cache.osrs239's 62,194
  *      records;
  *   3. -1.
@@ -2095,7 +2095,7 @@ ToriRSServer_LocFootprint(int loc_id, int* out_width, int* out_length);
  *
  * Ungated on the name for the same reason the npc accessor is: 32,161 of the
  * records carry no name, and those are the ones a group binding exists to reach.
- * 0 is never returned — it is the decoder's "unstated" and `pack/category.pack`
+ * 0 is never returned — it is the decoder's "unstated" and `pack/<rev>/category.pack`
  * refuses to name it.
  */
 int
@@ -6909,7 +6909,7 @@ ToriRSServer_WorldCarrierWritesReset(void);
 void
 ToriRSServer_WorldSyncCombatVarbits(struct ToriRSServer* srv);
 
-/** A varp id by symbol, from content/pack/varp.pack. -1 when unknown, which
+/** A varp id by symbol, from the tree's varp names. -1 when unknown, which
  *  every caller must treat as "do not write" — an undeclared varp is not an
  *  error, it is a content tree that does not use that variable. */
 int

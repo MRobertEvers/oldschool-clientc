@@ -126,7 +126,9 @@ def loc_sw(name, point, rot, turn):
     return (min(p[0] for p in pts), min(p[1] for p in pts))
 OBJS = compack("all.obj.compack") if os.path.exists(os.path.join(CONTENT, "configs", "all.obj.compack")) else {}
 SOUNDS = {}
-with open(os.path.join(CONTENT, "pack", "4_soundeffects.pack"), encoding="latin-1") as _h:
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+with open(os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack"), encoding="latin-1") as _h:
     for _line in _h:
         _k, _, _v = _line.strip().partition("=")
         if _k.isdigit():

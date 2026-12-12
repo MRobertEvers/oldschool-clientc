@@ -27,6 +27,9 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import ModuleType
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 
 REPO = Path(__file__).resolve().parents[1]
 POUCHES = REPO / "docs/summoning_port/pouches_530.json"
@@ -754,7 +757,7 @@ def main() -> int:
                 "real-tree stage contains reserved roster candidate data: " + ", ".join(marker_hits[:10]),
             )
             expect(
-                not (staged / "pack/4_soundeffects.pack").exists(),
+                not (Path(name_ids.tree_pack(str(staged))) / "4_soundeffects.pack").exists(),
                 "review-only-only sound pack leaked into the staged tree",
             )
             post_source_files = [

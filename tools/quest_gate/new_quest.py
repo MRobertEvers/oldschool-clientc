@@ -671,7 +671,7 @@ _VAR_NAMES: dict[str, str] | None = None
 def var_name(name: str) -> str | None:
     """`name` spelled with its kind and id (`cookquest` or `varp_cookquest`
     -> `varp_cookquest`), looked up in all.varp/varbit/varc.compack and
-    our pack/varp.names; None when no declared var has that name."""
+    our pack/<rev>/varp.names; None when no declared var has that name."""
     global _VAR_NAMES
     if _VAR_NAMES is None:
         _VAR_NAMES = lint_quest.load_var_names()

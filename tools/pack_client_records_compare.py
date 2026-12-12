@@ -202,10 +202,11 @@ def presence(built, jagex):
     return report
 
 
-def config_group_names(work):
-    """{group id: type name} from the 2_configs.pack cachepack unpack wrote."""
+def config_group_names(work, rev):
+    """{group id: type name} from the 2_configs.pack cachepack unpack wrote
+    (its names folder is the revision's, pack/<rev>/)."""
     names = {}
-    path = os.path.join(work, "pack", "2_configs.pack")
+    path = os.path.join(work, "pack", rev, "2_configs.pack")
     if os.path.isfile(path):
         for line in open(path, encoding="utf-8", errors="replace"):
             m = re.match(r"\s*(\d+)\s*=\s*([A-Za-z0-9_]+)", line)
@@ -323,7 +324,7 @@ def main():
     work = args.work or tempfile.mkdtemp(prefix="pack_client_records_")
     try:
         changes = decoded_changes(args.cachepack, args.built, args.jagex, args.rev, work)
-        names = config_group_names(work)
+        names = config_group_names(work, args.rev)
     except (RuntimeError, OSError) as e:
         print("pack_client_records_compare: %s" % e, file=sys.stderr)
         return 2

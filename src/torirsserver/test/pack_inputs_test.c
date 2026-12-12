@@ -176,7 +176,7 @@ build(void)
      * reached by the walk of pack/, so listed once), scripts.info. */
     snprintf(path, sizeof(path), "%s/layout/pack_revconfig.ini", g_root);
     CHECK(TorirsPackInputs_AddFile(inputs, path), "the revconfig hashes");
-    snprintf(path, sizeof(path), "%s/tree/pack/../pack/2_configs.pack", g_root);
+    snprintf(path, sizeof(path), "%s/tree/pack/osrs243/../osrs243/2_configs.pack", g_root);
     CHECK(TorirsPackInputs_AddFile(inputs, path), "a pack file hashes");
     snprintf(path, sizeof(path), "%s/out/scripts/scripts.info", g_root);
     CHECK(TorirsPackInputs_AddFile(inputs, path), "scripts.info hashes");
@@ -215,8 +215,8 @@ main(void)
     put("tree/configs/all.npc.compack", "0=hans\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
     put("tree/fields/npc.ini", "[field]\n");
-    put("tree/pack/2_configs.pack", "9=npc\n");
-    put("tree/pack/npc.names", "27400=td\n");
+    put("tree/pack/osrs243/2_configs.pack", "9=npc\n");
+    put("tree/pack/osrs243/npc.names", "27400=td\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3218 0\n");
     put("tree/server/scripts/area/hans.rs2", "[opnpc1,hans]\n");
     put("tree/server/scripts/area/hans.constant", "^x = 1\n");
@@ -259,8 +259,8 @@ main(void)
           "the revconfig outside the content root, through the root");
     CHECK(strstr(g_text, " ../out/scripts/blobs/1\n") != NULL, "a blob");
     CHECK(strstr(g_text, " /") == NULL, "no absolute path");
-    CHECK(strstr(g_text, " pack/2_configs.pack\n") != NULL &&
-              strstr(strstr(g_text, " pack/2_configs.pack\n") + 1, " pack/2_configs.pack\n") == NULL,
+    CHECK(strstr(g_text, " pack/osrs243/2_configs.pack\n") != NULL &&
+              strstr(strstr(g_text, " pack/osrs243/2_configs.pack\n") + 1, " pack/osrs243/2_configs.pack\n") == NULL,
           "a file two ways reach is listed once");
 
     CHECK(strstr(g_text, "server_revconfig") == NULL, "not a server revconfig (no cache is built from it)");
@@ -336,14 +336,14 @@ main(void)
 
     printf("one of each class edited:\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans the Elder\n");
-    put("tree/pack/npc.names", "27400=td\n27401=td2\n");
+    put("tree/pack/osrs243/npc.names", "27400=td\n27401=td2\n");
     put("tree/server/scripts/area/m50_50.spawn", "==== NPC ====\nhans 3222 3217 0\n");
     put("out/scripts/blobs/0", "body0'");
     put("layout/pack_revconfig.ini", "[pack]\nrevision = 244\n");
     put("tree/fields/npc.ini", "[field]\nname=x\n");
     CHECK(check(&seen) == 6, "six edits, %d seen", seen.count);
     CHECK(seen_has(&seen, "edited configs/npc/hans.npc"), "a record source");
-    CHECK(seen_has(&seen, "edited pack/npc.names"), "a name table");
+    CHECK(seen_has(&seen, "edited pack/osrs243/npc.names"), "a name table");
     CHECK(seen_has(&seen, "edited server/scripts/area/m50_50.spawn"), "a .spawn file");
     CHECK(seen_has(&seen, "edited fields/npc.ini"), "a register");
     CHECK(seen_has(&seen, "edited ../out/scripts/blobs/0"), "a script blob");
@@ -394,7 +394,7 @@ main(void)
             "exclude server/scripts/seasonal/x\n"
             "script 0 795ea0b4d2f86bbd 3 0 [ai_queue1,al_kharid_warrior]\n"
             "retired 7 [proc,gone]\n"
-            "input 426 1796993119444941665 f21f746028ee3d3d pack/stat.pack\n"
+            "input 426 1796993119444941665 f21f746028ee3d3d pack/osrs243/stat.pack\n"
             "unit 805 1796993119810621806 73ac065f3b4a0d25 4 server/scripts/a/b.rs2\n";
         size_t length = 0;
         char* stored = TorirsPackInputs_ScriptManifestStored(manifest, sizeof(manifest) - 1, &length);
@@ -408,14 +408,14 @@ main(void)
                                "output script.dat 29012093 d525e84420913528\n"
                                "root strong server/scripts\n"
                                "exclude server/scripts/seasonal/x\n"
-                               "input 426 f21f746028ee3d3d pack/stat.pack\n"
+                               "input 426 f21f746028ee3d3d pack/osrs243/stat.pack\n"
                                "unit 805 73ac065f3b4a0d25 server/scripts/a/b.rs2\n") == 0,
               "config, generation, mtimes, revisions, script and retired lines are gone");
         CHECK(TorirsPackInputs_ScriptManifestStored("torirs-server-pack 1\n", 21, &length) == NULL,
               "another manifest is refused");
         stat_text = TorirsPackInputs_StatText(inputs, manifest, sizeof(manifest) - 1, &length);
         CHECK(strstr(stat_text, "stat 805 1796993119810621806 server/scripts/a/b.rs2\n") &&
-                  strstr(stat_text, "stat 426 1796993119444941665 pack/stat.pack\n"),
+                  strstr(stat_text, "stat 426 1796993119444941665 pack/osrs243/stat.pack\n"),
               "its mtimes are inputs.stat's");
         free(stat_text);
         free(stored);

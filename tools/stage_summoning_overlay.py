@@ -602,15 +602,20 @@ def stage(tree: Path, out: Path, boundary_path: Path) -> int:
 
     # The rows' ids: the lane pins every guide row it adds in its own
     # `pack/dbrow.names` (the lane's client cache holds them), which the lane
-    # copy below stages as the stage's own table. The root's table is not
+    # copy below stages as the stage's own table. The tree's table is not
     # staged: its bare names are server-only, and the stage is a client cache.
     lane_dbrows = lane / "pack" / "dbrow.names"
     if not lane_dbrows.is_file() or lane_dbrows.is_symlink():
         raise fail(f"missing plain lane dbrow name table: {lane_dbrows}")
-    dbindex_pack = tree / "pack" / "21_dbtableindex.pack"
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    dbindex_pack = Path(name_ids.tree_pack(str(tree))) / "21_dbtableindex.pack"
     if not dbindex_pack.is_file() or dbindex_pack.is_symlink():
         raise fail(f"missing plain dbindex archive pack: {dbindex_pack}")
-    copy_file(dbindex_pack, out / "pack" / "21_dbtableindex.pack")
+    # The stage copies the tree's meta.ini, so its pack folder is the tree's
+    # revision's, `<out>/pack/<rev>/`; the lane's `pack/` lands there too.
+    staged_pack = out / "pack" / name_ids.tree_rev(str(tree))
+    copy_file(dbindex_pack, staged_pack / "21_dbtableindex.pack")
     copied += 1
 
     # Lane directories mirror their destination in the staged root.  Config
@@ -624,7 +629,8 @@ def stage(tree: Path, out: Path, boundary_path: Path) -> int:
         if child.is_dir() and child.name in {INTERFACE_OVERLAYS, CONFIG_OVERLAYS}:
             continue
         if child.is_dir() and child.name in {"configs", "interfaces", "scripts", "pack", *ASSET_ROOTS}:
-            copied_here, withheld_here = copy_admitted_tree(child, out / child.name, admission)
+            destination = staged_pack if child.name == "pack" else out / child.name
+            copied_here, withheld_here = copy_admitted_tree(child, destination, admission)
             copied += copied_here
             withheld += withheld_here
         elif child.is_file() and child.suffix in CONFIG_SUFFIXES:

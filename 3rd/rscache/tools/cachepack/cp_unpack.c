@@ -608,6 +608,13 @@ cp_unpack_run(
         fprintf(stderr, "cachepack: cannot create %s\n", dir);
         return 0;
     }
+    /* The names folder, pack/<rev>/ (cp_tree_dir), two levels below srcdir. */
+    cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "pack");
+    if( ensure_dir_p(dir) != 0 )
+    {
+        fprintf(stderr, "cachepack: cannot create %s\n", dir);
+        return 0;
+    }
 
     printf("Seeding names from the cache's gameval table...\n");
     cp_names_seed_from_cache(ctx);

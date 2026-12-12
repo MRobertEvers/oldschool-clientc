@@ -30,7 +30,7 @@ So binding those three ids would open the bank on 38 records whose menu never
 offered it, on the strength of a grouping nobody in either tree has named. An
 *authored* category (`category=bank_booth` on exactly the 78) has no
 over-reach, but it is the same 78 generated blocks moved from a `.rs2` to a
-`.loc`, plus a `pack/category.pack` row, plus overwriting the cache's own
+`.loc`, plus a `pack/<rev>/category.pack` row, plus overwriting the cache's own
 category on 70 of them. The name rung costs less and is what the reference
 does.
 

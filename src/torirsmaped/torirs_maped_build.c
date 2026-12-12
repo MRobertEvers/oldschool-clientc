@@ -2008,7 +2008,7 @@ jobs_note_saved(
         {
             char path[JOBS_SPAWN_PATH_MAX];
             int known = 0;
-            if( !Editor_HostDocPath(EDITOR_DOC_SPAWN, rows[i].key, 0, path, sizeof(path)) )
+            if( !Editor_HostDocPath(maped->content_dir, EDITOR_DOC_SPAWN, rows[i].key, 0, path, sizeof(path)) )
                 continue;
             for( int s = 0; s < jobs->pending_spawn_count; s++ )
             {
@@ -3001,7 +3001,7 @@ handle_run(
     /* A lane's mirror is a snapshot whose links follow the base and whose
      * pack/ copies do not: one commit to the base and the build sees half of
      * it (a script calling a proc in a file the mirror never had, a server
-     * field on an npc its stale pack/npc.names does not list). */
+     * field on an npc its stale pack/<rev>/npc.names does not list). */
     {
         struct ToriRSMapEdLaneCounts counts;
         char why[1024];

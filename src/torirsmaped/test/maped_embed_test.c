@@ -1513,8 +1513,19 @@ main(
 
         snprintf(dir, sizeof(dir), "%s/configs", scratch);
         mkdir_p_or_die(dir);
+        /* The scratch names its revision, t: its name tables are in pack/t/. */
         snprintf(dir, sizeof(dir), "%s/pack", scratch);
         mkdir_p_or_die(dir);
+        snprintf(dir, sizeof(dir), "%s/pack/t", scratch);
+        mkdir_p_or_die(dir);
+        snprintf(path, sizeof(path), "%s/meta.ini", scratch);
+        f = fopen(path, "wb");
+        check(f != NULL, "the scratch's meta.ini is written");
+        if( f )
+        {
+            fputs("[cache]\nrev_name = t\n", f);
+            fclose(f);
+        }
         snprintf(path, sizeof(path), "%s/configs/all.npc", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the npc fixture is written");
@@ -1530,7 +1541,7 @@ main(
             fputs("0=src_npc\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/pack/npc.names", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/npc.names", scratch);
         f = fopen(path, "wb");
         if( f )
         {

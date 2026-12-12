@@ -40,6 +40,7 @@ Sections (--section, default all):
 import argparse
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 
 TICK = re.compile(r"^\[(\d+)\]")
@@ -65,8 +66,10 @@ PORTALS = {"raids_mystics_portal_start": (14, 2), "raids_mystics_portal_middle":
            "raids_mystics_portal_end": (7, 18)}
 # Raw transcripts print a sound as its bare id: name it from the content's list.
 SOUND_NAMES = {}
-_PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content",
-                     "osrs-content", "pack", "4_soundeffects.pack")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+_PACK = os.path.join(name_ids.tree_pack(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                     "OSRS-Content", "osrs-content")), "4_soundeffects.pack")
 if os.path.exists(_PACK):
     for _line in open(_PACK, errors="replace"):
         _k, _, _v = _line.strip().partition("=")

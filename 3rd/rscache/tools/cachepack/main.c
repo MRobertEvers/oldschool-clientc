@@ -9,6 +9,7 @@
 #include "cache_write.h"
 #include "tool_profile.h"
 #include "cp_revconfig.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -61,7 +62,7 @@ usage(void)
         "  set is written `key=default`, a list it sets empty `key=empty`. `keys`\n"
         "  prints those keys per type for the profile.\n"
         "\n"
-        "  unpack  writes pack/<type>.pack (id=name, seeded from the cache's gameval\n"
+        "  unpack  writes pack/<rev>/<type>.pack (id=name, seeded from the cache's gameval\n"
         "          table), configs/all.<type> (text records) and meta.ini.\n"
         "          Existing pack names are never overwritten. With --compare DIR, also\n"
         "          writes a LostCity-style review queue under\n"
@@ -108,7 +109,7 @@ usage(void)
         "          scratch directory and holds each one to its own bar. Exits\n"
         "          non-zero when a bar is missed.\n"
         "  membership\n"
-        "          seeds pack/<ns>.client and pack/<ns>.server — which *entities*\n"
+        "          seeds pack/<rev>/<ns>.client and pack/<rev>/<ns>.server — which *entities*\n"
         "          have a half on each side, as bare names, the ids coming from the\n"
         "          namespace both sides share. Written from the two gates the packer\n"
         "          already applies, so they state today's routing rather than a new\n"
@@ -135,7 +136,7 @@ usage(void)
         "  --archive-list F restrict asset import to <asset>=<archive id> rows in F\n"
         "  --raw-assets    skip the friendly decoders, so every asset writes its raw\n"
         "                  payload. Use when a decoded form is in the way.\n"
-        "  --gamevals      on pack, write pack/<ns>.pack back into the cache's own\n"
+        "  --gamevals      on pack, write pack/<rev>/<ns>.pack back into the cache's own\n"
         "                  symbol table (idx 24), so the cache is self-describing.\n"
         "                  Names go out normalised, and archive 14 is skipped because\n"
         "                  it nests components inside interfaces. Nothing outside\n"
@@ -927,6 +928,15 @@ main(int argc, char** argv)
         return 1;
     }
 
+    /* The tree's names folder, pack/<rev>/ (cp_tree_dir): the tree's own
+     * revision, or for a tree that states none yet (an unpack into an empty
+     * directory, which writes this rev_name into its meta.ini) the command's. */
+    {
+        char tree_rev[64];
+
+        cp_tree_rev(src_dir, RSCache_TreeRev(src_dir, tree_rev, sizeof(tree_rev)) ? tree_rev : ctx.rev_name);
+    }
+
     /*
      * The whole server pack, already current: answered from stats against the
      * input list the last build recorded, before any name table is loaded —
@@ -1260,10 +1270,10 @@ main(int argc, char** argv)
     else if( strcmp(command, "membership") == 0 )
     {
         /* There are no membership files (docs/PACK_REVCONFIG.md, phase 6):
-         * a record of ours a client cache holds is pinned in pack/<ns>.names,
+         * a record of ours a client cache holds is pinned in pack/<rev>/<ns>.names,
          * and a band is written for a record that states a server field. */
         fprintf(stderr, "cachepack: `membership` is gone: pin a record of ours a client holds "
-                        "in pack/<ns>.names (id=name)\n");
+                        "in pack/<rev>/<ns>.names (id=name)\n");
         (void)check_only;
         rc = 2;
     }

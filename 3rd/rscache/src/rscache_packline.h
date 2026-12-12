@@ -3,7 +3,7 @@
 
 /*
  * The fields after the name on a pack line: one grammar for a tree's
- * `pack/<n>_<name>.pack` (tools/port_lostcity/lc_pack.c) and a pack
+ * `pack/<rev>/<n>_<name>.pack` (tools/port_lostcity/lc_pack.c) and a pack
  * revconfig's group lines (rscache_packrevconfig.c).
  *
  *     <name> [hashname("<text>") | hashcode(<int>)] [file("<path>")]

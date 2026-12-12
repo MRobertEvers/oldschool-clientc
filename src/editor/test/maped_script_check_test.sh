@@ -22,8 +22,10 @@ check() {
 }
 
 rm -rf "$t"
-mkdir -p "$t/content/server/scripts/areas/x/scripts" "$t/content/pack" "$t/content/configs" \
+mkdir -p "$t/content/server/scripts/areas/x/scripts" "$t/content/pack/t" "$t/content/configs" \
     "$t/work/puts/areas/x/scripts"
+# The tree's pack folder is its revision's, pack/<rev_name>/ (meta.ini).
+printf '[cache]\nrev_name = t\n' > "$t/content/meta.ini"
 printf '[opnpc1,hans]\nmes("a");\n' > "$t/content/server/scripts/areas/x/scripts/hans.rs2"
 printf '[opnpc1,hans]\nmes2("a");\n' > "$t/work/puts/areas/x/scripts/hans.rs2"
 cat > "$t/fake_sscompile" <<'EOF'

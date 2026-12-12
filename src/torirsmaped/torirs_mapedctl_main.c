@@ -37,7 +37,7 @@
  *   cfg-copy <type> <name> <new_name>
  *                          SAVE_AS: copy the loc / npc / obj definition
  *                          <name> to <new_name> with a fresh id pinned in
- *                          pack/<type>.names,
+ *                          pack/<rev>/<type>.names,
  *                          as one undo step; unsaved until save or RUN
  *   tile-height <mx> <mz> <level> <lx> <lz> <height>
  *                          one TILE command on square m<mx>_<mz>: the tile

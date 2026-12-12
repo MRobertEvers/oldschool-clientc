@@ -31,8 +31,10 @@ FILES = {
     "configs/all.varbit.compack": "0=varb0_golem\n1=varb1_varbit_1\n5=varb5_gone\n7=varb7_menagerie\n",
     "configs/all.varc.compack": "0=varc0_meslayermode\n",
     "configs/all.varbit": "[varb0_golem]\nbasevar=varp0_cookquest\n\n[varb7_menagerie]\nbasevar=varp6400_bankpin\n",
-    "pack/varp.alloc": "// ours\n6400=varp6400_bankpin\n6401=varp6401_ge_offer\n",
-    "pack/loc.alloc": "65000=thistle_door\n",
+    # The tree's own pack folder is its revision's, pack/<rev>/ (meta.ini).
+    "meta.ini": "[cache]\nrev_name = osrs243\n",
+    "pack/osrs243/varp.alloc": "// ours\n6400=varp6400_bankpin\n6401=varp6401_ge_offer\n",
+    "pack/osrs243/loc.alloc": "65000=thistle_door\n",
     "ported/lane1/configs/all.varbit.compack": "0=varb0_golem\n9=varb9_lane_thing\n",
     "ported/lane1/configs/lane.varbit": "[varb9_lane_thing]\nbasevar=varp2_qp\n",
     "ported/lane1/pack/loc.alloc": "64400=lane_wall\n",
@@ -107,7 +109,7 @@ class Migrate(unittest.TestCase):
         self.assertIn("%varbit_golem_x = 1;", script, "a longer word is not a var")
         self.assertIn("%varbit_1 = %varp_qp;", script)
         self.assertIn("basevar=varp_torirs_bankpin", read(self.tree, "configs/all.varbit"))
-        self.assertIn("6400=varp_torirs_bankpin", read(self.tree, "pack/varp.alloc"))
+        self.assertIn("6400=varp_torirs_bankpin", read(self.tree, "pack/osrs243/varp.alloc"))
         self.assertIn("%varc_meslayermode", read(self.tree, "scripts/s.cs2"))
         renames = read(self.tree, "port/renames.compack")
         self.assertIn("varp varp6400_bankpin=varp_torirs_bankpin\n", renames)
@@ -162,8 +164,8 @@ class Migrate(unittest.TestCase):
             m.cache_group_files = saved
 
     def test_tables_step(self):
-        (self.tree / "pack/loc.client").write_text("// ours a client sees\nthistle_door\n")
-        (self.tree / "pack/loc.server").write_text("some_jagex_loc\n")
+        (self.tree / "pack/osrs243/loc.client").write_text("// ours a client sees\nthistle_door\n")
+        (self.tree / "pack/osrs243/loc.server").write_text("some_jagex_loc\n")
         (self.tree / "ported/lane1/pack/loc.client").write_text("lane_wall\n")
         (self.tree / "content.ini").write_text(
             "[pack]\nbase = kept\n\n[namespace:varp]\nids  = server\nbase = 6400\n\n"
@@ -186,14 +188,15 @@ class Migrate(unittest.TestCase):
                          "the namespace floors go, nothing else does")
         self.assertTrue(any("is a bijection" in line for line in report), report)
         self.assertTrue(any("pinned ids moved: 0" in line for line in report), report)
-        names = read(self.tree, "pack/varp.names")
+        names = read(self.tree, "pack/osrs243/varp.names")
         self.assertIn("\nvarp6400_bankpin\n", names, "a server-only name loses its id")
         self.assertNotIn("6400=", names)
-        self.assertIn("65000=thistle_door\n", read(self.tree, "pack/loc.names"),
+        self.assertIn("65000=thistle_door\n", read(self.tree, "pack/osrs243/loc.names"),
                       "a name a client cache holds keeps its id")
         self.assertIn("64400=lane_wall\n", read(self.tree, "ported/lane1/pack/loc.names"),
                       "a lane's too")
-        for gone in ("pack/varp.alloc", "pack/loc.alloc", "pack/loc.client", "pack/loc.server",
+        for gone in ("pack/osrs243/varp.alloc", "pack/osrs243/loc.alloc", "pack/osrs243/loc.client",
+                     "pack/osrs243/loc.server",
                      "ported/lane1/pack/loc.alloc"):
             self.assertFalse((self.tree / gone).exists(), gone)
         import name_ids

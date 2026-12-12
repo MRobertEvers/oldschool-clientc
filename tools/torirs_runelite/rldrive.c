@@ -414,21 +414,79 @@ sym_load(struct SymTable* t, char const* path, char const* prefix)
     return n;
 }
 
+/* The tree's own revision folder, `<content>/pack/<rev>` with rev meta.ini's
+ * `[cache] rev_name` (rscache_nameids.h RSCache_TreePackDir, restated: this
+ * binary links only Lua). There is no pack/ root. Dies when the tree names no
+ * revision. */
 static void
-sym_load_kind(char const* dir, int kind)
+tree_pack_dir(char const* content, char* out, size_t out_size)
+{
+    char path[2048];
+    char line[512];
+    FILE* f;
+    int in_cache = 0;
+
+    assert(content);
+    assert(out);
+    out[0] = '\0';
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    f = fopen(path, "rb");
+    while( f && !out[0] && fgets(line, sizeof(line), f) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, ";#\r\n");
+        while( end > s && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_cache = strcmp(s, "[cache]") == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_cache || !eq )
+            continue;
+        {
+            char* key_end = eq;
+            char* value = eq + 1;
+
+            while( key_end > s && (key_end[-1] == ' ' || key_end[-1] == '\t') )
+                key_end--;
+            while( *value == ' ' || *value == '\t' )
+                value++;
+            if( key_end - s == 8 && strncmp(s, "rev_name", 8) == 0 && value[0] )
+                snprintf(out, out_size, "%s/pack/%s", content, value);
+        }
+    }
+    if( f )
+        fclose(f);
+    if( !out[0] )
+    {
+        fprintf(stderr, "rldrive: %s names no [cache] rev_name, so its pack/<rev>/ is not known\n", path);
+        exit(2);
+    }
+}
+
+static void
+sym_load_kind(char const* dir, char const* pack_dir, int kind)
 {
     char path[2048];
     char const* k = SK_NAMES[kind];
 
     if( kind == SK_INTERFACE )
     {
-        snprintf(path, sizeof(path), "%s/pack/3_interfaces.pack", dir);
+        snprintf(path, sizeof(path), "%s/3_interfaces.pack", pack_dir);
         sym_load(&g_syms[kind], path, NULL);
         return;
     }
     if( kind == SK_STAT )
     {
-        snprintf(path, sizeof(path), "%s/pack/stat.pack", dir);
+        snprintf(path, sizeof(path), "%s/stat.pack", pack_dir);
         sym_load(&g_syms[kind], path, NULL);
         return;
     }
@@ -436,9 +494,9 @@ sym_load_kind(char const* dir, int kind)
         return; /* composed from the interface table, below */
     snprintf(path, sizeof(path), "%s/configs/all.%s.compack", dir, k);
     sym_load(&g_syms[kind], path, NULL);
-    snprintf(path, sizeof(path), "%s/pack/%s.pack", dir, k);
+    snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, k);
     sym_load(&g_syms[kind], path, NULL);
-    snprintf(path, sizeof(path), "%s/pack/%s.alloc", dir, k);
+    snprintf(path, sizeof(path), "%s/%s.alloc", pack_dir, k);
     sym_load(&g_syms[kind], path, NULL);
 }
 
@@ -476,12 +534,14 @@ static void
 sym_load_all(void)
 {
     char ported[2048];
+    char pack_dir[2048];
     DIR* d;
     struct dirent* e;
     int kind;
 
+    tree_pack_dir(g_content, pack_dir, sizeof(pack_dir));
     for( kind = 0; kind < SK_COUNT; kind++ )
-        sym_load_kind(g_content, kind);
+        sym_load_kind(g_content, pack_dir, kind);
     /* The ported lanes (summoning, RS2012 ...) layer their own packs. */
     snprintf(ported, sizeof(ported), "%s/ported", g_content);
     d = opendir(ported);

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Generate `pack/11_musicjingles.pack` — real names for the jingles.
+"""Generate `pack/<rev>/11_musicjingles.pack` — real names for the jingles.
 
     tools/gen_jingle_names.py --write
     tools/gen_jingle_names.py --report        what changed, and what stayed numeric
 
 ## Why this exists
 
-`pack/11_musicjingles.pack` was `jingle_0` ... `jingle_314` — the id spelled
+`pack/<rev>/11_musicjingles.pack` was `jingle_0` ... `jingle_314` — the id spelled
 back at itself. `docs/SKILLING_SOUNDS.md` §6 filed this as genuinely blocked,
 for a reason `tools/gen_sound_names.py` did not have to deal with: JS5 index 11
 (music jingles), unlike index 6 (music tracks) or index 4 (sound effects),
@@ -67,7 +67,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKI_TSV = ROOT / "docs/audio/osrs_wiki_jingle_ids.tsv"
-PACK = ROOT / "OSRS-Content/osrs-content/pack/11_musicjingles.pack"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+PACK = Path(name_ids.tree_pack(str(ROOT / "OSRS-Content/osrs-content"))) / "11_musicjingles.pack"
 NAMES_TSV = ROOT / "docs/audio/jingle_names.tsv"
 AUDIOPROBE = ROOT / "3rd/rscache/tools/audioprobe/audioprobe"
 CACHE = ROOT / "cache.osrs239"

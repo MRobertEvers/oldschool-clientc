@@ -5,7 +5,7 @@ Owner: core-revconfig (docs/ARCHITECT.md). Two jobs, one file, because they
 must never disagree:
 
   --write   regenerate the [iface:] and [role:] sections for the content
-            tree's dat2 lane (--rev, default osrs243) from OSRS-Content/osrs-content/pack/3_interfaces.pack and
+            tree's dat2 lane (--rev, default osrs243) from OSRS-Content/osrs-content/pack/<rev>/3_interfaces.pack and
             each interface's own .compack (falling back to counting an .if
             file's `[name]` section headers, loudly, when a .compack is
             missing), into revconfig/<rev>/client_revconfig_<rev>_roles.gen.ini -- a
@@ -44,6 +44,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 CONTENT_ROOT = None
@@ -55,7 +58,7 @@ def set_content(content):
     """The content tree the packs are read from (--content)."""
     global CONTENT_ROOT, PACK_INTERFACES, INTERFACES_DIR
     CONTENT_ROOT = content
-    PACK_INTERFACES = os.path.join(CONTENT_ROOT, "pack", "3_interfaces.pack")
+    PACK_INTERFACES = os.path.join(name_ids.tree_pack(CONTENT_ROOT), "3_interfaces.pack")
     INTERFACES_DIR = os.path.join(CONTENT_ROOT, "interfaces")
 
 
@@ -284,7 +287,7 @@ def generate():
         "; src/revconfig/revconfig_refs.c), never into it. Source of truth: OSRS-Content/"
     )
     lines.append(
-        "; osrs-content/pack/3_interfaces.pack (ids) and each interface's own .compack"
+        "; osrs-content/pack/<rev>/3_interfaces.pack (ids) and each interface's own .compack"
     )
     lines.append("; (child indices) -- @see docs/QUEST_DRIVER_PLAN.md sections 1b-1f.")
     lines.append("")
@@ -293,9 +296,9 @@ def generate():
     for name in NEW_IFACE_NAMES:
         if name not in pack_ids:
             raise GeneratorError(
-                "pack/3_interfaces.pack has no interface named '{}'".format(name)
+                "pack/<rev>/3_interfaces.pack has no interface named '{}'".format(name)
             )
-        lines.append("; source: pack/3_interfaces.pack")
+        lines.append("; source: pack/<rev>/3_interfaces.pack")
         lines.append("[iface:{}]".format(name))
         lines.append("id={}".format(pack_ids[name]))
         lines.append("")

@@ -1302,7 +1302,7 @@ parse_command(struct SSC_Compiler* compiler, const char* name, int* is_string)
             base_hint = SSC_SYM_STAT;
         /* `split_init(..., p12_full)` names an archive in the cache's font
          * metrics index.  Unlike the old reference checkout, rev 239 ships
-         * that namespace as pack/13_fonts.pack, so resolve it with the same
+         * that namespace as pack/<rev>/13_fonts.pack, so resolve it with the same
          * typed-argument protection stats and interfaces receive. */
         else if( op_name && strcmp(op_name, "SPLIT_INIT") == 0 )
             base_hint = SSC_SYM_FONTMETRICS;

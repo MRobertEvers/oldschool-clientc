@@ -154,7 +154,7 @@ endif
 maped-run-tools: maped-lane-seed
 	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 
-# No id step: a var or record of ours is a bare line of pack/<ns>.names and
+# No id step: a var or record of ours is a bare line of pack/<rev>/<ns>.names and
 # both halves number the tree's tables themselves, by the one rule
 # (3rd/rscache/src/rscache_nameids.h), so they agree without a write between
 # them (until the name tables, tools/ss_allocate.py ran here first and wrote

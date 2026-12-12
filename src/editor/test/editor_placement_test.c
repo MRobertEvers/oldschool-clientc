@@ -130,6 +130,8 @@ write_fixture(const char* root)
     make_dir(root, "configs");
     make_dir(root, "maps");
     make_dir(root, "pack");
+    make_dir(root, "pack/t");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
     write_text(root, "configs/all.loc", "[test_wall]\nname=Wall\n\n[test_crate]\nname=Crate\n");
     write_text(root, "configs/all.loc.compack", "0=test_wall\n1=test_crate\n");

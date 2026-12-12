@@ -46,6 +46,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -179,7 +180,7 @@ def resolve_body(block, labels, seen=None):
 def run(tree, report):
     scripts = os.path.join(tree, "server", "scripts")
     npc_pack = load_pack(os.path.join(tree, "configs", "all.npc.compack"))
-    cat_pack = load_pack(os.path.join(tree, "pack", "category.pack"))
+    cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
     npc_cat = load_npc_categories(os.path.join(tree, "configs", "all.npc"))
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
 
@@ -219,7 +220,7 @@ def run(tree, report):
         # ---- bar 2: a category subject must be minted --------------------
         if name not in cat_pack:
             problems.append(
-                "[%s,%s] at %s names a category pack/category.pack does not state"
+                "[%s,%s] at %s names a category pack/<rev>/category.pack does not state"
                 % (b.kind, b.subject, where))
             continue
         disposition = cat_map.get(name, ("(not in categories.map)", "-"))[0]

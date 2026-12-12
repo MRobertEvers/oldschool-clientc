@@ -37,6 +37,7 @@
 
 #include "asset_access.h"
 #include "rscache.h"
+#include "rscache_nameids.h"
 #include "tool_profile.h"
 #include "toridraw.h"
 
@@ -60,7 +61,7 @@
 #define NAME_TABLE_MAX 70000
 
 /* The stat ids' icons: sprite archives staticons (197..214) and staticons2
- * (215..232), mapped by picture, in stat id order (pack/stat.pack). */
+ * (215..232), mapped by picture, in stat id order (pack/<rev>/stat.pack). */
 static int const k_stat_sprite[] = {
     197, /* 0 attack */
     199, /* 1 defence */
@@ -212,9 +213,9 @@ read_name_table(
 }
 
 /* `kind`'s names: the cache's (configs/all.<kind>.compack) and the ids the
- * content tree assigned itself (pack/<kind>.alloc, same `id=name` lines). A
- * save names both (torirs_server_save.h), so the player editor needs both to
- * read one back. */
+ * content tree pinned itself (the pinned `id=name` lines of its name table,
+ * pack/<rev>/<kind>.names: rscache_nameids.h). A save names both
+ * (torirs_server_save.h), so the player editor needs both to read one back. */
 static int
 read_compack(
     char const* content,
@@ -223,11 +224,18 @@ read_compack(
     int cap)
 {
     char path[1024];
+    char tree_pack[900];
     int top;
 
     snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content, kind);
     top = read_name_table(path, names, cap, 0);
-    snprintf(path, sizeof(path), "%s/pack/%s.alloc", content, kind);
+    if( !RSCache_TreePackDir(content, tree_pack, sizeof(tree_pack)) )
+    {
+        fprintf(stderr, "ev_icons: %s/meta.ini names no [cache] rev_name (its %s.names left out)\n", content,
+                kind);
+        return top;
+    }
+    snprintf(path, sizeof(path), "%s/%s.names", tree_pack, kind);
     return read_name_table(path, names, cap, top);
 }
 

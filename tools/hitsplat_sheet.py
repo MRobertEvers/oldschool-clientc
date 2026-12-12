@@ -3,7 +3,7 @@ Build res/hitsplats_osrs239.png — every hitsplat sprite cache.osrs239 ships, n
 
 Three things go on the sheet and they have three different authorities:
 
-  * the sprite name and id      the cache's own gameval table (pack/8_sprites.pack)
+  * the sprite name and id      the cache's own gameval table (pack/<rev>/8_sprites.pack)
   * the record and its role     derived from configs/all.hitsplat: which record draws
                                 the sprite, and whether a selector wraps it as the
                                 "me" leaf, the tinted "other" leaf or the max-hit leaf
@@ -18,12 +18,13 @@ import io, os, struct, sys
 from PIL import Image, ImageDraw, ImageFont
 
 import config_text
+import name_ids
 
 # ---- reading what the tree already holds ---------------------------------
 SPRITES = 'OSRS-Content/osrs-content/sprites'
 CONFIG  = 'OSRS-Content/osrs-content/configs/all.hitsplat'
 COMPACK = 'OSRS-Content/osrs-content/configs/all.hitsplat.compack'
-SPRPACK = 'OSRS-Content/osrs-content/pack/8_sprites.pack'
+SPRPACK = os.path.join(name_ids.tree_pack('OSRS-Content/osrs-content'), '8_sprites.pack')
 
 def read_bmp32(path):
     """The 32-bit BGRA bottom-up bmp `bmp_write_file` writes. Returns (w, h, [RGBA...])."""
@@ -218,7 +219,7 @@ def tile(x, y, sprite_name, caption_lines, cap_colours=None):
 y = 24
 d.text((28, y), "OSRS-239 hitsplat sprites", font=b22, fill=INK); y += 34
 d.text((28, y), "every sprite config group 32 draws in cache.osrs239 — 49 in use, 6 empty packs. "
-                "Sprite names and ids are the cache's own (pack/8_sprites.pack); records and roles "
+                "Sprite names and ids are the cache's own (pack/<rev>/8_sprites.pack); records and roles "
                 "are read out of configs/all.hitsplat;", font=f12, fill=DIM); y += 17
 d.text((28, y), "identities are RuneLite's HitsplatID for this id space, each one checked against "
                 "the glyph. What no source names is labelled for what it draws and marked unnamed.",

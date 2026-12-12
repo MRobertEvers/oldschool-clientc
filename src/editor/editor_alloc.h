@@ -7,7 +7,8 @@
  * unpinned names get ids"; 3rd/rscache/src/rscache_nameids.h).
  *
  * A new config record is a new line in the namespace's name table,
- * `pack/<ns>.names` in the content root:
+ * `pack/<rev>/<ns>.names` in the content tree (its revision's folder, meta.ini's
+ * rev_name; there is no pack/ root):
  *
  *   - a SERVER-ONLY record is a bare `name` line. No id is chosen and none is
  *     written: the build numbers every unpinned name
@@ -100,7 +101,10 @@ struct Editor_AllocNs
     /** Every directory under `ported/`, sorted: the lanes. */
     int lane_count;
     char** lanes;
-    /** [0] the root's pack/<ns>.names as the state numbers it (an owned
+    /** The tree's own revision (meta.ini's rev_name): its folder,
+     *  pack/<tree_rev>/, holds the tree's name table and pack files. */
+    char tree_rev[64];
+    /** [0] the tree's pack/<tree_rev>/<ns>.names as the state numbers it (an owned
      *  copy, coined lines appended; absent is empty). The lanes' tables are
      *  read from disk by the loader. */
     int table_count;
@@ -211,7 +215,8 @@ struct Editor_AllocText
 /**
  * TEXT document keys: `which` "names" is "pack:<ns>.names", the namespace's
  * name table; "index" is its member index ("compack:<ns>", or
- * "pack:<ns>.pack" for 3_interfaces / component / stat / category). Returns
+ * "pack:<ns>.pack" for 3_interfaces / component / stat / category). A
+ * "pack:" key is a file of the tree's pack/<rev>/ (Editor_HostDocPath). Returns
  * 0 when it does not fit or `which` is neither.
  */
 int

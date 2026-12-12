@@ -42,7 +42,7 @@ beats its category rung, so `[oploc1,trapdoor_open]` wins over
 `[oploc1,_door_opened]` on the same click and the door's own "Close" (op2 on 13
 of the 15) stays with the door script.
 
-**A record already carrying a cache category which `pack/category.pack` *names*
+**A record already carrying a cache category which `pack/<rev>/category.pack` *names*
 is skipped and reported, never overwritten.** The authored overlay wins at load
 time, so silently overwriting would unbind whatever that name is for. Measured
 today, 194 of the 1,445 carry a cache category across 47 ids and not one of the
@@ -64,6 +64,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 CLIMB_VERBS = ("Climb-up", "Climb-down", "Climb")
 
@@ -325,7 +326,7 @@ def main():
 
     content = args.content
     records = read_configs(os.path.join(content, "configs", "all.loc"))
-    named_categories = read_pack(os.path.join(content, "pack", "category.pack"))
+    named_categories = read_pack(os.path.join(name_ids.tree_pack(content), "category.pack"))
     category_names = {v: k for k, v in named_categories.items()}
 
     grouped, exceptions = classify(records)

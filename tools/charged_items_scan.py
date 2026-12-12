@@ -1172,7 +1172,7 @@ FAMILY_DATA = {
              "so depletion really is 'none'), and the built-in spell on the shared dispatch with its own "
              "projectile (spells_ratbone01_travel01). The rats-only restriction is real and enforced: it "
              "needed an npc category name the pack deliberately held back, so `262=rat` is minted in "
-             "pack/category.pack with the evidence port/categories.map already recorded. NOT implemented: "
+             "pack/<rev>/category.pack with the evidence port/categories.map already recorded. NOT implemented: "
              "creating the staff (battlestaff + Scurrius' spine), its flat 35 Magic xp per hit (this tree's "
              "combat xp is damage-proportional), and the manual-cast half of the rats-only rule.",
     ),

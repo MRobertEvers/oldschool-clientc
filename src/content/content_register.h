@@ -30,7 +30,7 @@
  * ## One key this register deliberately does not carry
  *
  * `content.ini` also states `membership = authored` on five namespaces — who
- * owns `pack/<ns>.client` and `pack/<ns>.server`, the files saying which
+ * owns `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server`, the files saying which
  * *entities* have a half on each side (docs/PACK_ENTITY_SPLIT_PLAN.md) and which
  * `cachepack pack` now *routes* on rather than merely reporting. Neither
  * the runtime nor the compiler opens those files: both load symbols, and
@@ -40,7 +40,7 @@
  * a reason to care.
  *
  * The membership files themselves are gone: whether a record of ours has a
- * client half is whether its name table pins it (`pack/<ns>.names`,
+ * client half is whether its name table pins it (`pack/<rev>/<ns>.names`,
  * rscache_nameids.h), and the register states no id floor either -- ids of ours
  * are numbered from the tables.
  *
@@ -52,7 +52,7 @@
 
 #include <stddef.h>
 
-/** Where the *generated* names (`pack/<ns>.pack`) come from. */
+/** Where the *generated* names (`pack/<rev>/<ns>.pack`) come from. */
 enum ContentNameAuthority
 {
     /** The cache's own gameval table; cachepack regenerates the file wholesale. */
@@ -72,7 +72,7 @@ struct ContentNamespace
      * `varp`, `npc`, `stat`, `0_animations`.
      *
      * A namespace whose pack lists the *archives* of a cache index carries that
-     * index in its name and lives in `pack/<name>.pack`, so `pack/` sorts into the
+     * index in its name and lives in `pack/<rev>/<name>.pack`, so `pack/` sorts into the
      * shape the cache actually has and a reader never has to know that "animset"
      * means index 0 or that "base" means the framemaps.
      *
@@ -105,7 +105,7 @@ struct ContentNamespace
      * The cache index whose *archives* this namespace's pack file lists, or -1.
      *
      * Two levels of pack file exist and they were previously told apart only by
-     * knowing which was which. `pack/7_models.pack` names the archives of index 7;
+     * knowing which was which. `pack/<rev>/7_models.pack` names the archives of index 7;
      * `configs/all.npc.compack` names records *inside* archive 9 of index 2. Both are
      * `id=name` and neither said which it was.
      *

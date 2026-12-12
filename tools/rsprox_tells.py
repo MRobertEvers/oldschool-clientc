@@ -57,7 +57,9 @@ def load_names():
                         table[int(key)] = value
         names[space] = table
     table = {}
-    path = os.path.join(CONTENT, "pack", "4_soundeffects.pack")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    path = os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack")
     if os.path.isfile(path):
         with open(path, "r", encoding="latin-1") as handle:
             for line in handle:

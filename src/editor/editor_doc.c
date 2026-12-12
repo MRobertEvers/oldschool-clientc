@@ -329,7 +329,7 @@ Editor_DocKeyValid(
         if( strncmp(key, "cs2:", 4) == 0 )
             return name_valid(key + 4);
         /* The name tables a new record appends to (editor_alloc.h) and the
-         * non-config member indexes: pack/<ns>.{names,pack}. */
+         * non-config member indexes: pack/<rev>/<ns>.{names,pack}. */
         if( strncmp(key, "pack:", 5) == 0 )
             return pack_file_valid(key + 5);
         /* A world's own name table, configs/<world>/<ns>.names (editor_alloc.h,

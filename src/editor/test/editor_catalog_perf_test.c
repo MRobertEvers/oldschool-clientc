@@ -201,6 +201,8 @@ write_tree(const char* root)
     mkdir(root, 0755);
     make_dir(root, "configs");
     make_dir(root, "pack");
+    make_dir(root, "pack/t");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "server");
     make_dir(root, "server/scripts");
     make_dir(root, "server/scripts/areas");

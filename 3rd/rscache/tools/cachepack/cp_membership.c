@@ -30,11 +30,13 @@ void
 cp_membership_path(
     char* out,
     size_t out_size,
-    const char* srcdir,
+    const char* names_dir,
     const char* ns,
     enum CP_MembershipSide side)
 {
-    snprintf(out, out_size, "%s/pack/%s.%s", srcdir, ns, cp_membership_side_name(side));
+    assert(names_dir);
+    assert(ns);
+    snprintf(out, out_size, "%s/%s.%s", names_dir, ns, cp_membership_side_name(side));
 }
 
 void

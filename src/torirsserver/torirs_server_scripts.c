@@ -68,6 +68,8 @@
 #include <string.h>
 #include <time.h>
 
+#include "rscache_nameids.h"
+
 /* How deep scripts_scan_newer goes. It follows links -- an editor lane's
  * content is mostly links to the base's directories (a symbolic link, or a
  * junction on Windows; torirsmaped/torirs_maped_lanes.c, "sparse lanes"), and
@@ -333,18 +335,21 @@ scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* o
      * Our name tables, which live outside the script tree. Compiled bytecode
      * carries resolved ids — `(table << 12) | column` constants, enum and
      * varp numbers — and the build numbers a table's names
-     * (rscache_nameids.h), so an edited `pack/<ns>.names` re-points them
+     * (rscache_nameids.h), so an edited `pack/<rev>/<ns>.names` re-points them
      * while the script sources' mtimes say nothing changed. The tree is
-     * `<content>/server/scripts`; the tables sit two levels up in
-     * `<content>/pack`.
+     * `<content>/server/scripts`; the tables sit two levels up in the
+     * tree's revision folder, `<content>/pack/<rev>` (RSCache_TreePackDir).
      */
     {
-        char packdir[1024];
+        char root[1024];
+        char packdir[1100];
         DIR* dirp;
         struct dirent* ent;
         int stale = 0;
 
-        snprintf(packdir, sizeof(packdir), "%s/../../pack", tree);
+        snprintf(root, sizeof(root), "%s/../..", tree);
+        if( !RSCache_TreePackDir(root, packdir, sizeof(packdir)) )
+            return 0;
         dirp = opendir(packdir);
         if( !dirp )
             return 0;
@@ -7959,7 +7964,7 @@ script_command(
         }
         /*
          * Category 0 is the decoder's "no category stated", so it matches every
-         * uncategorised obj in the game. pack/category.pack says content must
+         * uncategorised obj in the game. pack/<rev>/category.pack says content must
          * not bind to it; counting it here would be the same mistake with a
          * quieter symptom, so refuse instead.
          */

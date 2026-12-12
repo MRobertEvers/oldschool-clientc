@@ -37,6 +37,7 @@ import re
 import sys
 
 import config_text
+import name_ids
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -404,7 +405,7 @@ def collisions(tree, ref, limit):
             os.path.join(tree, "configs", "all.%s.compack" % ns))
         if not this_names:
             this_names, this_ids = read_pack(
-                os.path.join(tree, "pack", "%s.pack" % ns))
+                os.path.join(name_ids.tree_pack(tree), "%s.pack" % ns))
         lc_names, _ = read_pack(
             os.path.join(ref, "content", "pack", "%s.pack" % LC_PACK.get(ns, ns)))
         for name in sorted(set(this_names) & set(lc_names)):

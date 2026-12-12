@@ -1828,7 +1828,7 @@ interaction_target(
  * all three answer here as of 2026-08-02:
  *
  * - **obj** — config opcode 94, a number the cache states and
- *   `pack/category.pack` names. This is the rung `[opheld1,_bones]` binds
+ *   `pack/<rev>/category.pack` names. This is the rung `[opheld1,_bones]` binds
  *   through.
  * - **npc** — config opcode 18, the same arrangement one namespace over. The
  *   comment that used to sit here said an osrs239 npc record "carries no
@@ -1837,13 +1837,13 @@ interaction_target(
  *   the cache states a category on **9,149 of its 16,292 npc records**, the
  *   decoder has read it into `RSCache_Dat2ConfigNpc.category` all along, and
  *   `cachepack` round-trips it. It was unread, not absent. Names for the ids
- *   come from the crawl in `pack/category.pack` (triage §7.6b, §9 step 3b).
+ *   come from the crawl in `pack/<rev>/category.pack` (triage §7.6b, §9 step 3b).
  * - **loc** — config opcode 61, and this arm returned a hardcoded -1 until
  *   2026-08-02 for a reason that had two halves. The first was real: the linked
  *   decoder read opcode 61 and threw the value away, so no loc in this tree had a
  *   category to pass. The second was that `ToriRSServerLocDef.category` existed and
  *   was a *private two-valued door enum* whose values (1 and 2) would have
- *   aliased onto real ids in `pack/category.pack` — passing it would have bound
+ *   aliased onto real ids in `pack/<rev>/category.pack` — passing it would have bound
  *   every door in the game to `weapon_staff`'s scripts, quietly. Both are gone:
  *   `dat2_config_loc.c` keeps the field, the def's is a pack id, and
  *   `ToriRSServer_LocCategory` merges the two in that order.
@@ -16321,7 +16321,7 @@ ToriRSServer_PlayerIsMobile(const struct ToriRSServerPlayer* player)
  * A varp id by symbol.
  *
  * Every varp the engine itself writes goes through here rather than through a
- * `#define`: content/pack/varp.pack is the one place an id lives, and the
+ * `#define`: the tree's varp names are the one place an id lives, and the
  * engine and the scripts then name the same thing. Resolved per call rather
  * than cached because the content tree loads after the world does — a value
  * cached at init would be the -1 from before the load.
@@ -16370,7 +16370,7 @@ ToriRSServer_WorldSyncCombatVarbits(struct ToriRSServer* srv)
  * The attack style lives in the `com_mode` varp and nowhere else.
  *
  * Resolved by symbol rather than by number so the engine and the content name
- * the same thing: content/pack/varp.pack says com_mode is 43, and if that ever
+ * the same thing: the tree's varp names say com_mode is 43, and if that ever
  * changes there is one place to change it. Resolved on each call rather than
  * cached because the content tree loads after the world does, and a cached -1
  * would outlive the load.

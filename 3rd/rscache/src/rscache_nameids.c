@@ -42,6 +42,81 @@ nameids_is_dir(const char* path)
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
+int
+RSCache_TreeRev(
+    const char* content_root,
+    char* rev,
+    size_t rev_size)
+{
+    char path[2048];
+    char line[1024];
+    FILE* meta;
+    int in_cache = 0;
+
+    assert(content_root);
+    assert(rev);
+    assert(rev_size > 0);
+    rev[0] = '\0';
+    snprintf(path, sizeof(path), "%s/meta.ini", content_root);
+    meta = fopen(path, "rb");
+    if( !meta )
+        return 0;
+    while( !rev[0] && fgets(line, sizeof(line), meta) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        /* `;` and `#` start a comment, as configparser reads the file. */
+        end = s + strcspn(s, ";#\r\n");
+        while( end > s && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_cache = strcmp(s, "[cache]") == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_cache || !eq )
+            continue;
+        {
+            char* key_end = eq;
+            char* value = eq + 1;
+
+            while( key_end > s && (key_end[-1] == ' ' || key_end[-1] == '\t') )
+                key_end--;
+            while( *value == ' ' || *value == '\t' )
+                value++;
+            if( (size_t)(key_end - s) == strlen("rev_name") && strncmp(s, "rev_name", 8) == 0 &&
+                value[0] )
+                snprintf(rev, rev_size, "%s", value);
+        }
+    }
+    fclose(meta);
+    return rev[0] != '\0';
+}
+
+int
+RSCache_TreePackDir(
+    const char* content_root,
+    char* out,
+    size_t out_size)
+{
+    char rev[256];
+
+    assert(content_root);
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( !RSCache_TreeRev(content_root, rev, sizeof(rev)) )
+        return 0;
+    snprintf(out, out_size, "%s/pack/%s", content_root, rev);
+    return 1;
+}
+
 /* Every directory under `<root>/ported`, sorted by name. */
 static void
 nameids_lanes(
@@ -432,8 +507,18 @@ nameids_load(
             closedir(worlds);
     }
 
-    snprintf(path, sizeof(path), "%s/pack/%s.names", content_root, ns);
-    ok = nameids_read_table(overlay, path, -1, &lines, &line_count, &line_capacity, err, err_size);
+    /* The tree's own table, in its revision's folder (RSCache_TreePackDir); a
+     * tree that names no revision has none. */
+    {
+        char tree_pack[2048];
+
+        if( RSCache_TreePackDir(content_root, tree_pack, sizeof(tree_pack)) )
+        {
+            snprintf(path, sizeof(path), "%s/%s.names", tree_pack, ns);
+            ok = nameids_read_table(overlay, path, -1, &lines, &line_count, &line_capacity, err,
+                                    err_size);
+        }
+    }
     for( int l = 0; ok && l < out->lane_count; l++ )
     {
         snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_root, out->lanes[l], ns);

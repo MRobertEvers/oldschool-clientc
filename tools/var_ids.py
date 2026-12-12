@@ -4,7 +4,7 @@ A var's name carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on
 disk"): `varp_<name>`, `varbit_<name>`, ours `varp_torirs_<name>`. A tool that
 needs the number reads it here, from the tables the server reads:
 `configs/all.<kind>.compack` and each lane's own, and our names
-(`pack/<kind>.names`, the root's and every lane's), whose ids are the build's
+(the tree's `pack/<rev>/<kind>.names` and every lane's), whose ids are the build's
 (tools/name_ids.py: a server-only var's id is computed, never stored).
 
     from var_ids import var_ids

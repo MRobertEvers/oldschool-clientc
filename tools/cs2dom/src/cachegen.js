@@ -18,14 +18,16 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { readCompack, readNamedConfig } from './build.js';
+import { treePackDir } from './pack.js';
 
 /** Which pack file feeds which exported table. */
 const PACKS = [
-    { export: 'sprites', pack: 'pack/8_sprites.pack', what: 'sprite ids' },
-    { export: 'fonts', pack: 'pack/13_fonts.pack', what: 'font ids' },
-    { export: 'models', pack: 'pack/7_models.pack', what: 'model ids' },
-    { export: 'interfaces', pack: 'pack/3_interfaces.pack', what: 'interface ids' },
-    { export: 'scripts', pack: 'pack/12_clientscripts.pack', what: 'clientscript ids' },
+    /* `pack`: a file of the tree's revision folder, pack/<rev>/ (treePackDir). */
+    { export: 'sprites', pack: '8_sprites.pack', what: 'sprite ids' },
+    { export: 'fonts', pack: '13_fonts.pack', what: 'font ids' },
+    { export: 'models', pack: '7_models.pack', what: 'model ids' },
+    { export: 'interfaces', pack: '3_interfaces.pack', what: 'interface ids' },
+    { export: 'scripts', pack: '12_clientscripts.pack', what: 'clientscript ids' },
 ];
 
 const CONFIGS = [
@@ -67,7 +69,7 @@ export function generate(contentDir, tables = DEFAULT_TABLES) {
 
     for( const source of PACKS ) {
         if( !wanted.has(source.export) ) continue;
-        const path = join(contentDir, source.pack);
+        const path = join(treePackDir(contentDir), source.pack);
         sections.push(table(source.export, source.what, existsSync(path) ? readCompack(path) : new Map()));
     }
     for( const source of CONFIGS ) {

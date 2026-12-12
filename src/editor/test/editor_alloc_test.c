@@ -32,6 +32,7 @@
 #include "rscache_nameids.h"
 #include "torirsserver/torirs_server.h"
 
+#include <assert.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -141,6 +142,14 @@ write_text(
     write_bytes(path, text, strlen(text));
 }
 
+/** A fixture tree names its revision, `t`: its tables are in pack/t/ (there
+ *  is no pack/ root; rscache_nameids.h RSCache_TreePackDir). */
+static void
+fixture_tree(const char* root)
+{
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n");
+}
+
 static struct Editor_Doc g_doc;
 
 /** Open TEXT document `key` holding `text` (NULL = absent, empty). */
@@ -237,8 +246,9 @@ agree(
     }
 }
 
-/** A scratch tree whose configs/ and ported/ are the real tree's (links) and
- *  whose pack/<ns>.names is `text`. */
+/** A scratch tree whose configs/ and ported/ are the real tree's (links),
+ *  which names the real tree's revision, and whose pack/<rev>/<ns>.names is
+ *  `text`. */
 static void
 scratch_tree(
     const char* scratch,
@@ -251,7 +261,18 @@ scratch_tree(
     char target[4096];
     struct stat st;
 
-    snprintf(path, sizeof(path), "%s/pack/%s.names", scratch, ns);
+    {
+        char rev[64];
+        char meta[128];
+
+        int const named = RSCache_TreeRev(content_dir, rev, sizeof(rev));
+
+        assert(named);
+        (void)named;
+        snprintf(meta, sizeof(meta), "[cache]\nrev_name = %s\n", rev);
+        write_text(scratch, "meta.ini", meta);
+        snprintf(path, sizeof(path), "%s/pack/%s/%s.names", scratch, rev, ns);
+    }
     write_bytes(path, text, length);
     for( int i = 0; i < 2; i++ )
     {
@@ -347,9 +368,10 @@ test_rules(const char* scratch_dir)
     /* The mark: the root's and the lanes' compacks and every pin. First
      * appearance: the root's table, then each lane's in name order. */
     snprintf(root, sizeof(root), "%s/rules_enum", scratch_dir);
+    fixture_tree(root);
     write_text(root, "configs/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
     write_text(root, "configs/all.enum", "[enum_900]\nx=1\n");
-    write_text(root, "pack/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
+    write_text(root, "pack/t/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
     write_text(root, "ported/b_lane/pack/enum.names", "lane_b\nours_one\n");
     write_text(root, "ported/a_lane/pack/enum.names", "ours_two\nlane_a\n");
     write_text(root, "ported/a_lane/configs/all.enum.compack", "150=lane_cache\n");
@@ -381,7 +403,7 @@ test_rules(const char* scratch_dir)
         "rules: a fresh client name is pinned at mark + 1");
     check(Editor_AllocNsLookup(&state, "fresh", &id, NULL, 0) && id == sb + 2,
         "rules: and no server-only id moves (they start at the band, not past the pins)");
-    write_text(root, "pack/enum.names", state.table_text[0]);
+    write_text(root, "pack/t/enum.names", state.table_text[0]);
     check(agree(&state, root, "enum", "rules after two coins") == 9, "rules: the loader agrees after both");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "a", &id, name, sizeof(name)) == EDITOR_ALLOC_EXISTS
               && id == 5,
@@ -400,8 +422,9 @@ test_rules(const char* scratch_dir)
      * none of them, and its names are taken. The tree's server-only ids do
      * not move. */
     snprintf(root, sizeof(root), "%s/rules_world", scratch_dir);
+    fixture_tree(root);
     write_text(root, "configs/all.loc.compack", "5=cache_loc\n");
-    write_text(root, "pack/loc.names", "tree_server_loc\n");
+    write_text(root, "pack/t/loc.names", "tree_server_loc\n");
     write_text(root, "configs/torirs/.revision", "torirs\n");
     write_text(root, "configs/torirs/loc.names", "300=world_loc\n");
     check(Editor_AllocNsLoad(&state, root, "loc"), "rules: a tree with a world loads");
@@ -419,7 +442,8 @@ test_rules(const char* scratch_dir)
     /* A lane pins a name the root lists bare: that id everywhere, and the
      * name takes no server-only place. */
     snprintf(root, sizeof(root), "%s/rules_pinned", scratch_dir);
-    write_text(root, "pack/obj.names", "shared\nalone\n");
+    fixture_tree(root);
+    write_text(root, "pack/t/obj.names", "shared\nalone\n");
     write_text(root, "ported/q/pack/obj.names", "40=shared\n");
     check(Editor_AllocNsLoad(&state, root, "obj"), "rules: a lane's pin loads");
     check(Editor_AllocNsLookup(&state, "shared", &id, NULL, 0) && id == 40, "rules: the lane's pin holds everywhere");
@@ -431,14 +455,15 @@ test_rules(const char* scratch_dir)
 
     /* A malformed table and two pins of one name: nothing is coined. */
     snprintf(root, sizeof(root), "%s/rules_bad", scratch_dir);
-    write_text(root, "pack/npc.names", "ok\nx1=bad\n");
-    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "pack/npc.names:2") != NULL,
+    fixture_tree(root);
+    write_text(root, "pack/t/npc.names", "ok\nx1=bad\n");
+    check(!Editor_AllocNsLoad(&state, root, "npc") && strstr(state.error, "pack/t/npc.names:2") != NULL,
         "rules: a malformed table says where");
     check(agree(&state, root, "npc", "rules (malformed)") == -1, "rules: and the loader refuses it too");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
         "rules: nothing is coined from it");
     Editor_AllocNsFree(&state);
-    write_text(root, "pack/loc.names", "1=dup\n");
+    write_text(root, "pack/t/loc.names", "1=dup\n");
     write_text(root, "ported/l/pack/loc.names", "2=dup\n");
     check(!Editor_AllocNsLoad(&state, root, "loc") && strstr(state.error, "dup") != NULL,
         "rules: two pins of one name say which");
@@ -448,12 +473,13 @@ test_rules(const char* scratch_dir)
     /* RSCache_NameIdsLoadOverlay: an open document's text stands for its
      * file, the table's and the member index's alike. */
     snprintf(root, sizeof(root), "%s/rules_overlay", scratch_dir);
-    write_text(root, "pack/npc.names", "1=a\nb\n");
+    fixture_tree(root);
+    write_text(root, "pack/t/npc.names", "1=a\nb\n");
     write_text(root, "configs/all.npc.compack", "1=a\n");
     {
         struct RSCache_NameIds ids;
         struct RSCache_NameIdsText texts[2] = {
-            { "pack/npc.names", "1=a\nb\nc\n", 10 },
+            { "pack/t/npc.names", "1=a\nb\nc\n", 10 },
             { "configs/all.npc.compack", "1=a\n700=big\n", 13 },
         };
         const struct RSCache_NameId* c;
@@ -479,6 +505,7 @@ test_rules(const char* scratch_dir)
     /* No table at all: an empty namespace, and the first line brings the
      * table's header. */
     snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
+    fixture_tree(root);
     write_text(root, "configs/all.seq.compack", "9=walk\n");
     check(Editor_AllocNsLoad(&state, root, "seq") && state.table_length[0] == 0, "rules: no table is an empty one");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "dance", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
@@ -487,14 +514,15 @@ test_rules(const char* scratch_dir)
     check(strncmp(state.table_text[0], "// Our seq names", 16) == 0
               && memcmp(state.table_text[0] + state.table_length[0] - 6, "dance\n", 6) == 0,
         "rules: a new table starts with its header");
-    write_text(root, "pack/seq.names", state.table_text[0]);
+    write_text(root, "pack/t/seq.names", state.table_text[0]);
     check(agree(&state, root, "seq", "rules (new table)") == 1, "rules: the loader reads the new table");
     Editor_AllocNsFree(&state);
 
     /* Vars: the kind and `torirs`, a bare name known by its spelling. */
     snprintf(root, sizeof(root), "%s/rules_varp", scratch_dir);
+    fixture_tree(root);
     write_text(root, "configs/all.varp.compack", "318=varp_troll_varbit\n");
-    write_text(root, "pack/varp.names", "varp_torirs_mine\n");
+    write_text(root, "pack/t/varp.names", "varp_torirs_mine\n");
     check(Editor_AllocNsLoad(&state, root, "varp"), "rules: varps load");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
               && strcmp(name, "varp_troll_varbit") == 0,
@@ -520,6 +548,8 @@ test_rules(const char* scratch_dir)
         char last[64];
 
         snprintf(root, sizeof(root), "%s/rules_full", scratch_dir);
+
+        fixture_tree(root);
         snprintf(last, sizeof(last), "%d=varp_last\n", TORIRSSERVER_VARP_COUNT - 2);
         write_text(root, "configs/all.varp.compack", last);
         check(Editor_AllocNsLoad(&state, root, "varp"), "rules: a nearly full varp space loads");
@@ -538,7 +568,9 @@ test_rules(const char* scratch_dir)
     }
 
     snprintf(root, sizeof(root), "%s/rules_component", scratch_dir);
-    write_text(root, "pack/component.pack", "1=x\n");
+
+    fixture_tree(root);
+    write_text(root, "pack/t/component.pack", "1=x\n");
     Editor_AllocNsLoad(&state, root, "component");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "y", &id, name, sizeof(name)) == EDITOR_ALLOC_REFUSED,
         "rules: a composed id is never counted out");
@@ -564,10 +596,12 @@ test_plan(const char* scratch_dir)
     Editor_UndoInit(&undo);
 
     snprintf(root, sizeof(root), "%s/plan", scratch_dir);
+
+    fixture_tree(root);
     write_text(root, "configs/all.varp.compack", "6399=varp_jagex_last\n");
     /* The table on disk says one thing; the open document (empty) is what
      * the state numbers. */
-    write_text(root, "pack/varp.names", "varp_torirs_on_disk\n");
+    write_text(root, "pack/t/varp.names", "varp_torirs_on_disk\n");
     check(Editor_AllocNsLoadWith(&state, root, "varp", NULL, &empty), "plan: the state loads from the open text");
     check(!Editor_AllocNsLookup(&state, "varp_torirs_on_disk", NULL, NULL, 0),
         "plan: the open document stands for the file");
@@ -778,7 +812,15 @@ test_copy_one(
     snprintf(what, sizeof(what), "copy: all.%s has a block with a %d-byte line", ns, (int)min_line);
     check(find_block(config, config_length, min_line, name, sizeof(name)), what);
     check(Editor_CfgBlockExtent(config, config_length, name, &start, &end), "copy: the block's extent");
-    snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
+    {
+        char tree_pack[3000];
+
+        int const named = RSCache_TreePackDir(content_dir, tree_pack, sizeof(tree_pack));
+
+        assert(named);
+        (void)named;
+        snprintf(path, sizeof(path), "%s/%s.names", tree_pack, ns);
+    }
     table_file = slurp(path, &table_length);
 
     memset(&g_doc, 0, sizeof(g_doc));

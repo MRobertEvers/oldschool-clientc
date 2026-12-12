@@ -633,12 +633,12 @@ cp_pack_healthbar(
  * three kinds of magic number in one record. The opcode number is not the
  * field's meaning (the meaning is in the reference's renderer, and
  * `dat2_config_hitsplat.h` now carries it); the sprite is `hitmark_0`, which
- * `pack/8_sprites.pack` has always known; and 10236 is varbit
+ * `pack/<rev>/8_sprites.pack` has always known; and 10236 is varbit
  * `hitsplat_tint_disabled`, the All Settings row "Hitsplat tinting", which is
  * the whole reason the record exists.
  *
  * So the keys are the field names and the values are spelled in the namespace
- * they belong to — sprites through `pack/8_sprites.pack`, the selector's var
+ * they belong to — sprites through `pack/<rev>/8_sprites.pack`, the selector's var
  * through `all.varbit`/`all.varp`, and its variant ids through this same file's
  * own `all.hitsplat.compack`, exactly as the `[section]` names already are. A
  * bare number is still accepted everywhere, for an id no pack lists yet.

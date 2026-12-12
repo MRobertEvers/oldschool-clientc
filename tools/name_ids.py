@@ -1,8 +1,10 @@
 """The ids the build gives our names: the Python twin of rscache_nameids.c.
 
-A namespace's tables of ours are `pack/<ns>.names` in the content root and in
-each lane (`ported/<lane>/pack/<ns>.names`): `id=name` is pinned (a record a
-client cache holds), `name` is unpinned (server-only). The high-water mark is
+A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the tree's own
+revision's folder (`<rev>` is meta.ini's `[cache] rev_name`: pack/osrs243/;
+nothing at the top of pack/ is read), and each lane's
+(`ported/<lane>/pack/<ns>.names`): `id=name` is pinned (a record a client
+cache holds), `name` is unpinned (server-only). The high-water mark is
 the highest pinned id anywhere in the tree (`configs/all.<ns>.compack`, every
 lane's, every pinned line of ours); an unpinned name takes
 server_only_base(high water) + n in table order (root, then lanes by name)
@@ -12,6 +14,7 @@ then line order; a repeat of an earlier line is that record.
     from name_ids import name_ids
     rows = name_ids(content, "varp")   # [(name, id, pinned, lane), ...]
 """
+import configparser
 import os
 import re
 
@@ -72,6 +75,26 @@ def _world_lines(path, ns):
     return out
 
 
+def tree_rev(content):
+    """The tree's own revision: meta.ini's `[cache] rev_name` (osrs243). Its
+    folder under pack/ holds the tree's pack files and name tables; there is
+    no pack/ root. ValueError when meta.ini names none."""
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+    ini.read(os.path.join(content, "meta.ini"))
+    rev = ini.get("cache", "rev_name", fallback="").strip()
+    if not rev:
+        raise ValueError(f"{os.path.join(content, 'meta.ini')}: no [cache] rev_name, so the "
+                         "tree's names folder (pack/<rev_name>/) is not known")
+    return rev
+
+
+def tree_pack(content):
+    """`pack/<rev>/` (tree_rev): the tree's pack files (`<index>_<name>.pack`),
+    name tables (`<ns>.names`) and server-only name tables (stat.pack,
+    category.pack)."""
+    return os.path.join(content, "pack", tree_rev(content))
+
+
 def lanes(content):
     ported = os.path.join(content, "ported")
     if not os.path.isdir(ported):
@@ -84,7 +107,7 @@ def high_water(content, ns):
     high = -1
     paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
     paths += [os.path.join(content, "ported", l, "configs", f"all.{ns}.compack") for l in lanes(content)]
-    paths += [os.path.join(content, "pack", f"{ns}.names")]
+    paths += [os.path.join(tree_pack(content), f"{ns}.names")]
     paths += [os.path.join(content, "ported", l, "pack", f"{ns}.names") for l in lanes(content)]
     # Every world's pins too (configs/<world>/<ns>.names in a .revision folder).
     configs = os.path.join(content, "configs")
@@ -99,7 +122,8 @@ def high_water(content, ns):
 
 
 def name_ids(content, ns, repeats=False, world=None):
-    """[(name, id, pinned, lane)] for namespace `ns`, lane None for the root:
+    """[(name, id, pinned, lane)] for namespace `ns`, lane None for the tree's
+    own table (pack/<rev>/):
     one row per name, its first table's lane and pinned-ness (rscache_nameids.c
     lists every line; with `repeats` so does this, each line's own pinned-ness).
     A name pinned in any table has that id everywhere; other names take
@@ -108,7 +132,7 @@ def name_ids(content, ns, repeats=False, world=None):
     lane WORLD (RSCache_NameIdsLoadWorld): its server-only names number after
     every tree name."""
     base = server_only_base(high_water(content, ns))
-    tables = [(None, os.path.join(content, "pack", f"{ns}.names"))]
+    tables = [(None, os.path.join(tree_pack(content), f"{ns}.names"))]
     tables += [(l, os.path.join(content, "ported", l, "pack", f"{ns}.names")) for l in lanes(content)]
     lines = [(lane, ident, name, number, path) for lane, path in tables
              for ident, name, number in _lines(path)]
@@ -146,8 +170,8 @@ def name_ids(content, ns, repeats=False, world=None):
 def namespaces(content):
     """Every namespace any tree of `content` has a `.names` table for."""
     out = set()
-    for root in [content] + [os.path.join(content, "ported", l) for l in lanes(content)]:
-        pack = os.path.join(root, "pack")
+    for pack in [tree_pack(content)] + [os.path.join(content, "ported", l, "pack")
+                                        for l in lanes(content)]:
         if os.path.isdir(pack):
             out |= {f[:-6] for f in os.listdir(pack) if f.endswith(".names")}
     return sorted(out)
@@ -166,9 +190,11 @@ HEADER = (
 
 
 def table_path(content, ns, lane=None):
-    """`pack/<ns>.names` of the root (`lane` None) or of `ported/<lane>`."""
-    root = content if lane is None else os.path.join(content, "ported", lane)
-    return os.path.join(root, "pack", f"{ns}.names")
+    """`<ns>.names` of the tree (`lane` None: pack/<rev>/, tree_pack) or of
+    `ported/<lane>/pack/`."""
+    if lane is None:
+        return os.path.join(tree_pack(content), f"{ns}.names")
+    return os.path.join(content, "ported", lane, "pack", f"{ns}.names")
 
 
 def id_map(content, ns, lane=None):
@@ -182,8 +208,8 @@ def id_map(content, ns, lane=None):
 
 
 def pinned(content, ns, lane=None):
-    """The names pinned (`id=name`) in one tree's own table: the root's when
-    `lane` is None, else `ported/<lane>`'s. These are the records that tree's
+    """The names pinned (`id=name`) in one tree's own table: the tree's
+    (pack/<rev>/) when `lane` is None, else `ported/<lane>`'s. These are the records that tree's
     client cache holds ("is it client-visible")."""
     return {name for ident, name, _n in _lines(table_path(content, ns, lane))
             if ident is not None}
@@ -266,7 +292,7 @@ def cache_names(content, ns):
 def ensure_named(content, ns, names):
     """Make every name of `names` one the build can number: a name the cache
     layer binds (cache_names) or a table of ours lists already needs nothing;
-    any other is appended to the root's `pack/<ns>.names` as a bare
+    any other is appended to the tree's `pack/<rev>/<ns>.names` as a bare
     (server-only) line. There are no membership lists: a record that states a
     server field gets its server half by that alone. Returns the names
     appended, in order. Idempotent."""

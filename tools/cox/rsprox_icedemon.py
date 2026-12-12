@@ -35,13 +35,16 @@ NEW = re.compile(r"newcoord=\((\d+), (\d+), (\d+)\)")
 COORD = re.compile(r"coord=\((\d+), (\d+), (\d+)\)")
 NAMEID = re.compile(r"id=(?:([a-z0-9_]+) \()?(-?\d+)\)?")
 import os
+import sys
 
 DEMON = {7584, 7585}
 SIZE = 2
 # Raw transcripts print a sound as its bare id: name it from the content's list.
 SOUND_NAMES = {}
-_PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content",
-                     "osrs-content", "pack", "4_soundeffects.pack")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+_PACK = os.path.join(name_ids.tree_pack(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                                     "OSRS-Content", "osrs-content")), "4_soundeffects.pack")
 if os.path.exists(_PACK):
     for _line in open(_PACK, errors="replace"):
         _k, _, _v = _line.strip().partition("=")

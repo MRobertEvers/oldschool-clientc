@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate `pack/4_soundeffects.pack` — real names for the sound effects.
+"""Generate `pack/<rev>/4_soundeffects.pack` — real names for the sound effects.
 
     tools/gen_sound_names.py --write
     tools/gen_sound_names.py --report        what changed, and what stayed numeric
@@ -58,7 +58,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WIKITEXT = ROOT / "docs/audio/osrs_wiki_sound_ids.wikitext"
-PACK = ROOT / "OSRS-Content/osrs-content/pack/4_soundeffects.pack"
+sys.path.insert(0, str(ROOT / "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+PACK = Path(name_ids.tree_pack(str(ROOT / "OSRS-Content/osrs-content"))) / "4_soundeffects.pack"
 
 
 def parse_wiki(path):

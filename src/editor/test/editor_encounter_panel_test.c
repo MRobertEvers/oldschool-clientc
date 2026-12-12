@@ -190,13 +190,14 @@ static void
 write_fixture(const char* root)
 {
     static const char* const k_dirs[] = {
-        "", "configs", "maps", "pack", "editor", "npc_stats", "npc_stats/g", "server", "server/scripts",
+        "", "configs", "maps", "pack", "pack/t", "editor", "npc_stats", "npc_stats/g", "server", "server/scripts",
         "server/scripts/_explicit", "server/scripts/_explicit/configs", "server/scripts/areas",
         "server/scripts/areas/test", "server/scripts/areas/test/configs", "server/scripts/drop_tables",
         "server/scripts/drop_tables/scripts", "server/scripts/areas/test/scripts",
     };
     for( size_t i = 0; i < sizeof(k_dirs) / sizeof(k_dirs[0]); i++ )
         make_dir(root, k_dirs[i]);
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     write_text(root, "configs/all.npc",
         "[goblin]\nname=Goblin\nvislevel=2\nattack=1\nstrength=1\ndefence=1\n\n[guard]\nname=Guard\n");
     write_text(root, "configs/all.npc.compack", "0=goblin\n1=guard\n");

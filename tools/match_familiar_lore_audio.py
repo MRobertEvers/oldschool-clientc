@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Match every familiar to the summoning sounds osrs239 already names.
 
-osrs239's `pack/4_soundeffects.pack` names 373 records `lore_*` (ids
+osrs239's `pack/<rev>/4_soundeffects.pack` names 373 records `lore_*` (ids
 4461..4831, plus lore_goad_2..4 at 5346..5348). `lore_` is Jagex's internal
 prefix for summoning familiars: RS3 still calls the Spirit terrorbird npc
 `lore_terrorbird`. This is the summoning sound set, shipped and named, and
@@ -51,9 +51,10 @@ import bz2
 from pathlib import Path
 
 from js5_cache_verify import read_group, read_index
+import name_ids
 
 REPO = Path(__file__).resolve().parents[1]
-SOUND_PACK = REPO / "OSRS-Content" / "osrs-content" / "pack" / "4_soundeffects.pack"
+SOUND_PACK = Path(name_ids.tree_pack(str(REPO / "OSRS-Content" / "osrs-content"))) / "4_soundeffects.pack"
 ROSTER = REPO / "docs" / "summoning_port" / "roster_assets_530.csv"
 OUT = REPO / "docs" / "summoning_port" / "familiar_lore_audio_239.csv"
 TARGET_CACHE = REPO / "cache.osrs239"

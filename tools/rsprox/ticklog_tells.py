@@ -3,7 +3,7 @@
 the same tells tools/rsprox/rsprox_tells.py reads from an RSProx transcript:
 npc animations and graphics, projectiles, map graphics, sounds, music, loc
 changes and animations, spawns and removals, hits. Ids are named from
-OSRS-Content/osrs-content/configs/all.<type>.compack and pack/4_soundeffects.pack.
+OSRS-Content/osrs-content/configs/all.<type>.compack and pack/<rev>/4_soundeffects.pack.
 
     python3 tools/rsprox/ticklog_tells.py <ticklog.tsv> [--from T] [--to T] [--npc SUBSTR ...]
 
@@ -12,8 +12,11 @@ Chebyshev distance between its source and destination tiles.
 """
 import argparse
 import os
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 SKIP = {"npc_state", "varp", "raider", "digest", "player_tile", "npc_face", "input", "start", "tick", "player_state"}
 
 
@@ -46,7 +49,7 @@ def main():
     seq = table(os.path.join(cfg, "all.seq.compack"))
     spot = table(os.path.join(cfg, "all.spotanim.compack"))
     loc = table(os.path.join(cfg, "all.loc.compack"))
-    snd = table(os.path.join(ROOT, "pack", "4_soundeffects.pack"))
+    snd = table(os.path.join(name_ids.tree_pack(ROOT), "4_soundeffects.pack"))
     slots = {}
     with open(a.ticklog, "r", encoding="utf-8", errors="replace") as handle:
         for line in handle:

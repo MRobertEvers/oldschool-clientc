@@ -541,7 +541,7 @@ cp_resolve_category(
         }
     }
     cp_warn(ctx, &ctx->warn_unresolved_name,
-            "unknown category reference '%s' — pack/category.pack does not name it", text);
+            "unknown category reference '%s' — pack/<rev>/category.pack does not name it", text);
     return 0;
 }
 

@@ -728,7 +728,7 @@ SSC_SymbolsLoadConstants(
  *
  * The filename table this replaced had `varp_mock.pack` hardcoded — the one place
  * in the compiler that knew a *specific tree's* filename. That is exactly the
- * coupling the register removes: a namespace is one file, `pack/<ns>.pack`
+ * coupling the register removes: a namespace is one file, `pack/<rev>/<ns>.pack`
  * (docs/CONTENT_PACK_PLAN.md §3), so there is nothing tree-specific left to list.
  */
 enum SSC_SymbolKind
@@ -792,7 +792,7 @@ SSC_SymbolKindForNamespace(const char* ns)
 
 /**
  * 1 when this index names the *archives* of a cache index rather than records
- * inside one — `pack/7_models.pack`, `pack/2_configs.pack`. The register states it
+ * inside one — `pack/<rev>/7_models.pack`, `pack/<rev>/2_configs.pack`. The register states it
  * as `cache_index`, so this reads the fact rather than pattern-matching the name.
  */
 static int
@@ -809,6 +809,21 @@ pack_is_archive_level(const char* filename)
     }
     ns = ContentRegister_ForPackFile(&registry, filename);
     return ns && ns->cache_index >= 0;
+}
+
+/* Does the register name this pack file's namespace at all? */
+static int
+pack_is_registered(const char* filename)
+{
+    static struct ContentRegister registry;
+    static int loaded;
+
+    if( !loaded )
+    {
+        ContentRegister_Defaults(&registry);
+        loaded = 1;
+    }
+    return ContentRegister_ForPackFile(&registry, filename) != NULL;
 }
 
 static enum SSC_SymbolKind
@@ -978,8 +993,31 @@ SSC_SymbolsLoadPackFile(
 }
 
 /*
- * One `pack/<ns>.names` table: `dir` is `<root>/pack` or
- * `<root>/ported/<lane>/pack`. Its rows, with the ids every reader gives them
+ * Is `dir` the tree's own revision folder, `<root>/pack/<rev>` with `<rev>` the
+ * root's meta.ini rev_name (RSCache_TreeRev)? Writes `<root>` into `root`.
+ */
+static int
+ssc_tree_pack_dir(
+    const char* dir,
+    char* root,
+    size_t root_size)
+{
+    char rev[256];
+    const char* slash = strrchr(dir, '/');
+    size_t length;
+
+    if( !slash || slash == dir )
+        return 0;
+    length = (size_t)(slash - dir);
+    if( length < 5 || strncmp(slash - 5, "/pack", 5) != 0 || length - 5 >= root_size )
+        return 0;
+    snprintf(root, root_size, "%.*s", (int)(length - 5), dir);
+    return RSCache_TreeRev(root, rev, sizeof(rev)) && strcmp(rev, slash + 1) == 0;
+}
+
+/*
+ * One `<ns>.names` table: `dir` is the tree's revision folder `<root>/pack/<rev>`
+ * or `<root>/ported/<lane>/pack`. Its rows, with the ids every reader gives them
  * (rscache_nameids.h), added as `kind`. The loader reads the namespace's other
  * tables too (their pins and the high-water mark decide this table's ids), so
  * each is reported as an input.
@@ -1037,22 +1075,23 @@ load_names_table(
         RSCache_NameIdsFree(&ids);
         return loaded;
     }
-    /* `<root>/pack` -> root; `<root>/ported/<lane>/pack` -> root and lane.
-     * A table anywhere else is in no place a reader numbers it. */
-    if( length < 5 || strcmp(dir + length - 5, "/pack") != 0 )
+    /* `<root>/pack/<rev>` -> root; `<root>/ported/<lane>/pack` -> root and
+     * lane. A table anywhere else is in no place a reader numbers it. */
+    if( !ssc_tree_pack_dir(dir, root, sizeof(root)) )
     {
-        fprintf(stderr,
-                "sscompile: %s/%s: a name table is the tree's pack/<ns>.names, a lane's, or a "
-                "world's own (in a .revision folder)\n",
-                dir, file);
-        return -1;
-    }
-    snprintf(root, sizeof(root), "%.*s", (int)(length - 5), dir);
-    ported = strstr(root, "/ported/");
-    if( ported && !strchr(ported + 8, '/') )
-    {
-        snprintf(lane, sizeof(lane), "%s", ported + 8);
-        root[ported - root] = '\0';
+        ported = strstr(dir, "/ported/");
+        if( length < 5 || strcmp(dir + length - 5, "/pack") != 0 || !ported ||
+            strchr(ported + 8, '/') != dir + length - 5 )
+        {
+            fprintf(stderr,
+                    "sscompile: %s/%s: a name table is the tree's pack/<rev>/<ns>.names, a "
+                    "lane's (ported/<lane>/pack/), or a world's own (in a .revision folder)\n",
+                    dir, file);
+            return -1;
+        }
+        snprintf(root, sizeof(root), "%.*s", (int)(ported - dir), dir);
+        snprintf(lane, sizeof(lane), "%.*s", (int)(length - 5 - (size_t)(ported + 8 - dir)),
+                 ported + 8);
     }
     if( !RSCache_NameIdsLoad(root, ns, &ids, err, (int)sizeof(err)) )
     {
@@ -1094,6 +1133,14 @@ SSC_SymbolsLoadPackDir(
     DIR* handle = symbols_opendir(symbols, dir);
     struct dirent* entry;
     int loaded = 0;
+    /* The tree's revision folder (`pack/osrs243/`) holds its source tables
+     * beside the pack revconfig the generator writes from them
+     * (tools/pack_revconfig_init.py). Only the sources are symbols: its
+     * folders (`tables/`) restate them by side, `2_configs.client.pack` and
+     * `*.server.pack` restate the groups with their tables, and an index pack
+     * no namespace registers (`24_gamevals`, `32_server`, `34_mapspawns`) is
+     * the layout's own. */
+    int revision_folder = SSC_IsPackRevConfigDir(dir);
 
     if( !handle )
         return -1;
@@ -1111,6 +1158,8 @@ SSC_SymbolsLoadPackDir(
          */
         if( symbols_entry_is_dir(symbols, entry, path) == 1 )
         {
+            if( revision_folder )
+                continue;
             /*
              * Not a pack revconfig's directory (`pack/<name>/`, which
              * tools/pack_revconfig_init.py writes and `torirspack build`
@@ -1151,9 +1200,9 @@ SSC_SymbolsLoadPackDir(
         }
         /*
          * Three extensions, because there are two levels of index plus our
-         * names: `pack/7_models.pack` names the archives of a cache index,
+         * names: `pack/<rev>/7_models.pack` names the archives of a cache index,
          * `configs/all.npc.compack` names the records inside one archive, and
-         * `pack/<ns>.names` (above) holds our names, which the build numbers.
+         * `pack/<rev>/<ns>.names` (above) holds our names, which the build numbers.
          * Filtering on `.pack` alone silently dropped every config type;
          * dropping `.names` would load a server dbtable's columns typed and
          * lose the table's own name.
@@ -1169,6 +1218,15 @@ SSC_SymbolsLoadPackDir(
         }
         if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") )
             continue;
+        if( revision_folder && has_suffix(entry->d_name, ".pack") )
+        {
+            const char* dot = strchr(entry->d_name, '.');
+            int digit = entry->d_name[0] >= '0' && entry->d_name[0] <= '9';
+
+            if( dot != entry->d_name + strlen(entry->d_name) - 5 ||
+                (digit && !pack_is_registered(entry->d_name)) )
+                continue;
+        }
         kind = kind_for_pack(entry->d_name);
         /*
          * An *archive-level* index whose names the language cannot refer to is not
@@ -1204,7 +1262,7 @@ SSC_SymbolsLoadPackDir(
  * over exactly those children. A compack binds a *local* child id, so loading one
  * directly would bind `items` to 12 rather than to bankmain's twelfth child. The id
  * is `(interface << 16) | child`, and composing it needs both files:
- * `pack/3_interfaces.pack` says `bankmain` is 12, the compack says `items` is child
+ * `pack/<rev>/3_interfaces.pack` says `bankmain` is 12, the compack says `items` is child
  * 12, and the symbol is 786444.
  *
  * Call after the pack directories, since it reads the interface symbols they load.

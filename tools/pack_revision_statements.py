@@ -24,6 +24,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402  (tools/name_ids.py)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DEFAULT_CACHEPACK = os.path.join(REPO, "3rd", "rscache", "tools", "cachepack", "cachepack")
@@ -46,11 +49,15 @@ def scratch_tree(content, work):
             shutil.copy2(src, os.path.join(work, name))
     if os.path.isdir(os.path.join(content, "fields")):
         shutil.copytree(os.path.join(content, "fields"), os.path.join(work, "fields"))
-    os.makedirs(os.path.join(work, "pack"))
-    for name in os.listdir(os.path.join(content, "pack")):
-        src = os.path.join(content, "pack", name)
+    # The tree's pack files, in the tree's own revision's folder as the tree
+    # has them (the copied meta.ini names that revision).
+    tree_pack = name_ids.tree_pack(content)
+    work_pack = os.path.join(work, "pack", name_ids.tree_rev(content))
+    os.makedirs(work_pack)
+    for name in os.listdir(tree_pack):
+        src = os.path.join(tree_pack, name)
         if os.path.isfile(src) and name.endswith(".pack"):
-            shutil.copy2(src, os.path.join(work, "pack", name))
+            shutil.copy2(src, os.path.join(work_pack, name))
     for name in os.listdir(os.path.join(content, "configs")):
         if name.endswith(".compack"):
             shutil.copy2(os.path.join(content, "configs", name),

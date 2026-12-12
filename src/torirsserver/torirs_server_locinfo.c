@@ -542,7 +542,7 @@ ToriRSServer_LocCategory(int loc_id)
      * this cache's 62,194 loc records carry no name, and a name gate would hide
      * exactly the records a category exists to reach as a group.
      *
-     * `> 0`, so 0 — the decoder's "unstated" — comes back as -1. `pack/category.pack`
+     * `> 0`, so 0 — the decoder's "unstated" — comes back as -1. `pack/<rev>/category.pack`
      * reserves 0 and `ToriRSServer_Pack` refuses to name it, so a category of 0 reaching
      * `SSVM_ProviderGetByTrigger` could only ever match a script bound to a name
      * that must not exist.

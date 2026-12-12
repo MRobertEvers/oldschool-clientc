@@ -66,12 +66,13 @@ merge_name_rows(
     char where[1200];
 
     /* Where the rows come from, for the messages: a world's own table, or the
-     * root's or a lane's pack/<type>.names. */
+     * tree's (pack/<rev>/<type>.names) or a lane's pack/<type>.names. */
     if( source )
         snprintf(where, sizeof(where), "%s", source);
+    else if( lane < 0 )
+        snprintf(where, sizeof(where), "the tree's %s.names", type);
     else
-        snprintf(where, sizeof(where), "%s's pack/%s.names", lane < 0 ? "the root" : ids->lanes[lane],
-                 type);
+        snprintf(where, sizeof(where), "%s's pack/%s.names", ids->lanes[lane], type);
     for( int r = 0; r < ids->count; r++ )
     {
         const struct RSCache_NameId* row = &ids->rows[r];
@@ -404,6 +405,23 @@ cp_tree_names_rev(void)
     return g_names_rev[0] ? g_names_rev : NULL;
 }
 
+/* The tree's own revision (RSCache_TreeRev), per source directory, decided
+ * once: an unpack into an empty directory writes its meta.ini part way
+ * through, and the names folder must not move under it. */
+static char g_tree_rev_srcdir[1024];
+static char g_tree_rev[64];
+
+void
+cp_tree_rev(const char* srcdir, const char* rev)
+{
+    assert(srcdir);
+    snprintf(g_tree_rev_srcdir, sizeof(g_tree_rev_srcdir), "%s", srcdir);
+    if( rev )
+        snprintf(g_tree_rev, sizeof(g_tree_rev), "%s", rev);
+    else if( !RSCache_TreeRev(srcdir, g_tree_rev, sizeof(g_tree_rev)) )
+        g_tree_rev[0] = '\0';
+}
+
 void
 cp_tree_dir(
     char* out,
@@ -415,9 +433,30 @@ cp_tree_dir(
     assert(srcdir);
     assert(sub);
     if( g_names_rev[0] )
+    {
         snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
-    else
-        snprintf(out, out_size, "%s/%s", srcdir, sub);
+        return;
+    }
+    /* A tree's names folder is its revision's, pack/<rev>/; there is no pack/
+     * root. Its records stay in configs/. Every command knows its revision
+     * before it reads a tree (main: meta.ini's rev_name, else --rev), so a
+     * tree that names none is a caller's bug. */
+    if( strcmp(sub, "pack") == 0 )
+    {
+        if( strcmp(g_tree_rev_srcdir, srcdir) != 0 )
+            cp_tree_rev(srcdir, NULL);
+        if( !g_tree_rev[0] )
+        {
+            fprintf(stderr,
+                    "cachepack: %s names no revision (meta.ini [cache] rev_name): its names folder is "
+                    "pack/<rev>/, and there is no pack/ root\n",
+                    srcdir);
+            exit(1);
+        }
+        snprintf(out, out_size, "%s/pack/%s", srcdir, g_tree_rev);
+        return;
+    }
+    snprintf(out, out_size, "%s/%s", srcdir, sub);
 }
 
 void
@@ -475,7 +514,7 @@ cp_names_load(
          * paths walk `packs` alone, which is what keeps a server name out of
          * the machine-owned files by construction. */
         {
-            /* Our names (`pack/<type>.names`, rscache_nameids.h): the ids the
+            /* Our names (`pack/<rev>/<type>.names`, rscache_nameids.h): the ids the
              * build gives them. Pinned ones are records a client cache holds,
              * and route there (`client_ours`). A revision on its own names
              * (cp_tree_names_revision) holds the cache's names only: the
@@ -531,7 +570,7 @@ cp_names_load(
             {
                 fprintf(stderr,
                         "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
-                        "and pack/%s.names (`%s`) — the layers must be disjoint\n",
+                        "and %s.names (`%s`) — the layers must be disjoint\n",
                         t->name, id, t->name, lc_pack_name(&names->packs[i], id), t->name, aname);
                 return 0;
             }
@@ -539,7 +578,7 @@ cp_names_load(
             {
                 fprintf(stderr,
                         "cachepack: `%s` is named by both configs/all.%s.compack (%s %d) "
-                        "and pack/%s.names (%s %d) — the layers must be disjoint\n",
+                        "and %s.names (%s %d) — the layers must be disjoint\n",
                         aname, t->name, t->name, lc_pack_find(&names->packs[i], aname),
                         t->name, t->name, id);
                 return 0;
@@ -692,7 +731,7 @@ cp_names_save(
         if( !configs.preamble )
             configs.preamble = strdup(
                 "// The archives of cache index 2, the config table. Each one holds the\n"
-                "// records of a single config type, and `pack/<type>.pack` names those\n"
+                "// records of a single config type, and `pack/<rev>/<type>.pack` names those\n"
                 "// records — this file names the archives they live in.\n"
                 "//\n"
                 "// The id is what the client addresses the group by, which is why they are\n"
@@ -1811,7 +1850,7 @@ cp_asset_name_find(
 /* ---- emitting the gamevals back ------------------------------------------ */
 
 /*
- * `docs/CONTENT_PACK_PLAN.md` §5.5 — write `pack/<ns>.pack` back into the cache's
+ * `docs/CONTENT_PACK_PLAN.md` §5.5 — write `pack/<rev>/<ns>.pack` back into the cache's
  * own symbol table, so the cache is self-describing.
  *
  * Layer 0 came from here in the first place, and nothing stops the trip running

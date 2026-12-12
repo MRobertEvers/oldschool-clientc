@@ -13,7 +13,7 @@
  *
  * So: the index files state the ids, the table below names the ones the engine
  * needs, and `ToriRSServer_IdsResolve` fills it in once. Nothing downstream holds a
- * literal. Adding an interface means a line in `pack/3_interfaces.pack` — which
+ * literal. Adding an interface means a line in `pack/<rev>/3_interfaces.pack` — which
  * `cachepack unpack` seeds from the cache's own gameval table — and a field here;
  * a symbol that has moved between revisions then fails loudly at boot instead of
  * quietly addressing the wrong component.

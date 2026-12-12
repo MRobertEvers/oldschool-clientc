@@ -190,7 +190,7 @@ ToriRSServer_ContentSectionHeader(char* line)
 /* ------------------------------------------------------------------ */
 
 /*
- * One file per namespace: `pack/<ns>.pack`, `id=name` per line.
+ * One file per namespace: `pack/<rev>/<ns>.pack`, `id=name` per line.
  *
  * There used to be two — `pack/` for what the cache's gameval table said and
  * `names/` for what a human wrote — and the reason was never that a namespace has
@@ -229,7 +229,7 @@ struct PackEntry
     char* name;
     int id;
     /*
-     * 1 when this name came from `pack/<ns>.alloc` rather than from the
+     * 1 when this name came from `pack/<rev>/<ns>.alloc` rather than from the
      * cache's own `configs/all.<ns>.compack`.
      *
      * The two files are one namespace on purpose -- a lookup is one pass and a
@@ -480,8 +480,8 @@ static uint8_t g_server_only_set[TORIRSSERVER_PACK_COUNT];
 static int g_wire_leaks;
 
 /**
- * Our names of kind `name` that one table holds: the content root's
- * (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
+ * Our names of kind `name` that one table holds: the tree's
+ * `pack/<rev>/<name>.names` (`lane` NULL) or lane `lane`'s `pack/<name>.names`, with the ids the build
  * gives them (rscache_nameids.h: every reader numbers them the same way).
  * A table that does not load is a content error.
  */
@@ -737,7 +737,10 @@ ToriRSServer_WireLeakCount(void)
  * renames and constants are not the world's. Empty: the tree's own. */
 static char g_names_rev[64];
 
-/* `<dir>/<sub>/<file>`, or `<dir>/<sub>/<rev>/<file>` under g_names_rev. */
+/* `<dir>/<sub>/<rev>/<file>` under g_names_rev. Otherwise the tree's own:
+ * `<dir>/pack/<rev>/<file>` for "pack", its revision's folder
+ * (RSCache_TreePackDir: there is no pack/ root), and `<dir>/<sub>/<file>`
+ * for "configs". */
 static void
 names_path(
     char* out,
@@ -746,10 +749,24 @@ names_path(
     const char* sub,
     const char* file)
 {
+    char tree_pack[1024];
+
     if( g_names_rev[0] )
         snprintf(out, cap, "%s/%s/%s/%s", dir, sub, g_names_rev, file);
-    else
+    else if( strcmp(sub, "pack") != 0 )
         snprintf(out, cap, "%s/%s/%s", dir, sub, file);
+    else if( RSCache_TreePackDir(dir, tree_pack, sizeof(tree_pack)) )
+        snprintf(out, cap, "%s/%s", tree_pack, file);
+    else
+    {
+        /* No revision folder to read: the tree's meta.ini names no
+         * `[cache] rev_name`. Counted, so the load fails; the empty path
+         * opens nothing. */
+        CONTENT_ERROR("%s/meta.ini names no [cache] rev_name, so the tree has no "
+                      "pack/<rev>/ to read %s from\n",
+                      dir, file);
+        snprintf(out, cap, "%s", "");
+    }
 }
 
 /**
@@ -760,7 +777,7 @@ names_path(
  * `786432=bankmain:infinite` — and it was a second index over members that
  * `interfaces/bankmain.compack` already indexes, one named and one filler. The
  * compack carries the cache's own names now, so the id composes from the two files
- * that remain: `pack/3_interfaces.pack` says `bankmain` is 12, the compack says
+ * that remain: `pack/<rev>/3_interfaces.pack` says `bankmain` is 12, the compack says
  * `infinite` is child 0, and `(12 << 16) | 0` is 786432.
  *
  * Composed at load into the same flat table the other namespaces use, so a lookup
@@ -949,10 +966,10 @@ load_ported_component_symbols(const char* dir)
 /*
  * Whether this id was MINTED by content rather than named by the cache.
  *
- * `pack/<ns>.alloc` is the server's allocation ledger and `configs/all.<ns>.compack`
+ * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/all.<ns>.compack`
  * is the cache's member index; both load into one namespace, so this is the
  * only thing that can still tell them apart afterwards. A lane's own
- * `pack/<ns>.{pack,alloc}` counts as minted too -- a lane exists to bring
+ * `pack/<rev>/<ns>.{pack,alloc}` counts as minted too -- a lane exists to bring
  * records the base cache does not have.
  */
 int
@@ -1249,7 +1266,7 @@ validate_symbols(const struct ContentRegister* reg)
                 continue;
             if( rows[i].id == rows[i - 1].id )
                 continue; /* the same line twice is redundant, not ambiguous */
-            CONTENT_ERROR("pack/%s.pack: `%s` is both %d and %d — a name means one id\n",
+            CONTENT_ERROR("%s.pack: `%s` is both %d and %d — a name means one id\n",
                           pack_kind_name((enum ToriRSServerPackKind)kind), rows[i].name,
                           rows[i - 1].id, rows[i].id);
             collisions++;
@@ -1284,7 +1301,7 @@ validate_symbols(const struct ContentRegister* reg)
 }
 
 /**
- * The namespace a kind is spelled with: `pack/<name>.pack`, and the register row.
+ * The namespace a kind is spelled with: `pack/<rev>/<name>.pack`, and the register row.
  *
  * One table rather than two. This used to name only the thirteen kinds a
  * diagnostic had ever mentioned, with the other eight left NULL, while a second
@@ -4342,7 +4359,7 @@ content_load_symbols(
             continue; /* composed below, from the interfaces and their compacks */
         if( cache && (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
         {
-            /* The server cache's name table, the build's pack/<ns>.pack: the
+            /* The server cache's name table, the build's pack/<rev>/<ns>.pack: the
              * tree's file, its `.alloc` and any lane's are not read. */
             int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
                                                     &g_packs[kind]);
@@ -4370,7 +4387,7 @@ content_load_symbols(
                        file);
         }
         symbols += pack_load(&g_packs[kind], path, 0);
-        /* Our names, layered into the same namespace: `pack/<ns>.names`, with
+        /* Our names, layered into the same namespace: `pack/<rev>/<ns>.names`, with
          * the ids the build gives them (rscache_nameids.h). One namespace, two
          * files, so a rename in either is caught by `validate_symbols` exactly
          * as a duplicate inside one file is. Absent for most kinds. A world on

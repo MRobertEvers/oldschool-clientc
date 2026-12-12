@@ -37,6 +37,8 @@ import os
 import re
 import subprocess
 
+import name_ids
+
 DEFAULT_TEXT = "default"
 EMPTY_TEXT = "empty"
 
@@ -559,7 +561,7 @@ _INT_RE = re.compile(r"^-?[0-9]+$")
 
 
 def read_id_map(path, encoding="utf-8"):
-    """`{name: id}` from an `<id>=<name>` file (`*.compack`, `pack/*.pack`)."""
+    """`{name: id}` from an `<id>=<name>` file (`*.compack`, `pack/<rev>/*.pack`)."""
     by_name = {}
     with open(path, encoding=encoding, errors="replace") as f:
         for line in f:
@@ -576,8 +578,8 @@ class Names:
     """Record names -> ids for one content tree (`.../osrs-content`).
 
     A config type resolves through `configs/all.<kind>.compack`; `stat` through
-    `pack/stat.pack`; `category` through `pack/category.pack`; a component
-    `interface:child` through `pack/3_interfaces.pack` and
+    `pack/<rev>/stat.pack`; `category` through `pack/<rev>/category.pack`; a
+    component `interface:child` through `pack/<rev>/3_interfaces.pack` and
     `interfaces/<interface>.compack` -- the same sources cachepack spells them
     from. Each file is read once, on first use.
     """
@@ -596,13 +598,13 @@ class Names:
         """`{name: id}` for one namespace."""
         assert kind
         if kind == "stat":
-            return self._map(kind, os.path.join(self.content, "pack", "stat.pack"))
+            return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "stat.pack"))
         if kind == "category":
-            return self._map(kind, os.path.join(self.content, "pack", "category.pack"))
+            return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "category.pack"))
         if kind == "interface":
-            return self._map(kind, os.path.join(self.content, "pack", "3_interfaces.pack"))
+            return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "3_interfaces.pack"))
         if kind == "synth":
-            return self._map(kind, os.path.join(self.content, "pack", "4_soundeffects.pack"))
+            return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "4_soundeffects.pack"))
         return self._map(kind, os.path.join(
             self.content, "configs", "all.%s.compack" % kind))
 

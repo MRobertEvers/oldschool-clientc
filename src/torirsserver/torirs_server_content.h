@@ -9,7 +9,7 @@ struct RSCache_ServerPack;
  * The mock's content tree: LostCity's pack files, config syntax and map format,
  * read straight off disk.
  *
- *   content/pack/<namespace>.pack       `id=name`, one file per namespace
+ *   content/pack/<rev>/<namespace>.pack       `id=name`, one file per namespace
  *   content/scripts/<area>/configs/     .npc  `[symbol]` + `key=value` + `param=`
  *                                       .param  parameter declarations
  *                                       .loc  loc overlays (doors, stairs)
@@ -87,7 +87,7 @@ enum ToriRSServerPackKind
     TORIRSSERVER_PACK_HITSPLAT,
     TORIRSSERVER_PACK_HEALTHBAR,
     /*
-     * Sound effects, `pack/4_soundeffects.pack`, where the id *is* the name
+     * Sound effects, `pack/<rev>/4_soundeffects.pack`, where the id *is* the name
      * (`1352=synth_1352`).
      *
      * A namespace whose names carry no information looks pointless, and is not:
@@ -104,7 +104,7 @@ enum ToriRSServerPackKind
      * Nothing in the cache names an enum, struct or dbtable the *server* defines,
      * so their ids are allocated one past the largest id the cache's own group
      * holds — `tools/ss_allocate.py`, LostCity's `pack.max++` rule. They share
-     * `pack/<ns>.pack` with the cache's own names where the cache has any
+     * `pack/<rev>/<ns>.pack` with the cache's own names where the cache has any
      * (dbtable, dbrow) and own the file outright where it does not (enum, struct).
      * See docs/CONTENT_PACK_PLAN.md §4.
      *
@@ -124,7 +124,7 @@ enum ToriRSServerPackKind
 };
 
 /**
- * The namespace a kind is spelled with: `pack/<name>.pack`, and the row
+ * The namespace a kind is spelled with: `pack/<rev>/<name>.pack`, and the row
  * `ContentRegister_Find` answers to. Never NULL.
  *
  * Exported because the register is keyed by namespace name and the runtime is keyed
@@ -209,7 +209,7 @@ ToriRSServer_ContentSymbolChecked(
  * own storage and lives as long as the tree stays loaded).
  *
  * The one thing here that iterates rather than looks up, and it exists because a
- * *derived* namespace has a bar the others do not: `pack/category.pack` is a set
+ * *derived* namespace has a bar the others do not: `pack/<rev>/category.pack` is a set
  * of claims about what this cache's records carry, so validating it means asking
  * the question from the pack's side — "is anything actually in this category" —
  * which a name-to-id lookup cannot express.
@@ -898,7 +898,7 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
 /**
  * Whether this id was minted by content rather than named by the cache.
  *
- * True for anything read out of `pack/<ns>.alloc` or a lane's own pack. The
+ * True for anything read out of `pack/<rev>/<ns>.alloc` or a lane's own pack. The
  * distinction is invisible after load -- both files are one namespace on
  * purpose -- and is needed where a config block for a MINTED record
  * legitimately states the cache-side fields a bake will write, while the same
@@ -971,7 +971,7 @@ struct ToriRSServerLocDef
     int loc_id;
     const char* symbol;
     /**
-     * A `category` id, resolved through `pack/category.pack`, or -1.
+     * A `category` id, resolved through `pack/<rev>/category.pack`, or -1.
      *
      * This was a private two-valued door enum (`TORIRSSERVER_LOC_CATEGORY_DOOR_CLOSED`
      * / `_OPENED`) until 2026-08-02, and the enum was wrong in the way that is

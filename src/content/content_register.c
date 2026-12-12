@@ -315,7 +315,7 @@ ContentRegister_Validate(const struct ContentRegister* reg)
         if( claims_cache )
             fprintf(stderr,
                     "content.ini: namespace `%s` declares `names = cache` but no gameval "
-                    "archive names it — every name in pack/%s.pack is filler or authored, "
+                    "archive names it — every name in %s.pack is filler or authored, "
                     "and declaring it machine-owned lets cachepack rewrite the file\n",
                     ns->name, ns->name);
         else
@@ -357,7 +357,7 @@ ContentRegister_ForPackFile(
     if( !dot )
         return NULL;
     /*
-     * Two extensions, because there are two levels of index. `pack/7_models.pack`
+     * Two extensions, because there are two levels of index. `pack/<rev>/7_models.pack`
      * lists the archives of a cache index; `configs/all.seq.compack` lists the
      * records inside one archive, and is a member index like every other `.compack`.
      */
@@ -374,7 +374,7 @@ ContentRegister_ForPackFile(
             return NULL;
     }
     /* `dbrow.names` -> `dbrow`: our names in that namespace (rscache_nameids.h),
-     * layered beside the member index: the tree's pack/<ns>.names, or a
+     * layered beside the member index: the tree's pack/<rev>/<ns>.names, or a
      * world's own configs/<world>/<ns>.names. */
     else if( strcmp(dot, ".pack") != 0 && strcmp(dot, ".names") != 0 )
         return NULL;
@@ -555,7 +555,7 @@ ContentRegister_Load(
             current->gameval_archive =
                 strcmp(element._keyval.value, "none") == 0 ? -1 : atoi(element._keyval.value);
         /* `base` was the floor tools/ss_allocate.py numbered a namespace from.
-         * Ids of ours come from the name tables now (pack/<ns>.names, numbered
+         * Ids of ours come from the name tables now (pack/<rev>/<ns>.names, numbered
          * by rscache_nameids.c past the namespace's pinned high-water mark), so
          * a tree that still states one has not been migrated
          * (tools/pack_names_migrate.py, step `tables`). */
@@ -563,7 +563,7 @@ ContentRegister_Load(
         {
             fprintf(stderr,
                     "content.ini: [namespace:%s] base = %s: floors are gone, ids of ours come "
-                    "from pack/<ns>.names (run tools/pack_names_migrate.py --steps tables)\n",
+                    "from pack/<rev>/<ns>.names (run tools/pack_names_migrate.py --steps tables)\n",
                     current->name, element._keyval.value);
             abort();
         }

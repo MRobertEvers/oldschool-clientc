@@ -613,7 +613,7 @@ def name_npcs(content_dir, names):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
     npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
-    `pack/npc.names` table, and an unlisted one is appended to the root's as a
+    `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -914,7 +914,7 @@ def main():
              len(restricted)))
 
     added = name_npcs(content, set(decided) | set(restricted))
-    print("pack/npc.names: %d name(s) added" % added)
+    print("pack/<rev>/npc.names: %d name(s) added" % added)
     return 0
 
 

@@ -65,7 +65,7 @@ def namespace_for(filename):
     """The namespace a pack filename belongs to, or None.
 
     Two levels of index live in two directories and two spellings.
-    `pack/7_models.pack` names the archives of a cache index; the leading number is
+    `pack/<rev>/7_models.pack` names the archives of a cache index; the leading number is
     part of the name. `configs/all.npc.compack` names the records inside one
     archive, and the type is between the two dots. Reading only `.pack` skipped
     every config type, which is most of them.
@@ -75,7 +75,7 @@ def namespace_for(filename):
         return stem[len('all.'):] if stem.startswith('all.') else None
     if filename.endswith('.pack'):
         return filename[:-len('.pack')]
-    # Our name table, `pack/<ns>.names` — the second layer of the namespace
+    # Our name table, `pack/<rev>/<ns>.names` — the second layer of the namespace
     # the compack indexes: `id=name` pinned, `name` alone server-only.
     if filename.endswith('.names'):
         return filename[:-len('.names')]

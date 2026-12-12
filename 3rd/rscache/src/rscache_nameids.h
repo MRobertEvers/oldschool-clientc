@@ -6,8 +6,10 @@
  * (docs/PACK_REVCONFIG.md, "Name tables: one format, one id rule" and "How
  * unpinned names get ids").
  *
- * A namespace's tables of ours are `pack/<ns>.names` in the content root and
- * in each lane (`ported/<lane>/pack/<ns>.names`). A line is `id=name`
+ * A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the folder of
+ * the tree's own revision (RSCache_TreeRev: meta.ini's `[cache] rev_name`,
+ * pack/osrs243/; there is no pack/ root), and each lane's
+ * (`ported/<lane>/pack/<ns>.names`). A line is `id=name`
  * (pinned: a record a client cache holds, whose id that cache fixes) or
  * `name` (unpinned: server-only, numbered by the build). Comments are lines
  * starting `//`, `#` or `;`, and ` //` after a name ends it.
@@ -88,6 +90,24 @@ struct RSCache_NameIds
     uint32_t server_base;
 };
 
+/** The tree's own revision, meta.ini's `[cache] rev_name` (`osrs243`), into
+ *  `rev`: its folder, `<content_root>/pack/<rev>/`, holds the tree's pack
+ *  files and name tables. 0 (and `rev` empty) when `<content_root>/meta.ini`
+ *  names none: such a tree has no tables of ours outside its lanes. */
+int
+RSCache_TreeRev(
+    const char* content_root,
+    char* rev,
+    size_t rev_size);
+
+/** `<content_root>/pack/<rev>` (RSCache_TreeRev) into `out`; 0 when the tree
+ *  names no revision. */
+int
+RSCache_TreePackDir(
+    const char* content_root,
+    char* out,
+    size_t out_size);
+
 /** Load namespace `ns`'s tables of ours under `content_root` and number the
  *  unpinned names. 0 on a malformed table or a name bound two ways, with
  *  `err` (may be NULL) saying which file and line; 1 otherwise (a namespace
@@ -121,7 +141,7 @@ RSCache_NameIdsLoadWorld(
     int err_size);
 
 /** A file's text as an open document has it: `path` relative to the
- *  content root ("pack/loc.names", "configs/all.loc.compack"); `text` NULL
+ *  content root ("pack/osrs243/loc.names", "configs/all.loc.compack"); `text` NULL
  *  or `length` 0 is an empty file. */
 struct RSCache_NameIdsText
 {

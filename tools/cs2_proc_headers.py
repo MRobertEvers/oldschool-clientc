@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 import re
 
+import name_ids
+
 
 def audit(tree, graph, write=False):
     edges = set()
@@ -26,7 +28,7 @@ def audit(tree, graph, write=False):
             scripts.add(int(row[1]))
     names = collections.defaultdict(list)
     uses = collections.defaultdict(set)
-    for line in (tree / "pack/12_clientscripts.pack").read_text().splitlines():
+    for line in (Path(name_ids.tree_pack(str(tree))) / "12_clientscripts.pack").read_text().splitlines():
         if not re.match(r"^\d+=", line):
             continue
         number, stem = line.split("=", 1)
@@ -108,7 +110,7 @@ def repair_references(tree, graph, write=False, hook_asts=None):
     aliases = collections.defaultdict(set)
     current = collections.defaultdict(set)
     definitions, sources = {}, {}
-    for line in (tree / "pack/12_clientscripts.pack").read_text().splitlines():
+    for line in (Path(name_ids.tree_pack(str(tree))) / "12_clientscripts.pack").read_text().splitlines():
         match = re.match(r"(\d+)=(\S+)", line)
         if not match:
             continue

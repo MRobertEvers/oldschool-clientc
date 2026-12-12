@@ -64,13 +64,17 @@ test_world_table(void)
     mkdir(g_dir, 0755);
     snprintf(path, sizeof(path), "%s/pack", g_dir);
     mkdir(path, 0755);
+    /* The tree names its revision, t: its tables are in pack/t/. */
+    snprintf(path, sizeof(path), "%s/pack/t", g_dir);
+    mkdir(path, 0755);
+    write_file("meta.ini", "[cache]\nrev_name = t\n");
     snprintf(path, sizeof(path), "%s/configs", g_dir);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/configs/torirs", g_dir);
     mkdir(path, 0755);
     write_file("configs/torirs/.revision", "torirs\n");
-    write_file("pack/varp.names", "varp_torirs_a\nvarp_torirs_b\n");
-    write_file("pack/npc.names", "server_npc\n");
+    write_file("pack/t/varp.names", "varp_torirs_a\nvarp_torirs_b\n");
+    write_file("pack/t/npc.names", "server_npc\n");
 
     CHECK(RSCache_NameIdsLoad(g_dir, "varp", &tree, err, (int)sizeof(err)));
     CHECK(tree.count == 2 && tree.rows[1].id == RSCACHE_SERVER_ONLY_BAND + 1);

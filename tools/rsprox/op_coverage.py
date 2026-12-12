@@ -35,6 +35,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import name_ids  # noqa: E402  (tools/name_ids.py)
 SCR = os.path.join(ROOT, "server", "scripts")
 ARCHIVE = os.path.expanduser("~/.rsprox-index-cache/home-default/.rsprox/binary/archive")
 HDR = re.compile(r"^\[([a-z_]+?)([0-9]|u|t)?,([^\]]+)\]", re.M)
@@ -74,7 +76,7 @@ def load(kind):
 class Tree:
     def __init__(self):
         self.cats = {}
-        for line in open(os.path.join(ROOT, "pack", "category.pack")):
+        for line in open(os.path.join(name_ids.tree_pack(ROOT), "category.pack")):
             line = line.strip()
             if line and not line.startswith("//") and "=" in line:
                 i, n = line.split("=", 1)

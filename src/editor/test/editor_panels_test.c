@@ -1111,7 +1111,10 @@ write_catalog_fixture(const char* root)
     write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
     write_text(root, "configs/all.obj", "[test_knife]\nname=Knife\n");
     write_text(root, "configs/all.obj.compack", "0=test_knife\n");
-    write_text(root, "pack/loc.names", "// our loc names\n");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    snprintf(path, sizeof(path), "%s/pack/t", root);
+    mkdir(path, 0755);
+    write_text(root, "pack/t/loc.names", "// our loc names\n");
 
     /* test_guard's server half: a generated layer and an authored overlay
      * over it (the merge order the Record panel resolves). */
@@ -1426,7 +1429,7 @@ test_catalog_panel(void)
     ToriRSChrome_SetText(&g_cat_chrome, new_name, "test_crate_copy");
     cat_activate(copy);
     /* 2: the next pinned id past the loc compack's highest (1): a copy is a
-     * client record, pinned in pack/loc.names (rscache_nameids.h). */
+     * client record, pinned in pack/<rev>/loc.names (rscache_nameids.h). */
     CHECK(g_cat_ui.tools.pick_kind == 0 && g_cat_ui.tools.pick_id == 2
               && strcmp(g_cat_ui.tools.pick_name, "test_crate_copy (2)") == 0,
         "catalog: Copy to new makes the copy the pick, id 2 (%d)", g_cat_ui.tools.pick_id);

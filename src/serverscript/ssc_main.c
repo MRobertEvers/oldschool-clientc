@@ -51,6 +51,7 @@
 #include "ssc_hash.h"
 #include "ssc_lane.h"
 #include "ssvm_provider.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -576,11 +577,22 @@ ssc_main_body(int argc, char** argv)
     {
         /*
          * Both levels of index, because a tree keeps them in different places:
-         * `pack/` names the archives of each cache index, `configs/` names the
-         * records inside them. `--src` points at `server/scripts`, so the tree
-         * root is two levels up.
+         * its revision's folder, `pack/<rev>/` (RSCache_TreePackDir; there is
+         * no pack/ root), names the archives of each cache index and holds our
+         * name tables, and `configs/` names the records inside them. `--src`
+         * points at `server/scripts`, so the tree root is two levels up.
          */
-        snprintf(pack_default, sizeof(pack_default), "%s/../../pack", src);
+        char root[1024];
+
+        snprintf(root, sizeof(root), "%s/../..", src);
+        if( !RSCache_TreePackDir(root, pack_default, sizeof(pack_default)) )
+        {
+            fprintf(stderr,
+                    "sscompile: %s/meta.ini names no [cache] rev_name, so the tree's pack folder "
+                    "(pack/<rev_name>/) is not known: pass --pack\n",
+                    root);
+            return 2;
+        }
         packs[pack_count++] = pack_default;
         snprintf(configs_default, sizeof(configs_default), "%s/../../configs", src);
         packs[pack_count++] = configs_default;

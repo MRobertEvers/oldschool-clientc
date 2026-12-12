@@ -18,7 +18,7 @@ Spawns collected:
 Only npc types with an [opnpcN,<type>] or [opnpcN,_<category>] handler are classified (the attack
 default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: configs/all.npc, overlaid by
 every *.npc under server/scripts (npc_movement.generated.npc states wanderrange/moverestrict);
-categories by name from pack/category.pack. The engine default wanderrange is 5.
+categories by name from pack/<rev>/category.pack. The engine default wanderrange is 5.
 
 The reach model is the engine's npc approach (LostCity reachRectangle): the player stands on a tile
 4-adjacent to the npc's size x size footprint, and the edge between that tile and the footprint carries
@@ -111,7 +111,9 @@ def load_npc_configs(content):
 
 def load_categories(content):
     out = {}
-    p = os.path.join(content, "pack/category.pack")
+    sys.path.insert(0, os.path.join(os.path.dirname(HERE)))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    p = os.path.join(name_ids.tree_pack(content), "category.pack")
     if os.path.exists(p):
         for line in open(p, errors="replace"):
             m = re.match(r"^(\d+)=([a-z_0-9]+)", line.strip())

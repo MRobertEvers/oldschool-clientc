@@ -189,7 +189,7 @@ def load(content):
                 if m:
                     NAME_IDS[(kind, m.group(2))] = int(m.group(1))
                     ID_NAMES[(kind, int(m.group(1)))] = m.group(2)
-    # Our varps (pack/varp.names, every lane's too), with the build's ids.
+    # Our varps (pack/<rev>/varp.names, every lane's too), with the build's ids.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import name_ids  # noqa: E402
     for name, ident in name_ids.id_map(content, "varp").items():

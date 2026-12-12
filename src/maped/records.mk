@@ -31,7 +31,7 @@ maped-script-check: sscompile
 	@mkdir -p $(OBJ_DIR) $(MAPED_CHECK_DIR)
 	@[ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc_main.c ] \
-		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c \
+		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
 			editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 	@$(abspath $(OBJ_DIR))/maped_script_check $(abspath $(SSC_BIN)) $(TORIRSSERVER_CONTENT_DIR) \
 		$(abspath $(MAPED_CHECK_DIR))
@@ -49,7 +49,7 @@ maped-script-check: sscompile
 test-editor-records:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_records_test $(TORIMEM_SRCS) editor/editor_cfg.c \
-		editor/builder/builder_ssc.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
+		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_records_test
 
 test-editor: test-editor-records
@@ -64,7 +64,7 @@ test-maped-script-check:
 else
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
 		editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 	sh editor/test/maped_script_check_test.sh $(abspath $(OBJ_DIR))/maped_script_check \
 		$(abspath $(OBJ_DIR))/tmp/maped_script_check

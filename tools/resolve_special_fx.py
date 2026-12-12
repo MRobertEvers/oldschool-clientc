@@ -13,7 +13,7 @@ Method (never hand-copy a Kronos integer past this):
   2. RuneLite runelite-api/.../gameval/{AnimationID,SpotanimID}.java — the
      independent second opinion on the same id. No public SoundEffectID
      gameval file exists in this RuneLite checkout, so sound ids are
-     rsmod-only (still safe: pack/4_soundeffects.pack is N=synth_N for every
+     rsmod-only (still safe: pack/<rev>/4_soundeffects.pack is N=synth_N for every
      id, so the *number* is the name and this only reports the rsmod label
      for a human-readable cross-check, per WEAPON_FX_PORT_QUEUE.md §0.3).
   3. Existence in this tree: configs/all.seq / all.spotanim / the synth
@@ -136,13 +136,15 @@ def resolve(kind: str, id_: int) -> dict:
 
 
 def load_local_synth_names() -> dict[int, str]:
-    """`pack/4_soundeffects.pack` is THIS tree's own authority and takes
+    """`pack/<rev>/4_soundeffects.pack` is THIS tree's own authority and takes
     priority over rsmod's synth.sym — most ids there are unnamed
     (`N=synth_N`), but a real minority carry actual names (e.g. `2537=
     puncture`), and missing that cost a wrong `synth_2537` substitution for
     six already-correctly-named sounds on 2026-08-13. Always check here
     first."""
-    path = os.path.join(CONTENT, "pack", "4_soundeffects.pack")
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402  (tools/name_ids.py)
+    path = os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack")
     out: dict[int, str] = {}
     if not os.path.exists(path):
         return out
@@ -170,7 +172,7 @@ def resolve_synth(id_: int) -> dict:
     if "synth" not in _SYM_CACHE:
         _SYM_CACHE["synth"] = load_sym("synth")
     sym_name = _SYM_CACHE["synth"].get(id_)
-    # THIS tree's own pack/4_soundeffects.pack wins when it names the id
+    # THIS tree's own pack/<rev>/4_soundeffects.pack wins when it names the id
     # (whether that name is a real word or its own `synth_N` fallback);
     # rsmod's synth.sym is only a secondary cross-check, not the source.
     tree_name = local_name if local_name is not None else f"synth_{id_}"

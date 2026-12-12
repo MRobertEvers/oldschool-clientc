@@ -100,7 +100,7 @@ typedef pthread_t cat_warm_thread_t;
 enum cat_src_type
 {
     CAT_SRC_PACK = 0,
-    /** pack/<ns>.names: our names, numbered by RSCache_NameIdsLoad. */
+    /** pack/<rev>/<ns>.names: our names, numbered by RSCache_NameIdsLoad. */
     CAT_SRC_NAMES,
     CAT_SRC_COMPACK,
     CAT_SRC_CONFIG,
@@ -376,6 +376,10 @@ struct cat_job
 struct ToriRSMapEdCatalog
 {
     char content_dir[CAT_PATH_MAX];
+    /** "pack/<rev>": the tree's own revision folder (meta.ini's rev_name),
+     *  where its pack files and name tables are; "" when the tree names no
+     *  revision, and then there is nothing of that root to walk. */
+    char pack_rel[CAT_PATH_MAX];
     int refresh_interval_s;
     time_t last_refresh;
     int built;
@@ -871,7 +875,7 @@ cat_config_kind(
     return -1;
 }
 
-/** pack/<stem>.pack -> kind. A leading "<index>_" is the cache index. */
+/** pack/<rev>/<stem>.pack -> kind. A leading "<index>_" is the cache index. */
 static int
 cat_pack_kind(const char* stem)
 {
@@ -1041,7 +1045,7 @@ cat_trim(
         (*e)--;
 }
 
-/** `id=name[ extra]` tables: pack/<t>.pack, compacks.
+/** `id=name[ extra]` tables: pack/<rev>/<t>.pack, compacks.
  *  A PART of the file, as cat_parse_blocks_at takes one: whole lines, `*line`
  *  the lines before them; stops at a line start once `deadline_ms` has
  *  passed (0: never) and returns the bytes consumed. */
@@ -1131,7 +1135,7 @@ cat_parse_idname(
 static char g_cat_world[64];
 
 /**
- * pack/<ns>.names, the content root's table: every name with the id the
+ * pack/<rev>/<ns>.names, the tree's table: every name with the id the
  * build gives it (RSCache_NameIdsLoad, the one rule every reader numbers by:
  * a pinned line's id, else the server-only id its place in the tree's tables
  * gives it). A pinned name is the client's half too (PROV_CLIENT), a bare one
@@ -1167,7 +1171,7 @@ cat_parse_names(
         loaded = RSCache_NameIdsLoad(catalog->content_dir, ns, &ids, err, (int)sizeof(err));
     if( !loaded )
     {
-        TORIRS_LOG("torirsmaped: catalog: pack/%s.names does not load: %s\n", ns, err);
+        TORIRS_LOG("torirsmaped: catalog: %s.names does not load: %s\n", ns, err);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
@@ -2004,7 +2008,7 @@ cat_parse_source(
     if( src->type == CAT_SRC_PENDING )
     {
         /* What the table line and the block will say once they are files:
-         * the id (pinned in pack/<type>.names: a copy is a client record),
+         * the id (pinned in pack/<rev>/<type>.names: a copy is a client record),
          * then the block. */
         struct cat_contrib* c =
             cat_contrib_add(src, src->kind, TORIRSMAPED_PROV_NAMES | TORIRSMAPED_PROV_CLIENT);
@@ -2236,6 +2240,14 @@ cat_classify_pack(
     snprintf(stem, sizeof(stem), "%.*s", (int)(ext - name - (ext > name ? 1 : 0)), name);
     if( strcmp(ext, "pack") == 0 )
     {
+        /* pack/<rev>/ also holds the layout the revision's pack revconfig
+         * generates beside its sources (tools/pack_revconfig_init.py): the
+         * per-side lists (2_configs.client.pack, 2_configs.server.pack) and
+         * the generated indexes (24 gamevals, 32 server, 34 spawns). None is
+         * a table of names. */
+        if( strchr(stem, '.') || strcmp(stem, "24_gamevals") == 0 || strcmp(stem, "32_server") == 0
+            || strcmp(stem, "33_scripts") == 0 || strcmp(stem, "34_mapspawns") == 0 )
+            return 0;
         *out_type = CAT_SRC_PACK;
         *out_kind = cat_pack_kind(stem);
         return 1;
@@ -2532,7 +2544,9 @@ struct cat_root
 };
 
 static const struct cat_root k_cat_roots[] = {
-    { "pack", 0, cat_classify_pack },
+    /* NULL: the tree's revision folder, pack/<rev> (catalog->pack_rel). There
+     * is no pack/ root. */
+    { NULL, 0, cat_classify_pack },
     /* Recursive for the active world's configs/<world> (cat_classify_configs). */
     { "configs", 1, cat_classify_configs },
     { "server/scripts", 1, cat_classify_scripts_tree },
@@ -2543,6 +2557,18 @@ static const struct cat_root k_cat_roots[] = {
     { "worldmap/areas", 0, cat_classify_worldmap },
 };
 #define CAT_ROOT_COUNT ((int)(sizeof(k_cat_roots) / sizeof(k_cat_roots[0])))
+
+/** Root `r`'s folder, relative to the content root; "" when the tree has none
+ *  (a tree that names no revision has no pack/<rev>). */
+static const char*
+cat_root_rel(
+    const struct ToriRSMapEdCatalog* catalog,
+    int r)
+{
+    assert(r >= 0);
+    assert(r < CAT_ROOT_COUNT);
+    return k_cat_roots[r].rel ? k_cat_roots[r].rel : catalog->pack_rel;
+}
 
 static int
 cat_storage_cmp(
@@ -2703,7 +2729,10 @@ cat_scan(
 
     if( !maps_only )
         for( int r = 0; r < CAT_ROOT_COUNT; r++ )
-            cat_walk(catalog, k_cat_roots[r].rel, k_cat_roots[r].recursive, k_cat_roots[r].classify);
+        {
+            if( cat_root_rel(catalog, r)[0] )
+                cat_walk(catalog, cat_root_rel(catalog, r), k_cat_roots[r].recursive, k_cat_roots[r].classify);
+        }
     cat_scan_maps(catalog);
 }
 
@@ -3467,6 +3496,15 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
     catalog = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*catalog));
     assert(catalog);
     snprintf(catalog->content_dir, sizeof(catalog->content_dir), "%s", content_dir);
+    {
+        char rev[128];
+
+        if( RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+            snprintf(catalog->pack_rel, sizeof(catalog->pack_rel), "pack/%s", rev);
+        else
+            TORIRS_LOG("torirsmaped: catalog: %s/meta.ini names no [cache] rev_name; its pack/<rev>/ is not "
+                       "listed\n", content_dir);
+    }
     catalog->refresh_interval_s = 2;
     catalog->slice_bytes = TORIRSMAPED_CATALOG_SLICE_BYTES;
     return catalog;
@@ -4147,10 +4185,10 @@ cat_job_step(
                 DIR* dir;
                 if( job->root >= CAT_ROOT_COUNT + job->lane_count )
                     break;
-                root_rel = job->root < CAT_ROOT_COUNT ? k_cat_roots[job->root].rel
+                root_rel = job->root < CAT_ROOT_COUNT ? cat_root_rel(catalog, job->root)
                                                       : job->lanes[job->root - CAT_ROOT_COUNT];
                 snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, root_rel);
-                dir = opendir(dir_path);
+                dir = root_rel[0] ? opendir(dir_path) : NULL;
                 if( dir )
                 {
                     job->stack[0].dir = dir;
@@ -4497,6 +4535,7 @@ ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog)
  */
 static int
 cat_classify_path(
+    const struct ToriRSMapEdCatalog* catalog,
     const char* rel,
     int* out_type,
     int* out_kind,
@@ -4517,8 +4556,9 @@ cat_classify_path(
     snprintf(rel_dir, sizeof(rel_dir), "%.*s", (int)(slash - rel), rel);
     for( int r = 0; r < CAT_ROOT_COUNT; r++ )
     {
-        size_t const n = strlen(k_cat_roots[r].rel);
-        if( strncmp(rel_dir, k_cat_roots[r].rel, n) != 0 || (rel_dir[n] != '\0' && rel_dir[n] != '/') )
+        const char* root_rel = cat_root_rel(catalog, r);
+        size_t const n = strlen(root_rel);
+        if( n == 0 || strncmp(rel_dir, root_rel, n) != 0 || (rel_dir[n] != '\0' && rel_dir[n] != '/') )
             continue;
         if( rel_dir[n] == '/' )
         {
@@ -4667,7 +4707,7 @@ ToriRSMapEdCatalog_RefreshPaths(
         uint32_t hash;
 
         assert(rels[i]);
-        if( !cat_classify_path(rels[i], &type, &kind, storage, sizeof(storage)) )
+        if( !cat_classify_path(catalog, rels[i], &type, &kind, storage, sizeof(storage)) )
             continue;
         if( storage[0] && !cat_storage_known(catalog, storage) )
             storages_stale = 1;

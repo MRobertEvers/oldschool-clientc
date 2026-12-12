@@ -30,6 +30,9 @@ obj=${LIVE_E2E_OBJ:-build_opt}
 sobj=${LIVE_E2E_SERVER_OBJ:-build_opt}
 dir="$repo/src/$obj/tmp/live_accounts"
 content_src="$repo/OSRS-Content/osrs-content"
+# The tree's own name tables: pack/<rev>/ (meta.ini [cache] rev_name).
+content_rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
+[ -n "$content_rev" ] || { echo "$content_src/meta.ini names no [cache] rev_name" >&2; exit 2; }
 maped_port=${LIVE_E2E_MAPED_PORT:-43642}
 game_port=${LIVE_E2E_GAME_PORT:-43643}
 js5_port=${LIVE_E2E_JS5_PORT:-43644}
@@ -53,7 +56,7 @@ for bin in torirsserver js5_server sscompile; do
 done
 [ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
 
-before_names=$(cat "$content_src"/pack/*.names | cksum)
+before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 rm -rf "$dir"
 mkdir -p "$dir/lane"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
@@ -151,7 +154,7 @@ check "two logins on the server" $([ "$(cat "$dir/logins.txt")" = 2 ] && echo 1 
 
 $ctl live-detach > "$dir/detach.log" 2>&1
 check "live-detach stops the lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
-check "OSRS-Content pack/*.names untouched" $([ "$(cat "$content_src"/pack/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
+check "OSRS-Content pack/$content_rev/*.names untouched" $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 kill $maped_pid 2>/dev/null
 wait $maped_pid 2>/dev/null
 say "$fails failed"

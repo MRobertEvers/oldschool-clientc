@@ -46,7 +46,8 @@ class ParamAssetTest(unittest.TestCase):
             base = Path(temporary)
             source = base / "source"
             for path, text in {
-                "pack/category.pack": "42=tone\n",
+                # The names folder is the revision's, pack/<rev>/ (--rev osrs239).
+                "pack/osrs239/category.pack": "42=tone\n",
                 "server/scripts/.keep": "",
                 "configs/all.obj.compack": "0=instrument\n1=tone\n",
                 "configs/all.obj": full_key("obj", "[instrument]\nname=Instrument\ncategory=tone\n[tone]\ncategory=19\n"),
@@ -72,11 +73,11 @@ class ParamAssetTest(unittest.TestCase):
             base = Path(temporary)
             source = base / "source"
             for path, text in {
-                "pack/obj.pack": "0=instrument\n1=tone\n",
+                "pack/osrs239/obj.pack": "0=instrument\n1=tone\n",
                 "configs/all.obj.compack": "0=instrument\n1=tone\n",
-                "pack/param.pack": "0=sound\n1=number\n2=silent\n3=literal\n",
+                "pack/osrs239/param.pack": "0=sound\n1=number\n2=silent\n3=literal\n",
                 "configs/all.param.compack": "0=sound\n1=number\n2=silent\n3=literal\n",
-                "pack/4_soundeffects.pack": "7=tone\n",
+                "pack/osrs239/4_soundeffects.pack": "7=tone\n",
                 "configs/all.obj": full_key("obj", "[instrument]\nname=Instrument\nparam=sound,tone\nparam=number,42\nparam=silent,null\nparam=literal,19\n[tone]\nname=Item also named tone\n"),
                 "configs/all.param": full_key("param", "[sound]\ntype=int\n[number]\ntype=int\n[silent]\ntype=synth\n[literal]\ntype=synth\n"),
                 "server/scripts/sound.param": "[sound]\ntype=synth\n",

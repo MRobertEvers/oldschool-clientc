@@ -84,7 +84,7 @@ extern const char* const RSCache_Dat2DefaultsSpriteSlotNames[RSCACHE_DAT2_DEFAUL
  * What each of opcode 5's two model slots draws. Commentary only, like the
  * sprite names above — and on weaker footing, so read where it comes from.
  *
- * The cache does not name these models. `pack/7_models.pack` has them as
+ * The cache does not name these models. `pack/<rev>/7_models.pack` has them as
  * `model_57378` and `model_57379`, plain filler, while both their neighbours
  * are named (`loc/fai_falador_roof_edge_short1z`, `obj/huntguide_moonlight_moth`)
  * — because a model's name there is recovered from the loc/obj/npc that
