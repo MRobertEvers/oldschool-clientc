@@ -1,6 +1,9 @@
 #include "varp_manager.h"
 
 #include <stdio.h>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <string.h>
 
 static int g_failures;
@@ -481,86 +484,104 @@ test_resolve_preview(void)
 }
 
 /*
- * Untyped mode — the dat1 boot, where varbit.dat loads but no varp type table ever
- * does. The first server VARP grows the var arrays on demand, which moves
- * `varp_count` well past zero while `varp_types` stays NULL. Every accessor bounded
- * by `varp_count` must survive that; GetClientcode did not, and segfaulted on the
- * first VARP packet of a rev-254 login.
+ * The declared set (docs/PACK_REVCONFIG.md, "Wide ids on the client"): the
+ * values are indexed by slot, direct below 65,536 with a bit per declared id,
+ * and the wide ids past it found by search. An undeclared id has no slot.
  */
 static void
-test_untyped_mode_accessors(void)
+test_declared_set(void)
 {
-    printf("TEST: untyped mode accessors\n");
+    printf("TEST: the declared set, direct and wide\n");
 
     struct VarPManager mgr;
-    VarPManager_Init(&mgr);
-
-    TEST_ASSERT(mgr.varp_types == NULL, "no type table");
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 18) == 0, "clientcode before any growth");
-
-    VarPManager_ApplySmall(&mgr, 18, 7);
-    TEST_ASSERT(mgr.varp_types == NULL, "still no type table");
-    TEST_ASSERT(mgr.varp_count > 18, "var arrays grew past the id");
-    TEST_ASSERT(VarPManager_GetVarp(&mgr, 18) == 7, "value landed");
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 18) == 0, "clientcode inside grown capacity");
-
-    /* The whole grown range, not just the id that caused the growth. */
-    int nonzero = 0;
-    for( int i = 0; i < mgr.varp_count; i++ )
-        nonzero += VarPManager_GetClientcode(&mgr, i) != 0;
-    TEST_ASSERT(nonzero == 0, "clientcode across the whole capacity");
-
-    VarPManager_ApplyLarge(&mgr, 300, 1234);
-    TEST_ASSERT(VarPManager_GetVarp(&mgr, 300) == 1234, "second growth value");
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 300) == 0, "clientcode after second growth");
-
-    VarPManager_ApplySync(&mgr);
-    VarPManager_ResetAll(&mgr);
-    TEST_ASSERT(VarPManager_GetVarp(&mgr, 300) == 0, "reset clears");
-
-    VarPManager_Free(&mgr);
-}
-
-/*
- * A varp ABOVE the loaded type table.
- *
- * The reference cannot reach this: its varp array is sized from the cache
- * varplayer table. This tree can, because content allocates its own varps past
- * the cache's highest id (torirs_server.h TORIRSSERVER_VARP_SERVER_HEADROOM) — so once the
- * dat2 varplayer loader installs a real table, "id beyond the table" stops
- * being hypothetical. Dropping those writes is silent and total: the value
- * never lands, no hook fires, and nothing reports it.
- *
- * The two halves are separate claims. The VALUE must land (the arrays grow),
- * and the CLIENTCODE must read 0 without walking off the type table.
- */
-static void
-test_varp_above_the_type_table(void)
-{
-    printf("TEST: a varp above the type table still stores\n");
-
-    struct VarPManager mgr;
-    struct VarPType types[3] = {
-        { .clientcode = 0 }, { .clientcode = 18 }, { .clientcode = 22 }
+    const int32_t ids[5] = { 1, 2, 900, 70000, 0x00FFFFFE };
+    struct VarPType types[5] = {
+        { .clientcode = 18 }, { .clientcode = 22 }, { .clientcode = 0 }, { .clientcode = 4 },
+        { .clientcode = 0 }
     };
 
     VarPManager_Init(&mgr);
-    TEST_ASSERT(VarPManager_SetVarpTypes(&mgr, types, 3), "SetVarpTypes");
-    TEST_ASSERT(mgr.varp_type_count == 3, "type table is 3 long");
+    TEST_ASSERT(VarPManager_SetVarpTypesDeclared(&mgr, ids, types, 5), "SetVarpTypesDeclared");
+    TEST_ASSERT(mgr.varp_direct_count == 901, "direct up to the highest id below 65,536");
+    TEST_ASSERT(mgr.varp_high_count == 2, "two wide ids");
+    TEST_ASSERT(mgr.varp_count == 903, "slots: direct then wide");
+    TEST_ASSERT(VarPManager_Slot(&mgr, 900) == 900, "a direct id is its own slot");
+    TEST_ASSERT(VarPManager_Slot(&mgr, 3) == -1, "an undeclared direct id has none");
+    TEST_ASSERT(VarPManager_Slot(&mgr, 70000) == 901, "a wide id follows the direct range");
+    TEST_ASSERT(VarPManager_Slot(&mgr, 0x00FFFFFE) == 902, "and the next");
+    TEST_ASSERT(VarPManager_Slot(&mgr, 70001) == -1, "an undeclared wide id has none");
+    TEST_ASSERT(VarPManager_IdAtSlot(&mgr, 902) == 0x00FFFFFE, "a slot walk names the id");
+    TEST_ASSERT(VarPManager_IdAtSlot(&mgr, 3) == -1, "and skips an undeclared slot");
 
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 1) == 18, "in-table clientcode");
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 2) == 22, "in-table clientcode");
+    TEST_ASSERT(VarPManager_ApplyLarge(&mgr, 70000, 1234), "a wide id applies");
+    TEST_ASSERT(VarPManager_GetVarp(&mgr, 70000) == 1234, "and reads back");
+    TEST_ASSERT(VarPManager_GetVarp(&mgr, 900) == 0, "beside a direct id");
+    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 70000) == 4, "a wide id's clientcode");
+    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 1) == 18, "a direct id's clientcode");
+    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 3) == 0, "an undeclared id drives nothing");
+    TEST_ASSERT(VarPManager_ApplyLong(&mgr, 0x00FFFFFE, 5000000000LL), "a wide long applies");
+    TEST_ASSERT(VarPManager_GetVarpLong(&mgr, 0x00FFFFFE) == 5000000000LL, "and reads back");
 
-    VarPManager_ApplySmall(&mgr, 900, 5);
-    TEST_ASSERT(mgr.varp_count > 900, "the var arrays grew past the type table");
-    TEST_ASSERT(mgr.varp_type_count == 3, "growth does not extend the type table");
-    TEST_ASSERT(VarPManager_GetVarp(&mgr, 900) == 5, "the value landed");
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 900) == 0, "and drives no client behaviour");
-
-    /* The in-table codes survive the growth — the realloc copies, not resets. */
-    TEST_ASSERT(VarPManager_GetClientcode(&mgr, 1) == 18, "in-table clientcode after growth");
-
+    VarPManager_SetVarpOptimistic(&mgr, 70000, 9);
+    TEST_ASSERT(VarPManager_GetVarp(&mgr, 70000) == 9, "an optimistic wide write");
+    VarPManager_ApplySync(&mgr);
+    TEST_ASSERT(VarPManager_GetVarp(&mgr, 70000) == 1234, "sync restores the server's value");
+    VarPManager_ResetAll(&mgr);
+    TEST_ASSERT(VarPManager_GetVarp(&mgr, 70000) == 0, "reset clears a wide id");
     VarPManager_Free(&mgr);
+}
+
+/* A VARP naming a varp the cache does not declare is a fault: it asserts in a
+ * debug build (this test's), and is never a silent grow. In a child, so the
+ * test goes on. */
+static int
+apply_undeclared_aborts(int id)
+{
+    pid_t pid;
+    int status = 0;
+
+    fflush(stdout);
+    pid = fork();
+    if( pid == 0 )
+    {
+        struct VarPManager mgr;
+        struct VarPType types[3] = { { 0 }, { 0 }, { 0 } };
+
+        if( !freopen("/dev/null", "w", stderr) )
+            _exit(3);
+        VarPManager_Init(&mgr);
+        VarPManager_SetVarpTypes(&mgr, types, 3);
+        VarPManager_ApplySmall(&mgr, id, 5);
+        _exit(0);
+    }
+    waitpid(pid, &status, 0);
+    return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
+}
+
+static void
+test_undeclared_is_a_fault(void)
+{
+    printf("TEST: an undeclared varp is a fault\n");
+#ifdef NDEBUG
+    /* A release build: the fault is logged and the write dropped. */
+    {
+        struct VarPManager mgr;
+        struct VarPType types[3] = { { 0 }, { 0 }, { 0 } };
+
+        VarPManager_Init(&mgr);
+        VarPManager_SetVarpTypes(&mgr, types, 3);
+        TEST_ASSERT(!VarPManager_ApplySmall(&mgr, 900, 5), "a varp past the table is refused");
+        TEST_ASSERT(mgr.varp_count == 3, "and nothing grew");
+        TEST_ASSERT(!VarPManager_ApplyLarge(&mgr, -1, 5), "a negative varp is refused");
+        TEST_ASSERT(VarPManager_ApplySmall(&mgr, 2, 5), "a declared varp applies");
+        VarPManager_Free(&mgr);
+    }
+    (void)apply_undeclared_aborts;
+#else
+    TEST_ASSERT(apply_undeclared_aborts(900), "a varp past the table aborts (debug)");
+    TEST_ASSERT(apply_undeclared_aborts(-1), "a negative varp aborts");
+    TEST_ASSERT(!apply_undeclared_aborts(2), "a declared varp applies");
+#endif
 }
 
 /*
@@ -695,8 +716,8 @@ main(void)
     test_resolve_transform();
     test_resolve_preview();
     test_transform_depends_on_varp();
-    test_untyped_mode_accessors();
-    test_varp_above_the_type_table();
+    test_declared_set();
+    test_undeclared_is_a_fault();
 
     if( g_failures )
     {

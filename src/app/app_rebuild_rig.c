@@ -565,9 +565,14 @@ app_rebuild_rig_tick(struct App* app)
             f = fopen(path, "a");
             if( f )
             {
-                for( int id = 0; id < app->varps.varp_count; id++ )
-                    if( VarPManager_GetVarp(&app->varps, id) != 0 && !app_rebuild_rig_varp_skipped(id) )
+                for( int slot = 0; slot < app->varps.varp_count; slot++ )
+                {
+                    int const id = VarPManager_IdAtSlot(&app->varps, slot);
+
+                    if( id >= 0 && VarPManager_GetVarp(&app->varps, id) != 0 &&
+                        !app_rebuild_rig_varp_skipped(id) )
                         fprintf(f, "varp %d %d\n", id, VarPManager_GetVarp(&app->varps, id));
+                }
                 /* Every actor's primary seq (the digest's `seqs`), by its
                  * server slot / pool index. */
                 for( int i = World_EntityPoolHead(&world->entities.npc); i != WORLD_ENTITY_NIL;
@@ -607,9 +612,11 @@ app_rebuild_rig_tick(struct App* app)
         else
             ReplayDigest_Take(app, &d);
     }
-    for( int id = 0; id < app->varps.varp_count; id++ )
+    for( int slot = 0; slot < app->varps.varp_count; slot++ )
     {
-        if( app_rebuild_rig_varp_skipped(id) )
+        int const id = VarPManager_IdAtSlot(&app->varps, slot);
+
+        if( id < 0 || app_rebuild_rig_varp_skipped(id) )
             continue;
         h_varps = app_rebuild_rig_mix(h_varps, VarPManager_GetVarp(&app->varps, id));
     }

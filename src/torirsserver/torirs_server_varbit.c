@@ -188,6 +188,10 @@ static int g_max_basevar = -1;
 
 /** Size of the varplayer config group the active client actually loads. */
 static int g_client_varp_count;
+/* The varps the CLIENT cache declares (the pack's client half), ascending:
+ * what a modelled client (the scripted run's VarPManager) installs. */
+static int32_t* g_client_varp_ids;
+static int g_client_varp_id_count;
 
 /** Non-zero while ToriRSServer_VarbitSet is patching a base varp — a varbit write
  *  reaching ToriRSServer_WorldSetVarp is the correct path, not a violation. */
@@ -211,9 +215,11 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
      * the official client. The pack also holds the server's own allocated varps,
      * so the bound is the pack's client-routed id list, not its highest record.
      */
-    g_client_varp_count = ToriRSServer_ServPackClientIdBound(pack, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER);
-    if( g_client_varp_count < 0 )
+    if( !ToriRSServer_ServPackClientIds(pack, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, &g_client_varp_ids,
+                                        &g_client_varp_id_count) )
         return -1;
+    g_client_varp_count =
+        g_client_varp_id_count > 0 ? g_client_varp_ids[g_client_varp_id_count - 1] + 1 : 0;
 
     /*
      * The varp mapping, off the pack's own varp records: their highest
@@ -371,6 +377,14 @@ ToriRSServer_VarpClientCount(void)
     return g_client_varp_count;
 }
 
+int
+ToriRSServer_VarpClientIds(const int32_t** out_ids)
+{
+    assert(out_ids);
+    *out_ids = g_client_varp_ids;
+    return g_client_varp_id_count;
+}
+
 void
 ToriRSServer_VarbitFree(void)
 {
@@ -378,6 +392,9 @@ ToriRSServer_VarbitFree(void)
     g_varbits = NULL;
     g_varbit_count = 0;
     g_client_varp_count = 0;
+    ToriMem_Free(ToriMem_ServerContent(), g_client_varp_ids);
+    g_client_varp_ids = NULL;
+    g_client_varp_id_count = 0;
     g_varbit_slots = ToriRSServer_IdSlotsIdentity(0);
     g_varp_slots = ToriRSServer_IdSlotsIdentity(TORIRSSERVER_VARP_COUNT);
     g_varp_slots.capacity = TORIRSSERVER_VARP_SLOTS;

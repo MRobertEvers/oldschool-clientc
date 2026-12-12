@@ -51,29 +51,27 @@ struct Task_Dat2VarpLoad
     struct RSCache_RecordAddress addr;
     struct RSCache_ReferenceTable* ref;
     int group_index;
+    /* The records read, in the order read: (ids[i], types[i]). */
+    int32_t* ids;
     struct VarPType* types;
     int type_count;
+    int type_capacity;
     int decoded;
 };
 
-/* Grow the id-indexed table so `id` fits. A zeroed slot reads as clientcode 0,
- * which is exactly right for "this id names no varplayer record". */
-static bool
-varp_types_reserve(
-    struct Task_Dat2VarpLoad* task,
-    int id)
+/* Room for one more record. */
+static void
+varp_types_reserve(struct Task_Dat2VarpLoad* task)
 {
-    if( id < task->type_count )
-        return true;
-    int want = id + 1;
-    /* Scratch for the walk: VarPManager_SetVarpTypes copies it. */
-    struct VarPType* grown =
-        ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->types, (size_t)want * sizeof(*grown));
-    for( int i = task->type_count; i < want; i++ )
-        memset(&grown[i], 0, sizeof(grown[i]));
-    task->types = grown;
-    task->type_count = want;
-    return true;
+    if( task->type_count < task->type_capacity )
+        return;
+    task->type_capacity = task->type_capacity ? task->type_capacity * 2 : 1024;
+    task->ids = ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->ids,
+                                (size_t)task->type_capacity * sizeof(*task->ids));
+    task->types = ToriMem_Realloc(ToriRS_TaskMem(&task->task), task->types,
+                                  (size_t)task->type_capacity * sizeof(*task->types));
+    assert(task->ids);
+    assert(task->types);
 }
 
 static void
@@ -87,8 +85,7 @@ varp_decode_one(
 
     if( id < 0 || size <= 0 )
         return;
-    if( !varp_types_reserve(task, id) )
-        return;
+    varp_types_reserve(task);
 
     memset(&entry, 0, sizeof(entry));
     RSCache_Dat2ConfigVarplayerDecodeInplace(&entry, (uint8_t const*)data, size);
@@ -96,7 +93,10 @@ varp_decode_one(
     if( entry._consumed != size )
         TORIRS_LOG("varp %d: decode consumed %d of %d bytes\n", id, entry._consumed, size);
 
-    task->types[id].clientcode = entry.clientcode;
+    memset(&task->types[task->type_count], 0, sizeof(task->types[0]));
+    task->types[task->type_count].clientcode = entry.clientcode;
+    task->ids[task->type_count] = id;
+    task->type_count++;
     task->decoded++;
 }
 
@@ -115,19 +115,48 @@ varp_decode_group(
             filelist->file_sizes[i]);
 }
 
+/* Ascending by id; a later record of the same id replaces the earlier
+ * (insertion sort keeps equal ids in read order). Then install exactly these
+ * ids as declared: an id the cache has no record of has no slot. */
 static void
 varp_install(struct Task_Dat2VarpLoad* task)
 {
-    if( !VarPManager_SetVarpTypes(task->varps, task->types, task->type_count) )
-        TORIRS_ERR("varp: failed to install %d types\n", task->type_count);
+    int kept = 0;
+
+    for( int i = 1; i < task->type_count; i++ )
+    {
+        int32_t id = task->ids[i];
+        struct VarPType type = task->types[i];
+        int j = i - 1;
+
+        while( j >= 0 && task->ids[j] > id )
+        {
+            task->ids[j + 1] = task->ids[j];
+            task->types[j + 1] = task->types[j];
+            j--;
+        }
+        task->ids[j + 1] = id;
+        task->types[j + 1] = type;
+    }
+    for( int i = 0; i < task->type_count; i++ )
+    {
+        if( kept > 0 && task->ids[kept - 1] == task->ids[i] )
+            kept--;
+        task->ids[kept] = task->ids[i];
+        task->types[kept] = task->types[i];
+        kept++;
+    }
+    if( !VarPManager_SetVarpTypesDeclared(task->varps, task->ids, task->types, kept) )
+        TORIRS_ERR("varp: failed to install %d types\n", kept);
     else
-        TORIRS_LOG("varp load: %d types (%d records, ids 0..%d)\n",
-            task->type_count,
-            task->decoded,
-            task->type_count - 1);
+        TORIRS_LOG("varp load: %d declared (%d records; %d direct slots, %d wide)\n", kept,
+            task->decoded, task->varps->varp_direct_count, task->varps->varp_high_count);
+    ToriMem_Free(ToriRS_TaskMem(&task->task), task->ids);
     ToriMem_Free(ToriRS_TaskMem(&task->task), task->types);
+    task->ids = NULL;
     task->types = NULL;
     task->type_count = 0;
+    task->type_capacity = 0;
 }
 
 static int
@@ -241,8 +270,8 @@ static void
 Task_Dat2VarpLoad_Free(struct ToriRS_Task* task_base)
 {
     struct Task_Dat2VarpLoad* task = (struct Task_Dat2VarpLoad*)task_base;
-    if( task->types )
-        ToriMem_Free(ToriRS_TaskMem(task_base), task->types);
+    ToriMem_Free(ToriRS_TaskMem(task_base), task->ids);
+    ToriMem_Free(ToriRS_TaskMem(task_base), task->types);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 
