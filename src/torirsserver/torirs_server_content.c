@@ -3975,6 +3975,59 @@ load_varps_pack(struct RSCache_ServerPack* pack)
             def->clientcode = varp.clientcode;
     }
     ToriRSServer_ServPackKindFree(&records);
+    /*
+     * A transmitted varp must be one the client cache declares: the client
+     * treats a VARP packet naming any other as a protocol fault and drops it.
+     * So a declaration that transmits with no client record (the pack's
+     * client half, RSCACHE_SERVERPACK_CLIENT_IDS_GROUP) is refused here, by
+     * name, at boot (the process exits), rather than sent and dropped. A
+     * server-only varp is never in the client half; it gets its own sentence
+     * below, and is refused the same way.
+     */
+    {
+        int32_t* client_ids = NULL;
+        int client_count = 0;
+        int refused = 0;
+
+        if( !ToriRSServer_ServPackClientIds(pack, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, &client_ids,
+                                            &client_count) )
+            return -1;
+        for( int i = 0; i < g_varp_def_count; i++ )
+        {
+            int32_t id = g_varp_defs[i].varp_id;
+            const char* name = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, id);
+            int lo = 0;
+            int hi = client_count - 1;
+            int found = 0;
+
+            if( !g_varp_defs[i].transmit || TORIRSSERVER_ID_IS_SERVER_ONLY(id) )
+                continue;
+            while( lo <= hi && !found )
+            {
+                int mid = lo + (hi - lo) / 2;
+
+                if( client_ids[mid] == id )
+                    found = 1;
+                else if( client_ids[mid] < id )
+                    lo = mid + 1;
+                else
+                    hi = mid - 1;
+            }
+            if( found )
+                continue;
+            fprintf(stderr,
+                    "torirsserver: varp %d (%s) says transmit=yes and the client cache has no "
+                    "record of it; the client would drop every update -- give it a client "
+                    "record or stop transmitting it\n",
+                    id, name ? name : "?");
+            refused++;
+        }
+        ToriMem_Free(ToriMem_ServerContent(), client_ids);
+        /* A refusal, not a content error: a world that boots anyway sends
+         * updates every client drops. */
+        if( refused )
+            exit(1);
+    }
     /* A server-only varp has no client copy to transmit to: the encoder
      * refuses its id (TORIRSSERVER_WIRE_CLIENT_ID), so the declaration is
      * refused here, by name, at boot. */
@@ -3990,7 +4043,7 @@ load_varps_pack(struct RSCache_ServerPack* pack)
                         ? ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP,
                                                          g_varp_defs[i].varp_id)
                         : "?");
-            return -1;
+            exit(1);
         }
     }
     return bands;

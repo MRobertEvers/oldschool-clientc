@@ -16734,7 +16734,7 @@ ToriRSServer_WorldVarpDefault(int varp)
     const struct ToriRSServerIdSlots* slots = ToriRSServer_VarpSlots();
 
     assert(varp >= 0);
-    assert(ToriRSServer_VarpSlot(varp) >= 0);
+    (void)ToriRSServer_VarpSlotChecked(varp);
     /* A content tree without the table (a lane of its own) starts every varp
      * at 0, as the client does. */
     if( !defaults )
@@ -16745,16 +16745,15 @@ ToriRSServer_WorldVarpDefault(int varp)
         memset(s_table, 0, sizeof(s_table));
         for( int i = 0; i < defaults->count; i++ )
         {
-            int const key = ToriRSServer_VarpSlot(defaults->values[i].key);
+            int const key = ToriRSServer_VarpSlotChecked(defaults->values[i].key);
 
-            assert(key >= 0);
             s_table[key] = defaults->values[i].value;
         }
         s_from = defaults;
         s_from_count = defaults->count;
         s_slots = *slots;
     }
-    return s_table[ToriRSServer_VarpSlot(varp)];
+    return s_table[ToriRSServer_VarpSlotChecked(varp)];
 }
 
 void
