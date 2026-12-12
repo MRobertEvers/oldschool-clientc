@@ -1900,6 +1900,8 @@ struct SaveOldId
 
 static struct SaveOldId* g_save_old_ids;
 static int g_save_old_id_count;
+/** The file ToriRSServer_ContentLoadSaveOldIds read ("" when it was absent). */
+static char g_save_old_ids_path[1024];
 
 static int
 save_old_id_compare(
@@ -1922,6 +1924,13 @@ save_old_ids_free(void)
     ToriMem_Free(ToriMem_ServerContent(), g_save_old_ids);
     g_save_old_ids = NULL;
     g_save_old_id_count = 0;
+    g_save_old_ids_path[0] = '\0';
+}
+
+const char*
+ToriRSServer_ContentSaveOldIdsPath(void)
+{
+    return g_save_old_ids_path;
 }
 
 void
@@ -1937,6 +1946,7 @@ ToriRSServer_ContentLoadSaveOldIds(const char* path)
     file = fopen(path, "rb");
     if( !file )
         return;
+    snprintf(g_save_old_ids_path, sizeof(g_save_old_ids_path), "%s", path);
     while( fgets(raw, sizeof(raw), file) )
     {
         char* line = ToriRSServer_ContentCleanLine(raw);

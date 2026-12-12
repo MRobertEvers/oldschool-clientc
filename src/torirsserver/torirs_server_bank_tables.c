@@ -97,13 +97,16 @@ load_varbits(const struct ToriRSServerKindRecords* records)
     for( int i = 0; i < g_varbit_count; i++ )
         g_varbits[i].basevar = -1;
 
+    struct RSCache pack_profile = ToriRSServer_PackProfile();
+
     for( int i = 0; i < records->count; i++ )
     {
         int file_id = ToriRSServer_IdSlot(&g_varbit_slots, records->ids[i]);
         struct RSCache_Dat2ConfigVarbit varbit;
 
         memset(&varbit, 0, sizeof(varbit));
-        RSCache_Dat2ConfigVarbitDecodeInplace(&varbit, records->files[i], (int)records->sizes[i]);
+        RSCache_Dat2ConfigVarbitDecodeProfile(&pack_profile, &varbit, records->files[i],
+                                              (int)records->sizes[i]);
         if( varbit.basevar < 0 || varbit.startbit < 0 || varbit.endbit > 31 ||
             varbit.endbit < varbit.startbit )
         {

@@ -206,6 +206,12 @@ struct TriggersPanel
     int stale_count;
 
     char content_root[TRIGGERS_PATH_MAX];
+    /** The active world (Editor_AllocWorld) when it has its own folders,
+     *  "torirs": a new quest goes to server/scripts/<world>/quests and its
+     *  variable to configs/<world>/varp.names. "" for the tree's own. */
+    char world[64];
+    /** The world the quest being worked on lives in ("" the tree's). */
+    char quest_world[64];
     struct Builder_Ssc ssc;
     int ssc_ready;
     struct Builder_SscResult* check;
@@ -231,6 +237,14 @@ static struct TriggersPanel*
 triggers_self(struct EditorUi* ui)
 {
     return Editor_UiPanelSelf(ui, "triggers");
+}
+
+/** The world the quest being worked on lives in, NULL for the tree's own
+ *  server/scripts (Editor_QuestFolder's sentinel). */
+static const char*
+triggers_quest_world(const struct TriggersPanel* self)
+{
+    return self->quest_world[0] ? self->quest_world : NULL;
 }
 
 static void
@@ -604,7 +618,8 @@ Editor_Triggers_ForSubject(
     rels[1][0] = '\0';
     if( self && self->quest[0] )
     {
-        Editor_QuestFilePath(self->quest, EDITOR_SNIPPET_FILE_SCRIPT, rels[1], sizeof(rels[1]));
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, rels[1],
+            sizeof(rels[1]));
         docs[1] = triggers_doc(ui, rels[1]);
     }
 
@@ -1540,8 +1555,10 @@ triggers_snippet_where(
          * .varp and the .constant; another kind is a new file beside them. */
         const char* extension = Editor_SnippetFileExtension(file);
         const char* quest = self->quest[0] ? self->quest : self->snippet_name;
-        snprintf(out, out_size, "%s quests/quest_%s/configs/quest_%s%s", self->quest[0] ? "the quest's" : "a file like",
-            quest, quest, extension);
+        const char* world = self->quest[0] ? triggers_quest_world(self) : (self->world[0] ? self->world : NULL);
+        snprintf(out, out_size, "%s %s%squests/quest_%s/configs/quest_%s%s",
+            self->quest[0] ? "the quest's" : "a file like", world ? world : "", world ? "/" : "", quest, quest,
+            extension);
         return;
     }
     if( row >= 0 && row < self->row_count && Editor_ScriptPathValid(self->rows[row].rel) )
@@ -1551,7 +1568,8 @@ triggers_snippet_where(
     else if( self->quest[0] )
     {
         /* The quest being worked on: its script, whatever is shown. */
-        Editor_QuestFilePath(self->quest, EDITOR_SNIPPET_FILE_SCRIPT, edited, sizeof(edited));
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, edited,
+            sizeof(edited));
         snprintf(out, out_size, "%s (the quest's script)", edited);
         return;
     }
@@ -1762,9 +1780,12 @@ triggers_alloc_quest_var(
     struct Editor_AllocResult result;
     struct Editor_AllocText table;
     char base_name[EDITOR_QUEST_NAME_MAX + 8];
-    char path[TRIGGERS_PATH_MAX + 64];
+    char path[TRIGGERS_PATH_MAX + 128];
     char* disk = NULL;
     size_t disk_length = 0;
+    char* root_disk = NULL;
+    struct Editor_AllocText root_table;
+    char const* const world = self->world[0] ? self->world : NULL;
     enum Editor_AllocStatus status;
     FILE* file;
 
@@ -1778,18 +1799,28 @@ triggers_alloc_quest_var(
         snprintf(why, why_size, "this window has no content folder to read the varp names from");
         return 0;
     }
+    /* The table the line goes to: the active world's own
+     * (configs/<world>/varp.names), else the tree's (pack/varp.names). */
+    if( world )
+    {
+        int const written = snprintf(out_key, key_size, "configs:%s/varp.names", world);
+        assert(written > 0 && (size_t)written < key_size);
+        (void)written;
+        snprintf(path, sizeof(path), "%s/configs/%s/varp.names", self->content_root, world);
+    }
+    else
+        snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, out_key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, out_key, &handle) || !handle.text
         || !handle.text->loaded )
     {
-        snprintf(why, why_size, "the editor server did not open pack/varp.names");
+        snprintf(why, why_size, "the editor server did not open %s", out_key);
         return 0;
     }
     doc = handle.text;
     table.text = doc->text ? doc->text : "";
     table.length = doc->length;
 
-    snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
     file = fopen(path, "rb");
     if( file )
     {
@@ -1830,8 +1861,35 @@ triggers_alloc_quest_var(
     request.ns = "varp";
     request.name = base_name;
     request.target = EDITOR_ALLOC_SERVER_ONLY;
-    request.names_file = table;
-    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &table) )
+    root_table = table;
+    if( world )
+    {
+        /* The tree's own table numbers the state; the world's takes the line. */
+        snprintf(path, sizeof(path), "%s/pack/varp.names", self->content_root);
+        root_table.text = "";
+        root_table.length = 0;
+        file = fopen(path, "rb");
+        if( file )
+        {
+            long size;
+            fseek(file, 0, SEEK_END);
+            size = ftell(file);
+            fseek(file, 0, SEEK_SET);
+            if( size >= 0 )
+            {
+                root_disk = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
+                assert(root_disk);
+                root_table.length = fread(root_disk, 1, (size_t)size, file);
+                root_disk[root_table.length] = '\0';
+                root_table.text = root_disk;
+            }
+            fclose(file);
+        }
+        request.world = world;
+        request.world_names_file = table;
+    }
+    request.names_file = root_table;
+    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &root_table) )
     {
         snprintf(why, why_size, "the varp name tables do not load: %s", state->error);
         status = EDITOR_ALLOC_REFUSED;
@@ -1850,6 +1908,7 @@ triggers_alloc_quest_var(
     Editor_AllocNsFree(state);
     ToriMem_Free(ToriMem_Editor(), state);
     ToriMem_Free(ToriMem_Editor(), disk);
+    ToriMem_Free(ToriMem_Editor(), root_disk);
     /* A name a table holds already (a quest made and deleted before) keeps
      * the id it has: nothing to append. */
     if( (status == EDITOR_ALLOC_OK || status == EDITOR_ALLOC_EXISTS) && result.name[0]
@@ -1927,11 +1986,14 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, "New quest: finish the stroke in progress first");
         return 0;
     }
-    Editor_QuestFolder(name, folder, sizeof(folder));
+    {
+        char const* world = self->world[0] ? self->world : NULL;
+        Editor_QuestFolder(name, world, folder, sizeof(folder));
+    }
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
     {
         const struct Editor_TextDoc* doc;
-        Editor_QuestFilePath(name, k_quest_files[i], rels[i], sizeof(rels[i]));
+        Editor_QuestFilePath(name, self->world[0] ? self->world : NULL, k_quest_files[i], rels[i], sizeof(rels[i]));
         snprintf(keys[i], sizeof(keys[i]), "rs2:%s", rels[i]);
         if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, keys[i]) || !(doc = triggers_doc(ui, rels[i])) )
         {
@@ -1963,8 +2025,8 @@ Editor_Triggers_NewQuest(
     if( !numbered )
         Editor_UiLog(ui,
             "editor: New quest: %s; the variable is written [varp_torirs_%s_quest] but is not in "
-            "pack/varp.names yet, so a RUN cannot number it until it is listed there",
-            why, name);
+            "%s yet, so a RUN cannot number it until it is listed there",
+            why, name, self->world[0] ? "the world's varp.names" : "pack/varp.names");
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryBreak(&ui->editor->history, label);
@@ -2007,7 +2069,7 @@ Editor_Triggers_NewQuest(
     }
     /* The table first: the files name a var only it lists. */
     if( numbered && ledger_count > 0 && Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, ledger_key) <= 0 )
-        Editor_UiLog(ui, "editor: New quest: pack/varp.names did not save (Save all writes it)");
+        Editor_UiLog(ui, "editor: New quest: %s did not save (Save all writes it)", ledger_key);
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
         saved += Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, keys[i]) > 0;
     Editor_UiLog(ui, "editor: %s: %s (%d of %d files saved)%s%s", label, folder, saved, QUEST_FILE_COUNT,
@@ -2170,6 +2232,12 @@ Editor_Triggers_SetPaths(
 #endif
         assert(strlen(absolute) < sizeof(self->content_root));
         snprintf(self->content_root, sizeof(self->content_root), "%s", absolute);
+    }
+    {
+        char label[64];
+        if( Editor_AllocWorld(self->content_root, self->world, sizeof(self->world), label, sizeof(label))
+            != EDITOR_ALLOC_WORLD_OWN )
+            self->world[0] = '\0';
     }
     /* No compiler named: keep what TORIRS_BUILDER_* set up, if anything. */
     if( sscompile && work_dir )
@@ -2357,7 +2425,7 @@ triggers_read_quest_var(
     self->quest_var[0] = '\0';
     if( !self->quest[0] )
         return;
-    Editor_QuestFilePath(self->quest, EDITOR_SNIPPET_FILE_VARP, rel, sizeof(rel));
+    Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_VARP, rel, sizeof(rel));
     doc = triggers_doc(ui, rel);
     if( doc )
     {
@@ -2384,7 +2452,15 @@ triggers_note_quest(
     char segment[EDITOR_SCRIPT_PATH_MAX];
     char name[EDITOR_QUEST_NAME_MAX];
     char* slash;
+    const char* world = "";
+    size_t const world_length = strlen(self->world);
 
+    /* A quest of the active world: "<world>/quests/quest_<name>". */
+    if( world_length > 0 && strncmp(rel_path, self->world, world_length) == 0 && rel_path[world_length] == '/' )
+    {
+        world = self->world;
+        rel_path += world_length + 1;
+    }
     if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
         return;
     snprintf(segment, sizeof(segment), "%s", rel_path + sizeof(k_prefix) - 1);
@@ -2394,6 +2470,7 @@ triggers_note_quest(
     if( !Editor_QuestNameFrom(segment, name, sizeof(name)) )
         return;
     snprintf(self->quest, sizeof(self->quest), "%s", name);
+    snprintf(self->quest_world, sizeof(self->quest_world), "%s", world);
     triggers_read_quest_var(ui, self);
 }
 
@@ -2435,7 +2512,7 @@ triggers_write_target(
     if( self->quest[0] && ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_write_to) == 1 )
     {
         assert(out_size >= EDITOR_SCRIPT_PATH_MAX);
-        Editor_QuestFilePath(self->quest, EDITOR_SNIPPET_FILE_SCRIPT, out, out_size);
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, out, out_size);
         return 1;
     }
     return Editor_ScriptEditedPath(self->subject, out, out_size);

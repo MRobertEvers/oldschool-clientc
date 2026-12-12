@@ -36,6 +36,7 @@
  *     later lines are `repeat`s.
  */
 
+#include <stddef.h>
 #include <stdint.h>
 
 /*
@@ -115,6 +116,31 @@ RSCache_NameIdsLoadWorld(
     const char* content_root,
     const char* ns,
     const char* world_table,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size);
+
+/** A file's text as an open document has it: `path` relative to the
+ *  content root ("pack/loc.names", "configs/all.loc.compack"); `text` NULL
+ *  or `length` 0 is an empty file. */
+struct RSCache_NameIdsText
+{
+    const char* path;
+    const char* text;
+    size_t length;
+};
+
+/** RSCache_NameIdsLoad (`world_table` NULL) or RSCache_NameIdsLoadWorld,
+ *  reading each of `texts` in place of the file at its path: the editor's
+ *  open, unsaved name table and member index number exactly as the files
+ *  would once saved. Every other file is read from disk. */
+int
+RSCache_NameIdsLoadOverlay(
+    const char* content_root,
+    const char* ns,
+    const char* world_table,
+    const struct RSCache_NameIdsText* texts,
+    int text_count,
     struct RSCache_NameIds* out,
     char* err,
     int err_size);

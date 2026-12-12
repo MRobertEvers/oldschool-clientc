@@ -279,6 +279,12 @@ ToriRSServer_ContentSaveOldIdName(
 void
 ToriRSServer_ContentLoadSaveOldIds(const char* path);
 
+/** The old-id record's file as read, "" when it was absent (none loaded):
+ *  then a number of ours in a save cannot be named, and the save path says
+ *  so once (torirs_server_save.c). */
+const char*
+ToriRSServer_ContentSaveOldIdsPath(void);
+
 /** The file the loaded rename table was read from. "" before any load. */
 const char*
 ToriRSServer_ContentRenamesPath(void);

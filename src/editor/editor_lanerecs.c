@@ -29,6 +29,8 @@ struct LaneRec
     int kind;
     int id;
     char name[EDITOR_CMD_NAME_MAX];
+    /** Its CFG document: "<type>:<name>", or a world's own record file. */
+    char key[EDITOR_DOC_KEY_MAX];
     /** The CFG document revision the provider's record was decoded from. */
     uint32_t revision;
     /** The provider holds a record this module made. */
@@ -90,6 +92,19 @@ lanerecs_ledger(int kind)
 
     if( !Editor_AllocDocKey(k_lanerec_types[kind], "names", key, sizeof(key)) )
         return NULL;
+    return lanerecs_doc(EDITOR_DOC_TEXT, key);
+}
+
+/** The active world's own table of `kind` (configs/<world>/<type>.names),
+ *  where a world's Copy to new is pinned; NULL with no world. */
+static struct Editor_TextDoc*
+lanerecs_world_ledger(int kind)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+
+    if( !Editor_AllocActiveWorld() )
+        return NULL;
+    snprintf(key, sizeof(key), "configs:%s/%s.names", Editor_AllocActiveWorld(), k_lanerec_types[kind]);
     return lanerecs_doc(EDITOR_DOC_TEXT, key);
 }
 
@@ -256,11 +271,25 @@ Editor_LaneRecords_Define(
     written = snprintf(key, sizeof(key), "%s:%s", k_lanerec_types[kind], name);
     if( written <= 0 || (size_t)written >= sizeof(key) || strlen(name) >= sizeof(rec->name) )
         return 0;
+    /* A world's own record lives in its own file (editor_alloc.h): the one
+     * open here, else the active world's, which this window may not have
+     * opened yet (Copy to new made it on the server). */
+    if( !Editor_DocRecordKey(&g_lanerecs.editor->doc, k_lanerec_types[kind], name, key, sizeof(key))
+        && Editor_AllocActiveWorld() )
+    {
+        char world_key[EDITOR_DOC_KEY_MAX];
+
+        Editor_AllocRecordKey(k_lanerec_types[kind], name, Editor_AllocActiveWorld(), world_key, sizeof(world_key));
+        doc = lanerecs_doc(EDITOR_DOC_CFG, world_key);
+        if( doc && doc->length > 0 )
+            snprintf(key, sizeof(key), "%s", world_key);
+    }
     doc = lanerecs_doc(EDITOR_DOC_CFG, key);
     if( !doc || !lanerecs_decode(kind, id, doc, report) )
         return 0;
     rec = lanerecs_slot(kind, id);
     snprintf(rec->name, sizeof(rec->name), "%s", name);
+    snprintf(rec->key, sizeof(rec->key), "%s", key);
     rec->revision = doc->revision;
     rec->defined = 1;
     rec->busy = g_lanerecs.resolve_busy;
@@ -280,6 +309,8 @@ lanerecs_absent(
     int id)
 {
     struct Editor_TextDoc* ledger;
+    struct Editor_TextDoc* world_ledger;
+    uint32_t revision;
     char name[EDITOR_CMD_NAME_MAX];
 
     (void)user;
@@ -290,21 +321,27 @@ lanerecs_absent(
     ledger = lanerecs_ledger(kind);
     if( !ledger )
         return 0;
+    world_ledger = lanerecs_world_ledger(kind);
+    /* Either table moving can answer it now. */
+    revision = ledger->revision ^ (world_ledger ? world_ledger->revision * 2654435761u : 0u);
     /* "Not found" is an answer, kept until the ledger that gave it moves: a
      * ghost over an id nobody defines asks every frame. */
-    if( g_lanerecs.miss_revision[kind] != ledger->revision )
+    if( g_lanerecs.miss_revision[kind] != revision )
     {
         int kept = 0;
         for( int i = 0; i < g_lanerecs.miss_count; i++ )
             if( g_lanerecs.misses[i].kind != kind )
                 g_lanerecs.misses[kept++] = g_lanerecs.misses[i];
         g_lanerecs.miss_count = kept;
-        g_lanerecs.miss_revision[kind] = ledger->revision;
+        g_lanerecs.miss_revision[kind] = revision;
     }
     for( int i = 0; i < g_lanerecs.miss_count; i++ )
         if( g_lanerecs.misses[i].kind == kind && g_lanerecs.misses[i].id == id )
             return 0;
     if( Editor_RecDefLedgerName(ledger->text, ledger->length, id, name, sizeof(name))
+        && Editor_LaneRecords_Define(kind, id, name, -1, NULL) )
+        return 1;
+    if( world_ledger && Editor_RecDefLedgerName(world_ledger->text, world_ledger->length, id, name, sizeof(name))
         && Editor_LaneRecords_Define(kind, id, name, -1, NULL) )
         return 1;
     if( g_lanerecs.miss_count == g_lanerecs.miss_capacity )
@@ -365,10 +402,7 @@ Editor_LaneRecords_Tick(void)
     {
         struct LaneRec* rec = &g_lanerecs.recs[i];
         struct Editor_DocHandle handle;
-        char key[EDITOR_DOC_KEY_MAX];
-
-        snprintf(key, sizeof(key), "%s:%s", k_lanerec_types[rec->kind], rec->name);
-        if( !Editor_DocFind(&g_lanerecs.editor->doc, EDITOR_DOC_CFG, key, &handle) || !handle.text )
+        if( !Editor_DocFind(&g_lanerecs.editor->doc, EDITOR_DOC_CFG, rec->key, &handle) || !handle.text )
             continue;
         if( handle.text->revision == rec->revision && !(rec->busy && retry) )
             continue;

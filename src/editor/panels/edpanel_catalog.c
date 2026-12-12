@@ -84,6 +84,7 @@
 #include "edpanel_catalog_model.h"
 #include "edpanel_chips.h"
 #include "edpanel_common.h"
+#include "editor/editor_alloc.h"
 #include "edpanel_ops.h"
 #include "edpanel_ops_stamps.h"
 #include "edpanels.h"
@@ -1990,6 +1991,15 @@ Editor_Catalog_CopyRecord(
     }
     type = ToriRSMapEdCatalog_KindName(kind);
     status = Editor_CopyRecord(ui->editor, type, name, new_name, &id);
+    if( status == EDITOR_HOST_FROZEN )
+    {
+        /* Whole inside EDITOR_UI_CONSOLE_LINE_MAX: the sentence ends on where
+         * new records are made. */
+        Editor_UiStatus(ui, "Copy refused: %.20s matches its cache and takes no new records; make %.24s in the torirs "
+                            "world (manifest_torirs_mapeditor.ini)",
+            Editor_AllocPackRevconfigLabel(), new_name);
+        return 0;
+    }
     if( status != EDITOR_HOST_OK )
     {
         Editor_UiStatus(ui, "Copy refused: copying %s:%s to %s (%s)", type, name, new_name,

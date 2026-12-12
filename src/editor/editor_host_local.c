@@ -8,6 +8,7 @@
 
 #include "telemetry/telemetry.h"
 #include "editor_host.h"
+#include "editor_alloc.h"
 #include "editor_cfg.h"
 #include "editor_doc.h"
 #include "editor_if.h"
@@ -533,9 +534,27 @@ jl2_names_load(
     char err[512];
     int lane = -2;
 
+    char world[64];
+    char label[64];
+    int loaded;
+
     memset(out, 0, sizeof(*out));
     err[0] = '\0';
-    if( !RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err)) )
+    /* A world's own square (maps/<world>/) names the world's locs too: its
+     * table follows the tree's. Every other square names only the tree's. */
+    if( Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_OWN
+        && strncmp(relative, "maps/", 5) == 0 && strncmp(relative + 5, world, strlen(world)) == 0
+        && relative[5 + strlen(world)] == '/' )
+    {
+        char table[1200];
+
+        snprintf(table, sizeof(table), "%s/configs/%s/loc.names", host->content_dir, world);
+        loaded = RSCache_NameIdsLoadWorld(host->content_dir, "loc", table, &ids, err, (int)sizeof(err));
+        lane = RSCACHE_NAMEIDS_WORLD;
+    }
+    else
+        loaded = RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err));
+    if( !loaded )
     {
         /* No names: a square naming one of ours fails its load at the line
          * that names it. */
@@ -1228,6 +1247,11 @@ local_free(void* user_data)
 }
 
 static enum EditorHost_Status
+make_parents(
+    const struct local_host* host,
+    const char* relative);
+
+static enum EditorHost_Status
 local_spawn_save(
     void* user_data,
     int map_x,
@@ -1248,35 +1272,25 @@ local_spawn_save(
         return EDITOR_HOST_LOCKED;
     }
 
-    snprintf(
-        path, sizeof(path), "%s/server/scripts/areas/edited/configs/m%d_%d.spawn",
-        host->content_dir, map_x, map_z);
+    {
+        char key[EDITOR_DOC_KEY_MAX];
+        char rel[600];
+
+        Editor_SquareKey(key, map_x, map_z);
+        if( !Editor_HostDocPath(EDITOR_DOC_SPAWN, key, 0, rel, sizeof(rel)) )
+            return EDITOR_HOST_REFUSED;
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, rel);
+    }
     /* absent == no edited spawns; missing is already that */
     /* null-sentinel: NULL text removes the file */
     if( !text || length == 0 )
         return host_remove(host, path);
 
-    /* The mkdirs below go into the same directories the file does. */
-    status = host_writable(host, path);
+    /* mkdir -p the file's folders (the guard first, as make_parents does). */
+    status = make_parents(host, path + strlen(host->content_dir) + 1);
     if( status != EDITOR_HOST_OK )
         return status;
-    /* mkdir -p the edited lane; every component may already exist, and EEXIST
-     * is success for this purpose. */
-    {
-        static char const* const legs[] = {
-            "server", "server/scripts", "server/scripts/areas", "server/scripts/areas/edited",
-            "server/scripts/areas/edited/configs"
-        };
-        for( size_t i = 0; i < sizeof(legs) / sizeof(legs[0]); i++ )
-        {
-            snprintf(dir, sizeof(dir), "%s/%s", host->content_dir, legs[i]);
-            if( editor_mkdir(dir) != 0 && errno != EEXIST )
-            {
-                TORIRS_ERR("editor: cannot create %s\n", dir);
-                return EDITOR_HOST_IO_ERROR;
-            }
-        }
-    }
+    (void)dir;
 
     return write_file_atomic(host, path, text, length);
 }
@@ -1317,7 +1331,14 @@ Editor_HostDocPath(
     case EDITOR_DOC_SPAWN:
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
-        written = snprintf(out, out_size, "server/scripts/areas/edited/configs/%s.spawn", key);
+        /* A world's own spawns live in its own server folder: the tree's
+         * server/scripts is every revision's, and the spawn walkers skip a
+         * `.revision` folder (Editor_AllocActiveWorld). */
+        if( Editor_AllocActiveWorld() )
+            written = snprintf(out, out_size, "server/scripts/%s/areas/edited/configs/%s.spawn",
+                Editor_AllocActiveWorld(), key);
+        else
+            written = snprintf(out, out_size, "server/scripts/areas/edited/configs/%s.spawn", key);
         break;
     case EDITOR_DOC_CFG:
     {
@@ -1327,7 +1348,10 @@ Editor_HostDocPath(
             return 0;
         /* "<type>:<name>@<overlay>": the block lives in that server overlay. */
         overlay = Editor_CfgKeyOverlay(key);
-        if( overlay )
+        if( overlay && strncmp(overlay, "world:", 6) == 0 )
+            /* A world's own record: configs/<world>/<file> (editor_alloc.h). */
+            written = snprintf(out, out_size, "configs/%s", overlay + 6);
+        else if( overlay )
             written = snprintf(out, out_size, "server/scripts/%s", overlay);
         else
             written = snprintf(out, out_size, "configs/all.%.*s", (int)(colon - key), key);
@@ -1369,6 +1393,9 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "pack/%s", key + 5);
         else if( strncmp(key, "compack:", 8) == 0 )
             written = snprintf(out, out_size, "configs/all.%s.compack", key + 8);
+        else if( strncmp(key, "configs:", 8) == 0 )
+            /* A world's own name table (editor_alloc.h). */
+            written = snprintf(out, out_size, "configs/%s", key + 8);
         else if( strncmp(key, "fields:", 7) == 0 )
             written = snprintf(out, out_size, "fields/%s", key + 7);
         else if( strncmp(key, "editor:", 7) == 0 )
@@ -1915,6 +1942,35 @@ Editor_HostLocalSetWriteGuard(
     local = host->user_data;
     local->write_guard = guard;
     local->write_guard_ctx = ctx;
+}
+
+enum EditorHost_Status
+Editor_HostLocalWriteFile(
+    struct EditorHost* host,
+    const char* relative,
+    const void* data,
+    size_t length)
+{
+    struct local_host* local;
+    char path[2300];
+    enum EditorHost_Status status;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(relative);
+    assert(relative[0] && relative[0] != '/');
+    assert(data || length == 0);
+    local = host->user_data;
+    if( local->lock_path[0] == '\0' )
+    {
+        TORIRS_ERR("editor: refusing to write %s without the session lock\n", relative);
+        return EDITOR_HOST_LOCKED;
+    }
+    status = make_parents(local, relative);
+    if( status != EDITOR_HOST_OK )
+        return status;
+    snprintf(path, sizeof(path), "%s/%s", local->content_dir, relative);
+    return write_file_atomic(local, path, data, length);
 }
 
 /* ---- open in the user's editor ---------------------------------------------- */

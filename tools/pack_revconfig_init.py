@@ -317,7 +317,7 @@ def table_names(rows, pinned=None):
 CLIENT_KEYS = "server_client_keys.txt"
 
 # The kind folder each asset index's files sit in, under the content root.
-WORLD_KIND_DIRS = {3: "interfaces", 6: "songs", 8: "sprites", 10: "binary", 12: "scripts"}
+WORLD_KIND_DIRS = {3: "interfaces", 5: "maps", 6: "songs", 8: "sprites", 10: "binary", 12: "scripts"}
 
 
 def world_asset_files(content, world):

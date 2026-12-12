@@ -294,6 +294,15 @@ Editor_DocKeyValid(
             memcpy(name, colon + 1, (size_t)(at - (colon + 1)));
             name[at - (colon + 1)] = '\0';
             overlay = at + 1;
+            /* "world:<world>/<file>": the record's block in a world's own
+             * folder, configs/<world>/<file> (editor_alloc.h, the active
+             * world), not a server overlay. */
+            if( strncmp(overlay, "world:", 6) == 0 )
+            {
+                overlay += 6;
+                if( !strchr(overlay, '/') )
+                    return 0;
+            }
             overlay_length = strlen(overlay);
             if( !name_valid(name) || !relative_path_valid(overlay) )
                 return 0;
@@ -323,6 +332,16 @@ Editor_DocKeyValid(
          * non-config member indexes: pack/<ns>.{names,pack}. */
         if( strncmp(key, "pack:", 5) == 0 )
             return pack_file_valid(key + 5);
+        /* A world's own name table, configs/<world>/<ns>.names (editor_alloc.h,
+         * the active world). */
+        if( strncmp(key, "configs:", 8) == 0 )
+        {
+            const char* slash = strchr(key + 8, '/');
+            size_t const length = strlen(key + 8);
+
+            return slash && !strchr(slash + 1, '/') && length > 6
+                   && strcmp(key + 8 + length - 6, ".names") == 0 && relative_path_valid(key + 8);
+        }
         /* A config type's member index, configs/all.<type>.compack. */
         if( strncmp(key, "compack:", 8) == 0 )
             return config_type_valid(key + 8, strlen(key + 8));
@@ -424,6 +443,18 @@ Editor_DocStorageValid(const char* storage)
     if( storage[0] == '\0' || strcmp(storage, "maps") == 0 || Editor_DocStorageIsScratch(storage) )
         return 1;
     length = strlen(storage);
+    /* A world's own squares: "maps/<world>" (maps/torirs). */
+    if( strncmp(storage, "maps/", 5) == 0 )
+    {
+        if( length <= 5 || length >= EDITOR_DOC_STORAGE_MAX )
+            return 0;
+        for( const char* at = storage + 5; *at; at++ )
+        {
+            if( !isalnum((unsigned char)*at) && *at != '_' && *at != '-' )
+                return 0;
+        }
+        return 1;
+    }
     if( length >= EDITOR_DOC_STORAGE_MAX || strncmp(storage, "ported/", 7) != 0 || length < 13 )
         return 0;
     if( strcmp(storage + length - 5, "/maps") != 0 )
@@ -1234,4 +1265,43 @@ Editor_IfApply(
     /* The interface codec (editor_if.h). editor_cmd.c calls it directly; this
      * keeps the fixed entry point for anyone else. */
     return Editor_IfDocApply(doc, command, direction);
+}
+
+int
+Editor_DocRecordKey(
+    const struct Editor_Doc* doc,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    char plain[EDITOR_DOC_KEY_MAX];
+    char world[EDITOR_DOC_KEY_MAX];
+    struct Editor_DocHandle handle;
+    size_t world_length;
+
+    assert(doc);
+    assert(type);
+    assert(name);
+    assert(out);
+    snprintf(plain, sizeof(plain), "%s:%s", type, name);
+    if( Editor_DocFind(doc, EDITOR_DOC_CFG, plain, &handle) && handle.text && handle.text->loaded
+        && handle.text->length > 0 )
+    {
+        snprintf(out, out_size, "%s", plain);
+        return 1;
+    }
+    snprintf(world, sizeof(world), "%s:%s@world:", type, name);
+    world_length = strlen(world);
+    for( int i = 0; i < doc->text_count; i++ )
+    {
+        const struct Editor_TextDoc* text = doc->texts[i];
+
+        if( text->kind == EDITOR_DOC_CFG && strncmp(text->key, world, world_length) == 0 && text->loaded )
+        {
+            snprintf(out, out_size, "%s", text->key);
+            return 1;
+        }
+    }
+    return 0;
 }

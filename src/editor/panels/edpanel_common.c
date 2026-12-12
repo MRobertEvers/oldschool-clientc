@@ -1,6 +1,7 @@
 #include "edpanel_common.h"
 
 #include "edpanel_ops.h"
+#include "editor/editor_alloc.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 
@@ -81,6 +82,39 @@ edp_apply(
     if( applied > 0 && strcmp(what, "place spawn") == 0 )
         edp_spawns_note_added(ui, commands, count);
     return applied;
+}
+
+void
+edp_note_frozen_unsaved(struct EditorUi* ui)
+{
+    char world[64];
+    char label[64];
+    int unsaved = 0;
+
+    assert(ui);
+    if( !ui->editor || !ui->lane.content[0] )
+        return;
+    for( int i = 0; i < ui->editor->doc.square_count; i++ )
+    {
+        struct Editor_DocHandle handle = { EDITOR_DOC_SQUARE, &ui->editor->doc.squares[i], NULL, NULL };
+        if( handle.square->loaded && Editor_DocHandleDirty(&handle) )
+            unsaved++;
+    }
+    for( int i = 0; i < ui->editor->doc.text_count; i++ )
+    {
+        const struct Editor_TextDoc* text = ui->editor->doc.texts[i];
+        if( text->loaded && text->dirty
+            && (text->kind == EDITOR_DOC_IFACE || (text->kind == EDITOR_DOC_CFG && !strchr(text->key, '@'))) )
+            unsaved++;
+    }
+    if( unsaved == 0
+        || Editor_AllocWorld(ui->lane.content, world, sizeof(world), label, sizeof(label)) != EDITOR_ALLOC_WORLD_FROZEN )
+        return;
+    /* Whole inside EDITOR_UI_CONSOLE_LINE_MAX. */
+    Editor_UiLog(ui,
+        "editor: %d not saved: %.20s matches its cache (squares, interfaces, client fields); edit them in the "
+        "torirs world, manifest_torirs_mapeditor.ini",
+        unsaved, label[0] ? label : "this revision");
 }
 
 int

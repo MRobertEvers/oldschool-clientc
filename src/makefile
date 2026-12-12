@@ -5239,10 +5239,10 @@ test-editor-derive: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # untouched half stays byte-identical, the file reloads, no .tmp is stranded,
 # and a session without the lock cannot write at all.
 test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c \
-		editor/editor_spawn.c editor/editor_host_local.c editor/test/editor_save_test.c
+		editor/editor_spawn.c editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_save_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-		editor/editor_host_local.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
+		editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_save_scratch/maps
 	mkdir -p $(OBJ_DIR)/editor_save_scratch/maps
 	./$(OBJ_DIR)/editor_save_test $(OBJ_DIR)/editor_save_scratch \

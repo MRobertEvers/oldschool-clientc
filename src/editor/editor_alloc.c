@@ -228,6 +228,8 @@ Editor_AllocNsFree(struct Editor_AllocNs* state)
     for( int i = 0; i < state->table_count; i++ )
         ToriMem_Free(ToriMem_Editor(), state->table_text[i]);
     ToriMem_Free(ToriMem_Editor(), state->table_text);
+    ToriMem_Free(ToriMem_Editor(), state->content_dir);
+    ToriMem_Free(ToriMem_Editor(), state->index_text);
     ToriMem_Free(ToriMem_Editor(), state->table_length);
     for( int i = 0; i < state->lane_count; i++ )
         ToriMem_Free(ToriMem_Editor(), state->lanes[i]);
@@ -597,149 +599,65 @@ list_lanes(
 
 /* ---- the rule ------------------------------------------------------------------- */
 
-/** Where table `t` lives, for an error. */
-static void
-table_where(
-    const struct Editor_AllocNs* state,
-    int t,
-    char* out,
-    size_t out_size)
-{
-    if( t == 0 )
-        snprintf(out, out_size, "pack/%s.names", state->ns);
-    else
-        snprintf(out, out_size, "ported/%s/pack/%s.names", state->lanes[t - 1], state->ns);
-}
-
-/** What one name of the tables is while numbering. */
-struct number_name
-{
-    int64_t pin;
-    int table;
-};
-
-struct number_pass
-{
-    int table;
-    /** name -> index into `found` (its id field). */
-    struct Editor_AllocNames index;
-    struct number_name* found;
-    int count;
-    int capacity;
-};
-
-static int
-number_line(
-    struct Editor_AllocNs* state,
-    void* user,
-    const char* text,
-    size_t start,
-    size_t end,
-    int number)
-{
-    struct number_pass* pass = user;
-    int64_t id = -1;
-    int64_t at;
-    const char* name;
-    const char* spelling;
-    size_t length;
-    int kind = parse_line(text, start, end, &id, &name, &length);
-
-    if( kind == 0 )
-        return 1;
-    if( kind < 0 )
-    {
-        char where[300];
-
-        table_where(state, pass->table, where, sizeof(where));
-        snprintf(state->error, sizeof(state->error), "%s:%d: a name table line is `id=name` or `name`", where,
-            number);
-        return 0;
-    }
-    if( !names_get(&pass->index, name, length, &at, &spelling) )
-    {
-        if( pass->count == pass->capacity )
-        {
-            pass->capacity = pass->capacity ? pass->capacity * 2 : 256;
-            pass->found =
-                ToriMem_Realloc(ToriMem_Editor(), pass->found, sizeof(*pass->found) * (size_t)pass->capacity);
-            assert(pass->found);
-        }
-        at = pass->count++;
-        pass->found[at].pin = -1;
-        pass->found[at].table = pass->table;
-        names_put(&pass->index, name, length, at);
-    }
-    if( kind == 1 )
-    {
-        /* A name pinned in any table has that id in every table; two pins of
-         * one name must agree. */
-        if( pass->found[at].pin >= 0 && pass->found[at].pin != id )
-        {
-            snprintf(state->error, sizeof(state->error), "%s: `%.*s` is pinned at %lld and at %lld (line %d)",
-                state->ns, (int)length, name, (long long)pass->found[at].pin, (long long)id, number);
-            return 0;
-        }
-        pass->found[at].pin = id;
-        if( id > state->high_water )
-            state->high_water = id;
-    }
-    return 1;
-}
-
-/** Number the tables by the loader's rule (rscache_nameids.h): fills
- *  `tables`, `bare`, the mark, the base and root_unpinned. 0 when a table
- *  is malformed (`error`). */
+/** Number the tables by the loader itself (RSCache_NameIdsLoadOverlay over
+ *  the state's root table and member index): fills `tables`, `bare`, the
+ *  mark, the base and root_unpinned. 0 when a table is malformed or binds a
+ *  name two ways (`error`). */
 static int
 renumber(struct Editor_AllocNs* state)
 {
-    struct number_pass pass;
-    int64_t next;
-    int ok = 1;
+    struct RSCache_NameIdsText texts[2];
+    char names_path[128];
+    char index_path[160];
+    struct RSCache_NameIds ids;
+    int count = 0;
 
+    assert(state->content_dir);
+    assert(state->table_count > 0);
     numbering_free(state);
-    memset(&pass, 0, sizeof(pass));
-    state->high_water = state->index_high;
-    for( int t = 0; ok && t < state->table_count; t++ )
+    snprintf(names_path, sizeof(names_path), "pack/%s.names", state->ns);
+    texts[count].path = names_path;
+    texts[count].text = state->table_text[0];
+    texts[count].length = state->table_length[0];
+    count++;
+    /* A config namespace's open member index is its compack, which the
+     * loader's mark reads; a non-config one's is pack/<ns>.pack, which only
+     * binds names (feed_tree_members). */
+    if( state->has_index_text && !non_config(state->ns) )
     {
-        pass.table = t;
-        ok = each_line(state, &pass, state->table_text[t], state->table_length[t], number_line);
+        snprintf(index_path, sizeof(index_path), "configs/all.%s.compack", state->ns);
+        texts[count].path = index_path;
+        texts[count].text = state->index_text;
+        texts[count].length = state->index_length;
+        count++;
     }
-    if( ok )
+    if( !RSCache_NameIdsLoadOverlay(
+            state->content_dir, state->ns, NULL, texts, count, &ids, state->error, (int)sizeof(state->error)) )
+        return 0;
+    state->high_water = ids.high_water;
+    state->server_base = (int64_t)ids.server_base;
+    for( int i = 0; i < ids.count; i++ )
     {
-        state->server_base = (int64_t)RSCache_ServerOnlyIdBase(state->high_water);
-        next = state->server_base;
-        /* The index map's slots hold each name's position: walk the names in
-         * that order, so ids go by first appearance. */
-        {
-            const char** order = ToriMem_Calloc(ToriMem_Editor(), (size_t)(pass.count ? pass.count : 1), sizeof(*order));
+        const struct RSCache_NameId* row = &ids.rows[i];
+        size_t const length = strlen(row->name);
 
-            assert(order);
-            for( int i = 0; i < pass.index.capacity; i++ )
-                if( pass.index.names[i] )
-                    order[pass.index.ids[i]] = pass.index.names[i];
-            for( int d = 0; d < pass.count; d++ )
-            {
-                int64_t id = pass.found[d].pin >= 0 ? pass.found[d].pin : next++;
-                size_t length = strlen(order[d]);
-
-                if( pass.found[d].pin < 0 && pass.found[d].table == 0 )
-                    state->root_unpinned++;
-                names_put(&state->tables, order[d], length, id);
-                note_bare(state, order[d], length, id);
-            }
-            ToriMem_Free(ToriMem_Editor(), order);
-        }
-        /* The member indexes' prefixed names, after the tables' (the first
-         * binding of a rest wins, the tables' first). */
-        for( int i = 0; i < state->members.capacity; i++ )
-            if( state->members.names[i] )
-                note_bare(state, state->members.names[i], strlen(state->members.names[i]), state->members.ids[i]);
-        state->valid = 1;
+        if( row->repeat )
+            continue;
+        /* First met in the root's table and pinned nowhere (a pin is below
+         * the band): a bare name appended to it numbers after these. */
+        if( row->lane == -1 && (int64_t)row->id >= state->server_base )
+            state->root_unpinned++;
+        names_put(&state->tables, row->name, length, (int64_t)row->id);
+        note_bare(state, row->name, length, (int64_t)row->id);
     }
-    names_free(&pass.index);
-    ToriMem_Free(ToriMem_Editor(), pass.found);
-    return ok;
+    RSCache_NameIdsFree(&ids);
+    /* The member indexes' prefixed names, after the tables' (the first
+     * binding of a rest wins, the tables' first). */
+    for( int i = 0; i < state->members.capacity; i++ )
+        if( state->members.names[i] )
+            note_bare(state, state->members.names[i], strlen(state->members.names[i]), state->members.ids[i]);
+    state->valid = 1;
+    return 1;
 }
 
 int
@@ -772,6 +690,24 @@ Editor_AllocNsLoadWith(
         snprintf(state->error, sizeof(state->error), "%s: not a content folder", content_dir);
         return 0;
     }
+    {
+        size_t const length = strlen(content_dir);
+
+        state->content_dir = ToriMem_Alloc(ToriMem_Editor(), length + 1);
+        assert(state->content_dir);
+        memcpy(state->content_dir, content_dir, length + 1);
+    }
+    /* null-sentinel: no index text: the loader reads the file */
+    if( index_text )
+    {
+        state->index_length = index_text->text ? index_text->length : 0;
+        state->index_text = ToriMem_Alloc(ToriMem_Editor(), state->index_length + 1);
+        assert(state->index_text);
+        if( state->index_length > 0 )
+            memcpy(state->index_text, index_text->text, state->index_length);
+        state->index_text[state->index_length] = '\0';
+        state->has_index_text = 1;
+    }
     list_lanes(state, content_dir);
 
     /* The mark: the cache's member index and every lane's. */
@@ -785,14 +721,10 @@ Editor_AllocNsLoadWith(
     }
     feed_world_tables(state, content_dir, ns);
 
-    /* The tables: the root's, then each lane's in name order. */
+    /* The root's table, as the state numbers it (the loader reads the
+     * lanes' from disk). */
     snprintf(path, sizeof(path), "%s/pack/%s.names", content_dir, ns);
     add_table(state, path, names_text);
-    for( int l = 0; l < state->lane_count; l++ )
-    {
-        snprintf(path, sizeof(path), "%s/ported/%s/pack/%s.names", content_dir, state->lanes[l], ns);
-        add_table(state, path, NULL);
-    }
     return renumber(state);
 }
 
@@ -1145,11 +1077,18 @@ Editor_AllocPlan(
     if( result->status != EDITOR_ALLOC_OK )
         return result->status;
 
-    /* The table line. */
-    Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
-    length = coined_line(state, &request->names_file, request->target, result->id, result->name, bytes, sizeof(bytes));
-    assert(length > 0);
-    written = Editor_AllocEmitAppend(key, &request->names_file, bytes, length, out + count, max - count);
+    /* The table line: the tree's own table, or the active world's. */
+    {
+        const struct Editor_AllocText* table = request->world ? &request->world_names_file : &request->names_file;
+
+        if( request->world )
+            snprintf(key, sizeof(key), "configs:%s/%s.names", request->world, state->ns);
+        else
+            Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
+        length = coined_line(state, table, request->target, result->id, result->name, bytes, sizeof(bytes));
+        assert(length > 0);
+        written = Editor_AllocEmitAppend(key, table, bytes, length, out + count, max - count);
+    }
     if( written < 0 )
         goto no_room;
     count += written;
@@ -1159,7 +1098,7 @@ Editor_AllocPlan(
     {
         if( count == max )
             goto no_room;
-        snprintf(key, sizeof(key), "%s:%s", state->ns, result->name);
+        Editor_AllocRecordKey(state->ns, result->name, request->world, key, sizeof(key));
         Editor_CmdInit(&out[count], EDITOR_DOC_CFG, key, EDITOR_CMD_CFG_BLOCK);
         out[count].has_after = 1;
         snprintf(out[count].u.cfg_block.name, sizeof(out[count].u.cfg_block.name), "%s", result->name);
@@ -1169,6 +1108,18 @@ Editor_AllocPlan(
     {
         int64_t check = -1;
 
+        if( request->world )
+        {
+            /* The state numbers the tree's tables: it learns the world's pin
+             * as a line of its own copy, so a second coin in this state
+             * neither reuses the id nor the name. */
+            struct Editor_AllocText current;
+
+            current.text = state->table_text[0];
+            current.length = state->table_length[0];
+            length = coined_line(state, &current, request->target, result->id, result->name, bytes, sizeof(bytes));
+            assert(length > 0);
+        }
         record(state, bytes, length);
         assert(Editor_AllocNsLookup(state, result->name, &check, NULL, 0));
         assert(check == result->id);
@@ -1351,6 +1302,8 @@ Editor_AllocCopyPlan(
     alloc.target = request->target;
     alloc.add_record = 1;
     alloc.names_file = request->names_file;
+    alloc.world = request->world;
+    alloc.world_names_file = request->world_names_file;
     status = Editor_AllocPlan(state, &alloc, out, max, result);
     if( status != EDITOR_ALLOC_OK )
     {
@@ -1358,7 +1311,7 @@ Editor_AllocCopyPlan(
         return status;
     }
     count = result->command_count;
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", request->ns, result->name);
+    Editor_AllocRecordKey(request->ns, result->name, request->world, doc_key, sizeof(doc_key));
     count += copy_block_lines(&source, header, doc_key, result->name, out + count, max - count);
     Editor_CfgBlockFree(&source);
     result->command_count = count;
@@ -1371,6 +1324,7 @@ int
 Editor_AllocCopyOverlayPath(
     const char* ns,
     const char* new_name,
+    const char* world,
     char* out,
     size_t out_size)
 {
@@ -1379,7 +1333,12 @@ Editor_AllocCopyOverlayPath(
     assert(ns);
     assert(new_name);
     assert(out);
-    written = snprintf(out, out_size, "edited/%s/configs/%s.%s", new_name, new_name, ns);
+    /* A world's own record keeps its server half in the world's server
+     * folder, server/scripts/<world>/ (as configs/torirs/thistle.npc's do). */
+    if( world )
+        written = snprintf(out, out_size, "%s/edited/%s/configs/%s.%s", world, new_name, new_name, ns);
+    else
+        written = snprintf(out, out_size, "edited/%s/configs/%s.%s", new_name, new_name, ns);
     return written > 0 && (size_t)written < out_size;
 }
 
@@ -1407,6 +1366,7 @@ Editor_AllocCopyOverlayPlan(
     const char* ns,
     const char* source_name,
     const char* new_name,
+    const char* world,
     const struct Editor_AllocOverlayLayer* layers,
     int count,
     struct Editor_Cmd* out,
@@ -1430,7 +1390,7 @@ Editor_AllocCopyOverlayPlan(
 
     if( count == 0 )
         return 0;
-    if( !Editor_AllocCopyOverlayPath(ns, new_name, overlay, sizeof(overlay))
+    if( !Editor_AllocCopyOverlayPath(ns, new_name, world, overlay, sizeof(overlay))
         || !Editor_CfgOverlayKey(doc_key, ns, new_name, overlay) )
         return -1;
     if( max < Editor_AllocCopyOverlayBound(layers, count) )
@@ -1498,4 +1458,154 @@ Editor_AllocCopyOverlayPlan(
     emitted += copy_block_lines(&merged, Editor_CfgBlockHeader(&merged), doc_key, new_name, out + emitted, max - emitted);
     Editor_CfgBlockFree(&merged);
     return emitted;
+}
+
+/* ---- the active world ---------------------------------------------------------- */
+
+static char g_pack_revconfig[256];
+
+void
+Editor_AllocSetPackRevconfig(const char* pack_revconfig)
+{
+    snprintf(g_pack_revconfig, sizeof(g_pack_revconfig), "%s", pack_revconfig ? pack_revconfig : "");
+}
+
+const char*
+Editor_AllocPackRevconfig(void)
+{
+    return g_pack_revconfig;
+}
+
+const char*
+Editor_AllocPackRevconfigLabel(void)
+{
+    static char label[128];
+    const char* base = strrchr(g_pack_revconfig, '/');
+    const char* end;
+
+    base = base ? base + 1 : g_pack_revconfig;
+    if( strncmp(base, "pack_revconfig_", 15) == 0 )
+        base += 15;
+    end = strstr(base, ".ini");
+    snprintf(label, sizeof(label), "%.*s", (int)(end ? (size_t)(end - base) : strlen(base)), base);
+    return label[0] ? label : "this revision";
+}
+
+static char g_active_world[64];
+
+void
+Editor_AllocSetActiveWorld(const char* content_dir)
+{
+    char label[64];
+
+    g_active_world[0] = '\0';
+    /* null-sentinel: no content tree (a TCP editor server's own) has no world here */
+    if( !content_dir || !content_dir[0] )
+        return;
+    if( Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label))
+        != EDITOR_ALLOC_WORLD_OWN )
+        g_active_world[0] = '\0';
+}
+
+const char*
+Editor_AllocActiveWorld(void)
+{
+    return g_active_world[0] ? g_active_world : NULL;
+}
+
+void
+Editor_AllocRecordKey(
+    const char* ns,
+    const char* name,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(ns);
+    assert(name);
+    assert(out);
+    if( world )
+        written = snprintf(out, out_size, "%s:%s@world:%s/%s.%s", ns, name, world, name, ns);
+    else
+        written = snprintf(out, out_size, "%s:%s", ns, name);
+    assert(written > 0 && (size_t)written < out_size);
+    (void)written;
+}
+
+enum Editor_AllocWorldKind
+Editor_AllocWorld(
+    const char* content_dir,
+    char* world,
+    size_t world_size,
+    char* label,
+    size_t label_size)
+{
+    char name[128];
+    char path[4400];
+    const char* base;
+    const char* end;
+    FILE* f;
+    char line[2048];
+    int in_sources = 0;
+    enum Editor_AllocWorldKind kind = EDITOR_ALLOC_WORLD_FROZEN;
+
+    assert(content_dir);
+    assert(world);
+    assert(label);
+    world[0] = '\0';
+    label[0] = '\0';
+    if( !g_pack_revconfig[0] )
+        return EDITOR_ALLOC_WORLD_TREE;
+    /* ".../pack_revconfig_<name>.ini" -> <name> */
+    base = strrchr(g_pack_revconfig, '/');
+    base = base ? base + 1 : g_pack_revconfig;
+    if( strncmp(base, "pack_revconfig_", 15) == 0 )
+        base += 15;
+    end = strstr(base, ".ini");
+    snprintf(name, sizeof(name), "%.*s", (int)(end ? (size_t)(end - base) : strlen(base)), base);
+    snprintf(label, label_size, "%s", name);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
+    f = fopen(path, "rb");
+    if( !f )
+        return EDITOR_ALLOC_WORLD_FROZEN; /* a pack revconfig the tree lacks makes nothing */
+    while( fgets(line, sizeof(line), f) )
+    {
+        char* s = line;
+        char* tok;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s == '[' )
+        {
+            in_sources = strncmp(s, "[sources]", 9) == 0;
+            continue;
+        }
+        if( !in_sources || strncmp(s, "configs", 7) != 0 )
+            continue;
+        s += 7;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s != '=' )
+            continue;
+        s++;
+        for( tok = strtok(s, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n") )
+        {
+            struct stat st;
+            char marker[4800];
+
+            if( strncmp(tok, "configs/", 8) != 0 || strchr(tok + 8, '/') )
+                continue;
+            snprintf(marker, sizeof(marker), "%s/%s/.revision", content_dir, tok);
+            if( stat(marker, &st) != 0 )
+                continue;
+            snprintf(world, world_size, "%s", tok + 8);
+            kind = EDITOR_ALLOC_WORLD_OWN;
+            break;
+        }
+        break;
+    }
+    fclose(f);
+    return kind;
 }

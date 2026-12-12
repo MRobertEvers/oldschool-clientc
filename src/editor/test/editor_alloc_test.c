@@ -445,6 +445,37 @@ test_rules(const char* scratch_dir)
     check(agree(&state, root, "loc", "rules (two pins)") == -1, "rules: the loader refuses them too");
     Editor_AllocNsFree(&state);
 
+    /* RSCache_NameIdsLoadOverlay: an open document's text stands for its
+     * file, the table's and the member index's alike. */
+    snprintf(root, sizeof(root), "%s/rules_overlay", scratch_dir);
+    write_text(root, "pack/npc.names", "1=a\nb\n");
+    write_text(root, "configs/all.npc.compack", "1=a\n");
+    {
+        struct RSCache_NameIds ids;
+        struct RSCache_NameIdsText texts[2] = {
+            { "pack/npc.names", "1=a\nb\nc\n", 10 },
+            { "configs/all.npc.compack", "1=a\n700=big\n", 13 },
+        };
+        const struct RSCache_NameId* c;
+        char err[256];
+
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 2, &ids, err, (int)sizeof(err)),
+            "overlay: the open texts load");
+        c = RSCache_NameIdsFind(&ids, "c");
+        check(c && c->id == ids.server_base + 1, "overlay: a line only the open table has numbers in it");
+        check(ids.high_water == 700, "overlay: the open index's ids are the mark");
+        RSCache_NameIdsFree(&ids);
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, NULL, 0, &ids, err, (int)sizeof(err))
+                  && !RSCache_NameIdsFind(&ids, "c") && ids.high_water == 1,
+            "overlay: with none, the files");
+        RSCache_NameIdsFree(&ids);
+        texts[0].text = NULL;
+        texts[0].length = 0;
+        check(RSCache_NameIdsLoadOverlay(root, "npc", NULL, texts, 1, &ids, err, (int)sizeof(err)) && ids.count == 0,
+            "overlay: an empty open table is empty, not the file");
+        RSCache_NameIdsFree(&ids);
+    }
+
     /* No table at all: an empty namespace, and the first line brings the
      * table's header. */
     snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
@@ -646,6 +677,21 @@ test_plan(const char* scratch_dir)
         check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.alloc"), "plan: the old ledger key is refused");
         check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:loc.client"), "plan: so is the old membership key");
         check(!Editor_DocKeyValid(EDITOR_DOC_TEXT, "pack:../x.names"), "plan: a path in pack: is refused");
+        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, "configs:torirs/varp.names"), "world: a world's table is a TEXT key");
+        check(Editor_DocStorageValid("maps/torirs"), "world: maps/<world> is a square storage");
+        check(!Editor_DocStorageValid("maps/torirs/x") && !Editor_DocStorageValid("maps/") && !Editor_DocStorageValid("maps/../x"),
+            "world: a path below maps/<world>, an empty world and .. are not");
+        {
+            char storage[EDITOR_DOC_STORAGE_MAX];
+            char bare[EDITOR_DOC_KEY_MAX];
+            check(Editor_DocSplitSquareKey("maps/torirs/m50_50", storage, bare) && strcmp(storage, "maps/torirs") == 0
+                      && strcmp(bare, "m50_50") == 0,
+                "world: a world square's key splits into its storage and square");
+        }
+        Editor_AllocRecordKey("loc", "wt_crate", "torirs", key, sizeof(key));
+        check(strcmp(key, "loc:wt_crate@world:torirs/wt_crate.loc") == 0, "world: a world record's CFG key");
+        Editor_AllocRecordKey("loc", "wt_crate", NULL, key, sizeof(key));
+        check(strcmp(key, "loc:wt_crate") == 0, "world: the tree's record key");
     }
 
     Editor_UndoFree(&undo);
@@ -964,29 +1010,29 @@ test_copy_overlay(void)
     int capacity;
     int count;
 
-    check(Editor_AllocCopyOverlayPath("npc", "my_man", path, sizeof(path))
+    check(Editor_AllocCopyOverlayPath("npc", "my_man", NULL, path, sizeof(path))
               && strcmp(path, "edited/my_man/configs/my_man.npc") == 0,
         "overlay copy: the copy's server fields go to the record editor's own file");
-    check(!Editor_AllocCopyOverlayPath("npc", "my_man", path, 8), "overlay copy: a path that does not fit says so");
+    check(!Editor_AllocCopyOverlayPath("npc", "my_man", NULL, path, 8), "overlay copy: a path that does not fit says so");
 
     capacity = Editor_AllocCopyOverlayBound(layers, 2);
     commands = calloc((size_t)capacity, sizeof(*commands));
     if( !commands )
         exit(2);
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", layers, 0, commands, capacity) == 0,
+    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 0, commands, capacity) == 0,
         "overlay copy: no layer, no command");
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", layers, 2, commands, 2) == -1,
+    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 2, commands, 2) == -1,
         "overlay copy: too few slots is refused, nothing emitted");
     check(Editor_AllocCopyOverlayPlan("npc", "src_man",
-              "a_name_far_too_long_for_three_copies_of_it_to_fit_a_document_key", layers, 2, commands, capacity)
+              "a_name_far_too_long_for_three_copies_of_it_to_fit_a_document_key", NULL, layers, 2, commands, capacity)
               == -1,
         "overlay copy: a name whose overlay key does not fit is refused");
     {
         struct Editor_AllocOverlayLayer other = { "areas/town/configs/town.npc", "[somebody_else]\nhitpoints=9\n", 28 };
-        check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", &other, 1, commands, capacity) == 0,
+        check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, &other, 1, commands, capacity) == 0,
             "overlay copy: a layer with no block of the source states nothing");
     }
-    count = Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", layers, 2, commands, capacity);
+    count = Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 2, commands, capacity);
     snprintf(what, sizeof(what), "overlay copy: two layers plan as a block add and 7 lines (%d commands)", count);
     check(count == 8, what);
     if( count <= 0 )

@@ -1646,6 +1646,10 @@ Editor_CfgLayerRank(const char* overlay)
      * Editor_CfgRecordAddLayer passes it for that layer). */
     if( !overlay || !overlay[0] )
         return 0;
+    /* A world's own record (configs/<world>/, editor_alloc.h): its client
+     * section, as a ported lane's own records are. */
+    if( strncmp(overlay, "world:", 6) == 0 )
+        return 1;
     base = strrchr(overlay, '/');
     base = base ? base + 1 : overlay;
     if( strstr(overlay, "ported/") || strstr(base, ".generated.") )

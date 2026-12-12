@@ -20,6 +20,7 @@
 #include "plugin/porcelain/torirs_porcelain.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_lanerecs.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
@@ -1555,6 +1556,13 @@ App_Init(
     if( MapEditorConfig_IsEditorBoot(&cfg->map_editor) )
     {
         struct EditorHost editor_host = { NULL, NULL };
+
+        /* The world the editor makes content for (editor_alloc.h): the pack
+         * revconfig this client revconfig names. A labelled revision's
+         * (osrs243) client half is its cache; a world's (torirs) records go
+         * to its own folder. */
+        Editor_AllocSetPackRevconfig(app->revconfig_profile.pack_revconfig);
+        Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
         char editor_label[600];
         int editor_ok;
 
