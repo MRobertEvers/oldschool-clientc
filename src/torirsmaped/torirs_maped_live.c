@@ -728,7 +728,11 @@ jobs_lane_built(
     size_t why_size)
 {
 #if TORIRSMAPED_JOBS_NATIVE
-    static const char* const needed[] = { "servpack/pack.manifest", "scripts/pack.manifest", "cache" };
+    static const char* const needed_tree[] = { "servpack/pack.manifest", "scripts/pack.manifest", "cache" };
+    /* A world's RUN builds its pair (maped-world-pair). */
+    static const char* const needed_world[] = { "pair/server", "cache" };
+    const char* const* needed = Editor_AllocActiveWorld() ? needed_world : needed_tree;
+    size_t const needed_count = Editor_AllocActiveWorld() ? 2 : 3;
     char path[TORIRSMAPED_LANE_PATH_MAX + 64];
 
     if( jobs->build_failed_what )
@@ -738,7 +742,7 @@ jobs_lane_built(
             ToriRSMapEd_BuildWhatName(jobs->build_failed_what));
         return 0;
     }
-    for( size_t i = 0; i < sizeof(needed) / sizeof(needed[0]); i++ )
+    for( size_t i = 0; i < needed_count; i++ )
     {
         snprintf(path, sizeof(path), "%s/%s", jobs->lane.live_dir, needed[i]);
         if( access(path, F_OK) != 0 )
@@ -1829,11 +1833,43 @@ play_manifest_write(
     char source_dir[TORIRSMAPED_LANE_PATH_MAX];
     char line[4096];
     char section[128] = "";
+    char world_revconfig[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
+    char world_revconfig_ui[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
     const char* slash;
     FILE* in;
     FILE* out;
     int failed = 0;
 
+    /* A world's RUN builds its pair from pack_revconfig_<world>.ini, and the
+     * server refuses a client whose revconfig is not the stamp's (login
+     * answered "game updated"): the play client boots the world's own
+     * revconfig/<world>/client_revconfig_<world>[_ui].ini, not the
+     * revision's the play manifest names. */
+    if( Editor_AllocActiveWorld() )
+    {
+        struct stat st;
+        const char* world = Editor_AllocActiveWorld();
+
+        snprintf(world_revconfig, sizeof(world_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
+            lane->repo_root, world, world);
+        snprintf(world_revconfig_ui, sizeof(world_revconfig_ui), "%s/revconfig/%s/client_revconfig_%s_ui.ini",
+            lane->repo_root, world, world);
+        if( stat(world_revconfig, &st) != 0 || stat(world_revconfig_ui, &st) != 0 )
+        {
+            snprintf(why, why_size, "world %s has no client revconfig for its play client (%s and its _ui)", world,
+                world_revconfig);
+            return 0;
+        }
+        /* The web copy names the repository's revconfig/ through its own
+         * link beside manifests/ (play/web/revconfig). */
+        if( !absolute )
+        {
+            snprintf(world_revconfig, sizeof(world_revconfig), "../revconfig/%s/client_revconfig_%s.ini", world,
+                world);
+            snprintf(world_revconfig_ui, sizeof(world_revconfig_ui), "../revconfig/%s/client_revconfig_%s_ui.ini",
+                world, world);
+        }
+    }
     in = fopen(lane->play_manifest, "rb");
     if( !in )
     {
@@ -1877,6 +1913,11 @@ play_manifest_write(
             fprintf(out, "port=%d\n", lane->game_port);
         else if( strcmp(section, "[net:boot]") == 0 && strncmp(line, "transport=", 10) == 0 )
             fprintf(out, "transport=tcp\n");
+        else if( world_revconfig[0] && strcmp(section, "[ui:boot]") == 0 && strncmp(line, "client_revconfig=", 17) == 0 )
+            fprintf(out, "client_revconfig=%s\n", world_revconfig);
+        else if( world_revconfig[0] && strcmp(section, "[ui:boot]") == 0
+                 && strncmp(line, "client_revconfig_ui=", 20) == 0 )
+            fprintf(out, "client_revconfig_ui=%s\n", world_revconfig_ui);
         else if( absolute && eq && line[0] != ';' && line[0] != '#'
                  && (strncmp(eq + 1, "../", 3) == 0 || strncmp(eq + 1, "./", 2) == 0) )
             fprintf(out, "%.*s%s/%s\n", (int)(eq - line + 1), line, source_dir, eq + 1);
@@ -2116,7 +2157,7 @@ live_native_open(
         char port[3][16];
         char env[7][TORIRSMAPED_LANE_PATH_MAX + 32];
         const char* extra_env[9];
-        int env_count = 6;
+        int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
          * linked these binaries had it (jobs_lane_path_env): without it a
          * Windows server cannot load libwinpthread-1.dll. NULL: no change. */
@@ -2142,16 +2183,26 @@ live_native_open(
         while( *digits && (*digits < '0' || *digits > '9') )
             digits++;
         snprintf(rev_number, sizeof(rev_number), "%s", *digits ? digits : "242");
-        snprintf(env[0], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", lane->content_dir);
-        snprintf(env[1], sizeof(env[1]), "TORIRSSERVER_CACHE=%s", cache);
-        snprintf(env[2], sizeof(env[2]), "TORIRSSERVER_SCRIPTS=%s/scripts", lane->live_dir);
-        snprintf(env[3], sizeof(env[3]), "TORIRSSERVER_PACK_DIR=%s/servpack", lane->live_dir);
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", lane->content_dir);
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CACHE=%s", cache);
+        if( Editor_AllocActiveWorld() )
+        {
+            /* A world's RUN built its pair (maped-world-pair): the server
+             * boots its server cache, with the stamp check against the
+             * client cache beside it; scripts and records are the pair's. */
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s/pair/server", lane->live_dir);
+        }
+        else
+        {
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS=%s/scripts", lane->live_dir);
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_PACK_DIR=%s/servpack", lane->live_dir);
+        }
         /* The lane's accounts and saves (the play account's among them) stay
          * in the lane, never in whatever directory the editor runs from. */
-        snprintf(env[4], sizeof(env[4]), "TORIRSSERVER_SAVES=%s/saves", lane->live_dir);
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SAVES=%s/saves", lane->live_dir);
         /* A dev lane: the play client goes straight into the world rather
          * than waiting on the welcome screen's Play. */
-        snprintf(env[5], sizeof(env[5]), "TORIRSSERVER_SKIP_WELCOME=1");
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SKIP_WELCOME=1");
         /* A dev lane, again: whoever plays it may type ::commands (::tele,
          * ::cam, ::mapinstance, the lane's own [debugproc]s). The server
          * takes a cheat only from staff, and the client only SENDS a typed

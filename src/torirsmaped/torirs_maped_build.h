@@ -379,7 +379,7 @@ ToriRSMapEd_SetLane(
 
 enum
 {
-    TORIRSMAPED_BUILD_ARGV_MAX = 16,
+    TORIRSMAPED_BUILD_ARGV_MAX = 20,
 };
 
 /** One command: argv plus the files it reads that the runner writes first. */

@@ -1681,6 +1681,74 @@ scripted_spawns_load(
     return EDITOR_HOST_OK;
 }
 
+/*
+ * A plain record key on the active world ("<type>:<name>", no overlay):
+ * which file holds it. Editor_HostDocPath names the world's own
+ * configs/<world>/<name>.<type>; when that file is absent the record may be
+ * one authored with others in a world file (configs/torirs/thistle.obj holds
+ * thistle_pelt), and an edit or a copy must reach THAT block -- a second
+ * definition in <name>.<type> would be a duplicate the pack refuses. Neither:
+ * `relative` is left as named (a save makes the world copy there) and
+ * *out_in_world is 0 (a load reads the revision's configs/all.<type>).
+ */
+static void
+world_cfg_resolve(
+    const struct local_host* host,
+    const char* key,
+    char* relative,
+    size_t relative_size,
+    int* out_in_world)
+{
+    const char* colon = strchr(key, ':');
+    const char* world = Editor_AllocActiveWorld();
+    char path[2200];
+    char suffix[48];
+    size_t suffix_length;
+    struct stat st;
+    DIR* dir;
+    struct dirent* entry;
+
+    assert(host);
+    assert(colon);
+    assert(world);
+    *out_in_world = 0;
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
+    if( stat(path, &st) == 0 )
+    {
+        *out_in_world = 1;
+        return;
+    }
+    snprintf(suffix, sizeof(suffix), ".%.*s", (int)(colon - key), key);
+    suffix_length = strlen(suffix);
+    snprintf(path, sizeof(path), "%s/configs/%s", host->content_dir, world);
+    dir = opendir(path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        size_t const name_length = strlen(entry->d_name);
+        struct EditorHost_Blob file = { NULL, 0 };
+        size_t start;
+        size_t end;
+        int found;
+
+        if( name_length <= suffix_length || strcmp(entry->d_name + name_length - suffix_length, suffix) != 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/configs/%s/%s", host->content_dir, world, entry->d_name);
+        if( read_whole_file(path, &file) != EDITOR_HOST_OK )
+            continue;
+        found = cfg_block_extent(file.data, file.size, key, &start, &end);
+        Editor_HostBlobFree(&file);
+        if( found )
+        {
+            snprintf(relative, relative_size, "configs/%s/%s", world, entry->d_name);
+            *out_in_world = 1;
+            break;
+        }
+    }
+    closedir(dir);
+}
+
 static enum EditorHost_Status
 local_doc_load(
     void* user_data,
@@ -1706,18 +1774,21 @@ local_doc_load(
         return EDITOR_HOST_REFUSED;
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
-    /* A world's copy of a cache record not made yet: the cache's own block. */
+    /* A world's own record (its <name>.<type>, or a world file holding it),
+     * else the world's copy of a cache record not made yet: the cache's own
+     * block. */
     if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
     {
-        struct stat st;
+        int in_world;
 
-        if( stat(path, &st) != 0 )
+        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
+        if( !in_world )
         {
             const char* colon = strchr(key, ':');
 
             snprintf(relative, sizeof(relative), "configs/all.%.*s", (int)(colon - key), key);
-            snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
         }
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     }
 
     status = read_whole_file(path, out_blob);
@@ -1860,6 +1931,13 @@ local_doc_save(
     }
     if( !Editor_HostDocPath(kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
+    /* A world record authored in a world file is saved back into it. */
+    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
+    {
+        int in_world;
+
+        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
+    }
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
     /* A delete makes no directories (a CFG save without text rewrites its
