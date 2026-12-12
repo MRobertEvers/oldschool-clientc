@@ -934,6 +934,12 @@ test_script_varp_write_notifies_on_change_only(void)
 
     fixture_init(&fx);
     VarPManager_Init(&varps);
+    /* The client declares varps 0..4095 (VarPManager_Fault). */
+    {
+        static struct VarPType types[4096];
+
+        VarPManager_SetVarpTypes(&varps, types, 4096);
+    }
     fx.host.varps = &varps;
 
     /* One varbit over varp 3796's low bits, so the varbit path can be driven
