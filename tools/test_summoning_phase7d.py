@@ -16,13 +16,16 @@ REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 OUT = REPO / "build/summoning-phase7d"
 NPC, ITEM, BODY, HEAD, READY = 27300, 47300, 123000, 123001, 25300
-# Server-only varps: numbered by the build (tools/name_ids.py), never written down.
+# Server-only varps. A save names its varps, so the test reads them by name;
+# the lookup only proves the world still declares them.
 _VARPS = world.ids(CONTENT, "varp")
-PET_ACTIVE = _VARPS["varp_torirs_summoning_pet_active"]
-PET_TYPE = _VARPS["varp_torirs_summoning_pet_type"]
+PET_ACTIVE = "varp_torirs_summoning_pet_active"
+PET_TYPE = "varp_torirs_summoning_pet_type"
+assert PET_ACTIVE in _VARPS and PET_TYPE in _VARPS
 
 
 def run(args: argparse.Namespace, saves: Path, clicks: str, frames: int, cheat: str = "") -> str:
+    world.seed_save(saves, args.manifest)
     env = world.client_env(args.pair, CONTENT)
     for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_MAX_FRAMES"):
         env.pop(key, None)
@@ -44,9 +47,9 @@ def run(args: argparse.Namespace, saves: Path, clicks: str, frames: int, cheat: 
     return result.stdout
 
 
-def save_varp(path: Path, varp: int) -> int | None:
+def save_varp(path: Path, varp: str) -> int | None:
     text = path.read_text(encoding="utf-8")
-    match = re.search(rf"(?m)^\s*{varp}\s*=\s*(-?\d+)\s*$", text)
+    match = re.search(rf"(?m)^\s*{re.escape(varp)}\s*=\s*(-?\d+)\s*$", text)
     return int(match.group(1)) if match else None
 
 
@@ -122,15 +125,15 @@ def main() -> int:
         saves = Path(root) / "saves"; saves.mkdir()
         # Provision only. The right-click Release row is then selected through
         # the normal inventory menu and canonical OPHELD5 path.
-        release = run(args, saves, "220,540,230,1;270,540,260", 380,
+        release = run(args, saves, "220,582,230,1;270,582,260", 380,
                       "summoning_unlock;summoning_clockwork_cat")
         (OUT / "release.log").write_text(release)
-        expect('"Release @lre@ Clockwork cat"' in release, "real Release row was absent")
+        expect('"Release @lre@Clockwork cat"' in release, "real Release row was absent")
         expect("You release your Clockwork cat." in release, "real Release did not execute")
         expect(f"entity_sync: npc type replacement={NPC}" in release, "released pet did not reach the client")
         expect(f"model_fmt: id={BODY} " in release, "released pet body model was not loaded")
         expect(re.search(rf"seq_bind: element=\d+ seq={READY} .*kind=1", release) is not None, "released pet ready animation was not bound")
-        guest = saves / "guest.ini"
+        guest = world.save_path(saves, args.manifest)
         expect(save_varp(guest, PET_ACTIVE) == 1 and save_varp(guest, PET_TYPE) == 1, "pet active/type state did not persist after release")
 
         relog = run(args, saves, "", 260)

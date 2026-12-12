@@ -786,9 +786,20 @@ app_world_sync_one_entity_spotanim(
         app_element_pose_after_model_swap(app, element_id);
         EntitySpotanim_NoteMerged(entry, merged, draw, frames, spot_count);
         RedrawRequest_Raise(&app->redraw_request);
+        /* One line per drawn graphic, naming its id and sequence: the
+         * summoning tests read which graphic reached the entity from it. */
         if( first_combine && torirs_env_anim_debug() )
-            TORIRS_LOG(
-                "entity_spotanim: combine element=%d graphics=%d\n", element_id, posed_count);
+            for( int k = 0; k < spot_count; k++ )
+                if( draw[k] )
+                    TORIRS_LOG(
+                        "entity_spotanim: combine id=%d element=%d slot=%d seq=%d frame=%d "
+                        "graphics=%d\n",
+                        slots[k].spotanim_id,
+                        element_id,
+                        k,
+                        CacheProvider_SpotanimtypeGet(app->provider, slots[k].spotanim_id)->seq,
+                        frames[k],
+                        posed_count);
     }
 }
 

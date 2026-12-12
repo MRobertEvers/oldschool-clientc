@@ -61,8 +61,9 @@ def main() -> int:
     cases = (
         {
             "label": "equipment",
-            # Open Worn Equipment, then its CS2-positioned top-right familiar button.
-            "click": "220,634,185;280,677,224",
+            # Open Worn Equipment, then its top-left View familiar button
+            # (wornitems.if summoning_entry, 387:31).
+            "click": "220,677,185;280,576,228",
             "target": "0x183001f",
             "bounds": "12000",
         },
@@ -71,8 +72,6 @@ def main() -> int:
     for case in cases:
         label = str(case["label"])
         with tempfile.TemporaryDirectory(prefix=f"summoning_phase4d_{label}_saves_") as saves:
-            if "save_mode" in case:
-                write_save(Path(saves), int(case["save_mode"]))
             env = base_env(args, saves)
             env.update(
                 {
@@ -129,8 +128,12 @@ def main() -> int:
              if "EMIT_EXIT" in line and "(12000|13)" in line),
             "",
         )
+        # kind=6 is UITREE_EMIT_MODEL (ui/uitree_emit.h). The widget is an
+        # if_setnpchead of the familiar (summoning_tab.rs2), so its model is the
+        # composited head id: UITREE_SCENE_NPC_HEAD_BASE | the npc's id.
+        wolf_head = 0x50000000 | world.ids(world.content(), "npc")["summoning_spirit_wolf"]
         expect(
-            "kind=5" in model_emit and "model=100000" in model_emit,
+            "kind=6" in model_emit and f"model={wolf_head} " in model_emit,
             f"{label}: familiar widget did not emit the Spirit wolf body "
             f"(got {model_emit or 'no model command'})",
         )
@@ -151,7 +154,7 @@ def main() -> int:
         env.update(
             {
                 "TORIRS_MAX_FRAMES": "460",
-                "TORIRS_SIM_CLICK_AT": "190,634,185;250,677,224;320,549,440;390,602,440",
+                "TORIRS_SIM_CLICK_AT": "190,677,185;250,576,228;320,591,440;390,644,440",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_DUMP_BOUNDS": "12000",
                 "TORIRS_EXIT_BMP": str((args.out / "buttons.bmp").resolve()),
@@ -160,11 +163,11 @@ def main() -> int:
         result = run_client(args, env)
     (args.out / "buttons.log").write_text(result.stdout, encoding="utf-8")
     expect(result.returncode == 0, f"buttons: client exited {result.returncode}")
-    expect("clickdbg: send op1 target=0x3c9001b sub=-1 state=2" in result.stdout,
+    expect("clickdbg: send op1 target=0x2ee0001b sub=-1 state=2" in result.stdout,
            "Call button did not send IF_BUTTON1")
     expect("message_game: You call your familiar." in result.stdout,
            "Call button did not execute familiar logic")
-    expect("clickdbg: send op1 target=0x3c9001d sub=-1 state=2" in result.stdout,
+    expect("clickdbg: send op1 target=0x2ee0001d sub=-1 state=2" in result.stdout,
            "Dismiss button did not send IF_BUTTON1")
     expect("message_game: You dismiss your familiar." in result.stdout,
            "Dismiss button did not execute familiar logic")
@@ -175,6 +178,7 @@ def main() -> int:
 
 
 def base_env(args: argparse.Namespace, saves: str) -> dict[str, str]:
+    world.seed_save(saves, args.manifest)
     env = world.client_env(args.pair, world.content())
     env.update(
         {
@@ -184,14 +188,6 @@ def base_env(args: argparse.Namespace, saves: str) -> dict[str, str]:
         }
     )
     return env
-
-
-def write_save(root: Path, mode: int) -> None:
-    (root / "guest.ini").write_text(
-        "[player]\nversion = 1\nname = guest\nclient_layout_mode = "
-        f"{mode}\n\n[stats]\n3 = 10 11540\n",
-        encoding="utf-8",
-    )
 
 
 def run_client(args: argparse.Namespace, env: dict[str, str]) -> subprocess.CompletedProcess[str]:

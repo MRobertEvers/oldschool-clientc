@@ -180,15 +180,66 @@ def server_env(pair_dir: Path | str | None, root: Path, saves: Path) -> dict[str
 
 def client_env(pair_dir: Path | str | None, root: Path) -> dict[str, str]:
     """The environment an embedded-server client run on the world's pair
-    needs: plugins off, the window hidden, the pair's server half named."""
+    needs: plugins off, the window hidden, the pair's server half named, and
+    no welcome screen in front of a seeded save (seed_save): a run logs
+    straight in to the game."""
     client, server = pair(pair_dir)
     env = dict(os.environ)
     env.update({
         "TORIRS_PLUGINS": "0",
         "TORIRS_WINDOW_HIDDEN": "1",
+        "TORIRSSERVER_SKIP_WELCOME": "1",
         "TORIRSSERVER_CACHE": str(client),
         "TORIRSSERVER_SERVER_CACHE": str(server),
         "TORIRSSERVER_CONTENT": str(root),
     })
     env.pop("TORIRSSERVER_SCRIPTS", None)
     return env
+
+
+FIXTURE_SAVE = REPO / "test" / "quests" / "fixtures" / "fresh_lumbridge.ini"
+
+
+def manifest_user(manifest: Path | str = MANIFEST) -> str:
+    """The account a manifest's embedded login uses ([net:boot] user)."""
+    section, user = "", ""
+    for raw in Path(manifest).read_text(encoding="utf-8").splitlines():
+        line = raw.split(";", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+        elif section == "net:boot" and line.startswith("user") and "=" in line:
+            if line.split("=", 1)[0].strip() == "user":
+                user = line.split("=", 1)[1].strip()
+    if not user:
+        raise ValueError(f"{manifest}: [net:boot] names no user")
+    return user
+
+
+def save_path(saves: Path | str, manifest: Path | str = MANIFEST) -> Path:
+    """The save file the manifest's account writes in `saves`."""
+    return Path(saves) / f"{manifest_user(manifest)}.ini"
+
+
+# The server's home tile (torirs_server_boot.c DEFAULT_HOME_X/Z), where a
+# fresh account used to log in: the Obelisk tests' screen coordinates were
+# taken standing here.
+HOME = (3222, 3218)
+
+
+def seed_save(saves: Path | str, manifest: Path | str = MANIFEST,
+              at: tuple[int, int] | None = None) -> Path:
+    """Give the manifest's account a tutorial-graduate save beside Hans
+    (test/quests/fixtures/fresh_lumbridge.ini), or on the tile `at` (x, z),
+    so a client run logs in to the game and not to Tutorial Island's
+    display-name box. Nothing else is given: a test gives what it spends
+    (cheats, `::give`). Returns the path; an existing save is left as it is."""
+    path = save_path(saves, manifest)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        text = FIXTURE_SAVE.read_text(encoding="utf-8")
+        text = re.sub(r"(?m)^name = .*$", f"name = {path.stem}", text, count=1)
+        if at is not None:
+            text = re.sub(r"(?m)^x = .*$", f"x = {at[0]}", text, count=1)
+            text = re.sub(r"(?m)^z = .*$", f"z = {at[1]}", text, count=1)
+        path.write_text(text, encoding="utf-8")
+    return path

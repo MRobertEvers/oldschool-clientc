@@ -16,6 +16,11 @@ import torirs_extras_world as world
 
 REPO = Path(__file__).resolve().parents[1]
 
+# Where the Obelisk (0_50_50_24_20) draws, standing on world.HOME in the
+# manifest's 807-wide frame, and its menu's second row, Renew-points.
+OBELISK_XY = (505, 195)
+RENEW_ROW_XY = (505, 225)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -80,6 +85,7 @@ def main() -> int:
     args.out.mkdir(parents=True, exist_ok=True)
     bmp = (args.out / "renew-points.bmp").resolve()
     with tempfile.TemporaryDirectory(prefix="summoning_phase4e_saves_") as saves:
+        world.seed_save(saves, args.manifest, at=world.HOME)
         env = world.client_env(args.pair, world.content())
         env.update(
             {
@@ -91,7 +97,7 @@ def main() -> int:
                 # Right-click the projected imported obelisk, then choose its
                 # real second menu entry. These are ordinary input events, not
                 # a direct server-script or component-hook dispatch.
-                "TORIRS_SIM_CLICK_AT": "240,465,205,1;270,445,236",
+                "TORIRS_SIM_CLICK_AT": f"240,{OBELISK_XY[0]},{OBELISK_XY[1]},1;270,{RENEW_ROW_XY[0]},{RENEW_ROW_XY[1]}",
                 "TORIRS_CLICK_DEBUG": "1",
                 "TORIRS_NET_DEBUG": "1",
                 "TORIRS_ANIM_DEBUG": "1",
@@ -133,9 +139,9 @@ def main() -> int:
     expect(f"emit_loc {obelisk}" in result.stdout, "Obelisk never reached the scene draw list")
     expect(f"loc={obelisk} size=2x2" in result.stdout,
            "real mouse picking did not hit the runtime Obelisk")
-    expect("sim_click_at: frame=240 move 465,205 right=1" in result.stdout,
+    expect(f"sim_click_at: frame=240 move {OBELISK_XY[0]},{OBELISK_XY[1]} right=1" in result.stdout,
            "real right-click was not injected")
-    expect("sim_click_at: frame=270 move 445,236 right=0" in result.stdout,
+    expect(f"sim_click_at: frame=270 move {RENEW_ROW_XY[0]},{RENEW_ROW_XY[1]} right=0" in result.stdout,
            "real Renew-points menu click was not injected")
     expect("Summoning points: 0/1" in result.stdout, "test never established drained points")
     expect("Summoning points: 1/1" in result.stdout, "Renew-points did not restore the stat")
@@ -143,17 +149,17 @@ def main() -> int:
            "loc op2 did not execute Renew-points")
     expect(f"spotanim={renew_gfx}/0" in result.stdout and f"seq={renew_anim}/0" in result.stdout,
            "server did not place both Renew masks in one rev239 player update")
-    expect(f"player_info: spotanim idx=0 id={renew_gfx} height=0 delay=0" in result.stdout,
+    expect(f"player_info: spotanim idx=0 slot=0 id={renew_gfx} height=0 delay=0" in result.stdout,
            f"client did not decode Renew spotanim {renew_gfx}")
     expect(f"player_info: sequence idx=0 id={renew_anim} delay=0" in result.stdout,
            f"client did not decode Renew animation {renew_anim}")
-    expect(f"entity_spotanim: combine id={renew_gfx}" in result.stdout
+    expect(f"entity_spotanim: combine id={renew_gfx} " in result.stdout
            and f"seq={seqs['summoning_seq_7662']} frame=0" in result.stdout,
            "client did not load and combine the imported Renew model/sequence chain")
     expect(bmp.is_file() and bmp.stat().st_size > 54, "active-effect framebuffer is absent")
     if bmp.is_file() and bmp.stat().st_size > 54:
         expect(
-            green_effect_pixels(bmp, 300, 140, 390, 240) >= 100,
+            green_effect_pixels(bmp, 0, 0, 530, 335) >= 100,
             "Renew graphic is absent from the player-area framebuffer",
         )
 
@@ -174,7 +180,11 @@ def green_effect_pixels(path: Path, x0: int, y0: int, x1: int, y1: int) -> int:
         row = offset + (height - 1 - y) * stride
         for x in range(max(0, x0), min(width, x1)):
             blue, green, red, _ = data[row + x * 4 : row + x * 4 + 4]
-            if green >= 120 and green >= red + 25 and green >= blue + 15:
+            # The Renew streak's light green (about 103,149,60). Lit grass
+            # (96,128,48), green trousers and the Obelisk's teal veins all
+            # fail it: a refused Renew at the same Obelisk scores 0 over the
+            # whole viewport, the granted one about 200.
+            if green >= 120 and green >= red + 30 and blue >= 40 and green >= blue + 50:
                 count += 1
     return count
 

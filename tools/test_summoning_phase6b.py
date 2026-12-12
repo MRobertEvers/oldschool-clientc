@@ -30,6 +30,7 @@ HELM = 1059
 
 
 def run(args: argparse.Namespace, saves: Path, clicks: str, frames: int, cheat: str = "") -> str:
+    world.seed_save(saves, args.manifest)
     env = world.client_env(args.pair, CONTENT)
     for key in ("TORIRS_NET_CHEAT", "TORIRS_SIM_CLICK_AT", "TORIRS_MAX_FRAMES"):
         env.pop(key, None)
@@ -91,19 +92,19 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="summoning_phase6b_") as root:
         saves = Path(root) / "saves"; saves.mkdir()
         # Actual pouch summon, NPC Store menu, then Store a real backpack item.
-        first = run(args, saves, "220,540,230,1;270,540,260;420,450,250,1;435,450,283;475,218,233", 505,
+        first = run(args, saves, "220,582,230,1;270,582,260;420,492,250,1;435,492,283;475,260,233", 505,
                     "summoning_unlock;setlevel summoning 52;summoning_spirit_terrorbird_pouch")
         (OUT / "store.log").write_text(first)
         expect("You summon a Spirit terrorbird." in first, "real pouch did not summon terrorbird")
         expect(f"if-opensub: iface={BOB_GROUP}" in first, "real Store menu did not open BOB interface")
         expect("Store<col=ff9040> @lre@ Leather gloves" in first, "real BOB Store row was not clicked")
-        expect(held(saves / "guest.ini"), "stored item was not persisted in summoning_bob")
+        expect(held(world.save_path(saves, args.manifest)), "stored item was not persisted in summoning_bob")
         # Dismiss from a copy that still carries the item. This is deliberately
         # separate from the withdraw copy: the ground spill must be sent through
         # the rev-239 enclosed-zone OBJ_ADD route, not silently dropped.
         spill_saves = Path(root) / "spill_saves"
         shutil.copytree(saves, spill_saves)
-        spill = run(args, spill_saves, "350,707,484;430,602,439", 470)
+        spill = run(args, spill_saves, "350,749,484;430,644,439", 470)
         (OUT / "dismiss-spill.log").write_text(spill)
         expect("You dismiss your familiar." in spill, "real sidebar Dismiss did not execute")
         dismiss_at = spill.rfind(f"clickdbg: send op1 target={(SIDEBAR_GROUP << 16) | 29:#x}")
@@ -114,13 +115,13 @@ def main() -> int:
             and "net: <- wire=80 name=22" in spill[dismiss_at:],
             "dismiss spill did not reach the rev-239 enclosed-zone route",
         )
-        expect(not held(spill_saves / "guest.ini"), "Dismiss did not clear the BOB container")
+        expect(not held(world.save_path(spill_saves, args.manifest)), "Dismiss did not clear the BOB container")
         # No cheat: relog restores the familiar/container; open the same menu and withdraw.
-        second = run(args, saves, "180,450,250,1;195,450,283;235,150,78", 280)
+        second = run(args, saves, "180,492,250,1;195,492,283;235,192,78", 280)
         (OUT / "relog-withdraw.log").write_text(second)
         expect(f"entity_sync: npc type replacement={TERRORBIRD}" in second, "relog did not restore terrorbird")
         expect("Withdraw<col=ff9040> @lre@ Leather gloves" in second, "relog BOB panel did not render stored item")
-        expect(not held(saves / "guest.ini"), "real Withdraw did not clear persisted BOB item")
+        expect(not held(world.save_path(saves, args.manifest)), "real Withdraw did not clear persisted BOB item")
     return finish(checks, errors)
 
 
