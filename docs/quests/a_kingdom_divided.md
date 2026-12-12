@@ -57,9 +57,9 @@ or share those values rather than duplicate a second policy table in the quest.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_kingdomdivided/configs/kingdomdivided.constant` | Names 41 primary progress values from 0 through 150 and debug/reward constants | State names broadly track the guide; `^akd_lamp_count = 1` contradicts the two-lamp reward |
-| `server/scripts/quests/quest_kingdomdivided/configs/kingdomdivided.varp` | Declares the `akd_primary` carrier | Uses a native cache carrier, but duplicates a carrier already represented by cache config and does not document ownership of `akd_secondary` |
-| `server/scripts/quests/quest_kingdomdivided/scripts/kingdomdivided.rs2` | Journal, dialogue, interactions, completion, and debug walk | Only 375 lines for a long quest; contains 20 active `Soft-skip` messages and no faithful critical path |
+| `server/scripts/osrs243/quests/quest_kingdomdivided/configs/kingdomdivided.constant` | Names 41 primary progress values from 0 through 150 and debug/reward constants | State names broadly track the guide; `^akd_lamp_count = 1` contradicts the two-lamp reward |
+| `server/scripts/osrs243/quests/quest_kingdomdivided/configs/kingdomdivided.varp` | Declares the `akd_primary` carrier | Uses a native cache carrier, but duplicates a carrier already represented by cache config and does not document ownership of `akd_secondary` |
+| `server/scripts/osrs243/quests/quest_kingdomdivided/scripts/kingdomdivided.rs2` | Journal, dialogue, interactions, completion, and debug walk | Only 375 lines for a long quest; contains 20 active `Soft-skip` messages and no faithful critical path |
 
 Paths in this section are relative to
 `OSRS-Content/osrs-content/` unless stated otherwise.
@@ -68,14 +68,14 @@ Paths in this section are relative to
 
 | Path | Relationship | Required follow-up |
 | --- | --- | --- |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dispatches `quest_kingdomdivided` to `~kingdomdivided_journal` | Keep the modern dbrow dispatch; expand state-aware journal text |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` sets `%akd` to 150 idempotently | Keep as a state adapter; test it twice and do not treat it as gameplay coverage |
-| `server/scripts/skill_magic/scripts/spellbook_switch.rs2` | Blocks choosing the Arceuus spellbook until `%akd >= 150` | Completion gate is correct; verify the entire 24-spell unlock surface |
-| `server/scripts/skill_magic/scripts/spells/spellbook_swap.rs2` | Applies the same gate to Spellbook Swap | Completion gate is correct; retain shared policy |
-| `server/scripts/general/scripts/enchanted_jewellry/book_of_the_dead.rs2` | Implements equip, charge check, five teleports, and charge drain | Add quest upgrade/grant integration, starting charge policy, Old Memorial recharge, destroy, and replacement lifecycle |
-| `server/scripts/areas/world/configs/*.spawn` | Supplies many AKD NPCs and props in Kourend and underground maps | Audit every stage's visibility/transforms; static presence alone does not prove correct quest phasing |
-| `server/scripts/doors/configs/doors.loc` and shared door fallback | Defines Rose's basement, prison, lookout, and Hughes door/gate behavior | Add state/item restrictions where the guide requires them |
-| `server/scripts/ladders_stairs/` | Supplies shared climbing for quest entrances/exits | Verify direction, arrival square, stage gating, and instance ownership |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches `quest_kingdomdivided` to `~kingdomdivided_journal` | Keep the modern dbrow dispatch; expand state-aware journal text |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` sets `%akd` to 150 idempotently | Keep as a state adapter; test it twice and do not treat it as gameplay coverage |
+| `server/scripts/osrs243/skill_magic/scripts/spellbook_switch.rs2` | Blocks choosing the Arceuus spellbook until `%akd >= 150` | Completion gate is correct; verify the entire 24-spell unlock surface |
+| `server/scripts/osrs243/skill_magic/scripts/spells/spellbook_swap.rs2` | Applies the same gate to Spellbook Swap | Completion gate is correct; retain shared policy |
+| `server/scripts/osrs243/general/scripts/enchanted_jewellry/book_of_the_dead.rs2` | Implements equip, charge check, five teleports, and charge drain | Add quest upgrade/grant integration, starting charge policy, Old Memorial recharge, destroy, and replacement lifecycle |
+| `server/scripts/osrs243/areas/world/configs/*.spawn` | Supplies many AKD NPCs and props in Kourend and underground maps | Audit every stage's visibility/transforms; static presence alone does not prove correct quest phasing |
+| `server/scripts/osrs243/doors/configs/doors.loc` and shared door fallback | Defines Rose's basement, prison, lookout, and Hughes door/gate behavior | Add state/item restrictions where the guide requires them |
+| `server/scripts/osrs243/ladders_stairs/` | Supplies shared climbing for quest entrances/exits | Verify direction, arrival square, stage gating, and instance ownership |
 
 `quest_secretsofthenorth/scripts/secretsofthenorth.rs2` also binds an operation to
 `akd_settlement_ruins_assassin`. That is a separate quest's use of a shared cache

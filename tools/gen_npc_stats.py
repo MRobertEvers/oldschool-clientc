@@ -49,7 +49,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 ROSTER = os.path.join(CONTENT, "wiki", "npc_roster.csv")
 LEDGER_DIR = os.path.join(CONTENT, "npc_stats")
-NPC_CONFIGS_DIR = os.path.join(CONTENT, "server", "scripts", "npc", "configs")
+NPC_CONFIGS_DIR = os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs")
 # Named `combat_stats`, not `npc_stats`, so it sorts alphabetically ahead of
 # `npc_anims.generated.npc` in the same directory: `walk_configs`
 # (torirs_server_content.c) now visits `.npc` files in sorted order and
@@ -59,7 +59,7 @@ NPC_CONFIGS_DIR = os.path.join(CONTENT, "server", "scripts", "npc", "configs")
 # superset of the other for every npc both cover.
 CONFIG_OUT = os.path.join(NPC_CONFIGS_DIR, "combat_stats.generated.npc")
 NPC_ANIMS_PATH = os.path.join(NPC_CONFIGS_DIR, "npc_anims.generated.npc")
-AI_OUT = os.path.join(CONTENT, "server", "scripts", "npc", "scripts", "npc_stats_attackstyle.generated.rs2")
+AI_OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "scripts", "npc_stats_attackstyle.generated.rs2")
 
 # Physical styles carry ONE offensive bonus in the infobox (`attbns`), not one
 # per style the way a player's weapon does, so exactly one of these three
@@ -539,10 +539,10 @@ def death_drop_for_page(title: str, dropversion: str | None) -> str | None:
 
 def load_cache_params(gamevals: set[str]) -> dict[str, dict[str, str]]:
     """gameval -> {param name: value} as the cache's copy of the record
-    (configs/all.npc) states it, for the npcs named."""
+    (configs/osrs243/all.npc) states it, for the npcs named."""
     out: dict[str, dict[str, str]] = {}
     current = None
-    with open(os.path.join(CONTENT, "configs", "all.npc"), encoding="latin-1") as fh:
+    with open(os.path.join(CONTENT, "configs", "osrs243", "all.npc"), encoding="latin-1") as fh:
         for raw in fh:
             if raw.startswith("["):
                 name = raw.strip()[1:-1]

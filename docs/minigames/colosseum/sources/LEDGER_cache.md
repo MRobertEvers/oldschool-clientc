@@ -16,8 +16,8 @@ python3 tools/waves_gate/cache_dump.py --game colosseum \
 
 - **Cache:** revision 239 (`OSRS-Content/osrs-content/meta.ini`), the unpacked text form
   in OSRS-Content at `c70422bdf6` (2026-10-03). The binary cache is not read.
-- **Config files:** `configs/all.<kind>` with `.compack` for npc, seq, spotanim, loc, obj,
-  varp, varbit, varc, inv, enum, dbrow, struct; `configs/all.param` (param types);
+- **Config files:** `configs/osrs243/all.<kind>` with `.compack` for npc, seq, spotanim, loc, obj,
+  varp, varbit, varc, inv, enum, dbrow, struct; `configs/osrs243/all.param` (param types);
   `pack/4_soundeffects`, `3_interfaces`, `6_musictracks`, `11_musicjingles`,
   `12_clientscripts`; `interfaces/<name>.if`; the decompiled CS2 suite `scripts/*.cs2`
   (all 9,725 files read for the reader scan); `songs/*.jmid` (presence); `docs/audio/*.tsv`.

@@ -257,7 +257,7 @@ One or two sentences each; the trap files (`traps-01-12.md`, `traps-13-22.md`, `
 have the evidence and the exceptions.
 
 1. Every tick count is SERVER ticks; `t.ticks(10)` is 200ms for the world to answer one thing.
-2. Targets are content symbols from `OSRS-Content/osrs-content/configs/all.*.compack`, never ids or display names.
+2. Targets are content symbols from `OSRS-Content/osrs-content/configs/osrs243/all.*.compack`, never ids or display names.
 3. `choose:` takes a 1-based index, the EXACT row text, or a `/lua pattern/`; a wrong spelling is `no_row`.
 4. Two byte-identical shots in `shots/` fail the gate; a repeated page chain is clicked through with `t.ticks(2)` + `continue_`.
 5. No `pcall`: a guard that raises ends the run; `t.exec` stringifies a table detail.

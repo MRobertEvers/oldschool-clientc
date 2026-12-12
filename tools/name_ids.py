@@ -6,7 +6,7 @@ nothing at the top of pack/ is read), and a world's own
 (`configs/<world>/<ns>.names`, a folder a `.revision` marks): `id=name` is
 pinned (a record a client cache holds), `name` is unpinned (server-only).
 The high-water mark is the highest pinned id anywhere in the tree
-(`configs/all.<ns>.compack`, every pinned line of ours, every world's pins);
+(`configs/osrs243/all.<ns>.compack`, every pinned line of ours, every world's pins);
 an unpinned name takes server_only_base(high water) + n in table order (the
 tree's, then the world's) then line order; a repeat of an earlier line is that
 record. (docs/PACK_REVCONFIG.md, "How unpinned names get ids".)
@@ -94,6 +94,14 @@ def tree_pack(content):
     name tables (`<ns>.names`) and server-only name tables (stat.pack,
     category.pack)."""
     return os.path.join(content, "pack", tree_rev(content))
+
+
+def tree_configs(content):
+    """`configs/<rev>/` (tree_rev): the tree's own config records (`all.<type>`,
+    their member indexes `all.<type>.compack`, the raw groups `config_<n>.bin`),
+    filed under their revision like every other revision's (docs/PACK_REVCONFIG.md,
+    "First seen")."""
+    return os.path.join(content, "configs", tree_rev(content))
 
 
 # The asset kinds the tree's pack files place, by folder: the pack file of
@@ -193,7 +201,7 @@ def world_table(content, world, ns):
 
 def high_water(content, ns):
     high = -1
-    paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
+    paths = [os.path.join(tree_configs(content), f"all.{ns}.compack")]
     paths += [os.path.join(tree_pack(content), f"{ns}.names")]
     # Every world's pins too (configs/<world>/<ns>.names in a .revision folder).
     configs = os.path.join(content, "configs")
@@ -361,10 +369,10 @@ def write_table(path, entries, ns):
 
 def cache_names(content, ns):
     """Every name the cache layer binds in namespace `ns`: the member index
-    `configs/all.<ns>.compack`. These are Jagex's records; our tables never
+    `configs/osrs243/all.<ns>.compack`. These are Jagex's records; our tables never
     list them."""
     out = set()
-    paths = [os.path.join(content, "configs", f"all.{ns}.compack")]
+    paths = [os.path.join(tree_configs(content), f"all.{ns}.compack")]
     for path in paths:
         for _ident, name, _n in _lines(path):
             out.add(name)

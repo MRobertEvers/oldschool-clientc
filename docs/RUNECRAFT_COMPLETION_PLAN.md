@@ -3,7 +3,7 @@
 Plan to take `skill_runecraft/` from its current vertical slice to the complete
 [Runecraft](https://oldschool.runescape.wiki/w/Runecraft) skill. The wiki is
 the authority for behaviour (levels, XP, rates, gear effects, locations); the
-cache (`OSRS-Content/osrs-content/configs/all.loc`, `all.obj`, `all.npc`) is
+cache (`OSRS-Content/osrs-content/configs/osrs243/all.loc`, `all.obj`, `all.npc`) is
 the authority for names and for what is *expressible* at this revision;
 `LostCity_Server/content/scripts/skill_runecraft/` is the reference for script
 shape wherever it has one — and for half the slices below it does not.
@@ -16,7 +16,7 @@ of the Rift) is a minigame, not a skill slice, and is scoped out at §8.
 
 ## 0. Where runecrafting stands today — measured
 
-`OSRS-Content/osrs-content/server/scripts/skill_runecraft/` is **~660 lines**
+`OSRS-Content/osrs-content/server/scripts/osrs243/skill_runecraft/` is **~660 lines**
 across 2 scripts and 6 config files:
 
 | file | lines | what it holds |
@@ -123,7 +123,7 @@ ruins multiloc keys off them (`airtemple_ruined` →
 
 **Fix:** a `~rc_refresh_ruins_varbits` proc that walks the worn head slot and
 sets the 13 varbits, called from `~equip` and its unequip counterpart
-(`server/scripts/player/scripts/equip.rs2:276`, the `[opheld2,_]` seam) and from
+(`server/scripts/osrs243/player/scripts/equip.rs2:276`, the `[opheld2,_]` seam) and from
 `[proc,worn_tab_login]` (`player/containers.rs2:53`). Without this, §2's tiara
 crafting produces an item that does nothing.
 

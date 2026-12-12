@@ -126,12 +126,12 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/all.<ns>.compack) and our name tables (pack/<rev>/<ns>.names, the
+    (configs/osrs243/all.<ns>.compack) and our name tables (pack/<rev>/<ns>.names, the
     tree's and every lane's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}
-    path = os.path.join(TREE, "configs", "all.%s.compack" % namespace)
+    path = os.path.join(TREE, "configs", "osrs243", "all.%s.compack" % namespace)
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
@@ -150,7 +150,7 @@ def pack_ids(namespace):
 def carrier_set():
     """varp name -> [(varbit, startbit, endbit)], from the cache's own records."""
     carriers = collections.defaultdict(list)
-    for name, kv, _ in blocks(os.path.join(TREE, "configs", "all.varbit"),
+    for name, kv, _ in blocks(os.path.join(TREE, "configs", "osrs243", "all.varbit"),
                               full_key=True):
         base = kv.get("basevar")
         if base is None:

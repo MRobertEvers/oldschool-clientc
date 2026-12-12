@@ -2141,7 +2141,7 @@ bp_rename_op(
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, doc_key, &length);
     if( !text || length == 0 )
     {
-        bp_status(ui, self, "the cache record is not in configs/all.<loc|npc>");
+        bp_status(ui, self, "the cache record is not in configs/osrs243/all.<loc|npc>");
         return 0;
     }
     Editor_CfgBlockInit(&block);

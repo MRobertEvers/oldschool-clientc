@@ -1,5 +1,5 @@
 -- What Lies Below. Guide: Quest Helper WhatLiesBelow (ladder.py whatliesbelow).
--- Scripts: OSRS-Content/osrs-content/server/scripts/quests/quest_whatliesbelow/scripts/
+-- Scripts: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_whatliesbelow/scripts/
 -- Brought along (guide item list): bowl, 15 chaos runes, chaos talisman (the Chaos Altar entry),
 -- a weapon and food for King Roald. Everything else is gathered in game.
 return {

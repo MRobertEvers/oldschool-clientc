@@ -76,15 +76,15 @@ Shape A is the one that bit Cook's Assistant for years (§2.1).
 ### 2.1 Dairy cow `Milk` was owned by Cold War — **FIXED**
 
 `fat_cow` ("Dairy cow") declares `op1=Milk`, `op2=Steal-cowbell`
-(`configs/all.loc:96315`). Cold War's cowbell theft was bound to
+(`configs/osrs243/all.loc:96315`). Cold War's cowbell theft was bound to
 **`[oploc1,fat_cow]`** — the *Milk* slot — so milking printed Cold War's
 fallthrough, "Nothing interesting happens.", and the canonical
 Cook's Assistant milk route could not be completed at all.
 
 - Fix: cowbell theft moved to `[oploc2,fat_cow]`
-  (`server/scripts/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2:66`).
+  (`server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2:66`).
 - Fix: `Milk` implemented in
-  `server/scripts/general_use/scripts/dairy_cow.rs2` for `fat_cow`,
+  `server/scripts/osrs243/general_use/scripts/dairy_cow.rs2` for `fat_cow`,
   `fat_cow_fawest` (op1) and `fairy_fat_cow` (op2 — Zanaris's variant carries
   `op1=Talk-to`, so the op number genuinely differs per loc).
 - Wiki: [Dairy cow](https://oldschool.runescape.wiki/w/Dairy_cow),
@@ -125,7 +125,7 @@ backport to an earlier lane.
 ### 2.3 Sheep `Shear` is never bound — **FIXED**
 
 `sheepunsheered` and its ten variants declare **`op1=Shear`**
-(`configs/all.npc`, category 507). `general_use/scripts/shear_sheep.rs2` binds
+(`configs/osrs243/all.npc`, category 507). `general_use/scripts/shear_sheep.rs2` binds
 only **`[opnpcu,sheepunsheered]`** — *use shears on the sheep*.
 
 Category 507 is not in `pack/category.pack`, so no category binding reaches
@@ -448,7 +448,7 @@ Three authorities, and they disagree; use the right one:
 
 | Question | Authority |
 | --- | --- |
-| What options does this object offer, on which op number? | `configs/all.loc` / `all.npc` / `all.obj` (`opN=` / `ifopN=`) |
+| What options does this object offer, on which op number? | `configs/osrs243/all.loc` / `all.npc` / `all.obj` (`opN=` / `ifopN=`) |
 | What id does a category name compile to? | `pack/category.pack` |
 | What does the server actually bind? | `[oplocN,…]` / `[opnpcN,…]` / `[opheldN,…]` heads under `server/scripts/` |
 
@@ -525,7 +525,7 @@ landing needs. `loc-placement-probe` is new here and answers the other half —
 "where is this loc, and which way does it face" — which is what you need before
 you can pick a landing at all. Between them the rope swings in §3.3 got real
 coordinates instead of invented ones; the loc ids come from
-`configs/all.loc.compack`.
+`configs/osrs243/all.loc.compack`.
 
 ### Verifying a fix
 

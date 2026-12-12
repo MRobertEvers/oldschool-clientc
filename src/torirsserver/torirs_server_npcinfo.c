@@ -87,7 +87,7 @@ read_combat_params(
  * `read_combat_params` above already walks this exact list and throws all but
  * fourteen keys away. That is the whole gap `docs/osrs230_mockserver.md` §3.13d
  * called "blocked on data": the data was being decoded and discarded one line
- * from here, and the type half it also wanted has been in `configs/all.param`
+ * from here, and the type half it also wanted has been in `configs/osrs243/all.param`
  * since cachepack first unpacked it.
  *
  * Flat and sorted, for the reasons `torirs_server_objinfo.c` records at length: one

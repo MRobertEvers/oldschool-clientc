@@ -118,7 +118,7 @@ Rebuilt in `skill_farming/scripts/farming_compost.rs2`; test
 `test/farming/compost_bin.lua` (47 rows; 24 of them fail on the old content).
 
 **The bin's art** (`farming_transmit_e` 4775, multiloc rung = value + 1, read off
-`configs/all.loc` and checked against every value 1842 sends):
+`configs/osrs243/all.loc` and checked against every value 1842 sends):
 
 | state | normal | super | tomatoes | ultra | 1842 |
 |---|---|---|---|---|---|

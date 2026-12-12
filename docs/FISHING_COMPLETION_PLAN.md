@@ -3,7 +3,7 @@
 Plan to take `skill_fishing/` from its current vertical slice to the complete
 [Fishing](https://oldschool.runescape.wiki/w/Fishing) skill. The wiki is the
 authority for content (fish, levels, XP, tools, bait, locations, gates); the
-cache (`OSRS-Content/osrs-content/configs/all.obj`, `all.npc`, `all.loc`) is
+cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.npc`, `all.loc`) is
 the authority for names and for what is *expressible* at this revision.
 
 Queue items this closes: **#63–#68** in
@@ -78,7 +78,7 @@ Two real bugs this pass found and fixed, not just new content:
 
 ## 0. Where fishing stands today — measured
 
-`OSRS-Content/osrs-content/server/scripts/skill_fishing/` is **1,161 lines**
+`OSRS-Content/osrs-content/server/scripts/osrs243/skill_fishing/` is **1,161 lines**
 across 8 scripts plus a **1,426-line** `configs/fishing.npc`. It is a working
 vertical slice, not a stub: the four classic spot families, karambwan, slimy
 eels and lava eels all fish end to end, with the LostCity tick cadence
@@ -142,7 +142,7 @@ The last four rows are out of the `skill_fishing/` lane — see §5.
 
 ### 0.4 Every item and npc the remaining work needs is already named
 
-Checked against `configs/all.obj` / `all.npc` — no new naming pass is required
+Checked against `configs/osrs243/all.obj` / `all.npc` — no new naming pass is required
 for anything in §2:
 
 | thing | cache name | thing | cache name |
@@ -162,7 +162,7 @@ for anything in §2:
 
 ### 0.5 What has no coverage at all
 
-- **No selftest touches fishing.** `grep -rn fishing server/scripts/selftest*.rs2`
+- **No selftest touches fishing.** `grep -rn fishing server/scripts/osrs243/selftest*.rs2`
   returns nothing. Every other slice below lands untested unless §3 lands too.
 - **Cooking stops at swordfish.** `cooking_generic.dbrow` has no shark,
   monkfish, karambwan, anglerfish, dark crab, cave eel or bass row — so most of
@@ -487,7 +487,7 @@ casket path, and `mm_wearing_greegree`, both noted deferred in `memberfish.rs2`.
 
 ## 3. Selftests — land alongside S1, not at the end
 
-There is no fishing selftest today. `server/scripts/selftest.rs2` is the
+There is no fishing selftest today. `server/scripts/osrs243/selftest.rs2` is the
 framework; `charges_selftest.rs2` and `gauntlet_selftest.rs2` are the per-system
 pattern to copy. Minimum set:
 

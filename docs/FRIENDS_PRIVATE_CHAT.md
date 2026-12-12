@@ -242,7 +242,7 @@ set a name before you can chat."`). So content's share is small but real:
 
 This lane does not own `OSRS-Content/`. The owning lane applies the following.
 
-**(a) New file `server/scripts/interface_friends/scripts/friends.rs2`**
+**(a) New file `server/scripts/osrs243/interface_friends/scripts/friends.rs2`**
 
 ```
 // The friends and ignore side panels (429 `friends`, 432 `ignore`).
@@ -278,7 +278,7 @@ if_opensub(toplevel_osrs_stretch:side9, friends, 1);
 if_setevents(friends:ignore, 0, 0, ^if_event_op1);
 ```
 
-**(b) New file `server/scripts/interface_friends/configs/social.constant`**
+**(b) New file `server/scripts/osrs243/interface_friends/configs/social.constant`**
 
 > **Corrected 2026-08-01, when the service landed.** The design said `.enum`,
 > with `inputtype=string` offered as an "equally readable" alternative. Both are
@@ -326,7 +326,7 @@ reports through the content error count and would fail `ToriRSServer_Pack
 --check-only` for every other lane until this file exists. Moving them there is
 the right follow-up **on the day the constants land**.
 
-**(c) Append to `server/scripts/player/messages.rs2`**
+**(c) Append to `server/scripts/osrs243/player/messages.rs2`**
 
 ```
 // ------------------------------------------------------------------
@@ -345,7 +345,7 @@ mes("<$name> has logged in.");
 mes("<$name> has logged out.");
 ```
 
-**(d) One line in `server/scripts/player/login.rs2`**, beside the other
+**(d) One line in `server/scripts/osrs243/player/login.rs2`**, beside the other
 `~*_login` arming calls (`login.rs2:42-48`):
 
 ```

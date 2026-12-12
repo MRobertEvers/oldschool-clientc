@@ -100,17 +100,18 @@ write_fixture(const char* root)
 {
     make_dir(root, "");
     make_dir(root, "configs");
+    make_dir(root, "configs/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
-    write_text(root, "configs/all.loc", "[test_crate]\nname=Crate\nmodels=15402\n\n[test_door]\nname=Door\n");
-    write_text(root, "configs/all.loc.compack", "0=test_crate\n1=test_door\n");
-    write_text(root, "configs/all.npc", "[test_guard]\nname=Guard\n");
-    write_text(root, "configs/all.npc.compack", "0=test_guard\n");
-    write_text(root, "configs/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/all.obj.compack", "0=test_knife\n");
+    write_text(root, "configs/t/all.loc", "[test_crate]\nname=Crate\nmodels=15402\n\n[test_door]\nname=Door\n");
+    write_text(root, "configs/t/all.loc.compack", "0=test_crate\n1=test_door\n");
+    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\n");
+    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
+    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
+    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
     write_text(root, "editor/palettes.txt", k_palettes);
 }
 

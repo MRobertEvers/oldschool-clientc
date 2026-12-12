@@ -358,7 +358,7 @@ def survey(maps_dir, names, pitch):
 
 def main():
     maps_dir = name_ids.tree_asset_dir(CONTENT, "maps")
-    names = read_names(os.path.join(CONTENT, "configs", "all.loc.compack"))
+    names = read_names(os.path.join(CONTENT, "configs", "osrs243", "all.loc.compack"))
 
     if "--find" in sys.argv:
         # Where, exactly, is a named loc placed inside its template cell?

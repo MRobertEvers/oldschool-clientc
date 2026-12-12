@@ -184,15 +184,15 @@ function readCounts(contentDir) {
 /**
  * varbit id -> the varp it is packed into.
  *
- * The tree states this in two halves: `configs/all.varbit` holds one named block per
+ * The tree states this in two halves: `configs/osrs243/all.varbit` holds one named block per
  * varbit with `basevar=<varp name>`, and the `.compack` files turn both names back
  * into ids. Reading it from the tree rather than from a built cache is deliberate —
  * a varbit the author added this morning is one the build should already know.
  */
 export function readVarbitVarps(contentDir) {
-    const varbits = readNamedConfig(join(contentDir, 'configs', 'all.varbit'));
-    const varbitIds = readCompack(join(contentDir, 'configs', 'all.varbit.compack'));
-    const varpIds = readCompack(join(contentDir, 'configs', 'all.varp.compack'));
+    const varbits = readNamedConfig(join(contentDir, 'configs', 'osrs243', 'all.varbit'));
+    const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
+    const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
 
     const varbitVarp = {};
     for( const [name, fields] of varbits ) {

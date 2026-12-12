@@ -6,7 +6,8 @@
  *
  * --src        directory of .rs2 sources, searched recursively
  * --out        where script.dat and script.idx are written
- * --pack       directory of id=name .pack files (defaults to <src>/../pack).
+ * --pack       directory of id=name .pack files (defaults to the content
+ *              tree's pack/<rev> and configs/<rev>).
  *              Repeatable, and later directories are loaded after earlier ones —
  *              a content tree splits its names between the ones the cache holds
  *              and the ones only the server has.
@@ -16,7 +17,8 @@
  *              leaking its records into the ordinary client walk.
  * --constants  root to search for .constant files (defaults to <src>)
  * --content-root
- *              the content tree (defaults to <src>/../..)
+ *              the content tree (defaults to the nearest folder above <src>
+ *              holding meta.ini: server/scripts/<rev>/ is three levels down)
  * --sources    a world's script list (pack/<world>/scripts.sources): compile
  *              exactly what it names (docs/PACK_REVCONFIG.md, "No root")
  * --full       recompile every unit (the incremental build keeps the ids)
@@ -483,9 +485,35 @@ ssc_main_body(int argc, char** argv)
 
     if( !content_root )
     {
-        /* `--src` points at server/scripts, so the tree root is two levels up —
-         * the same relationship the pack defaults below rely on. */
-        snprintf(content_root_default, sizeof(content_root_default), "%s/../..", src);
+        /* `--src` points at a revision's scripts, server/scripts/<rev>/
+         * (docs/PACK_REVCONFIG.md, "Nothing inherits"): the tree root is the
+         * nearest folder above it that holds meta.ini. */
+        char up[1024];
+        int depth;
+
+        snprintf(up, sizeof(up), "%s", src);
+        for( depth = 0; depth < 4; depth++ )
+        {
+            char meta[1100];
+            FILE* f;
+
+            if( strlen(up) + 4 >= sizeof(up) )
+                break;
+            strcat(up, "/..");
+            snprintf(meta, sizeof(meta), "%s/meta.ini", up);
+            f = fopen(meta, "r");
+            if( f )
+            {
+                fclose(f);
+                break;
+            }
+        }
+        if( depth == 4 )
+        {
+            fprintf(stderr, "sscompile: no meta.ini above %s: pass --content-root\n", src);
+            return 2;
+        }
+        snprintf(content_root_default, sizeof(content_root_default), "%s", up);
         content_root = content_root_default;
     }
 
@@ -495,22 +523,20 @@ ssc_main_body(int argc, char** argv)
          * Both levels of index, because a tree keeps them in different places:
          * its revision's folder, `pack/<rev>/` (RSCache_TreePackDir; there is
          * no pack/ root), names the archives of each cache index and holds our
-         * name tables, and `configs/` names the records inside them. `--src`
-         * points at `server/scripts`, so the tree root is two levels up.
+         * name tables, and `configs/<rev>/` (RSCache_TreeConfigsDir) names the
+         * records inside them.
          */
-        char root[1024];
-
-        snprintf(root, sizeof(root), "%s/../..", src);
-        if( !RSCache_TreePackDir(root, pack_default, sizeof(pack_default)) )
+        if( !RSCache_TreePackDir(content_root, pack_default, sizeof(pack_default)) ||
+            !RSCache_TreeConfigsDir(content_root, configs_default, sizeof(configs_default)) )
         {
             fprintf(stderr,
-                    "sscompile: %s/meta.ini names no [cache] rev_name, so the tree's pack folder "
-                    "(pack/<rev_name>/) is not known: pass --pack\n",
-                    root);
+                    "sscompile: %s/meta.ini names no [cache] rev_name, so the tree's pack and "
+                    "records folders (pack/<rev_name>/, configs/<rev_name>/) are not known: "
+                    "pass --pack\n",
+                    content_root);
             return 2;
         }
         packs[pack_count++] = pack_default;
-        snprintf(configs_default, sizeof(configs_default), "%s/../../configs", src);
         packs[pack_count++] = configs_default;
     }
 

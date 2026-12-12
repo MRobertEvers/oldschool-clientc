@@ -5,7 +5,7 @@ gen_charter_tables — author the charter ship port and fare dbrows.
     tools/gen_charter_tables.py            # dry run, prints a diff summary
     tools/gen_charter_tables.py --write
 
-Writes, into OSRS-Content/osrs-content/server/scripts/transport_charter/configs/:
+Writes, into OSRS-Content/osrs-content/server/scripts/osrs243/transport_charter/configs/:
 
     charter_port.dbrow    16 rows — one per reachable port
     charter_fare.dbrow    240 rows — one per ordered (from, to) pair
@@ -24,7 +24,7 @@ as a plugin-side data bug, so the tsv is used only to cross-check the arrival
 tiles and the quest gates (--check-tsv), never the money.
 
 **Arrival tiles** are `chartering_destination_port_coord` (column 3) of the
-cache's own dbtable 206, read back out of configs/all.dbrow. The raw ints carry
+cache's own dbtable 206, read back out of configs/osrs243/all.dbrow. The raw ints carry
 a 1 in bits 28+ on every row that has a coord at all, while `inzone` on the same
 row decodes cleanly at plane 0 — a `level + 1` bias so that 0 can mean null
 (Crandor's row is exactly 0). PLANE_BIAS below subtracts it, and the tool
@@ -55,9 +55,9 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_DBROW = os.path.join(CONTENT, "configs", "all.dbrow")
+ALL_DBROW = os.path.join(CONTENT, "configs", "osrs243", "all.dbrow")
 OUT_DIR = os.path.join(
-    CONTENT, "server", "scripts", "transport_charter", "configs")
+    CONTENT, "server", "scripts", "osrs243", "transport_charter", "configs")
 TSV = os.path.join(
     REPO, "tools", "data", "shortest_path", "transports", "charter_ships.tsv")
 
@@ -65,7 +65,7 @@ WIKI_URL = "https://oldschool.runescape.wiki/w/Charter_ship"
 FARES_URL = "https://oldschool.runescape.wiki/w/Template:Charter_ship_fares"
 
 # The cache dbrow suffix -> the symbol this tool emits, in destination-id order.
-# Suffix is what follows `chartering_destination_` in configs/all.dbrow.
+# Suffix is what follows `chartering_destination_` in configs/osrs243/all.dbrow.
 PORTS = [
     ("brimhaven",      "brimhaven",  "Brimhaven"),
     ("catherby",       "catherby",   "Catherby"),

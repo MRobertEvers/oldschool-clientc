@@ -114,7 +114,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as scratch:
         root = os.path.join(scratch, "server", "scripts")
-        os.makedirs(os.path.join(root, "quests", "quest_fixture"))
+        os.makedirs(os.path.join(root, "osrs243", "quests", "quest_fixture"))
         rel = os.path.join("quests", "quest_fixture", "fixture.rs2")
         with open(os.path.join(root, rel), "w", encoding="utf-8") as handle:
             handle.write(FIXTURE)

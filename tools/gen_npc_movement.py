@@ -93,7 +93,7 @@ r1 or r2 states it.
 
 ## The ledger and the config
 
-`npc_movement/<shard>/<gameval>.move` is the decision; `server/scripts/npc/
+`npc_movement/<shard>/<gameval>.move` is the decision; `server/scripts/osrs243/npc/
 configs/npc_movement.generated.npc` is compiled from it. A ledger exists for
 every npc *any* source describes, including the ones the sources call mobile,
 because "four servers agree this one wanders" is a finding worth keeping — and
@@ -165,7 +165,7 @@ WANDER_PROBE = 5
 MOVEMENT_KEYS = ("wanderrange", "moverestrict", "nomove", "defaultmode",
                  "maxrange", "patrol1")
 
-CONFIG_OUT = os.path.join("server", "scripts", "npc", "configs",
+CONFIG_OUT = os.path.join("server", "scripts", "osrs243", "npc", "configs",
                           "npc_movement.generated.npc")
 LEDGER_DIR = "npc_movement"
 
@@ -197,7 +197,7 @@ def parse_config(path, markers=True):
 
 
 def load_compack(path):
-    """`configs/all.npc.compack` — `id=name`, the id authority."""
+    """`configs/osrs243/all.npc.compack` — `id=name`, the id authority."""
     out = {}
     with open(path, encoding="latin-1") as f:
         for line in f:
@@ -214,7 +214,7 @@ def load_compack(path):
 
 def load_world_spawns(content_dir):
     """This tree's own roster: [(gameval, x, z, level)] over every map square."""
-    root = os.path.join(content_dir, "server", "scripts", "areas", "world",
+    root = os.path.join(content_dir, "server", "scripts", "osrs243", "areas", "world",
                         "configs")
     spawns = []
     for filename in sorted(os.listdir(root)):
@@ -615,7 +615,7 @@ def name_npcs(content_dir, names):
     There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
-    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    npc's comes from `configs/osrs243/all.npc.compack`; one of ours must be listed in a
     `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
@@ -647,8 +647,8 @@ def main():
     args = ap.parse_args()
 
     content = args.content
-    npcs = parse_config(os.path.join(content, "configs", "all.npc"))
-    ids = load_compack(os.path.join(content, "configs", "all.npc.compack"))
+    npcs = parse_config(os.path.join(content, "configs", "osrs243", "all.npc"))
+    ids = load_compack(os.path.join(content, "configs", "osrs243", "all.npc.compack"))
     spawns = load_world_spawns(content)
 
     tile_index = collections.defaultdict(set)

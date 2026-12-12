@@ -31,7 +31,7 @@ Output, under `--out-dir`:
                             switches precede mixed and already-visible ones.
 
 Content cannot declare a varbit (see [[content-cannot-declare-varbits]]) so
-every switch name here already resolves in `configs/all.varp`/`all.varbit` --
+every switch name here already resolves in `configs/osrs243/all.varp`/`all.varbit` --
 this is purely an attribution pass, not a naming/allocation one.
 """
 
@@ -45,7 +45,7 @@ import config_text
 
 
 def load_blocks(path):
-    """`configs/all.npc` -- `[name]` blocks of `key=value`.
+    """`configs/osrs243/all.npc` -- `[name]` blocks of `key=value`.
 
     First value wins for a repeated key, matching `multinpc1`, `multinpc2`,
     ... each being its own key (see tools/gen_spawns.py, same grammar).
@@ -202,8 +202,8 @@ def main():
     parser.add_argument("--out-dir", required=True)
     args = parser.parse_args()
 
-    npc_path = os.path.join(args.content, "configs", "all.npc")
-    spawn_dir = os.path.join(args.content, "server", "scripts", "areas", "world", "configs")
+    npc_path = os.path.join(args.content, "configs", "osrs243", "all.npc")
+    spawn_dir = os.path.join(args.content, "server", "scripts", "osrs243", "areas", "world", "configs")
     scripts_root = os.path.join(args.content, "server", "scripts")
 
     blocks = load_blocks(npc_path)

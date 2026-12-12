@@ -20,7 +20,7 @@ import config_text
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GWD = ROOT / "OSRS-Content/osrs-content/server/scripts/areas/area_godwars"
+GWD = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_godwars"
 NEX = (GWD / "scripts/godwars_nex.rs2").read_text()
 NEX_DROPS = (GWD / "scripts/godwars_nex_drops.rs2").read_text()
 PRISON = (GWD / "scripts/godwars_prison.rs2").read_text()
@@ -28,7 +28,7 @@ PRISON_DROPS = (GWD / "scripts/godwars_prison_drops.rs2").read_text()
 AMBIENT_DROPS = (GWD / "scripts/godwars_ambient_drops.rs2").read_text()
 DROPS = (GWD / "scripts/godwars_drops.rs2").read_text()
 WIKI_IMP = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/drop_tables/scripts/wiki_imp.rs2"
+    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/drop_tables/scripts/wiki_imp.rs2"
 ).read_text()
 FROZEN = (GWD / "scripts/godwars_frozen_door.rs2").read_text()
 ENTRANCE = (GWD / "scripts/godwars_entrance.rs2").read_text()
@@ -43,36 +43,36 @@ NPC = config_text.read_text(GWD / "configs/godwars.npc")
 LOC = config_text.read_text(GWD / "configs/godwars.loc")
 CONSTANT = (GWD / "configs/godwars.constant").read_text()
 COMBAT_PARAM = config_text.read_text(
-    ROOT / "OSRS-Content/osrs-content/server/scripts/skill_combat/configs/combat.param"
+    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/combat.param"
 )
 RANGED_COMBAT = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/skill_combat/scripts/npc_combat_ranged.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/npc_combat_ranged.rs2"
 ).read_text()
 ANCIENT_GODSWORD = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/skill_combat/scripts/player/specs/pvm_ancient_godsword.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_ancient_godsword.rs2"
 ).read_text()
 SARADOMIN_GODSWORD = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/skill_combat/scripts/player/specs/pvm_sgs.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_sgs.rs2"
 ).read_text()
 ZAMORAK_GODSWORD = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/skill_combat/scripts/player/specs/pvm_zgs.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_zgs.rs2"
 ).read_text()
 PLAYER_LOGIN = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/player/login.rs2"
+    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/login.rs2"
 ).read_text()
 PLAYER_LOGOUT = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/player/logout.rs2"
+    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/logout.rs2"
 ).read_text()
 PLAYER_DEATH = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/player/death.rs2"
+    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/death.rs2"
 ).read_text()
 SLAYER_LEVEL_GATE = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/skill_slayer/scripts/slayer_level_gate.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_slayer/scripts/slayer_level_gate.rs2"
 ).read_text()
 CONTENT_ENGINE = (ROOT / "src/torirsserver/torirs_server_content.c").read_text()
 SCRIPT_HOST = (ROOT / "src/torirsserver/torirs_server_scripts.c").read_text()
@@ -87,8 +87,8 @@ def _load_var_names() -> dict[str, str]:
     sys.path.insert(0, str(ROOT / "tools"))
     import name_ids  # noqa: E402
     spelled = []
-    for path in (tree / "configs/all.varbit.compack", tree / "configs/all.varp.compack",
-                 tree / "configs/all.varc.compack"):
+    for path in (tree / "configs/osrs243/all.varbit.compack", tree / "configs/osrs243/all.varp.compack",
+                 tree / "configs/osrs243/all.varc.compack"):
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
     # Our varps (pack/<rev>/varp.names, every lane's): tools/name_ids.py.
     spelled += list(name_ids.id_map(str(tree), "varp"))

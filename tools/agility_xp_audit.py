@@ -171,7 +171,8 @@ def main():
     parser.add_argument("--tree", default="OSRS-Content/osrs-content")
     args = parser.parse_args()
 
-    scripts = os.path.join(args.tree, "server", "scripts")
+    # The official courses: the revision folder they are filed under.
+    scripts = os.path.join(args.tree, "server", "scripts", "osrs243")
     failures = 0
 
     for rel, (page, want) in sorted(COURSES.items()):

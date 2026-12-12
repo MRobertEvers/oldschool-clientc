@@ -6,7 +6,7 @@
  * (docs/MAPED_DESIGN.html #documents, "Config record").
  *
  * One grammar covers every file this reads: the cache half
- * (`configs/all.<type>`, and the `id=name` member indexes beside them) and the
+ * (`configs/osrs243/all.<type>`, and the `id=name` member indexes beside them) and the
  * server overlays (`server/scripts/.../configs/<file>.<type>`). A file is a
  * preamble followed by blocks; a block runs from its header line to the next
  * header or the end of the file, so the blank separator and any comment that
@@ -370,10 +370,10 @@ Editor_CfgKeySplit(
  * block in a SERVER OVERLAY file -- `<overlay>` is a path under
  * server/scripts ending in `.<type>` ("npc:giantspider1@areas/lumbridge/
  * configs/lumbridge.npc", "npc:giantspider1@_explicit/configs/
- * server_fields.generated.npc") -- instead of in configs/all.<type>. The
+ * server_fields.generated.npc") -- instead of in configs/osrs243/all.<type>. The
  * document is still just that block (a 10 MB generated overlay is never
  * loaded whole), saved back over it with every other byte kept. A key with
- * no '@' means configs/all.<type>, exactly as before.
+ * no '@' means configs/osrs243/all.<type>, exactly as before.
  *
  * Editor_CfgKeyOverlay: the overlay path of a key, or NULL for an all.<type>
  * key. Editor_CfgOverlayKey: the key for (type, name, overlay or NULL/"");
@@ -396,7 +396,7 @@ Editor_CfgOverlayKey(
  * cp_merge_rank_for; the server reads only that pack -- torirs_server_content.c
  * walk_configs is the old text loader's sorted walk, kept for spawns):
  *
- *   rank 0   configs/all.<type>                    the cache half, every key
+ *   rank 0   configs/osrs243/all.<type>                    the cache half, every key
  *   rank 1   a server/scripts file whose basename holds `.generated.`
  *            (and a world's own record, configs/<world>/): generated
  *   rank 2   every other `.<type>` file under server/scripts: authored
@@ -572,7 +572,7 @@ struct Editor_CfgRecordLayer
 {
     /** The CFG document key: "npc:x" or "npc:x@<overlay>". */
     char doc_key[EDITOR_DOC_KEY_MAX];
-    /** "configs/all.npc" or the overlay path under server/scripts. */
+    /** "configs/osrs243/all.npc" or the overlay path under server/scripts. */
     char label[EDITOR_DOC_KEY_MAX];
     /** 0, 1 or 2 (above). */
     int rank;
@@ -637,14 +637,14 @@ Editor_CfgRecordInit(
 void
 Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
-/** The rank of a layer: NULL / "" (configs/all.<type>) 0, a `.generated.`
+/** The rank of a layer: NULL / "" (configs/osrs243/all.<type>) 0, a `.generated.`
  *  basename or a world's own record ("world:<world>/...") 1,
  *  else 2. */
 int
 Editor_CfgLayerRank(const char* overlay);
 
 /**
- * Add a layer: `overlay` NULL for configs/all.<type>, else the path under
+ * Add a layer: `overlay` NULL for configs/osrs243/all.<type>, else the path under
  * server/scripts; `text` its CFG document's text (the block, or empty when
  * the file has no block for the record yet). Layers are kept in merge order
  * (rank, then path), so an index can move when a layer is added; find one

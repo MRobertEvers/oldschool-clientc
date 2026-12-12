@@ -216,7 +216,7 @@ Spot check that the alternatives really reached the cache:
 3rd/rscache/tools/cachepack/cachepack unpack --cache <the torirs_extras cache> \
   --rev osrs239 --src /tmp/qbd --types seq
 # the bite: three sounds on frame 3
-awk '/^\[seq_22001\]$/{f=1;next} /^\[/{f=0} f && /^sound=/' /tmp/qbd/configs/all.seq
+awk '/^\[seq_22001\]$/{f=1;next} /^\[/{f=0} f && /^sound=/' /tmp/qbd/configs/osrs243/all.seq
 ```
 
 Still unproven by test and worth a listening pass: that the rolled alternative

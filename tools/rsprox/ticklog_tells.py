@@ -3,7 +3,7 @@
 the same tells tools/rsprox/rsprox_tells.py reads from an RSProx transcript:
 npc animations and graphics, projectiles, map graphics, sounds, music, loc
 changes and animations, spawns and removals, hits. Ids are named from
-OSRS-Content/osrs-content/configs/all.<type>.compack and pack/<rev>/4_soundeffects.pack.
+OSRS-Content/osrs-content/configs/osrs243/all.<type>.compack and pack/<rev>/4_soundeffects.pack.
 
     python3 tools/rsprox/ticklog_tells.py <ticklog.tsv> [--from T] [--to T] [--npc SUBSTR ...]
 
@@ -45,10 +45,10 @@ def main():
     ap.add_argument("--npc", nargs="*", default=[])
     a = ap.parse_args()
     cfg = os.path.join(ROOT, "configs")
-    npc = table(os.path.join(cfg, "all.npc.compack"))
-    seq = table(os.path.join(cfg, "all.seq.compack"))
-    spot = table(os.path.join(cfg, "all.spotanim.compack"))
-    loc = table(os.path.join(cfg, "all.loc.compack"))
+    npc = table(os.path.join(cfg, "osrs243", "all.npc.compack"))
+    seq = table(os.path.join(cfg, "osrs243", "all.seq.compack"))
+    spot = table(os.path.join(cfg, "osrs243", "all.spotanim.compack"))
+    loc = table(os.path.join(cfg, "osrs243", "all.loc.compack"))
     snd = table(os.path.join(name_ids.tree_pack(ROOT), "4_soundeffects.pack"))
     slots = {}
     with open(a.ticklog, "r", encoding="utf-8", errors="replace") as handle:

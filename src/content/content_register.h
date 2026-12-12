@@ -77,7 +77,7 @@ struct ContentNamespace
      * means index 0 or that "base" means the framemaps.
      *
      * A namespace that lists the *records inside* one archive is a member index and
-     * lives beside what it indexes, as `configs/all.<name>.compack`. See
+     * lives beside what it indexes, as `configs/osrs243/all.<name>.compack`. See
      * `cache_index`.
      */
     char name[48];
@@ -93,7 +93,7 @@ struct ContentNamespace
      * Stated in the register because it is the *evidence* for the `names`
      * column, and keeping the two apart is what let three namespaces claim
      * `names = cache` while having no archive to be generated from — which told
-     * cachepack it could rewrite `configs/all.param.compack`, and the save path then
+     * cachepack it could rewrite `configs/osrs243/all.param.compack`, and the save path then
      * deleted the 58-line header justifying every name in it.
      *
      * With both facts in one row the invariant is checkable without either side
@@ -106,7 +106,7 @@ struct ContentNamespace
      *
      * Two levels of pack file exist and they were previously told apart only by
      * knowing which was which. `pack/<rev>/7_models.pack` names the archives of index 7;
-     * `configs/all.npc.compack` names records *inside* archive 9 of index 2. Both are
+     * `configs/osrs243/all.npc.compack` names records *inside* archive 9 of index 2. Both are
      * `id=name` and neither said which it was.
      *
      * Stating the index does three things: it puts the number in the file name, it

@@ -14,13 +14,13 @@ audit that way while our client stood all four up beside their beds
 (2026-10-25).
 
 For every (shell, rung) pair in the transcripts this prints the shell's and
-the rung's size, turnspeed and stance set from configs/all.npc, and flags
+the rung's size, turnspeed and stance set from configs/osrs243/all.npc, and flags
 each pair where they differ: those are npcs whose look depends on the rule.
 Check each flagged one on the client (`t.npc.pose(sym)` -> `set ready N`
 must be the shell's), and photograph it.
 
     python3 tools/rsprox/multinpc_stance_audit.py <transcript>... [--match '<regex>']
-        [--npc-config OSRS-Content/osrs-content/configs/all.npc]
+        [--npc-config OSRS-Content/osrs-content/configs/osrs243/all.npc]
 """
 import argparse
 import os
@@ -56,7 +56,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("transcripts", nargs="+")
     ap.add_argument("--match", default=None, help="regex on the shell or rung name")
-    ap.add_argument("--npc-config", default=os.path.join(root, "OSRS-Content/osrs-content/configs/all.npc"))
+    ap.add_argument("--npc-config", default=os.path.join(root, "OSRS-Content/osrs-content/configs/osrs243/all.npc"))
     args = ap.parse_args()
 
     pairs = Counter()

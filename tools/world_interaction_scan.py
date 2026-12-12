@@ -75,9 +75,9 @@ def parse_config(path, opkeys):
 
 def load_cache():
     return {
-        "loc": parse_config(os.path.join(CFG, "all.loc"), ["op"]),
-        "npc": parse_config(os.path.join(CFG, "all.npc"), ["op"]),
-        "obj": parse_config(os.path.join(CFG, "all.obj"), ["op", "iop", "ifop"]),
+        "loc": parse_config(os.path.join(CFG, "osrs243", "all.loc"), ["op"]),
+        "npc": parse_config(os.path.join(CFG, "osrs243", "all.npc"), ["op"]),
+        "obj": parse_config(os.path.join(CFG, "osrs243", "all.obj"), ["op", "iop", "ifop"]),
     }
 
 

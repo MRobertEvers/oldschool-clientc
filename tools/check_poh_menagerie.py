@@ -10,9 +10,9 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-SCRIPT = CONTENT / "server/scripts/skill_construction/scripts/poh_menagerie.rs2"
-VARBIT = CONTENT / "configs/all.varbit"
-COMPACK = CONTENT / "configs/all.varbit.compack"
+SCRIPT = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_menagerie.rs2"
+VARBIT = CONTENT / "configs/osrs243/all.varbit"
+COMPACK = CONTENT / "configs/osrs243/all.varbit.compack"
 
 
 def block(text: str, start: str, end: str) -> str:

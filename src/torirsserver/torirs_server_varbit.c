@@ -177,7 +177,7 @@ ToriRSServer_VarbitSlot(int varbit)
  * Nothing needed it until the port did. `docs/LOSTCITY_PORT_TRIAGE.md` §7.5:
  * a 2004 varp is very often a rev-230 varbit range, so a whole-varp write is a
  * write to somebody else's state, and it compiles, runs, transmits and corrupts.
- * sscompile refuses that write at compile time off `configs/all.varbit`; this is
+ * sscompile refuses that write at compile time off `configs/osrs243/all.varbit`; this is
  * the same fact at runtime, off the cache, for the writers a compiler cannot see.
  */
 static uint16_t* g_carrier_bits;
@@ -328,7 +328,7 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
          *
          * `tools/ss_allocate.py` hands out server varp ids from one past the
          * largest the *content tree* knows about, which it reads from
-         * `configs/all.varp` — an export, and only as current as whenever it
+         * `configs/osrs243/all.varp` — an export, and only as current as whenever it
          * was taken. TORIRSSERVER_VARP_CACHE_MAX is the engine's copy of the same
          * number. If the cache actually running carries varbits above that
          * line, then every one of them shares a slot with a server varp, and
@@ -347,7 +347,7 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
             fprintf(stderr,
                     "torirsserver: this cache carries varbits up to varp %d, past the %d the "
                     "engine assumes — server varps %d..%d collide with cache varbits; "
-                    "re-export configs/all.varp, re-run tools/ss_allocate.py and raise "
+                    "re-export configs/osrs243/all.varp, re-run tools/ss_allocate.py and raise "
                     "TORIRSSERVER_VARP_CACHE_MAX\n",
                     max_base, TORIRSSERVER_VARP_CACHE_MAX - 1, TORIRSSERVER_VARP_CACHE_MAX, max_base);
     }

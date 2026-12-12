@@ -145,7 +145,7 @@ def main() -> None:
         "Royal hide-to-leather conversion",
     )
     require(
-        read("server/scripts/areas/alkharid/configs/tanner.constant"),
+        read("server/scripts/osrs243/areas/alkharid/configs/tanner.constant"),
         "^tanner_dragonhide_cost = 20",
         "period 20-coin tanning cost",
     )
@@ -156,7 +156,7 @@ def main() -> None:
     )
     require(sbott, "@tan_leather_choices;", "Sbott shares Royal tanning menu")
     require(
-        read("server/scripts/areas/alkharid/configs/tanner.constant"),
+        read("server/scripts/osrs243/areas/alkharid/configs/tanner.constant"),
         "^werewolftanner_dragonhide_cost = 45",
         "Sbott 45-coin tanning cost",
     )

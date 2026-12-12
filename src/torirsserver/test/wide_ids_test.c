@@ -234,10 +234,13 @@ test_save_by_name(
     printf("a server-only varp saved by name and read back\n");
 
     snprintf(tree, sizeof(tree), "%s/tree", scratch);
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/configs %s/pack", tree, tree,
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/configs/osrs243 %s/pack", tree, tree,
              tree);
     CHECK(system(command) == 0, "scratch content tree made");
-    snprintf(path, sizeof(path), "%s/configs/all.varp.compack", tree);
+    /* Its records are configs/<rev>/, the revision meta.ini names. */
+    snprintf(path, sizeof(path), "%s/meta.ini", tree);
+    CHECK(write_text(path, "[cache]\nrev_name = osrs243\n"), "its meta.ini written");
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp.compack", tree);
     snprintf(line, sizeof(line), "%d=low_test_varp\n%d=wide_test_varp\n", LOW_VARP, WIDE_VARP);
     CHECK(write_text(path, line), "its varp compack written");
     CHECK(ToriRSServer_ContentLoadSymbols(tree) >= 2, "the tree's symbols load");

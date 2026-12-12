@@ -14,7 +14,7 @@ varbit schema (see the header of `quest_onesmallfavour/configs/onesmallfavour.co
 | [Transcript:One Small Favour](https://oldschool.runescape.wiki/w/Transcript:One_Small_Favour?oldid=15270998) | 15270998, 2026-07-21 | Dialogue and box text for Brian, Aggie, Horvik, Tassie, Gnormadium, the landing lights, the weather vane; varp 416 changes |
 | Quest Helper `onesmallfavour/OneSmallFavour.java` | quest-helper `5ea99d5e` (2026-07-25) | `steps.put` ladder, item requirements, lamp WorldPoints |
 
-Cache: `configs/all.dbrow [quest_onesmallfavour]` (endstate 285, 2 QP).
+Cache: `configs/osrs243/all.dbrow [quest_onesmallfavour]` (endstate 285, 2 QP).
 Progress is `%onesmallfavour` (varp 416). The lamp and vane sub-fields are
 varbits on `onesmallfavourmulti`.
 

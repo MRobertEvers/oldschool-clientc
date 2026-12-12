@@ -59,7 +59,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "areas", "world_rsprox", "configs", "rsprox_world.spawn")
+OUT = os.path.join(SCRIPTS, "osrs243", "areas", "world_rsprox", "configs", "rsprox_world.spawn")
 
 NPC = re.compile(r"^\s+\[(add|walk|run|idle|crawl|teleport|telejump|del)\] npc=\(index=(\d+), id=([a-z0-9_]+) \((\d+)\)"
                  r"(?:, multinpc=[^)]*\))?, coord=\((\d+), (\d+), (\d+)\)\)(?:, newcoord=\((\d+), (\d+), (\d+)\))?")
@@ -185,7 +185,7 @@ def scripted_names():
 
 
 def cmd_build(args):
-    npcs = read_records(os.path.join(CONTENT, "configs", "all.npc"))
+    npcs = read_records(os.path.join(CONTENT, "configs", "osrs243", "all.npc"))
     maps = set(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(name_ids.tree_asset_dir(CONTENT, "maps"), "m*_*.jl2")))
     ours = our_spawns()
     grid = collections.defaultdict(list)

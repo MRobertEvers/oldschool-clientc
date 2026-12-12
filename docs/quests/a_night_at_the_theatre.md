@@ -62,23 +62,23 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_nightatthetheatre/configs/nightatthetheatre.constant` | Names 21 primary states, coordinates, and lamp count | Values align broadly with native state checkpoints; several states have no normal writer |
-| `server/scripts/quests/quest_nightatthetheatre/configs/nightatthetheatre.varp` | Redeclares native `tobquest_main` | Native carrier is appropriate, but ownership of its many side bits is undocumented |
-| `server/scripts/quests/quest_nightatthetheatre/scripts/nightatthetheatre.rs2` | Journal, quest interactions, completion, and debug walk | 322 lines, eight explicit soft-skips, no start choices, no complete normal route |
+| `server/scripts/osrs243/quests/quest_nightatthetheatre/configs/nightatthetheatre.constant` | Names 21 primary states, coordinates, and lamp count | Values align broadly with native state checkpoints; several states have no normal writer |
+| `server/scripts/osrs243/quests/quest_nightatthetheatre/configs/nightatthetheatre.varp` | Redeclares native `tobquest_main` | Native carrier is appropriate, but ownership of its many side bits is undocumented |
+| `server/scripts/osrs243/quests/quest_nightatthetheatre/scripts/nightatthetheatre.rs2` | Journal, quest interactions, completion, and debug walk | 322 lines, eight explicit soft-skips, no start choices, no complete normal route |
 
 ### Mandatory shared and cross-directory files
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/minigames/minigame_tob/scripts/tob.rs2` | Mandatory raid path | Explicit solo Maiden-only stub; no party, notice board, later rooms, loot lifecycle, or quest-finish transition |
-| `server/scripts/minigames/minigame_tob/configs/tob.constant` | Stub lobby/spawn/outside coordinates | Uses one static room instead of an owned party instance |
-| `server/scripts/minigames/minigame_tob/configs/tob.varp` | Authored temporary `tob_active` and `tob_maiden_started` flags | Ignores the cache-native party/progress fields and cannot represent a six-room raid |
-| `server/scripts/quests/quest_druidspirit/scripts/filliman.rs2` | Owns Filliman's real Talk-to trigger | Delegates to a one-line AKD-style soft-skip and does not enforce ghostspeak/Morytania legs for this branch |
-| `server/scripts/quests/quest_druidspirit/scripts/quest_druidspirit.rs2` | Owns the Nature Grotto entrance | Teleports directly to the Hespori area and writes state 42; needs a real island/stepping-stone/instance lifecycle |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native quest dbrow | Correct modern dispatch; journal content is too coarse |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | Idempotently sets `%tobquest` to 86 | Keep as an end-state adapter, not gameplay verification |
-| `server/scripts/areas/world/configs/m49_69.spawn` | Statically spawns `tob_maiden_100` in the stub room | Conflicts conceptually with `npc_add` of another Maiden at entry and lacks per-party ownership |
-| `server/scripts/ladders_stairs/configs/ladders.loc` | Supplies the quest crypt entrance config | Verify its map placement and do not alias unrelated Slepe ladders to Ranis's crypt behavior |
+| `server/scripts/osrs243/minigames/minigame_tob/scripts/tob.rs2` | Mandatory raid path | Explicit solo Maiden-only stub; no party, notice board, later rooms, loot lifecycle, or quest-finish transition |
+| `server/scripts/osrs243/minigames/minigame_tob/configs/tob.constant` | Stub lobby/spawn/outside coordinates | Uses one static room instead of an owned party instance |
+| `server/scripts/osrs243/minigames/minigame_tob/configs/tob.varp` | Authored temporary `tob_active` and `tob_maiden_started` flags | Ignores the cache-native party/progress fields and cannot represent a six-room raid |
+| `server/scripts/osrs243/quests/quest_druidspirit/scripts/filliman.rs2` | Owns Filliman's real Talk-to trigger | Delegates to a one-line AKD-style soft-skip and does not enforce ghostspeak/Morytania legs for this branch |
+| `server/scripts/osrs243/quests/quest_druidspirit/scripts/quest_druidspirit.rs2` | Owns the Nature Grotto entrance | Teleports directly to the Hespori area and writes state 42; needs a real island/stepping-stone/instance lifecycle |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native quest dbrow | Correct modern dispatch; journal content is too coarse |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Idempotently sets `%tobquest` to 86 | Keep as an end-state adapter, not gameplay verification |
+| `server/scripts/osrs243/areas/world/configs/m49_69.spawn` | Statically spawns `tob_maiden_100` in the stub room | Conflicts conceptually with `npc_add` of another Maiden at entry and lacks per-party ownership |
+| `server/scripts/osrs243/ladders_stairs/configs/ladders.loc` | Supplies the quest crypt entrance config | Verify its map placement and do not alias unrelated Slepe ladders to Ranis's crypt behavior |
 
 ### Cache-native content already available
 

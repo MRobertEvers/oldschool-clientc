@@ -386,7 +386,7 @@ ordering, including the players-after / NPCs-before asymmetry §4 calls for.
 `p_delay(` ×1,356.
 
 The purpose-built test corpus is
-`OSRS-Content/osrs-content/server/scripts/selftest_triggers.rs2` (queue-kind, strongqueue-arm,
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest_triggers.rs2` (queue-kind, strongqueue-arm,
 access-gate, clearqueue, getqueue and weak-only stanzas), driven from
 [torirs_server_world.c:30172-30360](../src/torirsserver/torirs_server_world.c#L30172-L30360).
 

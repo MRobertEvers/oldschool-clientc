@@ -59,7 +59,7 @@ local plugin = {
 }
 
 -- ------------------------------------------------------------ the cache's ids
--- (OSRS-Content configs/all.seq, rev 241)
+-- (OSRS-Content configs/osrs243/all.seq, rev 241)
 local HEAD_SPAWN, HEAD_SPAWN_GLOW = 7335, 7383
 local HEAD_DEATH = 7348
 -- turns and attacks, plain and glowing: an action, so a step

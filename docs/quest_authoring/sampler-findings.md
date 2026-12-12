@@ -379,7 +379,7 @@ doorway has no `[oploc1,piscquest_tentdoor]` script, so clicking it does nothing
 content gap. Content must script the door (gated on Devan's go-ahead), and then the test must
 click through it both ways. To find such a wall before you goto: the map square is
 `maps/m<x>>6>_<z>>6>.jl2`. Each line is `level lx lz: id shape rot`, and
-`configs/all.loc.compack` maps the id to a name. Shapes 0-3 and 9 are walls. A shape-0 loc with
+`configs/osrs243/all.loc.compack` maps the id to a name. Shapes 0-3 and 9 are walls. A shape-0 loc with
 an op (a door, a doorway, a gate) on the line between you and the step's tile is a step, so click
 it.
 
@@ -419,11 +419,11 @@ that stop short of the dash still match. Content should write `-` or rephrase th
 (c) A LINE THAT NAMES A DOOR THE MAP DOES NOT HAVE. (FIXED b53-seam3, OSRS-Content fd1bf2f29f:
 the line follows Transcript:The_Queen_of_Thieves oldid 14962997, which names no door or lock.) The Queen says "The door will need picking"
 (`queenofthieves.rs2:225`), but Councillor Hughes' house has no wall loc with an op. Its doors are
-`kr_bankdoor_l/r_inactive`, which have no ops in `configs/all.loc`. The wiki Quick guide (oldid
+`kr_bankdoor_l/r_inactive`, which have no ops in `configs/osrs243/all.loc`. The wiki Quick guide (oldid
 15013569) says "enter the house ... and climb the stairs" and names no lock. So the
 `goto-goToKingstown` hop into the house is plain travel. To check a hop like this, list every
 shape 0-3/9 loc that has an `op` between the departure and the landing (`maps/m<x>_<z>.jl2`
-joined to `configs/all.loc`). A door with no op is not a step.
+joined to `configs/osrs243/all.loc`). A door with no op is not a step.
 
 ## Sample matthew-mbp-m4-b53, round 3 (2026-10-02)
 
@@ -459,7 +459,7 @@ fae051f140, reverted by 1940a57b00). The round-4 rows are kept in
 block in any server `.npc` file. The only entry is `npc_anims.generated.npc`, which holds
 animations. They spawn at `init_defaults`' 10 hitpoints and attack/strength/defence 1
 (`torirs_server_content.c:4615`). The cache gives the Queen level 170 and 200 hitpoints
-(`configs/all.npc` `stat4=200`), and the sea trolls 100. The run cast ONE Fire Blast at the Queen.
+(`configs/osrs243/all.npc` `stat4=200`), and the sea trolls 100. The run cast ONE Fire Blast at the Queen.
 The runes went 200/80/60 to 196/75/59, magic xp rose by 54, and she died inside the cast's
 10-tick settle (shot 215, ledger `the npc left the pool inside the settle`). The first ambush troll
 read `21/30` after a 3 hitsplat. This is the same finding that sent Contact! back (round 3 (a) above;
@@ -654,7 +654,7 @@ name. Check every other branch's hop tile and entrance click against the map wit
 (f) SAMPLE TOOLS. `reports/sample_tools/reach.py` now finds `locs.pickle` itself: it uses a copy
 beside the script, else `build/orchestrator/sample_b56/locs.pickle`, and builds that file through
 `locs_near.py` when it is missing. `locs_near.py` prints `''` for a multiloc's base record, for
-example `lost_tribe_cellar_wall`. Read its `multiloc<N>` records in `configs/all.loc` for the name
+example `lost_tribe_cellar_wall`. Read its `multiloc<N>` records in `configs/osrs243/all.loc` for the name
 and op a player sees.
 
 ## Sample matthew-mbp-m4-b56, round 3 (2026-10-03)

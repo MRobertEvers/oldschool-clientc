@@ -123,9 +123,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_beneathcursedsands/configs/beneathcursedsands.constant` | Selected primary breakpoints, XP, and two coordinates | Omits 23 active checkpoints and every side/unlock constant needed for a faithful route |
-| `server/scripts/quests/quest_beneathcursedsands/configs/beneathcursedsands.varp` | Permanent `bcs_primary` overlay | Does not document the other native carriers or their owners |
-| `server/scripts/quests/quest_beneathcursedsands/scripts/beneathcursedsands.rs2` | Start, Maisa, Necropolis, tomb, Nardah, finale, completion, journal, and debug | A 445-line monolith whose header explicitly defers every defining fight, puzzle, interface, cutscene, and hard gate |
+| `server/scripts/osrs243/quests/quest_beneathcursedsands/configs/beneathcursedsands.constant` | Selected primary breakpoints, XP, and two coordinates | Omits 23 active checkpoints and every side/unlock constant needed for a faithful route |
+| `server/scripts/osrs243/quests/quest_beneathcursedsands/configs/beneathcursedsands.varp` | Permanent `bcs_primary` overlay | Does not document the other native carriers or their owners |
+| `server/scripts/osrs243/quests/quest_beneathcursedsands/scripts/beneathcursedsands.rs2` | Start, Maisa, Necropolis, tomb, Nardah, finale, completion, journal, and debug | A 445-line monolith whose header explicitly defers every defining fight, puzzle, interface, cutscene, and hard gate |
 
 The root totals 492 lines across three files. `::bcsrun` directly writes a
 sparse route, invents the cure, omits the actual unlocks, and invokes the same
@@ -135,24 +135,24 @@ unsafe completion procedure. It proves only that selected symbols link.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dynamic journal dispatcher | Correctly calls `~beneathcursedsands_journal`; the journal collapses 54 active checkpoints to five vague lines |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only `%bcs=108`; does not make excavation, reward debt, AKP, music, or other permanent state coherent |
-| `server/scripts/areas/world/configs/m51_43.spawn` | Jamila carrier | `contact_market_craft_multi` is correctly placed and transforms to Jamila through Contact! state |
-| `server/scripts/areas/world/configs/m52_43.spawn` | Campsite item props | Places only the spectacles and bottle ground items; no Maisa or quest population |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic journal dispatcher | Correctly calls `~beneathcursedsands_journal`; the journal collapses 54 active checkpoints to five vague lines |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only `%bcs=108`; does not make excavation, reward debt, AKP, music, or other permanent state coherent |
+| `server/scripts/osrs243/areas/world/configs/m51_43.spawn` | Jamila carrier | `contact_market_craft_multi` is correctly placed and transforms to Jamila through Contact! state |
+| `server/scripts/osrs243/areas/world/configs/m52_43.spawn` | Campsite item props | Places only the spectacles and bottle ground items; no Maisa or quest population |
 | All world `.spawn` files and all `npc_add` scripts | Maisa, Necropolis population, tomb actors, bosses, Osman, and Selim | No production placement exists for any BCS NPC carrier; the route hard-blocks at state 6 |
-| `server/scripts/ladders_stairs/configs/ladders.loc` | Tomb stairs categories | Declares climb categories only; no exact destinations, gates, re-entry, or instance ownership |
+| `server/scripts/osrs243/ladders_stairs/configs/ladders.loc` | Tomb stairs categories | Declares climb categories only; no exact destinations, gates, re-entry, or instance ownership |
 | Cache-baked BCS locs/maps | Furnace, pillars, tomb, levers, urns, doors, lily, chemistry table, fires, and final entrance | Rich native loc/transform topology exists, but most operations are unbound or name-bound to instant state writes |
-| `server/scripts/quests/quest_contact/scripts/contact_priest.rs2` | Sophanem High Priest during Contact! | BCS currently delegates here after its own window; preserve this subject |
-| `server/scripts/quests/quest_icthlarin/scripts/icthlarin_pyramid.rs2` | High Priest during Icthlarin's Little Helper | `@ics_hipriest_talk` is the final fallthrough; preserve it and establish one documented priority dispatcher |
-| `server/scripts/shop/nardah/scripts/nardah_general_store.rs2` | Shared Nardah General Store | BCS op1 shadows the real store during its meat window and creates free cooked meat; op3 remains the canonical shop path |
+| `server/scripts/osrs243/quests/quest_contact/scripts/contact_priest.rs2` | Sophanem High Priest during Contact! | BCS currently delegates here after its own window; preserve this subject |
+| `server/scripts/osrs243/quests/quest_icthlarin/scripts/icthlarin_pyramid.rs2` | High Priest during Icthlarin's Little Helper | `@ics_hipriest_talk` is the final fallthrough; preserve it and establish one documented priority dispatcher |
+| `server/scripts/osrs243/shop/nardah/scripts/nardah_general_store.rs2` | Shared Nardah General Store | BCS op1 shadows the real store during its meat window and creates free cooked meat; op3 remains the canonical shop path |
 | Zahur's `elid_herbalist` operations and herb/potion services | Shared Clean/Decant/Make services | BCS takes op1 and returns a generic line outside its range; preserve ordinary menu subjects and the direct op3/op4/op5 services |
 | Combat, death, poison, projectile, and owner-scoped instance services | Four combat stages and two boss arenas | No production combat starts, kill callback, hazard lifecycle, gravestone/re-entry, or simultaneous-player isolation exists |
 | Interface 750 and 751 machinery | Emblem rotation and chemistry | Cache interfaces and native varbits exist; the script never mounts or arms either interface and directly writes solved values |
 | Fairy-ring system | AKP destination/log unlock | Native `%fairyrings_log_akp` exists; no production writer or verified destination gate is present |
 | Pharaoh's-sceptre/Pyramid Plunder system | Commune and Jaltevas teleport | Object menus and native unlock bit exist, but no sceptre operation, charge, Commune, or teleport script exists |
-| `server/scripts/interface_music/` | Music lock/read policy | DB rows use `musicmulti_22` bits 22–26; no quest script writes any of the five bits |
+| `server/scripts/osrs243/interface_music/` | Music lock/read policy | DB rows use `musicmulti_22` bits 22–26; no quest script writes any of the five bits |
 | `itt_primary`, `%itt`, and `%toa_entrance_open` cache state | Into the Tombs and raid entrance | The miniquest dbrow/varbits and entrance transform exist, but no Into the Tombs implementation or real entrance travel exists |
-| `server/scripts/skill_combat/` and Keris partisan configs | Reward weapon | Stats/animations exist, but the scabarite/kalphite 33% and 1/51 triple-damage effects are absent; base partisan incorrectly has a special bar |
+| `server/scripts/osrs243/skill_combat/` and Keris partisan configs | Reward weapon | Stats/animations exist, but the scabarite/kalphite 33% and 1/51 triple-damage effects are absent; base partisan incorrectly has a special bar |
 | Desert-heat and charged-item services | Circlet reward | No Charge/Check/Uncharge handler, rune accounting, worn heat protection, charge display, or reclaim implementation exists |
 
 ### Cache-native assets already available

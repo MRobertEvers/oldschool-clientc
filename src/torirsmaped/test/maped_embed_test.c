@@ -823,7 +823,7 @@ test_servpack_diff(void)
     static const char before[] =
         "torirs-server-pack 1\n"
         "config 4b7387697f9b9abb\n"
-        "input 4561257 1792535173408192663 fd05f3bfb89d53c3 configs/all.loc\n"
+        "input 4561257 1792535173408192663 fd05f3bfb89d53c3 configs/t/all.loc\n"
         "unit loc ba6fafb47e0f0266 1 62393\n"
         "archive 6 1187 1111111111111111 1 loc\n"
         "archive 70 4 2222222222222222 1 loc\n"
@@ -838,7 +838,7 @@ test_servpack_diff(void)
     static const char after[] =
         "torirs-server-pack 1\n"
         "config 4b7387697f9b9abb\n"
-        "input 4561300 1792535173408199999 0d05f3bfb89d53c3 configs/all.loc\n"
+        "input 4561300 1792535173408199999 0d05f3bfb89d53c3 configs/t/all.loc\n"
         "unit loc 0a6fafb47e0f0266 2 62393\n"
         "archive 6 1187 1111111111111111 1 loc\n"
         "archive 70 4 2222222222222299 2 loc\n"
@@ -1190,7 +1190,7 @@ main(
         snprintf(
             path,
             sizeof(path),
-            "%s/server/scripts/areas/edited/configs/m50_50.spawn",
+            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
             scratch);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, expect) == 0, "the edited spawn file on disk is exact");
@@ -1265,6 +1265,8 @@ main(
         char const* overlay = "[a]\nx=1\n\n[b]\ny=2 // note\n\n[c]\nz=3\n";
         FILE* f;
 
+        snprintf(path, sizeof(path), "%s/server/scripts/areas", scratch);
+        mkdir_p_or_die(path);
         snprintf(path, sizeof(path), "%s/server/scripts/areas/t", scratch);
         mkdir_p_or_die(path);
         snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs", scratch);
@@ -1354,7 +1356,12 @@ main(
 
         snprintf(path, sizeof(path), "%s/configs", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/configs/all.loc", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t", scratch);
+        mkdir_p_or_die(path);
+        /* The scratch names its revision, t: its records are configs/t/. */
+        snprintf(path, sizeof(path), "%s/meta.ini", scratch);
+        write_text(path, "[cache]\nrev_name = t\n");
+        snprintf(path, sizeof(path), "%s/configs/t/all.loc", scratch);
         write_text(path, before_file);
 
         check(
@@ -1490,7 +1497,7 @@ main(
         snprintf(
             path,
             sizeof(path),
-            "%s/server/scripts/areas/edited/configs/m50_50.spawn",
+            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
             scratch);
         disk = slurp(path, &disk_size);
         check(disk != NULL, "the spawn file landed on disk");
@@ -1513,6 +1520,8 @@ main(
 
         snprintf(dir, sizeof(dir), "%s/configs", scratch);
         mkdir_p_or_die(dir);
+        snprintf(dir, sizeof(dir), "%s/configs/t", scratch);
+        mkdir_p_or_die(dir);
         /* The scratch names its revision, t: its name tables are in pack/t/. */
         snprintf(dir, sizeof(dir), "%s/pack", scratch);
         mkdir_p_or_die(dir);
@@ -1526,7 +1535,7 @@ main(
             fputs("[cache]\nrev_name = t\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/all.npc", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.npc", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the npc fixture is written");
         if( f )
@@ -1534,7 +1543,7 @@ main(
             fputs(npc_text, f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/all.npc.compack", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.npc.compack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
@@ -1703,7 +1712,7 @@ main(
         int id = -1;
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/all.underlay", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.underlay", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the underlay fixture is written");
         if( f )
@@ -1711,7 +1720,7 @@ main(
             fputs("[underlay_0]\ncolour=0x282820\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/all.underlay.compack", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.underlay.compack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
@@ -1881,12 +1890,12 @@ main(
         struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/all.varp.compack", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.varp.compack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("29=varp_cookquest\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/configs/all.varbit.compack", scratch);
+        snprintf(path, sizeof(path), "%s/configs/t/all.varbit.compack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("1200=varbit_golem_a\n", f);

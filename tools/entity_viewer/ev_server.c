@@ -2949,11 +2949,11 @@ main(int argc, char** argv)
     if( names_dir )
     {
         char path[2048];
-        snprintf(path, sizeof(path), "%s/configs/all.obj.compack", names_dir);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj.compack", names_dir);
         lc_pack_load(&g_obj_names, path, "obj", 1);
-        snprintf(path, sizeof(path), "%s/configs/all.spotanim.compack", names_dir);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.spotanim.compack", names_dir);
         lc_pack_load(&g_spotanim_names, path, "spotanim", 1);
-        snprintf(path, sizeof(path), "%s/configs/all.loc.compack", names_dir);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc.compack", names_dir);
         lc_pack_load(&g_loc_names, path, "loc", 1);
         /* Same directory: a content tree that names records also holds their
          * exported assets, so --names is what turns the override on. */

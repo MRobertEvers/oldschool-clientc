@@ -459,7 +459,7 @@ feed_tree_members(
 {
     char path[4600];
 
-    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", tree, ns);
+    snprintf(path, sizeof(path), "%s/configs/%s/all.%s.compack", tree, state->tree_rev, ns);
     if( non_config(ns) )
     {
         feed_members(state, path, NULL, 1);
@@ -574,7 +574,7 @@ renumber(struct Editor_AllocNs* state)
      * binds names (feed_tree_members). */
     if( state->has_index_text && !non_config(state->ns) )
     {
-        snprintf(index_path, sizeof(index_path), "configs/all.%s.compack", state->ns);
+        snprintf(index_path, sizeof(index_path), "configs/%s/all.%s.compack", state->tree_rev, state->ns);
         texts[count].path = index_path;
         texts[count].text = state->index_text;
         texts[count].length = state->index_length;

@@ -1,6 +1,6 @@
 # Quetzal Transport System (Varlamore bird travel) — RSProx port
 
-Content: `OSRS-Content/osrs-content/server/scripts/skill_hunter/scripts/quetzal_transport.rs2`,
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/scripts/quetzal_transport.rs2`,
 `quetzal_whistle.rs2`, `skill_hunter/configs/quetzal_transport.npc`, `quetzal_transport.spawn`.
 Twilight's Promise keeps Renu's first feed and `[opnpc1,quetzal_fortis]` / the green-blue-cyan
 leaves' Travel (`quests/quest_twilightspromise/scripts/twilightspromise_teomat.rs2`); both call

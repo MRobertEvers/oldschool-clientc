@@ -32,7 +32,7 @@ four healers. Completing it awards the fire cape and 8,032 Tokkul [W1].
 
 ## 2. NPCs
 
-Cache names are the `[gameval]` keys in `OSRS-Content/osrs-content/configs/all.npc`.
+Cache names are the `[gameval]` keys in `OSRS-Content/osrs-content/configs/osrs243/all.npc`.
 The cache's stat slots map `stat1`=attack, `stat2`=defence, `stat3`=strength,
 `stat4`=hitpoints, `stat5`=ranged, `stat6`=magic [C] — established by
 `[tzhaar_fightcave_swarm_boss]`, whose six values are the six the wiki publishes
@@ -370,12 +370,12 @@ subsystem** — `combat_achieve` matches nothing in the tree.
 | W15 | Karamja Diary | https://oldschool.runescape.wiki/w/Karamja_Diary |
 | W16 | Combat Achievements | https://oldschool.runescape.wiki/w/Combat_Achievements |
 
-Cache sources [C], under `OSRS-Content/osrs-content/`: `configs/all.npc`
+Cache sources [C], under `OSRS-Content/osrs-content/`: `configs/osrs243/all.npc`
 (the eleven `tzhaar_fightcave_swarm_*` records and `tzhaar_fightcave_master`),
-`configs/all.loc` (the two wall records), `configs/all.obj`, `configs/all.seq`
+`configs/osrs243/all.loc` (the two wall records), `configs/osrs243/all.obj`, `configs/osrs243/all.seq`
 (the `firebat_*`, `lavabeast_*`, `magmaquris_*`, `lizard_cleric_*`,
-`igniferum_*` families), `configs/all.spotanim`,
-`server/scripts/npc/configs/npc_anims.generated.npc`.
+`igniferum_*` families), `configs/osrs243/all.spotanim`,
+`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`.
 
 Sibling docs: `docs/bosses/jad.md` (TzTok-Jad, Yt-HurKot, and the engine
 attack-clock fix behind them), `docs/INFERNO_SOUNDS.md` §6 (the Fight
@@ -385,7 +385,7 @@ Caves → Inferno asset lineage), `docs/map_instances.md` (the instancing surfac
 
 ## 9. What this tree implements
 
-`server/scripts/minigames/minigame_fightcave/`:
+`server/scripts/osrs243/minigames/minigame_fightcave/`:
 
 | File | Lines | State |
 |---|---|---|

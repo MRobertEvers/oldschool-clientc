@@ -4,7 +4,7 @@ Recording (rev 242.1, the owner's, 2026-11-21): **4634** "In Aid of the Myreque"
 in one 8,409-tick session, stage 0 to 430. Transcripts: `rsprox_index.py get 4634` (default,
 `--raw`, `--bas`). Ticks below are `[tick]` of 4634.
 
-Our content (`OSRS-Content/osrs-content/server/scripts/quests/quest_inaidofthemyreque/`) was a
+Our content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_inaidofthemyreque/`) was a
 quest-helper/wiki "compatibility port": invented dialogue, op2 "Repair" overlays the cache does not
 have, the cellar and the crate collapsed to one click, invented stage values, the completion icon
 the Gadderhammer. None of the recording's pages matched it. It is rebuilt here from the recording;

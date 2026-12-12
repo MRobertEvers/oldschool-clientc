@@ -26,8 +26,8 @@ Spot-check any single record without the tool:
 
 ```
 awk -v s='[toa_baba]' '$0==s{f=1;next} /^\[/{f=0} f' \
-    OSRS-Content/osrs-content/configs/all.npc
-grep -n '=toa_baba$' OSRS-Content/osrs-content/configs/all.npc.compack
+    OSRS-Content/osrs-content/configs/osrs243/all.npc
+grep -n '=toa_baba$' OSRS-Content/osrs-content/configs/osrs243/all.npc.compack
 ```
 
 ## 1. Map squares — twelve, all present

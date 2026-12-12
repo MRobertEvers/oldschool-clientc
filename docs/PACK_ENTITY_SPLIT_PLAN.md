@@ -95,7 +95,7 @@ only**, where a repeat really is ambiguous. Any change here must keep that.
 **Kept.** Nothing in three steps declared an arity, and the rank-1 duplicate
 error is untouched. It cost two types their whole participation: `dbrow` and
 `dbtable` state `data=` and `column=` in the authored layer, keys
-`configs/all.dbrow` never states, so their arity can never be *observed* and the
+`configs/osrs243/all.dbrow` never states, so their arity can never be *observed* and the
 merge refuses them before any gate runs (§8.5 item 4). That is the rule working
 as designed on a tree where the two layers do not share a key vocabulary — not a
 reason to declare arity, and §11 says what to do instead.
@@ -160,7 +160,7 @@ question. §4.1's display-name diff exists because of it. The entity split is th
 same medicine one layer down.
 
 **And it caught one of exactly that family on its first enforcing run.**
-`configs/all.hitsplat` states `[hitsplat_26]` and `[hitsplat_28]`, the export's
+`configs/osrs243/all.hitsplat` states `[hitsplat_26]` and `[hitsplat_28]`, the export's
 fallback names for cache records 26 and 28, while the compack has since given
 ids 26 and 28 to `hitsplat_block` and `hitsplat_damage` — the cache's records
 **1 and 2**. Two blocks resolve to nothing and two others pack into ids that are
@@ -412,7 +412,7 @@ all.
 
   - Neither type has a pair, because **the packer has no routing answer to
     record**: their authored layer states `data=`/`column=`, keys
-    `configs/all.dbrow` never states, so the arity rule (§1) cannot observe them
+    `configs/osrs243/all.dbrow` never states, so the arity rule (§1) cannot observe them
     and the merge refuses them as duplicates *before any gate runs*. 65 dbrows
     and 10 dbtables are routed by nothing at all today.
   - **The id-range check cannot run on `dbrow` at all.** Its `server_base` is 0
@@ -447,7 +447,7 @@ all.
   expecting a payout from.
 
   The `ids = cache|server|protocol` axis beside it does **not** survive contact
-  with what it does. Ids are chosen by the pack file — `configs/all.<type>.compack`
+  with what it does. Ids are chosen by the pack file — `configs/osrs243/all.<type>.compack`
   maps name to id and that mapping *is* the answer — and `ids` never participates
   in resolving one. Measured across all three consumers it: unions into
   `ss_allocate.py`'s allocatable set (which also has a hardcoded default tuple, so
@@ -598,7 +598,7 @@ Ten, in five pairs:
 
 Format: one bare entity name per line, sorted by name, `//` comments carried
 through a rewrite exactly as `lc_pack` carries them. **Names and not ids** —
-`configs/all.<ns>.compack` remains the one id authority both sides share, which
+`configs/osrs243/all.<ns>.compack` remains the one id authority both sides share, which
 is what "one namespace per data type" means. A new module,
 `3rd/rscache/tools/cachepack/cp_membership.{h,c}`, with its own suite at
 `3rd/rscache/test/test_membership.c` (47 checks, in `make -C 3rd/rscache test`).
@@ -610,7 +610,7 @@ id per line, which is exactly the thing this format is trying not to have.
 ### 8.2 A subset, not a roster — and why
 
 `<ns>.client` lists only records the *tree adds*. Complete client rosters would
-be **143,435 lines restating `configs/all.<type>.compack` verbatim**
+be **143,435 lines restating `configs/osrs243/all.<type>.compack` verbatim**
 (`all.loc.compack` alone is 62,194), and two files that must agree by hand is the
 failure `src/content/content_register.h` catalogues three times. A record the
 machine export states is a cache record by construction.
@@ -721,7 +721,7 @@ Five things the seed makes visible that were not on disk before:
    `param=levelrequire,…`, not as a bare `levelrequire=` key.
 4. **`dbrow` and `dbtable` get no pair, because the packer has no routing answer
    to record.** Their authored layer states `data=` and `column=`, keys
-   `configs/all.dbrow` never states, so the merge cannot observe their arity and
+   `configs/osrs243/all.dbrow` never states, so the merge cannot observe their arity and
    refuses them as duplicates *before any gate runs* (`docs/DBTABLES.md`). 65
    dbrows and 10 dbtables are therefore routed by nothing at all today, which is
    precisely the population §5 expects the split to earn most on. They join when
@@ -826,7 +826,7 @@ Per namespace with a pair, and per record:
 | a name in `<ns>.client` the live client gate refuses | **error** | 0 |
 | a duplicate or unreadable line in a membership file | **error** | 0 |
 | a name in `<ns>.server` with no authored block whose **band gate** accepts it | counted | 2,158 |
-| a name in `<ns>.client` that `configs/all.<ns>` already states | counted | 0 |
+| a name in `<ns>.client` that `configs/osrs243/all.<ns>` already states | counted | 0 |
 | an authored overlay named by neither file | counted | 903 |
 
 **Every error case is zero on this tree, and that is what makes them usable as
@@ -843,7 +843,7 @@ not fail the build.
 
 1. **The 2,158 are confirmed, and attributed to exactly one field.** `npc.server`
    lists 2,199 names; 41 have an authored block and **2,158 have none at all** —
-   their server half exists because `configs/all.npc` (the machine export *from
+   their server half exists because `configs/osrs243/all.npc` (the machine export *from
    the cache*) states `param=attackrate` and `fields/npc.ini` declares
    `attackrate` a band field. The check prints the responsible field per
    namespace, and it is `attackrate=2158` and nothing else. Predicted at ~2,158
@@ -852,7 +852,7 @@ not fail the build.
 2. **`pack/npc.server` named `default`, which is not an entity.** The id check
    reported it on its first run: `[default]` in `general/configs/npc_default.npc`
    states what an npc is before any block describes it, has no id in
-   `configs/all.npc.compack` and never will, and `pack_server_type` skips it two
+   `configs/osrs243/all.npc.compack` and never will, and `pack_server_type` skips it two
    lines before its own id lookup. §8.1's table recorded it as "plus `[default]`",
    which was an unexamined artifact of the band gate rather than a decision.
    **Fixed**, and stated as a fix: the line is gone from `pack/npc.server` (with a
@@ -1018,11 +1018,11 @@ and §9's "still open" both record them as outside it. They are not:
 
 ```
 cachepack: hitsplat [hitsplat_26] is named by neither pack/hitsplat.client nor
-  pack/hitsplat.server and configs/all.hitsplat.compack gives it no id —
+  pack/hitsplat.server and configs/osrs243/all.hitsplat.compack gives it no id —
   nothing can claim it
 ```
 
-`configs/all.hitsplat` carries `[hitsplat_26]` and `[hitsplat_28]`, the export's
+`configs/osrs243/all.hitsplat` carries `[hitsplat_26]` and `[hitsplat_28]`, the export's
 fallback names for cache records 26 and 28. The compack has since given 26 and 28
 to `hitsplat_block` and `hitsplat_damage` — which are the cache's records **1 and
 2** — so two blocks now resolve to nothing and two others pack into ids that are
@@ -1043,7 +1043,7 @@ present in the base cache and no rank-1-only record be:
 |---|---|---:|
 | rank-0 records on an id the base cache does not hold | 0 | **0** |
 | rank-1-only records the base cache *does* hold | 0 | **0** |
-| rank-0 records with no id in `configs/all.<ns>.compack` | — | **2** (both hitsplat) |
+| rank-0 records with no id in `configs/osrs243/all.<ns>.compack` | — | **2** (both hitsplat) |
 
 The third row is a case §8.2's sentence does not anticipate, and the packer
 distinguishes it in both the message and the count: a name with no id cannot be a

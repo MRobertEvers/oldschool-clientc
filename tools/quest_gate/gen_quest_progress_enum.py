@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate server/scripts/quests/configs/quest_progress.enum.
+"""Generate server/scripts/osrs243/quests/configs/quest_progress.enum.
 
 Which var holds each quest's stage is the client's own table: clientscript
 `quest_progress_get` (4024) is a switch on the quest's dbrow that returns one
@@ -31,9 +31,9 @@ from var_ids import var_ids  # noqa: E402
 # A var's name carries no id; its table has it (tools/var_ids.py).
 VAR_IDS = var_ids(CONTENT)
 CS2 = os.path.join(CONTENT, "scripts", "quest_progress_get.cs2")
-DBROWS = os.path.join(CONTENT, "configs", "all.dbrow.compack")
-OUT = os.path.join(CONTENT, "server", "scripts", "quests", "configs", "quest_progress.enum")
-OUT_PROC = os.path.join(CONTENT, "server", "scripts", "quests", "scripts", "quest_progress.rs2")
+DBROWS = os.path.join(CONTENT, "configs", "osrs243", "all.dbrow.compack")
+OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "configs", "quest_progress.enum")
+OUT_PROC = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "scripts", "quest_progress.rs2")
 
 
 def main():

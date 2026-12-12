@@ -5,7 +5,7 @@
 # such variable (it would expand empty), recipes use them freely.
 
 # The `.spawn` codec: edit operations, and the byte-exact round trip over every
-# generated spawn file (server/scripts/areas/world/configs, ~970 files) plus
+# generated spawn file (server/scripts/osrs243/areas/world/configs, ~970 files) plus
 # every hand-authored one elsewhere under server/scripts. Read-only over the
 # content tree.
 .PHONY: test-spawn-codec
@@ -14,7 +14,7 @@ test-spawn-codec:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_spawn_test $(TORIMEM_SRCS) \
 		editor/editor_spawn.c editor/test/editor_spawn_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_spawn_test \
-		$(EDITOR_CONTENT_DIR)/server/scripts/areas/world/configs \
+		$(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs \
 		$(EDITOR_CONTENT_DIR)/server/scripts
 
 # The server loader's suppression row (`-name x z level`), through

@@ -40,7 +40,7 @@ to each hull's `crew_capacity` and each recruit's unlock state.
 
 Subtype numbers below are the cache's `sailing_boat_facility:facility_subtype`.
 Gameplay sources live under
-[`server/scripts/sailing/scripts`](../../OSRS-Content/osrs-content/server/scripts/sailing/scripts).
+[`server/scripts/osrs243/sailing/scripts`](../../OSRS-Content/osrs-content/server/scripts/osrs243/sailing/scripts).
 
 | Subtype | Facility | Operation and state |
 |---|---|---|
@@ -224,7 +224,7 @@ session. Screenshot generation leaves visual review pending until inspected.
 
 ## Research and source records
 
-The cache's `configs/all.dbrow`, `all.loc`, `all.seq`, `all.spotanim`, `all.varbit`
+The cache's `configs/osrs243/all.dbrow`, `all.loc`, `all.seq`, `all.spotanim`, `all.varbit`
 and `all.inv` supply native IDs, options, placements, proficiency, compatible
 ammunition and display states. The five-tick salvaging change and 250-XP
 extractor harvest follow the official

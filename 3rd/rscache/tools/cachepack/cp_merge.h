@@ -4,7 +4,7 @@
 /*
  * One record from two layers.
  *
- * `configs/all.npc` (rank 0) is the machine export from the cache; a file under `server/scripts` of the same extension (rank 1) is what a person
+ * `configs/osrs243/all.npc` (rank 0) is the machine export from the cache; a file under `server/scripts` of the same extension (rank 1) is what a person
  * authored on top. Today they have two readers that never meet — rank 0 is read
  * only by `cachepack pack`, rank 1 only by `torirs_server_content.c` — which is the
  * problem `docs/CONTENT_ARCHITECTURE.md` §3.5 calls the deepest in the toolchain.
@@ -163,7 +163,7 @@ int
 cp_merge_rank_for(int index, const char* path);
 
 /*
- * Ranks: 0 the cache's export (`configs/all.<type>`); 1 a world's own records
+ * Ranks: 0 the cache's export (`configs/osrs243/all.<type>`); 1 a world's own records
  * (configs/<world>/); 2 the `*.generated.*` tables; 3 what a person wrote.
  */
 

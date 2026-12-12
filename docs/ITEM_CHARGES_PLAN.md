@@ -15,7 +15,7 @@ classes — this is the part that is per-item research, not one global choice),
 
 ## 1. What counts, and how the list was built
 
-The ops are already in the cache. `OSRS-Content/osrs-content/configs/all.obj`
+The ops are already in the cache. `OSRS-Content/osrs-content/configs/osrs243/all.obj`
 is exporter-owned (see `docs/PORTING_GUIDE.md` §3 and the
 `exporter-owns-generated-configs` rule) and already carries `ifop3=Check`,
 `ifop4=Uncharge`, `Charge`, `Break`, `Revert`, `Dissolve`, `Dismantle`,
@@ -170,7 +170,7 @@ generic dispatcher this needs so 182 families do not each hand-write 14 slots.
 
 ### 4a. `tools/charged_items_scan.py`
 
-Reads `configs/all.obj`, groups objs into name-families, classifies each by its
+Reads `configs/osrs243/all.obj`, groups objs into name-families, classifies each by its
 op set, and emits:
 
 - `docs/ITEM_CHARGES.md` — the human table, grouped by storage class
@@ -208,7 +208,7 @@ regex over the page corrupts on the first nested `{{plink|...}}`) to read
 
 ## 5. The shared content library
 
-`OSRS-Content/osrs-content/server/scripts/general/scripts/charges/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/general/scripts/charges/`
 
 One API over all four storage classes, so binding code never branches:
 

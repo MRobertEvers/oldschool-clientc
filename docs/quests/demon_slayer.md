@@ -560,19 +560,19 @@ playthrough evidence. Boss cheat name: `[debugproc,demon_skipboss]` /
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=demonbmp_*`). 11 BMPs under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_demon/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/01_talk_aris.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/03_prysin_keys.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/04_rovin_key.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/05_drain_pour.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/06_sewer_key.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/07_traiborn.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/08_silverlight.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/09_boss_delrith_precheat.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/10_boss_delrith_skip.png`
-- `osrs-content/server/scripts/selftest/quests/quest_demon/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/01_talk_aris.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/03_prysin_keys.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/04_rovin_key.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/05_drain_pour.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/06_sewer_key.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/07_traiborn.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/08_silverlight.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/09_boss_delrith_precheat.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/10_boss_delrith_skip.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/11_reward_scroll.png`
 
 Gate D: **verified-modern** (boss deferred; cheat `demon_skipboss`).

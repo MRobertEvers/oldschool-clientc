@@ -24,7 +24,7 @@ is stated rather than papered over.
 
 > Why are there two `varp` packs?
 
-Because `configs/all.varp.compack` is a **function of the cache** and cannot express what
+Because `configs/osrs243/all.varp.compack` is a **function of the cache** and cannot express what
 `server/pack/varp_mock.pack` needs to say. Concretely, unpacking `cache.osrs239`
 into an empty tree produces:
 
@@ -38,7 +38,7 @@ into an empty tree produces:
 — those are the cache's own gameval names, not anybody's choice. The server
 needs three things that file structurally cannot hold:
 
-| need | example | why `configs/all.varp.compack` can't |
+| need | example | why `configs/osrs243/all.varp.compack` can't |
 |---|---|---|
 | a **second** name for a named id | `115=bank_withdrawnotes` beside `bankcert` | `LC_Pack` is `names[id]` — one name per id |
 | an **override** of a cache name | `843=varp_weapon_category`, when this world thought it had repurposed it — see §6.5, it had not, and the override is gone | `cachepack` regenerates the file; the override would be reverted or, worse, kept and indistinguishable from a cache name |
@@ -55,7 +55,7 @@ $ grep -v '=interface_' pack/3_interfaces.pack | head -3
 84=equipment_stats
 ```
 
-`configs/all.varp.compack` and `server/pack/varp_mock.pack` are not two namespaces. They
+`configs/osrs243/all.varp.compack` and `server/pack/varp_mock.pack` are not two namespaces. They
 are **two layers of one namespace**, and that is the abstraction the tree is
 missing.
 
@@ -150,9 +150,9 @@ been paid or is queued up for the next cache.
 
 | file | written by | policy | provenance marker |
 |---|---|---|---|
-| `configs/all.npc.compack` | `cachepack unpack` | regenerate, preserve existing names | none |
+| `configs/osrs243/all.npc.compack` | `cachepack unpack` | regenerate, preserve existing names | none |
 | `pack/component.pack` | the cache's own gameval table | **truncate and rewrite** | header comment |
-| `configs/all.param.compack` | both | cachepack regenerates; the names are hand-authored | 58 comment lines |
+| `configs/osrs243/all.param.compack` | both | cachepack regenerates; the names are hand-authored | 58 comment lines |
 | `pack/3_interfaces.pack` | `cachepack unpack` | regenerate; 34 names hand-spliced | none |
 
 `gameval_import.py` opens its outputs with `"w"` and maps eleven namespaces, nine
@@ -176,7 +176,7 @@ the cache's own gameval table --names the cache's own gameval table \
     --out OSRS-Content/osrs-content/pack
 ```
 
-**truncates `configs/all.npc.compack` from 16,292 lines to 39**, `varp.pack` from 5,705 to
+**truncates `configs/osrs243/all.npc.compack` from 16,292 lines to 39**, `varp.pack` from 5,705 to
 11, and so on. A following `cachepack unpack` refills them from the cache's own
 gamevals — which silently *reverts* every alias the import just made. Neither
 ordering is correct, and the tree survives today only because OpenRune and the
@@ -189,7 +189,7 @@ cache happen to agree on the names actually requested (both call npc 3028
 `lc_pack_save()` emits nothing but `id=name` lines. Measured, on a copy:
 
 ```
-$ cp configs/all.param.compack $PROBE/configs/all.param.compack
+$ cp configs/osrs243/all.param.compack $PROBE/configs/osrs243/all.param.compack
 before: 58 comment lines, 2692 total
 $ cachepack unpack --cache cache.osrs239 --rev osrs239 --src $PROBE --types param
 after:  0 comment lines, 2634 total
@@ -213,7 +213,7 @@ afterward.
 
 ### 3.3 The "invented" server param ids are not invented
 
-`configs/all.param.compack` states:
+`configs/osrs243/all.param.compack` states:
 
 > `2000+` invented by this server for things no cache states — `death_drop`, the
 > combat animations, `respawnrate`. **They live above every real param id so they
@@ -250,9 +250,9 @@ For npc 3028 there is:
 
 1. the bytes in `cache.osrs239` — what the client reads, and what
    `torirs_server_npcinfo.c` decodes at boot for combat params and wear positions;
-2. `configs/all.npc`'s `[goblin]` block — 8.6 MB of cachepack text that **no
+2. `configs/osrs243/all.npc`'s `[goblin]` block — 8.6 MB of cachepack text that **no
    runtime reads**; its only consumer is `cachepack pack`;
-3. `server/scripts/areas/lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
+3. `server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
    a different key set in a different grammar, read by `torirs_server_content.c`.
 
 Two independent paths wrote a derived cache — `cachepack pack` (from 2) and
@@ -302,10 +302,10 @@ names/<ns>.pack     layer 1 — human-owned. Never machine-written. Holds exactl
 and `server/pack/category.pack` become `names/stat.pack` and
 `names/category.pack` — no `pack/stat.pack` exists to layer over, which is
 correct and needs no special case. The 34 hand-spliced lines in
-`pack/3_interfaces.pack` and the 58-comment header of `configs/all.param.compack` move to
+`pack/3_interfaces.pack` and the 58-comment header of `configs/osrs243/all.param.compack` move to
 `names/interface.pack` and `names/param.pack`.
 
-The payoff is that **layer 0 becomes disposable**. Today `configs/all.npc.compack` is the
+The payoff is that **layer 0 becomes disposable**. Today `configs/osrs243/all.npc.compack` is the
 accumulated residue of every unpack ever run and nobody can tell a leftover from
 an authored name; after the split, `rm -rf pack/ && cachepack unpack` is a safe,
 idempotent operation and every surviving name in `names/` is one a human wrote.
@@ -362,7 +362,7 @@ for new server features" requirement, discharged.
 
 ### 4.3 Config layers and the field register
 
-Keep `configs/all.<type>` as layer 0 — it is machine output, one file per type
+Keep `configs/osrs243/all.<type>` as layer 0 — it is machine output, one file per type
 is diffable, and 16,292 files per type is not. Overlays stay per-file under
 `server/scripts/**/configs/`, because those are authored.
 
@@ -390,7 +390,7 @@ Three things fall out:
    validates only). `bake_npc_params()` and `bake_loc_params()` were ~100
    lines re-deriving what the register now states, and their `BakedParam`
    table became the `client =` column.
-2. `configs/all.npc` stops being write-only. It is layer 0 of the record the
+2. `configs/osrs243/all.npc` stops being write-only. It is layer 0 of the record the
    server actually uses, so the "three copies of npc 3028" collapse to one
    source with two views.
 3. Adding a server feature is a register row. Adding a field a newer cache
@@ -513,7 +513,7 @@ two repos, and a small ini parser is already vendored at `3rd/ini`.
 
 - **Assets are not transcoded.** Models stay `.model`, not `.ob2`; the
   `EXCEPTIONS.md` A5 argument is unaffected by any of this.
-- **`configs/all.<type>` stays one file per type.** Per-record files are right
+- **`configs/osrs243/all.<type>` stays one file per type.** Per-record files are right
   for authored content and wrong for 16,292 machine-written blocks.
 - **`server/scripts/` keeps LostCity's grammar exactly.** The value of matching
   the reference is that a config pastes in either direction; a field register
@@ -598,7 +598,7 @@ the cache's own gameval table now:
   Verified idempotent: two runs produce a byte-identical file.
 
 The documented command in `docs/torirs_server_content.md` §5 pointed at `pack/` and
-opened every output `"w"`, so running it truncated `configs/all.npc.compack` from 16,292
+opened every output `"w"`, so running it truncated `configs/osrs243/all.npc.compack` from 16,292
 lines to 39. That is now impossible rather than merely discouraged.
 
 **Running the corrected import for real caught three things the layer validator
@@ -698,7 +698,7 @@ Measured on a copy of the tree, `cachepack unpack --types param,npc`:
 
 | pack | before | after |
 |---|---|---|
-| `configs/all.npc.compack` | 16,292 lines | 16,292 — still regenerated |
+| `configs/osrs243/all.npc.compack` | 16,292 lines | 16,292 — still regenerated |
 | `pack/stat.pack` | absent | **not created** (names = authored) |
 | `pack/category.pack` | absent | **not created** |
 | `pack/component.pack` | absent | **not created** (names = imported) |
@@ -706,7 +706,7 @@ Measured on a copy of the tree, `cachepack unpack --types param,npc`:
 
 ### param stops pretending to have a layer 0
 
-The same run still took `configs/all.param.compack` from 2,692 lines / 58 comments to
+The same run still took `configs/osrs243/all.param.compack` from 2,692 lines / 58 comments to
 2,634 / 0 — §3.2's exact complaint, because `param` was declared `names = cache`.
 Counting showed why that declaration was wrong: of 2,634 entries, **2,598 were
 `param_<id>` placeholders and 36 were real names.** The cache has no gameval
@@ -715,7 +715,7 @@ there was never a machine-owned layer 0 to regenerate — only noise wrapped aro
 the 36 names, and a header explaining them that regeneration deleted.
 
 So `param` is now `names = authored`: the 36 names and all 58 prose lines live in
-`names/param.pack`, and `configs/all.param.compack` is gone. The runtime's symbol count
+`names/param.pack`, and `configs/osrs243/all.param.compack` is gone. The runtime's symbol count
 drops by exactly 2,598, which is the check that only placeholders were lost.
 
 This is what §4.1 meant by *layer 0 becomes disposable*. Three namespaces —
@@ -737,7 +737,7 @@ matter of which tool wrote the file last.
 ## 6.5 The overrides were not overrides
 
 §4.1's layer 1 is for the case where the cache's name is *wrong for what the id
-now holds*. `configs/all.varp.compack` had eleven, and on inspection none of them
+now holds*. `configs/osrs243/all.varp.compack` had eleven, and on inspection none of them
 was that case. All eleven are gone; the file has no `// cache:` note left.
 
 The mechanism first, because it is the part that reads backwards. A pack line is
@@ -779,7 +779,7 @@ The generalisation, since the varbit half is the part that does not announce
 itself: **the cache's varbit table is the authority on whether a varp is
 writable as a varp**, and it has to be consulted per id. Nothing about
 `mcannonmulti` suggests twelve tenants and nothing about
-`gargboss_perm_transmit` suggests the bank. `configs/all.varbit`'s `basevar=`
+`gargboss_perm_transmit` suggests the bank. `configs/osrs243/all.varbit`'s `basevar=`
 column answers it directly and is the only thing that does.
 
 `--selftest` now pins all eleven: the eight cache names must resolve, the eight
@@ -794,7 +794,7 @@ The complaint that finished the job: *implementing server content kept editing
 client-side files.* Four leaks, each now closed, each with a gate behind it:
 
 1. **The name ledger.** `ss_allocate.py` appended server ids below a marker in
-   `configs/all.<ns>.compack` — the machine-owned client mirror — and dbrow
+   `configs/osrs243/all.<ns>.compack` — the machine-owned client mirror — and dbrow
    names rode `--gamevals` into the client cache's own symbol table. The ledger
    is now `pack/<ns>.alloc`, its own file, loaded as a second layer of the
    namespace by all three symbol consumers and the five python gates. cachepack

@@ -1,7 +1,7 @@
 -- The Grand Tree, played the way RSProx index 4429 plays it, end to end
 -- (docs/rsprox-analysis/quests/the_grand_tree.md; every page asserted is a
 -- recorded page, `[tick]` cites are 4429's). Content:
--- OSRS-Content/osrs-content/server/scripts/quests/quest_grandtree/ and
+-- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_grandtree/ and
 -- areas/area_gnome/scripts/{hazelmere,gnome_glider,gnome_gate}.rs2.
 --
 -- The recorder started with Agility below 25 and combat below 50 (the start's

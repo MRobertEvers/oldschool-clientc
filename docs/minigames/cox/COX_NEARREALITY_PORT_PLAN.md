@@ -159,7 +159,7 @@ Two non-obvious entry points:
 
 ## 3. Target topology — this tree
 
-Root: `OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/`
+Root: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/`
 
 ```
 configs/cox.constant   958  ids, tables, tick constants
@@ -190,8 +190,8 @@ scripts/
 ```
 
 Adjacent, outside the lane:
-`server/scripts/player/scripts/consumption/cox_potion.rs2` (drinking raid
-potions), `server/scripts/player/configs/consumption/cox_potion.varp`.
+`server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2` (drinking raid
+potions), `server/scripts/osrs243/player/configs/consumption/cox_potion.varp`.
 
 Tooling: `tools/cox_verify.sh` (39 checks), `tools/cox_sim.sh` (the tick loop),
 `tools/cox_check_timers.py`, `tools/cox_template_survey.py`,
@@ -909,7 +909,7 @@ confirmed present and flagged (§11.2), not fixed here.
 | V9 | `~cox_vanguard_check_heal` fully written, never called | Wired to run every active tick from all three forms | `cox_vanguards.rs2` |
 | V10 | `~cox_vanguard_heal_all` only printed a message | Now actually heals | `cox_vanguards.rs2` |
 
-**Built:** as above. `configs/all.seq` needed no new entries — the cache
+**Built:** as above. `configs/osrs243/all.seq` needed no new entries — the cache
 already ships every named vanguard animation the plan asked for. New npcvar
 slot `^cox_npcvar_vanguard_slot` is 7, not the plan draft's suggested 1 (1
 collides with `^cox_guardian_var_flinch_until`).

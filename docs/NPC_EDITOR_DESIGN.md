@@ -26,11 +26,11 @@ facts are spread over six files, and no panel shows them together:
 
 | fact | file | statement |
 |---|---|---|
-| appearance, ops ("Talk-to", "Age"), size, walk/ready anims | `configs/all.npc` (cache block) | the cache's own record |
-| hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `server/scripts/_explicit/configs/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
-| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `server/scripts/areas/lumbridge/configs/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
+| appearance, ops ("Talk-to", "Age"), size, walk/ready anims | `configs/osrs243/all.npc` (cache block) | the cache's own record |
+| hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `server/scripts/osrs243/_explicit/configs/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
+| `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
 | `movement = wanders`, `restrict = outdoors`, `source = generated` | `npc_movement/h/hans.move` (ledger) | five other servers' votes |
-| where he stands: `hans 3207 3233 0` | `server/scripts/areas/world/configs/m50_50.spawn` (GENERATED) | one spawn |
+| where he stands: `hans 3207 3233 0` | `server/scripts/osrs243/areas/world/configs/m50_50.spawn` (GENERATED) | one spawn |
 | what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/lumbridge/scripts/hans.rs2` (hand-authored) | the script |
 
 What the server does with it (`torirs_server_world.c:4508-4519`): a
@@ -104,7 +104,7 @@ suppression `-name x z level`)
 
 ### 1.3 The layers and the write rules
 
-A record is merged from `configs/all.npc` (rank 0, the cache), then every
+A record is merged from `configs/osrs243/all.npc` (rank 0, the cache), then every
 server overlay in a fixed order; the GENERATED overlay ranks lowest of the
 server layers and an authored file over it wins (`editor_cfg.h`). Rules the
 editor must enforce, not merely describe:
@@ -180,7 +180,7 @@ tree (1600x1000, chrome 1x, `TORIRS_EDITOR_SPAWNS=3207,3233,0,record`,
 - **D3 Issue rows overflow the panel.** With Hans open, the three warnings
   ("ai_queue5,hans: hand-authored in .../hans.rs2; the builder cannot add
   it", "opnpc1,hans: ...", "opnpcu,hans: hand-authored in
-  server/scripts/selftest_useon.rs2") are drawn past the panel's bottom
+  server/scripts/osrs243/selftest_useon.rs2") are drawn past the panel's bottom
   edge, over the Preview panel and the Console. `BP_ISSUE_ROWS` labels are
   not clipped to the panel. The third warning is a test fixture's trigger
   (memory: selftest bindings are live in game) and should be filtered or

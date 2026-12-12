@@ -1,6 +1,6 @@
 # Finishing Hunter
 
-Plan to take `OSRS-Content/osrs-content/server/scripts/skill_hunter/`
+Plan to take `OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/`
 from its current broad-but-incomplete port to the complete current
 [Hunter](https://oldschool.runescape.wiki/w/Hunter) skill.
 
@@ -8,11 +8,11 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, rewards, traps, locations, success modifiers, and quest gates. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/all.npc` for NPC names and ops;
-- `configs/all.loc` for scenery names, ops, and multilocs;
-- `configs/all.obj` for tools and rewards;
-- `configs/all.dbrow` for the in-game Hunter skill guide;
-- `server/scripts/areas/world/configs/*.spawn` for authored NPC placement.
+- `configs/osrs243/all.npc` for NPC names and ops;
+- `configs/osrs243/all.loc` for scenery names, ops, and multilocs;
+- `configs/osrs243/all.obj` for tools and rewards;
+- `configs/osrs243/all.dbrow` for the in-game Hunter skill guide;
+- `server/scripts/osrs243/areas/world/configs/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
 already contains the 2024 Hunter Guild, 2025 crab trapping, and the June 2026

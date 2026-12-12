@@ -1522,7 +1522,7 @@ OPNPC2 callback.
   the unrelated dirty files in the primary root and content checkouts.
 - 2026-08-06: Resolved the content varp conflict in favor of `v3`'s split
   allocation ledger: cache-owned music carriers remain in
-  `configs/all.varp.compack`, while server allocations remain in
+  `configs/osrs243/all.varp.compack`, while server allocations remain in
   `pack/varp.alloc`. The latest allocator produced no drift and the merged tree
   compiled all 12,534 scripts.
 - 2026-08-06: Resolved the launcher conflict by retaining both `v3`'s single

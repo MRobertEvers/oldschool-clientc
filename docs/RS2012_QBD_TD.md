@@ -1162,8 +1162,8 @@ described in §5.6.
 
 QBD:
 
-- `OSRS-Content/osrs-content/server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_grotworm_route.constant`
-- `OSRS-Content/osrs-content/server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.constant`
+- `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs/rs2012_grotworm_route.constant`
+- `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.constant`
 - `.../rs2012_qbd.npc`, `rs2012_qbd.obj`, `rs2012_qbd.varp`, `rs2012_qbd.dbrow`, `rs2012_qbd.inv`
 - `.../scripts/rs2012_qbd_session.rs2`
 - `.../scripts/rs2012_qbd_combat.rs2`

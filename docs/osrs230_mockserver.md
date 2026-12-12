@@ -599,7 +599,7 @@ field, against the *seed* (engine defaults + `[default]` + cache params):
   text-loaded and the boot says so per field;
 - an archive over a record with no authored block must decode to exactly its
   seed — which held for ~2,100 records whose `attackrate` rides in from
-  `configs/all.npc`, and is skipped for the 113 nameless multinpc instances
+  `configs/osrs243/all.npc`, and is skipped for the 113 nameless multinpc instances
   the runtime never loads (`ToriRSServer_NpcInfoKnown`: the npcinfo accessor hides
   nameless records behind its placeholder, so there is nothing to compare).
 
@@ -1094,7 +1094,7 @@ attackable npc.
 `::give <item_name> [count]` is the same idea for items — `::give
 scythe_of_vitur`, `::give coins 100000`, `::give rune_platebody 2`. The argument
 resolves in four steps, most specific first: a bare number (so `::item`'s
-argument still works), the cache's own gameval out of `configs/all.obj.compack`
+argument still works), the cache's own gameval out of `configs/osrs243/all.obj.compack`
 (already underscored — `scythe_of_vitur` is 22325), the *display* name
 underscored the same way (which keeps the command working against a cache whose
 gamevals were never packed), and finally a **unique** substring of a gameval.
@@ -1107,7 +1107,7 @@ stack of five.
 
 `::spawn <npc_name|id> [count]` is the same command one namespace over — `::spawn
 goblin`, `::spawn 3028`, `::spawn hill_giant 3` — and it resolves its argument
-through the same four rungs against `configs/all.npc.compack` instead of the obj
+through the same four rungs against `configs/osrs243/all.npc.compack` instead of the obj
 one (`cheat_id_from_name`, parameterised over the namespace rather than written
 twice). The npcs are placed side by side starting one tile north-east of the
 player, on the player's own level, and the count is capped at 20: a mistyped
@@ -1653,7 +1653,7 @@ callers now need it and it is order-dependent in three places that all fail
 Authored `.dbtable`/`.dbrow` under `server/scripts` load first
 (`ToriRSServer_DbLoad`). Cache kinds 38/39 then fill via `ToriRSServer_DbLoadCache`
 (`torirs_server_dbinfo.c`) so ServerScript can `db_find(quest:id, …)` the same
-tables CS2 already reads — the machine export `configs/all.dbtable` /
+tables CS2 already reads — the machine export `configs/osrs243/all.dbtable` /
 `all.dbrow` uses `columndef=`/`values=` and is skipped by the text reader.
 Authored schemas keep priority (e.g. `interface_questjournal/configs/quest.dbtable`
 names columns 0..19); boot reports `db tables loaded (N tables, M rows …)`.
@@ -1913,7 +1913,7 @@ The event mask is **v1**, and that is a trap worth stating: rev 230 sends
 ops moved to bits 32+). This server speaks the 230 wire against a 239 cache, so
 the v1 layout is correct even though the cache is newer, and a v2 mask over a v1
 packet arms nothing and reports no error. `^if_event_op1` and friends are in
-`server/scripts/engine_osrs230.constant`, kept out of `engine.constant` because
+`server/scripts/osrs243/engine_osrs230.constant`, kept out of `engine.constant` because
 that file is a byte-for-byte port of the reference's.
 
 One consequence for content authors: a component uid is `(interface << 16) |
@@ -2028,7 +2028,7 @@ is landed; it lives with the rest of the loc reads, in §3.13f.
 
 ### What `oc_param` and `nc_param` still get wrong
 
-**~~Param defaults are not read~~ — int defaults are now.** `configs/all.param`
+**~~Param defaults are not read~~ — int defaults are now.** `configs/osrs243/all.param`
 states a `default=` on 469 params, 365 of them `-1`; `load_param_types` reads
 them and `push_typed_param` answers an absent row with the declaration instead
 of 0. A param that declares none reads as 0, which is the cache's own value —
@@ -2047,7 +2047,7 @@ Two halves remain, both silent in the same way the int half was:
 - **`defaultstr=` (311 declared) is read by nothing.** An absent string param
   reports `""` where the reference reports the declared string.
 - **The server-overlay `.param` declarations are not walked at runtime.**
-  `load_param_types` reads only `configs/all.param`, so an overlay-declared
+  `load_param_types` reads only `configs/osrs243/all.param`, so an overlay-declared
   param (`death_anim`, `death_drop`, `next_loc_stage`, …) has no type and no
   default in the VM's table — its type falls back to the stored value's own
   kind, and its symbolic default (`default=human_death`) is invisible. The
@@ -2288,7 +2288,7 @@ was compare the popped param id against one
 spelled in C — push that one field, and push **0 for every other param**. It
 never consulted `ToriRSServer_NpcParam`, which is loaded and public and would have
 answered. It never reached `ToriRSServer_PushTypedParam`, so every result landed on
-the int stack whatever `configs/all.param` declared. It ignored `default=`.
+the int stack whatever `configs/osrs243/all.param` declared. It ignored `default=`.
 
 Nothing in this repo could see it. `gen_opcode_coverage.py` keys off the
 presence of a `case SS_OP_*:` label, so 2529 was counted as covered; the
@@ -2358,7 +2358,7 @@ them here would break loading rather than teach anyone anything.
 This is a partial close of the gap §3.13e records as "overlay `.param`
 declarations are invisible". The *values* are now visible to `npc_param`; the
 *types* still are not, because `load_param_types` reads only
-`configs/all.param`. Authored values are always ints, so the typed push sees
+`configs/osrs243/all.param`. Authored values are always ints, so the typed push sees
 `declared == 0` and falls back to the stored kind — correct today, and a param
 this tree later declares `type=string` in an overlay would abort loudly at the
 push rather than desynchronise the stacks, which is the right failure.
@@ -3100,7 +3100,7 @@ npc carries at 18 and obj at 94, in the **same shared id space**. The decoder ha
 it and threw it away — `dat2_config_loc.c` case 61 was
 `g2(buffer); // Skip unsigned short` — so the field was never missing, only
 discarded, and `LocType.ts:179` in the reference names it in the same wire slot.
-Re-measured on `configs/all.loc` (`cache.osrs239`):
+Re-measured on `configs/osrs243/all.loc` (`cache.osrs239`):
 
 | | |
 |---|---:|
@@ -3125,7 +3125,7 @@ half was the smaller one.
 |---|---|
 | `3rd/rscache` | decode opcode 61 into `RSCache_Dat2ConfigLoc.category`, **plus an encoder arm** — `EXCEPTIONS.md`-governed, byte-exact round-trip is the bar |
 | `cachepack` | `cp_loc.c` gains a `category=` key and `cp_resolve_category` (number first, then `pack/category.pack`), or the packer regresses — see finding 2 above |
-| content | `fields/loc.ini` `[loc.category]` `client = drop` → `scope = client, client = native`; `configs/all.loc` regenerates **+8,407 lines** |
+| content | `fields/loc.ini` `[loc.category]` `client = drop` → `scope = client, client = native`; `configs/osrs243/all.loc` regenerates **+8,407 lines** |
 | content | `content.ini` gives the `category` namespace a `server_base` (8192), because `ids = cache` alone means an authored name has nowhere to get an id |
 | tools | `port_category_crawl.py` grows `--domain loc` and a second map, `port/categories_loc.map`; `--check` runs both, since the id space is one |
 | `ToriRSServer` | a sparse (id, category) table in `torirs_server_locinfo.c` — 8,407 rows, 67 KB, against 249 KB flat — and `ToriRSServer_LocCategory`, overlay first, cache second, **never 0** |
@@ -3551,7 +3551,7 @@ in one number.
 
 **What deleting it changes, measured rather than asserted.**
 `interaction_engine_obj` took **no op number**, so it picked the pile up on ops
-1, 2, 4 and 5 as readily as on 3. Across `configs/all.obj` the cache really does
+1, 2, 4 and 5 as readily as on 3. Across `configs/osrs243/all.obj` the cache really does
 state ground ops at those indices — **75 lines**: 30 `op4=Light` (logs), 18
 `op5=Remove`, 9 `op1=Study`, three `op4=Lay` on hunter traps, one
 `op4=Activate`. Every one of those was being answered by *taking the item*.
@@ -3810,7 +3810,7 @@ running server (`torirsserver: … 1496 equip reqs (675 from the cache)`):
 | **effective** | **1,496** | **2,122** |
 
 The cache states its own in params 434/436 and 435/437 —
-`configs/all.param.compack` names them — and `read_requirements`
+`configs/osrs243/all.param.compack` names them — and `read_requirements`
 (`torirs_server_objinfo.c`) reads them for every wearable, filtered by
 `gates_wearing()`. The `.obj` overlay then **replaces** an obj's set outright
 rather than adding to it, which is what lets `equipment_disputed.obj` *correct*

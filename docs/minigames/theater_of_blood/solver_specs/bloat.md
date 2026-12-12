@@ -1,13 +1,13 @@
 # SPEC: The Pestilent Bloat, Normal mode, trio (solver input)
 
 Abbreviations (all paths under OSRS-Content/osrs-content/ unless rooted otherwise):
-- B = server/scripts/minigames/minigame_tob/scripts/tob_bloat.rs2
-- K = server/scripts/minigames/minigame_tob/configs/tob.constant
-- KB = server/scripts/minigames/minigame_tob/configs/tob_bloat.constant
-- TT = server/scripts/minigames/minigame_tob/scripts/tob_timing.rs2
-- D = server/scripts/minigames/minigame_tob/scripts/tob_damage.rs2
-- P = server/scripts/minigames/minigame_tob/scripts/tob_party.rs2
-- R = server/scripts/minigames/minigame_tob/scripts/tob_raid.rs2
+- B = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_bloat.rs2
+- K = server/scripts/osrs243/minigames/minigame_tob/configs/tob.constant
+- KB = server/scripts/osrs243/minigames/minigame_tob/configs/tob_bloat.constant
+- TT = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_timing.rs2
+- D = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_damage.rs2
+- P = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_party.rs2
+- R = server/scripts/osrs243/minigames/minigame_tob/scripts/tob_raid.rs2
 - J = maps/m51_69.jl2 (loc placements, "level x z: id shape angle")
 - SR = src/torirsserver/torirs_server_scriptrun.c; SC = src/scriptrun/scriptrun_core.c (repo root)
 
@@ -46,14 +46,14 @@ All tiles below are LOCAL to the room origin (lx, lz), in 0..63.
   Starting direction random (B:982); start corner SE (K:845) so the first target is NE or SW.
 - **Floor**: fight square x24..39, z24..39 (K:795-808: `^tob_bloat_fight_lx/lz=24`, w=h=16).
 - **Central obstruction ("tank")**: x29..34, z29..34, 36 blocked tiles (K:795-801; B:558-569).
-  Composition (J:1419-1440, ids from configs/all.loc.compack):
+  Composition (J:1419-1440, ids from configs/osrs243/all.loc.compack):
   - 12 x `tob_bloat_pillar` 32955 (blockwalk 1, blockrange default -> blocks sight):
     (29,29)(29,30)(29,33)(29,34)(30,29)(30,34)(33,29)(33,34)(34,29)(34,30)(34,33)(34,34)
   - `tob_bloat_chamber` 32957, 4x4 at (30..33,30..33), blockrange default -> blocks sight
   - `tob_dungeon_bloat_dead_merc_multi` 33084 at (31,29): blockrange default -> blocks sight
   - `tob_bloat_vial_1` 32960 at (29,31)(29,32)(32,29)(34,31); `tob_bloat_vial_2` 32959 at
     (31,34)(34,32); `tob_bloat_corpse4` 32964 at (32,34): blockwalk 1, **blockrange=0**
-    (configs/all.loc, records [tob_bloat_vial_1]/[tob_bloat_vial_2]/[tob_bloat_corpse4]).
+    (configs/osrs243/all.loc, records [tob_bloat_vial_1]/[tob_bloat_vial_2]/[tob_bloat_corpse4]).
   - `invisable_nonblocking_wall` 6926 ring on the tank edge: blockwalk 0, blockrange 0 -> ignore.
   So the SIGHT blocker set is: 12 pillars + 16 chamber tiles + (31,29) = 29 tiles; 7 edge tiles
   block walking but not sight (the chamber behind them still does).

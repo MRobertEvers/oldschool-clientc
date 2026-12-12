@@ -1,6 +1,6 @@
 /*
  * NPC and obj spawns of one square (design #placement), now documents: the
- * square's EDITED `.spawn` (server/scripts/areas/edited/configs/m<x>_<z>.spawn,
+ * square's EDITED `.spawn` (server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn,
  * a SPAWN document, every edit an EDITOR_CMD_SPAWN* command with undo and a
  * relay to every window) over its GENERATED one (areas/world/configs, read as
  * a TEXT document and never written).

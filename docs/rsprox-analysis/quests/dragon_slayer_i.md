@@ -21,7 +21,7 @@ page-text check and a journal extractor (scratch).
 ## Stages and vars
 
 Every write, with the click it goes out on. Varbits are on varp 177
-(`dragonquestvar`), as `configs/all.varbit` declares them.
+(`dragonquestvar`), as `configs/osrs243/all.varbit` declares them.
 
 | var | value | when | ours before | ours now |
 |---|---|---|---|---|

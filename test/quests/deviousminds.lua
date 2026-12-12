@@ -1,4 +1,4 @@
--- Devious Minds. Content: OSRS-Content/osrs-content/server/scripts/quests/quest_deviousminds/
+-- Devious Minds. Content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deviousminds/
 -- Setup stages the four prerequisite quests, the three skill levels and what the guide
 -- lists as brought along (mithril 2h sword, bow string, large pouch).
 --

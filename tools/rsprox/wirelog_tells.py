@@ -42,11 +42,11 @@ TYPE_NAMES = {"overlay": 1, "modal": 0}
 
 
 def load_varbits():
-    """varp id -> [(varbit id, lo, hi)] from configs/all.varbit."""
+    """varp id -> [(varbit id, lo, hi)] from configs/osrs243/all.varbit."""
     by_varp = collections.defaultdict(list)
     cur = None
     base = lo = hi = None
-    for line in (CONTENT / "configs" / "all.varbit").read_text(errors="replace").splitlines():
+    for line in (CONTENT / "configs" / "osrs243" / "all.varbit").read_text(errors="replace").splitlines():
         m = re.match(r"\[(varbit_\w+)\]", line)
         if m:
             if cur is not None and base is not None:

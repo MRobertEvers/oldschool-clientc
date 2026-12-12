@@ -6,7 +6,7 @@ fight 1 [5543..6060] (the recorder Varrock-teleported out at [6053]) and fight 2
 after the kill, the crystal doors) is `docs/rsprox-analysis/quests/haunted_mine.md`.
 
 Files (all new or rewritten for this section):
-- `OSRS-Content/osrs-content/server/scripts/quests/quest_hauntedmine/scripts/hauntedmine_dayth_fight.rs2`
+- `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dayth_fight.rs2`
 - `.../quest_hauntedmine/configs/hauntedmine_dayth.constant`, `hauntedmine_dayth.varn` (13 varns,
   `pack/varn.alloc` 71..83)
 - `.../quest_hauntedmine/configs/quest_hauntedmine.npc` (both Dayth forms; the invented

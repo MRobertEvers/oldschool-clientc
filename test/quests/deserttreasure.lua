@@ -1,4 +1,4 @@
--- Desert Treasure I. Stage values: OSRS-Content/osrs-content/server/scripts/quests/quest_deserttreasure/configs/deserttreasure.constant
+-- Desert Treasure I. Stage values: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deserttreasure/configs/deserttreasure.constant
 -- Setup stages the prerequisites (quests, levels) and the brought-along kit; every diamond is obtained in play.
 --
 -- Door rule (fix_b61 re-drive, docs/QUEST_ORCHESTRATOR.md standing rules, owner 2026-10-03): no goto_tile
@@ -537,7 +537,7 @@ return {
         t.exec("openChest-key", t.inv.await, "fd_firekey", 1, 10)
         t.check("openChest-key-held", count("fd_firekey") == 1, "warm keys held: " .. count("fd_firekey"))
         t.exec("goto-useWarmKey", t.player.goto_tile, 3303, 9376, 0)
-        -- ANY-OF: useWarmKey useWarmKey.openGate the gate's own Open spends the warm key held in the pack and walks the player in (no [oplocu] trigger on fd_fw_metalgateclosed_r): OSRS-Content/osrs-content/server/scripts/quests/quest_deserttreasure/scripts/deserttreasure.rs2:986
+        -- ANY-OF: useWarmKey useWarmKey.openGate the gate's own Open spends the warm key held in the pack and walks the player in (no [oplocu] trigger on fd_fw_metalgateclosed_r): OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deserttreasure/scripts/deserttreasure.rs2:986
         -- Fareed is a melee fighter (deserttreasure.rs2:1042 ~npc_meleeattack): Protect from Melee goes UP before the
         -- gate press that spawns him (dt_smoke_gate_open npc_add), so it is on for his first swing.
         local _, pr_f = t.skill.read("prayer")

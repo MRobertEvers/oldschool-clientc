@@ -329,7 +329,7 @@ def main():
         print("pack_client_records_compare: %s" % e, file=sys.stderr)
         return 2
     decoded = {t for t in names.values()
-               if os.path.isfile(os.path.join(work, "configs", "all.%s" % t))}
+               if os.path.isfile(os.path.join(work, "configs", "osrs243", "all.%s" % t))}
 
     print("config records (index 2), decoded and compared by id:")
     total_records = 0

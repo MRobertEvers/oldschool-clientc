@@ -86,7 +86,7 @@ RL_ANIM = os.path.join(
     RUNELITE, "runelite-api/src/main/java/net/runelite/api/gameval/AnimationID.java"
 )
 
-BAS_DIR = os.path.join(TREE, "server/scripts/skill_combat/configs/bas")
+BAS_DIR = os.path.join(TREE, "server/scripts/osrs243/skill_combat/configs/bas")
 
 WIKI = "https://oldschool.runescape.wiki/w/"
 
@@ -292,8 +292,8 @@ def load_runelite_anims(path):
 
 class Sources:
     def __init__(self, exclude_overlay=None):
-        self.objs = load_config(os.path.join(TREE, "configs/all.obj"))
-        self.seq_names = load_seq_names(os.path.join(TREE, "configs/all.seq"))
+        self.objs = load_config(os.path.join(TREE, "configs/osrs243/all.obj"))
+        self.seq_names = load_seq_names(os.path.join(TREE, "configs/osrs243/all.seq"))
         self.synth_ids = load_synth_names(
             os.path.join(name_ids.tree_pack(TREE), "4_soundeffects.pack")
         )
@@ -434,7 +434,7 @@ def cmd_sources(src, name):
     record = src.weapons[name]
     print("== %s (%s)" % (r["obj"], r["display"]))
     print()
-    print("1. CACHE  OSRS-Content/osrs-content/configs/all.obj")
+    print("1. CACHE  OSRS-Content/osrs-content/configs/osrs243/all.obj")
     print("     category      %s" % r["category"])
     print("     attackrate    %s" % (r["attackrate"] or "<unstated>"))
     print("     wearpos       3")
@@ -573,7 +573,7 @@ def cmd_write(src, path, shard, families="all"):
         "// Source: rsmod api/cache-enricher/.../obj/objs.toml, translated id -> name",
         "// through rsmod .data/symbols/seq.sym and cross-checked against RuneLite",
         "// runelite-api/.../gameval/AnimationID.java. Every name below resolves in",
-        "// this tree's configs/all.seq; the writer refuses any that does not.",
+        "// this tree's configs/osrs243/all.seq; the writer refuses any that does not.",
         "//",
         "// Sounds are `synth_<id>`, which is what pack/osrs243/4_soundeffects.pack calls",
         "// them — the id IS the name for that namespace.",
@@ -680,7 +680,7 @@ def cmd_specials(src, shard):
     """
     existing = {n for n, p in src.overlays.items() if "specwep" in p}
     special_obj = os.path.join(
-        TREE, "server/scripts/skill_combat/configs/special_attack.obj")
+        TREE, "server/scripts/osrs243/skill_combat/configs/special_attack.obj")
     if os.path.exists(special_obj):
         with open(special_obj, encoding="utf-8") as fh:
             for line in fh:

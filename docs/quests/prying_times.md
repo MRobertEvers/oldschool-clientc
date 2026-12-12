@@ -18,7 +18,7 @@ the player speaks is the transcript's own.
 | [Courier tasks](https://oldschool.runescape.wiki/w/Courier_tasks?oldid=15327263) | 15327263, 2026-09-01 | Task 600 row (level 12, Port Sarim -> the Pandemonium, 1 crate of looty), take / load / withdraw / deposit steps |
 | [Crate of looty](https://oldschool.runescape.wiki/w/Crate_of_looty?oldid=15123025) | 15123025, 2026-02-07 | Equipable, slot 2h: a crate is carried in the hands |
 
-Cache: `configs/all.dbrow [port_task_prying_times]` (task_id 600, cargo_port
+Cache: `configs/osrs243/all.dbrow [port_task_prying_times]` (task_id 600, cargo_port
 Port Sarim, ending_port the Pandemonium, cargo `prying_times_cargo_crate` x1,
 level 12, no starting_port -- no notice board offers it);
 `[quest_pryingtimes]` (Sailing 12, Smithing 30, 800 Sailing XP).

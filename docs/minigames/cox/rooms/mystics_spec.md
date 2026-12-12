@@ -1,7 +1,7 @@
 # Skeletal Mystics (Chambers of Xeric) -- tick spec and content audit
 
 Unit: guardians_mystics. Written 2026-10-18 for `docs/minigames/cox/COX_FINISH_PLAN.md`
-phases 1-3. Content: the MYSTIC procs of `OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_minions.rs2`
+phases 1-3. Content: the MYSTIC procs of `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_minions.rs2`
 (the shaman procs in the same file belong to the shamans unit), the mystic blocks of `configs/cox.npc` and `configs/cox.constant`.
 
 ## Sources (rank order: Jagex > recorded data > wiki > plugins > Near-Reality > ours)
@@ -19,7 +19,7 @@ phases 1-3. Content: the MYSTIC procs of `OSRS-Content/osrs-content/server/scrip
 | V2 | Zulerah luring guide: "whenever you have a clear line of sight to the mystic they'll always try to melee you"; lure all three and corner-trap; "occasionally they will attack you with mage" | `sources/transcripts/yt_ztW5D_D5C6s.md` |
 | V3 | Extile: "pseudo safe spot ... stuck diagonally ... they believe that they can reach you to melee you so they will skip attacks"; Gnomonkey: "they can choose to melee you 50/50 chance if you're close to them"; edb0ys: "only attempt to use melee if they have like a route to get to you"; Tubby: "fairly large aggro radius", "pretty accurate attacks even through prayer" | `sources/transcripts/yt_0a61znGm0pc.md`, `yt_wxGBi89vE_s.md`, `sources/transcript_edb0ys_cox.md`, `sources/transcript_tubby_solo_cox.md` |
 | N1 | Near-Reality `SkeletalMystic.java`, `DarkAltarRoom.java`, `SkeletalMysticTeleportPortal.java`, `ScalingMechanics.getSkeletalMysticCount` | `~/Documents/git_repos/RSPS-NEAR-REALITY/.../chambersofxeric/` |
-| C1 | Cache: npc 7604-7606 (size 2, op2 Attack); seq 5523 skeleton_update_mage_casting, 5485 skeleton_update_attack_weapon; spotanim 1322 skeleton_big_casting_red, 1321 skeleton_big_casting_purple, 130 fireblast_travel, 157 firewave_impact, 168 vulnerability_travel, 169 vulnerability_impact, 339 splash; loc 29741 raids_skeletalmystics_symbol (Mark of Power, 2x2), 49996-49998 portals (start "Travel-End", middle "Travel/Travel-End/Travel-Start", end "Travel-Start") | `configs/all.*.compack`, `configs/all.loc` |
+| C1 | Cache: npc 7604-7606 (size 2, op2 Attack); seq 5523 skeleton_update_mage_casting, 5485 skeleton_update_attack_weapon; spotanim 1322 skeleton_big_casting_red, 1321 skeleton_big_casting_purple, 130 fireblast_travel, 157 firewave_impact, 168 vulnerability_travel, 169 vulnerability_impact, 339 splash; loc 29741 raids_skeletalmystics_symbol (Mark of Power, 2x2), 49996-49998 portals (start "Travel-End", middle "Travel/Travel-End/Travel-Start", end "Travel-Start") | `configs/osrs243/all.*.compack`, `configs/osrs243/all.loc` |
 
 ## Geometry
 

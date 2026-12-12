@@ -2,7 +2,7 @@
     python3 idnames.py <txt>... [--filter regex]
 Prints lines where our name differs, plus all names matching --filter."""
 import sys, re, collections
-C = '/Users/matthewevers/Documents/git_repos/3draster/OSRS-Content/osrs-content/configs/all.%s.compack'
+C = '/Users/matthewevers/Documents/git_repos/3draster/OSRS-Content/osrs-content/configs/osrs243/all.%s.compack'
 ours = {}
 for k in ('seq', 'spotanim', 'loc', 'npc', 'obj'):
     d = {}

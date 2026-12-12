@@ -9,7 +9,7 @@
  *           under `maps/<world>/`),
  *           parsed into Editor_Square by editor_jm2.c.
  *   SPAWN   a square's EDITED spawn file
- *           (`server/scripts/areas/edited/configs/m<x>_<z>.spawn`), parsed
+ *           (`server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`), parsed
  *           into lines and rows by editor_spawn.c.
  *   CFG     one config record ("loc:newbie_door1"): the `[name]` block's text.
  *   IFACE   one interface ("if:bank"): the `.if` file's text.
@@ -377,7 +377,7 @@ Editor_DocSquareSetStorage(
 
 /**
  * The key of the open CFG document that holds record `type`:`name`'s own
- * block: "<type>:<name>" (configs/all.<type>) when that document is open and
+ * block: "<type>:<name>" (configs/osrs243/all.<type>) when that document is open and
  * not empty, else an open "<type>:<name>@world:<world>/<file>" (a world's
  * own record, editor_alloc.h). 0 when neither is open.
  */

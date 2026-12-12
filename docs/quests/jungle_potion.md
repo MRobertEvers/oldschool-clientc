@@ -2,7 +2,7 @@
 
 Status: `verified-modern` (2026-09-09, gp-jungle-t1) — P0 shipped-but-shit
 gaps are closed and 11 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/`
 (see §14 Gate D). Native varp 175 / `%junglepotion` 0–13; snake-weed
 Herblore-scaled harvest roll; rogue's-purse wall depletes to
 `rogues_purse_cave_empty` for 100 ticks; post-quest herb sales pay
@@ -514,20 +514,20 @@ required kill; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=junglebmp_*`). 11 BMPs under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/01_talk_trufitus.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/03_snake_vine.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/04_ardrigal_palm.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/05_sito_earth.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/06_volencia_rock.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/07_pothole_enter.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/08_rogues_purse.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/09_handin.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/10_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_junglepotion/scenes/11_postquest.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/01_talk_trufitus.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/03_snake_vine.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/04_ardrigal_palm.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/05_sito_earth.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/06_volencia_rock.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/07_pothole_enter.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/08_rogues_purse.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/09_handin.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/10_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/11_postquest.png`
 
 No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Eleven unique
 MD5s; mean luma 60.7–99.0 (not black/login). `python3 tools/questhelper_extract.py

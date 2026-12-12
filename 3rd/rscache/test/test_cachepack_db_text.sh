@@ -2,7 +2,7 @@
 #
 # dbtable / dbrow text: the authored grammar, both directions.
 #
-# `configs/all.dbtable` and `all.dbrow` are written and read in LostCity's grammar
+# `configs/osrs239/all.dbtable` and `all.dbrow` are written and read in LostCity's grammar
 # (`column=` / `default=`, `table=` / `data=`), the one the authored tree and the
 # game server already use. Two bars:
 #
@@ -30,14 +30,14 @@ if [ ! -x "$CP" ]; then
     exit 1
 fi
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs" "$TMP/tree/server/scripts/t" "$TMP/un/configs" "$TMP/re/configs"
+mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" "$TMP/re/configs/osrs239"
 
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
-printf '0=t_test\n' >"$T/configs/all.dbtable.compack"
-printf '0=r_one\n1=r_two\n' >"$T/configs/all.dbrow.compack"
-printf '0=coins\n1=bones\n' >"$T/configs/all.obj.compack"
-cat >"$T/configs/all.dbtable" <<'EOF'
+printf '0=t_test\n' >"$T/configs/osrs239/all.dbtable.compack"
+printf '0=r_one\n1=r_two\n' >"$T/configs/osrs239/all.dbrow.compack"
+printf '0=coins\n1=bones\n' >"$T/configs/osrs239/all.obj.compack"
+cat >"$T/configs/osrs239/all.dbtable" <<'EOF'
 [t_test]
 column=id,int
 column=hole,ABSENT
@@ -47,7 +47,7 @@ column=thing,obj,string,LIST
 column=flag,boolean
 default=flag,true
 EOF
-cat >"$T/configs/all.dbrow" <<'EOF'
+cat >"$T/configs/osrs239/all.dbrow" <<'EOF'
 [r_one]
 table=t_test
 data=id,7  // a trailing comment the server's line cleaner drops
@@ -64,7 +64,7 @@ data=text,\^not a constant,-1
 data=flag,true
 EOF
 # Built with printf: an editor would strip the trailing blank a heredoc line needs.
-printf 'data=thing,bones,ends in blanks\\ \\ \n' >>"$T/configs/all.dbrow"
+printf 'data=thing,bones,ends in blanks\\ \\ \n' >>"$T/configs/osrs239/all.dbrow"
 printf '^answer = 42 // the constant\n' >"$T/server/scripts/t/t.constant"
 
 if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
@@ -74,14 +74,14 @@ if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
     exit 1
 fi
 
-cp "$T"/configs/*.compack "$TMP/un/configs/"
+cp "$T"/configs/osrs239/*.compack "$TMP/un/configs/osrs239/"
 "$CP" unpack --cache "$TMP/c1" --rev osrs239 --src "$TMP/un" --types dbtable,dbrow \
     >"$TMP/un.log" 2>&1 || { echo "cachepack-db-text: FAILED — unpack"; cat "$TMP/un.log"; exit 1; }
 
 # The cache carries no column names (a gameval table does), so they come back
 # as col<N>; the values are what is checked.
 expect() {
-    if ! grep -qxF -- "$2" "$TMP/un/configs/all.$1"; then
+    if ! grep -qxF -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
         echo "cachepack-db-text: FAILED — all.$1 lacks the line: $2"
         fail=1
     fi
@@ -100,7 +100,7 @@ expect dbrow 'data=col4,bones,ends in blanks\ \ '
 expect dbrow 'data=col5,false'
 
 # And the unpacked text packs to the same bytes: the grammar's fixed point.
-cp "$TMP/un/configs/"* "$TMP/re/configs/"
+cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
 if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types dbtable,dbrow \
         >"$TMP/pack2.log" 2>&1; then
     echo "cachepack-db-text: FAILED — the unpacked text did not pack"
@@ -108,14 +108,14 @@ if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types dbtable,db
     fail=1
 else
     rm -rf "$TMP/un2"
-    mkdir -p "$TMP/un2/configs"
-    cp "$TMP/un/configs/"*.compack "$TMP/un2/configs/"
+    mkdir -p "$TMP/un2/configs/osrs239"
+    cp "$TMP/un/configs/osrs239/"*.compack "$TMP/un2/configs/osrs239/"
     "$CP" unpack --cache "$TMP/c2" --rev osrs239 --src "$TMP/un2" --types dbtable,dbrow \
         >/dev/null 2>&1
     for t in dbtable dbrow; do
-        if ! cmp -s "$TMP/un/configs/all.$t" "$TMP/un2/configs/all.$t"; then
+        if ! cmp -s "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t"; then
             echo "cachepack-db-text: FAILED — all.$t is not a fixed point of unpack -> pack"
-            diff "$TMP/un/configs/all.$t" "$TMP/un2/configs/all.$t" | head -10
+            diff "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t" | head -10
             fail=1
         fi
     done

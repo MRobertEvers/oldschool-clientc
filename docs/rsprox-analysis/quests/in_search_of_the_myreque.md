@@ -13,7 +13,7 @@ rebuilt here from the recording; a branch no session takes is the OSRS wiki tran
 (`Transcript:In_Search_of_the_Myreque`, fetched 2026-11-21; itself an older text than the
 recording) and is marked `[wiki]` in the scripts, mood unverified.
 
-Files: `OSRS-Content/osrs-content/server/scripts/quests/quest_routequest/`
+Files: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_routequest/`
 `scripts/routequest_start_and_route.rs2` (Vanstrom, Cyreg, boats, bridge, Curpile, doors),
 `scripts/routequest_hideout.rs2` (cave mouths, members, Veliaf, ambush, hound, way out, Stranger,
 completion), `scripts/routequest_shared.rs2` (fades, boxes, the copy, the lock, the hooks),

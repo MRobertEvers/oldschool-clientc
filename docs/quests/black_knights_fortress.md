@@ -2,7 +2,7 @@
 
 Status: `verified-modern` (2026-09-09, gp-bkf-t1) — P0 shipped-but-shit gaps
 are closed and 7 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_blackknight/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/scenes/`
 (see §12). Banquet/entrance doors bind placed `fortressguard_01`–`_04` and
 run authoritative dialogue even when no guard is live. Start is 12 QP +
 explicit Yes/No with atomic `bk_dossier` grant. Disguise accepts bronze med
@@ -120,7 +120,7 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_blackknight/configs/quest_blackknight.constant` | States, 3 QP, 12-QP requirement | Correct values; no side-state/cutscene constants |
+| `server/scripts/osrs243/quests/quest_blackknight/configs/quest_blackknight.constant` | States, 3 QP, 12-QP requirement | Correct values; no side-state/cutscene constants |
 | `configs/quest_blackknight.varp` | `%spy` overlay | Correct clean transmitted permanent declaration; native `spy_cauldron` carrier is absent |
 | `scripts/quest_blackknight.rs2` | Doors, disguise gate, grill, cabbage, aggro, completion | Main ladder exists, but banquet guard lookup cannot resolve, only one disguise works, presentation is message-only, and completion coin grant is unsafe |
 | `scripts/fortress_guard.rs2` | Guard Talk-to | Binds only unplaced `fortressguard`; all four visible numbered variants fall through |
@@ -135,10 +135,10 @@ presentation. Those are recorded deferrals, not fidelity evidence.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow` | `quest_blackknightsfortress` and `speedrun_blackknightsfortress` | Quest row is coherent; speedrun row, loadout/unlocks, trophy times, best varp, and trophy varbit have no server runtime |
-| `configs/all.obj` | `bk_dossier`, wieldable dossier, armor/cabbage/coins | Dossier and temporary held form exist but no quest script produces or reads them |
-| `configs/all.seq` / `all.spotanim` / synth dbrow | Dossier and cabbage scenes | Reading/explosion, listening pose, throw/projectile/tumble/bubbles, seven sounds, and ruined-potion jingle are all unused |
-| `configs/all.loc` | Fortress doors, grill, hole, ladders, cauldron multi | Route assets exist; cauldron transform keys off unwritten side state |
+| `configs/osrs243/all.dbrow` | `quest_blackknightsfortress` and `speedrun_blackknightsfortress` | Quest row is coherent; speedrun row, loadout/unlocks, trophy times, best varp, and trophy varbit have no server runtime |
+| `configs/osrs243/all.obj` | `bk_dossier`, wieldable dossier, armor/cabbage/coins | Dossier and temporary held form exist but no quest script produces or reads them |
+| `configs/osrs243/all.seq` / `all.spotanim` / synth dbrow | Dossier and cabbage scenes | Reading/explosion, listening pose, throw/projectile/tumble/bubbles, seven sounds, and ruined-potion jingle are all unused |
+| `configs/osrs243/all.loc` | Fortress doors, grill, hole, ladders, cauldron multi | Route assets exist; cauldron transform keys off unwritten side state |
 | `areas/world/configs/m47_54.spawn` | Guards, Witch, Captain, Greldo, Cat, aggressive knights | All scene actors exist, but only `fortressguard_01`–`_04` are placed; no base `fortressguard` exists |
 | `areas/falador/scripts/sir_amik_varze.rs2` | Start, recovery/report/finale, Recruitment Drive, Wanted!, DS2 | Primary dispatcher exists; it skips dossier and current start confirmation, abbreviates reports, and needs a full overlap matrix |
 | `ladders_stairs/scripts/*` and maplink data | Fortress vertical route | Cache categories and same-tile plane links cover the QH path; verify every rung live and retain later-quest recovery routes |
@@ -497,7 +497,7 @@ BKF PASS: post-quest OPNPC1 stayed complete
 BKF PASS: start-to-complete via real triggers
 ```
 
-BMP list (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_blackknight/scenes/`):
+BMP list (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/scenes/`):
 
 | File | What it shows |
 | --- | --- |

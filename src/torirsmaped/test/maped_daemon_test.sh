@@ -26,7 +26,7 @@
 #      one line of a hand-written .spawn in place (its comment kept), a kind
 #      change is a delete + add, undo + save puts the file back byte for
 #      byte, a row the file does not hold is refused; cfg-set edits a record
-#      block of configs/all.<type> and of a server overlay
+#      block of configs/t/all.<type> and of a server overlay
 #      ("<type>:<name>@<overlay>") and save writes exactly that.
 #   9. The named areas (editor/areas.txt): area-set marks an area (rectangles,
 #      level, quoted name with a space), a second area-set of the same name
@@ -129,7 +129,7 @@ lacks() {
 
 rm -rf "$SCRATCH"
 # The scratch names its revision, t: its name tables are in pack/t/.
-mkdir -p "$SCRATCH/maps" "$SCRATCH/configs" "$SCRATCH/pack/t"
+mkdir -p "$SCRATCH/maps" "$SCRATCH/configs/t" "$SCRATCH/pack/t"
 printf '[cache]\nrev_name = t\n' > "$SCRATCH/meta.ini"
 cp "$SAMPLE_JM2" "$SCRATCH/maps/"
 cp "$SAMPLE_JL2" "$SCRATCH/maps/"
@@ -143,16 +143,16 @@ LONG_VALUE=$(printf 'x%.0s' $(seq 1 240))
     printf '[src_loc]\nname=Crate\nmodels=15402\n// a comment the copy drops\nparam=a,1\n'
     printf 'desc=\nparam=b,2\nop1=Search\nlongfield=%s\n\n' "$LONG_VALUE"
     printf '[other_loc]\nname=Other\n'
-} > "$SCRATCH/configs/all.loc"
-printf '0=src_loc\n1=other_loc\n' > "$SCRATCH/configs/all.loc.compack"
+} > "$SCRATCH/configs/t/all.loc"
+printf '0=src_loc\n1=other_loc\n' > "$SCRATCH/configs/t/all.loc.compack"
 
 # A hand-written edited spawn file, an npc record and a server overlay for 8.
-mkdir -p "$SCRATCH/server/scripts/areas/edited/configs" "$SCRATCH/server/scripts/areas/t/configs"
+mkdir -p "$SCRATCH/server/scripts/osrs243/areas/edited/configs" "$SCRATCH/server/scripts/areas/t/configs"
 printf '// hand-written\n==== NPC ====\ngoblin   3205  3210 0   // keep me\nrat                                           3206  3211 0\n' \
-    > "$SCRATCH/server/scripts/areas/edited/configs/m50_50.spawn"
-cp "$SCRATCH/server/scripts/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
-printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/all.npc"
-printf '0=guard\n' > "$SCRATCH/configs/all.npc.compack"
+    > "$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn"
+cp "$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
+printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/t/all.npc"
+printf '0=guard\n' > "$SCRATCH/configs/t/all.npc.compack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
 printf '// Our loc names.\n' > "$SCRATCH/pack/t/loc.names"
 
@@ -206,7 +206,7 @@ contains "$SCRATCH/open.log" "m50_50 open:" "the document answers a square open"
 contains "$SCRATCH/open.log" "dirty map=0 loc=0" "a freshly opened square is clean"
 
 # 7. cfg-copy through the daemon.
-cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.before"
+cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.before"
 cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.before"
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_loc > "$SCRATCH/copy.log" 2>&1 || true
 contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
@@ -219,11 +219,11 @@ contains "$SCRATCH/copy_save.log" "pack:loc.names" "and the name table"
     printf '\n[copy_loc]\nname=Crate\nmodels=15402\nparam=a,1\ndesc=\nparam=b,2\nop1=Search\n'
     printf 'longfield=%s\n' "$LONG_VALUE"
 } > "$SCRATCH/all.loc.expected"
-if cmp -s "$SCRATCH/all.loc.expected" "$SCRATCH/configs/all.loc"; then
-    check 1 "configs/all.loc gains exactly [copy_loc] with every field, after a separator"
+if cmp -s "$SCRATCH/all.loc.expected" "$SCRATCH/configs/t/all.loc"; then
+    check 1 "configs/t/all.loc gains exactly [copy_loc] with every field, after a separator"
 else
-    check 0 "configs/all.loc gains exactly [copy_loc] with every field, after a separator"
-    diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/all.loc" | head -20
+    check 0 "configs/t/all.loc gains exactly [copy_loc] with every field, after a separator"
+    diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/t/all.loc" | head -20
 fi
 { cat "$SCRATCH/loc.names.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.names.expected"
 if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/t/loc.names"; then
@@ -231,7 +231,7 @@ if cmp -s "$SCRATCH/loc.names.expected" "$SCRATCH/pack/t/loc.names"; then
 else
     check 0 "pack/t/loc.names gains exactly one pinned 2=copy_loc line"
 fi
-cp "$SCRATCH/configs/all.loc" "$SCRATCH/all.loc.saved"
+cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.saved"
 cp "$SCRATCH/pack/t/loc.names" "$SCRATCH/loc.names.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
@@ -241,7 +241,7 @@ contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
 lacks "$SCRATCH/copy_undo.log" "undo 0 command(s)" "and takes the copy back"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save2.log" 2>&1 || true
-for f in configs/all.loc pack/t/loc.names; do
+for f in configs/t/all.loc pack/t/loc.names; do
     b=$(basename "$f")
     if cmp -s "$SCRATCH/$f" "$SCRATCH/$b.saved"; then
         check 1 "after undo + save, $f is byte-identical to before the second copy"
@@ -257,7 +257,7 @@ contains "$SCRATCH/copy_absent.log" "was refused" "copying a record that is not 
 contains "$SCRATCH/copy_enum.log" "was refused" "a non-loc/npc/obj type is refused"
 
 # 8. spawn-edit / spawn-move / cfg-set.
-SPAWN="$SCRATCH/server/scripts/areas/edited/configs/m50_50.spawn"
+SPAWN="$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn"
 "$CTL" --port "$PORT" spawn-move npc goblin 3205 3210 0 to 3207 3212 > "$SCRATCH/smove.log" 2>&1 || true
 contains "$SCRATCH/smove.log" "moved npc goblin 3205 3210 0 -> goblin 3207 3212 0 (1 command, one undo step)" \
     "spawn-move is one SPAWN_EDIT"
@@ -297,8 +297,8 @@ contains "$SCRATCH/cfgset2.log" "op1: '' -> 'Talk-to'" "cfg-set adds a field to 
 contains "$SCRATCH/cfgset_save.log" "npc:guard@areas/t/configs/t.npc" "save names the overlay key"
 check "$( [ "$(cat "$SCRATCH/server/scripts/areas/t/configs/t.npc")" = "$(printf '// authored\n[guard]\nwanderrange=6\n\n[other]\nwanderrange=1')" ] && echo 1 )" \
     "the overlay file changes in [guard] only"
-check "$( [ "$(cat "$SCRATCH/configs/all.npc")" = "$(printf '[guard]\nname=Guard\nop1=Talk-to')" ] && echo 1 )" \
-    "configs/all.npc gains op1"
+check "$( [ "$(cat "$SCRATCH/configs/t/all.npc")" = "$(printf '[guard]\nname=Guard\nop1=Talk-to')" ] && echo 1 )" \
+    "configs/t/all.npc gains op1"
 if "$CTL" --port "$PORT" cfg-set 'npc:guard@../t.npc' wanderrange 1 > "$SCRATCH/cfgbad.log" 2>&1; then
     check 0 "an overlay key with .. is refused"
 else

@@ -61,7 +61,7 @@ separately, because they answer different questions:
 %bankpin_code
     record       configs/…/bankpin.varp   [bankpin_code]     — what it is
     allocation   pack/varp.alloc          5727=bankpin_code  — the id we gave it
-    name index   configs/all.varp.compack 5727=bankpin_code  — the id the cache knows
+    name index   configs/osrs243/all.varp.compack 5727=bankpin_code  — the id the cache knows
     membership   pack/varp.server         bankpin_code       — which half owns it
 ```
 
@@ -250,7 +250,7 @@ rest of the line. The conversion is a named function for that reason.
 
 **The config family is scanned, not parsed.** The runeconfig grammar parses
 every one of those files and drives every editor feature once one is open. But
-the index reads ~55 MB of them at startup, most of it `configs/all.*` and 1,151
+the index reads ~55 MB of them at startup, most of it `configs/osrs243/all.*` and 1,151
 `.compack` name indexes whose entire content is `id=name`. Building a syntax
 tree to read a line's first field costs about ten times what reading it does,
 and nothing downstream looks at the shape. Scripts *are* parsed: a header

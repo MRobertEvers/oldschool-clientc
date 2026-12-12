@@ -23,7 +23,7 @@ KEYS = ["attack", "defence", "strength", "hitpoints", "ranged", "magic"]
 def main():
     cache = {}
     cur = None
-    for line in open(os.path.join(CONTENT, "configs", "all.npc"), "rb"):
+    for line in open(os.path.join(CONTENT, "configs", "osrs243", "all.npc"), "rb"):
         line = line.decode("latin-1")
         m = re.match(r"^\[([^\]]+)\]", line)
         if m:

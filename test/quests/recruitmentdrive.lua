@@ -1,5 +1,5 @@
 -- Recruitment Drive (Falador -> the Temple Knights' training grounds).
--- Content: OSRS-Content/osrs-content/server/scripts/quests/quest_recruitmentdrive/.
+-- Content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_recruitmentdrive/.
 -- Analysis: docs/rsprox-analysis/quests/recruitment_drive.md (RSProx index
 -- 4413 and 4414).
 --

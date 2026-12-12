@@ -6,7 +6,7 @@
         --content OSRS-Content/osrs-content \
         --npc-json  $RMV/src/mapviewer/data/npc/npc-spawns-osrs.json \
         --obj-json  $RMV/src/mapviewer/data/obj/obj-spawns.json \
-        --out OSRS-Content/osrs-content/server/scripts/areas/world/configs \
+        --out OSRS-Content/osrs-content/server/scripts/osrs243/areas/world/configs \
         --report /tmp/spawn_report.txt \
         --source "dennisdev/rs-map-viewer"
 
@@ -21,7 +21,7 @@ ground is server state, so it has to come from outside the cache and then be
 docs/ITEM_AND_NPCS.md is the long form of why.
 
 A dump carries bare ids. This tree does not: a spawn names its npc, resolved
-through `configs/all.<type>.compack`. Rewriting an id as a name is what makes a
+through `configs/osrs243/all.<type>.compack`. Rewriting an id as a name is what makes a
 cache bump visible, because an id that has been reallocated between the dump's
 revision and this one stops meaning what the dump thought it meant --- and the
 dump's own `name` field is the second opinion that catches it.
@@ -30,7 +30,7 @@ Rules, in the order they run:
 
   1. **The id must exist** in this cache's config table. An id past the end is
      dropped, named in the report. So is an id whose symbol the table still
-     lists but whose record this cache deleted (`configs/all.npc` has no block
+     lists but whose record this cache deleted (`configs/osrs243/all.npc` has no block
      for it): rev 242 deleted the Lumbridge tutors that way.
   2. **The name must agree**, comparing case- and punctuation-insensitively and
      following `multinpc` chains --- a spawn of a multinpc *base* is correct and
@@ -70,7 +70,7 @@ import config_text
 
 
 def load_compack(path):
-    """`configs/all.<type>.compack` --- `id=name`, the id authority."""
+    """`configs/osrs243/all.<type>.compack` --- `id=name`, the id authority."""
     out = {}
     with open(path, encoding="utf-8") as handle:
         for line in handle:
@@ -83,7 +83,7 @@ def load_compack(path):
 
 
 def load_blocks(path):
-    """`configs/all.<type>` --- `[name]` blocks of `key=value`.
+    """`configs/osrs243/all.<type>` --- `[name]` blocks of `key=value`.
 
     First value wins for a repeated key, which is what the multi-valued keys
     (`multinpc1`, `multinpc2`, ...) need, since each is its own key anyway.
@@ -916,7 +916,7 @@ def fail_on_rules(problems, why):
     print("gen_spawns: %d override rule(s) %s -- nothing written:" % (len(problems), why), file=sys.stderr)
     for line in problems:
         print("  " + line, file=sys.stderr)
-    print("Re-audit each against the cache (configs/all.npc|obj.compack) and the dump; a renamed symbol takes "
+    print("Re-audit each against the cache (configs/osrs243/all.npc|obj.compack) and the dump; a renamed symbol takes "
           "its new name, a gone dump row takes the rule out.", file=sys.stderr)
     sys.exit(2)
 
@@ -935,9 +935,9 @@ def main():
     content = os.path.expanduser(args.content)
     configs = os.path.join(content, "configs")
 
-    npc_ids = load_compack(os.path.join(configs, "all.npc.compack"))
-    obj_ids = load_compack(os.path.join(configs, "all.obj.compack"))
-    npc_blocks = load_blocks(os.path.join(configs, "all.npc"))
+    npc_ids = load_compack(os.path.join(configs, "osrs243", "all.npc.compack"))
+    obj_ids = load_compack(os.path.join(configs, "osrs243", "all.obj.compack"))
+    npc_blocks = load_blocks(os.path.join(configs, "osrs243", "all.npc"))
     squares = load_squares(name_ids.tree_asset_dir(content, "maps"))
 
     known = {"npc": set(npc_ids.values()), "obj": set(obj_ids.values())}

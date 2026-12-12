@@ -1,8 +1,8 @@
 # Quest inventory for client-driven test planning
 
-Scope: `server/scripts/quests/` in
+Scope: `server/scripts/osrs243/quests/` in
 `/Users/matthewevers/Documents/git_repos/3draster-quest-driver/OSRS-Content/osrs-content`.
-`ls server/scripts/quests` shows **182 entries**, but three of those are not
+`ls server/scripts/osrs243/quests` shows **182 entries**, but three of those are not
 quests: `configs/` (shared `questcheat.constant`/`questpoints.varp`/
 `questscroll.constant`), `scripts/` (shared helper procs, see below) and
 `lc_quests.txt` (a reference list, see below). **The actual inventory is 179
@@ -46,7 +46,7 @@ explained in each row's `notes`).
 ## Column notes (`quest_inventory.tsv`)
 
 - **`varp`/`const_not_started`/`const_complete`**: primarily sourced from
-  `server/scripts/quests/scripts/quest_cheat.rs2`'s `~quest_cheat_complete`
+  `server/scripts/osrs243/quests/scripts/quest_cheat.rs2`'s `~quest_cheat_complete`
   proc, which has one hand-written arm per quest (`%<varp> >= ^<complete>`)
   for 166 of 179 dirs (it also documents that 140/166 of those constants
   agree value-for-value with the cache's own `quest.endstate` column). The
@@ -115,7 +115,7 @@ explained in each row's `notes`).
   proc. 305 such blocks exist across 80 quest dirs; 65 of those dirs have a
   block that clearly gates quest *progress* (not just a loot roll) and are
   marked `boss_fight=yes`. Concrete example — Dragon Slayer I, Elvarg:
-  `server/scripts/quests/quest_dragon/scripts/elvarg.rs2:22-28`
+  `server/scripts/osrs243/quests/quest_dragon/scripts/elvarg.rs2:22-28`
   (`[ai_queue3,elvarg]` → `if (%dragonquest < ^dragon_complete) { queue(dragon_complete, 0, 0); }`,
   duplicated for the multi-npc alive form at line 30). Fight Arena's four
   gladiator kills are each their own `[ai_queue3,...]` block:
@@ -145,7 +145,7 @@ explained in each row's `notes`).
 - **`notes`**: flags legacy/unnumbered bmp sets living alongside numbered
   ones, TODO/UNIMPLEMENTED/stub marker counts, empty quest directories, and
   (for 4 quests: `quest_gobdip`, `quest_theslugmenace`, `quest_doric`,
-  `quest_imp`) a drift where `server/scripts/selftest/quests/<dir>/scenes/*.bmp` fixture
+  `quest_imp`) a drift where `server/scripts/osrs243/selftest/quests/<dir>/scenes/*.bmp` fixture
   images are checked in but no `bmp_` debugproc currently exists in that
   quest's scripts to reproduce them — those are stale screenshots from an
   earlier pass of the content, not evidence about the current build.
@@ -180,7 +180,7 @@ real) before it is a scripting task.
 
 ## `lc_quests.txt`
 
-`server/scripts/quests/lc_quests.txt` (131 lines, no header, one
+`server/scripts/osrs243/quests/lc_quests.txt` (131 lines, no header, one
 `quest_<dir>` name per line) is a **lookup/reference table, not executable
 content and not a manifest read by the compiler**. It lists which quest
 directories originate from LostCity's own reference `.rs2` source tree (the
@@ -194,11 +194,11 @@ anywhere in `server/scripts`" → author from the wiki with no LC scaffold to
 crib from). It has no bearing on which quests are complete, tested, or
 even present in this tree today — several dirs it lists have since been
 fully rewritten past whatever LC originally offered, and several dirs in
-`server/scripts/quests/` (the newer OSRS-only quests, e.g. `quest_atfirstlight`,
+`server/scripts/osrs243/quests/` (the newer OSRS-only quests, e.g. `quest_atfirstlight`,
 `quest_kingdomdivided`, `quest_curseofarrav`) correctly have **no** entry in
 it at all, because LostCity (frozen ~2004-05) predates them.
 
-## `server/scripts/quests/scripts/` — shared quest helpers
+## `server/scripts/osrs243/quests/scripts/` — shared quest helpers
 
 Three files, all proc libraries every individual quest's `.rs2` calls into
 rather than reimplementing:
@@ -245,11 +245,11 @@ rather than reimplementing:
 There is **no single canonical spec doc** for the exact
 `<abbr>bmp_NN_<scene>` naming scheme — it's documented per-quest, at the top
 of each quest's own `*bmp*.rs2` file (e.g.
-`server/scripts/quests/quest_atfirstlight/scripts/*bmp*.rs2`'s header:
+`server/scripts/osrs243/quests/quest_atfirstlight/scripts/*bmp*.rs2`'s header:
 *"At First Light — Gate D named-BMP setup. Each debugproc parks on ONE
 authored mesbox / chathead / p_choice / journal / complete scroll so
 `TORIRS_EXIT_BMP` is not a washed tele with only 'godmode on'."*) and in a
-matching `server/scripts/selftest/quests/<quest_dir>/scenes/INTERACTIONS.txt` manifest
+matching `server/scripts/osrs243/selftest/quests/<quest_dir>/scenes/INTERACTIONS.txt` manifest
 (column 1 = the `.bmp` filename stem, column 2 = the
 `TORIRS_NET_CHEAT` debugproc that produces it), plus disclosure of that
 quest's own `Allowed leftovers` list. The house *rules* for the convention
@@ -276,7 +276,7 @@ this end-to-end for a whole quest today (unlike the canoe/sailing pilots,
 which do have `tools/content_selftest.py` / `tools/sailing_harness.py`) —
 each quest's BMP set is currently produced by an agent hand-running this
 recipe once per named scene during its audit pass, and the resulting
-`.bmp` files are committed under `server/scripts/selftest/quests/quest_<name>/scenes/`
+`.bmp` files are committed under `server/scripts/osrs243/selftest/quests/quest_<name>/scenes/`
 alongside that quest's `INTERACTIONS.txt`. `docs/CONTENT_SELFTEST.md`
 describes the *sibling*, more mature pattern this should probably converge
 toward (a persistent client+embedded server on one controlled clock, driven
@@ -289,7 +289,7 @@ marked validated simply because the canoe pilot passes").
 
 ## Quest journal — how it's opened, and how a client could read "complete"
 
-`server/scripts/interface_questjournal/scripts/quest_journal.rs2` is the
+`server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` is the
 one dispatcher for all ~190 quests' journals. Flow:
 
 1. **Opening it**: `[if_button2,questlist:list]` (op2, "Read journal:" on a

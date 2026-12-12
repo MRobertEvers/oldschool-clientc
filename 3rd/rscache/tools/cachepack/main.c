@@ -62,7 +62,7 @@ usage(void)
         "  prints those keys per type for the profile.\n"
         "\n"
         "  unpack  writes pack/<rev>/<type>.pack (id=name, seeded from the cache's gameval\n"
-        "          table), configs/all.<type> (text records) and meta.ini.\n"
+        "          table), configs/<rev>/all.<type> (text records) and meta.ini.\n"
         "          Existing pack names are never overwritten. With --compare DIR, also\n"
         "          writes a LostCity-style review queue under\n"
         "          configs/_unpack/<rev>/ (new ids, .merge for changed records, stale\n"

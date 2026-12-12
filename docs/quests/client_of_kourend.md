@@ -155,9 +155,9 @@ and a five-line varp overlay.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_clientofkourend/configs/clientofkourend.constant` | State values, route coordinates, altar range, lamp count | Broadly correct; states 2/3/6 have no production writers |
-| `server/scripts/quests/quest_clientofkourend/configs/clientofkourend.varp` | Native permanent carrier overlay | Correct carrier properties; bit fields come from shared cache config |
-| `server/scripts/quests/quest_clientofkourend/scripts/clientofkourend.rs2` | Start, interviews, items, altar, finale, completion, journal, and debug | Playable outline with unsafe transactions, compressed route, wrong/unusable reward, and stale deferred claims |
+| `server/scripts/osrs243/quests/quest_clientofkourend/configs/clientofkourend.constant` | State values, route coordinates, altar range, lamp count | Broadly correct; states 2/3/6 have no production writers |
+| `server/scripts/osrs243/quests/quest_clientofkourend/configs/clientofkourend.varp` | Native permanent carrier overlay | Correct carrier properties; bit fields come from shared cache config |
+| `server/scripts/osrs243/quests/quest_clientofkourend/scripts/clientofkourend.rs2` | Start, interviews, items, altar, finale, completion, journal, and debug | Playable outline with unsafe transactions, compressed route, wrong/unusable reward, and stale deferred claims |
 
 The file header says the Kourend Castle Teleport unlock is deferred. That is
 stale: `skill_magic/scripts/spells/teleport.rs2` already refuses the Kourend
@@ -169,11 +169,11 @@ the quest script.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow` | Native quest metadata | Missing current prerequisite, required item, reward, XP, and unlock declarations |
-| `configs/all.varp`, `configs/all.varbit` | Quest, visibility, legacy, and Copper state | Native state is sufficient; no second progress variable is needed |
-| `configs/all.npc` | Veos wrappers/leaves and controlled-Veos asset | World actors exist; `veos_controlled` is available but unused |
-| `configs/all.obj` | Scroll, quill, orb, correct lamp, memoirs, collar | Correct assets exist; current completion grants a different quest's lamp |
-| `configs/all.loc` | Old Memorial | `kourendwoodland_statue` exists with Inspect but has no recharge handler |
+| `configs/osrs243/all.dbrow` | Native quest metadata | Missing current prerequisite, required item, reward, XP, and unlock declarations |
+| `configs/osrs243/all.varp`, `configs/osrs243/all.varbit` | Quest, visibility, legacy, and Copper state | Native state is sufficient; no second progress variable is needed |
+| `configs/osrs243/all.npc` | Veos wrappers/leaves and controlled-Veos asset | World actors exist; `veos_controlled` is available but unused |
+| `configs/osrs243/all.obj` | Scroll, quill, orb, correct lamp, memoirs, collar | Correct assets exist; current completion grants a different quest's lamp |
+| `configs/osrs243/all.loc` | Old Memorial | `kourendwoodland_statue` exists with Inspect but has no recharge handler |
 | `areas/world/configs/m28_57.spawn` | Piscarilius Veos | Spawned and visibility-gated |
 | `areas/world/configs/m47_50.spawn` | Port Sarim Veos | Spawned and visibility-gated |
 | `areas/world/configs/m28_58.spawn`, `m27_56.spawn`, `m23_56.spawn`, `m24_58.spawn`, `m26_58.spawn` | Five storekeepers | All canonical interview owners are spawned |

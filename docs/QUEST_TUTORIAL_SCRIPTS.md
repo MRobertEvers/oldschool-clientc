@@ -7,7 +7,7 @@ finished in VS Code (the last is entirely the editor's).
 
 ## Stages and places
 
-`server/scripts/quests/quest_thistlewick/configs/quest_thistlewick.constant`
+`server/scripts/osrs243/quests/quest_thistlewick/configs/quest_thistlewick.constant`
 
 ```
 // Thistlewick: the values the quest's variable takes, named so a script reads
@@ -42,7 +42,7 @@ finished in VS Code (the last is entirely the editor's).
 
 ## The quest's variable (written by Triggers > New quest)
 
-`server/scripts/quests/quest_thistlewick/configs/quest_thistlewick.varp`
+`server/scripts/osrs243/quests/quest_thistlewick/configs/quest_thistlewick.varp`
 
 ```
 // Thistlewick: the quest's progress, one number for each player.
@@ -64,7 +64,7 @@ wholeread=deny
 
 ## Dialogue, triggers, cutscene, journal, rewards, cheats
 
-`server/scripts/quests/quest_thistlewick/scripts/quest_thistlewick.rs2`
+`server/scripts/osrs243/quests/quest_thistlewick/scripts/quest_thistlewick.rs2`
 
 ```
 // The Thistlewick Howl: a custom quest in the village of Thistlewick, the four

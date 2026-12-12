@@ -6,7 +6,7 @@ so `[oplocu,_farming_crop]` can answer "use an item on a growing crop" once,
 instead of one name binding per morph. There are 1,102 of them.
 
 The source of truth is the multiloc table of each patch wrapper in
-`configs/all.loc` -- the cache's own statement of which locs a patch can remorph
+`configs/osrs243/all.loc` -- the cache's own statement of which locs a patch can remorph
 into. Weeds and bare-patch states are excluded: they already carry
 `[oploc*,<name>]` bindings, and a name binding wins over a category one, so
 including them would add a second answer that never runs.
@@ -27,8 +27,8 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_LOC = os.path.join(CONTENT, "configs", "all.loc")
-OUT = os.path.join(CONTENT, "server", "scripts", "skill_farming", "configs",
+ALL_LOC = os.path.join(CONTENT, "configs", "osrs243", "all.loc")
+OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_farming", "configs",
                    "farming_crop.loc")
 
 WRAPPERS = [
@@ -53,7 +53,7 @@ WRAPPERS = [
 HEADER = """// Generated: every growing-crop morph of a farming patch, in one category.
 //
 // Source is the multiloc tables of one wrapper per patch family in
-// configs/all.loc (allotment, flower, herb, hops, bush, tree, fruit tree,
+// configs/osrs243/all.loc (allotment, flower, herb, hops, bush, tree, fruit tree,
 // hardwood, spirit, calquat, celastrus, crystal, redwood, cactus, mushroom,
 // belladonna), minus every weeds / bare-patch state.
 //

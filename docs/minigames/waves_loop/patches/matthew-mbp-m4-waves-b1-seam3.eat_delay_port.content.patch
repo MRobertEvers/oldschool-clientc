@@ -9,10 +9,10 @@ index e7e549b576..4f0a9edcdf 100644
 +7223=varp7223_consume_combo_delay
 +7224=varp7224_consume_food_delay
 +7225=varp7225_consume_potion_delay
-diff --git a/osrs239-content/server/scripts/bosses/boss_tormented_demons/scripts/td_consumables.rs2 b/osrs239-content/server/scripts/bosses/boss_tormented_demons/scripts/td_consumables.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/bosses/boss_tormented_demons/scripts/td_consumables.rs2 b/osrs239-content/server/scripts/osrs243/bosses/boss_tormented_demons/scripts/td_consumables.rs2
 index 72366704f2..0188246bac 100644
---- a/osrs239-content/server/scripts/bosses/boss_tormented_demons/scripts/td_consumables.rs2
-+++ b/osrs239-content/server/scripts/bosses/boss_tormented_demons/scripts/td_consumables.rs2
+--- a/osrs239-content/server/scripts/osrs243/bosses/boss_tormented_demons/scripts/td_consumables.rs2
++++ b/osrs239-content/server/scripts/osrs243/bosses/boss_tormented_demons/scripts/td_consumables.rs2
 @@ -171,9 +171,12 @@ if (stat(hitpoints) >= stat_base(hitpoints)) {
  }
  mes("Even as the flesh burns your throat, you feel your wounds begin to mend.");
@@ -29,10 +29,10 @@ index 72366704f2..0188246bac 100644
  
  // "Healing scales with Hitpoints level, capping at 18 at level 99" is the only
  // point the wiki publishes, so the curve is that ratio and nothing more.
-diff --git a/osrs239-content/server/scripts/general/scripts/food.rs2 b/osrs239-content/server/scripts/general/scripts/food.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/general/scripts/food.rs2 b/osrs239-content/server/scripts/osrs243/general/scripts/food.rs2
 index d09029d2d4..ac4b3e2905 100644
---- a/osrs239-content/server/scripts/general/scripts/food.rs2
-+++ b/osrs239-content/server/scripts/general/scripts/food.rs2
+--- a/osrs239-content/server/scripts/osrs243/general/scripts/food.rs2
++++ b/osrs239-content/server/scripts/osrs243/general/scripts/food.rs2
 @@ -32,15 +32,23 @@
  // instead of a three-bite 12, and the 32 pie, 8 pizza and 7 filled-potato
  // records were bound to nothing at all and could not be eaten.
@@ -140,10 +140,10 @@ index d09029d2d4..ac4b3e2905 100644
 +// No p_stopaction either: OldSchool fights on through an eat
 +// (consume_shared.rs2 says why, and what the flinch did to the delay).
 +~consume_food_taken($eat_delay, $attack_delay, $combo);
-diff --git a/osrs239-content/server/scripts/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2 b/osrs239-content/server/scripts/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2 b/osrs239-content/server/scripts/osrs243/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
 index 4a8f10bc04..9b930613a5 100644
---- a/osrs239-content/server/scripts/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
-+++ b/osrs239-content/server/scripts/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/minigames/minigame_nightmarezone/scripts/nightmarezone_potion.rs2
 @@ -18,6 +18,9 @@
  [opheld1,nzone1doseoverloadpotion] @consume_effect_nzone_overload;
  
@@ -229,10 +229,10 @@ index 4a8f10bc04..9b930613a5 100644
  
  [proc,nzone_super_magic_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/anti_poison.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/anti_poison.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/anti_poison.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/anti_poison.rs2
 index a5b9e16c1b..7ea690c13b 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/anti_poison.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/anti_poison.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/anti_poison.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/anti_poison.rs2
 @@ -33,26 +33,30 @@
  @consume_effect_super_antipoison;
  
@@ -268,10 +268,10 @@ index a5b9e16c1b..7ea690c13b 100644
  
  [proc,antipoison_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/antifire_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/antifire_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/antifire_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/antifire_potion.rs2
 index bd8d99b974..7e02ccba2e 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/antifire_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/antifire_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/antifire_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/antifire_potion.rs2
 @@ -20,6 +20,9 @@
  [opheld1,1dose1antidragon] @consume_effect_antifire;
  
@@ -356,10 +356,10 @@ index bd8d99b974..7e02ccba2e 100644
  
  [proc,extended_super_antifire_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/ape_atoll_food.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/ape_atoll_food.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ape_atoll_food.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ape_atoll_food.rs2
 index bbe57e6fbb..f0b6fb2e73 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/ape_atoll_food.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/ape_atoll_food.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ape_atoll_food.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ape_atoll_food.rs2
 @@ -16,10 +16,12 @@
  @consume_ape_atoll_food(11);
  
@@ -375,10 +375,10 @@ index bbe57e6fbb..f0b6fb2e73 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/attack_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/attack_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/attack_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/attack_potion.rs2
 index fa76395b0d..06949bab92 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/attack_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/attack_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/attack_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/attack_potion.rs2
 @@ -32,6 +32,9 @@
  @consume_effect_super_attack_potion;
  
@@ -416,10 +416,10 @@ index fa76395b0d..06949bab92 100644
  
  [proc,attack_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/barbarian_mix.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/barbarian_mix.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/barbarian_mix.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/barbarian_mix.rs2
 index 963ba5c0a9..c83994017d 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/barbarian_mix.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/barbarian_mix.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/barbarian_mix.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/barbarian_mix.rs2
 @@ -56,19 +56,21 @@
  [opheld1,brutal_2doseancientbrew] @consume_effect_brutal_mix;
  
@@ -462,10 +462,10 @@ index 963ba5c0a9..c83994017d 100644
  
  // ---------------------------------------------------------------------------
  // One switch over both rungs. Every arm is the base potion's own constants —
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/br_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/br_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/br_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/br_potion.rs2
 index 0409550ad7..c19caa5a7f 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/br_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/br_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/br_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/br_potion.rs2
 @@ -49,6 +49,9 @@
  [opheld1,br_sanfew_salve_1_dose] @consume_effect_br_potion;
  
@@ -487,10 +487,10 @@ index 0409550ad7..c19caa5a7f 100644
  
  [proc,br_potion_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/castlewars_brew.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/castlewars_brew.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/castlewars_brew.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/castlewars_brew.rs2
 index 063c9d31d3..633341b2ea 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/castlewars_brew.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/castlewars_brew.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/castlewars_brew.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/castlewars_brew.rs2
 @@ -22,6 +22,9 @@
  [opheld1,1dose_castlewars_skill_potion] @consume_effect_castlewars_brew;
  
@@ -512,10 +512,10 @@ index 063c9d31d3..633341b2ea 100644
  
  [proc,castlewars_brew_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/combat_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/combat_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/combat_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/combat_potion.rs2
 index 402a60dcad..3feaf1efef 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/combat_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/combat_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/combat_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/combat_potion.rs2
 @@ -31,6 +31,9 @@
  [opheld1,1dosecombat] @consume_effect_combat_potion;
  
@@ -579,10 +579,10 @@ index 402a60dcad..3feaf1efef 100644
  
  [proc,divine_combat_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/cox_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/cox_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2
 index 83c2465863..3f8fee6361 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/cox_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/cox_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2
 @@ -57,6 +57,9 @@
  [opheld1,raids_vial_elder_weak_1] @elder_potion_t1;
  
@@ -1045,10 +1045,10 @@ index 83c2465863..3f8fee6361 100644
  
  [proc,cox_antipoison_immunity](obj $dose)(int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/deadman_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/deadman_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/deadman_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/deadman_potion.rs2
 index 005306a421..9e9ddfa6f6 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/deadman_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/deadman_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/deadman_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/deadman_potion.rs2
 @@ -14,6 +14,9 @@
  [opheld1,1dosecombat_deadman_starter] @consume_effect_deadman_combat_potion;
  
@@ -1091,10 +1091,10 @@ index 005306a421..9e9ddfa6f6 100644
  
  [proc,blighted_overload_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/defence_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/defence_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/defence_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/defence_potion.rs2
 index 4100feb442..663bc5e7b5 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/defence_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/defence_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/defence_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/defence_potion.rs2
 @@ -26,6 +26,9 @@
  @consume_effect_super_defence_potion;
  
@@ -1131,10 +1131,10 @@ index 4100feb442..663bc5e7b5 100644
  
  [proc,defence_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/divine_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/divine_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/divine_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/divine_potion.rs2
 index b1e481c675..e57efc28c3 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/divine_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/divine_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/divine_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/divine_potion.rs2
 @@ -52,6 +52,9 @@
  
  // wiki Divine_super_attack_potion: Attack +5 +15% (super tier)
@@ -1240,10 +1240,10 @@ index b1e481c675..e57efc28c3 100644
  
  [proc,divine_battlemage_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/energy_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/energy_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/energy_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/energy_potion.rs2
 index 6e3b6ce876..e67ee0c4d3 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/energy_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/energy_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/energy_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/energy_potion.rs2
 @@ -29,6 +29,9 @@
  [opheld1,1dose1energy] @consume_effect_energy;
  
@@ -1328,10 +1328,10 @@ index 6e3b6ce876..e67ee0c4d3 100644
  
  [proc,extended_stamina_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/god_brew.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/god_brew.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/god_brew.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/god_brew.rs2
 index 686012feaf..24c45c2eba 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/god_brew.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/god_brew.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/god_brew.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/god_brew.rs2
 @@ -33,6 +33,9 @@
  [opheld1,1dosepotionofzamorak] @consume_effect_zamorak_brew;
  
@@ -1416,10 +1416,10 @@ index 686012feaf..24c45c2eba 100644
  
  [proc,armadyl_brew_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/hunter_meat.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/hunter_meat.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_meat.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_meat.rs2
 index 5931f4dd0a..8b779c1fda 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/hunter_meat.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/hunter_meat.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_meat.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_meat.rs2
 @@ -22,6 +22,9 @@
  [opheld1,antelopemoon_cooked] @eat_hunter_meat(last_slot, last_item);
  
@@ -1440,10 +1440,10 @@ index 5931f4dd0a..8b779c1fda 100644
  
  // 0 = no extra effect, 1 = restore run energy, 2 = poison/venom treatment.
  [proc,hunter_meat_data](obj $meat)(int, int, int)
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/hunter_mix.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/hunter_mix.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_mix.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_mix.rs2
 index 0a0a67451c..4f38bce8db 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/hunter_mix.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/hunter_mix.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_mix.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/hunter_mix.rs2
 @@ -37,6 +37,9 @@
  [opheld1,hunter_mix_moonmoth_1dose] @consume_effect_hunter_mix;
  
@@ -1469,10 +1469,10 @@ index 0a0a67451c..4f38bce8db 100644
  
  [proc,hunter_mix_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/inferno_potions.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/inferno_potions.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/inferno_potions.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/inferno_potions.rs2
 index 69f6ad1acf..eb761cbec9 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/inferno_potions.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/inferno_potions.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/inferno_potions.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/inferno_potions.rs2
 @@ -48,6 +48,9 @@
  [opheld1,1dosebastion] @consume_effect_bastion;
  
@@ -1578,10 +1578,10 @@ index 69f6ad1acf..eb761cbec9 100644
  
  [proc,prayer_regen_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/kebab.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/kebab.rs2
 index 28cb6b7b84..9bf150ea94 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/kebab.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/kebab.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/kebab.rs2
 @@ -23,6 +23,9 @@ if (%varbit_forget_quest = ^forget_eat_kebab) {
  @consume_effect_kebab;
  
@@ -1599,10 +1599,10 @@ index 28cb6b7b84..9bf150ea94 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/magic_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/magic_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/magic_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/magic_potion.rs2
 index c84326e131..c32fba2f01 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/magic_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/magic_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/magic_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/magic_potion.rs2
 @@ -15,6 +15,9 @@
  @consume_effect_magic_potion;
  
@@ -1624,10 +1624,10 @@ index c84326e131..c32fba2f01 100644
  
  [proc,magic_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/misc_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/misc_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/misc_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/misc_potion.rs2
 index 47fcab0c0a..88c2193cdd 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/misc_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/misc_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/misc_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/misc_potion.rs2
 @@ -31,6 +31,9 @@
  [opheld1,cup_guthix_rest_1] @consume_effect_guthix_rest;
  
@@ -1774,10 +1774,10 @@ index 47fcab0c0a..88c2193cdd 100644
  
  [proc,battlemage_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/poison_karambwan.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/poison_karambwan.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/poison_karambwan.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/poison_karambwan.rs2
 index 67e2cb81d8..caf76a1f27 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/poison_karambwan.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/poison_karambwan.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/poison_karambwan.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/poison_karambwan.rs2
 @@ -13,17 +13,24 @@
  @consume_effect_mort_slimey_eel_cooked;
  
@@ -1812,10 +1812,10 @@ index 67e2cb81d8..caf76a1f27 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/prayer_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/prayer_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/prayer_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/prayer_potion.rs2
 index fdeffa202a..360e0fbade 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/prayer_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/prayer_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/prayer_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/prayer_potion.rs2
 @@ -29,24 +29,28 @@
  @consume_effect_super_restore;
  
@@ -1849,10 +1849,10 @@ index fdeffa202a..360e0fbade 100644
  
  [proc,prayer_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/ranging_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/ranging_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ranging_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ranging_potion.rs2
 index f4154ab69f..95593aa04f 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/ranging_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/ranging_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ranging_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ranging_potion.rs2
 @@ -15,6 +15,9 @@
  @consume_effect_ranging_potion;
  
@@ -1874,10 +1874,10 @@ index f4154ab69f..95593aa04f 100644
  
  [proc,ranging_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/restore_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/restore_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/restore_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/restore_potion.rs2
 index d180b15303..5019bb5eb5 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/restore_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/restore_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/restore_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/restore_potion.rs2
 @@ -33,6 +33,9 @@
  [opheld1,1dosestatrestore] @consume_effect_restore_potion;
  
@@ -1941,10 +1941,10 @@ index d180b15303..5019bb5eb5 100644
  
  [proc,menaphite_remedy_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/sara_brew.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/sara_brew.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/sara_brew.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/sara_brew.rs2
 index 981bbd90f8..9939d2af73 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/sara_brew.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/sara_brew.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/sara_brew.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/sara_brew.rs2
 @@ -19,6 +19,9 @@
  @consume_effect_sara_brew;
  
@@ -1966,10 +1966,10 @@ index 981bbd90f8..9939d2af73 100644
  
  [proc,sara_brew_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/skill_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/skill_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/skill_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/skill_potion.rs2
 index 3d0d4dc1ec..4cf7faa51e 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/skill_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/skill_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/skill_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/skill_potion.rs2
 @@ -22,6 +22,9 @@
  [opheld1,1dose1agility] @consume_effect_agility;
  
@@ -2075,10 +2075,10 @@ index 3d0d4dc1ec..4cf7faa51e 100644
  
  [proc,super_hunter_potion_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/snail.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/snail.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/snail.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/snail.rs2
 index 5a7136824d..ca9f77449a 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/snail.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/snail.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/snail.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/snail.rs2
 @@ -16,6 +16,9 @@
  @consume_snail(7, 9);
  
@@ -2096,10 +2096,10 @@ index 5a7136824d..ca9f77449a 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/strange_fruit.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/strange_fruit.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strange_fruit.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strange_fruit.rs2
 index 4d2ebcb5b9..66161efc76 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/strange_fruit.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/strange_fruit.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strange_fruit.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strange_fruit.rs2
 @@ -10,11 +10,13 @@
  @consume_effect_strange_fruit;
  
@@ -2116,10 +2116,10 @@ index 4d2ebcb5b9..66161efc76 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/strength_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/strength_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strength_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strength_potion.rs2
 index f6be9e16f5..bb56c71421 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/strength_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/strength_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strength_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/strength_potion.rs2
 @@ -27,6 +27,9 @@
  @consume_effect_super_strength_potion;
  
@@ -2156,10 +2156,10 @@ index f6be9e16f5..bb56c71421 100644
  
  [proc,strength_potion_next_dose](obj $dose)(obj)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/ugthanki_kebab_bad.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/ugthanki_kebab_bad.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ugthanki_kebab_bad.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ugthanki_kebab_bad.rs2
 index 5ef7498a84..a100087c88 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/ugthanki_kebab_bad.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/ugthanki_kebab_bad.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ugthanki_kebab_bad.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/ugthanki_kebab_bad.rs2
 @@ -10,6 +10,9 @@
  @consume_effect_ugthanki_kebab_bad;
  
@@ -2177,10 +2177,10 @@ index 5ef7498a84..a100087c88 100644
 -p_stopaction;
 -p_delay(^eat_delay);
 +~consume_food_taken(^eat_delay, 3, false);
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/varlamore_potion.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/varlamore_potion.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/varlamore_potion.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/varlamore_potion.rs2
 index dbfd607701..db1ab3f3ae 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/varlamore_potion.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/varlamore_potion.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/varlamore_potion.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/varlamore_potion.rs2
 @@ -26,6 +26,9 @@
  [opheld1,1dosemoonlightpotion] @consume_effect_moonlight_potion;
  
@@ -2223,10 +2223,10 @@ index dbfd607701..db1ab3f3ae 100644
  
  [proc,haemostatic_dressing_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/venom_cure.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/venom_cure.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/venom_cure.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/venom_cure.rs2
 index 421194bef8..fd2aecd155 100644
---- a/osrs239-content/server/scripts/player/scripts/consumption/venom_cure.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/venom_cure.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/venom_cure.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/venom_cure.rs2
 @@ -44,6 +44,9 @@
  [opheld1,antidote+1] @consume_effect_antidote_plus;
  
@@ -2332,11 +2332,11 @@ index 421194bef8..fd2aecd155 100644
  
  [proc,extended_antivenom_plus_dose_step](obj $dose)(obj, int)
  switch_obj($dose) {
-diff --git a/osrs239-content/server/scripts/player/scripts/consumption/consume_shared.rs2 b/osrs239-content/server/scripts/player/scripts/consumption/consume_shared.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/consumption/consume_shared.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/consume_shared.rs2
 new file mode 100644
 index 0000000000..7e362a2199
 --- /dev/null
-+++ b/osrs239-content/server/scripts/player/scripts/consumption/consume_shared.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/consumption/consume_shared.rs2
 @@ -0,0 +1,171 @@
 +// The consume timers every food, potion and mix shares.
 +//
@@ -2509,11 +2509,11 @@ index 0000000000..7e362a2199
 +    return(1);
 +}
 +return(0);
-diff --git a/osrs239-content/server/scripts/player/configs/consumption/consume_delay.varp b/osrs239-content/server/scripts/player/configs/consumption/consume_delay.varp
+diff --git a/osrs239-content/server/scripts/osrs243/player/configs/consumption/consume_delay.varp b/osrs239-content/server/scripts/osrs243/player/configs/consumption/consume_delay.varp
 new file mode 100644
 index 0000000000..700af75d60
 --- /dev/null
-+++ b/osrs239-content/server/scripts/player/configs/consumption/consume_delay.varp
++++ b/osrs239-content/server/scripts/osrs243/player/configs/consumption/consume_delay.varp
 @@ -0,0 +1,28 @@
 +// The three consume timers (player/scripts/consumption/consume_shared.rs2).
 +//

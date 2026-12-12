@@ -69,7 +69,7 @@ The work is complete only when every row has an evidence-backed disposition, an 
 ## Non-negotiable rules
 
 1. Do not add `transmit=yes` solely because a CS2 script mentions a varp.
-2. Treat `configs/all.varbit` as the authority for shared carrier varps. Never introduce a whole-varp write that can clobber packed varbits.
+2. Treat `configs/osrs243/all.varbit` as the authority for shared carrier varps. Never introduce a whole-varp write that can clobber packed varbits.
 3. Do not assume equal names or equal IDs mean equal semantics across revisions. Confirm the value from both the CS2 consumer and the server producer.
 4. Route server mutations through the normal varp setter and transmission path. Do not add direct `player->varps[id]` writes.
 5. Decide initialization, update timing, and persistence together. A varp that updates correctly but is missing on login is still incomplete.
@@ -89,7 +89,7 @@ Add a tool that records, for every CS2 varp reference:
 - calling scripts and interface hook/component entry points where recoverable;
 - server `.rs2` references and mutation sites;
 - existing `.varp` definition and `transmit`, `scope`, and `protect` fields;
-- base-var carrier information from `configs/all.varbit`;
+- base-var carrier information from `configs/osrs243/all.varbit`;
 - cache `clientcode`, if any;
 - direct C references and direct array writes.
 

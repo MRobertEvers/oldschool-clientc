@@ -31,7 +31,7 @@ LOADOUTS = os.path.join(ROOT, "test", "raids", "fixtures", "loadouts")
 BASE = os.path.join(ROOT, "test", "raids", "fixtures", "fresh_lumbridge.ini")
 KEEP = ("stats", "inv", "inv_var", "worn", "worn_var")
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-QUEST_CHEAT = os.path.join(CONTENT, "server", "scripts", "quests", "scripts",
+QUEST_CHEAT = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "scripts",
                            "quest_cheat.rs2")
 
 
@@ -153,14 +153,14 @@ end
 
 def varp_names(content=CONTENT):
     """The varp name table the server boots with, id -> name: the cache's
-    (configs/all.varp.compack, `<id>=<name>` lines) and our names
+    (configs/osrs243/all.varp.compack, `<id>=<name>` lines) and our names
     (pack/<rev>/varp.names and each lane's, with the ids the build gives them:
     tools/name_ids.py). Empty when the content tree is not checked out
     here."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import name_ids  # noqa: E402
     names = {}
-    path = os.path.join(content, "configs", "all.varp.compack")
+    path = os.path.join(content, "configs", "osrs243", "all.varp.compack")
     if os.path.exists(path):
         for line in open(path):
             m = re.match(r"^(\d+)=(\w+)\s*$", line)

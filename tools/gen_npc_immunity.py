@@ -39,10 +39,10 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-COMPACK = os.path.join(CONTENT, "configs", "all.npc.compack")
-SERVER_FIELDS = os.path.join(CONTENT, "server", "scripts", "_explicit", "configs",
+COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack")
+SERVER_FIELDS = os.path.join(CONTENT, "server", "scripts", "osrs243", "_explicit", "configs",
                              "server_fields.generated.npc")
-OUT = os.path.join(CONTENT, "server", "scripts", "npc", "configs", "npc_immunity.generated.npc")
+OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs", "npc_immunity.generated.npc")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_infobox as wi  # noqa: E402
 

@@ -172,7 +172,7 @@ What was actually missing/broken differs per hazard:
   `tearsofguthix_hazards.lua` rows `obstacle.press_from_src` /
   `obstacle.press_from_adjacent`. The likely real fix (`blockrange=0` on
   the loc, matching its own working cache-sibling `brew_stepping_stone`,
-  which already carries `blockrange=0`) lives in `configs/all.loc` — a
+  which already carries `blockrange=0`) lives in `configs/osrs243/all.loc` — a
   machine-unpacked cache dump ("Unpacked by cachepack... lossy", its own
   header says, not meant for hand edits) OUTSIDE `quest_tearsofguthix`'s
   directory, and this engine's loc loader does not merge a quest-owned
@@ -183,7 +183,7 @@ What was actually missing/broken differs per hazard:
   own working `next_loc_stage` override pattern does not generalise here:
   that symbol has no base `all.loc` entry to lose the race against). Bigger
   and riskier than this pass's own directory-scoped budget; flagged for
-  whoever owns `configs/all.loc` / the shared reach-check system next.
+  whoever owns `configs/osrs243/all.loc` / the shared reach-check system next.
 
 ### parity1d pass (2026-09-23) — the wall beast reveal; the agility obstacle's real blocker
 
@@ -193,7 +193,7 @@ override)"; (2) check whether the wall beast npc has a second name/op form
 and use it for the disguised-name reveal.
 
 - **Agility obstacle — investigated further, STILL NOT FIXABLE from
-  `configs/all.loc`, and the brief's own `blockrange=0` hunch is now
+  `configs/osrs243/all.loc`, and the brief's own `blockrange=0` hunch is now
   DISPROVEN, not just untried.** Read the exact collision code rather than
   extrapolating from `brew_stepping_stone`'s sibling field:
   `apply_loc_collision`'s `RSCACHE_LOC_SHAPE_FLOOR_DECORATION` branch (the
@@ -220,7 +220,7 @@ and use it for the disguised-name reveal.
   `legs_left`, but now documented with the code paths a future engine-owning
   pass needs instead of the unverified `blockrange` guess.
 - **Wall beast disguised name — FIXED.** Checked exactly what the brief
-  asked: `configs/all.npc` already carries a second, already-named form,
+  asked: `configs/osrs243/all.npc` already carries a second, already-named form,
   `[swamp_wallbeast_combat]` ("Wall beast", `op2=Attack`, the SAME stat1-4
   parity1c's overlay already used) — parity1c's own notebook said this
   engine had "no npc_settype/runtime-retype opcode anywhere" and left the

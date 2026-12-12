@@ -82,7 +82,7 @@ read_masks(
     int size = 0;
     int count = 0;
 
-    snprintf(path, sizeof(path), "%s/configs/all.seq", content);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.seq", content);
     char* text = read_file(path, &size);
     snprintf(header, sizeof(header), "\n[%s]\n", seq);
     char* at = strstr(text, header);

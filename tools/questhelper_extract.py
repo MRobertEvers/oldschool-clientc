@@ -6,7 +6,7 @@ The RuneLite Quest Helper under
 defines how to *test* a quest (`steps.put(N, …)` = quest varbit values) and
 names every subject via `net.runelite.api.gameval.*`. Those gameval constants
 are the osrs239 cache's own names — lowercased they should resolve in
-`OSRS-Content/osrs-content/configs/all.*.compack`.
+`OSRS-Content/osrs-content/configs/osrs243/all.*.compack`.
 
 This tool is the lane's §4.1 "measure first" gate
 (`docs/QUESTHELPER_CONTENT_PORT_QUEUE.md`, `docs/PORTING_GUIDE.md` §4.6).
@@ -202,7 +202,7 @@ def extract(helper_dir: Path, content: Path) -> dict:
     configs = content / "configs"
     # Both layers of the namespace: the cache's member index and our name
     # tables (quest rows the server adds live in the latter).
-    dbrow_names = load_compack_names(configs / "all.dbrow.compack")
+    dbrow_names = load_compack_names(configs / "osrs243/all.dbrow.compack")
     dbrow_names |= load_our_names(content, "dbrow")
     resolved: dict[str, list[tuple[str, bool, str]]] = {}
     unresolved: list[tuple[str, str]] = []

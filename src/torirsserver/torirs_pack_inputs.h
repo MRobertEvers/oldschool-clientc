@@ -25,7 +25,7 @@
  * content root the build read, or absolute (it starts with `/`, or a drive
  * letter and `:`) when the file was outside it: sscompile's output usually
  * is. With a `root` line, a file outside the content root but under the root
- * is spelled through it (`../../server/scripts/areas/x.spawn` for a content
+ * is spelled through it (`../../server/scripts/osrs243/areas/x.spawn` for a content
  * root of `assets/osrs1`), so a package that stages the tree as it is boots
  * fresh wherever it is unpacked. <hash> is 16 hex digits of ssc_hash_bytes over the file's bytes
  * (SSC_HASH_SEED), the hash sscompile's and cachepack's own manifests use.

@@ -230,7 +230,7 @@ selftest_check(
  * `mcannonmulti`, `dropcannon` and `rockthrower`, and 1 has twelve varbits
  * packed into it that a whole-varp write destroys. 6, 7 and 8 have no gameval
  * name and no varbit is based on them, which is the property that matters and
- * the one `configs/all.varbit` is the authority for.
+ * the one `configs/osrs243/all.varbit` is the authority for.
  *
  * The symbol-resolution check below pins these against the pack file, so the
  * two cannot drift apart silently.
@@ -19367,7 +19367,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(ToriRSServer_ContentIdkBodypart(10) == 1 &&
                                    ToriRSServer_ContentIdkBodypart(18) == 2 &&
                                    ToriRSServer_ContentIdkBodypart(36) == 5,
-                               "configs/all.idk should place jaw/torso/legs at body "
+                               "configs/osrs243/all.idk should place jaw/torso/legs at body "
                                "parts 1/2/5, got %d/%d/%d",
                                ToriRSServer_ContentIdkBodypart(10),
                                ToriRSServer_ContentIdkBodypart(18),
@@ -20956,10 +20956,10 @@ ToriRSServer_WorldSelftest(void)
              * the fourth argument of each cell's onload in `interfaces/stats.if`
              * (and the same numbers in the cache's enum_681). Nothing
              * server-side parses an `.if`. Cache enums are loaded now
-             * (`configs/all.enum` rank-0), but this selftest still leaves the
+             * (`configs/osrs243/all.enum` rank-0), but this selftest still leaves the
              * index↔name check to the real client (docs/skill_guide.md §4).
              * The cache's skill_guide_subsections rows reach this server from
-             * the binary records (torirs_server_dbinfo.c); `configs/all.dbtable`
+             * the binary records (torirs_server_dbinfo.c); `configs/osrs243/all.dbtable`
              * only names their columns.
              */
             static const char* const k_cells[] = {
@@ -22224,9 +22224,9 @@ ToriRSServer_WorldSelftest(void)
                 const struct ToriRSServerEnumDef* easy = ToriRSServer_ContentEnum("enum_3981");
 
                 SELFTEST_CHECK(popout && popout->count == 3,
-                               "configs/all.enum should load enum_4067 with 3 values");
+                               "configs/osrs243/all.enum should load enum_4067 with 3 values");
                 SELFTEST_CHECK(easy && easy->count > 0,
-                               "configs/all.enum should load CA tier enum_3981");
+                               "configs/osrs243/all.enum should load CA tier enum_3981");
             }
 
             /*
@@ -23639,7 +23639,7 @@ ToriRSServer_WorldSelftest(void)
              * the five namespaces whose ids are *ours*, and what is worth pinning
              * is the whole allocation chain rather than any one number:
              * `tools/ss_allocate.py` gave the table an id off layer 0's
-             * high-water mark, `configs/all.dbtable.compack` records it,
+             * high-water mark, `configs/osrs243/all.dbtable.compack` records it,
              * `torirs_server_db.c` looks it up by that id, and the row's `npc` and
              * `namedobj` columns hold ids it resolved through the *packs* — not
              * ids copied from the reference, where the same names are npc 1379
@@ -26727,7 +26727,7 @@ ToriRSServer_WorldSelftest(void)
 
             /*
              * Sheep Herder's enclosure pen: herder_plaguesheep_*_enclosure
-             * (configs/all.npc) is a multinpc shell keyed on
+             * (configs/osrs243/all.npc) is a multinpc shell keyed on
              * `multivarbit=sheepherder_sheep_a..d`, and multinpc resolution
              * happens client-side off the client's own copy of the carrier
              * varp -- this mock never resolves it (see the multinpc-parent
@@ -27777,7 +27777,7 @@ ToriRSServer_WorldSelftest(void)
              * between two consecutive stamps is the attack speed as the running
              * server applies it, rather than as a param table states it. That
              * distinction is the whole point: `attackrate` DECLARES
-             * `default=4` in configs/all.param, so a check that only read the
+             * `default=4` in configs/osrs243/all.param, so a check that only read the
              * param would pass on a re-export that dropped it.
              */
             for( int i = 0; i < 9; i++ )
@@ -27984,7 +27984,7 @@ ToriRSServer_WorldSelftest(void)
          * The ids were reached by *looking at the sprite* and calling 2270
          * "blue" and 3521 "red", which is how a purple star and a red icon
          * passed. Asserting the ids here is the cheap half;
-         * OSRS-Content/osrs-content/configs/all.hitsplat.compack records
+         * OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack records
          * that the method is the cache's gameval name and never the colour,
          * which is the half that stops it recurring.
          */
@@ -29297,7 +29297,7 @@ ToriRSServer_WorldSelftest(void)
          *
          * `interaction_engine_obj` took no op number. It picked the pile up on
          * ops 1, 2, 4 and 5 as readily as on 3, so clicking a verb the cache
-         * really does state — measured across configs/all.obj: 30 `op4=Light`
+         * really does state — measured across configs/osrs243/all.obj: 30 `op4=Light`
          * (logs), 18 `op5=Remove`, 9 `op1=Study`, `op4=Lay` on three hunter
          * traps — vacuumed the item into the backpack instead. The reference
          * answers those in *content* (`[opobj4,_category_22]` is firemaking's
@@ -31370,7 +31370,7 @@ ToriRSServer_WorldSelftest(void)
          * pairs a server-side positional read with a client-built list depends
          * on the two agreeing. transport_charter's map picker is exactly that.
          *
-         * Nothing enforced it. Rows are stored in `configs/all.dbrow` parse
+         * Nothing enforced it. Rows are stored in `configs/osrs243/all.dbrow` parse
          * order, which is ascending only because the exporter happens to emit
          * them sorted, and `ToriRSServer_DbRowInTableOrdered` exists to stop that
          * being load-bearing. This is the assertion that keeps it honest: if the
@@ -31692,7 +31692,7 @@ ToriRSServer_WorldSelftest(void)
         const char* op3 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 3) : NULL;
         const char* op1 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 1) : NULL;
 
-        SELFTEST_CHECK(tree >= 0, "`tree` should be in configs/all.loc.compack, got %d", tree);
+        SELFTEST_CHECK(tree >= 0, "`tree` should be in configs/osrs243/all.loc.compack, got %d", tree);
         SELFTEST_CHECK(op3 && strcmp(op3, "hidden") == 0,
                        "trees.loc authors op3=hidden and the server reads it, got `%s`",
                        op3 ? op3 : "(none)");
@@ -31803,7 +31803,7 @@ ToriRSServer_WorldSelftest(void)
             int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
             const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
 
-            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/osrs243/all.loc.compack", k_ops[i].loc);
             SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
                                                      : op == NULL),
                            "`%s` op%d should read as the cache states it (`%s`), got `%s`",
@@ -50224,7 +50224,7 @@ ToriRSServer_WorldSelftest(void)
          * stack the param's *declared* type calls for. Both halves are new:
          * `ToriRSServer_ObjParam` keeps all 53,853 rows the cache states, and
          * `ToriRSServer_ContentParamType` reads the declarations out of
-         * `configs/all.param` — which makes this the first runtime reader of
+         * `configs/osrs243/all.param` — which makes this the first runtime reader of
          * anything in `configs/`, a directory CONTENT_ARCHITECTURE.md §3.5
          * describes as write-only.
          *
@@ -50259,7 +50259,7 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(row && row->ival == 69 && !row->sval,
                            "magic_longbow's rangeattack is the cache's 69, as an int");
             SELFTEST_CHECK(ToriRSServer_ContentParamType(rangeattack) == 'i',
-                           "and configs/all.param declares it 'i', got '%c'",
+                           "and configs/osrs243/all.param declares it 'i', got '%c'",
                            ToriRSServer_ContentParamType(rangeattack));
             row = ToriRSServer_ObjParam(glory, verb);
             SELFTEST_CHECK(row && row->sval && strcmp(row->sval, "Rub") == 0,
@@ -50912,7 +50912,7 @@ ToriRSServer_WorldSelftest(void)
                                strcmp(row->sval, "Dagannoth Kings (Echo)") == 0,
                            "dagcave_ranged_boss's param_510 is the string it says it is");
             SELFTEST_CHECK(ToriRSServer_ContentParamType(kings) == 's',
-                           "and configs/all.param declares it 's', got '%c'",
+                           "and configs/osrs243/all.param declares it 's', got '%c'",
                            ToriRSServer_ContentParamType(kings));
             /*
              * A declared type that is neither 'i' nor 's'. `param_46` is 'o',
@@ -52390,7 +52390,7 @@ ToriRSServer_WorldSelftest(void)
                     int rate;
                 } k_adds[] = {
                     /* OldSchool wiki `?action=raw` infobox lines, matched to the
-                     * monster the CACHE names for each id (`configs/all.npc`
+                     * monster the CACHE names for each id (`configs/osrs243/all.npc`
                      * `name=`). Jal-Nib's 10 hitpoints really is 10 and is the
                      * one value here that collides with the engine default, so
                      * it is exempted from the "must differ" check below.
@@ -55646,7 +55646,7 @@ ToriRSServer_WorldSelftest(void)
             int obj_badge1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "paladinbadge1");
             int obj_meatpie = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "meat_pie");
             int varp_upass = ToriRSServer_WorldVarp("varp_upass");
-            /* upass_paladinbadge_1 is a named VARBIT (configs/all.varbit), not a
+            /* upass_paladinbadge_1 is a named VARBIT (configs/osrs243/all.varbit), not a
              * top-level varp -- ToriRSServer_WorldVarp resolves TORIRSSERVER_PACK_VARP
              * only, so this needs the varbit registry and the Varbit{Get,Set}
              * accessors instead of player->varps[]/WorldSetVarp directly. */
@@ -57094,7 +57094,7 @@ ToriRSServer_WorldSelftest(void)
 
                 /*
                  * --- merlinworkshop: the hard blocker (tier 2 audit,
-                 * 2026-09-27). `merlin2` (configs/all.npc: vislevel=hide)
+                 * 2026-09-27). `merlin2` (configs/osrs243/all.npc: vislevel=hide)
                  * had NOTHING anywhere in the tree that ever called
                  * npc_add on it (grep-confirmed) -- Quest Helper step 2
                  * ("go upstairs and talk to Merlin") was unreachable, so
@@ -57318,7 +57318,7 @@ ToriRSServer_WorldSelftest(void)
                 int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itkeepgatelock");
 
                 SELFTEST_CHECK(carrier >= 0,
-                               "itkeepgatelock should resolve in configs/all.varp.compack");
+                               "itkeepgatelock should resolve in configs/osrs243/all.varp.compack");
                 SELFTEST_CHECK(carrier >= 0 && ToriRSServer_ContentVarp(carrier) != NULL &&
                                    ToriRSServer_ContentVarp(carrier)->transmit,
                                "itkeepgatelock (observatory_starsign/scopelooked/cutscene_seen "
@@ -59030,7 +59030,7 @@ ToriRSServer_WorldSelftest(void)
          * loc symbols this cache's own Fishing Platform map data never
          * places anywhere. Confirmed by a live C-side scene scan (every
          * placed loc near the platform dumped and cross-referenced against
-         * `configs/all.loc`): the real placed objects are `seaslug_ladder`
+         * `configs/osrs243/all.loc`): the real placed objects are `seaslug_ladder`
          * (Climb-up; its Climb-down counterpart `seaslug_ladder_top` is
          * already covered by the generic `climb_down_ladder` category in
          * ladders_stairs/scripts/ladders.rs2, so only the up climb needs
@@ -60953,7 +60953,7 @@ ToriRSServer_WorldSelftest(void)
             /*
              * C-side check the RS2 layer cannot make on its own: after
              * ~restless_ghost_take_skull's npc_add, the spawned skull_skeleton
-             * (npc type 924, per configs/all.npc.compack) must actually carry
+             * (npc type 924, per configs/osrs243/all.npc.compack) must actually carry
              * the huntmode/stats quest_priest.npc now authors. Before that
              * file existed, skull_skeleton had no authored `.npc` block
              * anywhere, so it silently got engine defaults (hitpoints=10,
@@ -63551,7 +63551,7 @@ ToriRSServer_WorldSelftest(void)
      * A multiloc hidden by a -1 rung comes back when its varbit returns.
      *
      * Recruitment Drive's Lady Table room is twelve placed wrappers,
-     * rd_statue_multi_1..12, on one varbit, rd_room_order (configs/all.loc):
+     * rd_statue_multi_1..12, on one varbit, rd_room_order (configs/osrs243/all.loc):
      * value 0 is the canonical twelve and each value 1..12 is a scrambled
      * eleven with exactly one slot -1 -- the statue you must name by touching
      * it once the room is back at 0. That hide-then-return round trip is the

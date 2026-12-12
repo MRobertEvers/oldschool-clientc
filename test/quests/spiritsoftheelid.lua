@@ -1,5 +1,5 @@
 -- Spirits of the Elid (spiritsoftheelid) -- brief docs/quests/spirits_of_the_elid.md,
--- content quest_spiritsoftheelid (OSRS-Content/osrs-content/server/scripts/quests/
+-- content quest_spiritsoftheelid (OSRS-Content/osrs-content/server/scripts/osrs243/quests/
 -- quest_spiritsoftheelid/). Progress varp %elidquest, constants from
 -- configs/quest_spiritsoftheelid.constant (0..60, ten steps.put plateaus + complete).
 --
@@ -13,7 +13,7 @@
 --     cast_on_ground_obj_and_loc), never a hand Take.
 --   * the three golems are NOT a `::skipboss` stub -- quest_inventory.tsv's
 --     boss_fight/boss_npcs flag is stale for this quest: each golem is an
---     ordinary op2=Attack npc (configs/all.npc, stat1-4 present) whose weakness
+--     ordinary op2=Attack npc (configs/osrs243/all.npc, stat1-4 present) whose weakness
 --     is pure defence-table (stabdefence/slashdefence/crushdefence = 1 vs 300
 --     for the other two), exactly like hero.lua's Ice Queen -- driven with
 --     t.player.attack + t.npc.await_dead_engaged per golem, real fights.
@@ -22,7 +22,7 @@
 --     never sent. It answers a plain mes() with no page and no npc movement,
 --     which is exactly what t.player.press's fourth outcome (content line,
 --     "it said '...' and did not move") is for.
--- Weapon styles (configs/all.npc + skill_combat/configs/combat.dbrow default
+-- Weapon styles (configs/osrs243/all.npc + skill_combat/configs/combat.dbrow default
 -- %com_mode=0 per category): rune_sword (category 25, weapon_stab_sword,
 -- mode0=stab) for the White Golem (stabdefence=1); rune_scimitar (category
 -- 21, weapon_slash_sword, mode0=slash) for the Grey Golem (slashdefence=1);

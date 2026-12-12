@@ -20,7 +20,7 @@ body), the `^cox_thieving_*` / `^cox_var_thieving_*` constants in
 | video | V1 | Synq 0:18:13-0:20:40: 30 grubs solo; deposit ~8 at a time so it eats while you thieve; HP regen if left too long; 1-3 grubs, min 2 at 95, max 4 at 100 (Thieving cape boost); 4 special chests per raid; bats heal 23 and give points; "some points for just finding the bats"; poison deals 1 and stays static | `synq_transcript.md:207-218` |
 | video | V2 | The Academy (blue bar fills with green; a poison chest damages every time it is opened), Steins;Gate (5 bats), FIFO (3 poison chests static) | `sources/transcripts/yt_7NXG1Y2NsLs.md`, `yt_-oPCM_OxZpI.md`, `yt_k4YqkvdOuGY.md` |
 | ref server | N1 | Near-Reality CreatureKeeperRoom / CorruptedScavenger / chest + trough plugins (eat cadence, animations, graphics, 250 bat points, messages, scavenger and hay tiles) | `sources/nr/*.java` (NR f577de7d) |
-| cache | C1 | 29742 op1 Open, forceapproach; trough 2 wide, op1 Deposit; seqs `raids_thievingchests_eat/_tired/_sleeping`, 536 `human_openchest`, 832 `human_pickuptable`; spot 184 `shilomist`, 277 `troll_zeds` | `configs/all.{loc,seq,spotanim}` |
+| cache | C1 | 29742 op1 Open, forceapproach; trough 2 wide, op1 Deposit; seqs `raids_thievingchests_eat/_tired/_sleeping`, 536 `human_openchest`, 832 `human_pickuptable`; spot 184 `shilomist`, 277 `troll_zeds` | `configs/osrs243/all.{loc,seq,spotanim}` |
 
 ## The tick spec (solo)
 

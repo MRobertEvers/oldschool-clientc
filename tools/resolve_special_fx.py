@@ -16,7 +16,7 @@ Method (never hand-copy a Kronos integer past this):
      rsmod-only (still safe: pack/<rev>/4_soundeffects.pack is N=synth_N for every
      id, so the *number* is the name and this only reports the rsmod label
      for a human-readable cross-check, per WEAPON_FX_PORT_QUEUE.md §0.3).
-  3. Existence in this tree: configs/all.seq / all.spotanim / the synth
+  3. Existence in this tree: configs/osrs243/all.seq / all.spotanim / the synth
      range, so a name that resolves upstream but was never baked into this
      cache is caught here rather than at `ToriRSServer_Pack --check-only` time.
 """
@@ -47,8 +47,8 @@ RUNELITE_FILES = {
 }
 
 CACHE_FILES = {
-    "seq": os.path.join(CONTENT, "configs", "all.seq"),
-    "spotanim": os.path.join(CONTENT, "configs", "all.spotanim"),
+    "seq": os.path.join(CONTENT, "configs", "osrs243", "all.seq"),
+    "spotanim": os.path.join(CONTENT, "configs", "osrs243", "all.spotanim"),
 }
 
 

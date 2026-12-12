@@ -84,7 +84,7 @@ and the comment claiming otherwise was corrected rather than given a command.
 >
 > 4. **"Two dbtables … both already loading generically — landed" is wrong.**
 >    The server's `.dbtable`/`.dbrow` parser reads the *authored* grammar
->    (`column=`, `data=`); the machine-exported `configs/all.dbtable` and
+>    (`column=`, `data=`); the machine-exported `configs/osrs243/all.dbtable` and
 >    `all.dbrow` use `columndef=`/`values=`, which it silently skips. So
 >    `skill_guide_subsections` loads as a name and an id with **zero columns**
 >    and 196 empty rows. It does not matter here — the client reads those tables

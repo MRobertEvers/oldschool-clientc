@@ -31,13 +31,13 @@ const PACKS = [
 ];
 
 const CONFIGS = [
-    { export: 'varps', compack: 'configs/all.varp.compack', what: 'server variables' },
-    { export: 'varbits', compack: 'configs/all.varbit.compack', what: 'packed variable fields' },
-    { export: 'varcs', compack: 'configs/all.varc.compack', what: 'client variables' },
-    { export: 'invs', compack: 'configs/all.inv.compack', what: 'inventories' },
-    { export: 'objs', compack: 'configs/all.obj.compack', what: 'items' },
-    { export: 'seqs', compack: 'configs/all.seq.compack', what: 'animations' },
-    { export: 'enums', compack: 'configs/all.enum.compack', what: 'enums' },
+    { export: 'varps', compack: 'configs/osrs243/all.varp.compack', what: 'server variables' },
+    { export: 'varbits', compack: 'configs/osrs243/all.varbit.compack', what: 'packed variable fields' },
+    { export: 'varcs', compack: 'configs/osrs243/all.varc.compack', what: 'client variables' },
+    { export: 'invs', compack: 'configs/osrs243/all.inv.compack', what: 'inventories' },
+    { export: 'objs', compack: 'configs/osrs243/all.obj.compack', what: 'items' },
+    { export: 'seqs', compack: 'configs/osrs243/all.seq.compack', what: 'animations' },
+    { export: 'enums', compack: 'configs/osrs243/all.enum.compack', what: 'enums' },
 ];
 
 /** The stats, which the cache does not name — this order is the client's. */
@@ -114,9 +114,9 @@ function key(name) {
 }
 
 function varbitVarps(contentDir) {
-    const varbits = readNamedConfig(join(contentDir, 'configs', 'all.varbit'));
-    const varbitIds = readCompack(join(contentDir, 'configs', 'all.varbit.compack'));
-    const varpIds = readCompack(join(contentDir, 'configs', 'all.varp.compack'));
+    const varbits = readNamedConfig(join(contentDir, 'configs', 'osrs243', 'all.varbit'));
+    const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
+    const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
     const out = {};
     for( const [name, fields] of varbits ) {
         const id = varbitIds.get(name);

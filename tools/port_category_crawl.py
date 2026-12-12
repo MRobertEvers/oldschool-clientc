@@ -39,14 +39,14 @@ What differs here, and it is the whole design of this tool. In the reference the
 crawl **mints** the id — `pack.max++` over its own records. Here
 `content.ini` says `[namespace:category] ids = cache`, and the cache already
 states the number: config opcode 18 on an npc record, decoded into
-`RSCache_Dat2ConfigNpc.category` and exported to `configs/all.npc` on 9,149 of
+`RSCache_Dat2ConfigNpc.category` and exported to `configs/osrs243/all.npc` on 9,149 of
 16,292 records. So the crawl's job is to attach the reference's *name* to the id
 **this tree's own records carry**, member by member, resolved by name:
 
     LostCity `.npc` blocks with `category=bank_teller`
         -> 6 record names
-        -> resolved through configs/all.npc.compack (name -> osrs239 id)
-        -> each of those records' own `category=` in configs/all.npc
+        -> resolved through configs/osrs243/all.npc.compack (name -> osrs239 id)
+        -> each of those records' own `category=` in configs/osrs243/all.npc
         -> all six say 249
         -> `249=bank_teller` is READ, not chosen.
 
@@ -105,13 +105,13 @@ DOMAINS = {
         "suffix": ".npc",
         "config": "npc",
         "map": os.path.join("port", "categories.map"),
-        "compack": "configs/all.npc.compack",
+        "compack": "configs/osrs243/all.npc.compack",
     },
     "loc": {
         "suffix": ".loc",
         "config": "loc",
         "map": os.path.join("port", "categories_loc.map"),
-        "compack": "configs/all.loc.compack",
+        "compack": "configs/osrs243/all.loc.compack",
     },
 }
 DEFAULT_DOMAIN = "npc"
@@ -237,8 +237,8 @@ def reference_trigger_refs(ref):
 
 
 def tree_records(tree, kind):
-    """record name -> {key: value} from `configs/all.<kind>` (layer 0)."""
-    path = os.path.join(tree, "configs", "all." + kind)
+    """record name -> {key: value} from `configs/osrs243/all.<kind>` (layer 0)."""
+    path = os.path.join(tree, "configs", "osrs243", "all." + kind)
     records = {}
     current = None
     if not os.path.isfile(path):

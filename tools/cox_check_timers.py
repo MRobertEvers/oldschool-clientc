@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "OSRS-Content/osrs-content/server/scripts"
-DEFAULT = [CONTENT / "minigames/minigame_cox"]
+DEFAULT = [CONTENT / "osrs243/minigames/minigame_cox"]
 
 TRIGGER = re.compile(r"^\[(ai_timer|ai_spawn),([a-z_0-9]+)\]", re.M)
 

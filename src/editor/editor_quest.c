@@ -1072,7 +1072,7 @@ Editor_QuestRead(
         ToriMem_Free(ToriMem_Editor(), text);
     }
     if( board->quest_dir[0] )
-        quest_fmt(quest_rel, sizeof(quest_rel), "server/scripts/quests/%s", board->quest_dir);
+        quest_fmt(quest_rel, sizeof(quest_rel), "server/scripts/osrs243/quests/%s", board->quest_dir);
     else
         quest_rel[0] = '\0';
 

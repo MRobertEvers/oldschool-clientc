@@ -172,16 +172,17 @@ write_fixture(void)
     char text[1024];
 
     make_dirs(g_content);
-    write_at(g_content, "configs/all.npc",
+    write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
+    write_at(g_content, "configs/osrs243/all.npc",
         "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nop1=Attack\nmembers=no\n\n"
         "[hans]\nname=Hans\nop1=Talk-to\n");
-    write_at(g_content, "configs/all.npc.compack", "3029=goblin\n3105=hans\n");
-    write_at(g_content, "configs/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
-    write_at(g_content, "configs/all.obj.compack", "526=bones\n1277=bronze_sword\n");
-    write_at(g_content, "configs/all.param", "[known_param]\ntype=int\n");
-    write_at(g_content, "configs/all.param.compack", "2700=known_param\n");
-    write_at(g_content, "configs/all.loc", "[fence_gate]\nname=Gate\nop1=Open\n");
-    write_at(g_content, "configs/all.loc.compack", "100=fence_gate\n");
+    write_at(g_content, "configs/osrs243/all.npc.compack", "3029=goblin\n3105=hans\n");
+    write_at(g_content, "configs/osrs243/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
+    write_at(g_content, "configs/osrs243/all.obj.compack", "526=bones\n1277=bronze_sword\n");
+    write_at(g_content, "configs/osrs243/all.param", "[known_param]\ntype=int\n");
+    write_at(g_content, "configs/osrs243/all.param.compack", "2700=known_param\n");
+    write_at(g_content, "configs/osrs243/all.loc", "[fence_gate]\nname=Gate\nop1=Open\n");
+    write_at(g_content, "configs/osrs243/all.loc.compack", "100=fence_gate\n");
     write_at(g_content, "fields/npc.ini",
         "[npc.hitpoints]\nscope = server\nserver = opcode:77:u2\n\n"
         "[npc.huntmode]\nvalues = aggressive:1, cowardly:2\n\n"
@@ -190,15 +191,15 @@ write_fixture(void)
         "[npc.respawnrate]\ntype = int\n\n"
         "[npc.desc]\nscope = client\nclient = native\n\n"
         "[npc.name]\nscope = client\nclient = native\n");
-    write_at(g_content, "server/scripts/_explicit/configs/server_fields.generated.npc",
+    write_at(g_content, "server/scripts/osrs243/_explicit/configs/server_fields.generated.npc",
         "[goblin]\nhitpoints=5\nrespawnrate=25\n");
-    write_at(g_content, "server/scripts/areas/lumbridge/configs/lumbridge.npc",
+    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc",
         "[goblin]\nhitpoints=10\nhuntmode=aggressive\ncategory=goblins\nparam=death_drop,bones\nparam=huntrange2,4\n"
         "param=known_param,3\n\n[hans]\nnext=goblin\n");
-    write_at(g_content, "server/scripts/areas/lumbridge/scripts/goblin.rs2",
+    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/scripts/goblin.rs2",
         "[opnpc1,goblin]\n~chatnpc(^chat_neutral, \"Grr.\");\n\n[proc,goblin_helper]\n"
         "npc_add(0_50_50_10_10, goblin, 100);\n");
-    write_at(g_content, "server/scripts/areas/lumbridge/lumbridge.spawn",
+    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/lumbridge.spawn",
         "goblin 3222 3218 0\ngoblin 3223 3218 0\nhans 3221 3218 0\ngoblin 3300 3300 0\n");
     write_at(g_content, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 100 10 0\n0 3 4: 101 10 1\n0 5 5: 100 0 2\n");
     write_at(g_content, "editor/palettes.txt",
@@ -467,7 +468,7 @@ test_record(void)
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM, "record: huntrange2 is an unknown param");
     at = row_named(record, "param", "known_param");
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_NONE,
-        "record: a param the catalog knows (configs/all.param) is not unknown");
+        "record: a param the catalog knows (configs/osrs243/all.param) is not unknown");
 
     /* Problems: the two issues, each with its file and line. */
     at = problem_index("record", "category");
@@ -476,7 +477,7 @@ test_record(void)
     if( at >= 0 )
     {
         const struct Editor_ProblemRow* row = Editor_Problems_Row(&g_ui, at);
-        CHECK(strcmp(row->file, "areas/lumbridge/configs/lumbridge.npc") == 0 && row->line == 4
+        CHECK(strcmp(row->file, "osrs243/areas/lumbridge/configs/lumbridge.npc") == 0 && row->line == 4
                   && row->severity == EDITOR_PROBLEM_WARNING && strcmp(row->record_field, "category") == 0,
             "problems: category is lumbridge.npc line 4, a warning, about goblin's category (%s:%d)", row->file,
             row->line);

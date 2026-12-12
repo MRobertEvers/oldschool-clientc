@@ -120,8 +120,8 @@ test_cache_layer_sentinel(void)
     Editor_CfgRecordInit(&record, "loc", "crate");
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");
     CHECK(record.layer_count == 1 && record.layers[0].rank == 0 && record.layers[0].present
-              && strcmp(record.layers[0].label, "configs/all.loc") == 0,
-        "as rank 0, configs/all.loc, holding the block");
+              && strcmp(record.layers[0].label, "configs/osrs243/all.loc") == 0,
+        "as rank 0, configs/osrs243/all.loc, holding the block");
     Editor_CfgRecordFree(&record);
 }
 

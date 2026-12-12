@@ -766,15 +766,15 @@ def tree_names(scratch, content, rev, report):
     rename = {}
     for ty in ("varp", "varbit", "inv", "seq", "npc", "obj", "loc"):
         taken = set()
-        mine_ids = read_ids(os.path.join(scratch, "configs", "all.%s.compack" % ty))
-        tree_ids = read_ids(os.path.join(content, "configs", "all.%s.compack" % ty))
+        mine_ids = read_ids(os.path.join(scratch, "configs", rev, "all.%s.compack" % ty))
+        tree_ids = read_ids(os.path.join(name_ids.tree_configs(content), "all.%s.compack" % ty))
         if not mine_ids or not tree_ids:
             continue
-        mine = read_records(os.path.join(scratch, "configs", "all.%s" % ty))
-        tree = read_records(os.path.join(content, "configs", "all.%s" % ty))
+        mine = read_records(os.path.join(scratch, "configs", rev, "all.%s" % ty))
+        tree = read_records(os.path.join(name_ids.tree_configs(content), "all.%s" % ty))
         if ty == "seq":
-            seq_delays(os.path.join(scratch, "configs", "all.seq"), mine)
-            seq_delays(os.path.join(content, "configs", "all.seq"), tree)
+            seq_delays(os.path.join(scratch, "configs", rev, "all.seq"), mine)
+            seq_delays(os.path.join(name_ids.tree_configs(content), "all.seq"), tree)
         count = 0
         for i, old in sorted(mine_ids.items()):
             new = tree_ids.get(i)

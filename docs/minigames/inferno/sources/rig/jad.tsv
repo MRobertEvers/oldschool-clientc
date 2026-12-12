@@ -21,11 +21,11 @@ inferno_jad_healer	7701	163	seq	2634	lizard_cleric_walk	16	4.3 (128 client)	-	wa
 inferno_jad_healer	7701	163	seq	2635	lizard_cleric_defend	17	2.0 (61 client)	-	defend	rig+name	forcedpriority=None priority=None
 inferno_jad_healer	7701	163	seq	2636	lizard_cleric_ready	12	4.4 (132 client)	-	ready	bound	forcedpriority=None priority=None
 inferno_jad_healer	7701	163	seq	2637	lizard_cleric_attack	14	1.3 (38 client)	-	attack	rig+name	forcedpriority=6 priority=None
-inferno_jad_healer	7701	163	seq	2638	lizard_cleric_death	22	3.0 motion (90 client) + last frame held 20000 client; total 669.7 (20090 client)	-	death	rig+name	forcedpriority=10 priority=None; last frame length 20000 is a corpse hold, motion is 90 client (closer, configs/all.seq:47653)
+inferno_jad_healer	7701	163	seq	2638	lizard_cleric_death	22	3.0 motion (90 client) + last frame held 20000 client; total 669.7 (20090 client)	-	death	rig+name	forcedpriority=10 priority=None; last frame length 20000 is a corpse hold, motion is 90 client (closer, configs/osrs243/all.seq:47653)
 inferno_jad_healer	7701	163	seq	2639	lizard_cleric_heal	10	1.3 (38 client)	-	other (heal)	rig+name	forcedpriority=6 priority=None; Jagex name states heal
 inferno_jad_healer_finalwave	7705	163	seq	2634	lizard_cleric_walk	16	4.3 (128 client)	-	walk	bound	forcedpriority=None priority=None
 inferno_jad_healer_finalwave	7705	163	seq	2635	lizard_cleric_defend	17	2.0 (61 client)	-	defend	rig+name	forcedpriority=None priority=None
 inferno_jad_healer_finalwave	7705	163	seq	2636	lizard_cleric_ready	12	4.4 (132 client)	-	ready	bound	forcedpriority=None priority=None
 inferno_jad_healer_finalwave	7705	163	seq	2637	lizard_cleric_attack	14	1.3 (38 client)	-	attack	rig+name	forcedpriority=6 priority=None
-inferno_jad_healer_finalwave	7705	163	seq	2638	lizard_cleric_death	22	3.0 motion (90 client) + last frame held 20000 client; total 669.7 (20090 client)	-	death	rig+name	forcedpriority=10 priority=None; last frame length 20000 is a corpse hold, motion is 90 client (closer, configs/all.seq:47653)
+inferno_jad_healer_finalwave	7705	163	seq	2638	lizard_cleric_death	22	3.0 motion (90 client) + last frame held 20000 client; total 669.7 (20090 client)	-	death	rig+name	forcedpriority=10 priority=None; last frame length 20000 is a corpse hold, motion is 90 client (closer, configs/osrs243/all.seq:47653)
 inferno_jad_healer_finalwave	7705	163	seq	2639	lizard_cleric_heal	10	1.3 (38 client)	-	other (heal)	rig+name	forcedpriority=6 priority=None; Jagex name states heal

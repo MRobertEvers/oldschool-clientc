@@ -89,7 +89,7 @@ to own.**
 
 Several row procs call `~xpdrops_data_get` (`script_1002.cs2`), which reads
 **real varps** — `xpdrops_<skill>_start`/`_end`
-(`configs/all.varp.compack:1227-1275,4964-4965`, confirmed present, e.g.
+(`configs/osrs243/all.varp.compack:1227-1275,4964-4965`, confirmed present, e.g.
 `1228=xpdrops_total_start`, `1253=xpdrops_attack_end`) — shared with the
 unrelated XP-drops number-panel feature. These already ride the generic
 `.varp` transmit wire (`src/torirsserver/torirs_server_content.c:1686-1694`), the same
@@ -443,7 +443,7 @@ rather than UB. Four cases added to `make -C src test-cs2-math`.
 
 ### 7.4 Content: the panels are reachable at all now
 
-`OSRS-Content/osrs-content/server/scripts/interface_chrome/scripts/chrome_panels.rs2`
+`OSRS-Content/osrs-content/server/scripts/osrs243/interface_chrome/scripts/chrome_panels.rs2`
 adds `[debugproc,xptracker]`, `[debugproc,loottools]`, `[debugproc,hiscores]`,
 each opening its panel into **`popout:container` (728:9) type 1** — the
 overlay form the strip's own layout scripts size against. An earlier pass

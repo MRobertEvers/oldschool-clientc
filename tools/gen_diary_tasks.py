@@ -2,7 +2,7 @@
 """Generate the achievement-diary task registry from the pinned wiki pages.
 
 Reads   docs/diaries/sources/*_Diary.wiki
-Writes  OSRS-Content/osrs-content/server/scripts/interface_diaries/configs/diary_tasks.dbrow
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/interface_diaries/configs/diary_tasks.dbrow
 
 WHAT THIS DOES AND DOES NOT DO
 ------------------------------
@@ -40,10 +40,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = os.path.join(ROOT, "docs", "diaries", "sources")
 OUT = os.path.join(
     ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
+    "osrs243",
     "interface_diaries", "configs", "diary_tasks.dbrow",
 )
 
-# The area ids are `enum_595`'s, read out of configs/all.enum — the cache's own
+# The area ids are `enum_595`'s, read out of configs/osrs243/all.enum — the cache's own
 # numbering for the twelve diaries, so the panel and this table agree.
 AREAS = {
     "Karamja": 0,

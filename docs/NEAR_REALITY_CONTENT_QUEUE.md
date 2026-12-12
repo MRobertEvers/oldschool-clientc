@@ -386,7 +386,7 @@ with and without, and what was explicitly deferred with its reason.
   (~250k LOC), 95 slices after removing the 16 already-covered areas in §1.1.
   No slice started.
 
-- 2026-08-19 — **A1 done.** `server/scripts/trail/` (660 lines of `.rs2` +
+- 2026-08-19 — **A1 done.** `server/scripts/osrs243/trail/` (660 lines of `.rs2` +
   configs), `tools/gen_trail_steps.py`, `docs/treasure_trails/` with a 35-page
   pinned wiki corpus and `sources/fetch.sh`.
 
@@ -446,7 +446,7 @@ with and without, and what was explicitly deferred with its reason.
   (`cluehelper_requirement_obj_param_trail_item_god_book` is group 7, and the
   twelve objs carrying group 7 are the twelve god books). That is how
   `cluehelper_outfit` says "any ring of dueling" in one row instead of eight,
-  and it is now named `trail_item_group` in `configs/all.param.compack`.
+  and it is now named `trail_item_group` in `configs/osrs243/all.param.compack`.
 
   Landed: the emote hook (called for every emote, silent unless it completes a
   step), position check, the eleven-slot outfit check with both the obj lists
@@ -666,7 +666,7 @@ with and without, and what was explicitly deferred with its reason.
   three generators, and a 36-page pinned wiki corpus. `ToriRSServer_Pack` 0 errors,
   all generators `--check` clean, no trail failures in the suite.
 
-- 2026-08-19 — **A9 done.** `server/scripts/cannon/`, a pinned 10-page wiki
+- 2026-08-19 — **A9 done.** `server/scripts/osrs243/cannon/`, a pinned 10-page wiki
   corpus in `docs/cannon/sources/`, and two selftests.
 
   The cache ships the entire build chain and needed no authoring:

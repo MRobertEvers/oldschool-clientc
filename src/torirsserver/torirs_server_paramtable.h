@@ -28,7 +28,7 @@ struct RSCache_Params;
  * `ToriRSServer_ParamTableFind` asserts nothing about construction order.
  *
  * `sval` is non-NULL exactly when the cache marked the entry a string, and that
- * is a different question from what `configs/all.param` *declares* the param to
+ * is a different question from what `configs/osrs243/all.param` *declares* the param to
  * be. Choose a stack by the declaration (`ToriRSServer_ContentParamType`); read
  * the value by this. When the two disagree the record is wrong and saying so
  * beats guessing which half to believe — see `ToriRSServer_PushTypedParam`.

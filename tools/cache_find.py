@@ -37,7 +37,7 @@ KINDS = ("npc", "obj", "loc", "seq", "spotanim", "inv", "enum", "struct",
 
 
 def search(kind, needle, exact=False):
-    path = os.path.join(CONTENT, "all.%s" % kind)
+    path = os.path.join(CONTENT, "osrs243", "all.%s" % kind)
     if not os.path.exists(path):
         return None
     text = config_text.read_text(path, encoding="utf-8", errors="replace")
@@ -69,7 +69,7 @@ def main():
         hits = search(k, needle)
         if hits is None:
             if kind != "all":
-                print("cache_find: no configs/all.%s in this content tree" % k,
+                print("cache_find: no configs/osrs243/all.%s in this content tree" % k,
                       file=sys.stderr)
                 return 1
             continue

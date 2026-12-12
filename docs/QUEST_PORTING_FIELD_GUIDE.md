@@ -55,7 +55,7 @@ TORIRSSERVER_SCRIPT_OUT=<absolute path> PLATFORM_OBJ_BASE=<scratch>`, then
    Tombs of Amascut (12 map squares, 183 npcs, 10 interfaces), and the
    Varrock Museum quiz (14 plaque locs with `op1=Study`, interface 533, all
    varbits) were each fully in the cache, referenced by nothing. Search
-   `configs/all.{npc,loc,obj,seq,spotanim,varbit,if...}` and the gameval
+   `configs/osrs243/all.{npc,loc,obj,seq,spotanim,varbit,if...}` and the gameval
    names before authoring a single asset. Authoring what the cache ships is
    wasted work *and* usually wrong.
 2. **Source ladder.** OSRS wiki raw wikitext (`?action=raw` — NEVER the
@@ -122,7 +122,7 @@ so any client you spawn from the same shell stays clean.
 =======
 **Named Gate D BMPs live in the `OSRS-Content` submodule.** Parent-verify
 with `git -C OSRS-Content ls-tree -r --name-only <gitlink-sha> --
-osrs-content/server/scripts/selftest/<quest_dir>` and unique MD5s.
+osrs-content/server/scripts/osrs243/selftest/<quest_dir>` and unique MD5s.
 `git ls-tree` on the parent branch only shows the gitlink — it will
 report 0 `.bmp` files even when the content SHA has them. Commit the
 BMPs in OSRS-Content **and** push that SHA, then move the parent
@@ -285,14 +285,14 @@ not a missing statement.
   misses the rest. **A bound symbol can be entirely invented and still
   compile clean** — Sea Slug's `[oploc1,slugladder]`/`[oploc1,loosepanel]`/
   `[oploc1,fishingcrane]` all resolved to real, valid ids in the pack
-  (`configs/all.loc` genuinely has `[slugladder]` etc.) but this cache's own
+  (`configs/osrs243/all.loc` genuinely has `[slugladder]` etc.) but this cache's own
   Fishing Platform map data placed NONE of them anywhere — the whole
   "help Kennith escape" puzzle was a dead click, discovered only by scanning
   the built scene for the exact id (`ToriRSServer_SceneFindLocId` over the
   loaded window) and finding nothing, then dumping every REAL loc actually
   standing near the target NPC (`ToriRSServer_SceneFindLoc(x,z,lvl,-1)` +
   `ToriRSServer_ScriptLocResolve` for the raw id, cross-referenced by counting
-  `[` blocks in `configs/all.loc` up to that id) to find the cache's actual
+  `[` blocks in `configs/osrs243/all.loc` up to that id) to find the cache's actual
   names (`seaslug_ladder`, `seaslug_crane`, `slug_breakable_panel`).
   **A closed/open pair is often a MULTILOC SHELL, not two standalone
   locs** — `slug_breakable_panel`'s own cache record is
@@ -550,7 +550,7 @@ reading as "it got harder at 70%"):
 
 ## 6. Quests specifically
 
-- **Layout:** `server/scripts/quests/quest_<name>/{scripts,configs}` —
+- **Layout:** `server/scripts/osrs243/quests/quest_<name>/{scripts,configs}` —
   mirror an existing quest dir. Progress is a varp/varbit allocated via the
   content tree (`ss_allocate.py`), stepped exactly on Quest Helper's
   `steps.put(N)` ladder so the helper's own values document your states.
@@ -603,7 +603,7 @@ reading as "it got harder at 70%"):
 6. **"It does nothing" has two halves** — prove the request reached the
    server and the repaint separately before touching either.
 7. **Re-check a documented blocker before quoting it.** "Blocked on data"
-   rows go stale; the data is often already in `configs/all.param` or the
+   rows go stale; the data is often already in `configs/osrs243/all.param` or the
    cache.
 8. **Report honestly**: what's built, what's a disclosed approximation
    (tag M-numbers like the boss docs do), what's untested and why.

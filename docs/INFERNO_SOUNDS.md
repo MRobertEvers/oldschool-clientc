@@ -166,7 +166,7 @@ neither). Layer **d**.
 
 The Inferno's roster succeeds the Fight Caves' roster one for one, and — this is
 the useful part — the *Fight Caves* monsters use asset families that **are**
-named sound families in this cache. Read straight off `configs/all.npc`:
+named sound families in this cache. Read straight off `configs/osrs243/all.npc`:
 
 | Fight Caves npc | `readyanim` family | sound family | Inferno successor |
 |---|---|---|---|

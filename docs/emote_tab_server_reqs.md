@@ -52,8 +52,8 @@ to happen server-side, same as any RuneScape server — and it does (§3).
 
 `script_702.cs2` is a per-index `switch_int` over **one basevar shared by
 every gated emote**: `varp313` = `emote_access`
-(`configs/all.varp.compack:356`), with 24 named varbits packed into it
-(`basevar=emote_access` appears 24 times in `configs/all.varbit`) —
+(`configs/osrs243/all.varp.compack:356`), with 24 named varbits packed into it
+(`basevar=emote_access` appears 24 times in `configs/osrs243/all.varbit`) —
 `emote_glassbox`, `emote_lean`, `emote_maxcape`, `emote_musiccape`,
 `emote_party`, etc. Indices 0-21 have no case and fall through to
 `return(1)` — always unlocked (the base emotes). This is exactly the same
@@ -66,7 +66,7 @@ appears **nowhere in the cache**, as expected: it's server knowledge only.
 
 ## 3. Already landed, end to end
 
-`OSRS-Content/osrs-content/server/scripts/interface_emote/` exists and is
+`OSRS-Content/osrs-content/server/scripts/osrs243/interface_emote/` exists and is
 wired:
 
 ```

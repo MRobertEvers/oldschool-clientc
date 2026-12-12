@@ -73,7 +73,7 @@ return {
                 won_comp = 4,
                 complete = 5,
             },
-            row = "quest_fishingcontest", -- configs/all.dbrow:2839
+            row = "quest_fishingcontest", -- configs/osrs243/all.dbrow:2839
             display = "Fishing Contest", -- all.dbrow:2847 displayname, confirmed against the live row
             points = 1, -- configs/quest_fishingcompo.constant: ^fishingcompo_questpoints = 1
         })

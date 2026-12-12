@@ -114,10 +114,10 @@ Mandatory shared/cache surfaces:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row/end state/requirements/reward and all native fields are present |
-| `configs/all.loc`, `interfaces/eaa_shameometer.if`, client scripts 6950/7022/7023/7032/7034 | Per-player transforms and Shame-o-meter | Correct display/tools/UI assets exist; server never mounts the UI and sets the display bit at the wrong phase |
-| `configs/all.obj` | Sails, notes, key, and cutscene props | Required carried items have correct Read/Destroy ops; diadem/tools/helmet/label props exist but scene/search coverage is incomplete |
-| `configs/all.npc` | Quest actors and charter multinpcs | Curator/thief cutscene actors exist unused; charter parent-to-port leaves expose a much wider interaction surface than the quest binds |
+| `configs/osrs243/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row/end state/requirements/reward and all native fields are present |
+| `configs/osrs243/all.loc`, `interfaces/eaa_shameometer.if`, client scripts 6950/7022/7023/7032/7034 | Per-player transforms and Shame-o-meter | Correct display/tools/UI assets exist; server never mounts the UI and sets the display bit at the wrong phase |
+| `configs/osrs243/all.obj` | Sails, notes, key, and cutscene props | Required carried items have correct Read/Destroy ops; diadem/tools/helmet/label props exist but scene/search coverage is incomplete |
+| `configs/osrs243/all.npc` | Quest actors and charter multinpcs | Curator/thief cutscene actors exist unused; charter parent-to-port leaves expose a much wider interaction surface than the quest binds |
 | `transport_charter/configs/charter.spawn` | Fortis Cothon roster | Spawns parent `crew_man3` at 1742,3136 and `crew_woman3` at 1744,3136; neither has the quest Talk trigger |
 | `transport_charter/scripts/charter_npc.rs2` and `charter_shop.rs2` | Charter/quick-charter/trade ops | Ops 3–5 cover all six parent models; op1 is deliberately delegated to this quest, which currently covers only a fraction |
 | `quest_twilightspromise/scripts/twilightspromise.rs2` | Sole Regulus op1 owner | Correctly branches to EAA at state 8, avoiding duplicate-trigger replacement, but generic/travel/appearance topics remain abbreviated |

@@ -118,7 +118,7 @@ def pack_ids():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     name_to_id = {}
-    path = os.path.join(TREE, "configs", "all.varp.compack")
+    path = os.path.join(TREE, "configs", "osrs243", "all.varp.compack")
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
@@ -136,7 +136,7 @@ def pack_ids():
 
 def carrier_counts():
     counts = collections.Counter()
-    path = os.path.join(TREE, "configs", "all.varbit")
+    path = os.path.join(TREE, "configs", "osrs243", "all.varbit")
     for _, values, _ in blocks(path):
         base = values.get("basevar")
         if base:

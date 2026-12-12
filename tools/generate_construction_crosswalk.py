@@ -311,10 +311,10 @@ def generate(
     summary = validate(content)
     configs = content / "configs"
     _, rows = read_db(content)
-    row_id_to_name, row_name_to_id = read_compack(configs / "all.dbrow.compack")
-    obj_id_to_name, obj_name_to_id = read_compack(configs / "all.obj.compack")
-    loc_id_to_name, _ = read_compack(configs / "all.loc.compack")
-    loc_by_name = {block.name: block for block in read_blocks(configs / "all.loc")}
+    row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
+    obj_id_to_name, obj_name_to_id = read_compack(configs / "osrs243/all.obj.compack")
+    loc_id_to_name, _ = read_compack(configs / "osrs243/all.loc.compack")
+    loc_by_name = {block.name: block for block in read_blocks(configs / "osrs243/all.loc")}
     wiki_snapshot, wiki_by_item_id = load_wiki_snapshot(wiki_snapshot_path)
     reconciliations = load_reconciliations(reconciliations_path)
     wiki_by_title = wiki_title_index(wiki_snapshot)
@@ -757,13 +757,13 @@ def main() -> int:
         "--runtime-output",
         type=Path,
         default=None,
-        help="default: <--content>/server/scripts/skill_construction/configs/"
+        help="default: <--content>/server/scripts/osrs243/skill_construction/configs/"
         "poh_runtime_generated.dbrow",
     )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.runtime_output is None:
-        args.runtime_output = (args.content / "server/scripts/skill_construction"
+        args.runtime_output = (args.content / "server/scripts/osrs243/skill_construction"
                                / "configs/poh_runtime_generated.dbrow")
     try:
         crosswalk = generate(

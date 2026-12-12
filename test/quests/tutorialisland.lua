@@ -7,7 +7,7 @@
 -- The step NUMBERS are Jagex's, read off RSProx (index 4289, a whole rev-241
 -- run, 2026-10-20; docs/rsprox-analysis/tutorial/README.md). Before that they
 -- were this port's own, held only to the three the cache fixes (200, 400, 671).
--- Content: server/scripts/tutorial/.
+-- Content: server/scripts/osrs243/tutorial/.
 --
 -- Start: fresh_tutorial.ini, a save with no varps standing in the Gielinor
 -- Guide's house. The display name (tutorial_displayname, 558: typed, looked

@@ -33,16 +33,18 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="summoning-dbindex-") as raw_tmp:
         content = Path(raw_tmp) / "content"
         configs = content / "configs"
-        configs.mkdir(parents=True)
+        rev = name_ids.tree_rev(str(SOURCE))
+        records = configs / rev
+        records.mkdir(parents=True)
+        source_records = Path(name_ids.tree_configs(str(SOURCE)))
         for name in ("all.dbrow", "all.dbtable"):
-            shutil.copy2(SOURCE / "configs" / name, configs / name)
+            shutil.copy2(source_records / name, records / name)
         # A row names what it references (`data=icon,invis_rod`), so the
         # generator reads every name source cachepack spells values from:
         # each config type's member index, the stat and category packs, and
         # the interface names a component value is spelled with.
-        for compack in (SOURCE / "configs").glob("*.compack"):
-            shutil.copy2(compack, configs / compack.name)
-        rev = name_ids.tree_rev(str(SOURCE))
+        for compack in source_records.glob("*.compack"):
+            shutil.copy2(compack, records / compack.name)
         (content / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n", encoding="utf-8")
         (content / "pack" / rev).mkdir(parents=True)
         for name in ("stat.pack", "category.pack", "3_interfaces.pack"):
@@ -104,7 +106,7 @@ def main() -> int:
             print("test_gen_dbindex: repaired tree is still stale", file=sys.stderr)
             return 1
 
-        # Authored client rows live outside configs/all.dbrow, are pinned in
+        # Authored client rows live outside configs/osrs243/all.dbrow, are pinned in
         # the tree's name table (pack/<rev>/dbrow.names), and must become
         # visible to DB_FIND.
         pack = content / "pack" / rev
@@ -180,7 +182,7 @@ def main() -> int:
             "data=membersonly,true\n", encoding="utf-8")
         (content / "pack/testworld").mkdir()
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
-            "[sources]\ncontent = ../..\nconfigs = configs configs/testworld\n", encoding="utf-8")
+            "[sources]\ncontent = ../..\nconfigs = configs/%s configs/testworld\n" % rev, encoding="utf-8")
         world_stale = run(content, "--check")
         checks += 1
         if world_stale.returncode == 0 or "testworld/dbindex_212.dbi" not in world_stale.stdout:

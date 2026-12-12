@@ -1,4 +1,4 @@
-# ToB loc (object) ids — rev239 cache, configs/all.loc.compack (id=symbol)
+# ToB loc (object) ids — rev239 cache, configs/osrs243/all.loc.compack (id=symbol)
 2739=tob_dungeon_camera_1x1
 8718=tob_dungeon_camera_wall
 32533=tob_announcement_leaflet

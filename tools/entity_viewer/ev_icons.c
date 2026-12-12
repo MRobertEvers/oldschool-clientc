@@ -212,7 +212,7 @@ read_name_table(
     return top;
 }
 
-/* `kind`'s names: the cache's (configs/all.<kind>.compack) and the ids the
+/* `kind`'s names: the cache's (configs/osrs243/all.<kind>.compack) and the ids the
  * content tree pinned itself (the pinned `id=name` lines of its name table,
  * pack/<rev>/<kind>.names: rscache_nameids.h). A save names both
  * (torirs_server_save.h), so the player editor needs both to read one back. */
@@ -227,7 +227,7 @@ read_compack(
     char tree_pack[900];
     int top;
 
-    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content, kind);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s.compack", content, kind);
     top = read_name_table(path, names, cap, 0);
     if( !RSCache_TreePackDir(content, tree_pack, sizeof(tree_pack)) )
     {

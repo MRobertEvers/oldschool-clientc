@@ -30,7 +30,7 @@ from pathlib import Path
 # still carries its id in a leading `// <id>` comment.
 CHAT_ENTER = Path("scripts/chatdefault_onkey.cs2")
 SCRIPTS = Path("server/scripts")
-CRYSTAL_PROC = SCRIPTS / "skill_combat/scripts/player/crystal_set.rs2"
+CRYSTAL_PROC = SCRIPTS / "osrs243/skill_combat/scripts/player/crystal_set.rs2"
 PACKET_TABLE = Path("src/torirsserver/wire/osrs239/osrs239_prots.h")
 RSPROT_TABLE = Path("3rd/rsprot/gen/osrs239_prot.h")
 # The cheat dispatch lives in the world, the ::~crystal_set assertions in the

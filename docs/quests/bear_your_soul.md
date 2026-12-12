@@ -94,9 +94,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_bearyoursoul/configs/bearyoursoul.constant` | Four states and Aretha/dig coordinates | State and coordinates match cache/Quest Helper; the dig coordinate is never consulted |
-| `server/scripts/quests/quest_bearyoursoul/configs/bearyoursoul.varp` | Restates the native `millcheck_multi` carrier for the overlay | Correct carrier; duplicate base definition is intentional overlay structure, not a new progress varp |
-| `server/scripts/quests/quest_bearyoursoul/scripts/bearyoursoul.rs2` | Completion, journal, dig proc, Aretha, and debug route | A 98-line route sketch with no production start, global dig exploit, compressed dialogue, incomplete item ownership, and a debug-only full walk |
+| `server/scripts/osrs243/quests/quest_bearyoursoul/configs/bearyoursoul.constant` | Four states and Aretha/dig coordinates | State and coordinates match cache/Quest Helper; the dig coordinate is never consulted |
+| `server/scripts/osrs243/quests/quest_bearyoursoul/configs/bearyoursoul.varp` | Restates the native `millcheck_multi` carrier for the overlay | Correct carrier; duplicate base definition is intentional overlay structure, not a new progress varp |
+| `server/scripts/osrs243/quests/quest_bearyoursoul/scripts/bearyoursoul.rs2` | Completion, journal, dig proc, Aretha, and debug route | A 98-line route sketch with no production start, global dig exploit, compressed dialogue, incomplete item ownership, and a debug-only full walk |
 
 The root totals 116 lines across three files. Its comment explicitly defers
 the library search and dusty-key path, while `::bysrun` directly writes every
@@ -107,15 +107,15 @@ does not prove any legitimate world interaction.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dynamic miniquest journal dispatcher | Correctly calls `~bearyoursoul_journal`; journal lacks item/recovery detail |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes state 3 but cannot prove item reward, charges, or recovery |
-| `server/scripts/areas/world/configs/m28_60.spawn` | Aretha | Correct production spawn at 1814,3851 |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic miniquest journal dispatcher | Correctly calls `~bearyoursoul_journal`; journal lacks item/recovery detail |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes state 3 but cannot prove item reward, charges, or recovery |
+| `server/scripts/osrs243/areas/world/configs/m28_60.spawn` | Aretha | Correct production spawn at 1814,3851 |
 | Arceuus Library bookcases and NPCs | `Soul journey` acquisition and help | Cache has the bookcases, four customers, Logosia, and Biblia; world NPC spawns exist, but no random-book search/customer/Biblia service was found |
-| `server/scripts/general_use/scripts/spade.rs2` | Shared Dig operation | Calls `~bys_try_dig` after one generic animation, but the miniquest proc has no region predicate |
+| `server/scripts/osrs243/general_use/scripts/spade.rs2` | Shared Dig operation | Calls `~bys_try_dig` after one generic animation, but the miniquest proc has no region predicate |
 | Arceuus church `cryptstairsup/down` | Route into the crypt | Both cache locs are categorized into shared climb handling; verify authored landings and access on all planes rather than adding quest teleports |
-| `server/scripts/areas/taverly/dungeon/` | Dusty-key route | Velrak can supply the key and the deep-dungeon gate accepts it; access shortcuts and the complete route still need live verification |
+| `server/scripts/osrs243/areas/taverly/dungeon/` | Dusty-key route | Velrak can supply the key and the deep-dungeon gate accepts it; access shortcuts and the complete route still need live verification |
 | Key master teleport | Alternative route | Cache item exists, but no production Break/Teleport handler was found |
-| `server/scripts/minigames/minigame_cerberus/scripts/cerberus.rs2` | Cave entries and Key Master | Cave entrances reach the lobby and own Key Master's op1; Key Master is unspawned, repair is a soft-skip, ordinary dialogue is one line, and Listen is absent |
+| `server/scripts/osrs243/minigames/minigame_cerberus/scripts/cerberus.rs2` | Cave entries and Key Master | Cave entrances reach the lobby and own Key Master's op1; Key Master is unspawned, repair is a soft-skip, ordinary dialogue is one line, and Listen is absent |
 | Cerberus lobby world ownership | Key Master carrier | No `.spawn` or `npc_add` for `keeper_of_keys` was found at the canonical 1310,1251 coordinate |
 | Charged-item framework | Soul bearer charges | Cache charge dbrow and 11-bit quantity varbit exist; no Soul bearer-specific use of the reusable per-item charge APIs exists |
 | Ensouled-head items, inventory, and bank | Reward's Fill operation | No Soul bearer/ensouled-head interaction or atomic multi-item bank transfer exists |

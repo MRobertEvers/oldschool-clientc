@@ -39,7 +39,7 @@ class Stale(unittest.TestCase):
         put(self.tree, "meta.ini", "[cache]\nrev_name = osrs243\n", 1000)
         put(self.tree, "server/scripts/a.rs2", "[proc,a]\n", 1000)
         put(self.tree, "pack/osrs243/obj.names", "60000=x\n", 1000)
-        put(self.tree, "configs/all.obj.compack", "0=y\n", 1000)
+        put(self.tree, "configs/osrs243/all.obj.compack", "0=y\n", 1000)
         put(self.out, "script.dat", "", 2000)
         put(self.out, "script.idx", "", 2000)
 

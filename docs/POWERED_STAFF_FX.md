@@ -76,7 +76,7 @@ Notes on the entries that look like mistakes and are not:
   `crystal_staff_casting`/`_projectile`/`_impact` (1719/1720/1721), the `_hm`
   set (1722/1723/1724), `dawnbringer_casting`/`_projectile`/`_impact`
   (1543/1544/1545), `starterspell_casting`/`_travel`/`_impact`
-  (1521/1522/1523) — all resolve in `configs/all.spotanim` already.
+  (1521/1522/1523) — all resolve in `configs/osrs243/all.spotanim` already.
 
 ## How an id gets into that table
 
@@ -84,7 +84,7 @@ Name-mediated in three hops, never a bare integer:
 
 1. RuneLite `runelite-api/.../gameval/SpotanimID.java` and `AnimationID.java`
    give the numeric id a name.
-2. That name must exist in `OSRS-Content/osrs-content/configs/all.spotanim`
+2. That name must exist in `OSRS-Content/osrs-content/configs/osrs243/all.spotanim`
    or `all.seq` — `sscompile` fails the build if it does not, which is the
    check that catches a typo (verified by feeding it a deliberately bogus name).
 3. Each pairing was cross-checked against an independent server's own table

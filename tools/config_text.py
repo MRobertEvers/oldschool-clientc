@@ -1,6 +1,6 @@
 """Reading cachepack config text: `[name]` blocks of `key=value` lines.
 
-The content tree's config text (rank 0 `configs/all.<type>`, a world's own
+The content tree's config text (rank 0 `configs/osrs243/all.<type>`, a world's own
 records `configs/<world>/*.<type>`, and the rank-1
 `server/scripts/**/configs/*.<type>` overlays) states every key of a record. A key the record does not set is written with a
 MARKER instead of being left out:
@@ -328,11 +328,11 @@ def complete_block(kind, lines, src, rev="osrs239", cachepack=None):
 def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
     """`text` (a whole config file of `kind`) with every NEW record completed:
     `key=default` appended for each key the block does not state. A block whose
-    name the cache already holds (`configs/all.<kind>.compack`) is an overlay and
+    name the cache already holds (`configs/osrs243/all.<kind>.compack`) is an overlay and
     stays partial, as an overlay may. Generators pass their output through this
     before writing it, so a regenerated file is the file the tree keeps."""
     cache_names = set()
-    path = os.path.join(src, "configs", "all.%s.compack" % kind)
+    path = os.path.join(src, "configs", "osrs243", "all.%s.compack" % kind)
     if os.path.isfile(path):
         for line in read_text(path).splitlines():
             if "=" in line and not line.startswith("//"):
@@ -504,7 +504,7 @@ def value_int(type_word_, text, names=None):
 # ---- params: `param=<name>,<value>` ------------------------------------
 #
 # Every param line, rank 0 and rank 1 alike, is LostCity's two-field form. The
-# value's kind is the PARAM's declared type (`type=` in `configs/all.param`, a
+# value's kind is the PARAM's declared type (`type=` in `configs/osrs243/all.param`, a
 # word), not a column of the line: a string param's value is the text after the
 # first comma, commas and all; every other value is spelled by its type
 # (value_int).
@@ -522,7 +522,7 @@ def split_param(raw):
 
 
 def param_types(path, encoding="utf-8", errors="replace"):
-    """`{param name: type word}` from a `configs/all.param`. A param whose
+    """`{param name: type word}` from a `configs/osrs243/all.param`. A param whose
     `type=` is absent maps to None (the cache's default, an int)."""
     with open(path, encoding=encoding, errors=errors) as f:
         records = parse_records(f.read())
@@ -580,7 +580,7 @@ def read_id_map(path, encoding="utf-8"):
 class Names:
     """Record names -> ids for one content tree (`.../osrs-content`).
 
-    A config type resolves through `configs/all.<kind>.compack`; `stat` through
+    A config type resolves through `configs/osrs243/all.<kind>.compack`; `stat` through
     `pack/<rev>/stat.pack`; `category` through `pack/<rev>/category.pack`; a
     component `interface:child` through `pack/<rev>/3_interfaces.pack` and
     `interfaces/<interface>.compack` -- the same sources cachepack spells them
@@ -609,7 +609,7 @@ class Names:
         if kind == "synth":
             return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "4_soundeffects.pack"))
         return self._map(kind, os.path.join(
-            self.content, "configs", "all.%s.compack" % kind))
+            self.content, "configs", "osrs243", "all.%s.compack" % kind))
 
     def id(self, kind, name):
         """The id `name` has in namespace `kind`; KeyError when it has none."""

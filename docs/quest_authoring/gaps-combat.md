@@ -192,7 +192,7 @@ pack and, after `shop.open`/three `shop.buy`s/`shop.close`, moves `temple_resour
 *Origin: section 8 ("Gaps reported by authors").*
 
 A VARBIT YOUR QUEST WRITES IS INVISIBLE UNLESS ITS CARRIER VARP IS DECLARED. A varbit is a bit range
-inside a varp (`configs/all.varbit` names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
+inside a varp (`configs/osrs243/all.varbit` names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
 early on `!def->transmit` -- a varp whose per-quest `configs/*.varp` does not declare it defaults to
 transmit OFF, so every varbit packed into it is written server-side and then seen by nobody and
 saved nowhere. `t.var.server(<varbit>)` is the CLIENT's record of the last server-confirmed varp, so
@@ -204,7 +204,7 @@ Declare the carrier `protect=no / transmit=yes / scope=perm` in the quest's own 
 (`quest_pryingtimes` is the worked example), then re-drive the quest end to end -- see trap 28, the
 declaration is what makes a wrong multinpc table visible too.
 `make -C src check-quest-contract-sweeps` now fails when a quest's progress varp (or its varbit's
-basevar) has no transmit=yes scope=perm declaration under `server/scripts` -- `configs/all.varp` is
+basevar) has no transmit=yes scope=perm declaration under `server/scripts` -- `configs/osrs243/all.varp` is
 symbol-only and is never loaded as a def (seam20 declared six).
 
 ## A run has about 2,000 server ticks; `[debugproc]` grind hooks; `max_frames`
@@ -349,7 +349,7 @@ owner rule (e) forbids writing a prerequisite's varp.
   `Usage: ::complete quest_cooksassistant - name a quest row.` and writes nothing. Monkey Madness's
   `::complete quest_tree` did the same (Tree Gnome Village's row is `quest_treegnomevillage`), and so
   does `::complete quest_death`: Death Plateau's folder is `quest_death`, its row
-  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `grep -n '^\[quest_' OSRS-Content/osrs-content/configs/all.dbrow` and fix the
+  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `grep -n '^\[quest_' OSRS-Content/osrs-content/configs/osrs243/all.dbrow` and fix the
   scaffold's line before the first run.
 - `quest_treegnomevillage` and `quest_undergroundpass` had no arm, and the b44 authors wrote
   `::setvar varp_treequest 9` (Monkey Madness) and `::setvar varp_upass ^upass_complete` plus
@@ -388,7 +388,7 @@ reading against its hitpoints. Fix the content block before re-authoring the que
 
 FIXED seam31: `quest_dragon.npc [elvarg]` (the multinpc PARENT the spawn places and the server
 fights) carries the cache's own block: hitpoints 80, attack/strength/defence/magic 70, and the
-defence params (configs/all.npc [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
+defence params (configs/osrs243/all.npc [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
 52/60 after a 10 hitsplat and killed her in 68 ticks with five lobsters eaten. A quest boss whose
 spawn is a multinpc parent needs its stats on the parent; the client only draws the child.
 
@@ -779,7 +779,7 @@ and `killSpider.margin` has none left): pray Protect from Melee for it (the test
 the page and `docs/quests/rum_deal.md` section 4 say it negates the swing).
 
 **The other 29 test-fought npcs FIXED in matthew-mbp-m4-b68-seam1**, one quest-local block each
-(wiki oldid and `configs/all.npc` line in the block's header; `tools/check_quest_combat_contract.py`
+(wiki oldid and `configs/osrs243/all.npc` line in the block's header; `tools/check_quest_combat_contract.py`
 `check_test_fought_npc_blocks` pins every line and the manifest row pins the oldid): the Elid golems
 (`spiritsoftheelid.npc`), the Feud's Tough Guy and Bandit champion (`thefeud.npc`), both Mourners on
 their multinpc ROOT records (`area_ardougne_west/configs/mourner.npc` `mournerstew2`, `mend1.npc`

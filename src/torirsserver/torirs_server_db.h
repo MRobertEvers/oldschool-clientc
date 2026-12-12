@@ -15,7 +15,7 @@ struct RSCache_ServerPack;
  * `skill_prayer/configs/prayers.dbtable` is an ordinary table now and no C reads
  * it.
  *
- * Not to be confused with the *cache's* db tables, which `configs/all.dbtable`
+ * Not to be confused with the *cache's* db tables, which `configs/osrs243/all.dbtable`
  * holds and rev 230's CS2 reads through its own DB_* opcodes (docs/cs2vm.md).
  * Those belong to the client. These belong to the server, and their ids are
  * allocated above the cache's high-water mark so the two populations cannot
@@ -213,8 +213,8 @@ ToriRSServer_DbRowInTableOrdered(
 /*
  * Cache import (torirs_server_dbinfo.c). Authored tables keep priority: a table that
  * already has columns is not overwritten. Rows for cache table ids are always
- * filled from the binary records; `configs/all.dbrow` is the same records as
- * text and is not walked. `configs/all.dbtable` is read for one thing the
+ * filled from the binary records; `configs/osrs243/all.dbrow` is the same records as
+ * text and is not walked. `configs/osrs243/all.dbtable` is read for one thing the
  * binary lacks, the column names (and type words), positionally.
  */
 

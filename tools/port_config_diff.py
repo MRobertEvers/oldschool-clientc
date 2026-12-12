@@ -148,7 +148,7 @@ class Tree:
         for ns in ("obj", "npc", "loc", "seq", "spotanim", "inv", "param",
                    "struct", "enum", "dbtable", "dbrow", "varp", "varbit"):
             self.packs[ns] = load_pack(
-                os.path.join(tree, "configs", "all.%s.compack" % ns))
+                os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
             # The namespace's second layer: our name tables (tools/name_ids.py).
             # A ported name listed there is just as landed.
             self.packs[ns].update(name_ids.id_map(tree, ns))
@@ -352,7 +352,7 @@ HEADER = """\
 #
 #   namespace  name  disposition  reason
 #
-# `landed`/`present` assert the name IS in this tree's configs/all.<ns>.compack.
+# `landed`/`present` assert the name IS in this tree's configs/osrs243/all.<ns>.compack.
 # Every other disposition asserts it is NOT — so copying a deferred block in
 # without changing its row is a build failure, which is the whole point of the
 # file. See tools/port_config_diff.py's docstring for the disposition list and
@@ -418,11 +418,11 @@ def check(tree, ref, verbose):
             continue
         here = name in tree_obj.packs[ns]
         if disp in IN_TREE and not here:
-            print("%s `%s` is %s but has no id in configs/all.%s.compack — it was "
+            print("%s `%s` is %s but has no id in configs/osrs243/all.%s.compack — it was "
                   "removed, or never landed" % (ns, name, disp, ns), file=sys.stderr)
             problems += 1
         if disp in NOT_IN_TREE and here:
-            print("%s `%s` is %s (%s) but IS in configs/all.%s.compack — a deferred "
+            print("%s `%s` is %s (%s) but IS in configs/osrs243/all.%s.compack — a deferred "
                   "block was landed without its row being changed"
                   % (ns, name, disp, reason, ns), file=sys.stderr)
             problems += 1

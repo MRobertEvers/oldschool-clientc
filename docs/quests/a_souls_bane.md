@@ -82,14 +82,14 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_soulsbane/configs/soulsbane.constant` | Primary milestones, room counts, rewards, and absolute destinations | Direct rewards are correct; milestones collapse native states 7–11 and three later destinations disagree with current cache-era zones |
-| `server/scripts/quests/quest_soulsbane/configs/soulsbane.varp` | Redeclares four native state carriers | All four are permanent, including attempt scratch state that must reset on logout/leave/death |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane.rs2` | Launa, rope/rift, journal, shared debug setup, and room debug entry | Start/rope foundation is usable; initial cutscene, instance ownership, checkpoint routing, post-quest branch, and normal Rage spawns are absent |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane_anger.rs2` | Rack, weapon matching, Rage damage/counter, 40 Attack XP, and east exit | Active legacy overlay, no normal spawn/respawn, pre-queue lethal check cannot record kills, and all cutscenes are skipped |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane_fear.rs2` | Dark holes, reaper spawn/count, lit exit | Random coin-flip approximation, shared NPC ownership, persistent partial attempt, and skipped room/cutscene dialogue |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane_confu.rs2` | Real/fake beasts, hit counters, disappearing doors, and final door | Shared static spawns, melee-only hooks, pre-queue lethal check, fixed layout, missing ranged/poison mechanics, wrong destination, and skipped cutscene |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane_hope.rs2` | Five three-form creatures, kill count, bridge bit, and exit | Basic form chaining exists; eating heal, ranged fallback, owned spawns, bridge presentation, correct state band, destination, and cutscene do not |
-| `server/scripts/quests/quest_soulsbane/scripts/soulsbane_tolna.rs2` | Three head bits, human Tolna, surface transfer, and completion | Brana/final cutscene and head mechanics are absent; NPCs are globally added, state 11 is skipped, surface visibility leaks, and full inventory can lose coins |
+| `server/scripts/osrs243/quests/quest_soulsbane/configs/soulsbane.constant` | Primary milestones, room counts, rewards, and absolute destinations | Direct rewards are correct; milestones collapse native states 7–11 and three later destinations disagree with current cache-era zones |
+| `server/scripts/osrs243/quests/quest_soulsbane/configs/soulsbane.varp` | Redeclares four native state carriers | All four are permanent, including attempt scratch state that must reset on logout/leave/death |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane.rs2` | Launa, rope/rift, journal, shared debug setup, and room debug entry | Start/rope foundation is usable; initial cutscene, instance ownership, checkpoint routing, post-quest branch, and normal Rage spawns are absent |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane_anger.rs2` | Rack, weapon matching, Rage damage/counter, 40 Attack XP, and east exit | Active legacy overlay, no normal spawn/respawn, pre-queue lethal check cannot record kills, and all cutscenes are skipped |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane_fear.rs2` | Dark holes, reaper spawn/count, lit exit | Random coin-flip approximation, shared NPC ownership, persistent partial attempt, and skipped room/cutscene dialogue |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane_confu.rs2` | Real/fake beasts, hit counters, disappearing doors, and final door | Shared static spawns, melee-only hooks, pre-queue lethal check, fixed layout, missing ranged/poison mechanics, wrong destination, and skipped cutscene |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane_hope.rs2` | Five three-form creatures, kill count, bridge bit, and exit | Basic form chaining exists; eating heal, ranged fallback, owned spawns, bridge presentation, correct state band, destination, and cutscene do not |
+| `server/scripts/osrs243/quests/quest_soulsbane/scripts/soulsbane_tolna.rs2` | Three head bits, human Tolna, surface transfer, and completion | Brana/final cutscene and head mechanics are absent; NPCs are globally added, state 11 is skipped, surface visibility leaks, and full inventory can lose coins |
 
 The header in `soulsbane.rs2` still says the Fear, Confusion, Hope, and Tolna
 rooms are deferred even though separate scaffold files now exist. The live code
@@ -99,16 +99,16 @@ and this audit supersede that stale summary; the scaffolds remain incomplete.
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/skill_combat/combat_stats.rs2` | Hard-codes calls into Rage and Confusion from `player_melee_swing` | Quest policy is embedded in one generic attack-style path; ranged/magic bypass both mechanics, and callbacks run before queued damage lands |
-| `server/scripts/ladders_stairs/configs/ladders.loc` | Categorizes `soulbane_rope_up` and `soulbane_rope_down` | Quest overrides climb-up; verify generic post-quest/lobby climb-down rather than relying on coordinate inference |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native dbrow | Correct modern dispatch; quest text follows the collapsed state model and lacks side-state detail |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | Idempotently sets `%soulbane_prog` to 13 | Does not establish Tolna/Launa/sign/rope post-quest transforms or prove the unlocked dungeon |
-| `server/scripts/areas/world/configs/m51_53.spawn` | Spawns surface `soulbane_launa_multi` and `soulbane_tolna_multi` | Correct cache-native multi-NPC bases; quest code adds a second raw Tolna when its exact-type lookup misses the multi |
-| `server/scripts/interface_music/scripts/music.rs2` | Reads unlock bits and plays unlocked music | No shared setter or quest integration was found for the four Tolna's rift tracks |
-| `server/scripts/interface_diaries/` | Owns diary areas/tier counts | The generic Varrock counters exist, but no per-task Tolna-dungeon entry hook/state was found |
-| `server/scripts/player/scripts/gravestone.rs2` | Shared grave lifecycle | Quest has no owned-instance death adapter that moves the grave outside the rift |
-| `server/scripts/skill_combat/configs/bas/attack_sounds.obj` | Anger weapon attack sounds | Symbolic support exists and should remain shared data |
-| `server/scripts/npc/configs/npc_anims.generated.npc` | Generated animations for quest and training variants | Cache support exists; keep generated output generated and implement policy in owned content |
+| `server/scripts/osrs243/skill_combat/combat_stats.rs2` | Hard-codes calls into Rage and Confusion from `player_melee_swing` | Quest policy is embedded in one generic attack-style path; ranged/magic bypass both mechanics, and callbacks run before queued damage lands |
+| `server/scripts/osrs243/ladders_stairs/configs/ladders.loc` | Categorizes `soulbane_rope_up` and `soulbane_rope_down` | Quest overrides climb-up; verify generic post-quest/lobby climb-down rather than relying on coordinate inference |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native dbrow | Correct modern dispatch; quest text follows the collapsed state model and lacks side-state detail |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Idempotently sets `%soulbane_prog` to 13 | Does not establish Tolna/Launa/sign/rope post-quest transforms or prove the unlocked dungeon |
+| `server/scripts/osrs243/areas/world/configs/m51_53.spawn` | Spawns surface `soulbane_launa_multi` and `soulbane_tolna_multi` | Correct cache-native multi-NPC bases; quest code adds a second raw Tolna when its exact-type lookup misses the multi |
+| `server/scripts/osrs243/interface_music/scripts/music.rs2` | Reads unlock bits and plays unlocked music | No shared setter or quest integration was found for the four Tolna's rift tracks |
+| `server/scripts/osrs243/interface_diaries/` | Owns diary areas/tier counts | The generic Varrock counters exist, but no per-task Tolna-dungeon entry hook/state was found |
+| `server/scripts/osrs243/player/scripts/gravestone.rs2` | Shared grave lifecycle | Quest has no owned-instance death adapter that moves the grave outside the rift |
+| `server/scripts/osrs243/skill_combat/configs/bas/attack_sounds.obj` | Anger weapon attack sounds | Symbolic support exists and should remain shared data |
+| `server/scripts/osrs243/npc/configs/npc_anims.generated.npc` | Generated animations for quest and training variants | Cache support exists; keep generated output generated and implement policy in owned content |
 
 No quest-room NPC spawn files exist for the relevant map squares. The only
 quest Rage monsters are the four `npc_add` calls in `::soulsbaneanger`; normal

@@ -19,7 +19,7 @@ measures, across all lives in the given transcripts:
     python3 tools/rsprox/rsprox_td.py ~/.rsprox/binary/archive/{3312,1756,552}.txt [--lives N]
 
 Rev 227 transcripts carry numeric ids; names come from our configs
-(OSRS-Content/osrs-content/configs/all.<type>.compack).
+(OSRS-Content/osrs-content/configs/osrs243/all.<type>.compack).
 """
 import argparse
 import os
@@ -50,7 +50,7 @@ MAPANIM = re.compile(r"\[map_anim\] id=(?:[a-z0-9_]+ \((\d+)\)|(\d+))(.*?)coord=
 
 def table(kind):
     out = {}
-    with open(os.path.join(ROOT, "configs", "all.%s.compack" % kind), errors="replace") as handle:
+    with open(os.path.join(ROOT, "configs", "osrs243", "all.%s.compack" % kind), errors="replace") as handle:
         for line in handle:
             k, _, v = line.rstrip("\n").partition("=")
             if k.isdigit():

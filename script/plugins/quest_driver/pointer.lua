@@ -60,7 +60,7 @@
 -- their text.  Where each one comes from:
 --
 --   "I can't reach that!"          [proc,cannot_reach_message] --
---       OSRS-Content/osrs-content/server/scripts/player/messages.rs2:123,
+--       OSRS-Content/osrs-content/server/scripts/osrs243/player/messages.rs2:123,
 --       said by the engine at src/torirsserver/torirs_server_world.c:2276 and
 --       :2306 when an interaction cannot close the distance (the route failed,
 --       or the player stalled with no waypoints left and no step taken).
@@ -140,7 +140,7 @@ end
 -- the ID was.
 --
 -- `councillor_halgrive` is id 1115 in all.npc.compack and its def
--- (OSRS-Content/osrs-content/configs/all.npc:29997) is a MULTINPC whose
+-- (OSRS-Content/osrs-content/configs/osrs243/all.npc:29997) is a MULTINPC whose
 -- every `multinpcN=` slot is `councillor_halgrive_vis`, id 8765.  The server
 -- spawns and the wire sends 1115; the client resolves it through the multiNpc
 -- table and the live WorldEntity_NPC carries `npc_id = 8765` with
@@ -2633,7 +2633,7 @@ end
 -- CROSS -- a rock bridge, a stepping stone, a log, a ledge, a pipe -- is a
 -- wall on that map until its op is pressed.  Underground Pass's maze is the
 -- case that found it: walkway_upass_narrow_mid_top is `blockwalk=1` with
--- `op1=Cross` (configs/all.loc:28420; LostCity's upass.loc:581 leaves
+-- `op1=Cross` (configs/osrs243/all.loc:28420; LostCity's upass.loc:581 leaves
 -- blockwalk at its default, yes), and its [oploc1]
 -- (upass_obstacles.rs2:360) is an agility obstacle that can drop you off it.
 -- A walk_to across one stops beside it -- build/quest_gate/s34bridge_before:
@@ -8633,7 +8633,7 @@ end
 --
 -- WHAT WAS WRONG.  `inv_op(item, 1)` pressed OPHELD1 and the server ran the
 -- item's [opheld1] -- and then the item was on the floor.  The Holy Grail's
--- magic_golden_feather (`ifop1=Blow-on`, configs/all.obj:271) printed "The
+-- magic_golden_feather (`ifop1=Blow-on`, configs/osrs243/all.obj:271) printed "The
 -- feather points to the north." and went `-> 0 left`, though
 -- [opheld1,magic_golden_feather] (quest_grail.rs2:170) never calls inv_del
 -- (build/quest_gate/parity_grail5 rows 8 and 14).  The parity pass read it as

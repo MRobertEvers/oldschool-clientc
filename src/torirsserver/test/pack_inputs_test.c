@@ -210,7 +210,7 @@ main(void)
              getenv("TMPDIR") && getenv("TMPDIR")[0] ? getenv("TMPDIR") : "/tmp", (int)getpid());
     snprintf(g_content, sizeof(g_content), "%s/tree", g_root);
     snprintf(g_cache, sizeof(g_cache), "%s/cache.server", g_root);
-    put("tree/configs/all.npc.compack", "0=hans\n");
+    put("tree/configs/osrs243/all.npc.compack", "0=hans\n");
     put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
     put("tree/fields/npc.ini", "[field]\n");
     put("tree/pack/osrs243/2_configs.pack", "9=npc\n");
@@ -312,14 +312,14 @@ main(void)
     put("out/scripts/blobs/2", "body2");
     drop("tree/server/scripts/area/m50_50.spawn");
     drop("out/scripts/scripts.info");
-    drop("tree/configs/all.npc.compack");
+    drop("tree/configs/osrs243/all.npc.compack");
     CHECK(check(&seen) == 7, "four new and three removed, %d seen", seen.count);
     CHECK(seen_has(&seen, "new configs/npc/goblin.npc"), "a new record source");
     CHECK(seen_has(&seen, "new server/scripts/area2/m51_50.spawn"), "a new .spawn file");
     CHECK(seen_has(&seen, "new configs/npc/goblin2.obj"), "a second new record source");
     CHECK(seen_has(&seen, "new ../out/scripts/blobs/2"), "a new blob");
     CHECK(seen_has(&seen, "removed server/scripts/area/m50_50.spawn"), "a removed .spawn file");
-    CHECK(seen_has(&seen, "removed configs/all.npc.compack"), "a removed name table");
+    CHECK(seen_has(&seen, "removed configs/osrs243/all.npc.compack"), "a removed name table");
     CHECK(seen_has(&seen, "removed ../out/scripts/scripts.info"), "a removed scripts.info");
 
     printf("an input outside the tree, and no root:\n");
@@ -344,7 +344,7 @@ main(void)
             "generation 9\n"
             "output script.dat 29012093 d525e84420913528\n"
             "root server/scripts\n"
-            "exclude server/scripts/seasonal/x\n"
+            "exclude server/scripts/osrs243/seasonal/x\n"
             "script 0 795ea0b4d2f86bbd 3 0 [ai_queue1,al_kharid_warrior]\n"
             "retired 7 [proc,gone]\n"
             "input 426 1796993119444941665 f21f746028ee3d3d pack/osrs243/stat.pack\n"
@@ -359,7 +359,7 @@ main(void)
                                TORIRS_SCRIPT_PACK_STORED_HEADER "\n"
                                "output script.dat 29012093 d525e84420913528\n"
                                "root server/scripts\n"
-                               "exclude server/scripts/seasonal/x\n"
+                               "exclude server/scripts/osrs243/seasonal/x\n"
                                "input 426 f21f746028ee3d3d pack/osrs243/stat.pack\n"
                                "unit 805 73ac065f3b4a0d25 server/scripts/a/b.rs2\n") == 0,
               "config, generation, mtimes, revisions, script and retired lines are gone");

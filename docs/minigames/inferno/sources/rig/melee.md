@@ -1,9 +1,9 @@
 # Rig pass: melee (inferno), documents only
 
 ## npcs
-- inferno_creature_melee, npc 7697, Jal-ImKot, size 4, cache_npc.txt line 198 (configs/all.npc:210740).
+- inferno_creature_melee, npc 7697, Jal-ImKot, size 4, cache_npc.txt line 198 (configs/osrs243/all.npc:210740).
 - inferno_creature_melee_small, npc 12594, Jal-ImKot, size 2, resizeh/v 64, cache_npc.txt line 702
-  (configs/all.npc:410022).
+  (configs/osrs243/all.npc:410022).
 - Both: model1 33010, readyanim jalimkot_ready (7595), walkanim jalimkot_walk (7596). No other
   animation field is stated by either record. Same model, so the small one is a scaled copy.
 

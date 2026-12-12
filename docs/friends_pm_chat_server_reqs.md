@@ -4,7 +4,7 @@
 > [`FRIENDS_PRIVATE_CHAT.md`](FRIENDS_PRIVATE_CHAT.md) and
 > [`FRIENDS_PRIVATE_CHAT_CONTENT.md`](FRIENDS_PRIVATE_CHAT_CONTENT.md).**
 > `ToriRSServer_Friends.{c,h}`, interfaces 429/432/163, packets 15/21/29/56, 18 CS2
-> host ops, and content under `server/scripts/interface_friends/` with
+> host ops, and content under `server/scripts/osrs243/interface_friends/` with
 > `~friends_login` at `player/login.rs2:49`; `make -C src test-social` green as
 > of 2026-08-02. §5's "zero rows in `packetout.h` for any of the five names"
 > and "the host ops are stubs" were true when written and are now stale, as is

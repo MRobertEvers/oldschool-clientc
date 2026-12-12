@@ -45,7 +45,7 @@ Measured on Mort'ton's `shades_experimentshelf`: from the east at one tile the p
 south at one tile it answers covered, on the loc's own tile it answers covered from all five poses.
 So a `covered` that survives all of that means the STANDING TILE is wrong -- the row names the tile
 each press was made from, so move the goto, not the camera -- or the loc publishes no such op, and
-then the fix is NOT `configs/all.loc`: that file and `configs/all.npc` are cachepack EXPORTS, so an
+then the fix is NOT `configs/osrs243/all.loc`: that file and `configs/osrs243/all.npc` are cachepack EXPORTS, so an
 `op1=` added there reaches the SERVER only (`ToriRSServer_SceneLocOpOverlay`) while the client
 builds its minimenu from `cache.osrs239`, which this lane never re-bakes -- measured
 byte-identically on Mourning's End's apple press, `build/quest_gate/seam_mourning_probe_before`

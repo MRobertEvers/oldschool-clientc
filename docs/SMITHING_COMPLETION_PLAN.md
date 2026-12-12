@@ -3,7 +3,7 @@
 Plan to take `skill_smithing/` from its F2P vertical slice to the complete
 [Smithing](https://oldschool.runescape.wiki/w/Smithing) skill. The wiki is the
 authority for content (products, levels, XP, bars-per-item, tools, gates); the
-cache (`OSRS-Content/osrs-content/configs/all.obj`, `all.loc`,
+cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.loc`,
 `pack/category.pack`) is the authority for names and for what is *expressible*
 at this revision.
 
@@ -92,11 +92,11 @@ Primary wiki sources, all read for this plan:
 ## Why this pass is more than seven queue rows
 
 **1. Clicking an anvil does nothing.** The cache defines `[anvil]` with
-`op1=Smith` (`configs/all.loc:17661`), and `dorics_anvil`, `viking_anvil`,
+`op1=Smith` (`configs/osrs243/all.loc:17661`), and `dorics_anvil`, `viking_anvil`,
 `dwarf_keldagrim_anvil`, `lovakengj_anvil`, `darkm_anvil` and nine more carry
 `category=772`. The whole tree defines exactly **one** anvil trigger —
 `[oplocu,_anvil]` at
-[`smithing.rs2:16`](../OSRS-Content/osrs-content/server/scripts/skill_smithing/scripts/smithing/smithing.rs2#L16).
+[`smithing.rs2:16`](../OSRS-Content/osrs-content/server/scripts/osrs243/skill_smithing/scripts/smithing/smithing.rs2#L16).
 There is no `[oploc1,_anvil]`. The only way to smith today is to *use a bar on*
 the anvil; the advertised "Smith" option is an inert row. The wiki is explicit
 that both work: *"An anvil can be used to smith items by click on an anvil or
@@ -155,7 +155,7 @@ either an overlay dropping the category or an explicit early-out.
 
 ### 1.1 What is wired
 
-`server/scripts/skill_smithing/` is **534 lines** across 4 scripts plus 2 dbrow
+`server/scripts/osrs243/skill_smithing/` is **534 lines** across 4 scripts plus 2 dbrow
 files, 2 dbtables and a loc overlay.
 
 | file | content | notes |
@@ -705,7 +705,7 @@ not, with an overlay file per §3's table. Deliberately excluded:
 
 ## 8. Selftests — land alongside S2, not at the end
 
-`server/scripts/selftest.rs2` is the framework; `charges_selftest.rs2` and
+`server/scripts/osrs243/selftest.rs2` is the framework; `charges_selftest.rs2` and
 `gauntlet_selftest.rs2` are the per-system pattern to copy. There is no smithing
 selftest today.
 

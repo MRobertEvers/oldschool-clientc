@@ -3,7 +3,7 @@
 > **LANDED 2026-08-03.** The sidepanel already drew (clientscript 3174 →
 > 3310). What was missing was arming `summary_click_layer` and the server
 > state behind every counter the draw reads. Content lives under
-> `server/scripts/interface_summary/` plus the feature packages named below.
+> `server/scripts/osrs243/interface_summary/` plus the feature packages named below.
 > The wire contract is asserted by `ToriRSServer --selftest` ("character summary").
 
 ## 0. Status at a glance
@@ -25,7 +25,7 @@ per component id; overlapping ranges would clobber each other. Handlers are
 
 ## 1. Engine prerequisite — cache enums
 
-`torirs_server_content.c` loads `configs/all.enum` as rank-0 config (authored
+`torirs_server_content.c` loads `configs/osrs243/all.enum` as rank-0 config (authored
 `server/scripts/**/*.enum` still win on name collision). That is what makes
 `enum()`, `enum_getoutputcount()`, and the CA/collection catalog walks answer
 for cache tables. `SS_OP_STRUCT_PARAM` already reads the cache binary via
@@ -66,7 +66,7 @@ truths stay 0 until that content exists.
    numbered triggers; `last_slot` matches; each op mounts a distinct
    interface (questlist / area_task / ca_* / collection*).
 3. Time Played pushes `RUNCLIENTSCRIPT` 3970 with type string `iii`.
-4. Cache enums `enum_4067` and `enum_3981` resolve from `configs/all.enum`.
+4. Cache enums `enum_4067` and `enum_3981` resolve from `configs/osrs243/all.enum`.
 5. `~if_opened_area_task` emits `IF_SETEVENTS` mask 6 for `area_task:taskbox`
    sub-ids 0..11; `IF_BUTTON1` sub=0 mounts `journalscroll` on `mainmodal`.
 

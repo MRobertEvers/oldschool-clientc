@@ -139,7 +139,7 @@ varp overlay, and a 290-line script.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_childrenofthesun/configs/childrenofthesun.constant` | Primary values, guard values, and five coordinates | Correct broad values; names 2/4/18/20/22 generically and cannot establish their narrative ownership |
+| `server/scripts/osrs243/quests/quest_childrenofthesun/configs/childrenofthesun.constant` | Primary values, guard values, and five coordinates | Correct broad values; names 2/4/18/20/22 generically and cannot establish their narrative ownership |
 | `configs/childrenofthesun.varp` | Native carrier overlay | Correct transmitted permanent carrier and bit ranges |
 | `scripts/childrenofthesun.rs2` | Entire route, journal, completion, puzzle, navigation, and debug | Broad outline only; absent world actors, three soft/collapsed critical paths, broken puzzle, missing unlock, and unsafe shared-loc overrides |
 
@@ -147,10 +147,10 @@ varp overlay, and a 290-line script.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow` | Native quest metadata | Correct identity, two start NPCs, no requirements/items/XP, 1 QP, and end state 24 |
-| `configs/all.varp`, `configs/all.varbit` | `vmq1_primary`, `vmq2_primary`, and native fields | Layout is available and should remain the source of truth |
-| `configs/all.npc` | Start actors, delegation, guard, bandits, Tobyn, Itzla, ten marking wrappers | Rich native transforms and cutscene leaves exist but are not placed or fully handled |
-| `configs/all.loc` | Bandit door and Castle navigation | Door exists in the map; exact quest stair handlers currently shadow modern category/map-link behavior |
+| `configs/osrs243/all.dbrow` | Native quest metadata | Correct identity, two start NPCs, no requirements/items/XP, 1 QP, and end state 24 |
+| `configs/osrs243/all.varp`, `configs/osrs243/all.varbit` | `vmq1_primary`, `vmq2_primary`, and native fields | Layout is available and should remain the source of truth |
+| `configs/osrs243/all.npc` | Start actors, delegation, guard, bandits, Tobyn, Itzla, ten marking wrappers | Rich native transforms and cutscene leaves exist but are not placed or fully handled |
+| `configs/osrs243/all.loc` | Bandit door and Castle navigation | Door exists in the map; exact quest stair handlers currently shadow modern category/map-link behavior |
 | `areas/world/configs/m50_53.spawn` | Varrock Square and south-east route | Contains no `vmq1_*` actor despite all core ground-floor coordinates being in this square |
 | `areas/world/configs/m50_54.spawn` | Varrock Castle and roof | Contains no `vmq1_*` Tobyn, Itzla, bandit, delegation, or knight wrapper |
 | `areas/world/spawn_report.txt` | Rejected source-dump placements | Correctly rejects several stale ids whose source names became unrelated VMQ1 actors; rejected coordinates are not authoritative replacements |

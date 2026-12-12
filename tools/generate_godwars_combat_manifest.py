@@ -34,13 +34,13 @@ def set_content(content: Path) -> None:
     global CONTENT, SCRIPTS, GWD, OUT, SPAWNS
     CONTENT = content
     SCRIPTS = CONTENT / "server/scripts"
-    GWD = SCRIPTS / "areas/area_godwars"
+    GWD = SCRIPTS / "osrs243/areas/area_godwars"
     OUT = CONTENT / "wiki/godwars_combat_manifest.csv"
     SPAWNS = [
-        SCRIPTS / "areas/world/configs/m44_82.spawn",
-        SCRIPTS / "areas/world/configs/m44_83.spawn",
-        SCRIPTS / "areas/world/configs/m45_82.spawn",
-        SCRIPTS / "areas/world/configs/m45_83.spawn",
+        SCRIPTS / "osrs243/areas/world/configs/m44_82.spawn",
+        SCRIPTS / "osrs243/areas/world/configs/m44_83.spawn",
+        SCRIPTS / "osrs243/areas/world/configs/m45_82.spawn",
+        SCRIPTS / "osrs243/areas/world/configs/m45_83.spawn",
     ]
 
 
@@ -384,9 +384,9 @@ def build_rows() -> list[dict[str, str]]:
     params: dict[str, dict[str, str]] = defaultdict(dict)
     param_keys: dict[str, set[str]] = defaultdict(set)
     for path in [
-        CONTENT / "configs/all.npc",
-        SCRIPTS / "npc/configs/combat_stats.generated.npc",
-        SCRIPTS / "npc/configs/npc_anims.generated.npc",
+        CONTENT / "configs/osrs243/all.npc",
+        SCRIPTS / "osrs243/npc/configs/combat_stats.generated.npc",
+        SCRIPTS / "osrs243/npc/configs/npc_anims.generated.npc",
         GWD / "configs/godwars.npc",
     ]:
         for name, entries in read_blocks(path).items():

@@ -2,9 +2,9 @@
 """Generate the treasure-trail reward tables from the pinned wiki corpus.
 
 Reads   docs/treasure_trails/sources/Reward_casket_(<tier>).wiki
-        OSRS-Content/osrs-content/configs/all.obj{,.compack}
+        OSRS-Content/osrs-content/configs/osrs243/all.obj{,.compack}
         tools/trail_reward_aliases.tsv       (hand-owned; see below)
-Writes  OSRS-Content/osrs-content/server/scripts/trail/configs/trail_rewards.dbrow
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/trail/configs/trail_rewards.dbrow
 
 WHY THIS IS GENERATED
 ---------------------
@@ -65,7 +65,7 @@ CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 SOURCES = os.path.join(ROOT, "docs", "treasure_trails", "sources")
 ALIASES = os.path.join(ROOT, "tools", "trail_reward_aliases.tsv")
 OUT = os.path.join(
-    CONTENT, "server", "scripts", "trail", "configs", "trail_rewards.dbrow"
+    CONTENT, "server", "scripts", "osrs243", "trail", "configs", "trail_rewards.dbrow"
 )
 
 TIERS = ["beginner", "easy", "medium", "hard", "elite", "master"]
@@ -156,14 +156,14 @@ def split_fields(raw):
 def load_objs():
     """display name (lower) -> [symbol], and symbol -> id."""
     ids = {}
-    with open(os.path.join(CONTENT, "configs", "all.obj.compack"), encoding="utf-8") as h:
+    with open(os.path.join(CONTENT, "configs", "osrs243", "all.obj.compack"), encoding="utf-8") as h:
         for line in h:
             line = line.strip()
             if "=" in line and line.split("=", 1)[0].isdigit():
                 num, name = line.split("=", 1)
                 ids[name] = int(num)
     text = config_text.read_text(
-        os.path.join(CONTENT, "configs", "all.obj"), encoding="utf-8", errors="replace"
+        os.path.join(CONTENT, "configs", "osrs243", "all.obj"), encoding="utf-8", errors="replace"
     )
     by_name = collections.defaultdict(list)
     for block in re.split(r"\n(?=\[)", text):

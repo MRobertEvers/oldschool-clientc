@@ -729,7 +729,7 @@ def write_overlay(path, text, encoding="utf-8"):
     """Write a world `.npc` overlay verbatim.
 
     `config_text.write_config` completes every block whose name is not in
-    `configs/all.npc.compack` with `key=default` for each unstated key, on the
+    `configs/osrs243/all.npc.compack` with `key=default` for each unstated key, on the
     reading that such a block is a NEW record.  These blocks are overlays of the
     world's own familiar records (configs/torirs_extras), which that
     cache-name file does not list, so completion would pad each overlay with

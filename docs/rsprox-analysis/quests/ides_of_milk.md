@@ -12,7 +12,7 @@ Both quest sessions agree page for page except the one fork (Seth's taxes line, 
 Lines no recording shows come from the wiki's `Transcript:The_Ides_of_Milk` (read
 2026-10-22) and are marked `[wiki]` in the scripts; their moods are unrecorded.
 
-Content: `OSRS-Content/osrs-content/server/scripts/quests/quest_idesofmilk/`
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_idesofmilk/`
 (`idesofmilk.rs2` talks, lamp, journal; `idesofmilk_locs.rs2` shelf, book, samples,
 pen gate, arena, Brutus). Test: `test/quests/idesofmilk.lua` (106/106 live;
 scriptrun 105/106, the journal row needs the clientscript VM scriptrun lacks).

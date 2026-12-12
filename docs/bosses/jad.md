@@ -407,7 +407,7 @@ Cache sources [C], all under `OSRS-Content/osrs-content/configs/`:
 The Fight Caves and the Inferno are separate ports and were in very different
 states before this pass.
 
-### 5.1 Fight Caves — `server/scripts/minigames/minigame_fightcave/`
+### 5.1 Fight Caves — `server/scripts/osrs243/minigames/minigame_fightcave/`
 
 Before: `fightcave.rs2` was a wave table and nothing else. Jad
 (`tzhaar_fightcave_swarm_boss`) had **no combat script at all** — no
@@ -421,7 +421,7 @@ own animations and graphics, melee on its own 4-tick clock, the four healers at
 the four arena spawn points, the flat +5/4-tick heal, and the respawn-on-full
 rule. Records for both npcs live in `configs/fightcave.npc`.
 
-### 5.2 Inferno — `server/scripts/minigames/minigame_inferno/`
+### 5.2 Inferno — `server/scripts/osrs243/minigames/minigame_inferno/`
 
 `inferno_jad.rs2` already had the right shape (the engine's native npc combat
 rather than a second timer-driven one). Six things were wrong against the

@@ -175,23 +175,24 @@ make_dir(
 static void
 write_fixture(const char* root)
 {
-    static const char* const dirs[] = { "", "configs", "maps", "pack", "editor", "maps/testworld",
-        "worldmap", "worldmap/areas", "server", "server/scripts", "server/scripts/areas",
-        "server/scripts/areas/edited", "server/scripts/areas/edited/configs", "server/scripts/areas/world",
-        "server/scripts/areas/world/configs" };
+    static const char* const dirs[] = { "", "configs", "configs/osrs243", "maps", "pack", "editor", "maps/testworld",
+        "worldmap", "worldmap/areas", "server", "server/scripts", "server/scripts/osrs243", "server/scripts/osrs243/areas",
+        "server/scripts/osrs243/areas/edited", "server/scripts/osrs243/areas/edited/configs", "server/scripts/osrs243/areas/world",
+        "server/scripts/osrs243/areas/world/configs" };
     for( size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++ )
         make_dir(root, dirs[i]);
+    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* the tree's records: configs/osrs243/ */
     /* Both can be clicked (op1), and a third cannot: the dialog notes it. */
-    write_text(root, "configs/all.loc",
+    write_text(root, "configs/osrs243/all.loc",
         "[test_wall]\nname=Wall\nop1=Open\n\n[cave_entrance]\nname=Cave\nop1=Enter\n\n[dead_rock]\nname=Rock\n");
-    write_text(root, "configs/all.loc.compack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
+    write_text(root, "configs/osrs243/all.loc.compack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
     write_text(root, "maps/m50_50.jm2", k_jm2_a);
     write_text(root, "maps/m50_50.jl2", k_jl2_a);
     write_text(root, "maps/m50_51.jm2", k_jm2_b);
     write_text(root, "maps/m50_51.jl2", k_jl2_b);
     write_text(root, "maps/testworld/m0_100.jm2", "==== MAP ====\n0 1 1: h3\n");
-    write_text(root, "server/scripts/areas/edited/configs/m50_50.spawn", k_spawn_a);
-    write_text(root, "server/scripts/areas/world/configs/m50_51.spawn", k_spawn_b);
+    write_text(root, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn", k_spawn_a);
+    write_text(root, "server/scripts/osrs243/areas/world/configs/m50_51.spawn", k_spawn_b);
     write_text(root, "editor/areas.txt", k_areas);
     write_text(root, "worldmap/areas/taken_area.wma", k_taken_wma);
 }
@@ -717,7 +718,7 @@ test_create_undo_save(const char* root)
     /* Nothing written until Save. */
     CHECK(!exists(root, "maps/m1_100.jm2") && !exists(root, "worldmap/areas/tutorial_cave.wma")
               && !exists(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2")
-              && !exists(root, "server/scripts/areas/edited/configs/m1_100.spawn"),
+              && !exists(root, "server/scripts/osrs243/areas/edited/configs/m1_100.spawn"),
         "nothing is on disk before Save");
 
     /* Undo: the whole instance, every document. */
@@ -750,7 +751,7 @@ test_create_undo_save(const char* root)
     on_disk = read_text(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2");
     CHECK(on_disk && strstr(on_disk, "p_telejump(0_1_100_32_32);") != NULL, "the trigger is on disk");
     free(on_disk);
-    on_disk = read_text(root, "server/scripts/areas/edited/configs/m1_101.spawn");
+    on_disk = read_text(root, "server/scripts/osrs243/areas/edited/configs/m1_101.spawn");
     CHECK(on_disk && strstr(on_disk, "guard") != NULL && strstr(on_disk, "rat") != NULL, "m1_101's spawns are on disk");
     free(on_disk);
 

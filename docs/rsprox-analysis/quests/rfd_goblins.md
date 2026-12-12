@@ -4,7 +4,7 @@ Recording: index 4402, rev 241, "Scrubfoot's Cave and RFD 1 - Wartface and
 Bentnoze" (default transcript `~/.rsprox-index-cache/home-default/.rsprox/binary/archive/idx4402.txt`,
 raw under `home-raw`). Every bracketed tick below is 4402's. Ported 2026-10-29.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/quests/quest_recipefordisaster/scripts/recipefordisaster_goblins.rs2`
+Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_recipefordisaster/scripts/recipefordisaster_goblins.rs2`
 (the whole subquest), `recipefordisaster_journal.rs2` (`~rfd_goblins_journal`),
 `recipefordisaster_intro.rs2` (the completion procs split, the empty chair in a
 fresh frozen-room copy, the save migration), `quests/quest_gobdip/scripts/quest_gobdip.rs2`
@@ -271,7 +271,7 @@ imported with its pack ensures stubbed, `TORIRSSERVER_SCRIPTS`/
 in setup as the recorder bought them; `lint_quest.py` clean). The tick log of
 the run before it, with `TORIRSSERVER_TRACE_OUT=2`, is the one audited above.
 A PASS publishes its shots to
-`server/scripts/selftest/quests/quest_recipefordisaster_goblins/play`.
+`server/scripts/osrs243/selftest/quests/quest_recipefordisaster_goblins/play`.
 
 ## Open
 

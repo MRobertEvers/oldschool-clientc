@@ -24,7 +24,7 @@ there at all, so a port of the scripts could not contain them:
   rope locs (`hanging_rope_anim`, `straight_rope_anim`, `straight_rope_end_anim`), a camera, an
   overhead and timed pages.
 
-And the port never checked the cache's multiloc wiring (`multivarbit=` in `configs/all.loc`)
+And the port never checked the cache's multiloc wiring (`multivarbit=` in `configs/osrs243/all.loc`)
 against the scripts, or any recording; there was none of this quest until 4360. Every
 dialogue page was LostCity's 2004 text too: 122 of 122 recorded pages differed.
 

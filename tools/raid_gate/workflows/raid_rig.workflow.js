@@ -18,7 +18,7 @@ const WT = '/Users/matthewevers/Documents/git_repos/3draster/build/orchestrator/
 const pass = args && args.pass
 if (!pass) throw new Error('args.pass is required')
 const raid = (args && args.raid) || 'tob'
-const RAIDS = { tob: { name: 'Theatre of Blood', docs: 'docs/minigames/theater_of_blood', scripts: 'OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob' } }
+const RAIDS = { tob: { name: 'Theatre of Blood', docs: 'docs/minigames/theater_of_blood', scripts: 'OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob' } }
 const RAID = RAIDS[raid]
 if (!RAID) throw new Error('unknown raid ' + raid)
 const rooms = (args && args.rooms) || []

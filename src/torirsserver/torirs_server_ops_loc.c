@@ -152,7 +152,7 @@ ToriRSServer_OpsLoc(
     switch( opcode )
     {
     /* `[command,loc_param](param $param)(any)` — engine.rs2:693. One int in,
-     * one value out on whichever stack `configs/all.param` declares. */
+     * one value out on whichever stack `configs/osrs243/all.param` declares. */
     case SS_OP_LOC_PARAM:
     {
         int32_t param_id;

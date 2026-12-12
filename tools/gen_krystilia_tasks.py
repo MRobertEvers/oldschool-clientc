@@ -28,7 +28,7 @@ import sys
 
 SRC = "docs/skills/slayer/sources/Krystilia.wiki"
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
-DEST_REL = ("server/scripts/skill_slayer/configs/"
+DEST_REL = ("server/scripts/osrs243/skill_slayer/configs/"
             "krystilia_tasks.enum")
 # Replaced by main() from --content; the default spells the same path as before.
 DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)

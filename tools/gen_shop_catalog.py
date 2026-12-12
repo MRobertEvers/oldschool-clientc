@@ -58,7 +58,7 @@ wikilink to a page this pass has not fetched. Both cases are recorded raw
 `wiki_shop_owners.py`'s job, because it needs a second crawl.
 
 **Shop -> cache inv name** is not attempted at all. The osrs239 cache already
-names 1,026 inventories, ~475 of them shops (`configs/all.inv.compack`), and
+names 1,026 inventories, ~475 of them shops (`configs/osrs243/all.inv.compack`), and
 which one backs which wiki shop is a naming judgement, not a computation —
 `generalshop1` is Lumbridge only because someone checked. That binding lives in
 a hand-reviewed table; this tool only emits the two sides of it.
@@ -80,7 +80,7 @@ SHOPS_DIR = os.path.join(CONTENT, "wiki", "shops")
 MANIFEST = os.path.join(CONTENT, "wiki", "shops_manifest.tsv")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 STOCK = os.path.join(CONTENT, "wiki", "shop_stock.csv")
-OBJ_COMPACK = os.path.join(CONTENT, "configs", "all.obj.compack")
+OBJ_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.obj.compack")
 CACHE = os.path.join(REPO, "cache.osrs239")
 DUMP_STATS = os.path.join(REPO, "tools", "dump_stats", "dump_stats")
 DEFAULT_OBJ_CSV = os.path.join(REPO, "obj_stats.csv")

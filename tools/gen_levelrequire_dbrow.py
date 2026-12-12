@@ -19,7 +19,7 @@ The shape, and why it is keyed by the requirement and not by the obj
 ------------------------------------------------------------------
 
 The obvious table is one row per obj with a LIST of (stat, level) tuples: 857
-rows, 857 names in `configs/all.dbrow.compack`. The one this emits is the
+rows, 857 names in `configs/osrs243/all.dbrow.compack`. The one this emits is the
 transpose — one row per **distinct (stat, level) pair**, holding the LIST of
 objs that require it:
 
@@ -66,7 +66,7 @@ Two files hold this now, and the cross-check is not in this tool
 The `.obj` params stay the authored home: `equipment.obj` is written by
 `tools/kronos_item_import.py` and a human edits `equipment_disputed.obj` and
 `equipment_lostcity.obj` by hand, one line per fact, next to the item. This file
-is the generated *index* of them, the way `configs/all.obj.compack` is a
+is the generated *index* of them, the way `configs/osrs243/all.obj.compack` is a
 generated index, and it says so in its own header.
 
 `--check` exits non-zero when the emitted text would differ, for a build gate.
@@ -91,7 +91,7 @@ import sys
 import config_text
 import name_ids
 
-CONFIG_DIR = 'server/scripts/skill_combat/configs'
+CONFIG_DIR = 'server/scripts/osrs243/skill_combat/configs'
 SOURCES = ('equipment.obj', 'equipment_disputed.obj', 'equipment_lostcity.obj')
 TABLE_NAME = 'levelrequire_table'
 
@@ -104,7 +104,7 @@ TABLE_NAME = 'levelrequire_table'
 # simply absent from a build the lane is absent from.
 LANE_OUTPUTS = (
     {
-        'dir': 'server/scripts/minigames/minigame_rs2012_qbd/configs',
+        'dir': 'server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs',
         'sources': ('rs2012_equipment.obj',),
         'out': 'rs2012_levelrequire.dbrow',
         'prefix': 'levelrequire_rs2012',

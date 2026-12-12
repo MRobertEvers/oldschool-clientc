@@ -299,7 +299,7 @@ enum cat_job_phase
     /** Walking the roots, a slice at a time (cat_found marks what changed). */
     CAT_JOB_SCAN,
     /** The warm build only: the queue's sources (locs first, cat_warm_queue)
-     *  parsed -- a large configs/all.<type> or overlay in byte slices -- and
+     *  parsed -- a large configs/osrs243/all.<type> or overlay in byte slices -- and
      *  each merged into the live index once it is whole, so a query answers
      *  from what is there. A sweep parses and merges in one step, since a
      *  record's refs index its sources' contributions and must not see half
@@ -1234,7 +1234,7 @@ cat_block_close(
 }
 
 /**
- * `[name]` blocks of `key=value` lines: the cache's configs/all.<type> (only
+ * `[name]` blocks of `key=value` lines: the cache's configs/osrs243/all.<type> (only
  * whitelisted summary fields kept) and the server's overlays (`keep_all`).
  * `default` values say nothing and are dropped; repeated multi slots and
  * per-kind repeated families (seq frames, enum vals, ...) are counted.
@@ -1717,6 +1717,9 @@ cat_parse_spawn(
  * maps/ itself. Set once, by ToriRSMapEdCatalog_Create.
  */
 static char g_cat_tree_maps[CAT_PATH_MAX] = "maps";
+/* The tree's own records, configs/<rev> (RSCache_TreeConfigsDir's folder,
+ * relative); empty when the tree names no revision. */
+static char g_cat_tree_configs[CAT_PATH_MAX];
 
 /** The folder storage `storage` is: "maps" is the tree's (g_cat_tree_maps). */
 static const char*
@@ -2551,7 +2554,7 @@ cat_classify_configs(
     const char* type = name + 4;
     const char* dot;
     int kind;
-    if( strcmp(rel_dir, "configs") != 0 )
+    if( !g_cat_tree_configs[0] || strcmp(rel_dir, g_cat_tree_configs) != 0 )
     {
         /* The active world's folder: a record per file, "<name>.<type>"
          * (configs/torirs/thistle.loc). Every other revision's folder is
@@ -3782,6 +3785,7 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
     catalog = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*catalog));
     assert(catalog);
     snprintf(catalog->content_dir, sizeof(catalog->content_dir), "%s", content_dir);
+    g_cat_tree_configs[0] = '\0';
     {
         char rev[128];
 
@@ -3791,6 +3795,7 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
             struct stat st;
 
             snprintf(catalog->pack_rel, sizeof(catalog->pack_rel), "pack/%s", rev);
+            snprintf(g_cat_tree_configs, sizeof(g_cat_tree_configs), "configs/%s", rev);
             snprintf(full, sizeof(full), "%s/maps/%s", content_dir, rev);
             if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
                 snprintf(g_cat_tree_maps, sizeof(g_cat_tree_maps), "maps/%s", rev);
@@ -4219,7 +4224,7 @@ cat_warm_queue(struct ToriRSMapEdCatalog* catalog)
     catalog->revision++;
 }
 
-/** A configs/all.<type>, its .compack or an overlay at least this big is
+/** A configs/osrs243/all.<type>, its .compack or an overlay at least this big is
  *  parsed in parts, so the slice's deadline holds inside it. */
 #define CAT_PART_MIN_BYTES (64 * 1024)
 
@@ -4234,7 +4239,7 @@ cat_warm_parted(
 }
 
 /**
- * One part of a large configs/all.<type>, .compack or overlay: at most
+ * One part of a large configs/osrs243/all.<type>, .compack or overlay: at most
  * `slice_bytes` from where the last part stopped, cut before the last `[`
  * header in it (a compack: after the last whole line) so nothing spans two
  * parts (a block longer than the window widens it), and stopped at the
@@ -5118,7 +5123,7 @@ cat_pending_source(
     /* Where a record view says the record is from: the file a save will put
      * it in, marked. No file of the tree starts with '(' or holds a '#' (and
      * the scan records neither), so it is nobody else's path. */
-    snprintf(path, path_size, "(unsaved)/configs/all.%s#%s", ToriRSMapEdCatalog_KindName(kind), name);
+    snprintf(path, path_size, "(unsaved)/configs/osrs243/all.%s#%s", ToriRSMapEdCatalog_KindName(kind), name);
     if( catalog->path_slot_count == 0 )
         cat_path_index_rebuild(catalog);
     return cat_path_find(catalog, path, cat_hash_bytes(path));
@@ -5187,7 +5192,7 @@ ToriRSMapEdCatalog_PendingSync(
         int index;
         int saved;
 
-        /* configs/all.<type>, or the world's own record file (editor_alloc.h). */
+        /* configs/osrs243/all.<type>, or the world's own record file (editor_alloc.h). */
         if( !Editor_DocRecordKey(doc, ToriRSMapEdCatalog_KindName(pending.kind), pending.name, key, sizeof(key)) )
             snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
         if( Editor_DocFind(doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->loaded )
@@ -6823,7 +6828,7 @@ ToriRSMapEdCatalog_HandleRecord(
     rec = &catalog->records[record];
     /* The contributions in the pack's MERGE order, so the field a record
      * view shows is the one the server reads: cachepack's ranks
-     * (cp_merge.c cp_merge_rank_for) -- configs/all.<type> 0,
+     * (cp_merge.c cp_merge_rank_for) -- configs/osrs243/all.<type> 0,
      * a `.generated.` overlay 2, an authored
      * overlay 3 -- then path order within a rank (the walk is sorted); later
      * contributions win in cat_rec_put. Index files and stats sources come

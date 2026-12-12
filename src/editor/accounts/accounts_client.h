@@ -23,7 +23,7 @@ enum
     EDITOR_ACCOUNTS_VARPS_MAX = 512,
     /** Backpack, worn, bank, then the other containers' items. */
     EDITOR_ACCOUNTS_ITEMS_MAX = 28 + 14 + 1200 + 4096,
-    /** configs/all.inv's invs the model keeps (FACT_INVS). */
+    /** configs/osrs243/all.inv's invs the model keeps (FACT_INVS). */
     EDITOR_ACCOUNTS_INVS_MAX = 2048,
     EDITOR_ACCOUNTS_QUEUE_MAX = 64,
     EDITOR_ACCOUNTS_QUESTS_MAX = 320,
@@ -79,7 +79,7 @@ struct Editor_AccountContainer
 {
     uint32_t inv;
     char name[64];
-    /** configs/all.inv's size; 0 when it states none. */
+    /** configs/osrs243/all.inv's size; 0 when it states none. */
     uint32_t size;
 };
 

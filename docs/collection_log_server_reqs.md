@@ -92,7 +92,7 @@
 >
 > **UPDATE 2026-08-03 — content plumbing landed.** Container 620 was already
 > proven. What this feature still owed is now in
-> `server/scripts/interface_collection/`: the ~20 varps, open procs for 621/908,
+> `server/scripts/osrs243/interface_collection/`: the ~20 varps, open procs for 621/908,
 > `%collection_count_max` from the catalog enums, `~collection_earn` /
 > `::collect`, and a catalog-guarded hook on `~npc_default_death`. Character
 > Summary ops that open these panels are in `interface_summary/` — see
@@ -170,8 +170,8 @@ going in (a client-native store, or a bitset of varbits): confirmed zero
 "collection"-named ops anywhere in `3rd/rscache/src/cs2/cs2_command.gen.h`.
 
 **Container 620 is a real, named cache config**:
-`OSRS-Content/osrs-content/configs/all.inv.compack:621` →
-`620=collection_transmit`; `configs/all.inv:1863-1864` → `size=500`
+`OSRS-Content/osrs-content/configs/osrs243/all.inv.compack:621` →
+`620=collection_transmit`; `configs/osrs243/all.inv:1863-1864` → `size=500`
 (confirmed). `docs/INVENTORIES.md:17` independently lists `620 | Collection
 log` in the editor's mock inventory registry — three independent sources
 agree. It rides the exact same generic

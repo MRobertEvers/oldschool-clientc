@@ -49,10 +49,10 @@ class ParamAssetTest(unittest.TestCase):
                 # The names folder is the revision's, pack/<rev>/ (--rev osrs239).
                 "pack/osrs239/category.pack": "42=tone\n",
                 "server/scripts/.keep": "",
-                "configs/all.obj.compack": "0=instrument\n1=tone\n",
-                "configs/all.obj": full_key("obj", "[instrument]\nname=Instrument\ncategory=tone\n[tone]\ncategory=19\n"),
-                "configs/all.npc.compack": "0=performer\n1=tone\n",
-                "configs/all.npc": full_key("npc", "[performer]\nname=Performer\ncategory=tone\n[tone]\ncategory=19\n"),
+                "configs/osrs239/all.obj.compack": "0=instrument\n1=tone\n",
+                "configs/osrs239/all.obj": full_key("obj", "[instrument]\nname=Instrument\ncategory=tone\n[tone]\ncategory=19\n"),
+                "configs/osrs239/all.npc.compack": "0=performer\n1=tone\n",
+                "configs/osrs239/all.npc": full_key("npc", "[performer]\nname=Performer\ncategory=tone\n[tone]\ncategory=19\n"),
             }.items():
                 destination = source / path
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +64,7 @@ class ParamAssetTest(unittest.TestCase):
                 "--src", str(base / "decoded"), "--rev", "osrs239", "--types", "obj,npc"], text=True, capture_output=True)
             self.assertEqual(unpacked.returncode, 0, unpacked.stdout + unpacked.stderr)
             for kind in ("obj", "npc"):
-                text = (base / f"decoded/configs/all.{kind}").read_text()
+                text = (base / f"decoded/configs/osrs239/all.{kind}").read_text()
                 self.assertIn("category=42", text)
                 self.assertIn("category=19", text)
 
@@ -74,12 +74,12 @@ class ParamAssetTest(unittest.TestCase):
             source = base / "source"
             for path, text in {
                 "pack/osrs239/obj.pack": "0=instrument\n1=tone\n",
-                "configs/all.obj.compack": "0=instrument\n1=tone\n",
+                "configs/osrs239/all.obj.compack": "0=instrument\n1=tone\n",
                 "pack/osrs239/param.pack": "0=sound\n1=number\n2=silent\n3=literal\n",
-                "configs/all.param.compack": "0=sound\n1=number\n2=silent\n3=literal\n",
+                "configs/osrs239/all.param.compack": "0=sound\n1=number\n2=silent\n3=literal\n",
                 "pack/osrs239/4_soundeffects.pack": "7=tone\n",
-                "configs/all.obj": full_key("obj", "[instrument]\nname=Instrument\nparam=sound,tone\nparam=number,42\nparam=silent,null\nparam=literal,19\n[tone]\nname=Item also named tone\n"),
-                "configs/all.param": full_key("param", "[sound]\ntype=int\n[number]\ntype=int\n[silent]\ntype=synth\n[literal]\ntype=synth\n"),
+                "configs/osrs239/all.obj": full_key("obj", "[instrument]\nname=Instrument\nparam=sound,tone\nparam=number,42\nparam=silent,null\nparam=literal,19\n[tone]\nname=Item also named tone\n"),
+                "configs/osrs239/all.param": full_key("param", "[sound]\ntype=int\n[number]\ntype=int\n[silent]\ntype=synth\n[literal]\ntype=synth\n"),
                 "server/scripts/sound.param": "[sound]\ntype=synth\n",
             }.items():
                 destination = source / path
@@ -91,7 +91,7 @@ class ParamAssetTest(unittest.TestCase):
             unpacked = subprocess.run([str(PACKER), "unpack", "--cache", str(base / "cache"),
                 "--src", str(base / "decoded"), "--rev", "osrs239", "--types", "obj,param"], text=True, capture_output=True)
             self.assertEqual(unpacked.returncode, 0, unpacked.stdout + unpacked.stderr)
-            text = (base / "decoded/configs/all.obj").read_text()
+            text = (base / "decoded/configs/osrs239/all.obj").read_text()
             # `type=synth` is ScriptVarType 14, character 'P' -- the cache's own
             # (rev 239's param_1239 states typechar 80, typeid 14) -- so the
             # packed params say synth, and the unpack spells each value as a
@@ -101,7 +101,7 @@ class ParamAssetTest(unittest.TestCase):
             self.assertIn("param=param_1,42\n", text)
             self.assertIn("param=param_2,null\n", text)
             self.assertIn("param=param_3,19\n", text)
-            params = config_text.param_types(base / "decoded/configs/all.param")
+            params = config_text.param_types(base / "decoded/configs/osrs239/all.param")
             self.assertEqual([params[f"param_{i}"] for i in range(4)],
                              ["synth", "int", "synth", "synth"])
 

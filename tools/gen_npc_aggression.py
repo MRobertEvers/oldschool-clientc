@@ -40,8 +40,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "npc", "configs", "npc_aggression.generated.npc")
-BASE = os.path.join(SCRIPTS, "_explicit", "configs", "server_fields.generated.npc")
+OUT = os.path.join(SCRIPTS, "osrs243", "npc", "configs", "npc_aggression.generated.npc")
+BASE = os.path.join(SCRIPTS, "osrs243", "_explicit", "configs", "server_fields.generated.npc")
 HUNTRANGE = 5
 
 sys.path.insert(0, HERE)
@@ -90,11 +90,11 @@ def main():
     args = ap.parse_args()
 
     ids = {}
-    for line in open(os.path.join(CONTENT, "configs", "all.npc.compack"), encoding="latin-1"):
+    for line in open(os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack"), encoding="latin-1"):
         if "=" in line and not line.startswith("//"):
             i, n = line.rstrip("\n").split("=", 1)
             ids[n] = int(i)
-    recs = RS.read_records(os.path.join(CONTENT, "configs", "all.npc"))
+    recs = RS.read_records(os.path.join(CONTENT, "configs", "osrs243", "all.npc"))
 
     spawned = set()
     for p in glob.glob(os.path.join(SCRIPTS, "**", "*.spawn"), recursive=True):

@@ -61,9 +61,9 @@ def records(path):
 
 
 def load(kind):
-    recs = {n: r for n, r in records(os.path.join(ROOT, "configs", "all.%s" % kind))}
+    recs = {n: r for n, r in records(os.path.join(ROOT, "configs", "osrs243", "all.%s" % kind))}
     ids = {}
-    for line in open(os.path.join(ROOT, "configs", "all.%s.compack" % kind)):
+    for line in open(os.path.join(ROOT, "configs", "osrs243", "all.%s.compack" % kind)):
         if "=" in line:
             i, n = line.strip().split("=", 1)
             ids[n] = int(i)

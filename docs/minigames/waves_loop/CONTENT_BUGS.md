@@ -1,7 +1,7 @@
 # Content bugs -- the waves loop
 
 Found is not fixed: every defect in our content is one row here until the commit that fixes it is named
-in `fixed in`. Paths: `MI/` is `OSRS-Content/osrs-content/server/scripts/minigames/minigame_inferno/`;
+in `fixed in`. Paths: `MI/` is `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_inferno/`;
 `sources/` is `docs/minigames/inferno/sources/`.
 
 **Sources (owner, 2026-10-03):** the 2004 source (LostCity) is not a source in this loop. Rows below that cite it (ENG-5, ENG-9, ENG-10, ENG-11, ENG-16, ENG-18 and others) keep their MEASUREMENTS; their source column is to be re-stated from a modern source by the seam that takes the row, or the row is marked UNSOURCED and nothing is changed for it.

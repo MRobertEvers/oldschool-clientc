@@ -58,7 +58,7 @@ does not have.
 
 ## 2. The four files
 
-### 2.1 New — `server/scripts/interface_friends/scripts/friends.rs2`
+### 2.1 New — `server/scripts/osrs243/interface_friends/scripts/friends.rs2`
 
 ```
 // The friends and ignore side panels (429 `friends`, 432 `ignore`).
@@ -112,7 +112,7 @@ against a client that does not behave that way. Removing one of the two
 `if_setevents` lines and recompiling makes the embed test go red (§5), which is
 what makes this an assertion rather than a claim.
 
-### 2.2 New — `server/scripts/interface_friends/configs/social.constant`
+### 2.2 New — `server/scripts/osrs243/interface_friends/configs/social.constant`
 
 ```
 // How much of each list a player may have, and how long a private message may
@@ -167,7 +167,7 @@ characters, in C (`CHAT_HUFFMAN_TEXT_MAX`, `src/net/chat_huffman.h`), where a
 longer line is cut as the rev-239 client's reader cuts its own. The snippet
 above is kept as the record of what was first written.
 
-### 2.3 Append to `server/scripts/player/messages.rs2`
+### 2.3 Append to `server/scripts/osrs243/player/messages.rs2`
 
 ```
 // ------------------------------------------------------------------
@@ -210,7 +210,7 @@ point of it. The alternative — keeping the feature in one directory so an
 operator can delete it wholesale — is defensible; it was not chosen because the
 caps would stay behind anyway.
 
-### 2.4 One line in `server/scripts/player/login.rs2`
+### 2.4 One line in `server/scripts/osrs243/player/login.rs2`
 
 Beside the other `~*_login` arming calls at the end of `[login,_]`:
 

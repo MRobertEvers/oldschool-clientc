@@ -145,7 +145,7 @@ if (bit < 96)  return testbit(%var5587, bit % 32);
 error("Tried to check a slayer unlock bit greater than 95 but no such variable exists.")
 ```
 
-Three raw words. Decomposing `configs/all.varbit` against those three basevars
+Three raw words. Decomposing `configs/osrs243/all.varbit` against those three basevars
 gives **67 single-bit varbits, contiguous 0..66, no gaps and no foreign tenant**:
 32 in `slayer_rewards_unlocks`, 32 in `slayer_rewards_unlocks1`, 3 in
 `slayer_rewards_unlocks2`. That matches dbtable 117 row for row.
@@ -292,7 +292,7 @@ repaint. The panel is built once, from whatever the client knew at mount.
 
 ## 4. What is content
 
-All of it. `server/scripts/interface_slayer/`:
+All of it. `server/scripts/osrs243/interface_slayer/`:
 
 | file | what |
 |---|---|
@@ -413,7 +413,7 @@ optional column in the cache is on it.
 
 **The server cannot read a cache dbtable, so 67 prices are transcribed.**
 `torirs_server_db.c` parses the *authored* grammar (`column=name,type` /
-`data=column,value`); `configs/all.dbtable` and `configs/all.dbrow` are machine
+`data=column,value`); `configs/osrs243/all.dbtable` and `configs/osrs243/all.dbrow` are machine
 exports in a different one (`columndef=N:name,type` / `values=N:tuple:value`).
 `ToriRSServer_DbLoad` walks them — they are under the content dir — and skips every
 line it does not recognise, so all 259 cache tables load as a name and an id with

@@ -49,7 +49,7 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
     and is placed once on square 50_50. `loc_text` replaces the all.loc
     records (FULL_KEY_LOC states the same three locs in the full-key format).
     """
-    cfg = root / "configs"
+    cfg = root / "configs" / "osrs243"
     cfg.mkdir(parents=True)
     (cfg / "all.loc.compack").write_text(
         "100=gate_multi\n101=gate_shut\n102=gate_ajar\n", encoding="utf8")

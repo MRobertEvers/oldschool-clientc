@@ -9,7 +9,7 @@ from it, and [`ASSET_INDEX.md`](ASSET_INDEX.md) is the flat id catalogue.
 
 | Tag | Means |
 |---|---|
-| `[cache]` | the rev239 cache states it — `configs/all.npc`, `all.struct`, `all.loc`, a map square |
+| `[cache]` | the rev239 cache states it — `configs/osrs243/all.npc`, `all.struct`, `all.loc`, a map square |
 | `[wiki]` | the pinned OSRS Wiki revision in [`SOURCES.md`](SOURCES.md) states it |
 | `[nr]` | RSPS-NEAR-REALITY encodes it. A reimplementation, **not** authoritative — good for ids the wiki never states (projectiles, sounds, animations), suspect for balance |
 | `[toa-plugin]` | the duckblade Tombs of Amascut RuneLite plugin encodes it. A client-side observer, so its constants are things the real server does |
@@ -92,7 +92,7 @@ hitpoints    = base * raidFactor * teamFactor * (1 + levelFactor)
 
 ### The 46 invocations are cache data, not content
 
-`configs/all.struct` carries the entire table. Struct 417 is `Try Again`; the
+`configs/osrs243/all.struct` carries the entire table. Struct 417 is `Try Again`; the
 last is 2971 `Insanity`, plus two Leagues-only entries. Per struct: [cache]
 
 | Param | Meaning |

@@ -782,7 +782,7 @@ ToriRSServer_NpcLootRestrictedFor(
  *
  * They are the same record, id 1, and its sprite 3521 is `hitmark_blocked` in
  * the cache's own gameval table -- a red circle-with-a-slash, which
- * `configs/all.hitsplat.compack` already documents from an earlier
+ * `configs/osrs243/all.hitsplat.compack` already documents from an earlier
  * identification made the approved way (read the gameval name, then look).
  *
  * That is four independent properties agreeing, three of them unique in the

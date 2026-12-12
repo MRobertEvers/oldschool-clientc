@@ -1,9 +1,9 @@
 # obj records -- 22 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.obj (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.obj (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[6529] tzhaar_token    (configs/all.obj:103286)
-  why= ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:174 (+1)
+[6529] tzhaar_token    (configs/osrs243/all.obj:103286)
+  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:174 (+1)
   name=Tokkul
   desc=It's a token of some kind made from obsidian.
   model=9252
@@ -23,8 +23,8 @@
   countobj4=tzhaar_token_5,5
   countobj5=tzhaar_token_25,25
 
-[6570] tzhaar_cape_fire    (configs/all.obj:103966)
-  why= ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:222 (+1)
+[6570] tzhaar_cape_fire    (configs/osrs243/all.obj:103966)
+  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:222 (+1)
   name=Fire cape
   desc=A cape of fire.
   model=9631
@@ -58,7 +58,7 @@
   param=param_295,int,1
   param=trail_item_group,int,22
 
-[21282] skillcape_max_hood_infernalcape    (configs/all.obj:275459)
+[21282] skillcape_max_hood_infernalcape    (configs/osrs243/all.obj:275459)
   why= name: skillcape_max_hood_infernalcape
   name=Infernal max hood
   desc=The hood worn by only the most experienced players.
@@ -78,7 +78,7 @@
   placeholderlink=placeholder_skillcape_max_hood_infernalcape
   ifop2=Wear
 
-[21284] skillcape_max_infernalcape_dummy    (configs/all.obj:275482)
+[21284] skillcape_max_infernalcape_dummy    (configs/osrs243/all.obj:275482)
   why= name: skillcape_max_infernalcape_dummy
   name=Infernal max cape
   desc=The cape worn by only the most experienced players.
@@ -96,7 +96,7 @@
   womanwear=33113
   param=param_295,int,1
 
-[21285] skillcape_max_infernalcape    (configs/all.obj:275499)
+[21285] skillcape_max_infernalcape    (configs/osrs243/all.obj:275499)
   why= name: skillcape_max_infernalcape
   name=Infernal max cape
   desc=The cape worn by only the most experienced players.
@@ -130,7 +130,7 @@
   param=param_295,int,1
   param=trail_item_group,int,22
 
-[21287] infernal_cape_broken    (configs/all.obj:275536)
+[21287] infernal_cape_broken    (configs/osrs243/all.obj:275536)
   why= name: infernal_cape_broken
   name=Infernal cape (broken)
   desc=A broken Infernal cape.
@@ -147,7 +147,7 @@
   placeholderlink=placeholder_infernal_cape_broken
   param=param_295,int,1
 
-[21289] skillcape_max_infernalcape_broken    (configs/all.obj:275556)
+[21289] skillcape_max_infernalcape_broken    (configs/osrs243/all.obj:275556)
   why= name: skillcape_max_infernalcape_broken
   name=Infernal max cape (broken)
   desc=This cape is broken.
@@ -164,8 +164,8 @@
   placeholderlink=placeholder_skillcape_max_infernalcape_broken
   param=param_295,int,1
 
-[21291] infernopet    (configs/all.obj:275576)
-  why= name: infernopet; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:134 (+4)
+[21291] infernopet    (configs/osrs243/all.obj:275576)
+  why= name: infernopet; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:134 (+4)
   name=Jal-nib-rek
   desc=It loves to nibble.
   model=33005
@@ -182,8 +182,8 @@
   ifop5=Drop
   param=param_446,int,1893
 
-[21295] infernal_cape    (configs/all.obj:275627)
-  why= name: infernal_cape; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:173 (+2)
+[21295] infernal_cape    (configs/osrs243/all.obj:275627)
+  why= name: infernal_cape; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:173 (+2)
   name=Infernal cape
   desc=Whose idea was it to have a cape made of lava anyway?
   model=33144
@@ -217,7 +217,7 @@
   param=param_295,int,1
   param=trail_item_group,int,22
 
-[21297] infernal_cape_dummy    (configs/all.obj:275665)
+[21297] infernal_cape_dummy    (configs/osrs243/all.obj:275665)
   why= name: infernal_cape_dummy
   name=Infernal cape
   desc=Whose idea was it to have a cape made of lava anyway?
@@ -236,8 +236,8 @@
   param=param_295,int,1
   param=param_59,int,1
 
-[22319] infernopet_zuk    (configs/all.obj:290114)
-  why= name: infernopet_zuk; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:137 (+1)
+[22319] infernopet_zuk    (configs/osrs243/all.obj:290114)
+  why= name: infernopet_zuk; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:137 (+1)
   name=Tzrek-zuk
   desc=Not quite so fearsome anymore.
   model=34587
@@ -252,7 +252,7 @@
   ifop5=Drop
   param=param_446,int,1893
 
-[24133] skillcape_max_infernalcape_trouver    (configs/all.obj:315503)
+[24133] skillcape_max_infernalcape_trouver    (configs/osrs243/all.obj:315503)
   why= name: skillcape_max_infernalcape_trouver
   name=Infernal max cape (l)
   desc=The cape worn by only the most experienced players.
@@ -285,7 +285,7 @@
   param=param_295,int,1
   param=trail_item_group,int,22
 
-[24224] infernal_cape_trouver    (configs/all.obj:317586)
+[24224] infernal_cape_trouver    (configs/osrs243/all.obj:317586)
   why= name: infernal_cape_trouver
   name=Infernal cape (l)
   desc=Whose idea was it to have a cape made of lava anyway?
@@ -318,7 +318,7 @@
   param=param_295,int,1
   param=trail_item_group,int,22
 
-[25519] jad_pet_inferno    (configs/all.obj:336471)
+[25519] jad_pet_inferno    (configs/osrs243/all.obj:336471)
   why= name: jad_pet_inferno
   name=Jalrek-jad
   desc=Small, troublesome, cute.
@@ -334,7 +334,7 @@
   ifop5=Drop
   param=param_446,int,3665
 
-[25910] slayer_helm_zuk    (configs/all.obj:342533)
+[25910] slayer_helm_zuk    (configs/osrs243/all.obj:342533)
   why= name: slayer_helm_zuk
   name=Tzkal slayer helmet
   desc=You don't want to wear it inside-out.
@@ -373,7 +373,7 @@
   param=param_454,str,Partner
   param=param_455,str,Log
 
-[25912] slayer_helm_i_zuk    (configs/all.obj:342575)
+[25912] slayer_helm_i_zuk    (configs/osrs243/all.obj:342575)
   why= name: slayer_helm_i_zuk
   name=Tzkal slayer helmet (i)
   desc=You really don't want to wear it inside-out.
@@ -412,7 +412,7 @@
   param=param_454,str,Partner
   param=param_455,str,Log
 
-[25914] sw_slayer_helm_i_zuk    (configs/all.obj:342617)
+[25914] sw_slayer_helm_i_zuk    (configs/osrs243/all.obj:342617)
   why= name: sw_slayer_helm_i_zuk
   name=Tzkal slayer helmet (i)
   desc=You really don't want to wear it inside-out.
@@ -451,7 +451,7 @@
   param=param_454,str,Partner
   param=param_455,str,Log
 
-[26684] pvpa_slayer_helm_i_zuk    (configs/all.obj:354043)
+[26684] pvpa_slayer_helm_i_zuk    (configs/osrs243/all.obj:354043)
   why= name: pvpa_slayer_helm_i_zuk
   name=Tzkal slayer helmet (i)
   desc=You really don't want to wear it inside-out.
@@ -490,7 +490,7 @@
   param=param_454,str,Partner
   param=param_455,str,Log
 
-[33496] skillcape_max_infernalcape_trouver_broken    (configs/all.obj:459265)
+[33496] skillcape_max_infernalcape_trouver_broken    (configs/osrs243/all.obj:459265)
   why= name: skillcape_max_infernalcape_trouver_broken
   name=Infernal max cape (l) (broken)
   desc=This cape is broken.
@@ -507,7 +507,7 @@
   placeholderlink=placeholder_skillcape_max_infernalcape_trouver_broken
   param=param_295,int,1
 
-[33498] skillcape_max_infernalcape_trouver_mangled    (configs/all.obj:459285)
+[33498] skillcape_max_infernalcape_trouver_mangled    (configs/osrs243/all.obj:459285)
   why= name: skillcape_max_infernalcape_trouver_mangled
   name=Infernal max cape (l) (mangled)
   desc=This cape is mangled.
@@ -524,7 +524,7 @@
   placeholderlink=placeholder_skillcape_max_infernalcape_trouver_mangled
   param=param_295,int,1
 
-[33500] infernal_cape_trouver_broken    (configs/all.obj:459305)
+[33500] infernal_cape_trouver_broken    (configs/osrs243/all.obj:459305)
   why= name: infernal_cape_trouver_broken
   name=Infernal cape (l) (broken)
   desc=A broken Infernal cape.
@@ -541,7 +541,7 @@
   placeholderlink=placeholder_infernal_cape_trouver_broken
   param=param_295,int,1
 
-[33502] infernal_cape_trouver_mangled    (configs/all.obj:459325)
+[33502] infernal_cape_trouver_mangled    (configs/osrs243/all.obj:459325)
   why= name: infernal_cape_trouver_mangled
   name=Infernal cape (l) (mangled)
   desc=A mangled Infernal cape.

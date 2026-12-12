@@ -225,7 +225,7 @@ def main():
     args = parser.parse_args()
 
     if args.chests:
-        records = read_configs(os.path.join(args.content, "configs", "all.loc"))
+        records = read_configs(os.path.join(args.content, "configs", "osrs243", "all.loc"))
         scripts_dir = os.path.join(args.content, "server", "scripts")
         chest_path = os.path.join(scripts_dir, CHEST_FILE)
         bound = existing_bindings(scripts_dir, {os.path.abspath(chest_path)})
@@ -246,7 +246,7 @@ def main():
         print("bank_import: wrote %d chest/deposit bindings to %s" % (chest_count, chest_path))
         return 0
 
-    records = read_configs(os.path.join(args.content, "configs", "all.loc"))
+    records = read_configs(os.path.join(args.content, "configs", "osrs243", "all.loc"))
     booths = collect(records, BANK_VERB)
     dead = collect(records, DEAD_VERB)
 
@@ -264,7 +264,7 @@ def main():
 
     text = render(booths, len(dead))
     out_path = os.path.join(
-        args.content, "server", "scripts", "interface_bank", "scripts", "bank_booths.rs2"
+        args.content, "server", "scripts", "osrs243", "interface_bank", "scripts", "bank_booths.rs2"
     )
 
     if args.report:

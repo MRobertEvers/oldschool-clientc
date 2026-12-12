@@ -1,7 +1,7 @@
 # Guardians (Chambers of Xeric) -- tick spec and content audit
 
 Unit: guardians_mystics. Written 2026-10-18 for `docs/minigames/cox/COX_FINISH_PLAN.md`
-phases 1-3. Content: `OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_guardians.rs2`,
+phases 1-3. Content: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_guardians.rs2`,
 the guardian blocks of `configs/cox.npc` and `configs/cox.constant`.
 
 ## Sources (rank order: Jagex > recorded data > wiki > plugins > Near-Reality > ours)
@@ -25,7 +25,7 @@ the guardian blocks of `configs/cox.npc` and `configs/cox.constant`.
 | V3 | Academy (bg0mFA8jHIU), Theoatrix (e4tup60QPXM), Extile (0a61znGm0pc), Beleti (1aFJyKKdjn8) | `sources/transcripts/` |
 | D1 | RSProx recordings of Jagex's server (rsprox.net/database, NAS mirror `rsprox_archive/`): 820 (rev 234, a trio then a four-man raid), 3389 and 3282 (rev 235/234, solo). Hits read by `tools/cox/rsprox_guardians.py`. Grid Master worlds (perks may touch the raider, not the statues) | `~/.rsprox/binary/archive/<id>.txt` |
 | N1 | Near-Reality `RaidGuardianNPC.java`, `GuardiansRoom.java` (ids, structure, tiles, numbers no higher source has) | `~/Documents/git_repos/RSPS-NEAR-REALITY/.../chambersofxeric/` |
-| C1 | Cache: npc 7569/7570 (size 2, op2 Attack, readyanim human_staffready_statue), 7571/7572 dead (readyanim human_dead, no ops); seq 1203 dragon_halberd_special_attack, 4278 emote_stampfeet; spotanim 645 motherlode_rockfall, 71 catapultimpact; loc 41754 raids_stoneguardians_pickaxe (Take), 26209 invisible_type8_blocking | `configs/all.*.compack`, `maps/m51_82.jl2`, `maps/m52_82.jl2` |
+| C1 | Cache: npc 7569/7570 (size 2, op2 Attack, readyanim human_staffready_statue), 7571/7572 dead (readyanim human_dead, no ops); seq 1203 dragon_halberd_special_attack, 4278 emote_stampfeet; spotanim 645 motherlode_rockfall, 71 catapultimpact; loc 41754 raids_stoneguardians_pickaxe (Take), 26209 invisible_type8_blocking | `configs/osrs243/all.*.compack`, `maps/m51_82.jl2`, `maps/m52_82.jl2` |
 
 There is no recorded (Blert-style) data for CoX; the plugins under `sources/` have nothing on this room.
 

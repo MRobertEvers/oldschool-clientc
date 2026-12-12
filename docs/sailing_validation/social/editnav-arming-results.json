@@ -15,7 +15,7 @@
     "clientscript": 8779,
     "name": "torirs_sailing_edit_navigator_btn",
     "source": "pristine cache.osrs239 (manifests/manifest_osrs239_sailing.ini dir=../cache.osrs239) -- interface 937 and script 8779 are NATIVE rev-239 records, not authored content, so the -1 and the 'Edit-navigator' verb are Jagex's own bytes",
-    "arming": "OSRS-Content/osrs-content/server/scripts/sailing/scripts/boat_sidepanel.rs2:27 if_setevents(sailing_sidepanel:crew_content_clicklayer, 0, 127, calc(^if_event_op_all + 16384)) = 2046 + 16384 = 0x47fe; (0x47fe >> 11) & 0x3F = 0x8 = TORIRS_TARGET_MASK_PLAYER",
+    "arming": "OSRS-Content/osrs-content/server/scripts/osrs243/sailing/scripts/boat_sidepanel.rs2:27 if_setevents(sailing_sidepanel:crew_content_clicklayer, 0, 127, calc(^if_event_op_all + 16384)) = 2046 + 16384 = 0x47fe; (0x47fe >> 11) & 0x3F = 0x8 = TORIRS_TARGET_MASK_PLAYER",
     "script_changed": false,
     "cache_bake_needed": false,
     "bake_recipe_if_it_had_been": "make -C src torirsserver-cache (cachepack pack --src OSRS-Content/osrs-content --base cache.osrs239 --out cache.osrs239.baked --rev osrs239 --assets --binary --gamevals), then point the manifest's [cache:boot] dir= and JS5 at the baked tree. SHARED build -- root's, not a worker's."

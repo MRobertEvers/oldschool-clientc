@@ -99,7 +99,7 @@ discovery pass read that as UI polish and drew the opposite conclusion.
 >    varbit `slayer_unlock_storage` (12442) shares bit 19 of
 >    `slayer_rewards_unlocks1` with the ownership bitfield, so an ownership
 >    read-modify-write would clobber an unrelated feature. Decomposing
->    `configs/all.varbit` against the three basevars gives **67 single-bit
+>    `configs/osrs243/all.varbit` against the three basevars gives **67 single-bit
 >    varbits, contiguous 0..66, no gaps and no foreign tenant** — 32 + 32 + 3,
 >    matching dbtable 117 row for row. Bit 51 **is** `slayer_unlock_storage`, it
 >    is one of the 67, and it means exactly one thing. This is what let the
@@ -146,7 +146,7 @@ discovery pass read that as UI polish and drew the opposite conclusion.
 >    code needed" is wrong in a way that matters.** The *client* reads it out of
 >    the cache, which is why the tiles draw. The **server** cannot read a cache
 >    dbtable at all: `torirs_server_db.c` parses `column=`/`data=` and
->    `configs/all.dbtable`/`all.dbrow` are machine exports in a
+>    `configs/osrs243/all.dbtable`/`all.dbrow` are machine exports in a
 >    `columndef=`/`values=` grammar it walks and silently skips, so all 259
 >    tables load as an id with zero columns. The 67 costs are therefore
 >    transcribed into a generated content enum. `slayer_rewards.md` §6 has the

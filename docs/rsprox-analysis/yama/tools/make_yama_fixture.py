@@ -9,7 +9,7 @@ import re, sys
 HERE = '/Users/matthewevers/Documents/git_repos/3draster/'
 base = open(HERE + 'test/bosses/fixtures/fresh_lumbridge.ini', encoding='utf8').read()
 ids = {}
-for line in open(HERE + 'OSRS-Content/osrs-content/configs/all.obj.compack', errors='replace'):
+for line in open(HERE + 'OSRS-Content/osrs-content/configs/osrs243/all.obj.compack', errors='replace'):
     m = re.match(r'^(\d+)=(.+)$', line.strip())
     if m:
         ids[m.group(2)] = int(m.group(1))

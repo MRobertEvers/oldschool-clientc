@@ -10,7 +10,7 @@
    "evidence": "build/author_state/vm-b1/darknessofhallowvale.review.json (gate RED: helper_coverage MIXED, CONTENT_GAP=1 goToMines at doh_castle.rs2:64, UNMATCHED=1 kickBoard). ladder.py darknessofhallowvale: '3.29 s0 goToMines NpcStep<returnToMeiyerditch npc:sang_myq3_female_walk_vyrewatch_1 (3615,3263,0)'. build/parity_state/vm-b1-parity/darknessofhallowvale.parity.json legs_fixed (doh_urgent.rs2:138-272).",
    "files": [
     "tools/quest_gate/helper_coverage.py",
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_darknessofhallowvale/scripts/doh_urgent.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_darknessofhallowvale/scripts/doh_urgent.rs2"
    ]
   },
   {
@@ -35,8 +35,8 @@
    "summary": "Darkness of Hallowvale guide step climbUpDrakanWalls (4.31, loc darkm_outer_wall_3h_meyerditch_wall_shortcut_bottom at 3595,3310,1): the shortcut's maplink.dbrow row is keyed on the shortcut's own tile, so a normal click lands at a dead end on 3595,3309,2; the round-2 test reached 3595,3312,0 only through t.drive.op, a logged bypass. Re-key the maplink (or bind the shortcut's own op) so a real click on the shortcut from the guide's tile lands where the wiki and the guide put the player, with a source, and prove a click_loc row does it.",
    "evidence": "build/author_state/vm-b1/sample.json and the round-2 sampler's doc lines (docs/quest_authoring/gaps-world.md 'Meiyerditch: wall ladders answer on op 2; the Drakan wall shortcut only works from its own tile'); test/quests/darknessofhallowvale.lua (t.drive.op at the shortcut).",
    "files": [
-    "OSRS-Content/osrs239-content/server/scripts/ladders_stairs/configs/maplink.dbrow",
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_darknessofhallowvale/scripts/doh_castle.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/ladders_stairs/configs/maplink.dbrow",
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_darknessofhallowvale/scripts/doh_castle.rs2"
    ]
   }
  ]

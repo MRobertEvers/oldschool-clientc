@@ -1,6 +1,6 @@
 # Evil Bob / Prison Pete (ScapeRune prison) random event
 
-Content: `OSRS-Content/osrs-content/server/scripts/macro_prison_pete/` (configs: constant, varp, npc;
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/macro_prison_pete/` (configs: constant, varp, npc;
 scripts: `macro_prison_pete.rs2`, `macro_prison_pete_cheat.rs2`). Test: `test/randoms/prison_pete.lua`
 (`::prisonpete` starts it). Nothing decides WHEN the event happens (same as Rick Turpentine / Quiz
 Master: no scheduler in the tree; `~macro_bob_start` is the entry).
@@ -109,8 +109,8 @@ interrupted: not this event.)
 
 ## Files touched outside the new directory
 
-* `OSRS-Content/osrs-content/server/scripts/_explicit/configs/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp_macro_transmit]`.
-* `OSRS-Content/osrs-content/server/scripts/_explicit/configs/server_fields.generated.npc`: removed `defaultmode=wander` and `wanderrange=5` from `[prisonpete_pete]` (now in `macro_prison_pete.npc`).
+* `OSRS-Content/osrs-content/server/scripts/osrs243/_explicit/configs/server_fields.generated.varp`: removed `scope=temp`, `transmit=no`, `protect=no` from `[varp_macro_transmit]`.
+* `OSRS-Content/osrs-content/server/scripts/osrs243/_explicit/configs/server_fields.generated.npc`: removed `defaultmode=wander` and `wanderrange=5` from `[prisonpete_pete]` (now in `macro_prison_pete.npc`).
 * `OSRS-Content/osrs-content/pack/varp.alloc`: `ss_allocate` added 9509..9512.
 
 ## Test

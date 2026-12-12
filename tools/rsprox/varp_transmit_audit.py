@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from var_ids import var_ids  # noqa: E402
 IDS = var_ids(CT)
 vb = {}
-for blk in open(os.path.join(CT, "configs", "all.varbit"), encoding="latin-1").read().split("\n\n"):
+for blk in open(os.path.join(CT, "configs", "osrs243", "all.varbit"), encoding="latin-1").read().split("\n\n"):
     h = re.match(r"\[(varbit_\w+)\]", blk.strip()); b = re.search(r"basevar=(varp_\w+)", blk)
     if h and b and ("varbit", h.group(1)) in IDS and ("varp", b.group(1)) in IDS:
         vb[IDS[("varbit", h.group(1))]] = IDS[("varp", b.group(1))]

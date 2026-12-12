@@ -159,10 +159,14 @@ tables, so a spawn that names an unknown npc, obj or event, or a malformed
 row, fails the build with its file and line instead of the boot.
 
 - **`[sources] spawns = <dir>...`** (relative to the content root) names the
-  directories the packer walks, in order: `server/scripts` on osrs243, then
-  a world's own folders (`server/scripts/torirs`, `server/scripts/torirs_extras`).
-  The tree's walk does not enter a world's folder; only a world that lists it
-  reads it.
+  directories the packer walks, in order: `server/scripts/osrs243` on
+  osrs243, then a world's own folders (`server/scripts/torirs`,
+  `server/scripts/torirs_extras`). They are the directory lines of the world's
+  `scripts.sources`; only a world that lists a folder reads it. A
+  `<official>.spawn -> <copy>.spawn` line of that list (beside the layout)
+  takes the official file out of the walk: the copy, under a later folder,
+  is read in its place (a later revision's copy, tools/new_revision_scripts.py,
+  or a world's).
 - **The `mapspawns` index** (34 on osrs243, `34_mapspawns.pack`) has two
   groups, found by name. All integers are big-endian, names end with a 0,
   and every id is 32 bits.
@@ -363,7 +367,7 @@ include = ../osrs243/pack_revconfig_osrs243.ini   ; a world built on osrs243
 [sources]
 content = ../..
 rev     = osrs243
-configs = configs server/scripts
+configs = configs/osrs243 server/scripts/osrs243
 client  = pure
 ```
 
@@ -502,10 +506,14 @@ nothing of Jagex's sits at the top of `<kind>/`:
                                        the ones it shares with OS1 here too)
 <content>/models/osrs243/              the models 243 added
 <content>/models/torirs/ torirs_extras/  what the tree authors (not Jagex's)
-<content>/configs/                     config records, one set of files per revision
-<content>/server/scripts/<rev>/        scripts, one folder per revision, features inside
-                                       it; a revision's folder holds only the scripts
-                                       that changed at that revision
+<content>/configs/<rev>/               config records, one set of files per revision
+                                       (configs/osrs243/all.npc, its .compack, ...)
+<content>/configs/torirs/ torirs_extras/  a world's own records and name tables
+<content>/server/scripts/<rev>/        scripts and spawns, one folder per revision,
+                                       features inside it; a revision's folder holds
+                                       only the files that changed at that revision
+<content>/server/scripts/torirs/ ...   a world's own scripts, and its copies of
+                                       official ones under replaces/
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
 ```
 
@@ -619,8 +627,12 @@ dbindex/ animayas/`.
   shared file.
 - **Config records are per revision.** Npc 0 at revision 1 and npc 0 at 243
   are different records, so each revision's records and name tables are
-  its own files (`configs/osrs1/all.npc`, `configs/osrs1/all.npc.compack`),
-  named by that revision's `2_configs.pack`.
+  its own files (`configs/osrs1/all.npc`, `configs/osrs1/all.npc.compack`;
+  243's `configs/osrs243/all.npc`), named by that revision's `2_configs.pack`.
+  Nothing of Jagex's sits at the top of `configs/` or `server/scripts/`: the
+  tree revision's records are `configs/<rev>/` (its meta.ini `rev_name`,
+  rscache's `RSCache_TreeConfigsDir`, tools/name_ids.py `tree_configs`), and
+  its official scripts and spawns `server/scripts/<rev>/`.
 
 ### Nothing inherits
 
@@ -637,7 +649,12 @@ directory that is included because it exists.
   revision, so opening it shows at a glance what changed from the one
   before. A scripts file may name any revision's version: if a script did
   not have to change between 239 and 243, the 243 list names the 239 one.
-  OS1's client is a different client, so the OS1 list names its own.
+  OS1's client is a different client, so the OS1 list names its own. A new
+  revision's changed files are copied into its folder by
+  `tools/new_revision_scripts.py --old <rev> --new <rev> <file>...`, which
+  writes the new list: the older folders' directory lines stay, the new
+  folder is one more, and an `<older version> -> <copy>` line per changed
+  `.rs2` or `.spawn` (OSRS-Content docs/CACHE_UPGRADE.md, "3b").
 - **Server tables, spawns, registers:** named the same way. If the OS1
   pack wants the skill table or a field register, a line says so.
 - **The engine's own ids** (the names the server's C code looks up) are
@@ -908,7 +925,8 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   compiles (`sscompile --sources`). A line ending in `/` names every script
   under that folder as `--src` walks it; the first such line IS the `--src`
   root, with its lanes, seams and constants, so osrs243's list is
-  `server/scripts/` and compiles exactly what `--src server/scripts` does.
+  `server/scripts/osrs243/` and compiles exactly what
+  `--src server/scripts/osrs243` does.
   A later one (`server/scripts/torirs/`) is one more root, entered although
   marked because the list names it, and its `.constant` files are read; a
   directory line never enters a `.revision` folder below it that it does
@@ -926,11 +944,16 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   2026-12-12: "Duplicate and manage by hand"). There are no seams. An
   official script names nothing of ours; a world that changes it keeps its
   own whole copy under `server/scripts/<world>/replaces/<the official
-  path>`, and its `scripts.sources` says so with one line:
+  path below its revision folder>`, and its `scripts.sources` says so with
+  one line:
 
   ```
-  server/scripts/skill_cooking/scripts/cooking.rs2 -> server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
+  server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 -> server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
   ```
+
+  A `.spawn` line works the same way for the map spawns torirspack packs
+  (`[sources] spawns`); a later revision's own copies use the same lines
+  (tools/new_revision_scripts.py).
 
   `sscompile --sources` leaves the official file out of every walk and
   compiles the copy, which must sit under a later directory line of the

@@ -95,7 +95,7 @@ presentation.
 | Field | Native value / expected behavior |
 | --- | --- |
 | Cache row | `quest_holygrail`; quest metadata ID 31 |
-| Implementation root | `server/scripts/quests/quest_grail` |
+| Implementation root | `server/scripts/osrs243/quests/quest_grail` |
 | Type / difficulty / length | Members quest / intermediate / short |
 | Release / series | 23 July 2002 / Camelot #2 |
 | Start | `king_arthur` in Camelot |

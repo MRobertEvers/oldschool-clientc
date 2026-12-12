@@ -35,18 +35,18 @@ if [ ! -x "$CP" ]; then
     exit 1
 fi
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
-    "$TMP/tree/server/scripts/t" "$TMP/un/configs" "$TMP/re/configs"
+mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
+    "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" "$TMP/re/configs/osrs239"
 
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
 printf '0=e_coord\n1=e_obj\n2=e_str\n3=e_bool\n4=e_comp\n5=e_empty\n6=e_varbit\n7=e_synth\n' \
-    >"$T/configs/all.enum.compack"
-printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/configs/all.param.compack"
-printf '0=s_one\n' >"$T/configs/all.struct.compack"
-printf '0=coins\n1=bones\n' >"$T/configs/all.obj.compack"
-printf '0=bank_tab_1\n' >"$T/configs/all.varbit.compack"
-printf '0=row_one\n' >"$T/configs/all.dbrow.compack"
+    >"$T/configs/osrs239/all.enum.compack"
+printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/configs/osrs239/all.param.compack"
+printf '0=s_one\n' >"$T/configs/osrs239/all.struct.compack"
+printf '0=coins\n1=bones\n' >"$T/configs/osrs239/all.obj.compack"
+printf '0=bank_tab_1\n' >"$T/configs/osrs239/all.varbit.compack"
+printf '0=row_one\n' >"$T/configs/osrs239/all.dbrow.compack"
 # The names folder is the revision's, pack/<rev>/ (--rev osrs239 below; the
 # tree has no meta.ini to state its own).
 printf '7=tone\n' >"$T/pack/osrs239/4_soundeffects.pack"
@@ -57,7 +57,7 @@ cat >"$T/server/scripts/t/t.constant" <<'EOF'
 ^home = 0_50_50_1_1
 ^greeting = Hello there
 EOF
-cat >"$T/configs/all.enum" <<'EOF'
+cat >"$T/configs/osrs239/all.enum" <<'EOF'
 [e_coord]
 inputtype=int
 outputtype=coord
@@ -112,7 +112,7 @@ val=2,\^not a constant
 val=3,^greeting
 default=none
 EOF
-cat >"$T/configs/all.param" <<'EOF'
+cat >"$T/configs/osrs239/all.param" <<'EOF'
 [p_coord]
 type=coord
 typechar=default
@@ -155,7 +155,7 @@ typeid=74
 default=row_one
 autodisable=default
 EOF
-cat >"$T/configs/all.struct" <<'EOF'
+cat >"$T/configs/osrs239/all.struct" <<'EOF'
 [s_one]
 param=p_coord,0_50_50_2_3
 param=p_bool,no
@@ -165,7 +165,7 @@ param=p_str,a, b
 param=p_dbrow,null
 EOF
 # Built with printf: an editor would strip the trailing blank a heredoc line needs.
-printf 'val=4,ends in a blank\\ \n' >>"$T/configs/all.enum"
+printf 'val=4,ends in a blank\\ \n' >>"$T/configs/osrs239/all.enum"
 
 TYPES=enum,param,struct
 if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
@@ -175,19 +175,19 @@ if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
     exit 1
 fi
 
-cp "$T"/configs/*.compack "$TMP/un/configs/"
+cp "$T"/configs/osrs239/*.compack "$TMP/un/configs/osrs239/"
 cp -R "$T/pack" "$TMP/un/"
 "$CP" unpack --cache "$TMP/c1" --rev osrs239 --src "$TMP/un" --types "$TYPES" \
     >"$TMP/un.log" 2>&1 || { echo "cachepack-value-text: FAILED — unpack"; cat "$TMP/un.log"; exit 1; }
 
 expect() {
-    if ! grep -qxF -- "$2" "$TMP/un/configs/all.$1"; then
+    if ! grep -qxF -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
         echo "cachepack-value-text: FAILED — all.$1 lacks the line: $2"
         fail=1
     fi
 }
 refuse() {
-    if grep -q -- "$2" "$TMP/un/configs/all.$1"; then
+    if grep -q -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
         echo "cachepack-value-text: FAILED — all.$1 still has: $2"
         fail=1
     fi
@@ -244,7 +244,7 @@ expect struct 'param=p_str,a, b'
 expect struct 'param=p_dbrow,null'
 
 # And the unpacked text packs to the same bytes: the grammar's fixed point.
-cp "$TMP/un/configs/"* "$TMP/re/configs/"
+cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
 cp -R "$TMP/un/pack" "$TMP/re/"
 mkdir -p "$TMP/re/interfaces"
 cp "$T/interfaces/"* "$TMP/re/interfaces/"
@@ -255,24 +255,24 @@ if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
     fail=1
 else
     rm -rf "$TMP/un2"
-    mkdir -p "$TMP/un2/configs"
-    cp "$TMP/un/configs/"*.compack "$TMP/un2/configs/"
+    mkdir -p "$TMP/un2/configs/osrs239"
+    cp "$TMP/un/configs/osrs239/"*.compack "$TMP/un2/configs/osrs239/"
     cp -R "$TMP/un/pack" "$TMP/un2/"
     "$CP" unpack --cache "$TMP/c2" --rev osrs239 --src "$TMP/un2" --types "$TYPES" \
         >/dev/null 2>&1
     for t in enum param struct; do
-        if ! cmp -s "$TMP/un/configs/all.$t" "$TMP/un2/configs/all.$t"; then
+        if ! cmp -s "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t"; then
             echo "cachepack-value-text: FAILED — all.$t is not a fixed point of unpack -> pack"
-            diff "$TMP/un/configs/all.$t" "$TMP/un2/configs/all.$t" | head -10
+            diff "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t" | head -10
             fail=1
         fi
     done
 fi
 
 # The retired spellings are refused, not read: one spelling per field.
-mkdir -p "$TMP/old/configs"
-cp "$T"/configs/*.compack "$TMP/old/configs/"
-cat >"$TMP/old/configs/all.enum" <<'EOF'
+mkdir -p "$TMP/old/configs/osrs239"
+cp "$T"/configs/osrs239/*.compack "$TMP/old/configs/osrs239/"
+cat >"$TMP/old/configs/osrs239/all.enum" <<'EOF'
 [e_str]
 inputtype=int
 outputtype=string

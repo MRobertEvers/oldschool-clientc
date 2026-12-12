@@ -47,7 +47,7 @@ usage(const char* argv0)
         "  %s <content_dir> patch  <file.ini>                 [--apply]\n"
         "  %s <content_dir> check  [type]...\n"
         "\n"
-        "  <type>     pack basename, e.g. npc for configs/all.npc.compack\n"
+        "  <type>     pack basename, e.g. npc for configs/osrs243/all.npc.compack\n"
         "  add        appends at the next id past the highest listed one, and is\n"
         "             idempotent: a name already listed keeps the id it has. The\n"
         "             id=name form binds an explicit id and refuses an id in use\n"
@@ -134,7 +134,7 @@ struct pack_edit
  *
  * There are two levels and they are in different directories:
  * `pack/7_models.pack` names the archives of a cache index, while
- * `configs/all.npc.compack` names the records inside one archive. This tool used
+ * `configs/osrs243/all.npc.compack` names the records inside one archive. This tool used
  * to build `pack/<type>.pack` unconditionally — which for a config type meant
  * `packfile <tree> add npc foo --apply` would *create* a brand new `pack/npc.pack`
  * shadowing the real index, seeded from nothing.
@@ -149,7 +149,7 @@ pack_path(char* dst, size_t cap, const char* content_dir, const char* type)
     char candidate[1024];
     FILE* probe;
 
-    snprintf(candidate, sizeof(candidate), "%s/configs/all.%s.compack", content_dir, type);
+    snprintf(candidate, sizeof(candidate), "%s/configs/osrs243/all.%s.compack", content_dir, type);
     probe = fopen(candidate, "rb");
     if( probe )
     {
@@ -166,7 +166,7 @@ pack_path(char* dst, size_t cap, const char* content_dir, const char* type)
         return 1;
     }
     fprintf(stderr,
-            "packfile: no index for `%s` — looked for %s/configs/all.%s.compack and "
+            "packfile: no index for `%s` — looked for %s/configs/osrs243/all.%s.compack and "
             "%s/pack/%s.pack\n",
             type, content_dir, type, content_dir, type);
     return 0;

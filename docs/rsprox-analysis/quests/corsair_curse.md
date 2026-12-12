@@ -1,6 +1,6 @@
 # The Corsair Curse, from RSProx
 
-Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/quests/
+Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/
 quest_corsaircurse/`: `corsaircurse.rs2`, `cc_cutscenes.rs2`, `cc_ithoi.rs2`) was rebuilt from
 one recording:
 

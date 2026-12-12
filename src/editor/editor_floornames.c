@@ -9,7 +9,7 @@
  *
  * Counted on 2026-11-11 over the 2,949 squares of OSRS-Content/osrs-content/
  * maps (every ` u<id>` and ` o<id>` of every .jm2): the comment on a row is
- * tiles / squares. The colours are configs/all.underlay and all.overlay's;
+ * tiles / squares. The colours are configs/osrs243/all.underlay and all.overlay's;
  * the textures were named from their pictures in the Palette's Textures
  * well. A kind's rows are in the order a well shows them: most used first
  * within a family, the families grass, earth, sand, snow, rock.

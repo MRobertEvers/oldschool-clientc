@@ -10,7 +10,7 @@ Follows tools/toa_cache_dump.py (one file per kind, the cache's own symbol and
 the whole decoded record), with three changes the waves loop needs:
 
   * every record carries the file and line it was quoted from
-    (`configs/all.npc:210806`), and each dump line is stable, so a spec row can
+    (`configs/osrs243/all.npc:210806`), and each dump line is stable, so a spec row can
     cite `sources/cache_npc.txt:<line>`;
   * selection is by four rules, each stated in LEDGER_cache.md and recorded per
     record as `why=`: by name, by binding (a record of an already selected
@@ -55,7 +55,7 @@ import name_ids  # noqa: E402  (tools/name_ids.py)
 # Readers. Each returns line numbers so every record can be cited.
 # ---------------------------------------------------------------------------
 
-# cachepack config text (`[name]` blocks of key=value): configs/all.<type> and
+# cachepack config text (`[name]` blocks of key=value): configs/osrs243/all.<type> and
 # the server's own configs/*.<type>.
 CONFIG_SUFFIXES = {"npc", "obj", "loc", "seq", "spotanim", "enum", "param", "varp",
                    "varbit", "varc", "inv", "struct", "dbrow", "dbtable", "idk",
@@ -80,9 +80,9 @@ def config_lines(p):
 
 
 def compack(content, kind):
-    """id -> symbol and symbol -> id, from configs/all.<kind>.compack."""
+    """id -> symbol and symbol -> id, from configs/osrs243/all.<kind>.compack."""
     by_id, by_name = {}, {}
-    p = content / "configs" / f"all.{kind}.compack"
+    p = content / "configs" / "osrs243" / f"all.{kind}.compack"
     if not p.exists():
         return by_id, by_name
     for line in read_text(p):
@@ -101,7 +101,7 @@ def compack(content, kind):
 
 def records(content, kind):
     """symbol -> (header line number, [(line number, text), ...])."""
-    p = content / "configs" / f"all.{kind}"
+    p = content / "configs" / "osrs243" / f"all.{kind}"
     out = {}
     if not p.exists():
         return out
@@ -244,7 +244,7 @@ CONTEXT_KIND = [
 ]
 
 
-# param type word (configs/all.param `type=`) -> record kind
+# param type word (configs/osrs243/all.param `type=`) -> record kind
 PARAM_KIND = {"enum": "enum", "struct": "struct", "obj": "obj", "namedobj": "obj",
               "seq": "seq", "spotanim": "spotanim", "npc": "npc", "loc": "loc",
               "synth": "sound"}
@@ -261,7 +261,7 @@ def struct_params(fl):
 
 def param_types(content):
     out, cur = {}, None
-    for _, line in config_lines(content / "configs" / "all.param"):
+    for _, line in config_lines(content / "configs" / "osrs243" / "all.param"):
         m = re.match(r"^\[([^\]]+)\]", line)
         if m:
             cur = m.group(1)
@@ -273,7 +273,7 @@ def param_types(content):
 def enum_int_values(rec, id_of):
     """[(line, value id)] of an enum record's `val=` lines, each value read
     through the record's declared `outputtype` (a name -> its id, `null` -> -1);
-    [] for a string enum. configs/all.enum spells a value by its type."""
+    [] for a string enum. configs/osrs243/all.enum spells a value by its type."""
     out_type = None
     for _, k, v in fields(rec):
         if k == "outputtype" and config_text.marker(v) is None:
@@ -293,12 +293,12 @@ def enum_int_values(rec, id_of):
 
 def data_bind(game, content, S, ids, names, recs, cscripts, bound_structs, enum_types):
     """Rule 2b (LEDGER_cache.md). Enums carry no value type in this cache
-    (configs/all.enum is lossy), so an enum's values are followed only when a
+    (configs/osrs243/all.enum is lossy), so an enum's values are followed only when a
     clientscript reads them with a typed enum() call, either directly
     (`enum(int, struct, enum_5312, $i)`) or through the struct param the enum
     was loaded from (`$e = struct_param($s, param_690)` ... `enum(int,
     namedobj, $e, $i)`). A struct's params are followed by the param's
-    declared type (configs/all.param). Returns the CS2 suite's lines."""
+    declared type (configs/osrs243/all.param). Returns the CS2 suite's lines."""
     ptype = param_types(content)
     id_of = config_text.Names(content)
     texts, by_param, types = {}, defaultdict(set), defaultdict(set)
@@ -323,7 +323,7 @@ def data_bind(game, content, S, ids, names, recs, cscripts, bound_structs, enum_
     for sym, rec in recs["varbit"].items():
         for n, k, v in fields(rec):
             if k == "basevar" and v in sel_varps and sym in names["varbit"]:
-                S.add("varbit", names["varbit"][sym], "data", f"basevar {v} (configs/all.varbit:{n})")
+                S.add("varbit", names["varbit"][sym], "data", f"basevar {v} (configs/osrs243/all.varbit:{n})")
     for sym, rec in recs["struct"].items():
         params = struct_params(fields(rec))
         why = game["struct_select"](params)
@@ -375,7 +375,7 @@ def data_bind(game, content, S, ids, names, recs, cscripts, bound_structs, enum_
                     continue
                 if kind == "enum" and pname in by_param:
                     types[val].update(by_param[pname])
-                changed |= take(kind, val, f"{pname} of {sym} (configs/all.struct:{n})")
+                changed |= take(kind, val, f"{pname} of {sym} (configs/osrs243/all.struct:{n})")
         for i in list(S.sel["enum"]):
             outs = {CS2_KIND.get(t) for t in types.get(i, ())} - {None}
             if len(outs) != 1 or ids["enum"].get(i) not in recs["enum"]:
@@ -385,7 +385,7 @@ def data_bind(game, content, S, ids, names, recs, cscripts, bound_structs, enum_
                 if val < 0:
                     continue
                 changed |= take(kind, val, f"value of enum_{i} read as "
-                                f"{'/'.join(sorted(types[i]))} (configs/all.enum:{n})")
+                                f"{'/'.join(sorted(types[i]))} (configs/osrs243/all.enum:{n})")
     enum_types.update({i: sorted(t) for i, t in types.items()})
     return texts
 
@@ -468,7 +468,7 @@ def run(game_name, content, out, index_path):
                     if re.match(r"\d+$", sid_text):
                         sid = int(sid_text)
                         synth_menu_of.setdefault(sid, sym)
-                        S.add("sound", sid, "synth", f"{sym} (configs/all.dbrow:{n})")
+                        S.add("sound", sid, "synth", f"{sym} (configs/osrs243/all.dbrow:{n})")
 
     # ---- rule 3: by map -------------------------------------------------
     placements = defaultdict(list)
@@ -683,13 +683,13 @@ def run(game_name, content, out, index_path):
 
     def emit_config(kind, fname, title, summarise=None, src_file=None):
         lines = [f"# {title} -- {len(S.sel[kind])} records selected from cache.osrs239",
-                 f"# source: OSRS-Content/osrs-content/{src_file or 'configs/all.' + kind}"
+                 f"# source: OSRS-Content/osrs-content/{src_file or 'configs/osrs243/all.' + kind}"
                  " (record header line given per record)",
                  "# why= the selection rule(s) that chose the record (LEDGER_cache.md)", ""]
         for i in sorted(S.sel[kind]):
             sym = ids[kind].get(i, f"{kind}_{i}")
             rec = recs[kind].get(sym)
-            src = f"configs/all.{kind}:{rec[0]}" if rec else "(no record body)"
+            src = f"configs/osrs243/all.{kind}:{rec[0]}" if rec else "(no record body)"
             head = len(lines) + 1
             lines.append(f"[{i}] {sym}    ({src})")
             lines.append(f"  why= {why_text(kind, i)}")
@@ -756,7 +756,7 @@ def run(game_name, content, out, index_path):
         entry["cycles"] = total
         entry["frame_sounds"] = [(fr, sid, nm, n) for n, fr, sid, nm, _ in sounds_l]
         for n, fr, sid, nm, v in sounds_l:
-            out_l.append(f"  sound={v}    -> frame {fr} plays sound {sid} {nm}  (configs/all.seq:{n})")
+            out_l.append(f"  sound={v}    -> frame {fr} plays sound {sid} {nm}  (configs/osrs243/all.seq:{n})")
         if not sounds_l:
             out_l.append("  (no frame sound)")
         for n, k, v in other:
@@ -782,7 +782,7 @@ def run(game_name, content, out, index_path):
         (out / (fname + f".{kind}.tmp")).unlink()
         counts[kind] = n
     if "inv" in game.get("extra_kinds", []):
-        append_kind("inv", "cache_objs.txt", "inventories (configs/all.inv)")
+        append_kind("inv", "cache_objs.txt", "inventories (configs/osrs243/all.inv)")
 
     # locs: the record plus where the map places it
     def loc_summary(rec, entry):
@@ -891,7 +891,7 @@ def run(game_name, content, out, index_path):
 
     # enums, dbrows, structs
     lines = ["# enums, dbrows and structs that belong to the minigame -- quoted from "
-             "OSRS-Content/osrs-content/configs/all.{enum,dbrow,struct}", ""]
+             "OSRS-Content/osrs-content/configs/osrs243/all.{enum,dbrow,struct}", ""]
     struct_rows = []
     for sym, rec in recs["struct"].items():
         fl = fields(rec)
@@ -906,10 +906,10 @@ def run(game_name, content, out, index_path):
             sym = ids[kind].get(i)
             rec = recs[kind].get(sym)
             head = len(lines) + 1
-            lines.append(f"[{kind} {i}] {sym}    (configs/all.{kind}:{rec[0] if rec else '?'})  why= {why_text(kind, i)}")
+            lines.append(f"[{kind} {i}] {sym}    (configs/osrs243/all.{kind}:{rec[0] if rec else '?'})  why= {why_text(kind, i)}")
             if rec:
                 for n, v in rec[1]:
-                    lines.append(f"  {v}    (configs/all.{kind}:{n})")
+                    lines.append(f"  {v}    (configs/osrs243/all.{kind}:{n})")
             if kind == "enum" and enum_types.get(i):
                 lines.append(f"  read_as: output type {'/'.join(enum_types[i])} "
                              "(the enum() calls of the CS2 suite that read it)")
@@ -917,18 +917,18 @@ def run(game_name, content, out, index_path):
                 lines.extend(read_by_lines(kind, i))
             lines.append("")
             index["records"].append({"kind": kind, "id": i, "symbol": sym, "line": head,
-                                     "source": f"configs/all.{kind}:{rec[0] if rec else '?'}",
+                                     "source": f"configs/osrs243/all.{kind}:{rec[0] if rec else '?'}",
                                      "why": {w: d for w, d in S.sel[kind][i].items()},
                                      "bindings": [],
                                      "fields": [(n, k, v) for n, k, v in fields(rec)] if rec else []})
     for sid, sym, rec, why in struct_rows:
         head = len(lines) + 1
-        lines.append(f"[struct {sid}] {sym}    (configs/all.struct:{rec[0]})  why= {why}")
+        lines.append(f"[struct {sid}] {sym}    (configs/osrs243/all.struct:{rec[0]})  why= {why}")
         for n, v in rec[1]:
-            lines.append(f"  {v}    (configs/all.struct:{n})")
+            lines.append(f"  {v}    (configs/osrs243/all.struct:{n})")
         lines.append("")
         index["records"].append({"kind": "struct", "id": sid, "symbol": sym, "line": head,
-                                 "source": f"configs/all.struct:{rec[0]}",
+                                 "source": f"configs/osrs243/all.struct:{rec[0]}",
                                  "why": {why: []}, "bindings": [],
                                  "fields": [(n, k, v) for n, k, v in fields(rec)]})
     (out / "cache_enums_dbrows.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1053,7 +1053,7 @@ def colosseum_structs(params):
 
 GAMES = {
     "inferno": {
-        "content_dir": "server/scripts/minigames/minigame_inferno",
+        "content_dir": "server/scripts/osrs243/minigames/minigame_inferno",
         "extra_ref_files": ["npc_combat/i/inferno_*.combat"],
         # word parts of a Jagex symbol (split on `_`)
         "name_tokens": {"inferno", "infernopet", "zuk", "tzkal", "tzkalzuk",

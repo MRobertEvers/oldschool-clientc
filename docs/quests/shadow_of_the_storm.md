@@ -19,7 +19,7 @@ built from the OSRS wiki and Quest Helper's
 | [Agrith Naar](https://oldschool.runescape.wiki/w/Agrith_Naar?oldid=15350581) | 15350581, 2026-09-18 | The boss: level 100, 95 hitpoints, max hit 10 crush / 10 magic, speed 4, demon, aggressive |
 | Quest Helper `shadowofthestorm/ShadowOfTheStorm.java`, `IncantationStep.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` 0..124 -> complete 125 |
 
-Cache: `configs/all.dbrow [quest_shadowofthestorm]`. Progress is
+Cache: `configs/osrs243/all.dbrow [quest_shadowofthestorm]`. Progress is
 `%agrith_quest`, carried by `agrith_quest_varp` (`shadowstorm.varp`).
 
 ## 2. Requirements (wiki infobox)

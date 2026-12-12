@@ -81,7 +81,7 @@ sotetseg.av.melee.frame_sound	all	seam7 removed the sound_synth double
 sotetseg.av.walk_idle.seq	all	the npc record is the cache's own binding; our server sends no row
 sotetseg.av.death_ball.seq	all	blert's SOTE_BALL_ANIMATION covers the death ball cast
 sotetseg.av.death_ball.proj	all	start tick = the animation tick (+0)
-sotetseg.av.death_ball.proj_anim	all	cache binding (configs/all.spotanim:10320)
+sotetseg.av.death_ball.proj_anim	all	cache binding (configs/osrs243/all.spotanim:10320)
 sotetseg.av.death_ball.cast_sound	all	video narrator + cache name; seam7 took the radius from Near-Reality
 sotetseg.av.death_ball.impact_gfx	all	instrument gap, see open_issues
 sotetseg.av.death_ball.impact_sound	all	cache name only; offset unsourced

@@ -559,7 +559,7 @@ enum
     /*
      * Room above the cache for the tree's own varps, and it is a MEASUREMENT.
      *
-     * 512 was a guess and the tree outgrew it: `configs/all.varp.compack` now
+     * 512 was a guess and the tree outgrew it: `configs/osrs243/all.varp.compack` now
      * reaches 6223 where the array reached 6216, and the seven ids over the end
      * were the `%com_*` block the combat stats are computed into. The symptom
      * was not "combat is slightly wrong" — `[proc,player_combat_stat]` aborted
@@ -1645,7 +1645,7 @@ ToriRSServer_ObjInfoFree(void);
  * One param off an obj record, as the cache stored it.
  *
  * `sval` is non-NULL exactly when the cache marked the entry a string, and that
- * is not the same question as what `configs/all.param` *declares* the param's
+ * is not the same question as what `configs/osrs243/all.param` *declares* the param's
  * type to be. A caller pushing onto a typed stack must go by the declaration
  * (`ToriRSServer_ContentParamType`), because that is what the script was compiled
  * against; this struct says what is actually there. When they disagree the
@@ -1787,7 +1787,7 @@ struct ToriRSServerNpcInfo
 {
     /** Never NULL from ToriRSServer_NpcInfo(); unknown ids report a placeholder. */
     const char* name;
-    /** Examine text (config opcode 3, content's configs/examine.npc baked into
+    /** Examine text (config opcode 3, content's configs/osrs243/examine.npc baked into
      *  the record), or NULL: Jagex answers OPNPC6 with it (MESSAGE_GAME 28). */
     const char* desc;
     int combat_level;
@@ -1934,7 +1934,7 @@ ToriRSServer_NpcCategoryMembers(int category);
  *
  * Same shape and same rule as `struct ToriRSServerObjParam`: `sval` is non-NULL
  * exactly when the cache marked the entry a string, and that is a different
- * question from what `configs/all.param` *declares* the param to be. Go by the
+ * question from what `configs/osrs243/all.param` *declares* the param to be. Go by the
  * declaration when choosing a stack, by this when reading the value.
  */
 struct ToriRSServerNpcParam
@@ -2059,7 +2059,7 @@ const char*
 ToriRSServer_LocName(int loc_id);
 
 /**
- * The loc's examine text (config opcode 3: content's configs/examine.loc,
+ * The loc's examine text (config opcode 3: content's configs/osrs243/examine.loc,
  * baked into the record), or NULL when it has none. Jagex answers OPLOC6 with
  * it (MESSAGE_GAME 29). Borrowed, valid until `ToriRSServer_LocInfoFree`.
  */
@@ -6676,7 +6676,7 @@ ToriRSServer_CacheReopen(struct ToriRSServer* srv);
  * relabelled to match — which is the mistake this comment is really about. A
  * varp holding a varbit is not that varbit's variable: 1105 also carries
  * `kd_toggle`, `sailing_xp` and `inside_wilderness`. Look the spelling up in
- * `configs/all.varbit` rather than deriving it from what the bit is for.
+ * `configs/osrs243/all.varbit` rather than deriving it from what the bit is for.
  *
  * The bit ranges are NOT authored anywhere here. Restating them in a config
  * would be a second source of truth that could disagree with the cache the
@@ -6853,7 +6853,7 @@ ToriRSServer_WorldSetVarpOn(
  * How many varbits are based on this varp — 0 means writing it whole is safe.
  *
  * The runtime half of docs/LOSTCITY_PORT_TRIAGE.md §7.5. sscompile refuses a
- * whole-varp write to a carrier off `configs/all.varbit`; this is the same fact
+ * whole-varp write to a carrier off `configs/osrs243/all.varbit`; this is the same fact
  * read out of the cache, for the writers a compiler cannot see — a `::` cheat, a
  * packet handler, C. The two must agree, and they do because both read the
  * `basevar=` key and neither derives anything.

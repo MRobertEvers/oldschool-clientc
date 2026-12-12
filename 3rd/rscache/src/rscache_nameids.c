@@ -101,6 +101,24 @@ RSCache_TreePackDir(
     return 1;
 }
 
+int
+RSCache_TreeConfigsDir(
+    const char* content_root,
+    char* out,
+    size_t out_size)
+{
+    char rev[256];
+
+    assert(content_root);
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( !RSCache_TreeRev(content_root, rev, sizeof(rev)) )
+        return 0;
+    snprintf(out, out_size, "%s/configs/%s", content_root, rev);
+    return 1;
+}
+
 /* A table line, comments and whitespace stripped: 0 blank or comment, 1
  * pinned (`*out_id` set), 2 unpinned. -1 when it is neither. `name` holds the
  * name. */
@@ -413,9 +431,18 @@ nameids_load(
     memset(out, 0, sizeof(*out));
     snprintf(out->ns, sizeof(out->ns), "%s", ns);
 
-    /* The high-water mark: the cache's member index. */
-    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", content_root, ns);
-    out->high_water = nameids_file_high(overlay, path);
+    /* The high-water mark: the cache's member index, in the tree's records
+     * folder (configs/<rev>/); a tree that names no revision has none. */
+    out->high_water = -1;
+    {
+        char configs[2048];
+
+        if( RSCache_TreeConfigsDir(content_root, configs, sizeof(configs)) )
+        {
+            snprintf(path, sizeof(path), "%s/all.%s.compack", configs, ns);
+            out->high_water = nameids_file_high(overlay, path);
+        }
+    }
 
     /* Every world's pins too (configs/<world>/<ns>.names, a folder a
      * `.revision` file marks): ids a world's client ships, which a record

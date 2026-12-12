@@ -5,7 +5,7 @@
  * What the engine still owns of the worn tab and the equipment-stats screen.
  *
  * The screen itself is
- * `server/scripts/interface_equipment/scripts/equipment.rs2`: the mount, the
+ * `server/scripts/osrs243/interface_equipment/scripts/equipment.rs2`: the mount, the
  * eighteen component names, the labels, the number formatting and the order the
  * rows are painted in. Its numbers come from `~equip_get_bonuses`, the same sum
  * the fight rolls against, so the screen cannot disagree with the fight.

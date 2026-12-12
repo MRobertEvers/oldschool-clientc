@@ -270,5 +270,5 @@ LOC; `talkToSith` is `click_loc('zogre_sithik_bed_entity', 1)` then `npc:who gav
 `use_on('papyrus', t.player.by_symbol('loc','zogre_sithik_bed_entity'))`), Path of Glouphrie's
 spirit tree, the Fremennik Trials ladder, the ToB orator loc and drift-net Annette.
 
-A loc's CLIENT id past roughly 6887 is its `configs/all.loc` header index + 1 -- find a placement
+A loc's CLIENT id past roughly 6887 is its `configs/osrs243/all.loc` header index + 1 -- find a placement
 from the client's `no loc <id>` detail or the compack, never an awk count.

@@ -461,6 +461,62 @@ test_collect_and_build(void)
     unload(&l);
 }
 
+/* A `<official> -> <copy>` line of the scripts.sources beside the layout, whose
+ * official file is a `.spawn`: the official file is not read, the copy (under
+ * a later spawn folder) is; an `.rs2` line and a comment change nothing. */
+static void
+test_replaced(void)
+{
+    struct Loaded l;
+    struct ToriRSMapSpawns text;
+    struct TorirsPack_MapSpawnsStats stats;
+    struct TorirsPack_Errors errors;
+    char content[700];
+    int output;
+
+    write_world();
+    put("r/pack_revconfig_r.ini",
+        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
+        "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n"
+        "34 = 34_mapspawns.pack\n");
+    put("r/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n"
+                           "10 = obj @ obj.compack\n");
+    put("r/34_mapspawns.pack", "0 = spawns\n1 = spawn_squares\n");
+    put("r/npc.compack", "0=hans\n1=man\n3=guard\n");
+    put("r/npc.server.compack", "bank_ghost\n");
+    put("r/obj.compack", "526=bones\n995=coins\n");
+    put("r/scripts.sources",
+        "// a later revision's copies\n"
+        "server/scripts/old/\n"
+        "server/scripts/new/\n"
+        "server/scripts/old/areas/a.rs2 -> server/scripts/new/areas/a.rs2\n"
+        "// server/scripts/old/areas/k.spawn -> server/scripts/new/areas/k.spawn\n"
+        "server/scripts/old/areas/m.spawn -> server/scripts/new/areas/m.spawn\n");
+    put("rt/server/scripts/old/areas/m.spawn", "==== NPC ====\nman 3200 3200 0\nhans 3201 3200 0\n");
+    put("rt/server/scripts/old/areas/k.spawn", "==== NPC ====\nguard 3202 3200 0\n");
+    put("rt/server/scripts/new/areas/m.spawn", "==== NPC ====\nman 3200 3200 0\n");
+    load(&l, "r/pack_revconfig_r.ini");
+    CHECK(l.result == RSCACHE_PACKREV_OK);
+    if( l.result != RSCACHE_PACKREV_OK )
+        return;
+    output = RSCache_PackRevOutputNamed(&l.config, "server");
+    snprintf(content, sizeof(content), "%s/rt", g_dir);
+    memset(&errors, 0, sizeof(errors));
+    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content,
+                                      "server/scripts/old server/scripts/new", &text, &stats,
+                                      &errors));
+    CHECK(errors.count == 0);
+    /* old/areas/k.spawn and new/areas/m.spawn; not old/areas/m.spawn. */
+    CHECK(stats.files == 2);
+    CHECK(stats.npc_rows == 2);
+    CHECK(text.npc_count == 2);
+    for( int i = 0; i < text.npc_count; i++ )
+        CHECK(text.npcs[i].npc_id != 0); /* hans: only in the replaced file */
+    TorirsPack_ErrorsFree(&errors);
+    ToriRSMapSpawns_Free(&text);
+    unload(&l);
+}
+
 /* One bad file: the collect fails with exactly one error at `line` of it,
  * whose message holds `says`. */
 static void
@@ -552,6 +608,7 @@ main(void)
     mkdir(g_dir, 0755);
     test_format();
     test_collect_and_build();
+    test_replaced();
     test_refusals();
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);
     if( system(command) != 0 )

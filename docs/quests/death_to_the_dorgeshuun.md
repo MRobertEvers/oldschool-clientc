@@ -102,15 +102,15 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Current responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_deathtothedorgeshuun/configs/deathtothedorgeshuun.constant` | State names, requirements, rewards, counts, and coordinates | Mostly symbolic/native, but contains the false prerequisite comment, invalid value 2 for a one-bit Zanik carrier, and hard-coded encounter coordinates |
-| `server/scripts/quests/quest_deathtothedorgeshuun/configs/dttd_extra.varp` | Authored persistent count for twenty quest tears | Necessary only because the native bit tracks collection mode; collection validation and migration/reset rules are missing |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_start.rs2` | Mistag offer, Zanik recruitment/login, six-bit tour, follower transition | Wrong start gate, global followers, wrong two-set/pet contract, ordered/reduced tour, missing recovery/cutscenes, and one-bit truncation |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_haminfiltrate.rs2` | Johanhus, hidden trapdoor, five guards, meeting door, actor login | Replaces disguise/dialogue/stealth/jail mechanics with sequential messages and globally deletes/spawns actors on every login |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_savezanik.rs2` | Body, mine route, Juna, twenty-tear counter, revival/story | Gives no corpse item, performs no cave movement, treats tinderbox as light, accepts any wall click, and omits the authored revival sequence |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_mill.rs2` | Crate, mill entry, three guards, Sigmund, drill, completion | Gives no crate item, uses a shared static room and global combat NPCs, omits boss prayer/escape and finale, and has message-only exits |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_shared.rs2` | Requirements, robe helpers, completion | Skill gate is used at the wrong time; robe removal is not a reusable transaction; completion lacks idempotence and calls a global actor mutator |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_journal.rs2` | Dynamic journal for 0–13 | Registered correctly but merges materially different stages and ignores side-state/recovery details |
-| `server/scripts/quests/quest_deathtothedorgeshuun/scripts/dttd_debug.rs2` | Reset, start setup, and direct headless walk | Reset leaks quest items/actors/unlocks; headless path writes through every critical mechanic and is not verification |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/configs/deathtothedorgeshuun.constant` | State names, requirements, rewards, counts, and coordinates | Mostly symbolic/native, but contains the false prerequisite comment, invalid value 2 for a one-bit Zanik carrier, and hard-coded encounter coordinates |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/configs/dttd_extra.varp` | Authored persistent count for twenty quest tears | Necessary only because the native bit tracks collection mode; collection validation and migration/reset rules are missing |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_start.rs2` | Mistag offer, Zanik recruitment/login, six-bit tour, follower transition | Wrong start gate, global followers, wrong two-set/pet contract, ordered/reduced tour, missing recovery/cutscenes, and one-bit truncation |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_haminfiltrate.rs2` | Johanhus, hidden trapdoor, five guards, meeting door, actor login | Replaces disguise/dialogue/stealth/jail mechanics with sequential messages and globally deletes/spawns actors on every login |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_savezanik.rs2` | Body, mine route, Juna, twenty-tear counter, revival/story | Gives no corpse item, performs no cave movement, treats tinderbox as light, accepts any wall click, and omits the authored revival sequence |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_mill.rs2` | Crate, mill entry, three guards, Sigmund, drill, completion | Gives no crate item, uses a shared static room and global combat NPCs, omits boss prayer/escape and finale, and has message-only exits |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_shared.rs2` | Requirements, robe helpers, completion | Skill gate is used at the wrong time; robe removal is not a reusable transaction; completion lacks idempotence and calls a global actor mutator |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_journal.rs2` | Dynamic journal for 0–13 | Registered correctly but merges materially different stages and ignores side-state/recovery details |
+| `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/scripts/dttd_debug.rs2` | Reset, start setup, and direct headless walk | Reset leaks quest items/actors/unlocks; headless path writes through every critical mechanic and is not verification |
 
 These nine files total 926 lines including comments and config. The route has
 real triggers and a shared completion call, so this is not an empty scaffold.
@@ -121,22 +121,22 @@ represented only by a state write and a message.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/quests/quest_losttribe/scripts/losttribe_finish.rs2` | Mistag start and post-quest Cellar/Watermill operations | Correctly splices the DTTD offer and exposes op4 at Lost Tribe state 13; travel must be tested together with the open tunnel endpoints |
-| `server/scripts/areas/world/configs/m50_150.spawn` | Native `dttd_zanik_cellar` carrier | The carrier already exists; `~dttd_zanik_login` redundantly tries to add it and must not own a global world actor |
-| `server/scripts/player/login.rs2` | Calls `~dttd_zanik_login` and `~dttd_ham_guards_login` for every player | Critical multiplayer defect: one player's state changes global actors seen by all players |
+| `server/scripts/osrs243/quests/quest_losttribe/scripts/losttribe_finish.rs2` | Mistag start and post-quest Cellar/Watermill operations | Correctly splices the DTTD offer and exposes op4 at Lost Tribe state 13; travel must be tested together with the open tunnel endpoints |
+| `server/scripts/osrs243/areas/world/configs/m50_150.spawn` | Native `dttd_zanik_cellar` carrier | The carrier already exists; `~dttd_zanik_login` redundantly tries to add it and must not own a global world actor |
+| `server/scripts/osrs243/player/login.rs2` | Calls `~dttd_zanik_login` and `~dttd_ham_guards_login` for every player | Critical multiplayer defect: one player's state changes global actors seen by all players |
 | Lumbridge Duke/citizen/priest/shop scripts and tour walktrigger | Six implemented tour flags | Cook, Hans, Bob, Lumbridge Guide, prayer tutor, optional contacts, and several authored reactions/cutscenes are missing |
 | Generic H.A.M. surface trapdoor and `climb_shared.rs2` | Hideout and stage access | Surface entry is inherited from `%ham_thief`; DTTD does not enforce the full disguise or authored questioning route |
-| `server/scripts/areas/world/configs/m40_81.spawn` | Five post-quest store-room guards | Placed actors already exist, but login code deletes/re-adds them according to one player |
-| `server/scripts/minigames/minigame_ham_storerooms/` | Post-quest guard patrols, pickpocket, keys, doors, and chests | Substantial and state-gated implementation exists; it needs stable world ownership and integration tests |
-| `server/scripts/quests/quest_tearsofguthix/scripts/tearsofguthix.rs2` | Shared Juna trigger | Correctly dispatches DTTD states 6 and 7, but the DTTD branch does not require the corpse item |
-| `server/scripts/quests/quest_tearsofguthix/scripts/tearsofguthix_lantern.rs2` | Shared weeping-wall trigger | Any repeated click counts as a quest tear; blue/moving stream, reachability, queue, and re-click rules are not validated |
-| `server/scripts/skill_thieving/scripts/ham_pickpocket.rs2` | Improved H.A.M. robe acquisition | The state-1 one-in-five robe roll is implemented and should be retained/tested |
-| `server/scripts/skill_combat/scripts/player/specs/pvm_dttd_bone_dagger.rs2` | Backstab special | Mechanic exists with a documented solo-PvM simplification, but no quest-completion gate is present |
-| `server/scripts/skill_combat/scripts/player/specs/pvm_dttd_bone_crossbow.rs2` | Snipe special | Mechanic exists, but no quest-completion gate is present |
-| `server/scripts/ladders_stairs/` and DTTD multilocs | Trapdoors/ladders/tunnel transforms | Several climb handlers exist; neither open mills-side nor open H.A.M.-side permanent tunnel endpoint has a movement handler |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dynamic dbrow journal dispatch | Correctly calls `~dttd_journal`; retain this modern path |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | Generic `::complete` adapter | Sets primary state only; it does not normalize Lost Tribe state 13, actor ownership, items, or unlock services |
-| `server/scripts/quests/quest_anothersliceofham/scripts/slice_urtag.rs2` | Downstream prerequisite | Correctly checks `%dttd_main >= 13`; retain after state migration |
+| `server/scripts/osrs243/areas/world/configs/m40_81.spawn` | Five post-quest store-room guards | Placed actors already exist, but login code deletes/re-adds them according to one player |
+| `server/scripts/osrs243/minigames/minigame_ham_storerooms/` | Post-quest guard patrols, pickpocket, keys, doors, and chests | Substantial and state-gated implementation exists; it needs stable world ownership and integration tests |
+| `server/scripts/osrs243/quests/quest_tearsofguthix/scripts/tearsofguthix.rs2` | Shared Juna trigger | Correctly dispatches DTTD states 6 and 7, but the DTTD branch does not require the corpse item |
+| `server/scripts/osrs243/quests/quest_tearsofguthix/scripts/tearsofguthix_lantern.rs2` | Shared weeping-wall trigger | Any repeated click counts as a quest tear; blue/moving stream, reachability, queue, and re-click rules are not validated |
+| `server/scripts/osrs243/skill_thieving/scripts/ham_pickpocket.rs2` | Improved H.A.M. robe acquisition | The state-1 one-in-five robe roll is implemented and should be retained/tested |
+| `server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_dttd_bone_dagger.rs2` | Backstab special | Mechanic exists with a documented solo-PvM simplification, but no quest-completion gate is present |
+| `server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_dttd_bone_crossbow.rs2` | Snipe special | Mechanic exists, but no quest-completion gate is present |
+| `server/scripts/osrs243/ladders_stairs/` and DTTD multilocs | Trapdoors/ladders/tunnel transforms | Several climb handlers exist; neither open mills-side nor open H.A.M.-side permanent tunnel endpoint has a movement handler |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic dbrow journal dispatch | Correctly calls `~dttd_journal`; retain this modern path |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Generic `::complete` adapter | Sets primary state only; it does not normalize Lost Tribe state 13, actor ownership, items, or unlock services |
+| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_urtag.rs2` | Downstream prerequisite | Correctly checks `%dttd_main >= 13`; retain after state migration |
 
 ### Cache-native content not properly connected
 

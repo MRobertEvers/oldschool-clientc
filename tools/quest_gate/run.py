@@ -177,11 +177,12 @@ DEFAULT_FIXTURE = "fresh_lumbridge.ini"
 # run; this directory is inside the OSRS-Content submodule, under
 # selftest/quests/<quest_dir>/play/, BESIDE selftest/quests/<quest_dir>/scenes/
 # -- the per-quest Gate D BMP sets the content audits already commit
-# (server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.png, ...) --
+# (server/scripts/osrs243/selftest/quests/quest_cook/scenes/01_talk_cook.png, ...) --
 # so the shots a quest test took are versioned with the content they
 # photograph, and everything about one quest's evidence sits under one
 # directory (2026-09-23, selftest/quests/README.md).
 PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
+                           "osrs243",
                            "selftest", "quests")
 # tools/raid_gate/run.py moves it (TORIRS_QUEST_PUBLISH_DIR, quest_list.py):
 # a raid room's evidence is kept under selftest/minigames/<raid>/<room>/play/.

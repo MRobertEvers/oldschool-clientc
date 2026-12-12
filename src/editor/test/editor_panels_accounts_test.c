@@ -122,34 +122,37 @@ write_fixture(const char* root)
     make_dir(root, "");
     make_dir(root, "content");
     make_dir(root, "content/configs");
+    make_dir(root, "content/configs/osrs243");
     make_dir(root, "content/maps");
     make_dir(root, "content/pack");
     make_dir(root, "content/server");
     make_dir(root, "content/server/scripts");
-    make_dir(root, "content/server/scripts/quests");
-    make_dir(root, "content/server/scripts/quests/scripts");
-    make_dir(root, "content/server/scripts/quests/configs");
+    make_dir(root, "content/server/scripts/osrs243");
+    make_dir(root, "content/server/scripts/osrs243/quests");
+    make_dir(root, "content/server/scripts/osrs243/quests/scripts");
+    make_dir(root, "content/server/scripts/osrs243/quests/configs");
     make_dir(root, "live");
     make_dir(root, "live/saves");
-    write_text(content, "configs/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
-    write_text(content, "configs/all.varp.compack", "29=varp_cookquest\n281=varp_tutorial\n");
-    write_text(content, "configs/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
-    write_text(content, "configs/all.varbit.compack", "5078=varbit_soulbearer\n");
-    write_text(content, "configs/all.obj",
+    write_text(content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
+    write_text(content, "configs/osrs243/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
+    write_text(content, "configs/osrs243/all.varp.compack", "29=varp_cookquest\n281=varp_tutorial\n");
+    write_text(content, "configs/osrs243/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
+    write_text(content, "configs/osrs243/all.varbit.compack", "5078=varbit_soulbearer\n");
+    write_text(content, "configs/osrs243/all.obj",
         "[coins]\nname=Coins\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n");
-    write_text(content, "configs/all.obj.compack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
-    write_text(content, "configs/all.dbrow",
+    write_text(content, "configs/osrs243/all.obj.compack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
+    write_text(content, "configs/osrs243/all.dbrow",
         "[quest_cooksassistant]\ntable=quest\ndata=displayname,Cook's Assistant\n\n[miniquest_bearyoursoul]\ntable=quest\n"
         "data=displayname,Bear Your Soul\n");
-    write_text(content, "server/scripts/quests/scripts/quest_cheat.rs2",
+    write_text(content, "server/scripts/osrs243/quests/scripts/quest_cheat.rs2",
         "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
         "if ($row = miniquest_bearyoursoul) {\n    if (%varbit_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
-    write_text(content, "server/scripts/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
-    write_text(content, "configs/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
-    write_text(content, "configs/all.inv.compack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
-    make_dir(root, "content/server/scripts/player");
-    make_dir(root, "content/server/scripts/player/configs");
-    write_text(content, "server/scripts/player/configs/appearance.enum",
+    write_text(content, "server/scripts/osrs243/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
+    write_text(content, "configs/osrs243/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
+    write_text(content, "configs/osrs243/all.inv.compack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
+    make_dir(root, "content/server/scripts/osrs243/player");
+    make_dir(root, "content/server/scripts/osrs243/player/configs");
+    write_text(content, "server/scripts/osrs243/player/configs/appearance.enum",
         "[default_appearance]\ninputtype=int\noutputtype=int\ndefault=-1\nval=4,18\nval=8,0\n");
     write_text(root, "live/saves/tester.ini",
         "; a save\n[player]\nversion = 1\nname = tester\nx = 3206\nz = 3233\nlevel = 0\n\n[appearance]\ngender = 1\n"

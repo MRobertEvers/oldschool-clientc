@@ -146,7 +146,7 @@ end
 -- Board the hull moored at `gangplank` (a loc symbol such as
 -- "sailing_gangplank_catherby") through its native op (a NUMBER, as
 -- click_loc takes it).  "Board-previous" is
--- op 2 of the embark child (configs/all.loc sailing_gangplank_embark), and
+-- op 2 of the embark child (configs/osrs243/all.loc sailing_gangplank_embark), and
 -- boat_gangplank.rs2 [oploc2,sailing_gangplank_embark] materialises and boards
 -- the player's last-boarded boat when it is berthed at this dock.
 function QD.sail.board(gangplank, op, ticks)
@@ -481,7 +481,7 @@ function QD.sail.open_hotspot(hotspot, marker_sym, ticks)
     return "ok", "sail.open_hotspot " .. hotspot .. ": " .. tostring(press_detail)
 end
 
--- Take the helm: the deck's Helm loc, op "Navigate" (configs/all.loc
+-- Take the helm: the deck's Helm loc, op "Navigate" (configs/osrs243/all.loc
 -- sailing_boat_steering_kandarin_*_idle; boat_facilities.rs2
 -- [oploc1,_sailing_helm] -> ~sailing_op_helm -> vessel_helm).
 function QD.sail.helm(name, ticks)
@@ -1096,7 +1096,7 @@ function QD.sail.await_arrival(subject, ticks)
 end
 
 -- Step ashore down `gangplank` (the dock's plank, whose multiloc shows the
--- Disembark child (op 1) while you are aboard: configs/all.loc
+-- Disembark child (op 1) while you are aboard: configs/osrs243/all.loc
 -- sailing_gangplank_<port> multiloc2 = sailing_gangplank_disembark;
 -- boat_gangplank.rs2 [aploc1,sailing_gangplank_disembark]).
 --
@@ -1125,7 +1125,7 @@ function QD.sail.disembark(gangplank, ticks)
     if before.at_helm then
         QD.sail._take_pose("deck")
         -- The helm is a multiloc on varbit_sailing_boat_facility_lockedin:
-        -- held, its row is "Stop-navigating" (configs/all.loc
+        -- held, its row is "Stop-navigating" (configs/osrs243/all.loc
         -- sailing_boat_steering_*_in_use); a view that has not re-resolved it
         -- still says "Navigate". Op 1 either way.
         local off_result, off_detail = QD.sail._press_deck_row({ "Stop-navigating", "Navigate" }, "Helm")
@@ -1784,7 +1784,7 @@ function QD.sail._carrying()
     return result == "ok" and value == 1
 end
 
--- Inspect a port's notice board (op 1, "Inspect": configs/all.loc
+-- Inspect a port's notice board (op 1, "Inspect": configs/osrs243/all.loc
 -- port_task_board_<port>).
 function QD.sail.task_board(board)
     local click_result, click_detail = QD.player.click_loc(board, 1)
@@ -1846,7 +1846,7 @@ function QD.sail.task_accept(index, ticks)
 end
 
 -- Take a crate at a ledger table.  op 3 is "Take-any-cargo", op 2
--- "Take-last-cargo" (configs/all.loc dock_loading_bay_ledger_table_withdraw).
+-- "Take-last-cargo" (configs/osrs243/all.loc dock_loading_bay_ledger_table_withdraw).
 function QD.sail.cargo_take(ledger, op, ticks)
     local click_result, click_detail = QD.player.click_loc(ledger, op or 3)
     if click_result ~= "ok" then
@@ -1867,7 +1867,7 @@ function QD.sail.cargo_take(ledger, op, ticks)
 end
 
 -- Load the carried crate into the boat's hold: the hold's "Deposit-held" op,
--- which the hold only shows while a crate is carried (configs/all.loc
+-- which the hold only shows while a crate is carried (configs/osrs243/all.loc
 -- sailing_boat_cargo_hold_*_cargo).  `name` is the hold's display name
 -- ("Basic cargo hold" for the starter part).  A deck loc, so it is pressed by
 -- the helm's minimenu hunt.

@@ -10,8 +10,8 @@
    "evidence": "test/quests/wip/coldwar/leg4.json (blocked at agilityExitWater: course water leg unwalkable), build/seam_state/vm-b1-seam1/fix.driver_other_floor_loc.json open_issues (overlay 537, ocean_blocks_walk, crushers without ops, stone 7). Source: wiki Penguin Agility Course and Cold War quick guide; docs/quests/cold_war.md; ladder.py coldwar --leg 4.",
    "files": [
     "src/torirsserver/torirs_server_scene.c",
-    "OSRS-Content/osrs239-content/server/scripts/skill_agility/scripts/penguin_course.rs2",
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_coldwar/"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/skill_agility/scripts/penguin_course.rs2",
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_coldwar/"
    ]
   },
   {
@@ -23,8 +23,8 @@
    "summary": "Two Cold War stages are advanced by a narrating mes() with no player action, which helper_coverage grades CONTENT_GAP: talkToThing (coldwar_larry.rs2:647) and killIcelords (coldwar_outpost.rs2:253). Replace each with the real interaction the wiki and guide describe (the Thing's dialogue; the icelord kills fought for real), sourced, and prove with a driver row.",
    "evidence": "build/author_state/vm-b1/coldwar.review.json findings[0..1] (helper_coverage MIXED: CONTENT_GAP talkToThing coldwar_larry.rs2:647 mes, killIcelords coldwar_outpost.rs2:253 mes). Source: docs/quests/cold_war.md.",
    "files": [
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_larry.rs2",
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_outpost.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_larry.rs2",
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_outpost.rs2"
    ]
   },
   {
@@ -33,10 +33,10 @@
    "quests": [
     "darknessofhallowvale"
    ],
-   "summary": "Darkness of Hallowvale guide steps 1.1/1.2: the Burgh de Rott inn's broken wall burgh_inn_climb_over (3491,3230,0; maps/m54_50.jl2:1516; configs/all.loc:142551) has no [oploc1] handler anywhere, so its Climb-over answers 'Nothing interesting happens.' and the pub trapdoor at 3490,3232 is unreachable. Add the climb (agility-style crossing as the wiki/guide describe) and prove the relay's leg 1 drives past it.",
+   "summary": "Darkness of Hallowvale guide steps 1.1/1.2: the Burgh de Rott inn's broken wall burgh_inn_climb_over (3491,3230,0; maps/m54_50.jl2:1516; configs/osrs243/all.loc:142551) has no [oploc1] handler anywhere, so its Climb-over answers 'Nothing interesting happens.' and the pub trapdoor at 3490,3232 is unreachable. Add the climb (agility-style crossing as the wiki/guide describe) and prove the relay's leg 1 drives past it.",
    "evidence": "build/author_state/vm-b1/darknessofhallowvale.review.json (content_bug, re-run green to its t.blocked; menu 'Climb-over Broken wall' in shot 003; no handler by grep). test/quests/darknessofhallowvale.lua is committed on vm-b1 at 8c443b94f.",
    "files": [
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_darknessofhallowvale/scripts/doh_burgh.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_darknessofhallowvale/scripts/doh_burgh.rs2"
    ]
   },
   {

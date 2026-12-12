@@ -596,16 +596,21 @@ Editor_VarsIndexLoad(
     const char* content_dir)
 {
     char path[4096];
+    char configs[3000];
 
     assert(index);
     assert(content_dir);
 
-    snprintf(path, sizeof(path), "%s/configs/all.varp.compack", content_dir);
+    /* The tree's records, configs/<rev>/: a tree that names no revision has
+     * no varbits to index. */
+    if( !RSCache_TreeConfigsDir(content_dir, configs, sizeof(configs)) )
+        return 0;
+    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
     feed(index, path, Editor_VarsAddVarps);
     feed_varp_names(index, content_dir);
-    snprintf(path, sizeof(path), "%s/configs/all.varbit.compack", content_dir);
+    snprintf(path, sizeof(path), "%s/all.varbit.compack", configs);
     feed(index, path, Editor_VarsAddVarbits);
-    snprintf(path, sizeof(path), "%s/configs/all.varbit", content_dir);
+    snprintf(path, sizeof(path), "%s/all.varbit", configs);
     if( !feed(index, path, Editor_VarsAddVarbits) )
         return 0;
     snprintf(path, sizeof(path), "%s/server/scripts", content_dir);

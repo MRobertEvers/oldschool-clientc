@@ -149,7 +149,7 @@ no script edit at all. Content-allocatable: append to `pack/category.pack`
 (content owns `8216=talismans`, `8217=rc_pouch`, `8218=farming_crop`), rank-1
 `.obj` overlay stating only `category=` (`skill_runecraft/configs/runecraft_pouch.obj`).
 Check the obj does not already carry a meaningful one first
-(`grep -a -A40 '^\[<name>\]$' configs/all.obj | grep -a '^category='`).
+(`grep -a -A40 '^\[<name>\]$' configs/osrs243/all.obj | grep -a '^category='`).
 
 **R3 — family × family: bind either side, in the NORMAL orientation.**
 ~~written inverted~~ — *superseded 2026-08-16.* `last_item` is the item the

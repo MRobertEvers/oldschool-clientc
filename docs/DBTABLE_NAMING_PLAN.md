@@ -5,7 +5,7 @@
 > written plus, in each part, what actually happened where it differed.
 >
 > **The one thing that changed everything.** Part B's premise — that the names in
-> `configs/all.dbtable.compack` are *derived* and need evidence-based
+> `configs/osrs243/all.dbtable.compack` are *derived* and need evidence-based
 > replacements — is false. Gameval archive 10 is **keyed, not flat**: key 1 is
 > the table's name, key n ≥ 2 is the name of column n-2. `cp_names.c` read it
 > flat through `sanitise_name`, which turns the framing bytes into underscores,
@@ -27,7 +27,7 @@
 **Deliverables**
 
 1. Evidence-based friendly names for every cache dbtable that can be
-   *identified* — in `OSRS-Content/osrs-content/configs/all.dbtable.compack`,
+   *identified* — in `OSRS-Content/osrs-content/configs/osrs243/all.dbtable.compack`,
    with the data files kept in agreement and the round-trip verified.
 2. `docs/DBTABLES.md` — the reference for what dbtables are, where they are
    used, how the two populations relate, and how server content consumes them.
@@ -37,9 +37,9 @@
 
 - `docs/CONTENT_ARCHITECTURE.md` §8 — who owns a rule. The register/allocator
   disagreement pattern in §8.2(c) recurs *in this plan* (Part A).
-- The header of `configs/all.dbtable.compack` — the two-populations rule and
+- The header of `configs/osrs243/all.dbtable.compack` — the two-populations rule and
   the id-collision constraint, already written down there.
-- The header of `configs/all.varp.compack` §6.5 story (in
+- The header of `configs/osrs243/all.varp.compack` §6.5 story (in
   `docs/CONTENT_ARCHITECTURE.md`) — **a pack line is `names[id]`: an authored
   name REPLACES the cache's, it does not alias it.** This is the single most
   important mechanic in the whole plan.
@@ -125,7 +125,7 @@ and the confidence tier decides whether it ships.
 
 ### B1. The row-name clustering (the primary signal)
 
-Every row section in `configs/all.dbrow` carries `table=<derived name>`, and
+Every row section in `configs/osrs243/all.dbrow` carries `table=<derived name>`, and
 the row sections are headed by the cache's own **row** gameval names, which are
 good names (`[quest_animalmagnetism]`, `[music_rat_boss]`). Verified sample
 (this session, script over `all.dbrow`, `errors='replace'` — the file has
@@ -213,7 +213,7 @@ as a judgement.
 
 For each Tier-1 table, in this order:
 
-1. **The name line** in `configs/all.dbtable.compack`, ABOVE the allocator
+1. **The name line** in `configs/osrs243/all.dbtable.compack`, ABOVE the allocator
    marker, replacing the derived line for that id, keeping provenance:
 
    ```
@@ -279,7 +279,7 @@ For each Tier-1 table, in this order:
    untouched. No scripted rewrite of the data files was needed.
 3. **Round-trip proof — and this step does not do what the plan thought.**
    `cachepack verify` reads records *from the cache*, round-trips them through
-   text in memory, and never opens `configs/all.dbtable` or `all.dbrow`. A
+   text in memory, and never opens `configs/osrs243/all.dbtable` or `all.dbrow`. A
    compack renamed with the data files left stale verifies **fully green**.
    Verify is a check on the codecs and the text layer, not on step 2.
 4. **Boot + suite.** Green: `test-content`, `test-ToriRSServer`, and a headless embed

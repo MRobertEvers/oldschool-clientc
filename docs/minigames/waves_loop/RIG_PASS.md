@@ -21,7 +21,7 @@ client or server is built or run, no generated file is rewritten.
    `seq_names_by_rig`; read `main()` for how it builds the rig index and which catalog
    it needs). NEVER run it with `--write` or `--fix-authored`: it rewrites thousands of
    generated ledgers. If ready and walk sit on different framemaps, list both rigs.
-3. **Every sequence on the rig**, from `configs/all.seq`: id, name, frame count, length in
+3. **Every sequence on the rig**, from `configs/osrs243/all.seq`: id, name, frame count, length in
    client ticks and game ticks (30 client ticks per game tick), every frame sound with its
    name, and the fields that hint at use (forced priority, loops, the hand items).
    A rig shared by many creatures (the human rig, framemap 0, carries about 3,900) is NOT

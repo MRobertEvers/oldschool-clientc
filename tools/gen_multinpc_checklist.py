@@ -91,7 +91,7 @@ def main():
     args = parser.parse_args()
 
     scripts = os.path.join(args.content, "server", "scripts")
-    blocks = catalog.load_blocks(os.path.join(args.content, "configs", "all.npc"))
+    blocks = catalog.load_blocks(os.path.join(args.content, "configs", "osrs243", "all.npc"))
     shells = {shell["base"]: shell for shell in catalog.collect_shells(blocks)}
     spawns = load_spawns(scripts)
     refs = catalog.scan_content_refs(scripts)

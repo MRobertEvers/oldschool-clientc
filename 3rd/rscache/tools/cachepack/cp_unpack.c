@@ -37,7 +37,7 @@
  * LostCity's Unpack.ts compares the new cache against the previous built pack and
  * writes only deltas under `scripts/_unpack/<rev>/`. Here the equivalent is:
  *
- *   - always rewrite `configs/all.<type>` from the *new* cache (tree matches bytes)
+ *   - always rewrite `configs/osrs243/all.<type>` from the *new* cache (tree matches bytes)
  *   - when `--compare` is set, also write under `configs/_unpack/<rev_name>/`:
  *       all.<type>         ids present only in the new cache
  *       all.<type>.merge   ids whose unpacked text differs (new block, then old)
@@ -298,7 +298,9 @@ unpack_type(
     }
 
     char path[1400];
-    snprintf(path, sizeof(path), "%s/configs/all.%s", ctx->srcdir, type->name);
+    char configs_dir[1100];
+    cp_tree_dir(configs_dir, sizeof(configs_dir), ctx->srcdir, "configs");
+    snprintf(path, sizeof(path), "%s/all.%s", configs_dir, type->name);
     FILE* out = fopen(path, "wb");
     if( !out )
     {
@@ -471,7 +473,7 @@ unpack_type(
     if( merge_out )
         fclose(merge_out);
 
-    printf("  %-11s %6d records -> configs/all.%s\n", type->name, written, type->name);
+    printf("  %-11s %6d records -> %s\n", type->name, written, path + strlen(ctx->srcdir) + 1);
     if( have_compare )
     {
         if( n_new )
@@ -602,8 +604,9 @@ cp_unpack_run(
         fprintf(stderr, "cachepack: cannot create %s\n", ctx->srcdir);
         return 0;
     }
-    snprintf(dir, sizeof(dir), "%s/configs", ctx->srcdir);
-    if( ensure_dir(dir) != 0 )
+    /* The records folder, configs/<rev>/ (cp_tree_dir), two levels below srcdir. */
+    cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "configs");
+    if( ensure_dir_p(dir) != 0 )
     {
         fprintf(stderr, "cachepack: cannot create %s\n", dir);
         return 0;

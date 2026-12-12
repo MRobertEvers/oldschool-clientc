@@ -65,7 +65,7 @@ rewritten as fresh osrs239 CS2; 727 output is never pasted or compiled as osrs23
 
 | record | evidence |
 |---|---|
-| `configs/all.enum` `[enum_681]` (canonical stat roster) | `val=24,23` — display slot 24 → stat 23 |
+| `configs/osrs243/all.enum` `[enum_681]` (canonical stat roster) | `val=24,23` — display slot 24 → stat 23 |
 | `[enum_108]` slot→string | `valstr=24,Sailing` |
 | `[enum_680]` stat→string | `valstr=23,Sailing` |
 | `[enum_255]` stat→25px icon | `val=23,228` |
@@ -96,7 +96,7 @@ switch_int ($int0) {
 }
 ```
 
-`configs/all.varbit.compack:16780` → `18166=content_restrict_sailing_serverside`. Non-zero = hide
+`configs/osrs243/all.varbit.compack:16780` → `18166=content_restrict_sailing_serverside`. Non-zero = hide
 the skill. Consumed by `script_393` (lock overlay) and `script_1007`/`1008`/`1320` (total level,
 total xp, F2P total).
 
@@ -205,7 +205,7 @@ New code required: ~900 LOC library + ~1,600 LOC `cachepack import`.
 ⚠ Unproven. The two merge mechanisms check out (`cache_edit.c:513` loads existing files before
 applying puts; `cp_reference_sync` extends by archive id rather than rebuilding), but three corners
 are untested: `cp_names_emit_gamevals` emits **whole archives** from pack files, so a partial
-`configs/all.<ns>.compack` truncates that type's gameval table; `cp_reference_write` bumps
+`configs/osrs243/all.<ns>.compack` truncates that type's gameval table; `cp_reference_write` bumps
 `rt->version` on every dirty table, which a JS5 client caches against; and a partial `all.<ns>`
 with a full `.compack` puts base records at an origin the merge never sees. Phase 0 builds and
 proves this or the design changes.
@@ -303,7 +303,7 @@ moment `stat.pack` lands.
 
 **Combat level cannot move** — all three implementations name stats explicitly, none loops
 (`rs_player_stats.c:76-89`, `torirs_server_combat.c:913-925`,
-`server/scripts/player/configs/combat_level.rs2:5-11`). **Total level moves automatically** —
+`server/scripts/osrs243/player/configs/combat_level.rs2:5-11`). **Total level moves automatically** —
 `script_1007` walks `enum_681` until null, gated on `~script8950`.
 
 ⚠ **Never name a ported record exactly `summoning`.** `ssc_compile.c:2286` resolves trigger

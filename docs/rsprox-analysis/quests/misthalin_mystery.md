@@ -1,6 +1,6 @@
 # Misthalin Mystery, from RSProx
 
-Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/quests/
+Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/
 quest_misthalinmystery/`: `misthalinmystery.rs2`, `mist_cutscenes.rs2`, `mist_showdown.rs2`) was
 rebuilt from one recording:
 

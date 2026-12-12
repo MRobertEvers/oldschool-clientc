@@ -20,7 +20,7 @@
  * loc) is carried, never invented.
  *
  * The shell is read from a CFG document's text (the record's block of
- * configs/all.<loc|npc>) and written back as CFG_FIELD commands
+ * configs/osrs243/all.<loc|npc>) and written back as CFG_FIELD commands
  * (Builder_ShellCommands) -- only the fields that differ, each placed where
  * the slot belongs, so the record's other lines and an undo are byte-exact.
  *

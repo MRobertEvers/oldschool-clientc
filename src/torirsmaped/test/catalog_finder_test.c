@@ -78,11 +78,13 @@ write_tree(const char* root)
 {
     mkdir(root, 0755);
     make_dir(root, "configs");
+    make_dir(root, "configs/osrs243");
+    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
     make_dir(root, "server");
     make_dir(root, "server/scripts");
     make_dir(root, "server/scripts/area");
     make_dir(root, "server/scripts/area/configs");
-    write_text(root, "configs/all.loc",
+    write_text(root, "configs/osrs243/all.loc",
         "// finder test locs\n\n"
         "[fence_wood]\nname=Fence\nshape1=0,100\nshape2=2,101\nshape3=9,102\nop1=Open\n\n"
         "[fence_wood_corner]\nname=Fence corner\nshape1=3,103\n\n"
@@ -97,11 +99,11 @@ write_tree(const char* root)
         "[openx]\nop1=Open\nop2=Openly\n\n"
         "[varloc]\nmultivarbit=varb4153_ics_little_var\nmultiloc1=crate\n\n"
         "[stub]\nshape1=0\n\n");
-    write_text(root, "configs/all.loc.compack",
+    write_text(root, "configs/osrs243/all.loc.compack",
         "0=fence_wood\n1=fence_wood_corner\n2=crate\n3=banner\n4=rug\n5=roof_a\n6=odd11\n7=combo\n8=shell\n"
         "9=opener\n10=openx\n11=varloc\n12=stub\n");
-    write_text(root, "configs/all.npc", "[hans]\nname=Hans\n\n[open_guard]\nname=Guard\nop1=Open\n");
-    write_text(root, "configs/all.npc.compack", "0=hans\n1=open_guard\n");
+    write_text(root, "configs/osrs243/all.npc", "[hans]\nname=Hans\n\n[open_guard]\nname=Guard\nop1=Open\n");
+    write_text(root, "configs/osrs243/all.npc.compack", "0=hans\n1=open_guard\n");
     /* The server's overlay restates the crate's model rows: it is ground
      * decor now. */
     write_text(root, "server/scripts/area/configs/area.loc", "[crate]\nshape1=22,999\n");

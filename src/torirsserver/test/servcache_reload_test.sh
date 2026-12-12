@@ -30,10 +30,10 @@ CHECKS=0 FAILS=0
 check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
 
 # The tree's files the steps edit, put back however the test ends.
-NPC=server/scripts/areas/lumbridge/configs/lumbridge.npc
-SPAWN=server/scripts/areas/lumbridge/configs/lumbridge.spawn
-SCRIPT=server/scripts/areas/lumbridge/scripts/bob.rs2
-ALLNPC=configs/all.npc
+NPC=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc
+SPAWN=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.spawn
+SCRIPT=server/scripts/osrs243/areas/lumbridge/scripts/bob.rs2
+ALLNPC=configs/osrs243/all.npc
 mkdir -p "$SCR/orig"
 for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
 restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
@@ -106,7 +106,7 @@ reload_both(){ # step, old reload args
   [ "$(status old)" = 0 ]; check $? "$step: today's reload OK ($(grep '^counts' $SCR/$step.old.answer))"
   [ "$(status new)" = 0 ]; check $? "$step: the server-cache reload OK ($(grep '^counts' $SCR/$step.new.answer))"
 }
-SPAWNREL=areas/lumbridge/configs/lumbridge.spawn
+SPAWNREL=osrs243/areas/lumbridge/configs/lumbridge.spawn
 
 dumps boot
 
@@ -174,7 +174,7 @@ grep -q "waits\|waiting\|wait" "$SCR/new.log"; check $? "lock held 1.5 s: the wa
 
 # A client-visible edit: the npc's name.
 sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of Lumbridge/' "$TREE/$ALLNPC"
-grep -q "^name=Man of Lumbridge$" "$TREE/$ALLNPC"; check $? "client edit: [man] renamed in configs/all.npc"
+grep -q "^name=Man of Lumbridge$" "$TREE/$ALLNPC"; check $? "client edit: [man] renamed in configs/osrs243/all.npc"
 # ... built into another client directory: the server cache's stamp no longer
 #     names the client cache the world serves.
 rm -rf "$SCR/cli_other"

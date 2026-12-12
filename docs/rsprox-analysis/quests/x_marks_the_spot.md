@@ -8,7 +8,7 @@ talks with Veos afterwards. Index 1139 (Leagues VI) is the only other session
 with the quest's varbits: an auto-complete, used here for the login values and
 the completion's varbits only.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/quests/quest_xmarksthespot/`
+Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_xmarksthespot/`
 (`xmarksthespot.rs2`, `.constant`, `.varp`, `.npc`), `player/newplayer.rs2`
 (login placement), `quests/scripts/quest_cheat.rs2`, the digspade line in
 `general_use/scripts/spade.rs2` (written by the Corsair Curse session from index

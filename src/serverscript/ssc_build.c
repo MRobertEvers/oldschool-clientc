@@ -1395,7 +1395,7 @@ walk_file_compare(const void* a, const void* b)
  * its subdirectories and its files with a symbol-source extension, by name.
  *
  * Not its mtime. Packs are written into server/scripts/build, a selftest drops
- * screenshots into server/scripts/selftest, and the allocator keeps its stamp
+ * screenshots into server/scripts/osrs243/selftest, and the allocator keeps its stamp
  * in build/ — each moves a directory mtime that the symbol loaders walk, and
  * with the mtime as the test every build after one of those reloaded the whole
  * symbol table for nothing. A new `.constant` in an existing directory, or a new

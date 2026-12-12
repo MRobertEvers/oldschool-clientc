@@ -63,25 +63,25 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_porcineofinterest/configs/porcineofinterest.constant` | Names the eight primary milestones, rewards, and coordinates | Primary values and direct reward quantities align with native data |
-| `server/scripts/quests/quest_porcineofinterest/configs/porcineofinterest.varp` | Redeclares native `porcine_main` | Correct permanent, transmitted carrier; native side-bit ownership is not documented here |
-| `server/scripts/quests/quest_porcineofinterest/scripts/porcineofinterest.rs2` | Sarah/Spria dialogue, journal, completion, and debug walk | Uses modern choices and shared completion, but abridges dialogue and omits several unlocks |
-| `server/scripts/quests/quest_porcineofinterest/scripts/porcineofinterest_locs.rs2` | Notice board, hole, skeleton, corpse, quest boss death, and soft kill | Tracking/blockage operations and boss creation are absent; cutscene and fight are soft-skipped |
+| `server/scripts/osrs243/quests/quest_porcineofinterest/configs/porcineofinterest.constant` | Names the eight primary milestones, rewards, and coordinates | Primary values and direct reward quantities align with native data |
+| `server/scripts/osrs243/quests/quest_porcineofinterest/configs/porcineofinterest.varp` | Redeclares native `porcine_main` | Correct permanent, transmitted carrier; native side-bit ownership is not documented here |
+| `server/scripts/osrs243/quests/quest_porcineofinterest/scripts/porcineofinterest.rs2` | Sarah/Spria dialogue, journal, completion, and debug walk | Uses modern choices and shared completion, but abridges dialogue and omits several unlocks |
+| `server/scripts/osrs243/quests/quest_porcineofinterest/scripts/porcineofinterest_locs.rs2` | Notice board, hole, skeleton, corpse, quest boss death, and soft kill | Tracking/blockage operations and boss creation are absent; cutscene and fight are soft-skipped |
 
 ### Mandatory shared and cross-directory files
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/shop/south_falador_farm/scripts/sarahs_farming_shop.rs2` | Owns Sarah's Farming Shop operation | Quest Talk-to safely delegates its non-quest branch to the real shop |
-| `server/scripts/skill_slayer/scripts/slayer_masters.rs2` | Activates Spria and owns Talk-to/Assignment/Trade/Rewards | Completion gate is correct; Spria is incorrectly allowed to replace an existing task |
-| `server/scripts/skill_slayer/scripts/slayer_assign.rs2` and generated task dbrows | Assignment selection and category data | Sourhogs exist as task/category data; verify only Spria assigns them in the current cache rules |
-| `server/scripts/skill_slayer/scripts/slayer_helm.rs2` | Crafts Slayer helmets and exposes the common worn-helmet predicate | Recipe neither requires reinforced goggles after the quest nor supplies Sourhog protection/disassembly behavior |
-| `server/scripts/shop/slayer_equipment/configs/slayer_equipment_shop.inv` | Shared Slayer Equipment stock | Explicitly omits reinforced goggles as “not shop-sold,” contrary to the current 100-coin stock |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dispatches native quest dbrow | Correct modern dispatch; quest-owned text skips tracking and recovery detail |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | Idempotently sets completion state | Keep as an end-state adapter, not evidence that gameplay is completable |
-| `server/scripts/areas/world/configs/m47_51.spawn` | Spawns Sarah and the transforming sheepdog | Sarah and dog are present; Rosie's quest interaction/state is unimplemented |
-| `server/scripts/areas/world/configs/m49_151.spawn` | Populates the Sourhog Cave | Spawns eight ordinary `sourhog` NPCs but never `porcine_sourhog_second` |
-| `server/scripts/ladders_stairs/configs/ladders.loc` | Categorizes cave ropes for generic climbing | Both rope locs are categorized; verify the shared exit destination and quest-specific entry ownership in-client |
+| `server/scripts/osrs243/shop/south_falador_farm/scripts/sarahs_farming_shop.rs2` | Owns Sarah's Farming Shop operation | Quest Talk-to safely delegates its non-quest branch to the real shop |
+| `server/scripts/osrs243/skill_slayer/scripts/slayer_masters.rs2` | Activates Spria and owns Talk-to/Assignment/Trade/Rewards | Completion gate is correct; Spria is incorrectly allowed to replace an existing task |
+| `server/scripts/osrs243/skill_slayer/scripts/slayer_assign.rs2` and generated task dbrows | Assignment selection and category data | Sourhogs exist as task/category data; verify only Spria assigns them in the current cache rules |
+| `server/scripts/osrs243/skill_slayer/scripts/slayer_helm.rs2` | Crafts Slayer helmets and exposes the common worn-helmet predicate | Recipe neither requires reinforced goggles after the quest nor supplies Sourhog protection/disassembly behavior |
+| `server/scripts/osrs243/shop/slayer_equipment/configs/slayer_equipment_shop.inv` | Shared Slayer Equipment stock | Explicitly omits reinforced goggles as “not shop-sold,” contrary to the current 100-coin stock |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches native quest dbrow | Correct modern dispatch; quest-owned text skips tracking and recovery detail |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Idempotently sets completion state | Keep as an end-state adapter, not evidence that gameplay is completable |
+| `server/scripts/osrs243/areas/world/configs/m47_51.spawn` | Spawns Sarah and the transforming sheepdog | Sarah and dog are present; Rosie's quest interaction/state is unimplemented |
+| `server/scripts/osrs243/areas/world/configs/m49_151.spawn` | Populates the Sourhog Cave | Spawns eight ordinary `sourhog` NPCs but never `porcine_sourhog_second` |
+| `server/scripts/osrs243/ladders_stairs/configs/ladders.loc` | Categorizes cave ropes for generic climbing | Both rope locs are categorized; verify the shared exit destination and quest-specific entry ownership in-client |
 
 The generated spawn files must remain generated. A quest-owned encounter should
 not be hand-added to `m49_151.spawn`; it needs player/encounter ownership so one

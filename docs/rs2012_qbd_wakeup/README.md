@@ -78,7 +78,7 @@ scripts (`summoning_spirit_wolf.rs2:22`): unknown variable
 '%content_restrict_summoning_serverside'`. The varbit is declared
 (the Summoning content's `configs/summoning.varbit`) but `sscompile`'s
 `--pack` list for that build only included `pack/`, not `configs/` — and the
-symbol lives in the aggregate `configs/all.varbit.compack`, not the standalone
+symbol lives in the aggregate `configs/osrs243/all.varbit.compack`, not the standalone
 `.varbit` file. Fixed in `src/makefile` by staging just that one file
 (`SUMMONING_VARBIT_STAGE`) into an extra `--pack` path, rather than adding the
 whole `configs/` directory — that directory holds ~1600 text records for every

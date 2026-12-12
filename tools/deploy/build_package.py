@@ -48,7 +48,7 @@ host the package (or one of the same OS). On Windows every make call goes
 through make.ps1, which puts the repository's MinGW and emsdk toolchains on
 PATH; elsewhere it is plain `make -C src`.
 
-What is deliberately NOT in the package: the 11 GB `server/scripts/selftest`
+What is deliberately NOT in the package: the 11 GB `server/scripts/osrs243/selftest`
 tree, the other worlds' compiled script packs (`build_<world>`), and the map
 files the server never opens (only `maps/*.jm2` and `multiway.csv` are read --
 see load_maps in torirs_server_content.c). Player saves land in `saves/`
@@ -86,7 +86,7 @@ IS_WINDOWS = os.name == "nt"
 EXE = ".exe" if IS_WINDOWS else ""
 
 # The content directories torirsserver opens, relative to the content root
-# (grep torirs_server_content.c for `%s/`): configs/all.* and the compacks,
+# (grep torirs_server_content.c for `%s/`): configs/osrs243/all.* and the compacks,
 # the interface packs, the worlds' pack revconfigs under pack/<world>/, the
 # pack cache in server/pack, the script sources it walks for
 # .npc/.loc/.obj/.inv/.spawn/.dbtable/... and the compiled pack under

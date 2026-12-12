@@ -68,7 +68,7 @@ design-asset-pipeline §4.3 gets this right (`routing_client_member` … "→ `s
 ```
 [sailing]  x=127 y=211 width=62 height=32  onload=i:393,i:-2147483645,i:20971553,i:24,i:1
 ```
-The `i:24` is an **`enum_681` slot**, and **[measured]** `configs/all.enum` `[enum_681] val=24,23` → stat **23**. Cell 24 *is* stat 23.
+The `i:24` is an **`enum_681` slot**, and **[measured]** `configs/osrs243/all.enum` `[enum_681] val=24,23` → stat **23**. Cell 24 *is* stat 23.
 
 design-flag-and-risk §0 argues stat 23 must not be touched (26 CS2 scripts read it), then §0 row 3 claims "no geometry change — Summoning takes the existing cell 24", then Phase 1 writes `enum_681 val=24,24` and "`script_8950.cs2` case 23 removed" — which **deletes Sailing from the client roster entirely**. That is a defensible design (Sailing is unimplemented server-side: `pack/stat.pack` **[measured]** stops at `22=construction`), but it is not "no change" and it contradicts its own §0.
 
@@ -117,7 +117,7 @@ It isn't. `cachepack` refuses RS2 sharded config layouts outright — the design
 **1. Can the rev-239 client render an OB3 or OB2 model at all?**
 **[measured]** all 61,615 models in `osrs-content/models/` are `fffd` (34,625) or `fffe` (26,990). **Zero OB2, zero OB3.** design-asset-pipeline's census is exactly right, and its consequence is understated: there is no existence proof anywhere in this tree that either format loads. Its transcode plan (OB3→V3, OB2→V2 via `RSCache_ModelEncodeFormat`) is inferred from a header comment (`model.h:174-179`) and has never been round-tripped on a single 530 model. And its own T1 tier cannot catch a loss here — T1 compares the *neutral struct* on both sides, so a field the OB3 decoder never populates compares equal to the V3 encoder never writing it. If this is wrong, every familiar, every pouch icon and the obelisk are wrong, silently.
 
-**2. The chained-overlay bake.** The two merge mechanisms check out — **[measured]** `cache_edit.c:513` calls `dat2_edit_load_existing_files` before applying puts, and `cp_reference_sync` (`cp_binary.c:396-440`) extends `archives`/`ids` by archive id rather than rebuilding. But three things nobody looked at: (a) `cp_names_emit_gamevals` (`cp_names.c:1342+`) emits **whole archives** from the pack files, so a partial `configs/all.<ns>.compack` truncates that type's gameval table; (b) `cp_reference_write` does `rt->version += 1` on every dirty table, which a JS5 client caches against; (c) a partial `configs/all.<ns>` with a full `.compack` puts every base record at an origin the merge never sees — `resolve_id`/`record_in_base_cache` behaviour untested. The entire "flag-off bake is byte-identical" claim rests on `stage_summoning_overlay.py`, which does not exist.
+**2. The chained-overlay bake.** The two merge mechanisms check out — **[measured]** `cache_edit.c:513` calls `dat2_edit_load_existing_files` before applying puts, and `cp_reference_sync` (`cp_binary.c:396-440`) extends `archives`/`ids` by archive id rather than rebuilding. But three things nobody looked at: (a) `cp_names_emit_gamevals` (`cp_names.c:1342+`) emits **whole archives** from the pack files, so a partial `configs/osrs243/all.<ns>.compack` truncates that type's gameval table; (b) `cp_reference_write` does `rt->version += 1` on every dirty table, which a JS5 client caches against; (c) a partial `configs/osrs243/all.<ns>` with a full `.compack` puts every base record at an origin the merge never sees — `resolve_id`/`record_in_base_cache` behaviour untested. The entire "flag-off bake is byte-identical" claim rests on `stage_summoning_overlay.py`, which does not exist.
 
 **3. `IF_OPENSUB` on a group absent from the cache.** Three designs flag it; none resolves it. design-flag-and-risk's mitigation is *"the flag is paired, so the mismatch is unreachable"* — but `TORIRSSERVER_SCRIPTS` (env) and `[cache:boot] dir=` (manifest) are independent knobs, `TORIRSSERVER_CACHE_DIR_DEFAULT` is **[measured]** `"cache.osrs239"` (pristine), and nothing binds them. That is a convention, not a mechanism.
 
@@ -207,7 +207,7 @@ That is the whole project minus the UI, priced at three weeks. Its own sibling d
 
 **Summoning appears in the skills tab at level 1, `::setlevel summoning 20` moves it, it persists across logout, total level includes it, and the flag-off bake is proven byte-identical.**
 
-Zero assets. Zero 530 cache reads. Zero new npc ids. Zero interfaces. Zero new opcodes. Touches: `pack/stat.pack`, `TORIRSSERVER_STAT_COUNT` 23→25, six `configs/all.enum` rows, one `stats.if` block, one `script_8950.cs2` case, one 25×25 sprite. **~5–8 days.**
+Zero assets. Zero 530 cache reads. Zero new npc ids. Zero interfaces. Zero new opcodes. Touches: `pack/stat.pack`, `TORIRSSERVER_STAT_COUNT` 23→25, six `configs/osrs243/all.enum` rows, one `stats.if` block, one `script_8950.cs2` case, one 25×25 sprite. **~5–8 days.**
 
 That slice settles the stat decision (E3), proves the rank-1-overlay-into-a-cache-enum mechanism, proves the CS2 compile gate (the near-silent one: a failed compile ships base bytes and only a counter says so), proves the byte-identity gate, and produces a screenshot — all before a single model is transcoded. Every design has these pieces; none of them isolates them.
 

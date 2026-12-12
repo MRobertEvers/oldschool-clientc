@@ -41,7 +41,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_npc_immunity as imm  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
 
-OUT = os.path.join(imm.CONTENT, "server", "scripts", "npc", "configs", "npc_demon.generated.npc")
+OUT = os.path.join(imm.CONTENT, "server", "scripts", "osrs243", "npc", "configs", "npc_demon.generated.npc")
 SNAPSHOT = os.path.join(imm.CONTENT, "wiki", "demon_attribute.json")
 BUCKET_QUERY = ("bucket('infobox_monster').select('page_name','id')"
                 ".where('attribute','demon').limit(5000).run()")

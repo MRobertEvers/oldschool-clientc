@@ -254,7 +254,7 @@ probes (`torirsserver --scriptrun`, private pack) gave the damage and chain numb
 
 ## Stats against the cache
 
-`configs/all.npc [elvarg]`: stat1..4 = 70/70/70/80, stat5 default, stat6 = 70; slash 40,
+`configs/osrs243/all.npc [elvarg]`: stat1..4 = 70/70/70/80, stat5 default, stat6 = 70; slash 40,
 stab 20, crush 40, magic 30 defence. `quest_dragon.npc` states the same; ranged defence 20 is
 the wiki's (light/standard/heavy 20), not in the cache record. `check_npc_cache_levels.py`:
 nothing for Elvarg. Attack and strength bonuses 0 (wiki), so the claw's max is 8.

@@ -20,10 +20,10 @@ these three); they are still declared and reset by `gauntlet.rs2`, so no id was 
 
 | Kind | Id | Name | File that declares it | Added by | Collides with |
 |---|---|---|---|---|---|
-| varp | 7223 | `varp7223_consume_combo_delay` | `server/scripts/player/configs/consumption/consume_delay.varp` | waves seam pass 3 `eat_delay_port` | the raid branch's content `7936c59bf9` declares the same timer as `varp7218_consume_combo_delay`; `v3` already has 7218 = `varp7218_ft_jugs` |
+| varp | 7223 | `varp7223_consume_combo_delay` | `server/scripts/osrs243/player/configs/consumption/consume_delay.varp` | waves seam pass 3 `eat_delay_port` | the raid branch's content `7936c59bf9` declares the same timer as `varp7218_consume_combo_delay`; `v3` already has 7218 = `varp7218_ft_jugs` |
 | varp | 7224 | `varp7224_consume_food_delay` | same | waves seam pass 3 `eat_delay_port` | raid `varp7219_consume_food_delay`; `v3` 7219 = `varp7219_ft_fluid_seed` |
 | varp | 7225 | `varp7225_consume_potion_delay` | same | waves seam pass 3 `eat_delay_port` | raid `varp7220_consume_potion_delay`; `v3` 7220 = `varp7220_bv_voy_bearing` |
-| varp | 7226 | `varp7226_prayer_drain_fresh` | `server/scripts/skill_prayer/configs/prayer_drain.varp` | waves seam pass 4 `prayer_land` | none at allocation: the OSRS-Content `origin/v3` alloc ends at 7222 and the raid branch's at 7220 (2026-10-04) |
+| varp | 7226 | `varp7226_prayer_drain_fresh` | `server/scripts/osrs243/skill_prayer/configs/prayer_drain.varp` | waves seam pass 4 `prayer_land` | none at allocation: the OSRS-Content `origin/v3` alloc ends at 7222 and the raid branch's at 7220 (2026-10-04) |
 
 **Seam pass 4 `prayer_land` (2026-10-04):** one temp varp, 7226, the per-prayer "lit since the last drain" mask (wiki Prayer:528); allocated by `tools/ss_allocate.py` (the line is the alloc's last).
 

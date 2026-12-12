@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate the generic sea-charting loc bindings.
 
-Every chartable loc (configs/all.loc sailing_charting_generic_*, op1 "Chart")
+Every chartable loc (configs/osrs243/all.loc sailing_charting_generic_*, op1 "Chart")
 is bound to the sailing_charting_generic row of the same name; the one pair
 whose names differ is mapped by hand below. Writes
-OSRS-Content/osrs-content/server/scripts/sailing/scripts/sailing_charting_generic.rs2.
+OSRS-Content/osrs-content/server/scripts/osrs243/sailing/scripts/sailing_charting_generic.rs2.
 
     python3 tools/gen_sailing_charting_generic.py
 """
@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-OUT = os.path.join(CONTENT, "server", "scripts", "sailing", "scripts", "sailing_charting_generic.rs2")
+OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "sailing", "scripts", "sailing_charting_generic.rs2")
 
 # loc symbol -> row symbol where the cache names them differently (same sea,
 # same wreck: the Strait of Khazard's rowboat is the "port_khazard" row).
@@ -41,13 +41,13 @@ def headers(path, table=None):
 
 
 def main():
-    locs = [n for n in headers(os.path.join(CONTENT, "configs", "all.loc"))
+    locs = [n for n in headers(os.path.join(CONTENT, "configs", "osrs243", "all.loc"))
             if n.startswith("sailing_charting_generic_")]
-    rows = set(headers(os.path.join(CONTENT, "configs", "all.dbrow"), "sailing_charting_generic"))
+    rows = set(headers(os.path.join(CONTENT, "configs", "osrs243", "all.dbrow"), "sailing_charting_generic"))
     # Each task's own completion varbit, `varbit_<row>_complete`: the bit of
     # varp5016.. the Captain's Log reads (startbit = the core row's unique_id).
     done = {}
-    for name in headers(os.path.join(CONTENT, "configs", "all.varbit")):
+    for name in headers(os.path.join(CONTENT, "configs", "osrs243", "all.varbit")):
         m = re.match(r"^varbit_(sailing_charting_generic_.+)_complete$", name)
         if m:
             done[m.group(1)] = name

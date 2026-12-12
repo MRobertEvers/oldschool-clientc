@@ -10,6 +10,7 @@
  * length-prefixed stream with a bad length has no resync point.
  */
 
+#include "rscache_nameids.h"
 #include "torirs_maped.h"
 #include "torirs_maped_catalog.h"
 #include "torirs_maped_view.h"
@@ -853,7 +854,7 @@ square_move_to_world(
  * Whether saving a document of `kind` keyed `key` would change the CLIENT
  * cache of a labelled revision (pack/osrs243, pack/osrs1: Editor_AllocWorld
  * FROZEN), whose client half is its cache: a map square, an interface, or a
- * record's client section in configs/all.<type> (a CFG key with no
+ * record's client section in configs/osrs243/all.<type> (a CFG key with no
  * "@overlay"). Server-only documents -- an overlay, a script, a name table,
  * a spawn file -- are saved on any revision. `label` gets the revision's
  * name when it is refused.
@@ -1581,7 +1582,14 @@ world_record_pin(
 
     assert(world);
     assert(colon);
-    snprintf(rel, sizeof(rel), "configs/all.%.*s.compack", (int)(colon - key), key);
+    {
+        /* The cache's member index, in the tree's records (configs/<rev>/). */
+        char rev[64];
+
+        if( !RSCache_TreeRev(maped->content_dir, rev, sizeof(rev)) )
+            return EDITOR_HOST_REFUSED;
+        snprintf(rel, sizeof(rel), "configs/%s/all.%.*s.compack", rev, (int)(colon - key), key);
+    }
     index = maped_read_rel(maped, rel, &size);
     for( size_t at = 0; index && at < size && id < 0; )
     {

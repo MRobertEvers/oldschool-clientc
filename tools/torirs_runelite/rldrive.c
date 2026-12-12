@@ -507,7 +507,7 @@ sym_load_kind(char const* dir, char const* pack_dir, int kind)
     }
     if( kind == SK_COMPONENT )
         return; /* composed from the interface table, below */
-    snprintf(path, sizeof(path), "%s/configs/all.%s.compack", dir, k);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s.compack", dir, k);
     sym_load(&g_syms[kind], path, NULL);
     snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, k);
     sym_load(&g_syms[kind], path, NULL);

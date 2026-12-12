@@ -744,21 +744,21 @@ PASS dwarfcannon cleanup trigger=WorldNpcFree spawns reaped
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=mcannonbmp_*`). 12 named BMPs under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/01_talk_lawgof.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/03_railing_inspect.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/04_tower_remains.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/05_cave_enter.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/06_lollk_crate.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/07_toolkit_grant.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/08_cannon_repair.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/09_talk_nulodion.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/10_handin_lawgof.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/11_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_mcannon/scenes/12_postquest.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/01_talk_lawgof.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/03_railing_inspect.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/04_tower_remains.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/05_cave_enter.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/06_lollk_crate.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/07_toolkit_grant.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/08_cannon_repair.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/09_talk_nulodion.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/10_handin_lawgof.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/12_postquest.png`
 
 No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Twelve unique MD5s;
 mean luma 120–132 (not black/login).

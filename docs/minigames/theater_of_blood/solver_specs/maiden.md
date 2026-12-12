@@ -1,7 +1,7 @@
 # SPEC: The Maiden of Sugadinti, Normal mode, trio (solver from scratch)
 
 Abbreviations used in citations:
-- M = OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/scripts/tob_maiden.rs2
+- M = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_maiden.rs2
 - K = .../minigame_tob/configs/tob.constant
 - KM = .../configs/tob_maiden.constant
 - NPC = .../configs/tob.npc
@@ -9,7 +9,7 @@ Abbreviations used in citations:
 - PARTY = .../scripts/tob_party.rs2
 - TOB = .../scripts/tob.rs2
 - TIM = .../scripts/tob_timing.rs2
-- PM = server/scripts/skill_combat/scripts/player/player_magic.rs2
+- PM = server/scripts/osrs243/skill_combat/scripts/player/player_magic.rs2
 - CS = skill_combat/combat_stats.rs2
 - SPL = skill_combat/configs/magic/magic_combat_spells.dbrow
 - SR = src/torirsserver/torirs_server_scriptrun.c
@@ -70,7 +70,7 @@ All tiles below are LOCAL to the room origin O. The local tables are in K:448-50
 
 Every name below was checked against the configs. `api_drive.symbol` kinds are npc, obj, loc, seq, spotanim, varp, varbit (SR:540-547).
 
-**npc** (configs/all.npc)
+**npc** (configs/osrs243/all.npc)
 
 | Name | Line | Notes |
 |---|---|---|
@@ -85,7 +85,7 @@ Every name below was checked against the configs. `api_drive.symbol` kinds are n
 
 Her body changes type at 70/50/30% (M:498-521), so key on any of the four forms, or use `base_npc_id`.
 
-**seq** (configs/all.seq)
+**seq** (configs/osrs243/all.seq)
 
 | Name | Line | Meaning |
 |---|---|---|
@@ -97,7 +97,7 @@ Her body changes type at 70/50/30% (M:498-521), so key on any of the four forms,
 | elemental_death | 316735 | 8097 |
 | elemental_idle / elemental_walk | | |
 
-**spotanim** (configs/all.spotanim)
+**spotanim** (configs/osrs243/all.spotanim)
 
 | Name | Line | Meaning |
 |---|---|---|
@@ -107,14 +107,14 @@ Her body changes type at 70/50/30% (M:498-521), so key on any of the four forms,
 | ice_barrage_travel | 5235 | 368 |
 | ice_barrage_impact | 5248 | 369 |
 
-**loc** (configs/all.loc)
+**loc** (configs/osrs243/all.loc)
 
 | Name | Line | Meaning |
 |---|---|---|
 | tob_maiden_blood | 2547391 | 32984, the blood-spawn TRAIL (grounddecor). Pools place no loc (M:1273-1295). |
 | tob_arena_barrier | 2530314 | |
 
-**varbit** (configs/all.varbit)
+**varbit** (configs/osrs243/all.varbit)
 - `varbit_prayer_protectfrommagic` (:24699)
 - `varbit_spellbook` (:24423). Set to 1 for Ancients, as the test kit does.
 
@@ -449,7 +449,7 @@ All three run the same rule on the same view. Roles are fixed by seat:
 - **Freezer:** Ice Barrage (spellbook varbit 1) on crabs only. Twisted bow on her between waves.
 
 ### Kit
-Every name was checked as an obj in configs/all.obj:
+Every name was checked as an obj in configs/osrs243/all.obj:
 - **Tank / DPS2:** twisted_bow, dragon_arrow, masori_mask, masori_body, masori_chaps, avas_assembler, dragon_warhammer (tank), toxic_blowpipe (optional), anglerfish ×20, br_4dosepotionofsaradomin ×2, br_4dose2restore ×3, br_4doserangerspotion. A scythe_of_vitur exists if melee is wanted. Ranged keeps the raiders off the crab paths and is what the harness supports.
 - **Freezer:** ancestral_hat, ancestral_robe_top, ancestral_robe_bottom, kodai_wand, arcane, eternal_boots, magus_ring. That totals +140 per the test's own sum (tob_maiden_normal.lua:29-32), which gives a 100% freeze.
   - Runes: waterrune, deathrune, bloodrune (the all.obj names; the test types water_rune etc., so check that `::give` aliases them).

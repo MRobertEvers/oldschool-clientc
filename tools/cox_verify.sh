@@ -61,9 +61,9 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     # staged tree could be from an EARLIER run -- and then a mutation test
     # "passes" because it was never compiled. That happened: mutating the
     # vanguard heal threshold produced a green result off a stale copy.
-    rm -rf "$ISO/server/scripts/minigames/minigame_cox"
-    cp -R "$C/server/scripts/minigames/minigame_cox" \
-          "$ISO/server/scripts/minigames/minigame_cox"
+    rm -rf "$ISO/server/scripts/osrs243/minigames/minigame_cox"
+    cp -R "$C/server/scripts/osrs243/minigames/minigame_cox" \
+          "$ISO/server/scripts/osrs243/minigames/minigame_cox"
     for d in configs maps npc_combat npc_stats dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done

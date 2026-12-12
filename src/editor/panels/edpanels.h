@@ -878,7 +878,7 @@ Editor_Spawns_WanderRects(
     int max);
 
 /* The Record panel (edpanel_catalog.c): one config record across every file
- * that states it -- configs/all.<type> and each server overlay -- every field
+ * that states it -- configs/osrs243/all.<type> and each server overlay -- every field
  * editable with undo. "record" */
 
 void
@@ -1568,7 +1568,7 @@ Editor_Triggers_AddTrigger(
 /**
  * New quest (File > New quest..., action file.new_quest; the panel's New
  * quest button): a quest named `typed` -- NULL: what the panel's Quest name
- * field holds -- started as server/scripts/quests/quest_<name> with its
+ * field holds -- started as server/scripts/osrs243/quests/quest_<name> with its
  * variable (configs/quest_<name>.varp), its stages (configs/quest_<name>
  * .constant) and a script that builds (scripts/quest_<name>.rs2:
  * editor_snippets.h Editor_QuestFileText). Written through the documents as
@@ -1613,7 +1613,7 @@ Editor_Triggers_OpenInEditor(
 #endif
 
 /**
- * Show `content_path` -- relative to the content root: "configs/all.npc",
+ * Show `content_path` -- relative to the content root: "configs/osrs243/all.npc",
  * "server/scripts/edited/x/scripts/x.rs2", a folder -- in the desktop's file
  * manager (Editor_HostLocalRevealInFileManager): a file selected in its
  * folder, a folder opened, and for a path that is not on disk yet its
@@ -2476,7 +2476,7 @@ Editor_Encounter_Widgets(
  *
  * One coin shop as the tree writes it: the .rs2 and the .inv
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h), under
- * server/scripts/shop/edited/<key>/. Hidden until View > Shop builder. */
+ * server/scripts/osrs243/shop/edited/<key>/. Hidden until View > Shop builder. */
 
 struct Editor_Shop;
 

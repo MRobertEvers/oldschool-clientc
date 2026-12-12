@@ -1,5 +1,5 @@
 -- Between a Rock... -- hand-driven against the quest's own scripts
--- (server/scripts/quests/quest_betweenarock/) and docs/quests/between_a_rock.md.
+-- (server/scripts/osrs243/quests/quest_betweenarock/) and docs/quests/between_a_rock.md.
 -- Tier 1.
 --
 -- Real prerequisite (betweenarock_shared.rs2's own `dwarfrock_real_prereqs_met`)

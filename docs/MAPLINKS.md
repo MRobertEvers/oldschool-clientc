@@ -104,11 +104,11 @@ id-identical between the wiki's rev and this cache's rev, which is the worst
 case there is — 5.3% of a copied id lands on a real, occupied, *wrong*
 record and says nothing:
 
-1. **Id.** The row's trailing object id exists in `configs/all.loc.compack`
+1. **Id.** The row's trailing object id exists in `configs/osrs243/all.loc.compack`
    (falling back to `all.npc.compack` for the classes that key an npc — boats,
    gnome gliders, quetzals, magic carpets; not needed for climb verbs, which
    are always locs).
-2. **Name.** That record's `name=` in `configs/all.loc` equals the row's menu
+2. **Name.** That record's `name=` in `configs/osrs243/all.loc` equals the row's menu
    target.
 3. **Op.** One of that record's `opN=` fields equals the row's menu option —
    and which slot it is on is kept, since a spiral staircase can answer
@@ -508,7 +508,7 @@ the standalone portal/lever files, and Agility shortcuts are now covered
 - **Canoes, spirit trees, gnome gliders, magic carpets, hot air balloons.**
   Landed since this section was written; see `docs/CANOES.md` and the
   `[opnpc]`/`[oploc]` destination menus in `server/scripts/`.
-- **Charter ships.** Landed 2026-08-17 as `server/scripts/transport_charter/`,
+- **Charter ships.** Landed 2026-08-17 as `server/scripts/osrs243/transport_charter/`,
   and it did *not* need a new picker — the cache already carries the whole one
   (interfaces 72 + 885, clientscripts 8940/8941/9104), which is the assumption
   this list got wrong. Sixteen ports, the wiki's fare matrix, and Trader Stan's

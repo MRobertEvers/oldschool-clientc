@@ -1,7 +1,7 @@
 # SPEC: The Nylocas, Normal mode, trio (waves 1-31 + Nylocas Vasilias)
 
 Abbreviations for citations:
-- `N:` = OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/scripts/tob_nylocas.rs2
+- `N:` = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_nylocas.rs2
 - `B:` = .../scripts/tob_nylocas_boss.rs2
 - `D:` = .../scripts/tob_damage.rs2
 - `P:` = .../scripts/tob_party.rs2
@@ -61,7 +61,7 @@ Lanes run outside the box. A nylo cannot leave a lane except through its mouth (
 
 All names were verified in configs; npc ids are from sources/cache_npc_nylocas.txt.
 
-**npc** (configs/all.npc, minigame_tob/configs/tob.npc:1514-2424):
+**npc** (configs/osrs243/all.npc, minigame_tob/configs/tob.npc:1514-2424):
 - `tob_nylocas_incoming_melee` 8342, `_incoming_ranged` 8343, `_incoming_magic` 8344. These are small, pillar-bound (category 1238), size 1.
 - `tob_nylocas_big_incoming_melee` 8345, `_ranged` 8346, `_magic` 8347. These are big (size 2).
 - `tob_nylocas_fighting_melee` 8348, `_ranged` 8349, `_magic` 8350. These are aggro or retargeted (category 1239), size 1.
@@ -71,13 +71,13 @@ All names were verified in configs; npc ids are from sources/cache_npc_nylocas.t
 - Names: Ischyros = melee (grey), Toxobolos = ranged (green), Hagios = magic (blue).
 - Do NOT use the `_hard` / `_story` variants or `nylocas_miniboss_*` (Hard-mode Prinkipas, waves 10/20/30 only, N:284-300).
 
-**seq** (configs/all.seq):
+**seq** (configs/osrs243/all.seq):
 - `top_spider_melee_attack`, `top_spider_ranged_attack`, `top_spider_magic_attack`: the swing and the bite (N:1242-1249).
 - `top_spider_{melee,ranged,magic}_death_detonate`: the natural explosion (N:1345-1352).
 - `top_spider_melee_spawn_noloop`: Vasilias' drop-in (N:319-321).
 - `nylocas_pillar_collapse`: a loc anim (N:1851-1854).
 
-**spotanim** (configs/all.spotanim):
+**spotanim** (configs/osrs243/all.spotanim):
 - Projectiles:
   - `tob_nylocas_rangedprojectile_size1`: small ranged.
   - `_sizemid`: big ranged.
@@ -91,7 +91,7 @@ All names were verified in configs; npc ids are from sources/cache_npc_nylocas.t
   - `tob_nylocas_death_{melee,ranged,magic}_standard`: a small killed (N:1376-1383).
   - `tob_nylocas_death_{style}_detonate`: a small exploded, drawn on its despawn tick (N:1385-1395).
 
-**loc** (configs/all.loc):
+**loc** (configs/osrs243/all.loc):
 - `tob_arena_barrier`.
 - `tob_nylocas_support_pristine` 32862, `_collapsing` 32863, `_dead` 32864. The loc sits at anchor+(1,1), or at the anchor itself (N:1829-1849).
 
@@ -104,7 +104,7 @@ All names were verified in configs; npc ids are from sources/cache_npc_nylocas.t
 - `varp_option_nodef`: auto-retaliate (1 = off). The harness turns it off (tob_nylocas_normal.lua:117-126).
 - `varp6886_tob_boss_uid` names Vasilias once she lands (B:31-33).
 
-**obj** (configs/all.obj):
+**obj** (configs/osrs243/all.obj):
 - Weapons: `scythe_of_vitur`, `blade_of_saeldor`, `abyssal_whip`, `ghrazi_rapier`, `twisted_bow`, `toxic_blowpipe`, `magic_shortbow`, `rune_arrow`, `dragon_arrow`, `chinchompa_black`, `tumekens_shadow`, `sanguinesti_staff`, `eye_of_ayak`, `kodai_wand`.
 - Supplies: `anglerfish`, `4dosepotionofsaradomin`, `4dose2restore`, `br_4dosepotionofsaradomin`, `br_4dose2restore`.
 - Runes are `waterrune`, `chaosrune`, `deathrune`, `bloodrune`. NOT `water_rune`; the harness's `::give water_rune` must be an alias. Check it.
@@ -384,7 +384,7 @@ Architecture as in P3: MEASURE, then CLOCK, then CONTEXT, then PLAN, then EMIT. 
 - **Eat** when hp < 51 and a support is below 25%, or when hp < 50 otherwise. 51 is the collapse max of 50. Drink a restore when prayer < 20.
 - **Retaliate** stays off.
 
-### 7.5 Kit (every item exists in configs/all.obj)
+### 7.5 Kit (every item exists in configs/osrs243/all.obj)
 
 | seat | role | waves | boss green / blue / grey |
 |---|---|---|---|

@@ -24,7 +24,7 @@ WHAT IT READS.
     `-- GUIDE-GAP: <step> <reason>` markers.
   * the ledger: build/quest_gate/<id>/ledger.tsv, else the published one
     under OSRS-Content/.../selftest/quests/<quest_dir>/play/ledger.tsv.
-  * the content: the quest's .rs2 under server/scripts/quests/<quest_dir>/,
+  * the content: the quest's .rs2 under server/scripts/osrs243/quests/<quest_dir>/,
     every [op*,<symbol>] trigger in the tree, and each debugproc a test calls.
 
 THE LADDER. The guide's getPanels() entries in order (a sibling helper's
@@ -1660,7 +1660,7 @@ def content_index():
                 if match:
                     category_names[match.group(1)] = match.group(2)
     for kind in ("loc", "npc", "obj"):
-        path = os.path.join(pack_root, "configs", "all." + kind)
+        path = os.path.join(pack_root, "configs", "osrs243", "all." + kind)
         if not os.path.isfile(path):
             continue
         text = config_text.read_text(path, encoding="utf-8", errors="replace")
@@ -1781,7 +1781,7 @@ class MapWalls:
     def names(self):
         if self._names is None:
             self._names = {}
-            path = os.path.join(os.path.dirname(self.root), "configs", "all.loc.compack")
+            path = os.path.join(os.path.dirname(self.root), "configs", "osrs243", "all.loc.compack")
             if os.path.isfile(path):
                 with open(path, "r", encoding="utf-8", errors="replace") as handle:
                     for line in handle:
@@ -2533,7 +2533,7 @@ def trigger_is_unconditional(rel, line):
 
 def quest_rs2(quest_dir):
     """[(relpath, [lines])] for the quest's own scripts."""
-    base = os.path.join(CONTENT_ROOT, "quests", quest_dir)
+    base = os.path.join(CONTENT_ROOT, "osrs243", "quests", quest_dir)
     out = []
     for directory, _, filenames in os.walk(base):
         for filename in sorted(filenames):
@@ -3128,9 +3128,9 @@ def stand_ons(rows):
 def ledger_path(test_id, quest_dir):
     candidates = [
         os.path.join(REPO_ROOT, "build", "quest_gate", test_id, "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "selftest", "quests", quest_dir, "play-%s" % test_id, "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "selftest", "quests", quest_dir, "play", "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "selftest", "quest_tests", test_id, "ledger.tsv"),
+        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quests", quest_dir, "play-%s" % test_id, "ledger.tsv"),
+        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quests", quest_dir, "play", "ledger.tsv"),
+        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quest_tests", test_id, "ledger.tsv"),
     ]
     for path in candidates:
         if os.path.isfile(path):
@@ -3438,7 +3438,7 @@ class Grader:
             for line in lines:
                 for var in re.findall(r"%(\w+)\s*=[^=]", line):
                     names.add(var)
-        base = os.path.join(CONTENT_ROOT, "quests", self.quest_dir, "configs")
+        base = os.path.join(CONTENT_ROOT, "osrs243", "quests", self.quest_dir, "configs")
         if os.path.isdir(base):
             for filename in os.listdir(base):
                 if filename.endswith((".varp", ".varbit")):

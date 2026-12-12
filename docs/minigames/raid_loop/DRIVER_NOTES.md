@@ -25,7 +25,7 @@ raids.
   QUEUE.tsv is not read. With both variables unset, the quest gate behaves exactly as
   before.
 - A passing room publishes to
-  `OSRS-Content/osrs-content/server/scripts/selftest/minigames/<raid>/<room>/play/`.
+  `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/minigames/<raid>/<room>/play/`.
   Use `--no-publish` for scratch runs.
 - A raid id must never equal a quest id. `build/quest_gate/<id>/`, the session lock and
   the relay checkpoints are keyed by id alone, so the wrappers exit 2 when a
@@ -864,7 +864,7 @@ under `build/seam_state/matthew-mbp-m4-raid-b1-seam3/`.
   `hit_player` rows outside that window keep their real damage. Never in a room test.
 - A private content root, for measuring while other workers edit OSRS-Content:
   `git archive` OSRS-Content HEAD `server/scripts` with the pathspecs
-  `':(exclude)osrs-content/server/scripts/selftest'` and
+  `':(exclude)osrs-content/server/scripts/osrs243/selftest'` and
   `':(exclude)osrs-content/server/scripts/build*'` (or the archive is 16 GB), symlink
   every other entry of osrs-content and osrs-content/server, `mkdir
   server/scripts/build` (or sscompile fails "cannot write .../build/script.dat"), run
@@ -1061,7 +1061,7 @@ retaliation floor and exit. The fixers' reports are under
 
 ## Ordinary npcs for a footprint check
 
-- `goblin_unarmed_melee_1` 1, `man` 1, `cow` 2 (configs/all.npc `[cow] size=2`).
+- `goblin_unarmed_melee_1` 1, `man` 1, `cow` 2 (configs/osrs243/all.npc `[cow] size=2`).
 - `::spawn cow` in the Lumbridge goblin field gives a size-2 subject.
 
 ## A press no longer takes another copy's row from a stale menu
@@ -2257,7 +2257,7 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
 - Build a private content root: HEAD server/scripts plus only your own block (seam8
   `lobby/mk_tob_rs2.py`, `bloat8/pack.sh`), and keep a second private root at HEAD for the
   before runs; run with `TORIRSSERVER_CONTENT` / `TORIRSSERVER_SCRIPTS`. Strip
-  server/scripts/selftest down to its sources (the evidence PNGs are 15 GB). run.py still
+  server/scripts/osrs243/selftest down to its sources (the evidence PNGs are 15 GB). run.py still
   rebuilds the shared pack first, so a concurrent fixer's broken edit can refuse the run:
   retry once it lands.
 - `make torirsserver` compiles the server sources on every call; check the binary carries
@@ -5591,7 +5591,7 @@ player (so a party's leader log carries every raider, by pid) while `t.ticklog.s
 
 | kind | a..g | label |
 |---|---|---|
-| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp_prayer0` (every prayer lit, one bit each, `configs/all.varbit` startbit), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
+| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp_prayer0` (every prayer lit, one bit each, `configs/osrs243/all.varbit` startbit), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
 | `input` | pid, trigger, subject type, npc slot | the trigger a script ran for, `[opheld1,shark]` (an `[apnpc*]` re-runs every tick of an approach) |
 | `consume` | pid, obj, op, hp before, hp after, prayer before, prayer after | the `[opheld*]` that took the obj out of the backpack |
 

@@ -1642,7 +1642,7 @@ Editor_CfgLayerRank(const char* overlay)
     const char* base;
 
     /* NULL is a sentinel with its own meaning, not a missing argument: the
-     * cache's own layer, configs/all.<type> (the header says so, and
+     * cache's own layer, configs/osrs243/all.<type> (the header says so, and
      * Editor_CfgRecordAddLayer passes it for that layer). */
     if( !overlay || !overlay[0] )
         return 0;
@@ -1678,7 +1678,7 @@ Editor_CfgRecordAddLayer(
     if( overlay && overlay[0] )
         snprintf(layer.label, sizeof(layer.label), "%s", overlay);
     else
-        snprintf(layer.label, sizeof(layer.label), "configs/all.%s", record->type);
+        snprintf(layer.label, sizeof(layer.label), "configs/osrs243/all.%s", record->type);
     layer.rank = Editor_CfgLayerRank(overlay);
     Editor_CfgBlockInit(&layer.block);
     Editor_CfgBlockSet(&layer.block, text ? text : "", length);

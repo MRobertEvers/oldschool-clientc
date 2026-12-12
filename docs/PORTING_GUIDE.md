@@ -53,7 +53,7 @@ OSRS-Content/osrs-content/                ← source of truth for what it states
   content.ini      the three-axis namespace register (§3.1)
   fields/*.ini     per-type field register: client vs server scope (§3.1)
   pack/*.pack      id ↔ name, one file per namespace
-  configs/all.*    machine-exported config records (rank 0)
+  configs/osrs243/all.*    machine-exported config records (rank 0)
   server/scripts/  authored RuneScript + config overlays (rank 1)
   maps/ models/ …  assets
       │ cachepack pack   (ONE baker, merges rank0+rank1, splits per fields/*.ini)
@@ -334,7 +334,7 @@ landed in other lanes, one wrong from the start:
   entity kind, five `obj_*` opcodes and `player/scripts/pickup.rs2` landed, then
   the 39 lines of C went and **the row with them**. What that C did was answer
   `opobj` 1, 2, 4 and 5 by taking the pile — it read no op number — over 75
-  ground-op lines in `configs/all.obj` that say Light, Remove, Study and Lay.
+  ground-op lines in `configs/osrs243/all.obj` that say Light, Remove, Study and Lay.
   The reference answers those in content (`[opobj4,_category_22]` is
   firemaking's Light) and answers an unbound one with `Player.defaultOp`.
   Deleting it was a behaviour decision, taken and stated
@@ -432,7 +432,7 @@ Server-only **record types** (not fields on a cache record — e.g. prayers,
 and future ones like hunt profiles) get a dat2 group id at **128..255**
 (`dat2_configs.h` uses 1..39; 40..127 is reserved for OldSchool growth).
 
-The merge that feeds the baker: `configs/all.<type>` is rank 0 (machine
+The merge that feeds the baker: `configs/osrs243/all.<type>` is rank 0 (machine
 export from the cache), `server/scripts/**/configs/*` is rank 1 (authored).
 Merge is **per key**; rank 1 overrides rank 0; a duplicate at the same rank
 is an error. New records are **opt-in** per type (`records = client`) —
@@ -570,7 +570,7 @@ even though the design is done. Close them before large-scale porting:
    `next_loc_stage`, …) are not walked at runtime, so their types and
    symbolic defaults are invisible to the VM.
 4. **The `gameval_import.py` truncation hazard** — it opens outputs `"w"`
-   and would truncate `configs/all.npc.compack` 16,292 → 39 lines
+   and would truncate `configs/osrs243/all.npc.compack` 16,292 → 39 lines
    (`CONTENT_ARCHITECTURE.md` §3.1). Make it merge or retire it.
 
 ---

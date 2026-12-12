@@ -230,7 +230,7 @@ The cost is already measured, at `cp_names.c:105-113`:
 
 > `lc_pack_save` emits nothing but `id=name` lines, so rewriting a pack whose
 > names a human wrote destroys the prose justifying them — which is measurable:
-> `configs/all.param.compack` lost all 58 of its comment lines to one unpack, and that
+> `configs/osrs243/all.param.compack` lost all 58 of its comment lines to one unpack, and that
 > header is the record of which param-id claims were checked against a cache and
 > how.
 
@@ -285,7 +285,7 @@ That single property replaces what the directory split was buying.
   `lc_pack_remove` (`lc_pack.h:126`), which is explicit and already recomputes
   `max`.
 - Audit every writer for truncating opens. the cache's own gameval table is the
-  known offender (it opened outputs with `"w"`, truncating `configs/all.npc.compack` from
+  known offender (it opened outputs with `"w"`, truncating `configs/osrs243/all.npc.compack` from
   16,292 lines to 39); `docs/torirs_server_content.md:518-526` says it now merges —
   verify that, and add a test rather than trusting the doc.
 
@@ -367,7 +367,7 @@ authored names.
 
 - `names/<ns>.pack` → merge into `pack/<ns>.pack`.
 - `server/pack/stat.pack` and `server/pack/varp_mock.pack` → `pack/stat.pack`
-  and `configs/all.varp.compack` (these are the two legacy layer-1 locations listed at
+  and `configs/osrs243/all.varp.compack` (these are the two legacy layer-1 locations listed at
   `torirs_server_content.c:1717-1722`).
 - Where an authored line **overrides** a cache name for the same id, the merged
   file keeps the authored name and carries the cache's name as a trailing
@@ -453,7 +453,7 @@ the register. Allocate upward from it with `lc_pack_alloc`.
 
 ### 4.3 Renumber the bogus server params
 
-`configs/all.param.compack` claims ids `2000+` are "invented by this server for things no
+`configs/osrs243/all.param.compack` claims ids `2000+` are "invented by this server for things no
 cache states … above every real param id so they cannot collide". They are not:
 `cache.osrs239` has 2,634 param records covering **0–2633**, so every server id
 (2000–2008, 2100–2105) is a param the cache already defines
@@ -536,7 +536,7 @@ thing to report.
 
 When this section was written, two tools wrote a derived cache and explicitly
 did not compose: `cachepack pack --base` (whole config records, from
-`configs/all.<type>`) and `ToriRSServer_Pack --cache-out` (params only, from
+`configs/osrs243/all.<type>`) and `ToriRSServer_Pack --cache-out` (params only, from
 `server/` overlays; deleted since — `ToriRSServer_Pack` is a validator only now).
 See `3rd/rscache/tools/cachepack/main.c:29-33` and `CONTENT_ARCHITECTURE.md`
 §3.5.
@@ -615,7 +615,7 @@ which is §5.4's shape rather than an approximation of it.
 
 Measured on this tree: 2,196 npc bands (2,396 fields), 776 loc bands, 23 stat
 names, 6 category names. The npc count is far above the 38 authored npcs because
-`configs/all.npc` already carries `param=attackrate` for 2,196 records and the
+`configs/osrs243/all.npc` already carries `param=attackrate` for 2,196 records and the
 register declares `attackrate` as `scope = server` — the register is about
 fields, not layers, so a cache-sourced server field belongs in the pack too.
 
@@ -661,7 +661,7 @@ records, so the question never applied to them.
   zero expected-but-unchanged. (`diff` initially reported 2,600 by mis-aligning 8
   byte-identical lines among the many empty enums; a key-by-key compare is the
   honest count.)
-- **`configs/all.obj`, 198 records.** Not a cache change — a stale *export*. Every
+- **`configs/osrs243/all.obj`, 198 records.** Not a cache change — a stale *export*. Every
   `team=` line in the tree exceeded 255 because the pre-fix decoder read opcode
   115 as two bytes, which desynchronised the rest of each record and truncated
   it. Re-exporting restored name, desc, params and the rest on exactly those 198,

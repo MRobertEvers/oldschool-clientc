@@ -106,9 +106,9 @@ Mandatory shared/cache surfaces:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row, end state, QP, six lever and nine door fields |
-| `configs/all.loc` | Manor locs, multilocs, machine assets, portal, and ladders | Correct puzzle wrappers exist; updated machine animations and smoke effect are available but unused |
-| `configs/all.npc` and `areas/world/configs/m48_52.spawn` | Veronica, Professor, chicken wrapper, skeleton | Actors and level-22 skeleton are correctly placed; the wrapper is corrupted by the completion retype |
+| `configs/osrs243/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row, end state, QP, six lever and nine door fields |
+| `configs/osrs243/all.loc` | Manor locs, multilocs, machine assets, portal, and ladders | Correct puzzle wrappers exist; updated machine animations and smoke effect are available but unused |
+| `configs/osrs243/all.npc` and `areas/world/configs/m48_52.spawn` | Veronica, Professor, chicken wrapper, skeleton | Actors and level-22 skeleton are correctly placed; the wrapper is corrupted by the completion retype |
 | `areas/world/configs/m48_52.spawn`, `m48_152.spawn` | Poison, fish food, spade, rubber tube, oil can | All item spawns are present at Quest Helper/Wiki coordinates |
 | shared doors and ladders | Manor back door and ordinary floors | Back door and stairs use shared symbolic machinery; the front double door and closet bypass it |
 | `quests/scripts/questpoints.rs2` | QP/count/scroll/jingle settlement | Modern API exists but is called by an unguarded queue before the final conversation finishes |
@@ -535,21 +535,21 @@ Mutation that proved a check: temporarily required `haunted == 99` on the atomic
 
 `::hauntedrun` / `::haunted` are reset/cheat adapters only. Not playthrough evidence. No boss; no `PASS ernestthechicken boss=… CHEAT-SKIP`. Rubber tube is a ground spawn.
 
-Headless BMPs (12) under `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/`
+Headless BMPs (12) under `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/01_talk_veronica.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/03_manor_door.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/04_compost.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/05_fountain.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/06_closet.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/07_levers.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/08_oil_can.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/09_oddenstein.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/10_handin.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/11_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_haunted/scenes/12_postquest.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/01_talk_veronica.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/03_manor_door.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/04_compost.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/05_fountain.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/06_closet.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/07_levers.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/08_oil_can.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/09_oddenstein.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/10_handin.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/11_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/12_postquest.png`
 
 Gate D: **verified-modern**.
 

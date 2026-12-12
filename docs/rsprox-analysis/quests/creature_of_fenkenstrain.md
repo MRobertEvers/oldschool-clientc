@@ -12,7 +12,7 @@ Branches no recording reaches are taken from the OSRS wiki's transcript
 (`Transcript:Creature_of_Fenkenstrain`, fetched 2026-11-18) and marked `[wiki]`
 in the scripts.
 
-Files: `OSRS-Content/osrs-content/server/scripts/quests/quest_fenkenstrain/`
+Files: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_fenkenstrain/`
 (`fenkenstrain.rs2`, `_parts`, `_lightning`, `_finish`, `configs/*.constant`,
 `.varp`, `.npc`), plus hooks in `general_use/scripts/spade.rs2`,
 `skill_crafting/scripts/jewellery/jewellery{,_if}.rs2`,

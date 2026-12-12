@@ -8,7 +8,7 @@ patch's storage cannot come from a db row. Every one of those chains ends by
 asking this file's procs, so a new patch is one row in PATCHES below instead
 of an arm in twenty procs.
 
-Writes, under OSRS-Content/osrs-content/server/scripts/skill_farming/:
+Writes, under OSRS-Content/osrs-content/server/scripts/osrs243/skill_farming/:
     scripts/farming_patch_slots.rs2   the per-patch arms, mapzone syncs
     configs/farming_patch_slots.varp  five server varps per patch
     configs/farming_patch_slots.dbrow the farming_patches registry rows
@@ -17,7 +17,7 @@ as bare (server-only) lines: the build numbers them (tools/name_ids.py).
 
 Each patch: wrapper loc, family, the map square it is placed in (measured off
 maps/m*.jl2), the transmit varbit its wrapper draws from (its multivarbit in
-configs/all.loc), the flower patch beside it (allotments), the enum_1233
+configs/osrs243/all.loc), the flower patch beside it (allotments), the enum_1233
 farming-view id. View ids marked UNVERIFIED are guesses at which of an area's
 enum_1233 rows is which patch.
 
@@ -29,7 +29,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-FARMING = os.path.join(CONTENT, "server", "scripts", "skill_farming")
+FARMING = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_farming")
 OUT_RS2 = os.path.join(FARMING, "scripts", "farming_patch_slots.rs2")
 OUT_VARP = os.path.join(FARMING, "configs", "farming_patch_slots.varp")
 OUT_DBROW = os.path.join(FARMING, "configs", "farming_patch_slots.dbrow")

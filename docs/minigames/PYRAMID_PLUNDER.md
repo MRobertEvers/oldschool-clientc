@@ -26,8 +26,8 @@
 > [Transcript:Guardian mummy](https://oldschool.runescape.wiki/w/Transcript:Guardian_mummy)
 >
 > Every id, coord, plane and placement count below was **measured from this
-> tree** — `OSRS-Content/osrs-content/configs/*.compack`, `configs/all.npc`,
-> `configs/all.varbit`, `maps/m30_69.jl2`, `maps/m51_43.jl2`,
+> tree** — `OSRS-Content/osrs-content/configs/*.compack`, `configs/osrs243/all.npc`,
+> `configs/osrs243/all.varbit`, `maps/m30_69.jl2`, `maps/m51_43.jl2`,
 > `interfaces/ntk_overlay.if`. Rows marked *(to measure)* have not been.
 > Re-measure rather than trusting this prose.
 >
@@ -45,9 +45,9 @@ Three files, 810 lines, already compiled into every build (the whole
 
 | File | Lines |
 |---|---|
-| [plunder.rs2](../../OSRS-Content/osrs-content/server/scripts/minigames/minigame_pyramidplunder/scripts/plunder.rs2) | 729 |
-| [plunder.constant](../../OSRS-Content/osrs-content/server/scripts/minigames/minigame_pyramidplunder/configs/plunder.constant) | 33 |
-| [plunder.varp](../../OSRS-Content/osrs-content/server/scripts/minigames/minigame_pyramidplunder/configs/plunder.varp) | 48 |
+| [plunder.rs2](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/scripts/plunder.rs2) | 729 |
+| [plunder.constant](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/configs/plunder.constant) | 33 |
+| [plunder.varp](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/configs/plunder.varp) | 48 |
 
 The port queue marks slices `7`, `7b`, `7c` **done**
 ([SCAPE2009_CONTENT_PORT_QUEUE.md:128-152](../SCAPE2009_CONTENT_PORT_QUEUE.md)),
@@ -63,9 +63,9 @@ Nothing here needs authoring. Everything below is already in the rev239 cache
 and mostly unreferenced by server content:
 
 ```
-grep -cE "=ntk_" OSRS-Content/osrs-content/configs/all.loc.compack   # 96
+grep -cE "=ntk_" OSRS-Content/osrs-content/configs/osrs243/all.loc.compack   # 96
 grep  -n "ntk_"  OSRS-Content/osrs-content/pack/npc.server           # 8
-grep  -n "ntk_"  OSRS-Content/osrs-content/configs/all.varbit.compack # 32
+grep  -n "ntk_"  OSRS-Content/osrs-content/configs/osrs243/all.varbit.compack # 32
 ```
 
 Measured placement counts in `maps/m30_69.jl2` — these **confirm the wiki's
@@ -112,7 +112,7 @@ are on planes 2 and 3.
 | `ntk_mummy_1` … `ntk_mummy_5` | 7658–7662 | 84 | 90 | att 90 / def 90 / str 30. `param_26=2`. **No `attackrate`** (wiki: speed 4), no max-hit param (wiki: 6), no drop table (wiki: Bones ×1 always) | [Mummy (Pyramid Plunder)](https://oldschool.runescape.wiki/w/Mummy_(Pyramid_Plunder)) |
 | `ntk_scarab_swarm` | 4192 | 98 | 25 | att 255 / def 30 / str 5, `attackrate=1`, `crushdefence=5`. Matches the wiki exactly | [Scarab swarm](https://oldschool.runescape.wiki/w/Scarab_swarm) |
 | `ntk_tarik` / `ntk_tarik_nospots` | — | — | — | `op1=Talk-to`. Flavour NPC at (0, 3289, 2787) in `m51_43.spawn:40`. **Not a gameplay gate** on the wiki | [Tarik](https://oldschool.runescape.wiki/w/Tarik) |
-| Simon Templeton | `configs/all.npc:161048` | — | — | Present in the cache config, **no `npc.server` name binding**, no shop/sale script | [Simon Templeton](https://oldschool.runescape.wiki/w/Simon_Templeton) |
+| Simon Templeton | `configs/osrs243/all.npc:161048` | — | — | Present in the cache config, **no `npc.server` name binding**, no shop/sale script | [Simon Templeton](https://oldschool.runescape.wiki/w/Simon_Templeton) |
 
 ### 3.2 Locs
 
@@ -146,10 +146,10 @@ All nine artefacts, their `cert_` notes and `placeholder_` forms exist:
 `ntk_ivory_comb`, `ntk_scarab_pottery`, `ntk_statuette_pottery`,
 `ntk_seal_stone`, `ntk_scarab_stone`, `ntk_statuette_stone`, `ntk_seal_gold`,
 `ntk_scarab_gold`, `ntk_statuette_gold`
-(`configs/all.obj.compack:9027-9051`).
+(`configs/osrs243/all.obj.compack:9027-9051`).
 
 Sceptre: `ntk_jewelled_sceptre_0` … `ntk_jewelled_sceptre_8`
-(`configs/all.obj.compack:9045-9051, 13075-13079`). `_0` is uncharged.
+(`configs/osrs243/all.obj.compack:9045-9051, 13075-13079`). `_0` is uncharged.
 
 Support items: `lockpick` (1523), `snake_flute` (4605 — this is the cache name
 for [Snake charm](https://oldschool.runescape.wiki/w/Snake_charm)).
@@ -159,7 +159,7 @@ the tree.** See §9.
 
 ### 3.4 Varbits
 
-`configs/all.varbit.compack:2347-2384` — 32 bits, all already allocated:
+`configs/osrs243/all.varbit.compack:2347-2384` — 32 bits, all already allocated:
 
 | Varbit | Id | Base varp | Bits |
 |---|---|---|---|
@@ -214,12 +214,12 @@ two-layer `type=3` progress bar (`com_6` track + `bar` fill).
 Every roll in this minigame is the standard OSRS skilling interpolation in
 256ths. **The engine already exposes it as one opcode**: `stat_random(stat,
 low, high)` (`SS_OP_STAT_RANDOM` 2119), used by
-[thieving.rs2:51](../../OSRS-Content/osrs-content/server/scripts/skill_thieving/scripts/thieving.rs2#L51).
+[thieving.rs2:51](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/scripts/thieving.rs2#L51).
 Where the room penalty has to be applied, the arithmetic form is the one
 already written twice in this tree — `~agility_success_chance`
-([agility_lap.rs2:100](../../OSRS-Content/osrs-content/server/scripts/skill_agility/scripts/agility_lap.rs2#L100))
+([agility_lap.rs2:100](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/scripts/agility_lap.rs2#L100))
 and `~hunter_success_chance_for`
-([hunter_traps.rs2:40](../../OSRS-Content/osrs-content/server/scripts/skill_hunter/scripts/hunter_traps.rs2#L40)):
+([hunter_traps.rs2:40](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/scripts/hunter_traps.rs2#L40)):
 
 ```
 chance256 = floor((low * (99 - level) + high * (level - 1) + 49) / 98) + 1
@@ -272,7 +272,7 @@ obstacle-style rolls is `stat_base` (`~agility_success`).
   (the bandaged arm), message *"A mysterious bandaged hand punches you away
   from the door. Ouch!"*, **stun** and **1–4 damage**. The stun idiom in this
   tree is `%action_delay = calc(map_clock + $ticks)`
-  ([thieving.rs2:71](../../OSRS-Content/osrs-content/server/scripts/skill_thieving/scripts/thieving.rs2#L71)).
+  ([thieving.rs2:71](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/scripts/thieving.rs2#L71)).
 - Wrong doors: open at **any** level, no XP, no damage — deposit into one of
   the three empty antechambers.
 - Leaving any antechamber → `^ntk_outside` (north door).
@@ -586,7 +586,7 @@ Two options:
 - **(a) Derive from `map_clock`.** The 25-minute entrance rotation needs no
   mutable state at all: `door = (map_clock / 2500) % 4`, evaluated fresh on
   every search. `map_clock` is already used this way in
-  [sewerpipe.rs2:45](../../OSRS-Content/osrs-content/server/scripts/quests/quest_elena/scripts/sewerpipe.rs2#L45).
+  [sewerpipe.rs2:45](../../OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_elena/scripts/sewerpipe.rs2#L45).
   This solves the entrance **completely and for free**. It does *not* solve
   the tomb doors, whose reroll is event-driven.
 - **(b) Implement `vars`.** Add a `.vars` config kind, the alloc file, and VM
@@ -609,7 +609,7 @@ per-spawner aggression scoping is *(to measure)* — check whether
 ### 8.3 Missing, cheap
 
 - Mummy `attackrate` (4) and max-hit (6) params, and the Bones drop table —
-  `configs/all.npc:209850+` has neither. Per `npc-content-config-gotchas`,
+  `configs/osrs243/all.npc:209850+` has neither. Per `npc-content-config-gotchas`,
   hitpoints/stats have to come from an authored `.npc` block.
 - Rocky does not exist as an obj (§3.3) and neither do the pet-insurance /
   follower hooks. Phase 3's Rocky roll can be written and left inert behind a
@@ -792,7 +792,7 @@ reachable. Provisional, but constrained on five sides.
 Of the 38 defects in §6, **35 are fixed**. The three that are not:
 
 - **§6.19 Rocky** — the pet does not exist as an obj anywhere in the tree
-  (`grep -i rocky configs/all.obj.compack` is empty), so the roll would be a
+  (`grep -i rocky configs/osrs243/all.obj.compack` is empty), so the roll would be a
   call to nothing. Out of scope, as §9 already said.
 - **§6.37 sceptre charges/teleports** and **§6.38 Simon Templeton** — phases 7
   and 8, deliberately their own slices.

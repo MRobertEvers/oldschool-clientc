@@ -65,7 +65,7 @@
  *                         string inv name, u32 size, u32 item_count,
  *                         item_count * (u32 slot, i32 obj, i32 count)) --
  *                         every `[container.<inv>]` of the save, the inv's
- *                         size from configs/all.inv (0 when unknown)
+ *                         size from configs/osrs243/all.inv (0 when unknown)
  *       Broadcast (every window shows the same account the same way); a
  *       status NOT_FOUND names a missing save.
  *   ACCOUNT_CREATE  string name, string password, string fixture ("" = the
@@ -131,13 +131,13 @@
  *                   FACT_LOADOUTS broadcast
  *   ACCOUNTS_INVS   (empty)
  *       -> FACT_INVS      u32 count, count * (u32 inv, string name, u32 size)
- *                         -- every inv of configs/all.inv: the containers an
+ *                         -- every inv of configs/osrs243/all.inv: the containers an
  *                         account may hold
  *   ACCOUNTS_QUESTS (empty)
  *       -> FACT_QUESTS    u32 count, count * (string dbrow, string display,
  *                         string var ("varp 29", "varbit 5078", "proc"),
  *                         i32 complete_value)
- *       The quest rows of the content's `quest` dbtable (configs/all.dbrow)
+ *       The quest rows of the content's `quest` dbtable (configs/osrs243/all.dbrow)
  *       with the state each one's `::complete` arm writes
  *       (quests/scripts/quest_cheat.rs2 + the `^constant`s). A quest whose
  *       arm goes through a proc has var "proc": its state cannot be read

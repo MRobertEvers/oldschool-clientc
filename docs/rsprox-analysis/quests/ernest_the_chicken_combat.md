@@ -129,7 +129,7 @@ counted from the tick log's `hit_player` + `npc_anim` rows directly.
 
 ## Fixed (files)
 
-- `OSRS-Content/osrs-content/server/scripts/quests/quest_haunted/configs/quest_haunted.npc`
+- `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_haunted/configs/quest_haunted.npc`
   `[draynor_skeleton]`: strength/defence unswapped, `damagetype=1`, the three
   anims, the three sounds, `huntmode=aggressive`, `huntrange=1`, `respawnrate=59`.
 - `.../quests/quest_haunted/scripts/haunted_skeleton.rs2` (new): the tube take

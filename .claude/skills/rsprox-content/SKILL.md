@@ -577,7 +577,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
   (sitting with nothing to sit in, holding nothing), no loc, npc, spotanim or obj follows the
   player, and the worn tab empties a slot for no visible reason, the prop is a BODY KIT. The
   appearance block swaps one of the player's identkits for a hidden one (`notselectable=yes`
-  in `configs/all.idk`, its `model1` the prop). The mine cart is the case that taught this:
+  in `configs/osrs243/all.idk`, its `model1` the prop). The mine cart is the case that taught this:
   Keldagrim's and the Tourist Trap's rides send feet kit 42 -> `idk_82` (model 7117) with
   `human_minecart_anim`, in both kit lists, colours unchanged, and 42 again on landing
   (4494 [2820] / [2838], 4531 [9262] / [9293]). The boots come off first (worn slot 10 into

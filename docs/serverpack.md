@@ -137,7 +137,7 @@ path order, exactly as the old compiler did. `sscompile --renumber` forgets the
 ids and numbers afresh (the output then equals the old compiler's again).
 
 **Config ids** were already stable: an archive's key is the record id from the
-name tables (`configs/all.<type>.compack`, `pack/<type>.alloc`), never a position.
+name tables (`configs/osrs243/all.<type>.compack`, `pack/<type>.alloc`), never a position.
 
 ## The manifests
 
@@ -193,7 +193,7 @@ manifest:
 ```
 torirsserver: ------------------------------------------------------------
 torirsserver: the script pack was built before these change(s) to its sources:
-torirsserver:   edited   server/scripts/skill_afk/scripts/afk.rs2
+torirsserver:   edited   server/scripts/osrs243/skill_afk/scripts/afk.rs2
 torirsserver: 1 stale; the pack at …/build runs as it was built.
 torirsserver: Rebuild (incremental, seconds): make -C src torirsserver-packs
 ```
@@ -378,8 +378,8 @@ last summary line:
 
 ```
 == script pack (base) -> …/build
-compiled  server/scripts/minigames/minigame_tob/scripts/tob_verzik.rs2 — edited
-compiled  server/scripts/player/containers.rs2 — answer changed: constant ^if_event_worn_slot (now "1031")
+compiled  server/scripts/osrs243/minigames/minigame_tob/scripts/tob_verzik.rs2 — edited
+compiled  server/scripts/osrs243/player/containers.rs2 — answer changed: constant ^if_event_worn_slot (now "1031")
 sscompile: 2 compiled, 3016 reused, 0 removed; 43572 scripts in 43572 ids (0 new, 0 retired) -> …/script.dat
   phases: walk 0.08s, symbols 0.34s, declare 0.01s, check 0.01s, compile 0.01s, write 0.05s; total 0.50s
 == server pack -> …/server/pack
@@ -393,7 +393,7 @@ is stale — edited, new, or which recorded answers moved and what they are now 
 and builds nothing:
 
 ```
-stale     server/scripts/interface_bank/scripts/bank_worn.rs2 — 1 of 98 recorded answer(s) changed
+stale     server/scripts/osrs243/interface_bank/scripts/bank_worn.rs2 — 1 of 98 recorded answer(s) changed
             answer changed: constant ^if_event_worn_slot (now "1030")
 ```
 

@@ -17,7 +17,7 @@
  *   the record       `[bankpin_code]` in a .varp file — what it IS
  *   the allocation   `5727=bankpin_code` in pack/varp.alloc — the id this
  *                    server gave it
- *   the name index   `5727=bankpin_code` in configs/all.varp.compack — the id
+ *   the name index   `5727=bankpin_code` in configs/osrs243/all.varp.compack — the id
  *                    the cache knows it by
  *   the membership   a bare line in pack/varp.server — which half owns it
  *

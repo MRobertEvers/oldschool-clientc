@@ -7,7 +7,7 @@
 -- replays them.  So what the agent knows does not depend on where it runs.
 --
 -- Pure: no QD, no io.  `names` resolves ids to the content's names
--- (configs/all.*.compack); the runner hands it in.
+-- (configs/osrs243/all.*.compack); the runner hands it in.
 
 local World = {}
 World.__index = World

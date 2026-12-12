@@ -150,11 +150,11 @@ critical external surface is larger than the root.
 | `quest_currentaffairs/configs/currentaffairs.constant` | Native state aliases, XP/count, and route coordinates | Ladder and coordinates match; stale comment says Sailing stat is absent |
 | `quest_currentaffairs/configs/currentaffairs.varp` | Three native permanent carriers | Correct carriers; mayor counter and many bits are not implemented |
 | `quest_currentaffairs/scripts/currentaffairs.rs2` | Journal, all quest actors/locs/items, completion, and debug | One-file skeleton with declared critical soft-skips |
-| `configs/all.dbrow` | Quest ID 208 and metadata | Correct native identity, prerequisite, rewards, and end state |
-| `configs/all.varbit` / `all.varp` | Main state, form fields, mayor count, Sailing/boat fields | Rich native persistence exists; much is ignored |
-| `configs/all.npc` | Catherine, dock duck morph, and moving/stopped sea duck | Types exist; required world/dynamic spawns do not |
-| `configs/all.loc` and `maps/m44_53.jl2` | Council desk/cabinet and both multi-tile aquariums | Cabinet at `(2827,3453)` and aquarium geometry are placed |
-| `configs/all.obj` | Forms, fishbowl, Mayor, duck, and oak coupons | Correct symbolic items and menu ops exist; handlers are incomplete |
+| `configs/osrs243/all.dbrow` | Quest ID 208 and metadata | Correct native identity, prerequisite, rewards, and end state |
+| `configs/osrs243/all.varbit` / `all.varp` | Main state, form fields, mayor count, Sailing/boat fields | Rich native persistence exists; much is ignored |
+| `configs/osrs243/all.npc` | Catherine, dock duck morph, and moving/stopped sea duck | Types exist; required world/dynamic spawns do not |
+| `configs/osrs243/all.loc` and `maps/m44_53.jl2` | Council desk/cabinet and both multi-tile aquariums | Cabinet at `(2827,3453)` and aquarium geometry are placed |
+| `configs/osrs243/all.obj` | Forms, fishbowl, Mayor, duck, and oak coupons | Correct symbolic items and menu ops exist; handlers are incomplete |
 | `areas/world/configs/m43_53.spawn` | Arhein and Catherby dock actors | Arhein exists; dock duck does not |
 | `areas/world/configs/m44_53.spawn` | Harry and east Catherby actors | Harry exists; Catherine does not |
 | `areas/area_catherby/scripts/arhein.rs2` | Shared Arhein Talk-to and One Small Favour routing | Delegates unconditionally to Current Affairs, leaving baseline trade/delivery dialogue dead |

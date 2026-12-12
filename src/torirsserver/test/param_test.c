@@ -413,7 +413,7 @@ struct Subjects
 };
 
 /* The first struct record that carries both a string param and an int param,
- * both of which `configs/all.param` types the same way the record stores them.
+ * both of which `configs/osrs243/all.param` types the same way the record stores them.
  * The two must come from one record so the script can address a single id. */
 static int
 find_struct_subjects(

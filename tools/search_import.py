@@ -43,7 +43,7 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(HERE, "OSRS-Content", "osrs-content")
 SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "general_use", "scripts", "search_generated.rs2")
+OUT = os.path.join(SCRIPTS, "osrs243", "general_use", "scripts", "search_generated.rs2")
 HDR = re.compile(r"^\[(oploc[1-5]),([a-z0-9_]+)\]", re.M)
 
 CRATE = "You search the crate but find nothing."

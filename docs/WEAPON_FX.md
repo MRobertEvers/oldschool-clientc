@@ -14,7 +14,7 @@ Both halves of that are right, and the second half is the useful one. **The
 animations are in this cache, under names that resolve, and nothing is asking
 for them.** `scythe_of_vitur_attack`, `ghrazi_rapier_attack`,
 `slayer_abyssal_whip_attack`, `human_dragon_claws_spec`, `human_elder_maul_attack`
-are all present in `configs/all.seq` today. What is missing is one table saying
+are all present in `configs/osrs243/all.seq` today. What is missing is one table saying
 which obj plays which of them.
 
 ---
@@ -81,8 +81,8 @@ of the three are id-shaped and ids never cross trees (PORTING_GUIDE §4.1 rule 4
 and — the load-bearing part — **which seq names are spellable**.
 
 ```sh
-grep -c '^\[' OSRS-Content/osrs-content/configs/all.seq       # 14413 seq records
-grep -n '^\[scythe_of_vitur_attack\]' …/configs/all.seq          # it is there
+grep -c '^\[' OSRS-Content/osrs-content/configs/osrs243/all.seq       # 14413 seq records
+grep -n '^\[scythe_of_vitur_attack\]' …/configs/osrs243/all.seq          # it is there
 ```
 
 The port emits **names, never numbers**. If a name does not resolve in
@@ -112,7 +112,7 @@ enumerate per-weapon-type button layouts — it gives the generic four styles an
 says "some present 3 options … others might have four". The per-type layout
 authority is in this cache: DBTable 78 `combat_interface_weapon_category`, 36
 rows, `columndef=1:button,int,string,string,graphic`
-(`configs/all.dbtable:701`). §5 has how that is already wired.
+(`configs/osrs243/all.dbtable:701`). §5 has how that is already wired.
 
 ### 3.3 RuneLite — id ↔ gameval name
 
@@ -251,7 +251,7 @@ The LostCity combat port deleted `sound_synth` wholesale, and said so in each
 file header:
 
 ```sh
-grep -rn "drop sound_synth" OSRS-Content/osrs-content/server/scripts/skill_combat/
+grep -rn "drop sound_synth" OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/
 ```
 
 — `player_ranged.rs2`, `player_magic.rs2`, `npc_combat_magic.rs2`,
@@ -308,7 +308,7 @@ then a data table. Not an era limitation.
 > kept because the *measurement* in it is still correct and is the basis of the
 > newer one.
 
-`configs/all.seq` has 4,329 `sound=` lines across 1,588 records — the cache's
+`configs/osrs243/all.seq` has 4,329 `sound=` lines across 1,588 records — the cache's
 own per-frame sound effects. `3rd/rscache/src/datatypes/dat2_config_sequence.c`
 decodes all four era shapes of them (`handle_frame_sounds_pre_220` /
 `_220_226` / `_framed` / `_226_plus`) into `def->frame_sounds`.
@@ -437,7 +437,7 @@ This is that table landing.
 cache's own `attack_anim` (param 2635)"*. Measured:
 
 ```sh
-grep -c "param_2635" OSRS-Content/osrs-content/configs/all.obj   # 0
+grep -c "param_2635" OSRS-Content/osrs-content/configs/osrs243/all.obj   # 0
 ```
 
 There is no param 2635 on any obj record in this cache, and no obj param of any

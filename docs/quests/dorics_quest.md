@@ -111,10 +111,10 @@ Paths in this section are relative to
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_doric/configs/quest_doric.constant` | Completion and QP constants | End state is correct; start/in-progress names are absent; QP constant is unused because the dbrow owns QP |
-| `server/scripts/quests/quest_doric/configs/quest_doric.varp` | Native varp 31 server declaration | Correct permanent and transmitted carrier |
-| `server/scripts/quests/quest_doric/scripts/quest_doric.rs2` | Doric dialogue, hand-in, coins, XP, state, and completion scroll | Core route exists but carries obsolete dialogue, missing branches/items, and a split reward transaction |
-| `server/scripts/quests/quest_doric/scripts/doric_journal.rs2` | Three-state dynamic journal | Correct renderer and broad states; omits unnoted/item-progress/pickaxe guidance |
+| `server/scripts/osrs243/quests/quest_doric/configs/quest_doric.constant` | Completion and QP constants | End state is correct; start/in-progress names are absent; QP constant is unused because the dbrow owns QP |
+| `server/scripts/osrs243/quests/quest_doric/configs/quest_doric.varp` | Native varp 31 server declaration | Correct permanent and transmitted carrier |
+| `server/scripts/osrs243/quests/quest_doric/scripts/quest_doric.rs2` | Doric dialogue, hand-in, coins, XP, state, and completion scroll | Core route exists but carries obsolete dialogue, missing branches/items, and a split reward transaction |
+| `server/scripts/osrs243/quests/quest_doric/scripts/doric_journal.rs2` | Three-state dynamic journal | Correct renderer and broad states; omits unnoted/item-progress/pickaxe guidance |
 
 The root is only 134 lines across two configs and two scripts. Its small size is
 appropriate for a very short quest, but the old queue's “full dialogue” claim
@@ -124,7 +124,7 @@ is demonstrably false against the pinned transcript.
 
 | Path | Relationship | Modernization requirement |
 | --- | --- | --- |
-| `configs/all.dbrow` | Native quest metadata and end state | Preserve row `quest_dorics`; derive QP/XP/UI metadata from it |
+| `configs/osrs243/all.dbrow` | Native quest metadata and end state | Preserve row `quest_dorics`; derive QP/XP/UI metadata from it |
 | `areas/world/configs/m46_53.spawn` | Real Doric at 2952,3451 | Keep the base spawn; no login or temporary duplicate is needed |
 | `skill_smithing/scripts/smithing/smithing.rs2` | Both click-Anvil and item-on-anvil entry points | Shared `%doricquest >= 100` gate is correct; replace generic denial with canonical Doric interaction and add diary hook |
 | `skill_smithing/configs/smithing_sources.loc` | Recognises `dorics_anvil` as a real anvil | Retain symbolic category ownership |
@@ -447,7 +447,7 @@ DORIC PASS: full inventory blocked accept without losing the pickaxe
 DORIC PASS: start-to-complete via OPNPC1
 ```
 
-BMP list (`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_doric/scenes/`):
+BMP list (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_doric/scenes/`):
 
 | File | What it shows |
 | --- | --- |

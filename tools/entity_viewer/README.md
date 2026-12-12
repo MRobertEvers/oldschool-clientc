@@ -642,7 +642,7 @@ these creatures' death animation" is one keystroke per npc.
 
 `tools/gen_npc_combat.py` turns this catalog into content — per-npc attack /
 defend / death animations under `OSRS-Content/.../npc_combat/`, compiled into
-`server/scripts/npc/configs/npc_anims.generated.npc`. See
+`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`. See
 `docs/DEATH_ATK_DEF_ANIMS.md`.
 
 It reads `framemap_seqs.csv` and `npc_rigs.csv` by column name, so extending the

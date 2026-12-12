@@ -50,7 +50,7 @@ ROOT = HERE.parent
 CONTENT = ROOT / "OSRS-Content/osrs-content"
 PUZZLES = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_puzzles.rs2"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_puzzles.rs2"
 )
 
 PITCH = 32
@@ -106,7 +106,7 @@ def source_tables(puzzles_text: str) -> dict:
 
 def check(puzzles_text: str) -> list:
     failures = []
-    names = read_names(str(CONTENT / "configs/all.loc.compack"))
+    names = read_names(str(CONTENT / "configs/osrs243/all.loc.compack"))
     tables = source_tables(puzzles_text)
     for variant, (map_x, map_z, cell_x, cell_z) in VARIANT_CELLS.items():
         real = real_chest_set(names, map_x, map_z, cell_x, cell_z)

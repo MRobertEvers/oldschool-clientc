@@ -344,7 +344,7 @@ main(
     check(cachepack("pack --incremental --src src --out live", "inc2.log") == 0, "second incremental build");
     check(log_has("inc2.log", "0 type(s) repacked, 20 reused"), "nothing edited: every type reused");
 
-    edit_file("src/configs/all.varp", "[varp_mcannonmulti]\nclientcode=default",
+    edit_file("src/configs/osrs243/all.varp", "[varp_mcannonmulti]\nclientcode=default",
         "[varp_mcannonmulti]\nclientcode=7");
     check(cachepack("pack --incremental --src src --out live", "inc3.log") == 0, "incremental after a varp edit");
     check(log_has("inc3.log", "1 type(s) repacked, 19 reused") && log_has("inc3.log", "1 archive(s) changed"),
@@ -373,7 +373,7 @@ main(
               && s4.table_version == s3.table_version,
         "no edit since: all reused, nothing written");
 
-    edit_file("src/configs/all.underlay", NULL, "\n// a comment changes no record\n");
+    edit_file("src/configs/osrs243/all.underlay", NULL, "\n// a comment changes no record\n");
     check(cachepack("pack --incremental --src src --out live", "inc5.log") == 0, "incremental after a comment edit");
     snap("live", &s5);
     check(log_has("inc5.log", "repacked underlay — its files changed; its archive is unchanged"),

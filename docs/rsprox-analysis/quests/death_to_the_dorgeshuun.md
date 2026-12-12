@@ -9,7 +9,7 @@ The previous port (`dttd_*.rs2`, 2026-08/09) was a quest-helper/wiki reconstruct
 442 of the 519 distinct recorded pages had no counterpart and its stage numbers and
 store-room/mill mechanics were invented. It was rebuilt from the recording.
 
-Files: `server/scripts/quests/quest_deathtothedorgeshuun/`
+Files: `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/`
 - `dttd_shared.rs2` — Zanik the follower (forms, `follower_npc`/`follower_obj`, placement beside the player), no-continue pages, robes.
 - `dttd_start.rs2` — Mistag after The Lost Tribe (offer, ore, way out / water mill), Dorgesh-Kaan's door, Zanik in the cellar.
 - `dttd_tour.rs2` — her talk menu and remark pool, the goblins, the sun scene, the leash, the trapdoor refusal, the mark flashback.

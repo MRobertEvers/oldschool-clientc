@@ -23,7 +23,7 @@
    "summary": "Darkness of Hallowvale: with the Burgh inn wall now climbable (vm-b1-seam2), the next guide step fails -- the pub trapdoor [oploc1,burgh_inn_trapdoor_open] calls ~climb_ladder(-1) from plane 0 into the z+6400 underground basement and answers 'You can't go any further.'. Give it an explicit ~climb_ladder_to (or the pack's equivalent) to the basement tile the wiki and the guide name, and the basement ladder back up, then prove the relay's leg 1 drives through the wall, the trapdoor and the basement.",
    "evidence": "build/seam_state/vm-b1-seam2/close.json open_issues (darknessofhallowvale still content_bug: [oploc1,burgh_inn_trapdoor_open] ~climb_ladder(-1) 'You can't go any further.'; needs explicit ~climb_ladder_to for the underground basement); fix.doh_burgh_inn_climb_over.json. Source: docs/quests/darkness_of_hallowvale.md; ladder.py darknessofhallowvale --leg 1.",
    "files": [
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_darknessofhallowvale/scripts/doh_burgh.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_darknessofhallowvale/scripts/doh_burgh.rs2"
    ]
   },
   {
@@ -35,7 +35,7 @@
    "summary": "Cold War: the Thing's Talk-to is op3 in all.npc (sheep_shearer_the_thing), but the content binds [opnpc1,sheep_shearer_the_thing] (Shear), so a player's Talk-to never reaches the quest's dialogue and helper_coverage grades talkToThing UNMATCHED. Bind the Talk-to op the npc really has (and keep Shear on its own op if the wiki lists one), and prove a Talk-to row reaches the coldwar dialogue and stage.",
    "evidence": "build/seam_state/vm-b1-seam2/close.json open_issues ('the Thing's Talk-to is op3 in all.npc, but content binds [opnpc1,sheep_shearer_the_thing] (Shear)'); fix.coldwar_narrated_stages.json. Source: docs/quests/cold_war.md.",
    "files": [
-    "OSRS-Content/osrs239-content/server/scripts/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2"
+    "OSRS-Content/osrs239-content/server/scripts/osrs243/quests/quest_coldwar/scripts/coldwar_lumbridge.rs2"
    ]
   }
  ]
