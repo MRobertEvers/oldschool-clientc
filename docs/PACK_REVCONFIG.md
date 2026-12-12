@@ -671,7 +671,8 @@ compiles `server/scripts/build` and then `build_torirs`
 (`make torirsserver-scripts-torirs`), builds pack/torirs with `torirspack
 build --exact` into the stage as `cache.osrs243/` and
 `cache.osrs243.server/`, checks the stamp, and points `torirsd.ini` at the
-server cache. `--lane torirslive` dies naming that command.
+server cache. `--lane torirslive`, which the live host's own build script
+still passes, is read as `--server-cache` and prints a note saying so.
 
 Both layouts build with **no base cache** (`--exact`): every group is
 restated from `pack/osrs243/*.groups`, and pack/torirs reads them through
@@ -2352,7 +2353,7 @@ re-reads the new directory.
      is re-encoded, 6,242 groups differ decoded (8 config archives, 10
      interfaces, 6,217 sprites, 7 gameval groups) and 99 sprites are new.
      The live deploy's command since 2026-12-11 (`--lane torirslive` is
-     gone; see "The live build command").
+     read as it; see "The live build command").
      Windows cannot replace a cache under a running server (see
      "Replacing a cache").
    **5a. Exact packing.** `pack(unpack(cache)) == cache` with no base

@@ -399,8 +399,8 @@ the live deploy's command. The client cache is built with no base
 `cache.<world>`'s own bytes, and a client holding that cache fetches only the
 world's groups (10). It refuses `--lane`: a cache lane is baked over the
 cache outside the pack revconfig, and the server refuses a client cache its
-server cache is not stamped with. `--lane torirslive` is gone: use
-`--server-cache`. `make -C src torirsserver-servcache` builds the same pair for a
+server cache is not stamped with. `--lane torirslive` is the old spelling
+of `--server-cache` and builds the same package, with a note in the log. `make -C src torirsserver-servcache` builds the same pair for a
 developer into `build/servcache/<world>/`.
 
 Behind a TLS-terminating reverse proxy: `ws=ws` on `https://host/torirs/`
