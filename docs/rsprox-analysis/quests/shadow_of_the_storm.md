@@ -9,7 +9,7 @@ Transcript:Shadow of the Storm and are marked `[wiki]` in the scripts; the
 journal states no recording opens come from the RS3 wiki's
 Transcript:Shadow of the Storm/Journal and are marked unverified.
 
-Content: `OSRS-Content/osrs-content/server/scripts/quests/quest_shadowstorm/`
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_shadowstorm/`
 (`shadowstorm.rs2` Reen, Badden, the golem's lines, the journal;
 `shadowstorm_dye.rs2` Uzer, the passage, Evil Dave, the kilns, the book, the
 storm, the incantation; `shadowstorm_room.rs2` the throne room copy, its

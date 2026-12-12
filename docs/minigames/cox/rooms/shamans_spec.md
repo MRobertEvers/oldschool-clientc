@@ -1,7 +1,7 @@
 # Lizardman shamans: tick spec and content audit
 
 Room unit `shamans` (COX_FINISH_PLAN.md R). Content: the shaman procs in
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_minions.rs2`,
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_minions.rs2`,
 the shaman blocks of `configs/cox.constant`, `configs/cox.npc`, `configs/cox.varp`.
 Written 2026-10-18 for the owner's order "match OSRS as close as possible".
 
@@ -10,7 +10,7 @@ Written 2026-10-18 for the owner's order "match OSRS as close as possible".
 | tag | what | where |
 |---|---|---|
 | ASH | Mod Ash, Discord 9 Jul 2026: shamans regen 1 stat level per 20 ticks | quoted in `sources/wiki_Lizardman_shaman_Chambers_of_Xeric.wikitext` |
-| CACHE | cache symbols (Jagex gamevals): seq 7152 `shayzien_lizard_boss_jump`, 6946 `_land`, 7157 `_minion_summon`, 7158 `_tail_swipe`, 7159 `_hands_to_head`, 7160 `_rise`, 7192 `shay_lizard_warrior_attack_melee`, 7193 `shay_lizard_warrior_attack_ranged`, 7194 `_defend`, 7196 `_death`; spotanim 1291 `lizardman_spit`, 1293 `lizardshaman_spit_acid`, 1294 `lizardshaman_acid_splash`, 1295 `lizardshaman_spawn_explode`; npc 7573/7574 `raids_lizardshaman_a/b`, 7575 `raids_lizardshaman_blocker`, 6768 `zeah_lizardshaman_spawn`; loc 29768 `raids_shaman_tendrils_entrance` (op1 Pass) | `configs/all.seq.compack`, `all.spotanim.compack`, `all.npc.compack`, `all.loc` |
+| CACHE | cache symbols (Jagex gamevals): seq 7152 `shayzien_lizard_boss_jump`, 6946 `_land`, 7157 `_minion_summon`, 7158 `_tail_swipe`, 7159 `_hands_to_head`, 7160 `_rise`, 7192 `shay_lizard_warrior_attack_melee`, 7193 `shay_lizard_warrior_attack_ranged`, 7194 `_defend`, 7196 `_death`; spotanim 1291 `lizardman_spit`, 1293 `lizardshaman_spit_acid`, 1294 `lizardshaman_acid_splash`, 1295 `lizardshaman_spawn_explode`; npc 7573/7574 `raids_lizardshaman_a/b`, 7575 `raids_lizardshaman_blocker`, 6768 `zeah_lizardshaman_spawn`; loc 29768 `raids_shaman_tendrils_entrance` (op1 Pass) | `configs/osrs243/all.seq.compack`, `all.spotanim.compack`, `all.npc.compack`, `all.loc` |
 | SYNQ | Synq, Remastered Solo Raids Guide 2026, "Shamans" 0:34:38-0:41:59 (frame-by-frame play with tick talk) | `synq_transcript.md` |
 | VID | Tubby 0:20:18-0:21:57; TheEdB0ys CoX 0:35:41-0:37:17 and shaman guide 0:07:47-0:12:03; Extile 0:09:24; Gnomonkey 0:45:44; Beleti 0:14:06; PecanBread 0:22:21; The Academy (90 s) | `sources/transcript_*.md`, `sources/transcripts/yt_*.md` |
 | WIKI-C | Lizardman shaman (Chambers of Xeric), infobox + text | `sources/wiki_Lizardman_shaman_Chambers_of_Xeric.wikitext` |

@@ -177,7 +177,7 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_cabinfever/configs/cabinfever.constant` | State constants, rewards, coordinates, extensive provenance comments | Correct XP quantities and several thresholds; primary ladder is collapsed, cannon state 3 is mislabeled repaired/ready, Priest in Peril note is stale, and comments claim combat behavior that code does not implement |
+| `server/scripts/osrs243/quests/quest_cabinfever/configs/cabinfever.constant` | State constants, rewards, coordinates, extensive provenance comments | Correct XP quantities and several thresholds; primary ladder is collapsed, cannon state 3 is mislabeled repaired/ready, Priest in Peril note is stale, and comments claim combat behavior that code does not implement |
 | `configs/cabinfever.varp` | Four native carrier overlays | Native/transmitted/permanent, but no lifecycle reset contract |
 | `configs/cabinfever.npc` | Adds Talk-to to three pre/in-quest Bill types | Does not cover either post-quest Mos Le'Harmless Bill leaf or non-Talk-to operations |
 | `scripts/cabinfever_shared.rs2` | Requirement gate and completion | Missing Priest in Peril; non-atomic completion; wrong coin timing; lossy book grant; no arrival/cleanup |
@@ -200,11 +200,11 @@ the primary quest value once per canister shot.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow` | `quest_cabinfever` | Identity/rewards/end state are sound; prerequisite quest rows are corrupt |
-| `configs/all.varbit` | 26 native battle/side fields | Layout is available; clean, danger, accuracy, swing, gold, and parts of fuse/cannon presentation are unused |
-| `configs/all.loc` | Gangplanks, sails, lockers, holes, loot, fuse, barrel, cannon, island gangplanks | Native menus and transforms already encode the intended actions; several exposed ops have no handler |
-| `configs/all.npc` | Port, battle, island, and ship Bill types | Battle Bill exposes `Return-Home`; island ship Bill exposes `Travel`; neither operation is handled |
-| `configs/all.obj` | Rope, tinderbox, fuse, repair items, plunder, cannon supplies, book | Items resolve; most quest items have no centralized loss/leave cleanup or recovery contract |
+| `configs/osrs243/all.dbrow` | `quest_cabinfever` | Identity/rewards/end state are sound; prerequisite quest rows are corrupt |
+| `configs/osrs243/all.varbit` | 26 native battle/side fields | Layout is available; clean, danger, accuracy, swing, gold, and parts of fuse/cannon presentation are unused |
+| `configs/osrs243/all.loc` | Gangplanks, sails, lockers, holes, loot, fuse, barrel, cannon, island gangplanks | Native menus and transforms already encode the intended actions; several exposed ops have no handler |
+| `configs/osrs243/all.npc` | Port, battle, island, and ship Bill types | Battle Bill exposes `Return-Home`; island ship Bill exposes `Travel`; neither operation is handled |
+| `configs/osrs243/all.obj` | Rope, tinderbox, fuse, repair items, plunder, cannon supplies, book | Items resolve; most quest items have no centralized loss/leave cleanup or recovery contract |
 | `areas/world/configs/m58_54.spawn` | Dock-side ship Bill | Wrapper is placed and usable from state 10; completion transforms it to an unhandled post-quest leaf |
 | `areas/world/configs/m28_75.spawn` | Static battle-map Bill, enemy pirates, and ambient NPCs | Public map is always populated; no per-player/private encounter owner or enemy reset exists |
 | `areas/world/configs/m57_46.spawn` | Island Bill and island ship Bill | Both are always placed, but neither has a production Talk-to/Travel handler |

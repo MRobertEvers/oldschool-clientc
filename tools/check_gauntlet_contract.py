@@ -12,7 +12,7 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "OSRS-Content/osrs-content"
-GAUNTLET = BASE / "server/scripts/minigames/minigame_gauntlet"
+GAUNTLET = BASE / "server/scripts/osrs243/minigames/minigame_gauntlet"
 DATA = json.loads((ROOT / "tools/data/gauntlet_contract.json").read_text())
 PLAN = (ROOT / "docs/bosses/gauntlet.md").read_text()
 LAYOUT = (GAUNTLET / "scripts/gauntlet_layout.rs2").read_text()
@@ -31,11 +31,11 @@ NPC_CONFIG = config_text.read_text(GAUNTLET / "configs/gauntlet_monsters.npc")
 INV_CONFIG = config_text.read_text(GAUNTLET / "configs/gauntlet.inv")
 RECIPE_INTERFACE = (BASE / "interfaces/gauntlet_recipes.if").read_text()
 COSTUME_ROOM = (
-    BASE / "server/scripts/skill_construction/scripts/poh_costume_room.rs2"
+    BASE / "server/scripts/osrs243/skill_construction/scripts/poh_costume_room.rs2"
 ).read_text()
-MAGIC = (BASE / "server/scripts/skill_magic/scripts/magic.rs2").read_text()
-TELEPORT = (BASE / "server/scripts/skill_magic/scripts/spells/teleport.rs2").read_text()
-HOME_TELEPORT = (BASE / "server/scripts/skill_magic/scripts/spells/home_teleport.rs2").read_text()
+MAGIC = (BASE / "server/scripts/osrs243/skill_magic/scripts/magic.rs2").read_text()
+TELEPORT = (BASE / "server/scripts/osrs243/skill_magic/scripts/spells/teleport.rs2").read_text()
+HOME_TELEPORT = (BASE / "server/scripts/osrs243/skill_magic/scripts/spells/home_teleport.rs2").read_text()
 
 DIRECTIONS = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
 OPPOSITE = {"N": "S", "E": "W", "S": "N", "W": "E"}

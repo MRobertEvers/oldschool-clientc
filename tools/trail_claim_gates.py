@@ -177,10 +177,10 @@ def main():
     for p in scripts_files(scripts):
         strip_gates(p)
 
-    dbrow = parse_blocks(os.path.join(content, "configs", "all.dbrow"))
+    dbrow = parse_blocks(os.path.join(content, "configs", "osrs243", "all.dbrow"))
     npcs, locs = clue_targets(dbrow)
-    npc_cfg = parse_blocks(os.path.join(content, "configs", "all.npc"))
-    loc_cfg = parse_blocks(os.path.join(content, "configs", "all.loc"))
+    npc_cfg = parse_blocks(os.path.join(content, "configs", "osrs243", "all.npc"))
+    loc_cfg = parse_blocks(os.path.join(content, "configs", "osrs243", "all.loc"))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402  (tools/name_ids.py)
     cats = category_names(os.path.join(name_ids.tree_pack(content), "category.pack"))

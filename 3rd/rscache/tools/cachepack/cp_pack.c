@@ -159,7 +159,7 @@ resolve_id(
     }
     fprintf(
         stderr,
-        "cachepack: %s [%s] has no id — add a line to configs/all.%s.compack\n",
+        "cachepack: %s [%s] has no id — add a line to configs/<rev>/all.%s.compack\n",
         cp_type(type)->name,
         debugname,
         cp_type(type)->name);
@@ -1223,7 +1223,7 @@ server_band_build(
  * The second client clause is CONTENT_PACK_PLAN §0's substrate rule stated as a
  * lookup, and it is what lets `<ns>.client` be a *subset* rather than a roster:
  * restating every cache record would be 143,435 lines that have to agree with
- * `configs/all.<ns>.compack` by hand (§8.2). It is a genuine second source and
+ * `configs/<rev>/all.<ns>.compack` by hand (§8.2). It is a genuine second source and
  * not provenance renamed — the answer comes from the cache this pack is building
  * on, which is open anyway, rather than from which directory a block was found
  * in. The two are held against each other here and the disagreements are counted:
@@ -1498,7 +1498,7 @@ routing_client_member(
         /*
          * A rank-0 block is a cache record by construction.
          *
-         * `configs/all.<type>` is the machine export *of the cache*, so a record
+         * `configs/<rev>/all.<type>` is the machine export *of the cache*, so a record
          * the tree did not add is the client's whether or not it also has a
          * server half — which is exactly what pack/<rev>/<type>.server's own header
          * says: "the two files overlap rather than partition ... 'in the server
@@ -1552,7 +1552,7 @@ routing_client_member(
         if( id < 0 )
             cp_warn(ctx, &routing->cell_c,
                     "%s [%s] is named by neither %s.client nor %s.server and "
-                    "configs/all.%s.compack gives it no id — nothing can claim it",
+                    "configs/<rev>/all.%s.compack gives it no id — nothing can claim it",
                     type->name, rec->debugname, type->name, type->name, type->name);
         else
             cp_warn(ctx, &routing->cell_c,
@@ -1685,12 +1685,12 @@ routing_report(
                "every record fell back to the gate membership replaced\n",
                type->name);
     if( routing->rank0_not_in_cache )
-        printf("  %-11s   %d record(s) configs/all.%s states sit on an id the base cache "
+        printf("  %-11s   %d record(s) configs/<rev>/all.%s states sit on an id the base cache "
                "does not hold\n",
                type->name, routing->rank0_not_in_cache, type->name);
     if( routing->rank0_nameless )
-        printf("  %-11s   %d record(s) configs/all.%s states have no id in "
-               "configs/all.%s.compack\n",
+        printf("  %-11s   %d record(s) configs/<rev>/all.%s states have no id in "
+               "configs/<rev>/all.%s.compack\n",
                type->name, routing->rank0_nameless, type->name, type->name);
     if( routing->rank1_in_cache )
         printf("  %-11s   %d record(s) only server/scripts states are in the base cache\n",
@@ -1725,7 +1725,7 @@ routing_report(
  * What is NOT a default here: a param whose `default=` is its type's own absence
  * (`null`, `-1`, `0`, `no`, empty). That is how a sparse param says "this record
  * has none" — `unbankable` on the thirty thousand objs that are bankable — and
- * the cache's own param table (`configs/all.param`, rank 0) is the cache's data,
+ * the cache's own param table (`configs/<rev>/all.param`, rank 0) is the cache's data,
  * which the client reads by the same rule.
  */
 struct CP_DefaultsTally
@@ -2129,7 +2129,7 @@ pack_server_type(
         {
             cp_warn(ctx, &ctx->warn_unresolved_name,
                     "%s [%s] states server fields but has no id — add a line to "
-                    "configs/all.%s.compack",
+                    "configs/<rev>/all.%s.compack",
                     type->name, rec->debugname, type->name);
             unnamed++;
             continue;
@@ -2464,7 +2464,7 @@ client_view_build(
     /*
      * Then the projection.
      *
-     * Skipped when the record states the param itself: `configs/all.npc` already
+     * Skipped when the record states the param itself: `configs/<rev>/all.npc` already
      * carries `param=attackrate,int,4` for 2,196 npcs, and injecting a second
      * entry for the same param would write the map twice. The record's own
      * statement is also the *merged* one, so an authored override has already won
@@ -2502,7 +2502,7 @@ client_view_build(
         if( param_id < 0 )
         {
             cp_warn(ctx, &ctx->warn_unresolved_name,
-                    "%s [%s]: `client = param:%s` names no param in configs/all.param.compack",
+                    "%s [%s]: `client = param:%s` names no param in configs/<rev>/all.param.compack",
                     fields->type, rec->debugname, field->param_name);
             continue;
         }
@@ -3075,7 +3075,7 @@ pack_type(
     /*
      * Found by walking, not by constructing a path.
      *
-     * `configs/all.<type>` was the only place a config record could live, and the
+     * `configs/<rev>/all.<type>` was the only place a config record could live, and the
      * packer knew that as a `snprintf`. Discovery by extension is what lets a
      * second layer exist at all — the `server/scripts` tree states the same types in
      * the same grammar — so the path stops being knowledge the packer holds and
@@ -3114,7 +3114,7 @@ pack_type(
      * band takes the fields with a `server = opcode:` row.
      *
      * A record that exists only at rank 1 is therefore written for the first
-     * time. That is what `configs/all.enum` has been missing: the 32 enums the
+     * time. That is what `configs/<rev>/all.enum` has been missing: the 32 enums the
      * server allocated from base 5995 (ids 5995..6026) and nothing ever encoded.
      * This comment said "seven" for as long as there were seven; the count is
      * measured now rather than remembered.
@@ -3516,7 +3516,7 @@ cp_pack_run(
      * a later rank overlays an earlier one.
      *
      * The two layers state the same types in *different grammars* —
-     * `configs/all.npc` uses the key names `cp_npc.c` encodes, while `lumbridge.npc`
+     * `configs/<rev>/all.npc` uses the key names `cp_npc.c` encodes, while `lumbridge.npc`
      * uses LostCity's (`hitpoints=`, `respawnrate=`, `huntmode=`), which no cache
      * record has a field for. That is now the split rather than the obstacle: the
      * client encoder still reads only rank 0, and the keys it cannot express are
@@ -3940,7 +3940,7 @@ cp_pack_server_run(
  * ## A subset, not a roster
  *
  * `<ns>.client` lists only records the *tree adds*. Restating every cache record
- * would mean 143,435 lines that duplicate `configs/all.<ns>.compack` line for
+ * would mean 143,435 lines that duplicate `configs/<rev>/all.<ns>.compack` line for
  * line, and two files that must agree by hand is the failure
  * `content_register.h` catalogues three times. A record the machine export
  * states is a cache record by construction; the membership files cover exactly
@@ -3998,7 +3998,7 @@ membership_seed_type(
         {
             /*
              * Only the records the tree adds. A rank-0 record is in the client
-             * cache because it *is* a cache record, and `configs/all.<ns>` says
+             * cache because it *is* a cache record, and `configs/<rev>/all.<ns>` says
              * so already.
              */
             if( rec->origin_rank > 0 )
@@ -4529,7 +4529,7 @@ membership_check_type(
         if( rec->origin_rank == 0 )
         {
             cp_warn(ctx, &v->client_cache_record,
-                    "%s.client names `%s`, which configs/all.%s already states — a "
+                    "%s.client names `%s`, which configs/<rev>/all.%s already states — a "
                     "membership file lists the records the tree *adds*",
                     type->name, name, type->name);
             continue;
@@ -4813,7 +4813,7 @@ cp_membership_check(
                 total_band_only += v.server_band_only;
             }
             if( v.client_cache_record )
-                printf("  %-11s   %d client name(s) are records configs/all.%s already "
+                printf("  %-11s   %d client name(s) are records configs/<rev>/all.%s already "
                        "states\n",
                        type->name, v.client_cache_record, type->name);
             if( v.server_by_alloc )
@@ -4919,7 +4919,7 @@ cp_verify_run(
          * A per-record digest of the bytes `pack` would write.
          *
          * Captured now, while the packer's output is still a pure function of
-         * `configs/all.<type>`. Once a server overlay is merged in before encoding,
+         * `configs/<rev>/all.<type>`. Once a server overlay is merged in before encoding,
          * the only way to show that an *unoverlaid* record did not move is to
          * compare against a snapshot taken before the merge existed — a golden
          * captured afterwards proves nothing.

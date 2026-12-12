@@ -458,7 +458,7 @@ family with an obj subject, so the other eighteen call sites would pass 0.
 | `obj_param` | 3509 | `(param $param)(any)` — active obj | 1 |
 
 All seven are `runtime_typed = 1`. `ToriRSServer_PushTypedParam` is the single seam:
-it reads the param's *declared* type from `configs/all.param`, routes the value to
+it reads the param's *declared* type from `configs/osrs243/all.param`, routes the value to
 the int or the string stack accordingly, **aborts in both directions** when the
 declaration and the stored value disagree, and answers an absent row with the
 declared `default=` rather than 0. It is shared rather than copied because two
@@ -1094,7 +1094,7 @@ building it taught:
   "first 20 ambiguous names" cut is made after the files are merged, exactly as
   the one-shot compiler printed it.
 - **A directory's mtime is not a change.** Packs land in `server/scripts/build` and
-  selftest screenshots in `server/scripts/selftest`, both inside trees the loaders
+  selftest screenshots in `server/scripts/osrs243/selftest`, both inside trees the loaders
   walk; a directory counts as changed only when its set of subdirectories and
   loader-relevant files did.
 - **Prove the incremental output equals a full one.** Every dependency scenario in

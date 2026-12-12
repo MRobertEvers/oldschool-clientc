@@ -362,8 +362,8 @@ test_rules(const char* scratch_dir)
      * appearance: the root's table, in line order. */
     snprintf(root, sizeof(root), "%s/rules_enum", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
-    write_text(root, "configs/all.enum", "[enum_900]\nx=1\n");
+    write_text(root, "configs/t/all.enum.compack", "// cache\n5=a\n7=b  // cache: b\n\n");
+    write_text(root, "configs/t/all.enum", "[enum_900]\nx=1\n");
     write_text(root, "pack/t/enum.names", "// ours\n100=mine\n  ours_one\nours_two // a note\n# hash\n; semi\n");
     write_text(root, "configs/w/.revision", "w\n");
     write_text(root, "configs/w/enum.names", "150=world_pin\n");
@@ -413,7 +413,7 @@ test_rules(const char* scratch_dir)
      * not move. */
     snprintf(root, sizeof(root), "%s/rules_world", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/all.loc.compack", "5=cache_loc\n");
+    write_text(root, "configs/t/all.loc.compack", "5=cache_loc\n");
     write_text(root, "pack/t/loc.names", "tree_server_loc\n");
     write_text(root, "configs/torirs/.revision", "torirs\n");
     write_text(root, "configs/torirs/loc.names", "300=world_loc\n");
@@ -450,12 +450,12 @@ test_rules(const char* scratch_dir)
     snprintf(root, sizeof(root), "%s/rules_overlay", scratch_dir);
     fixture_tree(root);
     write_text(root, "pack/t/npc.names", "1=a\nb\n");
-    write_text(root, "configs/all.npc.compack", "1=a\n");
+    write_text(root, "configs/t/all.npc.compack", "1=a\n");
     {
         struct RSCache_NameIds ids;
         struct RSCache_NameIdsText texts[2] = {
             { "pack/t/npc.names", "1=a\nb\nc\n", 10 },
-            { "configs/all.npc.compack", "1=a\n700=big\n", 13 },
+            { "configs/t/all.npc.compack", "1=a\n700=big\n", 13 },
         };
         const struct RSCache_NameId* c;
         char err[256];
@@ -481,7 +481,7 @@ test_rules(const char* scratch_dir)
      * table's header. */
     snprintf(root, sizeof(root), "%s/rules_empty", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/all.seq.compack", "9=walk\n");
+    write_text(root, "configs/t/all.seq.compack", "9=walk\n");
     check(Editor_AllocNsLoad(&state, root, "seq") && state.table_length[0] == 0, "rules: no table is an empty one");
     check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_SERVER_ONLY, "dance", &id, name, sizeof(name)) == EDITOR_ALLOC_OK
               && id == state.server_base,
@@ -496,7 +496,7 @@ test_rules(const char* scratch_dir)
     /* Vars: the kind and `torirs`, a bare name known by its spelling. */
     snprintf(root, sizeof(root), "%s/rules_varp", scratch_dir);
     fixture_tree(root);
-    write_text(root, "configs/all.varp.compack", "318=varp_troll_varbit\n");
+    write_text(root, "configs/t/all.varp.compack", "318=varp_troll_varbit\n");
     write_text(root, "pack/t/varp.names", "varp_torirs_mine\n");
     check(Editor_AllocNsLoad(&state, root, "varp"), "rules: varps load");
     check(Editor_AllocNsLookup(&state, "troll_varbit", &id, name, sizeof(name)) && id == 318
@@ -526,7 +526,7 @@ test_rules(const char* scratch_dir)
 
         fixture_tree(root);
         snprintf(last, sizeof(last), "%d=varp_last\n", TORIRSSERVER_VARP_COUNT - 2);
-        write_text(root, "configs/all.varp.compack", last);
+        write_text(root, "configs/t/all.varp.compack", last);
         check(Editor_AllocNsLoad(&state, root, "varp"), "rules: a nearly full varp space loads");
         check(Editor_AllocNsCoin(&state, EDITOR_ALLOC_CLIENT, "one_more", &id, name, sizeof(name))
                       == EDITOR_ALLOC_OK
@@ -573,7 +573,7 @@ test_plan(const char* scratch_dir)
     snprintf(root, sizeof(root), "%s/plan", scratch_dir);
 
     fixture_tree(root);
-    write_text(root, "configs/all.varp.compack", "6399=varp_jagex_last\n");
+    write_text(root, "configs/t/all.varp.compack", "6399=varp_jagex_last\n");
     /* The table on disk says one thing; the open document (empty) is what
      * the state numbers. */
     write_text(root, "pack/t/varp.names", "varp_torirs_on_disk\n");
@@ -778,9 +778,9 @@ test_copy_one(
     int splices = 0;
     int fields = 0;
 
-    snprintf(path, sizeof(path), "%s/configs/all.%s", content_dir, ns);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s", content_dir, ns);
     config = slurp(path, &config_length);
-    snprintf(what, sizeof(what), "copy: configs/all.%s reads", ns);
+    snprintf(what, sizeof(what), "copy: configs/osrs243/all.%s reads", ns);
     check(config != NULL, what);
     if( !config )
         return;

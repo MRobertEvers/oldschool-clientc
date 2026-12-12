@@ -11,7 +11,7 @@ No Inferno sequence on any of these rigs carries an in-band frame sound, so no r
 It is corroboration from a load-bearing plugin constant, not a tier; the tables keep the method's tiers.
 
 **What compiles.** Every combat npc's generated ledger (`OSRS-Content/osrs-content/npc_combat/i/inferno_*.combat`)
-says `NOT COMPILED`: the authored blocks in `MI/configs/inferno.npc` win (MI = `server/scripts/minigames/minigame_inferno/`).
+says `NOT COMPILED`: the authored blocks in `MI/configs/inferno.npc` win (MI = `server/scripts/osrs243/minigames/minigame_inferno/`).
 A ledger disagreement below is a defect in the ledger, not in what the game plays today; the authored value is given beside it.
 
 ## Jal-Nib (nibbler, 7691) -- rig 1688, closed, 5 seqs
@@ -108,7 +108,7 @@ RIG-9 is against the authored block, not a ledger. No ledger names an off-rig se
 animation; the Colosseum-style failure (RIG-1..4) does not occur here.
 
 ## Sampling by the closer
-45 rows opened (five per unit) against `cache_npc.txt`, `cache_seq.txt`/`configs/all.seq`, `cache_spotanim.txt` and the
+45 rows opened (five per unit) against `cache_npc.txt`, `cache_seq.txt`/`configs/osrs243/all.seq`, `cache_spotanim.txt` and the
 framemap catalog `out/osrs239_anims` (script `build/rig_state/matthew-mbp-m4-waves-b1-rig-inferno/close_sample.py`):
 ids, names, frame counts, lengths and rig membership all held. Corrected: two blob spotanim notes (npc attribution above
 evidence), two Jad-healer death lengths (hold frame), one glyph md guess. 541 is absent from the dump but present in all.spotanim.

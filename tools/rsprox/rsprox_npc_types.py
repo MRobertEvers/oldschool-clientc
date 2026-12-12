@@ -26,7 +26,7 @@ generic world npc (seen, unrelated), another player's (a follower, a pet), or th
         --quest 'fourdiamonds|deserttreasure|^fd_|diamond'
 
 Transcript formats: `id=SYM (N)` (current) and `NAME (id=N)` (older; the cache symbol is looked up
-from configs/all.npc by id).
+from configs/osrs243/all.npc by id).
 """
 import argparse
 import collections
@@ -46,9 +46,9 @@ SCRIPT_EXT = (".rs2", ".npc", ".constant", ".enum", ".dbrow", ".spawn")
 
 
 def cache_symbols(content):
-    """id -> symbol from configs/all.npc (for the older transcript format)."""
+    """id -> symbol from configs/osrs243/all.npc (for the older transcript format)."""
     out = {}
-    path = os.path.join(content, "configs", "all.npc")
+    path = os.path.join(content, "configs", "osrs243", "all.npc")
     if not os.path.exists(path):
         return out
     # all.npc is in id order with no id field: the n-th header is npc n (685 fourdiamonds_assasin,

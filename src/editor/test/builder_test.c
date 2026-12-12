@@ -118,7 +118,7 @@ test_var_name(
 
 static int g_checks;
 static int g_failed;
-/** The content dir holds configs/all.loc (OSRS-Content is checked out). */
+/** The content dir holds configs/osrs243/all.loc (OSRS-Content is checked out). */
 static int g_have_content;
 
 static void
@@ -680,9 +680,9 @@ test_conflicts(void)
     struct Builder_Model* model = model_new();
     struct Builder_Issues issues;
     struct Builder_ExistingTrigger rows[] = {
-        { "oploc1,viking_crate", "server/scripts/areas/area_rellekka/scripts/rellekka.rs2" },
+        { "oploc1,viking_crate", "server/scripts/osrs243/areas/area_rellekka/scripts/rellekka.rs2" },
         { "oploc2,viking_crate", "server/scripts/edited/viking_crate/scripts/viking_crate.rs2" },
-        { "oploc1,viking_crate_2", "server/scripts/areas/x.rs2" },
+        { "oploc1,viking_crate_2", "server/scripts/osrs243/areas/x.rs2" },
     };
 
     fixture_loc(model);
@@ -865,7 +865,7 @@ shell_sweep(
     char what[160];
     const char* type = subject == BUILDER_SUBJECT_NPC ? "npc" : "loc";
 
-    snprintf(path, sizeof(path), "%s/configs/all.%s", content, type);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s", content, type);
     text = slurp(path, &size);
     check(text != NULL, "all.<loc|npc> reads (read-only)");
     if( !text )
@@ -1219,7 +1219,7 @@ fake_triggers(
     if( strcmp(subject, "taken_npc") == 0 )
     {
         snprintf(out->names[0], sizeof(out->names[0]), "%s", "opnpc1,taken_npc");
-        snprintf(out->files[0], sizeof(out->files[0]), "%s", "server/scripts/areas/a.rs2");
+        snprintf(out->files[0], sizeof(out->files[0]), "%s", "server/scripts/osrs243/areas/a.rs2");
         out->rows[0].name = out->names[0];
         out->rows[0].file = out->files[0];
         out->count = 1;
@@ -1484,12 +1484,15 @@ test_authority(const char* tmp)
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/server/scripts", content);
     mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/configs", content);
+    /* The tree's records are its revision's, configs/<rev>/ (meta.ini). */
+    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
     mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    spit(path, "[cache]\nrev_name = osrs243\n", 27);
     {
         static const char k_all_loc[] = "// all.loc (test)\n\n[ed_other]\nname=Other\n\n"
                                         "[ed_test_crate]\nname=Crate\nop1=Search\nop2=hidden\n\n";
-        snprintf(path, sizeof(path), "%s/configs/all.loc", content);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", content);
         spit(path, k_all_loc, sizeof(k_all_loc) - 1);
     }
 
@@ -2495,8 +2498,11 @@ test_graph_panel(const char* tmp)
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/server/scripts", content);
     mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/configs", content);
+    /* The tree's records are its revision's, configs/<rev>/ (meta.ini). */
+    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
     mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    spit(path, "[cache]\nrev_name = osrs243\n", 27);
     memset(&host, 0, sizeof(host));
     check(Editor_HostOpenMapEdEmbed(&host, content, NULL) == 1, "the embedded authority opens the graph's tree");
     memset(&mirror, 0, sizeof(mirror));
@@ -3161,7 +3167,7 @@ main(
     {
         char probe[1200];
         struct stat st;
-        snprintf(probe, sizeof(probe), "%s/configs/all.loc", content);
+        snprintf(probe, sizeof(probe), "%s/configs/osrs243/all.loc", content);
         g_have_content = stat(probe, &st) == 0;
         if( !g_have_content )
             printf("no content tree at %s: the shell sweep and the compile section are skipped\n", content);

@@ -220,8 +220,8 @@ def table_rows(blocks: Iterable[Row], table: str) -> list[Row]:
 def validate(content: Path) -> dict[str, object]:
     configs = content / "configs"
     tables, rows = read_db(content)
-    row_id_to_name, row_name_to_id = read_compack(configs / "all.dbrow.compack")
-    table_id_to_name, table_name_to_id = read_compack(configs / "all.dbtable.compack")
+    row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
+    table_id_to_name, table_name_to_id = read_compack(configs / "osrs243/all.dbtable.compack")
 
     errors: list[str] = []
     for table, expected in EXPECTED_TABLE_SCHEMAS.items():

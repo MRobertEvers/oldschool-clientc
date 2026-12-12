@@ -78,7 +78,7 @@ def compack(name):
 NPCS, LOCS = compack("all.npc.compack"), compack("all.loc.compack")
 LOC_SIZE = {}
 _cur = None
-with open(os.path.join(CONTENT, "configs", "all.loc"), encoding="latin-1") as _h:
+with open(os.path.join(CONTENT, "configs", "osrs243", "all.loc"), encoding="latin-1") as _h:
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):
@@ -124,7 +124,7 @@ def loc_sw(name, point, rot, turn):
     x0, z0 = world_of(turn, point[0], point[1])
     pts = [tmpl_of(turn, x0 + i, z0 + j) for i in (0, w - 1) for j in (0, l - 1)]
     return (min(p[0] for p in pts), min(p[1] for p in pts))
-OBJS = compack("all.obj.compack") if os.path.exists(os.path.join(CONTENT, "configs", "all.obj.compack")) else {}
+OBJS = compack("all.obj.compack") if os.path.exists(os.path.join(CONTENT, "configs", "osrs243", "all.obj.compack")) else {}
 SOUNDS = {}
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import name_ids  # noqa: E402  (tools/name_ids.py)
@@ -336,7 +336,7 @@ SIZES = {}
 # every npc's footprint from the cache config (all.npc `size=`); a tick log's
 # npc_tile rows override it
 _cur = None
-with open(os.path.join(CONTENT, "configs", "all.npc"), encoding="latin-1") as _h:
+with open(os.path.join(CONTENT, "configs", "osrs243", "all.npc"), encoding="latin-1") as _h:
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):

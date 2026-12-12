@@ -1,6 +1,6 @@
 # Vasa Nistirio -- tick spec and content audit (2026-10-18)
 
-Unit: vasa. Content: `OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_vasa.rs2`,
+Unit: vasa. Content: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_vasa.rs2`,
 the Vasa block of `configs/cox.constant` (`^cox_vasa_*`, `^cox_npcvar_vasa_*`) and the four
 `raids_vasanistirio_*` records of `configs/cox.npc`. Solver plan: `vasa_solver.md` (this folder).
 
@@ -28,7 +28,7 @@ No recorded per-tick data exists for CoX (Blert's CoX recorder is "Coming Soon",
 | V4 | Gnomonkey budget solo; Academy; Plank2g; Charles; Extile; Beleti; PecanBread | `sources/transcripts/yt_*.md` (README.md:77-91) | pray melee under him -> less damage; 4 tbow hits before the first crystal; skip tech |
 | R1 | RuneLite `HitsplatID` (commit 4f3ff3e2ad) | `~/Documents/git_repos/runelite/runelite-api/src/main/java/net/runelite/api/HitsplatID.java:37-38` | HEAL = 6 (purple), CYAN_UP = 11 (the blue arrow) |
 | N1 | Near-Reality `VasaNistirio.java`, `VasaNistirioRoom.java`, `Crystal.java`, `VasaNistirioMagicalFire.java`, `RaidNPC.java` | `~/Documents/git_repos/RSPS-NEAR-REALITY/near-reality-server-main/core/src/main/java/com/zenyte/game/content/chambersofxeric/` | the tick table, positions, ids, max hit 18, PfMissiles x0.33, fire 22.5% |
-| C1 | our cache (`configs/all.npc/.seq/.spotanim/.loc`) | OSRS-Content | names and lengths: `vasa_spawn` 150 cy, `vasa_stun_spawn` 120, `vasa_attack` 60, `vasa_heal_spawn`/`vasa_healed` 55, `teleport_rune_human` 80; spotanims 1327-1330 `raids_vasanistirio_{magic,range}_{travel,impact}`, 80 `stunned`, 1296 `arceuus_teleport_spotanim`; crystal locs 4x4 |
+| C1 | our cache (`configs/osrs243/all.npc/.seq/.spotanim/.loc`) | OSRS-Content | names and lengths: `vasa_spawn` 150 cy, `vasa_stun_spawn` 120, `vasa_attack` 60, `vasa_heal_spawn`/`vasa_healed` 55, `teleport_rune_human` 80; spotanims 1327-1330 `raids_vasanistirio_{magic,range}_{travel,impact}`, 80 `stunned`, 1296 `arceuus_teleport_spotanim`; crystal locs 4x4 |
 
 NR's animation ids (rise 7408, swirl 7409, explode 7410) map by role and length onto the cache's names:
 `vasa_spawn` (5 ticks, the rise to T0+5), `vasa_stun_spawn` (4 ticks, to T0+10), `vasa_attack` (2 ticks).

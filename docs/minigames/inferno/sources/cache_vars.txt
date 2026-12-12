@@ -1,178 +1,178 @@
 # varps -- 5 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.varp (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.varp (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[1570] varp_inferno_perm_protect_transmit    (configs/all.varp:3158)
+[1570] varp_inferno_perm_protect_transmit    (configs/osrs243/all.varp:3158)
   why= name: varp_inferno_perm_protect_transmit; bind: basevar of varbit varbit_inferno_sacrificed_firecape, basevar of varbit varbit_inferno_shown_gm_helm
 
-[1573] varp_inferno_perm_noprotect_transmit    (configs/all.varp:3164)
+[1573] varp_inferno_perm_noprotect_transmit    (configs/osrs243/all.varp:3164)
   why= name: varp_inferno_perm_noprotect_transmit; bind: basevar of varbit varbit_inferno_safespot1_health, basevar of varbit varbit_inferno_safespot2_health, basevar of varbit varbit_inferno_safespot3_health
 
-[1574] varp_inferno_temp_protect_transmit    (configs/all.varp:3166)
-  why= name: varp_inferno_temp_protect_transmit; ref: server/scripts/minigames/minigame_inferno/configs/inferno.varp:16; bind: basevar of varbit varbit_inferno_prisonroof_hidden
+[1574] varp_inferno_temp_protect_transmit    (configs/osrs243/all.varp:3166)
+  why= name: varp_inferno_temp_protect_transmit; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.varp:16; bind: basevar of varbit varbit_inferno_prisonroof_hidden
 
-[1575] varp_inferno_temp_noprotect_transmit    (configs/all.varp:3168)
-  why= name: varp_inferno_temp_noprotect_transmit; ref: server/scripts/minigames/minigame_inferno/configs/inferno.varp:8; bind: basevar of varbit varbit_inferno_zuk_hp, basevar of varbit varbit_inferno_zuk_base_hp, basevar of varbit varbit_player_in_inferno
+[1575] varp_inferno_temp_noprotect_transmit    (configs/osrs243/all.varp:3168)
+  why= name: varp_inferno_temp_noprotect_transmit; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.varp:8; bind: basevar of varbit varbit_inferno_zuk_hp, basevar of varbit varbit_inferno_zuk_base_hp, basevar of varbit varbit_player_in_inferno
 
-[1585] varp_total_zuk_kills    (configs/all.varp:3188)
+[1585] varp_total_zuk_kills    (configs/osrs243/all.varp:3188)
   why= name: varp_total_zuk_kills; bind: multivarp of npc inferno_master
 
 
 # varbits -- 26 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.varbit (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.varbit (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[5644] varbit_pet_insurance_inferno    (configs/all.varbit:28223)
+[5644] varbit_pet_insurance_inferno    (configs/osrs243/all.varbit:28223)
   why= name: varbit_pet_insurance_inferno
   basevar=varp_pet_insurance2
   startbit=4
   endbit=4
 
-[5645] varbit_pet_menagerie_inferno    (configs/all.varbit:28228)
+[5645] varbit_pet_menagerie_inferno    (configs/osrs243/all.varbit:28228)
   why= name: varbit_pet_menagerie_inferno
   basevar=varp_menagerie_contents2
   startbit=4
   endbit=4
 
-[5646] varbit_inferno_sacrificed_firecape    (configs/all.varbit:28233)
-  why= name: varbit_inferno_sacrificed_firecape; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:221 (+8); bind: multivarbit of loc inferno_entrance
+[5646] varbit_inferno_sacrificed_firecape    (configs/osrs243/all.varbit:28233)
+  why= name: varbit_inferno_sacrificed_firecape; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:221 (+8); bind: multivarbit of loc inferno_entrance
   basevar=varp_inferno_perm_protect_transmit
   startbit=0
   endbit=1
 
-[5652] varbit_inferno_prisonroof_hidden    (configs/all.varbit:28263)
-  why= name: varbit_inferno_prisonroof_hidden; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:104 (+9); bind: multivarbit of loc inferno_collapsing_prison_roof
+[5652] varbit_inferno_prisonroof_hidden    (configs/osrs243/all.varbit:28263)
+  why= name: varbit_inferno_prisonroof_hidden; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:104 (+9); bind: multivarbit of loc inferno_collapsing_prison_roof
   basevar=varp_inferno_temp_protect_transmit
   startbit=0
   endbit=0
 
-[5653] varbit_inferno_zuk_hp    (configs/all.varbit:28268)
-  why= name: varbit_inferno_zuk_hp; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:102 (+3)
+[5653] varbit_inferno_zuk_hp    (configs/osrs243/all.varbit:28268)
+  why= name: varbit_inferno_zuk_hp; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:102 (+3)
   basevar=varp_inferno_temp_noprotect_transmit
   startbit=0
   endbit=10
 
-[5654] varbit_inferno_zuk_base_hp    (configs/all.varbit:28273)
-  why= name: varbit_inferno_zuk_base_hp; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:103 (+1)
+[5654] varbit_inferno_zuk_base_hp    (configs/osrs243/all.varbit:28273)
+  why= name: varbit_inferno_zuk_base_hp; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:103 (+1)
   basevar=varp_inferno_temp_noprotect_transmit
   startbit=11
   endbit=21
 
-[5655] varbit_inferno_safespot1_health    (configs/all.varbit:28278)
-  why= name: varbit_inferno_safespot1_health; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_pillars.rs2:7 (+1); bind: multivarbit of loc inferno_safespot1
+[5655] varbit_inferno_safespot1_health    (configs/osrs243/all.varbit:28278)
+  why= name: varbit_inferno_safespot1_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:7 (+1); bind: multivarbit of loc inferno_safespot1
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=0
   endbit=7
 
-[5656] varbit_inferno_safespot2_health    (configs/all.varbit:28283)
-  why= name: varbit_inferno_safespot2_health; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_pillars.rs2:12 (+1); bind: multivarbit of loc inferno_safespot2
+[5656] varbit_inferno_safespot2_health    (configs/osrs243/all.varbit:28283)
+  why= name: varbit_inferno_safespot2_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:12 (+1); bind: multivarbit of loc inferno_safespot2
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=8
   endbit=15
 
-[5657] varbit_inferno_safespot3_health    (configs/all.varbit:28288)
-  why= name: varbit_inferno_safespot3_health; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_pillars.rs2:16 (+1); bind: multivarbit of loc inferno_safespot3
+[5657] varbit_inferno_safespot3_health    (configs/osrs243/all.varbit:28288)
+  why= name: varbit_inferno_safespot3_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:16 (+1); bind: multivarbit of loc inferno_safespot3
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=16
   endbit=23
 
-[6270] varbit_poh_menagerie_multiform_infernopet    (configs/all.varbit:31353)
+[6270] varbit_poh_menagerie_multiform_infernopet    (configs/osrs243/all.varbit:31353)
   why= name: varbit_poh_menagerie_multiform_infernopet
   basevar=varp_poh_scry_coord1
   startbit=18
   endbit=18
 
-[11878] varbit_player_in_inferno    (configs/all.varbit:59388)
+[11878] varbit_player_in_inferno    (configs/osrs243/all.varbit:59388)
   why= name: varbit_player_in_inferno
   basevar=varp_inferno_temp_noprotect_transmit
   startbit=24
   endbit=24
 
-[11986] varbit_collection_bosses_inferno_completed    (configs/all.varbit:59928)
+[11986] varbit_collection_bosses_inferno_completed    (configs/osrs243/all.varbit:59928)
   why= name: varbit_collection_bosses_inferno_completed
   basevar=varp_collection_sections1
   startbit=23
   endbit=23
 
-[12799] varbit_ca_task_zuk_killcount_1_completed    (configs/all.varbit:63993)
+[12799] varbit_ca_task_zuk_killcount_1_completed    (configs/osrs243/all.varbit:63993)
   why= name: varbit_ca_task_zuk_killcount_1_completed
   basevar=varp_ca_task_completed_10
   startbit=21
   endbit=21
 
-[12800] varbit_ca_task_zuk_killcount_3_completed    (configs/all.varbit:63998)
+[12800] varbit_ca_task_zuk_killcount_3_completed    (configs/osrs243/all.varbit:63998)
   why= name: varbit_ca_task_zuk_killcount_3_completed
   basevar=varp_ca_task_completed_10
   startbit=22
   endbit=22
 
-[12801] varbit_ca_task_zuk_mechanical_1_completed    (configs/all.varbit:64003)
+[12801] varbit_ca_task_zuk_mechanical_1_completed    (configs/osrs243/all.varbit:64003)
   why= name: varbit_ca_task_zuk_mechanical_1_completed
   basevar=varp_ca_task_completed_10
   startbit=23
   endbit=23
 
-[12802] varbit_ca_task_zuk_mechanical_2_completed    (configs/all.varbit:64008)
+[12802] varbit_ca_task_zuk_mechanical_2_completed    (configs/osrs243/all.varbit:64008)
   why= name: varbit_ca_task_zuk_mechanical_2_completed
   basevar=varp_ca_task_completed_10
   startbit=24
   endbit=24
 
-[12803] varbit_ca_task_zuk_perfection_1_completed    (configs/all.varbit:64013)
+[12803] varbit_ca_task_zuk_perfection_1_completed    (configs/osrs243/all.varbit:64013)
   why= name: varbit_ca_task_zuk_perfection_1_completed
   basevar=varp_ca_task_completed_10
   startbit=25
   endbit=25
 
-[12804] varbit_ca_task_zuk_perfection_2_completed    (configs/all.varbit:64018)
+[12804] varbit_ca_task_zuk_perfection_2_completed    (configs/osrs243/all.varbit:64018)
   why= name: varbit_ca_task_zuk_perfection_2_completed
   basevar=varp_ca_task_completed_10
   startbit=26
   endbit=26
 
-[12805] varbit_ca_task_zuk_restriction_1_completed    (configs/all.varbit:64023)
+[12805] varbit_ca_task_zuk_restriction_1_completed    (configs/osrs243/all.varbit:64023)
   why= name: varbit_ca_task_zuk_restriction_1_completed
   basevar=varp_ca_task_completed_10
   startbit=27
   endbit=27
 
-[12806] varbit_ca_task_zuk_restriction_2_completed    (configs/all.varbit:64028)
+[12806] varbit_ca_task_zuk_restriction_2_completed    (configs/osrs243/all.varbit:64028)
   why= name: varbit_ca_task_zuk_restriction_2_completed
   basevar=varp_ca_task_completed_10
   startbit=28
   endbit=28
 
-[12807] varbit_ca_task_zuk_restriction_3_completed    (configs/all.varbit:64033)
+[12807] varbit_ca_task_zuk_restriction_3_completed    (configs/osrs243/all.varbit:64033)
   why= name: varbit_ca_task_zuk_restriction_3_completed
   basevar=varp_ca_task_completed_10
   startbit=29
   endbit=29
 
-[12808] varbit_ca_task_zuk_restriction_4_completed    (configs/all.varbit:64038)
+[12808] varbit_ca_task_zuk_restriction_4_completed    (configs/osrs243/all.varbit:64038)
   why= name: varbit_ca_task_zuk_restriction_4_completed
   basevar=varp_ca_task_completed_10
   startbit=30
   endbit=30
 
-[12809] varbit_ca_task_zuk_restriction_5_completed    (configs/all.varbit:64043)
+[12809] varbit_ca_task_zuk_restriction_5_completed    (configs/osrs243/all.varbit:64043)
   why= name: varbit_ca_task_zuk_restriction_5_completed
   basevar=varp_ca_task_completed_10
   startbit=31
   endbit=31
 
-[12810] varbit_ca_task_zuk_speed_1_completed    (configs/all.varbit:64048)
+[12810] varbit_ca_task_zuk_speed_1_completed    (configs/osrs243/all.varbit:64048)
   why= name: varbit_ca_task_zuk_speed_1_completed
   basevar=varp_ca_task_completed_11
   startbit=0
   endbit=0
 
-[12921] varbit_ca_total_tasks_completed_zuk    (configs/all.varbit:64603)
+[12921] varbit_ca_total_tasks_completed_zuk    (configs/osrs243/all.varbit:64603)
   why= name: varbit_ca_total_tasks_completed_zuk
   basevar=varp_ca_boss_tasks6
   startbit=0
   endbit=4
 
-[16561] varbit_inferno_shown_gm_helm    (configs/all.varbit:79708)
+[16561] varbit_inferno_shown_gm_helm    (configs/osrs243/all.varbit:79708)
   why= name: varbit_inferno_shown_gm_helm
   basevar=varp_inferno_perm_protect_transmit
   startbit=2

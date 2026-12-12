@@ -1,7 +1,7 @@
 # SPEC: Xarpus, Normal mode, trio (solver from scratch)
 
 Paths are abbreviated:
-- XR = OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/scripts/tob_xarpus.rs2
+- XR = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_xarpus.rs2
 - TC = .../minigame_tob/configs/tob.constant
 - XC = .../minigame_tob/configs/tob_xarpus.constant
 - DMG = .../minigame_tob/scripts/tob_damage.rs2
@@ -80,7 +80,7 @@ Throughout: `R` = the tick the leader's barrier answer starts the room (`^tob_va
 | loc | tob_arena_barrier | 32755 | all.loc:2530314 |
 | loc | tob_skeleton_with_weapon / _without_weapon | 32741 / 32742 | all.loc:2529247/2529321 |
 | obj | verzik_special_weapon (Dawnbringer, from the skeleton) | - | XR:1837, :1851 |
-| obj | twisted_bow, dragon_arrow, anglerfish, br_4dosepotionofsaradomin, br_4dose2restore, br_4doserangerspotion, 4dosestamina | - | each exactly one `[name]` in configs/all.obj (grepped) |
+| obj | twisted_bow, dragon_arrow, anglerfish, br_4dosepotionofsaradomin, br_4dose2restore, br_4doserangerspotion, 4dosestamina | - | each exactly one `[name]` in configs/osrs243/all.obj (grepped) |
 | varp | varp6890_tob_xarpus_prev (server-side, the sweep's previous tile; not a perception channel) | - | tob.varp:376 |
 
 No room-specific varbit is needed. The boss bar is the raid HUD (`~tob_hud_push_boss`, XR:437-443); the
@@ -308,7 +308,7 @@ lowest pid) searches the skeleton (35,45); everyone through the door (33,48).
 - Food: eat anglerfish below 60 hp; brew only if needed (none expected: splash <= 11, stomp avoided).
 - Ranging potion before U.
 
-### 7.4 Kit (every item exists in configs/all.obj)
+### 7.4 Kit (every item exists in configs/osrs243/all.obj)
 `::clearinv`, `::maxrange` (twisted_bow + dragon_arrow + masori(f), cheat_max_gear.rs2:73-91, the same set
 tob_xarpus_normal.lua:21-27 uses), `::setlevel prayer 99`, `::give anglerfish 8`, `::give br_4dose2restore 2`,
 `::give br_4doserangerspotion 1`, `::give br_4dosepotionofsaradomin 1`; leave >= 1 free slot on one raider for

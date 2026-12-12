@@ -453,7 +453,7 @@ projected root coordinate.
 
 ### S3 — content
 
-Sailing scripts live in OSRS-Content (`server/scripts/sailing/`, patterned on
+Sailing scripts live in OSRS-Content (`server/scripts/osrs243/sailing/`, patterned on
 `transport_charter`/`canoes`): dock gangplank boarding (telejump into deck
 instance + vessel spawn), helm op → navigation mode (clicks steer: commanded
 heading/speed → vessel), disembark, boat persistence varbits. New serverscript

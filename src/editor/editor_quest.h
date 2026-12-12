@@ -8,13 +8,13 @@
  * wrote. Every part comes from a file the tree already keeps:
  *
  *   QUEUE.tsv           test/quests/QUEUE.tsv: test_id -> quest_dir (the
- *                       quest's directory under server/scripts/quests/ and
+ *                       quest's directory under server/scripts/osrs243/quests/ and
  *                       its dbrow's name)
  *   inventory           tools/quest_gate/quest_inventory.tsv: the display
  *                       name, the progress var (`%varp_cookquest`) and the
  *                       not_started / complete constants
  *   dbrow               the catalog's DBROW record named quest_dir
- *   var and constants   server/scripts/quests/<dir>/configs/<dir>.constant
+ *   var and constants   server/scripts/osrs243/quests/<dir>/configs/<dir>.constant
  *                       (`^cook_started = 1`): the stage constants share the
  *                       not_started constant's prefix
  *   triggers            the catalog's TRIGGER rows under the quest's
@@ -120,7 +120,7 @@ struct Editor_QuestRow
     enum Editor_QuestState state;
     /** "dbrow quest_cook", "stage started: opnpc1 cook". */
     char what[EDITOR_QUEST_TEXT_MAX];
-    /** "server/scripts/quests/quest_cook/scripts/quest_cook.rs2:12", or
+    /** "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:12", or
      *  "" when there is nowhere. */
     char where[EDITOR_QUEST_PATH_MAX];
     enum Editor_QuestOpen open;
@@ -175,7 +175,7 @@ struct Editor_QuestLedger
 struct Editor_QuestTrigger
 {
     char header[EDITOR_QUEST_NAME_MAX];
-    /** Relative to the content root ("server/scripts/quests/..."). */
+    /** Relative to the content root ("server/scripts/osrs243/quests/..."). */
     char file[EDITOR_QUEST_PATH_MAX];
     int line;
 };

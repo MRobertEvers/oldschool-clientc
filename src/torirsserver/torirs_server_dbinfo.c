@@ -2,7 +2,7 @@
  * DBTABLE / DBROW from the dat2 cache — the client's own database that CS2
  * already reads, now also available to ServerScript.
  *
- * `configs/all.dbtable` / `all.dbrow` are these records as text, in the same
+ * `configs/osrs243/all.dbtable` / `all.dbrow` are these records as text, in the same
  * authored grammar (`column=` / `data=`) as server/scripts, but the binary is
  * the source of truth for the cache half (ids 0..258): the text is read only
  * for the column names the binary lacks (name_cache_table_columns in

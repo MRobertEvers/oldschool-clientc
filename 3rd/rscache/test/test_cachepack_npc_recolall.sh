@@ -31,7 +31,7 @@ if [ -z "${CACHEPACK:-}" ] && ! make -s -C tools cachepack >/dev/null; then
     exit 1
 fi
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs" "$TMP/tree/pack" "$TMP/tree/server/scripts" "$TMP/un"
+mkdir -p "$TMP/tree/configs/$REV" "$TMP/tree/pack" "$TMP/tree/server/scripts" "$TMP/un"
 
 # Every key of the type, `default` unless the block states it (the packer
 # refuses a record missing one).
@@ -54,13 +54,13 @@ block() {
     echo
 }
 
-printf '0=fairy_recolall\n1=fairy_plain\n' >"$TMP/tree/configs/all.npc.compack"
+printf '0=fairy_recolall\n1=fairy_plain\n' >"$TMP/tree/configs/$REV/all.npc.compack"
 {
     block fairy_recolall "name=Treasure fairy" "model1=2857" "size=1" "vislevel=0" \
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8" "recolall=4660"
     block fairy_plain "name=Treasure fairy" "model1=2857" "size=1" "vislevel=0" \
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8"
-} >"$TMP/tree/configs/all.npc"
+} >"$TMP/tree/configs/$REV/all.npc"
 
 if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
     >"$TMP/pack.log" 2>&1; then
@@ -84,11 +84,11 @@ if [ "$fail" = 0 ]; then
         echo "ok: binary -> text -> binary, both records byte-identical"
     fi
 
-    mkdir -p "$TMP/un/configs"
-    cp "$TMP/tree/configs/all.npc.compack" "$TMP/un/configs/"
+    mkdir -p "$TMP/un/configs/$REV"
+    cp "$TMP/tree/configs/$REV/all.npc.compack" "$TMP/un/configs/$REV/"
     "$CP" unpack --cache "$TMP/cache" --rev "$REV" --src "$TMP/un" --types npc \
         >"$TMP/unpack.log" 2>&1
-    text="$TMP/un/configs/all.npc"
+    text="$TMP/un/configs/$REV/all.npc"
     with=$(awk '/^\[/{b=$0} b=="[fairy_recolall]" && /^recolall=/' "$text")
     without=$(awk '/^\[/{b=$0} b=="[fairy_plain]" && /^recolall/' "$text")
     if [ "$with" = "recolall=4660" ]; then
@@ -105,9 +105,9 @@ if [ "$fail" = 0 ]; then
     fi
 
     # A block that leaves the key out is refused, and the refusal names it.
-    mkdir -p "$TMP/short/configs" "$TMP/short/pack" "$TMP/short/server/scripts"
-    cp "$TMP/tree/configs/all.npc.compack" "$TMP/short/configs/"
-    grep -v '^recolall=default$' "$TMP/tree/configs/all.npc" >"$TMP/short/configs/all.npc"
+    mkdir -p "$TMP/short/configs/$REV" "$TMP/short/pack" "$TMP/short/server/scripts"
+    cp "$TMP/tree/configs/$REV/all.npc.compack" "$TMP/short/configs/$REV/"
+    grep -v '^recolall=default$' "$TMP/tree/configs/$REV/all.npc" >"$TMP/short/configs/$REV/all.npc"
     if "$CP" pack --src "$TMP/short" --out "$TMP/short_cache" --rev "$REV" --types npc \
         >"$TMP/short.log" 2>&1; then
         echo "FAIL: a block with no recolall line packed"

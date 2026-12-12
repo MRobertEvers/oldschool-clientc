@@ -282,7 +282,7 @@ Editor_DocKeyValid(
         /* "<type>:<name>@<overlay>": the record's block in a SERVER OVERLAY,
          * a path under server/scripts whose extension is the type
          * ("npc:goblin@areas/lumbridge/configs/lumbridge.npc"). Without the
-         * suffix the key means the block of configs/all.<type>, as before. */
+         * suffix the key means the block of configs/osrs243/all.<type>, as before. */
         {
             const char* at = strchr(colon + 1, '@');
             char name[EDITOR_DOC_KEY_MAX];
@@ -344,7 +344,7 @@ Editor_DocKeyValid(
             return slash && !strchr(slash + 1, '/') && length > 6
                    && strcmp(key + 8 + length - 6, ".names") == 0 && relative_path_valid(key + 8);
         }
-        /* A config type's member index, configs/all.<type>.compack. */
+        /* A config type's member index, configs/osrs243/all.<type>.compack. */
         if( strncmp(key, "compack:", 8) == 0 )
             return config_type_valid(key + 8, strlen(key + 8));
         /* A type's field register, fields/<type>.ini (what the record

@@ -40,7 +40,7 @@ would fail in the game rather than in the compiler:
      builds the pins by walking the same table with `db_findall`. The cache
      states that order itself, in `dbindex/dbindex_206.dbi`'s `[master]` block —
      "every row id in the table, which DB_FINDALL returns". This asserts that
-     block still matches the order `configs/all.dbrow` presents the rows in,
+     block still matches the order `configs/osrs243/all.dbrow` presents the rows in,
      which is the order this engine's `db_listall` produces. If they ever
      diverge the player clicks Catherby and sails to Prifddinas, and nothing
      else in the tree would notice.
@@ -60,7 +60,7 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "OSRS-Content/osrs-content"
-FEATURE = BASE / "server/scripts/transport_charter"
+FEATURE = BASE / "server/scripts/osrs243/transport_charter"
 
 # TextIO performs universal-newline conversion.  That matters on Windows:
 # parsing decoded bytes directly leaves CRLF in place, while the cache-row
@@ -68,7 +68,7 @@ FEATURE = BASE / "server/scripts/transport_charter"
 # config_text.read_text opens in text mode too, and drops the full-key format's
 # `key=default` / `key=empty` marker lines.
 ALL_DBROW = config_text.read_text(
-    BASE / "configs/all.dbrow", encoding="utf-8", errors="replace")
+    BASE / "configs/osrs243/all.dbrow", encoding="utf-8", errors="replace")
 PORT_DBROW = config_text.read_text(FEATURE / "configs/charter_port.dbrow")
 FARE_DBROW = config_text.read_text(FEATURE / "configs/charter_fare.dbrow")
 PORT_DBTABLE = config_text.read_text(FEATURE / "configs/charter_port.dbtable")
@@ -103,12 +103,12 @@ GATES = {
 }
 
 CONSTANT_SOURCES = [
-    "server/scripts/quests/quest_cabinfever/configs/cabinfever.constant",
-    "server/scripts/quests/quest_priestperil/configs/quest_priestperil.constant",
-    "server/scripts/quests/quest_mm/configs/quest_mm.constant",
-    "server/scripts/quests/quest_grandtree/configs/quest_grandtree.constant",
-    "server/scripts/quests/quest_regicide/configs/quest_regicide.constant",
-    "server/scripts/quests/quest_songoftheelves/configs/songoftheelves.constant",
+    "server/scripts/osrs243/quests/quest_cabinfever/configs/cabinfever.constant",
+    "server/scripts/osrs243/quests/quest_priestperil/configs/quest_priestperil.constant",
+    "server/scripts/osrs243/quests/quest_mm/configs/quest_mm.constant",
+    "server/scripts/osrs243/quests/quest_grandtree/configs/quest_grandtree.constant",
+    "server/scripts/osrs243/quests/quest_regicide/configs/quest_regicide.constant",
+    "server/scripts/osrs243/quests/quest_songoftheelves/configs/songoftheelves.constant",
 ]
 
 PLANE_BIAS = 1 << 28
@@ -137,7 +137,7 @@ def parse_cache_destinations() -> dict:
     read by name: id (0), name (1), port_coord (3), inzone (6),
     related_content (8). Coords as the packed ints the cache stores."""
     tables = config_text.parse_dbtables(config_text.read_text(
-        BASE / "configs/all.dbtable", encoding="utf-8", errors="replace"))
+        BASE / "configs/osrs243/all.dbtable", encoding="utf-8", errors="replace"))
     rows = config_text.parse_dbrows(ALL_DBROW, tables)
     names = config_text.Names(BASE)
     out = {}
@@ -343,7 +343,7 @@ def main() -> int:
         else:
             want = [int(v) for v in master.group(1).split(",")]
             row_ids = {}
-            for line in (BASE / "configs/all.dbrow.compack").read_bytes().decode(
+            for line in (BASE / "configs/osrs243/all.dbrow.compack").read_bytes().decode(
                     "utf-8", "replace").splitlines():
                 m = re.match(r"^(\d+)=(\S+)$", line.strip())
                 if m:

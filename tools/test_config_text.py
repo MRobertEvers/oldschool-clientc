@@ -241,7 +241,7 @@ class Db(unittest.TestCase):
         os.makedirs(os.path.join(root, "pack", "osrs243"))
         with open(os.path.join(root, "meta.ini"), "w") as f:
             f.write("[cache]\nrev_name = osrs243\n")
-        with open(os.path.join(root, "configs", "all.npc.compack"), "w") as f:
+        with open(os.path.join(root, "configs", "osrs243", "all.npc.compack"), "w") as f:
             f.write("// member index\n4408=anma_assistant_multi\n")
         with open(os.path.join(root, "pack", "osrs243", "stat.pack"), "w") as f:
             f.write("4=ranged\n8=woodcutting\n")
@@ -332,15 +332,15 @@ class Params(unittest.TestCase):
             os.makedirs(os.path.join(root, "pack", "osrs243"))
             with open(os.path.join(root, "meta.ini"), "w") as f:
                 f.write("[cache]\nrev_name = osrs243\n")
-            with open(os.path.join(root, "configs", "all.param"), "w") as f:
+            with open(os.path.join(root, "configs", "osrs243", "all.param"), "w") as f:
                 f.write("[attackrate]\ntype=int\n[title]\ntype=string\n[prereq]\ntype=struct\n"
                         "[untyped]\ntype=default\n[members]\ntype=boolean\n"
                         "[where]\ntype=coord\n[sound]\ntype=synth\n")
-            with open(os.path.join(root, "configs", "all.struct.compack"), "w") as f:
+            with open(os.path.join(root, "configs", "osrs243", "all.struct.compack"), "w") as f:
                 f.write("77=struct_77\n")
             with open(os.path.join(root, "pack", "osrs243", "4_soundeffects.pack"), "w") as f:
                 f.write("12=grim_piano_a4\n")
-            types = config_text.param_types(os.path.join(root, "configs", "all.param"))
+            types = config_text.param_types(os.path.join(root, "configs", "osrs243", "all.param"))
             self.assertEqual(types["untyped"], None)
             self.assertEqual(types["members"], "boolean")
             names = config_text.Names(root)

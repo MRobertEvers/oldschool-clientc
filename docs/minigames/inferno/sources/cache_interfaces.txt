@@ -1,7 +1,7 @@
 # interfaces and clientscripts -- quoted from OSRS-Content/osrs-content/interfaces/*.if and scripts/*.cs2 (the decompiled CS2 suite)
 
 [161] toplevel_osrs_stretch    (pack/3_interfaces.pack:162)
-  why= ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:108 (+2)
+  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:108 (+2)
   [overlay_atmosphere]    (interfaces/toplevel_osrs_stretch.if:16)
   if3=yes    (interfaces/toplevel_osrs_stretch.if:17)
   type=0    (interfaces/toplevel_osrs_stretch.if:18)
@@ -25,7 +25,7 @@
   (only components overlay_hud, overlay_atmosphere quoted; the rest is the shared top level)
 
 [174] fade_overlay    (pack/3_interfaces.pack:175)
-  why= ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:207
+  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:207
   // Interface 174 â€” 5 components.    (interfaces/fade_overlay.if:1)
   // One block per component; fade_overlay.compack ties each block name to its    (interfaces/fade_overlay.if:2)
   // file id in the archive. `if3` selects the field set.    (interfaces/fade_overlay.if:3)
@@ -86,7 +86,7 @@
   halign=1    (interfaces/fade_overlay.if:63)
 
 [596] inferno_hp_hud    (pack/3_interfaces.pack:597)
-  why= name: inferno_hp_hud; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:179
+  why= name: inferno_hp_hud; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:179
   // Interface 596 â€” 10 components.    (interfaces/inferno_hp_hud.if:1)
   // One block per component; inferno_hp_hud.compack ties each block name to its    (interfaces/inferno_hp_hud.if:2)
   // file id in the archive. `if3` selects the field set.    (interfaces/inferno_hp_hud.if:3)

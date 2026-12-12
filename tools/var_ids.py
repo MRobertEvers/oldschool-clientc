@@ -3,7 +3,7 @@
 A var's name carries no id (docs/PACK_REVCONFIG.md, "Names, not ids, on
 disk"): `varp_<name>`, `varbit_<name>`, ours `varp_torirs_<name>`. A tool that
 needs the number reads it here, from the tables the server reads:
-`configs/all.<kind>.compack`, and our names (the tree's
+`configs/osrs243/all.<kind>.compack`, and our names (the tree's
 `pack/<rev>/<kind>.names`, and with `world` that world's own
 `configs/<world>/<kind>.names`), whose ids are the build's (tools/name_ids.py:
 a server-only var's id is computed, never stored).
@@ -36,7 +36,7 @@ def var_ids(content, world=None):
     import name_ids  # noqa: E402
     out = {}
     for kind in ("varp", "varbit", "varc"):
-        _read(os.path.join(content, "configs", "all.%s.compack" % kind), kind, out)
+        _read(os.path.join(content, "configs", "osrs243", "all.%s.compack" % kind), kind, out)
     for kind in ("varp", "varbit", "varc"):
         table = None
         if world is not None:

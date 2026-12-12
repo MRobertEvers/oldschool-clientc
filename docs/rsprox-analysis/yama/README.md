@@ -1,6 +1,6 @@
 # Yama's Domain: combat audit (RSProx)
 
-The fight's implementation is `OSRS-Content/osrs-content/server/scripts/minigames/minigame_chasm_of_fire/`:
+The fight's implementation is `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_chasm_of_fire/`:
 `yama_fight.rs2` (instance, entry, challenge, leaving), `yama_attacks.rs2` (the clock, slots, specials,
 damage, the kill), `yama_hazards.rs2` (waves, streaks, flares, glyphs, the P3 crash), `yama_judge.rs2`
 (portal, the Judge, the return, the end), `yama_debug.rs2` (the test's cheats), `configs/yama.npc`,

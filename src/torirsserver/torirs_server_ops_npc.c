@@ -23,7 +23,7 @@
  * field, and pushed 0 for every other param. It never consulted
  * `ToriRSServer_NpcParam`, which is loaded and public and would have answered; it
  * never reached `ToriRSServer_PushTypedParam`, so every result landed on the int
- * stack whatever `configs/all.param` declared; and it ignored `default=`.
+ * stack whatever `configs/osrs243/all.param` declared; and it ignored `default=`.
  *
  * That is invisible to every check this repo has. `gen_opcode_coverage.py`
  * keys off the presence of a `case SS_OP_*:` label, so 2529 has been counted as
@@ -226,7 +226,7 @@ ToriRSServer_OpsNpc(
     {
     /*
      * `[command,npc_param](param $param)(any)` — engine.rs2:563. One int in,
-     * one value out on whichever stack `configs/all.param` declares it on.
+     * one value out on whichever stack `configs/osrs243/all.param` declares it on.
      *
      * The cache half is keyed on `npc->type`, not on the slot: params belong to
      * the record, and an npc that has been through `npc_changetype` must read

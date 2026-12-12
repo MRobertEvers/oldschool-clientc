@@ -9,7 +9,7 @@
 >
 > **Both of those files do not exist.** There is no `pack/varp.pack` and no
 > `pack/varbit.pack` in this tree — `pack/` holds numbered cache archives, and
-> the name tables are `configs/all.varp.compack` / `configs/all.varbit.compack`.
+> the name tables are `configs/osrs243/all.varp.compack` / `configs/osrs243/all.varbit.compack`.
 > A check that reads nothing cannot confirm anything, and this one reported
 > "zero entries" because it found zero *files*.
 >
@@ -58,11 +58,11 @@ Wrong three times over.
 
 * **Those files do not exist.** `pack/` holds numbered cache archives
   (`3_interfaces.pack`, `12_clientscripts.pack`, …). The name tables are
-  `configs/all.varp.compack` and `configs/all.varbit.compack`.
-* **There are PIN entries.** `configs/all.varp.compack:606` is
-  `563=bankpin_2`; `configs/all.varbit.compack:1012` is
+  `configs/osrs243/all.varp.compack` and `configs/osrs243/all.varbit.compack`.
+* **There are PIN entries.** `configs/osrs243/all.varp.compack:606` is
+  `563=bankpin_2`; `configs/osrs243/all.varbit.compack:1012` is
   `1011=bankpin_anticracker`.
-* **varp 563 is fully occupied**, and by something live. `configs/all.varbit`:
+* **varp 563 is fully occupied**, and by something live. `configs/osrs243/all.varbit`:
 
   ```
   [ge_newoffer_quantity]  basevar=bankpin_2  startbit=0   endbit=30
@@ -202,7 +202,7 @@ feature and the server's job is to drive it.
 
 ## 5. What content owns
 
-`server/scripts/interface_bankpin/`:
+`server/scripts/osrs243/interface_bankpin/`:
 
 * **`scripts/bankpin.rs2`** — `~bankpin_ask` (open 213, fill the two strings the
   interface ships empty, park, return the number), `~bankpin_gate` (the

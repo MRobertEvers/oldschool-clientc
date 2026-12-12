@@ -34,13 +34,13 @@ QBD_SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
 QBD_SELFTEST = QBD / "scripts/rs2012_qbd_selftest.rs2"
 TD_PLAYER_HIT = TD / "scripts/rs2012_td_player_hit.rs2"
 DRAGON_CLAWS = TD / "scripts/rs2012_dragon_claws.rs2"
-ANTIFIRE_CONSTANTS = SCRIPTS / "player/configs/consumption/antifire.constant"
-ANTIFIRE_SCRIPT = SCRIPTS / "player/scripts/consumption/antifire_potion.rs2"
+ANTIFIRE_CONSTANTS = SCRIPTS / "osrs243/player/configs/consumption/antifire.constant"
+ANTIFIRE_SCRIPT = SCRIPTS / "osrs243/player/scripts/consumption/antifire_potion.rs2"
 # The official login and death scripts, or the world's own copies of them
 # (pack/torirs_extras/scripts.sources).
 _ARROWS = world.script_sources(world.DEFAULT_CONTENT)
-LOGIN = CONTENT / _ARROWS.get("server/scripts/player/login.rs2", "server/scripts/player/login.rs2")
-DEATH = CONTENT / _ARROWS.get("server/scripts/player/death.rs2", "server/scripts/player/death.rs2")
+LOGIN = CONTENT / _ARROWS.get("server/scripts/osrs243/player/login.rs2", "server/scripts/osrs243/player/login.rs2")
+DEATH = CONTENT / _ARROWS.get("server/scripts/osrs243/player/death.rs2", "server/scripts/osrs243/player/death.rs2")
 
 
 def integer_constants(text: str) -> dict[str, int]:

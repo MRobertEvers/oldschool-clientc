@@ -42,15 +42,15 @@ CALL = "~quest_journal("
 
 # (relative path, script header) -> why it is not a quest journal.
 NOT_A_QUEST_JOURNAL = {
-    ("interface_questjournal/scripts/quest_journal.rs2", "[proc,quest_journal_unwritten]"):
+    ("osrs243/interface_questjournal/scripts/quest_journal.rs2", "[proc,quest_journal_unwritten]"):
         "placeholder for a quest this world does not run",
-    ("skill_construction/scripts/poh_achievement_gallery.rs2", "[oploc1,poh_quest_list]"):
+    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[oploc1,poh_quest_list]"):
         "POH quest list reuses the journal interface",
-    ("skill_construction/scripts/poh_achievement_gallery.rs2", "[label,poh_adventure_log_read]"):
+    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[label,poh_adventure_log_read]"):
         "POH adventure log reuses the journal interface",
-    ("skill_construction/scripts/poh_achievement_gallery.rs2", "[debugproc,pohslayerlog]"):
+    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[debugproc,pohslayerlog]"):
         "POH slayer kill log reuses the journal interface",
-    ("quests/quest_recipefordisaster/scripts/recipefordisaster_journal.rs2", "[proc,rfd_overview_journal]"):
+    ("osrs243/quests/quest_recipefordisaster/scripts/recipefordisaster_journal.rs2", "[proc,rfd_overview_journal]"):
         "Recipe for Disaster's own row: text only at stages 1-2, then the subquest menu "
         "(clientscript 3757, RSProx index 4402 [53]); each subquest's journal carries the banner",
 }

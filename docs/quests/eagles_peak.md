@@ -100,8 +100,8 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_eaglepeak/configs/eaglepeak.constant` | Primary values, dialogue values, item counts, puzzle values, and coordinates | Uses native values, but omits state 30 and assigns remote destinations without their entry/unlock transaction |
-| `server/scripts/quests/quest_eaglepeak/configs/eaglepeak.varp` | Declares `eaglepeak` and `eaglepeak2` permanent/transmitted | Correct native ownership; retain |
+| `server/scripts/osrs243/quests/quest_eaglepeak/configs/eaglepeak.constant` | Primary values, dialogue values, item counts, puzzle values, and coordinates | Uses native values, but omits state 30 and assigns remote destinations without their entry/unlock transaction |
+| `server/scripts/osrs243/quests/quest_eaglepeak/configs/eaglepeak.varp` | Declares `eaglepeak` and `eaglepeak2` permanent/transmitted | Correct native ownership; retain |
 | `scripts/eaglepeak.rs2` | Charlie, start, books, metal feather, cavern, Nickolaus shout, feathers, completion, debug setup | Real triggers are present, but boost policy, dialogue, item recovery, completion transaction, and reward delivery are wrong or incomplete |
 | `scripts/asyff.rs2` | Shared Asyff Talk/Trade and disguise recipe | Real shop opens; quest recipe demands four empty slots unnecessarily, replacement pricing/quantity is wrong, and transactions are not failure-safe |
 | `scripts/bronze_room.rs2` | Net, four winches, bronze feather, tunnels | Broad global loc scanning and 500-tick transformations combine per-player bits with shared scenery; pre-trigger winch policy and visual lifecycle are incomplete |
@@ -120,19 +120,19 @@ soft paths correct.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | No Eagles' Peak arm exists; dbrow 122 falls to `~quest_journal_unwritten` and tells the player the world does not run the quest |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes state 40 only; appropriate for registry setup, not evidence of XP, box-trap, route, or diary delivery |
-| `server/scripts/quests/scripts/questpoints.rs2` | Shared QP, completed-count, jingle, and modern reward scroll | Correctly paints the dbrow reward; it does not grant the icon item and cannot make the preceding non-atomic quest mutation safe |
-| `server/scripts/shop/varrock/scripts/fancy_clothes_store.rs2` | Asyff's ordinary Trade service | `~openshop` is live; old queue claims that the shop remains blocked are stale |
-| `server/scripts/areas/world/configs/m40_51.spawn` | Charlie | Correct production spawn at 2607,3264,0 |
-| `server/scripts/areas/world/configs/m36_54.spawn` | Campsite Nickolaus | Correct persistent `eaglepeak_nickolaus_campsite`; local trigger is now wired |
-| `server/scripts/areas/world/configs/m31_77.spawn` | Dungeon Nickolaus, guard, three hub eagles, optional journal object | Real NPC names are now wired, but `ep_transport_book01` has no Read handler |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | No Eagles' Peak arm exists; dbrow 122 falls to `~quest_journal_unwritten` and tells the player the world does not run the quest |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes state 40 only; appropriate for registry setup, not evidence of XP, box-trap, route, or diary delivery |
+| `server/scripts/osrs243/quests/scripts/questpoints.rs2` | Shared QP, completed-count, jingle, and modern reward scroll | Correctly paints the dbrow reward; it does not grant the icon item and cannot make the preceding non-atomic quest mutation safe |
+| `server/scripts/osrs243/shop/varrock/scripts/fancy_clothes_store.rs2` | Asyff's ordinary Trade service | `~openshop` is live; old queue claims that the shop remains blocked are stale |
+| `server/scripts/osrs243/areas/world/configs/m40_51.spawn` | Charlie | Correct production spawn at 2607,3264,0 |
+| `server/scripts/osrs243/areas/world/configs/m36_54.spawn` | Campsite Nickolaus | Correct persistent `eaglepeak_nickolaus_campsite`; local trigger is now wired |
+| `server/scripts/osrs243/areas/world/configs/m31_77.spawn` | Dungeon Nickolaus, guard, three hub eagles, optional journal object | Real NPC names are now wired, but `ep_transport_book01` has no Read handler |
 | `m53_149`, `m39_145`, and `m42_159` spawns | Desert boulder/eagles, jungle eagles, and polar eagles | Remote actors exist; desert boulder has no handler and vine/entry progression is not quest-owned |
-| `server/scripts/skill_hunter/scripts/box_trap.rs2` | Ferret and chinchompa trapping | Strong owner-slot machinery exists, but it gates all placement at state 40 instead of the canonical partial checkpoint; its debug proc directly completes the quest |
-| `server/scripts/skill_hunter/scripts/rabbit_hole.rs2` | Ferret flushing and white-rabbit spawn | Correctly requires completion in broad policy, but rabbit movement is a nearest-snare soft spawn rather than the authored random-hole route; its debug proc also directly completes the quest |
-| `server/scripts/skill_hunter/configs/box_trap.dbrow` | Ferret catch row | Correct named ferret row: Hunter 27, 115 XP, ferret item, and shaking-box loc |
-| `server/scripts/ladders_stairs/` | Remote cave/vine traversal | Generic categories/maplinks exist, but quest name handlers and missing vine/boulder policy leave access incoherent |
-| `server/scripts/quests/quest_atfirstlight/` and its dbrow | Downstream quest | Native prerequisite row references Eagles' Peak; that quest's own audit records that its start currently does not enforce either prerequisite |
+| `server/scripts/osrs243/skill_hunter/scripts/box_trap.rs2` | Ferret and chinchompa trapping | Strong owner-slot machinery exists, but it gates all placement at state 40 instead of the canonical partial checkpoint; its debug proc directly completes the quest |
+| `server/scripts/osrs243/skill_hunter/scripts/rabbit_hole.rs2` | Ferret flushing and white-rabbit spawn | Correctly requires completion in broad policy, but rabbit movement is a nearest-snare soft spawn rather than the authored random-hole route; its debug proc also directly completes the quest |
+| `server/scripts/osrs243/skill_hunter/configs/box_trap.dbrow` | Ferret catch row | Correct named ferret row: Hunter 27, 115 XP, ferret item, and shaking-box loc |
+| `server/scripts/osrs243/ladders_stairs/` | Remote cave/vine traversal | Generic categories/maplinks exist, but quest name handlers and missing vine/boulder policy leave access incoherent |
+| `server/scripts/osrs243/quests/quest_atfirstlight/` and its dbrow | Downstream quest | Native prerequisite row references Eagles' Peak; that quest's own audit records that its start currently does not enforce either prerequisite |
 | diary subsystem | Three post-quest travel tasks | Repository searches found no eagle-route diary trigger; direct teleport therefore cannot award the required tasks |
 
 ### Cache-native machinery already available

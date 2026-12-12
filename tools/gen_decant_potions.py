@@ -5,7 +5,7 @@ gen_decant_potions -- the decanting tables, from the cache's own dose ladders.
     tools/gen_decant_potions.py            # (re)write both files
     tools/gen_decant_potions.py --check    # fail if either file is stale
 
-Writes, under OSRS-Content/osrs-content/server/scripts/skill_herblore/configs/decanting/:
+Writes, under OSRS-Content/osrs-content/server/scripts/osrs243/skill_herblore/configs/decanting/:
 
   decant_potion.enum   one enum per dose ladder, int -> namedobj: 1..N the
                        N-dose obj, 0 the container the last dose leaves behind
@@ -42,7 +42,7 @@ from collections import defaultdict
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
-OUT_DIR = os.path.join(TREE, "server", "scripts", "skill_herblore", "configs", "decanting")
+OUT_DIR = os.path.join(TREE, "server", "scripts", "osrs243", "skill_herblore", "configs", "decanting")
 
 # Cache categories whose members are dose potions, and what each one is.
 CATEGORIES = {
@@ -95,7 +95,7 @@ LOSTCITY_NAMES = {
 
 def read_objs():
     objs, cur = {}, None
-    with open(os.path.join(TREE, "configs", "all.obj"), encoding="utf-8", errors="replace") as handle:
+    with open(os.path.join(TREE, "configs", "osrs243", "all.obj"), encoding="utf-8", errors="replace") as handle:
         for line in handle:
             m = re.match(r"\[(.+)\]\s*$", line)
             if m:

@@ -66,7 +66,7 @@ def namespace_for(filename):
 
     Two levels of index live in two directories and two spellings.
     `pack/<rev>/7_models.pack` names the archives of a cache index; the leading number is
-    part of the name. `configs/all.npc.compack` names the records inside one
+    part of the name. `configs/osrs243/all.npc.compack` names the records inside one
     archive, and the type is between the two dots. Reading only `.pack` skipped
     every config type, which is most of them.
     """

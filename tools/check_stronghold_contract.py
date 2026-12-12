@@ -28,6 +28,7 @@ STRONGHOLD_SCRIPT = (
     CONTENT
     / "server"
     / "scripts"
+    / "osrs243"
     / "areas"
     / "area_stronghold"
     / "scripts"
@@ -37,6 +38,7 @@ STRONGHOLD_MAPLINKS = (
     CONTENT
     / "server"
     / "scripts"
+    / "osrs243"
     / "areas"
     / "area_stronghold"
     / "configs"
@@ -46,11 +48,12 @@ GENERATED_MAPLINKS = (
     CONTENT
     / "server"
     / "scripts"
+    / "osrs243"
     / "ladders_stairs"
     / "configs"
     / "maplink.dbrow"
 )
-LOC_COMPACK = CONTENT / "configs" / "all.loc.compack"
+LOC_COMPACK = CONTENT / "configs" / "osrs243" / "all.loc.compack"
 # The tree's squares: maps/<rev>/, the first cache they were in.
 MAPS = Path(name_ids.tree_asset_dir(str(CONTENT), "maps"))
 

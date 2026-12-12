@@ -798,7 +798,7 @@ cp_binary_import(
 /*
  * The config groups no CP_Type decodes.
  *
- * A group with a decoder is text (`configs/all.<type>`); a group without one has
+ * A group with a decoder is text (`configs/osrs243/all.<type>`); a group without one has
  * no text form to take, and the tree used to hold nothing for it at all — so a
  * pack with no --base simply did not write it, and the packed cache's idx2 was
  * 20 groups where the original's was 41. The missing 21 are each a few hundred

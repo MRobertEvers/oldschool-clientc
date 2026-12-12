@@ -2,7 +2,7 @@
 
 Status: `verified-modern` (2026-09-09, gp-cook-t1) — P0 shipped-but-shit gaps
 are closed and 12 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_cook/scenes/` (see §12).
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/` (see §12).
 Dairy-cow Milk is canonical `fat_cow` `[oploc1]` (Cold War keeps Steal-cowbell
 `[oploc2]`), Cook-o-matic is gated to `%cookquest = 2`, hand-in is one atomic
 `~cooks_assistant_commit`, and `selftest_quest_cook` walks start → complete
@@ -125,9 +125,9 @@ Mandatory cross-directory surfaces include:
 
 | Surface | Relationship / modernization requirement |
 | --- | --- |
-| `configs/all.dbrow` | Preserve native ID 1, metadata, state 2, 1 QP, 300 Cooking XP, and speedrun row |
-| `configs/all.loc` | `fat_cow`, hopper/controls/bin, and `cooksquestrange` native operations and morphs |
-| `configs/all.obj` | Empty/filled bucket, egg, grain, empty pot, and pot of flour lifecycle |
+| `configs/osrs243/all.dbrow` | Preserve native ID 1, metadata, state 2, 1 QP, 300 Cooking XP, and speedrun row |
+| `configs/osrs243/all.loc` | `fat_cow`, hopper/controls/bin, and `cooksquestrange` native operations and morphs |
+| `configs/osrs243/all.obj` | Empty/filled bucket, egg, grain, empty pot, and pot of flour lifecycle |
 | `areas/world/configs/m49_51.spawn` | Canonical dairy cow and nearby egg spawns |
 | `areas/world/configs/m50_50.spawn` | Castle kitchen Cook, range, and empty-pot source |
 | `general_use/scripts/windmills.rs2` | Shared grain-to-flour mechanic for Mill Lane Mill and other windmills |
@@ -298,7 +298,7 @@ Because the range is physically accessible in the kitchen, a state-0 or state-1
 player can click it and receive the completion reward's lower burn chance. The
 Wiki contract says the Cook stops non-completers from using it.
 
-Separately, `server/scripts/selftest_useon.rs2` declares the exact production
+Separately, `server/scripts/osrs243/selftest_useon.rs2` declares the exact production
 trigger `[oplocu,cooksquestrange]`. It writes `%mock_quest_progress` and does not
 decline to the generic oven-category handler. Exact-name trigger specificity
 therefore shadows item-on-range cooking for every player, before and after the
@@ -515,20 +515,20 @@ only`). Not playthrough evidence. No boss; no boss cheat.
 
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP`). 12 BMPs
-under `OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_cook/scenes/`
+under `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/01_talk_cook.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/03_range_denied.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/04_oploc_dairy_cow.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/05_take_egg.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/06_hopper_fill.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/07_hopper_operate.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/08_millbase_take.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/09_handin.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/10_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/11_postquest_retalk.png`
-- `osrs-content/server/scripts/selftest/quests/quest_cook/scenes/12_range_allowed.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/01_talk_cook.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/03_range_denied.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/04_oploc_dairy_cow.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/05_take_egg.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/06_hopper_fill.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/07_hopper_operate.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/08_millbase_take.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/09_handin.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/10_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/11_postquest_retalk.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/12_range_allowed.png`
 
 Gate D: **verified-modern**.

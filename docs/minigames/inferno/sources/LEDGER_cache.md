@@ -18,7 +18,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
   OSRS-Content at commit `c70422bdf6` (2026-10-03, branch `matthew-mbp-m4-waves-b1`); the
   binary cache is not read.
 - **Config files:**
-  - each `configs/all.<kind>` with its `configs/all.<kind>.compack` (`id=symbol`), for npc,
+  - each `configs/osrs243/all.<kind>` with its `configs/osrs243/all.<kind>.compack` (`id=symbol`), for npc,
     seq, spotanim, loc, obj, varp, varbit, enum, dbrow and struct;
   - name tables `pack/4_soundeffects.pack`, `pack/3_interfaces.pack`,
     `pack/6_musictracks.pack`, `pack/11_musicjingles.pack` and `pack/12_clientscripts.pack`;
@@ -33,7 +33,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
 
   The two boxes surround the two placements of `inferno_entrance` 30352: m38_80 at 61,4
   and m38_79 at 56,51. Our `^inferno_entrance_walk` is 0_38_79_56_51, and TzHaar-Ket-Keh
-  is spawned at 2494,5113 by `server/scripts/areas/world/configs/m38_79.spawn:66`.
+  is spawned at 2494,5113 by `server/scripts/osrs243/areas/world/configs/m38_79.spawn:66`.
 
 ## Selection rules (the cache decides; each record's `why=` line names the rule that chose it)
 
@@ -90,7 +90,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
      (a Kronos id) although no script of ours names it.
 5. **By map.** These are every loc the map files above place in the selected area.
 6. **By reference.** A record is selected when a non-comment line of
-   `server/scripts/minigames/minigame_inferno/` (scripts and configs) or of
+   `server/scripts/osrs243/minigames/minigame_inferno/` (scripts and configs) or of
    `npc_combat/i/inferno_*.combat` names its symbol.
    - Tokens behind `$`, `^`, `~` and `@` (locals, constants, procs, labels) are skipped.
    - When a token names records of more than one kind, the call it sits in decides

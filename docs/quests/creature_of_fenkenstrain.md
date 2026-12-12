@@ -214,11 +214,11 @@ Mandatory cross-directory surfaces include:
 
 | Surface | Relationship / modernization requirement |
 | --- | --- |
-| `configs/all.dbrow` | Preserve ID 71, end 9, skill/boost policy, 2 QP, 1,000 XP, and partial prerequisite exception |
-| `configs/all.varp` / `all.varbit` | Native varp 399, `%fenk_flags` layout, and the conflicting packed varbit |
-| `configs/all.npc` | Doctor, tower Doctor, Rologarth forms, Gardener multis, and three Experiment variants |
-| `configs/all.loc` | Sign, bookcases, memorials, graves, keyed doors, chest, cupboard, cane pile, fireplace, table, conductor, clock, stairs/ladders |
-| `configs/all.obj` | Brain, amulets, keys, body parts, brush/canes, mould/conductor, letter/journal, and Ring of Charos |
+| `configs/osrs243/all.dbrow` | Preserve ID 71, end 9, skill/boost policy, 2 QP, 1,000 XP, and partial prerequisite exception |
+| `configs/osrs243/all.varp` / `all.varbit` | Native varp 399, `%fenk_flags` layout, and the conflicting packed varbit |
+| `configs/osrs243/all.npc` | Doctor, tower Doctor, Rologarth forms, Gardener multis, and three Experiment variants |
+| `configs/osrs243/all.loc` | Sign, bookcases, memorials, graves, keyed doors, chest, cupboard, cane pile, fireplace, table, conductor, clock, stairs/ladders |
+| `configs/osrs243/all.obj` | Brain, amulets, keys, body parts, brush/canes, mould/conductor, letter/journal, and Ring of Charos |
 | `areas/world/configs/m54_54.spawn` | World pickled-brain spawn at `(3492, 3474)` |
 | `areas/world/configs/m55_55.spawn` | Native castle Doctor/Gardener/Rologarth placements and state-driven tower actors |
 | `areas/world/configs/m54_155.spawn`, `m55_155.spawn` | Full shared Experiment Cave population already placed |

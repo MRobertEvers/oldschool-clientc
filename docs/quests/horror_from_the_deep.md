@@ -117,7 +117,7 @@ authority and must not override the pinned current sources or osrs239 cache.
 | Field | Native value / expected behavior |
 | --- | --- |
 | Cache row | `quest_horrorfromthedeep`; quest metadata ID 65 |
-| Implementation root | `server/scripts/quests/quest_horror` |
+| Implementation root | `server/scripts/osrs243/quests/quest_horror` |
 | Type / difficulty / length | Members quest / intermediate / short |
 | Release | 17 November 2004 |
 | Start | `horror_girlfriend_prequest` (Larrissa) |

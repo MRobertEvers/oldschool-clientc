@@ -6,7 +6,7 @@
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h).
  *
  *   Shop        a key; Open reads the builder's own pair under
- *               server/scripts/shop/edited/<key>/, else the generator's (the
+ *               server/scripts/osrs243/shop/edited/<key>/, else the generator's (the
  *               catalog's [label,<key>_open], read-only), else starts a new
  *               shop
  *   Owner npc   a name; Pick takes the Spawns panel's selected npc, else the
@@ -636,7 +636,7 @@ shop_find_generated(
         {
             const char* scripts = strstr(file, "/scripts/");
             const char* last = scripts;
-            /* The LAST "/scripts/": server/scripts/shop/<area>/scripts/<k>.rs2. */
+            /* The LAST "/scripts/": server/scripts/osrs243/shop/<area>/scripts/<k>.rs2. */
             while( last && (scripts = strstr(last + 1, "/scripts/")) != NULL )
                 last = scripts;
             if( last && last > file + 14 )

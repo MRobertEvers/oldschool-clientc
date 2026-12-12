@@ -245,8 +245,8 @@ def build_rows(tree, ref, refs_index):
     rows = []
     for ns, spec in sorted(NAMESPACES.items()):
         this_names, _this_ids = read_pack(
-            os.path.join(tree, "configs", "all.%s.compack" % ns))
-        this_records = read_config(os.path.join(tree, "configs", "all.%s" % ns),
+            os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
+        this_records = read_config(os.path.join(tree, "configs", "osrs243", "all.%s" % ns),
                                    full_key=True)
         lc_names, _lc_ids = read_pack(
             os.path.join(ref, "content", "pack", "%s.pack" % LC_PACK.get(ns, ns)))
@@ -402,7 +402,7 @@ def collisions(tree, ref, limit):
     out = []
     for ns in COLLISION_NAMESPACES:
         this_names, this_ids = read_pack(
-            os.path.join(tree, "configs", "all.%s.compack" % ns))
+            os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
         if not this_names:
             this_names, this_ids = read_pack(
                 os.path.join(name_ids.tree_pack(tree), "%s.pack" % ns))

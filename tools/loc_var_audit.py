@@ -17,8 +17,8 @@ world*, and there is nothing at the map square to click that would tell you so.
 
 It joins four sources that each know part of the truth and none know all of it:
 
-  configs/all.loc(.compack)     which locs transform, on what, into what
-  configs/all.varbit(.compack)  the carrier varp and bit range behind each name
+  configs/osrs243/all.loc(.compack)     which locs transform, on what, into what
+  configs/osrs243/all.varbit(.compack)  the carrier varp and bit range behind each name
   maps/*.jl2                    where a base loc is actually placed
   server/scripts/**/*.rs2       who reads the variable, who writes it, and
                                 which locs have an `[oplocN,...]` binding
@@ -206,13 +206,13 @@ def load_scripts(tree):
 def build_rows(tree):
     cfg = os.path.join(tree, "configs")
     loc_id_of = {}
-    for i, n in parse_compack(os.path.join(cfg, "all.loc.compack")).items():
+    for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.loc.compack")).items():
         loc_id_of.setdefault(n, i)
-    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "all.varbit.compack")).items()}
-    varp_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "all.varp.compack")).items()}
+    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.varbit.compack")).items()}
+    varp_id_of = {n: i for i, n in parse_compack(os.path.join(cfg, "osrs243", "all.varp.compack")).items()}
 
     varbit_def = {}
-    for name, fields in parse_blocks(os.path.join(cfg, "all.varbit")):
+    for name, fields in parse_blocks(os.path.join(cfg, "osrs243", "all.varbit")):
         varbit_def[name] = (
             fields["basevar"][0] if fields["basevar"] else None,
             int(fields["startbit"][0]) if fields["startbit"] else None,
@@ -225,7 +225,7 @@ def build_rows(tree):
     varp_decls = load_varp_decls(tree)
 
     refs = collections.defaultdict(list)
-    for lname, fields in parse_blocks(os.path.join(cfg, "all.loc")):
+    for lname, fields in parse_blocks(os.path.join(cfg, "osrs243", "all.loc")):
         # One opcode carries both switches; the full-key text states the one
         # a loc does not use as `-1` (or `null`, or `=default`, which the
         # filter already dropped). Neither is a variable.
@@ -415,7 +415,7 @@ def cmd_check_carriers(rows):
         for r in sorted(rs, key=lambda r: -r["placements"])[:4]:
             print(f"      {r['name']} (written by {', '.join(r['files'][:1]) or 'a carrier write'})")
     print("\nDeclare each in a server/scripts/**/*.varp with transmit=yes — see "
-          "server/scripts/general/configs/loc_transform_carriers.varp.")
+          "server/scripts/osrs243/general/configs/loc_transform_carriers.varp.")
     return 1
 
 

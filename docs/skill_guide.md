@@ -448,7 +448,7 @@ Proven to fail, by mutation:
 the cell carries. That mapping's ground truth is the fourth argument of each
 cell's onload in `interfaces/stats.if`, and the same numbers in the cache's
 `enum_681`. Nothing server-side parses an `.if`. Cache enums *are* loaded now
-(`configs/all.enum` rank-0 in `torirs_server_content.c` — see
+(`configs/osrs243/all.enum` rank-0 in `torirs_server_content.c` — see
 `docs/account_summary_server_reqs.md` §1); the skill-guide selftest still leaves
 the index↔name check to §4's screenshots rather than asserting it here.
 
@@ -459,14 +459,14 @@ the index↔name check to §4's screenshots rather than asserting it here.
 - **`player->last_verb` is written and read by nothing.** No `last_verb`
   command exists here or in the reference. The comment beside it claimed it was
   "where a RuneScript trigger reads them"; it is corrected.
-- **`configs/all.enum` is loaded by the server (rank-0).** Authored
+- **`configs/osrs243/all.enum` is loaded by the server (rank-0).** Authored
   `server/scripts/**/*.enum` still override on name. The claim that
   `torirs_server_content.c` walked `.enum` under `server/scripts` only is retired —
   see `docs/account_summary_server_reqs.md` §1. `enum(int, stat, enum_681, $i)`
   is expressible; the skill guide still does not need it server-side.
 - **The server's copy of every cache dbtable is an empty shell.** The `.dbtable`
   parser reads `column=name,type…` and `data=column,value…` (the authored
-  grammar); the machine-exported `configs/all.dbtable` / `all.dbrow` use
+  grammar); the machine-exported `configs/osrs243/all.dbtable` / `all.dbrow` use
   `columndef=N:name,type` / `values=N:0:v`. So `skill_guide_subsections` loads
   its *name and id* and zero columns, and its 196 rows carry no data. The
   skill guide does not care — the client reads those tables out of the cache —

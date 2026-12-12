@@ -4,7 +4,7 @@
 Each file is tools/poh_test_template.lua with this room's data spliced in at
 `--@DATA@`. The data is the content's own, never hand numbers:
 
-  rooms      poh_room rows that carry an add-room button (configs/all.dbrow)
+  rooms      poh_room rows that carry an add-room button (configs/osrs243/all.dbrow)
   hotspots   each [oploc5,<loc>] build handler in skill_construction/scripts,
              tied to the room by its poh_hotspot_runtime placements and to its
              poh_hotspot row by the names its body (and the procs it calls)
@@ -12,7 +12,7 @@ Each file is tools/poh_test_template.lua with this room's data spliced in at
   tiers      every poh_hotspot:builddata row of that hotspot, in panel order:
              materials, levels, hidden / upgrade-source flags (all.dbrow),
              xp and built loc (poh_runtime_generated.dbrow)
-  options    the built loc's op1..op4 (configs/all.loc)
+  options    the built loc's op1..op4 (configs/osrs243/all.loc)
   deep       tools/poh_test_deep.lua, spliced verbatim: what the furniture
              does (a teleport's landing, a tablet made, an item taken)
 
@@ -25,8 +25,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-SCRIPTS = os.path.join(CONTENT, "server", "scripts", "skill_construction", "scripts")
-RUNTIME = os.path.join(CONTENT, "server", "scripts", "skill_construction", "configs",
+SCRIPTS = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_construction", "scripts")
+RUNTIME = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_construction", "configs",
                        "poh_runtime_generated.dbrow")
 TEMPLATE = os.path.join(ROOT, "tools", "poh_test_template.lua")
 DEEP = os.path.join(ROOT, "tools", "poh_test_deep.lua")
@@ -81,9 +81,9 @@ def lua(value):
 
 def main():
     check = "--check" in sys.argv[1:]
-    db = read_sections(os.path.join(CONTENT, "configs", "all.dbrow"), lambda n: True)
+    db = read_sections(os.path.join(CONTENT, "configs", "osrs243", "all.dbrow"), lambda n: True)
     runtime_rows = read_sections(RUNTIME, lambda n: True)
-    locs = read_sections(os.path.join(CONTENT, "configs", "all.loc"),
+    locs = read_sections(os.path.join(CONTENT, "configs", "osrs243", "all.loc"),
                          lambda n: n.startswith("poh_") or "poh" in n)
 
     def table(name):

@@ -317,7 +317,7 @@ def main() -> int:
     args = parser.parse_args()
     path = (
         Path(args.tree)
-        / "server/scripts/minigames/minigame_wintertodt/scripts/wintertodt_rewards.rs2"
+        / "server/scripts/osrs243/minigames/minigame_wintertodt/scripts/wintertodt_rewards.rs2"
     )
     if not path.exists():
         print(f"wintertodt_reward_audit: missing {path}", file=sys.stderr)

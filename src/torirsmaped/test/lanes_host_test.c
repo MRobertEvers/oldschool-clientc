@@ -288,13 +288,13 @@ main(
     write_text(path, "jm2 base\n");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jl2", base);
     write_text(path, "jl2 base\n");
-    snprintf(path, sizeof(path), "%s/configs/all.loc", base);
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", base);
     write_text(path, "[a]\nx=1\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/lumbridge/configs/lumbridge.npc", base);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc", base);
     write_text(path, "[goblin]\nhp=5\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/lumbridge/scripts/old.rs2", base);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/lumbridge/scripts/old.rs2", base);
     write_text(path, "old\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/quests/q1/q1.rs2", base);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/q1/q1.rs2", base);
     write_text(path, "q1\n");
     snprintf(path, sizeof(path), "%s/npc_stats/g/goblin.stats", base);
     write_text(path, "base\n");
@@ -310,8 +310,8 @@ main(
         fprintf(stderr, "FAIL: not a sparse lane (%s)\n", why);
         return 1;
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(ToriRSMapEdLanes_IsLink(path), "server/scripts/areas starts as a link");
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243", lane.content);
+    check(ToriRSMapEdLanes_IsLink(path), "server/scripts/osrs243 starts as a link");
     snprintf(path, sizeof(path), "%s/npc_stats", lane.content);
     check(ToriRSMapEdLanes_IsLink(path), "npc_stats starts as a link");
 
@@ -344,42 +344,42 @@ main(
     calls = guard.calls;
     check(files->spawn_save(host.user_data, 50, 50, "spawn\n", 6) == EDITOR_HOST_OK, "a spawn file saves");
     check(guard.calls > calls, "the spawn asked the guard");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(!ToriRSMapEdLanes_IsLink(path), "server/scripts/areas was exploded for it");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/edited/configs/m50_50.spawn", lane.content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas", lane.content);
+    check(!ToriRSMapEdLanes_IsLink(path), "server/scripts/osrs243/areas was exploded for it");
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn", lane.content);
     check(text_is(path, "spawn\n"), "the spawn file is in the lane");
 
     calls = guard.calls;
-    check(files->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:goblin@areas/lumbridge/configs/lumbridge.npc", 0,
+    check(files->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:goblin@osrs243/areas/lumbridge/configs/lumbridge.npc", 0,
               "[goblin]\nhp=9\n", 14)
               == EDITOR_HOST_OK,
         "a server-overlay record saves");
     check(guard.calls > calls, "the record asked the guard");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/lumbridge/configs/lumbridge.npc", lane.content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc", lane.content);
     check(text_is(path, "[goblin]\nhp=9\n"), "the record's file is the lane's, edited");
 
     calls = guard.calls;
-    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:areas/lumbridge/scripts/old.rs2", 0, NULL, 0)
+    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:osrs243/areas/lumbridge/scripts/old.rs2", 0, NULL, 0)
               == EDITOR_HOST_OK,
         "a script is deleted");
     check(guard.calls > calls, "the delete asked the guard");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/lumbridge/scripts/old.rs2", lane.content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/lumbridge/scripts/old.rs2", lane.content);
     check(!exists(path), "the script is gone from the lane");
 
     calls = guard.calls;
-    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:areas/varrock/none.rs2", 0, NULL, 0) == EDITOR_HOST_OK,
+    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:osrs243/areas/varrock/none.rs2", 0, NULL, 0) == EDITOR_HOST_OK,
         "deleting a script nobody has is fine");
     check(guard.calls == calls, "and asks nothing of the guard");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/varrock", lane.content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/varrock", lane.content);
     check(!exists(path), "and makes no directory");
 
     /* A new directory inside a linked one: its mkdir must come after the
      * guard, or it is made in the base. */
     calls = guard.calls;
-    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:quests/q2/new.rs2", 0, "q2\n", 3) == EDITOR_HOST_OK,
+    check(files->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:osrs243/quests/q2/new.rs2", 0, "q2\n", 3) == EDITOR_HOST_OK,
         "a script in a new quest directory saves");
     check(guard.calls > calls, "the new script asked the guard");
-    snprintf(path, sizeof(path), "%s/server/scripts/quests/q2/new.rs2", lane.content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/q2/new.rs2", lane.content);
     check(text_is(path, "q2\n"), "the new script is in the lane");
 
     calls = guard.calls;
@@ -429,18 +429,18 @@ main(
 
         check(count == 7, "seven changes");
         check(find_change(rows, count, "maps/m50_50.jm2", TORIRSMAPED_LANE_CHANGE_MODIFIED), "the square, modified");
-        check(find_change(rows, count, "server/scripts/areas/lumbridge/configs/lumbridge.npc",
+        check(find_change(rows, count, "server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc",
                   TORIRSMAPED_LANE_CHANGE_MODIFIED),
             "the record's file, modified");
         check(find_change(rows, count, "npc_stats/g/goblin.stats", TORIRSMAPED_LANE_CHANGE_MODIFIED),
             "the ledger, modified");
-        check(find_change(rows, count, "server/scripts/areas/edited/configs/m50_50.spawn",
+        check(find_change(rows, count, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
                   TORIRSMAPED_LANE_CHANGE_ADDED),
             "the spawn file, added");
         check(find_change(rows, count, "editor/areas.txt", TORIRSMAPED_LANE_CHANGE_ADDED), "the areas, added");
-        check(find_change(rows, count, "server/scripts/quests/q2/new.rs2", TORIRSMAPED_LANE_CHANGE_ADDED),
+        check(find_change(rows, count, "server/scripts/osrs243/quests/q2/new.rs2", TORIRSMAPED_LANE_CHANGE_ADDED),
             "the new script, added");
-        check(find_change(rows, count, "server/scripts/areas/lumbridge/scripts/old.rs2",
+        check(find_change(rows, count, "server/scripts/osrs243/areas/lumbridge/scripts/old.rs2",
                   TORIRSMAPED_LANE_CHANGE_DELETED),
             "the script, deleted");
         if( count != 7 )

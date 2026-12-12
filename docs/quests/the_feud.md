@@ -21,7 +21,7 @@ infobox gives the release date as **4 April 2005**. The parity2c note's
 | [Menaphite Thug](https://oldschool.runescape.wiki/w/Menaphite_Thug?oldid=15267417) | 15267417, 2026-07-19 | The gang npcs you question and pickpocket |
 | Quest Helper `thefeud/TheFeud.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` ladder (0..27), sub-varbits (FEUD_VAR_TALK_GANGS, FEUD_VAR_MENABOSS, FEUD_VAR_BANDITBOSS, FEUD_TALK_VILLAGER), rewards |
 
-Cache: `configs/all.dbrow [quest_feud]` (id 77, startnpc `feud_ali_m`,
+Cache: `configs/osrs243/all.dbrow [quest_feud]` (id 77, startnpc `feud_ali_m`,
 endstate 28, 1 QP, Thieving 30 with no boostable column, 15,000 Thieving
 XP).
 

@@ -239,7 +239,7 @@ def load_seq_archives(scratch: Path) -> dict[int, set[int]]:
     high half names the archive — and two npcs animating out of the same archive
     are on the same rig. This avoids having to decode framemaps at all.
     """
-    path = scratch / "src530" / "configs" / "all.seq"
+    path = scratch / "src530" / "configs" / "osrs243" / "all.seq"
     if not path.exists():
         die(
             f"{path} is missing. Make it with:\n"

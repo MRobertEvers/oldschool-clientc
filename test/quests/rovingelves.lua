@@ -1,5 +1,5 @@
 -- Roving Elves. Rewritten by hand from quest_rovingelves's own scripts
--- (OSRS-Content/osrs-content/server/scripts/quests/quest_rovingelves/) --
+-- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_rovingelves/) --
 -- the scaffold's Quest Helper guess (real-OSRS Waterfall Quest traversal:
 -- log raft, ropes, falls door, crate key) does not match this port at all.
 -- This pack's rovingelves_seed.rs2 plants the seed at a fixed zone/coord

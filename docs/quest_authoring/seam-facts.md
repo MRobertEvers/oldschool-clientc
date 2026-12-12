@@ -1444,7 +1444,7 @@ is updated (LostCity updates first).
 
 (b) The Ribbiting Tale's npcs are placed as the cache's multinpc SHELLS
 (`ribbitingtale.spawn`: `frog_quest_marcellus`/`_gary`/`_sue`/`_dave`/`_jane`, 13401-13405,
-configs/all.npc:429457-429520), and Talk-to is bound on the shells (Trap 19). The live child
+configs/osrs243/all.npc:429457-429520), and Talk-to is bound on the shells (Trap 19). The live child
 follows `varbit_frog_quest` (`varbit_frog_quest_patch_unlocked` for Marcellus), read by VALUE
 with the last rung as the default for every larger value (Trap 28): Gary/Sue are "Frog" before
 stage 4, Dave/Jane a Talk-less "Frog" before stage 4, and Marcellus turns into the farmer (npc 12936)
@@ -1581,7 +1581,7 @@ from row 122 FAIL to 152/12 (`quest.stage.queen_fight` 170) with that one row ad
 Sea Troll Queen and sea trolls).** Neither npc had a server `.npc` block, so both fought on
 `npc_default.npc`'s 10 hitpoints and 1/1/1. Fixed in OSRS-Content 1ef7c1e7b9: the new
 `quest_swansong/configs/swansong.npc` comes from wiki Sea_Troll_Queen oldid 15215925 and Sea_troll
-oldid 15329222 (version "Level 79", id 4308), and the cache's `stat1..6` in `configs/all.npc` agree.
+oldid 15329222 (version "Level 79", id 4308), and the cache's `stat1..6` in `configs/osrs243/all.npc` agree.
 The Queen has 200 hp, 100/70/100, magic 150, Water Wave max 37, melee max 16 and speed 4. Each troll has
 100 hp, 60/60/60, crush, speed 3, max hit 7 and drops Bones. Her swing is
 `[ai_opplayer2,swan_seatroll_queen]` in `swansong_finale.rs2`; gaps-combat has how the fight goes
@@ -1631,7 +1631,7 @@ other's edits as its work.
 
 (a) **An artefact or a table offers only Examine, and its `[oploc1]` never fires (Another Slice of
 H.A.M.'s dig sites and specimen table).** The cache gives `slice_artifact_hotspot_0N_1`/`_2`
-("Artefact"/"Hole") and `slice_table_01` no op at all (`configs/all.loc:256904ff`, `257038`). In the
+("Artefact"/"Hole") and `slice_table_01` no op at all (`configs/osrs243/all.loc:256904ff`, `257038`). In the
 real game both are USES: wiki Another_Slice_of_H.A.M./Quick_guide oldid 14458352 #Excavation "Dig up
 artefacts from the ground with the trowel", "Use artefacts on the specimen table to clean them";
 Quest Helper's dig1..dig6 are trowel-highlighted ObjectSteps. Fixed in OSRS-Content f97d2dcd59: the
@@ -1999,7 +1999,7 @@ was left green for the orchestrator to reopen.
 (c) **The camera "detached after a walk-triggered rebuild" was a slipped pitfall** -- FIXED,
 `quest_regicide/scripts/regicide_traps.rs2`. `[label,regicide_jump_pitfall]`'s slip played
 `anim(human_death, 0)` and never ended it. The seq's last frame holds 20,000 client cycles
-(`configs/all.seq`, and LostCity 225 alike), and while a primary seq with postanim DELAYMOVE plays,
+(`configs/osrs243/all.seq`, and LostCity 225 alike), and while a primary seq with postanim DELAYMOVE plays,
 the client holds every walk the server sends (`World_MoverHeldByAnim`, the same as Client-TS
 `Client.ts` routeMove). So the player walked on server-side while his model, camera and minimap
 stayed at the pit, and every loc press answered `covered`. The client is faithful; no engine change.
@@ -2228,7 +2228,7 @@ tiles (wiki Brutus Strategy table: "Dash forward 4 Tiles"), and the special reso
 instead of 1. Two general facts came with it: measure a big npc's zones with `nc_size`, never from
 `npc_coord` alone; and a telegraphed special queued with `queue*(x, 1)` can never be dodged,
 because the player phase runs queues before movement (`torirs_server_world.c` `phase_player`),
-so use the telegraph sequence's own length (`configs/all.seq` frame cycles / 30; both Brutus
+so use the telegraph sequence's own length (`configs/osrs243/all.seq` frame cycles / 30; both Brutus
 telegraphs are 90 cycles = 3 ticks). Proof: `brutus_after2_b62` 15/15 stationary specials hit,
 sidesteps dodged 4/4; idesofmilk copy 92/0 with `killBrutus.margin` below full hp.
 
@@ -2714,7 +2714,7 @@ its page's 28** (test_fought_npcs_fight_on_engine_default_stats_and_the_evil_spi
 None of these records had a block with `hitpoints=` in any `.npc` section (`npc_def_seed_from_cache`
 copies only the cache's bonus params and attackrate), so each fought at `npc_default.npc`'s 10 hp
 and 1/1/1. Each now has a quest-local block from its wiki Infobox Monster at a pinned oldid,
-compared with its `configs/all.npc` record (both cited in the block header);
+compared with its `configs/osrs243/all.npc` record (both cited in the block header);
 `tools/check_quest_combat_contract.py` `check_test_fought_npc_blocks` pins every line and the
 combat manifest row pins the oldid. The full list and the spirit's `[ai_opplayer2,deal_evil_spirit]`
 are in gaps-combat "A quest boss with no `hitpoints=`". Real stats move the fights: thefeud,

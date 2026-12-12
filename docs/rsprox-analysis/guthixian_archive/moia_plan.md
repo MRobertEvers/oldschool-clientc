@@ -9,7 +9,7 @@ wiki (`sources/Moia.wiki`, `sources/TFA_Strategies.wiki`; the live page re-read
 anyone within two tiles", the countdown "above her health bar", and the cough.
 Moia is the west third boss (beside Dreadnoth), the room after Ezekiel.
 
-Content: `OSRS-Content/osrs-content/server/scripts/areas/area_guthixian_archive/`
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_guthixian_archive/`
 `scripts/tfa_moia.rs2`, `configs/tfa_moia.npc`, `configs/tfa_west.constant`.
 Test: `test/guthixian_archive/tfa_moia.lua` (`::tfaroom 8 2`).
 Tools (scratch, reproducible from the transcripts): `tools/boss_view.py`,

@@ -18,7 +18,7 @@ from the OSRS wiki and Quest Helper's `mountaindaughter/MountainDaughter.java`.
 | [The Kendal](https://oldschool.runescape.wiki/w/The_Kendal?oldid=15199460) | 15199460, 2026-04-28 | The boss: level 70, 50 hitpoints, max hit 9, crush, attack speed 4, aggressive |
 | Quest Helper `mountaindaughter/MountainDaughter.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` 0..60 -> complete 70 |
 
-Cache: `configs/all.dbrow [quest_mountaindaughter]` (endstate 70, 2 QP).
+Cache: `configs/osrs243/all.dbrow [quest_mountaindaughter]` (endstate 70, 2 QP).
 Progress is `%mdaughter_quest_var`. The sub-tasks are
 `%mdaughter_relations_var`, `%mdaughter_food_var` and
 `%mdaughter_burial_state`.

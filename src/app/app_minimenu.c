@@ -2609,7 +2609,7 @@ app_minimenu_run_option(
      * print what comes back), so `cache.osrs239` states not one of them. This
      * client answers Examine off the record, so the text is carried in the
      * content pack instead, under the same opcode 3 the field has always had:
-     * tools/import_examine.py writes configs/examine.{npc,loc} and the bake puts
+     * tools/import_examine.py writes configs/osrs243/examine.{npc,loc} and the bake puts
      * them in the npc and loc archives. A pristine cache therefore still shows
      * the fallback, and a content-baked one does not.
      */

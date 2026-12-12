@@ -17,7 +17,7 @@
  * the quest being worked on.
  *
  * The text is RuneScript as THIS content tree writes it, line for line from
- * files that build (server/scripts/quests/quest_cook, areas/ardougne_east/
+ * files that build (server/scripts/osrs243/quests/quest_cook, areas/ardougne_east/
  * scripts/brother_omad.rs2, interface_chat/scripts/chat.rs2): `~chatnpc_anim`
  * with a `^chat_` mood, `~p_choice2` returning the option's number, `!` for
  * "is not", `inv_freespace(inv)` before an `inv_add`. A snippet that names a
@@ -126,7 +126,7 @@ Editor_SnippetRender(
 /* ---- a new quest's files ------------------------------------------------------
  *
  * "New quest" (the Triggers panel) starts a quest as three files under
- * server/scripts/quests/quest_<name>, modelled on quests/quest_cook:
+ * server/scripts/osrs243/quests/quest_<name>, modelled on quests/quest_cook:
  *
  *   configs/quest_<name>.varp      the quest's variable, under the name the
  *                                  panel listed ([varp_torirs_<name>_quest],

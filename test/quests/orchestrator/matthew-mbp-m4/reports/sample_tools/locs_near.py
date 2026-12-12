@@ -14,14 +14,14 @@ def load():
     if os.path.exists(CACHE):
         return pickle.load(open(CACHE, "rb"))
     ids = {}
-    for line in open(BASE + "/configs/all.loc.compack"):
+    for line in open(BASE + "/configs/osrs243/all.loc.compack"):
         if "=" in line:
             a, b = line.strip().split("=", 1)
             if a.isdigit():
                 ids[int(a)] = b
     info = {}
     cur = None
-    for line in open(BASE + "/configs/all.loc", errors="replace"):
+    for line in open(BASE + "/configs/osrs243/all.loc", errors="replace"):
         line = line.rstrip("\n")
         m = re.match(r"^\[(.+)\]$", line)
         if m:

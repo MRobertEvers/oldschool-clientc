@@ -356,7 +356,7 @@ through.
 
 **The bar this sets: the port must emit a diff of display names for every
 resolved record, and a human signs it off.** Not a blocker, a review artifact.
-It is cheap (the data is in `configs/all.<type>` already) and it is the only
+It is cheap (the data is in `configs/osrs243/all.<type>` already) and it is the only
 thing that catches a name that resolved to the wrong record. **Landed 2026-08-01
 as `tools/port_name_diff.py --check`, inside `make -C src test-port`** (§14.3):
 an unsigned row, a changed verdict or a deleted row is a build failure.
@@ -407,7 +407,7 @@ Two of these families are already documented as *deliberately* unimplemented in
   **the single highest-leverage item in this whole document.**
   **`oc_param` (351 of the 605) and `nc_param` are now done — see §10.3.** The
   claim that the data did not exist turned out to be stale twice over:
-  `configs/all.param` has carried the type of every param all along, unpacked by
+  `configs/osrs243/all.param` has carried the type of every param all along, unpacked by
   cachepack and read by nothing, and the npc records' params were already being
   decoded and discarded inside `torirs_server_npcinfo.c`.
 
@@ -640,7 +640,7 @@ The 55 `.png` sprites belong to this decision, not to the asset decision (§3).
 
 ### 7.4 `p_choice` — 28 % of the tree, and it is not hopeless
 
-`OSRS-Content/osrs-content/server/scripts/interface_chat/scripts/chat.rs2`
+`OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/scripts/chat.rs2`
 already records the finding: rev 230's option dialogue is interface **219
 `chatmenu`**, and its component list is exactly
 
@@ -1159,7 +1159,7 @@ value they both state. What the import missed is a *shape*, not a value — the
 poisoned variants and the med helms. `adamant_dagger` was here and
 `adamant_dagger_p` was not.
 
-Landed as `server/scripts/skill_combat/configs/equipment_lostcity.obj`, a third
+Landed as `server/scripts/osrs243/skill_combat/configs/equipment_lostcity.obj`, a third
 file rather than lines in `equipment.obj` (which is generated and says so). 77
 records: 28 LostCity states and the base item here corroborates, 2 LostCity alone
 (`excalibur`, `ibanstaff`), 47 derived to the further poison charges — and that
@@ -1243,7 +1243,7 @@ game.
 
 ### Cook's Assistant — ported, and playable
 
-`server/scripts/quests/quest_cook/`, plus the Cook's spawn and his roster block.
+`server/scripts/osrs243/quests/quest_cook/`, plus the Cook's spawn and his roster block.
 Every id re-resolved by name; one of the four moved (`cook`, npc 278 → 4626) and
 three did not, which is §1's shape in miniature.
 
@@ -1379,7 +1379,7 @@ bones                        3210 3215 0 28
 
 The `====` markers are the ones the `.jm2` used, kept so the file reads the same
 way to anyone who knows that format. Two things differ, and both are the point:
-**names, not ids** (resolved against `configs/all.npc.compack` /
+**names, not ids** (resolved against `configs/osrs243/all.npc.compack` /
 `all.obj.compack`, and an unresolved one is a load error), and **absolute world
 tiles**, not `local_x local_z` within a square, because the file is no longer
 keyed by a square.
@@ -1435,7 +1435,7 @@ genuinely disposable.
 §5.1 called the param family "blocked on data rather than on effort", quoting
 `osrs230_mockserver.md` §3.13d: *no decoder here keeps a general per-record param
 table to answer that from*. That was true of the decoders. It was **not true of
-the tree** — `configs/all.param` has carried the declared type of all 2,634
+the tree** — `configs/osrs243/all.param` has carried the declared type of all 2,634
 params the whole time, unpacked by cachepack and read by nothing, because
 `configs/` is write-only (`CONTENT_ARCHITECTURE.md` §3.5).
 
@@ -1451,7 +1451,7 @@ Landed:
   is not a claim). Per-obj vectors would be 11,712 allocations for the same
   bytes, and this tree has already been through one pass of shrinking the boot
   heap. Boot RSS is 130 MB, so the table is about 1 %.
-- **`ToriRSServer_ContentParamType`** — the declarations, from `configs/all.param`.
+- **`ToriRSServer_ContentParamType`** — the declarations, from `configs/osrs243/all.param`.
   This is the **first runtime reader of anything in `configs/`**, which makes
   §3.5's "write-only" one third less true.
 - **`SS_OP_OC_PARAM`**, typed by the declaration, because that is what the script
@@ -1495,7 +1495,7 @@ failure `runtime_typed` names, so a test that could not tell them apart would
 have been worse than none.
 
 Both are driven by `[proc,selftest_oc_param]` and
-`[proc,selftest_oc_param_string]` in `server/scripts/selftest.rs2`, against
+`[proc,selftest_oc_param_string]` in `server/scripts/osrs243/selftest.rs2`, against
 `cache.osrs239`'s own values (`magic_longbow` rangeattack 69, attackrate 6;
 `amulet_of_glory` param_451 `"Rub"`).
 
@@ -1538,7 +1538,7 @@ The negatives are deliberate — every bonus a goblin carries is −15, so a tab
 that read the field unsigned would still answer something.
 
 **Fixed since:** both opcodes now answer an absent row with the `default=` the
-param's `configs/all.param` block states (469 declare one, 365 of those `-1`),
+param's `configs/osrs243/all.param` block states (469 declare one, 365 of those `-1`),
 and the selftest pins the absent-with-default cases through both tables. What
 remains — `defaultstr=` unread, overlay `.param` declarations not walked — is
 recorded in `docs/osrs230_mockserver.md` §"What oc_param and nc_param still
@@ -1742,7 +1742,7 @@ authored row under its param *id* as well as into the named C field, and
 `CONTENT_ARCHITECTURE.md` §3.1's own merge. Measured: 39 npc defs, 205 authored
 rows. This is a partial close of §7 item 1: the overlay params' **values** are
 now script-visible; their **types** still are not, because `load_param_types`
-reads only `configs/all.param`.
+reads only `configs/osrs243/all.param`.
 
 Three smaller findings, all measurements rather than opinions:
 
@@ -2248,7 +2248,7 @@ the behaviour on this side, and the failure mode is symmetric — porting
 schema nothing was asking for. Neither call is about which representation is
 tidier.
 
-**Landed:** `server/scripts/drop_tables/scripts/`, one file per reference file
+**Landed:** `server/scripts/osrs243/drop_tables/scripts/`, one file per reference file
 so the two trees diff, 69 of 71, **4,030 lines**. **137 npc-family bindings** —
 136 `[ai_queue3]` and one `[opnpc1,jonny_the_beard]` — plus 22 `[label]`s and 6
 `[proc]`s. (`port_droptables_check --report` prints **175**; that is the whole
@@ -2462,7 +2462,7 @@ place: the binding count, which was the tree-wide 175 rather than the slice's
 137, and the obj-name count, which was 293 rather than 282):
 
 ```sh
-D=OSRS-Content/osrs-content/server/scripts/drop_tables/scripts
+D=OSRS-Content/osrs-content/server/scripts/osrs243/drop_tables/scripts
 ls $D | wc -l; cat $D/*.rs2 | wc -l              # 69 files, 4,030 lines
 grep -ho '^\[[a-z_0-9]*' $D/*.rs2 | sort | uniq -c  # 136 ai_queue3, 22 label, 6 proc, 1 opnpc1
 grep -c '^\[ai_queue3,_' $D/*.rs2 | grep -v ':0'    # the six category subjects
@@ -2601,7 +2601,7 @@ rather than a day.
 
 | what | method |
 |---|---|
-| §4's resolution table | parse `id=name` on both sides — this tree's `configs/all.<t>.compack` + `pack/*.pack` + `interfaces/*.compack`, the reference's `content/pack/*.pack`; walk the reference's authored tree with `_unpack/` and `_test/` pruned; a name is *referenced* when it appears as a token in a `.rs2` or config; `ref_rs2` restricts to `.rs2`. Corpus this run: 1,265 `.rs2`, 109 `.constant`, 159 `.if`, 21 config extensions |
+| §4's resolution table | parse `id=name` on both sides — this tree's `configs/osrs243/all.<t>.compack` + `pack/*.pack` + `interfaces/*.compack`, the reference's `content/pack/*.pack`; walk the reference's authored tree with `_unpack/` and `_test/` pruned; a name is *referenced* when it appears as a token in a `.rs2` or config; `ref_rs2` restricts to `.rs2`. Corpus this run: 1,265 `.rs2`, 109 `.constant`, 159 `.if`, 21 config extensions |
 | §4.1's diff | now committed — `port_name_diff.py`. The scratch version additionally reported the **strict** (`a.lower()==b.lower()`) and **normalised** (strip `<col>` tags and punctuation) counts side by side, which is how "only 9 of 652 differences are pure formatting" was measured |
 | §4's swap sweep | for every namespace with a name table on both sides, look for `lc[A]==mod[B] && lc[B]==mod[A]`; then for cycles >2 (a permutation over one id set); then for display-name transpositions; then for duplicate names inside each side's own tables. Result this run: one 2-cycle, nothing else |
 | §5's opcode table | the engine's generated coverage header against a token scan of the reference's `.rs2` |
@@ -2673,7 +2673,7 @@ From the brief, with what each one costs given the measurements:
 3. **`ToriRSServer` boots with no "did not resolve".** Requires 1.
 4. **The existing 38 npc / 776 loc Lumbridge content keeps working.** This is an
    addition — but the first slice lands **on top of an existing port of the same
-   npcs**. `server/scripts/areas/lumbridge/scripts/` already holds `bob.rs2`,
+   npcs**. `server/scripts/osrs243/areas/lumbridge/scripts/` already holds `bob.rs2`,
    `hans.rs2`, `father_aereck.rs2`, `citizens.rs2` and `tutors.rs2`, binding
    `[opnpc1,bob]`, `[opnpc3,bob]`, `[opnpc1,hans]`, `[opnpc3,hans]`,
    `[opnpc1,father_aereck]` among others. LostCity's `areas/area_lumbridge/`
@@ -2753,7 +2753,7 @@ is why none of them had ever produced a failing check.
 | layer | what it did with a name nothing knows | now |
 |---|---|---|
 | `torirs_server_content.c` `apply_param` | `ToriRSServer_ContentSymbol` maps the literal `null` to -1 **by design**, and maps a miss to -1 too. So `param=death_drop,bones_TYPO` loaded at **0 errors** and the npc dropped nothing — indistinguishable from `param=death_drop,null` | `ToriRSServer_ContentSymbolChecked` separates the two; the four symbolic npc params go through it |
-| `torirs_server_content.c` `load_param_types` | a `[block]` in `configs/all.param` naming a param its own `.compack` does not list was skipped in silence, leaving `type` 0 and `default` 0 — so `push_typed_param` answered every absent row with 0 instead of the declared default | a content error naming file and line |
+| `torirs_server_content.c` `load_param_types` | a `[block]` in `configs/osrs243/all.param` naming a param its own `.compack` does not list was skipped in silence, leaving `type` 0 and `default` 0 — so `push_typed_param` answered every absent row with 0 instead of the declared default | a content error naming file and line |
 | `cachepack` `pack_server_type` | a field value that named nothing was counted, the field was **skipped**, and the band read back as *absent* — which the param-defaults path answers with the declared default. A second silent default one layer below the first. `cp_pack_server_run` returned 1 regardless | the value is an error and reaches the exit status |
 | `sscompile` | a constant declared twice was appended twice and an **unstable** `qsort` picked the winner, while `torirs_server_content.c` errors on the second declaration — the compiler was *looser than the server it feeds* | `SSC_SymbolsValidate`, fatal before the first line is compiled |
 
@@ -3167,7 +3167,7 @@ in the server dispatched `-1` on the strength of it:
 Measured: **cache.osrs239 states a non-zero `category` on 9,149 of its 16,292 npc
 records.** `dat2_config_npc.c:666` has decoded config opcode 18 into
 `RSCache_Dat2ConfigNpc.category` the whole time, `:158` re-encodes it, cachepack
-round-trips it, and `configs/all.npc` carries all 9,149 lines. It was unread, not
+round-trips it, and `configs/osrs243/all.npc` carries all 9,149 lines. It was unread, not
 absent — and the distance between those two words is the entire middle rung of
 the trigger lookup for the npc domain.
 
@@ -3192,8 +3192,8 @@ the id **this tree's own records carry**, resolved member by member:
 ```
 LostCity `.npc` blocks saying `category=bank_teller`
   -> 6 record names
-  -> configs/all.npc.compack   (name -> osrs239 npc id)
-  -> those records' own `category=` in configs/all.npc
+  -> configs/osrs243/all.npc.compack   (name -> osrs239 npc id)
+  -> those records' own `category=` in configs/osrs243/all.npc
   -> all six say 249
   -> `249=bank_teller` is READ, not chosen.
 ```
@@ -3373,7 +3373,7 @@ rung exists to prevent.
   CONTENT_ARCHITECTURE §8.2(c) verbatim: **a namespace that cannot grow is a
   bug.** Promoting it is §9 step 3c-0, which had not landed when this stage ran.
   A second trap comes with it, and it is not this stage's to fix:
-  `ss_allocate.py`'s `pack_path()` returns `configs/all.<ns>.compack`
+  `ss_allocate.py`'s `pack_path()` returns `configs/osrs243/all.<ns>.compack`
   unconditionally, while `torirs_server_content.c`'s `pack_kind_is_config()` puts
   `category` in `pack/<ns>.pack` — so the moment `category` is promoted the
   allocator will write a file nothing reads.
@@ -3383,7 +3383,7 @@ rung exists to prevent.
   orphans, not 20: `battle_mage` joined them. Every one was re-checked for an
   authorable id and none has one.
 - **89 loc categories.** `dat2_config_loc.c:1009` throws opcode 61 away
-  (`case 61: g2(buffer); // Skip unsigned short`), so `configs/all.loc` carries
+  (`case 61: g2(buffer); // Skip unsigned short`), so `configs/osrs243/all.loc` carries
   **0** `category=` lines and the crawl has nothing to resolve against. Fixing it
   is an rscache write-path change (`EXCEPTIONS.md` first, byte-exact round-trip
   is the bar) *and* moving `torirs_server_content.c`'s two-valued door enum off the
@@ -3723,12 +3723,12 @@ a checkable claim rather than a convention.**
    cache's 33834 and its base of 40000 and all twelve are `obj_<id>` layer-0
    filler, not allocations.
 3. **`ss_allocate.py`'s `pack_path()` was unconditionally
-   `configs/all.<ns>.compack`**, while `torirs_server_content.c`'s `pack_kind_is_config()`
+   `configs/osrs243/all.<ns>.compack`**, while `torirs_server_content.c`'s `pack_kind_is_config()`
    puts `category`, `stat`, `component` and `3_interfaces` in `pack/<ns>.pack`.
    Latent, because none of the four is `ids = server` today — and armed, because
    §16.7 wants `category` promoted so the 20 orphan npc categories can get an id.
    The moment that landed, the allocator would have written
-   `configs/all.category.compack`, which nothing reads, while `pack/category.pack`
+   `configs/osrs243/all.category.compack`, which nothing reads, while `pack/category.pack`
    went untouched. `CONTENT_ARCHITECTURE.md` §8.2(c), a fourth time. Fixed here so
    3b's blocker can be cleared without shipping with it.
 
@@ -3857,7 +3857,7 @@ thing.
   hits each. A struct here would be 733 `param=` references nothing reads. Both
   are engine work and a prerequisite, not a follow-up.
 - **No param *values* are readable, and that is unchanged.** `load_param_types`
-  opens `configs/all.param` only and `walk_configs` has no `.param` pass, so the
+  opens `configs/osrs243/all.param` only and `walk_configs` has no `.param` pass, so the
   27 params landed here — and the 17 this tree already had — keep `type` 0 and
   `default` 0 at runtime. Nothing references them yet, which is why landing the
   declarations is safe today and why the overlay walk has to land before anything
@@ -3907,7 +3907,7 @@ human decision per name, and most of them are not made.
 
 All five reverted; the content tree was verified clean after each.
 
-**The carrier set is read, never derived.** `configs/all.varbit`'s `basevar=` key
+**The carrier set is read, never derived.** `configs/osrs243/all.varbit`'s `basevar=` key
 is the only statement anywhere of which varp a varbit lives inside, and both
 readers use it: sscompile parses the record file (2,872 carriers), the engine
 builds the same reverse index out of config group 14 at boot (`torirsserver: 2872
@@ -4139,7 +4139,7 @@ Method, stated because every previous count of this used a different one: a name
 is *referenced* when it appears as a token anywhere in the reference's authored
 tree (`_unpack`/`_test` excluded) **other than** as the `[name]` header of a
 `.<ns>` file declaring it — otherwise every authored record reads as a reference
-to itself. A name is *unresolved* when this tree's `configs/all.<ns>.compack`
+to itself. A name is *unresolved* when this tree's `configs/osrs243/all.<ns>.compack`
 and its own authored overlays have no such spelling.
 
 | namespace | referenced | **unresolved** | §4 claims (`.rs2` only) |
@@ -4319,7 +4319,7 @@ Like the other five port checks it degrades: with no LostCity checkout it prints
 3. **`port/names.map` is TSV, machine-checked**, like every other artifact in
    `port/`. A build gate that reads prose is fragile.
 4. **The map lands no aliases.** A `resolved` row does not add a second name to
-   `configs/all.<ns>.compack`; `sscompile` consuming `port/names.map` belongs to
+   `configs/osrs243/all.<ns>.compack`; `sscompile` consuming `port/names.map` belongs to
    the lane that ports scripts, and the id space is 3c's file.
 
 ### 19.8 Two findings for whoever is next
@@ -4331,7 +4331,7 @@ Like the other five port checks it degrades: with no LostCity checkout it prints
    append sign-off rows was a misreading of what the two artifacts contain.
 2. **`tools/port_name_diff.py`'s `loc` shape column has never measured
    anything.** It reads `model1`, and `model1` appears **0 times** in this
-   tree's `configs/all.loc` (which spells it `models=`) and **0 times** in the
+   tree's `configs/osrs243/all.loc` (which spells it `models=`) and **0 times** in the
    reference's authored `.loc` files (which spell it `model=`). All 1,319 signed
    `loc` rows therefore carry an empty model on both sides. No verdict is wrong
    — `loc` has a display name, so the verdict never depended on the shape — but
@@ -4384,7 +4384,7 @@ prerequisite with a named owner elsewhere in the tree.
    id. §17 removed the trap that would have made promoting it write a file
    nothing reads, so it is now a one-line change plus a base decision.
 5. **loc categories do not exist at all.** `dat2_config_loc.c:1009` is
-   `case 61: g2(buffer); // Skip`, so `configs/all.loc` carries **0**
+   `case 61: g2(buffer); // Skip`, so `configs/osrs243/all.loc` carries **0**
    `category=` lines against npc's 9,149, and all 89 loc category names have
    nothing to resolve against. An rscache write-path change (read
    `3rd/rscache/EXCEPTIONS.md` first; the bar is the byte-exact round trip),

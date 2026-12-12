@@ -1,5 +1,5 @@
 -- Scorpion Catcher. quest_scorpcatcher's own content
--- (OSRS-Content/osrs-content/server/scripts/quests/quest_scorpcatcher/,
+-- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_scorpcatcher/,
 -- areas/area_seers/scripts/{thormac,seer}.rs2): Thormac at the top of the
 -- Sorcerer's Tower, two Seers' visits, and three Kharid scorpions caught with
 -- a use of the cage (opnpcu) -- Taverley Dungeon's secret room, the Edgeville

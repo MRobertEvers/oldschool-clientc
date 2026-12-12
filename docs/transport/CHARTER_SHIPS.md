@@ -4,7 +4,7 @@
 > contains** — transport, fares, the shop and the cache's own map picker are
 > built and verified. The wiki's Gielinor-map voyage animation is **not in
 > `cache.osrs239`**; §5.3 is the evidence. The implementation is
-> `server/scripts/transport_charter/` — read its README first. §12 is the
+> `server/scripts/osrs243/transport_charter/` — read its README first. §12 is the
 > as-built record and §13 is what is genuinely still open.
 >
 > **Behaviour authority (wiki):**
@@ -38,7 +38,7 @@ landed and proved the shape (`docs/CANOES.md`), and unlike the other parked netw
 
 | piece | state |
 |---|---|
-| NPCs (Trader Stan + 6 crew variants, 24 per-port leaves each) | in `CT/configs/all.npc`, already carrying `op1=Talk-to op3=Trade op4=Charter op5=Charter-to <port>` |
+| NPCs (Trader Stan + 6 crew variants, 24 per-port leaves each) | in `CT/configs/osrs243/all.npc`, already carrying `op1=Talk-to op3=Trade op4=Charter op5=Charter-to <port>` |
 | world spawns | 23 rows at **11 ports** already in the generated roster |
 | destination table | dbtable **206** `chartering_destinations`, 24 rows, with arrival coords, map pin pixels and zone boxes |
 | the destination picker | interfaces **72** `sailing_menu` (map) + **885** `chartering_menu_side` (side list) |
@@ -109,7 +109,7 @@ mistaken for an omission.
 ### 3.1 Destination table — dbtable 206 `chartering_destinations`
 
 ```
-[chartering_destinations]                        # CT/configs/all.dbtable:1730
+[chartering_destinations]                        # CT/configs/osrs243/all.dbtable:1730
 columndef=0:chartering_destination_id,int
 columndef=1:chartering_destination_name,string
 columndef=2:chartering_destination_inline_name,string
@@ -182,7 +182,7 @@ us nothing and need no server work.
 
 ### 3.2 Where the ports are, and what still needs spawning
 
-Already spawned, from the generated roster `CT/server/scripts/areas/world/configs/`:
+Already spawned, from the generated roster `CT/server/scripts/osrs243/areas/world/configs/`:
 
 | port | spawn file | NPCs and tiles |
 |---|---|---|
@@ -285,7 +285,7 @@ Wiki examine texts, one per crew model
 for locs (`src/torirsserver/torirs_server_scene.c:354`) but no npc equivalent — grep for `multinpc`
 under `src/torirsserver/` finds only comments. Triggers therefore dispatch against the
 **parent** name. Bind the seven parents, and belt-and-braces the leaves, exactly as
-`CT/server/scripts/quests/quest_ethicallyacquiredantiquities/scripts/ethicallyacquiredantiquities.rs2:68`
+`CT/server/scripts/osrs243/quests/quest_ethicallyacquiredantiquities/scripts/ethicallyacquiredantiquities.rs2:68`
 already does:
 
 ```runescript
@@ -348,7 +348,7 @@ returns early for `sub == 0` on a registered resume button, so the first row wou
 silently swallowed — the trap `docs/CANOES.md:213` records. Use
 `if_setevents(<container>, 0, <max>, ^if_event_op1)` and read `last_slot` inside an
 `[if_button1,…]` trigger, as
-`CT/server/scripts/minigames/minigame_templetrek/scripts/templetrek_rewards.rs2:283`
+`CT/server/scripts/osrs243/minigames/minigame_templetrek/scripts/templetrek_rewards.rs2:283`
 and `…/minigame_rs2012_qbd/scripts/rs2012_qbd_ui.rs2:139` do.
 
 ### 5.2 The availability gates the client already applies
@@ -496,11 +496,11 @@ Already staged in this tree:
 
 | piece | where | state |
 |---|---|---|
-| inv | `CT/configs/all.inv:1326` — `[trader_stan_shop] size=40`, inv id **441** | exists; **no allocation needed** |
+| inv | `CT/configs/osrs243/all.inv:1326` — `[trader_stan_shop] size=40`, inv id **441** | exists; **no allocation needed** |
 | inv mapping | `CT/wiki/shop_inv_map.tsv:1100` | `trader_stans_trading_post → trader_stan_shop, 441, verified` |
 | pricing | `CT/wiki/shop_catalog.csv:1101` | `sellmultiplier 2500, buymultiplier 150, delta 20` (wiki: sells 250%, buys 15%, change 2%) |
 | stock | `CT/wiki/shop_stock.csv` | **30 lines, 30 resolved, 0 needing review** |
-| script | `CT/server/scripts/shop/**` | **missing** — grep for trader/stan returns nothing |
+| script | `CT/server/scripts/osrs243/shop/**` | **missing** — grep for trader/stan returns nothing |
 
 Stock, per the wiki (30 lines):
 
@@ -539,7 +539,7 @@ Stock, per the wiki (30 lines):
 
 Generate the `.inv` and the `.rs2` with `tools/gen_shop_scripts.py`
 (`docs/SHOPS_PLAN.md` §4), same as the other 273 shops, and open it with the existing
-proc (`CT/server/scripts/shop/scripts/shop.rs2:95`):
+proc (`CT/server/scripts/osrs243/shop/scripts/shop.rs2:95`):
 
 ```runescript
 [opnpc3,sailing_transport_trader_stan]
@@ -555,7 +555,7 @@ proc (`CT/server/scripts/shop/scripts/shop.rs2:95`):
 ## 8. Content layout and phased plan
 
 ```
-CT/server/scripts/transport_charter/
+CT/server/scripts/osrs243/transport_charter/
   README.md                     # scope, pointer here, Files table,
                                 # "Three things that will bite", Testing
   configs/
@@ -701,7 +701,7 @@ port's own jetty. Locked ports are refused with the fare untouched; bedsheets,
 ectoplasm bedsheets and Crandor are refused too, and Karamjan rum is lost to a
 dice game mid-voyage as it is on the Karamja ferry.
 
-**Files.** `OSRS-Content/osrs-content/server/scripts/transport_charter/`
+**Files.** `OSRS-Content/osrs-content/server/scripts/osrs243/transport_charter/`
 (README, 7 configs, 6 scripts), `tools/gen_charter_tables.py`,
 `tools/check_charter_contract.py`, a `check-charter-contract` target wired into
 `torirsserver-scripts`, and a `torirs_server_world.c` selftest section with four new
@@ -716,7 +716,7 @@ exposed to content. The original claim came from grepping the CS2 spellings.
 **One engine change did land, and it is contract-hardening rather than a bug
 fix.** `DB_LISTALL` is a positional cursor: `db_findbyindex(n)` is the n-th row,
 and the picker turns a pin's sub-id into exactly that index. The order it walked
-was `configs/all.dbrow` parse order; the order the *client* walks is the one
+was `configs/osrs243/all.dbrow` parse order; the order the *client* walks is the one
 each `dbindex/dbindex_<table>.dbi` `[master]` block states — ascending row id.
 Those agreed only because the exporter happens to emit rows sorted, which is not
 a contract a positional API can rest on.

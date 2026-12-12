@@ -311,7 +311,7 @@ read_requirements(
  * rather than effort: the param's declared *type* decides whether the result
  * lands on the int stack or the string stack, "and no decoder here keeps a
  * general per-record param table to answer that from". This is that table. The
- * type half now exists too, in `configs/all.param` — see
+ * type half now exists too, in `configs/osrs243/all.param` — see
  * `ToriRSServer_ContentParamType`.
  *
  * Flat and sorted rather than per-obj lists: 53,853 rows across 11,712 objs, so

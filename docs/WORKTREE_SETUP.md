@@ -23,7 +23,7 @@
   can click). A quest fixture save must set, under [varps] (scope=perm only):
   the `tutorial` varp (id 281) to its finished value (1000, the value the
   tutorial selftest leaves behind) and `newplayer_design_done`
-  (server/scripts/tutorial/configs/tutorial.varp) to 1. Resolve both ids
+  (server/scripts/osrs243/tutorial/configs/tutorial.varp) to 1. Resolve both ids
   through the content symbol table when writing the fixture generator; never
   hand-type them into a test.
 - Verified boot 2026-09-19: ./src/torirs_qd --manifest build/manifests/osrs239.ini

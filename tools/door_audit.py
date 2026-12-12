@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit door/gate coverage in OSRS-Content and emit the work queue.
 
-`server/scripts/doors/configs/doors.loc` names `tools/door_import.py` as its
+`server/scripts/osrs243/doors/configs/doors.loc` names `tools/door_import.py` as its
 generator, and that file is gone from this tree — there is no way left to
 regenerate the 784 pairings it produced, or to see what it missed. This is
 its replacement: read-only, and scoped one step wider than a re-import,
@@ -11,8 +11,8 @@ because the gap left behind is not just "doors not yet imported" but
 It joins four sources that each know part of the truth and none know all of
 it:
 
-  configs/all.loc(.compack)              the cache's own records: ops, ids
-  server/scripts/doors/configs/doors.loc the existing swing pairings
+  configs/osrs243/all.loc(.compack)              the cache's own records: ops, ids
+  server/scripts/osrs243/doors/configs/doors.loc the existing swing pairings
   server/scripts/**/*.rs2                named `[oplocN,<loc>]` bindings
   maps/*.jl2                              where a loc is actually placed
 
@@ -92,7 +92,7 @@ def parse_blocks(path):
 
 def load_name_ids(tree):
     name2id = {}
-    with open(os.path.join(tree, "configs", "all.loc.compack"), encoding="utf8", errors="replace") as f:
+    with open(os.path.join(tree, "configs", "osrs243", "all.loc.compack"), encoding="utf8", errors="replace") as f:
         for line in f:
             line = line.strip()
             if "=" in line:
@@ -154,12 +154,12 @@ def is_door_record(name, disp):
 
 def build_rows(tree):
     name2id = load_name_ids(tree)
-    cache = parse_blocks(os.path.join(tree, "configs", "all.loc"))
-    doors = parse_blocks(os.path.join(tree, "server", "scripts", "doors", "configs", "doors.loc"))
+    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
+    doors = parse_blocks(os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors.loc"))
     # doubledoors.loc uses door_left_*/door_right_* categories instead of
     # door_closed/door_opened, but it is the same pairing shape (category +
     # next_loc_stage) and a leaf named here is exactly as covered.
-    doubledoors_path = os.path.join(tree, "server", "scripts", "doors", "configs", "doubledoors.loc")
+    doubledoors_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doubledoors.loc")
     if os.path.exists(doubledoors_path):
         doors.update(parse_blocks(doubledoors_path))
     # doors_selfstage.loc states `category=door_selfstage` and NO next_loc_stage,
@@ -167,7 +167,7 @@ def build_rows(tree):
     # itself with its op renamed. Read here so those rows count as covered; this
     # file is generated FROM this tool (--write-selfstage), so a row appearing in
     # both the queue's gap list and here would be a loop, not coverage.
-    selfstage_path = os.path.join(tree, "server", "scripts", "doors", "configs",
+    selfstage_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs",
                                   "doors_selfstage.loc")
     if os.path.exists(selfstage_path):
         doors.update(parse_blocks(selfstage_path))
@@ -467,7 +467,7 @@ def find_leaf_pairs(tree, cache, name2id, id2name):
 def cmd_suggest_double_leaf(tree):
     name2id = load_name_ids(tree)
     id2name = {v: k for k, v in name2id.items()}
-    cache = parse_blocks(os.path.join(tree, "configs", "all.loc"))
+    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
     overlay = load_overlay_locs(tree)
     pairs, paired_placements, by_id = find_leaf_pairs(tree, cache, name2id, id2name)
 
@@ -624,7 +624,7 @@ def write_queue(rows, buckets, tree, path):
     lines.append("")
 
     claimed = load_content_claims(
-        tree, os.path.join(tree, "server", "scripts", "doors", "configs", "doors_selfstage.loc"))
+        tree, os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors_selfstage.loc"))
     lines.append("## Swing-door gap — in scope\n")
     lines.append("| id | loc | display | placements | ops | status |")
     lines.append("|---|---|---|---|---|---|")
@@ -722,7 +722,7 @@ SELFSTAGE_HEADER = """\
 //
 // DERIVED — regenerate with:
 //     tools/door_audit.py --tree OSRS-Content/osrs-content \\
-//         --write-selfstage OSRS-Content/osrs-content/server/scripts/doors/configs/doors_selfstage.loc
+//         --write-selfstage OSRS-Content/osrs-content/server/scripts/osrs243/doors/configs/doors_selfstage.loc
 //
 // Every record here has an `Open` op, is placed only as `wall_straight` or
 // `wall_diagonal`, and has NO opened counterpart anywhere in the cache — so

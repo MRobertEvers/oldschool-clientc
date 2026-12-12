@@ -8583,7 +8583,7 @@ TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 torirsserver-scripts: check-content-staleness sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
+		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
 		--content-root $(TORIRSSERVER_CONTENT_DIR)
 
@@ -9411,9 +9411,9 @@ test-membership:
 test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets
 	@echo "--- port: the name-resolution gate ---"
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts \
+		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/configs \
+		--pack $(TORIRSSERVER_CONTENT_DIR)/configs/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
@@ -9444,7 +9444,7 @@ test-dbindex:
 
 # The compiler's symbol table, against the register and the live tree.
 #
-# Exists because `pack/npc.pack` moving to `configs/all.npc.compack` and three
+# Exists because `pack/npc.pack` moving to `configs/osrs243/all.npc.compack` and three
 # namespaces being renamed silently cost sscompile almost every symbol, and the
 # stale `script.dat` on disk meant the server kept booting. The corpus tests run
 # against a vendored LostCity tree and cannot see any of that.
@@ -10622,7 +10622,7 @@ torirsserver-scripts-torirs: sscompile
 		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_WORLD_NAME)/scripts.sources \
 		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_WORLD_NAME) \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
 		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
@@ -10653,7 +10653,7 @@ torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME): sscompile
 		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_EXTRAS_NAME)/scripts.sources \
 		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_EXTRAS_NAME) \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
 		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_EXTRAS_NAME) \
 		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
@@ -10784,6 +10784,7 @@ test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
 	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
+	@cd $(REPO_ROOT) && python3 tools/test_new_revision_scripts.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
 

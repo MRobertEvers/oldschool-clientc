@@ -9,7 +9,7 @@ Tiffy's first page [175] to Sir Amik's scroll [5109]. Transcripts:
 lines. Savant spoke in mesboxes, the scenes had no lock, camera or timing, and the
 observation records, dossiers, Canifis briefing and essence-mine scene did not exist.
 
-**Now:** `OSRS-Content/osrs-content/server/scripts/quests/quest_wanted/` is rewritten:
+**Now:** `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_wanted/` is rewritten:
 `wanted_tiffy_amik.rs2`, `wanted_commorb.rs2`, `wanted_records.rs2` (new),
 `wanted_daquarius.rs2`, `wanted_mage.rs2`, `wanted_hunt.rs2`, `wanted_journal.rs2`,
 `wanted_shared.rs2`, `wanted_debug.rs2`, `configs/wanted.constant`. Hooks:

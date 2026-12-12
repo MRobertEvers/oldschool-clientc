@@ -72,11 +72,11 @@ def base_type(type_name: str) -> str:
 
 
 def load_schemas(content: Path) -> tuple[dict[int, Schema], dict[str, int]]:
-    """Every dbtable in `configs/all.dbtable` (LostCity's grammar: a column's id
+    """Every dbtable in `configs/<rev>/all.dbtable` (LostCity's grammar: a column's id
     is its position, an ABSENT column a hole), keyed by its id."""
-    table_ids = parse_id_map(content / "configs/all.dbtable.compack")
+    table_ids = parse_id_map(records(content) / "all.dbtable.compack")
     tables = config_text.parse_dbtables(
-        (content / "configs/all.dbtable").read_text(encoding="latin-1"), unique=True)
+        (records(content) / "all.dbtable").read_text(encoding="latin-1"), unique=True)
     names = config_text.Names(content)
     schemas: dict[int, Schema] = {}
     for name, table_id in table_ids.items():
@@ -110,6 +110,14 @@ def typed_tuple(owner: str, column: config_text.DbColumn, fields, names) -> tupl
         return config_text.db_tuple_ints(column.types, fields, names)
     except (KeyError, ValueError) as error:
         raise ValueError(f"[{owner}] column {column.name}: {error}") from error
+
+
+def records(content: Path) -> Path:
+    """The tree's config records, configs/<rev>/ (its meta.ini rev_name;
+    docs/PACK_REVCONFIG.md, "First seen")."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return Path(name_ids.tree_configs(str(content)))
 
 
 def world_folders(content: Path) -> set[Path]:
@@ -171,7 +179,7 @@ def load_rows(
     table_ids: dict[str, int],
     world: str | None = None,
 ) -> dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]]:
-    base_path = content / "configs/all.dbrow"
+    base_path = records(content) / "all.dbrow"
     if world is None:
         excluded = world_folders(content)
         extra_paths = sorted(
@@ -202,7 +210,7 @@ def load_rows(
             if name in blocks:
                 raise ValueError(f"{path}: duplicate dbrow block [{name}] across sources")
             blocks[name] = row
-    row_ids = parse_id_map(content / "configs/all.dbrow.compack")
+    row_ids = parse_id_map(records(content) / "all.dbrow.compack")
     if extra_paths:
         # An authored client row is pinned (`id=name`) in the tree's own
         # pack/<rev>/dbrow.names: the client cache holds it at that id

@@ -132,10 +132,10 @@ test_paths(void)
               && !Editor_ScriptPathValid("a b.rs2") && !Editor_ScriptPathValid(".rs2")
               && !Editor_ScriptPathValid("a//b.rs2"),
         "path: absolute, .., not .rs2, a space, empty stem, // refused");
-    CHECK(Editor_ScriptRelFromContentPath("server/scripts/areas/x/scripts/y.rs2", out, sizeof(out))
-              && strcmp(out, "areas/x/scripts/y.rs2") == 0,
+    CHECK(Editor_ScriptRelFromContentPath("server/scripts/osrs243/areas/x/scripts/y.rs2", out, sizeof(out))
+              && strcmp(out, "osrs243/areas/x/scripts/y.rs2") == 0,
         "path: a catalog source path to the document's");
-    CHECK(!Editor_ScriptRelFromContentPath("configs/all.loc", out, sizeof(out)) && out[0] == '\0',
+    CHECK(!Editor_ScriptRelFromContentPath("configs/osrs243/all.loc", out, sizeof(out)) && out[0] == '\0',
         "path: a config is not a script");
 }
 

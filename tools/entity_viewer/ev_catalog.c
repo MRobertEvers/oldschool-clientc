@@ -62,7 +62,7 @@
 /* ---- gameval names ------------------------------------------------------ */
 
 /*
- * `id=name`, from OSRS-Content's `configs/all.<type>.compack`.
+ * `id=name`, from OSRS-Content's `configs/osrs243/all.<type>.compack`.
  *
  * Read with the tree's own pack reader rather than a private parser: these are
  * the same files `cachepack` and `port_lostcity` read, comments and all, and a
@@ -238,7 +238,7 @@ usage(const char* argv0)
         "  %s --rev NAME <cache_dir> [--names <content_dir>] [--out DIR] [--npc-scan-to ID]\n"
         "      [--npc-only-range FIRST LAST]\n"
         "\n"
-        "  --names DIR  OSRS-Content revision dir holding configs/all.{npc,seq}.compack;\n"
+        "  --names DIR  OSRS-Content revision dir holding configs/osrs243/all.{npc,seq}.compack;\n"
         "               without it pass 2 (name matches) is skipped\n"
         "  --out DIR    where the CSVs go (default \".\")\n"
         "  --npc-scan-to ID  also probe sparse NPC ids through ID (for overlay-minted ids)\n",
@@ -308,10 +308,10 @@ main(int argc, char** argv)
     if( names_dir )
     {
         char path[2048];
-        snprintf(path, sizeof(path), "%s/configs/all.npc.compack", names_dir);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.npc.compack", names_dir);
         if( !lc_pack_load(&npc_names, path, "npc", 1) )
             fprintf(stderr, "warning: no npc gameval names at %s\n", path);
-        snprintf(path, sizeof(path), "%s/configs/all.seq.compack", names_dir);
+        snprintf(path, sizeof(path), "%s/configs/osrs243/all.seq.compack", names_dir);
         if( !lc_pack_load(&seq_names, path, "seq", 1) )
             fprintf(stderr, "warning: no seq gameval names at %s\n", path);
         fprintf(

@@ -61,7 +61,7 @@
  * built on the island in the first place rather than rebuilt a tick later.
  *
  * Everything else about Tutorial Island is content
- * (`OSRS-Content/.../server/scripts/tutorial/`): the steps, the guides, the
+ * (`OSRS-Content/.../server/scripts/osrs243/tutorial/`): the steps, the guides, the
  * gates, what the player is given, and where a graduate is put. This is one
  * coordinate, and `TORIRSSERVER_TUTORIAL_HOME=x,z` overrides it the same way
  * `TORIRSSERVER_HOME` overrides the other. Setting it to the home tile is how

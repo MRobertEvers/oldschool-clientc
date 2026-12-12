@@ -138,7 +138,7 @@ def contact_sheet(
 
 
 def parse_config_block(path: Path, prefix: str, ids: range) -> dict[int, dict]:
-    """Read `[<prefix>_<id>]` records out of an unpacked configs/all.<type> file."""
+    """Read `[<prefix>_<id>]` records out of an unpacked configs/osrs243/all.<type> file."""
     if not path.is_file():
         return {}
     records: dict[int, dict] = {}
@@ -190,7 +190,7 @@ def parse_structs(path: Path, ids: range) -> dict[int, dict[str, str]]:
 
 def curse_rows(recon: Path) -> list[dict]:
     """The 20 curses in book order, as the rev558 client states them."""
-    structs = parse_structs(recon / "configs/all.struct", CURSE_STRUCTS)
+    structs = parse_structs(recon / "configs/osrs243/all.struct", CURSE_STRUCTS)
     rows = []
     for key in range(CURSE_COUNT):
         sid = CURSE_STRUCTS.start + key
@@ -320,7 +320,7 @@ def main() -> int:
                          f"{r['sprite_on']} / {r['sprite_off']} | {r['effect']} |\n")
 
     spot = parse_config_block(
-        args.recon / "configs/all.spotanim", "spotanim", SPOTANIM_RANGE)
+        args.recon / "configs/osrs243/all.spotanim", "spotanim", SPOTANIM_RANGE)
     if spot:
         with (tables / "rs558_curse_spotanims.csv").open("w", newline="") as fh:
             w = csv.writer(fh)

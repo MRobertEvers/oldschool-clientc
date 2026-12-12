@@ -487,7 +487,7 @@ diagnostic evidence.
 ## Audit-start repository baseline and known gaps
 
 At the start of this audit, the implementation lived in
-`OSRS-Content/osrs-content/server/scripts/areas/area_godwars/`, with classic
+`OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_godwars/`, with classic
 spawns in `areas/world/configs/m44_82.spawn`, `m44_83.spawn`, `m45_82.spawn`, and
 `m45_83.spawn`. It is useful scaffolding, but it is not the acceptance baseline:
 
@@ -863,7 +863,7 @@ range, attack_seq, defend_seq, death_seq, move_seq, projectile, start_spotanim,
 impact_spotanim, sound, launch_tick, impact_tick, hitsplat_tick, aoe_shape,
 forced_move, secondary_effect, prayer_rule, player_or_npc_target`.
 
-- [x] Inventory symbolic assets from `configs/all.npc`, `all.seq`, spotanim,
+- [x] Inventory symbolic assets from `configs/osrs243/all.npc`, `all.seq`, spotanim,
   projectile, sound, and DB rows. Never hard-code numeric cache IDs in scripts.
 - [x] Reconcile the current generated animation file. In particular, explicitly
   resolve missing overlays for the Saradomin priest, Feral Vampyre, some GWD

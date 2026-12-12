@@ -81,7 +81,7 @@ record_host(struct EditorUi* ui)
 /* ---- the Record panel: one config record, every field -----------------------------
  *
  * A loc / npc / obj record is not one block. Its fields are spread over the
- * cache half (configs/all.<type>) and every server overlay that states the
+ * cache half (configs/osrs243/all.<type>) and every server overlay that states the
  * record -- the generated layer (_explicit/configs/server_fields.generated.<type>)
  * and authored files (areas/<area>/configs/<file>.<type>) -- and the pack the
  * server reads merges them in a fixed order (editor_cfg.h, "a record across
@@ -107,7 +107,7 @@ record_host(struct EditorUi* ui)
  * Field names: `key`, `key#N` for the N-th statement of a key a layer
  * repeats, and `param:<name>` for a param (`param=<name>,<value>`), which the
  * merge treats per param name. The layers come from the server's catalog
- * (the record's sources); without one only configs/all.<type> is edited.
+ * (the record's sources); without one only configs/osrs243/all.<type> is edited.
  */
 
 #define RECORD_LIST_ROWS 14
@@ -1500,7 +1500,7 @@ record_find_in_world(
 
 /**
  * Show in Explorer / Finder: the file the tab in front is about. A layer's
- * tab shows that layer's file (configs/all.<type>, or the overlay under
+ * tab shows that layer's file (configs/osrs243/all.<type>, or the overlay under
  * server/scripts); Triggers the picked trigger's script, else the folder the
  * record's own script goes in (edited/<name>/scripts); Where used the picked
  * use's file. Anything else: the file an edit of this record is written to.
@@ -2427,7 +2427,7 @@ Editor_Record_Open(
         Editor_HostCatalogRecordFree(&record);
     }
     else
-        Editor_UiLog(ui, "editor: no catalog: only configs/all.%s is edited (server overlays are not found)", type);
+        Editor_UiLog(ui, "editor: no catalog: only configs/osrs243/all.%s is edited (server overlays are not found)", type);
     /* A record no authored file states gets the editor's own overlay to
      * write to -- `server/scripts/edited/<name>/configs/<name>.<type>`, the
      * builder's directory (docs/NPC_EDITOR_DESIGN.md 3.8 rule 3) -- so an

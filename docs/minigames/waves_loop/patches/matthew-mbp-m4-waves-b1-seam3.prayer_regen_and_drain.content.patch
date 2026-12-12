@@ -1,7 +1,7 @@
-diff --git a/osrs239-content/server/scripts/player/scripts/stat_restore.rs2 b/osrs239-content/server/scripts/player/scripts/stat_restore.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/player/scripts/stat_restore.rs2 b/osrs239-content/server/scripts/osrs243/player/scripts/stat_restore.rs2
 index a1651c71f7..450b1c5106 100644
---- a/osrs239-content/server/scripts/player/scripts/stat_restore.rs2
-+++ b/osrs239-content/server/scripts/player/scripts/stat_restore.rs2
+--- a/osrs239-content/server/scripts/osrs243/player/scripts/stat_restore.rs2
++++ b/osrs239-content/server/scripts/osrs243/player/scripts/stat_restore.rs2
 @@ -8,7 +8,8 @@
  // Wiki: every boosted or drained stat moves one level toward its base once a
  // minute (100 ticks), independent of the others. Hitpoints are NOT handled here
@@ -35,10 +35,10 @@ index a1651c71f7..450b1c5106 100644
              stat_heal($stat, 1, 0);
          }
      }
-diff --git a/osrs239-content/server/scripts/skill_prayer/scripts/prayer.rs2 b/osrs239-content/server/scripts/skill_prayer/scripts/prayer.rs2
+diff --git a/osrs239-content/server/scripts/osrs243/skill_prayer/scripts/prayer.rs2 b/osrs239-content/server/scripts/osrs243/skill_prayer/scripts/prayer.rs2
 index 512b4787d2..35e5c8278b 100644
---- a/osrs239-content/server/scripts/skill_prayer/scripts/prayer.rs2
-+++ b/osrs239-content/server/scripts/skill_prayer/scripts/prayer.rs2
+--- a/osrs239-content/server/scripts/osrs243/skill_prayer/scripts/prayer.rs2
++++ b/osrs239-content/server/scripts/osrs243/skill_prayer/scripts/prayer.rs2
 @@ -146,16 +146,43 @@ return(false);
  // calling a drain proc, which is the engine scheduling a game rule. The
  // reference sets its own timer from here for exactly this reason.

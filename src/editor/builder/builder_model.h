@@ -310,7 +310,7 @@ struct Builder_Server
 struct Builder_Model
 {
     enum Builder_Subject subject;
-    /** The loc / npc record, as configs/all.<loc|npc> names it. */
+    /** The loc / npc record, as configs/osrs243/all.<loc|npc> names it. */
     char name[BUILDER_NAME_MAX];
     struct Builder_Server server;
     struct Builder_Trigger triggers[BUILDER_TRIGGERS_MAX];

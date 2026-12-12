@@ -12,7 +12,7 @@ chat menus, the trolley came back after every statue, the Falador scene was "not
 built here", the finale was eight invented lines with the rewards on the last,
 and the palace patches grew on a private 4-minute clock.
 
-Content: `OSRS-Content/osrs-content/server/scripts/quests/quest_gardenoftranquility/`
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_gardenoftranquility/`
 (`garden_shared.rs2` Ellamaria, the list, growth, Roald, completion;
 `garden_wom.rs2`; `garden_elstan.rs2` the gardener menu, Elstan, Dantaera, the
 White Tree; `garden_lyra.rs2`; `garden_kragen.rs2`; `garden_althric.rs2`;

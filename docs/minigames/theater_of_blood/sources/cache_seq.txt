@@ -1,4 +1,4 @@
-# ToB sequence (animation) ids — rev239 cache, configs/all.seq.compack (id=symbol)
+# ToB sequence (animation) ids — rev239 cache, configs/osrs243/all.seq.compack (id=symbol)
 1020=bloated_toad_stay
 7987=top_spider_magic_walk
 7988=top_spider_magic_idle

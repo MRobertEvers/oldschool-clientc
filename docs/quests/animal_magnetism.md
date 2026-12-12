@@ -88,13 +88,13 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_animalmagnetism/configs/anma.constant` | Primary-state names, requirements, rewards, and debug coordinates | Several native states are omitted; values 151–231 are deliberately shifted off the canonical tens based on an incorrect transform-index assumption |
-| `server/scripts/quests/quest_animalmagnetism/configs/anma.varp` | Native carrier, Priest in Peril carrier, and temporary puzzle bits | `anma_base_1` and temporary ownership are sensible; configuring a prerequisite quest's whole carrier here is misplaced ownership |
-| `server/scripts/quests/quest_animalmagnetism/scripts/anma.rs2` | Ava, start gate, main route, journal, completion, and debug runners | Broad route shell exists, but start checks current levels, completion commits state before reward delivery, and post-quest Ava is a placeholder |
-| `server/scripts/quests/quest_animalmagnetism/scripts/anma_farm.rs2` | Malcolm, Alice, Old crone, amulet, and chicken purchase | Explicitly skips states 30–60 and the state-80/90 cutscene; consumes/recharges items contrary to transcript |
-| `server/scripts/quests/quest_animalmagnetism/scripts/anma_witch.rs2` | Witch, selected iron, Rimmington mine, and magnet | Main recipe exists; loss replacement is incorrectly charged and facing north is forced rather than validated |
-| `server/scripts/quests/quest_animalmagnetism/scripts/anma_trees.rs2` | Undead-tree attempts, Turael dialogue, blessed axe, and twigs | Route is unreachable after the wrong state write; Turael state ownership and alternate forms are incomplete |
-| `server/scripts/quests/quest_animalmagnetism/scripts/anma_notes.rs2` | Research-notes panel, fixed solution, pattern, and container | Correct logical solution exists, but uses legacy `if_openmain` and does not drive the panel's authored random/complete layers |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/configs/anma.constant` | Primary-state names, requirements, rewards, and debug coordinates | Several native states are omitted; values 151–231 are deliberately shifted off the canonical tens based on an incorrect transform-index assumption |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/configs/anma.varp` | Native carrier, Priest in Peril carrier, and temporary puzzle bits | `anma_base_1` and temporary ownership are sensible; configuring a prerequisite quest's whole carrier here is misplaced ownership |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/anma.rs2` | Ava, start gate, main route, journal, completion, and debug runners | Broad route shell exists, but start checks current levels, completion commits state before reward delivery, and post-quest Ava is a placeholder |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/anma_farm.rs2` | Malcolm, Alice, Old crone, amulet, and chicken purchase | Explicitly skips states 30–60 and the state-80/90 cutscene; consumes/recharges items contrary to transcript |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/anma_witch.rs2` | Witch, selected iron, Rimmington mine, and magnet | Main recipe exists; loss replacement is incorrectly charged and facing north is forced rather than validated |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/anma_trees.rs2` | Undead-tree attempts, Turael dialogue, blessed axe, and twigs | Route is unreachable after the wrong state write; Turael state ownership and alternate forms are incomplete |
+| `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/anma_notes.rs2` | Research-notes panel, fixed solution, pattern, and container | Correct logical solution exists, but uses legacy `if_openmain` and does not drive the panel's authored random/complete layers |
 
 These seven files total 891 lines. This is not an empty scaffold: meaningful
 dialogue, item checks, a fixed puzzle solution, XP, and a completion call exist.
@@ -105,21 +105,21 @@ and several knowingly skipped native phases prevent legitimate completion.
 
 | Path | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | Calls `~anma_journal`; retain this modern dbrow route after expanding journal checkpoints |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes 240 only; useful for registry invariants, not proof of reward or post-quest services |
-| `server/scripts/areas/world/configs/m48_52.spawn` | Ava, Witch, and Draynor undead-tree carriers | Correctly spawns `anma_assistant_multi`, `anma_witch_multi`, and the native tree carriers |
-| `server/scripts/areas/world/configs/m56_55.spawn` | Alice | Spawns `farming_shopkeeper_4` at 3627,3526 |
-| `server/scripts/areas/world/configs/m54_55.spawn` | Old crone | Spawns shared `ahoy_crone` at 3461,3558 |
-| `server/scripts/areas/world/configs/m45_55.spawn` | Turael | Spawns base Turael; later WGS transforms and Aya require the same quest subject arbitration |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | Calls `~anma_journal`; retain this modern dbrow route after expanding journal checkpoints |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes 240 only; useful for registry invariants, not proof of reward or post-quest services |
+| `server/scripts/osrs243/areas/world/configs/m48_52.spawn` | Ava, Witch, and Draynor undead-tree carriers | Correctly spawns `anma_assistant_multi`, `anma_witch_multi`, and the native tree carriers |
+| `server/scripts/osrs243/areas/world/configs/m56_55.spawn` | Alice | Spawns `farming_shopkeeper_4` at 3627,3526 |
+| `server/scripts/osrs243/areas/world/configs/m54_55.spawn` | Old crone | Spawns shared `ahoy_crone` at 3461,3558 |
+| `server/scripts/osrs243/areas/world/configs/m45_55.spawn` | Turael | Spawns base Turael; later WGS transforms and Aya require the same quest subject arbitration |
 | Farm world spawns | Malcolm | No `anma_ghost_farmer_multi`, base Malcolm, or amulet Malcolm spawn exists in any world spawn file; only `::anmafarm` dynamically adds him |
-| `server/scripts/quests/quest_ghostsahoy/` | Shared Old crone | Its hub is called before Animal Magnetism and can consume the click; both active quest subjects need explicit choice/arbitration |
-| `server/scripts/skill_slayer/scripts/slayer_masters.rs2` | Shared Turael/Aya Talk-to | Handles only base Turael for Animal Magnetism and runs intro plus axe offer in one click; Aya and WGS Turael forms bypass the quest |
-| `server/scripts/shop/draynor_manor/` | Ava's Odds and Ends | Shop data is present but op3 is bound to hidden carrier `anma_assistant_multi`, not clickable live Ava, and has no completion gate |
-| `server/scripts/skill_combat/scripts/player/player_ranged.rs2` | Ava-device ammunition behavior | Implements nominal save percentages but wrong outcome composition, incomplete ammo types, and no metallic-torso interference |
-| `server/scripts/quests/quest_dragonslayer2/` | Downstream prerequisite and Ava locator-orb branch | No Animal Magnetism prerequisite check exists; Ava's DS2 branch is deliberately allowed before her own quest gate |
-| `server/scripts/interface_diaries/` | Lumbridge & Draynor Medium Diary | Generic counters/journal exist; no Ava device-upgrade task or Animal Magnetism gate was found |
+| `server/scripts/osrs243/quests/quest_ghostsahoy/` | Shared Old crone | Its hub is called before Animal Magnetism and can consume the click; both active quest subjects need explicit choice/arbitration |
+| `server/scripts/osrs243/skill_slayer/scripts/slayer_masters.rs2` | Shared Turael/Aya Talk-to | Handles only base Turael for Animal Magnetism and runs intro plus axe offer in one click; Aya and WGS Turael forms bypass the quest |
+| `server/scripts/osrs243/shop/draynor_manor/` | Ava's Odds and Ends | Shop data is present but op3 is bound to hidden carrier `anma_assistant_multi`, not clickable live Ava, and has no completion gate |
+| `server/scripts/osrs243/skill_combat/scripts/player/player_ranged.rs2` | Ava-device ammunition behavior | Implements nominal save percentages but wrong outcome composition, incomplete ammo types, and no metallic-torso interference |
+| `server/scripts/osrs243/quests/quest_dragonslayer2/` | Downstream prerequisite and Ava locator-orb branch | No Animal Magnetism prerequisite check exists; Ava's DS2 branch is deliberately allowed before her own quest gate |
+| `server/scripts/osrs243/interface_diaries/` | Lumbridge & Draynor Medium Diary | Generic counters/journal exist; no Ava device-upgrade task or Animal Magnetism gate was found |
 | `interfaces/anma_rgb.{if,compack}` | Native research-notes interface 480 | Contains 59 IF1 components, including three complete models, six random models, nine pairs of buttons, layers, and close control |
-| `configs/all.{dbrow,varp,varbit,npc,obj,seq,spotanim}` | Native identity and assets | Contains the quest row/state, transforms, quest objects, device stats, chicken cutscene actors, and dedicated animations/spotanims |
+| `configs/osrs243/all.{dbrow,varp,varbit,npc,obj,seq,spotanim}` | Native identity and assets | Contains the quest row/state, transforms, quest objects, device stats, chicken cutscene actors, and dedicated animations/spotanims |
 
 ### Cache-native content already available
 
@@ -719,25 +719,25 @@ Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=anmabmp_*` against `/tmp/gp-anma-t1-obj/scripts`). 15 named
 BMPs under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/`
 (paths relative to `OSRS-Content/`; 15 unique MD5s; no `frame_*.bmp` /
 `exit.png`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/01_talk_ava.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/03_talk_malcolm.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/04_talk_alice.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/05_talk_crone.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/06_give_amulet.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/07_buy_chickens.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/08_talk_witch.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/09_hammer_magnet.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/10_give_magnet.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/11_chop_tree.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/12_talk_turael.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/13_notes.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/14_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_animalmagnetism/scenes/15_postquest.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/01_talk_ava.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/03_talk_malcolm.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/04_talk_alice.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/05_talk_crone.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/06_give_amulet.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/07_buy_chickens.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/08_talk_witch.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/09_hammer_magnet.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/10_give_magnet.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/11_chop_tree.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/12_talk_turael.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/13_notes.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/14_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/15_postquest.png`
 
 Pinned oldids: article 15292390, guide 15126950, transcript 15263367, Ava
 15153599, device 15271380, attractor 15270656, accumulator 15186234, blessed

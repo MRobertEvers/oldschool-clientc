@@ -1,6 +1,6 @@
 # Finishing Agility
 
-Plan to take `OSRS-Content/osrs-content/server/scripts/skill_agility/` from
+Plan to take `OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/` from
 its current rooftops-plus-six-shortcuts port to the complete current
 [Agility](https://oldschool.runescape.wiki/w/Agility) skill.
 
@@ -8,14 +8,14 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, obstacle order, failure rules, rewards, and requirements. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/all.loc` (+ `all.loc.compack` for the id↔name map) for obstacle and
+- `configs/osrs243/all.loc` (+ `all.loc.compack` for the id↔name map) for obstacle and
   shortcut scenery, their ops, and multilocs;
-- `configs/all.npc` for course NPCs (`gnometrainer`, `gunnjorn`,
+- `configs/osrs243/all.npc` for course NPCs (`gnometrainer`, `gunnjorn`,
   `rooftops_grace`, `werewolf_skullballboss`, `agilityarena_clerk`,
   `agilityarena_tickettrader`);
-- `configs/all.obj` for rewards and equipment;
-- `configs/all.seq` / `all.spotanim` for obstacle animations;
-- `server/scripts/areas/world/configs/*.spawn` for authored NPC placement.
+- `configs/osrs243/all.obj` for rewards and equipment;
+- `configs/osrs243/all.seq` / `all.spotanim` for obstacle animations;
+- `server/scripts/osrs243/areas/world/configs/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
 already carries Varlamore's Colossal Wyrm course
@@ -624,7 +624,7 @@ true shortcuts; "Repo status" is *scripted* (a hand-authored trigger exists),
 *maplink row* (level check + teleport only), or **absent** (clicking it does
 nothing).
 
-<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x configs/all.loc.compack x [oploc*] scan -->
+<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x configs/osrs243/all.loc.compack x [oploc*] scan -->
 <!-- summary: {('course', 'scripted'): 40, ('shortcut', 'maplink row'): 47, ('shortcut', 'scripted'): 14, ('shortcut', '**absent**'): 81, ('course', '**absent**'): 1} -->
 | Lvl | Obstacle (wiki menu target) | Verb | Cache loc name(s) | Extra requirement | Kind | Repo status |
 |---|---|---|---|---|---|---|

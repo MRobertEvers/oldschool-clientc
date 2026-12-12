@@ -6,7 +6,7 @@ retyping 163 rows by hand.
 
     tools/gen_slayer_queue.py > /tmp/slayer_tasks.md
 
-Reads `configs/all.dbrow` (with `configs/all.dbtable` beside it, for the
+Reads `configs/osrs243/all.dbrow` (with `configs/osrs243/all.dbtable` beside it, for the
 column shapes) for every `slayer_task` row — LostCity's `table=` / `data=`
 grammar, the one `torirs_server_db.c` reads — and prints one Markdown table row
 per task: id, name, min_comlevel, min_stat_requirement_all (level, stat).
@@ -22,9 +22,10 @@ import re
 import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DBROW = os.path.join(REPO, "OSRS-Content", "osrs-content", "configs", "all.dbrow")
+DBROW = os.path.join(REPO, "OSRS-Content", "osrs-content", "configs", "osrs243", "all.dbrow")
 MEMBER_DBROW = os.path.join(
     REPO, "OSRS-Content", "osrs-content", "server", "scripts",
+    "osrs243",
     "skill_slayer", "configs", "slayer_task_member.dbrow",
 )
 

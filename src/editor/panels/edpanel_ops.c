@@ -1980,7 +1980,7 @@ Editor_SpawnGeneratedKey(
     int map_z)
 {
     assert(out);
-    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:areas/world/configs/m%d_%d.spawn", map_x, map_z);
+    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:osrs243/areas/world/configs/m%d_%d.spawn", map_x, map_z);
 }
 
 void

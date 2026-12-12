@@ -1,6 +1,6 @@
 -- quetzal_transport: Renu's map from Civitas illa Fortis to Tal Teklan, the
 -- roost's Renu waiting there, and an unlimited whistle's Signal to Aldarin.
--- Content: OSRS-Content/osrs-content/server/scripts/skill_hunter/scripts/
+-- Content: OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/scripts/
 -- quetzal_transport.rs2 and quetzal_whistle.rs2; recordings and rules:
 -- docs/rsprox-analysis/quetzal_transport.md.
 --

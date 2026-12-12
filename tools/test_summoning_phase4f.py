@@ -156,7 +156,7 @@ def main() -> int:
     charge_seq_id = allocated_id(seq_alloc, "summoning_obelisk_charge")
     infuse_seq_id = allocated_id(seq_alloc, "summoning_infuse_anim")
     idle_seq_id = allocated_id(seq_alloc, "summoning_seq_8510")
-    wolf_bones_id = named_config_id(CONTENT / "configs/all.obj.compack", "wolf_bones")
+    wolf_bones_id = named_config_id(CONTENT / "configs/osrs243/all.obj.compack", "wolf_bones")
     for label, value in (
         ("Spirit wolf pouch id", pouch_id),
         ("Spirit shard id", shard_id),

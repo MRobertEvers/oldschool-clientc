@@ -75,7 +75,7 @@ it launched and when that file was built.
 
 Hover a name for its namespace, id, declaring file and doc comment.
 Go-to-definition on `%bankpin_code` offers the `.varp` record, the
-`pack/varp.alloc` line that allocated the id, and the `configs/all.varp.compack`
+`pack/varp.alloc` line that allocated the id, and the `configs/osrs243/all.varp.compack`
 entry the cache knows it by — because which one you wanted depends on what you
 were about to change. Find-all-references works across scripts and configs
 alike. Completion is sigil-aware; inside a config file it offers the keys that

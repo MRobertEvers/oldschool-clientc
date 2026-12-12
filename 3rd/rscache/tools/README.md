@@ -483,11 +483,11 @@ back into a cache.
 
 ```sh
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src /tmp/src230
-# -> /tmp/src230/configs/all.npc.compack      3028=goblin
-#    /tmp/src230/configs/all.npc    [goblin] name=Goblin  model1=24458 ...
+# -> /tmp/src230/configs/osrs243/all.npc.compack      3028=goblin
+#    /tmp/src230/configs/osrs243/all.npc    [goblin] name=Goblin  model1=24458 ...
 #    /tmp/src230/meta.ini           the identity, so `pack` needs no --rev
 
-$EDITOR /tmp/src230/configs/all.npc
+$EDITOR /tmp/src230/configs/osrs243/all.npc
 
 cachepack pack --src /tmp/src230 --base cache.osrs230 --out /tmp/out230
 ```
@@ -684,7 +684,7 @@ so editing it takes effect, and the 357 records that cannot promise that are
 dialect's own words (`^iftype_graphic`, `^setsize_abs`, `true`) are built into
 the compiler, records are named by the tree's packs (`p12_full` from
 `pack/13_fonts.pack`, `"scrollbar_v2,1"` from the sprite pack's `hashname`,
-`worn` from `configs/all.inv.compack`), and scripts by their headers. A name the
+`worn` from `configs/osrs243/all.inv.compack`), and scripts by their headers. A name the
 tree does not state is spelled `<type>_<id>`.
 
 **Triggers are settled before decompiling.** A proc that returns nothing reads

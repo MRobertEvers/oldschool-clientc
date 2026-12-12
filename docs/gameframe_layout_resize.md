@@ -399,7 +399,7 @@ ceiling: 2560×1440 was measured working, and any cap would be invented.
    strip (`interfaces/toplevel.if:13-23`). The real client does the same;
    `toplevel_resize` never uses those numbers in fixed mode.
 2. **`enum(component, component, enum_1129, 161:92)` returning -1 is the cache's
-   own data** — `configs/all.enum`'s `[enum_1129]` block literally contains
+   own data** — `configs/osrs243/all.enum`'s `[enum_1129]` block literally contains
    `val=10551388,-1` and `val=10551390,-1`. That is what makes
    `toplevel_resize`'s `if ($component2 ! null & $component3 ! null)` guard skip
    the stretch-viewport block in fixed mode. A "helpful" null fallback in the
@@ -700,7 +700,7 @@ because the *server* opened a widget whose correct rendering depends entirely
 on state this server doesn't model.
 
 **Fix:** removed the `pvp_icons` row from all three `gameframe.enum` sections
-(`OSRS-Content/osrs-content/server/scripts/player/configs/gameframe.enum`).
+(`OSRS-Content/osrs-content/server/scripts/osrs243/player/configs/gameframe.enum`).
 Interface 90 is now never opened, exactly like a real non-PVP-world server
 apparently leaves some login-time widget unopened rather than shipping a
 script that cannot answer its own preconditions — its `onload` never fires,

@@ -61,7 +61,7 @@ def cmd_defaults(content):
                     spawned[m.group(1)] += 1
             elif f.endswith(".npc"):
                 own.update(npc_blocks(text))
-    gen = npc_blocks(open(os.path.join(SCRIPTS, "_explicit", "configs", "server_fields.generated.npc"),
+    gen = npc_blocks(open(os.path.join(SCRIPTS, "osrs243", "_explicit", "configs", "server_fields.generated.npc"),
                           errors="replace").read())
     known = set(gen) | set(own)
     # A type spawned through a variable (npc_add($at, $type, ..)) is named somewhere else
@@ -92,7 +92,7 @@ def cmd_defaults(content):
 
 def load_names():
     names = {}
-    p = os.path.join(CONFIGS, "all.npc.compack")
+    p = os.path.join(CONFIGS, "osrs243", "all.npc.compack")
     for m in re.finditer(r"^(\d+)=(\S+)", open(p, errors="replace").read(), re.M):
         names[int(m.group(1))] = m.group(2)
     return names

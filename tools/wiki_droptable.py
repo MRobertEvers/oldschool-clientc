@@ -2,7 +2,7 @@
 """
 wiki_droptable — parse `{{DropsLine}}` tables out of a cached OSRS Wiki
 monster page and emit the RuneScript threshold-walk shape every hand-ported
-table in server/scripts/drop_tables/scripts/ already uses.
+table in server/scripts/osrs243/drop_tables/scripts/ already uses.
 
     tools/wiki_droptable.py --report <gameval> [<gameval> ...]
     tools/wiki_droptable.py --batch <file-of-gamevals> --write
@@ -44,7 +44,7 @@ _DEATH_DROP_INDEX: dict[str, str] | None = None
 
 
 def death_drop_index() -> dict[str, str]:
-    """gameval -> its own `param=death_drop,<value>` (rank-0 configs/all.npc,
+    """gameval -> its own `param=death_drop,<value>` (rank-0 configs/osrs243/all.npc,
     then rank-1 overlays winning, matching the same load order every other
     npc field in this tree already follows). Some npcs are configured
     `death_drop,null` -- OldSchool giant spiders and this batch's
@@ -59,7 +59,7 @@ def death_drop_index() -> dict[str, str]:
     index: dict[str, str] = {}
     block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
     dd_re = re.compile(r"^param=death_drop,(\S+)$")
-    paths = [os.path.join(CONTENT, "configs", "all.npc")] + sorted(
+    paths = [os.path.join(CONTENT, "configs", "osrs243", "all.npc")] + sorted(
         glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "configs", "*.npc"), recursive=True)
     )
     for path in paths:
@@ -339,7 +339,7 @@ def build_table(lines: list[dict], death_drop: dict | None = None) -> tuple[list
         if gameval is None and line.get("alt"):
             gameval = resolve_obj_name(line["alt"], noted=noted)
         if gameval is None:
-            skipped.append(f"{nm}: no obj in configs/all.obj carries this exact name= (item table drift, or the wiki's display text needs cleanup)")
+            skipped.append(f"{nm}: no obj in configs/osrs243/all.obj carries this exact name= (item table drift, or the wiki's display text needs cleanup)")
             continue
         qty_expr = quantity_expr(line["quantity"])
         rarity = line["rarity"].strip()
@@ -402,7 +402,7 @@ def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9_]", "", name.strip().lower().replace(" ", "_").replace("-", "_").replace("'", ""))
 
 
-ALL_OBJ = os.path.join(CONTENT, "configs", "all.obj")
+ALL_OBJ = os.path.join(CONTENT, "configs", "osrs243", "all.obj")
 _OBJ_NAME_INDEX: dict[str, list[str]] | None = None
 _OBJ_CERT_INDEX: dict[str, str] | None = None
 _SUSPECT_GAMEVAL_RE = re.compile(
@@ -471,7 +471,7 @@ def resolve_obj_name(display_name: str, noted: bool = False) -> str | None:
     slug guess -- 'Water rune' is gameval `waterrune`, not `water_rune`, and
     naive slugification silently generated invalid item references for every
     multi-word or irregularly-named item until this was caught by hand-
-    checking a sample against configs/all.obj."""
+    checking a sample against configs/osrs243/all.obj."""
     candidates = obj_name_index().get(display_name.strip().lower())
     if not candidates:
         return None
@@ -622,7 +622,7 @@ def validate_quest_tertiary_hooks() -> None:
                     procs.add(m.group(1))
     for gameval, (proc, _call) in QUEST_TERTIARY_HOOKS.items():
         if gameval not in objs:
-            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no obj {gameval} in configs/all.obj")
+            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no obj {gameval} in configs/osrs243/all.obj")
         if proc not in procs:
             problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no [proc,{proc}] in server/scripts")
     if problems:
@@ -708,7 +708,7 @@ def find_stats_id_candidates(gameval: str, ids: list[int]):
         yield i
 
 
-DROP_TABLES_DIR = os.path.join(CONTENT, "server", "scripts", "drop_tables", "scripts")
+DROP_TABLES_DIR = os.path.join(CONTENT, "server", "scripts", "osrs243", "drop_tables", "scripts")
 
 
 def title_slug(title: str) -> str:

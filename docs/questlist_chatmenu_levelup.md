@@ -56,13 +56,13 @@ script_1412  [proc,questdisplay_setup]   -> db_getfield/db_find_with_count again
 
 The quest **names, F2P/members flags, release-type and parent-quest chain** all
 come from `db_getfield`/`db_find_with_count` against **dbtable 0 `quest`**
-(`OSRS-Content/osrs-content/configs/all.dbtable:3-63`, 213 rows). That table
+(`OSRS-Content/osrs-content/configs/osrs243/all.dbtable:3-63`, 213 rows). That table
 already loads generically — no server work needed for the list content itself,
 only for the header numbers below.
 
 ### 1.2 Server obligations
 
-The header vars are declared and written under `server/scripts/quests/`.
+The header vars are declared and written under `server/scripts/osrs243/quests/`.
 Character Summary's Quests row reads the same completed/total pair via the
 sidepanel draw (CS2 3174) — see
 [`account_summary_server_reqs.md`](account_summary_server_reqs.md).
@@ -124,7 +124,7 @@ No journal text lives in any dbtable — content paints the lines.
 This is enumerate-by-hand — one `if` per quest — which does not fit osrs239's
 table-driven `questlist_draw`. **Port the intent (recompute `%qp` on
 completion), not the shape**: sum dbtable 0 column 17 (`questpoints`, schema
-exists at `configs/all.dbtable:28` but **no script anywhere reads it** — this
+exists at `configs/osrs243/all.dbtable:28` but **no script anywhere reads it** — this
 is the natural source of truth) over completed quests, rather than copying
 LostCity's per-quest `if` chain. Per `docs/PORTING_GUIDE.md` §2.4 checklist
 item 3, `%qp`/`%varbit6347`/etc. belong in `.varp`/`.varbit` config plus a
@@ -132,7 +132,7 @@ recompute proc in content — never as a literal in C.
 
 ### 1.5 Built record — quest journal + QP header
 
-Landed under `server/scripts/interface_questjournal/` and `quests/`:
+Landed under `server/scripts/osrs243/interface_questjournal/` and `quests/`:
 
 - `~quest_journal_login` arms `questlist:list` for op 2 over `1..db_listall(quest)`.
 - `[if_button2,questlist:list]` → `db_find(quest:id, last_slot)` →
@@ -207,7 +207,7 @@ traffic, not against reading that proc.
 ### 2.2 Server mechanism (already landed)
 
 - `^clientscript_chatbox_multi_init = 58` declared content-side:
-  `OSRS-Content/osrs-content/server/scripts/interface_chat/configs/chat.constant:53`.
+  `OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/configs/chat.constant:53`.
 - Wire: `SS_OP_RUNCLIENTSCRIPT_SS`, opcode **11002**
   (`src/torirsserver/torirs_server_opcode_coverage.gen.h:260`), handled at
   `src/torirsserver/torirs_server_scripts.c:3462-3472`, encoder
@@ -217,7 +217,7 @@ traffic, not against reading that proc.
   `torirs_server.h:220`) rather than slot 0, because the clientscript's rows carry
   sub-ids 1..5, not separate components.
 - Content driver, fully rewritten against `chatmenu`:
-  `OSRS-Content/osrs-content/server/scripts/interface_chat/scripts/chat.rs2:142-232`
+  `OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/scripts/chat.rs2:142-232`
   (`p_choice_open`, `p_choice2..5`, `p_choice2_header`) — verified directly,
   matches the doc exactly:
   ```

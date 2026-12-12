@@ -19,11 +19,11 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-QUEST_CHEAT = CONTENT / "server/scripts/quests/scripts/quest_cheat.rs2"
-DBROWS = CONTENT / "configs/all.dbrow"
+QUEST_CHEAT = CONTENT / "server/scripts/osrs243/quests/scripts/quest_cheat.rs2"
+DBROWS = CONTENT / "configs/osrs243/all.dbrow"
 OUTPUT = (
     CONTENT
-    / "server/scripts/skill_construction/scripts/poh_quest_status_generated.rs2"
+    / "server/scripts/osrs243/skill_construction/scripts/poh_quest_status_generated.rs2"
 )
 
 

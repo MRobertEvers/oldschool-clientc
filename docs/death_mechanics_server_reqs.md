@@ -160,7 +160,7 @@ healenergy(10000);
 ~player_combat_stat;
 ~respawn_message;
 ```
-(`server/scripts/player/death.rs2:24-42`, verbatim, confirmed.) Its own
+(`server/scripts/osrs243/player/death.rs2:24-42`, verbatim, confirmed.) Its own
 header states the boundary directly: *"The reference's `[queue,player_death]`
 also drops items, checks for a duel, clears a PK skull and cures poison.
 None of those systems exist on this server, and `~player_death_lose_items`

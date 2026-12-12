@@ -23,7 +23,7 @@ the authority here.
 | [Relicym's balm](https://oldschool.runescape.wiki/w/Relicym%27s_balm?oldid=15223391) | 15223391, 2026-06-01 | The disease cure the quest unlocks |
 | Quest Helper `zogreflesheaters/ZogreFleshEaters.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` ladder (0, 2, 3, 4, 5, 6, 8, 10, 12; endstate 14) |
 
-Cache: `configs/all.dbrow [quest_zogreflesheaters]` (endstate 14).
+Cache: `configs/osrs243/all.dbrow [quest_zogreflesheaters]` (endstate 14).
 
 ## 2. Requirements (wiki infobox)
 

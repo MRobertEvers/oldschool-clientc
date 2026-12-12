@@ -47,20 +47,20 @@ COORD = re.compile(r"\b(\d)_(\d+)_(\d+)_(\d+)_(\d+)\b")
 # `agility.rs2` has none, and the marks enum is checked by the same rule through
 # its own file.
 SCRIPT_GLOBS = (
-    "server/scripts/skill_agility/scripts/rooftop_*.rs2",
-    "server/scripts/skill_agility/scripts/gnome_course.rs2",
-    "server/scripts/skill_agility/scripts/barbarian_course.rs2",
-    "server/scripts/skill_agility/scripts/wilderness_course.rs2",
-    "server/scripts/skill_agility/scripts/shayzien_course.rs2",
-    "server/scripts/skill_agility/scripts/shayzien_advanced.rs2",
-    "server/scripts/skill_agility/scripts/apeatoll_course.rs2",
-    "server/scripts/skill_agility/scripts/werewolf_course.rs2",
-    "server/scripts/skill_agility/scripts/penguin_course.rs2",
-    "server/scripts/skill_agility/scripts/wyrm_course.rs2",
-    "server/scripts/skill_agility/scripts/prif_course.rs2",
-    "server/scripts/skill_agility/scripts/dorgesh_course.rs2",
-    "server/scripts/skill_agility/scripts/pyramid_course.rs2",
-    "server/scripts/skill_agility/configs/agility_marks.enum",
+    "server/scripts/osrs243/skill_agility/scripts/rooftop_*.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/gnome_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/barbarian_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/wilderness_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/shayzien_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/shayzien_advanced.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/apeatoll_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/werewolf_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/penguin_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/wyrm_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/prif_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/dorgesh_course.rs2",
+    "server/scripts/osrs243/skill_agility/scripts/pyramid_course.rs2",
+    "server/scripts/osrs243/skill_agility/configs/agility_marks.enum",
 )
 
 

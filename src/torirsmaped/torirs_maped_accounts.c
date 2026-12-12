@@ -14,6 +14,7 @@
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "rscache_nameids.h"
 #include "mem/torirs_mem.h"
 
 #include <ctype.h>
@@ -41,6 +42,24 @@
 
 /** The kind a var's name spells: `varp_cookquest` -> 1, `varbit_peng_quest`
  *  -> 2, anything else 0. The id is not in the name; the catalog has it. */
+
+/* `<content>/configs/<rev>/<file>`: the tree's own records (RSCache_TreeConfigsDir).
+ * A tree that names no revision has none: `out` is left empty, which no read
+ * opens. */
+static void
+acct_configs_path(
+    const char* content_dir,
+    const char* file,
+    char* out,
+    size_t out_size)
+{
+    char dir[2048];
+
+    out[0] = '\0';
+    if( RSCache_TreeConfigsDir(content_dir, dir, sizeof(dir)) )
+        snprintf(out, out_size, "%s/%s", dir, file);
+}
+
 static int
 acct_var_kind(const char* token)
 {
@@ -254,7 +273,7 @@ ToriRSMapEd_AcctConstantFind(
 /** The first checkpoint leg this module uses (the quest harness counts from 1). */
 #define ACCT_LEG_BASE 90001
 
-/** One inv of configs/all.inv. */
+/** One inv of configs/osrs243/all.inv. */
 struct acct_inv
 {
     int id;
@@ -299,7 +318,7 @@ struct acct_state
     int quests_loaded;
     struct ToriRSMapEdAcctQuest quests[ACCT_QUESTS_MAX];
     int quest_count;
-    /** configs/all.inv: every inv's id, name and size, read on the first
+    /** configs/osrs243/all.inv: every inv's id, name and size, read on the first
      *  request that needs it (acct_invs_load). */
     int invs_loaded;
     struct acct_inv* invs;
@@ -1186,14 +1205,14 @@ acct_quests_load(struct acct_state* state)
     assert(arms);
     state->quests_loaded = 1;
     state->quest_count = 0;
-    snprintf(path, sizeof(path), "%s/configs/all.dbrow", maped->content_dir);
+    acct_configs_path(maped->content_dir, "all.dbrow", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( text )
     {
         state->quest_count = ToriRSMapEd_AcctQuestRows(text, length, state->quests, ACCT_QUESTS_MAX);
         free(text);
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/quests/scripts/quest_cheat.rs2", maped->content_dir);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", maped->content_dir);
     text = acct_read_file(path, &length);
     if( text )
     {
@@ -1646,7 +1665,7 @@ acct_put_items(
 /* ------------------------------------------------------------------ */
 
 /**
- * configs/all.inv joined to its compack: every inv's id, name and size. A
+ * configs/osrs243/all.inv joined to its compack: every inv's id, name and size. A
  * machine dump read once; a record this does not understand is skipped.
  */
 static void
@@ -1663,7 +1682,7 @@ acct_invs_load(struct acct_state* state)
     if( state->invs_loaded )
         return;
     state->invs_loaded = 1;
-    snprintf(path, sizeof(path), "%s/configs/all.inv.compack", maped->content_dir);
+    acct_configs_path(maped->content_dir, "all.inv.compack", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -1693,7 +1712,7 @@ acct_invs_load(struct acct_state* state)
         line = next;
     }
     free(text);
-    snprintf(path, sizeof(path), "%s/configs/all.inv", maped->content_dir);
+    acct_configs_path(maped->content_dir, "all.inv", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( text )
     {
@@ -1726,7 +1745,7 @@ acct_invs_load(struct acct_state* state)
     }
     state->invs = invs;
     state->inv_count = count;
-    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from configs/all.inv\n", count);
+    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from configs/osrs243/all.inv\n", count);
 }
 
 /** The inv named `text` (a pack name or its decimal id); NULL when none. */
@@ -1767,7 +1786,7 @@ acct_kits_load(struct acct_state* state)
     state->kits_loaded = 1;
     for( int i = 0; i < TORIRSMAPED_ACCT_LOOK_SLOTS; i++ )
         state->default_kit[i] = -1;
-    snprintf(path, sizeof(path), "%s/server/scripts/player/configs/appearance.enum", state->maped->content_dir);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", state->maped->content_dir);
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -2101,7 +2120,7 @@ acct_send_quests(
 /* Edits                                                               */
 /* ------------------------------------------------------------------ */
 
-/** FACT_INVS: every inv of configs/all.inv. */
+/** FACT_INVS: every inv of configs/osrs243/all.inv. */
 static void
 acct_send_invs(
     struct acct_state* state,
@@ -2955,10 +2974,10 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        /* A number, or a name configs/all.inv does not size (pack/<rev>/inv.names). */
+        /* A number, or a name configs/osrs243/all.inv does not size (pack/<rev>/inv.names). */
         inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
         if( inv_id < 0 )
-            return acct_edit_refuse(edit, "no inv is named '%s' (configs/all.inv)", inv_text);
+            return acct_edit_refuse(edit, "no inv is named '%s' (configs/osrs243/all.inv)", inv_text);
     }
     if( online )
         return acct_edit_refuse(edit, "no cheat edits a container online: edit it when the account is offline");

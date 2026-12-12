@@ -1,6 +1,6 @@
 # Forester's Campfire (the OSRS bonfire)
 
-Content: `OSRS-Content/osrs-content/server/scripts/skill_firemaking/scripts/forestry_campfire.rs2`
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/skill_firemaking/scripts/forestry_campfire.rs2`
 (+ the use hook in `skill_cooking/scripts/cooking.rs2 [oplocu,_cooking_fire]`, the log
 table in `skill_firemaking/scripts/firemaking.rs2`). Engine: `loc_lifetime` /
 `loc_setlifetime` (opcodes 11375 / 11376), world queue 16 -> 256.

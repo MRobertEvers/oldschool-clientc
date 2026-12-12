@@ -1,6 +1,6 @@
 # Object stats audit — tradeable, members, alch, weapon stats, attack speed
 
-> Measured 2026-08-13, against `OSRS-Content/osrs-content/configs/all.obj`
+> Measured 2026-08-13, against `OSRS-Content/osrs-content/configs/osrs243/all.obj`
 > (33,747+ obj records) and the ToriRSServer engine. Every claim below is a literal
 > command; re-run it rather than believing the prose (same contract as
 > `WEAPON_FX.md`). This is the "audit all objects" answer for the fields that
@@ -28,7 +28,7 @@ content**. Nothing here needed scraping; the audit is a proof, not a port.
 ## 1. Tradeable
 
 ```sh
-grep -c "^tradeable=no" OSRS-Content/osrs-content/configs/all.obj
+grep -c "^tradeable=no" OSRS-Content/osrs-content/configs/osrs243/all.obj
 grep -n "tradeable" src/torirsserver/torirs_server.h src/torirsserver/torirs_server_ops_obj.c
 ```
 
@@ -41,7 +41,7 @@ design (an item can be tradeable player-to-player without a GE line).
 ## 2. Members
 
 ```sh
-grep -c "^members=yes" OSRS-Content/osrs-content/configs/all.obj
+grep -c "^members=yes" OSRS-Content/osrs-content/configs/osrs243/all.obj
 grep -rn "oc_members(" OSRS-Content/osrs-content/server/scripts | wc -l
 ```
 
@@ -55,8 +55,8 @@ world."
 ## 3. High / low alchemy
 
 ```sh
-grep -c "^highalch=\|^lowalch=" OSRS-Content/osrs-content/configs/all.obj   # 0 — not a stored field, anywhere
-sed -n '40,55p;80,90p' OSRS-Content/osrs-content/server/scripts/skill_magic/scripts/spells/alchemy.rs2
+grep -c "^highalch=\|^lowalch=" OSRS-Content/osrs-content/configs/osrs243/all.obj   # 0 — not a stored field, anywhere
+sed -n '40,55p;80,90p' OSRS-Content/osrs-content/server/scripts/osrs243/skill_magic/scripts/spells/alchemy.rs2
 ```
 
 There is no `highalch`/`lowalch` opcode in the OSRS cache format at all —
@@ -76,7 +76,7 @@ Nothing to port.
 ## 4. Weapon attack speed
 
 ```sh
-grep -n "attackrate" OSRS-Content/osrs-content/server/scripts/skill_combat/combat.rs2
+grep -n "attackrate" OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/combat.rs2
 ```
 
 `param=attackrate` is native to every weapon record (e.g. `bronze_scimitar`
@@ -94,7 +94,7 @@ Native params 0-11 (`strengthbonus`, `prayerbonus`, `stabattack`,
 every equipable record. `EQUIP_BAS_PORT_QUEUE.md` slice 8 already audited
 this exact question ("Stats audit — cache bonuses remain authority (bronze
 scimitar selftest); no RL dump") and closed it — this pass re-confirmed the
-same conclusion by reading `configs/all.obj` directly rather than trusting
+same conclusion by reading `configs/osrs243/all.obj` directly rather than trusting
 the prior close.
 
 ## 6. What is genuinely not native, and needed the wiki

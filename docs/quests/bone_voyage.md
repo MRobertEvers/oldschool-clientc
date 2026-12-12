@@ -135,9 +135,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_bonevoyage/configs/bonevoyage.constant` | Primary/side states and route coordinates | Correct state vocabulary; destination constant is mislabeled and points to 3757,3875 near the House on the Hill, not Museum Camp or the arrival barge |
-| `server/scripts/quests/quest_bonevoyage/configs/bonevoyage.varp` | Permanent and temporary carrier overlays | Both carriers are clean/transmitted; voyage carrier is declared `scope=temp`, but no runtime initializes or consumes it |
-| `server/scripts/quests/quest_bonevoyage/scripts/bonevoyage.rs2` | Start, journal, repair route, crew/items, soft voyage, completion, debug walk | 371-line single-file implementation; broad state ladder exists, but critical mechanics, recovery, reward, arrival, and post-quest transport do not |
+| `server/scripts/osrs243/quests/quest_bonevoyage/configs/bonevoyage.constant` | Primary/side states and route coordinates | Correct state vocabulary; destination constant is mislabeled and points to 3757,3875 near the House on the Hill, not Museum Camp or the arrival barge |
+| `server/scripts/osrs243/quests/quest_bonevoyage/configs/bonevoyage.varp` | Permanent and temporary carrier overlays | Both carriers are clean/transmitted; voyage carrier is declared `scope=temp`, but no runtime initializes or consumes it |
+| `server/scripts/osrs243/quests/quest_bonevoyage/scripts/bonevoyage.rs2` | Start, journal, repair route, crew/items, soft voyage, completion, debug walk | 371-line single-file implementation; broad state ladder exists, but critical mechanics, recovery, reward, arrival, and post-quest transport do not |
 
 The quest root totals 421 lines across three files. Its header explicitly marks
 the real prerequisite gates, sailing interface, bank-chest note, and full
@@ -148,11 +148,11 @@ evidence that a playable substitute is acceptable.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow` | `quest_bonevoyage` | Correct The Dig Site dbrow and end state; cannot encode/check Kudos by itself |
-| `configs/all.varbit` | Primary, item, voyage, Kudos, and Museum Camp utility state | Native layouts exist; voyage and camp utility states have no production owners in the audited surface |
-| `configs/all.obj` | Proposal, agreement, charm, potion, note book, ingredients | All items resolve; note book is never produced or read, and quest Destroy/loss behavior is not specialized |
-| `configs/all.npc` | Quest/post-quest multi-NPCs and menu ops | Correct transforms expose pre/post menus, but post-quest and aboard leaf handlers are absent; guild handler points at the wrong NPC family |
-| `configs/all.loc` and interface pack | Barge controls, voyage locs, `fossilquest_sailing`/overlay, camp utility multis | Assets exist but are not wired; bank chest remains `fossil_bank_chest_notbuilt` because `%fossil_bank` is never written |
+| `configs/osrs243/all.dbrow` | `quest_bonevoyage` | Correct The Dig Site dbrow and end state; cannot encode/check Kudos by itself |
+| `configs/osrs243/all.varbit` | Primary, item, voyage, Kudos, and Museum Camp utility state | Native layouts exist; voyage and camp utility states have no production owners in the audited surface |
+| `configs/osrs243/all.obj` | Proposal, agreement, charm, potion, note book, ingredients | All items resolve; note book is never produced or read, and quest Destroy/loss behavior is not specialized |
+| `configs/osrs243/all.npc` | Quest/post-quest multi-NPCs and menu ops | Correct transforms expose pre/post menus, but post-quest and aboard leaf handlers are absent; guild handler points at the wrong NPC family |
+| `configs/osrs243/all.loc` and interface pack | Barge controls, voyage locs, `fossilquest_sailing`/overlay, camp utility multis | Assets exist but are not wired; bank chest remains `fossil_bank_chest_notbuilt` because `%fossil_bank` is never written |
 | `areas/world/configs/m52_53.spawn` | Digsite foreman, guards, crew, workers, and docked barge | Required actors are placed; aboard guard's Disembark has no handler |
 | `areas/world/configs/m25_54.spawn` | Hosidius Woodcutting Guild operator | Places `poh_sawmill_opp`, not the bound `prif_sawmill_operator`; canonical qualified-player dialogue fails |
 | `areas/world/configs/m28_74.spawn` | Voyage-map Junior Navigator | Actor exists, but no code enters/owns the voyage map or binds voyage controls |

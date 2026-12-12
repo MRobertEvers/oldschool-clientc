@@ -2,7 +2,7 @@
  * The compiler's symbol table, against the register and against the real tree.
  *
  * This test exists because of a specific failure. `pack/npc.pack` moved to
- * `configs/all.npc.compack` and three asset namespaces were renamed
+ * `configs/osrs243/all.npc.compack` and three asset namespaces were renamed
  * (`interface` -> `3_interfaces`, `synth` -> `4_soundeffects`,
  * `script` -> `12_clientscripts`). `SSC_SymbolsLoadPackDir` filters on a `.pack`
  * suffix and `kind_for_namespace` keys on the old names, so the compiler stopped

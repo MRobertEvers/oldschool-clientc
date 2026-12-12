@@ -726,7 +726,13 @@ Builder_SscRun(
                  "%s/meta.ini names no [cache] rev_name: no pack/<rev>/ to compile against", ssc->content_root);
         return result->status;
     }
-    snprintf(configs, sizeof(configs), "%s/configs", ssc->content_root);
+    /* Its records are its revision's too, configs/<rev>/. */
+    if( !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
+    {
+        snprintf(result->summary, sizeof(result->summary),
+                 "%s/meta.ini names no [cache] rev_name: no configs/<rev>/ to compile against", ssc->content_root);
+        return result->status;
+    }
 
     /* --pack twice is exactly the two defaults sscompile derives from
      * --src, which here would point inside the work directory. */

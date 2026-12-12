@@ -1,4 +1,4 @@
-# ToB spotanim (graphic) ids — rev239 cache, configs/all.spotanim.compack (id=symbol)
+# ToB spotanim (graphic) ids — rev239 cache, configs/osrs243/all.spotanim.compack (id=symbol)
 1549=tob_xarpus_exhumed_end
 1550=tob_xarpus_exhumed_energyorb
 1551=tob_xarpus_acidpool_end_0

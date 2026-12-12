@@ -48,7 +48,7 @@ modern content, identifying the animation *is* identifying the sound. The
 **`OSRS-Content/osrs-content/npc_combat/<shard>/<gameval>.combat`** — one file
 per npc, 16,292 of them, sharded by first character. This is the *decision*.
 
-**`server/scripts/npc/configs/npc_anims.generated.npc`** — compiled from the
+**`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`** — compiled from the
 ledger. This is what the game reads.
 
 A representative ledger file:

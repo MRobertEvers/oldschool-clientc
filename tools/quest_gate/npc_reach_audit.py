@@ -16,7 +16,7 @@ Spawns collected:
     a ^constant naming one or a $local assigned one. Anything else (relative to the player, instance
     coords, map_findsquare) is counted as unresolved and not classified.
 Only npc types with an [opnpcN,<type>] or [opnpcN,_<category>] handler are classified (the attack
-default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: configs/all.npc, overlaid by
+default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: configs/osrs243/all.npc, overlaid by
 every *.npc under server/scripts (npc_movement.generated.npc states wanderrange/moverestrict);
 categories by name from pack/<rev>/category.pack. The engine default wanderrange is 5.
 
@@ -78,7 +78,7 @@ NPC_FIELDS = ("name", "op1", "op2", "op3", "op4", "op5", "size", "category", "wa
 # ---------------------------------------------------------------- npc configs
 
 def load_npc_configs(content):
-    """{type: {field: value}} from configs/all.npc, overlaid by every *.npc under server/scripts."""
+    """{type: {field: value}} from configs/osrs243/all.npc, overlaid by every *.npc under server/scripts."""
     import config_text  # tools/config_text.py, put on the path by reach
     info = {}
 
@@ -100,7 +100,7 @@ def load_npc_configs(content):
                 cur[k] = v
                 cur["_seen"].add(k)
 
-    read(os.path.join(content, "configs/all.npc"), False)
+    read(os.path.join(content, "configs/osrs243/all.npc"), False)
     for dp, ds, fs in os.walk(os.path.join(content, "server/scripts")):
         ds.sort()
         for f in sorted(fs):

@@ -42,12 +42,12 @@ of the other. Status column below: **✅** both · **B** brewable only ·
 **D** drinkable only · **—** neither.
 
 **Every potion/ingredient in this queue already exists and is already named**
-in `configs/all.obj` (verified: huasca, aldarium, menaphite remedy, lily of the
+in `configs/osrs243/all.obj` (verified: huasca, aldarium, menaphite remedy, lily of the
 sands, all 8 divine lines, anti-venom family, coconut milk, vial of blood,
 crystal dust, nihil dust, amylase, Zulrah's scales, lava scale shard, marlin
 scales). **No new items need authoring.** Names are cache gamevals
 (`4dosepotionofsaradomin`, not `saradomin_brew_4`) — resolve by
-`grep -n "name=Saradomin brew(4)" configs/all.obj` and read up to the `[...]`
+`grep -n "name=Saradomin brew(4)" configs/osrs243/all.obj` and read up to the `[...]`
 header; never invent a name.
 
 ## Slice selection
@@ -94,7 +94,7 @@ header; never invent a name.
 | # | Slice | Status | Notes |
 |---|---|---|---|
 | 14 | Clean huasca | done | `identify.dbrow`: level 58, `data=experience,118` (11.8×10). |
-| 15 | Grind: goat horn, kebbit teeth, crystal shard, superior dragon bones, nihil shard, bird nest, silver ore→dust | done | `grind.dbrow` + `[opheldu]` triggers in `grind_ingredient.rs2`. Bracket names verified against `configs/all.obj` (a first pass had two wrong — `goat_horn_dust`/`kebbit_teeth_dust` — caught and fixed by a full 214-name cross-check before the final compile): `ground_desert_goat_horn`, `huntingbeast_sabreteeth_dust`, `sote_crystal_dust`, `crushed_dragon_bones`, `nihil_dust`, `crushed_bird_nest`, `silver_dust`. Lava scale dropped — no lava-scale-to-shard grind exists on the wiki (lava scale shard is a direct monster drop). |
+| 15 | Grind: goat horn, kebbit teeth, crystal shard, superior dragon bones, nihil shard, bird nest, silver ore→dust | done | `grind.dbrow` + `[opheldu]` triggers in `grind_ingredient.rs2`. Bracket names verified against `configs/osrs243/all.obj` (a first pass had two wrong — `goat_horn_dust`/`kebbit_teeth_dust` — caught and fixed by a full 214-name cross-check before the final compile): `ground_desert_goat_horn`, `huntingbeast_sabreteeth_dust`, `sote_crystal_dust`, `crushed_dragon_bones`, `nihil_dust`, `crushed_bird_nest`, `silver_dust`. Lava scale dropped — no lava-scale-to-shard grind exists on the wiki (lava scale shard is a direct monster drop). |
 | 16 | Unfinished potions: huasca, rogue's purse; new bases coconut milk, vial of blood | done | Landed alongside #19's rows — most 3-ingredient wiki recipes turned out to already have a cache "(unf)" bridge object (`cadantine_bloodvial`, `pillarvial`, `umbralvial`, `unfinished_antidote+`, `fairytale2_starflowervial`, …), so `coconut milk`/`vial of blood` are consumed as the *bridge's own solvent*, not as a second generic base — see #6's revised note. |
 | 17 | Brew rows: brewable-only family — wire missing drink handlers | done | Handled by the drink-side agent (#21-28) reading the already-existing `brew.dbrow` rows for these; no brew-side gap. |
 | 18 | Brew rows: drinkable-only family — wire missing brew recipes | done | ~55 new `brew.dbrow` rows added, incl. prayer regen, stamina, bastion, sara brew, super/extended antifire, all 8 divine lines. |
@@ -130,7 +130,7 @@ spelled `stat_boost(hitpoints, …)`, as `sara_brew.rs2` already does);
 | # | Slice | Status | Notes |
 |---|---|---|---|
 | 29 | Barbarian mixes | done (13 of ~29, roe only) | `brew.dbrow` `herblore_mix_*` rows (attack/super attack, strength/super strength, defence/super defence, prayer, energy/super energy, restore/super restore, antipoison/superantipoison) using `brut_roe` uniformly — real barbarian mixing is a Cooking-trained combine of ANY potion dose + roe/caviar, which this table only covers the Herblore-side item transform for (0 xp here, by design). **Gap the two-agent split initially missed**: brewing landed in the recipe agent's slice, but drinking the resulting `brutal_2dose*`/`brutal_1dose*` objects was not assigned to either agent — closed personally in `player/scripts/consumption/barbarian_mix.rs2` afterward (mirrors each family's own boost/heal constants + a flat +4 HP heal, disclosed as the mid-point of the wiki's 3–6 range rather than a per-potion number). The other ~16 families (magic, fishing, hunter, antifire, ranging, zamorak, super variants of several, caviar-based mixes) are not covered — extending this is mechanical repetition of the same pattern, not a design gap. [Barbarian Herblore](https://oldschool.runescape.wiki/w/Barbarian_Herblore) |
-| 30 | Herb tar | done | Queue #102. No "Herb tar" object exists anywhere in the cache (confirmed via full-tree grep, including the compack id=name index), so this needed a genuinely new item. It is core content `skill_herblore` names directly, not a port from another revision: the record is `server/scripts/skill_herblore/configs/herblore_items.obj` with id 49000 in the base tree's `pack/obj.alloc` / `pack/obj.client` (disjoint from the other content's obj ranges; placeholder art reuses `swamp_tar`'s model, id 2499 -- no new model/sprite was authored, thematically justified since Herb tar literally *is* swamp tar with a herb mixed in). Recipe: guam leaf / marrentill / tarromin / harralander used on swamp tar (`[proc,make_herb_tar]` in `brew_potion.rs2`, additive branches on the herbs' existing `[opheldu]` triggers -- `swamp_tar` itself already has its own `[opheldu]` owned by `skill_cooking/scripts/dough.rs2`'s Sea Slug swamp paste, so this binds from the herb side). **Verified**: `herb_tar` resolves as a real obj symbol and the full tree recompiles clean (18629→18630 scripts, 0 errors). Because cachepack walks `configs/` and `server/scripts/` and nothing else, the record reaches a bake from there. [Herb tar](https://oldschool.runescape.wiki/w/Herb_tar) |
+| 30 | Herb tar | done | Queue #102. No "Herb tar" object exists anywhere in the cache (confirmed via full-tree grep, including the compack id=name index), so this needed a genuinely new item. It is core content `skill_herblore` names directly, not a port from another revision: the record is `server/scripts/osrs243/skill_herblore/configs/herblore_items.obj` with id 49000 in the base tree's `pack/obj.alloc` / `pack/obj.client` (disjoint from the other content's obj ranges; placeholder art reuses `swamp_tar`'s model, id 2499 -- no new model/sprite was authored, thematically justified since Herb tar literally *is* swamp tar with a herb mixed in). Recipe: guam leaf / marrentill / tarromin / harralander used on swamp tar (`[proc,make_herb_tar]` in `brew_potion.rs2`, additive branches on the herbs' existing `[opheldu]` triggers -- `swamp_tar` itself already has its own `[opheldu]` owned by `skill_cooking/scripts/dough.rs2`'s Sea Slug swamp paste, so this binds from the herb side). **Verified**: `herb_tar` resolves as a real obj symbol and the full tree recompiles clean (18629→18630 scripts, 0 errors). Because cachepack walks `configs/` and `server/scripts/` and nothing else, the record reaches a bake from there. [Herb tar](https://oldschool.runescape.wiki/w/Herb_tar) |
 | 31 | Herblore cape / trimmed | done | `skillcape_herblore.rs2` (new) holds `[proc,skillcape_herblore_boost]` (+1 Herblore); `skillcape_boost.rs2`'s single shared if-chain got a 1-line addition rather than a duplicated `[inv_button2,...]` trigger (sscompile doesn't diagnose duplicate triggers — a second copy could silently shadow attack/strength/defence/prayer). Cache names verified: `skillcape_herblore` / `skillcape_herblore_trimmed`. [Herblore cape](https://oldschool.runescape.wiki/w/Herblore_cape) |
 | 32 | Amulet of chemistry | done (unwired) | `herblore_amulets.rs2` (new): `[proc,chemistry_amulet_bonus_dose]()(boolean)`, neck slot check + `random(20)=0` (5%). Confirmed correct against wiki. NOT called from `~attempt_brew_potion` yet — that proc is owned by the brew-recipe slice landing in parallel; needs a follow-up integration pass. [link](https://oldschool.runescape.wiki/w/Amulet_of_chemistry) |
 | 33 | Amulet of bounty | done (unwired, ⚠️ scope correction) | **The queue doc's original description was wrong.** `amulet_of_bounty`'s cache desc and the wiki (https://oldschool.runescape.wiki/w/Amulet_of_bounty) confirm this is a **Farming** item (25% chance to save a seed when planting allotments) with no Herblore interaction — caught by the implementing agent's wiki fact-check. `[proc,bounty_amulet_save_secondary]` was still scaffolded in `herblore_amulets.rs2` to match the (incorrect) original ask, flagged with a prominent comment; do NOT wire it into brewing without re-verifying against current wiki first. The real "save a secondary ingredient" effect belongs to Prescription goggles (see #34), not this amulet. |
@@ -262,7 +262,7 @@ antifire.
 
 ## D. Secondary ingredients
 
-All exist and are named in `configs/all.obj`. Needing a **grind** row (slice 15):
+All exist and are named in `configs/osrs243/all.obj`. Needing a **grind** row (slice 15):
 goat horn → [Goat horn dust](https://oldschool.runescape.wiki/w/Goat_horn_dust) ·
 kebbit teeth → [Kebbit teeth dust](https://oldschool.runescape.wiki/w/Kebbit_teeth_dust) ·
 crystal shard → [Crystal dust](https://oldschool.runescape.wiki/w/Crystal_dust) ·
@@ -332,7 +332,7 @@ make -C src test-torirsserver-dev  # selftest under MallocScribble — the real 
 machine check that data slices stayed in rank-1 overlays, not the exporter's
 files.
 
-Add stanzas to `server/scripts/selftest_useon.rs2` (brew → assert product) and
+Add stanzas to `server/scripts/osrs243/selftest_useon.rs2` (brew → assert product) and
 a new `selftest_consume.rs2` (drink each dose rung → assert boosted stat +
 next dose obj), each writing a distinct `%mock_quest_progress` code (distinct
 codes for "ran correctly" vs "ran with the halves transposed", per that file's
@@ -350,7 +350,7 @@ suites, and a skip reads as a pass.
 - queue created: split out of `SKILLS_CONTENT_PORT_QUEUE.md` #100–106.
   Wiki-audited full potion/ingredient/effect list (38 slices: 6 infrastructure,
   7 missing-effect-system, 7 recipe, 8 drink-script, 10 extended-family/blocked).
-  Verified via `configs/all.obj` grep that every in-scope item already exists
+  Verified via `configs/osrs243/all.obj` grep that every in-scope item already exists
   and is named — no new item authoring required anywhere in this queue.
 - infrastructure/effects/gear/recipes/drink-scripts/barbarian-mixes landed
   (slices 1–35 + 29): shared-proc reuse instead of a new dbtable (#1, matches

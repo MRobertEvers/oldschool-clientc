@@ -555,7 +555,7 @@ enc_record(
      * their server fields in a generated file only): the editor's own, the
      * file the NPC editor's Movement tab writes the same record into
      * (edpanel_npcdoc.c). Without it Apply fields and Apply stats put a
-     * clone's hitpoints and huntmode in configs/all.npc, a file of 1.9
+     * clone's hitpoints and huntmode in configs/osrs243/all.npc, a file of 1.9
      * million lines, and said nothing of where. */
     {
         int authored = 0;
@@ -2412,7 +2412,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
         self->dropdown_template =
             ToriRSChrome_Dropdown(chrome, self->panel, "Template", templates, EDITOR_COMBAT_TEMPLATE_COUNT, 0);
     }
-    enc_tip(ui, self->dropdown_template, "caster copies npc/scripts/dark_wizard.rs2's swing");
+    enc_tip(ui, self->dropdown_template, "caster copies osrs243/npc/scripts/dark_wizard.rs2's swing");
     self->row_combat = ToriRSChrome_Label(chrome, self->panel, "");
     self->row_combat_file = ToriRSChrome_Label(chrome, self->panel, "");
     self->button_open_builder = ToriRSChrome_Button(chrome, self->panel, "Open in step builder");

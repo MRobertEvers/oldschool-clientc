@@ -21,7 +21,7 @@ varbit schema (see the header of `quest_spiritsoftheelid.constant`).
 | [Black golem](https://oldschool.runescape.wiki/w/Black_golem?oldid=15338922) | 15338922, 2026-09-10 | Same, but crush defence 1 |
 | Quest Helper `spiritsoftheelid/SpiritsOfTheElid.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` 0..55 -> complete 60 |
 
-Cache: `configs/all.dbrow [quest_spiritsoftheelid]` (endstate 60, 2 QP,
+Cache: `configs/osrs243/all.dbrow [quest_spiritsoftheelid]` (endstate 60, 2 QP,
 requirements_boostable = 1). Progress is `%elidquest`.
 
 ## 2. Requirements (wiki infobox)

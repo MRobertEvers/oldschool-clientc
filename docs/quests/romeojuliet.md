@@ -49,14 +49,14 @@ project's `QUEST_CONTENT_AUDIT_2026-09-22.md` flagged for Mort'ton.
 Cadava_bush_(wild)` (raw wikitext fetch) gives exact tiles
 (3264,3366) (3268,3370) (3271,3367) (3277,3374), all plane 0, ids
 23625/23626/23627 for the two/one/no-berry states, `op1=Pick-from`, and
-this pack's own `configs/all.loc` already carries those exact ids under
+this pack's own `configs/osrs243/all.loc` already carries those exact ids under
 `fai_varrock_cadavabush_2/_1/_0` PLUS a `fai_varrock_cadavabush_tailored`
 carrier for the wiki's documented "south-western bush [that] is always
 empty" quirk -- a genuine OSRS-era addition (29 May 2007, "Varrock's New
 Look") this cache already ships, not something invented. A probe run
 (`build/quest_gate/probe_cadavabush`) confirmed all four are already
 PLACED on the live map at those exact tiles; nothing needed spawning.
-Implemented in a new file, `server/scripts/areas/varrock/scripts/
+Implemented in a new file, `server/scripts/osrs243/areas/varrock/scripts/
 cadava_bush.rs2` (pick, deplete, wiki-quoted empty messages, 200-tick
 respawn via the same `loc_change` idiom `woodcut.rs2`'s tree stump uses,
 and the south-western bush's permanent-dud quirk). Proved live through the

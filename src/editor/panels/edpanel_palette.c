@@ -52,7 +52,7 @@
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
  * Record panel's Copy to new: the id is the next pinned one, the `id=name`
  * line goes into pack/<rev>/<type>.names (a client cache holds it), the block into
- * configs/all.<type>), sets its `colour` to the picker's, and picks it, so
+ * configs/osrs243/all.<type>), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
@@ -2199,7 +2199,7 @@ palette_new_name(
 }
 
 /** The record a new one of `kind` is copied from: the first the type's
- *  member index names (configs/all.<type>.compack). Its fields are the
+ *  member index names (configs/osrs243/all.<type>.compack). Its fields are the
  *  shape of a record; the ones that matter are then set. 0 when the tree
  *  has no record of the type. */
 static int
@@ -2341,7 +2341,7 @@ palette_new_record(
         }
     if( !palette_template(ui, kind, template_name, sizeof(template_name)) )
     {
-        Editor_UiStatus(ui, "New %s refused: configs/all.%s.compack names no record to copy the fields of", type, type);
+        Editor_UiStatus(ui, "New %s refused: configs/<rev>/all.%s.compack names no record to copy the fields of", type, type);
         return;
     }
     status = Editor_CopyRecord(ui->editor, type, template_name, name, &id);

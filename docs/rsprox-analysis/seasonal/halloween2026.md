@@ -5,7 +5,7 @@ whole event in one sitting, start to reward scroll. `--raw` for the scene's copy
 Branches no session reaches come from the wiki's `Transcript:2026 Halloween
 event` and `2026 Halloween event` pages and are marked *wiki* below.
 
-Content: `OSRS-Content/osrs-content/server/scripts/seasonal/halloween2026/`.
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/seasonal/halloween2026/`.
 Test: `test/seasonal/halloween2026.lua` (scriptrun, 79/79 rows, 883 ticks).
 
 ## The switches: a world, then a world event
@@ -21,7 +21,7 @@ a baked cache) and `~hw26_loc_sync` places the locs.
 Whether the event is in the build is the world: the `torirs` world
 (`OSRS-Content/osrs-content/configs/torirs/`, `server/scripts/torirs/halloween2026/`)
 carries its scripts, records and spawn rows; osrs243 carries none of them
-(`server/scripts/seasonal/README.md`). A call from official osrs243 content
+(`server/scripts/osrs243/seasonal/README.md`). A call from official osrs243 content
 into the event (`chemist.rs2`, `cooking.rs2` twice) is answered by torirs's own
 copy of that script (`server/scripts/torirs/replaces/`, a
 `<official> -> <copy>` line in `pack/torirs/scripts.sources`); the official

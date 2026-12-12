@@ -238,7 +238,7 @@ return {
         -- (regicide_traps.rs2:22): one 4-dose antipoison for the crossings.
         "::setlevel agility 56",
         "::give 4doseantipoison 1",
-        -- Elena (elena2, configs/all.npc) is a HIDDEN multinpc shell
+        -- Elena (elena2, configs/osrs243/all.npc) is a HIDDEN multinpc shell
         -- (multinpc1=-1, multinpc3=-1) until %plaguecity_elena_at_home = 1
         -- (multinpc2=elena2_vis, value 1) -- quest_elena.rs2's own comment
         -- names it: "Elena's East Ardougne home placement is a hidden
@@ -891,7 +891,7 @@ return {
             points = 2,
         })
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
-        -- configs/all.varp's own [mourning_quest] body is EMPTY (no
+        -- configs/osrs243/all.varp's own [mourning_quest] body is EMPTY (no
         -- transmit=yes), the same shape docs/QUEST_AUTHORING.md section 8
         -- names for [makinghistory]: every quest.expect_stage read would
         -- stay client=0 forever regardless of real server progress. Every
@@ -2054,7 +2054,7 @@ return {
         -- ---- Apple press (mourning_orchard_applebarrel_empty,
         -- mend1_poison.rs2:83-99). RETRY after 1858fe69a: the reasoning this
         -- file carried above (missing op1= => t.drive.op bypass => no_row =>
-        -- blocked) was measured WRONG -- configs/all.loc's own
+        -- blocked) was measured WRONG -- configs/osrs243/all.loc's own
         -- [mourning_orchard_applebarrel_empty] record never had an op1= line
         -- to be missing; the press is a USE-ON target by design, the same
         -- shape quest-helper's own step reads ("Use the rotten apples on the
@@ -2504,7 +2504,7 @@ return {
         })
         t.chat.close()
         t.ticks(2)
-        -- configs/all.varp's [mourning_quest] body is empty (no transmit=yes,
+        -- configs/osrs243/all.varp's [mourning_quest] body is empty (no transmit=yes,
         -- see the bind banner at the top of this file), so every stage read
         -- below goes through the SERVER copy (t.var.server) or the journal,
         -- never t.quest.expect_stage, which would read a stale client 0.

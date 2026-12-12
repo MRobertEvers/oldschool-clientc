@@ -136,7 +136,7 @@ Mandatory shared and cache surfaces:
 | `ladders_stairs/configs/maplink.dbrow` and generic climb scripts | Surface hatch, hatch return, basement descent/return, catwalk | No EW2 row exists. Generic ±1-plane movement cannot express a cross-map surface transition or the deep map's level 2 ↔ 0 stairs |
 | `maps/m30_80.jl2` | Static deep-workshop geometry | Places the crane as `elem2_crane_lava_down_broken`, places repair/machine scenery, and places stairs; it cannot spawn the NPC jig cart |
 | `areas/world/configs/*.spawn` | Production actors | No `elem2_cart_npc` spawn exists anywhere, so both use-bar and take-primed-bar triggers are unreachable |
-| `configs/all.loc` / `all.npc` | Native visual variants | The cache includes all sixteen crane variants, six jig-cart NPC leaves, water-door variants, tank level, cog permutations, fan states, gun states, and repair transforms. Current code uses only a fraction |
+| `configs/osrs243/all.loc` / `all.npc` | Native visual variants | The cache includes all sixteen crane variants, six jig-cart NPC leaves, water-door variants, tank level, cog permutations, fan states, gun states, and repair transforms. Current code uses only a fraction |
 | `interface_questjournal/scripts/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~elem2_journal` for `quest_elementalworkshop2` |
 | `quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes primary state 11 only; this is registry setup, not XP/QP/item/machinery proof |
 | `quests/scripts/questpoints.rs2` | QP, completed count, jingle, and reward scroll | Modern shared presentation is used; it cannot enforce the quest's preceding item/state transaction |

@@ -482,7 +482,7 @@ five attack rows read Stab/Slash/Crush down the left and Magic/Ranged down the
 right — not five in a column.
 
 **The screen is content, not C.**
-`server/scripts/interface_equipment/scripts/equipment.rs2` owns the mount, the
+`server/scripts/osrs243/interface_equipment/scripts/equipment.rs2` owns the mount, the
 eighteen component names, the labels, the "+0" convention, the column order and
 the tick-to-seconds conversion — every one of those being a wording or a layout
 decision. The engine's remaining share is three functions in
@@ -637,8 +637,8 @@ prayer, on the obj, as **`param_1751`** — and it is not `8 + book_index`:
 
 Five already agreed by coincidence: `prayer1`, `prayer2`, `prayer3`,
 `prayer26` (Chivalry) and `prayer27` (Piety). Measured three ways that agree
-exactly: `param_1751`/`param_1752` on the prayer objs in `configs/all.obj`; the
-`prayer_*` `startbit`s on `basevar=prayer0` in `configs/all.varbit`; and the
+exactly: `param_1751`/`param_1752` on the prayer objs in `configs/osrs243/all.obj`; the
+`prayer_*` `startbit`s on `basevar=prayer0` in `configs/osrs243/all.varbit`; and the
 client itself — lighting bit 3 lights the **sixth** slot in the book, which is
 Rock Skin's position, not the fourth.
 
@@ -942,7 +942,7 @@ Proven to fail by mutation, three ways — a test that cannot fail is not a gate
 
 ### 5.6 The cheats, and why two of them queue
 
-`server/scripts/general/scripts/misc/cheat_xp.rs2` — three `[debugproc]`s, the
+`server/scripts/osrs243/general/scripts/misc/cheat_xp.rs2` — three `[debugproc]`s, the
 same shape as `::pray` (§4.1), content and not engine.
 
 `::xp <stat> <amount>` grants inline. `::xpdrop` and `::xpqueue` both **queue**

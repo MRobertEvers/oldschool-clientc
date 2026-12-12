@@ -24,7 +24,7 @@
  * below holds every table's text (the root's from its open document when
  * one is open, so a second new name before a save lands after the first)
  * and numbers them by the loader's rule after every append. Names the
- * cache's member index binds (`configs/all.<ns>.compack`)
+ * cache's member index binds (`configs/osrs243/all.<ns>.compack`)
  * are taken as well: a name is never listed twice. editor_alloc_test holds
  * the numbering to RSCache_NameIdsLoad on the real tree and on fixtures.
  *
@@ -95,7 +95,7 @@ struct Editor_AllocNs
     /** "varp_" / "varbit_" / "varc_", or "". */
     char prefix[8];
 
-    /** The highest id the member index (`configs/all.<ns>.compack`) holds,
+    /** The highest id the member index (`configs/osrs243/all.<ns>.compack`) holds,
      *  -1 when none. */
     int64_t index_high;
     /** The tree's own revision (meta.ini's rev_name): its folder,
@@ -109,7 +109,7 @@ struct Editor_AllocNs
     size_t* table_length;
     /** Where the loader reads every other file (RSCache_NameIdsLoadOverlay),
      *  and the member index's open text standing for its file (a config
-     *  namespace's configs/all.<ns>.compack), owned, when one was given. */
+     *  namespace's configs/osrs243/all.<ns>.compack), owned, when one was given. */
     char* content_dir;
     char* index_text;
     size_t index_length;
@@ -351,7 +351,7 @@ Editor_AllocCopyPlan(
  * npc's hitpoints, its attack / defend / death anims, attackrate, damagetype,
  * its wander and leash, huntmode -- everything the SERVER reads -- are
  * stated in server overlays (server/scripts/.../configs/<file>.<type>: the
- * generated layers and the authored one), not in configs/all.<type>. A copy
+ * generated layers and the authored one), not in configs/osrs243/all.<type>. A copy
  * that carried only the cache block made a monster that looked like its
  * source and fought like nothing (engine defaults; 2026-11-09). So the copy
  * also gets ONE authored overlay of its own -- the record editor's file,
@@ -424,7 +424,7 @@ Editor_AllocCopyOverlayPlan(
  * there, while a server-only name still goes to the tree's own table.
  */
 
-/** A record's CFG document key: "<ns>:<name>" (configs/all.<ns>), or in the
+/** A record's CFG document key: "<ns>:<name>" (configs/osrs243/all.<ns>), or in the
  *  world `world` "<ns>:<name>@world:<world>/<name>.<ns>" (its own file under
  *  configs/<world>/). */
 void

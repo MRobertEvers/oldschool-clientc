@@ -360,7 +360,7 @@ enum Editor_CombatTemplate
 };
 
 /** Where the caster template is read from, under server/scripts. */
-#define EDITOR_COMBAT_CASTER_SOURCE "npc/scripts/dark_wizard.rs2"
+#define EDITOR_COMBAT_CASTER_SOURCE "osrs243/npc/scripts/dark_wizard.rs2"
 
 /** "melee", "caster", "ranger", "healer". */
 const char*

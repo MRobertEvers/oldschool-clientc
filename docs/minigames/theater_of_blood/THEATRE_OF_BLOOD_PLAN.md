@@ -284,7 +284,7 @@ Regenerate any table with, e.g.:
 
 ```sh
 cd OSRS-Content/osrs-content
-grep -inE '=(tob_|verzik|nylocas_boss|maiden_)' configs/all.npc.compack
+grep -inE '=(tob_|verzik|nylocas_boss|maiden_)' configs/osrs243/all.npc.compack
 ```
 
 ### 3.1 NPCs — 275 records, three modes each

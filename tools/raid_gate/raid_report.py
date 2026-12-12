@@ -345,13 +345,13 @@ UNPRAYABLE_ATTACKS = {
 }
 PROTECTION_NAMES = ("protectfrommagic", "protectfrommissiles", "protectfrommelee")
 # varp_prayer0's bits, OSRS's layout; read_protection_bits() replaces them
-# with configs/all.varbit's own startbits when the content tree is present.
+# with configs/osrs243/all.varbit's own startbits when the content tree is present.
 PROTECTION_BITS = {"protectfrommagic": 12, "protectfrommissiles": 13, "protectfrommelee": 14}
 
 
 def read_protection_bits():
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                        "OSRS-Content", "osrs-content", "configs", "all.varbit")
+                        "OSRS-Content", "osrs-content", "configs", "osrs243", "all.varbit")
     bits = dict(PROTECTION_BITS)
     if not os.path.isfile(path):
         return bits

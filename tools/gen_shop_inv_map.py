@@ -66,7 +66,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OWNERS = os.path.join(CONTENT, "wiki", "shop_owners.csv")
-INV_COMPACK = os.path.join(CONTENT, "configs", "all.inv.compack")
+INV_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.inv.compack")
 OUT = os.path.join(CONTENT, "wiki", "shop_inv_map.tsv")
 
 LOSTCITY = "/Users/matthewevers/Documents/git_repos/LostCity_Server/content"

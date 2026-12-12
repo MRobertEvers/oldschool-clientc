@@ -9,7 +9,7 @@ rows toward the cache's full 129-task slayer_task table.
 Why this cannot be a straight cache read: `slayer_task_member.dbrow`'s own
 header states it plainly — "The cache does not expose a server-readable
 npc→task map." What the cache *does* expose is a `category=` field per npc
-record (`configs/all.npc`), and the existing 22 rows already establish the
+record (`configs/osrs243/all.npc`), and the existing 22 rows already establish the
 working convention: one `slayer_task_member` row per (task_id, npc_category)
 pair, hand-picked by matching task name to category membership.
 
@@ -44,10 +44,10 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-NPC_CACHE = os.path.join(CONTENT, "configs", "all.npc")
-DBROW = os.path.join(CONTENT, "configs", "all.dbrow")
+NPC_CACHE = os.path.join(CONTENT, "configs", "osrs243", "all.npc")
+DBROW = os.path.join(CONTENT, "configs", "osrs243", "all.dbrow")
 MEMBER_DBROW = os.path.join(
-    CONTENT, "server", "scripts", "skill_slayer", "configs", "slayer_task_member.dbrow"
+    CONTENT, "server", "scripts", "osrs243", "skill_slayer", "configs", "slayer_task_member.dbrow"
 )
 
 # Task-name -> stem overrides where the mechanical stem match is wrong or
@@ -103,7 +103,7 @@ CATEGORY_BLOCKLIST.add(347)
 def parse_npc_categories(path):
     """gameval name -> (category, has_attack_op).
 
-    `configs/all.npc` keys each block by the cache's own gameval name
+    `configs/osrs243/all.npc` keys each block by the cache's own gameval name
     (`[farming_tools_leprechaun]`), not a numeric id — unlike
     `all.npc.compack`, which is `id=name` pairs. No id join is needed here:
     the gameval name in the block header is already the name every other

@@ -1,7 +1,7 @@
 # Rig pass: nibbler (inferno), documents only
 
 ## npc
-- inferno_nibbler, npc 7691, name Jal-Nib, cache_npc.txt line 48 (configs/all.npc:210596).
+- inferno_nibbler, npc 7691, name Jal-Nib, cache_npc.txt line 48 (configs/osrs243/all.npc:210596).
 - readyanim jalnib_ready (seq 7573), walkanim jalnib_walk (seq 7572). Size not stated in the dump.
 - No other animation field is stated by the record.
 

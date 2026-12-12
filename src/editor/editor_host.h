@@ -139,7 +139,7 @@ struct EditorHost_VTable
      * Write one square's EDITED spawn file -- the hand-authored lane beside
      * the generated one.
      *
-     * `server/scripts/areas/edited/configs/m<x>_<z>.spawn`, never the
+     * `server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`, never the
      * generated `areas/world` file: that one opens with "do not hand-edit,
      * the next run overwrites it", and writing into it would hand the next
      * regeneration our edits to destroy. The server loader recurses the whole
@@ -195,7 +195,7 @@ struct EditorHost_VTable
      *   SQUARE  part 0 `.jm2`, 1 `.jl2`, 2 `.filepack`; the key may carry
      *           its storage ("maps/torirs/m16_101").
      *   SPAWN   part 0, the edited `.spawn`.
-     *   CFG     part 0, the `[name]` block's text out of `configs/all.<type>`
+     *   CFG     part 0, the `[name]` block's text out of `configs/osrs243/all.<type>`
      *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
      *           `server/scripts/<overlay>` (editor_cfg.h) -- from its header
      *           to the next header; ABSENT when the record does not exist.
@@ -215,7 +215,7 @@ struct EditorHost_VTable
     /**
      * Write one part of a document, atomically, creating directories the
      * path needs. NULL text deletes the file (a CFG record: removes the
-     * block). A CFG save replaces the record's block in `configs/all.<type>`
+     * block). A CFG save replaces the record's block in `configs/osrs243/all.<type>`
      * (or the overlay file an "@<overlay>" key names; appends it when new)
      * and leaves every other byte alone. Local binding
      * only: the remote one answers UNSUPPORTED, because a client never writes

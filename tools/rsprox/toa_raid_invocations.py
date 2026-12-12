@@ -17,7 +17,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DBROW = ROOT / "OSRS-Content/osrs-content/server/scripts/minigames/minigame_toa/configs/toa_invocation.dbrow"
+DBROW = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_toa/configs/toa_invocation.dbrow"
 PANEL = re.compile(r"\[runclientscript\] id=(?:script)?6729\b.*values=\[([^\]]*)\]")
 TICK = re.compile(r"^\[(\d+)\]$")
 

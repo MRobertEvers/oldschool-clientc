@@ -159,7 +159,7 @@ struct CP_KeySpec
 struct CP_Type
 {
     /** Source file extension and pack basename, e.g. "npc" -> `all.npc`,
-     *  `configs/all.npc.compack`. */
+     *  `configs/osrs243/all.npc.compack`. */
     const char* name;
     /** Which rscache datatype, for RSCache_RecordAddressFor. */
     enum RSCache_Type rs_type;
@@ -367,7 +367,7 @@ cp_type_by_name(const char* name);
  * be rather than here:
  *
  *   - `cp_register_may_write_pack` refuses to write a namespace the tree declares
- *     authored, so `configs/all.param.compack` is never rewritten at all.
+ *     authored, so `configs/osrs243/all.param.compack` is never rewritten at all.
  *   - `seed_pack_from_gameval` never renames an id the pack already lists, so an
  *     authored name that replaces a cache name survives a re-seed.
  */
@@ -381,7 +381,7 @@ struct CP_Names
      * A second array and not more lines in `packs` — the separation is the
      * point, on both sides of the tool:
      *
-     *   - `cp_names_save` writes `packs` back to `configs/all.<ns>.compack`, so a
+     *   - `cp_names_save` writes `packs` back to `configs/osrs243/all.<ns>.compack`, so a
      *     server name merged into it would be spliced into the machine-owned
      *     member index — the exact mixing this layer exists to end.
      *   - `--gamevals` emits `packs` into the cache's own symbol table, and a
@@ -438,7 +438,7 @@ struct CP_Names
      * is the table, key n >= 2 is column n-2 (see `keyed_gameval_name`). They are
      * held here rather than written to a file of their own because a column is not
      * separately addressable: it is a position in a table, so its name belongs
-     * beside the types it names, in `configs/all.dbtable`'s `column=` lines and in
+     * beside the types it names, in `configs/osrs243/all.dbtable`'s `column=` lines and in
      * every `all.dbrow` that fills it.
      *
      * Not an `LC_Pack` keyed on `(table << 12) | (column << 4)`, which is how the
@@ -693,7 +693,7 @@ struct CP_Ctx
      * revconfig named for a Jagex revision is that revision's cache and nothing
      * else (docs/PACK_REVCONFIG.md, "A labelled revision matches its cache
      * exactly"). The client record of a config type is then encoded from the
-     * rank-0 layer alone (`configs/all.<type>`, the cache's unpack), only for
+     * rank-0 layer alone (`configs/osrs243/all.<type>`, the cache's unpack), only for
      * an id the base cache holds, with no field-register projection: what the
      * tree authors (overlays, records only it has, server params) reaches the
      * server's half and never the client's. The server half is unchanged.
@@ -748,7 +748,7 @@ struct CP_Ctx
     /**
      * Previous revision's cache, opened for LC-style unpack diffs.
      *
-     * When set, unpack still rewrites `configs/all.<type>` from the *new* cache
+     * When set, unpack still rewrites `configs/osrs243/all.<type>` from the *new* cache
      * (so the tree matches what the client ships) and additionally writes a
      * review queue under `configs/_unpack/<rev_name>/`: new ids and `.merge`
      * files for records whose text changed. See cp_unpack.c.
@@ -1480,7 +1480,7 @@ cp_resolve_category(
 
 /*
  * There is deliberately no `cp_emit_category`. The unpack writes the id, exactly
- * as `cp_npc.c` has always written `category=249`: `configs/all.<type>` is the
+ * as `cp_npc.c` has always written `category=249`: `configs/osrs243/all.<type>` is the
  * machine export of the cache, and naming its values would make 8,407 lines of it
  * depend on a file the cache does not contain. Names are for what a human writes.
  */
@@ -1671,7 +1671,7 @@ cp_tree_meta(
     size_t out_size,
     const char* srcdir);
 
-/** Path of a config type's member index, `configs/all.<type>.compack`. */
+/** Path of a config type's member index, `configs/osrs243/all.<type>.compack`. */
 void
 cp_config_member_index(
     char* out,

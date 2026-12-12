@@ -48,7 +48,7 @@ M6. A held op (eat/drink/wield) ends an attack interaction; whether it stops a
 
 ## Prayer / targeting
 P1. varp83 bits: protect magic 12, missiles 13, melee 14, piety 26, rigour 27
-    (configs/all.varbit varb4116-4118).
+    (configs/osrs243/all.varbit varb4116-4118).
 P2. Nylocas (tob_nylocas.rs2 ~tob_nylo_fight_tick): swing every 3 ticks
     (Prinkipas 4), target = nearest raider by npc_range (footprint gap), tie ->
     first found = LOWEST pid (all128f: unique 4690, tie-lowest 2955, tie-highest

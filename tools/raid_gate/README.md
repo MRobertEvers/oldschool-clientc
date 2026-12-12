@@ -11,7 +11,7 @@ the thin layer that points those scripts at `test/raids/` instead of
 | `gate.py` | `tools/quest_gate/gate.py` over `test/raids/` |
 | `suite.py` | the shared part: the two paths, the id-collision refusal, the exec |
 | `spec_check.py` | validates an encounter spec table (section 3) |
-| `seq_frame_sounds.py` | prints a seq's frame sounds (frame, cycle, tick offset, sound id and name) from `configs/all.seq`; a frame sound is asserted through the `npc_anim` row, never a `sound` row |
+| `seq_frame_sounds.py` | prints a seq's frame sounds (frame, cycle, tick offset, sound id and name) from `configs/osrs243/all.seq`; a frame sound is asserted through the `npc_anim` row, never a `sound` row |
 
 ## How the wrappers work
 
@@ -27,7 +27,7 @@ empty) they change nothing, byte for byte:
   split at its first `_` (`tob_maiden` -> `tob/maiden`).
 
 The wrappers set them to `test/raids` and
-`OSRS-Content/osrs-content/server/scripts/selftest/minigames` and
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/minigames` and
 `os.execv` the quest gate script. Before that they refuse (exit 2) if any
 `test/raids/<id>.lua` shares an id with `test/quests/` or `QUEUE.tsv`'s
 `test_id` column: `build/quest_gate/<id>/`, the session lock and the relay

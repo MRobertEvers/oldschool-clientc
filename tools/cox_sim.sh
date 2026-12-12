@@ -85,9 +85,9 @@ if ! grep -q "^compiled " build/cox_sim/compile.log; then
     # output suppressed, so a partial failure could otherwise leave an EARLIER
     # run's copy in place -- and then the harness passes against code that is
     # not the code on disk.
-    rm -rf "$ISO/server/scripts/minigames/minigame_cox"
-    cp -R "$C/server/scripts/minigames/minigame_cox" \
-          "$ISO/server/scripts/minigames/minigame_cox"
+    rm -rf "$ISO/server/scripts/osrs243/minigames/minigame_cox"
+    cp -R "$C/server/scripts/osrs243/minigames/minigame_cox" \
+          "$ISO/server/scripts/osrs243/minigames/minigame_cox"
     for d in ported configs maps npc_combat npc_stats dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done

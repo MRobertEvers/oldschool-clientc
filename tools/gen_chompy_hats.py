@@ -21,7 +21,7 @@ import sys
 
 SRC = "docs/minigames/chompy/sources/Chompy_bird_hunting.wiki"
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
-DEST_REL = ("server/scripts/quests/quest_chompybird/"
+DEST_REL = ("server/scripts/osrs243/quests/quest_chompybird/"
             "configs/chompy_hats.enum")
 # Replaced by main() from --content; the default spells the same path as before.
 DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)

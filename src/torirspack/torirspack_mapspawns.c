@@ -11,6 +11,7 @@
 
 #include <assert.h>
 #include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -35,7 +36,58 @@ struct Collect
     int file_count;
     int file_capacity;
     struct ToriRSSpawnEvents* events;
+    /* The spawn files the world's list replaces with its own copy (a
+     * `<official> -> <copy>` line of pack/<world>/scripts.sources): not read;
+     * the copy, under one of the spawn folders, is. */
+    char** replaced;
+    int replaced_count;
 };
+
+/* `<official> -> <copy>` lines of the scripts.sources beside the layout whose
+ * official file is a `.spawn`: the world keeps its own copy of that spawn file
+ * (a later revision's, tools/new_revision_scripts.py, or a world's), and the
+ * official one stands for nothing in it (docs/PACK_REVCONFIG.md, "A world's
+ * copy of an official script"). No list beside the layout: nothing replaced. */
+static void
+read_replaced(
+    struct Collect* c,
+    const char* layout_path,
+    const char* content)
+{
+    char list[1600];
+    char line[2048];
+    const char* slash = strrchr(layout_path, '/');
+    FILE* f;
+
+    snprintf(list, sizeof(list), "%.*s/scripts.sources", slash ? (int)(slash - layout_path) : 1,
+             slash ? layout_path : ".");
+    f = fopen(list, "r");
+    if( !f )
+        return;
+    while( fgets(line, sizeof(line), f) )
+    {
+        char* arrow = strstr(line, " -> ");
+        char* p = line;
+        char* end;
+
+        while( *p == ' ' || *p == '\t' )
+            p++;
+        if( !arrow || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
+            continue;
+        end = arrow;
+        while( end > p && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        if( end - p < 6 || strncmp(end - 6, ".spawn", 6) != 0 )
+            continue;
+        c->replaced = realloc(c->replaced, (size_t)(c->replaced_count + 1) * sizeof(*c->replaced));
+        assert(c->replaced);
+        c->replaced[c->replaced_count] = malloc(strlen(content) + (size_t)(end - p) + 2);
+        assert(c->replaced[c->replaced_count]);
+        sprintf(c->replaced[c->replaced_count], "%s/%.*s", content, (int)(end - p), p);
+        c->replaced_count++;
+    }
+    fclose(f);
+}
 
 static void*
 grow(
@@ -183,6 +235,9 @@ on_file(
     size_t strip_length = strlen(c->strip);
     const char* rel = path;
 
+    for( int r = 0; r < c->replaced_count; r++ )
+        if( strcmp(c->replaced[r], path) == 0 )
+            return;
     if( strncmp(path, c->strip, strip_length) == 0 && path[strip_length] == '/' )
         rel = path + strip_length + 1;
     c->files = grow(c->files, &c->file_capacity, c->file_count, sizeof(*c->files));
@@ -251,6 +306,7 @@ TorirsPack_MapSpawnsCollect(
                                    "the layout has no %s type: spawns name npcs and objs",
                                    c.types[TORIRS_SPAWN_NPC] ? "obj" : "npc");
 
+    read_replaced(&c, config->path, content);
     /* The base tree, and a world's own spawn folder after it: `spawns` may
      * name several directories (ToriRSServer_ContentLoadSpawns). */
     {
@@ -319,6 +375,9 @@ TorirsPack_MapSpawnsCollect(
         }
     }
     free(c.supps);
+    for( int r = 0; r < c.replaced_count; r++ )
+        free(c.replaced[r]);
+    free(c.replaced);
 
     out->npcs = c.npcs;
     out->npc_count = npc_kept;

@@ -262,11 +262,11 @@ def _literal_kind(arg_text):
 
 
 def load_compack(name):
-    """The symbol set of OSRS-Content/.../configs/all.<name>.compack --
+    """The symbol set of OSRS-Content/.../configs/osrs243/all.<name>.compack --
     `id=symbol`, one per line (verified against the file on disk, not
     assumed: `29=cookquest` in all.varp.compack, `4626=cook` in
     all.npc.compack)."""
-    path = os.path.join(CONFIGS_DIR, "all.%s.compack" % name)
+    path = os.path.join(CONFIGS_DIR, "osrs243", "all.%s.compack" % name)
     symbols = set()
     if not os.path.isfile(path):
         return symbols
@@ -317,9 +317,9 @@ PACK_VAR_BARE = "var_bare"  # load_packs() key: {bare name: prefixed name}
 VAR_PREFIX_RE = re.compile(r'^var([pbc])(\d+)_(\w+)$')
 VAR_NAME_SOURCES = (
     # (directory, file, the prefix letter every name in it carries)
-    (CONFIGS_DIR, "all.varp.compack", "p"),
-    (CONFIGS_DIR, "all.varbit.compack", "b"),
-    (CONFIGS_DIR, "all.varc.compack", "c"),
+    (CONFIGS_DIR, "osrs243", "all.varp.compack", "p"),
+    (CONFIGS_DIR, "osrs243", "all.varbit.compack", "b"),
+    (CONFIGS_DIR, "osrs243", "all.varc.compack", "c"),
 )
 # Our varps (`pack/<rev>/varp.names`): their ids come from tools/name_ids.py.
 VAR_NAME_OURS = (("varp", "p"),)
@@ -696,7 +696,7 @@ def check_complete_own_row(text):
     return findings
 
 
-QUEST_CHEAT_RS2 = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "quests",
+QUEST_CHEAT_RS2 = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests",
                                "scripts", "quest_cheat.rs2")
 _CHEAT_ARM_RE = re.compile(r'\$row\s*=\s*(?:~quest_cheat_row\(\s*)?([A-Za-z_]\w*)')
 _cheat_arms_cache = None
@@ -1317,7 +1317,7 @@ def lint_text(text, allow_check=False, packs=None, test_id=None):
     return findings
 
 
-QUESTS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "quests")
+QUESTS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests")
 
 
 def check_content_player_names(test_id):

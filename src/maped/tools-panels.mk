@@ -61,36 +61,36 @@ test-editor-panels:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_panels_test editor/test/editor_panels_test.c \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_panels
-	mkdir -p $(OBJ_DIR)/tmp/editor_panels/maps $(OBJ_DIR)/tmp/editor_panels/configs \
+	mkdir -p $(OBJ_DIR)/tmp/editor_panels/maps $(OBJ_DIR)/tmp/editor_panels/configs/t \
 		$(OBJ_DIR)/tmp/editor_panels/worldmap \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld \
 		$(OBJ_DIR)/tmp/editor_panels/maps/emptyworld \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/areas/world/configs \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/areas/edited/configs
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/world/configs \
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/edited/configs
 	for sq in m50_50 m50_51 m51_50 m27_83 m51_196; do \
 		cp $(EDITOR_TREE_MAPS)/$$sq.jm2 $(EDITOR_TREE_MAPS)/$$sq.jl2 \
 			$(OBJ_DIR)/tmp/editor_panels/maps/ ; done
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld/
-	cp $(EDITOR_CONTENT_DIR)/configs/all.underlay $(EDITOR_CONTENT_DIR)/configs/all.overlay \
-		$(EDITOR_CONTENT_DIR)/configs/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/all.overlay.compack $(OBJ_DIR)/tmp/editor_panels/configs/
+	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack $(OBJ_DIR)/tmp/editor_panels/configs/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
-	cp $(EDITOR_CONTENT_DIR)/server/scripts/areas/world/configs/m50_50.spawn \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/areas/world/configs/
+	cp $(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs/m50_50.spawn \
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/world/configs/
 	./$(OBJ_DIR)/editor_panels_test $(OBJ_DIR)/tmp/editor_panels
 
 EDITOR_TREE_TESTS += test-editor-panels
 
 # The floor names on their own: the common set's shape, a colour's words, the
 # names' order of preference, the search -- and the set against the content
-# tree's own configs/all.underlay and all.overlay (READ ONLY): every common
+# tree's own configs/osrs243/all.underlay and all.overlay (READ ONLY): every common
 # floor's record is there and is the colour or texture its name says.
 .PHONY: test-editor-floornames
 test-editor-floornames:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_floornames_test editor/editor_floornames.c 		editor/test/editor_floornames_test.c $(MAPED_TEST_LDFLAGS)
-	./$(OBJ_DIR)/editor_floornames_test $(EDITOR_CONTENT_DIR)/configs
+	./$(OBJ_DIR)/editor_floornames_test $(EDITOR_CONTENT_DIR)/configs/$(OSRS_REV)
 
 # Reads the content tree's configs: in a checkout without it the aggregate
 # names it skipped; `make test-editor-floornames` there still fails, saying

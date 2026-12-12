@@ -1,7 +1,7 @@
 # Potion effects — the complete inventory
 
 Every drinkable potion the osrs239 cache ships, what it does, and where its
-Drink handler lives. Built by sweeping `configs/all.obj` for every dose family
+Drink handler lives. Built by sweeping `configs/osrs243/all.obj` for every dose family
 and diffing against the `[opheld1,...]` bindings in
 `OSRS-Content/osrs-content/server/scripts`, so it is a mechanical list, not a
 remembered one. Re-run the sweep rather than trusting this file to stay current:

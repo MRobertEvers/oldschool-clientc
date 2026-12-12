@@ -19,7 +19,7 @@ or 2009scape. The port is built from the OSRS wiki and Quest Helper's
 | [Commorb](https://oldschool.runescape.wiki/w/Commorb?oldid=15324611) | 15324611, 2026-08-29 | Scan / Contact |
 | Quest Helper `wanted/Wanted.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` 0..10 -> complete 11; `setupZones()` hunt zones |
 
-Cache: `configs/all.dbrow [quest_wanted]` (id 92, endstate 11, 1 QP,
+Cache: `configs/osrs243/all.dbrow [quest_wanted]` (id 92, endstate 11, 1 QP,
 requirement_questpoints 32). The dbrow's `requirement_quests` decodes to the
 wrong quests (see `wanted.constant`); the gate follows Quest Helper instead.
 

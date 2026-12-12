@@ -28,8 +28,8 @@ guessed at.
 Output
 ------
 
-`configs/examine.npc` and `configs/examine.loc`, rank-0 overlay files stating
-nothing but `desc=`. Deliberately not appended to `configs/all.npc`: that file is
+`configs/osrs243/examine.npc` and `configs/osrs243/examine.loc`, rank-0 overlay files stating
+nothing but `desc=`. Deliberately not appended to `configs/osrs243/all.npc`: that file is
 the machine export and a re-unpack owns it (see the exporter-owns-generated-
 configs rule). Deliberately not written under `server/scripts` either -- a `.npc`
 block there is a *server* overlay and would hand the server content it has no
@@ -401,7 +401,7 @@ def main():
         if kind == "npc":
             sources = "`%s` and the wiki corpus" % args.dat1
 
-        target = os.path.join(args.tree, "configs", "all.%s" % kind)
+        target = os.path.join(args.tree, "configs", "osrs243", "all.%s" % kind)
         blocks = read_blocks(target)
 
         rows = []
@@ -445,7 +445,7 @@ def main():
         )
         if args.report:
             continue
-        out = os.path.join(args.tree, "configs", "examine.%s" % kind)
+        out = os.path.join(args.tree, "configs", "osrs243", "examine.%s" % kind)
         emit(out, HEADER % (sources, len(rows), len(blocks), kind), rows)
         print("  wrote %s" % out)
         total_written += len(rows)

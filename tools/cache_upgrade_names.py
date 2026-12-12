@@ -88,11 +88,17 @@ def var_name(kind: str, raw: str) -> str:
 def tree_file(tree: Path, rel: Path) -> Path:
     """`rel` (a name_files path) in `tree`: a `pack/<file>` is in the tree's
     own revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack),
-    so one rel names the same table in trees of different revisions."""
+    and a `configs/<file>` in its records, `configs/<rev>/<file>`, so one rel
+    names the same table in trees of different revisions."""
     if rel.parts[0] == "pack":
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import name_ids  # noqa: E402
         return Path(name_ids.tree_pack(str(tree))) / rel.relative_to("pack")
+    if rel.parts[0] == "configs":
+        # The records likewise: `configs/<rev>/` (name_ids.tree_configs).
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import name_ids  # noqa: E402
+        return Path(name_ids.tree_configs(str(tree))) / rel.relative_to("configs")
     return tree / rel
 
 
@@ -170,7 +176,7 @@ def live_names(tree: Path) -> dict[str, set[str]]:
     import name_ids  # noqa: E402
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
-        names = set(read_names(tree / "configs" / f"all.{kind}.compack").values())
+        names = set(read_names(Path(name_ids.tree_configs(str(tree))) / f"all.{kind}.compack").values())
         names |= set(name_ids.id_map(str(tree), kind))
         live[kind] = names
     return live

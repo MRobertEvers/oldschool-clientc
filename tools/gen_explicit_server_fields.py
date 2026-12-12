@@ -54,7 +54,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-OUT_DIR = os.path.join(CONTENT, "server", "scripts", "_explicit", "configs")
+OUT_DIR = os.path.join(CONTENT, "server", "scripts", "osrs243", "_explicit", "configs")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_droptable as wd  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
@@ -106,9 +106,9 @@ LOC_REF = {"next_loc_stage": "loc", "prev_loc_stage": "loc", "funeral_pyre_struc
 
 
 def load_names(ns: str) -> dict[int, str]:
-    """id -> name from configs/all.<ns>.compack."""
+    """id -> name from configs/osrs243/all.<ns>.compack."""
     out: dict[int, str] = {}
-    path = os.path.join(CONTENT, "configs", "all.%s.compack" % ns)
+    path = os.path.join(CONTENT, "configs", "osrs243", "all.%s.compack" % ns)
     with open(path, encoding="utf-8") as f:
         for line in f:
             m = re.match(r"^(\d+)=(\S+)", line)
@@ -440,9 +440,9 @@ ABSENCE = {"int": "0", "boolean": "no", "string": "null"}
 
 def tree_params() -> dict[str, tuple[str, str, str]]:
     """name -> (file, type, default) for every tree-declared param. A param the
-    cache's own table declares (configs/all.param, which `combat.param` restates
+    cache's own table declares (configs/osrs243/all.param, which `combat.param` restates
     for attackrate) keeps the cache's default: that is the cache's data."""
-    with open(os.path.join(CONTENT, "configs", "all.param"), encoding="utf-8") as f:
+    with open(os.path.join(CONTENT, "configs", "osrs243", "all.param"), encoding="utf-8") as f:
         cache = set(re.findall(r"^\[([^\]]+)\]", f.read(), re.M))
     out = {}
     root = os.path.join(CONTENT, "server", "scripts")
@@ -469,7 +469,7 @@ def tree_params() -> dict[str, tuple[str, str, str]]:
 def stated_params(t: str) -> dict[str, set[str]]:
     """record -> the params some layer of this build states for it."""
     out: dict[str, set[str]] = collections.defaultdict(set)
-    paths = [os.path.join(CONTENT, "configs", "all.%s" % t)]
+    paths = [os.path.join(CONTENT, "configs", "osrs243", "all.%s" % t)]
     for dirpath, _, files in os.walk(os.path.join(CONTENT, "server", "scripts")):
         paths += [os.path.join(dirpath, n) for n in files if n.endswith("." + t)]
     for path in paths:

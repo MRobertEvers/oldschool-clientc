@@ -1,8 +1,8 @@
 # loc records -- 106 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.loc (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.loc (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[4657] boardgames_barstool_invis    (configs/all.loc:41313)
+[4657] boardgames_barstool_invis    (configs/osrs243/all.loc:41313)
   why= map: entrance m38_79
   shape1=0,2214
   shape2=1,46749
@@ -17,7 +17,7 @@
   placed: entrance m38_79 level 0 local 57,49 shape 9 angle 3  (maps/m38_79.jl2:8)
   placed: entrance m38_79 level 0 local 61,48 shape 9 angle 2  (maps/m38_79.jl2:9)
 
-[6926] invisable_nonblocking_wall    (configs/all.loc:62788)
+[6926] invisable_nonblocking_wall    (configs/osrs243/all.loc:62788)
   why= map: arena m35_83
   shape1=0,6932
   shape2=1,15553
@@ -40,7 +40,7 @@
   placed: arena m35_83 level 0 local 25,56 shape 3 angle 3  (maps/m35_83.jl2:13)
   placed: ... 28 more placements
 
-[11847] tzhaar_cave_floor_1    (configs/all.loc:132377)
+[11847] tzhaar_cave_floor_1    (configs/osrs243/all.loc:132377)
   why= map: entrance m38_79
   shape1=22,9264
   recol1s=33676
@@ -60,7 +60,7 @@
   placed: entrance m38_79 level 0 local 58,46 shape 22 angle 0  (maps/m38_79.jl2:1056)
   placed: entrance m38_79 level 0 local 62,50 shape 22 angle 3  (maps/m38_79.jl2:1077)
 
-[11848] tzhaar_cave_floor_2    (configs/all.loc:132390)
+[11848] tzhaar_cave_floor_2    (configs/osrs243/all.loc:132390)
   why= map: entrance m38_79
   shape1=22,9265
   recol1s=33676
@@ -87,7 +87,7 @@
   placed: entrance m38_79 level 0 local 57,46 shape 22 angle 0  (maps/m38_79.jl2:1324)
   placed: ... 6 more placements
 
-[11849] tzhaar_cave_floor_3    (configs/all.loc:132403)
+[11849] tzhaar_cave_floor_3    (configs/osrs243/all.loc:132403)
   why= map: entrance m38_79
   shape1=22,9266
   recol1s=33676
@@ -114,7 +114,7 @@
   placed: entrance m38_79 level 0 local 54,45 shape 22 angle 2  (maps/m38_79.jl2:1560)
   placed: ... 4 more placements
 
-[11850] tzhaar_cave_floor_4    (configs/all.loc:132416)
+[11850] tzhaar_cave_floor_4    (configs/osrs243/all.loc:132416)
   why= map: entrance m38_79
   shape1=22,9267
   recol1s=33676
@@ -141,7 +141,7 @@
   placed: entrance m38_79 level 0 local 52,49 shape 22 angle 3  (maps/m38_79.jl2:1782)
   placed: ... 32 more placements
 
-[11851] tzhaar_sulphar_vent    (configs/all.loc:132429)
+[11851] tzhaar_sulphar_vent    (configs/osrs243/all.loc:132429)
   why= map: entrance m38_79
   name=Sulphur vent
   shape1=10,9294
@@ -159,7 +159,7 @@
   sounddistance=3
   placed: entrance m38_79 level 0 local 54,50 shape 22 angle 0  (maps/m38_79.jl2:1889)
 
-[11852] tzhaar_sulphar_gas    (configs/all.loc:132445)
+[11852] tzhaar_sulphar_gas    (configs/osrs243/all.loc:132445)
   why= map: entrance m38_79
   shape1=10,9294
   shape2=22,9295
@@ -169,7 +169,7 @@
   shadow=no
   placed: entrance m38_79 level 0 local 54,50 shape 10 angle 0  (maps/m38_79.jl2:1918)
 
-[14390] wilderness_rocks_floor_hard_01    (configs/all.loc:160555)
+[14390] wilderness_rocks_floor_hard_01    (configs/osrs243/all.loc:160555)
   why= map: arena m35_83
   shape1=22,14597
   recol1s=30
@@ -199,7 +199,7 @@
   placed: arena m35_83 level 0 local 32,19 shape 22 angle 2  (maps/m35_83.jl2:53)
   placed: ... 9 more placements
 
-[14391] wilderness_rocks_floor_hard_02    (configs/all.loc:160571)
+[14391] wilderness_rocks_floor_hard_02    (configs/osrs243/all.loc:160571)
   why= map: arena m35_83
   shape1=22,14598
   recol1s=30
@@ -229,7 +229,7 @@
   placed: arena m35_83 level 0 local 20,21 shape 22 angle 3  (maps/m35_83.jl2:74)
   placed: ... 63 more placements
 
-[14392] wilderness_rocks_floor_hard_03    (configs/all.loc:160587)
+[14392] wilderness_rocks_floor_hard_03    (configs/osrs243/all.loc:160587)
   why= map: arena m35_83
   shape1=22,14599
   recol1s=30
@@ -259,7 +259,7 @@
   placed: arena m35_83 level 0 local 24,42 shape 22 angle 3  (maps/m35_83.jl2:149)
   placed: ... 26 more placements
 
-[14393] wilderness_rocks_floor_hard_04    (configs/all.loc:160603)
+[14393] wilderness_rocks_floor_hard_04    (configs/osrs243/all.loc:160603)
   why= map: arena m35_83
   shape1=22,14600
   recol1s=30
@@ -289,7 +289,7 @@
   placed: arena m35_83 level 0 local 19,28 shape 22 angle 3  (maps/m35_83.jl2:187)
   placed: ... 72 more placements
 
-[14394] wilderness_rocks_floor_hard_05    (configs/all.loc:160619)
+[14394] wilderness_rocks_floor_hard_05    (configs/osrs243/all.loc:160619)
   why= map: arena m35_83
   shape1=22,12130
   recol1s=30
@@ -319,7 +319,7 @@
   placed: arena m35_83 level 0 local 19,25 shape 22 angle 1  (maps/m35_83.jl2:271)
   placed: ... 279 more placements
 
-[26713] poh_mounted_infernal_cape    (configs/all.loc:295205)
+[26713] poh_mounted_infernal_cape    (configs/osrs243/all.loc:295205)
   why= name: poh_mounted_infernal_cape
   name=Mounted Infernal Cape
   models=33143
@@ -333,7 +333,7 @@
   category=206
   placed: nowhere in the selected map squares
 
-[26714] poh_mounted_max_cape_infernalcape    (configs/all.loc:295217)
+[26714] poh_mounted_max_cape_infernalcape    (configs/osrs243/all.loc:295217)
   why= name: poh_mounted_max_cape_infernalcape
   name=Mounted Max Cape
   models=33142
@@ -347,7 +347,7 @@
   category=206
   placed: nowhere in the selected map squares
 
-[26723] morulrek_floor_edge_01    (configs/all.loc:295310)
+[26723] morulrek_floor_edge_01    (configs/osrs243/all.loc:295310)
   why= map: entrance m38_80, entrance m38_79
   models=33025
   width=2
@@ -361,7 +361,7 @@
   placed: entrance m38_79 level 0 local 60,50 shape 10 angle 1  (maps/m38_79.jl2:7853)
   placed: entrance m38_79 level 0 local 60,54 shape 10 angle 1  (maps/m38_79.jl2:7854)
 
-[26724] morulrek_floor_edge_02    (configs/all.loc:295319)
+[26724] morulrek_floor_edge_02    (configs/osrs243/all.loc:295319)
   why= map: entrance m38_79
   models=33021
   width=2
@@ -373,7 +373,7 @@
   placed: entrance m38_79 level 0 local 52,54 shape 10 angle 3  (maps/m38_79.jl2:7856)
   placed: entrance m38_79 level 0 local 60,52 shape 10 angle 1  (maps/m38_79.jl2:7857)
 
-[26725] morulrek_floor_corner_outer_01    (configs/all.loc:295328)
+[26725] morulrek_floor_corner_outer_01    (configs/osrs243/all.loc:295328)
   why= map: entrance m38_80, entrance m38_79
   models=33019
   width=2
@@ -386,7 +386,7 @@
   placed: entrance m38_80 level 0 local 62,2 shape 10 angle 3  (maps/m38_80.jl2:6500)
   placed: entrance m38_79 level 0 local 58,50 shape 10 angle 3  (maps/m38_79.jl2:7859)
 
-[26947] nexus_wall_pink_corner_02_invisible    (configs/all.loc:298324)
+[26947] nexus_wall_pink_corner_02_invisible    (configs/osrs243/all.loc:298324)
   why= map: arena m35_83
   shape1=2,29542
   blockwalk=1
@@ -408,7 +408,7 @@
   placed: arena m35_83 level 0 local 36,54 shape 2 angle 3  (maps/m35_83.jl2:562)
   placed: ... 15 more placements
 
-[27787] archeuus_invisible_type_1    (configs/all.loc:306791)
+[27787] archeuus_invisible_type_1    (configs/osrs243/all.loc:306791)
   why= map: arena m35_83, entrance m38_79
   shape1=0,30742
   blockwalk=1
@@ -430,7 +430,7 @@
   placed: arena m35_83 level 0 local 6,26 shape 0 angle 2  (maps/m35_83.jl2:589)
   placed: ... 323 more placements
 
-[30263] morulrek_floor_corner_outer_02    (configs/all.loc:344892)
+[30263] morulrek_floor_corner_outer_02    (configs/osrs243/all.loc:344892)
   why= map: entrance m38_80, entrance m38_79
   models=33020
   width=2
@@ -444,7 +444,7 @@
   placed: entrance m38_79 level 0 local 56,52 shape 10 angle 3  (maps/m38_79.jl2:7922)
   placed: entrance m38_79 level 0 local 58,56 shape 10 angle 1  (maps/m38_79.jl2:7923)
 
-[30264] morulrek_floor_corner_inside_01    (configs/all.loc:344901)
+[30264] morulrek_floor_corner_inside_01    (configs/osrs243/all.loc:344901)
   why= map: entrance m38_80, entrance m38_79
   models=33023
   width=2
@@ -457,7 +457,7 @@
   placed: entrance m38_79 level 0 local 60,48 shape 10 angle 2  (maps/m38_79.jl2:7928)
   placed: entrance m38_79 level 0 local 60,56 shape 10 angle 1  (maps/m38_79.jl2:7929)
 
-[30265] morulrek_floor_corner_inside_02    (configs/all.loc:344910)
+[30265] morulrek_floor_corner_inside_02    (configs/osrs243/all.loc:344910)
   why= map: entrance m38_79
   models=33024
   width=2
@@ -471,7 +471,7 @@
   placed: entrance m38_79 level 0 local 56,50 shape 10 angle 3  (maps/m38_79.jl2:7933)
   placed: entrance m38_79 level 0 local 58,48 shape 10 angle 3  (maps/m38_79.jl2:7934)
 
-[30281] inferno_entrance_noop    (configs/all.loc:345058)
+[30281] inferno_entrance_noop    (configs/osrs243/all.loc:345058)
   why= name: inferno_entrance_noop; bind: multiloc1-2 (value 0-1) of loc inferno_entrance
   name=The Inferno
   models=33022
@@ -481,8 +481,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30282] inferno_entrance_op    (configs/all.loc:345066)
-  why= name: inferno_entrance_op; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:273; bind: multiloc3 (value 2) of loc inferno_entrance
+[30282] inferno_entrance_op    (configs/osrs243/all.loc:345066)
+  why= name: inferno_entrance_op; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:273; bind: multiloc3 (value 2) of loc inferno_entrance
   name=The Inferno
   models=33022
   blockwalk=0
@@ -492,8 +492,8 @@
   op1=Jump-in
   placed: nowhere in the selected map squares
 
-[30283] inferno_exit    (configs/all.loc:345075)
-  why= name: inferno_exit; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:288 (+1)
+[30283] inferno_exit    (configs/osrs243/all.loc:345075)
+  why= name: inferno_exit; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:288 (+1)
   name=Cave exit
   models=33041
   width=5
@@ -504,7 +504,7 @@
   op2=Quick-exit
   placed: arena m35_83 level 0 local 29,13 shape 10 angle 0  (maps/m35_83.jl2:891)
 
-[30284] inferno_safespot_100    (configs/all.loc:345085)
+[30284] inferno_safespot_100    (configs/osrs243/all.loc:345085)
   why= name: inferno_safespot_100; bind: multiloc1-64 (value 0-63) of loc inferno_safespot1, multiloc1-64 (value 0-63) of loc inferno_safespot2, multiloc1-64 (value 0-63) of loc inferno_safespot3
   name=Rocky support
   models=33044
@@ -513,7 +513,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[30285] inferno_safespot_75    (configs/all.loc:345092)
+[30285] inferno_safespot_75    (configs/osrs243/all.loc:345092)
   why= name: inferno_safespot_75; bind: multiloc65-128 (value 64-127) of loc inferno_safespot1, multiloc65-128 (value 64-127) of loc inferno_safespot2, multiloc65-128 (value 64-127) of loc inferno_safespot3
   name=Rocky support
   models=33043
@@ -522,7 +522,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[30286] inferno_safespot_50    (configs/all.loc:345099)
+[30286] inferno_safespot_50    (configs/osrs243/all.loc:345099)
   why= name: inferno_safespot_50; bind: multiloc129-192 (value 128-191) of loc inferno_safespot1, multiloc129-192 (value 128-191) of loc inferno_safespot2, multiloc129-192 (value 128-191) of loc inferno_safespot3
   name=Rocky support
   models=33042
@@ -531,7 +531,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[30287] inferno_safespot_25    (configs/all.loc:345106)
+[30287] inferno_safespot_25    (configs/osrs243/all.loc:345106)
   why= name: inferno_safespot_25; bind: multiloc193-256 (value 192-255) of loc inferno_safespot1, multiloc193-256 (value 192-255) of loc inferno_safespot2, multiloc193-256 (value 192-255) of loc inferno_safespot3
   name=Rocky support
   models=33045
@@ -540,7 +540,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[30288] inferno_floor_sand_straight_01    (configs/all.loc:345113)
+[30288] inferno_floor_sand_straight_01    (configs/osrs243/all.loc:345113)
   why= name: inferno_floor_sand_straight_01; map: arena m35_83
   shape1=22,33098
   blockwalk=0
@@ -561,7 +561,7 @@
   placed: arena m35_83 level 0 local 17,29 shape 22 angle 1  (maps/m35_83.jl2:903)
   placed: ... 98 more placements
 
-[30289] inferno_floor_sand_corner_01    (configs/all.loc:345120)
+[30289] inferno_floor_sand_corner_01    (configs/osrs243/all.loc:345120)
   why= name: inferno_floor_sand_corner_01; map: arena m35_83
   shape1=22,33097
   blockwalk=0
@@ -573,7 +573,7 @@
   placed: arena m35_83 level 0 local 45,17 shape 22 angle 3  (maps/m35_83.jl2:1004)
   placed: arena m35_83 level 0 local 45,46 shape 22 angle 2  (maps/m35_83.jl2:1005)
 
-[30290] inferno_floor_small_plane_01    (configs/all.loc:345127)
+[30290] inferno_floor_small_plane_01    (configs/osrs243/all.loc:345127)
   why= name: inferno_floor_small_plane_01; map: arena m35_83
   models=33050
   blockwalk=0
@@ -595,7 +595,7 @@
   placed: arena m35_83 level 0 local 30,54 shape 10 angle 0  (maps/m35_83.jl2:1017)
   placed: ... 27 more placements
 
-[30291] inferno_floor_small_plane_02    (configs/all.loc:345135)
+[30291] inferno_floor_small_plane_02    (configs/osrs243/all.loc:345135)
   why= name: inferno_floor_small_plane_02; map: arena m35_83
   shape1=22,33058
   blockwalk=0
@@ -617,7 +617,7 @@
   placed: arena m35_83 level 0 local 19,50 shape 22 angle 0  (maps/m35_83.jl2:1056)
   placed: ... 85 more placements
 
-[30292] inferno_floor_large_plane_01    (configs/all.loc:345143)
+[30292] inferno_floor_large_plane_01    (configs/osrs243/all.loc:345143)
   why= name: inferno_floor_large_plane_01; map: arena m35_83
   models=33052
   width=2
@@ -641,7 +641,7 @@
   placed: arena m35_83 level 0 local 13,11 shape 10 angle 0  (maps/m35_83.jl2:1153)
   placed: ... 35 more placements
 
-[30293] inferno_roof_small_plane_01    (configs/all.loc:345153)
+[30293] inferno_roof_small_plane_01    (configs/osrs243/all.loc:345153)
   why= name: inferno_roof_small_plane_01; map: arena m35_83
   models=33054
   blockwalk=1
@@ -663,7 +663,7 @@
   placed: arena m35_83 level 0 local 0,11 shape 10 angle 0  (maps/m35_83.jl2:1200)
   placed: ... 1125 more placements
 
-[30294] inferno_floor_rocks_lava    (configs/all.loc:345161)
+[30294] inferno_floor_rocks_lava    (configs/osrs243/all.loc:345161)
   why= name: inferno_floor_rocks_lava; map: arena m35_83
   models=33061
   width=3
@@ -676,7 +676,7 @@
   placed: arena m35_83 level 0 local 14,49 shape 10 angle 2  (maps/m35_83.jl2:2326)
   placed: arena m35_83 level 0 local 46,49 shape 10 angle 0  (maps/m35_83.jl2:2327)
 
-[30295] inferno_floor_rocks_01    (configs/all.loc:345171)
+[30295] inferno_floor_rocks_01    (configs/osrs243/all.loc:345171)
   why= name: inferno_floor_rocks_01; map: arena m35_83
   models=33051
   width=2
@@ -694,7 +694,7 @@
   placed: arena m35_83 level 0 local 46,19 shape 10 angle 1  (maps/m35_83.jl2:2332)
   placed: arena m35_83 level 0 local 46,33 shape 10 angle 3  (maps/m35_83.jl2:2333)
 
-[30296] inferno_floor_rocks_02    (configs/all.loc:345182)
+[30296] inferno_floor_rocks_02    (configs/osrs243/all.loc:345182)
   why= name: inferno_floor_rocks_02; map: arena m35_83
   models=33057
   width=2
@@ -708,7 +708,7 @@
   placed: arena m35_83 level 0 local 15,25 shape 10 angle 2  (maps/m35_83.jl2:2334)
   placed: arena m35_83 level 0 local 42,15 shape 10 angle 3  (maps/m35_83.jl2:2335)
 
-[30297] inferno_floor_rocks_03    (configs/all.loc:345193)
+[30297] inferno_floor_rocks_03    (configs/osrs243/all.loc:345193)
   why= name: inferno_floor_rocks_03; map: arena m35_83
   models=33053
   width=2
@@ -722,7 +722,7 @@
   placed: arena m35_83 level 0 local 15,15 shape 10 angle 1  (maps/m35_83.jl2:2336)
   placed: arena m35_83 level 0 local 34,15 shape 10 angle 3  (maps/m35_83.jl2:2337)
 
-[30298] inferno_floor_rocks_04    (configs/all.loc:345204)
+[30298] inferno_floor_rocks_04    (configs/osrs243/all.loc:345204)
   why= name: inferno_floor_rocks_04; map: arena m35_83
   models=33056
   width=2
@@ -738,7 +738,7 @@
   placed: arena m35_83 level 0 local 52,23 shape 10 angle 0  (maps/m35_83.jl2:2340)
   placed: arena m35_83 level 0 local 54,33 shape 10 angle 0  (maps/m35_83.jl2:2341)
 
-[30299] inferno_floor_large_corner_01    (configs/all.loc:345215)
+[30299] inferno_floor_large_corner_01    (configs/osrs243/all.loc:345215)
   why= name: inferno_floor_large_corner_01; map: arena m35_83
   models=33062
   width=2
@@ -762,7 +762,7 @@
   placed: arena m35_83 level 0 local 46,35 shape 10 angle 2  (maps/m35_83.jl2:2353)
   placed: ... 1 more placements
 
-[30300] inferno_floor_large_corner_02    (configs/all.loc:345225)
+[30300] inferno_floor_large_corner_02    (configs/osrs243/all.loc:345225)
   why= name: inferno_floor_large_corner_02; map: arena m35_83
   models=33048
   width=2
@@ -785,7 +785,7 @@
   placed: arena m35_83 level 0 local 46,31 shape 10 angle 3  (maps/m35_83.jl2:2365)
   placed: arena m35_83 level 0 local 46,41 shape 10 angle 3  (maps/m35_83.jl2:2366)
 
-[30301] inferno_floor_large_corner_03    (configs/all.loc:345235)
+[30301] inferno_floor_large_corner_03    (configs/osrs243/all.loc:345235)
   why= name: inferno_floor_large_corner_03; map: arena m35_83
   models=33047
   width=2
@@ -809,7 +809,7 @@
   placed: arena m35_83 level 0 local 48,31 shape 10 angle 3  (maps/m35_83.jl2:2378)
   placed: ... 2 more placements
 
-[30302] inferno_floor_large_corner_04    (configs/all.loc:345245)
+[30302] inferno_floor_large_corner_04    (configs/osrs243/all.loc:345245)
   why= name: inferno_floor_large_corner_04; map: arena m35_83
   models=33059
   width=2
@@ -833,7 +833,7 @@
   placed: arena m35_83 level 0 local 48,15 shape 10 angle 3  (maps/m35_83.jl2:2392)
   placed: ... 3 more placements
 
-[30303] inferno_floor_large_edge_01    (configs/all.loc:345255)
+[30303] inferno_floor_large_edge_01    (configs/osrs243/all.loc:345255)
   why= name: inferno_floor_large_edge_01; map: arena m35_83
   models=33060
   width=2
@@ -856,7 +856,7 @@
   placed: arena m35_83 level 0 local 48,19 shape 10 angle 3  (maps/m35_83.jl2:2406)
   placed: arena m35_83 level 0 local 48,33 shape 10 angle 3  (maps/m35_83.jl2:2407)
 
-[30304] inferno_floor_large_edge_02    (configs/all.loc:345265)
+[30304] inferno_floor_large_edge_02    (configs/osrs243/all.loc:345265)
   why= name: inferno_floor_large_edge_02; map: arena m35_83
   models=33049
   width=2
@@ -879,7 +879,7 @@
   placed: arena m35_83 level 0 local 48,25 shape 10 angle 3  (maps/m35_83.jl2:2418)
   placed: arena m35_83 level 0 local 48,43 shape 10 angle 3  (maps/m35_83.jl2:2419)
 
-[30305] inferno_floor_large_edge_03    (configs/all.loc:345275)
+[30305] inferno_floor_large_edge_03    (configs/osrs243/all.loc:345275)
   why= name: inferno_floor_large_edge_03; map: arena m35_83
   models=33055
   length=2
@@ -890,7 +890,7 @@
   sharelight=1
   placed: arena m35_83 level 0 local 33,11 shape 10 angle 0  (maps/m35_83.jl2:2420)
 
-[30306] inferno_pillar_edge_01    (configs/all.loc:345284)
+[30306] inferno_pillar_edge_01    (configs/osrs243/all.loc:345284)
   why= name: inferno_pillar_edge_01; map: arena m35_83
   models=33031
   width=2
@@ -903,7 +903,7 @@
   placed: arena m35_83 level 0 local 15,29 shape 10 angle 1  (maps/m35_83.jl2:2421)
   placed: arena m35_83 level 0 local 46,25 shape 10 angle 2  (maps/m35_83.jl2:2422)
 
-[30307] inferno_pillar_edge_02    (configs/all.loc:345294)
+[30307] inferno_pillar_edge_02    (configs/osrs243/all.loc:345294)
   why= name: inferno_pillar_edge_02; map: arena m35_83
   models=33029
   width=2
@@ -921,7 +921,7 @@
   placed: arena m35_83 level 0 local 52,13 shape 10 angle 2  (maps/m35_83.jl2:2428)
   placed: arena m35_83 level 0 local 52,45 shape 10 angle 2  (maps/m35_83.jl2:2429)
 
-[30308] inferno_pillar_edge_03    (configs/all.loc:345304)
+[30308] inferno_pillar_edge_03    (configs/osrs243/all.loc:345304)
   why= name: inferno_pillar_edge_03; map: arena m35_83
   models=33030
   width=2
@@ -934,7 +934,7 @@
   placed: arena m35_83 level 0 local 25,15 shape 10 angle 2  (maps/m35_83.jl2:2430)
   placed: arena m35_83 level 0 local 46,43 shape 10 angle 3  (maps/m35_83.jl2:2431)
 
-[30309] inferno_pillar_edge_04    (configs/all.loc:345314)
+[30309] inferno_pillar_edge_04    (configs/osrs243/all.loc:345314)
   why= name: inferno_pillar_edge_04; map: arena m35_83
   models=33027
   width=2
@@ -947,7 +947,7 @@
   placed: arena m35_83 level 0 local 9,15 shape 10 angle 1  (maps/m35_83.jl2:2432)
   placed: arena m35_83 level 0 local 48,7 shape 10 angle 3  (maps/m35_83.jl2:2433)
 
-[30310] inferno_pillar_edge_05    (configs/all.loc:345324)
+[30310] inferno_pillar_edge_05    (configs/osrs243/all.loc:345324)
   why= name: inferno_pillar_edge_05; map: arena m35_83
   models=33026
   width=2
@@ -960,7 +960,7 @@
   placed: arena m35_83 level 0 local 15,17 shape 10 angle 1  (maps/m35_83.jl2:2434)
   placed: arena m35_83 level 0 local 46,17 shape 10 angle 1  (maps/m35_83.jl2:2435)
 
-[30311] inferno_pillar_edge_06    (configs/all.loc:345334)
+[30311] inferno_pillar_edge_06    (configs/osrs243/all.loc:345334)
   why= name: inferno_pillar_edge_06; map: arena m35_83
   models=33028
   width=2
@@ -975,7 +975,7 @@
   placed: arena m35_83 level 0 local 33,7 shape 10 angle 0  (maps/m35_83.jl2:2438)
   placed: arena m35_83 level 0 local 52,35 shape 10 angle 1  (maps/m35_83.jl2:2439)
 
-[30312] inferno_floor_wall_large_edge_01    (configs/all.loc:345344)
+[30312] inferno_floor_wall_large_edge_01    (configs/osrs243/all.loc:345344)
   why= name: inferno_floor_wall_large_edge_01; map: arena m35_83
   models=33070
   width=2
@@ -999,7 +999,7 @@
   placed: arena m35_83 level 0 local 42,52 shape 10 angle 3  (maps/m35_83.jl2:2451)
   placed: ... 4 more placements
 
-[30313] inferno_floor_wall_large_edge_02    (configs/all.loc:345354)
+[30313] inferno_floor_wall_large_edge_02    (configs/osrs243/all.loc:345354)
   why= name: inferno_floor_wall_large_edge_02; map: arena m35_83
   models=33073
   width=2
@@ -1023,7 +1023,7 @@
   placed: arena m35_83 level 0 local 44,7 shape 10 angle 1  (maps/m35_83.jl2:2467)
   placed: ... 5 more placements
 
-[30314] inferno_floor_wall_large_edge_03    (configs/all.loc:345364)
+[30314] inferno_floor_wall_large_edge_03    (configs/osrs243/all.loc:345364)
   why= name: inferno_floor_wall_large_edge_03; map: arena m35_83
   models=33069
   width=2
@@ -1036,7 +1036,7 @@
   placed: arena m35_83 level 0 local 43,7 shape 10 angle 1  (maps/m35_83.jl2:2474)
   placed: arena m35_83 level 0 local 46,54 shape 10 angle 2  (maps/m35_83.jl2:2475)
 
-[30315] inferno_floor_wall_large_corner_01    (configs/all.loc:345373)
+[30315] inferno_floor_wall_large_corner_01    (configs/osrs243/all.loc:345373)
   why= name: inferno_floor_wall_large_corner_01; map: arena m35_83
   models=33072
   width=2
@@ -1060,7 +1060,7 @@
   placed: arena m35_83 level 0 local 21,7 shape 10 angle 1  (maps/m35_83.jl2:2487)
   placed: ... 14 more placements
 
-[30316] inferno_floor_wall_large_corner_02    (configs/all.loc:345383)
+[30316] inferno_floor_wall_large_corner_02    (configs/osrs243/all.loc:345383)
   why= name: inferno_floor_wall_large_corner_02; map: arena m35_83
   models=33068
   width=2
@@ -1084,7 +1084,7 @@
   placed: arena m35_83 level 0 local 19,54 shape 10 angle 3  (maps/m35_83.jl2:2513)
   placed: ... 18 more placements
 
-[30317] inferno_floor_wall_large_corner_03    (configs/all.loc:345393)
+[30317] inferno_floor_wall_large_corner_03    (configs/osrs243/all.loc:345393)
   why= name: inferno_floor_wall_large_corner_03; map: arena m35_83
   models=33071
   width=2
@@ -1108,7 +1108,7 @@
   placed: arena m35_83 level 0 local 25,9 shape 10 angle 2  (maps/m35_83.jl2:2543)
   placed: ... 13 more placements
 
-[30318] inferno_floor_wall_large_corner_04    (configs/all.loc:345403)
+[30318] inferno_floor_wall_large_corner_04    (configs/osrs243/all.loc:345403)
   why= name: inferno_floor_wall_large_corner_04; map: arena m35_83
   models=33075
   width=2
@@ -1131,7 +1131,7 @@
   placed: arena m35_83 level 0 local 23,52 shape 10 angle 0  (maps/m35_83.jl2:2568)
   placed: ... 15 more placements
 
-[30319] inferno_wall_edge_large_01    (configs/all.loc:345412)
+[30319] inferno_wall_edge_large_01    (configs/osrs243/all.loc:345412)
   why= name: inferno_wall_edge_large_01; map: arena m35_83
   models=33064
   width=2
@@ -1153,7 +1153,7 @@
   placed: arena m35_83 level 0 local 41,56 shape 10 angle 3  (maps/m35_83.jl2:2595)
   placed: ... 9 more placements
 
-[30320] inferno_wall_edge_large_02    (configs/all.loc:345420)
+[30320] inferno_wall_edge_large_02    (configs/osrs243/all.loc:345420)
   why= name: inferno_wall_edge_large_02; map: arena m35_83
   models=33076
   width=2
@@ -1174,7 +1174,7 @@
   placed: arena m35_83 level 0 local 56,10 shape 10 angle 0  (maps/m35_83.jl2:2615)
   placed: arena m35_83 level 0 local 56,40 shape 10 angle 0  (maps/m35_83.jl2:2616)
 
-[30321] inferno_wall_edge_large_03    (configs/all.loc:345428)
+[30321] inferno_wall_edge_large_03    (configs/osrs243/all.loc:345428)
   why= name: inferno_wall_edge_large_03; map: arena m35_83
   models=33077
   width=2
@@ -1191,7 +1191,7 @@
   placed: arena m35_83 level 0 local 56,11 shape 10 angle 0  (maps/m35_83.jl2:2623)
   placed: arena m35_83 level 0 local 56,41 shape 10 angle 0  (maps/m35_83.jl2:2624)
 
-[30322] inferno_wall_edge_large_04    (configs/all.loc:345436)
+[30322] inferno_wall_edge_large_04    (configs/osrs243/all.loc:345436)
   why= name: inferno_wall_edge_large_04; map: arena m35_83
   models=33065
   width=2
@@ -1213,7 +1213,7 @@
   placed: arena m35_83 level 0 local 24,5 shape 10 angle 1  (maps/m35_83.jl2:2636)
   placed: ... 13 more placements
 
-[30323] inferno_wall_edge_large_05    (configs/all.loc:345444)
+[30323] inferno_wall_edge_large_05    (configs/osrs243/all.loc:345444)
   why= name: inferno_wall_edge_large_05; map: arena m35_83
   models=33067
   width=2
@@ -1229,8 +1229,8 @@
   placed: arena m35_83 level 0 local 52,5 shape 10 angle 1  (maps/m35_83.jl2:2655)
   placed: arena m35_83 level 0 local 56,33 shape 10 angle 0  (maps/m35_83.jl2:2656)
 
-[30324] inferno_wall_edge_large_06    (configs/all.loc:345452)
-  why= name: inferno_wall_edge_large_06; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:342 (+1)
+[30324] inferno_wall_edge_large_06    (configs/osrs243/all.loc:345452)
+  why= name: inferno_wall_edge_large_06; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:342 (+1)
   models=33066
   width=2
   blockwalk=1
@@ -1243,7 +1243,7 @@
   placed: arena m35_83 level 0 local 44,56 shape 10 angle 2  (maps/m35_83.jl2:2660)
   placed: arena m35_83 level 0 local 47,5 shape 10 angle 1  (maps/m35_83.jl2:2661)
 
-[30325] inferno_wall_corner_large_01    (configs/all.loc:345460)
+[30325] inferno_wall_corner_large_01    (configs/osrs243/all.loc:345460)
   why= name: inferno_wall_corner_large_01; map: arena m35_83
   models=33074
   width=2
@@ -1266,7 +1266,7 @@
   placed: arena m35_83 level 0 local 7,52 shape 10 angle 3  (maps/m35_83.jl2:2673)
   placed: ... 41 more placements
 
-[30326] inferno_wall_corner_large_02    (configs/all.loc:345469)
+[30326] inferno_wall_corner_large_02    (configs/osrs243/all.loc:345469)
   why= name: inferno_wall_corner_large_02; map: arena m35_83
   models=33063
   width=2
@@ -1289,7 +1289,7 @@
   placed: arena m35_83 level 0 local 5,52 shape 10 angle 3  (maps/m35_83.jl2:2726)
   placed: ... 45 more placements
 
-[30327] inferno_prison_wall_edge_01    (configs/all.loc:345478)
+[30327] inferno_prison_wall_edge_01    (configs/osrs243/all.loc:345478)
   why= name: inferno_prison_wall_edge_01; map: arena m35_83
   models=33095
   blockwalk=1
@@ -1302,7 +1302,7 @@
   placed: arena m35_83 level 0 local 34,59 shape 10 angle 3  (maps/m35_83.jl2:2775)
   placed: arena m35_83 level 0 local 35,56 shape 10 angle 0  (maps/m35_83.jl2:2776)
 
-[30328] inferno_prison_wall_edge_02    (configs/all.loc:345485)
+[30328] inferno_prison_wall_edge_02    (configs/osrs243/all.loc:345485)
   why= name: inferno_prison_wall_edge_02; map: arena m35_83
   models=33091
   blockwalk=1
@@ -1314,7 +1314,7 @@
   placed: arena m35_83 level 0 local 33,59 shape 10 angle 3  (maps/m35_83.jl2:2779)
   placed: arena m35_83 level 0 local 35,57 shape 10 angle 0  (maps/m35_83.jl2:2780)
 
-[30329] inferno_prison_wall_edge_03    (configs/all.loc:345492)
+[30329] inferno_prison_wall_edge_03    (configs/osrs243/all.loc:345492)
   why= name: inferno_prison_wall_edge_03; map: arena m35_83
   models=33093
   blockwalk=1
@@ -1326,7 +1326,7 @@
   placed: arena m35_83 level 0 local 32,59 shape 10 angle 3  (maps/m35_83.jl2:2783)
   placed: arena m35_83 level 0 local 35,58 shape 10 angle 0  (maps/m35_83.jl2:2784)
 
-[30330] inferno_prison_wall_corner_01    (configs/all.loc:345499)
+[30330] inferno_prison_wall_corner_01    (configs/osrs243/all.loc:345499)
   why= name: inferno_prison_wall_corner_01; map: arena m35_83
   models=33092
   blockwalk=1
@@ -1336,15 +1336,15 @@
   placed: arena m35_83 level 0 local 27,59 shape 10 angle 3  (maps/m35_83.jl2:2785)
   placed: arena m35_83 level 0 local 35,59 shape 10 angle 0  (maps/m35_83.jl2:2786)
 
-[30331] inferno_prison_roof    (configs/all.loc:345506)
+[30331] inferno_prison_roof    (configs/osrs243/all.loc:345506)
   why= name: inferno_prison_roof; bind: multiloc1 (value 0) of loc inferno_collapsing_prison_roof
   name=Roof
   models=33032
   active=1
   placed: nowhere in the selected map squares
 
-[30332] inferno_collapsing_adjacent_wall_floor_corner_right_state1    (configs/all.loc:345511)
-  why= name: inferno_collapsing_adjacent_wall_floor_corner_right_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:336
+[30332] inferno_collapsing_adjacent_wall_floor_corner_right_state1    (configs/osrs243/all.loc:345511)
+  why= name: inferno_collapsing_adjacent_wall_floor_corner_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:336
   models=33096
   width=2
   blockwalk=1
@@ -1353,8 +1353,8 @@
   sharelight=1
   placed: arena m35_83 level 0 local 35,52 shape 10 angle 3  (maps/m35_83.jl2:2787)
 
-[30333] inferno_collapsing_adjacent_wall_floor_corner_left_state1    (configs/all.loc:345519)
-  why= name: inferno_collapsing_adjacent_wall_floor_corner_left_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
+[30333] inferno_collapsing_adjacent_wall_floor_corner_left_state1    (configs/osrs243/all.loc:345519)
+  why= name: inferno_collapsing_adjacent_wall_floor_corner_left_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
   models=33096
   width=2
   blockwalk=1
@@ -1363,8 +1363,8 @@
   sharelight=1
   placed: arena m35_83 level 0 local 27,52 shape 10 angle 3  (maps/m35_83.jl2:2788)
 
-[30334] inferno_collapsing_adjacent_corner_join_right_state1    (configs/all.loc:345527)
-  why= name: inferno_collapsing_adjacent_corner_join_right_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
+[30334] inferno_collapsing_adjacent_corner_join_right_state1    (configs/osrs243/all.loc:345527)
+  why= name: inferno_collapsing_adjacent_corner_join_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
   models=33066
   width=2
   blockwalk=1
@@ -1373,7 +1373,7 @@
   sharelight=1
   placed: arena m35_83 level 0 local 35,54 shape 10 angle 3  (maps/m35_83.jl2:2789)
 
-[30335] inferno_collapsing_adjacent_corner_join_left_state1    (configs/all.loc:345535)
+[30335] inferno_collapsing_adjacent_corner_join_left_state1    (configs/osrs243/all.loc:345535)
   why= name: inferno_collapsing_adjacent_corner_join_left_state1
   models=33067
   width=2
@@ -1383,8 +1383,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30336] inferno_collapsing_wall_side_right_state1    (configs/all.loc:345543)
-  why= name: inferno_collapsing_wall_side_right_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+3)
+[30336] inferno_collapsing_wall_side_right_state1    (configs/osrs243/all.loc:345543)
+  why= name: inferno_collapsing_wall_side_right_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+3)
   models=33040
   width=5
   length=2
@@ -1395,8 +1395,8 @@
   sharelight=1
   placed: arena m35_83 level 0 local 33,52 shape 10 angle 3  (maps/m35_83.jl2:2790)
 
-[30337] inferno_collapsing_wall_side_left_state1    (configs/all.loc:345553)
-  why= name: inferno_collapsing_wall_side_left_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+3)
+[30337] inferno_collapsing_wall_side_left_state1    (configs/osrs243/all.loc:345553)
+  why= name: inferno_collapsing_wall_side_left_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+3)
   models=33033
   width=5
   length=2
@@ -1407,8 +1407,8 @@
   sharelight=1
   placed: arena m35_83 level 0 local 28,52 shape 10 angle 3  (maps/m35_83.jl2:2791)
 
-[30338] inferno_collapsing_wall_safespot_state1    (configs/all.loc:345563)
-  why= name: inferno_collapsing_wall_safespot_state1; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:145 (+3)
+[30338] inferno_collapsing_wall_safespot_state1    (configs/osrs243/all.loc:345563)
+  why= name: inferno_collapsing_wall_safespot_state1; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:145 (+3)
   name=Ancestral Glyph
   models=33037
   width=6
@@ -1420,8 +1420,8 @@
   sharelight=1
   placed: arena m35_83 level 0 local 30,51 shape 10 angle 3  (maps/m35_83.jl2:2792)
 
-[30339] inferno_prison_wall_floor_corner_right_state2    (configs/all.loc:345574)
-  why= name: inferno_prison_wall_floor_corner_right_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:337
+[30339] inferno_prison_wall_floor_corner_right_state2    (configs/osrs243/all.loc:345574)
+  why= name: inferno_prison_wall_floor_corner_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:337
   models=33089
   width=2
   blockwalk=1
@@ -1430,8 +1430,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30340] inferno_prison_wall_floor_corner_left_state2    (configs/all.loc:345582)
-  why= name: inferno_prison_wall_floor_corner_left_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
+[30340] inferno_prison_wall_floor_corner_left_state2    (configs/osrs243/all.loc:345582)
+  why= name: inferno_prison_wall_floor_corner_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:339
   models=33094
   width=2
   blockwalk=1
@@ -1440,8 +1440,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30341] inferno_prison_wall_corner_join_right_state2    (configs/all.loc:345590)
-  why= name: inferno_prison_wall_corner_join_right_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
+[30341] inferno_prison_wall_corner_join_right_state2    (configs/osrs243/all.loc:345590)
+  why= name: inferno_prison_wall_corner_join_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:347
   models=33088
   width=2
   blockwalk=1
@@ -1450,8 +1450,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30342] inferno_prison_wall_corner_join_left_state2    (configs/all.loc:345598)
-  why= name: inferno_prison_wall_corner_join_left_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:343 (+2)
+[30342] inferno_prison_wall_corner_join_left_state2    (configs/osrs243/all.loc:345598)
+  why= name: inferno_prison_wall_corner_join_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:343 (+2)
   models=33090
   width=2
   blockwalk=1
@@ -1460,8 +1460,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30343] inferno_collapsing_wall_side_right_state2    (configs/all.loc:345606)
-  why= name: inferno_collapsing_wall_side_right_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+4)
+[30343] inferno_collapsing_wall_side_right_state2    (configs/osrs243/all.loc:345606)
+  why= name: inferno_collapsing_wall_side_right_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:83 (+4)
   name=Falling rock
   models=33039
   width=5
@@ -1474,8 +1474,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30344] inferno_collapsing_wall_side_left_state2    (configs/all.loc:345618)
-  why= name: inferno_collapsing_wall_side_left_state2; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+6)
+[30344] inferno_collapsing_wall_side_left_state2    (configs/osrs243/all.loc:345618)
+  why= name: inferno_collapsing_wall_side_left_state2; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:82 (+6)
   name=Falling rock
   models=33035
   width=5
@@ -1488,8 +1488,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30345] inferno_collapsing_wall_side_right_state3    (configs/all.loc:345630)
-  why= name: inferno_collapsing_wall_side_right_state3; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:386 (+2)
+[30345] inferno_collapsing_wall_side_right_state3    (configs/osrs243/all.loc:345630)
+  why= name: inferno_collapsing_wall_side_right_state3; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:386 (+2)
   models=33038
   width=5
   length=2
@@ -1500,8 +1500,8 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30346] inferno_collapsing_wall_side_left_state3    (configs/all.loc:345640)
-  why= name: inferno_collapsing_wall_side_left_state3; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:385 (+2)
+[30346] inferno_collapsing_wall_side_left_state3    (configs/osrs243/all.loc:345640)
+  why= name: inferno_collapsing_wall_side_left_state3; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:385 (+2)
   models=33038
   width=5
   length=2
@@ -1512,7 +1512,7 @@
   sharelight=1
   placed: nowhere in the selected map squares
 
-[30347] inferno_floor_lowered_01    (configs/all.loc:345650)
+[30347] inferno_floor_lowered_01    (configs/osrs243/all.loc:345650)
   why= name: inferno_floor_lowered_01; map: arena m35_83
   shape1=10,33082
   shape2=22,33083
@@ -1531,7 +1531,7 @@
   placed: arena m35_83 level 0 local 42,48 shape 22 angle 2  (maps/m35_83.jl2:2800)
   placed: arena m35_83 level 0 local 45,48 shape 22 angle 2  (maps/m35_83.jl2:2801)
 
-[30348] inferno_floor_lowered_02a    (configs/all.loc:345659)
+[30348] inferno_floor_lowered_02a    (configs/osrs243/all.loc:345659)
   why= name: inferno_floor_lowered_02a; map: arena m35_83
   shape1=10,33085
   shape2=22,33084
@@ -1547,7 +1547,7 @@
   placed: arena m35_83 level 0 local 38,48 shape 22 angle 2  (maps/m35_83.jl2:2806)
   placed: arena m35_83 level 0 local 44,48 shape 22 angle 2  (maps/m35_83.jl2:2807)
 
-[30349] inferno_floor_lowered_02b    (configs/all.loc:345668)
+[30349] inferno_floor_lowered_02b    (configs/osrs243/all.loc:345668)
   why= name: inferno_floor_lowered_02b; map: arena m35_83
   shape1=10,33080
   shape2=22,33087
@@ -1563,7 +1563,7 @@
   placed: arena m35_83 level 0 local 37,48 shape 22 angle 2  (maps/m35_83.jl2:2812)
   placed: arena m35_83 level 0 local 43,48 shape 22 angle 2  (maps/m35_83.jl2:2813)
 
-[30350] inferno_floor_lowered_03a    (configs/all.loc:345677)
+[30350] inferno_floor_lowered_03a    (configs/osrs243/all.loc:345677)
   why= name: inferno_floor_lowered_03a; map: arena m35_83
   shape1=10,33086
   shape2=22,33079
@@ -1577,7 +1577,7 @@
   placed: arena m35_83 level 0 local 35,48 shape 22 angle 2  (maps/m35_83.jl2:2816)
   placed: arena m35_83 level 0 local 41,48 shape 22 angle 2  (maps/m35_83.jl2:2817)
 
-[30351] inferno_floor_lowered_03b    (configs/all.loc:345686)
+[30351] inferno_floor_lowered_03b    (configs/osrs243/all.loc:345686)
   why= name: inferno_floor_lowered_03b; map: arena m35_83
   shape1=10,33078
   shape2=22,33081
@@ -1591,7 +1591,7 @@
   placed: arena m35_83 level 0 local 34,48 shape 22 angle 2  (maps/m35_83.jl2:2820)
   placed: arena m35_83 level 0 local 40,48 shape 22 angle 2  (maps/m35_83.jl2:2821)
 
-[30352] inferno_entrance    (configs/all.loc:345695)
+[30352] inferno_entrance    (configs/osrs243/all.loc:345695)
   why= name: inferno_entrance; map: entrance m38_80, entrance m38_79
   width=6
   length=6
@@ -1606,7 +1606,7 @@
   placed: entrance m38_80 level 0 local 61,4 shape 10 angle 0  (maps/m38_80.jl2:6556)
   placed: entrance m38_79 level 0 local 56,51 shape 10 angle 0  (maps/m38_79.jl2:7986)
 
-[30353] inferno_safespot1    (configs/all.loc:345707)
+[30353] inferno_safespot1    (configs/osrs243/all.loc:345707)
   why= name: inferno_safespot1
   width=3
   length=3
@@ -1873,7 +1873,7 @@
   multiloc257=-1
   placed: nowhere in the selected map squares
 
-[30354] inferno_safespot2    (configs/all.loc:345972)
+[30354] inferno_safespot2    (configs/osrs243/all.loc:345972)
   why= name: inferno_safespot2
   width=3
   length=3
@@ -2140,7 +2140,7 @@
   multiloc257=-1
   placed: nowhere in the selected map squares
 
-[30355] inferno_safespot3    (configs/all.loc:346237)
+[30355] inferno_safespot3    (configs/osrs243/all.loc:346237)
   why= name: inferno_safespot3
   width=3
   length=3
@@ -2407,8 +2407,8 @@
   multiloc257=-1
   placed: nowhere in the selected map squares
 
-[30356] inferno_collapsing_prison_roof    (configs/all.loc:346502)
-  why= name: inferno_collapsing_prison_roof; map: arena m35_83; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_zuk.rs2:398
+[30356] inferno_collapsing_prison_roof    (configs/osrs243/all.loc:346502)
+  why= name: inferno_collapsing_prison_roof; map: arena m35_83; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_zuk.rs2:398
   width=9
   length=4
   blockwalk=1
@@ -2421,7 +2421,7 @@
   multiloc2=-1
   placed: arena m35_83 level 1 local 27,56 shape 10 angle 0  (maps/m35_83.jl2:2822)
 
-[30359] inferno_floor_fixed_01    (configs/all.loc:346536)
+[30359] inferno_floor_fixed_01    (configs/osrs243/all.loc:346536)
   why= name: inferno_floor_fixed_01; map: arena m35_83
   shape1=0,33160
   blockwalk=0
@@ -2439,7 +2439,7 @@
   placed: arena m35_83 level 0 local 42,47 shape 0 angle 3  (maps/m35_83.jl2:2830)
   placed: arena m35_83 level 0 local 45,47 shape 0 angle 3  (maps/m35_83.jl2:2831)
 
-[30360] inferno_floor_fixed_02a    (configs/all.loc:346544)
+[30360] inferno_floor_fixed_02a    (configs/osrs243/all.loc:346544)
   why= name: inferno_floor_fixed_02a; map: arena m35_83
   shape1=0,33162
   blockwalk=0
@@ -2454,7 +2454,7 @@
   placed: arena m35_83 level 0 local 38,47 shape 0 angle 3  (maps/m35_83.jl2:2836)
   placed: arena m35_83 level 0 local 44,47 shape 0 angle 3  (maps/m35_83.jl2:2837)
 
-[30361] inferno_floor_fixed_02b    (configs/all.loc:346552)
+[30361] inferno_floor_fixed_02b    (configs/osrs243/all.loc:346552)
   why= name: inferno_floor_fixed_02b; map: arena m35_83
   shape1=0,33158
   blockwalk=0
@@ -2469,7 +2469,7 @@
   placed: arena m35_83 level 0 local 37,47 shape 0 angle 3  (maps/m35_83.jl2:2842)
   placed: arena m35_83 level 0 local 43,47 shape 0 angle 3  (maps/m35_83.jl2:2843)
 
-[30362] inferno_floor_fixed_03a    (configs/all.loc:346560)
+[30362] inferno_floor_fixed_03a    (configs/osrs243/all.loc:346560)
   why= name: inferno_floor_fixed_03a; map: arena m35_83
   shape1=0,33161
   blockwalk=0
@@ -2482,7 +2482,7 @@
   placed: arena m35_83 level 0 local 35,47 shape 0 angle 3  (maps/m35_83.jl2:2846)
   placed: arena m35_83 level 0 local 41,47 shape 0 angle 3  (maps/m35_83.jl2:2847)
 
-[30363] inferno_floor_fixed_03b    (configs/all.loc:346568)
+[30363] inferno_floor_fixed_03b    (configs/osrs243/all.loc:346568)
   why= name: inferno_floor_fixed_03b; map: arena m35_83
   shape1=0,33156
   blockwalk=0
@@ -2495,7 +2495,7 @@
   placed: arena m35_83 level 0 local 34,47 shape 0 angle 3  (maps/m35_83.jl2:2850)
   placed: arena m35_83 level 0 local 40,47 shape 0 angle 3  (maps/m35_83.jl2:2851)
 
-[31919] osb5_display_zuk    (configs/all.loc:364273)
+[31919] osb5_display_zuk    (configs/osrs243/all.loc:364273)
   why= name: osb5_display_zuk
   name=Tzkal-Zuk display
   models=34570
@@ -2509,7 +2509,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[33413] poh_amulet_xeric_inferno    (configs/all.loc:380925)
+[33413] poh_amulet_xeric_inferno    (configs/osrs243/all.loc:380925)
   why= name: poh_amulet_xeric_inferno
   name=Xeric's Talisman
   shape1=4,36041

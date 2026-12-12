@@ -68,7 +68,7 @@ wrong.
 - **The twelve capacities and the watering-can charge table are transcribed
   into content and marked as such.** The server still cannot read a cache
   enum: `torirs_server_content.c` walks `.enum` under `server/scripts` only, so
-  `configs/all.enum`'s 6,024 rank-0 enums are absent (stage 1 found the same
+  `configs/osrs243/all.enum`'s 6,024 rank-0 enums are absent (stage 1 found the same
   thing). This is the one place in the feature where the server and the client
   hold the same number twice.
 - **"Banknotes" (op 9) has no source anywhere** — clientscript 1060 gives it a

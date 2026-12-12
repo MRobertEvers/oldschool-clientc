@@ -52,7 +52,7 @@ protects, measured on 239 -> 241 (2026-10-20):
                    logged as conflicts.
 10. references     filler names the new cache named are followed in authored
                    files; authored full records gain the new revision's keys.
-                   (The new cache's records are in its `configs/all.<ns>.compack`;
+                   (The new cache's records are in its `configs/<rev>/all.<ns>.compack`;
                    there is no membership list to extend.)
 10b. renames       port/renames.compack gains `<type> <old>=<new>` for every
                    record whose name step 2 changed on the same id, so a player
@@ -329,7 +329,7 @@ def blocks(path: Path) -> tuple[list[str], dict[str, str]]:
     buf: list[str] = []
     if not path.exists():
         return order, out
-    # surrogateescape, never "replace": configs/all.npc carries cache-charset
+    # surrogateescape, never "replace": configs/osrs243/all.npc carries cache-charset
     # names (`Le-sabr\xe8`), and the blocks read here are written back.
     for ln in path.read_text(encoding="utf-8", errors="surrogateescape").splitlines(keepends=True):
         m = BLOCK.match(ln)
@@ -346,14 +346,23 @@ def blocks(path: Path) -> tuple[list[str], dict[str, str]]:
     return order, out
 
 
+def records(root: Path) -> Path:
+    """`configs/<rev>/`: a tree's (or an unpack's) config records, filed under the
+    revision its meta.ini names (docs/PACK_REVCONFIG.md, "First seen")."""
+    meta = (root / "meta.ini").read_text(encoding="utf-8")
+    m = re.search(r"^\s*rev_name\s*=\s*(\S+)", meta, re.M)
+    assert m, f"{root / 'meta.ini'}: no [cache] rev_name"
+    return root / "configs" / m.group(1)
+
+
 def step_authored_configs(old: Path, base: Path, x: Path, log: Log, conflicts: list[str]) -> None:
     """Carry authored config blocks: base = the OLD tree re-exported from the OLD cache."""
-    for f in sorted((old / "configs").glob("all.*")):
+    for f in sorted(records(old).glob("all.*")):
         if f.suffix == ".compack":
             continue
         _, O = blocks(f)
-        _, B = blocks(base / "configs" / f.name)
-        xorder, X = blocks(x / "configs" / f.name)
+        _, B = blocks(records(base) / f.name)
+        xorder, X = blocks(records(x) / f.name)
         carried = added = 0
         for n, body in O.items():
             if n in B and B[n] == body:
@@ -373,10 +382,10 @@ def step_authored_configs(old: Path, base: Path, x: Path, log: Log, conflicts: l
                 conflicts.append(f"configs/{f.name}\t[{n}]\tauthored; the new cache renamed or removed it")
         if carried or added:
             text = "".join(f"[{n}]\n{X[n]}" for n in xorder)
-            whole = (x / "configs" / f.name).read_text(encoding="utf-8", errors="surrogateescape")
+            whole = (records(x) / f.name).read_text(encoding="utf-8", errors="surrogateescape")
             first = re.search(r"^\[", whole, re.M)
             head = whole[:first.start()] if first else whole
-            (x / "configs" / f.name).write_text(head + text, encoding="utf-8", errors="surrogateescape")
+            (records(x) / f.name).write_text(head + text, encoding="utf-8", errors="surrogateescape")
             log(f"configs/{f.name}: {carried} authored blocks carried, {added} authored blocks added")
 
 
@@ -437,7 +446,7 @@ def step_lane_ids(x: Path, raw_new: Path, floors: dict[str, int], rev: str, log:
     rows = []
     worlds = tree_worlds(x)
     for ns, spec in LANE_IDS.items():
-        cache_max = max(read_pack(raw_new / "configs" / f"all.{ns}.compack"), default=-1)
+        cache_max = max(read_pack(records(raw_new) / f"all.{ns}.compack"), default=-1)
         nxt = floors[ns]
         assert nxt > cache_max, f"{ns}: world floor {nxt} is not above the cache's {cache_max}"
         # Only pinned lines carry an id; a bare (server-only) name is numbered
@@ -484,17 +493,17 @@ def step_removed_records(x: Path, raw_old: Path, raw_new: Path, rev: str, log: L
     """Server fields stated for records the new cache deleted.
 
     241 deleted 51 Colosseum/Waves locs. The tree's authored server-field layer
-    (`server/scripts/_explicit/configs/server_fields.generated.<type>`) still
+    (`server/scripts/osrs243/_explicit/configs/server_fields.generated.<type>`) still
     stated them, which cachepack reads as a record with no client half and
     refuses. Their blocks move out of the live file into
     port/cache_upgrade_removed_<rev>.<type>, kept for the record."""
-    for gen in sorted((x / "server" / "scripts" / "_explicit" / "configs").glob("server_fields.generated.*")):
+    for gen in sorted((x / "server" / "scripts" / "osrs243" / "_explicit" / "configs").glob("server_fields.generated.*")):
         kind = gen.suffix[1:]
-        old_ids = read_pack(raw_old / "configs" / f"all.{kind}.compack")
-        new_ids = read_pack(raw_new / "configs" / f"all.{kind}.compack")
+        old_ids = read_pack(records(raw_old) / f"all.{kind}.compack")
+        new_ids = read_pack(records(raw_new) / f"all.{kind}.compack")
         if not old_ids or not new_ids:
             continue
-        tree_names = read_pack(x / "configs" / f"all.{kind}.compack")
+        tree_names = read_pack(records(x) / f"all.{kind}.compack")
         gone = {tree_names[i] for i in old_ids if i not in new_ids and i in tree_names}
         if not gone:
             continue
@@ -608,8 +617,8 @@ def new_keys(raw_old: Path, raw_new: Path, kind: str) -> list[str]:
                 if started and "=" in ln:
                     out.append(ln.split("=", 1)[0])
         return out
-    old = set(keys(raw_old / "configs" / f"all.{kind}"))
-    return [k for k in keys(raw_new / "configs" / f"all.{kind}") if k not in old]
+    old = set(keys(records(raw_old) / f"all.{kind}"))
+    return [k for k in keys(records(raw_new) / f"all.{kind}") if k not in old]
 
 
 def step_authored_new_keys(x: Path, raw_old: Path, raw_new: Path, log: Log) -> None:
@@ -821,7 +830,7 @@ def main() -> int:
         log, cwd=scratch, out=scratch / "unpack_new_configs.log")
     step_var_prefix(tmp, log)
 
-    # After the last export: an export rewrites configs/all.* whole.
+    # After the last export: an export rewrites configs/osrs243/all.* whole.
     rc = base_proc.wait()
     assert rc == 0, "re-export of the old tree failed"
     conflicts: list[str] = []

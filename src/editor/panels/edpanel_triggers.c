@@ -348,7 +348,7 @@ triggers_native_path(
 
 /**
  * The path of `content_rel` (relative to the content root:
- * "server/scripts/quests/x/scripts/x.rs2", a folder) on this machine, for a
+ * "server/scripts/osrs243/quests/x/scripts/x.rs2", a folder) on this machine, for a
  * program OUTSIDE the editor -- the user's text editor, the file manager,
  * the clipboard -- with the lane hand-out done first.
  *

@@ -19,11 +19,11 @@ def table(path):
     return names
 
 
-SEQ = table("configs/all.seq.compack")
-LOC = table("configs/all.loc.compack")
-NPC = table("configs/all.npc.compack")
-OBJ = table("configs/all.obj.compack")
-SPOT = table("configs/all.spotanim.compack")
+SEQ = table("configs/osrs243/all.seq.compack")
+LOC = table("configs/osrs243/all.loc.compack")
+NPC = table("configs/osrs243/all.npc.compack")
+OBJ = table("configs/osrs243/all.obj.compack")
+SPOT = table("configs/osrs243/all.spotanim.compack")
 SOUND = table(os.path.join(PACK, "4_soundeffects.pack"))
 JINGLE = table(os.path.join(PACK, "11_musicjingles.pack"))
 SONG = table(os.path.join(PACK, "6_musictracks.pack"))

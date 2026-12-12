@@ -180,7 +180,7 @@ def main() -> None:
     # The source temple mouth (2,2527,5827) is solid floor inside a Hallowed
     # Sepulchre square in this world, so leaving and the gravestone land where
     # a death respawns (the constant's own comment: the b71 landing seam).
-    respawn = (CONTENT / "server/scripts/player/configs/death.constant").read_text(encoding="utf-8")
+    respawn = (CONTENT / "server/scripts/osrs243/player/configs/death.constant").read_text(encoding="utf-8")
     assert packed_coord(constants_text, "rs2012_td_outside_safe") == packed_coord(
         respawn, "respawn_coord")
 

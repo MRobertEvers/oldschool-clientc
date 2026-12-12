@@ -210,14 +210,14 @@ class Trees(object):
         self.lc_rec, self.lc_layer = {}, {}
         for ns in NAMESPACES:
             self.here_name[ns], self.here_id[ns] = read_pack(
-                os.path.join(tree, "configs", "all.%s.compack" % ns))
+                os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
             # Our name tables — the namespace's second layer, with the build's
             # ids (tools/name_ids.py).
             for name, ident in name_ids.id_map(tree, ns).items():
                 self.here_name[ns][name] = ident
                 self.here_id[ns][ident] = name
             self.here_rec[ns] = read_config(
-                os.path.join(tree, "configs", "all.%s" % ns), full_key=True)
+                os.path.join(tree, "configs", "osrs243", "all.%s" % ns), full_key=True)
             # This tree's own authored overlays can name a record too.
             for base, dirs, files in os.walk(os.path.join(tree, "server", "scripts")):
                 dirs[:] = [d for d in dirs if d not in SKIP_DIRS]

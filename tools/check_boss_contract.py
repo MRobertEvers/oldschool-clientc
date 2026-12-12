@@ -33,14 +33,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 WIKI = os.path.join(ROOT, "docs", "bosses", "wiki")
 CONFIGS = [
-    os.path.join(CONTENT, "server", "scripts", "bosses", "boss_wilderness_singles",
+    os.path.join(CONTENT, "server", "scripts", "osrs243", "bosses", "boss_wilderness_singles",
                  "configs", "bosses.npc"),
     # The generated combat-stats table carries `attackrate` for 1,277 records,
     # which is where most bosses outside boss_wilderness_singles get theirs.
     # Reading only the hand-authored file meant every boss in it reported "no
     # block in any boss config" -- indistinguishable from a boss with no stats
     # at all.
-    os.path.join(CONTENT, "server", "scripts", "npc", "configs",
+    os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs",
                  "combat_stats.generated.npc"),
 ]
 
@@ -135,8 +135,8 @@ def wiki_styles(page):
 
 @functools.lru_cache(maxsize=None)
 def all_npc_text():
-    """configs/all.npc, filtered once: cache_hitpoints asks once per boss."""
-    return config_text.read_text(os.path.join(CONTENT, "configs", "all.npc"),
+    """configs/osrs243/all.npc, filtered once: cache_hitpoints asks once per boss."""
+    return config_text.read_text(os.path.join(CONTENT, "configs", "osrs243", "all.npc"),
                                  encoding="utf-8", errors="replace")
 
 

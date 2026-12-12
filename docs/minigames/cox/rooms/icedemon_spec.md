@@ -1,7 +1,7 @@
 # Ice demon — tick spec, rulings and content audit (2026-10-18)
 
 Unit `icedemon_tightrope` (COX_FINISH_PLAN.md R). Content:
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_icedemon.rs2`,
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_icedemon.rs2`,
 the ice demon blocks of `configs/cox.constant` / `cox.npc` / `cox.loc`. Solver plan:
 `icedemon_solver.md`. Ruling order (plan): Jagex > recorded data > wiki > plugin
 constants > Near-Reality > our code.
@@ -56,7 +56,7 @@ ICE01-ICE27). Where a row below disagrees, this list wins:
 | **JA** | Mod Ash: kindling roll (17 Jun 2021), tree depletion (28 Jun 2020), brazier skill roll (16 Jul 2026), icefiend cadence (13 Jul 2026), regen table (9 Jul 2026), magic defence from Defence (28 Feb 2019) | quoted in `sources/wiki_Ice_demon.wikitext`, `wiki_Brazier_Chambers_of_Xeric.wikitext` |
 | **JB** | Mod Bruno, 28 Feb 2019: kindling / xp per chop by level | `wiki_Kindling_Chambers_of_Xeric.wikitext` |
 | **JN** | newsposts: *Chambers of Xeric Changes* (29 Nov 2023: stackable kindling cap 28, 32 points a light, 36 a kindling, secondaries to everyone, magic def 60→40); *Kebos/Collection Log* (31 Jan 2019: fuel = light); *Grotesque Guardians* (tinderbox spawn); *PvM QoL* (bronze axe on the floor); *Party Pete* (thaw healing adjusted for big parties); *Christmas 2023* (no kindling in storage) | `sources/newsposts/` |
-| **C** | osrs239 cache: npcs 7584 `raids_icedemon_noncombat`, 7585 `_combat`, 7586 `raids_icefiend`; locs 29747/29748 brazier unlit (op Light) / lit (op Fuel), 29763/29764 sapling (Chop) / stump, 29876 `raids_icedemon_snow` "Ice storm" 2×2, 31634 tinderbox (Take), 31862 bronze axe (Take); objs 20799 `raids_wood` kindling, 590 tinderbox, 1351 bronze axe; healthbar 7 (sprites 1416/1415) | `configs/all.*` |
+| **C** | osrs239 cache: npcs 7584 `raids_icedemon_noncombat`, 7585 `_combat`, 7586 `raids_icefiend`; locs 29747/29748 brazier unlit (op Light) / lit (op Fuel), 29763/29764 sapling (Chop) / stump, 29876 `raids_icedemon_snow` "Ice storm" 2×2, 31634 tinderbox (Take), 31862 bronze axe (Take); objs 20799 `raids_wood` kindling, 590 tinderbox, 1351 bronze axe; healthbar 7 (sprites 1416/1415) | `configs/osrs243/all.*` |
 | **M** | template maps m51_83 cells 0/1, 1/1 and m52_83 cell 0/1, plane 0: braziers, saplings, axe, tinderbox, `raids_doorway` | `tools/cox_template_survey.py --find` |
 | **W** | wiki: Ice demon, Brazier (CoX), Kindling (CoX), Sapling (CoX), Ice storm, Icefiend, CoX/Strategies "Ice demon", CoX "Points", CAs Kill It with Fire / Cryo No More / Blizzard Dodger | `sources/wiki_*.wikitext` (Brazier, Kindling, Sapling, Ice storm, Icefiend, Bronze axe fetched 2026-10-18, raw) |
 | **P** | de0 `CoxTimersPlugin` and cox_qol `CoxAdditionsPlugin`: "Ice Demon pop" = GraphicsObject **188** in the room; cox_qol draws the frozen demon's `healthRatio` as the thaw bar | `sources/de0/`, `sources/cox_qol/` |

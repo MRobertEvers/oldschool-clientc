@@ -137,12 +137,12 @@ cp_names_load_world_table(
 }
 
 /**
- * Where a config type's member index lives: `configs/all.<type>.compack`.
+ * Where a config type's member index lives: `configs/<rev>/all.<type>.compack`.
  *
  * A config record is a *file* of a config archive — `[swarm_walk]` is file 0 of
  * archive 12 — so the file binding `0=swarm_walk` is a member index, the same kind
  * of thing as `interfaces/bankmain.compack` and `textures/texture_0.compack`. It
- * used to be `configs/all.seq.compack`, which put it beside the archive-level packs and gave
+ * used to be `configs/<rev>/all.seq.compack`, which put it beside the archive-level packs and gave
  * it their extension, so `pack/` held both levels of index under one name and only
  * the reader's knowledge told them apart.
  *
@@ -207,23 +207,24 @@ cp_tree_dir(
         snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_names_rev);
         return;
     }
-    /* A tree's names folder is its revision's, pack/<rev>/; there is no pack/
-     * root. Its records stay in configs/. Every command knows its revision
-     * before it reads a tree (main: meta.ini's rev_name, else --rev), so a
-     * tree that names none is a caller's bug. */
-    if( strcmp(sub, "pack") == 0 )
+    /* A tree's names folder is its revision's, pack/<rev>/, and its records
+     * are its revision's too, configs/<rev>/; there is no pack/ or configs/
+     * root (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
+     * revision before it reads a tree (main: meta.ini's rev_name, else
+     * --rev), so a tree that names none is a caller's bug. */
+    if( strcmp(sub, "pack") == 0 || strcmp(sub, "configs") == 0 )
     {
         if( strcmp(g_tree_rev_srcdir, srcdir) != 0 )
             cp_tree_rev(srcdir, NULL);
         if( !g_tree_rev[0] )
         {
             fprintf(stderr,
-                    "cachepack: %s names no revision (meta.ini [cache] rev_name): its names folder is "
-                    "pack/<rev>/, and there is no pack/ root\n",
-                    srcdir);
+                    "cachepack: %s names no revision (meta.ini [cache] rev_name): its %s folder is "
+                    "%s/<rev>/, and there is no %s/ root\n",
+                    srcdir, sub, sub, sub);
             exit(1);
         }
-        snprintf(out, out_size, "%s/pack/%s", srcdir, g_tree_rev);
+        snprintf(out, out_size, "%s/%s/%s", srcdir, sub, g_tree_rev);
         return;
     }
     snprintf(out, out_size, "%s/%s", srcdir, sub);
@@ -339,7 +340,7 @@ cp_names_load(
             if( lc_pack_name(&names->packs[i], id) )
             {
                 fprintf(stderr,
-                        "cachepack: %s %d is bound in both configs/all.%s.compack (`%s`) "
+                        "cachepack: %s %d is bound in both configs/<rev>/all.%s.compack (`%s`) "
                         "and %s.names (`%s`) — the layers must be disjoint\n",
                         t->name, id, t->name, lc_pack_name(&names->packs[i], id), t->name, aname);
                 return 0;
@@ -347,7 +348,7 @@ cp_names_load(
             if( lc_pack_find(&names->packs[i], aname) >= 0 )
             {
                 fprintf(stderr,
-                        "cachepack: `%s` is named by both configs/all.%s.compack (%s %d) "
+                        "cachepack: `%s` is named by both configs/<rev>/all.%s.compack (%s %d) "
                         "and %s.names (%s %d) — the layers must be disjoint\n",
                         aname, t->name, t->name, lc_pack_find(&names->packs[i], aname),
                         t->name, t->name, id);
@@ -414,7 +415,7 @@ cp_names_save(
          * `cp_name_ensure` only ever fills an id that has no name. That is what makes
          * it safe to drop the `cp_register_may_write_pack` gate here — the gate was
          * against *regenerating* a hand-written file, and adding a line for an id
-         * that has none is not that. `configs/all.param.compack`'s 58-line header
+         * that has none is not that. `configs/<rev>/all.param.compack`'s 58-line header
          * survives, which is the case that put the gate there.
          */
         cp_config_member_index(path, sizeof(path), srcdir, cp_type(i)->name);
@@ -430,7 +431,7 @@ cp_names_save(
      * were a data-loss bug rather than untidiness.
      *
      * For a config type the pack file is an *overlay* on an index that exists
-     * anyway: `configs/all.<type>` carries a `[name]` block per record, so a
+     * anyway: `configs/<rev>/all.<type>` carries a `[name]` block per record, so a
      * `param_2633` line stores nothing the file does not already say, and 2,598 of
      * them buried the 36 names that mean something. Omitting filler there is
      * right.
@@ -477,7 +478,7 @@ cp_names_save(
      * The config table's archive index.
      *
      * Every other cache index has a pack naming its archives; index 2's archives are
-     * the config *groups*, and nothing named them — `configs/all.npc.compack` names the records
+     * the config *groups*, and nothing named them — `configs/<rev>/all.npc.compack` names the records
      * inside archive 9, not the archive. So the twenty groups were the only archives
      * in the cache with no index entry anywhere, and "which archive is a seq in?" was
      * answerable only by reading `cp_types.c`.
@@ -497,7 +498,7 @@ cp_names_save(
         }
         /* Only when the file has none: a save lets the caller's comments win, so
          * setting this unconditionally would overwrite an edited header every run —
-         * which is how `configs/all.param.compack` lost its 58 lines the first time. */
+         * which is how `configs/<rev>/all.param.compack` lost its 58 lines the first time. */
         if( !configs.preamble )
             configs.preamble = strdup(
                 "// The archives of cache index 2, the config table. Each one holds the\n"

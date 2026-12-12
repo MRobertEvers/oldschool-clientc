@@ -35,7 +35,7 @@ A no-op stash push turns `pop` into restoring the user's *old* stash.
 Every reference states integers from *its own* cache. `tools/port_weapon_fx.py`
 translates them through rsmod `.data/symbols/seq.sym` and cross-checks against
 RuneLite `gameval/AnimationID.java`, refusing any id whose two sources disagree
-or whose name is absent from `configs/all.seq`. **Never hand-copy an integer
+or whose name is absent from `configs/osrs243/all.seq`. **Never hand-copy an integer
 past the tool.** PORTING_GUIDE §4.1 rule 4.
 
 Sound ids are the apparent exception and are not one:
@@ -130,7 +130,7 @@ Slices 3, 10 and 12 are shardable — many independent items, one file each.
 ```sh
 # slice 3 — N agents, disjoint by construction, verified below
 python3 tools/port_weapon_fx.py --write \
-  OSRS-Content/osrs-content/server/scripts/skill_combat/configs/bas/attack_anims_modern_<i>.obj \
+  OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/bas/attack_anims_modern_<i>.obj \
   --shard <i>/<n>
 ```
 
@@ -216,7 +216,7 @@ overlays must keep working with no edit.
    (unarmed has no obj to hang a param on), not a patch over a wrong key.
 6. **Correct `combat.param:116`** while you are in the file: it says the general
    `attack_anim` is "the cache's own `attack_anim` (param 2635)". Measured,
-   `grep -c "param_2635" OSRS-Content/osrs-content/configs/all.obj` is **0**,
+   `grep -c "param_2635" OSRS-Content/osrs-content/configs/osrs243/all.obj` is **0**,
    and no obj param of any number in this cache carries an animation. Rewrite
    the sentence to say it is server-allocated like the rest.
 
@@ -275,7 +275,7 @@ and reports 0 problems.
 
 ```sh
 cd /Users/matthewevers/Documents/git_repos/3draster
-OUT=OSRS-Content/osrs-content/server/scripts/skill_combat/configs/bas
+OUT=OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/bas
 python3 tools/port_weapon_fx.py --write $OUT/attack_anims_modern.obj      # 667 records
 # or, sharded across n agents:
 python3 tools/port_weapon_fx.py --write $OUT/attack_anims_modern_<i>.obj --shard <i>/<n>
@@ -440,7 +440,7 @@ Equip sound is inaudible until lane C lands; verify the param reads back with
 > the data is in the tree and resolvable — `abyssal_whip` carries
 > `walk_{f,b,l,r}_baseanim=slayer_abyssal_whip_walk` and
 > `running_baseanim=slayer_abyssal_whip_run`, and both names exist in
-> `configs/all.seq`. The read path is intact
+> `configs/osrs243/all.seq`. The read path is intact
 > (`player/scripts/appearance.rs2:20-26` → `oc_param` →
 > `SS_OP_READYANIM/WALKANIM/RUNANIM`, `torirs_server_scripts.c:4755-4825` → APPEARANCE
 > mask). **But nobody has yet watched the stance change while the player moves**
@@ -910,7 +910,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   `pvm_{dragon_claws,dragon_warhammer,dragon_scimitar,dragon_halberd,abyssal_whip,ags,bgs,zgs,granite_maul,abyssal_dagger}.rs2`.
   Spotanim ids were resolved by extending the tool's own pattern (rsmod
   `spotanim.sym` × RuneLite `SpotanimID.java`, existence-checked against
-  `configs/all.spotanim`) rather than hand-copied. Runtime `seq_id` measured at
+  `configs/osrs243/all.spotanim`) rather than hand-copied. Runtime `seq_id` measured at
   an lldb breakpoint on `ToriRSServer_AnimPlayPlayer`: dragon_claws 7514,
   dragon_warhammer 1378, dragon_scimitar 1872, dragon_halberd 1203 (no synth —
   correctly none expected), abyssal_whip 1669; the four with sound also logged

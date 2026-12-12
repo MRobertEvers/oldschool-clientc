@@ -114,10 +114,10 @@ Mandatory shared/cache surfaces:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `configs/all.dbrow`, `all.varp`, and `all.varbit` | Quest metadata and durable/session state | Correct native row/end state/rewards and adequate state schema; local constants must stop redefining semantics |
+| `configs/osrs243/all.dbrow`, `all.varp`, and `all.varbit` | Quest metadata and durable/session state | Correct native row/end state/rewards and adequate state schema; local constants must stop redefining semantics |
 | `interfaces/zep_interface.if` and `zep_interface_side.if` | Full flight board and controls | Cache contains the obstacle grid, balloon models, sandbag/log counters, Sandbags, Logs, Relax, brown-rope Tug, red-rope Emergency tug, and Bail; server never mounts or handles them |
 | `interfaces/zep_balloon_map.if` | Six-destination map | Cache has destination buttons and hover behavior; current scripts substitute five-choice dialogue menus |
-| `configs/all.loc` and world placements | Balloon, basket, and log-storage transforms at all six sites | Required visual assets/placements exist and are driven by native route/basket/pilot fields; `zep_storage` has Store/Preferences/Check but no runtime handler |
+| `configs/osrs243/all.loc` and world placements | Balloon, basket, and log-storage transforms at all six sites | Required visual assets/placements exist and are driven by native route/basket/pilot fields; `zep_storage` has Store/Preferences/Check but no runtime handler |
 | `areas/world/configs/*.spawn` | Auguste, assistants, crash actor | Entrana Auguste, Taverley wrapper, Castle/Crafting/Varrock assistants, Grand Tree wrappers, and `zep_piccard_crash` are placed; Grand Tree assistant visibility also interacts with `%mm2_zep_gnome_pilot` |
 | `quest_golem/scripts/golem_portal.rs2` and Crafting stringing | Papyrus/wool shared use-on ownership | Existing handlers correctly delegate to `~ej_make_structure`; that proc must enforce canonical stage/skill/XP and both item-use directions |
 | `skill_crafting/scripts/glass/glass.rs2` | Shared sandpit ownership | Delegates to `~ej_fill_sandbag`; filling is broadly correct but quest phase and empty/full lifecycle need exact tests |

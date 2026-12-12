@@ -53,7 +53,7 @@ ENUM_HEADER = """// Fishing spot relocation targets, one enum per map-square-sco
 
 def collect_spawns(content: pathlib.Path):
     spawns = {}  # identifier -> list[(level, mx, mz, lx, lz)] deduped
-    spawn_dir = content / "server/scripts/areas/world/configs"
+    spawn_dir = content / "server/scripts/osrs243/areas/world/configs"
     for path in sorted(spawn_dir.glob("*.spawn")):
         for line in path.read_text().splitlines():
             m = SPAWN_RE.match(line.strip())
@@ -137,8 +137,8 @@ def main():
         print("gen_fishing_movement: no fishing-spot spawns found", file=sys.stderr)
         return 1
 
-    enum_path = args.content / "server/scripts/skill_fishing/configs/fishing_movement.enum"
-    npc_path = args.content / "server/scripts/skill_fishing/configs/fishing.npc"
+    enum_path = args.content / "server/scripts/osrs243/skill_fishing/configs/fishing_movement.enum"
+    npc_path = args.content / "server/scripts/osrs243/skill_fishing/configs/fishing.npc"
 
     enum_text = render_enum(spawns)
     npc_text, missing = splice_params(npc_path, set(spawns))

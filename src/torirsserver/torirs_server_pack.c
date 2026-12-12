@@ -572,7 +572,7 @@ prune_doors(const char* content)
     int dropped = 0;
     int skipping = 0;
 
-    snprintf(path, sizeof(path), "%s/server/scripts/doors/configs/doors.loc", content);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/doors/configs/doors.loc", content);
     snprintf(temp, sizeof(temp), "%s.new", path);
     in = fopen(path, "rb");
     if( !in )
@@ -653,7 +653,7 @@ prune_doors(const char* content)
  * An unpinned name in `pack/<rev>/<ns>.names` (a record no client cache holds) takes
  * an id past the namespace's pinned high-water mark (rscache_nameids.h,
  * RSCache_ServerOnlyIdBase). The loader computes that mark from the tables:
- * `configs/all.<ns>.compack` and every pinned line of ours. That is only right
+ * `configs/osrs243/all.<ns>.compack` and every pinned line of ours. That is only right
  * while the member index covers every id the cache uses, so this holds it
  * against the cache in front of it: a server-only id at or below the group's
  * last file id would be an id the client already gives to another record.
@@ -764,7 +764,7 @@ validate_server_only_ids(
         if( lowest <= cache_max )
         {
             report_error("%s: server-only ids start at %d, but the cache uses ids up to %d -- "
-                         "configs/all.%s.compack is missing the cache's top records, so the "
+                         "configs/osrs243/all.%s.compack is missing the cache's top records, so the "
                          "pinned high-water mark is too low",
                          ns, lowest, cache_max, ns);
             problems++;

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the character-design panel's kit tables from the cache.
 
-Reads   OSRS-Content/osrs-content/configs/all.idk
-        OSRS-Content/osrs-content/configs/all.idk.compack
-Writes  OSRS-Content/osrs-content/server/scripts/player/configs/player_design.enum
+Reads   OSRS-Content/osrs-content/configs/osrs243/all.idk
+        OSRS-Content/osrs-content/configs/osrs243/all.idk.compack
+Writes  OSRS-Content/osrs-content/server/scripts/osrs243/player/configs/player_design.enum
 
 The design panel offers a list of identity kits per body part, and that list is
 the cache's own: `bodypart` groups them (0..6 male, 7..13 male's female twin)
@@ -34,7 +34,7 @@ import config_text
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 OUT = os.path.join(
-    CONTENT, "server", "scripts", "player", "configs", "player_design.enum"
+    CONTENT, "server", "scripts", "osrs243", "player", "configs", "player_design.enum"
 )
 STRIDE = 1000
 PART_NAMES = ["hair", "jaw", "torso", "arms", "hands", "legs", "feet"]
@@ -43,7 +43,7 @@ PART_NAMES = ["hair", "jaw", "torso", "arms", "hands", "legs", "feet"]
 def read_names():
     """id -> section name, from the compack."""
     names = {}
-    path = os.path.join(CONTENT, "configs", "all.idk.compack")
+    path = os.path.join(CONTENT, "configs", "osrs243", "all.idk.compack")
     with open(path, encoding="utf8", errors="replace") as f:
         for line in f:
             line = line.strip()
@@ -59,7 +59,7 @@ def read_names():
 
 def read_kits(names):
     """part -> [idk id], in id order, selectable only."""
-    path = os.path.join(CONTENT, "configs", "all.idk")
+    path = os.path.join(CONTENT, "configs", "osrs243", "all.idk")
     with open(path, encoding="cp1252", errors="replace") as f:
         text = config_text.filter_text(f.read())
     parts = {}
@@ -83,7 +83,7 @@ def render(parts):
     out.append("// The identity kits the character-design panel offers, per body part.")
     out.append("//")
     out.append("// DERIVED -- regenerate with `python3 tools/gen_player_design.py`.")
-    out.append("// Source: the cache's own `configs/all.idk`, whose `bodypart` groups the")
+    out.append("// Source: the cache's own `configs/osrs243/all.idk`, whose `bodypart` groups the")
     out.append("// kits and whose `notselectable` marks the ones the panel must not show.")
     out.append("//")
     out.append("// Body parts are 0..6 on the male body and 7..13 the same seven on the")

@@ -19,7 +19,7 @@
  * RSCache_NameIdsLoad, so they agree by construction:
  *
  *   - the high-water mark is the highest pinned id the namespace has in any
- *     table of the tree: `configs/all.<ns>.compack` (the cache's member
+ *     table of the tree: `configs/osrs243/all.<ns>.compack` (the cache's member
  *     index), every pinned line of ours, and every world's pins
  *     (configs/<world>/<ns>.names in a `.revision` folder), so a record the
  *     tree pins never takes an id a world's client ships. Every world counts,
@@ -104,6 +104,17 @@ RSCache_TreePackDir(
     char* out,
     size_t out_size);
 
+/** `<content_root>/configs/<rev>` (RSCache_TreeRev) into `out`: the tree's
+ *  own config records (`all.<type>`, their member indexes `all.<type>.compack`,
+ *  the raw groups `config_<n>.bin`), filed under the revision they are of like
+ *  every other revision's (docs/PACK_REVCONFIG.md, "First seen"). 0 when the
+ *  tree names no revision. */
+int
+RSCache_TreeConfigsDir(
+    const char* content_root,
+    char* out,
+    size_t out_size);
+
 /** Load namespace `ns`'s tables of ours under `content_root` and number the
  *  unpinned names. 0 on a malformed table or a name bound two ways, with
  *  `err` (may be NULL) saying which file and line; 1 otherwise (a namespace
@@ -134,7 +145,7 @@ RSCache_NameIdsLoadWorld(
     int err_size);
 
 /** A file's text as an open document has it: `path` relative to the
- *  content root ("pack/osrs243/loc.names", "configs/all.loc.compack"); `text` NULL
+ *  content root ("pack/osrs243/loc.names", "configs/osrs243/all.loc.compack"); `text` NULL
  *  or `length` 0 is an empty file. */
 struct RSCache_NameIdsText
 {

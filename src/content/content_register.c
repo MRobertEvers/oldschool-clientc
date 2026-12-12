@@ -182,7 +182,7 @@ static const struct ContentNamespace k_defaults[] = {
      * stops at 5704. Records the group has no file for are still spoken for.
      *
      * So `%com_attackanim`..`%mock_mapzone_log` were handed 5705..5724 — every one
-     * of them on top of somebody's packed bits, in a region `configs/all.varp`
+     * of them on top of somebody's packed bits, in a region `configs/osrs243/all.varp`
      * cannot show because it is an export of the varp group alone. Both directions
      * corrupt: `~player_combat_stat` writing a whole 32-bit stat destroys fifteen
      * varbits under `%com_slashattack`, and their owner writes the stat back. It
@@ -358,7 +358,7 @@ ContentRegister_ForPackFile(
         return NULL;
     /*
      * Two extensions, because there are two levels of index. `pack/<rev>/7_models.pack`
-     * lists the archives of a cache index; `configs/all.seq.compack` lists the
+     * lists the archives of a cache index; `configs/osrs243/all.seq.compack` lists the
      * records inside one archive, and is a member index like every other `.compack`.
      */
     if( strcmp(dot, ".compack") == 0 )

@@ -25,7 +25,7 @@ which is 200 a raider: 200, 400, 400, 400, 600, 1200, 1200, 1200.
 - Transcripts show sequences and graphics on the recording player only; other
   raiders' are listed separately ("other players") where they were sent.
 - Rev 223/227 transcripts print bare ids. Names come from our osrs239 tables
-  (`configs/all.*.compack`, `pack/3_interfaces.pack`, `4_soundeffects.pack`,
+  (`configs/osrs243/all.*.compack`, `pack/3_interfaces.pack`, `4_soundeffects.pack`,
   `12_clientscripts.pack`, `6_musictracks.pack`, `11_musicjingles.pack`).
   A bare number in a table means ours has no name for it.
 - Heights are in our units (a v2 packet's raw value ÷ 4; v1 is already ours).

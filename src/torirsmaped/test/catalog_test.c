@@ -7,7 +7,7 @@
  * a ToriRSMapEd would take the tree's lock, which writes a file):
  *   - builds the index and prints how long it took, then refreshes with
  *     nothing changed and prints that;
- *   - every name in every pack/<rev>/<t>.pack, configs/all.<type>.compack and
+ *   - every name in every pack/<rev>/<t>.pack, configs/osrs243/all.<type>.compack and
  *     interfaces/<name>.compack is found by exact search with its id, and
  *     every name in every pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad
  *     gives it;
@@ -365,9 +365,10 @@ check_every_pack_name(
     if( dir )
         closedir(dir);
 
-    snprintf(dir_path, sizeof(dir_path), "%s/configs", content);
+    /* The tree's records are its revision's, configs/<rev>/. */
+    check(RSCache_TreeConfigsDir(content, dir_path, sizeof(dir_path)), "the content names its records folder");
     dir = opendir(dir_path);
-    check(dir != NULL, "configs/ opens");
+    check(dir != NULL, "configs/<rev>/ opens");
     while( dir && (entry = readdir(dir)) != NULL )
     {
         char path[2048];
@@ -377,7 +378,7 @@ check_every_pack_name(
             continue;
         snprintf(type, sizeof(type), "%.*s", (int)(strlen(entry->d_name) - 12), entry->d_name + 4);
         kind = config_kind(type);
-        check(kind >= 0, "every configs/all.<type>.compack names a config kind");
+        check(kind >= 0, "every configs/<rev>/all.<type>.compack names a config kind");
         snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
         if( kind >= 0 )
             check_names_in(catalog, path, (uint32_t)kind, "", &compacks);
@@ -634,7 +635,7 @@ part_a(const char* content)
             prov = ToriRSMapEd_GetU32(&reader);
             ToriRSMapEd_GetU32(&reader);
             saw_overlay |= prov == TORIRSMAPED_PROV_OVERLAY
-                           && strcmp(paths[i], "server/scripts/interface_farming/configs/farming_tools.npc") == 0;
+                           && strcmp(paths[i], "server/scripts/osrs243/interface_farming/configs/farming_tools.npc") == 0;
             saw_stats |= prov == TORIRSMAPED_PROV_STATS;
         }
         count = ToriRSMapEd_GetU32(&reader);
@@ -652,7 +653,7 @@ part_a(const char* content)
             if( strcmp(key, "op1") == 0 && source < 64 )
             {
                 snprintf(op1_source, sizeof(op1_source), "%s", paths[source]);
-                op1_ok = strcmp(value, "Talk-to") == 0 && strcmp(op1_source, "configs/all.npc") == 0;
+                op1_ok = strcmp(value, "Talk-to") == 0 && strcmp(op1_source, "configs/osrs243/all.npc") == 0;
             }
         }
         printf("catalog: record farming_tools_leprechaun: %u fields in %.1f ms\n", count,
@@ -734,13 +735,13 @@ build_scratch(
     char path[1024];
     char from[1024];
     static const char* const copies[] = {
-        "configs/all.underlay", "configs/all.underlay.compack", "configs/all.overlay",
-        "configs/all.overlay.compack", "maps/m50_50.jm2", "maps/m50_50.jl2",
+        "configs/osrs243/all.underlay", "configs/osrs243/all.underlay.compack", "configs/osrs243/all.overlay",
+        "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2", "maps/m50_50.jl2",
         "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
-        "server/scripts/areas/world/configs/m50_50.spawn",
+        "server/scripts/osrs243/areas/world/configs/m50_50.spawn",
     };
     static const char* const dirs[] = {
-        "configs", "maps", "worldmap/areas", "pack/t", "server/scripts/areas/world/configs",
+        "configs/t", "maps", "worldmap/areas", "pack/t", "server/scripts/osrs243/areas/world/configs",
         "server/scripts/test_area/configs", "server/scripts/test_area/scripts", "maps/testworld",
     };
     int ok = 1;
@@ -753,7 +754,12 @@ build_scratch(
     for( size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++ )
     {
         tree_path(content, copies[i], from, sizeof(from));
-        snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
+        /* The tree's records are its revision's, configs/osrs243/; the
+         * scratch's are its own, configs/t/. */
+        if( strncmp(copies[i], "configs/osrs243/", 16) == 0 )
+            snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 16);
+        else
+            snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
         ok &= copy_file(from, path);
     }
     /* The scratch names its revision, t: its tables are in pack/t/. The stat
@@ -774,12 +780,12 @@ build_scratch(
         snprintf(path, sizeof(path), "%s/%s", root, rel);                                          \
         ok &= write_text(path, text);                                                              \
     } while( 0 )
-    WRITE("configs/all.loc", k_all_loc);
-    WRITE("configs/all.loc.compack", "0=test_door\n1=test_switch\n");
-    WRITE("configs/all.npc", "[test_guide]\nname=Guide\nop1=Talk-to\n");
-    WRITE("configs/all.npc.compack", "0=test_guide\n");
-    WRITE("configs/all.varbit", "[varb9000_test_state]\nbasevar=varp1_x\nstartbit=0\nendbit=1\n");
-    WRITE("configs/all.varbit.compack", "9000=varb9000_test_state\n");
+    WRITE("configs/t/all.loc", k_all_loc);
+    WRITE("configs/t/all.loc.compack", "0=test_door\n1=test_switch\n");
+    WRITE("configs/t/all.npc", "[test_guide]\nname=Guide\nop1=Talk-to\n");
+    WRITE("configs/t/all.npc.compack", "0=test_guide\n");
+    WRITE("configs/t/all.varbit", "[varb9000_test_state]\nbasevar=varp1_x\nstartbit=0\nendbit=1\n");
+    WRITE("configs/t/all.varbit.compack", "9000=varb9000_test_state\n");
     WRITE("server/scripts/test_area/configs/test.loc", k_overlay_loc);
     WRITE("server/scripts/test_area/scripts/test.rs2",
         "[opnpc1,test_guide]\n~chatnpc(\"hi\");\n\n[oploc1,test_door]\n~open();\n");
@@ -944,9 +950,9 @@ part_b(const char* root)
             "category is provenanced to the overlay file");
         check(category && category->overridden_value && strcmp(category->overridden_value, "cache_cat") == 0
                   && category->overridden_source >= 0
-                  && strcmp(record.sources[category->overridden_source].path, "configs/all.loc") == 0,
+                  && strcmp(record.sources[category->overridden_source].path, "configs/t/all.loc") == 0,
             "and carries the cache value it overrides");
-        check(op1 && op1->source >= 0 && strcmp(record.sources[op1->source].path, "configs/all.loc") == 0
+        check(op1 && op1->source >= 0 && strcmp(record.sources[op1->source].path, "configs/t/all.loc") == 0
                   && !op1->overridden_value,
             "op1 comes from the cache block, overriding nothing");
         check(op2 && strcmp(op2->value, "default") == 0, "the record view keeps default fields");
@@ -1172,16 +1178,16 @@ part_d(
      * RefreshMaps and the sweep after it would have said). */
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count > 0, "m50_50 has spawns");
     spawns = square.spawn_count;
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/world/configs/m50_50.spawn", root);
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/world/configs/m50_50.spawn", root);
     remove(path);
     maps = ToriRSMapEdCatalog_MapsRevision(catalog);
-    (void)refresh_one(catalog, "server/scripts/areas/world/configs/m50_50.spawn", "a removed spawn file");
+    (void)refresh_one(catalog, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "a removed spawn file");
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count == 0,
         "a removed spawn file takes its spawns off the square");
     check(ToriRSMapEdCatalog_MapsRevision(catalog) == maps, "a spawn file is not a maps change");
-    snprintf(from, sizeof(from), "%s/server/scripts/areas/world/configs/m50_50.spawn", content);
+    snprintf(from, sizeof(from), "%s/server/scripts/osrs243/areas/world/configs/m50_50.spawn", content);
     check(copy_file(from, path), "the spawn file put back");
-    (void)refresh_one(catalog, "server/scripts/areas/world/configs/m50_50.spawn", "a new spawn file");
+    (void)refresh_one(catalog, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "a new spawn file");
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count == spawns,
         "and back again");
 

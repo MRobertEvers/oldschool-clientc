@@ -1,8 +1,8 @@
-# attackrate / attack-style params on every ToB npc (rev239 cache, configs/all.npc)
+# attackrate / attack-style params on every ToB npc (rev239 cache, configs/osrs243/all.npc)
 # param_26 = attack-type index (0 melee-stab? / 4 ranged / 5 magic), attackrate = attack speed in ticks
 
 == cache_npc_attackrates.txt
-    # attackrate / attack-style params on every ToB npc (rev239 cache, configs/all.npc)
+    # attackrate / attack-style params on every ToB npc (rev239 cache, configs/osrs243/all.npc)
     # param_26 = attack-type index (0 melee-stab? / 4 ranged / 5 magic), attackrate = attack speed in ticks
     == cache_npc_attackrates.txt
 

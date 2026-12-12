@@ -4,7 +4,7 @@ Source: **RSProx index 4374** (2026-10-25, rev 241.1, world 631): the whole ques
 finish, in one session (ticks 0..1937). Transcripts: `rsprox_index.py get 4374` (default),
 `--raw` (instance tiles), `--bas`. Every bracketed tick below is 4374's.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/quests/quest_belowicemountain/`
+Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_belowicemountain/`
 (`belowicemountain.rs2` the talks, `bim_cutscenes.rs2` the scenes, the guardian and the end),
 test `test/quests/belowicemountain.lua`.
 

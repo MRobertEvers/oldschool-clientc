@@ -6,7 +6,7 @@ multiloc list, and nothing else in the build checks them. Get one wrong and the
 patch still works -- it just draws the wrong plant, or an adjacent crop's
 diseased art, for one stage. That is the failure this exists to catch.
 
-For every row it asserts, against `configs/all.loc`:
+For every row it asserts, against `configs/osrs243/all.loc`:
 
   * multiloc[plant_state]            is <crop>_seed
   * multiloc[plant_state + i]        belongs to the same crop, for 0 < i < stages
@@ -29,8 +29,8 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_LOC = os.path.join(CONTENT, "configs", "all.loc")
-CROPS = os.path.join(CONTENT, "server", "scripts", "skill_farming", "configs",
+ALL_LOC = os.path.join(CONTENT, "configs", "osrs243", "all.loc")
+CROPS = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_farming", "configs",
                      "crops.dbrow")
 
 WATERED_OFFSET = 64

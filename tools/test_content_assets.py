@@ -22,7 +22,7 @@ while [ $# -gt 0 ]; do
 done
 mkdir -p "$SRC/configs/osrs1" "$SRC/pack/osrs1" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
-printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
+printf '0=npc_0\\n' > "$SRC/configs/osrs1/all.npc.compack"
 printf '9=npc\\n' > "$SRC/pack/osrs1/2_configs.pack"
 printf 'm' > "$SRC/maps/m50_50.map"
 printf 'old' > "$SRC/sprites/sprite_0/0.bmp"

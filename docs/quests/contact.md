@@ -176,11 +176,11 @@ Mandatory cross-directory surfaces include:
 
 | Surface | Relationship / modernization requirement |
 | --- | --- |
-| `configs/all.dbrow` | Correct false prerequisite rows while preserving ID 124, end 130, 1 QP, recommendations, and 7,000 Thieving XP |
-| `configs/all.varbit` | Preserve the native 32-bit layout and use every gameplay-relevant bit intentionally |
-| `configs/all.obj` | Parchment, four Keris variants, and the correct `contact_lantern` resolve with native operations |
-| `configs/all.npc` | High Priest, Jex, three Osman forms, Maisa, boss, and minions; cave Osman is state-110 gated |
-| `configs/all.loc` | Trapdoor, ladders, Kaleef body, traps, shops, bank, and dungeon transforms |
+| `configs/osrs243/all.dbrow` | Correct false prerequisite rows while preserving ID 124, end 130, 1 QP, recommendations, and 7,000 Thieving XP |
+| `configs/osrs243/all.varbit` | Preserve the native 32-bit layout and use every gameplay-relevant bit intentionally |
+| `configs/osrs243/all.obj` | Parchment, four Keris variants, and the correct `contact_lantern` resolve with native operations |
+| `configs/osrs243/all.npc` | High Priest, Jex, three Osman forms, Maisa, boss, and minions; cave Osman is state-110 gated |
+| `configs/osrs243/all.loc` | Trapdoor, ladders, Kaleef body, traps, shops, bank, and dungeon transforms |
 | `areas/world/configs/m51_43.spawn` | High Priest, Jex, market multis, guards, and Sophanem surface actors |
 | `areas/world/configs/m43_80.spawn` | Bank-cellar scenery and actors |
 | `areas/world/configs/m35_67.spawn` | The placed searchable Kaleef body in the real low-Y chasm |

@@ -15,7 +15,7 @@ real map, not an instance copy. Our side: `test/quests/_mm_demon.lua`, run throu
 `tools/quest_gate/run.py --script ... --name mm_demon` (tick log
 `build/quest_gate/mm_demon/ticklog.tsv`).
 
-Script: `OSRS-Content/osrs-content/server/scripts/quests/quest_mm/scripts/mm_demon.rs2`
+Script: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_mm/scripts/mm_demon.rs2`
 (rewritten; its header listed the battle as "this pack's owner-private design").
 Config: `quest_mm.npc` `[mm_demon]`.
 

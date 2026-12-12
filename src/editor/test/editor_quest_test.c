@@ -213,7 +213,7 @@ fake_record(
     (void)user;
     if( kind != TORIRSMAPED_CATALOG_DBROW || strcmp(name, "quest_cook") != 0 )
         return 0;
-    snprintf(out_where, where_size, "%s", "configs/all.dbrow:12");
+    snprintf(out_where, where_size, "%s", "configs/osrs243/all.dbrow:12");
     snprintf(out_summary, summary_size, "%s", "points 1");
     return 1;
 }
@@ -226,13 +226,13 @@ fake_triggers(
     int max)
 {
     static const char* const k_rows[][2] = {
-        { "opnpc1,cook", "server/scripts/quests/quest_cook/scripts/quest_cook.rs2" },
-        { "label,cook_start", "server/scripts/quests/quest_cook/scripts/quest_cook.rs2" },
-        { "questjournal,quest_cook", "server/scripts/quests/quest_cook/journal/quest_cook_journal.rs2" },
+        { "opnpc1,cook", "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2" },
+        { "label,cook_start", "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2" },
+        { "questjournal,quest_cook", "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2" },
     };
     int count = 0;
     (void)user;
-    if( strcmp(dir, "server/scripts/quests/quest_cook/") != 0 )
+    if( strcmp(dir, "server/scripts/osrs243/quests/quest_cook/") != 0 )
         return 0;
     for( size_t i = 0; i < sizeof(k_rows) / sizeof(k_rows[0]) && count < max; i++ )
     {
@@ -270,9 +270,9 @@ write_tree(void)
     write_at(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv", k_ledger);
     write_at(g_repo, "build/maped_quest_board/cooks_assistant.gate", k_gate_green);
     write_at(g_repo, "quest-helper/cooksassistant/CooksAssistant.java", "// stand-in\n");
-    write_at(g_content, "server/scripts/quests/quest_cook/configs/quest_cook.constant", k_constants);
-    write_at(g_content, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2", k_script);
-    write_at(g_content, "server/scripts/quests/quest_cook/journal/quest_cook_journal.rs2", k_journal);
+    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/configs/quest_cook.constant", k_constants);
+    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2", k_script);
+    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2", k_journal);
     {
         char model[4096] = "[interaction]\nversion=1\nsubject=npc\nname=cook\n\n[op1]\ndialogue=1\n\n[dialogue]\nstart=n0\n";
         for( int i = 0; i < 14; i++ )
@@ -309,7 +309,7 @@ test_board(void)
 
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "dbrow quest_cook (points 1)") == 0
-              && strcmp(row->where, "configs/all.dbrow:12") == 0 && row->open == EDITOR_QUEST_OPEN_RECORD
+              && strcmp(row->where, "configs/osrs243/all.dbrow:12") == 0 && row->open == EDITOR_QUEST_OPEN_RECORD
               && row->open_kind == TORIRSMAPED_CATALOG_DBROW,
         "board: dbrow row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_VAR, 0);
@@ -317,34 +317,34 @@ test_board(void)
               && strcmp(row->what, "var varp_cookquest \xc2\xb7 not_started 0 \xc2\xb7 started 1 \xc2\xb7 gathering 2 "
                                    "\xc2\xb7 complete 3")
                      == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/configs/quest_cook.constant") == 0
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/configs/quest_cook.constant") == 0
               && row->open == EDITOR_QUEST_OPEN_VARS,
         "board: var row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_START, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "start: opnpc1 cook (npc builder, 14 nodes)") == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2:2") == 0
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:2") == 0
               && row->open == EDITOR_QUEST_OPEN_NPC_BUILDER && strcmp(row->open_name, "cook") == 0,
         "board: the start is the opnpc1 that jumps to the label setting ^cook_started (%s | %s)",
         row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_STAGE, 0);
     CHECK(row && row->state == EDITOR_QUEST_NO_TEST_ROW && strcmp(row->what, "stage started: opnpc1 cook") == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2:6") == 0
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:6") == 0
               && row->open == EDITOR_QUEST_OPEN_TRIGGERS
-              && strcmp(row->open_file, "quests/quest_cook/scripts/quest_cook.rs2") == 0,
+              && strcmp(row->open_file, "osrs243/quests/quest_cook/scripts/quest_cook.rs2") == 0,
         "board: stage started is tested by opnpc1 cook and no test row names it (%s | %s | %s)",
         row ? row->what : "-", row ? row->where : "-", row ? Editor_QuestStateWord(row->state) : "-");
     row = row_of(&board, EDITOR_QUEST_PART_STAGE, 1);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "stage gathering: label cook_talk") == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2:19") == 0,
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:19") == 0,
         "board: stage gathering is a switch_int case and quest.stage.gathering names it (%s | %s | %s)",
         row ? row->what : "-", row ? row->where : "-", row ? Editor_QuestStateWord(row->state) : "-");
     row = row_of(&board, EDITOR_QUEST_PART_COMPLETE, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "complete: ~cook_complete") == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/scripts/quest_cook.rs2:24") == 0,
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:24") == 0,
         "board: complete row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_JOURNAL, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "journal lines (3)") == 0
-              && strcmp(row->where, "server/scripts/quests/quest_cook/journal/quest_cook_journal.rs2:1") == 0,
+              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2:1") == 0,
         "board: the journal is read from the file the catalog names (%s | %s)", row ? row->what : "-",
         row ? row->where : "-");
 

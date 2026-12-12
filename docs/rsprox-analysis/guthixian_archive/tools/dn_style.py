@@ -5,7 +5,7 @@ Defence of 99 (+ the boost below). Attack roll: (280 + 9) * (bonus + 64). P(hit)
 OSRS's: A > D ? 1 - (D+2)/(2(A+1)) : A/(2(D+1)). A splat of 0 is a miss or a 0 roll
 (1/31)."""
 import re, sys, collections
-OBJ = '/Users/matthewevers/Documents/git_repos/3draster/OSRS-Content/osrs-content/configs/all.obj'
+OBJ = '/Users/matthewevers/Documents/git_repos/3draster/OSRS-Content/osrs-content/configs/osrs243/all.obj'
 defs = {}; cur = None
 for line in open(OBJ, 'rb'):
     line = line.decode('latin-1').strip()

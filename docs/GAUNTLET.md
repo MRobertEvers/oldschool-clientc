@@ -23,7 +23,7 @@
 > system) the wiki wins; where it has an outright bug it is not copied, and the
 > one that matters is noted under "Boss encounter" below.
 
-Content lives under `OSRS-Content/.../server/scripts/minigames/minigame_gauntlet/`.
+Content lives under `OSRS-Content/.../server/scripts/osrs243/minigames/minigame_gauntlet/`.
 
 ## Placement (engine vs content)
 

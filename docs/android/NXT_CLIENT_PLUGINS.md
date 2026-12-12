@@ -528,7 +528,7 @@ WRAPPER rather than the leaf (`ToriRSServer_HitsplatForViewer`), because a leaf
 has no selector and silently answers both settings "off" for every player.
 
 **A third thing had to move that nothing was looking at.** The content tree's
-`configs/all.hitsplat` had been exported by the *old, broken* hitsplat decoder --
+`configs/osrs243/all.hitsplat` had been exported by the *old, broken* hitsplat decoder --
 `opcode8=37`, a phantom `opcode49`, `opcode18` as opaque hex. cachepack rejects
 those keys, so every `torirsserver-cache` bake wrote near-empty records: **83
 records in 318 bytes, every `text` and `duration` gone and all 34 selectors with
@@ -1442,7 +1442,7 @@ have, and the gaps are worth naming because several share one:
   `variantvarbit` / `variantvarp` / `variantdefault`, and sprite and variant
   values are spelled as names. `cp_small.c`'s hitsplat block lists every retired
   spelling and what replaced it.)
-- **`OSRS-Content/.../configs/all.hitsplat`** -- regenerated. See bucket C above
+- **`OSRS-Content/.../configs/osrs243/all.hitsplat`** -- regenerated. See bucket C above
   for what the stale export had been doing to every baked cache.
 - **`ToriRSServer_HitsplatForViewer`** -- content names a family, this promotes it
   to the me/other/max wrapper for each VIEWER. Every name is looked up in the

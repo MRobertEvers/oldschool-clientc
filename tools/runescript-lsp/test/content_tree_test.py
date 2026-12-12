@@ -24,7 +24,7 @@ REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 
 # A real script, and the things in it whose resolution is worth asserting.
-SAMPLE = os.path.join("server", "scripts", "skill_fletching", "scripts", "bows.rs2")
+SAMPLE = os.path.join("server", "scripts", "osrs243", "skill_fletching", "scripts", "bows.rs2")
 
 
 def main():

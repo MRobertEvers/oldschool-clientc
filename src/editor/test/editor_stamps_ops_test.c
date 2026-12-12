@@ -200,6 +200,7 @@ write_fixture(const char* root)
 {
     make_dir(root, "");
     make_dir(root, "configs");
+    make_dir(root, "configs/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
@@ -207,15 +208,16 @@ write_fixture(const char* root)
     make_dir(root, "editor");
     make_dir(root, "server");
     make_dir(root, "server/scripts");
-    make_dir(root, "server/scripts/areas");
-    make_dir(root, "server/scripts/areas/edited");
-    make_dir(root, "server/scripts/areas/edited/configs");
-    make_dir(root, "server/scripts/areas/world");
-    make_dir(root, "server/scripts/areas/world/configs");
-    write_text(root, "server/scripts/areas/edited/configs/m50_50.spawn", k_spawn_edited);
-    write_text(root, "server/scripts/areas/world/configs/m50_50.spawn", k_spawn_generated);
-    write_text(root, "configs/all.loc", "[test_wall]\nname=Wall\n\n[test_table]\nname=Table\n");
-    write_text(root, "configs/all.loc.compack", "1902=test_wall\n2097=test_table\n");
+    make_dir(root, "server/scripts/osrs243");
+    make_dir(root, "server/scripts/osrs243/areas");
+    make_dir(root, "server/scripts/osrs243/areas/edited");
+    make_dir(root, "server/scripts/osrs243/areas/edited/configs");
+    make_dir(root, "server/scripts/osrs243/areas/world");
+    make_dir(root, "server/scripts/osrs243/areas/world/configs");
+    write_text(root, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn", k_spawn_edited);
+    write_text(root, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", k_spawn_generated);
+    write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n\n[test_table]\nname=Table\n");
+    write_text(root, "configs/t/all.loc.compack", "1902=test_wall\n2097=test_table\n");
     write_text(root, "maps/m50_50.jm2", k_jm2);
     write_text(root, "maps/m50_50.jl2", k_jl2);
 }
@@ -347,7 +349,7 @@ activate(int widget)
     frame();
 }
 
-/** The primary's configs/all.loc block holds this exact line. */
+/** The primary's configs/t/all.loc block holds this exact line. */
 static int
 wall_block_has(const char* line)
 {

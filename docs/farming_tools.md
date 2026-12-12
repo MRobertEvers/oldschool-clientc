@@ -246,7 +246,7 @@ instead of dereferencing one.
 
 ## 3. What is content
 
-All of it, except the four seams above. `server/scripts/interface_farming/`:
+All of it, except the four seams above. `server/scripts/osrs243/interface_farming/`:
 
 | file | what |
 |---|---|
@@ -260,7 +260,7 @@ All of it, except the four seams above. `server/scripts/interface_farming/`:
 Two things in there used to be transcriptions of cache data rather than reads
 of it, and both are marked as such: the twelve capacities (`enum_2193`) and the
 watering can's charge table (`enum_136`). **That limitation is retired** —
-`torirs_server_content.c` now loads `configs/all.enum` as rank-0 config (authored
+`torirs_server_content.c` now loads `configs/osrs243/all.enum` as rank-0 config (authored
 `.enum` under `server/scripts` still wins on name), so
 `enum_getoutputcount(enum_2193)` is expressible. The constants remain until a
 follow-up rewrites those two tables to read the cache; the Character Summary /

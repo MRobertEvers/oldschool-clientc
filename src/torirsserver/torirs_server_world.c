@@ -1879,7 +1879,7 @@ interaction_category(const struct ToriRSServerInteraction* interaction)
  * (`[oplocu,golem_statuettea]` in quest_golem/scripts/golem_portal.rs2:67,
  * `[oploc1,dt2_digsite_crevice]`, the Fremennik Isles rope bridges, Beneath
  * Cursed Sands' plaques and urns). The wrapper is the id an author reads off
- * `configs/all.loc`; the children are generated art states, and the state test
+ * `configs/osrs243/all.loc`; the children are generated art states, and the state test
  * the child id would have encoded is written inside the script instead.
  *
  * With the child lookup alone every one of those bindings is dead code, and the
@@ -9260,7 +9260,7 @@ cheat_symbol_exact(
  *
  *   1. a plain number — `::give 995 1000` still has to work, and `::item` is
  *      the only other way to name an id;
- *   2. the cache's own gameval (`configs/all.obj.compack`): first the
+ *   2. the cache's own gameval (`configs/osrs243/all.obj.compack`): first the
  *      argument exactly as typed, then underscored — `scythe_of_vitur` is
  *      22325 there either way, but `dragon_dagger_p++` (5698) is a symbol the
  *      underscoring would turn into `dragon_dagger_p` (1231), a different and
@@ -13763,7 +13763,7 @@ handle_cheat_packet(
  * as MESSAGE_GAME 28 npc_examine / 29 loc_examine, as Jagex's does (RSProx
  * index 4563 [1374] `[opnpc6] id=mm_skeleton` -> `npc_examine "It looks just
  * a bit... underfed."`; 4558 [4366] `[oploc6_v2]` -> loc_examine). The text
- * is the record's (content's configs/examine.{npc,loc}). A record with none
+ * is the record's (content's configs/osrs243/examine.{npc,loc}). A record with none
  * answers "It's a <name>." -- [divergence] ours, what this repo's client used
  * to print locally, for the ~59,000 locs no import covers.
  */

@@ -292,7 +292,7 @@ local USE_ITEM_MADE = "fd_crushed_garlic"   -- what the recipe leaves behind
 
 -- The combat pair's subject: the SAME Man the pointer rows above point at
 -- (`op1=Talk-to`, `op2=Attack`, `stat4=7` -- seven hitpoints and negative
--- defences, configs/all.npc), so Attack is op 2 here exactly as it is on the
+-- defences, configs/osrs243/all.npc), so Attack is op 2 here exactly as it is on the
 -- npc player.attack's banner names.  Last in the run, because these two rows
 -- kill him and `npc.await_present`/`player.talk_to`/`drive.*` above all need
 -- him alive.
@@ -2958,7 +2958,7 @@ return {
         -- not_visible/no_row every run and said nothing about the reader
         -- behind them.  ::cookbmp_reward sets %cookquest = ^cook_complete and
         -- calls ~quest_complete_rewards directly
-        -- (OSRS-Content/osrs-content/server/scripts/quests/quest_cook/
+        -- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_cook/
         -- scripts/quest_cook.rs2:297-300), which is the same completion scroll
         -- the quest itself puts up -- with no inventory or dialogue
         -- prerequisite of its own, so it works from whatever state phase 6
@@ -3529,7 +3529,7 @@ return {
         -- AND THEN WALK TO HIM, which is this block's stability and not a
         -- tidy-up.  `::tele lumbridge` lands the player at 3222,3218 every
         -- run, and the nearest `man` spawn row in this pack is
-        -- server/scripts/areas/world/configs/m50_50.spawn:36 at 3216,3219 --
+        -- server/scripts/osrs243/areas/world/configs/m50_50.spawn:36 at 3216,3219 --
         -- SIX tiles away, permanently outside the five player.attack's row
         -- reads at.  Whether these three rows had a subject at all was
         -- therefore decided by which way a wandering npc had drifted on the
@@ -7065,7 +7065,7 @@ return {
         local CATHERBY_BOARD = "port_task_board_catherby"
         local CATHERBY_LEDGER = "dock_loading_bay_ledger_table_catherby"
         -- The Catherby board's first offer: port_task_catherby_courier_0,
-        -- task_id 58, "Port Sarim flax delivery" (configs/all.dbrow), its
+        -- task_id 58, "Port Sarim flax delivery" (configs/osrs243/all.dbrow), its
         -- cargo at Catherby and its destination Port Sarim.
         local FIRST_TASK_ID = 58
 
@@ -8475,7 +8475,7 @@ return {
         -- t.npc.state_text(row): the one-line ledger reading of a state row.
         -- Graded on every state field being named in the line it returns, and
         -- (raid seam4 npc_state_size_and_stale_menu) on the man's footprint:
-        -- every pool row carries `size`, 1 for a man (configs/all.npc states none).
+        -- every pool row carries `size`, 1 for a man (configs/osrs243/all.npc states none).
         step("npc.state_text", function()
             local fn = verb("npc", "state_text")
             local state = verb("npc", "state")
@@ -8672,7 +8672,7 @@ return {
         -- goblin and wave 1's Jal-MejRah (build/quest_gate/nrr_scratch2, 31/31).
 
         -- THE RECORD, FROM BOTH SIDES: the man's cache record as the client
-        -- resolved it (configs/all.npc:80725: name Man, model1 215) and the
+        -- resolved it (configs/osrs243/all.npc:80725: name Man, model1 215) and the
         -- server's content block combat rolls with (attackrate 4, the cadence
         -- npc.await_anim just measured), on the live copy by slot.
         step("npc.record", function()
@@ -8718,7 +8718,7 @@ return {
         end)
 
         -- THE LENGTH THE CLIENT PLAYS: STATE_SEQ_ATTACK (human_unarmedpunch,
-        -- configs/all.seq:5867: 5 frames, 38 client cycles), resolved because
+        -- configs/osrs243/all.seq:5867: 5 frames, 38 client cycles), resolved because
         -- npc.await_anim watched him play it; by id and by symbol, one answer.
         step("seq.length", function()
             local length = verb("seq", "length")
@@ -11029,7 +11029,7 @@ return {
         -- npc_state_size_and_stale_menu).  Before, a pool row carried no size,
         -- so Xarpus's 3 -> 5 (xarpus.size.p1_p2) had to be looked up by hand
         -- and a footprint guessed.  Graded on two ordinary npcs the cache
-        -- sizes differently: goblin_unarmed_melee_1 (configs/all.npc states no
+        -- sizes differently: goblin_unarmed_melee_1 (configs/osrs243/all.npc states no
         -- size: 1) and cow (`size=2`), each read through t.npc.state and
         -- t.npc.nearest (the same pool row), and state_text naming it.
         -- Scratch proof: s4size_after1 (goblin 1, cow 2; the shared binary
@@ -11119,7 +11119,7 @@ return {
 -- own npcs on every exit.
 --
 -- Row A: THE POSE.  A Canifis citizen (canafis_man1: readyanim human_ready
--- 808, walkanim human_walk_f 819, no turnanim, configs/all.npc) standing draws
+-- 808, walkanim human_walk_f 819, no turnanim, configs/osrs243/all.npc) standing draws
 -- 808 on its secondary track with anim_id -1 (the action track empty: no
 -- SEQUENCE op is ever sent for a stand or a walk); hit by a wind strike from
 -- five tiles it walks to the player and draws 819 with pose_kind "walk".  The
@@ -15482,7 +15482,7 @@ return {
 -- (1) seam.ticklog_player_presentation_rows -- Low Level Alchemy on a held
 --     bronze dagger (skill_magic/scripts/spells/alchemy.rs2:101-102
 --     `anim(human_castlowlvlalchemy, 0); spotanim_pl(lowlvlalchemy_casting,
---     92, 0);`, seq 712 and spotanim 112 in configs/all.seq.compack /
+--     92, 0);`, seq 712 and spotanim 112 in configs/osrs243/all.seq.compack /
 --     all.spotanim.compack) is ONE player_anim row (seq 712, delay 0) and ONE
 --     player_spotanim row (spotanim 112, height 92, delay 0) on the same tick,
 --     to the player's pid; then the Wave emote through the emote tab
@@ -17450,7 +17450,7 @@ return {
 -- conformance.tob_maiden_presentation.lua (seam7). NO VERB was added or changed by
 -- this seam: the one content edit is tob_maiden.rs2 ~tob_maiden_blackstorm no longer
 -- sending sound_synth(tob_maiden_shadow_attack) on top of maiden_attack_special's
--- in-band frame-3 copy (configs/all.seq:181900).
+-- in-band frame-3 copy (configs/osrs243/all.seq:181900).
 --
 -- ONE SEAM ROW, proposed. It needs the tick log's `sound` rows
 -- (ticklog_sound_and_music_rows, this pass): merge it only if that seam lands, and
@@ -17511,7 +17511,7 @@ return {
                 if row.sound == 3547 then impact_sound = impact_sound + 1 end
             end
             local reading = "blackstorms " .. storms .. ", synth 3293 sent " .. storm_sound
-                .. " (its frame-3 copy is the client's, configs/all.seq:181900); blood throws "
+                .. " (its frame-3 copy is the client's, configs/osrs243/all.seq:181900); blood throws "
                 .. throws .. ", synth 3981 sent " .. throw_sound .. ", impact 3547 sent "
                 .. impact_sound .. " (the control)"
             if storms < 3 then return "timeout", reading end
@@ -21611,7 +21611,7 @@ return {
 -- Row D: THE IDLE SET FOLLOWS A RETYPE.  Vasilias lands as her spawning form
 -- and then changes form on the room's clock (tob_nylocas_boss.rs2); her melee,
 -- magic and ranged records carry different idle sets (top_spider_melee_idle /
--- _magic_idle / _ranged_idle, configs/all.npc).  After a server npc_retype row
+-- _magic_idle / _ranged_idle, configs/osrs243/all.npc).  After a server npc_retype row
 -- the client row for her slot must carry the NEW type (npc_id = the retype
 -- row's type), an idle set different from her first one, and draw the new
 -- readyanim as her standing pose (she never leaves her landing tile).  A

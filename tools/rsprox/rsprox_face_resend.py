@@ -18,7 +18,7 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NPC_CFG = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content", "configs", "all.npc")
+NPC_CFG = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content", "configs", "osrs243", "all.npc")
 
 SIZE = {}
 cur = None

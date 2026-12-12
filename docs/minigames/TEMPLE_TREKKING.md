@@ -27,7 +27,7 @@
 >
 > Every id, coord, varbit bit range and map square below was **measured from
 > this tree** (`OSRS-Content/osrs-content/configs/*.compack`,
-> `maps/*.jl2`, `configs/all.varbit`, `MULTI_NPCS.md`). Rows marked
+> `maps/*.jl2`, `configs/osrs243/all.varbit`, `MULTI_NPCS.md`). Rows marked
 > *(to measure)* have not been. Re-measure rather than trusting this prose —
 > the same rule the [Gauntlet plan](../GAUNTLET.md) states.
 >
@@ -78,8 +78,8 @@ gaps (§5).
 
 | Gate | Constant in tree | Where |
 |---|---|---|
-| Temple Trekking | `%myreque_2_quest = ^myreque2_complete` | `server/scripts/quests/quest_inaidofthemyreque/configs/myreque2.constant` |
-| Burgh de Rott Ramble | `%myq3_main_quest = ^doh_complete` (320) | `server/scripts/quests/quest_darknessofhallowvale/configs/darknessofhallowvale.constant` |
+| Temple Trekking | `%myreque_2_quest = ^myreque2_complete` | `server/scripts/osrs243/quests/quest_inaidofthemyreque/configs/myreque2.constant` |
+| Burgh de Rott Ramble | `%myq3_main_quest = ^doh_complete` (320) | `server/scripts/osrs243/quests/quest_darknessofhallowvale/configs/darknessofhallowvale.constant` |
 
 Both quests exist in-tree. In Aid of the Myreque already contains a
 **miniature trek** (`myreque2_trek.rs2` — Ivan Strom escort, two juvinates,
@@ -268,7 +268,7 @@ use. Run them under `cs2vm2` before writing any server content that opens
 those interfaces — this is exactly the trap
 [`popout-panel-listeners-and-open-cost`](../../MEMORY.md) describes.
 
-### 4.5 Varps and varbits (measured from `configs/all.varbit`)
+### 4.5 Varps and varbits (measured from `configs/osrs243/all.varbit`)
 
 `templetrek_main_var` = **varp 700**:
 
@@ -465,12 +465,12 @@ on claim or chosen)*.
 ## 8. Content layout
 
 Follow the existing minigame convention
-(`server/scripts/minigames/minigame_<name>/{configs,scripts}`). The Mort'ton
+(`server/scripts/osrs243/minigames/minigame_<name>/{configs,scripts}`). The Mort'ton
 shade minigame next door uses `game_mortton/` — match the newer
 `minigame_` prefix.
 
 ```
-OSRS-Content/osrs-content/server/scripts/minigames/minigame_templetrek/
+OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_templetrek/
   configs/
     templetrek.constant        # route ids, event ids, point values, coords
     templetrek.varp            # only if a server-side varp is genuinely needed
@@ -500,7 +500,7 @@ Ramble is **not** a second directory. It is a direction flag threaded through
 duplicate debugproc names are a hard compile error, and that name binding
 kills category binding. The 72 `ttrek2_zombie_diff_*` records must be handled
 by a **category** or a dbrow lookup, never 72 name-bound `[ai_queue3]` blocks.
-Check `configs/all.category` for an existing trek category before inventing one.
+Check `configs/osrs243/all.category` for an existing trek category before inventing one.
 
 ---
 
@@ -600,7 +600,7 @@ Names must be globally unique — the compiler rejects duplicates, and
 ## 12. As built (2026-08-17)
 
 Content lives in
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_templetrek/`.
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_templetrek/`.
 The whole tree compiles with it in place, and `::trekrun` asserts its
 deterministic contracts from inside `ToriRSServer --selftest`.
 
@@ -642,7 +642,7 @@ Final answer: use the cache's `ttrek_follower_inv` **undeclared**, exactly as
 `gauntlet_holding` (cache inv 628) is used. A cache inv needs no `.inv` file;
 declaring the name would bind it in both layers, which every reader refuses.
 
-**And the cache disagrees with the wiki**: `configs/all.inv` sizes
+**And the cache disagrees with the wiki**: `configs/osrs243/all.inv` sizes
 `ttrek_follower_inv` at **40**, not 15. Both are kept —
 `^ttrek_follower_pack_slots = 40` is the measured container and
 `^ttrek_follower_pack_size = 15` is the wiki's carry cap, enforced by

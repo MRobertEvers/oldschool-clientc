@@ -1,7 +1,7 @@
 # Rig pass: serpent_shaman (colosseum)
 
 Npc: `colosseum_standard_mager`, id 12811, name "Serpent shaman", models 50747, 53212-53214
-(cache_npc.txt line 115, configs/all.npc:415461). hp 125 per AV_INVENTORY.
+(cache_npc.txt line 115, configs/osrs243/all.npc:415461). hp 125 per AV_INVENTORY.
 
 ## The rig
 - ready `human_staffready` (813) and walk `human_halberdwalk_f/_b/_l/_r` (1205-1208) are all on

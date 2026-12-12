@@ -80,7 +80,7 @@ run the four and send that session the first failing row of any that moves.
 ## 2a. The content worktree is not clean (2026-10-03, seam8)
 
 Two fixer runs without `--no-publish` rewrote published evidence in
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_cook/play` and
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/play` and
 `quest_druid/play` (113 PNGs deleted, 113 untracked, 2 ledgers modified, all uncommitted).
 The seam8 closer's restore was refused by the permission check and the raid loop did not
 route around it: the owner restores those two directories from HEAD (or says to). Closers

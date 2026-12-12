@@ -1,8 +1,8 @@
 # loc records -- 401 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.loc (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.loc (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[85] inviswall_blockrange    (configs/all.loc:744)
+[85] inviswall_blockrange    (configs/osrs243/all.loc:744)
   why= map: arena m28_48
   shape1=0,2214
   shape2=1,46749
@@ -27,14 +27,14 @@
   placed: arena m28_48 level 0 local 45,49 shape 2 angle 0  (maps/m28_48.jl2:13)
   placed: ... 4 more placements
 
-[738] minigame_start_icon    (configs/all.loc:6014)
+[738] minigame_start_icon    (configs/osrs243/all.loc:6014)
   why= map: arena m28_48
   shape1=22,1105
   mapfunction=40
   forcedecor=1
   placed: arena m28_48 level 1 local 7,35 shape 22 angle 0  (maps/m28_48.jl2:18)
 
-[2097] anvil    (configs/all.loc:17661)
+[2097] anvil    (configs/osrs243/all.loc:17661)
   why= map: lobby m28_148
   name=Anvil
   models=1251
@@ -44,21 +44,21 @@
   placed: lobby m28_148 level 0 local 9,17 shape 11 angle 3  (maps/m28_148.jl2:2)
   placed: lobby m28_148 level 0 local 12,11 shape 10 angle 0  (maps/m28_148.jl2:3)
 
-[2738] bank_store_icon    (configs/all.loc:23867)
+[2738] bank_store_icon    (configs/osrs243/all.loc:23867)
   why= map: lobby m28_148
   shape1=22,1105
   mapfunction=5
   forcedecor=1
   placed: lobby m28_148 level 0 local 13,29 shape 22 angle 1  (maps/m28_148.jl2:4)
 
-[2743] anvil_icon    (configs/all.loc:23900)
+[2743] anvil_icon    (configs/osrs243/all.loc:23900)
   why= map: lobby m28_148
   shape1=22,1105
   mapfunction=10
   forcedecor=1
   placed: lobby m28_148 level 0 local 9,17 shape 22 angle 0  (maps/m28_148.jl2:5)
 
-[4451] hs_inviswall    (configs/all.loc:39491)
+[4451] hs_inviswall    (configs/osrs243/all.loc:39491)
   why= map: arena m28_48, lobby m28_148
   shape1=0,2214
   shape2=1,46749
@@ -82,7 +82,7 @@
   placed: arena m28_48 level 0 local 15,33 shape 0 angle 3  (maps/m28_48.jl2:30)
   placed: ... 314 more placements
 
-[6496] desert_treasure_skewsteps    (configs/all.loc:58604)
+[6496] desert_treasure_skewsteps    (configs/osrs243/all.loc:58604)
   why= map: arena m28_48
   shape1=22,1181
   recol1s=61
@@ -95,7 +95,7 @@
   placed: arena m28_48 level 0 local 46,1 shape 22 angle 0  (maps/m28_48.jl2:216)
   placed: arena m28_48 level 0 local 46,2 shape 22 angle 0  (maps/m28_48.jl2:217)
 
-[9567] prison_bucket_spilt    (configs/all.loc:105512)
+[9567] prison_bucket_spilt    (configs/osrs243/all.loc:105512)
   why= map: lobby m28_148
   name=Bucket
   models=9502
@@ -104,7 +104,7 @@
   offsety=-1
   placed: lobby m28_148 level 0 local 23,19 shape 10 angle 3  (maps/m28_148.jl2:136)
 
-[10844] agility_pyramid_dugupsoil1    (configs/all.loc:120365)
+[10844] agility_pyramid_dugupsoil1    (configs/osrs243/all.loc:120365)
   why= map: arena m28_48
   shape1=22,1124
   recol1s=4892
@@ -131,7 +131,7 @@
   placed: arena m28_48 level 0 local 53,2 shape 22 angle 0  (maps/m28_48.jl2:229)
   placed: ... 1 more placements
 
-[10845] agility_pyramid_dugupsoil2    (configs/all.loc:120378)
+[10845] agility_pyramid_dugupsoil2    (configs/osrs243/all.loc:120378)
   why= map: arena m28_48
   shape1=22,1139
   recol1s=4892
@@ -158,7 +158,7 @@
   placed: arena m28_48 level 0 local 5,5 shape 22 angle 2  (maps/m28_48.jl2:242)
   placed: ... 59 more placements
 
-[15253] lunar_mine_cave_torch    (configs/all.loc:171857)
+[15253] lunar_mine_cave_torch    (configs/osrs243/all.loc:171857)
   why= map: lobby m28_148
   shape1=4,5193
   recol1s=5669
@@ -180,7 +180,7 @@
   placed: lobby m28_148 level 0 local 15,11 shape 5 angle 3  (maps/m28_148.jl2:148)
   placed: ... 109 more placements
 
-[17556] area_sanguine_ghetto_bucket1    (configs/all.loc:194860)
+[17556] area_sanguine_ghetto_bucket1    (configs/osrs243/all.loc:194860)
   why= map: lobby m28_148
   name=Bucket
   models=17604
@@ -193,7 +193,7 @@
   placed: lobby m28_148 level 0 local 50,52 shape 10 angle 1  (maps/m28_148.jl2:262)
   placed: lobby m28_148 level 0 local 53,55 shape 10 angle 3  (maps/m28_148.jl2:263)
 
-[18306] slug2_fishbone3    (configs/all.loc:202393)
+[18306] slug2_fishbone3    (configs/osrs243/all.loc:202393)
   why= map: lobby m28_148
   shape1=22,18178
   blockrange=0
@@ -202,7 +202,7 @@
   placed: lobby m28_148 level 0 local 18,46 shape 22 angle 0  (maps/m28_148.jl2:264)
   placed: lobby m28_148 level 0 local 21,20 shape 22 angle 3  (maps/m28_148.jl2:265)
 
-[25121] dragon_slayer_qip_broken_chains    (configs/all.loc:277001)
+[25121] dragon_slayer_qip_broken_chains    (configs/osrs243/all.loc:277001)
   why= map: lobby m28_148
   shape1=22,26459
   blockrange=0
@@ -222,7 +222,7 @@
   placed: lobby m28_148 level 0 local 52,53 shape 22 angle 1  (maps/m28_148.jl2:277)
   placed: ... 2 more placements
 
-[27914] archeuus_skull_01    (configs/all.loc:307958)
+[27914] archeuus_skull_01    (configs/osrs243/all.loc:307958)
   why= map: lobby m28_148
   shape1=22,30609
   blockwalk=1
@@ -231,7 +231,7 @@
   contourgroundtype=1
   placed: lobby m28_148 level 0 local 33,24 shape 22 angle 1  (maps/m28_148.jl2:280)
 
-[30254] cof_rockslide1    (configs/all.loc:344783)
+[30254] cof_rockslide1    (configs/osrs243/all.loc:344783)
   why= map: lobby m28_148
   name=Rockslide
   models=818
@@ -247,7 +247,7 @@
   placed: lobby m28_148 level 0 local 32,29 shape 10 angle 1  (maps/m28_148.jl2:281)
   placed: lobby m28_148 level 0 local 37,38 shape 10 angle 1  (maps/m28_148.jl2:282)
 
-[30255] cof_rockslide2    (configs/all.loc:344796)
+[30255] cof_rockslide2    (configs/osrs243/all.loc:344796)
   why= map: lobby m28_148
   name=Rockslide
   models=819
@@ -264,7 +264,7 @@
   placed: lobby m28_148 level 0 local 36,40 shape 10 angle 1  (maps/m28_148.jl2:284)
   placed: lobby m28_148 level 0 local 42,24 shape 10 angle 2  (maps/m28_148.jl2:285)
 
-[30256] cof_rockslide3    (configs/all.loc:344809)
+[30256] cof_rockslide3    (configs/osrs243/all.loc:344809)
   why= map: lobby m28_148
   name=Rockslide
   models=820
@@ -290,7 +290,7 @@
   placed: lobby m28_148 level 0 local 44,24 shape 10 angle 1  (maps/m28_148.jl2:294)
   placed: lobby m28_148 level 0 local 54,12 shape 10 angle 2  (maps/m28_148.jl2:295)
 
-[30257] cof_rockslide4    (configs/all.loc:344824)
+[30257] cof_rockslide4    (configs/osrs243/all.loc:344824)
   why= map: lobby m28_148
   name=Rockslide
   models=821
@@ -310,7 +310,7 @@
   placed: lobby m28_148 level 0 local 47,21 shape 10 angle 1  (maps/m28_148.jl2:299)
   placed: lobby m28_148 level 0 local 49,48 shape 10 angle 0  (maps/m28_148.jl2:300)
 
-[38847] hs_inviswall_active    (configs/all.loc:456644)
+[38847] hs_inviswall_active    (configs/osrs243/all.loc:456644)
   why= map: arena m28_48, lobby m28_148
   name=
   shape1=0,2214
@@ -340,7 +340,7 @@
   placed: arena m28_48 level 1 local 16,35 shape 0 angle 2  (maps/m28_48.jl2:313)
   placed: ... 18 more placements
 
-[39746] gh_rockslide_05    (configs/all.loc:469131)
+[39746] gh_rockslide_05    (configs/osrs243/all.loc:469131)
   why= map: arena m28_48
   models=40768
   blockwalk=1
@@ -356,7 +356,7 @@
   placed: arena m28_48 level 0 local 53,3 shape 10 angle 2  (maps/m28_48.jl2:327)
   placed: arena m28_48 level 0 local 54,0 shape 10 angle 0  (maps/m28_48.jl2:328)
 
-[40952] br_roots01    (configs/all.loc:483642)
+[40952] br_roots01    (configs/osrs243/all.loc:483642)
   why= map: lobby m28_148
   name=Roots
   models=2172
@@ -378,7 +378,7 @@
   placed: lobby m28_148 level 0 local 54,11 shape 10 angle 1  (maps/m28_148.jl2:319)
   placed: lobby m28_148 level 0 local 55,57 shape 10 angle 3  (maps/m28_148.jl2:320)
 
-[40953] br_roots02    (configs/all.loc:483651)
+[40953] br_roots02    (configs/osrs243/all.loc:483651)
   why= map: lobby m28_148
   name=Roots
   models=2173
@@ -401,7 +401,7 @@
   placed: lobby m28_148 level 0 local 54,58 shape 11 angle 3  (maps/m28_148.jl2:332)
   placed: ... 1 more placements
 
-[40954] br_roots03    (configs/all.loc:483660)
+[40954] br_roots03    (configs/osrs243/all.loc:483660)
   why= map: lobby m28_148
   name=Roots
   models=2174
@@ -418,7 +418,7 @@
   placed: lobby m28_148 level 0 local 43,22 shape 11 angle 1  (maps/m28_148.jl2:339)
   placed: lobby m28_148 level 0 local 49,21 shape 11 angle 3  (maps/m28_148.jl2:340)
 
-[42398] groundcover_plant1_withered    (configs/all.loc:502453)
+[42398] groundcover_plant1_withered    (configs/osrs243/all.loc:502453)
   why= map: arena m28_48
   name=Plant
   models=1641
@@ -448,7 +448,7 @@
   placed: arena m28_48 level 0 local 60,53 shape 10 angle 0  (maps/m28_48.jl2:335)
   placed: arena m28_48 level 0 local 62,20 shape 10 angle 1  (maps/m28_48.jl2:336)
 
-[42399] groundcover_plant2_withered    (configs/all.loc:502474)
+[42399] groundcover_plant2_withered    (configs/osrs243/all.loc:502474)
   why= map: arena m28_48
   name=Plant
   models=1642
@@ -476,7 +476,7 @@
   placed: arena m28_48 level 0 local 55,59 shape 10 angle 2  (maps/m28_48.jl2:341)
   placed: arena m28_48 level 0 local 59,7 shape 10 angle 3  (maps/m28_48.jl2:342)
 
-[42400] groundcover_plant3_withered    (configs/all.loc:502495)
+[42400] groundcover_plant3_withered    (configs/osrs243/all.loc:502495)
   why= map: arena m28_48
   name=Plant
   models=1643
@@ -511,7 +511,7 @@
   placed: arena m28_48 level 0 local 59,6 shape 10 angle 1  (maps/m28_48.jl2:354)
   placed: ... 2 more placements
 
-[42401] groundcover_plant4_withered    (configs/all.loc:502516)
+[42401] groundcover_plant4_withered    (configs/osrs243/all.loc:502516)
   why= map: arena m28_48
   name=Plant
   models=1645
@@ -530,7 +530,7 @@
   mapscene=117
   placed: arena m28_48 level 0 local 5,0 shape 10 angle 2  (maps/m28_48.jl2:357)
 
-[42414] flowers_lillies_red01    (configs/all.loc:502724)
+[42414] flowers_lillies_red01    (configs/osrs243/all.loc:502724)
   why= map: arena m28_48
   name=Flowers
   models=1658
@@ -554,7 +554,7 @@
   placed: arena m28_48 level 0 local 61,6 shape 10 angle 2  (maps/m28_48.jl2:363)
   placed: arena m28_48 level 0 local 62,19 shape 10 angle 0  (maps/m28_48.jl2:364)
 
-[42415] flowers_lillies_red02    (configs/all.loc:502740)
+[42415] flowers_lillies_red02    (configs/osrs243/all.loc:502740)
   why= map: arena m28_48
   name=Flowers
   models=1623
@@ -574,7 +574,7 @@
   placed: arena m28_48 level 0 local 37,2 shape 10 angle 2  (maps/m28_48.jl2:367)
   placed: arena m28_48 level 0 local 54,7 shape 10 angle 0  (maps/m28_48.jl2:368)
 
-[44066] invisable_nonblocking_wall_noshadow    (configs/all.loc:526040)
+[44066] invisable_nonblocking_wall_noshadow    (configs/osrs243/all.loc:526040)
   why= map: arena m28_48, lobby m28_148
   shape1=0,6932
   shape2=1,15553
@@ -598,7 +598,7 @@
   placed: arena m28_48 level 1 local 55,39 shape 0 angle 3  (maps/m28_48.jl2:380)
   placed: ... 6 more placements
 
-[44772] inviswall_active_noshadow    (configs/all.loc:537130)
+[44772] inviswall_active_noshadow    (configs/osrs243/all.loc:537130)
   why= map: arena m28_48
   name=
   shape1=0,2214
@@ -618,7 +618,7 @@
   placed: arena m28_48 level 1 local 53,34 shape 0 angle 0  (maps/m28_48.jl2:383)
   placed: arena m28_48 level 1 local 53,35 shape 0 angle 0  (maps/m28_48.jl2:384)
 
-[46204] randomsound_toa_sand    (configs/all.loc:552697)
+[46204] randomsound_toa_sand    (configs/osrs243/all.loc:552697)
   why= map: arena m28_48
   shape1=22,1105
   sounddistance=15
@@ -637,7 +637,7 @@
   placed: arena m28_48 level 0 local 23,42 shape 22 angle 0  (maps/m28_48.jl2:385)
   placed: arena m28_48 level 0 local 42,30 shape 22 angle 0  (maps/m28_48.jl2:386)
 
-[46318] 0    (configs/all.loc:553868)
+[46318] 0    (configs/osrs243/all.loc:553868)
   why= map: arena m28_48
   shape1=0,2214
   shape2=1,46749
@@ -654,7 +654,7 @@
   placed: arena m28_48 level 1 local 13,35 shape 22 angle 2  (maps/m28_48.jl2:387)
   placed: arena m28_48 level 1 local 32,15 shape 22 angle 1  (maps/m28_48.jl2:388)
 
-[46950] tilekit_brick01_default01    (configs/all.loc:562632)
+[46950] tilekit_brick01_default01    (configs/osrs243/all.loc:562632)
   why= map: lobby m28_148
   shape1=22,47288
   contourground=0
@@ -675,7 +675,7 @@
   placed: lobby m28_148 level 0 local 8,35 shape 22 angle 3  (maps/m28_148.jl2:356)
   placed: ... 750 more placements
 
-[46951] tilekit_brick01_default02    (configs/all.loc:562639)
+[46951] tilekit_brick01_default02    (configs/osrs243/all.loc:562639)
   why= map: lobby m28_148
   shape1=22,47293
   contourground=0
@@ -696,7 +696,7 @@
   placed: lobby m28_148 level 0 local 11,41 shape 22 angle 2  (maps/m28_148.jl2:1118)
   placed: ... 55 more placements
 
-[46952] tilekit_brick01_default03    (configs/all.loc:562646)
+[46952] tilekit_brick01_default03    (configs/osrs243/all.loc:562646)
   why= map: lobby m28_148
   shape1=22,47299
   contourground=0
@@ -717,7 +717,7 @@
   placed: lobby m28_148 level 0 local 11,36 shape 22 angle 3  (maps/m28_148.jl2:1185)
   placed: ... 65 more placements
 
-[47100] wild_callisto_skull01    (configs/all.loc:564193)
+[47100] wild_callisto_skull01    (configs/osrs243/all.loc:564193)
   why= map: lobby m28_148
   shape1=10,45083
   shape2=22,45077
@@ -735,7 +735,7 @@
   placed: lobby m28_148 level 0 local 36,39 shape 22 angle 0  (maps/m28_148.jl2:1254)
   placed: lobby m28_148 level 0 local 37,37 shape 22 angle 3  (maps/m28_148.jl2:1255)
 
-[48186] books_floor01_default01    (configs/all.loc:578605)
+[48186] books_floor01_default01    (configs/osrs243/all.loc:578605)
   why= map: lobby m28_148
   name=Books
   models=30477
@@ -750,7 +750,7 @@
   active=1
   placed: lobby m28_148 level 0 local 31,19 shape 10 angle 2  (maps/m28_148.jl2:1256)
 
-[48187] books_floor01_default02    (configs/all.loc:578618)
+[48187] books_floor01_default02    (configs/osrs243/all.loc:578618)
   why= map: lobby m28_148
   name=Books
   models=30504
@@ -765,7 +765,7 @@
   active=1
   placed: lobby m28_148 level 0 local 34,19 shape 10 angle 1  (maps/m28_148.jl2:1257)
 
-[50117] dov_varrock_fallen_book    (configs/all.loc:604610)
+[50117] dov_varrock_fallen_book    (configs/osrs243/all.loc:604610)
   why= map: lobby m28_148
   name=Book
   shape1=22,50670
@@ -775,7 +775,7 @@
   placed: lobby m28_148 level 0 local 29,17 shape 22 angle 2  (maps/m28_148.jl2:1259)
   placed: lobby m28_148 level 0 local 34,16 shape 22 angle 2  (maps/m28_148.jl2:1260)
 
-[50118] dov_varrock_fallen_scrolls    (configs/all.loc:604616)
+[50118] dov_varrock_fallen_scrolls    (configs/osrs243/all.loc:604616)
   why= map: lobby m28_148
   name=Scrolls
   shape1=22,50668
@@ -784,7 +784,7 @@
   op1=Search
   placed: lobby m28_148 level 0 local 33,17 shape 22 angle 2  (maps/m28_148.jl2:1261)
 
-[50706] poh_mounted_max_cape_dizanas    (configs/all.loc:611444)
+[50706] poh_mounted_max_cape_dizanas    (configs/osrs243/all.loc:611444)
   why= name: poh_mounted_max_cape_dizanas
   name=Mounted Dizana's Max Cape
   models=52843
@@ -798,7 +798,7 @@
   category=206
   placed: nowhere in the selected map squares
 
-[50710] poh_jewellery_box_1_colosseum    (configs/all.loc:611514)
+[50710] poh_jewellery_box_1_colosseum    (configs/osrs243/all.loc:611514)
   why= name: poh_jewellery_box_1_colosseum
   name=Basic Jewellery Box
   models=32156
@@ -811,7 +811,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[50711] poh_jewellery_box_2_colosseum    (configs/all.loc:611525)
+[50711] poh_jewellery_box_2_colosseum    (configs/osrs243/all.loc:611525)
   why= name: poh_jewellery_box_2_colosseum
   name=Fancy Jewellery Box
   models=32149
@@ -824,7 +824,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[50712] poh_jewellery_box_3_colosseum    (configs/all.loc:611536)
+[50712] poh_jewellery_box_3_colosseum    (configs/osrs243/all.loc:611536)
   why= name: poh_jewellery_box_3_colosseum
   name=Ornate Jewellery Box
   models=32158
@@ -836,7 +836,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[50741] colosseum_reward    (configs/all.loc:611972)
+[50741] colosseum_reward    (configs/osrs243/all.loc:611972)
   why= name: colosseum_reward
   name=Rewards Chest
   models=52415
@@ -854,14 +854,14 @@
   randomanimstart=no
   placed: nowhere in the selected map squares
 
-[50742] colosseum_wave_egg_shell    (configs/all.loc:611988)
+[50742] colosseum_wave_egg_shell    (configs/osrs243/all.loc:611988)
   why= name: colosseum_wave_egg_shell
   models=29311
   blockwalk=0
   blockrange=0
   placed: nowhere in the selected map squares
 
-[50743] colosseum_molten_pool_1    (configs/all.loc:611993)
+[50743] colosseum_molten_pool_1    (configs/osrs243/all.loc:611993)
   why= name: colosseum_molten_pool_1
   models=51239
   recol1s=10677
@@ -876,7 +876,7 @@
   category=1925
   placed: nowhere in the selected map squares
 
-[50744] colosseum_molten_pool_2    (configs/all.loc:612006)
+[50744] colosseum_molten_pool_2    (configs/osrs243/all.loc:612006)
   why= name: colosseum_molten_pool_2
   shape1=22,51236
   blockwalk=0
@@ -888,7 +888,7 @@
   category=1925
   placed: nowhere in the selected map squares
 
-[50745] colosseum_molten_pool_3    (configs/all.loc:612016)
+[50745] colosseum_molten_pool_3    (configs/osrs243/all.loc:612016)
   why= name: colosseum_molten_pool_3
   shape1=22,51238
   blockwalk=0
@@ -900,7 +900,7 @@
   category=1925
   placed: nowhere in the selected map squares
 
-[50746] colosseum_holy_fire    (configs/all.loc:612026)
+[50746] colosseum_holy_fire    (configs/osrs243/all.loc:612026)
   why= name: colosseum_holy_fire
   name=Molten Sand
   models=51240
@@ -913,7 +913,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[50747] colosseum_scoreboard    (configs/all.loc:612037)
+[50747] colosseum_scoreboard    (configs/osrs243/all.loc:612037)
   why= name: colosseum_scoreboard; map: lobby m28_148
   name=Colosseum scoreboard
   shape1=4,52340
@@ -925,7 +925,7 @@
   op3=View-glory
   placed: lobby m28_148 level 0 local 12,41 shape 4 angle 2  (maps/m28_148.jl2:1262)
 
-[50748] colosseum_bank    (configs/all.loc:612047)
+[50748] colosseum_bank    (configs/osrs243/all.loc:612047)
   why= name: colosseum_bank; map: lobby m28_148
   name=Bank chest
   models=52411
@@ -942,7 +942,7 @@
   forceapproach=27
   placed: lobby m28_148 level 0 local 13,29 shape 11 angle 1  (maps/m28_148.jl2:1263)
 
-[50749] colosseum_entrance_outside    (configs/all.loc:612062)
+[50749] colosseum_entrance_outside    (configs/osrs243/all.loc:612062)
   why= name: colosseum_entrance_outside; map: arena m28_48
   name=Colosseum entrance
   shape1=10,47599
@@ -960,7 +960,7 @@
   resizez=264
   placed: arena m28_48 level 0 local 4,34 shape 10 angle 0  (maps/m28_48.jl2:389)
 
-[50750] colosseum_exit_lobby    (configs/all.loc:612078)
+[50750] colosseum_exit_lobby    (configs/osrs243/all.loc:612078)
   why= name: colosseum_exit_lobby; map: lobby m28_148
   name=Stairs
   models=51302
@@ -981,7 +981,7 @@
   resizey=192
   placed: lobby m28_148 level 0 local 4,34 shape 10 angle 3  (maps/m28_148.jl2:1264)
 
-[50751] colosseum_entrance    (configs/all.loc:612097)
+[50751] colosseum_entrance    (configs/osrs243/all.loc:612097)
   why= name: colosseum_entrance; map: lobby m28_148
   name=Entrance
   shape1=10,47599
@@ -996,7 +996,7 @@
   resizez=256
   placed: lobby m28_148 level 0 local 18,34 shape 10 angle 0  (maps/m28_148.jl2:1265)
 
-[50752] colosseum_exit    (configs/all.loc:612110)
+[50752] colosseum_exit    (configs/osrs243/all.loc:612110)
   why= name: colosseum_exit
   name=Gate
   models=32530
@@ -1013,7 +1013,7 @@
   offsetz=-54
   placed: nowhere in the selected map squares
 
-[50761] wallkit_colosseum10_default01    (configs/all.loc:612299)
+[50761] wallkit_colosseum10_default01    (configs/osrs243/all.loc:612299)
   why= map: lobby m28_148
   shape1=0,52022
   blockwalk=1
@@ -1036,7 +1036,7 @@
   placed: lobby m28_148 level 0 local 8,24 shape 0 angle 2  (maps/m28_148.jl2:1277)
   placed: ... 178 more placements
 
-[50762] wallkit_colosseum10_default02    (configs/all.loc:612308)
+[50762] wallkit_colosseum10_default02    (configs/osrs243/all.loc:612308)
   why= map: lobby m28_148
   shape1=0,52020
   blockwalk=1
@@ -1059,7 +1059,7 @@
   placed: lobby m28_148 level 0 local 8,23 shape 0 angle 2  (maps/m28_148.jl2:1467)
   placed: ... 156 more placements
 
-[50763] wallkit_colosseum10_corner01    (configs/all.loc:612317)
+[50763] wallkit_colosseum10_corner01    (configs/osrs243/all.loc:612317)
   why= map: lobby m28_148
   models=52021
   blockwalk=1
@@ -1082,7 +1082,7 @@
   placed: lobby m28_148 level 0 local 8,44 shape 10 angle 3  (maps/m28_148.jl2:1635)
   placed: ... 116 more placements
 
-[50764] wallkit_colosseum10_arch01    (configs/all.loc:612326)
+[50764] wallkit_colosseum10_arch01    (configs/osrs243/all.loc:612326)
   why= map: lobby m28_148
   shape1=0,52067
   blockwalk=1
@@ -1105,7 +1105,7 @@
   placed: lobby m28_148 level 0 local 30,25 shape 0 angle 1  (maps/m28_148.jl2:1763)
   placed: ... 35 more placements
 
-[50765] wallkit_colosseum10_arch02    (configs/all.loc:612335)
+[50765] wallkit_colosseum10_arch02    (configs/osrs243/all.loc:612335)
   why= map: lobby m28_148
   shape1=0,52071
   blockwalk=1
@@ -1128,7 +1128,7 @@
   placed: lobby m28_148 level 0 local 28,32 shape 0 angle 0  (maps/m28_148.jl2:1810)
   placed: ... 43 more placements
 
-[50766] wallkit_colosseum10_arch01_m    (configs/all.loc:612344)
+[50766] wallkit_colosseum10_arch01_m    (configs/osrs243/all.loc:612344)
   why= map: lobby m28_148
   shape1=0,52067
   blockwalk=1
@@ -1152,7 +1152,7 @@
   placed: lobby m28_148 level 0 local 30,24 shape 0 angle 3  (maps/m28_148.jl2:1865)
   placed: ... 35 more placements
 
-[50767] wallkit_colosseum10_arch02_m    (configs/all.loc:612354)
+[50767] wallkit_colosseum10_arch02_m    (configs/osrs243/all.loc:612354)
   why= map: lobby m28_148
   shape1=0,52071
   blockwalk=1
@@ -1176,7 +1176,7 @@
   placed: lobby m28_148 level 0 local 28,33 shape 0 angle 0  (maps/m28_148.jl2:1912)
   placed: ... 43 more placements
 
-[50768] wallkit_colosseum10_walltop01    (configs/all.loc:612364)
+[50768] wallkit_colosseum10_walltop01    (configs/osrs243/all.loc:612364)
   why= map: lobby m28_148
   models=52056
   recol1s=4
@@ -1201,7 +1201,7 @@
   placed: lobby m28_148 level 0 local 2,17 shape 10 angle 0  (maps/m28_148.jl2:1967)
   placed: ... 1352 more placements
 
-[50769] wallkit_colosseum10_walltop02    (configs/all.loc:612375)
+[50769] wallkit_colosseum10_walltop02    (configs/osrs243/all.loc:612375)
   why= map: lobby m28_148
   models=52056
   recol1s=4
@@ -1219,7 +1219,7 @@
   placed: lobby m28_148 level 0 local 47,34 shape 10 angle 0  (maps/m28_148.jl2:3324)
   placed: lobby m28_148 level 0 local 47,35 shape 10 angle 0  (maps/m28_148.jl2:3325)
 
-[50825] statues_colosseum01_gladiator01    (configs/all.loc:612981)
+[50825] statues_colosseum01_gladiator01    (configs/osrs243/all.loc:612981)
   why= map: arena m28_48
   name=Colosseum entrance
   models=52326
@@ -1260,7 +1260,7 @@
   resizez=256
   placed: arena m28_48 level 0 local 2,36 shape 10 angle 0  (maps/m28_48.jl2:390)
 
-[50826] statues_colosseum01_gladiator02    (configs/all.loc:613020)
+[50826] statues_colosseum01_gladiator02    (configs/osrs243/all.loc:613020)
   why= map: arena m28_48
   name=Colosseum entrance
   models=52319
@@ -1303,7 +1303,7 @@
   resizez=256
   placed: arena m28_48 level 0 local 2,32 shape 10 angle 2  (maps/m28_48.jl2:391)
 
-[50827] roofkit_colosseum01_entrance01_6x2    (configs/all.loc:613061)
+[50827] roofkit_colosseum01_entrance01_6x2    (configs/osrs243/all.loc:613061)
   why= map: arena m28_48
   models=51643
   recol1s=5338
@@ -1323,7 +1323,7 @@
   contrast=1250
   placed: arena m28_48 level 1 local 2,32 shape 10 angle 1  (maps/m28_48.jl2:392)
 
-[50828] colosseum_tall_top    (configs/all.loc:613079)
+[50828] colosseum_tall_top    (configs/osrs243/all.loc:613079)
   why= name: colosseum_tall_top; map: arena m28_48
   models=40557
   recol1s=43096
@@ -1342,7 +1342,7 @@
   placed: arena m28_48 level 0 local 7,35 shape 10 angle 0  (maps/m28_48.jl2:399)
   placed: arena m28_48 level 0 local 7,36 shape 10 angle 0  (maps/m28_48.jl2:400)
 
-[50831] icon_circle_wall01    (configs/all.loc:613099)
+[50831] icon_circle_wall01    (configs/osrs243/all.loc:613099)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=160
@@ -1354,7 +1354,7 @@
   placed: arena m28_48 level 1 local 16,44 shape 22 angle 0  (maps/m28_48.jl2:405)
   placed: arena m28_48 level 1 local 17,46 shape 22 angle 0  (maps/m28_48.jl2:406)
 
-[50832] icon_circle_wall02    (configs/all.loc:613104)
+[50832] icon_circle_wall02    (configs/osrs243/all.loc:613104)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=161
@@ -1366,7 +1366,7 @@
   placed: arena m28_48 level 1 local 16,43 shape 22 angle 0  (maps/m28_48.jl2:411)
   placed: arena m28_48 level 1 local 17,45 shape 22 angle 0  (maps/m28_48.jl2:412)
 
-[50833] icon_circle_wall03    (configs/all.loc:613109)
+[50833] icon_circle_wall03    (configs/osrs243/all.loc:613109)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=162
@@ -1378,7 +1378,7 @@
   placed: arena m28_48 level 1 local 23,51 shape 22 angle 0  (maps/m28_48.jl2:417)
   placed: arena m28_48 level 1 local 26,52 shape 22 angle 0  (maps/m28_48.jl2:418)
 
-[50834] icon_circle_wall04    (configs/all.loc:613114)
+[50834] icon_circle_wall04    (configs/osrs243/all.loc:613114)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=163
@@ -1390,7 +1390,7 @@
   placed: arena m28_48 level 1 local 24,51 shape 22 angle 0  (maps/m28_48.jl2:423)
   placed: arena m28_48 level 1 local 27,52 shape 22 angle 0  (maps/m28_48.jl2:424)
 
-[50835] icon_circle_wall05    (configs/all.loc:613119)
+[50835] icon_circle_wall05    (configs/osrs243/all.loc:613119)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=164
@@ -1402,7 +1402,7 @@
   placed: arena m28_48 level 1 local 41,51 shape 22 angle 0  (maps/m28_48.jl2:429)
   placed: arena m28_48 level 1 local 43,50 shape 22 angle 0  (maps/m28_48.jl2:430)
 
-[50836] icon_circle_wall06    (configs/all.loc:613124)
+[50836] icon_circle_wall06    (configs/osrs243/all.loc:613124)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=165
@@ -1414,7 +1414,7 @@
   placed: arena m28_48 level 1 local 42,51 shape 22 angle 0  (maps/m28_48.jl2:435)
   placed: arena m28_48 level 1 local 44,50 shape 22 angle 0  (maps/m28_48.jl2:436)
 
-[50837] icon_circle_wall07    (configs/all.loc:613129)
+[50837] icon_circle_wall07    (configs/osrs243/all.loc:613129)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=166
@@ -1424,7 +1424,7 @@
   placed: arena m28_48 level 1 local 48,46 shape 22 angle 0  (maps/m28_48.jl2:439)
   placed: arena m28_48 level 1 local 49,44 shape 22 angle 0  (maps/m28_48.jl2:440)
 
-[50838] icon_circle_wall08    (configs/all.loc:613134)
+[50838] icon_circle_wall08    (configs/osrs243/all.loc:613134)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=167
@@ -1434,7 +1434,7 @@
   placed: arena m28_48 level 1 local 48,45 shape 22 angle 0  (maps/m28_48.jl2:443)
   placed: arena m28_48 level 1 local 49,43 shape 22 angle 0  (maps/m28_48.jl2:444)
 
-[50839] icon_circle_wall09    (configs/all.loc:613139)
+[50839] icon_circle_wall09    (configs/osrs243/all.loc:613139)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=168
@@ -1446,7 +1446,7 @@
   placed: arena m28_48 level 1 local 16,25 shape 22 angle 0  (maps/m28_48.jl2:449)
   placed: arena m28_48 level 1 local 17,23 shape 22 angle 0  (maps/m28_48.jl2:450)
 
-[50840] icon_circle_wall10    (configs/all.loc:613144)
+[50840] icon_circle_wall10    (configs/osrs243/all.loc:613144)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=169
@@ -1458,7 +1458,7 @@
   placed: arena m28_48 level 1 local 16,26 shape 22 angle 0  (maps/m28_48.jl2:455)
   placed: arena m28_48 level 1 local 17,24 shape 22 angle 0  (maps/m28_48.jl2:456)
 
-[50841] icon_circle_wall11    (configs/all.loc:613149)
+[50841] icon_circle_wall11    (configs/osrs243/all.loc:613149)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=170
@@ -1470,7 +1470,7 @@
   placed: arena m28_48 level 1 local 23,18 shape 22 angle 0  (maps/m28_48.jl2:461)
   placed: arena m28_48 level 1 local 26,17 shape 22 angle 0  (maps/m28_48.jl2:462)
 
-[50842] icon_circle_wall12    (configs/all.loc:613154)
+[50842] icon_circle_wall12    (configs/osrs243/all.loc:613154)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=171
@@ -1482,7 +1482,7 @@
   placed: arena m28_48 level 1 local 24,18 shape 22 angle 0  (maps/m28_48.jl2:467)
   placed: arena m28_48 level 1 local 27,17 shape 22 angle 0  (maps/m28_48.jl2:468)
 
-[50843] icon_circle_wall13    (configs/all.loc:613159)
+[50843] icon_circle_wall13    (configs/osrs243/all.loc:613159)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=172
@@ -1494,7 +1494,7 @@
   placed: arena m28_48 level 1 local 41,18 shape 22 angle 0  (maps/m28_48.jl2:473)
   placed: arena m28_48 level 1 local 43,19 shape 22 angle 0  (maps/m28_48.jl2:474)
 
-[50844] icon_circle_wall14    (configs/all.loc:613164)
+[50844] icon_circle_wall14    (configs/osrs243/all.loc:613164)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=173
@@ -1506,7 +1506,7 @@
   placed: arena m28_48 level 1 local 42,18 shape 22 angle 0  (maps/m28_48.jl2:479)
   placed: arena m28_48 level 1 local 44,19 shape 22 angle 0  (maps/m28_48.jl2:480)
 
-[50845] icon_circle_wall15    (configs/all.loc:613169)
+[50845] icon_circle_wall15    (configs/osrs243/all.loc:613169)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=174
@@ -1516,7 +1516,7 @@
   placed: arena m28_48 level 1 local 48,23 shape 22 angle 0  (maps/m28_48.jl2:483)
   placed: arena m28_48 level 1 local 49,25 shape 22 angle 0  (maps/m28_48.jl2:484)
 
-[50846] icon_circle_wall16    (configs/all.loc:613174)
+[50846] icon_circle_wall16    (configs/osrs243/all.loc:613174)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=175
@@ -1526,7 +1526,7 @@
   placed: arena m28_48 level 1 local 48,24 shape 22 angle 0  (maps/m28_48.jl2:487)
   placed: arena m28_48 level 1 local 49,26 shape 22 angle 0  (maps/m28_48.jl2:488)
 
-[50847] icon_pillar_round01    (configs/all.loc:613179)
+[50847] icon_pillar_round01    (configs/osrs243/all.loc:613179)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=176
@@ -1545,7 +1545,7 @@
   placed: arena m28_48 level 0 local 6,49 shape 22 angle 0  (maps/m28_48.jl2:500)
   placed: ... 70 more placements
 
-[50849] icon_diag_wall01    (configs/all.loc:613189)
+[50849] icon_diag_wall01    (configs/osrs243/all.loc:613189)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=178
@@ -1563,7 +1563,7 @@
   placed: arena m28_48 level 1 local 46,21 shape 22 angle 0  (maps/m28_48.jl2:581)
   placed: arena m28_48 level 1 local 47,22 shape 22 angle 0  (maps/m28_48.jl2:582)
 
-[50850] icon_diag_wall02    (configs/all.loc:613194)
+[50850] icon_diag_wall02    (configs/osrs243/all.loc:613194)
   why= map: arena m28_48
   shape1=22,1105
   mapscene=179
@@ -1581,7 +1581,7 @@
   placed: arena m28_48 level 1 local 46,48 shape 22 angle 0  (maps/m28_48.jl2:593)
   placed: arena m28_48 level 1 local 47,47 shape 22 angle 0  (maps/m28_48.jl2:594)
 
-[50904] tilekit_brick01_default03_minigame    (configs/all.loc:613888)
+[50904] tilekit_brick01_default03_minigame    (configs/osrs243/all.loc:613888)
   why= map: lobby m28_148
   shape1=22,47299
   contourground=0
@@ -1592,7 +1592,7 @@
   forcedecor=1
   placed: lobby m28_148 level 0 local 16,35 shape 22 angle 3  (maps/m28_148.jl2:3326)
 
-[51578] brazier_imcando01_ralos01    (configs/all.loc:622657)
+[51578] brazier_imcando01_ralos01    (configs/osrs243/all.loc:622657)
   why= name: brazier_imcando01_ralos01
   name=Brazier
   models=52417
@@ -1605,7 +1605,7 @@
   contrast=1000
   placed: nowhere in the selected map squares
 
-[51756] hg_table_food01    (configs/all.loc:624835)
+[51756] hg_table_food01    (configs/osrs243/all.loc:624835)
   why= map: lobby m28_148
   name=Table
   models=51383,51395
@@ -1627,7 +1627,7 @@
   category=154
   placed: lobby m28_148 level 0 local 21,19 shape 10 angle 3  (maps/m28_148.jl2:3327)
 
-[51759] hg_torch_landing01    (configs/all.loc:624879)
+[51759] hg_torch_landing01    (configs/osrs243/all.loc:624879)
   why= map: lobby m28_148
   name=Torch
   shape1=3,52839
@@ -1642,7 +1642,7 @@
   placed: lobby m28_148 level 0 local 58,33 shape 3 angle 0  (maps/m28_148.jl2:3328)
   placed: lobby m28_148 level 0 local 58,36 shape 3 angle 3  (maps/m28_148.jl2:3329)
 
-[51762] avium_tree_1    (configs/all.loc:624926)
+[51762] avium_tree_1    (configs/osrs243/all.loc:624926)
   why= map: arena m28_48
   name=Tree
   models=1701
@@ -1676,7 +1676,7 @@
   placed: arena m28_48 level 0 local 25,1 shape 10 angle 0  (maps/m28_48.jl2:606)
   placed: ... 11 more placements
 
-[51798] avium_rockslide_coastal01    (configs/all.loc:625467)
+[51798] avium_rockslide_coastal01    (configs/osrs243/all.loc:625467)
   why= map: arena m28_48
   models=40772
   recol1s=7626
@@ -1695,7 +1695,7 @@
   mapscene=24
   placed: arena m28_48 level 0 local 4,5 shape 10 angle 1  (maps/m28_48.jl2:618)
 
-[51799] avium_rockslide_coastal02    (configs/all.loc:625484)
+[51799] avium_rockslide_coastal02    (configs/osrs243/all.loc:625484)
   why= map: arena m28_48
   models=40770
   recol1s=7626
@@ -1715,7 +1715,7 @@
   placed: arena m28_48 level 0 local 7,3 shape 10 angle 1  (maps/m28_48.jl2:619)
   placed: arena m28_48 level 0 local 7,6 shape 10 angle 3  (maps/m28_48.jl2:620)
 
-[51800] avium_rockslide_coastal03    (configs/all.loc:625501)
+[51800] avium_rockslide_coastal03    (configs/osrs243/all.loc:625501)
   why= map: arena m28_48
   models=40769
   recol1s=7626
@@ -1742,7 +1742,7 @@
   placed: arena m28_48 level 0 local 13,3 shape 10 angle 3  (maps/m28_48.jl2:627)
   placed: arena m28_48 level 0 local 15,2 shape 10 angle 0  (maps/m28_48.jl2:628)
 
-[51801] avium_rockslide_coastal04    (configs/all.loc:625519)
+[51801] avium_rockslide_coastal04    (configs/osrs243/all.loc:625519)
   why= map: arena m28_48
   models=40771
   recol1s=7626
@@ -1763,7 +1763,7 @@
   placed: arena m28_48 level 0 local 13,2 shape 10 angle 1  (maps/m28_48.jl2:630)
   placed: arena m28_48 level 0 local 45,0 shape 10 angle 2  (maps/m28_48.jl2:631)
 
-[51803] avium_rockslide_coastal06    (configs/all.loc:625552)
+[51803] avium_rockslide_coastal06    (configs/osrs243/all.loc:625552)
   why= map: arena m28_48
   models=40767
   recol1s=7626
@@ -1780,7 +1780,7 @@
   shadow=no
   placed: arena m28_48 level 0 local 7,1 shape 10 angle 2  (maps/m28_48.jl2:632)
 
-[51804] avium_grass_1    (configs/all.loc:625567)
+[51804] avium_grass_1    (configs/osrs243/all.loc:625567)
   why= map: arena m28_48
   shape1=22,4401
   recol1s=82
@@ -1808,7 +1808,7 @@
   placed: arena m28_48 level 0 local 10,11 shape 22 angle 3  (maps/m28_48.jl2:644)
   placed: ... 25 more placements
 
-[51805] avium_grass_2    (configs/all.loc:625581)
+[51805] avium_grass_2    (configs/osrs243/all.loc:625581)
   why= map: arena m28_48
   shape1=22,4402
   recol1s=82
@@ -1836,7 +1836,7 @@
   placed: arena m28_48 level 0 local 2,39 shape 22 angle 1  (maps/m28_48.jl2:681)
   placed: ... 109 more placements
 
-[51806] avium_grass_3    (configs/all.loc:625595)
+[51806] avium_grass_3    (configs/osrs243/all.loc:625595)
   why= map: arena m28_48
   shape1=22,4403
   recol1s=82
@@ -1858,7 +1858,7 @@
   placed: arena m28_48 level 0 local 24,2 shape 22 angle 2  (maps/m28_48.jl2:796)
   placed: arena m28_48 level 0 local 25,2 shape 22 angle 0  (maps/m28_48.jl2:797)
 
-[51807] avium_grass_4    (configs/all.loc:625609)
+[51807] avium_grass_4    (configs/osrs243/all.loc:625609)
   why= map: arena m28_48
   shape1=22,4404
   recol1s=82
@@ -1874,7 +1874,7 @@
   resizey=200
   placed: arena m28_48 level 0 local 13,7 shape 22 angle 2  (maps/m28_48.jl2:798)
 
-[51809] avium_grass_6    (configs/all.loc:625637)
+[51809] avium_grass_6    (configs/osrs243/all.loc:625637)
   why= map: arena m28_48
   shape1=22,52834
   recol1s=82
@@ -1902,7 +1902,7 @@
   placed: arena m28_48 level 0 local 3,23 shape 22 angle 2  (maps/m28_48.jl2:810)
   placed: ... 19 more placements
 
-[51827] avium_dugupsoil02    (configs/all.loc:625854)
+[51827] avium_dugupsoil02    (configs/osrs243/all.loc:625854)
   why= map: arena m28_48
   shape1=22,1139
   recol1s=4892
@@ -1926,7 +1926,7 @@
   placed: arena m28_48 level 0 local 63,31 shape 22 angle 0  (maps/m28_48.jl2:838)
   placed: arena m28_48 level 0 local 63,43 shape 22 angle 3  (maps/m28_48.jl2:839)
 
-[51878] varlamore_statue01_quoatlos01_3x3    (configs/all.loc:626598)
+[51878] varlamore_statue01_quoatlos01_3x3    (configs/osrs243/all.loc:626598)
   why= map: lobby m28_148
   name=Statue of Quoatlos
   models=52317
@@ -1942,7 +1942,7 @@
   resizez=260
   placed: lobby m28_148 level 0 local 35,52 shape 10 angle 2  (maps/m28_148.jl2:3330)
 
-[51883] varlamore_statue01_xerna01_3x3    (configs/all.loc:626661)
+[51883] varlamore_statue01_xerna01_3x3    (configs/osrs243/all.loc:626661)
   why= map: lobby m28_148
   name=Statue of Xerna
   models=52321
@@ -1958,7 +1958,7 @@
   placed: lobby m28_148 level 0 local 13,37 shape 10 angle 1  (maps/m28_148.jl2:3331)
   placed: lobby m28_148 level 0 local 50,30 shape 10 angle 3  (maps/m28_148.jl2:3332)
 
-[51890] varlamore_statue01_marhuitz01_2x2    (configs/all.loc:626742)
+[51890] varlamore_statue01_marhuitz01_2x2    (configs/osrs243/all.loc:626742)
   why= map: lobby m28_148
   name=Statue of Marhuitz
   models=52327
@@ -1973,7 +1973,7 @@
   resizez=190
   placed: lobby m28_148 level 0 local 32,9 shape 10 angle 2  (maps/m28_148.jl2:3333)
 
-[51891] varlamore_statue01_marhuitz01_3x3    (configs/all.loc:626755)
+[51891] varlamore_statue01_marhuitz01_3x3    (configs/osrs243/all.loc:626755)
   why= map: lobby m28_148
   name=Statue of Marhuitz
   models=52327
@@ -1990,7 +1990,7 @@
   placed: lobby m28_148 level 0 local 28,52 shape 10 angle 2  (maps/m28_148.jl2:3335)
   placed: lobby m28_148 level 0 local 50,37 shape 10 angle 3  (maps/m28_148.jl2:3336)
 
-[51907] brazier_varlamore01_default01_2x2    (configs/all.loc:626949)
+[51907] brazier_varlamore01_default01_2x2    (configs/osrs243/all.loc:626949)
   why= map: lobby m28_148
   name=Brazier
   models=47196
@@ -2021,7 +2021,7 @@
   placed: lobby m28_148 level 0 local 52,27 shape 10 angle 2  (maps/m28_148.jl2:3342)
   placed: lobby m28_148 level 0 local 52,41 shape 10 angle 2  (maps/m28_148.jl2:3343)
 
-[52055] wallkit_civitas03_middle02    (configs/all.loc:628682)
+[52055] wallkit_civitas03_middle02    (configs/osrs243/all.loc:628682)
   why= map: lobby m28_148
   shape1=0,52091
   shape2=1,52085
@@ -2061,7 +2061,7 @@
   placed: lobby m28_148 level 0 local 30,55 shape 3 angle 2  (maps/m28_148.jl2:3355)
   placed: ... 10 more placements
 
-[52122] wallkit_colosseum01_internal01    (configs/all.loc:629614)
+[52122] wallkit_colosseum01_internal01    (configs/osrs243/all.loc:629614)
   why= map: arena m28_48
   models=51999
   width=2
@@ -2076,7 +2076,7 @@
   placed: arena m28_48 level 0 local 29,16 shape 10 angle 3  (maps/m28_48.jl2:841)
   placed: arena m28_48 level 0 local 35,52 shape 10 angle 1  (maps/m28_48.jl2:842)
 
-[52123] wallkit_colosseum01_internal01_m    (configs/all.loc:629625)
+[52123] wallkit_colosseum01_internal01_m    (configs/osrs243/all.loc:629625)
   why= map: arena m28_48
   models=51999
   width=2
@@ -2092,7 +2092,7 @@
   placed: arena m28_48 level 0 local 29,52 shape 10 angle 1  (maps/m28_48.jl2:844)
   placed: arena m28_48 level 0 local 35,16 shape 10 angle 3  (maps/m28_48.jl2:845)
 
-[52124] wallkit_colosseum01_internal02    (configs/all.loc:629637)
+[52124] wallkit_colosseum01_internal02    (configs/osrs243/all.loc:629637)
   why= map: arena m28_48
   models=51998
   width=2
@@ -2106,7 +2106,7 @@
   placed: arena m28_48 level 0 local 27,17 shape 10 angle 3  (maps/m28_48.jl2:846)
   placed: arena m28_48 level 0 local 37,51 shape 10 angle 1  (maps/m28_48.jl2:847)
 
-[52125] wallkit_colosseum01_internal02_m    (configs/all.loc:629648)
+[52125] wallkit_colosseum01_internal02_m    (configs/osrs243/all.loc:629648)
   why= map: arena m28_48
   models=51998
   width=2
@@ -2121,7 +2121,7 @@
   placed: arena m28_48 level 0 local 15,29 shape 10 angle 0  (maps/m28_48.jl2:848)
   placed: arena m28_48 level 0 local 27,51 shape 10 angle 1  (maps/m28_48.jl2:849)
 
-[52126] wallkit_colosseum01_internal02a    (configs/all.loc:629660)
+[52126] wallkit_colosseum01_internal02a    (configs/osrs243/all.loc:629660)
   why= map: arena m28_48
   models=52006
   blockwalk=1
@@ -2132,7 +2132,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 50,29 shape 10 angle 2  (maps/m28_48.jl2:850)
 
-[52127] wallkit_colosseum01_internal02a_m    (configs/all.loc:629669)
+[52127] wallkit_colosseum01_internal02a_m    (configs/osrs243/all.loc:629669)
   why= map: arena m28_48
   models=52006
   blockwalk=1
@@ -2144,7 +2144,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 50,40 shape 10 angle 2  (maps/m28_48.jl2:851)
 
-[52128] wallkit_colosseum01_internal02b    (configs/all.loc:629679)
+[52128] wallkit_colosseum01_internal02b    (configs/osrs243/all.loc:629679)
   why= map: arena m28_48
   models=52004
   blockwalk=1
@@ -2155,7 +2155,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 49,29 shape 10 angle 2  (maps/m28_48.jl2:852)
 
-[52129] wallkit_colosseum01_internal02b_m    (configs/all.loc:629688)
+[52129] wallkit_colosseum01_internal02b_m    (configs/osrs243/all.loc:629688)
   why= map: arena m28_48
   models=52004
   blockwalk=1
@@ -2167,7 +2167,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 49,40 shape 10 angle 2  (maps/m28_48.jl2:853)
 
-[52130] wallkit_colosseum01_internal02c    (configs/all.loc:629698)
+[52130] wallkit_colosseum01_internal02c    (configs/osrs243/all.loc:629698)
   why= map: arena m28_48
   models=52049
   blockwalk=1
@@ -2178,7 +2178,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 50,30 shape 10 angle 2  (maps/m28_48.jl2:854)
 
-[52131] wallkit_colosseum01_internal02c_m    (configs/all.loc:629707)
+[52131] wallkit_colosseum01_internal02c_m    (configs/osrs243/all.loc:629707)
   why= map: arena m28_48
   models=52049
   blockwalk=1
@@ -2190,7 +2190,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 50,39 shape 10 angle 2  (maps/m28_48.jl2:855)
 
-[52132] wallkit_colosseum01_internal03    (configs/all.loc:629717)
+[52132] wallkit_colosseum01_internal03    (configs/osrs243/all.loc:629717)
   why= map: arena m28_48
   models=51991
   width=2
@@ -2206,7 +2206,7 @@
   placed: arena m28_48 level 0 local 39,51 shape 10 angle 1  (maps/m28_48.jl2:858)
   placed: arena m28_48 level 0 local 49,27 shape 10 angle 2  (maps/m28_48.jl2:859)
 
-[52133] wallkit_colosseum01_internal03_m    (configs/all.loc:629728)
+[52133] wallkit_colosseum01_internal03_m    (configs/osrs243/all.loc:629728)
   why= map: arena m28_48
   models=51991
   width=2
@@ -2223,7 +2223,7 @@
   placed: arena m28_48 level 0 local 39,17 shape 10 angle 3  (maps/m28_48.jl2:862)
   placed: arena m28_48 level 0 local 49,41 shape 10 angle 2  (maps/m28_48.jl2:863)
 
-[52134] wallkit_colosseum01_internal04    (configs/all.loc:629740)
+[52134] wallkit_colosseum01_internal04    (configs/osrs243/all.loc:629740)
   why= map: arena m28_48
   models=52044
   width=2
@@ -2239,7 +2239,7 @@
   placed: arena m28_48 level 0 local 41,50 shape 10 angle 1  (maps/m28_48.jl2:866)
   placed: arena m28_48 level 0 local 48,25 shape 10 angle 2  (maps/m28_48.jl2:867)
 
-[52135] wallkit_colosseum01_internal04_m    (configs/all.loc:629751)
+[52135] wallkit_colosseum01_internal04_m    (configs/osrs243/all.loc:629751)
   why= map: arena m28_48
   models=52044
   width=2
@@ -2256,7 +2256,7 @@
   placed: arena m28_48 level 0 local 41,18 shape 10 angle 3  (maps/m28_48.jl2:870)
   placed: arena m28_48 level 0 local 48,43 shape 10 angle 2  (maps/m28_48.jl2:871)
 
-[52136] wallkit_colosseum01_internal05    (configs/all.loc:629763)
+[52136] wallkit_colosseum01_internal05    (configs/osrs243/all.loc:629763)
   why= map: arena m28_48
   models=52018
   width=2
@@ -2271,7 +2271,7 @@
   placed: arena m28_48 level 0 local 43,49 shape 10 angle 1  (maps/m28_48.jl2:873)
   placed: arena m28_48 level 0 local 47,23 shape 10 angle 2  (maps/m28_48.jl2:874)
 
-[52137] wallkit_colosseum01_internal05_m    (configs/all.loc:629774)
+[52137] wallkit_colosseum01_internal05_m    (configs/osrs243/all.loc:629774)
   why= map: arena m28_48
   models=52018
   width=2
@@ -2286,7 +2286,7 @@
   placed: arena m28_48 level 0 local 17,23 shape 10 angle 0  (maps/m28_48.jl2:875)
   placed: arena m28_48 level 0 local 43,19 shape 10 angle 3  (maps/m28_48.jl2:876)
 
-[52138] wallkit_colosseum01_internal06    (configs/all.loc:629786)
+[52138] wallkit_colosseum01_internal06    (configs/osrs243/all.loc:629786)
   why= map: arena m28_48
   models=52000
   width=3
@@ -2303,7 +2303,7 @@
   placed: arena m28_48 level 0 local 45,20 shape 10 angle 2  (maps/m28_48.jl2:879)
   placed: arena m28_48 level 0 local 45,47 shape 10 angle 1  (maps/m28_48.jl2:880)
 
-[52139] wallkit_colosseum01_internal07    (configs/all.loc:629798)
+[52139] wallkit_colosseum01_internal07    (configs/osrs243/all.loc:629798)
   why= map: arena m28_48
   models=52057
   width=2
@@ -2316,7 +2316,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 21,19 shape 10 angle 3  (maps/m28_48.jl2:881)
 
-[52140] wallkit_colosseum01_internal07_m    (configs/all.loc:629809)
+[52140] wallkit_colosseum01_internal07_m    (configs/osrs243/all.loc:629809)
   why= map: arena m28_48
   models=52057
   width=2
@@ -2330,7 +2330,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 21,49 shape 10 angle 1  (maps/m28_48.jl2:882)
 
-[52142] wallkit_colosseum01_internal08_m    (configs/all.loc:629832)
+[52142] wallkit_colosseum01_internal08_m    (configs/osrs243/all.loc:629832)
   why= map: arena m28_48
   models=52027
   width=2
@@ -2344,7 +2344,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 47,45 shape 10 angle 2  (maps/m28_48.jl2:883)
 
-[52143] wallkit_colosseum01_internal09    (configs/all.loc:629844)
+[52143] wallkit_colosseum01_internal09    (configs/osrs243/all.loc:629844)
   why= map: arena m28_48
   models=52077
   width=2
@@ -2357,7 +2357,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 15,39 shape 10 angle 0  (maps/m28_48.jl2:884)
 
-[52144] wallkit_colosseum01_internal09_m    (configs/all.loc:629855)
+[52144] wallkit_colosseum01_internal09_m    (configs/osrs243/all.loc:629855)
   why= map: arena m28_48
   models=52077
   width=2
@@ -2371,7 +2371,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 37,17 shape 10 angle 3  (maps/m28_48.jl2:885)
 
-[52145] wallkit_colosseum01_emperor01    (configs/all.loc:629867)
+[52145] wallkit_colosseum01_emperor01    (configs/osrs243/all.loc:629867)
   why= map: arena m28_48
   shape1=0,51996
   blockwalk=1
@@ -2382,7 +2382,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 49,39 shape 0 angle 3  (maps/m28_48.jl2:886)
 
-[52146] wallkit_colosseum01_emperor01_m    (configs/all.loc:629876)
+[52146] wallkit_colosseum01_emperor01_m    (configs/osrs243/all.loc:629876)
   why= map: arena m28_48
   shape1=0,51996
   blockwalk=1
@@ -2394,7 +2394,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 49,30 shape 0 angle 1  (maps/m28_48.jl2:887)
 
-[52147] wallkit_colosseum01_emperor02    (configs/all.loc:629886)
+[52147] wallkit_colosseum01_emperor02    (configs/osrs243/all.loc:629886)
   why= map: arena m28_48
   shape1=0,52059
   shape2=1,52043
@@ -2411,7 +2411,7 @@
   placed: arena m28_48 level 0 local 48,30 shape 0 angle 1  (maps/m28_48.jl2:892)
   placed: arena m28_48 level 0 local 48,39 shape 0 angle 3  (maps/m28_48.jl2:893)
 
-[52148] wallkit_colosseum01_emperor03    (configs/all.loc:629896)
+[52148] wallkit_colosseum01_emperor03    (configs/osrs243/all.loc:629896)
   why= map: arena m28_48
   shape1=0,52035
   blockwalk=1
@@ -2423,7 +2423,7 @@
   placed: arena m28_48 level 0 local 47,32 shape 0 angle 2  (maps/m28_48.jl2:894)
   placed: arena m28_48 level 0 local 47,38 shape 0 angle 2  (maps/m28_48.jl2:895)
 
-[52149] wallkit_colosseum01_emperor04    (configs/all.loc:629905)
+[52149] wallkit_colosseum01_emperor04    (configs/osrs243/all.loc:629905)
   why= map: arena m28_48
   shape1=0,51987
   blockwalk=1
@@ -2434,7 +2434,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 47,35 shape 0 angle 2  (maps/m28_48.jl2:896)
 
-[52150] wallkit_colosseum01_emperor05    (configs/all.loc:629914)
+[52150] wallkit_colosseum01_emperor05    (configs/osrs243/all.loc:629914)
   why= map: arena m28_48
   shape1=0,52066
   blockwalk=1
@@ -2445,7 +2445,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 47,34 shape 0 angle 2  (maps/m28_48.jl2:897)
 
-[52151] wallkit_colosseum01_emperor06    (configs/all.loc:629923)
+[52151] wallkit_colosseum01_emperor06    (configs/osrs243/all.loc:629923)
   why= map: arena m28_48
   shape1=0,52076
   blockwalk=1
@@ -2456,7 +2456,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 47,36 shape 0 angle 2  (maps/m28_48.jl2:898)
 
-[52152] wallkit_colosseum01_emperor06_m    (configs/all.loc:629932)
+[52152] wallkit_colosseum01_emperor06_m    (configs/osrs243/all.loc:629932)
   why= map: arena m28_48
   shape1=0,52076
   blockwalk=1
@@ -2468,7 +2468,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 47,33 shape 0 angle 2  (maps/m28_48.jl2:899)
 
-[52153] wallkit_colosseum01_corner01    (configs/all.loc:629942)
+[52153] wallkit_colosseum01_corner01    (configs/osrs243/all.loc:629942)
   why= map: arena m28_48
   models=51993
   blockwalk=1
@@ -2481,7 +2481,7 @@
   placed: arena m28_48 level 0 local 31,17 shape 10 angle 3  (maps/m28_48.jl2:901)
   placed: arena m28_48 level 0 local 34,52 shape 10 angle 1  (maps/m28_48.jl2:902)
 
-[52154] wallkit_colosseum01_corner01_m    (configs/all.loc:629951)
+[52154] wallkit_colosseum01_corner01_m    (configs/osrs243/all.loc:629951)
   why= map: arena m28_48
   models=51993
   blockwalk=1
@@ -2495,7 +2495,7 @@
   placed: arena m28_48 level 0 local 31,52 shape 10 angle 1  (maps/m28_48.jl2:904)
   placed: arena m28_48 level 0 local 34,17 shape 10 angle 3  (maps/m28_48.jl2:905)
 
-[52155] wallkit_colosseum01_gate01    (configs/all.loc:629961)
+[52155] wallkit_colosseum01_gate01    (configs/osrs243/all.loc:629961)
   why= map: arena m28_48
   models=52014
   length=2
@@ -2507,7 +2507,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 33,18 shape 10 angle 3  (maps/m28_48.jl2:906)
 
-[52156] wallkit_colosseum01_gate02_closed    (configs/all.loc:629971)
+[52156] wallkit_colosseum01_gate02_closed    (configs/osrs243/all.loc:629971)
   why= map: arena m28_48
   models=52055
   length=2
@@ -2519,7 +2519,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 16,33 shape 10 angle 0  (maps/m28_48.jl2:907)
 
-[52157] wallkit_colosseum01_gate02_closed_m    (configs/all.loc:629981)
+[52157] wallkit_colosseum01_gate02_closed_m    (configs/osrs243/all.loc:629981)
   why= map: arena m28_48
   models=52055
   length=2
@@ -2532,7 +2532,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 16,35 shape 10 angle 0  (maps/m28_48.jl2:908)
 
-[52160] wallkit_colosseum01_gate01_m    (configs/all.loc:630019)
+[52160] wallkit_colosseum01_gate01_m    (configs/osrs243/all.loc:630019)
   why= map: arena m28_48
   models=52014
   length=2
@@ -2545,7 +2545,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 31,18 shape 10 angle 3  (maps/m28_48.jl2:909)
 
-[52165] wallkit_colosseum02_fence01    (configs/all.loc:630064)
+[52165] wallkit_colosseum02_fence01    (configs/osrs243/all.loc:630064)
   why= map: arena m28_48
   models=52016
   width=2
@@ -2560,7 +2560,7 @@
   placed: arena m28_48 level 1 local 29,16 shape 10 angle 3  (maps/m28_48.jl2:911)
   placed: arena m28_48 level 1 local 35,52 shape 10 angle 1  (maps/m28_48.jl2:912)
 
-[52166] wallkit_colosseum02_fence01_m    (configs/all.loc:630075)
+[52166] wallkit_colosseum02_fence01_m    (configs/osrs243/all.loc:630075)
   why= map: arena m28_48
   models=52016
   width=2
@@ -2576,7 +2576,7 @@
   placed: arena m28_48 level 1 local 29,52 shape 10 angle 1  (maps/m28_48.jl2:914)
   placed: arena m28_48 level 1 local 35,16 shape 10 angle 3  (maps/m28_48.jl2:915)
 
-[52167] wallkit_colosseum02_fence02    (configs/all.loc:630087)
+[52167] wallkit_colosseum02_fence02    (configs/osrs243/all.loc:630087)
   why= map: arena m28_48
   models=52013
   width=2
@@ -2590,7 +2590,7 @@
   placed: arena m28_48 level 1 local 27,17 shape 10 angle 3  (maps/m28_48.jl2:916)
   placed: arena m28_48 level 1 local 37,51 shape 10 angle 1  (maps/m28_48.jl2:917)
 
-[52168] wallkit_colosseum02_fence02_m    (configs/all.loc:630098)
+[52168] wallkit_colosseum02_fence02_m    (configs/osrs243/all.loc:630098)
   why= map: arena m28_48
   models=52013
   width=2
@@ -2605,7 +2605,7 @@
   placed: arena m28_48 level 1 local 15,29 shape 10 angle 0  (maps/m28_48.jl2:918)
   placed: arena m28_48 level 1 local 27,51 shape 10 angle 1  (maps/m28_48.jl2:919)
 
-[52169] wallkit_colosseum02_fence02a    (configs/all.loc:630110)
+[52169] wallkit_colosseum02_fence02a    (configs/osrs243/all.loc:630110)
   why= map: arena m28_48
   models=52009
   width=2
@@ -2618,7 +2618,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 49,29 shape 10 angle 2  (maps/m28_48.jl2:920)
 
-[52170] wallkit_colosseum02_fence02a_m    (configs/all.loc:630121)
+[52170] wallkit_colosseum02_fence02a_m    (configs/osrs243/all.loc:630121)
   why= map: arena m28_48
   models=52009
   width=2
@@ -2632,7 +2632,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 49,39 shape 10 angle 2  (maps/m28_48.jl2:921)
 
-[52171] wallkit_colosseum02_fence03    (configs/all.loc:630133)
+[52171] wallkit_colosseum02_fence03    (configs/osrs243/all.loc:630133)
   why= map: arena m28_48
   models=52033
   width=2
@@ -2648,7 +2648,7 @@
   placed: arena m28_48 level 1 local 39,51 shape 10 angle 1  (maps/m28_48.jl2:924)
   placed: arena m28_48 level 1 local 49,27 shape 10 angle 2  (maps/m28_48.jl2:925)
 
-[52172] wallkit_colosseum02_fence03_m    (configs/all.loc:630144)
+[52172] wallkit_colosseum02_fence03_m    (configs/osrs243/all.loc:630144)
   why= map: arena m28_48
   models=52033
   width=2
@@ -2665,7 +2665,7 @@
   placed: arena m28_48 level 1 local 39,17 shape 10 angle 3  (maps/m28_48.jl2:928)
   placed: arena m28_48 level 1 local 49,41 shape 10 angle 2  (maps/m28_48.jl2:929)
 
-[52173] wallkit_colosseum02_fence04    (configs/all.loc:630156)
+[52173] wallkit_colosseum02_fence04    (configs/osrs243/all.loc:630156)
   why= map: arena m28_48
   models=52068
   width=2
@@ -2681,7 +2681,7 @@
   placed: arena m28_48 level 1 local 41,50 shape 10 angle 1  (maps/m28_48.jl2:932)
   placed: arena m28_48 level 1 local 48,25 shape 10 angle 2  (maps/m28_48.jl2:933)
 
-[52174] wallkit_colosseum02_fence04_m    (configs/all.loc:630167)
+[52174] wallkit_colosseum02_fence04_m    (configs/osrs243/all.loc:630167)
   why= map: arena m28_48
   models=52068
   width=2
@@ -2698,7 +2698,7 @@
   placed: arena m28_48 level 1 local 41,18 shape 10 angle 3  (maps/m28_48.jl2:936)
   placed: arena m28_48 level 1 local 48,43 shape 10 angle 2  (maps/m28_48.jl2:937)
 
-[52175] wallkit_colosseum02_fence05    (configs/all.loc:630179)
+[52175] wallkit_colosseum02_fence05    (configs/osrs243/all.loc:630179)
   why= map: arena m28_48
   models=52050
   width=2
@@ -2713,7 +2713,7 @@
   placed: arena m28_48 level 1 local 43,49 shape 10 angle 1  (maps/m28_48.jl2:939)
   placed: arena m28_48 level 1 local 47,23 shape 10 angle 2  (maps/m28_48.jl2:940)
 
-[52176] wallkit_colosseum02_fence05_m    (configs/all.loc:630190)
+[52176] wallkit_colosseum02_fence05_m    (configs/osrs243/all.loc:630190)
   why= map: arena m28_48
   models=52050
   width=2
@@ -2728,7 +2728,7 @@
   placed: arena m28_48 level 1 local 17,23 shape 10 angle 0  (maps/m28_48.jl2:941)
   placed: arena m28_48 level 1 local 43,19 shape 10 angle 3  (maps/m28_48.jl2:942)
 
-[52177] wallkit_colosseum02_fence06    (configs/all.loc:630202)
+[52177] wallkit_colosseum02_fence06    (configs/osrs243/all.loc:630202)
   why= map: arena m28_48
   models=52029
   width=3
@@ -2744,7 +2744,7 @@
   placed: arena m28_48 level 1 local 45,20 shape 10 angle 2  (maps/m28_48.jl2:945)
   placed: arena m28_48 level 1 local 45,47 shape 10 angle 1  (maps/m28_48.jl2:946)
 
-[52178] wallkit_colosseum02_fence07    (configs/all.loc:630213)
+[52178] wallkit_colosseum02_fence07    (configs/osrs243/all.loc:630213)
   why= map: arena m28_48
   models=52025
   width=2
@@ -2757,7 +2757,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 21,19 shape 10 angle 3  (maps/m28_48.jl2:947)
 
-[52179] wallkit_colosseum02_fence07_m    (configs/all.loc:630224)
+[52179] wallkit_colosseum02_fence07_m    (configs/osrs243/all.loc:630224)
   why= map: arena m28_48
   models=52025
   width=2
@@ -2771,7 +2771,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 21,49 shape 10 angle 1  (maps/m28_48.jl2:948)
 
-[52181] wallkit_colosseum02_fence08_m    (configs/all.loc:630247)
+[52181] wallkit_colosseum02_fence08_m    (configs/osrs243/all.loc:630247)
   why= map: arena m28_48
   models=52036
   width=2
@@ -2785,7 +2785,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 47,45 shape 10 angle 2  (maps/m28_48.jl2:949)
 
-[52182] wallkit_colosseum02_fence09    (configs/all.loc:630259)
+[52182] wallkit_colosseum02_fence09    (configs/osrs243/all.loc:630259)
   why= map: arena m28_48
   models=52037
   width=2
@@ -2798,7 +2798,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 15,39 shape 10 angle 0  (maps/m28_48.jl2:950)
 
-[52183] wallkit_colosseum02_fence09_m    (configs/all.loc:630270)
+[52183] wallkit_colosseum02_fence09_m    (configs/osrs243/all.loc:630270)
   why= map: arena m28_48
   models=52037
   width=2
@@ -2812,7 +2812,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 37,17 shape 10 angle 3  (maps/m28_48.jl2:951)
 
-[52185] wallkit_colosseum02_fence12    (configs/all.loc:630293)
+[52185] wallkit_colosseum02_fence12    (configs/osrs243/all.loc:630293)
   why= map: arena m28_48
   models=52002
   blockwalk=1
@@ -2830,7 +2830,7 @@
   placed: arena m28_48 level 2 local 34,15 shape 10 angle 3  (maps/m28_48.jl2:958)
   placed: arena m28_48 level 2 local 34,18 shape 10 angle 2  (maps/m28_48.jl2:959)
 
-[52186] wallkit_colosseum02_fence13    (configs/all.loc:630302)
+[52186] wallkit_colosseum02_fence13    (configs/osrs243/all.loc:630302)
   why= map: arena m28_48
   models=52028
   blockwalk=1
@@ -2848,7 +2848,7 @@
   placed: arena m28_48 level 2 local 33,18 shape 10 angle 1  (maps/m28_48.jl2:966)
   placed: arena m28_48 level 2 local 34,16 shape 10 angle 2  (maps/m28_48.jl2:967)
 
-[52187] wallkit_colosseum02_fence13_m    (configs/all.loc:630311)
+[52187] wallkit_colosseum02_fence13_m    (configs/osrs243/all.loc:630311)
   why= map: arena m28_48
   models=52028
   blockwalk=1
@@ -2867,7 +2867,7 @@
   placed: arena m28_48 level 2 local 33,15 shape 10 angle 3  (maps/m28_48.jl2:974)
   placed: arena m28_48 level 2 local 34,17 shape 10 angle 2  (maps/m28_48.jl2:975)
 
-[52188] wallkit_colosseum02_emperor01    (configs/all.loc:630321)
+[52188] wallkit_colosseum02_emperor01    (configs/osrs243/all.loc:630321)
   why= map: arena m28_48
   shape1=0,52012
   shape2=1,52046
@@ -2886,7 +2886,7 @@
   placed: arena m28_48 level 1 local 51,30 shape 0 angle 1  (maps/m28_48.jl2:982)
   placed: arena m28_48 level 1 local 52,39 shape 0 angle 3  (maps/m28_48.jl2:983)
 
-[52189] wallkit_colosseum02_emperor01_m    (configs/all.loc:630331)
+[52189] wallkit_colosseum02_emperor01_m    (configs/osrs243/all.loc:630331)
   why= map: arena m28_48
   shape1=0,52012
   shape2=1,52046
@@ -2904,7 +2904,7 @@
   placed: arena m28_48 level 1 local 51,39 shape 0 angle 3  (maps/m28_48.jl2:988)
   placed: arena m28_48 level 1 local 52,30 shape 0 angle 1  (maps/m28_48.jl2:989)
 
-[52190] wallkit_colosseum02_emperor02    (configs/all.loc:630342)
+[52190] wallkit_colosseum02_emperor02    (configs/osrs243/all.loc:630342)
   why= map: arena m28_48
   shape1=0,51988
   blockwalk=1
@@ -2915,7 +2915,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 47,35 shape 0 angle 2  (maps/m28_48.jl2:990)
 
-[52191] wallkit_colosseum02_emperor02_m    (configs/all.loc:630351)
+[52191] wallkit_colosseum02_emperor02_m    (configs/osrs243/all.loc:630351)
   why= map: arena m28_48
   shape1=0,51988
   blockwalk=1
@@ -2927,7 +2927,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 47,34 shape 0 angle 2  (maps/m28_48.jl2:991)
 
-[52192] wallkit_colosseum02_emperor03    (configs/all.loc:630361)
+[52192] wallkit_colosseum02_emperor03    (configs/osrs243/all.loc:630361)
   why= map: arena m28_48
   shape1=0,52003
   blockwalk=1
@@ -2938,7 +2938,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 47,36 shape 0 angle 2  (maps/m28_48.jl2:992)
 
-[52193] wallkit_colosseum02_emperor03_m    (configs/all.loc:630370)
+[52193] wallkit_colosseum02_emperor03_m    (configs/osrs243/all.loc:630370)
   why= map: arena m28_48
   shape1=0,52003
   blockwalk=1
@@ -2950,7 +2950,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 47,33 shape 0 angle 2  (maps/m28_48.jl2:993)
 
-[52194] wallkit_colosseum02_emperor04    (configs/all.loc:630380)
+[52194] wallkit_colosseum02_emperor04    (configs/osrs243/all.loc:630380)
   why= map: arena m28_48
   shape1=22,51986
   blockwalk=1
@@ -2961,7 +2961,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 48,35 shape 22 angle 2  (maps/m28_48.jl2:994)
 
-[52195] wallkit_colosseum02_emperor04_m    (configs/all.loc:630389)
+[52195] wallkit_colosseum02_emperor04_m    (configs/osrs243/all.loc:630389)
   why= map: arena m28_48
   shape1=22,51986
   blockwalk=1
@@ -2973,7 +2973,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 48,34 shape 22 angle 2  (maps/m28_48.jl2:995)
 
-[52196] wallkit_colosseum02_emperor05    (configs/all.loc:630399)
+[52196] wallkit_colosseum02_emperor05    (configs/osrs243/all.loc:630399)
   why= map: arena m28_48
   shape1=22,52007
   blockwalk=1
@@ -2984,7 +2984,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 48,36 shape 22 angle 2  (maps/m28_48.jl2:996)
 
-[52197] wallkit_colosseum02_emperor05_m    (configs/all.loc:630408)
+[52197] wallkit_colosseum02_emperor05_m    (configs/osrs243/all.loc:630408)
   why= map: arena m28_48
   shape1=22,52007
   blockwalk=1
@@ -2996,7 +2996,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 48,33 shape 22 angle 2  (maps/m28_48.jl2:997)
 
-[52198] wallkit_colosseum02_gate01    (configs/all.loc:630418)
+[52198] wallkit_colosseum02_gate01    (configs/osrs243/all.loc:630418)
   why= map: arena m28_48
   models=52031
   length=2
@@ -3009,7 +3009,7 @@
   placed: arena m28_48 level 1 local 16,33 shape 10 angle 0  (maps/m28_48.jl2:998)
   placed: arena m28_48 level 1 local 33,18 shape 10 angle 3  (maps/m28_48.jl2:999)
 
-[52199] wallkit_colosseum02_gate01_m    (configs/all.loc:630428)
+[52199] wallkit_colosseum02_gate01_m    (configs/osrs243/all.loc:630428)
   why= map: arena m28_48
   models=52031
   length=2
@@ -3023,7 +3023,7 @@
   placed: arena m28_48 level 1 local 16,35 shape 10 angle 0  (maps/m28_48.jl2:1000)
   placed: arena m28_48 level 1 local 31,18 shape 10 angle 3  (maps/m28_48.jl2:1001)
 
-[52200] wallkit_colosseum02_gate02    (configs/all.loc:630439)
+[52200] wallkit_colosseum02_gate02    (configs/osrs243/all.loc:630439)
   why= map: arena m28_48
   models=52023
   blockwalk=1
@@ -3045,7 +3045,7 @@
   placed: arena m28_48 level 1 local 34,16 shape 10 angle 0  (maps/m28_48.jl2:1012)
   placed: arena m28_48 level 1 local 34,17 shape 10 angle 0  (maps/m28_48.jl2:1013)
 
-[52201] wallkit_colosseum02_gate03    (configs/all.loc:630448)
+[52201] wallkit_colosseum02_gate03    (configs/osrs243/all.loc:630448)
   why= map: arena m28_48
   models=52065
   blockwalk=1
@@ -3059,7 +3059,7 @@
   placed: arena m28_48 level 1 local 31,15 shape 10 angle 1  (maps/m28_48.jl2:1016)
   placed: arena m28_48 level 1 local 34,15 shape 10 angle 0  (maps/m28_48.jl2:1017)
 
-[52203] wallkit_colosseum02_gate04    (configs/all.loc:630467)
+[52203] wallkit_colosseum02_gate04    (configs/osrs243/all.loc:630467)
   why= map: arena m28_48
   models=52045
   blockwalk=1
@@ -3078,7 +3078,7 @@
   placed: arena m28_48 level 1 local 33,16 shape 10 angle 2  (maps/m28_48.jl2:1024)
   placed: arena m28_48 level 1 local 33,17 shape 10 angle 2  (maps/m28_48.jl2:1025)
 
-[52204] wallkit_colosseum02_wall01    (configs/all.loc:630477)
+[52204] wallkit_colosseum02_wall01    (configs/osrs243/all.loc:630477)
   why= map: arena m28_48
   models=52051
   length=5
@@ -3090,7 +3090,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 53,30 shape 10 angle 2  (maps/m28_48.jl2:1026)
 
-[52205] wallkit_colosseum02_wall01_m    (configs/all.loc:630487)
+[52205] wallkit_colosseum02_wall01_m    (configs/osrs243/all.loc:630487)
   why= map: arena m28_48
   models=52051
   length=5
@@ -3103,7 +3103,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 53,35 shape 10 angle 2  (maps/m28_48.jl2:1027)
 
-[52206] wallkit_colosseum02_wall02    (configs/all.loc:630498)
+[52206] wallkit_colosseum02_wall02    (configs/osrs243/all.loc:630498)
   why= map: arena m28_48
   models=52061
   length=5
@@ -3115,7 +3115,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 55,35 shape 10 angle 0  (maps/m28_48.jl2:1028)
 
-[52207] wallkit_colosseum02_wall02_m    (configs/all.loc:630508)
+[52207] wallkit_colosseum02_wall02_m    (configs/osrs243/all.loc:630508)
   why= map: arena m28_48
   models=52061
   length=5
@@ -3128,7 +3128,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 55,30 shape 10 angle 0  (maps/m28_48.jl2:1029)
 
-[52208] wallkit_colosseum02_wall03    (configs/all.loc:630519)
+[52208] wallkit_colosseum02_wall03    (configs/osrs243/all.loc:630519)
   why= map: arena m28_48
   models=52017
   blockwalk=1
@@ -3141,7 +3141,7 @@
   placed: arena m28_48 level 1 local 54,30 shape 10 angle 1  (maps/m28_48.jl2:1030)
   placed: arena m28_48 level 1 local 54,39 shape 10 angle 3  (maps/m28_48.jl2:1031)
 
-[52209] entrance_colosseum01_floor01    (configs/all.loc:630529)
+[52209] entrance_colosseum01_floor01    (configs/osrs243/all.loc:630529)
   why= map: arena m28_48
   shape1=22,51280
   blockwalk=1
@@ -3162,7 +3162,7 @@
   placed: arena m28_48 level 1 local 32,14 shape 22 angle 2  (maps/m28_48.jl2:1043)
   placed: ... 4 more placements
 
-[52210] entrance_colosseum01_floor01a    (configs/all.loc:630536)
+[52210] entrance_colosseum01_floor01a    (configs/osrs243/all.loc:630536)
   why= map: arena m28_48
   shape1=22,51280
   blockwalk=1
@@ -3182,7 +3182,7 @@
   placed: arena m28_48 level 1 local 26,15 shape 22 angle 3  (maps/m28_48.jl2:1059)
   placed: ... 32 more placements
 
-[52211] entrance_colosseum01_floor02    (configs/all.loc:630542)
+[52211] entrance_colosseum01_floor02    (configs/osrs243/all.loc:630542)
   why= map: arena m28_48
   shape1=22,51290
   blockwalk=1
@@ -3203,7 +3203,7 @@
   placed: arena m28_48 level 1 local 34,10 shape 22 angle 2  (maps/m28_48.jl2:1103)
   placed: ... 6 more placements
 
-[52212] entrance_colosseum01_floor03    (configs/all.loc:630549)
+[52212] entrance_colosseum01_floor03    (configs/osrs243/all.loc:630549)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3215,7 +3215,7 @@
   placed: arena m28_48 level 1 local 32,10 shape 22 angle 2  (maps/m28_48.jl2:1112)
   placed: arena m28_48 level 1 local 33,10 shape 22 angle 2  (maps/m28_48.jl2:1113)
 
-[52213] entrance_colosseum01_floor03a    (configs/all.loc:630556)
+[52213] entrance_colosseum01_floor03a    (configs/osrs243/all.loc:630556)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3236,7 +3236,7 @@
   placed: arena m28_48 level 1 local 56,34 shape 22 angle 1  (maps/m28_48.jl2:1125)
   placed: ... 6 more placements
 
-[52214] entrance_colosseum01_floor04    (configs/all.loc:630563)
+[52214] entrance_colosseum01_floor04    (configs/osrs243/all.loc:630563)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3257,7 +3257,7 @@
   placed: arena m28_48 level 1 local 54,41 shape 22 angle 0  (maps/m28_48.jl2:1143)
   placed: ... 2 more placements
 
-[52215] entrance_colosseum01_floor04a    (configs/all.loc:630570)
+[52215] entrance_colosseum01_floor04a    (configs/osrs243/all.loc:630570)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3271,7 +3271,7 @@
   placed: arena m28_48 level 1 local 40,12 shape 22 angle 1  (maps/m28_48.jl2:1150)
   placed: arena m28_48 level 1 local 40,57 shape 22 angle 1  (maps/m28_48.jl2:1151)
 
-[52216] entrance_colosseum01_floor05    (configs/all.loc:630577)
+[52216] entrance_colosseum01_floor05    (configs/osrs243/all.loc:630577)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3291,7 +3291,7 @@
   placed: arena m28_48 level 1 local 53,28 shape 22 angle 2  (maps/m28_48.jl2:1162)
   placed: arena m28_48 level 1 local 53,41 shape 22 angle 0  (maps/m28_48.jl2:1163)
 
-[52217] entrance_colosseum01_floor05a    (configs/all.loc:630584)
+[52217] entrance_colosseum01_floor05a    (configs/osrs243/all.loc:630584)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3305,7 +3305,7 @@
   placed: arena m28_48 level 1 local 40,13 shape 22 angle 1  (maps/m28_48.jl2:1168)
   placed: arena m28_48 level 1 local 40,56 shape 22 angle 1  (maps/m28_48.jl2:1169)
 
-[52218] entrance_colosseum01_floor06    (configs/all.loc:630591)
+[52218] entrance_colosseum01_floor06    (configs/osrs243/all.loc:630591)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3325,7 +3325,7 @@
   placed: arena m28_48 level 1 local 52,28 shape 22 angle 2  (maps/m28_48.jl2:1180)
   placed: arena m28_48 level 1 local 52,41 shape 22 angle 0  (maps/m28_48.jl2:1181)
 
-[52219] entrance_colosseum01_floor06a    (configs/all.loc:630598)
+[52219] entrance_colosseum01_floor06a    (configs/osrs243/all.loc:630598)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3339,7 +3339,7 @@
   placed: arena m28_48 level 1 local 40,14 shape 22 angle 1  (maps/m28_48.jl2:1186)
   placed: arena m28_48 level 1 local 40,55 shape 22 angle 1  (maps/m28_48.jl2:1187)
 
-[52220] entrance_colosseum01_floor07    (configs/all.loc:630605)
+[52220] entrance_colosseum01_floor07    (configs/osrs243/all.loc:630605)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3350,7 +3350,7 @@
   placed: arena m28_48 level 1 local 31,14 shape 22 angle 3  (maps/m28_48.jl2:1190)
   placed: arena m28_48 level 1 local 34,14 shape 22 angle 1  (maps/m28_48.jl2:1191)
 
-[52221] entrance_colosseum01_floor07a    (configs/all.loc:630611)
+[52221] entrance_colosseum01_floor07a    (configs/osrs243/all.loc:630611)
   why= map: arena m28_48
   shape1=22,51288
   blockwalk=1
@@ -3371,7 +3371,7 @@
   placed: arena m28_48 level 1 local 40,54 shape 22 angle 1  (maps/m28_48.jl2:1203)
   placed: ... 2 more placements
 
-[52222] entrance_colosseum02_door01    (configs/all.loc:630618)
+[52222] entrance_colosseum02_door01    (configs/osrs243/all.loc:630618)
   why= map: arena m28_48
   models=51276
   blockwalk=1
@@ -3382,7 +3382,7 @@
   placed: arena m28_48 level 1 local 8,34 shape 10 angle 0  (maps/m28_48.jl2:1206)
   placed: arena m28_48 level 1 local 33,10 shape 10 angle 3  (maps/m28_48.jl2:1207)
 
-[52223] entrance_colosseum02_door01_m    (configs/all.loc:630626)
+[52223] entrance_colosseum02_door01_m    (configs/osrs243/all.loc:630626)
   why= map: arena m28_48
   models=51276
   blockwalk=1
@@ -3394,7 +3394,7 @@
   placed: arena m28_48 level 1 local 8,35 shape 10 angle 0  (maps/m28_48.jl2:1208)
   placed: arena m28_48 level 1 local 32,10 shape 10 angle 3  (maps/m28_48.jl2:1209)
 
-[52224] entrance_colosseum02_side02    (configs/all.loc:630635)
+[52224] entrance_colosseum02_side02    (configs/osrs243/all.loc:630635)
   why= map: arena m28_48
   models=51287
   blockwalk=1
@@ -3411,7 +3411,7 @@
   placed: arena m28_48 level 1 local 38,57 shape 10 angle 0  (maps/m28_48.jl2:1216)
   placed: arena m28_48 level 1 local 40,12 shape 10 angle 2  (maps/m28_48.jl2:1217)
 
-[52225] entrance_colosseum02_side02_m    (configs/all.loc:630643)
+[52225] entrance_colosseum02_side02_m    (configs/osrs243/all.loc:630643)
   why= map: arena m28_48
   models=51287
   blockwalk=1
@@ -3429,7 +3429,7 @@
   placed: arena m28_48 level 1 local 38,12 shape 10 angle 0  (maps/m28_48.jl2:1224)
   placed: arena m28_48 level 1 local 40,57 shape 10 angle 2  (maps/m28_48.jl2:1225)
 
-[52226] entrance_colosseum02_side03    (configs/all.loc:630652)
+[52226] entrance_colosseum02_side03    (configs/osrs243/all.loc:630652)
   why= map: arena m28_48
   models=51285
   blockwalk=1
@@ -3443,7 +3443,7 @@
   placed: arena m28_48 level 1 local 34,12 shape 10 angle 2  (maps/m28_48.jl2:1229)
   placed: arena m28_48 level 1 local 38,56 shape 10 angle 0  (maps/m28_48.jl2:1230)
 
-[52227] entrance_colosseum02_side03_m    (configs/all.loc:630660)
+[52227] entrance_colosseum02_side03_m    (configs/osrs243/all.loc:630660)
   why= map: arena m28_48
   models=51285
   blockwalk=1
@@ -3458,7 +3458,7 @@
   placed: arena m28_48 level 1 local 31,12 shape 10 angle 0  (maps/m28_48.jl2:1234)
   placed: arena m28_48 level 1 local 38,13 shape 10 angle 0  (maps/m28_48.jl2:1235)
 
-[52228] entrance_colosseum02_side04    (configs/all.loc:630669)
+[52228] entrance_colosseum02_side04    (configs/osrs243/all.loc:630669)
   why= map: arena m28_48
   models=51279
   blockwalk=1
@@ -3472,7 +3472,7 @@
   placed: arena m28_48 level 1 local 34,13 shape 10 angle 2  (maps/m28_48.jl2:1239)
   placed: arena m28_48 level 1 local 38,55 shape 10 angle 0  (maps/m28_48.jl2:1240)
 
-[52229] entrance_colosseum02_side04_m    (configs/all.loc:630677)
+[52229] entrance_colosseum02_side04_m    (configs/osrs243/all.loc:630677)
   why= map: arena m28_48
   models=51279
   blockwalk=1
@@ -3487,7 +3487,7 @@
   placed: arena m28_48 level 1 local 31,13 shape 10 angle 0  (maps/m28_48.jl2:1244)
   placed: arena m28_48 level 1 local 38,14 shape 10 angle 0  (maps/m28_48.jl2:1245)
 
-[52230] entrance_colosseum02_side05    (configs/all.loc:630686)
+[52230] entrance_colosseum02_side05    (configs/osrs243/all.loc:630686)
   why= map: arena m28_48
   models=51283
   blockwalk=1
@@ -3497,7 +3497,7 @@
   placed: arena m28_48 level 1 local 12,33 shape 10 angle 3  (maps/m28_48.jl2:1246)
   placed: arena m28_48 level 1 local 34,14 shape 10 angle 2  (maps/m28_48.jl2:1247)
 
-[52231] entrance_colosseum02_side05_m    (configs/all.loc:630693)
+[52231] entrance_colosseum02_side05_m    (configs/osrs243/all.loc:630693)
   why= map: arena m28_48
   models=51283
   blockwalk=1
@@ -3508,7 +3508,7 @@
   placed: arena m28_48 level 1 local 12,36 shape 10 angle 1  (maps/m28_48.jl2:1248)
   placed: arena m28_48 level 1 local 31,14 shape 10 angle 0  (maps/m28_48.jl2:1249)
 
-[52233] entrance_colosseum02_door02    (configs/all.loc:630709)
+[52233] entrance_colosseum02_door02    (configs/osrs243/all.loc:630709)
   why= map: arena m28_48
   models=51289
   blockwalk=1
@@ -3523,7 +3523,7 @@
   placed: arena m28_48 level 1 local 39,11 shape 10 angle 3  (maps/m28_48.jl2:1254)
   placed: arena m28_48 level 1 local 39,58 shape 10 angle 1  (maps/m28_48.jl2:1255)
 
-[52234] entrance_colosseum02_side06    (configs/all.loc:630717)
+[52234] entrance_colosseum02_side06    (configs/osrs243/all.loc:630717)
   why= map: arena m28_48
   models=51285
   blockwalk=1
@@ -3535,7 +3535,7 @@
   placed: arena m28_48 level 1 local 25,56 shape 10 angle 0  (maps/m28_48.jl2:1257)
   placed: arena m28_48 level 1 local 40,13 shape 10 angle 2  (maps/m28_48.jl2:1258)
 
-[52235] entrance_colosseum02_side06_m    (configs/all.loc:630725)
+[52235] entrance_colosseum02_side06_m    (configs/osrs243/all.loc:630725)
   why= map: arena m28_48
   models=51285
   blockwalk=1
@@ -3548,7 +3548,7 @@
   placed: arena m28_48 level 1 local 25,13 shape 10 angle 0  (maps/m28_48.jl2:1260)
   placed: arena m28_48 level 1 local 40,56 shape 10 angle 2  (maps/m28_48.jl2:1261)
 
-[52236] entrance_colosseum02_side07    (configs/all.loc:630734)
+[52236] entrance_colosseum02_side07    (configs/osrs243/all.loc:630734)
   why= map: arena m28_48
   models=51279
   blockwalk=1
@@ -3560,7 +3560,7 @@
   placed: arena m28_48 level 1 local 25,55 shape 10 angle 0  (maps/m28_48.jl2:1263)
   placed: arena m28_48 level 1 local 40,14 shape 10 angle 2  (maps/m28_48.jl2:1264)
 
-[52237] entrance_colosseum02_side07_m    (configs/all.loc:630742)
+[52237] entrance_colosseum02_side07_m    (configs/osrs243/all.loc:630742)
   why= map: arena m28_48
   models=51279
   blockwalk=1
@@ -3573,7 +3573,7 @@
   placed: arena m28_48 level 1 local 25,14 shape 10 angle 0  (maps/m28_48.jl2:1266)
   placed: arena m28_48 level 1 local 40,55 shape 10 angle 2  (maps/m28_48.jl2:1267)
 
-[52238] entrance_colosseum02_side08    (configs/all.loc:630751)
+[52238] entrance_colosseum02_side08    (configs/osrs243/all.loc:630751)
   why= map: arena m28_48
   models=51283
   blockwalk=1
@@ -3588,7 +3588,7 @@
   placed: arena m28_48 level 1 local 38,54 shape 10 angle 0  (maps/m28_48.jl2:1272)
   placed: arena m28_48 level 1 local 40,15 shape 10 angle 2  (maps/m28_48.jl2:1273)
 
-[52239] entrance_colosseum02_side08_m    (configs/all.loc:630759)
+[52239] entrance_colosseum02_side08_m    (configs/osrs243/all.loc:630759)
   why= map: arena m28_48
   models=51283
   blockwalk=1
@@ -3604,7 +3604,7 @@
   placed: arena m28_48 level 1 local 38,15 shape 10 angle 0  (maps/m28_48.jl2:1278)
   placed: arena m28_48 level 1 local 40,54 shape 10 angle 2  (maps/m28_48.jl2:1279)
 
-[52240] entrance_colosseum02_corner01    (configs/all.loc:630768)
+[52240] entrance_colosseum02_corner01    (configs/osrs243/all.loc:630768)
   why= map: arena m28_48
   models=51281
   blockwalk=1
@@ -3621,7 +3621,7 @@
   placed: arena m28_48 level 1 local 38,11 shape 10 angle 0  (maps/m28_48.jl2:1286)
   placed: arena m28_48 level 1 local 40,58 shape 10 angle 2  (maps/m28_48.jl2:1287)
 
-[52241] entrance_colosseum02_corner01_m    (configs/all.loc:630776)
+[52241] entrance_colosseum02_corner01_m    (configs/osrs243/all.loc:630776)
   why= map: arena m28_48
   models=51281
   blockwalk=1
@@ -3639,7 +3639,7 @@
   placed: arena m28_48 level 1 local 38,58 shape 10 angle 0  (maps/m28_48.jl2:1294)
   placed: arena m28_48 level 1 local 40,11 shape 10 angle 2  (maps/m28_48.jl2:1295)
 
-[52242] entrance_colosseum03_back01    (configs/all.loc:630785)
+[52242] entrance_colosseum03_back01    (configs/osrs243/all.loc:630785)
   why= map: arena m28_48
   models=51284
   blockwalk=1
@@ -3660,7 +3660,7 @@
   placed: arena m28_48 level 1 local 56,39 shape 10 angle 2  (maps/m28_48.jl2:1306)
   placed: arena m28_48 level 1 local 56,40 shape 10 angle 2  (maps/m28_48.jl2:1307)
 
-[52243] entrance_colosseum03_corner01    (configs/all.loc:630793)
+[52243] entrance_colosseum03_corner01    (configs/osrs243/all.loc:630793)
   why= map: arena m28_48
   models=51281
   blockwalk=1
@@ -3670,7 +3670,7 @@
   offsety=256
   placed: arena m28_48 level 1 local 56,28 shape 10 angle 3  (maps/m28_48.jl2:1308)
 
-[52244] entrance_colosseum03_corner01_m    (configs/all.loc:630801)
+[52244] entrance_colosseum03_corner01_m    (configs/osrs243/all.loc:630801)
   why= map: arena m28_48
   models=51281
   blockwalk=1
@@ -3681,7 +3681,7 @@
   offsety=256
   placed: arena m28_48 level 1 local 56,41 shape 10 angle 1  (maps/m28_48.jl2:1309)
 
-[52245] entrance_colosseum03_side01    (configs/all.loc:630810)
+[52245] entrance_colosseum03_side01    (configs/osrs243/all.loc:630810)
   why= map: arena m28_48
   models=51278
   blockwalk=1
@@ -3691,7 +3691,7 @@
   offsety=128
   placed: arena m28_48 level 1 local 55,41 shape 10 angle 1  (maps/m28_48.jl2:1310)
 
-[52246] entrance_colosseum03_side01_m    (configs/all.loc:630818)
+[52246] entrance_colosseum03_side01_m    (configs/osrs243/all.loc:630818)
   why= map: arena m28_48
   models=51278
   blockwalk=1
@@ -3702,7 +3702,7 @@
   offsety=128
   placed: arena m28_48 level 1 local 55,28 shape 10 angle 3  (maps/m28_48.jl2:1311)
 
-[52247] entrance_colosseum03_side02    (configs/all.loc:630827)
+[52247] entrance_colosseum03_side02    (configs/osrs243/all.loc:630827)
   why= map: arena m28_48
   models=51275
   blockwalk=1
@@ -3712,7 +3712,7 @@
   offsety=128
   placed: arena m28_48 level 1 local 54,41 shape 10 angle 1  (maps/m28_48.jl2:1312)
 
-[52248] entrance_colosseum03_side02_m    (configs/all.loc:630835)
+[52248] entrance_colosseum03_side02_m    (configs/osrs243/all.loc:630835)
   why= map: arena m28_48
   models=51275
   blockwalk=1
@@ -3723,7 +3723,7 @@
   offsety=128
   placed: arena m28_48 level 1 local 54,28 shape 10 angle 3  (maps/m28_48.jl2:1313)
 
-[52249] entrance_colosseum03_side03    (configs/all.loc:630844)
+[52249] entrance_colosseum03_side03    (configs/osrs243/all.loc:630844)
   why= map: arena m28_48
   models=51282
   blockwalk=1
@@ -3733,7 +3733,7 @@
   offsety=96
   placed: arena m28_48 level 1 local 53,41 shape 10 angle 1  (maps/m28_48.jl2:1314)
 
-[52250] entrance_colosseum03_side03_m    (configs/all.loc:630852)
+[52250] entrance_colosseum03_side03_m    (configs/osrs243/all.loc:630852)
   why= map: arena m28_48
   models=51282
   blockwalk=1
@@ -3744,7 +3744,7 @@
   offsety=96
   placed: arena m28_48 level 1 local 53,28 shape 10 angle 3  (maps/m28_48.jl2:1315)
 
-[52251] entrance_colosseum03_side04    (configs/all.loc:630861)
+[52251] entrance_colosseum03_side04    (configs/osrs243/all.loc:630861)
   why= map: arena m28_48
   models=51286
   blockwalk=1
@@ -3754,7 +3754,7 @@
   offsety=64
   placed: arena m28_48 level 1 local 52,41 shape 10 angle 1  (maps/m28_48.jl2:1316)
 
-[52252] entrance_colosseum03_side04_m    (configs/all.loc:630869)
+[52252] entrance_colosseum03_side04_m    (configs/osrs243/all.loc:630869)
   why= map: arena m28_48
   models=51286
   blockwalk=1
@@ -3765,7 +3765,7 @@
   offsety=64
   placed: arena m28_48 level 1 local 52,28 shape 10 angle 3  (maps/m28_48.jl2:1317)
 
-[52253] entrance_colosseum03_side05    (configs/all.loc:630878)
+[52253] entrance_colosseum03_side05    (configs/osrs243/all.loc:630878)
   why= map: arena m28_48
   models=51277
   blockwalk=1
@@ -3775,7 +3775,7 @@
   offsety=32
   placed: arena m28_48 level 1 local 51,41 shape 10 angle 1  (maps/m28_48.jl2:1318)
 
-[52254] entrance_colosseum03_side05_m    (configs/all.loc:630886)
+[52254] entrance_colosseum03_side05_m    (configs/osrs243/all.loc:630886)
   why= map: arena m28_48
   models=51277
   blockwalk=1
@@ -3786,7 +3786,7 @@
   offsety=32
   placed: arena m28_48 level 1 local 51,28 shape 10 angle 3  (maps/m28_48.jl2:1319)
 
-[52255] wallkit_colosseum03_wall01    (configs/all.loc:630895)
+[52255] wallkit_colosseum03_wall01    (configs/osrs243/all.loc:630895)
   why= map: arena m28_48
   shape1=0,52010
   shape2=1,52072
@@ -3811,7 +3811,7 @@
   placed: arena m28_48 level 1 local 5,21 shape 1 angle 1  (maps/m28_48.jl2:1331)
   placed: ... 204 more placements
 
-[52256] wallkit_colosseum03_wall01_m    (configs/all.loc:630906)
+[52256] wallkit_colosseum03_wall01_m    (configs/osrs243/all.loc:630906)
   why= map: arena m28_48
   shape1=0,52074
   shape2=1,52070
@@ -3836,7 +3836,7 @@
   placed: arena m28_48 level 1 local 5,23 shape 0 angle 2  (maps/m28_48.jl2:1547)
   placed: ... 204 more placements
 
-[52257] wallkit_colosseum03_roof01    (configs/all.loc:630917)
+[52257] wallkit_colosseum03_roof01    (configs/osrs243/all.loc:630917)
   why= map: arena m28_48
   shape1=14,52062
   shape2=17,52008
@@ -3861,7 +3861,7 @@
   placed: arena m28_48 level 2 local 5,35 shape 17 angle 0  (maps/m28_48.jl2:1763)
   placed: ... 464 more placements
 
-[52258] wallkit_colosseum04_wall01    (configs/all.loc:630928)
+[52258] wallkit_colosseum04_wall01    (configs/osrs243/all.loc:630928)
   why= map: arena m28_48
   shape1=0,52001
   shape2=1,51992
@@ -3886,7 +3886,7 @@
   placed: arena m28_48 level 0 local 6,18 shape 1 angle 1  (maps/m28_48.jl2:2239)
   placed: ... 98 more placements
 
-[52259] wallkit_colosseum04_wall01_m    (configs/all.loc:630939)
+[52259] wallkit_colosseum04_wall01_m    (configs/osrs243/all.loc:630939)
   why= map: arena m28_48
   shape1=0,52060
   shape2=1,52058
@@ -3911,7 +3911,7 @@
   placed: arena m28_48 level 0 local 6,20 shape 0 angle 2  (maps/m28_48.jl2:2349)
   placed: ... 98 more placements
 
-[52260] wallkit_colosseum04_wall02    (configs/all.loc:630950)
+[52260] wallkit_colosseum04_wall02    (configs/osrs243/all.loc:630950)
   why= map: arena m28_48
   shape1=0,51989
   blockwalk=1
@@ -3923,7 +3923,7 @@
   placed: arena m28_48 level 0 local 4,31 shape 0 angle 2  (maps/m28_48.jl2:2448)
   placed: arena m28_48 level 0 local 4,37 shape 0 angle 2  (maps/m28_48.jl2:2449)
 
-[52261] wallkit_colosseum04_wall02_m    (configs/all.loc:630959)
+[52261] wallkit_colosseum04_wall02_m    (configs/osrs243/all.loc:630959)
   why= map: arena m28_48
   shape1=0,52047
   blockwalk=1
@@ -3935,7 +3935,7 @@
   placed: arena m28_48 level 0 local 4,32 shape 0 angle 2  (maps/m28_48.jl2:2450)
   placed: arena m28_48 level 0 local 4,38 shape 0 angle 2  (maps/m28_48.jl2:2451)
 
-[52262] wallkit_colosseum04_entrance01    (configs/all.loc:630968)
+[52262] wallkit_colosseum04_entrance01    (configs/osrs243/all.loc:630968)
   why= map: arena m28_48
   shape1=0,52075
   blockwalk=1
@@ -3946,7 +3946,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 4,36 shape 0 angle 2  (maps/m28_48.jl2:2452)
 
-[52263] wallkit_colosseum04_entrance01_m    (configs/all.loc:630977)
+[52263] wallkit_colosseum04_entrance01_m    (configs/osrs243/all.loc:630977)
   why= map: arena m28_48
   shape1=0,52075
   blockwalk=1
@@ -3958,7 +3958,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 4,33 shape 0 angle 2  (maps/m28_48.jl2:2453)
 
-[52264] wallkit_colosseum04_entrance02    (configs/all.loc:630987)
+[52264] wallkit_colosseum04_entrance02    (configs/osrs243/all.loc:630987)
   why= map: arena m28_48
   shape1=0,52026
   blockwalk=1
@@ -3969,7 +3969,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 5,36 shape 0 angle 2  (maps/m28_48.jl2:2454)
 
-[52265] wallkit_colosseum04_entrance02_m    (configs/all.loc:630996)
+[52265] wallkit_colosseum04_entrance02_m    (configs/osrs243/all.loc:630996)
   why= map: arena m28_48
   shape1=0,52026
   blockwalk=1
@@ -3981,7 +3981,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 5,33 shape 0 angle 2  (maps/m28_48.jl2:2455)
 
-[52266] wallkit_colosseum03_gate01    (configs/all.loc:631006)
+[52266] wallkit_colosseum03_gate01    (configs/osrs243/all.loc:631006)
   why= map: arena m28_48
   models=52040
   blockwalk=1
@@ -3992,7 +3992,7 @@
   contrast=625
   placed: arena m28_48 level 0 local 31,51 shape 10 angle 1  (maps/m28_48.jl2:2456)
 
-[52267] wallkit_colosseum03_gate01_m    (configs/all.loc:631015)
+[52267] wallkit_colosseum03_gate01_m    (configs/osrs243/all.loc:631015)
   why= map: arena m28_48
   models=52040
   blockwalk=1
@@ -4004,7 +4004,7 @@
   mirror=1
   placed: arena m28_48 level 0 local 34,51 shape 10 angle 1  (maps/m28_48.jl2:2457)
 
-[52270] wallkit_colosseum03_gate02_closed01    (configs/all.loc:631044)
+[52270] wallkit_colosseum03_gate02_closed01    (configs/osrs243/all.loc:631044)
   why= map: arena m28_48, lobby m28_148
   models=52034
   blockwalk=1
@@ -4016,7 +4016,7 @@
   placed: arena m28_48 level 0 local 32,51 shape 10 angle 1  (maps/m28_48.jl2:2458)
   placed: lobby m28_148 level 0 local 61,35 shape 10 angle 2  (maps/m28_148.jl2:3366)
 
-[52271] wallkit_colosseum03_gate02_closed01_m    (configs/all.loc:631053)
+[52271] wallkit_colosseum03_gate02_closed01_m    (configs/osrs243/all.loc:631053)
   why= map: arena m28_48, lobby m28_148
   models=52034
   blockwalk=1
@@ -4029,7 +4029,7 @@
   placed: arena m28_48 level 0 local 33,51 shape 10 angle 1  (maps/m28_48.jl2:2459)
   placed: lobby m28_148 level 0 local 61,34 shape 10 angle 2  (maps/m28_148.jl2:3367)
 
-[52278] wallkit_colosseum04_gate02    (configs/all.loc:631122)
+[52278] wallkit_colosseum04_gate02    (configs/osrs243/all.loc:631122)
   why= map: arena m28_48
   shape1=10,52038
   shape2=22,51994
@@ -4046,7 +4046,7 @@
   placed: arena m28_48 level 1 local 34,52 shape 22 angle 3  (maps/m28_48.jl2:2464)
   placed: arena m28_48 level 1 local 34,53 shape 22 angle 3  (maps/m28_48.jl2:2465)
 
-[52279] wallkit_colosseum04_gate03    (configs/all.loc:631132)
+[52279] wallkit_colosseum04_gate03    (configs/osrs243/all.loc:631132)
   why= map: arena m28_48
   shape1=10,52048
   shape2=22,51995
@@ -4059,7 +4059,7 @@
   placed: arena m28_48 level 1 local 34,54 shape 10 angle 3  (maps/m28_48.jl2:2466)
   placed: arena m28_48 level 1 local 34,54 shape 22 angle 3  (maps/m28_48.jl2:2467)
 
-[52280] wallkit_colosseum04_gate03_m    (configs/all.loc:631142)
+[52280] wallkit_colosseum04_gate03_m    (configs/osrs243/all.loc:631142)
   why= map: arena m28_48
   shape1=10,52048
   shape2=22,51995
@@ -4072,7 +4072,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 31,54 shape 22 angle 3  (maps/m28_48.jl2:2468)
 
-[52281] wallkit_colosseum04_gate04    (configs/all.loc:631153)
+[52281] wallkit_colosseum04_gate04    (configs/osrs243/all.loc:631153)
   why= map: arena m28_48
   shape1=10,52005
   shape2=22,52019
@@ -4087,7 +4087,7 @@
   placed: arena m28_48 level 1 local 33,52 shape 22 angle 3  (maps/m28_48.jl2:2471)
   placed: arena m28_48 level 1 local 33,53 shape 22 angle 3  (maps/m28_48.jl2:2472)
 
-[52282] wallkit_colosseum04_gate05    (configs/all.loc:631163)
+[52282] wallkit_colosseum04_gate05    (configs/osrs243/all.loc:631163)
   why= map: arena m28_48
   shape1=10,52024
   shape2=22,51985
@@ -4099,7 +4099,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 31,51 shape 22 angle 1  (maps/m28_48.jl2:2473)
 
-[52283] wallkit_colosseum04_gate05_m    (configs/all.loc:631173)
+[52283] wallkit_colosseum04_gate05_m    (configs/osrs243/all.loc:631173)
   why= map: arena m28_48
   shape1=10,52024
   shape2=22,51985
@@ -4112,7 +4112,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 34,51 shape 22 angle 1  (maps/m28_48.jl2:2474)
 
-[52284] wallkit_colosseum04_gate06    (configs/all.loc:631184)
+[52284] wallkit_colosseum04_gate06    (configs/osrs243/all.loc:631184)
   why= map: arena m28_48
   shape1=10,52032
   shape2=22,52053
@@ -4124,7 +4124,7 @@
   contrast=625
   placed: arena m28_48 level 1 local 32,51 shape 22 angle 1  (maps/m28_48.jl2:2475)
 
-[52285] wallkit_colosseum04_gate06_m    (configs/all.loc:631194)
+[52285] wallkit_colosseum04_gate06_m    (configs/osrs243/all.loc:631194)
   why= map: arena m28_48
   shape1=10,52032
   shape2=22,52053
@@ -4137,7 +4137,7 @@
   mirror=1
   placed: arena m28_48 level 1 local 33,51 shape 22 angle 1  (maps/m28_48.jl2:2476)
 
-[52292] wallkit_fortis02_wall01    (configs/all.loc:631274)
+[52292] wallkit_fortis02_wall01    (configs/osrs243/all.loc:631274)
   why= map: arena m28_48
   shape1=0,51929
   shape2=1,51912
@@ -4163,7 +4163,7 @@
   placed: arena m28_48 level 0 local 5,4 shape 0 angle 1  (maps/m28_48.jl2:2488)
   placed: ... 3 more placements
 
-[52296] wallkit_fortis03_parapet01    (configs/all.loc:631320)
+[52296] wallkit_fortis03_parapet01    (configs/osrs243/all.loc:631320)
   why= map: arena m28_48
   shape1=0,51906
   shape2=1,51907
@@ -4185,7 +4185,7 @@
   placed: arena m28_48 level 1 local 6,2 shape 2 angle 2  (maps/m28_48.jl2:2498)
   placed: arena m28_48 level 1 local 6,4 shape 2 angle 1  (maps/m28_48.jl2:2499)
 
-[52297] wallkit_fortis03_parapet02    (configs/all.loc:631333)
+[52297] wallkit_fortis03_parapet02    (configs/osrs243/all.loc:631333)
   why= map: arena m28_48
   shape1=0,51928
   shape2=9,51935
@@ -4204,7 +4204,7 @@
   placed: arena m28_48 level 1 local 5,4 shape 0 angle 1  (maps/m28_48.jl2:2506)
   placed: arena m28_48 level 1 local 6,3 shape 0 angle 2  (maps/m28_48.jl2:2507)
 
-[52298] wallkit_fortis02_bricks01    (configs/all.loc:631343)
+[52298] wallkit_fortis02_bricks01    (configs/osrs243/all.loc:631343)
   why= map: arena m28_48
   shape1=4,51915
   contourground=0
@@ -4219,7 +4219,7 @@
   placed: arena m28_48 level 0 local 5,5 shape 4 angle 3  (maps/m28_48.jl2:2512)
   placed: arena m28_48 level 0 local 7,3 shape 4 angle 0  (maps/m28_48.jl2:2513)
 
-[52299] wallkit_fortis02_bricks02    (configs/all.loc:631351)
+[52299] wallkit_fortis02_bricks02    (configs/osrs243/all.loc:631351)
   why= map: arena m28_48
   shape1=4,51926
   contourground=0
@@ -4232,7 +4232,7 @@
   placed: arena m28_48 level 0 local 3,5 shape 4 angle 3  (maps/m28_48.jl2:2516)
   placed: arena m28_48 level 0 local 7,4 shape 4 angle 0  (maps/m28_48.jl2:2517)
 
-[52314] banner_varlamore01_default02    (configs/all.loc:631487)
+[52314] banner_varlamore01_default02    (configs/osrs243/all.loc:631487)
   why= map: lobby m28_148
   shape1=4,52337
   ambient=15
@@ -4251,7 +4251,7 @@
   placed: lobby m28_148 level 0 local 35,59 shape 5 angle 1  (maps/m28_148.jl2:3379)
   placed: ... 8 more placements
 
-[52320] floor_civitas_middle01    (configs/all.loc:631542)
+[52320] floor_civitas_middle01    (configs/osrs243/all.loc:631542)
   why= map: arena m28_48
   shape1=22,51486
   blockwalk=0
@@ -4264,7 +4264,7 @@
   raise=3
   placed: arena m28_48 level 0 local 1,34 shape 22 angle 3  (maps/m28_48.jl2:2518)
 
-[52321] floor_civitas_middle01_dark01    (configs/all.loc:631553)
+[52321] floor_civitas_middle01_dark01    (configs/osrs243/all.loc:631553)
   why= map: arena m28_48
   shape1=22,51486
   blockwalk=0
@@ -4278,7 +4278,7 @@
   placed: arena m28_48 level 0 local 2,34 shape 22 angle 2  (maps/m28_48.jl2:2519)
   placed: arena m28_48 level 0 local 2,35 shape 22 angle 1  (maps/m28_48.jl2:2520)
 
-[52322] floor_civitas_middle01_dark02_dungeonentrance_icon_clickable    (configs/all.loc:631564)
+[52322] floor_civitas_middle01_dark02_dungeonentrance_icon_clickable    (configs/osrs243/all.loc:631564)
   why= map: arena m28_48
   shape1=22,51486
   blockwalk=0
@@ -4293,7 +4293,7 @@
   raise=3
   placed: arena m28_48 level 0 local 3,35 shape 22 angle 0  (maps/m28_48.jl2:2521)
 
-[52323] floor_civitas_middle01_dark02    (configs/all.loc:631577)
+[52323] floor_civitas_middle01_dark02    (configs/osrs243/all.loc:631577)
   why= map: arena m28_48
   shape1=22,51486
   blockwalk=0
@@ -4306,7 +4306,7 @@
   raise=3
   placed: arena m28_48 level 0 local 3,34 shape 22 angle 0  (maps/m28_48.jl2:2522)
 
-[52324] floor_civitas_middle01_dark03    (configs/all.loc:631588)
+[52324] floor_civitas_middle01_dark03    (configs/osrs243/all.loc:631588)
   why= map: arena m28_48
   shape1=22,51486
   blockwalk=0
@@ -4320,7 +4320,7 @@
   placed: arena m28_48 level 0 local 4,34 shape 22 angle 1  (maps/m28_48.jl2:2523)
   placed: arena m28_48 level 0 local 4,35 shape 22 angle 0  (maps/m28_48.jl2:2524)
 
-[52325] floor_civitas_middle02    (configs/all.loc:631599)
+[52325] floor_civitas_middle02    (configs/osrs243/all.loc:631599)
   why= map: arena m28_48
   shape1=22,51473
   blockwalk=0
@@ -4333,7 +4333,7 @@
   raise=3
   placed: arena m28_48 level 0 local 1,35 shape 22 angle 2  (maps/m28_48.jl2:2525)
 
-[52335] floor_civitas_edge01    (configs/all.loc:631709)
+[52335] floor_civitas_edge01    (configs/osrs243/all.loc:631709)
   why= map: arena m28_48
   shape1=22,51464
   blockwalk=0
@@ -4347,7 +4347,7 @@
   placed: arena m28_48 level 0 local 2,33 shape 22 angle 3  (maps/m28_48.jl2:2526)
   placed: arena m28_48 level 0 local 2,36 shape 22 angle 1  (maps/m28_48.jl2:2527)
 
-[52336] floor_civitas_edge01_dark01    (configs/all.loc:631720)
+[52336] floor_civitas_edge01_dark01    (configs/osrs243/all.loc:631720)
   why= map: arena m28_48
   shape1=22,51464
   blockwalk=0
@@ -4361,7 +4361,7 @@
   placed: arena m28_48 level 0 local 3,33 shape 22 angle 3  (maps/m28_48.jl2:2528)
   placed: arena m28_48 level 0 local 3,36 shape 22 angle 1  (maps/m28_48.jl2:2529)
 
-[52337] floor_civitas_edge01_dark02    (configs/all.loc:631731)
+[52337] floor_civitas_edge01_dark02    (configs/osrs243/all.loc:631731)
   why= map: arena m28_48
   shape1=22,51464
   blockwalk=0
@@ -4375,7 +4375,7 @@
   placed: arena m28_48 level 0 local 4,33 shape 22 angle 3  (maps/m28_48.jl2:2530)
   placed: arena m28_48 level 0 local 4,36 shape 22 angle 1  (maps/m28_48.jl2:2531)
 
-[52345] skewsteps_stone02_civitas01    (configs/all.loc:631820)
+[52345] skewsteps_stone02_civitas01    (configs/osrs243/all.loc:631820)
   why= map: arena m28_48
   shape1=22,24697
   recol1s=10312
@@ -4397,7 +4397,7 @@
   placed: arena m28_48 level 0 local 0,34 shape 22 angle 1  (maps/m28_48.jl2:2532)
   placed: arena m28_48 level 0 local 0,35 shape 22 angle 1  (maps/m28_48.jl2:2533)
 
-[52354] roofkit_civitas_roof01a_a    (configs/all.loc:631917)
+[52354] roofkit_civitas_roof01a_a    (configs/osrs243/all.loc:631917)
   why= map: arena m28_48
   shape1=12,51651
   contourground=0
@@ -4418,7 +4418,7 @@
   placed: arena m28_48 level 2 local 55,29 shape 12 angle 1  (maps/m28_48.jl2:2544)
   placed: arena m28_48 level 2 local 55,40 shape 12 angle 3  (maps/m28_48.jl2:2545)
 
-[52356] roofkit_civitas_roof02    (configs/all.loc:631933)
+[52356] roofkit_civitas_roof02    (configs/osrs243/all.loc:631933)
   why= map: arena m28_48
   shape1=12,51663
   shape2=16,51660
@@ -4440,7 +4440,7 @@
   placed: arena m28_48 level 2 local 55,30 shape 12 angle 1  (maps/m28_48.jl2:2556)
   placed: arena m28_48 level 2 local 55,39 shape 12 angle 3  (maps/m28_48.jl2:2557)
 
-[52358] roofkit_civitas_roof03    (configs/all.loc:631950)
+[52358] roofkit_civitas_roof03    (configs/osrs243/all.loc:631950)
   why= map: arena m28_48
   shape1=12,51663
   shape2=16,51660
@@ -4463,7 +4463,7 @@
   placed: arena m28_48 level 2 local 55,31 shape 12 angle 1  (maps/m28_48.jl2:2568)
   placed: arena m28_48 level 2 local 55,38 shape 12 angle 3  (maps/m28_48.jl2:2569)
 
-[52359] roofkit_civitas_roof04    (configs/all.loc:631960)
+[52359] roofkit_civitas_roof04    (configs/osrs243/all.loc:631960)
   why= map: arena m28_48
   shape1=12,51663
   shape2=16,51660
@@ -4486,7 +4486,7 @@
   placed: arena m28_48 level 2 local 55,32 shape 12 angle 1  (maps/m28_48.jl2:2580)
   placed: arena m28_48 level 2 local 55,37 shape 12 angle 3  (maps/m28_48.jl2:2581)
 
-[52360] roofkit_civitas_roof05    (configs/all.loc:631970)
+[52360] roofkit_civitas_roof05    (configs/osrs243/all.loc:631970)
   why= map: arena m28_48
   shape1=12,51663
   shape2=16,51660
@@ -4509,7 +4509,7 @@
   placed: arena m28_48 level 2 local 55,33 shape 12 angle 1  (maps/m28_48.jl2:2592)
   placed: arena m28_48 level 2 local 55,36 shape 12 angle 3  (maps/m28_48.jl2:2593)
 
-[52361] roofkit_civitas_roof06    (configs/all.loc:631980)
+[52361] roofkit_civitas_roof06    (configs/osrs243/all.loc:631980)
   why= map: arena m28_48
   shape1=12,51663
   shape2=16,51660
@@ -4532,7 +4532,7 @@
   placed: arena m28_48 level 2 local 55,34 shape 12 angle 1  (maps/m28_48.jl2:2604)
   placed: arena m28_48 level 2 local 55,35 shape 12 angle 3  (maps/m28_48.jl2:2605)
 
-[52375] wallkit_wooden01_default01    (configs/all.loc:632113)
+[52375] wallkit_wooden01_default01    (configs/osrs243/all.loc:632113)
   why= map: lobby m28_148
   shape1=0,14005
   shape2=1,14006
@@ -4574,7 +4574,7 @@
   placed: lobby m28_148 level 0 local 17,22 shape 3 angle 3  (maps/m28_148.jl2:3399)
   placed: ... 24 more placements
 
-[52402] civitas_pottery01_plant01    (configs/all.loc:632525)
+[52402] civitas_pottery01_plant01    (configs/osrs243/all.loc:632525)
   why= map: lobby m28_148
   name=Plant Pot
   models=49022
@@ -4591,7 +4591,7 @@
   contrast=750
   placed: lobby m28_148 level 0 local 27,14 shape 11 angle 0  (maps/m28_148.jl2:3424)
 
-[52404] civitas_pottery01_plant03    (configs/all.loc:632555)
+[52404] civitas_pottery01_plant03    (configs/osrs243/all.loc:632555)
   why= map: lobby m28_148
   name=Plant Pot
   models=49021
@@ -4611,7 +4611,7 @@
   placed: lobby m28_148 level 0 local 53,32 shape 10 angle 0  (maps/m28_148.jl2:3427)
   placed: lobby m28_148 level 0 local 53,37 shape 10 angle 3  (maps/m28_148.jl2:3428)
 
-[52425] barrel_wooden01_civitas01    (configs/all.loc:632785)
+[52425] barrel_wooden01_civitas01    (configs/osrs243/all.loc:632785)
   why= map: lobby m28_148
   name=Barrel
   models=49084
@@ -4636,7 +4636,7 @@
   placed: lobby m28_148 level 0 local 50,21 shape 10 angle 1  (maps/m28_148.jl2:3431)
   placed: lobby m28_148 level 0 local 56,13 shape 10 angle 1  (maps/m28_148.jl2:3432)
 
-[52426] barrel_wooden01_civitas01_weapons01    (configs/all.loc:632805)
+[52426] barrel_wooden01_civitas01_weapons01    (configs/osrs243/all.loc:632805)
   why= map: lobby m28_148
   name=Barrel
   models=52384
@@ -4665,7 +4665,7 @@
   placed: lobby m28_148 level 0 local 46,15 shape 10 angle 1  (maps/m28_148.jl2:3439)
   placed: lobby m28_148 level 0 local 46,16 shape 11 angle 2  (maps/m28_148.jl2:3440)
 
-[52427] barrel_wooden01_civitas01_weapons02    (configs/all.loc:632825)
+[52427] barrel_wooden01_civitas01_weapons02    (configs/osrs243/all.loc:632825)
   why= map: lobby m28_148
   name=Barrel
   models=52377
@@ -4688,7 +4688,7 @@
   placed: lobby m28_148 level 0 local 19,16 shape 10 angle 1  (maps/m28_148.jl2:3441)
   placed: lobby m28_148 level 0 local 48,49 shape 10 angle 0  (maps/m28_148.jl2:3442)
 
-[52428] barrel_wooden01_civitas01_helmets01    (configs/all.loc:632845)
+[52428] barrel_wooden01_civitas01_helmets01    (configs/osrs243/all.loc:632845)
   why= map: lobby m28_148
   name=Barrel
   models=52373
@@ -4715,7 +4715,7 @@
   placed: lobby m28_148 level 0 local 51,21 shape 11 angle 0  (maps/m28_148.jl2:3447)
   placed: lobby m28_148 level 0 local 52,21 shape 10 angle 3  (maps/m28_148.jl2:3448)
 
-[52431] crate_civitas01_single01    (configs/all.loc:632914)
+[52431] crate_civitas01_single01    (configs/osrs243/all.loc:632914)
   why= map: lobby m28_148
   name=Crate
   models=29973
@@ -4744,7 +4744,7 @@
   placed: lobby m28_148 level 0 local 46,25 shape 10 angle 3  (maps/m28_148.jl2:3454)
   placed: lobby m28_148 level 0 local 48,48 shape 10 angle 0  (maps/m28_148.jl2:3455)
 
-[52432] crate_civitas01_stack01    (configs/all.loc:632935)
+[52432] crate_civitas01_stack01    (configs/osrs243/all.loc:632935)
   why= map: lobby m28_148
   name=Crates
   models=29965
@@ -4775,7 +4775,7 @@
   placed: lobby m28_148 level 0 local 47,48 shape 10 angle 0  (maps/m28_148.jl2:3463)
   placed: lobby m28_148 level 0 local 48,47 shape 10 angle 0  (maps/m28_148.jl2:3464)
 
-[52435] civitas_decorative01_shield01    (configs/all.loc:632970)
+[52435] civitas_decorative01_shield01    (configs/osrs243/all.loc:632970)
   why= map: lobby m28_148
   shape1=4,52343
   ambient=5
@@ -4790,7 +4790,7 @@
   placed: lobby m28_148 level 0 local 56,17 shape 4 angle 2  (maps/m28_148.jl2:3472)
   placed: lobby m28_148 level 0 local 56,19 shape 4 angle 2  (maps/m28_148.jl2:3473)
 
-[52438] civitas_decorative01_shield02    (configs/all.loc:632997)
+[52438] civitas_decorative01_shield02    (configs/osrs243/all.loc:632997)
   why= map: lobby m28_148
   shape1=4,52341
   ambient=5
@@ -4805,7 +4805,7 @@
   placed: lobby m28_148 level 0 local 52,11 shape 4 angle 3  (maps/m28_148.jl2:3481)
   placed: lobby m28_148 level 0 local 52,28 shape 4 angle 0  (maps/m28_148.jl2:3482)
 
-[52439] civitas_display_guard01    (configs/all.loc:633002)
+[52439] civitas_display_guard01    (configs/osrs243/all.loc:633002)
   why= map: lobby m28_148
   name=Suit of Armour
   models=52360
@@ -4814,7 +4814,7 @@
   contrast=625
   placed: lobby m28_148 level 0 local 28,15 shape 10 angle 3  (maps/m28_148.jl2:3483)
 
-[52441] civitas_display_guard03    (configs/all.loc:633016)
+[52441] civitas_display_guard03    (configs/osrs243/all.loc:633016)
   why= map: lobby m28_148
   name=Suit of Armour
   models=52358
@@ -4825,7 +4825,7 @@
   placed: lobby m28_148 level 0 local 28,19 shape 11 angle 3  (maps/m28_148.jl2:3485)
   placed: lobby m28_148 level 0 local 37,19 shape 11 angle 0  (maps/m28_148.jl2:3486)
 
-[52445] civitas_display_guard07    (configs/all.loc:633044)
+[52445] civitas_display_guard07    (configs/osrs243/all.loc:633044)
   why= map: lobby m28_148
   name=Suit of Armour
   models=52348
@@ -4834,7 +4834,7 @@
   contrast=625
   placed: lobby m28_148 level 0 local 37,15 shape 10 angle 1  (maps/m28_148.jl2:3487)
 
-[52446] civitas_display_guard08    (configs/all.loc:633051)
+[52446] civitas_display_guard08    (configs/osrs243/all.loc:633051)
   why= map: lobby m28_148
   name=Suit of Armour
   models=52351
@@ -4843,7 +4843,7 @@
   contrast=625
   placed: lobby m28_148 level 0 local 37,17 shape 10 angle 1  (maps/m28_148.jl2:3488)
 
-[52456] chair_civitas01_stone01    (configs/all.loc:633154)
+[52456] chair_civitas01_stone01    (configs/osrs243/all.loc:633154)
   why= map: lobby m28_148
   name=Chair
   models=52302
@@ -4863,7 +4863,7 @@
   placed: lobby m28_148 level 0 local 36,17 shape 10 angle 3  (maps/m28_148.jl2:3499)
   placed: lobby m28_148 level 0 local 36,18 shape 10 angle 1  (maps/m28_148.jl2:3500)
 
-[52457] table_civitas01_table01    (configs/all.loc:633161)
+[52457] table_civitas01_table01    (configs/osrs243/all.loc:633161)
   why= map: lobby m28_148
   name=Table
   models=52388
@@ -4877,7 +4877,7 @@
   placed: lobby m28_148 level 0 local 34,15 shape 10 angle 0  (maps/m28_148.jl2:3503)
   placed: lobby m28_148 level 0 local 34,17 shape 10 angle 0  (maps/m28_148.jl2:3504)
 
-[52488] civitas_colosseum_brazier01    (configs/all.loc:633547)
+[52488] civitas_colosseum_brazier01    (configs/osrs243/all.loc:633547)
   why= name: civitas_colosseum_brazier01; map: arena m28_48, lobby m28_148
   name=Brazier
   models=49107
@@ -4898,7 +4898,7 @@
   placed: lobby m28_148 level 0 local 51,58 shape 10 angle 3  (maps/m28_148.jl2:3508)
   placed: lobby m28_148 level 0 local 56,53 shape 10 angle 3  (maps/m28_148.jl2:3509)
 
-[52489] civitas_colosseum_brazier02    (configs/all.loc:633560)
+[52489] civitas_colosseum_brazier02    (configs/osrs243/all.loc:633560)
   why= name: civitas_colosseum_brazier02; map: lobby m28_148
   name=Brazier
   models=49107
@@ -4926,7 +4926,7 @@
   placed: lobby m28_148 level 0 local 41,9 shape 10 angle 3  (maps/m28_148.jl2:3521)
   placed: ... 6 more placements
 
-[52490] pillar_civitas01_colosseum01    (configs/all.loc:633574)
+[52490] pillar_civitas01_colosseum01    (configs/osrs243/all.loc:633574)
   why= map: arena m28_48
   name=Pillar
   models=51337
@@ -4945,7 +4945,7 @@
   placed: arena m28_48 level 0 local 39,26 shape 10 angle 0  (maps/m28_48.jl2:2610)
   placed: arena m28_48 level 0 local 39,41 shape 10 angle 0  (maps/m28_48.jl2:2611)
 
-[52492] pillar_civitas01_colosseum01_small01    (configs/all.loc:633599)
+[52492] pillar_civitas01_colosseum01_small01    (configs/osrs243/all.loc:633599)
   why= map: arena m28_48
   models=51337
   contourground=0
@@ -4960,7 +4960,7 @@
   placed: arena m28_48 level 1 local 50,36 shape 10 angle 0  (maps/m28_48.jl2:2614)
   placed: arena m28_48 level 1 local 50,38 shape 10 angle 0  (maps/m28_48.jl2:2615)
 
-[52493] roofkit_colosseum01_facade01_6x1    (configs/all.loc:633609)
+[52493] roofkit_colosseum01_facade01_6x1    (configs/osrs243/all.loc:633609)
   why= map: arena m28_48
   models=51658
   width=6
@@ -4972,7 +4972,7 @@
   placed: arena m28_48 level 2 local 49,29 shape 10 angle 1  (maps/m28_48.jl2:2616)
   placed: arena m28_48 level 2 local 56,35 shape 10 angle 3  (maps/m28_48.jl2:2617)
 
-[52494] roofkit_colosseum01_facade02_6x1    (configs/all.loc:633618)
+[52494] roofkit_colosseum01_facade02_6x1    (configs/osrs243/all.loc:633618)
   why= map: arena m28_48
   models=51634
   width=6
@@ -4984,7 +4984,7 @@
   placed: arena m28_48 level 2 local 49,35 shape 10 angle 1  (maps/m28_48.jl2:2618)
   placed: arena m28_48 level 2 local 56,29 shape 10 angle 3  (maps/m28_48.jl2:2619)
 
-[52498] roofkit_colosseum_emperor01    (configs/all.loc:633654)
+[52498] roofkit_colosseum_emperor01    (configs/osrs243/all.loc:633654)
   why= name: roofkit_colosseum_emperor01
   models=51655
   width=4
@@ -4996,7 +4996,7 @@
   contrast=625
   placed: nowhere in the selected map squares
 
-[52499] roofkit_colosseum_emperor02    (configs/all.loc:633664)
+[52499] roofkit_colosseum_emperor02    (configs/osrs243/all.loc:633664)
   why= name: roofkit_colosseum_emperor02
   models=51654
   width=3
@@ -5008,7 +5008,7 @@
   contrast=625
   placed: nowhere in the selected map squares
 
-[52500] roofkit_colosseum_emperor03    (configs/all.loc:633674)
+[52500] roofkit_colosseum_emperor03    (configs/osrs243/all.loc:633674)
   why= name: roofkit_colosseum_emperor03
   models=51648
   width=3
@@ -5020,7 +5020,7 @@
   contrast=625
   placed: nowhere in the selected map squares
 
-[52501] roofkit_colosseum_emperor04    (configs/all.loc:633684)
+[52501] roofkit_colosseum_emperor04    (configs/osrs243/all.loc:633684)
   why= name: roofkit_colosseum_emperor04
   models=51632
   width=4
@@ -5032,7 +5032,7 @@
   contrast=625
   placed: nowhere in the selected map squares
 
-[52510] civitas_potted01_fan02    (configs/all.loc:633795)
+[52510] civitas_potted01_fan02    (configs/osrs243/all.loc:633795)
   why= map: arena m28_48
   name=Potted fan
   models=52433
@@ -5044,7 +5044,7 @@
   category=2217
   placed: arena m28_48 level 1 local 51,37 shape 10 angle 0  (maps/m28_48.jl2:2620)
 
-[52511] civitas_potted01_fan03    (configs/all.loc:633805)
+[52511] civitas_potted01_fan03    (configs/osrs243/all.loc:633805)
   why= map: arena m28_48
   name=Potted fan
   models=52438
@@ -5054,7 +5054,7 @@
   category=2217
   placed: arena m28_48 level 1 local 52,37 shape 10 angle 0  (maps/m28_48.jl2:2621)
 
-[52512] civitas_potted01_fan04    (configs/all.loc:633813)
+[52512] civitas_potted01_fan04    (configs/osrs243/all.loc:633813)
   why= map: arena m28_48
   name=Potted fan
   models=52435
@@ -5066,7 +5066,7 @@
   category=2217
   placed: arena m28_48 level 1 local 51,31 shape 10 angle 1  (maps/m28_48.jl2:2622)
 
-[52513] throne_civitas_colosseum01    (configs/all.loc:633823)
+[52513] throne_civitas_colosseum01    (configs/osrs243/all.loc:633823)
   why= map: arena m28_48
   name=Royal throne
   models=51370
@@ -5080,7 +5080,7 @@
   resizez=104
   placed: arena m28_48 level 1 local 50,34 shape 10 angle 1  (maps/m28_48.jl2:2623)
 
-[52514] throne_civitas_colosseum01_big01    (configs/all.loc:633835)
+[52514] throne_civitas_colosseum01_big01    (configs/osrs243/all.loc:633835)
   why= map: arena m28_48
   name=Throne
   models=52583
@@ -5094,7 +5094,7 @@
   resizez=300
   placed: arena m28_48 level 1 local 31,51 shape 10 angle 0  (maps/m28_48.jl2:2624)
 
-[52515] civitas_dugupsoil01    (configs/all.loc:633847)
+[52515] civitas_dugupsoil01    (configs/osrs243/all.loc:633847)
   why= map: arena m28_48
   shape1=22,1124
   recol1s=4892
@@ -5120,7 +5120,7 @@
   placed: arena m28_48 level 0 local 43,20 shape 22 angle 0  (maps/m28_48.jl2:2636)
   placed: ... 6 more placements
 
-[52516] civitas_dugupsoil02    (configs/all.loc:633859)
+[52516] civitas_dugupsoil02    (configs/osrs243/all.loc:633859)
   why= map: arena m28_48, lobby m28_148
   shape1=22,1139
   recol1s=4892
@@ -5146,7 +5146,7 @@
   placed: arena m28_48 level 0 local 18,25 shape 22 angle 2  (maps/m28_48.jl2:2654)
   placed: ... 45 more placements
 
-[52517] civitas_dugupsoil03    (configs/all.loc:633871)
+[52517] civitas_dugupsoil03    (configs/osrs243/all.loc:633871)
   why= map: arena m28_48
   shape1=22,1032
   recol1s=4892
@@ -5172,7 +5172,7 @@
   placed: arena m28_48 level 0 local 28,51 shape 22 angle 2  (maps/m28_48.jl2:2710)
   placed: ... 13 more placements
 
-[52518] civitas_dugupsoil04    (configs/all.loc:633883)
+[52518] civitas_dugupsoil04    (configs/osrs243/all.loc:633883)
   why= map: lobby m28_148
   shape1=22,1124
   recol1s=4892
@@ -5199,7 +5199,7 @@
   placed: lobby m28_148 level 0 local 12,29 shape 22 angle 1  (maps/m28_148.jl2:3540)
   placed: ... 117 more placements
 
-[52519] civitas_dugupsoil05    (configs/all.loc:633896)
+[52519] civitas_dugupsoil05    (configs/osrs243/all.loc:633896)
   why= map: lobby m28_148
   shape1=22,1139
   recol1s=4892
@@ -5225,7 +5225,7 @@
   placed: lobby m28_148 level 0 local 9,54 shape 22 angle 0  (maps/m28_148.jl2:3669)
   placed: ... 183 more placements
 
-[52520] civitas_dugupsoil06    (configs/all.loc:633908)
+[52520] civitas_dugupsoil06    (configs/osrs243/all.loc:633908)
   why= map: lobby m28_148
   shape1=22,1032
   recol1s=4892
@@ -5251,7 +5251,7 @@
   placed: lobby m28_148 level 0 local 12,56 shape 22 angle 0  (maps/m28_148.jl2:3864)
   placed: ... 133 more placements
 
-[52521] steps_civitas_default01    (configs/all.loc:633920)
+[52521] steps_civitas_default01    (configs/osrs243/all.loc:633920)
   why= map: arena m28_48
   shape1=10,51303
   shape2=22,51308
@@ -5274,7 +5274,7 @@
   placed: arena m28_48 level 1 local 11,22 shape 22 angle 2  (maps/m28_48.jl2:2735)
   placed: ... 160 more placements
 
-[52522] steps_civitas_corner01    (configs/all.loc:633929)
+[52522] steps_civitas_corner01    (configs/osrs243/all.loc:633929)
   why= map: arena m28_48
   shape1=22,51304
   contourground=0
@@ -5296,7 +5296,7 @@
   placed: arena m28_48 level 1 local 13,51 shape 22 angle 0  (maps/m28_48.jl2:2907)
   placed: ... 92 more placements
 
-[52523] steps_civitas_corner02    (configs/all.loc:633937)
+[52523] steps_civitas_corner02    (configs/osrs243/all.loc:633937)
   why= map: arena m28_48
   shape1=22,51309
   contourground=0
@@ -5318,7 +5318,7 @@
   placed: arena m28_48 level 1 local 12,51 shape 22 angle 0  (maps/m28_48.jl2:3011)
   placed: ... 104 more placements
 
-[52524] steps_civitas02_default01    (configs/all.loc:633945)
+[52524] steps_civitas02_default01    (configs/osrs243/all.loc:633945)
   why= map: lobby m28_148
   shape1=10,51303
   shape2=22,51308
@@ -5349,7 +5349,7 @@
   placed: lobby m28_148 level 0 local 10,25 shape 22 angle 3  (maps/m28_148.jl2:4009)
   placed: ... 130 more placements
 
-[52525] steps_civitas02_corner01    (configs/all.loc:633962)
+[52525] steps_civitas02_corner01    (configs/osrs243/all.loc:633962)
   why= map: lobby m28_148
   shape1=22,51304
   recol1s=8367
@@ -5379,7 +5379,7 @@
   placed: lobby m28_148 level 0 local 16,18 shape 22 angle 3  (maps/m28_148.jl2:4151)
   placed: ... 22 more placements
 
-[52571] colosseum_bunk_bed    (configs/all.loc:634598)
+[52571] colosseum_bunk_bed    (configs/osrs243/all.loc:634598)
   why= name: colosseum_bunk_bed; map: lobby m28_148
   name=Beds
   models=27404
@@ -5407,7 +5407,7 @@
   placed: lobby m28_148 level 0 local 20,49 shape 10 angle 2  (maps/m28_148.jl2:4179)
   placed: lobby m28_148 level 0 local 22,49 shape 10 angle 2  (maps/m28_148.jl2:4180)
 
-[52572] colosseum_bunk_bed_mirror    (configs/all.loc:634618)
+[52572] colosseum_bunk_bed_mirror    (configs/osrs243/all.loc:634618)
   why= name: colosseum_bunk_bed_mirror
   name=Beds
   models=27404
@@ -5430,7 +5430,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52577] colosseum_shelf01_books01    (configs/all.loc:634670)
+[52577] colosseum_shelf01_books01    (configs/osrs243/all.loc:634670)
   why= name: colosseum_shelf01_books01; map: lobby m28_148
   name=Bookshelf
   models=7392,7393
@@ -5453,7 +5453,7 @@
   forceapproach=29
   placed: lobby m28_148 level 0 local 30,19 shape 10 angle 1  (maps/m28_148.jl2:4181)
 
-[52578] colosseum_shelf01_books02    (configs/all.loc:634691)
+[52578] colosseum_shelf01_books02    (configs/osrs243/all.loc:634691)
   why= name: colosseum_shelf01_books02; map: lobby m28_148
   name=Bookshelf
   models=7392,7394
@@ -5476,7 +5476,7 @@
   forceapproach=29
   placed: lobby m28_148 level 0 local 35,19 shape 10 angle 1  (maps/m28_148.jl2:4182)
 
-[52703] civitas_museum_display_ralos01    (configs/all.loc:636350)
+[52703] civitas_museum_display_ralos01    (configs/osrs243/all.loc:636350)
   why= name: civitas_museum_display_ralos01
   name=Icon of Ralos
   models=52368
@@ -5487,7 +5487,7 @@
   op1=Inspect
   placed: nowhere in the selected map squares
 
-[52718] statues_civitas01_zyanyi02    (configs/all.loc:636535)
+[52718] statues_civitas01_zyanyi02    (configs/osrs243/all.loc:636535)
   why= map: arena m28_48
   name=Statue of Queen Zyanyi
   models=52316
@@ -5514,7 +5514,7 @@
   placed: arena m28_48 level 1 local 59,45 shape 10 angle 3  (maps/m28_48.jl2:3124)
   placed: arena m28_48 level 1 local 60,30 shape 10 angle 3  (maps/m28_48.jl2:3125)
 
-[52720] statues_civitas01_zyanyi04    (configs/all.loc:636566)
+[52720] statues_civitas01_zyanyi04    (configs/osrs243/all.loc:636566)
   why= map: arena m28_48
   name=Statue of Queen Zyanyi
   models=52316
@@ -5533,7 +5533,7 @@
   resizez=120
   placed: arena m28_48 level 1 local 15,58 shape 11 angle 1  (maps/m28_48.jl2:3126)
 
-[52721] statues_civitas01_itzla01    (configs/all.loc:636583)
+[52721] statues_civitas01_itzla01    (configs/osrs243/all.loc:636583)
   why= map: arena m28_48
   name=Statue of Prince Itzla
   models=52323
@@ -5554,7 +5554,7 @@
   placed: arena m28_48 level 1 local 33,62 shape 10 angle 2  (maps/m28_48.jl2:3129)
   placed: arena m28_48 level 1 local 60,32 shape 10 angle 3  (maps/m28_48.jl2:3130)
 
-[52723] statues_civitas01_itzla03    (configs/all.loc:636614)
+[52723] statues_civitas01_itzla03    (configs/osrs243/all.loc:636614)
   why= map: arena m28_48
   name=Statue of Prince Itzla
   models=52323
@@ -5573,7 +5573,7 @@
   resizez=120
   placed: arena m28_48 level 1 local 15,10 shape 11 angle 0  (maps/m28_48.jl2:3131)
 
-[52724] statues_civitas01_freja01    (configs/all.loc:636631)
+[52724] statues_civitas01_freja01    (configs/osrs243/all.loc:636631)
   why= map: arena m28_48
   name=Statue of Freja
   models=52324
@@ -5596,7 +5596,7 @@
   placed: arena m28_48 level 1 local 58,20 shape 10 angle 3  (maps/m28_48.jl2:3136)
   placed: arena m28_48 level 1 local 60,36 shape 10 angle 3  (maps/m28_48.jl2:3137)
 
-[52726] statues_civitas01_freja03    (configs/all.loc:636662)
+[52726] statues_civitas01_freja03    (configs/osrs243/all.loc:636662)
   why= map: arena m28_48
   name=Statue of Freja
   models=52324
@@ -5615,7 +5615,7 @@
   resizez=120
   placed: arena m28_48 level 1 local 8,51 shape 11 angle 1  (maps/m28_48.jl2:3138)
 
-[52727] statues_civitas01_imafore01    (configs/all.loc:636679)
+[52727] statues_civitas01_imafore01    (configs/osrs243/all.loc:636679)
   why= map: arena m28_48
   name=Statue of Emperor Imafore
   models=52320
@@ -5639,7 +5639,7 @@
   placed: arena m28_48 level 1 local 37,62 shape 10 angle 2  (maps/m28_48.jl2:3144)
   placed: arena m28_48 level 1 local 47,9 shape 10 angle 0  (maps/m28_48.jl2:3145)
 
-[52729] statues_civitas01_imafore03    (configs/all.loc:636710)
+[52729] statues_civitas01_imafore03    (configs/osrs243/all.loc:636710)
   why= map: arena m28_48
   name=Statue of Emperor Imafore
   models=52320
@@ -5659,7 +5659,7 @@
   placed: arena m28_48 level 1 local 51,12 shape 11 angle 3  (maps/m28_48.jl2:3146)
   placed: arena m28_48 level 1 local 51,56 shape 11 angle 2  (maps/m28_48.jl2:3147)
 
-[52730] statues_civitas01_chariot01    (configs/all.loc:636727)
+[52730] statues_civitas01_chariot01    (configs/osrs243/all.loc:636727)
   why= map: arena m28_48
   name=Statue of Taur
   models=52328
@@ -5681,7 +5681,7 @@
   placed: arena m28_48 level 1 local 37,7 shape 10 angle 0  (maps/m28_48.jl2:3151)
   placed: arena m28_48 level 1 local 60,38 shape 10 angle 3  (maps/m28_48.jl2:3152)
 
-[52732] statues_civitas01_chariot03    (configs/all.loc:636758)
+[52732] statues_civitas01_chariot03    (configs/osrs243/all.loc:636758)
   why= map: arena m28_48
   name=Statue of Taur
   models=52328
@@ -5700,7 +5700,7 @@
   resizez=120
   placed: arena m28_48 level 1 local 54,15 shape 11 angle 3  (maps/m28_48.jl2:3153)
 
-[52733] statues_civitas01_javelin01    (configs/all.loc:636775)
+[52733] statues_civitas01_javelin01    (configs/osrs243/all.loc:636775)
   why= map: arena m28_48
   name=Statue of Dizana
   models=52318
@@ -5723,7 +5723,7 @@
   placed: arena m28_48 level 1 local 44,61 shape 10 angle 2  (maps/m28_48.jl2:3158)
   placed: arena m28_48 level 1 local 60,34 shape 10 angle 3  (maps/m28_48.jl2:3159)
 
-[52735] statues_civitas01_javelin03    (configs/all.loc:636806)
+[52735] statues_civitas01_javelin03    (configs/osrs243/all.loc:636806)
   why= map: arena m28_48
   name=Statue of Dizana
   models=52318
@@ -5744,7 +5744,7 @@
   placed: arena m28_48 level 1 local 49,10 shape 11 angle 3  (maps/m28_48.jl2:3161)
   placed: arena m28_48 level 1 local 56,51 shape 11 angle 2  (maps/m28_48.jl2:3162)
 
-[52736] statues_civitas01_maximus01    (configs/all.loc:636823)
+[52736] statues_civitas01_maximus01    (configs/osrs243/all.loc:636823)
   why= map: arena m28_48
   name=Statue of King Maximus
   models=52325
@@ -5768,7 +5768,7 @@
   placed: arena m28_48 level 1 local 60,28 shape 10 angle 3  (maps/m28_48.jl2:3168)
   placed: arena m28_48 level 1 local 60,40 shape 10 angle 3  (maps/m28_48.jl2:3169)
 
-[52738] statues_civitas01_maximus03    (configs/all.loc:636854)
+[52738] statues_civitas01_maximus03    (configs/osrs243/all.loc:636854)
   why= map: arena m28_48
   name=Statue of King Maximus
   models=52325
@@ -5788,7 +5788,7 @@
   placed: arena m28_48 level 1 local 10,15 shape 11 angle 0  (maps/m28_48.jl2:3170)
   placed: arena m28_48 level 1 local 49,58 shape 11 angle 2  (maps/m28_48.jl2:3171)
 
-[52739] statues_civitas01_serpent01    (configs/all.loc:636871)
+[52739] statues_civitas01_serpent01    (configs/osrs243/all.loc:636871)
   why= map: arena m28_48
   name=Statue of Quoatlos
   models=52317
@@ -5809,7 +5809,7 @@
   placed: arena m28_48 level 1 local 41,62 shape 10 angle 2  (maps/m28_48.jl2:3174)
   placed: arena m28_48 level 1 local 60,26 shape 10 angle 3  (maps/m28_48.jl2:3175)
 
-[52740] statues_civitas01_serpent02    (configs/all.loc:636887)
+[52740] statues_civitas01_serpent02    (configs/osrs243/all.loc:636887)
   why= map: arena m28_48
   name=Statue of Quoatlos
   models=52317
@@ -5830,7 +5830,7 @@
   placed: arena m28_48 level 1 local 13,56 shape 11 angle 1  (maps/m28_48.jl2:3177)
   placed: arena m28_48 level 1 local 54,53 shape 11 angle 2  (maps/m28_48.jl2:3178)
 
-[52741] statues_civitas01_jaguar01    (configs/all.loc:636904)
+[52741] statues_civitas01_jaguar01    (configs/osrs243/all.loc:636904)
   why= map: arena m28_48
   name=Statue of Atlazora
   models=52322
@@ -5851,7 +5851,7 @@
   placed: arena m28_48 level 1 local 23,62 shape 10 angle 2  (maps/m28_48.jl2:3181)
   placed: arena m28_48 level 1 local 60,42 shape 10 angle 3  (maps/m28_48.jl2:3182)
 
-[52742] statues_civitas01_jaguar02    (configs/all.loc:636920)
+[52742] statues_civitas01_jaguar02    (configs/osrs243/all.loc:636920)
   why= map: arena m28_48
   name=Statue of Atlazora
   models=52322
@@ -5871,7 +5871,7 @@
   placed: arena m28_48 level 1 local 10,53 shape 11 angle 1  (maps/m28_48.jl2:3183)
   placed: arena m28_48 level 1 local 56,17 shape 11 angle 3  (maps/m28_48.jl2:3184)
 
-[52778] wallkit_civitas04_aqueduct03_fence01    (configs/all.loc:637309)
+[52778] wallkit_civitas04_aqueduct03_fence01    (configs/osrs243/all.loc:637309)
   why= map: lobby m28_148
   shape1=10,51950
   shape2=0,51939
@@ -5897,7 +5897,7 @@
   placed: lobby m28_148 level 0 local 24,46 shape 0 angle 0  (maps/m28_148.jl2:4194)
   placed: ... 21 more placements
 
-[52790] civitas_palace_wallkit01_hangar02    (configs/all.loc:637435)
+[52790] civitas_palace_wallkit01_hangar02    (configs/osrs243/all.loc:637435)
   why= map: lobby m28_148
   shape1=4,52137
   ambient=15
@@ -5916,7 +5916,7 @@
   placed: lobby m28_148 level 0 local 52,40 shape 4 angle 0  (maps/m28_148.jl2:4227)
   placed: ... 2 more placements
 
-[52815] quetzal_landing_site_built    (configs/all.loc:637726)
+[52815] quetzal_landing_site_built    (configs/osrs243/all.loc:637726)
   why= bind: multiloc2 (value 1) of loc quetzal_landing_site_colosseum
   name=Landing Site
   models=52305
@@ -5932,7 +5932,7 @@
   resizey=90
   placed: nowhere in the selected map squares
 
-[52816] quetzal_landing_site_unbuilt    (configs/all.loc:637740)
+[52816] quetzal_landing_site_unbuilt    (configs/osrs243/all.loc:637740)
   why= bind: multiloc1 (value 0) of loc quetzal_landing_site_colosseum
   name=Unbuilt Landing Site
   models=53127
@@ -5947,7 +5947,7 @@
   op1=Build
   placed: nowhere in the selected map squares
 
-[52820] quetzal_landing_site_colosseum    (configs/all.loc:637789)
+[52820] quetzal_landing_site_colosseum    (configs/osrs243/all.loc:637789)
   why= name: quetzal_landing_site_colosseum
   width=3
   length=3
@@ -5961,7 +5961,7 @@
   multiloc2=quetzal_landing_site_built
   placed: nowhere in the selected map squares
 
-[52827] bgsound_varlamore_savannah_wind_01    (configs/all.loc:637852)
+[52827] bgsound_varlamore_savannah_wind_01    (configs/osrs243/all.loc:637852)
   why= map: arena m28_48
   shape1=22,1105
   soundid=8604
@@ -5971,7 +5971,7 @@
   placed: arena m28_48 level 0 local 40,5 shape 22 angle 0  (maps/m28_48.jl2:3186)
   placed: arena m28_48 level 0 local 44,63 shape 22 angle 0  (maps/m28_48.jl2:3187)
 
-[52828] bgsound_varlamore_savannah_wind_02    (configs/all.loc:637858)
+[52828] bgsound_varlamore_savannah_wind_02    (configs/osrs243/all.loc:637858)
   why= map: arena m28_48
   shape1=22,1105
   soundid=8506
@@ -5980,7 +5980,7 @@
   placed: arena m28_48 level 0 local 3,37 shape 22 angle 0  (maps/m28_48.jl2:3188)
   placed: arena m28_48 level 0 local 57,13 shape 22 angle 0  (maps/m28_48.jl2:3189)
 
-[52829] bgsound_varlamore_savannah_wind_03    (configs/all.loc:637864)
+[52829] bgsound_varlamore_savannah_wind_03    (configs/osrs243/all.loc:637864)
   why= map: arena m28_48
   shape1=22,1105
   soundid=8545
@@ -5989,7 +5989,7 @@
   placed: arena m28_48 level 0 local 5,18 shape 22 angle 0  (maps/m28_48.jl2:3190)
   placed: arena m28_48 level 0 local 63,35 shape 22 angle 0  (maps/m28_48.jl2:3191)
 
-[52830] bgsound_varlamore_savannah_wind_04    (configs/all.loc:637870)
+[52830] bgsound_varlamore_savannah_wind_04    (configs/osrs243/all.loc:637870)
   why= map: arena m28_48
   shape1=22,1105
   soundid=8430
@@ -5998,7 +5998,7 @@
   placed: arena m28_48 level 0 local 20,6 shape 22 angle 0  (maps/m28_48.jl2:3192)
   placed: arena m28_48 level 0 local 58,54 shape 22 angle 0  (maps/m28_48.jl2:3193)
 
-[52855] bgsound_varlamore_dwarven_city_rumble_01    (configs/all.loc:638025)
+[52855] bgsound_varlamore_dwarven_city_rumble_01    (configs/osrs243/all.loc:638025)
   why= map: lobby m28_148
   shape1=22,1105
   soundid=8513
@@ -6006,7 +6006,7 @@
   placed: lobby m28_148 level 0 local 16,50 shape 22 angle 2  (maps/m28_148.jl2:4230)
   placed: lobby m28_148 level 0 local 49,19 shape 22 angle 0  (maps/m28_148.jl2:4231)
 
-[52857] bgsound_varlamore_dwarven_city_rumble_03    (configs/all.loc:638035)
+[52857] bgsound_varlamore_dwarven_city_rumble_03    (configs/osrs243/all.loc:638035)
   why= map: lobby m28_148
   shape1=22,1105
   soundid=8510
@@ -6014,7 +6014,7 @@
   placed: lobby m28_148 level 0 local 10,36 shape 22 angle 0  (maps/m28_148.jl2:4232)
   placed: lobby m28_148 level 0 local 55,33 shape 22 angle 2  (maps/m28_148.jl2:4233)
 
-[52887] randomsound_varlamore_colosseum_wind_gusts    (configs/all.loc:638259)
+[52887] randomsound_varlamore_colosseum_wind_gusts    (configs/osrs243/all.loc:638259)
   why= name: randomsound_varlamore_colosseum_wind_gusts; map: arena m28_48
   shape1=22,1105
   sounddistance=18
@@ -6027,7 +6027,7 @@
   placed: arena m28_48 level 0 local 23,28 shape 22 angle 0  (maps/m28_48.jl2:3194)
   placed: arena m28_48 level 0 local 40,43 shape 22 angle 0  (maps/m28_48.jl2:3195)
 
-[52924] greybox_colosseum_wall01    (configs/all.loc:638706)
+[52924] greybox_colosseum_wall01    (configs/osrs243/all.loc:638706)
   why= name: greybox_colosseum_wall01
   models=51615
   width=2
@@ -6040,7 +6040,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52925] greybox_colosseum_wall01_m    (configs/all.loc:638717)
+[52925] greybox_colosseum_wall01_m    (configs/osrs243/all.loc:638717)
   why= name: greybox_colosseum_wall01_m
   models=51615
   width=2
@@ -6054,7 +6054,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52926] greybox_colosseum_wall02    (configs/all.loc:638729)
+[52926] greybox_colosseum_wall02    (configs/osrs243/all.loc:638729)
   why= name: greybox_colosseum_wall02
   models=51613
   width=2
@@ -6068,7 +6068,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52927] greybox_colosseum_wall02_m    (configs/all.loc:638741)
+[52927] greybox_colosseum_wall02_m    (configs/osrs243/all.loc:638741)
   why= name: greybox_colosseum_wall02_m
   models=51613
   width=2
@@ -6083,7 +6083,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52928] greybox_colosseum_wall03    (configs/all.loc:638754)
+[52928] greybox_colosseum_wall03    (configs/osrs243/all.loc:638754)
   why= name: greybox_colosseum_wall03
   models=51609
   width=2
@@ -6096,7 +6096,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52929] greybox_colosseum_wall03_m    (configs/all.loc:638765)
+[52929] greybox_colosseum_wall03_m    (configs/osrs243/all.loc:638765)
   why= name: greybox_colosseum_wall03_m
   models=51609
   width=2
@@ -6110,7 +6110,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52930] greybox_colosseum_wall04    (configs/all.loc:638777)
+[52930] greybox_colosseum_wall04    (configs/osrs243/all.loc:638777)
   why= name: greybox_colosseum_wall04
   models=51612
   width=2
@@ -6124,7 +6124,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52931] greybox_colosseum_wall04_m    (configs/all.loc:638789)
+[52931] greybox_colosseum_wall04_m    (configs/osrs243/all.loc:638789)
   why= name: greybox_colosseum_wall04_m
   models=51612
   width=2
@@ -6139,7 +6139,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52932] greybox_colosseum_wall05    (configs/all.loc:638802)
+[52932] greybox_colosseum_wall05    (configs/osrs243/all.loc:638802)
   why= name: greybox_colosseum_wall05
   models=51607
   width=2
@@ -6153,7 +6153,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52933] greybox_colosseum_wall05_m    (configs/all.loc:638814)
+[52933] greybox_colosseum_wall05_m    (configs/osrs243/all.loc:638814)
   why= name: greybox_colosseum_wall05_m
   models=51607
   width=2
@@ -6168,7 +6168,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52934] greybox_colosseum_wall06    (configs/all.loc:638827)
+[52934] greybox_colosseum_wall06    (configs/osrs243/all.loc:638827)
   why= name: greybox_colosseum_wall06
   models=51611
   width=2
@@ -6181,7 +6181,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52935] greybox_colosseum_wall06_m    (configs/all.loc:638838)
+[52935] greybox_colosseum_wall06_m    (configs/osrs243/all.loc:638838)
   why= name: greybox_colosseum_wall06_m
   models=51611
   width=2
@@ -6195,7 +6195,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52936] greybox_colosseum_wall07    (configs/all.loc:638850)
+[52936] greybox_colosseum_wall07    (configs/osrs243/all.loc:638850)
   why= name: greybox_colosseum_wall07
   models=51617
   blockwalk=0
@@ -6207,7 +6207,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52937] greybox_colosseum_wall07_m    (configs/all.loc:638860)
+[52937] greybox_colosseum_wall07_m    (configs/osrs243/all.loc:638860)
   why= name: greybox_colosseum_wall07_m
   models=51617
   blockwalk=0
@@ -6220,7 +6220,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52938] greybox_colosseum_wall08    (configs/all.loc:638871)
+[52938] greybox_colosseum_wall08    (configs/osrs243/all.loc:638871)
   why= name: greybox_colosseum_wall08
   models=51616
   width=2
@@ -6234,7 +6234,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52939] greybox_colosseum_wall08_m    (configs/all.loc:638883)
+[52939] greybox_colosseum_wall08_m    (configs/osrs243/all.loc:638883)
   why= name: greybox_colosseum_wall08_m
   models=51616
   width=2
@@ -6249,7 +6249,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52940] greybox_colosseum_wall09    (configs/all.loc:638896)
+[52940] greybox_colosseum_wall09    (configs/osrs243/all.loc:638896)
   why= name: greybox_colosseum_wall09
   models=51608
   width=2
@@ -6263,7 +6263,7 @@
   contrast=1125
   placed: nowhere in the selected map squares
 
-[52941] greybox_colosseum_wall09_m    (configs/all.loc:638908)
+[52941] greybox_colosseum_wall09_m    (configs/osrs243/all.loc:638908)
   why= name: greybox_colosseum_wall09_m
   models=51608
   width=2
@@ -6278,7 +6278,7 @@
   mirror=1
   placed: nowhere in the selected map squares
 
-[52942] greybox_colosseum_wall01_small    (configs/all.loc:638921)
+[52942] greybox_colosseum_wall01_small    (configs/osrs243/all.loc:638921)
   why= name: greybox_colosseum_wall01_small
   models=51615
   width=2
@@ -6292,7 +6292,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52943] greybox_colosseum_wall01_small_m    (configs/all.loc:638933)
+[52943] greybox_colosseum_wall01_small_m    (configs/osrs243/all.loc:638933)
   why= name: greybox_colosseum_wall01_small_m
   models=51615
   width=2
@@ -6307,7 +6307,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52944] greybox_colosseum_wall02_small    (configs/all.loc:638946)
+[52944] greybox_colosseum_wall02_small    (configs/osrs243/all.loc:638946)
   why= name: greybox_colosseum_wall02_small
   models=51613
   width=2
@@ -6322,7 +6322,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52945] greybox_colosseum_wall02_small_m    (configs/all.loc:638959)
+[52945] greybox_colosseum_wall02_small_m    (configs/osrs243/all.loc:638959)
   why= name: greybox_colosseum_wall02_small_m
   models=51613
   width=2
@@ -6338,7 +6338,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52946] greybox_colosseum_wall03_small    (configs/all.loc:638973)
+[52946] greybox_colosseum_wall03_small    (configs/osrs243/all.loc:638973)
   why= name: greybox_colosseum_wall03_small
   models=51609
   width=2
@@ -6352,7 +6352,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52947] greybox_colosseum_wall03_small_m    (configs/all.loc:638985)
+[52947] greybox_colosseum_wall03_small_m    (configs/osrs243/all.loc:638985)
   why= name: greybox_colosseum_wall03_small_m
   models=51609
   width=2
@@ -6367,7 +6367,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52948] greybox_colosseum_wall04_small    (configs/all.loc:638998)
+[52948] greybox_colosseum_wall04_small    (configs/osrs243/all.loc:638998)
   why= name: greybox_colosseum_wall04_small
   models=51612
   width=2
@@ -6382,7 +6382,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52949] greybox_colosseum_wall04_small_m    (configs/all.loc:639011)
+[52949] greybox_colosseum_wall04_small_m    (configs/osrs243/all.loc:639011)
   why= name: greybox_colosseum_wall04_small_m
   models=51612
   width=2
@@ -6398,7 +6398,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52950] greybox_colosseum_wall05_small    (configs/all.loc:639025)
+[52950] greybox_colosseum_wall05_small    (configs/osrs243/all.loc:639025)
   why= name: greybox_colosseum_wall05_small
   models=51607
   width=2
@@ -6413,7 +6413,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52951] greybox_colosseum_wall05_small_m    (configs/all.loc:639038)
+[52951] greybox_colosseum_wall05_small_m    (configs/osrs243/all.loc:639038)
   why= name: greybox_colosseum_wall05_small_m
   models=51607
   width=2
@@ -6429,7 +6429,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52952] greybox_colosseum_wall06_small    (configs/all.loc:639052)
+[52952] greybox_colosseum_wall06_small    (configs/osrs243/all.loc:639052)
   why= name: greybox_colosseum_wall06_small
   models=51611
   width=2
@@ -6443,7 +6443,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52953] greybox_colosseum_wall06_small_m    (configs/all.loc:639064)
+[52953] greybox_colosseum_wall06_small_m    (configs/osrs243/all.loc:639064)
   why= name: greybox_colosseum_wall06_small_m
   models=51611
   width=2
@@ -6458,7 +6458,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52954] greybox_colosseum_wall07_small    (configs/all.loc:639077)
+[52954] greybox_colosseum_wall07_small    (configs/osrs243/all.loc:639077)
   why= name: greybox_colosseum_wall07_small
   models=51617
   blockwalk=0
@@ -6471,7 +6471,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52955] greybox_colosseum_wall07_small_m    (configs/all.loc:639088)
+[52955] greybox_colosseum_wall07_small_m    (configs/osrs243/all.loc:639088)
   why= name: greybox_colosseum_wall07_small_m
   models=51617
   blockwalk=0
@@ -6485,7 +6485,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52956] greybox_colosseum_wall08_small    (configs/all.loc:639100)
+[52956] greybox_colosseum_wall08_small    (configs/osrs243/all.loc:639100)
   why= name: greybox_colosseum_wall08_small
   models=51616
   width=2
@@ -6500,7 +6500,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52957] greybox_colosseum_wall08_small_m    (configs/all.loc:639113)
+[52957] greybox_colosseum_wall08_small_m    (configs/osrs243/all.loc:639113)
   why= name: greybox_colosseum_wall08_small_m
   models=51616
   width=2
@@ -6516,7 +6516,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52958] greybox_colosseum_wall09_small    (configs/all.loc:639127)
+[52958] greybox_colosseum_wall09_small    (configs/osrs243/all.loc:639127)
   why= name: greybox_colosseum_wall09_small
   models=51608
   width=2
@@ -6531,7 +6531,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52959] greybox_colosseum_wall09_small_m    (configs/all.loc:639140)
+[52959] greybox_colosseum_wall09_small_m    (configs/osrs243/all.loc:639140)
   why= name: greybox_colosseum_wall09_small_m
   models=51608
   width=2
@@ -6547,7 +6547,7 @@
   resizey=64
   placed: nowhere in the selected map squares
 
-[52964] colossi_weapons    (configs/all.loc:639196)
+[52964] colossi_weapons    (configs/osrs243/all.loc:639196)
   why= name: colossi_weapons
   models=52580
   width=5
@@ -6559,7 +6559,7 @@
   contrast=500
   placed: nowhere in the selected map squares
 
-[52965] colossi    (configs/all.loc:639206)
+[52965] colossi    (configs/osrs243/all.loc:639206)
   why= name: colossi
   models=52581
   width=5
@@ -6571,7 +6571,7 @@
   contrast=500
   placed: nowhere in the selected map squares
 
-[52966] colossi_shockwave    (configs/all.loc:639216)
+[52966] colossi_shockwave    (configs/osrs243/all.loc:639216)
   why= name: colossi_shockwave
   models=52584
   width=3
@@ -6583,7 +6583,7 @@
   contrast=500
   placed: nowhere in the selected map squares
 
-[52967] colossi_javelin    (configs/all.loc:639226)
+[52967] colossi_javelin    (configs/osrs243/all.loc:639226)
   why= name: colossi_javelin
   models=52579
   width=3
@@ -6595,7 +6595,7 @@
   contrast=500
   placed: nowhere in the selected map squares
 
-[53002] colosseum_exit_lobby_noop    (configs/all.loc:639701)
+[53002] colosseum_exit_lobby_noop    (configs/osrs243/all.loc:639701)
   why= name: colosseum_exit_lobby_noop; map: lobby m28_148
   name=Stairs
   models=51302
@@ -6615,7 +6615,7 @@
   resizey=192
   placed: lobby m28_148 level 0 local 32,61 shape 10 angle 0  (maps/m28_148.jl2:4234)
 
-[53005] civitas_combat_dummy_noop    (configs/all.loc:639755)
+[53005] civitas_combat_dummy_noop    (configs/osrs243/all.loc:639755)
   why= map: lobby m28_148
   name=Dummy
   models=25177
@@ -6643,7 +6643,7 @@
   placed: lobby m28_148 level 0 local 51,11 shape 10 angle 2  (maps/m28_148.jl2:4246)
   placed: ... 8 more placements
 
-[55865] colosseum_holy_fire_echo    (configs/all.loc:681590)
+[55865] colosseum_holy_fire_echo    (configs/osrs243/all.loc:681590)
   why= name: colosseum_holy_fire_echo
   name=Molten Sand
   models=55657
@@ -6656,7 +6656,7 @@
   offsety=-1
   placed: nowhere in the selected map squares
 
-[57216] cave_rock01_entrance01_colosseum    (configs/all.loc:707227)
+[57216] cave_rock01_entrance01_colosseum    (configs/osrs243/all.loc:707227)
   why= name: cave_rock01_entrance01_colosseum
   name=Cave
   models=52431

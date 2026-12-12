@@ -69,7 +69,7 @@ against the tile you left, and let the row's real evidence be the server var the
 
 A `t.var.server`/`t.quest.expect_stage` poll can fail to converge because the basevar is never
 transmitted at all, not because it is slow the way traps 1 and 8 describe: check the basevar in
-`configs/all.varp` -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
+`configs/osrs243/all.varp` -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
 `transmit=yes` (`[makinghistory]` was the standing example until 2026-09-21, when
 `quest_makinghistory/configs/quest_makinghistory.varp` fixed it; `murdersus` in `quest_murder.varp`
 is declared but WITHOUT `transmit=yes`, which reads the same from a quest file), so every varbit on
@@ -77,7 +77,7 @@ it (`%makinghistory_prog`, `%makinghistory_trader_prog`) reads 0 on the client f
 you poll.
 
 THE FIX IS A CONTENT FILE, not a workaround: declare the carrier beside its quest in
-`server/scripts/quests/<quest>/configs/<abbr>.varp` as `protect=no` / `transmit=yes` / `scope=perm`,
+`server/scripts/osrs243/quests/<quest>/configs/<abbr>.varp` as `protect=no` / `transmit=yes` / `scope=perm`,
 the way `quest_pryingtimes/configs/pryingtimes.varp`, `quest_kingsransom` and (2026-09-20) both
 Mourning's End quests do, then `make -C src torirsserver-scripts`; an empty `all.varp` body is a
 bare NAME RESERVATION and nothing more. When a poll never converges, stop polling and cross-check
@@ -744,7 +744,7 @@ write the script in your scratchpad:
 - Each `maps/mX_Z.jm2` line is `level lx lz: h.. [o..] [f<flags>] [u..]`. A flag value with bit 1
   set (`f1`, `f5`) is a blocked tile (traps-23-33: naming a blocker from jm2/jl2).
 - Each `maps/mX_Z.jl2` line is `level lx lz: <loc id> <shape> [rot]`. Resolve the id through
-  `configs/all.loc.compack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
+  `configs/osrs243/all.loc.compack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
   (traps-23-33: Decoding a wall's `rot`).
 - A column whose jm2 level-1 flag carries `LINK_BELOW` is held one plane lower (`t.world.loc_near`
   reports a loc's raw cache level, above). Read the plane you stand on from `t.world.tile()`.

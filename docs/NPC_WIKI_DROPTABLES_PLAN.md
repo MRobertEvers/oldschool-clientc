@@ -2,7 +2,7 @@
 
 ## 0. Where this starts from
 
-Drop tables are not a greenfield feature. `server/scripts/drop_tables/scripts/*.rs2`
+Drop tables are not a greenfield feature. `server/scripts/osrs243/drop_tables/scripts/*.rs2`
 (77 files) is a 1:1 port of LostCity's own `drop tables/` directory — 164
 `[ai_queue3,<target>]` bindings, threshold-walk RuneScript (`random(N)` then
 cumulative `if ($dropint < X)`), documented at length in
@@ -239,7 +239,7 @@ documented as out of scope rather than omitted quietly).
    output against a hand-checked page or two, `rabbit_drop`-style.
 3. Run the extractor across all `confirmed` rows, generating one `.rs2` per
    `display_name` group (following existing directory conventions under
-   `server/scripts/drop_tables/scripts/`), exact-bound to every member gameval,
+   `server/scripts/osrs243/drop_tables/scripts/`), exact-bound to every member gameval,
    each carrying the §3 citation comment.
 4. Second pass: for the 356 clean single-category groups, verify identical
    drop data across members, mint category names, and convert the relevant
@@ -257,7 +257,7 @@ template walk, reusing `wiki_infobox`'s brace-depth helpers so a nested
 `{{plink|...}}` inside a drop name doesn't corrupt the parse), selects the
 right block by `dropversion` when a page has more than one, converts
 `Always`/`a/b` lines into the existing threshold-walk shape, and resolves
-every item name against `configs/all.obj`'s own `name=` field rather than
+every item name against `configs/osrs243/all.obj`'s own `name=` field rather than
 guessing a gameval from the wiki text.
 
 Run against the 1,153-npc `confirmed` bucket (`tools/wiki_droptable.py
@@ -283,14 +283,14 @@ each worth stating so the next batch doesn't re-hit them:
 3. **Naive slugification produced invalid item references.** `"Water rune"`
    slugified to `water_rune`; the actual gameval is `waterrune`. Every
    multi-word or irregularly-named item was silently wrong until this was
-   caught by hand-checking a sample against `configs/all.obj` — not by the
+   caught by hand-checking a sample against `configs/osrs243/all.obj` — not by the
    drop-table checker, which has no reason to know what a valid obj id looks
-   like. Fixed by resolving every drop name against `configs/all.obj`'s own
+   like. Fixed by resolving every drop name against `configs/osrs243/all.obj`'s own
    `name=` field (case-insensitive exact match; when more than one gameval
    shares a display name — reskins, joke items, quest variants — prefer the
    one without an obvious prefix like `fake_`/`roguetrader_`/`100guide_`,
    then the shortest gameval) instead of generating a guess. All 430 distinct
-   item references in the batch were verified present in `configs/all.obj`
+   item references in the batch were verified present in `configs/osrs243/all.obj`
    after the fix; none were before it.
 
 A fourth bug, caught by a direct question rather than by the checker: the

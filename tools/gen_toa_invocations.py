@@ -9,10 +9,10 @@ numeric argument and prerequisite. Hand-keeping that table would be the same
 mistake as hand-keeping any other exported config -- it drifts, silently, and the
 only symptom is a raid that is the wrong difficulty.
 
-So this reads `configs/all.struct` and writes
+So this reads `configs/osrs243/all.struct` and writes
 
-    server/scripts/minigames/minigame_toa/configs/toa_invocation.dbtable
-    server/scripts/minigames/minigame_toa/configs/toa_invocation.dbrow
+    server/scripts/osrs243/minigames/minigame_toa/configs/toa_invocation.dbtable
+    server/scripts/osrs243/minigames/minigame_toa/configs/toa_invocation.dbrow
 
 Selection rule: a struct is an invocation if it carries **both** param 1159 (its
 index) and param 1160 (its name). That finds all 46 and nothing else, so there is
@@ -40,7 +40,7 @@ import config_text
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "OSRS-Content/osrs-content"
-OUT = CONTENT / "server/scripts/minigames/minigame_toa/configs"
+OUT = CONTENT / "server/scripts/osrs243/minigames/minigame_toa/configs"
 
 STRUCT_INDEX = "param_1159"
 STRUCT_NAME = "param_1160"
@@ -85,10 +85,10 @@ def symbol(name: str) -> str:
 def read_structs() -> list:
     # `param=<name>,<value>`: a value's kind is its param's declared type, and a
     # reference-typed one (1346, the prerequisite struct) is the record's name.
-    param_types = config_text.param_types(CONTENT / "configs/all.param",
+    param_types = config_text.param_types(CONTENT / "configs/osrs243/all.param",
                                           encoding="cp1252")
     names = config_text.Names(CONTENT)
-    text = config_text.read_text(CONTENT / "configs/all.struct",
+    text = config_text.read_text(CONTENT / "configs/osrs243/all.struct",
                                  encoding="cp1252", errors="replace")
     rows = []
     for block in re.split(r"\n(?=\[)", text):

@@ -67,7 +67,7 @@ return {
 
     run = function(t)
         -- The quest's own varp is a 21-bit flag accumulator
-        -- (configs/all.varbit's elemental_workshop_book/key/gate1/gate2/
+        -- (configs/osrs243/all.varbit's elemental_workshop_book/key/gate1/gate2/
         -- switch/bellows/fire/bellows_switch/boxes/stairs/leather/finished
         -- subfields on basevar varp_elemental_workshop_bits), so there is
         -- no single linear "stage" integer to bind -- bind the completion

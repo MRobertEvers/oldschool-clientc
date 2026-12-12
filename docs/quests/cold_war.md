@@ -164,7 +164,7 @@ The quest root contains 1,211 lines across one config and eight scripts.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_coldwar/configs/coldwar.constant` | Native contract, states, items, coordinates | Useful inventory; embeds stale claims that cache overrides Wiki and soft-skips are acceptable |
+| `server/scripts/osrs243/quests/quest_coldwar/configs/coldwar.constant` | Native contract, states, items, coordinates | Useful inventory; embeds stale claims that cache overrides Wiki and soft-skips are acceptable |
 | `scripts/coldwar_larry.rs2` | Three Larry actors, start, travel, suit service, completion | Broad dialogue skeleton; missing required trips/toggles and skips state 20 |
 | `scripts/coldwar_shared.rs2` | Requirements, greeting, suit toggle, completion | Four-emote chat substitute; unsafe transform and non-idempotent completion |
 | `scripts/coldwar_birdhide.rs2` | Hide frame/snow transforms | Core material transaction works; no dig-near alternative or observation scene |
@@ -179,11 +179,11 @@ Mandatory shared/cross-directory surfaces include:
 
 | Surface | Relationship / modernization requirement |
 | --- | --- |
-| `configs/all.dbrow` | Correct identity, start, end, requirements, quest point, and three completion XP rows |
-| `configs/all.varp` / `all.varbit` | Native `peng_var`/`peng_var2` carriers and all progress/side varbits |
-| `configs/all.obj` | Three reports, KGP ID, two suit states, book, cowbells, bongos, and required materials all resolve |
-| `configs/all.npc` | Native multi-NPC visibility, eight emote animations, Larry/KGP/cast definitions, and combat actors |
-| `configs/all.loc` | Hide transforms, zoo/Headquarters doors, course obstacles, panel, chasm, and POH tables |
+| `configs/osrs243/all.dbrow` | Correct identity, start, end, requirements, quest point, and three completion XP rows |
+| `configs/osrs243/all.varp` / `all.varbit` | Native `peng_var`/`peng_var2` carriers and all progress/side varbits |
+| `configs/osrs243/all.obj` | Three reports, KGP ID, two suit states, book, cowbells, bongos, and required materials all resolve |
+| `configs/osrs243/all.npc` | Native multi-NPC visibility, eight emote animations, Larry/KGP/cast definitions, and combat actors |
+| `configs/osrs243/all.loc` | Hide transforms, zoo/Headquarters doors, course obstacles, panel, chasm, and POH tables |
 | `areas/world/configs/m40_51.spawn` | Zoo Larry and zoo penguin |
 | `areas/world/configs/m42_58.spawn` | Rellekka Larry |
 | `areas/world/configs/m41_62.spawn` | Iceberg Larry, hidden outer KGP, and hidden Noodle |

@@ -120,7 +120,7 @@ QD.ticklog.FIELDS = {
     -- or grep the file. Their serial column repeats the last real row's.
     -- `raider`: every logged-in player, every tick, after the tick's real
     -- rows. hp/prayer = the boosted levels; `prayers` = varp_prayer0 (every
-    -- prayer lit, one bit each: configs/all.varbit startbit); `weapon` = the
+    -- prayer lit, one bit each: configs/osrs243/all.varbit startbit); `weapon` = the
     -- worn weapon obj or -1; `style` = com_mode; `spec` = varp300 (0..1000).
     -- The label adds "hpmax H prmax P head I input N tgt S": input 1 = a
     -- client packet (walks included) arrived since the previous raider row;

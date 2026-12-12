@@ -559,7 +559,7 @@ line_starts_of(const char* text, size_t length, uint32_t* out_count)
  *
  * Not for want of a grammar — tools/tree-sitter-runeconfig parses every one of
  * these files, and drives every editor feature once one is open. It is that the
- * index reads ~55 MB of them at startup, most of it `configs/all.*` and 1,151
+ * index reads ~55 MB of them at startup, most of it `configs/osrs243/all.*` and 1,151
  * `.compack` name indexes whose entire content is `id=name`. Building a syntax
  * tree to read a line's first field costs about ten times what reading it does,
  * and nothing downstream looks at the shape.
@@ -1338,7 +1338,7 @@ index_file(struct RS_Index* index, const char* path)
 
     kind = RS_KindForExtension(extension);
 
-    /* `pack/<rev>/varp.names`, `configs/all.npc.compack`: the namespace is in the
+    /* `pack/<rev>/varp.names`, `configs/osrs243/all.npc.compack`: the namespace is in the
      * name, not the extension. */
     if( strcmp(extension, "names") == 0 || strcmp(extension, "pack") == 0 ||
         strcmp(extension, "compack") == 0 )

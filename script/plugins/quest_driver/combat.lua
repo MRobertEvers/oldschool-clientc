@@ -779,7 +779,7 @@ end
 --
 -- `op` defaults to 2 because Attack is op 2 on the npc records this pack
 -- ships (`op1=Talk-to`, `op2=Attack` on falador_gardener in
--- OSRS-Content/osrs-content/configs/all.npc), and is an argument because
+-- OSRS-Content/osrs-content/configs/osrs243/all.npc), and is an argument because
 -- it is not universal -- a pure monster with no Talk-to carries Attack on
 -- op 1.  Whatever the number, the row that gets PRESSED is checked: the
 -- minimenu row text has to start with "Attack", and a click that landed on

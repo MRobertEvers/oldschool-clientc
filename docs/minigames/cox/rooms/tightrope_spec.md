@@ -1,7 +1,7 @@
 # Tightrope — tick spec, rulings and content audit (2026-10-18)
 
 Unit `icedemon_tightrope` (COX_FINISH_PLAN.md R). Content: the tightrope procs of
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_puzzles.rs2`
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_puzzles.rs2`
 (the thieving procs there are another unit's), the tightrope blocks of
 `configs/cox.constant` / `cox.npc`. Solver plan: `tightrope_solver.md`.
 Ruling order: Jagex > recorded data > wiki > plugin constants > Near-Reality > ours.
@@ -12,7 +12,7 @@ Ruling order: Jagex > recorded data > wiki > plugin constants > Near-Reality > o
 |---|---|---|
 | **JA** | Mod Ash, 29 Dec 2020: the Agility requirement is "between 80% and 100% of the average agility level of the team, scaled randomly" | quoted in `sources/wiki_Chambers_of_Xeric_Strategies.wikitext:845` |
 | **JN** | newsposts: DT2 beta (Rapid Heal/Redemption interplay with the "rope skip"); CoX Changes 2023 ("Nothing's changing about Tightrope") | `sources/newsposts/` |
-| **C** | cache: npcs 7559 `raids_tightrope_ranger`, 7560 `raids_tightrope_mage`; locs 29749 `raids_tightrope_barrier` "Shimmering barrier" (1×2, op Dispel, anim castlewars_portalglow), 29750 `raids_tightrope_end` "Tightrope" (op Cross, blockwalk), 29751 `raids_tightrope_keystone_loc` (op Take); obj 20884 `raids_tightrope_keystone`; seqs 426 human_bow, 711 human_caststrike, 762/763 logbalance walk/ready; spotanims 15 rune_arrow_travel, 129/130/131 fireblast cast/travel/impact | `configs/all.*` |
+| **C** | cache: npcs 7559 `raids_tightrope_ranger`, 7560 `raids_tightrope_mage`; locs 29749 `raids_tightrope_barrier` "Shimmering barrier" (1×2, op Dispel, anim castlewars_portalglow), 29750 `raids_tightrope_end` "Tightrope" (op Cross, blockwalk), 29751 `raids_tightrope_keystone_loc` (op Take); obj 20884 `raids_tightrope_keystone`; seqs 426 human_bow, 711 human_caststrike, 762/763 logbalance walk/ready; spotanims 15 rune_arrow_travel, 129/130/131 fireblast cast/travel/impact | `configs/osrs243/all.*` |
 | **M** | template m51_83 cells 0/1, 1/1 and m52_83 cell 0/1, plane 1: rope ends, keystone, `raids_doorway` | `tools/cox_template_survey.py --find` |
 | **W** | wiki: Tightrope (CoX), Keystone crystal, Shimmering barrier (fetched 2026-10-18), Deathly ranger, Deathly mage, CoX/Strategies "Tightrope", CoX "Points", No Time for Death | `sources/wiki_*.wikitext` |
 | **V** | Synq 0:26:21 (`synq_transcript.md:239-256`); The Academy `yt_erDL_d2QcTc`; Plank2g `yt_2M2bzzc3X90`; Nang *Tightrope Skip* `yt_aSXVrgu5RF8` | transcripts |

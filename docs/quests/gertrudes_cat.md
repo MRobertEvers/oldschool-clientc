@@ -3,7 +3,7 @@
 Status: `verified-modern` (2026-09-09, gp-fluffs-t1) — P0 shipped-but-shit
 gaps on the playable Gertrude → complete route are closed and 9 named BMPs
 are on disk under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/` (see §11).
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/` (see §11).
 All six crate rolls land on placed `kittens_mew` tiles; rescue does not
 `npc_del` public Fluffs; settlement grants items+XP then writes state 6 with
 no cancellable reward queue; Gertrude topic routing no longer hides A Tail
@@ -138,7 +138,7 @@ Mandatory external owners:
 | `areas/varrock/scripts/shilop.rs2`, `wilough.rs2` | Child Talk-to wrappers | Correctly delegate both current valid children to one quest proc |
 | `general_use/scripts/crates.rs2` | Ordinary crate fallback | Correctly receives `gertrudeempty_crate` outside state 4; quest flavor remains quest-owned |
 | `areas/world/configs/m51_54.spawn` | Six mewing crates and Fluffs | All six canonical crate NPCs and one static public Fluffs are present |
-| `configs/all.dbrow`, `all.npc`, `all.loc`, `all.obj` | Metadata and symbolic asset schema | Native quest row and entity families are present; the direct scripts use symbolic names |
+| `configs/osrs243/all.dbrow`, `all.npc`, `all.loc`, `all.obj` | Metadata and symbolic asset schema | Native quest row and entity families are present; the direct scripts use symbolic names |
 | `quests/scripts/questpoints.rs2` | QP/count/scroll/jingle settlement | Correct modern API, but it is not intrinsically idempotent and the caller reaches it through an unguarded queue |
 | quest journal / quest cheat | Dynamic dispatch / admin completion | Both use the correct row; cheat is state-only and idempotent, as an admin adapter should be |
 | shared pet/follower ownership | Item-to-NPC lifecycle, login/logout, call/pick-up, one-follower rule | No cat integration exists; the separate summoning scripts are not wired to these cats |
@@ -553,18 +553,18 @@ evidence. No boss; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_BMP_SERIES`). 9 BMPs under
-`OSRS-Content/osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/`
+`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/01_talk_gertrude.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/03_children_shilop.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/04_fence.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/05_talk_fluffs.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/06_crate_search.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/07_handin.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/08_reward_scroll.png`
-- `osrs-content/server/scripts/selftest/quests/quest_fluffs/scenes/09_postquest.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/01_talk_gertrude.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/02_choice_accept.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/03_children_shilop.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/04_fence.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/05_talk_fluffs.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/06_crate_search.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/07_handin.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/08_reward_scroll.png`
+- `osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/09_postquest.png`
 
 The six search targets are world `kittens_mew` NPCs (cache name=Crate), not
 `gertrudeempty_crate` locs. `SceneFindLocId` proves `gertrudefence`. All six

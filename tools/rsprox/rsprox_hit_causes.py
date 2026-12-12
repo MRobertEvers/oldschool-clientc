@@ -69,7 +69,7 @@ RUBY_SPOT = 754                               # xbows_blood_sacrifice_spot_anim:
 
 def compack(kind):
     names = {}
-    path = os.path.join(CONFIGS, "all.%s.compack" % kind)
+    path = os.path.join(CONFIGS, "osrs243", "all.%s.compack" % kind)
     if os.path.exists(path):
         for line in open(path, errors="replace"):
             k, _, v = line.rstrip("\n").partition("=")
@@ -81,7 +81,7 @@ def compack(kind):
 def npc_sizes():
     sizes = {}
     name = None
-    for line in open(os.path.join(CONFIGS, "all.npc"), errors="replace"):
+    for line in open(os.path.join(CONFIGS, "osrs243", "all.npc"), errors="replace"):
         if line.startswith("["):
             name = line.strip()[1:-1]
         elif line.startswith("size=") and name and line[5:].strip().isdigit():

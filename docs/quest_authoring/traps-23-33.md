@@ -79,7 +79,7 @@ The npc twin of trap 20's `multiloc` rule, with one extra edge: a `-1` in a posi
 the npc is HIDDEN at that value, not "fall back". So a quest bit named `_pres`/`_visible` may well
 mean the opposite of its name -- Making History's two ghosts were written `= ^true` for "standing
 there" and vanished the moment their carrier began transmitting. Read the shell's own table in
-`configs/all.npc` (a cachepack EXPORT -- it is the cache's data, not something content may rewrite)
+`configs/osrs243/all.npc` (a cachepack EXPORT -- it is the cache's data, not something content may rewrite)
 before writing the bit, and after DECLARING a carrier `transmit=yes` for the first time, re-drive
 the quest end to end: the declaration is what makes a wrong table visible, so the varp fix and the
 polarity bug arrive in the same run.
@@ -112,7 +112,7 @@ The converse holds as well: a MAP edit is not testable in this tree at all witho
 squares from the cache; only the editor reads `.jl2` text), so "restore the 2004 placement" is never
 the cheap option it looks like. The same decode names a BLOCKER without a client run: the square's
 `*.jm2` line (`level lx lz: h.. [o..] f<flags>`, f1 = blocked, f4 = remove-roof, so f5 = blocked, no
-roof) plus every `*.jl2` loc on it (ids through `configs/all.loc.compack`) -- that is how seam12
+roof) plus every `*.jl2` loc on it (ids through `configs/osrs243/all.loc.compack`) -- that is how seam12
 found Mourning's End II's "wall" was an unlit Door of Light (`mourning_door_2_16_west`), not
 collision.
 

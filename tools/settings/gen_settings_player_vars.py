@@ -23,7 +23,7 @@ derives that set from the cache's own data -- nothing here is a hand list:
     0..1, a literal is itself, `min(K, ...)` / `~min(K, ...)` is 0..K; anything
     else is the varbit's whole bit width (all.varbit).
 
-Output: server/scripts/interface_settings_side/configs/settings_player_vars.enum,
+Output: server/scripts/osrs243/interface_settings_side/configs/settings_player_vars.enum,
 one enum `settings_player_varbit`: varbit id -> the largest value a row writes.
 The engine reads it at start (torirs_server_settings.c).
 
@@ -41,7 +41,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONTENT = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content")
-OUT_REL = os.path.join("server", "scripts", "interface_settings_side", "configs",
+OUT_REL = os.path.join("server", "scripts", "osrs243", "interface_settings_side", "configs",
                        "settings_player_vars.enum")
 
 HUB_MARK = re.compile(r"^%varbit_settings_selected_setting = \$\w+;$")
@@ -176,11 +176,11 @@ def value_max(expr, kind, var):
 
 def load(content):
     configs = os.path.join(content, "configs")
-    enums = read_blocks(os.path.join(configs, "all.enum"))
-    structs = read_blocks(os.path.join(configs, "all.struct"))
-    varbit_blocks = read_blocks(os.path.join(configs, "all.varbit"))
-    for kind, files in (("varb", [os.path.join(configs, "all.varbit.compack")]),
-                        ("varp", [os.path.join(configs, "all.varp.compack")])):
+    enums = read_blocks(os.path.join(configs, "osrs243", "all.enum"))
+    structs = read_blocks(os.path.join(configs, "osrs243", "all.struct"))
+    varbit_blocks = read_blocks(os.path.join(configs, "osrs243", "all.varbit"))
+    for kind, files in (("varb", [os.path.join(configs, "osrs243", "all.varbit.compack")]),
+                        ("varp", [os.path.join(configs, "osrs243", "all.varp.compack")])):
         for path in files:
             if not os.path.exists(path):
                 continue
@@ -295,7 +295,7 @@ def render(allowed):
     return "\n".join(lines) + "\n"
 
 
-GENERATED_VARP = os.path.join("server", "scripts", "_explicit", "configs",
+GENERATED_VARP = os.path.join("server", "scripts", "osrs243", "_explicit", "configs",
                               "server_fields.generated.varp")
 
 

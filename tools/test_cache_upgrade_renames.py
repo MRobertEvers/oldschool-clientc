@@ -120,14 +120,14 @@ class TreeTest(unittest.TestCase):
             # Each tree's pack files are its own revision's folder, pack/<rev>/
             # (meta.ini rev_name): the new cache's unpack is another revision.
             for d, rev in ((tree, "osrs242"), (base, "osrs242"), (theirs, "osrs243")):
-                (d / "configs").mkdir(parents=True)
+                (d / "configs" / rev).mkdir(parents=True)
                 (d / "pack" / rev).mkdir(parents=True)
                 (d / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n")
             # 0: Jagex renamed it. 1: the tree's own record on an id the old
             # cache did not have, which the new cache gives another record.
-            (base / "configs" / "all.obj.compack").write_text("0=old_sword\n")
-            (theirs / "configs" / "all.obj.compack").write_text("0=new_sword\n1=jagex_thing\n")
-            (tree / "configs" / "all.obj.compack").write_text("0=old_sword\n1=our_thing\n")
+            (base / "configs" / "osrs242" / "all.obj.compack").write_text("0=old_sword\n")
+            (theirs / "configs" / "osrs243" / "all.obj.compack").write_text("0=new_sword\n1=jagex_thing\n")
+            (tree / "configs" / "osrs242" / "all.obj.compack").write_text("0=old_sword\n1=our_thing\n")
             # An asset pack, read from each tree's own revision folder.
             (base / "pack/osrs242/12_clientscripts.pack").write_text("5=old_script\n")
             (theirs / "pack/osrs243/12_clientscripts.pack").write_text("5=new_script\n")

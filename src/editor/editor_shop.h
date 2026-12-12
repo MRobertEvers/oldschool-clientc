@@ -34,8 +34,8 @@
  *
  * WHERE THE EDITOR WRITES. Its own directory, never the generator's:
  *
- *   server/scripts/shop/edited/<key>/scripts/<key>.rs2
- *   server/scripts/shop/edited/<key>/configs/<key>.inv
+ *   server/scripts/osrs243/shop/edited/<key>/scripts/<key>.rs2
+ *   server/scripts/osrs243/shop/edited/<key>/configs/<key>.inv
  *
  * TEXT documents "rs2:shop/edited/<key>/..." edited through the authority,
  * opening with EDITOR_SHOP_MARK. A pair the generator wrote (its own mark,

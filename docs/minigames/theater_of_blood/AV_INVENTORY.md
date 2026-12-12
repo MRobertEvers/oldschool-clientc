@@ -1,6 +1,6 @@
 # Theatre of Blood: audiovisual and presentation inventory
 
-`AV_INVENTORY.tsv` (989 rows) has one row for each rev-239 cache asset this raid ships, and records whether our content uses it. The assets come from `sources/cache_{seq,spotanim,sounds,locs,vars,npc_*}.txt`, plus the 14 music tracks, the Verzik's Defeat jingle and the 7 `tob_*` interfaces. Paths below are relative to the worktree. `MT` stands for `OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/scripts/`.
+`AV_INVENTORY.tsv` (989 rows) has one row for each rev-239 cache asset this raid ships, and records whether our content uses it. The assets come from `sources/cache_{seq,spotanim,sounds,locs,vars,npc_*}.txt`, plus the 14 music tracks, the Verzik's Defeat jingle and the 7 `tob_*` interfaces. Paths below are relative to the worktree. `MT` stands for `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/`.
 
 **How "used" was decided.** Each asset was matched whole-symbol against every non-comment line of `minigame_tob/` (scripts and configs) and the 19 other server files that name ToB symbols. Numeric forms (`varb6447_*`, `seq_N`, ...) were matched separately. No script uses a bare numeric id for a seq, spotanim, sound, loc or npc; the varbits are all written in the `varbNNNN_name` form. An asset also counts as used when it is reached through other content:
 - a seq that is the `readyanim`/`walkanim` (cache record) of an npc we spawn;
@@ -40,30 +40,30 @@ The `unknown` room covers assets two rooms share (`tob_shadow_projectile*` is th
 
 ## 0. Wrong-place findings (3)
 
-- **seq 8132 `verzik_lightning_impact`** is passed to `spotanim_pl` at `MT/tob_verzik.rs2:1569` (P2 zap hit). That symbol is a seq. The cache has no spotanim of that name (`configs/all.spotanim`), so the zap impact graphic is not what the cache defines.
-- **sound 3542 `tob_verzik_vampire_death`** is played at `MT/tob_verzik.rs2:3058` on the P3 death (`npc_anim(verzik_phase3_death_a)`, line 3055). The cache carries it only as a frame sound of `verzik_phase2_death` (`configs/all.seq:182835`), which plays it already. P3 death_a carries no sound (`OSRS-Content/osrs-content/npc_combat/v/verzik_phase3.combat:21`).
+- **seq 8132 `verzik_lightning_impact`** is passed to `spotanim_pl` at `MT/tob_verzik.rs2:1569` (P2 zap hit). That symbol is a seq. The cache has no spotanim of that name (`configs/osrs243/all.spotanim`), so the zap impact graphic is not what the cache defines.
+- **sound 3542 `tob_verzik_vampire_death`** is played at `MT/tob_verzik.rs2:3058` on the P3 death (`npc_anim(verzik_phase3_death_a)`, line 3055). The cache carries it only as a frame sound of `verzik_phase2_death` (`configs/osrs243/all.seq:182835`), which plays it already. P3 death_a carries no sound (`OSRS-Content/osrs-content/npc_combat/v/verzik_phase3.combat:21`).
 - **spotanim 1570 `tob_bloat_falling_flesh1`** is used for Verzik hard-mode pillar debris (`MT/tob_verzik.rs2:819`). blert names 1570-1573 `BLOAT_HANDS_GRAPHICS` (`sources/blert_plugin/BloatDataTracker.java:59`).
 
 **Sounds played twice.** At 15 sites a script calls `sound_synth` for a sound that the seq it just played already carries in-band, so the client hears it twice: `MT/tob_maiden.rs2:654`, `MT/tob_nylocas.rs2:1082,1084,1171`, `MT/tob_sotetseg.rs2:245`, `MT/tob_bloat.rs2:646,697`, `MT/tob_verzik.rs2:853,1433,1453,2480,2520,2526,2737,2855`. The `detail` column marks each one `DOUBLE:`.
 
 ## 1. Animations the cache has and we never play
 
-- **Maiden.** `maiden_spawn` 14399 (her entrance; frame sound 11863, `configs/all.seq:336655`).
+- **Maiden.** `maiden_spawn` 14399 (her entrance; frame sound 11863, `configs/osrs243/all.seq:336655`).
 - **Bloat.**
-  - `tob_bloat_stunned_short` 8089 (the anim of spotanim `tob_bloat_stunned` 1575, `configs/all.spotanim:10078`). It is deliberately replaced by the generic `stunned_shove` at `MT/tob_bloat.rs2:629`.
+  - `tob_bloat_stunned_short` 8089 (the anim of spotanim `tob_bloat_stunned` 1575, `configs/osrs243/all.spotanim:10078`). It is deliberately replaced by the generic `stunned_shove` at `MT/tob_bloat.rs2:629`.
   - `bloated_toad_stay` 1020: unknown purpose.
 - **Nylocas.**
   - `top_spider_melee_spawn` 8075 and `_noloop` 9030, the web-spawn emergence: nylos appear with no spawn anim and no `tob_nylocas_web_spawn` 3546.
   - `top_spider_magic_meleeattack` 7990 and `top_spider_ranged_meleeattack` 8001. These carry 3982 and 3993, so the mage and ranged nylos have no adjacent-melee swing.
   - Eight `*_quiet` variants (14387-14394) and `nylocas_queen_*` (14381-14386) have unknown purpose. The queen seqs are probably the quest, not the raid.
 - **Sotetseg.** `tob_sotetseg_wall_float` 8141: unknown purpose.
-- **Xarpus.** `tob_xarpus_acid_splat_end` 8069, the anim of `tob_xarpus_acidpool_end_0..3` 1551-1554 (`configs/all.spotanim:9944`). Acid pools vanish with no end graphic.
+- **Xarpus.** `tob_xarpus_acid_splat_end` 8069, the anim of `tob_xarpus_acidpool_end_0..3` 1551-1554 (`configs/osrs243/all.spotanim:9944`). Acid pools vanish with no end graphic.
 - **Verzik.**
-  - **Phase-0 to phase-1 transform:** `verzik_throne_transform_initial` 8053 (the anim of loc `tob_dungeon_verzik_throne_transforming` 32737, `configs/all.loc:372645`, never placed). `verzik_throne_transform` 8108 was removed because it loops (`MT/tob_verzik.rs2:112-126`), and nothing replaced the throne transformation.
+  - **Phase-0 to phase-1 transform:** `verzik_throne_transform_initial` 8053 (the anim of loc `tob_dungeon_verzik_throne_transforming` 32737, `configs/osrs243/all.loc:372645`, never placed). `verzik_throne_transform` 8108 was removed because it loops (`MT/tob_verzik.rs2:112-126`), and nothing replaced the throne transformation.
   - `verzik_chathead_talk/laugh` 8054/8055 and `verzik_human_idle` 8051: unknown purpose.
   - `tob_spider_tank_spawn` 8079: its siblings 8076-8078 are the armoured nylocas' ready, walk and death anims (`sources/cache_npc_verzik.txt:331`).
 - **Raid-wide.**
-  - `tob_throne_room_arrow_float` 8106, the anim of `tob_treasureroom_chest_loc0..4` (`configs/all.loc:375254`): the "your chest" arrow.
+  - `tob_throne_room_arrow_float` 8106, the anim of `tob_treasureroom_chest_loc0..4` (`configs/osrs243/all.loc:375254`): the "your chest" arrow.
   - `tob_treasure_room_teleport_crystal` 8105.
   - `tob_purgatory_stance` 8070: unknown, likely the spectator pose.
   - Pet anims (8122, 9031-9033, 13135, 9142/9143).
@@ -108,7 +108,7 @@ The `unknown` room covers assets two rooms share (`tob_shadow_projectile*` is th
 ## 4. Locs never placed or never changed
 
 - **Treasure vault (the biggest gap).** The cache map puts the vault in square 50_67. `^tob_template_loot` is defined (`minigame_tob/configs/tob.constant:67`) but `~tob_room_alloc` never instances it (`MT/tob_raid.rs2:58-62`). Verzik's death calls `~tob_open_vault` (`MT/tob_raid.rs2:1436`), which drops the loot straight into the inventory (`MT/tob_rewards.rs2:51-68`). The consequences:
-  - The per-player chests are never placed: `tob_treasureroom_chest_loc0..4` 33086-33090 (each with a `multivarbit` on 6450-6454, `configs/all.loc:375257`) and their states 32990-32994 and 41746. There is no arrow and no purple aura.
+  - The per-player chests are never placed: `tob_treasureroom_chest_loc0..4` 33086-33090 (each with a `multivarbit` on 6450-6454, `configs/osrs243/all.loc:375257`) and their states 32990-32994 and 41746. There is no arrow and no purple aura.
   - The exit crystal 32996, stairs 32995, bookcases 33000-33003, small chests 33016 and spectator walls 33021-33025 never reach a player.
   - The oploc handlers for the war table and library table (`MT/tob_board.rs2:63-69`) can never fire.
 - **Throne.**
@@ -149,7 +149,7 @@ The `unknown` room covers assets two rooms share (`tob_shadow_projectile*` is th
 - **Never written, where the cache uses them as loc switches:**
   - 6450-6454: the vault chests.
   - 6455: the blood well.
-  - 11958 `tob_should_have_loot`, the multivarbit of `tob_rewards_chest_lobby_multi` (`configs/all.loc:490869`).
+  - 11958 `tob_should_have_loot`, the multivarbit of `tob_rewards_chest_lobby_multi` (`configs/osrs243/all.loc:490869`).
   - 12269: the Sotetseg hard-mode tiles.
 - **Never written, plan-named:**
   - 6460/6461/12271/12272, the midway-chest store UI. That interface is never opened.

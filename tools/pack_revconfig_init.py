@@ -54,13 +54,13 @@ What it states, and where each fact comes from:
                       naming the directory. With none, all three are left out
                       and the server cache has no scripts: compile, then run
                       this again.
-                      When the tree has `.spawn` files under SPAWNS_DIR
-                      (server/scripts): index SPAWNS_INDEX (34) =
+                      When the tree has `.spawn` files under SCRIPTS_DIR
+                      (server/scripts/<rev>): index SPAWNS_INDEX (34) =
                       `34_mapspawns.pack` (groups `spawns` and
                       `spawn_squares`, written by the server's packer from
                       those files), and
                       `[sources] spawns` naming the directory.
-  name tables         `configs/all.<type>.compack` is listed unchanged
+  name tables         `configs/<rev>/all.<type>.compack` is listed unchanged
                       (pinned: the cache's ids). Our names
                       (`pack/<rev>/<type>.names`, and a world's own table)
                       are read through tools/name_ids.py, with the ids the
@@ -150,10 +150,14 @@ SCRIPTS_GROUP = "scripts"
 SCRIPTS_INDEX = 33
 SCRIPTS_PACK = "scripts.pack"
 # The server cache's map spawns (src/torirsserver/torirs_mapspawns.h): built by
-# the server's packer from the `.spawn` files under SPAWNS_DIR (relative to the
-# content root), what the server's text loader reads. Server only.
+# the server's packer from the `.spawn` files under the revision's scripts
+# folder (SCRIPTS_DIR, relative to the content root; then a world's own
+# folders), what the server's text loader reads. Server only.
 SPAWNS_INDEX = 34
-SPAWNS_DIR = "server/scripts"
+# The official scripts, spawns and server sections of a revision: its folder
+# under server/scripts/ (docs/PACK_REVCONFIG.md, "Nothing inherits"), as its
+# records are configs/<rev>/.
+SCRIPTS_DIR = "server/scripts/%s"
 SPAWNS_GROUPS = ["spawns", "spawn_squares"]
 # A revision's `[sources] ids` file, in pack/<rev>/, and the
 # server-only group it fills (src/torirspack/torirspack_format.h).
@@ -249,13 +253,14 @@ def split_pack_value(path, n, value, with_file=False):
     return name, attr
 
 
-def has_spawns(content):
-    """Is there a `.spawn` file under SPAWNS_DIR? (Its files only: the grammar
-    is the server's, src/torirsserver/torirs_spawn_text.h.)"""
+def has_spawns(content, spawns_dir):
+    """Is there a `.spawn` file under `spawns_dir` (the revision's
+    SCRIPTS_DIR)? (Its files only: the grammar is the server's,
+    src/torirsserver/torirs_spawn_text.h.)"""
     # Links followed: an editor lane mirrors the tree with directory links
     # (torirsmaped/torirs_maped_lanes.h), and every .spawn of a lane is behind
     # one -- unfollowed, a lane's pack revconfig lost its map spawns index.
-    for _, _, names in os.walk(os.path.join(content, SPAWNS_DIR), followlinks=True):
+    for _, _, names in os.walk(os.path.join(content, spawns_dir), followlinks=True):
         if any(n.endswith(".spawn") for n in names):
             return True
     return False
@@ -593,7 +598,7 @@ def generate(content, out_name, base, force=False, scripts=None,
                 if attr:
                     raise Gap("%s:%d: a config group with a name hash" % (path, n))
                 stats["groups"] += 1
-                compack = os.path.join(content, "configs", "all.%s.compack" % name)
+                compack = os.path.join(content, "configs", rev_name, "all.%s.compack" % name)
                 if pure and gid not in inventory.get(2, {}):
                     candidates.append("group 2 %d %s" % (gid, name))
                     if not os.path.isfile(compack):
@@ -844,7 +849,8 @@ def generate(content, out_name, base, force=False, scripts=None,
     if have_scripts:
         server_packs[SCRIPTS_INDEX] = rel(os.path.join(scripts, SCRIPTS_PACK), out_dir)
         stats["scripts"] = rel(scripts, out_dir)
-    if has_spawns(content):
+    scripts_dir = SCRIPTS_DIR % rev_dir
+    if has_spawns(content, scripts_dir):
         if SPAWNS_INDEX in client_packs:
             raise Gap("%s/: the client already uses index %d, the map spawns index"
                       % (src_rel, SPAWNS_INDEX))
@@ -855,7 +861,7 @@ def generate(content, out_name, base, force=False, scripts=None,
             "; (src/torirsserver/torirs_mapspawns.h).\n\n"
             + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
         server_packs[SPAWNS_INDEX] = spawns_pack
-        stats["spawns"] = SPAWNS_DIR
+        stats["spawns"] = scripts_dir
 
     unused = sorted((i, n) for i, ns in world_files.items() for n in ns
                     if (i, n) not in world_used)
@@ -882,7 +888,7 @@ def generate(content, out_name, base, force=False, scripts=None,
         cand = "server/scripts/%s" % w
         if os.path.isfile(os.path.join(content, cand, ".revision")):
             world_server.append(cand)
-    roots = (["configs"] + world_roots + server_roots + ["server/scripts"] + world_server)
+    roots = (["configs/%s" % rev_dir] + world_roots + server_roots + [scripts_dir] + world_server)
     out = []
     out.append("; The %s pack revconfig: what each cache this tree builds contains,\n"
                "; index by index (docs/PACK_REVCONFIG.md). Generated by\n"
@@ -977,7 +983,10 @@ def type_tables(content, out_dir, ty, files, stats):
         pack_dir = name_ids.tree_pack(content)
     except ValueError as e:
         raise Gap(str(e))
-    base_compack = os.path.join(content, "configs", "all.%s.compack" % ty)
+    try:
+        base_compack = os.path.join(name_ids.tree_configs(content), "all.%s.compack" % ty)
+    except ValueError as e:
+        raise Gap(str(e))
     client = [rel(base_compack, out_dir)]
     # Our names (`pack/<rev>/<ty>.names`): ids from the
     # one rule every reader uses (tools/name_ids.py, rscache_nameids.h), so
@@ -1033,7 +1042,7 @@ def type_tables(content, out_dir, ty, files, stats):
 def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidates):
     """(client tables, server tables) of one type under the pure rule.
 
-    The client keeps `configs/all.<ty>.compack`'s lines whose id the base cache
+    The client keeps `configs/osrs243/all.<ty>.compack`'s lines whose id the base cache
     holds (the file itself when that is every line, else `tables/<ty>.cache.compack`).
     Its other lines (`tables/<ty>.tree.compack`) and every other client table (the
     ledgers' client lines) move to the server, pinned as they were, and each
@@ -1046,7 +1055,7 @@ def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidate
     if keep:
         if drop:
             name = "tables/%s.cache.compack" % ty
-            files[name] = ("; configs/all.%s.compack's lines the base cache holds a record "
+            files[name] = ("; configs/osrs243/all.%s.compack's lines the base cache holds a record "
                            "for: the client's.\n" % ty +
                            "".join("%d=%s\n" % e for e in keep))
             out_client.append(name)
@@ -1055,7 +1064,7 @@ def pure_tables(content, out_dir, ty, client, server, base_ids, files, candidate
     moved = []
     if drop:
         name = "tables/%s.tree.compack" % ty
-        files[name] = ("; configs/all.%s.compack's lines the base cache has no record for: "
+        files[name] = ("; configs/osrs243/all.%s.compack's lines the base cache has no record for: "
                        "the server's.\n" % ty +
                        "".join("%d=%s\n" % e for e in drop))
         moved.append(name)
@@ -1100,7 +1109,7 @@ def gameval_names_check(content, out_name, gv):
         ids = [i for i, _, _ in read_id_table(stem + ".memberpack", "memberpack")] \
             if os.path.isfile(stem + ".memberpack") else [0]
         stated = split_files(container_body(split(stored)[0]), ids)
-        table = os.path.join(content, "configs", "all.%s.compack" % ty)
+        table = os.path.join(content, "configs", out_name, "all.%s.compack" % ty)
         tree = {i: nm.split(" //")[0].split("\t//")[0].strip()
                 for i, nm, _ in read_id_table(table, "compack")} \
             if os.path.isfile(table) else {}
@@ -1439,7 +1448,8 @@ def main(argv):
     if stats["spawns"]:
         print("  spawns: index %d from %s" % (SPAWNS_INDEX, stats["spawns"]))
     else:
-        print("  spawns: no .spawn under %s: the server output packs no map spawns" % SPAWNS_DIR)
+        print("  spawns: no .spawn under the revision's %s: the server output packs no map "
+              "spawns" % (SCRIPTS_DIR % "<rev>"))
     return 0
 
 

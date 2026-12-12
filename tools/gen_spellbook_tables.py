@@ -35,7 +35,7 @@ SRC = "docs/skills/magic/sources/spells"
 # under one.
 BOOKS = ("Normal", "Lunar", "Arceuus", "Ancient")
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
-DEST_REL = ("server/scripts/skill_magic/configs/"
+DEST_REL = ("server/scripts/osrs243/skill_magic/configs/"
             "spellbooks.generated.enum")
 # Replaced by main() from --content; the default spells the same path as before.
 DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)

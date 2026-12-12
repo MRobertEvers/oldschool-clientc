@@ -65,11 +65,11 @@ for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
     [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin (make -C src torirsmaped torirsmapedctl torirsserver js5-server sscompile)"; exit 2; }
 done
 
-before_hans=$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")
+before_hans=$(cksum < "$content_src/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2")
 before_map=$(cksum < "$content_src/maps/m50_50.jm2")
 before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
-before_loc=$(cksum < "$content_src/configs/all.loc")
-before_npc=$(cksum < "$content_src/configs/all.npc")
+before_loc=$(cksum < "$content_src/configs/osrs243/all.loc")
+before_npc=$(cksum < "$content_src/configs/osrs243/all.npc")
 
 rm -rf "$dir"
 mkdir -p "$dir/lane"
@@ -196,18 +196,18 @@ $ctl live-detach > "$dir/detach.log" 2>&1
 check "LIVE_DETACH stops the launched lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
 
 check "OSRS-Content hans.rs2 untouched" \
-    $([ "$(cksum < "$content_src/server/scripts/areas/lumbridge/scripts/hans.rs2")" = "$before_hans" ] && echo 1 || echo 0) ""
+    $([ "$(cksum < "$content_src/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2")" = "$before_hans" ] && echo 1 || echo 0) ""
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
 check "OSRS-Content pack/$content_rev/*.names untouched" \
     $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
-check "OSRS-Content configs/all.loc untouched" \
-    $([ "$(cksum < "$content_src/configs/all.loc")" = "$before_loc" ] && echo 1 || echo 0) ""
-check "OSRS-Content configs/all.npc untouched" \
-    $([ "$(cksum < "$content_src/configs/all.npc")" = "$before_npc" ] && echo 1 || echo 0) ""
-grep -q "^op3=Search" "$dir/content/configs/all.loc"
+check "OSRS-Content configs/osrs243/all.loc untouched" \
+    $([ "$(cksum < "$content_src/configs/osrs243/all.loc")" = "$before_loc" ] && echo 1 || echo 0) ""
+check "OSRS-Content configs/osrs243/all.npc untouched" \
+    $([ "$(cksum < "$content_src/configs/osrs243/all.npc")" = "$before_npc" ] && echo 1 || echo 0) ""
+grep -q "^op3=Search" "$dir/content/configs/osrs243/all.loc"
 check "the mirror holds the saved loc record" $([ $? = 0 ] && echo 1 || echo 0) ""
-grep -q "editor?" "$dir/content/server/scripts/areas/lumbridge/scripts/hans.rs2"
+grep -q "editor?" "$dir/content/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2"
 check "the mirror holds the saved script" $([ $? = 0 ] && echo 1 || echo 0) ""
 
 say "$fails failed"

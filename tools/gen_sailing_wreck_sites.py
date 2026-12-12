@@ -2,12 +2,12 @@
 """Generate the shipwreck site pools from the cache's own map placements.
 
 Every salvageable wreck site is placed in the map files as its SUNKEN form
-(`sailing_<kind>_shipwreck_stump`, configs/all.loc) at its real angle -- the
+(`sailing_<kind>_shipwreck_stump`, configs/osrs243/all.loc) at its real angle -- the
 OSRS wiki "Small shipwreck" pins (3095,2928 .. 3132,2951; 1574,3326 ..) are
 exactly the cache's stump tiles. Sites of one kind within CLUSTER tiles of
 each other form one area: a shared pool (wiki "Salvaging": "Each area has a
 shared spawn pool"). Writes
-OSRS-Content/osrs-content/server/scripts/sailing/scripts/sailing_wreck_sites.rs2.
+OSRS-Content/osrs-content/server/scripts/osrs243/sailing/scripts/sailing_wreck_sites.rs2.
 
     python3 tools/gen_sailing_wreck_sites.py
 """
@@ -22,15 +22,15 @@ import name_ids  # noqa: E402  (tools/name_ids.py)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-OUT = os.path.join(CONTENT, "server", "scripts", "sailing", "scripts", "sailing_wreck_sites.rs2")
+OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "sailing", "scripts", "sailing_wreck_sites.rs2")
 KINDS = ["small", "fisherman", "barracuda", "large", "pirate", "mercenary", "fremennik", "merchant"]
 CLUSTER = 64
 
 
 def loc_ids():
-    """Loc symbol -> id: configs/all.loc.compack, the cache's own `id=name`
+    """Loc symbol -> id: configs/osrs243/all.loc.compack, the cache's own `id=name`
     member list (where every loc id in this tree comes from)."""
-    path = os.path.join(CONTENT, "configs", "all.loc.compack")
+    path = os.path.join(CONTENT, "configs", "osrs243", "all.loc.compack")
     ids = {}
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:

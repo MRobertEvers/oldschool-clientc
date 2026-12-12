@@ -201,7 +201,7 @@ test-live-editor:
 		editor/live/live_client.c editor/live/test/live_editor_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_editor
 	mkdir -p $(OBJ_DIR)/tmp/live_editor/content/maps \
-		$(OBJ_DIR)/tmp/live_editor/content/server/scripts/areas/edited/configs
+		$(OBJ_DIR)/tmp/live_editor/content/server/scripts/osrs243/areas/edited/configs
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_editor/content/maps/
 	cp editor/live/test/mock_control_peer.py editor/live/test/fake_server.sh editor/live/test/fake_play.sh \
@@ -219,7 +219,7 @@ EDITOR_TREE_TESTS += test-live-editor
 # ---------------------------------------------------------------------------
 # The incremental client pack (cp_incremental.h) on a miniature tree copied
 # under $(OBJ_DIR)/tmp/cp_incremental: meta.ini, content.ini, fields/, pack/,
-# configs/all.{underlay,overlay,varp} and the raw config groups. Only the
+# configs/osrs243/all.{underlay,overlay,varp} and the raw config groups. Only the
 # changed type repacks, only its archive is written, the reference table is
 # bumped, the result equals a full pack's, a comment edit writes nothing, and
 # maped-client-cache drives it (and refuses a cache inside the tree).
@@ -233,13 +233,13 @@ test-cp-incremental:
 		editor/live/test/cp_incremental_test.c \
 		$(addprefix $(OBJ_DIR)/,$(CP_INCREMENTAL_TEST_OBJS)) -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/cp_incremental
-	mkdir -p $(OBJ_DIR)/tmp/cp_incremental/src/configs
+	mkdir -p $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243
 	cp $(EDITOR_CONTENT_DIR)/meta.ini $(EDITOR_CONTENT_DIR)/content.ini $(OBJ_DIR)/tmp/cp_incremental/src/
 	cp -R $(EDITOR_CONTENT_DIR)/fields $(EDITOR_CONTENT_DIR)/pack $(OBJ_DIR)/tmp/cp_incremental/src/
-	cp $(EDITOR_CONTENT_DIR)/configs/all.underlay $(EDITOR_CONTENT_DIR)/configs/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/all.overlay $(EDITOR_CONTENT_DIR)/configs/all.overlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/all.varp $(EDITOR_CONTENT_DIR)/configs/all.varp.compack \
-		$(EDITOR_CONTENT_DIR)/configs/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/
+	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \
+		$(EDITOR_CONTENT_DIR)/configs/osrs243/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243/
 	./$(OBJ_DIR)/cp_incremental_test $(abspath $(OBJ_DIR)/tmp/cp_incremental) $(CACHEPACK_BIN) \
 		$(MAKE) $(SRC_DIR)
 

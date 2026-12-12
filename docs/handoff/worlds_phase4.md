@@ -169,3 +169,68 @@ Not done:
 - A pack line's `file()` is part of pack.stamp's layout_hash and of the server
   pack's input list, so those two files differ from before; every dat2/idx is
   byte-identical.
+
+## Phase 4 steps 3-4: done (authored content, new-revision tool)
+
+Branch `wip/worlds-phase4-p4b` in both repos.
+
+Moved (git renames, 6689 files):
+- `server/scripts/<x>` to `server/scripts/osrs243/<x>`: all 113 top-level items,
+  6605 files (3432 .rs2, 1035 .spawn, 532 .constant, 422 .varp, 345 .inv,
+  203 .npc, the rest the other server sections). Nothing official is left at the
+  top; `server/scripts/` now holds only the revision and world folders (osrs1,
+  osrs243, torirs, torirs_extras) and the untracked build output.
+- `configs/<file>` to `configs/osrs243/<file>`: the 84 authored files
+  (20 all.<type>, their 20 .compack indexes, 42 raw config groups,
+  examine.loc and examine.npc). `configs/` now
+  holds only osrs1, osrs243, torirs and torirs_extras.
+- Deleted, not moved: `server/scripts/.skill_construction_compile.lock` and the
+  tracked compiled output of four retired worlds
+  (`build_{curses,rs2012,summoning,summoning_curses}/script.{dat,idx}`).
+
+Decisions:
+- **Everything official is 243's.** No official script, spawn or record was
+  checked against OS1: osrs1 compiles its own `server/scripts/osrs1/`. The
+  first-seen rule for scripts starts at 243.
+- **osrs243 has no `.revision`.** It is the tree's revision; its folders are
+  walked like the old top level. Readers find the tree's records through
+  meta.ini `[cache] rev_name` (C: `RSCache_TreeConfigsDir`; Python:
+  `name_ids.tree_configs`), never a literal `configs/`.
+- **Keys under server/scripts keep their root.** Editor document keys and
+  overlay keys stay relative to `server/scripts/`, so an official file is now
+  `osrs243/areas/...`. The editor's spawn files (`osrs243/areas/edited/`) and
+  new quests (`osrs243/quests/<dir>`) land in osrs243 as they used to land in
+  every world's walk.
+- **Copies.** Every `<official> -> <copy>` line names the official side under
+  `server/scripts/osrs243/`. The copies did not move (they are a world's own).
+  torirspack's mapspawns now honours `.spawn -> copy` lines read from the
+  scripts.sources beside the layout (it ignored them before).
+- **New-revision tool:** `tools/new_revision_scripts.py --content <root> --old
+  <rev> --new <rev> <path>...` copies each named script or spawn the new
+  revision changes into `server/scripts/<new>/`, at its path below its revision
+  folder, and writes `pack/<new>/scripts.sources` from the old world's list with
+  a dir line for the new folder (after the last revision line) and
+  `<every older version> -> <copy>` lines. It refuses (exit 2, nothing written)
+  a file the old world does not compile, a non-script, a path outside
+  server/scripts, or old == new. A second run extends the list it wrote. Test:
+  tools/test_new_revision_scripts.py, run by `test-pack-revconfig-init`.
+  Documented in OSRS-Content docs/CACHE_UPGRADE.md, "3b. The new revision's
+  scripts, spawns and records".
+
+Not done:
+- **Editor-made scripts are compiled by no world.** The editor writes new
+  subjects to `server/scripts/edited/<x>/` and shops to
+  `server/scripts/shop/edited/`; the old `server/scripts/` dir line compiled
+  them, and no list names those folders now. They belong in the active world's
+  folder (the editor should write `<world>/edited/...`); that is an editor
+  change, not made here.
+- The server's text spawn loader (`--spawns` from text) ignores `.spawn ->`
+  lines; only torirspack's packed mapspawns honour them.
+- Literal `osrs243` remains in C where the editor writes (spawns, new quests)
+  and in comments; they should come from the tree's rev_name.
+- Python tools that join `server/scripts` with a relative path were fixed where
+  a test or audit reads them (gen_dbindex, pack_names_migrate,
+  agility_xp_audit, check_quest_journal_banner); the rest were
+  not audited.
+- The editor was not driven through the agent API for this change; only its
+  headless tests were run.

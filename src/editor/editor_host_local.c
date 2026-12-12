@@ -1327,7 +1327,7 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "server/scripts/%s/areas/edited/configs/%s.spawn",
                 Editor_AllocActiveWorld(), key);
         else
-            written = snprintf(out, out_size, "server/scripts/areas/edited/configs/%s.spawn", key);
+            written = snprintf(out, out_size, "server/scripts/osrs243/areas/edited/configs/%s.spawn", key);
         break;
     case EDITOR_DOC_CFG:
     {
@@ -1345,12 +1345,19 @@ Editor_HostDocPath(
         else if( Editor_AllocActiveWorld() )
             /* A cache record edited on a world is the world's own copy: its
              * client half lives in configs/<world>, and the revision's
-             * configs/all.<type> is its cache (local_doc_load reads that
+             * configs/osrs243/all.<type> is its cache (local_doc_load reads that
              * until the copy exists). */
             written = snprintf(out, out_size, "configs/%s/%s.%.*s", Editor_AllocActiveWorld(), colon + 1,
                 (int)(colon - key), key);
         else
-            written = snprintf(out, out_size, "configs/all.%.*s", (int)(colon - key), key);
+        {
+            /* The tree's own records, configs/<rev>/ (RSCache_TreeConfigsDir). */
+            char rev[128];
+
+            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+                return 0;
+            written = snprintf(out, out_size, "configs/%s/all.%.*s", rev, (int)(colon - key), key);
+        }
         break;
     }
     case EDITOR_DOC_IFACE:
@@ -1396,7 +1403,13 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "pack/%s/%s", rev, key + 5);
         }
         else if( strncmp(key, "compack:", 8) == 0 )
-            written = snprintf(out, out_size, "configs/all.%s.compack", key + 8);
+        {
+            char rev[128];
+
+            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+                return 0;
+            written = snprintf(out, out_size, "configs/%s/all.%s.compack", rev, key + 8);
+        }
         else if( strncmp(key, "configs:", 8) == 0 )
             /* A world's own name table (editor_alloc.h). */
             written = snprintf(out, out_size, "configs/%s", key + 8);
@@ -1516,7 +1529,8 @@ scripted_spawns_walk(
             world_edited[0] = '\0';
             if( world )
                 snprintf(world_edited, sizeof(world_edited), "%s/areas/edited", world);
-            if( strcmp(child, "areas/world") == 0 || (!world && strcmp(child, "areas/edited") == 0)
+            /* The tree's are its revision's: server/scripts/osrs243/areas/. */
+            if( strcmp(child, "osrs243/areas/world") == 0 || (!world && strcmp(child, "osrs243/areas/edited") == 0)
                 || (world && strcmp(child, world_edited) == 0) )
                 continue;
         }
@@ -1541,7 +1555,7 @@ scripted_spawns_walk(
                 /* The shared edited file's suppressions hide generated
                  * spawns on the server, so they are carried (a world only:
                  * elsewhere that file is the edited document itself). */
-                int const shared_edited = strncmp(rel, "areas/edited", 12) == 0;
+                int const shared_edited = strncmp(rel, "osrs243/areas/edited", 20) == 0;
 
                 for( int i = 0; i < file.line_count; i++ )
                 {
@@ -1686,7 +1700,7 @@ scripted_spawns_load(
  * thistle_pelt), and an edit or a copy must reach THAT block -- a second
  * definition in <name>.<type> would be a duplicate the pack refuses. Neither:
  * `relative` is left as named (a save makes the world copy there) and
- * *out_in_world is 0 (a load reads the revision's configs/all.<type>).
+ * *out_in_world is 0 (a load reads the revision's configs/osrs243/all.<type>).
  */
 static void
 world_cfg_resolve(
@@ -1782,8 +1796,11 @@ local_doc_load(
         if( !in_world )
         {
             const char* colon = strchr(key, ':');
+            char rev[128];
 
-            snprintf(relative, sizeof(relative), "configs/all.%.*s", (int)(colon - key), key);
+            if( !RSCache_TreeRev(host->content_dir, rev, sizeof(rev)) )
+                return EDITOR_HOST_REFUSED;
+            snprintf(relative, sizeof(relative), "configs/%s/all.%.*s", rev, (int)(colon - key), key);
         }
         snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     }

@@ -135,8 +135,8 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/quests/quest_betweenarock/configs/betweenarock.constant` | Primary states, levels, XP, fee, ore thresholds, timer | States/XP are sound; fee is stale; comments incorrectly claim the Avatar colours are cosmetic and the timer is approximate |
-| `server/scripts/quests/quest_betweenarock/configs/betweenarock.varp` | Permanent `dwarfrock_main` overlay | Correct carrier declaration |
+| `server/scripts/osrs243/quests/quest_betweenarock/configs/betweenarock.constant` | Primary states, levels, XP, fee, ore thresholds, timer | States/XP are sound; fee is stale; comments incorrectly claim the Avatar colours are cosmetic and the timer is approximate |
+| `server/scripts/osrs243/quests/quest_betweenarock/configs/betweenarock.varp` | Permanent `dwarfrock_main` overlay | Correct carrier declaration |
 | `scripts/betweenarock_dondakan.rs2` | Dondakan, cannonball, furnace integration | Auto-starts, reverses who enters the rock, omits cutscenes/recovery/ore input, and allows a perfect-gold furnace exploit |
 | `scripts/betweenarock_pages.rs2` | Rolad, pages, lore book | Guarantees every find, auto-combines pages, loses items at capacity, omits book replacement/full reading, and does not consume the ruined book |
 | `scripts/betweenarock_schematics.rs2` | Engineer, shared Khorvak, puzzle, helmet | Shadows Between a Rock behind Forgettable Tale, invents a coin purchase, click-solves the native puzzle, and limits the helmet to one anvil |
@@ -154,12 +154,12 @@ the shortcuts.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/areas/world/configs/m44_158.spawn`, `m44_159.spawn`, `m44_154.spawn`, and `m47_53.spawn` | Dondakan, ferrymen, brothers, ore hauler, Engineer, Khorvak, Rolad | All principal public carriers are placed; native Dondakan and ore-hauler transforms already key off state 110 |
-| `server/scripts/skill_mining/scripts/mining.rs2` | Page 3 and realm gold mining | Page hook runs after successful ore grant; it needs probability/capacity policy and the realm needs warning/Avatar coupling |
-| `server/scripts/skill_smithing/scripts/smelting/smelting.rs2` | Golden cannonball | Both ordinary and perfect-gold bars dispatch to the quest label; the label always deletes `gold_bar`, so perfect gold can produce a cannonball without consuming the used item |
-| `server/scripts/drop_tables/scripts/wiki_scorpion.rs2` | Other scorpion variants | Unconditionally drops `dwarf_rock_page1` from jungle and Stronghold-of-Security scorpions for every player, outside the quest and Dwarven Mine |
-| `server/scripts/interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly calls `~betweenarock_journal` |
-| `server/scripts/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only 110; does not establish music, post-quest service, or optional dialogue coherence |
+| `server/scripts/osrs243/areas/world/configs/m44_158.spawn`, `m44_159.spawn`, `m44_154.spawn`, and `m47_53.spawn` | Dondakan, ferrymen, brothers, ore hauler, Engineer, Khorvak, Rolad | All principal public carriers are placed; native Dondakan and ore-hauler transforms already key off state 110 |
+| `server/scripts/osrs243/skill_mining/scripts/mining.rs2` | Page 3 and realm gold mining | Page hook runs after successful ore grant; it needs probability/capacity policy and the realm needs warning/Avatar coupling |
+| `server/scripts/osrs243/skill_smithing/scripts/smelting/smelting.rs2` | Golden cannonball | Both ordinary and perfect-gold bars dispatch to the quest label; the label always deletes `gold_bar`, so perfect gold can produce a cannonball without consuming the used item |
+| `server/scripts/osrs243/drop_tables/scripts/wiki_scorpion.rs2` | Other scorpion variants | Unconditionally drops `dwarf_rock_page1` from jungle and Stronghold-of-Security scorpions for every player, outside the quest and Dwarven Mine |
+| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly calls `~betweenarock_journal` |
+| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only 110; does not establish music, post-quest service, or optional dialogue coherence |
 | `quest_forgettabletale` and Khorvak | One NPC serves two quests | Current Between a Rock trigger gives every active Forgettable Tale branch unconditional priority, making the schematic unreachable in overlapping states |
 | Generic smithing/anvil and Wilderness Diary | Gold helmet recipe | Quest code binds only `dwarf_keldagrim_anvil`; it cannot satisfy the Resource Area diary path or any-anvil post-quest replacement |
 | Ring-of-wealth item family and Fountain of Rune | Reward teleport | Charged normal/imbued cache items advertise `Dondakan`, but no Rub/worn teleport service consumes a charge or gates the destination |

@@ -12,7 +12,7 @@ Update the status column as rows land — do not let this file drift from the
 tree the way `docs/slayer_rewards_server_reqs.md` warns its own discovery pass did.
 
 The task table below is **generated**, not hand-typed —
-`tools/gen_slayer_queue.py` reads `configs/all.dbrow` directly (the cache's own
+`tools/gen_slayer_queue.py` reads `configs/osrs243/all.dbrow` directly (the cache's own
 `slayer_task` rows) so a cache bump regenerates it instead of someone silently
 falling out of sync. Re-run with:
 

@@ -76,7 +76,7 @@ step** drives it. The name is the step's variable (`talkToUnferth`), with a suff
 the target with an op other than the step's.
 
 The step's op is its text's first verb (`Talk to` -> Talk-to, `Kill` -> Attack, `Lure` -> Lure), and
-it is checked only when that verb is one of the target's menu ops in `configs/all.npc` / `all.loc`.
+it is checked only when that verb is one of the target's menu ops in `configs/osrs243/all.npc` / `all.loc`.
 Using the item the step lists on its target is never a conflict. **A line or row that only names the
 target** drives the step only when (i) that line is not another guide step's own row, and (ii) it
 presses the step's own op.
@@ -272,7 +272,7 @@ Proof (`--ledger` grades another run's ledger):
 
 ```sh
 git show 2c35057c6:test/quests/regicide.lua > /tmp/r.lua
-git -C OSRS-Content show 5f4908df1:osrs-content/server/scripts/selftest/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
+git -C OSRS-Content show 5f4908df1:osrs-content/server/scripts/osrs243/selftest/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
 python3 tools/quest_gate/helper_coverage.py regicide --lua /tmp/r.lua --ledger /tmp/r.tsv
 ```
 
@@ -676,7 +676,7 @@ The b56 sampler sent Tale of the Righteous back for a goto past Phileas's house 
 `door_entries` graded DRIVEN: that rule needs a guide `ObjectStep` on the door, and the guide has
 none. `MapWalls` (helper_coverage.py) parses `maps/m<x>_<z>.jl2` walls and the `.jm2`
 blocked/bridge flags with the server's stamp rules (`torirs_server_scene.c`), `blockwalk` from
-`configs/all.loc`. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
+`configs/osrs243/all.loc`. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
 Close never closes a room). `Grader.enclosure_entries` floods the landing (at most 400 tiles,
 following the room's own climbs to their floors) and charges the goto's step CHEAT when the room has
 a closed door in its perimeter, the departure is outside it, and no PASS row pressed that door in

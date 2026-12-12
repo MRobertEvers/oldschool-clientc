@@ -75,7 +75,7 @@ The spec pass's 65 ToB rows. Seam pass 2 (`matthew-mbp-m4-raid-b1-seam2`) fixed 
 them; each fixed row is replaced here by the commit that fixed it and what the server
 measures now (run directories under `build/quest_gate/`, named in SEAM_LEDGER.md). What
 is still open is listed in full under "Still open". Paths: `minigame_tob/` is
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/`; tables are
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/`; tables are
 `docs/minigames/theater_of_blood/encounters/<room>.tsv`.
 
 ### Fixed by seam2
@@ -371,7 +371,7 @@ Every `content_bugs` entry of the seven spec reports (build/spec_state/matthew-m
 - ToB, Nylocas (ENGINE), small killed by a player: measured with real hits in seam8 (scythe fast press, 87 kills): standing small anim +1 / despawn +2 (49 of 49), as blert; a small that moved on hp0-1 anim +2 / despawn +3 (10 of 10), the engine arrive-delay row above (torirs_server_combat.c:2830-2836). Proposed: a record field such as death_arrivedelay=no parsed beside death_delay (torirs_server_content.c:1733), set on the 18 small records. FIXED (seam9, the same `npc_death_step` change: 18 of 18 small deaths anim +1 / free +2 with real scythe hits, the walking big still +2).
 - ToB, Nylocas, big killed by a player: not a content bug (seam8): the +3 was the ::kill path (it lands on the npc's own step tick). With real hits bigs read +1/+6 standing and +2/+7 walking, as blert.
 - ToB, Nylocas, support npc 424/836. FIXED in OSRS-Content 26ba1bd604 (seam8 tob_nylocas_deaths_and_cage): tob.npc defend_anim/death_anim null on the three support records.
-- ToB, Nylocas, support collapse: loc_anim 8074 on 32863 KEPT and sourced in seam8 by the cache's frame data: 8074 is the only other seq on 8073's frame group 10272 and starts on 8073's one frame 673185793 (configs/all.seq:181317-181348), 120 cycles = the 4-tick collapse. Still grade D (cache only).
+- ToB, Nylocas, support collapse: loc_anim 8074 on 32863 KEPT and sourced in seam8 by the cache's frame data: 8074 is the only other seq on 8073's frame group 10272 and starts on 8073's one frame 673185793 (configs/osrs243/all.seq:181317-181348), 120 cycles = the 4-tick collapse. Still grade D (cache only).
 - ToB, Nylocas: sound 4020 at death ticks: not a bug (seam8). It is the defend sound on every hit; a real-hit log has every 4020 row on a hit_npc tick and slot, and a ::kill log shows it on death ticks because the kill is the only hit.
 - ToB, Nylocas: sound 3969 tob_pillar_collapse is sent by the Nylocas collapse but AV_INVENTORY lists it under verzik (frame sound of verzik_pillar_collapse); cache name only. Row nylocas.av.support_collapse.sound (D). Found by nylocas.spec.json.
 - ToB, Sotetseg / tree-wide sound: 3994 and 4001 sent with loops 0. FIXED in OSRS-Content 26ba1bd604 (seam8 sound_area_loops): loops 1, heard (client trace: queued and played).

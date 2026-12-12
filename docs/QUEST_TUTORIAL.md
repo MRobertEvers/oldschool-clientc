@@ -404,7 +404,7 @@ Open **View > Triggers** (Ctrl+E), type `thistlewick` in **Quest name**, press
 It makes, in the lane:
 
 ```
-server/scripts/quests/quest_thistlewick/
+server/scripts/osrs243/quests/quest_thistlewick/
     configs/quest_thistlewick.varp       the quest's variable, with an id already
     configs/quest_thistlewick.constant   its stages
     scripts/quest_thistlewick.rs2        cheats, and a commented Talk-to to start from
@@ -948,6 +948,6 @@ removes a scratch lane you no longer need without touching the base tree.
 
 ## Appendix: the scripts
 
-`server/scripts/quests/quest_thistlewick/scripts/quest_thistlewick.rs2` and
+`server/scripts/osrs243/quests/quest_thistlewick/scripts/quest_thistlewick.rs2` and
 `server/scripts/edited/thistle_den/scripts/thistle_den.rs2` in the
 `thistlewick` lane, in full: see [QUEST_TUTORIAL_SCRIPTS.md](QUEST_TUTORIAL_SCRIPTS.md).

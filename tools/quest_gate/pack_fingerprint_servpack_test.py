@@ -80,7 +80,7 @@ class Tree:
     def __init__(self):
         self.root = tempfile.mkdtemp(prefix="servpack_test.")
         self.content = os.path.join(self.root, "content")
-        for rel in ("configs/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
+        for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
                     "interfaces/bank.compack", "interfaces/notes.txt",
                     "server/scripts/a.rs2", "server/scripts/area/b.obj",
                     "pack/torirs_extras/scripts.sources", "configs/torirs_extras/y.obj"):
@@ -189,7 +189,7 @@ def case_fingerprint_scope():
     tree = Tree()
     try:
         base, _ = pf.servpack_input_fingerprint()
-        moves = ["configs/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
+        moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
                  "server/scripts/area/b.obj", "pack/torirs_extras/scripts.sources",
                  "configs/torirs_extras/y.obj"]
         stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]
@@ -212,7 +212,7 @@ def case_current_after_build():
         check("current_after_build", live_generation() == ("gen 1", "gen 1"), "live is gen 1")
         quiet(pf.ensure_server_pack, fake)
         check("current_after_build", fake.calls == 1, "second ensure did not call cachepack")
-        write(os.path.join(tree.content, "configs/all.obj"), "edited\n")
+        write(os.path.join(tree.content, "configs/osrs243/all.obj"), "edited\n")
         fake.generation = "2"
         quiet(pf.ensure_server_pack, fake)
         check("current_after_build", fake.calls == 2 and live_generation() == ("gen 2", "gen 2"),
@@ -230,8 +230,8 @@ def case_up_to_date_keeps_live():
         quiet(pf.ensure_server_pack, fake)
         inode = os.stat(os.path.join(pf.SERVPACK_DIR, pf.SERVPACK_DAT2)).st_ino
         # Stat inputs moved (a touch), bytes did not: cachepack says up to date.
-        os.utime(os.path.join(tree.content, "configs/all.obj"), None)
-        os.utime(os.path.join(tree.content, "configs/all.obj"),
+        os.utime(os.path.join(tree.content, "configs/osrs243/all.obj"), None)
+        os.utime(os.path.join(tree.content, "configs/osrs243/all.obj"),
                  ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
         quiet(pf.ensure_server_pack, fake)
         after = os.stat(os.path.join(pf.SERVPACK_DIR, pf.SERVPACK_DAT2)).st_ino

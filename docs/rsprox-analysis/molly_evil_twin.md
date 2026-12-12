@@ -9,7 +9,7 @@ Recordings (all four end in a catch):
 | 1102 | 237.1 | four_blue | [8000]..[8121]; Pete followed the player through a teleport |
 | 213 | 227.1 | - | pages only [23512]..[23681]; door clicked on "Good luck!" -> "Wait!"; door back twice |
 
-Content: `server/scripts/macro_evil_twin/` (scripts, `.constant`, `.npc`, `.varp`).
+Content: `server/scripts/osrs243/macro_evil_twin/` (scripts, `.constant`, `.npc`, `.varp`).
 Trigger: `::molly` (`macro_evil_twin_cheat.rs2`). Test: `test/randoms/molly.lua`
 (scriptrun, `--fixture test/quests/fixtures/fresh_lumbridge.ini`; passes on seeds
 molly0/1/2: three_blue, five_green, one_blue).

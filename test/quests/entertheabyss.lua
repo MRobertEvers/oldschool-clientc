@@ -1,6 +1,6 @@
 -- Enter the Abyss (miniquest). Content:
--- OSRS-Content/osrs-content/server/scripts/quests/quest_entertheabyss/scripts/entertheabyss.rs2
--- dbrow: OSRS-Content/osrs-content/configs/all.dbrow [miniquest_entertheabyss]
+-- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_entertheabyss/scripts/entertheabyss.rs2
+-- dbrow: OSRS-Content/osrs-content/configs/osrs243/all.dbrow [miniquest_entertheabyss]
 --   questpoints=0, endstate=4 (^eta_complete), stat_xp_awarded=20,10000
 --   (runecraft, 1000 xp unscaled), displayname="Enter the Abyss".
 --

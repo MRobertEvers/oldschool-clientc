@@ -3,7 +3,7 @@
  *
  *   editor_cfg_test <content-dir>
  *
- * The round trip is the contract: every `configs/all.*` and every
+ * The round trip is the contract: every `configs/osrs243/all.*` and every
  * `server/scripts/.../configs/<file>.{loc,npc,obj,varp,varbit,enum,struct,param,inv}`
  * indexes into contiguous blocks, and every block (and the preamble) parses
  * into lines and emits back from the parsed parts byte for byte. The files
@@ -24,6 +24,7 @@
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "mem/torirs_mem.h"
+#include "rscache_nameids.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -459,7 +460,8 @@ test_tree(const char* content_dir)
     char** names;
     clock_t began = clock();
 
-    snprintf(path, sizeof(path), "%s/configs", content_dir);
+    /* The tree's records, configs/<rev>/ (its meta.ini rev_name). */
+    check(RSCache_TreeConfigsDir(content_dir, path, sizeof(path)), "the content names its records folder");
     names = list_dir(path, &count);
     for( int i = 0; i < count; i++ )
     {
@@ -506,20 +508,20 @@ test_tree(const char* content_dir)
     free_list(names, count);
 
     printf("round trip (%.1f s):\n", (double)(clock() - began) / CLOCKS_PER_SEC);
-    report("configs/all.*", &cache);
+    report("configs/<rev>/all.*", &cache);
     report("server/scripts/**/configs/*.<type>", &server);
     report("server/scripts typed, not configs/", &elsewhere);
     report("configs/<world>/*.<type>", &worlds);
     printf(
-        "  brief set: %d files (%d configs/all.* + %d server overlays), %d not byte-exact\n",
+        "  brief set: %d files (%d configs/osrs243/all.* + %d server overlays), %d not byte-exact\n",
         cache.files + server.files,
         cache.files,
         server.files,
         cache.failed_files + server.failed_files);
 
-    check(cache.files >= 40, "every configs/all.* file was read");
+    check(cache.files >= 40, "every configs/osrs243/all.* file was read");
     check(server.files >= 1000, "every server overlay was read");
-    check(cache.failed_files == 0, "configs/all.* round-trip byte-exact");
+    check(cache.failed_files == 0, "configs/osrs243/all.* round-trip byte-exact");
     check(server.failed_files == 0, "server overlays round-trip byte-exact");
     check(elsewhere.failed_files == 0, "typed files outside configs/ round-trip byte-exact");
     check(worlds.failed_files == 0, "a world's own records round-trip byte-exact");

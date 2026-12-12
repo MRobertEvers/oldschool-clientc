@@ -20,7 +20,7 @@ is a finding and belongs on disk next to the ones that worked.
 ## Two layers, and why the ledger is not the config
 
 The ledger (`npc_combat/<shard>/<gameval>.combat`) is the decision. The config
-(`server/scripts/npc/configs/npc_anims.generated.npc`) is compiled from it.
+(`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`) is compiled from it.
 Three reasons the ledger cannot simply *be* per-npc `.npc` files:
 
   1. **cachepack would silently drop them.** `cp_walk_find` fills a caller's
@@ -491,7 +491,7 @@ def name_npcs(content_dir, names):
     There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
-    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    npc's comes from `configs/osrs243/all.npc.compack`; one of ours must be listed in a
     `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
@@ -612,7 +612,7 @@ def read_ledger(path):
 
 
 # Written and read as latin-1, and every character this file contributes is
-# ASCII. The display name comes out of `configs/all.npc`, which is a cachepack
+# ASCII. The display name comes out of `configs/osrs243/all.npc`, which is a cachepack
 # export of the cache's own bytes and is not all valid UTF-8 -- there is a 0xe8 in
 # row 363 of the catalog alone. Reading and writing the same 8-bit encoding
 # round-trips those bytes exactly; anything else either mangles a name or refuses
@@ -1370,13 +1370,13 @@ def main():
                     help="correct off-rig animation rows in hand-authored .npc files")
     args = ap.parse_args()
 
-    out_path = os.path.join(args.content, "server", "scripts", "npc", "configs",
+    out_path = os.path.join(args.content, "server", "scripts", "osrs243", "npc", "configs",
                             "npc_anims.generated.npc")
 
     (seqs_by_framemap, seq_framemaps, seq_name_by_id,
      npc_rigs, npc_gameval) = load_catalog(args.catalog)
-    all_seq = parse_config(os.path.join(args.content, "configs", "all.seq"))
-    all_npc = parse_config(os.path.join(args.content, "configs", "all.npc"))
+    all_seq = parse_config(os.path.join(args.content, "configs", "osrs243", "all.seq"))
+    all_npc = parse_config(os.path.join(args.content, "configs", "osrs243", "all.npc"))
     feats = seq_features(all_seq)
     sound_by_name, sound_by_id = load_sound_pack(args.content)
     lostcity = load_lostcity(args.lostcity)

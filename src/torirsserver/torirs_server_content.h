@@ -164,7 +164,7 @@ ToriRSServer_WireClientId(
 int
 ToriRSServer_WireLeakCount(void);
 
-/** The `default=` declared for a param in `configs/all.param`, or 0 when it
+/** The `default=` declared for a param in `configs/osrs243/all.param`, or 0 when it
  *  declares none — the cache decoder's own zeroed-record value. This is what
  *  answers `oc_param`/`nc_param` for a record that carries no row; 365 of the
  *  469 declared defaults are -1, so 0-for-absent and -1 are both real answers
@@ -883,7 +883,7 @@ struct ToriRSServerEnumDef
      *  reference, and the reason a missing key is not an error. */
     int default_int;
     const char* default_text;
-    /** Heap-owned. Growable: the cache's `configs/all.enum` has enums with
+    /** Heap-owned. Growable: the cache's `configs/osrs243/all.enum` has enums with
      *  more than a thousand values (max measured 1658), and a fixed 256-slot
      *  array was the reason ServerScript could not read those tables. */
     struct ToriRSServerEnumValue* values;
@@ -1032,7 +1032,7 @@ const struct ToriRSServerMapNpcSpawn*
 ToriRSServer_ContentNpcSpawns(int* count);
 
 /**
- * What `configs/all.param` declares param `param_id`'s value to be, as the
+ * What `configs/osrs243/all.param` declares param `param_id`'s value to be, as the
  * cache's own one-character type code, or 0 when nothing declares it.
  *
  * Only `'s'` is a string. Every other letter is an integer of some flavour —

@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "skill_combat", "configs", "bas", "defend_anims_recorded.obj")
+OUT = os.path.join(SCRIPTS, "osrs243", "skill_combat", "configs", "bas", "defend_anims_recorded.obj")
 CACHE = os.path.expanduser("~/.rsprox-index-cache")
 UNARMED = "human_unarmedblock"
 BLOCKISH = re.compile(r"block|_def|defend|defence|parry|guard")
@@ -128,7 +128,7 @@ def mine():
 def load_cache_objs():
     objs = {}
     cur = None
-    with open(os.path.join(CONTENT, "configs", "all.obj"), encoding="utf-8", errors="replace") as f:
+    with open(os.path.join(CONTENT, "configs", "osrs243", "all.obj"), encoding="utf-8", errors="replace") as f:
         for line in f:
             m = re.match(r"^\[([^\]]+)\]", line)
             if m:

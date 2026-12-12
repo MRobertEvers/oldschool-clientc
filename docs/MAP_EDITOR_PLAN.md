@@ -260,7 +260,7 @@ today, so the one-writer-per-file rule holds.
 
 ### What the lane actually looks like
 
-Spawns live at `server/scripts/areas/world/configs/m<x>_<z>.spawn` — **972 of
+Spawns live at `server/scripts/osrs243/areas/world/configs/m<x>_<z>.spawn` — **972 of
 them**, one per square, named the same way the map squares are:
 
 ```
@@ -293,8 +293,8 @@ it finds, merging them — there is no manifest listing which files to read. So
 a second, hand-authored file is loaded automatically with no loader change:
 
 ```
-server/scripts/areas/world/configs/m50_50.spawn         <- generated, untouched
-server/scripts/areas/edited/configs/m50_50.spawn        <- the editor's, hand-authored
+server/scripts/osrs243/areas/world/configs/m50_50.spawn         <- generated, untouched
+server/scripts/osrs243/areas/edited/configs/m50_50.spawn        <- the editor's, hand-authored
 ```
 
 The editor owns the second path and never opens the first. One writer per

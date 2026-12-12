@@ -1,8 +1,8 @@
 # npc records -- 45 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.npc (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.npc (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[12767] poh_solheredit_pet    (configs/all.npc:414489)
+[12767] poh_solheredit_pet    (configs/osrs243/all.npc:414489)
   why= name: poh_solheredit_pet, name=Smol Heredit
   name=Smol Heredit
   model1=52580
@@ -21,7 +21,7 @@
   contrast=150
   category=764
 
-[12807] colosseum_master_outside    (configs/all.npc:415374)
+[12807] colosseum_master_outside    (configs/osrs243/all.npc:415374)
   why= name: colosseum_master_outside, name=Minimus
   name=Minimus
   model1=50749
@@ -35,7 +35,7 @@
   contrast=100
   category=922
 
-[12808] colosseum_master    (configs/all.npc:415387)
+[12808] colosseum_master    (configs/osrs243/all.npc:415387)
   why= name: colosseum_master, name=Minimus
   name=Minimus
   model1=50749
@@ -49,7 +49,7 @@
   renderpriority=1
   contrast=100
 
-[12809] colosseum_glory    (configs/all.npc:415400)
+[12809] colosseum_glory    (configs/osrs243/all.npc:415400)
   why= name: colosseum_glory, name=Gloria
   name=Gloria
   model1=382
@@ -73,7 +73,7 @@
   alwaysontop=yes
   renderpriority=1
 
-[12810] colosseum_jaguar_warrior    (configs/all.npc:415423)
+[12810] colosseum_jaguar_warrior    (configs/osrs243/all.npc:415423)
   why= name: colosseum_jaguar_warrior
   name=Jaguar warrior
   model1=50748
@@ -112,7 +112,7 @@
   param=magicdefence,int,15
   param=param_46,int,-1
 
-[12811] colosseum_standard_mager    (configs/all.npc:415461)
+[12811] colosseum_standard_mager    (configs/osrs243/all.npc:415461)
   why= name: colosseum_standard_mager
   name=Serpent shaman
   model1=50747
@@ -148,7 +148,7 @@
   param=magicdefence,int,15
   param=param_46,int,-1
 
-[12812] colosseum_minotaur    (configs/all.npc:415496)
+[12812] colosseum_minotaur    (configs/osrs243/all.npc:415496)
   why= name: colosseum_minotaur
   name=Minotaur
   model1=52497
@@ -182,7 +182,7 @@
   param=magicdefence,int,0
   param=param_46,int,-1
 
-[12813] colosseum_minotaur_routefind    (configs/all.npc:415529)
+[12813] colosseum_minotaur_routefind    (configs/osrs243/all.npc:415529)
   why= name: colosseum_minotaur_routefind
   name=Minotaur
   model1=52497
@@ -216,7 +216,7 @@
   param=magicdefence,int,0
   param=param_46,int,-1
 
-[12814] colosseum_warbander_ranged_female    (configs/all.npc:415562)
+[12814] colosseum_warbander_ranged_female    (configs/osrs243/all.npc:415562)
   why= name: colosseum_warbander_ranged_female
   name=Fremennik warband archer
   model1=50931
@@ -253,7 +253,7 @@
   param=magicdefence,int,75
   param=param_46,int,-1
 
-[12815] colosseum_warbander_mage_male    (configs/all.npc:415598)
+[12815] colosseum_warbander_mage_male    (configs/osrs243/all.npc:415598)
   why= name: colosseum_warbander_mage_male
   name=Fremennik warband seer
   model1=50725
@@ -290,7 +290,7 @@
   param=magicdefence,int,30
   param=param_46,int,-1
 
-[12816] colosseum_warbander_melee_male    (configs/all.npc:415634)
+[12816] colosseum_warbander_melee_male    (configs/osrs243/all.npc:415634)
   why= name: colosseum_warbander_melee_male
   name=Fremennik warband berserker
   model1=50720
@@ -327,7 +327,7 @@
   param=magicdefence,int,0
   param=param_46,int,-1
 
-[12817] colosseum_javelin_colossus    (configs/all.npc:415670)
+[12817] colosseum_javelin_colossus    (configs/osrs243/all.npc:415670)
   why= name: colosseum_javelin_colossus
   name=Javelin Colossus
   model1=52579
@@ -364,7 +364,7 @@
   param=crushdefence,int,15
   param=magicdefence,int,20
 
-[12818] colosseum_manticore    (configs/all.npc:415706)
+[12818] colosseum_manticore    (configs/osrs243/all.npc:415706)
   why= name: colosseum_manticore
   name=Manticore
   model1=52612
@@ -403,7 +403,7 @@
   param=crushdefence,int,0
   param=magicdefence,int,10
 
-[12819] colosseum_shockwave_colossus    (configs/all.npc:415744)
+[12819] colosseum_shockwave_colossus    (configs/osrs243/all.npc:415744)
   why= name: colosseum_shockwave_colossus
   name=Shockwave Colossus
   model1=52584
@@ -438,7 +438,7 @@
   param=crushdefence,int,15
   param=magicdefence,int,5
 
-[12820] colosseum_safespot_dying    (configs/all.npc:415778)
+[12820] colosseum_safespot_dying    (configs/osrs243/all.npc:415778)
   why= name: colosseum_safespot_dying
   name=<col=00ffff>Pillar</col>
   model1=33046
@@ -447,7 +447,7 @@
   vislevel=0
   footprintsize=153
 
-[12821] colosseum_sol_p1    (configs/all.npc:415786)
+[12821] colosseum_sol_p1    (configs/osrs243/all.npc:415786)
   why= name: colosseum_sol_p1, name=Sol Heredit
   name=Sol Heredit
   model1=52580
@@ -487,7 +487,7 @@
   param=param_510,str,Sol Heredit
   param=param_46,int,-1
 
-[12822] colosseum_doom_scorpion    (configs/all.npc:415825)
+[12822] colosseum_doom_scorpion    (configs/osrs243/all.npc:415825)
   why= name: colosseum_doom_scorpion
   name=Doom Scorpion
   model1=52511
@@ -514,7 +514,7 @@
   param=attackrate,int,6
   param=param_46,int,-1
 
-[12823] colosseum_modifier_bees    (configs/all.npc:415851)
+[12823] colosseum_modifier_bees    (configs/osrs243/all.npc:415851)
   why= name: colosseum_modifier_bees
   name=Bee Swarm
   model1=53132
@@ -530,7 +530,7 @@
   footprintsize=102
   param=param_46,int,-1
 
-[12824] colosseum_beam_crystal    (configs/all.npc:415866)
+[12824] colosseum_beam_crystal    (configs/osrs243/all.npc:415866)
   why= name: colosseum_beam_crystal
   model1=51243
   readyanim=npc_colosseum_crystal_idle_01
@@ -541,7 +541,7 @@
   stat4=25
   param=param_46,int,-1
 
-[12825] colosseum_healing_totem    (configs/all.npc:415876)
+[12825] colosseum_healing_totem    (configs/osrs243/all.npc:415876)
   why= name: colosseum_healing_totem
   name=Healing totem
   model1=51251
@@ -557,7 +557,7 @@
   category=1941
   param=param_46,int,-1
 
-[12826] colosseum_solar_flare    (configs/all.npc:415891)
+[12826] colosseum_solar_flare    (configs/osrs243/all.npc:415891)
   why= name: colosseum_solar_flare
   model1=51242
   readyanim=npc_colosseum_solar_flare_crystal_idle_01
@@ -572,7 +572,7 @@
   stat4=25
   param=param_46,int,-1
 
-[12827] colosseum_boss_seated    (configs/all.npc:415905)
+[12827] colosseum_boss_seated    (configs/osrs243/all.npc:415905)
   why= name: colosseum_boss_seated, name=Sol Heredit
   name=Sol Heredit
   model1=52580
@@ -587,13 +587,13 @@
   footprintsize=204
   param=param_46,int,-1
 
-[12828] colosseum_human_gib    (configs/all.npc:415919)
+[12828] colosseum_human_gib    (configs/osrs243/all.npc:415919)
   why= name: colosseum_human_gib
   model1=51247
   vislevel=0
   interactable=no
 
-[12829] colosseum_manticore_gib    (configs/all.npc:415924)
+[12829] colosseum_manticore_gib    (configs/osrs243/all.npc:415924)
   why= name: colosseum_manticore_gib
   model1=51233
   size=3
@@ -603,7 +603,7 @@
   interactable=no
   footprintsize=153
 
-[12830] colosseum_minotaur_gib    (configs/all.npc:415933)
+[12830] colosseum_minotaur_gib    (configs/osrs243/all.npc:415933)
   why= name: colosseum_minotaur_gib
   model1=51250
   size=3
@@ -612,7 +612,7 @@
   interactable=no
   footprintsize=153
 
-[12831] colosseum_colossi_gib    (configs/all.npc:415941)
+[12831] colosseum_colossi_gib    (configs/osrs243/all.npc:415941)
   why= name: colosseum_colossi_gib
   model1=51241
   size=3
@@ -620,7 +620,7 @@
   interactable=no
   footprintsize=153
 
-[12832] colosseum_sol_gib    (configs/all.npc:415948)
+[12832] colosseum_sol_gib    (configs/osrs243/all.npc:415948)
   why= name: colosseum_sol_gib
   model1=51241
   size=5
@@ -631,7 +631,7 @@
   interactable=no
   footprintsize=256
 
-[12833] colosseum_passionate_supporter    (configs/all.npc:415958)
+[12833] colosseum_passionate_supporter    (configs/osrs243/all.npc:415958)
   why= name: colosseum_passionate_supporter
   name=Passionate Supporter
   model1=28321
@@ -677,7 +677,7 @@
   stat4=10
   param=param_46,int,28958
 
-[12834] colosseeum_gladiator_1    (configs/all.npc:416003)
+[12834] colosseeum_gladiator_1    (configs/osrs243/all.npc:416003)
   why= name: colosseeum_gladiator_1
   name=Gladiator
   model1=50814
@@ -705,7 +705,7 @@
   vislevel=0
   category=1942
 
-[12835] colosseeum_gladiator_2    (configs/all.npc:416030)
+[12835] colosseeum_gladiator_2    (configs/osrs243/all.npc:416030)
   why= name: colosseeum_gladiator_2
   name=Gladiator
   model1=50795
@@ -721,7 +721,7 @@
   vislevel=0
   category=1942
 
-[12836] colosseeum_gladiator_3    (configs/all.npc:416045)
+[12836] colosseeum_gladiator_3    (configs/osrs243/all.npc:416045)
   why= name: colosseeum_gladiator_3
   name=Gladiator
   model1=50996
@@ -747,7 +747,7 @@
   vislevel=0
   category=1942
 
-[12843] colosseum_duelist_flavour    (configs/all.npc:416194)
+[12843] colosseum_duelist_flavour    (configs/osrs243/all.npc:416194)
   why= name: colosseum_duelist_flavour
   name=Duelist
   model1=217
@@ -780,7 +780,7 @@
   walkanim_r=human_walk_r
   vislevel=0
 
-[12857] solheredit_pet    (configs/all.npc:416649)
+[12857] solheredit_pet    (configs/osrs243/all.npc:416649)
   why= name: solheredit_pet, name=Smol Heredit
   name=Smol Heredit
   model1=52580
@@ -800,7 +800,7 @@
   pet=yes
   lowpriorityops=yes
 
-[13110] colosseum_lobby_guard_static_m_1    (configs/all.npc:421337)
+[13110] colosseum_lobby_guard_static_m_1    (configs/osrs243/all.npc:421337)
   why= name: colosseum_lobby_guard_static_m_1
   name=Guard
   model1=55190
@@ -825,7 +825,7 @@
   vislevel=0
   category=1976
 
-[13111] colosseum_lobby_guard_static_m_2    (configs/all.npc:421361)
+[13111] colosseum_lobby_guard_static_m_2    (configs/osrs243/all.npc:421361)
   why= name: colosseum_lobby_guard_static_m_2
   name=Guard
   model1=55189
@@ -846,7 +846,7 @@
   vislevel=0
   category=1976
 
-[13112] colosseum_lobby_guard_static_f_1    (configs/all.npc:421381)
+[13112] colosseum_lobby_guard_static_f_1    (configs/osrs243/all.npc:421381)
   why= name: colosseum_lobby_guard_static_f_1
   name=Guard
   model1=55052
@@ -868,7 +868,7 @@
   vislevel=0
   category=1976
 
-[13113] colosseum_lobby_guard_static_f_2    (configs/all.npc:421402)
+[13113] colosseum_lobby_guard_static_f_2    (configs/osrs243/all.npc:421402)
   why= name: colosseum_lobby_guard_static_f_2
   name=Guard
   model1=55052
@@ -888,7 +888,7 @@
   vislevel=0
   category=1976
 
-[13350] quetzal_child_green    (configs/all.npc:428033)
+[13350] quetzal_child_green    (configs/osrs243/all.npc:428033)
   why= bind: multinpc2 (value 1) of npc quetzal_colosseum
   name=Renu
   model1=52602
@@ -903,7 +903,7 @@
   renderpriority=1
   footprintsize=153
 
-[13351] quetzal_child_orange    (configs/all.npc:428047)
+[13351] quetzal_child_orange    (configs/osrs243/all.npc:428047)
   why= bind: multinpc3 (value 2) of npc quetzal_colosseum
   name=Renu
   model1=52610
@@ -918,7 +918,7 @@
   renderpriority=1
   footprintsize=153
 
-[13352] quetzal_child_blue    (configs/all.npc:428061)
+[13352] quetzal_child_blue    (configs/osrs243/all.npc:428061)
   why= bind: multinpc4 (value 3) of npc quetzal_colosseum
   name=Renu
   model1=52600
@@ -933,7 +933,7 @@
   renderpriority=1
   footprintsize=153
 
-[13353] quetzal_child_cyan    (configs/all.npc:428075)
+[13353] quetzal_child_cyan    (configs/osrs243/all.npc:428075)
   why= bind: multinpc5 (value 4) of npc quetzal_colosseum
   name=Renu
   model1=52605
@@ -948,7 +948,7 @@
   renderpriority=1
   footprintsize=153
 
-[13354] quetzal_child_green_orange    (configs/all.npc:428089)
+[13354] quetzal_child_green_orange    (configs/osrs243/all.npc:428089)
   why= bind: multinpc6 (value 5) of npc quetzal_colosseum
   name=Renu
   model1=52608
@@ -963,7 +963,7 @@
   renderpriority=1
   footprintsize=153
 
-[13362] quetzal_colosseum    (configs/all.npc:428230)
+[13362] quetzal_colosseum    (configs/osrs243/all.npc:428230)
   why= name: quetzal_colosseum
   size=3
   readyanim=npc_quetzal_idle_01
@@ -982,7 +982,7 @@
   category=2001
   footprintsize=153
 
-[13420] colosseum_teoki_ralos    (configs/all.npc:429863)
+[13420] colosseum_teoki_ralos    (configs/osrs243/all.npc:429863)
   why= name: colosseum_teoki_ralos
   name=Ueman, Teoki of Ralos
   model1=50739
@@ -995,7 +995,7 @@
   op1=Talk-to
   vislevel=0
 
-[13421] colosseum_teoki_ranul    (configs/all.npc:429875)
+[13421] colosseum_teoki_ranul    (configs/osrs243/all.npc:429875)
   why= name: colosseum_teoki_ranul
   name=Seia, Teoki of Ranul
   model1=50961

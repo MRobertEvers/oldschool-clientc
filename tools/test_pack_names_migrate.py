@@ -27,10 +27,10 @@ import pack_names_migrate as m  # noqa: E402
 CACHE = {14: [0, 1], 16: [0, 1, 2], 19: [0]}
 
 FILES = {
-    "configs/all.varp.compack": "// varps\n0=varp0_cookquest\n1=varp1_varp_1\n2=varp2_qp\n",
-    "configs/all.varbit.compack": "0=varb0_golem\n1=varb1_varbit_1\n5=varb5_gone\n7=varb7_menagerie\n",
-    "configs/all.varc.compack": "0=varc0_meslayermode\n",
-    "configs/all.varbit": "[varb0_golem]\nbasevar=varp0_cookquest\n\n[varb7_menagerie]\nbasevar=varp6400_bankpin\n",
+    "configs/osrs243/all.varp.compack": "// varps\n0=varp0_cookquest\n1=varp1_varp_1\n2=varp2_qp\n",
+    "configs/osrs243/all.varbit.compack": "0=varb0_golem\n1=varb1_varbit_1\n5=varb5_gone\n7=varb7_menagerie\n",
+    "configs/osrs243/all.varc.compack": "0=varc0_meslayermode\n",
+    "configs/osrs243/all.varbit": "[varb0_golem]\nbasevar=varp0_cookquest\n\n[varb7_menagerie]\nbasevar=varp6400_bankpin\n",
     # The tree's own pack folder is its revision's, pack/<rev>/ (meta.ini).
     "meta.ini": "[cache]\nrev_name = osrs243\n",
     "pack/osrs243/varp.alloc": "// ours\n6400=varp6400_bankpin\n6401=varp6401_ge_offer\n",
@@ -103,7 +103,7 @@ class Migrate(unittest.TestCase):
         self.assertIn('mes("%varp_torirs_bankpin set");', script, "a string spelling one follows")
         self.assertIn("%varbit_golem_x = 1;", script, "a longer word is not a var")
         self.assertIn("%varbit_1 = %varp_qp;", script)
-        self.assertIn("basevar=varp_torirs_bankpin", read(self.tree, "configs/all.varbit"))
+        self.assertIn("basevar=varp_torirs_bankpin", read(self.tree, "configs/osrs243/all.varbit"))
         self.assertIn("6400=varp_torirs_bankpin", read(self.tree, "pack/osrs243/varp.alloc"))
         self.assertIn("%varc_meslayermode", read(self.tree, "scripts/s.cs2"))
         renames = read(self.tree, "port/renames.compack")
@@ -148,7 +148,7 @@ class Migrate(unittest.TestCase):
             self.assertTrue(any("varbit 1: the tree spells `varb1_varbit_1`, gameval says "
                                 "`varbit_settings_toggle`" in line for line in report), report)
             self.assertEqual(before, self.snapshot(), "an error writes nothing")
-            (self.tree / "configs/all.varbit.compack").write_text(
+            (self.tree / "configs/osrs243/all.varbit.compack").write_text(
                 "0=varb0_golem\n1=varb1_settings_toggle\n5=varb5_gone\n7=varb7_menagerie\n")
             args = self.args()
             m.step_vars(args, [])
@@ -200,12 +200,12 @@ class Migrate(unittest.TestCase):
     def test_bare_names(self):
         m.step_vars(self.args(), [])
         # What `cachepack unpack` writes for vars a new cache adds.
-        with open(self.tree / "configs/all.varp.compack", "a") as f:
+        with open(self.tree / "configs/osrs243/all.varp.compack", "a") as f:
             f.write("3=newquest\n4=varp_4\n")
         (self.tree / "server/scripts/q/new.rs2").write_text("%newquest = 1;\n")
         (self.tree / "server/scripts/q/new.varbit").write_text("[x]\nbasevar=newquest\n")
         refs, _files = m.name_bare_vars(self.tree, True)
-        self.assertIn("3=varp_newquest\n4=varp_4\n", read(self.tree, "configs/all.varp.compack"),
+        self.assertIn("3=varp_newquest\n4=varp_4\n", read(self.tree, "configs/osrs243/all.varp.compack"),
                       "a new var gets its kind; a filler already has it")
         self.assertEqual(read(self.tree, "server/scripts/q/new.rs2"), "%varp_newquest = 1;\n")
         self.assertIn("basevar=varp_newquest", read(self.tree, "server/scripts/q/new.varbit"))

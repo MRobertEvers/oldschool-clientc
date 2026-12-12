@@ -325,15 +325,15 @@ def main():
     args = parser.parse_args()
 
     content = args.content
-    records = read_configs(os.path.join(content, "configs", "all.loc"))
+    records = read_configs(os.path.join(content, "configs", "osrs243", "all.loc"))
     named_categories = read_pack(os.path.join(name_ids.tree_pack(content), "category.pack"))
     category_names = {v: k for k, v in named_categories.items()}
 
     grouped, exceptions = classify(records)
 
-    out_path = os.path.join(content, "server", "scripts", "ladders_stairs", "configs", "ladders.loc")
+    out_path = os.path.join(content, "server", "scripts", "osrs243", "ladders_stairs", "configs", "ladders.loc")
     script_path = os.path.join(
-        content, "server", "scripts", "ladders_stairs", "scripts", "climb_shared.rs2"
+        content, "server", "scripts", "osrs243", "ladders_stairs", "scripts", "climb_shared.rs2"
     )
 
     # Conflict rule 1: a record another authored `.loc` categorises keeps that

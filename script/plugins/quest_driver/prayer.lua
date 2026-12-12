@@ -21,7 +21,7 @@
 -- -> app_send_if_button -> IF_BUTTONX, the dispatcher a real click reaches.
 -- The server answers with `[if_button,prayerbook:prayerN]` ->
 -- `~prayerbook_button` -> `[proc,prayer_toggle]`
--- (OSRS-Content/osrs-content/server/scripts/skill_prayer/scripts/
+-- (OSRS-Content/osrs-content/server/scripts/osrs243/skill_prayer/scripts/
 -- prayer.rs2:365-532).  There is no C prayer mask: the varbits ARE the state
 -- (`~prayer_set`, prayer.rs2), all on `varp_prayer0` (transmit=yes), so the
 -- verb settles on the varbit as the server sent it (QD._var_server_varbit).
@@ -69,7 +69,7 @@
 -- t.expect / t.check, as with t.player.alive.  set() goes through t.exec.
 
 -- {name, button, varbit, headicon or nil} in button order, prayer.rs2:467-532
--- (button) and configs/all.varbit (varbit, basevar=varp_prayer0).  The
+-- (button) and configs/osrs243/all.varbit (varbit, basevar=varp_prayer0).  The
 -- headicon column is skill_prayer/configs/prayers.constant:11-16.
 QD.prayer.TABLE = {
     { "thickskin",           "prayerbook:prayer1",  "varbit_prayer_thickskin" },

@@ -30,7 +30,7 @@ clue scrolls start including a hot/cold digging step.
 
 The Outpost building's crates/sacks/bed become five named display cases the
 moment the quest completes (cache-native multiloc swap on the
-`makinghistory_objloc` varbit, `configs/all.loc:113988-114110`):
+`makinghistory_objloc` varbit, `configs/osrs243/all.loc:113988-114110`):
 
 - **Shield Display** (`op1=Study`) -- real Study text on the wiki: a huge
   shield from the Fourth Age.
@@ -61,7 +61,7 @@ moment the quest completes (cache-native multiloc swap on the
     player has actually completed -- so no cross-quest completion tracking
     is needed to render it faithfully; it is flavour text, not a real quest
     log.
-- **Catapult** (`makinghistory_catapult`, `configs/all.loc`) -- confirmed
+- **Catapult** (`makinghistory_catapult`, `configs/osrs243/all.loc`) -- confirmed
   from the cache directly: this loc has **no `op1` at all**, unlike the
   other four. It is pure scenery with no click option in the real game.
   `PARITY.tsv`'s "Catapult Study has no handler" was never a real content

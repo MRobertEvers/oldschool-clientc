@@ -13,8 +13,8 @@ sound and the tick it lands on without opening the config.
     python3 tools/raid_gate/seq_frame_sounds.py <seq> [<seq> ...] [--tsv]
 
 <seq> is a seq id (14399) or its cache name (maiden_spawn). Reads three files
-and nothing else: OSRS-Content/osrs-content/configs/all.seq (the records),
-configs/all.seq.compack (id=name) and pack/<rev>/4_soundeffects.pack (sound
+and nothing else: OSRS-Content/osrs-content/configs/osrs243/all.seq (the records),
+configs/osrs243/all.seq.compack (id=name) and pack/<rev>/4_soundeffects.pack (sound
 id=name). A frame sound line is `sound=frame,id,loops,location,retain,weight`
 (rscache dat2_config_sequence.h RSCache_Dat2ConfigFrameSound; tools/
 gen_npc_combat.py s0). `frame` indexes the seq's frame list; the sound plays as
@@ -29,8 +29,8 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-SEQ = os.path.join(CONTENT, "configs", "all.seq")
-SEQ_NAMES = os.path.join(CONTENT, "configs", "all.seq.compack")
+SEQ = os.path.join(CONTENT, "configs", "osrs243", "all.seq")
+SEQ_NAMES = os.path.join(CONTENT, "configs", "osrs243", "all.seq.compack")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
 SOUND_NAMES = os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack")

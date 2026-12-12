@@ -8,7 +8,7 @@ sitting off the edge of the world at `m28_70`.** Nothing in this feature had to
 be invented; it had to be *found* and then driven from the server.
 
 This document is the map of what was found and what the server half has to do
-with it. The implementation is `server/scripts/canoes/`.
+with it. The implementation is `server/scripts/osrs243/canoes/`.
 
 ---
 

@@ -30,7 +30,7 @@ enum
     TORIRSMAPED_ACCT_LOOK_SLOTS = 12,
     TORIRSMAPED_ACCT_LOOK_COLOURS = 5,
     /** `[container.<inv>]` sections a view carries, and the slots of one
-     *  whose inv states no size (configs/all.inv). */
+     *  whose inv states no size (configs/osrs243/all.inv). */
     TORIRSMAPED_ACCT_CONTAINERS_MAX = 32,
     TORIRSMAPED_ACCT_CONTAINER_SLOTS = 2048,
     /** Loadouts a lane keeps, and a loadout name's length. */

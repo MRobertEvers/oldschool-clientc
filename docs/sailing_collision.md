@@ -17,7 +17,7 @@ The unpacked revision-239 cache supplies the terrain evidence:
 - All 289 tiles in the surrounding 17 by 17 square have full ocean overlays.
   There are no level-zero loc origins within 12 tiles; the nearest land or
   partial shoreline tile is 14 tiles away.
-- `configs/all.overlay` defines the sea families at config IDs 441 through 624
+- `configs/osrs243/all.overlay` defines the sea families at config IDs 441 through 624
   (map overlay IDs 442 through 625, because terrain IDs are one-based). The
   ordinary ocean families use texture 1 and textures 130 through 189. The final
   deep-water record uses texture 208. Transparent companions in each three-row

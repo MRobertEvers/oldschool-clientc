@@ -1138,7 +1138,7 @@ SSC_SymbolsLoadPackDir(
         /*
          * Three extensions, because there are two levels of index plus our
          * names: `pack/<rev>/7_models.pack` names the archives of a cache index,
-         * `configs/all.npc.compack` names the records inside one archive, and
+         * `configs/osrs243/all.npc.compack` names the records inside one archive, and
          * `pack/<rev>/<ns>.names` (above) holds our names, which the build numbers.
          * Filtering on `.pack` alone silently dropped every config type;
          * dropping `.names` would load a server dbtable's columns typed and
@@ -1175,7 +1175,7 @@ SSC_SymbolsLoadPackDir(
          * sprites, and `2_configs.pack`, whose twenty entries are config *group*
          * names. Loading those files every name under SSC_SYM_UNKNOWN, where an
          * unqualified lookup can pick one up: `2_configs.pack` says `5=inv` while
-         * `configs/all.inv.compack` says `93=inv`, and the wrong one won — silently,
+         * `configs/osrs243/all.inv.compack` says `93=inv`, and the wrong one won — silently,
          * in ten places across the compiled scripts.
          *
          * The test is both halves. A member-level index with no kind (`hitsplat`)
@@ -1335,7 +1335,7 @@ SSC_SymbolsLoadConstantDir(
  *   column=spellcom,component
  *
  * A column's id is its POSITION among the block's `column=` lines. The cache
- * export (`configs/all.dbtable`, written by cachepack in the same grammar) has
+ * export (`configs/osrs243/all.dbtable`, written by cachepack in the same grammar) has
  * holes in its numbering, and says so with a line per hole that occupies its
  * position and names nothing:
  *
@@ -1543,7 +1543,7 @@ SSC_SymbolsLoadDbTableDir(
  * Which varps have varbits packed into them.
  *
  * The relation is one key — `basevar=` on a varbit record — and it exists in
- * exactly one place, `configs/all.<varbit>`, written by `cachepack unpack` out of
+ * exactly one place, `configs/osrs243/all.<varbit>`, written by `cachepack unpack` out of
  * config group 14. Nothing here re-derives it, guesses it, or keeps a list; the
  * compiler reads the same file `torirs_server_varbit.c`'s header calls the authority.
  *

@@ -7,7 +7,7 @@ Rows: nylocas.tsv (one row per candidate per npc, 1477 rows; spotanims once unde
 Normal 8342-8358, Entry "_story" 10774-10790, Hard "_hard" 10791-10811. Per mode: 12 wave npcs
 (small/big x incoming/fighting x melee/ranged/magic), 4 Vasilias (spawning, melee, magic, ranged; size 4),
 1 support (size 3); Hard adds 4 Prinkipas (10803-10806, size 3). Prinkipas is NOT in
-cache_npc_nylocas.txt (ids from configs/all.npc and npc_rigs.csv). Sizes: small 1, big 2.
+cache_npc_nylocas.txt (ids from configs/osrs243/all.npc and npc_rigs.csv). Sizes: small 1, big 2.
 Ready/walk are always the form's own top_spider_<style>_idle/_walk: both on one framemap per npc.
 
 ## Rigs

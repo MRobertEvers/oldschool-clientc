@@ -166,7 +166,7 @@ type the wire named, with no resolution step in between.
 
 **Server.** `torirs_server_combat.c` names its splats out of the content pack —
 `hitsplat_block()`, `hitsplat_poison()`, `hitsplat_shield()` — and
-`OSRS-Content/osrs-content/configs/all.hitsplat.compack` names ten ids, of
+`OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack` names ten ids, of
 which the two that matter are `26=hitsplat_block` and `28=hitsplat_damage`.
 Those are **leaves**. A leaf has no opcode 18, so even a client that resolved
 perfectly would have nothing to resolve: the server is sending the answer
@@ -376,7 +376,7 @@ demonstrable.
 # the hitmark table, including opcodes 17/18
 3rd/rscache/tools/cachepack/cachepack unpack --cache cache.osrs239 --rev osrs239 \
     --src /tmp/hs --types hitsplat,varbit,varp
-grep -A2 variantop /tmp/hs/configs/all.hitsplat
+grep -A2 variantop /tmp/hs/configs/osrs243/all.hitsplat
 
 # the reference's own reader and resolver
 grep -n 'HitmarkType6Decode\|HitmarkType15GetMultiHitmark' \
@@ -419,7 +419,7 @@ is would have been the wrong seam.
 
 ### 1. The content tree had been destroying the hitsplat table
 
-`OSRS-Content/.../configs/all.hitsplat` was an export from the *old, broken*
+`OSRS-Content/.../configs/osrs243/all.hitsplat` was an export from the *old, broken*
 decoder — `opcode8=37`, a phantom `opcode49`, `opcode18` as opaque hex. cachepack
 rejects those keys, so every `torirsserver-cache` bake wrote near-empty records:
 **83 records in 318 bytes**, every `text` and `duration` lost and **all 34
@@ -495,7 +495,7 @@ Of all 83 records in `cache.osrs239`:
 
 They are the same record, **id 1**, and its sprite 3521 is `hitmark_blocked` in
 the cache's own gameval table — a red circle-with-a-slash, which
-`configs/all.hitsplat.compack` already documents from an earlier identification
+`configs/osrs243/all.hitsplat.compack` already documents from an earlier identification
 made the approved way (read the gameval name, then look at the sprite).
 
 Four properties agreeing, three of them unique in the table. It is still an

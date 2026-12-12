@@ -98,8 +98,8 @@ Full incident: [`../docs/CRYSTAL_SET_COMMAND.md`](../docs/CRYSTAL_SET_COMMAND.md
 
 ### `gen_dbindex.py`
 
-Re-derives table-21 inverted indexes from `configs/all.dbrow` and
-`configs/all.dbtable`. Existing binary entry order is retained only as an
+Re-derives table-21 inverted indexes from `configs/osrs243/all.dbrow` and
+`configs/osrs243/all.dbtable`. Existing binary entry order is retained only as an
 encoding hint; row membership is always regenerated. The check is byte-exact
 across all 147 index archives and is part of `test-port`.
 

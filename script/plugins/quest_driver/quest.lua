@@ -16,8 +16,8 @@
 --
 -- quest.bind{ varp=, constants=, row=, display=, points= }
 --   varp       content symbol name of the quest's progress var: EITHER a
---              plain varp ("varp_cookquest", configs/all.varp:61) or a VARBIT
---              ("varbit_quest_pry", configs/all.varbit:84653 basevar=pry_main,
+--              plain varp ("varp_cookquest", configs/osrs243/all.varp:61) or a VARBIT
+--              ("varbit_quest_pry", configs/osrs243/all.varbit:84653 basevar=pry_main,
 --              with no all.varp row of its own at all). The field keeps its
 --              name for every quest file already written; what it holds is
 --              a var NAME, and which table that name lives in is this
@@ -538,7 +538,7 @@ function QD.quest.expect_complete()
             .. scroll_shot_note)
 
     -- ----------------------------------------------------------- quest.points
-    -- `qp` is a plain varp in this pack (configs/all.varp:206) and read
+    -- `qp` is a plain varp in this pack (configs/osrs243/all.varp:206) and read
     -- through the same transparent pair anyway: the point of the pair is
     -- that no read in this file has to know which table a name lives in.
     local qp_result, qp_after, qp_kind = QD.quest._read_client("varp_qp")

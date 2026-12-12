@@ -3,7 +3,7 @@
 Give npcs their own attack / defend / death animations, from the rig catalog.
 
 Every npc in this tree is seeded from `[default]` in
-`server/scripts/general/configs/npc_default.npc`, which hands out the *human
+`server/scripts/osrs243/general/configs/npc_default.npc`, which hands out the *human
 unarmed* set — `human_unarmedpunch`, `human_unarmedblock`, `human_death`. That is
 the right fallback (it is the one animation family not tied to a creature's
 skeleton) and it is wrong for every non-human npc: a dragon dies by folding up
@@ -151,7 +151,7 @@ def load_cache_attackrate(content_dir):
     """
     rates = {}
     current = None
-    path = os.path.join(content_dir, "configs", "all.npc")
+    path = os.path.join(content_dir, "configs", "osrs243", "all.npc")
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in config_text.filter_lines(f):
             line = line.strip()
@@ -167,7 +167,7 @@ def load_cache_attackrate(content_dir):
 def load_default_attackrate(content_dir):
     """`[default] param=attackrate` from npc_default.npc, read rather than
     assumed: it is the value a block would impose."""
-    path = os.path.join(content_dir, "server", "scripts", "general", "configs",
+    path = os.path.join(content_dir, "server", "scripts", "osrs243", "general", "configs",
                         "npc_default.npc")
     in_default = False
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -190,7 +190,7 @@ def load_attackable(content_dir):
     attackable = set()
     display = {}
     current = None
-    path = os.path.join(content_dir, "configs", "all.npc")
+    path = os.path.join(content_dir, "configs", "osrs243", "all.npc")
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in config_text.filter_lines(f):
             line = line.strip()
@@ -210,7 +210,7 @@ def name_npcs(content_dir, names):
     There is no `pack/npc.server` any more (docs/PACK_REVCONFIG.md, phase 6):
     `cachepack pack` writes a server half for any record that states a server
     field. What a record still needs is a name the build numbers -- a cache
-    npc's comes from `configs/all.npc.compack`; one of ours must be listed in a
+    npc's comes from `configs/osrs243/all.npc.compack`; one of ours must be listed in a
     `pack/<rev>/npc.names` table, and an unlisted one is appended to the tree's as a
     bare (server-only) line (tools/name_ids.py, ensure_named).
     """
@@ -331,7 +331,7 @@ def main():
     args = ap.parse_args()
 
     out_path = args.out or os.path.join(
-        args.content, "server", "scripts", "npc", "configs",
+        args.content, "server", "scripts", "osrs243", "npc", "configs",
         "npc_anims.generated.npc")
 
     seqs_by_framemap, npc_rigs, npc_gameval = load_catalog(args.catalog)

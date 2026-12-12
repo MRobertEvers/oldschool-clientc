@@ -1,5 +1,5 @@
 -- Eadgar's Ruse. Rewritten from the generated scaffold against the quest's
--- own .rs2 scripts (server/scripts/quests/quest_eadgar/, plus the offer/
+-- own .rs2 scripts (server/scripts/osrs243/quests/quest_eadgar/, plus the offer/
 -- turn-in half in areas/area_taverly/scripts/sanfew.rs2 and the state
 -- machine in quests/quest_troll/scripts/troll_eadgar.rs2).
 --

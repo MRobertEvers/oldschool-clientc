@@ -1,6 +1,6 @@
 # Tekton: the tick-level spec and the content audit (2026-10-18)
 
-Content: `OSRS-Content/osrs-content/server/scripts/minigames/minigame_cox/scripts/cox_tekton.rs2`,
+Content: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_tekton.rs2`,
 Tekton blocks in `configs/cox.constant` (`^cox_tekton_*`, `^cox_npcvar_tekton_*`,
 `^cox_var_tekton_down`) and `configs/cox.npc` (the six `raids_tekton_*` records).
 Solver plan: [`tekton_solver.md`](tekton_solver.md).
@@ -14,7 +14,7 @@ Solver plan: [`tekton_solver.md`](tekton_solver.md).
 | **G** | guides filmed with tile markers / metronomes: **SQ** Synq's 2026 solo guide 1:09:31-1:25:34; **TH** Theoatrix 2019; **AC** The Academy 2023; **RS** RuneScythed 2023 flinch guide | `synq_transcript.md`, `sources/transcripts/yt_m49FdYfuMeY.md`, `yt_WOuFM3txi0w.md`, `yt_Pki7GmiUE9s.md` |
 | **P** | plugin constants: OpenOSRS coxhelper (`tektonAttackTicks` 27 / 47, auto anim ids), RuneLite gameval ids | `sources/openosrs_coxhelper/CoxPlugin.java`, `sources/runelite_AnimationID_tekton.txt` |
 | **NR** | Near-Reality (Zenyte, Kris 2017-2018): `npc/Tekton.java`, `combat/tekton/Tekton{Engage,Combat,Retreat,Smith}Script.java`, `room/TektonRoom.java`, `plugins/object/TektonFire.java` | decoded tiles via `tools/cox_nr_locs.py` |
-| **C** | this cache (osrs239): records, seqs, spotanims, the template map | `configs/all.npc/.seq/.spotanim/.loc`, `maps/m51_82.jl2`, `m52_82.jl2` |
+| **C** | this cache (osrs239): records, seqs, spotanims, the template map | `configs/osrs243/all.npc/.seq/.spotanim/.loc`, `maps/m51_82.jl2`, `m52_82.jl2` |
 
 **RECORDED DATA NOW OUTRANKS ALL OF THE ABOVE** (2026-10-18, §8): RSProx
 sessions 820, 3285, 843 and 3389 (`docs/rsprox-analysis/cox/tekton.md`). Where

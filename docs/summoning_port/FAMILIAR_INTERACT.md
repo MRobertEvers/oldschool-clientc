@@ -143,7 +143,7 @@ Every conditional conversation the wiki records is checked against a curated
 table, `CURATED_GUARDS` in `build_familiar_dialogue_corpus.py`: a
 `(type_id, condition_text)` pair mapped to a real ServerScript check, built
 only from an obj/category token independently confirmed to exist in THIS
-cache (`configs/all.obj`, `pack/category.pack`) — not assumed from the wiki's
+cache (`configs/osrs243/all.obj`, `pack/category.pack`) — not assumed from the wiki's
 English. A condition with no safe token stays in `conditional`, unimplemented.
 
 **Implemented — 18 guarded conversations, checked before the random pool,

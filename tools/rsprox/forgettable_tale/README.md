@@ -1,6 +1,6 @@
 # Forgettable Tale's tunnel tracks
 
-Regenerates `OSRS-Content/osrs-content/server/scripts/quests/quest_forgettabletale/scripts/forget_tracks.rs2`
+Regenerates `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_forgettabletale/scripts/forget_tracks.rs2`
 from RSProx index 4646 (docs/rsprox-analysis/quests/forgettable_tale.md, "The rides").
 
     # 1. the tunnel window of the transcript (track locs, moves, ops)

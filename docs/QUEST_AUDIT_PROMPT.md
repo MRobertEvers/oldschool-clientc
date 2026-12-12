@@ -27,11 +27,11 @@ quest is completable and wiki-accurate end to end, with proven tests.
 
 ## Ledger (durable state — this is how the loop resumes)
 `docs/QUEST_AUDIT_LEDGER.md`: one row per quest — release date, quest name,
-content dir (`server/scripts/quests/quest_*`), status
+content dir (`server/scripts/osrs243/quests/quest_*`), status
 (`unaudited | in-progress | audited-clean | fixed | blocked:<reason>`),
 date, one-line note. Build it ONCE from the OSRS wiki's quest list with
 release dates (fetch raw wikitext: `?action=raw`; cross-check dir names
-against `ls server/scripts/quests/`). Quests with no dir get
+against `ls server/scripts/osrs243/quests/`). Quests with no dir get
 `blocked:not-ported` — do not implement missing quests in this loop, only
 audit existing ones. Update the row at the START (in-progress) and END of
 every iteration.
@@ -43,7 +43,7 @@ every iteration.
    ladder is the authoritative varbit/varp progression and the gameval names
    resolve in our pack unchanged. Check the wiki page's **Changes** section:
    anything 2009scape-derived drifts there.
-2. **Static audit** of `server/scripts/quests/quest_<name>/`:
+2. **Static audit** of `server/scripts/osrs243/quests/quest_<name>/`:
    - Map every Quest Helper step N to the script that advances our progress
      var to N. Any step with no writer = a dead end; any writer with no
      trigger path = unreachable.

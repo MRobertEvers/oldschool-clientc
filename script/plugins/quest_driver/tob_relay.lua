@@ -115,7 +115,7 @@ function QD.raid.tob_relay_test(mode, opts)
     -- dagger or dragon claws or crystal halberd as the spec weapons, not dragon
     -- warhammer"; then: "use burning claws as an option. In fact - prefer that
     -- option"): Hard Mode carries one, burning claws (`bone_claws`, this cache's
-    -- name for them: configs/all.obj, special_attack.obj sa_kind 47, 350 energy,
+    -- name for them: configs/osrs243/all.obj, special_attack.obj sa_kind 47, 350 energy,
     -- two-handed) unless opts.spec_weapon names another (false carries none); the
     local SPEC_WEAPON = nil
     if opts.spec_weapon ~= false then SPEC_WEAPON = opts.spec_weapon or "bone_claws" end

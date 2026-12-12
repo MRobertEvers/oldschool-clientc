@@ -279,7 +279,7 @@ Kronos and LostCity were **not fetched** on purpose. The ids, shapes and opening
 listed from the content's own comments in `docs/minigames/inferno/sources/LEDGER_code.md` section 3. Kronos's 125 vs 130
 (Jal-Xil), 75 vs 80 (Jal-MejJak) and 251 vs 148 (Zuk max) were already overridden by wiki figures, so no server balance
 number appears in `CODE_CONSTANTS.md`. Our own content (not a source) is in
-`OSRS-Content/osrs-content/server/scripts/minigames/minigame_inferno/` (`configs/inferno.constant`, `scripts/inferno*.rs2`).
+`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_inferno/` (`configs/inferno.constant`, `scripts/inferno*.rs2`).
 
 ## 7. The pinned OSRS Wiki (secondary; fetched 2026-10-03)
 
@@ -404,7 +404,7 @@ Every source no worker could get, and why. None is filled in from memory.
 One row per disagreement seen across the four "what this part states" lists and `CODE_CONSTANTS.md`. **No verdict**:
 each source's value is quoted with file and line, and the spec workers settle the row from the lines. Paths are under
 `docs/minigames/inferno/sources/` unless they begin `OSRS-Content/`. "C0nn" = the row of `CODE_CONSTANTS.md`.
-"Tree" = our content, `OSRS-Content/osrs-content/server/scripts/minigames/minigame_inferno/configs/inferno.constant`; it came from a private-server
+"Tree" = our content, `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.constant`; it came from a private-server
 port and is not a source.
 
 | # | Quantity | Source values (file:line) |

@@ -18,7 +18,7 @@ NUMBERS were right (Jagex's are 0/5/10/15/20/25/30/35/40), but not when each is
 written. Everything below is from the recording unless it says UNVERIFIED (then the
 source is the wiki's `Transcript:Eagles' Peak`, fetched raw 2026-11-30).
 
-Files (`OSRS-Content/osrs-content/server/scripts/quests/quest_eaglepeak/`):
+Files (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_eaglepeak/`):
 `eaglepeak.rs2` (Charlie, the camp, the outcrop, the cavern, Nickolaus across the
 chasm), `eaglepeak_books.rs2` (both books, generated from the transcript),
 `asyff.rs2`, `feather_door.rs2`, `eaglepeak_rooms.rs2` (the copies and tunnels),

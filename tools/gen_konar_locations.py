@@ -140,7 +140,7 @@ def main():
               "8 per task -- widen the stride" % widest, file=sys.stderr)
         return 1
 
-    dest = from_cwd(os.path.join(args.content, "server/scripts/skill_slayer/configs/"
+    dest = from_cwd(os.path.join(args.content, "server/scripts/osrs243/skill_slayer/configs/"
                                  "konar_locations.enum"))
     text = render(rows)
     if args.check:

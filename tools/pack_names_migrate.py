@@ -292,12 +292,12 @@ class VarMap:
                               for i, b in cache_group_files(cache, GAMEVAL_INDEX, g).items()}
             except (KeyError, OSError, SystemExit):
                 gameval[k] = {}
-        authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / f"all.{k}.compack")
+        authored = {k: {ident for ident, _n, note in read_table_notes(tree / "configs" / "osrs243" / f"all.{k}.compack")
                         if "authored" in note} for k in OLD_PREFIX}
 
         for kind in OLD_PREFIX:
             main_blocks = block_names([tree / "configs", tree / "server"], kind)
-            base = dict(read_table(tree / "configs" / f"all.{kind}.compack"))
+            base = dict(read_table(tree / "configs" / "osrs243" / f"all.{kind}.compack"))
             for ident, name in base.items():
                 m = OLD_VAR.match(name)
                 rest = m.group(3) if m else None
@@ -338,7 +338,7 @@ class VarMap:
         self.current: dict[tuple[str, int], set[str]] = {}
         for kind in OLD_PREFIX:
             for root, pack in [(tree, tree_pack(tree))]:
-                for path in (root / "configs" / f"all.{kind}.compack", pack / f"{kind}.alloc"):
+                for path in (root / "configs" / "osrs243" / f"all.{kind}.compack", pack / f"{kind}.alloc"):
                     for ident, name in read_table(path):
                         self.current.setdefault((kind, ident), set()).add(name)
 
@@ -570,7 +570,7 @@ def text_of(path: Path) -> str | None:
     data = path.read_bytes()
     if b"\0" in data[:8192]:
         return None
-    # Not every text file is UTF-8 (`configs/all.loc` carries cp1252 names):
+    # Not every text file is UTF-8 (`configs/osrs243/all.loc` carries cp1252 names):
     # bytes that are not survive the round trip unchanged.
     return data.decode("utf-8", errors="surrogateescape")
 
@@ -975,7 +975,7 @@ class BareNames:
         self.map: dict[str, str] = {}
         self.kind: dict[str, str] = {}
         for kind in KIND_WORD:
-            for _ident, name in read_table(tree / "configs" / f"all.{kind}.compack"):
+            for _ident, name in read_table(tree / "configs" / "osrs243" / f"all.{kind}.compack"):
                 if not is_full(kind, name):
                     self.map[name] = f"{kind}_{name}"
                     self.kind[name] = kind
@@ -994,7 +994,8 @@ class BareNames:
 def rewrite_bare(rel: Path, text: str, table: BareNames) -> tuple[str, int]:
     count = 0
     m_table = re.match(r"^all\.(varbit|varp|varc)\.compack$", rel.name)
-    if m_table and rel.parent.name == "configs":
+    # The records are a revision's, configs/<rev>/all.<kind>.compack.
+    if m_table and rel.parent.parent.name == "configs":
         kind = m_table.group(1)
 
         def comp(m: re.Match) -> str:

@@ -184,7 +184,11 @@ write_fixture(const char* root)
     make_dir(path);
     snprintf(path, sizeof(path), "%s/editor", g_tree);
     make_dir(path);
-    snprintf(path, sizeof(path), "%s/configs/all.loc", g_tree);
+    snprintf(path, sizeof(path), "%s/configs/osrs243", g_tree);
+    make_dir(path);
+    snprintf(path, sizeof(path), "%s/meta.ini", g_tree);
+    write_text(path, "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
+    snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", g_tree);
     write_text(path, "[test_wall]\nname=Wall\n");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2", g_tree);
     write_text(path, k_jm2);

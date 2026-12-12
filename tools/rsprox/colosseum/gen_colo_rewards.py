@@ -12,7 +12,7 @@ from fractions import Fraction
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colo_wiki_rewards import tables, ROOT  # noqa: E402
 
-OUT = os.path.join(ROOT, "OSRS-Content/osrs-content/server/scripts/minigames/minigame_colosseum/scripts/colosseum_reward_tables.rs2")
+OUT = os.path.join(ROOT, "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_colosseum/scripts/colosseum_reward_tables.rs2")
 OBJ = {
     "Sunfire splinters": "sunfiresplinter", "Rune platebody": "rune_platebody", "Death rune": "deathrune",
     "Chaos rune": "chaosrune", "Steel cannonball": "mcannonball", "Rune kiteshield": "rune_kiteshield",

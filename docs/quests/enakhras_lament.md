@@ -122,7 +122,7 @@ Mandatory shared/cache surfaces:
 | `skill_mining/scripts/mining.rs2` and `configs/mine.dbrow` | Quarry sandstone/granite | Real 35/45 Mining gates, weighted tiers, depletion, and XP exist. The quest must accept all sandstone weights, not only 5 kg |
 | `skill_crafting/scripts/gem/uncut_gem.rs2` | Shared chisel dispatcher | Correct place to dispatch 5 kg granite, but the quest proc must enforce phase, chosen head, 50 Crafting, timing, and recovery |
 | `ladders_stairs/configs/maplink.dbrow` | Temple ladders | Exact rows exist for central and pillar ladders. Quest-specific exact triggers currently preempt them without calling `~maplink_try` |
-| `configs/all.loc` and map placements | Doors, boulders, statue, pedestal, puzzles, wall, rubble | Required variants/transforms exist, including depleted rubble and barrier. Standalone doors require an authored unlock-and-transient-pass policy |
+| `configs/osrs243/all.loc` and map placements | Doors, boulders, statue, pedestal, puzzles, wall, rubble | Required variants/transforms exist, including depleted rubble and barrier. Standalone doors require an authored unlock-and-transient-pass policy |
 | `areas/world/configs/m49_45.spawn` | Quarry actors | Lazim is correctly spawned at 3191,2926,0 |
 | `areas/world/configs/m48_145.spawn` | Temple actors | Puzzle actors and first Boneguard wrapper exist. `enakh_akthanakos_boneguard` does not; only a default-hidden freed-Akthanakos wrapper occupies 3105,9297,1 |
 | `skill_combat/scripts/player/spells/crumble_undead.rs2` | Real cast path | Consumes runes, rolls accuracy, and plays combat spell effects, but rejects the quest guard as a normal unattackable NPC; add a quest-special success adapter instead of bypassing the cast |

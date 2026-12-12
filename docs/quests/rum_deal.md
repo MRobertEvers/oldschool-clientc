@@ -22,7 +22,7 @@ The wiki infobox dates the release to **31 October 2005**. The
 | [Fever spider](https://oldschool.runescape.wiki/w/Fever_spider?oldid=15275482) | 15275482, 2026-07-25 | Level 49, 40 hitpoints, Slayer 42; without slayer gloves a hit does 12.5% of the player's Hitpoints level and causes disease; 11 spawn tiles in the brewery basement |
 | Quest Helper `rumdeal/RumDeal.java` + `SlugSteps.java` | quest-helper `5ea99d5ea9` (2026-07-25) | `steps.put` 0..18 ladder, rewards (2 QP, 7,000 Fishing/Prayer/Farming XP) |
 
-Cache: `configs/all.dbrow [quest_rumdeal]` (id 95, endstate 19, 2 QP,
+Cache: `configs/osrs243/all.dbrow [quest_rumdeal]` (id 95, endstate 19, 2 QP,
 startnpc `deal_pete`, the five stat requirements).
 
 ## 2. Requirements (wiki infobox)

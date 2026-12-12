@@ -789,7 +789,7 @@ main(
     mock->lane = lane;
     {
         static const char* const pack_lines[] = { "== script pack (base) -> live/scripts",
-            "compiled  server/scripts/areas/edited/scripts/live_test.rs2 — edited",
+            "compiled  server/scripts/osrs243/areas/edited/scripts/live_test.rs2 — edited",
             "cachepack: repacked npc — its files changed", "== packs: ok" };
         static const char* const client_lines[] = { "Packing client configs from content",
             "cachepack: repacked varp — its files changed; archive 2/16 changed",
@@ -806,7 +806,7 @@ main(
         /* RUN's build: both halves in one job (-j2 interleaves their lines). */
         static const char* const run_lines[] = { "== script pack (base) -> live/scripts",
             "Packing client configs from content",
-            "compiled  server/scripts/areas/edited/scripts/live_test.rs2 — edited",
+            "compiled  server/scripts/osrs243/areas/edited/scripts/live_test.rs2 — edited",
             "cachepack: repacked varp — its files changed; archive 2/16 changed",
             "cachepack: repacked npc — its files changed", "Client pack: 1 type(s) repacked, 19 reused",
             "== packs: ok" };
@@ -1057,7 +1057,7 @@ main(
     check(strstr(line, path) != NULL, "RELOAD: the lane's script manifest");
     check(strstr(line, "\"archives\": [[2, 16]]") != NULL, "RELOAD: the client build's archive");
     check(strstr(line, "\"squares\": [[60, 60]]") != NULL, "RELOAD: the square saved in the earlier RUN");
-    check(strstr(line, "server/scripts/areas/edited/configs/m50_50.spawn") != NULL, "RELOAD: the spawn file");
+    check(strstr(line, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn") != NULL, "RELOAD: the spawn file");
     check(strstr(line, "\"well_formed\": true") != NULL, "RELOAD: the payload parses to its end");
     check(b.model.pending_squares == 0 && b.model.pending_spawns == 0 && b.model.pending_archives == 0,
         "RUN: nothing pending after a good reload");
@@ -1129,7 +1129,7 @@ main(
 
         {
             static const char* const client_failing[] = { "Packing client configs from content",
-                "cachepack: [tree] configs/all.loc:12: `shape` is not a loc key",
+                "cachepack: [tree] configs/osrs243/all.loc:12: `shape` is not a loc key",
                 "make[1]: *** [maped-client-cache] Error 1", "make: *** [maped-client-cache] Error 2" };
             mark(&a);
             mock->command_count = 0;

@@ -12,7 +12,7 @@
 MAPED_CLIENT_SRCS += editor/editor_recdef.c editor/editor_lanerecs.c
 
 # The decoder, content-free (editor/test/editor_recdef_test.c): a loc, an npc
-# and an obj block as configs/all.<type> writes them, decoded and compared
+# and an obj block as configs/osrs243/all.<type> writes them, decoded and compared
 # field by field with what the cache's own decoder and adaptor make of the
 # same record -- built here by rscache's ENCODER from a struct stated the way
 # cachepack states it, so the two paths are held to one answer; the names a

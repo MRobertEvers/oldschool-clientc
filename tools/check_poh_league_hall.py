@@ -10,10 +10,10 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-SCRIPT = CONTENT / "server/scripts/skill_construction/scripts/poh_league_hall.rs2"
-BUILD = CONTENT / "server/scripts/skill_construction/scripts/poh_build.rs2"
-DISPATCH = CONTENT / "server/scripts/skill_construction/scripts/poh_chapel_functions.rs2"
-RUNTIME = CONTENT / "server/scripts/skill_construction/configs/poh_runtime_generated.dbrow"
+SCRIPT = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_league_hall.rs2"
+BUILD = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_build.rs2"
+DISPATCH = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_chapel_functions.rs2"
+RUNTIME = CONTENT / "server/scripts/osrs243/skill_construction/configs/poh_runtime_generated.dbrow"
 
 
 def require(condition: bool, message: str) -> None:

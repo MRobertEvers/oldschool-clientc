@@ -1,8 +1,8 @@
 # npc records -- 30 records selected from cache.osrs239
-# source: OSRS-Content/osrs-content/configs/all.npc (record header line given per record)
+# source: OSRS-Content/osrs-content/configs/osrs243/all.npc (record header line given per record)
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
-[7674] poh_inferno_pet    (configs/all.npc:210233)
+[7674] poh_inferno_pet    (configs/osrs243/all.npc:210233)
   why= name: poh_inferno_pet, name=Jal-Nib-Rek
   name=Jal-Nib-Rek
   model1=33005
@@ -17,7 +17,7 @@
   contrast=150
   category=764
 
-[7675] inferno_pet    (configs/all.npc:210247)
+[7675] inferno_pet    (configs/osrs243/all.npc:210247)
   why= name: inferno_pet, name=Jal-Nib-Rek
   name=Jal-Nib-Rek
   model1=33005
@@ -34,8 +34,8 @@
   pet=yes
   lowpriorityops=yes
 
-[7690] inferno_master    (configs/all.npc:210586)
-  why= name: inferno_master; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:306 (+1)
+[7690] inferno_master    (configs/osrs243/all.npc:210586)
+  why= name: inferno_master; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:306 (+1)
   size=2
   readyanim=thzaar_staff_ready
   walkanim=thzaar_staff_walk
@@ -45,8 +45,8 @@
   multinpc2=inferno_master_2op
   footprintsize=102
 
-[7691] inferno_nibbler    (configs/all.npc:210596)
-  why= name: inferno_nibbler, name=Jal-Nib; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:783 (+6)
+[7691] inferno_nibbler    (configs/osrs243/all.npc:210596)
+  why= name: inferno_nibbler, name=Jal-Nib; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:783 (+6)
   name=Jal-Nib
   model1=33005
   readyanim=jalnib_ready
@@ -66,8 +66,8 @@
   param=param_46,int,-1
   param=param_50,int,96
 
-[7692] inferno_creature_harpie    (configs/all.npc:210616)
-  why= name: inferno_creature_harpie, name=Jal-MejRah; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:634 (+7)
+[7692] inferno_creature_harpie    (configs/osrs243/all.npc:210616)
+  why= name: inferno_creature_harpie, name=Jal-MejRah; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:634 (+7)
   name=Jal-MejRah
   model1=33018
   size=2
@@ -100,8 +100,8 @@
   param=attackrate,int,3
   param=param_50,int,96
 
-[7693] inferno_creature_splitter    (configs/all.npc:210649)
-  why= name: inferno_creature_splitter, name=Jal-Ak; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:661 (+8)
+[7693] inferno_creature_splitter    (configs/osrs243/all.npc:210649)
+  why= name: inferno_creature_splitter, name=Jal-Ak; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:661 (+8)
   name=Jal-Ak
   model1=33001
   size=3
@@ -134,8 +134,8 @@
   param=attackrate,int,6
   param=param_50,int,96
 
-[7694] inferno_creature_splitter_mage    (configs/all.npc:210682)
-  why= name: inferno_creature_splitter_mage, name=Jal-AkRek-Mej; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:714 (+6)
+[7694] inferno_creature_splitter_mage    (configs/osrs243/all.npc:210682)
+  why= name: inferno_creature_splitter_mage, name=Jal-AkRek-Mej; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:714 (+6)
   name=Jal-AkRek-Mej
   model1=33002
   readyanim=jalak_ready
@@ -153,8 +153,8 @@
   param=magicdefence,int,25
   param=param_50,int,96
 
-[7695] inferno_creature_splitter_range    (configs/all.npc:210700)
-  why= name: inferno_creature_splitter_range, name=Jal-AkRek-Xil; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:740 (+6)
+[7695] inferno_creature_splitter_range    (configs/osrs243/all.npc:210700)
+  why= name: inferno_creature_splitter_range, name=Jal-AkRek-Xil; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:740 (+6)
   name=Jal-AkRek-Xil
   model1=33004
   readyanim=jalak_ready
@@ -171,8 +171,8 @@
   param=rangebonus_ammo,int,25
   param=param_50,int,96
 
-[7696] inferno_creature_splitter_melee    (configs/all.npc:210717)
-  why= name: inferno_creature_splitter_melee, name=Jal-AkRek-Ket; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:692 (+6)
+[7696] inferno_creature_splitter_melee    (configs/osrs243/all.npc:210717)
+  why= name: inferno_creature_splitter_melee, name=Jal-AkRek-Ket; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:692 (+6)
   name=Jal-AkRek-Ket
   model1=33003
   readyanim=jalak_ready
@@ -195,8 +195,8 @@
   param=crushdefence,int,25
   param=param_50,int,96
 
-[7697] inferno_creature_melee    (configs/all.npc:210740)
-  why= name: inferno_creature_melee, name=Jal-ImKot; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:590 (+6)
+[7697] inferno_creature_melee    (configs/osrs243/all.npc:210740)
+  why= name: inferno_creature_melee, name=Jal-ImKot; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:590 (+6)
   name=Jal-ImKot
   model1=33010
   size=4
@@ -229,8 +229,8 @@
   param=param_26,int,1
   param=param_50,int,96
 
-[7698] inferno_creature_ranger    (configs/all.npc:210773)
-  why= name: inferno_creature_ranger, name=Jal-Xil; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:497 (+7)
+[7698] inferno_creature_ranger    (configs/osrs243/all.npc:210773)
+  why= name: inferno_creature_ranger, name=Jal-Xil; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:497 (+7)
   name=Jal-Xil
   model1=33014
   size=3
@@ -263,8 +263,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7699] inferno_creature_mager    (configs/all.npc:210806)
-  why= name: inferno_creature_mager, name=Jal-Zek; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:518 (+7)
+[7699] inferno_creature_mager    (configs/osrs243/all.npc:210806)
+  why= name: inferno_creature_mager, name=Jal-Zek; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:518 (+7)
   name=Jal-Zek
   model1=33000
   size=4
@@ -298,8 +298,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7700] inferno_jad    (configs/all.npc:210840)
-  why= name: inferno_jad, name=JalTok-Jad; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:544 (+13)
+[7700] inferno_jad    (configs/osrs243/all.npc:210840)
+  why= name: inferno_jad, name=JalTok-Jad; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:544 (+13)
   name=JalTok-Jad
   model1=33012
   size=5
@@ -334,8 +334,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7701] inferno_jad_healer    (configs/all.npc:210875)
-  why= name: inferno_jad_healer, name=Yt-HurKot; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:564 (+11)
+[7701] inferno_jad_healer    (configs/osrs243/all.npc:210875)
+  why= name: inferno_jad_healer, name=Yt-HurKot; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:564 (+11)
   name=Yt-HurKot
   model1=9326
   model2=9328
@@ -371,8 +371,8 @@
   param=param_26,int,2
   param=param_50,int,96
 
-[7702] inferno_ranger_finalwave    (configs/all.npc:210911)
-  why= name: inferno_ranger_finalwave, name=Jal-Xil; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:287 (+10)
+[7702] inferno_ranger_finalwave    (configs/osrs243/all.npc:210911)
+  why= name: inferno_ranger_finalwave, name=Jal-Xil; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:287 (+10)
   name=Jal-Xil
   model1=33014
   size=3
@@ -403,8 +403,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7703] inferno_mager_finalwave    (configs/all.npc:210942)
-  why= name: inferno_mager_finalwave, name=Jal-Zek; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:320 (+10)
+[7703] inferno_mager_finalwave    (configs/osrs243/all.npc:210942)
+  why= name: inferno_mager_finalwave, name=Jal-Zek; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:320 (+10)
   name=Jal-Zek
   model1=33000
   size=4
@@ -438,8 +438,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7704] inferno_jad_finalwave    (configs/all.npc:210976)
-  why= name: inferno_jad_finalwave, name=JalTok-Jad; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:364 (+10)
+[7704] inferno_jad_finalwave    (configs/osrs243/all.npc:210976)
+  why= name: inferno_jad_finalwave, name=JalTok-Jad; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:364 (+10)
   name=JalTok-Jad
   model1=33012
   size=5
@@ -472,8 +472,8 @@
   param=magicdefence,int,0
   param=param_50,int,96
 
-[7705] inferno_jad_healer_finalwave    (configs/all.npc:211009)
-  why= name: inferno_jad_healer_finalwave, name=Yt-HurKot; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:402 (+9)
+[7705] inferno_jad_healer_finalwave    (configs/osrs243/all.npc:211009)
+  why= name: inferno_jad_healer_finalwave, name=Yt-HurKot; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:402 (+9)
   name=Yt-HurKot
   model1=9326
   model2=9328
@@ -507,8 +507,8 @@
   param=param_26,int,2
   param=param_50,int,96
 
-[7706] inferno_tzkalzuk_placeholder    (configs/all.npc:211043)
-  why= name: inferno_tzkalzuk_placeholder, name=TzKal-Zuk; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:70 (+17)
+[7706] inferno_tzkalzuk_placeholder    (configs/osrs243/all.npc:211043)
+  why= name: inferno_tzkalzuk_placeholder, name=TzKal-Zuk; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:70 (+17)
   name=TzKal-Zuk
   model1=33011
   size=7
@@ -533,8 +533,8 @@
   param=param_50,int,96
   param=param_1361,int,2
 
-[7707] inferno_moving_safespot    (configs/all.npc:211068)
-  why= name: inferno_moving_safespot, name=Ancestral Glyph; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:38 (+14)
+[7707] inferno_moving_safespot    (configs/osrs243/all.npc:211068)
+  why= name: inferno_moving_safespot, name=Ancestral Glyph; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:38 (+14)
   name=<col=00ffff>Ancestral Glyph</col>
   model1=33036
   size=3
@@ -553,8 +553,8 @@
   param=crushdefence,int,0
   param=magicdefence,int,0
 
-[7708] inferno_zuk_healer    (configs/all.npc:211087)
-  why= name: inferno_zuk_healer, name=Jal-MejJak; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:436 (+11)
+[7708] inferno_zuk_healer    (configs/osrs243/all.npc:211087)
+  why= name: inferno_zuk_healer, name=Jal-MejJak; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:436 (+11)
   name=Jal-MejJak
   model1=33099
   readyanim=dagannoth_water_creature_ready
@@ -568,8 +568,8 @@
   param=attackrate,int,3
   param=param_50,int,96
 
-[7709] inferno_invisible_3x3    (configs/all.npc:211101)
-  why= name: inferno_invisible_3x3, name=Rocky support; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:805 (+8)
+[7709] inferno_invisible_3x3    (configs/osrs243/all.npc:211101)
+  why= name: inferno_invisible_3x3, name=Rocky support; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:805 (+8)
   name=<col=00ffff>Rocky support</col>
   model1=32999
   size=3
@@ -579,8 +579,8 @@
   resizev=90
   footprintsize=153
 
-[7710] inferno_safespot_dying    (configs/all.npc:211111)
-  why= name: inferno_safespot_dying, name=Rocky support; ref: server/scripts/minigames/minigame_inferno/scripts/inferno_waves.rs2:177
+[7710] inferno_safespot_dying    (configs/osrs243/all.npc:211111)
+  why= name: inferno_safespot_dying, name=Rocky support; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_waves.rs2:177
   name=<col=00ffff>Rocky support</col>
   model1=33046
   size=3
@@ -588,7 +588,7 @@
   vislevel=0
   footprintsize=153
 
-[8009] poh_zuk_pet    (configs/all.npc:219474)
+[8009] poh_zuk_pet    (configs/osrs243/all.npc:219474)
   why= name: poh_zuk_pet, name=TzRek-Zuk
   name=TzRek-Zuk
   model1=34586
@@ -605,7 +605,7 @@
   contrast=150
   category=764
 
-[8011] zuk_pet    (configs/all.npc:219508)
+[8011] zuk_pet    (configs/osrs243/all.npc:219508)
   why= name: zuk_pet, name=TzRek-Zuk
   name=TzRek-Zuk
   model1=34586
@@ -624,7 +624,7 @@
   pet=yes
   lowpriorityops=yes
 
-[10620] poh_jadpet_inferno    (configs/all.npc:354083)
+[10620] poh_jadpet_inferno    (configs/osrs243/all.npc:354083)
   why= name: poh_jadpet_inferno, name=JalRek-Jad
   name=JalRek-Jad
   model1=33012
@@ -640,7 +640,7 @@
   ambient=-10
   category=764
 
-[10625] jadpet_inferno    (configs/all.npc:354196)
+[10625] jadpet_inferno    (configs/osrs243/all.npc:354196)
   why= name: jadpet_inferno, name=JalRek-Jad
   name=JalRek-Jad
   model1=33012
@@ -658,8 +658,8 @@
   pet=yes
   lowpriorityops=yes
 
-[11247] inferno_master_1op    (configs/all.npc:374568)
-  why= name: inferno_master_1op, name=TzHaar-Ket-Keh; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:309; bind: multinpc1 (value 0) of npc inferno_master
+[11247] inferno_master_1op    (configs/osrs243/all.npc:374568)
+  why= name: inferno_master_1op, name=TzHaar-Ket-Keh; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:309; bind: multinpc1 (value 0) of npc inferno_master
   name=TzHaar-Ket-Keh
   model1=33124
   model2=33123
@@ -678,8 +678,8 @@
   ambient=10
   footprintsize=102
 
-[11248] inferno_master_2op    (configs/all.npc:374587)
-  why= name: inferno_master_2op, name=TzHaar-Ket-Keh; ref: server/scripts/minigames/minigame_inferno/scripts/inferno.rs2:312 (+1); bind: multinpc2 (value 1) of npc inferno_master
+[11248] inferno_master_2op    (configs/osrs243/all.npc:374587)
+  why= name: inferno_master_2op, name=TzHaar-Ket-Keh; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:312 (+1); bind: multinpc2 (value 1) of npc inferno_master
   name=TzHaar-Ket-Keh
   model1=33124
   model2=33123
@@ -699,8 +699,8 @@
   ambient=10
   footprintsize=102
 
-[12594] inferno_creature_melee_small    (configs/all.npc:410022)
-  why= name: inferno_creature_melee_small, name=Jal-ImKot; ref: server/scripts/minigames/minigame_inferno/configs/inferno.npc:613 (+3)
+[12594] inferno_creature_melee_small    (configs/osrs243/all.npc:410022)
+  why= name: inferno_creature_melee_small, name=Jal-ImKot; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.npc:613 (+3)
   name=Jal-ImKot
   model1=33010
   size=2

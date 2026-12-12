@@ -71,7 +71,7 @@ DX = {0: (-1, 0), 1: (0, 1), 2: (1, 0), 3: (0, -1)}   # side: 0=W 1=N 2=E 3=S
 
 
 def load_locs():
-    srcs = [BASE + "/configs/all.loc", BASE + "/configs/all.loc.compack"]
+    srcs = [BASE + "/configs/osrs243/all.loc", BASE + "/configs/osrs243/all.loc.compack"]
     # The leading tag is the reader's version: a table built before all.loc said `key=default` for an
     # absent key kept "default" as the value, and the file stamps alone would not retire it.
     stamp = ("markers-absent",) + tuple((os.path.getmtime(p), os.path.getsize(p)) for p in srcs)

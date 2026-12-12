@@ -135,8 +135,8 @@ rather than the comments.
   landing on a cache id is not rejected — see §8.
 - `dbrow` declares no base at all (`server_base` 0), so `validate_id_bases`
   skips it entirely and allocation runs purely off the high-water mark.
-- Nothing at all checks that `configs/all.dbrow`'s `table=` lines agree with
-  `configs/all.dbtable.compack`. See §6.
+- Nothing at all checks that `configs/osrs243/all.dbrow`'s `table=` lines agree with
+  `configs/osrs243/all.dbtable.compack`. See §6.
 
 The compack header's line *"`torirs_server_content.c` checks it on every boot"* is
 wrong on both the file and the "every authored id" scope. `torirs_server_content.c`
@@ -148,10 +148,10 @@ checks name **collisions** (`validate_symbols`), not id bounds.
 
 ```
 cache.osrs239                  cachepack unpack            OSRS-Content/osrs-content
-  config group 39   ────────────────────────────────────►   configs/all.dbtable       (schema text)
-  config group 38   ────────────────────────────────────►   configs/all.dbrow         (row text)
-  gameval archive 10 ───────────────────────────────────►   configs/all.dbtable.compack  (table names)
-  gameval archive 9  ───────────────────────────────────►   configs/all.dbrow.compack    (row names)
+  config group 39   ────────────────────────────────────►   configs/osrs243/all.dbtable       (schema text)
+  config group 38   ────────────────────────────────────►   configs/osrs243/all.dbrow         (row text)
+  gameval archive 10 ───────────────────────────────────►   configs/osrs243/all.dbtable.compack  (table names)
+  gameval archive 9  ───────────────────────────────────►   configs/osrs243/all.dbrow.compack    (row names)
   cache table 21    ────────────────────────────────────►   dbindex/ + pack/21_dbtableindex.pack
                     ◄────────────────────────────────────   cachepack pack
 
@@ -168,8 +168,8 @@ parsed without its column's declared tuple types: `data=coord_pair,A,B` is two
 coords or one string depending on the table.
 
 The two compacks are **member indexes**: `<record id>=<name>`, keyed by name in
-the data files. `configs/all.dbtable`'s block header and every `table=` line in
-`configs/all.dbrow` are that name, so the three files are keyed together and a
+the data files. `configs/osrs243/all.dbtable`'s block header and every `table=` line in
+`configs/osrs243/all.dbrow` are that name, so the three files are keyed together and a
 rename in one is a rename in all three.
 
 ### 4.1 The text format's two traps
@@ -211,7 +211,7 @@ parseable.
 
 **`columndef` and not `column`, which it was called first.** The server's own
 `.dbtable` grammar is `column=<name>,<type>...`, and `ToriRSServer_DbLoad` walks the
-whole content tree for `*.dbtable`, which matches `configs/all.dbtable`. So
+whole content tree for `*.dbtable`, which matches `configs/osrs243/all.dbtable`. So
 `column=13:startcoord,coord` reached the *server's* parser as a column named
 `13:startcoord` with one unrecognised type, and the mock refused to boot. Two
 grammars cannot share a key in one file namespace.
@@ -323,7 +323,7 @@ Both defects that follow from the flat read are now fixed in
 
 ## 5. How server content uses one — `combat_style_table` end to end
 
-The schema, `server/scripts/skill_combat/configs/combat.dbtable`:
+The schema, `server/scripts/osrs243/skill_combat/configs/combat.dbtable`:
 
 ```
 [combat_style_table]
@@ -369,7 +369,7 @@ Note what the server does **not** get: the cache's 16,711 rows *with their value
 It does, however, read the files — see the phantom-load finding in §8. An earlier
 draft of this document said `torirs_server_db.c` "loads only the server population",
 which is false; it loads whatever `*.dbtable`/`*.dbrow` it finds anywhere under
-the content directory, and `configs/all.dbtable` matches.
+the content directory, and `configs/osrs243/all.dbtable` matches.
 
 ---
 
@@ -386,7 +386,7 @@ the content directory, and `configs/all.dbtable` matches.
 
 Four steps, verified end to end on table 0 (`quest`):
 
-1. **The name line** in `configs/all.dbtable.compack` — the compack is now
+1. **The name line** in `configs/osrs243/all.dbtable.compack` — the compack is now
    purely the cache's (server allocations live in `pack/dbtable.alloc`), so
    there is no marker discipline left to respect; every line is a cache id.
 2. **Re-key the data files with the tool**, never by hand:
@@ -410,8 +410,8 @@ Four steps, verified end to end on table 0 (`quest`):
 ### What none of that proves — and the defect it found
 
 `cachepack verify` reads records **from the cache**, unpacks them to text in
-memory and packs them back. It never opens `configs/all.dbtable` or
-`configs/all.dbrow`. So a compack renamed with the data files left stale
+memory and packs them back. It never opens `configs/osrs243/all.dbtable` or
+`configs/osrs243/all.dbrow`. So a compack renamed with the data files left stale
 verifies **fully green**. Verify is not a check on step 2.
 
 `cachepack pack` is the only thing that reads them, and it used to be silent
@@ -451,7 +451,7 @@ as the rest — the cache names them whether or not this revision ships rows.
 
 **All 246 are shipped.** Table 0 went first, by hand and through the tool, as the
 one-before-many check; the other 245 followed as a single layer-0 regeneration —
-drop the machine-written half of `configs/all.dbtable.compack` (every line
+drop the machine-written half of `configs/osrs243/all.dbtable.compack` (every line
 matching `^\d+=_` above the allocator marker; the prose header, the marker and
 259/260 do not match and stay) and re-unpack:
 
@@ -763,9 +763,9 @@ known — 1,196 names, and a decisive test to re-run against any future proposal
 
 **The server ingests the cache's own db config files.** `ToriRSServer_DbLoad` walks
 the entire content directory for `*.dbtable` and `*.dbrow`, and
-`configs/all.dbtable` / `configs/all.dbrow` match. Proved rather than reasoned: a
-deliberately malformed line in `configs/all.dbrow` is reported as
-``configs/all.dbrow:4: `data=` before `table=` in dbrow `quest_animalmagnetism` ``.
+`configs/osrs243/all.dbtable` / `configs/osrs243/all.dbrow` match. Proved rather than reasoned: a
+deliberately malformed line in `configs/osrs243/all.dbrow` is reported as
+``configs/osrs243/all.dbrow:4: `data=` before `table=` in dbrow `quest_animalmagnetism` ``.
 
 Harmless so far, and only by accident — the cache files use `columndef=`/`values=`
 where the server grammar wants `column=`/`data=`, so the server registers all 246

@@ -54,25 +54,25 @@ south" / "Place the Yellow crystal at the next junction. The light will turn
 yellow" / "Place Mirror #4 to shine the light east over the gap." Then: "Cross
 the gap to the other side using the wall supports on the south side."
 `mourning_temple_wall_support`/`mourning_temple_agility_hanging` (op1=Climb,
-`configs/all.loc:111093/111101`) is that crossing -- already real, generic
+`configs/osrs243/all.loc:111093/111101`) is that crossing -- already real, generic
 geography, same as the getCrystal leg's caves. Then: "open the chest to
 obtain 2 mirrors and a cyan crystal" -- `mourning_temple_light_parts_2_closed`
-(op1=Open) / `_open` (op1=Search), `configs/all.loc:107730-107744`, which
+(op1=Open) / `_open` (op1=Search), `configs/osrs243/all.loc:107730-107744`, which
 starts Puzzle 2.
 
 Cache-verified objects for this pass: `mourning_temple_light_wall_lever`
-("Crystal dispenser", op1=Collect, `configs/all.loc:107689`) is the dispenser;
-`mourning_temple_pillar_2_6/2_7/2_9/2_11/2_15` (`configs/all.loc:110408-110485`)
+("Crystal dispenser", op1=Collect, `configs/osrs243/all.loc:107689`) is the dispenser;
+`mourning_temple_pillar_2_6/2_7/2_9/2_11/2_15` (`configs/osrs243/all.loc:110408-110485`)
 are the five pillars, each a `multivarbit`-driven light-glow prop with no
 native `op` (the interactive "place/rotate a mirror" trigger does not exist
 anywhere in this cache dump and is authored fresh this pass as `[oplocu,...]`
 on each pillar, cycling a facing value on `last_useitem == mourning_mirror`
 and requiring one specific facing on `last_useitem == mourning_crystal_yellow`
-for pillar 4); `mourning_temple_mirrors_reset_tray` (`configs/all.varbit:5533`)
+for pillar 4); `mourning_temple_mirrors_reset_tray` (`configs/osrs243/all.varbit:5533`)
 is quest-helper's own `dispenserEmpty` -- the real varbit gating "already
 pulled, do not hand out a second set." The per-edge light-color varbits
 (`mourning_light_temple_2_15_east`, `_2_7_9`, `_2_6_7`, `_2_6_11`, `_2_5_6`,
-etc., `configs/all.varbit:5973-6143`) are the same names
+etc., `configs/osrs243/all.varbit:5973-6143`) are the same names
 `VarbitID.MOURNING_LIGHT_TEMPLE_2_*` resolves to and are written to their real
 solved values (their real in-game color constant) by each pillar's correct
 placement, in propagation order, so a player (or the driver) reading them back

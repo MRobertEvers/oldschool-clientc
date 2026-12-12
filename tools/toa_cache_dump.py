@@ -33,7 +33,7 @@ EXTRA = re.compile(
 def ids(kind):
     """symbol -> id, from all.<kind>.compack (`id=symbol` per line)."""
     out = {}
-    p = CONTENT / "configs" / f"all.{kind}.compack"
+    p = CONTENT / "configs" / "osrs243" / f"all.{kind}.compack"
     if not p.exists():
         return out
     for line in p.read_text(encoding="cp1252", errors="replace").splitlines():
@@ -49,7 +49,7 @@ def ids(kind):
 
 def records(kind):
     """symbol -> whole `[symbol] ... ` block from all.<kind>."""
-    p = CONTENT / "configs" / f"all.{kind}"
+    p = CONTENT / "configs" / "osrs243" / f"all.{kind}"
     if not p.exists():
         return {}
     text = config_text.read_text(p, encoding="cp1252", errors="replace")
@@ -137,10 +137,10 @@ INVOCATION_PARAMS = [
 def dump_invocations():
     # `param=<name>,<value>`: a value's kind is its param's declared type, and a
     # reference-typed one (1346, the prerequisite struct) is the record's name.
-    param_types = config_text.param_types(CONTENT / "configs/all.param",
+    param_types = config_text.param_types(CONTENT / "configs/osrs243/all.param",
                                           encoding="cp1252")
     names = config_text.Names(CONTENT)
-    text = config_text.read_text(CONTENT / "configs" / "all.struct",
+    text = config_text.read_text(CONTENT / "configs" / "osrs243" / "all.struct",
                                  encoding="cp1252", errors="replace")
     rows = []
     for block in re.split(r"\n(?=\[)", text):

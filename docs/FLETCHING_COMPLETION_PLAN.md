@@ -3,7 +3,7 @@
 Plan to take `skill_fletching/` from its F2P vertical slice to the complete
 [Fletching](https://oldschool.runescape.wiki/w/Fletching) skill. The wiki is the
 authority for content (products, levels, XP, tools, gates); the cache
-(`OSRS-Content/osrs-content/configs/all.obj`, `all.seq`, `pack/category.pack`)
+(`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.seq`, `pack/category.pack`)
 is the authority for names and for what is *expressible* at this revision.
 
 ## Implementation status (2026-08-16)
@@ -122,7 +122,7 @@ returns **zero** hits — every skill inlines `~p_choice3("Make 1","Make 5","Mak
 
 ### 0.1 What is wired
 
-`OSRS-Content/osrs-content/server/scripts/skill_fletching/` is **775 lines**
+`OSRS-Content/osrs-content/server/scripts/osrs243/skill_fletching/` is **775 lines**
 across 7 scripts plus 5 dbrow files and a 16-line dbtable.
 
 | file | recipes | notes |
@@ -161,7 +161,7 @@ lane, noted here so it isn't mistaken for a fletching bug.
 
 ### 0.3 Every item this plan needs is already named in the cache
 
-Checked against `configs/all.obj` / `all.obj.compack`. **No new obj is required
+Checked against `configs/osrs243/all.obj` / `all.obj.compack`. **No new obj is required
 anywhere in this plan.** The names that are not guessable:
 
 | thing | cache name |
@@ -201,7 +201,7 @@ Check `oc_name` before committing either — do not assume.
 
 ### 0.4 What has no coverage at all
 
-- **No fletching selftest.** `grep -rn fletching server/scripts/selftest*.rs2`
+- **No fletching selftest.** `grep -rn fletching server/scripts/osrs243/selftest*.rs2`
   returns nothing.
 - **`skillmulti` is server-side dead** (see above).
 - **`p_countdialog` + `last_int` already works** (bank, farming tools;

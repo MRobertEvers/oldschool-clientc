@@ -13,7 +13,7 @@ a skiff (config 2, 2x5), not the recording's raft (config 1, 1x3). Where the two
 the recording but not run.
 
 Files:
-- `OSRS-Content/osrs-content/server/scripts/sailing/scripts/boat_frames.rs2` (new): every frame below.
+- `OSRS-Content/osrs-content/server/scripts/osrs243/sailing/scripts/boat_frames.rs2` (new): every frame below.
 - `boat_sidepanel.rs2`, `boat_facilities.rs2`, `boat_facility_actions.rs2`, `boat_gangplank.rs2`,
   `boat_cargo.rs2`, `port_tasks.rs2`, `sailing_charting.rs2`.
 - `player/scripts/equip.rs2`: the crate-discard hook.

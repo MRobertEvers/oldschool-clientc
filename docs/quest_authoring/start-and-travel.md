@@ -127,8 +127,8 @@ map square file lists every placed loc: `OSRS-Content/osrs-content/maps/m<X>_<Z>
 where X = x / 64 and Z = z / 64. Each line reads `level lx lz: id shape [rot]`, with
 lx = x - 64*X and lz = z - 64*Z. Shape 0 is a straight wall, shape 3 a wall corner. Rot is
 the tile edge the wall sits on: 0 west, 1 north, 2 east, 3 south. The id is named in
-`configs/all.loc.compack` (`id=name`). A door is an id whose `configs/all.loc` record has
-`op1=Open`, with a row in `server/scripts/doors/configs/doors.loc`. Stand on the tile outside
+`configs/osrs243/all.loc.compack` (`id=name`). A door is an id whose `configs/osrs243/all.loc` record has
+`op1=Open`, with a row in `server/scripts/osrs243/doors/configs/doors.loc`. Stand on the tile outside
 it and `click_loc` it with op 1, then walk in.
 
 Example: Swan Song's stove (2316,3668) is in a building whose walls in `m36_57.jl2` are
@@ -285,7 +285,7 @@ Logs, leaves, rocks and tunnels that end in `~maplink_agility`
 when the click lands, then match the loc. They teleport only from a row's exact `src` tile. Any
 other tile answers `~displaymessage(^dm_default)` ("Nothing interesting happens."), and so does a
 loc with no row at all. Before the crossing, `grep -n -B2 -A3 '<loc symbol>'
-OSRS-Content/osrs-content/server/scripts/skill_agility/configs/maplink_agility.dbrow`, stand on
+OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/configs/maplink_agility.dbrow`, stand on
 the row's `src` (`click_loc(..., { at = {x, z} })` or a walk), and click. If no row names the loc
 (Regicide's `regicide_logbalance*_start`), that is a content seam, not a tile to hunt for.
 Regicide's dense forests (`regicide_cross_over*`) no longer read the table at all (FIXED seam37):
@@ -296,7 +296,7 @@ and its row reads `teleport: A -> B (a jump no walk makes ...)` (seam-facts, Sea
 
 *Origin: sampler matthew-mbp-m4-b48, fourth check of regicide (accepted, d06b64289).*
 
-Regicide's Sticks (`regicide_trap_woodspring`, `configs/all.loc`: `blockwalk=0`) do not block the
+Regicide's Sticks (`regicide_trap_woodspring`, `configs/osrs243/all.loc`: `blockwalk=0`) do not block the
 path. Leg 3 stood on the east side (2238,3181) to cross west. The first press came from 2236,3181,
 which is not the row's `src`. `click_loc` then walked the player over the trap and
 pressed it from the west side ("pressed again from side 1 ... 2236,3181 -> 2234,3181"). The

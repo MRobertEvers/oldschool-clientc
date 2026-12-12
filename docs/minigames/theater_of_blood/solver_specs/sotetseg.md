@@ -1,6 +1,6 @@
 # SOTETSEG (Normal, trio) -- solver SPEC
 
-Abbreviations: `S.rs2` = OSRS-Content/osrs-content/server/scripts/minigames/minigame_tob/scripts/tob_sotetseg.rs2;
+Abbreviations: `S.rs2` = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_sotetseg.rs2;
 `tob.c` = .../minigame_tob/configs/tob.constant; `sote.c` = .../configs/tob_sotetseg.constant;
 `raid.rs2` = .../scripts/tob_raid.rs2; `party.rs2` = .../scripts/tob_party.rs2;
 `SR.c` = src/torirsserver/torirs_server_scriptrun.c; `SC.c` = src/scriptrun/scriptrun_core.c;
@@ -22,7 +22,7 @@ that player's movement in its own turn, in pid order.
   now + 6 (sote.c:14 `^tob_sote_first_attack_ticks=6`, via tob_timing.rs2:226), room_start = now,
   scale = party size -> 3000 hp (tob.c:1630). Blert: first attack S+6 in 13/14 Normal raids
   (blert_api/spec_pass_sotetseg/blert_sote_summary.txt "first attack").
-- Boss: `tob_sotetseg_combat` (8388), size 5 (configs/all.npc:911259, size=5 at :911267), SW tile
+- Boss: `tob_sotetseg_combat` (8388), size 5 (configs/osrs243/all.npc:911259, size=5 at :911267), SW tile
   local (13,38) (tob.c:2855,2862) -> footprint x13..17, z38..42. He never moves (no follow in S.rs2;
   timer only attacks). Projectiles leave from SW+(2,2) = local (15,40) (`~npc_projectile_source`,
   skill_combat/scripts/projectile.rs2:74-76).
@@ -58,7 +58,7 @@ that player's movement in its own turn, in pid order.
 | spotanim | devious_explosion (wrong-tile rag, map graphic) | 505 | all.spotanim:7108; S.rs2:1599 |
 | loc | tob_sotetseg_plaintile / darktile / lighttile | 33033/33034/33035 | all.loc:2551029/2551103/2551177 (shape 22 ground decor) |
 | loc | tob_sotetseg_darkrealm_exit | 33037 | all.loc:2551325 |
-| obj | twisted_bow, scythe_of_vitur, tumekens_shadow, anglerfish, br_4dosepotionofsaradomin, br_4dose2restore, 4dosedivinecombat, dragon_warhammer, elder_maul, br_4doserangerspotion | | configs/all.obj (each 1 hit) |
+| obj | twisted_bow, scythe_of_vitur, tumekens_shadow, anglerfish, br_4dosepotionofsaradomin, br_4dose2restore, 4dosedivinecombat, dragon_warhammer, elder_maul, br_4doserangerspotion | | configs/osrs243/all.obj (each 1 hit) |
 | varbit/varp | none usable: `varp6889_tob_sote_under`, `varp6806_tob_sote_chip` (tob.varp:87-101) and `varp6891_prayer_protect_blocked` (skill_prayer/configs/prayers.varp:113) are all `transmit=no` |
 
 Message strings (api_drive.messages): `<col=bf0000>A large ball of energy is shot your way...</col>`
@@ -264,7 +264,7 @@ NON-MOVEMENT CHANNELS (EMIT order: prayer, food, gear, interaction):
 - Specs: optional dragon_warhammer/elder_maul at start and after each maze (defence restored,
   S.rs2:1404); not needed for survival.
 
-KIT (all exist in configs/all.obj): test/raids/tob_sotetseg_normal.lua:21-46 as is:
+KIT (all exist in configs/osrs243/all.obj): test/raids/tob_sotetseg_normal.lua:21-46 as is:
 p1 `::maxrange` (twisted_bow), p2 `::maxmelee` (scythe_of_vitur), p3 `::maxmage` (tumekens_shadow);
 prayer 99; dragon_warhammer; anglerfish 20; br_4dosepotionofsaradomin 3; br_4dose2restore 3;
 br_4doserangerspotion (p1). Add `::setlevel agility 99` for run energy (maze + ball gathers).

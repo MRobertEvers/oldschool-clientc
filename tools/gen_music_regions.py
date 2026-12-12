@@ -56,10 +56,10 @@ AREAS = ROOT / "docs/audio/music_areas.tsv"
 TRACKS = ROOT / "docs/audio/music_tracks_osrs239.tsv"
 # The content tree's own music table (cache 241's DBTable `music`): tracks
 # newer than the 239 dump, matched only by names the dump lacks.
-DBROWS = ROOT / "OSRS-Content/osrs-content/configs/all.dbrow"
+DBROWS = ROOT / "OSRS-Content/osrs-content/configs/osrs243/all.dbrow"
 MUSIC_VARP = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/interface_music/configs/music.varp"
+    / "OSRS-Content/osrs-content/server/scripts/osrs243/interface_music/configs/music.varp"
 )
 
 
@@ -70,7 +70,7 @@ def load_musicmulti(path):
     from var_ids import var_ids  # noqa: E402
 
     content = Path(path).resolve()
-    while content.name and not (content / "configs" / "all.varp.compack").exists():
+    while content.name and not (content / "configs" / "osrs243" / "all.varp.compack").exists():
         content = content.parent
     ids = var_ids(str(content))
     pattern = re.compile(r"^\[(varp_musicmulti_(\d+))\]\s*$")

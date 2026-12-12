@@ -6,7 +6,7 @@ Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice C7.
 Wearing a clan's crystal recolours crystal equipment into that clan's livery.
 The cache ships every variant as its own obj, named `<base>_<clan>`, so the
 table is a fact of the cache and not something to type: this walks
-`configs/all.obj.compack` and emits `clan_crystal.enum`.
+`configs/osrs243/all.obj.compack` and emits `clan_crystal.enum`.
 
 The asymmetry is the point. Eight clans have a crown and a clan crystal, but
 **seven** have armour recolours and **seven** have weapon recolours, and they
@@ -40,7 +40,7 @@ BASES = [
 
 HEADER = """// Prifddinas clan-crystal recolours -- GENERATED, do not hand-edit.
 //
-// Written by tools/gen_clan_crystals.py from configs/all.obj.compack. Hand
+// Written by tools/gen_clan_crystals.py from configs/osrs243/all.obj.compack. Hand
 // edits belong in the manifest's [extra:] section, not here.
 //
 // Each row keys a (base obj, clan) pair to the clan's variant. A pair the cache
@@ -50,7 +50,7 @@ HEADER = """// Prifddinas clan-crystal recolours -- GENERATED, do not hand-edit.
 
 
 def read_names(content_dir):
-    path = os.path.join(content_dir, "configs", "all.obj.compack")
+    path = os.path.join(content_dir, "configs", "osrs243", "all.obj.compack")
     names = set()
     with io.open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -138,7 +138,7 @@ def main():
               "crystal; the cache disagrees", file=sys.stderr)
         return 1
 
-    dest = os.path.join(args.content, "server", "scripts", "areas",
+    dest = os.path.join(args.content, "server", "scripts", "osrs243", "areas",
                         "area_prifddinas", "configs", "clan_crystal.enum")
     dest = from_cwd(dest)
     text = render(rows, crowns, keys)

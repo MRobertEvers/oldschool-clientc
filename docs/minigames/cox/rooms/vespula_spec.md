@@ -1,7 +1,7 @@
 # Vespula — tick spec, rulings and content audit (2026-10-18)
 
 Unit `vespula` (COX_FINISH_PLAN.md R). Content: `OSRS-Content/osrs-content/
-server/scripts/minigames/minigame_cox/scripts/cox_vespula.rs2`, Vespula blocks in
+server/scripts/osrs243/minigames/minigame_cox/scripts/cox_vespula.rs2`, Vespula blocks in
 `configs/cox.constant` / `cox.npc`. Solver plan: `vespula_solver.md`.
 
 **RECORDED DATA NOW OUTRANKS sections 3-7.** Three RSProx recordings of Jagex's
@@ -17,7 +17,7 @@ recorded value and the content follows section 8.
 | **J23** | Jagex, *Chambers of Xeric Changes*, 29 Nov 2023: grubs 100→**125** hp, blossom heals **35** (was 20), Vespula/soldier ranged & melee strength cut, soldier portal-healing reduced, guaranteed Overload(+) | `sources/newsposts/wiki_Update_Chambers_of_Xeric_Changes.wikitext:48-53,257-276` |
 | **J20** | Jagex, Ferox Enclave / Vanguard Improvements: no Vespula melee after the portal dies | `newsposts/wiki_Update_Ferox_Enclave.wikitext:85` |
 | **JA** | Mod Ash, Discord 9 Jul 2026: regen Vespula 10, portal 45, grubs 10000 (never), soldier flying 16, walking 10000 | wiki pages (CiteDiscord) |
-| **C** | the osrs239 cache: npc 7530-7539 records (sizes, ops, grub `stat4=125`, readyanims), seq/spotanim/loc ids | `configs/all.{npc,seq,spotanim,loc}` (+ `.compack` id maps) |
+| **C** | the osrs239 cache: npc 7530-7539 records (sizes, ops, grub `stat4=125`, readyanims), seq/spotanim/loc ids | `configs/osrs243/all.{npc,seq,spotanim,loc}` (+ `.compack` id maps) |
 | **M** | the template map squares m51_82 / m52_82 plane 2 (roots, pillars, abyss floor, inviswalls) | `maps/m51_82.jl2`, `m52_82.jl2` |
 | **SQ** | Synq's CoX guide, Vespula chapter 1:25:34-1:38:14 | `synq_transcript.md:499-543` |
 | **FL** | Fluffeh, *Vespula (No Enhance/Almost no Supplies)* 2022 | `sources/transcripts/yt_3HMsjFlJ7aA.md` |
@@ -90,7 +90,7 @@ hit tiles, `h` roots, `T` tendrils, `B` boils; z up):
      0123456789012345678901234567890 1
 ```
 (full renders for all three variants: `python3 -I /private/tmp/claude-501/-Users-matthewevers-Documents-git-repos-3draster/161e2e26-be26-45f2-96e7-4b10a354aafa/scratchpad/tools/vesp_map.py
-ccw|thru|cw` -- a scratch tool reading `maps/*.jl2|jm2` + `configs/all.loc`; walls are
+ccw|thru|cw` -- a scratch tool reading `maps/*.jl2|jm2` + `configs/osrs243/all.loc`; walls are
 approximate, the engine's collision is the authority, probe P5.) The
 safe tiles (§3 V14) on this map: x21 z8-12 and x13 z8-12 (two tiles off her
 east/west edge, on her rows), z6 x15-19 (two below). "one tile after the lux

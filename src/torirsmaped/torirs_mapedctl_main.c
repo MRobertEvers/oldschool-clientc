@@ -57,7 +57,7 @@
  *                          the same, changing only the tile ("move spawn")
  *   cfg-set <type>:<name>[@<overlay>] <key[#n][@line]> <value|->
  *                          one CFG_FIELD on a record block: of
- *                          configs/all.<type>, or with @<overlay> (a path
+ *                          configs/osrs243/all.<type>, or with @<overlay> (a path
  *                          under server/scripts ending .<type>) of that
  *                          server overlay. `-` removes the field.
  *   areas                  the named areas and square collections

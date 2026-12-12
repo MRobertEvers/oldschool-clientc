@@ -13,8 +13,8 @@
  *   pack/<rev>/<ns>.names                our names, by namespace: `id=name` pinned (a
  *                                  client holds it), `name` server-only; ids
  *                                  as RSCache_NameIdsLoad numbers them
- *   configs/all.<type>.compack     the cache member index: id=name
- *   configs/all.<type>             the cache `[name]` blocks
+ *   configs/osrs243/all.<type>.compack     the cache member index: id=name
+ *   configs/osrs243/all.<type>             the cache `[name]` blocks
  *   server/scripts/.../configs/<file>.<type>   server overlay `[name]` blocks
  *   npc_stats/, npc_combat/        per-npc server stats and combat anims
  *   interfaces/<name>.compack, .if    components and root types
@@ -188,7 +188,7 @@
  *       STAMP      an editor/stamps/<s>.stamp loc row of its id
  *
  *     A file says at most TORIRSMAPED_CATALOG_USES_PER_FILE lines; the row
- *     after them counts the rest (USE_MORE). configs/all.<type> (the cache
+ *     after them counts the rest (USE_MORE). configs/osrs243/all.<type> (the cache
  *     half, 86 MB of locs) is not read. ABSENT when the index has no such
  *     record (a palette or a stamp may still name it: they are read too).
  */
@@ -251,7 +251,7 @@ ToriRSMapEdCatalog_UseName(uint32_t use)
  *  panel's tab labels and the `kind` a query result reports. */
 enum ToriRSMapEdCatalogKind
 {
-    /* config types: configs/all.<name> + server overlays *.<name> */
+    /* config types: configs/osrs243/all.<name> + server overlays *.<name> */
     TORIRSMAPED_CATALOG_LOC = 0,
     TORIRSMAPED_CATALOG_NPC,
     TORIRSMAPED_CATALOG_OBJ,
@@ -335,9 +335,9 @@ enum ToriRSMapEdCatalogPageFlag
  *  is the union over its sources. */
 enum ToriRSMapEdCatalogProvenance
 {
-    /** A `[name]` block in configs/all.<type>. */
+    /** A `[name]` block in configs/osrs243/all.<type>. */
     TORIRSMAPED_PROV_CACHE = 1,
-    /** configs/all.<type>.compack or interfaces/<name>.compack. */
+    /** configs/osrs243/all.<type>.compack or interfaces/<name>.compack. */
     TORIRSMAPED_PROV_COMPACK = 2,
     /** A server overlay block under server/scripts/.../configs/. */
     TORIRSMAPED_PROV_OVERLAY = 4,
@@ -515,7 +515,7 @@ ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog);
 /**
  * What a save calls with the files it wrote or removed: `rels`, `count` of
  * them, each relative to the content root ("maps/m50_50.jl2",
- * "server/scripts/areas/edited/configs/m50_50.spawn"). Each is classified as
+ * "server/scripts/osrs243/areas/edited/configs/m50_50.spawn"). Each is classified as
  * the full scan would (a path no scan records -- a .filepack, editor/... --
  * is skipped), stat'ed once, and re-parsed even when its mtime and size say
  * nothing changed (Windows mtimes are whole seconds); one that is gone drops
@@ -549,7 +549,7 @@ ToriRSMapEdCatalog_RefreshPaths(
  * it). PendingSync, before a catalog request is answered, makes the index
  * agree with the authority's CFG document "<type>:<name>" for every noted
  * record: listed (its id as pack/<rev>/<type>.names will pin it, its block as
- * configs/all.<type> will hold it, parsed from the document's text) while the
+ * configs/osrs243/all.<type> will hold it, parsed from the document's text) while the
  * document is unsaved; parsed again when its text moved; taken out when the
  * block is gone (the copy was undone -- a redo lists it again) and for good
  * once it is saved (the file's own source carries it; the save names the file
@@ -605,7 +605,7 @@ ToriRSMapEdCatalog_Built(const struct ToriRSMapEdCatalog* catalog);
  *  TORIRSMAPED_CATALOG_SQUARES_NOWAIT (answered EDITOR_HOST_BUSY). */
 #define TORIRSMAPED_CATALOG_SLICE_MS 2.0
 #define TORIRSMAPED_CATALOG_WARM_SLICE_MS 6.0
-/** Bytes of one large config or overlay file (configs/all.loc is 86 MB) a
+/** Bytes of one large config or overlay file (configs/osrs243/all.loc is 86 MB) a
  *  warm slice reads and parses at most; the parse also stops at the slice's
  *  deadline, at a block boundary. */
 #define TORIRSMAPED_CATALOG_SLICE_BYTES (4u * 1024u * 1024u)

@@ -48,7 +48,7 @@ The repository already contains substantial scripts for all three quests, but it
 
 | Area | Existing implementation | Required correction |
 |---|---|---|
-| The Lost Tribe | Full state machine under `server/scripts/quests/quest_losttribe` | Change Mining from 13 to 17; add the missing 13 Agility requirement; retain 13 Thieving; use current levels for boostable checks; verify Rune Mysteries and Goblin Diplomacy gates and every progression path |
+| The Lost Tribe | Full state machine under `server/scripts/osrs243/quests/quest_losttribe` | Change Mining from 13 to 17; add the missing 13 Agility requirement; retain 13 Thieving; use current levels for boostable checks; verify Rune Mysteries and Goblin Diplomacy gates and every progression path |
 | Ordinary H.A.M. members | NPCs exist, but no H.A.M.-specific pickpocket handler was found | Implement level-15 pickpocketing, 22.2 XP, 1–3 failure damage, concussion/ejection or jail behavior, normal loot, and the Death-to-the-Dorgeshuun robe-rate override. This is a quest blocker because two full robe sets are required |
 | Death to the Dorgeshuun | Full state machine and reward exist | Use current level checks for boostable 23 Agility/Thieving requirements; remove quest-guard/post-quest-guard overlap; verify both robe hand-ins, all state transitions, logout recovery, combat, and reward/unlock |
 | Another Slice of H.A.M. | Full state machine exists | Add hard prerequisites for completed Death to the Dorgeshuun, The Giant Dwarf, and The Dig Site; retain non-boostable base checks for 15 Attack and 25 Prayer; update stale comments and verify the complete quest rather than relying on narrated soft-skips |
@@ -95,7 +95,7 @@ Phase 1 is complete only when a new player can finish all three quests through n
 
 ## Phase 2 — create the Storerooms content module and state model
 
-Create `server/scripts/minigames/minigame_ham_storerooms/` with `configs/` and `scripts/` for the post-quest activity. Keep quest dialogue/cutscene logic in `quest_deathtothedorgeshuun`; the activity may read `%dttd_main` but must not own quest progression.
+Create `server/scripts/osrs243/minigames/minigame_ham_storerooms/` with `configs/` and `scripts/` for the post-quest activity. Keep quest dialogue/cutscene logic in `quest_deathtothedorgeshuun`; the activity may read `%dttd_main` but must not own quest progression.
 
 - Gate post-quest guard interactions, doors, and chests on `%dttd_main >= ^dttd_complete`.
 - Fix `dttd_ham_guards_login` so temporary quest guards exist only during the infiltration stage and never coexist with the five cached `_postquest` guards after completion.

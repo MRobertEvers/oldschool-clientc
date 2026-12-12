@@ -5,7 +5,7 @@ then the whole quest end to end at [1218..2558] and logs out in the fourth ruin.
 `~/.rsprox-index-cache/home-default/.rsprox/binary/archive/idx4427.txt` and
 `home-bas/.../idx4427.txt`.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/quests/quest_gardenofdeath/`
+Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_gardenofdeath/`
 (rebuilt from this recording; it was a wiki port), test
 `test/quests/gardenofdeath.lua` (scriptrun: 208 rows pass; `quest.scroll_title`
 and `quest.journal` fail on every quest under scriptrun, no clientscripts).

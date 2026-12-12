@@ -10,8 +10,8 @@ import config_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-SCRIPTS = CONTENT / "server/scripts/skill_construction/scripts"
-CONFIGS = CONTENT / "server/scripts/skill_construction/configs"
+SCRIPTS = CONTENT / "server/scripts/osrs243/skill_construction/scripts"
+CONFIGS = CONTENT / "server/scripts/osrs243/skill_construction/configs"
 
 
 def require(condition: bool, message: str) -> None:

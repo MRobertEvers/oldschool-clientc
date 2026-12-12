@@ -318,7 +318,7 @@ wiki_max_hit       = 1               // computed from str/strbns: 1, agrees
 behaviour     = none
 ```
 
-**Layer 2 — the config.** `server/scripts/npc/configs/npc_stats.generated.npc`,
+**Layer 2 — the config.** `server/scripts/osrs243/npc/configs/npc_stats.generated.npc`,
 compiled from the ledger, one `[gameval]` block per npc that has an answer. An
 npc with no wiki answer gets a ledger file saying so and **no block**, because a
 block it does not need would inherit `npc_default.npc`'s overlay.

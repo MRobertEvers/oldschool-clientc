@@ -481,10 +481,10 @@ def id_path_miss(resolved, menu_id, menu_target, verb, origin, placements):
 
 
 def harvest(content, data_dir, include_near_miss):
-    loc_records = read_configs(os.path.join(content, "configs", "all.loc"))
-    loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
-    npc_records = read_configs(os.path.join(content, "configs", "all.npc"))
-    npc_names = read_compack(os.path.join(content, "configs", "all.npc.compack"))
+    loc_records = read_configs(os.path.join(content, "configs", "osrs243", "all.loc"))
+    loc_names = read_compack(os.path.join(content, "configs", "osrs243", "all.loc.compack"))
+    npc_records = read_configs(os.path.join(content, "configs", "osrs243", "all.npc"))
+    npc_names = read_compack(os.path.join(content, "configs", "osrs243", "all.npc.compack"))
     placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
     footprints = read_footprints(name_ids.tree_asset_dir(content, "maps"), loc_names, loc_records)
 
@@ -579,10 +579,10 @@ def harvest_transitions(content, data_dir):
     existing ones. Unlike climb rows there is no ±1-plane default to compare
     against, so every verified row is a candidate; the only filter is
     placement + identity, same as `harvest`."""
-    loc_records = read_configs(os.path.join(content, "configs", "all.loc"))
-    loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
-    npc_records = read_configs(os.path.join(content, "configs", "all.npc"))
-    npc_names = read_compack(os.path.join(content, "configs", "all.npc.compack"))
+    loc_records = read_configs(os.path.join(content, "configs", "osrs243", "all.loc"))
+    loc_names = read_compack(os.path.join(content, "configs", "osrs243", "all.loc.compack"))
+    npc_records = read_configs(os.path.join(content, "configs", "osrs243", "all.npc"))
+    npc_names = read_compack(os.path.join(content, "configs", "osrs243", "all.npc.compack"))
     placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
     footprints = read_footprints(name_ids.tree_asset_dir(content, "maps"), loc_names, loc_records)
 
@@ -666,8 +666,8 @@ def harvest_agility(content, data_dir):
     gate wrong (letting an under-levelled player through) is worse than
     dropping the row — so a conflicted or tile-ambiguous agility record is
     reported and left undone rather than approximated."""
-    loc_records = read_configs(os.path.join(content, "configs", "all.loc"))
-    loc_names = read_compack(os.path.join(content, "configs", "all.loc.compack"))
+    loc_records = read_configs(os.path.join(content, "configs", "osrs243", "all.loc"))
+    loc_names = read_compack(os.path.join(content, "configs", "osrs243", "all.loc.compack"))
     placements = read_placements(name_ids.tree_asset_dir(content, "maps"))
 
     rows = read_tsv(os.path.join(data_dir, "transports", "agility_shortcuts.tsv"))
@@ -1110,7 +1110,7 @@ def main():
     parser.add_argument("--near-miss", action="store_true")
     args = parser.parse_args()
 
-    ladders_dir = os.path.join(args.content, "server", "scripts", "ladders_stairs")
+    ladders_dir = os.path.join(args.content, "server", "scripts", "osrs243", "ladders_stairs")
     dbtable_path = os.path.join(ladders_dir, "configs", "maplink.dbtable")
     dbrow_path = os.path.join(ladders_dir, "configs", "maplink.dbrow")
     shared_path = os.path.join(ladders_dir, "scripts", "maplink_shared.rs2")
@@ -1118,7 +1118,7 @@ def main():
     transition_shared_path = os.path.join(ladders_dir, "scripts", "maplink_transitions_shared.rs2")
     rejects_path = os.path.join(here, "docs", "MAPLINKS_REJECTS.md")
 
-    agility_dir = os.path.join(args.content, "server", "scripts", "skill_agility")
+    agility_dir = os.path.join(args.content, "server", "scripts", "osrs243", "skill_agility")
     agility_dbtable_path = os.path.join(agility_dir, "configs", "maplink_agility.dbtable")
     agility_dbrow_path = os.path.join(agility_dir, "configs", "maplink_agility.dbrow")
     agility_loc_path = os.path.join(agility_dir, "configs", "maplink_agility.loc")
@@ -1132,7 +1132,7 @@ def main():
     t_accepted, t_rejects, t_examples, t_total, t_tile_matched = harvest_transitions(args.content, args.data)
     t_table_rows, t_ambiguous, t_dropped_multi = split_unambiguous(t_accepted)
 
-    loc_records = read_configs(os.path.join(args.content, "configs", "all.loc"))
+    loc_records = read_configs(os.path.join(args.content, "configs", "osrs243", "all.loc"))
     category_names = read_category_pack(os.path.join(name_ids.tree_pack(args.content), "category.pack"))
     other_categories = read_other_loc_categories(args.content, exclude_paths=[transition_loc_path])
     cache_named_categories = {

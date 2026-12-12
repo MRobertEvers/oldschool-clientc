@@ -4,7 +4,7 @@
 /**
  * One npc's record across its config layers, as the NPC editor edits it
  * (docs/NPC_EDITOR_DESIGN.md 3.5, 3.8): the layers the catalog names for the
- * record (configs/all.npc, every server overlay), opened as CFG documents
+ * record (configs/osrs243/all.npc, every server overlay), opened as CFG documents
  * and resolved to one Editor_CfgRecord; the write-target rule
  * (Editor_CfgRecordWriteLayerFor); a field edit and a route edit as ONE
  * undo step, the route edit carrying the movement ledger's line

@@ -195,8 +195,8 @@ ToriRSServer_ContentSectionHeader(char* line)
  * There used to be two — `pack/` for what the cache's gameval table said and
  * `names/` for what a human wrote — and the reason was never that a namespace has
  * two name domains. It was that a pack *save* emitted nothing but `id=name` lines,
- * so any tool regenerating `configs/all.varp.compack` deleted every comment in it and every
- * line it had not generated. `configs/all.param.compack` lost all 58 of its header lines to
+ * so any tool regenerating `configs/osrs243/all.varp.compack` deleted every comment in it and every
+ * line it had not generated. `configs/osrs243/all.param.compack` lost all 58 of its header lines to
  * one `cachepack unpack`, and that header was the record of which param-id claims
  * had been checked against a cache and how.
  *
@@ -216,7 +216,7 @@ ToriRSServer_ContentSectionHeader(char* line)
  * Which makes an override a *rename*, not an addition, and worth spending only
  * where the cache's name is wrong for what the id now holds. No file in this
  * tree spends it: there is not one `// cache:` note left. There were eleven, all
- * in `configs/all.varp.compack`, and none of them earned it — eight varps
+ * in `configs/osrs243/all.varp.compack`, and none of them earned it — eight varps
  * relabelled after a varbit they merely carry (`843=varp_weapon_category`,
  * `867=bank_tab_a`, …) plus three holding this server's scratch counters. Each
  * cost the cache's own spelling: `randomhitsound` and `prayer23` resolved to
@@ -230,7 +230,7 @@ struct PackEntry
     int id;
     /*
      * 1 when this name came from `pack/<rev>/<ns>.alloc` rather than from the
-     * cache's own `configs/all.<ns>.compack`.
+     * cache's own `configs/osrs243/all.<ns>.compack`.
      *
      * The two files are one namespace on purpose -- a lookup is one pass and a
      * rename across them is caught like a duplicate inside one -- so nothing
@@ -723,10 +723,10 @@ ToriRSServer_WireLeakCount(void)
  * renames and constants are not the world's. Empty: the tree's own. */
 static char g_names_rev[64];
 
-/* `<dir>/<sub>/<rev>/<file>` under g_names_rev. Otherwise the tree's own:
- * `<dir>/pack/<rev>/<file>` for "pack", its revision's folder
- * (RSCache_TreePackDir: there is no pack/ root), and `<dir>/<sub>/<file>`
- * for "configs". */
+/* `<dir>/<sub>/<rev>/<file>` under g_names_rev. Otherwise the tree's own,
+ * its revision's folder: `<dir>/pack/<rev>/<file>` for "pack"
+ * (RSCache_TreePackDir: there is no pack/ root) and `<dir>/configs/<rev>/<file>`
+ * for "configs" (RSCache_TreeConfigsDir: no configs/ root either). */
 static void
 names_path(
     char* out,
@@ -739,9 +739,11 @@ names_path(
 
     if( g_names_rev[0] )
         snprintf(out, cap, "%s/%s/%s/%s", dir, sub, g_names_rev, file);
-    else if( strcmp(sub, "pack") != 0 )
+    else if( strcmp(sub, "pack") != 0 && strcmp(sub, "configs") != 0 )
         snprintf(out, cap, "%s/%s/%s", dir, sub, file);
-    else if( RSCache_TreePackDir(dir, tree_pack, sizeof(tree_pack)) )
+    else if( strcmp(sub, "configs") == 0 && RSCache_TreeConfigsDir(dir, tree_pack, sizeof(tree_pack)) )
+        snprintf(out, cap, "%s/%s", tree_pack, file);
+    else if( strcmp(sub, "pack") == 0 && RSCache_TreePackDir(dir, tree_pack, sizeof(tree_pack)) )
         snprintf(out, cap, "%s/%s", tree_pack, file);
     else
     {
@@ -749,8 +751,8 @@ names_path(
          * `[cache] rev_name`. Counted, so the load fails; the empty path
          * opens nothing. */
         CONTENT_ERROR("%s/meta.ini names no [cache] rev_name, so the tree has no "
-                      "pack/<rev>/ to read %s from\n",
-                      dir, file);
+                      "%s/<rev>/ to read %s from\n",
+                      dir, sub, file);
         snprintf(out, cap, "%s", "");
     }
 }
@@ -903,7 +905,7 @@ load_component_symbols_from_root(
 /*
  * Whether this id was MINTED by content rather than named by the cache.
  *
- * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/all.<ns>.compack`
+ * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/osrs243/all.<ns>.compack`
  * is the cache's member index; both load into one namespace, so this is the
  * only thing that can still tell them apart afterwards. A world's own
  * `configs/<world>/<index>_<name>.pack` counts as minted too -- a world exists
@@ -1386,7 +1388,7 @@ load_world_pack_symbols(const char* dir)
 
 /**
  * 1 when this kind's records are files of a config archive, so its index is a
- * `.compack` beside `configs/all.<type>` rather than a pack in `pack/`.
+ * `.compack` beside `configs/osrs243/all.<type>` rather than a pack in `pack/`.
  *
  * The five that are not: interfaces and sound effects are whole cache archives
  * (index 3 and 4) and get an archive-level pack; components are named across
@@ -1405,7 +1407,7 @@ pack_kind_is_config(enum ToriRSServerPackKind kind)
     case TORIRSSERVER_PACK_VARN:
     case TORIRSSERVER_PACK_VARS:
     /* Sound effects are cache index 4 and get an archive-level pack, the same
-     * shape as interfaces above: there is no `configs/all.synth`, because a
+     * shape as interfaces above: there is no `configs/osrs243/all.synth`, because a
      * sound effect is a whole archive rather than a file inside one. */
     case TORIRSSERVER_PACK_SYNTH:
         return 0;
@@ -1725,7 +1727,7 @@ ToriRSServer_ContentEnumById(int enum_id)
      * Id -> name -> def, rather than storing the id on the def.
      *
      * The name is the only thing a `.enum` block states; the id comes from
-     * `configs/all.enum.compack`, which is loaded by the time any config is read. Going
+     * `configs/osrs243/all.enum.compack`, which is loaded by the time any config is read. Going
      * through the pack keeps one answer to "what number is this enum" — the
      * alternative, resolving it while parsing and caching it on the def, is a
      * second answer that silently disagrees when a pack is regenerated.
@@ -2319,7 +2321,7 @@ ToriRSServer_ContentRenamed(
 }
 
 /*
- * Rank-0 enums — the cache export at `configs/all.enum`.
+ * Rank-0 enums — the cache export at `configs/osrs243/all.enum`.
  *
  * ServerScript's `enum` / `enum_getoutputcount` used to answer only for the
  * handful of authored `.enum` files under `server/scripts`. Everything the
@@ -2333,7 +2335,7 @@ ToriRSServer_ContentRenamed(
  * references), so the same reader reads both -- `load_enum_file`.
  */
 /* ------------------------------------------------------------------ */
-/* Identity kits (configs/all.idk)                                     */
+/* Identity kits (configs/osrs243/all.idk)                                     */
 /* ------------------------------------------------------------------ */
 
 /*
@@ -2346,7 +2348,7 @@ ToriRSServer_ContentRenamed(
  * why the opcode was declared and unimplemented.
  *
  * The numbering is the classic one and this cache still uses it (checked by
- * reading `configs/all.idk`: idk 0/10/18/26/33/36/42 are bodyparts 0..6, which
+ * reading `configs/osrs243/all.idk`: idk 0/10/18/26/33/36/42 are bodyparts 0..6, which
  * are the seven ids `player/configs/appearance.enum` deals a new character):
  *
  *     0 hair   1 jaw   2 torso   3 arms   4 hands   5 legs   6 feet
@@ -2355,7 +2357,7 @@ ToriRSServer_ContentRenamed(
  * collapses both halves onto the wear position, because the appearance array
  * has one slot for "hair" whichever body is wearing it.
  *
- * A machine dump, like `configs/all.enum` below: no symbol resolution, no
+ * A machine dump, like `configs/osrs243/all.enum` below: no symbol resolution, no
  * `^constants`, and a record this does not understand is skipped rather than
  * refused.
  */
@@ -2623,8 +2625,8 @@ load_spawn_config(const char* path)
 
     memset(&reader, 0, sizeof(reader));
     reader.resolve = spawn_text_resolve;
-    reader.unknown[TORIRS_SPAWN_NPC] = "in configs/all.npc.compack";
-    reader.unknown[TORIRS_SPAWN_OBJ] = "in configs/all.obj.compack";
+    reader.unknown[TORIRS_SPAWN_NPC] = "in configs/osrs243/all.npc.compack";
+    reader.unknown[TORIRS_SPAWN_OBJ] = "in configs/osrs243/all.obj.compack";
     reader.error = spawn_text_error;
     reader.npc = spawn_text_npc;
     reader.obj = spawn_text_obj;
@@ -3146,7 +3148,8 @@ ToriRSServer_ContentReloadSpawnFiles(
                     files[i], scripts_dir);
             continue;
         }
-        if( strncmp(rel, generated, sizeof(generated) - 1) == 0 )
+        /* Under a revision's folder (server/scripts/<rev>/areas/world/...). */
+        if( strncmp(rel, generated, sizeof(generated) - 1) == 0 || strstr(rel, "/areas/world/configs/") )
         {
             spawn_reload_restart(result, rel);
             continue;
@@ -3178,7 +3181,7 @@ ToriRSServer_ContentReloadSpawnFiles(
 /* ------------------------------------------------------------------ */
 
 /*
- * What each param id's value *is*, from `configs/all.param`.
+ * What each param id's value *is*, from `configs/osrs243/all.param`.
  *
  * The reason this exists is `oc_param` and its three siblings, which the
  * opcode meta marks `runtime_typed`: the declared type of the param decides
@@ -3188,7 +3191,7 @@ ToriRSServer_ContentReloadSpawnFiles(
  * data rather than on effort.
  *
  * It also makes `configs/` stop being write-only. `CONTENT_ARCHITECTURE.md`
- * §3.5's complaint was that `configs/all.<type>` is 8.6 MB of text whose only
+ * §3.5's complaint was that `configs/osrs243/all.<type>` is 8.6 MB of text whose only
  * consumer is `cachepack pack`; this is the first runtime reader of any of it.
  *
  * The type is one character, the cache's own code. Only `s` is a string; every
@@ -3545,7 +3548,7 @@ ToriRSServer_ContentMultiway(
  * Numbers only. The four *ids* that used to be here — `human_unarmedpunch`,
  * `human_unarmedblock`, `human_death`, `bones` — were the engine naming content
  * it does not own, and they are now the `[default]` block of a `.npc` config
- * (`server/scripts/general/configs/npc_default.npc`). An engine holding no ids
+ * (`server/scripts/osrs243/general/configs/npc_default.npc`). An engine holding no ids
  * is the whole architecture; four of them hiding in an initialiser is exactly
  * how that erodes.
  *
@@ -4185,7 +4188,7 @@ content_load_symbols(
      * refuse to boot is a tree whose declaration contradicts itself — a namespace
      * claiming `names = cache` with no gameval archive behind it tells cachepack it
      * may rewrite a hand-written file, and that has already cost this tree
-     * `configs/all.param.compack`'s 58-line header once.
+     * `configs/osrs243/all.param.compack`'s 58-line header once.
      */
     ContentRegister_Load(&reg, dir);
     content_boot_world(dir, cache);
@@ -4230,7 +4233,7 @@ content_load_symbols(
          *
          * A config record is a *file* of a config archive — `[swarm_walk]` is file 0
          * of archive 12 — so what binds `0=swarm_walk` is a member index and lives
-         * beside the archive it indexes, as `configs/all.seq.compack`. `pack/` holds
+         * beside the archive it indexes, as `configs/osrs243/all.seq.compack`. `pack/` holds
          * the other level: one file per cache index, naming that index's archives.
          *
          * Both are `id=name` and used to share a name and a directory, which is why

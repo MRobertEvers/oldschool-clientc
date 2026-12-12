@@ -1097,11 +1097,15 @@ write_catalog_fixture(const char* root)
 
     snprintf(path, sizeof(path), "%s/pack", root);
     mkdir(path, 0755);
-    write_text(root, "configs/all.loc",
+    snprintf(path, sizeof(path), "%s/configs", root);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs/t", root);
+    mkdir(path, 0755);
+    write_text(root, "configs/t/all.loc",
         "// test locs\n\n[test_crate]\nname=Crate\nmodels=15402\nop1=Search\n\n[test_door]\nname=Door\nop1=Open\n");
-    write_text(root, "configs/all.loc.compack", "0=test_crate\n1=test_door\n");
-    write_text(root, "configs/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
-    write_text(root, "configs/all.npc.compack", "0=test_guard\n");
+    write_text(root, "configs/t/all.loc.compack", "0=test_crate\n1=test_door\n");
+    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
+    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
     snprintf(path, sizeof(path), "%s/server", root);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/server/scripts", root);
@@ -1109,8 +1113,8 @@ write_catalog_fixture(const char* root)
     snprintf(path, sizeof(path), "%s/server/scripts/quest_fixture", root);
     mkdir(path, 0755);
     write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
-    write_text(root, "configs/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/all.obj.compack", "0=test_knife\n");
+    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
+    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     snprintf(path, sizeof(path), "%s/pack/t", root);
     mkdir(path, 0755);
@@ -1121,6 +1125,8 @@ write_catalog_fixture(const char* root)
     snprintf(path, sizeof(path), "%s/server/scripts/_explicit", root);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs", root);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/server/scripts/areas", root);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/server/scripts/areas/test", root);
     mkdir(path, 0755);
@@ -7090,7 +7096,7 @@ test_record_editor(void)
 
     CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.npc"), "keys: an overlay key");
     CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a plain key keeps its meaning");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@../configs/all.npc"), "keys: no .. in an overlay");
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@../configs/t/all.npc"), "keys: no .. in an overlay");
     CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.loc"),
         "keys: the overlay's extension is the type");
     CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@"), "keys: an empty overlay");

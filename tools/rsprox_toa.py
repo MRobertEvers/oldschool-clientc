@@ -79,10 +79,10 @@ def load_table(path):
 
 
 NAMES = {}
-for space, rel in (("seq", "configs/all.seq.compack"), ("spotanim", "configs/all.spotanim.compack"),
-                   ("npc", "configs/all.npc.compack"), ("loc", "configs/all.loc.compack"),
-                   ("obj", "configs/all.obj.compack"), ("varbit", "configs/all.varbit.compack"),
-                   ("varp", "configs/all.varp.compack")):
+for space, rel in (("seq", "configs/osrs243/all.seq.compack"), ("spotanim", "configs/osrs243/all.spotanim.compack"),
+                   ("npc", "configs/osrs243/all.npc.compack"), ("loc", "configs/osrs243/all.loc.compack"),
+                   ("obj", "configs/osrs243/all.obj.compack"), ("varbit", "configs/osrs243/all.varbit.compack"),
+                   ("varp", "configs/osrs243/all.varp.compack")):
     NAMES[space] = load_table(os.path.join(CONTENT, rel))
 # The tree's pack files: pack/<rev>/ (tools/name_ids.py tree_pack).
 sys.path.insert(0, HERE)
