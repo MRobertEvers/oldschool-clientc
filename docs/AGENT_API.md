@@ -938,7 +938,23 @@ with agent.play(wait=30) as play:
 
 A RUN that finds the play client already online reloads the server under it
 and leaves the client running, so the port stays the same; a Restart starts a
-new one on a new port, so read `editor.play.port` again after it.
+new one on a new port, so read `editor.play.port` again after it. Restart
+lane (`action file.restart_lane`) starts one too when the last play client
+crashed: the login the stopped server still held for it goes with that
+server.
+
+On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
+`.revision` marks: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
+world's pair the way the packaged server is built -- `torirspack build
+pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
+`<lane>/live/cache`, server cache into `<lane>/live/pair/server`, then
+`torirspack stamp-check` -- and the lane's server boots that server cache.
+Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
+The live log (`log source=live`) carries the build; the server's log
+(`<lane>/live/logs/server.log`) says `booting from the server cache
+.../pair/server` and that the client cache is its own. What each manifest
+makes, and where it saves it, is docs/PACK_REVCONFIG.md, "What the map editor
+makes, per manifest".
 
 The moves a tester makes most:
 

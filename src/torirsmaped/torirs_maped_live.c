@@ -1611,6 +1611,17 @@ handle_live(
                 jobs_play_stop(maped, "stopped with the lane");
                 jobs_live_broadcast_play(maped);
             }
+            /* No client of ours, yet a login was seen: one the stopped
+             * server still held -- a play client that crashed leaves its
+             * session until the logout timer -- or someone else's. Either
+             * way it went with that server. Left ONLINE, the Play that
+             * Restart lane sends next answered "already logged in" and no
+             * play client came back (2026-12-12). */
+            else if( was_launched && !jobs->play_browser && jobs->play_state != TORIRSMAPED_PLAY_NONE )
+            {
+                jobs_play_stop(maped, "its login went with the lane's server");
+                jobs_live_broadcast_play(maped);
+            }
         }
         jobs_live_broadcast_status(maped);
         return;
