@@ -4863,7 +4863,7 @@ test-preview-state: $(OBJ_DIR) game/preview_state.c game/test/preview_state_test
 		game/rs_player_stats.c varp/varp_manager.c varc/varc_manager.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/preview_state_test $(TORIMEM_SRCS) \
 		game/preview_state.c game/test/preview_state_test.c \
-		game/rs_player_stats.c varp/varp_manager.c varc/varc_manager.c
+		game/rs_player_stats.c varp/varp_manager.c varc/varc_manager.c -lm
 	./$(OBJ_DIR)/preview_state_test
 
 # ---- map editor ------------------------------------------------------------
