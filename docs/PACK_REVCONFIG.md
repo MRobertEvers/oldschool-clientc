@@ -1305,6 +1305,24 @@ files, the `scripts.sources` files and the interface compacks the pack
 lines name) into `content/osrs-content`, the same tree shape the server
 reads in a checkout.
 
+**A package is built from clean.** The deployed server cache is a function
+of the two commits, code and content, and of nothing a checkout has built
+before. Incremental state is a developer convenience: sscompile's
+`<out>/ssc.state` keeps each script's id from one build to the next, and
+torirspack's `--state` keeps an unpinned name's. A tree that compiled an
+older content therefore numbers a newer one differently from a fresh
+checkout: the same commits gave torirs server CRC 6de327e6 in one checkout
+and fb697988 in another on 2026-12-11, one operand in 1,125 scripts. So
+`build_package.py` (unless `--skip-scripts`) removes every compiled pack
+the package uses (`server/scripts/build`, the layout's
+`server/scripts/build_<layout>`, a revision world's `[sources] scripts`)
+and the pair's state (`build/servcache/<world>.state`,
+`build/servcache/<world>/pack.state`) before it compiles, and refuses a
+pack whose `pack.manifest` is not `generation 1` afterwards. The scripts
+are then numbered in sorted source order, as every fresh checkout numbers
+them. A developer build after a package compiles everything once and is
+incremental again from there.
+
 ## Server records: one record, two sections
 
 The server cache's index 2 holds one group per config type (the group id
@@ -2476,12 +2494,14 @@ re-reads the new directory.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.
-   *Started:* loc, npc and obj (the multiloc, multinpc and obj link fields;
-   LOC_ADD_CHANGE, the obj zone packets, the inventories, the npc
-   transformation), the stamp both ways, the server's and client's checks
-   ("Wide ids on the client", "What is built"). The audit's "not yet" rows
-   remain, first the obj ids in the appearance block and the fixed-size and
-   inbound packets.
+   *Built:* loc, npc, obj, seq, varp and varbit (the set
+   `osrs243_loc_npc_obj_seq_varp_varbit`), the stamp both ways, the
+   server's and client's checks ("Wide ids on the client", "What is
+   built"); the server's varp id-to-slot map, where an id the pack never
+   declared maps nowhere; varbits decoded through the revision's profile.
+   *Left:* a transmitted var must have a client record (and a strict
+   client), and `[ids] wide = none|<set>` stated in every pack and client
+   revconfig.
 
 10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
     packs back to `cache.osrs243` byte for byte (client master index

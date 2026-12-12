@@ -86,8 +86,10 @@ varbit_decode_group(
 
         struct RSCache_Dat2ConfigVarbit entry;
         memset(&entry, 0, sizeof(entry));
-        RSCache_Dat2ConfigVarbitDecodeInplace(
-            &entry, filelist->files[i], filelist->file_sizes[i]);
+        /* The cache's form: a wide set's varbits carry a four-byte basevar. */
+        RSCache_Dat2ConfigVarbitDecodeProfile(
+            CacheProvider_Profile(&task->bc->base), &entry, filelist->files[i],
+            filelist->file_sizes[i]);
 
         if( entry._consumed != filelist->file_sizes[i] )
             TORIRS_LOG("varbit %d: decode consumed %d of %d bytes\n",
@@ -241,8 +243,10 @@ Task_Dat2VarbitLoad_Run(
 
         struct RSCache_Dat2ConfigVarbit entry;
         memset(&entry, 0, sizeof(entry));
-        RSCache_Dat2ConfigVarbitDecodeInplace(
-            &entry, filelist->files[i], filelist->file_sizes[i]);
+        /* The cache's form: a wide set's varbits carry a four-byte basevar. */
+        RSCache_Dat2ConfigVarbitDecodeProfile(
+            CacheProvider_Profile(&task->bc->base), &entry, filelist->files[i],
+            filelist->file_sizes[i]);
 
         if( entry._consumed != filelist->file_sizes[i] )
             TORIRS_LOG("varbit %d: decode consumed %d of %d bytes\n",

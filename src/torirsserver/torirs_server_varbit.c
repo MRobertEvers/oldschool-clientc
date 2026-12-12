@@ -45,8 +45,98 @@ static struct ToriRSServerIdSlots g_varbit_slots;
  * server-only varp is loaded.
  */
 static struct ToriRSServerIdSlots g_varp_slots = {
-    TORIRSSERVER_VARP_COUNT, 0, TORIRSSERVER_VARP_SLOTS
+    TORIRSSERVER_VARP_COUNT, 0, TORIRSSERVER_VARP_SLOTS, NULL, 0, NULL
 };
+
+/* The varp mapping's own storage (torirs_server_idslot.h): which direct ids
+ * the server pack declares, and its client-range varps past the direct
+ * ceiling, ascending. Built once per pack load by varp_map_build; a live
+ * reload never rebuilds it (varp and varbit records are refused by
+ * ToriRSServer_ControlReloadable: a restart reads them). */
+static uint32_t* g_varp_declared;
+static int32_t* g_varp_high;
+
+/* The direct ceiling: below it a varp is its own slot. It is the varp
+ * tables' client range, under 65,536. */
+_Static_assert(TORIRSSERVER_VARP_COUNT <= 65536, "the direct varp range is 16 bits");
+
+static int
+int32_ascending(
+    const void* a,
+    const void* b)
+{
+    int32_t x = *(const int32_t*)a;
+    int32_t y = *(const int32_t*)b;
+
+    return (x > y) - (x < y);
+}
+
+/*
+ * The varp mapping for the server pack's varp ids: direct below
+ * TORIRSSERVER_VARP_COUNT (and never below `client_floor`, the client's own
+ * varp array), with a bit per direct id the pack declares; client-range ids
+ * past it in a sorted table; server-only ids folded on after. Returns 0, with
+ * `out` holding what the ids would need, when they do not fit the varp tables.
+ */
+static int
+varp_map_build(
+    const int32_t* ids,
+    int count,
+    int32_t client_floor,
+    struct ToriRSServerIdSlots* out)
+{
+    int32_t* direct = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)(count > 0 ? count : 1),
+                                     sizeof(*direct));
+    int direct_count = 0;
+    int high_count = 0;
+    int fits;
+
+    assert(count == 0 || ids);
+    assert(out);
+    assert(direct);
+    for( int i = 0; i < count; i++ )
+    {
+        if( ids[i] < 0 )
+            continue;
+        if( ids[i] >= TORIRSSERVER_VARP_COUNT && ids[i] < TORIRSSERVER_ID_SERVER_BASE )
+            high_count++;
+        else
+            direct[direct_count++] = ids[i];
+    }
+    fits = ToriRSServer_IdSlotsFit(direct, direct_count, client_floor, TORIRSSERVER_VARP_COUNT,
+                                   TORIRSSERVER_VARP_SLOTS, out);
+    ToriMem_Free(ToriMem_ServerContent(), direct);
+    if( !fits )
+        return 0;
+    if( (int64_t)ToriRSServer_IdSlotsUsed(out) + high_count > out->capacity )
+    {
+        out->high_count = high_count;
+        return 0;
+    }
+
+    g_varp_declared = ToriMem_Calloc(ToriMem_ServerContent(),
+                                     (size_t)(out->client_top + 31) / 32 + 1, sizeof(uint32_t));
+    assert(g_varp_declared);
+    for( int i = 0; i < count; i++ )
+        if( ids[i] >= 0 && ids[i] < out->client_top )
+            g_varp_declared[(uint32_t)ids[i] >> 5] |= 1u << (ids[i] & 31);
+    out->declared = g_varp_declared;
+
+    if( high_count > 0 )
+    {
+        int at = 0;
+
+        g_varp_high = ToriMem_Calloc(ToriMem_ServerContent(), (size_t)high_count, sizeof(int32_t));
+        assert(g_varp_high);
+        for( int i = 0; i < count; i++ )
+            if( ids[i] >= TORIRSSERVER_VARP_COUNT && ids[i] < TORIRSSERVER_ID_SERVER_BASE )
+                g_varp_high[at++] = ids[i];
+        qsort(g_varp_high, (size_t)high_count, sizeof(int32_t), int32_ascending);
+        out->high_ids = g_varp_high;
+        out->high_count = high_count;
+    }
+    return 1;
+}
 
 const struct ToriRSServerIdSlots*
 ToriRSServer_VarpSlots(void)
@@ -137,15 +227,15 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
 
         if( !ToriRSServer_ServPackKindLoad(pack, RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, &varps) )
             return -1;
-        if( !ToriRSServer_IdSlotsFit(varps.ids, varps.count, g_client_varp_count,
-                                     TORIRSSERVER_VARP_COUNT, TORIRSSERVER_VARP_SLOTS, &slots) )
+        if( !varp_map_build(varps.ids, varps.count, g_client_varp_count, &slots) )
         {
             fprintf(stderr,
-                    "torirsserver: the server pack's varps need %d slots (%d client-range, %d "
-                    "server-only) and the engine holds %d -- raise "
+                    "torirsserver: the server pack's varps need %d slots (%d direct, %d wide "
+                    "client-range, %d server-only) and the engine holds %d -- raise "
                     "TORIRSSERVER_VARP_SERVER_ONLY_MAX or TORIRSSERVER_VARP_SERVER_HEADROOM "
                     "(torirs_server.h)\n",
-                    ToriRSServer_IdSlotsUsed(&slots), slots.client_top, slots.server_count,
+                    ToriRSServer_IdSlotsUsed(&slots) + (slots.high_ids ? 0 : slots.high_count),
+                    slots.client_top, slots.high_count, slots.server_count,
                     TORIRSSERVER_VARP_SLOTS);
             ToriRSServer_ServPackKindFree(&varps);
             return -1;
@@ -178,6 +268,8 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
     for( int i = 0; i < g_varbit_count; i++ )
         g_varbits[i].basevar = -1;
 
+    struct RSCache pack_profile = ToriRSServer_PackProfile();
+
     for( int i = 0; i < records.count; i++ )
     {
         int id = ToriRSServer_IdSlot(&g_varbit_slots, records.ids[i]);
@@ -186,7 +278,9 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
         if( id < 0 || id >= g_varbit_count || (int)records.sizes[i] <= 0 )
             continue;
         memset(&entry, 0, sizeof(entry));
-        RSCache_Dat2ConfigVarbitDecodeInplace(&entry, (char*)records.files[i], (int)records.sizes[i]);
+        /* The pack's form: a wide set's varbits carry a four-byte basevar. */
+        RSCache_Dat2ConfigVarbitDecodeProfile(&pack_profile, &entry, records.files[i],
+                                              (int)records.sizes[i]);
         g_varbits[id].basevar = entry.basevar;
         g_varbits[id].startbit = (uint8_t)entry.startbit;
         g_varbits[id].endbit = (uint8_t)entry.endbit;
@@ -277,6 +371,10 @@ ToriRSServer_VarbitFree(void)
     g_varbit_slots = ToriRSServer_IdSlotsIdentity(0);
     g_varp_slots = ToriRSServer_IdSlotsIdentity(TORIRSSERVER_VARP_COUNT);
     g_varp_slots.capacity = TORIRSSERVER_VARP_SLOTS;
+    ToriMem_Free(ToriMem_ServerContent(), g_varp_declared);
+    g_varp_declared = NULL;
+    ToriMem_Free(ToriMem_ServerContent(), g_varp_high);
+    g_varp_high = NULL;
     ToriMem_Free(ToriMem_ServerContent(), g_carrier_bits);
     g_carrier_bits = NULL;
     g_carrier_count = 0;
