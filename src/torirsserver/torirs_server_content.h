@@ -1234,6 +1234,12 @@ ToriRSServer_ContentLoadSpawnsFromCache(
 int
 ToriRSServer_ContentSpawnsRefused(void);
 
+/** 1 when the boot's server cache is a world's whose own name tables
+ *  (configs/<world>/<ns>.names, as its server pack names them) this content
+ *  lacks: the boot stops rather than run world-less. */
+int
+ToriRSServer_ContentWorldTablesRefused(void);
+
 /**
  * Is this tile in a multi-combat zone? — `maps/multiway.csv`, the reference's
  * `GameMap.isMulti`.
