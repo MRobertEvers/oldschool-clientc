@@ -490,6 +490,14 @@ static int g_wire_leaks;
  * configs/<world>, a folder a `.revision` marks. "" for the tree itself and
  * for a labelled revision (pack/osrs243 has no such folder). */
 static char g_boot_world[64];
+/* The boot's server cache names world tables this content lacks. */
+static int g_world_tables_refused;
+
+int
+ToriRSServer_ContentWorldTablesRefused(void)
+{
+    return g_world_tables_refused;
+}
 
 static void
 content_boot_world(
@@ -502,6 +510,7 @@ content_boot_world(
     struct stat st;
 
     g_boot_world[0] = '\0';
+    g_world_tables_refused = 0;
     /* null-sentinel: a boot from the content tree alone has no world */
     if( !cache || !cache->stamp.name[0] )
         return;
@@ -512,7 +521,72 @@ content_boot_world(
     snprintf(g_boot_world, sizeof(g_boot_world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
     snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, g_boot_world);
     if( !g_boot_world[0] || stat(marker, &st) != 0 )
+    {
         g_boot_world[0] = '\0';
+        return;
+    }
+    /* Every table of the world's that its server pack was built from must be
+     * here: pack/<world>/2_configs.server.pack names them, as
+     * `../../configs/<world>/<ns>.names` (its pins) and as
+     * `tables/<world>.<ns>.server.names` (its own server-only names, from
+     * the same file). A missing one is refused, not booted world-less: the
+     * server would name none of that world's records (thistle_pelt was held
+     * from every save that way). A real branch: the package is -DNDEBUG. */
+    {
+        char pack_path[1200];
+        FILE* f;
+        char line[4096];
+        char pin_ref[160];
+        char own_ref[160];
+        int found_pack = 0;
+
+        snprintf(pack_path, sizeof(pack_path), "%s/pack/%s/2_configs.server.pack", dir, g_boot_world);
+        snprintf(pin_ref, sizeof(pin_ref), "configs/%s/", g_boot_world);
+        snprintf(own_ref, sizeof(own_ref), "tables/%s.", g_boot_world);
+        f = fopen(pack_path, "rb");
+        if( !f )
+        {
+            CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's tables "
+                          "cannot be checked\n",
+                cache->stamp.name, pack_path);
+            g_world_tables_refused = 1;
+            return;
+        }
+        found_pack = 1;
+        while( fgets(line, sizeof(line), f) )
+        {
+            for( char* at = line; at && *at; )
+            {
+                char ns[64];
+                char* pin = strstr(at, pin_ref);
+                char* own = strstr(at, own_ref);
+                char* hit = pin && (!own || pin < own) ? pin : own;
+                size_t n = 0;
+                char* from;
+
+                if( !hit )
+                    break;
+                from = hit + (hit == pin ? strlen(pin_ref) : strlen(own_ref));
+                while( from[n] && from[n] != '.' && from[n] != ' ' && from[n] != '\n' && n + 1 < sizeof(ns) )
+                {
+                    ns[n] = from[n];
+                    n++;
+                }
+                ns[n] = '\0';
+                at = from + n;
+                if( n == 0 || strncmp(from + n, ".", 1) != 0 )
+                    continue;
+                snprintf(marker, sizeof(marker), "%s/configs/%s/%s.names", dir, g_boot_world, ns);
+                if( stat(marker, &st) != 0 && ++g_world_tables_refused )
+                    CONTENT_ERROR("the server cache was built from %s with the world's own %s names, and this "
+                                  "content has no configs/%s/%s.names: the world would name none of its %s "
+                                  "records\n",
+                        cache->stamp.name, ns, g_boot_world, ns, ns);
+            }
+        }
+        fclose(f);
+        (void)found_pack;
+    }
 }
 
 static int
