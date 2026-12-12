@@ -49,6 +49,7 @@
  */
 
 #include "edpanel_common.h"
+#include "editor/editor_alloc.h"
 #include <assert.h>
 #include "edpanels.h"
 #include "editor/builder/builder_panels.h"
@@ -504,9 +505,15 @@ record_resolve(
         int const o = self->layer_option_count;
         if( layer->rank == 1 )
             continue;
-        snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "%s %s (%s)",
-            layer->present ? "in" : "new block in", record_basename(layer->label),
-            layer->rank == 0 ? "cache" : layer->present ? "authored" : "authored, this file has no block yet");
+        if( layer->rank == 0 && Editor_AllocActiveWorld() )
+            /* On a world the cache's block is saved as the world's own copy
+             * (Editor_HostDocPath): configs/<world>/<name>.<type>. */
+            snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
+                Editor_AllocActiveWorld(), self->record.name, self->record.type);
+        else
+            snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "%s %s (%s)",
+                layer->present ? "in" : "new block in", record_basename(layer->label),
+                layer->rank == 0 ? "cache" : layer->present ? "authored" : "authored, this file has no block yet");
         self->layer_options[o] = self->layer_labels[o];
         self->layer_option_layer[o] = l;
         self->layer_option_count++;

@@ -2070,6 +2070,10 @@ Editor_Triggers_NewQuest(
     /* The table first: the files name a var only it lists. */
     if( numbered && ledger_count > 0 && Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, ledger_key) <= 0 )
         Editor_UiLog(ui, "editor: New quest: %s did not save (Save all writes it)", ledger_key);
+    else if( numbered && ledger_count > 0 && Editor_AllocPackRevconfig()[0] )
+        Editor_UiLog(ui, "editor: New quest: pack/%.20s's generated tables are stale until RUN or Publish "
+                         "regenerates them",
+            Editor_AllocPackRevconfigLabel());
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
         saved += Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, keys[i]) > 0;
     Editor_UiLog(ui, "editor: %s: %s (%d of %d files saved)%s%s", label, folder, saved, QUEST_FILE_COUNT,
