@@ -105,7 +105,7 @@ def verify_tree(root: Path) -> None:
         require(path.stat().st_size == size, f"unexpected size for {path}")
         require(digest(path) == sha256, f"SHA-256 mismatch for {path}")
 
-    lane_configs = root / "ported/rs2012_qbd_td/configs"
+    lane_configs = root / "configs/torirs_extras"
     configs = lane_configs if lane_configs.is_dir() else root / "configs"
     seq_ids: list[int] = []
     for line in config_text.read_lines(configs / "rs2012.seq"):
@@ -144,7 +144,7 @@ def verify_authority(tree: Path) -> None:
         require(counts.get(kind) == expected,
                 f"ledger {kind} count {counts.get(kind, 0)} != {expected}")
 
-    session = (tree / "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
+    session = (tree / "server/scripts/torirs_extras/rs2012_qbd/scripts/"
                "rs2012_qbd_session.rs2").read_text()
     awoken = session.index("midi_song(1119);")
     combat = session.index("if ($expected = 1) midi_song(1118);")

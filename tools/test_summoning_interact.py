@@ -42,7 +42,7 @@ import name_ids
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 LANE = CONTENT / "ported/scape2009_summoning"
-SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
+SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks every runtime check here for a reason unrelated to the test. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree:
@@ -50,7 +50,7 @@ SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
 #       TORIDRAW_OPT=1 PLATFORM_OBJ_BASE=build_embed PLATFORM_TARGET=torirs_embed
 CLIENT = Path(os.environ.get("TORIRS_CLIENT") or REPO / "src/torirs")
 CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_summoning"
+SCRIPTS = CONTENT / "server/scripts/build_torirs_extras"
 MANIFEST = REPO / "manifests/manifest_osrs239.ini"
 
 # Familiar type ids, from ~summoning_familiar_npc.

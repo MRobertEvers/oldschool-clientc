@@ -32,7 +32,7 @@ from summoning_script_sources import read_all, script_dir
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 LANE = CONTENT / "ported/scape2009_summoning"
-SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
+SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 
 DREAD_NPC = "summoning_cohort_dreadfowl_dreadfowl"
 DREAD_POUCH = "summoning_cohort_dreadfowl_dreadfowl_pouch"
@@ -73,7 +73,7 @@ def main() -> int:
     parser.add_argument("--client", type=Path, default=REPO / "src/torirs")
     parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
     parser.add_argument(
-        "--scripts", type=Path, default=CONTENT / "server/scripts/build_summoning"
+        "--scripts", type=Path, default=CONTENT / "server/scripts/build_torirs_extras"
     )
     parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
     parser.add_argument(

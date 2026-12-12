@@ -20,7 +20,7 @@ def main() -> int:
     parser.add_argument("--client", type=Path, default=REPO_ROOT / "src" / "torirs")
     parser.add_argument("--flag-on", type=Path, default=REPO_ROOT / "cache.osrs239.summoning")
     parser.add_argument("--flag-off", type=Path, default=REPO_ROOT / "cache.osrs239")
-    parser.add_argument("--scripts", type=Path, default=REPO_ROOT / "OSRS-Content/osrs-content/server/scripts/build_summoning")
+    parser.add_argument("--scripts", type=Path, default=REPO_ROOT / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras")
     parser.add_argument("--manifest", type=Path, default=REPO_ROOT / "manifests/manifest_osrs239.ini")
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "build" / "summoning-phase1")
     args = parser.parse_args()

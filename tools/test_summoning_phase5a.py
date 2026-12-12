@@ -154,7 +154,7 @@ def review_only_source_fingerprint(tree: Path, prefix: str, stage_module: Module
 
     boundary_json = json.loads(BOUNDARY.read_text(encoding="utf-8"))
     admitted_pack_lines = frozenset(boundary_json.get("admitted_review_pack_lines", []))
-    pack_root = tree / "ported/scape2009_summoning/pack"
+    pack_root = tree / "configs/torirs_extras"
     pack_records: list[tuple[str, bytes]] = []
     if pack_root.exists():
         for path in sorted((path for path in pack_root.iterdir() if path.is_file()),
@@ -512,7 +512,7 @@ def main() -> int:
         for path in root.rglob("*")
         if path.is_file() and review_prefix in path.name
     ]
-    pack_root = args.tree / "ported/scape2009_summoning/pack"
+    pack_root = args.tree / "configs/torirs_extras"
     source_pack_references = sum(
         sum(review_prefix in line and line not in admitted_pack_lines
             for line in path.read_text(encoding="latin-1").splitlines())

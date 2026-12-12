@@ -362,7 +362,10 @@ walk_new_sources(
             if( !ContentRegister_IsRevisionDir(path) )
                 walk_new_sources(check, rel, excludes, exclude_count);
         }
-        else if( is_script_source(entry->d_name) && !known(check, rel) )
+        /* An `exclude` may name one file: the official script a world's
+         * `--sources` list replaces with its own copy (`<official> -> <copy>`). */
+        else if( is_script_source(entry->d_name) && !known(check, rel) &&
+                 !excluded(rel, excludes, exclude_count) )
             report(check, "new", rel);
     }
     closedir(handle);

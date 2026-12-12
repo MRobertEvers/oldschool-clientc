@@ -14,7 +14,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # (world, the revision whose client it runs)
-TWINS = [("torirs", "osrs243")]
+TWINS = [("torirs", "osrs243"), ("torirs_extras", "osrs243")]
 
 
 def body(path, stem):

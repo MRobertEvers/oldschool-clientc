@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 CLIENT = REPO / "src/torirs"
 CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_summoning"
+SCRIPTS = CONTENT / "server/scripts/build_torirs_extras"
 MANIFEST = REPO / "manifests/manifest_osrs239.ini"
 OUT = REPO / "build/summoning-phase6b"
 # The actual BOB panel's backpack coordinate selects the starter leather gloves
@@ -61,9 +61,9 @@ def main() -> int:
         if not ok: errors.append(message)
 
     expect(CLIENT.is_file() and CACHE.is_dir() and SCRIPTS.is_dir(), "missing built client/cache/scripts")
-    script = (CONTENT / "server/scripts/ported_scape2009_summoning/scripts/summoning_bob.rs2").read_text()
-    bob_interface = (CONTENT / "ported/scape2009_summoning/interfaces/summoning_bob.if").read_text()
-    expect("^summoning_bob_slots = 12" in (CONTENT / "server/scripts/ported_scape2009_summoning/configs/summoning.constant").read_text(), "terrorbird 12-slot limit absent")
+    script = (CONTENT / "server/scripts/torirs_extras/summoning/scripts/summoning_bob.rs2").read_text()
+    bob_interface = (CONTENT / "interfaces/torirs_extras/summoning_bob.if").read_text()
+    expect("^summoning_bob_slots = 12" in (CONTENT / "server/scripts/torirs_extras/summoning/configs/summoning.constant").read_text(), "terrorbird 12-slot limit absent")
     expect("[opnpc3,summoning_cohort_spirit_terrorbird_spirit_terrorbird]" in script, "real Store menu binding absent")
     expect(
         "onload=i:227,i:-2147483645,s:Spirit terrorbird inventory" in bob_interface

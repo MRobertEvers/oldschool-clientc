@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-SCRIPT_DIR_REL = Path("server/scripts/ported_scape2009_summoning/scripts")
+SCRIPT_DIR_REL = Path("server/scripts/torirs_extras/summoning/scripts")
 EXPECTED_MODULES = frozenset(
     {
         "summoning_bindings.rs2",

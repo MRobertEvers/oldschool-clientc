@@ -472,7 +472,7 @@ def main() -> int:
                              special_ledger, re.MULTILINE) is not None,
                    f"Multichop log {source} is absent from its ledger")
 
-        script_root = args.tree / "server/scripts/ported_scape2009_summoning/scripts"
+        script_root = args.tree / "server/scripts/torirs_extras/summoning/scripts"
         special_core = read_module(script_root, "summoning_special_core.rs2")
         scroll_dispatch = re.findall(
             r"^if \(\$type = (\d+)\) return\((summoning_scroll_[a-z0-9_]+)\);$",

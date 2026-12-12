@@ -9,7 +9,7 @@ import name_ids  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ROOT / "OSRS-Content/osrs-content/ported/rs2012_qbd_td/pack/npc.names"
+NAMES = ROOT / "OSRS-Content/osrs-content/configs/torirs_extras/npc.names"
 LEDGER = ROOT / "OSRS-Content/osrs-content/port/rs2012_qbd_td.map"
 MANIFEST = ROOT / "ports/rs2012_qbd_td.ini"
 ENCODER = ROOT / "src/torirsserver/torirs_server_encode.c"
@@ -17,8 +17,9 @@ EXPECTED = tuple(range(25000, 25010))
 
 
 def main() -> int:
-    # The lane's npcs are client-visible: every line is pinned (`id=name`).
-    rows = name_ids.read_table(str(NAMES))
+    # The QBD/TD npcs are client-visible: every line is pinned (`id=name`).
+    # The torirs_extras table also restates torirs's names and adds summoning's.
+    rows = [row for row in name_ids.read_table(str(NAMES)) if row[1].startswith("rs2012_")]
     assert all(ident is not None for ident, _ in rows), f"RS2012 NPC left unpinned: {rows}"
     ids = tuple(ident for ident, _ in rows)
     assert ids == EXPECTED, f"RS2012 NPC pins drifted: {ids}"

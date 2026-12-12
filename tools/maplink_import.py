@@ -887,7 +887,7 @@ def build_shared_text(ambiguous, dropped_multi_placement, header=SHARED_HEADER):
 TRANSITION_LOC_HEADER = """\
 // `category=%s` on every cave mouth, portal and lever this cache places that
 // `tools/maplink_import.py` found a verified, unambiguous destination for.
-// The bare name here is the one `pack/category.pack` allocates; the trigger
+// The bare name here is the one `pack/osrs243/category.pack` allocates; the trigger
 // that binds it spells it `[oploc<n>,%s]` — the leading underscore is what
 // tells the compiler this trigger subject is a category, not a loc name.
 //
@@ -897,7 +897,7 @@ TRANSITION_LOC_HEADER = """\
 // the way climb-verbed locs ride `_climb_up`/`_climb_down` — this is what
 // gives `[oploc<n>,%s]` in scripts/maplink.rs2 something to bind to. A
 // record another authored `.loc` already categorises, or whose cache
-// category `pack/category.pack` already names, is skipped here and reported
+// category `pack/osrs243/category.pack` already names, is skipped here and reported
 // — the same two conflict rules `tools/ladder_import.py` applies to
 // `ladders.loc`.
 //

@@ -413,6 +413,8 @@ its own folder:
 <content>/pack/osrs243/   the 243 client cache and the official scripts: the
                           tree's own revision (meta.ini [cache] rev_name)
 <content>/pack/torirs/    osrs243 plus our content; reads osrs243's statements
+<content>/pack/torirs_extras/  torirs plus summoning, QBD/Tormented Demons and
+                          the Ancient Curses
 <content>/pack/osrs1/     revision 1, a revision's own folder (.revision)
 ```
 
@@ -451,33 +453,27 @@ its own folder:
   server cache's `inputs` group and the boot's staleness check share)
   walks each world folder under `pack/` except a `.revision` one, and
   never a file at the top of `pack/`.
-- **Lanes are unchanged in this phase.** A lane's own `ported/<lane>/pack/`
-  is still read, and the generator still writes each lane's tables
-  (`tables/<lane>.<ns>.server.names`) into both layouts. A lane-staging
-  tool (`tools/stage_*_overlay.py`) writes a staged tree whose meta.ini is
-  the tree's, so its pack files land in `<out>/pack/<rev>/`.
-- **Names of ours that are not 243's stay out of osrs243.** The custom
-  names the root's tables carried were dropped from `pack/osrs243/`'s
-  tables where a lane's own table already names them:
-  `rs2012_qbd_rewardinv`, `summoning_bob`, the 209
-  `summoning_skill_guide_*` dbrows and the `curses_book` enum. No id moved.
-- **`curse_table` stays in osrs243 until the lane tables go (phase 2).**
-  Moved to `ported/rs558_ancient_curses/pack/dbtable.names`, it is a lane
-  name, and both layouts still list every lane's table
-  (`tables/<lane>.<ns>.server.names`). The packer then writes its server
-  section (the band) but not its record: a lane the world does not compose
-  contributes no records. The server refuses that cache at boot (`server
-  pack: dbtable 16777298 has a band and no record`), so the osrs243 and
-  torirs worlds would not start. It moves with the curses lane once a
-  world lists only the lanes it composes. The 20 `curse_*` dbrows are the
-  same case and stay with it.
+- **No lanes (phase 2, 2026-12-12).** `ported/`, its three `lane.ini`
+  files, the lane tables (`tables/<lane>.<ns>.server.names`) and
+  `server/scripts/lane_seams/` are gone. What the summoning, curses and
+  QBD/TD lanes carried is the `torirs_extras` world's (below). A world
+  composes nothing it does not list.
+- **osrs243 names nothing of ours.** Its name tables hold the 243 cache's
+  names and the official content's server-only names. `curse_table`, the
+  20 `curse_*` and the `rs2012_royal_*` dbrows, `zbuffer_model`, the
+  curses and summoning varps and `stat 24 = summoning` moved to
+  `configs/torirs_extras/<ns>.names` and `configs/torirs_extras/stat.pack`.
+  The server-only ids of the names after them in each table moved down
+  (server-only ids are not wire ids; the compiled scripts and the server
+  cache agree on the new ones).
 - **Checks.** `make -C src check-pack-revconfigs` regenerates every
   layout and fails if a committed file differs; `tools/test_pack_revconfig_init.py`
   (`test_no_root`) holds the generator to reading nothing at the top of
   `pack/`.
 
-What is left for later phases: the lanes' own `pack/` folders and the lane
-tables in each layout (phase 2), and `torirs_extras` as a world of its own.
+What is left for phase 3: `sscompile --lane` and `ssc_lane.h`, the
+server's lanes group and its lane loaders, the lane manifests and the
+Makefile's lane targets, none of which any world uses any more.
 
 ## A labelled revision matches its cache exactly
 
@@ -834,11 +830,26 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   `server/scripts/torirs/halloween2026/`. Its spawn rows sit under
   `==== NPC event=halloween2026 ====` and stand only while the world event
   is on (`TORIRSSERVER_EVENTS=halloween2026`, `::event`).
-- **A shared script calling into one world's content** does it through a
-  seam: `cooking.rs2` and biohazard's `chemist.rs2` call
-  `~hw26_sugar_on_range`, `~hw26_sugar_on_fire` and `~hw26_chemist`, which
-  `server/scripts/lane_seams/halloween2026_seams.rs2` stubs (osrs243). A
-  seam is weak, so torirs's own procs replace the stubs.
+- **A world's copy of an official script** (the owner's ruling,
+  2026-12-12: "Duplicate and manage by hand"). There are no seams. An
+  official script names nothing of ours; a world that changes it keeps its
+  own whole copy under `server/scripts/<world>/replaces/<the official
+  path>`, and its `scripts.sources` says so with one line:
+
+  ```
+  server/scripts/skill_cooking/scripts/cooking.rs2 -> server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
+  ```
+
+  `sscompile --sources` leaves the official file out of every walk and
+  compiles the copy, which must sit under a later directory line of the
+  same list (it refuses an arrow whose two sides are the same file, a side
+  that does not exist, or a copy no directory line holds). The build's
+  `sources.manifest` records `exclude <official path>`, so the server's
+  staleness walk and `tools/check_script_pack_inputs.py` skip it too. A
+  change to the official script is copied into each world's copy by hand.
+  torirs copies `cooking.rs2` and biohazard's `chemist.rs2` (Halloween
+  2026's sugar and chemist); torirs_extras's list restates those two and
+  adds its own (below).
 - **Client keys in server sections: one list, only shrinking.** A server
   section states server keys only. Where it still states a key the client
   reads for a record the cache holds, the (type, key, record) must be in
@@ -1014,6 +1025,99 @@ files were byte-identical to cache.osrs243's own groups, so it names the
 shared files (pack/torirs/PROVENANCE.md).
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
+
+### The extras world: `torirs_extras`
+
+The owner's ruling, 2026-12-11: "for summoning, qbd, and curses, create
+another revconfig called torirs_extras". It is read as **torirs plus
+those three**: everything torirs packs and compiles, and Summoning (the
+2009scape port), the Queen Black Dragon and the Tormented Demons (the 2012
+cache port) and the Ancient Curses (the 558 port). The live world stays
+`torirs`; nothing of the three is in osrs243 or torirs.
+
+```
+configs/torirs_extras/            .revision; <ns>.names (one per namespace), the
+                                  records (*.<type>, directly in the folder), the
+                                  world's index packs (0_animations.pack ...
+                                  15_musicpatches.pack: `id = name file("torirs_extras/<name>")`),
+                                  stat.pack (24 = summoning); PROVENANCE notes in
+                                  summoning/, curses/, rs2012_qbd_td/
+<kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, maps,
+                                  scripts, synth, textures, ...)
+server/scripts/torirs_extras/     .revision; summoning/, curses/, rs2012_qbd/,
+                                  rs2012_tormented_demons/ (scripts and server
+                                  sections), replaces/ (its copies of official
+                                  scripts), torirs_extras.constant
+pack/torirs_extras/               generated: pack, server and client revconfigs,
+                                  scripts.sources (hand-written)
+revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a twin
+                                  of osrs243's (check_client_revconfig_twins.py)
+```
+
+- **One name table per namespace.** sscompile and the server load one
+  world table per namespace (`configs/<world>/<ns>.names`), so
+  `configs/torirs_extras/<ns>.names` restates torirs's names first, at the
+  same ids, then its own. They are copies, kept in step by hand; the
+  generator refuses a torirs name the extras table does not restate
+  (`--world-client configs/torirs --world-client configs/torirs_extras`:
+  the last root's tables are the world's, every earlier root's must be
+  contained in them).
+- **Both world folders' records are the world's.** pack/torirs_extras's
+  [sources] configs lists `configs/torirs` and `configs/torirs_extras`;
+  cachepack reads every `.revision` configs root holding a type's table as
+  that type's world records (`configs/torirs/torirslive.enum` packs as
+  enum_3504 in both worlds). A record file must sit directly in the world
+  folder; the generator refuses one in a subfolder, which would otherwise
+  pack as a server overlay.
+- **A cache record the world adds to** (the summoning stat in enums 108,
+  255, 680, 681, 1497, 1505, 5917) is excepted from the cache's table and
+  stated whole in `configs/torirs_extras/summoning.enum`: the 243 record
+  plus its one line. Interfaces the world extends (`stats`, `orbs`,
+  `wornitems`) are likewise the 243 file plus the world's children, in
+  `interfaces/torirs_extras/`. Clientscript 8950 is
+  `scripts/torirs_extras/torirs_stat23_restricted.cs2`, the 243 script plus
+  `case 24`.
+- **Its copies of official scripts** (`scripts.sources` arrows):
+  `areas/port_sarim/scripts/thurgo.rs2`,
+  `general/scripts/misc/cheat_xp.rs2`,
+  `interface_skill_guide/scripts/skill_guide.rs2`,
+  `minigames/minigame_gauntlet/scripts/gauntlet.rs2`,
+  `minigames/minigame_templetrek/scripts/templetrek_session.rs2`,
+  `player/{containers,death,login,logout}.rs2`,
+  `player/scripts/{gameframe_layout,stat_restore}.rs2`,
+  `skill_combat/{combat,combat_stats}.rs2`,
+  `skill_combat/scripts/{npc_combat_magic,npc_combat_ranged}.rs2`,
+  `skill_combat/scripts/player/{player_hit_npc_prepare,player_ranged,player_special_attack}.rs2`,
+  `skill_crafting/scripts/leather/leather.rs2`,
+  `skill_prayer/scripts/prayer.rs2`, and torirs's two.
+- **A world record states client keys only.** The lanes' record bodies
+  carried server-only params (`attackrate`, `death_drop`, ... on five npcs;
+  six default-valued params on every loc); a server-only param id does not
+  fit a client record, so they moved to server sections
+  (`server/scripts/torirs_extras/<feature>/configs/*_server_sections.npc`)
+  or, where they only restated the param's default, were deleted. A world
+  record with no `param` line says `param=default`.
+- **No varbit over a server-only varp.** The server pack writes varbits in
+  the cache's form, whose base varp is two bytes: the curses mask is the
+  varp `varp_torirs_prayer_curses_0` itself, read and written whole.
+- **Constants.** The server reads `.constant` files from `server/scripts/`
+  and, on a world's server cache, from every later directory line of
+  `pack/<world>/scripts.sources` (`server/scripts/torirs/`,
+  `server/scripts/torirs_extras/`), the folders sscompile compiled.
+- **Commands.** `make -C src pack-revconfig-torirs_extras` (generate),
+  `torirsserver-scripts-torirs_extras` (into
+  `server/scripts/build_torirs_extras`), `torirsserver-servcache-torirs_extras`;
+  `check-pack-revconfigs` and `check-script-pack-inputs` cover it.
+- **Not carried over** (parked under `port/torirs_extras_unported/`):
+  QBD materials 211-216 (their 239-era texture ids are 243's own; the list
+  is `rs2012_qbd_td/textures/DROPPED.txt`; their models draw 243's texture
+  at that id until re-imported), the curses clientscripts 463, 547, 6723,
+  7053-7055 and 7823 (239-era edits of Jagex scripts; in 243, 6723, 7053,
+  7055 and 7823 are different scripts with other signatures, so the
+  curses prayer book has no client UI in this world yet), summoning
+  clientscript 393 (243's own differs only in naming), the summoning
+  sidebar enum overlay, the lane's `orbs` copy, the review-only summoning
+  cohorts and the models no pack listed.
 
 #### What the map editor makes, per manifest
 

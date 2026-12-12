@@ -76,7 +76,9 @@ enum
      * lanes and two defaults already filled. */
     SSC_MAIN_MAX_PACKS = 64,
     SSC_MAIN_MAX_COMPONENT_ROOTS = 64,
-    SSC_MAIN_MAX_SOURCE_ROOTS = 64
+    SSC_MAIN_MAX_SOURCE_ROOTS = 64,
+    /* `<official> -> <copy>` lines of one `--sources` list. */
+    SSC_MAIN_MAX_REPLACED = 256
 };
 
 static void
@@ -87,7 +89,9 @@ usage(void)
             "[--component-root DIR]... [--constants DIR] [--content-root DIR] "
             "[--seams DIR]... [--lane NAME]... [--no-lane NAME]... [--list-lanes] [--serve DIR]\n"
             "                 [--sources FILE]  (compile exactly the .rs2 files FILE lists, one per\n"
-            "                                    line, relative to the content root)\n"
+            "                                    line, relative to the content root; `dir/` lines\n"
+            "                                    are roots; `<official> -> <copy>` leaves the\n"
+            "                                    official script out for the copy under a root)\n"
             "                 [--full] [--renumber] [--verbose] [--dry-run] [--explain FILE]\n");
 }
 
@@ -212,6 +216,16 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
         if( loaded > 0 )
             dbcolumn_count += loaded;
     }
+    /* A `--sources` list's other roots (a world's own folder): their
+     * `.dbtable` files, as `src`'s are read above. A world's tables were
+     * otherwise never this compile's (the extras world's curse_table). */
+    for( i = 0; i < sources->extra_root_count; i++ )
+    {
+        int loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->extra_roots[i]);
+
+        if( loaded > 0 )
+            dbcolumn_count += loaded;
+    }
     for( i = 0; i < sources->constant_file_count; i++ )
     {
         int loaded = SSC_SymbolsLoadConstants(symbols, sources->constant_files[i]);
@@ -329,8 +343,14 @@ ssc_main_body(int argc, char** argv)
     struct SSC_LaneSet lane_set;
     struct SSC_SourceRoot source_roots[SSC_MAIN_MAX_SOURCE_ROOTS];
     int source_root_count = 0;
-    /* Every lane's script directories, plus the seam roots. */
-    const char* excludes[SSC_LANE_MAX * SSC_LANE_PATHS_MAX + SSC_MAIN_MAX_SOURCE_ROOTS];
+    /* Every lane's script directories, plus the seam roots, plus the scripts a
+     * `--sources` list replaces. */
+    const char* excludes[SSC_LANE_MAX * SSC_LANE_PATHS_MAX + SSC_MAIN_MAX_SOURCE_ROOTS +
+                         SSC_MAIN_MAX_REPLACED];
+    /* `<official> -> <copy>`: the official script, left out of every walk, and
+     * the world's copy, which a directory line of the same list compiles. */
+    char replaced[SSC_MAIN_MAX_REPLACED][2][1024];
+    int replaced_count = 0;
     int exclude_count = 0;
     int enabled_lane_count = 0;
     char pack_default[1024];
@@ -467,6 +487,44 @@ ssc_main_body(int argc, char** argv)
                 n = strlen(p);
                 while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
                     p[--n] = '\0';
+                if( strstr(p, " -> ") && p[0] != ';' && p[0] != '#' && !(p[0] == '/' && p[1] == '/') )
+                {
+                    /* A replacement (docs/PACK_REVCONFIG.md, "A world's copy of an
+                     * official script"): the world keeps its own copy of an official
+                     * script and compiles that one instead. */
+                    char* arrow = strstr(p, " -> ");
+                    char* copy = arrow + 4;
+                    char* end = arrow;
+
+                    while( end > p && (end[-1] == ' ' || end[-1] == '\t') )
+                        end--;
+                    *end = '\0';
+                    while( *copy == ' ' || *copy == '\t' )
+                        copy++;
+                    if( replaced_count == SSC_MAIN_MAX_REPLACED )
+                    {
+                        fprintf(stderr, "sscompile: --sources %s: too many replacement lines\n",
+                                sources_list);
+                        fclose(f);
+                        return 2;
+                    }
+                    snprintf(replaced[replaced_count][0], sizeof(replaced[0][0]), "%s/%s",
+                             content_root, p);
+                    snprintf(replaced[replaced_count][1], sizeof(replaced[0][1]), "%s/%s",
+                             content_root, copy);
+                    if( !path_exists(replaced[replaced_count][0]) ||
+                        !path_exists(replaced[replaced_count][1]) || strcmp(p, copy) == 0 )
+                    {
+                        fprintf(stderr,
+                                "sscompile: --sources %s: `%s -> %s`: both scripts must exist and "
+                                "differ\n",
+                                sources_list, p, copy);
+                        fclose(f);
+                        return 2;
+                    }
+                    replaced_count++;
+                    continue;
+                }
                 if( n < 2 || p[n - 1] != '/' )
                     continue;
                 p[n - 1] = '\0';
@@ -493,6 +551,31 @@ ssc_main_body(int argc, char** argv)
             }
             fclose(f);
         }
+    }
+    for( i = 0; i < replaced_count; i++ )
+    {
+        /* The copy is compiled by a directory line's walk, and only by one
+         * that is not the official script's own: a copy outside every root,
+         * or under the root that walks the official file and nothing else of
+         * this list, would leave the script out or compile it twice. */
+        int under = 0;
+
+        for( j = 0; j < sources_root_count && !under; j++ )
+        {
+            size_t length = strlen(sources_roots[j]);
+
+            under = strncmp(replaced[i][1], sources_roots[j], length) == 0 &&
+                    replaced[i][1][length] == '/';
+        }
+        if( !under )
+        {
+            fprintf(stderr,
+                    "sscompile: --sources %s: %s replaces %s and is under no directory line "
+                    "after the first\n",
+                    sources_list, replaced[i][1], replaced[i][0]);
+            return 2;
+        }
+        excludes[exclude_count++] = replaced[i][0];
     }
     /* `--sources` compiles exactly the listed set: no tree walk, no lanes, no
      * seams (docs/PACK_REVCONFIG.md, "Nothing inherits"). It needs the content
@@ -680,8 +763,8 @@ ssc_main_body(int argc, char** argv)
                 p[--n] = '\0';
             if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
                 continue;
-            if( p[n - 1] == '/' )
-                continue; /* a directory line: read above */
+            if( p[n - 1] == '/' || strstr(p, " -> ") )
+                continue; /* a directory or replacement line: read above */
             snprintf(path, sizeof(path), "%s/%s", content_root, p);
             if( n > 4 && strcmp(p + n - 4, ".rs2") == 0 )
             {

@@ -8622,25 +8622,19 @@ torirsserver-scripts: check-content-staleness
 # Summoning on. Same sources, same symbol roots; the lane is added rather than
 # unlocked, so nothing about the default pack can drift into this one.
 torirsserver-scripts-summoning:
-	@$(MAKE) torirsserver-scripts-lanes \
-		TORIRSSERVER_SCRIPT_LANES=scape2009_summoning \
-		TORIRSSERVER_SCRIPT_OUT=$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_summoning
+	@echo "torirsserver-scripts-summoning: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
 
 # Ancient Curses on, Summoning off: the two lanes are independent, and a build
 # that wants both is the target below rather than this one twice.
 torirsserver-scripts-curses:
-	@$(MAKE) torirsserver-scripts-lanes \
-		TORIRSSERVER_SCRIPT_LANES=rs558_ancient_curses \
-		TORIRSSERVER_SCRIPT_OUT=$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_curses
+	@echo "torirsserver-scripts-curses: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
 
 # QBD / Tormented Demons on. The lane was `default=on` until base content
 # stopped naming its objs; it is asked for by name now, here and in
 # manifests/manifest_osrs239_rs2012.ini, and the pack goes to its own directory
 # so the pristine one stays pristine.
 torirsserver-scripts-rs2012:
-	@$(MAKE) torirsserver-scripts-lanes \
-		TORIRSSERVER_SCRIPT_LANES=rs2012_qbd_td \
-		TORIRSSERVER_SCRIPT_OUT=$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_rs2012
+	@echo "torirsserver-scripts-rs2012: there are no lanes (ported/ is gone): Summoning, Curses and QBD/TD are the $(SERVCACHE_EXTRAS_NAME) world's; make torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)" >&2; exit 1
 
 test-summoning-phase3: torirsserver-scripts torirsserver-scripts-summoning test-wire-player-info
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase3.py
@@ -10879,6 +10873,12 @@ SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
 # it, on the 243 wire; its pair is what build_package.py ships.
 SERVCACHE_WORLD_NAME ?= torirs
 SERVCACHE_WORLD_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_WORLD_NAME)
+# The extras world (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"):
+# torirs plus Summoning, the Queen Black Dragon and Tormented Demons, and the
+# Ancient Curses, each the world's own folders (configs/torirs_extras,
+# server/scripts/torirs_extras, <kind>/torirs_extras). Never the live world.
+SERVCACHE_EXTRAS_NAME ?= torirs_extras
+SERVCACHE_EXTRAS_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_EXTRAS_NAME)
 PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 	--content $(TORIRSSERVER_CONTENT_DIR)
 
@@ -10976,9 +10976,41 @@ torirsserver-scripts-torirs: sscompile
 check-script-pack-inputs:
 	@$(MAKE) --no-print-directory torirsserver-scripts
 	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
+	@$(MAKE) --no-print-directory torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
 	python3 $(REPO_ROOT)/tools/check_script_pack_inputs.py $(TORIRSSERVER_CONTENT_DIR) \
 		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/pack.manifest \
-		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)/pack.manifest
+		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)/pack.manifest \
+		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)/pack.manifest
+
+# The extras world's scripts: pack/torirs_extras/scripts.sources (the tree's
+# server/scripts/, torirs's server/scripts/torirs/ and the world's own
+# server/scripts/torirs_extras/, with a `<official> -> <copy>` line for every
+# official script a world keeps its own copy of), against the revision's names
+# and the world's own table (configs/torirs_extras/*.names restates torirs's).
+.PHONY: torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
+torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME): sscompile
+	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)
+	$(abspath $(SSC_BIN)) \
+		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_EXTRAS_NAME)/scripts.sources \
+		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_EXTRAS_NAME) \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs \
+		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_EXTRAS_NAME) \
+		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+
+.PHONY: torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME)
+torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME):
+	@echo "torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME): the EXTRAS WORLD pair (pack/$(SERVCACHE_EXTRAS_NAME), $(OSRS_REV) wire, --exact, no base cache): torirs plus Summoning, QBD/Tormented Demons and the Ancient Curses"
+	@$(MAKE) --no-print-directory torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
+	@$(MAKE) --no-print-directory torirspack
+	@mkdir -p $(SERVCACHE_EXTRAS_OUT)
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_EXTRAS_NAME)/pack_revconfig_$(SERVCACHE_EXTRAS_NAME).ini \
+		--exact \
+		--client-out $(SERVCACHE_EXTRAS_OUT)/client --server-out $(SERVCACHE_EXTRAS_OUT)/server \
+		--state $(SERVCACHE_EXTRAS_OUT)/pack.state
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_EXTRAS_OUT)/client \
+		$(SERVCACHE_EXTRAS_OUT)/server
 
 torirsserver-servcache-torirs:
 	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire, --exact, no base cache): cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change"
@@ -11003,14 +11035,22 @@ PACK_REVCONFIG_TORIRS_ARGS = --name $(SERVCACHE_WORLD_NAME) --pure --wire $(OSRS
 	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_WORLD_NAME)/client_revconfig_$(SERVCACHE_WORLD_NAME).ini \
 	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
+PACK_REVCONFIG_EXTRAS_ARGS = --name $(SERVCACHE_EXTRAS_NAME) --pure --wire $(OSRS_REV) \
+	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
+	--world-client configs/$(SERVCACHE_EXTRAS_NAME) \
+	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_EXTRAS_NAME)/client_revconfig_$(SERVCACHE_EXTRAS_NAME).ini \
+	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)
 PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
 .PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
-	pack-revconfig-osrs1 check-pack-revconfigs
-pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) pack-revconfig-osrs1
+	pack-revconfig-$(SERVCACHE_EXTRAS_NAME) pack-revconfig-osrs1 check-pack-revconfigs
+pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
+	pack-revconfig-$(SERVCACHE_EXTRAS_NAME) pack-revconfig-osrs1
 pack-revconfig-$(OSRS_REV):
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
 pack-revconfig-$(SERVCACHE_WORLD_NAME):
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --force
+pack-revconfig-$(SERVCACHE_EXTRAS_NAME):
+	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_EXTRAS_ARGS) --force
 pack-revconfig-osrs1:
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
 # The pure layouts are held to the base cache, and the OS1 one is read from its
@@ -11018,8 +11058,9 @@ pack-revconfig-osrs1:
 check-pack-revconfigs:
 	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check && \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/$(OSRS_REV) and pack/$(SERVCACHE_WORLD_NAME) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --check && \
+		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_EXTRAS_ARGS) --check; \
+	else echo "check-pack-revconfigs: pack/$(OSRS_REV), pack/$(SERVCACHE_WORLD_NAME) and pack/$(SERVCACHE_EXTRAS_NAME) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
 	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
 	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi

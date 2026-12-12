@@ -12,7 +12,7 @@ import config_text
 ROOT = Path(__file__).resolve().parents[1]
 QBD = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/minigames/minigame_rs2012_qbd"
+    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_qbd"
 )
 SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
 ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"

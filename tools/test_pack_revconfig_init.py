@@ -74,10 +74,6 @@ class Tree(unittest.TestCase):
         # rest numbered by the build past the pinned high-water mark.
         put(r, "pack/osrs243/npc.names", "// ours\n27400=td_melee\ntd_server\n")
         put(r, "pack/osrs243/varp.names", "bankpin\n")
-        put(r, "ported/lane_a/lane.ini", "; default=on in a comment is not the key\n"
-                                         "default=off\n")
-        put(r, "ported/lane_a/pack/npc.names", "td_server\nlane_npc\n")
-        put(r, "ported/lane_b/lane.ini", "default = on\n")
         put(r, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
         put(r, "pack/osrs243/stat.pack", "// skills\n0=attack\n1=defence\n")
         put(r, "pack/osrs243/category.pack", "5=cooked_meat\n")
@@ -112,9 +108,9 @@ class Tree(unittest.TestCase):
         self.assertIn("rev = osrs243", rc)
         self.assertNotIn("\nbase =", rc)  # the build's argument, not the file's
         self.assertNotIn("client =", rc)  # the group lines say what the client holds
-        # lane_b is default=on, lane_a only says it in a comment.
-        self.assertIn("configs = configs ported/lane_b/configs server/scripts", rc)
-        self.assertIn("lanes = lane_b", rc)
+        # There are no lanes: the record roots are the tree's.
+        self.assertIn("configs = configs server/scripts", rc)
+        self.assertNotIn("lanes =", rc)
         self.assertNotIn("[name_hashes]", rc)
         self.assertIn("[dat2_pack:client]", rc)
         self.assertIn("24 = 24_gamevals.pack", rc)
@@ -126,7 +122,6 @@ class Tree(unittest.TestCase):
         self.assertEqual(body(read(out, "32_server.pack")), [
             "0 = stamp", "1 = client_ids", "2 = fields", "3 = lanes", "4 = inputs",
             "5 = category @ category.pack", "6 = stat @ stat.pack"])
-        self.assertEqual(stats["lanes"], ["lane_b"])
         self.assertEqual(stats["name_tables"], 2)
         # No compiled scripts: no scripts index, no `scripts` group or source.
         self.assertNotIn("scripts =", rc)
@@ -141,17 +136,15 @@ class Tree(unittest.TestCase):
             "16 = varp @ ../../configs/all.varp.compack",
             "18 = config_18"])
         # The server output lists the server-only names too, with the ids the
-        # build gives them: the band, 0x01000000 + n per namespace, the
-        # lane's without the line the tree already states.
+        # build gives them: the band, 0x01000000 + n per namespace.
         self.assertEqual(body(read(out, "2_configs.server.pack")), [
             "9 = npc @ ../../configs/all.npc.compack tables/npc.client.names "
-            "tables/npc.server.names tables/lane_a.npc.server.names",
+            "tables/npc.server.names",
             "16 = varp @ ../../configs/all.varp.compack tables/varp.server.names"])
         self.assertEqual(body(read(out, "tables/npc.client.names")), ["27400=td_melee"])
         self.assertEqual(body(read(out, "tables/npc.server.names")), ["16777216=td_server"])
-        self.assertEqual(body(read(out, "tables/lane_a.npc.server.names")), ["16777217=lane_npc"])
         self.assertEqual(body(read(out, "tables/varp.server.names")), ["16777216=bankpin"])
-        self.assertEqual(stats["restated"], 1)
+        self.assertEqual(stats["restated"], 0)
 
         # The revision's own asset pack files are its sources, listed as they
         # are: names, ids and name hashes are the tree's lines.
@@ -211,65 +204,6 @@ class Tree(unittest.TestCase):
         put(self.root, "pack/osrs243/spawns.pack", "0=x\n")
         with self.assertRaises(init.Gap):
             init.generate(self.root, "osrs243", None, force=True)
-
-    def test_lanes_named(self):
-        # --lane: named lanes first, in the order given, then the default=on
-        # ones by name (cachepack's rule); each lane's configs is a root.
-        put(self.root, "ported/lane_c/lane.ini", "default=off\n")
-        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_c", "lane_a"])
-        rc = read(os.path.join(self.root, "pack/osrs243"), "pack_revconfig_osrs243.ini")
-        self.assertIn("lanes = lane_c lane_a lane_b\n", rc)
-        self.assertIn("configs = configs ported/lane_c/configs ported/lane_a/configs "
-                      "ported/lane_b/configs server/scripts", rc)
-        self.assertEqual(stats["lanes"], ["lane_c", "lane_a", "lane_b"])
-        # A default=on lane named explicitly is not repeated.
-        path, stats = init.generate(self.root, "osrs243", None, force=True,
-                                    lanes_named=["lane_b"])
-        self.assertEqual(stats["lanes"], ["lane_b"])
-        with self.assertRaises(init.Gap):
-            init.generate(self.root, "osrs243", None, force=True, lanes_named=["nope"])
-        with self.assertRaises(init.Gap):
-            init.generate(self.root, "osrs243", None, force=True,
-                          lanes_named=["lane_a", "lane_a"])
-
-    def test_lane_member_index(self):
-        # An included lane's member index: a snapshot of the base's ids (kept
-        # as the base names them) plus its own, which become a pinned client
-        # table. A name its ledger allocates stays the ledger's.
-        put(self.root, "ported/lane_a/configs/all.varp.compack",
-            "0=old_name_of_mcannon\n5=curses_varp\n6=lane_npc\n")
-        put(self.root, "ported/lane_a/pack/varp.names", "6=lane_npc\n")
-        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_a"])
-        out = os.path.join(self.root, "pack/osrs243")
-        self.assertEqual(body(read(out, "tables/lane_a.varp.compack")), ["5=curses_varp"])
-        self.assertIn("16 = varp @ ../../configs/all.varp.compack tables/lane_a.varp.compack",
-                      body(read(out, "2_configs.client.pack")))
-        self.assertEqual(stats["lane_compack"], 1)
-        # Not built in: not read.
-        path, stats = init.generate(self.root, "osrs243", None, force=True)
-        self.assertNotIn("lane_a.varp.compack", read(out, "2_configs.client.pack"))
-        # An added name the base holds at another id is an error.
-        put(self.root, "ported/lane_a/configs/all.varp.compack", "7=mcannon\n")
-        with self.assertRaises(init.Gap) as cm:
-            init.generate(self.root, "osrs243", None, force=True, lanes_named=["lane_a"])
-        self.assertIn("mcannon is 7 here and 0", str(cm.exception))
-
-    def test_lane_member_index_shared(self):
-        # Two included lanes carrying the same added record (curses and
-        # summoning both hold varbit 20411): the first lane's table has it,
-        # the second's skips it, as cachepack's layering does. The same name
-        # at another id in the later lane is an error.
-        put(self.root, "ported/lane_a/configs/all.varp.compack", "5=shared_varp\n")
-        put(self.root, "ported/lane_b/configs/all.varp.compack", "5=shared_varp\n8=b_varp\n")
-        path, stats = init.generate(self.root, "osrs243", None, lanes_named=["lane_a", "lane_b"])
-        out = os.path.join(self.root, "pack/osrs243")
-        self.assertEqual(body(read(out, "tables/lane_a.varp.compack")), ["5=shared_varp"])
-        self.assertEqual(body(read(out, "tables/lane_b.varp.compack")), ["8=b_varp"])
-        self.assertEqual(stats["lane_compack"], 2)
-        put(self.root, "ported/lane_b/configs/all.varp.compack", "9=shared_varp\n")
-        with self.assertRaises(init.Gap) as cm:
-            init.generate(self.root, "osrs243", None, force=True, lanes_named=["lane_a", "lane_b"])
-        self.assertIn("shared_varp is 9 here and 5", str(cm.exception))
 
     def test_hash_matches_rscache(self):
         # hash_djb2 over signed chars (RSCache_ArchiveNameHashDat2).
@@ -332,15 +266,6 @@ class Tree(unittest.TestCase):
         with self.assertRaises(SystemExit):
             init.generate(self.root, "osrs243", None)
         init.generate(self.root, "osrs243", None, force=True)
-
-    def test_gap_conflicting_ledgers(self):
-        # Two pins of one name must agree (a lane may pin a name the root
-        # numbers, never re-pin one the root pins).
-        put(self.root, "pack/osrs243/npc.names", "27400=td_melee\n27401=td_server\n")
-        put(self.root, "ported/lane_a/pack/npc.names", "27999=td_server\n")
-        with self.assertRaises(init.Gap) as cm:
-            init.generate(self.root, "osrs243", None)
-        self.assertIn("`td_server` is pinned at 27401 and at 27999", str(cm.exception))
 
     def test_gap_name_with_space(self):
         put(self.root, "pack/osrs243/7_models.pack", "0=npc/goblin extra(1)\n")
@@ -424,7 +349,7 @@ class Tree(unittest.TestCase):
                       world_roots=["configs/torirs"])
         out = os.path.join(self.root, "pack/torirs")
         rc = read(out, "pack_revconfig_torirs.ini")
-        self.assertIn("configs = configs ported/lane_b/configs configs/torirs server/scripts", rc)
+        self.assertIn("configs = configs configs/torirs server/scripts", rc)
         self.assertIn("statements = ../osrs243", rc)
         self.assertNotIn("client =", rc)
         configs = body(read(out, "2_configs.client.pack"))
@@ -448,6 +373,42 @@ class Tree(unittest.TestCase):
             init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
+
+    def test_two_worlds(self):
+        """A world on another (torirs_extras on torirs): the last root's tables
+        are the world's and restate every earlier root's names; a record file
+        sits directly in its world folder."""
+        put(self.root, "configs/torirs/.revision", "torirs\n")
+        put(self.root, "configs/torirs/npc.names", "5=ours\n")
+        put(self.root, "configs/torirs/ours.npc", "[ours]\nname=O\n")
+        put(self.root, "configs/extras/.revision", "extras\n")
+        put(self.root, "configs/extras/npc.names", "5=ours\n6=fam\n")
+        put(self.root, "configs/extras/fam.npc", "[fam]\nname=F\n")
+        inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
+                     12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        roots = ["configs/torirs", "configs/extras"]
+        init.generate(self.root, "extras", None, pure=True, inventory=inventory,
+                      world_roots=roots)
+        out = os.path.join(self.root, "pack/extras")
+        self.assertIn("configs = configs configs/torirs configs/extras server/scripts",
+                      read(out, "pack_revconfig_extras.ini"))
+        self.assertIn("9 = npc @ ../../configs/all.npc.compack ../../configs/extras/npc.names",
+                      body(read(out, "2_configs.client.pack")))
+        # The extras table must restate torirs's names.
+        put(self.root, "configs/extras/npc.names", "6=fam\n")
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "extras", None, pure=True, inventory=inventory,
+                          world_roots=roots, force=True)
+        self.assertIn("ours", str(e.exception))
+        # A record in a subfolder of a world would pack as a server overlay.
+        put(self.root, "configs/extras/npc.names", "5=ours\n6=fam\n")
+        os.makedirs(os.path.join(self.root, "configs/extras/sub"))
+        os.rename(os.path.join(self.root, "configs/extras/fam.npc"),
+                  os.path.join(self.root, "configs/extras/sub/fam.npc"))
+        with self.assertRaises(init.Gap) as e:
+            init.generate(self.root, "extras", None, pure=True, inventory=inventory,
+                          world_roots=roots, force=True)
+        self.assertIn("sub/fam.npc", str(e.exception))
 
     def test_spawns_behind_a_link(self):
         """A lane mirrors the tree with directory links: a .spawn behind one is
@@ -620,7 +581,6 @@ class Revision(unittest.TestCase):
         path, stats = init.generate(self.root, "osrs243", "/caches/cache.osrs243")
         rc = read(os.path.dirname(path), "pack_revconfig_osrs243.ini")
         self.assertNotIn("osrs1", rc)
-        self.assertEqual(stats["lanes"], ["lane_b"])
 
     def test_regenerate_is_stable(self):
         _, first = self.gen()

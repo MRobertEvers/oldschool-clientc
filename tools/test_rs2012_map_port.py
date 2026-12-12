@@ -139,7 +139,7 @@ SCRIPT_PLACED_FLOOR_STATES = {
 # Every one of the six is 12x18 at rev 727; §16 of LARGE_LOCS_PAINTER.md has the
 # per-model overhang that decides which of them also needs the length.
 FLOOR_STATE_SOURCE_SIZE = (12, 18)
-QBD_SCRIPTS = Path("server/scripts/minigames/minigame_rs2012_qbd")
+QBD_SCRIPTS = Path("server/scripts/torirs_extras/rs2012_qbd")
 
 
 def read_inventory(

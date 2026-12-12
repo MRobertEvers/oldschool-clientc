@@ -18,7 +18,7 @@ import config_text
 ROOT = Path(__file__).resolve().parents[1]
 AREA = (
     ROOT
-    / "OSRS-Content/osrs-content/server/scripts/areas/area_rs2012_tormented_demons"
+    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_tormented_demons"
 )
 SCRIPT = AREA / "scripts/rs2012_td_encounter.rs2"
 CONSTANTS = AREA / "configs/rs2012_tormented_demons.constant"
@@ -26,10 +26,10 @@ VARPS = AREA / "configs/rs2012_tormented_demons.varp"
 LOGOUT = ROOT / "OSRS-Content/osrs-content/server/scripts/player/logout.rs2"
 DEATH = ROOT / "OSRS-Content/osrs-content/server/scripts/player/death.rs2"
 SOURCE_MAP = (
-    ROOT / "OSRS-Content/osrs-content/ported/rs2012_qbd_td/maps/m39_91.jl2"
+    ROOT / "OSRS-Content/osrs-content/maps/torirs_extras/m39_91.jl2"
 )
 SOURCE_LOCS = (
-    ROOT / "OSRS-Content/osrs-content/ported/rs2012_qbd_td/configs/rs2012.loc"
+    ROOT / "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.loc"
 )
 
 

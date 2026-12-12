@@ -63,7 +63,10 @@ def walk(content, root, skip):
             keep.append(d)
         dirnames[:] = keep
         for f in filenames:
-            if not f.startswith(".") and f.endswith(SOURCES):
+            # A file the list replaces (`<official> -> <copy>`) is an
+            # exclusion of one file, written like a folder's.
+            if not f.startswith(".") and f.endswith(SOURCES) and \
+                    not any(rel_dir + "/" + f == s for s in skip):
                 out.append(rel_dir + "/" + f)
     return out
 

@@ -34161,9 +34161,14 @@ ToriRSServer_WorldSelftest(void)
                     who->stat_boosted[i] = who->stat_level[i];
             }
             handle_cheat(srv, cmd_maxstats, (int)sizeof(cmd_maxstats) - 1);
+            /* Summoning is a stat only in a world that has it (torirs_extras's
+             * stat.pack); osrs243's and torirs's cheats leave stat 24 alone. */
+            int has_summoning = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_STAT, "summoning") ==
+                                TORIRSSERVER_STAT_SUMMONING;
             for( int i = 0; i < TORIRSSERVER_STAT_COUNT; i++ )
             {
-                if( i == TORIRSSERVER_STAT_SAILING )
+                if( i == TORIRSSERVER_STAT_SAILING ||
+                    (i == TORIRSSERVER_STAT_SUMMONING && !has_summoning) )
                     continue;
                 if( who->stat_level[i] != 99 || who->stat_boosted[i] != 99 )
                     unmaxed = i;
@@ -34180,7 +34185,8 @@ ToriRSServer_WorldSelftest(void)
             handle_cheat(srv, cmd_jas, (int)sizeof(cmd_jas) - 1);
             for( int i = 0; i < TORIRSSERVER_STAT_COUNT; i++ )
             {
-                if( i == TORIRSSERVER_STAT_SAILING )
+                if( i == TORIRSSERVER_STAT_SAILING ||
+                    (i == TORIRSSERVER_STAT_SUMMONING && !has_summoning) )
                     continue;
                 if( who->stat_boosted[i] != 255 )
                     unboosted = i;

@@ -57,7 +57,7 @@ HEADER = """// Generated: every growing-crop morph of a farming patch, in one ca
 // hardwood, spirit, calquat, celastrus, crystal, redwood, cactus, mushroom,
 // belladonna), minus every weeds / bare-patch state.
 //
-// See pack/category.pack for why the category exists. Regenerate rather than
+// See pack/osrs243/category.pack for why the category exists. Regenerate rather than
 // hand-edit: `tools/gen_farming_crop_category.py`.
 """
 

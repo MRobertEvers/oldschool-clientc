@@ -36,7 +36,7 @@ from summoning_script_sources import definition, script_dir
 
 
 REPO = Path(__file__).resolve().parents[1]
-LANE = REPO / "OSRS-Content/osrs-content/server/scripts/ported_scape2009_summoning"
+LANE = REPO / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
 TABLE = LANE / "scripts/summoning_combat_table.rs2"
 CONFIGS = LANE / "configs"
 AUDIT = REPO / "docs/summoning_port/familiar_normal_combat_530.csv"

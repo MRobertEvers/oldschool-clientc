@@ -63,29 +63,29 @@ def obj_ledger() -> dict[int, int]:
 
 def main() -> None:
     reward = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
+        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
         "rs2012_qbd_reward_items.rs2"
     )
     coffer = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
+        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
         "rs2012_qbd_rewards.rs2"
     )
     qbd_selftest = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/"
+        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
         "rs2012_qbd_selftest.rs2"
     )
     qbd_obj = read_config(
-        "server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.obj"
+        "server/scripts/torirs_extras/rs2012_qbd/configs/rs2012_qbd.obj"
     )
     qbd_rows = read_config(
-        "server/scripts/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.dbrow"
+        "server/scripts/torirs_extras/rs2012_qbd/configs/rs2012_qbd.dbrow"
     )
-    imported = read_config("ported/rs2012_qbd_td/configs/rs2012.obj")
+    imported = read_config("configs/torirs_extras/rs2012.obj")
     # The Royal bindings moved out of `skill_crafting/.../leather.rs2` when this
     # lane became one a build may leave out: a base file may not name
     # `rs2012_obj_24374`. The panel and the batch loop they call are still base.
     leather = read(
-        "server/scripts/minigames/minigame_rs2012_qbd/scripts/rs2012_royal_leather.rs2"
+        "server/scripts/torirs_extras/rs2012_qbd/scripts/rs2012_royal_leather.rs2"
     )
     tanner = read("server/scripts/areas/alkharid/scripts/tanner.rs2")
     sbott = read("server/scripts/areas/area_canifis/scripts/sbott.rs2")

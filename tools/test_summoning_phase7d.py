@@ -14,7 +14,7 @@ REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 CLIENT = REPO / "src/torirs"
 CACHE = REPO / "cache.osrs239.summoning"
-SCRIPTS = CONTENT / "server/scripts/build_summoning"
+SCRIPTS = CONTENT / "server/scripts/build_torirs_extras"
 MANIFEST = REPO / "manifests/manifest_osrs239.ini"
 OUT = REPO / "build/summoning-phase7d"
 NPC, ITEM, BODY, HEAD, READY = 27300, 47300, 123000, 123001, 25300
@@ -59,7 +59,7 @@ def main() -> int:
             errors.append(message)
 
     ledger = CONTENT / "port/summoning_clockwork_cat_530.map"
-    script_root = CONTENT / "server/scripts/ported_scape2009_summoning/scripts"
+    script_root = CONTENT / "server/scripts/torirs_extras/summoning/scripts"
     pet_script_path = script_root / "summoning_pet_clockwork_cat.rs2"
     core_script_path = script_root / "summoning_core.rs2"
     for path in (

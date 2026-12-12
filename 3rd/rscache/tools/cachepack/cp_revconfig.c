@@ -18,6 +18,7 @@
 
 #include <assert.h>
 #include <dirent.h>
+#include <limits.h>
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -939,6 +940,55 @@ rv_config_type(
                            (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
         snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]), "%s",
                  dir);
+    }
+    /* A world built on another world (torirs_extras on torirs) lists both
+     * world folders as [sources] configs roots but states ONE table per type,
+     * its own, which restates the other's names. The other folder's records
+     * are still the world's records: when this output already reads a world
+     * folder's records, every `.revision` configs root holding a table of the
+     * type is one too (configs/torirs/torirslive.enum in torirs_extras). */
+    {
+        int world_output = 0;
+
+        for( int r = 0; r < ctx->client_root_count && !world_output; r++ )
+        {
+            char marker[1100];
+            struct stat st;
+
+            snprintf(marker, sizeof(marker), "%s/.revision", ctx->client_roots[r]);
+            world_output = stat(marker, &st) == 0;
+        }
+        for( int r = 0; world_output && r < g_rv.root_count; r++ )
+        {
+            char dir[1100];
+            char probe[1200];
+            char real[PATH_MAX];
+            struct stat st;
+            int dup = 0;
+
+            snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, g_rv.roots[r]);
+            snprintf(probe, sizeof(probe), "%s/.revision", dir);
+            if( stat(probe, &st) != 0 )
+                continue;
+            snprintf(probe, sizeof(probe), "%s/%s.names", dir, type->name);
+            if( stat(probe, &st) != 0 || !realpath(dir, real) )
+                continue;
+            for( int c = 0; c < ctx->client_root_count && !dup; c++ )
+            {
+                char other[PATH_MAX];
+
+                dup = realpath(ctx->client_roots[c], other) && strcmp(other, real) == 0;
+            }
+            if( dup )
+                continue;
+            if( ctx->client_root_count >=
+                (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])) )
+                return rv_fail(&b->pending, group->pack, group->line,
+                               "%s: more than %d folders of world records", type->name,
+                               (int)(sizeof(ctx->client_roots) / sizeof(ctx->client_roots[0])));
+            snprintf(ctx->client_roots[ctx->client_root_count++], sizeof(ctx->client_roots[0]),
+                     "%s", real);
+        }
     }
     cp_client_capture_begin();
     ok = cp_client_pack_type(ctx, (enum CP_TypeId)t, edit, b->table_id, &records, &failed);

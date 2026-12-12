@@ -25,7 +25,7 @@ def main() -> int:
     parser.add_argument(
         "--scripts",
         type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_summoning",
+        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_torirs_extras",
     )
     parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4d")

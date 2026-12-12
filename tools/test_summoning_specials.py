@@ -29,7 +29,7 @@ ORBS_INTERFACE = REPO / (
 )
 SPECIAL_MANIFEST = REPO / "docs/summoning_port/special_move_assets_530.ini"
 COMBAT_PROFILES = REPO / (
-    "OSRS-Content/osrs-content/server/scripts/ported_scape2009_summoning/"
+    "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/"
     "configs/summoning_special_combat.npc"
 )
 

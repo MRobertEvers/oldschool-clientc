@@ -520,7 +520,7 @@ def cmd_write_sounds(src, path):
         "// Source: rsmod api/cache-enricher/.../obj/objs.toml `sound_stance1..4` and",
         "// `equipment_sound`, keyed by the same gameval obj names this tree uses.",
         "//",
-        "// Values are the sound's own name in pack/4_soundeffects.pack — Jagex's",
+        "// Values are the sound's own name in pack/osrs243/4_soundeffects.pack — Jagex's",
         "// config names, via tools/gen_sound_names.py. So these are mediated through",
         "// a name that must resolve in this cache, exactly like the anim overlays,",
         "// rather than carrying a raw id across trees.",
@@ -575,7 +575,7 @@ def cmd_write(src, path, shard, families="all"):
         "// runelite-api/.../gameval/AnimationID.java. Every name below resolves in",
         "// this tree's configs/all.seq; the writer refuses any that does not.",
         "//",
-        "// Sounds are `synth_<id>`, which is what pack/4_soundeffects.pack calls",
+        "// Sounds are `synth_<id>`, which is what pack/osrs243/4_soundeffects.pack calls",
         "// them — the id IS the name for that namespace.",
         "",
     ]

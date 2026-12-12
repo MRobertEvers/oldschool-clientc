@@ -1283,6 +1283,23 @@ path_is_within(const char* path, const char* prefix)
     return path[length] == '\0' || path[length] == '/';
 }
 
+/* An exclusion that names one script: the official file a world's `--sources`
+ * list replaces with its own copy (`<official> -> <copy>`, ssc_main.c). A
+ * folder exclusion stops the walk before it gets here. */
+static int
+path_excluded(
+    const char* path,
+    const char* const* excludes,
+    int exclude_count)
+{
+    for( int i = 0; i < exclude_count; i++ )
+    {
+        if( strcmp(path, excludes[i]) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 struct WalkFile
 {
     char* path;
@@ -1339,6 +1356,8 @@ walk_sources(
             continue;
         }
         if( length < 4 || strcmp(entry->d_name + length - 4, ".rs2") != 0 )
+            continue;
+        if( path_excluded(path, excludes, exclude_count) )
             continue;
         if( stat(path, &info) != 0 )
             continue;

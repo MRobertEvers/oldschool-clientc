@@ -15,7 +15,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
 SUMMONING_LANE = CONTENT / "ported/scape2009_summoning"
-SUMMONING_SCRIPTS = CONTENT / "server/scripts/ported_scape2009_summoning"
+SUMMONING_SCRIPTS = CONTENT / "server/scripts/torirs_extras/summoning"
 
 
 def main() -> int:
@@ -25,7 +25,7 @@ def main() -> int:
     parser.add_argument(
         "--scripts",
         type=Path,
-        default=CONTENT / "server/scripts/build_summoning",
+        default=CONTENT / "server/scripts/build_torirs_extras",
     )
     parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-phase4f")

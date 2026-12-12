@@ -37,7 +37,7 @@ def main() -> int:
     if args.off is None:
         args.off = args.tree / "server/scripts/build"
     if args.on is None:
-        args.on = args.tree / "server/scripts/build_summoning"
+        args.on = args.tree / "server/scripts/build_torirs_extras"
 
     errors: list[str] = []
     checked = 0
@@ -48,7 +48,7 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    lane = args.tree / "server/scripts/ported_scape2009_summoning"
+    lane = args.tree / "server/scripts/torirs_extras/summoning"
     scripts = script_dir(args.tree)
     paths = script_paths(scripts)
     source = read_all(scripts)
@@ -169,7 +169,7 @@ def main() -> int:
     # Every staged pouch exposes Summon through interface operation four; a
     # mismatched or absent server trigger falls through to the default message.
     pouch_configs = sorted(
-        (args.tree / "ported/scape2009_summoning/configs").glob("summoning_cohort_*.obj")
+        (args.tree / "configs/torirs_extras").glob("summoning_cohort_*.obj")
     )
     summon_pouches = [
         header
@@ -229,46 +229,46 @@ def main() -> int:
     )
 
     client_obj = config_text.read_text(
-        args.tree / "ported/scape2009_summoning/configs/summoning_cohort_spirit_wolf.obj",
+        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.obj",
         encoding="utf-8"
     )
     wolf_ledger = (args.tree / "port/summoning_wolf_whistle_530.map").read_text(
         encoding="utf-8"
     )
     # The lane's obj name table: the charm is client-visible, so it is pinned.
-    wolf_obj_names = (args.tree / "ported/scape2009_summoning/pack/obj.names").read_text(
+    wolf_obj_names = (args.tree / "configs/torirs_extras/obj.names").read_text(
         encoding="utf-8"
     )
     client_npc = config_text.read_text(
-        args.tree / "ported/scape2009_summoning/configs/summoning_cohort_spirit_wolf.npc",
+        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.npc",
         encoding="utf-8"
     )
     dread_obj = config_text.read_text(
-        args.tree / "ported/scape2009_summoning/configs/summoning_cohort_dreadfowl.obj",
+        args.tree / "configs/torirs_extras/summoning_cohort_dreadfowl.obj",
         encoding="utf-8")
     dread_npc = config_text.read_text(
-        args.tree / "ported/scape2009_summoning/configs/summoning_cohort_dreadfowl.npc",
+        args.tree / "configs/torirs_extras/summoning_cohort_dreadfowl.npc",
         encoding="utf-8")
     familiar_cs2 = (
-        args.tree / "ported/scape2009_summoning/scripts/summoning_familiar_init.cs2"
+        args.tree / "scripts/torirs_extras/summoning_familiar_init.cs2"
     ).read_text(encoding="utf-8")
     sidebar_cs2 = (
-        args.tree / "ported/scape2009_summoning/scripts/summoning_sidebar_layout.cs2"
+        args.tree / "scripts/torirs_extras/summoning_sidebar_layout.cs2"
     ).read_text(encoding="utf-8")
     wornitems_overlay = (
         args.tree
         / "ported/scape2009_summoning/interface_overlays/interfaces/wornitems.if"
     ).read_text(encoding="utf-8")
     interface_pack = (
-        args.tree / "ported/scape2009_summoning/pack/3_interfaces.pack"
+        args.tree / "configs/torirs_extras/3_interfaces.pack"
     ).read_text(encoding="utf-8")
     familiar_if = (
-        args.tree / "ported/scape2009_summoning/interfaces/summoning_familiar.if"
+        args.tree / "interfaces/torirs_extras/summoning_familiar.if"
     ).read_text(encoding="utf-8")
     constants = (lane / "configs/summoning.constant").read_text(encoding="utf-8")
     expect("ifop4=Summon" in client_obj, "Spirit wolf pouch does not expose its bound operation")
     obelisk = config_text.read_text(
-        args.tree / "ported/scape2009_summoning/configs/summoning_cohort_spirit_wolf.loc",
+        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.loc",
         encoding="utf-8"
     )
     expect(

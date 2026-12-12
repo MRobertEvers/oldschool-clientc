@@ -39,7 +39,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-SCRIPT_LANE = CONTENT / "server/scripts/ported_scape2009_summoning"
+SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks the runtime half here for a reason unrelated to instances. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree.
@@ -65,7 +65,7 @@ def main() -> int:
     parser.add_argument("--client", type=Path, default=CLIENT)
     parser.add_argument("--cache", type=Path, default=REPO / "cache.osrs239.summoning")
     parser.add_argument(
-        "--scripts", type=Path, default=CONTENT / "server/scripts/build_summoning"
+        "--scripts", type=Path, default=CONTENT / "server/scripts/build_torirs_extras"
     )
     parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
     parser.add_argument("--out", type=Path, default=REPO / "build/summoning-instance")

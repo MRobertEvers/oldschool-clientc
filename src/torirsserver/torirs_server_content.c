@@ -1406,6 +1406,102 @@ load_ported_pack_symbols(const char* dir)
     return loaded;
 }
 
+/*
+ * A world's own groups (configs/<world>/<index>_<name>.pack: the extras world's
+ * interfaces and sound effects, docs/PACK_REVCONFIG.md "The extras world"),
+ * layered over the tree's packs as a lane's were. The world is the boot's
+ * (g_boot_world); a world with no such file adds nothing. Its interfaces'
+ * children come from the `file("...")` each line names
+ * (interfaces/<file>.compack): a child the tree's interface already has must
+ * keep its name, so a world adds children and renames none.
+ */
+static int pack_kind_is_config(enum ToriRSServerPackKind kind);
+
+static int
+load_world_pack_symbols(const char* dir)
+{
+    char path[1400];
+    char raw[512];
+    FILE* in;
+    int loaded = 0;
+
+    if( !g_boot_world[0] || g_names_rev[0] )
+        return 0;
+    for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
+    {
+        if( kind == TORIRSSERVER_PACK_COMPONENT || pack_kind_is_config((enum ToriRSServerPackKind)kind) )
+            continue;
+        if( g_names_from_cache &&
+            (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
+            continue; /* the server cache's table (content_load_symbols) */
+        snprintf(path, sizeof(path), "%s/configs/%s/%s.pack", dir, g_boot_world,
+                 pack_kind_name((enum ToriRSServerPackKind)kind));
+        loaded += pack_load(&g_packs[kind], path, 1);
+    }
+    snprintf(path, sizeof(path), "%s/configs/%s/3_interfaces.pack", dir, g_boot_world);
+    in = fopen(path, "rb");
+    while( in && fgets(raw, sizeof(raw), in) )
+    {
+        char* at = strstr(raw, "file(\"");
+        char* end;
+        char* name;
+        int iface_id;
+        struct Pack children;
+        char compack[1400];
+
+        if( raw[0] < '0' || raw[0] > '9' || !at )
+            continue;
+        iface_id = atoi(raw);
+        at += 6;
+        end = strchr(at, '"');
+        if( !end )
+            continue;
+        *end = '\0';
+        name = strchr(raw, '=');
+        if( !name )
+            continue;
+        name++;
+        while( *name == ' ' || *name == '\t' )
+            name++;
+        name[strcspn(name, " \t")] = '\0';
+        memset(&children, 0, sizeof(children));
+        snprintf(compack, sizeof(compack), "%s/interfaces/%s.compack", dir, at);
+        if( pack_load(&children, compack, 0) == 0 )
+        {
+            CONTENT_ERROR("%s: interface %s names %s, which has no children\n", path, name, compack);
+            pack_names_free(&children);
+            ToriMem_Free(ToriMem_ServerContent(), children.entries);
+            continue;
+        }
+        for( int c = 0; c < children.count; c++ )
+        {
+            char full[512];
+            int uid;
+            const char* existing;
+
+            if( children.entries[c].id < 0 || children.entries[c].id > 0xffff )
+                continue;
+            snprintf(full, sizeof(full), "%s:%s", name, children.entries[c].name);
+            uid = (iface_id << 16) | children.entries[c].id;
+            existing = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_COMPONENT, uid);
+            if( existing )
+            {
+                if( strcmp(existing, full) != 0 )
+                    CONTENT_ERROR("%s: component %d:%d is both `%s` and `%s`\n", compack, iface_id,
+                                  children.entries[c].id, existing, full);
+                continue;
+            }
+            pack_add(&g_packs[TORIRSSERVER_PACK_COMPONENT], full, uid, 1);
+            loaded++;
+        }
+        pack_names_free(&children);
+        ToriMem_Free(ToriMem_ServerContent(), children.entries);
+    }
+    if( in )
+        fclose(in);
+    return loaded;
+}
+
 /**
  * 1 when this kind's records are files of a config archive, so its index is a
  * `.compack` beside `configs/all.<type>` rather than a pack in `pack/`.
@@ -4436,6 +4532,8 @@ content_load_symbols(
     /* After the loop: it needs the interface pack to already be loaded. */
     symbols += load_component_symbols_from_root(dir, 0);
     symbols += load_ported_component_symbols(dir);
+    /* After the tree's components: the world's interfaces add to them. */
+    symbols += load_world_pack_symbols(dir);
 
     /* Packs are immutable from here through boot and runtime. Keep their
      * insertion-order arrays for walking and diagnostics, and build sorted
@@ -4643,6 +4741,35 @@ ToriRSServer_ContentLoad(
     {
         snprintf(path, sizeof(path), "%s/server/scripts", dir);
         walk_configs(path, ".constant", load_constant_config);
+        /* A world's own script folders (server/scripts/torirs/, marked
+         * `.revision`, so the walk above does not enter them) are the
+         * directory lines of its list after the first, as sscompile reads
+         * them (pack/<world>/scripts.sources). */
+        if( g_boot_world[0] )
+        {
+            char list[1024];
+            char raw[1024];
+            int dirs = 0;
+            FILE* in;
+
+            snprintf(list, sizeof(list), "%s/pack/%s/scripts.sources", dir, g_boot_world);
+            in = fopen(list, "rb");
+            while( in && fgets(raw, sizeof(raw), in) )
+            {
+                char* line = ToriRSServer_ContentCleanLine(raw);
+                size_t length = strlen(line);
+
+                if( line[0] == ';' || length == 0 || line[length - 1] != '/' ||
+                    strstr(line, " -> ") )
+                    continue;
+                if( dirs++ == 0 )
+                    continue;
+                snprintf(path, sizeof(path), "%s/%.*s", dir, (int)(length - 1), line);
+                walk_configs(path, ".constant", load_constant_config);
+            }
+            if( in )
+                fclose(in);
+        }
     }
     {
         int param_types = load_param_types_pack(pack);
