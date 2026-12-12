@@ -420,6 +420,15 @@ class Tree(unittest.TestCase):
                           world_roots=["configs/torirs"], force=True)
         self.assertIn("stray", str(e.exception))
 
+    def test_spawns_behind_a_link(self):
+        """A lane mirrors the tree with directory links: a .spawn behind one is
+        still the tree's, and its map spawns index is still written."""
+        real = os.path.join(self.root, "elsewhere", "areas")
+        put(self.root, "elsewhere/areas/m50_50.spawn", "==== NPC ====\nman 3200 3200 0\n")
+        os.makedirs(os.path.join(self.root, "server", "scripts"), exist_ok=True)
+        os.symlink(real, os.path.join(self.root, "server", "scripts", "areas"))
+        self.assertTrue(init.has_spawns(self.root))
+
     def test_world_maps(self):
         """A world's own copy of a map square (maps/torirs/m50_50.*, what the
         editor saves on a world) is the cache group's file("torirs/m50_50")."""
@@ -434,6 +443,13 @@ class Tree(unittest.TestCase):
         maps = body(read(os.path.join(self.root, "pack/torirs"), "5_maps.pack"))
         self.assertIn('12850 = m50_50 file("torirs/m50_50")', maps)
         self.assertIn("12851 = m50_51", maps)
+        # A square the cache lacks: its group is (x << 8) | z, in id order.
+        put(self.root, "maps/torirs/m50_49.jm2", "==== MAP ====\n")
+        init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
+                      world_roots=["configs/torirs"], force=True)
+        maps = body(read(os.path.join(self.root, "pack/torirs"), "5_maps.pack"))
+        self.assertEqual(maps[:3], ['12849 = m50_49 file("torirs/m50_49")',
+                                    '12850 = m50_50 file("torirs/m50_50")', "12851 = m50_51"])
 
     def test_world_server_names(self):
         """A world's own server-only name (an unpinned line of its table) is

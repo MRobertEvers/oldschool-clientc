@@ -201,6 +201,12 @@ boot_load_pack(
     {
         ToriRSServer_ContentLoad(content_dir, pack);
         failed |= ToriRSServer_ContentSpawnsRefused();
+        if( ToriRSServer_ContentWorldTablesRefused() )
+        {
+            fprintf(stderr, "torirsserver: REFUSING TO BOOT: the world's own name tables are missing (above); "
+                            "a world-less boot would name none of its records\n");
+            failed = 1;
+        }
     }
 
     /* 2b. npc, loc and obj server bands, and the db. */

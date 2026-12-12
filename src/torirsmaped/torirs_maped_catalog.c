@@ -1702,7 +1702,9 @@ cat_parse_spawn(
 }
 
 /** The square's key from its file path: "maps/m50_50.jm2" -> "m50_50",
- *  "ported/l/maps/m16_101.jl2" -> "ported/l/maps/m16_101". */
+ *  "ported/l/maps/m16_101.jl2" -> "ported/l/maps/m16_101", a world's
+ *  "maps/torirs/m30_30.jm2" -> "maps/torirs/m30_30" (its storage, as
+ *  cat_square_storage_index matches it). */
 static void
 cat_square_key(
     const char* path,
@@ -1711,7 +1713,7 @@ cat_square_key(
 {
     const char* dot = strrchr(path, '.');
     size_t length = dot ? (size_t)(dot - path) : strlen(path);
-    if( strncmp(path, "maps/", 5) == 0 )
+    if( strncmp(path, "maps/", 5) == 0 && !strchr(path + 5, '/') )
     {
         path += 5;
         length -= 5;
@@ -2588,6 +2590,17 @@ cat_lanes(
     int cap = 0;
 
     cat_lanes_add(&lanes, &count, &cap, "maps");
+    /* The active world's own squares (cat_world_note ran first). */
+    if( g_cat_world[0] )
+    {
+        char world_maps[CAT_PATH_MAX];
+        struct stat st;
+
+        snprintf(world_maps, sizeof(world_maps), "maps/%s", g_cat_world);
+        snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, world_maps);
+        if( stat(dir_path, &st) == 0 && S_ISDIR(st.st_mode) )
+            cat_lanes_add(&lanes, &count, &cap, world_maps);
+    }
     snprintf(dir_path, sizeof(dir_path), "%s/ported", catalog->content_dir);
     dir = opendir(dir_path);
     while( dir && (entry = readdir(dir)) != NULL )
@@ -4519,8 +4532,10 @@ cat_classify_path(
         }
         return k_cat_roots[r].classify(rel_dir, name, out_type, out_kind);
     }
-    /* maps/, or a lane's: "ported/<lane>/maps" (cat_lanes). */
-    if( strcmp(rel_dir, "maps") != 0 )
+    /* maps/, the active world's "maps/<world>", or a lane's:
+     * "ported/<lane>/maps" (cat_lanes). */
+    if( strcmp(rel_dir, "maps") != 0
+        && !(g_cat_world[0] && strncmp(rel_dir, "maps/", 5) == 0 && strcmp(rel_dir + 5, g_cat_world) == 0) )
     {
         const char* lane = rel_dir + 7;
         const char* lane_end;

@@ -230,7 +230,10 @@ def lane_default_on(content, lane):
 def has_spawns(content):
     """Is there a `.spawn` file under SPAWNS_DIR? (Its files only: the grammar
     is the server's, src/torirsserver/torirs_spawn_text.h.)"""
-    for _, _, names in os.walk(os.path.join(content, SPAWNS_DIR)):
+    # Links followed: an editor lane mirrors the tree with directory links
+    # (torirsmaped/torirs_maped_lanes.h), and every .spawn of a lane is behind
+    # one -- unfollowed, a lane's pack revconfig lost its map spawns index.
+    for _, _, names in os.walk(os.path.join(content, SPAWNS_DIR), followlinks=True):
         if any(n.endswith(".spawn") for n in names):
             return True
     return False
@@ -317,6 +320,9 @@ def table_names(rows, pinned=None):
 CLIENT_KEYS = "server_client_keys.txt"
 
 # The kind folder each asset index's files sit in, under the content root.
+# The map index, and a map square's group name (m<x>_<z>).
+MAPS_INDEX = 5
+MAP_SQUARE = re.compile(r"^m(\d+)_(\d+)$")
 WORLD_KIND_DIRS = {3: "interfaces", 5: "maps", 6: "songs", 8: "sprites", 10: "binary", 12: "scripts"}
 
 
@@ -636,6 +642,28 @@ def generate(content, out_name, base, force=False, scripts=None, lanes_named=Non
                 fields += ' file("%s/%s")' % (out_name, name)
                 world_used.add((index, name))
             lines.append("%d = %s%s" % (gid, name, fields))
+        if index == MAPS_INDEX and world_files.get(index):
+            # A map square the cache lacks, made in the world: its group is
+            # numbered as the cache numbers every map group, (x << 8) | z,
+            # which the editor writes too (torirs_maped.c maped_world_map_line).
+            used_ids = {int(l.split("=", 1)[0]) for l in lines}
+            added = []
+            for name in sorted(world_files[index]):
+                if (index, name) in world_used:
+                    continue
+                m = MAP_SQUARE.match(name)
+                if not m:
+                    continue
+                gid = (int(m.group(1)) << 8) | int(m.group(2))
+                if gid in used_ids:
+                    raise Gap("maps/%s/%s: group %d is the cache's already" % (out_name, name, gid))
+                added.append((gid, '%d = %s file("%s/%s")' % (gid, name, out_name, name)))
+                used_ids.add(gid)
+                world_used.add((index, name))
+                stats["groups"] += 1
+            if added:
+                keyed = [(int(l.split("=", 1)[0]), l) for l in lines] + added
+                lines = [l for _, l in sorted(keyed, key=lambda t: t[0])]
         files[f] = header % f + "\n".join(lines) + "\n"
         client_packs[index] = f
 

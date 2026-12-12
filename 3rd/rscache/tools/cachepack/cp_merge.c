@@ -4,6 +4,7 @@
 #include "rscache_register.h"
 
 #include <assert.h>
+#include <sys/stat.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -456,6 +457,26 @@ cp_merge_rank_for(int index, const char* path)
      * lane) define its records, and the authored layer may still overlay them. */
     if( strstr(path, "/ported/") )
         return 2;
+    /* A world's own records (configs/<world>/, the folder a `.revision`
+     * marks) rank just above the cache's export, under every server overlay,
+     * generated (2) or authored (3): a record it states whole in place of the
+     * cache's -- a cache record the editor saved on the world -- keeps its
+     * server overlays over it, which replace its `param=default` as they
+     * replace the cache's. At the overlays' rank the two stood side by side
+     * and the pack refused the record (2026-12-12). */
+    {
+        char marker[4096];
+        struct stat st;
+        size_t const dir_length = (size_t)(base - path);
+
+        if( dir_length > 0 && dir_length < sizeof(marker) - 10 )
+        {
+            memcpy(marker, path, dir_length);
+            memcpy(marker + dir_length, ".revision", 10);
+            if( stat(marker, &st) == 0 )
+                return 1;
+        }
+    }
     return strstr(base, ".generated.") ? 2 : 3;
 }
 

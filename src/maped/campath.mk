@@ -27,7 +27,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_campath.c app/app_editor_campath.c
 test-editor-campath:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_campath_test $(TORIMEM_SRCS) editor/editor_campath.c \
-		editor/test/editor_campath_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_campath_test.c $(MAPED_TEST_LDFLAGS) -lm
 	./$(OBJ_DIR)/editor_campath_test
 
 test-editor: test-editor-campath

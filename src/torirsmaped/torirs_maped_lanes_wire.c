@@ -800,6 +800,34 @@ handle_lane_diff(
     ToriRSMapEd_BufFree(&payload);
 }
 
+/** The pack revconfig the session makes content for, regenerated in
+ *  `content` (make maped-pack-revconfig, the generator `make
+ *  pack-revconfig-<name>` runs): what a publish brings can add names or a
+ *  world's own record or square, which leave pack/<name>/'s generated files
+ *  stale. Appends what happened to `message`. */
+static void
+lanes_regenerate_tables(
+    const struct ToriRSMapEd* maped,
+    const char* content,
+    char* message,
+    size_t message_size)
+{
+    char command[3600];
+    size_t const at = strlen(message);
+    int rc;
+
+    if( !Editor_AllocPackRevconfig()[0] || !maped->repo_root[0] )
+        return;
+    snprintf(command, sizeof(command),
+        "make -C '%s/src' --no-print-directory -s maped-pack-revconfig TORIRSSERVER_CONTENT_DIR='%s' "
+        "MAPED_PACK_REVCONFIG=%s OBJVERIFY_SKIP=1 > /dev/null 2>&1",
+        maped->repo_root, content, Editor_AllocPackRevconfigLabel());
+    rc = system(command);
+    snprintf(message + at, message_size - at, rc == 0 ? "; pack/%s regenerated" :
+        "; pack/%s NOT regenerated (make -C src pack-revconfig-%s)", Editor_AllocPackRevconfigLabel(),
+        Editor_AllocPackRevconfigLabel());
+}
+
 /** LANE_PUBLISH once its target exists: this lane follows its base, then its
  *  changes go into `to`. `promoted`: `to` was made for it a moment ago (a
  *  promote), which the sentence says. `saved`: documents saved first. */
@@ -847,6 +875,7 @@ lanes_publish_into(
         size_t const at = strlen(message);
         snprintf(message + at, sizeof(message) - at, " (%d saved first)", saved);
     }
+    lanes_regenerate_tables(maped, to->content, message, sizeof(message));
     lanes_published(maped, TORIRSMAPED_LANE_PUBLISHED_PUBLISH, EDITOR_HOST_OK, message, to->name, &counts, 0);
 }
 

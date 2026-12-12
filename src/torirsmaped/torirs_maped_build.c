@@ -12,6 +12,7 @@
 
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
+#include "editor/editor_alloc.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -611,6 +612,9 @@ ToriRSMapEd_BuildCommand(
     else
         build_arg(out, "maped-run-build%s%s", "", "");
     build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+    /* The manifest's pack revconfig, regenerated first (maped-pack-revconfig). */
+    if( Editor_AllocPackRevconfig()[0] )
+        build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
     if( packs )
     {
         build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", lane->live_dir, "");
@@ -1968,6 +1972,13 @@ jobs_note_saved(
             int known = 0;
             int scratch = 0;
             if( !Editor_SquareKeyParse(rows[i].key, &map_x, &map_z) )
+                continue;
+            /* On a world a saved square is the world's own (maps/<world>/,
+             * square_move_to_world), which RUN's client -- the tree's own
+             * layout, cachepack pack --src -- does not build: naming it
+             * failed the RUN ("1 missing, 1 not in cache"). The world's
+             * client is pack/<world>'s (torirsserver-servcache-<world>). */
+            if( Editor_AllocActiveWorld() )
                 continue;
             /* Kept for the next session too -- unless it is a scratch
              * square this RUN wrote for its own length
