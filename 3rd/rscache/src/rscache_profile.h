@@ -204,8 +204,8 @@ RSCache_WideTypeBit(
     size_t length);
 
 /**
- * Parse a whitespace-separated wide set (`loc npc`, `all`, or empty for
- * none) into `*out_mask`. One spelling per set: the types in RSCACHE_WIDE_*
+ * Parse a whitespace-separated wide set (`loc npc`, `all`, `none` -- alone --
+ * or empty for none) into `*out_mask`. One spelling per set: the types in RSCACHE_WIDE_*
  * bit order, none twice (`npc loc` and `loc loc` are refused, the out-of-order
  * or repeated word in `bad`). Returns true, or false with the first unknown word
  * in `bad` (NUL-terminated, at most `bad_size` bytes) and *out_mask

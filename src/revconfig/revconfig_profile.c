@@ -622,6 +622,14 @@ RevConfigProfile_RequireFeatures(
     char const* cache_ini)
 {
     assert(profile);
+    if( profile->features.wide_ids[0] == '\0' )
+    {
+        TORIRS_ERR("revconfig: [features] wide_ids= is not stated (`none` or a set; the cache "
+            "INI, %s; or the ui INI, %s) -- every client revconfig states it\n",
+            cache_ini && cache_ini[0] ? cache_ini : "(none)",
+            ui_ini && ui_ini[0] ? ui_ini : "(none)");
+        abort();
+    }
     if( profile->features.inv_component_mirror >= 0 &&
         profile->features.rebuild_keys_skip_tutorial_squares >= 0 )
         return;

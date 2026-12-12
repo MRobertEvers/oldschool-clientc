@@ -368,6 +368,7 @@ struct TaskWorker_WorldRebuild
     struct pt pt;
     struct TaskWorker_WorldRebuildStart start;
     int32_t* varp_values;
+    int32_t* varp_high_ids;
     struct VarBitType* varbits;
     /* The start's window, as the shared gather and build take it. */
     struct TaskWorker_WorldRebuildWindow window;
@@ -1339,6 +1340,7 @@ TaskWorker_WorldRebuild_Free(struct ToriRS_Task* task_base)
     ToriMem_Free(ToriMem_Assets(), self->element_ids);
     ToriMem_Free(ToriMem_Assets(), self->part_starts);
     ToriMem_Free(ToriMem_Assets(), self->varp_values);
+    ToriMem_Free(ToriMem_Assets(), self->varp_high_ids);
     ToriMem_Free(ToriMem_Assets(), self->varbits);
     ToriMem_Free(ToriMem_Assets(), self);
 }
@@ -1370,7 +1372,8 @@ TaskWorker_WorldRebuild_Create(
     assert(self);
     memcpy(&self->start, start_bytes, sizeof(self->start));
     assert(start_size == (int)sizeof(self->start) + self->start.varp_count * (int)sizeof(int32_t) +
-                             self->start.varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit));
+                             self->start.varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit) +
+                             self->start.varp_high_count * (int)sizeof(int32_t));
     (void)start_size;
     tail = (uint8_t const*)start_bytes + sizeof(self->start);
 
@@ -1379,6 +1382,8 @@ TaskWorker_WorldRebuild_Create(
      * reads: the values, the varbit bounds, the readbit masks). */
     memset(&self->varps, 0, sizeof(self->varps));
     self->varps.varp_count = self->start.varp_count;
+    self->varps.varp_direct_count = self->start.varp_direct_count;
+    self->varps.varp_high_count = self->start.varp_high_count;
     self->varps.varbit_count = self->start.varbit_count;
     if( self->start.varp_count > 0 )
     {
@@ -1403,6 +1408,19 @@ TaskWorker_WorldRebuild_Create(
         }
     }
     self->varps.varbit_types = self->varbits;
+    /* The wide ids, after the varbits. No declared bits: an undeclared direct
+     * slot was never written, so it reads 0 here as it would by id. */
+    if( self->start.varp_high_count > 0 )
+    {
+        self->varp_high_ids =
+            ToriMem_Alloc(ToriMem_Assets(), (size_t)self->start.varp_high_count * sizeof(int32_t));
+        assert(self->varp_high_ids);
+        memcpy(self->varp_high_ids,
+               (uint8_t const*)varbits +
+                   (size_t)self->start.varbit_count * sizeof(struct TaskWorker_WorldRebuildVarbit),
+               (size_t)self->start.varp_high_count * sizeof(int32_t));
+    }
+    self->varps.varp_high_ids = self->varp_high_ids;
     memcpy(self->varps.readbit, self->start.readbit, sizeof(self->varps.readbit));
 
     /* The window, as the shared gather and build take it. An encrypted

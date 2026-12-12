@@ -2927,6 +2927,10 @@ exec_vars_read_varp(
     rs_cs2_settings_note_colour_varp(host, thread, varp_id);
     rs_cs2_settings_note_number_varp(host, thread, varp_id);
     assert(host->varps);
+    /* A script naming a varp the cache does not declare is a fault, not a
+     * silent 0 (the push still happens: the VM's stack shape is the script's). */
+    if( VarPManager_Slot(host->varps, varp_id) < 0 )
+        VarPManager_Fault(host->varps, varp_id, "CS2 PUSH_VAR");
     return CS2VM2_PushInt(thread, VarPManager_GetVarp(host->varps, varp_id));
 }
 

@@ -182,6 +182,7 @@ TorirsPack_WideRead(
     struct TorirsPack_Errors* errors)
 {
     int ok = 1;
+    int stated = 0;
     const struct RSCache_PackRevValue* last = NULL;
 
     assert(config);
@@ -201,10 +202,23 @@ TorirsPack_WideRead(
                                      "[ids] %s: this server reads only `wide`", value->key);
             continue;
         }
+        stated = 1;
         ctx.config = config;
         ctx.value = value;
         ctx.out = out;
         ctx.errors = errors;
+        {
+            uint32_t none_mask = 1;
+            char none_bad[8];
+
+            /* `none`: the narrow set, stated (RSCache_WideParse). */
+            if( RSCache_WideParse(value->value, &none_mask, none_bad, sizeof(none_bad)) &&
+                none_mask == 0 && strstr(value->value, "none") )
+            {
+                last = value;
+                continue;
+            }
+        }
         if( !for_words(value->value, wide_word, &ctx) )
         {
             ok = 0;
@@ -230,6 +244,12 @@ TorirsPack_WideRead(
         }
         last = value;
     }
+    /* Stated, always: `none` or a set. A pack revconfig that says nothing is
+     * refused, not read as narrow (docs/PACK_REVCONFIG.md: no optional keys). */
+    if( !stated )
+        return TorirsPack_ErrorAdd(errors, config->path, 0,
+                                   "[ids] wide is not stated: every pack revconfig says "
+                                   "`wide = none` or names its set");
     /* A set is a revision: the build is refused unless one speaks it. */
     if( ok && last && TorirsPack_WideMask(out) &&
         !RSCache_RevDerivedClient(

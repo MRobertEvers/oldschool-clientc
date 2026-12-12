@@ -194,10 +194,10 @@ test_boot(void)
     mkdir("build", 0755);
     mkdir(g_dir, 0755);
     /* Two pack revconfigs that differ in one pack file's content. */
-    put("pack_revconfig_a.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
+    put("pack_revconfig_a.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
                                 "[dat2_pack:server]\nmaster_index = 255\n32 = 32_a.pack\n");
     put("32_a.pack", "0 = stamp\n1 = client_ids\n2 = fields\n");
-    put("pack_revconfig_b.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
+    put("pack_revconfig_b.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
                                 "[dat2_pack:server]\nmaster_index = 255\n32 = 32_b.pack\n");
     put("32_b.pack", "0 = stamp\n1 = client_ids\n2 = fields\n3 = more\n");
     hash_a = layout_hash_of("pack_revconfig_a.ini");

@@ -6695,6 +6695,12 @@ ToriRSServer_VarbitFree(void);
 int
 ToriRSServer_VarpClientCount(void);
 
+/** The varp ids the client cache declares (the server pack's client half),
+ *  ascending, into `*out_ids` (owned here, valid until the next varbit load);
+ *  returns how many. 0 while no pack is loaded. */
+int
+ToriRSServer_VarpClientIds(const int32_t** out_ids);
+
 /**
  * The hitsplat id one VIEWER should be sent for a splat somebody dealt.
  *

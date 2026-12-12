@@ -117,7 +117,12 @@ struct TaskWorker_WorldRebuildStart
     int32_t chunk_count;
     int32_t chunks[TASKWORKER_WORLD_REBUILD_MAX_CHUNKS * 2];
     int32_t zones[TASKWORKER_WORLD_REBUILD_ZONES];
+    /* The varp values by SLOT (VarPManager's map): `varp_count` slots, ids
+     * below `varp_direct_count` their own slot, then `varp_high_count` wide
+     * ids, which follow the varbits in the message, ascending. */
     int32_t varp_count;
+    int32_t varp_direct_count;
+    int32_t varp_high_count;
     int32_t varbit_count;
     int32_t readbit[32];
     /* TORIRS_REBUILD_TIMING: the worker says what its build cost. */

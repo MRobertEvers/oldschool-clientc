@@ -92,6 +92,8 @@ check_manifest(char const* label, char const* manifest, char const* ui_override,
         fail(label, "[features] inv_component_mirror= is not stated for", manifest);
     if( profile.features.rebuild_keys_skip_tutorial_squares < 0 )
         fail(label, "[features] rebuild_keys_skip_tutorial_squares= is not stated for", manifest);
+    if( profile.features.wide_ids[0] == '\0' )
+        fail(label, "[features] wide_ids= is not stated (`none` or a set) for", manifest);
     printf("%s: client_revconfig=%s client_revconfig_ui=%s pack=%s\n",
         label,
         entry[0] ? entry : "(none)",

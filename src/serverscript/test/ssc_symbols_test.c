@@ -252,7 +252,7 @@ test_revconfig_dir(const char* build_dir)
     /* The generator's files: the revconfig, a restated ledger and a lane's
      * member-index additions, which the tree's own walk must not see. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_osrs243lane.ini", revconfig_dir);
-    write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n");
+    write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n");
     snprintf(path, sizeof(path), "%s/obj.client.names", tables);
     write_file(path, "60000=tree_obj\n");
     snprintf(path, sizeof(path), "%s/somelane.obj.compack", tables);

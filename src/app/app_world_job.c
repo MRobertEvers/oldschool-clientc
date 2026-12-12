@@ -790,16 +790,19 @@ app_world_job_varps_reresolve(
     int* out_replaced)
 {
     struct VarPManager const* staged = &app->world_job.stage_varps;
-    int const count =
-        app->varps.varp_count > staged->varp_count ? app->varps.varp_count : staged->varp_count;
     int moved = 0;
 
     assert(app->world_job.stage_varps_taken);
     assert(out_replaced);
+    /* The staged copy shares the live map (WorldRebuildJob_TakeVarps), so a
+     * slot names one id in both. */
+    assert(staged->varp_count == app->varps.varp_count);
     *out_replaced = 0;
-    for( int id = 0; id < count; id++ )
+    for( int slot = 0; slot < app->varps.varp_count; slot++ )
     {
-        if( VarPManager_GetVarp(staged, id) == VarPManager_GetVarp(&app->varps, id) )
+        int const id = VarPManager_IdAtSlot(&app->varps, slot);
+
+        if( id < 0 || VarPManager_GetVarp(staged, id) == VarPManager_GetVarp(&app->varps, id) )
             continue;
         moved++;
         *out_replaced += app_varp_refresh_root_loc_transforms(app, id);
@@ -1093,7 +1096,8 @@ app_world_rebuild_start(struct App* app)
     struct TaskWorker_WorldRebuildVarbit* varbits;
     int32_t* values;
     int const size = (int)sizeof(*st) + varps->varp_count * (int)sizeof(int32_t) +
-                     varps->varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit);
+                     varps->varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit) +
+                     varps->varp_high_count * (int)sizeof(int32_t);
 
     assert(job->stage_varps_taken);
     assert(job->chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
@@ -1108,6 +1112,8 @@ app_world_rebuild_start(struct App* app)
     if( job->have_zones )
         memcpy(st->zones, job->zones, sizeof(st->zones));
     st->varp_count = varps->varp_count;
+    st->varp_direct_count = varps->varp_direct_count;
+    st->varp_high_count = varps->varp_high_count;
     st->varbit_count = varps->varbit_count;
     _Static_assert(sizeof(st->readbit) == sizeof(varps->readbit), "the readbit masks travel whole");
     memcpy(st->readbit, varps->readbit, sizeof(st->readbit));
@@ -1125,6 +1131,9 @@ app_world_rebuild_start(struct App* app)
         varbits[i].startbit = varps->varbit_types[i].startbit;
         varbits[i].endbit = varps->varbit_types[i].endbit;
     }
+    if( varps->varp_high_count > 0 )
+        memcpy(varbits + varps->varbit_count, varps->varp_high_ids,
+               (size_t)varps->varp_high_count * sizeof(int32_t));
     return st;
 }
 

@@ -73,6 +73,22 @@ typedef void (*VarPManager_ServerUpdateFn)(
     int varp_id);
 
 /** Manages varp/varbit state and network protocol updates. */
+/*
+ * The varp id -> slot map (docs/PACK_REVCONFIG.md, "Wide ids on the client").
+ * Every value array (`var`, `var_serv`, the long arm) is indexed by SLOT and
+ * is `varp_count` long, fixed when the types are installed; nothing grows on
+ * demand.
+ *
+ *   - ids [0, varp_direct_count) are their own slot -- one index, as before --
+ *     when declared (`varp_declared`, a bit per id; NULL: every one is);
+ *   - declared ids at or past it (a wide set's, from 65,536) are
+ *     `varp_high_ids`, ascending, at slots varp_direct_count + i, found by
+ *     binary search (VarPManager_SlotHigh). The map is built once per type
+ *     install (VarPManager_SetVarpTypes*), never per frame.
+ *
+ * An id with no slot is one the cache does not declare: a write of it is a
+ * protocol fault (VarPManager_Fault), never a silent grow.
+ */
 struct VarPManager
 {
     struct VarPType* varp_types;
@@ -87,7 +103,13 @@ struct VarPManager
      * for such an id must answer "none", not walk off the end of the table.
      */
     int varp_type_count;
+    /** Slots: varp_direct_count + varp_high_count. */
     int varp_count;
+    int varp_direct_count;
+    uint32_t* varp_declared;
+    int32_t* varp_high_ids;
+    struct VarPType* varp_high_types;
+    int varp_high_count;
 
     struct VarBitType* varbit_types;
     int varbit_count;
@@ -106,6 +128,7 @@ struct VarPManager
     int64_t* var_long;
     int64_t* var_long_serv;
     unsigned char* var_long_set;
+    /** 0 until the first long write, then varp_count (slots, as the int arm). */
     int var_long_count;
 
     /* readbit[n] = (1 << n) - 1, mask for extracting n bits */
@@ -144,12 +167,65 @@ VarPManager_LoadVarbitDat(
     const uint8_t* data,
     size_t size);
 
-/** Copy prebuilt varp types and allocate/resize var/var_serv to match. */
+/** Install `count` varp types for ids 0..count-1, every one declared (a dat1
+ *  varp.dat, a dense table), and allocate the value arrays to match. */
 bool
 VarPManager_SetVarpTypes(
     struct VarPManager* mgr,
     const struct VarPType* types,
     int count);
+
+/** Install the types of exactly the declared ids `ids` (ascending, distinct,
+ *  `count` of them): what a dat2 cache's varplayer group holds. Ids below
+ *  65,536 are direct, the rest wide (VarPManager's map). */
+bool
+VarPManager_SetVarpTypesDeclared(
+    struct VarPManager* mgr,
+    const int32_t* ids,
+    const struct VarPType* types,
+    int count);
+
+/** The slot of a wide id (at or past varp_direct_count), or -1. */
+int
+VarPManager_SlotHigh(
+    const struct VarPManager* mgr,
+    int id);
+
+/** The slot `id` occupies in the value arrays, or -1 when the cache does not
+ *  declare it. */
+static inline int
+VarPManager_Slot(
+    const struct VarPManager* mgr,
+    int id)
+{
+    if( id < 0 )
+        return -1;
+    if( id < mgr->varp_direct_count )
+    {
+        if( mgr->varp_declared && !((mgr->varp_declared[(unsigned)id >> 5] >> (id & 31)) & 1u) )
+            return -1;
+        return id;
+    }
+    return mgr->varp_high_count > 0 ? VarPManager_SlotHigh(mgr, id) : -1;
+}
+
+/** The varp id at `slot` (0 .. varp_count - 1), or -1 when the slot is an
+ *  undeclared direct id: a walk over every varp walks slots and asks this. */
+int
+VarPManager_IdAtSlot(
+    const struct VarPManager* mgr,
+    int slot);
+
+/**
+ * A varp the cache does not declare was named by `source` (a packet, a CS2
+ * op, a client write): one logged line naming the id and the source, and an
+ * assert in a debug build. The caller drops the read or write.
+ */
+void
+VarPManager_Fault(
+    const struct VarPManager* mgr,
+    int id,
+    const char* source);
 
 /** Copy prebuilt varbit types. */
 bool
@@ -185,9 +261,9 @@ VarPManager_GetClientcode(
     const struct VarPManager* mgr,
     int id);
 
-/** Apply VARP_SMALL: variable (g2), value (g1 signed byte). Returns whether
- *  the update was applied -- whether it reached the server-update callback --
- *  which a negative id, or one past what the table can grow to, is not. */
+/** Apply VARP_SMALL: variable, value (g1 signed byte). Returns whether the
+ *  update was applied -- whether it reached the server-update callback --
+ *  which a varp the cache does not declare is not (VarPManager_Fault). */
 bool
 VarPManager_ApplySmall(
     struct VarPManager* mgr,

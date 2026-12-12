@@ -484,6 +484,11 @@ cp_rev_open(
      * (Jagex) layout; what this output writes uses the wide forms. */
     g_rv.plain = ctx->profile;
     g_rv.wide = 0;
+    /* Stated, always: `none` or a set (no optional keys). */
+    if( RSCache_PackRevValueNext(config, "ids", "wide", -1) < 0 )
+        return rv_fail(err, config->path, 0,
+                       "[ids] wide is not stated: every pack revconfig says `wide = none` or "
+                       "names its set");
     for( int at = RSCache_PackRevValueNext(config, "ids", "wide", -1); at >= 0;
          at = RSCache_PackRevValueNext(config, "ids", "wide", at) )
     {

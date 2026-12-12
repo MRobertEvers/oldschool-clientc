@@ -4,6 +4,8 @@
  */
 
 #include "scriptrun/scriptrun_model.h"
+#include "mem/torirs_mem.h"
+#include "torirsserver/torirs_server.h"
 
 #include <assert.h>
 #include <string.h>
@@ -36,6 +38,20 @@ ScriptrunModel_Init(
     assert(events.ring);
     memset(model, 0, sizeof(*model));
     VarPManager_Init(&model->varps);
+    /* The client this models declares exactly the varps of the server pack's
+     * client half: a VARP naming any other is a protocol fault there, and so
+     * here. */
+    {
+        const int32_t* ids = NULL;
+        int count = ToriRSServer_VarpClientIds(&ids);
+        struct VarPType* types =
+            count > 0 ? ToriMem_Calloc(ToriMem_ServerPlayers(), (size_t)count, sizeof(*types))
+                      : NULL;
+
+        assert(count == 0 || types);
+        VarPManager_SetVarpTypesDeclared(&model->varps, ids, types, count);
+        ToriMem_Free(ToriMem_ServerPlayers(), types);
+    }
     RS_PlayerStats_Init(&model->stats);
     InvManager_Init(&model->invs);
     RS_Chat_Init(&model->chat, "");

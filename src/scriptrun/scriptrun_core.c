@@ -2630,7 +2630,9 @@ ScriptrunCore_VarpAddressable(
     assert(core);
     if( varp_id < 0 )
         return 0;
-    return varp_id < ToriRSServer_VarpClientCount() || varp_id < core->model.varps.varp_count;
+    /* The modelled client holds exactly the varps the client cache declares
+     * (ScriptrunModel_Init). */
+    return VarPManager_Slot(&core->model.varps, varp_id) >= 0;
 }
 
 int

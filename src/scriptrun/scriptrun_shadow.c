@@ -1024,16 +1024,16 @@ shadow_int_diff(
     shadow_state_diff(sh, core, family, key, o, s, touched);
 }
 
-/* A long varp's value, and whether the model holds one. */
+/* A long varp's value at `slot`, and whether the model holds one. */
 static int
 long_varp(
     struct VarPManager const* varps,
-    int id,
+    int slot,
     long long* out)
 {
-    if( id >= varps->var_long_count || !varps->var_long_set[id] )
+    if( slot >= varps->var_long_count || !varps->var_long_set[slot] )
         return 0;
-    *out = (long long)varps->var_long[id];
+    *out = (long long)varps->var_long[slot];
     return 1;
 }
 
@@ -1045,13 +1045,16 @@ shadow_compare_varps(
     struct VarPManager const* o = &core->model.varps;
     struct VarPManager const* n = &sh->model.varps;
     uint64_t const all = shadow_touched(sh, TOUCH_ALL_VARPS, 0);
-    int const count = o->varp_count > n->varp_count ? o->varp_count : n->varp_count;
-    int const long_count =
-        o->var_long_count > n->var_long_count ? o->var_long_count : n->var_long_count;
     char key[SHADOW_KEY_LEN];
 
-    for( int id = 0; id < count; id++ )
+    /* Both models install the same declared set (ScriptrunModel_Init), so a
+     * slot names one id in each. */
+    assert(o->varp_count == n->varp_count);
+    for( int slot = 0; slot < o->varp_count; slot++ )
     {
+        int const id = VarPManager_IdAtSlot(o, slot);
+        if( id < 0 )
+            continue;
         int const old_value = VarPManager_GetVarp(o, id);
         int const shared_value = VarPManager_GetVarp(n, id);
 
@@ -1068,12 +1071,16 @@ shadow_compare_varps(
             shared_value,
             latest(shadow_touched(sh, TOUCH_VARP, id), all));
     }
-    for( int id = 0; id < long_count; id++ )
+    for( int slot = 0; slot < o->varp_count; slot++ )
     {
         long long ov = 0;
         long long nv = 0;
-        int const have_old = long_varp(o, id, &ov);
-        int const have_shared = long_varp(n, id, &nv);
+        int const id = VarPManager_IdAtSlot(o, slot);
+        int const have_old = long_varp(o, slot, &ov);
+        int const have_shared = long_varp(n, slot, &nv);
+
+        if( id < 0 )
+            continue;
 
         snprintf(key, sizeof(key), "varp_long:%d", id);
         shadow_int_diff(sh,

@@ -177,6 +177,23 @@ RSCache_WideParse(
     assert(bad);
     assert(bad_size > 0);
     bad[0] = '\0';
+    /* `none` is the empty set, spelled: every pack and client revconfig states
+     * its set, and a narrow one says so. Alone only. */
+    {
+        const char* t = text;
+        size_t n;
+
+        while( *t == ' ' || *t == '\t' || *t == '\r' || *t == '\n' )
+            t++;
+        n = strlen(t);
+        while( n > 0 && (t[n - 1] == ' ' || t[n - 1] == '\t' || t[n - 1] == '\r' || t[n - 1] == '\n') )
+            n--;
+        if( n == 4 && memcmp(t, "none", 4) == 0 )
+        {
+            *out_mask = 0;
+            return true;
+        }
+    }
     while( *text )
     {
         size_t length = 0;

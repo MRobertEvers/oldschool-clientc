@@ -386,6 +386,12 @@ main(void)
 
     InvManager_Init(&invs);
     VarPManager_Init(&varps);
+    /* The modelled client declares varps 0..4095 (VarPManager_Fault). */
+    {
+        static struct VarPType types[4096];
+
+        VarPManager_SetVarpTypes(&varps, types, 4096);
+    }
     RS_PlayerStats_Init(&stats);
     RS_Chat_Init(&chat, "Player");
 
