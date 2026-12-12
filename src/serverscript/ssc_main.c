@@ -113,6 +113,11 @@ struct SymbolSources
     /* `--sources`: the `.constant` files the list names (no constant walk). */
     const char* const* constant_files;
     int constant_file_count;
+    /* `--sources`: the directory lines after the first (`src`), each a root
+     * whose `.varp` declarations count as `src`'s do (a world's own folder,
+     * server/scripts/torirs/). */
+    const char* const* extra_roots;
+    int extra_root_count;
 };
 
 static int
@@ -257,6 +262,13 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
         SSC_SymbolsLoadVarbitBases(symbols, sources->packs[i]);
     if( sources->src )
         SSC_SymbolsLoadVarpDecls(symbols, sources->src);
+    /* Every other root of a `--sources` list too. Read from `src` alone, a
+     * world's own `.varp` files were never this compile's inputs: its
+     * declarations went unread, and the server's boot, which walks every root
+     * the pack manifest names, called each of them new on every start (two
+     * stale files on a freshly built torirs pair, 2026-12-12). */
+    for( i = 0; i < sources->extra_root_count; i++ )
+        SSC_SymbolsLoadVarpDecls(symbols, sources->extra_roots[i]);
 
     /* The two exemptions are counted apart because they are not the same claim:
      * `wholewrite` licenses destroying a neighbour's variable, `wholeread` only
@@ -332,6 +344,7 @@ ssc_main_body(int argc, char** argv)
     const char* sources_list = NULL;
     static char sources_src[1200];
     static char sources_roots[SSC_MAIN_MAX_SOURCE_ROOTS][1200];
+    static const char* sources_root_ptrs[SSC_MAIN_MAX_SOURCE_ROOTS];
     int sources_root_count = 0;
     char** source_files = NULL;
     int source_file_count = 0;
@@ -750,6 +763,10 @@ ssc_main_body(int argc, char** argv)
     sources.lane_set = &lane_set;
     sources.constant_files = (const char* const*)constant_files;
     sources.constant_file_count = constant_file_count;
+    for( i = 0; i < sources_root_count; i++ )
+        sources_root_ptrs[i] = sources_roots[i];
+    sources.extra_roots = sources_root_ptrs;
+    sources.extra_root_count = sources_root_count;
 
     /* Named, not counted. "3 of 4 lanes" is exactly the report that lets a
      * session spend an hour on content that was never compiled. */

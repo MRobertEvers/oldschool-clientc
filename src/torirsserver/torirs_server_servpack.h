@@ -137,6 +137,19 @@ void
 ToriRSServer_ServPackKindFree(struct ToriRSServerKindRecords* records);
 
 /**
+ * The ids of `config_kind` that the CLIENT cache also holds
+ * (RSCACHE_SERVERPACK_CLIENT_IDS_GROUP), ascending, into `*out_ids`
+ * (ToriMem_ServerContent; NULL when empty) and `*out_count`. Returns 0 after a
+ * report when the pack has no such list or it does not validate.
+ */
+int
+ToriRSServer_ServPackClientIds(
+    struct RSCache_ServerPack* pack,
+    int config_kind,
+    int32_t** out_ids,
+    int* out_count);
+
+/**
  * One past the highest id of `config_kind` that the CLIENT cache also holds
  * (RSCACHE_SERVERPACK_CLIENT_IDS_GROUP): the size of the client's own array for
  * that type, which a server-only record (an allocated varp) is past. Returns -1

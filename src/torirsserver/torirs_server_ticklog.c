@@ -71,10 +71,9 @@ ticklog_varp_name(int varp)
     /* By varp slot (ToriRSServer_VarpSlot). */
     static char const* names[TORIRSSERVER_VARP_SLOTS];
     static unsigned char looked[TORIRSSERVER_VARP_SLOTS];
-    int const slot = ToriRSServer_VarpSlot(varp);
+    int const slot = ToriRSServer_VarpSlotChecked(varp);
 
     assert(varp >= 0);
-    assert(slot >= 0);
     if( !looked[slot] )
     {
         names[slot] = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_VARP, varp);

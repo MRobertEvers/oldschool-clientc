@@ -6933,8 +6933,7 @@ quest_progress_written(
     {
         quest_progress_map_load("quest_progress_varp", 0, g_quest_progress_varp,
                                 TORIRSSERVER_VARP_SLOTS, ToriRSServer_VarpSlot);
-        assert(ToriRSServer_VarpSlot(var) >= 0);
-        row_plus1 = g_quest_progress_varp[ToriRSServer_VarpSlot(var)];
+        row_plus1 = g_quest_progress_varp[ToriRSServer_VarpSlotChecked(var)];
     }
     if( row_plus1 == 0 )
         return;

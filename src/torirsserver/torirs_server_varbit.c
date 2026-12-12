@@ -355,6 +355,16 @@ ToriRSServer_VarbitLoad(struct RSCache_ServerPack* pack)
     return loaded;
 }
 
+void
+ToriRSServer_VarpUndeclared(int varp)
+{
+    fprintf(stderr,
+            "torirsserver: varp %d is not declared by the server pack (client range 0..%d, "
+            "%d wide, %d server-only) and was used to index a varp table\n",
+            varp, g_varp_slots.client_top - 1, g_varp_slots.high_count, g_varp_slots.server_count);
+    abort();
+}
+
 int
 ToriRSServer_VarpClientCount(void)
 {

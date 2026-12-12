@@ -207,6 +207,17 @@ ToriRSServer_ServCacheFields(
     const char** out_text,
     size_t* out_size);
 
+/** The ids of `kind` that the client cache also holds (`client_ids`),
+ *  ascending, into `*out_ids` (ToriMem_ServerContent; NULL when empty) and
+ *  `*out_count`. 0 after a report when the cache has no set for the kind or
+ *  it does not decode. */
+int
+ToriRSServer_ServCacheClientIds(
+    const struct ToriRSServerCache* cache,
+    int kind,
+    int32_t** out_ids,
+    int* out_count);
+
 /** One past the highest id of `kind` that the client cache also holds
  *  (`client_ids`), 0 for an empty set; -1 after a report when the cache has no
  *  set for the kind or it does not decode. */
