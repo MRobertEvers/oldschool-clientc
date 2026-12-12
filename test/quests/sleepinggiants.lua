@@ -61,8 +61,14 @@ return {
                 "Pile of Buckets op1 " .. tostring(hr) .. "/" .. tostring(hidden_take) .. ", Examine " .. tostring(er) .. "/" .. tostring(examine))
             t.ticks(16)
             t.expect("quest.stage.intro", t.quest.expect_stage("intro"))
+            -- Recorded (4752 [687..697]): "Woah..." facing Kovac; its click walks the player back to 39,29 under the
+            -- blank box and the next page comes two ticks later.
+            t.exec("foundryIntro-woah", t.chat.play, { "player:Woah" })
+            t.ticks(3)
+            local _, intro_tile = t.world.tile()
+            t.note("intro tile after the walk back " .. tostring(intro_tile and (intro_tile.x .. "," .. intro_tile.z)))
             t.exec("foundryIntro-dialog", t.chat.play, {
-                "player:Woah", "player:Did you build", "npc:No", "npc:Kovac", "npc:accep", "player:Giants built",
+                "player:Did you build", "npc:No", "npc:Kovac", "npc:accep", "player:Giants built",
                 "npc:Yes", "npc:long ago", "player:How?", "npc:Before", "npc:giants differing", "npc:Now", "npc:not",
                 "player:Huh?", "npc:Look", "mesbox:Kovac looks", "npc:Help fix", "player:You want me",
                 "npc:Yes", "player:Okay, I'll help", "npc:Make", "npc:wheelpo", "player:Giants made",
@@ -87,10 +93,14 @@ return {
             t.check("speakToKovac", true, "Kovac pages played in strikeHillGiant-dialog; stage now " .. tostring(select(2, t.quest.stage())))
             -- The conversation took the player into the copy through the cutscene. The guide's enterFoundry is the
             -- cave click: leave by the exit loc, then enter by the guide's loc (back into a copy with the quest set).
+            -- The cave mouth either way (4752 [863..877]): the move at O+3, the overlay closed at O+6.
             t.exec("foundry-exit-loc", t.player.click_loc, "giants_foundry_exit", 1)
-            t.ticks(3)
+            t.ticks(8)
+            local _, out_tile = t.world.tile()
+            t.check("exitFoundry.tile", out_tile ~= nil and out_tile.x == 3361 and out_tile.z == 3148,
+                "tile outside " .. tostring(out_tile and (out_tile.x .. "," .. out_tile.z)) .. " (recorded 3361,3148)")
             t.exec("enterFoundry", t.player.click_loc, "giants_foundry_entrance", 1)
-            t.ticks(3)
+            t.ticks(8)
             t.check("enterFoundry.where", true, "tile inside " .. tostring(select(2, t.world.tile())))
 
             t.exec("fixPolishingStone", t.player.click_loc, "giants_foundry_polishing_wheel_quest_multi", 1)
@@ -122,6 +132,21 @@ return {
             })
             t.ticks(2)
 
+            -- A drop in the copy (4752 [954..956]): the warning and "Select an option"; kept here.
+            local dr, dd = t.player.drop("chisel")
+            t.note("dropChisel: " .. tostring(dr) .. " " .. tostring(dd))
+            t.exec("dropChisel-dialog", t.chat.play, { "mesbox:Are you sure you want to put that down", "choose:Don't put it down." })
+            t.ticks(2)
+            t.check("dropChisel.kept", select(2, t.inv.count("chisel")) == 1, "chisel kept: " .. tostring(select(2, t.inv.count("chisel"))))
+
+            -- A repaired tool asked about again (4752 [1342]).
+            t.exec("reinspectGrindstone", t.player.click_loc, "giants_foundry_grindstone_quest_multi", 1)
+            t.exec("reinspectGrindstone-dialog", t.chat.play, {
+                "player:What did this thing do again", "mesbox:Kovac takes a long look at the grindstone", "mesbox:...",
+                "npc:Grindstone important", "npc:We grind", "npc:make sword sharp", "player:So we use", "npc:Yes",
+            })
+            t.ticks(2)
+
             t.exec("fixHammer", t.player.click_loc, "giants_foundry_trip_hammer_quest_multi", 1)
             t.exec("fixHammer-dialog", t.chat.play, {
                 "player:I think this has seen", "npc:Hmm", "npc:big hammer", "player:Right... and", "npc:Hit things",
@@ -146,7 +171,7 @@ return {
             t.exec("speakToKovacAfterRepairs-dialog", t.chat.play, {
                 "player:That's all the tools", "npc:Yes", "npc:Kovac begin", "player:I've noticed", "npc:Kovac know what",
                 "npc:but sometime", "player:That's alright", "npc:Kovac agree", "player:Yes! I'm itching",
-                "npc:Kovac get few", "npc:then we can start",
+                "npc:Kovac get few",
             })
             -- Recorded: the fade, and the player is out of the copy on the public foundry's 3366,11495.
             t.ticks(6)
@@ -157,7 +182,7 @@ return {
 
             -- Quiet boundary: leave the foundry.
             t.exec("leg.1.leave", t.player.click_loc, "giants_foundry_exit", 1)
-            t.ticks(4)
+            t.ticks(8)
             local _, tile = t.world.tile()
             local _, stage = t.var.server("varbit_sleeping_giants")
             local held = {}
@@ -174,8 +199,13 @@ return {
             t.ticks(3)
             -- LEG 2 BEGIN: enterFoundryToMakeWeapon
             t.exec("enterFoundryToMakeWeapon", t.player.click_loc, "giants_foundry_entrance", 1)
-            t.ticks(3)
+            t.ticks(8)
             t.check("enterFoundryToMakeWeapon.where", true, "tile inside " .. tostring(t.world.tile and (select(2, t.world.tile()) or {}).x) .. "," .. tostring((select(2, t.world.tile()) or {}).z) .. " stage " .. tostring(select(2, t.quest.stage())))
+
+            -- Before the commission every tool there says to talk to Kovac first (4752 [1377..1422]).
+            t.exec("tripHammerTooEarly", t.player.click_loc, "giants_foundry_trip_hammer", 1)
+            t.exec("tripHammerTooEarly-dialog", t.chat.play, { "player:Maybe I should talk with Kovac first" })
+            t.ticks(1)
 
             t.exec("speakToKovacContinue", t.player.talk_to, "giants_foundry_kovac_multi", 1)
             t.exec("speakToKovacContinue-dialog", t.chat.play, {
@@ -188,6 +218,13 @@ return {
             })
             t.ticks(2)
             t.expect("quest.stage.commission", t.quest.expect_stage("commission"))
+
+            -- Recorded re-talk before the crate (4752 [1467..1470]).
+            t.exec("speakToKovacAgain", t.player.talk_to, "giants_foundry_kovac_multi", 1)
+            t.exec("speakToKovacAgain-dialog", t.chat.play, {
+                "player:What was I suppose to be doing again", "npc:Hmm", "npc:You need some metal", "npc:Look in that box-crate", "npc:Take bars and weapons",
+            })
+            t.ticks(1)
 
             t.exec("searchCrate", t.player.click_loc, "giants_foundry_supply_box_multi", 1)
             t.exec("searchCrate-dialog", t.chat.play, { "mesbox:You rummage", "mesbox:You find", "choose:Yes." })
@@ -304,7 +341,7 @@ return {
 
             -- Quiet boundary: leave the copy (a checkpoint cannot carry an instance).
             t.exec("leg.2.leave", t.player.click_loc, "giants_foundry_exit", 1)
-            t.ticks(4)
+            t.ticks(8)
             local _, tile = t.world.tile()
             local _, stage = t.var.server("varbit_sleeping_giants")
             local held = {}
@@ -413,7 +450,7 @@ return {
             end
 
             t.exec("enterFoundryToRefine", t.player.click_loc, "giants_foundry_entrance", 1)
-            t.ticks(3)
+            t.ticks(8)
             -- The preform is gripped fast in the hands; the storage is where it leaves and re-enters them (sg_refine.rs2:399).
             t.exec("storePreform", t.player.click_loc, "giants_foundry_preform_storage", 1)
             t.ticks(2)
