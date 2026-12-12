@@ -904,7 +904,7 @@ own category where every record of it is one kind (66 categories, named
 Jagex's category mixes kinds (stacked trigger headers on the one existing
 body, in doors.rs2, ladders.rs2, mining.rs2, woodcut.rs2 and the maplink
 files). The two leaves of a double door say which side they are with a
-server-only param, `door_kind`. The list is 61 entries:
+server-only param, `door_kind`. The list is 18 entries:
 
 | Entries | Server states | Cache states | What it needs |
 |---|---|---|---|
@@ -915,7 +915,19 @@ server-only param, `door_kind`. The list is 61 entries:
 | `max_evergreen`, `misc_dummy_teaktree` op3 | hidden | none | Rebind the woodcutting resume to the real op |
 | `tbwt_tamayu_multinpc_house` multinpc7 | `tbwt_tamayu_final` | `tbwt_tamayu` | A recording of the house after the reward |
 | `inferno_tzkalzuk_placeholder` turnspeed | 0 | 32 | Deliberate; make it a server-only key |
-| npc params (43): Dagon'hai, Bork, Xarth, Nex, the Horror dagannoths, dragons, five others | wiki figures, hand-set | the cache's | The owner's decision: the cache's value, or the wiki's with the reason |
+
+The 43 hand-set npc combat params are gone (the owner's decision,
+2026-12-12: "just match the cache"): the lines were deleted, so the server
+reads the cache's own values. On 31 the wiki agreed with the cache and the
+tree was out of date or mis-entered (the dragons' stab defence, the
+Dagon'hai, Nex, Bork, Xarth, the armed goblin, The Kendal). On 10 the tree
+matched the wiki and the cache differs: the Horror from the Deep dagannoths
+977 and 978 (the cache states 150 melee and 50 magic defence, the wiki's one
+row for ids 976-979 states 0) and the H.A.M. Mage's attack rate (cache 6,
+wiki 10). The cache's value stands on all of them. Checked on a booted
+server: its npc defs read King Black Dragon stab 40, Nex crush 35,
+Dagon'hai magic attack 250, dagannoth 977 stab 150, H.A.M. Mage attack rate
+6, Tolna's third form 20.
 
 `torirs` holds the custom settings script, halloween 2026 and thistlewick,
 and what the old live lane carried, which the owner confirmed stays: the
@@ -2534,10 +2546,10 @@ re-reads the new directory.
 12. **A second revision: OS1.** *(done.)* `pack/osrs1` packs back to
     `cache.osrs1` (`ca24afcf`); a new account walks Tutorial Island to
     Lumbridge in the real OS1 client. Open: the friends and ignore panels.
-13. **The server agrees with the cache.** *(done but for 61 lines.)* The
-    rule and its check are in and the content is fixed; the 61 left in
-    `pack/osrs243/server_client_keys.txt` each need a recording or the
-    owner's decision ("Where the content stands").
+13. **The server agrees with the cache.** *(done but for 18 lines.)* The
+    rule and its check are in and the content is fixed; the 18 left in
+    `pack/osrs243/server_client_keys.txt` each need a recording or engine
+    work ("Where the content stands").
 
 Each phase builds, passes its tests and can be deployed on its own. Phases
 1 to 4 change nothing a player can see.
