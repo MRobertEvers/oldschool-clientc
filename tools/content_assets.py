@@ -3,55 +3,93 @@
 
     python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 \\
         --content <tree> [--cachepack <binary>] [--force] [--check]
+    python3 tools/content_assets.py --rev osrs243 --cache cache.osrs243 \\
+        --content <tree> --names <tree>/pack/osrs243        # the tree's own
 
-Assets are filed by kind and by the first Jagex cache they appeared in
+Assets are filed by kind and by the first Jagex cache their bytes appeared in
 (docs/PACK_REVCONFIG.md, "First seen: one folder per kind, one subfolder per
 revision"): `models/osrs1/` holds the models OS1's cache has, `models/osrs243/`
 the ones 243 added, and every revision's pack names its groups there. The
 revisions, oldest first, are REVISIONS. This command runs
 `cachepack unpack --rev <rev> --assets` into a scratch directory and files
-what it wrote into the tree:
+what it wrote into the tree.
+
+WHAT "THE SAME BYTES" MEANS. A group's key is the sha256 of its decompressed
+payload in the cache, with the file ids its reference table lists (a
+multi-file group with the same payload under other ids is another group).
+A map square XTEA-encrypted in the cache is decrypted first, with the keys
+in pack/<rev>/5_maps.xteas.json; a group that still does not decompress is
+keyed by its unpacked files instead. The unpacked TEXT is never the key: it
+depends on names (an interface's component names, a script's locals and
+callees), on the sprite pack.meta format and on the decompiler, none of
+which says whether Jagex shipped the same bytes. So the dedupe reads the
+earlier revisions' CACHES: `--earlier-cache REV=CACHE` for each, default
+`cache.<rev>` beside tools/. An earlier revision's stored file for a group
+is what its pack line's file() names.
 
   - Each index's groups (one line of the unpack's `pack/<rev>/<n>_<index>.pack`:
     `id=name`, the group's files being `<kind>/<name>.*` or `<kind>/<name>/`).
-    A group whose files are byte for byte a group already in `<kind>/<r>/`,
-    for `<rev>` or a revision before it, is not written: its line names that
-    group's files, `id=<name> file("<r>/<path>")`. Nothing at the top of
-    `<kind>/` and nothing a later revision brought is pooled: an asset lives
-    in the folder of the first cache it was seen in.
-    A new group is written to `<kind>/<rev>/<name>...` and named the same way.
-    Nothing outside `<kind>/<rev>/` is written, so nothing already in the pool
-    is renamed or replaced.
-  - The line's own name stays the unpack's: it is the record's symbol (what
-    a clientscript or a config record calls it), and `file("...")` is only
-    where its bytes are; cachepack, sscompile and the server read the file
-    from it (the revconfig's `[sources] names = revision`).
-  - Config records are per revision: the unpack's `configs/` is
-    `configs/<rev>/`, whole, with its config group list as
-    `configs/<rev>/groups.pack` (the generator writes `pack/<rev>/2_configs.pack`).
-  - The pack files go to `pack/<rev>/<n>_<index>.pack`, the unpack's
-    `meta.ini` to `pack/<rev>/meta.ini`, and the unpack's statements (each
-    index's `<stem>.groups`, `8_sprites.encoding`, `12_clientscripts.long.vars`,
-    the map keys `5_maps.xteas.json`; the opcode orders
-    `configs/<rev>/all.<type>.order`) beside them, as the unpack wrote them.
+    A group whose key an earlier revision's group has is not written: its
+    line names that revision's file, `id=<name> file("<r>/<path>")`. A new
+    group is written to `<kind>/<rev>/<name>...` and named the same way.
+    Nothing outside `<kind>/<rev>/` is written, so nothing an earlier
+    revision stored is renamed or replaced, and nothing goes at the top of
+    `<kind>/`.
+  - Within one revision two groups are never folded into one file, even
+    with the same key (Jagex ships duplicates under different ids), unless
+    the seed (below) already gives both the same file.
+  - The line's own name stays the unpack's (or the seed's): it is the
+    record's symbol (what a clientscript or a config record calls it), and
+    `file("...")` is only where its bytes are; cachepack, sscompile and the
+    server read the file from it (the revconfig's `[sources] names =
+    revision`). A two-revision folder: the first revision to store a file
+    names it, a later one may call the same file something else.
 
-Every folder it writes (`<kind>/<rev>/`, `configs/<rev>/`, `pack/<rev>/`)
-holds `.revision`: no walk of the tree enters a folder that has one, so the
-tree's own build reads the same files with the revision there or not.
+SEEDS. A revision's committed pack folder can steer a re-unpack: `--names
+PACKDIR` takes each line's name (its file() dropped) instead of the
+cache's, so a curated name survives; `--stems PACKDIR` keeps only where
+each group the revision stores is filed (the unpack's own names, for a
+revision whose text must not be renamed, OS1's). Only the asset packs
+(name_ids.ASSET_PACKS) are read from a seed.
 
-`pack/<rev>/assets.manifest` lists every file this command wrote, with its
-sha256, under a header naming the revision and the cache's dat2 size:
+TWO MODES.
 
-  - A second run on the same cache changes nothing (no file is rewritten).
-  - A written file that no longer matches the manifest (edited, removed) is
-    refused, with the first paths that differ, unless `--force`.
+  - A revision of its own (osrs1; any revision but the tree's): its config
+    records go to `configs/<rev>/` whole, with the config group list as
+    `configs/<rev>/groups.pack` (the generator writes
+    `pack/<rev>/2_configs.pack`); the pack files to `pack/<rev>/`, the
+    unpack's `meta.ini` to `pack/<rev>/meta.ini`, and its statements (each
+    index's `<stem>.groups`, `8_sprites.encoding`,
+    `12_clientscripts.long.vars`, `5_maps.xteas.json`; the opcode orders
+    `configs/<rev>/all.<type>.order`) beside them. Every folder it writes
+    holds `.revision`, so no walk of the tree enters it, and
+    `pack/<rev>/assets.manifest` lists every file written with its sha256:
+    a second run changes nothing, a written file that no longer matches is
+    refused unless `--force`, and `--check` verifies and writes nothing.
+  - The tree's own revision (`--own`, assumed when --rev is meta.ini's
+    rev_name): only the asset folders and the asset packs'
+    lines are written; the config records, meta.ini and the name tables
+    are the tree's and the cache upgrade's (tools/cache_upgrade.py). Its
+    folders hold no `.revision` (the tree's walks must see them) and there
+    is no manifest: a file already in `<kind>/<rev>/` that the unpack
+    would write differently is the tree's text (curated names) and is
+    kept, and listed, unless `--force`. `--changed-from CACHE` (an older
+    cache of the same revision) replaces exactly the groups whose bytes
+    changed. A file the unpack no longer names is reported, not removed.
 
-`--check` verifies the written files against the manifest and writes nothing.
+ADDING A REVISION. Put it in REVISIONS in cache order. A revision after
+every other is just an unpack. One that goes BETWEEN two (a backfill of
+184, 222-224 or 239) is unpacked, then every later revision is unpacked
+again with its committed pack folder as `--names` seed: the bytes the
+inserted revision had first move to its folder, the later revisions' lines
+name them there, and their now-unnamed files are listed for removal.
 """
 
 import argparse
+import atexit
 import bz2
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -67,6 +105,7 @@ DEFAULT_CACHEPACK = os.path.join(ROOT, "3rd", "rscache", "tools", "cachepack", "
 MANIFEST = "assets.manifest"
 PACK_FILE = re.compile(r"^(\d+)_([a-z0-9_]+)\.pack$")
 LINE = re.compile(r"^(\d+)=(\S+)(.*)$")
+FILE_FIELD = re.compile(r'\s*file\("[^"]*"\)')
 
 
 def die(message):
@@ -108,13 +147,17 @@ def groups_of(files):
     return out
 
 
-def signature(root, stem, suffixes):
-    return tuple(sorted((s, file_hash(os.path.join(root, stem + s))) for s in suffixes))
+# The folder each asset pack file's groups are in (`worldmap/geography` for
+# 18_worldmapgeography): name_ids.ASSET_PACKS, by pack file stem.
+KIND_OF_PACK = {stem: kind for kind, stem in name_ids.ASSET_PACKS.items()}
 
 
-def kind_of(scratch, names):
-    """The unpack folder an index's groups live in: the one holding its first
-    names' files."""
+def kind_of(scratch, names, pack_stem=None):
+    """The unpack folder an index's groups live in: name_ids.ASSET_PACKS's for
+    its pack file, else the one holding its first names' files."""
+    kind = KIND_OF_PACK.get(pack_stem)
+    if kind is not None and os.path.isdir(os.path.join(scratch, kind)):
+        return kind
     for kind in sorted(os.listdir(scratch)):
         path = os.path.join(scratch, kind)
         if kind in ("pack", "configs") or not os.path.isdir(path):
@@ -143,28 +186,91 @@ def djb2(name):
     return h - (1 << 32) if h & 0x80000000 else h
 
 
-def cache_identifiers(cache):
-    """{index: {group: identifier}} for every index whose reference table is
-    named. The unpack names a group it has no name for `<kind>_<id>`; the line
-    then has to carry the cache's identifier, or the built table hashes the
-    stand-in name."""
-    def read(idx, dat, group):
-        e = idx[group * 6:group * 6 + 6]
+_DATS = {}
+
+
+def _open_dat(path):
+    """One open handle per dat2 for the run (closed at exit)."""
+    if path not in _DATS:
+        _DATS[path] = open(path, "rb")
+        atexit.register(_DATS[path].close)
+    return _DATS[path]
+
+
+def _cache_reader(cache):
+    """(read(index, group) -> the group's stored container or None, the
+    indexes on disk). Seeks per group: the dat2 is never read whole."""
+    dat_path = os.path.join(cache, "main_file_cache.dat2")
+    if not os.path.isfile(dat_path):
+        die("%s has no main_file_cache.dat2" % cache)
+    dat = _open_dat(dat_path)
+    idx = {}
+    for name in os.listdir(cache):
+        m = re.match(r"^main_file_cache\.idx(\d+)$", name)
+        if m:
+            with open(os.path.join(cache, name), "rb") as f:
+                idx[int(m.group(1))] = f.read()
+
+    def read(index, group):
+        table = idx.get(index)
+        if table is None:
+            return None
+        e = table[group * 6:group * 6 + 6]
         if len(e) < 6:
             return None
         size = int.from_bytes(e[0:3], "big")
         sector = int.from_bytes(e[3:6], "big")
-        if sector == 0:
+        if sector == 0 or size == 0:
             return None
+        big = group > 0xFFFF
+        head = 10 if big else 8
         out = bytearray()
         while len(out) < size:
-            o = sector * 520
-            n = min(512, size - len(out))
-            out += dat[o + 8:o + 8 + n]
-            sector = int.from_bytes(dat[o + 4:o + 7], "big")
+            dat.seek(sector * 520)
+            block = dat.read(520)
+            n = min(520 - head, size - len(out))
+            out += block[head:head + n]
+            sector = int.from_bytes(block[head - 4:head - 1], "big")
         return bytes(out)
+    return read, idx
 
-    def unpack(raw):
+
+def _xtea_decrypt(raw, key):
+    """A container with its body (after the 5-byte header) XTEA-decrypted the
+    way the client does: whole 8-byte blocks, 32 rounds, the tail as stored."""
+    key = [k & 0xFFFFFFFF for k in key]
+    if not any(key):
+        return raw
+    out = bytearray(raw)
+    mask = 0xFFFFFFFF
+    delta = 0x9E3779B9
+    end = 5 + (len(raw) - 5) // 8 * 8
+    for o in range(5, end, 8):
+        v0 = int.from_bytes(raw[o:o + 4], "big")
+        v1 = int.from_bytes(raw[o + 4:o + 8], "big")
+        total = (delta * 32) & mask
+        for _ in range(32):
+            v1 = (v1 - ((((v0 << 4) ^ (v0 >> 5)) + v0) ^ (total + key[(total >> 11) & 3]))) & mask
+            total = (total - delta) & mask
+            v0 = (v0 - ((((v1 << 4) ^ (v1 >> 5)) + v1) ^ (total + key[total & 3]))) & mask
+        out[o:o + 4] = v0.to_bytes(4, "big")
+        out[o + 4:o + 8] = v1.to_bytes(4, "big")
+    return bytes(out)
+
+
+def map_keys(pack_dir):
+    """{group: XTEA key} of a revision's map keys (pack/<rev>/5_maps.xteas.json)."""
+    path = os.path.join(pack_dir, "5_maps.xteas.json")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {int(e["group"]): e["key"] for e in json.load(f) if any(e.get("key") or [])}
+
+
+def _container_payload(raw):
+    """A group container's payload; None when it does not decompress (an
+    XTEA-encrypted map square: group_keys then knows it by its files)."""
+    try:
         kind = raw[0]
         n = int.from_bytes(raw[1:5], "big")
         if kind == 0:
@@ -173,32 +279,38 @@ def cache_identifiers(cache):
         if kind == 1:
             return bz2.decompress(b"BZh1" + body)
         return zlib.decompress(body, 31)
+    except (OSError, ValueError, EOFError, IndexError, zlib.error):
+        return None
 
-    idx_path = os.path.join(cache, "main_file_cache.idx255")
-    if not os.path.isfile(idx_path):
+
+def reference_tables(cache, indexes=None):
+    """{index: {group: (identifier, file ids)}} of the cache's reference
+    tables (3rd/rscache/src/reference_table.c), for `indexes` or every one."""
+    read, _ = _cache_reader(cache)
+    if not os.path.isfile(os.path.join(cache, "main_file_cache.idx255")):
         die("%s has no reference tables (main_file_cache.idx255)" % cache)
-    with open(idx_path, "rb") as f:
-        idx = f.read()
-    with open(os.path.join(cache, "main_file_cache.dat2"), "rb") as f:
-        dat = f.read()
     tables = {}
-    for index in range(len(idx) // 6):
-        raw = read(idx, dat, index)
+    index = -1
+    while True:
+        index += 1
+        raw = read(255, index)
         if raw is None:
+            if index > 64:
+                break
             continue
-        b = unpack(raw)
+        if indexes is not None and index not in indexes:
+            continue
+        b = _container_payload(raw)
+        if b is None:
+            die("%s: reference table %d does not decompress" % (cache, index))
         proto = b[0]
         p = 5 if proto >= 6 else 1
         flags = b[p]
         p += 1
-        if not flags & 1:
-            continue
 
         def num(q):
             if proto >= 7 and b[q] >= 128:
                 return int.from_bytes(b[q:q + 4], "big") & 0x7FFFFFFF, q + 4
-            if proto >= 7:
-                return int.from_bytes(b[q:q + 2], "big"), q + 2
             return int.from_bytes(b[q:q + 2], "big"), q + 2
         count, p = num(p)
         ids = []
@@ -207,12 +319,81 @@ def cache_identifiers(cache):
             d, p = num(p)
             last += d
             ids.append(last)
-        names = {}
+        names = [0] * count
+        if flags & 1:
+            names = [int.from_bytes(b[p + 4 * i:p + 4 * i + 4], "big", signed=True)
+                     for i in range(count)]
+            p += 4 * count
+        p += 4 * count                      # crcs
+        if flags & 2:
+            p += 64 * count                 # whirlpool digests
+        if flags & 4:
+            p += 8 * count                  # compressed + uncompressed sizes
+        p += 4 * count                      # versions
+        children = []
+        for _ in range(count):
+            c, p = num(p)
+            children.append(c)
+        out = {}
         for i, gid in enumerate(ids):
-            v = int.from_bytes(b[p + 4 * i:p + 4 * i + 4], "big", signed=True)
-            names[gid] = v
-        tables[index] = names
+            files = []
+            last = 0
+            for _ in range(children[i]):
+                d, p = num(p)
+                last += d
+                files.append(last)
+            out[gid] = (names[i], tuple(files))
+        tables[index] = out
     return tables
+
+
+def cache_identifiers(cache):
+    """{index: {group: identifier}} for every index whose reference table is
+    named. The unpack names a group it has no name for `<kind>_<id>`; the line
+    then has to carry the cache's identifier, or the built table hashes the
+    stand-in name."""
+    return {index: {g: ident for g, (ident, _) in groups.items()}
+            for index, groups in reference_tables(cache).items()
+            if any(ident for ident, _ in groups.values())}
+
+
+def group_keys(cache, index, table=None, xteas=None):
+    """{group: key} of one index: what makes a group the same asset in two
+    caches -- Jagex's bytes (the decompressed payload's sha256) and the file
+    ids the reference table gives its files. The unpacked files are not the
+    key: their text depends on the tree's names and on the unpack's format
+    (a sprite's palette, a script's local names), the bytes do not."""
+    read, _ = _cache_reader(cache)
+    if table is None:
+        table = reference_tables(cache, {index}).get(index, {})
+    out = {}
+    for gid, (_, files) in table.items():
+        raw = read(index, gid)
+        if raw is None:
+            continue
+        if xteas and gid in xteas:
+            raw = _xtea_decrypt(raw, xteas[gid])
+        payload = _container_payload(raw)
+        # An encrypted group (an OS1 loc square) is not readable without its
+        # key: None, and plan() knows it by its unpacked files instead.
+        out[gid] = None if payload is None else (hashlib.sha256(payload).hexdigest(), files)
+    return out
+
+
+def stored_signature(root, stem):
+    """("files", ...) of the group stored as `stem` under `root`: its files'
+    names and bytes. The key of a group group_keys cannot read."""
+    parent, _, base = stem.rpartition("/")
+    d = os.path.join(root, parent)
+    sig = []
+    if os.path.isdir(os.path.join(root, stem)):
+        for rel in rel_files(os.path.join(root, stem)):
+            sig.append(("/" + rel, file_hash(os.path.join(root, stem, rel))))
+    if os.path.isdir(d):
+        for name in sorted(os.listdir(d)):
+            if name.startswith(base + ".") and os.path.isfile(os.path.join(d, name)):
+                sig.append((name[len(base):], file_hash(os.path.join(d, name))))
+    return ("files",) + tuple(sorted(sig))
 
 
 def hash_field(name, where, identifier, known=()):
@@ -251,13 +432,65 @@ def revisions_through(rev):
     return REVISIONS[:REVISIONS.index(rev) + 1]
 
 
-def plan(scratch, content, rev, identifiers):
-    """{relpath under content: source path or bytes} for everything this
-    revision's unpack puts in the tree, and per-index counts."""
+def line_files(path, names=False):
+    """{group id: file stem under <kind>/} of a pack file: each line's
+    `file("...")`, else its name; with `names`, {group id: (name, stem)}."""
     out = {}
+    if not os.path.isfile(path):
+        return out
+    for line in read_lines(path):
+        e = LINE.match(line.replace(" = ", "=", 1))
+        if e:
+            f = re.search(r'file\("([^"]*)"\)', e.group(3))
+            stem = f.group(1) if f else e.group(2)
+            out[int(e.group(1))] = (e.group(2), stem) if names else stem
+    return out
+
+
+def earlier_files(content, rev, pack_name, earlier, kind):
+    """{group key: file stem under <kind>/} of every group an earlier
+    revision's cache has in this index, where that revision's pack line
+    stores it; the earliest revision's when several have it."""
+    out = {}
+    index = int(PACK_FILE.match(pack_name).group(1))
+    for r in revisions_through(rev)[:-1]:
+        files = line_files(os.path.join(content, "pack", r, pack_name))
+        if not files:
+            continue
+        xteas = map_keys(os.path.join(content, "pack", r)) if pack_name.startswith("5_") else None
+        for gid, key in group_keys(earlier[r], index, xteas=xteas).items():
+            if gid in files:
+                if key is None:
+                    key = stored_signature(os.path.join(content, kind), files[gid])
+                out.setdefault(key, files[gid])
+    return out
+
+
+def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, changed_from=None,
+         replace=None):
+    """{relpath under content: source path or bytes} for everything this
+    revision's unpack puts in the tree, and per-index counts.
+
+    First seen (docs/PACK_REVCONFIG.md): a group whose bytes (group_keys) an
+    earlier revision's cache has is that revision's file, named in place; any
+    other is written to `<kind>/<rev>/`, under the stem `seeds` gives it there
+    (`--names`: a re-unpack keeps the revision's own file names, and two of its
+    groups with the same bytes that the seed stores once stay one file), else
+    under its name. `earlier`: {revision: cache} of revisions_through(rev)'s
+    earlier ones. `own_rev`: the revision is the tree's own (meta.ini
+    rev_name): its asset folders and pack lines only. `changed_from`: an
+    older cache of the same revision; the files of a group whose bytes it
+    does not have go into `replace` (the tree's copy is the older bytes')."""
+    earlier = earlier or {}
+    seeds = seeds or {}
+    out = {}
+    group_of = {}          # a written file -> its group's unpack name
+    kind_dirs = set()
     report = []
-    pool_index = {}
     matched = set()
+    refs = reference_tables(cache)
+    identifiers = {index: {g: ident for g, (ident, _) in groups.items()}
+                   for index, groups in refs.items()}
     # Groups whose name the cache's own hash gives back: {unpack name: name}.
     own = {}
     # The scratch unpack ran with --rev: its names folder is pack/<rev>/.
@@ -273,61 +506,68 @@ def plan(scratch, content, rev, identifiers):
             # The config groups' list is the revision's records' too: it goes
             # with them, and the generator writes the pack file that gives
             # each group its tables.
-            out["configs/%s/groups.pack" % rev] = ("\n".join(lines) + "\n").encode()
+            if not own_rev:
+                out["configs/%s/groups.pack" % rev] = ("\n".join(lines) + "\n").encode()
             continue
         table = identifiers.get(int(m.group(1)), {})
         tree_pack = read_ids(os.path.join(name_ids.tree_pack(content), pack_name))
-        kind = kind_of(scratch, names)
+        kind = kind_of(scratch, names, pack_name[:-len(".pack")])
         if kind is None:
             die("%s: no unpack folder holds its groups" % pack_name)
         src_root = os.path.join(scratch, kind)
         src_groups = groups_of(rel_files(src_root))
-        pool_root = os.path.join(content, kind)
-        if kind not in pool_index:
-            # First seen (docs/PACK_REVCONFIG.md): the groups of the earlier
-            # revisions' folders, and this revision's own (a second run finds
-            # what the first one wrote), by signature. Nothing else in
-            # `<kind>/` is looked at: a later revision's folder, a world's, or
-            # anything left at the top is not where an earlier cache's bytes are.
-            index = {}
-            wanted = set(tuple(sorted(s)) for s in src_groups.values())
-            for r in revisions_through(rev):
-                root = os.path.join(pool_root, r)
-                if not os.path.isdir(root):
-                    continue
-                pool_groups = groups_of(rel_files(root))
-                # Only stems whose suffix set some unpack group has: hashing
-                # the whole pool is what this would otherwise cost.
-                for stem in sorted(pool_groups):
-                    suf = pool_groups[stem]
-                    if tuple(sorted(suf)) in wanted:
-                        index.setdefault(signature(root, stem, suf), "%s/%s" % (r, stem))
-            pool_index[kind] = index
-        index = pool_index[kind]
+        kind_dirs.add(kind)
+        index = int(m.group(1))
+        keys = group_keys(cache, index, refs.get(index, {}),
+                          map_keys(pack_dir) if pack_name.startswith("5_") else None)
+        # First seen: what an earlier revision's cache already had, by its
+        # bytes. Nothing in `<kind>/` is looked at but the files their pack
+        # lines name: a later revision's folder, a world's, or anything left at
+        # the top is not where an earlier cache's bytes are.
+        seen = earlier_files(content, rev, pack_name, earlier, kind)
+        before = group_keys(changed_from, index, xteas=map_keys(pack_dir)
+                            if pack_name.startswith("5_") else None) if changed_from else {}
+        seed = seeds.get(pack_name, {})
+        stored = {}            # where -> the key of the group written there
         reused = written = 0
         new_lines = []
         for i, e in entries:
             if not e:
                 new_lines.append(lines[i])
                 continue
-            gid, name, rest = e.group(1), e.group(2), e.group(3)
+            gid, name, rest = e.group(1), e.group(2), FILE_FIELD.sub("", e.group(3)).rstrip()
             suf = src_groups.get(name)
             if not suf:
                 die("%s: group %s (%s) has no files in %s/" % (pack_name, gid, name, kind))
-            sig = signature(src_root, name, suf)
-            where = index.get(sig)
+            key = keys.get(int(gid))
+            if key is None:
+                key = stored_signature(src_root, name)
+            where = seen.get(key)
             if where is not None:
-                # Bytes already in the pool are the pool's file, as they are:
-                # never renamed below (another revision's line may name it).
+                # Bytes an earlier cache had are its file, as it is: never
+                # renamed below (that revision's line names it).
                 matched.update("%s/%s%s" % (kind, where, s) for s in suf)
-            if where is not None and not where.startswith(rev + "/"):
                 reused += 1
             else:
-                where = where or "%s/%s" % (rev, name)
-                index[sig] = where
-                for s in suf:
-                    out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
+                where = seed.get(int(gid), (None, None))[1]
+                if where is None or not where.startswith(rev + "/") or \
+                        stored.get(where, key) != key:
+                    where = "%s/%s" % (rev, name)
+                if stored.get(where, key) != key:
+                    die("%s: group %s (%s) and another group of %s are both %s/%s"
+                        % (pack_name, gid, name, rev, kind, where))
+                if where not in stored:
+                    stored[where] = key
+                    for s in suf:
+                        out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
+                        group_of["%s/%s%s" % (kind, where, s)] = name
+                        if replace is not None and changed_from and \
+                                before.get(int(gid)) != keys.get(int(gid)):
+                            replace.add("%s/%s%s" % (kind, where, s))
                 written += 1
+            # The seed's name is the group's (the unpack prefers a gameval name
+            # to a stand-in the tree kept, `model_8333`): the tree names it.
+            name = seed.get(int(gid), (None, None))[0] or name
             # The cache's name hash, when the line's name does not hash to it,
             # is on the line before file(): `hashname("...")` or `hashcode(N)`
             # (3rd/rscache/src/rscache_packline.h).
@@ -335,20 +575,26 @@ def plan(scratch, content, rev, identifiers):
             if int(gid) in table and "hashname(" not in rest and "hashcode(" not in rest:
                 known = [tree_pack[int(gid)]] if int(gid) in tree_pack else []
                 field, own_name = hash_field(name, where, table[int(gid)], known)
-                if own_name and own_name != name and own_name not in names:
+                if own_name and own_name != name and own_name not in names \
+                        and seed.get(int(gid), (None, None))[0] is None:
                     own[name] = own_name
                     name = own_name
                 elif own_name and own_name != name:
                     field = ' hashname("%s")' % own_name
-            new_lines.append("%s=%s%s%s file(\"%s\")" % (gid, name, field, rest, where))
+            # file() before a trailing comment, which is the line's to the end.
+            code, comment = re.match(r"^(.*?)(\s*//.*)?$", rest).groups()
+            new_lines.append("%s=%s%s%s file(\"%s\")%s" % (gid, name, field, code, where, comment or ""))
         # The folder the `file("...")` paths are in: every reader of the line.
-        new_lines.insert(0, "// files: %s/" % kind)
+        # (The tree's own pack files state no more than their lines.)
+        if not own_rev:
+            new_lines.insert(0, "// files: %s/" % kind)
         out["pack/%s/%s" % (rev, pack_name)] = ("\n".join(new_lines) + "\n").encode()
         report.append("  %-22s %-11s %6d group(s): %6d already in %s/, %6d new in %s/%s/"
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev))
     # The unpack's records, and its statements about them (configs/<rev>/
-    # all.<type>.order: the stored opcode order), into one folder.
-    for rel in rel_files(os.path.join(scratch, "configs")):
+    # all.<type>.order: the stored opcode order), into one folder. The tree's
+    # own revision's records are the tree's configs/, not this command's.
+    for rel in ([] if own_rev else rel_files(os.path.join(scratch, "configs"))):
         dst = rel[len(rev) + 1:] if rel.startswith(rev + "/") else rel
         out["configs/%s/%s" % (rev, dst)] = os.path.join(scratch, "configs", rel)
     # The unpack's statements beside its pack files (pack/<rev>/: each index's
@@ -359,12 +605,17 @@ def plan(scratch, content, rev, identifiers):
         if "/" not in rel and PACK_FILE.match(rel):
             continue
         out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rel)
+    if own_rev:
+        # The tree's own revision: its folders are the ones the tree's walks
+        # read (no `.revision`), its meta.ini is the tree's, and its names are
+        # the tree's already (`--names`).
+        return out, report
     out["pack/%s/meta.ini" % rev] = os.path.join(scratch, "meta.ini")
     # Each folder this revision writes is marked as the revision's own: no
     # walk of the tree (cachepack's record roots, sscompile, the server
     # pack's inputs, spawns) enters it, so another revision's build is the
     # same with it there or not.
-    for top in sorted(set(rel.split("/")[0] for rel in out)):
+    for top in sorted(kind_dirs | {"configs", "pack"}):
         out["%s/%s/.revision" % (top, rev)] = ("%s\n" % rev).encode()
     rename = tree_names(scratch, content, rev, report)
     if own:
@@ -383,7 +634,7 @@ def plan(scratch, content, rev, identifiers):
         data = src if isinstance(src, bytes) else open(src, "rb").read()
         interface = None
         if rel.startswith("interfaces/%s/" % rev):
-            interface = os.path.basename(rel).split(".")[0]
+            interface = group_of.get(rel, os.path.basename(rel).split(".")[0])
         if rel.startswith("pack/"):
             # The line's name is the symbol; the file("...") path is not.
             lines = []
@@ -656,6 +907,7 @@ def stated_names(content, rev, mine_ifs, rename):
         return 0
     section = None
     count = 0
+    applied = set()
     known = set(mine_ifs.values())
     for n, raw in enumerate(read_lines(path), 1):
         line = raw.split(";", 1)[0].strip()
@@ -668,6 +920,11 @@ def stated_names(content, rev, mine_ifs, rename):
         if not eq or not old or not new:
             die("%s:%d: want `<unpack name> = <name>`" % (path, n))
         if section == "interface":
+            if old not in known and new in known:
+                # Already the unpack's name (`--names` gave it): stated before.
+                applied.add(old)
+                count += 1
+                continue
             if old not in known:
                 die("%s:%d: %s is not one of this revision's interfaces" % (path, n, old))
             other = [k for k, v in rename.items() if v == new and k != old and k in known]
@@ -677,6 +934,9 @@ def stated_names(content, rev, mine_ifs, rename):
             rename[old] = new
         elif section == "component":
             group, colon, com = old.partition(":")
+            if colon and group in applied:
+                count += 1
+                continue
             if not colon or group not in known:
                 die("%s:%d: %s is not `<interface>:<component>`" % (path, n, old))
             rename[old] = "%s:%s" % (rename.get(group, group), new)
@@ -708,6 +968,45 @@ def renamed_text(text, rename, interface=None):
             return rename[(interface, tok)]
         return tok
     return IDENT.sub(sub, text)
+
+
+def unnamed_files(content, rev, out):
+    """Files under `<kind>/<rev>/` of every asset kind that `out` (a plan)
+    does not write: what a run of the tree's own revision leaves. Every group
+    the revision stores is in `out`, written or found unchanged."""
+    stale = []
+    for kind in sorted(KIND_OF_PACK.values()):
+        root = os.path.join(content, kind, rev)
+        if not os.path.isdir(root):
+            continue
+        for rel in rel_files(root):
+            path = "%s/%s/%s" % (kind, rev, rel)
+            if path not in out and not os.path.basename(rel).startswith("."):
+                stale.append(path)
+    return stale
+
+
+def seed_names(names_dir, pack_dir):
+    """The unpack's names, before it runs: every asset pack file of `names_dir`
+    as `id=name` lines (with any hashname/hashcode field), its `file("...")`
+    dropped, so the unpack names each group as that folder does and writes
+    its files under the name, where this command finds them. The dedupe then
+    decides where they are stored. `cache_upgrade.py` gives the name merge's
+    folder; a re-unpack of a revision gives the revision's own."""
+    if not os.path.isdir(names_dir):
+        die("--names %s is not a directory" % names_dir)
+    os.makedirs(pack_dir, exist_ok=True)
+    for pack_name in sorted(os.listdir(names_dir)):
+        m = PACK_FILE.match(pack_name)
+        if not m or pack_name[:-len(".pack")] not in KIND_OF_PACK:
+            continue
+        lines = []
+        for line in read_lines(os.path.join(names_dir, pack_name)):
+            e = LINE.match(line.replace(" = ", "=", 1))
+            if e:
+                lines.append("%s=%s%s" % (e.group(1), e.group(2), FILE_FIELD.sub("", e.group(3)).rstrip()))
+        with open(os.path.join(pack_dir, pack_name), "w", encoding="latin-1") as f:
+            f.write("\n".join(lines) + "\n")
 
 
 def manifest_text(header, entries):
@@ -752,13 +1051,42 @@ def main():
                     help="overwrite written files that no longer match the manifest")
     ap.add_argument("--check", action="store_true",
                     help="verify the written files against the manifest; write nothing")
+    ap.add_argument("--names", metavar="PACKDIR",
+                    help="a pack folder whose lines name the groups (`id=name`, its file() "
+                         "dropped): the unpack takes its names from there, not the cache's")
+    ap.add_argument("--stems", metavar="PACKDIR",
+                    help="like --names for where a group is stored only: a group this "
+                         "revision stores keeps the file stem that folder's line gives it; "
+                         "the names are the unpack's")
+    ap.add_argument("--unpacked", metavar="DIR",
+                    help="an unpack `cachepack unpack --rev <rev> --assets` already wrote; "
+                         "read, not run (nor removed)")
+    ap.add_argument("--earlier-cache", action="append", default=[], metavar="REV=CACHE",
+                    help="an earlier revision's cache (default: cache.<rev> beside tools/): "
+                         "the dedupe reads which bytes it had")
+    ap.add_argument("--changed-from", metavar="CACHE",
+                    help="an older cache of the same revision: with --own, a group whose "
+                         "bytes it has keeps the tree's files, a changed one is written")
+    ap.add_argument("--own", action="store_true",
+                    help="the revision is the tree's own (meta.ini rev_name, which is "
+                         "assumed when --rev is it): asset folders and pack lines only")
     args = ap.parse_args()
 
     content = os.path.abspath(args.content)
     if not os.path.isdir(content):
         die("%s is not a directory" % args.content)
+    own = args.own
+    if not own and os.path.isfile(os.path.join(content, "meta.ini")):
+        try:
+            own = name_ids.tree_rev(content) == args.rev
+        except ValueError:
+            pass
     manifest_path = os.path.join(content, "pack", args.rev, MANIFEST)
-    _, old = read_manifest(manifest_path)
+    # The tree's own revision keeps no manifest: its folders are the tree's,
+    # edited by hand (a script's local names), and never replaced (main).
+    _, old = read_manifest(manifest_path) if not own else (None, {})
+    if own and args.check:
+        die("--check reads pack/%s/%s; the tree's own revision has none" % (args.rev, MANIFEST))
 
     if args.check:
         if not old:
@@ -778,35 +1106,75 @@ def main():
         die("%d file(s) this command wrote were changed since; the unpack is not "
             "edited by hand. Pass --force to write them again" % len(bad))
 
-    if not os.access(args.cachepack, os.X_OK):
+    if not args.unpacked and not os.access(args.cachepack, os.X_OK):
         die("no cachepack at %s (make -C 3rd/rscache/tools)" % args.cachepack)
     dat2 = os.path.join(args.cache, "main_file_cache.dat2")
     if not os.path.isfile(dat2):
         die("%s has no main_file_cache.dat2" % args.cache)
     header = "# assets.manifest rev=%s dat2_size=%d" % (args.rev, os.path.getsize(dat2))
 
-    scratch = os.path.join(os.path.dirname(content), ".%s.unpack.%d" % (args.rev, os.getpid()))
-    shutil.rmtree(scratch, ignore_errors=True)
-    os.makedirs(scratch)
+    cache = os.path.abspath(args.cache)
+    earlier = {}
+    for spec in args.earlier_cache:
+        r, eq, path = spec.partition("=")
+        if not eq:
+            die("--earlier-cache wants REV=CACHE, not %s" % spec)
+        earlier[r] = os.path.abspath(path)
+    for r in revisions_through(args.rev)[:-1]:
+        earlier.setdefault(r, os.path.join(ROOT, "cache." + r))
+        if not os.path.isfile(os.path.join(earlier[r], "main_file_cache.dat2")):
+            die("no cache for %s at %s: the first-seen dedupe reads the earlier revisions' "
+                "caches (--earlier-cache %s=<dir>)" % (r, earlier[r], r))
+    seeds = {}
+    if args.names and args.stems:
+        die("--names already gives the stems; pass one of --names and --stems")
+    for folder, keep_names in ((args.names, True), (args.stems, False)):
+        if not folder:
+            continue
+        for pack_name in sorted(os.listdir(folder)):
+            if PACK_FILE.match(pack_name):
+                lines = line_files(os.path.join(folder, pack_name), names=True)
+                seeds[pack_name] = {g: (n if keep_names else None, f) for g, (n, f) in lines.items()}
+    if args.unpacked:
+        scratch = os.path.abspath(args.unpacked)
+        if not os.path.isdir(os.path.join(scratch, "pack", args.rev)):
+            die("%s has no pack/%s/: not an unpack of --rev %s" % (args.unpacked, args.rev, args.rev))
+    else:
+        scratch = os.path.join(os.path.dirname(content), ".%s.unpack.%d" % (args.rev, os.getpid()))
+        shutil.rmtree(scratch, ignore_errors=True)
+        os.makedirs(scratch)
     try:
-        # From the cache's parent, by its base name: meta.ini records the
-        # `--cache` argument, so the unpack is the same bytes whichever
-        # directory and spelling the command is run with.
-        cache = os.path.abspath(args.cache)
-        run = subprocess.run(
-            [os.path.abspath(args.cachepack), "unpack", "--cache", os.path.basename(cache),
-             "--rev", args.rev, "--src", scratch, "--assets"],
-            cwd=os.path.dirname(cache),
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        if run.returncode != 0:
-            sys.stdout.write(run.stdout[-4000:])
-            die("cachepack unpack failed (exit %d)" % run.returncode)
-        out, report = plan(scratch, content, args.rev, cache_identifiers(cache))
+        if not args.unpacked:
+            if args.names:
+                seed_names(args.names, os.path.join(scratch, "pack", args.rev))
+            # From the cache's parent, by its base name: meta.ini records the
+            # `--cache` argument, so the unpack is the same bytes whichever
+            # directory and spelling the command is run with.
+            run = subprocess.run(
+                [os.path.abspath(args.cachepack), "unpack", "--cache", os.path.basename(cache),
+                 "--rev", args.rev, "--src", scratch, "--assets"],
+                cwd=os.path.dirname(cache),
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if run.returncode != 0:
+                sys.stdout.write(run.stdout[-4000:])
+                die("cachepack unpack failed (exit %d)" % run.returncode)
+        replace = set()
+        out, report = plan(scratch, content, args.rev, cache, own, earlier, seeds,
+                           os.path.abspath(args.changed_from) if args.changed_from else None,
+                           replace)
         entries = {rel: content_hash(src) for rel, src in out.items()}
         wrote = 0
+        kept = []
         for rel, src in sorted(out.items()):
             path = os.path.join(content, rel)
             if os.path.isfile(path) and file_hash(path) == entries[rel]:
+                continue
+            if own and os.path.isfile(path) and rel not in old and not args.force \
+                    and not rel.startswith("pack/") and rel not in replace:
+                # The tree's own revision's files are the tree's: a script's
+                # local names, an authored interface. The unpack does not
+                # replace one it did not write (docs/CACHE_UPGRADE.md §6).
+                kept.append(rel)
                 continue
             os.makedirs(os.path.dirname(path), exist_ok=True)
             if isinstance(src, bytes):
@@ -815,6 +1183,8 @@ def main():
             else:
                 shutil.copyfile(src, path)
             wrote += 1
+        for rel in kept:
+            del entries[rel]
         # A file the previous run wrote that this one does not: gone from the
         # cache's unpack, so gone from the tree.
         removed = 0
@@ -824,19 +1194,32 @@ def main():
                 os.remove(path)
                 removed += 1
         text = manifest_text(header, entries)
-        os.makedirs(os.path.dirname(manifest_path), exist_ok=True)
-        if not os.path.isfile(manifest_path) or open(manifest_path).read() != text:
-            with open(manifest_path, "w", encoding="utf-8") as f:
-                f.write(text)
+        if not own:
+            os.makedirs(os.path.dirname(manifest_path), exist_ok=True)
+            if not os.path.isfile(manifest_path) or open(manifest_path).read() != text:
+                with open(manifest_path, "w", encoding="utf-8") as f:
+                    f.write(text)
         for line in report:
             print(line)
+        if own:
+            # What no line of the revision names any more (a group a later
+            # unpack found an earlier cache had, a file an older unpack left):
+            # listed, not removed, since the folders are the tree's.
+            stale = unnamed_files(content, args.rev, out)
+            if stale:
+                print("content_assets: %d file(s) in the %s folders no line names, first: %s"
+                      % (len(stale), args.rev, ", ".join(stale[:5])))
+        if kept:
+            print("content_assets: %d file(s) of the tree differ from the unpack and were kept "
+                  "(--force replaces them), first: %s" % (len(kept), ", ".join(kept[:5])))
         if wrote or removed:
             print("content_assets: %s: wrote %d file(s), removed %d, of %d"
                   % (args.rev, wrote, removed, len(entries)))
         else:
             print("content_assets: %s unchanged (%d files)" % (args.rev, len(entries)))
     finally:
-        shutil.rmtree(scratch, ignore_errors=True)
+        if not args.unpacked:
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 if __name__ == "__main__":

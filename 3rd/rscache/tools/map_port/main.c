@@ -24,9 +24,19 @@
  *     --inventory build/rs2012_map_inventory.tsv
  *
  *   map_port ... --ledger OSRS-Content/osrs-content/port/rs2012_qbd_td.map \
- *     --out build/rs2012_qbd_td_map_port --apply
+ *     --out build/rs2012_qbd_td_map_port --world torirs_extras --apply
  *
- * A world takes the squares from there into maps/<world>/ (maps/torirs_extras).
+ * The squares are a world's own content, so they are written in the tree's
+ * layout under --out: maps/<world>/m<x>_<z>.{jm2,jl2,filepack}, and
+ * pack/5_maps.pack lines `id=m<x>_<z> file("<world>/m<x>_<z>")`
+ * (docs/PACK_REVCONFIG.md, "First seen"). Nothing is written at the top of
+ * maps/. A world takes them from there into its tree folders.
+ *
+ * --base-tree: a square the base tree already has keeps its auxiliary members
+ * 2..N, which are the base revision's files: the base square is the one the
+ * tree's pack line names (pack/<meta.ini rev_name>/5_maps.pack, its
+ * file("<rev>/m<x>_<z>")), and its members are named from the world's folder,
+ * `../<rev>/m<x>_<z>/2.bin`.
  */
 
 #include "asset_access.h"
@@ -106,6 +116,7 @@ struct Options
     const char* ledger;
     const char* material_ledger;
     const char* out;
+    const char* world;
     const char* base_tree;
     int underlay_base;
     int overlay_base;
@@ -120,7 +131,7 @@ usage(const char* argv0)
     fprintf(
         stderr,
         "Usage: %s --rev NAME --cache DIR --squares X_Z,... --inventory FILE\n"
-        "          [--ledger FILE --material-ledger TSV --out DIR --base-tree TREE]\n"
+        "          [--ledger FILE --material-ledger TSV --out DIR --world NAME --base-tree TREE]\n"
         "          [--underlay-base N --overlay-base N --apply]\n",
         argv0);
 }
@@ -888,9 +899,82 @@ write_floor_configs(
     return 1;
 }
 
+/* The base tree's revision (meta.ini `rev_name`) into `out`; 0 when it
+ * states none. */
+static int
+base_tree_rev(
+    const char* base_tree,
+    char* out,
+    size_t cap)
+{
+    char path[MAP_PORT_PATH];
+    char line[512];
+    snprintf(path, sizeof(path), "%s/meta.ini", base_tree);
+    FILE* meta = fopen(path, "rb");
+    if( !meta )
+        return 0;
+    int found = 0;
+    while( !found && fgets(line, sizeof(line), meta) )
+    {
+        char name[128];
+        if( sscanf(line, " rev_name = %127s", name) == 1 )
+        {
+            snprintf(out, cap, "%s", name);
+            found = 1;
+        }
+    }
+    fclose(meta);
+    return found;
+}
+
+/* Where the base tree keeps square `group`: the file("...") of its line in
+ * pack/<rev>/5_maps.pack (`osrs243/m39_90`), into `out`. 0 when the base tree
+ * has no such square. */
+static int
+base_square_stem(
+    const char* base_tree,
+    int group,
+    char* out,
+    size_t cap)
+{
+    char rev[128];
+    char path[MAP_PORT_PATH];
+    char line[2048];
+    if( !base_tree_rev(base_tree, rev, sizeof(rev)) )
+    {
+        fprintf(stderr, "map_port: %s/meta.ini states no rev_name\n", base_tree);
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/pack/%s/5_maps.pack", base_tree, rev);
+    FILE* pack = fopen(path, "rb");
+    if( !pack )
+        return 0;
+    int found = 0;
+    while( !found && fgets(line, sizeof(line), pack) )
+    {
+        char* end = NULL;
+        long id = strtol(line, &end, 10);
+        if( end == line || id != group )
+            continue;
+        const char* field = strstr(end, "file(\"");
+        if( !field )
+            continue;
+        field += strlen("file(\"");
+        const char* close = strchr(field, '"');
+        if( !close || (size_t)(close - field) >= cap )
+            continue;
+        memcpy(out, field, (size_t)(close - field));
+        out[close - field] = '\0';
+        found = 1;
+    }
+    fclose(pack);
+    return found;
+}
+
 static int
 write_map_metadata(
     const char* out_root,
+    const char* world,
     const char* base_tree,
     const struct Square* squares,
     int square_count)
@@ -903,14 +987,14 @@ write_map_metadata(
     if( !pack )
         return 0;
     for( int i = 0; i < square_count; i++ )
-        fprintf(pack, "%d=m%d_%d\n", (squares[i].x << 8) | squares[i].z,
-                squares[i].x, squares[i].z);
+        fprintf(pack, "%d=m%d_%d file(\"%s/m%d_%d\")\n", (squares[i].x << 8) | squares[i].z,
+                squares[i].x, squares[i].z, world, squares[i].x, squares[i].z);
     fclose(pack);
 
     for( int i = 0; i < square_count; i++ )
     {
-        snprintf(path, sizeof(path), "%s/maps/m%d_%d.filepack", out_root, squares[i].x,
-                 squares[i].z);
+        snprintf(path, sizeof(path), "%s/maps/%s/m%d_%d.filepack", out_root, world,
+                 squares[i].x, squares[i].z);
         if( !ensure_parent(path) )
             return 0;
         FILE* filepack = fopen(path, "wb");
@@ -918,14 +1002,23 @@ write_map_metadata(
             return 0;
         fprintf(filepack, "0=m%d_%d.jm2\n1=m%d_%d.jl2\n", squares[i].x,
                 squares[i].z, squares[i].x, squares[i].z);
-        /* OSRS 239 squares may carry auxiliary files 2..N. The historical
-         * terrain/loc pair replaces only members 0/1, so retain the base index
-         * rows. Their binaries remain in the staged base tree. */
-        if( base_tree )
+        /* OSRS squares may carry auxiliary files 2..N. The historical
+         * terrain/loc pair replaces only members 0/1, so retain the base
+         * square's rows; their binaries stay the base revision's, named from
+         * this world's folder (`../osrs243/m39_90/2.bin`). */
+        char stem[512];
+        if( base_tree &&
+            base_square_stem(base_tree, (squares[i].x << 8) | squares[i].z, stem, sizeof(stem)) )
         {
             char base_path[MAP_PORT_PATH];
-            snprintf(base_path, sizeof(base_path), "%s/maps/m%d_%d.filepack", base_tree,
-                     squares[i].x, squares[i].z);
+            char base_dir[512];
+            snprintf(base_path, sizeof(base_path), "%s/maps/%s.filepack", base_tree, stem);
+            snprintf(base_dir, sizeof(base_dir), "%s", stem);
+            char* slash = strrchr(base_dir, '/');
+            if( slash )
+                *slash = '\0';
+            else
+                base_dir[0] = '\0';
             FILE* base = fopen(base_path, "rb");
             if( base )
             {
@@ -934,7 +1027,11 @@ write_map_metadata(
                 {
                     char* end = NULL;
                     long id = strtol(line, &end, 10);
-                    if( end != line && *end == '=' && id >= 2 )
+                    if( end == line || *end != '=' || id < 2 )
+                        continue;
+                    if( base_dir[0] && strcmp(base_dir, world) != 0 )
+                        fprintf(filepack, "%ld=../%s/%s", id, base_dir, end + 1);
+                    else
                         fputs(line, filepack);
                 }
                 fclose(base);
@@ -970,6 +1067,7 @@ main(int argc, char** argv)
         VALUE("--ledger", ledger)
         VALUE("--material-ledger", material_ledger)
         VALUE("--out", out)
+        VALUE("--world", world)
         VALUE("--base-tree", base_tree)
 #undef VALUE
         if( strcmp(argv[i], "--underlay-base") == 0 && i + 1 < argc )
@@ -991,7 +1089,7 @@ main(int argc, char** argv)
         return 2;
     }
     if( !opt.rev || !opt.cache || !opt.squares || !opt.inventory ||
-        (opt.apply && (!opt.ledger || !opt.material_ledger || !opt.out)) ||
+        (opt.apply && (!opt.ledger || !opt.material_ledger || !opt.out || !opt.world)) ||
         opt.underlay_base < 0 ||
         opt.overlay_base < 0 )
     {
@@ -1119,12 +1217,12 @@ main(int argc, char** argv)
         for( int i = 0; ok && i < square_count; i++ )
         {
             char path[MAP_PORT_PATH];
-            snprintf(path, sizeof(path), "%s/maps/m%d_%d.jm2", opt.out, squares[i].x,
-                     squares[i].z);
+            snprintf(path, sizeof(path), "%s/maps/%s/m%d_%d.jm2", opt.out, opt.world,
+                     squares[i].x, squares[i].z);
             ok = write_terrain(path, &squares[i], &underlays, &overlays,
                                opt.underlay_base, opt.overlay_base);
-            snprintf(path, sizeof(path), "%s/maps/m%d_%d.jl2", opt.out, squares[i].x,
-                     squares[i].z);
+            snprintf(path, sizeof(path), "%s/maps/%s/m%d_%d.jl2", opt.out, opt.world,
+                     squares[i].x, squares[i].z);
             if( ok )
                 ok = write_locs(path, &squares[i], loc_map, loc_map_count);
         }
@@ -1133,7 +1231,7 @@ main(int argc, char** argv)
                                      opt.underlay_base, opt.overlay_base,
                                      material_map, material_map_count);
         if( ok )
-            ok = write_map_metadata(opt.out, opt.base_tree, squares, square_count);
+            ok = write_map_metadata(opt.out, opt.world, opt.base_tree, squares, square_count);
         free(loc_map);
         free(material_map);
     }

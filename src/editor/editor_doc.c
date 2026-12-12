@@ -610,6 +610,7 @@ tree_asset_pack(const char* kind)
 int
 Editor_DocTreeAssetPath(
     const char* content_dir,
+    const char* world,
     const char* kind,
     const char* name,
     const char* ext,
@@ -630,9 +631,20 @@ Editor_DocTreeAssetPath(
     assert(ext);
     assert(out);
     file[0] = '\0';
-    /* The tree's line for `name`: `<id>=<name> ... file("<path>")`. Read
-     * when asked (a document open), not per frame. */
-    if( stem && RSCache_TreePackDir(content_dir, pack_dir, sizeof(pack_dir)) )
+    /* The pack's line for `name`: `<id>=<name> ... file("<path>")`. Read
+     * when asked (a document open), not per frame. The world's pack when it
+     * has one, else the tree revision's. */
+    pack_dir[0] = '\0';
+    if( stem && world && world[0] )
+    {
+        struct stat st;
+
+        snprintf(pack_dir, sizeof(pack_dir), "%s/pack/%s", content_dir, world);
+        snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, stem);
+        if( stat(path, &st) != 0 )
+            pack_dir[0] = '\0';
+    }
+    if( stem && (pack_dir[0] || RSCache_TreePackDir(content_dir, pack_dir, sizeof(pack_dir))) )
     {
         size_t const length = strlen(name);
 

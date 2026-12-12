@@ -10776,13 +10776,16 @@ torirsserver-servcache-world: $(SSC_BIN)
 		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
 		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
 
-# The pack revconfig generator and the script pack's staleness check, on small
-# trees they write (tools/test_pack_revconfig_init.py,
-# tools/test_server_scripts_stale.py). Hermetic and sub-second.
+# The pack revconfig generator, the first-seen unpack (tools/content_assets.py,
+# tools/cache_upgrade.py's steps after it) and the script pack's staleness
+# check, on small trees they write (tools/test_pack_revconfig_init.py,
+# tools/test_content_assets.py, tools/test_cache_upgrade_first_seen.py,
+# tools/test_server_scripts_stale.py). Hermetic, a few seconds.
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
+	@cd $(REPO_ROOT) && python3 tools/test_cache_upgrade_first_seen.py
 	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py

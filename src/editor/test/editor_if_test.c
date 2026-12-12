@@ -3,7 +3,10 @@
  *
  *   editor_if_test <content-dir>
  *
- * Read-only. For each `interfaces/<name>.if` with its `.compack`:
+ * Read-only. For each `<name>.if` with its `.compack` in the tree revision's
+ * own folder, `interfaces/<rev>/` (Editor_DocTreeAssetDir; the few interfaces
+ * an earlier cache already had are that revision's files, interfaces/osrs1/,
+ * docs/PACK_REVCONFIG.md "First seen"):
  *
  *   ROUND TRIP  the preamble and the blocks are contiguous and cover the file;
  *               the preamble is cachepack's, byte for byte, with the right
@@ -850,9 +853,9 @@ main(
     }
     small_texts();
 
-    snprintf(dir, sizeof(dir), "%s/interfaces", argv[1]);
+    snprintf(dir, sizeof(dir), "%s/%s", argv[1], Editor_DocTreeAssetDir(argv[1], "interfaces"));
     listing = opendir(dir);
-    check(listing != NULL, "interfaces/ opens");
+    check(listing != NULL, "the tree's interfaces/<rev>/ opens");
     while( listing && (entry = readdir(listing)) )
     {
         size_t n = strlen(entry->d_name);

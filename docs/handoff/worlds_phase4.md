@@ -169,3 +169,122 @@ Not done:
 - A pack line's `file()` is part of pack.stamp's layout_hash and of the server
   pack's input list, so those two files differ from before; every dat2/idx is
   byte-identical.
+
+## Phase 4 steps 2 and 5: done (dedupe tool, docs) and step 1's leftovers
+
+Branch `wip/worlds-phase4-p4c` in both repos.
+
+Decisions:
+- **The dedupe key is the cache's bytes, not the unpacked text.** A group is
+  keyed by the sha256 of its decompressed payload plus the file ids its
+  reference table lists (two multi-file groups with one payload and other ids
+  are different); an XTEA-encrypted map square is decrypted with
+  `pack/<rev>/5_maps.xteas.json` first, and a group that still does not
+  decompress falls back to its unpacked files. Text was tried first and was
+  wrong both ways: it depends on names (interface components, script
+  locals/callees), on the sprite `pack.meta` format and on the decompiler.
+  So `tools/content_assets.py` reads the earlier revisions' CACHES
+  (`--earlier-cache REV=CACHE`, default `cache.<rev>` in the repo root); an
+  earlier revision's file for a group is what its own pack line's file()
+  names.
+- **No folding within a revision.** Jagex ships duplicate groups under
+  different ids; each keeps its own file unless a seed already gives both
+  one stem.
+- **Seeds.** `--names PACKDIR` takes the committed lines' names (curated
+  names survive a re-unpack); `--stems PACKDIR` keeps only where a group is
+  filed (OS1, whose text must keep the unpack's names). Only the asset packs
+  (`name_ids.ASSET_PACKS`) are read from a seed.
+- **Own mode** (`--own`, assumed when `--rev` is meta.ini's rev_name): asset
+  folders and asset pack lines only; no `.revision`, no manifest; a file the
+  unpack would spell differently is the tree's text and is kept (listed)
+  unless `--force`; `--changed-from <older cache>` replaces exactly the groups
+  whose bytes changed (a newer cache of the same revision).
+- **cache_upgrade.py step 5** is `step_first_seen_assets`: a new revision gets
+  `pack/<new>/` (the merged names), `pack/<old>/` is put back as it was,
+  meta.ini's rev_name moves, the records are unpacked without `--assets`, and
+  the assets go through `content_assets.py --own --names pack/<new>
+  --earlier-cache <old>=<old cache>` (same revision: `--changed-from`).
+  The CS2 step and the removed-scripts step read scripts through pack
+  file(); an unchanged script whose name changed gets a copy in
+  `scripts/<new>/` and its line is repointed. Hermetic test:
+  `tools/test_cache_upgrade_first_seen.py`. Not run end to end: there is no
+  cache newer than 243.
+- **map_port** (`3rd/rscache/tools/map_port`) `--apply` now needs `--world
+  NAME` and writes `maps/<world>/m<x>_<z>.*` with `pack/5_maps.pack` lines
+  `file("<world>/m<x>_<z>")`; a base square is found through the base tree's
+  `pack/<rev>/5_maps.pack` file(). It builds; it was not run (it needs an
+  RS2 rev-727 cache, which this machine does not have).
+- **Backfill** (184, 222-224, 239): add to `REVISIONS` in cache order, unpack
+  it, then re-unpack every later revision with its committed pack folder as
+  `--names` seed. Written up in content_assets.py's docstring and
+  PACK_REVCONFIG.md.
+
+Step 1 corrected (the payload key found these):
+- 29 interfaces step 1 filed in `interfaces/osrs1/` read the same as OS1's
+  but are different bytes: moved back to `interfaces/osrs243/<243 name>`.
+  Only `223=peng_emote file("osrs1/interface_223")` is shared.
+- 825 sprite packs 243 shares with OS1 by bytes are named in place in
+  `sprites/osrs1/` (their 1,884 `sprites/osrs243/` copies deleted); the 8,004
+  `sprites/osrs243/*/pack.meta` are the current unpack's format (the palette
+  is `pack/osrs243/8_sprites.encoding`, unchanged).
+- 9 stale worldmap files (geography 12691, ground 12691/12946) removed.
+
+Reproduction (the strong check):
+- cache.osrs243 re-unpacked with osrs1 as the earlier revision, into a
+  scratch copy (`--names` the committed pack/osrs243, `--own`): every line of
+  all 21 asset packs identical; every file identical except text the tree
+  authored on top of the unpack: scripts (headers, locals, var names), 8
+  interfaces' component names (barrows_puzzle, boardgames_challenge,
+  combat_interface, huntsmans_kit, lunar_contact_npc,
+  sailing_boat_cargohold, sailing_sidepanel, slayer_rewards) and two dbindex
+  compacks' authored columns. Shared with osrs1: synth 3,772, sprites 825,
+  songs 497, jingles 266, patches 136, fonts 5, binary 2, interfaces 1.
+- cache.osrs1 re-unpacked alone (`--stems` pack/osrs1): 43,767 of 43,767
+  files identical except `interfaces/osrs1/interface_223.{if,compack}` and
+  its line: the one interface 243 shares carries 243's curated component
+  names, which an OS1-only run cannot know.
+
+Step 1's leftovers:
+- interfaces displayname, hosidius_strip_rewards, mourning_deathalter_list
+  (ids 589/236/227 in 241-242 caches, renamed or replaced since): Jagex bytes
+  no counted cache has, named by no pack, read by nothing. Removed.
+- 58 models (8 `model_5xxxx`, 47 `loc/waves_*`, 3 `obj/*manwear*`): named by
+  241's pack only, bytes in neither counted cache, read by nothing. Removed.
+- The Thistlewick Howl's squares m0_100 and m72_56..m73_57: authored in the
+  editor, torirs's content (its scripts are server/scripts/torirs). LEFT at
+  the top of `maps/`: no 5_maps.pack has ever named them, so they never
+  reached a cache. In `maps/torirs/` the generator gives them torirs groups
+  (100 = m0_100, 18488/18489/18744/18745) and the torirs client cache gains
+  five squares (check-pack-revconfigs then fails until regenerated). That is
+  a content change for the owner: move them (`git mv maps/m0_100.*
+  maps/m7[23]_5[67].* maps/torirs/`, editor/areas.txt and scenes.txt to
+  `maps/torirs/m0_100`, `make -C src pack-revconfig-torirs
+  pack-revconfig-torirs_extras`) when the quest's village should ship.
+- `worldmap/areas/thistle_den.wma` (the instance helper's): moved to
+  `worldmap/areas/torirs/`. The editor now writes a world's areas to
+  `worldmap/areas/<world>/`.
+- `maps/multiway.csv`, `maps/instance_singleway.csv`: the server's zone data,
+  read by that path for every world (torirs_server_content.c). Left.
+- `gamevals/gameval_*` and `gamevals/gamevals.filepack` at the top: what
+  `cachepack unpack` writes and `cachepack pack` / pack_revconfig_init read
+  there (`gamevals/osrs243/` is the revision's statement). Left: moving them
+  needs cachepack to read the gameval index through pack lines.
+
+Editor: the catalog lists a world's interfaces and clientscripts from its
+pack files (pack/<world>/3_interfaces.pack, 12_clientscripts.pack; the
+tree's pack/<rev>/ when no world is active; a tree with neither lists
+`<kind>/<rev>/` and the top, as before), walking the kind folder
+recursively and keeping only the files a line's file() names, each under
+the line's name (`interfaces/osrs1/interface_223` is listed as peng_emote);
+an interface or script opens through the active world's pack line
+(`Editor_DocTreeAssetPath` takes the world). Checked by driving the
+torirs-world editor (private binary, settings and lane, under Xvfb) through
+the agent API: Kind interface lists 994 (the world's pack lines), Find
+peng_emote finds it (id 223), interface_3 (an OS1-only file) and the
+removed hosidius_strip_rewards find nothing; Kind cs2 finds the world's own
+torirs_settings_get (scripts/torirs/, not listed before). No chrome
+truncation lines. Interfaces are not opened from the Catalog, so the open
+path was not driven; the instance helper's world folder for `.wma` was not
+driven either. `editor_if_test` read `interfaces/` (after step 1 only the
+three stale files at its top): it reads the tree revision's folder now, 993
+interfaces round-tripped, 0 failed.

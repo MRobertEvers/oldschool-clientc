@@ -1356,8 +1356,9 @@ Editor_HostDocPath(
     case EDITOR_DOC_IFACE:
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
-        /* Where the tree's pack line says (interfaces/<rev>/, first seen). */
-        return Editor_DocTreeAssetPath(content_dir, "interfaces", key + 3, "if", out, out_size);
+        /* Where the world's (else the tree's) pack line says: the folder of
+         * the cache that first had its bytes, or the world's own. */
+        return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), "interfaces", key + 3, "if", out, out_size);
         break;
     case EDITOR_DOC_AREAS:
         /* The named areas and square collections: in the content tree so
@@ -1385,7 +1386,7 @@ Editor_HostDocPath(
         if( strncmp(key, "rs2:", 4) == 0 )
             written = snprintf(out, out_size, "server/scripts/%s", key + 4);
         else if( strncmp(key, "cs2:", 4) == 0 )
-            return Editor_DocTreeAssetPath(content_dir, "scripts", key + 4, "cs2", out, out_size);
+            return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), "scripts", key + 4, "cs2", out, out_size);
         else if( strncmp(key, "pack:", 5) == 0 )
         {
             /* The tree's own revision folder: there is no pack/ root. */
@@ -1411,9 +1412,19 @@ Editor_HostDocPath(
         else if( strcmp(key, "stamps:index") == 0 )
             written = snprintf(out, out_size, "editor/stamps/index.txt");
         else if( strncmp(key, "wma:", 4) == 0 )
-            /* A world-map area file (editor_wma.h), where the catalog's
-             * atlas reader looks for every .wma. */
-            written = snprintf(out, out_size, "worldmap/areas/%s.wma", key + 4);
+        {
+            /* A world-map area file (editor_wma.h), under worldmap/areas/,
+             * where the catalog's atlas reader looks for every .wma (it walks
+             * the folder recursively). An area the editor writes is authored,
+             * not a Jagex asset: a world's goes in the world's folder
+             * (worldmap/areas/torirs/), never a revision's. */
+            const char* world = Editor_AllocActiveWorld();
+
+            if( world )
+                written = snprintf(out, out_size, "worldmap/areas/%s/%s.wma", world, key + 4);
+            else
+                written = snprintf(out, out_size, "worldmap/areas/%s.wma", key + 4);
+        }
         else if( strncmp(key, "stats:", 6) == 0 )
             /* An npc's stats ledger (editor_npcstats.h). */
             written = snprintf(out, out_size, "npc_stats/%s.stats", key + 6);

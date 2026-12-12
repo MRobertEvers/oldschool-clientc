@@ -478,7 +478,7 @@ byte for byte (compression type, compressed bytes, version trailer) and
 every reference table byte for byte, so the master index carries Jagex's
 CRCs. Sector order inside `main_file_cache.dat2` is storage, not content,
 and is not part of the rule. Anything that changes what a client reads is a
-different world with a different name (a lane), never the labelled revision.
+different world with a different name (`torirs`), never the labelled revision.
 
 This needs no pristine cache at build time. Jagex's compression is
 reproducible from the unpacked bytes: every one of 5,740 sampled gzip and
@@ -524,20 +524,64 @@ dbindex/ animayas/`.
   (tools/pack_revconfig_init.py), except where a world names its own file.
   A line's name stays the record's symbol; file() is only where its bytes are.
 - **One copy.** Bytes OS1 and 243 both have are one file, in `<kind>/osrs1/`,
-  named by both revisions' packs. Which name it is stored under is the
-  first that fits: an existing `osrs1/` group with those bytes, else 243's
-  name for it, else OS1's.
+  named by both revisions' packs. It is stored under the name the first
+  revision to have it gave it (OS1's unpack names, `interface_223`); 243's
+  line calls the same file by its own symbol (`223=peng_emote
+  file("osrs1/interface_223")`). Today 243 shares 5,504 groups with OS1:
+  3,772 synths, 825 sprite packs, 497 songs, 266 jingles, 136 patches, 5
+  fonts, 2 title images and one interface.
+- **"The same bytes" is the cache's bytes, not the unpacked text.** Two
+  groups are the same when their decompressed payloads in the two caches
+  are equal and their reference tables list the same file ids; an
+  XTEA-encrypted map square is compared decrypted (the keys are
+  `pack/<rev>/5_maps.xteas.json`). The unpacked text cannot decide it: 29
+  interfaces read the same in OS1's and 243's unpack but are different
+  bytes (243 changed a field the text does not show), and 23 scripts
+  decompile to the same text from different bytecode. So the dedupe reads
+  the earlier revisions' caches, never their folders' text.
 - **Category subfolders are part of the name.** `models/npc/`, `loc/`,
   `obj/`, `spot/`, `idk/` and the like are the group's name
   (`npc/goblin_head`), so they sit under the revision folder:
   `models/osrs243/npc/goblin_head.model`. A filepack's members are read
   beside the filepack (`maps/osrs243/m50_50.filepack` names
   `m50_50.jm2`, `m50_50/2.bin` in `maps/osrs243/`).
-- **Unpacking a revision adds only what is new.** An asset whose bytes are
-  already in `<kind>/<r>/` for that revision or an earlier one is not
-  written again: the pack line names the file that is there. A new asset is
-  written under the name the unpack gives it, in the revision's own folder,
-  so nothing already there is renamed or replaced.
+- **Unpacking a revision adds only what is new.** `tools/content_assets.py`
+  (its docstring has the detail) unpacks the cache, keys every group as
+  above, and looks each key up in the earlier revisions' caches
+  (`--earlier-cache REV=CACHE`, default `cache.<rev>`). A group an earlier
+  revision has is not written: its line names that revision's file, the
+  one its own pack line's file() gives. A new group is written to the
+  revision's own folder under the name the unpack gives it (or the name a
+  `--names` seed gives it: the tree's curated names survive a re-unpack),
+  so nothing already there is renamed or replaced. Within a revision two
+  groups are never folded into one file, even with equal bytes: Jagex
+  ships duplicates under different ids, and each keeps its own file.
+- **The tree's own revision unpacks the same way.** `cache_upgrade.py`
+  (step 5) runs `content_assets.py --own` for the new revision: only the
+  asset folders and the asset packs' lines are written (the records,
+  `meta.ini` and the name tables are the upgrade's other steps), its
+  folders get no `.revision`, and a file already in `<kind>/<rev>/` that
+  the unpack would spell differently (curated component names, script
+  locals) is kept. A newer cache of the same revision passes
+  `--changed-from <older cache>`, which replaces exactly the groups whose
+  bytes changed. A new revision is unpacked as the next one in
+  `REVISIONS`, against the old as its earlier cache: what it shares stays
+  where it is, and only its new bytes get a folder.
+- **The rule is checked by reproducing it.** Re-unpacking cache.osrs1
+  alone (`--stems pack/osrs1`) gives `<kind>/osrs1/` back file for file;
+  re-unpacking cache.osrs243 with osrs1 as the earlier revision
+  (`--names pack/osrs243`) gives every `pack/osrs243/` asset line and
+  every binary file back exactly. What differs is text the tree authored
+  on top of the unpack: script headers, locals and var names, 8
+  interfaces' component names, two dbindex columns.
+  `tools/test_content_assets.py` (in `make -C src
+  test-pack-revconfig-init`) holds the rule on a two-revision fake cache.
+- **A revision inserted later (a backfill).** 184, 222 to 224 and 239 are
+  not filed yet. One is added to `REVISIONS` in cache order, unpacked, and
+  every later revision is then unpacked again with its committed pack
+  folder as the `--names` seed: the bytes the inserted revision had first
+  move to its folder, the later lines name them there, and the later
+  folders' files no line names any more are listed for removal.
 - **A file never changes under a revision that names it.** A different
   model is a different file.
 - **`.revision` marks a revision's own pack and records folders, not the
@@ -545,10 +589,30 @@ dbindex/ animayas/`.
   tree's walks (sscompile's, the server's) do not enter them. `<kind>/osrs243/`
   does not: 243 is the tree's own revision, and a walk over its assets (the
   interface `.compack`s, the clientscripts) must see them.
-- **What is not Jagex's stays where it was.** `<kind>/torirs/`,
-  `<kind>/torirs_extras/`, an editor-made area or a custom square at the top of
-  `maps/` are the tree's own; no pack line of a Jagex revision names them.
-  `maps/multiway.csv` and `maps/instance_singleway.csv` are server data.
+- **What is not Jagex's is a world's.** `<kind>/torirs/` and
+  `<kind>/torirs_extras/` are the tree's own; no pack line of a Jagex
+  revision names them. The Thistlewick Howl's den area is
+  `worldmap/areas/torirs/thistle_den.wma`; an area the editor's instance
+  helper writes goes to `worldmap/areas/<world>/`.
+- **What stays at the top, and why.** The Thistlewick Howl's squares
+  (the village `m72_56` to `m73_57`, the instance template `m0_100`) are
+  the quest's, made in the editor, and belong in `maps/torirs/`, but no
+  pack line has ever named them: they reach the editor, not a cache. In
+  `maps/torirs/` the generator would give them torirs's groups (100,
+  18488, 18489, 18744, 18745) and the torirs client would gain five
+  squares, which is a content decision, not a move. `maps/multiway.csv` and
+  `maps/instance_singleway.csv` are the server's zone data (LostCity's
+  `content/maps/multiway.csv`), read by that path for every world
+  (`torirs_server_content.c`); they are not a cache asset. `gamevals/`
+  holds what `cachepack unpack` writes for the gameval index
+  (`gamevals.filepack` and its members), which `cachepack pack` and
+  `pack_revconfig_init.py` read from there; filing it by revision needs
+  cachepack to read it through pack lines first.
+- **Stale Jagex files are not kept.** Files an older cache wrote that no
+  pack line of a counted revision names (three interfaces from 242 and
+  earlier, 58 models from 241's unpack) were removed: their bytes are in
+  no counted cache, and a backfill of the cache that had them files them
+  again.
 - **What Jagex's container said about a group** (its compression type,
   version and name hash) is a fact about that revision's cache, so it is
   stated in that revision's pack file, on the group's line, not beside the
@@ -734,8 +798,9 @@ holds is what its pack files name.
   other half when the cache is present: every cache-made file a pack
   names equals what `cachepack unpack` of the revision that introduced it
   writes.
-- **Assets.** The pool's plain file (`interfaces/gauntlet_recipes.if`) is
-  what the revision that introduced it shipped. A world's changed version
+- **Assets.** The revision folder's file
+  (`interfaces/osrs243/gauntlet_recipes.if`) is what the cache that first
+  had those bytes shipped. A world's changed version
   sits in that world's subfolder (`interfaces/torirs/gauntlet_recipes.if`)
   and that world's pack line says `file("torirs/gauntlet_recipes")`.
 - **Records only we have** (the thistle quest's locs, npcs and objs, our
@@ -963,9 +1028,9 @@ to be (2026-12-11):
 | Records only we have: `thistle_*` (3 loc, 3 npc, 2 obj), `varbit_torirs_poh_menagerie_*` (3) | 11 | Authored files named by `pack/torirs` |
 | Varcs given `type=string` for the compiler | 197 | Server section; not a client value |
 | `enum_5605`: values 0 to 3 point at other components than the cache's | 1 | `pack/torirs`'s own record if deliberate, deleted if drift |
-| Interfaces whose `name=` lost trailing spaces in the tree's text | 7 or 8 | Not an edit: the pool file becomes the cache's unpack |
+| Interfaces whose `name=` lost trailing spaces in the tree's text | 7 or 8 | Not an edit: the revision folder's file becomes the cache's unpack |
 | `gauntlet_recipes`, `gauntlet_overlay` (ops, click masks, names), clientscript 6716 `torirs_settings_get` | 3 | `<kind>/torirs/`, named by `pack/torirs` |
-| Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the pool file packs as the cache |
+| Synths 10760 to 10765: source files byte-equal, packed group differs | 6 | Find the cause; the revision folder's file packs as the cache |
 
 Resolved since: `enum_5605` was drift and is the cache's record again;
 the eight interfaces and six synths pack as the cache (the synths packed
@@ -1283,7 +1348,7 @@ Three pieces, each checkable on its own (2026-12-11):
 - **Assets by the same rule.** With `--built <a client built from the tree>`,
   an asset group that client holds differently from the cache, and whose tree
   file differs from the cache's unpack, gets the cache's version beside the
-  tree's in the pool, `<kind>/<rev>/<name>`, listed in
+  tree's, `<kind>/<rev>/<name>`, listed in
   `pack/<rev>/pure_assets.txt`; `pack_revconfig_init.py --pure-assets <that
   file>` (read only when named) makes the pure layout's pack files name the
   copy, a tree-client layout names the tree's file, and the tree's edit is an
@@ -1354,7 +1419,7 @@ shared folders, and it names everything it packs.
     8_sprites.encoding                how each sprite was stored
     12_clientscripts.long.vars        the clientscripts' long variables
     assets.manifest                   what the unpack wrote, for its edit check
-<content>/models/osrs1/ ...           the assets OS1 has and the pool did not
+<content>/models/osrs1/ ...           the assets OS1's cache has (first seen there)
 <content>/configs/osrs1/              OS1's records, name tables and .order files
 <content>/server/scripts/osrs1/tutorial/       Tutorial Island for the OS1 client
 <content>/server/scripts/osrs1/<new account>/  the new-account flow for the OS1 client
@@ -1389,7 +1454,7 @@ stale.
 `pack/osrs1/`, `server/scripts/osrs1/`) each hold a `.revision` file. No
 walk of the tree (cachepack's record roots, sscompile, the server pack's
 fingerprint, spawns) enters such a folder, so the osrs243 build is the
-same with OS1 in the pool or not. Only a pack file's line brings one of
+same with OS1's folders there or not. Only a pack file's line brings one of
 their files in.
 
 **Names.** OS1 has no gameval index, so its unpack names records by id
@@ -1522,6 +1587,11 @@ torirsserver-servcache-world`.
 # regenerate the unpack (committed; prints "osrs1 unchanged" on the committed
 # state; a file edited since the last run is refused without --force)
 python3 tools/content_assets.py --rev osrs1 --cache cache.osrs1 --content <content>
+# the first-seen check for 243, into a scratch copy of the tree (the osrs1
+# folders may be hard links): every pack/osrs243 asset line and binary file
+# comes back as committed; only the tree's authored text differs
+python3 tools/content_assets.py --rev osrs243 --cache cache.osrs243 --content <copy> \
+    --names <copy>/pack/osrs243 --earlier-cache osrs1=cache.osrs1
 # the revconfig (committed; regenerating changes nothing unless its inputs
 # did; make -C src check-pack-revconfigs fails when the committed pack/osrs1
 # is not what the generator writes)
@@ -1554,7 +1624,7 @@ regenerate) and by `cachepack exact` (to check).
   The world target's own client (`torirspack build --exact`) is held to
   the same: every group of every index, 255 included, is cache.osrs1's.
 - **Unpacking OS1 changes nothing 243 reads.** The osrs243 pair is byte
-  for byte the same with OS1 in the pool or not.
+  for byte the same whichever folder a shared asset is in.
 - **The world boots clean and plays.** No unresolved engine id, a new
   account goes through Tutorial Island in the real OS1 client (driven with
   `tools/agent/torirs_agent.py` and `manifests/manifest_osrs1.ini`), and
@@ -2684,7 +2754,7 @@ re-reads the new directory.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the
-   assets the pool lacks. Nothing inherits: scripts, server tables,
+   assets whose bytes no earlier revision's cache had (first seen). Nothing inherits: scripts, server tables,
    spawns and registers are packed only where a pack file names them, and
    an engine id the pack cannot resolve is a build error. The osrs243
    pack revconfig is rewritten to name its scripts explicitly, with the

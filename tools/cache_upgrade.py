@@ -30,19 +30,32 @@ protects, measured on 239 -> 241 (2026-10-20):
                    allow, one mapping for every world (torirs_extras restates
                    torirs's names at the same ids), their `maps/<world>/`
                    rewritten to match (port/lane_id_rebase_<rev>.map).
- 5. unpack         cachepack unpack --cache <new> onto the work copy.
+ 5. unpack         the new cache's records (cachepack unpack, no --assets)
+                   onto the work copy, and its assets FIRST SEEN
+                   (step_first_seen_assets, tools/content_assets.py): a group
+                   whose bytes an earlier revision's cache had stays that
+                   revision's file and the new revision's pack line names it
+                   (`file("osrs243/...")`); only new bytes are written, to
+                   `<kind>/<new rev>/`. A new revision gets pack/<new rev>/ and
+                   becomes meta.ini's rev_name; pack/<old rev>/ stays the old
+                   world's. Nothing is written at the top of `<kind>/`.
  6. CS2            the tree's scripts compile to the cache's exact bytecode
                    (9,725/9,725 in cache.osrs239.baked); what is authored in
-                   them is their LOCAL NAMES (`$int2` -> `$dx_int2`). Unpack
-                   rewrites every script it re-decompiles, so the names are
-                   carried onto the fresh decompile by alignment against a raw
-                   decompile of the old bytecode. A hand-kept `.cs2` where the
-                   decompiler only manages `.cs2b` is kept when the bytecode did
-                   not change (its names re-spelled by id); when it did, the
-                   `.cs2b` stands and the old source is kept for review under
+                   them is their LOCAL NAMES (`$int2` -> `$dx_int2`). A script
+                   whose bytecode did not change is the old revision's file,
+                   named in place; one that uses a name the merge changed gets
+                   its own re-spelled copy in `scripts/<new rev>/`. A changed
+                   script is a fresh decompile there, and the names are
+                   carried onto it by alignment against a raw decompile of the
+                   old bytecode. A hand-kept `.cs2` where the decompiler only
+                   manages `.cs2b` is kept when the bytecode did not change
+                   (its names re-spelled by id); when it did, the `.cs2b`
+                   stands and the old source is kept for review under
                    port/stale_cs2_<rev>/.
  7. removed        server fields of records the new cache deleted move to
-                   port/cache_upgrade_removed_<rev>.<type>.
+                   port/cache_upgrade_removed_<rev>.<type>; clientscripts it
+                   deleted are not in the new pack (their sources stay the old
+                   revision's), listed in port/removed_cs2_<rev>.pack.
  8. var kinds      the new vars get `varp_`/`varbit_`/`varc_` names, and the configs are
                    exported again so every value naming one uses the final name.
  9. authored data  config blocks and interface files that differ from a fresh
@@ -205,13 +218,38 @@ def apply_map(text: str, m: dict[str, str]) -> str | None:
     return out
 
 
+def content_assets():
+    sys.path.insert(0, str(REPO / "tools"))
+    import content_assets as ca  # noqa: E402
+    return ca
+
+
+def pack_files(pack_dir: Path, stem: str) -> dict[int, str]:
+    """id -> file stem under the kind's folder, of `pack_dir/<stem>.pack`: the
+    line's `file("...")` (`osrs243/closebutton`), else its name (a raw unpack)."""
+    return content_assets().line_files(str(pack_dir / f"{stem}.pack"))
+
+
+def repoint(pack: Path, stems: dict[int, str]) -> None:
+    """Give lines `id` the `file("...")` `stems[id]`."""
+    out = []
+    for ln in pack.read_text(encoding="latin-1").splitlines(keepends=True):
+        m = PACK_LINE.match(ln.rstrip("\n"))
+        if m and int(m.group(1)) in stems:
+            body = re.sub(r'\s*file\("[^"]*"\)', "", ln.rstrip("\n"))
+            code, comment = re.match(r"^(.*?)(\s*//.*)?$", body).groups()
+            ln = f'{code} file("{stems[int(m.group(1))]}"){comment or ""}\n'
+        out.append(ln)
+    pack.write_text("".join(out), encoding="latin-1")
+
+
 def script_files(tree: Path) -> dict[int, Path]:
-    """id -> source file (`.cs2`, else `.cs2b`) by the tree's clientscript pack."""
-    names = read_pack(tree_pack(tree) / "12_clientscripts.pack")
+    """id -> source file (`.cs2`, else `.cs2b`) by the tree's clientscript pack:
+    where each line's `file("...")` says (a raw unpack's: under its name)."""
     out = {}
-    for ident, name in names.items():
+    for ident, stem in pack_files(tree_pack(tree), "12_clientscripts").items():
         for ext in (".cs2", ".cs2b"):
-            p = tree / "scripts" / f"{name}{ext}"
+            p = tree / "scripts" / f"{stem}{ext}"
             if p.exists():
                 out[ident] = p
                 break
@@ -244,45 +282,60 @@ def id_respell(x: Path, rev: str):
 
 
 def step_cs2(old: Path, raw_old: Path, raw_new: Path, x: Path, rev: str, log: Log) -> None:
-    # A hand-kept source is kept only where the bytecode did not change, so a
-    # name in it means the same id as before; it is re-spelled with that id's
-    # name now (241: `%varbit_ge_newoffer_price`, then spelled with its id, in
-    # three GE scripts).
+    """The curated local names onto the new revision's scripts.
+
+    First seen (step 5): a script whose bytecode the new cache did not change
+    is still the old revision's file, named in place by the new pack line. If
+    a name it uses was changed by the name merge, the new revision gets its own
+    copy, re-spelled, in `scripts/<new rev>/` (the old world keeps its file).
+    A changed script is a fresh decompile in `scripts/<new rev>/`; its local
+    names are carried from the curated old source by alignment against a raw
+    decompile of the old bytecode. A newer cache of the same revision writes
+    the changed ones over the old files (content_assets --changed-from)."""
     respell = id_respell(x, rev)
-    # Unpack keeps a source whose bytecode did not change exactly as it was
-    # (7,156 of 9,725 at 241), so its names are the OLD names; those, and only
-    # those, are re-spelled by id. A fresh decompile already uses the new names,
-    # and re-spelling one would cascade a shift (567 `chatmodal` -> 568).
-    for src in (x / "scripts").glob("*.cs2"):
-        before = old / "scripts" / src.name
-        if before.exists() and same_bytes(src, before):
-            t = src.read_bytes().decode("utf-8", errors="surrogateescape")
-            nt = restamp(respell(t))
-            if nt != t:
-                src.write_bytes(nt.encode("utf-8", errors="surrogateescape"))
-                log(f"cs2: {src.name} kept by unpack, names re-spelled by id")
-    old_names = read_pack(tree_pack(old) / "12_clientscripts.pack")
-    x_names = read_pack(tree_pack(x) / "12_clientscripts.pack")
+    new_rev = tree_pack(x).name
+    x_pack = tree_pack(x) / "12_clientscripts.pack"
+    x_stems = pack_files(tree_pack(x), "12_clientscripts")
+    old_stems = pack_files(tree_pack(old), "12_clientscripts")
+    old_files = script_files(old)
     ro, rn = script_files(raw_old), script_files(raw_new)
     stale_dir = x / "port" / f"stale_cs2_{rev}"
     counts = {"renamed_exact": 0, "renamed_changed": 0, "no_locals": 0, "unaligned": 0,
-              "kept_handwritten": 0, "stale_handwritten": 0, "gone": 0}
+              "kept_handwritten": 0, "stale_handwritten": 0, "gone": 0, "unchanged": 0,
+              "respelled": 0}
     review: list[str] = []
-    for ident, name in sorted(old_names.items()):
-        cur = old / "scripts" / f"{name}.cs2"
-        if not cur.exists():
-            continue
-        xname = x_names.get(ident)
-        if xname is None or ident not in rn:
+    copies: dict[int, str] = {}
+    for ident, cur in sorted(old_files.items()):
+        stem = x_stems.get(ident)
+        if stem is None or ident not in rn:
             counts["gone"] += 1
             continue
-        x_cs2, x_cs2b = x / "scripts" / f"{xname}.cs2", x / "scripts" / f"{xname}.cs2b"
+        x_cs2, x_cs2b = x / "scripts" / f"{stem}.cs2", x / "scripts" / f"{stem}.cs2b"
         ro_file = ro.get(ident)
         if ro_file is None:
             continue
+        unchanged = same_bytes(ro_file, rn[ident])
+        if unchanged and cur.suffix == ".cs2" and (stem == old_stems.get(ident) or same_bytes(cur, x_cs2)):
+            # The old source stands for the new bytecode; a name the merge
+            # changed is re-spelled by id (241: `%varbit_ge_newoffer_price`).
+            text = cur.read_bytes().decode("utf-8", errors="surrogateescape")
+            nt = restamp(respell(text))
+            counts["unchanged"] += 1
+            if nt != text:
+                if stem == old_stems.get(ident) and not stem.startswith(new_rev + "/"):
+                    stem = f"{new_rev}/{stem.split('/', 1)[-1]}"
+                    copies[ident] = stem
+                    x_cs2 = x / "scripts" / f"{stem}.cs2"
+                    x_cs2.parent.mkdir(parents=True, exist_ok=True)
+                x_cs2.write_bytes(nt.encode("utf-8", errors="surrogateescape"))
+                counts["respelled"] += 1
+                log(f"cs2: {x_cs2.relative_to(x)} re-spelled by id")
+            continue
+        if cur.suffix != ".cs2":
+            continue
         # The decompiler cannot do this script; the tree carries a hand-kept source.
         if ro_file.suffix == ".cs2b":
-            if same_bytes(ro_file, rn[ident]):
+            if unchanged:
                 if x_cs2b.exists():
                     x_cs2b.unlink()
                 text = cur.read_bytes().decode("utf-8", errors="surrogateescape")
@@ -294,14 +347,14 @@ def step_cs2(old: Path, raw_old: Path, raw_new: Path, x: Path, rev: str, log: Lo
                 if x_cs2.exists() and x_cs2b.exists():
                     x_cs2.unlink()
                 counts["stale_handwritten"] += 1
-                review.append(f"{ident}\t{name}\tbytecode changed; hand-kept source in {stale_dir.name}/")
+                review.append(f"{ident}\t{cur.stem}\tbytecode changed; hand-kept source in {stale_dir.name}/")
             continue
         if not x_cs2.exists() or ident not in ro:
             continue
         m = local_map(cur.read_text(encoding="utf-8"), ro[ident].read_text(encoding="utf-8"))
         if m is None:
             counts["unaligned"] += 1
-            review.append(f"{ident}\t{name}\tlocal names did not align; left as decompiled")
+            review.append(f"{ident}\t{cur.stem}\tlocal names did not align; left as decompiled")
             continue
         if not m:
             counts["no_locals"] += 1
@@ -310,13 +363,14 @@ def step_cs2(old: Path, raw_old: Path, raw_new: Path, x: Path, rev: str, log: Lo
         new = apply_map(text, m)
         if new is None:
             counts["unaligned"] += 1
-            review.append(f"{ident}\t{name}\trename would merge locals; left as decompiled")
+            review.append(f"{ident}\t{cur.stem}\trename would merge locals; left as decompiled")
             continue
         x_cs2.write_text(restamp(new), encoding="utf-8")
-        exact = same_bytes(ro[ident], rn[ident])
-        counts["renamed_exact" if exact else "renamed_changed"] += 1
-        if not exact:
-            review.append(f"{ident}\t{name}\tbytecode changed; local names carried by slot, check them")
+        counts["renamed_exact" if unchanged else "renamed_changed"] += 1
+        if not unchanged:
+            review.append(f"{ident}\t{cur.stem}\tbytecode changed; local names carried by slot, check them")
+    if copies:
+        repoint(x_pack, copies)
     log(f"cs2: {json.dumps(counts)}")
     (x / "port" / f"cache_upgrade_cs2_{rev}.tsv").write_text(
         "id\tscript\tnote\n" + "\n".join(review) + "\n", encoding="utf-8")
@@ -382,19 +436,39 @@ def step_authored_configs(old: Path, base: Path, x: Path, log: Log, conflicts: l
 
 def step_authored_interfaces(old: Path, base: Path, raw_old: Path, raw_new: Path, x: Path,
                              renamed_ifaces: set[str], log: Log, conflicts: list[str]) -> None:
+    """Interface files the old tree authored (they differ from a re-export of
+    the old cache) go on: where the new revision's line still names the old
+    file (its bytes unchanged, step 5), it is the same file; else the authored
+    file replaces the fresh export the line names, when the new cache left the
+    interface alone, and is a conflict when it did not."""
     def norm(s: str) -> str:
         return re.sub(r"\\ $", " ", s, flags=re.M)
+    old_stems = pack_files(tree_pack(old), "3_interfaces")
+    x_stems = pack_files(tree_pack(x), "3_interfaces")
+    raw_old_stems = pack_files(tree_pack(raw_old), "3_interfaces")
+    raw_new_stems = pack_files(tree_pack(raw_new), "3_interfaces")
     carried = 0
-    for f in sorted((old / "interfaces").glob("*.if")):
-        b = base / "interfaces" / f.name
-        if not b.exists() or norm(f.read_text(encoding="utf-8", errors="replace")) == \
+    for ident, stem in sorted(old_stems.items()):
+        f = old / "interfaces" / f"{stem}.if"
+        b = base / "interfaces" / f"{stem}.if"
+        if not f.exists() or not b.exists() or norm(f.read_text(encoding="utf-8", errors="replace")) == \
                 norm(b.read_text(encoding="utf-8", errors="replace")):
             continue
-        ro, rn = raw_old / "interfaces" / f.name, raw_new / "interfaces" / f.name
-        if f.stem in renamed_ifaces or not same_bytes(ro, rn):
-            conflicts.append(f"interfaces/{f.name}\tauthored and changed by the new cache")
+        xstem = x_stems.get(ident)
+        if xstem is None:
+            conflicts.append(f"interfaces/{stem}.if\tauthored, and the new cache deleted it")
             continue
-        shutil.copy2(f, x / "interfaces" / f.name)
+        if xstem == stem:
+            carried += 1
+            continue
+        ro = raw_old / "interfaces" / f"{raw_old_stems.get(ident, '-')}.if"
+        rn = raw_new / "interfaces" / f"{raw_new_stems.get(ident, '-')}.if"
+        if f.stem in renamed_ifaces or not same_bytes(ro, rn):
+            conflicts.append(f"interfaces/{stem}.if\tauthored and changed by the new cache")
+            continue
+        for ext in (".if", ".compack"):
+            if (old / "interfaces" / f"{stem}{ext}").exists():
+                shutil.copy2(old / "interfaces" / f"{stem}{ext}", x / "interfaces" / f"{xstem}{ext}")
         carried += 1
     log(f"interfaces: {carried} authored files carried")
 
@@ -518,35 +592,24 @@ FILLER = re.compile(r"^(?:(?:varb|varp|varc)\d+_)?[a-z0-9]+_\d+$")
 
 
 def step_removed_scripts(x: Path, raw_old: Path, raw_new: Path, rev: str, log: Log) -> None:
-    """Clientscripts the new cache deleted leave the live tree.
+    """Clientscripts the new cache deleted leave the new revision's pack.
 
-    Unpack does not delete a source whose id the new cache dropped, and the
-    packer then writes the old script back into the new cache (241:
-    `prayer_isavailable` 464, which calls into procs 241 changed, and fails the
-    link). The source moves to port/removed_cs2_<rev>/ and its pack line to
-    port/removed_cs2_<rev>.pack, kept for the record."""
-    gone = set(read_pack(tree_pack(raw_old) / "12_clientscripts.pack")) - set(read_pack(tree_pack(raw_new) / "12_clientscripts.pack"))
+    The new revision's pack file lists the new cache's groups only (step 5),
+    so a deleted script is not packed into it (241: `prayer_isavailable` 464,
+    which calls into procs 241 changed, and failed the link). Its source stays
+    where it is, the old revision's, for the old world; the deleted ids are
+    listed in port/removed_cs2_<rev>.pack for the record."""
+    gone = set(read_pack(tree_pack(raw_old) / "12_clientscripts.pack")) - \
+        set(read_pack(tree_pack(raw_new) / "12_clientscripts.pack"))
     if not gone:
         return
-    pack = tree_pack(x) / "12_clientscripts.pack"
-    lines = pack.read_text(encoding="utf-8").splitlines(keepends=True)
-    keep, moved = [], []
-    for ln in lines:
-        m = PACK_LINE.match(ln.rstrip("\n"))
-        (moved if m and int(m.group(1)) in gone else keep).append(ln)
-    dest = x / "port" / f"removed_cs2_{rev}"
-    dest.mkdir(parents=True, exist_ok=True)
-    for ln in moved:
-        name = PACK_LINE.match(ln.rstrip("\n")).group(2)
-        for ext in (".cs2", ".cs2b"):
-            src = x / "scripts" / f"{name}{ext}"
-            if src.exists():
-                os.replace(src, dest / src.name)
-    pack.write_text("".join(keep), encoding="utf-8")
+    still = sorted(gone & set(read_pack(tree_pack(x) / "12_clientscripts.pack")))
+    assert not still, f"the new revision's pack still lists deleted clientscripts {still[:5]}"
+    names = read_pack(tree_pack(raw_old) / "12_clientscripts.pack")
     (x / "port" / f"removed_cs2_{rev}.pack").write_text(
-        f"// Clientscripts cache {rev} deleted, moved out of pack/{rev}/12_clientscripts.pack.\n" + "".join(moved),
-        encoding="utf-8")
-    log(f"clientscripts the new cache deleted: {len(moved)} moved to port/removed_cs2_{rev}/")
+        f"// Clientscripts cache {rev} deleted; the old revision's sources keep them.\n"
+        + "".join(f"{i}={names[i]}\n" for i in sorted(gone)), encoding="utf-8")
+    log(f"clientscripts the new cache deleted: {len(gone)}, listed in port/removed_cs2_{rev}.pack")
 
 
 def step_rename_refs(x: Path, rev: str, log: Log) -> None:
@@ -742,6 +805,46 @@ def apply_in_place(tree: Path, snap: Path, work: Path, rev: str, log: Log) -> No
     log(f"applied in place: {changed} changed, {added} added, {removed} removed, {len(kept)} kept as edited")
 
 
+def step_first_seen_assets(x: Path, snap: Path, args, cp: Path, scratch: Path, log: Log) -> None:
+    """5. The new cache onto the work copy: its records, then its assets first
+    seen (docs/PACK_REVCONFIG.md, "First seen").
+
+    A new revision gets its own names folder, pack/<new rev>/, a copy of the
+    merged one (step 2), and becomes the tree's revision (meta.ini rev_name);
+    pack/<old rev>/ is put back as it was, the old world's. The records are
+    exported (no --assets). The assets are filed by tools/content_assets.py,
+    named by the new folder's lines: a group whose bytes an earlier revision's
+    cache had is that revision's file, named in place (`file("osrs243/...")`),
+    and only new bytes are written, to `<kind>/<new rev>/`. Nothing is written
+    at the top of `<kind>/` and no earlier revision's file is replaced. The new
+    revision has to be in content_assets.REVISIONS, after the old one.
+
+    A newer cache of the SAME revision (--label) writes over the revision's
+    own files the groups whose bytes changed (`--changed-from` the old cache);
+    an unchanged group keeps the tree's file."""
+    old_pack = tree_pack(x)
+    ca = [sys.executable, REPO / "tools" / "content_assets.py", "--rev", args.new_rev,
+          "--cache", args.new_cache, "--content", x, "--cachepack", cp, "--own"]
+    if args.new_rev != old_pack.name:
+        new_pack = x / "pack" / args.new_rev
+        assert not new_pack.exists(), f"{new_pack} exists: the new revision is already in the tree"
+        shutil.copytree(old_pack, new_pack)
+        shutil.rmtree(old_pack)
+        shutil.copytree(tree_pack(snap), old_pack)
+        meta = x / "meta.ini"
+        meta.write_text(re.sub(r"^(\s*rev_name\s*=\s*)\S+", lambda m: m.group(1) + args.new_rev,
+                               meta.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+        log(f"first seen: pack/{args.new_rev}/ from the merged names; pack/{old_pack.name}/ as it was")
+        ca += ["--earlier-cache", f"{old_pack.name}={args.old_cache}"]
+    else:
+        new_pack = old_pack
+        ca += ["--changed-from", args.old_cache]
+    run([cp, "unpack", "--cache", args.new_cache, "--rev", args.new_rev, "--src", x],
+        log, cwd=scratch, out=scratch / "unpack_new.log")
+    run(ca + ["--names", new_pack], log, cwd=REPO, out=scratch / "content_assets_new.log")
+    log((scratch / "content_assets_new.log").read_text(encoding="utf-8").rstrip())
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tree", required=True, type=Path,
@@ -804,8 +907,7 @@ def main() -> int:
 
     step_lane_ids(tmp, raw_new, {"loc": args.lane_loc_floor, "underlay": args.lane_underlay_floor}, rev, log)
 
-    run([cp, "unpack", "--cache", args.new_cache.resolve(), "--rev", args.new_rev, "--src", tmp, "--assets"],
-        log, cwd=scratch, out=scratch / "unpack_new.log")
+    step_first_seen_assets(tmp, old, args, cp, scratch, log)
 
     step_cs2(old, raw_old, raw_new, tmp, rev, log)
     step_removed_records(tmp, raw_old, raw_new, rev, log)

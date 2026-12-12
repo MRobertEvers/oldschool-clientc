@@ -263,16 +263,20 @@ Editor_DocTreeAssetDir(
     const char* kind);
 
 /**
- * `<kind>/<file>.<ext>` of the tree's group `name` into `out`, relative to the
- * content root: where the tree's pack file line (pack/<rev>/<n>_<index>.pack)
- * says its bytes are, its `file("...")` (an asset OS1 also has is
- * `interfaces/osrs1/...`); a line with no file(), or a group the pack does
+ * `<kind>/<file>.<ext>` of the group `name` into `out`, relative to the
+ * content root: where the pack file line says its bytes are, its
+ * `file("...")` (an asset the 2013 cache already had is
+ * `interfaces/osrs1/...`, a world's own `interfaces/<world>/...`). The pack
+ * file is the world's, pack/<world>/<n>_<index>.pack, when `world` is given
+ * and has one (the editor's active world, Editor_AllocActiveWorld), else the
+ * tree revision's pack/<rev>/. A line with no file(), or a group the pack does
  * not list yet (one the editor makes), is `<kind>/<name>.<ext>`, the path
  * cachepack reads for it. Returns 0 when `out` is too small.
  */
 int
 Editor_DocTreeAssetPath(
     const char* content_dir,
+    const char* world,
     const char* kind,
     const char* name,
     const char* ext,

@@ -14,49 +14,143 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "content_assets.py")
 
-# Writes what `cachepack unpack --assets` would, the same bytes every run.
+# A dat2 cache, small: `groups` is {index: {group: (payload, file ids)}}.
+# Containers are stored uncompressed (or as `encrypt` asks), the reference
+# tables protocol 6, unnamed (3rd/rscache/src/reference_table.c).
+def write_cache(path, groups, encrypt=None):
+    os.makedirs(path)
+    sectors = [b"\0" * 520]
+    idx = {}
+
+    def store(index, group, data):
+        first = len(sectors)
+        chunks = [data[i:i + 512] for i in range(0, len(data), 512)] or [b""]
+        for part, chunk in enumerate(chunks):
+            nxt = len(sectors) + 1 if part + 1 < len(chunks) else 0
+            head = (group.to_bytes(2, "big") + part.to_bytes(2, "big") + nxt.to_bytes(3, "big")
+                    + bytes([index]))
+            sectors.append((head + chunk).ljust(520, b"\0"))
+        table = idx.setdefault(index, bytearray())
+        table.extend(b"\0" * max(0, (group + 1) * 6 - len(table)))
+        table[group * 6:group * 6 + 6] = len(data).to_bytes(3, "big") + first.to_bytes(3, "big")
+
+    def container(payload):
+        return b"\0" + len(payload).to_bytes(4, "big") + payload
+
+    for index, table in sorted(groups.items()):
+        ids = sorted(table)
+        ref = bytearray([6]) + (1).to_bytes(4, "big") + bytes([0]) + len(ids).to_bytes(2, "big")
+        last = 0
+        for g in ids:
+            ref += (g - last).to_bytes(2, "big")
+            last = g
+        ref += b"\0\0\0\0" * len(ids) * 2                     # crcs, versions
+        for g in ids:
+            ref += len(table[g][1]).to_bytes(2, "big")
+        for g in ids:
+            last = 0
+            for f in table[g][1]:
+                ref += (f - last).to_bytes(2, "big")
+                last = f
+        store(255, index, container(bytes(ref)))
+        for g in ids:
+            data = container(table[g][0])
+            if encrypt and (index, g) in encrypt:
+                data = encrypt[(index, g)](data)
+            store(index, g, data)
+    with open(os.path.join(path, "main_file_cache.dat2"), "wb") as f:
+        f.write(b"".join(sectors))
+    for index, table in idx.items():
+        with open(os.path.join(path, "main_file_cache.idx%d" % index), "wb") as f:
+            f.write(bytes(table))
+
+
+def xtea_encrypt(raw, key):
+    """The inverse of content_assets._xtea_decrypt."""
+    key = [k & 0xFFFFFFFF for k in key]
+    out = bytearray(raw)
+    mask, delta = 0xFFFFFFFF, 0x9E3779B9
+    for o in range(5, 5 + (len(raw) - 5) // 8 * 8, 8):
+        v0 = int.from_bytes(raw[o:o + 4], "big")
+        v1 = int.from_bytes(raw[o + 4:o + 8], "big")
+        total = 0
+        for _ in range(32):
+            v0 = (v0 + ((((v1 << 4) ^ (v1 >> 5)) + v1) ^ (total + key[total & 3]))) & mask
+            total = (total + delta) & mask
+            v1 = (v1 + ((((v0 << 4) ^ (v0 >> 5)) + v0) ^ (total + key[(total >> 11) & 3]))) & mask
+        out[o:o + 4] = v0.to_bytes(4, "big")
+        out[o + 4:o + 8] = v1.to_bytes(4, "big")
+    return bytes(out)
+
+
+# Two revisions' caches (docs/PACK_REVCONFIG.md, "First seen"):
+#   sprites (8): osrs1 has 0 "red" and 1 "blue"; osrs243 has 0 "red" (osrs1's
+#     bytes), 5 and 6 "green" (new; the same bytes twice in one revision).
+#   synth (4): osrs1 has 0 "boom"; osrs243 has 3 "boom" (osrs1's bytes at
+#     another id) and 4 "boom" with other file ids (not the same group).
+#   maps (5): osrs1's 0 is encrypted; osrs243's 0 has the same plain bytes.
+KEY = [1, 2, 3, 4]
+REVISION_GROUPS = {
+    "osrs1": {8: {0: (b"red", (0,)), 1: (b"blue", (0,))},
+              4: {0: (b"boom", (0, 1))},
+              5: {0: (b"terrain-and-locs", (0,))}},
+    "osrs243": {8: {0: (b"red", (0,)), 5: (b"green", (0,)), 6: (b"green", (0,))},
+                4: {3: (b"boom", (0, 1)), 4: (b"boom", (0, 2))},
+                5: {0: (b"terrain-and-locs", (0,))}},
+}
+
+# Writes what `cachepack unpack --rev <rev> --assets` would: each group's files
+# under the name the cache gives it, the same bytes every run.
 FAKE_CACHEPACK = """#!/bin/sh
 while [ $# -gt 0 ]; do
-  case "$1" in --src) shift; SRC="$1";; esac
+  case "$1" in --src) shift; SRC="$1";; --rev) shift; REV="$1";; esac
   shift
 done
-mkdir -p "$SRC/configs/osrs1" "$SRC/pack/osrs1" "$SRC/maps" "$SRC/sprites/sprite_0" "$SRC/sprites/sprite_1"
+P="$SRC/pack/$REV"
+mkdir -p "$SRC/configs" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
 printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
-printf '9=npc\\n' > "$SRC/pack/osrs1/2_configs.pack"
+printf '9=npc\\n' > "$P/2_configs.pack"
+printf 'protocol=6\\n' > "$P/8_sprites.groups"
 printf 'm' > "$SRC/maps/m50_50.map"
-printf 'old' > "$SRC/sprites/sprite_0/0.bmp"
-printf 'new' > "$SRC/sprites/sprite_1/0.bmp"
-printf '0=m50_50\\n' > "$SRC/pack/osrs1/5_maps.pack"
-printf '[]\\n' > "$SRC/pack/osrs1/5_maps.xteas.json"
-printf 'protocol=6\\n' > "$SRC/pack/osrs1/8_sprites.groups"
-printf '0=1 2\\n' > "$SRC/configs/osrs1/all.npc.order"
-printf '0=sprite_0\\n1=sprite_1\\n' > "$SRC/pack/osrs1/8_sprites.pack"
+printf '0=m50_50\\n' > "$P/5_maps.pack"
+if [ "$REV" = osrs1 ]; then
+  mkdir -p "$SRC/sprites/sprite_0" && printf 'red' > "$SRC/sprites/sprite_0/0.bmp"
+  mkdir -p "$SRC/sprites/sprite_1" && printf 'blue' > "$SRC/sprites/sprite_1/0.bmp"
+  printf 'boom' > "$SRC/synth/synth_0.synth"
+  printf '0=sprite_0\\n1=sprite_1\\n' > "$P/8_sprites.pack"
+  printf '0=synth_0\\n' > "$P/4_soundeffects.pack"
+  printf '[{"archive": 5, "group": 0, "key": [1, 2, 3, 4]}]\\n' > "$P/5_maps.xteas.json"
+else
+  mkdir -p "$SRC/sprites/red_icon" "$SRC/sprites/flower_0" "$SRC/sprites/flower_1"
+  printf 'red' > "$SRC/sprites/red_icon/0.bmp"
+  printf 'green' > "$SRC/sprites/flower_0/0.bmp"
+  printf 'green' > "$SRC/sprites/flower_1/0.bmp"
+  printf 'boom' > "$SRC/synth/thunder.synth"
+  printf 'boom' > "$SRC/synth/thunder_2.synth"
+  printf '0=red_icon\\n5=flower_0\\n6=flower_1\\n' > "$P/8_sprites.pack"
+  printf '3=thunder\\n4=thunder_2\\n' > "$P/4_soundeffects.pack"
+fi
 """
 
 
 class ContentAssets(unittest.TestCase):
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="content_assets.")
-        self.cache = os.path.join(self.root, "cache.osrs1")
-        os.makedirs(self.cache)
-        with open(os.path.join(self.cache, "main_file_cache.dat2"), "wb") as f:
-            f.write(b"\0" * 520)
-        # No reference tables: no index is named.
-        open(os.path.join(self.cache, "main_file_cache.idx255"), "wb").close()
+        self.caches = {}
+        for rev, groups in REVISION_GROUPS.items():
+            self.caches[rev] = os.path.join(self.root, "cache." + rev)
+            encrypt = {(5, 0): lambda d: xtea_encrypt(d, KEY)} if rev == "osrs1" else None
+            write_cache(self.caches[rev], groups, encrypt)
         self.content = os.path.join(self.root, "content")
         os.makedirs(self.content)
         # The tree's own revision (pack/osrs243/, tools/name_ids.py tree_pack).
         with open(os.path.join(self.content, "meta.ini"), "w") as f:
             f.write("[cache]\nrev_name = osrs243\n")
-        # The pool: osrs1 is the first revision, so only sprites/osrs1/ holds
-        # groups its packs may name (docs/PACK_REVCONFIG.md, "First seen"). One
-        # there with the same bytes as sprite_0, under the tree's name for it;
-        # a top-level copy is not the pool and is never named.
-        for where in (("osrs1", "side_icon"), ("side_icon",)):
-            os.makedirs(os.path.join(self.content, "sprites", *where))
-            with open(os.path.join(self.content, "sprites", *where, "0.bmp"), "w") as f:
-                f.write("old")
+        # Left at the top by an old unpack: never the pool, never named.
+        os.makedirs(os.path.join(self.content, "sprites", "side_icon"))
+        with open(os.path.join(self.content, "sprites", "side_icon", "0.bmp"), "w") as f:
+            f.write("red")
         self.cachepack = os.path.join(self.root, "cachepack")
         with open(self.cachepack, "w") as f:
             f.write(FAKE_CACHEPACK)
@@ -65,35 +159,118 @@ class ContentAssets(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root)
 
-    def run_tool(self, *extra):
+    def run_tool(self, rev="osrs1", *extra):
         return subprocess.run(
-            [sys.executable, TOOL, "--rev", "osrs1", "--cache", self.cache, "--content",
-             self.content, "--cachepack", self.cachepack] + list(extra),
+            [sys.executable, TOOL, "--rev", rev, "--cache", self.caches[rev], "--content",
+             self.content, "--cachepack", self.cachepack,
+             "--earlier-cache", "osrs1=" + self.caches["osrs1"]] + list(extra),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def read(self, rel):
         with open(os.path.join(self.content, rel)) as f:
             return f.read()
 
-    def test_files_into_the_pool(self):
+    def snapshot(self):
+        out = {}
+        for d, _, files in os.walk(self.content):
+            for name in files:
+                with open(os.path.join(d, name), "rb") as f:
+                    out[os.path.join(d, name)] = f.read()
+        return out
+
+    def exists(self, rel):
+        return os.path.exists(os.path.join(self.content, rel))
+
+    def test_first_revision(self):
         first = self.run_tool()
         self.assertEqual(first.returncode, 0, first.stdout)
-        # Same bytes as a pool group: named, not written.
-        self.assertFalse(os.path.exists(os.path.join(self.content, "sprites/osrs1/sprite_0")))
+        # Nothing earlier: every group is the revision's own, under its name;
+        # the top-level copy with the same bytes is not looked at.
         self.assertEqual(self.read("pack/osrs1/8_sprites.pack"),
-                         '// files: sprites/\n0=sprite_0 file("osrs1/side_icon")\n'
+                         '// files: sprites/\n0=sprite_0 file("osrs1/sprite_0")\n'
                          '1=sprite_1 file("osrs1/sprite_1")\n')
-        self.assertEqual(self.read("sprites/osrs1/sprite_1/0.bmp"), "new")
-        self.assertEqual(self.read("sprites/osrs1/side_icon/0.bmp"), "old")
-        self.assertEqual(self.read("sprites/side_icon/0.bmp"), "old")
+        self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
         for rel in ("configs/osrs1/all.npc.compack", "configs/osrs1/groups.pack",
                     "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
-                    "pack/osrs1/8_sprites.groups", "configs/osrs1/all.npc.order",
-                    "pack/osrs1/assets.manifest"):
-            self.assertTrue(os.path.isfile(os.path.join(self.content, rel)), rel)
-        self.assertFalse(os.path.exists(os.path.join(self.content, "pack/osrs1/2_configs.pack")))
+                    "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest",
+                    "sprites/osrs1/.revision", "pack/osrs1/.revision"):
+            self.assertTrue(self.exists(rel), rel)
+        self.assertFalse(self.exists("pack/osrs1/2_configs.pack"))
+
+    def test_dedupe_against_the_earlier_revision(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        new = self.run_tool("osrs243")
+        self.assertEqual(new.returncode, 0, new.stdout)
+        # Bytes osrs1's cache has are osrs1's file, named in place; bytes new
+        # in 243 are written once per group to <kind>/osrs243/; the same bytes
+        # at another id are still osrs1's; the same bytes with other file ids
+        # are another group.
+        self.assertEqual(self.read("pack/osrs243/8_sprites.pack"),
+                         '0=red_icon file("osrs1/sprite_0")\n5=flower_0 file("osrs243/flower_0")\n'
+                         '6=flower_1 file("osrs243/flower_1")\n')
+        self.assertEqual(self.read("pack/osrs243/4_soundeffects.pack"),
+                         '3=thunder file("osrs1/synth_0")\n4=thunder_2 file("osrs243/thunder_2")\n')
+        # The encrypted square is known by its decrypted bytes.
+        self.assertEqual(self.read("pack/osrs243/5_maps.pack"), '0=m50_50 file("osrs1/m50_50")\n')
+        self.assertFalse(self.exists("sprites/osrs243/red_icon"))
+        self.assertFalse(self.exists("maps/osrs243"))
+        self.assertEqual(self.read("sprites/osrs243/flower_1/0.bmp"), "green")
+        # The tree's own revision: no `.revision`, no configs, no manifest,
+        # and nothing written at the top of <kind>/.
+        for rel in ("sprites/osrs243/.revision", "configs/osrs243", "pack/osrs243/assets.manifest",
+                    "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth"):
+            self.assertFalse(self.exists(rel), rel)
+
+    def test_reunpack_reproduces(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        names = os.path.join(self.root, "names243")
+        shutil.copytree(os.path.join(self.content, "pack", "osrs243"), names)
+        before = self.snapshot()
+        again = self.run_tool("osrs243", "--names", names)
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertEqual(before, self.snapshot())
+
+    def test_tree_text_is_kept(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        with open(os.path.join(self.content, "synth/osrs243/thunder_2.synth"), "w") as f:
+            f.write("authored")
+        again = self.run_tool("osrs243")
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn("were kept", again.stdout)
+        self.assertEqual(self.read("synth/osrs243/thunder_2.synth"), "authored")
+
+    def test_newer_cache_of_the_same_revision(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        for rel in ("synth/osrs243/thunder_2.synth", "sprites/osrs243/flower_0/0.bmp"):
+            with open(os.path.join(self.content, rel), "w") as f:
+                f.write("authored")
+        # The week's cache: group 4 of synth changed, nothing else did.
+        groups = {i: dict(t) for i, t in REVISION_GROUPS["osrs243"].items()}
+        groups[4][4] = (b"boom, louder", (0, 2))
+        newer = os.path.join(self.root, "cache.osrs243.newer")
+        write_cache(newer, groups)
+        run = subprocess.run(
+            [sys.executable, TOOL, "--rev", "osrs243", "--cache", newer, "--content", self.content,
+             "--cachepack", self.cachepack, "--earlier-cache", "osrs1=" + self.caches["osrs1"],
+             "--changed-from", self.caches["osrs243"]],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertEqual(self.read("synth/osrs243/thunder_2.synth"), "boom")      # changed: the cache's
+        self.assertEqual(self.read("sprites/osrs243/flower_0/0.bmp"), "authored")  # unchanged: the tree's
+
+    def test_needs_the_earlier_cache(self):
+        missing = subprocess.run(
+            [sys.executable, TOOL, "--rev", "osrs243", "--cache", self.caches["osrs243"],
+             "--content", self.content, "--cachepack", self.cachepack,
+             "--earlier-cache", "osrs1=" + os.path.join(self.root, "nowhere")],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("no cache for osrs1", missing.stdout)
 
     def test_second_run_changes_nothing(self):
         self.assertEqual(self.run_tool().returncode, 0)
@@ -107,7 +284,7 @@ class ContentAssets(unittest.TestCase):
         for d, _, files in os.walk(self.content):
             for name in files:
                 self.assertEqual(os.stat(os.path.join(d, name)).st_mtime, old, name)
-        self.assertEqual(self.run_tool("--check").returncode, 0)
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
 
     def test_refuses_edited(self):
         self.assertEqual(self.run_tool().returncode, 0)
@@ -116,10 +293,32 @@ class ContentAssets(unittest.TestCase):
         refused = self.run_tool()
         self.assertNotEqual(refused.returncode, 0)
         self.assertIn("edited   configs/osrs1/all.npc.compack", refused.stdout)
-        self.assertNotEqual(self.run_tool("--check").returncode, 0)
-        forced = self.run_tool("--force")
+        self.assertNotEqual(self.run_tool("osrs1", "--check").returncode, 0)
+        forced = self.run_tool("osrs1", "--force")
         self.assertEqual(forced.returncode, 0, forced.stdout)
         self.assertEqual(self.read("configs/osrs1/all.npc.compack"), "0=npc_0\n")
+
+
+class GroupKeys(unittest.TestCase):
+    def test_keys_and_xtea(self):
+        sys.path.insert(0, os.path.dirname(TOOL))
+        import content_assets as ca
+        root = tempfile.mkdtemp(prefix="content_assets.")
+        try:
+            cache = os.path.join(root, "c")
+            write_cache(cache, {4: {0: (b"x" * 600, (0, 1)), 1: (b"x" * 600, (0, 2))},
+                                5: {0: (b"plain bytes here!", (0,))}},
+                        {(5, 0): lambda d: xtea_encrypt(d, KEY)})
+            keys = ca.group_keys(cache, 4)
+            self.assertEqual(keys[0][0], keys[1][0])      # the same payload,
+            self.assertNotEqual(keys[0], keys[1])         # other file ids
+            import hashlib
+            plain = hashlib.sha256(b"plain bytes here!").hexdigest()
+            self.assertNotEqual(ca.group_keys(cache, 5)[0][0], plain)   # still encrypted
+            self.assertEqual(ca.group_keys(cache, 5, xteas={0: KEY})[0][0], plain)
+            self.assertEqual(ca.reference_tables(cache)[4][1], (0, (0, 2)))
+        finally:
+            shutil.rmtree(root)
 
 
 class HashField(unittest.TestCase):

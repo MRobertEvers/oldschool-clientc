@@ -381,9 +381,6 @@ struct ToriRSMapEdCatalog
      *  where its pack files and name tables are; "" when the tree names no
      *  revision, and then there is nothing of that root to walk. */
     char pack_rel[CAT_PATH_MAX];
-    /** A per_rev root's folder, `<rel>/<rev>` (cat_root_rel); "" when the
-     *  tree has none and the root is its `rel`. */
-    char root_rel[8][CAT_PATH_MAX];
     int refresh_interval_s;
     time_t last_refresh;
     int built;
@@ -1712,8 +1709,9 @@ cat_parse_spawn(
 /*
  * The tree's own assets are filed under the revision whose cache they were
  * first seen in (docs/PACK_REVCONFIG.md, "First seen"): the tree revision's
- * squares are `maps/<rev>/` (maps/osrs243), its interfaces `interfaces/<rev>/`,
- * and so on, and nothing sits at the top of the kind's folder. The storage the
+ * squares are `maps/<rev>/` (maps/osrs243), and nothing sits at the top of the
+ * kind's folder (the interfaces and scripts are listed from the pack files'
+ * file(), which may name other revisions' folders: cat_named). The storage the
  * editor calls "maps" (the content tree's squares) is that folder; a tree
  * whose meta.ini names no revision, or that has no such folder, keeps them in
  * maps/ itself. Set once, by ToriRSMapEdCatalog_Create.
@@ -2018,6 +2016,15 @@ cat_stem(
     snprintf(out, out_size, "%.*s", (int)length, base);
 }
 
+/* The world's view of the interfaces and clientscripts (cat_named, below). */
+#define CAT_NAMED_INTERFACES 0
+#define CAT_NAMED_SCRIPTS 1
+
+static const char*
+cat_named_symbol(
+    int k,
+    const char* path);
+
 static void
 cat_parse_source(
     struct ToriRSMapEdCatalog* catalog,
@@ -2095,11 +2102,21 @@ cat_parse_source(
         cat_parse_keyvalue_file(src, text, size, stem, stats_keep);
         break;
     case CAT_SRC_IF_COMPACK:
-        cat_parse_if_compack(src, text, size, stem);
-        break;
     case CAT_SRC_IF:
-        cat_parse_if(src, text, size, stem);
+    {
+        /* The world's name for the file: a file another revision first had
+         * is `interfaces/osrs1/interface_223`, which the world calls
+         * peng_emote (cat_named). */
+        const char* symbol = cat_named_symbol(CAT_NAMED_INTERFACES, src->path);
+
+        if( symbol )
+            snprintf(stem, sizeof(stem), "%s", symbol);
+        if( src->type == CAT_SRC_IF_COMPACK )
+            cat_parse_if_compack(src, text, size, stem);
+        else
+            cat_parse_if(src, text, size, stem);
         break;
+    }
     case CAT_SRC_CS2:
         cat_parse_cs2(src, text, size);
         break;
@@ -2292,6 +2309,227 @@ cat_classify_pack(
     return 0;
 }
 
+/*
+ * The world's view of an asset kind: the files its pack file names. Assets
+ * are filed under the revision whose cache first had their bytes
+ * (docs/PACK_REVCONFIG.md, "First seen"), so the interfaces a world packs sit
+ * in several folders (interfaces/osrs243, the one 243 shares with the 2013
+ * cache in interfaces/osrs1, a world's own in interfaces/<world>), and each
+ * folder also holds files the world does not pack (most of interfaces/osrs1
+ * is the 2013 cache's). Listing a folder is therefore not the world's view;
+ * the pack file is. Read from pack/<world>/<stem>.pack for the active world
+ * (Editor_AllocWorld OWN), else the tree revision's pack/<rev>/<stem>.pack,
+ * each line's file() (relative to the kind's folder; a line without one names
+ * `<name>` at its top, which is where cachepack packs it from). A tree with
+ * neither pack file lists the tree revision's folder (`interfaces/<rev>`)
+ * and the kind folder's top, as before pack lines said file().
+ *
+ * Set by cat_world_note before a scan (re-read when the world or the pack
+ * file changes), read by the kind's classifier, whose signature is the
+ * walker's: the same arrangement as g_cat_world.
+ */
+struct cat_named
+{
+    const char* kind;
+    const char* stem;
+    /** The pack file read, "" when there is none (then `rev`'s folder and
+     *  the kind folder's top are listed). */
+    char path[CAT_PATH_MAX * 2];
+    /** The tree's revision ("osrs243"), "" when meta.ini names none. */
+    char rev[64];
+    time_t mtime;
+    off_t size;
+    /** Sorted by file: each `<file()>` stem, a NUL, then the line's name
+     *  ("osrs1/interface_223\0peng_emote"), so a shared file is listed under
+     *  the symbol the world calls it. */
+    char** files;
+    int count;
+};
+
+static struct cat_named g_cat_named[] = {
+    { "interfaces", "3_interfaces", "", "", 0, 0, NULL, 0 },
+    { "scripts", "12_clientscripts", "", "", 0, 0, NULL, 0 },
+};
+#define CAT_NAMED_COUNT ((int)(sizeof(g_cat_named) / sizeof(g_cat_named[0])))
+
+static int
+cat_named_cmp(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(char* const*)a, *(char* const*)b);
+}
+
+static void
+cat_named_clear(struct cat_named* named)
+{
+    for( int i = 0; i < named->count; i++ )
+        ToriMem_Free(ToriMem_Editor(), named->files[i]);
+    ToriMem_Free(ToriMem_Editor(), named->files);
+    named->files = NULL;
+    named->count = 0;
+    named->path[0] = '\0';
+    named->mtime = 0;
+    named->size = 0;
+}
+
+/** Read `path` into `named` (cleared first): one `<file()>` per pack line. */
+static void
+cat_named_load(
+    struct cat_named* named,
+    const char* path,
+    const struct stat* st)
+{
+    FILE* in;
+    char line[1024];
+    int cap = 0;
+
+    cat_named_clear(named);
+    snprintf(named->path, sizeof(named->path), "%s", path);
+    named->mtime = st->st_mtime;
+    named->size = st->st_size;
+    in = fopen(path, "rb");
+    if( !in )
+    {
+        TORIRS_LOG("torirsmaped: catalog: cannot read %s; its %s are not listed\n", path, named->kind);
+        return;
+    }
+    while( fgets(line, sizeof(line), in) )
+    {
+        const char* at = line;
+        const char* eq;
+        const char* name;
+        size_t length;
+        const char* file;
+        char stem[CAT_PATH_MAX];
+        size_t stem_length;
+        char* entry;
+
+        if( *at < '0' || *at > '9' )
+            continue;
+        eq = strchr(at, '=');
+        if( !eq )
+            continue;
+        name = eq + 1;
+        while( *name == ' ' || *name == '\t' )
+            name++;
+        length = strcspn(name, " \t\r\n");
+        if( length == 0 )
+            continue;
+        file = strstr(name + length, "file(\"");
+        if( file )
+        {
+            const char* end;
+
+            file += 6;
+            end = strchr(file, '"');
+            if( !end )
+                continue;
+            snprintf(stem, sizeof(stem), "%.*s", (int)(end - file), file);
+        }
+        else
+            snprintf(stem, sizeof(stem), "%.*s", (int)length, name);
+        stem_length = strlen(stem);
+        entry = ToriMem_Alloc(ToriMem_Editor(), stem_length + 1 + length + 1);
+        assert(entry);
+        memcpy(entry, stem, stem_length + 1);
+        memcpy(entry + stem_length + 1, name, length);
+        entry[stem_length + 1 + length] = '\0';
+        named->files = cat_grow(named->files, &cap, named->count + 1, sizeof(*named->files));
+        named->files[named->count++] = entry;
+    }
+    fclose(in);
+    if( named->count > 1 )
+        qsort(named->files, (size_t)named->count, sizeof(*named->files), cat_named_cmp);
+}
+
+/** Point every kind at the active world's pack files (or the tree's). */
+static void
+cat_named_note(const struct ToriRSMapEdCatalog* catalog)
+{
+    for( int k = 0; k < CAT_NAMED_COUNT; k++ )
+    {
+        struct cat_named* named = &g_cat_named[k];
+        char path[CAT_PATH_MAX * 2];
+        struct stat st;
+        int found = 0;
+
+        snprintf(named->rev, sizeof(named->rev), "%s",
+                 strncmp(catalog->pack_rel, "pack/", 5) == 0 ? catalog->pack_rel + 5 : "");
+        if( g_cat_world[0] )
+        {
+            snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", catalog->content_dir, g_cat_world, named->stem);
+            found = stat(path, &st) == 0 && S_ISREG(st.st_mode);
+        }
+        if( !found && catalog->pack_rel[0] )
+        {
+            snprintf(path, sizeof(path), "%s/%s/%s.pack", catalog->content_dir, catalog->pack_rel, named->stem);
+            found = stat(path, &st) == 0 && S_ISREG(st.st_mode);
+        }
+        if( !found )
+        {
+            cat_named_clear(named);
+            continue;
+        }
+        if( strcmp(named->path, path) == 0 && named->mtime == st.st_mtime && named->size == st.st_size )
+            continue;
+        cat_named_load(named, path, &st);
+    }
+}
+
+/** The pack line's name for the file `path` of kind `k`
+ *  ("interfaces/osrs1/interface_223.if" -> "peng_emote"), NULL when the
+ *  world's pack file names no such file (or there is none). */
+static const char*
+cat_named_symbol(
+    int k,
+    const char* path)
+{
+    const struct cat_named* named = &g_cat_named[k];
+    size_t const kind_length = strlen(named->kind);
+    const char* dot = strrchr(path, '.');
+    const char* slash = strrchr(path, '/');
+    char key[CAT_PATH_MAX];
+    const char* probe = key;
+    char* const* found;
+
+    if( !named->path[0] || named->count == 0 || strncmp(path, named->kind, kind_length) != 0
+        || path[kind_length] != '/' || !dot || (slash && dot < slash) )
+        return NULL;
+    snprintf(key, sizeof(key), "%.*s", (int)(dot - (path + kind_length + 1)), path + kind_length + 1);
+    found = bsearch(&probe, named->files, (size_t)named->count, sizeof(*named->files), cat_named_cmp);
+    return found ? *found + strlen(*found) + 1 : NULL;
+}
+
+/** Whether `name` in `rel_dir` (a folder under the kind's, "interfaces" or
+ *  "interfaces/osrs243") is one of the files kind `k`'s pack file names. */
+static int
+cat_named_has(
+    int k,
+    const char* rel_dir,
+    const char* name)
+{
+    const struct cat_named* named = &g_cat_named[k];
+    size_t const kind_length = strlen(named->kind);
+    const char* sub;
+    const char* dot = strrchr(name, '.');
+    char key[CAT_PATH_MAX];
+    const char* probe = key;
+
+    assert(strncmp(rel_dir, named->kind, kind_length) == 0);
+    sub = rel_dir + kind_length;
+    if( !named->path[0] )
+        return sub[0] == '\0' || (named->rev[0] && sub[0] == '/' && strcmp(sub + 1, named->rev) == 0);
+    if( !dot )
+        return 0;
+    if( sub[0] == '/' )
+        snprintf(key, sizeof(key), "%s/%.*s", sub + 1, (int)(dot - name), name);
+    else
+        snprintf(key, sizeof(key), "%.*s", (int)(dot - name), name);
+    return named->count > 0 &&
+           bsearch(&probe, named->files, (size_t)named->count, sizeof(*named->files), cat_named_cmp) != NULL;
+}
+
 static void
 cat_world_note(const struct ToriRSMapEdCatalog* catalog)
 {
@@ -2300,6 +2538,7 @@ cat_world_note(const struct ToriRSMapEdCatalog* catalog)
     if( Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label))
         != EDITOR_ALLOC_WORLD_OWN )
         g_cat_world[0] = '\0';
+    cat_named_note(catalog);
 }
 
 static int
@@ -2407,8 +2646,9 @@ cat_classify_interfaces(
     int* out_type,
     int* out_kind)
 {
-    (void)rel_dir;
     *out_kind = TORIRSMAPED_CATALOG_INTERFACE;
+    if( !cat_named_has(CAT_NAMED_INTERFACES, rel_dir, name) )
+        return 0;
     if( strcmp(cat_ext(name), "compack") == 0 )
     {
         *out_type = CAT_SRC_IF_COMPACK;
@@ -2429,8 +2669,9 @@ cat_classify_cs2(
     int* out_type,
     int* out_kind)
 {
-    (void)rel_dir;
     *out_kind = TORIRSMAPED_CATALOG_CS2;
+    if( !cat_named_has(CAT_NAMED_SCRIPTS, rel_dir, name) )
+        return 0;
     if( strcmp(cat_ext(name), "cs2") == 0 )
     {
         *out_type = CAT_SRC_CS2;
@@ -2569,26 +2810,25 @@ struct cat_root
     const char* rel;
     int recursive;
     cat_classify_fn classify;
-    /** 1: the tree revision's own folder under `rel` (`interfaces/<rev>`,
-     *  the first-seen layout), when the tree has one. */
-    int per_rev;
 };
 
 static const struct cat_root k_cat_roots[] = {
     /* NULL: the tree's revision folder, pack/<rev> (catalog->pack_rel). There
      * is no pack/ root. */
-    { NULL, 0, cat_classify_pack, 0 },
+    { NULL, 0, cat_classify_pack },
     /* Recursive for the active world's configs/<world> (cat_classify_configs). */
-    { "configs", 1, cat_classify_configs, 0 },
-    { "server/scripts", 1, cat_classify_scripts_tree, 0 },
-    { "npc_stats", 1, cat_classify_npc_stats, 0 },
-    { "npc_combat", 1, cat_classify_npc_stats, 0 },
-    { "interfaces", 0, cat_classify_interfaces, 1 },
-    { "scripts", 0, cat_classify_cs2, 1 },
+    { "configs", 1, cat_classify_configs },
+    { "server/scripts", 1, cat_classify_scripts_tree },
+    { "npc_stats", 1, cat_classify_npc_stats },
+    { "npc_combat", 1, cat_classify_npc_stats },
+    /* Recursive, filtered to what the world's pack file names (cat_named):
+     * a world's interfaces sit in every revision folder that first had them. */
+    { "interfaces", 1, cat_classify_interfaces },
+    { "scripts", 1, cat_classify_cs2 },
     /* Recursive: 243's details.wma is worldmap/areas/<rev>/ (first seen), and
      * an area the editor writes (wma:<name>, editor_wma.h) is authored, not a
-     * Jagex asset, so it stays at the top of worldmap/areas/. */
-    { "worldmap/areas", 1, cat_classify_worldmap, 0 },
+     * Jagex asset: a world's is worldmap/areas/<world>/ (torirs/thistle_den). */
+    { "worldmap/areas", 1, cat_classify_worldmap },
 };
 #define CAT_ROOT_COUNT ((int)(sizeof(k_cat_roots) / sizeof(k_cat_roots[0])))
 
@@ -2601,8 +2841,6 @@ cat_root_rel(
 {
     assert(r >= 0);
     assert(r < CAT_ROOT_COUNT);
-    if( k_cat_roots[r].per_rev && catalog->root_rel[r][0] )
-        return catalog->root_rel[r];
     return k_cat_roots[r].rel ? k_cat_roots[r].rel : catalog->pack_rel;
 }
 
@@ -3553,16 +3791,6 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
             struct stat st;
 
             snprintf(catalog->pack_rel, sizeof(catalog->pack_rel), "pack/%s", rev);
-            assert(CAT_ROOT_COUNT <= (int)(sizeof(catalog->root_rel) / sizeof(catalog->root_rel[0])));
-            for( int r = 0; r < CAT_ROOT_COUNT; r++ )
-            {
-                if( !k_cat_roots[r].per_rev )
-                    continue;
-                snprintf(full, sizeof(full), "%s/%s/%s", content_dir, k_cat_roots[r].rel, rev);
-                if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
-                    snprintf(catalog->root_rel[r], sizeof(catalog->root_rel[r]), "%s/%s", k_cat_roots[r].rel,
-                             rev);
-            }
             snprintf(full, sizeof(full), "%s/maps/%s", content_dir, rev);
             if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
                 snprintf(g_cat_tree_maps, sizeof(g_cat_tree_maps), "maps/%s", rev);
@@ -3591,6 +3819,8 @@ ToriRSMapEdCatalog_Free(struct ToriRSMapEdCatalog* catalog)
         return;
     cat_warm_thread_join(catalog);
     cat_job_abort(catalog);
+    for( int k = 0; k < CAT_NAMED_COUNT; k++ )
+        cat_named_clear(&g_cat_named[k]);
     ToriMem_Free(ToriMem_Editor(), catalog->held.hits);
     ToriMem_Free(ToriMem_Editor(), catalog->kind_records);
     for( int i = 0; i < catalog->source_count; i++ )
