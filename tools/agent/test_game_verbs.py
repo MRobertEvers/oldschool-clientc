@@ -17,6 +17,7 @@ called with {} and must answer (ok, or ok:false with an error sentence) while
 the client stays up.
 
     python3 tools/agent/test_game_verbs.py [--exe src/torirs] [--server src/build_opt/torirsserver]
+    python3 tools/agent/test_game_verbs.py --rev osrs1 --pair build/servcache/osrs1 ...
 """
 
 import argparse
@@ -55,19 +56,32 @@ def free_port():
     return port
 
 
-def write_manifest(port, cache=None, revconfig=None):
-    """manifest_osrs243.ini on the shipped cache, dialling the test's server,
-    beside the original so its relative paths hold (manifests/.*.ini is the
-    gitignored spelling for a generated one)."""
-    source = os.path.join(REPO, "manifests", "manifest_osrs243.ini")
+# Where the test character stands: near npcs, since `npcs` must reach its
+# matcher. OS1's world has npcs only on Tutorial Island (its tutorial.spawn).
+HOME = {"osrs1": "3094,3107"}
+DEFAULT_HOME = "3222,3218"
+
+
+def write_manifest(port, rev, cache=None, revconfig=None):
+    """manifest_<rev>.ini on its shipped cache (or the pair's client cache),
+    dialling the test's server, beside the original so its relative paths hold
+    (manifests/.*.ini is the gitignored spelling for a generated one). The base
+    manifest is the revision's own: its [cache:boot] identity is what the
+    client decodes the cache as, so an osrs1 pair under the osrs243 manifest
+    is read as 243 records and the client falls over before any verb."""
+    source = os.path.join(REPO, "manifests", "manifest_%s.ini" % rev)
+    if not os.path.isfile(source):
+        sys.exit("test_game_verbs: no manifest for --rev %s (%s)" % (rev, source))
     target = os.path.join(REPO, "manifests", ".test_game_verbs.ini")
     with open(source, encoding="utf-8") as f:
         lines = f.read().split("\n")
     out = []
     for line in lines:
-        if line.startswith("dir=../cache.osrs243"):
+        if line.startswith("dir=../cache."):
+            # The cache the server serves: the pair's client cache, or the
+            # revision's full cache (not a manifest's .sparse variant).
             line = "dir=%s" % (os.path.relpath(cache, os.path.join(REPO, "manifests"))
-                               if cache else "../cache.osrs243")
+                               if cache else "../cache.%s" % rev)
         elif revconfig and line.startswith("client_revconfig="):
             line = "client_revconfig=%s" % os.path.relpath(revconfig,
                                                            os.path.join(REPO, "manifests"))
@@ -95,27 +109,32 @@ def main():
     ap.add_argument("--pair", help="a torirspack pair (<dir>/client, <dir>/server): the "
                                    "world boots from it, stamped, and the client is seeded "
                                    "with its client cache, e.g. build/servcache/torirs")
+    ap.add_argument("--rev", default="osrs243",
+                    help="the revision: the client boots manifests/manifest_<rev>.ini and "
+                         "the server runs --rev <rev> (default osrs243; with --pair, the "
+                         "pair's own, e.g. osrs1 for build/servcache/osrs1)")
     ap.add_argument("--client-revconfig", help="the client revconfig the manifest names "
                                                "(with --pair: the one whose [pack] is the "
                                                "pair's layout, or the world refuses the login)")
     args = ap.parse_args()
 
-    if not os.path.isfile(os.path.join(REPO, "cache.osrs243", "main_file_cache.dat2")):
-        sys.exit("test_game_verbs: no cache.osrs243 -- run tools/fetch_cache_osrs243.sh")
+    if not args.pair and not os.path.isfile(
+            os.path.join(REPO, "cache.%s" % args.rev, "main_file_cache.dat2")):
+        sys.exit("test_game_verbs: no cache.%s -- fetch it, or pass --pair" % args.rev)
     verbs = game_verbs()
     if not os.path.isfile(args.server):
         sys.exit("test_game_verbs: %s is not built: make -C src torirsserver" % args.server)
     scratch = tempfile.mkdtemp(prefix="test_game_verbs_")
     port = free_port()
     pair_client = os.path.join(os.path.abspath(args.pair), "client") if args.pair else None
-    manifest = write_manifest(port, pair_client,
+    manifest = write_manifest(port, args.rev, pair_client,
                               os.path.abspath(args.client_revconfig)
                               if args.client_revconfig else None)
     os.environ.update({
         "SDL_VIDEODRIVER": os.environ.get("SDL_VIDEODRIVER", "dummy"),
         "SDL_AUDIODRIVER": os.environ.get("SDL_AUDIODRIVER", "dummy"),
         "TORIRSSERVER_SAVES": os.path.join(scratch, "saves"),
-        "TORIRSSERVER_TUTORIAL_HOME": "3222,3218",
+        "TORIRSSERVER_TUTORIAL_HOME": HOME.get(args.rev, DEFAULT_HOME),
         "TORIRS_PREFS": os.path.join(scratch, "preferences.ini"),
         "TORIRS_PLUGIN_PREFS": os.path.join(scratch, "plugin_prefs.ini"),
     })
@@ -127,7 +146,7 @@ def main():
     try:
         env = dict(os.environ)
         env.update({
-            "TORIRSSERVER_CACHE": pair_client or os.path.join(REPO, "cache.osrs243"),
+            "TORIRSSERVER_CACHE": pair_client or os.path.join(REPO, "cache.%s" % args.rev),
             "TORIRSSERVER_CONTENT": os.path.join(REPO, "OSRS-Content", "osrs-content"),
             "TORIRSSERVER_DEV": "1",
             "TORIRS_STDERR_UNBUFFERED": "1",
@@ -137,7 +156,7 @@ def main():
             # login naming another pack revconfig stem is refused (reply 6).
             env["TORIRSSERVER_SERVER_CACHE"] = os.path.join(os.path.abspath(args.pair), "server")
         with open(server_log, "wb") as sink:
-            server = subprocess.Popen([os.path.abspath(args.server), str(port), "--rev", "osrs243"],
+            server = subprocess.Popen([os.path.abspath(args.server), str(port), "--rev", args.rev],
                                       cwd=scratch, env=env, stdout=sink, stderr=subprocess.STDOUT)
         deadline = time.time() + 300
         while True:
