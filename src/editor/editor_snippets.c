@@ -676,6 +676,7 @@ Editor_QuestNameFrom(
 void
 Editor_QuestFolder(
     const char* name,
+    const char* world,
     char* out,
     size_t out_size)
 {
@@ -683,7 +684,8 @@ Editor_QuestFolder(
 
     assert(name);
     assert(out);
-    written = snprintf(out, out_size, "quests/quest_%s", name);
+    /* null-sentinel: no world is the tree's own server/scripts */
+    written = snprintf(out, out_size, "%s%squests/quest_%s", world ? world : "", world ? "/" : "", name);
     assert(written > 0);
     assert((size_t)written < out_size);
     (void)written;
@@ -692,6 +694,7 @@ Editor_QuestFolder(
 void
 Editor_QuestFilePath(
     const char* name,
+    const char* world,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size)
@@ -702,7 +705,8 @@ Editor_QuestFilePath(
     assert(out);
     assert(file == EDITOR_SNIPPET_FILE_SCRIPT || file == EDITOR_SNIPPET_FILE_VARP
            || file == EDITOR_SNIPPET_FILE_CONSTANT);
-    written = snprintf(out, out_size, "quests/quest_%s/%s/quest_%s%s", name,
+    /* null-sentinel: no world is the tree's own server/scripts */
+    written = snprintf(out, out_size, "%s%squests/quest_%s/%s/quest_%s%s", world ? world : "", world ? "/" : "", name,
         file == EDITOR_SNIPPET_FILE_SCRIPT ? "scripts" : "configs", name, Editor_SnippetFileExtension(file));
     assert(written > 0);
     assert((size_t)written < out_size);

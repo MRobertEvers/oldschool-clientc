@@ -117,6 +117,7 @@ saveguard_activate(
             return 1;
         }
         Editor_UiLog(ui, "editor: saved %d document(s)", saved);
+        edp_note_frozen_unsaved(ui);
     }
     else
         Editor_UiLog(ui, "editor: continuing; the edits stay unsaved (and undoable) in the session");

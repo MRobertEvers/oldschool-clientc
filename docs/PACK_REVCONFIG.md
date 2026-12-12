@@ -926,6 +926,24 @@ shared files (pack/torirs/PROVENANCE.md).
 When the list is empty the file is deleted and the refusal is absolute, as
 it already is for OS1.
 
+#### What the map editor makes, per manifest
+
+The editor makes content for the pack revconfig its client revconfig's
+`[pack] revconfig` names (`Editor_AllocWorld`). Two manifests:
+
+| | `manifests/manifest_torirs_mapeditor.ini` (world `torirs`) | `manifests/manifest_osrs243_mapeditor.ini` (labelled revision) |
+|---|---|---|
+| Copy to new (loc, npc, obj) | `configs/torirs/<name>.<type>`, pinned in `configs/torirs/<type>.names`; server fields in `server/scripts/torirs/edited/<name>/` | refused: "osrs243 matches its cache and takes no new records; make it in the torirs world" |
+| New quest | `server/scripts/torirs/quests/quest_<name>/`; its varp an unpinned line of `configs/torirs/varp.names` | `server/scripts/quests/quest_<name>/`; an unpinned line of `pack/varp.names` |
+| Edit a map square | the first save moves it: `maps/torirs/m<x>_<z>.{jm2,jl2,filepack}` and its member files, the `.jl2` naming the world's locs; the group's line in `pack/torirs/5_maps.pack` gains `file("torirs/m<x>_<z>")` (as the generator writes it, `WORLD_KIND_DIRS`). The tree's `maps/` is never written | refused at save (the Console says so); the file is untouched |
+| Edit a record's client section (`configs/all.<type>`), an interface | written to the tree's file, as before (open: a world should state its own copy, `except()`ed from the revision's line) | refused at save |
+| Place a spawn | `server/scripts/torirs/areas/edited/configs/m<x>_<z>.spawn` | `server/scripts/areas/edited/configs/` |
+
+Server-only content is never refused on a labelled revision. On a world, a
+tree square already edited in the shared `server/scripts/areas/edited/`
+keeps that file: the server reads it and the world's own, and the editor
+shows only the world's.
+
 ### The pure client: how the tree says it (interim)
 
 *This is the first form of the split and it is an overlay: it is being
@@ -1286,6 +1304,24 @@ and copies the tree files the world reads (`pack/osrs1`, `configs/osrs1`,
 files, the `scripts.sources` files and the interface compacks the pack
 lines name) into `content/osrs-content`, the same tree shape the server
 reads in a checkout.
+
+**A package is built from clean.** The deployed server cache is a function
+of the two commits, code and content, and of nothing a checkout has built
+before. Incremental state is a developer convenience: sscompile's
+`<out>/ssc.state` keeps each script's id from one build to the next, and
+torirspack's `--state` keeps an unpinned name's. A tree that compiled an
+older content therefore numbers a newer one differently from a fresh
+checkout: the same commits gave torirs server CRC 6de327e6 in one checkout
+and fb697988 in another on 2026-12-11, one operand in 1,125 scripts. So
+`build_package.py` (unless `--skip-scripts`) removes every compiled pack
+the package uses (`server/scripts/build`, the layout's
+`server/scripts/build_<layout>`, a revision world's `[sources] scripts`)
+and the pair's state (`build/servcache/<world>.state`,
+`build/servcache/<world>/pack.state`) before it compiles, and refuses a
+pack whose `pack.manifest` is not `generation 1` afterwards. The scripts
+are then numbered in sorted source order, as every fresh checkout numbers
+them. A developer build after a package compiles everything once and is
+incremental again from there.
 
 ## Server records: one record, two sections
 
@@ -2458,12 +2494,14 @@ re-reads the new directory.
 9. **Wide ids on the client.** `[ids] wide` in the pack revconfig and
    `[features] wide_ids` in the client revconfig: the codecs' wide forms,
    the wire's, the client's readers, and the stamp check that they agree.
-   *Started:* loc, npc and obj (the multiloc, multinpc and obj link fields;
-   LOC_ADD_CHANGE, the obj zone packets, the inventories, the npc
-   transformation), the stamp both ways, the server's and client's checks
-   ("Wide ids on the client", "What is built"). The audit's "not yet" rows
-   remain, first the obj ids in the appearance block and the fixed-size and
-   inbound packets.
+   *Built:* loc, npc, obj, seq, varp and varbit (the set
+   `osrs243_loc_npc_obj_seq_varp_varbit`), the stamp both ways, the
+   server's and client's checks ("Wide ids on the client", "What is
+   built"); the server's varp id-to-slot map, where an id the pack never
+   declared maps nowhere; varbits decoded through the revision's profile.
+   *Left:* a transmitted var must have a client record (and a strict
+   client), and `[ids] wide = none|<set>` stated in every pack and client
+   revconfig.
 
 10. **A labelled revision matches its cache.** *(done.)* `pack/osrs243`
     packs back to `cache.osrs243` byte for byte (client master index

@@ -57,6 +57,7 @@ beside the binaries at run time, so a redeploy over an old unpack keeps them.
 from __future__ import annotations
 
 import argparse
+import configparser
 import datetime as _dt
 import hashlib
 import json
@@ -193,6 +194,65 @@ def revision_world() -> bool:
 
 def world_servcache_out() -> Path:
     return REPO / "build" / "servcache" / WORLD
+
+
+# ------------------------------------------------------------------ from clean
+# A PACKAGE is built from clean (docs/PACK_REVCONFIG.md, "Packaging"): the
+# deployed server cache is a function of the two commits, code and content, and
+# nothing else. sscompile's incremental state (<out>/ssc.state) keeps a
+# script's id from one developer build to the next, so a tree that compiled an
+# older content numbers a newer one differently from a fresh checkout -- the
+# same commits, another server cache CRC (torirs d0e657bf vs 6de327e6 on
+# 2026-12-11, one operand in 1,125 scripts). torirspack's --state does the same
+# for unpinned names. So every compiled pack and pair state the package reads
+# is removed before its build, and each pack is checked to be a first
+# generation afterwards.
+def world_scripts_dir() -> Path:
+    """A revision world's compiled scripts: world.ini's `[sources] scripts`."""
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), allow_no_value=True,
+                                    delimiters=("=",))
+    ini.optionxform = str
+    ini.read(CONTENT / "pack" / WORLD / "world.ini")
+    return CONTENT / ini["sources"]["scripts"]
+
+
+def package_script_packs(server_cache: bool) -> list[Path]:
+    """The compiled script packs this package ships or builds its pair from."""
+    if server_cache and revision_world():
+        return [world_scripts_dir()] if (CONTENT / "pack" / WORLD / "scripts.sources").is_file() else []
+    packs = [SCRIPT_PACK]
+    if server_cache and layout_name() != WORLD:
+        packs.append(layout_script_pack())
+    return packs
+
+
+def clear_build_state(server_cache: bool) -> None:
+    """Every compiled pack and pair state the build would otherwise continue."""
+    for pack in package_script_packs(server_cache):
+        if pack.is_dir():
+            log(f"from clean: removing {pack.relative_to(CONTENT)}")
+            shutil.rmtree(pack)
+    for state in (world_servcache_out() / "pack.state", REPO / "build" / "servcache" / f"{WORLD}.state"):
+        if state.exists():
+            log(f"from clean: removing {state.relative_to(REPO)}")
+            state.unlink()
+
+
+def check_first_generation(server_cache: bool) -> None:
+    """Each pack the package uses was compiled from nothing: its manifest says
+    `generation 1`. A pack continued from an earlier compile can number its
+    scripts unlike a fresh checkout's, and the CRC is then not the commits'."""
+    for pack in package_script_packs(server_cache):
+        manifest = pack / "pack.manifest"
+        if not manifest.is_file():
+            die(f"{manifest} missing after the script compile")
+        gen = [l.split()[1] for l in manifest.read_text(encoding="utf-8").splitlines()
+               if l.startswith("generation ")]
+        if gen != ["1"]:
+            die(f"{manifest.relative_to(CONTENT)} is generation {gen or '?'}, not 1: the pack "
+                "continues an earlier compile, so its script ids need not be a clean "
+                "checkout's (build without --skip-scripts)")
+        log(f"{pack.relative_to(CONTENT)}: generation 1 (compiled from clean)")
 
 
 def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
@@ -1453,11 +1513,14 @@ def main() -> int:
 
     # ---- build
     world = args.server_cache and revision_world()
+    if not args.skip_scripts:
+        clear_build_state(args.server_cache)
     if world:
         # The revision world's pair: its unpack, its scripts, its revconfig,
         # torirspack, the stamp check. None of the tree's own scripts or packs.
         if not args.skip_scripts:
             make(["OPT=1", f"WORLD={WORLD}", "torirsserver-servcache-world"], jobs=1)
+            check_first_generation(args.server_cache)
         revconfig = None
     elif not args.skip_scripts:
         if scripts_stale():
@@ -1477,6 +1540,7 @@ def main() -> int:
         # stamped with its tree's fingerprint and the server refuses a stale one,
         # so it is rebuilt (a no-op when fresh) before content/ is copied.
         make(["torirsserver-servpack"], jobs=1)
+        check_first_generation(args.server_cache)
     elif args.server_cache and not world:
         revconfig = generate_revconfig()
     if not args.skip_web:
