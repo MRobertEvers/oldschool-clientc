@@ -72,6 +72,7 @@
  */
 
 #include "edpanel_common.h"
+#include "editor/editor_alloc.h"
 #include "edpanel_ops.h"
 #include "edpanels.h"
 #include "editor/builder/builder_panels.h"
@@ -603,7 +604,10 @@ spawns_rebuild(
             self->rows[self->row_count].row = line->row;
             self->rows[self->row_count].edited = 0;
             self->rows[self->row_count].scripted = pass;
-            self->rows[self->row_count].suppressed = Editor_SpawnIsSuppressed(edited, &line->row);
+            /* Suppressed by the edited file, or (a world) by the tree's
+             * shared edited file, which the scripted layer carries. */
+            self->rows[self->row_count].suppressed =
+                Editor_SpawnIsSuppressed(edited, &line->row) || Editor_SpawnIsSuppressed(&self->scripted, &line->row);
             self->row_count++;
         }
     }
@@ -967,6 +971,24 @@ spawns_selected(
 
 /** Delete (or suppress, for a generated row) the selection as one undo step;
  *  with nothing selected, the list's highlighted row. */
+/** On a world, a ~ row (the tree's shared edited file, or a quest's or a
+ *  skill's) is another file's: shown, because the server spawns it, and not
+ *  edited from here (the owner's ruling of 2026-12-11). 1, with the status
+ *  sentence, when row `r` is one. */
+static int
+spawns_world_refuses(
+    struct EditorUi* ui,
+    const struct SpawnsPanel* self,
+    int r,
+    const char* verb)
+{
+    if( !Editor_AllocActiveWorld() || r < 0 || self->rows[r].edited || !self->rows[r].scripted )
+        return 0;
+    Editor_UiStatus(ui, "%s refused: %.40s is in a file the %s world shares (~), not its own: shown, not edited here",
+        verb, self->rows[r].row.name, Editor_AllocActiveWorld());
+    return 1;
+}
+
 static int
 spawns_delete(
     struct EditorUi* ui,
@@ -990,10 +1012,13 @@ spawns_delete(
         if( r >= 0 )
             rows[picked++] = r;
     }
+    for( int i = 0; i < picked; i++ )
+        if( spawns_world_refuses(ui, self, rows[i], "Delete") )
+            return 0;
     if( picked == 0 )
     {
         int const r = spawns_selected(ui, self);
-        if( r < 0 )
+        if( r < 0 || spawns_world_refuses(ui, self, r, "Delete") )
             return 0;
         rows[picked++] = r;
     }
@@ -1325,6 +1350,7 @@ spawns_form_refresh(
     if( self->selection_count == 1 )
         snprintf(line, sizeof(line), "editing %s %s (%s)", self->form_row.is_obj ? "obj" : "npc", self->form_row.name,
             self->rows[r].edited ? "edited file"
+            : self->rows[r].scripted && Editor_AllocActiveWorld() ? "another file's (~): shown, not edited on a world"
             : self->rows[r].scripted ? "a quest's or skill's file: an edit suppresses it and adds an edited row"
                                      : "generated: an edit suppresses it and adds an edited row");
     else
@@ -1459,6 +1485,9 @@ spawns_edit_selection(
     r = spawns_list_find(self, &anchor);
     if( r < 0 )
         return 0;
+    for( int i = 0; i < self->selection_count; i++ )
+        if( spawns_world_refuses(ui, self, spawns_list_find(self, &self->selection[i]), verb) )
+            return 0;
     anchor_suppressed = spawns_row_suppressed(&self->rows[r]);
     commands = edp_scratch(&capacity);
 
@@ -2095,7 +2124,9 @@ Editor_Spawns_RowsOf(
                 out[count].row = line->row;
                 out[count].edited = pass == 0;
                 out[count].scripted = pass == 2;
-                out[count].suppressed = pass > 0 && Editor_SpawnIsSuppressed(edited, &line->row);
+                out[count].suppressed = pass > 0
+                    && (Editor_SpawnIsSuppressed(edited, &line->row)
+                        || Editor_SpawnIsSuppressed(&slot->scripted, &line->row));
                 count++;
             }
         }
@@ -2482,7 +2513,9 @@ spawns_preview_merge(
             {
                 const struct Editor_SpawnLine* line = &file->lines[i];
                 if( line->kind == EDITOR_SPAWN_LINE_ROW && !line->row.suppress )
-                    spawns_preview_add(ui, self, &line->row, 0, pass, Editor_SpawnIsSuppressed(edited, &line->row));
+                    spawns_preview_add(ui, self, &line->row, 0, pass,
+                        Editor_SpawnIsSuppressed(edited, &line->row)
+                            || Editor_SpawnIsSuppressed(&slot->scripted, &line->row));
             }
         }
     }

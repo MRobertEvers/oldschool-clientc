@@ -37,6 +37,7 @@
  */
 
 #include "edpanel_common.h"
+#include "editor/editor_alloc.h"
 #include "edpanel_newform.h"
 #include "edpanel_picker.h"
 #include "edpanel_picker_nav.h"
@@ -751,20 +752,27 @@ newsquare_create_block(
     }
     Editor_SquareKey(first, block.cells[0][0], block.cells[0][1]);
     Editor_SquareKey(last, block.cells[made - 1][0], block.cells[made - 1][1]);
+    /* On a world the tree's maps/ is the world's own (the server's save
+     * moves a square there: maps/<world>/, with its pack line). */
+    char where[80];
+    if( Editor_AllocActiveWorld() ) /* this path stores in "maps" (cell.storage) */
+        snprintf(where, sizeof(where), "maps/%.40s/", Editor_AllocActiveWorld());
+    else
+        snprintf(where, sizeof(where), "maps/");
     if( made < block.count )
         Editor_UiStatus(ui, "New square stopped after %d of %d (%s .. %s made): %s", made, block.count, first, last,
             message);
     else if( read_only )
-        Editor_UiStatus(ui, "Created %s%s%s (%d square%s) in maps/; NOT saved: the session is read-only", first,
-            made > 1 ? " .. " : "", made > 1 ? last : "", made, made == 1 ? "" : "s");
+        Editor_UiStatus(ui, "Created %s%s%s (%d square%s) in %s; NOT saved: the session is read-only", first,
+            made > 1 ? " .. " : "", made > 1 ? last : "", made, made == 1 ? "" : "s", where);
     else if( form->template_kind == EDITOR_DOC_TEMPLATE_COPY )
-        Editor_UiStatus(ui, "Created %s%s%s (%d cop%s of %s, %d spawn%s) in maps/, saved; opening %s", first,
+        Editor_UiStatus(ui, "Created %s%s%s (%d cop%s of %s, %d spawn%s) in %s, saved; opening %s", first,
             made > 1 ? " .. " : "", made > 1 ? last : "", made, made == 1 ? "y" : "ies", form->source_key,
-            spawns_total, spawns_total == 1 ? "" : "s", made == 1 ? "it" : "them");
+            spawns_total, spawns_total == 1 ? "" : "s", where, made == 1 ? "it" : "them");
     else
-        Editor_UiStatus(ui, "Created %s%s%s (%d square%s, %s) in maps/, saved; opening %s", first,
+        Editor_UiStatus(ui, "Created %s%s%s (%d square%s, %s) in %s, saved; opening %s", first,
             made > 1 ? " .. " : "", made > 1 ? last : "", made, made == 1 ? "" : "s",
-            form->template_kind == EDITOR_DOC_TEMPLATE_FLAT ? "flat fill" : "empty", made == 1 ? "it" : "them");
+            form->template_kind == EDITOR_DOC_TEMPLATE_FLAT ? "flat fill" : "empty", where, made == 1 ? "it" : "them");
     Editor_UiLog(ui, "editor: %d new square document%s saved", saved, saved == 1 ? "" : "s");
     if( form->template_kind == EDITOR_DOC_TEMPLATE_EMPTY && ui->tools.underlay_id == 0 )
         ui->tools.underlay_id = NEWSQUARE_FLAT_UNDERLAY_DEFAULT;

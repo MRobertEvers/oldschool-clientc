@@ -1353,6 +1353,13 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "configs/%s", overlay + 6);
         else if( overlay )
             written = snprintf(out, out_size, "server/scripts/%s", overlay);
+        else if( Editor_AllocActiveWorld() )
+            /* A cache record edited on a world is the world's own copy: its
+             * client half lives in configs/<world>, and the revision's
+             * configs/all.<type> is its cache (local_doc_load reads that
+             * until the copy exists). */
+            written = snprintf(out, out_size, "configs/%s/%s.%.*s", Editor_AllocActiveWorld(), colon + 1,
+                (int)(colon - key), key);
         else
             written = snprintf(out, out_size, "configs/all.%.*s", (int)(colon - key), key);
         break;
@@ -1501,8 +1508,21 @@ scripted_spawns_walk(
             continue;
         if( snprintf(child, sizeof(child), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name) >= (int)sizeof(child) )
             continue;
-        if( strcmp(child, "areas/world") == 0 || strcmp(child, "areas/edited") == 0 )
-            continue;
+        /* The generated file and the edited one are documents of their own.
+         * On a world the edited one is the world's (server/scripts/<world>/
+         * areas/edited), and the tree's shared edited file is read-only
+         * here: shown, its suppressions too, because the server spawns it. */
+        {
+            const char* world = Editor_AllocActiveWorld();
+            char world_edited[128];
+
+            world_edited[0] = '\0';
+            if( world )
+                snprintf(world_edited, sizeof(world_edited), "%s/areas/edited", world);
+            if( strcmp(child, "areas/world") == 0 || (!world && strcmp(child, "areas/edited") == 0)
+                || (world && strcmp(child, world_edited) == 0) )
+                continue;
+        }
         snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
         if( stat(path, &st) != 0 )
             continue;
@@ -1521,10 +1541,15 @@ scripted_spawns_walk(
             Editor_SpawnInit(&file);
             if( Editor_SpawnParse(&file, blob.data, blob.size).ok )
             {
+                /* The shared edited file's suppressions hide generated
+                 * spawns on the server, so they are carried (a world only:
+                 * elsewhere that file is the edited document itself). */
+                int const shared_edited = strncmp(rel, "areas/edited", 12) == 0;
+
                 for( int i = 0; i < file.line_count; i++ )
                 {
                     const struct Editor_SpawnRow* row = &file.lines[i].row;
-                    if( file.lines[i].kind == EDITOR_SPAWN_LINE_ROW && !row->suppress )
+                    if( file.lines[i].kind == EDITOR_SPAWN_LINE_ROW && (!row->suppress || shared_edited) )
                         (void)Editor_SpawnInsert(out, row);
                 }
             }
@@ -1680,6 +1705,20 @@ local_doc_load(
     if( !Editor_HostDocPath(kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
+
+    /* A world's copy of a cache record not made yet: the cache's own block. */
+    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
+    {
+        struct stat st;
+
+        if( stat(path, &st) != 0 )
+        {
+            const char* colon = strchr(key, ':');
+
+            snprintf(relative, sizeof(relative), "configs/all.%.*s", (int)(colon - key), key);
+            snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
+        }
+    }
 
     status = read_whole_file(path, out_blob);
     if( status == EDITOR_HOST_OK && kind == EDITOR_DOC_SQUARE && part == 1 )
@@ -1838,7 +1877,8 @@ local_doc_save(
     if( kind != EDITOR_DOC_CFG )
         return write_file_atomic(host, path, text, length);
 
-    /* A record save rewrites one block of all.<type> and no other byte. */
+    /* A record save rewrites one block of its file (all.<type>, or the
+     * world's own <name>.<type>) and no other byte. */
     {
         struct EditorHost_Blob file = { NULL, 0 };
         size_t start = 0;
