@@ -1456,6 +1456,18 @@ Editor_AllocSetActiveWorld(const char* content_dir)
     return g_active_kind;
 }
 
+void
+Editor_AllocAdoptWorld(
+    enum Editor_AllocWorldKind kind,
+    const char* world)
+{
+    assert(world);
+    assert(strlen(world) <= EDITOR_WORLD_NAME_LEN_MAX);
+    /* What the editor server said it serves: nothing here reads the tree. */
+    snprintf(g_active_world, sizeof(g_active_world), "%s", world);
+    g_active_kind = kind;
+}
+
 const char*
 Editor_AllocActiveWorld(void)
 {

@@ -307,7 +307,8 @@ open_doc_into(
 #define EMBED_CAPS                                                                                    \
     (TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS    \
      | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
-     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_LANE_HANDOUT)
+     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_LANE_HANDOUT | TORIRSMAPED_CAP_WORLD          \
+     | TORIRSMAPED_CAP_LINKS)
 
 static void
 mkdir_p_or_die(char const* path)
@@ -494,6 +495,33 @@ test_v1_peer(char const* scratch)
               && ToriRSMapEd_ReadU32(body) == TORIRSMAPED_PLAY_NONE,
         "and by the play state (none)");
     check(!raw_take(v1, &type, &length, &body), "the v1 peer is not told the lane (it cannot read the facts)");
+    /* An older v2 client never asks REQ_WORLD: the frames above are all it
+     * hears, the HELLO's 16 bytes and the lane, as before CAP_WORLD. */
+    check(!raw_take(v2, &type, &length, &body), "a v2 peer that does not ask hears no FACT_WORLD");
+    raw_send_frame(v2, TORIRSMAPED_REQ_WORLD, NULL, 0);
+    {
+        struct ToriRSMapEdReader reader;
+        char world[64] = "x";
+        char label[64] = "x";
+        char rev[64] = "";
+        char root[1024] = "";
+        char line[1400] = "";
+        uint32_t kind = 99;
+        int const got = raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_WORLD;
+        if( got )
+        {
+            ToriRSMapEd_ReaderInit(&reader, body, length);
+            kind = ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, world, sizeof(world));
+            ToriRSMapEd_GetString(&reader, label, sizeof(label));
+            ToriRSMapEd_GetString(&reader, rev, sizeof(rev));
+            ToriRSMapEd_GetString(&reader, root, sizeof(root));
+            ToriRSMapEd_GetString(&reader, line, sizeof(line));
+        }
+        check(got && ToriRSMapEd_ReaderDone(&reader), "REQ_WORLD is answered with one FACT_WORLD");
+        check(kind == 0 && !world[0] && !label[0] && strcmp(rev, "t") == 0 && root[0] && strstr(line, "NO world"),
+            "a server named no pack revconfig serves the tree: kind tree, no world, the tree's revision, its root");
+    }
 
     {
         uint8_t coords[8];
@@ -971,6 +999,12 @@ main(
 
     check(Editor_HostMapEdCapabilities(&a) == EMBED_CAPS,
         "HELLO v2 reports what the core serves and no build or live binding yet");
+    {
+        /* A new client asks the world right after HELLO and keeps the answer. */
+        struct EditorHost_World said;
+        check(Editor_HostMapEdWorld(&a, &said) == 1 && said.kind == 0 && strcmp(said.tree_rev, "t") == 0,
+            "the client took the server's FACT_WORLD at connect: the tree, revision t");
+    }
     {
         struct EditorHost_Blob jm2 = { NULL, 0 };
         struct EditorHost_Blob jl2 = { NULL, 0 };

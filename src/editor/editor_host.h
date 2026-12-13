@@ -583,6 +583,34 @@ Editor_HostMapEdReadOnlyReason(const struct EditorHost* host);
 uint32_t
 Editor_HostMapEdClientId(const struct EditorHost* host);
 
+/** The world a server serves, as it said in FACT_WORLD (torirs_maped.h).
+ *  `kind` takes editor_alloc.h's enum Editor_AllocWorldKind values (TREE,
+ *  OWN, FROZEN, UNMADE). */
+struct EditorHost_World
+{
+    int kind;
+    /** The served world's own folder name ("torirs"); "" for the tree and
+     *  for a labelled revision without a folder (osrs243). */
+    char world[64];
+    /** The pack revconfig's name ("torirs", "osrs243"); "" for the tree. */
+    char label[64];
+    /** The tree's revision (its meta.ini): "osrs243". */
+    char tree_rev[64];
+    /** The server's content folder as the server sees it: a path on the
+     *  server's machine, never opened here. */
+    char content_root[1024];
+    /** The sentence the server printed at start. */
+    char line[1400];
+};
+
+/** 1 with `out` filled when the server said which world it serves (a server
+ *  with TORIRSMAPED_CAP_WORLD answers it before the connection is ready); 0
+ *  for an older server, which says nothing of its world. */
+int
+Editor_HostMapEdWorld(
+    const struct EditorHost* host,
+    struct EditorHost_World* out);
+
 /**
  * Open a square in the AUTHORITATIVE document and receive its current text —
  * another Client's unsaved edits included — plus its dirty flags, so a

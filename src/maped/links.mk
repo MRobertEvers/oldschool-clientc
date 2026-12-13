@@ -4,13 +4,16 @@
 # change rewrites) and the lookups over it -- triggers ranked as the engine
 # resolves them, config entries, spawn rows, what is at a tile, where Add
 # trigger writes, and Make this world's copy. Pure: it reads the tree and
-# writes nothing. The client calls it in process (the Triggers panel's Links,
+# writes nothing. The client asks the editor server for it (the Triggers panel's Links,
 # the link hotkeys, the agent API's links verbs in agent/agent_verbs_links.c).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR and CFLAGS exist: rule lines here name no such variable, recipes
 # use them freely.
-MAPED_CLIENT_SRCS += torirsmaped/torirs_maped_links.c agent/agent_verbs_links.c
+# The lookups are compiled INTO torirsmaped/torirs_maped.c with their wire half
+# (torirs_maped_links_wire.c: REQ_LINKS), so they run in the editor server and
+# every link line that names torirs_maped.c carries them; the client asks.
+MAPED_CLIENT_SRCS += agent/agent_verbs_links.c torirsmaped/torirs_maped_links_codec.c
 
 # The links over the real content tree, READ ONLY (worlds osrs243, torirs and
 # torirs_extras): each world's compile set, the trigger ranking (tanner, a
