@@ -1701,17 +1701,35 @@ OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 # LDFLAGS' -flto): 3 s. The object list goes through a response file: it is
 # longer than a Windows command line with a long objdir name (Error 87).
 #
-# Not on Windows: MinGW's ld cannot relocatable-link LTO objects that define
-# a TORIRS_SHARED_GLOBAL (a COMDAT): "defined in discarded section
-# .gnu.linkonce.t.g_tori_telem_mask ... (symbol from plugin)". There a test
-# links the objects through the response file, with LTO, as before.
+# On Windows MinGW's ld cannot finish that relocatable link: objects that
+# define a TORIRS_SHARED_GLOBAL (a COMDAT) fail it with "defined in discarded
+# section .gnu.linkonce.t.g_tori_telem_mask ... (symbol from plugin)" -- in
+# its last step, after LTRANS has compiled every partition. So there the
+# partitions are kept (-save-temps) and joined by a plain `-r` link of their
+# objects plus the few objects that were never LTO (the ones the plugin's
+# resolution file does not name), which is what the failing step would have
+# made. Before, every test link there was a whole-program LTO of the client:
+# ~220 s each for twenty tests in a Windows table run (test-editor-panels
+# 253 s); with this object, 16 s.
 MAPED_TEST_CLIENT_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
 ifeq ($(OS),Windows_NT)
-MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.rsp
-MAPED_TEST_CLIENT_LINK = @$(MAPED_TEST_CLIENT) $(LDFLAGS)
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
+MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
+MAPED_TEST_CLIENT_LT = $(OBJ_DIR)/tmp/maped_test_client_lt
 $(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
-	$(file >$@.tmp,$(MAPED_TEST_CLIENT_OBJS))
+	$(shell mkdir -p $(MAPED_TEST_CLIENT_LT))$(file >$(MAPED_TEST_CLIENT_LT)/objs.rsp,$(abspath $(MAPED_TEST_CLIENT_OBJS)))
+	rm -f $(MAPED_TEST_CLIENT_LT)/lt.o.*
+	-cd $(MAPED_TEST_CLIENT_LT) && $(CC) $(CFLAGS) -r -flinker-output=nolto-rel -save-temps -o lt.o @objs.rsp \
+		> lt.log 2>&1
+	cd $(MAPED_TEST_CLIENT_LT) && ls lt.o.ltrans*.ltrans.o > ltrans.rsp \
+		&& test "$$(wc -l < ltrans.rsp)" -eq "$$(( $$(wc -l < lt.o.ltrans.out) / 2 ))" \
+		|| { tail -n 20 lt.log; echo "maped_test_client: LTRANS did not compile every partition"; exit 1; }
+	cd $(MAPED_TEST_CLIENT_LT) && sed -n 's/^\([^ ]*\.o\) [0-9]*$$/\1/p' lt.o.res > claimed.txt \
+		&& test "$$(wc -l < claimed.txt)" -gt 0 \
+		&& { tr ' ' '\n' < objs.rsp | grep . | grep -v -x -F -f claimed.txt > plain.rsp || true; }
+	cd $(MAPED_TEST_CLIENT_LT) && $(CC) -r -nostdlib -fno-lto -o $(abspath $@).tmp @ltrans.rsp @plain.rsp
 	mv -f $@.tmp $@
+	rm -rf $(MAPED_TEST_CLIENT_LT)
 else
 MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
 MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
@@ -8177,6 +8195,15 @@ TORIRSSERVER_OBJS    := $(addprefix $(TORIRSSERVER_OBJ_DIR)/,$(notdir $(TORIRSSE
 ifneq ($(words $(TORIRSSERVER_OBJS)),$(words $(sort $(TORIRSSERVER_OBJS))))
 $(error two torirsserver sources share a file name, so their objects would be one file: name the objects by path)
 endif
+# The server core's objects, for the tests that link the core without the
+# server's main, host and loop (test-torirsserver-revconfig, test-live-reload):
+# they used to compile TORIRSSERVER_CORE_SRCS from source in their own one
+# command, one file after another and the 65,000-line selftest at -O3 inside
+# LTO, which made each of them ten minutes of a Windows table run. These are
+# the objects the server's own build already made (proto_info.c is the net
+# core's, as there).
+TORIRSSERVER_CORE_TEST_OBJS = $(addprefix $(TORIRSSERVER_OBJ_DIR)/,$(notdir \
+	$(patsubst %.c,%.o,$(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)))))
 TORIRSSERVER_LINK_OBJS := $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/lua_unity.o \
@@ -9831,8 +9858,9 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 # pack-revconfig check, and the login CRC check it turns on (game updated).
 .PHONY: test-torirsserver-revconfig
 test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(MAKE) $(TORIRSSERVER_CORE_TEST_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
-		torirsserver/test/server_revconfig_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		torirsserver/test/server_revconfig_test.c $(TORIRSSERVER_CORE_TEST_OBJS) \
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm $(JS5_SOCKET_LIBS)
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest

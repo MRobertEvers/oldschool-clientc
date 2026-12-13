@@ -69,9 +69,9 @@ test-editor-links fast
 test-editor-launch-hold fast
 test-revconfig-new fast
 # New, New from, Open revconfig's states, Changes and Discard through the
-# editor server (python3 and git; a POSIX shell builds its git fixtures).
+# editor server (python and git; the git fixtures are git -C calls, so it
+# runs on Windows too).
 test-revconfig-manage fast
-  windows skip
 
 # ---- chrome and editor units ----
 test-chrome-panel-attach fast
