@@ -162,7 +162,12 @@ export class DebugClient {
     });
   }
 
-  async attach() {
+  /** Attach. `repack` true (the default, design "The debugger-launch
+   *  flow"): the editor server's scripts-only Submit runs first, so the
+   *  session debugs what was just saved; refused when other edits are
+   *  unsubmitted (handedBack) or the compile fails, which the log says --
+   *  then Attach without repack debugs the scripts as built. */
+  async attach(repack = true) {
     if (this.ws) { return; }
     this.ws = new WebSocket(socketUrl(`/s/${this.world}/dap`));
     this.ws.onmessage = (ev) => this.onMessage(JSON.parse(ev.data));
@@ -176,10 +181,21 @@ export class DebugClient {
     const init = await this.request('initialize', { clientID: 'torirs-web', adapterID: 'torirs', linesStartAt1: true,
       columnsStartAt1: true, pathFormat: 'path' });
     if (!init.success) { this.hooks.log(`initialize: ${init.message}`); return; }
-    /* No repack here: the panel's Submit scripts is the repack, and an
-     * attach that repacked would be refused while map edits are unsubmitted. */
-    const attach = await this.request('attach', { repack: false });
-    if (!attach.success) { this.hooks.log(`attach refused: ${attach.message}`); this.ws.close(); return; }
+    this.hooks.state(repack ? 'repacking scripts...' : 'attaching...');
+    const attach = await this.request('attach', { repack });
+    const rp = attach.body && attach.body.repack;
+    if (rp) {
+      this.hooks.log(`repack: ${rp.outcome}${rp.generation ? `, generation ${rp.generation}` : ''}${rp.message ? `: ${rp.message}` : ''}`);
+      for (const d of rp.diagnostics || []) { this.hooks.log(`  ${d.file}:${d.line}: ${d.message}`); }
+      for (const p of rp.pending || []) { this.hooks.log(`  unsubmitted: ${p}`); }
+    }
+    if (!attach.success) {
+      this.hooks.log(`attach refused: ${attach.message}`);
+      this.refused = true;
+      this.ws.close();
+      return;
+    }
+    this.refused = false;
     this.attached = true;
     for (const [path, lines] of this.hooks.breakpoints()) { await this.setBreakpoints(path, lines); }
     await this.request('configurationDone', {});
@@ -219,7 +235,8 @@ export class DebugClient {
     else if (msg.event === 'continued') { this.hooks.continued(); this.hooks.state('running'); }
     else if (msg.event === 'output') { this.hooks.log(String(body.output || '').replace(/\n$/, '')); }
     else if (msg.event === 'torirs/scriptsReloaded') {
-      this.hooks.log(`scripts reloaded: generation ${body.generation}`);
+      this.hooks.log(`scripts reloaded: generation ${body.generation}${(body.threadsOnOld || body.threads_on_old) ? `; ${body.threadsOnOld || body.threads_on_old} thread(s) still run the previous build` : ''}`);
+      if (this.hooks.reloaded) { this.hooks.reloaded(body); }
       for (const [path, lines] of this.hooks.breakpoints()) { this.setBreakpoints(path, lines); }
     } else if (msg.event === 'terminated' || msg.event === 'exited') { this.hooks.continued(); }
   }
@@ -269,7 +286,10 @@ export class LspClient {
     if (this.ready) { return this.ready; }
     this.ws = new WebSocket(socketUrl(`/s/${this.world}/lsp`));
     this.ws.onmessage = (ev) => this.onMessage(JSON.parse(ev.data));
-    this.ws.onclose = () => { this.hooks.log('language server: disconnected'); this.ready = null; };
+    this.ws.onclose = (ev) => {
+      this.hooks.log(`language server: disconnected${ev.code && ev.code !== 1000 && ev.code !== 1005 ? ` (code ${ev.code}: the service's log says why)` : ''}`);
+      this.ready = null;
+    };
     this.ready = new Promise((resolve, reject) => { this.ws.onopen = resolve; this.ws.onerror = reject; })
       .then(() => this.request('initialize', { processId: null, rootUri: this.uri('').replace(/\/$/, ''),
         capabilities: { textDocument: { publishDiagnostics: {}, hover: { contentFormat: ['plaintext', 'markdown'] },
@@ -293,6 +313,10 @@ export class LspClient {
       const resolve = this.waiting.get(msg.id);
       this.waiting.delete(msg.id);
       if (resolve) { resolve(msg.result); }
+      return;
+    }
+    if (msg.method === 'window/showMessage' || msg.method === 'window/logMessage') {
+      this.hooks.log(String(msg.params && msg.params.message || ''));
       return;
     }
     if (msg.method === 'textDocument/publishDiagnostics') {
@@ -327,6 +351,13 @@ export class LspClient {
     return typeof c === 'string' ? c : Array.isArray(c) ? c.map((x) => x.value || x).join('\n') : c.value || '';
   }
 
+  async completion(path, line, character) {
+    await this.start();
+    const r = await this.request('textDocument/completion', { textDocument: { uri: this.uri(path) }, position: { line, character } });
+    const items = Array.isArray(r) ? r : (r && r.items) || [];
+    return items.map((x) => ({ label: x.label, detail: x.detail || '', insert: x.insertText || (x.textEdit && x.textEdit.newText) || x.label }));
+  }
+
   async definition(path, line, character) {
     await this.start();
     const r = await this.request('textDocument/definition', { textDocument: { uri: this.uri(path) }, position: { line, character } });
@@ -335,5 +366,100 @@ export class LspClient {
     const uri = loc.uri || loc.targetUri;
     const range = loc.range || loc.targetSelectionRange || loc.targetRange;
     return { path: this.pathOf(uri), line: range.start.line + 1, col: range.start.character + 1 };
+  }
+}
+
+/* ---- a small completion popup (the vendored CodeMirror has no autocomplete) --- */
+
+/**
+ * Ctrl+Space (and typing after one of ~ @ ^ $ %) asks the language server and
+ * shows its items under the cursor; Up/Down pick, Enter or Tab insert the word
+ * the cursor is in, Escape closes.
+ */
+export class CompletionPopup {
+  constructor(view, ask) {
+    this.view = view;
+    this.ask = ask;
+    this.items = [];
+    this.at = 0;
+    this.el = document.createElement('div');
+    this.el.className = 'cm-completion';
+    this.el.hidden = true;
+    document.body.append(this.el);
+    view.dom.addEventListener('keydown', (ev) => this.key(ev), true);
+    view.dom.addEventListener('blur', () => setTimeout(() => this.close(), 150), true);
+  }
+
+  wordBefore() {
+    const st = this.view.state;
+    const head = st.selection.main.head;
+    const line = st.doc.lineAt(head);
+    const before = line.text.slice(0, head - line.from);
+    const m = /[A-Za-z0-9_:]*$/.exec(before);
+    return { from: head - m[0].length, to: head, text: m[0] };
+  }
+
+  async open() {
+    const w = this.wordBefore();
+    const items = await this.ask(this.view.state.selection.main.head);
+    const want = w.text.toLowerCase();
+    this.items = items.filter((x) => !want || x.label.toLowerCase().startsWith(want)).slice(0, 60);
+    if (!this.items.length) { this.close(); return; }
+    this.at = 0;
+    this.render();
+    const c = this.view.coordsAtPos(this.view.state.selection.main.head);
+    if (c) { this.el.style.left = `${c.left}px`; this.el.style.top = `${c.bottom + 2}px`; }
+    this.el.hidden = false;
+  }
+
+  render() {
+    this.el.textContent = '';
+    this.items.forEach((x, i) => {
+      const row = document.createElement('div');
+      row.className = i === this.at ? 'on' : '';
+      const a = document.createElement('span');
+      a.textContent = x.label;
+      const b = document.createElement('span');
+      b.className = 'detail';
+      b.textContent = x.detail;
+      row.append(a, b);
+      row.onmousedown = (ev) => { ev.preventDefault(); this.at = i; this.accept(); };
+      this.el.append(row);
+    });
+    const on = this.el.children[this.at];
+    if (on) { on.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  accept() {
+    const x = this.items[this.at];
+    if (!x) { return; }
+    const w = this.wordBefore();
+    this.view.dispatch({ changes: { from: w.from, to: w.to, insert: x.insert }, selection: { anchor: w.from + x.insert.length } });
+    this.close();
+  }
+
+  close() { this.el.hidden = true; this.items = []; }
+
+  shown() { return !this.el.hidden; }
+
+  key(ev) {
+    if (ev.key === ' ' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); ev.stopPropagation(); this.open(); return; }
+    if (!this.shown()) {
+      if ('~@^$%'.includes(ev.key) && !ev.ctrlKey && !ev.metaKey) { setTimeout(() => this.open(), 30); }
+      return;
+    }
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault(); ev.stopPropagation();
+      this.at = (this.at + (ev.key === 'ArrowDown' ? 1 : this.items.length - 1)) % this.items.length;
+      this.render();
+    } else if (ev.key === 'Enter' || ev.key === 'Tab') {
+      ev.preventDefault(); ev.stopPropagation();
+      this.accept();
+    } else if (ev.key === 'Escape') {
+      ev.preventDefault(); ev.stopPropagation();
+      this.close();
+    } else if (ev.key.length === 1 || ev.key === 'Backspace') {
+      setTimeout(() => this.open(), 30);
+    }
   }
 }
