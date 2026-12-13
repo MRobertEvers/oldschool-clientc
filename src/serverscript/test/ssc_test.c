@@ -17,12 +17,96 @@
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
+#include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int g_fail = 0;
+
+/*
+ * The fixtures' folders, made and removed here rather than by `rm -rf` and
+ * `mkdir -p` through system(): on Windows system() runs cmd.exe, which has
+ * neither, and there is no /tmp.
+ */
+#if defined(_WIN32)
+#define lstat stat /* MinGW has no lstat; Windows fixtures hold no links */
+#endif
+
+/* `<TMPDIR or TEMP or /tmp>/<stem>_<pid>`, spelled with '/'. */
+static void
+scratch_path(char* out, size_t cap, const char* stem)
+{
+    const char* tmp = getenv("TMPDIR");
+
+    if( !tmp || !tmp[0] )
+        tmp = getenv("TEMP");
+    if( !tmp || !tmp[0] )
+        tmp = "/tmp";
+    snprintf(out, cap, "%s/%s_%d", tmp, stem, (int)getpid());
+    for( char* p = out; *p; p++ )
+    {
+        if( *p == '\\' )
+            *p = '/';
+    }
+}
+
+/* `rm -rf path`: 1 when nothing is left there. */
+static int
+remove_tree(const char* path)
+{
+    struct stat st;
+    DIR* dir;
+    struct dirent* entry;
+    int ok = 1;
+
+    if( lstat(path, &st) != 0 )
+        return errno == ENOENT;
+    if( !S_ISDIR(st.st_mode) )
+        return remove(path) == 0;
+    dir = opendir(path);
+    if( !dir )
+        return 0;
+    while( (entry = readdir(dir)) )
+    {
+        char child[1024];
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+        ok &= remove_tree(child);
+    }
+    closedir(dir);
+    return ok && rmdir(path) == 0;
+}
+
+/* One folder, whose parent exists. Says so and counts a failure when it
+ * cannot be made. */
+static int
+make_dir(const char* path)
+{
+    if( mkdir(path, 0755) == 0 )
+        return 1;
+    printf("  FAIL cannot make %s: %s\n", path, strerror(errno));
+    g_fail++;
+    return 0;
+}
+
+/* `rm -rf path && mkdir path`. */
+static int
+fresh_dir(const char* path)
+{
+    if( !remove_tree(path) )
+    {
+        printf("  FAIL cannot empty %s\n", path);
+        g_fail++;
+        return 0;
+    }
+    return make_dir(path);
+}
 
 /* Column ids as the compiler emits them: (table << 12) | (column << 4). The
  * values matter only in that the recorder and the fixture agree. */
@@ -237,14 +321,12 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
     FILE* file;
 
     memset(fixture, 0, sizeof(*fixture));
-    snprintf(fixture->dir, sizeof(fixture->dir), "/tmp/ssc_test_%d", (int)getpid());
+    scratch_path(fixture->dir, sizeof(fixture->dir), "ssc_test");
     snprintf(src_dir, sizeof(src_dir), "%s/src", fixture->dir);
 
     {
-        char command[900];
 
-        snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", fixture->dir, src_dir);
-        if( system(command) != 0 )
+        if( !fresh_dir(fixture->dir) || !make_dir(src_dir) )
         {
             printf("  FAIL %s: cannot create %s\n", label, fixture->dir);
             g_fail++;
@@ -346,15 +428,13 @@ fixture_compile(struct Fixture* fixture, const char* source, const char* label)
 static void
 fixture_close(struct Fixture* fixture)
 {
-    char command[600];
 
     SSVM_EnvFree(&fixture->env);
     SSVM_ProviderFree(&fixture->provider);
     SSC_Free(fixture->compiler);
     SSC_SymbolsFree(&fixture->symbols);
 
-    snprintf(command, sizeof(command), "rm -rf %s", fixture->dir);
-    if( system(command) != 0 )
+    if( !remove_tree(fixture->dir) )
         printf("  note: could not clean up %s\n", fixture->dir);
 }
 
@@ -683,12 +763,10 @@ test_long_string_literal(void)
         struct SSC_Diag diag;
         char dir[256];
         char path[400];
-        char command[900];
         FILE* file;
 
-        snprintf(dir, sizeof(dir), "/tmp/ssc_longstr_%d", (int)getpid());
-        snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-        if( system(command) != 0 )
+        scratch_path(dir, sizeof(dir), "ssc_longstr");
+        if( !fresh_dir(dir) )
             return;
         snprintf(path, sizeof(path), "%s/a.rs2", dir);
         file = fopen(path, "wb");
@@ -708,8 +786,7 @@ test_long_string_literal(void)
               "and says why");
         SSC_Free(compiler);
         SSC_SymbolsFree(&symbols);
-        snprintf(command, sizeof(command), "rm -rf %s", dir);
-        if( system(command) != 0 )
+        if( !remove_tree(dir) )
             printf("  note: could not clean up %s\n", dir);
     }
 }
@@ -830,15 +907,14 @@ varbit_fit_compiles(
     char dir[256];
     char configs[300];
     char path[400];
-    char command[700];
     FILE* file;
     int ok;
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_varbit_fit_%d", (int)getpid());
+    scratch_path(dir, sizeof(dir), "ssc_varbit_fit");
     snprintf(configs, sizeof(configs), "%s/configs", dir);
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/src %s", dir, dir, configs);
-    if( system(command) != 0 )
-        assert(!"cannot make the varbit-fit fixture directory");
+    snprintf(path, sizeof(path), "%s/src", dir);
+    if( !fresh_dir(dir) || !make_dir(path) || !make_dir(configs) )
+        exit(1);
 
     /* Five bits (3..7), one bit, and all thirty-two. */
     snprintf(path, sizeof(path), "%s/all.varbit", configs);
@@ -872,8 +948,7 @@ varbit_fit_compiles(
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
 
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
     return ok;
 }
@@ -1727,15 +1802,13 @@ test_vararg_limits(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[600];
     FILE* file;
     int i;
 
     printf("vararg list limits\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_vararg_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_vararg");
+    if( !fresh_dir(dir) )
         return;
 
     snprintf(path, sizeof(path), "%s/bad.rs2", dir);
@@ -1768,8 +1841,7 @@ test_vararg_limits(void)
     SSC_SymbolsFree(&symbols);
 
     /* Second file on its own, so the first diagnostic does not mask it. */
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    if( !fresh_dir(dir) )
         return;
     snprintf(path, sizeof(path), "%s/nostar.rs2", dir);
     file = fopen(path, "wb");
@@ -1789,8 +1861,7 @@ test_vararg_limits(void)
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
 
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1802,14 +1873,12 @@ test_duplicate_debugproc(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate global debug commands\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_debugproc_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_debugproc");
+    if( !fresh_dir(dir) )
         return;
 
     /* A duplicate debugproc used to compile without a diagnostic: both bodies
@@ -1838,8 +1907,7 @@ test_duplicate_debugproc(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1851,14 +1919,12 @@ test_duplicate_trigger(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate trigger across files\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_duptrigger_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_duptrigger");
+    if( !fresh_dir(dir) )
         return;
 
     /*
@@ -1892,8 +1958,7 @@ test_duplicate_trigger(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1907,7 +1972,6 @@ test_subject_namespace(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("trigger subjects resolve in the trigger's own namespace\n");
@@ -1950,9 +2014,8 @@ test_subject_namespace(void)
     /* And when the name is not of the trigger's kind at all, falling back would
      * silently compile it against the wrong namespace — the shape that made 21
      * `[opheldu,<loc>]` triggers inert. */
-    snprintf(dir, sizeof(dir), "/tmp/ssc_subjectns_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_subjectns");
+    if( !fresh_dir(dir) )
         return;
     snprintf(path, sizeof(path), "%s/a.rs2", dir);
     file = fopen(path, "wb");
@@ -1971,8 +2034,7 @@ test_subject_namespace(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -1984,14 +2046,12 @@ test_duplicate_login(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("duplicate global login trigger\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_login_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_login");
+    if( !fresh_dir(dir) )
         return;
 
     /* A second [login,_] used to replace the first body by sorted source path.
@@ -2019,8 +2079,7 @@ test_duplicate_login(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 
@@ -2181,14 +2240,12 @@ test_errors(void)
     struct SSC_Diag diag;
     char dir[256];
     char path[400];
-    char command[900];
     FILE* file;
 
     printf("compile errors\n");
 
-    snprintf(dir, sizeof(dir), "/tmp/ssc_err_%d", (int)getpid());
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s", dir, dir);
-    if( system(command) != 0 )
+    scratch_path(dir, sizeof(dir), "ssc_err");
+    if( !fresh_dir(dir) )
         return;
 
     snprintf(path, sizeof(path), "%s/bad.rs2", dir);
@@ -2211,8 +2268,7 @@ test_errors(void)
 
     SSC_Free(compiler);
     SSC_SymbolsFree(&symbols);
-    snprintf(command, sizeof(command), "rm -rf %s", dir);
-    if( system(command) != 0 )
+    if( !remove_tree(dir) )
         printf("  note: could not clean up %s\n", dir);
 }
 

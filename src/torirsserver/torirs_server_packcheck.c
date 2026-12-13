@@ -608,7 +608,7 @@ ToriRSServer_ServCacheInputsCheck(
     check.dedupe = 1;
     TorirsPackInputsStat_Load(&stat, cache->dir);
     check.stat = &stat;
-    timespec_get(&started, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &started);
     /* The records, name tables, layout, spawns and the scripts' blobs. */
     differences = TorirsPackInputs_Check((const char*)cache->inputs.data[manifest],
                                          cache->inputs.sizes[manifest], content_dir, &stat,
@@ -634,7 +634,7 @@ ToriRSServer_ServCacheInputsCheck(
         ToriMem_Free(ToriMem_ServerContent(), text);
     }
     reported_free(&check);
-    timespec_get(&ended, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &ended);
     elapsed_ms = (long long)(ended.tv_sec - started.tv_sec) * 1000 +
                  (ended.tv_nsec - started.tv_nsec) / 1000000;
     /* The mtimes are a hint the cache's bytes do not carry (inputs.stat):

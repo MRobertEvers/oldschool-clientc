@@ -8,6 +8,7 @@
 #include "cp_merge.h"
 #include "cp_register.h"
 #include "cp_walk.h"
+#include "tool_posix_compat.h"
 
 #include "archive.h"
 #include "cache_edit.h"

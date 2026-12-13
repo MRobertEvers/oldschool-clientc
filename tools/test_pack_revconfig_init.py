@@ -103,7 +103,7 @@ class Tree(unittest.TestCase):
 
     def test_layout(self):
         path, stats = init.generate(self.root, "osrs243", None)
-        out = os.path.join(self.root, "pack/osrs243")
+        out = os.path.join(self.root, "pack", "osrs243")
         self.assertEqual(path, os.path.join(out, "pack_revconfig_osrs243.ini"))
         rc = read(out, "pack_revconfig_osrs243.ini")
         self.assertIn("revision = 243", rc)
@@ -419,7 +419,15 @@ class Tree(unittest.TestCase):
         real = os.path.join(self.root, "elsewhere", "areas")
         put(self.root, "elsewhere/areas/m50_50.spawn", "==== NPC ====\nman 3200 3200 0\n")
         os.makedirs(os.path.join(self.root, "server", "scripts", "osrs243"), exist_ok=True)
-        os.symlink(real, os.path.join(self.root, "server", "scripts", "osrs243", "areas"))
+        try:
+            os.symlink(real, os.path.join(self.root, "server", "scripts", "osrs243", "areas"))
+        except OSError as e:
+            # Windows grants symlinks only with Developer Mode or the
+            # SeCreateSymbolicLink privilege; without them this case cannot be set up.
+            if getattr(e, "winerror", None) == 1314:
+                self.skipTest("no symlink privilege on this Windows account (WinError 1314): "
+                              "enable Developer Mode to run this case")
+            raise
         self.assertTrue(init.has_spawns(self.root, "server/scripts/osrs243"))
 
     def test_world_maps(self):
@@ -529,7 +537,7 @@ class Revision(unittest.TestCase):
 
     def test_layout(self):
         path, stats = self.gen()
-        out = os.path.join(self.root, "pack/osrs1")
+        out = os.path.join(self.root, "pack", "osrs1")
         self.assertEqual(path, os.path.join(out, "pack_revconfig_osrs1.ini"))
         rc = read(out, "pack_revconfig_osrs1.ini")
         self.assertIn("revision = 1\n", rc)

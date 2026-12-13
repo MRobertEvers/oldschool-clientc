@@ -19,18 +19,85 @@
 #include "torirs_server_debug_halt.h"
 #include "torirs_server_debug_json.h"
 #include "net/torirs_control.h"
+#include "torirs_pack_lock.h"
 
-#include <arpa/inet.h>
 #include <assert.h>
 #include <errno.h>
-#include <fcntl.h>
-#include <netinet/in.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+/* The client's end of the socket: Winsock on Windows, POSIX elsewhere, as the
+ * server's own (torirs_server_debug.c). Descriptors are ints on both. */
+#if defined(_WIN32)
+#include <winsock2.h>
+#include <ws2tcpip.h>
+static void
+sock_startup(void)
+{
+    WSADATA wsa;
+
+    if( WSAStartup(MAKEWORD(2, 2), &wsa) != 0 )
+    {
+        fprintf(stderr, "WSAStartup failed\n");
+        exit(1);
+    }
+}
+static int
+sock_read(int fd, char* buf, size_t cap)
+{
+    return recv((SOCKET)fd, buf, (int)cap, 0);
+}
+static int
+sock_write(int fd, const char* buf, size_t len)
+{
+    return send((SOCKET)fd, buf, (int)len, 0);
+}
+static void
+sock_close(int fd)
+{
+    closesocket((SOCKET)fd);
+}
+static void
+sock_nonblocking(int fd)
+{
+    u_long on = 1;
+
+    ioctlsocket((SOCKET)fd, FIONBIO, &on);
+}
+#else
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+static void
+sock_startup(void)
+{
+}
+static int
+sock_read(int fd, char* buf, size_t cap)
+{
+    return (int)read(fd, buf, cap);
+}
+static int
+sock_write(int fd, const char* buf, size_t len)
+{
+    return (int)write(fd, buf, len);
+}
+static void
+sock_close(int fd)
+{
+    close(fd);
+}
+static void
+sock_nonblocking(int fd)
+{
+    fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+}
+#endif
 
 static int g_fail = 0;
 static int g_checks = 0;
@@ -71,8 +138,8 @@ static struct ToriRSServer srv;
 static int g_fd = -1;
 static int g_seq = 1;
 static char g_src_path[512];
-/* g_src_path relative to the compile's content root (sscompile's default,
- * `<src>/../..` = /tmp): what the pack records as the script's source path. */
+/* g_src_path relative to the compile's content root (the fixture's folder,
+ * --content-root): what the pack records as the script's source path. */
 static char g_src_rel[512];
 
 /* What has arrived and not yet been taken: whole framed messages. */
@@ -103,7 +170,7 @@ send_request(
     assert(frame_len > 0 && frame_len < (int)sizeof(frame));
     for( int off = 0; off < frame_len; )
     {
-        ssize_t n = write(g_fd, frame + off, (size_t)(frame_len - off));
+        int n = sock_write(g_fd, frame + off, (size_t)(frame_len - off));
 
         assert(n > 0);
         off += (int)n;
@@ -155,10 +222,10 @@ static void
 pump_once(void)
 {
     char buf[65536];
-    ssize_t n;
+    int n;
 
     ToriRSServer_DebugPump(&srv);
-    while( (n = read(g_fd, buf, sizeof(buf))) > 0 )
+    while( (n = sock_read(g_fd, buf, sizeof(buf))) > 0 )
     {
         assert(g_in_len + (size_t)n < sizeof(g_in));
         memcpy(g_in + g_in_len, buf, (size_t)n);
@@ -443,35 +510,62 @@ thread_listed(int id)
 /* ------------------------------------------------------------------ */
 
 static void
+make_dir(const char* path)
+{
+    if( mkdir(path, 0755) != 0 )
+    {
+        printf("  FAIL cannot make %s: %s\n", path, strerror(errno));
+        exit(1);
+    }
+}
+
+static void
 compile_fixture(
     const char* sscompile,
     char* out_dir,
     size_t cap)
 {
+    const char* tmp = getenv("TMPDIR");
     char dir[256];
-    char command[1024];
+    char sub[300];
+    char command[1400];
     FILE* f;
 
-    snprintf(dir, sizeof(dir), "/tmp/torirs_dap_test_%d", (int)getpid());
-    snprintf(out_dir, cap, "%s/out", dir);
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/src %s/out", dir, dir, dir);
-    if( system(command) != 0 )
+    /* TEMP: Windows has no /tmp. Spelled with '/', because the path goes
+     * into the requests' JSON, where a '\' would be an escape. */
+    if( !tmp || !tmp[0] )
+        tmp = getenv("TEMP");
+    if( !tmp || !tmp[0] )
+        tmp = "/tmp";
+    snprintf(dir, sizeof(dir), "%s/torirs_dap_test_%d", tmp, (int)getpid());
+    for( char* p = dir; *p; p++ )
     {
-        printf("  FAIL cannot make %s\n", dir);
-        exit(1);
+        if( *p == '\\' )
+            *p = '/';
     }
+    snprintf(out_dir, cap, "%s/out", dir);
+    ToriRSServer_PackRemoveTree(dir);
+    make_dir(dir);
+    /* The fixture is its own content tree: the scripts under src/, and an
+     * empty name folder, pack/, for --pack (the scripts name no config).
+     * sscompile has no default root for a tree without meta.ini. */
+    snprintf(sub, sizeof(sub), "%s/src", dir);
+    make_dir(sub);
+    snprintf(sub, sizeof(sub), "%s/pack", dir);
+    make_dir(sub);
+    make_dir(out_dir);
     snprintf(g_src_path, sizeof(g_src_path), "%s/src/dbg.rs2", dir);
     f = fopen(g_src_path, "wb");
     assert(f);
     fputs(k_source, f);
     fclose(f);
-    snprintf(g_src_rel, sizeof(g_src_rel), "torirs_dap_test_%d/src/dbg.rs2", (int)getpid());
-    /* The pack records the source relative to the content root (/tmp, the
-     * default two levels above --src); the server joins it to its own
-     * content dir, which is that root here. */
-    setenv("TORIRSSERVER_CONTENT", "/tmp", 1);
-    snprintf(command, sizeof(command), "%s --src %s/src --out %s > %s/sscompile.log 2>&1",
-             sscompile, dir, out_dir, dir);
+    snprintf(g_src_rel, sizeof(g_src_rel), "src/dbg.rs2");
+    /* The pack records the source relative to the content root; the server
+     * joins it to its own content dir, which is that root here. */
+    setenv("TORIRSSERVER_CONTENT", dir, 1);
+    snprintf(command, sizeof(command),
+             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile.log 2>&1",
+             sscompile, dir, dir, dir, out_dir, dir);
     if( system(command) != 0 )
     {
         printf("  FAIL sscompile failed; see %s/sscompile.log\n", dir);
@@ -495,7 +589,7 @@ connect_to(int port)
         printf("  FAIL connect to 127.0.0.1:%d: %s\n", port, strerror(errno));
         exit(1);
     }
-    fcntl(fd, F_SETFL, fcntl(fd, F_GETFL, 0) | O_NONBLOCK);
+    sock_nonblocking(fd);
     return fd;
 }
 
@@ -524,6 +618,7 @@ main(
         fprintf(stderr, "usage: %s <sscompile>\n", argv[0]);
         return 2;
     }
+    sock_startup();
     compile_fixture(argv[1], out_dir, sizeof(out_dir));
     if( !ToriRSServer_ScriptsLoad(&srv, out_dir) )
     {
@@ -1199,7 +1294,7 @@ main(
     }
     CHECK(!srv.debug_halt->any, "and nothing is halted");
 
-    close(g_fd);
+    sock_close(g_fd);
     ToriRSServer_DebugClose(&srv);
 
     printf("a server with a token\n");
@@ -1223,7 +1318,7 @@ main(
         for( int i = 0; i < 5; i++ )
             pump_once();
         CHECK(!ToriRSServer_DebugClientConnected(&srv), "and the link is dropped");
-        close(g_fd);
+        sock_close(g_fd);
 
         g_fd = connect_to(tport);
         g_in_len = 0;
@@ -1231,14 +1326,14 @@ main(
         CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "initialize again");
         CHECK(call("attach", "{\"token\":\"s3cret\"}"), "the right token attaches");
         CHECK(call("threads", NULL), "and the session is open");
-        close(g_fd);
+        sock_close(g_fd);
         ToriRSServer_DebugClose(&srv);
     }
     {
-        char command[400];
+        char dir[300];
 
-        snprintf(command, sizeof(command), "rm -rf %.*s", (int)(strlen(out_dir) - 4), out_dir);
-        (void)!system(command);
+        snprintf(dir, sizeof(dir), "%.*s", (int)(strlen(out_dir) - 4), out_dir);
+        ToriRSServer_PackRemoveTree(dir);
     }
 
     printf("%d checks, %d failed\n", g_checks, g_fail);

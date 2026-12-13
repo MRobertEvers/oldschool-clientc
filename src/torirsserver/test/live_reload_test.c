@@ -42,23 +42,72 @@
 #include "net/rev/rev_list.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"
+#include "torirsserver/torirs_pack_lock.h"
 
 #include <datatypes/dat2_configs.h>
 
-#include <arpa/inet.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <netinet/in.h>
-#include <poll.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+/* The test's end of the control link: Winsock on Windows (started here; the
+ * server's own code expects its host to have), POSIX elsewhere. Descriptors
+ * are ints on both, as the server's are. */
+#if defined(_WIN32)
+#include <winsock2.h>
+#include <ws2tcpip.h>
+static void
+sock_startup(void)
+{
+    WSADATA wsa;
+
+    if( WSAStartup(MAKEWORD(2, 2), &wsa) != 0 )
+    {
+        fprintf(stderr, "WSAStartup failed\n");
+        exit(1);
+    }
+}
+static void
+sock_close(int fd)
+{
+    closesocket((SOCKET)fd);
+}
+static int
+sock_readable(int fd, int timeout_ms)
+{
+    WSAPOLLFD p = { (SOCKET)fd, POLLIN, 0 };
+
+    return WSAPoll(&p, 1, timeout_ms) > 0;
+}
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <poll.h>
+#include <sys/socket.h>
+static void
+sock_startup(void)
+{
+}
+static void
+sock_close(int fd)
+{
+    close(fd);
+}
+static int
+sock_readable(int fd, int timeout_ms)
+{
+    struct pollfd p = { fd, POLLIN, 0 };
+
+    return poll(&p, 1, timeout_ms) > 0;
+}
+#endif
 
 static int g_checks;
 static int g_failures;
@@ -578,9 +627,9 @@ send_frame(
 
     put_u32(header, type);
     put_u32(header + 4, (uint32_t)(f ? f->len : 0));
-    if( send(fd, header, 8, 0) != 8 )
+    if( send(fd, (const char*)header, 8, 0) != 8 )
         return 0;
-    return !f || f->len == 0 || send(fd, f->data, (size_t)f->len, 0) == f->len;
+    return !f || f->len == 0 || send(fd, (const char*)f->data, (size_t)f->len, 0) == f->len;
 }
 
 /* Read whatever the server wrote within the time allowed. */
@@ -591,11 +640,9 @@ drain(
     int cap,
     int have)
 {
-    struct pollfd p = { fd, POLLIN, 0 };
-
-    while( have < cap && poll(&p, 1, 200) > 0 )
+    while( have < cap && sock_readable(fd, 200) )
     {
-        ssize_t n = recv(fd, buffer + have, (size_t)(cap - have), 0);
+        int n = (int)recv(fd, (char*)buffer + have, (size_t)(cap - have), 0);
 
         if( n <= 0 )
             break;
@@ -718,7 +765,7 @@ loopback_pair(
     if( *client < 0 || connect(*client, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
         return 0;
     *server = accept(listener, NULL, NULL);
-    close(listener);
+    sock_close(listener);
     return *server >= 0;
 }
 
@@ -741,7 +788,7 @@ open_through_select(
             break;
         usleep(10000);
     }
-    close(server);
+    sock_close(server);
     return open == TORIRSSERVER_CONN_OPEN_FAILED;
 }
 
@@ -760,7 +807,7 @@ test_control_link(
     int n;
 
     check(loopback_pair(&client, &server), "a loopback connection to the game port's layer");
-    check(send(client, &selector, 1, 0) == 1, "the editor says 0xED");
+    check(send(client, (const char*)&selector, 1, 0) == 1, "the editor says 0xED");
     memset(&f, 0, sizeof(f));
     frame_u32(&f, TORIRSSERVER_CTL_VERSION);
     frame_str(&f, "");
@@ -855,7 +902,7 @@ test_control_link(
     for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
         tick(srv, player);
     check(ToriRSServer_ControlCount() == 0, "the link closes on BYE");
-    close(client);
+    sock_close(client);
 
     /* Behind the gate: a bad ticket is refused, so is a good one for a login
      * that is not staff, and a staff login's is accepted. Staff is the
@@ -888,7 +935,7 @@ test_control_link(
             ToriRSServer_GateTicketMint("visitor", (long long)time(NULL) + 3600, ticket);
         else
             snprintf(ticket, sizeof(ticket), "%s", "not-a-ticket");
-        send(client, &selector, 1, 0);
+        send(client, (const char*)&selector, 1, 0);
         memset(&f, 0, sizeof(f));
         frame_u32(&f, TORIRSSERVER_CTL_VERSION);
         frame_str(&f, ticket);
@@ -905,8 +952,49 @@ test_control_link(
         for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
             tick(srv, player);
         check(ToriRSServer_ControlCount() == 0, good == 2 ? "gated: closed on BYE" : "gated: refused link closed");
-        close(client);
+        sock_close(client);
     }
+}
+
+/* `to`, emptied, holds the cache files of `from` (main_file_cache.*) except the
+ * one ending in `skip`: links to them where the system has them, copies on
+ * Windows, where a link needs a privilege a developer seldom has. */
+static int
+stage_pack_without(
+    const char* from,
+    const char* to,
+    const char* skip)
+{
+    DIR* dir;
+    struct dirent* entry;
+    int ok = 1;
+
+    ToriRSServer_PackRemoveTree(to);
+    if( mkdir(to, 0755) != 0 )
+        return 0;
+    dir = opendir(from);
+    if( !dir )
+        return 0;
+    while( ok && (entry = readdir(dir)) )
+    {
+        size_t length = strlen(entry->d_name);
+        char src[2048];
+        char dst[2048];
+
+        if( strncmp(entry->d_name, "main_file_cache.", 16) != 0 )
+            continue;
+        if( length >= strlen(skip) && strcmp(entry->d_name + length - strlen(skip), skip) == 0 )
+            continue;
+        snprintf(src, sizeof(src), "%s/%s", from, entry->d_name);
+        snprintf(dst, sizeof(dst), "%s/%s", to, entry->d_name);
+#if defined(_WIN32)
+        ok = CopyFileA(src, dst, TRUE) != 0;
+#else
+        ok = symlink(src, dst) == 0;
+#endif
+    }
+    closedir(dir);
+    return ok;
 }
 
 /* Does any line of the reload's answer contain `text`? */
@@ -1016,14 +1104,8 @@ test_config_reload(
      * swapped. Symlinks to the booted pack's files, all but idx70. */
     ToriRSServer_ServPackDir(content_dir, ToriRSServer_WorldCacheDir(), pack_dir, sizeof(pack_dir));
     snprintf(broken, sizeof(broken), "%s/broken_servpack", work_dir);
-    {
-        char cmd[3000];
-        snprintf(cmd, sizeof(cmd),
-                 "rm -rf '%s' && mkdir -p '%s' && for f in '%s'/main_file_cache.*; do "
-                 "case \"$f\" in *.idx70) ;; *) ln -s \"$f\" '%s'/ ;; esac; done",
-                 broken, broken, pack_dir, broken);
-        check(system(cmd) == 0, "config reload: a pack without loc records is staged");
-    }
+    check(stage_pack_without(pack_dir, broken, ".idx70"),
+          "config reload: a pack without loc records is staged");
     memset(result, 0, sizeof(*result));
     {
         int groups[2] = { 64 + RSCACHE_DAT2_CONFIG_KIND_LOCS, 0 };
@@ -1057,8 +1139,12 @@ main(
         fprintf(stderr, "usage: %s <content_dir> <cache_dir> <sscompile> <work_dir>\n", argv[0]);
         return 2;
     }
+    sock_startup();
     mkdir(argv[4], 0755);
     snprintf(saves, sizeof(saves), "%s/saves", argv[4]);
+    /* Fresh: the accounts live here, and a second run would find the staff
+     * account the first one made ("gated: an admin player account"). */
+    ToriRSServer_PackRemoveTree(saves);
     mkdir(saves, 0755);
     setenv("TORIRSSERVER_SAVES", saves, 1);
 

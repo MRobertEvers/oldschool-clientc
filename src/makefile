@@ -2267,7 +2267,9 @@ IO_SERVER_SQLITE_OBJ = $(IO_SERVER_OBJ_DIR)/sqlite3.o
 # split on sockstream.c's side) -- closesocket/WSAStartup/select/etc live in
 # ws2_32, not the CRT, so a native Windows link needs it named explicitly.
 ifeq ($(OS),Windows_NT)
-IO_SERVER_SOCKET_LIBS := -lws2_32
+# ole32 too: platform_x_io.c's folder picker (SHBrowseForFolder) brackets
+# itself with CoInitializeEx/CoUninitialize.
+IO_SERVER_SOCKET_LIBS := -lws2_32 -lole32
 else
 # http_server.c runs its handlers on a worker thread (the loop owns the
 # sockets); Windows uses its own threads, everything else pthreads.
@@ -9050,14 +9052,16 @@ test-torirsserver-debug: $(OBJ_DIR)
 # ToriRSServer_DebugPump through breakpoints, two halted scripts stepped
 # independently, locals read and written, zone and world pauses. Links the
 # server's objects but its main; the scripts are a fixture compiled by
-# sscompile, so no cache or server pack is needed.
+# sscompile, so no cache or server pack is needed. sscompile is named by its
+# absolute path: the test runs it through system(), and Windows' cmd.exe reads
+# `./dir/sscompile.exe` as a command named `.`.
 .PHONY: test-torirsserver-dap
 test-torirsserver-dap: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
 		-I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/debug_dap_test torirsserver/test/debug_dap_test.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
-	./$(OBJ_DIR)/debug_dap_test ./$(SSC_BIN)
+	./$(OBJ_DIR)/debug_dap_test $(abspath $(SSC_BIN))
 
 # `split_init`: which markup a continuation row inherits. Links the splitter and
 # the string pool only -- the world and the VM are supplied as two stub seams in
@@ -9600,7 +9604,7 @@ test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
 		torirsserver/test/server_revconfig_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
 		net/net_out.c \
-		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm $(JS5_SOCKET_LIBS)
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest
 
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the

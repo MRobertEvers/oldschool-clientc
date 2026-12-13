@@ -3278,7 +3278,7 @@ handle_candidates(
     static struct DbgCandidate found[TORIRSSERVER_GROUND_MAX + TORIRSSERVER_NPC_MAX];
     struct ToriRSServer* srv = dbg->srv;
     struct ToriRSServerDJsonOut* m = &dbg->msg;
-    struct ToriRSServerPlayer* near = NULL;
+    struct ToriRSServerPlayer* near_player = NULL;
     char kind[16] = "";
     char subject_text[96] = "";
     char near_name[64] = "";
@@ -3296,15 +3296,15 @@ handle_candidates(
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "near"), near_name, sizeof(near_name)) &&
         near_name[0] )
     {
-        near = player_named(srv, near_name);
-        if( !near )
+        near_player = player_named(srv, near_name);
+        if( !near_player )
         {
             simple_response(dbg, seq, command, 0, "no player by that name is logged in");
             return;
         }
-        rx = near->x;
-        rz = near->z;
-        rlevel = near->level;
+        rx = near_player->x;
+        rz = near_player->z;
+        rlevel = near_player->level;
     }
     has_ref = rx >= 0 && rz >= 0;
     if( limit <= 0 || limit > DBG_CANDIDATES_MAX )
@@ -3362,7 +3362,7 @@ handle_candidates(
     {
         struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_OBJ, subject_text);
 
-        if( !near )
+        if( !near_player )
         {
             simple_response(dbg, seq, command, 0, "held items need `near`: whose backpack");
             return;
@@ -3371,10 +3371,10 @@ handle_candidates(
         {
             const struct ToriRSServerObjInfo* info;
 
-            if( near->inv[i].obj_id < 0 )
+            if( near_player->inv[i].obj_id < 0 )
                 continue;
-            info = ToriRSServer_ObjInfo(near->inv[i].obj_id);
-            if( !subject_matches(&subject, near->inv[i].obj_id, info ? info->category : -1) )
+            info = ToriRSServer_ObjInfo(near_player->inv[i].obj_id);
+            if( !subject_matches(&subject, near_player->inv[i].obj_id, info ? info->category : -1) )
                 continue;
             found[n].handle = i;
             found[n].distance = i;
@@ -3469,7 +3469,7 @@ handle_candidates(
         }
         else if( strcmp(kind, "held") == 0 )
         {
-            const struct ToriRSServerItem* item = &near->inv[h];
+            const struct ToriRSServerItem* item = &near_player->inv[h];
             const struct ToriRSServerObjInfo* info = ToriRSServer_ObjInfo(item->obj_id);
 
             snprintf(label, sizeof(label), "%s", info && info->name ? info->name : "obj");

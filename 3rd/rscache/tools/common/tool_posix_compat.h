@@ -13,8 +13,8 @@
  *      unconditionally and the callers stop caring.
  *   2. mkdir() takes one argument on Windows and two on POSIX. tool_mkdir()
  *      below is the arity-neutral spelling.
- *   3. fmemopen() and getline() genuinely do not exist in MinGW. Those two are
- *      implemented here.
+ *   3. fmemopen(), getline() and realpath() genuinely do not exist in MinGW's
+ *      msvcrt. Those three are implemented here.
  *
  * Include this instead of <sys/stat.h> / <dirent.h> in a tool that needs them.
  */
@@ -29,6 +29,7 @@
 #if defined(_WIN32)
 
 #include <direct.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -116,8 +117,45 @@ tool_compat_fmemopen(void* buf, size_t size, const char* mode)
     return f;
 }
 
+/*
+ * realpath -- the absolute spelling of a path that exists, or NULL. Into
+ * `resolved` (PATH_MAX bytes, as POSIX asks of the caller), or, when
+ * `resolved` is NULL, into a malloc'd string the caller frees (POSIX.1-2008;
+ * torirspack uses that form). The tools only compare one realpath() result
+ * with another (is this folder that root?), so what matters is that both come
+ * out the same way: _fullpath resolves `.`, `..` and the working directory,
+ * and the separators are made '/' because the strings are joined with '/'
+ * afterwards. Unlike POSIX it does not resolve symlinks or junctions; the
+ * existence check keeps POSIX's refusal of a missing path.
+ */
+static __inline char*
+tool_compat_realpath(const char* path, char* resolved)
+{
+    struct stat st;
+    char* out;
+
+    assert(path);
+    if( stat(path, &st) != 0 )
+        return NULL;
+    out = resolved ? resolved : (char*)malloc(PATH_MAX);
+    assert(out);
+    if( !_fullpath(out, path, PATH_MAX) )
+    {
+        if( !resolved )
+            free(out);
+        return NULL;
+    }
+    for( char* p = out; *p; p++ )
+    {
+        if( *p == '\\' )
+            *p = '/';
+    }
+    return out;
+}
+
 #define getline(lineptr, n, stream) tool_compat_getline((lineptr), (n), (stream))
 #define fmemopen(buf, size, mode) tool_compat_fmemopen((buf), (size), (mode))
+#define realpath(path, resolved) tool_compat_realpath((path), (resolved))
 
 #else /* !_WIN32 */
 
