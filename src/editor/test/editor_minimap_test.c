@@ -149,8 +149,8 @@ test_controls(void)
     view.center_z = 3218;
     check(!EditorMinimap_ScrollPan(&view, &scroll, 100, 0) && view.center_x == 3222, "a third of a pixel waits");
     check(!EditorMinimap_ScrollPan(&view, &scroll, 100, 0), "two thirds still wait");
-    check(EditorMinimap_ScrollPan(&view, &scroll, 100, 0) && view.center_x == 3222 - 1.0 / 4 && scroll.rem_x == 44,
-        "the third makes a whole pixel: the content follows the fingers");
+    check(EditorMinimap_ScrollPan(&view, &scroll, 100, 0) && view.center_x == 3222 + 1.0 / 4 && scroll.rem_x == 44,
+        "the third makes a whole pixel: a scroll right moves the content left (the view east)");
     check(EditorMinimap_ScrollPan(&view, &scroll, 0, 256 * 8) && view.center_z == 3218 + 2,
         "a vertical scroll pans north-south");
     /* A pinch (a precision touchpad's arrives as ctrl+wheel: the chrome's

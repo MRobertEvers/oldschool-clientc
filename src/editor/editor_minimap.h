@@ -156,7 +156,9 @@ struct EditorMinimapScroll
     double pinch;
 };
 
-/** Pan by a scroll's exact deltas; the part pixel is kept for the next.
+/** Pan by a scroll's exact deltas (the chrome's GRAPH_SCROLL convention: +dx
+ *  scroll right = content left, +dy scroll up = content down); the part
+ *  pixel is kept for the next.
  *  1 when the view moved. */
 int
 EditorMinimap_ScrollPan(

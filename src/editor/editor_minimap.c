@@ -182,7 +182,9 @@ EditorMinimap_ScrollPan(
     scroll->rem_y -= py * 256;
     if( px == 0 && py == 0 )
         return 0;
-    EditorMinimap_Pan(view, px, py);
+    /* A scroll's convention (the chrome's GRAPH_SCROLL): +dx scroll right
+     * moves the content left, +dy scroll up moves it down. */
+    EditorMinimap_Pan(view, -px, py);
     return 1;
 }
 
