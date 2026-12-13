@@ -1183,6 +1183,112 @@ cp_prevbuild_start(
     cp_track_open(&pb->session);
 }
 
+/* `<digits>_<name>.pack`: a statement file of the layout. */
+static int
+statement_file(const char* path)
+{
+    const char* name = path;
+    size_t length;
+    size_t digits = 0;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            name = c + 1;
+    }
+    while( name[digits] >= '0' && name[digits] <= '9' )
+        digits++;
+    length = strlen(name);
+    return digits > 0 && name[digits] == '_' && length > 5 &&
+           strcmp(name + length - 5, ".pack") == 0;
+}
+
+void
+cp_prevbuild_note_line(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    uint64_t hash)
+{
+    assert(pb);
+    pb->line_group = group;
+    pb->line_hash = hash;
+}
+
+int
+cp_prevbuild_line_same(
+    const struct CP_Unit* previous,
+    uint64_t hash)
+{
+    assert(previous);
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@line") == 0 )
+            return previous->reads.reads[i].stamp == hash;
+    }
+    return 0;
+}
+
+/* The pending line into `unit` (a group built or reused just now). */
+static void
+line_record(
+    struct CP_PrevBuild* pb,
+    struct CP_Unit* unit,
+    int32_t group)
+{
+    struct CP_Read read;
+
+    if( pb->line_group != group )
+        return;
+    for( int i = 0; i < unit->reads.count; i++ )
+    {
+        if( strcmp(unit->reads.reads[i].path, "@line") == 0 )
+        {
+            unit->reads.reads[i].stamp = pb->line_hash;
+            pb->line_group = -1;
+            return;
+        }
+    }
+    memset(&read, 0, sizeof(read));
+    read.path = "@line";
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.stamp = pb->line_hash;
+    cp_read_set_add(&unit->reads, &read);
+    pb->line_group = -1;
+}
+
+void
+cp_prevbuild_note_index(
+    struct CP_PrevBuild* pb,
+    uint64_t hash)
+{
+    const struct CP_Unit* previous;
+    struct CP_Read read;
+    int same = 0;
+
+    assert(pb);
+    if( !pb->tracking )
+        return;
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, pb->index_table, 0);
+    for( int i = 0; previous && i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@index") == 0 )
+            same = previous->reads.reads[i].stamp == hash;
+    }
+    if( pb->index_same && !same )
+    {
+        printf("torirspack: index %d not reused: its statements say other things of it\n",
+               (int)pb->index_table);
+        pb->index_same = 0;
+    }
+    memset(&read, 0, sizeof(read));
+    read.path = "@index";
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.stamp = hash;
+    cp_read_set_add(&pb->index, &read);
+}
+
 void
 cp_prevbuild_forget_under(
     struct CP_PrevBuild* pb,
@@ -1275,6 +1381,32 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
     if( !pb->tracking )
         return;
     cp_track_close(&pb->session);
+    /* The statement files leave the session: a world's first copy of a
+     * square changes one line of 5_maps.pack, which said what one group is;
+     * the groups (cp_prevbuild_note_line) and the indexes
+     * (cp_prevbuild_note_index) are compared by what their lines say. The
+     * files themselves are a unit of their own (table -3): the client folder
+     * is linked and the gathering reused only when none of them moved. */
+    {
+        struct CP_ReadSet kept;
+        struct CP_Unit* statements = cp_units_get(&pb->current, CP_UNIT_INDEX, -3, 0);
+        const struct CP_Unit* before = cp_units_find(&pb->previous, CP_UNIT_INDEX, -3, 0);
+
+        memset(&kept, 0, sizeof(kept));
+        for( int i = 0; i < pb->session.count; i++ )
+        {
+            if( pb->session.reads[i].kind == CP_READ_FILE &&
+                statement_file(pb->session.reads[i].path) )
+                cp_read_set_add(&statements->reads, &pb->session.reads[i]);
+            else
+                cp_read_set_add(&kept, &pb->session.reads[i]);
+        }
+        cp_read_set_free(&pb->session);
+        pb->session = kept;
+        pb->statements_same =
+            before && read_set_same_explained(&before->reads, "the layout's statements");
+    }
+    pb->line_group = -1;
     previous = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
     pb->session_same = previous && unit_same(previous, &pb->session);
     pb->earlier_same = pb->session_same;
@@ -1377,6 +1509,17 @@ cp_prevbuild_group_reusable(
     previous = cp_units_find(&pb->previous, CP_UNIT_GROUP, pb->index_table, group);
     if( !previous || !cp_read_set_same(&previous->reads) )
         return NULL;
+    /* Its statement line: as the previous build recorded it, or every
+     * statement file the same when the caller states none. */
+    if( pb->line_group == group ? !cp_prevbuild_line_same(previous, pb->line_hash)
+                                : !pb->statements_same )
+    {
+        if( getenv("TORIRSPACK_REUSE_WHY") )
+            printf("torirspack: a group not reused: index %d group %d: its statement line "
+                   "changed\n",
+                   (int)pb->index_table, (int)group);
+        return NULL;
+    }
     return previous;
 }
 
@@ -1391,6 +1534,7 @@ cp_prevbuild_group_reused(
     assert(previous);
     unit = cp_units_get(&pb->current, CP_UNIT_GROUP, previous->table, previous->group);
     unit_take_reads(unit, &previous->reads);
+    line_record(pb, unit, previous->group);
     if( previous->file_count && previous->file_ids )
     {
         unit->file_ids = malloc((size_t)previous->file_count * sizeof(*unit->file_ids));
@@ -1450,6 +1594,7 @@ cp_prevbuild_group_built(
         memcpy(unit->file_ids, file_ids, (size_t)file_count * sizeof(*unit->file_ids));
     }
     unit->file_count = file_count > 0 ? file_count : 0;
+    line_record(pb, unit, group);
     pb->built++;
 }
 
@@ -1462,7 +1607,7 @@ cp_prevbuild_unit_same(
 
     assert(pb);
     assert(table < 0);
-    if( !pb->tracking || !pb->session_same )
+    if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     return previous && read_set_same_explained(&previous->reads, table == -2
@@ -1502,7 +1647,7 @@ int
 cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 {
     assert(pb);
-    if( !pb->tracking || !pb->session_same )
+    if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
     for( int i = 0; i < pb->previous.count; i++ )
     {

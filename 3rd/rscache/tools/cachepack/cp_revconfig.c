@@ -1220,6 +1220,82 @@ rv_prepare_configs(struct rv_build* b)
     return ok;
 }
 
+/* What a group's statement line says, not where it stands (cp_prevbuild_note_line). */
+static uint64_t
+rv_fnv(
+    uint64_t hash,
+    const void* data,
+    size_t size)
+{
+    const uint8_t* bytes = data;
+
+    for( size_t i = 0; i < size; i++ )
+    {
+        hash ^= bytes[i];
+        hash *= 1099511628211ull;
+    }
+    return hash;
+}
+
+static uint64_t
+rv_fnv_str(
+    uint64_t hash,
+    const char* text)
+{
+    return text ? rv_fnv(hash, text, strlen(text) + 1) : rv_fnv(hash, "\xff", 1);
+}
+
+static uint64_t
+rv_group_line_hash(const struct RSCache_PackRevGroup* group)
+{
+    uint64_t hash = 1469598103934665603ull;
+    int32_t numbers[6] = { (int32_t)group->hash, group->hashcode, (int32_t)group->id,
+                           group->pinned, group->id_class, (int32_t)group->outputs };
+
+    hash = rv_fnv_str(hash, group->name);
+    hash = rv_fnv_str(hash, group->file);
+    hash = rv_fnv_str(hash, group->hashname);
+    hash = rv_fnv(hash, numbers, sizeof(numbers));
+    if( group->type )
+    {
+        hash = rv_fnv_str(hash, group->type->name);
+        for( int t = 0; t < group->type->table_count; t++ )
+        {
+            const struct RSCache_PackRevTable* table = &group->type->tables[t];
+
+            hash = rv_fnv_str(hash, table->path);
+            hash = rv_fnv(hash, &table->outputs, sizeof(table->outputs));
+            for( int e = 0; e < table->except_count; e++ )
+                hash = rv_fnv_str(hash, table->excepts[e]);
+        }
+    }
+    return hash;
+}
+
+/* What an index's statements say beside its groups' lines (cp_prevbuild_note_index). */
+static uint64_t
+rv_index_hash(const struct RSCache_PackRevIndex* index)
+{
+    uint64_t hash = 1469598103934665603ull;
+
+    hash = rv_fnv(hash, &index->id, sizeof(index->id));
+    hash = rv_fnv(hash, &index->outputs, sizeof(index->outputs));
+    for( int p = 0; p < index->pack_count; p++ )
+    {
+        hash = rv_fnv_str(hash, index->packs[p].path);
+        hash = rv_fnv(hash, &index->packs[p].output, sizeof(index->packs[p].output));
+    }
+    for( int c = 0; c < index->class_count; c++ )
+        hash = rv_fnv_str(hash, index->class_labels[c]);
+    for( int r = 0; r < index->retired_count; r++ )
+    {
+        hash = rv_fnv_str(hash, index->retired[r].name);
+        hash = rv_fnv(hash, &index->retired[r].id, sizeof(index->retired[r].id));
+        hash = rv_fnv_str(hash, index->retired[r].id_class);
+    }
+    return hash;
+}
+
 /* Not a group: the unit that records the configs index's passes. */
 #define RV_PASSES_UNIT INT32_MAX
 
@@ -1257,6 +1333,7 @@ rv_note_config_groups(struct rv_build* b)
             for( int k = 0; k < n; k++ )
                 ids[count++] = RSCache_ReferenceTableChildId(b->table, (int)group->id, k);
         }
+        cp_prevbuild_note_line(b->ctx->prevbuild, (int32_t)group->id, rv_group_line_hash(group));
         cp_prevbuild_group_built(b->ctx->prevbuild, (int32_t)group->id, "", &none, ids, count);
         free(ids);
     }
@@ -1306,6 +1383,9 @@ rv_reuse_configs(struct rv_build* b)
         if( !(group->outputs & b->bit) )
             continue;
         units[i] = cp_prevbuild_previous_group(ctx->prevbuild, (int32_t)group->id);
+        /* Each group's statement line as the previous build recorded it. */
+        if( units[i] && !cp_prevbuild_line_same(units[i], rv_group_line_hash(group)) )
+            units[i] = NULL;
         bytes[i] = units[i] ? cp_exact_previous_container(ctx, b->table_id, (int)group->id,
                                                           &sizes[i])
                             : NULL;
@@ -1394,6 +1474,7 @@ rv_reuse_configs(struct rv_build* b)
         g->ready = 1;
         b->groups_whole++;
         cp_exact_passthrough(b->table_id, (int)group->id);
+        cp_prevbuild_note_line(ctx->prevbuild, (int32_t)group->id, rv_group_line_hash(group));
         cp_prevbuild_group_reused(ctx->prevbuild, u);
     }
     if( edit )
@@ -1580,6 +1661,8 @@ rv_prepare_assets(struct rv_build* b)
          * came before it read has moved (cp_prevbuild.h): taken whole, with
          * the file ids that build gave it, and the finish keeps it as it is. */
         if( ctx->prevbuild )
+            cp_prevbuild_note_line(ctx->prevbuild, (int32_t)group->id, rv_group_line_hash(group));
+        if( ctx->prevbuild )
         {
             const struct CP_Unit* previous =
                 cp_prevbuild_group_reusable(ctx->prevbuild, (int32_t)group->id);
@@ -1704,7 +1787,10 @@ rv_index_format(
     b->groups_files = 0;
 
     if( ctx->prevbuild )
+    {
         cp_prevbuild_index_begin(ctx->prevbuild, b->table_id);
+        cp_prevbuild_note_index(ctx->prevbuild, rv_index_hash(index));
+    }
     if( b->table_id == configs )
     {
         ok = ctx->prevbuild ? rv_reuse_configs(b) : -1;

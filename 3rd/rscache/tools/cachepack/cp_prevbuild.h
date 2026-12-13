@@ -218,6 +218,12 @@ struct CP_PrevBuild
     int32_t index_table;
     struct CP_ReadSet session;
     struct CP_ReadSet index;
+    /* The layout's statement files (<index>_<name>.pack), out of the session:
+     * a line of one says what one group is (cp_prevbuild_note_line), and the
+     * rest what its index is (cp_prevbuild_note_index). */
+    int statements_same;
+    int32_t line_group; /* cp_prevbuild_note_line's group, -1: none pending */
+    uint64_t line_hash;
     long reused;
     long built;
 };
@@ -235,6 +241,30 @@ void
 cp_prevbuild_forget_under(
     struct CP_PrevBuild* pb,
     const char* dir);
+
+/** What a group's statement line says (its name, file, hash, id, outputs,
+ *  type: not where the line stands), before cp_prevbuild_group_reusable /
+ *  _built / _reused for it: a group is reused only when the previous build
+ *  recorded the same, and the unit records it. */
+void
+cp_prevbuild_note_line(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    uint64_t hash);
+
+/** 1 when `previous` (a previous group unit) recorded the line `hash`. */
+int
+cp_prevbuild_line_same(
+    const struct CP_Unit* previous,
+    uint64_t hash);
+
+/** What the current index's statements say beside its groups' lines (its
+ *  outputs, its pack files, its classes, its retired names), right after
+ *  cp_prevbuild_index_begin: the index is the same only if this is. */
+void
+cp_prevbuild_note_index(
+    struct CP_PrevBuild* pb,
+    uint64_t hash);
 
 /** A read the build makes that is no file (the id state it carries over): a
  *  pseudo-read `name`, "found", its size and a hash of its bytes. */
