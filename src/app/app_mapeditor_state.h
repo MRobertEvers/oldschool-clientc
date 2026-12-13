@@ -435,6 +435,14 @@ struct MapEditorViewState
     int applied_pitch;
     /** A popped-out panel that draws no world (EditorView_AppHoldsNoWorld). */
     int no_world;
+    /** The boot's STATE_SYNC, until its answer is taken (0 none), and the
+     *  frames left before the replay ends: the replayed facts can still be in
+     *  the stash when the answer is, and the next frame's drain delivers
+     *  them. */
+    uint32_t sync_ticket;
+    int sync_settle_frames;
+    /** A SPAWN_VIEW asked of the server, until its answer is said (0 none). */
+    uint32_t spawn_ticket;
     /** The Dock button closed this window: said once, then the loop ends. */
     int dock_exit_said;
     /** Frames the TORIRS_EDITOR_VIEW_DRIVE script has seen. */

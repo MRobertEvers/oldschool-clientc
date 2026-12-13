@@ -979,8 +979,9 @@ triggers_rel_is_folder(
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
-/** The record type of `name` the catalog knows ("" when none). */
-static void
+/** The record type of `name` the catalog knows ("" when none). 0 while an
+ *  answer it needs is still on its way (asked again), else 1. */
+static int
 triggers_type_of(
     struct EditorUi* ui,
     const char* name,
@@ -991,19 +992,24 @@ triggers_type_of(
 
     out[0] = '\0';
     if( !triggers_has_catalog(ui) )
-        return;
+        return 1;
     for( int i = 0; i < 3; i++ )
     {
         struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, k_kinds[i], -1, name, &record) == EDITOR_HOST_OK )
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, k_kinds[i], -1, name, &record);
+        Editor_HostCatalogRecordFree(&record);
+        /* An earlier kind still on its way may be the one: not "none". */
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK )
         {
             snprintf(out, out_size, "%s", ToriRSMapEdCatalog_KindName(k_kinds[i]));
-            Editor_HostCatalogRecordFree(&record);
-            return;
+            return 1;
         }
-        Editor_HostCatalogRecordFree(&record);
     }
+    return 1;
 }
 
 /** Which documents of the shown files differ from the disk. */
@@ -1090,11 +1096,15 @@ triggers_rebuild(
     if( self->type_unresolved )
     {
         char found[8];
-        triggers_type_of(ui, self->subject, found, sizeof(found));
-        snprintf(self->type, sizeof(self->type), "%s", found);
-        self->type_unresolved = 0;
+        if( triggers_type_of(ui, self->subject, found, sizeof(found)) )
+        {
+            snprintf(self->type, sizeof(self->type), "%s", found);
+            self->type_unresolved = 0;
+        }
     }
-    self->dirty = 0;
+    /* A type still on its way keeps the panel dirty: built again next
+     * frame, until the catalog has answered. */
+    self->dirty = self->type_unresolved;
     self->picked_row = -1;
     if( self->mode == EDITOR_TRIGGERS_FILE && self->file[0] )
     {
@@ -1222,11 +1232,17 @@ triggers_follow_target(
     if( self->follow_key != (int32_t)((kind << 24) | (uint32_t)id) )
     {
         struct EditorHost_CatalogRecord rec;
+        enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
         self->follow_key = (int32_t)((kind << 24) | (uint32_t)id);
         self->follow_name[0] = '\0';
         memset(&rec, 0, sizeof(rec));
-        if( triggers_has_catalog(ui)
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &rec) == EDITOR_HOST_OK && rec.name )
+        if( triggers_has_catalog(ui) )
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, kind, id, "", &rec);
+        /* Still on its way: not this id's answer, so the next frame asks
+         * again. */
+        if( status == EDITOR_HOST_BUSY )
+            self->follow_key = -1;
+        if( status == EDITOR_HOST_OK && rec.name )
             snprintf(self->follow_name, sizeof(self->follow_name), "%s", rec.name);
         Editor_HostCatalogRecordFree(&rec);
     }
@@ -3250,6 +3266,10 @@ links_default_trigger(const char* type)
     return "oploc1";
 }
 
+/** Splices links_append_doc sent since its writer began: a writer that
+ *  fails part way takes back only what was sent. */
+static int g_links_sent;
+
 /** Append `text` to TEXT document `key` (opened first), in the current
  *  stroke, a splice of at most EDITOR_CMD_SPLICE_MAX bytes at a time. */
 static int
@@ -3287,6 +3307,7 @@ links_append_doc(
         command.u.text_splice.after_len = (uint32_t)chunk;
         if( !Editor_Apply(ui->editor, &command) )
             return 0;
+        g_links_sent++;
         done += chunk;
     }
     return 1;
@@ -3328,17 +3349,36 @@ links_write_trigger(
         line += handle.text->text[i] == '\n';
     line += text[0] == '\n';
     snprintf(label, sizeof(label), "Add trigger [%s,%s] to %s", trigger, name, plan->rel);
+    g_links_sent = 0;
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);
     ok = links_append_doc(ui, key, text, strlen(text));
     Editor_StrokeEnd(ui->editor);
+    if( !ok && g_links_sent > 0 )
+        (void)Editor_Undo(ui->editor); /* all or nothing, as Make copy */
     return ok ? line : 0;
+}
+
+/** 1 when TEXT document `key` is in the mirror; 0 while it is on its way
+ *  (the action that asked runs again when it arrives) or cannot be opened.
+ *  Every document an edit touches is asked for FIRST, all of them, so the
+ *  edit is all or nothing: a first Make copy after start found the copy's
+ *  document in and scripts.sources still on its way, appended the copy, left
+ *  the arrow out, and its re-run appended the copy a second time (a file
+ *  twice the size; 2026-12-13). */
+static int
+links_doc_ready(
+    struct EditorUi* ui,
+    const char* key)
+{
+    return edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
 }
 
 /** Make this world's copy: the official bytes to the copy's document, the
  *  arrow (and its hash line) to the world's scripts.sources -- and to
  *  `restate`'s when given -- in one stroke, so it is one undo step and the
- *  unsaved list shows every file. */
+ *  unsaved list shows every file. -1 (nothing edited) while one of those
+ *  documents is on its way. */
 static int
 links_write_copy(
     struct EditorUi* ui,
@@ -3349,26 +3389,41 @@ links_write_copy(
     size_t length)
 {
     char key[EDITOR_DOC_KEY_MAX];
+    char sources_key[EDITOR_DOC_KEY_MAX];
+    char restate_key[EDITOR_DOC_KEY_MAX];
     char label[300];
     int ok;
+    int ready;
 
     /* The official file's bytes came with the server's answer: this window
      * reads no content tree. */
     if( !bytes )
         return 0;
+    snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
+    snprintf(sources_key, sizeof(sources_key), "sources:%s", self->links_world);
+    snprintf(restate_key, sizeof(restate_key), "sources:%s", restate && restate[0] ? restate : "");
+    /* Each asked (no short cut): their opens go out together. */
+    ready = links_doc_ready(ui, key);
+    ready = links_doc_ready(ui, sources_key) && ready;
+    if( restate && restate[0] )
+        ready = links_doc_ready(ui, restate_key) && ready;
+    if( !ready )
+        return -1;
     snprintf(label, sizeof(label), "Make %s's copy of %s", self->links_world, plan->official);
+    g_links_sent = 0;
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);
-    snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
     ok = links_append_doc(ui, key, bytes, length);
-    snprintf(key, sizeof(key), "sources:%s", self->links_world);
-    ok = ok && links_append_doc(ui, key, plan->sources_text, strlen(plan->sources_text));
+    ok = ok && links_append_doc(ui, sources_key, plan->sources_text, strlen(plan->sources_text));
     if( ok && restate && restate[0] )
-    {
-        snprintf(key, sizeof(key), "sources:%s", restate);
-        ok = links_append_doc(ui, key, plan->sources_text, strlen(plan->sources_text));
-    }
+        ok = links_append_doc(ui, restate_key, plan->sources_text, strlen(plan->sources_text));
     Editor_StrokeEnd(ui->editor);
+    if( !ok && g_links_sent > 0 )
+    {
+        /* The server refused a part (the link went, or it is minutes
+         * behind): what it took of this stroke is taken back whole. */
+        (void)Editor_Undo(ui->editor);
+    }
     return ok;
 }
 
@@ -3509,12 +3564,24 @@ links_finish(
             snprintf(out->status, sizeof(out->status), "Make this world's copy: finish the stroke in progress first");
             return 0;
         }
-        if( !links_write_copy(ui, self, &out->copy, req->restate ? out->copy.restate_in : NULL,
-                answer->official_text, answer->official_length) )
         {
-            snprintf(out->status, sizeof(out->status), "Make this world's copy refused: the editor server did not "
-                                                       "take the copy or the arrow");
-            return 0;
+            int const wrote = links_write_copy(ui, self, &out->copy, req->restate ? out->copy.restate_in : NULL,
+                answer->official_text, answer->official_length);
+            if( wrote < 0 )
+            {
+                /* Nothing edited: it runs again when its documents are in
+                 * (edp_ensure_doc remembered it; an agent verb is asked
+                 * again). */
+                snprintf(out->status, sizeof(out->status), "Make this world's copy: opening its documents; it runs "
+                                                           "when they are in");
+                return 0;
+            }
+            if( wrote == 0 )
+            {
+                snprintf(out->status, sizeof(out->status), "Make this world's copy refused: the editor server did "
+                                                           "not take the copy or the arrow (nothing was kept)");
+                return 0;
+            }
         }
         (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
         snprintf(out->status, sizeof(out->status), "Made %s (unsaved: Save writes it and the arrow)%s%s%s",
@@ -3855,7 +3922,12 @@ links_write_docs_ready(
     {
         snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy + 15);
         ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
-        snprintf(key, sizeof(key), "sources:%s", self->links_world);
+        /* The answer's world, not the panel's: links_world is set from the
+         * answer only when it is finished, so the first Make copy after start
+         * asked for "sources:" (no such document: "ready"), then wrote the
+         * copy with the world's scripts.sources still on its way -- half a
+         * write, and its re-run the copy a second time (2026-12-13). */
+        snprintf(key, sizeof(key), "sources:%s", self->links_answer->world);
         ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
         if( self->links_req.restate && self->links_answer->copy.restate_in[0] )
         {

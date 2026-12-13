@@ -537,8 +537,15 @@ enc_record(
     if( host )
     {
         struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(host, TORIRSMAPED_CATALOG_NPC, -1, name, &record) == EDITOR_HOST_OK )
+        enum EditorHost_Status const status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, name, &record);
+        /* On its way: no entry is kept (its layers would be missing for
+         * good), and an action that asked runs again when it is in. */
+        if( status == EDITOR_HOST_BUSY )
+        {
+            r->used = 0;
+            return NULL;
+        }
+        if( status == EDITOR_HOST_OK )
         {
             r->found = 1;
             for( int i = 0; i < record.source_count && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
@@ -1686,7 +1693,7 @@ enc_apply_stats(
 
 /* ---- Combat ------------------------------------------------------------------------ */
 
-static void
+static int
 enc_trigger_file(
     struct EditorUi* ui,
     const char* trigger,
@@ -1696,7 +1703,8 @@ enc_trigger_file(
  *  step builder's (<world>/edited/<npc>/scripts/<npc>.rs2, or the bare
  *  edited/<npc>/... it was saved in before worlds): a boss whose combat is
  *  written by hand. Its path under server/scripts into `out`; 0 when the
- *  tree has no such trigger outside the builder's file. */
+ *  tree has no such trigger outside the builder's file, -1 while the
+ *  catalog's answer is on its way. */
 static int
 enc_combat_scripted(
     struct EditorUi* ui,
@@ -1709,7 +1717,8 @@ enc_combat_scripted(
     char own[EDITOR_DOC_KEY_MAX];
 
     snprintf(trigger, sizeof(trigger), "ai_opplayer2,%s", npc);
-    enc_trigger_file(ui, trigger, key);
+    if( !enc_trigger_file(ui, trigger, key) )
+        return -1;
     if( !key[0] )
         return 0;
     snprintf(own, sizeof(own), "edited/%s/scripts/%s.rs2", npc, npc);
@@ -1731,7 +1740,9 @@ enc_combat_row(
 {
     char line[ENC_ROW_TEXT];
     char file[EDITOR_DOC_KEY_MAX];
-    int const scripted = self->npc[0] && enc_combat_scripted(ui, self->npc, file, sizeof(file));
+    /* While the answer is on its way the template's line shows; the row is
+     * drawn again within the second. */
+    int const scripted = self->npc[0] && enc_combat_scripted(ui, self->npc, file, sizeof(file)) > 0;
 
     if( scripted )
         snprintf(line, sizeof(line), "this npc's combat is scripted by hand, in:");
@@ -1792,7 +1803,11 @@ enc_open_builder(
      * beside it (two [ai_opplayer2,<npc>] do not compile) or over it. */
     {
         char file[EDITOR_DOC_KEY_MAX];
-        if( enc_combat_scripted(ui, self->npc, file, sizeof(file)) )
+        int const scripted = enc_combat_scripted(ui, self->npc, file, sizeof(file));
+        /* On its way: the open runs again when it is in, so nothing is said. */
+        if( scripted < 0 )
+            return;
+        if( scripted )
         {
             Editor_UiStatus(ui, "Open in step builder refused: %s's combat is scripted in server/scripts/%s; edit it "
                                 "there (the Triggers panel opens it)",
@@ -1899,8 +1914,9 @@ enc_open_builder(
 /* ---- Drops --------------------------------------------------------------------------- */
 
 /** The rs2 TEXT key of a catalog TRIGGER record's file ("" when the catalog
- *  has none). */
-static void
+ *  has none). 0 while the record is on its way (not "none": an action that
+ *  asked runs again when it is in, edp_ensure_record), else 1. */
+static int
 enc_trigger_file(
     struct EditorUi* ui,
     const char* trigger,
@@ -1908,16 +1924,20 @@ enc_trigger_file(
 {
     struct EditorHost* host = enc_host(ui);
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     out[0] = '\0';
     if( !host )
-        return;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(host, TORIRSMAPED_CATALOG_TRIGGER, -1, trigger, &record) == EDITOR_HOST_OK
-        && record.source_count > 0 && strncmp(record.sources[0].path, "server/scripts/", 15) == 0
+        return 1;
+    status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_TRIGGER, -1, trigger, &record);
+    if( status == EDITOR_HOST_BUSY )
+        return 0;
+    if( status == EDITOR_HOST_OK && record.source_count > 0
+        && strncmp(record.sources[0].path, "server/scripts/", 15) == 0
         && strlen(record.sources[0].path + 15) + 4 < EDITOR_DOC_KEY_MAX )
         snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", record.sources[0].path + 15);
     Editor_HostCatalogRecordFree(&record);
+    return 1;
 }
 
 static void
@@ -1940,7 +1960,12 @@ enc_read_drops(
         return;
     }
     snprintf(header, sizeof(header), "ai_queue3,%s", self->npc);
-    enc_trigger_file(ui, header, key);
+    if( !enc_trigger_file(ui, header, key) )
+    {
+        /* On its way: read again next frame, not "has none". */
+        self->drops_npc[0] = '\x01';
+        return;
+    }
     doc = key[0] ? enc_text(ui, key) : NULL;
     if( !doc || !Editor_DropsRead(doc->text, doc->length, header, &self->drops) )
     {
@@ -1964,7 +1989,11 @@ enc_read_drops(
             {
                 struct Editor_TextDoc* other;
                 char other_key[EDITOR_DOC_KEY_MAX];
-                enc_trigger_file(ui, label, other_key);
+                if( !enc_trigger_file(ui, label, other_key) )
+                {
+                    self->drops_npc[0] = '\x01'; /* on its way: read again next frame */
+                    return;
+                }
                 other = other_key[0] ? enc_text(ui, other_key) : NULL;
                 if( other && Editor_DropsRead(other->text, other->length, label, &self->drops) )
                 {

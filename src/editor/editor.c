@@ -306,7 +306,9 @@ Editor_CloseDoc(
 {
     assert(editor);
     assert(key);
-    Editor_HostMapEdDocClose(&editor->host, kind, key);
+    /* Not waited for: nothing the window does next depends on the server
+     * having let it go. */
+    (void)Editor_HostMapEdDocCloseSend(&editor->host, kind, key);
 }
 
 static int
@@ -351,12 +353,91 @@ Editor_SaveDoc(
     return 1;
 }
 
-enum EditorHost_Status
-Editor_CreateSquare(
+static int
+intent_behind(struct Editor* editor);
+static void
+intent_mark(
     struct Editor* editor,
-    const struct EditorHost_DocCreate* request)
+    enum Editor_IntentKind kind,
+    const char* text);
+
+/** Queue one create or copy (`ticket` already sent): its marks, its intent
+ *  and its continuation. */
+static enum EditorHost_Status
+after_queue(
+    struct Editor* editor,
+    uint32_t ticket,
+    int in_stroke,
+    enum Editor_DocKind kind,
+    const char* key,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size)
 {
-    enum EditorHost_Status status;
+    struct Editor_Intent* intent;
+    struct Editor_After* after;
+
+    if( ticket == 0 )
+    {
+        if( !in_stroke )
+            intent_mark(editor, EDITOR_INTENT_MARK_BREAK, NULL);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    Editor_HostMapEdRequestNotify(&editor->host, ticket);
+    intent = intent_push(editor, EDITOR_INTENT_CREATE, ticket);
+    intent->in_stroke = (unsigned char)in_stroke;
+    after = &editor->afters[editor->after_count++];
+    memset(after, 0, sizeof(*after));
+    after->ticket = ticket;
+    after->id = -1;
+    after->kind = kind;
+    snprintf(after->key, sizeof(after->key), "%s", key);
+    after->done = done;
+    if( ctx_size > 0 )
+        memcpy(after->ctx, ctx, (size_t)ctx_size);
+    intent_advance(editor);
+    /* Its own row ends with it: the next edit is a row of its own. */
+    if( !in_stroke )
+        intent_mark(editor, EDITOR_INTENT_MARK_BREAK, NULL);
+    /* A server in this process answers inside this pump (and the document
+     * opens in it too): `done` has run when this returns. */
+    (void)intent_issued(editor, ticket);
+    return EDITOR_HOST_OK;
+}
+
+static int
+after_room(
+    struct Editor* editor,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size)
+{
+    assert(done);
+    assert(ctx || ctx_size == 0);
+    assert(ctx_size >= 0);
+    assert(ctx_size <= EDITOR_AFTER_CTX_MAX);
+    (void)done;
+    (void)ctx;
+    (void)ctx_size;
+    if( intent_behind(editor) )
+        return 0;
+    if( editor->after_count == EDITOR_AFTERS_MAX )
+    {
+        TORIRS_REPORT("editor: %d creates and copies are still on their way; this one was not sent\n",
+            editor->after_count);
+        return 0;
+    }
+    return 1;
+}
+
+enum EditorHost_Status
+Editor_CreateSquareBegin(
+    struct Editor* editor,
+    const struct EditorHost_DocCreate* request,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size)
+{
     char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
 
     assert(editor);
@@ -364,20 +445,13 @@ Editor_CreateSquare(
     /* Joining a stroke is asked only of a server that can, inside one. */
     assert(!request->join_stroke || (editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE));
     assert(!request->join_stroke || editor->history_stroke);
-
-    /* Its history row goes after every edit still pending. */
-    Editor_Settle(editor);
-    if( request->join_stroke )
-    {
-        /* Inside the caller's stroke: one row, the caller's. */
-        editor->history_intent++;
-        status = Editor_HostMapEdDocCreate(&editor->host, request);
-        Editor_HistoryOwnEdit(&editor->history, 1);
-        Editor_PumpFacts(editor);
-        Editor_HistoryOwnEdit(&editor->history, 0);
-        editor->history_intent--;
-    }
+    if( !after_room(editor, done, ctx, ctx_size) )
+        return EDITOR_HOST_IO_ERROR;
+    if( request->storage[0] && strcmp(request->storage, "maps") != 0 )
+        snprintf(key, sizeof(key), "%s/%s", request->storage, request->key);
     else
+        snprintf(key, sizeof(key), "%s", request->key);
+    if( !request->join_stroke )
     {
         char label[EDITOR_HISTORY_LABEL_MAX];
         if( request->template_kind == EDITOR_DOC_TEMPLATE_COPY )
@@ -385,23 +459,158 @@ Editor_CreateSquare(
         else
             snprintf(label, sizeof(label), "New square %.24s (%s)", request->key,
                 request->template_kind == EDITOR_DOC_TEMPLATE_FLAT ? "flat" : "empty");
-        editor->history_intent++;
-        Editor_HistoryBreak(&editor->history, label);
-        status = Editor_HostMapEdDocCreate(&editor->host, request);
-        /* The fill's FACT_CMDs went out before the ack; this mirror does not
-         * hold the square yet, so they applied to nothing — opening it now
-         * receives the filled text in one answer. */
-        Editor_PumpFacts(editor);
-        editor->history_intent--;
-        Editor_HistoryBreak(&editor->history, NULL);
+        intent_mark(editor, EDITOR_INTENT_MARK_BREAK, label);
     }
+    /* The fill's FACT_CMDs come before the answer; this mirror does not hold
+     * the square yet, so they apply to nothing -- the open after the answer
+     * receives the filled text in one answer. */
+    return after_queue(editor, Editor_HostMapEdDocCreateBegin(&editor->host, request), request->join_stroke,
+        EDITOR_DOC_SQUARE, key, done, ctx, ctx_size);
+}
+
+enum EditorHost_Status
+Editor_CopyRecordBegin(
+    struct Editor* editor,
+    const char* type,
+    const char* name,
+    const char* new_name,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    char new_key[EDITOR_DOC_KEY_MAX];
+    char label[EDITOR_HISTORY_LABEL_MAX];
+    int written;
+
+    assert(editor);
+    assert(type);
+    assert(name);
+    assert(new_name);
+    written = snprintf(key, sizeof(key), "%s:%s", type, name);
+    if( written <= 0 || (size_t)written >= sizeof(key) )
+        return EDITOR_HOST_REFUSED;
+    written = snprintf(new_key, sizeof(new_key), "%s:%s", type, new_name);
+    if( written <= 0 || (size_t)written >= sizeof(new_key) )
+        return EDITOR_HOST_REFUSED;
+    if( !after_room(editor, done, ctx, ctx_size) )
+        return EDITOR_HOST_IO_ERROR;
+    snprintf(label, sizeof(label), "Copy %.40s to %.40s", key, new_name);
+    intent_mark(editor, EDITOR_INTENT_MARK_BREAK, label);
+    /* The copy's FACT_CMDs come before the answer: the name table this
+     * mirror holds takes them; the new record this mirror does not hold yet
+     * arrives whole when it opens. */
+    return after_queue(editor, Editor_HostMapEdSaveAsBegin(&editor->host, EDITOR_DOC_CFG, key, new_key), 0,
+        EDITOR_DOC_CFG, new_key, done, ctx, ctx_size);
+}
+
+/** The answer to a create or copy (from the answer hook, in stream order):
+ *  noted for afters_settle, which opens its document outside the drain. */
+static void
+after_on_answer(
+    struct Editor* editor,
+    uint32_t ticket,
+    enum EditorHost_Status status,
+    uint32_t extra)
+{
+    for( int i = 0; i < editor->after_count; i++ )
+        if( editor->afters[i].ticket == ticket )
+        {
+            editor->afters[i].ticket = 0;
+            editor->afters[i].answered = 1;
+            editor->afters[i].status = status;
+            if( status == EDITOR_HOST_OK && editor->afters[i].kind == EDITOR_DOC_CFG )
+                editor->afters[i].id = (int)extra;
+            return;
+        }
+    assert(!"a create's answer with no continuation");
+}
+
+/** Run the continuations whose answer is in and whose document is open, in
+ *  the order they were issued (a later one waits for an earlier one). */
+static void
+afters_settle(struct Editor* editor)
+{
+    if( editor->afters_running )
+        return;
+    editor->afters_running = 1;
+    while( editor->after_count > 0 )
+    {
+        struct Editor_After after = editor->afters[0];
+        if( !after.answered )
+            break;
+        if( after.status == EDITOR_HOST_OK )
+        {
+            int const opened = Editor_OpenDocAsync(editor, after.kind, after.key);
+            if( opened == 0 )
+                break;
+            if( opened < 0 )
+                after.status = EDITOR_HOST_IO_ERROR;
+        }
+        memmove(&editor->afters[0], &editor->afters[1], sizeof(editor->afters[0]) * (size_t)(editor->after_count - 1));
+        editor->after_count--;
+        after.done(after.ctx, editor, after.status, after.status == EDITOR_HOST_OK ? after.id : -1);
+    }
+    editor->afters_running = 0;
+}
+
+/** The synchronous wrappers' continuation: what came back. */
+struct after_capture
+{
+    int done;
+    enum EditorHost_Status status;
+    int id;
+};
+
+static void
+after_capture_done(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct after_capture* capture;
+    (void)editor;
+    memcpy(&capture, ctx, sizeof(capture));
+    capture->done = 1;
+    capture->status = status;
+    capture->id = id;
+}
+
+/** Wait for a queued create or copy (the synchronous wrappers: tests, an
+ *  in-process server, which has answered already). */
+static enum EditorHost_Status
+after_wait(
+    struct Editor* editor,
+    struct after_capture* capture)
+{
+    for( int round = 0; !capture->done && round < 1000; round++ )
+    {
+        uint32_t ticket = 0;
+        for( int i = 0; i < editor->after_count && !ticket; i++ )
+            ticket = editor->afters[i].ticket;
+        for( int i = 0; i < editor->open_count && !ticket; i++ )
+            ticket = editor->opens[i].ticket;
+        if( ticket && !Editor_HostMapEdWait(&editor->host, ticket) )
+            break;
+        Editor_PumpFacts(editor);
+    }
+    return capture->done ? capture->status : EDITOR_HOST_IO_ERROR;
+}
+
+enum EditorHost_Status
+Editor_CreateSquare(
+    struct Editor* editor,
+    const struct EditorHost_DocCreate* request)
+{
+    struct after_capture capture = { 0, EDITOR_HOST_IO_ERROR, -1 };
+    struct after_capture* at = &capture;
+    enum EditorHost_Status status;
+
+    status = Editor_CreateSquareBegin(editor, request, after_capture_done, &at, (int)sizeof(at));
     if( status != EDITOR_HOST_OK )
         return status;
-    if( request->storage[0] && strcmp(request->storage, "maps") != 0 )
-        snprintf(key, sizeof(key), "%s/%s", request->storage, request->key);
-    else
-        snprintf(key, sizeof(key), "%s", request->key);
-    return Editor_OpenDoc(editor, EDITOR_DOC_SQUARE, key) ? EDITOR_HOST_OK : EDITOR_HOST_IO_ERROR;
+    return after_wait(editor, &capture);
 }
 
 enum EditorHost_Status
@@ -412,41 +621,37 @@ Editor_CopyRecord(
     const char* new_name,
     int* out_id)
 {
+    struct after_capture capture = { 0, EDITOR_HOST_IO_ERROR, -1 };
+    struct after_capture* at = &capture;
     enum EditorHost_Status status;
-    char key[EDITOR_DOC_KEY_MAX];
-    char new_key[EDITOR_DOC_KEY_MAX];
-    int written;
-
-    assert(editor);
-    assert(type);
-    assert(name);
-    assert(new_name);
 
     if( out_id )
         *out_id = -1;
-    written = snprintf(key, sizeof(key), "%s:%s", type, name);
-    if( written <= 0 || (size_t)written >= sizeof(key) )
-        return EDITOR_HOST_REFUSED;
-    written = snprintf(new_key, sizeof(new_key), "%s:%s", type, new_name);
-    if( written <= 0 || (size_t)written >= sizeof(new_key) )
-        return EDITOR_HOST_REFUSED;
-    Editor_Settle(editor);
-    {
-        char label[EDITOR_HISTORY_LABEL_MAX];
-        snprintf(label, sizeof(label), "Copy %.40s to %.40s", key, new_name);
-        editor->history_intent++;
-        Editor_HistoryBreak(&editor->history, label);
-    }
-    status = Editor_HostMapEdSaveAs(&editor->host, EDITOR_DOC_CFG, key, new_key, out_id);
-    /* The copy's FACT_CMDs went out before the ack: the name table this
-     * mirror holds takes them now; the new record
-     * this mirror does not hold yet arrives whole when it opens. */
-    Editor_PumpFacts(editor);
-    editor->history_intent--;
-    Editor_HistoryBreak(&editor->history, NULL);
+    status = Editor_CopyRecordBegin(editor, type, name, new_name, after_capture_done, &at, (int)sizeof(at));
     if( status != EDITOR_HOST_OK )
         return status;
-    return Editor_OpenDoc(editor, EDITOR_DOC_CFG, new_key) ? EDITOR_HOST_OK : EDITOR_HOST_IO_ERROR;
+    status = after_wait(editor, &capture);
+    if( out_id && status == EDITOR_HOST_OK )
+        *out_id = capture.id;
+    return status;
+}
+
+const char*
+Editor_BusyWith(const struct Editor* editor)
+{
+    int done = 0;
+    int total = 0;
+
+    assert(editor);
+    if( editor->intents_waiting > 0 )
+        return "edits the editor server has not answered yet";
+    if( editor->after_count > 0 )
+        return "a new square or a copy is on its way";
+    if( Editor_OpensProgress(editor, &done, &total) )
+        return "documents are still loading";
+    if( editor->save_ticket )
+        return "a save is in flight";
+    return NULL;
 }
 
 int
@@ -679,7 +884,14 @@ Editor_PumpFacts(struct Editor* editor)
     sink.on_state = mirror_on_state;
     sink.on_resync = mirror_on_resync;
     if( editor->history_intent || editor->intent_count > 0 )
-        return Editor_HostMapEdDrainFacts(&editor->host, &sink);
+    {
+        int const drained = Editor_HostMapEdDrainFacts(&editor->host, &sink);
+        if( editor->after_count > 0 )
+            afters_settle(editor);
+        return drained;
+    }
+    if( editor->after_count > 0 )
+        afters_settle(editor);
     {
         /* Facts no intent of this session asked for: another window's. Its
          * stroke boundaries are not on the wire, so one pump is one group
@@ -792,9 +1004,9 @@ intent_advance(struct Editor* editor)
             /* The echoes that follow are this intent's. A new edit's echo is
              * never read as a Redo, even when it repeats the command undone
              * last: the authority's push dropped the redo tail. */
-            if( head->kind == EDITOR_INTENT_CMD )
+            if( head->kind == EDITOR_INTENT_CMD || (head->kind == EDITOR_INTENT_CREATE && head->in_stroke) )
                 Editor_HistoryOwnEdit(&editor->history, 1);
-            else if( head->kind != EDITOR_INTENT_SAVE )
+            else if( head->kind != EDITOR_INTENT_SAVE && head->kind != EDITOR_INTENT_CREATE )
                 Editor_HistoryReplayBegin(&editor->history, head->kind == EDITOR_INTENT_UNDO ? -1 : 1);
             editor->intent_open = 1;
         }
@@ -886,9 +1098,9 @@ intent_on_answer(
     assert(editor->intent_open);
     kind = (enum Editor_IntentKind)head->kind;
     (void)Editor_HostMapEdStatusTake(&editor->host, ticket, &status, &extra);
-    if( kind == EDITOR_INTENT_CMD )
+    if( kind == EDITOR_INTENT_CMD || (kind == EDITOR_INTENT_CREATE && head->in_stroke) )
         Editor_HistoryOwnEdit(&editor->history, 0);
-    else if( kind != EDITOR_INTENT_SAVE )
+    else if( kind != EDITOR_INTENT_SAVE && kind != EDITOR_INTENT_CREATE )
         Editor_HistoryReplayEnd(&editor->history, status == EDITOR_HOST_OK ? (int)extra : 0);
     editor->intent_open = 0;
     editor->intent_first = (editor->intent_first + 1) % EDITOR_INTENTS_MAX;
@@ -896,7 +1108,10 @@ intent_on_answer(
     editor->intents_waiting--;
     editor->intents_since_ms = editor->intents_waiting > 0 ? intent_now_ms() : 0.0;
 
-    if( ticket == editor->watch_ticket )
+    if( kind == EDITOR_INTENT_CREATE )
+        /* Its continuation says how it went. */
+        after_on_answer(editor, ticket, status, extra);
+    else if( ticket == editor->watch_ticket )
     {
         editor->watch_done = 1;
         editor->watch_status = status;

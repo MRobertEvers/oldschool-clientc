@@ -102,6 +102,15 @@ function start(m) {
   });
 }
 
+/* A fault inside the module (a trap) reaches the page as a bare message
+ * ("function signature mismatch"); its stack, which names the wasm
+ * functions (torirs_worker_module.js.symbols maps their indexes), goes with
+ * it, so the page's console says where. */
+self.addEventListener('error', (e) => {
+  const stack = e && e.error && e.error.stack ? `\n${e.error.stack}` : '';
+  self.postMessage({ type: 'error', message: `worker module fault: ${e && e.message}${stack}` });
+});
+
 self.onmessage = (e) => {
   const m = e.data;
   if (m.type === 'start') {

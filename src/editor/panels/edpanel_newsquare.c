@@ -813,6 +813,52 @@ newsquare_create_block(
     (void)Editor_UiGuarded(ui, &guard);
 }
 
+/** A New square on its way (Editor_CreateSquareBegin's bytes). */
+struct newsquare_pending
+{
+    struct EditorUi* ui;
+    int map_x;
+    int map_z;
+    char key[EDITOR_DOC_KEY_MAX];
+    char storage[EDITOR_DOC_STORAGE_MAX];
+    char message[160];
+};
+
+/** The server made the square (it is in the mirror) or refused it. */
+static void
+newsquare_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct newsquare_pending* pending = ctx;
+    struct EditorUi* ui = pending->ui;
+    struct NewSquarePanel* self = newsquare_self(ui);
+
+    (void)editor;
+    (void)id;
+    if( status != EDITOR_HOST_OK )
+    {
+        if( self )
+        {
+            ToriRSChrome_SetText(ui->chrome, self->row_check,
+                status == EDITOR_HOST_REFUSED ? "refused: it exists there, or is open from another storage"
+                                              : "the server did not create it");
+            ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
+        }
+        Editor_UiLog(ui, "editor: DOC_CREATE %s %s (status %d)", pending->key,
+            status == EDITOR_HOST_REFUSED ? "refused" : "failed", (int)status);
+        return;
+    }
+    Editor_UiLog(ui, "editor: %s (unsaved until Save)", pending->message);
+    if( self )
+        newsquare_close(ui, self);
+    Editor_SquarePicker_Refresh(ui);
+    if( ui->hooks.open_square )
+        ui->hooks.open_square(ui->hooks_user, pending->map_x, pending->map_z, pending->storage, 1);
+}
+
 static void
 newsquare_create(
     struct EditorUi* ui,
@@ -850,14 +896,18 @@ newsquare_create(
         newsquare_check(ui, self, 1);
         return;
     }
-    status = Editor_CreateSquare(ui->editor, &request);
-    if( status == EDITOR_HOST_REFUSED )
     {
-        ToriRSChrome_SetText(
-            ui->chrome, self->row_check, "refused: it exists there, or is open from another storage");
-        ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
-        Editor_UiLog(ui, "editor: DOC_CREATE %s refused", request.key);
-        return;
+        /* Not waited for: newsquare_created finishes it when the server has
+         * made the square and it is in this mirror (a later frame). */
+        struct newsquare_pending pending;
+        memset(&pending, 0, sizeof(pending));
+        pending.ui = ui;
+        pending.map_x = form.map_x;
+        pending.map_z = form.map_z;
+        snprintf(pending.key, sizeof(pending.key), "%s", request.key);
+        snprintf(pending.storage, sizeof(pending.storage), "%s", request.storage);
+        snprintf(pending.message, sizeof(pending.message), "%s", check.message);
+        status = Editor_CreateSquareBegin(ui->editor, &request, newsquare_created, &pending, (int)sizeof(pending));
     }
     if( status != EDITOR_HOST_OK )
     {
@@ -865,11 +915,7 @@ newsquare_create(
         Editor_UiLog(ui, "editor: DOC_CREATE %s failed (status %d)", request.key, (int)status);
         return;
     }
-    Editor_UiLog(ui, "editor: %s (unsaved until Save)", check.message);
-    newsquare_close(ui, self);
-    Editor_SquarePicker_Refresh(ui);
-    if( ui->hooks.open_square )
-        ui->hooks.open_square(ui->hooks_user, form.map_x, form.map_z, request.storage, 1);
+    ToriRSChrome_SetText(ui->chrome, self->row_check, "creating...");
 }
 
 static void

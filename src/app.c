@@ -497,6 +497,10 @@ static struct
     struct EditorHost host;
     char label[600];
     int64_t started_ms;
+    /** 1: the server is a daemon this window dialled (server=tcp, the web
+     *  page's session service), not a child it started: `label` is said at
+     *  the dial, and nothing of the child's is restored. */
+    int daemon;
 } g_app_editor_child;
 
 /** A synchronous editor-server request that held the window (editor_host.h
@@ -1266,11 +1270,20 @@ app_editor_child_poll(struct App* app)
         if( ready < 0 )
         {
             Editor_HostClose(&g_app_editor_child.host);
+            if( g_app_editor_child.daemon )
+            {
+                TORIRS_ERR("app: ToriRSMapEd at %s refused or did not answer — the map editor is disabled this "
+                           "session\n",
+                    g_app_editor_child.label);
+                g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
+                return;
+            }
             app_editor_child_fall_back(app);
             return;
         }
         g_app_editor_child.state = APP_EDITOR_CHILD_SERVING;
-        snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
+        if( !g_app_editor_child.daemon )
+            snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
             "%s (ToriRSMapEd %s %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
             g_app_editor_child.child.joined ? "joined, port" : "pid",
             g_app_editor_child.child.joined ? g_app_editor_child.child.port : g_app_editor_child.child.pid,
@@ -1290,6 +1303,8 @@ app_editor_child_poll(struct App* app)
         app_editor_boot_finish(app, &g_app_editor_child.host, g_app_editor_child.label);
         memset(&g_app_editor_child.host, 0, sizeof(g_app_editor_child.host));
         app_editor_child_reload_world(app);
+        if( g_app_editor_child.daemon )
+            return;
         /* Started again by a swap to another revision: what was open. */
         app_editor_restore_read_once();
         app_editor_reopen_opened(app);
@@ -2453,18 +2468,23 @@ App_Init(
                 cfg->map_editor.server_port > 0 ? cfg->map_editor.server_port : TORIRSMAPED_DEFAULT_PORT);
             /* A client with a world is a VIEWER; `client=` joins a Client
              * another connection already started, so several processes can
-             * share one selection. */
-            editor_ok = Editor_HostOpenMapEdTcp(
-                &editor_host,
-                maped_host,
-                cfg->map_editor.server_port,
-                TORIRSMAPED_ROLE_VIEWER,
-                (uint32_t)cfg->map_editor.client_id);
-            if( editor_ok && !app_editor_world_from_server(&editor_host, editor_label) )
+             * share one selection. Dialled without waiting for HELLO (on the
+             * web a page cannot wait inside C at all): the editor opens on
+             * the frame the server answers (app_editor_child_poll), its
+             * world taken from the server there. */
+            Editor_HostMapEdSetWindow(1);
+            if( !Editor_HostOpenMapEdDialBegin(&g_app_editor_child.host, maped_host, cfg->map_editor.server_port,
+                    TORIRSMAPED_ROLE_VIEWER, (uint32_t)cfg->map_editor.client_id) )
             {
-                Editor_HostClose(&editor_host);
+                TORIRS_ERR("app: cannot reach ToriRSMapEd at %s — the map editor is disabled this session\n",
+                    editor_label);
                 goto editor_skipped;
             }
+            g_app_editor_child.daemon = 1;
+            snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label), "%s", editor_label);
+            g_app_editor_child.state = APP_EDITOR_CHILD_CONNECTING;
+            g_app_editor_child.started_ms = LaunchSessions_MonotonicMs(NULL);
+            goto editor_skipped;
         }
         else if( EditorServerChild_Wanted(editor_child_binary, sizeof(editor_child_binary)) )
         {
@@ -2482,6 +2502,7 @@ App_Init(
             app_editor_reopen_last(app);
             /* Before the server starts: a swap's play account is its. */
             app_editor_restore_read_once();
+            Editor_HostMapEdSetWindow(1);
             if( !EditorServerChild_Start(&g_app_editor_child.child, editor_child_binary,
                     cfg->map_editor.content_dir, cfg->map_editor.repo_root, app->revconfig_profile.pack_revconfig,
                     cfg->map_editor.read_only) )

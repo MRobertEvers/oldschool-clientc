@@ -251,6 +251,8 @@ struct RecordPanel
     char pick_dims[RECORD_PICKS_MAX][64];
     int pick_count;
     char pick_query[EDITOR_CMD_NAME_MAX];
+    /** 1 while the answer to pick_query is on its way: asked again. */
+    int pick_busy;
     uint32_t pick_kind;
     /** 1: the picker fills the param's name, 0: the value. */
     int pick_for_param;
@@ -646,6 +648,7 @@ record_editor_clear(
     self->editor_kind = EDITOR_CFG_FIELD_TEXT;
     self->pick_count = 0;
     self->pick_query[0] = '\0';
+    self->pick_busy = 0;
     ToriRSChrome_VListSetSelected(ui->chrome, self->list, -1);
     ToriRSChrome_VListSetCount(ui->chrome, self->list_pick, 0);
     ToriRSChrome_SetText(ui->chrome, self->input_field, "");
@@ -881,10 +884,14 @@ record_pick_query(
     snprintf(self->pick_query, sizeof(self->pick_query), "%s", text);
     self->pick_kind = kind;
     self->pick_count = 0;
+    self->pick_busy = 0;
     if( host && kind < TORIRSMAPED_CATALOG_KIND_COUNT )
     {
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(host, kind, text, 0, 0, RECORD_PICKS_MAX, &page) == EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogQueryCached(host, kind, text, 0, 0, RECORD_PICKS_MAX, &page);
+        self->pick_busy = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK )
             for( int i = 0; i < page.row_count && self->pick_count < RECORD_PICKS_MAX; i++ )
             {
                 if( strlen(page.rows[i].name) >= sizeof(self->picks[0]) )
@@ -2077,7 +2084,7 @@ record_tick(
             || self->record.rows[self->picked].value_kind == EDITOR_CFG_FIELD_NAME) )
     {
         const char* typed = ToriRSChrome_Text(ui->chrome, self->pick_for_param ? self->input_param : self->input_value);
-        if( typed && strcmp(typed, self->pick_query) != 0 )
+        if( typed && (self->pick_busy || strcmp(typed, self->pick_query) != 0) )
             record_pick_query(ui, self, self->pick_kind, typed);
     }
     if( ToriRSChrome_VListWindow(ui->chrome, self->list, &first, &shown) )
@@ -2443,6 +2450,8 @@ Editor_Record_Open(
     char key[EDITOR_DOC_KEY_MAX];
     char register_key[EDITOR_DOC_KEY_MAX];
     struct EditorHost* host;
+    struct EditorHost_CatalogRecord id_record;
+    enum EditorHost_Status id_status = EDITOR_HOST_UNSUPPORTED;
 
     assert(ui);
     assert(name);
@@ -2459,6 +2468,17 @@ Editor_Record_Open(
         return 0;
     }
     type = ToriRSMapEdCatalog_KindName(kind);
+    /* A `#<id>` spawn name: the record's own name, from the catalog. Asked
+     * before anything is reset: while it is on its way the panel stays as it
+     * is and the open runs again when it is in, so nothing is said. */
+    host = record_host(ui);
+    memset(&id_record, 0, sizeof(id_record));
+    if( name[0] == '#' && host )
+    {
+        id_status = edp_ensure_record(ui, kind, (int32_t)atoi(name + 1), "", &id_record);
+        if( id_status == EDITOR_HOST_BUSY )
+            return 0;
+    }
     snprintf(self->type, sizeof(self->type), "%s", type);
     self->kind = kind;
     self->overlay_count = 0;
@@ -2474,21 +2494,16 @@ Editor_Record_Open(
     self->shown_tab = -1;
     record_uses_reset(self);
 
-    /* A `#<id>` spawn name: the record's own name, from the catalog. */
-    host = record_host(ui);
     if( name[0] == '#' )
     {
-        struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( !host || Editor_HostMapEdCatalogRecord(host, kind, (int32_t)atoi(name + 1), "", &record) != EDITOR_HOST_OK
-            || !record.name || strlen(record.name) >= sizeof(self->name) )
+        if( id_status != EDITOR_HOST_OK || !id_record.name || strlen(id_record.name) >= sizeof(self->name) )
         {
             Editor_UiStatus(ui, "Open record refused: %s %s has no record name the catalog knows", type, name);
-            Editor_HostCatalogRecordFree(&record);
+            Editor_HostCatalogRecordFree(&id_record);
             return 0;
         }
-        snprintf(self->name, sizeof(self->name), "%s", record.name);
-        Editor_HostCatalogRecordFree(&record);
+        snprintf(self->name, sizeof(self->name), "%s", id_record.name);
+        Editor_HostCatalogRecordFree(&id_record);
     }
     else
         snprintf(self->name, sizeof(self->name), "%s", name);

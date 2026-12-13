@@ -501,7 +501,7 @@ model_ask(
     {
         /* Nothing to ask: the answer is UNSUPPORTED, at once. */
         struct EditorHost_CatalogPage page;
-        enum EditorHost_Status const status = Editor_HostMapEdCatalogQuery(
+        enum EditorHost_Status const status = Editor_HostMapEdCatalogQueryCached(
             host, model->kind, model->filter, TORIRSMAPED_CATALOG_PROGRESS, page_index, model->page_size, &page);
         model->queries++;
         model_take(model, page_index, &page, status);
@@ -688,7 +688,7 @@ Editor_CatalogModelRecord(
         r = Editor_CatalogModelRow(model, row);
         {
             double const t0 = Editor_CatalogModelNowMs();
-            model->record_status = Editor_HostMapEdCatalogRecord(host, r->kind, r->id, r->name, &model->record);
+            model->record_status = Editor_HostMapEdCatalogRecordCached(host, r->kind, r->id, r->name, &model->record);
             model->last_record_ms = Editor_CatalogModelNowMs() - t0;
         }
         model->record_fetches++;
@@ -2493,7 +2493,8 @@ Editor_CatalogModelRecordAt(
             return NULL;
         {
             double const t0 = Editor_CatalogModelNowMs();
-            model->record_status = Editor_HostMapEdCatalogRecord(host, view.kind, view.id, view.name, &model->record);
+            model->record_status =
+                Editor_HostMapEdCatalogRecordCached(host, view.kind, view.id, view.name, &model->record);
             model->last_record_ms = Editor_CatalogModelNowMs() - t0;
         }
         model->record_fetches++;
