@@ -497,9 +497,14 @@ test_import(const char* root)
     check(strstr(answer->sentence, "Undo reverts it") != NULL, "apply: the sentence says Undo reverts it");
     check(Editor_HostMapEdSaveAll(&host) > 0, "apply: Save All writes it");
     drain(&host);
-    /* The square's first save makes it wa's own: its files in maps/wa/ (the
-     * pack line keeps naming what pack_revconfig_init.py regenerates). */
+    /* The square's first save makes it wa's own: its files in maps/wa/, and
+     * its pack line names them in place of the revision's (a second line
+     * would be two files for one group; a kept one, the old square). */
     check(file_has(root, "maps/wa/m50_50.filepack", "m50_50.jm2"), "save: m50_50 is wa's own now (maps/wa/)");
+    check(file_has(root, "pack/wa/5_maps.pack", "12850 = m50_50 file(\"wa/m50_50\")")
+              && !file_has(root, "pack/wa/5_maps.pack", "file(\"osrs243/m50_50\")")
+              && file_has(root, "pack/wa/5_maps.pack", "12851 = m50_51 file(\"osrs243/m50_51\")"),
+        "save: pack/wa/5_maps.pack's m50_50 line names wa/m50_50 now, and only that line changed");
     /* A world's own loc is written by name in a .jl2 (its id is the build's). */
     check(file_has(root, "maps/wa/m50_50.jl2", "0 4 4: wb_fountain 10"), "save: the fountain stands at 4,4 (by name)");
     check(file_has(root, "maps/wa/m50_50.jl2", "0 6 6: 2 10 1"), "save: wa's table (id 2) stands at 6,6");

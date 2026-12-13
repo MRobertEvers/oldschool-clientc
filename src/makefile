@@ -10924,6 +10924,7 @@ pack-revconfig-osrs1:
 # unpack: each is checked when its input is there and says so when it is not.
 # Every world under pack/ is checked; none is listed here.
 check-pack-revconfigs:
+	@cd $(REPO_ROOT) && python3 tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
 	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
 		worlds="$$($(WORLD_LIST))" || exit 1; \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check || exit 1; \

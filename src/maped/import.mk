@@ -65,3 +65,13 @@ test-editor-jm2-notes:
 	./$(OBJ_DIR)/editor_jm2_notes_test $(EDITOR_CONTENT_DIR)
 
 test-editor: test-editor-jm2-notes
+
+# tools/check_world_files.py (run first by check-pack-revconfigs, needs no
+# cache): a world's own file whose pack line still names the revision's file
+# is a stale line -- a build that does not regenerate the pack reads the old
+# bytes -- and fails, named; the world's own line and a redirect pass.
+.PHONY: test-check-world-files
+test-check-world-files:
+	cd $(REPO_ROOT) && python3 tools/test_check_world_files.py
+
+test-editor: test-check-world-files
