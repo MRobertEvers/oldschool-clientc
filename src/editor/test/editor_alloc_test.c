@@ -8,8 +8,9 @@
  * real tree has, in the editor's state, the id RSCache_NameIdsLoad gives it,
  * and the mark and the server-only base agree. Then a server-only name and a
  * client name are coined, one after the other; after each the root's table
- * with the new line in it is written to a scratch tree (beside a link to the
- * real tree's configs/) and loaded again by RSCache_NameIdsLoad:
+ * with the new line in it is written to a scratch tree (beside copies of what
+ * the loader reads of the real tree's configs/) and loaded again by
+ * RSCache_NameIdsLoad:
  * the coined name must have the id the editor handed out, and every other
  * name the id the editor now gives it.
  *
@@ -36,6 +37,7 @@
 #include "torirsserver/torirs_server.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -249,9 +251,87 @@ agree(
     }
 }
 
-/** A scratch tree whose configs/ is the real tree's (a link),
- *  which names the real tree's revision, and whose pack/<rev>/<ns>.names is
- *  `text`. */
+/** Copy `from` to `to` when `from` exists (its folders made). */
+static void
+copy_if_present(
+    const char* from,
+    const char* to)
+{
+    size_t size;
+    FILE* f = fopen(from, "rb");
+    char* data;
+
+    /* Byte for byte, not through slurp: the copy is what the loader reads. */
+    if( !f )
+        return;
+    fseek(f, 0, SEEK_END);
+    size = (size_t)ftell(f);
+    rewind(f);
+    data = malloc(size + 1);
+    assert(data);
+    if( size > 0 && fread(data, 1, size, f) != size )
+    {
+        fprintf(stderr, "cannot read %s\n", from);
+        exit(2);
+    }
+    fclose(f);
+    write_bytes(to, data, size);
+    free(data);
+}
+
+/**
+ * What RSCache_NameIdsLoad reads of `content_dir`'s configs/ for `ns`, copied
+ * under `scratch`/configs/: the tree's member index (configs/<rev>/
+ * all.<ns>.compack) and every world folder's `.revision` and <ns>.names.
+ * Copies, not a link to the real configs/: a symbolic link needs a privilege
+ * a Windows account does not have by default, and these few files are all
+ * the loader opens there (rscache_nameids.c).
+ */
+static void
+scratch_configs(
+    const char* scratch,
+    const char* content_dir,
+    const char* rev,
+    const char* ns)
+{
+    char from[4096];
+    char to[4096];
+    char configs[4096];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(from, sizeof(from), "%s/configs/%s/all.%s.compack", content_dir, rev, ns);
+    snprintf(to, sizeof(to), "%s/configs/%s/all.%s.compack", scratch, rev, ns);
+    copy_if_present(from, to);
+    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
+    dir = opendir(configs);
+    if( !dir )
+    {
+        fprintf(stderr, "cannot list %s\n", configs);
+        exit(2);
+    }
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char marker[4096];
+        struct stat st;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(marker, sizeof(marker), "%s/%s/.revision", configs, entry->d_name);
+        if( stat(marker, &st) != 0 )
+            continue;
+        snprintf(to, sizeof(to), "%s/configs/%s/.revision", scratch, entry->d_name);
+        copy_if_present(marker, to);
+        snprintf(from, sizeof(from), "%s/%s/%s.names", configs, entry->d_name, ns);
+        snprintf(to, sizeof(to), "%s/configs/%s/%s.names", scratch, entry->d_name, ns);
+        copy_if_present(from, to);
+    }
+    closedir(dir);
+}
+
+/** A scratch tree which names the real tree's revision, whose configs/ holds
+ *  what the loader reads of the real tree's (scratch_configs), and whose
+ *  pack/<rev>/<ns>.names is `text`. */
 static void
 scratch_tree(
     const char* scratch,
@@ -261,8 +341,6 @@ scratch_tree(
     size_t length)
 {
     char path[4096];
-    char target[4096];
-    struct stat st;
 
     {
         char rev[64];
@@ -275,14 +353,8 @@ scratch_tree(
         snprintf(meta, sizeof(meta), "[cache]\nrev_name = %s\n", rev);
         write_text(scratch, "meta.ini", meta);
         snprintf(path, sizeof(path), "%s/pack/%s/%s.names", scratch, rev, ns);
-    }
-    write_bytes(path, text, length);
-    snprintf(path, sizeof(path), "%s/configs", scratch);
-    snprintf(target, sizeof(target), "%s/configs", content_dir);
-    if( lstat(path, &st) != 0 && stat(target, &st) == 0 && symlink(target, path) != 0 )
-    {
-        fprintf(stderr, "symlink %s: %s\n", path, strerror(errno));
-        exit(2);
+        write_bytes(path, text, length);
+        scratch_configs(scratch, content_dir, rev, ns);
     }
 }
 
