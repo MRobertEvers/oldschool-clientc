@@ -1876,8 +1876,12 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 # network or a renderer: platform/test/worker_io_exec_test.c links the same
 # closure).
 WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
+# The object list goes in a response file: on Windows emar is a .bat, and
+# cmd.exe cuts a command line at 8191 characters -- mid-name ("llvm-ar:
+# <obj>/net_transp: no such file", 2026-12-13) once the list outgrew it.
 $(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
-	rm -f $@ && emar rcs $@ $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
+	$(file >$@.rsp,$(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN)))
+	rm -f $@ && emar rcs $@ @$@.rsp
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \

@@ -760,6 +760,10 @@ struct ToriRSMapEd
     /** ToriRSMapEd_SessionService's boot step and the state session.json
      *  last said (torirs_maped_session_wire.c). */
     int session_boot;
+    /** The game server's last live state seen, and when it was last brought
+     *  back after it stopped on its own (ToriRSMapEd_SessionService). */
+    uint32_t session_prev_live;
+    long long session_restarted_ms;
     int session_server_pid;
     uint32_t session_generation;
     char session_state[16];

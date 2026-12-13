@@ -210,6 +210,46 @@ session_boot_service(struct ToriRSMapEd* maped)
     }
 }
 
+/**
+ * The game server stopped on its own (it was attached, the link failed, and no
+ * restart, Submit or detach asked for it): started again once, on the newest
+ * pair that built, with a line in every window's Live log. A second stop within
+ * a minute of that restart is reported and left: a server that dies at boot
+ * would otherwise be relaunched for ever.
+ */
+static void
+session_crash_service(
+    struct ToriRSMapEd* maped,
+    long long now)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    uint32_t const was = maped->session_prev_live;
+    char line[900];
+
+    maped->session_prev_live = jobs->live_state;
+    if( maped->session_boot != SESSION_BOOT_DONE || was != TORIRSMAPED_LIVE_ATTACHED
+        || jobs->live_state != TORIRSMAPED_LIVE_FAILED || !jobs->launched || jobs->restart_phase
+        || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->building )
+        return;
+    if( maped->session_restarted_ms && now - maped->session_restarted_ms < 60 * 1000 )
+    {
+        snprintf(line, sizeof(line),
+            "the game server stopped again within a minute of its restart (%s); it is left down: its log is "
+            "%s/logs/server.log, and Restart world starts it",
+            jobs->message, maped->session_info->dir);
+        session_say(maped, line);
+        return;
+    }
+    snprintf(line, sizeof(line), "the game server stopped on its own (%s): starting it again, once", jobs->message);
+    session_say(maped, line);
+    maped->session_restarted_ms = now;
+    jobs_pair_load(jobs);
+    session_launch(maped);
+    /* The launch's own line said what it started; what runs is attached the
+     * same way a boot is. */
+    maped->session_prev_live = jobs->live_state;
+}
+
 void
 ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
 {
@@ -222,6 +262,7 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     if( !maped->session_info || !maped->open )
         return;
     session_boot_service(maped);
+    session_crash_service(maped, now);
 
     /* session.json: what other tools read, rewritten when it changed (looked
      * at twice a second at most). */
