@@ -1405,7 +1405,11 @@ enum ToriRSChromeEventKind
     TORIRS_CHROME_EVENT_GRAPH_MENU,
     /** The hovered key changed (`key` 0 when off every keyed rect). */
     TORIRS_CHROME_EVENT_GRAPH_HOVER,
-    /** Wheel over the well: `value` is the delta, negative up. */
+    /** Wheel over the well: `value` is the delta in notches, POSITIVE UP
+     *  (away from the user), as the platform and the integer wheel give it
+     *  (LibToriRS_Input mouse_wheel_y). A well that zooms comes closer on a
+     *  positive notch, as the World camera does (the editor's pointer
+     *  convention, editor/editor_pointer.h). */
     TORIRS_CHROME_EVENT_GRAPH_WHEEL,
     /** Line `line` is now `text`. */
     TORIRS_CHROME_EVENT_CODE_REPLACE,
@@ -1438,8 +1442,12 @@ enum ToriRSChromeEventKind
      *  (+ clockwise, the fingers' way; dx and dy 0). @see ToriRSChrome_Gesture. */
     TORIRS_CHROME_EVENT_VIEW_ORBIT,
     /** A pinch over a MODELVIEW: `value` / 65536 is the ratio since the last
-     *  (> 1 apart, closer). @see ToriRSChrome_Gesture. */
+     *  (> 1 apart, closer). @see ToriRSChrome_Gesture. The wheel over it
+     *  zooms by the same event (ToriRSChrome_WheelFrame). */
     TORIRS_CHROME_EVENT_VIEW_ZOOM,
+    /** A double middle-click on a MODELVIEW: frame the model again, as its
+     *  panel's Reset view does. @see ToriRSChrome_ViewReset. */
+    TORIRS_CHROME_EVENT_VIEW_RESET,
 };
 
 /** One queued GRAPH gesture or CODE edit. @see ToriRSChrome_TakeEvent. */
@@ -3885,15 +3893,23 @@ struct ToriRSChromeWheelFrame
 };
 
 /**
- * Route one frame's wheel, exact scroll and pinch, in this order:
+ * Route one frame's wheel, exact scroll and pinch.
+ *
+ * Over a MODELVIEW the editor's pointer convention (editor/editor_pointer.h)
+ * reads the whole frame, and the panel under it never scrolls: a measured
+ * pinch and Ctrl+wheel zoom (TORIRS_CHROME_EVENT_VIEW_ZOOM), a trackpad's
+ * two-finger scroll orbits (TORIRS_CHROME_EVENT_VIEW_ORBIT, the fingers'
+ * travel like a pan's), and a plain wheel zooms, a notch away from the user
+ * closer. Elsewhere, in this order:
  *
  *  1. a pinch goes to the GRAPH under its centre; taken, and the pinch came
  *     with a wheel echo (a browser's ctrl+wheel, a touch pinch's notches),
  *     that echo is spent;
  *  2. ctrl+wheel over a GRAPH is a pinch about the pointer:
- *     TORIRS_CHROME_PINCH_WHEEL_STEP ^ -notches, the exact deltas when the
+ *     TORIRS_CHROME_PINCH_WHEEL_STEP ^ notches, the exact deltas when the
  *     platform sent them (so a fraction of a notch is a fraction of the
- *     ratio), the direction the well's plain wheel zooms;
+ *     ratio), a notch away from the user closer, the way the plain wheel
+ *     zooms every well;
  *  3. a TRACKPAD's exact scroll over a GRAPH is GRAPH_SCROLL, and over a
  *     panel's rows it scrolls the panel by those pixels
  *     (ToriRSChrome_Scroll); either way the integer notches rounded out of
@@ -3908,6 +3924,15 @@ struct ToriRSChromeWheelFrame
  */
 int
 ToriRSChrome_WheelFrame(struct ToriRSChrome* ui, struct ToriRSChromeWheelFrame const* frame);
+
+/**
+ * A double middle-click at surface (x, y): when a MODELVIEW is there (and no
+ * modal over it), queue TORIRS_CHROME_EVENT_VIEW_RESET for it. The chrome
+ * never sees the middle button itself; the host's middle-drag does.
+ * @return 1 when a view took it.
+ */
+int
+ToriRSChrome_ViewReset(struct ToriRSChrome* ui, int x, int y);
 
 /** enum ToriRSChromeGestureKind: struct ToriRSChromeGesture::kind, and the
  *  executor's TORIRS_CHROME_INTENT_GESTURE numbering. Not the input's

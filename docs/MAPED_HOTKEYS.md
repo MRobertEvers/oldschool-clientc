@@ -347,6 +347,28 @@ the Preview orbits under a drag and zooms on a pinch. While the last input
 was a finger the status bar's hint strip says the gestures instead of the
 mouse words: "[tap] tile", "[2 fingers] pan", "[pinch] zoom", "[hold] menu".
 
+**One pointer convention for every view** (2026-12-13; editor/editor_pointer.h).
+The middle button moves the view it was pressed on and keeps it until the
+release, wherever the pointer goes, with the move cursor showing; it never
+clicks, selects or places. The wheel zooms, a notch away from you closer, on
+every view that zooms (the World, the Preview, the Minimap, the square
+picker, the NPC Movement map: the 2D wells zoomed OUT on a notch away until
+this date). Ctrl+wheel and a pinch zoom too.
+
+| View | Middle-drag | Shift+middle-drag | Wheel / pinch | Two-finger scroll | Double middle-click |
+|---|---|---|---|---|---|
+| Preview (a 3D model) | orbit: across = turn, up/down = tilt, stopping short of straight down or up | slide the model across the well | zoom toward the model | orbit | frame the model again (Reset view) |
+| Minimap, Squares picker (2D maps) | pan | -- | zoom about the pointer | pan | -- |
+| World (default scheme) | orbit | -- | dolly | fly | -- |
+
+A two-finger scroll orbits or pans only when the platform says a trackpad sent
+it: on Windows SDL calls a scroll in fractions of a notch a trackpad, on the
+web a pixel scroll that is not whole 120ths, on a Mac AppKit's precise deltas.
+A mouse wheel that sends whole notches always zooms. A precision touchpad's
+pinch reaches Windows and the browser as Ctrl+wheel, a Mac's as magnify; both
+zoom. The left button over the Preview still focuses it for WASD (orbit) and
+E / F (zoom).
+
 ### Picker
 | Action | Chord | Ctx |
 |---|---|---|

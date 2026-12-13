@@ -188,9 +188,20 @@ MainBoot_Window(struct MainHost* host)
             ask.gles3_offered = gles_version == 0 || gles_version >= 0x30000;
 #elif defined(__EMSCRIPTEN__)
             ask.lane = TORIRS_RENDERER_LANE_WEB;
+#elif defined(_WIN32) && defined(_WIN32_WINNT) && _WIN32_WINNT < 0x0600
+            /* PLATFORM=win32 caps the API at XP (0x0501); win64 at 10 (0x0A00). */
+            ask.lane = TORIRS_RENDERER_LANE_WINDOWS_XP;
+#elif defined(_WIN32)
+            ask.lane = TORIRS_RENDERER_LANE_WINDOWS;
 #else
             ask.lane = TORIRS_RENDERER_LANE_DESKTOP;
 #endif
+            {
+                char const* video = getenv("SDL_VIDEODRIVER");
+                char const* photo = getenv("TORIRS_PRESENT_BMP");
+                ask.headless = (video && (strcmp(video, "dummy") == 0 || strcmp(video, "offscreen") == 0)) ||
+                               (photo && photo[0]);
+            }
             ask.flag_kind = host->renderer.launch_flagged ? (int)flag_kind : -1;
             ask.saved_pick = host->renderer.launch_flagged ? RS_CS2_RENDERER_LAUNCH_DEFAULT : MainRenderer_SavedPick();
             for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
@@ -211,25 +222,53 @@ MainBoot_Window(struct MainHost* host)
              * request until it has loaded (MainRenderer_FollowRequest). */
             host->renderer.started_saved_pick = start_from_saved;
             TORIRS_REPORT(
-                "renderer: %d first, from the %s (default %d, GLES version 0x%x)\n",
+                "renderer: %d (%s) first, from the %s (default %d %s%s, GLES version 0x%x)\n",
                 (int)start,
+                ToriRS_RendererKindFlag(start),
                 from == TORIRS_RENDERER_LAUNCH_FROM_FLAG    ? "flag"
                 : from == TORIRS_RENDERER_LAUNCH_FROM_SAVED ? "saved pick"
                                                             : "lane default",
                 (int)host->renderer.launch,
+                ToriRS_RendererKindFlag(host->renderer.launch),
+                ask.headless && !host->renderer.launch_flagged ? ", headless" : "",
                 (unsigned)gles_version);
         }
         assert(MainRenderer_Built(start));
 
-        if( MainRenderer_WindowPresent(start) == PLATFORM_PRESENT_GL
-                ? !PlatformWindow_InitForOpenGL3(
-                      host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title)
-                : !PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title) )
         {
-            TORIRS_ERR("window init failed\n");
-            PlatformWindow_Free(host->platform);
-            MainTeardown_Shutdown(host, &host->app);
-            return 1;
+            bool window_ok;
+
+            if( MainRenderer_WindowPresent(start) == PLATFORM_PRESENT_GL )
+            {
+                window_ok = PlatformWindow_InitForOpenGL3(
+                    host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title);
+                /* No GL window at all (no driver, a remote desktop, SDL's
+                 * dummy driver) is the same refusal as a context that will
+                 * not start: the previous default draws instead. */
+                if( !window_ok )
+                {
+                    TORIRS_ERR(
+                        "renderer: %s would not start (no OpenGL window); falling back to %s\n",
+                        ToriRS_RendererKindFlag(start),
+                        ToriRS_RendererKindFlag(TORIRS_RENDERER_KIND_SOFTWARE));
+                    if( start_from_saved )
+                        host->renderer.refused = saved_pick;
+                    start_from_saved = false;
+                    if( start == host->renderer.launch )
+                        host->renderer.launch = TORIRS_RENDERER_KIND_SOFTWARE;
+                    start = TORIRS_RENDERER_KIND_SOFTWARE;
+                    window_ok = PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title);
+                }
+            }
+            else
+                window_ok = PlatformWindow_Init(host->platform, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H, title);
+            if( !window_ok )
+            {
+                TORIRS_ERR("window init failed\n");
+                PlatformWindow_Free(host->platform);
+                MainTeardown_Shutdown(host, &host->app);
+                return 1;
+            }
         }
         /* The editor's saved window position (MainEditorLaunch_LayoutWindow):
          * once the window exists, before anything is drawn in it. */
@@ -249,7 +288,11 @@ MainBoot_Window(struct MainHost* host)
         {
             enum ToriRS_RendererKind const next = ToriRS_RendererLaunchFallback(start, built);
 
-            TORIRS_ERR("renderer: %d would not start; falling back to %d\n", (int)start, (int)next);
+            /* One line naming both, by the flag that asks for each. */
+            TORIRS_ERR(
+                "renderer: %s would not start; falling back to %s\n",
+                ToriRS_RendererKindFlag(start),
+                ToriRS_RendererKindFlag(next));
             /* The player's pick stays in the store (the machine that can
              * honour it reads the same file) and is not retried this run. */
             if( start_from_saved )
@@ -275,8 +318,9 @@ MainBoot_Window(struct MainHost* host)
         /* REPORT: which renderer a run drew with is the first question about
          * any frame it produced, and optimized builds compile TORIRS_LOG out. */
         TORIRS_REPORT(
-            "renderer: %d at launch (available 0x%x)\n",
+            "renderer: %d (%s) at launch (available 0x%x)\n",
             (int)host->renderer.active,
+            ToriRS_RendererKindFlag(host->renderer.active),
             MainRenderer_Available(host));
 
         /*
