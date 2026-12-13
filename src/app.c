@@ -711,8 +711,10 @@ app_editor_child_poll(struct App* app)
         }
         g_app_editor_child.state = APP_EDITOR_CHILD_SERVING;
         snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
-            "%s (ToriRSMapEd pid %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
-            g_app_editor_child.child.pid, g_app_editor_child.child.port,
+            "%s (ToriRSMapEd %s %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
+            g_app_editor_child.child.joined ? "joined, port" : "pid",
+            g_app_editor_child.child.joined ? g_app_editor_child.child.port : g_app_editor_child.child.pid,
+            g_app_editor_child.child.port,
             g_app_editor_child.child.world[0] ? ", revconfig " : "", g_app_editor_child.child.world);
         if( !app_editor_world_from_server(&g_app_editor_child.host, g_app_editor_child.label) )
         {
@@ -744,7 +746,12 @@ app_editor_child_stop(void)
 {
     if( g_app_editor_child.state == APP_EDITOR_CHILD_CONNECTING )
         Editor_HostClose(&g_app_editor_child.host);
-    EditorServerChild_Stop(&g_app_editor_child.child);
+    /* A served session may have other windows in it (they joined): leave it
+     * to them rather than stopping it under them. */
+    if( g_app_editor_child.state == APP_EDITOR_CHILD_SERVING )
+        EditorServerChild_Leave(&g_app_editor_child.child);
+    else
+        EditorServerChild_Stop(&g_app_editor_child.child);
     g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
 }
 

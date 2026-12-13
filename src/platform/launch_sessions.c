@@ -2183,6 +2183,14 @@ LaunchSessions_OwnBinaryPath(char const* argv0, char* out, int out_size)
     return 0;
 }
 
+/* POSIX: a child is not ended with its parent; nothing to undo. */
+int
+LaunchSessions_DetachChild(int pid)
+{
+    (void)pid;
+    return 1;
+}
+
 #endif /* !_WIN32 */
 
 #if defined(_WIN32)
@@ -2324,6 +2332,27 @@ windows_child(int pid)
         if( g_windows_children[i].pid == pid )
             return &g_windows_children[i];
     return NULL;
+}
+
+int
+LaunchSessions_DetachChild(int pid)
+{
+    struct LaunchWindowsChild const* child = windows_child(pid);
+    if( !child )
+        return 0;
+    for( int i = 0; i < LAUNCH_SESSIONS_SESSION_MAX; i++ )
+    {
+        if( g_windows_jobs[i].group == child->group && g_windows_jobs[i].job )
+        {
+            /* The job stays (it still groups them); it no longer ends them
+             * when this process's handle to it closes. */
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = { 0 };
+            return SetInformationJobObject(g_windows_jobs[i].job, JobObjectExtendedLimitInformation, &limits,
+                       sizeof(limits))
+                   != 0;
+        }
+    }
+    return 0;
 }
 
 static int

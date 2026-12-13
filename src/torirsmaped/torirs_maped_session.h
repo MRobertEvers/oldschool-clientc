@@ -165,6 +165,12 @@ ToriRSMapEdSession_WriteState(
 void
 ToriRSMapEdSession_Ended(const struct ToriRSMapEdSessionInfo* info);
 
+/** The editor server port of the live session `info`'s folder already holds
+ *  (its session.json's ports.maped, while pids.torirsmaped runs), else 0:
+ *  what a second window joins (docs/MAPED_SESSIONS.md "Joining"). */
+int
+ToriRSMapEdSession_LivePort(const struct ToriRSMapEdSessionInfo* info);
+
 /** 1 while process `pid` runs (a pid we cannot ask about counts as running). */
 int
 ToriRSMapEdSession_PidAlive(int pid);

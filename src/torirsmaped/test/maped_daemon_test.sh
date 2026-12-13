@@ -542,6 +542,8 @@ contains "$SESS_LOGS/b.port.refused" "revconfig sess on " "the refusal names the
 # Bash $! is the MSYS pid, not the Windows one the lock names.
 HOLDER="$(sed -n 's/.*"torirsmaped": \([0-9]*\).*/\1/p' "$SESS_JSON")"
 contains "$SESS_LOGS/b.port.refused" "is held by pid $HOLDER" "and the session that holds it"
+contains "$SESS_LOGS/b.port.refused" "join=$SESS_PORT" "and names its editor server, for the window to join"
+check "$( [ ! -e "$SESS_LOGS/b.port" ] && echo 1 )" "a refused server never said a port a window could dial"
 # Another revconfig of the same tree, at the same time, on its own ports.
 TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT2" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
     --revconfig other --port-file "$SESS_LOGS/c.port" > "$SESS_LOGS/sess_c.log" 2>&1 &

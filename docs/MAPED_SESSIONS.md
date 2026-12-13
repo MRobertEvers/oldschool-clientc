@@ -110,6 +110,24 @@ names no port (`"session": "<world>"` picks one when several run).
 File > Session > Copy launch.json snippet gives a configuration with the port
 and token spelled out.
 
+## Joining
+
+A second window that opens a revconfig with a live session JOINS it: one
+editor server, one game server, both windows live (an edit in one is in the
+other; either can Submit). The editor server the second window starts finds
+the lock held, reads the holder's session.json (`ports.maped`, while
+`pids.torirsmaped` runs), writes `join=<port>` and the holder's sentence to
+`<port-file>.refused` and exits 3 without ever writing its port file; the
+window dials that port. Only a second SERVER on the same world and tree is
+refused. The web session service joins the same way, through session.json.
+
+A session belongs to its windows, not to the one that started it: a window
+that closes says BYE and waits up to three seconds for its server to end
+itself; a server that other windows still use stays up (on Windows it is
+taken out of the closing editor's job object), and it ends when its last
+window closes. Its `--parent-pid` watch stops it only while no window is
+attached.
+
 ## Closing and swapping
 
 Closing the editor stops its editor server (SIGTERM / the job object on
@@ -239,12 +257,6 @@ says so.
 
 ## Not yet
 
-- **Joining a held revconfig.** The design: "One lock per revconfig. A second
-  window on the same revconfig joins the running editor server." Today a
-  second open is refused with the holder named. Joining needs the editor to
-  read the holder's session.json and dial its editor server (the daemon
-  already serves several connections); left for the revconfig-management
-  step.
 - **Swapping in place.** The design relaunches the editor only across
   revisions and swaps in place otherwise (torirs <-> torirs_extras). Today
   every swap starts a new editor process; the layout, hotkeys and preferences

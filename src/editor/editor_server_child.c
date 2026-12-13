@@ -271,9 +271,9 @@ EditorServerChild_Port(struct EditorServerChild* child)
     int signal_number = 0;
 
     assert(child);
-    assert(child->pid > 0);
     if( child->port > 0 )
         return child->port;
+    assert(child->pid > 0);
     in = fopen(child->port_file, "rb");
     if( in )
     {
@@ -289,6 +289,20 @@ EditorServerChild_Port(struct EditorServerChild* child)
     }
     if( spawner->reap_child(spawner->context, child->pid, 0, &exit_code, &signal_number) )
     {
+        char refusal[1400];
+        /* Its revconfig has a live session: this window joins it (one
+         * editor server, one game server, several windows). */
+        if( EditorServerChild_Refusal(child, refusal, sizeof(refusal)) && strncmp(refusal, "join=", 5) == 0
+            && atoi(refusal + 5) > 0 )
+        {
+            child->port = atoi(refusal + 5);
+            child->joined = 1;
+            TORIRS_REPORT("editor: revconfig %s is open in another window: this window joins its session (editor "
+                          "server on 127.0.0.1:%d)\n",
+                child->world, child->port);
+            child->pid = 0;
+            return child->port;
+        }
         if( !EditorServerChild_Refusal(child, NULL, 0) )
             TORIRS_ERR("editor: the editor server (pid %d) exited (code %d, signal %d) before it listened; see %s\n",
                 child->pid, exit_code, signal_number, child->log_path);
@@ -336,6 +350,43 @@ EditorServerChild_Stop(struct EditorServerChild* child)
 #endif
     }
     TORIRS_REPORT("editor: the editor server (pid %d) stopped\n", child->pid);
+    remove(child->port_file);
+    child->pid = 0;
+}
+
+void
+EditorServerChild_Leave(struct EditorServerChild* child)
+{
+    struct LaunchSessions_Spawner const* spawner = LaunchSessions_SystemSpawner();
+    int exit_code = 0;
+    int signal_number = 0;
+    int64_t const until = LaunchSessions_MonotonicMs(NULL) + 3000;
+
+    /* null-sentinel: a teardown, like free(NULL) */
+    if( !child || child->pid <= 0 )
+        return;
+    /* This window said BYE: a server with no other window ends itself
+     * (cleanly: the game server stopped, session.json removed). */
+    while( !spawner->reap_child(spawner->context, child->pid, 0, &exit_code, &signal_number) )
+    {
+        if( LaunchSessions_MonotonicMs(NULL) > until )
+        {
+            /* Still up: other windows joined it. It is theirs now; it ends
+             * when the last of them closes (its own rule). */
+            (void)LaunchSessions_DetachChild(child->pid);
+            TORIRS_REPORT("editor: the editor server (pid %d) stays up for the other window(s) in its session\n",
+                child->pid);
+            child->pid = 0;
+            return;
+        }
+#ifdef _WIN32
+        Sleep(20);
+#else
+        usleep(20 * 1000);
+#endif
+    }
+    TORIRS_REPORT("editor: the editor server (pid %d) stopped with this window, the last in its session\n",
+        child->pid);
     remove(child->port_file);
     child->pid = 0;
 }
