@@ -620,7 +620,13 @@ cp_track_works(void)
 
     g_probe = 1;
     g_probe_noted = 0;
+    /* Through the hook when it is compiled in (this file calls the real
+     * fopen), else through whatever the linker made of fopen. */
+#ifdef CP_TRACK_HOOK
+    probe = cp_hook_fopen("cp_track_probe.does-not-exist", "rb");
+#else
     probe = fopen("cp_track_probe.does-not-exist", "rb");
+#endif
     if( probe )
         fclose(probe);
     g_probe = 0;
