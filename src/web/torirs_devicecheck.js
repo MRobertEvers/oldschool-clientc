@@ -279,7 +279,9 @@
     }
     const small = memoryGb && memoryGb <= 2;
     if (gl2.usable && !(small && gl1.usable)) {
-      return { kind: 7, why: `Your GPU (${gl2.name || 'unnamed'}) runs WebGL 2.` };
+      /* The client's own default here (render/renderer_launch.c, owner
+       * 2026-12-13): the depth-buffer renderer, not the WebGL 2 painter. */
+      return { kind: 8, why: `Your GPU (${gl2.name || 'unnamed'}) runs WebGL 2.` };
     }
     if (gl1.usable) {
       return { kind: 9, why: small ? `WebGL 1 needs less memory, and this device reports ${memoryGb} GB.`

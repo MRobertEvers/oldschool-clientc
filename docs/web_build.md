@@ -102,7 +102,7 @@ What the web block swaps:
 |---|---|---|
 | IO executor | `platform_x_io.c` (reads the cache) | `platform_web_io.js` (IndexedDB, then JS5 / the dat1 proxy) |
 | audio | `platform_audio_sdl2.c` | `platform_audio_wasm.c` (WebAudio) |
-| 3D | Soft3D, or `--opengl3` for GL 3.2 | Soft3D, `--webgl1` for WebGL1, or `--webgl2` for the WebGL2 renderer |
+| 3D | GL 3.2 z-buffer by default (`--opengl3-zbuffer`); `--soft3d`, `--opengl3` | WebGL2 z-buffer by default (`--webgl2-zbuffer`); `--soft3d`, `--webgl1`, `--webgl2` (the painter). A WebGL2 context the browser refuses falls back to Soft3D with one `renderer: ... falling back to --soft3d` line ([RENDER-DEFAULT-001](platform_quirks.md#render-default-001---the-default-renderer-is-the-lanes-depth-buffer-renderer)) |
 | frame loop | `while (frame_loop_step())` | `emscripten_set_main_loop` |
 
 ## Running it
