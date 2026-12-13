@@ -293,23 +293,88 @@ live_keep(struct maped_remote* remote, uint32_t type, const uint8_t* body, uint3
 
 #if defined(__EMSCRIPTEN__)
 /*
- * The web build's link to the daemon: io_server's /maped/ proxy
- * (src/ioserver/io_maped_proxy.c), over SYNCHRONOUS XMLHttpRequests.
+ * The web build's link to the editor server. Two transports, chosen by the
+ * page:
  *
- * Not the WebSocket the daemon speaks: this binding is request/reply
- * (await_reply waits for its answer inside the C call), and a page without
- * ASYNCIFY or threads receives a WebSocket's bytes only when it returns to the
- * event loop -- which a waiting C call never does, so the answer could never
- * arrive. A synchronous XHR is the one call a page can block in. The proxy
- * lives on the page's own origin (torirs_host.js sets
- * window.torirsMapedProxyBase), so there is no second port or CORS either.
+ * A page of the session service (tools/websession: /s/<world>/) holds ONE
+ * WebSocket, /s/<world>/maped/ws, and nothing is polled: bytes the server says
+ * arrive in the socket's message handler between frames and wait in
+ * Module.torirsMaped[id].pending for the next read; bytes the editor says go
+ * out at once. Every message carries its byte offset ([u32 offset][bytes]) in
+ * both directions, because one thing still needs a blocking read: a request
+ * the editor still WAITS for inside a C call (await_ticket: HELLO, open_doc,
+ * catalog_rpc, rpc_status, the square list/load/open). A page cannot receive
+ * a WebSocket message while a C call runs, so while such a call waits
+ * (wait_ms > 0) and nothing is pending, the read is a synchronous POST
+ * /maped/sync carrying the offsets: the service answers the bytes from the
+ * offset the page has, takes the page's unacknowledged bytes again, and the
+ * socket's copies of either are dropped by offset. No request waits, no XHR
+ * is made: an asynchronous request never takes this path.
+ * (?maped_transport=xhr on the page keeps the old pipe, for comparison.)
  *
- * Bytes the proxy answered beyond what one read takes wait in
- * Module.torirsMapedPending[session] for the next.
+ * Any other page (io_server's /maped/ proxy, src/ioserver/io_maped_proxy.c)
+ * keeps the byte pipe over SYNCHRONOUS XMLHttpRequests, one per read.
+ *
+ * Both live on the page's own origin (torirs_host.js sets
+ * window.torirsMapedProxyBase), so there is no second port or CORS.
  */
 EM_JS(int, maped_web_open, (int port), {
+    var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
+    var key = '';
+    var rnd = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(rnd);
+    for (var r = 0; r < rnd.length; r++) key += (rnd[r] + 256).toString(16).substring(1);
+    var where = new URL(base + '/ws?tagged=1&key=' + key, window.location.href);
+    var parts = where.pathname.split('/');
+    var wantWs = parts.length === 5 && parts[1] === 's' && parts[3] === 'maped' && parts[4] === 'ws'
+        && typeof WebSocket !== 'undefined'
+        && new URLSearchParams(window.location.search).get('maped_transport') !== 'xhr';
+    Module.torirsMaped = Module.torirsMaped || {};
+    if (wantWs) {
+        Module.torirsMapedNext = (Module.torirsMapedNext || 1000000) + 1;
+        var id = Module.torirsMapedNext;
+        where.protocol = where.protocol === 'https:' ? 'wss:' : 'ws:';
+        var st = { ws: null, pipe: key, open: false, closed: false, pending: [], pendingBytes: 0,
+                   down: 0, up: 0, unacked: [], unackedFrom: 0, queued: [], syncs: 0 };
+        var tagged = function(offset, bytes) {
+            var m = new Uint8Array(4 + bytes.length);
+            new DataView(m.buffer).setUint32(0, offset >>> 0, true);
+            m.set(bytes, 4);
+            return m;
+        };
+        st.tagged = tagged;
+        try {
+            st.ws = new WebSocket(where.href);
+        } catch (e) {
+            console.error('map editor: the editor server socket did not open: ' + e);
+            return -1;
+        }
+        st.ws.binaryType = 'arraybuffer';
+        st.ws.onopen = function() {
+            st.open = true;
+            for (var i = 0; i < st.queued.length; i++) st.ws.send(st.queued[i]);
+            st.queued = [];
+        };
+        st.ws.onmessage = function(ev) {
+            if (typeof ev.data === 'string') return;
+            var all = new Uint8Array(ev.data);
+            var offset = new DataView(ev.data).getUint32(0, true);
+            var bytes = all.subarray(4);
+            /* Already taken by a synchronous read: keep only what is new. */
+            var skip = (st.down - offset) >>> 0;
+            if (skip >= 0x80000000) { skip = 0; }
+            if (skip >= bytes.length) return;
+            bytes = bytes.subarray(skip);
+            st.pending.push(bytes.slice());
+            st.pendingBytes += bytes.length;
+            st.down = (st.down + bytes.length) >>> 0;
+        };
+        st.ws.onclose = function() { st.closed = true; };
+        st.ws.onerror = function() { st.closed = true; };
+        Module.torirsMaped[id] = st;
+        return id;
+    }
     try {
-        var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
         var xhr = new XMLHttpRequest();
         xhr.open('POST', base + '/open?port=' + port, false);
         xhr.send();
@@ -326,32 +391,92 @@ EM_JS(int, maped_web_open, (int port), {
 
 EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, int wait_ms, unsigned char* dst,
                              int dst_cap), {
+    var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
+    var st = Module.torirsMaped && Module.torirsMaped[session];
+    if (st && st.ws) {
+        if (out_len > 0) {
+            var chunk = HEAPU8.slice(out, out + out_len);
+            var msg = st.tagged(st.up, chunk);
+            st.unacked.push({ offset: st.up, bytes: chunk });
+            if (st.open && st.unacked.length > 512) st.unacked.shift();
+            st.up = (st.up + chunk.length) >>> 0;
+            if (st.open) { st.ws.send(msg); } else { st.queued.push(msg); }
+        }
+        if (st.pendingBytes === 0 && wait_ms > 0 && !st.closed) {
+            /* A C call waits for its answer (await_ticket): the one blocking read. */
+            var body = new Uint8Array(0);
+            var from = st.up;
+            if (st.unacked.length) {
+                from = st.unacked[0].offset;
+                var total = 0;
+                for (var i = 0; i < st.unacked.length; i++) total += st.unacked[i].bytes.length;
+                body = new Uint8Array(total);
+                var at = 0;
+                for (var j = 0; j < st.unacked.length; j++) { body.set(st.unacked[j].bytes, at); at += st.unacked[j].bytes.length; }
+            }
+            try {
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', base + '/sync?s=' + st.pipe + '&from=' + st.down + '&up=' + from + '&wait=' + wait_ms, false);
+                xhr.overrideMimeType('text/plain; charset=x-user-defined');
+                xhr.send(body);
+                st.syncs++;
+                Module.torirsMapedSyncReads = (Module.torirsMapedSyncReads || 0) + 1;
+                if (xhr.status === 410) { st.closed = true; }
+                else if (xhr.status === 200) {
+                    var acked = parseInt(xhr.getResponseHeader('X-Up-Acked') || '-1', 10);
+                    if (acked >= 0) {
+                        while (st.unacked.length && ((acked - st.unacked[0].offset) >>> 0) < 0x80000000
+                               && ((acked - (st.unacked[0].offset + st.unacked[0].bytes.length)) >>> 0) < 0x80000000) {
+                            st.unacked.shift();
+                        }
+                    }
+                    var text = xhr.responseText;
+                    if (text.length) {
+                        var got = new Uint8Array(text.length);
+                        for (var k = 0; k < text.length; k++) got[k] = text.charCodeAt(k) & 0xff;
+                        st.pending.push(got);
+                        st.pendingBytes += got.length;
+                        st.down = (st.down + got.length) >>> 0;
+                    }
+                }
+            } catch (e) {
+                console.error('map editor: the editor server sync read failed: ' + e);
+            }
+        }
+        if (st.pendingBytes === 0) { return st.closed ? -1 : 0; }
+        var head = st.pending[0];
+        var take = Math.min(head.length, dst_cap);
+        HEAPU8.set(head.subarray(0, take), dst);
+        if (take < head.length) { st.pending[0] = head.subarray(take); } else { st.pending.shift(); }
+        st.pendingBytes -= take;
+        return take;
+    }
     Module.torirsMapedPending = Module.torirsMapedPending || {};
     var pending = Module.torirsMapedPending[session];
     /* wait_ms < 0: only what an earlier answer left over, no request. */
     if (wait_ms >= 0 && (!(pending && pending.length) || out_len > 0)) {
         try {
-            var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', base + '/io?s=' + session + '&wait=' + wait_ms, false);
-            xhr.overrideMimeType('text/plain; charset=x-user-defined');
-            xhr.send(out_len > 0 ? HEAPU8.slice(out, out + out_len) : null);
-            if (xhr.status === 410) { return -1; }
-            if (xhr.status !== 200) {
-                console.error('map editor: ' + base + '/io answered ' + xhr.status);
+            var xhr2 = new XMLHttpRequest();
+            xhr2.open('POST', base + '/io?s=' + session + '&wait=' + wait_ms, false);
+            xhr2.overrideMimeType('text/plain; charset=x-user-defined');
+            xhr2.send(out_len > 0 ? HEAPU8.slice(out, out + out_len) : null);
+            Module.torirsMapedSyncReads = (Module.torirsMapedSyncReads || 0) + 1;
+            if (xhr2.status === 410) { return -1; }
+            if (xhr2.status !== 200) {
+                console.error('map editor: ' + base + '/io answered ' + xhr2.status);
                 return -1;
             }
-            var text = xhr.responseText;
-            if (text.length) {
-                var bytes = new Uint8Array(text.length);
-                for (var i = 0; i < text.length; i++) { bytes[i] = text.charCodeAt(i) & 0xff; }
+            var t2 = xhr2.responseText;
+            if (t2.length) {
+                var bytes2 = new Uint8Array(t2.length);
+                for (var n = 0; n < t2.length; n++) { bytes2[n] = t2.charCodeAt(n) & 0xff; }
                 if (pending && pending.length) {
-                    var joined = new Uint8Array(pending.length + bytes.length);
+                    var joined = new Uint8Array(pending.length + bytes2.length);
                     joined.set(pending, 0);
-                    joined.set(bytes, pending.length);
-                    bytes = joined;
+                    joined.set(bytes2, pending.length);
+                    bytes2 = joined;
                 }
-                pending = bytes;
+                pending = bytes2;
             }
         } catch (e) {
             console.error('map editor: the editor daemon proxy did not answer: ' + e);
@@ -359,13 +484,19 @@ EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, in
         }
     }
     if (!(pending && pending.length)) { Module.torirsMapedPending[session] = null; return 0; }
-    var take = Math.min(pending.length, dst_cap);
-    HEAPU8.set(pending.subarray(0, take), dst);
-    Module.torirsMapedPending[session] = take < pending.length ? pending.slice(take) : null;
-    return take;
+    var take2 = Math.min(pending.length, dst_cap);
+    HEAPU8.set(pending.subarray(0, take2), dst);
+    Module.torirsMapedPending[session] = take2 < pending.length ? pending.slice(take2) : null;
+    return take2;
 });
 
 EM_JS(void, maped_web_close, (int session), {
+    var st = Module.torirsMaped && Module.torirsMaped[session];
+    if (st && st.ws) {
+        try { st.ws.close(); } catch (e) { }
+        delete Module.torirsMaped[session];
+        return;
+    }
     try {
         var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
         var xhr = new XMLHttpRequest();
