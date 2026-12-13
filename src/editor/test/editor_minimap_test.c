@@ -221,8 +221,9 @@ test_sentences(void)
     check(fits_rows(text), "place icon fits the rows");
     EditorMinimap_RecolourText(1, 12, "torirs", 812, -1, text, sizeof(text));
     check(strstr(text, "blendcolour=") && strstr(text, "configs/torirs/") && strstr(text, "812 tiles")
-              && strstr(text, "every other tile of this world") && strstr(text, "restart"),
-        "an overlay's recolour is its blendcolour, the world's copy, the count and the restart");
+              && strstr(text, "every other tile of this world") && strstr(text, "reloads live on Submit")
+              && !strstr(text, "restart"),
+        "an overlay's recolour is its blendcolour, the world's copy, the count, and live on Submit");
     check(fits_rows(text), "recolour fits the rows");
     EditorMinimap_RecolourText(0, 49, "torirs", 1, 4000, text, sizeof(text));
     check(strstr(text, "colour=") && !strstr(text, "blendcolour") && strstr(text, "4000 tiles of this world"),
