@@ -16,10 +16,48 @@ renderer_launch_has(unsigned mask, enum ToriRS_RendererKind kind)
     return (mask & TORIRS_RENDERER_KIND_BIT(kind)) != 0;
 }
 
+char const*
+ToriRS_RendererKindFlag(enum ToriRS_RendererKind kind)
+{
+    static char const* const flags[TORIRS_RENDERER_KIND_COUNT] = {
+        [TORIRS_RENDERER_KIND_SOFTWARE] = "--soft3d",
+        [TORIRS_RENDERER_KIND_OPENGL3] = "--opengl3",
+        [TORIRS_RENDERER_KIND_OPENGL3_DEPTH] = "--opengl3-zbuffer",
+        [TORIRS_RENDERER_KIND_GLES2] = "--gles2",
+        [TORIRS_RENDERER_KIND_GLES2_DEPTH] = "--gles2-zbuffer",
+        [TORIRS_RENDERER_KIND_D3D9] = "--d3d9",
+        [TORIRS_RENDERER_KIND_D3D9_DEPTH] = "--d3d9-zbuffer",
+        [TORIRS_RENDERER_KIND_WEBGL2] = "--webgl2",
+        [TORIRS_RENDERER_KIND_WEBGL2_DEPTH] = "--webgl2-zbuffer",
+        [TORIRS_RENDERER_KIND_WEBGL1] = "--webgl1",
+        [TORIRS_RENDERER_KIND_WEBGL1_DEPTH] = "--webgl1-zbuffer",
+        [TORIRS_RENDERER_KIND_GLES3] = "--gles3",
+        [TORIRS_RENDERER_KIND_GLES3_DEPTH] = "--gles3-zbuffer",
+        [TORIRS_RENDERER_KIND_SOFTWARE_DEPTH] = "--soft3d-zbuffer",
+        [TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF] = "--soft3d-rszbuffer",
+        [TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING] = "--webgl2-os235sailing",
+        [TORIRS_RENDERER_KIND_OPENGL3_OS235SAILING] = "--opengl3-os235sailing",
+        [TORIRS_RENDERER_KIND_WEBGL2_OS241TFA] = "--webgl2-os241tfa",
+        [TORIRS_RENDERER_KIND_OPENGL3_OS241TFA] = "--opengl3-os241tfa",
+        [TORIRS_RENDERER_KIND_GLES3_OS235SAILING] = "--gles3-os235sailing",
+        [TORIRS_RENDERER_KIND_GLES3_OS241TFA] = "--gles3-os241tfa",
+        [TORIRS_RENDERER_KIND_D3D9_OS235SAILING] = "--d3d9-os235sailing",
+        [TORIRS_RENDERER_KIND_D3D9_OS241TFA] = "--d3d9-os241tfa",
+    };
+
+    assert((int)kind >= 0);
+    assert((int)kind < (int)TORIRS_RENDERER_KIND_COUNT);
+    /* A kind appended without a flag here is caught by the test. */
+    assert(flags[kind]);
+    return flags[kind];
+}
+
 /* The lane's own default, with no flag and no pick. */
 static enum ToriRS_RendererKind
 renderer_launch_lane_default(struct ToriRS_RendererLaunchAsk const* ask)
 {
+    enum ToriRS_RendererKind depth = TORIRS_RENDERER_KIND_SOFTWARE;
+
     if( ask->lane == TORIRS_RENDERER_LANE_ANDROID )
     {
         /* The GPU painter (owner, 2026-12-03: "GPU Painter"). ES 3 only where
@@ -29,7 +67,23 @@ renderer_launch_lane_default(struct ToriRS_RendererLaunchAsk const* ask)
             return TORIRS_RENDERER_KIND_GLES3;
         if( renderer_launch_has(ask->built, TORIRS_RENDERER_KIND_GLES2) )
             return TORIRS_RENDERER_KIND_GLES2;
+        return TORIRS_RENDERER_KIND_SOFTWARE;
     }
+    /* Nothing is presented: a GPU context there is at best a hidden window
+     * and at worst a failed start, and every headless golden is Soft3D's. */
+    if( ask->headless )
+        return TORIRS_RENDERER_KIND_SOFTWARE;
+    /* The lane's depth-buffer renderer (owner, 2026-12-13): the world drawn
+     * through a z-buffer, without the painter's per-frame ordering, which is
+     * what made it the fastest kind on each lane it was measured on. */
+    if( ask->lane == TORIRS_RENDERER_LANE_WEB )
+        depth = TORIRS_RENDERER_KIND_WEBGL2_DEPTH;
+    else if( ask->lane == TORIRS_RENDERER_LANE_DESKTOP )
+        depth = TORIRS_RENDERER_KIND_OPENGL3_DEPTH;
+    else if( ask->lane == TORIRS_RENDERER_LANE_WINDOWS )
+        depth = TORIRS_RENDERER_KIND_D3D9_DEPTH;
+    if( renderer_launch_has(ask->built, depth) )
+        return depth;
     return TORIRS_RENDERER_KIND_SOFTWARE;
 }
 
