@@ -1220,11 +1220,12 @@ path_fold(
         at += (size_t)snprintf(out + at, cap - at, "%s%s", i ? "/" : "", parts[i]);
 }
 
-void
-cp_prevbuild_layout_table(
+static void
+layout_add(
     struct CP_PrevBuild* pb,
     const char* path,
-    int32_t table)
+    int32_t table,
+    int prefix)
 {
     char folded[2400];
 
@@ -1236,11 +1237,33 @@ cp_prevbuild_layout_table(
     pb->table_paths = realloc(pb->table_paths, ((size_t)pb->table_count + 1) * sizeof(char*));
     pb->table_indexes =
         realloc(pb->table_indexes, ((size_t)pb->table_count + 1) * sizeof(*pb->table_indexes));
+    pb->table_prefix =
+        realloc(pb->table_prefix, ((size_t)pb->table_count + 1) * sizeof(*pb->table_prefix));
     assert(pb->table_paths);
     assert(pb->table_indexes);
+    assert(pb->table_prefix);
     pb->table_paths[pb->table_count] = strdup(folded);
     assert(pb->table_paths[pb->table_count]);
+    pb->table_prefix[pb->table_count] = (uint8_t)prefix;
     pb->table_indexes[pb->table_count++] = table;
+}
+
+void
+cp_prevbuild_layout_table(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table)
+{
+    layout_add(pb, path, table, 0);
+}
+
+void
+cp_prevbuild_layout_root(
+    struct CP_PrevBuild* pb,
+    const char* dir,
+    int32_t table)
+{
+    layout_add(pb, dir, table, 1);
 }
 
 /* The index a name table is read for, or -1 when `path` is none. */
@@ -1256,7 +1279,11 @@ layout_table_index(
     path_fold(path, folded, sizeof(folded));
     for( int i = 0; i < pb->table_count; i++ )
     {
-        if( strcmp(pb->table_paths[i], folded) == 0 )
+        size_t length = strlen(pb->table_paths[i]);
+
+        if( strcmp(pb->table_paths[i], folded) == 0 ||
+            (pb->table_prefix[i] && strncmp(pb->table_paths[i], folded, length) == 0 &&
+             folded[length] == '/') )
             return pb->table_indexes[i];
     }
     return -1;
@@ -1501,16 +1528,15 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
         memset(&kept, 0, sizeof(kept));
         for( int i = 0; i < pb->session.count; i++ )
         {
-            int32_t index = pb->session.reads[i].kind == CP_READ_FILE
-                                ? layout_table_index(pb, pb->session.reads[i].path)
-                                : -1;
+            int32_t index = layout_table_index(pb, pb->session.reads[i].path);
 
             if( pb->session.reads[i].kind == CP_READ_FILE &&
                 statement_file(pb->session.reads[i].path) &&
                 asset_statement(pb->session.reads[i].path) )
                 cp_read_set_add(&assets->reads, &pb->session.reads[i]);
-            else if( pb->session.reads[i].kind == CP_READ_FILE &&
-                     (statement_file(pb->session.reads[i].path) || index >= 0) )
+            else if( (pb->session.reads[i].kind == CP_READ_FILE &&
+                      statement_file(pb->session.reads[i].path)) ||
+                     index >= 0 )
                 cp_read_set_add(&statements->reads, &pb->session.reads[i]);
             else
                 cp_read_set_add(&kept, &pb->session.reads[i]);
@@ -1839,6 +1865,7 @@ cp_prevbuild_end(
         free(pb->table_paths[i]);
     free(pb->table_paths);
     free(pb->table_indexes);
+    free(pb->table_prefix);
     return ok;
 }
 

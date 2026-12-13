@@ -232,6 +232,7 @@ struct CP_PrevBuild
      * for; the session's reads of them, waiting for that index. */
     char** table_paths;
     int32_t* table_indexes;
+    uint8_t* table_prefix; /* 1: every path under it (cp_prevbuild_layout_root) */
     int table_count;
     struct CP_ReadSet pending;
     int32_t* pending_indexes;
@@ -261,6 +262,15 @@ void
 cp_prevbuild_layout_table(
     struct CP_PrevBuild* pb,
     const char* path,
+    int32_t table);
+
+/** As cp_prevbuild_layout_table for every read under `dir`, a folder of the
+ *  records (a configs root): a record file made or a name probed there moves
+ *  that index, not the session. */
+void
+cp_prevbuild_layout_root(
+    struct CP_PrevBuild* pb,
+    const char* dir,
     int32_t table);
 
 /** What a group's statement line says (its name, file, hash, id, outputs,

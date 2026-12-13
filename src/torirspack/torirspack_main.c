@@ -1353,6 +1353,21 @@ main(
                     cp_prevbuild_layout_table(&prevbuild, type->tables[k].path,
                                               (int32_t)type->index);
             }
+            /* And every folder of the records: a record file made there (Copy
+             * to new), or a name table probed and then made (a world's first
+             * underlay), moves the configs index alone. */
+            if( session.config.type_count > 0 )
+            {
+                for( int r = 0; r < session.carried.sources.root_count; r++ )
+                {
+                    char root[1600];
+
+                    snprintf(root, sizeof(root), "%s/%s", session.carried.sources.content,
+                             session.carried.sources.roots[r]);
+                    cp_prevbuild_layout_root(&prevbuild, root,
+                                             (int32_t)session.config.types[0]->index);
+                }
+            }
         }
         if( session.loaded )
         {
