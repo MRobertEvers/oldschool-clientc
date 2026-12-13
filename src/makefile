@@ -2266,7 +2266,9 @@ IO_SERVER_SQLITE_OBJ = $(IO_SERVER_OBJ_DIR)/sqlite3.o
 # split on sockstream.c's side) -- closesocket/WSAStartup/select/etc live in
 # ws2_32, not the CRT, so a native Windows link needs it named explicitly.
 ifeq ($(OS),Windows_NT)
-IO_SERVER_SOCKET_LIBS := -lws2_32
+# ole32 too: platform_x_io.c's folder picker (SHBrowseForFolder) brackets
+# itself with CoInitializeEx/CoUninitialize.
+IO_SERVER_SOCKET_LIBS := -lws2_32 -lole32
 else
 # http_server.c runs its handlers on a worker thread (the loop owns the
 # sockets); Windows uses its own threads, everything else pthreads.
