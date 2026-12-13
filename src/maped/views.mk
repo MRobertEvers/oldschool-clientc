@@ -19,6 +19,9 @@ MAPED_CLIENT_SRCS += editor/editor_view_state.c editor/editor_collision_view.c
 # Its App glue (EditorView_App*): a unit of the App layer, so the core above
 # names no App (tools/appc_map.py check).
 MAPED_CLIENT_SRCS += app/app_editor_view.c
+# The Tile panel: the collision inspector as a dockable panel, over the
+# App's inspector (editor_ui.h tile_inspect / tile_action).
+MAPED_CLIENT_SRCS += editor/panels/edpanel_tile.c
 # The daemon binds SPAWN_VIEW to the launch service's `view` verb. The client
 # already links launch_sessions.c (src/makefile SRCS).
 MAPED_SERVER_SRCS += platform/launch_sessions.c

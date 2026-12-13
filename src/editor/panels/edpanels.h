@@ -2907,4 +2907,38 @@ Editor_Minimap_WorldMapRegenerated(
     int map_x,
     int map_z);
 
+/* ---- the Tile panel (edpanel_tile.c) -------------------------------------- */
+
+/** "Why is this tile blocked" for the selected tile, else the one under the
+ *  World view's pointer: levels, flags, contributing locs and the actions on
+ *  them. App-bound (tile_inspect, tile_action). "tile" */
+void
+Editor_Tile_Register(struct EditorUi* ui);
+
+/** The Tile panel's buttons, in Editor_Tile_Act's numbering (the first three
+ *  are the App's inspector actions). */
+enum
+{
+    EDITOR_TILE_ACT_TOGGLE_BLOCK = 0,
+    EDITOR_TILE_ACT_SELECT_LOC = 1,
+    EDITOR_TILE_ACT_OPEN_RECORD = 2,
+    EDITOR_TILE_ACT_OPEN_CONFIG = 3,
+};
+
+/** Run one button on the tile the panel shows (the loc picked by
+ *  Editor_Tile_Pick for the loc buttons). 1 done; `message` says what
+ *  happened either way. */
+int
+Editor_Tile_Act(
+    struct EditorUi* ui,
+    int action,
+    char* message,
+    size_t message_size);
+
+/** Pick contributor `index` of the shown tile for the loc buttons. */
+int
+Editor_Tile_Pick(
+    struct EditorUi* ui,
+    int index);
+
 #endif

@@ -326,6 +326,9 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
         /* The Minimap view: the client's minimap of the loaded window,
          * following the World view; hidden until View > Minimap. */
         Editor_Minimap_Register(ui);
+        /* The Tile panel: the collision inspector of the tile under the
+         * pointer or selected; hidden until View > Tile. */
+        Editor_Tile_Register(ui);
         /* Named strips of catalog records (the PALETTES document); it picks
          * through the Catalog, so it comes with it. */
         Editor_CatalogPalette_Register(ui);
