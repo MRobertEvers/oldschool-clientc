@@ -48,6 +48,11 @@ test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
 test-torirsmaped-daemon full ports
+# The spawner the editor server starts its servers with: a SIGKILLed editor
+# server's game server, JS5/IO servers and play clients end with it
+# (PR_SET_PDEATHSIG; a job object on Windows). A POSIX-only harness.
+test-launch-sessions fast
+  windows absent
 test-torirsmaped-embed fast
 test-maped-script-check fast
   windows skip

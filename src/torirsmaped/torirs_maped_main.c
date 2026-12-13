@@ -561,7 +561,10 @@ main(
     }
 
     /* Builds, the session's servers and the play client start through this
-     * platform's spawner (posix_spawn, or CreateProcess in a job object). */
+     * platform's spawner (posix_spawn, or CreateProcess in a job object), and
+     * end with this process however it ends: a SIGKILLed editor server's
+     * game server must not hold the session's ports with nobody to stop it. */
+    LaunchSessions_EndChildrenWithParent(1);
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
     if( revconfig && repo_root )
     {
