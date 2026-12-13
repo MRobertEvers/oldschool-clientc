@@ -38,6 +38,15 @@
  *   panel -> page  { type: 'torirs-script', op: 'ready' }
  *                  { type: 'torirs-script', op: 'state', open, dirty }
  *
+ * WITH THE SESSION SERVICE (tools/websession/websession.py; the page is served
+ * at /s/<world>/): Files lists what the revconfig compiles (its
+ * scripts.sources) and makes a New file where the world's scripts go
+ * (server/scripts/<world>/<feature>/scripts/<name>.rs2, as the links' Add
+ * trigger does); Save first asks the service for the file as it is on disk,
+ * and a file changed there since it was opened (VS Code, git) is a prompt --
+ * Reload from the server or Overwrite -- never a silent overwrite; Submit
+ * scripts and Submit queue the editor server's Submit (REQ_SUBMIT).
+ *
  * READ-ONLY: a file outside the open world's own folders (an official
  * server/scripts/<rev>/ script every world on the revision compiles, or
  * another world's) opens read-only, with Make this world's copy for an
@@ -54,9 +63,11 @@ import {
 } from './vendor/codemirror.bundle.mjs';
 import {
   MapedLink, REQ, FACT, DOC, STATUS, Writer, encodeSplice, decodeFactCmd, decodeDocText, decodeSaved,
-  decodeStatus, splicesFor, charIndexOfByte, bytesEqual, linksFileHash, utf8
+  decodeStatus, splicesFor, charIndexOfByte, bytesEqual, linksFileHash, utf8, encodeSubmit, decodeFactSubmit,
+  SUBMIT_SCOPE, SUBMIT_STATE, SUBMIT_OUTCOME
 } from './maped_wire.mjs';
 import { treeSitterHighlight, highlightTheme, grammarFor } from './script_highlight.mjs';
+import { debugExtensions, breakpointLines, toggleBreakpoint, setPaused, setDiagnostics, DebugClient, LspClient } from './script_debug.mjs';
 
 const $ = (id) => document.getElementById(id);
 const FLUSH_MS = 400;
@@ -109,9 +120,28 @@ const cmdQueue = [];
 /** Requests that answer with FACT_STATUS, in order: what to do on it. */
 const statusQueue = [];
 
-function say(text, bad) {
+function say(text, bad, good) {
   $('status').textContent = text;
-  $('status').className = bad ? 'bad' : '';
+  $('status').className = bad ? 'bad' : good ? 'good' : '';
+}
+
+/* ---- the session service (files on disk, the compile set) ---------------- */
+
+/** The service's API for this world, or null when the page is not served by
+ *  it (io_server's /maped/ proxy has no such routes). */
+function serviceApi() {
+  const where = host ? host.location.pathname : window.location.pathname;
+  return world && /^\/s\/[^/]+\//.test(where) ? `/api/sessions/${world}` : null;
+}
+
+/** The file as it is on disk now: { exists, sha1, size[, text] }, or null. */
+async function diskState(path, withText) {
+  const api = serviceApi();
+  if (!api) { return null; }
+  try {
+    const r = await fetch(`${api}/file?path=${encodeURIComponent(path)}${withText ? '&text=1' : ''}`, { cache: 'no-store' });
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
 }
 
 function tell(msg) {
@@ -146,6 +176,7 @@ function extensionsFor(tab) {
     /* The server's bytes round-trip: a '\r' stays in the line it is on. */
     EditorState.lineSeparator.of('\n'),
     keymap.of([
+      { key: 'F12', run: () => { goToDefinition(tab); return true; }, preventDefault: true },
       { key: 'Mod-z', run: () => { undoRedo(REQ.UNDO); return true; }, preventDefault: true },
       { key: 'Mod-y', run: () => { undoRedo(REQ.REDO); return true; }, preventDefault: true },
       { key: 'Mod-Shift-z', run: () => { undoRedo(REQ.REDO); return true; }, preventDefault: true },
@@ -165,7 +196,8 @@ function extensionsFor(tab) {
       '&.cm-focused .cm-cursor': { borderLeftColor: 'var(--title)' },
       '.cm-panels': { backgroundColor: '#000', color: '#FFF' }
     }, { dark: true }), /* the page's chrome is dark only (index.html, panel.html) */
-    ...(grammar ? [treeSitterHighlight(grammar)] : [])
+    ...(grammar ? [treeSitterHighlight(grammar)] : []),
+    ...(serviceApi() ? debugExtensions((lines) => onBreakpoints(tab, lines), (v, pos) => hoverAt(tab, v, pos)) : [])
   ];
 }
 
@@ -296,6 +328,8 @@ function onDocText(payload) {
   tab.resync = false;
   setText(tab, text);
   if (first) {
+    diskState(tab.path).then((d) => { tab.disk = d ? d.sha1 : null; });
+    if (startLsp()) { lsp.open(tab.path, text).catch(() => {}); }
     goTo(tab, tab.line || 1, tab.col || 1);
     say(fact.status === 1 ? `${tab.path}: a new file (saving creates it)` : `${tab.path} (${utf8.encode(text).length} bytes)${tab.dirty ? ', unsaved changes on the server' : ''}`);
   } else if (lost) {
@@ -321,6 +355,8 @@ function setText(tab, text) {
 
 function onUpdate(tab, update) {
   if (tab !== active || !update.docChanged) { return; }
+  clearTimeout(tab.lspTimer);
+  tab.lspTimer = setTimeout(() => { if (lsp) { lsp.change(tab.path, stateOf(tab).doc.toString()).catch(() => {}); } }, 500);
   if (update.transactions.some((tr) => tr.annotation(remote))) { return; }
   tab.buffered = tab.buffered ? tab.buffered.compose(update.changes) : update.changes;
   tab.dirty = true;
@@ -428,12 +464,235 @@ function onFactCmd(payload) {
 
 /* ---- save, undo, make copy -------------------------------------------------- */
 
-function save(tab) {
+async function save(tab, force) {
   if (!tab || tab.readOnly) { return; }
   flush(tab);
+  if (!force && tab.disk !== undefined) {
+    const now = await diskState(tab.path);
+    if (now && tab.disk !== null && now.sha1 !== tab.disk) {
+      showConflict(tab, now.exists ? 'changed on the server since you opened it' : 'deleted on the server since you opened it');
+      return;
+    }
+  }
+  hideConflict();
   request(REQ.SAVE, docRef(tab), (st) => {
-    say(st.status === 0 ? `saved ${tab.path} on the server` : `save ${tab.path}: ${STATUS[st.status] || st.status}`, st.status !== 0);
+    say(st.status === 0 ? `saved ${tab.path} on the server` : `save ${tab.path}: ${STATUS[st.status] || st.status}`, st.status !== 0, st.status === 0);
+    if (st.status === 0) { diskState(tab.path).then((d) => { tab.disk = d ? d.sha1 : null; }); }
   });
+}
+
+let conflictTab = null;
+function showConflict(tab, why) {
+  conflictTab = tab;
+  $('conflict-text').textContent = `${tab.path}: ${why}. Reload takes the file on the server (your edits here are dropped); Overwrite saves yours over it.`;
+  $('conflict').className = 'shown';
+  say(`${tab.path}: not saved: ${why}`, true);
+}
+function hideConflict() { conflictTab = null; $('conflict').className = ''; }
+
+/** Take the file as it is on disk: the document becomes its text (one undo
+ *  step on the server), then saves, which leaves it clean. */
+async function reloadFromDisk(tab) {
+  const d = await diskState(tab.path, true);
+  if (!d) { say(`${tab.path}: the service did not answer`, true); return; }
+  flush(tab);
+  const text = d.exists ? d.text : '';
+  const splices = splicesFor(tab.confirmed, 0, tab.confirmed.length, text);
+  request(REQ.STROKE, new Writer().u32(1).done());
+  for (const s of splices) {
+    tab.inflight.push(s);
+    cmdQueue.push({ tab, splice: s, echoed: false });
+    request(REQ.CMD, encodeSplice(DOC.TEXT, tab.key, s.offset, s.before, s.after), (st) => onCmdStatus(st));
+  }
+  request(REQ.STROKE, new Writer().u32(0).done());
+  tab.base = text;
+  setText(tab, text);
+  tab.disk = d.sha1;
+  hideConflict();
+  save(tab, true);
+}
+
+/* ---- the language server and the debugger (script_debug.mjs) ------------------- */
+
+let lsp = null;
+let lspFailed = false;
+let contentRoot = '';
+let dbg = null;
+
+function dbgLog(text) {
+  const out = $('dbg-log');
+  out.textContent = `${out.textContent}${text}\n`.split('\n').slice(-200).join('\n');
+  out.scrollTop = out.scrollHeight;
+}
+
+/** The language server for this world, once the service said where the
+ *  content root is; false where there is no service. */
+function startLsp() {
+  if (lsp) { return true; }
+  if (lspFailed || !serviceApi() || !contentRoot) { return false; }
+  lsp = new LspClient(world, contentRoot, {
+    log: (t) => dbgLog(t),
+    diagnostics: (path, list) => {
+      const tab = tabs.find((t) => t.path === path);
+      if (!tab) { return; }
+      tab.diagnostics = list;
+      const spec = { effects: setDiagnostics.of(list) };
+      if (tab === active) { view.dispatch(spec); } else { tab.state = tab.state.update(spec).state; }
+      const errors = list.filter((d) => d.severity === 1).length;
+      if (tab === active && list.length) { say(`${path}: ${errors} error(s), ${list.length - errors} other (language server)`, errors > 0); }
+    }
+  });
+  lsp.start().catch(() => { lspFailed = true; lsp = null; dbgLog('language server: not available on this host'); });
+  return true;
+}
+
+async function hoverAt(tab, v, pos) {
+  if (!lsp) { return null; }
+  const line = v.state.doc.lineAt(pos);
+  const text = await lsp.hover(tab.path, line.number - 1, pos - line.from).catch(() => '');
+  if (!text) { return null; }
+  return { pos, create: () => { const dom = document.createElement('div'); dom.textContent = text; return { dom }; } };
+}
+
+async function goToDefinition(tab) {
+  if (!lsp) { say('go to definition needs the language server (the session service runs it)', true); return; }
+  const pos = view.state.selection.main.head;
+  const line = view.state.doc.lineAt(pos);
+  const loc = await lsp.definition(tab.path, line.number - 1, pos - line.from).catch(() => null);
+  if (!loc || !loc.path) { say('no definition found here'); return; }
+  open(loc.path, loc.line, loc.col);
+}
+
+function onBreakpoints(tab, lines) {
+  tab.breakpoints = lines;
+  if (dbg && dbg.attached) { dbg.setBreakpoints(tab.path, lines); }
+}
+
+function debugClient() {
+  if (dbg) { return dbg; }
+  dbg = new DebugClient(world, {
+    log: dbgLog,
+    state: (t) => { $('dbg-state').textContent = t; },
+    breakpoints: () => new Map(tabs.filter((t) => (t.breakpoints || []).length).map((t) => [t.path, t.breakpoints])),
+    stopped: (where) => {
+      const lines = where.frames.map((f, i) => `${i === 0 ? '>' : ' '} ${f.name}  ${(f.source && (f.source.path || f.source.name)) || '?'}:${f.line}`);
+      $('dbg-stack').textContent = `${lines.join('\n')}\n\n${where.variables.join('\n')}`;
+      const rel = where.path.replace(/^.*?(server\/scripts\/)/, '$1');
+      if (rel) { open(rel, where.line); }
+      for (const t of tabs) {
+        const spec = { effects: setPaused.of(t.path === rel ? where.line : 0) };
+        if (t === active) { view.dispatch(spec); } else { t.state = t.state.update(spec).state; }
+      }
+      say(`paused at ${rel}:${where.line}`);
+    },
+    continued: () => {
+      $('dbg-stack').textContent = '';
+      for (const t of tabs) {
+        const spec = { effects: setPaused.of(0) };
+        if (t === active) { view.dispatch(spec); } else { t.state = t.state.update(spec).state; }
+      }
+    }
+  });
+  return dbg;
+}
+
+/* ---- Submit ------------------------------------------------------------------- */
+
+let submitNonce = (Date.now() & 0xffff) << 8;
+const mySubmits = new Map();
+function submit(scope) {
+  if (!connected) { say('not connected to the editor server', true); return; }
+  for (const t of tabs) { flush(t); }
+  const nonce = ++submitNonce;
+  mySubmits.set(nonce, scope);
+  link.send(REQ.SUBMIT, encodeSubmit(scope, nonce));
+  say(scope === SUBMIT_SCOPE.SCRIPTS ? 'Submit scripts: queued...' : 'Submit: queued...');
+}
+
+function onFactSubmit(payload) {
+  const f = decodeFactSubmit(payload);
+  if (f.bad) { return; }
+  const what = f.scope === SUBMIT_SCOPE.SCRIPTS ? 'Submit scripts' : 'Submit';
+  const mine = mySubmits.has(f.nonce);
+  const state = f.state === 4 ? (SUBMIT_OUTCOME[f.outcome] || `outcome ${f.outcome}`) : (SUBMIT_STATE[f.state] || `state ${f.state}`);
+  const text = `${what} #${f.id}${mine ? '' : ' (another window)'}: ${state}${f.generation ? `, pair ${f.generation}` : ''}`
+    + `${f.message ? ` -- ${f.message}` : ''}${f.rows.length ? ` (${f.rows.slice(0, 3).join('; ')})` : ''}`;
+  say(text, f.state === 4 && (f.outcome === 3 || f.outcome === 2 || f.outcome === 5), f.state === 4 && f.outcome === 1);
+  if (f.state >= 4) { mySubmits.delete(f.nonce); }
+  window.torirsScriptPanel.lastSubmit = f;
+}
+
+/* ---- Files and New file ---------------------------------------------------------- */
+
+let compileSet = null;
+async function loadFiles() {
+  const api = serviceApi();
+  if (!api) { $('file-count').textContent = 'no file list: this page is not served by the session service'; return; }
+  try {
+    const r = await fetch(`${api}/files`, { cache: 'no-store' });
+    compileSet = r.ok ? await r.json() : null;
+  } catch (e) { compileSet = null; }
+  renderFiles();
+  updateNewWhere();
+}
+
+function renderFiles() {
+  const list = $('file-list');
+  list.textContent = '';
+  if (!compileSet) { $('file-count').textContent = 'the file list did not load'; return; }
+  const words = $('file-filter').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const own = `server/scripts/${world}/`;
+  const hits = compileSet.files.filter((f) => words.every((w) => f.toLowerCase().includes(w)))
+    .sort((a, b) => (b.startsWith(own) - a.startsWith(own)) || a.localeCompare(b));
+  const shown = hits.slice(0, 400);
+  for (const f of shown) {
+    const row = document.createElement('div');
+    row.textContent = f.startsWith('server/scripts/') ? f.slice(15) : f;
+    row.title = f;
+    row.className = `${f.startsWith(own) ? 'own' : ''}${tabs.some((t) => t.path === f) ? ' open' : ''}`;
+    row.onclick = () => open(f);
+    list.append(row);
+  }
+  $('file-count').textContent = `${hits.length} of ${compileSet.files.length} files ${world} compiles`
+    + (hits.length > shown.length ? ` (first ${shown.length} shown: type to narrow)` : '');
+}
+
+function newFilePath() {
+  const feature = $('new-feature').value.trim();
+  const name = $('new-name').value.trim().replace(/\.rs2$/, '');
+  if (!/^[a-z0-9_]+$/.test(feature) || !/^[a-z0-9_]+$/.test(name)) { return null; }
+  return `server/scripts/${world}/${feature}/scripts/${name}.rs2`;
+}
+
+/** Whether a line of the world's scripts.sources already compiles `path`. */
+function compiled(path) {
+  return !!compileSet && (compileSet.files.includes(path) || compileSet.folders.some((d) => path.startsWith(`${d}/`)));
+}
+
+function updateNewWhere() {
+  const path = newFilePath();
+  $('btn-new').disabled = !path || !connected;
+  $('new-where').textContent = !path ? 'lower-case letters, digits and _: server/scripts/<world>/<feature>/scripts/<name>.rs2'
+    : compiled(path) ? `${path} (compiled: ${world}'s scripts.sources names its folder)`
+      : `${path} (its line is added to pack/${world}/scripts.sources)`;
+}
+
+async function newFile() {
+  const path = newFilePath();
+  if (!path) { return; }
+  const d = await diskState(path);
+  if (d && d.exists) { say(`${path} exists; opened it`); open(path); return; }
+  if (!compiled(path)) {
+    const sources = await fetchDoc(`sources:${world}`);
+    if (sources === null) { say(`pack/${world}/scripts.sources could not be opened`, true); return; }
+    const line = `${sources.length && !sources.endsWith('\n') ? '\n' : ''}${path}\n`;
+    for (const s of splicesFor(sources, sources.length, sources.length, line)) {
+      request(REQ.CMD, encodeSplice(DOC.TEXT, `sources:${world}`, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, `pack/${world}/scripts.sources`));
+    }
+  }
+  open(path);
+  say(`new file ${path}: Save creates it on the server${compiled(path) ? '' : ` (and Save all writes its line in pack/${world}/scripts.sources)`}`);
+  if (compileSet && !compileSet.files.includes(path)) { compileSet.files.push(path); renderFiles(); }
 }
 
 function saveAll() {
@@ -507,6 +766,16 @@ function onFrame(type, payload) {
     connected = true;
     say(`connected to the editor server${world ? ` (world ${world})` : ''}`);
     for (const o of pendingOpens.splice(0)) { open(o.path, o.line, o.col); }
+    $('side-world').textContent = world;
+    loadFiles();
+    if (serviceApi()) {
+      fetch(serviceApi(), { cache: 'no-store' }).then((r) => r.json()).then((s) => {
+        contentRoot = s.content_root || '';
+        for (const t of tabs) { if (t.loaded && startLsp()) { lsp.open(t.path, stateOf(t).doc.toString()).catch(() => {}); } }
+      }).catch(() => {});
+    } else {
+      $('btn-debug').hidden = true;
+    }
     return;
   }
   if (type === FACT.DOC_TEXT) {
@@ -521,6 +790,7 @@ function onFrame(type, payload) {
     return;
   }
   if (type === FACT.CMD) { onFactCmd(payload); return; }
+  if (type === FACT.SUBMIT) { onFactSubmit(payload); return; }
   if (type === FACT.SAVED) {
     const saved = decodeSaved(payload);
     for (const d of saved) {
@@ -561,6 +831,23 @@ $('btn-undo').onclick = () => undoRedo(REQ.UNDO);
 $('btn-redo').onclick = () => undoRedo(REQ.REDO);
 $('btn-goto').onclick = () => { if (active) { view.focus(); gotoLine(view); } };
 $('btn-copy').onclick = () => { if (active) { makeCopy(active); } };
+$('btn-files').onclick = () => { $('side').hidden = !$('side').hidden; $('btn-files').setAttribute('aria-pressed', String(!$('side').hidden)); };
+$('file-filter').addEventListener('input', renderFiles);
+$('new-feature').addEventListener('input', updateNewWhere);
+$('new-name').addEventListener('input', updateNewWhere);
+$('btn-new').onclick = () => newFile();
+$('btn-reload').onclick = () => { if (conflictTab) { reloadFromDisk(conflictTab); } };
+$('btn-overwrite').onclick = () => { if (conflictTab) { const t = conflictTab; hideConflict(); save(t, true); } };
+$('btn-submit-scripts').onclick = () => submit(SUBMIT_SCOPE.SCRIPTS);
+$('btn-submit').onclick = () => submit(SUBMIT_SCOPE.EVERYTHING);
+$('btn-debug').onclick = () => { $('debug').hidden = !$('debug').hidden; };
+$('dbg-attach').onclick = () => debugClient().attach().catch((e) => dbgLog(`attach: ${e && e.message ? e.message : 'the relay refused'}`));
+$('dbg-continue').onclick = () => dbg && dbg.control('continue');
+$('dbg-next').onclick = () => dbg && dbg.control('next');
+$('dbg-in').onclick = () => dbg && dbg.control('stepIn');
+$('dbg-out').onclick = () => dbg && dbg.control('stepOut');
+$('dbg-pause').onclick = () => dbg && dbg.control('pause');
+$('dbg-detach').onclick = () => dbg && dbg.detach();
 $('open-path').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.value.trim()) {
     const m = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec(ev.target.value.trim());
@@ -587,6 +874,14 @@ window.torirsScriptPanel = {
     text: stateOf(t).doc.toString(), confirmed: t.confirmed, inflight: t.inflight.length })),
   active: () => active && active.key,
   save: () => save(active), saveAll, undo: () => undoRedo(REQ.UNDO), redo: () => undoRedo(REQ.REDO),
-  makeCopy: () => active && makeCopy(active), view
+  makeCopy: () => active && makeCopy(active), view,
+  submit: (scripts) => submit(scripts ? SUBMIT_SCOPE.SCRIPTS : SUBMIT_SCOPE.EVERYTHING),
+  files: () => compileSet, newFile: (feature, name) => { $('new-feature').value = feature; $('new-name').value = name; updateNewWhere(); return newFile(); },
+  conflict: () => conflictTab && conflictTab.path, reload: () => conflictTab && reloadFromDisk(conflictTab),
+  overwrite: () => { if (conflictTab) { const t = conflictTab; hideConflict(); save(t, true); } },
+  lastSubmit: null,
+  debug: () => dbg, lsp: () => lsp, attach: () => debugClient().attach(),
+  diagnostics: (p) => { const t = tabs.find((x) => x.path === p); return t ? t.diagnostics || [] : null; },
+  toggleBreakpoint: (line) => { if (!active) { return; } view.dispatch({ effects: toggleBreakpoint.of(line) }); onBreakpoints(active, breakpointLines(view.state)); }
 };
 tell({ op: 'ready' });
