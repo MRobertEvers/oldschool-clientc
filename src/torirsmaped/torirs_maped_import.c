@@ -603,6 +603,12 @@ ToriRSMapEdImport_WorldSquare(
 struct imp_record_scan
 {
     const char* ext;
+    /** The server pass: "<content>/server/scripts/", the prefix each block's
+     *  file is named relative to (its layer path); NULL in the client pass. */
+    const char* server_prefix;
+    /** The source records whose server layers are collected (records index
+     *  -> the caller's record), NULL when not. */
+    struct ToriRSMapEdImportRecord** layers_of;
     struct ToriRSMapEdImportRecord* records;
     int count;
     int source;
@@ -674,6 +680,32 @@ imp_scan_file(
         if( current < 0 || length == 0 || (length >= 2 && line[0] == '/' && line[1] == '/') )
             continue;
         imp_scan_append(scan, current, line, length);
+        /* The server pass also keeps each file's block apart: a COPY writes
+         * them as the target's own overlay (one layer per file). */
+        if( scan->server_prefix && scan->layers_of && strncmp(path, scan->server_prefix, strlen(scan->server_prefix)) == 0 )
+        {
+            struct ToriRSMapEdImportRecord* r = scan->layers_of[current];
+            const char* rel = path + strlen(scan->server_prefix);
+            int at = -1;
+            for( int i = 0; i < r->server_count && at < 0; i++ )
+                if( strcmp(r->server_paths[i], rel) == 0 )
+                    at = i;
+            if( at < 0 && r->server_count < TORIRSMAPED_IMPORT_SERVER_LAYERS && strlen(rel) < sizeof(r->server_paths[0]) )
+            {
+                at = r->server_count++;
+                snprintf(r->server_paths[at], sizeof(r->server_paths[at]), "%s", rel);
+                r->server_texts[at] = NULL;
+            }
+            if( at >= 0 )
+            {
+                size_t const old = r->server_texts[at] ? strlen(r->server_texts[at]) : 0;
+                r->server_texts[at] = realloc(r->server_texts[at], old + length + 2);
+                assert(r->server_texts[at]);
+                memcpy(r->server_texts[at] + old, line, length);
+                r->server_texts[at][old + length] = '\n';
+                r->server_texts[at][old + length + 1] = '\0';
+            }
+        }
     }
     free(text);
 }
@@ -732,6 +764,18 @@ imp_field_int(
 }
 
 void
+ToriRSMapEdImport_RecordFree(struct ToriRSMapEdImportRecord* record)
+{
+    if( !record )
+        return;
+    free(record->source_text);
+    record->source_text = NULL;
+    for( int i = 0; i < record->server_count; i++ )
+        free(record->server_texts[i]);
+    record->server_count = 0;
+}
+
+void
 ToriRSMapEdImport_RecordsRead(
     const char* content_dir,
     const struct ToriRSMapEdImportWorld* world,
@@ -780,6 +824,10 @@ ToriRSMapEdImport_RecordsRead(
             assert(client_length);
             for( int pass = 0; pass < 2; pass++ )
             {
+                char server_prefix[1400];
+                snprintf(server_prefix, sizeof(server_prefix), "%s/server/scripts/", content_dir);
+                scan.server_prefix = pass == 1 && source ? server_prefix : NULL;
+                scan.layers_of = pass == 1 && source ? of_type : NULL;
                 for( int r = 0; r < world->configs_root_count; r++ )
                 {
                     char dir[1400];
@@ -1512,7 +1560,9 @@ ToriRSMapEdImport_Plan(
             snprintf(p->text, sizeof(p->text), "%s has no %s %s (source id %lld), used %d time%s%s",
                 input->target_name ? input->target_name : "the open world", type, r->name, (long long)r->source_id,
                 r->uses, r->uses == 1 ? "" : "s",
-                r->choice == TORIRSMAPED_IMPORT_COPY ? "; its models and animations are not checked" : "");
+                r->choice != TORIRSMAPED_IMPORT_COPY ? ""
+                : r->server_count > 0                 ? "; its server sections come too; models not checked"
+                                                      : "; its models and animations are not checked");
         }
         else
         {

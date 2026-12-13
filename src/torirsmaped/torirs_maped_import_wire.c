@@ -296,6 +296,55 @@ import_plan_copies(
                 ToriRSMapEdImport_CmdsPush(cmds, &splices[k]);
             }
         }
+        /* Its server sections, as the target's own overlay under the
+         * target's server folder: what SAVE_AS writes for a copy
+         * (Editor_AllocCopyOverlayPlan), merged as the pack merges them. */
+        if( r->server_count > 0 )
+        {
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            char path[EDITOR_DOC_KEY_MAX];
+            char key[EDITOR_DOC_KEY_MAX];
+            struct Editor_TextDoc* overlay = NULL;
+            struct Editor_AllocOverlayLayer layers[TORIRSMAPED_IMPORT_SERVER_LAYERS];
+            struct Editor_Cmd* commands;
+            int capacity;
+            int count;
+
+            if( !Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
+            {
+                snprintf(why, why_size, "no server folder is known for %s, so %s %s's server sections have nowhere to go",
+                    world, type, r->name);
+                return 0;
+            }
+            if( Editor_AllocCopyOverlayPath(type, r->name, root, path, sizeof(path))
+                && Editor_CfgOverlayKey(key, type, r->name, path) )
+                overlay = authority_text_doc(maped, EDITOR_DOC_CFG, key);
+            if( !overlay || overlay->length > 0 )
+            {
+                snprintf(why, why_size, "server/scripts/%s %s", path,
+                    overlay ? "already holds a block: the copy would write over it" : "cannot be opened");
+                return 0;
+            }
+            for( int k = 0; k < r->server_count; k++ )
+            {
+                layers[k].overlay = r->server_paths[k];
+                layers[k].text = r->server_texts[k];
+                layers[k].length = r->server_texts[k] ? strlen(r->server_texts[k]) : 0;
+            }
+            capacity = Editor_AllocCopyOverlayBound(layers, r->server_count);
+            commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
+            assert(commands);
+            count = Editor_AllocCopyOverlayPlan(type, r->name, r->name, root, layers, r->server_count, commands, capacity);
+            if( count < 0 )
+            {
+                ToriMem_Free(ToriMem_Editor(), commands);
+                snprintf(why, why_size, "%s %s's server sections cannot be planned (too long a name?)", type, r->name);
+                return 0;
+            }
+            for( int k = 0; k < count; k++ )
+                ToriRSMapEdImport_CmdsPush(cmds, &commands[k]);
+            ToriMem_Free(ToriMem_Editor(), commands);
+        }
         r->copied_id = id;
     }
     return 1;
@@ -571,8 +620,8 @@ done:
         Editor_SquareFree(source_side.squares[i]);
         ToriMem_Free(ToriMem_Editor(), source_side.squares[i]);
     }
-    for( int i = 0; i < records_max && i < 4096; i++ )
-        free(records[i].source_text);
+    for( int i = 0; i < records_max; i++ )
+        ToriRSMapEdImport_RecordFree(&records[i]);
     ToriMem_Free(ToriMem_Editor(), records);
     ToriRSMapEdImport_SpawnsFree(&source_spawns);
     ToriRSMapEdImport_SpawnsFree(&target_spawns);
@@ -581,6 +630,50 @@ done:
     ToriMem_Free(ToriMem_Editor(), source);
     ToriMem_Free(ToriMem_Editor(), target);
     return ok;
+}
+
+/** OP_WORLDS: every pack/<name>/ holding pack_revconfig_<name>.ini, sorted;
+ *  a labelled revision is marked (a fine source, never a target). */
+static void
+import_list_worlds(
+    struct ToriRSMapEd* maped,
+    struct ToriRSMapEdImportAnswer* answer)
+{
+    char dir_path[1200];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(dir_path, sizeof(dir_path), "%s/pack", maped->content_dir);
+    dir = opendir(dir_path);
+    answer->world_count = 0;
+    while( dir && (entry = readdir(dir)) != NULL && answer->world_count < TORIRSMAPED_IMPORT_WORLDS_MAX )
+    {
+        char ini[1600];
+        struct stat st;
+        if( entry->d_name[0] == '.' || strlen(entry->d_name) >= TORIRSMAPED_IMPORT_WORLD_MAX )
+            continue;
+        snprintf(ini, sizeof(ini), "%s/%s/pack_revconfig_%s.ini", dir_path, entry->d_name, entry->d_name);
+        if( stat(ini, &st) != 0 )
+            continue;
+        snprintf(answer->worlds[answer->world_count], sizeof(answer->worlds[0]), "%s", entry->d_name);
+        answer->world_frozen[answer->world_count] = (uint8_t)Editor_AllocIsLabelledRevision(entry->d_name);
+        answer->world_count++;
+    }
+    if( dir )
+        closedir(dir);
+    for( int i = 1; i < answer->world_count; i++ )
+        for( int j = i; j > 0 && strcmp(answer->worlds[j - 1], answer->worlds[j]) > 0; j-- )
+        {
+            char t[TORIRSMAPED_IMPORT_WORLD_MAX];
+            uint8_t f = answer->world_frozen[j - 1];
+            memcpy(t, answer->worlds[j - 1], sizeof(t));
+            memcpy(answer->worlds[j - 1], answer->worlds[j], sizeof(t));
+            memcpy(answer->worlds[j], t, sizeof(t));
+            answer->world_frozen[j - 1] = answer->world_frozen[j];
+            answer->world_frozen[j] = f;
+        }
+    snprintf(answer->sentence, sizeof(answer->sentence), "Import: %d world%s to import from", answer->world_count,
+        answer->world_count == 1 ? "" : "s");
 }
 
 static void
@@ -604,6 +697,12 @@ handle_import(
         goto out;
     }
     answer->op = request->op;
+    if( request->op == TORIRSMAPED_IMPORT_OP_WORLDS )
+    {
+        import_list_worlds(maped, answer);
+        import_answer_send(session, answer);
+        goto out;
+    }
     if( request->op != TORIRSMAPED_IMPORT_OP_PLAN && request->op != TORIRSMAPED_IMPORT_OP_APPLY )
     {
         imp_refuse(answer, EDITOR_HOST_UNSUPPORTED, TORIRSMAPED_IMPORT_P_REQUEST, "unknown import op");
