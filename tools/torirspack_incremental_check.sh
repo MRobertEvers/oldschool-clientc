@@ -161,6 +161,31 @@ added() {
 	rm -rf "${TREE:?}/${top:?}"
 }
 
+# own <name> <kind dir> <revision file stem> <pack file> <group name> <edit>
+# -- a world's FIRST copy of a revision file, as the editor saves it: the
+# revision's files copied into <kind>/<world>/, <edit> (a sed expression) made
+# to the copy's first file, and the group's statement line pointed at it
+# (`file("<world>/...")`); built both ways, compared, all put back.
+own() {
+	local name=$1 kind=$2 stem=$3 pack=$4 group=$5 edit=$6 f made=()
+	local fresh=
+	cp -p "$TREE/pack/$WORLD/$pack" "$S/saved_pack"
+	[ -d "$TREE/$kind/$WORLD" ] || { mkdir -p "$TREE/$kind/$WORLD"; fresh=1; }
+	for f in "$TREE/$kind/$REV/$stem".*; do
+		[ -f "$f" ] || continue
+		cp -p "$f" "$TREE/$kind/$WORLD/"
+		made+=("$TREE/$kind/$WORLD/$(basename "$f")")
+	done
+	[ ${#made[@]} -gt 0 ] || { echo "FAIL $name: no $kind/$REV/$stem.*"; fail=1; return; }
+	sed -i "$edit" "${made[0]}"
+	sed -i "s|^\\([0-9]* = $group\\) file(\"$REV/$stem\")\$|\\1 file(\"$WORLD/$stem\")|" "$TREE/pack/$WORLD/$pack"
+	cmp -s "$TREE/pack/$WORLD/$pack" "$S/saved_pack" && { echo "FAIL $name: no line of $pack named $REV/$stem"; fail=1; }
+	pair "$name"
+	rm -f "${made[@]}"
+	[ -n "$fresh" ] && rmdir "$TREE/$kind/$WORLD"
+	cp -p --remove-destination "$S/saved_pack" "$TREE/pack/$WORLD/$pack"
+}
+
 # case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
 case_() {
 	local name=$1 file=$2 expr=$3
@@ -186,6 +211,9 @@ case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 4
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
 	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
+own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 '$a 0 8 35: 65476 10 0'
+own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
+	18_worldmapgeography.pack worldmapgeo_12850 's/^0: s u48$/0: s u49/'
 fi
 if [ "$cases" = all ]; then
 case_ "nothing changed" "" ""
@@ -199,6 +227,9 @@ added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_increment
 	'[proc,hw26_incremental_check]() mes("torirspack incremental check");'
 added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
 	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
+own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 '$a 0 8 35: 65476 10 0'
+own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
+	18_worldmapgeography.pack worldmapgeo_12850 's/^0: s u48$/0: s u49/'
 fi
 if [ "$cases" = all ] || [ "$cases" = racy ]; then
 racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \
