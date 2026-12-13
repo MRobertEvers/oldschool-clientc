@@ -861,6 +861,51 @@ test_control_link(
           "and the player got exactly one REBUILD");
     ToriRSServer_WorldTakeRebuildReload(player);
 
+    /* A server-cache world's RELOAD goes through the reload queue and the
+     * worker (torirs_server_servcache_reload.c), answered when applied. This
+     * world did not boot from a server cache, so each one is refused when it
+     * starts: two in one write are both answered, in order, with the same
+     * CTL_FACT_RELOAD_DONE, and the world is as it was. */
+    {
+        long waits_before = ToriRSServer_ReloadTickLockWaits();
+        const void* scripts_before = srv->scripts;
+        int answered = 0;
+
+        setenv("TORIRSSERVER_SERVER_CACHE", "/nonexistent/live_reload_servcache", 1);
+        for( int k = 0; k < 2; k++ )
+        {
+            memset(&f, 0, sizeof(f));
+            frame_str(&f, "");
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_str(&f, k == 0 ? "/nonexistent/pair/1/server" : "/nonexistent/pair/2/server");
+            frame_str(&f, k == 0 ? "/nonexistent/pair/1/client" : "/nonexistent/pair/2/client");
+            check(send_frame(client, TORIRSSERVER_CTL_RELOAD, &f),
+                  k == 0 ? "a server-cache world: CTL_RELOAD sent" : "and a second one behind it");
+        }
+        have = 0;
+        for( int i = 0; i < 20 && answered < 2; i++ )
+        {
+            tick(srv, player);
+            have = drain(client, in, (int)sizeof(in), have);
+            answered = 0;
+            while( find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, answered, &payload) >= 0 )
+                answered++;
+        }
+        unsetenv("TORIRSSERVER_SERVER_CACHE");
+        check(answered == 2, "a server-cache world: both RELOADs answered with CTL_FACT_RELOAD_DONE");
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 0, &payload);
+        check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED, "the first: FAILED");
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 1, &payload);
+        check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED, "the second: FAILED");
+        check(lines_contain(in, have, "did not boot from a server cache"), "each says why");
+        check(lines_contain(in, have, "nothing applied"), "and that nothing was applied");
+        check(srv->scripts == scripts_before, "the running script table is the one before");
+        check(ToriRSServer_ReloadTickLockWaits() == waits_before,
+              "no tick waited on a reload's lock or preparation");
+    }
+
     /* CHEAT: an engine cheat through content-then-ladder, its message back. */
     memset(&f, 0, sizeof(f));
     frame_str(&f, player->account_name);

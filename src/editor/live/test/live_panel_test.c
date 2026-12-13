@@ -536,7 +536,7 @@ main(
     w_address = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Address");
     w_attach = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Attach");
     w_detach = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Detach");
-    w_run = find_widget(panel, TORIRS_CHROME_W_BUTTON, "RUN");
+    w_run = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Submit");
     w_packs = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Build packs");
     w_player = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Player");
     w_varps = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Varps");
@@ -601,7 +601,7 @@ main(
 
     /* RUN */
     press(w_run);
-    check(wait_label(w_run_line, "RUN done", 10000), "RUN: the run line reads done");
+    check(wait_label(w_run_line, "Submit applied", 10000), "RUN: the run line reads applied (Submit)");
     check(peer_has("\"req\": \"reload\""), "RUN: the peer was asked to reload");
     frames_for(50);
     check(model->log_count > 3 && vlist_has(w_log, "RUN done"), "RUN: the log lists the outcome");
@@ -683,7 +683,7 @@ main(
         check(wait_peer("\"line\": \"restartpairnext\"", 5000), "world: the peer will answer RESTART_NEEDED");
         press(w_run);
         check(wait_label(w_run_line,
-                  "RUN applied nothing: the game server must restart on the new build for: the field registers "
+                  "Submit applied nothing: the game server must restart on the new build for: the field registers "
                   "(`fields`) changed (+1 more). Restart it, then Attach again.",
                   10000),
             "world RUN: the run line says nothing was applied, the first reason and what to do");

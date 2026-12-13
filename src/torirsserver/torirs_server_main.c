@@ -73,6 +73,7 @@
 #include "torirs_server_boot.h"
 #include "torirs_server_container.h"
 #include "torirs_server_host.h"
+#include "torirs_server_control.h"
 #include "torirs_server_oauth.h"
 #include "torirs_server_save.h"
 #include "torirs_server_servcache.h"
@@ -809,6 +810,10 @@ main(
 #endif
     if( !migrate )
         signal(SIGINT, on_stop_signal);
+    /* The controlled restart (CTL_RESTART) stops the server the way a
+     * SIGTERM does: the logout phase, which saves everyone. */
+    if( !migrate )
+        ToriRSServer_ControlSetStop(ToriRSServer_HostRequestShutdown);
 
 #ifdef _WIN32
     {

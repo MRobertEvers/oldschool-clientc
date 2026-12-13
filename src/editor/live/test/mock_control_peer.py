@@ -39,6 +39,11 @@ Cheat lines steer the next reload (they are answered like any cheat):
     join <name>  <name> logs in (a new slot generation each time): CTL_PLAYERS
                  lists them at 3222,3218,0
     leave <name> <name> logs out
+
+CTL_RESTART (10, the controlled restart): logged, answered with one line, then
+the players online are "saved" to $MOCK_PEER_LOG.players and the process
+exits; the next start of this script logs those players back in (as a real
+server's saved players, whose clients the editor starts again, come back).
 """
 
 import json
@@ -48,6 +53,7 @@ import struct
 import sys
 
 CTL_HELLO, CTL_STATUS, CTL_RELOAD, CTL_CHEAT, CTL_SUBSCRIBE, CTL_BYE, CTL_PLAYERS = 1, 2, 3, 4, 5, 6, 7
+CTL_RESTART = 10
 F_HELLO, F_STATUS, F_LINE, F_RELOAD_DONE, F_VARS, F_PLAYERS = 129, 130, 131, 132, 133, 134
 
 
@@ -248,6 +254,15 @@ def serve(conn, world):
         elif kind == CTL_BYE:
             log({"req": "bye"})
             return
+        elif kind == CTL_RESTART:
+            message = r.string()
+            log({"req": "restart", "message": message, "online": sorted(world.online)})
+            conn.sendall(frame(F_LINE, string("restart: told %d player(s); saving them and stopping"
+                                              % len(world.online))))
+            with open(os.environ["MOCK_PEER_LOG"] + ".players", "w", encoding="utf-8") as out:
+                out.write("\n".join(sorted(world.online)))
+            conn.close()
+            os._exit(0)
         else:
             # As the real server: an unknown frame closes the link.
             log({"req": "unknown", "type": kind})
@@ -264,6 +279,15 @@ def main():
     listener.listen(4)
     log({"event": "listening", "port": port})
     world = World()
+    # Players a CTL_RESTART saved log back in (once).
+    saved = os.environ["MOCK_PEER_LOG"] + ".players"
+    if os.path.exists(saved):
+        with open(saved, encoding="utf-8") as source:
+            for name in source.read().split():
+                world.logins += 1
+                world.online[name] = (len(world.online) + 1, world.logins)
+        os.remove(saved)
+        log({"event": "players back", "online": sorted(world.online)})
     while True:
         conn, _ = listener.accept()
         log({"event": "accepted"})

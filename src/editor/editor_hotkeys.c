@@ -40,7 +40,7 @@ static const struct Editor_HotkeyActionInfo k_actions[EDITOR_HK_COUNT] = {
     [EDITOR_HK_FILE_CHECK_SCRIPTS] = { "file.check_scripts", "File", "Check scripts",
                                        "Check the scripts on disk (sscompile)", G, EDGE, { "ctrl+shift+b" },
                                        NULL },
-    [EDITOR_HK_FILE_RUN] = { "file.run", "File", "Run (save, build, reload)", "Run: save all, build, reload live",
+    [EDITOR_HK_FILE_RUN] = { "file.run", "File", "Submit (save, build, reload)", "Submit: save all, build, reload live",
                              G, EDGE, { "ctrl+return" }, NULL },
     [EDITOR_HK_FILE_PUBLISH] = { "file.publish", "File", "Publish...", "Publish the lane's changes to a lane", G,
                                  EDGE, { "ctrl+shift+u" }, "publish" },
@@ -76,8 +76,8 @@ static const struct Editor_HotkeyActionInfo k_actions[EDITOR_HK_COUNT] = {
     [EDITOR_HK_FILE_OPEN_SQUARES] = { "file.open_squares", "File", "Open squares...",
                                       "Open up to 3x3 squares, swept on the Square map", G, EDGE, { "ctrl+o" },
                                       NULL },
-    [EDITOR_HK_FILE_RESTART_LANE] = { "file.restart_lane", "File", "Restart lane",
-                                      "Restart the lane's servers on the last build (and play client)", G,
+    [EDITOR_HK_FILE_RESTART_LANE] = { "file.restart_lane", "File", "Restart world",
+                                      "Save the players, restart on the newest build, log them back in", G,
                                       EDGE, { NULL }, NULL },
     [EDITOR_HK_FILE_NEW_QUEST] = { "file.new_quest", "File", "New quest...",
                                    "New quest: its folder, variable, stages and script, opened in your editor", G,
@@ -661,6 +661,12 @@ int
 Editor_HotkeyFind(const char* id)
 {
     assert(id);
+    /* RUN is Submit and Restart lane is Restart world since 2026-12-13: the
+     * new names find the actions whose ids saved bindings still use. */
+    if( strcmp(id, "file.submit") == 0 )
+        id = "file.run";
+    else if( strcmp(id, "file.restart_world") == 0 )
+        id = "file.restart_lane";
     for( int a = 0; a < EDITOR_HK_COUNT; a++ )
         if( strcmp(k_actions[a].id, id) == 0 )
             return a;

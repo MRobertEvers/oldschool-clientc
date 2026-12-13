@@ -65,6 +65,13 @@ enum ToriRSServerCtlFrame
      *  non-zero varp); CTL_FACT_LINE "snapshot: <path>", then
      *  CTL_FACT_STATUS. The live state, for the account site's editor. */
     TORIRSSERVER_CTL_SNAPSHOT = 9,
+    /** `string message`: the controlled restart (torirsmaped's Restart world,
+     *  and a Submit whose outcome is restart needed). The message goes to every
+     *  player as a game message, then the server stops as a SIGTERM stops it:
+     *  every player is logged out, which saves them, and the process exits.
+     *  CTL_FACT_LINE "restart: ..." first. The editor then boots the lane on
+     *  the new build and its play client logs back in at its saved tile. */
+    TORIRSSERVER_CTL_RESTART = 10,
 
     TORIRSSERVER_CTL_FACT_HELLO = 129,
     TORIRSSERVER_CTL_FACT_STATUS = 130,
@@ -235,6 +242,11 @@ ToriRSServer_ControlListenPump(int listen_fd);
 void
 ToriRSServer_ControlListenClose(int listen_fd);
 
+/** How CTL_RESTART stops this process (torirs_server_main.c sets the host's
+ *  shutdown request). Unset, CTL_RESTART answers that it cannot. */
+void
+ToriRSServer_ControlSetStop(void (*stop)(void));
+
 /** Close every control connection (shutdown, tests). */
 void
 ToriRSServer_ControlCloseAll(void);
@@ -387,6 +399,52 @@ ToriRSServer_ServCacheReload(
     struct ToriRSServer* srv,
     const struct ToriRSServerReloadRequest* request,
     struct ToriRSServerReloadResult* result);
+
+/**
+ * The same reload with its steps 1-4 (locks, checks, diffs, the shadow script
+ * table, the client diff) on a worker thread, the control link's way
+ * (torirs_server_servcache_reload.c states the locking rule). Begin, at a tick
+ * boundary, copies what the worker reads of the running world and starts it;
+ * a refusal that needs no preparing is a job already done. One job at a
+ * time: the caller queues the rest.
+ */
+struct ToriRSServerReloadJob;
+
+struct ToriRSServerReloadJob*
+ToriRSServer_ServCacheReloadBegin(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerReloadRequest* request);
+
+/** Once a tick: 1 when the job is prepared and may be finished. Never waits. */
+int
+ToriRSServer_ServCacheReloadReady(struct ToriRSServerReloadJob* job);
+
+/** At a tick boundary, once Ready: apply what was prepared (nothing after a
+ *  refusal), fill `result` as ToriRSServer_ServCacheReload does, with a line
+ *  giving the timings and ToriRSServer_ReloadTickLockWaits; frees the job. */
+void
+ToriRSServer_ServCacheReloadFinish(
+    struct ToriRSServer* srv,
+    struct ToriRSServerReloadJob* job,
+    struct ToriRSServerReloadResult* result);
+
+/** Shutdown: wait for the preparation if it still runs, apply nothing, free.
+ *  NULL is fine. */
+void
+ToriRSServer_ServCacheReloadAbandon(struct ToriRSServerReloadJob* job);
+
+/** How many times a thread other than a reload's worker waited on a reload's
+ *  lock or preparation (the synchronous ToriRSServer_ServCacheReload counts
+ *  one each; a shutdown that drains a preparing job one). 0 on a world whose
+ *  reloads all came over the control link. */
+long
+ToriRSServer_ReloadTickLockWaits(void);
+
+/** torirs_server_control.c: before the running script table and the content
+ *  tables are freed (ToriRSServer_ScriptsFree): wait for a reload preparing
+ *  against them, and drop the queued ones, none applied. */
+void
+ToriRSServer_ReloadDrain(void);
 
 /** The pack's fingerprint as text, for CTL_FACT_STATUS. */
 void

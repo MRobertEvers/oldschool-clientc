@@ -90,6 +90,11 @@ enum
     /** Where the RUN in flight is (see the header comment). */
     TORIRSMAPED_FACT_RUN_PROGRESS = 180,
 
+    /* The Submit queue (below, "Submit"). */
+    TORIRSMAPED_REQ_SUBMIT = 60,
+    TORIRSMAPED_REQ_SUBMIT_CANCEL = 61,
+    TORIRSMAPED_FACT_SUBMIT = 181,
+
     /** The whole live-editor fact range: a client that does not interpret
      *  them still knows they are broadcasts (editor_host_remote.c). */
     TORIRSMAPED_FACT_LIVE_RANGE_FIRST = 173,
@@ -138,6 +143,150 @@ enum ToriRSMapEdBuildWhat
     /** The last `what`; the test runner keeps a script per value. */
     TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_QUEST_GATE,
 };
+
+/* ---- Submit -------------------------------------------------------------------
+ *
+ * Submit is the only way a change reaches the game server (design "Submit and
+ * hot reload"). The word on the wire and in older tools is RUN: REQ_RUN (54)
+ * is still taken, for one release, as a Submit of everything from an editor
+ * window, and FACT_RUN_DONE / FACT_RUN_PROGRESS still describe the job in
+ * flight step by step. What is new is the QUEUE around those steps:
+ *
+ *   SUBMIT  u32 scope (enum ToriRSMapEdSubmitScope), u32 origin (enum
+ *           ToriRSMapEdSubmitOrigin), u32 flags (TORIRSMAPED_SUBMIT_FLAG_*),
+ *           u32 nonce (the asker's own number, echoed: how it finds its job)
+ *           -> broadcast FACT_SUBMIT for the new job (queued), and for every
+ *              change of any job's state after that.
+ *   SUBMIT_CANCEL  u32 id (0: the newest job, waiting before running)
+ *           -> broadcast FACT_SUBMIT (cancelled), or FACT_LIVE_LINE saying why
+ *              not (a job past its build completes; an unknown id).
+ *
+ *   FACT_SUBMIT  u32 id, u32 nonce, u32 scope, u32 origin, u32 flags,
+ *                u32 state (enum ToriRSMapEdSubmitState),
+ *                u32 outcome (enum ToriRSMapEdSubmitOutcome; NONE until DONE),
+ *                u32 superseded_by (the job that took this one's place, else 0),
+ *                u32 generation (the pair generation the job built, else 0),
+ *                u32 elapsed_ms (since it was queued), u32 build_ms,
+ *                u32 waiting (jobs queued behind the running one: 0 or 1),
+ *                string message (the outcome's ONE sentence, or the state's),
+ *                u32 rows, rows * string (restart reasons, unsubmitted inputs,
+ *                the failure's lines)
+ *
+ * The rules (design "The queue"):
+ *   - Requests queue; none is refused and two never run at once.
+ *   - Waiting requests collapse into one: a request that arrives while one is
+ *     waiting takes its place (that one reads SUPERSEDED, superseded_by the
+ *     new id), with the wider scope of the two and every flag either asked
+ *     for. N presses while a job builds give exactly ONE further job, which
+ *     saves (snapshots) everything saved up to its own start.
+ *   - A job for everything that absorbed a scripts-only request still owes
+ *     it its scripts: when it ends in restart needed, or fails outside the
+ *     scripts, a scripts-only job is queued next for that request's origin.
+ *   - A job can be cancelled while it waits or until its pair is built (its
+ *     generation folder is removed); after that it completes.
+ *   - Every state goes to every window and to the asker.
+ *
+ * The scopes:
+ *   EVERYTHING  save every dirty document, build the pair, reload, play.
+ *   SCRIPTS     save the dirty rs2 documents only, then the same build and
+ *               reload as everything: a world's pair build that follows the
+ *               running generation after script edits alone relinks its
+ *               client cache and recompiles the scripts (torirspack
+ *               --previous-*: seconds). It never carries
+ *               a map, spawn, record or interface edit: when such an edit was
+ *               saved since the last Submit of everything (or one is built but
+ *               not running: a restart is owed), the job does not run -- for
+ *               a window or the debugger it is HANDED_BACK with the list (the
+ *               choice is Submit everything), for the command line or an
+ *               agent it FAILS with the list. Only on a world with a running
+ *               generation.
+ */
+
+enum ToriRSMapEdSubmitScope
+{
+    TORIRSMAPED_SUBMIT_EVERYTHING = 0,
+    TORIRSMAPED_SUBMIT_SCRIPTS = 1,
+};
+
+enum ToriRSMapEdSubmitOrigin
+{
+    TORIRSMAPED_SUBMIT_FROM_WINDOW = 0,
+    TORIRSMAPED_SUBMIT_FROM_DEBUGGER = 1,
+    TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE = 2,
+    TORIRSMAPED_SUBMIT_FROM_AGENT = 3,
+    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_AGENT,
+};
+
+/** When the outcome is restart needed, restart the lane's game server on the
+ *  new build at once (the controlled restart, torirs_maped_live.h) instead of
+ *  leaving it to Restart world. */
+#define TORIRSMAPED_SUBMIT_FLAG_AUTO_RESTART 1u
+#define TORIRSMAPED_SUBMIT_FLAGS_KNOWN 1u
+
+enum ToriRSMapEdSubmitState
+{
+    TORIRSMAPED_SUBMIT_QUEUED = 1,
+    /** Saving and building (cancellable). */
+    TORIRSMAPED_SUBMIT_BUILDING = 2,
+    /** Built; reloading, restarting or seeing the play client (completes). */
+    TORIRSMAPED_SUBMIT_APPLYING = 3,
+    TORIRSMAPED_SUBMIT_DONE = 4,
+    /** A later request took its place in the queue (superseded_by). */
+    TORIRSMAPED_SUBMIT_SUPERSEDED = 5,
+    TORIRSMAPED_SUBMIT_CANCELLED = 6,
+};
+
+enum ToriRSMapEdSubmitOutcome
+{
+    TORIRSMAPED_SUBMIT_OUTCOME_NONE = 0,
+    /** The game server took the whole build live. */
+    TORIRSMAPED_SUBMIT_LIVE = 1,
+    /** Built, and NOTHING applied: the server reads something that changed at
+     *  boot only (the rows say what). It runs the generation it ran. */
+    TORIRSMAPED_SUBMIT_RESTART_NEEDED = 2,
+    /** A save, compile, pack or reload failed; the world runs what it ran. The
+     *  message carries the tool's first diagnostic. */
+    TORIRSMAPED_SUBMIT_FAILED = 3,
+    /** Nothing the server runs differs (a scripts-only job with no script
+     *  changed). */
+    TORIRSMAPED_SUBMIT_NO_CHANGE = 4,
+    /** Not run: a choice is the asker's (a scripts-only job while other edits
+     *  are unsubmitted; the rows list them). */
+    TORIRSMAPED_SUBMIT_HANDED_BACK = 5,
+    /** Restart needed, and the controlled restart (FLAG_AUTO_RESTART) booted
+     *  the server on the new build: it all runs now. */
+    TORIRSMAPED_SUBMIT_RESTARTED = 6,
+};
+
+/* Names, inline so a peer that links no server code (torirsmapedctl, the web)
+ * reads them alike. */
+static inline const char*
+ToriRSMapEd_SubmitStateName(uint32_t state)
+{
+    static const char* const names[] = { "?", "queued", "building", "applying", "done", "superseded", "cancelled" };
+    return state < sizeof(names) / sizeof(names[0]) ? names[state] : "?";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitOutcomeName(uint32_t outcome)
+{
+    static const char* const names[] = { "none", "applied live", "restart needed", "failed", "no change",
+        "handed back", "applied by a restart" };
+    return outcome < sizeof(names) / sizeof(names[0]) ? names[outcome] : "?";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitScopeName(uint32_t scope)
+{
+    return scope == TORIRSMAPED_SUBMIT_SCRIPTS ? "scripts only" : "everything";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitOriginName(uint32_t origin)
+{
+    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent" };
+    return origin < sizeof(names) / sizeof(names[0]) ? names[origin] : "?";
+}
 
 /** A quest kind's argument: 1..63 bytes of [a-z0-9_] (a QUEUE.tsv test_id),
  *  which is also all a make variable on the command line may hold here.

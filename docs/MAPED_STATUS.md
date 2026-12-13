@@ -7651,3 +7651,52 @@ Squares (2026-12-13):
   `torirspack build`, torirsserver-servcache-<world>) read the old square.
   tools/check_world_files.py, run first by check-pack-revconfigs, fails a pack
   that names another file where the world has its own.
+
+## Submit: the queue, two scopes, outcomes, the controlled restart (2026-12-13)
+
+Package SB, the design's Build order step 3 (the pair folder per build was
+package H). RUN is called Submit in the editor (button, File menu, the agent's
+`file.submit`, `torirsmapedctl submit`); `run` stays as an alias for one
+release. docs/AGENT_API.md "Submit (was RUN)" has the verbs and the outcome
+sentences.
+
+- The queue lives in the editor server (src/torirsmaped/torirs_maped_submit.c):
+  one running job and at most one waiting; later requests supersede the
+  waiting one (wider scope, every flag). Every state is FACT_SUBMIT (181) to
+  every window. Cancel (REQ_SUBMIT_CANCEL 61) works while a job waits or
+  builds; the cancelled build's generation folder is removed.
+- Scopes: everything, and scripts only (REQ_SUBMIT 60 scope 1), which saves
+  only rs2 documents and refuses to leave other saved edits behind (handed
+  back to a window or the debugger, failed to the command line or an agent,
+  with the list). The pending lists are taken by what each job's snapshot
+  held: a square saved during a build stays owed to the next Submit (it was
+  cleared with the rest before).
+- Outcomes: applied live, restart needed (nothing applied; the reasons
+  named), applied by a restart, failed (the tool's first diagnostic), no
+  change, handed back.
+- The controlled restart (REQ_LIVE_RESTART 62; a Submit with the `restart`
+  flag does it at once when the outcome is restart needed): CTL_RESTART (10)
+  tells the players and stops the server through its own shutdown path (the
+  logout phase, which saves everyone); the editor boots the lane on the newest
+  generation, starts its play client again and waits for the players it had,
+  comparing their tiles. Restart lane's Detach, Launch, Play from the window
+  is replaced by that one request.
+- Tests: test-live-editor (the mock control peer now takes CTL_RESTART and
+  "saves" its players across it): the queue (four presses during a build give
+  two builds), cancel of a waiting and of a building job, scripts only off a
+  world and with a saved spawn pending, restart needed with and without the
+  restart, Restart world bringing a player back at its tile. maped-live-e2e:
+  parts `queue` (three Submits at once) and `scripts`, and `restart` now runs
+  the controlled restart with the bot logged in.
+- The game server prepares a server-cache reload OFF the tick thread
+  (torirs_server_servcache_reload.c; its header comment states the locking
+  rule): a worker takes the pair's locks, opens and checks the new folders,
+  diffs them, loads and checks the shadow script table and opens the client
+  cache; the tick copies the running reference tables when the job starts and
+  later does only the swaps, the CACHE_INVALIDATEs and the answer. The hand-off
+  is one flag (release/acquire); the tick never waits on a lock
+  (ToriRSServer_ReloadTickLockWaits() reads 0, and each answer says so with
+  the times). A CTL_RELOAD during a preparing one queues behind it. Measured on
+  maped-live-e2e (bot ticking every 200 ms): a script reload held the tick
+  1243 ms before, 100 ms after (longest tick 201 ms); a square reload 1250 ms
+  before, 28 ms after (longest tick 202 ms). Spawn staging stays on the tick.

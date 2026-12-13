@@ -16,7 +16,10 @@
  *                   tile, static spawn) and every ground obj, into <path>
  *   reload [script <pack dir>] [group <index> <archive>]... [spawn <file>]...
  *                   ToriRSServer_Reload now (a tick boundary); prints
- *                   `status <n>`, the counts, and each line of its answer
+ *                   `status <n>`, the counts, and each line of its answer.
+ *                   A server-cache world prepares it on the reload's worker
+ *                   (ToriRSServer_ServCacheReloadBegin) while this thread
+ *                   polls, and after the status prints `async polls <n> waits <n>`
  *   quit
  *
  * Usage: servcache_reload_test <content> <client cache> <script pack dir>
@@ -40,6 +43,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static uint64_t
 fnv(
@@ -126,6 +130,8 @@ do_reload(
     struct ToriRSServerReloadResult* result = calloc(1, sizeof(*result));
     char* save = NULL;
     char* word;
+    int polls = -1;
+    long waited = 0;
 
     assert(request);
     assert(result);
@@ -178,8 +184,30 @@ do_reload(
         else
             printf("unknown reload word %s\n", word);
     }
-    ToriRSServer_Reload(srv, request, result);
+    if( ToriRSServer_ServCacheEnv() )
+    {
+        /* As the control link takes it: prepared on the worker while this
+         * thread keeps "ticking" (a 1 ms poll that never waits), applied
+         * here once ready. `waits` is how often this thread did wait on the
+         * reload's locks or its preparation: 0. */
+        long waits = ToriRSServer_ReloadTickLockWaits();
+        struct ToriRSServerReloadJob* job = ToriRSServer_ServCacheReloadBegin(srv, request);
+
+        polls = 0;
+        while( !ToriRSServer_ServCacheReloadReady(job) )
+        {
+            usleep(1000);
+            polls++;
+        }
+        memset(result, 0, sizeof(*result));
+        ToriRSServer_ServCacheReloadFinish(srv, job, result);
+        waited = ToriRSServer_ReloadTickLockWaits() - waits;
+    }
+    else
+        ToriRSServer_Reload(srv, request, result);
     printf("status %d\n", (int)result->status);
+    if( polls >= 0 )
+        printf("async polls %d waits %ld\n", polls, waited);
     printf("counts scripts %d groups %d squares %d spawns %d invalidated %d\n",
            result->scripts_swapped, result->groups_replaced, result->squares_reloaded,
            result->spawns_changed, result->clients_invalidated);
