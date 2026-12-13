@@ -1607,6 +1607,10 @@ static int g_enum_def_capacity;
  * append between frees, so the index catches up on the next lookup. */
 static struct ContentNameIndex g_enum_index;
 static int g_enum_indexed;
+/* Moves when a live reload replaces the enums (ToriRSServer_ContentReloadEnums):
+ * a table derived from an enum def and keyed on its pointer is stale then,
+ * whatever address the new def landed at. */
+static unsigned g_enum_generation;
 
 static struct ToriRSServerVarpDef* g_varp_defs;
 static int g_varp_def_count;
@@ -3796,6 +3800,106 @@ load_enums_pack(struct RSCache_ServerPack* pack)
     return loaded;
 }
 
+/* Every enum def of `defs` and the array. */
+static void
+enum_defs_free(
+    struct ToriRSServerEnumDef* defs,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].symbol);
+        if( defs[i].default_text && strcmp(defs[i].default_text, "null") != 0 )
+            ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].default_text);
+        for( int j = 0; j < defs[i].count; j++ )
+            ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].values[j].text);
+        ToriMem_Free(ToriMem_ServerContent(), defs[i].values);
+    }
+    ToriMem_Free(ToriMem_ServerContent(), defs);
+}
+
+unsigned
+ToriRSServer_ContentEnumGeneration(void)
+{
+    return g_enum_generation;
+}
+
+int
+ToriRSServer_ContentReloadEnums(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size)
+{
+    struct ToriRSServerEnumDef* old_defs = g_enum_defs;
+    int old_count = g_enum_def_count;
+    int old_capacity = g_enum_def_capacity;
+    struct ContentNameIndex old_index = g_enum_index;
+    int old_indexed = g_enum_indexed;
+    int loaded;
+
+    assert(pack);
+    assert(why);
+    /* Loaded into an empty table, then swapped: the running one is kept
+     * whole when the pack does not load. Nothing holds a def across a tick
+     * (the VM and the engine look an enum up at each use); the two tables
+     * derived from enums are keyed on the generation too. */
+    g_enum_defs = NULL;
+    g_enum_def_count = g_enum_def_capacity = 0;
+    memset(&g_enum_index, 0, sizeof(g_enum_index));
+    g_enum_indexed = 0;
+    loaded = load_enums_pack(pack);
+    if( loaded < 0 )
+    {
+        enum_defs_free(g_enum_defs, g_enum_def_count);
+        g_enum_defs = old_defs;
+        g_enum_def_count = old_count;
+        g_enum_def_capacity = old_capacity;
+        g_enum_index = old_index;
+        g_enum_indexed = old_indexed;
+        snprintf(why, why_size, "the enum records do not load; the running table is kept");
+        return 0;
+    }
+    enum_defs_free(old_defs, old_count);
+    ContentNameIndex_Free(&old_index);
+    g_enum_generation++;
+    snprintf(why, why_size, "%d enum(s) replaced", loaded);
+    return 1;
+}
+
+int
+ToriRSServer_ContentReloadParams(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size)
+{
+    char* old_types = g_param_types;
+    int* old_defaults = g_param_defaults;
+    int old_count = g_param_type_count;
+    struct ToriRSServerIdSlots old_slots = g_param_slots;
+    int loaded;
+
+    assert(pack);
+    assert(why);
+    /* The loader states the slots and both arrays afresh; a param a script
+     * pushes is looked up by slot at each use, and the scripts compiled
+     * against the new types swap in the same commit. */
+    memset(&g_param_slots, 0, sizeof(g_param_slots));
+    loaded = load_param_types_pack(pack);
+    if( loaded < 0 )
+    {
+        g_param_types = old_types;
+        g_param_defaults = old_defaults;
+        g_param_type_count = old_count;
+        g_param_slots = old_slots;
+        snprintf(why, why_size, "the param records do not load; the running table is kept");
+        return 0;
+    }
+    ToriMem_Free(ToriMem_ServerContent(), old_types);
+    ToriMem_Free(ToriMem_ServerContent(), old_defaults);
+    snprintf(why, why_size, "%d param type(s) replaced", loaded);
+    return 1;
+}
+
 int
 ToriRSServer_ContentIdkLoadRecords(const struct ToriRSServerKindRecords* records_in)
 {
@@ -4169,6 +4273,13 @@ content_cache_server_only_bases(const struct ToriRSServerCache* cache)
         }
         ToriRSServer_ContentSetServerOnlyBase(k_kinds[i].kind, bound);
     }
+}
+
+void
+ToriRSServer_ContentServerOnlyBasesFromCache(const struct ToriRSServerCache* cache)
+{
+    assert(cache);
+    content_cache_server_only_bases(cache);
 }
 
 static int

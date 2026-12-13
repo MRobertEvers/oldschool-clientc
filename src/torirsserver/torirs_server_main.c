@@ -1030,6 +1030,7 @@ main(
             if( strcmp(argv[i], "--dev") == 0 )
                 dev = 1;
         srv.check_passwords = !dev;
+        srv.idle_logout_off = dev && !selftest && !botrun && !scriptrun && !migrate;
         if( !selftest && !botrun && !scriptrun && !migrate )
             fprintf(stderr, "torirsserver: %s\n",
                     dev ? "development mode: logins do not check passwords"

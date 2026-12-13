@@ -566,7 +566,7 @@ Editor_Minimap_Recolour(
     edp_floor_record_name(ui, type, id, name, sizeof(name));
     snprintf(value, sizeof(value), "0x%06X", (unsigned)rgb);
     done = edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
-    snprintf(message, message_size, "Recolour %s: %s; reach %d tile%s here and the rest of this world; restart to apply",
+    snprintf(message, message_size, "Recolour %s: %s; reach %d tile%s here and the rest of this world; reloads live on Submit",
         name, said, here, here == 1 ? "" : "s");
     Editor_UiStatus(ui, "%s", message);
     return done < 0 ? -1 : here;
@@ -625,7 +625,7 @@ Editor_Minimap_SetMapscene(
     }
     snprintf(self->reach, sizeof(self->reach),
         "Scenery symbol of %s: writes mapscene=%d in configs/%s/ (the world's copy of the loc record); reach: %d "
-        "placement%s in the loaded window and every other placement of it in this world; reloads live on RUN",
+        "placement%s in the loaded window and every other placement of it in this world; reloads live on Submit",
         name, mapscene, self->label[0] ? self->label : "<tree>", here, here == 1 ? "" : "s");
     minimap_set_reach(ui, self, self->reach);
     if( dry_run )
@@ -1509,14 +1509,14 @@ minimap_set_tool(
         if( loc >= 0 )
             snprintf(text, sizeof(text),
                 "Place icon (loc %d, mapelement %d): a click adds a shape-22 marker loc to the .jl2; reach: that "
-                "tile; reloads live on RUN; Delete removes it",
+                "tile; reloads live on Submit; Delete removes it",
                 loc, element);
         break;
     }
     case EDITOR_MINIMAP_TOOL_RECOLOUR:
         snprintf(text, sizeof(text),
             "Recolour floor: a click reads the floor under it and what recolouring it reaches; Recolour this floor "
-            "writes the minimap colour above; needs a server restart");
+            "writes the minimap colour above; reloads live on Submit");
         break;
     default:
         snprintf(text, sizeof(text),
@@ -1896,7 +1896,7 @@ Editor_Minimap_Register(struct EditorUi* ui)
     self->input_colour = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "#808080");
     ToriRSChrome_SetTooltip(chrome, self->input_colour, "#rrggbb: an underlay's colour=, an overlay's blendcolour=");
     self->button_recolour = ToriRSChrome_Button(chrome, self->panel, "Recolour this floor");
-    ToriRSChrome_SetTooltip(chrome, self->button_recolour, "The floor Recolour last read; needs a server restart");
+    ToriRSChrome_SetTooltip(chrome, self->button_recolour, "The floor Recolour last read; reloads live on Submit");
     self->input_mapscene = ToriRSChrome_TextInput(chrome, self->panel, "mapscene", "");
     ToriRSChrome_SetTooltip(chrome, self->input_mapscene, "The scenery symbol number; -1 for none");
     self->button_mapscene = ToriRSChrome_Button(chrome, self->panel, "Scenery symbol of the selected loc");

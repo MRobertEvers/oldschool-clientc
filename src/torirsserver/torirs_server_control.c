@@ -321,9 +321,16 @@ ToriRSServer_SendCacheInvalidate(
  * the boot loads them (ToriRSServer_ContentReload*). Entities hold type ids;
  * the one pointer the world keeps into these tables is `npc->def`, re-pointed
  * below before the old def array is freed.
+ * enum, param: ToriRSServer_ContentReload{Enums,Params} load into new tables
+ * and swap (a NEW enum or param name is still a restart: the reload's
+ * classification refuses it, since names are read at boot); scripts compiled
+ * against the new values swap in the same commit, after the configs.
+ * underlay, overlay (floors), mapelement: the server holds no table of them;
+ * the client's records are invalidated by the same reload, and a floor change
+ * owes every player a REBUILD (the terrain and the minimap bake the floors).
  *
  * Everything else answers 0 (restart), with why:
- *   param, enum, varp, inv, idk: ToriRSServer_ContentLoad reads them at boot
+ *   varp, inv, idk: ToriRSServer_ContentLoad reads them at boot
  *     into tables the symbol loader and the varp/inv layouts are built from;
  *   varbit: the bank's container sizes and varbit ranges are derived from it
  *     at boot (ToriRSServer_BankLoad), and player varp storage is laid out by
@@ -367,6 +374,31 @@ ToriRSServer_ReloadConfigKind(
     }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT )
         return ToriRSServer_ContentReloadObjs(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM )
+        return ToriRSServer_ContentReloadEnums(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS )
+        return ToriRSServer_ContentReloadParams(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+    {
+        /* No table here: the server reads no floor record. A client bakes
+         * the floor colours, textures and blending into its terrain and its
+         * minimap when it builds the scene, so every player is owed a
+         * REBUILD, sent after the CACHE_INVALIDATE that drops its floors. */
+        int owed = ToriRSServer_WorldReloadOweRebuild(srv);
+
+        snprintf(why, why_size, "the server keeps no floor table; %d player(s) owed a REBUILD", owed);
+        return 1;
+    }
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA )
+    {
+        /* No table here either. A client resolves a map element's sprite,
+         * text and category when it draws the icon (minimap and world map),
+         * so the CACHE_INVALIDATE alone refreshes it: no REBUILD. */
+        snprintf(why, why_size, "the server keeps no map element table; clients re-read them on "
+                                "the invalidation");
+        return 1;
+    }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
     {
         int repointed = 0;
@@ -411,15 +443,22 @@ ToriRSServer_ReloadConfigKindLive(
         config_kind == RSCACHE_DAT2_CONFIG_KIND_STRUCT ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_LOCS ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT ||
-        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS )
         return 1;
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARBIT )
         snprintf(why, why_size, "the bank's ranges and the varp layout are derived from it at boot");
-    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_INV ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_IDENTKIT )
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER )
+        snprintf(why, why_size, "read at boot with the content symbols; players' varps are laid out "
+                                "by it and their saves hold the values");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_INV )
+        snprintf(why, why_size, "read at boot with the content symbols; live containers keep the "
+                                "size and scope they were made with");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_IDENTKIT )
         snprintf(why, why_size, "read at boot with the content symbols (ToriRSServer_ContentLoad)");
     else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_DBROW ||
              config_kind == RSCACHE_DAT2_CONFIG_KIND_DBTABLE )

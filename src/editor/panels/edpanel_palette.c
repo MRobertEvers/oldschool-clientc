@@ -2495,7 +2495,7 @@ palette_set_minimap(
     edp_floor_record_name(ui, type, id, name, sizeof(name));
     snprintf(value, sizeof(value), "0x%06X", (unsigned)(rgb & 0xffffff));
     (void)edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
-    Editor_UiStatus(ui, "Minimap colour of %s: %s; every tile using it; restart to apply", name, said);
+    Editor_UiStatus(ui, "Minimap colour of %s: %s; every tile using it; reloads live on Submit", name, said);
 }
 
 /** "#rrggbb" or "rrggbb" into `out`. */

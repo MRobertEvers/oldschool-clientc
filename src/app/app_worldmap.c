@@ -107,6 +107,15 @@ app_worldmap_flash_marker_scene(struct App* app)
     return app->worldmap.flash_scene_id;
 }
 
+void
+App_WorldMapForgetBakes(struct App* app)
+{
+    assert(app);
+    if( !app->worldmap.render || !app->scene )
+        return;
+    RS_WorldMapRender_Clear(app->worldmap.render, app->scene);
+}
+
 /* Loc mapfunction / worldmap icon: mapelement id → sprite scene id (dat2).
  * Queues MapElementLoad when cold and binds the sprite through the bridge;
  * returns <= 0 until the scene holds it.

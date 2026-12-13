@@ -4105,6 +4105,12 @@ app_world_tick_animations(struct App* app);
 
 
 /* ---- app_worldmap.c ---- */
+/* A live reload rebuilt the floors or the map elements: drop every region the
+ * world map has baked, so the visible ones are baked again from the rebuilt
+ * records. Nothing to do while the map holds no bakes. */
+void
+App_WorldMapForgetBakes(struct App* app);
+
 int
 app_mapfunction_scene_id(
     struct App* app,

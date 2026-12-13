@@ -562,6 +562,200 @@ client_diff_squares(
 }
 
 /* ------------------------------------------------------------------ */
+/* Naming what a restart-only kind changed                             */
+/* ------------------------------------------------------------------ */
+
+/* A config kind's name as the content spells it, and the namespace its
+ * records are named in (-1: none the server keeps). */
+static const char*
+kind_name(
+    int kind,
+    int* out_pack)
+{
+    static const struct
+    {
+        int kind;
+        const char* name;
+        int pack;
+    } k_kinds[] = {
+        { RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, "underlay", -1 },
+        { RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, "idk", TORIRSSERVER_PACK_IDK },
+        { RSCACHE_DAT2_CONFIG_KIND_OVERLAY, "overlay", -1 },
+        { RSCACHE_DAT2_CONFIG_KIND_INV, "inv", TORIRSSERVER_PACK_INV },
+        { RSCACHE_DAT2_CONFIG_KIND_LOCS, "loc", TORIRSSERVER_PACK_LOC },
+        { RSCACHE_DAT2_CONFIG_KIND_ENUM, "enum", TORIRSSERVER_PACK_ENUM },
+        { RSCACHE_DAT2_CONFIG_KIND_NPC, "npc", TORIRSSERVER_PACK_NPC },
+        { RSCACHE_DAT2_CONFIG_KIND_OBJECT, "obj", TORIRSSERVER_PACK_OBJ },
+        { RSCACHE_DAT2_CONFIG_KIND_PARAMS, "param", TORIRSSERVER_PACK_PARAM },
+        { RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, "seq", TORIRSSERVER_PACK_SEQ },
+        { RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, "spotanim", TORIRSSERVER_PACK_SPOTANIM },
+        { RSCACHE_DAT2_CONFIG_KIND_VARBIT, "varbit", TORIRSSERVER_PACK_VARBIT },
+        { RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, "varp", TORIRSSERVER_PACK_VARP },
+        { RSCACHE_DAT2_CONFIG_KIND_VARCLIENT, "varc", -1 },
+        { RSCACHE_DAT2_CONFIG_KIND_HITSPLAT, "hitsplat", TORIRSSERVER_PACK_HITSPLAT },
+        { RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR, "healthbar", TORIRSSERVER_PACK_HEALTHBAR },
+        { RSCACHE_DAT2_CONFIG_KIND_STRUCT, "struct", TORIRSSERVER_PACK_STRUCT },
+        { RSCACHE_DAT2_CONFIG_KIND_AREA, "mapelement", -1 },
+        { RSCACHE_DAT2_CONFIG_KIND_DBROW, "dbrow", TORIRSSERVER_PACK_DBROW },
+        { RSCACHE_DAT2_CONFIG_KIND_DBTABLE, "dbtable", TORIRSSERVER_PACK_DBTABLE },
+    };
+
+    *out_pack = -1;
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
+        if( k_kinds[i].kind == kind )
+        {
+            *out_pack = k_kinds[i].pack;
+            return k_kinds[i].name;
+        }
+    return NULL;
+}
+
+/* One record of `kind` into `out` at `*at`: its name, else `#<id>`. */
+static void
+records_put(
+    char* out,
+    size_t size,
+    size_t* at,
+    int pack,
+    uint32_t id,
+    const char* how)
+{
+    const char* name = NULL;
+
+    if( *at >= size )
+        return;
+    if( id == 0x00FFFFFFu )
+        name = "[default]";
+    else if( pack >= 0 )
+        name = ToriRSServer_ContentSymbolName((enum ToriRSServerPackKind)pack, (int)id);
+    if( name )
+        *at += (size_t)snprintf(out + *at, size - *at, "%s%s%s", *at ? ", " : "", name, how);
+    else
+        *at += (size_t)snprintf(out + *at, size - *at, "%s#%u%s", *at ? ", " : "", (unsigned)id, how);
+}
+
+/*
+ * The records of config kind `kind` that differ between the running pair's
+ * server cache and the rebuilt one, named ("enum_3504", "varp quest_x (new)",
+ * "#4012 (removed)"), at most three and then a count, into `out`. Both disks
+ * are the worker's own: the running pair is opened again from its folder (a
+ * pair folder is never written once published), never through the running
+ * world's handle (the locking rule). 0 when a group does not load.
+ */
+static int
+kind_records_changed(
+    struct RSCache_Dat2Disk* running,
+    struct RSCache_Dat2Disk* rebuilt,
+    int kind,
+    int pack,
+    char* out,
+    size_t size)
+{
+    struct TorirsPack_GroupFiles a;
+    struct TorirsPack_GroupFiles b;
+    int ia = 0;
+    int ib = 0;
+    int named = 0;
+    int more = 0;
+    size_t at = 0;
+
+    out[0] = '\0';
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    if( !TorirsPack_GroupFilesLoad(running, TORIRSSERVER_SERVCACHE_CONFIG_INDEX, kind, &a) )
+        return 0;
+    if( !TorirsPack_GroupFilesLoad(rebuilt, TORIRSSERVER_SERVCACHE_CONFIG_INDEX, kind, &b) )
+    {
+        TorirsPack_GroupFilesFree(&a);
+        return 0;
+    }
+    while( ia < a.count || ib < b.count )
+    {
+        uint32_t id;
+        const char* how = NULL;
+
+        if( ib >= b.count || (ia < a.count && a.ids[ia] < b.ids[ib]) )
+        {
+            id = a.ids[ia++];
+            how = " (removed)";
+        }
+        else if( ia >= a.count || b.ids[ib] < a.ids[ia] )
+        {
+            id = b.ids[ib++];
+            how = " (new)";
+        }
+        else
+        {
+            id = a.ids[ia];
+            if( a.sizes[ia] != b.sizes[ib] || memcmp(a.data[ia], b.data[ib], a.sizes[ia]) != 0 )
+                how = "";
+            ia++;
+            ib++;
+        }
+        if( !how )
+            continue;
+        if( named < 3 )
+        {
+            records_put(out, size, &at, pack, id, how);
+            named++;
+        }
+        else
+            more++;
+    }
+    if( more > 0 && at < size )
+        snprintf(out + at, size - at, " and %d more", more);
+    TorirsPack_GroupFilesFree(&a);
+    TorirsPack_GroupFilesFree(&b);
+    return 1;
+}
+
+/*
+ * The records of `kind` the rebuilt pair adds that the boot's name tables do
+ * not name, listed into `out` (at most three, then a count): a script compiled
+ * against such a name holds its id, and the running world finds no symbol for
+ * it until a restart. The count, or -1 when a group does not load.
+ */
+static int
+kind_new_records_unnamed(
+    struct RSCache_Dat2Disk* running,
+    struct RSCache_Dat2Disk* rebuilt,
+    int kind,
+    int pack,
+    char* out,
+    size_t size)
+{
+    struct TorirsPack_GroupFiles a;
+    struct TorirsPack_GroupFiles b;
+    int found = 0;
+    size_t at = 0;
+
+    out[0] = '\0';
+    memset(&a, 0, sizeof(a));
+    memset(&b, 0, sizeof(b));
+    if( !TorirsPack_GroupFilesLoad(running, TORIRSSERVER_SERVCACHE_CONFIG_INDEX, kind, &a) )
+        return -1;
+    if( !TorirsPack_GroupFilesLoad(rebuilt, TORIRSSERVER_SERVCACHE_CONFIG_INDEX, kind, &b) )
+    {
+        TorirsPack_GroupFilesFree(&a);
+        return -1;
+    }
+    for( int i = 0; i < b.count; i++ )
+    {
+        if( b.ids[i] == 0x00FFFFFFu || TorirsPack_GroupFilesFind(&a, b.ids[i]) >= 0 )
+            continue;
+        if( ToriRSServer_ContentSymbolName((enum ToriRSServerPackKind)pack, (int)b.ids[i]) )
+            continue;
+        if( found++ < 3 )
+            records_put(out, size, &at, -1, b.ids[i], " (new)");
+    }
+    if( found > 3 && at < size )
+        snprintf(out + at, size - at, " and %d more", found - 3);
+    TorirsPack_GroupFilesFree(&a);
+    TorirsPack_GroupFilesFree(&b);
+    return found;
+}
+
+/* ------------------------------------------------------------------ */
 /* The job                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -620,6 +814,7 @@ struct ToriRSServerReloadJob
     char dir[TORIRSSERVER_RELOAD_PATH_MAX];
     char client_dir[TORIRSSERVER_RELOAD_PATH_MAX];
     char content_dir[1100];
+    char running_dir[TORIRSSERVER_RELOAD_PATH_MAX];
     char running_client_dir[1100];
     struct TorirsPack_Names running_names;
     uint32_t running_master_crc;
@@ -796,17 +991,81 @@ reload_prepare(struct ToriRSServerReloadJob* job)
         const struct TableSnap* a = &job->running_snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
         const struct TableSnap* b = &plan->snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
 
+        struct ToriRSServerCache* old = NULL;
+
         for( int kind = 0; kind < TORIRSSERVER_SERVCACHE_KINDS; kind++ )
         {
+            char records[160];
+            const char* name;
+            int pack;
+
+            int live;
+
             if( archive_same(a, b, kind) )
                 continue;
-            if( !ToriRSServer_ReloadConfigKindLive(kind, why, sizeof(why)) )
+            live = ToriRSServer_ReloadConfigKindLive(kind, why, sizeof(why));
+            /* Live unless the change only a restart can take is in it: a
+             * NEW enum or param name (the boot's name tables lack it). */
+            if( live && kind != RSCACHE_DAT2_CONFIG_KIND_ENUM && kind != RSCACHE_DAT2_CONFIG_KIND_PARAMS )
             {
-                ToriRSServer_ReloadRestart(result, "config kind %d changed: %s", kind, why);
+                plan->kinds[plan->kind_count++] = kind;
+                continue;
+            }
+            /* The sentence names the kind and its records. The records are
+             * read from the running pair's own folder when the rebuilt pair
+             * is another (an editor's generations): a folder re-read in place
+             * has been replaced by the build, and its old bytes are gone. */
+            name = kind_name(kind, &pack);
+            records[0] = '\0';
+            if( !old && strcmp(job->running_dir, dir) != 0 )
+            {
+                old = calloc(1, sizeof(*old));
+                assert(old);
+                if( !ToriRSServer_ServCacheOpen(old, job->running_dir) )
+                {
+                    ToriRSServer_ServCacheClose(old);
+                    free(old);
+                    old = NULL;
+                    snprintf(job->running_dir, sizeof(job->running_dir), "%s", dir);
+                }
+            }
+            if( live )
+            {
+                int unnamed = old ? kind_new_records_unnamed(old->disk, cache->disk, kind, pack,
+                                                             records, sizeof(records))
+                                  : -1;
+
+                if( unnamed == 0 )
+                {
+                    plan->kinds[plan->kind_count++] = kind;
+                    continue;
+                }
+                if( unnamed > 0 )
+                    ToriRSServer_ReloadRestart(result, "config %s %s: a new %s's name is read at "
+                                               "boot with the content symbols",
+                                               name, records, name);
+                else
+                    ToriRSServer_ReloadRestart(result, "config %s changed and the running pair's "
+                                               "own folder cannot be compared with it: a new %s "
+                                               "name may be in it",
+                                               name, name);
                 restart = 1;
                 continue;
             }
-            plan->kinds[plan->kind_count++] = kind;
+            if( old )
+                kind_records_changed(old->disk, cache->disk, kind, pack, records, sizeof(records));
+            if( name && records[0] )
+                ToriRSServer_ReloadRestart(result, "config %s %s changed: %s", name, records, why);
+            else if( name )
+                ToriRSServer_ReloadRestart(result, "config %s changed: %s", name, why);
+            else
+                ToriRSServer_ReloadRestart(result, "config kind %d changed: %s", kind, why);
+            restart = 1;
+        }
+        if( old )
+        {
+            ToriRSServer_ServCacheClose(old);
+            free(old);
         }
     }
     if( restart )
@@ -1034,6 +1293,7 @@ reload_job_begin(
         job->maps_table = RSCache_Dat2DiskTableForGame(profile.game, RSCACHE_DAT2_TABLE_MAPS);
         snprintf(job->content_dir, sizeof(job->content_dir), "%s", content_dir);
     }
+    snprintf(job->running_dir, sizeof(job->running_dir), "%s", running->dir);
     snprintf(job->running_client_dir, sizeof(job->running_client_dir), "%s",
              running->client_dir);
     job->running_names = running->names;
@@ -1116,6 +1376,8 @@ reload_apply(
     {
         int answer = ToriRSServer_ReloadConfigKind(srv, &plan->pack, plan->kinds[k], why,
                                                    sizeof(why));
+        int pack;
+        const char* name = kind_name(plan->kinds[k], &pack);
 
         /* Checked above: a -1 here is a loader that refused what its check
          * passed, after the kinds before it were applied. Said, not hidden. */
@@ -1123,7 +1385,8 @@ reload_apply(
             failed = 1;
         else
             result->groups_replaced++;
-        ToriRSServer_ReloadLine(result, "config: kind %d %s%s%s", plan->kinds[k],
+        ToriRSServer_ReloadLine(result, "config: kind %d (%s) %s%s%s", plan->kinds[k],
+                                name ? name : "unnamed",
                                 answer < 0 ? "FAILED to load after its check passed"
                                            : "replaced",
                                 why[0] ? ": " : "", why);
@@ -1210,6 +1473,12 @@ reload_apply(
         ToriRSServer_ServPackCloseCache(&plan->pack);
         plan->pack_open = 0;
     }
+    /* Where server-only ids start is the rebuilt pair's client id lists, not
+     * the boot's: a record made since (Copy to new) is a client record now,
+     * and the wire guard must let its id reach the clients that were just
+     * told to read it. Only grows or shrinks with a config kind the reload
+     * took (a varp's, which would move player slots, is a restart). */
+    ToriRSServer_ContentServerOnlyBasesFromCache(plan->cache);
     ToriRSServer_ServCacheSetRunning(plan->cache);
     plan->cache = NULL;
     return !failed;

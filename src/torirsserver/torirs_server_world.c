@@ -14779,6 +14779,22 @@ handle_idle_logout(
     (void)payload;
     (void)len;
     assert(player);
+    if( srv->idle_logout_off )
+    {
+        /* request_idle_logout stays clear: it is what the logout phase acts
+         * on. The client asks again every 500 cycles while it stays away, so
+         * the first few are said, not every one. */
+        static int said;
+
+        if( said < 3 )
+        {
+            said++;
+            fprintf(stderr, "torirsserver: %s idle (the client's IDLE); a development world does "
+                            "not log it out (pid %d)\n",
+                    player->display_name, player->pid);
+        }
+        return;
+    }
     if( !player->request_idle_logout && !player->logging_out )
         fprintf(stderr, "torirsserver: %s idle (the client's IDLE); asking to log out (pid %d)\n",
                 player->display_name, player->pid);
@@ -19490,6 +19506,8 @@ static int32_t g_settings_varbit_max1[SETTINGS_VARBITS];
 /* Indexed by varp slot (ToriRSServer_VarpSlot). */
 static int32_t g_settings_varp_max1[TORIRSSERVER_VARP_SLOTS];
 static const struct ToriRSServerEnumDef* g_settings_from[2];
+/* The enum generation the map was made at (a live enum reload). */
+static unsigned g_settings_generation[2];
 static int g_settings_count[2] = { -1, -1 };
 
 static void
@@ -19505,7 +19523,8 @@ settings_map_load(
 
     assert(symbol);
     assert(map);
-    if( def == g_settings_from[which] && count == g_settings_count[which] )
+    if( def == g_settings_from[which] && count == g_settings_count[which] &&
+        ToriRSServer_ContentEnumGeneration() == g_settings_generation[which] )
         return;
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
@@ -19523,6 +19542,7 @@ settings_map_load(
                         "refused (content's settings_player_vars.enum)\n", symbol);
     g_settings_from[which] = def;
     g_settings_count[which] = count;
+    g_settings_generation[which] = ToriRSServer_ContentEnumGeneration();
 }
 
 enum ToriRSServerSettingsVerdict
