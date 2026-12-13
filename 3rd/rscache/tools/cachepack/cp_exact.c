@@ -24,6 +24,7 @@
 #define WEXITSTATUS(status) (status)
 #else
 #include <sys/wait.h>
+#include <unistd.h>
 #endif
 #include <errno.h>
 #include <stdio.h>
@@ -858,6 +859,19 @@ mkdir_one(const char* path)
     return _mkdir(path) == 0 || errno == EEXIST;
 #else
     return mkdir(path, 0777) == 0 || errno == EEXIST;
+#endif
+}
+
+/* An empty directory, removed. msvcrt's remove() does not remove
+ * directories, and every Windows build left an empty exact.tmp beside its
+ * client cache. */
+static void
+rmdir_one(const char* path)
+{
+#if defined(_WIN32)
+    _rmdir(path);
+#else
+    rmdir(path);
 #endif
 }
 
@@ -1947,7 +1961,7 @@ cp_exact_finish(
         if( rename(from, to) != 0 )
             ok = 0;
         if( ok )
-            remove(tmp);
+            rmdir_one(tmp);
         if( ok && ctx->exact_memo_out[0] && !exact_memo_write(&memo_out, ctx->exact_memo_out,
                                                               file_size64(to)) )
         {
