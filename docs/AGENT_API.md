@@ -362,9 +362,14 @@ When `w`, `h` equal `surface` (and no `rect` was given), a pixel of the
 picture is a point of the surface. They differ when the window scales or
 letterboxes the frame (interface scaling, a HighDPI display).
 
-Which windows can: Windows with the software renderer (always) and with D3D9
-(Windows 8.1 or later, window not minimised); SDL with the software renderer.
-An SDL window presenting through OpenGL is refused with a sentence.
+Which windows can: Windows with the software renderer (always); SDL with the
+software renderer. A window that cannot capture what it presents (D3D9, an
+SDL window presenting through OpenGL, a hidden or minimised window, a locked
+desktop) is photographed by the renderer's own read-back instead: the frame
+before it is placed or scaled, so the reply adds `"source": "renderer"`. A
+`rect` or a `.bmp` path works there too: the read-back writes a PNG beside the
+file (`<path>.readback.png`), the picture is cut and written from it, and that
+PNG is removed. `path` must name a folder (an absolute path is safest).
 
 ### ui
 
@@ -1626,8 +1631,8 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
 - **Layouts other than US** for the character a key types. `type` and `ui_set`
   send the characters themselves and are not affected.
 - **A password.** Loopback only, and anything local can connect.
-- **`shot` of an SDL window that presents through OpenGL**, and of a D3D9
-  window before Windows 8.1.
+- **`shot` of what the window adds to the frame**, where the renderer's
+  read-back is used (above): letterboxing and scaling are not in the picture.
 - **`action` exactly as its chord, for four actions.** It runs an action as
   the command palette does. The app's key dispatcher does a little more when
   the CHORD of one of these fires: Deselect (it first drops a drag in
