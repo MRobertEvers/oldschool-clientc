@@ -183,6 +183,15 @@ struct RecordPanel
      *  not known. */
     int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
     int overlay_count;
+    /** The catalog was still being read when the record opened (its server
+     *  is its own process and answered BUSY): the overlay layers are not
+     *  known yet. The cache tab says so, and the tick asks again every
+     *  RECORD_LAYERS_RETRY_MS and reopens the record whole once it can --
+     *  never a record shown without its layers as if it had none. */
+    int layers_pending;
+    uint32_t layers_done;
+    uint32_t layers_of;
+    int64_t layers_next_ms;
     /** On a world: the world's own file that states the record
      *  ("thistle.obj" of configs/<world>/), where its client half is saved;
      *  empty when the world has no copy yet (the save makes <name>.<type>). */
@@ -438,7 +447,10 @@ record_tabs(
         int generated_layers = 0;
         for( int k = 0; k < self->record.layer_count; k++ )
             generated_layers += self->record.layers[k].rank == 1;
-        if( layer->rank == 0 )
+        if( layer->rank == 0 && self->layers_pending )
+            snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "cache (layers: reading catalog %u%%)",
+                self->layers_of ? (unsigned)((uint64_t)self->layers_done * 100u / self->layers_of) : 0u);
+        else if( layer->rank == 0 )
             snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "cache");
         else if( layer->rank == 1 && generated_layers == 1 )
             snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "generated");
@@ -1919,6 +1931,45 @@ record_hints(
     self->hint_serial = ui->hotkeys.serial;
 }
 
+/** How often a record opened while the catalog was being read asks again. */
+#define RECORD_LAYERS_RETRY_MS 400
+
+/** The record opened without its layers (the catalog was still being read):
+ *  ask again, and reopen it whole once the catalog answers. */
+static void
+record_layers_retry(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
+    struct EditorHost* host = record_host(ui);
+    char name[EDITOR_CMD_NAME_MAX];
+
+    if( ui->chrome->now_ms < self->layers_next_ms )
+        return;
+    self->layers_next_ms = ui->chrome->now_ms + RECORD_LAYERS_RETRY_MS;
+    if( !host )
+        return;
+    memset(&record, 0, sizeof(record));
+    status = Editor_HostMapEdCatalogRecordNoWait(host, self->kind, -1, self->name, &record);
+    if( status == EDITOR_HOST_BUSY )
+    {
+        if( record.progress_done != self->layers_done || record.progress_total != self->layers_of )
+        {
+            self->layers_done = record.progress_done;
+            self->layers_of = record.progress_total;
+            record_tabs(ui, self);
+        }
+        Editor_HostCatalogRecordFree(&record);
+        return;
+    }
+    Editor_HostCatalogRecordFree(&record);
+    /* Ready (or the record is gone): open it again, whole. */
+    snprintf(name, sizeof(name), "%s", self->name);
+    (void)Editor_Record_Open(ui, self->kind, name);
+}
+
 static void
 record_tick(
     struct EditorUi* ui,
@@ -1932,6 +1983,8 @@ record_tick(
 
     if( self->hint_serial != ui->hotkeys.serial )
         record_hints(ui, self);
+    if( self->open && self->layers_pending )
+        record_layers_retry(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
     if( !self->open )
@@ -2054,7 +2107,13 @@ record_activate(
     }
     if( widget == self->button_set || widget == self->button_remove )
     {
-        (void)record_set_from_editor(ui, self, widget == self->button_remove);
+        /* Which file a field is written to depends on the layers, which are
+         * not known yet: no write may land in a layer chosen without them. */
+        if( self->layers_pending )
+            Editor_UiStatus(ui, "%s refused: %s's overlay layers are still loading (the catalog is being read)",
+                widget == self->button_remove ? "Remove" : "Set", self->name);
+        else
+            (void)record_set_from_editor(ui, self, widget == self->button_remove);
         return 1;
     }
     if( widget == self->button_minus || widget == self->button_plus )
@@ -2369,6 +2428,7 @@ Editor_Record_Open(
     snprintf(self->type, sizeof(self->type), "%s", type);
     self->kind = kind;
     self->overlay_count = 0;
+    self->layers_pending = 0;
     self->open = 0;
     self->built = 0;
     self->have_base = 0;
@@ -2403,9 +2463,30 @@ Editor_Record_Open(
     {
         struct EditorHost_CatalogRecord record;
         size_t const type_length = strlen(type);
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
         self->world_file[0] = '\0';
-        if( Editor_HostMapEdCatalogRecord(host, kind, -1, self->name, &record) == EDITOR_HOST_OK )
+        /* A server in its own process answers at once while its catalog is
+         * still being read (BUSY): the record opens on what can be read now
+         * and says its layers are coming. An embedded server's build runs on
+         * this thread's behalf either way, so it is asked as before. */
+        if( Editor_HostMapEdEmbedServer(host) == NULL )
+            status = Editor_HostMapEdCatalogRecordNoWait(host, kind, -1, self->name, &record);
+        else
+            status = Editor_HostMapEdCatalogRecord(host, kind, -1, self->name, &record);
+        if( status == EDITOR_HOST_BUSY )
+        {
+            self->layers_pending = 1;
+            self->layers_done = record.progress_done;
+            self->layers_of = record.progress_total;
+            self->layers_next_ms = ui->chrome->now_ms + RECORD_LAYERS_RETRY_MS;
+            Editor_UiStatus(ui, "Record %s:%s: the editor server is still reading the catalog (%u%%); its overlay "
+                                "layers show when it is done",
+                type, self->name,
+                record.progress_total ? (unsigned)((uint64_t)record.progress_done * 100u / record.progress_total)
+                                      : 0u);
+        }
+        if( status == EDITOR_HOST_OK )
             for( int i = 0; i < record.source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
             {
                 const char* path = record.sources[i].path;
@@ -2441,7 +2522,7 @@ Editor_Record_Open(
         int authored = 0;
         for( int i = 0; i < self->overlay_count; i++ )
             authored += Editor_CfgLayerRank(self->overlays[i]) == 2;
-        if( !authored && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
+        if( !authored && !self->layers_pending && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
         {
             char path[EDITOR_DOC_KEY_MAX];
             char root[EDITOR_HOST_SERVER_ROOT_MAX];

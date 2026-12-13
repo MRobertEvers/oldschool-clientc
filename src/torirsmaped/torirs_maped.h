@@ -387,6 +387,11 @@ enum ToriRSMapEdCapability
      *  this server's tree (torirs_maped_links.h). A client sends REQ_LINKS
      *  only to a server with this bit. */
     TORIRSMAPED_CAP_LINKS = 16384,
+    /** CATALOG_RECORD takes a trailing u32 flags word with
+     *  TORIRSMAPED_CATALOG_RECORD_NOWAIT: the answer never waits for the
+     *  catalog's warm build (torirs_maped_catalog.h). Set with
+     *  TORIRSMAPED_CAP_CATALOG. */
+    TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT = 32768,
 };
 
 /** DOC_CREATE's template word: OR'ed onto the template, the fill joins the

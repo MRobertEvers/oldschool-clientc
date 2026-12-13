@@ -2805,38 +2805,29 @@ Editor_HostCatalogPageFree(struct EditorHost_CatalogPage* page)
     memset(page, 0, sizeof(*page));
 }
 
-enum EditorHost_Status
-Editor_HostMapEdCatalogRecord(
-    struct EditorHost* host,
-    uint32_t kind,
-    int32_t id,
-    const char* name,
+static struct remote_pending*
+caller_record(
+    struct maped_remote* remote,
+    uint32_t ticket);
+
+/** FACT_CATALOG_RECORD into `out_record` (zeroed first); `flags` are the
+ *  ones the request was sent with (the NOWAIT tail). */
+static enum EditorHost_Status
+catalog_record_decode(
+    const uint8_t* fact,
+    uint32_t length,
+    uint32_t flags,
     struct EditorHost_CatalogRecord* out_record)
 {
-    struct maped_remote* remote = as_remote(host);
-    struct ToriRSMapEdBuf payload;
     struct ToriRSMapEdReader reader;
     struct catalog_arena arena;
-    const uint8_t* fact;
-    uint32_t length = 0;
     uint32_t count;
     enum EditorHost_Status status;
     char* mem;
     size_t source_bound;
     size_t field_bound;
 
-    assert(name);
-    assert(out_record);
     memset(out_record, 0, sizeof(*out_record));
-    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
-        return EDITOR_HOST_UNSUPPORTED;
-
-    memset(&payload, 0, sizeof(payload));
-    ToriRSMapEd_PutU32(&payload, kind);
-    ToriRSMapEd_PutU32(&payload, (uint32_t)id);
-    ToriRSMapEd_PutString(&payload, name);
-    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_RECORD, &payload,
-        TORIRSMAPED_FACT_CATALOG_RECORD, &length);
     if( !fact )
         return EDITOR_HOST_IO_ERROR;
 
@@ -2890,13 +2881,138 @@ Editor_HostMapEdCatalogRecord(
             field->overridden_value = NULL;
     }
     out_record->field_count = reader.bad ? 0 : (int)count;
-    reply_done(remote);
+    if( flags & TORIRSMAPED_CATALOG_RECORD_NOWAIT )
+    {
+        out_record->progress_done = ToriRSMapEd_GetU32(&reader);
+        out_record->progress_total = ToriRSMapEd_GetU32(&reader);
+    }
     if( !ToriRSMapEd_ReaderDone(&reader) )
     {
         Editor_HostCatalogRecordFree(out_record);
         return EDITOR_HOST_IO_ERROR;
     }
     return status;
+}
+
+/** CATALOG_RECORD's payload; NOWAIT goes only to a server that reads it.
+ *  Answers the flags actually sent. */
+static uint32_t
+catalog_record_payload(
+    struct maped_remote* remote,
+    struct ToriRSMapEdBuf* payload,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    uint32_t flags)
+{
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT) )
+        flags = 0;
+    memset(payload, 0, sizeof(*payload));
+    ToriRSMapEd_PutU32(payload, kind);
+    ToriRSMapEd_PutU32(payload, (uint32_t)id);
+    ToriRSMapEd_PutString(payload, name);
+    if( flags )
+        ToriRSMapEd_PutU32(payload, flags);
+    return flags;
+}
+
+static enum EditorHost_Status
+catalog_record_sync(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    uint32_t flags,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    const uint8_t* fact;
+    uint32_t length = 0;
+    enum EditorHost_Status status;
+
+    assert(name);
+    assert(out_record);
+    memset(out_record, 0, sizeof(*out_record));
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        return EDITOR_HOST_UNSUPPORTED;
+    flags = catalog_record_payload(remote, &payload, kind, id, name, flags);
+    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_RECORD, &payload, TORIRSMAPED_FACT_CATALOG_RECORD, &length);
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    status = catalog_record_decode(fact, length, flags, out_record);
+    reply_done(remote);
+    return status;
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    return catalog_record_sync(host, kind, id, name, 0, out_record);
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordNoWait(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    return catalog_record_sync(host, kind, id, name, TORIRSMAPED_CATALOG_RECORD_NOWAIT, out_record);
+}
+
+uint32_t
+Editor_HostMapEdCatalogRecordBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    uint32_t flags;
+    uint32_t ticket;
+
+    assert(name);
+    assert(remote->capabilities & TORIRSMAPED_CAP_CATALOG);
+    flags = catalog_record_payload(remote, &payload, kind, id, name, TORIRSMAPED_CATALOG_RECORD_NOWAIT);
+    ticket = request_begin(remote, TORIRSMAPED_REQ_CATALOG_RECORD, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, flags);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+int
+Editor_HostMapEdCatalogRecordTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    struct remote_pending* record;
+
+    assert(out_status);
+    assert(out_record);
+    if( ticket == 0 )
+    {
+        memset(out_record, 0, sizeof(*out_record));
+        *out_status = EDITOR_HOST_IO_ERROR;
+        return 1;
+    }
+    record = caller_record(as_remote(host), ticket);
+    assert(record->request == TORIRSMAPED_REQ_CATALOG_RECORD);
+    if( record->state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    *out_status = catalog_record_decode(
+        record->state == EDITOR_HOST_REQUEST_DONE ? record->reply : NULL, record->reply_length, record->aux, out_record);
+    Editor_HostMapEdRequestRelease(host, ticket);
+    return 1;
 }
 
 enum EditorHost_Status

@@ -167,7 +167,8 @@ ToriRSMapEd_Open(
     maped->catalog = ToriRSMapEdCatalog_Create(content_dir);
     maped->capabilities
         |= TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS
-           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT;
+           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT
+           | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT;
     /* The lanes' workbench frames are the wire half's (torirs_maped_lanes_wire.c). */
     maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */

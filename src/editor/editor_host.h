@@ -929,6 +929,10 @@ struct EditorHost_CatalogRecord
     int field_count;
     struct EditorHost_CatalogRecordField* fields;
     void* storage;
+    /** The catalog's warm build, done of total (KiB), when the record was
+     *  asked with TORIRSMAPED_CATALOG_RECORD_NOWAIT; 0 of 0 otherwise. */
+    uint32_t progress_done;
+    uint32_t progress_total;
 };
 
 /**
@@ -948,6 +952,38 @@ Editor_HostMapEdCatalogRecord(
 /** NULL-tolerant. */
 void
 Editor_HostCatalogRecordFree(struct EditorHost_CatalogRecord* record);
+
+/**
+ * CATALOG_RECORD that never waits for the server's catalog build: the answer
+ * is the merged record (OK, ABSENT), or, while the warm build still runs,
+ * EDITOR_HOST_BUSY with `progress_done` of `progress_total` -- not a record,
+ * the asker shows the catalog is being read and asks again. A server without
+ * TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT gets the plain request (which waits
+ * there for the build, as it always did).
+ */
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordNoWait(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+/** The same, begun: take with Editor_HostMapEdCatalogRecordTake (0 while
+ *  pending). The server must have TORIRSMAPED_CAP_CATALOG. */
+uint32_t
+Editor_HostMapEdCatalogRecordBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name);
+
+int
+Editor_HostMapEdCatalogRecordTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogRecord* out_record);
 
 /** One FACT_CATALOG_USES row (torirs_maped_catalog.h): TORIRSMAPED_USE_*. */
 struct EditorHost_CatalogUse

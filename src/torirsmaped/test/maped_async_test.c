@@ -430,6 +430,121 @@ test_edit_ordering(
     Editor_HostMapEdSetAnswerHook(host, NULL, NULL);
 }
 
+static enum EditorHost_RequestState
+pump_until(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/** A FACT_CATALOG_RECORD body: `sources` source paths (the cache block, then
+ *  overlays), one field, and the NOWAIT tail. */
+static uint32_t
+record_body(
+    uint8_t* out,
+    uint32_t status,
+    int sources,
+    uint32_t done,
+    uint32_t total)
+{
+    static const char* const paths[] = { "configs/osrs243/all.obj", "server/scripts/torirs/shop/configs/shop.obj" };
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, status);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_OBJ);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)-1);
+    ToriRSMapEd_PutString(&buf, "thistle_tea");
+    ToriRSMapEd_PutString(&buf, sources ? "Thistle tea" : "");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)sources);
+    for( int i = 0; i < sources; i++ )
+    {
+        ToriRSMapEd_PutString(&buf, paths[i]);
+        ToriRSMapEd_PutU32(&buf, 1u << i);
+        ToriRSMapEd_PutU32(&buf, 10u + (uint32_t)i);
+    }
+    ToriRSMapEd_PutU32(&buf, sources ? 1 : 0);
+    if( sources )
+    {
+        ToriRSMapEd_PutString(&buf, "cost");
+        ToriRSMapEd_PutString(&buf, "12");
+        ToriRSMapEd_PutU32(&buf, 1);
+        ToriRSMapEd_PutString(&buf, "");
+        ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_NO_SOURCE);
+    }
+    ToriRSMapEd_PutU32(&buf, done);
+    ToriRSMapEd_PutU32(&buf, total);
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/**
+ * A record asked while the server's catalog is still being read (the warm
+ * build): the server answers BUSY at once with its progress -- not a record
+ * without its layers -- and the asker asks again until the answer is the
+ * whole record (package T's regression: a BUSY read as "no overlays").
+ */
+static void
+test_record_during_warm_build(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    int server;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint8_t request[256];
+    uint32_t length;
+    struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t ticket;
+    int asks = 0;
+    int whole = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "record: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT);
+    while( !whole && asks < 5 )
+    {
+        int done;
+        ticket = Editor_HostMapEdCatalogRecordBegin(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea");
+        asks++;
+        CHECK(srv_read_exact(server, request, 8) == 1 && ToriRSMapEd_ReadU32(request) == TORIRSMAPED_REQ_CATALOG_RECORD,
+            "record: the server read CATALOG_RECORD");
+        length = ToriRSMapEd_ReadU32(request + 4);
+        CHECK(length == 4 + 4 + 4 + 11 + 4 && srv_read_exact(server, request + 8, length) == 1
+                  && ToriRSMapEd_ReadU32(request + 8 + length - 4) == TORIRSMAPED_CATALOG_RECORD_NOWAIT,
+            "record: the request carries NOWAIT");
+        /* Two answers during the build, then the whole record. */
+        length = asks < 3 ? record_body(body, EDITOR_HOST_BUSY, 0, 30u * (uint32_t)asks, 100)
+                          : record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+        CHECK(pump_until(&host, ticket) == EDITOR_HOST_REQUEST_DONE, "record: answered");
+        done = Editor_HostMapEdCatalogRecordTake(&host, ticket, &status, &record);
+        CHECK(done == 1, "record: taken");
+        if( status == EDITOR_HOST_BUSY )
+        {
+            CHECK(record.source_count == 0 && record.field_count == 0 && record.progress_total == 100
+                      && record.progress_done == 30u * (uint32_t)asks,
+                "record: BUSY is no record, with the build's progress");
+        }
+        else
+        {
+            whole = 1;
+            CHECK(status == EDITOR_HOST_OK, "record: the last answer is OK");
+            CHECK(record.source_count == 2 && strcmp(record.sources[1].path, "server/scripts/torirs/shop/configs/shop.obj") == 0,
+                "record: with every layer (the cache block and the overlay)");
+            CHECK(record.field_count == 1 && strcmp(record.fields[0].key, "cost") == 0, "record: and its fields");
+        }
+        Editor_HostCatalogRecordFree(&record);
+    }
+    CHECK(whole && asks == 3, "record: asked three times, the third whole");
+    Editor_HostClose(&host);
+    close(server);
+}
+
 /** Pump until `ticket` leaves PENDING or about a second passes. */
 static enum EditorHost_RequestState
 pump_until(
@@ -886,6 +1001,9 @@ main(void)
         CHECK(recv(quick_server, eof, sizeof(eof), 0) == 0, "close: then an orderly close, not a reset");
         close(quick_server);
     }
+
+    /* ---- a record asked during the catalog's warm build ---- */
+    test_record_during_warm_build(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);
