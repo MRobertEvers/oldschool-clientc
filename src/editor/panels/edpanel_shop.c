@@ -216,13 +216,17 @@ shop_record_field(
 /* ---- the documents ---------------------------------------------------------- */
 
 /** Document (TEXT, key)'s text in the mirror, opening it from the authority
- *  when it is not loaded; NULL with *out_length 0 when it has none. */
+ *  when it is not loaded; NULL with *out_length 0 when it has none. Never
+ *  waits: a document still on its way is NULL with `*out_coming` set (when
+ *  given), and the action that asked runs again when it is in
+ *  (edp_ensure_doc). */
 static const char*
 shop_doc_text(
     struct EditorUi* ui,
     const char* key,
     size_t* out_length,
-    uint32_t* out_revision)
+    uint32_t* out_revision,
+    int* out_coming)
 {
     struct Editor_DocHandle handle;
 
@@ -232,8 +236,12 @@ shop_doc_text(
         return NULL;
     if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !Editor_DocHandleLoaded(&handle) )
     {
-        if( !Editor_OpenDoc(ui->editor, EDITOR_DOC_TEXT, key) )
+        if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
+        {
+            if( out_coming && Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) == 0 )
+                *out_coming = 1;
             return NULL;
+        }
         if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) )
             return NULL;
     }
@@ -295,7 +303,8 @@ shop_submit_current(
     (void)kind;
     if( ui->editor )
         Editor_PumpFacts(ui->editor);
-    return shop_doc_text(ui, key, out_length, &revision);
+    /* Save opened both documents before its stroke began. */
+    return shop_doc_text(ui, key, out_length, &revision, NULL);
 }
 
 /* ---- the widgets ------------------------------------------------------------- */
@@ -681,7 +690,9 @@ shop_find_generated(
     return found;
 }
 
-/** Read the pair at the panel's keys into the model. 1 when it parsed. */
+/** Read the pair at the panel's keys into the model. 1 when it parsed, 0
+ *  when it is not the builder's pair, -1 absent, -2 a document still on its
+ *  way (nothing read). */
 static int
 shop_read_pair(
     struct EditorUi* ui,
@@ -693,10 +704,14 @@ shop_read_pair(
     size_t inv_length;
     uint32_t rs2_revision;
     uint32_t inv_revision;
-    const char* rs2 = shop_doc_text(ui, self->rs2_key, &rs2_length, &rs2_revision);
-    const char* inv = shop_doc_text(ui, self->inv_key, &inv_length, &inv_revision);
+    int coming = 0;
+    const char* rs2 = shop_doc_text(ui, self->rs2_key, &rs2_length, &rs2_revision, &coming);
+    const char* inv = shop_doc_text(ui, self->inv_key, &inv_length, &inv_revision, &coming);
     static struct Editor_Shop parsed;
 
+    /* Half a pair is not "absent": the action runs again when it is in. */
+    if( coming )
+        return -2;
     self->rs2_revision = rs2_revision;
     self->inv_revision = inv_revision;
     if( rs2_length == 0 && inv_length == 0 )
@@ -751,7 +766,7 @@ Editor_Shop_Open(
     kept_inv_revision = self->inv_revision;
     Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
     read = shop_read_pair(ui, self, why, sizeof(why));
-    if( read < 0 )
+    if( read == -1 )
     {
         /* One saved before worlds, in the bare server/scripts/shop/edited. */
         Editor_ShopDocKeys(NULL, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
@@ -761,22 +776,24 @@ Editor_Shop_Open(
                              "writes it to server/scripts/%s/" EDITOR_SHOP_DIR "/%s/",
                 key, self->rs2_key + 4, root, key);
     }
-    if( read < 0 )
+    if( read == -1 )
     {
         int const generated = shop_find_generated(ui, key, self->rs2_key, self->inv_key);
         if( generated < 0 )
-        {
-            /* The catalog's answer is on its way: not "no such shop". The
-             * shop that was open stays as it was, and Open asked again finds
-             * the answer in. */
-            memcpy(self->rs2_key, kept_rs2, sizeof(kept_rs2));
-            memcpy(self->inv_key, kept_inv, sizeof(kept_inv));
-            self->rs2_revision = kept_rs2_revision;
-            self->inv_revision = kept_inv_revision;
-            return 0;
-        }
-        if( generated > 0 )
+            read = -2;
+        else if( generated > 0 )
             read = shop_read_pair(ui, self, why, sizeof(why));
+    }
+    if( read == -2 )
+    {
+        /* A catalog answer or a document is on its way: not "no such shop".
+         * The shop that was open stays as it was, and Open runs again when
+         * it is in (edp_ensure_doc, edp_ask_query). */
+        memcpy(self->rs2_key, kept_rs2, sizeof(kept_rs2));
+        memcpy(self->inv_key, kept_inv, sizeof(kept_inv));
+        self->rs2_revision = kept_rs2_revision;
+        self->inv_revision = kept_inv_revision;
+        return 0;
     }
     if( read == 0 )
     {
@@ -1021,6 +1038,17 @@ Editor_Shop_Save(struct EditorUi* ui)
     }
     Editor_ShopDocKeys(root, self->shop.key, self->rs2_key, sizeof(self->rs2_key), self->inv_key,
         sizeof(self->inv_key));
+    {
+        /* Both documents in before the stroke: a splice against a document
+         * still on its way would read it as empty. */
+        int coming = 0;
+        size_t unused_length;
+        uint32_t unused_revision;
+        (void)shop_doc_text(ui, self->rs2_key, &unused_length, &unused_revision, &coming);
+        (void)shop_doc_text(ui, self->inv_key, &unused_length, &unused_revision, &coming);
+        if( coming )
+            return 0; /* Save runs again when they are in */
+    }
 
     submit.user_data = ui;
     submit.apply = shop_submit_apply;
@@ -1401,7 +1429,7 @@ shop_tick(
         int const read = shop_read_pair(ui, self, why, sizeof(why));
         if( read > 0 )
             shop_to_widgets(ui, self);
-        else if( read < 0 && self->shop.origin == EDITOR_SHOP_ORIGIN_EDITOR )
+        else if( read == -1 && self->shop.origin == EDITOR_SHOP_ORIGIN_EDITOR )
             shop_say(ui, self, "Shop %s's files are gone (undone?); Save writes them again", self->shop.key);
     }
     shop_from_widgets(ui, self);
@@ -1471,7 +1499,15 @@ shop_activate(
             return 1;
         }
         Editor_ShopDocKeys(root, key, rs2, sizeof(rs2), inv, sizeof(inv));
-        if( shop_doc_text(ui, rs2, &length, &revision) && length > 0 )
+        {
+            int coming = 0;
+            const char* text = shop_doc_text(ui, rs2, &length, &revision, &coming);
+            if( coming )
+                return 1; /* on its way: New runs again when it is in */
+            if( !text )
+                length = 0;
+        }
+        if( length > 0 )
         {
             shop_say(ui, self, "New refused: shop %s exists; Open it", key);
             return 1;

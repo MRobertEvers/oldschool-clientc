@@ -306,6 +306,12 @@ agent_link_busy(struct AgentCtx* ctx)
     }
     if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_ask )
         return "an action waits for its document or record";
+    /* A Save all's answer lands in the next tick (edp_save_all_tick), and an
+     * action whose answer came in runs on the next frame, as a click does. */
+    if( eui->save.running )
+        return "a Save all's answer is not taken yet";
+    if( eui->chrome && eui->chrome->activated >= 0 )
+        return "a click or an action that was waiting runs on the next frame";
     return NULL;
 }
 

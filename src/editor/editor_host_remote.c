@@ -4141,6 +4141,49 @@ Editor_HostMapEdRequestsInFlight(const struct EditorHost* host)
     return count;
 }
 
+/** The lookup (Editor_HostMapEdAsk*) holding `ticket`, NULL for none. */
+static const struct remote_ask*
+ticket_ask(
+    const struct maped_remote* remote,
+    uint32_t ticket)
+{
+    for( int i = 0; remote->asks && i < REMOTE_ASK_MAX; i++ )
+        if( remote->asks[i].ticket == ticket )
+            return &remote->asks[i];
+    return NULL;
+}
+
+const char*
+Editor_HostMapEdLinkBusy(const struct EditorHost* host)
+{
+    static char said[96];
+    struct maped_remote* remote = as_remote(host);
+
+    /* Answers read by a pump with no sink: their facts are applied at the
+     * next drain (Editor_PumpFacts), not yet. */
+    if( remote->stash_head )
+        return "answers that came in are not applied yet";
+    for( int i = 0; i < REMOTE_PENDING_MAX; i++ )
+    {
+        const struct remote_pending* record = &remote->pending[i];
+        if( !record->ticket || record->released )
+            continue;
+        /* A lookup (a row's name, a preview) changes nothing the window holds
+         * when it lands, and the rows on screen ask again every
+         * REMOTE_ASK_FRESH_MS: counted, they keep a busy panel from ever
+         * settling. An action waiting on one is counted by its caller (the
+         * panels' deferred ask). */
+        if( ticket_ask(remote, record->ticket) )
+            continue;
+        /* Unanswered, or answered and not taken by the caller that asked:
+         * either way what it carries is not in the window yet. */
+        snprintf(said, sizeof(said), "%s %s", Editor_HostMapEdRequestName(record->request),
+            record->state == EDITOR_HOST_REQUEST_PENDING ? "is unanswered" : "is answered and not taken yet");
+        return said;
+    }
+    return NULL;
+}
+
 /** Take a finished status answer: 0 while pending, else 1 with `*out_status`
  *  (IO_ERROR when the link failed or the wait timed out) and the ticket
  *  released. */

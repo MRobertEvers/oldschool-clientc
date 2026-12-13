@@ -1350,6 +1350,15 @@ Editor_HostMapEdPump(struct EditorHost* host);
 int
 Editor_HostMapEdRequestsInFlight(const struct EditorHost* host);
 
+/** What the link still holds for the window, NULL when nothing: a request
+ *  unanswered, an answer its caller has not taken, or facts read off the wire
+ *  and not yet applied (stashed for the next Editor_PumpFacts). A catalog or
+ *  file lookup (Editor_HostMapEdAsk*) does not count: an action waiting on
+ *  one is counted by the panels (their deferred ask). The agent's
+ *  `wait until=settled` reads it. */
+const char*
+Editor_HostMapEdLinkBusy(const struct EditorHost* host);
+
 /**
  * Take a FACT_STATUS answer (SAVE, SAVE_ALL, CMD, ...): 0 while it is
  * pending; 1 when it is done, with `*out_status` (IO_ERROR for a failed link
