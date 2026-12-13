@@ -2415,6 +2415,7 @@ World_SceneryRegister(
     memset(scenery, 0, sizeof(*scenery));
     scenery->element_id = element_id;
     scenery->loc_id = loc_id;
+    scenery->shown_loc_id = -1;
     scenery->grid_position.x = scene_x;
     scenery->grid_position.z = scene_z;
     scenery->grid_position.level = level;

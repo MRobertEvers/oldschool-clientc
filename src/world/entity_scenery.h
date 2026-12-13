@@ -196,6 +196,13 @@ struct WorldEntity_Scenery
 {
     int element_id;
     int loc_id;
+    /** The loc this placement SHOWS: `loc_id`'s transform chain resolved with
+     *  the varps of the moment it was placed (the builder's
+     *  world_builder_resolve_loc), which is `loc_id` itself for a loc with no
+     *  multiloc. -1 when nobody recorded it. A varp change compares this with
+     *  what the chain resolves to now and re-places only a placement whose
+     *  child moved (app_varp_refresh_view_loc_transforms). */
+    int shown_loc_id;
     /** Placement overrides survive a varp-driven model change. Names already
      * live in the interned info; these masks distinguish them from cache ops. */
     uint8_t placement_op_mask;

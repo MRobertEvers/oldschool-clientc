@@ -24,7 +24,8 @@
  * The event -- the only string built -- is made on a long frame only, at
  * most LONG_FRAME_BURST in a row and LONG_FRAME_PER_S a second after that,
  * and LONG_FRAME_CAP a session; every one not sent is counted in the next
- * one's `dropped`.
+ * one's `dropped`. A stall (LONG_FRAME_STALL_US) is sent whatever the rate
+ * and the cap say, up to LONG_FRAME_STALL_CAP of them.
  */
 #include "main/main_internal.h"
 
@@ -42,6 +43,15 @@
 #define LONG_FRAME_CAP 300
 #define LONG_FRAME_BURST 20
 #define LONG_FRAME_PER_S 4
+/* A stall: a frame this long is what a player calls lag, and the page's own
+ * `stall` event (torirs_telemetry.js STALL_RECORD_MS) says only that it
+ * happened. Its long_frame is the one that names the phase, so it is sent
+ * past the session cap and the rate, on a budget of its own. The cap had
+ * been spent five minutes before the seven 427..458 ms stalls of the live
+ * world's iPhone session of 2026-12-13 (1d23692197ead745: 300 sent, 167
+ * dropped), and none of them said what it was doing. */
+#define LONG_FRAME_STALL_US 250000u
+#define LONG_FRAME_STALL_CAP 100
 /* The floor and the multiple of the display period. */
 #define LONG_FRAME_FLOOR_US 25000u
 #define LONG_FRAME_PERIODS 2u
@@ -60,6 +70,8 @@ struct MainLongFrame
     uint64_t start_us;    /* the frame being kept */
     uint64_t work_end_us; /* ...and the end of its callback, 0 if it never got there */
     int sent;
+    /* Of `sent`, the stalls sent on their own budget (LONG_FRAME_STALL_CAP). */
+    int stall_sent;
     /* Long frames not sent (the rate or the cap), this session. */
     int dropped;
     int dropped_said;
@@ -94,7 +106,7 @@ long_frame_take_token(
 {
     uint64_t const per_us = 1000000u / LONG_FRAME_PER_S;
 
-    if( lf->sent >= LONG_FRAME_CAP )
+    if( lf->sent - lf->stall_sent >= LONG_FRAME_CAP )
         return 0;
     if( lf->tokens_at_us == 0 )
     {
@@ -306,7 +318,7 @@ long_frame_say_dropped(
 {
     char line[64];
 
-    if( lf->sent < LONG_FRAME_CAP || lf->dropped == lf->dropped_said )
+    if( lf->sent - lf->stall_sent < LONG_FRAME_CAP || lf->dropped == lf->dropped_said )
         return;
     if( lf->dropped_said_us != 0 && now_us - lf->dropped_said_us < 60000000u )
         return;
@@ -362,7 +374,17 @@ MainLongFrame_Begin(struct MainHost* host)
             interval_threshold_us = (uint64_t)paced_timer_ms * 1000u * LONG_FRAME_PERIODS;
         if( app_us > threshold_us || (!hidden && interval_us > interval_threshold_us) )
         {
-            if( long_frame_take_token(lf, now_us) )
+            /* A hidden tab's interval is the browser's, not a stall. */
+            int const stall = !hidden && (app_us >= LONG_FRAME_STALL_US || interval_us >= LONG_FRAME_STALL_US) &&
+                              lf->stall_sent < LONG_FRAME_STALL_CAP;
+
+            if( stall )
+            {
+                lf->stall_sent++;
+                long_frame_send(host, lf, now_us, interval_us, app_us, threshold_us, period_us, paced_timer_ms,
+                    hidden);
+            }
+            else if( long_frame_take_token(lf, now_us) )
                 long_frame_send(host, lf, now_us, interval_us, app_us, threshold_us, period_us, paced_timer_ms,
                     hidden);
             else
