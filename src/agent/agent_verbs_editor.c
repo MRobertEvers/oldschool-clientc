@@ -1270,6 +1270,7 @@ verb_collision(struct AgentCtx* ctx)
     int x = 0;
     int z = 0;
     int level = 0;
+    int want_candidates = 0;
     int got;
 
     if( !eui )
@@ -1283,7 +1284,8 @@ verb_collision(struct AgentCtx* ctx)
     if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) )
         return AGENT_VERB_DONE;
     level = link->state.active_level;
-    if( Agent_ArgInt(ctx, "level", &level) < 0 || Agent_ArgInt(ctx, "index", &index) < 0 )
+    if( Agent_ArgInt(ctx, "level", &level) < 0 || Agent_ArgInt(ctx, "index", &index) < 0
+        || Agent_ArgBool(ctx, "candidates", &want_candidates) < 0 )
         return AGENT_VERB_DONE;
     if( level < 0 || level > 3 )
     {
@@ -1362,6 +1364,24 @@ verb_collision(struct AgentCtx* ctx)
         AgentJsonW_ObjEnd(out);
     }
     AgentJsonW_ArrEnd(out);
+    if( want_candidates > 0 )
+    {
+        /* Every loc looked at, with the bits its stamp gives here: why a loc
+         * next to the tile is not a contributor. */
+        AgentJsonW_Key(out, "looked");
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < inspect.looked_count; i++ )
+        {
+            const struct EditorCollContributor* c = &inspect.looked[i];
+            int row[9] = { c->loc.loc_id, c->loc.resolved_id, c->loc.x, c->loc.z, c->loc.shape, c->loc.rotation,
+                c->loc.size_x * 100 + c->loc.size_z, c->loc.blockwalk, c->bits };
+            AgentJsonW_ObjBegin(out);
+            /* loc, resolved, x, z, shape, rotation, size (w*100+l), blockwalk, bits */
+            AgentJsonW_KInts(out, "l", row, 9);
+            AgentJsonW_ObjEnd(out);
+        }
+        AgentJsonW_ArrEnd(out);
+    }
     /* The square's raster against the collision map read directly, tile by
      * tile, through collision_map.h's own masks: the two must agree. */
     if( app->world && app->world->collision_maps[level] )
@@ -1588,6 +1608,13 @@ verb_minimap(struct AgentCtx* ctx)
         (void)Editor_Minimap_SetView(eui, 0, 1, center[0], center[1]);
     if( Agent_ArgBool(ctx, "hashes", &hashes) < 0 )
         return AGENT_VERB_DONE;
+    if( (got = Agent_ArgString(ctx, "toolbar", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got && !Editor_Minimap_Toolbar(eui, text) )
+    {
+        Agent_ReplyError(ctx, "\"toolbar\" is follow, fit, centre, zoom_out, zoom_in or overlays, not %s", text);
+        return AGENT_VERB_DONE;
+    }
     if( (got = Agent_ArgString(ctx, "reference", &text)) < 0 )
         return AGENT_VERB_DONE;
     if( got && !App_MapEditorMinimapReferencePng(ctx->app, link->state.active_level, text, &ref_w, &ref_h) )
@@ -1847,10 +1874,10 @@ const struct AgentVerb g_agent_verbs_editor[] = {
     { "view", "level_mode roof_mode active_level layer on grouped open_squares", AGENT_VERB_EDITOR, verb_view,
         "The shared view state (focus, footprint, active level, level and roof modes, layers, group); with "
         "arguments, change it through its one writer." },
-    { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
+    { "collision", "x z level action index candidates", AGENT_VERB_EDITOR, verb_collision,
         "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
         "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
-    { "minimap", "open follow tool zoom center hashes reference", AGENT_VERB_EDITOR, verb_minimap,
+    { "minimap", "open follow tool zoom center hashes reference toolbar", AGENT_VERB_EDITOR, verb_minimap,
         "The Minimap view as data: tool, follow, level, focus and footprint (in view or not), zoom and the tiles "
         "shown, icons, squares not on the world map, the reach sentence, the bake's counters (hashes: the view's "
         "bake against a fresh client bake of the level); with arguments, change them." },

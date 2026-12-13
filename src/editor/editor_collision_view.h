@@ -38,6 +38,8 @@ enum
     EDITOR_COLL_CACHE_MAX = 64,
     /** Contributing locs the inspector lists. */
     EDITOR_COLL_INSPECT_LOCS_MAX = 24,
+    /** Locs looked at that the inspection keeps (collision candidates=true). */
+    EDITOR_COLL_INSPECT_LOOKED_MAX = 256,
     /** How far (tiles) from the asked tile a loc's origin may stand and
      *  still stamp it: the largest loc footprint, and a wall's neighbour. */
     EDITOR_COLL_INSPECT_REACH = 10,
@@ -280,6 +282,11 @@ struct EditorCollInspect
     int contributor_count;
     /** Locs looked at, and locs past EDITOR_COLL_INSPECT_LOCS_MAX dropped. */
     int candidates;
+    /** The first EDITOR_COLL_INSPECT_LOCS_MAX looked at, each with the bits
+     *  its stamp puts here (0: none): why a loc nearby is NOT a contributor
+     *  (the agent's `collision candidates=true`); the first EDITOR_COLL_INSPECT_LOOKED_MAX. */
+    struct EditorCollContributor looked[EDITOR_COLL_INSPECT_LOOKED_MAX];
+    int looked_count;
     int dropped;
 };
 

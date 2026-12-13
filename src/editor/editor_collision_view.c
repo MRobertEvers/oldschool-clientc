@@ -391,6 +391,13 @@ EditorColl_Inspect(
         memset(scratch_flags, 0, sizeof(scratch_flags));
         inspect_stamp(&scratch, loc, sx, sz);
         bits = scratch_flags[collision_map_index_at(&scratch, INSPECT_CENTRE, INSPECT_CENTRE)];
+        if( out->looked_count < EDITOR_COLL_INSPECT_LOOKED_MAX )
+        {
+            out->looked[out->looked_count].loc = *loc;
+            out->looked[out->looked_count].collision_level = collision_level;
+            out->looked[out->looked_count].bits = bits;
+            out->looked_count++;
+        }
         if( bits == 0 )
             continue;
         out->explained |= bits;
