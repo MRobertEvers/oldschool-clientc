@@ -758,6 +758,55 @@ test_open_set_parallel(
     close(server);
 }
 
+/** "Where used" asked a slice at a time without waiting: pending until the
+ *  server answers, then the rows and the cursor to go on from. */
+static void
+test_uses_begin_take(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_CatalogUses uses;
+    struct ToriRSMapEdBuf buf;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint8_t body[256];
+    uint8_t frame[300];
+    uint32_t length;
+    uint32_t ticket;
+    int server;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "uses: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_USES);
+    ticket = Editor_HostMapEdCatalogUsesBegin(&host, TORIRSMAPED_CATALOG_OBJ, "thistle_tea", 0);
+    CHECK(ticket != 0 && Editor_HostMapEdCatalogUsesTake(&host, ticket, &status, &uses) == 0, "uses: pending at once");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_USES, "uses: the server read the slice");
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_OBJ);
+    ToriRSMapEd_PutString(&buf, "thistle_tea");
+    ToriRSMapEd_PutU32(&buf, 7);
+    ToriRSMapEd_PutU32(&buf, 3);
+    ToriRSMapEd_PutU32(&buf, 10);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/shop/shop.rs2");
+    ToriRSMapEd_PutU32(&buf, 12);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "inv_add(inv, thistle_tea, 1);");
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(body, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_USES, body, length));
+    CHECK(pump_until(&host, ticket) == EDITOR_HOST_REQUEST_DONE, "uses: answered");
+    CHECK(Editor_HostMapEdCatalogUsesTake(&host, ticket, &status, &uses) == 1 && status == EDITOR_HOST_OK
+              && uses.row_count == 1 && uses.next_cursor == 7 && uses.rows[0].line == 12,
+        "uses: the slice's row and the cursor to go on from");
+    Editor_HostCatalogUsesFree(&uses);
+    Editor_HostClose(&host);
+    close(server);
+}
+
 /** Pump until `ticket` leaves PENDING or about a second passes. */
 static enum EditorHost_RequestState
 pump_until(
@@ -1226,6 +1275,9 @@ main(void)
 
     /* ---- sixteen squares added in one gesture ---- */
     test_open_set_parallel(port, listener);
+
+    /* ---- Where used, a slice at a time ---- */
+    test_uses_begin_take(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);

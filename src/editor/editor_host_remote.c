@@ -3055,40 +3055,24 @@ Editor_HostMapEdCatalogRecordTake(
     return 1;
 }
 
-enum EditorHost_Status
-Editor_HostMapEdCatalogUses(
-    struct EditorHost* host,
-    uint32_t kind,
-    const char* name,
-    uint32_t cursor,
+/** FACT_CATALOG_USES into `out_uses` (zeroed first). */
+static enum EditorHost_Status
+catalog_uses_decode(
+    const uint8_t* fact,
+    uint32_t length,
     struct EditorHost_CatalogUses* out_uses)
 {
-    struct maped_remote* remote = as_remote(host);
-    struct ToriRSMapEdBuf payload;
     struct ToriRSMapEdReader reader;
     struct catalog_arena arena;
-    const uint8_t* fact;
-    uint32_t length = 0;
     uint32_t count;
     enum EditorHost_Status status;
     char* mem;
     size_t row_bound;
     char ignored[256];
 
-    assert(name);
-    assert(out_uses);
     memset(out_uses, 0, sizeof(*out_uses));
-    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES) )
-        return EDITOR_HOST_UNSUPPORTED;
-
-    memset(&payload, 0, sizeof(payload));
-    ToriRSMapEd_PutU32(&payload, kind);
-    ToriRSMapEd_PutString(&payload, name);
-    ToriRSMapEd_PutU32(&payload, cursor);
-    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_USES, &payload, TORIRSMAPED_FACT_CATALOG_USES, &length);
     if( !fact )
         return EDITOR_HOST_IO_ERROR;
-
     /* a row is at least 20 bytes */
     row_bound = length / 20;
     mem = ToriMem_Alloc(ToriMem_Editor(), row_bound * sizeof(*out_uses->rows) + length + 1);
@@ -3118,13 +3102,100 @@ Editor_HostMapEdCatalogUses(
         row->text = arena_string(&reader, &arena);
     }
     out_uses->row_count = reader.bad ? 0 : (int)count;
-    reply_done(remote);
     if( !ToriRSMapEd_ReaderDone(&reader) )
     {
         Editor_HostCatalogUsesFree(out_uses);
         return EDITOR_HOST_IO_ERROR;
     }
     return status;
+}
+
+static void
+catalog_uses_payload(
+    struct ToriRSMapEdBuf* payload,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor)
+{
+    memset(payload, 0, sizeof(*payload));
+    ToriRSMapEd_PutU32(payload, kind);
+    ToriRSMapEd_PutString(payload, name);
+    ToriRSMapEd_PutU32(payload, cursor);
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogUses(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor,
+    struct EditorHost_CatalogUses* out_uses)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    const uint8_t* fact;
+    uint32_t length = 0;
+    enum EditorHost_Status status;
+
+    assert(name);
+    assert(out_uses);
+    memset(out_uses, 0, sizeof(*out_uses));
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES) )
+        return EDITOR_HOST_UNSUPPORTED;
+    catalog_uses_payload(&payload, kind, name, cursor);
+    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_USES, &payload, TORIRSMAPED_FACT_CATALOG_USES, &length);
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    status = catalog_uses_decode(fact, length, out_uses);
+    reply_done(remote);
+    return status;
+}
+
+uint32_t
+Editor_HostMapEdCatalogUsesBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(name);
+    assert(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES);
+    catalog_uses_payload(&payload, kind, name, cursor);
+    ticket = request_begin(remote, TORIRSMAPED_REQ_CATALOG_USES, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+int
+Editor_HostMapEdCatalogUsesTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogUses* out_uses)
+{
+    struct remote_pending* record;
+
+    assert(out_status);
+    assert(out_uses);
+    if( ticket == 0 )
+    {
+        memset(out_uses, 0, sizeof(*out_uses));
+        *out_status = EDITOR_HOST_IO_ERROR;
+        return 1;
+    }
+    record = caller_record(as_remote(host), ticket);
+    assert(record->request == TORIRSMAPED_REQ_CATALOG_USES);
+    if( record->state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    *out_status = catalog_uses_decode(
+        record->state == EDITOR_HOST_REQUEST_DONE ? record->reply : NULL, record->reply_length, out_uses);
+    Editor_HostMapEdRequestRelease(host, ticket);
+    return 1;
 }
 
 void
