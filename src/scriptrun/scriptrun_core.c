@@ -2563,12 +2563,35 @@ core_packet(
             }
             if( rcs->script_id == core->count_script )
                 core->count_prompt = 7;
-            if( rcs->script_id == core->skillmulti_script && rcs->argc > 20 )
+            if( rcs->script_id == core->skillmulti_script )
             {
-                core->skillmulti_mode = rcs->intv[0];
-                core->skillmulti_max = rcs->intv[1];
-                core->skillmulti_default = rcs->intv[20];
-                core->skillmulti_valid = 1;
+                /* The client's script takes its ints in order whatever the
+                 * string's place among them: Jagex sends the name list second
+                 * (RSProx 4753 [459]: int, string, int, 18 objs, int). So the
+                 * mode, max and default are the 0th, 1st and 20th INT
+                 * arguments, not argument positions. */
+                int ints[3] = { 0, 0, 0 };
+                int n = 0;
+
+                for( int a = 0; a < rcs->argc; a++ )
+                {
+                    if( (rcs->str_mask >> a) & 1u )
+                        continue;
+                    if( n == 0 )
+                        ints[0] = rcs->intv[a];
+                    else if( n == 1 )
+                        ints[1] = rcs->intv[a];
+                    else if( n == 20 )
+                        ints[2] = rcs->intv[a];
+                    n++;
+                }
+                if( n > 20 )
+                {
+                    core->skillmulti_mode = ints[0];
+                    core->skillmulti_max = ints[1];
+                    core->skillmulti_default = ints[2];
+                    core->skillmulti_valid = 1;
+                }
             }
         }
         break;

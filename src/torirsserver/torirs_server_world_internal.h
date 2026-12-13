@@ -267,10 +267,12 @@ ToriRSServer_BusyVarbit(void);
 void
 ToriRSServer_MusicClockTick(struct ToriRSServerPlayer* player);
 
-/* A jingle of `length_ms` has just been sent: schedule the track's return. */
+/* Play jingle `id` (`length_ms` long) to `player`: silence, the jingle, and
+ * the track's return scheduled. */
 void
-ToriRSServer_MusicJingleStarted(
+ToriRSServer_MusicJingle(
     struct ToriRSServerPlayer* player,
+    int id,
     int length_ms);
 
 void

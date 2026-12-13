@@ -105,6 +105,9 @@ return {
         t.check("crucible.mithril.press", cr == "ok" and t.ui.invoke(cell, 1) == "ok", "skillmulti:d -> " .. tostring(cr))
         t.ticks(4)
         t.exec("crucible.mithril.box", t.chat.play, { "*" })
+        -- The pick is kept as skillmulti_previousselection, the button's 0-based index (4753 [460]: d -> 3).
+        t.check("crucible.previous", sv(t, "varp_skillmulti_previousselection") == 3,
+                "skillmulti_previousselection " .. sv(t, "varp_skillmulti_previousselection"))
         t.ticks(1)
         t.chat.drain()
         for _, bar in ipairs({ "steel_bar" }) do
