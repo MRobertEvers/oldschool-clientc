@@ -29,11 +29,15 @@
 
 export const REQ = {
   HELLO: 1, CMD: 10, UNDO: 11, REDO: 12, STROKE: 13, SAVE_ALL: 14,
-  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8
+  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8, SUBMIT: 60
 };
 export const FACT = {
-  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139
+  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139, SUBMIT: 181
 };
+/** enum ToriRSMapEdSubmitScope / State / Outcome (torirs_maped_build.h). */
+export const SUBMIT_SCOPE = { EVERYTHING: 0, SCRIPTS: 1 };
+export const SUBMIT_STATE = ['', 'queued', 'building', 'applying', 'done', 'superseded', 'cancelled'];
+export const SUBMIT_OUTCOME = ['', 'live', 'restart needed', 'failed', 'no change', 'handed back'];
 /** enum Editor_DocKind */
 export const DOC = { SQUARE: 0, SPAWN: 1, CFG: 2, IFACE: 3, TEXT: 4 };
 /** enum Editor_CmdKind */
@@ -159,6 +163,25 @@ export function decodeSaved(payload) {
   const docs = [];
   for (let i = 0; i < count && !r.bad; i++) { docs.push({ kind: r.u32(), key: r.string() }); }
   return docs;
+}
+
+/** REQ_SUBMIT: scope, origin (0: a window), flags, the asker's nonce. */
+export function encodeSubmit(scope, nonce) {
+  return new Writer().u32(scope).u32(0).u32(0).u32(nonce >>> 0).done();
+}
+
+/** FACT_SUBMIT (torirs_maped_build.h "Submit"). */
+export function decodeFactSubmit(payload) {
+  const r = new Reader(payload);
+  const out = {
+    id: r.u32(), nonce: r.u32(), scope: r.u32(), origin: r.u32(), flags: r.u32(), state: r.u32(), outcome: r.u32(),
+    supersededBy: r.u32(), generation: r.u32(), elapsedMs: r.u32(), buildMs: r.u32(), waiting: r.u32(),
+    message: r.string(), rows: []
+  };
+  const rows = r.u32();
+  for (let i = 0; i < rows && !r.bad; i++) { out.rows.push(r.string()); }
+  out.bad = r.bad;
+  return out;
 }
 
 export function decodeStatus(payload) {
