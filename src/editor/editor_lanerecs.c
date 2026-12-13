@@ -64,10 +64,15 @@ static struct
     int retry_in;
     /** A defined record changed or went since the last Tick answered. */
     int changed;
+    /** A document a lookup needs is on its way (lanerecs_doc): what it
+     *  answers now is "not yet", never "nobody has it". */
+    int coming;
 } g_lanerecs;
 
 /** The loaded mirror document (kind, key), opened from the authority when
- *  this mirror does not hold it. NULL when it cannot be opened. */
+ *  this mirror does not hold it. NULL when it cannot be opened, or while it
+ *  is on its way (`coming` set): never waited for -- the provider asks
+ *  again on a later frame, and finds it in. */
 static struct Editor_TextDoc*
 lanerecs_doc(
     enum Editor_DocKind kind,
@@ -77,7 +82,10 @@ lanerecs_doc(
 
     if( !(Editor_DocFind(&g_lanerecs.editor->doc, kind, key, &handle) && Editor_DocHandleLoaded(&handle)) )
     {
-        if( !Editor_OpenDoc(g_lanerecs.editor, kind, key) )
+        int const opened = Editor_OpenDocAsync(g_lanerecs.editor, kind, key);
+        if( opened == 0 )
+            g_lanerecs.coming = 1;
+        if( opened <= 0 )
             return NULL;
         if( !Editor_DocFind(&g_lanerecs.editor->doc, kind, key, &handle) )
             return NULL;
@@ -280,7 +288,11 @@ Editor_LaneRecords_Define(
         char world_key[EDITOR_DOC_KEY_MAX];
 
         Editor_AllocRecordKey(k_lanerec_types[kind], name, Editor_AllocActiveWorld(), world_key, sizeof(world_key));
+        g_lanerecs.coming = 0;
         doc = lanerecs_doc(EDITOR_DOC_CFG, world_key);
+        /* Which file holds it is not known until the world's copy is in. */
+        if( g_lanerecs.coming )
+            return 0;
         if( doc && doc->length > 0 )
             snprintf(key, sizeof(key), "%s", world_key);
     }
@@ -318,10 +330,13 @@ lanerecs_absent(
     assert(kind < LANEREC_KINDS);
     if( !g_lanerecs.editor || !g_lanerecs.editor->host_open || id < 0 )
         return 0;
+    g_lanerecs.coming = 0;
     ledger = lanerecs_ledger(kind);
     if( !ledger )
         return 0;
     world_ledger = lanerecs_world_ledger(kind);
+    if( g_lanerecs.coming )
+        return 0; /* a table on its way: asked again on a later frame */
     /* Either table moving can answer it now. */
     revision = ledger->revision ^ (world_ledger ? world_ledger->revision * 2654435761u : 0u);
     /* "Not found" is an answer, kept until the ledger that gave it moves: a
@@ -344,6 +359,9 @@ lanerecs_absent(
     if( world_ledger && Editor_RecDefLedgerName(world_ledger->text, world_ledger->length, id, name, sizeof(name))
         && Editor_LaneRecords_Define(kind, id, name, -1, NULL) )
         return 1;
+    /* A record document on its way is not a miss: no answer is kept. */
+    if( g_lanerecs.coming )
+        return 0;
     if( g_lanerecs.miss_count == g_lanerecs.miss_capacity )
     {
         int const grown = g_lanerecs.miss_capacity ? g_lanerecs.miss_capacity * 2 : 32;

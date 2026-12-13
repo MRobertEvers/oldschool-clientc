@@ -651,6 +651,12 @@ Editor_BusyWith(const struct Editor* editor)
         return "documents are still loading";
     if( editor->save_ticket )
         return "a save is in flight";
+    if( editor->squares_deferred )
+        return "the scene loads its squares again from their text";
+    /* What the counts above do not see: a lookup, a links or file request,
+     * an answer its caller has not taken, facts read and not yet applied. */
+    if( Editor_HostIsMapEd(&editor->host) )
+        return Editor_HostMapEdLinkBusy(&editor->host);
     return NULL;
 }
 
