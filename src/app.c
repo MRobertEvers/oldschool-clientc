@@ -1558,13 +1558,28 @@ App_Init(
         struct EditorHost editor_host = { NULL, NULL };
 
         /* The world the editor makes content for (editor_alloc.h): the pack
-         * revconfig this client revconfig names. A labelled revision's
-         * (osrs243) client half is its cache; a world's (torirs) records go
-         * to its own folder. */
+         * revconfig this client revconfig names, by its own name. A labelled
+         * revision's (osrs243, osrs1) client half is its cache; a world's
+         * (torirs, torirs_extras) records go to its own folder. */
         Editor_AllocSetPackRevconfig(app->revconfig_profile.pack_revconfig);
-        Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
         char editor_label[600];
         int editor_ok;
+
+        if( cfg->map_editor.content_dir && cfg->map_editor.content_dir[0] )
+        {
+            char world_line[1400];
+
+            /* A world not made yet is refused here, not edited into the tree
+             * or another world's folders. */
+            if( Editor_AllocWorldDescribe(cfg->map_editor.content_dir, world_line, sizeof(world_line))
+                == EDITOR_ALLOC_WORLD_UNMADE )
+            {
+                TORIRS_ERR("app: %s -- the map editor is disabled this session\n", world_line);
+                goto editor_skipped;
+            }
+            TORIRS_LOG("app: map editor %s\n", world_line);
+        }
+        Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
 
         if( cfg->map_editor.server == BOOTMANIFEST_EDITOR_SERVER_TCP )
         {

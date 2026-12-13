@@ -588,7 +588,9 @@ saved_doc_note(
 }
 
 /** The active world's square storage, "maps/<world>" (maps/torirs), or ""
- *  when the active pack revconfig has no folder of its own. */
+ *  when the active pack revconfig has no folder of its own. A frozen
+ *  revision's (maps/osrs1) is read here; its saves are refused by
+ *  save_changes_frozen_client. */
 static void
 maped_world_storage(
     const struct ToriRSMapEd* maped,
@@ -599,7 +601,8 @@ maped_world_storage(
     char label[64];
 
     out[0] = '\0';
-    if( Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_OWN )
+    (void)Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, sizeof(label));
+    if( world[0] )
         snprintf(out, out_size, "maps/%s", world);
 }
 
@@ -852,12 +855,14 @@ square_move_to_world(
 
 /**
  * Whether saving a document of `kind` keyed `key` would change the CLIENT
- * cache of a labelled revision (pack/osrs243, pack/osrs1: Editor_AllocWorld
- * FROZEN), whose client half is its cache: a map square, an interface, or a
- * record's client section in configs/osrs243/all.<type> (a CFG key with no
- * "@overlay"). Server-only documents -- an overlay, a script, a name table,
- * a spawn file -- are saved on any revision. `label` gets the revision's
- * name when it is refused.
+ * cache of a labelled revision (Editor_AllocWorld FROZEN: a pack revconfig
+ * named ^osrs[0-9]+$, osrs243 and osrs1 -- osrs1 although configs/osrs1 has a
+ * `.revision`), whose client half is its cache: a map square, an interface,
+ * or a record's client section -- configs/<rev>/all.<type> (a CFG key with no
+ * "@overlay") or the revision folder's own file ("@world:", configs/osrs1/).
+ * Server-only documents -- an overlay, a script, a name table, a spawn file
+ * -- are saved on any revision. `label` gets the revision's name when it is
+ * refused.
  */
 static int
 save_changes_frozen_client(
@@ -871,7 +876,8 @@ save_changes_frozen_client(
 
     assert(maped);
     assert(key);
-    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE || (kind == EDITOR_DOC_CFG && !strchr(key, '@'))) )
+    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE
+            || (kind == EDITOR_DOC_CFG && (!strchr(key, '@') || strstr(key, "@world:")))) )
         return 0;
     return Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, label_size) == EDITOR_ALLOC_WORLD_FROZEN;
 }

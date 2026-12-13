@@ -2247,9 +2247,9 @@ Editor_Triggers_SetPaths(
     }
     {
         char label[64];
-        if( Editor_AllocWorld(self->content_root, self->world, sizeof(self->world), label, sizeof(label))
-            != EDITOR_ALLOC_WORLD_OWN )
-            self->world[0] = '\0';
+        /* The active world's folder (Editor_AllocActiveWorld's rule; "" for
+         * none): a frozen revision's scripts are server-only, saved there. */
+        (void)Editor_AllocWorld(self->content_root, self->world, sizeof(self->world), label, sizeof(label));
     }
     /* No compiler named: keep what TORIRS_BUILDER_* set up, if anything. */
     if( sscompile && work_dir )

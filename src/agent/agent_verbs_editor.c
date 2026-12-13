@@ -19,6 +19,7 @@
 
 #include "app.h"
 #include "editor/editor.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_hotkeys.h"
 #include "editor/editor_panel.h"
@@ -159,6 +160,10 @@ verb_editor(struct AgentCtx* ctx)
     AgentJsonW_KBool(out, "writable", App_MapEditor(app)->session->writable != 0 && (!eui->lane.known || eui->lane.writable));
     if( !App_MapEditor(app)->session->writable && App_MapEditor(app)->session->read_only_reason[0] )
         AgentJsonW_KStr(out, "read_only_reason", App_MapEditor(app)->session->read_only_reason);
+    /* The world saves go to (editor_alloc.h): the pack revconfig's own name,
+     * "" for none, and whether this process takes client saves there. */
+    AgentJsonW_KStr(out, "world", Editor_AllocPackRevconfig()[0] ? Editor_AllocPackRevconfigLabel() : "");
+    AgentJsonW_KStr(out, "world_kind", Editor_AllocWorldKindName(Editor_AllocActiveWorldKind()));
     /* Open documents with edits no save has taken yet. */
     AgentJsonW_KInt(out, "unsaved", Editor_DocUnsavedCount(&App_MapEditor(app)->session->doc));
 

@@ -1131,7 +1131,7 @@ cat_parse_idname(
 }
 
 /** The active world whose own records the scan indexes (configs/<world>,
- *  Editor_AllocWorld OWN), "" for none: set by cat_world_note before a
+ *  Editor_AllocWorld's `world`), "" for none: set by cat_world_note before a
  *  scan, read by cat_classify_configs, whose signature is the walker's. */
 static char g_cat_world[64];
 
@@ -2321,7 +2321,7 @@ cat_classify_pack(
  * folder also holds files the world does not pack (most of interfaces/osrs1
  * is the 2013 cache's). Listing a folder is therefore not the world's view;
  * the pack file is. Read from pack/<world>/<stem>.pack for the active world
- * (Editor_AllocWorld OWN), else the tree revision's pack/<rev>/<stem>.pack,
+ * (g_cat_world), else the tree revision's pack/<rev>/<stem>.pack,
  * each line's file() (relative to the kind's folder; a line without one names
  * `<name>` at its top, which is where cachepack packs it from). A tree with
  * neither pack file lists the tree revision's folder (`interfaces/<rev>`)
@@ -2538,9 +2538,9 @@ cat_world_note(const struct ToriRSMapEdCatalog* catalog)
 {
     char label[64];
 
-    if( Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label))
-        != EDITOR_ALLOC_WORLD_OWN )
-        g_cat_world[0] = '\0';
+    /* The active world's folder (Editor_AllocActiveWorld's rule), frozen or
+     * not: the catalog reads it. */
+    (void)Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label));
     cat_named_note(catalog);
 }
 

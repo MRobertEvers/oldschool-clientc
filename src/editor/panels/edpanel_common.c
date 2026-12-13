@@ -104,7 +104,8 @@ edp_note_frozen_unsaved(struct EditorUi* ui)
     {
         const struct Editor_TextDoc* text = ui->editor->doc.texts[i];
         if( text->loaded && text->dirty
-            && (text->kind == EDITOR_DOC_IFACE || (text->kind == EDITOR_DOC_CFG && !strchr(text->key, '@'))) )
+            && (text->kind == EDITOR_DOC_IFACE
+                || (text->kind == EDITOR_DOC_CFG && (!strchr(text->key, '@') || strstr(text->key, "@world:")))) )
             unsaved++;
     }
     if( unsaved == 0

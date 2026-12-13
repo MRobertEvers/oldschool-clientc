@@ -542,9 +542,11 @@ jl2_names_load(
     memset(out, 0, sizeof(*out));
     err[0] = '\0';
     /* A world's own square (maps/<world>/) names the world's locs too: its
-     * table follows the tree's. Every other square names only the tree's. */
-    if( Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_OWN
-        && strncmp(relative, "maps/", 5) == 0 && strncmp(relative + 5, world, strlen(world)) == 0
+     * table follows the tree's. Every other square names only the tree's.
+     * `world` is the active world's folder (Editor_AllocActiveWorld's rule),
+     * frozen or not: reading its squares is not saving them. */
+    (void)Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label));
+    if( world[0] && strncmp(relative, "maps/", 5) == 0 && strncmp(relative + 5, world, strlen(world)) == 0
         && relative[5 + strlen(world)] == '/' )
     {
         char table[1200];

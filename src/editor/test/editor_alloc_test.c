@@ -13,7 +13,10 @@
  * the coined name must have the id the editor handed out, and every other
  * name the id the editor now gives it.
  *
- * Then the rules on fixture trees written under the scratch directory (the
+ * First the active world on a fixture tree (torirs, torirs_extras whose
+ * configs line names torirs first, osrs243, osrs1 with its `.revision`, no
+ * pack revconfig, a world not made). Then the rules on fixture trees written
+ * under the scratch directory (the
  * mark from the compack and every pin, a world's too, first appearance in
  * the root's table, a world's own table, a malformed table, two pins of one
  * name, a var's spelling, the varp
@@ -1081,6 +1084,115 @@ test_copy_overlay(void)
     Editor_DocFree(&g_doc);
 }
 
+/** One pack revconfig against the fixture tree: Editor_AllocWorld's kind,
+ *  `world` and `label`, and Editor_AllocSetActiveWorld agreeing with it. */
+static void
+world_case(
+    const char* root,
+    const char* pack_revconfig,
+    enum Editor_AllocWorldKind want_kind,
+    const char* want_world,
+    const char* want_label)
+{
+    char world[64];
+    char label[64];
+    char what[512];
+    enum Editor_AllocWorldKind kind;
+    const char* active;
+
+    Editor_AllocSetPackRevconfig(pack_revconfig);
+    kind = Editor_AllocWorld(root, world, sizeof(world), label, sizeof(label));
+    snprintf(what, sizeof(what), "world %s: kind %s, world '%s', label '%s' (want %s, '%s', '%s')",
+        pack_revconfig ? pack_revconfig : "(none)", Editor_AllocWorldKindName(kind), world, label,
+        Editor_AllocWorldKindName(want_kind), want_world, want_label);
+    check(kind == want_kind && strcmp(world, want_world) == 0 && strcmp(label, want_label) == 0, what);
+    snprintf(what, sizeof(what), "world %s: the active world agrees", pack_revconfig ? pack_revconfig : "(none)");
+    kind = Editor_AllocSetActiveWorld(root);
+    active = Editor_AllocActiveWorld();
+    check(kind == want_kind && Editor_AllocActiveWorldKind() == want_kind
+              && (want_world[0] ? active && strcmp(active, want_world) == 0 : active == NULL),
+        what);
+}
+
+/** Which world the editor writes to (editor_alloc.h, the active world): the
+ *  pack revconfig's own name, not the first `.revision` folder its [sources]
+ *  configs lists; a labelled revision frozen, a folder or not; a name with
+ *  no world made refused. */
+static void
+test_world(const char* scratch_dir)
+{
+    char root[4096];
+    char line[1400];
+
+    snprintf(root, sizeof(root), "%s/world", scratch_dir);
+    fixture_tree(root);
+    write_text(root, "configs/osrs1/.revision", "osrs1\n");
+    write_text(root, "configs/torirs/.revision", "torirs\n");
+    write_text(root, "configs/torirs_extras/.revision", "torirs_extras\n");
+    write_text(root, "configs/nopack/.revision", "nopack\n");
+    write_text(root, "configs/osrs243/all.loc", "[x]\n");
+    write_text(root, "configs/half/thing.loc", "[x]\n");
+    write_text(root, "pack/osrs1/pack_revconfig_osrs1.ini",
+        "[sources]\nconfigs = configs/osrs1 server/scripts/osrs1/tutorial/configs\n");
+    write_text(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\n");
+    write_text(root, "pack/torirs/pack_revconfig_torirs.ini",
+        "[sources]\nconfigs = configs/osrs243 configs/torirs server/scripts/osrs243 server/scripts/torirs\n");
+    /* torirs_extras lists torirs's folder before its own: the first `.revision`
+     * folder is torirs, and the world is still torirs_extras. */
+    write_text(root, "pack/torirs_extras/pack_revconfig_torirs_extras.ini",
+        "[sources]\nconfigs = configs/osrs243 configs/torirs configs/torirs_extras server/scripts/osrs243 "
+        "server/scripts/torirs server/scripts/torirs_extras\n");
+    write_text(root, "pack/half/pack_revconfig_half.ini", "[sources]\nconfigs = configs/osrs243 configs/torirs\n");
+
+    world_case(root, NULL, EDITOR_ALLOC_WORLD_TREE, "", "");
+    world_case(root, "pack_revconfig_torirs.ini", EDITOR_ALLOC_WORLD_OWN, "torirs", "torirs");
+    world_case(root, "pack_revconfig_torirs_extras.ini", EDITOR_ALLOC_WORLD_OWN, "torirs_extras", "torirs_extras");
+    /* A path, as a client revconfig's [pack] may give it. */
+    world_case(root, "../pack/torirs_extras/pack_revconfig_torirs_extras.ini", EDITOR_ALLOC_WORLD_OWN, "torirs_extras",
+        "torirs_extras");
+    world_case(root, "pack_revconfig_osrs243.ini", EDITOR_ALLOC_WORLD_FROZEN, "", "osrs243");
+    /* configs/osrs1/.revision: still a labelled revision, frozen; its folder
+     * is named for what it reads and its server-only saves. */
+    world_case(root, "pack_revconfig_osrs1.ini", EDITOR_ALLOC_WORLD_FROZEN, "osrs1", "osrs1");
+    /* A labelled name the tree has no pack revconfig for is frozen too. */
+    world_case(root, "pack_revconfig_osrs2.ini", EDITOR_ALLOC_WORLD_FROZEN, "", "osrs2");
+    /* Not labelled, no `.revision`: a world not made, never torirs (the first
+     * world its configs line names). */
+    world_case(root, "pack_revconfig_half.ini", EDITOR_ALLOC_WORLD_UNMADE, "", "half");
+    world_case(root, "pack_revconfig_nopack.ini", EDITOR_ALLOC_WORLD_UNMADE, "", "nopack");
+
+    Editor_AllocSetPackRevconfig("pack_revconfig_half.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "configs/half/.revision") && strstr(line, "not made"),
+        "world half: the refusal names its missing marker");
+    Editor_AllocSetPackRevconfig("pack_revconfig_nopack.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "pack/nopack/pack_revconfig_nopack.ini is missing"),
+        "world nopack: the refusal names its missing pack revconfig");
+    Editor_AllocSetPackRevconfig(NULL);
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_TREE && strstr(line, "NO world")
+              && strstr(line, "configs/t/all.<type>") && strstr(line, "pack/t/<ns>.names"),
+        "no pack revconfig: the line says no world, and the tree's files it writes");
+    Editor_AllocSetPackRevconfig("pack_revconfig_torirs_extras.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN
+              && strstr(line, "torirs_extras (OWN") && strstr(line, "maps/torirs_extras/"),
+        "torirs_extras: the line names the world and its folders");
+    Editor_AllocSetPackRevconfig("pack_revconfig_osrs1.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_FROZEN
+              && strstr(line, "osrs1 (FROZEN"),
+        "osrs1: the line says frozen");
+
+    check(Editor_AllocIsLabelledRevision("osrs1"), "osrs1 is a labelled revision");
+    check(Editor_AllocIsLabelledRevision("osrs243"), "osrs243 is a labelled revision");
+    check(!Editor_AllocIsLabelledRevision("osrs"), "osrs alone is not");
+    check(!Editor_AllocIsLabelledRevision("osrs_kronos"), "osrs_kronos is not");
+    check(!Editor_AllocIsLabelledRevision("osrs24x"), "osrs24x is not");
+    check(!Editor_AllocIsLabelledRevision("torirs"), "torirs is not");
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -1091,6 +1203,7 @@ main(
         fprintf(stderr, "usage: editor_alloc_test <content-dir> <scratch-dir> <namespace>...\n");
         return 2;
     }
+    test_world(argv[2]);
     test_rules(argv[2]);
     test_plan(argv[2]);
     test_copy_overlay();

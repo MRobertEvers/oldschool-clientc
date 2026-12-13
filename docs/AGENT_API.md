@@ -537,7 +537,8 @@ No arguments. What a person reads off the status bar and the panels.
 
     -> {"id": 20, "verb": "editor"}
     <- {"id": 20, "ok": true, "panels_open": true, "tool": 8, "tool_name": "Place", "level": -1,
-        "workspace": "build", "lane": "working", "lane_changes": 3, "writable": true, "unsaved": 1,
+        "workspace": "build", "lane": "working", "lane_changes": 3, "writable": true,
+        "world": "torirs", "world_kind": "own", "unsaved": 1,
         "squares_open": [{"x": 50, "z": 50, "unsaved": true}],
         "selection": {"locs": 1,
                       "first_loc": {"id": 355, "x": 3222, "z": 3218, "level": 0, "shape": 10, "rotation": 1},
@@ -556,6 +557,7 @@ No arguments. What a person reads off the status bar and the panels.
 | `workspace` | `build`, `terrain`, `script`, `playtest`. |
 | `lane`, `lane_changes` | The editor lane, and how many documents differ from its base. |
 | `writable` | The server can save. When false, `read_only_reason` says why. |
+| `world`, `world_kind` | The world saves go to: the pack revconfig's own name (`""` for none) and `own` (a world, writable), `frozen` (a labelled revision, `osrs243`/`osrs1`: client saves refused), `tree` (no pack revconfig: the tree's own files) or `unmade`. |
 | `unsaved` | Open documents with edits no save has taken. |
 | `squares_open` | The open map squares: `x`, `z` (square numbers: tile / 64), `storage` when not the content tree's `maps/`, `unsaved`. |
 | `selection` | `locs` (count), `first_loc`, `tile` `[x, z, level]`, `rect` `[x0, z0, x1, z1, level]`, `spawns` (count). |

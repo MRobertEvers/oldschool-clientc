@@ -36,6 +36,16 @@ MAPED_CACHE_REV ?= $(OSRS_REV)
 .PHONY: maped-client-cache
 # MAPED_WORLD: see maped-world-pair below.
 MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_REVCONFIG)/.revision),$(MAPED_PACK_REVCONFIG),),)
+# A labelled revision is a name tools/pack_revconfig_init.py's is_labelled
+# matches, ^osrs[0-9]+$ (editor_alloc.h Editor_AllocIsLabelledRevision):
+# non-empty when $1 is one.
+maped_no_digits = $(subst 0,,$(subst 1,,$(subst 2,,$(subst 3,,$(subst 4,,$(subst 5,,$(subst 6,,$(subst 7,,$(subst 8,,$(subst 9,,$1))))))))))
+maped_labelled = $(if $(filter osrs%,$1),$(if $(patsubst osrs%,%,$1),$(if $(call maped_no_digits,$(patsubst osrs%,%,$1)),,yes),),)
+# A name that is neither a world (MAPED_WORLD) nor a labelled revision: a
+# world not made yet (no configs/<name>/.revision). The editor refuses to
+# serve it (Editor_AllocWorld EDITOR_ALLOC_WORLD_UNMADE); the build refuses
+# it too, rather than building the tree's layout under its name.
+MAPED_PACK_UNMADE := $(if $(MAPED_PACK_REVCONFIG),$(if $(MAPED_WORLD),,$(if $(call maped_labelled,$(MAPED_PACK_REVCONFIG)),,$(MAPED_PACK_REVCONFIG))),)
 
 ifneq ($(MAPED_WORLD),)
 # A world: the pair (maped-world-pair, below).
@@ -103,6 +113,7 @@ maped-lane-seed:
 # name (torirs, osrs243), empty for a session that named none.
 .PHONY: maped-pack-revconfig
 maped-pack-revconfig:
+	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-pack-revconfig: $(MAPED_PACK_UNMADE) is not a world yet: no $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_UNMADE)/.revision (refused, not built as the tree's layout)" >&2; exit 2; }
 	@if [ -n "$(MAPED_PACK_REVCONFIG)" ]; then \
 		$(MAKE) --no-print-directory pack-revconfig-$(MAPED_PACK_REVCONFIG) > /dev/null && \
 		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
@@ -137,6 +148,35 @@ maped-world-pair:
 		--state $(abspath $(MAPED_LIVE_PAIR))/pack.state
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_LIVE_CACHE)) \
 		$(abspath $(MAPED_LIVE_PAIR))/server
+
+# The build's world against the editor's (editor_alloc.h Editor_AllocWorld,
+# whose own cases are in test-editor-alloc), on a fixture tree: the pack
+# revconfig's own name, not the first world its [sources] lists
+# (torirs_extras), a frozen revision with a folder still its own pair (osrs1),
+# osrs243 the tree's layout, and a world not made refused.
+.PHONY: test-maped-world print-maped-world
+print-maped-world:
+	@echo "world=$(MAPED_WORLD) unmade=$(MAPED_PACK_UNMADE)"
+test-maped-world:
+	@d="$(abspath $(OBJ_DIR))/tmp/maped_world"; rm -rf "$$d"; \
+	for w in torirs torirs_extras osrs1; do mkdir -p "$$d/configs/$$w" && echo "$$w" > "$$d/configs/$$w/.revision"; done; \
+	mkdir -p "$$d/configs/osrs243" "$$d/configs/half"; fail=0; \
+	expect() { got=$$($(MAKE) -s --no-print-directory print-maped-world TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG="$$1"); \
+		if [ "$$got" = "$$2" ]; then echo "ok: $$1 -> $$got"; else echo "FAIL: $$1 -> '$$got', expected '$$2'"; fail=1; fi; }; \
+	expect torirs "world=torirs unmade="; \
+	expect torirs_extras "world=torirs_extras unmade="; \
+	expect osrs1 "world=osrs1 unmade="; \
+	expect osrs243 "world= unmade="; \
+	expect half "world= unmade=half"; \
+	expect osrs "world= unmade=osrs"; \
+	expect osrs24x "world= unmade=osrs24x"; \
+	expect "" "world= unmade="; \
+	if $(MAKE) -s --no-print-directory maped-pack-revconfig TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG=half \
+		> "$$d/half.log" 2>&1; then echo "FAIL: maped-pack-revconfig built the unmade world half"; fail=1; \
+	elif grep -q "configs/half/.revision" "$$d/half.log"; then echo "ok: an unmade world is refused, naming its marker"; \
+	else echo "FAIL: the refusal does not name configs/half/.revision: $$(cat "$$d/half.log")"; fail=1; fi; \
+	exit $$fail
+test-editor: test-maped-world
 
 ifneq ($(MAPED_WORLD),)
 # A world: BUILD packs, the client cache and RUN all build the one pair.

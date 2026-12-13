@@ -1439,25 +1439,44 @@ Editor_AllocPackRevconfigLabel(void)
 }
 
 static char g_active_world[64];
+static enum Editor_AllocWorldKind g_active_kind = EDITOR_ALLOC_WORLD_TREE;
 
-void
+enum Editor_AllocWorldKind
 Editor_AllocSetActiveWorld(const char* content_dir)
 {
     char label[64];
 
     g_active_world[0] = '\0';
+    g_active_kind = EDITOR_ALLOC_WORLD_TREE;
     /* null-sentinel: no content tree (a TCP editor server's own) has no world here */
     if( !content_dir || !content_dir[0] )
-        return;
-    if( Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label))
-        != EDITOR_ALLOC_WORLD_OWN )
-        g_active_world[0] = '\0';
+        return g_active_kind;
+    g_active_kind = Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label));
+    return g_active_kind;
 }
 
 const char*
 Editor_AllocActiveWorld(void)
 {
     return g_active_world[0] ? g_active_world : NULL;
+}
+
+enum Editor_AllocWorldKind
+Editor_AllocActiveWorldKind(void)
+{
+    return g_active_kind;
+}
+
+const char*
+Editor_AllocWorldKindName(enum Editor_AllocWorldKind kind)
+{
+    if( kind == EDITOR_ALLOC_WORLD_OWN )
+        return "own";
+    if( kind == EDITOR_ALLOC_WORLD_FROZEN )
+        return "frozen";
+    if( kind == EDITOR_ALLOC_WORLD_UNMADE )
+        return "unmade";
+    return "tree";
 }
 
 void
@@ -1481,6 +1500,20 @@ Editor_AllocRecordKey(
     (void)written;
 }
 
+int
+Editor_AllocIsLabelledRevision(const char* name)
+{
+    assert(name);
+    /* tools/pack_revconfig_init.py's rule, LABELLED = ^osrs\d+$: a pack
+     * revconfig named for a Jagex revision (osrs1, osrs243), not a world. */
+    if( strncmp(name, "osrs", 4) != 0 || !name[4] )
+        return 0;
+    for( const char* at = name + 4; *at; at++ )
+        if( *at < '0' || *at > '9' )
+            return 0;
+    return 1;
+}
+
 enum Editor_AllocWorldKind
 Editor_AllocWorld(
     const char* content_dir,
@@ -1491,12 +1524,8 @@ Editor_AllocWorld(
 {
     char name[128];
     char path[4400];
-    const char* base;
-    const char* end;
-    FILE* f;
-    char line[2048];
-    int in_sources = 0;
-    enum Editor_AllocWorldKind kind = EDITOR_ALLOC_WORLD_FROZEN;
+    struct stat st;
+    int has_folder;
 
     assert(content_dir);
     assert(world);
@@ -1505,54 +1534,92 @@ Editor_AllocWorld(
     label[0] = '\0';
     if( !g_pack_revconfig[0] )
         return EDITOR_ALLOC_WORLD_TREE;
-    /* ".../pack_revconfig_<name>.ini" -> <name> */
-    base = strrchr(g_pack_revconfig, '/');
-    base = base ? base + 1 : g_pack_revconfig;
-    if( strncmp(base, "pack_revconfig_", 15) == 0 )
-        base += 15;
-    end = strstr(base, ".ini");
-    snprintf(name, sizeof(name), "%.*s", (int)(end ? (size_t)(end - base) : strlen(base)), base);
+    /* The world is the pack revconfig's OWN name, ".../pack_revconfig_<name>.ini"
+     * -> <name>, as the build's MAPED_WORLD (src/maped/live-editor.mk) and the
+     * server's boot world (torirs_server_content.c content_boot_world) read
+     * it. Not the first `.revision` folder its [sources] configs lists: that
+     * made torirs_extras (configs = configs/osrs243 configs/torirs
+     * configs/torirs_extras ...) save into torirs while RUN built and booted
+     * torirs_extras, and made osrs1 an editable world. */
+    snprintf(name, sizeof(name), "%s", Editor_AllocPackRevconfigLabel());
     snprintf(label, label_size, "%s", name);
-    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
-    f = fopen(path, "rb");
-    if( !f )
-        return EDITOR_ALLOC_WORLD_FROZEN; /* a pack revconfig the tree lacks makes nothing */
-    while( fgets(line, sizeof(line), f) )
+    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content_dir, name);
+    has_folder = stat(path, &st) == 0;
+    if( Editor_AllocIsLabelledRevision(name) )
     {
-        char* s = line;
-        char* tok;
-
-        while( *s == ' ' || *s == '\t' )
-            s++;
-        if( *s == '[' )
-        {
-            in_sources = strncmp(s, "[sources]", 9) == 0;
-            continue;
-        }
-        if( !in_sources || strncmp(s, "configs", 7) != 0 )
-            continue;
-        s += 7;
-        while( *s == ' ' || *s == '\t' )
-            s++;
-        if( *s != '=' )
-            continue;
-        s++;
-        for( tok = strtok(s, " \t\r\n"); tok; tok = strtok(NULL, " \t\r\n") )
-        {
-            struct stat st;
-            char marker[4800];
-
-            if( strncmp(tok, "configs/", 8) != 0 || strchr(tok + 8, '/') )
-                continue;
-            snprintf(marker, sizeof(marker), "%s/%s/.revision", content_dir, tok);
-            if( stat(marker, &st) != 0 )
-                continue;
-            snprintf(world, world_size, "%s", tok + 8);
-            kind = EDITOR_ALLOC_WORLD_OWN;
-            break;
-        }
-        break;
+        /* Its client half is its cache: frozen whatever the tree holds. A
+         * revision with a folder of its own (configs/osrs1) still names it,
+         * so its server-only saves, its catalog and RUN's pair are its own;
+         * osrs243's layout is the tree's. */
+        if( has_folder )
+            snprintf(world, world_size, "%s", name);
+        return EDITOR_ALLOC_WORLD_FROZEN;
     }
-    fclose(f);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
+    if( stat(path, &st) != 0 || !has_folder )
+        return EDITOR_ALLOC_WORLD_UNMADE;
+    snprintf(world, world_size, "%s", name);
+    return EDITOR_ALLOC_WORLD_OWN;
+}
+
+enum Editor_AllocWorldKind
+Editor_AllocWorldDescribe(
+    const char* content_dir,
+    char* out,
+    size_t out_size)
+{
+    char world[64];
+    char label[64];
+    char rev[128];
+    char path[4400];
+    struct stat st;
+    enum Editor_AllocWorldKind kind;
+
+    assert(content_dir);
+    assert(out);
+    kind = Editor_AllocWorld(content_dir, world, sizeof(world), label, sizeof(label));
+    if( kind == EDITOR_ALLOC_WORLD_TREE )
+    {
+        if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+            snprintf(rev, sizeof(rev), "<rev>");
+        snprintf(out, out_size,
+            "serving NO world (no pack revconfig named, e.g. --pack-revconfig pack_revconfig_torirs.ini): saves "
+            "go to the tree's own files -- records to configs/%s/all.<type>, names to pack/%s/<ns>.names, "
+            "squares to the tree's maps folder, spawns to server/scripts/osrs243/areas/edited/ -- never to a "
+            "world's folders",
+            rev, rev);
+    }
+    else if( kind == EDITOR_ALLOC_WORLD_OWN )
+        snprintf(out, out_size,
+            "serving world %s (OWN, writable): saves go to configs/%s/, maps/%s/ and server/scripts/%s/", world,
+            world, world, world);
+    else if( kind == EDITOR_ALLOC_WORLD_FROZEN )
+    {
+        if( world[0] )
+            snprintf(out, out_size,
+                "serving %s (FROZEN, a labelled revision): saves that change its client (squares, interfaces, "
+                "client fields, new records) are refused; server-only saves go to configs/%s/ and "
+                "server/scripts/%s/",
+                label, world, world);
+        else
+            snprintf(out, out_size,
+                "serving %s (FROZEN, a labelled revision): saves that change its client (squares, interfaces, "
+                "client fields, new records) are refused; server-only saves go to the tree's own files",
+                label);
+    }
+    else
+    {
+        snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, label, label);
+        if( stat(path, &st) != 0 )
+            snprintf(out, out_size,
+                "world %s is not made: %s is missing (tools/pack_revconfig_init.py makes a world's pack "
+                "revconfig); refusing to serve it rather than save its work into another world",
+                label, path);
+        else
+            snprintf(out, out_size,
+                "world %s is not made: %s/configs/%s/.revision is missing (the marker that gives a world its own "
+                "folder); refusing to serve it rather than save its work into another world",
+                label, content_dir, label);
+    }
     return kind;
 }

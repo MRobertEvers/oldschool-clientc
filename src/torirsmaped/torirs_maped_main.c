@@ -268,7 +268,22 @@ main(
     }
     if( repo_root[0] == '\0' )
         repo_root = NULL;
-    /* The world --pack-revconfig names, read from the tree (a lane mirrors it). */
+    /* The world --pack-revconfig names, read from the tree (a lane mirrors it),
+     * said on every start: which world, whether it takes client saves, and
+     * where saves go. Without the flag that is NO world -- the tree's own
+     * files -- and the line says so rather than leaving it to be found from
+     * where the saves landed. A world not made yet is refused, not served
+     * into the tree. */
+    {
+        char world_line[1400];
+
+        if( Editor_AllocWorldDescribe(content_dir, world_line, sizeof(world_line)) == EDITOR_ALLOC_WORLD_UNMADE )
+        {
+            fprintf(stderr, "torirsmaped: %s\n", world_line);
+            return 1;
+        }
+        fprintf(stderr, "torirsmaped: %s\n", world_line);
+    }
     Editor_AllocSetActiveWorld(content_dir);
 
 #ifdef SIGPIPE
