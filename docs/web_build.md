@@ -575,3 +575,10 @@ which surfaces as a page that never connects, with nothing in either log.
 - **The `TORIRS_SIM_*` headless harnesses.** They run before the frame loop and
   several call `App_BootWait`, which spins on `TaskRunner_Step` — that never
   terminates against an asynchronous backend. Use the native build for those.
+
+## The map editor on the web
+
+The web map editor, its play tabs and its Script panel are served by the
+session service (`tools/websession/websession.py`), which runs every server on
+the host and is the one origin the browser talks to: see
+[The map editor on the web](MAPED_WEB.md).

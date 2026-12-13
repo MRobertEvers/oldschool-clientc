@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Tests for the web session service (tools/websession/websession.py).
+
+Hermetic: a small content tree and repository in a temporary folder, and a
+fake editor server (fake_maped.py beside this file) that writes its port
+file and session.json as torirsmaped does and echoes the maped wire. Runs
+on Linux, macOS and Windows (`make -C src test-websession`).
+"""
+
+import asyncio
+import base64
+import json
+import os
+import shutil
+import socket
+import sys
+import tempfile
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import websession  # noqa: E402
+
+TOKEN = "t0ken-for-tests"
+
+
+def make_tree(root, worlds=("torirs", "osrs243")):
+    content = os.path.join(root, "OSRS-Content", "osrs-content")
+    for w in worlds:
+        os.makedirs(os.path.join(content, "pack", w))
+        with open(os.path.join(content, "pack", w, "pack_revconfig_%s.ini" % w), "w") as f:
+            f.write("[pack]\n")
+        os.makedirs(os.path.join(root, "revconfig", w))
+        with open(os.path.join(root, "revconfig", w, "client_revconfig_%s.ini" % w), "w") as f:
+            f.write("[pack]\nrevconfig = pack_revconfig_%s.ini\n" % w)
+        os.makedirs(os.path.join(content, "server", "scripts", w, "feature", "scripts"))
+        with open(os.path.join(content, "server", "scripts", w, "feature", "scripts", "a.rs2"), "w") as f:
+            f.write("[proc,a]\n")
+    with open(os.path.join(content, "pack", "torirs", "scripts.sources"), "w") as f:
+        f.write("// the world\nserver/scripts/osrs243/\nserver/scripts/torirs/\n"
+                "server/scripts/osrs243/feature/scripts/a.rs2 -> server/scripts/torirs/replaces/a.rs2\n")
+    os.makedirs(os.path.join(root, "build-web"))
+    with open(os.path.join(root, "build-web", "index.html"), "w") as f:
+        f.write("<!doctype html>page")
+    os.makedirs(os.path.join(root, "manifests"))
+    with open(os.path.join(root, "manifests", "manifest_torirs_mapeditor.ini"), "w") as f:
+        f.write("[cache:boot]\ndir=../cache.osrs243\n[editor:boot]\ncontent_dir=../OSRS-Content/osrs-content\n"
+                "repo_root=..\n[ui:boot]\nclient_revconfig=../revconfig/torirs/client_revconfig_torirs.ini\n")
+    with open(os.path.join(root, "manifests", "manifest_osrs243.ini"), "w") as f:
+        f.write("[cache:boot]\ndir=../cache.osrs243.sparse\n[ui:boot]\n"
+                "client_revconfig=../revconfig/osrs243/client_revconfig_osrs243.ini\n")
+    with open(os.path.join(root, "secret.txt"), "w") as f:
+        f.write("outside the web root")
+    return content
+
+
+class Http:
+    """A raw HTTP/1.1 client, so the Host and Origin headers are the test's."""
+
+    def __init__(self, port):
+        self.port = port
+
+    async def request(self, method, path, body=b"", host=None, cookie=True, origin=None, headers=()):
+        r, w = await asyncio.open_connection("127.0.0.1", self.port)
+        lines = ["%s %s HTTP/1.1" % (method, path), "Host: %s" % (host or "127.0.0.1:%d" % self.port),
+                 "Content-Length: %d" % len(body), "Connection: close"]
+        if cookie:
+            lines.append("Cookie: %s=%s" % (websession.COOKIE, TOKEN if cookie is True else cookie))
+        if origin:
+            lines.append("Origin: %s" % origin)
+        lines += list(headers)
+        w.write(("\r\n".join(lines) + "\r\n\r\n").encode() + body)
+        await w.drain()
+        data = await r.read()
+        w.close()
+        head, _, payload = data.partition(b"\r\n\r\n")
+        status = int(head.split(b" ")[1])
+        hdrs = {}
+        for line in head.decode("latin-1").split("\r\n")[1:]:
+            k, _, v = line.partition(":")
+            hdrs[k.strip().lower()] = v.strip()
+        return status, hdrs, payload
+
+    async def json(self, method, path):
+        status, _, payload = await self.request(method, path)
+        return status, json.loads(payload.decode() or "null")
+
+
+class ServiceCase(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.root = tempfile.mkdtemp(prefix="websession_test_")
+        self.content = make_tree(self.root)
+        args = websession.parse_args([
+            "--port", "0", "--repo-root", self.root, "--token", TOKEN, "--start-timeout", "20",
+            "--maped-cmd", sys.executable, os.path.join(HERE, "fake_maped.py")])
+        self.svc = websession.Service(args)
+        await self.svc.start()
+        self.http = Http(self.svc.port)
+
+    async def asyncTearDown(self):
+        await self.svc.shutdown()
+        self.svc.server.close()
+        await self.svc.server.wait_closed()
+        shutil.rmtree(self.root, ignore_errors=True)
+
+
+class PathSafety(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="websession_paths_")
+        os.makedirs(os.path.join(self.root, "a", "b"))
+        open(os.path.join(self.root, "a", "b", "f.rs2"), "w").close()
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_a_path_under_the_root_resolves(self):
+        self.assertEqual(websession.resolve_under(self.root, "a/b/f.rs2"),
+                         os.path.realpath(os.path.join(self.root, "a", "b", "f.rs2")))
+
+    def test_refusals(self):
+        for bad in ["", "../x", "a/../../x", "a/./b", "/etc/passwd", "C:/Windows", "c:x", "a\\b", "a/\x00b",
+                    "..", "a/b/.."]:
+            with self.assertRaises(websession.PathRefused, msg=repr(bad)):
+                websession.resolve_under(self.root, bad)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need a privilege on Windows")
+    def test_a_symlink_out_of_the_root_is_refused(self):
+        outside = tempfile.mkdtemp(prefix="websession_out_")
+        try:
+            os.symlink(outside, os.path.join(self.root, "a", "escape"))
+            with self.assertRaises(websession.PathRefused):
+                websession.resolve_under(self.root, "a/escape/x")
+            os.symlink(os.path.join(self.root, "a", "b"), os.path.join(self.root, "inside"))
+            self.assertTrue(websession.resolve_under(self.root, "inside/f.rs2").endswith("f.rs2"))
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+
+class CompileSet(unittest.TestCase):
+    def test_folders_files_and_arrows(self):
+        root = tempfile.mkdtemp(prefix="websession_cs_")
+        try:
+            content = make_tree(root)
+            got = websession.compile_set(content, "torirs")
+            self.assertIn("server/scripts/torirs/feature/scripts/a.rs2", got["files"])
+            self.assertIn("server/scripts/torirs/replaces/a.rs2", got["files"])
+            self.assertNotIn("server/scripts/osrs243/feature/scripts/a.rs2", got["files"])
+            self.assertEqual(got["folders"], ["server/scripts/osrs243", "server/scripts/torirs"])
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+
+class Gate(ServiceCase):
+    async def test_no_token_is_401(self):
+        status, _, _ = await self.http.request("GET", "/api/revconfigs", cookie=False)
+        self.assertEqual(status, 401)
+        status, _, _ = await self.http.request("GET", "/api/revconfigs", cookie="wrong")
+        self.assertEqual(status, 401)
+
+    async def test_bearer_token_is_taken(self):
+        status, _, _ = await self.http.request("GET", "/api/revconfigs", cookie=False,
+                                               headers=["Authorization: Bearer %s" % TOKEN])
+        self.assertEqual(status, 200)
+
+    async def test_the_token_link_sets_the_cookie_and_drops_the_token(self):
+        status, hdrs, _ = await self.http.request("GET", "/s/torirs/index.html?token=%s&a=1" % TOKEN, cookie=False)
+        self.assertEqual(status, 303)
+        self.assertEqual(hdrs["location"], "/s/torirs/index.html?a=1")
+        self.assertIn("HttpOnly", hdrs["set-cookie"])
+        self.assertIn("SameSite=Strict", hdrs["set-cookie"])
+        status, _, _ = await self.http.request("GET", "/?token=nope", cookie=False)
+        self.assertEqual(status, 401)
+
+    async def test_another_host_header_is_refused(self):
+        status, _, _ = await self.http.request("GET", "/api/revconfigs", host="evil.example:%d" % self.svc.port)
+        self.assertEqual(status, 421)
+
+    async def test_another_origin_is_refused(self):
+        status, _, _ = await self.http.request("POST", "/api/sessions/torirs/open", origin="http://evil.example")
+        self.assertEqual(status, 403)
+        status, _, _ = await self.http.request("GET", "/api/revconfigs", origin="http://localhost:%d" % self.svc.port)
+        self.assertEqual(status, 200)
+
+    async def test_files_stay_under_their_roots(self):
+        status, _, body = await self.http.request("GET", "/s/torirs/index.html")
+        self.assertEqual((status, body), (200, b"<!doctype html>page"))
+        for path in ["/s/torirs/../secret.txt", "/s/torirs/%2e%2e/secret.txt", "/s/torirs/boot/../secret.txt",
+                     "/s/torirs/boot/%2e%2e%2fsecret.txt", "/s/torirs/boot//etc/passwd"]:
+            status, _, body = await self.http.request("GET", path)
+            self.assertIn(status, (403, 404), path)
+            self.assertNotIn(b"outside the web root", body, path)
+        status, _, body = await self.http.request("GET", "/s/torirs/boot/secret.txt")
+        self.assertEqual(status, 200)  # the boot root is the repository: inside it
+
+    async def test_the_file_state_route_stays_in_the_content_tree(self):
+        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=server/scripts/torirs/feature/scripts/a.rs2&text=1")
+        self.assertEqual(status, 200)
+        self.assertTrue(body["exists"])
+        self.assertEqual(body["text"].replace("\r\n", "\n"), "[proc,a]\n")
+        self.assertEqual(len(body["sha1"]), 40)
+        for bad in ["../secret.txt", "/etc/passwd", "server/../../secret.txt", "server\\x"]:
+            status, _, raw = await self.http.request("GET", "/api/sessions/torirs/file?path=" + bad)
+            self.assertEqual(status, 403, bad)
+            self.assertNotIn(b"outside the web root", raw)
+        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=server/scripts/torirs/new.rs2")
+        self.assertEqual((status, body["exists"]), (200, False))
+
+    async def test_a_bad_world_name_is_refused(self):
+        status, _, _ = await self.http.request("POST", "/api/sessions/..%2fx/open")
+        self.assertIn(status, (400, 404))
+        status, _, _ = await self.http.request("POST", "/api/sessions/Bad.Name/open")
+        self.assertEqual(status, 400)
+        status, _, body = await self.http.request("POST", "/api/sessions/nosuch/open")
+        self.assertEqual(status, 404, body)
+        self.assertNotIn("nosuch", self.svc.sessions and [w for w, s in self.svc.sessions.items() if s.proc])
+
+
+class Sessions(ServiceCase):
+    async def test_revconfigs_are_listed(self):
+        status, body = await self.http.json("GET", "/api/revconfigs")
+        self.assertEqual(status, 200)
+        names = {r["name"]: r for r in body["revconfigs"]}
+        self.assertEqual(sorted(names), ["osrs243", "torirs"])
+        self.assertEqual(names["osrs243"]["kind"], "frozen revision")
+        self.assertEqual(names["torirs"]["kind"], "own")
+
+    async def test_open_spawns_once_and_a_second_open_joins(self):
+        status, a = await self.http.json("POST", "/api/sessions/torirs/open")
+        self.assertEqual(status, 200, a)
+        self.assertTrue(a["spawned_here"])
+        self.assertIn("/s/torirs/index.html?", a["editor_url"])
+        self.assertIn("ws=game", a["play_url"])
+        pid = self.svc.sessions["torirs"].proc.pid
+        status, b = await self.http.json("POST", "/api/sessions/torirs/open")
+        self.assertEqual(status, 200)
+        self.assertEqual(self.svc.sessions["torirs"].proc.pid, pid)
+        self.assertEqual(a["ports"]["maped"], b["ports"]["maped"])
+        manifest = os.path.join(self.root, "build", "websession", "manifests", "manifest_torirs_mapeditor.ini")
+        with open(manifest) as f:
+            text = f.read()
+        self.assertIn("client_revconfig=../../../revconfig/torirs/client_revconfig_torirs.ini", text)
+        self.assertIn("dir=../../../cache.osrs243", text)
+        play = os.path.join(self.root, "build", "websession", "manifests", "manifest_torirs_play.ini")
+        with open(play) as f:
+            text = f.read()
+        self.assertIn("client_revconfig=../../../revconfig/torirs/client_revconfig_torirs.ini", text)
+        self.assertIn("manifest_torirs_play.ini", a["play_url"].replace("%2F", "/"))
+
+    async def test_a_running_session_of_another_process_is_joined_not_spawned(self):
+        port = websession.free_port()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", port))
+        listener.listen(1)
+        folder = os.path.join(self.root, "build", "sessions", "torirs")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "session.json"), "w") as f:
+            json.dump({"version": 1, "world": "torirs", "content_root": websession.norm_path(self.content),
+                       "pids": {"torirsmaped": os.getpid(), "torirsserver": 0},
+                       "ports": {"maped": port, "game": 1, "js5": 2, "io": 3, "debug": 4},
+                       "debug": {"host": "127.0.0.1", "port": 4, "token": "x" * 64}, "server": "running",
+                       "pair_generation": 2}, f)
+        try:
+            status, body = await self.http.json("POST", "/api/sessions/torirs/open")
+            self.assertEqual(status, 200, body)
+            self.assertFalse(body["spawned_here"])
+            self.assertEqual(body["ports"]["maped"], port)
+            self.assertIsNone(self.svc.sessions["torirs"].proc)
+            self.assertNotIn("x" * 64, json.dumps(body))  # the debug token never reaches the browser
+        finally:
+            listener.close()
+
+    async def test_a_dead_session_json_is_not_joined(self):
+        folder = os.path.join(self.root, "build", "sessions", "torirs")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "session.json"), "w") as f:
+            json.dump({"world": "torirs", "content_root": websession.norm_path(self.content),
+                       "pids": {"torirsmaped": 2 ** 22 + 12345}, "ports": {"maped": 1}}, f)
+        status, body = await self.http.json("POST", "/api/sessions/torirs/open")
+        self.assertEqual(status, 200, body)
+        self.assertTrue(body["spawned_here"])
+
+    async def test_the_maped_pipe_carries_bytes_both_ways(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        status, _, body = await self.http.request("GET", "/s/torirs/maped/ping?port=1")
+        self.assertEqual(status, 200, body)
+        status, _, pipe = await self.http.request("POST", "/s/torirs/maped/open?port=1")
+        self.assertEqual(status, 200)
+        self.assertTrue(pipe.isdigit())
+        self.assertEqual(self.svc.sessions["torirs"].attached, 1)
+        got = b""
+        for _ in range(20):
+            status, _, out = await self.http.request("POST", "/s/torirs/maped/io?s=%s&wait=200" % pipe.decode(),
+                                                     body=b"" if got else b"hello maped")
+            self.assertEqual(status, 200)
+            got += out
+            if got == b"hello maped":
+                break
+        self.assertEqual(got, b"hello maped")
+        status, _, _ = await self.http.request("POST", "/s/osrs243/maped/io?s=%s" % pipe.decode(), body=b"x")
+        self.assertEqual(status, 410)  # another session's pipe id is not this one's
+        status, _, _ = await self.http.request("POST", "/s/torirs/maped/close?s=%s" % pipe.decode())
+        self.assertEqual(status, 204)
+        self.assertEqual(self.svc.sessions["torirs"].attached, 0)
+        status, _, _ = await self.http.request("POST", "/s/torirs/maped/io?s=%s" % pipe.decode())
+        self.assertEqual(status, 410)
+
+    async def test_idle_sessions_close_only_when_asked_and_unattached(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        s = self.svc.sessions["torirs"]
+        self.assertEqual(await self.svc.sweep_idle(), [])  # off by default
+        self.svc.idle_s = 1
+        status, _, pipe = await self.http.request("POST", "/s/torirs/maped/open")
+        s.last_activity -= 5
+        self.assertEqual(await self.svc.sweep_idle(), [])  # a browser is attached
+        await self.http.request("POST", "/s/torirs/maped/close?s=%s" % pipe.decode())
+        s.last_activity -= 5
+        self.assertEqual(await self.svc.sweep_idle(), ["torirs"])
+        self.assertIsNone(s.proc)
+        self.assertEqual(s.public()["state"], "stopped")
+
+    async def test_close_stops_the_editor_server(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        proc = self.svc.sessions["torirs"].proc
+        status, body = await self.http.json("POST", "/api/sessions/torirs/close")
+        self.assertEqual(status, 200)
+        self.assertEqual(body["state"], "stopped")
+        self.assertIsNotNone(proc.returncode)
+
+    async def test_a_refused_open_says_why(self):
+        os.environ["FAKE_MAPED_REFUSE"] = "revconfig torirs is held by pid 1 (a test)"
+        try:
+            status, body = await self.http.json("POST", "/api/sessions/torirs/open")
+        finally:
+            del os.environ["FAKE_MAPED_REFUSE"]
+        self.assertEqual(status, 502)
+        self.assertEqual(body["state"], "failed")
+        self.assertIn("held by pid 1", body["reason"])
+
+
+class DapRelay(ServiceCase):
+    async def test_the_token_is_added_to_attach_and_never_sent_back(self):
+        seen = []
+
+        async def fake_dap(reader, writer):
+            while True:
+                body = await websession.read_framed(reader)
+                if body is None:
+                    break
+                msg = json.loads(body)
+                seen.append(msg)
+                reply = {"type": "response", "request_seq": msg["seq"], "command": msg["command"], "success": True}
+                writer.write(websession.framed(json.dumps(reply).encode()))
+                await writer.drain()
+
+        dap = await asyncio.start_server(fake_dap, "127.0.0.1", 0)
+        dap_port = dap.sockets[0].getsockname()[1]
+        s = self.svc.session("torirs")
+        s.info = {"world": "torirs", "debug": {"host": "127.0.0.1", "port": dap_port, "token": "secret-token"}}
+        s.refresh = lambda: s  # the fake has no session.json: keep the info above
+        r, w = await asyncio.open_connection("127.0.0.1", self.svc.port)
+        key = base64.b64encode(os.urandom(16)).decode()
+        w.write(("GET /s/torirs/dap HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                 "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\nCookie: %s=%s\r\n\r\n"
+                 % (self.svc.port, key, websession.COOKIE, TOKEN)).encode())
+        await w.drain()
+        head = await r.readuntil(b"\r\n\r\n")
+        self.assertIn(b"101", head.split(b"\r\n")[0])
+        self.assertIn(websession.ws_accept(key).encode(), head)
+
+        def client_frame(text):
+            data = text.encode()
+            mask = os.urandom(4)
+            masked = bytes(b ^ mask[i & 3] for i, b in enumerate(data))
+            n = len(data)
+            hdr = bytes([0x81, 0x80 | n]) if n < 126 else bytes([0x81, 0x80 | 126]) + n.to_bytes(2, "big")
+            return hdr + mask + masked
+
+        w.write(client_frame(json.dumps({"seq": 1, "type": "request", "command": "initialize", "arguments": {}})))
+        w.write(client_frame(json.dumps({"seq": 2, "type": "request", "command": "attach", "arguments": {"repack": True}})))
+        await w.drain()
+        ws = websession.WebSocket(r, w)
+        replies = [json.loads((await asyncio.wait_for(ws.recv(), 5))[1]) for _ in range(2)]
+        self.assertEqual([x["command"] for x in replies], ["initialize", "attach"])
+        self.assertNotIn("token", seen[0].get("arguments", {}))
+        self.assertEqual(seen[1]["arguments"]["token"], "secret-token")
+        self.assertTrue(seen[1]["arguments"]["repack"])
+        w.close()
+        dap.close()
+
+    async def test_a_websocket_without_the_token_is_refused(self):
+        r, w = await asyncio.open_connection("127.0.0.1", self.svc.port)
+        w.write(("GET /s/torirs/dap HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                 "Sec-WebSocket-Key: x\r\nSec-WebSocket-Version: 13\r\n\r\n" % self.svc.port).encode())
+        await w.drain()
+        head = await r.read()
+        self.assertTrue(head.startswith(b"HTTP/1.1 401"), head[:40])
+        w.close()
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

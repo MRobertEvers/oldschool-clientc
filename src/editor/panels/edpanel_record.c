@@ -284,6 +284,10 @@ struct RecordPanel
     int use_count;
     int uses_dropped;
     uint32_t uses_cursor;
+    /** The slice asked and not yet taken (0 none), and one a reset let go
+     *  of, released on the next step (the reset has no host). */
+    uint32_t uses_ticket;
+    uint32_t uses_ticket_dropped;
     int uses_searching;
     int uses_started;
     uint32_t uses_files_done;
@@ -1725,6 +1729,9 @@ record_uses_reset(struct RecordPanel* self)
     self->use_count = 0;
     self->uses_dropped = 0;
     self->uses_cursor = 0;
+    if( self->uses_ticket )
+        self->uses_ticket_dropped = self->uses_ticket;
+    self->uses_ticket = 0;
     self->uses_searching = 0;
     self->uses_started = 0;
     self->uses_files_done = 0;
@@ -1814,8 +1821,23 @@ record_uses_step(
         self->uses_started = 1;
         return;
     }
+    if( self->uses_ticket_dropped )
+    {
+        Editor_HostMapEdRequestRelease(host, self->uses_ticket_dropped);
+        self->uses_ticket_dropped = 0;
+    }
+    /* One slice at a time, never waited for: begun, then taken on a later
+     * frame (the tick calls this each frame while searching). */
+    if( !self->uses_ticket )
+    {
+        self->uses_ticket = Editor_HostMapEdCatalogUsesBegin(host, self->kind, self->name, self->uses_cursor);
+        if( Editor_HostMapEdEmbedServer(host) != NULL )
+            (void)Editor_HostMapEdPump(host); /* in this process: answered now */
+    }
     memset(&answer, 0, sizeof(answer));
-    status = Editor_HostMapEdCatalogUses(host, self->kind, self->name, self->uses_cursor, &answer);
+    if( !Editor_HostMapEdCatalogUsesTake(host, self->uses_ticket, &status, &answer) )
+        return;
+    self->uses_ticket = 0;
     if( status != EDITOR_HOST_OK && status != EDITOR_HOST_ABSENT )
     {
         Editor_UiStatus(ui, "Where used stopped: the catalog answered %d", (int)status);

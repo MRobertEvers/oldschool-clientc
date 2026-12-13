@@ -63,10 +63,47 @@
   footer { display: flex; gap: 10px; padding: 2px 8px; background: var(--chrome); color: var(--dim); }
   footer #status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   footer #status.bad { color: #FF6E6E; }
+  footer #status.good { color: #7CD67C; }
+  /* The files the open revconfig compiles (the session service's list), and
+   * New file, at the left of the text. */
+  #body { flex: 1; min-height: 0; display: flex; }
+  #side {
+    width: 250px; display: flex; flex-direction: column; background: #24211D; border-right: 1px solid #000;
+  }
+  #side[hidden] { display: none; }
+  #side .head { padding: 4px 6px; color: var(--title); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+  #side input {
+    background: #000; border: 1px solid #3E3529; color: #FFF; font: 11px ui-monospace, Menlo, Consolas, monospace;
+    padding: 2px 4px; margin: 0 6px 4px;
+  }
+  #side input:focus { outline: none; border-color: var(--accent); }
+  #file-list { flex: 1; overflow: auto; font: 11px ui-monospace, Menlo, Consolas, monospace; }
+  #file-list div { padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; color: var(--dim); }
+  #file-list div.own { color: #FFF; }
+  #file-list div:hover { background: var(--body); color: var(--accent); }
+  #file-list div.open { color: var(--title); }
+  #file-count { padding: 3px 6px; color: var(--dim); font-size: 11px; border-top: 1px solid #000; }
+  #new-file { display: flex; flex-direction: column; gap: 3px; padding: 4px 0 6px; border-top: 1px solid #000; }
+  #new-file .row { display: flex; gap: 4px; margin: 0 6px; }
+  #new-file .row input { margin: 0; flex: 1; min-width: 0; }
+  #new-file .where { margin: 0 6px; color: var(--dim); font-size: 10px; overflow-wrap: anywhere; }
+  #main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #conflict { display: none; padding: 4px 8px; background: #4a2420; color: #FFD0C8; border-bottom: 1px solid #000; }
+  #conflict.shown { display: flex; align-items: center; gap: 8px; }
+  #conflict .grow { flex: 1; }
+  /* The debugger (script_debug.mjs): controls, then where it is paused. */
+  #debug { display: flex; flex-direction: column; height: 34%; min-height: 120px; border-top: 1px solid #000; background: #1A1815; }
+  #debug[hidden] { display: none; }
+  #debug .bar { display: flex; gap: 4px; align-items: center; padding: 3px 6px; background: var(--chrome); }
+  #debug .bar .grow { flex: 1; color: var(--dim); }
+  #debug-out { flex: 1; display: flex; min-height: 0; }
+  #debug-out pre { flex: 1; margin: 0; padding: 4px 6px; overflow: auto; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
+  #debug-out pre + pre { border-left: 1px solid #000; }
 </style>
 </head>
 <body>
 <header>
+  <button id="btn-files" title="The files this revconfig compiles, and New file">Files</button>
   <span>Script</span>
   <input id="open-path" class="grow" spellcheck="false" placeholder="open: server/scripts/...rs2[:line[:col]]"
          title="A content path (server/scripts/..., pack/&lt;world&gt;/scripts.sources), Enter opens it">
@@ -75,11 +112,39 @@
   <button id="btn-goto" title="Go to line (Ctrl+G)">Line</button>
   <button id="btn-save" title="Save this file on the server (Ctrl+S)">Save</button>
   <button id="btn-save-all" title="Save every changed document, as the editor's Save does">Save all</button>
+  <button id="btn-submit-scripts" title="Submit scripts: save the changed scripts, compile them and swap them into the running game server">Submit scripts</button>
+  <button id="btn-submit" title="Submit: save everything, build the pair and reload it live (the editor's Ctrl+Enter)">Submit</button>
+  <button id="btn-debug" title="The script debugger: breakpoints in the gutter, stepping, the stack and locals">Debug</button>
 </header>
+<div id="body">
+<aside id="side" hidden>
+  <div class="head"><span>Files</span><span id="side-world"></span></div>
+  <input id="file-filter" spellcheck="false" placeholder="filter: name or path">
+  <div id="file-list"></div>
+  <div id="file-count"></div>
+  <div id="new-file">
+    <div class="head">New file</div>
+    <div class="row"><input id="new-feature" spellcheck="false" placeholder="feature (folder)" title="The feature folder: server/scripts/&lt;world&gt;/&lt;feature&gt;/scripts/"><input id="new-name" spellcheck="false" placeholder="name" title="The file's name, without .rs2"></div>
+    <div class="row"><button id="btn-new" disabled>Create</button></div>
+    <div class="where" id="new-where"></div>
+  </div>
+</aside>
+<div id="main">
 <div id="tabs" role="tablist"></div>
 <div id="banner"><span class="grow" id="banner-text"></span><button id="btn-copy" hidden>Make this world's copy</button></div>
-<div id="empty">Open a script from the editor's links (Open trigger, Open config, a Problems row), or with the path box above.</div>
+<div id="conflict"><span class="grow" id="conflict-text"></span><button id="btn-reload">Reload from the server</button><button id="btn-overwrite">Overwrite</button></div>
+<div id="empty">Open a script from the editor's links (Open trigger, Open config, a Problems row), from Files, or with the path box above.</div>
 <div id="editor" hidden></div>
+<div id="debug" hidden>
+  <div class="bar">
+    <button id="dbg-attach">Attach</button><button id="dbg-continue">Continue</button><button id="dbg-next">Step over</button>
+    <button id="dbg-in">Step in</button><button id="dbg-out">Step out</button><button id="dbg-pause">Pause</button>
+    <button id="dbg-detach">Detach</button><span class="grow" id="dbg-state">not attached</span>
+  </div>
+  <div id="debug-out"><pre id="dbg-stack"></pre><pre id="dbg-log"></pre></div>
+</div>
+</div>
+</div>
 <footer>
   <span id="status">connecting...</span>
   <span id="where"></span>

@@ -880,6 +880,28 @@ window.torirsOpenPanelTab = () => {
   else window.addEventListener('torirs-editor-daemon', enable, { once: true });
 })();
 
+/*
+ * File > Open revconfig on the web (app.c web_editor_open_revconfig): a page
+ * served by the session service (tools/websession/websession.py) at
+ * /s/<world>/ asks it to open or join the chosen revconfig's session, then
+ * loads that session's editor. The session left behind keeps running on the
+ * host until it is closed on the service's front page (or goes idle).
+ */
+window.torirsOpenRevconfig = async (world) => {
+  if (!/^\/s\/[^/]+\//.test(window.location.pathname) || !/^[a-z][a-z0-9_]{1,39}$/.test(world)) {
+    console.error(`map editor: cannot open revconfig ${world}: this page is not served by the session service`);
+    return;
+  }
+  console.log(`map editor: opening revconfig ${world} on the host...`);
+  const answer = await fetch(`/api/sessions/${world}/open`, { method: 'POST' });
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok || !body.editor_url) {
+    console.error(`map editor: revconfig ${world} did not open: ${body.reason || answer.status}`);
+    return;
+  }
+  window.location.href = body.editor_url;
+};
+
 /** A second view of the world, in its own tab and its own wasm instance. */
 window.torirsOpenCanvasTab = () => !!window.torirsChannelHost.openCanvasTab('./index.html', 'torirs-canvas-2');
 

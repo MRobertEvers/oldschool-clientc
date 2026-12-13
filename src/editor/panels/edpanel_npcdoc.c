@@ -108,7 +108,9 @@ Editor_NpcDocOpen(
     {
         if( !Editor_CfgOverlayKey(key, "npc", name, i < 0 ? NULL : doc->overlays[i]) )
             continue;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) )
+        /* One still on its way is not a failure: the action that opened the
+         * record runs again when it is in (edp_ensure_doc). */
+        if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) && !edp_doc_on_its_way(ui, key) )
             Editor_UiLog(ui, "editor: could not open %s", key);
     }
     /* The register. */

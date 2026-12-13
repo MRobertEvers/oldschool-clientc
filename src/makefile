@@ -2176,12 +2176,23 @@ $(OBJ_DIR)/hiscores_server: $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) | $(OB
 	$(CC) $(CFLAGS) -o $@ $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) -lm $(IO_SERVER_SOCKET_LIBS)
 	@echo "built $@"
 
-# The grammars as wasm, rebuilt when a grammar changes, by the recipe
-# tools/runescript-lsp owns (grammars-wasm: tree-sitter-cli through npx). No
-# CLI is a failed build, not a page without colour.
+# The grammars as wasm, rebuilt when a grammar changes. With emcc on PATH (any
+# web build has it) each checked-in parser.c is compiled straight to a wasm
+# side module, as tree-sitter's own `build --wasm` does, with no download;
+# otherwise by the recipe tools/runescript-lsp owns (grammars-wasm:
+# tree-sitter-cli through npx). Neither is a failed build, not a page without
+# colour.
+SCRIPT_GRAMMAR_EMCC_FLAGS = -fPIC -Os -std=c11 -sWASM=1 -sSIDE_MODULE=2 -sTOTAL_MEMORY=33554432 -sNODEJS_CATCH_EXIT=0
 $(SCRIPT_GRAMMAR_WASM) &: $(SCRIPT_GRAMMAR_SRCS)
-	@command -v npx >/dev/null 2>&1 || { echo "script-grammars: no npx on PATH: the Script panel's highlighting needs the tree-sitter CLI (Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install Node, or build without the web target."; exit 1; }
 	@mkdir -p $(SCRIPT_GRAMMARS_OUT)
+	@if command -v emcc >/dev/null 2>&1; then \
+	  for g in runescript runeconfig; do \
+	    emcc -o $(SCRIPT_GRAMMARS_OUT)/tree-sitter-$$g.wasm $(SCRIPT_GRAMMAR_EMCC_FLAGS) \
+	      '-sEXPORTED_FUNCTIONS=["_tree_sitter_'$$g'"]' -I$(REPO_ROOT)/tools/tree-sitter-$$g/src \
+	      $(REPO_ROOT)/tools/tree-sitter-$$g/src/parser.c || exit 1; \
+	  done; \
+	  echo "script-grammars: built with emcc into $(SCRIPT_GRAMMARS_OUT)"; exit 0; fi; \
+	command -v npx >/dev/null 2>&1 || { echo "script-grammars: neither emcc nor npx on PATH: the Script panel's highlighting needs one (emcc compiles the grammars; Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install either, or build without the web target."; exit 1; }; \
 	$(MAKE) -C $(REPO_ROOT)/tools/runescript-lsp grammars-wasm WASM_OUT=$(SCRIPT_GRAMMARS_OUT) \
 		|| { echo "script-grammars: the tree-sitter CLI did not build the grammars (see above): the Script panel would have no highlighting, so the web build stops here"; exit 1; }
 	@test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm && test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm \
@@ -6393,6 +6404,30 @@ test-web-gl-survive:
 	sleep 3; \
 	WEB_GL_URL=http://localhost:$$io/ WEB_GL_JS5=ws://localhost:$$js5/ node ../tools/web/web_gl_survive.mjs $$out; rc=$$?; \
 	kill $$(cat $$out/js5.pid) $$(cat $$out/io.pid) 2>/dev/null; exit $$rc
+
+# The web map editor end to end through the session service
+# (tools/web/websession_e2e.mjs, docs/MAPED_WEB.md): the front page, Open
+# (first pair and game server), the wasm editor's world, an edit, Save,
+# Submit, a play tab's login, the Script panel's open-edit-save-reopen, its
+# conflict prompt, Submit scripts, the language server and the debugger. Needs
+# the web build, node with Playwright (PLAYWRIGHT_DIR) and the session's tools;
+# SKIPPED without them. Port: WEBSESSION_E2E_PORT. Builds a world: slow.
+WEBSESSION_E2E_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),48000)
+.PHONY: test-websession-browser
+test-websession-browser:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-websession-browser: SKIPPED: no node on PATH"; exit 0; fi; \
+	if [ ! -f ../build-web/torirs.wasm ]; then echo "test-websession-browser: SKIPPED: no web build (build-web/torirs.wasm)"; exit 0; fi; \
+	if [ ! -d ../cache.osrs243 ]; then echo "test-websession-browser: SKIPPED: no cache.osrs243"; exit 0; fi; \
+	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
+	  echo "test-websession-browser: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
+	$(MAKE) torirsmaped js5-server torirsserver sscompile torirspack >/dev/null || exit 1; \
+	out=$(abspath $(OBJ_DIR))/websession_e2e; rm -rf $$out; mkdir -p $$out; tok=e2e$$$$; \
+	( cd .. && python3 tools/websession/websession.py --port $(WEBSESSION_E2E_PORT) --token $$tok \
+	  --bin-dir src/$(OBJ_DIR) > $$out/service.log 2>&1 & echo $$! > $$out/service.pid ); sleep 2; \
+	WEBSESSION_URL=http://localhost:$(WEBSESSION_E2E_PORT)/ WEBSESSION_TOKEN=$$tok \
+	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2} \
+	  node ../tools/web/websession_e2e.mjs $$out; rc=$$?; \
+	kill $$(cat $$out/service.pid) 2>/dev/null; exit $$rc
 
 # The map editor's Script panel (web/script_panel.mjs): its maped frames, the
 # splitting of an edit into TEXT_SPLICEs, the copy hash, and (with the
@@ -11053,6 +11088,14 @@ test-server-scripts-stale:
 .PHONY: test-revconfig-new
 test-revconfig-new:
 	@cd $(REPO_ROOT) && python3 tools/test_revconfig_new.py
+
+# The web session service (tools/websession/websession.py, docs/MAPED_WEB.md):
+# path safety, the token and Host/Origin gate, open/join/close and idle stop
+# of sessions, the maped pipe and the DAP relay, against a fake editor server.
+# Hermetic, a few seconds, Windows too.
+.PHONY: test-websession
+test-websession:
+	@cd $(REPO_ROOT) && python3 tools/websession/test_websession.py
 
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between
