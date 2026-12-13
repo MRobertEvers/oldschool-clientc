@@ -184,6 +184,13 @@ edp_edit_report(
 {
     struct EditorUi* ui = ctx;
 
+    if( kind == EDITOR_INTENT_SAVE )
+    {
+        if( status != EDITOR_HOST_OK )
+            Editor_UiStatus(ui, "A save failed on the editor server (status %d): the document stays unsaved",
+                (int)status);
+        return;
+    }
     if( kind == EDITOR_INTENT_CMD )
     {
         if( status == EDITOR_HOST_OK )
@@ -216,6 +223,28 @@ edp_edits_tick(struct EditorUi* ui)
         return;
     if( ui->editor->edit_report != edp_edit_report || ui->editor->edit_report_ctx != ui )
         Editor_SetEditReport(ui->editor, edp_edit_report, ui);
+    if( ui->edits_wait.opening[0] )
+    {
+        /* An action found its document still on its way (edp_ensure_doc):
+         * said after the action's own refusal, which it explains. */
+        Editor_UiStatus(ui, "%.64s is still on its way from the editor server: do that again in a moment",
+            ui->edits_wait.opening);
+        ui->edits_wait.opening[0] = '\0';
+    }
+    {
+        /* Documents on their way (a square of the scene, a record's layer):
+         * "Loading m50_50... 3 of 16", once per change of the count. */
+        int done = 0;
+        int total = 0;
+        const char* first = Editor_OpensProgress(ui->editor, &done, &total);
+        if( first && (done != ui->edits_wait.loading_done || total != ui->edits_wait.loading_total) )
+            Editor_UiStatus(ui, "Loading %.48s... %d of %d", first, done + 1, total);
+        else if( !first && ui->edits_wait.loading_total > 0 )
+            Editor_UiStatus(ui, "Loaded %d document%s from the editor server", ui->edits_wait.loading_total,
+                ui->edits_wait.loading_total == 1 ? "" : "s");
+        ui->edits_wait.loading_done = first ? done : 0;
+        ui->edits_wait.loading_total = first ? total : 0;
+    }
     pending = Editor_EditsPending(ui->editor, &waited);
     if( pending > 0 && waited >= EDP_EDITS_WAIT_SAY_MS && !ui->edits_wait.said )
     {
@@ -283,7 +312,16 @@ edp_ensure_doc(
         return 0;
     if( Editor_DocFind(&ui->editor->doc, kind, key, &handle) && Editor_DocHandleLoaded(&handle) )
         return 1;
-    return Editor_OpenDoc(ui->editor, kind, key);
+    /* Never waits: a document still on its way answers 0 like one that
+     * cannot be opened, and the caller's refusal is followed, on the next
+     * frame, by the line that says which it was (edp_edits_tick): the action
+     * works when asked again once the document is in. */
+    {
+        int const opened = Editor_OpenDocAsync(ui->editor, kind, key);
+        if( opened == 0 )
+            snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", key);
+        return opened > 0;
+    }
 }
 
 int

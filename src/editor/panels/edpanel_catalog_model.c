@@ -663,6 +663,25 @@ Editor_CatalogModelRecord(
     assert(model);
     assert(host);
 
+    if( Editor_HostMapEdEmbedServer(host) == NULL )
+    {
+        /* A server in its own process: asked without waiting, the answer
+         * served from the link's cache each frame (NULL while on its way: the
+         * preview shows nothing yet, and the next frame asks again). */
+        const struct EditorHost_CatalogRecord* asked = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        if( row != model->record_row )
+        {
+            drop_record(model);
+            model->record_row = row;
+            model->record_fetches++;
+        }
+        r = Editor_CatalogModelRow(model, row);
+        if( !Editor_HostMapEdAskRecord(host, r->kind, r->id, r->name, &status, &asked) )
+            return NULL;
+        model->record_status = status;
+        return status == EDITOR_HOST_OK ? asked : NULL;
+    }
     if( row != model->record_row )
     {
         drop_record(model);
@@ -2449,6 +2468,24 @@ Editor_CatalogModelRecordAt(
     assert(model);
     assert(host);
     assert(row >= 0);
+    if( Editor_HostMapEdEmbedServer(host) == NULL )
+    {
+        /* As Editor_CatalogModelRecord: asked without waiting. */
+        const struct EditorHost_CatalogRecord* asked = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        if( row != model->record_row )
+        {
+            drop_record(model);
+            model->record_row = row;
+            model->record_fetches++;
+        }
+        if( !Editor_CatalogModelViewAt(model, row, &view) )
+            return NULL;
+        if( !Editor_HostMapEdAskRecord(host, view.kind, view.id, view.name, &status, &asked) )
+            return NULL;
+        model->record_status = status;
+        return status == EDITOR_HOST_OK ? asked : NULL;
+    }
     if( row != model->record_row )
     {
         drop_record(model);

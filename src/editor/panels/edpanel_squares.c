@@ -3446,15 +3446,19 @@ squares_place_go(
             if( edp_ensure_doc(ui, EDITOR_DOC_SQUARE, self->place_source) )
                 (void)edp_scratch_clear(ui, scratch_x, scratch_z);
         }
-        saved = Editor_SaveAll(ui->editor);
+        /* Saved without waiting (edp_save_all says what it wrote when the
+         * answer lands); the open below is queued behind it. */
+        saved = ui->editor->writable ? 1 : -1;
+        if( saved > 0 )
+            edp_save_all(ui, NULL);
         if( saved < 0 )
             Editor_UiStatus(ui, "Placed the scratch square as %s%s%s with %d spawn%s; NOT saved: the session is read-only",
                 request.storage[0] ? request.storage : "", request.storage[0] ? "/" : "", request.key, spawns,
                 spawns == 1 ? "" : "s");
         else
-            Editor_UiStatus(ui, "Placed the scratch square as %s%s%s with %d spawn%s; saved %d document%s; opening it",
+            Editor_UiStatus(ui, "Placed the scratch square as %s%s%s with %d spawn%s; saving; opening it",
                 request.storage[0] ? request.storage : "", request.storage[0] ? "/" : "", request.key, spawns,
-                spawns == 1 ? "" : "s", saved, saved == 1 ? "" : "s");
+                spawns == 1 ? "" : "s");
     }
     /* The placed square is what the window shows and what the map and the
      * pane name: its cell is focused now (an empty one until the atlas that
