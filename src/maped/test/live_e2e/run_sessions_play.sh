@@ -1,0 +1,87 @@
+#!/bin/sh
+# Two editor SESSIONS at once, each with a play client logged in
+# (docs/MAPED_SESSIONS.md; make -C src maped-session-play):
+#
+#   1. torirsmaped --revconfig torirs and --revconfig torirs_extras on one
+#      content tree, both at once: each builds its first pair (or boots the
+#      one its session folder has) and starts its game server with the
+#      debugger on its own ports;
+#   2. `play` in each: the session's play client (the real client, headless)
+#      logs in through that session's game server -- torirs_extras's lists
+#      models past 65535, which its JS5 reference table must not refuse;
+#   3. the sessions are closed as an editor closes them, and nothing of
+#      theirs is left running.
+#
+# The repository's own OSRS-Content is the tree (only read: a pair build
+# regenerates pack/<world>/ to what is committed); sessions live in
+# build/sessions/ of the repository. SESSIONS_PLAY_KEEP=1 keeps them.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(cd "$here/../../../.." && pwd)
+obj=${LIVE_E2E_OBJ:-build_opt}
+bin="$repo/src/$obj"
+content="$repo/OSRS-Content/osrs-content"
+play_bin=${LIVE_E2E_PLAY_BIN:-$bin/torirs}
+[ -x "$play_bin" ] || play_bin="$repo/src/torirs"
+dir="$repo/src/$obj/tmp/sessions_play"
+fails=0
+
+say() { printf 'sessions-play: %s\n' "$*"; }
+check() {
+    if [ "$2" = 1 ]; then printf 'sessions-play: %-62s ok   %s\n' "$1" "$3"
+    else printf 'sessions-play: %-62s FAILED   %s\n' "$1" "$3"; fails=$((fails + 1)); fi
+}
+for b in torirsmaped torirsmapedctl torirsserver sscompile torirspack; do
+    [ -x "$bin/$b" ] || { say "missing src/$obj/$b"; exit 2; }
+done
+[ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
+rm -rf "$dir"
+mkdir -p "$dir"
+[ "${SESSIONS_PLAY_KEEP:-0}" = 1 ] || rm -rf "$repo/build/sessions/torirs" "$repo/build/sessions/torirs_extras"
+
+pids=""
+for w in torirs torirs_extras; do
+    TORIRSMAPED_LIVE_SERVER_BIN="$bin/torirsserver" TORIRSMAPED_LIVE_JS5_BIN= TORIRSMAPED_LIVE_PLAY_BIN="$play_bin" \
+    TORIRSMAPED_PLAY_ENV_SDL_VIDEODRIVER="${LIVE_E2E_VIDEO:-dummy}" TORIRSMAPED_PLAY_ENV_TORIRS_PLUGINS=0 \
+    MAKEFLAGS="PLATFORM_OBJ_BASE=${obj%_opt}" \
+        "$bin/torirsmaped" 0 --content-dir "$content" --repo-root "$repo" --revconfig "$w" \
+        --port-file "$dir/$w.port" > "$dir/maped_$w.log" 2>&1 &
+    pids="$pids $!"
+done
+trap 'kill $pids 2>/dev/null' EXIT INT TERM
+
+state() { sed -n 's/.*"server": "\([a-z]*\)".*/\1/p' "$repo/build/sessions/$1/session.json" 2>/dev/null; }
+started=$(date +%s)
+while :; do
+    a=$(state torirs); b=$(state torirs_extras)
+    [ "$a" = running ] && [ "$b" = running ] && break
+    grep -q "did not build\|was not started" "$dir/maped_torirs.log" "$dir/maped_torirs_extras.log" 2>/dev/null && break
+    [ $(( $(date +%s) - started )) -gt "${SESSIONS_PLAY_BOOT_S:-1800}" ] && break
+    sleep 2
+done
+say "both sessions' game servers: $a / $b after $(( $(date +%s) - started ))s"
+check "torirs's game server runs" $([ "$a" = running ] && echo 1 || echo 0) "$(grep -h "session:" "$dir/maped_torirs.log" | tail -1)"
+check "torirs_extras's game server runs at the same time" $([ "$b" = running ] && echo 1 || echo 0) \
+    "$(grep -h "session:" "$dir/maped_torirs_extras.log" | tail -1)"
+ga=$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$repo/build/sessions/torirs/session.json")
+gb=$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$repo/build/sessions/torirs_extras/session.json")
+check "the two game servers have their own ports" $([ -n "$ga" ] && [ "$ga" != "$gb" ] && echo 1 || echo 0) "$ga $gb"
+
+for w in torirs torirs_extras; do
+    port=$(cat "$dir/$w.port")
+    "$bin/torirsmapedctl" --port "$port" play 300 > "$dir/play_$w.log" 2>&1
+    rc=$?
+    check "a play client logs into $w" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^play: state' "$dir/play_$w.log" | tail -1)"
+    [ $rc = 0 ] || tail -15 "$repo/build/sessions/$w/logs/play.log"
+done
+check "the torirs_extras client primed its JS5 reference tables" \
+    $(grep -q "reference-table prime failed" "$repo/build/sessions/torirs_extras/logs/play.log" && echo 0 || echo 1) ""
+
+kill -TERM $pids 2>/dev/null
+for p in $pids; do wait "$p" 2>/dev/null; done
+sleep 2
+left=$( { pgrep -f "$repo/build/sessions/torirs" ; pgrep -f "torirsserver $ga " ; pgrep -f "torirsserver $gb " ; } 2>/dev/null | wc -l)
+check "closing the sessions stops their servers and play clients" $([ "$left" = 0 ] && echo 1 || echo 0) "$left left"
+trap - EXIT INT TERM
+say "$fails check(s) failed"
+[ $fails = 0 ]

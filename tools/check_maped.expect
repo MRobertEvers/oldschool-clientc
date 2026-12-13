@@ -159,6 +159,8 @@ test-live-reload full
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow
 test-torirspack-incremental slow
+maped-session-play slow
+  windows absent
 maped-live-e2e slow ports
 maped-live-e2e-extras slow ports
 maped-live-e2e-revision slow ports

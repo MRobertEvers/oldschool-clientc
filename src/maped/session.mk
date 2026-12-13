@@ -31,3 +31,10 @@ test-editor: test-maped-session
 .PHONY: test-agent-content
 test-agent-content:
 	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/agent/test_content.py
+
+# Two editor sessions (torirs, torirs_extras) at once, each with its game
+# server and a play client logged in (headless): the slow tier -- it builds
+# both worlds' first pairs when build/sessions/ has none (minutes).
+.PHONY: maped-session-play
+maped-session-play: torirsmaped torirsmapedctl torirsserver sscompile torirspack
+	LIVE_E2E_OBJ=$(notdir $(OBJ_DIR)) sh maped/test/live_e2e/run_sessions_play.sh
