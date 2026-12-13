@@ -147,10 +147,12 @@ LONG_VALUE=$(printf 'x%.0s' $(seq 1 240))
 printf '0=src_loc\n1=other_loc\n' > "$SCRATCH/configs/t/all.loc.compack"
 
 # A hand-written edited spawn file, an npc record and a server overlay for 8.
-mkdir -p "$SCRATCH/server/scripts/osrs243/areas/edited/configs" "$SCRATCH/server/scripts/areas/t/configs"
+# The spawn file is in the tree revision's folder (t: the daemon names no
+# pack revconfig), where Editor_HostServerRoot sends a spawn save.
+mkdir -p "$SCRATCH/server/scripts/t/areas/edited/configs" "$SCRATCH/server/scripts/areas/t/configs"
 printf '// hand-written\n==== NPC ====\ngoblin   3205  3210 0   // keep me\nrat                                           3206  3211 0\n' \
-    > "$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn"
-cp "$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
+    > "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn"
+cp "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
 printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/t/all.npc"
 printf '0=guard\n' > "$SCRATCH/configs/t/all.npc.compack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
@@ -257,7 +259,7 @@ contains "$SCRATCH/copy_absent.log" "was refused" "copying a record that is not 
 contains "$SCRATCH/copy_enum.log" "was refused" "a non-loc/npc/obj type is refused"
 
 # 8. spawn-edit / spawn-move / cfg-set.
-SPAWN="$SCRATCH/server/scripts/osrs243/areas/edited/configs/m50_50.spawn"
+SPAWN="$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn"
 "$CTL" --port "$PORT" spawn-move npc goblin 3205 3210 0 to 3207 3212 > "$SCRATCH/smove.log" 2>&1 || true
 contains "$SCRATCH/smove.log" "moved npc goblin 3205 3210 0 -> goblin 3207 3212 0 (1 command, one undo step)" \
     "spawn-move is one SPAWN_EDIT"
