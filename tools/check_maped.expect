@@ -67,6 +67,9 @@ test-chrome-skin-tiers fast
 test-chrome-widgets fast
 test-convex-hull fast
 test-polygon-fill fast
+# The painter's index ceilings: a 4x4 window past 32,767 elements hung the
+# editor once spawn previews registered (2026-12-13).
+test-painters-index-ceiling fast
 test-edit-world-shell fast
 test-editor-alloc fast
 test-editor-areas fast

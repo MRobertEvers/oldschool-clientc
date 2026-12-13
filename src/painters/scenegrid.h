@@ -13,7 +13,8 @@
  *             the span gate, which terrain meshes the tile emits, and an index
  *             into contents.
  *   contents  one GridContent per tile that HOLDS something (a wall, decor, a
- *             ground object, a scenery chain), 18 bytes. contents[0] is the
+ *             ground object, a scenery chain), 18 bytes (36 with the wide
+ *             index, PAINTER_INDEX_WIDE in painters.h). contents[0] is the
  *             empty record (every slot -1), shared read-only by every cell
  *             that holds nothing, so a reader never branches on "does this
  *             tile have content": it reads -1s.
@@ -141,21 +142,30 @@ painters_tile_or_flags(
 struct GridContent
 {
     /* Painter element indices (painter->elements), -1 = none. */
-    int16_t wall_a;
-    int16_t wall_b;
-    int16_t wall_decor_a;
-    int16_t wall_decor_b;
-    int16_t ground_decor;
-    int16_t ground_object_bottom;
-    int16_t ground_object_middle;
-    int16_t ground_object_top;
+    PainterIndex wall_a;
+    PainterIndex wall_b;
+    PainterIndex wall_decor_a;
+    PainterIndex wall_decor_b;
+    PainterIndex ground_decor;
+    PainterIndex ground_object_bottom;
+    PainterIndex ground_object_middle;
+    PainterIndex ground_object_top;
     /* Scenery pool index of the chain's head, -1 = none. */
-    int16_t scenery_head;
+    PainterIndex scenery_head;
 };
 
 _Static_assert(
-    sizeof(struct GridContent) == 18,
-    "GridContent is 18 bytes");
+    sizeof(struct GridContent) == 9 * sizeof(PainterIndex),
+    "GridContent is nine indices: 18 bytes narrow, 36 wide");
+
+/* GridCell.content is a uint16 and 0 is the shared empty record, so a grid
+ * holds at most this many records, the empty one included. A 4x4-square editor
+ * window around Lumbridge makes 42,504; an 8x8 one would need about four times
+ * that and is refused past this (the editor opens at most 4x4). The painter
+ * checks SceneGrid_ContentRoom before an add and refuses the element when it
+ * is full: the cast in ContentEnsure would otherwise wrap to another tile's
+ * record in a release build. */
+#define SCENEGRID_CONTENT_MAX 0xFFFF
 
 struct SceneGrid
 {
@@ -304,15 +314,16 @@ SceneGrid_ContentEnsure(
     if( cell->content != 0 )
         return &grid->contents[cell->content];
 
-    /* A uint16 index, 0 taken by the empty record. */
-    assert(grid->content_count < 0xFFFF);
+    /* A uint16 index, 0 taken by the empty record: the caller asked
+     * SceneGrid_ContentRoom first. */
+    assert(grid->content_count < SCENEGRID_CONTENT_MAX);
     if( grid->content_count == grid->content_capacity )
     {
         /* A quarter more: the build adds records one tile at a time and the
          * slack of a doubling would be most of what the cells saved. */
         grid->content_capacity += grid->content_capacity / 4 + 256;
-        if( grid->content_capacity > 0xFFFF )
-            grid->content_capacity = 0xFFFF;
+        if( grid->content_capacity > SCENEGRID_CONTENT_MAX )
+            grid->content_capacity = SCENEGRID_CONTENT_MAX;
         grid->contents = ToriMem_Realloc(
             ToriMem_Scene(),
             grid->contents,
@@ -340,6 +351,19 @@ SceneGrid_ContentEnsure(
     return &grid->contents[at];
 }
 
+/* Records a ContentEnsure on `count` tiles that hold nothing would make
+ * still fit under `limit` (at most SCENEGRID_CONTENT_MAX). */
+static inline int
+SceneGrid_ContentRoom(
+    struct SceneGrid const* grid,
+    int count,
+    int limit)
+{
+    assert(count >= 0);
+    assert(limit <= SCENEGRID_CONTENT_MAX);
+    return grid->content_count + count <= limit;
+}
+
 /* Every record made so far is the static scene's. */
 static inline void
 SceneGrid_MarkStatic(struct SceneGrid* grid)
@@ -357,8 +381,8 @@ SceneGrid_MarkStatic(struct SceneGrid* grid)
     /* The static set is done: keep what it uses and a frame's worth of
      * dynamic registrations (a mover on a tile that holds nothing). */
     fit = grid->content_count + 256;
-    if( fit > 0xFFFF )
-        fit = 0xFFFF;
+    if( fit > SCENEGRID_CONTENT_MAX )
+        fit = SCENEGRID_CONTENT_MAX;
     if( fit < grid->content_capacity )
     {
         grid->contents = ToriMem_Realloc(
