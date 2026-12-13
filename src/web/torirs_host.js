@@ -1324,13 +1324,59 @@
    *     the last session, torirs_telemetry.js previousDeath);
    *   - it will not start: the client itself starts Soft3D (main.c).
    * The first two switch at once (torirs_web_renderer_request). All of them
-   * leave a note, and while the note stands every boot adds --soft3d: a
-   * flagged launch does not follow the saved pick. The note goes when the
-   * player picks a renderer in Client Settings -- that is them asking for it
-   * again, and it gets another go, from boot, under its own heap.
+   * leave a note, and while the note stands every boot starts ONE STEP down
+   * from the renderer that failed, as the client's own fallback chain does
+   * (render/renderer_launch.c ToriRS_RendererLaunchFallback): WebGL 2 z-buffer
+   * -> WebGL 1 z-buffer, WebGL 2 -> WebGL 1, the OSRS kinds -> the WebGL 2
+   * painter, WebGL 1 (either) -> Soft3D. A flagged launch does not follow the
+   * saved pick. The note goes when the player picks a renderer in Client
+   * Settings or presses "Switch back" on the page's notice -- that is them
+   * asking for it again -- and on its own once a session that booted under it
+   * ends cleanly (a pagehide): one good session on the step down earns the
+   * default another go, so one bad night does not pin a device below its
+   * renderer for good. While it stands the page says so, with the reason.
+   *
+   * "Killed" is only a tab that ended VISIBLE with no pagehide while a GPU
+   * renderer ran: a close, a reload, a navigation and a browser quit all fire
+   * pagehide (this page's pagehide/visibilitychange listeners also keep
+   * Chrome from its fast shutdown, which would skip them), and a tab the
+   * browser discarded in the background ended hidden (document.wasDiscarded
+   * on the reload says so too). A tab restored from the back/forward cache
+   * starts a new session record (torirs_telemetry.js pageshow).
    *
    * Kinds are enum ToriRS_RendererKind (render/torirs_renderer_kind.h).
    */
+  /*
+   * The step down, said where the player can see it, with the way back:
+   * "Switch back" clears the note and reloads on the default.
+   */
+  function rendererNotice(memory) {
+    if (document.getElementById('torirs-renderer-notice')) { return; }
+    const bar = document.createElement('div');
+    bar.id = 'torirs-renderer-notice';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;' +
+      'background:#3a2a12;color:#f0dcb0;border:1px solid #8a6a2a;border-radius:4px;padding:4px 8px;' +
+      'font:12px system-ui,sans-serif;display:flex;gap:8px;align-items:center;max-width:90vw';
+    const text = document.createElement('span');
+    const f = memory.fallback;
+    text.textContent = `Using ${memory.name(memory.boot)} because ${memory.name(f.kind)} failed in the last ` +
+      `session (${f.why}).`;
+    const back = document.createElement('button');
+    back.textContent = 'Switch back';
+    back.onclick = () => {
+      try { window.localStorage.removeItem('torirs.renderer_fallback'); } catch (err) { /* private mode */ }
+      log(`torirs: renderer fallback cleared: Switch back pressed; reloading on the default`);
+      window.location.reload();
+    };
+    const close = document.createElement('button');
+    close.textContent = '\u00d7';
+    close.title = 'Hide (the step down stays until a clean session or Switch back)';
+    close.onclick = () => bar.remove();
+    bar.append(text, back, close);
+    document.body.appendChild(bar);
+  }
+
   const rendererMemory = (() => {
     const ACTIVE_KEY = 'torirs.renderer';
     const FALLBACK_KEY = 'torirs.renderer_fallback';
@@ -1339,6 +1385,10 @@
       '--webgl2': 7, '--webgl2-zbuffer': 8, '--webgl1': 9, '--webgl1-zbuffer': 10, '--webgl2-os235sailing': 15, '--webgl2-os241tfa': 17,
       '--soft3d': 0, '--soft3d-zbuffer': 13, '--soft3d-rszbuffer': 14,
     };
+    /* One step down from a failed kind (ToriRS_RendererLaunchFallback's
+     * order); anything not listed steps to software. */
+    const STEP = { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 };
+    const stepFlag = kind => Object.keys(FLAGS).find(name => FLAGS[name] === (STEP[kind] || 0));
     const read = key => { try { return window.localStorage.getItem(key); } catch (err) { return null; } };
     const write = (key, value) => {
       try {
@@ -1356,8 +1406,19 @@
      * so neither turns this boot into software behind their back. */
     const checked = window.torirsDeviceChoice && Number.isInteger(window.torirsDeviceChoice.renderer)
       ? window.torirsDeviceChoice.renderer : null;
-    /* The last session died with a GPU renderer running. */
-    const death = window.ToriRS_Telemetry ? window.ToriRS_Telemetry.previousDeath : null;
+    const telemetry = window.ToriRS_Telemetry || null;
+    /* The last session died with a GPU renderer running. A page the browser
+     * discarded and is now reloading is not a death. */
+    const death = telemetry && !document.wasDiscarded ? telemetry.previousDeath : null;
+    /* The note expires: the session that booted under it (applied_sid) ended
+     * cleanly, so the renderer it stepped down from gets another go. */
+    if (fallback && fallback.applied_sid && telemetry && telemetry.previousSid === fallback.applied_sid &&
+        telemetry.previousClean && !death) {
+      log(`torirs: renderer fallback expired: the last session ran ${GPU[STEP[fallback.kind]] || 'software'} ` +
+          `and ended cleanly; ${GPU[fallback.kind] || fallback.kind} gets another go`);
+      fallback = null;
+      write(FALLBACK_KEY, null);
+    }
     if (!fallback && death && GPU[stored] && checked === null) {
       fallback = { kind: stored, why: death === 'abort' ? 'the client aborted' : 'the tab was killed', at: Date.now() };
       write(FALLBACK_KEY, JSON.stringify(fallback));
@@ -1382,10 +1443,17 @@
     let boot;
     let why;
     if (fallback) {
-      /* Last on the line: --soft3d clears every GPU flag before it. */
-      args.push('--soft3d');
-      boot = 0;
-      why = `software: ${GPU[fallback.kind] || fallback.kind} failed (${fallback.why})`;
+      /* Last on the line: the last renderer flag wins (main_args.c). */
+      const step = STEP[fallback.kind] || 0;
+      args.push(stepFlag(fallback.kind));
+      boot = step;
+      why = `${GPU[step] || 'software'}, one step down: ${GPU[fallback.kind] || fallback.kind} failed ` +
+        `(${fallback.why}); a session that ends cleanly here restores it`;
+      /* This session is the one whose clean end expires the note. */
+      if (telemetry) {
+        fallback.applied_sid = telemetry.sid;
+        write(FALLBACK_KEY, JSON.stringify(fallback));
+      }
     } else if (flagged !== null) {
       boot = flagged;
       why = checkedApplied ? 'the device check' : 'the command line';
@@ -1426,7 +1494,8 @@
         if (!GPU[active]) { return false; }
         self.fallback = { kind: active, why: reason, at: Date.now() };
         write(FALLBACK_KEY, JSON.stringify(self.fallback));
-        log(`torirs: renderer ${GPU[active]} failed (${reason}); falling back to software`, true);
+        log(`torirs: renderer ${GPU[active]} failed (${reason}); falling back to software now, ` +
+            `next boot ${GPU[STEP[active]] || 'software'}`, true);
         if (window.ToriRS_Telemetry) {
           window.ToriRS_Telemetry.record('renderer_fallback', { kind: active, why: reason, now: !!switchNow }, true);
         }
@@ -1736,7 +1805,10 @@
       log(`torirs: memory ${lowMemory.on ? 'low' : 'normal'} (${lowMemory.why}), heap ` +
           (heapReserve.mb ? `${heapReserve.mb} MB reserved` : 'the module\'s own 256 MB') +
           ` (${heapReserve.why})`);
-      if (rendererMemory.fallback) { log(`torirs: renderer ${rendererMemory.why}`); }
+      if (rendererMemory.fallback) {
+        log(`torirs: renderer ${rendererMemory.why}`, true);
+        rendererNotice(rendererMemory);
+      }
     }
     installMemtraceButton();
     window.requestAnimationFrame(hostFrame);
