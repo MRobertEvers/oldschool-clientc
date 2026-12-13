@@ -865,12 +865,26 @@ function addChecksums(request) {
 }
 
 // The DAP link to the server, in the extension so setBreakpoints can carry
-// each file's checksum; everything else passes through as it is.
+// each file's checksum; everything else passes through as it is, with two
+// additions (docs/SCRIPT_DEBUGGER.md §10):
+//   - after `torirs/scriptsReloaded` it sends each file's breakpoints again
+//     with the file's checksum as it is now, so a breakpoint set against the
+//     text before a Submit binds in the build that has the edit (its answers
+//     are its own and are not passed on; the server's `breakpoint` events say
+//     what moved);
+//   - the answer to `attach` / `launch` carries how the repack on launch went
+//     (`body.repack`): a failed or handed-back repack refuses the launch, and
+//     is shown with what to do next.
+const RELAY_SEQ_BASE = 1000000000;
+
 class TorirsAdapter {
-  constructor(host, port) {
+  constructor(host, port, config) {
     this.emitter = new vscode.EventEmitter();
     this.onDidSendMessage = this.emitter.event;
     this.input = Buffer.alloc(0);
+    this.config = config || {};
+    this.breakpoints = new Map(); // path -> the last setBreakpoints arguments
+    this.relaySeq = RELAY_SEQ_BASE;
     this.socket = net.connect(port, host);
     this.socket.on('data', (data) => this.receive(data));
     this.socket.on('error', (err) => {
@@ -884,11 +898,29 @@ class TorirsAdapter {
     this.socket.on('close', () => this.emitter.fire({ type: 'event', event: 'terminated', seq: 0, body: {} }));
   }
 
-  handleMessage(message) {
-    if (message.type === 'request' && message.command === 'setBreakpoints') addChecksums(message);
+  write(message) {
     const body = Buffer.from(JSON.stringify(message), 'utf8');
     this.socket.write(`Content-Length: ${body.length}\r\n\r\n`);
     this.socket.write(body);
+  }
+
+  handleMessage(message) {
+    if (message.type === 'request' && message.command === 'setBreakpoints') {
+      const source = message.arguments && message.arguments.source;
+      if (source && source.path) this.breakpoints.set(source.path, JSON.parse(JSON.stringify(message.arguments)));
+      addChecksums(message);
+    }
+    this.write(message);
+  }
+
+  // The scripts were swapped: every file's breakpoints again, checksummed now.
+  resendBreakpoints() {
+    for (const args of this.breakpoints.values()) {
+      const request = { seq: ++this.relaySeq, type: 'request', command: 'setBreakpoints', arguments: JSON.parse(JSON.stringify(args)) };
+      if (request.arguments.source) delete request.arguments.source.checksums;
+      addChecksums(request);
+      this.write(request);
+    }
   }
 
   receive(data) {
@@ -906,13 +938,88 @@ class TorirsAdapter {
       if (this.input.length < end + 4 + length) return;
       const body = this.input.slice(end + 4, end + 4 + length).toString('utf8');
       this.input = this.input.slice(end + 4 + length);
-      this.emitter.fire(JSON.parse(body));
+      const message = JSON.parse(body);
+      // The relay's own requests are answered to the relay.
+      if (message.type === 'response' && message.request_seq > RELAY_SEQ_BASE) continue;
+      if (message.type === 'event' && message.event === 'torirs/scriptsReloaded') this.resendBreakpoints();
+      if (message.type === 'response' && (message.command === 'attach' || message.command === 'launch'))
+        repackAnswered(this.config, message);
+      this.emitter.fire(message);
     }
   }
 
   dispose() {
     this.socket.destroy();
     this.emitter.dispose();
+  }
+}
+
+// What the repack on launch came to (the answer's body.repack), said to the
+// user: a compile error in the Problems panel and a notification that opens
+// the file at its line or starts on the previous build; a handed-back repack
+// with what is pending and the two ways on; no editor, or an editor that went,
+// as a notice that nothing was repacked.
+let repackDiagnostics = null;
+
+function repackAnswered(config, response) {
+  const repack = (response.body && response.body.repack) || null;
+  if (!repack) return;
+  const outcome = repack.outcome;
+  if (repackDiagnostics) repackDiagnostics.clear();
+  if (outcome === 'failed') {
+    const diags = repack.diagnostics || [];
+    const root = config.localRoot || (vscode.workspace.workspaceFolders || [])[0]?.uri.fsPath || '';
+    const byFile = new Map();
+    for (const d of diags) {
+      const file = path.isAbsolute(d.file) ? d.file : path.join(root, d.file);
+      const range = new vscode.Range(Math.max(0, d.line - 1), 0, Math.max(0, d.line - 1), 200);
+      const list = byFile.get(file) || [];
+      list.push(new vscode.Diagnostic(range, d.message || 'compile error', vscode.DiagnosticSeverity.Error));
+      byFile.set(file, list);
+    }
+    if (repackDiagnostics) for (const [file, list] of byFile) repackDiagnostics.set(vscode.Uri.file(file), list);
+    const first = diags[0];
+    const actions = first ? ['Open file', 'Debug the previous build'] : ['Debug the previous build'];
+    vscode.window.showErrorMessage(`ToriRS Debug: ${response.message || 'the scripts repack failed'}`, ...actions).then((pick) => {
+      if (pick === 'Open file' && first) {
+        const file = path.isAbsolute(first.file) ? first.file : path.join(root, first.file);
+        vscode.window.showTextDocument(vscode.Uri.file(file), {
+          selection: new vscode.Range(Math.max(0, first.line - 1), 0, Math.max(0, first.line - 1), 0),
+        });
+      } else if (pick === 'Debug the previous build') {
+        vscode.debug.startDebugging(undefined, Object.assign({}, config, { repack: false }));
+      }
+    });
+  } else if (outcome === 'handedBack') {
+    const pending = (repack.pending || []).join('; ');
+    vscode.window
+      .showWarningMessage(
+        `ToriRS Debug: other edits are saved but not submitted (${pending}). A scripts-only repack would leave them out.`,
+        'Submit everything',
+        'Debug without repacking',
+      )
+      .then((pick) => {
+        if (pick === 'Submit everything')
+          vscode.debug.startDebugging(undefined, Object.assign({}, config, { repack: 'everything' }));
+        else if (pick === 'Debug without repacking')
+          vscode.debug.startDebugging(undefined, Object.assign({}, config, { repack: false }));
+      });
+  } else if (outcome === 'noEditor' || outcome === 'editorGone') {
+    vscode.window.showInformationMessage(
+      outcome === 'noEditor'
+        ? 'ToriRS Debug: no map editor is attached to this server, so nothing was repacked: debugging the scripts as built.'
+        : 'ToriRS Debug: the map editor went away during the repack: debugging the scripts as built.',
+    );
+  } else if (outcome === 'restartNeeded' || outcome === 'cancelled') {
+    vscode.window.showWarningMessage(`ToriRS Debug: ${response.message || outcome}`);
+  }
+}
+
+// The rs2 files open with unsaved edits, saved before a launch: the repack
+// builds what is on disk (the design's debugger-launch flow, step 2).
+async function saveScriptsBeforeLaunch() {
+  for (const doc of vscode.workspace.textDocuments) {
+    if (doc.isDirty && (doc.languageId === 'runescript' || doc.fileName.endsWith('.rs2'))) await doc.save();
   }
 }
 
@@ -940,17 +1047,19 @@ function registerReloadStatus(context) {
 
 function registerDebugger(context) {
   registerReloadStatus(context);
+  repackDiagnostics = vscode.languages.createDiagnosticCollection('torirs-repack');
+  context.subscriptions.push(repackDiagnostics);
   context.subscriptions.push(
     vscode.debug.registerDebugAdapterDescriptorFactory('torirs', {
       createDebugAdapterDescriptor(session) {
         const config = session.configuration;
         return new vscode.DebugAdapterInlineImplementation(
-          new TorirsAdapter(config.host || '127.0.0.1', Number(config.port || 43600)),
+          new TorirsAdapter(config.host || '127.0.0.1', Number(config.port || 43600), config),
         );
       },
     }),
     vscode.debug.registerDebugConfigurationProvider('torirs', {
-      resolveDebugConfiguration(folder, config) {
+      async resolveDebugConfiguration(folder, config) {
         // F5 with no launch.json: attach to the default port.
         if (!config.type && !config.request && !config.name) {
           config.type = 'torirs';
@@ -964,6 +1073,8 @@ function registerDebugger(context) {
         // environment variable the server reads is the default.
         if (config.token === undefined && process.env.TORIRSSERVER_DEBUG_TOKEN)
           config.token = process.env.TORIRSSERVER_DEBUG_TOKEN;
+        // The repack on launch builds what is saved.
+        if (config.repack !== false) await saveScriptsBeforeLaunch();
         return config;
       },
     }),

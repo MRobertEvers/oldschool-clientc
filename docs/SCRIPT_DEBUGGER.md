@@ -641,3 +641,104 @@ something else can take while it waits. So (`torirs_server_scripts.c`,
   (`ToriRSServer_ScriptsRetiredCount`, `ToriRSServer_ScriptsRetiredPins`).
 
 `make -C src test-torirsserver-dap` covers each of these.
+
+## 10. The debugger and the map editor: repack on launch, debug state, frozen zones
+
+The design's step 4 ("Debugger integration"). The game server's control link
+(torirs_server_control.h) is at **version 3**: an editor whose HELLO says 3
+gets the frames below; an older one gets none of them, and is never asked a
+question it cannot answer.
+
+### 10.1 Repack on launch
+
+A debugger `launch` or `attach` brings the scripts up to date **before the
+session runs**. The debugger never compiles; the editor server does, through
+its Submit queue, so there is one build queue and one set of script ids.
+
+```
+VS Code (extension relay)      game server (DAP + control link)        editor server (torirsmaped)
+  save dirty .rs2 buffers
+  initialize ------------------> answered
+  attach/launch {repack} ------> `initialized` event at once (attach first)
+                                 CTL_FACT_REPACK_REQ {request, scope, why} --> Submit queued, origin debugger
+  setBreakpoints (+ssc64) -----> a file newer than the build: unverified,   (waits behind a running Submit,
+                                 "binds after the next repack"               joins a waiting one, is owed its
+  configurationDone -----------> answered                                    scripts if a full job absorbs it)
+                                                                             build, then CTL_RELOAD
+                                 swap at a tick boundary <------------------
+  <- breakpoint / invalidated /  (§3.1 events, to every client)
+     torirs/scriptsReloaded
+                                 CTL_REPACK_DONE {request, outcome, <------- the job that carries it ends
+                                   generation, message, rows}
+  <- attach/launch response, body.repack {outcome, generation, message, diagnostics | pending}
+```
+
+The server speaks first on this link only here: CTL_FACT_REPACK_REQ is a fact
+the editor answers with CTL_REPACK_DONE. **Why not the maped wire, as the
+design draws it:** the design has the extension ask the editor server directly,
+finding it through `build/sessions/<name>/session.json`. Sessions (step 2) are
+not built yet, so the extension cannot find the editor server; the game server
+already holds the link, and the request becomes the same Submit with the same
+origin. When session.json exists the extension may ask the editor server
+itself; the answer and the editor's side do not change.
+
+| `body.repack.outcome` | when | the launch |
+|---|---|---|
+| `applied` | the Submit applied live (or by a restart it was allowed) | starts on the new generation |
+| `nothingToDo` | no script differs from what runs | starts |
+| `failed` | a compile or build error; `diagnostics: [{file, line, message}]` | **refused**: the error response says why; each diagnostic is also a `stderr` output line. The extension puts them in the Problems panel and offers **Open file** (the first, at its line) and **Debug the previous build** (the same launch with `"repack": false`): the design's choice, never a silent start on stale scripts |
+| `handedBack` | other edits are saved but not submitted; `pending: [rows]` | **refused**, naming them; the extension offers **Submit everything** (`"repack": "everything"`) and **Debug without repacking** (`"repack": false`). The design's third choice, Scripts only, is not offered: a scripts-only build cannot leave the saved map and record edits out yet (it rebuilds the pair from the tree) |
+| `restartNeeded`, `cancelled` | a full Submit the world takes only at boot; cancelled in the editor | refused, with the sentence |
+| `noEditor` | no version-3 editor on the control link (a plain `torirsserver --debug-port`) | starts at once; the Debug Console says nothing was repacked |
+| `editorGone` | the editor's link closed before the answer | starts on the scripts as built, said so |
+| `off` | `"repack": false` in launch.json | starts at once, said so |
+
+A client that disconnects while its repack runs leaves the Submit to finish;
+its answer finds nobody waiting and is dropped. Every window hears the request
+("Scripts repack requested by the debugger") and its end in the Live log.
+
+### 10.2 What the editor knows: CTL_FACT_DEBUG_STATE
+
+Sent to every version-3 editor when it changes (checked once a tick) while a
+debugger listens: DAP clients attached, the generation scripts start in, the
+retired tables still run, every held or parked thread (id, flags parked / old
+generation / subject removed / pause, its generation, name, file, line, tile),
+the halted zones (`-1,-1,-1`: the whole world), and the waiting changes (what,
+tile, age in ticks). torirsmaped relays the payload to windows as
+FACT_LIVE_DEBUG (182) and narrates it in the Live log: *debugger: attached (1
+client(s)); scripts generation 7*, *debugger: 2 thread(s) held or paused, 1
+zone(s) halted*, *debugger: 1 change(s) waiting on the debugger (halted zones);
+they apply when it lets go, or with Apply now*.
+
+From a window, REQ_LIVE_DEBUG (63) goes on as **CTL_DEBUG_REQ** (the Debug-
+rows' actions with an npc by world slot, a player by pid; a loc's level in bits
+16..17 of `b`) or **CTL_APPLY_PENDING** (scope all, the zone of a tile, or a
+square). Pauses the editor makes belong to the game side and outlive the last
+DAP client, as the in-game rows' do.
+
+### 10.3 A reload while scripts are held
+
+| arrives while held | what happens |
+|---|---|
+| script table | swapped at the tick boundary; held and parked frames run the table they started in (it stays pinned, §9) and are labelled `(generation N, previous build)`; new runs use the new table; `invalidated` per held thread, `torirs/scriptsReloaded` to every client |
+| breakpoints | re-bound against the new table; a file whose checksum no longer matches is unverified until its client sends the new checksum, which the extension's relay does by itself on `torirs/scriptsReloaded`; an old frame stops only at its own table's set. Retired sets are kept for as long as a state runs their table: the list grows (no cap of 17 any more), so a pinned set is never dropped |
+| loc, npc and obj definitions | applied (one table for the world) |
+| a spawn removed, added or moved, a ground-obj spawn | **waits** when its tile (or, removed, its npc's tile) is in a halted zone; a removal and an addition of one npc type in one reload (a move) wait and apply together |
+| a map square | **waits** while any of its 64 zones on any level is halted; its clients' archives are invalidated at once, its REBUILD is sent when it applies |
+| the hold lets go | at the next tick boundary (first thing, after the control link's own requests) the waiting changes of zones nobody holds apply, read from the pair running then (the set names keys, so three Submits leave one entry) |
+| Apply now (CTL_APPLY_PENDING) | applies them under the halt; a removed npc a held thread works on marks it *subject removed* (§9): stack readable, step refused, Continue ends it |
+| a script file deleted | its script's id is retired; a thread paused in it runs on in its retired table to its end; a new run of it is refused |
+| a player logs out | its held threads are released (§9) |
+| the last DAP client leaves | held threads run on; in-game and editor pauses stay |
+
+The waiting set holds at most 512 changes; past that the oldest applies under
+the halt, with a log line, rather than being lost. Not covered yet: the
+older tree-lane reload (script packs, not a server cache) applies squares and
+spawns at once; a removal waiting while a later Submit brings the spawn back
+leaves both (the waiting npc and the new one) until the zone resumes.
+
+Tests: `make -C src test-torirsserver-dap` drives all of the above with a fake
+editor on the control link (repack applied, failed, handed back, everything,
+nothing to do, editor gone, no editor; the debug state; two clients told of
+the reload; a Submit while stepping; a spawn removed under a held npc, applied
+now and on resume; a script file deleted under a paused thread).
