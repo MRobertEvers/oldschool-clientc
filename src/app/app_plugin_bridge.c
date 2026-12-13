@@ -18,3 +18,30 @@
 #include "mem/torirs_mem.h"
 #include "app/app_device_lock.h"
 #include "plugin/torirs_plugin_bridge.u.c"
+
+void
+app_plugin_test_tile_mark(struct App* app)
+{
+    static int resolved;
+    static int on;
+    static int x;
+    static int z;
+    static int level;
+
+    assert(app);
+    if( !resolved )
+    {
+        char const* value = getenv("TORIRS_TEST_TILE_MARK");
+        resolved = 1;
+        on = value && sscanf(value, "%d,%d,%d", &x, &z, &level) >= 2;
+        if( on )
+            TORIRS_REPORT("plugin: TORIRS_TEST_TILE_MARK stages an in-scene marker on %d,%d level %d\n", x, z, level);
+    }
+    if( !on || !app->world )
+        return;
+    /* The 2D path stages through the plugins' marker stage, which exists only
+     * when plugins run; the world-overlay path needs nothing. */
+    if( !app->tile_marks && !app->render_mode.renderer_world_overlay )
+        return;
+    (void)app_plugin_draw_tile(app, x, z, level, 0xFFD000u, 2, 0x00C0FFu, 110, TORIRS_TILE_IN_SCENE);
+}
