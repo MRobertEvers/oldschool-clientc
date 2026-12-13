@@ -81,6 +81,7 @@
 #include "../torirsserver/torirs_pack_lock.h"
 
 #include "cp_exact.h"
+#include "cp_prevbuild.h"
 #include "cp_revconfig.h"
 #include "dat2disk.h"
 #include "rscache_packrevconfig.h"
@@ -149,6 +150,8 @@ usage(void)
             "                         [--rev NAME] [--state FILE]\n"
             "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
+            "                         [--previous-client DIR --previous-state FILE]\n"
+            "                         [--previous-server DIR]\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
@@ -204,6 +207,9 @@ struct Session
     struct TorirsPack_Errors errors;
     char* state;
     int loaded;
+    /* --previous-server: the previous build's server cache, whose input
+     * manifest and inputs.stat vouch for the inputs that did not move. */
+    const char* previous_server;
 };
 
 /* One load, with this server's policy; then the carried lines and the pin
@@ -438,6 +444,38 @@ read_scripts_manifest(
     return text;
 }
 
+/* The previous server cache's input manifest, handed to `inputs`
+ * (TorirsPackInputs_SetPrevious). A previous cache that has none, or does not
+ * read, vouches for nothing: every input is read, as without one. */
+static void
+previous_manifest(
+    struct TorirsPackInputs* inputs,
+    const char* previous_server)
+{
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(previous_server);
+    struct TorirsPack_GroupFiles files;
+    int index = 0;
+    int group = 0;
+    int manifest;
+
+    if( !disk )
+    {
+        printf("torirspack: --previous-server %s is not a dat2 cache: every input is read\n",
+               previous_server);
+        return;
+    }
+    if( TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_INPUTS, &index, &group) &&
+        TorirsPack_GroupFilesLoad(disk, index, group, &files) )
+    {
+        manifest = TorirsPack_GroupFilesFind(&files, TORIRSPACK_INPUTS_FILE_MANIFEST);
+        if( manifest >= 0 )
+            TorirsPackInputs_SetPrevious(inputs, (const char*)files.data[manifest],
+                                         files.sizes[manifest], previous_server);
+        TorirsPack_GroupFilesFree(&files);
+    }
+    RSCache_Dat2DiskFree(disk);
+}
+
 /*
  * The input manifest (torirs_pack_inputs.h): every file this build reads,
  * hashed before the records are gathered, so an edit made while the build
@@ -484,6 +522,8 @@ build_inputs(
         snprintf(path, sizeof(path), "%s/%s", sources->scripts, TORIRSPACK_SCRIPTS_BLOBS);
         TorirsPackInputs_SetBlobs(inputs, path);
     }
+    if( s->previous_server )
+        previous_manifest(inputs, s->previous_server);
     walked = TorirsPackInputs_AddWalks(inputs);
     /* The layout: every revconfig, pack file and name table it reached
      * (sscompile's scripts.pack among them). */
@@ -937,6 +977,9 @@ main(
     int exact = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
+    const char* previous_client = NULL;
+    const char* previous_state = NULL;
+    const char* previous_server = NULL;
     struct Session session;
     int ok;
     int is_client;
@@ -1015,6 +1058,12 @@ main(
             rev = argv[++i];
         else if( strcmp(argv[i], "--state") == 0 && i + 1 < argc )
             state_path = argv[++i];
+        else if( strcmp(argv[i], "--previous-client") == 0 && i + 1 < argc )
+            previous_client = argv[++i];
+        else if( strcmp(argv[i], "--previous-state") == 0 && i + 1 < argc )
+            previous_state = argv[++i];
+        else if( strcmp(argv[i], "--previous-server") == 0 && i + 1 < argc )
+            previous_server = argv[++i];
         else if( strcmp(argv[i], "--exact") == 0 )
             exact = 1;
         else
@@ -1034,6 +1083,17 @@ main(
     /* `--exact`: the client output is the revision's own cache, every group and
      * reference table re-stated from the statements beside the pack revconfig
      * (cp_exact.h). It reads no base cache, so --base is refused. */
+    if( (previous_client || previous_state || previous_server) && !(exact && is_build) )
+    {
+        fprintf(stderr, "torirspack: --previous-client, --previous-server and --previous-state "
+                        "are for `build --exact`\n");
+        return 2;
+    }
+    if( !previous_client != !previous_state )
+    {
+        fprintf(stderr, "torirspack: --previous-client and --previous-state go together\n");
+        return 2;
+    }
     if( exact && (base || !(is_client || is_build)) )
     {
         fprintf(stderr, "torirspack: --exact is for `client` and `build`, and reads no base: "
@@ -1047,7 +1107,70 @@ main(
         return 2;
     }
 
-    ok = session_load(&session, path, state_path);
+    /* What the build reads, kept beside its state (`<state>.reads`) for the
+     * next build, and checked against the previous build's record of it
+     * (--previous-*): cp_prevbuild.h. Only a full `build --exact` keeps it.
+     * The outputs and the state are the build's own, never what it read. */
+    struct CP_PrevBuild prevbuild;
+    int tracking = exact && is_build && state_path;
+    char units_path[1200] = "";
+    char previous_units[1200] = "";
+
+    memset(&prevbuild, 0, sizeof(prevbuild));
+    if( tracking )
+    {
+        const char* ignored[6] = { client_out, server_out, state_path, previous_client,
+                                   previous_server, previous_state };
+
+        for( int i = 0; i < 6; i++ )
+        {
+            if( ignored[i] )
+                cp_track_ignore(ignored[i]);
+        }
+        snprintf(units_path, sizeof(units_path), "%s.reads", state_path);
+        if( previous_state )
+            snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
+        cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
+        tracking = prevbuild.tracking;
+        if( !tracking )
+            printf("torirspack: this build cannot see what it reads (no --wrap at link): "
+                   "nothing is taken from a previous build\n");
+    }
+    /* A build into a fresh folder (a RUN's next generation) carries the ids
+     * over from the previous build's state when its own is not there yet. */
+    {
+        const char* state_in = state_path;
+        struct stat info;
+
+        if( state_path && previous_state && stat(state_path, &info) != 0 )
+            state_in = previous_state;
+        ok = session_load(&session, path, state_in);
+    }
+    session.previous_server = previous_server;
+    if( tracking )
+    {
+        /* The ids decide records and names: the next build compares the ids
+         * in effect (the state this build will write), not the file it read.
+         * A first build reads none and a second reads what the first wrote,
+         * and both have the same ids. */
+        if( session.loaded )
+        {
+            size_t length = 0;
+            char* text = RSCache_PackRevStateWrite(&session.config, &length);
+
+            assert(text);
+            cp_prevbuild_note_bytes(&prevbuild, "@state", text, length);
+            RSCache_PackRevStateFree(text);
+        }
+        /* A content tree under an output folder would be read untracked. */
+        if( session.loaded && cp_track_ignored(session.carried.sources.content) )
+        {
+            printf("torirspack: the content tree is inside an output folder: nothing is taken "
+                   "from a previous build\n");
+            cp_prevbuild_end(&prevbuild, NULL);
+            tracking = 0;
+        }
+    }
     if( session.loaded )
         print_counts(&session);
     if( !ok )
@@ -1079,9 +1202,14 @@ main(
         memset(stages, 0, sizeof(stages));
         for( int t = 0; t < 2; t++ )
         {
+            int begun;
+
             if( !targets[t] )
                 continue;
-            if( !ToriRSServer_PackStageBegin(&stages[stage_count], targets[t], "torirspack") )
+            cp_track_suspend();
+            begun = ToriRSServer_PackStageBegin(&stages[stage_count], targets[t], "torirspack");
+            cp_track_resume();
+            if( !begun )
             {
                 fprintf(stderr, "torirspack: nothing written; %s is as it was\n", targets[t]);
                 for( int k = 0; k < stage_count; k++ )
@@ -1098,6 +1226,12 @@ main(
 
         memset(&ctx, 0, sizeof(ctx));
         ctx.warn_limit = 20;
+        if( tracking )
+        {
+            for( int k = 0; k < stage_count; k++ )
+                cp_track_ignore(stages[k].staged);
+            ctx.prevbuild = &prevbuild;
+        }
         /* An exact build starts from an empty stand-in beside the staged client
          * output, never from a base cache (cachepack pack --revconfig --exact). */
         if( exact )
@@ -1105,6 +1239,17 @@ main(
             snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s.exact-empty",
                      stages[client_stage].staged);
             exact_empty_remove(ctx.rev_empty_base);
+            /* The previous build of this layout (a RUN's last pair): what its
+             * exact finish compressed, and how (`<state>.memo` beside each
+             * state file). Only its outputs are read; it is never changed. */
+            if( state_path )
+                snprintf(ctx.exact_memo_out, sizeof(ctx.exact_memo_out), "%s.memo", state_path);
+            if( previous_client && previous_state )
+            {
+                snprintf(ctx.exact_previous, sizeof(ctx.exact_previous), "%s", previous_client);
+                snprintf(ctx.exact_memo_in, sizeof(ctx.exact_memo_in), "%s.memo",
+                         previous_state);
+            }
         }
         ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
         if( !ok )
@@ -1122,6 +1267,8 @@ main(
             else
                 fprintf(stderr, "torirspack: %s holds no keys\n", session.carried.sources.keys);
         }
+        if( tracking )
+            cp_prevbuild_session_end(&prevbuild);
         if( ok && (is_client || is_build) )
         {
             const char* dir = stages[client_stage].staged;
@@ -1216,7 +1363,20 @@ main(
         }
         if( ok && state_path )
             ok = write_state(&session, state_path);
+        if( tracking )
+        {
+            printf("torirspack: %ld asset group(s) taken from the previous build, %ld built\n",
+                   prevbuild.reused, prevbuild.built);
+            if( !cp_prevbuild_end(&prevbuild, ok ? units_path : NULL) )
+            {
+                fprintf(stderr, "torirspack: cannot write %s\n", units_path);
+                ok = 0;
+            }
+            tracking = 0;
+        }
     }
+    if( tracking )
+        cp_prevbuild_end(&prevbuild, NULL);
     else
         printf("torirspack: %s checks\n", path);
     session_free(&session);

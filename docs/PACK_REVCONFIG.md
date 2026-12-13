@@ -2591,6 +2591,51 @@ reloads (`src/torirsserver/torirs_pack_lock.{h,c}`, `torirspack_main.c`).
   its exclusive lock, and a target that already holds a cache is refused
   as before. Replacing a cache under a running server is POSIX only.
 
+## A build that follows another
+
+A RUN builds the same world over and over with one file changed. `torirspack
+build --exact` can take the previous build's pair as an input and write a
+complete new pair, byte for byte the pair a build from nothing would write
+(`make -C src test-torirspack-incremental` builds an .rs2 edit, a `.spawn`
+row, a map square and a record edit both ways and compares the folders):
+
+    torirspack build pack/<world>/pack_revconfig_<world>.ini --exact \
+        --client-out <new>/client --server-out <new>/server --state <new>/pack.state \
+        --previous-client <old>/client --previous-server <old>/server \
+        --previous-state <old>/pack.state
+
+`<new>` is a fresh folder (a RUN's next generation); `<old>` is the previous
+generation, read and never changed. When `<new>/pack.state` is not there
+yet the ids are carried over from `<old>/pack.state`. Without the
+`--previous-*` flags the build is the build from nothing it always was,
+except that it leaves two files beside its state for the next one:
+`<state>.memo` (what the exact finish compressed) and `<state>.reads`
+(what it read). Three things are reused, each only where its inputs are
+provably the same:
+
+- **The exact finish** (`cp_exact.c`): re-stating a group is a pure function
+  of its payload, compression, version trailer and key. A group whose four
+  match the memo (two 64-bit hashes of the payload) takes the previous
+  container, checked against the CRC the memo recorded.
+- **The asset groups** (`cachepack/cp_prevbuild.h`): every file the packer
+  opens, stats or lists is noted (link-time wrappers of fopen, stat and
+  opendir, `torirspack_track.c`, so no reader can be missed), with its size
+  and mtime (a directory: its names). A group is taken whole from `<old>`
+  when the session's reads (layout, names, statements, the id state's
+  bytes), every earlier index's reads, its own index's other reads and the
+  reads under its own path (`<asset dir>/<file>.*`) are all the same: the
+  size-and-mtime trust sscompile already gives its sources.
+- **The input manifest** (`torirs_pack_inputs.h`): an input `<old>/server`'s
+  inputs.stat vouches for (same size and mtime) and its manifest lists takes
+  the manifest's hash unread, the boot check's own rule.
+
+Not reused yet, so rebuilt every time: the config records (client index 2
+and the server's collection, ~20 + 15 s on Linux), the server output's
+scripts and spawns, and the writing of the two caches. An edit to a record
+rebuilds every index after the configs (the scripts compile against the
+records). On macOS (ld64 has no `--wrap`) the reads are not seen and no
+asset group is reused; the memo and the input manifest still are.
+
 ## Live reload from the server cache
 
 With `TORIRSSERVER_SERVER_CACHE` set, the control link's RELOAD re-reads the

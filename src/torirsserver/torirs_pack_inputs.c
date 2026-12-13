@@ -57,7 +57,17 @@ struct TorirsPackInputs
     struct Entry* entries;
     int count;
     int capacity;
+    /* TorirsPackInputs_SetPrevious: the previous build's `input` lines, by
+     * path, and its inputs.stat. NULL: every input is read. */
+    struct Entry* previous;
+    int previous_count;
+    int32_t* previous_slots;
+    uint32_t previous_mask;
+    struct TorirsPackInputsStat* previous_stat;
 };
+
+static uint32_t
+path_hash(const char* path);
 
 /* ---- paths ------------------------------------------------------------------ */
 
@@ -351,7 +361,123 @@ TorirsPackInputs_Free(struct TorirsPackInputs* inputs)
     for( int i = 0; i < inputs->count; i++ )
         free(inputs->entries[i].path);
     free(inputs->entries);
+    for( int i = 0; i < inputs->previous_count; i++ )
+        free(inputs->previous[i].path);
+    free(inputs->previous);
+    free(inputs->previous_slots);
+    if( inputs->previous_stat )
+    {
+        TorirsPackInputsStat_Free(inputs->previous_stat);
+        free(inputs->previous_stat);
+    }
     free(inputs);
+}
+
+void
+TorirsPackInputs_SetPrevious(
+    struct TorirsPackInputs* inputs,
+    const char* manifest,
+    size_t length,
+    const char* previous_cache_dir)
+{
+    const char* at;
+    const char* end;
+    uint32_t slot_count = 1024;
+
+    assert(inputs);
+    assert(manifest);
+    assert(previous_cache_dir);
+    assert(inputs->count == 0);
+    assert(!inputs->previous);
+    at = manifest;
+    end = manifest + length;
+    while( at < end )
+    {
+        const char* line_end = memchr(at, '\n', (size_t)(end - at));
+        size_t line_length = line_end ? (size_t)(line_end - at) : (size_t)(end - at);
+        char line[PATH_CAP + 64];
+        long long size;
+        uint64_t hash;
+        int offset = 0;
+
+        if( line_length < sizeof(line) )
+        {
+            memcpy(line, at, line_length);
+            line[line_length] = '\0';
+            if( sscanf(line, "input %lld %" SCNx64 " %n", &size, &hash, &offset) == 2 && offset > 0 &&
+                line[offset] )
+            {
+                struct Entry* entry;
+
+                if( inputs->previous_count % 1024 == 0 )
+                {
+                    inputs->previous = realloc(inputs->previous,
+                                               ((size_t)inputs->previous_count + 1024) *
+                                                   sizeof(*inputs->previous));
+                    assert(inputs->previous);
+                }
+                entry = &inputs->previous[inputs->previous_count++];
+                entry->path = strdup(line + offset);
+                assert(entry->path);
+                entry->size = size;
+                entry->mtime = 0;
+                entry->hash = hash;
+            }
+        }
+        at += line_length + 1;
+    }
+    while( slot_count < (uint32_t)inputs->previous_count * 2 + 16 )
+        slot_count *= 2;
+    inputs->previous_mask = slot_count - 1;
+    inputs->previous_slots = malloc(slot_count * sizeof(*inputs->previous_slots));
+    assert(inputs->previous_slots);
+    memset(inputs->previous_slots, -1, slot_count * sizeof(*inputs->previous_slots));
+    for( int i = 0; i < inputs->previous_count; i++ )
+    {
+        uint32_t slot = path_hash(inputs->previous[i].path) & inputs->previous_mask;
+
+        while( inputs->previous_slots[slot] >= 0 )
+            slot = (slot + 1) & inputs->previous_mask;
+        inputs->previous_slots[slot] = i;
+    }
+    inputs->previous_stat = calloc(1, sizeof(*inputs->previous_stat));
+    assert(inputs->previous_stat);
+    TorirsPackInputsStat_Load(inputs->previous_stat, previous_cache_dir);
+}
+
+/* The previous build's hash of `spelled`, when its inputs.stat vouches for
+ * the file at this size and mtime and its manifest lists it at this size:
+ * the rule the server's boot check reads inputs.stat by. 1, or 0: read it. */
+static int
+previous_hash(
+    const struct TorirsPackInputs* inputs,
+    const char* spelled,
+    long long size,
+    long long mtime,
+    uint64_t* out_hash)
+{
+    long long vouched = 0;
+    uint32_t slot;
+
+    if( !inputs->previous_stat ||
+        !TorirsPackInputsStat_Hint(inputs->previous_stat, spelled, size, &vouched) ||
+        vouched != mtime )
+        return 0;
+    slot = path_hash(spelled) & inputs->previous_mask;
+    while( inputs->previous_slots[slot] >= 0 )
+    {
+        const struct Entry* entry = &inputs->previous[inputs->previous_slots[slot]];
+
+        if( strcmp(entry->path, spelled) == 0 )
+        {
+            if( entry->size != size )
+                return 0;
+            *out_hash = entry->hash;
+            return 1;
+        }
+        slot = (slot + 1) & inputs->previous_mask;
+    }
+    return 0;
 }
 
 void
@@ -404,9 +530,13 @@ TorirsPackInputs_AddFile(
 
     assert(inputs);
     assert(path);
-    if( stat(path, &info) != 0 || !file_hash(path, &hash, &size) )
+    if( stat(path, &info) != 0 )
         return 0;
     path_spell(inputs, path, spelled, sizeof(spelled));
+    if( previous_hash(inputs, spelled, (long long)info.st_size, mtime_ns(&info), &hash) )
+        size = (long long)info.st_size;
+    else if( !file_hash(path, &hash, &size) )
+        return 0;
     entry_push(inputs, spelled, size, mtime_ns(&info), hash);
     return 1;
 }

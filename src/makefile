@@ -9227,6 +9227,21 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
 		$(SERVCACHE_RELOAD_ARGS)
 
+.PHONY: test-torirspack-incremental
+# A pair build that follows the previous one (torirspack build --previous-*,
+# 3rd/rscache/tools/cachepack/cp_prevbuild.h) writes the bytes a build from
+# nothing writes: an .rs2 body, a `.spawn` row, a map square and a record
+# edited in turn, each built both ways and compared (tools/
+# torirspack_incremental_check.sh). It edits the tree it is given:
+#   cp -a OSRS-Content/osrs-content /tmp/tree && make -C src test-torirspack-incremental \
+#       INCREMENTAL_CHECK_ARGS='/tmp/tree /tmp/incremental'
+test-torirspack-incremental: torirspack sscompile
+	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
+		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
+	bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
+		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
+		$(word 2,$(INCREMENTAL_CHECK_ARGS))
+
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every
 # table populated, and a missing pack or a damaged archive is a refusal, never a
@@ -10540,7 +10555,18 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 	torirspack/torirspack_server.c torirspack/torirspack_compare.c \
 	torirspack/torirspack_clientids.c \
 	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-	torirsserver/torirs_pack_inputs.c
+	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c
+# What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
+# every fopen, stat and opendir of the packer goes through
+# torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
+# --wrap: there the tracking reports itself absent and nothing is reused.
+ifeq ($(OS),Windows_NT)
+TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat64i32
+else ifeq ($(shell uname -s),Darwin)
+TORIRSPACK_WRAP =
+else
+TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat
+endif
 # Every header those sources can reach, by directory, as sscompile's rule
 # lists its own (a one-command build writes no usable .d).
 TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h content/*.h \
@@ -10553,7 +10579,7 @@ torirspack: $(TORIRSPACK_BIN)
 $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a
 	@mkdir -p $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
-		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread $(TORIRSPACK_WRAP)
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
 # in one command: the tree's own world (the scripts torirsserver-scripts
