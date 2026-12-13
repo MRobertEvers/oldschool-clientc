@@ -49,9 +49,10 @@ SPAWN=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.spawn
 SCRIPT=server/scripts/osrs243/areas/lumbridge/scripts/bob.rs2
 ALLNPC=configs/osrs243/all.npc
 ALLENUM=configs/osrs243/all.enum
+ALLUNDERLAY=configs/osrs243/all.underlay
 mkdir -p "$SCR/orig"
-for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
-restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
+for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
+restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
 # ... and the scripts directory compiled from the restored tree again, since
 # the steps compiled edited sources into it.
 cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]} 2>/dev/null; done
@@ -263,6 +264,8 @@ sed -i '0,/^val=0,15 fps$/ s/^val=0,15 fps$/val=0,16 fps/' "$TREE/$ALLENUM"
 build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (an enum changed) built"
 send new reload server "$GEN/2/server" client "$GEN/2/client"; answer new > "$SCR/gen2.answer"
 [ "$(status new)" = 1 ]; check $? "folders: generation 2 is RESTART_NEEDED ($(grep '^restart' $SCR/gen2.answer | head -1))"
+grep -q "^restart config enum .* changed: read at boot" "$SCR/gen2.answer"
+check $? "folders: the restart row names the kind (enum) and the changed record, and why"
 open_in "$GEN/1/server" && open_in "$GEN/1/client" && ! open_in "$GEN/2/server" && ! open_in "$GEN/2/client"
 check $? "folders: RESTART_NEEDED: generation 1 still open, nothing of generation 2"
 # Half of one pair and half of another: FAILED (stamp), generation 1 kept.
@@ -282,6 +285,17 @@ check $? "folders: generation 1 closed, generation 3 open"
 rm -rf "$GEN/1" "$GEN/2"; check $? "folders: the old generations are deleted under the running world"
 send new reload; answer new > "$SCR/gen3_again.answer"
 [ "$(status new)" = 0 ]; check $? "folders: an unnamed RELOAD re-reads the running pair (generation 3) in place"
+# A floor recoloured (the minimap's Recolour): taken live, no restart. The
+# server keeps no floor table; its clients are owed the rebuilt floors.
+mkdir -p "$GEN/4"
+sed -i '0,/^colour=0xB7D49A$/ s/^colour=0xB7D49A$/colour=0xB7D49B/' "$TREE/$ALLUNDERLAY"
+grep -q "^colour=0xB7D49B$" "$TREE/$ALLUNDERLAY"; check $? "floor: underlay_1 recoloured in configs/osrs243/all.underlay"
+build "$RC" "$GEN/4/client" "$GEN/4/server"; check $? "floor: generation 4 (an underlay recoloured) built"
+send new reload server "$GEN/4/server" client "$GEN/4/client"; answer new > "$SCR/gen4.answer"
+[ "$(status new)" = 0 ] && grep -q "config: kind 1 (underlay) replaced: the server keeps no floor table" "$SCR/gen4.answer"
+check $? "floor: generation 4 applied live ($(grep 'kind 1 (underlay)' $SCR/gen4.answer | head -1))"
+grep -q "client cache: master index" "$SCR/gen4.answer"; check $? "floor: its client cache's archives invalidated"
+cp "$SCR/orig/all.underlay" "$TREE/$ALLUNDERLAY"
 cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
 
 # Every server-cache reload above was prepared on the worker, and the

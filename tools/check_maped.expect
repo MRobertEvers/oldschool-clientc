@@ -161,6 +161,9 @@ test-maped-world fast
 test-edit-world full
 test-editor-derive full
 test-live-reload full
+# The play client's half of a live reload: what a CACHE_INVALIDATE drops
+# (loc/npc/obj, floors, map elements, squares).
+test-cache-provider-invalidate fast
 
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow
