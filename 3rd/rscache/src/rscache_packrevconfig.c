@@ -735,6 +735,10 @@ struct pr_ctx
     /* The first restart reason, and how many there were. */
     struct RSCache_PackRevError restart;
     int restarts;
+
+    /* options->scripts_dir's redirect: the directory `[sources] scripts`
+     * states, resolved (NULL until that line is read, or with no redirect). */
+    char* scripts_stated;
 };
 
 static void
@@ -747,6 +751,7 @@ pr_ctx_free(struct pr_ctx* ctx)
         RSCACHE_FREE(ctx->loaded[i]);
     RSCACHE_FREE(ctx->loaded);
     RSCACHE_FREE(ctx->revision_file);
+    RSCACHE_FREE(ctx->scripts_stated);
     if( ctx->group_maps )
     {
         for( int i = 0; i < ctx->config->index_count; i++ )
@@ -1125,6 +1130,19 @@ pr_revconfig_lines(
             return pr_fail(ctx->err, path, line_no, "a key before any section");
         if( section == SECTION_CARRIED )
         {
+            /* options->scripts_dir: the compiled scripts are read from where
+             * the build put them; the stated directory is remembered so the
+             * index line naming its scripts.pack follows (below). */
+            if( ctx->options->scripts_dir && pr_key_is(section_name, section_length, "sources") &&
+                pr_key_is(key, key_length, "scripts") )
+            {
+                char* rel = pr_strndup(value, value_length);
+                RSCACHE_FREE(ctx->scripts_stated);
+                ctx->scripts_stated = pr_resolve(dir, rel);
+                RSCACHE_FREE(rel);
+                value = ctx->options->scripts_dir;
+                value_length = strlen(value);
+            }
             pr_carry(ctx, section_name, section_length, key, key_length, value, value_length, path,
                      dir, line_no);
             continue;
@@ -1189,6 +1207,21 @@ pr_revconfig_lines(
             char* rel = pr_strndup(value, value_length);
             char* resolved = pr_resolve(dir, rel);
             int capacity = index->pack_count; /* exact: packs are few */
+
+            /* A pack file under the stated scripts directory is read from
+             * options->scripts_dir (the `[sources] scripts` line comes first
+             * in every generated revconfig). */
+            if( ctx->scripts_stated )
+            {
+                size_t const stated_length = strlen(ctx->scripts_stated);
+                if( strncmp(resolved, ctx->scripts_stated, stated_length) == 0 &&
+                    resolved[stated_length] == '/' )
+                {
+                    char* moved = pr_resolve(ctx->options->scripts_dir, resolved + stated_length + 1);
+                    RSCACHE_FREE(resolved);
+                    resolved = moved;
+                }
+            }
 
             RSCACHE_FREE(rel);
             for( int i = 0; i < index->pack_count; i++ )

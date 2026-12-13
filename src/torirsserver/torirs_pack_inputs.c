@@ -49,6 +49,9 @@ struct TorirsPackInputs
      * way up to it from the content root (`../..`). Empty: none. */
     char root_canon[PATH_CAP];
     char root_up[PATH_CAP];
+    /* TorirsPackInputs_SetOutside: a directory outside the content root whose
+     * files keep their absolute paths. Empty: none. */
+    char outside_canon[PATH_CAP];
     char spawns[PATH_CAP];
     char blobs[PATH_CAP];
     /* TorirsPackInputs_SetWalk: the directories walked in place of the
@@ -322,6 +325,26 @@ TorirsPackInputs_IsAncestor(
     path_canon(path, b, sizeof(b));
     length = strlen(a);
     return strncmp(b, a, length) == 0 && b[length] == '/';
+}
+
+void
+TorirsPackInputs_SetOutside(
+    struct TorirsPackInputs* inputs,
+    const char* dir)
+{
+    assert(inputs);
+    assert(dir);
+    path_canon(dir, inputs->outside_canon, sizeof(inputs->outside_canon));
+}
+
+/** 1 when absolute `path` is under TorirsPackInputs_SetOutside's directory. */
+static int
+path_outside_allowed(
+    const struct TorirsPackInputs* inputs,
+    const char* path)
+{
+    size_t const length = strlen(inputs->outside_canon);
+    return length > 0 && strncmp(path, inputs->outside_canon, length) == 0 && path[length] == '/';
 }
 
 void
@@ -772,7 +795,8 @@ TorirsPackInputs_Text(
     inputs->count = kept;
     for( int i = 0; i < inputs->count; i++ )
     {
-        if( path_is_absolute(inputs->entries[i].path) )
+        if( path_is_absolute(inputs->entries[i].path) &&
+            !path_outside_allowed(inputs, inputs->entries[i].path) )
         {
             fprintf(stderr,
                     "torirspack: %s is outside the content root %s and no `root` reaches it: "
@@ -784,7 +808,7 @@ TorirsPackInputs_Text(
         }
         capacity += strlen(inputs->entries[i].path) + 80;
     }
-    if( inputs->blobs[0] && path_is_absolute(inputs->blobs) )
+    if( inputs->blobs[0] && path_is_absolute(inputs->blobs) && !path_outside_allowed(inputs, inputs->blobs) )
     {
         fprintf(stderr,
                 "torirspack: the scripts' blobs %s are outside the content root %s and no "

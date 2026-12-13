@@ -10855,12 +10855,18 @@ SERVCACHE_ABOUT_torirs_extras = the EXTRAS WORLD: torirs plus Summoning, QBD/Tor
 # compiled against the revision's names (pack/<rev>/, configs/<rev>/) and each
 # world root's (configs/<x>/: its .names, which the last root restates whole,
 # and its stat.pack and index packs).
+# WORLD_SCRIPTS_OUT: where they are compiled (and sscompile's ssc.state kept).
+# Unset: server/scripts/build_<name> in the tree, the place the committed
+# pack/<name>/ layout names. An editor session compiles into its own folder
+# (maped-world-pair) and tells torirspack and the server where
+# (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR), so its tree holds no build output.
+WORLD_SCRIPTS_OUT ?=
 torirsserver-scripts-%: sscompile
 	@packs="$$($(WORLD_ARGS) $* scripts)" || exit 1; \
-	mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$* && set -x && \
+	mkdir -p $(or $(WORLD_SCRIPTS_OUT),$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$*) && set -x && \
 	$(abspath $(SSC_BIN)) \
 		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$*/scripts.sources \
-		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$* \
+		--out $(or $(WORLD_SCRIPTS_OUT),$(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$*) \
 		$$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
 # Every script source the boot would find under a compiled pack's roots is an

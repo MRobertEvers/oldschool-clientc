@@ -45,6 +45,10 @@
 #include <stdint.h>
 
 #define TORIRSSERVER_REVCONFIG_ENV "TORIRSSERVER_SERVER_REVCONFIG"
+/* Where the pair's compiled scripts were read from when the build was told
+ * (torirspack build --scripts-dir): the layout's `[sources] scripts` is read
+ * from there too, so the layout hash is the build's. Unset: as stated. */
+#define TORIRSSERVER_SCRIPTS_DIR_ENV "TORIRSSERVER_SCRIPTS_DIR"
 /** The file's name is this prefix, the revision, and `.ini`. It sits in
  *  `<content>/pack/<rev>/` beside the pack revconfig, but no cache is built
  *  from it: the server cache's inputs leave it out (torirs_pack_inputs.c,

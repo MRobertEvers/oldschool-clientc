@@ -2511,8 +2511,8 @@ live_native_open(
     {
         const struct ToriRSMapEdLane* lane = &native->lane;
         char port[3][16];
-        char env[8][TORIRSMAPED_LANE_PATH_MAX + 192];
-        const char* extra_env[10];
+        char env[10][TORIRSMAPED_LANE_PATH_MAX + 192];
+        const char* extra_env[12];
         int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
          * linked these binaries had it (jobs_lane_path_env): without it a
@@ -2562,6 +2562,10 @@ live_native_open(
             }
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
+            /* The pair's compiled scripts are in the live dir's scripts/
+             * (maped-world-pair), never in the content tree: the pack
+             * revconfig's scripts line is read from there. */
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
         }
         else
         {
