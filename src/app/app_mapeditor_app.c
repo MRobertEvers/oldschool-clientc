@@ -396,6 +396,9 @@ app_map_editor_side_app_pointer_latched(
      * they queue (a picker zoom, a Preview orbit) drain in it. */
     app_map_editor_gestures(app, input);
     Editor_PanelTick(&app->map_editor->editor_panel, app);
+    /* The shared view state: the World camera's focus, the Vis row and the
+     * tile grid in step with it, its publish (editor_view_state.h). */
+    app_map_editor_view_frame(app);
     app_map_editor_world_click(app, input);
     {
         uint64_t const t_hover = FrameStats_Now();
@@ -436,6 +439,10 @@ app_map_editor_side_app_world_overlay(
 
     assert(self == app);
     (void)self;
+    /* The view state's layers (collision, chunk grid, legend, inspector):
+     * every editor window, a viewer whose panels are hidden too. Under the
+     * selection, which is pushed after them. */
+    app_overlay_build_editor_view_layers(app);
     app_overlay_build_editor_selection(app);
 }
 

@@ -410,6 +410,32 @@ enum Editor_HotkeyAction
     EDITOR_HK_NPC_PLAY_ROUTE,
     /* Builder_RouteFixLegs: waypoints round every stuck leg. */
     EDITOR_HK_NPC_FIX_LEGS,
+    /* The shared view state (editor_view_state.h): the layers the Layers
+     * menu has no chord for, each collision layer, the level and roof
+     * modes, and leaving / rejoining the group; in this order (the
+     * EDITOR_HK_VIEW_COLL_* run follows EditorCollLayer's). Unbound. */
+    EDITOR_HK_VIEW_LAYER_TERRAIN,
+    EDITOR_HK_VIEW_LAYER_CHUNK_GRID,
+    EDITOR_HK_VIEW_COLL_WALK_WALLS,
+    EDITOR_HK_VIEW_COLL_WALK_LOCS,
+    EDITOR_HK_VIEW_COLL_WALK_FLOOR,
+    EDITOR_HK_VIEW_COLL_PROJ_WALLS,
+    EDITOR_HK_VIEW_COLL_PROJ_LOCS,
+    EDITOR_HK_VIEW_COLL_SIGHT,
+    EDITOR_HK_VIEW_COLL_TILE_FLAGS,
+    EDITOR_HK_VIEW_LEVEL_ALL,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_ONLY,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_BELOW,
+    EDITOR_HK_VIEW_LEVEL_AS_IN_GAME,
+    EDITOR_HK_VIEW_ROOF_SHOWN,
+    EDITOR_HK_VIEW_ROOF_HIDDEN_ABOVE,
+    EDITOR_HK_VIEW_ROOF_AS_IN_GAME,
+    EDITOR_HK_VIEW_SHARE_STATE,
+    /* The collision inspector's actions on the tile it describes (the
+     * selected tile, else the one under the pointer): App-bound. */
+    EDITOR_HK_COLLISION_TOGGLE_BLOCK,
+    EDITOR_HK_COLLISION_SELECT_LOC,
+    EDITOR_HK_COLLISION_OPEN_RECORD,
     EDITOR_HK_COUNT
 };
 

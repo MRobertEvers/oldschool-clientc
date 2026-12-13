@@ -142,6 +142,15 @@ app_editor_on_state(
     assert(app);
     /* STATE_VIEW_SELF or a camera key is the view's alone; STATE_SELECTION
      * answers 0 here, so the panels still get it. */
+    /* The shared view state is the session's link's alone; a viewer's
+     * toolbar mirrors it on its next frame (EditorView_AppFrame). */
+    if( app->map_editor && app->map_editor->session->view_state.initialised
+        && EditorViewStateLink_OnFact(&app->map_editor->session->view_state, key, values, count) )
+    {
+        /* Still counted against a joining viewer's STATE_SYNC replay. */
+        (void)EditorView_AppOnState(app, key, values, count);
+        return;
+    }
     if( EditorView_AppOnState(app, key, values, count) )
         return;
     /* The var preview is the world's too: every shell keyed on a listed var
@@ -2186,6 +2195,9 @@ app_map_editor_edit_step(
         struct Editor_Square* square = Editor_DocFindSquare(&editor->doc, map_x, map_z);
         struct AppMapEditShadow* sh;
 
+        /* Its collision rasters (and its neighbours', which a wall or a
+         * large loc reaches into) are stale. */
+        app_map_editor_collision_mark_square(map_x, map_z);
         /* A neighbour across the seam the document never opened. */
         if( !square || !square->loaded )
             continue;
