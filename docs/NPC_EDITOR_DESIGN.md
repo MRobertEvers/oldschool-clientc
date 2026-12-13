@@ -528,7 +528,7 @@ edit:
 1. the highest AUTHORED overlay that already states the field;
 2. else the highest authored overlay that states the record (Hans:
    `areas/lumbridge/configs/lumbridge.npc`);
-3. else the editor's own `server/scripts/edited/<npc>/configs/<npc>.npc`
+3. else the editor's own `server/scripts/<world>/edited/<npc>/configs/<npc>.npc`
    (the builder's directory, created with a `[<npc>]` block by
    `CFG_BLOCK` -- the loader merges every `.npc` under `server/scripts`);
 4. never a generated file, never the cache block for a server field.

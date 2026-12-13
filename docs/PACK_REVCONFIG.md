@@ -1362,17 +1362,34 @@ The editor makes content for the pack revconfig its client revconfig's
 | | `manifests/manifest_torirs_mapeditor.ini` (world `torirs`) | `manifests/manifest_osrs243_mapeditor.ini` (labelled revision) |
 |---|---|---|
 | Copy to new (loc, npc, obj) | `configs/torirs/<name>.<type>`, pinned in `configs/torirs/<type>.names`; server fields in `server/scripts/torirs/edited/<name>/` | refused: "osrs243 matches its cache and takes no new records; make it in the torirs world" |
-| New quest | `server/scripts/torirs/quests/quest_<name>/`; its varp an unpinned line of `configs/torirs/varp.names` | `server/scripts/quests/quest_<name>/`; an unpinned line of `pack/varp.names` |
+| New quest | `server/scripts/torirs/quests/quest_<name>/`; its varp an unpinned line of `configs/torirs/varp.names` | `server/scripts/osrs243/quests/quest_<name>/`; an unpinned line of `pack/varp.names` |
 | Edit a map square | the first save moves it: `maps/torirs/m<x>_<z>.{jm2,jl2,filepack}` and its member files, the `.jl2` naming the world's locs; the group's line in `pack/torirs/5_maps.pack` gains `file("torirs/m<x>_<z>")` (as the generator writes it, `WORLD_KIND_DIRS`). The tree's `maps/` is never written | refused at save (the Console says so); the file is untouched |
 | Edit a record's client section | the world's own: the record is saved where the world states it -- its own `configs/torirs/<name>.<type>`, or the world file that holds it with others (`thistle_pelt` in `configs/torirs/thistle.obj`; `world_cfg_resolve`, editor_host_local.c) -- and a cache record the world has no copy of yet becomes `configs/torirs/<name>.<type>`, read from `configs/all.<type>` until then. The Record panel's "Write to" names that file. An interface: the tree's file, as before | refused at save |
-| Place a spawn | `server/scripts/torirs/areas/edited/configs/m<x>_<z>.spawn` | `server/scripts/areas/edited/configs/` |
+| Place a spawn | `server/scripts/torirs/areas/edited/configs/m<x>_<z>.spawn` | `server/scripts/osrs243/areas/edited/configs/` |
+| Its own script, a trigger, a builder subject, an instance's trigger | `server/scripts/torirs/edited/<name>/` | `server/scripts/osrs243/edited/<name>/` |
+| Shop builder | `server/scripts/torirs/shop/edited/<key>/` | `server/scripts/osrs243/shop/edited/<key>/` |
 | RUN | the world's pair, as the packaged server is built (`maped-world-pair`, src/maped/live-editor.mk): `torirsserver-scripts-torirs`, `pack-revconfig-torirs`, then `torirspack build pack/torirs/pack_revconfig_torirs.ini --exact` into `<live>/cache` (client) and `<live>/pair/server`, and `torirspack stamp-check`. The lane server boots `TORIRSSERVER_SERVER_CACHE=<live>/pair/server`; the play client boots `revconfig/torirs/client_revconfig_torirs[_ui].ini` (the stamp check refuses a client on osrs243's). New world squares are built like any other | the lane's packs and client cache, as before (`cachepack pack --src`) |
 | Restart lane | stops and relaunches the servers on the last build, and the play client with them -- also when it had crashed and the stopped server still held its login | the same |
 
-Server-only content is never refused on a labelled revision. On a world, a
-tree square already edited in the shared `server/scripts/areas/edited/`
-keeps that file: the server reads it and the world's own, and the editor
-shows only the world's.
+Server-only content is never refused on a labelled revision. Everything the
+editor makes for the server goes in the folder of what is being edited
+(`Editor_HostServerRoot`, src/editor/editor_host.h): the world's own
+`server/scripts/<world>/`, a labelled revision's `server/scripts/<rev>/`,
+and with no pack revconfig the tree's revision (meta.ini `rev_name`) --
+never the bare `server/scripts/`, which no `scripts.sources` lists. So a
+world's edits are compiled and spawned by that world and by the worlds that
+list its folder (torirs_extras lists torirs's), and by no other: a square
+edited on torirs is not spawned by osrs243. A world reads the edited spawns
+of exactly the folders its `[sources] spawns` names, as the packer does:
+on torirs, osrs243's `areas/edited` (it lists that folder; the editor shows
+its rows read-only, suppressions included) and its own (the document it
+edits); never a folder it does not list. With no pack revconfig the editor
+walks the tree but skips every folder holding a `.revision`, as the
+server's text loader does. What was saved before worlds under the bare
+`server/scripts/edited/`, `quests/` or `shop/edited/` is still found (the
+catalog lists it; the Quest board, the Shop builder's Open and the Triggers
+panel look there after the world's folder), but no world compiles it until
+it is moved; Save in the Shop builder writes the world's.
 
 ### The pure client: how the tree says it (interim)
 

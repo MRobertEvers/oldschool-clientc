@@ -339,10 +339,10 @@ if (stat($stat) > $level) {
 
 ## The den (written by File > New instance, then edited) and Greyfang
 
-`server/scripts/edited/thistle_den/scripts/thistle_den.rs2`
+`server/scripts/<world>/edited/thistle_den/scripts/thistle_den.rs2`
 
 ```
-// server/scripts/edited/thistle_den/scripts/thistle_den.rs2: written by the ToriRSEd instance helper
+// edited/thistle_den/scripts/thistle_den.rs2, in the world's server/scripts folder: written by the ToriRSEd instance helper
 // (File > New instance...) for the instance thistle_den. It is yours to edit from here.
 //
 // WHERE THINGS ARE
@@ -526,7 +526,7 @@ if_closesub(toplevel_osrs_stretch:overlay_atmosphere);
 
 ## Odo's record overlay with his patrol (written by the NPC editor's Movement tab)
 
-`server/scripts/edited/thistle_shepherd/configs/thistle_shepherd.npc`
+`server/scripts/<world>/edited/thistle_shepherd/configs/thistle_shepherd.npc`
 
 ```
 [thistle_shepherd]

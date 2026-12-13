@@ -390,7 +390,7 @@ tile: *Placed npc thistle_elder at 4686,3659 L0*. The first spawn turns on
 
 ![Odo's patrol route](../res/quest_tutorial/07_patrol.png)
 
-The route is written to `server/scripts/edited/thistle_shepherd/configs/thistle_shepherd.npc`
+The route is written to `server/scripts/<world>/edited/thistle_shepherd/configs/thistle_shepherd.npc`
 (`defaultmode=patrol`, `patrol1..4`, `maxrange`). Greyfang is not placed on
 the map: the quest spawns him in the den.
 
@@ -648,7 +648,7 @@ the cell under the pointer).
    next entry.*
 6. **Create**, then Save all.
 
-It writes `server/scripts/edited/thistle_den/scripts/thistle_den.rs2`, a
+It writes `server/scripts/<world>/edited/thistle_den/scripts/thistle_den.rs2`, a
 working enter / spawn / exit script with a header that repeats where the
 template and the copies are.
 
@@ -949,5 +949,5 @@ removes a scratch lane you no longer need without touching the base tree.
 ## Appendix: the scripts
 
 `server/scripts/osrs243/quests/quest_thistlewick/scripts/quest_thistlewick.rs2` and
-`server/scripts/edited/thistle_den/scripts/thistle_den.rs2` in the
+`server/scripts/<world>/edited/thistle_den/scripts/thistle_den.rs2` in the
 `thistlewick` lane, in full: see [QUEST_TUTORIAL_SCRIPTS.md](QUEST_TUTORIAL_SCRIPTS.md).
