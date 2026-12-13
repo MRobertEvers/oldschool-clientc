@@ -48,9 +48,10 @@ NPC=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc
 SPAWN=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.spawn
 SCRIPT=server/scripts/osrs243/areas/lumbridge/scripts/bob.rs2
 ALLNPC=configs/osrs243/all.npc
+ALLENUM=configs/osrs243/all.enum
 mkdir -p "$SCR/orig"
-for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
-restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
+for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
+restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
 # ... and the scripts directory compiled from the restored tree again, since
 # the steps compiled edited sources into it.
 cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]} 2>/dev/null; done
@@ -232,6 +233,53 @@ if [ -n "$OTHER_RC" ]; then
   build; send new reload; answer new > "$SCR/world_back.answer"
   [ "$(status new)" = 0 ]; check $? "world: this world rebuilt and reloaded"
 fi
+
+# ---- a pair in folders of its own (control version 2: RELOAD names them) ----
+# An editor builds every pair into a new folder (Windows cannot replace a
+# cache a server holds open) and names it in the reload. Applied: the world
+# runs the new folder's pair and holds nothing of the old one open (it can
+# be deleted). RESTART_NEEDED or FAILED: it keeps the folder it ran, and
+# holds nothing of the refused one.
+GEN=$SCR/gen
+open_in(){ # dir: 0 when the server-cache world holds a file under it open
+  ls -l /proc/${PID[new]}/fd 2>/dev/null | grep -q -- "-> $1/"; }
+rm -rf "$GEN"; mkdir -p "$GEN/1" "$GEN/2" "$GEN/3" # torirspack stages beside each output
+open_in "$SRV" && open_in "$CLI"; check $? "folders: the world holds the pair it runs ($SRV, $CLI)"
+sed -i '/^\[man\]$/,/^hitpoints=/ s/^hitpoints=[0-9]*$/hitpoints=11/' "$TREE/$NPC"
+build "$RC" "$GEN/1/client" "$GEN/1/server"; check $? "folders: generation 1 built into folders of its own"
+send new reload server "$GEN/1/server" client "$GEN/1/client"; answer new > "$SCR/gen1.answer"
+[ "$(status new)" = 0 ] && grep -q "switching from $SRV to $GEN/1/server" "$SCR/gen1.answer"
+check $? "folders: a RELOAD naming generation 1 switched to it ($(grep '^counts' $SCR/gen1.answer))"
+grep -q "client cache: unchanged .* now served from $GEN/1/client" "$SCR/gen1.answer"
+check $? "folders: the same client cache in a new folder is served from it"
+send new dump "$SCR/gen1.new.dump"; grep -q " man hp 11 " "$SCR/gen1.new.dump"; check $? "folders: man has 11 hitpoints"
+! open_in "$SRV" && ! open_in "$CLI"; check $? "folders: nothing of the old pair is open any more"
+open_in "$GEN/1/server" && open_in "$GEN/1/client"; check $? "folders: generation 1's server and client caches are open"
+# A boot-only change (an enum, read at boot): RESTART_NEEDED, generation 1 kept.
+sed -i '0,/^val=0,15 fps$/ s/^val=0,15 fps$/val=0,16 fps/' "$TREE/$ALLENUM"
+build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (an enum changed) built"
+send new reload server "$GEN/2/server" client "$GEN/2/client"; answer new > "$SCR/gen2.answer"
+[ "$(status new)" = 1 ]; check $? "folders: generation 2 is RESTART_NEEDED ($(grep '^restart' $SCR/gen2.answer | head -1))"
+open_in "$GEN/1/server" && open_in "$GEN/1/client" && ! open_in "$GEN/2/server" && ! open_in "$GEN/2/client"
+check $? "folders: RESTART_NEEDED: generation 1 still open, nothing of generation 2"
+# Half of one pair and half of another: FAILED (stamp), generation 1 kept.
+send new reload server "$GEN/2/server" client "$GEN/1/client"; answer new > "$SCR/gen_mixed.answer"
+[ "$(status new)" = 2 ] && grep -q "pair (stamp" "$SCR/gen_mixed.answer"; check $? "folders: two builds' halves are FAILED (stamp)"
+open_in "$GEN/1/server" && ! open_in "$GEN/2/server"; check $? "folders: FAILED: generation 1 still open, nothing of generation 2"
+send new reload server "$GEN/2/server"; answer new > "$SCR/gen_half.answer"
+[ "$(status new)" = 2 ] && grep -q "a pair is switched whole" "$SCR/gen_half.answer"; check $? "folders: a server cache named without its client cache is FAILED"
+# The enum back, a client-visible edit instead: applied, archives invalidated.
+cp "$SCR/orig/all.enum" "$TREE/$ALLENUM"
+sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of the generations/' "$TREE/$ALLNPC"
+build "$RC" "$GEN/3/client" "$GEN/3/server"; check $? "folders: generation 3 (a client edit) built"
+send new reload server "$GEN/3/server" client "$GEN/3/client"; answer new > "$SCR/gen3.answer"
+[ "$(status new)" = 0 ] && grep -q "client cache: master index" "$SCR/gen3.answer"; check $? "folders: generation 3 applied, its client cache's archives invalidated"
+! open_in "$GEN/1/server" && ! open_in "$GEN/1/client" && open_in "$GEN/3/server" && open_in "$GEN/3/client"
+check $? "folders: generation 1 closed, generation 3 open"
+rm -rf "$GEN/1" "$GEN/2"; check $? "folders: the old generations are deleted under the running world"
+send new reload; answer new > "$SCR/gen3_again.answer"
+[ "$(status new)" = 0 ]; check $? "folders: an unnamed RELOAD re-reads the running pair (generation 3) in place"
+cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
 
 send old quit; send new quit
 echo "servcache-reload: $CHECKS checks, $FAILS failed ($(( $(date +%s) - t0 )) s)"

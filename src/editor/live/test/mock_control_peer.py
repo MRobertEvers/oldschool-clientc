@@ -20,6 +20,12 @@ Environment:
     MOCK_PEER_NO_PLAYERS  when set, behave as a server older than CTL_PLAYERS:
                       no CTL_FACT_PLAYERS after HELLO, and CTL_PLAYERS closes
                       the connection (an unknown frame)
+    MOCK_PEER_CTL_MAX  the newest control version this "server" speaks
+                      (default 2). 1 is a server older than the pair folders:
+                      a version-2 HELLO is refused, answered with version 1.
+                      A version-2 link's RELOAD ends in the server and client
+                      cache folders to switch to (logged as server_dir,
+                      client_dir).
 
 Cheat lines steer the next reload (they are answered like any cheat):
     failnext     the next RELOAD answers status 1
@@ -134,6 +140,7 @@ def serve(conn, world):
     if first is None or first[0] != 0xED:
         log({"event": "bad-select", "byte": None if first is None else first[0]})
         return
+    link_version = 1
     while True:
         head = recv_exact(conn, 8)
         if head is None:
@@ -149,9 +156,15 @@ def serve(conn, world):
             version = r.u32()
             ticket = r.string()
             wanted = os.environ.get("MOCK_PEER_TICKET")
-            ok = 1 if version == 1 and (wanted is None or ticket == wanted) else 0
+            newest = int(os.environ.get("MOCK_PEER_CTL_MAX", "2"))
+            spoken = 1 <= version <= newest
+            ok = 1 if spoken and (wanted is None or ticket == wanted) else 0
+            link_version = version
             log({"req": "hello", "version": version, "ticket": ticket, "ok": ok})
-            conn.sendall(frame(F_HELLO, u32(1) + u32(ok) + string("mockworld") + u32(len(world.online))))
+            # As the real server: the editor's own version when it speaks it,
+            # else its newest.
+            conn.sendall(frame(F_HELLO, u32(version if spoken else newest) + u32(ok) + string("mockworld")
+                               + u32(len(world.online))))
             if not ok:
                 return
             if not os.environ.get("MOCK_PEER_NO_PLAYERS"):
@@ -167,8 +180,13 @@ def serve(conn, world):
             archives = [[r.u32(), r.u32()] for _ in range(r.u32())]
             squares = [[r.i32(), r.i32()] for _ in range(r.u32())]
             spawns = [r.string() for _ in range(r.u32())]
+            server_dir = client_dir = None
+            if link_version >= 2:
+                server_dir = r.string()
+                client_dir = r.string()
             log({"req": "reload", "manifest": manifest, "archives": archives, "squares": squares,
-                 "spawns": spawns, "well_formed": r.done()})
+                 "spawns": spawns, "server_dir": server_dir, "client_dir": client_dir,
+                 "well_formed": r.done()})
             if world.drop_next:
                 world.drop_next = False
                 log({"event": "dropped"})

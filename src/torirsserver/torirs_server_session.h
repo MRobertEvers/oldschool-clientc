@@ -283,6 +283,16 @@ int
 ToriRSServer_SessionJs5Reload(void);
 
 /**
+ * The reload that switches the world to a pair in other folders: serve
+ * `client_dir` from now on (Js5ServerCacheReloadFrom), every handle into the
+ * old folder closed. Under TORIRSSERVER_JS5_CACHE the store is that folder's
+ * and is re-read in place, as ToriRSServer_SessionJs5Reload. 1, or 0 when
+ * `client_dir` does not validate and the old contents are still served.
+ */
+int
+ToriRSServer_SessionJs5Switch(const char* client_dir);
+
+/**
  * The CRC of each reference table the JS5 store serves, as its master index
  * (255/255) states it: `crc[i]` for index i, 0 for an index it does not have.
  * Returns the entry count (at most `capacity`), or 0 when no store opens.

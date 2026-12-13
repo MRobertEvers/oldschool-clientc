@@ -223,9 +223,9 @@ On the game port, first byte `0xED` selects the control link (`'G'` is HTTP, `15
 
 | req | payload | answer |
 |---|---|---|
-| `CTL_HELLO 1` | `u32 version=1, string ticket` (empty when no gate) | `CTL_FACT_HELLO 129`: `u32 version, u32 ok, string server_name, u32 players` |
+| `CTL_HELLO 1` | `u32 version` (2; a server takes 1 and 2 and answers with the version asked), `string ticket` (empty when no gate) | `CTL_FACT_HELLO 129`: `u32 version, u32 ok, string server_name, u32 players` |
 | `CTL_STATUS 2` | — | `CTL_FACT_STATUS 130`: `u32 players, u32 tick, string script_pack_stamp, string servpack_stamp, u32 stale_count, stale rows (string path)` |
-| `CTL_RELOAD 3` | `string script_manifest_path, u32 n, n × (u32 index, u32 archive), u32 m, m × (i32 map_x, i32 map_z), u32 k, k × string spawn_file` | zero or more `CTL_FACT_LINE 131` (string), then `CTL_FACT_RELOAD_DONE 132`: `u32 status, u32 scripts_swapped, u32 groups_replaced, u32 squares_reloaded, u32 spawns_changed, u32 restart_needed_count, rows (string reason)` |
+| `CTL_RELOAD 3` | `string script_manifest_path, u32 n, n × (u32 index, u32 archive), u32 m, m × (i32 map_x, i32 map_z), u32 k, k × string spawn_file`; version 2 adds `string server_cache_dir, string client_cache_dir`: the pair to switch to (a world's editor builds each pair into `<live>/pair/<generation>/`), both empty for the running pair's folders | zero or more `CTL_FACT_LINE 131` (string), then `CTL_FACT_RELOAD_DONE 132`: `u32 status, u32 scripts_swapped, u32 groups_replaced, u32 squares_reloaded, u32 spawns_changed, u32 restart_needed_count, rows (string reason)` |
 | `CTL_CHEAT 4` | `string player, string line` | `CTL_FACT_LINE` rows, then `CTL_FACT_STATUS` |
 | `CTL_SUBSCRIBE 5` | `string player, u32 n, n × u32 varp_id` (n=0 unsubscribes) | `CTL_FACT_VARS 133` whenever a value changes: `string player, u32 n, n × (u32 varp_id, i32 value)` |
 | `CTL_BYE 6` | — | — |

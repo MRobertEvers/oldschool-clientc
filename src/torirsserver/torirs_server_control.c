@@ -62,6 +62,9 @@ struct CtlConn
     int fd;
     int gated;
     int hello_ok;
+    /** The control version its accepted HELLO asked for: how its frames
+     *  read (TORIRSSERVER_CTL_VERSION). */
+    uint32_t version;
     int closing;
     uint8_t* in;
     int in_len;
@@ -460,6 +463,18 @@ ToriRSServer_Reload(
     if( ToriRSServer_ServCacheEnv() )
     {
         ToriRSServer_ServCacheReload(srv, request, result);
+        return;
+    }
+    /* A pair's folders mean nothing to a world on a server pack and script
+     * packs: reloading those instead would apply some other build. */
+    if( request->server_cache_dir[0] || request->client_cache_dir[0] )
+    {
+        ToriRSServer_ReloadLine(result,
+                                "this server did not boot from a server cache (%s): it cannot switch "
+                                "to the pair %s / %s; nothing applied",
+                                TORIRSSERVER_SERVCACHE_ENV, request->server_cache_dir,
+                                request->client_cache_dir);
+        result->status = TORIRSSERVER_RELOAD_FAILED;
         return;
     }
 
@@ -1032,7 +1047,8 @@ ctl_handle_hello(
     ctl_read_str(r, ticket, sizeof(ticket));
     if( r->bad )
         return;
-    c->hello_ok = version == TORIRSSERVER_CTL_VERSION;
+    c->hello_ok = version >= TORIRSSERVER_CTL_VERSION_MIN && version <= TORIRSSERVER_CTL_VERSION;
+    c->version = version;
     if( c->hello_ok && c->gated )
         c->hello_ok = ToriRSServer_GateTicketCheck(ticket, strlen(ticket), (long long)time(NULL),
                                                    who, sizeof(who));
@@ -1053,7 +1069,10 @@ ctl_handle_hello(
         }
     }
     frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_HELLO);
-    ctl_frame_u32(&frame, TORIRSSERVER_CTL_VERSION);
+    /* The editor's own version when this server speaks it (an editor checks
+     * the answer against its own), else the newest this one speaks: a
+     * refusal that says which. */
+    ctl_frame_u32(&frame, c->hello_ok ? version : TORIRSSERVER_CTL_VERSION);
     ctl_frame_u32(&frame, (uint32_t)c->hello_ok);
     ctl_frame_str(&frame, name && name[0] ? name : "torirsserver");
     ctl_frame_u32(&frame, (uint32_t)ctl_active_players(srv));
@@ -1123,6 +1142,13 @@ ctl_handle_reload(
         ctl_read_str(r, request->spawn_files[request->spawn_count],
                      sizeof(request->spawn_files[0]));
         request->spawn_count++;
+    }
+    /* Version 2 names the pair to switch to; a version-1 frame has no such
+     * fields, and its reload re-reads the running pair's folders. */
+    if( c->version >= 2 )
+    {
+        ctl_read_str(r, request->server_cache_dir, sizeof(request->server_cache_dir));
+        ctl_read_str(r, request->client_cache_dir, sizeof(request->client_cache_dir));
     }
     if( !r->bad )
     {

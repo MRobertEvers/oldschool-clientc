@@ -677,6 +677,36 @@ Editor_LiveRunOutcomeLine(
     return EDITOR_LIVE_RUN_DONE;
 }
 
+int
+Editor_LiveRestartOutcomeLine(
+    const struct Editor_LiveModel* model,
+    int seen_down,
+    char* out,
+    size_t out_size)
+{
+    assert(model);
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( model->state == TORIRSMAPED_LIVE_ATTACHED && seen_down )
+    {
+        snprintf(out, out_size, "Restart lane: the lane is up again: %s", model->message);
+        return 1;
+    }
+    if( model->state == TORIRSMAPED_LIVE_FAILED )
+    {
+        snprintf(out, out_size, "Restart lane: the lane did not come back: %s", model->message);
+        return 1;
+    }
+    /* The editor server refused the launch (the lane is left down). */
+    if( model->state == TORIRSMAPED_LIVE_DETACHED && strncmp(model->message, "not launched", 12) == 0 )
+    {
+        snprintf(out, out_size, "Restart lane: %s", model->message);
+        return 1;
+    }
+    return 0;
+}
+
 void
 Editor_LivePlayLine(
     const struct Editor_LiveModel* model,

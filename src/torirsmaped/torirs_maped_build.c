@@ -198,9 +198,33 @@ struct ToriRSMapEdJobs
     char build_tail[JOBS_BUILD_TAIL][JOBS_BUILD_TAIL_LINE];
     int build_tail_head;
     int build_tail_count;
+    /** The build's first diagnostic about a file (build_line_is_diagnostic),
+     *  kept whole: a compile error is followed by hundreds of warnings and
+     *  summaries, and the tail had lost it by the end (2026-12-13). */
+    char build_first_error[JOBS_BUILD_TAIL_LINE];
     /** The packs or client-cache build whose last run failed (0 none): the
      *  lane is not launched on what it left until that build passes. */
     uint32_t build_failed_what;
+
+    /* ---- a world's pair generations (torirs_maped_live.h, jobs_pair_*) ---- */
+    /** <live>/pair/generations.ini read (once per lane, on first use). */
+    int pair_loaded;
+    /** The last generation number given out: the next build's is one more. */
+    uint32_t pair_last;
+    /** The newest generation that built: what a launch boots (0 none). */
+    uint32_t pair_built;
+    /** The generation the lane's game server runs (0 none runs). */
+    uint32_t pair_running;
+    /** The generation the build in flight writes (0 none). */
+    uint32_t pair_building;
+    /** The generation a launch booted, until its HELLO makes it running. */
+    uint32_t pair_launching;
+    /** The generation the reload in flight names. */
+    uint32_t pair_reloading;
+    /** Folders the last sweep could not delete (Windows: still in use), and
+     *  when it ran (jobs_now_ms): the next one is tried a little later. */
+    int pair_garbage;
+    int64_t pair_swept_ms;
 
     /* ---- RUN ---- */
     uint32_t run_step;
@@ -631,16 +655,28 @@ ToriRSMapEd_BuildCommand(
     /* The manifest's pack revconfig, regenerated first (maped-pack-revconfig). */
     if( Editor_AllocPackRevconfig()[0] )
         build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
-    /* A world's RUN builds its pair; the server cache goes here
-     * (maped-world-pair, torirs_maped_live.c boots it). */
+    /* A world's RUN builds its pair into a folder of its own, the job's
+     * generation, its build state inside it (maped-world-pair;
+     * torirs_maped_live.c boots and reloads it), following the last good
+     * generation when there is one. */
     if( Editor_AllocActiveWorld() )
-        build_arg(out, "MAPED_LIVE_PAIR=%s/pair%s", lane->live_dir, "");
+    {
+        char generation[16];
+        assert(job->pair_generation > 0);
+        snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
+        build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", lane->live_dir, generation);
+        if( job->pair_previous > 0 )
+        {
+            snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
+            build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", lane->live_dir, generation);
+        }
+    }
     if( packs )
     {
         build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", lane->live_dir, "");
         build_arg(out, "SERVPACK_OUT=%s/servpack%s", lane->live_dir, "");
     }
-    if( client )
+    if( client && !Editor_AllocActiveWorld() )
     {
         build_arg(out, "MAPED_LIVE_CACHE=%s/cache%s", lane->live_dir, "");
         build_arg(out, "TORIRSSERVER_CACHE_BASE=%s%s", lane->base_cache, "");
@@ -1027,19 +1063,120 @@ build_has_word(
     return 0;
 }
 
+/** The program a line's first word names when it is `<program>:` or
+ *  `<program>[N]:` ("mingw32-make: ***", "/usr/bin/make[2]: Leaving",
+ *  "torirspack: ..."): its name without directory or ".exe", lower case,
+ *  into `out` ("" when the line does not start that way). */
+static void
+build_line_program(
+    const char* line,
+    char* out,
+    size_t out_size)
+{
+    const char* start;
+    const char* end;
+    const char* name;
+    size_t length;
+
+    out[0] = '\0';
+    while( *line == ' ' || *line == '\t' )
+        line++;
+    start = line;
+    end = start;
+    /* A Windows path's drive ("C:\...\mingw32-make.exe: ***") is not the
+     * colon after the program. */
+    if( ((start[0] | 0x20) >= 'a' && (start[0] | 0x20) <= 'z') && start[1] == ':'
+        && (start[2] == '/' || start[2] == '\\') )
+        end = start + 2;
+    while( *end && *end != ':' && *end != '[' && *end != ' ' && *end != '\t' )
+        end++;
+    if( end == start || (*end != ':' && *end != '[') )
+        return;
+    if( *end == '[' )
+    {
+        const char* close = strchr(end, ']');
+        if( !close || close[1] != ':' )
+            return;
+    }
+    name = start;
+    for( const char* p = start; p < end; p++ )
+        if( *p == '/' || *p == '\\' )
+            name = p + 1;
+    length = (size_t)(end - name);
+    if( length > 4 && (name[length - 4] == '.') && (name[length - 3] | 0x20) == 'e'
+        && (name[length - 2] | 0x20) == 'x' && (name[length - 1] | 0x20) == 'e' )
+        length -= 4;
+    if( length == 0 || length >= out_size )
+        return;
+    for( size_t i = 0; i < length; i++ )
+        out[i] = (char)(name[i] >= 'A' && name[i] <= 'Z' ? name[i] | 0x20 : name[i]);
+    out[length] = '\0';
+}
+
 /** make's own words about a failure ("make: *** [x] Error 2", "make[1]:
- *  Leaving directory") and step banners say nothing a person needs. */
+ *  Leaving directory", and on Windows "mingw32-make: *** ...") and step
+ *  banners say nothing a person needs. */
 static int
 build_line_is_noise(const char* line)
 {
+    char program[64];
+    size_t length;
+
     while( *line == ' ' || *line == '\t' )
         line++;
     if( !line[0] )
         return 1;
-    if( strncmp(line, "make", 4) == 0 && (line[4] == ':' || line[4] == '[') )
+    build_line_program(line, program, sizeof(program));
+    length = strlen(program);
+    if( length >= 4 && strcmp(program + length - 4, "make") == 0 )
         return 1;
     if( strncmp(line, "== ", 3) == 0 )
         return 1;
+    return 0;
+}
+
+/** 1 when `line` is one of the build's own tools speaking ("torirspack:
+ *  <dir> already holds a cache", "sscompile: 2 errors", "cachepack: ...",
+ *  a maped-* target's refusal): the reason a person needs, where make's
+ *  "Error 1" after it only says that something failed. */
+static int
+build_line_is_tool(const char* line)
+{
+    static const char* const tools[] = { "torirspack", "sscompile", "cachepack", "torirsserver",
+        "maped-world-pair", "maped-pack-revconfig", "maped-client-cache", "maped-lane-seed", NULL };
+    char program[64];
+
+    build_line_program(line, program, sizeof(program));
+    for( int t = 0; tools[t]; t++ )
+    {
+        if( strcmp(program, tools[t]) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
+/** 1 when `line` reads as a tool's diagnostic about a file, `<file>:<line>:`
+ *  and not a warning or a note: sscompile's "sscompile: quest.rs2:12: error:
+ *  unknown proc", cachepack's "torirslive.enum:16: duplicate config: x". */
+static int
+build_line_is_diagnostic(const char* line)
+{
+    const char* colon = strchr(line, ':');
+
+    if( build_line_is_noise(line) )
+        return 0;
+    while( colon )
+    {
+        const char* digit = colon + 1;
+        if( *digit >= '0' && *digit <= '9' )
+        {
+            while( *digit >= '0' && *digit <= '9' )
+                digit++;
+            if( *digit == ':' && colon > line )
+                return !build_has_word(digit, "warning") && !build_has_word(digit, "note:");
+        }
+        colon = strchr(colon + 1, ':');
+    }
     return 0;
 }
 
@@ -1051,7 +1188,7 @@ ToriRSMapEd_BuildFailureLine(
     size_t out_size)
 {
     static const char* const words[] = { "error", "failed", "refus", "cannot", "missing", "not found",
-        "lacks", "undefined", "unknown" };
+        "lacks", "undefined", "unknown", "already holds", "does not", "no such" };
     int fallback = -1;
 
     assert(out);
@@ -1060,6 +1197,32 @@ ToriRSMapEd_BuildFailureLine(
     if( count <= 0 )
         return 0;
     assert(lines);
+    /* The failing tool's own words first: a compiler's first diagnostic
+     * (the rest often follow from it), then the last line a tool of the
+     * build said about a failure. make's "*** [maped-world-pair] Error 1"
+     * was what a Windows RUN reported (2026-12-13), the torirspack line
+     * above it unread. */
+    for( int i = 0; i < count; i++ )
+    {
+        if( build_line_is_diagnostic(lines[i]) )
+        {
+            snprintf(out, out_size, "%s", lines[i]);
+            return 1;
+        }
+    }
+    for( int i = count - 1; i >= 0; i-- )
+    {
+        int failure = 0;
+        if( !build_line_is_tool(lines[i]) )
+            continue;
+        for( size_t w = 0; w < sizeof(words) / sizeof(words[0]); w++ )
+            failure |= build_has_word(lines[i], words[w]);
+        if( failure )
+        {
+            snprintf(out, out_size, "%s", lines[i]);
+            return 1;
+        }
+    }
     for( int i = count - 1; i >= 0; i-- )
     {
         if( build_line_is_noise(lines[i]) )
@@ -1564,9 +1727,13 @@ build_native_poll(
         build_native_servpack_diff(native, sink);
     if( native->job.what == TORIRSMAPED_BUILD_CLIENT_CACHE || native->job.what == TORIRSMAPED_BUILD_RUN )
     {
-        char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
         FILE* file;
-        snprintf(path, sizeof(path), "%s/cache/client.changed", native->lane.live_dir);
+        if( native->job.pair_generation > 0 )
+            snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->lane.live_dir,
+                (unsigned)native->job.pair_generation);
+        else
+            snprintf(path, sizeof(path), "%s/cache/client.changed", native->lane.live_dir);
         file = fopen(path, "rb");
         if( file )
         {
@@ -1953,6 +2120,13 @@ ToriRSMapEd_SetLane(
      * not boot it. */
     maped->jobs->restart_owed = 0;
     maped->jobs->restart_launch = 0;
+    /* This lane's generations are read from its own live dir, on first use
+     * (jobs_pair_load): nothing of the last lane's runs on this one. */
+    maped->jobs->pair_loaded = 0;
+    maped->jobs->pair_last = maped->jobs->pair_built = 0;
+    maped->jobs->pair_running = maped->jobs->pair_building = 0;
+    maped->jobs->pair_launching = maped->jobs->pair_reloading = 0;
+    maped->jobs->pair_garbage = 0;
     /* The last lane's unbuilt squares are in its own file already. */
     maped->jobs->unbuilt_square_count = 0;
     jobs_unbuilt_read(maped->jobs);
@@ -2161,6 +2335,8 @@ jobs_build_sink_line(
         else
             jobs->build_tail_head = (jobs->build_tail_head + 1) % JOBS_BUILD_TAIL;
     }
+    if( !jobs->build_first_error[0] && build_line_is_diagnostic(line) )
+        snprintf(jobs->build_first_error, sizeof(jobs->build_first_error), "%s", line);
 
     memset(&payload, 0, sizeof(payload));
     ToriRSMapEd_PutU32(&payload, maped->jobs->build_what);
@@ -2321,6 +2497,325 @@ jobs_build_prepare(
     return EDITOR_HOST_OK;
 }
 
+/* ---- a world's pair generations ---------------------------------------------
+ *
+ * Every build of a world's pair writes a folder of its own, <live>/pair/<n>/
+ * {client,server}, n one more than the last given out (torirs_maped_live.h):
+ * a cache cannot be replaced under a running server on Windows, so no build
+ * writes where the running world reads. The build state stays beside them
+ * (<live>/pair/pack.state), so a generation costs what a rebuild in place
+ * cost. Kept: the generation the game server runs and the newest that built
+ * (what a launch boots). Every other folder -- older builds, a failed or
+ * cancelled build's, and the single-folder layout's <live>/pair/server from
+ * before generations -- is deleted once nothing holds it; a folder Windows
+ * says is in use is tried again later, and never fails a RUN.
+ *
+ * A published pair folder is never modified, only deleted: a build that
+ * follows another may hard-link the previous generation's unchanged files
+ * into its own folder (torirspack --previous-*), so the delete is a plain
+ * unlink of the folder's own entries (jobs_empty_dir: never a truncate or a
+ * rewrite in place, never a link followed out of the folder), which leaves
+ * a file another generation shares intact. The game server holding nothing
+ * of a deleted generation (maped-live-e2e, /proc/<pid>/fd) still holds.
+ *
+ * NOT SAFE: two editor servers on one live dir give out the same numbers. */
+
+#define JOBS_PAIR_FILE "pair/generations.ini"
+
+static int64_t jobs_now_ms(void);
+
+/** 1 when the lane builds a world's pair (its builds take a generation). */
+static int
+jobs_pair_world(void)
+{
+    return Editor_AllocActiveWorld() != NULL;
+}
+
+/** <live>/pair/<generation>, or its `half` ("client", "server") when given. */
+static void
+jobs_pair_path(
+    const struct ToriRSMapEdJobs* jobs,
+    uint32_t generation,
+    const char* half,
+    char* out,
+    size_t out_size)
+{
+    assert(generation > 0);
+    if( half )
+        snprintf(out, out_size, "%s/pair/%u/%s", jobs->lane.live_dir, (unsigned)generation, half);
+    else
+        snprintf(out, out_size, "%s/pair/%u", jobs->lane.live_dir, (unsigned)generation);
+}
+
+/** The generation a folder name is (digits only), or 0 when it is none. */
+static uint32_t
+jobs_pair_number(const char* text)
+{
+    unsigned long value = 0;
+    if( !text[0] )
+        return 0;
+    for( const char* c = text; *c; c++ )
+    {
+        if( *c < '0' || *c > '9' || value > 100000000ul )
+            return 0;
+        value = value * 10 + (unsigned long)(*c - '0');
+    }
+    return (uint32_t)value;
+}
+
+static void
+jobs_pair_save(struct ToriRSMapEdJobs* jobs)
+{
+    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char temporary[TORIRSMAPED_LANE_PATH_MAX + 72];
+    FILE* file;
+    int ok = 1;
+
+    snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+    if( !jobs_make_parents(path) )
+        return;
+    jobs_mkdir(path);
+    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    file = fopen(temporary, "wb");
+    if( !file )
+    {
+        TORIRS_ERR("torirsmaped: cannot write %s\n", temporary);
+        return;
+    }
+    if( fprintf(file, "; The world's pair generations of this lane (torirsmaped/torirs_maped_build.c):\n"
+                      "; each build writes pair/<n>/; the next is last + 1; a launch boots built.\n"
+                      "last = %u\nbuilt = %u\n",
+            (unsigned)jobs->pair_last, (unsigned)jobs->pair_built)
+        < 0 )
+        ok = 0;
+    if( fclose(file) != 0 )
+        ok = 0;
+    if( !ok || build_replace_file(temporary, path) != 0 )
+        TORIRS_ERR("torirsmaped: cannot write %s\n", path);
+}
+
+/** The lane's generations, once: the file's numbers, the numbering carried
+ *  on past any folder a build left (a crash before the file was written),
+ *  and `built` only while its folder holds both halves. */
+static void
+jobs_pair_load(struct ToriRSMapEdJobs* jobs)
+{
+    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char line[256];
+    FILE* file;
+
+    if( jobs->pair_loaded || !jobs->have_lane )
+        return;
+    jobs->pair_loaded = 1;
+    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
+    file = fopen(path, "rb");
+    if( file )
+    {
+        while( fgets(line, sizeof(line), file) )
+        {
+            unsigned value;
+            if( sscanf(line, " last = %u", &value) == 1 )
+                jobs->pair_last = value;
+            else if( sscanf(line, " built = %u", &value) == 1 )
+                jobs->pair_built = value;
+        }
+        fclose(file);
+    }
+#if TORIRSMAPED_JOBS_NATIVE
+    {
+        DIR* dir;
+        struct dirent* entry;
+        snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+        dir = opendir(path);
+        while( dir && (entry = readdir(dir)) != NULL )
+        {
+            uint32_t const number = jobs_pair_number(entry->d_name);
+            if( number > jobs->pair_last )
+                jobs->pair_last = number;
+        }
+        if( dir )
+            closedir(dir);
+    }
+    if( jobs->pair_built > 0 )
+    {
+        char half[TORIRSMAPED_LANE_PATH_MAX + 64];
+        int whole = 1;
+        jobs_pair_path(jobs, jobs->pair_built, "server", half, sizeof(half));
+        whole &= access(half, F_OK) == 0;
+        jobs_pair_path(jobs, jobs->pair_built, "client", half, sizeof(half));
+        whole &= access(half, F_OK) == 0;
+        if( !whole )
+        {
+            TORIRS_LOG("torirsmaped: the lane's last built generation %u is gone; the lane is built again by "
+                       "the next RUN\n",
+                (unsigned)jobs->pair_built);
+            jobs->pair_built = 0;
+        }
+    }
+#endif
+    if( jobs->pair_last > 0 )
+        TORIRS_LOG("torirsmaped: world pair generations in %s/pair: last %u, built %u\n", jobs->lane.live_dir,
+            (unsigned)jobs->pair_last, (unsigned)jobs->pair_built);
+}
+
+#if TORIRSMAPED_JOBS_NATIVE
+/** Delete `path`, a folder of the lane's own, and everything under it (a
+ *  link is removed, never followed). 1 when it is gone. */
+static int
+jobs_remove_tree(const char* path)
+{
+    if( access(path, F_OK) != 0 )
+        return 1;
+    jobs_empty_dir(path);
+    (void)rmdir(path);
+    return access(path, F_OK) != 0;
+}
+#endif
+
+/** Delete every generation folder nothing needs: not the running one, the
+ *  newest built, the one being built, nor one a launch or a reload is
+ *  switching to; and the single-folder layout's pair/server. A folder that
+ *  will not go (Windows: the game server, or a stray process, still holds a
+ *  file in it) is counted and tried again by jobs_pair_service. */
+static void
+jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
+{
+#if TORIRSMAPED_JOBS_NATIVE
+    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    DIR* dir;
+    struct dirent* entry;
+    uint32_t doomed[64];
+    int doomed_count = 0;
+    int old_layout = 0;
+
+    if( !jobs->have_lane || !jobs_pair_world() )
+        return;
+    jobs_pair_load(jobs);
+    jobs->pair_swept_ms = jobs_now_ms();
+    jobs->pair_garbage = 0;
+    snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+    dir = opendir(path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        uint32_t const number = jobs_pair_number(entry->d_name);
+        if( strcmp(entry->d_name, "server") == 0 )
+            old_layout = 1;
+        if( number == 0 || number == jobs->pair_running || number == jobs->pair_built
+            || number == jobs->pair_building || number == jobs->pair_launching || number == jobs->pair_reloading )
+            continue;
+        if( doomed_count < (int)(sizeof(doomed) / sizeof(doomed[0])) )
+            doomed[doomed_count++] = number;
+        else
+            jobs->pair_garbage++; /* the next sweep */
+    }
+    closedir(dir);
+    for( int i = 0; i < doomed_count; i++ )
+    {
+        jobs_pair_path(jobs, doomed[i], NULL, path, sizeof(path));
+        if( jobs_remove_tree(path) )
+            TORIRS_LOG("torirsmaped: deleted the world pair generation %u (%s)\n", (unsigned)doomed[i], path);
+        else
+        {
+            if( jobs->pair_garbage++ == 0 )
+                TORIRS_LOG("torirsmaped: generation %u (%s) is still in use; deleting it later\n",
+                    (unsigned)doomed[i], path);
+        }
+    }
+    /* Before generations a world's server cache was <live>/pair/server (and
+     * its client cache <live>/cache, which a tree lane's live dir uses as
+     * its own and so is left). Nothing boots it any more. */
+    if( old_layout )
+    {
+        snprintf(path, sizeof(path), "%s/pair/server", jobs->lane.live_dir);
+        if( jobs_remove_tree(path) )
+            TORIRS_LOG("torirsmaped: deleted %s, a world pair of the layout before generations\n", path);
+        else
+            jobs->pair_garbage++;
+    }
+    /* The state every generation shared before each kept its own. */
+    snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->lane.live_dir);
+    (void)unlink(path);
+#else
+    (void)jobs;
+#endif
+}
+
+/** Once per service pass: the first sweep of a world's lane (leftovers of an
+ *  earlier editor server), then again every few seconds while something
+ *  would not delete. */
+static void
+jobs_pair_service(struct ToriRSMapEdJobs* jobs)
+{
+    if( !jobs->have_lane || !jobs_pair_world() )
+        return;
+    if( !jobs->pair_loaded )
+    {
+        jobs_pair_load(jobs);
+        jobs_pair_sweep(jobs);
+        return;
+    }
+    if( jobs->pair_garbage > 0 && jobs_now_ms() - jobs->pair_swept_ms >= 5000 )
+        jobs_pair_sweep(jobs);
+}
+
+/** A pair build starts: its generation, given out and written down before
+ *  the build writes a byte (a restarted editor server never reuses it). It
+ *  follows jobs->pair_built's folder (MAPED_PAIR_PREVIOUS), which the sweep
+ *  keeps while the build runs. */
+static uint32_t
+jobs_pair_begin(struct ToriRSMapEdJobs* jobs)
+{
+    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+
+    jobs_pair_load(jobs);
+    jobs->pair_last++;
+    jobs->pair_building = jobs->pair_last;
+    jobs_pair_save(jobs);
+    /* A folder of that number from an earlier editor server that crashed
+     * before writing the file: never the new build's. */
+#if TORIRSMAPED_JOBS_NATIVE
+    jobs_pair_path(jobs, jobs->pair_building, NULL, path, sizeof(path));
+    (void)jobs_remove_tree(path);
+#else
+    (void)path;
+#endif
+    return jobs->pair_building;
+}
+
+/** The pair build in flight ended: a good one is the newest built (what a
+ *  launch boots and the reload names); a failed or cancelled one's folder
+ *  goes, and no earlier generation is touched. */
+static void
+jobs_pair_end(
+    struct ToriRSMapEdJobs* jobs,
+    int ok)
+{
+    uint32_t const generation = jobs->pair_building;
+
+    if( generation == 0 )
+        return;
+    jobs->pair_building = 0;
+    if( ok )
+    {
+        jobs->pair_built = generation;
+        jobs_pair_save(jobs);
+    }
+    else
+    {
+#if TORIRSMAPED_JOBS_NATIVE
+        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+        jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
+        if( jobs_remove_tree(path) )
+            TORIRS_LOG("torirsmaped: the failed build's generation %u is deleted; the lane keeps generation %u\n",
+                (unsigned)generation, (unsigned)jobs->pair_built);
+#endif
+    }
+    jobs_pair_sweep(jobs);
+}
+
 /** Start `what`. On a refusal, FACT_BUILD_DONE says so at once. */
 static enum EditorHost_Status
 jobs_build_start(
@@ -2348,8 +2843,18 @@ jobs_build_start(
     else
     {
         status = jobs_build_prepare(maped, &job);
+        /* On a world every pair build writes a generation of its own. */
+        if( status == EDITOR_HOST_OK && jobs->have_lane && jobs_pair_world()
+            && (what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE
+                || what == TORIRSMAPED_BUILD_RUN) )
+        {
+            job.pair_generation = jobs_pair_begin(jobs);
+            job.pair_previous = jobs->pair_built;
+        }
         if( status == EDITOR_HOST_OK )
             status = jobs->runner.start(jobs->runner.ctx, &job);
+        if( status != EDITOR_HOST_OK )
+            jobs_pair_end(jobs, 0);
     }
     if( status != EDITOR_HOST_OK )
         return status;
@@ -2367,6 +2872,7 @@ jobs_build_start(
     jobs->build_archive_count = 0;
     jobs->build_tail_head = 0;
     jobs->build_tail_count = 0;
+    jobs->build_first_error[0] = '\0';
     return EDITOR_HOST_OK;
 }
 
@@ -2416,7 +2922,12 @@ jobs_build_failure_line(
     char* out,
     size_t out_size)
 {
-    const char* lines[JOBS_BUILD_TAIL];
+    const char* lines[JOBS_BUILD_TAIL] = { NULL };
+    if( jobs->build_first_error[0] )
+    {
+        snprintf(out, out_size, "%s", jobs->build_first_error);
+        return;
+    }
     for( int i = 0; i < jobs->build_tail_count; i++ )
         lines[i] = jobs->build_tail[(jobs->build_tail_head + i) % JOBS_BUILD_TAIL];
     (void)ToriRSMapEd_BuildFailureLine(lines, jobs->build_tail_count, out, out_size);
@@ -2446,6 +2957,12 @@ jobs_build_report_failure(
     }
     snprintf(line, sizeof(line), "the %s build failed; its last lines:", ToriRSMapEd_BuildWhatName(what));
     live_line(maped, line, (uint32_t)strlen(line));
+    /* Its first diagnostic first: the tail is often warnings after it. */
+    if( jobs->build_first_error[0] )
+    {
+        snprintf(line, sizeof(line), "  %s", jobs->build_first_error);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
     for( int i = first; i < jobs->build_tail_count; i++ )
     {
         const char* text = jobs->build_tail[(jobs->build_tail_head + i) % JOBS_BUILD_TAIL];
@@ -2467,8 +2984,12 @@ jobs_build_finished(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     uint32_t const what = jobs->build_what;
     int const for_run = jobs->build_for_run;
+    uint32_t const generation = jobs->pair_building;
 
     jobs->building = 0;
+    /* A world's generation: built, or its folder gone (the lane keeps the
+     * one it had). */
+    jobs_pair_end(jobs, status == EDITOR_HOST_OK);
     jobs_run_scratch_remove(maped);
     /* The squares a good client build had are in the lane's cache now. */
     if( status == EDITOR_HOST_OK && jobs->unbuilt_build_mark > 0 )
@@ -2513,6 +3034,20 @@ jobs_build_finished(
     }
     if( status != EDITOR_HOST_OK )
         jobs_build_report_failure(maped, what);
+    /* The generation's outcome, in the Live log in every build. */
+    if( generation > 0 )
+    {
+        char line[160];
+        if( status == EDITOR_HOST_OK )
+            snprintf(line, sizeof(line), "world pair: generation %u built", (unsigned)generation);
+        else if( jobs->pair_built > 0 )
+            snprintf(line, sizeof(line), "world pair: generation %u failed and is removed; kept generation %u, the last "
+                                         "good build", (unsigned)generation, (unsigned)jobs->pair_built);
+        else
+            snprintf(line, sizeof(line), "world pair: generation %u failed and is removed; no generation has built yet",
+                (unsigned)generation);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
     if( !for_run )
         return;
 
@@ -2548,8 +3083,18 @@ jobs_build_finished(
         else if( what == TORIRSMAPED_BUILD_CLIENT_CACHE )
             step = TORIRSMAPED_RUN_STEP_CLIENT_CACHE;
         /* RUN stops here: nothing is launched or reloaded on a failed build. */
-        snprintf(message, sizeof(message), "the %s build failed%s%s; nothing was launched or reloaded", which,
-            why[0] ? ": " : "", why);
+        if( generation > 0 && jobs->pair_built > 0 )
+            snprintf(message, sizeof(message),
+                "the world's pair build (generation %u) failed%s%s; nothing was reloaded: the lane keeps "
+                "generation %u, its last good build",
+                (unsigned)generation, why[0] ? ": " : "", why, (unsigned)jobs->pair_built);
+        else if( generation > 0 )
+            snprintf(message, sizeof(message),
+                "the world's pair build (generation %u) failed%s%s; nothing was launched or reloaded",
+                (unsigned)generation, why[0] ? ": " : "", why);
+        else
+            snprintf(message, sizeof(message), "the %s build failed%s%s; nothing was launched or reloaded",
+                which, why[0] ? ": " : "", why);
         jobs_run_finish(maped, status, step, message, NULL, NULL, 0);
         return;
     }

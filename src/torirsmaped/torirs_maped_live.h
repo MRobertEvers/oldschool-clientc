@@ -17,7 +17,7 @@
  * one 0xED byte selects the link, then frames `[u32 type][u32 length]
  * [payload]`, little-endian, strings `u32 len, bytes` (brief section 4):
  *
- *   CTL_HELLO 1       u32 version=1, string ticket  -> CTL_FACT_HELLO 129
+ *   CTL_HELLO 1       u32 version=2, string ticket  -> CTL_FACT_HELLO 129
  *                                                      u32 version, u32 ok,
  *                                                      string server_name,
  *                                                      u32 players
@@ -29,9 +29,9 @@
  *   CTL_RELOAD 3      string script_manifest_path,  -> CTL_FACT_LINE 131 (0+),
  *                     u32 n, n * (u32 index, u32 archive),   CTL_FACT_RELOAD_DONE 132
  *                     u32 m, m * (i32 map_x, i32 map_z),     u32 status, u32 scripts,
- *                     u32 k, k * string spawn_file           u32 groups, u32 squares,
- *                                                            u32 spawns,
- *                                                            u32 restart_count, rows
+ *                     u32 k, k * string spawn_file,          u32 groups, u32 squares,
+ *                     string server_cache_dir,               u32 spawns,
+ *                     string client_cache_dir                u32 restart_count, rows
  *   CTL_CHEAT 4       string player, string line    -> CTL_FACT_LINE rows,
  *                                                      then CTL_FACT_STATUS
  *   CTL_SUBSCRIBE 5   string player, u32 n, n * varp -> CTL_FACT_VARS 133 on change
@@ -61,6 +61,26 @@
  * RESTART_NEEDED (it applied nothing: RUN_DONE step RUN_STEP_RESTART), until
  * a launch of the lane -- Restart lane -- boots the server on that build:
  * at its HELLO what that build had leaves the pending lists.
+ *
+ * Control version 2 (the version-1 frames plus two strings at the end of
+ * CTL_RELOAD): a WORLD's build writes every pair into a folder of its own,
+ * `<live>/pair/<generation>/{server,client}` (Windows cannot replace a cache
+ * a running server holds open), and the reload names the folders to switch
+ * to; empty, the server re-reads the folders it runs (a tree lane). A
+ * version-1 server refuses the version-2 HELLO -- the editor says "the game
+ * server speaks control version 1" -- rather than reload the folder it
+ * booted and ignore the one named.
+ *
+ * The generations of a world's lane (jobs_pair_*, torirs_maped_live.c): the
+ * editor server keeps the last number it gave out in `<live>/pair/
+ * generations.ini` with the newest that built (a restarted editor server
+ * goes on from there); a launch boots the newest that built; a reload that
+ * applied makes the folder it named the running one; every other folder,
+ * a failed build's included, is deleted once nothing holds it (retried
+ * while Windows says it is in use). In a world's lane no js5_server is
+ * started: the game server's own JS5 store (on the game port) serves the
+ * play client, so the client cache a client is served switches at the very
+ * tick the world does, before the CACHE_INVALIDATE that tells it to ask.
  *
  * Editor frames (live-editor's requests 53..64 / facts 173..190):
  *
@@ -169,7 +189,8 @@ ToriRSMapEd_LiveFocusName(
 enum
 {
     TORIRSMAPED_CTL_SELECT_BYTE = 0xED,
-    TORIRSMAPED_CTL_VERSION = 1,
+    /* 2: CTL_RELOAD names the pair's folders (above). */
+    TORIRSMAPED_CTL_VERSION = 2,
 
     TORIRSMAPED_CTL_HELLO = 1,
     TORIRSMAPED_CTL_STATUS = 2,
@@ -207,6 +228,11 @@ struct ToriRSMapEdLiveTarget
     int launch;
     char host[256];
     int port;
+    /** A world's launch: the generation's server and client caches the game
+     *  server boots (TORIRSSERVER_SERVER_CACHE, TORIRSSERVER_CACHE). Empty
+     *  for a tree lane (its live dir's servpack, scripts and cache). */
+    char server_cache[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char client_cache[TORIRSMAPED_LANE_PATH_MAX + 64];
 };
 
 /**

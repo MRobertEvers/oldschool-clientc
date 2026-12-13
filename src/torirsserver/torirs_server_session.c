@@ -386,6 +386,19 @@ ToriRSServer_SessionJs5Reload(void)
 }
 
 int
+ToriRSServer_SessionJs5Switch(const char* client_dir)
+{
+    char const* override = getenv("TORIRSSERVER_JS5_CACHE");
+
+    assert(client_dir);
+    if( override && override[0] )
+        return ToriRSServer_SessionJs5Reload();
+    if( !g_js5 )
+        return 1;
+    return Js5ServerCacheReloadFrom(g_js5, client_dir) > 0;
+}
+
+int
 ToriRSServer_SessionJs5ReferenceCrcs(
     uint32_t* crc,
     int capacity)
