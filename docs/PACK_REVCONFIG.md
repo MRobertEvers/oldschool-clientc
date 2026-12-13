@@ -2663,8 +2663,19 @@ records). What is reused, each only where its inputs are provably the same:
   `<old>/server` (a one-file group has no trailer: its stored bytes are the
   container a fresh pack writes).
 
-`TORIRSPACK_REUSE_WHY=1` names, on stderr, the read that kept a unit from being
-reused, and why the configs index was packed.
+**Why a unit was not reused** is printed, one line each: `torirspack: the
+session not reused (every index is packed): <path>: <what moved>` (size,
+mtime, gone, new, a directory's names, bytes under the same stamp), likewise
+for an index, the server's gathering and the client folder; with
+`TORIRSPACK_REUSE_WHY=1` also for every group, and why the configs index was
+packed. Two things that made an editor Submit rebuild everything
+(2026-12-13, the live end to end): its content tree is a mirror of one
+symlink per file, and a walk asked stat() for each link's kind, which a
+following build notes as a read of that file (every .rs2 became a session
+read: rscache_dirkind.h now follows a link with fstatat()); and the first
+spawn in a square creates a `.spawn` file in a folder whose listing the
+session reads (a directory's signature leaves out `.rs2` and `.spawn` names:
+no reused unit reads those by listing).
 
 **What "unchanged" means: size, full-resolution mtime, and the racy rule.**
 Every shortcut above, and sscompile's (its sources and inputs in its state,

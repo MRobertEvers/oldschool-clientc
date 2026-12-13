@@ -48,8 +48,24 @@ name_order(
     return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
+/* A name no unit a following build reuses reads by listing: an .rs2 (a script
+ * source: sscompile compiles it, and torirspack reads the compiled blobs, each
+ * by its own read) or a .spawn (read fresh by every build's spawn pass). Left
+ * out of a directory's signature, a spawn file the editor creates beside the
+ * records of a world's folder no longer moves the session (2026-12-13: the
+ * first spawn in a square rebuilt the whole pair). */
+static int
+dir_name_ignored(const char* name)
+{
+    size_t length = strlen(name);
+
+    return (length > 4 && strcmp(name + length - 4, ".rs2") == 0) ||
+           (length > 6 && strcmp(name + length - 6, ".spawn") == 0);
+}
+
 /* A directory's names, sorted, folded into one hash; its entry count in
- * `*out_count`. 0 when it does not list. "." and ".." are not names. */
+ * `*out_count`. 0 when it does not list. "." and ".." are not names, nor is a
+ * name dir_name_ignored says no reused unit reads by listing. */
 static int
 dir_signature(
     const char* path,
@@ -67,7 +83,8 @@ dir_signature(
         return 0;
     while( (entry = readdir(handle)) != NULL )
     {
-        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
+            dir_name_ignored(entry->d_name) )
             continue;
         if( count == capacity )
         {

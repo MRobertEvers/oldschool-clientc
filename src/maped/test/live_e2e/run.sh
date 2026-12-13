@@ -129,6 +129,17 @@ run() {
     run_done=$(grep '^RUN done' "$dir/run_$1.log" | tail -1)
     say "RUN ($1) took ${run_s}s: $run_done"
 }
+# budget <name>: a RUN that follows the previous generation and changes no
+# record, square or name (a script body, a spawn row) is a build in seconds
+# (docs/PACK_REVCONFIG.md, "A build that follows another"): it fails past
+# LIVE_E2E_SUBMIT_BUDGET seconds (30, generous on an idle machine), and prints
+# why torirspack did not reuse what it did not (its "not reused" lines).
+budget() {
+    limit=${LIVE_E2E_SUBMIT_BUDGET:-30}
+    check "RUN ($1) builds within ${limit}s, following the previous generation" \
+        $(ok $([ "$run_s" -le "$limit" ]; echo $?)) \
+        "${run_s}s; $(grep -h 'not reused\|asset group(s) taken\|linked from' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')"
+}
 pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
 # The world's pair generations (torirs_maped_live.h): the folders there now,
 # the newest built (generations.ini), and the lane's game server's pid.
@@ -297,6 +308,7 @@ if part script; then
     gen_before=$(built); gen_next=$(next_gen)
     run script
     check "RUN (script) finishes every step" $(ok $run_rc) "$run_done"
+    budget script
     switched script "$gen_next" "$gen_before"
     check "RUN (script)'s build followed generation $gen_before (torirspack --previous-*), its state in its own folder" \
         $(ok $(has "$dir/run_script.log" "--previous-client $dir/lane/pair/$gen_before/client" \
@@ -453,6 +465,7 @@ if part spawn; then
     gen_before=$(built); gen_next=$(next_gen)
     run spawn
     check "RUN (spawn) finishes every step" $(ok $run_rc) "$run_done"
+    budget spawn
     switched spawn "$gen_next" "$gen_before"
     check "RUN (spawn) changed the spawns" $(ok $(echo "$run_done" | grep -q 'spawns_changed [1-9]'; echo $?)) ""
     wait_state "elder=1" 60
@@ -465,6 +478,7 @@ if part spawn; then
     gen_before=$(built); gen_next=$(next_gen)
     run unspawn
     check "RUN (unspawn) finishes every step" $(ok $run_rc) "$run_done"
+    budget unspawn
     switched unspawn "$gen_next" "$gen_before"
     wait_state "elder=0" 60
     check "the bot sees the elder go" $(ok $?) "$(bot_state)"
