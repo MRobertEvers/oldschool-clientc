@@ -222,16 +222,67 @@ app_rebuild_world_map(
     if( !app->world->minimap )
         return;
 
-    argb =
-        minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, &pixel_w, &pixel_h);
-    assert(argb);
+    argb = app_minimap_bake_level(app, level, &pixel_w, &pixel_h);
     minimap_dirty_clear(app->world->minimap);
 
-    /* Reference drawDetail plots loc mapscene sprites (trees, rocks, altars, …)
-     * into the same minimap image as the tiles/walls. */
-    app_bake_mapscenes(app, argb, pixel_w, pixel_h, level, 0, 0, pixel_w, pixel_h);
-
     app_world_map_publish(app, argb, pixel_w, pixel_h, level);
+}
+
+/*
+ * THE MINIMAP BAKE, without a player: the loaded window's map for one level,
+ * tiles and walls (minimap_bake_argb), then the loc mapscene sprites (trees,
+ * rocks, altars, ...) over them -- reference drawDetail plots both into one
+ * image. The game's minimap bakes through this for the player's level and
+ * the map editor's Minimap view (app/app_editor_minimap.c) for the view
+ * state's active level, so the two cannot draw a tile differently. It leaves
+ * the minimap's dirty list alone: whoever consumes the list clears it.
+ */
+uint32_t*
+app_minimap_bake_level(
+    struct App* app,
+    int level,
+    int* out_w,
+    int* out_h)
+{
+    uint32_t* argb;
+
+    assert(app);
+    assert(app->world);
+    assert(app->world->minimap);
+    assert(out_w);
+    assert(out_h);
+    argb = minimap_bake_argb(app->world->minimap, level, app->world->tile_flags, out_w, out_h);
+    assert(argb);
+    app_bake_mapscenes(app, argb, *out_w, *out_h, level, 0, 0, *out_w, *out_h);
+    return argb;
+}
+
+/* One tile of a map app_minimap_bake_level drew, from the tile as it is now:
+ * its 4x4 pixels as a full bake draws them, then the mapscene icons over it,
+ * clipped to it. */
+void
+app_minimap_redraw_tile(
+    struct App* app,
+    uint32_t* argb,
+    int pw,
+    int ph,
+    int level,
+    int sx,
+    int sz)
+{
+    struct Minimap* mm;
+    int x;
+    int y;
+
+    assert(app);
+    assert(app->world);
+    assert(app->world->minimap);
+    assert(argb);
+    mm = app->world->minimap;
+    x = sx * 4;
+    y = (mm->height - sz) * 4;
+    minimap_bake_redraw_tile(mm, argb, pw, ph, level, app->world->tile_flags, sx, sz);
+    app_bake_mapscenes(app, argb, pw, ph, level, x, y, x + 4, y + 4);
 }
 
 /*
@@ -268,13 +319,7 @@ app_redraw_world_map_tiles(
     assert(argb);
     memcpy(argb, baked->pixels_argb, (size_t)pw * (size_t)ph * sizeof(uint32_t));
     for( int i = 0; i < mm->dirty_count; i++ )
-    {
-        int const x = mm->dirty_x[i] * 4;
-        int const y = (mm->height - mm->dirty_z[i]) * 4;
-
-        minimap_bake_redraw_tile(mm, argb, pw, ph, level, app->world->tile_flags, mm->dirty_x[i], mm->dirty_z[i]);
-        app_bake_mapscenes(app, argb, pw, ph, level, x, y, x + 4, y + 4);
-    }
+        app_minimap_redraw_tile(app, argb, pw, ph, level, mm->dirty_x[i], mm->dirty_z[i]);
     minimap_dirty_clear(mm);
     app_world_map_publish(app, argb, pw, ph, level);
     return 1;

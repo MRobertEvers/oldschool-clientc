@@ -313,6 +313,15 @@ UITreeSceneBridge_EnsureLocModel(struct UITreeSceneBridge* bridge, int loc_id);
 #define UITREE_SCENE_EDITOR_SHOT_BASE 0x4D000000
 #define UITREE_SCENE_EDITOR_SHOT_SLOTS 4
 
+/**
+ * The map editor's Minimap view (app/app_editor_minimap.c): one scene sprite
+ * per 64-tile block of the loaded window, base + block, block <
+ * EDITOR_MINIMAP_BLOCKS_MAX (36), each the same 256 px square so an atlas
+ * renderer reuses its place.
+ */
+#define UITREE_SCENE_EDITOR_MINIMAP_BASE 0x4E000000
+#define UITREE_SCENE_EDITOR_MINIMAP_SLOTS 36
+
 void
 UITreeSceneBridge_Init(
     struct UITreeSceneBridge* bridge,

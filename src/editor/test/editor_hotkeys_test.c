@@ -1177,7 +1177,7 @@ test_groups(void)
 {
     static const char* const k_want[] = { "File", "Edit", "Place", "Tools", "Building", "Stamps", "Brush", "Level",
         "Camera", "Picker", "Palette", "View", "Graph", "Camera path", "NPC editor", "Links",
-        "View layers" };
+        "View layers", "Minimap" };
     int const want = (int)(sizeof(k_want) / sizeof(k_want[0]));
     struct Editor_HotkeyGroups groups;
     int split = 0;

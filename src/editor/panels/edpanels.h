@@ -2785,4 +2785,126 @@ Editor_CamPath_Widgets(
     struct EditorUi* ui,
     struct Editor_CamPathWidgets* out);
 
+/* ---- the Minimap view (edpanel_minimap.c, editor/editor_minimap.h) ------- */
+
+/** The client's minimap of the loaded window, following the World view,
+ *  with its edits. App-bound (minimap_blocks). "minimap" */
+void
+Editor_Minimap_Register(struct EditorUi* ui);
+
+#define EDITOR_MINIMAP_INFO_ICONS 64
+#define EDITOR_MINIMAP_INFO_SQUARES 16
+
+/** The panel as data, for the agent's `minimap`. */
+struct Editor_MinimapInfo
+{
+    int open;
+    int tool;
+    int zoom;
+    double center_x;
+    double center_z;
+    int well_w;
+    int well_h;
+    /** The tiles the well shows, inclusive. */
+    int visible_x0;
+    int visible_z0;
+    int visible_x1;
+    int visible_z1;
+    int base_x;
+    int base_z;
+    int size;
+    int block_count;
+    int icon_count;
+    int icons_missing;
+    /** x, z, level, loc, mapelement of the first icons. */
+    int icons[EDITOR_MINIMAP_INFO_ICONS][5];
+    int icon_loc;
+    int edited_count;
+    int edited[EDITOR_MINIMAP_INFO_SQUARES][2];
+    int labelled;
+    int draw_us;
+    char reach[240];
+};
+
+/** 0 when this window has no Minimap view. */
+int
+Editor_Minimap_Describe(
+    struct EditorUi* ui,
+    struct Editor_MinimapInfo* out);
+
+/** What a press at absolute (x, z) does with the armed tool (Look leads the
+ *  World camera there). `dry_run` states the edit without applying it. The
+ *  return is the edit's count, 0 for nothing done, -1 refused; `message`
+ *  says which. */
+int
+Editor_Minimap_ClickTile(
+    struct EditorUi* ui,
+    int x,
+    int z,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Paint the Palette's floor picks on `count` absolute tiles (x, z pairs) at
+ *  the active level, one undo step. */
+int
+Editor_Minimap_Paint(
+    struct EditorUi* ui,
+    const int* tiles_xz,
+    int count,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Place marker loc `loc_id` (-1: the chosen one) as a map icon at (x, z). */
+int
+Editor_Minimap_PlaceIcon(
+    struct EditorUi* ui,
+    int loc_id,
+    int x,
+    int z,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** The floor at (x, z) and what recolouring it reaches (the count of tiles
+ *  in the loaded window); the write itself is refused (not built). */
+int
+Editor_Minimap_Recolour(
+    struct EditorUi* ui,
+    int x,
+    int z,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Arm a tool (enum EditorMinimapTool); 0 without the panel. */
+int
+Editor_Minimap_SetTool(
+    struct EditorUi* ui,
+    int tool);
+
+/** Follow on (1), off (0) or toggled (-1), through the view state. */
+int
+Editor_Minimap_SetFollow(
+    struct EditorUi* ui,
+    int follow);
+
+/** Zoom (> 0) and/or centre on an absolute tile. */
+int
+Editor_Minimap_SetView(
+    struct EditorUi* ui,
+    int zoom,
+    int has_center,
+    int center_x,
+    int center_z);
+
+/** HOOK for world map regeneration (a later package): square (map_x,
+ *  map_z)'s world map was rebuilt, so its "not on world map" mark clears. */
+void
+Editor_Minimap_WorldMapRegenerated(
+    struct EditorUi* ui,
+    int map_x,
+    int map_z);
+
 #endif

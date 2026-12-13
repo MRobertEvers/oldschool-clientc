@@ -22,6 +22,7 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_hotkeys.h"
+#include "editor/editor_minimap.h"
 #include "editor/editor_panel.h"
 #include "editor/map_editor_app.h"
 #include "editor/editor_ui.h"
@@ -1379,6 +1380,287 @@ verb_collision(struct AgentCtx* ctx)
     return AGENT_VERB_DONE;
 }
 
+/* ---- the Minimap view (package M; editor/editor_minimap.h) -------------------------------- */
+
+/** The Minimap view, or an error reply: NULL. Opens it when `open` asks. */
+static int
+agent_minimap_info(
+    struct AgentCtx* ctx,
+    struct EditorUi* eui,
+    struct Editor_MinimapInfo* info)
+{
+    if( !Editor_Minimap_Describe(eui, info) )
+    {
+        Agent_ReplyError(ctx, "this window has no Minimap view (it needs an App: a viewer or the main window)");
+        return 0;
+    }
+    return 1;
+}
+
+static void
+agent_write_minimap(
+    struct AgentJsonWriter* out,
+    struct App* app,
+    const struct Editor_MinimapInfo* info,
+    const struct EditorViewStateLink* link,
+    int hashes)
+{
+    const struct AppMinimapStats* stats = App_MapEditorMinimapStats(app);
+    int const visible[4] = { info->visible_x0, info->visible_z0, info->visible_x1, info->visible_z1 };
+    int const window[3] = { info->base_x, info->base_z, info->size };
+
+    AgentJsonW_KBool(out, "open", info->open);
+    AgentJsonW_KStr(out, "tool", EditorMinimap_ToolName(info->tool));
+    AgentJsonW_KBool(out, "follow", link->state.follow);
+    AgentJsonW_KInt(out, "level", link->state.active_level);
+    {
+        int const focus[2] = { link->state.focus_x, link->state.focus_z };
+        int const foot[4] = { link->state.footprint_x0, link->state.footprint_z0, link->state.footprint_x1,
+            link->state.footprint_z1 };
+        AgentJsonW_KInts(out, "focus", focus, 2);
+        AgentJsonW_KInts(out, "footprint_chunks", foot, 4);
+        /* Whether the well shows the whole footprint (what Follow keeps). */
+        AgentJsonW_KBool(out, "footprint_in_view",
+            link->state.footprint_x0 * 8 >= info->visible_x0 && (link->state.footprint_x1 + 1) * 8 - 1 <= info->visible_x1
+                && link->state.footprint_z0 * 8 >= info->visible_z0
+                && (link->state.footprint_z1 + 1) * 8 - 1 <= info->visible_z1);
+    }
+    AgentJsonW_KInt(out, "zoom", info->zoom);
+    AgentJsonW_KDbl(out, "center_x", info->center_x);
+    AgentJsonW_KDbl(out, "center_z", info->center_z);
+    AgentJsonW_KInts(out, "visible_tiles", visible, 4);
+    AgentJsonW_KInts(out, "window", window, 3);
+    AgentJsonW_KInt(out, "blocks", info->block_count);
+    AgentJsonW_KInt(out, "icon_count", info->icon_count);
+    AgentJsonW_KInt(out, "icons_loading", info->icons_missing);
+    AgentJsonW_Key(out, "icons");
+    AgentJsonW_ArrBegin(out);
+    /* x, z, level, loc, mapelement. */
+    for( int i = 0; i < info->icon_count && i < EDITOR_MINIMAP_INFO_ICONS; i++ )
+    {
+        AgentJsonW_ArrBegin(out);
+        for( int k = 0; k < 5; k++ )
+            AgentJsonW_Int(out, info->icons[i][k]);
+        AgentJsonW_ArrEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    AgentJsonW_KInt(out, "icon_loc", info->icon_loc);
+    AgentJsonW_Key(out, "not_on_world_map");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < info->edited_count && i < EDITOR_MINIMAP_INFO_SQUARES; i++ )
+    {
+        char name[24];
+        snprintf(name, sizeof(name), "m%d_%d", info->edited[i][0], info->edited[i][1]);
+        AgentJsonW_Str(out, name);
+    }
+    AgentJsonW_ArrEnd(out);
+    AgentJsonW_KBool(out, "labelled_revision", info->labelled);
+    AgentJsonW_KStr(out, "reach", info->reach);
+    AgentJsonW_KInt(out, "panel_us", info->draw_us);
+    AgentJsonW_KInt(out, "last_frame_us", (long long)App_LastFrameUs(app));
+    AgentJsonW_Key(out, "bake");
+    AgentJsonW_ObjBegin(out);
+    AgentJsonW_KBool(out, "valid", stats->valid);
+    AgentJsonW_KInt(out, "full_bakes", stats->full_bakes);
+    AgentJsonW_KInt(out, "tiles_redrawn", stats->tile_redraws);
+    AgentJsonW_KInt(out, "pictures_composed", stats->composes);
+    AgentJsonW_KInt(out, "bake_us", stats->bake_us);
+    AgentJsonW_KInt(out, "blocks_us", stats->frame_us);
+    if( hashes )
+    {
+        char text[16];
+        uint32_t const client = App_MapEditorMinimapClientHash(app, link->state.active_level);
+        snprintf(text, sizeof(text), "%08x", stats->bake_hash);
+        AgentJsonW_KStr(out, "view_hash", text);
+        snprintf(text, sizeof(text), "%08x", client);
+        AgentJsonW_KStr(out, "client_bake_hash", text);
+        AgentJsonW_KBool(out, "equal", stats->valid && stats->bake_hash == client);
+    }
+    AgentJsonW_ObjEnd(out);
+}
+
+static enum AgentVerbResult
+verb_minimap(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct Editor_MinimapInfo info;
+    struct EditorViewStateLink* link;
+    struct AgentJsonWriter* out;
+    const char* text = NULL;
+    int value = 0;
+    int got;
+    int hashes = 0;
+    int center[2];
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    link = App_MapEditorViewLink(ctx->app);
+    if( !link )
+    {
+        Agent_ReplyError(ctx, "this window has no editor session");
+        return AGENT_VERB_DONE;
+    }
+    if( !agent_minimap_info(ctx, eui, &info) )
+        return AGENT_VERB_DONE;
+    if( (got = Agent_ArgBool(ctx, "open", &value)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got && value != info.open )
+        (void)Editor_UiTogglePanel(eui, "minimap");
+    if( (got = Agent_ArgBool(ctx, "follow", &value)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+        (void)Editor_Minimap_SetFollow(eui, value);
+    if( (got = Agent_ArgString(ctx, "tool", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        int const tool = EditorMinimap_ToolByName(text);
+        if( tool < 0 )
+        {
+            Agent_ReplyError(ctx, "\"tool\" is look, paint, icon or recolour, not %s", text);
+            return AGENT_VERB_DONE;
+        }
+        (void)Editor_Minimap_SetTool(eui, tool);
+    }
+    if( (got = Agent_ArgInt(ctx, "zoom", &value)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+        (void)Editor_Minimap_SetView(eui, value, 0, 0, 0);
+    if( (got = Agent_ArgInts(ctx, "center", center, 2)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+        (void)Editor_Minimap_SetView(eui, 0, 1, center[0], center[1]);
+    if( Agent_ArgBool(ctx, "hashes", &hashes) < 0 )
+        return AGENT_VERB_DONE;
+    RedrawRequest_Raise(&ctx->app->redraw_request);
+    (void)Editor_Minimap_Describe(eui, &info);
+    out = Agent_ReplyBegin(ctx);
+    agent_write_minimap(out, ctx->app, &info, link, hashes > 0);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
+/** The edits' shared tail: what the panel said, and the minimap after. */
+static enum AgentVerbResult
+agent_minimap_reply(
+    struct AgentCtx* ctx,
+    struct EditorUi* eui,
+    int result,
+    int dry_run,
+    const char* message)
+{
+    struct Editor_MinimapInfo info;
+    struct AgentJsonWriter* out;
+    struct EditorViewStateLink* link = App_MapEditorViewLink(ctx->app);
+
+    RedrawRequest_Raise(&ctx->app->redraw_request);
+    if( !link || !agent_minimap_info(ctx, eui, &info) )
+        return AGENT_VERB_DONE;
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KStr(out, "message", message);
+    AgentJsonW_KInt(out, "result", result);
+    AgentJsonW_KBool(out, "dry_run", dry_run);
+    AgentJsonW_KBool(out, "refused", result < 0);
+    AgentJsonW_KInt(out, "unsaved", eui->editor ? Editor_DocHasUnsaved(&eui->editor->doc) : 0);
+    AgentJsonW_Key(out, "minimap");
+    AgentJsonW_ObjBegin(out);
+    agent_write_minimap(out, ctx->app, &info, link, 0);
+    AgentJsonW_ObjEnd(out);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
+static enum AgentVerbResult
+verb_minimap_click(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    int x = 0;
+    int z = 0;
+    int dry_run = 0;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    result = Editor_Minimap_ClickTile(eui, x, z, dry_run > 0, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, dry_run > 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_paint(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    int tiles[2 * 64];
+    int x = 0;
+    int z = 0;
+    int w = 1;
+    int h = 1;
+    int dry_run = 0;
+    int n = 0;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) || Agent_ArgInt(ctx, "w", &w) < 0
+        || Agent_ArgInt(ctx, "h", &h) < 0 || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    if( w < 1 || h < 1 || w * h > 64 )
+    {
+        Agent_ReplyError(ctx, "\"w\" x \"h\" is 1 to 64 tiles, not %d x %d", w, h);
+        return AGENT_VERB_DONE;
+    }
+    for( int dz = 0; dz < h; dz++ )
+        for( int dx = 0; dx < w; dx++ )
+        {
+            tiles[n * 2] = x + dx;
+            tiles[n * 2 + 1] = z + dz;
+            n++;
+        }
+    result = Editor_Minimap_Paint(eui, tiles, n, dry_run > 0, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, dry_run > 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_icon(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    int loc = -1;
+    int x = 0;
+    int z = 0;
+    int dry_run = 0;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "loc", &loc) < 0 || !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z)
+        || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    result = Editor_Minimap_PlaceIcon(eui, loc, x, z, dry_run > 0, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, dry_run > 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_recolour(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    int x = 0;
+    int z = 0;
+    int dry_run = 1;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    result = Editor_Minimap_Recolour(eui, x, z, dry_run != 0, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, dry_run != 0, message);
+}
+
 /* ---- the table ---------------------------------------------------------------------------- */
 
 const struct AgentVerb g_agent_verbs_editor[] = {
@@ -1405,6 +1687,20 @@ const struct AgentVerb g_agent_verbs_editor[] = {
     { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
         "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
         "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
+    { "minimap", "open follow tool zoom center hashes", AGENT_VERB_EDITOR, verb_minimap,
+        "The Minimap view as data: tool, follow, level, focus and footprint (in view or not), zoom and the tiles "
+        "shown, icons, squares not on the world map, the reach sentence, the bake's counters (hashes: the view's "
+        "bake against a fresh client bake of the level); with arguments, change them." },
+    { "minimap_click", "x z dry_run", AGENT_VERB_EDITOR, verb_minimap_click,
+        "A minimap press on absolute tile x, z with the armed tool (look: the World camera's focus moves there)." },
+    { "minimap_paint", "x z w h dry_run", AGENT_VERB_EDITOR, verb_minimap_paint,
+        "Paint the Palette's floor picks on the w x h tiles from x, z at the active level: one undo step; "
+        "dry_run states the kind and reach only." },
+    { "minimap_icon", "loc x z dry_run", AGENT_VERB_EDITOR, verb_minimap_icon,
+        "Place marker loc `loc` (a loc type with mapfunction=) as a map icon at x, z: a shape-22 loc in the .jl2." },
+    { "minimap_recolour", "x z dry_run", AGENT_VERB_EDITOR, verb_minimap_recolour,
+        "The floor under x, z and what recolouring it reaches (its record, the tiles of the window using it); "
+        "the write itself is not built." },
     { NULL, NULL, 0, NULL, NULL },
 };
 

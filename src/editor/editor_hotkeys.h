@@ -445,6 +445,14 @@ enum Editor_HotkeyAction
     EDITOR_HK_COLLISION_TOGGLE_BLOCK,
     EDITOR_HK_COLLISION_SELECT_LOC,
     EDITOR_HK_COLLISION_OPEN_RECORD,
+    /* The Minimap view (editor_minimap.h): the panel, Follow and its four
+     * tools, in EditorMinimapTool's order. Unbound. */
+    EDITOR_HK_MINIMAP_PANEL,
+    EDITOR_HK_MINIMAP_FOLLOW,
+    EDITOR_HK_MINIMAP_TOOL_LOOK,
+    EDITOR_HK_MINIMAP_TOOL_PAINT,
+    EDITOR_HK_MINIMAP_TOOL_ICON,
+    EDITOR_HK_MINIMAP_TOOL_RECOLOUR,
     EDITOR_HK_COUNT
 };
 

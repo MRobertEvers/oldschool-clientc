@@ -1825,6 +1825,10 @@ static struct
     int base_x;
     int base_z;
     uint32_t bake_serial;
+    /* The focus the state held after this view last wrote it. */
+    int focus_valid;
+    int focus_x;
+    int focus_z;
 } s_view_seen;
 
 struct EditorViewStateLink*
@@ -2052,10 +2056,28 @@ app_map_editor_view_frame(struct App* app)
         }
     }
     /* Focus and footprint: the World view's camera. A viewer window's own
-     * camera is its business (it broadcasts it separately). */
+     * camera is its business (it broadcasts it separately). A focus this
+     * view did not write -- the Minimap view leading, here or in a viewer
+     * window through the relay -- moves the camera there first, keeping its
+     * yaw, pitch and distance (editor_minimap.h "WHO OWNS FOCUS"). */
     if( !app_mapeditor_state(app)->view.live )
+    {
+        int const led = s_view_seen.focus_valid
+                        && (link->state.focus_x != s_view_seen.focus_x || link->state.focus_z != s_view_seen.focus_z)
+                        && app_map_editor_camera_to_tile(
+                            app, link->state.focus_x, link->state.focus_z, link->state.active_level, 0);
         (void)app_view_camera_focus(app, &next);
+        /* The tile asked for, not the camera's reading of it a tile off. */
+        if( led )
+        {
+            next.focus_x = link->state.focus_x;
+            next.focus_z = link->state.focus_z;
+        }
+    }
     (void)EditorViewStateLink_Set(link, &next);
+    s_view_seen.focus_x = link->state.focus_x;
+    s_view_seen.focus_z = link->state.focus_z;
+    s_view_seen.focus_valid = 1;
 
     /* The state's side: whatever changed it (a hotkey, another window, the
      * agent API) shows in the Vis row and the tile grid. */
@@ -2103,8 +2125,9 @@ app_map_editor_view_frame(struct App* app)
 }
 
 /** EditorCollTileFn over the App's world: the collision word on `level` and
- *  the settings of the cache level drawn there (one up under a bridge). */
-static int
+ *  the settings of the cache level drawn there (one up under a bridge). The
+ *  Minimap view reads the same rasters through it (app_editor_minimap.c). */
+int
 app_coll_tile(
     void* user,
     int abs_x,
