@@ -619,8 +619,11 @@ app_world_paint(struct App* app)
     else
         painter_paint_bucket(app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
     /* The editor view state's Terrain / Locs / Npcs / Objs layers: what they
-     * hide leaves the frame's commands (terrain stays pickable). */
-    if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH && app->map_editor )
+     * hide leaves the frame's commands (terrain stays pickable). The depth
+     * collector emits the same command kinds, and every depth renderer skips
+     * a PICK_ONLY terrain and an INVALID element, so the depth worlds -- the
+     * default on every desktop and web lane -- filter too. */
+    if( app->map_editor )
         app_map_editor_view_filter_paint(app, app->painter_buffer);
 
     if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH )
