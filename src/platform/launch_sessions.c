@@ -126,6 +126,20 @@ LaunchSessions_OwnBinaryPath(char const* argv0, char* out, int out_size)
     return -1;
 }
 
+/* No processes here: no child to let outlive this one, and none to end. */
+int
+LaunchSessions_DetachChild(int pid)
+{
+    (void)pid;
+    return 1;
+}
+
+void
+LaunchSessions_EndChildrenWithParent(int on)
+{
+    (void)on;
+}
+
 #else /* LAUNCH_SESSIONS_DESKTOP */
 
 #include <fcntl.h>
