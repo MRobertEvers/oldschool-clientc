@@ -23,8 +23,9 @@ repo=$(cd "$here/../../../.." && pwd)
 obj=${LIVE_E2E_OBJ:-build_opt}
 bin="$repo/src/$obj"
 content="$repo/OSRS-Content/osrs-content"
-play_bin=${LIVE_E2E_PLAY_BIN:-$bin/torirs}
-[ -x "$play_bin" ] || play_bin="$repo/src/torirs"
+# The client this make linked from current sources (session.mk); never a
+# ./torirs of whatever build was last.
+play_bin=${LIVE_E2E_PLAY_BIN:-}
 dir="$repo/src/$obj/tmp/sessions_play"
 fails=0
 
@@ -36,7 +37,7 @@ check() {
 for b in torirsmaped torirsmapedctl torirsserver sscompile torirspack; do
     [ -x "$bin/$b" ] || { say "missing src/$obj/$b"; exit 2; }
 done
-[ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
+[ -n "$play_bin" ] && [ -x "$play_bin" ] || { say "no play client at \"$play_bin\": run make maped-session-play, which links one"; exit 2; }
 rm -rf "$dir"
 mkdir -p "$dir"
 [ "${SESSIONS_PLAY_KEEP:-0}" = 1 ] || rm -rf "$repo/build/sessions/torirs" "$repo/build/sessions/torirs_extras"
