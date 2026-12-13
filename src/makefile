@@ -8188,8 +8188,16 @@ MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 # objdir as a prerequisite make took that directory for the target and never
 # relinked, so test-torirsmaped-daemon ran whatever server was built last.
 .PHONY: torirsmaped torirsmapedctl
+# Linked in a directory of its own and renamed into place: two test makes at
+# once (test-torirsmaped-daemon and test-editor-views, both asking for this)
+# each relink it, and one must never exec the file while the other writes it.
+# (The directory, not a temp name beside it: -MMD names its .d after -o, and a
+# stray torirsmaped.tmp<pid>.d would be read back by every make.)
 torirsmaped: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/torirsmaped $(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS)
+	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) \
+		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"
 
 # The controller client: a ToriRSMapEd connection in its own process with no
@@ -10451,7 +10459,12 @@ test-wasm-link-recipe:
 # no other. Any other goal beside them, or no goal at all, reads everything.
 PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
 	maped-client-cache maped-script-check torirsserver-packs sscompile
-ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
+# CHECK_MAPED_PREBUILT=1 (tools/check_maped.py, after its one build with every
+# .d read): the test makes it runs side by side compile tests from sources and
+# ask only for objects that build left current, so none reads 24 MB of .d
+# files again -- 3 s of each test's make on Windows, times eighty.
+ifneq ($(CHECK_MAPED_PREBUILT),)
+else ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
 -include $(wildcard $(OBJ_DIR)/sscompile.d $(OBJ_DIR)/maped_script_check.d)
 else
 -include $(wildcard $(OBJ_DIR)/*.d)

@@ -1,0 +1,58 @@
+# The whole map editor / editor server test table in one command per platform
+# (tools/check_maped.py; the table and each target's expected result are in
+# tools/check_maped.expect).
+#
+#   make -C src check-maped         every test that needs no world build, at once
+#   make -C src check-maped-fast    the ones that need no cache and no world build
+#   make -C src check-maped-slow    the end-to-end ones (a world build each)
+#   CHECK_MAPED_ARGS='--only test-catalog test-builder'   any subset
+#
+# Included from src/makefile right after platform_check.mk, i.e. BEFORE
+# OBJ_DIR, CFLAGS and the object lists are defined: rule lines here name no
+# such variable (it would expand empty), recipes use them freely.
+
+CHECK_MAPED_PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
+CHECK_MAPED_ARGS ?=
+CHECK_MAPED_RUN = $(CHECK_MAPED_PYTHON) $(REPO_ROOT)/tools/check_maped.py \
+	--obj-base $(PLATFORM_OBJ_BASE) --make "$(MAKE)" \
+	$(if $(LTO_CACHE_LINK),,--make-arg LTO_CACHE_LINK=) \
+	$(if $(filter command line,$(origin EDITOR_CONTENT_DIR)),--make-arg EDITOR_CONTENT_DIR=$(EDITOR_CONTENT_DIR))
+
+.PHONY: check-maped check-maped-fast check-maped-slow check-maped-build check-maped-build-full check-maped-print-objdir
+check-maped:
+	@$(CHECK_MAPED_RUN) --tier full $(CHECK_MAPED_ARGS)
+check-maped-fast:
+	@$(CHECK_MAPED_RUN) --tier fast $(CHECK_MAPED_ARGS)
+check-maped-slow:
+	@$(CHECK_MAPED_RUN) --tier slow $(CHECK_MAPED_ARGS)
+
+check-maped-print-objdir:
+	@echo $(OBJ_DIR)
+
+# What the table's tests share, built once before they run side by side: two
+# tests asking for the same object at the same moment would both compile it
+# into the same path. The client's objects and the panel tests' prelinked
+# client (MAPED_TEST_CLIENT), the server's objects, sscompile, js5_server, the
+# editor server and its controller, and cachepack. Each test still compiles
+# its own sources into its own binary. (torirsmaped is phony and relinks every
+# time; on Windows no test of the table runs it: the daemon and views tests are
+# POSIX harnesses that skip.)
+#
+# The object list is longer than a Windows command line (CreateProcess Error 87
+# at 32 KB), so it is written to a makefile of its own and read back with -f
+# instead of passed as targets. (OBJS is not defined yet where this fragment is
+# read, so it cannot be a prerequisite here.)
+CHECK_MAPED_BUILD_MK = $(OBJ_DIR)/check_maped_build.mk
+check-maped-build:
+	$(shell mkdir -p $(OBJ_DIR))$(file >$(CHECK_MAPED_BUILD_MK),check-maped-objs: \
+		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(SSC_BIN) $(JS5_SERVER_BIN) \
+		$(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o)
+	$(MAKE) -f makefile -f $(CHECK_MAPED_BUILD_MK) check-maped-objs
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(if $(filter Windows_NT,$(OS)),,$(MAKE) torirsmaped torirsmapedctl)
+	$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
+
+# The full tier also reads the tree's server pack (test-torirsserver-revconfig
+# boots from it): made once when the tree has none, never rewritten here.
+check-maped-build-full: check-maped-build
+	@test -d $(TORIRSSERVER_CONTENT_DIR)/server/pack || $(MAKE) --no-print-directory torirsserver-servpack
