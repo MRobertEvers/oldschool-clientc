@@ -10,7 +10,7 @@
 #                   config file in the tree)
 #             slow  builds a world (end to end): run on its own, rarely
 #       ports the driver hands it a block of 10 free ports, checked by binding
-#             (CHECK_MAPED_PORT_BASE, TORIRSMAPED_TEST_PORT). Most targets need
+#             (CHECK_MAPED_PORT_BASE: the web tests). Most targets need
 #             none: they bind port 0 and publish it (--port-file), or take
 #             theirs from tools/free_ports.py
 #   then, indented, what each platform (all | linux | windows) should see:
@@ -49,7 +49,7 @@ test-builder fast
 test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
-test-torirsmaped-daemon full ports
+test-torirsmaped-daemon full
 # The spawner the editor server starts its servers with: a SIGKILLed editor
 # server's game server, JS5/IO servers and play clients end with it
 # (PR_SET_PDEATHSIG; a job object on Windows). A POSIX-only harness.

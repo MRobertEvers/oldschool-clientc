@@ -316,7 +316,9 @@ def main() -> int:
     make = make_command(args)
     objdir = ""
     try:
-        q = subprocess.run(make + ["-s", "--no-print-directory", "check-maped-print-objdir"], cwd=str(ROOT),
+        # Without the .d reading and objverify: 11 s -> 1.5 s on Windows.
+        q = subprocess.run(make + ["-s", "--no-print-directory", "CHECK_MAPED_PREBUILT=1", "OBJVERIFY_SKIP=1",
+                                   "check-maped-print-objdir"], cwd=str(ROOT),
                            env=clean_env(), capture_output=True, text=True, timeout=120)
         objdir = q.stdout.strip().splitlines()[-1] if q.returncode == 0 and q.stdout.strip() else ""
     except (OSError, subprocess.TimeoutExpired, IndexError):
@@ -396,10 +398,7 @@ def main() -> int:
         env.update({"TMPDIR": tmp_s, "TMP": tmp_s, "TEMP": tmp_s, "CHECK_MAPED_TMP": tmp_s})
         if t.ports:
             base = port_block()
-            env.update({
-                "CHECK_MAPED_PORT_BASE": str(base),
-                "TORIRSMAPED_TEST_PORT": str(base),             # daemon test: base..base+3
-            })
+            env["CHECK_MAPED_PORT_BASE"] = str(base)
         r.log = logs / f"t_{t.name}.log"
         # The build above read every .d and verified the objdir; the tests' own
         # makes need neither (src/makefile, CHECK_MAPED_PREBUILT).
