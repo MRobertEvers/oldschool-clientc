@@ -501,6 +501,8 @@ struct BuildRecord
     uint32_t engine_ids_file;
     uint32_t input_ids[2];
     const uint8_t* input_data[2];
+    /* The input manifest's builder, kept for what it vouched for. */
+    struct TorirsPackInputs* inputs;
     uint32_t input_sizes[2];
     int input_count;
 };
@@ -513,6 +515,7 @@ build_record_free(struct BuildRecord* record)
     free(record->scripts_manifest);
     free(record->stat_text);
     free(record->engine_ids);
+    TorirsPackInputs_Free(record->inputs);
     memset(record, 0, sizeof(*record));
 }
 
@@ -581,7 +584,8 @@ build_inputs(
     const char* script_manifest,
     size_t script_size,
     char** out_stat,
-    size_t* out_stat_size)
+    size_t* out_stat_size,
+    struct TorirsPackInputs** out_inputs)
 {
     const struct TorirsPack_Sources* sources = &s->carried.sources;
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(sources->content);
@@ -665,7 +669,12 @@ build_inputs(
     text = TorirsPackInputs_Text(inputs, out_size);
     *out_stat = text ? TorirsPackInputs_StatText(inputs, script_manifest, script_size, out_stat_size)
                      : NULL;
-    TorirsPackInputs_Free(inputs);
+    /* Kept for the server output: the inputs the previous build vouched for
+     * are the script blobs whose compressed groups it can reuse. */
+    if( ok && text && out_inputs )
+        *out_inputs = inputs;
+    else
+        TorirsPackInputs_Free(inputs);
     if( !ok || !text )
     {
         free(text);
@@ -794,7 +803,7 @@ write_server_record(
     }
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
-                                    &record->stat_text, &record->stat_size);
+                                    &record->stat_text, &record->stat_size, &record->inputs);
     if( !record->manifest )
         return 0;
     /* The cache keeps what the boot check reads of sscompile's manifest and
@@ -936,6 +945,8 @@ write_server(
     }
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
+    if( ok && s->previous_server && record.inputs )
+        TorirsPack_ServerReuseScripts(server, record.inputs, s->previous_server);
     if( ok )
     {
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);

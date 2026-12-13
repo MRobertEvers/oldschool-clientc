@@ -1563,6 +1563,17 @@ cp_exact_passthrough(
 }
 
 uint8_t*
+cp_exact_container_payload(
+    const uint8_t* container,
+    uint32_t size,
+    uint32_t* out_size)
+{
+    assert(container);
+    assert(out_size);
+    return container_payload(container, size, NULL, out_size);
+}
+
+uint8_t*
 cp_exact_previous_container(
     struct CP_Ctx* ctx,
     int table,
@@ -1760,6 +1771,15 @@ cp_exact_finish(
                             (through->keyed && memcmp(through->key, group_key(t, maps_table, id),
                                                       sizeof(through->key)) != 0)) )
                 through = NULL;
+            /* And they are what was recorded: a stage that marked a group and
+             * then packed it afresh leaves other bytes here. */
+            if( through )
+            {
+                uint32_t body = container_end(bytes, size);
+
+                if( !body || (uint32_t)RSCache_Crc32Buffer(bytes, body) != through->final_crc )
+                    through = NULL;
+            }
             if( through )
             {
                 if( ctx->exact_memo_out[0] )

@@ -12,6 +12,7 @@
 
 #include "archive.h"
 #include "cache_edit.h"
+#include "filelist.h"
 #include "checksum.h"
 #include "dat2disk.h"
 #include "reference_table.h"
@@ -581,6 +582,9 @@ struct rv_build
     struct RSCache_PackRevError pending;
     /* Layout records the output lists with no record in the tree or the base. */
     int listed_absent;
+    /* The configs index was taken whole from the previous build: the
+     * client-keys check has no hits to count (it passed on the same reads). */
+    int configs_reused;
     int groups_whole;
     int groups_files;
 };
@@ -589,7 +593,8 @@ static void
 rv_group_release(struct rv_group* g)
 {
     free(g->whole);
-    for( int i = 0; i < g->file_count; i++ )
+    /* A group taken whole has file ids and no file bodies (rv_reuse_configs). */
+    for( int i = 0; g->file_data && i < g->file_count; i++ )
         free(g->file_data[i]);
     free(g->file_ids);
     free(g->file_data);
@@ -1215,6 +1220,194 @@ rv_prepare_configs(struct rv_build* b)
     return ok;
 }
 
+/* Not a group: the unit that records the configs index's passes. */
+#define RV_PASSES_UNIT INT32_MAX
+
+/* After a configs index built fresh: each group's file ids (a record type's
+ * records, a raw group's members), so a following build can take the index
+ * whole (rv_reuse_configs). */
+static void
+rv_note_config_groups(struct rv_build* b)
+{
+    struct CP_ReadSet none;
+
+    memset(&none, 0, sizeof(none));
+    for( int i = 0; i < b->index->group_count; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        int* ids;
+        int count = 0;
+
+        if( !(group->outputs & b->bit) || !g->ready )
+            continue;
+        if( g->file_ids )
+        {
+            ids = malloc(((size_t)g->file_count + 1) * sizeof(*ids));
+            assert(ids);
+            for( int k = 0; k < g->file_count; k++ )
+                ids[count++] = (int)g->file_ids[k];
+        }
+        else
+        {
+            int n = RSCache_ReferenceTableChildCount(b->table, (int)group->id);
+
+            ids = malloc(((size_t)(n > 0 ? n : 0) + 1) * sizeof(*ids));
+            assert(ids);
+            for( int k = 0; k < n; k++ )
+                ids[count++] = RSCache_ReferenceTableChildId(b->table, (int)group->id, k);
+        }
+        cp_prevbuild_group_built(b->ctx->prevbuild, (int32_t)group->id, "", &none, ids, count);
+        free(ids);
+    }
+    /* The passes the configs took (the table version's offset from the base):
+     * a following build that takes the index whole states the same. */
+    {
+        int passes = b->passes;
+
+        cp_prevbuild_group_built(b->ctx->prevbuild, RV_PASSES_UNIT, "", &none, &passes, 1);
+    }
+}
+
+/*
+ * The configs index taken whole from the previous build, when nothing it read
+ * (and nothing before it) moved: every group's container from the previous
+ * client cache, with the file ids that build recorded. The records still go
+ * into the exact build's stand-in cache, as rv_config_type puts them: the
+ * scripts compile against what it holds. 1 taken; -1 not taken, with
+ * nothing changed (the caller packs the configs); 0 failed part way (a
+ * previous build that does not hold what its memo says: the build fails).
+ */
+static int
+rv_reuse_configs(struct rv_build* b)
+{
+    struct CP_Ctx* ctx = b->ctx;
+    int n = b->index->group_count;
+    uint8_t** bytes = calloc((size_t)n + 1, sizeof(*bytes));
+    uint32_t* sizes = calloc((size_t)n + 1, sizeof(*sizes));
+    const struct CP_Unit** units = calloc((size_t)n + 1, sizeof(*units));
+    struct RSCache_Dat2Edit* edit = NULL;
+    const struct CP_Unit* passes = NULL;
+    int dirty = 0;
+    int ok = 1;
+    int taken;
+
+    assert(bytes);
+    assert(sizes);
+    assert(units);
+    assert(ctx->prevbuild);
+    if( !cp_prevbuild_index_reusable(ctx->prevbuild) || !b->table ||
+        ctx->client_keys_write[0] )
+        ok = 0;
+    for( int i = 0; ok && i < n; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+
+        if( !(group->outputs & b->bit) )
+            continue;
+        units[i] = cp_prevbuild_previous_group(ctx->prevbuild, (int32_t)group->id);
+        bytes[i] = units[i] ? cp_exact_previous_container(ctx, b->table_id, (int)group->id,
+                                                          &sizes[i])
+                            : NULL;
+        ok = bytes[i] != NULL;
+    }
+    /* The table version: the base's plus the passes the configs took (the
+     * records' commit, the raw groups'), as the previous build's index 255
+     * entry states it. */
+    if( ok )
+    {
+        passes = cp_prevbuild_previous_group(ctx->prevbuild, RV_PASSES_UNIT);
+        ok = passes && passes->file_count == 1 && passes->file_ids[0] >= 0 &&
+             passes->file_ids[0] <= 2;
+    }
+    /* Nothing above changed a thing; from here on a failure fails the build. */
+    taken = ok;
+    if( !taken && getenv("TORIRSPACK_REUSE_WHY") )
+        fprintf(stderr, "torirspack: reuse: configs index packed (reads same %d, keys %d, "
+                        "passes recorded %d)\n",
+                cp_prevbuild_index_reusable(ctx->prevbuild), ctx->client_keys_write[0] != 0,
+                passes != NULL);
+    if( taken )
+    {
+        b->passes = passes->file_ids[0];
+        cp_prevbuild_group_reused(ctx->prevbuild, passes);
+    }
+    if( ok && ctx->rev_empty_base[0] )
+    {
+        edit = RSCache_Dat2EditNew(ctx->cache.disk);
+        assert(edit);
+    }
+    for( int i = 0; ok && i < n; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        const struct CP_Unit* u = units[i];
+
+        if( !(group->outputs & b->bit) )
+            continue;
+        if( group->type )
+        {
+            g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
+            assert(g->file_ids);
+            for( int k = 0; k < u->file_count; k++ )
+                g->file_ids[k] = (uint32_t)u->file_ids[k];
+            g->file_count = u->file_count;
+            /* The stand-in gets the records, as a fresh pack puts them. */
+            if( edit && u->file_count > 0 )
+            {
+                uint32_t payload_size = 0;
+                uint8_t* payload = cp_exact_container_payload(bytes[i], sizes[i], &payload_size);
+                struct RSCache_FileList* files =
+                    payload ? RSCache_FileListNewFromDecode((char*)payload, (int)payload_size,
+                                                            u->file_count)
+                            : NULL;
+
+                ok = files != NULL && files->file_count == u->file_count;
+                for( int k = 0; ok && k < files->file_count; k++ )
+                    ok = RSCache_Dat2EditPutFile(edit, b->table_id, (int)group->id,
+                                                 u->file_ids[k], (const uint8_t*)files->files[k],
+                                                 (size_t)files->file_sizes[k]);
+                if( files )
+                    RSCache_FileListFree(files);
+                free(payload);
+                if( !ok )
+                    break;
+            }
+        }
+        g->whole = bytes[i];
+        g->whole_size = sizes[i];
+        bytes[i] = NULL;
+        if( !cp_reference_sync(ctx, b->table_id, (int)group->id, g->whole, (int)g->whole_size,
+                               u->file_ids, u->file_count, &dirty) )
+        {
+            ok = 0;
+            break;
+        }
+        g->ready = 1;
+        b->groups_whole++;
+        cp_exact_passthrough(b->table_id, (int)group->id);
+        cp_prevbuild_group_reused(ctx->prevbuild, u);
+    }
+    if( ok && edit && !RSCache_Dat2EditCommit(edit, g_rv.base) )
+        ok = 0;
+    if( edit )
+        RSCache_Dat2EditFree(edit);
+    for( int i = 0; i < n; i++ )
+        free(bytes[i]);
+    free(bytes);
+    free(sizes);
+    free(units);
+    if( !taken )
+        return -1;
+    if( !ok )
+        return rv_fail(&b->pending, b->config->path, 0,
+                       "the previous build's configs index does not read back as its memo says");
+    b->configs_reused = 1;
+    printf("  index %-3u %6d config group(s) taken from the previous build\n", b->index->id,
+           b->groups_whole);
+    return 1;
+}
+
 /* One whole group from a payload: encode, sync, keep the container. */
 static int
 rv_payload_group(
@@ -1507,7 +1700,15 @@ rv_index_format(
     if( ctx->prevbuild )
         cp_prevbuild_index_begin(ctx->prevbuild, b->table_id);
     if( b->table_id == configs )
-        ok = rv_prepare_configs(b);
+    {
+        ok = ctx->prevbuild ? rv_reuse_configs(b) : -1;
+        if( ok < 0 )
+        {
+            ok = rv_prepare_configs(b);
+            if( ok && ctx->prevbuild )
+                rv_note_config_groups(b);
+        }
+    }
     else if( b->table_id == gamevals )
         ok = rv_prepare_gamevals(b);
     else
@@ -1802,7 +2003,8 @@ cp_rev_build(
     /* An entry no server section states any more is stale: the list only
      * shrinks, and an entry nothing needs is one the owner would rule on for
      * nothing. Checked after an output that packed config records. */
-    if( ok && b.ok && ctx->client_keys_on && rv_packed_configs(config, b.output) )
+    if( ok && b.ok && ctx->client_keys_on && !b.configs_reused &&
+        rv_packed_configs(config, b.output) )
     {
         int stale = 0;
 

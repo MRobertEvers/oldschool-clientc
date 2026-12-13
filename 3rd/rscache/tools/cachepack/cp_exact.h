@@ -74,6 +74,14 @@ cp_exact_previous_container(
     int id,
     uint32_t* out_size);
 
+/** A container's payload, decompressed (no key); malloc'd, or NULL when it is
+ *  not a container. */
+uint8_t*
+cp_exact_container_payload(
+    const uint8_t* container,
+    uint32_t size,
+    uint32_t* out_size);
+
 /** (table, id) is stored as the previous build's container: the finish takes
  *  it as re-stated when its statement is the one it was made under. */
 void

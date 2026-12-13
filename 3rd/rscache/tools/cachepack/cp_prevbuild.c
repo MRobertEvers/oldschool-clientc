@@ -647,11 +647,20 @@ cp_read_same(const struct CP_Read* read)
 int
 cp_read_set_same(const struct CP_ReadSet* set)
 {
+    static int why = -1;
+
     assert(set);
+    /* TORIRSPACK_REUSE_WHY=1: say which read kept a unit from being reused. */
+    if( why < 0 )
+        why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
     for( int i = 0; i < set->count; i++ )
     {
         if( !cp_read_same(&set->reads[i]) )
+        {
+            if( why )
+                fprintf(stderr, "torirspack: reuse: %s moved\n", set->reads[i].path);
             return 0;
+        }
     }
     return 1;
 }
@@ -1035,6 +1044,22 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb)
     }
     /* What a later index that reads the stand-in may depend on moved. */
     pb->earlier_same = pb->earlier_same && pb->index_same;
+}
+
+int
+cp_prevbuild_index_reusable(const struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    return pb->tracking && pb->index_same;
+}
+
+const struct CP_Unit*
+cp_prevbuild_previous_group(
+    const struct CP_PrevBuild* pb,
+    int32_t group)
+{
+    assert(pb);
+    return cp_units_find(&pb->previous, CP_UNIT_GROUP, pb->index_table, group);
 }
 
 const struct CP_Unit*

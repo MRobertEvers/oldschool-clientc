@@ -36,7 +36,7 @@ build() {
 	local t0=$(date +%s%N)
 	"$TP" build "$TREE/pack/$WORLD/pack_revconfig_$WORLD.ini" --exact --client-out "$out/client" \
 		--server-out "$out/server" --state "$out/pack.state" "${args[@]}" > "$out.log" 2>&1 \
-		|| { echo "FAIL: torirspack build into $out (see $out.log)"; exit 1; }
+		|| { echo "FAIL: torirspack build into $out:" >&2; tail -5 "$out.log" >&2; exit 1; }
 	local t1=$(date +%s%N)
 	echo "$(( (t1 - t0) / 1000000 ))"
 }

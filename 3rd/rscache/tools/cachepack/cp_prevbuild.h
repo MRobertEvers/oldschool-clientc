@@ -238,6 +238,18 @@ cp_prevbuild_index_begin(
 void
 cp_prevbuild_index_end(struct CP_PrevBuild* pb);
 
+/** 1 when the current index's reads and what it depends on are the same
+ *  (cp_prevbuild_index_begin's verdict). */
+int
+cp_prevbuild_index_reusable(const struct CP_PrevBuild* pb);
+
+/** The previous build's unit of (current index, `group`), when there is one,
+ *  without asking whether its reads are the same (an index reused whole). */
+const struct CP_Unit*
+cp_prevbuild_previous_group(
+    const struct CP_PrevBuild* pb,
+    int32_t group);
+
 /** The previous build's unit for this group when it may be reused (the
  *  session, every earlier index, this index's other reads and its own reads
  *  are the same), else NULL. */

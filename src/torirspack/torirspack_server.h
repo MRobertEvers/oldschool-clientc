@@ -294,6 +294,21 @@ TorirsPack_ServerGathered(
 int
 TorirsPack_ServerGatheredReused(const struct TorirsPack_Server* server);
 
+struct TorirsPackInputs;
+
+/**
+ * A following build: a script whose blob `inputs` (this build's input
+ * manifest, TorirsPackInputs_SetPrevious) found as the previous build
+ * recorded it keeps its compressed group from the server cache in
+ * `previous_server` instead of being read and compressed again. Both are
+ * borrowed until TorirsPack_ServerBuild returns.
+ */
+void
+TorirsPack_ServerReuseScripts(
+    struct TorirsPack_Server* server,
+    const struct TorirsPackInputs* inputs,
+    const char* previous_server);
+
 /** What TorirsPack_ServerCollect gathered (every type's bodies, bands and
  *  default), for the next build. 1, or 0 on an I/O failure. */
 int

@@ -159,6 +159,14 @@ TorirsPackInputs_SetPrevious(
     size_t length,
     const char* previous_cache_dir);
 
+/** 1 when `path` (any spelling of a path AddFile was given) took the previous
+ *  build's hash: its size and mtime are what that build recorded
+ *  (TorirsPackInputs_SetPrevious), so that build read the same bytes. */
+int
+TorirsPackInputs_Vouched(
+    const struct TorirsPackInputs* inputs,
+    const char* path);
+
 /** One file the build reads, by any path that reaches it: hashed now (or
  *  vouched for by the previous build, above). 1, or 0 when it cannot be read
  *  (nothing is listed). */
