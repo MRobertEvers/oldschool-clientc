@@ -1692,6 +1692,34 @@ OBJS = $(sort $(addprefix $(OBJ_DIR)/,$(notdir $(SRCS:.c=.o))) $(OBJC_OBJS) \
 MAIN_OBJS = $(addprefix $(OBJ_DIR)/,$(notdir $(MAIN_SRCS:.c=.o)))
 OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 
+# The map editor's panel tests (src/maped/*.mk) link the client's objects minus
+# main.o. Each used to name all ~830 of them on its own gcc line, so each link
+# was a whole-program LTO of the client: ~130 CPU-seconds and 9 s of wall per
+# test in WSL, for twenty tests. Instead the objects are LTO-linked ONCE into
+# one relocatable object (gcc -r, nolto-rel), optimised as before, and a test
+# links that with its own sources compiled without LTO (-fno-lto comes after
+# LDFLAGS' -flto): 3 s. The object list goes through a response file: it is
+# longer than a Windows command line with a long objdir name (Error 87).
+#
+# Not on Windows: MinGW's ld cannot relocatable-link LTO objects that define
+# a TORIRS_SHARED_GLOBAL (a COMDAT): "defined in discarded section
+# .gnu.linkonce.t.g_tori_telem_mask ... (symbol from plugin)". There a test
+# links the objects through the response file, with LTO, as before.
+MAPED_TEST_CLIENT_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+ifeq ($(OS),Windows_NT)
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.rsp
+MAPED_TEST_CLIENT_LINK = @$(MAPED_TEST_CLIENT) $(LDFLAGS)
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(file >$@.tmp,$(MAPED_TEST_CLIENT_OBJS))
+	mv -f $@.tmp $@
+else
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
+MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(file >$@.rsp,$(MAPED_TEST_CLIENT_OBJS))
+	$(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $@.tmp @$@.rsp && mv -f $@.tmp $@
+endif
+
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
 # translation unit that #includes its .u.c units). Built via the `world-builder` target.
 WB_DIR = engine/world_builder
@@ -8203,8 +8231,16 @@ MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 # objdir as a prerequisite make took that directory for the target and never
 # relinked, so test-torirsmaped-daemon ran whatever server was built last.
 .PHONY: torirsmaped torirsmapedctl
+# Linked in a directory of its own and renamed into place: two test makes at
+# once (test-torirsmaped-daemon and test-editor-views, both asking for this)
+# each relink it, and one must never exec the file while the other writes it.
+# (The directory, not a temp name beside it: -MMD names its .d after -o, and a
+# stray torirsmaped.tmp<pid>.d would be read back by every make.)
 torirsmaped: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/torirsmaped $(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS)
+	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) \
+		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"
 
 # The controller client: a ToriRSMapEd connection in its own process with no
@@ -9250,6 +9286,17 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 # for the server cache) and compares the two worlds' dumps.
 # SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
 # revconfig> <scratch dir> [<another world's revconfig, for the world refusal>].
+# Unset, where rsync exists: a private copy of the tree under
+# $(OBJ_DIR)/tmp/servcache_reload, synced (only what changed) on each run.
+# SERVCACHE_RELOAD_BASE: the cache the tree was unpacked from, for the
+# server-only rebuilds (servcache_reload_test.sh); SERVCACHE_RELOAD_REBUILD=full
+# makes every step a whole `torirspack build`.
+SERVCACHE_RELOAD_BASE ?= $(wildcard $(REPO_ROOT)/cache.$(OSRS_REV))
+SERVCACHE_RELOAD_REBUILD ?= server
+SERVCACHE_RELOAD_TREE = $(abspath $(OBJ_DIR))/tmp/servcache_reload/tree
+SERVCACHE_RELOAD_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(SERVCACHE_RELOAD_TREE) \
+	$(SERVCACHE_RELOAD_TREE)/pack/$(OSRS_REV)/pack_revconfig_$(OSRS_REV).ini \
+	$(abspath $(OBJ_DIR))/tmp/servcache_reload/scratch)
 .PHONY: test-torirsserver-servcache-reload
 test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9264,8 +9311,12 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		"pack/osrs243/pack_revconfig_osrs243.ini> <scratch dir>; e.g. cp -a" \
 		"OSRS-Content/osrs-content /tmp/tree && make -C src test-torirsserver-servcache-reload" \
 		"SERVCACHE_RELOAD_ARGS='/tmp/tree /tmp/tree/pack/osrs243/pack_revconfig_osrs243.ini /tmp/reload'." \
-		"No default: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
-	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
+		"No default without rsync: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
+	@if [ "$(word 1,$(SERVCACHE_RELOAD_ARGS))" = "$(SERVCACHE_RELOAD_TREE)" ]; then mkdir -p $(SERVCACHE_RELOAD_TREE) && \
+		echo "test-torirsserver-servcache-reload: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(SERVCACHE_RELOAD_TREE)/; fi
+	cd $(REPO_ROOT) && SERVCACHE_RELOAD_BASE=$(SERVCACHE_RELOAD_BASE) SERVCACHE_RELOAD_REBUILD=$(SERVCACHE_RELOAD_REBUILD) \
+		bash src/torirsserver/test/servcache_reload_test.sh \
 		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
 		$(SERVCACHE_RELOAD_ARGS)
@@ -10466,7 +10517,12 @@ test-wasm-link-recipe:
 # no other. Any other goal beside them, or no goal at all, reads everything.
 PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
 	maped-client-cache maped-script-check torirsserver-packs sscompile
-ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
+# CHECK_MAPED_PREBUILT=1 (tools/check_maped.py, after its one build with every
+# .d read): the test makes it runs side by side compile tests from sources and
+# ask only for objects that build left current, so none reads 24 MB of .d
+# files again -- 3 s of each test's make on Windows, times eighty.
+ifneq ($(CHECK_MAPED_PREBUILT),)
+else ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
 -include $(wildcard $(OBJ_DIR)/sscompile.d $(OBJ_DIR)/maped_script_check.d)
 else
 -include $(wildcard $(OBJ_DIR)/*.d)

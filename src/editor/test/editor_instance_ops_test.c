@@ -57,6 +57,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 static int g_checks;
 static int g_failed;
@@ -888,6 +892,19 @@ test_runtime(void)
     g_editor.capabilities &= ~(uint32_t)TORIRSMAPED_CAP_MAP_INSTANCE;
 }
 
+/** Sleep a couple of milliseconds between pumped frames, so a worker thread
+ *  the frames wait on gets the CPU on a loaded machine. */
+static void
+nap_ms(int ms)
+{
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    struct timespec nap = { 0, (long)ms * 1000L * 1000L };
+    nanosleep(&nap, NULL);
+#endif
+}
+
 int
 main(
     int argc,
@@ -928,6 +945,18 @@ main(
     Editor_UiSetVisible(&g_ui, 1);
     for( int i = 0; i < 4; i++ )
         frame();
+    /* The picker's atlas is the catalog's answer, read on its warm thread:
+     * four frames are enough on an idle machine and not on one running the
+     * whole test table at once (tools/check_maped.py). Pump until it is
+     * there, for up to two minutes. */
+    {
+        time_t const deadline = time(NULL) + 120;
+        while( !edp_squares_picker(&g_ui) && time(NULL) < deadline )
+        {
+            nap_ms(5);
+            frame();
+        }
+    }
     if( !edp_squares_picker(&g_ui) )
     {
         printf("FAIL: the picker has no atlas\n");
