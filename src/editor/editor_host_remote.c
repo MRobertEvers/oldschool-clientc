@@ -174,6 +174,11 @@ struct remote_ask
     struct EditorHost_CatalogPage query;
     struct EditorHost_FileList list;
     struct EditorHost_FileData file;
+    /** A record's or page's answer as it came (what 1 and 2), decoded again
+     *  into each caller's own copy (Editor_HostMapEdCatalogRecordCached). */
+    uint8_t* raw;
+    uint32_t raw_length;
+    uint32_t raw_flags;
     double answered_ms;
     double touched_ms;
 };
@@ -304,15 +309,14 @@ live_keep(struct maped_remote* remote, uint32_t type, const uint8_t* body, uint3
  * arrive in the socket's message handler between frames and wait in
  * Module.torirsMaped[id].pending for the next read; bytes the editor says go
  * out at once. Every message carries its byte offset ([u32 offset][bytes]) in
- * both directions, because one thing still needs a blocking read: a request
- * the editor still WAITS for inside a C call (await_ticket: HELLO, open_doc,
- * catalog_rpc, rpc_status, the square list/load/open). A page cannot receive
- * a WebSocket message while a C call runs, so while such a call waits
- * (wait_ms > 0) and nothing is pending, the read is a synchronous POST
- * /maped/sync carrying the offsets: the service answers the bytes from the
- * offset the page has, takes the page's unacknowledged bytes again, and the
- * socket's copies of either are dropped by offset. No request waits, no XHR
- * is made: an asynchronous request never takes this path.
+ * both directions. The window never waits for an answer inside a C call (a
+ * page cannot receive a WebSocket message while one runs): every request is
+ * asked and taken on a later frame, and a call that would still wait is
+ * refused (wait_allowed, "web-sync-wait"). The offsets remain for the old
+ * synchronous read, built only with TORIRS_MAPED_WEB_SYNC: while a C call
+ * waits and nothing is pending, a synchronous POST /maped/sync carries them,
+ * the service answers the bytes from the offset the page has, and the
+ * socket's copies are dropped by offset.
  * (?maped_transport=xhr on the page keeps the old pipe, for comparison.)
  *
  * Any other page (io_server's /maped/ proxy, src/ioserver/io_maped_proxy.c)
@@ -392,6 +396,10 @@ EM_JS(int, maped_web_open, (int port), {
     }
 });
 
+#if defined(TORIRS_MAPED_WEB_SYNC)
+/* The old synchronous read, kept behind a build flag for comparison: while a
+ * C call waits (wait_ms > 0) and nothing is pending, a synchronous POST
+ * /maped/sync carries the offsets. */
 EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, int wait_ms, unsigned char* dst,
                              int dst_cap), {
     var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
@@ -492,6 +500,72 @@ EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, in
     Module.torirsMapedPending[session] = take2 < pending.length ? pending.slice(take2) : null;
     return take2;
 });
+
+#else
+/* No synchronous read: the window never waits inside C for the editor server
+ * (await_ticket refuses on the web, wait_allowed), so bytes come only from the
+ * socket's handler between frames. */
+EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, int wait_ms, unsigned char* dst,
+                             int dst_cap), {
+    var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
+    var st = Module.torirsMaped && Module.torirsMaped[session];
+    if (st && st.ws) {
+        if (out_len > 0) {
+            var chunk = HEAPU8.slice(out, out + out_len);
+            var msg = st.tagged(st.up, chunk);
+            st.unacked.push({ offset: st.up, bytes: chunk });
+            if (st.open && st.unacked.length > 512) st.unacked.shift();
+            st.up = (st.up + chunk.length) >>> 0;
+            if (st.open) { st.ws.send(msg); } else { st.queued.push(msg); }
+        }
+        if (st.pendingBytes === 0) { return st.closed ? -1 : 0; }
+        var head = st.pending[0];
+        var take = Math.min(head.length, dst_cap);
+        HEAPU8.set(head.subarray(0, take), dst);
+        if (take < head.length) { st.pending[0] = head.subarray(take); } else { st.pending.shift(); }
+        st.pendingBytes -= take;
+        return take;
+    }
+    Module.torirsMapedPending = Module.torirsMapedPending || {};
+    var pending = Module.torirsMapedPending[session];
+    /* wait_ms < 0: only what an earlier answer left over, no request. */
+    if (wait_ms >= 0 && (!(pending && pending.length) || out_len > 0)) {
+        try {
+            var xhr2 = new XMLHttpRequest();
+            xhr2.open('POST', base + '/io?s=' + session + '&wait=' + wait_ms, false);
+            xhr2.overrideMimeType('text/plain; charset=x-user-defined');
+            xhr2.send(out_len > 0 ? HEAPU8.slice(out, out + out_len) : null);
+            Module.torirsMapedSyncReads = (Module.torirsMapedSyncReads || 0) + 1;
+            if (xhr2.status === 410) { return -1; }
+            if (xhr2.status !== 200) {
+                console.error('map editor: ' + base + '/io answered ' + xhr2.status);
+                return -1;
+            }
+            var t2 = xhr2.responseText;
+            if (t2.length) {
+                var bytes2 = new Uint8Array(t2.length);
+                for (var n = 0; n < t2.length; n++) { bytes2[n] = t2.charCodeAt(n) & 0xff; }
+                if (pending && pending.length) {
+                    var joined = new Uint8Array(pending.length + bytes2.length);
+                    joined.set(pending, 0);
+                    joined.set(bytes2, pending.length);
+                    bytes2 = joined;
+                }
+                pending = bytes2;
+            }
+        } catch (e) {
+            console.error('map editor: the editor daemon proxy did not answer: ' + e);
+            return -1;
+        }
+    }
+    if (!(pending && pending.length)) { Module.torirsMapedPending[session] = null; return 0; }
+    var take2 = Math.min(pending.length, dst_cap);
+    HEAPU8.set(pending.subarray(0, take2), dst);
+    Module.torirsMapedPending[session] = take2 < pending.length ? pending.slice(take2) : null;
+    return take2;
+});
+
+#endif
 
 EM_JS(void, maped_web_close, (int session), {
     var st = Module.torirsMaped && Module.torirsMaped[session];
@@ -1322,6 +1396,80 @@ Editor_HostMapEdSetBlockReport(
     g_block_report_ctx = ctx;
 }
 
+/** 1 in an editor window (Editor_HostMapEdSetWindow): a wait inside a call
+ *  is a fault there. */
+static int g_window;
+
+void
+Editor_HostMapEdSetWindow(int window)
+{
+    g_window = window;
+}
+
+/*
+ * A call is about to wait for `record`'s answer (the synchronous shim, or
+ * Editor_HostMapEdWait). Returns 1 when it may, 0 when it must not: on the web
+ * (a page cannot receive a socket's bytes while C runs, so the wait could
+ * never end; the request is refused at once and the caller sees an IO
+ * error), unless the build keeps the old synchronous read
+ * (TORIRS_MAPED_WEB_SYNC). In a native window a wait for a server in another
+ * process is said once per request as an error (and asserts in a debug build
+ * run with TORIRS_MAPED_WAIT_STRICT=1); a server in this process answers
+ * inside the call and is no wait.
+ */
+static int
+wait_allowed(
+    struct maped_remote* remote,
+    uint32_t request)
+{
+    static unsigned char said[256];
+    (void)remote;
+#if defined(__EMSCRIPTEN__)
+    /* Said once per request type, in a fixed form the browser test counts
+     * ("web-sync-wait"). */
+    if( request < sizeof(said) && !said[request] )
+    {
+        said[request] = 1;
+        TORIRS_ERR("editor: web-sync-wait: %s waits for its answer inside C%s\n",
+            Editor_HostMapEdRequestName(request),
+#if defined(TORIRS_MAPED_WEB_SYNC)
+            " (a synchronous read: TORIRS_MAPED_WEB_SYNC)"
+#else
+            "; refused (a page cannot receive while C waits): this caller must ask and take its answer on a "
+            "later frame"
+#endif
+        );
+    }
+#if defined(TORIRS_MAPED_WEB_SYNC)
+    return 1;
+#else
+    return 0;
+#endif
+#else
+    if( g_window && !remote->embed )
+    {
+        if( request < sizeof(said) && !said[request] )
+        {
+            said[request] = 1;
+            TORIRS_ERR("editor: %s waits for its answer inside a call in the editor window: every request of the "
+                       "window must be asked and taken on a later frame\n",
+                Editor_HostMapEdRequestName(request));
+        }
+        /* TORIRS_MAPED_WAIT_STRICT=1 stops a debug build at the caller that
+         * did it. Not by default yet: a few rarely used actions (the
+         * encounter, scene and shop builders' Settle, Copy square with its
+         * spawns, the instance helper, the Palette's New floor) still wait,
+         * and a debug window must not die in them. */
+        {
+            const char* strict = getenv("TORIRS_MAPED_WAIT_STRICT");
+            if( strict && strict[0] == '1' )
+                assert(!"an editor window waited for its server inside a call");
+        }
+    }
+    return 1;
+#endif
+}
+
 /** The ms past which a request the UI thread waited for is reported. */
 static int
 remote_block_warn_ms(void)
@@ -1376,21 +1524,14 @@ await_ticket(
     assert(record);
     assert(remote->sync_ticket == 0);
     remote->sync_ticket = ticket;
-#if defined(__EMSCRIPTEN__)
+    /* What is on the wire already may hold the answer: no wait then. */
+    if( record->state == EDITOR_HOST_REQUEST_PENDING && !remote->link_dead )
+        (void)pump_frames(remote, NULL, 1, NULL);
+    if( record->state == EDITOR_HOST_REQUEST_PENDING && !wait_allowed(remote, record->request) )
     {
-        /* A page cannot receive while C waits: every synchronous request on
-         * the web is a fault to remove. Said once per request type, in a
-         * fixed form a browser test counts ("web-sync-wait"). */
-        static unsigned char said[256];
-        uint32_t const type = record->request;
-        if( type < sizeof(said) && !said[type] )
-        {
-            said[type] = 1;
-            TORIRS_ERR("editor: web-sync-wait: %s waits for its answer inside C\n",
-                Editor_HostMapEdRequestName(type));
-        }
+        /* Refused: as a timeout, its late answer still taken off the wire. */
+        record->state = EDITOR_HOST_REQUEST_FAILED;
     }
-#endif
 
     while( record->state == EDITOR_HOST_REQUEST_PENDING )
     {
@@ -2137,58 +2278,17 @@ Editor_HostMapEdEmbedServer(const struct EditorHost* host)
     return NULL;
 }
 
-int
-Editor_HostOpenMapEdTcp(
-    struct EditorHost* host,
+#if !defined(__EMSCRIPTEN__)
+/** A connected socket to `server_host`:`port`, or -1 (said why). */
+static int
+tcp_dial(
     const char* server_host,
-    int port,
-    int role,
-    uint32_t join_group)
+    int port)
 {
-    struct maped_remote* remote;
     struct addrinfo hints;
     struct addrinfo* found = NULL;
     char port_text[16];
     int fd = -1;
-
-    assert(host);
-    assert(server_host);
-
-    if( port <= 0 )
-        port = TORIRSMAPED_DEFAULT_PORT;
-
-#if defined(__EMSCRIPTEN__)
-    /* The page's io_server proxies to the daemon on its own machine (see
-     * maped_web_open): `server_host` is only the label here. */
-    {
-        int const session = maped_web_open(port);
-        (void)hints;
-        (void)found;
-        (void)port_text;
-        (void)fd;
-        if( session <= 0 )
-        {
-            TORIRS_ERR("editor: the page's io_server reaches no torirsmaped on port %d (start it: ./launch run "
-                       "osrs243-mapeditor-web)\n",
-                port);
-            return 0;
-        }
-        remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
-        remote->fd = -1;
-        remote->web_session = session;
-        if( !hello(remote, (uint32_t)role, join_group) )
-        {
-            maped_web_close(session);
-            ToriRSMapEd_BufFree(&remote->web_out);
-            ToriRSMapEd_BufFree(&remote->in);
-            ToriMem_Free(ToriMem_Editor(), remote);
-            return 0;
-        }
-        host->vtable = &remote_vtable;
-        host->user_data = remote;
-        return 1;
-    }
-#endif
 
 #ifdef _WIN32
     {
@@ -2197,7 +2297,7 @@ Editor_HostOpenMapEdTcp(
         if( WSAStartup(MAKEWORD(2, 2), &data) != 0 )
         {
             TORIRS_ERR("editor: WSAStartup failed: no maped connection\n");
-            return 0;
+            return -1;
         }
     }
 #endif
@@ -2208,7 +2308,7 @@ Editor_HostOpenMapEdTcp(
     if( getaddrinfo(server_host, port_text, &hints, &found) != 0 || !found )
     {
         TORIRS_ERR("editor: cannot resolve maped host %s\n", server_host);
-        return 0;
+        return -1;
     }
     for( struct addrinfo* cursor = found; cursor; cursor = cursor->ai_next )
     {
@@ -2224,10 +2324,44 @@ Editor_HostOpenMapEdTcp(
     if( fd < 0 )
     {
         TORIRS_ERR("editor: cannot connect to maped at %s:%d\n", server_host, port);
-        return 0;
+        return -1;
     }
-
     link_nodelay(fd);
+    return fd;
+}
+#endif
+
+int
+Editor_HostOpenMapEdTcp(
+    struct EditorHost* host,
+    const char* server_host,
+    int port,
+    int role,
+    uint32_t join_group)
+{
+    struct maped_remote* remote;
+    int fd;
+
+    assert(host);
+    assert(server_host);
+
+    if( port <= 0 )
+        port = TORIRSMAPED_DEFAULT_PORT;
+
+#if defined(__EMSCRIPTEN__)
+    /* Its HELLO would wait inside this call, which a page cannot do: the
+     * window dials with Editor_HostOpenMapEdDialBegin. */
+    (void)remote;
+    (void)fd;
+    (void)role;
+    (void)join_group;
+    TORIRS_ERR("editor: Editor_HostOpenMapEdTcp waits for HELLO, which a page cannot: dial with "
+               "Editor_HostOpenMapEdDialBegin\n");
+    return 0;
+#else
+    fd = tcp_dial(server_host, port);
+    if( fd < 0 )
+        return 0;
     remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
     remote->fd = fd;
 
@@ -2239,6 +2373,66 @@ Editor_HostOpenMapEdTcp(
         return 0;
     }
 
+    host->vtable = &remote_vtable;
+    host->user_data = remote;
+    return 1;
+#endif
+}
+
+int
+Editor_HostOpenMapEdDialBegin(
+    struct EditorHost* host,
+    const char* server_host,
+    int port,
+    int role,
+    uint32_t join_group)
+{
+    struct maped_remote* remote;
+    uint8_t payload[12];
+
+    assert(host);
+    assert(server_host);
+
+    if( port <= 0 )
+        port = TORIRSMAPED_DEFAULT_PORT;
+    remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
+    assert(remote);
+    remote->fd = -1;
+#if defined(__EMSCRIPTEN__)
+    /* The page's socket to its session service (maped_web_open): opened
+     * here, HELLO queued until it is open; nothing is read until a frame
+     * pumps. `server_host` is only the label. */
+    remote->web_session = maped_web_open(port);
+    if( remote->web_session <= 0 )
+    {
+        TORIRS_ERR("editor: the page reaches no editor server (port %d): open the editor from the session "
+                   "service's page (tools/websession/websession.py)\n",
+            port);
+        ToriMem_Free(ToriMem_Editor(), remote);
+        return 0;
+    }
+#else
+    remote->fd = tcp_dial(server_host, port);
+    if( remote->fd < 0 )
+    {
+        ToriMem_Free(ToriMem_Editor(), remote);
+        return 0;
+    }
+#endif
+    hello_payload(payload, (uint32_t)role, join_group);
+    remote->hello_ticket =
+        request_begin(remote, TORIRSMAPED_REQ_HELLO, payload, sizeof(payload), REMOTE_CONNECT_TIMEOUT_MS, 0);
+    if( remote->hello_ticket == 0 )
+    {
+#if defined(__EMSCRIPTEN__)
+        maped_web_close(remote->web_session);
+        ToriRSMapEd_BufFree(&remote->web_out);
+#else
+        remote_socket_close(remote->fd);
+#endif
+        ToriMem_Free(ToriMem_Editor(), remote);
+        return 0;
+    }
     host->vtable = &remote_vtable;
     host->user_data = remote;
     return 1;
@@ -2488,6 +2682,28 @@ Editor_HostMapEdDocClose(
 }
 
 int
+Editor_HostMapEdDocCloseSend(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(key);
+    doc_ref_payload(&payload, kind, key);
+    ticket = request_begin(as_remote(host), TORIRSMAPED_REQ_DOC_CLOSE, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    if( ticket == 0 )
+        return 0;
+    /* Nobody reads a close's answer: it keeps its place in the queue and is
+     * thrown away when it comes. */
+    Editor_HostMapEdRequestRelease(host, ticket);
+    return 1;
+}
+
+int
 Editor_HostMapEdSave(
     struct EditorHost* host,
     enum Editor_DocKind kind,
@@ -2502,6 +2718,72 @@ Editor_HostMapEdSave(
     if( status != EDITOR_HOST_OK )
         return -1;
     return (int)count;
+}
+
+/** DOC_CREATE's payload. */
+static void
+doc_create_payload(
+    struct ToriRSMapEdBuf* payload,
+    const struct EditorHost_DocCreate* request)
+{
+    memset(payload, 0, sizeof(*payload));
+    ToriRSMapEd_PutU32(payload, (uint32_t)request->kind);
+    ToriRSMapEd_PutString(payload, request->key);
+    ToriRSMapEd_PutString(payload, request->storage);
+    ToriRSMapEd_PutU32(payload, (uint32_t)request->template_kind
+                                    | (request->join_stroke ? TORIRSMAPED_DOC_CREATE_IN_STROKE : 0u));
+    ToriRSMapEd_PutString(payload, request->source_key);
+    ToriRSMapEd_PutU32(payload, (uint32_t)request->fill_height);
+    ToriRSMapEd_PutU32(payload, (uint32_t)request->fill_underlay);
+}
+
+/** SAVE_AS's payload. */
+static void
+save_as_payload(
+    struct ToriRSMapEdBuf* payload,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* new_key)
+{
+    memset(payload, 0, sizeof(*payload));
+    ToriRSMapEd_PutU32(payload, (uint32_t)kind);
+    ToriRSMapEd_PutString(payload, key);
+    ToriRSMapEd_PutString(payload, new_key);
+}
+
+uint32_t
+Editor_HostMapEdDocCreateBegin(
+    struct EditorHost* host,
+    const struct EditorHost_DocCreate* request)
+{
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(request);
+    doc_create_payload(&payload, request);
+    ticket = request_begin(as_remote(host), TORIRSMAPED_REQ_DOC_CREATE, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+uint32_t
+Editor_HostMapEdSaveAsBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* new_key)
+{
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(key);
+    assert(new_key);
+    save_as_payload(&payload, kind, key, new_key);
+    ticket = request_begin(as_remote(host), TORIRSMAPED_REQ_SAVE_AS, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
 }
 
 enum EditorHost_Status
@@ -4296,6 +4578,10 @@ Editor_HostMapEdWait(
     assert(!remote->pumping);
     record = caller_record(remote, ticket);
     request = record->request;
+    if( record->state == EDITOR_HOST_REQUEST_PENDING && !remote->link_dead )
+        (void)pump_frames(remote, NULL, 1, NULL);
+    if( record->state == EDITOR_HOST_REQUEST_PENDING && !wait_allowed(remote, request) )
+        return 0;
     /* Pumps without a sink: what arrives meanwhile, facts and the answers'
      * marks, is stashed in order for the next DrainFacts. */
     while( record->state == EDITOR_HOST_REQUEST_PENDING && !remote->link_dead )
@@ -4345,6 +4631,9 @@ Editor_HostMapEdRequestNotify(
 static void
 ask_drop_answer(struct remote_ask* ask)
 {
+    ToriMem_Free(ToriMem_Editor(), ask->raw);
+    ask->raw = NULL;
+    ask->raw_length = 0;
     Editor_HostCatalogRecordFree(&ask->record);
     Editor_HostCatalogPageFree(&ask->query);
     Editor_HostFileListFree(&ask->list);
@@ -4525,13 +4814,35 @@ ask_poll(
         ask->answered_ms = remote_now_ms();
         return;
     }
-    if( ask->what == 1 )
-        done = Editor_HostMapEdCatalogRecordTake(host, ask->ticket, &status, &record);
-    else
-        done = Editor_HostMapEdCatalogQueryTake(host, ask->ticket, &status, &query);
-    if( !done )
-        return;
-    ask_drop_answer(ask);
+    {
+        /* Kept as it came too: a caller of the Cached calls gets its own
+         * decoded copy, which it frees as it freed the synchronous answer. */
+        const uint8_t* body = NULL;
+        uint32_t body_length = 0;
+        uint32_t const flags = caller_record(as_remote(host), ask->ticket)->aux;
+        enum EditorHost_RequestState const state = Editor_HostMapEdRequestPoll(host, ask->ticket, &body, &body_length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        if( state != EDITOR_HOST_REQUEST_DONE )
+            body = NULL;
+        ask_drop_answer(ask);
+        if( body )
+        {
+            ask->raw = ToriMem_Alloc(ToriMem_Editor(), body_length ? body_length : 1);
+            assert(ask->raw);
+            if( body_length > 0 )
+                memcpy(ask->raw, body, body_length);
+            ask->raw_length = body_length;
+            ask->raw_flags = flags;
+        }
+        if( ask->what == 1 )
+            status = catalog_record_decode(body, body_length, flags, &record);
+        else
+            status = catalog_page_decode(body, body_length, flags, &query);
+        Editor_HostMapEdRequestRelease(host, ask->ticket);
+        done = 1;
+    }
+    (void)done;
     if( ask->what == 1 )
         ask->record = record;
     else
@@ -4675,6 +4986,62 @@ Editor_HostMapEdAskQuery(
     *out_status = ask->status;
     *out_page = &ask->query;
     return 1;
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(name);
+    assert(out_record);
+    memset(out_record, 0, sizeof(*out_record));
+    /* A server in this process answers inside the call: asked as the
+     * synchronous call, which never waits there. */
+    if( remote->embed )
+        return Editor_HostMapEdCatalogRecord(host, kind, id, name, out_record);
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        return EDITOR_HOST_UNSUPPORTED;
+    ask = ask_entry(host, 1, kind, name[0] ? -1 : id, name, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return EDITOR_HOST_BUSY;
+    if( !ask->raw )
+        return ask->status;
+    return catalog_record_decode(ask->raw, ask->raw_length, ask->raw_flags, out_record);
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogQueryCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(filter);
+    assert(out_page);
+    memset(out_page, 0, sizeof(*out_page));
+    if( remote->embed )
+        return Editor_HostMapEdCatalogQuery(host, kind, filter, flags, page, page_size, out_page);
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        return EDITOR_HOST_UNSUPPORTED;
+    ask = ask_entry(host, 2, kind, 0, filter, flags, page, page_size);
+    if( !ask_run(host, ask) )
+        return EDITOR_HOST_BUSY;
+    if( !ask->raw )
+        return ask->status;
+    return catalog_page_decode(ask->raw, ask->raw_length, ask->raw_flags, out_page);
 }
 
 /* ---- actions that found a document still on its way ------------------- */

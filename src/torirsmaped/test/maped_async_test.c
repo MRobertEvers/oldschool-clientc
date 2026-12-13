@@ -672,6 +672,94 @@ test_ask_pending_rows(
 }
 
 /**
+ * Package y6's conversions, none of which waits: the window's dial (HELLO
+ * asked, answered on a later poll: what the web's link needs, a page cannot
+ * wait inside C), a catalog record in the synchronous calls' shape from the
+ * cache (BUSY while on its way, then the caller's own copy, then no request
+ * while fresh), a Copy to new's SAVE_AS taken later with its id, and a close
+ * nobody waits for.
+ */
+static void
+test_dial_cached_copy_close(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_CatalogRecord record;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint32_t length;
+    uint32_t ticket;
+    uint32_t extra = 0;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    int server;
+    int got = 0;
+    double t0;
+
+    memset(&host, 0, sizeof(host));
+    t0 = now_ms();
+    CHECK(Editor_HostOpenMapEdDialBegin(&host, "127.0.0.1", port, TORIRSMAPED_ROLE_GENERIC, 0) == 1,
+        "dial: begins without HELLO's answer");
+    CHECK(now_ms() - t0 < 50.0, "dial: nothing waited");
+    CHECK(Editor_HostMapEdConnectPoll(&host) == 0, "dial: not connected until HELLO is answered");
+    server = srv_accept_hello(&host, listener,
+        TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_PROGRESS);
+
+    CHECK(Editor_HostMapEdCatalogRecordCached(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &record)
+              == EDITOR_HOST_BUSY,
+        "cached: BUSY while the answer is on its way");
+    CHECK(record.storage == NULL && record.field_count == 0, "cached: an empty record meanwhile");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_RECORD, "cached: one question asked");
+    length = record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        status = Editor_HostMapEdCatalogRecordCached(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &record);
+        got = status != EDITOR_HOST_BUSY;
+        if( !got )
+        {
+            Editor_HostCatalogRecordFree(&record);
+            sleep_ms(5);
+        }
+    }
+    CHECK(got && status == EDITOR_HOST_OK && record.source_count == 2, "cached: the caller's own whole record");
+    Editor_HostCatalogRecordFree(&record);
+    CHECK(Editor_HostMapEdCatalogRecordCached(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &record)
+                  == EDITOR_HOST_OK
+              && Editor_HostMapEdRequestsInFlight(&host) == 0,
+        "cached: a fresh answer again, a second copy, no request");
+    Editor_HostCatalogRecordFree(&record);
+
+    t0 = now_ms();
+    ticket = Editor_HostMapEdSaveAsBegin(&host, EDITOR_DOC_CFG, "npc:tanner", "npc:tanner_copy");
+    CHECK(ticket != 0 && now_ms() - t0 < 50.0, "copy: SAVE_AS begun, nothing waited");
+    CHECK(Editor_HostMapEdStatusTake(&host, ticket, &status, &extra) == 0, "copy: pending until answered");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SAVE_AS, "copy: the server read SAVE_AS");
+    srv_write(server, frame, status_frame(frame, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_OK, 4242));
+    got = 0;
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        (void)Editor_HostMapEdPump(&host);
+        got = Editor_HostMapEdStatusTake(&host, ticket, &status, &extra);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got && status == EDITOR_HOST_OK && extra == 4242, "copy: taken later, with the new id");
+
+    CHECK(Editor_HostMapEdDocCloseSend(&host, EDITOR_DOC_SQUARE, "m50_50") == 1, "close: sent");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_DOC_CLOSE, "close: the server read DOC_CLOSE");
+    srv_write(server, frame, status_frame(frame, TORIRSMAPED_REQ_DOC_CLOSE, EDITOR_HOST_OK, 0));
+    for( int i = 0; i < 200 && Editor_HostMapEdRequestsInFlight(&host) > 0; i++ )
+    {
+        (void)Editor_HostMapEdPump(&host);
+        sleep_ms(5);
+    }
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "close: its answer taken off the wire and thrown away");
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/**
  * Sixteen squares added in one frame (a 4x4 window in one gesture) while the
  * server has not answered: the open set keeps all sixteen, in order, once
  * each (editor_openset.h; one pending slot kept only the last), a close of a
@@ -1343,6 +1431,7 @@ main(void)
 
     /* ---- the long tail's pending rows ---- */
     test_ask_pending_rows(port, listener);
+    test_dial_cached_copy_close(port, listener);
 
     /* ---- sixteen squares added in one gesture ---- */
     test_open_set_parallel(port, listener);
