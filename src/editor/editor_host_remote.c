@@ -148,6 +148,32 @@ struct remote_pending
     uint32_t run_status;
 };
 
+/** Lookups a connection keeps answers for: a panel's rows plus its detail. */
+#define REMOTE_ASK_MAX 48
+/** An answer this old is asked again (the caller keeps seeing it meanwhile). */
+#define REMOTE_ASK_FRESH_MS 1500.0
+/** A BUSY (the catalog still being read) is asked again this soon. */
+#define REMOTE_ASK_BUSY_MS 400.0
+
+struct remote_ask
+{
+    /** 0 free, 1 a record, 2 a query page. */
+    int what;
+    uint32_t kind;
+    int32_t id;
+    uint32_t flags;
+    uint32_t page;
+    uint32_t page_size;
+    char text[256];
+    uint32_t ticket;
+    int have;
+    enum EditorHost_Status status;
+    struct EditorHost_CatalogRecord record;
+    struct EditorHost_CatalogPage query;
+    double answered_ms;
+    double touched_ms;
+};
+
 struct maped_remote
 {
     /** Requests in flight, and the next ticket to hand out. */
@@ -157,6 +183,9 @@ struct maped_remote
     uint32_t sync_ticket;
     /** 1 while pump_frames walks `in`; the pump never re-enters. */
     int pumping;
+    /** Catalog lookups asked without waiting (Editor_HostMapEdAskRecord /
+     *  AskQuery): REMOTE_ASK_MAX answers, allocated on the first ask. */
+    struct remote_ask* asks;
     /** Told of every notify request's end, in stream order (NULL none). */
     void (*answer_hook)(void* ctx, uint32_t ticket);
     void* answer_ctx;
@@ -1577,6 +1606,13 @@ remote_free(void* user_data)
         remote->accounts_head = next;
     }
     remote->accounts_tail = NULL;
+    if( remote->asks )
+        for( int i = 0; i < REMOTE_ASK_MAX; i++ )
+        {
+            Editor_HostCatalogRecordFree(&remote->asks[i].record);
+            Editor_HostCatalogPageFree(&remote->asks[i].query);
+        }
+    ToriMem_Free(ToriMem_Editor(), remote->asks);
     ToriRSMapEd_BufFree(&remote->in);
     ToriMem_Free(ToriMem_Editor(), remote);
 }
@@ -4023,4 +4059,211 @@ Editor_HostMapEdWait(
         }
     }
     return record->state == EDITOR_HOST_REQUEST_DONE;
+}
+
+void
+Editor_HostMapEdRequestNotify(
+    struct EditorHost* host,
+    uint32_t ticket)
+{
+    struct remote_pending* record = caller_record(as_remote(host), ticket);
+    /* Asked right after Begin, before any pump could complete it. */
+    assert(record->state == EDITOR_HOST_REQUEST_PENDING);
+    record->notify = 1;
+}
+
+/* ---- catalog lookups that do not wait (Editor_HostMapEdAsk*) ------------ */
+
+static void
+ask_drop_answer(struct remote_ask* ask)
+{
+    Editor_HostCatalogRecordFree(&ask->record);
+    Editor_HostCatalogPageFree(&ask->query);
+}
+
+/** The entry for this question: found, or a free or least recently used one
+ *  taken (its request let go). */
+static struct remote_ask*
+ask_entry(
+    struct EditorHost* host,
+    int what,
+    uint32_t kind,
+    int32_t id,
+    const char* text,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* victim = NULL;
+
+    if( !remote->asks )
+    {
+        remote->asks = ToriMem_Calloc(ToriMem_Editor(), REMOTE_ASK_MAX, sizeof(*remote->asks));
+        assert(remote->asks);
+    }
+    for( int i = 0; i < REMOTE_ASK_MAX; i++ )
+    {
+        struct remote_ask* ask = &remote->asks[i];
+        if( ask->what == what && ask->kind == kind && ask->id == id && ask->flags == flags && ask->page == page
+            && ask->page_size == page_size && strcmp(ask->text, text) == 0 )
+            return ask;
+        if( !victim || !ask->what || (victim->what && ask->touched_ms < victim->touched_ms) )
+            victim = ask;
+    }
+    if( victim->ticket )
+        Editor_HostMapEdRequestRelease(host, victim->ticket);
+    ask_drop_answer(victim);
+    memset(victim, 0, sizeof(*victim));
+    victim->what = what;
+    victim->kind = kind;
+    victim->id = id;
+    victim->flags = flags;
+    victim->page = page;
+    victim->page_size = page_size;
+    snprintf(victim->text, sizeof(victim->text), "%s", text);
+    return victim;
+}
+
+/** Take the entry's answer if it came. */
+static void
+ask_poll(
+    struct EditorHost* host,
+    struct remote_ask* ask)
+{
+    int done;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    struct EditorHost_CatalogRecord record;
+    struct EditorHost_CatalogPage query;
+
+    if( !ask->ticket )
+        return;
+    if( ask->what == 1 )
+        done = Editor_HostMapEdCatalogRecordTake(host, ask->ticket, &status, &record);
+    else
+        done = Editor_HostMapEdCatalogQueryTake(host, ask->ticket, &status, &query);
+    if( !done )
+        return;
+    ask_drop_answer(ask);
+    if( ask->what == 1 )
+        ask->record = record;
+    else
+        ask->query = query;
+    ask->status = status;
+    ask->have = 1;
+    ask->ticket = 0;
+    ask->answered_ms = remote_now_ms();
+}
+
+static int
+ask_run(
+    struct EditorHost* host,
+    struct remote_ask* ask)
+{
+    struct maped_remote* remote = as_remote(host);
+    double const now = remote_now_ms();
+    double const fresh = ask->have && ask->status == EDITOR_HOST_BUSY ? REMOTE_ASK_BUSY_MS : REMOTE_ASK_FRESH_MS;
+
+    ask->touched_ms = now;
+    /* Read what the wire holds first (never waiting): an answer that came
+     * since the last frame's drain completes the row now. */
+    if( ask->ticket && !remote->draining && !remote->pumping )
+        (void)Editor_HostMapEdPump(host);
+    ask_poll(host, ask);
+    if( ask->ticket || (ask->have && now - ask->answered_ms < fresh) )
+        return ask->have;
+    if( remote->embed )
+    {
+        /* A server in this process answers inside the call either way: asked
+         * as the synchronous call (which keeps the in-process tests' answers,
+         * the warm build finished first, exactly as they were). */
+        ask_drop_answer(ask);
+        if( ask->what == 1 )
+            ask->status = Editor_HostMapEdCatalogRecord(host, ask->kind, ask->id, ask->text, &ask->record);
+        else
+            ask->status = Editor_HostMapEdCatalogQuery(
+                host, ask->kind, ask->text, ask->flags, ask->page, ask->page_size, &ask->query);
+        ask->have = 1;
+        ask->answered_ms = now;
+        return 1;
+    }
+    if( ask->what == 1 )
+        ask->ticket = Editor_HostMapEdCatalogRecordBegin(host, ask->kind, ask->id, ask->text);
+    else
+        ask->ticket = Editor_HostMapEdCatalogQueryBegin(
+            host, ask->kind, ask->text, ask->flags | TORIRSMAPED_CATALOG_PROGRESS, ask->page, ask->page_size);
+    if( ask->ticket == 0 )
+    {
+        ask_drop_answer(ask);
+        ask->status = EDITOR_HOST_IO_ERROR;
+        ask->have = 1;
+        ask->answered_ms = now;
+        return 1;
+    }
+    if( !remote->draining && !remote->pumping )
+    {
+        (void)Editor_HostMapEdPump(host);
+        ask_poll(host, ask);
+    }
+    return ask->have;
+}
+
+int
+Editor_HostMapEdAskRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogRecord** out_record)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(name);
+    assert(out_status);
+    assert(out_record);
+    *out_record = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 1, kind, name[0] ? -1 : id, name, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_record = &ask->record;
+    return 1;
+}
+
+int
+Editor_HostMapEdAskQuery(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogPage** out_page)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(filter);
+    assert(out_status);
+    assert(out_page);
+    *out_page = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 2, kind, 0, filter, flags, page, page_size);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_page = &ask->query;
+    return 1;
 }

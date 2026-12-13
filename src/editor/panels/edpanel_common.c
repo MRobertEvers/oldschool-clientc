@@ -286,6 +286,19 @@ edp_ensure_doc(
     return Editor_OpenDoc(ui->editor, kind, key);
 }
 
+int
+edp_ensure_doc_async(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    assert(ui);
+    assert(key);
+    if( !ui->editor )
+        return -1;
+    return Editor_OpenDocAsync(ui->editor, kind, key);
+}
+
 void
 edp_spawns_note_added(
     struct EditorUi* ui,
