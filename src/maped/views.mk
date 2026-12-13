@@ -42,7 +42,7 @@ MAPED_CLIENT_SRCS += torirsmaped/torirs_maped_net.c
 .PHONY: test-editor-views
 ifeq ($(OS),Windows_NT)
 test-editor-views:
-	@echo "test-editor-views: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-editor-views: SKIPPED on Windows: its daemon half fork()s the daemon and makes the launch service run a #!/bin/sh stand-in for the client (program=/bin/sh), which Windows cannot execute; run it on Linux or macOS"
 else
 test-editor-views: torirsmaped
 	mkdir -p $(OBJ_DIR)
