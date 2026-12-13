@@ -486,9 +486,10 @@ minimap_parse_rgb(
     return 1;
 }
 
-/* 1 when the square under (x, z) is open in the window but its text is still
- * on its way (a session's first frames): the recolour waits for it. A square
- * that is not open at all is not opened here. */
+/* 1 when the square under (x, z) is still on its way (a session's first
+ * frames, before the World view has its squares): asked for now if it was
+ * not, and the recolour waits for it. A square the server cannot open is not
+ * waited for: the recolour then says there is no floor there. */
 static int
 minimap_square_on_its_way(
     struct EditorUi* ui,
@@ -498,7 +499,7 @@ minimap_square_on_its_way(
     struct Editor_Square* square = Editor_DocFindSquare(&ui->editor->doc, x / 64, z / 64);
     char key[EDITOR_DOC_KEY_MAX];
 
-    if( !square || square->loaded )
+    if( square && square->loaded )
         return 0;
     Editor_SquareKey(key, x / 64, z / 64);
     return !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, key) && edp_doc_on_its_way(ui, key);
