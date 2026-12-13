@@ -11,6 +11,7 @@
 #include "filelist.h"
 #include "reference_table.h"
 #include "rscache_presence.h"
+#include "tool_posix_compat.h"
 
 #include <assert.h>
 #include <errno.h>

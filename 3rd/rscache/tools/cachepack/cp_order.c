@@ -4,6 +4,7 @@
 #include "cp_order.h"
 
 #include "cp_text.h"
+#include "tool_posix_compat.h"
 #include "datatypes/dat2_config_flo.h"
 #include "datatypes/dat2_config_loc.h"
 #include "datatypes/dat2_config_npc.h"

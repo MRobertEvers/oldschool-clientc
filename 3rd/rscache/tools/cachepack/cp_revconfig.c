@@ -7,6 +7,7 @@
 #include "cp_assets.h"
 #include "cp_incremental.h"
 #include "tool_profile.h"
+#include "tool_posix_compat.h"
 
 #include "archive.h"
 #include "cache_edit.h"
