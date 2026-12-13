@@ -1470,6 +1470,127 @@ struct Builder_SscResult;
 void
 Editor_Triggers_Register(struct EditorUi* ui);
 
+/* ---- links: jump to definition (the Triggers panel; torirs_maped_links.h) ----
+ *
+ * From the selection (or a named entity, or a tile) to its handler, config
+ * entry or spawn row in the user's editor, What is here at a tile, Add
+ * trigger where the world's rules put it, and Make this world's copy of an
+ * official script. The hotkeys (Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S,
+ * Ctrl+Alt+T, Ctrl+Shift+Q), the panel's buttons and the agent API's link
+ * verbs all come through Editor_Links_Run.
+ */
+#include "torirsmaped/torirs_maped_links.h"
+
+enum Editor_LinksAction
+{
+    /** The handler rows, nothing opened (the agent's `links`). */
+    EDITOR_LINKS_LIST = 0,
+    EDITOR_LINKS_OPEN_TRIGGER,
+    EDITOR_LINKS_ADD_TRIGGER,
+    EDITOR_LINKS_OPEN_CONFIG,
+    EDITOR_LINKS_OPEN_SPAWN,
+    EDITOR_LINKS_WHAT_IS_HERE,
+    EDITOR_LINKS_OPEN_QUEST,
+    EDITOR_LINKS_MAKE_COPY,
+};
+
+struct Editor_LinksRequest
+{
+    enum Editor_LinksAction action;
+    /** "npc", "loc", "obj", "com"; the record name; its category ("" none). */
+    char type[8];
+    char name[TORIRSMAPED_LINKS_NAME_MAX];
+    char category[TORIRSMAPED_LINKS_NAME_MAX];
+    /** A tile (What is here; the spawn row on it first). */
+    int x;
+    int z;
+    int level;
+    int has_tile;
+    /** Add trigger's trigger ("" the type's first op), feature and quest;
+     *  Make copy's official file ("" the effective official handler's). */
+    const char* trigger;
+    const char* feature;
+    const char* quest;
+    const char* file;
+    /** Report what would happen and the command line; start and write
+     *  nothing. */
+    int dry_run;
+    /** Make copy: also restate the arrow in the world that lists this
+     *  world's folder. */
+    int restate;
+    /** Open this row of several (-1: one opens, several are a picker). */
+    int row;
+};
+
+struct Editor_LinksResult
+{
+    int ok;
+    char status[768];
+    char world[64];
+    /** The rows found: the panel's, valid until the next run. */
+    int count;
+    const struct ToriRSMapEdLink* rows;
+    /** The command line that was (or with dry_run would be) started. */
+    char command[2048];
+    char target[TORIRSMAPED_LINKS_PATH_MAX];
+    int target_line;
+    int rule;
+    struct ToriRSMapEdAddPlan plan;
+    struct ToriRSMapEdCopyPlan copy;
+};
+
+/** The selection as a request: the Record panel's record, else the selected
+ *  loc, else the Spawns panel's npc / obj, else the catalog's pick; its tile
+ *  (a loc's, the selected tile, else the hovered one). 0 with `why` when
+ *  nothing is selected. */
+int
+Editor_Links_FromSelection(
+    struct EditorUi* ui,
+    struct Editor_LinksRequest* req,
+    char* why,
+    size_t why_size);
+
+/** The record's category (the catalog's merged record), "" when none. */
+void
+Editor_Links_Category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size);
+
+/** Do `req`. 1 when it did (or with dry_run would) do what was asked;
+ *  `out->status` says what in one sentence either way. */
+int
+Editor_Links_Run(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req,
+    struct Editor_LinksResult* out);
+
+/** A link hotkey on the selection; the status bar says what it did. */
+int
+Editor_Links_Hotkey(
+    struct EditorUi* ui,
+    enum Editor_LinksAction action);
+
+/** Choose the external editor: preset `preset` (Editor_OpenPresets' id;
+ *  "custom" or NULL with `command`), saved in editor_prefs.ini. 0 for an
+ *  unknown preset or a command that does not fit. */
+int
+Editor_Links_SetEditor(
+    struct EditorUi* ui,
+    const char* preset,
+    const char* command);
+
+/** Test: the content tree's README.md at line 1 in the external editor;
+ *  the command line in `out_command`. */
+int
+Editor_Links_TestEditor(
+    struct EditorUi* ui,
+    int dry_run,
+    char* out_command,
+    size_t out_size);
+
 /** Where the files are: the content root (Open in editor's absolute paths,
  *  Refresh's disk reads) and, for Check, sscompile and a work dir outside
  *  the tree (NULL: whatever TORIRS_BUILDER_* set up at registration stays).

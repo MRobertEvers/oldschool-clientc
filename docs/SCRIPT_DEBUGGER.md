@@ -57,6 +57,17 @@ Call Stack view, like threads in a native debugger:
   "see all active triggers in halted zones" means: they appear as threads,
   and the not-yet-started work (queue entries, timers) appears as variables
   of the zone (§4).
+- **Threads are the server's, not a client's.** With several debuggers
+  attached (§5) every one of them is sent each `stopped`, `thread` and
+  console line, whichever client's breakpoint stopped the script, and any of
+  them may read, step or continue any thread. A client that attaches while
+  scripts are held is sent a `stopped` for each at `configurationDone`.
+- **A thread on a previous build says so.** After a script reload (§3.1) a
+  held or parked script keeps running the table it started in. Its name ends
+  `· generation N (previous build)`, and each of its frames on that table is
+  named `[proc,x] (generation N, previous build)` with `presentationHint:
+  "subtle"`: its line is that build's, and the file on disk may say
+  something else now.
 
 ### 2.1 What can be held, and what cannot
 
@@ -109,6 +120,49 @@ in three steps:
 
 A line with no code moves to the next one that has some (`verified: true` with
 the real `line`). A line past the end is `verified: false`.
+
+**Several clients.** Each client's breakpoints are its own, and the set that
+halts is their union: the VM keeps one breakpoint per instruction, so when two
+clients' breakpoints land on one line every one of them has its say (each
+condition and hit count is asked, each logpoint prints to the client that set
+it) and the script stops if any says stop. A breakpoint keeps its id when a
+client sets the same file's breakpoints again with that line still in.
+
+**Only where the file matches the build.** `setBreakpoints` may carry
+`source.checksums` entries with `algorithm: "ssc64"`: the 16-hex-digit hash
+sscompile records for every file it compiles (`ssc_hash_bytes` with
+`SSC_HASH_SEED`, src/serverscript/ssc_hash.h; the `unit` lines of the pack's
+`pack.manifest`). The server loads those hashes with the scripts
+(`SSVM_ProviderLoadManifest`: from `<pack>/pack.manifest`, or from the copy a
+server cache stores in its `inputs` group). When the client sent a checksum
+and none of its checksums is the running build's hash for that file, every
+breakpoint in it is `verified: false` with the message *file changed since the
+running build; binds after the next repack*, and none is armed. With no
+checksum, or a pack that came without its manifest, a file binds as before.
+The extension sends the hash of the file's bytes and, when they differ, of the
+same bytes with CRLF made LF, so a Windows checkout matches a build made from
+an LF one.
+
+**After a script reload.** A reload (`ToriRSServer_ScriptsReload`, or the
+server cache's reload) swaps the script table while held and parked scripts
+go on running the old one; the same script id is another body there. So
+breakpoints are armed per table (`SSVM_Breakpoints`, ssvm_debug.h): the old
+table's set is kept as it was armed, for as long as any state runs that table,
+and a frame is checked only against the set of the table it runs. A
+breakpoint in an old set still stops only while a client holds its id. Every
+client's breakpoints are then bound afresh against the new table, and the
+server sends:
+
+| event | to | body |
+|---|---|---|
+| `breakpoint` | the client that set it | `reason: "changed"`, `breakpoint: {id, verified, line, message}`, for each breakpoint whose verified state, line or message moved |
+| `invalidated` | every client | `areas: ["stacks", "variables"]`, `threadId`, for each held or parked script thread |
+| `torirs/scriptsReloaded` | every client | `fromGeneration`, `toGeneration`, `changedCount`, `changedScripts: [names]` (the first 64), `heldOnOld: [thread ids]` |
+| `output` | every client | *scripts reloaded: generation 41 -> 42, 3 script(s) changed, 1 thread(s) still on generation 41; breakpoints re-bound* |
+
+A generation is the pack's own (`generation` in sscompile's `pack.manifest`).
+A server cache's stored manifest keeps none, so a table loaded from one is
+numbered by the server: the table at open is 1, and each swap one more.
 
 **Scopes.** A breakpoint can be limited to the scripts that run for one
 entity or in one place. A scope is one or more clauses, joined by `&` or a
@@ -307,13 +361,32 @@ the entity, which is what it saw.
   keeps out the other accounts on the same one. The extension passes
   `token` from `launch.json`, or from `TORIRSSERVER_DEBUG_TOKEN` in VS
   Code's environment.
-- **One client at a time.** VS Code's debug session is the one client. A
-  dropped link (closed, or a frame that makes no sense) lets every held
-  script run on and clears the client's breakpoints.
-- **Pumping.** The socket is pumped from the host loop every iteration, not
+- **Up to four clients at once** (two VS Code windows, VS Code and the
+  editor's web relay). Each passes the token on its own, and has its own
+  breakpoints, function breakpoints, exception filter, `localRoot` /
+  `remoteRoot` and message sequence; a fifth connection waits in the listen
+  backlog until one leaves. Threads, pauses and the game's breaks are the
+  server's: every client is told of every stop and may drive any thread
+  (§2).
+- **A client leaving takes only its own.** A `disconnect`, or a dropped link
+  (closed, or a frame that makes no sense), removes that client's
+  breakpoints and filter and re-arms the rest. Held scripts run on only when
+  it was the last attached client; while another is attached every thread
+  stays as it is, including one that only the leaving client's breakpoint
+  stopped (another client continues it). The game's Debug-break rows stay
+  either way.
+- **Pumping.** The sockets are pumped from the host loop every iteration, not
   once per tick, so a step answers in milliseconds. Requests are handled
-  between ticks, never inside one, so a step never runs in the middle of
-  another script's command.
+  between ticks, never inside one, each client's in turn on the one thread,
+  so a step never runs in the middle of another script's command or another
+  client's request.
+- **What the extension relays.** VS Code's `torirs` session goes through a
+  small relay in the extension (`TorirsAdapter`), which adds each file's
+  `ssc64` checksums to `setBreakpoints` and passes everything else through;
+  a `torirs/scriptsReloaded` event shows in the status bar as *scripts
+  reloaded: generation N, M changed, K threads still on the previous build*.
+  Not exercised in VS Code itself by the tests: `test-torirsserver-dap`
+  drives the server's side of the wire.
 
 ## 6. The game's Debug- rows
 
@@ -516,7 +589,13 @@ Tests:
   and line, two scripts halted and stepped independently, locals by name,
   halt on error, conditions, hit counts, logpoints, scoped function
   breakpoints, zone and world pauses, waiting hits, the game's Debug- rows,
-  the clock freeze, release on disconnect, and the token;
+  the clock freeze, release on disconnect, and the token; two clients at
+  once (both told of a stop, a thread kept held when one leaves, one
+  client's breakpoints gone with its link, the last one releasing), the
+  token asked of each client, checksums that match and that do not, and a
+  reload under a held thread (the three events, the generations, the old
+  frame labelled, stopping at its own breakpoint and not at one armed for
+  the new table);
 - the world self-test's halt stanza (`TORIRSSERVER_SELFTEST_DEBUG_HALT_ONLY=1
   torirsserver --selftest`, and in the full run): a real npc and player in
   a held zone, with a cache and server pack.

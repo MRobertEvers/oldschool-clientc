@@ -3,6 +3,7 @@
 #   make -C tools/runescript-lsp              -> tools/runescript-lsp/runescript-lsp
 #   make -C tools/runescript-lsp OPT=0        -> unoptimised, for a debugger
 #   make -C tools/runescript-lsp test         -> the protocol smoke test
+#   make -C tools/runescript-lsp test-worlds  -> the real tree, world by world
 #   make -C tools/runescript-lsp clean
 #
 # On Windows use CMake instead (CMakeLists.txt beside this file) — the sources
@@ -54,14 +55,15 @@ ENGINE_SRC := $(ROOT)/src/serverscript/ss_meta.c \
               $(ROOT)/3rd/rscache/src/rscache_alloc.c
 
 OWN_SRC := $(SRC_DIR)/server.c $(SRC_DIR)/index.c $(SRC_DIR)/doc.c \
-           $(SRC_DIR)/json.c $(SRC_DIR)/util.c $(SRC_DIR)/platform.c
+           $(SRC_DIR)/json.c $(SRC_DIR)/util.c $(SRC_DIR)/platform.c \
+           $(SRC_DIR)/world.c
 
 OBJS := $(OBJ_DIR)/lib.o $(OBJ_DIR)/parser_runescript.o $(OBJ_DIR)/parser_runeconfig.o \
         $(patsubst $(SRC_DIR)/%.c,$(OBJ_DIR)/%.o,$(OWN_SRC)) \
         $(OBJ_DIR)/ss_meta.o $(OBJ_DIR)/cs2_command.o $(OBJ_DIR)/cs2_types.o \
         $(OBJ_DIR)/cs2_support.o $(OBJ_DIR)/rscache_alloc.o
 
-.PHONY: all clean test grammars command-docs install
+.PHONY: all clean test test-worlds grammars command-docs install
 
 all: $(BIN)
 
@@ -74,11 +76,16 @@ $(OBJ_DIR):
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# The runtime calls fdopen and le16toh, which -std=c11 hides on glibc; GCC 15
+# makes the implicit declaration an error, so the build stopped at lib.o on
+# WSL (2026-12-13). tree-sitter's own Makefile asks for them the same way.
+TS_RUNTIME_DEFS := -D_POSIX_C_SOURCE=200112L -D_DEFAULT_SOURCE
+
 # The tree-sitter runtime and the two generated parsers. Each names its own
 # include root: a generated parser includes "tree_sitter/parser.h" from beside
 # itself, which is not the same header as the runtime's public api.h.
 $(OBJ_DIR)/lib.o: $(TS_RUNTIME) | $(OBJ_DIR)
-	$(CC) -std=c11 $(CFLAGS_OPT) -MMD -MP -I$(ROOT)/3rd/tree-sitter/include \
+	$(CC) -std=c11 $(CFLAGS_OPT) $(TS_RUNTIME_DEFS) -MMD -MP -I$(ROOT)/3rd/tree-sitter/include \
 	      -I$(ROOT)/3rd/tree-sitter/src -c $< -o $@
 
 $(OBJ_DIR)/parser_runescript.o: $(TS_SCRIPT) | $(OBJ_DIR)
@@ -118,6 +125,22 @@ REF ?= $(ROOT)/../LostCity_Server
 command-docs:
 	python3 gen_command_docs.py $(REF)
 
+# Both grammars as WebAssembly, for web-tree-sitter in the browser editor
+# (highlighting that does not wait for the host). Needs Node; the CLI fetches
+# wasi-sdk on first use (about 500 MB, into its own cache) when no emcc or
+# docker is there. Measured 2026-12-13 with tree-sitter-cli 0.26.12 on Windows:
+# 38,624 and 8,442 bytes, ABI 15, and every query file loads in
+# web-tree-sitter 0.26.13. The outputs are build products: they go to WASM_OUT,
+# not into the grammar folders.
+WASM_OUT ?= $(OBJ_DIR)/wasm
+.PHONY: grammars-wasm
+grammars-wasm:
+	mkdir -p $(WASM_OUT)
+	cd $(ROOT)/tools/tree-sitter-runescript && npx --yes tree-sitter-cli@0.26.12 build --wasm \
+	    -o $(abspath $(WASM_OUT))/tree-sitter-runescript.wasm .
+	cd $(ROOT)/tools/tree-sitter-runeconfig && npx --yes tree-sitter-cli@0.26.12 build --wasm \
+	    -o $(abspath $(WASM_OUT))/tree-sitter-runeconfig.wasm .
+
 # Regenerate both parsers from their grammars. Needs Node; the outputs are
 # checked in so that building does not.
 grammars:
@@ -126,6 +149,14 @@ grammars:
 
 test: $(BIN)
 	python3 test/protocol_test.py
+
+# The per-world answers on the real content tree (OSRS-Content/osrs-content):
+# which file a trigger resolves to in each world, the "not compiled" notice,
+# a scripts.sources edit picked up without a restart, and the index's size,
+# time and memory per world. SKIPs when the tree is not checked out.
+test-worlds: $(BIN)
+	python3 test/content_tree_test.py
+	python3 test/world_test.py
 
 clean:
 	rm -rf $(OBJ_DIR) $(BIN)

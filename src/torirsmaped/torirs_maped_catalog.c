@@ -2595,8 +2595,8 @@ cat_classify_scripts_tree(
     int* out_kind)
 {
     const char* ext = cat_ext(name);
-    const char* last_dir = cat_basename(rel_dir);
     *out_kind = -1;
+    (void)rel_dir;
     if( strcmp(ext, "rs2") == 0 )
     {
         *out_type = CAT_SRC_RS2;
@@ -2607,7 +2607,11 @@ cat_classify_scripts_tree(
         *out_type = CAT_SRC_SPAWN;
         return 1;
     }
-    if( strcmp(last_dir, "configs") == 0 )
+    /* A record file is one by its extension wherever it sits under
+     * server/scripts: a feature keeps its records beside its scripts as
+     * often as in a configs/ folder (torirs/halloween2026/halloween2026_cast.npc,
+     * the osrs243 enchanted jewellery .varp files), and the packer reads the
+     * whole of every record root. */
     {
         int kind = cat_config_kind(ext, strlen(ext));
         if( kind >= 0 )

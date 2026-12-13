@@ -795,6 +795,14 @@ Editor_HotkeyRun(
             (void)Builder_RouteSetTool(ui, action == EDITOR_HK_NPC_ADD_WAYPOINT ? 1 : 2);
         return 1;
     }
+    /* Links: the selection to its script, config entry or spawn row. */
+    if( action >= EDITOR_HK_LINK_OPEN_TRIGGER && action <= EDITOR_HK_LINK_OPEN_QUEST )
+    {
+        static const enum Editor_LinksAction k_links[] = { EDITOR_LINKS_OPEN_TRIGGER, EDITOR_LINKS_ADD_TRIGGER,
+            EDITOR_LINKS_OPEN_CONFIG, EDITOR_LINKS_OPEN_SPAWN, EDITOR_LINKS_WHAT_IS_HERE, EDITOR_LINKS_OPEN_QUEST };
+        (void)Editor_Links_Hotkey(ui, k_links[action - EDITOR_HK_LINK_OPEN_TRIGGER]);
+        return 1;
+    }
     if( info->panel )
     {
         int const open = Editor_UiTogglePanel(ui, info->panel);

@@ -1176,7 +1176,7 @@ static void
 test_groups(void)
 {
     static const char* const k_want[] = { "File", "Edit", "Place", "Tools", "Building", "Stamps", "Brush", "Level",
-        "Camera", "Picker", "Palette", "View", "Graph", "Camera path", "NPC editor",
+        "Camera", "Picker", "Palette", "View", "Graph", "Camera path", "NPC editor", "Links",
         "View layers" };
     int const want = (int)(sizeof(k_want) / sizeof(k_want[0]));
     struct Editor_HotkeyGroups groups;
@@ -1211,10 +1211,13 @@ test_groups(void)
         if( strcmp(k_want[g], "NPC editor") == 0 )
             npc = g;
     CHECK(Editor_HotkeyGroupsFind(&groups, "Building") == 4 && Editor_HotkeyGroupsFind(&groups, "Stamps") == 5
-              && Editor_HotkeyGroupsFind(&groups, "NPC editor") == npc,
-        "Building, Stamps and NPC editor are groups of their own");
+              && Editor_HotkeyGroupsFind(&groups, "NPC editor") == npc
+              && Editor_HotkeyGroupsFind(&groups, "Links") == npc + 1
+              && Editor_HotkeyGroupsFind(&groups, "View layers") == npc + 2,
+        "Building, Stamps, NPC editor, Links and View layers are groups of their own");
     CHECK(groups.of[EDITOR_HK_BUILDING_SHELL] == 4 && groups.of[EDITOR_HK_STAMP_DELETE] == 5
-              && groups.of[EDITOR_HK_NPC_FIX_LEGS] == npc,
+              && groups.of[EDITOR_HK_NPC_FIX_LEGS] == npc && groups.of[EDITOR_HK_LINK_OPEN_QUEST] == npc + 1
+              && groups.of[EDITOR_HK_COLLISION_OPEN_RECORD] == npc + 2,
         "their actions file under them");
     CHECK(Editor_HotkeyGroupsFind(&groups, "Tool") == -1, "a name the table does not use is -1");
 }

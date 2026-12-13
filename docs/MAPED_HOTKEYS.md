@@ -539,6 +539,27 @@ shared with the other windows of the Client; a window popped out reads the
 same file when it opens. On the web, F11 and F12 may be taken by the
 browser; rebind them there.
 
+### Links
+| Action | Chord | Ctx |
+|---|---|---|
+| Open the selection's trigger in your editor (several: a picker) | Ctrl+Alt+E | G |
+| Add a trigger for the selection where the world's rules put it | Ctrl+Shift+E | G |
+| Open the selection's config entry in your editor | Alt+D | G |
+| Open the .spawn row that places the selection | Alt+S | G |
+| List what is bound to the tile, its chunk and its square | Ctrl+Alt+T | G |
+| Open the active quest's script in your editor | Ctrl+Shift+Q | G |
+
+From the selection (the Record panel's record, a selected loc, the Spawns
+panel's npc or obj, the catalog's pick; a tile for What is here) to its
+script in your own editor (Triggers > External editor picks which). Only the
+files the open world compiles are searched (its `pack/<world>/scripts.sources`),
+and handlers are ranked as the engine resolves them: `[trigger,name]`, then
+`[trigger,_category]`, then `[trigger,_]`. Several rows fill the Triggers
+panel's Links list, effective first; Enter on a row opens it. Add trigger
+says where it will write before it writes. What is here cannot find
+coordinates computed at run time (movecoord, inzone boxes). The same actions
+are the Triggers panel's buttons and the agent API's link verbs.
+
 ## The Hotkeys panel (F1)
 
 A list of every action: its name, its group and context (dimmed), chord 1 and
@@ -585,6 +606,7 @@ tables (the Hotkeys panel calls them by the name after the id):
 - **Graph**: `graph.auto_layout` Auto-layout the graph, `graph.new_node` New node
 - **Camera path**: `campath.add_keyframe` Add keyframe, `campath.update_keyframe` Update keyframe, `campath.goto_keyframe` Go to keyframe, `campath.preview` Preview / Stop, `campath.copy_script` Copy script, `campath.delete_keyframe` Delete keyframe, `campath.move_up` Move keyframe up, `campath.move_down` Move keyframe down, `campath.send_to_play` Send to play client
 - **NPC editor**: `npc.add_waypoint` Add waypoint (tool on / off), `npc.move_waypoint` Move waypoint (tool on / off), `npc.play_route` Play route / Stop, `npc.fix_legs` Fix stuck legs
+- **Links**: `link.open_trigger` Open trigger, `link.add_trigger` Add trigger, `link.open_config` Open config, `link.open_spawn` Open spawn row, `link.what_is_here` What is here, `link.open_quest` Open quest
 - **View**: `view.hotkeys` Hotkeys panel, `view.terrain` Terrain, `view.palette` Palette, `view.squares` Squares, `view.locs` Locs, `view.spawns` Spawns, `view.spawn_preview` Show spawns in the world (toggle), `view.inspector` Inspector, `view.catalog` Catalog, `view.preview` Preview, `view.gallery` Gallery, `view.catalog_palette` Catalog palette, `view.console` Console (Output), `view.history` History, `view.areas` Areas, `view.world` World, `view.toolrail` Tools (rail), `view.rect` Rectangle panel, `view.building` Building panel, `view.stamps` Stamps panel, `view.squaremap` Square map, `view.record` Record, `view.locbuilder` Loc builder, `view.npcbuilder` NPC editor, `view.shelleditor` Shell editor, `view.live` Live, `view.accounts` Accounts, `view.triggers` Triggers, `view.scenes` Scenes, `view.encounter` Encounters, `view.campath` Camera path, `view.shop` Shop builder, `view.quest` Quest board, `view.problems` Problems, `view.hide_panels` Hide / show panels, `view.reset_layout` Reset layout, `view.snap` Snap to grid, `view.compact` Compact panels, `view.snap_hold` Snap while dragging (hold), `view.popout` Pop out panel, `view.close_panel` Close panel, `view.scale_auto` Chrome scale Auto, `view.scale_100` Chrome scale 100 %, `view.scale_125` Chrome scale 125 %, `view.scale_150` Chrome scale 150 %, `view.scale_175` Chrome scale 175 %, `view.scale_200` Chrome scale 200 %, `view.scale_250` Chrome scale 250 %, `view.scale_300` Chrome scale 300 %, `view.text_normal` Text size Normal, `view.text_large` Text size Large, `view.text_bitmap` Text rendering bitmap, `view.text_smooth` Text rendering smooth, `view.workspace_build` Workspace Build, `view.workspace_terrain` Workspace Terrain, `view.workspace_script` Workspace Script, `view.workspace_playtest` Workspace Playtest, `view.command_palette` Command palette, `view.goto_tile` Go to tile..., `view.layer_locs` Layer Locs, `view.layer_npcs` Layer NPCs, `view.layer_objs` Layer Objs, `view.layer_collision` Layer Collision, `view.layer_grid` Tile grid (auto / on / off)
 - **View layers**: `view.layer_terrain` Layer Terrain, `view.layer_chunk_grid` Layer Chunk grid, `view.coll_walk_walls` Walk: walls, `view.coll_walk_locs` Walk: locs, `view.coll_walk_floor` Walk: floor, `view.coll_proj_walls` Projectile: walls, `view.coll_proj_locs` Projectile: locs, `view.coll_sight` View (sight), `view.coll_tile_flags` Tile flags, `view.level_all` Levels: all, `view.level_active_only` Levels: active only, `view.level_active_below` Levels: active and below, `view.level_as_in_game` Levels: as in game, `view.roof_shown` Roofs: shown, `view.roof_hidden_above` Roofs: hidden above, `view.roof_as_in_game` Roofs: as in game, `view.share_state` Share view with the session, `collision.toggle_block` Toggle Block flag, `collision.select_loc` Select blocking loc, `collision.open_record` Open blocking loc's record
 

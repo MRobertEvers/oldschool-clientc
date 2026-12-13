@@ -38,9 +38,9 @@ def check(condition, description, detail=""):
 
 
 class Server:
-    def __init__(self, binary):
+    def __init__(self, binary, args=()):
         self.process = subprocess.Popen(
-            [binary],
+            [binary] + list(args),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -111,8 +111,16 @@ class Server:
             self.process.kill()
 
 
+def file_uri(path):
+    """`file:///C:/a/b` on Windows, `file:///a/b` elsewhere. `"file://" + path`
+    gave `file://C:\\a\\b` on Windows, which names no path, and the server indexed
+    the drive's root instead of the fixture."""
+    path = os.path.abspath(path).replace("\\", "/")
+    return "file://" + (path if path.startswith("/") else "/" + path)
+
+
 def uri_of(*parts):
-    return "file://" + os.path.join(FIXTURE, *parts)
+    return file_uri(os.path.join(FIXTURE, *parts))
 
 
 def read_fixture(*parts):
@@ -140,7 +148,7 @@ def main():
     print("initialize")
     result = server.request("initialize", {
         "processId": os.getpid(),
-        "rootUri": "file://" + FIXTURE,
+        "rootUri": file_uri(FIXTURE),
         "capabilities": {},
     })
     capabilities = result.get("capabilities", {})
@@ -151,6 +159,14 @@ def main():
     token_types = legend.get("tokenTypes", [])
     check("function" in token_types and "keyword" in token_types,
           "semantic token legend is populated", str(token_types[:5]))
+    # The fixture has no meta.ini, so it is no content tree and has no world:
+    # it is indexed whole, as every folder was before worlds, and says so.
+    mode = capabilities.get("experimental", {}).get("runescriptWorld", {})
+    check(mode.get("mode") == "tree" and mode.get("world") is None,
+          "a folder that is not a content tree is indexed whole, and initialize says so",
+          json.dumps(mode))
+    check("whole tree" in (result.get("serverInfo") or {}).get("version", ""),
+          "serverInfo names the mode", json.dumps(result.get("serverInfo")))
     server.notify("initialized", {})
 
     main_uri = uri_of("scripts", "main.rs2")

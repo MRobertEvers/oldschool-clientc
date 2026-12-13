@@ -19,6 +19,7 @@
 
 const cp = require('child_process');
 const fs = require('fs');
+const net = require('net');
 const path = require('path');
 const vscode = require('vscode');
 
@@ -474,17 +475,102 @@ function registerSync(context) {
       });
     }),
   );
+
+  // A world's compile set is read from its lists (scripts.sources, the pack
+  // revconfig, the group files and tables); an edit to one changes which
+  // files the index covers. A created or deleted script may enter or leave a
+  // folder line's walk. The server re-indexes on either.
+  const forward = (type) => (uri) =>
+    client.notify('workspace/didChangeWatchedFiles', { changes: [{ uri: uri.toString(), type }] });
+  for (const pattern of [
+    '**/pack/*/{scripts.sources,*.ini,*.pack}',
+    '**/pack/*/tables/*',
+    '**/*.{rs2,constant}',
+  ]) {
+    const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+    register(watcher);
+    register(watcher.onDidCreate(forward(1)));
+    if (!pattern.endsWith('{rs2,constant}')) register(watcher.onDidChange(forward(2)));
+    register(watcher.onDidDelete(forward(3)));
+  }
 }
 
 function currentSettings() {
   const configuration = vscode.workspace.getConfiguration('runescript');
   return {
+    world: configuration.get('world', 'auto'),
     diagnostics: {
       unknownSymbols: configuration.get('diagnostics.unknownSymbols', true),
       unknownLocals: configuration.get('diagnostics.unknownLocals', true),
       unknownNames: configuration.get('diagnostics.unknownNames', false),
     },
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* The world the index covers                                          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The server indexes one world: the files pack/<world>/scripts.sources and its
+ * pack revconfig name (tools/runescript-lsp/README.md, "Worlds"). The status
+ * bar says which, and a click picks another. VS Code cannot hold a setting's
+ * enum that depends on the workspace, so the choices are found here: every
+ * pack/<x>/ with a scripts.sources, plus "auto" (the tree's own revision's
+ * world) and "all" (the whole tree, as before worlds).
+ */
+let worldStatus = null;
+let worldInfo = null;
+
+function showWorld(info) {
+  worldInfo = info || null;
+  if (!worldStatus) return;
+  if (!worldInfo) {
+    worldStatus.hide();
+    return;
+  }
+  const name = worldInfo.mode === 'world' ? worldInfo.world : 'whole tree';
+  worldStatus.text = `$(globe) ${name}`;
+  worldStatus.tooltip =
+    `RuneScript index: ${worldInfo.mode === 'world' ? `world ${worldInfo.world}` : 'every file, no world'}` +
+    ` (asked for: ${worldInfo.requested}); ${worldInfo.files} files, ${worldInfo.names} names, ` +
+    `${worldInfo.indexMs} ms. Click to pick another world.`;
+  worldStatus.show();
+}
+
+async function discoverWorlds() {
+  const found = new Set((worldInfo && worldInfo.worlds) || []);
+  const lists = await vscode.workspace.findFiles('**/pack/*/scripts.sources', '**/node_modules/**', 64);
+  for (const uri of lists) found.add(path.basename(path.dirname(uri.fsPath)));
+  return [...found].sort();
+}
+
+async function selectWorld() {
+  const configuration = vscode.workspace.getConfiguration('runescript');
+  const current = configuration.get('world', 'auto');
+  const items = [
+    { label: 'auto', description: 'the tree\'s own revision\'s world (meta.ini rev_name)' },
+    ...(await discoverWorlds()).map((name) => ({ label: name, description: `pack/${name}/` })),
+    { label: 'all', description: 'every file in the tree, no world' },
+  ].map((item) => ({ ...item, picked: item.label === current }));
+  const choice = await vscode.window.showQuickPick(items, {
+    placeHolder: `RuneScript world (now ${current})`,
+  });
+  if (!choice || choice.label === current) return;
+  const target = vscode.workspace.workspaceFolders
+    ? vscode.ConfigurationTarget.Workspace
+    : vscode.ConfigurationTarget.Global;
+  await configuration.update('world', choice.label, target);
+}
+
+function ensureWorldStatus(context) {
+  if (worldStatus) return;
+  worldStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  worldStatus.command = 'runescript.selectWorld';
+  context.subscriptions.push(
+    worldStatus,
+    vscode.commands.registerCommand('runescript.selectWorld', selectWorld),
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -575,10 +661,20 @@ async function start(context) {
           (entry.severity || 1) - 1,
         );
         diagnostic.source = entry.source || 'runescript';
+        if (entry.code) diagnostic.code = entry.code;
+        // "world torirs compiles <copy> instead" links the copy.
+        if (entry.relatedInformation) {
+          diagnostic.relatedInformation = entry.relatedInformation.map(
+            (related) =>
+              new vscode.DiagnosticRelatedInformation(toLocation(related.location), related.message),
+          );
+        }
         return diagnostic;
       }),
     );
   });
+  ensureWorldStatus(context);
+  client.on('runescript/world', showWorld);
 
   client.on('window/logMessage', (params) => output.appendLine(params.message));
   client.on('window/showMessage', (params) => {
@@ -618,6 +714,7 @@ async function start(context) {
   }
 
   client.capabilities = (result && result.capabilities) || {};
+  showWorld((client.capabilities.experimental || {}).runescriptWorld);
   client.notify('initialized', {});
 
   let legend = null;
@@ -671,8 +768,9 @@ function activate(context) {
 // Script debugger: the `torirs` debug type.
 //
 // The adapter is the server itself (torirsserver --debug-port N speaks the
-// Debug Adapter Protocol on loopback), so all VS Code needs is where to
-// connect. The ToriRS Debug commands send the server's custom requests
+// Debug Adapter Protocol on loopback, to several clients at once). The
+// extension relays the link (TorirsAdapter) only to add each file's checksum
+// to setBreakpoints. The ToriRS Debug commands send the server's custom requests
 // (docs/SCRIPT_DEBUGGER.md): pausing a zone, an instance or the world, and
 // running a trigger.
 // ---------------------------------------------------------------------------
@@ -712,12 +810,143 @@ async function torirsRequest(command, args) {
   }
 }
 
+// The hash sscompile records for every source file it compiles (the `unit`
+// lines of pack.manifest): ssc_hash_bytes(bytes, SSC_HASH_SEED) in
+// src/serverscript/ssc_hash.h, eight bytes at a time, little-endian.
+const M64 = (1n << 64n) - 1n;
+
+function sscMix(h) {
+  h ^= h >> 33n;
+  h = (h * 0xff51afd7ed558ccdn) & M64;
+  h ^= h >> 33n;
+  h = (h * 0xc4ceb9fe1a85ec53n) & M64;
+  h ^= h >> 33n;
+  return h;
+}
+
+function ssc64(bytes) {
+  let h = 0x9e3779b97f4a7c15n ^ ((BigInt(bytes.length) * 0x9ddfea08eb382d69n) & M64);
+  let i = 0;
+  for (; i + 8 <= bytes.length; i += 8)
+    h = ((h ^ sscMix(bytes.readBigUInt64LE(i))) * 0x9e3779b97f4a7c15n) & M64;
+  if (i < bytes.length) {
+    const tail = Buffer.alloc(8);
+    bytes.copy(tail, 0, i);
+    h = ((h ^ sscMix(tail.readBigUInt64LE(0) ^ 0x5bd1e995n)) * 0x9e3779b97f4a7c15n) & M64;
+  }
+  return sscMix(h).toString(16).padStart(16, '0');
+}
+
+// The file's current text as bytes: the open document when it has unsaved
+// edits (they are not in any build, so it will not match), else the file.
+function currentBytes(filePath) {
+  const doc = vscode.workspace.textDocuments.find((d) => d.uri.fsPath === filePath);
+  if (doc && doc.isDirty) return Buffer.from(doc.getText(), 'utf8');
+  try {
+    return fs.readFileSync(filePath);
+  } catch (err) {
+    return null;
+  }
+}
+
+// `source.checksums` for a setBreakpoints: the server binds a file's
+// breakpoints only when one of them is the hash the running build recorded
+// for it (docs/SCRIPT_DEBUGGER.md §3.1). The text with CRLF made LF is sent
+// too, so a Windows checkout matches a build made from an LF one.
+function addChecksums(request) {
+  const source = request.arguments && request.arguments.source;
+  if (!source || !source.path || source.checksums) return;
+  const bytes = currentBytes(source.path);
+  if (!bytes) return;
+  const sums = [ssc64(bytes)];
+  const lf = Buffer.from(bytes.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+  if (lf.length !== bytes.length) sums.push(ssc64(lf));
+  source.checksums = sums.map((checksum) => ({ algorithm: 'ssc64', checksum }));
+}
+
+// The DAP link to the server, in the extension so setBreakpoints can carry
+// each file's checksum; everything else passes through as it is.
+class TorirsAdapter {
+  constructor(host, port) {
+    this.emitter = new vscode.EventEmitter();
+    this.onDidSendMessage = this.emitter.event;
+    this.input = Buffer.alloc(0);
+    this.socket = net.connect(port, host);
+    this.socket.on('data', (data) => this.receive(data));
+    this.socket.on('error', (err) => {
+      this.emitter.fire({
+        type: 'event',
+        event: 'output',
+        seq: 0,
+        body: { category: 'stderr', output: `ToriRS Debug: ${host}:${port}: ${err.message}\n` },
+      });
+    });
+    this.socket.on('close', () => this.emitter.fire({ type: 'event', event: 'terminated', seq: 0, body: {} }));
+  }
+
+  handleMessage(message) {
+    if (message.type === 'request' && message.command === 'setBreakpoints') addChecksums(message);
+    const body = Buffer.from(JSON.stringify(message), 'utf8');
+    this.socket.write(`Content-Length: ${body.length}\r\n\r\n`);
+    this.socket.write(body);
+  }
+
+  receive(data) {
+    this.input = Buffer.concat([this.input, data]);
+    for (;;) {
+      const end = this.input.indexOf('\r\n\r\n');
+      if (end < 0) return;
+      const header = this.input.slice(0, end).toString('ascii');
+      const match = /Content-Length:\s*(\d+)/i.exec(header);
+      if (!match) {
+        this.socket.destroy();
+        return;
+      }
+      const length = Number(match[1]);
+      if (this.input.length < end + 4 + length) return;
+      const body = this.input.slice(end + 4, end + 4 + length).toString('utf8');
+      this.input = this.input.slice(end + 4 + length);
+      this.emitter.fire(JSON.parse(body));
+    }
+  }
+
+  dispose() {
+    this.socket.destroy();
+    this.emitter.dispose();
+  }
+}
+
+// `torirs/scriptsReloaded`: the server swapped its scripts. Said in the
+// status bar until the session ends.
+function registerReloadStatus(context) {
+  const item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 0);
+  item.command = 'workbench.action.debug.callStack';
+  context.subscriptions.push(
+    item,
+    vscode.debug.onDidReceiveDebugSessionCustomEvent((e) => {
+      if (e.session.type !== 'torirs' || e.event !== 'torirs/scriptsReloaded') return;
+      const body = e.body || {};
+      const changed = body.changedCount !== undefined ? body.changedCount : (body.changedScripts || []).length;
+      const held = (body.heldOnOld || []).length;
+      item.text = `$(debug-restart) scripts reloaded: generation ${body.toGeneration}, ${changed} changed, ${held} threads still on the previous build`;
+      item.tooltip = (body.changedScripts || []).join('\n') || 'no script changed';
+      item.show();
+    }),
+    vscode.debug.onDidTerminateDebugSession((session) => {
+      if (session.type === 'torirs') item.hide();
+    }),
+  );
+}
+
 function registerDebugger(context) {
+  registerReloadStatus(context);
   context.subscriptions.push(
     vscode.debug.registerDebugAdapterDescriptorFactory('torirs', {
       createDebugAdapterDescriptor(session) {
         const config = session.configuration;
-        return new vscode.DebugAdapterServer(Number(config.port || 43600), config.host || '127.0.0.1');
+        return new vscode.DebugAdapterInlineImplementation(
+          new TorirsAdapter(config.host || '127.0.0.1', Number(config.port || 43600)),
+        );
       },
     }),
     vscode.debug.registerDebugConfigurationProvider('torirs', {
