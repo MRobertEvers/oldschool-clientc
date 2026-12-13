@@ -22,7 +22,8 @@ objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 dir="$repo/src/$obj/tmp/live_revision"
 content_src="$repo/OSRS-Content/osrs-content"
 rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
-maped_port=${LIVE_E2E_MAPED_PORT:-43629}
+# A port below every ephemeral range, checked free (tools/free_ports.py).
+maped_port=${LIVE_E2E_MAPED_PORT:-$(python3 "$repo/tools/free_ports.py" 1)}
 ctl="$repo/src/$obj/torirsmapedctl --port $maped_port"
 fails=0
 passes=0

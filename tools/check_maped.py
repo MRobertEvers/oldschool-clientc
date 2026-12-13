@@ -44,6 +44,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from free_ports import LOW as FREE_PORTS_LOW, bindable  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 DEFAULT_EXPECT = ROOT / "tools" / "check_maped.expect"
@@ -287,8 +290,10 @@ def main() -> int:
     ap.add_argument("--build-jobs", type=int, default=os.cpu_count() or 8, help="-j of the build step")
     ap.add_argument("--no-build", action="store_true", help="skip the check-maped-build step")
     ap.add_argument("--timeout", type=float, default=900, help="seconds per target")
-    ap.add_argument("--port-base", type=int, default=int(os.environ.get("CHECK_MAPED_PORT_BASE", "47100")),
-                    help="first port; each target marked 'ports' gets a block of 10")
+    ap.add_argument("--port-base", type=int, default=int(os.environ.get("CHECK_MAPED_PORT_BASE", "0") or 0),
+                    help="where to start looking for the blocks of 10 ports the targets marked 'ports' get "
+                         "(default: below every platform's ephemeral range); every port of a block is "
+                         "checked free by binding it")
     ap.add_argument("--logs", type=Path, default=None, help="log directory (default src/<objdir>/check_maped)")
     ap.add_argument("--platform", default=this_platform(), choices=PLATFORMS,
                     help="whose expectations to use (default: this machine's)")
@@ -317,8 +322,18 @@ def main() -> int:
     except (OSError, subprocess.TimeoutExpired, IndexError):
         objdir = ""
     logs = args.logs or (SRC / (objdir or "build") / "check_maped")
+    # The last run's logs are kept beside this run's (<logs>.prev): a flake
+    # seen once is gone if the next run wipes its log. An UNEXPECTED target's
+    # log is also copied to <logs>_failures/<time>/, which nothing wipes.
+    prev = logs.with_name(logs.name + ".prev")
+    failures = logs.with_name(logs.name + "_failures") / time.strftime("%Y%m%d-%H%M%S")
     if logs.exists():
-        shutil.rmtree(logs, ignore_errors=True)
+        shutil.rmtree(prev, ignore_errors=True)
+        try:
+            shutil.rmtree(logs / "tmp", ignore_errors=True)
+            logs.rename(prev)
+        except OSError:
+            shutil.rmtree(logs, ignore_errors=True)
     (logs / "tmp").mkdir(parents=True, exist_ok=True)
 
     t0 = time.monotonic()
@@ -352,8 +367,25 @@ def main() -> int:
         pass
     sel.sort(key=lambda t: -last.get(t.name, 1e9))
 
-    port_next = [args.port_base]
+    # Ports: most targets bind port 0 and say what they got (torirsmaped
+    # --port-file, a session's ports.ini, tools/free_ports.py in the e2e
+    # scripts). A target marked 'ports' still takes a block of 10 from here:
+    # each block is checked free by binding every port of it, and by default
+    # it lies below every platform's ephemeral range, where no port-0 bind or
+    # outgoing connection lands (fixed blocks at 47100+ collided with those on
+    # Linux, whose ephemeral range is 32768-60999).
+    port_next = [args.port_base or FREE_PORTS_LOW + 10 * (os.getpid() % 500)]
     port_lock = threading.Lock()
+
+    def port_block() -> int:
+        with port_lock:
+            base = port_next[0]
+            while not all(bindable(p) for p in range(base, base + 10)):
+                base += 10
+                if base + 10 > 65535:
+                    sys.exit("check-maped: no free block of 10 ports above --port-base")
+            port_next[0] = base + 10
+            return base
 
     def one(t: Target) -> Result:
         r = Result(t)
@@ -363,16 +395,10 @@ def main() -> int:
         tmp_s = str(tmp.resolve()).replace("\\", "/")
         env.update({"TMPDIR": tmp_s, "TMP": tmp_s, "TEMP": tmp_s, "CHECK_MAPED_TMP": tmp_s})
         if t.ports:
-            with port_lock:
-                base = port_next[0]
-                port_next[0] += 10
+            base = port_block()
             env.update({
                 "CHECK_MAPED_PORT_BASE": str(base),
-                "TORIRSMAPED_TEST_PORT": str(base),             # daemon test: base..base+2
-                "TORIRSMAPED_VIEWS_TEST_PORT": str(base + 3),
-                "LIVE_E2E_MAPED_PORT": str(base + 4),
-                "LIVE_E2E_GAME_PORT": str(base + 5),
-                "LIVE_E2E_JS5_PORT": str(base + 6),
+                "TORIRSMAPED_TEST_PORT": str(base),             # daemon test: base..base+3
             })
         r.log = logs / f"t_{t.name}.log"
         # The build above read every .d and verified the objdir; the tests' own
@@ -385,6 +411,12 @@ def main() -> int:
         if r.rc != 0 and not r.failed:
             r.failed = max(1, len(r.fails))
         judge(r, t.expect.get(args.platform, Expect()), text)
+        if r.verdict == "UNEXPECTED":
+            try:
+                failures.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(r.log, failures / r.log.name)
+            except OSError as e:
+                print(f"check-maped: could not keep {r.log}: {e}", flush=True)
         mark = "" if r.verdict in ("pass", "skip", "known-fail") else "  <-- " + r.why
         print(f"  {r.verdict:<11} {t.name:<40} {r.seconds:6.0f} s{mark}", flush=True)
         return r
@@ -428,6 +460,8 @@ def main() -> int:
           f"{counts['skip']} skip, {counts['UNEXPECTED']} UNEXPECTED; "
           f"{sum(r.checks for r in results)} checks; wall {wall:.0f} s (build {build_s:.0f} s); "
           f"logs {logs}")
+    if bad:
+        print(f"check-maped: the UNEXPECTED targets' logs are kept in {failures}")
     for r in bad:
         print(f"check-maped: UNEXPECTED {r.target.name}: {r.why} (log {r.log})")
         for line in r.fails[:5]:

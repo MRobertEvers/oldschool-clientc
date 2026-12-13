@@ -38,9 +38,13 @@ content_src="$repo/OSRS-Content/osrs-content"
 # The tree's own name tables: pack/<rev>/ (meta.ini [cache] rev_name).
 content_rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
 [ -n "$content_rev" ] || { echo "$content_src/meta.ini names no [cache] rev_name" >&2; exit 2; }
-maped_port=${LIVE_E2E_MAPED_PORT:-43632}
-game_port=${LIVE_E2E_GAME_PORT:-43633}
-js5_port=${LIVE_E2E_JS5_PORT:-43634}
+# Ports below every ephemeral range, checked free by binding
+# (tools/free_ports.py): fixed defaults collided with other tests' port-0
+# binds when the table ran its slow targets at once.
+set -- $(python3 "$repo/tools/free_ports.py" 3)
+maped_port=${LIVE_E2E_MAPED_PORT:-$1}
+game_port=${LIVE_E2E_GAME_PORT:-$2}
+js5_port=${LIVE_E2E_JS5_PORT:-$3}
 play_bin=${LIVE_E2E_PLAY_BIN:-$repo/src/torirs}
 user="maped$game_port"
 ctl="$repo/src/$obj/torirsmapedctl --port $maped_port"
