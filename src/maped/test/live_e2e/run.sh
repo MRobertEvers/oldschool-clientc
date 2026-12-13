@@ -682,6 +682,7 @@ check "the game server stopped with the lane" $(ok $([ $? != 0 ]; echo $?)) ""
     find . -type l | sort | comm -23 "$dir/links_before.txt" - | sed 's#^\./##; s#$# (removed)#'
 ) | sort > "$dir/changed.txt"
 bad=$(grep -v -e "^configs/$world/" -e "^maps/$world/" -e "^server/scripts/$world/" -e "^pack/$world/" \
+    -e "^worldmap/geography/$world/" \
     -e "^server/scripts/build_$world/" -e "^\.editor-session\.lock$" "$dir/changed.txt")
 say "changed in the mirror: $(wc -l < "$dir/changed.txt") path(s)"
 check "every changed path is the world's own or its generated output" $(ok $([ -z "$bad" ]; echo $?)) \

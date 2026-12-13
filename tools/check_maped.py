@@ -71,6 +71,7 @@ class Target:
     name: str
     tier: str
     ports: bool = False
+    timeout: float = 0.0                              # timeout=<s>: its own limit (0: --timeout)
     args: list[str] = field(default_factory=list)     # extra make arguments
     expect: dict[str, Expect] = field(default_factory=dict)
 
@@ -90,6 +91,8 @@ def parse_expect(path: Path) -> list[Target]:
             for w in words[2:]:
                 if w == "ports":
                     t.ports = True
+                elif w.startswith("timeout="):
+                    t.timeout = float(w[len("timeout="):])
                 else:
                     t.args.append(w)
             targets.append(t)
@@ -403,7 +406,7 @@ def main() -> int:
         # The build above read every .d and verified the objdir; the tests' own
         # makes need neither (src/makefile, CHECK_MAPED_PREBUILT).
         r.rc, r.seconds = run_logged(make + ["CHECK_MAPED_PREBUILT=1", "OBJVERIFY_SKIP=1"] + t.args + [t.name],
-                                     env, r.log, args.timeout)
+                                     env, r.log, t.timeout or args.timeout)
         text = r.log.read_text(errors="replace")
         r.checks, r.failed = read_counts(text)
         r.fails = read_fails(text, objdir)
@@ -470,7 +473,8 @@ def main() -> int:
         for r in results:
             if r.verdict in ("pass",):
                 continue
-            print(f"{r.target.name} {r.target.tier}{' ports' if r.target.ports else ''}")
+            print(f"{r.target.name} {r.target.tier}{' ports' if r.target.ports else ''}"
+                  f"{f' timeout={r.target.timeout:.0f}' if r.target.timeout else ''}")
             if r.verdict == "skip" or (r.rc == 0 and "SKIPPED" in r.log.read_text(errors='replace')):
                 print(f"  {args.platform} skip")
                 continue

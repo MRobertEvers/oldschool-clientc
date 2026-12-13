@@ -1341,6 +1341,34 @@ main(
             cp_track_ignore(scripts);
             cp_prevbuild_forget_under(&prevbuild, scripts);
         }
+        /* Each type's name tables are read for its own index (the configs
+         * index): a record's new name moves that index, not the session. */
+        if( session.loaded )
+        {
+            for( int t = 0; t < session.config.type_count; t++ )
+            {
+                const struct RSCache_PackRevType* type = session.config.types[t];
+
+                for( int k = 0; k < type->table_count; k++ )
+                    cp_prevbuild_layout_table(&prevbuild, type->tables[k].path,
+                                              (int32_t)type->index);
+            }
+            /* And every folder of the records: a record file made there (Copy
+             * to new), or a name table probed and then made (a world's first
+             * underlay), moves the configs index alone. */
+            if( session.config.type_count > 0 )
+            {
+                for( int r = 0; r < session.carried.sources.root_count; r++ )
+                {
+                    char root[1600];
+
+                    snprintf(root, sizeof(root), "%s/%s", session.carried.sources.content,
+                             session.carried.sources.roots[r]);
+                    cp_prevbuild_layout_root(&prevbuild, root,
+                                             (int32_t)session.config.types[0]->index);
+                }
+            }
+        }
         if( session.loaded )
         {
             size_t length = 0;
@@ -1462,6 +1490,11 @@ main(
         }
         int client_reused = 0;
 
+        /* Again: a read of the compiled scripts after the layout's (spelled
+         * straight, not through pack/<w>/../..) is no session read either. */
+        if( tracking && session.loaded && (g_scripts_dir || session.carried.sources.scripts[0]) )
+            cp_prevbuild_forget_under(&prevbuild, g_scripts_dir ? g_scripts_dir
+                                                                : session.carried.sources.scripts);
         if( tracking )
             cp_prevbuild_session_end(&prevbuild);
         if( ok && (is_client || is_build) )

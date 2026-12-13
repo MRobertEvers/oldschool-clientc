@@ -2531,9 +2531,14 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     map_init(&build->input_by_path);
     map_init(&build->entry_kind_by_path);
 
-    if( !lock_take(&lock, options->out) )
+    /* The output folder is made here, before its lock: a fresh tree (or a
+     * session's first compile) has none, and the lock file lives in it. The
+     * lock is flock / LockFileEx on that file, which the system releases with
+     * the process: a killed compile leaves the file, never a held lock. */
+    if( !make_directory(options->out) || !lock_take(&lock, options->out) )
     {
-        fprintf(stderr, "sscompile: cannot lock %s/.pack.lock\n", options->out);
+        fprintf(stderr, "sscompile: cannot lock %s/.pack.lock: %s\n", options->out,
+                strerror(errno));
         return 2;
     }
 

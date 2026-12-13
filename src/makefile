@@ -9466,7 +9466,7 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
 		$(SERVCACHE_RELOAD_ARGS)
 
-.PHONY: test-torirspack-incremental
+.PHONY: test-torirspack-incremental test-torirspack-incremental-quick
 # A pair build that follows the previous one (torirspack build --previous-*,
 # 3rd/rscache/tools/cachepack/cp_prevbuild.h) writes the bytes a build from
 # nothing writes: an .rs2 body, a `.spawn` row, a map square and a record
@@ -9476,16 +9476,23 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 #       INCREMENTAL_CHECK_ARGS='/tmp/tree /tmp/incremental'
 # With rsync the default is a private copy under $(OBJ_DIR)/tmp/incremental,
 # synced (only what changed) on each run, as test-torirsserver-servcache-reload's.
-INCREMENTAL_CHECK_TREE = $(abspath $(OBJ_DIR))/tmp/incremental/tree
+# Every case (the slow tier); test-torirspack-incremental-quick is one case per
+# edit kind (the full tier). The builds from nothing run side by side at the
+# end (the script's JOBS).
+INCREMENTAL_CASES ?= all
+INCREMENTAL_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/incremental$(if $(filter quick,$(INCREMENTAL_CASES)),_quick)
+INCREMENTAL_CHECK_TREE = $(INCREMENTAL_CHECK_DIR)/tree
 INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENTAL_CHECK_TREE) \
-	$(abspath $(OBJ_DIR))/tmp/incremental/scratch)
+	$(INCREMENTAL_CHECK_DIR)/scratch)
+test-torirspack-incremental-quick:
+	@$(MAKE) --no-print-directory test-torirspack-incremental INCREMENTAL_CASES=quick
 test-torirspack-incremental: torirspack sscompile
 	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
 		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
 	@if [ "$(word 1,$(INCREMENTAL_CHECK_ARGS))" = "$(INCREMENTAL_CHECK_TREE)" ]; then mkdir -p $(INCREMENTAL_CHECK_TREE) && \
 		echo "test-torirspack-incremental: syncing a private copy of the tree" && \
 		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(INCREMENTAL_CHECK_TREE)/; fi
-	bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
+	CASES=$(INCREMENTAL_CASES) bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
 		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
 		$(word 2,$(INCREMENTAL_CHECK_ARGS))
 

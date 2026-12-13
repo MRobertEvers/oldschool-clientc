@@ -1,7 +1,7 @@
 # The map editor / editor server test table: tools/check_maped.py
 # (`make -C src check-maped`, `check-maped-fast`, `check-maped-slow`).
 #
-#   <target> <tier> [ports] [make arguments]
+#   <target> <tier> [ports] [timeout=<s>] [make arguments]
 #       tier  fast  needs no cache and no world build (the tree is read), and
 #                   takes seconds alone: the tier to run after every edit
 #             full  needs the dat2 cache or the tree's server pack, or takes
@@ -13,6 +13,8 @@
 #             (CHECK_MAPED_PORT_BASE: the web tests). Most targets need
 #             none: they bind port 0 and publish it (--port-file), or take
 #             theirs from tools/free_ports.py
+#       timeout=<s>  its own limit in seconds, instead of the run's --timeout
+#             (900): a world build end to end on a loaded machine needs more
 #   then, indented, what each platform (all | linux | windows) should see:
 #       pass              the default
 #       skip              rc 0 and the log says SKIPPED
@@ -167,22 +169,27 @@ test-maped-world fast
 test-edit-world full
 test-editor-derive full
 test-live-reload full
+# One case per edit kind, its builds from nothing side by side (Linux and
+# macOS: a hard-linked snapshot of the tree per case; on Windows they run one
+# after another, so the case set is the slow tier's alone there).
+test-torirspack-incremental-quick full timeout=1800
+  windows absent
 # The play client's half of a live reload: what a CACHE_INVALIDATE drops
 # (loc/npc/obj, floors, map elements, squares).
 test-cache-provider-invalidate fast
 
 # ---- end to end: a world build each ----
-test-torirsserver-servcache-reload slow
-test-torirspack-incremental slow
+test-torirsserver-servcache-reload slow timeout=1800
+test-torirspack-incremental slow timeout=3600
 test-verb-waits slow
   windows absent
 maped-session-play slow
   windows absent
-maped-live-e2e slow
-maped-live-e2e-extras slow
+maped-live-e2e slow timeout=1800
+maped-live-e2e-extras slow timeout=1800
 maped-live-e2e-revision slow
-maped-live-e2e-play slow
-maped-live-e2e-accounts slow
+maped-live-e2e-play slow timeout=1200
+maped-live-e2e-accounts slow timeout=1200
 
 # ---- the web client in a browser ----
 # Needs the web build (emsdk), node with Playwright and its Chromium

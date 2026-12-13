@@ -2712,11 +2712,31 @@ inputs.stat holds the build's own start time, so two builds of the same tree
 write different inputs.stat files; the incremental check compares the pair
 without it (it is a hint, not content).
 
+**The layout is not one read.** The statement files (`<index>_<name>.pack`)
+and the types' name tables leave the session: a group is reused only when its
+statement line says what it said (`@line`: its name, file, hash, id, outputs,
+type -- not where the line stands), an index only when what its statements say
+beside the lines did not move (`@index`: outputs, pack files, classes,
+retired names), and a name table is a read of its type's index (the configs
+index). The files themselves are one unit (table -3): the client folder is
+linked, and the gathering reused, only when none moved. So a world's first
+copy of a square (`5_maps.pack`'s line `file("torirs/m50_50")`) builds its
+one group, and a record's new name rebuilds the configs index and what reads
+it, not every index.
+
+**The editor's Submit build** (`maped-world-pair`, src/maped/live-editor.mk)
+is one make: the scripts' compile, the pack folder's regeneration and the
+pair build are its own lines (each sub-make read the whole makefile again,
+~1.2 s), only the tools step a sub-make (for its lock). The regeneration
+(tools/pack_revconfig_init.py `--unchanged-stamp <session>/pack-revconfig.stamp`)
+records every file it opened, folder it listed and path it asked about, and
+the next Submit skips it when each is as recorded, under the racy rule.
+
 Not reused yet: the config records when one changed (an edit to a record
-rebuilds index 2 and every index after it, and gathers again; per type it
-would need each type's reads apart, and an earlier type's in-memory names
-counted as a read), and the server's records and spawns (re-encoded every
-time).
+rebuilds index 2 and every index that reads the stand-in after it, and
+gathers again; per type it would need each type's reads apart, and an
+earlier type's in-memory names counted as a read), and the server's records
+and spawns (re-encoded every time).
 
 ## Live reload from the server cache
 

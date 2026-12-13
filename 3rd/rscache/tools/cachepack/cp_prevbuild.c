@@ -527,8 +527,10 @@ describe(
     read->kind = kind;
     read->racy = 0;
     read->content = 0;
+    /* A folder of nothing but .rs2 and .spawn files reads as absent: the
+     * listing no reused unit cares for (dir_relevant), made or removed. */
     if( kind == CP_READ_DIR )
-        read->found = dir_signature(path, &read->size, &read->stamp);
+        read->found = dir_signature(path, &read->size, &read->stamp) && dir_relevant(path);
     else
         file_info(path, &read->found, &read->size, &read->stamp);
     if( !read->found )
@@ -1183,6 +1185,243 @@ cp_prevbuild_start(
     cp_track_open(&pb->session);
 }
 
+/* `path` with `.`, `..` and doubled separators folded, `\\` as `/`. */
+static void
+path_fold(
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char copy[2400];
+    char* parts[256];
+    int count = 0;
+    size_t at = 0;
+    int absolute = path[0] == '/' || path[0] == '\\';
+
+    snprintf(copy, sizeof(copy), "%s", path);
+    for( char* c = copy; *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+    for( char* word = strtok(copy, "/"); word && count < 256; word = strtok(NULL, "/") )
+    {
+        if( strcmp(word, ".") == 0 )
+            continue;
+        if( strcmp(word, "..") == 0 && count > 0 && strcmp(parts[count - 1], "..") != 0 )
+        {
+            count--;
+            continue;
+        }
+        parts[count++] = word;
+    }
+    out[0] = '\0';
+    if( absolute )
+        at += (size_t)snprintf(out + at, cap - at, "/");
+    for( int i = 0; i < count && at < cap; i++ )
+        at += (size_t)snprintf(out + at, cap - at, "%s%s", i ? "/" : "", parts[i]);
+}
+
+static void
+layout_add(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table,
+    int prefix)
+{
+    char folded[2400];
+
+    assert(pb);
+    assert(path);
+    if( !pb->tracking )
+        return;
+    path_fold(path, folded, sizeof(folded));
+    pb->table_paths = realloc(pb->table_paths, ((size_t)pb->table_count + 1) * sizeof(char*));
+    pb->table_indexes =
+        realloc(pb->table_indexes, ((size_t)pb->table_count + 1) * sizeof(*pb->table_indexes));
+    pb->table_prefix =
+        realloc(pb->table_prefix, ((size_t)pb->table_count + 1) * sizeof(*pb->table_prefix));
+    assert(pb->table_paths);
+    assert(pb->table_indexes);
+    assert(pb->table_prefix);
+    pb->table_paths[pb->table_count] = strdup(folded);
+    assert(pb->table_paths[pb->table_count]);
+    pb->table_prefix[pb->table_count] = (uint8_t)prefix;
+    pb->table_indexes[pb->table_count++] = table;
+}
+
+void
+cp_prevbuild_layout_table(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table)
+{
+    layout_add(pb, path, table, 0);
+}
+
+void
+cp_prevbuild_layout_root(
+    struct CP_PrevBuild* pb,
+    const char* dir,
+    int32_t table)
+{
+    layout_add(pb, dir, table, 1);
+}
+
+/* The index a name table is read for, or -1 when `path` is none. */
+static int32_t
+layout_table_index(
+    const struct CP_PrevBuild* pb,
+    const char* path)
+{
+    char folded[2400];
+
+    if( pb->table_count == 0 )
+        return -1;
+    path_fold(path, folded, sizeof(folded));
+    for( int i = 0; i < pb->table_count; i++ )
+    {
+        size_t length = strlen(pb->table_paths[i]);
+
+        if( strcmp(pb->table_paths[i], folded) == 0 ||
+            (pb->table_prefix[i] && strncmp(pb->table_paths[i], folded, length) == 0 &&
+             folded[length] == '/') )
+            return pb->table_indexes[i];
+    }
+    return -1;
+}
+
+/* A statement file's index: its leading number. */
+static int
+statement_index(const char* path)
+{
+    const char* name = path;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            name = c + 1;
+    }
+    return atoi(name);
+}
+
+/* An asset index's statements (the client's kinds: animations to animayas,
+ * not configs (2), the db index (21), gamevals (24) or the server's): no
+ * record the gathering collects comes from them. */
+static int
+asset_statement(const char* path)
+{
+    int index = statement_index(path);
+
+    return index != 2 && index != 21 && index < 23;
+}
+
+/* `<digits>_<name>.pack`: a statement file of the layout. */
+static int
+statement_file(const char* path)
+{
+    const char* name = path;
+    size_t length;
+    size_t digits = 0;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            name = c + 1;
+    }
+    while( name[digits] >= '0' && name[digits] <= '9' )
+        digits++;
+    length = strlen(name);
+    return digits > 0 && name[digits] == '_' && length > 5 &&
+           strcmp(name + length - 5, ".pack") == 0;
+}
+
+void
+cp_prevbuild_note_line(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    uint64_t hash)
+{
+    assert(pb);
+    pb->line_group = group;
+    pb->line_hash = hash;
+}
+
+int
+cp_prevbuild_line_same(
+    const struct CP_Unit* previous,
+    uint64_t hash)
+{
+    assert(previous);
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@line") == 0 )
+            return previous->reads.reads[i].stamp == hash;
+    }
+    return 0;
+}
+
+/* The pending line into `unit` (a group built or reused just now). */
+static void
+line_record(
+    struct CP_PrevBuild* pb,
+    struct CP_Unit* unit,
+    int32_t group)
+{
+    struct CP_Read read;
+
+    if( pb->line_group != group )
+        return;
+    for( int i = 0; i < unit->reads.count; i++ )
+    {
+        if( strcmp(unit->reads.reads[i].path, "@line") == 0 )
+        {
+            unit->reads.reads[i].stamp = pb->line_hash;
+            pb->line_group = -1;
+            return;
+        }
+    }
+    memset(&read, 0, sizeof(read));
+    read.path = "@line";
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.stamp = pb->line_hash;
+    cp_read_set_add(&unit->reads, &read);
+    pb->line_group = -1;
+}
+
+void
+cp_prevbuild_note_index(
+    struct CP_PrevBuild* pb,
+    uint64_t hash)
+{
+    const struct CP_Unit* previous;
+    struct CP_Read read;
+    int same = 0;
+
+    assert(pb);
+    if( !pb->tracking )
+        return;
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, pb->index_table, 0);
+    for( int i = 0; previous && i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@index") == 0 )
+            same = previous->reads.reads[i].stamp == hash;
+    }
+    if( pb->index_same && !same )
+    {
+        printf("torirspack: index %d not reused: its statements say other things of it\n",
+               (int)pb->index_table);
+        pb->index_same = 0;
+    }
+    memset(&read, 0, sizeof(read));
+    read.path = "@index";
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.stamp = hash;
+    cp_read_set_add(&pb->index, &read);
+}
+
 void
 cp_prevbuild_forget_under(
     struct CP_PrevBuild* pb,
@@ -1194,10 +1433,21 @@ cp_prevbuild_forget_under(
     assert(dir);
     if( !pb->tracking )
         return;
+    char folded_dir[2400];
+    size_t length;
+
+    /* Compared folded: the layout spells a folder `pack/<w>/../../server/...`,
+     * a read of a file in it may come spelled straight. */
+    path_fold(dir, folded_dir, sizeof(folded_dir));
+    length = strlen(folded_dir);
     memset(&kept, 0, sizeof(kept));
     for( int i = 0; i < pb->session.count; i++ )
     {
-        if( !under_prefix(pb->session.reads[i].path, dir) )
+        char folded[2400];
+
+        path_fold(pb->session.reads[i].path, folded, sizeof(folded));
+        if( !(strncmp(folded, folded_dir, length) == 0 &&
+              (folded[length] == '/' || folded[length] == '\0')) )
             cp_read_set_add(&kept, &pb->session.reads[i]);
     }
     cp_read_set_free(&pb->session);
@@ -1275,6 +1525,54 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
     if( !pb->tracking )
         return;
     cp_track_close(&pb->session);
+    /* The statement files leave the session: a world's first copy of a
+     * square changes one line of 5_maps.pack, which said what one group is;
+     * the groups (cp_prevbuild_note_line) and the indexes
+     * (cp_prevbuild_note_index) are compared by what their lines say. The
+     * files themselves are a unit of their own (table -3): the client folder
+     * is linked and the gathering reused only when none of them moved. */
+    {
+        struct CP_ReadSet kept;
+        struct CP_Unit* statements = cp_units_get(&pb->current, CP_UNIT_INDEX, -3, 0);
+        struct CP_Unit* assets = cp_units_get(&pb->current, CP_UNIT_INDEX, -4, 0);
+        const struct CP_Unit* before = cp_units_find(&pb->previous, CP_UNIT_INDEX, -3, 0);
+        const struct CP_Unit* assets_before = cp_units_find(&pb->previous, CP_UNIT_INDEX, -4, 0);
+
+        memset(&kept, 0, sizeof(kept));
+        for( int i = 0; i < pb->session.count; i++ )
+        {
+            int32_t index = layout_table_index(pb, pb->session.reads[i].path);
+
+            if( pb->session.reads[i].kind == CP_READ_FILE &&
+                statement_file(pb->session.reads[i].path) &&
+                asset_statement(pb->session.reads[i].path) )
+                cp_read_set_add(&assets->reads, &pb->session.reads[i]);
+            else if( (pb->session.reads[i].kind == CP_READ_FILE &&
+                      statement_file(pb->session.reads[i].path)) ||
+                     index >= 0 )
+                cp_read_set_add(&statements->reads, &pb->session.reads[i]);
+            else
+                cp_read_set_add(&kept, &pb->session.reads[i]);
+            /* A name table's read waits for its index (cp_prevbuild_index_begin). */
+            if( index >= 0 )
+            {
+                pb->pending_indexes = realloc(pb->pending_indexes,
+                                              ((size_t)pb->pending.count + 1) *
+                                                  sizeof(*pb->pending_indexes));
+                assert(pb->pending_indexes);
+                pb->pending_indexes[pb->pending.count] = index;
+                cp_read_set_add(&pb->pending, &pb->session.reads[i]);
+            }
+        }
+        cp_read_set_free(&pb->session);
+        pb->session = kept;
+        pb->records_same = before && read_set_same_explained(
+                                         &before->reads, "the records' statements and names");
+        pb->statements_same =
+            pb->records_same && assets_before &&
+            read_set_same_explained(&assets_before->reads, "the asset indexes' statements");
+    }
+    pb->line_group = -1;
     previous = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
     pb->session_same = previous && unit_same(previous, &pb->session);
     pb->earlier_same = pb->session_same;
@@ -1314,6 +1612,12 @@ cp_prevbuild_index_begin(
     }
     g_stand_in_read = 0;
     cp_track_open(&pb->index);
+    /* The name tables read for this index, in its unit from now on. */
+    for( int i = 0; i < pb->pending.count; i++ )
+    {
+        if( pb->pending_indexes[i] == table )
+            cp_read_set_add(&pb->index, &pb->pending.reads[i]);
+    }
 }
 
 void
@@ -1377,6 +1681,17 @@ cp_prevbuild_group_reusable(
     previous = cp_units_find(&pb->previous, CP_UNIT_GROUP, pb->index_table, group);
     if( !previous || !cp_read_set_same(&previous->reads) )
         return NULL;
+    /* Its statement line: as the previous build recorded it, or every
+     * statement file the same when the caller states none. */
+    if( pb->line_group == group ? !cp_prevbuild_line_same(previous, pb->line_hash)
+                                : !pb->statements_same )
+    {
+        if( getenv("TORIRSPACK_REUSE_WHY") )
+            printf("torirspack: a group not reused: index %d group %d: its statement line "
+                   "changed\n",
+                   (int)pb->index_table, (int)group);
+        return NULL;
+    }
     return previous;
 }
 
@@ -1391,6 +1706,7 @@ cp_prevbuild_group_reused(
     assert(previous);
     unit = cp_units_get(&pb->current, CP_UNIT_GROUP, previous->table, previous->group);
     unit_take_reads(unit, &previous->reads);
+    line_record(pb, unit, previous->group);
     if( previous->file_count && previous->file_ids )
     {
         unit->file_ids = malloc((size_t)previous->file_count * sizeof(*unit->file_ids));
@@ -1450,6 +1766,7 @@ cp_prevbuild_group_built(
         memcpy(unit->file_ids, file_ids, (size_t)file_count * sizeof(*unit->file_ids));
     }
     unit->file_count = file_count > 0 ? file_count : 0;
+    line_record(pb, unit, group);
     pb->built++;
 }
 
@@ -1462,7 +1779,7 @@ cp_prevbuild_unit_same(
 
     assert(pb);
     assert(table < 0);
-    if( !pb->tracking || !pb->session_same )
+    if( !pb->tracking || !pb->session_same || !pb->records_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     return previous && read_set_same_explained(&previous->reads, table == -2
@@ -1502,7 +1819,7 @@ int
 cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 {
     assert(pb);
-    if( !pb->tracking || !pb->session_same )
+    if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
     for( int i = 0; i < pb->previous.count; i++ )
     {
@@ -1555,6 +1872,13 @@ cp_prevbuild_end(
     cp_units_free(&pb->current);
     cp_read_set_free(&pb->session);
     cp_read_set_free(&pb->index);
+    cp_read_set_free(&pb->pending);
+    free(pb->pending_indexes);
+    for( int i = 0; i < pb->table_count; i++ )
+        free(pb->table_paths[i]);
+    free(pb->table_paths);
+    free(pb->table_indexes);
+    free(pb->table_prefix);
     return ok;
 }
 

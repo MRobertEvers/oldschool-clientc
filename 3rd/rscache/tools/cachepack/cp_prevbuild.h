@@ -218,6 +218,24 @@ struct CP_PrevBuild
     int32_t index_table;
     struct CP_ReadSet session;
     struct CP_ReadSet index;
+    /* The layout's statement files (<index>_<name>.pack), out of the session:
+     * a line of one says what one group is (cp_prevbuild_note_line), and the
+     * rest what its index is (cp_prevbuild_note_index). */
+    int statements_same;
+    /* The statements of the records' indexes (configs, the server's) and the
+     * name tables (table -3) alone: what the gathering hangs on. An asset
+     * index's statements (a world's first copy of a square) are table -4. */
+    int records_same;
+    int32_t line_group; /* cp_prevbuild_note_line's group, -1: none pending */
+    uint64_t line_hash;
+    /* cp_prevbuild_layout_table: the name tables, and the index each is read
+     * for; the session's reads of them, waiting for that index. */
+    char** table_paths;
+    int32_t* table_indexes;
+    uint8_t* table_prefix; /* 1: every path under it (cp_prevbuild_layout_root) */
+    int table_count;
+    struct CP_ReadSet pending;
+    int32_t* pending_indexes;
     long reused;
     long built;
 };
@@ -235,6 +253,49 @@ void
 cp_prevbuild_forget_under(
     struct CP_PrevBuild* pb,
     const char* dir);
+
+/** A type's name table (`path`, as the layout resolved it) is read for index
+ *  `table` alone (the configs index): before cp_prevbuild_session_end. Its
+ *  read leaves the session for that index's unit, so a new record's name
+ *  rebuilds the configs index and what reads it, not every index. */
+void
+cp_prevbuild_layout_table(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table);
+
+/** As cp_prevbuild_layout_table for every read under `dir`, a folder of the
+ *  records (a configs root): a record file made or a name probed there moves
+ *  that index, not the session. */
+void
+cp_prevbuild_layout_root(
+    struct CP_PrevBuild* pb,
+    const char* dir,
+    int32_t table);
+
+/** What a group's statement line says (its name, file, hash, id, outputs,
+ *  type: not where the line stands), before cp_prevbuild_group_reusable /
+ *  _built / _reused for it: a group is reused only when the previous build
+ *  recorded the same, and the unit records it. */
+void
+cp_prevbuild_note_line(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    uint64_t hash);
+
+/** 1 when `previous` (a previous group unit) recorded the line `hash`. */
+int
+cp_prevbuild_line_same(
+    const struct CP_Unit* previous,
+    uint64_t hash);
+
+/** What the current index's statements say beside its groups' lines (its
+ *  outputs, its pack files, its classes, its retired names), right after
+ *  cp_prevbuild_index_begin: the index is the same only if this is. */
+void
+cp_prevbuild_note_index(
+    struct CP_PrevBuild* pb,
+    uint64_t hash);
 
 /** A read the build makes that is no file (the id state it carries over): a
  *  pseudo-read `name`, "found", its size and a hash of its bytes. */
