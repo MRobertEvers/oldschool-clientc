@@ -710,7 +710,8 @@ Editor_Shop_Open(
     assert(self);
     if( !Editor_ShopKeyValid(key) )
     {
-        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-41 of a-z, 0-9 and _)", key);
+        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-%d of a-z, 0-9 and _)", key,
+            EDITOR_SHOP_KEY_MAX - 1);
         return 0;
     }
     if( !ui->editor )
@@ -1402,7 +1403,7 @@ shop_activate(
         uint32_t revision;
         if( !key || !Editor_ShopKeyValid(key) )
         {
-            shop_say(ui, self, "New refused: type a key first (1-41 of a-z, 0-9 and _)");
+            shop_say(ui, self, "New refused: type a key first (1-%d of a-z, 0-9 and _)", EDITOR_SHOP_KEY_MAX - 1);
             return 1;
         }
         if( !shop_root(self, root) )

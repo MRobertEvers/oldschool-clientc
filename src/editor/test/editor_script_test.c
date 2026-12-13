@@ -134,9 +134,23 @@ test_paths(void)
     CHECK(Editor_ScriptEditedPath("osrs243", "crate", out, sizeof(out))
               && strcmp(out, "osrs243/edited/crate/scripts/crate.rs2") == 0,
         "path: on a labelled revision, the revision's folder (%s)", out);
-    CHECK(!Editor_ScriptEditedPath("torirs_extras", "a_very_long_record_name_that_fills_up_the_path_budget_x", out,
-              sizeof(out)),
-        "path: one that does not fit says so");
+    {
+        /* The longest world's name never costs a 47-character subject its
+         * path; a subject of half the path budget does not fit, and says so. */
+        char world[EDITOR_WORLD_NAME_LEN_MAX + 1];
+        char subject[EDITOR_SCRIPT_PATH_MAX / 2 + 1];
+        char want[2 * EDITOR_SCRIPT_PATH_MAX];
+        memset(world, 'w', sizeof(world) - 1);
+        world[sizeof(world) - 1] = '\0';
+        memset(subject, 's', 47);
+        subject[47] = '\0';
+        snprintf(want, sizeof(want), "%s/edited/%s/scripts/%s.rs2", world, subject, subject);
+        CHECK(Editor_ScriptEditedPath(world, subject, out, sizeof(out)) && strcmp(out, want) == 0,
+            "path: a 47-character subject under a 40-character world, whole (%s)", out);
+        memset(subject, 's', sizeof(subject) - 1);
+        subject[sizeof(subject) - 1] = '\0';
+        CHECK(!Editor_ScriptEditedPath(world, subject, out, sizeof(out)), "path: one that does not fit says so");
+    }
     CHECK(Editor_ScriptPathValid("areas/lumbridge/scripts/hans.rs2"), "path: hans.rs2 valid");
     CHECK(!Editor_ScriptPathValid("/abs/x.rs2") && !Editor_ScriptPathValid("../x.rs2")
               && !Editor_ScriptPathValid("a/../x.rs2") && !Editor_ScriptPathValid("x.cs2")

@@ -320,10 +320,20 @@ test_trigger(void)
               && strcmp(key, "rs2:osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2") == 0,
         "the trigger's key on a labelled revision, in its folder (%s)", key);
     {
+        /* The longest instance name under the longest world's name: the
+         * world never costs the instance its name. */
         char longest[EDITOR_INSTANCE_NAME_MAX];
+        char longest_root[EDITOR_WORLD_NAME_LEN_MAX + 1];
+        char want[EDITOR_DOC_KEY_MAX + 64];
         memset(longest, 'a', sizeof(longest) - 1);
         longest[sizeof(longest) - 1] = '\0';
-        CHECK(!Editor_InstanceTriggerKey("torirs_extras", longest, key), "a key that does not fit says so");
+        memset(longest_root, 'w', sizeof(longest_root) - 1);
+        longest_root[sizeof(longest_root) - 1] = '\0';
+        snprintf(want, sizeof(want), "rs2:%s/edited/%s/scripts/%s.rs2", longest_root, longest, longest);
+        CHECK(Editor_InstanceNameValid(longest) && Editor_InstanceTriggerKey(longest_root, longest, key)
+                  && strcmp(key, want) == 0,
+            "a %d-character instance under a %d-character world: the whole key (%s)", (int)strlen(longest),
+            (int)strlen(longest_root), key);
     }
 
     /* A teleport: everyone into the template itself. */

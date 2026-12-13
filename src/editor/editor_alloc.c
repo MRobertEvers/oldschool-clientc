@@ -1439,7 +1439,7 @@ Editor_AllocPackRevconfigLabel(void)
     return label[0] ? label : "this revision";
 }
 
-static char g_active_world[64];
+static char g_active_world[EDITOR_WORLD_NAME_LEN_MAX + 1];
 static enum Editor_AllocWorldKind g_active_kind = EDITOR_ALLOC_WORLD_TREE;
 
 enum Editor_AllocWorldKind
@@ -1515,6 +1515,74 @@ Editor_AllocIsLabelledRevision(const char* name)
     return 1;
 }
 
+int
+Editor_AllocWorldNameCheck(
+    const char* name,
+    char* why,
+    size_t why_size)
+{
+    /* tools/revconfig_new.py DEVICES and RESERVED, in the tool's order. */
+    static char const* const k_devices[] = { "con", "prn", "aux", "nul" };
+    static char const* const k_reserved[] = { "build", "tables", "replaces", "edited" };
+    size_t length;
+
+    assert(name);
+    assert(why);
+    assert(why_size > 0);
+    why[0] = '\0';
+    length = strlen(name);
+    if( length == 0 )
+    {
+        snprintf(why, why_size, "a name is needed");
+        return 0;
+    }
+    if( length < EDITOR_WORLD_NAME_LEN_MIN || length > EDITOR_WORLD_NAME_LEN_MAX )
+    {
+        snprintf(why, why_size, "%d characters: a name is %d to %d", (int)length, EDITOR_WORLD_NAME_LEN_MIN,
+            EDITOR_WORLD_NAME_LEN_MAX);
+        return 0;
+    }
+    if( name[0] < 'a' || name[0] > 'z' )
+    {
+        snprintf(why, why_size, "'%s' starts with '%c': a name starts with a letter a to z", name, name[0]);
+        return 0;
+    }
+    for( size_t i = 0; i < length; i++ )
+    {
+        char const c = name[i];
+        if( !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') )
+        {
+            snprintf(why, why_size, "'%s' holds '%c': a name is lowercase a to z, digits and _", name, c);
+            return 0;
+        }
+    }
+    if( Editor_AllocIsLabelledRevision(name) )
+    {
+        snprintf(why, why_size, "'%s' is osrs<number>, the form of a labelled revision (Jagex's cache)", name);
+        return 0;
+    }
+    for( size_t i = 0; i < sizeof(k_devices) / sizeof(k_devices[0]); i++ )
+        if( strcmp(name, k_devices[i]) == 0 )
+        {
+            snprintf(why, why_size, "'%s' is a Windows device name; no folder can take it", name);
+            return 0;
+        }
+    if( length == 4 && (strncmp(name, "com", 3) == 0 || strncmp(name, "lpt", 3) == 0) && name[3] >= '1'
+        && name[3] <= '9' )
+    {
+        snprintf(why, why_size, "'%s' is a Windows device name; no folder can take it", name);
+        return 0;
+    }
+    for( size_t i = 0; i < sizeof(k_reserved) / sizeof(k_reserved[0]); i++ )
+        if( strcmp(name, k_reserved[i]) == 0 )
+        {
+            snprintf(why, why_size, "'%s' already means something in the tree (build, edited, replaces, tables)",
+                name);
+            return 0;
+        }
+    return 1;
+}
+
 enum Editor_AllocWorldKind
 Editor_AllocWorld(
     const char* content_dir,
@@ -1528,8 +1596,11 @@ Editor_AllocWorld(
     struct stat st;
     int has_folder;
 
+    char why[160];
+
     assert(content_dir);
     assert(world);
+    assert(world_size > EDITOR_WORLD_NAME_LEN_MAX);
     assert(label);
     world[0] = '\0';
     label[0] = '\0';
@@ -1546,6 +1617,10 @@ Editor_AllocWorld(
     snprintf(label, label_size, "%s", name);
     snprintf(path, sizeof(path), "%s/configs/%s/.revision", content_dir, name);
     has_folder = stat(path, &st) == 0;
+    /* A name past the most a world's may have is served under no name: cut
+     * to fit a buffer it would save into another world's folder. */
+    if( strlen(name) > EDITOR_WORLD_NAME_LEN_MAX )
+        return EDITOR_ALLOC_WORLD_UNMADE;
     if( Editor_AllocIsLabelledRevision(name) )
     {
         /* Its client half is its cache: frozen whatever the tree holds. A
@@ -1556,6 +1631,8 @@ Editor_AllocWorld(
             snprintf(world, world_size, "%s", name);
         return EDITOR_ALLOC_WORLD_FROZEN;
     }
+    if( !Editor_AllocWorldNameCheck(name, why, sizeof(why)) )
+        return EDITOR_ALLOC_WORLD_UNMADE;
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
     if( stat(path, &st) != 0 || !has_folder )
         return EDITOR_ALLOC_WORLD_UNMADE;
@@ -1569,9 +1646,10 @@ Editor_AllocWorldDescribe(
     char* out,
     size_t out_size)
 {
-    char world[64];
-    char label[64];
+    char world[EDITOR_WORLD_NAME_LEN_MAX + 1];
+    char label[128];
     char rev[128];
+    char why[160];
     char path[4400];
     struct stat st;
     enum Editor_AllocWorldKind kind;
@@ -1611,7 +1689,19 @@ Editor_AllocWorldDescribe(
     else
     {
         snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, label, label);
-        if( stat(path, &st) != 0 )
+        why[0] = '\0';
+        if( !Editor_AllocIsLabelledRevision(label) )
+            (void)Editor_AllocWorldNameCheck(label, why, sizeof(why));
+        else if( strlen(label) > EDITOR_WORLD_NAME_LEN_MAX )
+            snprintf(why, sizeof(why), "%d characters: a name is %d to %d", (int)strlen(label),
+                EDITOR_WORLD_NAME_LEN_MIN, EDITOR_WORLD_NAME_LEN_MAX);
+        if( why[0] )
+            snprintf(out, out_size,
+                "world %s cannot be served: %s (a world's name is %d to %d of a-z, 0-9 and _, starting with a "
+                "letter: tools/revconfig_new.py check_name); refusing to serve it rather than save its work "
+                "under a name cut to fit",
+                label, why, EDITOR_WORLD_NAME_LEN_MIN, EDITOR_WORLD_NAME_LEN_MAX);
+        else if( stat(path, &st) != 0 )
             snprintf(out, out_size,
                 "world %s is not made: %s is missing (tools/pack_revconfig_init.py makes a world's pack "
                 "revconfig); refusing to serve it rather than save its work into another world",

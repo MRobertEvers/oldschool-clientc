@@ -100,6 +100,9 @@ Editor_NpcDocOpen(
             Editor_UiLog(ui, "editor: %s has no authored overlay, and no world folder is known to make one in", name);
         if( n > 0 && (size_t)n < sizeof(doc->overlays[0]) )
             doc->overlay_count++;
+        else if( n >= 0 )
+            Editor_UiLog(ui, "editor: %s's own overlay %s/edited/%s/... is past the %d bytes a document key holds: "
+                             "it has none to edit here", name, root, name, EDITOR_DOC_KEY_MAX - 1);
     }
     for( int i = -1; i < doc->overlay_count; i++ )
     {
