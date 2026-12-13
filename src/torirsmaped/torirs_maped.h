@@ -406,6 +406,9 @@ enum ToriRSMapEdCapability
      *  catalog's warm build (torirs_maped_catalog.h). Set with
      *  TORIRSMAPED_CAP_CATALOG. */
     TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT = 32768,
+    /** FILE_LIST / FILE_READ (torirs_maped_files.h): the session's content
+     *  tree, read only, for a window without one of its own. */
+    TORIRSMAPED_CAP_FILES = 524288,
     /** REQ_REVCONFIG_LIST / FACT_REVCONFIG_LIST, and FACT_WORLD's session
      *  fields: the server is an editor session (torirs_maped_session.h). */
     TORIRSMAPED_CAP_REVCONFIGS = 1 << 17, /* 1 << 16 is chunk import's (torirs_maped_import.h) */

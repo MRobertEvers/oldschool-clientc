@@ -57,6 +57,7 @@ test-editor-views fast ports
 test-editor-views-web fast
 
 test-editor-host-async fast
+test-editor-files fast
 test-editor-links fast
 test-editor-launch-hold fast
 test-revconfig-new fast

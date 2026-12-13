@@ -38,6 +38,7 @@
 #include "torirsmaped/torirs_maped_view.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_accounts.h"
+#include "torirsmaped/torirs_maped_files.h"
 #include "torirsmaped/torirs_maped_import.h"
 #include "torirsmaped/torirs_maped_revconfig.h"
 
@@ -171,6 +172,8 @@ struct remote_ask
     enum EditorHost_Status status;
     struct EditorHost_CatalogRecord record;
     struct EditorHost_CatalogPage query;
+    struct EditorHost_FileList list;
+    struct EditorHost_FileData file;
     double answered_ms;
     double touched_ms;
 };
@@ -629,6 +632,10 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_WORLD;
     if( request == TORIRSMAPED_REQ_LINKS )
         return TORIRSMAPED_FACT_LINKS;
+    if( request == TORIRSMAPED_REQ_FILE_LIST )
+        return TORIRSMAPED_FACT_FILE_LIST;
+    if( request == TORIRSMAPED_REQ_FILE_READ )
+        return TORIRSMAPED_FACT_FILE_READ;
     if( request == TORIRSMAPED_REQ_IMPORT )
         return TORIRSMAPED_FACT_IMPORT;
     /* Revconfig management (torirs_maped_revconfig.h): tickets. */
@@ -689,6 +696,8 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
+        { TORIRSMAPED_REQ_FILE_LIST, "FILE_LIST" },
+        { TORIRSMAPED_REQ_FILE_READ, "FILE_READ" },
         { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
         { TORIRSMAPED_REQ_REVCONFIG_LIST, "REVCONFIG_LIST" },
         { TORIRSMAPED_REQ_REVCONFIG_NAME, "REVCONFIG_NAME" },
@@ -1628,6 +1637,8 @@ remote_free(void* user_data)
         {
             Editor_HostCatalogRecordFree(&remote->asks[i].record);
             Editor_HostCatalogPageFree(&remote->asks[i].query);
+            Editor_HostFileListFree(&remote->asks[i].list);
+            Editor_HostFileDataFree(&remote->asks[i].file);
         }
     ToriMem_Free(ToriMem_Editor(), remote->asks);
     ToriRSMapEd_BufFree(&remote->in);
@@ -4167,6 +4178,104 @@ ask_drop_answer(struct remote_ask* ask)
 {
     Editor_HostCatalogRecordFree(&ask->record);
     Editor_HostCatalogPageFree(&ask->query);
+    Editor_HostFileListFree(&ask->list);
+    Editor_HostFileDataFree(&ask->file);
+}
+
+void
+Editor_HostFileListFree(struct EditorHost_FileList* list)
+{
+    if( !list )
+        return;
+    ToriMem_Free(ToriMem_Editor(), list->storage);
+    memset(list, 0, sizeof(*list));
+}
+
+void
+Editor_HostFileDataFree(struct EditorHost_FileData* data)
+{
+    if( !data )
+        return;
+    ToriMem_Free(ToriMem_Editor(), data->data);
+    memset(data, 0, sizeof(*data));
+}
+
+/** FACT_FILE_LIST into `out` (zeroed first). */
+static enum EditorHost_Status
+file_list_decode(
+    const uint8_t* fact,
+    uint32_t length,
+    struct EditorHost_FileList* out)
+{
+    struct ToriRSMapEdReader reader;
+    struct catalog_arena arena;
+    enum EditorHost_Status status;
+    char rel[1024];
+    uint32_t count;
+    char* mem;
+
+    memset(out, 0, sizeof(*out));
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    ToriRSMapEd_ReaderInit(&reader, fact, length);
+    status = (enum EditorHost_Status)ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetString(&reader, rel, sizeof(rel));
+    out->truncated = (int)ToriRSMapEd_GetU32(&reader);
+    count = ToriRSMapEd_GetU32(&reader);
+    /* an entry is at least 12 bytes */
+    if( reader.bad || count > length / 12 )
+        return EDITOR_HOST_IO_ERROR;
+    mem = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*out->entries) + length + 1);
+    assert(mem);
+    out->storage = mem;
+    out->entries = (struct EditorHost_FileEntry*)mem;
+    arena.at = mem + (size_t)count * sizeof(*out->entries);
+    arena.end = arena.at + length + 1;
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        out->entries[i].name = arena_string(&reader, &arena);
+        out->entries[i].is_dir = (int)ToriRSMapEd_GetU32(&reader);
+        out->entries[i].size = ToriRSMapEd_GetU32(&reader);
+    }
+    out->count = (int)count;
+    if( !ToriRSMapEd_ReaderDone(&reader) )
+    {
+        Editor_HostFileListFree(out);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    return status;
+}
+
+/** FACT_FILE_READ into `out` (zeroed first). */
+static enum EditorHost_Status
+file_read_decode(
+    const uint8_t* fact,
+    uint32_t length,
+    struct EditorHost_FileData* out)
+{
+    struct ToriRSMapEdReader reader;
+    enum EditorHost_Status status;
+    char rel[1024];
+    uint32_t got;
+
+    memset(out, 0, sizeof(*out));
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    ToriRSMapEd_ReaderInit(&reader, fact, length);
+    status = (enum EditorHost_Status)ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetString(&reader, rel, sizeof(rel));
+    out->total = ToriRSMapEd_GetU32(&reader);
+    out->offset = ToriRSMapEd_GetU32(&reader);
+    got = ToriRSMapEd_GetU32(&reader);
+    if( reader.bad || reader.length - reader.at != got )
+        return EDITOR_HOST_IO_ERROR;
+    out->data = ToriMem_Alloc(ToriMem_Editor(), (size_t)got + 1);
+    assert(out->data);
+    if( got > 0 )
+        memcpy(out->data, fact + reader.at, got);
+    out->data[got] = '\0';
+    out->length = got;
+    return status;
 }
 
 /** The entry for this question: found, or a free or least recently used one
@@ -4226,6 +4335,27 @@ ask_poll(
 
     if( !ask->ticket )
         return;
+    if( ask->what >= 3 )
+    {
+        /* The file requests' answers are decoded here, from the record. */
+        const uint8_t* body = NULL;
+        uint32_t body_length = 0;
+        enum EditorHost_RequestState const state =
+            Editor_HostMapEdRequestPoll(host, ask->ticket, &body, &body_length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        ask_drop_answer(ask);
+        if( ask->what == 3 )
+            status = file_list_decode(state == EDITOR_HOST_REQUEST_DONE ? body : NULL, body_length, &ask->list);
+        else
+            status = file_read_decode(state == EDITOR_HOST_REQUEST_DONE ? body : NULL, body_length, &ask->file);
+        Editor_HostMapEdRequestRelease(host, ask->ticket);
+        ask->status = status;
+        ask->have = 1;
+        ask->ticket = 0;
+        ask->answered_ms = remote_now_ms();
+        return;
+    }
     if( ask->what == 1 )
         done = Editor_HostMapEdCatalogRecordTake(host, ask->ticket, &status, &record);
     else
@@ -4260,7 +4390,7 @@ ask_run(
     ask_poll(host, ask);
     if( ask->ticket || (ask->have && now - ask->answered_ms < fresh) )
         return ask->have;
-    if( remote->embed )
+    if( remote->embed && ask->what < 3 )
     {
         /* A server in this process answers inside the call either way: asked
          * as the synchronous call (which keeps the in-process tests' answers,
@@ -4275,7 +4405,19 @@ ask_run(
         ask->answered_ms = now;
         return 1;
     }
-    if( ask->what == 1 )
+    if( ask->what >= 3 )
+    {
+        struct ToriRSMapEdBuf payload;
+        memset(&payload, 0, sizeof(payload));
+        ToriRSMapEd_PutString(&payload, ask->text);
+        if( ask->what == 4 )
+            ToriRSMapEd_PutU32(&payload, 0);
+        ToriRSMapEd_PutU32(&payload, ask->what == 3 ? TORIRSMAPED_FILES_LIST_MAX : TORIRSMAPED_FILES_READ_MAX);
+        ask->ticket = request_begin(remote, ask->what == 3 ? TORIRSMAPED_REQ_FILE_LIST : TORIRSMAPED_REQ_FILE_READ,
+            ToriRSMapEd_BufPeek(&payload), (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+        ToriRSMapEd_BufFree(&payload);
+    }
+    else if( ask->what == 1 )
         ask->ticket = Editor_HostMapEdCatalogRecordBegin(host, ask->kind, ask->id, ask->text);
     else
         ask->ticket = Editor_HostMapEdCatalogQueryBegin(
@@ -4353,5 +4495,76 @@ Editor_HostMapEdAskQuery(
         return 0;
     *out_status = ask->status;
     *out_page = &ask->query;
+    return 1;
+}
+
+/* ---- actions that found a document still on its way ------------------- */
+
+/** Process-wide: one editor window per process (as the block report). */
+static unsigned g_action_waits;
+
+void
+Editor_HostMapEdNoteActionWaited(void)
+{
+    g_action_waits++;
+}
+
+unsigned
+Editor_HostMapEdActionWaits(void)
+{
+    return g_action_waits;
+}
+
+int
+Editor_HostMapEdAskFileList(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileList** out_list)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(rel);
+    assert(out_status);
+    assert(out_list);
+    *out_list = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_FILES) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 3, 0, 0, rel, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_list = &ask->list;
+    return 1;
+}
+
+int
+Editor_HostMapEdAskFileRead(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(rel);
+    assert(out_status);
+    assert(out_data);
+    *out_data = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_FILES) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 4, 0, 0, rel, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_data = &ask->file;
     return 1;
 }

@@ -219,6 +219,7 @@ struct TriggersPanel
      *  on its way (the tick refreshes once none is). */
     struct Editor* editor;
     int remote_pending;
+    unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
      *  variable to configs/<world>/varp.names. "" for the tree's own. */
@@ -532,6 +533,55 @@ triggers_outside_path(
 }
 
 /** 1 when server/scripts/`rel` is on disk (a file or a folder). */
+/**
+ * No local tree: server/scripts/`rel`'s folder listing through the editor
+ * server (FILE_LIST, torirs_maped_files.h), asked without waiting. NULL while
+ * it is on its way (the tick refreshes once it is in: remote_pending) or when
+ * there is none.
+ */
+static const struct EditorHost_FileList*
+triggers_remote_list(
+    const struct TriggersPanel* self,
+    const char* rel)
+{
+    char folder[TRIGGERS_REL_MAX + 32];
+    const struct EditorHost_FileList* list = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    if( !self->editor )
+        return NULL;
+    if( (size_t)snprintf(folder, sizeof(folder), "server/scripts%s%s", rel[0] ? "/" : "", rel) >= sizeof(folder) )
+        return NULL;
+    if( !Editor_HostMapEdAskFileList(&self->editor->host, folder, &status, &list) )
+    {
+        ((struct TriggersPanel*)self)->remote_pending = 1;
+        return NULL;
+    }
+    return status == EDITOR_HOST_OK ? list : NULL;
+}
+
+/** No local tree: whether server/scripts/`rel` exists (1 file, 2 folder, 0
+ *  not, -1 not known yet), from its parent's listing. */
+static int
+triggers_remote_kind(
+    const struct TriggersPanel* self,
+    const char* rel)
+{
+    char parent[TRIGGERS_REL_MAX];
+    const char* slash = strrchr(rel, '/');
+    const char* name = slash ? slash + 1 : rel;
+    const struct EditorHost_FileList* list;
+
+    snprintf(parent, sizeof(parent), "%.*s", slash ? (int)(slash - rel) : 0, rel);
+    list = triggers_remote_list(self, parent);
+    if( !list )
+        return self->remote_pending ? -1 : 0;
+    for( int i = 0; i < list->count; i++ )
+        if( strcmp(list->entries[i].name, name) == 0 )
+            return list->entries[i].is_dir ? 2 : 1;
+    return 0;
+}
+
 static int
 triggers_rel_on_disk(
     const struct TriggersPanel* self,
@@ -541,7 +591,7 @@ triggers_rel_on_disk(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
+        return triggers_remote_kind(self, rel) > 0;
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     return stat(path, &info) == 0;
 }
@@ -795,6 +845,37 @@ triggers_folder_walk(
     DIR* dir;
     struct dirent* entry;
 
+    if( !self->content_root[0] )
+    {
+        /* No local tree: the same walk over the server's listings. */
+        const struct EditorHost_FileList* list = triggers_remote_list(self, rel);
+        for( int i = 0; list && i < list->count && *count < max; i++ )
+        {
+            char sub[TRIGGERS_REL_MAX];
+            const char* name = list->entries[i].name;
+            size_t const name_length = strlen(name);
+            int written;
+            if( name[0] == '.' || (name_length > 4 && strcmp(name + name_length - 4, ".tmp") == 0) )
+                continue;
+            written = snprintf(sub, sizeof(sub), "%s/%s", rel, name);
+            if( written < 0 || (size_t)written >= sizeof(out->rel) )
+                continue;
+            if( list->entries[i].is_dir )
+            {
+                /* The listing may be evicted by the asks below: the name is
+                 * copied first, and the loop goes on from a fresh ask. */
+                if( depth < TRIGGERS_FOLDER_DEPTH )
+                    triggers_folder_walk(self, sub, depth + 1, out, max, count);
+                list = triggers_remote_list(self, rel);
+                continue;
+            }
+            memset(&out[*count], 0, sizeof(out[*count]));
+            snprintf(out[*count].rel, sizeof(out[*count].rel), "%s", sub);
+            out[*count].line = 1;
+            (*count)++;
+        }
+        return;
+    }
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     dir = opendir(path);
     if( !dir )
@@ -841,8 +922,7 @@ triggers_for_folder(
 {
     int count = 0;
 
-    if( !self->content_root[0] )
-        return 0;
+    /* Without a local tree the walk goes through the server (FILE_LIST). */
     triggers_folder_walk(self, rel, 1, out, max, &count);
     if( count > 1 )
         qsort(out, (size_t)count, sizeof(*out), triggers_ref_compare);
@@ -881,7 +961,7 @@ triggers_rel_is_folder(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
+        return triggers_remote_kind(self, rel) == 2;
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
@@ -4109,9 +4189,12 @@ triggers_tick(
 
     triggers_env(ui, self);
     triggers_watch_check(ui, self);
-    if( self->remote_pending && ui->editor && Editor_OpensPending(ui->editor) == 0 )
+    if( self->remote_pending && ui->editor && Editor_OpensPending(ui->editor) == 0
+        && ++self->remote_ticks % 8 == 0 )
     {
-        /* The scripts asked through the server are in: show them. */
+        /* What was asked through the server (scripts, folder listings) may
+         * be in: show it; a refresh that still finds some on its way sets
+         * this again. Every 8th frame: a listing answers in a round trip. */
         self->remote_pending = 0;
         (void)Editor_Triggers_Refresh(ui);
     }

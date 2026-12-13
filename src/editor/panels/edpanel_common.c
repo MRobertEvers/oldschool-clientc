@@ -349,7 +349,10 @@ edp_ensure_doc(
             snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
         }
         if( opened == 0 )
+        {
             snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", key);
+            Editor_HostMapEdNoteActionWaited();
+        }
         return opened > 0;
     }
 }

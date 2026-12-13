@@ -22,3 +22,13 @@ test-editor-host-async:
 		torirsmaped/test/maped_async_test.c $(TORIRSMAPED_SOCKET_LIBS)
 	./$(OBJ_DIR)/maped_async_test
 test-editor: test-editor-host-async
+
+# The editor wire's read-only file access (torirsmaped/torirs_maped_files.h):
+# the path rule -- no absolute path, drive, "..", "." or backslash; a link out
+# of the content root refused after it is followed -- over a scratch tree.
+.PHONY: test-editor-files
+test-editor-files:
+	mkdir -p $(OBJ_DIR)/tmp
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/files_test torirsmaped/torirs_maped_files.c torirsmaped/test/files_test.c
+	./$(OBJ_DIR)/files_test $(OBJ_DIR)/tmp/files_test
+test-editor: test-editor-files

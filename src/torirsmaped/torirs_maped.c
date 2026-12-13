@@ -12,6 +12,7 @@
 
 #include "rscache_nameids.h"
 #include "torirs_maped.h"
+#include "torirs_maped_files.h"
 #include "torirs_maped_catalog.h"
 #include "torirs_maped_view.h"
 #include "torirs_maped_build.h"
@@ -114,6 +115,18 @@ static void handle_revconfig_list(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
     uint32_t length);
+/* FILE_LIST / FILE_READ (torirs_maped_files_wire.c, compiled into this unit
+ * last). */
+static void handle_file_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
+static void handle_file_read(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 /* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
  * this unit last). */
 static void handle_world(
@@ -184,6 +197,8 @@ maped_open(
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
     maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
+    /* FILE_LIST / FILE_READ: the tree, read only (torirs_maped_files.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_FILES;
     /* New, New from, Open revconfig's states, Changes (torirs_maped_revconfig.h). */
     maped->capabilities |= TORIRSMAPED_CAP_REVCONFIG_MANAGE;
 
@@ -3083,6 +3098,18 @@ handle_frame(
         handle_links(session, maped, body, length);
         return;
     }
+    /* The content tree, read only, for a window without one of its own
+     * (torirs_maped_files.h). */
+    if( v2 && type == TORIRSMAPED_REQ_FILE_LIST )
+    {
+        handle_file_list(session, maped, body, length);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_FILE_READ )
+    {
+        handle_file_read(session, maped, body, length);
+        return;
+    }
     if( v2 && type == TORIRSMAPED_REQ_IMPORT )
     {
         handle_import(session, maped, body, length);
@@ -3255,6 +3282,8 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+#include "torirs_maped_files.c"
+#include "torirs_maped_files_wire.c"
 
 /* Import a chunk (torirs_maped_import.h): the planner and the world reader
  * (also compiled alone by the import unit test), the codec (both directions
