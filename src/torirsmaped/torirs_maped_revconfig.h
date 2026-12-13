@@ -141,6 +141,10 @@ enum ToriRSMapEdRcOpenState
     TORIRSMAPED_RC_NOT_BUILT = 2,
     /** `built_unix` is the newest pair's time. */
     TORIRSMAPED_RC_BUILT = 3,
+    /** A session is open on it and building its first pair (no game server
+     *  yet): this server's own when `pid` is 0, else the session of `pid`.
+     *  A window from before the state reads it as NOT_BUILT. */
+    TORIRSMAPED_RC_BUILDING = 4,
 };
 
 struct ToriRSMapEdRcState
