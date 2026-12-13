@@ -1441,6 +1441,20 @@ Editor_HostMapEdWait(
     struct EditorHost* host,
     uint32_t ticket);
 
+/* ---- actions that found their document still on its way ------------------
+ *
+ * edp_ensure_doc notes each time an action asked for a document still on its
+ * way (the action is then re-run when it arrives); the agent server reads the
+ * count around a verb, and asks the verb again until its document is in, so a
+ * verb never answers "done" for an action that did not happen.
+ * Process-wide: one editor window per process.
+ */
+void
+Editor_HostMapEdNoteActionWaited(void);
+
+unsigned
+Editor_HostMapEdActionWaits(void);
+
 /* ---- catalog lookups a panel asks again ----------------------------------
  *
  * The long tail of catalog lookups (a record's name for a row, a param's

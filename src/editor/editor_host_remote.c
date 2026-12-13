@@ -4355,3 +4355,20 @@ Editor_HostMapEdAskQuery(
     *out_page = &ask->query;
     return 1;
 }
+
+/* ---- actions that found a document still on its way ------------------- */
+
+/** Process-wide: one editor window per process (as the block report). */
+static unsigned g_action_waits;
+
+void
+Editor_HostMapEdNoteActionWaited(void)
+{
+    g_action_waits++;
+}
+
+unsigned
+Editor_HostMapEdActionWaits(void)
+{
+    return g_action_waits;
+}
