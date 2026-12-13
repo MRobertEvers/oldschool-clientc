@@ -4268,6 +4268,11 @@ struct AppCollOverlayStats
     int truncated;
     /** Items not pushed because they fall outside the World view's rect. */
     int culled;
+    /** Pillar dots pushed. */
+    int dots;
+    /** Tiles from the camera past which the stage ran out and nothing more
+     *  was drawn (a ring, nearest kept), -1 when everything fit. */
+    int simplified_beyond;
     int frame_us;
     uint32_t builds;
     /** The tile the inspector readout described, -1 none. */
