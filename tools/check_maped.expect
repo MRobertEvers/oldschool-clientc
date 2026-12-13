@@ -9,8 +9,10 @@
 #                   multi-process harness; test-editor-cfg: round-trips every
 #                   config file in the tree)
 #             slow  builds a world (end to end): run on its own, rarely
-#       ports the driver hands it a block of 10 ports (TORIRSMAPED_TEST_PORT,
-#             TORIRSMAPED_VIEWS_TEST_PORT, LIVE_E2E_*_PORT, CHECK_MAPED_PORT_BASE)
+#       ports the driver hands it a block of 10 free ports, checked by binding
+#             (CHECK_MAPED_PORT_BASE: the web tests). Most targets need
+#             none: they bind port 0 and publish it (--port-file), or take
+#             theirs from tools/free_ports.py
 #   then, indented, what each platform (all | linux | windows) should see:
 #       pass              the default
 #       skip              rc 0 and the log says SKIPPED
@@ -47,7 +49,7 @@ test-builder fast
 test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
-test-torirsmaped-daemon full ports
+test-torirsmaped-daemon full
 # The spawner the editor server starts its servers with: a SIGKILLed editor
 # server's game server, JS5/IO servers and play clients end with it
 # (PR_SET_PDEATHSIG; a job object on Windows). A POSIX-only harness.
@@ -55,9 +57,8 @@ test-launch-sessions fast
   windows absent
 test-torirsmaped-embed fast
 test-maped-script-check fast
-  windows skip
 test-agent-json fast
-test-editor-views fast ports
+test-editor-views fast
   windows skip
 test-editor-views-web fast
 
@@ -67,9 +68,9 @@ test-editor-links fast
 test-editor-launch-hold fast
 test-revconfig-new fast
 # New, New from, Open revconfig's states, Changes and Discard through the
-# editor server (python3 and git; a POSIX shell builds its git fixtures).
+# editor server (python and git; the git fixtures are git -C calls, so it
+# runs on Windows too).
 test-revconfig-manage fast
-  windows skip
 
 # ---- chrome and editor units ----
 test-chrome-panel-attach fast
@@ -177,11 +178,11 @@ test-verb-waits slow
   windows absent
 maped-session-play slow
   windows absent
-maped-live-e2e slow ports
-maped-live-e2e-extras slow ports
-maped-live-e2e-revision slow ports
-maped-live-e2e-play slow ports
-maped-live-e2e-accounts slow ports
+maped-live-e2e slow
+maped-live-e2e-extras slow
+maped-live-e2e-revision slow
+maped-live-e2e-play slow
+maped-live-e2e-accounts slow
 
 # ---- the web client in a browser ----
 # Needs the web build (emsdk), node with Playwright and its Chromium

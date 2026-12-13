@@ -811,8 +811,11 @@ test_embed_listener(
     /* Closing the window retires its connection; closing the door is safe
      * with none left, and the session goes on. */
     Editor_Close(&popped_ed);
-    for( int frame = 0; frame < 50 && ToriRSMapEd_ListenerConnections(listener) > 0; frame++ )
-        (void)ToriRSMapEd_ListenerPoll(listener, 2);
+    /* Bounded by time, not by frames: fifty 2 ms polls were 100 ms, which a
+     * loaded machine did not always give the close (check-maped, 2026-12-13). */
+    for( int64_t const deadline = now_ms() + 10000;
+         ToriRSMapEd_ListenerConnections(listener) > 0 && now_ms() < deadline; )
+        (void)ToriRSMapEd_ListenerPoll(listener, 10);
     check(ToriRSMapEd_ListenerConnections(listener) == 0, "listener: a closed window leaves the door");
     ToriRSMapEd_ListenerClose(listener);
     Editor_Close(&main_ed);
@@ -1477,9 +1480,8 @@ test_daemon(
     char content[1024];
     char text[2048];
     char expect[1024];
-    char port_text[16];
-    char const* env_port = getenv("TORIRSMAPED_VIEWS_TEST_PORT");
-    int const port = env_port ? atoi(env_port) : 43619;
+    char port_file[1024];
+    int port = 0;
     pid_t pid;
     int fd;
     uint8_t payload[256];
@@ -1498,18 +1500,33 @@ test_daemon(
     snprintf(text, sizeof(text), "#!/bin/sh\necho \"$@\" > '%s'\nexit 0\n", argv_out);
     check(write_file(script, text, strlen(text)) && chmod(script, 0755) == 0,
         "a script stands in for the client binary");
-    snprintf(port_text, sizeof(port_text), "%d", port);
+    /* Port 0 and the port it bound, from --port-file: a fixed port collided
+     * with other tests' ports when the table ran them all at once. */
+    snprintf(port_file, sizeof(port_file), "%s/daemon.port", scratch);
+    unlink(port_file);
 
     pid = fork();
     if( pid == 0 )
     {
         if( chdir(scratch) != 0 )
             _exit(126);
-        execl(daemon, daemon, port_text, "--content-dir", content, "--repo-root", "",
+        execl(daemon, daemon, "0", "--port-file", port_file, "--content-dir", content, "--repo-root", "",
             "--view-binary", script, "--view-manifest", manifest, (char*)NULL);
         _exit(127);
     }
-    fd = tcp_connect(port);
+    /* Up to a minute: a loaded machine starts a process slowly. */
+    for( int64_t const deadline = now_ms() + 60000; port <= 0 && now_ms() < deadline; )
+    {
+        size_t size;
+        char* got = slurp(port_file, &size);
+        if( got && size > 0 )
+            port = atoi(got);
+        free(got);
+        if( port <= 0 )
+            usleep(20 * 1000);
+    }
+    check(port > 0, "the daemon says the port it bound (--port-file)");
+    fd = port > 0 ? tcp_connect(port) : -1;
     check(fd >= 0, "the daemon listens");
     if( fd < 0 )
     {
@@ -1539,7 +1556,7 @@ test_daemon(
     check(spawned_pid > 0, "SPAWN_VIEW starts a viewer process and says its pid");
 
     text[0] = '\0';
-    for( int waited = 0; waited < 100; waited++ )
+    for( int64_t const deadline = now_ms() + 60000; now_ms() < deadline; )
     {
         size_t size;
         char* got = slurp(argv_out, &size);

@@ -2608,7 +2608,11 @@ main(
     int argc,
     char** argv)
 {
-    char const* host_name = "localhost";
+    /* The address the editor server binds, not "localhost": that resolves to
+     * ::1 first, where nothing listens, and Windows retries a refused loopback
+     * connect for 2 s before trying 127.0.0.1 -- 2 s of every call, which was
+     * most of test-torirsmaped-daemon's time there (measured 2026-12-13). */
+    char const* host_name = "127.0.0.1";
     int port = TORIRSMAPED_DEFAULT_PORT;
     uint32_t join_group = 0;
     struct EditorHost host;

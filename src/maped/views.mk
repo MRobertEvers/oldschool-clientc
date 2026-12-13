@@ -44,7 +44,7 @@ MAPED_CLIENT_SRCS += torirsmaped/torirs_maped_net.c
 # spawner; then the DAEMON's SPAWN_VIEW end to end, a script standing in for
 # the client. m50_50 is copied under $(OBJ_DIR)/tmp/views; the content tree is
 # read only. Links the client's objects minus main.o, as test-edit-world does.
-# TORIRSMAPED_VIEWS_TEST_PORT overrides the daemon's port (43619).
+# The daemon binds port 0 and says its port in a --port-file (no fixed port).
 .PHONY: test-editor-views
 ifeq ($(OS),Windows_NT)
 test-editor-views:

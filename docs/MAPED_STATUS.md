@@ -7493,7 +7493,14 @@ each target's tier and, per platform, its known failure: the FAIL lines it
 must print, the ones it may print (flaky), and text a crash or a compile error
 leaves in the log. A known failure that changes shape, or starts to pass, is
 UNEXPECTED: update the file in the same change. Logs:
-`src/<objdir>/check_maped/t_<target>.log`, `results.tsv` beside them.
+`src/<objdir>/check_maped/t_<target>.log`, `results.tsv` beside them; the run
+before's in `check_maped.prev/`, and every UNEXPECTED target's log copied to
+`check_maped_failures/<time>/`, which no run wipes (a flake seen once is not
+lost to the next run). Ports: targets bind port 0 and publish what they got
+(`--port-file`), or take free ports below every platform's ephemeral range
+from `tools/free_ports.py`; the few marked `ports` get a block of 10 the
+runner checked free by binding (fixed blocks at 47100+ lay in Linux's
+ephemeral range, 32768-60999, and collided with other tests' port-0 binds).
 
 | Command | What | WSL (32 cores, warm objects) | Windows (warm) |
 |---|---|---|---|

@@ -88,6 +88,13 @@ Editor_Live_Cheat(
     const char* player,
     const char* line);
 
+/** Start the session's play client, as the panel's Play does (it logs in on
+ *  the session's play account, TORIRSMAPED_LIVE_PLAY_USER where the editor
+ *  server was given one). 1 sent, 0 when the connection is gone, -1 when
+ *  this window has no Live panel. */
+int
+Editor_Live_Play(struct EditorUi* ui);
+
 /** 1 while a RUN or a build is in flight (RUN is disabled), 0 when idle,
  *  -1 without a Live panel. */
 int

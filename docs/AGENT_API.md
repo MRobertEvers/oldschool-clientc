@@ -1093,7 +1093,7 @@ its camera to a focus it did not write (any window's, through the relay).
 ### minimap_paint
 
 Paint the Palette's floor picks (Pick underlay / Pick overlay) on the `w` x
-`h` tiles (default 1 x 1, at most 64) from `x`, `z` at the active level: TILE
+`h` tiles (default 1 x 1, at most 64 tiles in total) from `x`, `z` at the active level: TILE
 commands on the squares' `.jm2`, one undo step. Reach: those tiles; live on
 RUN. `dry_run` states the kind and reach only. A drag of the Paint tool in
 the well is one undo step too.

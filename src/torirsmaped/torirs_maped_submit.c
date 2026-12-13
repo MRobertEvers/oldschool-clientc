@@ -43,6 +43,9 @@ enum
 };
 
 static void jobs_submit_start_next(struct ToriRSMapEd* maped);
+/* torirs_maped_session_wire.c, later in this unit: the session's own boot
+ * (its first pair build, then the game server's launch) has not run yet. */
+static int session_boot_pending(const struct ToriRSMapEd* maped);
 static int jobs_restart_begin(
     struct ToriRSMapEd* maped,
     uint32_t job_id,
@@ -402,20 +405,79 @@ jobs_submit_scripts_may_run(
     return 0;
 }
 
-/** Start the waiting job, if nothing runs. */
+/**
+ * What a waiting job waits for, in words; "" when it may start now. A job is
+ * never queued silently: on Windows a session's first pair build takes many
+ * minutes, and a Submit that said only "is queued" through all of it read as
+ * stuck (2026-12-13).
+ */
+static void
+jobs_submit_blocker(
+    struct ToriRSMapEd* maped,
+    char* out,
+    size_t out_size)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+
+    out[0] = '\0';
+    if( jobs->submit_running.id )
+        snprintf(out, out_size, "waiting for Submit #%u, which runs now", (unsigned)jobs->submit_running.id);
+    /* The session boots its game server on its first pair before any Submit
+     * runs: the Submit then reloads it live (or relaunches it on its own
+     * pair), and the two never launch the server at once. */
+    else if( session_boot_pending(maped) )
+        snprintf(out, out_size, "%s", jobs->building
+                                       ? "waiting for the first build of this revconfig's pair (the session builds "
+                                         "it, then starts the game server on it)"
+                                       : "waiting for the session to start its game server");
+    else if( jobs->building )
+        snprintf(out, out_size, "waiting for the %s build in flight", ToriRSMapEd_BuildWhatName(jobs->build_what));
+    else if( jobs->restart_phase )
+        snprintf(out, out_size, "waiting for the world's restart to finish");
+    else if( jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE )
+        snprintf(out, out_size, "waiting for the %s step in flight", ToriRSMapEd_RunStepName(jobs->run_step));
+}
+
+/** The waiting job's message says what it waits for now: said again (to
+ *  every window and the Live log) whenever that changes. */
+static void
+jobs_submit_say_waiting(
+    struct ToriRSMapEd* maped,
+    const char* blocker)
+{
+    struct ToriRSMapEdSubmitJob* job = &maped->jobs->submit_waiting;
+
+    if( strcmp(job->waiting_for, blocker) == 0 )
+        return;
+    snprintf(job->waiting_for, sizeof(job->waiting_for), "%s", blocker);
+    snprintf(job->message, sizeof(job->message), "Submit #%u (%s, from %s) is queued%s%s", (unsigned)job->id,
+        ToriRSMapEd_SubmitScopeName(job->scope), ToriRSMapEd_SubmitOriginName(job->origin), blocker[0] ? ": " : "",
+        blocker);
+    if( blocker[0] )
+        live_line(maped, job->message, (uint32_t)strlen(job->message));
+    jobs_submit_broadcast(maped, job);
+}
+
+/** Start the waiting job, if nothing holds it; else say what does. */
 static void
 jobs_submit_start_next(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdSubmitJob* job;
     uint32_t outcome;
+    char blocker[200];
 
-    if( jobs->submit_running.id || !jobs->submit_waiting.id )
+    if( !jobs->submit_waiting.id )
         return;
-    /* A manual BUILD or a restart still owns the steps: the next service
-     * pass starts it (jobs_submit_service). */
-    if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->restart_phase )
+    /* A Submit in flight, the session's own boot, a manual BUILD or a
+     * restart still owns the steps: the service pass starts the job when
+     * that ends (jobs_submit_service), and meanwhile it says which. */
+    jobs_submit_blocker(maped, blocker, sizeof(blocker));
+    if( blocker[0] )
+    {
+        jobs_submit_say_waiting(maped, blocker);
         return;
+    }
     jobs->submit_running = jobs->submit_waiting;
     memset(&jobs->submit_waiting, 0, sizeof(jobs->submit_waiting));
     job = &jobs->submit_running;
@@ -482,9 +544,14 @@ jobs_submit_request(
             (unsigned)job.id);
         jobs_submit_broadcast(maped, waiting);
     }
-    snprintf(job.message, sizeof(job.message), "Submit #%u (%s, from %s) is queued%s", (unsigned)job.id,
+    /* Said with what it waits for, if anything holds it (the same words the
+     * service pass updates while it waits). */
+    jobs_submit_blocker(maped, job.waiting_for, sizeof(job.waiting_for));
+    snprintf(job.message, sizeof(job.message), "Submit #%u (%s, from %s) is queued%s%s", (unsigned)job.id,
         ToriRSMapEd_SubmitScopeName(job.scope), ToriRSMapEd_SubmitOriginName(origin),
-        jobs->submit_running.id ? " behind the one running" : "");
+        job.waiting_for[0] ? ": " : "", job.waiting_for);
+    if( job.waiting_for[0] )
+        live_line(maped, job.message, (uint32_t)strlen(job.message));
     jobs->submit_waiting = job;
     jobs_submit_broadcast(maped, &jobs->submit_waiting);
     jobs_submit_start_next(maped);
@@ -987,6 +1054,8 @@ jobs_submit_service(struct ToriRSMapEd* maped)
             (unsigned)jobs->pair_built);
         jobs_submit_broadcast(maped, &jobs->submit_running);
     }
-    if( !jobs->submit_running.id && jobs->submit_waiting.id )
+    /* Every pass: a waiting job starts as soon as what held it ends, and
+     * says so when what holds it changes (a build ends, a restart begins). */
+    if( jobs->submit_waiting.id )
         jobs_submit_start_next(maped);
 }
