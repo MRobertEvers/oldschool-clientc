@@ -486,6 +486,24 @@ minimap_parse_rgb(
     return 1;
 }
 
+/* 1 when the square under (x, z) is open in the window but its text is still
+ * on its way (a session's first frames): the recolour waits for it. A square
+ * that is not open at all is not opened here. */
+static int
+minimap_square_on_its_way(
+    struct EditorUi* ui,
+    int x,
+    int z)
+{
+    struct Editor_Square* square = Editor_DocFindSquare(&ui->editor->doc, x / 64, z / 64);
+    char key[EDITOR_DOC_KEY_MAX];
+
+    if( !square || square->loaded )
+        return 0;
+    Editor_SquareKey(key, x / 64, z / 64);
+    return !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, key) && edp_doc_on_its_way(ui, key);
+}
+
 /* 1 when a name table the floor's record name is read from is still on its
  * way (asked for now if it was not): the recolour waits for it. A table that
  * cannot be opened is not waited for: the name falls back to <type>_<id>. */
@@ -538,6 +556,12 @@ Editor_Minimap_Recolour(
     }
     if( minimap_refuse_labelled(ui, self, message, message_size) )
         return -1;
+    if( minimap_square_on_its_way(ui, x, z) )
+    {
+        snprintf(message, message_size, "Recolour: waiting for m%d_%d to open; it runs when it arrives", x / 64, z / 64);
+        Editor_UiStatus(ui, "%s", message);
+        return 0;
+    }
     if( !minimap_floor_at(ui, x, z, link->state.active_level, &kind, &id) )
     {
         snprintf(message, message_size, "Recolour: %d,%d L%d has no floor in an open square", x, z,
