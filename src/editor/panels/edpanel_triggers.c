@@ -214,6 +214,11 @@ struct TriggersPanel
     int stale_count;
 
     char content_root[TRIGGERS_PATH_MAX];
+    /** The session, for reading scripts through the server when this window
+     *  has no local tree (content_root ""), and whether such a read is still
+     *  on its way (the tick refreshes once none is). */
+    struct Editor* editor;
+    int remote_pending;
     /** The active world (Editor_AllocWorld) when it has its own folders,
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
      *  variable to configs/<world>/varp.names. "" for the tree's own. */
@@ -422,7 +427,29 @@ triggers_read_disk(
 
     *out_length = 0;
     if( !self->content_root[0] )
-        return NULL;
+    {
+        /* No local tree (the web; a server on another machine): the script
+         * comes through the editor server as a document ("rs2:<rel>"),
+         * asked without waiting; NULL while it is on its way, and the tick
+         * refreshes the panel once it is in (remote_pending). */
+        char key[EDITOR_DOC_KEY_MAX];
+        struct Editor_DocHandle handle;
+        int opened;
+        if( !self->editor || (size_t)snprintf(key, sizeof(key), "rs2:%s", rel) >= sizeof(key) )
+            return NULL;
+        opened = Editor_OpenDocAsync(self->editor, EDITOR_DOC_TEXT, key);
+        if( opened == 0 )
+            self->remote_pending = 1;
+        if( opened != 1 || !Editor_DocFind(&self->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text
+            || !handle.text->text )
+            return NULL;
+        text = ToriMem_Alloc(ToriMem_Editor(), handle.text->length + 1);
+        assert(text);
+        memcpy(text, handle.text->text, handle.text->length);
+        text[handle.text->length] = '\0';
+        *out_length = handle.text->length;
+        return text;
+    }
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     file = fopen(path, "rb");
     if( !file )
@@ -2309,6 +2336,7 @@ Editor_Triggers_SetPaths(
     self = triggers_self(ui);
     if( !self )
         return 0;
+    self->editor = ui->editor;
     /* Absolute: the editor the path is handed to has its own cwd. realpath
      * writes up to PATH_MAX bytes whatever the buffer is, so it resolves into
      * one of that size (a smaller one is an overflow, which _FORTIFY_SOURCE
@@ -4081,6 +4109,12 @@ triggers_tick(
 
     triggers_env(ui, self);
     triggers_watch_check(ui, self);
+    if( self->remote_pending && ui->editor && Editor_OpensPending(ui->editor) == 0 )
+    {
+        /* The scripts asked through the server are in: show them. */
+        self->remote_pending = 0;
+        (void)Editor_Triggers_Refresh(ui);
+    }
     /* The prefs file is read after the panel is made: show what it holds. */
     if( strcmp(self->editor_shown, ui->prefs.editor_command) != 0 )
     {

@@ -1825,6 +1825,35 @@ app_map_editor_open_pending_square(struct App* app)
     panel = &app->map_editor->editor_panel;
     if( !app->map_editor )
         return;
+    /* A load that went on without squares whose documents were still on
+     * their way (Editor_LoadSquare -1, the editor's start-up among them)
+     * showed the cache there: once every one is in, the scene loads again
+     * from the text, the camera held. Nothing waited meanwhile. */
+    if( app->map_editor->session->squares_deferred && Editor_OpensPending(app->map_editor->session) == 0
+        && !WorldLoadState_Inflight(&app->world_load) && !panel->sq_open_pending && panel->sq_set_count == 0 )
+    {
+        int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
+        int const shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
+        struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+
+        app->map_editor->session->squares_deferred = 0;
+        if( shown_count > 0 && app->provider )
+        {
+            for( int i = 0; i < shown_count; i++ )
+            {
+                struct Editor_Square* square =
+                    Editor_DocFindSquare(&app->map_editor->session->doc, shown[i * 2], shown[i * 2 + 1]);
+                if( square && square->loaded )
+                    app_edit_seed_provider(&ctx, square);
+            }
+            TORIRS_LOG("editor: %d square%s arrived; the scene loads them from their text\n", shown_count,
+                shown_count == 1 ? "" : "s");
+            WorldLoadState_ForgetAttempt(&app->world_load);
+            app_world_load_begin(app, shown, shown_count);
+            RedrawRequest_Raise(&app->redraw_request);
+            return;
+        }
+    }
     /* The camera move an Open asked for, once the square's load has landed.
      * Cleared whether or not the tile turned out to be in the scene, so a
      * square the load could not bring does not keep a stale request. */
@@ -1855,6 +1884,79 @@ app_map_editor_open_pending_square(struct App* app)
         return;
     if( WorldLoadState_Inflight(&app->world_load) )
         return; /* the request waits for the load in flight */
+    if( panel->sq_open_add )
+    {
+        /* The squares ADDED (editor_openset.h): every document asked for at
+         * once -- the server answers them back to back -- and the set opens
+         * as one load, with what the window shows, once all are in. The
+         * status line counts them meanwhile; nothing waits. */
+        struct Editor_OpenSet* adds = &panel->sq_adds;
+        int waiting = 0;
+        int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
+        int shown_count;
+
+        if( adds->count == 0 )
+        {
+            panel->sq_open_pending = 0; /* every add was cancelled */
+            return;
+        }
+        for( int i = 0; i < adds->count; i++ )
+        {
+            char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+            if( adds->refs[i].storage[0] )
+                snprintf(key, sizeof(key), "%s/m%d_%d", adds->refs[i].storage, adds->refs[i].map_x,
+                    adds->refs[i].map_z);
+            else
+                snprintf(key, sizeof(key), "m%d_%d", adds->refs[i].map_x, adds->refs[i].map_z);
+            waiting += Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0;
+        }
+        if( waiting > 0 )
+            return;
+        panel->sq_open_pending = 0;
+        /* What the window shows stays (as many as fit beside the adds), then
+         * the adds in the order asked; the last asked is the anchor. */
+        shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
+        for( int i = 0; i < shown_count && count < APP_MAP_EDITOR_OPEN_MAX - adds->count; i++ )
+        {
+            int in_set = 0;
+            for( int k = 0; k < adds->count; k++ )
+                in_set |= adds->refs[k].map_x == shown[i * 2] && adds->refs[k].map_z == shown[i * 2 + 1];
+            if( in_set )
+                continue;
+            chunks[count * 2] = shown[i * 2];
+            chunks[count * 2 + 1] = shown[i * 2 + 1];
+            count++;
+        }
+        for( int i = 0; i < adds->count && count < APP_MAP_EDITOR_OPEN_MAX; i++ )
+        {
+            chunks[count * 2] = adds->refs[i].map_x;
+            chunks[count * 2 + 1] = adds->refs[i].map_z;
+            count++;
+        }
+        Editor_OpenSetClear(adds);
+        {
+            struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world,
+                app->scene };
+            for( int i = 0; i < count; i++ )
+            {
+                struct Editor_Square* square =
+                    Editor_DocFindSquare(&app->map_editor->session->doc, chunks[i * 2], chunks[i * 2 + 1]);
+                if( square && square->loaded && app->provider )
+                    app_edit_seed_provider(&ctx, square);
+            }
+        }
+        TORIRS_LOG("editor: adding squares: %d in the window\n", count);
+        app_map_editor_world_begin(app, panel, chunks, count, count - 1);
+        if( panel->sq_open_goto_valid )
+        {
+            panel->sq_goto_pending = 1;
+            panel->sq_goto_x = panel->sq_open_goto_x;
+            panel->sq_goto_z = panel->sq_open_goto_z;
+            panel->sq_goto_level = panel->sq_open_goto_level;
+            panel->sq_open_goto_valid = 0;
+        }
+        return;
+    }
     {
         /* The square's document first, without waiting: the open stays
          * pending (the window drawing) until its DOC_OPEN is answered, and
@@ -1916,6 +2018,12 @@ app_map_editor_open_pending_square(struct App* app)
 
     TORIRS_LOG("editor: opening m%d_%d%s (%d square%s)\n", panel->sq_open_x, panel->sq_open_z,
         panel->sq_open_add ? ", added" : "", count, count == 1 ? "" : "s");
+    /* Adds asked while this replace was pending open after it, as a set. */
+    if( panel->sq_adds.count > 0 )
+    {
+        panel->sq_open_pending = 1;
+        panel->sq_open_add = 1;
+    }
     /* The square asked for is the last of the list and the scene's anchor. */
     app_map_editor_world_begin(app, panel, chunks, count, count - 1);
     /* Open brings the camera: to the tile the open asked for (the palette's

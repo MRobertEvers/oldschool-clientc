@@ -125,6 +125,9 @@ struct Js5Client
 
     enum Js5State state;
     enum Js5Error last_error;
+    /* The archive and group the terminal error was about (-1: none). */
+    int error_archive;
+    int error_group;
     uint8_t handshake_status;
     uint8_t xor_key;
     uint16_t current_port;
@@ -428,6 +431,8 @@ js5_terminal_error(
         client->stream = NULL;
     }
     client->last_error = error;
+    client->error_archive = archive;
+    client->error_group = group;
     client->state = JS5_STATE_FAILED;
     js5_completion_push(
         client,
@@ -914,7 +919,12 @@ js5_decode_reference(
     for( int index = 0; index < table->id_count; index++ )
     {
         int group = table->ids[index];
-        if( group < 0 || group > UINT16_MAX || group >= table->archive_count ||
+        /* A group past 65535 is listed (a world's own models are numbered
+         * from 100000: torirs_extras) though this wire's 16-bit group cannot
+         * ask for it: refusing the whole table refused every login to that
+         * world (2026-12-13). Such groups are skipped by the fill and refused
+         * by Js5ClientRequestGroup, one at a time. */
+        if( group < 0 || group >= table->archive_count ||
             !RSCache_ReferenceTableHasArchive(table, group) || RSCache_ReferenceTableChildCount(table, group) < 0 )
         {
             RSCache_ReferenceTableFree(table);
@@ -1402,6 +1412,10 @@ js5_scan_local(struct Js5Client* client)
             budget--;
             if( !js5_group_listed(archive, group) ||
                 archive->group_states[group] == JS5_GROUP_READY )
+                continue;
+            /* Past the wire's 16-bit group: not fetched (see
+             * js5_decode_reference); what is on disk is used as it is. */
+            if( group > UINT16_MAX )
                 continue;
             int local = js5_validate_local_group(client, archive_id, group);
             if( local < 0 )
@@ -2144,6 +2158,8 @@ Js5ClientGetProgress(const struct Js5Client* client, struct Js5Progress* progres
     assert(client);
     progress->state = client->state;
     progress->last_error = client->last_error;
+    progress->error_archive = client->last_error != JS5_ERROR_NONE ? client->error_archive : -1;
+    progress->error_group = client->last_error != JS5_ERROR_NONE ? client->error_group : -1;
     progress->current_port = client->current_port;
     progress->handshake_status = client->handshake_status;
     progress->xor_key = client->xor_key;

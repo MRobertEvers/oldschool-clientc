@@ -1118,8 +1118,11 @@ catalog_favourites_follow(
         return;
     if( !self->fav_opened )
     {
-        self->fav_opened = 1;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY) )
+        /* Asked each tick until it has answered (never waited for). */
+        int const opened = edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY);
+        if( opened != 0 )
+            self->fav_opened = 1;
+        if( opened < 0 )
             Editor_UiLog(ui, "editor: could not open %s; favourites are off", EDITOR_FAVOURITES_FILE_PATH);
     }
     if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY, &handle) || !handle.text )

@@ -1028,6 +1028,22 @@ Editor_HostMapEdCatalogUses(
 void
 Editor_HostCatalogUsesFree(struct EditorHost_CatalogUses* uses);
 
+/** CATALOG_USES, begun (the server must have TORIRSMAPED_CAP_CATALOG_USES);
+ *  Take answers as Editor_HostMapEdCatalogUses does, 0 while pending. */
+uint32_t
+Editor_HostMapEdCatalogUsesBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor);
+
+int
+Editor_HostMapEdCatalogUsesTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogUses* out_uses);
+
 /** A world-map area: the surface, a dungeon map, an instance map. */
 struct EditorHost_CatalogArea
 {

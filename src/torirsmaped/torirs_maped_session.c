@@ -22,7 +22,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <fcntl.h>
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -677,89 +676,4 @@ ToriRSMapEdSession_LinkDirectory(
 #else
     return symlink(target, link_path) == 0;
 #endif
-}
-
-static void
-session_build_lock_path(
-    const struct ToriRSMapEdSessionInfo* info,
-    char* out,
-    size_t out_size)
-{
-    snprintf(out, out_size, "%s/build/sessions/.build.lock", info->repo_root);
-}
-
-static int
-session_own_pid(void)
-{
-#ifdef _WIN32
-    return (int)GetCurrentProcessId();
-#else
-    return (int)getpid();
-#endif
-}
-
-int
-ToriRSMapEdSession_BuildLockTry(
-    const struct ToriRSMapEdSessionInfo* info,
-    int* holder)
-{
-    char path[TORIRSMAPED_SESSION_PATH + 64];
-    int const me = session_own_pid();
-
-    assert(info);
-    assert(holder);
-    *holder = 0;
-    session_build_lock_path(info, path, sizeof(path));
-    for( int attempt = 0; attempt < 2; attempt++ )
-    {
-        FILE* file;
-        int pid = 0;
-        int const fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
-        if( fd >= 0 )
-        {
-            char text[32];
-            int const length = snprintf(text, sizeof(text), "pid %d\n", me);
-            (void)!write(fd, text, (size_t)length);
-            close(fd);
-            return 1;
-        }
-        file = fopen(path, "rb");
-        if( file )
-        {
-            if( fscanf(file, "pid %d", &pid) != 1 )
-                pid = 0;
-            fclose(file);
-        }
-        if( pid == me )
-            return 1;
-        if( pid > 0 && ToriRSMapEdSession_PidAlive(pid) )
-        {
-            *holder = pid;
-            return 0;
-        }
-        /* Its holder is gone (or the file is half written: one more look). */
-        remove(path);
-    }
-    return 0;
-}
-
-void
-ToriRSMapEdSession_BuildLockRelease(const struct ToriRSMapEdSessionInfo* info)
-{
-    char path[TORIRSMAPED_SESSION_PATH + 64];
-    FILE* file;
-    int pid = 0;
-
-    /* null-sentinel: a teardown */
-    if( !info )
-        return;
-    session_build_lock_path(info, path, sizeof(path));
-    file = fopen(path, "rb");
-    if( !file )
-        return;
-    if( fscanf(file, "pid %d", &pid) != 1 )
-        pid = 0;
-    fclose(file);
-    if( pid == session_own_pid() )
-        remove(path);
 }

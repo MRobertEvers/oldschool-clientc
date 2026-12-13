@@ -674,13 +674,43 @@ VS Code (extension relay)      game server (DAP + control link)        editor se
 ```
 
 The server speaks first on this link only here: CTL_FACT_REPACK_REQ is a fact
-the editor answers with CTL_REPACK_DONE. **Why not the maped wire, as the
-design draws it:** the design has the extension ask the editor server directly,
-finding it through `build/sessions/<name>/session.json`. Sessions (step 2) are
-not built yet, so the extension cannot find the editor server; the game server
-already holds the link, and the request becomes the same Submit with the same
-origin. When session.json exists the extension may ask the editor server
-itself; the answer and the editor's side do not change.
+the editor answers with CTL_REPACK_DONE.
+
+**The direct route, as the design draws it** (since sessions, docs/MAPED_SESSIONS.md):
+when the attach configuration names no port, the extension finds the editor
+session whose `content_root` holds the workspace in `build/sessions/*/session.json`
+and takes the debugger's host, port and token from it. When that file also
+names an editor server that answers (`ports.maped`), the repack is asked of the
+editor server itself (tools/vscode-runescript/maped_client.js):
+
+```
+VS Code (extension)               game server (DAP)                editor server (torirsmaped, ports.maped)
+  save dirty .rs2 buffers
+  attach/launch {repack: false} -> attached, nothing relayed
+                                                                    <- HELLO, then SUBMIT {scripts (or everything),
+                                                                       origin debugger, nonce}: the same queue, the
+                                                                       same job a window's Submit would be
+  setBreakpoints ...  ---------->
+                                  <- CTL_RELOAD (the job's reload)
+  <- breakpoint / invalidated / torirs/scriptsReloaded
+                                                                    FACT_SUBMIT ... done {outcome, generation,
+                                                                    message, rows} -> the extension follows its job
+                                                                    (superseded_by; the scripts-only follow-up a
+                                                                    wider job owes it)
+  <- attach/launch response, held until then, with body.repack as the table below
+```
+
+The attach response is held until the job ends, and `body.repack` carries the
+outcome exactly as the relay's does (`applied`, `nothingToDo`, `failed` with
+`diagnostics` from the job's `file:line:` rows, `handedBack` with `pending`,
+`restartNeeded`, `cancelled`), so the same refusals and choices follow. An
+editor server that cannot be reached or closes first is `editorGone`. With no
+session file (or one whose editor server does not answer) the game server's
+relay below stays the route. The maped wire is loopback only and carries no
+token: the session's debug token guards the DAP port, which is what reaches
+scripts; an editor server port is no new way into them. `node
+tools/vscode-runescript/test_maped_client.js [<ports.maped>]` checks the client
+(and, given a port, a real Submit from the debugger on a running session).
 
 | `body.repack.outcome` | when | the launch |
 |---|---|---|
