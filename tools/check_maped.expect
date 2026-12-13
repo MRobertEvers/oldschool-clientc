@@ -40,14 +40,10 @@ test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
 test-torirsmaped-daemon full ports
-  # cross-process selection/tool sync: 2 to 4 of these fail on some runs (baseline, wp_i)
-  linux flaky a Client's own connections receive its selection, across processes (looked for 'sel terrain at 3200,3200 level 0' in <obj>/maped_daemon_scratch/watch_c1.log)
-  linux flaky and its tool change (looked for 'tool 2' in <obj>/maped_daemon_scratch/watch_c1.log)
-  linux flaky a late joiner replays its Client's two keys (looked for '2 state key(s)' in <obj>/maped_daemon_scratch/sync_c1.log)
-  linux flaky with the stored values (looked for 'sel terrain at 3200,3200' in <obj>/maped_daemon_scratch/sync_c1.log)
+  # windows: the daemon test itself runs (134 checks); the row reads SKIPPED from its
+  # prerequisite test-accounts, which is still POSIX-only (posix_spawnp, kill, sockets)
   windows skip
 test-torirsmaped-embed fast
-  windows log sys/wait.h: No such file or directory
 test-maped-script-check fast
   windows skip
 test-agent-json fast
@@ -59,13 +55,10 @@ test-editor-views-web fast
 test-chrome-panel-attach fast
 test-chrome-skin-tiers fast
 test-chrome-widgets fast
-  linux log dbg_note_truncation: Assertion `src' failed.
-  windows log Assertion failed: src, file ui/uitree_debug_overlay_widgets.u.c, line 186
 test-convex-hull fast
 test-polygon-fill fast
 test-edit-world-shell fast
 test-editor-alloc fast
-  windows log implicit declaration of function 'lstat'
 test-editor-areas fast
 test-editor-building fast
 test-editor-campath fast
@@ -83,14 +76,12 @@ test-editor-hotkeys fast
 test-editor-if fast
 test-editor-instance fast
 test-editor-instance-ops fast
-  # windows: "the picker has no atlas" on the CRLF checkout (baseline); passes on an LF one
 test-editor-jm2 fast
 test-editor-npc fast
 test-editor-palette fast
 test-editor-panels fast
 test-editor-panels-accounts fast
 test-editor-panels-palette fast
-  linux log test-editor-panels-palette] Segmentation fault
 test-editor-path fast
 test-editor-picker fast
 test-editor-placement fast
@@ -110,15 +101,10 @@ test-editor-snippets fast
 test-editor-stamps fast
 test-editor-stamps-ops fast
 test-editor-vars fast
-  all log editor/editor_vars.c:584:47: error:
 test-editor-workbench fast
-  all fail scale 1 registry draws exactly what it drew before 6.0b (792466153, want 455531732, 524 prims)
-  all fail a fresh 1x boot after all that is still the golden
 test-editor-workspaces fast
 test-editor-world-gesture fast
 test-editor-worldmap fast
-  linux log dbg_note_truncation: Assertion `src' failed.
-  windows log Assertion failed: src, file ui/uitree_debug_overlay_widgets.u.c, line 186
 test-spawn-codec fast
 test-spawn-suppress fast
 test-cp-incremental fast
@@ -134,26 +120,6 @@ test-maped-world fast
 
 # ---- the cache, the server pack ----
 test-edit-world full
-  all fail EDIT after edits vs STATIC rebuild: 82 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 1: 398 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 2: 398 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 3: 398 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 4: 428 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 5: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 6: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 7: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 8: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 9: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 10: 520 scenery elements unmatched (models or positions)
-  all fail locs: world == STATIC bake before sequence 11: 520 scenery elements unmatched (models or positions)
-  all fail locs 11: after the deletes undone, world == STATIC bake: 452 scenery elements unmatched (models or positions)
-  all fail locs 12: after the nudges, world == STATIC bake: 536 scenery elements unmatched (models or positions)
-  all fail shapes: after the walls, world == STATIC bake: 544 scenery elements unmatched (models or positions)
-  all fail runs: after the wall run, world == STATIC bake: 566 scenery elements unmatched (models or positions)
-  all fail runs: after the undo, world == STATIC bake: 566 scenery elements unmatched (models or positions)
-  all fail runs: after the redo, world == STATIC bake: 566 scenery elements unmatched (models or positions)
-  all fail runs: after the centrepiece run, world == STATIC bake: 566 scenery elements unmatched (models or positions)
-  all fail mirror: EDIT through ToriRSMapEd vs STATIC rebuild: 566 scenery elements unmatched (models or positions)
 test-editor-derive full
 test-live-reload full
 
