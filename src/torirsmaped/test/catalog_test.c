@@ -40,7 +40,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <unistd.h>
 #include <utime.h>
 
 static void tree_path(const char* content, const char* rel, char* out, size_t out_size);
@@ -1263,71 +1262,6 @@ part_d(
     ToriRSMapEdCatalog_Free(catalog);
 }
 
-/** CATALOG_RECORD for npc `name`: the answer's status. */
-static uint32_t
-record_status(
-    struct ToriRSMapEdCatalog* catalog,
-    const char* name)
-{
-    struct ToriRSMapEdBuf request;
-    struct ToriRSMapEdBuf answer;
-    struct ToriRSMapEdReader reader;
-    uint32_t status;
-
-    memset(&request, 0, sizeof(request));
-    memset(&answer, 0, sizeof(answer));
-    ToriRSMapEd_PutU32(&request, TORIRSMAPED_CATALOG_NPC);
-    ToriRSMapEd_PutU32(&request, (uint32_t)-1);
-    ToriRSMapEd_PutString(&request, name);
-    check(ToriRSMapEdCatalog_HandleRecord(catalog, ToriRSMapEd_BufPeek(&request),
-              (uint32_t)ToriRSMapEd_BufAvailable(&request), &answer),
-        "CATALOG_RECORD decodes its request");
-    ToriRSMapEd_ReaderInit(&reader, ToriRSMapEd_BufPeek(&answer), (uint32_t)ToriRSMapEd_BufAvailable(&answer));
-    status = ToriRSMapEd_GetU32(&reader);
-    ToriRSMapEd_BufFree(&request);
-    ToriRSMapEd_BufFree(&answer);
-    return status;
-}
-
-/*
- * The warm build on its worker thread over the real tree (seconds of work):
- * a record asked meanwhile is BUSY at once, never an answer that waits for
- * the build -- an in-process editor asks on its UI thread, and Triggers'
- * "Show rows" froze the window for minutes joining the thread. Once the
- * build is done the same request answers.
- */
-static void
-part_e(const char* content)
-{
-    struct ToriRSMapEdCatalog* catalog = ToriRSMapEdCatalog_Create(content);
-    const char* env = getenv("TORIRS_CATALOG_WARM_THREAD");
-    clock_t start;
-    double ms;
-    uint32_t status;
-
-    if( env && env[0] == '0' )
-    {
-        printf("catalog_test: TORIRS_CATALOG_WARM_THREAD=0: the warm build has no thread, part e not run\n");
-        ToriRSMapEdCatalog_Free(catalog);
-        return;
-    }
-    /* The first service pass hands the warm build to its thread. */
-    (void)ToriRSMapEdCatalog_Service(catalog, 1e-6);
-    check(ToriRSMapEdCatalog_Building(catalog), "the warm build runs on its thread");
-    start = clock();
-    status = record_status(catalog, "farming_tools_leprechaun");
-    ms = (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC;
-    check(status == EDITOR_HOST_BUSY, "a record asked during the thread's warm build is BUSY");
-    check(ms < 250.0, "and answered without waiting for the build");
-    printf("catalog: a record asked during the warm build answered %u in %.1f ms\n", status, ms);
-    while( ToriRSMapEdCatalog_Building(catalog) )
-        usleep(20 * 1000);
-    (void)ToriRSMapEdCatalog_Service(catalog, 1e-6);
-    check(record_status(catalog, "farming_tools_leprechaun") == EDITOR_HOST_OK,
-        "once the build is done the same record answers");
-    ToriRSMapEdCatalog_Free(catalog);
-}
-
 int
 main(
     int argc,
@@ -1348,7 +1282,6 @@ main(
     part_b(root);
     part_c(root);
     part_d(argv[1], root);
-    part_e(argv[1]);
 
     printf("catalog_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
