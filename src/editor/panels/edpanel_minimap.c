@@ -116,6 +116,10 @@ struct MinimapPanel
     struct EditorMinimapScroll scroll;
     /** Panning turned Follow off: the status row says so until it is on. */
     int follow_off_by_pan;
+    /** Shown since the editor opened (View > Minimap, a saved layout): the
+     *  editor showing its panels shows this one again only then
+     *  (minimap_set_visible). */
+    int wanted;
     int row_status;
     int row_note;
     int check_follow;
@@ -1217,7 +1221,10 @@ minimap_tick(
     char line[TORIRS_CHROME_LABEL_MAX];
     uint64_t t0 = services->now_us ? services->now_us(services->user_data) : 0;
 
-    if( !ui->chrome->panels[self->panel].visible || !link )
+    if( !ui->chrome->panels[self->panel].visible )
+        return;
+    self->wanted = 1;
+    if( !link )
         return;
     st = &link->state;
     if( ToriRSChrome_Checked(ui->chrome, self->check_follow) != (st->follow != 0) )
@@ -1659,6 +1666,22 @@ minimap_event(
     }
 }
 
+/** The editor opening shows every registry panel; this one, "hidden until
+ *  View > Minimap", only when it was open (or asked for) before, as
+ *  Triggers and Record do. Shown at every boot it stood over the docked
+ *  column and the bottom strip (test-editor-groups at 1280x800 and 2x) and
+ *  moved every registry golden of test-editor-workbench. */
+static void
+minimap_set_visible(
+    struct EditorUi* ui,
+    void* opaque,
+    int visible)
+{
+    struct MinimapPanel* self = opaque;
+    if( visible && !self->wanted )
+        ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
+}
+
 static void
 minimap_destroy(
     struct EditorUi* ui,
@@ -1752,6 +1775,7 @@ Editor_Minimap_Register(struct EditorUi* ui)
     desc.activate = minimap_activate;
     desc.event = minimap_event;
     desc.destroy = minimap_destroy;
+    desc.set_visible = minimap_set_visible;
     Editor_UiAddPanel(ui, &desc);
     minimap_set_tool(ui, self, EDITOR_MINIMAP_TOOL_LOOK);
 }
