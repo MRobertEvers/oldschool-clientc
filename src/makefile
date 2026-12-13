@@ -10925,10 +10925,14 @@ check-script-pack-inputs:
 WORLD_FILES_CHECK = cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) \
 	tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
 torirsserver-servcache-torirs: torirsserver-scripts
+# The world's scripts are compiled beside the pair (build/servcache/<world>/
+# scripts, sscompile's state kept there), not into the content tree: the
+# tree holds no build output (WORLD_SCRIPTS_OUT, torirspack --scripts-dir).
 torirsserver-servcache-%:
 	@echo "torirsserver-servcache-$*: the $* world's pair (pack/$*, its revision's wire, --exact, no base cache)$(if $(SERVCACHE_ABOUT_$*),: $(SERVCACHE_ABOUT_$*))"
 	@$(WORLD_FILES_CHECK) $*
-	@$(MAKE) --no-print-directory torirsserver-scripts-$*
+	@$(MAKE) --no-print-directory torirsserver-scripts-$* \
+		WORLD_SCRIPTS_OUT=$(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(REPO_ROOT)/build/servcache/$*
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
@@ -10936,7 +10940,8 @@ torirsserver-servcache-%:
 		--exact \
 		--client-out $(REPO_ROOT)/build/servcache/$*/client \
 		--server-out $(REPO_ROOT)/build/servcache/$*/server \
-		--state $(REPO_ROOT)/build/servcache/$*/pack.state
+		--state $(REPO_ROOT)/build/servcache/$*/pack.state \
+		--scripts-dir $(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(REPO_ROOT)/build/servcache/$*/client \
 		$(REPO_ROOT)/build/servcache/$*/server
 
