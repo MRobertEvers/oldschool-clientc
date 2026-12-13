@@ -230,7 +230,7 @@ class Sessions(ServiceCase):
         self.assertEqual(status, 200, a)
         self.assertTrue(a["spawned_here"])
         self.assertIn("/s/torirs/index.html?", a["editor_url"])
-        self.assertIn("ws=game", a["play_url"])
+        self.assertNotIn("play_url", a)  # the fake's game server has no port: no account yet
         pid = self.svc.sessions["torirs"].proc.pid
         status, b = await self.http.json("POST", "/api/sessions/torirs/open")
         self.assertEqual(status, 200)
@@ -241,11 +241,13 @@ class Sessions(ServiceCase):
             text = f.read()
         self.assertIn("client_revconfig=../../../revconfig/torirs/client_revconfig_torirs.ini", text)
         self.assertIn("dir=../../../cache.osrs243", text)
+        status, p = await self.http.json("GET", "/api/sessions/torirs/play")
         play = os.path.join(self.root, "build", "websession", "manifests", "manifest_torirs_play.ini")
         with open(play) as f:
             text = f.read()
         self.assertIn("client_revconfig=../../../revconfig/torirs/client_revconfig_torirs.ini", text)
-        self.assertIn("manifest_torirs_play.ini", a["play_url"].replace("%2F", "/"))
+        self.assertIn("manifest_torirs_play.ini", p["play_url"].replace("%2F", "/"))
+        self.assertIn("ws=game", p["play_url"])
 
     async def test_a_running_session_of_another_process_is_joined_not_spawned(self):
         port = websession.free_port()
@@ -305,6 +307,35 @@ class Sessions(ServiceCase):
         status, _, _ = await self.http.request("POST", "/s/torirs/maped/io?s=%s" % pipe.decode())
         self.assertEqual(status, 410)
 
+    async def test_the_tagged_link_s_blocking_read_neither_loses_nor_repeats(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        key = "0123456789abcdef0123456789abcdef"
+        base = "/s/torirs/maped/sync?s=%s" % key
+        got = b""
+        status, hdrs, out = await self.http.request("POST", base + "&from=0&up=0&wait=200", body=b"hello")
+        self.assertEqual(status, 200)
+        self.assertEqual(hdrs["x-up-acked"], "5")
+        got += out
+        for _ in range(10):
+            if got == b"hello":
+                break
+            status, hdrs, out = await self.http.request("POST", base + "&from=%d&up=5&wait=200" % len(got))
+            got += out
+        self.assertEqual(got, b"hello")
+        # The page sends again from its oldest unacknowledged byte: the
+        # server takes only what is new, and answers from the page's offset.
+        status, hdrs, out = await self.http.request("POST", base + "&from=5&up=0&wait=200", body=b"hello world")
+        self.assertEqual(hdrs["x-up-acked"], "11")
+        for _ in range(10):
+            if out == b" world":
+                break
+            status, hdrs, more = await self.http.request("POST", base + "&from=%d&up=11&wait=200" % (5 + len(out)))
+            out += more
+        self.assertEqual(out, b" world")
+        status, _, _ = await self.http.request("POST", "/s/torirs/maped/sync?s=nothex&from=0&up=0")
+        self.assertEqual(status, 410)
+        self.assertEqual(self.svc.sessions["torirs"].attached, 1)
+
     async def test_idle_sessions_close_only_when_asked_and_unattached(self):
         await self.http.json("POST", "/api/sessions/torirs/open")
         s = self.svc.sessions["torirs"]
@@ -318,6 +349,36 @@ class Sessions(ServiceCase):
         self.assertEqual(await self.svc.sweep_idle(), ["torirs"])
         self.assertIsNone(s.proc)
         self.assertEqual(s.public()["state"], "stopped")
+
+    async def test_a_swap_stops_the_session_left_when_no_page_uses_it(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        old = self.svc.sessions["torirs"].proc
+        status, body = await self.http.json("POST", "/api/sessions/osrs243/open?leaving=torirs")
+        self.assertEqual(status, 200, body)
+        for _ in range(40):
+            await asyncio.sleep(0.1)
+            if self.svc.sessions["torirs"].proc is None:
+                break
+        self.assertIsNone(self.svc.sessions["torirs"].proc)
+        self.assertIsNotNone(old.returncode)
+        self.assertIsNotNone(self.svc.sessions["osrs243"].proc)
+
+    async def test_a_swap_keeps_a_session_another_page_uses(self):
+        await self.http.json("POST", "/api/sessions/torirs/open")
+        status, _, pipe = await self.http.request("POST", "/s/torirs/maped/open")
+        await self.http.json("POST", "/api/sessions/osrs243/open?leaving=torirs")
+        await asyncio.sleep(2.5)
+        self.assertIsNotNone(self.svc.sessions["torirs"].proc)
+        await self.http.request("POST", "/s/torirs/maped/close?s=%s" % pipe.decode())
+
+    async def test_breakpoints_are_kept_per_session(self):
+        status, _, _ = await self.http.request("PUT", "/api/sessions/torirs/breakpoints",
+                                               body=b'{"server/scripts/torirs/a.rs2": [3, 1, 3, -2, "x"]}')
+        self.assertEqual(status, 200)
+        status, body = await self.http.json("GET", "/api/sessions/torirs/breakpoints")
+        self.assertEqual(body, {"server/scripts/torirs/a.rs2": [1, 3]})
+        status, _, _ = await self.http.request("PUT", "/api/sessions/torirs/breakpoints", body=b"[1]")
+        self.assertEqual(status, 400)
 
     async def test_close_stops_the_editor_server(self):
         await self.http.json("POST", "/api/sessions/torirs/open")
