@@ -639,6 +639,54 @@ new process: start the agent again on the new window's port file.
     -> {"id": 22, "verb": "open_revconfig", "name": "torirs_extras"}
     <- {"id": 22, "ok": true, "opening": "torirs_extras", "note": "this session ends: ..."}
 
+### new_revconfig, new_revconfig_from
+
+| Argument | Meaning |
+| --- | --- |
+| `name` | Typed into the modal's Name; the editor server checks it. |
+| `revision` | `new_revconfig` only: the revision (default the tree's; another is refused). |
+| `from` | `new_revconfig_from` only: the revconfig copied (default the open one). |
+| `create` | `true`: press Create once the name is checked and free. |
+
+File > New revconfig... / New revconfig from... (docs/MAPED_SESSIONS.md,
+"New, New from, Open"). The reply waits for the server's verdict on the name
+and answers the modal's state; with `create=true` the server starts
+`tools/revconfig_new.py` and the window opens the result when it is made (a
+new process: start the agent again on the new window's port file).
+
+    -> {"id": 23, "verb": "new_revconfig_from", "name": "rn_probe", "create": true}
+    <- {"id": 23, "ok": true, "shown": true, "mode": "new_from", "name": "rn_probe", "base": "torirs",
+        "name_checked": true, "name_ok": true, "name_reason": "", "can_create": false, "creating": true,
+        "job_state": "running", "job_kind": "create", "job_summary": "making rn_probe from torirs", "note": "..."}
+    -> {"id": 24, "verb": "new_revconfig", "name": "osrs244"}
+    <- {"id": 24, "ok": true, ..., "name_ok": false,
+        "name_reason": "'osrs244' is osrs<number>, the form of a labelled revision (Jagex's cache)", ...}
+
+A refused name is still `ok: true` (the modal shows the reason); `create=true`
+with a refused name is `ok: false` with the reason.
+
+### revconfig_new_state
+
+No arguments. The New modal as `new_revconfig` answers it: follow a
+creation with it (`job_state` `running`, then `done` or `failed` with
+`job_summary` the tool's sentence or refusal).
+
+### changes
+
+No arguments. File > Changes...: reads git status again and answers when it
+is in.
+
+    -> {"id": 25, "verb": "changes"}
+    <- {"id": 25, "ok": true, "world": "rn_probe", "state": "ready", "note": "", "more": 0,
+        "files": [{"path": "maps/rn_probe/m50_50.jm2", "repo": "content", "group": "maps", "git": " M",
+                   "unsubmitted": true},
+                  {"path": "revconfig/rn_probe/client_revconfig_rn_probe.ini", "repo": "main",
+                   "group": "pack", "git": "??", "unsubmitted": true}]}
+
+`state` is `unavailable` (with `note`) when the server has no git or the tree
+is no git checkout. Hotkey actions: `file.new_revconfig`,
+`file.new_revconfig_from`, `file.changes`.
+
 Tiles are absolute world tiles everywhere in this API.
 
 ### actions
