@@ -222,6 +222,21 @@ hook_open_square(
     struct Editor_Panel* panel = &app->map_editor->editor_panel;
 
     assert(app);
+    /* editor_openset.h: adds accumulate into one set (opens do not wait, so
+     * several can be asked before the first has arrived); an Open that
+     * replaces the window lets the pending adds lapse. A replace asked while
+     * adds are pending wins; an add asked while a replace is pending joins
+     * the set and the replace stands (it is opened first, then the set). */
+    if( add )
+    {
+        if( !Editor_OpenSetAdd(&panel->sq_adds, map_x, map_z, storage ? storage : "") && panel->ui )
+            Editor_UiLog(panel->ui, "editor: m%d_%d not added: %d squares are already waiting to open", map_x, map_z,
+                EDITOR_OPENSET_MAX);
+        if( panel->sq_open_pending && !panel->sq_open_add )
+            return;
+    }
+    else
+        Editor_OpenSetClear(&panel->sq_adds);
     panel->sq_open_pending = 1;
     panel->sq_open_x = map_x;
     panel->sq_open_z = map_z;
@@ -276,6 +291,14 @@ hook_close_square(
 
     assert(app);
     assert(storage);
+    /* A square still waiting to be added is not open yet: closing it
+     * cancels the add. */
+    if( Editor_OpenSetRemove(&panel->sq_adds, map_x, map_z) )
+    {
+        if( panel->sq_adds.count == 0 && panel->sq_open_add )
+            panel->sq_open_pending = 0;
+        return;
+    }
     panel->sq_close_pending = 1;
     panel->sq_close_x = map_x;
     panel->sq_close_z = map_z;
