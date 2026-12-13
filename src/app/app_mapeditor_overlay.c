@@ -2329,6 +2329,18 @@ app_coll_item_cmp(
 }
 
 static int
+app_coll_item_fills_first(
+    const void* a,
+    const void* b)
+{
+    struct AppCollItem const* x = a;
+    struct AppCollItem const* y = b;
+    if( (x->kind == 2) != (y->kind == 2) )
+        return x->kind == 2 ? -1 : 1;
+    return app_coll_item_cmp(a, b);
+}
+
+static int
 app_coll_dist16(
     int cam_x,
     int cam_z,
@@ -2484,19 +2496,32 @@ app_coll_draw(
     }
     qsort(items, (size_t)count, sizeof(items[0]), app_coll_item_cmp);
 
-    limit = OVERLAY_STAGE_WORLD_MAX - APP_COLL_RESERVE;
+    /* Where the stage runs out, nearest first: everything past it is as far
+     * or further, so what goes is a ring, not holes. */
+    limit = OVERLAY_STAGE_WORLD_MAX - APP_COLL_RESERVE - app->overlays.world_count;
     s_coll_stats.simplified_beyond = -1;
+    {
+        int spent = 0;
+        int k = 0;
+        for( ; k < count; k++ )
+        {
+            spent += items[k].kind == 0 ? 1 : 6;
+            if( spent > limit )
+                break;
+        }
+        if( k < count )
+        {
+            s_coll_stats.truncated = count - k;
+            s_coll_stats.simplified_beyond = items[k].dist16 / 16;
+        }
+        count = k;
+    }
+    /* Fills first, then the lines and dots over them: a fill never tints
+     * the line on its own edge. */
+    qsort(items, (size_t)count, sizeof(items[0]), app_coll_item_fills_first);
     for( int k = 0; k < count; k++ )
     {
         struct AppCollItem const* it = &items[k];
-        int const cost = it->kind == 0 ? 1 : 6;
-        if( app->overlays.world_count + cost > limit )
-        {
-            /* The rest are as far or further: a ring, not holes. */
-            s_coll_stats.truncated = count - k;
-            s_coll_stats.simplified_beyond = it->dist16 / 16;
-            break;
-        }
         if( it->kind == 2 )
         {
             struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[it->index];
