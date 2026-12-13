@@ -33,3 +33,19 @@ test-editor-links:
 	./$(OBJ_DIR)/editor_links_test $(EDITOR_CONTENT_DIR) $(abspath $(OBJ_DIR)/tmp/editor_links)
 
 EDITOR_TREE_TESTS += test-editor-links
+
+# An agent session starts no program on the desktop by accident
+# (editor_host.h, Editor_HostLocalHoldLaunches): a fake `code` on PATH shows
+# that a person's session starts VS Code, that TORIRS_MAPED_NO_EXTERNAL_EDITOR=1
+# and a client started for the agent API start nothing (a saved preference
+# included) and hand the command back, and that only the external_editor
+# verb's arm starts Open in editor again. Needs no tree.
+.PHONY: test-editor-launch-hold
+test-editor-launch-hold:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_launch_hold_test $(TORIMEM_SRCS) \
+		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
+		editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_launch_hold_test.c $(MAPED_TEST_LDFLAGS)
+	rm -rf $(OBJ_DIR)/tmp/editor_launch_hold
+	mkdir -p $(OBJ_DIR)/tmp
+	./$(OBJ_DIR)/editor_launch_hold_test $(abspath $(OBJ_DIR)/tmp/editor_launch_hold)

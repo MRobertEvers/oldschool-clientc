@@ -311,6 +311,12 @@ Four things that run needs, each learned by getting it wrong:
   and says so in the Output console the first time it is shown
   (`chrome: <panel> tooltip cut to 63 of 77 bytes`). Zero such lines after
   opening what you changed is part of done.
+- **No real editor on the owner's desktop.** A client started with
+  `--agent-port` (or `TORIRS_MAPED_NO_EXTERNAL_EDITOR=1`) holds every Open in
+  editor, file-manager and diff launch: it logs and answers the command line
+  and starts nothing, until `external_editor command="<logger> {path}:{line}"`
+  arms Open in editor for that session. Make that your first call anyway, and
+  read it back (`held: false`, `template` your logger).
 
 Scripts are not edited in the editor: RuneScript is written in the owner's
 own text editor, and the map editor's part is to open the file, show it in

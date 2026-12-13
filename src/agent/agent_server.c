@@ -9,6 +9,7 @@
  */
 
 #include "agent/agent_server.h"
+#include "editor/editor_host.h"
 
 #include "log/torirs_log.h"
 
@@ -1544,6 +1545,10 @@ AgentServer_Start(
         port_text = getenv("TORIRS_AGENT_PORT");
     if( !port_text || !port_text[0] )
         return NULL;
+    /* A client started for an agent opens no program on the desktop until
+     * the agent arms one (editor_host.h, Editor_HostLocalHoldLaunches):
+     * before the bind, so a port that cannot be had still holds them. */
+    Editor_HostLocalHoldLaunches();
     if( !agent_port_parse(port_text, &port) )
     {
         TORIRS_ERR("agent: TORIRS_AGENT_PORT is a port number 0..65535 (0 picks a free one), not '%s'; "

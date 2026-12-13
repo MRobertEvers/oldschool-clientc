@@ -225,7 +225,7 @@ painter_wire_get(
         for( int i = 0; i < built.scenery_pool_count; i++ )
         {
             memset(&painter->scenery_pool[i], 0, sizeof(painter->scenery_pool[i]));
-            painter->scenery_pool[i].element_idx = (int16_t)ToriDraw_WireGetI32(in);
+            painter->scenery_pool[i].element_idx = (PainterIndex)ToriDraw_WireGetI32(in);
             painter->scenery_pool[i].span = (uint8_t)ToriDraw_WireGetI32(in);
             painter->scenery_pool[i].next = ToriDraw_WireGetI32(in);
         }
@@ -259,7 +259,7 @@ painter_wire_get(
     for( int t = 1; t < painter->grid.content_count; t++ )
     {
         struct GridContent const* tile = &painter->grid.contents[t];
-        int16_t const slots[] = { tile->wall_a, tile->wall_b, tile->wall_decor_a, tile->wall_decor_b };
+        PainterIndex const slots[] = { tile->wall_a, tile->wall_b, tile->wall_decor_a, tile->wall_decor_b };
 
         for( int k = 0; k < 4; k++ )
             if( slots[k] >= 0 )

@@ -2270,6 +2270,52 @@ Editor_HostLocalWriteFile(
  *  "" for the built-in default. TORIRS_EDITOR_OPEN_CMD wins over it. */
 static char g_open_template[512];
 
+/* Launches held for an agent session (editor_host.h, Editor_HostLocalHoldLaunches). */
+static int g_launch_hold;
+static int g_launch_armed;
+
+void
+Editor_HostLocalHoldLaunches(void)
+{
+    g_launch_hold = 1;
+}
+
+void
+Editor_HostLocalArmLaunches(void)
+{
+    g_launch_armed = 1;
+}
+
+int
+Editor_HostLocalLaunchHeld(char kind)
+{
+    const char* no_editor = getenv("TORIRS_MAPED_NO_EXTERNAL_EDITOR");
+    const char* own = NULL;
+
+    assert(kind == 'e' || kind == 'r' || kind == 'd');
+    if( !g_launch_hold && !(no_editor && no_editor[0] == '1') )
+        return 0;
+    if( kind == 'e' )
+        return !g_launch_armed;
+    own = getenv(kind == 'r' ? "TORIRS_EDITOR_REVEAL_CMD" : "TORIRS_EDITOR_DIFF_CMD");
+    return !(own && own[0]);
+}
+
+#if !defined(__EMSCRIPTEN__)
+/* A held launch: what it would have run, in the client's log. */
+static void
+local_say_held(
+    char kind,
+    const char* command)
+{
+    TORIRS_ERR("editor: not started (an agent session: %s): %s\n",
+        kind == 'e' ? "arm a command with the agent's external_editor verb"
+                    : kind == 'r' ? "set TORIRS_EDITOR_REVEAL_CMD to start a file manager"
+                                  : "set TORIRS_EDITOR_DIFF_CMD to start a diff tool",
+        command);
+}
+#endif
+
 void
 Editor_HostLocalSetOpenTemplate(const char* tmpl)
 {
@@ -2479,6 +2525,8 @@ Editor_HostLocalOpenAt(
         snprintf(out_cmdline, out_size, "%s", command);
     if( dry_run )
         return EDITOR_HOST_OK;
+    if( Editor_HostLocalLaunchHeld('e') )
+        return local_say_held('e', command), EDITOR_HOST_OK;
     /* Through cmd.exe, as the user's own command line (start, a .cmd), with
      * no console and not waited on: the editor is never this process's. */
     snprintf(cmd_line, sizeof(cmd_line), "cmd.exe /d /c %s", command);
@@ -2567,6 +2615,8 @@ Editor_HostLocalRevealInFileManager(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( Editor_HostLocalLaunchHeld('r') )
+        return local_say_held('r', command), EDITOR_HOST_OK;
     /* Started as Open in editor starts its command: cmd.exe, no console, not
      * waited on. explorer.exe hands the request to the running shell and
      * exits 1 even when the window opened; nobody here reads that code, so
@@ -2798,6 +2848,8 @@ Editor_HostLocalOpenAt(
         snprintf(out_cmdline, out_size, "%s", command);
     if( dry_run )
         return EDITOR_HOST_OK;
+    if( Editor_HostLocalLaunchHeld('e') )
+        return local_say_held('e', command), EDITOR_HOST_OK;
     /* Backgrounded inside the shell, which exits at once: waiting on it is
      * waiting on nothing, and the editor is never this process's child. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);
@@ -2879,6 +2931,8 @@ Editor_HostLocalRevealInFileManager(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( Editor_HostLocalLaunchHeld('r') )
+        return local_say_held('r', command), EDITOR_HOST_OK;
     /* Backgrounded inside the shell, as Open in editor's command is: the
      * shell exits at once and the file manager is never this process's. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);

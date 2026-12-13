@@ -6124,6 +6124,27 @@ test-painters-world-entity: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_test_world_entity
 
+# The painter's index ceilings (painters.h PAINTER_INDEX_WIDE): 40,000 locs past
+# the old int16 ceiling name their own elements and unlink cleanly cycle after
+# cycle (the 4x4-window spawn-preview hang, 2026-12-13); an add at a lowered
+# ceiling is refused, counted and links nothing; a cycled chain is cut, not
+# walked forever. Built twice: wide (the default) and narrow (the phone's
+# int16, where the same adds stop at 32,767). Bare painter, no cache, no world.
+.PHONY: test-painters-index-ceiling
+test-painters-index-ceiling: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/painters \
+		-o $(OBJ_DIR)/painters_test_index_ceiling $(TORIMEM_SRCS) \
+		painters/test/painters_test_index_ceiling.c \
+		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c
+	./$(OBJ_DIR)/painters_test_index_ceiling
+	$(CC) $(CFLAGS) -DPAINTER_INDEX_WIDE=0 -I$(SRC_DIR)/painters \
+		-o $(OBJ_DIR)/painters_test_index_ceiling_narrow $(TORIMEM_SRCS) \
+		painters/test/painters_test_index_ceiling.c \
+		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c
+	./$(OBJ_DIR)/painters_test_index_ceiling_narrow
+
 .PHONY: test-sailing-paint-order
 test-sailing-paint-order: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/sailing_paint_order_test $(TORIMEM_SRCS) \

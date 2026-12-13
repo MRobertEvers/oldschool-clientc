@@ -217,6 +217,30 @@ struct Painter
     int element_count;
     int element_capacity;
 
+    /* The ceilings an add is checked against before it takes anything
+     * (painter_room): the index type's (PAINTER_INDEX_MAX + 1 elements and
+     * nodes, SCENEGRID_CONTENT_MAX records) unless a test lowered them. */
+    int element_limit;
+    int scenery_limit;
+    int record_limit;
+    /* Refused registrations: this cycle's so far, the static build's (set at
+     * painter_mark_static_count) and the last dynamic cycle's (set at the
+     * reset that ends it); the store that refused first and how full it was. */
+    int refused_cycle;
+    int refused_static;
+    int refused_dynamic;
+    enum PainterPool refused_pool;
+    int refused_used;
+    int refused_limit;
+    /* What the log last said (a line only when the total changes), and the
+     * cycles since, so a count that flickers says so once in a while rather
+     * than every frame. */
+    int refused_reported;
+    enum PainterPool refused_reported_pool;
+    int refused_quiet_cycles;
+    /* Chains cut because a walk ran longer than the pool (a cycle). */
+    int chains_cut;
+
     void* bucket_ctx;
     void* w3d_ctx;
     void* distmetric_ctx;
@@ -447,7 +471,7 @@ scenery_chain_sort_once(
     int camera_sz)
 {
     int32_t nodes[SCENERY_SORT_BATCH_MAX];
-    int16_t elems[SCENERY_SORT_BATCH_MAX];
+    PainterIndex elems[SCENERY_SORT_BATCH_MAX];
     uint8_t spans[SCENERY_SORT_BATCH_MAX];
     int keys[SCENERY_SORT_BATCH_MAX];
     int64_t tie[SCENERY_SORT_BATCH_MAX];
@@ -485,7 +509,7 @@ scenery_chain_sort_once(
         }
         if( best != a )
         {
-            int16_t tmp_e = elems[a];
+            PainterIndex tmp_e = elems[a];
             uint8_t tmp_s = spans[a];
             int tmp_k = keys[a];
             int64_t tmp_t = tie[a];

@@ -4825,6 +4825,35 @@ app_map_editor_spawn_preview_update(
     }
 }
 
+/* The painter refuses an element at its ceiling rather than wrap its index
+ * (painters.h PAINTER_INDEX_WIDE; the 4x4-window hang of 2026-12-13): say so
+ * in the status bar and the console when the count changes, so a user who
+ * misses spawn previews (or locs) knows why. */
+static void
+app_map_editor_painter_refusals(
+    struct App* app,
+    struct EditorUi* ui)
+{
+    static int said = 0;
+    enum PainterPool pool;
+    int used;
+    int limit;
+    int refused;
+
+    if( !app->world_builder || !app->world_builder->paint || !app->world_builder->paint->painter )
+        return;
+    refused = painter_refused_count(app->world_builder->paint->painter, &pool, &used, &limit);
+    if( refused == said )
+        return;
+    said = refused;
+    if( refused > 0 )
+        Editor_UiStatus(ui, "%d element%s not drawn: the painter's %s is full (%d of %d); close squares or hide "
+                            "spawns in the world",
+            refused, refused == 1 ? " is" : "s are", painter_pool_name(pool), used, limit);
+    else
+        Editor_UiStatus(ui, "Every element is drawn again (the painter has room)");
+}
+
 /** A previewed spawn into the Spawns selection. */
 static void
 app_spawn_preview_select(
@@ -5922,6 +5951,7 @@ app_map_editor_ghost_update(struct App* app)
     {
         app_map_editor_spawn_ghost_update(app, ui);
         app_map_editor_spawn_preview_update(app, ui);
+        app_map_editor_painter_refusals(app, ui);
         app_map_editor_player_ghost_update(app, ui);
         app_map_editor_player_preview_update(app, ui);
     }

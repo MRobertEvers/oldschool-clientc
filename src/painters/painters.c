@@ -183,12 +183,13 @@ painter_push_element(struct Painter* painter)
 {
     int element = painter->element_count++;
     /* A tile names its walls, decor and scenery chain nodes by this index in
-     * an int16_t (struct GridContent, struct SceneryNode): past INT16_MAX it
-     * would wrap negative and name another element. It counts this painter's
-     * registrations, not scene element ids, so two scenes resident at once (a
-     * background rebuild's staging world has its own painter) do not add up
-     * here. */
-    assert(element <= INT16_MAX);
+     * a PainterIndex (struct GridContent, struct SceneryNode): past
+     * PAINTER_INDEX_MAX it would wrap negative and name another element. The
+     * add asked painter_room first, so this holds in a release build too. It
+     * counts this painter's registrations, not scene element ids, so two
+     * scenes resident at once (a background rebuild's staging world has its
+     * own painter) do not add up here. */
+    assert(element < painter->element_limit);
     if( element >= painter->element_capacity )
     {
         painter->element_capacity *= 2;
@@ -305,14 +306,102 @@ scenery_pool_ensure(
         return;
     int need = painter->scenery_pool_count + extra;
     int cap = painter->scenery_pool_capacity ? painter->scenery_pool_capacity : 256;
-    /* A tile names its chain's head in an int16_t (struct GridContent), as
-     * it names its elements (painter_push_element). */
-    assert(need - 1 <= INT16_MAX);
+    /* A tile names its chain's head in a PainterIndex (struct GridContent),
+     * as it names its elements (painter_push_element); the add asked
+     * painter_room first. */
+    assert(need <= painter->scenery_limit);
     while( cap < need )
         cap *= 2;
     painter->scenery_pool = ToriMem_Realloc(
         ToriMem_Scene(), painter->scenery_pool, (size_t)cap * sizeof(struct SceneryNode));
     painter->scenery_pool_capacity = cap;
+}
+
+const char*
+painter_pool_name(enum PainterPool pool)
+{
+    if( pool == PAINTER_POOL_ELEMENTS )
+        return "element list";
+    if( pool == PAINTER_POOL_SCENERY )
+        return "scenery pool";
+    if( pool == PAINTER_POOL_RECORDS )
+        return "tile records";
+    return "none";
+}
+
+/* Count a registration refused because `pool` is at `limit`: the element is
+ * not drawn and nothing is linked. painter_refusal_flush says so. */
+static int
+painter_refuse(
+    struct Painter* painter,
+    enum PainterPool pool,
+    int used,
+    int limit)
+{
+    if( painter->refused_cycle == 0 )
+    {
+        painter->refused_pool = pool;
+        painter->refused_used = used;
+        painter->refused_limit = limit;
+    }
+    painter->refused_cycle++;
+    return 0;
+}
+
+/* Room for one more element, `nodes` more scenery nodes and `records` more
+ * tile records; when there is not, the refusal is counted and 0 returned. The
+ * check is real in a release build: the asserts behind it (push_element,
+ * scenery_pool_ensure, SceneGrid_ContentEnsure) are compiled out there, and an
+ * index past its type's ceiling wraps into another element's slot. */
+static int
+painter_room(
+    struct Painter* painter,
+    int nodes,
+    int records)
+{
+    if( painter->element_count >= painter->element_limit )
+        return painter_refuse(painter, PAINTER_POOL_ELEMENTS, painter->element_count, painter->element_limit);
+    if( painter->scenery_pool_count + nodes > painter->scenery_limit )
+        return painter_refuse(painter, PAINTER_POOL_SCENERY, painter->scenery_pool_count, painter->scenery_limit);
+    if( !SceneGrid_ContentRoom(&painter->grid, records, painter->record_limit) )
+        return painter_refuse(painter, PAINTER_POOL_RECORDS, painter->grid.content_count, painter->record_limit);
+    return 1;
+}
+
+/* Room for a single-slot element (a wall, decor, a ground object) on `tile`:
+ * a record only when the tile holds nothing yet. */
+static int
+painter_room_tile(
+    struct Painter* painter,
+    int tile)
+{
+    return painter_room(painter, 0, SceneGrid_Cell(&painter->grid, tile)->content == 0 ? 1 : 0);
+}
+
+/* A chain walk took more steps than the pool has nodes: the chain is a cycle
+ * (or names a node past the pool), and walking on would never end. A debug
+ * build stops here; a release build empties the tile's chain -- its scenery is
+ * not drawn, but the frame finishes -- and says so. */
+static void
+painter_chain_cut(
+    struct Painter* painter,
+    int tile_idx)
+{
+    assert(!"scenery chain longer than the pool: a cycle or a stale index");
+    painter->chains_cut++;
+    SceneGrid_ContentEnsure(&painter->grid, tile_idx)->scenery_head = -1;
+    SceneGrid_Cell(&painter->grid, tile_idx)->spans = 0;
+    TORIRS_ERR("painter: tile %d's scenery chain is corrupt (a cycle); it was emptied (%d so far)\n", tile_idx,
+        painter->chains_cut);
+}
+
+/* A chain index is a live pool node. */
+static inline int
+painter_chain_node_ok(
+    struct Painter const* painter,
+    int32_t node)
+{
+    return node >= 0 && node < painter->scenery_pool_count;
 }
 
 /*
@@ -326,7 +415,7 @@ static void
 scenery_append(
     struct Painter* painter,
     int tile_idx,
-    int16_t element_idx,
+    PainterIndex element_idx,
     uint8_t span_flags)
 {
     struct GridContent* content;
@@ -342,14 +431,22 @@ scenery_append(
     content = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
     if( content->scenery_head == -1 )
     {
-        content->scenery_head = (int16_t)idx;
+        content->scenery_head = (PainterIndex)idx;
     }
     else
     {
         int32_t tail = content->scenery_head;
-        while( painter->scenery_pool[tail].next != -1 )
+        int steps = painter->scenery_pool_count;
+        while( painter_chain_node_ok(painter, tail) && painter->scenery_pool[tail].next != -1 && --steps > 0 )
             tail = painter->scenery_pool[tail].next;
-        painter->scenery_pool[tail].next = idx;
+        if( !painter_chain_node_ok(painter, tail) || painter->scenery_pool[tail].next != -1 )
+        {
+            painter_chain_cut(painter, tile_idx);
+            content = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
+            content->scenery_head = (PainterIndex)idx;
+        }
+        else
+            painter->scenery_pool[tail].next = idx;
     }
 
     SceneGrid_Cell(&painter->grid, tile_idx)->spans |= span_flags;
@@ -362,10 +459,19 @@ tile_recalculate_spans(
 {
     struct GridCell* cell = SceneGrid_Cell(&painter->grid, tile_idx);
 
+    int steps = painter->scenery_pool_count;
+
     cell->spans = 0;
     for( int32_t n = SceneGrid_Content(&painter->grid, tile_idx)->scenery_head; n != -1;
          n = painter->scenery_pool[n].next )
+    {
+        if( !painter_chain_node_ok(painter, n) || --steps < 0 )
+        {
+            painter_chain_cut(painter, tile_idx);
+            return;
+        }
         cell->spans |= painter->scenery_pool[n].span;
+    }
 }
 
 /*
@@ -415,19 +521,28 @@ tile_unlink_scenery_element(
     int32_t head;
     int32_t* link;
     struct SceneryNode* victim = NULL;
+    int steps = painter->scenery_pool_count;
 
     /* A tile with no chain holds nothing of this element. */
     if( SceneGrid_Content(&painter->grid, tile_idx)->scenery_head == -1 )
         return;
     /* The chain is edited through a 32-bit link: the head is copied out of
-     * its int16_t slot and written back at the end. */
+     * its PainterIndex slot and written back at the end. */
     content = SceneGrid_ContentEnsure(&painter->grid, tile_idx);
     head = content->scenery_head;
     link = &head;
 
+    /* Bounded: a chain has at most as many nodes as the pool. A longer walk
+     * is a cycle, and this loop is where the 2026-12-13 hang spun. */
     while( *link != -1 )
     {
-        struct SceneryNode* node = &painter->scenery_pool[*link];
+        struct SceneryNode* node;
+        if( !painter_chain_node_ok(painter, *link) || --steps < 0 )
+        {
+            painter_chain_cut(painter, tile_idx);
+            return;
+        }
+        node = &painter->scenery_pool[*link];
         if( node->element_idx == element )
         {
             victim = node;
@@ -446,8 +561,16 @@ tile_unlink_scenery_element(
         /* The payload was permuted into a static node: take an
          * above-high-water node's payload into it and retire that node. */
         int32_t* dyn_link = &head;
+        steps = painter->scenery_pool_count;
         while( *dyn_link != -1 && *dyn_link < high_water )
+        {
+            if( !painter_chain_node_ok(painter, *dyn_link) || --steps < 0 )
+            {
+                painter_chain_cut(painter, tile_idx);
+                return;
+            }
             dyn_link = &painter->scenery_pool[*dyn_link].next;
+        }
         if( *dyn_link == -1 )
         {
             *link = victim->next;
@@ -464,7 +587,7 @@ tile_unlink_scenery_element(
     {
         *link = victim->next;
     }
-    content->scenery_head = (int16_t)head;
+    content->scenery_head = (PainterIndex)head;
     tile_recalculate_spans(painter, tile_idx);
 }
 
@@ -517,6 +640,11 @@ painter_new(
     painter->elements = ToriMem_Alloc(ToriMem_Scene(), 128 * sizeof(struct PaintersElement));
     painter->element_count = 0;
     painter->element_capacity = 128;
+
+    /* The index type's ceilings: indices 0..PAINTER_INDEX_MAX, -1 = none. */
+    painter->element_limit = PAINTER_INDEX_MAX;
+    painter->scenery_limit = PAINTER_INDEX_MAX;
+    painter->record_limit = SCENEGRID_CONTENT_MAX;
 
     painter->element_paints = ToriMem_Alloc(ToriMem_Scene(), 128 * sizeof(struct ElementPaint));
     memset(painter->element_paints, 0, 128 * sizeof(struct ElementPaint));
@@ -972,7 +1100,7 @@ compute_normal_scenery_spans(
             }
 
             scenery_append(
-                painter, painter_coord_idx(painter, x, z, loc_level), (int16_t)element, (uint8_t)span_flags);
+                painter, painter_coord_idx(painter, x, z, loc_level), (PainterIndex)element, (uint8_t)span_flags);
         }
     }
 }
@@ -1110,6 +1238,24 @@ painter_add_normal_scenery_apply(
     if( model_height > UINT16_MAX )
         model_height = UINT16_MAX;
 
+    {
+        /* The tiles compute_normal_scenery_spans links (the footprint, cut at
+         * the scene's edge): a node each, a record for each that holds
+         * nothing yet. */
+        int nodes = 0;
+        int records = 0;
+        for( int x = sx; x < sx + size_x && x < painter->width; x++ )
+        {
+            for( int z = sz; z < sz + size_z && z < painter->height; z++ )
+            {
+                nodes++;
+                records += SceneGrid_Cell(&painter->grid, painter_coord_idx(painter, x, z, slevel))->content == 0;
+            }
+        }
+        if( !painter_room(painter, nodes, records) )
+            return -1;
+    }
+
     int element = painter_push_element(painter);
 
     compute_normal_scenery_spans(painter, sx, sz, slevel, size_x, size_z, element);
@@ -1223,10 +1369,91 @@ painter_add_normal_scenery(
         painter, sx, sz, slevel, entity, size_x, size_z, model_height, 0);
 }
 
+/* End of a registration cycle (the static build at the mark, a dynamic cycle
+ * at the reset that starts the next): keep its refusal count for
+ * painter_refused_count, and write one line when the total changes -- a burst
+ * of refused spawn previews is one line, not one a frame. A total that keeps
+ * changing says so at most every 250 cycles (about 5 s at 50 a second). */
+static void
+painter_refusal_flush(
+    struct Painter* painter,
+    int is_static)
+{
+    int total;
+    int same_pool;
+
+    if( is_static )
+        painter->refused_static = painter->refused_cycle;
+    else
+        painter->refused_dynamic = painter->refused_cycle;
+    painter->refused_cycle = 0;
+    total = painter->refused_static + painter->refused_dynamic;
+    painter->refused_quiet_cycles++;
+    /* The same count from the same store: the line already said it. Another
+     * count from it inside the quiet window too. A different store says so
+     * at once. */
+    same_pool = total == 0 || painter->refused_pool == painter->refused_reported_pool;
+    if( total == painter->refused_reported && same_pool )
+        return;
+    if( painter->refused_reported != 0 && total != 0 && painter->refused_quiet_cycles < 250 && same_pool )
+        return;
+    if( total > 0 )
+        TORIRS_ERR("painter: %s full (%d of %d), %d elements not drawn\n", painter_pool_name(painter->refused_pool),
+            painter->refused_used, painter->refused_limit, total);
+    else
+        TORIRS_ERR("painter: every element is drawn again\n");
+    painter->refused_reported = total;
+    painter->refused_reported_pool = painter->refused_pool;
+    painter->refused_quiet_cycles = 0;
+}
+
+int
+painter_refused_count(
+    struct Painter const* painter,
+    enum PainterPool* out_pool,
+    int* out_used,
+    int* out_limit)
+{
+    int total;
+
+    assert(painter);
+    total = painter->refused_static + painter->refused_dynamic;
+    if( out_pool )
+        *out_pool = total > 0 ? painter->refused_pool : PAINTER_POOL_NONE;
+    if( out_used )
+        *out_used = painter->refused_used;
+    if( out_limit )
+        *out_limit = painter->refused_limit;
+    return total;
+}
+
+void
+painter_set_limits(
+    struct Painter* painter,
+    int max_elements,
+    int max_scenery_nodes,
+    int max_records)
+{
+    assert(painter);
+    assert(max_elements >= 0);
+    assert(max_scenery_nodes >= 0);
+    assert(max_records >= 0);
+    assert(max_elements <= PAINTER_INDEX_MAX);
+    assert(max_scenery_nodes <= PAINTER_INDEX_MAX);
+    assert(max_records <= SCENEGRID_CONTENT_MAX);
+    if( max_elements > 0 )
+        painter->element_limit = max_elements;
+    if( max_scenery_nodes > 0 )
+        painter->scenery_limit = max_scenery_nodes;
+    if( max_records > 0 )
+        painter->record_limit = max_records;
+}
+
 void
 painter_mark_static_count(struct Painter* painter)
 {
     assert(painter);
+    painter_refusal_flush(painter, 1);
     painter->static_element_count = painter->element_count;
     painter->static_scenery_pool_count = painter->scenery_pool_count;
     SceneGrid_MarkStatic(&painter->grid);
@@ -1404,6 +1631,9 @@ painter_reset_to_static(struct Painter* painter)
 {
     int tile = -1;
     struct GridContent* content = NULL;
+
+    /* What the cycle that ends here refused (spawn previews past a ceiling). */
+    painter_refusal_flush(painter, 0);
     /* Newest first. The single-slot kinds below hand a tile back to whatever
      * they displaced, and two dynamics can chain on one tile within a frame
      * (B displaced A, A displaced the baked one). Unwinding oldest-first would
@@ -1444,7 +1674,7 @@ painter_reset_to_static(struct Painter* painter)
                 painter->elements[i].source_level);
             content = SceneGrid_ContentEnsure(&painter->grid, tile);
             if( content->ground_decor == i )
-                content->ground_decor = (int16_t)painter->elements[i]._ground_decor.prev_slot;
+                content->ground_decor = (PainterIndex)painter->elements[i]._ground_decor.prev_slot;
             continue;
         }
 
@@ -1494,10 +1724,14 @@ painter_reset_to_static(struct Painter* painter)
                 int tz = painter->elements[i].sz + z;
                 if( tx >= painter->width || tz >= painter->height )
                     continue;
+                int steps = painter->scenery_pool_count;
                 tile = painter_coord_idx(painter, tx, tz, painter->elements[i].source_level);
                 for( int32_t n = SceneGrid_Content(&painter->grid, tile)->scenery_head; n != -1;
                      n = painter->scenery_pool[n].next )
+                {
                     assert(n < painter->static_scenery_pool_count);
+                    assert(--steps >= 0);
+                }
             }
         }
     }
@@ -1508,9 +1742,13 @@ painter_reset_to_static(struct Painter* painter)
      * append and turn that chain into a cycle the paint walks forever. */
     for( int at = 1; at < painter->grid.content_count; at++ )
     {
+        int steps = painter->scenery_pool_count;
         for( int32_t n = painter->grid.contents[at].scenery_head; n != -1;
              n = painter->scenery_pool[n].next )
+        {
             assert(n < painter->static_scenery_pool_count);
+            assert(--steps >= 0);
+        }
     }
 #endif
     assert(painter->scenery_pool_count >= painter->static_scenery_pool_count);
@@ -1561,10 +1799,17 @@ painter_release_scenery(
      * a loc is registered on every tile of its footprint, so its own tile is
      * always one of them — and the element then names the footprint the unlink
      * has to cover. */
+    int steps = painter->scenery_pool_count;
     for( int32_t sn = SceneGrid_Content(&painter->grid, anchor)->scenery_head; sn != -1 && match_count < 8;
          sn = painter->scenery_pool[sn].next )
     {
-        int element = painter->scenery_pool[sn].element_idx;
+        int element;
+        if( !painter_chain_node_ok(painter, sn) || --steps < 0 )
+        {
+            painter_chain_cut(painter, anchor);
+            break;
+        }
+        element = painter->scenery_pool[sn].element_idx;
         struct PaintersElement const* el = &painter->elements[element];
         if( el->kind == PNTRELEM_SCENERY && (int)el->_scenery.entity == entity )
             matches[match_count++] = element;
@@ -1631,7 +1876,7 @@ painter_release_decor(
         if( at >= painter->static_element_count || el->_ground_decor.entity != entity )
             continue;
         if( above < 0 )
-            tile->ground_decor = (int16_t)el->_ground_decor.prev_slot;
+            tile->ground_decor = (PainterIndex)el->_ground_decor.prev_slot;
         else
             painter->elements[above]._ground_decor.prev_slot = el->_ground_decor.prev_slot;
         break;
@@ -1682,6 +1927,8 @@ painter_add_wall_apply(
     int element;
 
     if( painter->suppress_slot_registration )
+        return -1;
+    if( !painter_room_tile(painter, painter_coord_idx(painter, sx, sz, slevel)) )
         return -1;
 
     tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
@@ -1742,6 +1989,8 @@ painter_add_wall_decor(
         model_height = 0;
     if( model_height > UINT16_MAX )
         model_height = UINT16_MAX;
+    if( !painter_room_tile(painter, painter_coord_idx(painter, sx, sz, slevel)) )
+        return -1;
 
     tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
@@ -1790,6 +2039,8 @@ painter_add_ground_decor(
         return -1;
 
     painter->static_generation++;
+    if( !painter_room_tile(painter, painter_coord_idx(painter, sx, sz, slevel)) )
+        return -1;
     tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
@@ -1847,6 +2098,8 @@ painter_add_ground_decor_dynamic_apply(
      * around WorldBuilder_ApplyLocChange so the build path does not touch the
      * baked slots; this entry point is the per-frame re-registration that runs
      * afterwards, and its whole job is to claim the slot. */
+    if( !painter_room_tile(painter, painter_coord_idx(painter, sx, sz, slevel)) )
+        return -1;
     tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
@@ -1872,10 +2125,13 @@ painter_add_ground_object(
     int entity,
     int bottom_middle_top)
 {
-    struct GridContent* tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
+    struct GridContent* tile;
     int element;
 
     painter->static_generation++;
+    if( !painter_room_tile(painter, painter_coord_idx(painter, sx, sz, slevel)) )
+        return -1;
+    tile = SceneGrid_ContentEnsure(&painter->grid, painter_coord_idx(painter, sx, sz, slevel));
     element = painter_push_element(painter);
 
     switch( bottom_middle_top )

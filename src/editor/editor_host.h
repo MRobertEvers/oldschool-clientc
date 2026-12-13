@@ -332,6 +332,35 @@ Editor_HostLocalOpenFolderInEditor(
 void
 Editor_HostLocalSetOpenTemplate(const char* tmpl);
 
+/**
+ * Agent sessions never start a program on the desktop by accident. A client
+ * started for the agent API (--agent-port, TORIRS_AGENT_PORT: the agent
+ * server calls Editor_HostLocalHoldLaunches) or with
+ * TORIRS_MAPED_NO_EXTERNAL_EDITOR=1 HOLDS every launch: Open in editor, the
+ * file manager and the diff tool build their command line, log it ("editor:
+ * not started (...): <command>") and hand it back as if started, and start
+ * nothing. A fresh settings folder defaults the external editor to VS Code,
+ * and an agent once drove Open config before setting its logger, so a real
+ * IDE opened on the owner's desktop.
+ *
+ * What arms a launch in such a session: Open in editor, only a command set
+ * through the agent API's `external_editor` verb in THIS session
+ * (Editor_HostLocalArmLaunches; a saved preference or the Triggers panel's
+ * dropdown does not); the file manager and the diff tool, only their own
+ * TORIRS_EDITOR_REVEAL_CMD / TORIRS_EDITOR_DIFF_CMD set explicitly. An
+ * interactive start (no agent port, no variable) is unchanged.
+ */
+void
+Editor_HostLocalHoldLaunches(void);
+
+void
+Editor_HostLocalArmLaunches(void);
+
+/** 1 when a launch of `kind` ('e' Open in editor, 'r' the file manager, 'd'
+ *  the diff tool) is held by the rule above. */
+int
+Editor_HostLocalLaunchHeld(char kind);
+
 /** Where the template Open in editor runs comes from now: 'e' the
  *  environment (TORIRS_EDITOR_OPEN_CMD), 'p' the preference, 'd' the
  *  built-in default; the template itself in `out` (may be NULL). */
