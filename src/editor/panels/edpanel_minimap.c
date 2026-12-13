@@ -486,6 +486,47 @@ minimap_parse_rgb(
     return 1;
 }
 
+/* 1 when the square under (x, z) is still on its way (a session's first
+ * frames, before the World view has its squares): asked for now if it was
+ * not, and the recolour waits for it. A square the server cannot open is not
+ * waited for: the recolour then says there is no floor there. */
+static int
+minimap_square_on_its_way(
+    struct EditorUi* ui,
+    int x,
+    int z)
+{
+    struct Editor_Square* square = Editor_DocFindSquare(&ui->editor->doc, x / 64, z / 64);
+    char key[EDITOR_DOC_KEY_MAX];
+
+    if( square && square->loaded )
+        return 0;
+    Editor_SquareKey(key, x / 64, z / 64);
+    return !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, key) && edp_doc_on_its_way(ui, key);
+}
+
+/* 1 when a name table the floor's record name is read from is still on its
+ * way (asked for now if it was not): the recolour waits for it. A table that
+ * cannot be opened is not waited for: the name falls back to <type>_<id>. */
+static int
+minimap_names_on_their_way(
+    struct EditorUi* ui,
+    const char* type)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    int waiting = 0;
+
+    assert(ui);
+    assert(type);
+    snprintf(key, sizeof(key), "pack:%s.names", type);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) && edp_doc_on_its_way(ui, key) )
+        waiting = 1;
+    snprintf(key, sizeof(key), "compack:%s", type);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) && edp_doc_on_its_way(ui, key) )
+        waiting = 1;
+    return waiting;
+}
+
 int
 Editor_Minimap_Recolour(
     struct EditorUi* ui,
@@ -516,6 +557,12 @@ Editor_Minimap_Recolour(
     }
     if( minimap_refuse_labelled(ui, self, message, message_size) )
         return -1;
+    if( minimap_square_on_its_way(ui, x, z) )
+    {
+        snprintf(message, message_size, "Recolour: waiting for m%d_%d to open; it runs when it arrives", x / 64, z / 64);
+        Editor_UiStatus(ui, "%s", message);
+        return 0;
+    }
     if( !minimap_floor_at(ui, x, z, link->state.active_level, &kind, &id) )
     {
         snprintf(message, message_size, "Recolour: %d,%d L%d has no floor in an open square", x, z,
@@ -563,9 +610,26 @@ Editor_Minimap_Recolour(
      * (design "What each minimap edit writes"): the world's copy of the
      * record, the Palette's record-edit path, one undo step. */
     type = kind ? "overlay" : "underlay";
+    /* Right after a session opens, the name tables and the record are still
+     * on their way (documents open asynchronously). The recolour then waits
+     * for them and runs when they arrive -- edp_ensure_doc remembers the
+     * action, and an agent verb is asked again -- rather than writing under
+     * the fallback name or answering "could not be opened". */
+    if( minimap_names_on_their_way(ui, type) )
+    {
+        snprintf(message, message_size, "Recolour: waiting for the %s names to open; it runs when they arrive", type);
+        Editor_UiStatus(ui, "%s", message);
+        return 0;
+    }
     edp_floor_record_name(ui, type, id, name, sizeof(name));
     snprintf(value, sizeof(value), "0x%06X", (unsigned)rgb);
     done = edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
+    if( done < 0 && ui->edits_wait.opening[0] )
+    {
+        snprintf(message, message_size, "Recolour %s: waiting for its record to open; it runs when it arrives", name);
+        Editor_UiStatus(ui, "%s", message);
+        return 0;
+    }
     snprintf(message, message_size, "Recolour %s: %s; reach %d tile%s here and the rest of this world; reloads live on Submit",
         name, said, here, here == 1 ? "" : "s");
     Editor_UiStatus(ui, "%s", message);
