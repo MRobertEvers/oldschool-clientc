@@ -5380,11 +5380,15 @@ test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs
 # structurally cannot â that the same protocol works between processes, and
 # that one Client's selection never reaches another's.
 #
-# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy. On Windows it
+# Every daemon binds port 0 and the script reads the port from its
+# --port-file (no fixed port to collide on). On Windows it
 # runs under Git Bash's sh like the rest of the recipes (no fork, no fake
 # binaries: only the real daemon and torirsmapedctl, and the lanes' links
 # checked as "the same file", which a hard link is).
-test-torirsmaped-daemon: torirsmaped torirsmapedctl
+# Under CHECK_MAPED_PREBUILT (tools/check_maped.py) the runner's build linked
+# both once; asked for here they would relink (phony) while another test runs
+# them.
+test-torirsmaped-daemon: $(if $(CHECK_MAPED_PREBUILT),,torirsmaped torirsmapedctl)
 	sh torirsmaped/test/maped_daemon_test.sh \
 		$(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmapedctl$(PLATFORM_EXE_SUFFIX) \
 		$(OBJ_DIR)/maped_daemon_scratch \

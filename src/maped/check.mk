@@ -34,9 +34,11 @@ check-maped-print-objdir:
 # into the same path. The client's objects and the panel tests' prelinked
 # client (MAPED_TEST_CLIENT), the server's objects, sscompile, js5_server, the
 # editor server and its controller, and cachepack. Each test still compiles
-# its own sources into its own binary. (torirsmaped is phony and relinks every
-# time; on Windows no test of the table runs it: the daemon and views tests are
-# POSIX harnesses that skip.)
+# its own sources into its own binary. torirsmaped is phony and relinks every
+# time it is asked for, so it is linked here once and the tests that run it
+# (the daemon and views tests) do not ask for it under CHECK_MAPED_PREBUILT:
+# each relink was a whole-program LTO of the editor server, two of them at once
+# beside eighty other tests (on Windows the daemon test's ~60 s).
 #
 # The object list is longer than a Windows command line (CreateProcess Error 87
 # at 32 KB), so it is written to a makefile of its own and read back with -f
@@ -49,7 +51,8 @@ check-maped-build:
 		$(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o)
 	$(MAKE) -f makefile -f $(CHECK_MAPED_BUILD_MK) check-maped-objs
 	$(MAKE) $(MAPED_TEST_CLIENT)
-	$(if $(filter Windows_NT,$(OS)),,$(MAKE) torirsmaped torirsmapedctl)
+	$(MAKE) torirsmaped
+	$(MAKE) torirsmapedctl
 	$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 
 # The full tier also reads the tree's server pack (test-torirsserver-revconfig
