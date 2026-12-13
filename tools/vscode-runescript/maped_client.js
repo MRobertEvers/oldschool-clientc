@@ -129,6 +129,7 @@ function submitForDebugger({ host = '127.0.0.1', port, everything = false, onLin
     let following = 0; // the job id our request is carried by
     let settled = false;
     let lingerTimer = null;
+    let queued = ''; // the editor's sentence when it queued our job
     const finish = (error, value) => {
       if (settled) return;
       settled = true;
@@ -140,7 +141,7 @@ function submitForDebugger({ host = '127.0.0.1', port, everything = false, onLin
     };
     const timer = setTimeout(() => finish(new Error(`the editor server did not finish the repack in ${timeoutMs} ms`)), timeoutMs);
     const answer = (job, outcome) => {
-      const repack = { outcome, generation: job.generation, message: job.message, job: job.id };
+      const repack = { outcome, generation: job.generation, message: job.message, job: job.id, queued };
       if (outcome === 'failed') repack.diagnostics = diagnosticsOf(job.rows);
       if (outcome === 'handedBack') repack.pending = job.rows;
       if (outcome === 'restartNeeded') repack.reasons = job.rows;
@@ -175,7 +176,10 @@ function submitForDebugger({ host = '127.0.0.1', port, everything = false, onLin
         // Ours: by the nonce first; then the job that took its place, or the
         // scripts-only job a wider one owes it (a new debugger job queued
         // while we linger on an outcome that owes one).
-        if (!following && job.nonce === nonce) following = job.id;
+        if (!following && job.nonce === nonce) {
+          following = job.id;
+          queued = job.message;
+        }
         else if (lingerTimer && job.origin === FROM_DEBUGGER && job.scope === SCOPE_SCRIPTS && job.id > following) {
           clearTimeout(lingerTimer);
           lingerTimer = null;

@@ -53,7 +53,7 @@ async function live(port, everything) {
     console.log(JSON.stringify(repack));
     check(repack.outcome === 'applied' || repack.outcome === 'nothingToDo',
       `a Submit from the debugger on 127.0.0.1:${port} ended ${repack.outcome} (job ${repack.job}, generation ${repack.generation})`);
-    check(lines.some((l) => /debugger/i.test(l)), 'the Live log said the debugger asked for it');
+    check(/from the debugger/.test(repack.queued || ''), `the editor queued it as the debugger's ("${repack.queued}")`);
   } catch (err) {
     check(false, `the editor server answered: ${err.message}`);
   }
