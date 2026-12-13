@@ -204,6 +204,23 @@ ToriRSChrome_Gesture(struct ToriRSChrome* ui, struct ToriRSChromeGesture const* 
 }
 
 int
+ToriRSChrome_ViewReset(struct ToriRSChrome* ui, int x, int y)
+{
+    int hit;
+
+    assert(ui);
+    if( dbg_modal_blocks(ui, x, y) || ui->dropdown_open >= 0 || ui->colorpick_open >= 0 )
+        return 0;
+    if( dbg_panel_at(ui, x, y) < 0 )
+        return 0;
+    hit = ToriRSChrome_HitTest(ui, x, y);
+    if( hit < 0 || ui->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW )
+        return 0;
+    dbg_gesture_view_event(ui, hit, TORIRS_CHROME_EVENT_VIEW_RESET, 0, 0, 0);
+    return 1;
+}
+
+int
 ToriRSChrome_GestureWidget(
     struct ToriRSChrome* ui,
     int widget,

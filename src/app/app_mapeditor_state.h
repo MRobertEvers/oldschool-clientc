@@ -30,6 +30,7 @@
 #include "app/app_internal.h"
 #include "app/app_record_thumbs.h"
 #include "editor/editor_hotkeys.h"
+#include "editor/editor_pointer.h"
 #include "editor/editor_view.h"
 #include "editor/loc_editor_selection.h"
 #include "editor/map_editor_ghost.h"
@@ -100,6 +101,9 @@ struct MapEditorDrags
     struct MapEditorGizmoDragState gizmo;
     struct MapEditorMoveDragState move;
     struct MapEditorViewMiddleDrag view_mmb;
+    /** The middle button's presses on a chrome model view, for the double
+     *  middle-click that frames it again (app_map_editor_view_middle_double). */
+    struct EditorPointerDrag view_mmb_click;
 };
 
 /* ---- the height tools ---------------------------------------------------- */

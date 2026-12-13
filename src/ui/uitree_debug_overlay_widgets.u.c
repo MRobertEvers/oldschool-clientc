@@ -4423,6 +4423,84 @@ ToriRSChrome_Scroll(struct ToriRSChrome* ui, int x, int y, double dx, double dy)
     return 1;
 }
 
+/** The MODELVIEW under surface (x, y), or -1: none, or something over it
+ *  (a modal, an open list or colour picker) that is the wheel's first. */
+static int
+dbg_modelview_at(struct ToriRSChrome* ui, int x, int y)
+{
+    int hit;
+
+    if( dbg_modal_blocks(ui, x, y) || ui->dropdown_open >= 0 || ui->colorpick_open >= 0 )
+        return -1;
+    if( dbg_panel_at(ui, x, y) < 0 )
+        return -1;
+    hit = ToriRSChrome_HitTest(ui, x, y);
+    return hit >= 0 && ui->widgets[hit].kind == TORIRS_CHROME_W_MODELVIEW ? hit : -1;
+}
+
+/**
+ * The whole wheel frame over a MODELVIEW, read by the editor's pointer
+ * convention (EditorPointer_WheelKind). It used to scroll the panel the well
+ * sits in -- the wheel over a model moved the rows under it -- and a
+ * trackpad's pinch and two-finger scroll did nothing to the model at all.
+ * @return 1 when a well was under the pointer (the frame is spent).
+ */
+static int
+dbg_modelview_wheel(struct ToriRSChrome* ui, struct ToriRSChromeWheelFrame const* frame)
+{
+    struct EditorPointerWheelInput in;
+    struct ToriRSChromeEvent ev;
+    int const view = dbg_modelview_at(
+        ui, frame->pinch_scale > 0.0f ? frame->pinch_x : frame->x, frame->pinch_scale > 0.0f ? frame->pinch_y : frame->y);
+
+    if( view < 0 )
+        return 0;
+    memset(&in, 0, sizeof(in));
+    in.wheel = frame->wheel;
+    in.scroll_dx = frame->scroll_dx;
+    in.scroll_dy = frame->scroll_dy;
+    in.trackpad = frame->trackpad;
+    in.ctrl = frame->ctrl;
+    in.pinch_scale = frame->pinch_scale;
+    /* The platform's "natural" setting flips the exact deltas and the
+     * integer wheel alike (sdl_push_scroll keeps SDL's sign, the wheel is
+     * un-flipped): a zoom reads the notches the way the wheel does. */
+    if( frame->flipped )
+    {
+        in.scroll_dx = -in.scroll_dx;
+        in.scroll_dy = -in.scroll_dy;
+    }
+    switch( EditorPointer_WheelKind(&in) )
+    {
+    case EDITOR_POINTER_WHEEL_PINCH:
+        dbg_event_init(&ev, ui, TORIRS_CHROME_EVENT_VIEW_ZOOM, view);
+        ev.value = (int)((double)frame->pinch_scale * 65536.0 + 0.5);
+        if( ev.value < 1 )
+            ev.value = 1;
+        break;
+    case EDITOR_POINTER_WHEEL_ZOOM:
+        dbg_event_init(&ev, ui, TORIRS_CHROME_EVENT_VIEW_ZOOM, view);
+        ev.value = EditorPointer_WheelZoomQ16(EditorPointer_ZoomNotches(&in, frame->px_per_notch));
+        break;
+    case EDITOR_POINTER_WHEEL_MOVE:
+    {
+        /* The fingers' travel, as a pan frame carries it (+x right, +y
+         * down), in the well's logical px: the platform's scroll is the
+         * content's way, so x flips and y does not (sdl_push_wheel_gesture),
+         * and "natural" scrolling is the platform's to have applied. */
+        double const scale = (double)ui->scale_q / (double)TORIRS_CHROME_SCALE_Q_ONE;
+        dbg_event_init(&ev, ui, TORIRS_CHROME_EVENT_VIEW_ORBIT, view);
+        ev.dx = dbg_q8(-(double)frame->scroll_dx / scale);
+        ev.dy = dbg_q8((double)frame->scroll_dy / scale);
+        break;
+    }
+    default:
+        return 1;
+    }
+    (void)ToriRSChrome_PushEvent(ui, &ev);
+    return 1;
+}
+
 int
 ToriRSChrome_WheelFrame(struct ToriRSChrome* ui, struct ToriRSChromeWheelFrame const* frame)
 {
@@ -4431,6 +4509,9 @@ ToriRSChrome_WheelFrame(struct ToriRSChrome* ui, struct ToriRSChromeWheelFrame c
 
     assert(ui);
     assert(frame);
+
+    if( dbg_modelview_wheel(ui, frame) )
+        return 1;
 
     if( frame->pinch_scale > 0.0f &&
         ToriRSChrome_Pinch(ui, frame->pinch_x, frame->pinch_y, (double)frame->pinch_scale) )
@@ -4454,8 +4535,11 @@ ToriRSChrome_WheelFrame(struct ToriRSChrome* ui, struct ToriRSChromeWheelFrame c
         }
         if( notches != 0.0 )
         {
-            /* GRAPH_WHEEL's direction: a notch up (positive) zooms OUT. */
-            double const scale = exp(-notches * log(TORIRS_CHROME_PINCH_WHEEL_STEP));
+            /* A notch up (positive, away from the user) zooms IN, as the
+             * World camera and every well's plain wheel do. It zoomed OUT
+             * until 2026-12-13, matching the square picker's wheel, which
+             * ran the other way to the World's. */
+            double const scale = exp(notches * log(TORIRS_CHROME_PINCH_WHEEL_STEP));
             if( ToriRSChrome_Pinch(ui, frame->x, frame->y, scale) )
             {
                 consumed = 1;

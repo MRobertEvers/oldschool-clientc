@@ -30,6 +30,14 @@
  *              keys turn it) and a pinch zooms by its ratio
  *              (TORIRS_CHROME_EVENT_VIEW_ZOOM), through
  *              app_services.preview_orbit / preview_zoom.
+ *              The editor's pointer convention (editor/editor_pointer.h,
+ *              2026-12-13) on top: Shift with a middle-drag (or a pan) slides
+ *              the model across the well instead (preview_pan); the wheel
+ *              zooms, a notch away closer, and so do Ctrl+wheel and a
+ *              trackpad's pinch; a trackpad's two-finger scroll orbits like
+ *              a pan; a double middle-click frames the model again
+ *              (TORIRS_CHROME_EVENT_VIEW_RESET, as Reset view). None of it
+ *              is a click: the selection and the tool never move.
  *   Reset view the camera back to the default pose and a fresh fit
  *              (EditorUiAppServices.preview_invalidate).
  *   Pose       the loc pick's shapes as chips ("0 wall", "2 wall L"; the
@@ -141,6 +149,9 @@ struct PreviewPanel
      *  taken yet, 1/256 steps: a slow finger still turns the model. */
     int orbit_rem_yaw;
     int orbit_rem_pitch;
+    /** The same for a Shift pan, 1/256 logical px. */
+    int pan_rem_x;
+    int pan_rem_y;
 
     /* TORIRS_EDITOR_PREVIEW */
     int env_read;
@@ -734,6 +745,27 @@ preview_event(
     }
     if( event->widget != self->view )
         return 0;
+    if( event->kind == TORIRS_CHROME_EVENT_VIEW_ORBIT && ui->shift_held && event->value == 0 )
+    {
+        int dx;
+        int dy;
+
+        /* Shift: the model follows the pointer across the well, in the
+         * well's own px (the renderer draws it 1:1). */
+        self->pan_rem_x += event->dx;
+        self->pan_rem_y += event->dy;
+        dx = preview_steps(&self->pan_rem_x);
+        dy = preview_steps(&self->pan_rem_y);
+        if( (dx != 0 || dy != 0) && ui->app_services.preview_pan )
+            ui->app_services.preview_pan(ui->app_services.user_data, edp_px(ui, dx), edp_px(ui, dy));
+        return 1;
+    }
+    if( event->kind == TORIRS_CHROME_EVENT_VIEW_RESET )
+    {
+        if( ui->app_services.preview_invalidate )
+            ui->app_services.preview_invalidate(ui->app_services.user_data);
+        return 1;
+    }
     if( event->kind == TORIRS_CHROME_EVENT_VIEW_ORBIT )
     {
         int yaw;
@@ -799,8 +831,10 @@ Editor_Preview_Register(struct EditorUi* ui)
      * fits it to the panel from the first Build on. */
     self->view = ToriRSChrome_ModelView(chrome, self->panel, well_w, well_w * 4 / 5);
     assert(self->view >= 0);
-    ToriRSChrome_SetTooltip(chrome, self->view, "middle-drag: orbit; click: WASD orbit, E/F zoom; pinch: zoom");
+    /* Under 64 bytes, or the chrome cuts it (and says so in the Output). */
+    ToriRSChrome_SetTooltip(chrome, self->view, "middle-drag orbit, Shift pans; wheel zoom; click for WASD, E/F");
     self->item_reset = ToriRSChrome_MenuItem(chrome, self->panel, "Reset view");
+    ToriRSChrome_SetTooltip(chrome, self->item_reset, "frame the model again (or double middle-click on it)");
     /* The pose: the Locs panel's Place pose as chips. */
     edp_chips_init(ui, &self->shape_strip, self->panel, 2);
     edp_chips_init(ui, &self->rotation_strip, self->panel, 1);

@@ -264,6 +264,37 @@ Replies when the button is released: `{x, y, frame}` (where the pointer ended).
 | `notches` | -200..200, not 0. Positive is away from the user (scroll up). One notch a frame. |
 | `mods` | As `mouse` (`ctrl`+wheel zooms a map well, moves the Height brush's grid). |
 
+Each notch is what Windows sends for one: the integer wheel, and 48 px of
+exact scroll beside it NOT flagged as a trackpad, so it is read as a mouse
+wheel. A positive notch zooms IN on every view that zooms (the World, the
+Preview's model, the Minimap, the square picker, the NPC Movement map), as a
+real wheel pushed away does.
+
+### scroll
+
+A trackpad's two-finger scroll: exact pixels flagged as a trackpad, with no
+integer notch beside them (what SDL hands a Windows precision touchpad's
+fractions as).
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `y` | Where the pointer is. Required. |
+| `dx`, `dy` | The whole scroll in px, -4000..4000, not both 0: +dy scroll up (content down), +dx scroll right (content left). |
+| `steps` | Spread over this many frames, 1..600 (default 4). |
+| `mods` | As `mouse`: `ctrl` makes it a Windows touchpad's pinch. |
+
+Over the Preview's well it orbits the model; over a map well it pans.
+
+### pinch
+
+A measured pinch about (`x`, `y`), as a Mac's magnify reports it.
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `y` | The pinch's centre. Required. |
+| `percent` | The whole pinch, 10..1000, not 100: 200 spreads the fingers to twice apart (closer), 50 closes them to half. |
+| `steps` | Spread over this many frames, 1..600 (default 4). |
+
 ### key
 
 | Argument | Meaning |
@@ -713,6 +744,21 @@ answers the pose as it landed.
     <- {"id": 27, "ok": true, "camera": {"x": 3222, "z": 3218, "level": 0, "yaw": 0, "pitch": 383, "zoom": 1800}}
 
 A tile outside the loaded scene is refused, naming the square to open first.
+
+### preview_view
+
+The Preview panel's model camera, as data. No arguments: the pose is moved by
+the pointer, as a person moves it (`drag ... button=middle` orbits,
+`mods=shift` with it slides the model, `wheel` zooms, `scroll` orbits,
+`pinch` zooms, `mouse ... button=middle action=double` frames it again).
+
+    -> {"id": 30, "verb": "preview_view"}
+    <- {"id": 30, "ok": true, "open": true, "well": [1255, 535, 338, 242], "middle": [1424, 656],
+        "pictured": true, "yaw": 300, "pitch": 160, "zoom": 909, "pan": [0, 0], "fit_pending": false}
+
+`well` and `middle` are surface px (absent while the panel is closed); `yaw`
+0..2047; `pitch` signed, + looking down, held inside +-480; `zoom` the eye's
+distance; `pan` the model's offset from the well's middle in well px.
 
 ### view
 

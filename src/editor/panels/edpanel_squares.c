@@ -3634,8 +3634,11 @@ squares_event(
             self->dirty = 1;
         break;
     case TORIRS_CHROME_EVENT_GRAPH_WHEEL:
-        /* A mouse wheel: x1.25 a notch about the cursor. */
-        Editor_PickerZoom(picker, event->value, event->x, event->y);
+        /* A mouse wheel: x1.25 a notch about the cursor, a notch up
+         * (positive) closer, as the World camera does (Editor_PickerZoom
+         * counts the other way: its negative is in, as the '+' key's). It
+         * zoomed out on a notch up until 2026-12-13. */
+        Editor_PickerZoom(picker, -event->value, event->x, event->y);
         self->user_view = 1;
         self->dirty = 1;
         break;

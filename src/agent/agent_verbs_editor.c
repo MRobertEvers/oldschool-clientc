@@ -37,6 +37,7 @@
 #include "render/torirs_world_projection.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_live.h"
+#include "ui/dev_overlay.h"
 #include "ui/uitree_debug_overlay.h"
 #include "world/world.h"
 
@@ -1064,6 +1065,52 @@ verb_camera(struct AgentCtx* ctx)
     return AGENT_VERB_DONE;
 }
 
+/**
+ * The Preview panel's model camera, as data: where the well is on the
+ * surface (so a drag or a wheel can be aimed at it) and the pose the next
+ * render draws -- what a middle-drag, the wheel or a double middle-click
+ * changed. Read-only: the pose is moved by the pointer, as a person moves it.
+ */
+static enum AgentVerbResult
+verb_preview_view(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct AgentJsonWriter* out;
+    struct EditorPreviewCamera const* camera;
+    int view;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !ctx->app->dev_overlay )
+    {
+        Agent_ReplyError(ctx, "this window draws no chrome, so it has no Preview");
+        return AGENT_VERB_DONE;
+    }
+    camera = &ctx->app->dev_overlay->preview_camera;
+    view = Editor_Preview_ModelView(eui);
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KBool(out, "open", view >= 0);
+    if( view >= 0 )
+    {
+        struct ToriRSChromeWidget const* w = &eui->chrome->widgets[view];
+        int const middle[2] = { w->x + w->w / 2, w->y + w->h / 2 };
+        AgentJsonW_KRect(out, "well", w->x, w->y, w->w, w->h);
+        AgentJsonW_KInts(out, "middle", middle, 2);
+        AgentJsonW_KBool(out, "pictured", w->view_scene_id != 0);
+    }
+    AgentJsonW_KInt(out, "yaw", camera->yaw);
+    /* Signed, as the clamp reads it: + looks down on the model. */
+    AgentJsonW_KInt(out, "pitch", camera->pitch >= 1024 ? camera->pitch - 2048 : camera->pitch);
+    AgentJsonW_KInt(out, "zoom", camera->zoom);
+    {
+        int const pan[2] = { camera->pan_x, camera->pan_y };
+        AgentJsonW_KInts(out, "pan", pan, 2);
+    }
+    AgentJsonW_KBool(out, "fit_pending", camera->fit_pending);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
 /* ---- the shared view state and the collision inspector (package V) ------------------------ */
 
 static void
@@ -1792,6 +1839,9 @@ const struct AgentVerb g_agent_verbs_editor[] = {
         "Click a world tile with the armed tool, after checking the editor hovers that tile under the pointer." },
     { "camera", "x z level yaw pitch zoom", AGENT_VERB_EDITOR, verb_camera,
         "The World camera's pose; with any argument, put it there (x, z: the tile to look at)." },
+    { "preview_view", "", AGENT_VERB_EDITOR, verb_preview_view,
+        "The Preview panel's model camera: the well's box and middle on the surface, yaw, signed pitch, zoom "
+        "(distance), pan (well px) -- what middle-drag, Shift+middle-drag, the wheel and a double middle-click move." },
     { "view", "level_mode roof_mode active_level layer on grouped open_squares", AGENT_VERB_EDITOR, verb_view,
         "The shared view state (focus, footprint, active level, level and roof modes, layers, group); with "
         "arguments, change it through its one writer." },

@@ -1592,7 +1592,8 @@ minimap_event(
         }
         else if( event->kind == TORIRS_CHROME_EVENT_GRAPH_WHEEL )
         {
-            self->chooser_scroll += event->value < 0 ? -MINIMAP_CHOOSER_ROWS / 2 : MINIMAP_CHOOSER_ROWS / 2;
+            /* A notch up (positive) shows earlier rows, as a list does. */
+            self->chooser_scroll += event->value > 0 ? -MINIMAP_CHOOSER_ROWS / 2 : MINIMAP_CHOOSER_ROWS / 2;
             if( self->chooser_scroll < 0 )
                 self->chooser_scroll = 0;
         }
@@ -1650,7 +1651,8 @@ minimap_event(
         self->pressing = 0;
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_WHEEL:
-        EditorMinimap_ZoomStep(&self->view, event->x, event->y, event->value < 0 ? 1 : -1);
+        /* A notch up (positive) zooms in, as the World camera does. */
+        EditorMinimap_ZoomStep(&self->view, event->x, event->y, event->value > 0 ? 1 : -1);
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_SCROLL:
         if( EditorMinimap_ScrollPan(&self->view, &self->scroll, event->dx, event->dy) && follow )
