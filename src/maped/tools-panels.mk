@@ -11,7 +11,7 @@ TOOLS_PANELS_SRCS = editor/editor_ui.c editor/editor_path.c editor/editor_region
 	editor/panels/edpanel_common.c editor/panels/edpanel_actions.c \
 	editor/panels/edpanel_ops.c editor/panels/edpanel_picker.c \
 	editor/panels/edpanel_newform.c editor/panels/edpanel_shapes.c \
-	editor/panels/edpanel_console.c editor/panels/edpanel_saveguard.c \
+	editor/panels/edpanel_console.c editor/panels/edpanel_saveguard.c editor/panels/edpanel_revconfig.c \
 	editor/panels/edpanel_menubar.c editor/panels/edpanel_toolrail.c \
 	editor/panels/edpanel_terrain.c editor/panels/edpanel_palette.c \
 	editor/panels/edpanel_rect.c editor/panels/edpanel_squares.c \

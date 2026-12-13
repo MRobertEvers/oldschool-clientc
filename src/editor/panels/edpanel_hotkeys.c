@@ -131,26 +131,12 @@ hk_run_file(
         (void)Editor_Live_Run(ui);
     else if( action == EDITOR_HK_FILE_RESTART_LANE )
         (void)Editor_Live_RestartLane(ui);
-    else if( action == EDITOR_HK_FILE_PUBLISH )
-        (void)Editor_Publish_Open(ui);
     else if( action == EDITOR_HK_FILE_SAVE_SCENE )
         (void)Editor_Scenes_Save(ui, NULL);
-    else if( action == EDITOR_HK_FILE_SCRATCH_LANE )
-        (void)Editor_Lanes_Scratch(ui);
-    else if( action == EDITOR_HK_FILE_PROMOTE_LANE )
-        (void)Editor_Lanes_Promote(ui, NULL);
-    else if( action == EDITOR_HK_FILE_DELETE_LANE )
-        (void)Editor_Lanes_Delete(ui);
-    else if( action == EDITOR_HK_FILE_LANE_OPEN )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_OPEN);
-    else if( action == EDITOR_HK_FILE_LANE_REVEAL )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_REVEAL);
-    else if( action == EDITOR_HK_FILE_LANE_DIFF )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_DIFF);
-    else if( action == EDITOR_HK_FILE_LANE_DISCARD )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_DISCARD);
-    else if( action == EDITOR_HK_FILE_LANE_COPY )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_COPY_LIST);
+    else if( action == EDITOR_HK_FILE_OPEN_REVCONFIG )
+        (void)Editor_Revconfig_Open(ui);
+    else if( action == EDITOR_HK_FILE_COPY_LAUNCH_JSON )
+        (void)Editor_Revconfig_CopyLaunchJson(ui);
     else
     {
         struct EditorUiGuard guard;

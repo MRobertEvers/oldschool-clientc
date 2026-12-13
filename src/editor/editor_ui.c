@@ -337,6 +337,9 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     /* The instance helper, the picker's Instance... (design section 13). */
     Editor_Instance_Register(ui);
     Editor_SaveGuard_Register(ui);
+    /* File > Open revconfig and the session's debugger (edpanel_revconfig.c),
+     * a modal hidden until asked. */
+    Editor_Revconfig_Register(ui);
     /* The interaction builders and the shell editor (editor/builder/). They
      * start hidden; the View menu opens them. The views' thin toolbar is not
      * a registry panel (editor_view.h). The interface editor and the CS2
@@ -348,13 +351,10 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     /* Phase 4: the Live panel (editor/live/), hidden until the View menu
      * opens it; it talks to the editor server's live link. */
     Editor_Live_Register(ui);
-    /* The editor lane and its publish (editor/panels/edpanel_publish.c,
-     * File > Publish...): hidden until opened. */
-    Editor_Publish_Register(ui);
     /* Scenes (workbench 6.5): the SCENES document's list, Save scene
      * (Ctrl+Shift+K), Enter; hidden until the View menu opens it. */
     Editor_Scenes_Register(ui);
-    /* The lane's accounts (editor/accounts/), hidden until the View menu
+    /* The session's accounts (editor/accounts/), hidden until the View menu
      * opens it; after the Live panel, whose log it echoes. */
     Editor_Accounts_Register(ui);
     /* The script triggers of a record or a file (View > Triggers, Ctrl+E):
@@ -4691,6 +4691,44 @@ ui_layers_follow(struct EditorUi* ui)
     }
 }
 
+/** The revconfig the server serves (FACT_WORLD), filed into ui->revconfig
+ *  once the connection has heard it, and the server's writable state with
+ *  it. A window on a plain local host (the tests' tree) hears no world and
+ *  keeps `known` 0. */
+static void
+ui_revconfig_follow(struct EditorUi* ui)
+{
+    struct EditorHost_World said;
+    struct EditorUiRevconfig* const revconfig = &ui->revconfig;
+    int writable;
+
+    if( !ui->editor || !ui->editor->host_open || !Editor_HostIsMapEd(&ui->editor->host) )
+        return;
+    writable = ui->editor->writable != 0;
+    if( revconfig->known )
+    {
+        if( revconfig->writable != writable )
+        {
+            revconfig->writable = writable;
+            revconfig->serial++;
+        }
+        return;
+    }
+    if( !Editor_HostMapEdWorld(&ui->editor->host, &said) )
+        return;
+    revconfig->known = 1;
+    snprintf(revconfig->name, sizeof(revconfig->name), "%s", said.label);
+    snprintf(revconfig->rev, sizeof(revconfig->rev), "%s", said.tree_rev);
+    snprintf(revconfig->content, sizeof(revconfig->content), "%s", said.content_root);
+    snprintf(revconfig->session_dir, sizeof(revconfig->session_dir), "%s", said.session_dir);
+    snprintf(revconfig->debug_token, sizeof(revconfig->debug_token), "%s", said.debug_token);
+    revconfig->read_only = said.read_only;
+    revconfig->game_port = said.game_port;
+    revconfig->debug_port = said.debug_port;
+    revconfig->writable = writable;
+    revconfig->serial++;
+}
+
 void
 Editor_UiTick(struct EditorUi* ui)
 {
@@ -4703,6 +4741,7 @@ Editor_UiTick(struct EditorUi* ui)
      *  the edits' (their pending state is said in the status line). */
     edp_save_all_tick(ui);
     edp_edits_tick(ui);
+    ui_revconfig_follow(ui);
     if( !ui->visible )
         return;
     /* The grid follows the chrome's scale (8 px at 1x, 16 at 2x). */
@@ -5208,6 +5247,16 @@ Editor_UiRunGuarded(
     case EDITOR_UI_GUARD_CLOSE:
         if( ui->hooks.close_editor )
             ui->hooks.close_editor(ui->hooks_user);
+        break;
+    case EDITOR_UI_GUARD_OPEN_REVCONFIG:
+        if( ui->hooks.open_revconfig )
+        {
+            Editor_UiStatus(ui, "Opening revconfig %.40s: this session ends, the editor starts on it",
+                guard->revconfig);
+            ui->hooks.open_revconfig(ui->hooks_user, guard->revconfig);
+        }
+        else
+            Editor_UiStatus(ui, "Open revconfig refused: this window cannot start another session");
         break;
     case EDITOR_UI_GUARD_CLOSE_SQUARE:
         if( ui->hooks.close_square && Editor_UiWorldShown(ui) )

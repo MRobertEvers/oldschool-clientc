@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "editor/editor_server_child.h"
 
 /* Zero but for these. Set by main() itself, not by an initialiser: Android
  * runs main() again in the same process (activity recreation, the renderer
@@ -220,6 +221,9 @@ main_run(
 
     if( (rc = MainArgs_Parse(host, argc, argv)) != MAIN_CONTINUE )
         return rc;
+    /* File > Open revconfig starts this editor again with these arguments
+     * (editor/editor_server_child.h). */
+    EditorServerChild_SetArgv(argc, argv);
 
     if( (rc = MainConfig_Settle(host, &preview_width, &preview_height)) != MAIN_CONTINUE )
         return rc;

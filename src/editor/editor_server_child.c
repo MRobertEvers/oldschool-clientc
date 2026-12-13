@@ -73,18 +73,56 @@ EditorServerChild_FindBinary(
 #endif
     if( !slash )
         return 0;
-    slash[1] = '\0';
-#ifdef _WIN32
-    snprintf(out, out_size, "%storirsmaped.exe", own);
-#else
-    snprintf(out, out_size, "%storirsmaped", own);
-#endif
-    if( !file_exists(out) )
     {
-        out[0] = '\0';
-        return 0;
+        /* Beside the binary (a package), else in the object folder a dev
+         * build put it in: `make PLATFORM_OBJ_BASE=bse PLATFORM_TARGET=
+         * torirs_bse.exe` links src/torirs_bse.exe and src/bse_opt/
+         * torirsmaped.exe, so the stem after "torirs_" names the folder. */
+        char stem[256];
+        char base[256];
+        const char* folders[6];
+        int folder_count = 0;
+        char stem_opt[300];
+        char stem_plain[300];
+        char build_stem_opt[300];
+
+        snprintf(base, sizeof(base), "%s", slash + 1);
+        slash[1] = '\0';
+        {
+            size_t const length = strlen(base);
+            if( length > 4 && strcmp(base + length - 4, ".exe") == 0 )
+                base[length - 4] = '\0';
+        }
+        stem[0] = '\0';
+        if( strncmp(base, "torirs_", 7) == 0 && base[7] )
+            snprintf(stem, sizeof(stem), "%s", base + 7);
+        folders[folder_count++] = "";
+        if( stem[0] )
+        {
+            snprintf(stem_opt, sizeof(stem_opt), "%s_opt/", stem);
+            snprintf(stem_plain, sizeof(stem_plain), "%s/", stem);
+            snprintf(build_stem_opt, sizeof(build_stem_opt), "build_%s_opt/", stem);
+            folders[folder_count++] = stem_opt;
+            folders[folder_count++] = stem_plain;
+            folders[folder_count++] = build_stem_opt;
+        }
+#ifdef _WIN32
+        folders[folder_count++] = "build_win64_opt/";
+#endif
+        folders[folder_count++] = "build_opt/";
+        for( int i = 0; i < folder_count; i++ )
+        {
+#ifdef _WIN32
+            snprintf(out, out_size, "%s%storirsmaped.exe", own, folders[i]);
+#else
+            snprintf(out, out_size, "%s%storirsmaped", own, folders[i]);
+#endif
+            if( file_exists(out) )
+                return 1;
+        }
     }
-    return 1;
+    out[0] = '\0';
+    return 0;
 }
 
 int
@@ -107,13 +145,11 @@ EditorServerChild_Wanted(
     }
     if( EditorServerChild_FindBinary(binary, binary_size) )
         return 1;
-    if( mode && strcmp(mode, "child") == 0 )
-        TORIRS_ERR("editor: TORIRS_MAPED_SERVER=child, but no torirsmaped was found (set TORIRS_MAPED_BINARY); "
-                   "the editor server runs inside the editor this session\n");
-    else
-        TORIRS_LOG("editor: no torirsmaped beside this binary (or TORIRS_MAPED_BINARY): the editor server runs "
-                   "inside the editor this session, and a save or a build stalls the window\n");
-    return 0;
+    /* No silent fallback: an embedded server is not a session (no game
+     * server, no debugger, no session folder), so the caller says so and
+     * leaves the editor off unless TORIRS_MAPED_SERVER=embed asked for it. */
+    binary[0] = '\0';
+    return 1;
 #endif
 }
 
@@ -124,7 +160,7 @@ EditorServerChild_Start(
     const char* content_dir,
     const char* repo_root,
     const char* pack_revconfig,
-    const char* lane)
+    int read_only)
 {
     struct LaunchSessions_Spawner const* spawner = LaunchSessions_SystemSpawner();
     char parent[32];
@@ -142,12 +178,18 @@ EditorServerChild_Start(
         return 0;
     }
 
-    /* Beside the lanes, in the build folder the editor already writes. */
+    /* In the build folder the editor already writes (the session folders
+     * are its siblings). */
     child_mkdir("build");
     child_mkdir("build/maped_server");
     snprintf(child->port_file, sizeof(child->port_file), "build/maped_server/editor_%d.port", (int)child_getpid());
     snprintf(child->log_path, sizeof(child->log_path), "build/maped_server/editor_%d.log", (int)child_getpid());
     remove(child->port_file);
+    {
+        char refused[1100];
+        snprintf(refused, sizeof(refused), "%s.refused", child->port_file);
+        remove(refused);
+    }
     snprintf(parent, sizeof(parent), "%d", (int)child_getpid());
 
     argv[argc++] = (char*)binary;
@@ -161,15 +203,27 @@ EditorServerChild_Start(
     /* '' disables baking in the daemon, which is what NULL meant embedded. */
     argv[argc++] = (char*)"--repo-root";
     argv[argc++] = (char*)(repo_root ? repo_root : "");
+    /* A revconfig's pack (pack_revconfig_<world>.ini) opens a SESSION on that
+     * world (torirsmaped/torirs_maped_session.h): its folder, its ports, its
+     * game server. Any other pack revconfig is served as before. */
     if( pack_revconfig && pack_revconfig[0] )
     {
-        argv[argc++] = (char*)"--pack-revconfig";
-        argv[argc++] = (char*)pack_revconfig;
-    }
-    if( lane && lane[0] )
-    {
-        argv[argc++] = (char*)"--lane";
-        argv[argc++] = (char*)lane;
+        size_t const length = strlen(pack_revconfig);
+        if( strncmp(pack_revconfig, "pack_revconfig_", 15) == 0 && length > 15 + 4
+            && strcmp(pack_revconfig + length - 4, ".ini") == 0 && length - 19 < sizeof(child->world)
+            && repo_root && repo_root[0] )
+        {
+            snprintf(child->world, sizeof(child->world), "%.*s", (int)(length - 19), pack_revconfig + 15);
+            argv[argc++] = (char*)"--revconfig";
+            argv[argc++] = child->world;
+            if( read_only )
+                argv[argc++] = (char*)"--read-only";
+        }
+        else
+        {
+            argv[argc++] = (char*)"--pack-revconfig";
+            argv[argc++] = (char*)pack_revconfig;
+        }
     }
     argv[argc] = NULL;
 
@@ -213,8 +267,9 @@ EditorServerChild_Port(struct EditorServerChild* child)
     }
     if( spawner->reap_child(spawner->context, child->pid, 0, &exit_code, &signal_number) )
     {
-        TORIRS_ERR("editor: the editor server (pid %d) exited (code %d, signal %d) before it listened; see %s\n",
-            child->pid, exit_code, signal_number, child->log_path);
+        if( !EditorServerChild_Refusal(child, NULL, 0) )
+            TORIRS_ERR("editor: the editor server (pid %d) exited (code %d, signal %d) before it listened; see %s\n",
+                child->pid, exit_code, signal_number, child->log_path);
         child->pid = 0;
         return -1;
     }
@@ -239,8 +294,8 @@ EditorServerChild_Stop(struct EditorServerChild* child)
     /* null-sentinel: a teardown, like free(NULL) */
     if( !child || child->pid <= 0 )
         return;
-    /* SIGTERM: the daemon leaves its loop and closes the tree, stopping a
-     * lane's servers it started (on Windows the spawner terminates it, and
+    /* SIGTERM: the daemon leaves its loop and closes the tree, stopping the
+     * session's servers it started (on Windows the spawner terminates it, and
      * its own job objects end what it started). */
     (void)spawner->signal_process(spawner->context, child->pid, SIGTERM);
     until = LaunchSessions_MonotonicMs(NULL) + 3000;
@@ -261,4 +316,194 @@ EditorServerChild_Stop(struct EditorServerChild* child)
     TORIRS_REPORT("editor: the editor server (pid %d) stopped\n", child->pid);
     remove(child->port_file);
     child->pid = 0;
+}
+
+int
+EditorServerChild_Refusal(
+    const struct EditorServerChild* child,
+    char* out,
+    size_t out_size)
+{
+    char path[1100];
+    char text[1400];
+    FILE* in;
+    size_t got;
+
+    assert(child);
+    if( !child->port_file[0] )
+        return 0;
+    snprintf(path, sizeof(path), "%s.refused", child->port_file);
+    in = fopen(path, "rb");
+    if( !in )
+        return 0;
+    got = fread(text, 1, sizeof(text) - 1, in);
+    fclose(in);
+    text[got] = '\0';
+    while( got > 0 && (text[got - 1] == '\n' || text[got - 1] == '\r') )
+        text[--got] = '\0';
+    if( out )
+        snprintf(out, out_size, "%s", text);
+    return 1;
+}
+
+/* File > Open revconfig's request (EditorServerChild_RequestSwap), taken by
+ * the app once a frame. One process, one editor: a plain static. */
+static char g_swap_world[64];
+
+void
+EditorServerChild_RequestSwap(const char* world)
+{
+    assert(world);
+    assert(world[0]);
+    snprintf(g_swap_world, sizeof(g_swap_world), "%s", world);
+}
+
+int
+EditorServerChild_TakeSwap(
+    char* out,
+    size_t out_size)
+{
+    assert(out);
+    if( !g_swap_world[0] )
+        return 0;
+    snprintf(out, out_size, "%s", g_swap_world);
+    g_swap_world[0] = '\0';
+    return 1;
+}
+
+/* ---- the relaunch (File > Open revconfig) --------------------------------- */
+
+static int g_argc;
+static char** g_argv;
+/* The arguments of the process to start at exit: built when it is asked. */
+static char* g_relaunch_argv[128];
+static int g_relaunch_argc;
+static char g_relaunch_revconfig[1400];
+static char g_relaunch_binary[1024];
+
+void
+EditorServerChild_SetArgv(
+    int argc,
+    char** argv)
+{
+    assert(argc >= 1);
+    assert(argv);
+    g_argc = argc;
+    g_argv = argv;
+}
+
+#if !defined(__EMSCRIPTEN__)
+static void
+relaunch_now(void)
+{
+#ifdef _WIN32
+    static char command[32768];
+    size_t used = 0;
+    STARTUPINFOA startup;
+    PROCESS_INFORMATION process;
+
+    /* One command line, each argument quoted (the MSVC rules: backslashes
+     * before a quote doubled, the quote escaped). */
+    for( int i = 0; i < g_relaunch_argc; i++ )
+    {
+        const char* arg = i == 0 ? g_relaunch_binary : g_relaunch_argv[i];
+        int backslashes = 0;
+        if( used + strlen(arg) * 2 + 4 >= sizeof(command) )
+            return;
+        if( i )
+            command[used++] = ' ';
+        command[used++] = '"';
+        for( const char* c = arg; *c; c++ )
+        {
+            if( *c == '\\' )
+            {
+                backslashes++;
+                command[used++] = '\\';
+                continue;
+            }
+            if( *c == '"' )
+            {
+                for( int b = 0; b < backslashes + 1; b++ )
+                    command[used++] = '\\';
+            }
+            backslashes = 0;
+            command[used++] = *c;
+        }
+        for( int b = 0; b < backslashes; b++ )
+            command[used++] = '\\';
+        command[used++] = '"';
+    }
+    command[used] = '\0';
+    memset(&startup, 0, sizeof(startup));
+    startup.cb = sizeof(startup);
+    memset(&process, 0, sizeof(process));
+    /* Out of any job this editor runs in (a job that kills its members when
+     * its owner goes would take the new editor with the old one); a job that
+     * refuses breakaway keeps it. Handles inherited: its output goes where
+     * this one's went. */
+    if( !CreateProcessA(NULL, command, NULL, NULL, TRUE, CREATE_BREAKAWAY_FROM_JOB, NULL, NULL, &startup, &process)
+        && !CreateProcessA(NULL, command, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process) )
+    {
+        fprintf(stderr, "editor: the editor did not start again on %s (error %lu)\n", g_relaunch_revconfig,
+            (unsigned long)GetLastError());
+        return;
+    }
+    fprintf(stderr, "editor: started again as pid %lu on %s\n", (unsigned long)process.dwProcessId,
+        g_relaunch_revconfig);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+#else
+    pid_t const pid = fork();
+    if( pid == 0 )
+    {
+        /* Its own session: nothing that ends this process's group ends it. */
+        (void)setsid();
+        g_relaunch_argv[0] = g_relaunch_binary;
+        execv(g_relaunch_binary, g_relaunch_argv);
+        _exit(127);
+    }
+    if( pid < 0 )
+        fprintf(stderr, "editor: the editor did not start again on %s: %s\n", g_relaunch_revconfig, strerror(errno));
+    else
+        fprintf(stderr, "editor: started again as pid %d on %s\n", (int)pid, g_relaunch_revconfig);
+#endif
+}
+#endif
+
+int
+EditorServerChild_RelaunchAtExit(const char* client_revconfig)
+{
+    assert(client_revconfig);
+#if defined(__EMSCRIPTEN__)
+    (void)client_revconfig;
+    return 0;
+#else
+    if( !g_argv )
+        return 0;
+    if( LaunchSessions_OwnBinaryPath(g_argv[0], g_relaunch_binary, (int)sizeof(g_relaunch_binary)) != 0 )
+        return 0;
+    snprintf(g_relaunch_revconfig, sizeof(g_relaunch_revconfig), "%s", client_revconfig);
+    g_relaunch_argc = 0;
+    for( int i = 0; i < g_argc && g_relaunch_argc < (int)(sizeof(g_relaunch_argv) / sizeof(g_relaunch_argv[0])) - 3;
+         i++ )
+    {
+        /* The revconfig given before is the one being closed. */
+        if( strcmp(g_argv[i], "--revconfig-cache") == 0 && i + 1 < g_argc )
+        {
+            i++;
+            continue;
+        }
+        g_relaunch_argv[g_relaunch_argc++] = g_argv[i];
+    }
+    g_relaunch_argv[g_relaunch_argc++] = (char*)"--revconfig-cache";
+    g_relaunch_argv[g_relaunch_argc++] = g_relaunch_revconfig;
+    g_relaunch_argv[g_relaunch_argc] = NULL;
+    {
+        static int registered;
+        if( !registered && atexit(relaunch_now) != 0 )
+            return 0;
+        registered = 1;
+    }
+    return 1;
+#endif
 }

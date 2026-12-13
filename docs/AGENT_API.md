@@ -211,7 +211,7 @@ verb, the argument names it takes (space separated), and one line about it.
 
 `idle`: for three frames in a row the client is booted, has no loads in
 flight, the world is not loading, no RUN, build or Check of the scripts is in
-flight, the lane's catalog index has been read, and no chrome panel is
+flight, the catalog index has been read, and no chrome panel is
 waiting on its layout.
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 120000}
@@ -220,14 +220,14 @@ waiting on its layout.
     <- {"id": 2, "ok": false, "error": "still waiting after 120000 ms: a RUN or a build is in flight"}
 
 The catalog index is what an editor spends its first minute or two on: its
-server reads the lane's whole content tree once after it starts. Until it has,
+server reads the content tree once after it starts. Until it has,
 the Catalog's lists are partial, the Square map has no atlas, the instance
 dialog cannot check a destination and Save cannot place a new square. So after
 `start`, wait for it before the first step that needs any of those:
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 300000}
 
-    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the lane's catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
+    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
 
 ### mouse
 
@@ -577,7 +577,8 @@ No arguments. What a person reads off the status bar and the panels.
 
     -> {"id": 20, "verb": "editor"}
     <- {"id": 20, "ok": true, "panels_open": true, "tool": 8, "tool_name": "Place", "level": -1,
-        "workspace": "build", "lane": "working", "lane_changes": 3, "writable": true,
+        "workspace": "build", "revconfig": "torirs", "revision": "osrs243",
+        "content_root": "C:/repo/OSRS-Content/osrs-content", "writable": true,
         "world": "torirs", "world_kind": "own", "unsaved": 1,
         "squares_open": [{"x": 50, "z": 50, "unsaved": true}],
         "selection": {"locs": 1,
@@ -595,7 +596,7 @@ No arguments. What a person reads off the status bar and the panels.
 | `tool`, `tool_name` | The armed tool: what the next world click does. |
 | `level` | The edit level: -1 is Auto (the plane under the pointer), 0..3 a pinned plane. |
 | `workspace` | `build`, `terrain`, `script`, `playtest`. |
-| `lane`, `lane_changes` | The editor lane, and how many documents differ from its base. |
+| `revconfig`, `revision`, `content_root` | The revconfig the editor server serves (FACT_WORLD) and its revision, and the content tree its saves write. Absent until the server has said. |
 | `writable` | The server can save. When false, `read_only_reason` says why. |
 | `world`, `world_kind` | The world saves go to: the pack revconfig's own name (`""` for none) and `own` (a world, writable), `frozen` (a labelled revision, `osrs243`/`osrs1`: client saves refused), `tree` (no pack revconfig: the tree's own files) or `unmade`. |
 | `unsaved` | Open documents with edits no save has taken. |
@@ -610,6 +611,33 @@ No arguments. What a person reads off the status bar and the panels.
 | `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart lane; the changes stay pending). |
 | `live` | The live link: `detached`, `connecting`, `attached`, `failed` (`live_message` says why). |
 | `console_cursor` | A `log` cursor for now. |
+
+### revconfigs
+
+No arguments. The revconfigs the editor server's tree holds (every
+`pack/<name>/` with its `pack_revconfig_<name>.ini`), from REQ_REVCONFIG_LIST;
+the reply waits for the server's answer (never the window).
+
+    -> {"id": 21, "verb": "revconfigs"}
+    <- {"id": 21, "ok": true, "open": "torirs",
+        "revconfigs": [{"name": "osrs1", "kind": "frozen", "revision": "osrs1"},
+                       {"name": "osrs243", "kind": "frozen", "revision": "osrs243"},
+                       {"name": "torirs", "kind": "own", "revision": "osrs243"},
+                       {"name": "torirs_extras", "kind": "own", "revision": "osrs243"}]}
+
+`kind` is `own` (the revconfig's own folders, writable) or `frozen` (a
+labelled revision: its client side opens read-only).
+
+### open_revconfig
+
+`name` (required), `discard` (default false). File > Open revconfig: this
+session ends (its game server and the play clients it started stop) and the
+editor starts again on `name`. With unsaved documents it is refused, naming
+how many, unless `discard=true` (the save guard's Don't save). The window is a
+new process: start the agent again on the new window's port file.
+
+    -> {"id": 22, "verb": "open_revconfig", "name": "torirs_extras"}
+    <- {"id": 22, "ok": true, "opening": "torirs_extras", "note": "this session ends: ..."}
 
 Tiles are absolute world tiles everywhere in this API.
 
@@ -1235,7 +1263,7 @@ the editor's `editor` reply carries it while that client runs:
 
     "play": {"state": "logged in", "pid": 23120, "account": "maped43620", "port": 53190,
              "port_file": "C:/tmp/agent.port.play"},
-    "lane_ports": {"game": 43620, "js5": 43621, "io": 43622}
+    "ports": {"game": 47410, "js5": 47411, "io": 47412}
 
 | Member | Meaning |
 | --- | --- |
@@ -1244,7 +1272,7 @@ the editor's `editor` reply carries it while that client runs:
 | `play.account` | The account it plays (the Live panel's "Teleport to selection" and Place player move this one). |
 | `play.port` | Its agent port, once it listens. Absent for the first moments after RUN, and when it was started without one. |
 | `play.port_file` | Where it writes that port. |
-| `lane_ports` | The ports the lane's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
+| `ports` | The ports the session's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
 
 Connect to `play.port` and every core and game verb works there: `hello` says
 `"mode": "game"`, `game` says where the player is and what the chat box shows,

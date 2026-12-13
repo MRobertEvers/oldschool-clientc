@@ -21,6 +21,7 @@ before anything starts — see required_services().
 """
 
 import os
+import re
 import sys
 
 # Ports that are conventions rather than settings. Each is overridable in the
@@ -285,21 +286,23 @@ def _build_torirsmaped(config, context):
         "--content-dir", content,
         "--repo-root", repo_dir,
     ]
-    # The live lane BUILD and RUN write into, launch from and play on.
-    if config.get("live_dir"):
-        argv += ["--live-dir", config["live_dir"]]
-    # The editor lane the daemon serves (torirsmaped/torirs_maped_lanes.h):
-    # the profile's, else the manifest's [editor:boot] lane=, else the tree.
-    lane = config.get("lane") or manifest.editor_lane
-    if lane:
-        argv += ["--lane", lane]
+    # A profile's own live dir (BUILD and Submit write into it): a daemon
+    # over the bare tree. Without one the daemon is an editor SESSION on the
+    # revconfig below (docs/MAPED_SESSIONS.md): its folder under
+    # build/sessions/, its own ports, its game server at open.
+    live_dir = config.get("live_dir")
+    if live_dir:
+        argv += ["--live-dir", live_dir]
     # The world the daemon edits (editor/editor_alloc.h): the profile's, else
     # the [pack] revconfig of the manifest's client revconfig -- the same name
     # the window that dials this daemon gives Editor_AllocSetPackRevconfig.
     # Without it the daemon has no world and writes a world's records into
     # the labelled revision's files while the window shows the world's.
     pack_revconfig = config.get("pack_revconfig") or manifest.pack_revconfig
-    if pack_revconfig:
+    world = re.match(r"^pack_revconfig_([a-z][a-z0-9_]*)\.ini$", pack_revconfig or "")
+    if world and not live_dir:
+        argv += ["--revconfig", world.group(1)]
+    elif pack_revconfig:
         argv += ["--pack-revconfig", pack_revconfig]
     else:
         _warn_no_world(manifest, context["profile"].world_path,

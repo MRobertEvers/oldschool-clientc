@@ -134,7 +134,7 @@ struct EditorHost_VTable
         size_t jl2_length);
 
     /**
-     * Write one square's EDITED spawn file -- the hand-authored lane beside
+     * Write one square's EDITED spawn file -- the hand-authored file beside
      * the generated one.
      *
      * `server/scripts/<root>/areas/edited/configs/m<x>_<z>.spawn` (the
@@ -450,42 +450,8 @@ Editor_HostOpenLocal(
 const char*
 Editor_HostLocalLockHolder(const struct EditorHost* host);
 
-/**
- * A LOCAL binding's write guard: asked with the content-relative path
- * ('/'-separated, "maps/m50_50.jm2") of every file the binding is about to
- * create, replace or remove, before the mkdirs above it, the save's
- * temporary and its rename, or the delete. 1 lets the write go on; 0 fails it
- * -- `why` (one sentence) goes to the log and the save answers
- * EDITOR_HOST_IO_ERROR, as any failed write does.
- *
- * An editor lane's server sets ToriRSMapEdLanes_MakeWritable here
- * (ToriRSMapEd_OpenLane): a directory of a lane may still be a LINK to the
- * base tree, and a write that reaches one lands in the base. With a guard
- * set, the binding also checks, right before it opens a temporary or removes
- * a file, that no directory between the content root and the target is a
- * link: a write the guard missed stops there (an assert; a refused write in
- * a build without asserts) instead of landing in the base.
- *
- * No guard (the default: the main tree, a lane-less session) writes as
- * before. The session lockfile at the content root is not guarded: a lane's
- * root is always a real directory. `host` must be a local binding; `guard`
- * must not be NULL.
- */
-typedef int (*Editor_HostWriteGuardFn)(
-    void* ctx,
-    const char* rel,
-    char* why,
-    size_t why_size);
-
-void
-Editor_HostLocalSetWriteGuard(
-    struct EditorHost* host,
-    Editor_HostWriteGuardFn guard,
-    void* ctx);
-
 /** Write `length` bytes as `<content_dir>/<relative>` the way a save writes
- *  (parents made, the lane's write guard asked, an atomic replace that never
- *  writes through a lane's link). For files no document owns: a world
+ *  (parents made, an atomic replace). For files no document owns: a world
  *  square's member files and its pack line (torirs_maped.c). */
 enum EditorHost_Status
 Editor_HostLocalWriteFile(
@@ -525,15 +491,6 @@ Editor_HostOpenMapEdEmbed(
     struct EditorHost* host,
     const char* content_dir,
     const char* repo_root);
-
-/** Editor_HostOpenMapEdEmbed on an editor lane (torirsmaped/
- *  torirs_maped_lanes.h): `lane` NULL, "" or "main" is the tree itself. */
-int
-Editor_HostOpenMapEdEmbedLane(
-    struct EditorHost* host,
-    const char* content_dir,
-    const char* repo_root,
-    const char* lane);
 
 /**
  * The torirsmaped daemon over TCP. `port` <= 0 means the default
@@ -598,6 +555,39 @@ Editor_HostIsMapEd(const struct EditorHost* host);
 uint32_t
 Editor_HostMapEdCapabilities(const struct EditorHost* host);
 
+/* ---- the revconfigs the server's tree holds (File > Open revconfig) ----- */
+
+#define EDITOR_HOST_REVCONFIGS_MAX 64
+
+struct EditorHost_Revconfig
+{
+    char name[64];
+    /** editor_alloc.h's EDITOR_ALLOC_WORLD_OWN, or _FROZEN for a labelled
+     *  revision (its client side opens read-only). */
+    int kind;
+    char revision[64];
+};
+
+struct EditorHost_RevconfigList
+{
+    int count;
+    struct EditorHost_Revconfig rows[EDITOR_HOST_REVCONFIGS_MAX];
+};
+
+/** Ask for the list (REQ_REVCONFIG_LIST). Never waits: the answer is taken
+ *  by Editor_HostMapEdRevconfigsTake on a later frame. 1 sent; 0 when the
+ *  server does not offer it (no TORIRSMAPED_CAP_REVCONFIGS) or the link did
+ *  not take it. */
+int
+Editor_HostMapEdRevconfigsAsk(struct EditorHost* host);
+
+/** 1 with `out` filled when an answer landed since the last take; 0 while
+ *  none has (or a malformed one was dropped, said in the log). */
+int
+Editor_HostMapEdRevconfigsTake(
+    struct EditorHost* host,
+    struct EditorHost_RevconfigList* out);
+
 /** What FACT_HELLO reported: can the server save its tree? */
 int
 Editor_HostMapEdWritable(const struct EditorHost* host);
@@ -630,6 +620,16 @@ struct EditorHost_World
     char content_root[1024];
     /** The sentence the server printed at start. */
     char line[1400];
+    /* The session, from a server that has one (trailing fields; an older
+     * server sends none and these stay zero): its folder, whether it was
+     * opened read-only, the ports it allocated, and the debugger's token. */
+    char session_dir[1024];
+    int read_only;
+    int game_port;
+    int js5_port;
+    int io_port;
+    int debug_port;
+    char debug_token[72];
 };
 
 /** 1 with `out` filled when the server said which world it serves (a server
@@ -1159,57 +1159,6 @@ Editor_HostMapEdAccountsTake(
     uint8_t** out_body,
     uint32_t* out_length);
 
-/* ---- editor lanes (torirsmaped/torirs_maped_lanes.h) --------------------------
- *
- * Carried like the accounts frames: requests 81..90 fire and forget, facts
- * 201..210 kept for the Publish panel's poll. */
-
-int
-Editor_HostMapEdLanesSend(
-    struct EditorHost* host,
-    uint32_t type,
-    const uint8_t* payload,
-    uint32_t length);
-
-/** The oldest lanes fact DrainFacts kept; 0 when none. *out_body is
- *  ToriMem_Editor's (ToriMem_Free it). */
-int
-Editor_HostMapEdLanesTake(
-    struct EditorHost* host,
-    uint32_t* out_type,
-    uint8_t** out_body,
-    uint32_t* out_length);
-
-/**
- * LANE_HANDOUT (torirs_maped_lanes.h): `rel` -- a file, a directory or a
- * file yet to be made, relative to the content root -- is about to be given
- * to a program outside the editor (the user's text editor, the file manager,
- * the clipboard). The server makes it the lane's own first
- * (ToriRSMapEdLanes_HandOut: real directories above it, a real file in place
- * of a link to the base), so a save made in place out there stays in the
- * lane, and answers the path as its tree spells it: `out_path`, absolute
- * when the server's content root is. Waits for the answer.
- *
- * `folder_max` 0 hands out `rel` alone. Above 0, `rel` is a folder shown to
- * a program that shows its files too (a file manager, a workspace): every
- * file in it, every level down, is handed out with it, when there are at
- * most that many (ToriRSMapEdLanes_HandOutFolder); past that, OK with
- * `out_why` saying only the folder was.
- *
- * EDITOR_HOST_OK with the path; EDITOR_HOST_UNSUPPORTED (a server without
- * TORIRSMAPED_CAP_LANE_HANDOUT: nothing was sent, `out_path` is ""); any
- * other status with `out_why` saying why the path must NOT be handed out.
- */
-enum EditorHost_Status
-Editor_HostMapEdLaneHandOut(
-    struct EditorHost* host,
-    const char* rel,
-    int folder_max,
-    char* out_path,
-    size_t path_size,
-    char* out_why,
-    size_t why_size);
-
 /** Where broadcasts land. Any callback may be NULL to ignore that kind. */
 struct EditorHostMapEdFacts
 {
@@ -1485,5 +1434,18 @@ Editor_HostOpenMapEdTcpBegin(
  *  (close the host). Never waits. */
 int
 Editor_HostMapEdConnectPoll(struct EditorHost* host);
+
+/**
+ * The single-writer lock a local host takes is `path` instead of the tree-wide
+ * `<content_dir>/.editor-session.lock`, and a refusal names `label` instead of
+ * the tree: an editor session locks its revconfig in its session folder
+ * (torirsmaped/torirs_maped_session.h), so two revconfigs of one tree are
+ * served at once. Before the host's session(1).
+ */
+void
+Editor_HostLocalSetLockPath(
+    struct EditorHost* host,
+    const char* path,
+    const char* label);
 
 #endif

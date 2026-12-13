@@ -2,14 +2,24 @@
  * ToriRSMapEd's front door: a loopback TCP daemon serving one content tree.
  *
  *   src/build/torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>]
+ *                         [--revconfig <name> [--read-only]]
  *                         [--view-binary <torirs> --view-manifest <editor.ini>]
  *                         [--live-dir <dir>] [--port-file <path>]
  *                         [--parent-pid <pid>]
  *
+ * --revconfig <name>: this server is an editor SESSION on the revconfig
+ * `pack/<name>/` of the content tree (torirs_maped_session.h): it locks the
+ * revconfig in its session folder (build/sessions/<name>/), allocates the
+ * session's ports, writes session.json, and starts the revconfig's game
+ * server with the script debugger on. A revconfig another live session holds
+ * is refused: the sentence naming the holder goes to stderr and to
+ * <port-file>.refused, and the server exits 3. --read-only: the session
+ * refuses every save and Submit.
+ *
  * --port-file: port 0 binds a free port; the port bound is written to <path>
  * (whole, by a rename) once the socket listens, which is how an editor that
  * started this server as its child finds it without waiting on it.
- * --parent-pid: leave (cleanly: ToriRSMapEd_Close stops a lane's servers)
+ * --parent-pid: leave (cleanly: ToriRSMapEd_Close stops the session's servers)
  * when that process is gone -- the editor's child dies with the editor even
  * when the editor crashed. On Windows the editor's job object also ends it.
  *
@@ -50,6 +60,7 @@
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_net.h"
+#include "torirs_maped_session.h"
 #include "torirs_maped_view.h"
 
 #include "mem/torirs_mem.h"
@@ -192,8 +203,8 @@ daemon_views_bind(
  *  does this loop, and a broadcast provoked by one connection's intent is
  *  sent to the others from inside that connection's pump. */
 /* SIGTERM / SIGINT: leave the loop so ToriRSMapEd_Close runs -- it stops a
- * launched live lane (torirs_maped_live.h), which would otherwise outlive the
- * daemon as an orphan holding the lane's ports. */
+ * session's game server (torirs_maped_live.h), which would otherwise outlive
+ * the daemon as an orphan holding the session's ports. */
 static volatile sig_atomic_t g_daemon_stop;
 
 static void
@@ -250,11 +261,48 @@ write_port_file(
     return rename(temporary, path) == 0;
 }
 
+/** A session that cannot open says why where the editor that started it
+ *  looks: <port-file>.refused, so it shows the sentence instead of serving
+ *  the tree itself (editor_server_child.h). */
+static void
+write_refusal(
+    const char* port_file,
+    const char* why)
+{
+    char path[PATH_MAX];
+    FILE* out;
+
+    /* null-sentinel: a daemon started by hand has no port file */
+    if( !port_file )
+        return;
+    snprintf(path, sizeof(path), "%s.refused", port_file);
+    out = fopen(path, "wb");
+    if( !out )
+        return;
+    fprintf(out, "%s\n", why);
+    fclose(out);
+}
+
+/** How many connections the server has now. */
+static int
+daemon_connections(const struct ToriRSMapEd* maped)
+{
+    int count = 0;
+    for( int i = 0; i < TORIRSMAPED_SESSION_MAX; i++ )
+    {
+        if( maped->sessions[i] )
+            count++;
+    }
+    return count;
+}
+
 static void
 serve_forever(
     struct ToriRSMapEd* maped,
     struct ToriRSMapEdListener* listener)
 {
+    int had_editor = 0;
+
     while( !g_daemon_stop )
     {
         if( !parent_alive() )
@@ -262,6 +310,22 @@ serve_forever(
             fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
                 g_parent_pid);
             return;
+        }
+        /* An editor's own server (--parent-pid) leaves when the editor's
+         * connections have all closed: the editor closing says BYE, and the
+         * session then ends cleanly -- its game server stopped, its lock
+         * released, session.json removed -- before the editor would have to
+         * end it by force (on Windows a terminate runs no cleanup). */
+        if( g_parent_pid > 0 )
+        {
+            int const connections = daemon_connections(maped);
+            if( connections > 0 )
+                had_editor = 1;
+            else if( had_editor )
+            {
+                fprintf(stderr, "torirsmaped: the editor closed its connection; stopping\n");
+                return;
+            }
         }
         /* A build, a RUN or a connecting live link is advanced by the
          * service pass below: wake often while one is in flight. */
@@ -274,6 +338,9 @@ serve_forever(
          * only pump when their sockets are readable, so a build streaming
          * lines while every client is idle is advanced here. */
         ToriRSMapEd_Service(maped);
+        /* The session's game server boot and session.json
+         * (torirs_maped_session.h). */
+        ToriRSMapEd_SessionService(maped);
         /* Logins (queued account cheats), checkpoints landing
          * (torirs_maped_accounts.h). */
         ToriRSMapEd_AccountsService(maped);
@@ -290,7 +357,8 @@ main(
     const char* view_binary = getenv("TORIRSMAPED_VIEW_BINARY");
     const char* view_manifest = getenv("TORIRSMAPED_VIEW_MANIFEST");
     const char* live_dir = NULL;
-    const char* lane_name = getenv("TORIRSMAPED_LANE");
+    const char* revconfig = NULL;
+    int read_only = 0;
     const char* port_file = NULL;
     int port = TORIRSMAPED_DEFAULT_PORT;
     struct ToriRSMapEdListener* listener;
@@ -317,8 +385,17 @@ main(
             /* The world new records are made in (editor_alloc.h): a labelled
              * revision's (pack_revconfig_osrs243.ini) client takes none. */
             Editor_AllocSetPackRevconfig(argv[++i]);
-        else if( strcmp(argv[i], "--lane") == 0 && i + 1 < argc )
-            lane_name = argv[++i];
+        else if( strcmp(argv[i], "--revconfig") == 0 && i + 1 < argc )
+            revconfig = argv[++i];
+        else if( strcmp(argv[i], "--read-only") == 0 )
+            read_only = 1;
+        else if( strcmp(argv[i], "--lane") == 0 )
+        {
+            fprintf(stderr, "torirsmaped: --lane is gone: editor lanes were replaced by sessions -- open the "
+                            "revconfig with --revconfig <name> (saves go to the content tree; build output to "
+                            "build/sessions/<name>/)\n");
+            return 1;
+        }
         else if( strcmp(argv[i], "--port-file") == 0 && i + 1 < argc )
             port_file = argv[++i];
         else if( strcmp(argv[i], "--parent-pid") == 0 && i + 1 < argc )
@@ -330,15 +407,34 @@ main(
             fprintf(
                 stderr,
                 "usage: torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>] "
+                "[--revconfig <name> [--read-only]] "
                 "[--view-binary <torirs> --view-manifest <editor.ini>] [--live-dir <dir>] "
-                "[--lane <name>] [--pack-revconfig <pack_revconfig_<world>.ini>] [--port-file <path>] "
+                "[--pack-revconfig <pack_revconfig_<world>.ini>] [--port-file <path>] "
                 "[--parent-pid <pid>]\n");
             return 1;
         }
     }
     if( repo_root[0] == '\0' )
         repo_root = NULL;
-    /* The world --pack-revconfig names, read from the tree (a lane mirrors it),
+    if( revconfig )
+    {
+        /* The session's world is the revconfig's own pack revconfig. */
+        static char pack_revconfig[256];
+        if( !revconfig[0] || strlen(revconfig) > TORIRSMAPED_SESSION_WORLD_MAX || strchr(revconfig, '/')
+            || strchr(revconfig, '\\') )
+        {
+            fprintf(stderr, "torirsmaped: --revconfig %s: not a revconfig name\n", revconfig);
+            return 1;
+        }
+        snprintf(pack_revconfig, sizeof(pack_revconfig), "pack_revconfig_%s.ini", revconfig);
+        Editor_AllocSetPackRevconfig(pack_revconfig);
+    }
+    else if( read_only )
+    {
+        fprintf(stderr, "torirsmaped: --read-only is a session's: give --revconfig <name> too\n");
+        return 1;
+    }
+    /* The world --pack-revconfig names, read from the tree,
      * said on every start: which world, whether it takes client saves, and
      * where saves go. Without the flag that is NO world -- the tree's own
      * files -- and the line says so rather than leaving it to be found from
@@ -350,6 +446,7 @@ main(
         if( Editor_AllocWorldDescribe(content_dir, world_line, sizeof(world_line)) == EDITOR_ALLOC_WORLD_UNMADE )
         {
             fprintf(stderr, "torirsmaped: %s\n", world_line);
+            write_refusal(port_file, world_line);
             return 1;
         }
         fprintf(stderr, "torirsmaped: %s\n", world_line);
@@ -375,46 +472,61 @@ main(
         return 1;
     }
 
-    /* --live-dir beats $TORIRSMAPED_LIVE_DIR (which Open reads): BUILD, RUN
-     * and the live link, everything a build writes under that dir. */
-    if( live_dir )
-        setenv("TORIRSMAPED_LIVE_DIR", live_dir, 1);
-    /* What this boot asked for, before lane.ini has its say (the Lanes
-     * panel shows it beside the lane every launch opens). */
-    const char* const lane_asked = lane_name && lane_name[0] ? lane_name : "main";
-    /* A lane switched in the editor (build/lanes/lane.ini, the Lanes
-     * panel's Switch and Scratch lane) wins over --lane: this daemon cannot
-     * re-point its lane while it runs, so the switch waits for this boot. */
-    if( repo_root )
-    {
-        static char boot_lane[TORIRSMAPED_LANE_NAME_MAX + 8];
-        char note[256];
-        if( ToriRSMapEdLanes_BootLane(repo_root, content_dir, lane_name, boot_lane, sizeof(boot_lane), note,
-                sizeof(note)) )
-            lane_name = boot_lane;
-        if( note[0] )
-            fprintf(stderr, "torirsmaped: %s\n", note);
-    }
-    /* Builds, the lane's servers and the play client start through this
+    /* Builds, the session's servers and the play client start through this
      * platform's spawner (posix_spawn, or CreateProcess in a job object). */
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    /* --lane <name> (or $TORIRSMAPED_LANE): serve the lane's mirror of
-     * --content-dir and build into the lane's live dir (torirs_maped_lanes.h);
-     * "main" is --content-dir itself. */
-    if( lane_name && lane_name[0] && strcmp(lane_name, "main") != 0 )
+    if( revconfig && repo_root )
     {
-        char why[512];
-        if( !ToriRSMapEd_OpenLane(&maped, content_dir, repo_root, lane_name, why, sizeof(why)) )
+        /* An editor session (torirs_maped_session.h): its folder is the live
+         * dir every build writes and every server it starts runs from, its
+         * ports are allocated, and its revconfig is locked to this server. */
+        static struct ToriRSMapEdSessionInfo session;
+        char why[1400];
+        char number[16];
+
+        if( live_dir )
         {
-            fprintf(stderr, "torirsmaped: lane '%s': %s\n", lane_name, why);
+            fprintf(stderr, "torirsmaped: --live-dir with --revconfig: a session's live dir is its session folder\n");
             return 1;
         }
-        fprintf(stderr, "torirsmaped: lane '%s': %s, mirrors %s (live %s)\n", maped.lane.name, maped.lane.content,
-            maped.lane.base, maped.lane.live);
+        if( !ToriRSMapEdSession_Prepare(&session, repo_root, content_dir, revconfig, port, read_only, why,
+                sizeof(why)) )
+        {
+            fprintf(stderr, "torirsmaped: revconfig %s: %s\n", revconfig, why);
+            write_refusal(port_file, why);
+            return 3;
+        }
+        setenv("TORIRSMAPED_LIVE_DIR", session.dir, 1);
+        snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_GAME]);
+        setenv("TORIRSMAPED_LIVE_GAME_PORT", number, 1);
+        snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_JS5]);
+        setenv("TORIRSMAPED_LIVE_JS5_PORT", number, 1);
+        snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_IO]);
+        setenv("TORIRSMAPED_LIVE_IO_PORT", number, 1);
+        snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_DEBUG]);
+        setenv("TORIRSMAPED_LIVE_DEBUG_PORT", number, 1);
+        setenv("TORIRSMAPED_LIVE_DEBUG_TOKEN", session.debug_token, 1);
+        if( !ToriRSMapEd_OpenSession(&maped, &session, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirsmaped: %s\n", why);
+            write_refusal(port_file, why);
+            return 3;
+        }
+        fprintf(stderr,
+            "torirsmaped: session %s%s: folder %s, ports game %d js5 %d io %d debug %d (ports.ini, session.json)\n",
+            session.world, session.read_only ? " (read-only)" : "", session.dir,
+            session.ports[TORIRSMAPED_SESSION_PORT_GAME], session.ports[TORIRSMAPED_SESSION_PORT_JS5],
+            session.ports[TORIRSMAPED_SESSION_PORT_IO], session.ports[TORIRSMAPED_SESSION_PORT_DEBUG]);
     }
     else
+    {
+        /* A server over a bare tree (no revconfig): --live-dir beats
+         * $TORIRSMAPED_LIVE_DIR (which Open reads) for BUILD, RUN and the
+         * live link. */
+        if( live_dir )
+            setenv("TORIRSMAPED_LIVE_DIR", live_dir, 1);
         ToriRSMapEd_Open(&maped, content_dir, repo_root);
-    ToriRSMapEd_SetLaneAsked(&maped, lane_asked);
+    }
     daemon_views_bind(&maped, view_binary, view_manifest, port);
 
     fprintf(

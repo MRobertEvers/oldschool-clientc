@@ -506,10 +506,24 @@ bm_set_kv(
                 bm->editor_content_dir, sizeof(bm->editor_content_dir), manifest_dir, value);
             return;
         }
-        /* The editor lane this session edits (torirs_maped_lanes.h). */
+        /* Editor lanes are gone (2026-12-13): an editor opens a revconfig
+         * as a session, saves go to the content tree and build output to the
+         * session folder. A manifest that still names a lane is refused, so
+         * nobody believes their saves are kept out of the tree. */
         if( strcmp(key, "lane") == 0 )
         {
-            snprintf(bm->editor_lane, sizeof(bm->editor_lane), "%s", value);
+            TORIRS_LOG("bootmanifest: [editor:boot] lane=%s: editor lanes are gone -- delete the line; the editor "
+                       "opens the revconfig its client_revconfig names (or File > Open revconfig), saves go "
+                       "straight to the content tree, and an agent that must not touch it starts with its own "
+                       "content tree or read_only=1 (CLAUDE.md)\n",
+                value);
+            bm->editor_lane_error = 1;
+            return;
+        }
+        /* The session refuses every save and Submit (an agent that looks). */
+        if( strcmp(key, "read_only") == 0 )
+        {
+            bm->editor_read_only = atoi(value) != 0;
             return;
         }
         /* Where a bake would run from. Absent means baking is unavailable this
@@ -1627,6 +1641,8 @@ BootManifest_LoadFile(struct BootManifest* bm, char const* path)
         return -1;
     if( bm->editor_server_error )
         return -1;
+    if( bm->editor_lane_error )
+        return -1;
     if( bm->world_layout_error )
         return -1;
     if( bm->revconfig_name_error )
@@ -1727,8 +1743,8 @@ BootManifest_ApplyToConfig(struct BootManifest const* bm, struct AppConfig* cfg)
         cfg->web_port = bm->ws_port;
     if( bm->editor_content_dir[0] )
         cfg->map_editor.content_dir = bm->editor_content_dir;
-    if( bm->editor_lane[0] )
-        cfg->map_editor.lane = bm->editor_lane;
+    if( bm->editor_read_only )
+        cfg->map_editor.read_only = 1;
     if( bm->editor_repo_root[0] )
         cfg->map_editor.repo_root = bm->editor_repo_root;
     cfg->map_editor.panel = (int)bm->editor_panel;

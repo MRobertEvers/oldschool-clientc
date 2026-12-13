@@ -89,16 +89,9 @@ of the two is live; the Camera table below says which keys each has).
 | Close editor | unbound | G |
 | Check the scripts on disk (sscompile) | Ctrl+Shift+B | G |
 | Run: save all, build, reload live | Ctrl+Return | G |
-| Publish the lane's changes to a lane | Ctrl+Shift+U | G |
-| Save the session's state as a scene (the open squares, the World's camera, the pinned level and Above, the lane, the var preview, the live account; the Scenes panel's Holds chips choose; one undo step, saved at once) | Ctrl+Shift+K | G |
-| Make a scratch lane from main; it opens at the next launch (`scratch-<yymmdd><letter>`, a clean mirror of main as it is now; the switch waits for the next launch: a running server cannot re-point its lane, so quit and launch the editor again) | Ctrl+Shift+N | G |
-| Promote the lane: a new lane made from this lane's changes (the Lanes panel's Changes page: type the name in New lane name, then Promote to new lane...; the new lane is a mirror of main holding the changes, this lane keeps them, and the panel says how to open the new one. With no name typed the box takes the caret) | unbound | G |
-| Delete the lane picked in the Lanes panel (asks twice) (the Lanes page's Delete lane...: its links to the base are dropped by name and its own files removed, the base tree is not touched; refused for main, this session's lane, a lane another editor holds and the lane the boot lane file names) | unbound | G |
-| Open the picked lane change's file in your editor (the LANE's file, never the base's; `TORIRS_EDITOR_OPEN_CMD`) | unbound | G |
-| Show the picked lane change's file in its folder (Explorer, Finder; `TORIRS_EDITOR_REVEAL_CMD`) | unbound | G |
-| Diff the picked lane change against the base in your diff tool (`code --diff` when VS Code is on PATH, else `TORIRS_EDITOR_DIFF_CMD` with `{base}` and `{path}`; the base's side is a copy under the lane's `diff/` folder, so nothing typed there reaches the base) | unbound | G |
-| Discard the picked lane change: that file back to the base (asks twice) (unsaved edits are saved first, then that one file is the base's again and the window reopens its squares) | unbound | G |
-| Copy the listed lane changes' paths to the clipboard (one a line: what Find change and the Show boxes let through) | unbound | G |
+| Save the session's state as a scene (the open squares, the World's camera, the pinned level and Above, the var preview, the live account; the Scenes panel's Holds chips choose; one undo step, saved at once) | Ctrl+Shift+K | G |
+| Open another revconfig: this session ends, its servers stop (File > Open revconfig...: the server's revconfigs, own or a labelled revision; unsaved documents go through the save guard first) | unbound | G |
+| VS Code: attach to this session's game server (File > Copy launch.json snippet: type torirs, the session's debug port and token, the content root) | unbound | G |
 | Open up to 3x3 squares, swept on the Square map (a drag over the map picks them; Open opens them together as the working set, in place of what is open) | Ctrl+O | G |
 | Close a square: the focused one, else the one the camera is over (drops it from what the window shows, through the save guard; refused for the only square shown; also the Squares pane's Close square and the map's right-click row) | unbound | G |
 | New instance: a template of the open squares and its entry script (the New instance dialog over the open set, or the Square map's selection when it has one; a loc selected in the World becomes the trigger) | unbound | G |
@@ -550,9 +543,8 @@ Reset layout resets the workspace you are in.
 **The command palette** (Ctrl+K or Alt+Space -- Option+Space on a Mac; module `cmdpalette`): one search over the
 actions (each with its chord in the right column), the panels, the squares
 the picker knows, the catalog's records (`loc:`, `npc:`, `obj:` narrow to one
-kind), the scenes (Enter enters one, through the save guard), the lanes the
-Lanes panel knows (Enter stages a switch for the next boot) and the lane's
-accounts. The arrows move, Tab goes to the next group,
+kind), the scenes (Enter enters one, through the save guard) and the
+session's accounts. The arrows move, Tab goes to the next group,
 Enter runs the row, Escape closes it. A group shows at most 100 rows and says
 how many more there are ("and 212 more"). Ahead of them all the **Recent**
 group lists the squares opened most recently (every one with the box empty;
@@ -682,7 +674,7 @@ each and loses nothing else, and the lines are gone the next time the file is
 written. The ids, in the order of the
 tables (the Hotkeys panel calls them by the name after the id):
 
-- **File**: `file.new` New square..., `file.save_all` Save all, `file.save_as` Save square as new..., `file.close` Close editor, `file.check_scripts` Check scripts, `file.run` Run (save, build, reload), `file.publish` Publish..., `file.save_scene` Save scene, `file.scratch_lane` Scratch lane, `file.promote_lane` Promote to new lane..., `file.delete_lane` Delete lane..., `file.lane_open` Lane change: open in editor, `file.lane_reveal` Lane change: show in folder, `file.lane_diff` Lane change: diff against base, `file.lane_discard` Lane change: discard..., `file.lane_copy` Lane changes: copy list, `file.open_squares` Open squares..., `file.close_square` Close square, `file.new_instance` New instance..., `file.new_quest` New quest..., `file.restart_lane` Restart lane
+- **File**: `file.new` New square..., `file.save_all` Save all, `file.save_as` Save square as new..., `file.close` Close editor, `file.check_scripts` Check scripts, `file.run` Run (save, build, reload), `file.save_scene` Save scene, `file.open_revconfig` Open revconfig..., `file.copy_launch_json` Copy launch.json snippet, `file.open_squares` Open squares..., `file.close_square` Close square, `file.new_instance` New instance..., `file.new_quest` New quest..., `file.restart_lane` Restart lane
 - **Edit**: `edit.undo` Undo, `edit.redo` Redo, `edit.deselect` Deselect / cancel, `edit.delete` Delete selection, `edit.duplicate` Duplicate, `edit.rotate` Rotate, `edit.reshape` Reshape, `edit.apply` Apply tool to selection, `edit.select_square` Select the square's locs, `edit.select_same` Select same, `edit.nudge_n` Nudge north, `edit.nudge_s` Nudge south, `edit.nudge_w` Nudge west, `edit.nudge_e` Nudge east, `edit.nudge_far_n` Nudge north 8, `edit.nudge_far_s` Nudge south 8, `edit.nudge_far_w` Nudge west 8, `edit.nudge_far_e` Nudge east 8, `edit.level_up` Selection up a level, `edit.level_down` Selection down a level, `edit.copy` Copy tiles, `edit.paste` Paste tiles, `edit.fill` Fill tiles, `edit.clear` Clear tiles, `edit.mark_area` Mark area from rect, `edit.select_kind` Select all of the picked kind, `edit.invert` Invert selection
 - **Place**: `place.here` Place at the hovered tile, `place.fit` Fit walls to neighbours (toggle), `place.swap` Swap to catalog pick, `catalog.copy_new` Copy the pick to a new record, `catalog.edit_record` Edit the pick's record, `place.constrain` Constrain a drag to one axis (hold)
 - **Palette**: `palette.slot_1` Palette slot 1, `palette.slot_2` Palette slot 2, `palette.slot_3` Palette slot 3, `palette.slot_4` Palette slot 4, `palette.slot_5` Palette slot 5, `palette.slot_6` Palette slot 6, `palette.slot_7` Palette slot 7, `palette.slot_8` Palette slot 8, `palette.slot_9` Palette slot 9, `palette.slot_10` Palette slot 10, `palette.add_pick` Add the pick to the palette, `palette.next` Next palette, `palette.previous` Previous palette

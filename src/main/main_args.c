@@ -143,6 +143,13 @@ MainArgs_ParseLayer(
             host->cfg.revconfig_cache_ini = argv[++argi];
             continue;
         }
+        /* The editor session refuses every save and Submit (CLAUDE.md: an
+         * agent that only looks). */
+        if( strcmp(argv[argi], "--editor-read-only") == 0 )
+        {
+            host->cfg.map_editor.read_only = 1;
+            continue;
+        }
         if( strcmp(argv[argi], "--connect") == 0 && argi + 1 < argc )
         {
             host->cfg.net.connect_target = argv[++argi];

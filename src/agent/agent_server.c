@@ -1631,7 +1631,7 @@ AgentServer_Start(
     unsetenv("TORIRS_AGENT_PORT_FILE");
 
     /* The one process this server does hand a port to: the play client an
-     * editor's RUN starts, so the agent that built a lane can play it
+     * editor's RUN starts, so the agent that edited a revconfig can play it
      * (torirs_maped_live.h; `editor` answers its port as "play"). Its file
      * is this one's + ".play". */
     ToriRSMapEd_PlayAgentFollow(server->port_file);

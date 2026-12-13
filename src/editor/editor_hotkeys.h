@@ -115,22 +115,12 @@ enum Editor_HotkeyAction
      * Live panel's RUN. */
     EDITOR_HK_FILE_CHECK_SCRIPTS,
     EDITOR_HK_FILE_RUN,
-    EDITOR_HK_FILE_PUBLISH,
-    /* Workbench 6.5: save the session's state as a scene (the Scenes panel),
-     * make a scratch lane from main and switch to it (the Lanes panel). */
+    /* Workbench 6.5: save the session's state as a scene (the Scenes panel). */
     EDITOR_HK_FILE_SAVE_SCENE,
-    EDITOR_HK_FILE_SCRATCH_LANE,
-    /* A lane's life-cycle (the Lanes panel, edpanel_publish.c): a new lane
-     * from this lane's changes; the picked lane deleted; and the picked
-     * change's file opened, shown in its folder, diffed against the base,
-     * put back, and the listed paths copied. */
-    EDITOR_HK_FILE_PROMOTE_LANE,
-    EDITOR_HK_FILE_DELETE_LANE,
-    EDITOR_HK_FILE_LANE_OPEN,
-    EDITOR_HK_FILE_LANE_REVEAL,
-    EDITOR_HK_FILE_LANE_DIFF,
-    EDITOR_HK_FILE_LANE_DISCARD,
-    EDITOR_HK_FILE_LANE_COPY,
+    /* The session (edpanel_revconfig.c): open another revconfig (the
+     * session swaps), and the debugger's launch.json snippet. */
+    EDITOR_HK_FILE_OPEN_REVCONFIG,
+    EDITOR_HK_FILE_COPY_LAUNCH_JSON,
     /* The instance helper's dialog (edpanel_instance.c) over the open set. */
     EDITOR_HK_FILE_NEW_INSTANCE,
     /* Drop one square from what the window shows (Squares > Close square). */
@@ -383,9 +373,8 @@ enum Editor_HotkeyAction
     EDITOR_HK_VIEW_LAYER_OBJS,
     EDITOR_HK_VIEW_LAYER_COLLISION,
     EDITOR_HK_VIEW_LAYER_GRID,
-    /* Scene (design section 12): save the scene and a scratch lane are the
-     * File group's (EDITOR_HK_FILE_SAVE_SCENE, EDITOR_HK_FILE_SCRATCH_LANE,
-     * workbench 6.5). */
+    /* Scene (design section 12): save the scene is the File group's
+     * (EDITOR_HK_FILE_SAVE_SCENE, workbench 6.5). */
     /* Graph (context Q): lay the focused dialogue graph out. */
     EDITOR_HK_GRAPH_AUTO_LAYOUT,
     /** A new node of the Node kind dropdown's kind, after the selected one

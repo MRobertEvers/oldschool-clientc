@@ -292,7 +292,7 @@ python tools/agent/torirs_agent.py editor       # tool, selection, unsaved, stat
 python tools/agent/torirs_agent.py shot out.png
 ```
 
-Four things that run needs, each learned by getting it wrong:
+What that run needs, each learned by getting it wrong:
 
 - **Its own settings.** The editor reads and writes `editor_layout.ini`,
   `editor_hotkeys.ini`, `editor_prefs.ini`, `editor_recent.ini` and
@@ -301,12 +301,23 @@ Four things that run needs, each learned by getting it wrong:
   at a scratch directory per run, spelled with forward slashes. Two runs
   sharing one directory restore each other's layout: a "regression" chased
   for twenty minutes on 2026-11-09 was the previous run's saved windows.
-- **Its own lane.** Copy the manifest to `build/manifests/` (relative paths
-  gain one `../`) and set `[editor:boot] lane=<name>`: every save lands in
-  `build/lanes/<name>`, never in OSRS-Content.
-- **Its own binary.** `make -C src PLATFORM=<lane> OPT=1 PLATFORM_OBJ_BASE=build_<name>
+- **Its own content tree, or no saves.** There are no lanes: an editor opens
+  a revconfig as a SESSION (docs/MAPED_SESSIONS.md) and every save goes
+  straight into its content tree. `torirs_agent.py start` refuses an editor on
+  a tree that is not yours. Make one --
+  `python tools/agent/torirs_agent.py content <scratch>/content` (a git
+  worktree of OSRS-Content: about 90-200 s on Windows, seconds in WSL; it
+  prints the tree) -- and pass `start <manifest> --content <tree>`; or pass
+  `--read-only` when you only look (the session refuses every save and
+  Submit). The session's build output, logs, game server and its ports are
+  in `build/sessions/<world>@<hash>/` of the repository you run from, never
+  in the content tree; two sessions never share ports.
+- **Its own binary.** `make -C src PLATFORM=<platform> OPT=1 PLATFORM_OBJ_BASE=build_<name>
   PLATFORM_TARGET=torirs_<name>.exe all` builds into an object directory no
-  other session uses; pass it to `start --exe`.
+  other session uses; pass it to `start --exe`. Build `torirsmaped` with the
+  same PLATFORM_OBJ_BASE: the editor starts its server from
+  `src/build_<name>_opt/` (the editor server is always its own process;
+  without one the editor stays off and says so).
 - **No truncation lines.** The chrome cuts a label or a tooltip at 63 bytes
   and says so in the Output console the first time it is shown
   (`chrome: <panel> tooltip cut to 63 of 77 bytes`). Zero such lines after

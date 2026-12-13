@@ -3129,6 +3129,9 @@ app_map_editor_side_app_register(struct App* app);
  *  rest of the boot. Never waits. */
 void
 app_editor_child_poll(struct App* app);
+/* app.c: File > Open revconfig's swap, once a frame (editor_server_child.h). */
+void
+app_editor_swap_poll(struct App* app);
 
 /** 1 while the editor server process is starting (the editor not open yet). */
 int

@@ -1,0 +1,26 @@
+# Editor sessions (torirsmaped/torirs_maped_session.h): the session folder,
+# its lock, its allocated ports and its state files. Included from src/makefile
+# beside accounts.mk.
+#
+# torirs_maped_session.c is compiled INTO torirs_maped.c (with its server half,
+# torirs_maped_session_wire.c), so every link line that names torirs_maped.c
+# carries it; the standalone test compiles it alone, with the local host whose
+# lock a session takes.
+
+# With asserts (OPT=1 puts -DNDEBUG in CFLAGS): the contract asserts are part
+# of what is tested.
+SESSION_TEST_CFLAGS = $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG
+SESSION_TEST_SRCS = $(TORIMEM_SRCS) torirsmaped/torirs_maped_session.c \
+	editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
+	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_alloc.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c \
+	torirsmaped/test/session_test.c
+
+.PHONY: test-maped-session
+test-maped-session:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(SESSION_TEST_CFLAGS) -o $(OBJ_DIR)/session_test $(SESSION_TEST_SRCS) $(MAPED_TEST_LDFLAGS)
+	rm -rf $(OBJ_DIR)/tmp/session
+	mkdir -p $(OBJ_DIR)/tmp/session
+	./$(OBJ_DIR)/session_test $(abspath $(OBJ_DIR)/tmp/session)
+test-editor: test-maped-session

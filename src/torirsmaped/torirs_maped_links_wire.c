@@ -23,7 +23,7 @@ handle_world(
     char root[1024];
 
     /* The sentence the server printed at start, said again from the tree it
-     * serves (a lane's mirror when it serves a lane). */
+     * serves. */
     (void)Editor_AllocWorldDescribe(maped->content_dir, line, sizeof(line));
     if( !RSCache_TreeRev(maped->content_dir, rev, sizeof(rev)) )
         rev[0] = '\0';
@@ -42,6 +42,15 @@ handle_world(
     ToriRSMapEd_PutString(&out, rev);
     ToriRSMapEd_PutString(&out, root);
     ToriRSMapEd_PutString(&out, line);
+    /* The session's folder, ports and debugger (torirs_maped_session.h). */
+    {
+        const struct ToriRSMapEdSessionInfo* info = ToriRSMapEd_SessionInfo(maped);
+        ToriRSMapEd_PutString(&out, info ? info->dir : "");
+        ToriRSMapEd_PutU32(&out, info ? (uint32_t)info->read_only : 0);
+        for( int i = 0; i < TORIRSMAPED_SESSION_PORT_COUNT; i++ )
+            ToriRSMapEd_PutU32(&out, info ? (uint32_t)info->ports[i] : 0);
+        ToriRSMapEd_PutString(&out, info ? info->debug_token : "");
+    }
     send_buf(session, TORIRSMAPED_FACT_WORLD, &out);
     ToriRSMapEd_BufFree(&out);
 }

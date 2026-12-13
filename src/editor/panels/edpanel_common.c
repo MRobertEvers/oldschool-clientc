@@ -54,15 +54,14 @@ edp_apply(
         Editor_UiLog(ui, "editor: %s needs an editor session", what);
         return 0;
     }
-    /* A read-only window (another editor holds the lane) looks, and does not
-     * edit: an edit here could never be saved, and "Placed npc ... Ctrl+Z
-     * undoes it" read as done while the window's Save wrote nothing
-     * (2026-11-12). */
-    if( !ui->editor->writable || (ui->lane.known && !ui->lane.writable) )
+    /* A read-only window (a read-only session, or another editor holds the
+     * revconfig) looks, and does not edit: an edit here could never be
+     * saved, and "Placed npc ... Ctrl+Z undoes it" read as done while the
+     * window's Save wrote nothing (2026-11-12). */
+    if( !ui->editor->writable )
     {
-        Editor_UiStatus(ui, "%s refused: this window is read-only (another editor holds the lane %s); close that "
-                            "one to edit here",
-            what, ui->lane.known ? ui->lane.name : "tree");
+        Editor_UiStatus(ui, "%s refused: this window is read-only (%s)", what,
+            ui->editor->read_only_reason[0] ? ui->editor->read_only_reason : "the editor server cannot save");
         return 0;
     }
     if( !ui->tools.stroke_open )
@@ -92,7 +91,7 @@ edp_note_frozen_unsaved(struct EditorUi* ui)
     int unsaved = 0;
 
     assert(ui);
-    if( !ui->editor || !ui->lane.content[0] )
+    if( !ui->editor || !ui->revconfig.known )
         return;
     for( int i = 0; i < ui->editor->doc.square_count; i++ )
     {
