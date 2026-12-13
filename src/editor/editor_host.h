@@ -230,11 +230,11 @@ Editor_HostDocPath(
 
 /* ---- where what the editor makes for the server goes ---------------------- */
 
-/** Bytes of a server root, the terminator included ("torirs_extras" is 14).
- *  The document keys of what goes under it are budgeted for it: a builder
- *  subject, a shop key and an instance name are short enough that
- *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits EDITOR_DOC_KEY_MAX. */
-#define EDITOR_HOST_SERVER_ROOT_MAX 16
+/** Bytes of a server root, the terminator included: a world's name of up to
+ *  EDITOR_WORLD_NAME_LEN_MAX characters. EDITOR_DOC_KEY_MAX grows with it, so
+ *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits for a builder
+ *  subject, a shop key or an instance name of its full length. */
+#define EDITOR_HOST_SERVER_ROOT_MAX (EDITOR_WORLD_NAME_LEN_MAX + 1)
 
 /**
  * The folder under server/scripts that what the editor makes for the server

@@ -2453,6 +2453,9 @@ Editor_Record_Open(
                 self->overlay_lines[self->overlay_count] = 0;
                 snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path);
             }
+            else if( n >= 0 )
+                Editor_UiLog(ui, "editor: %s's own overlay %s/edited/%s/... is past the %d bytes a document key holds: "
+                                 "it has none to edit here", self->name, root, self->name, EDITOR_DOC_KEY_MAX - 1);
         }
     }
 

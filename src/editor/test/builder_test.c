@@ -56,6 +56,7 @@
 #include "editor/builder/builder_text.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_cmd.h"
+#include "editor/editor_host.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
 #include "editor/editor_hotkeys.h"
@@ -1530,9 +1531,11 @@ test_authority(const char* tmp)
         /* The files are under the server root of the world being edited: on
          * torirs, torirs's own folder (the one it compiles); never the bare
          * server/scripts/edited. The longest subject fits under the longest
-         * root, every file. */
+         * root (a world's name of EDITOR_WORLD_NAME_LEN_MAX), every file. */
         char world_key[EDITOR_DOC_KEY_MAX];
         char longest[BUILDER_SUBJECT_MAX];
+        char longest_root[EDITOR_HOST_SERVER_ROOT_MAX];
+        char want[EDITOR_DOC_KEY_MAX + 64];
         int fits = 1;
         check(Builder_FileKey("torirs", BUILDER_SUBJECT_NPC, "hans", BUILDER_FILE_SCRIPT, world_key, sizeof(world_key))
                   && strcmp(world_key, "rs2:torirs/edited/hans/scripts/hans.rs2") == 0,
@@ -1540,10 +1543,16 @@ test_authority(const char* tmp)
         check(strncmp(key, "rs2:osrs243/edited/", 19) == 0, "...and on the tree, in its revision's folder");
         memset(longest, 'a', sizeof(longest) - 1);
         longest[sizeof(longest) - 1] = '\0';
+        memset(longest_root, 'w', sizeof(longest_root) - 1);
+        longest_root[sizeof(longest_root) - 1] = '\0';
+        check(BUILDER_SUBJECT_MAX - 1 == 47, "a builder subject is 47 characters, whatever the world's name");
         for( int f = 0; f < BUILDER_FILE_COUNT; f++ )
-            fits &= Builder_FileKey("torirs_extra_xx", BUILDER_SUBJECT_NPC, longest, (enum Builder_File)f, world_key,
+            fits &= Builder_FileKey(longest_root, BUILDER_SUBJECT_NPC, longest, (enum Builder_File)f, world_key,
                 sizeof(world_key));
-        check(fits && Builder_NameValid(longest), "the longest subject's keys fit under a 15-byte root");
+        check(fits && Builder_NameValid(longest), "the longest subject's keys fit under a 40-character root");
+        Builder_FileKey(longest_root, BUILDER_SUBJECT_NPC, longest, BUILDER_FILE_MODEL, world_key, sizeof(world_key));
+        snprintf(want, sizeof(want), "rs2:%s/edited/%s/%s.interaction", longest_root, longest, longest);
+        check(strcmp(world_key, want) == 0, "...whole: no byte of the root or the subject is cut");
     }
     text = mirror_text(&mirror, key, &length);
     Builder_BufInit(&expect);

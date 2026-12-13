@@ -1645,7 +1645,7 @@ scripted_spawns_walk(
 static int
 spawns_roots(
     const char* content_dir,
-    char (*out)[EDITOR_HOST_SERVER_ROOT_MAX],
+    char (*out)[EDITOR_DOC_KEY_MAX],
     int max)
 {
     static const char k_prefix[] = "server/scripts/";
@@ -1694,7 +1694,13 @@ spawns_roots(
             if( length == 0 )
                 break;
             if( length > sizeof(k_prefix) - 1 && strncmp(s, k_prefix, sizeof(k_prefix) - 1) == 0
-                && length - (sizeof(k_prefix) - 1) < sizeof(out[0]) )
+                && length - (sizeof(k_prefix) - 1) >= sizeof(out[0]) )
+                /* Said, not skipped in silence: the preview would lack that
+                 * folder's spawns with nothing to say why. */
+                fprintf(stderr, "editor: %s lists a spawns folder of %d bytes, past the %d a document key holds: "
+                                "its spawns are not previewed (%.*s)\n",
+                    path, (int)length, (int)sizeof(out[0]) - 1, (int)length, s);
+            else if( length > sizeof(k_prefix) - 1 && strncmp(s, k_prefix, sizeof(k_prefix) - 1) == 0 )
             {
                 snprintf(out[count++], sizeof(out[0]), "%.*s", (int)(length - (sizeof(k_prefix) - 1)),
                     s + sizeof(k_prefix) - 1);
@@ -1714,7 +1720,7 @@ scripted_spawns_run(struct local_host* host)
     struct scripted_spawns_skip skip;
     char rev[EDITOR_HOST_SERVER_ROOT_MAX];
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
-    char roots[8][EDITOR_HOST_SERVER_ROOT_MAX];
+    char roots[8][EDITOR_DOC_KEY_MAX];
     int root_count;
 
     memset(&skip, 0, sizeof(skip));
