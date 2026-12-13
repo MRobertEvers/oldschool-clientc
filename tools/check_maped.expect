@@ -133,6 +133,8 @@ check-tree-walks fast
 test-editor-view-state fast
 test-editor-minimap fast
 test-minimap-edits fast
+test-maped-import fast
+test-import-edits fast
 test-editor-ghost fast
 test-loc-editor-selection fast
 test-map-editor-app fast

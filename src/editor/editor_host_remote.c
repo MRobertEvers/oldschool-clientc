@@ -38,6 +38,7 @@
 #include "torirsmaped/torirs_maped_view.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_accounts.h"
+#include "torirsmaped/torirs_maped_import.h"
 
 /*
  * TORIRS_MAPED_NO_EMBED: build the TCP half only.
@@ -612,6 +613,8 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_WORLD;
     if( request == TORIRSMAPED_REQ_LINKS )
         return TORIRSMAPED_FACT_LINKS;
+    if( request == TORIRSMAPED_REQ_IMPORT )
+        return TORIRSMAPED_FACT_IMPORT;
     if( request == TORIRSMAPED_REQ_STATE_SET || request == TORIRSMAPED_REQ_BYE )
         return 0;
     if( request >= TORIRSMAPED_REQ_LIVE_RANGE_FIRST && request <= TORIRSMAPED_REQ_LIVE_RANGE_LAST )
@@ -659,6 +662,7 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_LANE_HANDOUT, "LANE_HANDOUT" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
+        { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         if( names[i].type == request )

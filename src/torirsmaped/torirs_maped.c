@@ -17,6 +17,7 @@
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
+#include "torirs_maped_import.h"
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
@@ -113,6 +114,12 @@ static void handle_links(
     struct ToriRSMapEd* maped,
     const uint8_t* body,
     uint32_t length);
+/* Import a chunk (torirs_maped_import_wire.c, compiled into this unit last). */
+static void handle_import(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 
 /* ------------------------------------------------------------------ */
 /* Server lifecycle                                                    */
@@ -175,7 +182,7 @@ ToriRSMapEd_Open(
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
-    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS;
+    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live lane (torirs_maped_live.h). No repo root: no
@@ -3040,6 +3047,11 @@ handle_frame(
         handle_links(session, maped, body, length);
         return;
     }
+    if( v2 && type == TORIRSMAPED_REQ_IMPORT )
+    {
+        handle_import(session, maped, body, length);
+        return;
+    }
 
     TORIRS_ERR("torirsmaped: unknown frame type %u — closing\n", type);
     session->alive = 0;
@@ -3201,3 +3213,11 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+
+/* Import a chunk (torirs_maped_import.h): the planner and the world reader
+ * (also compiled alone by the import unit test), the codec (both directions
+ * of REQ_IMPORT / FACT_IMPORT, which the client calls through this unit), then
+ * the handler, which uses this unit's session helpers and edit path. */
+#include "torirs_maped_import.c"
+#include "torirs_maped_import_codec.c"
+#include "torirs_maped_import_wire.c"

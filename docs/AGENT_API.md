@@ -1044,6 +1044,55 @@ icon places, arms Place icon, and answers it in `picked`.
 On a labelled revision every minimap edit is refused with the reason and the
 New from... hint.
 
+## Import a chunk
+
+Another world's map, feature by feature, into the open world (Edit > Import
+chunk..., design "Importing a chunk from another revconfig"; the rules are in
+the editor docs' "Importing a chunk"). The server plans and applies it (REQ_IMPORT);
+these verbs wait for its answer frame by frame, and the Import chunk panel
+shows the same request and answer. An older server answers "the editor server
+is older than this window and cannot import".
+
+Arguments, shared by the three verbs:
+
+- `source` (required): the world to copy from, any `pack/<name>/` (a labelled
+  revision such as `osrs243` is a fine source; it is only read).
+- `square=m50_50` (the whole square), or `x0 z0 x1 z1`: absolute tiles, the
+  end excluded. Not snapped: the panel snaps to whole zones, the verbs send
+  what they are given.
+- `levels`: `0`, `0,1` ... (default all four).
+- `dx dz`: the offset in tiles, whole zones (multiples of 8; default 0,0).
+- `features`: `heights,floors,settings,locs,npcs,objs` or `all` (default all).
+- `add`: the features whose merge rule is ADD (`locs,npcs`); the rest of
+  locs, npcs and objs REPLACE. Terrain features always replace the tiles.
+- `records`: `copy|keep|skip`, the choice for every record problem not named
+  in `choice` (default: copy what is missing, keep what differs).
+- `choice=<type>:<name>=<copy|keep|skip>`, comma separated
+  (`loc:rs2012_table=skip,npc:guard=keep`).
+- `hash` (import_apply): the `plan_hash` the plan answered; default the last
+  plan's. The server refuses when the plan it computes now differs.
+
+### import_plan
+
+Nothing changes. The reply: `done` (the status is OK), `status`, `op`,
+`sentence`, `plan_hash`, `commands` (edits the apply would make), `counts`
+(per feature `{feature, added, replaced, removed, dropped}`), `problems`
+(`{kind, type, name, text, count, choice, choices}`: record missing / record
+differs with their choices, floor missing, overlap, straddles the edge,
+source unreadable, target frozen, refused, note), `squares` (the destination
+squares) and `text` (the plan as lines, for a log).
+
+### import_apply
+
+The same request, applied as ONE undo step (`undo` reverts it whole, `redo`
+puts it back); nothing is written until `save`. The reply is import_plan's,
+with `op` "apply" and a sentence naming what was imported.
+
+### import_open
+
+Opens Edit > Import chunk...; with a `source`, its fields are filled from the
+arguments first. Asks nothing.
+
 ## Game verbs
 
 They answer in any window that is in the game: a client started on its own,

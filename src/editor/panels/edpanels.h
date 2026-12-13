@@ -3034,4 +3034,72 @@ Editor_Tile_Pick(
     struct EditorUi* ui,
     int index);
 
+
+/* ---- Import chunk (edpanel_import.c; torirsmaped/torirs_maped_import.h) ------
+ *
+ * A rectangle of another world's map, feature by feature, into the open
+ * world (design "Importing a chunk from another revconfig"). The editor
+ * server plans it (REQ_IMPORT, OP_PLAN: counts and problems, nothing
+ * changed) and applies a confirmed plan as one undo step (OP_APPLY). The
+ * panel (Edit > Import chunk...), and the agent API's import_plan and
+ * import_apply, all come through Editor_Import_Start; the answer arrives on
+ * a ticket, never by waiting. "import" */
+
+#include "torirsmaped/torirs_maped_import.h"
+
+void
+Editor_Import_Register(struct EditorUi* ui);
+
+/** 1 when this window's editor server answers REQ_IMPORT
+ *  (TORIRSMAPED_CAP_IMPORT); 0 with why not in `why` (may be NULL). */
+int
+Editor_Import_Available(
+    struct EditorUi* ui,
+    char* why,
+    size_t why_size);
+
+/** Bring the panel up (Edit > Import chunk...); 0 with the status line
+ *  saying why when the server cannot import or there is no panel. */
+int
+Editor_Import_Show(struct EditorUi* ui);
+
+/** Fill the panel's fields from `request` (source, rectangle, levels,
+ *  offset, features, rules) and show it: what the agent's import_open does. */
+int
+Editor_Import_Fill(
+    struct EditorUi* ui,
+    const struct ToriRSMapEdImportRequest* request);
+
+struct Editor_ImportResult
+{
+    /** Editor_Import_Start: 1 while the server is still to answer. */
+    int pending;
+    uint32_t serial;
+    /** 1 when the answer's status is OK. */
+    int ok;
+    struct ToriRSMapEdImportAnswer answer;
+};
+
+/** Ask the server. 1 when answered at once (refused before asking: no
+ *  server, an older server, nothing to ask); 0 when pending -- take it with
+ *  Editor_Import_Take and `out->serial`. A newer Start drops an older one.
+ *  `request->plan_hash` 0 on an APPLY takes the last plan's hash. */
+int
+Editor_Import_Start(
+    struct EditorUi* ui,
+    const struct ToriRSMapEdImportRequest* request,
+    struct Editor_ImportResult* out);
+
+/** 0 pending, 1 done (`out` filled), -1 dropped (a newer Start, the link
+ *  failed: `out->answer.sentence` says). */
+int
+Editor_Import_Take(
+    struct EditorUi* ui,
+    uint32_t serial,
+    struct Editor_ImportResult* out);
+
+/** The hash of the last plan the panel holds (0 none). */
+uint32_t
+Editor_Import_LastPlanHash(struct EditorUi* ui);
+
 #endif
