@@ -604,11 +604,9 @@ dbindex/ animayas/`.
   helper writes goes to `worldmap/areas/<world>/`.
 - **What stays at the top, and why.** The Thistlewick Howl's squares
   (the village `m72_56` to `m73_57`, the instance template `m0_100`) are
-  the quest's, made in the editor, and belong in `maps/torirs/`, but no
-  pack line has ever named them: they reach the editor, not a cache. In
-  `maps/torirs/` the generator would give them torirs's groups (100,
-  18488, 18489, 18744, 18745) and the torirs client would gain five
-  squares, which is a content decision, not a move. `maps/multiway.csv` and
+  the quest's, made in the editor, and live in `maps/torirs/`; the
+  generator gives them torirs's groups (100, 18488, 18489, 18744, 18745),
+  so torirs and torirs_extras ship them. `maps/multiway.csv` and
   `maps/instance_singleway.csv` are the server's zone data (LostCity's
   `content/maps/multiway.csv`), read by that path for every world
   (`torirs_server_content.c`); they are not a cache asset. Nothing of

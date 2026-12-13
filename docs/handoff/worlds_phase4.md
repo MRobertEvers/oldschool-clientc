@@ -251,15 +251,10 @@ Step 1's leftovers:
 - 58 models (8 `model_5xxxx`, 47 `loc/waves_*`, 3 `obj/*manwear*`): named by
   241's pack only, bytes in neither counted cache, read by nothing. Removed.
 - The Thistlewick Howl's squares m0_100 and m72_56..m73_57: authored in the
-  editor, torirs's content (its scripts are server/scripts/torirs). LEFT at
-  the top of `maps/`: no 5_maps.pack has ever named them, so they never
-  reached a cache. In `maps/torirs/` the generator gives them torirs groups
-  (100 = m0_100, 18488/18489/18744/18745) and the torirs client cache gains
-  five squares (check-pack-revconfigs then fails until regenerated). That is
-  a content change for the owner: move them (`git mv maps/m0_100.*
-  maps/m7[23]_5[67].* maps/torirs/`, editor/areas.txt and scenes.txt to
-  `maps/torirs/m0_100`, `make -C src pack-revconfig-torirs
-  pack-revconfig-torirs_extras`) when the quest's village should ship.
+  editor, torirs's content. No 5_maps.pack had ever named them, so they never
+  reached a cache. Moved (owner's call, 2026-12-13) to `maps/torirs/`; the
+  generator gives them torirs groups (100 = m0_100, 18488/18489/18744/18745),
+  so the torirs and torirs_extras client caches gain these five squares.
 - `worldmap/areas/thistle_den.wma` (the instance helper's): moved to
   `worldmap/areas/torirs/`. The editor now writes a world's areas to
   `worldmap/areas/<world>/`.
