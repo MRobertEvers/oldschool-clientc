@@ -148,6 +148,15 @@ MAPED_PAIR_PREVIOUS ?=
 # generations so script ids stay stable, never in the content tree. torirspack
 # and the game server read them there (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR).
 MAPED_WORLD_SCRIPTS ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..)/scripts,)
+# The session folder (MAPED_PAIR_OUT is <session>/pair/<generation>): where
+# the pack folder's regeneration keeps what it read (pack_revconfig_init.py
+# --unchanged-stamp: a Submit that moved none of it skips the regeneration).
+MAPED_SESSION_DIR ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..),$(abspath $(OBJ_DIR))/tmp)
+#
+# One make: the scripts' compile, the pack folder's regeneration and the pair
+# build are this recipe's own lines, not sub-makes (each sub-make read the
+# whole makefile again, ~1.2 s on Linux); only the tools step
+# (maped-world-tools) is one, for its lock.
 maped_pair_previous = $(if $(MAPED_PAIR_PREVIOUS),$(if $(and $(wildcard $(MAPED_PAIR_PREVIOUS)/client/pack.stamp),$(wildcard $(MAPED_PAIR_PREVIOUS)/server),$(wildcard $(MAPED_PAIR_PREVIOUS)/pack.state)),--previous-client $(abspath $(MAPED_PAIR_PREVIOUS))/client --previous-server $(abspath $(MAPED_PAIR_PREVIOUS))/server --previous-state $(abspath $(MAPED_PAIR_PREVIOUS))/pack.state,),)
 
 # The tools every session's build runs (sscompile, torirspack) are the
@@ -173,11 +182,16 @@ maped-world-pair: maped-world-tools
 	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
 	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
 	@test ! -e "$(MAPED_PAIR_OUT)/server" -a ! -e "$(MAPED_PAIR_OUT)/client" || { echo "maped-world-pair: $(MAPED_PAIR_OUT) already holds a pair: every build writes a new folder" >&2; exit 2; }
-	@$(MAKE) --no-print-directory torirsserver-scripts-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD) \
-		WORLD_SCRIPTS_OUT=$(MAPED_WORLD_SCRIPTS)
-	@$(MAKE) --no-print-directory pack-revconfig-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD) > /dev/null
-	@echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated"
-	@$(MAKE) --no-print-directory torirspack
+	@packs="$$($(WORLD_ARGS) $(MAPED_WORLD) scripts)" || exit 1; \
+	mkdir -p $(MAPED_WORLD_SCRIPTS) && \
+	$(abspath $(SSC_BIN)) --sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD)/scripts.sources \
+		--out $(MAPED_WORLD_SCRIPTS) $$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+	@args="$$($(WORLD_ARGS) $(MAPED_WORLD) pack)" || exit 1; mkdir -p $(MAPED_SESSION_DIR); \
+	log=$(MAPED_SESSION_DIR)/pack-revconfig.log; \
+	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$(MAPED_WORLD)) $$args --force \
+		--unchanged-stamp $(MAPED_SESSION_DIR)/pack-revconfig.stamp > $$log 2>&1 \
+		|| { cat $$log; exit 1; }; \
+	echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated: $$(head -1 $$log)"
 	@mkdir -p $(MAPED_PAIR_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
