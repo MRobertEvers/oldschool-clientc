@@ -10422,7 +10422,13 @@ test-wasm-link-recipe:
 # whose goals are ALL in PACK_ONLY_GOALS reads those two tools' .d files and
 # no other. Any other goal beside them, or no goal at all, reads everything.
 PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
-	maped-client-cache maped-script-check torirsserver-packs sscompile
+	maped-client-cache maped-script-check torirsserver-packs sscompile \
+	maped-world-pair torirsserver-scripts-% pack-revconfig-% torirspack torirspack-lib
+# The last line: the goals maped-world-pair gives the makes under it (a
+# world's scripts, its pack revconfig, the packer). The packer is built from
+# its sources in one command and its library by its own makefile, so none
+# reads an object's .d: on Windows each of those makes read all of them, a
+# second of every RUN on a world apiece (2026-12-13).
 ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
 -include $(wildcard $(OBJ_DIR)/sscompile.d $(OBJ_DIR)/maped_script_check.d)
 else
@@ -10513,18 +10519,41 @@ TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCAC
 	-I$(RSCACHE_DIR)/tools/port_lostcity
 TORIRSPACK_CFLAGS = -std=c11 -g -O2 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE
 
-.PHONY: torirspack torirspack-lib test-torirspack
-torirspack-lib:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+.PHONY: torirspack torirspack-lib test-torirspack torirspack-lib-force
+torirspack-lib: $(TORIRSPACK_TOOLS)/libcachepack.a
 
-torirspack: torirspack-lib
+# The library is its own makefile's to judge (it tracks its headers), so its
+# rule always asks that makefile; make reads the archive's time again after,
+# and the packer below relinks only when the archive or one of its own sources
+# moved. The packer was relinked on every `make torirspack`: 6 s of every map
+# editor RUN on a world on Windows (maped-world-pair), with nothing changed.
+$(TORIRSPACK_TOOLS)/libcachepack.a: torirspack-lib-force
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+torirspack-lib-force:
+
+TORIRSPACK_BIN = $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX)
+# Defined before the rule below reads it (a prerequisite list is expanded
+# where the rule stands).
+TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_spawn_text.c \
+	torirsserver/torirs_mapspawns.c
+TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
+	torirspack/torirspack_server.c torirspack/torirspack_compare.c \
+	torirspack/torirspack_clientids.c \
+	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_pack_inputs.c
+# Every header those sources can reach, by directory, as sscompile's rule
+# lists its own (a one-command build writes no usable .d).
+TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h content/*.h \
+	platform/*.h mem/*.h $(RSCACHE_DIR)/include/*.h $(RSCACHE_DIR)/src/*.h \
+	$(RSCACHE_DIR)/tools/common/*.h $(RSCACHE_DIR)/tools/cachepack/*.h \
+	$(RSCACHE_DIR)/tools/port_lostcity/*.h)
+
+torirspack: $(TORIRSPACK_BIN)
+
+$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
-		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
-		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
-		torirspack/torirspack_clientids.c \
-		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
 # in one command: the tree's own world (the scripts torirsserver-scripts
@@ -10823,9 +10852,8 @@ test-pack-inputs: torirspack-lib
 
 # The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
 # parser and the index's byte format, both under torirsserver/ and linked
-# by the game server too (no server dependency in either).
-TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_spawn_text.c \
-	torirsserver/torirs_mapspawns.c
+# by the game server too (no server dependency in either). Its sources
+# (TORIRSPACK_SPAWNS_SRCS) are named above, with the packer's.
 
 # The `.spawn` parser and the mapspawns index on a small tree and revconfig
 # the test writes: the format's round trip and refusals, order across files
