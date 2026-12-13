@@ -264,7 +264,11 @@ open_in "$GEN/1/server" && open_in "$GEN/1/client"; check $? "folders: generatio
 # records at boot): RESTART_NEEDED, generation 1 kept.
 sed -i '/^\[varp_torirs_tanner_werewolf\]$/,/^scope=/ s/^scope=temp$/scope=perm/' "$TREE/$VARP"
 grep -q "^scope=perm$" "$TREE/$VARP"; check $? "folders: varp_torirs_tanner_werewolf's scope changed"
+# ... and a client-visible edit beside it, so generation 2's client cache is
+# not generation 1's (the mixed pair below must fail its stamp).
+sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of generation 2/' "$TREE/$ALLNPC"
 build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (a varp changed) built"
+cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
 send new reload server "$GEN/2/server" client "$GEN/2/client"; answer new > "$SCR/gen2.answer"
 [ "$(status new)" = 1 ]; check $? "folders: generation 2 is RESTART_NEEDED ($(grep '^restart' $SCR/gen2.answer | head -1))"
 grep -q "^restart config varp varp_torirs_tanner_werewolf changed: read at boot" "$SCR/gen2.answer"
