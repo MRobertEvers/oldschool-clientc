@@ -130,15 +130,21 @@ run() {
     say "RUN ($1) took ${run_s}s: $run_done"
 }
 # budget <name>: a RUN that follows the previous generation and changes no
-# record, square or name (a script body, a spawn row) is a build in seconds
-# (docs/PACK_REVCONFIG.md, "A build that follows another"): it fails past
-# LIVE_E2E_SUBMIT_BUDGET seconds (30, generous on an idle machine), and prints
-# why torirspack did not reuse what it did not (its "not reused" lines).
+# record, square or name (a script body, a spawn row) takes every asset group
+# from that generation and is a build in seconds (docs/PACK_REVCONFIG.md, "A
+# build that follows another"). It fails when the build packed anything anew
+# (torirspack's "not reused" lines say why) and, past LIVE_E2E_SUBMIT_BUDGET
+# seconds (30, generous on an idle machine), says so: a loaded machine slows
+# a build that reused everything (an unspawn took 32 s at load 35), so time
+# fails only past three budgets.
 budget() {
     limit=${LIVE_E2E_SUBMIT_BUDGET:-30}
-    check "RUN ($1) builds within ${limit}s, following the previous generation" \
-        $(ok $([ "$run_s" -le "$limit" ]; echo $?)) \
-        "${run_s}s; $(grep -h 'not reused\|asset group(s) taken\|linked from' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')"
+    why=$(grep -h 'not reused\|asset group(s) taken\|linked from' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')
+    grep -q "torirspack: [0-9]* asset group(s) taken from the previous build, 0 built" "$dir/run_$1.log"
+    check "RUN ($1) follows the previous generation and packs nothing anew" $(ok $?) "${run_s}s; $why"
+    [ "$run_s" -le "$limit" ] || say "RUN ($1) took ${run_s}s, past the ${limit}s budget (the machine's load: $(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null))"
+    check "RUN ($1) within three budgets (${limit}s x 3), whatever the load" \
+        $(ok $([ "$run_s" -le $((limit * 3)) ]; echo $?)) "${run_s}s"
 }
 pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
 # The world's pair generations (torirs_maped_live.h): the folders there now,
