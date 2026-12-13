@@ -58,6 +58,11 @@ struct LivePanel
     int shown_progress_serial;
     int progress_shown;
     int label_play;
+    /* The game server's debugger (docs/SCRIPT_DEBUGGER.md §10): who is
+     * attached, what it holds, what waits on it; Apply now. */
+    int label_debug;
+    int button_apply_now;
+    int shown_dbg_serial;
     int button_play;
     int button_play_stop;
     int input_address;
@@ -288,6 +293,22 @@ live_refresh(
         int const h = rect.h > 0 ? rect.h : edp_px(ui, 56);
         ToriRSChrome_PanelMove(ui->chrome, self->float_panel, (ui->chrome->surface_w - w) / 2,
             ui->chrome->surface_h - h - edp_px(ui, 12));
+    }
+    if( self->shown_dbg_serial != m->dbg_serial )
+    {
+        /* The Submit button says what a Submit meets: held threads keep
+         * their generation, and map and spawn changes aimed at a halted
+         * zone wait (the design's "Submit: 2 threads held"). */
+        char submit[64];
+        Editor_LiveDebugLine(m, text, sizeof(text));
+        ToriRSChrome_SetText(ui->chrome, self->label_debug, text);
+        if( m->dbg_threads > 0 )
+            snprintf(submit, sizeof(submit), "Submit (%u held)", (unsigned)m->dbg_threads);
+        else
+            snprintf(submit, sizeof(submit), "Submit");
+        ToriRSChrome_SetText(ui->chrome, self->button_run, submit);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_apply_now, m->dbg_waiting == 0);
+        self->shown_dbg_serial = m->dbg_serial;
     }
     if( self->shown_play_serial != m->play_serial || self->shown_run_serial != m->run_serial )
     {
@@ -701,6 +722,13 @@ live_activate(
         (void)Editor_Live_SubmitScripts(ui);
         return 1;
     }
+    if( widget == self->button_apply_now )
+    {
+        type = Editor_LiveEncodeDebug(&payload, 1, 0, 0, 0, 0);
+        live_send(ui, self, type, &payload);
+        Editor_UiStatus(ui, "Apply now: changes waiting on halted zones apply under the halt");
+        return 1;
+    }
     if( widget == self->button_submit_cancel )
     {
         type = Editor_LiveEncodeSubmitCancel(&payload, 0);
@@ -874,6 +902,7 @@ Editor_Live_RegisterWith(
     self->shown_run_serial = -1;
     self->shown_build_serial = -1;
     self->shown_play_serial = -1;
+    self->shown_dbg_serial = -1;
     self->log_follow = 1;
 
     self->panel = ToriRSChrome_PanelAdd(
@@ -881,6 +910,7 @@ Editor_Live_RegisterWith(
     assert(self->panel >= 0);
     self->label_status = ToriRSChrome_Label(ui->chrome, self->panel, "detached");
     self->label_run = ToriRSChrome_Label(ui->chrome, self->panel, "");
+    self->label_debug = ToriRSChrome_Label(ui->chrome, self->panel, "debugger: not on this server");
     self->progress = ToriRSChrome_Progress(ui->chrome, self->panel, "RUN", "", 0);
     ToriRSChrome_SetHidden(ui->chrome, self->progress, 1);
     self->input_address = ToriRSChrome_TextInput(ui->chrome, self->panel, "Address", "127.0.0.1:43594");
@@ -907,6 +937,9 @@ Editor_Live_RegisterWith(
     ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, 1);
     edp_button_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
     self->chord_serial = ui->hotkeys.serial;
+    self->button_apply_now = ToriRSChrome_Button(ui->chrome, self->panel, "Apply now");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_apply_now, "Apply changes waiting on halted zones, under the halt");
+    ToriRSChrome_SetDisabled(ui->chrome, self->button_apply_now, 1);
     self->button_packs = ToriRSChrome_Button(ui->chrome, self->panel, "Build packs");
     self->button_client = ToriRSChrome_Button(ui->chrome, self->panel, "Build client cache");
     ToriRSChrome_Separator(ui->chrome, self->panel);
@@ -1081,6 +1114,40 @@ int
 Editor_Live_SubmitScripts(struct EditorUi* ui)
 {
     return live_submit(ui, TORIRSMAPED_SUBMIT_SCRIPTS);
+}
+
+int
+Editor_Live_DebugBreak(
+    struct EditorUi* ui,
+    const char* scope)
+{
+    struct LivePanel* self;
+    struct ToriRSMapEdBuf payload;
+    uint32_t type;
+
+    assert(ui);
+    assert(scope);
+    self = Editor_UiPanelSelf(ui, "live");
+    if( !self )
+    {
+        Editor_UiStatus(ui, "Debug this: this window has no Live panel (no editor server)");
+        return -1;
+    }
+    if( self->model.state != TORIRSMAPED_LIVE_ATTACHED )
+    {
+        Editor_UiStatus(ui, "Debug this: no game server is attached (Submit launches the lane)");
+        return 0;
+    }
+    if( !self->model.dbg_known )
+    {
+        Editor_UiStatus(ui, "Debug this: the game server runs no debugger (it needs --debug-port)");
+        return 0;
+    }
+    memset(&payload, 0, sizeof(payload));
+    type = Editor_LiveEncodeDebugBreak(&payload, scope);
+    live_send(ui, self, type, &payload);
+    Editor_UiStatus(ui, "Debug this: %s; the next script for it stops at its first line", scope);
+    return 1;
 }
 
 int

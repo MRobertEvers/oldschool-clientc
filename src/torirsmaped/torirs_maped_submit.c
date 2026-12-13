@@ -124,6 +124,164 @@ jobs_submit_row(
         snprintf(job->rows[job->row_count++], sizeof(job->rows[0]), "%s", text);
 }
 
+/* ---- the debugger's repack (docs/SCRIPT_DEBUGGER.md §10) ------------------------
+ *
+ * A debugger launch asks the game server, which asks this editor server over
+ * the control link (CTL_FACT_REPACK_REQ): the request becomes a Submit with
+ * origin debugger in this queue -- so it waits behind a running Submit, joins
+ * a waiting one, and is owed its scripts when a full job absorbed it -- and
+ * the job that carries it answers CTL_REPACK_DONE when it ends. The request
+ * follows its job: to the job that superseded it while it waited, and to the
+ * scripts-only follow-up a full job owes it. */
+
+/** `file:line:` diagnostics of the build that just failed: its first error,
+ *  then the tail's other script lines (at most `max`). */
+static int
+jobs_debug_diagnostics(
+    const struct ToriRSMapEdJobs* jobs,
+    char rows[][192],
+    int max)
+{
+    int count = 0;
+
+    if( jobs->build_first_error[0] && count < max )
+        snprintf(rows[count++], 192, "%s", jobs->build_first_error);
+    for( int i = 0; i < jobs->build_tail_count && count < max; i++ )
+    {
+        const char* text = jobs->build_tail[(jobs->build_tail_head + i) % JOBS_BUILD_TAIL];
+        int seen = 0;
+        /* Errors only: a failed compile is followed by its warnings, which
+         * the debugger would show as the reason (2026-12-13, the e2e). */
+        if( !strstr(text, ".rs2:") || strstr(text, "warning:") )
+            continue;
+        if( strncmp(text, "sscompile: ", 11) == 0 )
+            text += 11;
+        for( int k = 0; k < count && !seen; k++ )
+            seen = strncmp(rows[k], text, 191) == 0;
+        if( !seen )
+            snprintf(rows[count++], 192, "%s", text);
+    }
+    return count;
+}
+
+static void
+jobs_debug_repack_answer(
+    struct ToriRSMapEd* maped,
+    uint32_t request,
+    uint32_t outcome,
+    const struct ToriRSMapEdSubmitJob* job)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    struct ToriRSMapEdBuf payload;
+    char diagnostics[16][192];
+    int count = 0;
+    char line[640];
+
+    if( outcome == TORIRSMAPED_SUBMIT_FAILED )
+        count = jobs_debug_diagnostics(jobs, diagnostics, 16);
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEd_PutU32(&payload, request);
+    ToriRSMapEd_PutU32(&payload, outcome);
+    ToriRSMapEd_PutU32(&payload, jobs->pair_running);
+    ToriRSMapEd_PutString(&payload, job->message);
+    if( outcome == TORIRSMAPED_SUBMIT_FAILED )
+    {
+        ToriRSMapEd_PutU32(&payload, (uint32_t)count);
+        for( int i = 0; i < count; i++ )
+            ToriRSMapEd_PutString(&payload, diagnostics[i]);
+    }
+    else
+    {
+        ToriRSMapEd_PutU32(&payload, (uint32_t)job->row_count);
+        for( int i = 0; i < job->row_count; i++ )
+            ToriRSMapEd_PutString(&payload, job->rows[i]);
+    }
+    (void)live_send(maped, TORIRSMAPED_CTL_REPACK_DONE, &payload);
+    ToriRSMapEd_BufFree(&payload);
+    snprintf(line, sizeof(line), "debugger: the repack it asked for (request %u) ended %s, by Submit #%u",
+        (unsigned)request, outcome == 7 ? "cancelled" : ToriRSMapEd_SubmitOutcomeName(outcome), (unsigned)job->id);
+    live_line(maped, line, (uint32_t)strlen(line));
+}
+
+/** Every repack carried by job `from` is carried by `to` now. */
+static void
+jobs_debug_repack_follow(
+    struct ToriRSMapEdJobs* jobs,
+    uint32_t from,
+    uint32_t to)
+{
+    for( int i = 0; i < jobs->dbg_repack_count; i++ )
+        if( jobs->dbg_repacks[i].job == from )
+            jobs->dbg_repacks[i].job = to;
+}
+
+/** Job `job` ended with `outcome` (state CANCELLED: outcome 7 on the wire):
+ *  the repacks it carries are answered, unless `follow_up` (a scripts-only
+ *  job it owes) carries them on. */
+static void
+jobs_debug_repack_job_ended(
+    struct ToriRSMapEd* maped,
+    const struct ToriRSMapEdSubmitJob* job,
+    uint32_t outcome,
+    uint32_t follow_up)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    int kept = 0;
+
+    for( int i = 0; i < jobs->dbg_repack_count; i++ )
+    {
+        if( jobs->dbg_repacks[i].job != job->id )
+        {
+            jobs->dbg_repacks[kept++] = jobs->dbg_repacks[i];
+            continue;
+        }
+        if( follow_up )
+        {
+            jobs->dbg_repacks[i].job = follow_up;
+            jobs->dbg_repacks[kept++] = jobs->dbg_repacks[i];
+            continue;
+        }
+        jobs_debug_repack_answer(maped, jobs->dbg_repacks[i].request, outcome, job);
+    }
+    jobs->dbg_repack_count = kept;
+}
+
+/** CTL_FACT_REPACK_REQ: queue the Submit, origin debugger. */
+static void
+jobs_debug_repack_request(
+    struct ToriRSMapEd* maped,
+    uint32_t request,
+    uint32_t scope,
+    const char* why)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    char line[256];
+
+    snprintf(line, sizeof(line), "debugger: a %s asks for a %s Submit (request %u): Scripts repack requested by the "
+                                 "debugger",
+        why && why[0] ? why : "launch", scope == TORIRSMAPED_SUBMIT_SCRIPTS ? "scripts-only" : "full",
+        (unsigned)request);
+    live_line(maped, line, (uint32_t)strlen(line));
+    if( jobs->dbg_repack_count == (int)(sizeof(jobs->dbg_repacks) / sizeof(jobs->dbg_repacks[0])) )
+    {
+        /* Never left unanswered: the oldest is told it was dropped. */
+        struct ToriRSMapEdSubmitJob none;
+        memset(&none, 0, sizeof(none));
+        snprintf(none.message, sizeof(none.message), "too many repacks are waiting; this one was dropped");
+        jobs_debug_repack_answer(maped, jobs->dbg_repacks[0].request, 7, &none);
+        memmove(&jobs->dbg_repacks[0], &jobs->dbg_repacks[1],
+            (size_t)(jobs->dbg_repack_count - 1) * sizeof(jobs->dbg_repacks[0]));
+        jobs->dbg_repack_count--;
+    }
+    /* Registered first, under the id the request is about to get: a job that
+     * cannot run (handed back) ends inside jobs_submit_request. */
+    jobs->dbg_repacks[jobs->dbg_repack_count].request = request;
+    jobs->dbg_repacks[jobs->dbg_repack_count].job = jobs->submit_next_id + 1;
+    jobs->dbg_repack_count++;
+    jobs_submit_request(maped, scope == 0 ? TORIRSMAPED_SUBMIT_EVERYTHING : TORIRSMAPED_SUBMIT_SCRIPTS,
+        TORIRSMAPED_SUBMIT_FROM_DEBUGGER, 0, request);
+}
+
 /* ---- the queue -------------------------------------------------------------- */
 
 /** The running job ended (`outcome`, its sentence in job->message): it is
@@ -155,6 +313,10 @@ jobs_submit_finish(
     jobs->submit_last = *job;
     memset(&jobs->submit_running, 0, sizeof(jobs->submit_running));
     jobs->submit_cancelling = 0;
+    /* A debugger's repack it carries is answered now, or follows the
+     * scripts-only job owed to it (the next id given out). */
+    jobs_debug_repack_job_ended(maped, &jobs->submit_last, state == TORIRSMAPED_SUBMIT_CANCELLED ? 7u : outcome,
+        owed ? jobs->submit_next_id + 1 : 0);
     if( owed )
     {
         char line[160];
@@ -313,6 +475,7 @@ jobs_submit_request(
         job.queued_ms = waiting->queued_ms;
         waiting->state = TORIRSMAPED_SUBMIT_SUPERSEDED;
         waiting->superseded_by = job.id;
+        jobs_debug_repack_follow(jobs, waiting->id, job.id);
         waiting->elapsed_ms = (uint32_t)(jobs_now_ms() - waiting->queued_ms);
         snprintf(waiting->message, sizeof(waiting->message),
             "Submit #%u joined Submit #%u, which builds everything saved when it starts", (unsigned)waiting->id,
@@ -464,6 +627,7 @@ jobs_submit_cancel(
         snprintf(job.message, sizeof(job.message), "Submit #%u was cancelled before it started", (unsigned)id);
         jobs_submit_broadcast(maped, &job);
         live_line(maped, job.message, (uint32_t)strlen(job.message));
+        jobs_debug_repack_job_ended(maped, &job, 7u, 0);
         return 1;
     }
     if( id == 0 || id != jobs->submit_running.id )
@@ -750,6 +914,38 @@ handle_submit(
             send_buf(session, TORIRSMAPED_FACT_LIVE_LINE, &payload);
             ToriRSMapEd_BufFree(&payload);
         }
+        return;
+    }
+    if( type == TORIRSMAPED_REQ_LIVE_DEBUG )
+    {
+        /* A Debug- action or Apply now from a window, on to the game server
+         * (CTL_DEBUG_REQ / CTL_APPLY_PENDING); its sentence and the new debug
+         * state come back from there. */
+        uint32_t const what = ToriRSMapEd_GetU32(&reader);
+        uint32_t const action = ToriRSMapEd_GetU32(&reader);
+        uint32_t const a = ToriRSMapEd_GetU32(&reader);
+        uint32_t const b = ToriRSMapEd_GetU32(&reader);
+        uint32_t const c = ToriRSMapEd_GetU32(&reader);
+        char scope[160] = "";
+        struct ToriRSMapEdBuf payload;
+        /* A Debug break on a scope names it after the ints (Debug this). */
+        if( what == 0 && action == TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE )
+            ToriRSMapEd_GetString(&reader, scope, sizeof(scope));
+        if( !ToriRSMapEd_ReaderDone(&reader) || what > 1 )
+        {
+            session->alive = 0;
+            return;
+        }
+        memset(&payload, 0, sizeof(payload));
+        ToriRSMapEd_PutU32(&payload, action);
+        ToriRSMapEd_PutU32(&payload, a);
+        ToriRSMapEd_PutU32(&payload, b);
+        ToriRSMapEd_PutU32(&payload, c);
+        if( what == 0 && action == TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE )
+            ToriRSMapEd_PutString(&payload, scope);
+        if( !live_send(maped, what == 0 ? TORIRSMAPED_CTL_DEBUG_REQ : TORIRSMAPED_CTL_APPLY_PENDING, &payload) )
+            live_unavailable(maped, "debug: no game server is attached");
+        ToriRSMapEd_BufFree(&payload);
         return;
     }
     /* TORIRSMAPED_REQ_LIVE_RESTART: Restart world. */

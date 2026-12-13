@@ -402,6 +402,26 @@ struct ToriRSMapEdJobs
     int run_times_loaded;
     int64_t progress_sent_ms;
     char progress_detail[160];
+
+    /* ---- the debugger (torirs_maped_submit.c; docs/SCRIPT_DEBUGGER.md §10) ---- */
+    /** Repacks the game server asked for on a debugger's behalf
+     *  (CTL_FACT_REPACK_REQ), each with the Submit job that carries it now
+     *  (it follows the job that supersedes or owes it). */
+    struct
+    {
+        uint32_t request;
+        uint32_t job;
+    } dbg_repacks[8];
+    int dbg_repack_count;
+    /** The last CTL_FACT_DEBUG_STATE, relayed to windows as FACT_LIVE_DEBUG,
+     *  and the numbers the Live log narrates when they change. */
+    struct ToriRSMapEdBuf dbg_state;
+    int dbg_known;
+    uint32_t dbg_clients;
+    uint32_t dbg_generation;
+    uint32_t dbg_threads;
+    uint32_t dbg_zones;
+    uint32_t dbg_waiting;
 };
 
 static void jobs_run_step_enter(struct ToriRSMapEd* maped, uint32_t step);

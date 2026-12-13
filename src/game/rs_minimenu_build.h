@@ -329,7 +329,7 @@ static inline const char*
 RS_Minimenu_MapeditLinkLabel(int link)
 {
     static const char* const k_labels[RS_MAPEDIT_LINK_COUNT] = { "Open trigger", "Add trigger", "Open config",
-        "Open spawn row", "What is here", "Debug this (needs the debugger link)" };
+        "Open spawn row", "What is here", "Debug this" };
     return link >= 0 && link < RS_MAPEDIT_LINK_COUNT ? k_labels[link] : "";
 }
 

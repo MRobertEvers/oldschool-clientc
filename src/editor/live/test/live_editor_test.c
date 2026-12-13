@@ -1227,7 +1227,7 @@ world_pair_checks(
         Editor_LiveEncodeAttach(&payload, 1, "", "");
         send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
         check(wait_state(&w, TORIRSMAPED_LIVE_FAILED, 15000)
-                  && strstr(w.model.message, "speaks control version 1, this editor 2") != NULL,
+                  && strstr(w.model.message, "speaks control version 1, this editor 3") != NULL,
             "world: a version-1 game server is refused, saying so (it would reload the folder it booted)");
         if( !strstr(w.model.message, "control version 1") )
             fprintf(stderr, "  status: %s\n", w.model.message);

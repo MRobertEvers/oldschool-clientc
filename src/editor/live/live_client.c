@@ -373,6 +373,51 @@ Editor_LiveModelApply(
         live_log(model, "> %s", line);
         return 1;
     }
+    if( type == TORIRSMAPED_FACT_LIVE_DEBUG )
+    {
+        /* The server's CTL_FACT_DEBUG_STATE as it came: its counts, the rows
+         * skipped (torirs_server_control.h). Empty: the link went, and with
+         * it the debugger. */
+        uint32_t v[5] = { 0, 0, 0, 0, 0 };
+        uint32_t rows;
+        if( length == 0 )
+        {
+            model->dbg_known = 0;
+            model->dbg_clients = model->dbg_threads = model->dbg_zones = model->dbg_waiting = 0;
+            model->dbg_serial++;
+            return 1;
+        }
+        v[0] = ToriRSMapEd_GetU32(&reader);
+        v[1] = ToriRSMapEd_GetU32(&reader);
+        (void)ToriRSMapEd_GetU32(&reader);
+        v[2] = ToriRSMapEd_GetU32(&reader);
+        rows = v[2] < 64 ? v[2] : 64;
+        for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+        {
+            char text[256];
+            for( int k = 0; k < 3; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            for( int k = 0; k < 4; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+        }
+        v[3] = ToriRSMapEd_GetU32(&reader);
+        rows = v[3] < 64 ? v[3] : 64;
+        for( uint32_t i = 0; i < 3 * rows && !reader.bad; i++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+        v[4] = ToriRSMapEd_GetU32(&reader);
+        if( reader.bad )
+            return -1;
+        model->dbg_known = 1;
+        model->dbg_clients = v[0];
+        model->dbg_generation = v[1];
+        model->dbg_threads = v[2];
+        model->dbg_zones = v[3];
+        model->dbg_waiting = v[4];
+        model->dbg_serial++;
+        return 1;
+    }
     if( type == TORIRSMAPED_FACT_LIVE_PLAY )
     {
         struct Editor_LiveModel next = *model;
@@ -534,6 +579,58 @@ Editor_LiveEncodeSubmitCancel(
     assert(out);
     ToriRSMapEd_PutU32(out, id);
     return TORIRSMAPED_REQ_SUBMIT_CANCEL;
+}
+
+uint32_t
+Editor_LiveEncodeDebug(
+    struct ToriRSMapEdBuf* out,
+    uint32_t what,
+    uint32_t action,
+    int32_t a,
+    int32_t b,
+    int32_t c)
+{
+    assert(out);
+    assert(what <= 1);
+    ToriRSMapEd_PutU32(out, what);
+    ToriRSMapEd_PutU32(out, action);
+    ToriRSMapEd_PutU32(out, (uint32_t)a);
+    ToriRSMapEd_PutU32(out, (uint32_t)b);
+    ToriRSMapEd_PutU32(out, (uint32_t)c);
+    return TORIRSMAPED_REQ_LIVE_DEBUG;
+}
+
+uint32_t
+Editor_LiveEncodeDebugBreak(
+    struct ToriRSMapEdBuf* out,
+    const char* scope)
+{
+    assert(scope);
+    (void)Editor_LiveEncodeDebug(out, 0, TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE, 0, 0, 0);
+    ToriRSMapEd_PutString(out, scope);
+    return TORIRSMAPED_REQ_LIVE_DEBUG;
+}
+
+void
+Editor_LiveDebugLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size)
+{
+    assert(model);
+    assert(out);
+    if( !model->dbg_known )
+    {
+        snprintf(out, out_size, "debugger: not on this server");
+        return;
+    }
+    if( !model->dbg_clients && !model->dbg_threads && !model->dbg_waiting )
+    {
+        snprintf(out, out_size, "debugger: none attached (scripts gen %u)", (unsigned)model->dbg_generation);
+        return;
+    }
+    snprintf(out, out_size, "debugger: %u attached, %u held, gen %u, %u waiting", (unsigned)model->dbg_clients,
+        (unsigned)model->dbg_threads, (unsigned)model->dbg_generation, (unsigned)model->dbg_waiting);
 }
 
 uint32_t
