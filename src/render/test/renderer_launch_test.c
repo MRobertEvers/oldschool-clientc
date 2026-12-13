@@ -244,12 +244,22 @@ test_fallback_chain_es3_es2_soft3d(void)
     TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_OPENGL3, DESKTOP_BUILT) ==
                     TORIRS_RENDERER_KIND_SOFTWARE,
         "desktop GL -> Soft3D, as before");
-    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2, WEB_BUILT) == TORIRS_RENDERER_KIND_SOFTWARE,
-        "WebGL2 -> Soft3D, as before");
-    /* Each lane's default falls back to the default before it. */
+    /* A browser that refuses WebGL 2 often still gives WebGL 1. */
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2, WEB_BUILT) == TORIRS_RENDERER_KIND_WEBGL1,
+        "WebGL2 -> WebGL1");
     TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_DEPTH, WEB_BUILT) ==
+                    TORIRS_RENDERER_KIND_WEBGL1_DEPTH,
+        "WebGL2 z-buffer -> WebGL1 z-buffer");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_OS241TFA, WEB_BUILT) ==
+                    TORIRS_RENDERER_KIND_WEBGL1,
+        "WebGL2 Post-TFA -> the WebGL1 painter");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL1_DEPTH, WEB_BUILT) ==
                     TORIRS_RENDERER_KIND_SOFTWARE,
-        "WebGL2 z-buffer -> Soft3D");
+        "WebGL1 z-buffer -> Soft3D");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_DEPTH, BIT(SOFTWARE) | BIT(WEBGL2_DEPTH)) ==
+                    TORIRS_RENDERER_KIND_SOFTWARE,
+        "WebGL2 z-buffer with no WebGL1 built -> Soft3D");
+    /* Each other lane's default falls back to the default before it. */
     TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_OPENGL3_DEPTH, DESKTOP_BUILT) ==
                     TORIRS_RENDERER_KIND_SOFTWARE,
         "OpenGL 3 z-buffer -> Soft3D");
