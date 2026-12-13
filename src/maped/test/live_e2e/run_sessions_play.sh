@@ -9,7 +9,9 @@
 #   2. `play` in each: the session's play client (the real client, headless)
 #      logs in through that session's game server -- torirs_extras's lists
 #      models past 65535, which its JS5 reference table must not refuse;
-#   3. the sessions are closed as an editor closes them, and nothing of
+#   3. a game server that dies is started again once; a SIGKILLed editor
+#      server takes its game server and play client with it;
+#   4. the sessions are closed as an editor closes them, and nothing of
 #      theirs is left running.
 #
 # The repository's own OSRS-Content is the tree (only read: a pair build
@@ -91,6 +93,22 @@ second=$(srv)
 n=0; while [ $n -lt 30 ]; do grep -q "left down" "$dir/maped_torirs.log" && break; n=$((n + 1)); sleep 1; done
 check "a second death within a minute is reported and left down" \
     $(grep -q "left down" "$dir/maped_torirs.log" && echo 1 || echo 0) "$(grep -h 'left down' "$dir/maped_torirs.log" | head -1 | cut -c1-120)"
+
+# An editor server that is SIGKILLed (nothing of it runs to stop anything)
+# takes its game server and play client with it (PR_SET_PDEATHSIG).
+extras_maped=${pids##* }
+extras_server=$(pgrep -f "torirsserver $gb " 2>/dev/null | head -n 1)
+extras_play=$(pgrep -f "$repo/build/sessions/torirs_extras/" 2>/dev/null | head -n 1)
+kill -9 "$extras_maped" 2>/dev/null
+wait "$extras_maped" 2>/dev/null
+n=0; while [ $n -lt 20 ]; do
+    [ -z "$(pgrep -f "torirsserver $gb " 2>/dev/null)" ] && [ -z "$(pgrep -f "$repo/build/sessions/torirs_extras/" 2>/dev/null)" ] && break
+    n=$((n + 1)); sleep 0.5
+done
+check "a SIGKILLed editor server's game server and play client end with it" \
+    $([ -n "$extras_server" ] && [ -z "$(pgrep -f "torirsserver $gb " 2>/dev/null)" ] \
+      && [ -z "$(pgrep -f "$repo/build/sessions/torirs_extras/" 2>/dev/null)" ] && echo 1 || echo 0) \
+    "server ${extras_server:-none} play ${extras_play:-none} after $((n / 2))s"
 
 kill -TERM $pids 2>/dev/null
 for p in $pids; do wait "$p" 2>/dev/null; done
