@@ -442,10 +442,14 @@ ToriRSServer_ReloadConfigKindLive(
         return 1;
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARBIT )
         snprintf(why, why_size, "the bank's ranges and the varp layout are derived from it at boot");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER )
+        snprintf(why, why_size, "read at boot with the content symbols; players' varps are laid out "
+                                "by it and their saves hold the values");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_INV )
+        snprintf(why, why_size, "read at boot with the content symbols; live containers keep the "
+                                "size and scope they were made with");
     else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS ||
              config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_INV ||
              config_kind == RSCACHE_DAT2_CONFIG_KIND_IDENTKIT )
         snprintf(why, why_size, "read at boot with the content symbols (ToriRSServer_ContentLoad)");
     else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_DBROW ||

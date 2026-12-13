@@ -522,7 +522,7 @@ if part restart; then
     say "Submit (restart) took ${restart_ms} ms: $(grep '^submit #.*: done' "$dir/run_restart.log" | tail -1)"
     check "Submit (restart): its build applied nothing, at the restart step" \
         $(ok $(echo "$run_done" | grep -q "step 8, 'nothing applied: the game server must restart"; echo $?)) "$run_done"
-    check "it names the changed kind (enum) and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config kind [0-9]* changed: read at boot'; echo $?)) \
+    check "it names the changed kind (enum), the record and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config enum enum_3504 changed: read at boot'; echo $?)) \
         "$(grep 'restart needed' "$dir/run_restart.log" | head -1)"
     check "the server told its players and stopped (CTL_RESTART)" \
         $(ok $(grep -q "restart: told 1 player(s); saving them and stopping" "$dir/run_restart.log"; echo $?)) \
