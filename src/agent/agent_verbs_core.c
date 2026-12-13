@@ -1135,6 +1135,23 @@ agent_shot_write(
     return 1;
 }
 
+/** 1 when `a` and `b` name one file, '/' and '\\' alike (the read-back
+ *  writes `<dir>/<name>` from a Windows path that said `<dir>\\<name>`). */
+static int
+agent_same_path(
+    const char* a,
+    const char* b)
+{
+    for( ; *a && *b; a++, b++ )
+    {
+        char const x = *a == '\\' ? '/' : *a;
+        char const y = *b == '\\' ? '/' : *b;
+        if( x != y )
+            return 0;
+    }
+    return *a == *b;
+}
+
 static int
 shot_step(
     struct AgentCtx* ctx,
@@ -1187,7 +1204,7 @@ shot_step(
                 Agent_ReplyError(ctx, "the renderer's read-back refused %s (the client log says why)", op->path);
                 return 1;
             }
-            if( strcmp(written, op->path) != 0 )
+            if( !agent_same_path(written, op->path) )
             {
                 /* Cut to the screenshot slot's folder or name limit: the
                  * picture goes to `written`, which is not what was asked. */
