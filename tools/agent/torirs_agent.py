@@ -436,30 +436,96 @@ def private_manifest(manifest, content, out_path):
     return out_path
 
 
+def _git(*args, **kw):
+    return subprocess.run(["git"] + list(args), capture_output=True, text=True, **kw)
+
+
+def content_git_dir(source=None, repo_root=REPO_ROOT):
+    """The git directory of the content repository to make a worktree of, and
+    the commit to check out, as (git_dir, commit). `source` names a content
+    checkout; without it, this repository's OSRS-Content -- its own checkout
+    when the submodule is checked out, else the module the main repository
+    keeps (`<git common dir>/modules/OSRS-Content`; a fresh package worktree
+    has an empty OSRS-Content folder, and git run in it would find the MAIN
+    repository instead). The commit is the one the main repository pins
+    (its OSRS-Content gitlink), else the content repository's HEAD.
+    RuntimeError when no content repository is found."""
+    def is_content(git_dir):
+        if not git_dir or not os.path.isdir(git_dir):
+            return False
+        probe = _git("--git-dir", git_dir, "cat-file", "-e", "HEAD:osrs-content/meta.ini")
+        return probe.returncode == 0
+    candidates = []
+    if source:
+        top = _git("-C", source, "rev-parse", "--show-toplevel")
+        if top.returncode == 0 and os.path.normcase(os.path.abspath(top.stdout.strip())) == os.path.normcase(
+                os.path.abspath(source)):
+            gd = _git("-C", source, "rev-parse", "--absolute-git-dir")
+            candidates.append(gd.stdout.strip() if gd.returncode == 0 else None)
+        if not any(is_content(c) for c in candidates):
+            raise RuntimeError("--from %s is not a checkout of the content repository (no osrs-content/meta.ini "
+                               "at its top)" % source)
+    else:
+        own = os.path.join(repo_root, "OSRS-Content")
+        top = _git("-C", own, "rev-parse", "--show-toplevel")
+        if top.returncode == 0 and os.path.normcase(os.path.abspath(top.stdout.strip())) == os.path.normcase(
+                os.path.abspath(own)):
+            gd = _git("-C", own, "rev-parse", "--absolute-git-dir")
+            if gd.returncode == 0:
+                candidates.append(gd.stdout.strip())
+        common = _git("-C", repo_root, "rev-parse", "--git-common-dir")
+        if common.returncode == 0:
+            path = common.stdout.strip()
+            if not os.path.isabs(path):
+                path = os.path.join(repo_root, path)
+            candidates.append(os.path.join(os.path.abspath(path), "modules", "OSRS-Content"))
+    git_dir = next((c for c in candidates if is_content(c)), None)
+    if not git_dir:
+        raise RuntimeError("no content repository found for %s: its OSRS-Content is not checked out and the "
+                           "main repository keeps no modules/OSRS-Content; give --from <a content checkout>"
+                           % repo_root)
+    commit = None
+    if not source:
+        pin = _git("-C", repo_root, "ls-tree", "HEAD", "OSRS-Content")
+        parts = pin.stdout.split()
+        if pin.returncode == 0 and len(parts) >= 3 and parts[1] == "commit":
+            have = _git("--git-dir", git_dir, "cat-file", "-e", parts[2] + "^{commit}")
+            commit = parts[2] if have.returncode == 0 else None
+    if not commit:
+        commit = _git("--git-dir", git_dir, "rev-parse", "HEAD").stdout.strip()
+    return git_dir, commit
+
+
 def make_content(dest, source_repo=None, copy=False):
     """A private content tree under DEST (see the module's help). Returns its
     path."""
-    source_repo = os.path.abspath(source_repo or os.path.join(REPO_ROOT, "OSRS-Content"))
     dest = os.path.abspath(dest)
     tree = os.path.join(dest, "osrs-content")
     if os.path.exists(dest) and os.listdir(dest):
         raise RuntimeError("%s exists and is not empty" % dest)
-    os.makedirs(dest, exist_ok=True)
     started = time.time()
     if copy:
         if os.name == "nt":
             raise RuntimeError("--copy is for POSIX (cp --reflink); on Windows use the git worktree")
+        source_repo = os.path.abspath(source_repo or os.path.join(REPO_ROOT, "OSRS-Content"))
+        if not os.path.isfile(os.path.join(source_repo, "osrs-content", "meta.ini")):
+            raise RuntimeError("%s holds no osrs-content tree to copy" % source_repo)
+        os.makedirs(dest, exist_ok=True)
         subprocess.check_call(["cp", "-a", "--reflink=auto", os.path.join(source_repo, "osrs-content"), tree])
+        origin = source_repo
     else:
+        git_dir, commit = content_git_dir(source_repo)
+        os.makedirs(dest, exist_ok=True)
         # The whole content repository's worktree: osrs-content is inside it.
         checkout = os.path.join(dest, "repo")
-        subprocess.check_call(["git", "-C", source_repo, "-c", "core.longpaths=true", "worktree", "add",
-                               "--detach", checkout, "HEAD"])
+        subprocess.check_call(["git", "--git-dir", git_dir, "-c", "core.longpaths=true", "worktree", "add",
+                               "--detach", checkout, commit])
         tree = os.path.join(checkout, "osrs-content")
+        origin = git_dir
     with open(os.path.join(dest, PRIVATE_MARK), "w", encoding="utf-8") as mark:
         mark.write("an agent's private content tree, made %s from %s; remove a worktree with "
-                   "`git -C %s worktree remove --force %s`\n" % (time.ctime(), source_repo, source_repo,
-                                                                 os.path.join(dest, "repo")))
+                   "`git --git-dir %s worktree remove --force %s`\n" % (time.ctime(), origin, origin,
+                                                                       os.path.join(dest, "repo")))
     print(json.dumps({"content": tree, "seconds": round(time.time() - started, 1)}, indent=2))
     return tree
 
@@ -542,6 +608,37 @@ def start(manifest, window=None, port_file=None, exe=None, log=None, wait=180.0,
     info["hello"] = agent.hello()
     if not ready.get("ok"):
         info["error"] = "the client listens but had not booted after %.0f s: %s" % (wait, ready.get("error", ""))
+        return agent, info
+    # An editor opens when its editor server answers, a moment after the
+    # window boots: until then an editor verb (external_editor, the first call
+    # an agent makes) has no editor to answer. Wait for it, so the first call
+    # always lands.
+    if editor_content:
+        last = None
+        while True:
+            try:
+                last = agent.call("editor", timeout=30.0)
+            except AgentError as refusal:
+                last = refusal.reply
+            if last.get("ok") and last.get("revconfig") is not None:
+                info["revconfig"] = last.get("revconfig")
+                break
+            # A refused session (another editor holds the revconfig) says so
+            # in the log and never opens: no need to wait it out.
+            try:
+                with open(log, "rb") as text:
+                    refused = [line for line in text.read().decode("utf-8", "replace").splitlines()
+                               if "the editor did not open" in line or "map editor is disabled" in line]
+            except OSError:
+                refused = []
+            if refused:
+                info["error"] = refused[-1].strip()
+                break
+            if process.poll() is not None or time.time() > deadline:
+                info["error"] = ("the editor did not open within %.0f s (%s); its output is in %s"
+                                 % (wait, (last or {}).get("error", "no editor yet"), log))
+                break
+            time.sleep(0.25)
     return agent, info
 
 
