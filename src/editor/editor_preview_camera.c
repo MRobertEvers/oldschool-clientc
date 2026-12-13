@@ -1,5 +1,7 @@
 #include "editor/editor_preview_camera.h"
 
+#include "editor/editor_pointer.h"
+
 #include <assert.h>
 #include <string.h>
 
@@ -25,6 +27,8 @@ EditorPreviewCamera_Invalidate(
         return;
     camera->pitch = EDITOR_PREVIEW_DEFAULT_PITCH;
     camera->yaw = EDITOR_PREVIEW_DEFAULT_YAW;
+    camera->pan_x = 0;
+    camera->pan_y = 0;
     camera->fit_pending = true;
 }
 
@@ -35,10 +39,40 @@ EditorPreviewCamera_Orbit(
     int yaw_step)
 {
     assert(camera);
-    /* Wrapping, not clamped: the well is a turntable and a model seen from
-     * behind is a legitimate thing to want. */
-    camera->pitch = (camera->pitch + pitch_step) & 2047;
+    /* The yaw wraps: the well is a turntable and a model seen from behind
+     * is a legitimate thing to want. The pitch stops short of the poles: a
+     * middle-drag swept past straight down used to carry on over the top and
+     * draw the model upside down, which reads as a broken model and has to
+     * be swept all the way back. */
+    camera->pitch = EditorPointer_PitchStep(camera->pitch, pitch_step);
     camera->yaw = (camera->yaw + yaw_step) & 2047;
+    EditorPreviewCamera_Invalidate(camera, true);
+}
+
+void
+EditorPreviewCamera_Pan(
+    struct EditorPreviewCamera* camera,
+    int dx,
+    int dy)
+{
+    int x;
+    int y;
+
+    assert(camera);
+    x = camera->pan_x + dx;
+    y = camera->pan_y + dy;
+    if( x > EDITOR_PREVIEW_PAN_MAX )
+        x = EDITOR_PREVIEW_PAN_MAX;
+    if( x < -EDITOR_PREVIEW_PAN_MAX )
+        x = -EDITOR_PREVIEW_PAN_MAX;
+    if( y > EDITOR_PREVIEW_PAN_MAX )
+        y = EDITOR_PREVIEW_PAN_MAX;
+    if( y < -EDITOR_PREVIEW_PAN_MAX )
+        y = -EDITOR_PREVIEW_PAN_MAX;
+    if( x == camera->pan_x && y == camera->pan_y )
+        return;
+    camera->pan_x = x;
+    camera->pan_y = y;
     EditorPreviewCamera_Invalidate(camera, true);
 }
 

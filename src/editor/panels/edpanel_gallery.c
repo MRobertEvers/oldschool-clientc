@@ -748,7 +748,8 @@ gallery_event(
     }
     if( event->kind == TORIRS_CHROME_EVENT_GRAPH_WHEEL )
     {
-        self->first_row += event->value;
+        /* A notch up (positive) shows earlier rows, as a list does. */
+        self->first_row -= event->value;
         return 1;
     }
     if( event->kind == TORIRS_CHROME_EVENT_GRAPH_SCROLL )

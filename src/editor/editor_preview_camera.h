@@ -57,14 +57,24 @@ enum
      *  reference's aspect, a little over 5x it). */
     EDITOR_PREVIEW_SPRITE_W = 640,
     EDITOR_PREVIEW_SPRITE_H = 512,
+    /** How far a pan may take the model's middle off the well's: inside the
+     *  sprite's smaller half, so the middle can never leave the picture the
+     *  well is cut from and the model cannot be lost off its edge. */
+    EDITOR_PREVIEW_PAN_MAX = 240,
 };
 
 struct EditorPreviewCamera
 {
-    /** Pitch and yaw, 0..2047, wrapping. */
+    /** Pitch and yaw, 0..2047. The yaw wraps; the pitch stops short of
+     *  straight down and straight up (EDITOR_POINTER_PITCH_LIMIT). */
     int pitch;
     int yaw;
     int zoom;
+    /** Where the model's middle sits off the well's middle, well px (+x
+     *  right, +y down): Shift+middle-drag moves it, a new pick or Reset view
+     *  puts it back. Kept inside EDITOR_PREVIEW_PAN_MAX. */
+    int pan_x;
+    int pan_y;
     /** The well's content changed and has to be rendered again. */
     bool dirty;
     /** The next render should choose a zoom that frames what it is given. */
@@ -93,12 +103,21 @@ EditorPreviewCamera_Invalidate(
     struct EditorPreviewCamera* camera,
     bool same_model);
 
-/** Orbit by `pitch_step` / `yaw_step`, wrapping. Either may be 0. */
+/** Orbit by `pitch_step` / `yaw_step`: the yaw wrapping, the pitch held
+ *  inside EDITOR_POINTER_PITCH_LIMIT. Either may be 0. */
 void
 EditorPreviewCamera_Orbit(
     struct EditorPreviewCamera* camera,
     int pitch_step,
     int yaw_step);
+
+/** Move the model across the well by (`dx`, `dy`) well px, clamped to
+ *  EDITOR_PREVIEW_PAN_MAX each way. */
+void
+EditorPreviewCamera_Pan(
+    struct EditorPreviewCamera* camera,
+    int dx,
+    int dy);
 
 /** Step the zoom in (negative) or out (positive), by fiftieths, clamped. */
 void

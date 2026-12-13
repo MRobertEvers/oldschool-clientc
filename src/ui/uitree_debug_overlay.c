@@ -15,6 +15,10 @@
 #include "torirs_chrome_icons.h"
 
 #include "mem/torirs_mem.h"
+/* Inline arithmetic only, on the C library's math: the editor's pointer
+ * convention, which the wheel over a MODELVIEW follows
+ * (ToriRSChrome_WheelFrame). */
+#include "editor/editor_pointer.h"
 
 #include <math.h>
 #include <stdio.h>

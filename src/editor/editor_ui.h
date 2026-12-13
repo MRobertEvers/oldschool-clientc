@@ -527,6 +527,9 @@ struct EditorUiAppServices
     /** Zoom it by a pinch's ratio, 65536 = 1 (> 1 closer). NULL member:
      *  nothing happens. */
     void (*preview_zoom)(void* user_data, int ratio_q16);
+    /** Slide the model across the well by (dx, dy) well px (Shift+middle-
+     *  drag). NULL member: nothing happens. */
+    void (*preview_pan)(void* user_data, int dx, int dy);
     /** 1 while the world is busy: a load in flight, or a square open still
      *  pending. NULL member: never busy. */
     int (*world_busy)(void* user_data);

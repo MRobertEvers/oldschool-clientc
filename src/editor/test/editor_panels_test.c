@@ -22,6 +22,7 @@
 #include "editor/builder/builder_ssc.h"
 #include "editor/editor_host.h"
 #include "editor/editor_panel.h"
+#include "editor/editor_pointer.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_view.h"
 #include "editor/live/live_client.h"
@@ -2205,11 +2206,11 @@ test_picker_gestures(
     f.px_per_notch = 48;
     CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "a mouse wheel over the well is taken");
     frame();
-    CHECK(fabs(picker->zoom / (zoom * 1.25) - 1.0) < 1e-9, "a mouse notch is still one x1.25 step (%.3f -> %.3f)", zoom,
-        picker->zoom);
+    CHECK(fabs(picker->zoom / (zoom / 1.25) - 1.0) < 1e-9, "a mouse notch down is still one x1.25 step out (%.3f -> %.3f)",
+        zoom, picker->zoom);
 
     /* ctrl+wheel zooms continuously: a quarter notch is a quarter of the
-     * ratio, in the plain wheel's direction (down is in). */
+     * ratio, in the plain wheel's direction (up is in, as in the World). */
     zoom = picker->zoom;
     memset(&f, 0, sizeof(f));
     f.x = sx;
@@ -2220,7 +2221,7 @@ test_picker_gestures(
     f.trackpad = 1;
     CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "ctrl+wheel over the well is taken");
     frame();
-    CHECK(fabs(picker->zoom / (zoom * pow(1.25, 0.25)) - 1.0) < 1e-4, "ctrl + a quarter notch zooms by 1.25^0.25 (%.4f -> %.4f)",
+    CHECK(fabs(picker->zoom / (zoom * pow(1.25, -0.25)) - 1.0) < 1e-4, "ctrl + a quarter notch down zooms by 1.25^-0.25 (%.4f -> %.4f)",
         zoom, picker->zoom);
     /* ...and with only an integer wheel (no exact deltas), a whole step. */
     zoom = picker->zoom;
@@ -2230,7 +2231,7 @@ test_picker_gestures(
     f.wheel = 1;
     (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
     frame();
-    CHECK(fabs(picker->zoom / (zoom / 1.25) - 1.0) < 1e-4, "ctrl + a whole notch up is one step out (%.4f)", picker->zoom);
+    CHECK(fabs(picker->zoom / (zoom * 1.25) - 1.0) < 1e-4, "ctrl + a whole notch up is one step in (%.4f)", picker->zoom);
 
     /* A browser's pinch arrives as a ctrl+wheel too: the pinch takes it and
      * its wheel echo is spent, not stepped on top. */
@@ -2494,12 +2495,13 @@ test_chrome(void)
     }
     {
         double const cell = picker->zoom;
+        /* A notch up (positive) zooms in, as the World camera does. */
         push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 1);
         frame();
-        CHECK(picker->zoom < cell, "the wheel zooms out (%.2f -> %.2f)", cell, picker->zoom);
+        CHECK(picker->zoom > cell, "the wheel up zooms in (%.2f -> %.2f)", cell, picker->zoom);
         push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -1);
         frame();
-        CHECK(fabs(picker->zoom - cell) < 1e-9, "...and back in (%.2f)", picker->zoom);
+        CHECK(fabs(picker->zoom - cell) < 1e-9, "...and down back out (%.2f)", picker->zoom);
     }
 
     test_picker_gestures(graph, (struct Editor_Picker*)picker);
@@ -2741,7 +2743,7 @@ test_chrome(void)
         search_field("m50_50");
         CHECK(picker_point(picker, 50, 50, &x, &y), "m50_50 is in view");
         /* Back out so the cells around it are in the well too. */
-        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 8);
+        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -8);
         frame();
         CHECK(picker_point(picker, 50, 50, &x, &y) && picker_point(picker, 51, 49, &x2, &y2),
             "m50_50 and m51_49 are in view (zoom %.1f)", picker->zoom);
@@ -3339,7 +3341,7 @@ test_worldmap(void)
         search_field("m50_50");
         settle_map(40);
         picker_point(picker, 50, 50, &x, &y);
-        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -1);
+        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 1);
         frame();
         pictures = picker->underlay.count;
         CHECK(pictures > 0 && underlay_covers(picker, x, y), "the frame after a zoom still shows the map there (%d pictures)",
@@ -4875,6 +4877,20 @@ fake_preview_zoom(
     g_preview_zoom_q16 = ratio_q16;
 }
 
+static int g_preview_pan_x;
+static int g_preview_pan_y;
+
+static void
+fake_preview_pan(
+    void* user,
+    int dx,
+    int dy)
+{
+    (void)user;
+    g_preview_pan_x += dx;
+    g_preview_pan_y += dy;
+}
+
 /** layout_boot with services standing in for an App: the Catalog, and with
  *  it the Preview and Record panels, register. */
 static void
@@ -4896,6 +4912,7 @@ layout_boot_catalog(
     g_ui.app_services.preview_invalidate = fake_preview_invalidate;
     g_ui.app_services.preview_orbit = fake_preview_orbit;
     g_ui.app_services.preview_zoom = fake_preview_zoom;
+    g_ui.app_services.preview_pan = fake_preview_pan;
     g_ui.app_services.world_camera = fake_world_camera;
     g_ui.app_services.spawn_panel = fake_spawn_panel;
     Editor_UiRegisterToolsPanels(&g_ui);
@@ -5409,6 +5426,125 @@ test_preview(void)
         CHECK(ToriRSChrome_Gesture(&g_chrome, &g) == 1, "preview: a pinch over the well is the chrome's");
         frame();
         CHECK(g_preview_zoom_q16 == 3 * 65536 / 2, "preview: a pinch zooms by its ratio (%d)", g_preview_zoom_q16);
+    }
+
+    /* The editor's pointer convention over the well (editor/editor_pointer.h,
+     * 2026-12-13): the wheel zooms the model and never scrolls the panel; a
+     * trackpad's two-finger scroll orbits; Ctrl+wheel and a measured pinch
+     * zoom; Shift turns the middle-drag's pan into a slide; a double middle-
+     * click frames it again. None of it moves the tool or the selection. */
+    {
+        struct ToriRSChromeWidget const* w = &g_chrome.widgets[view];
+        struct ToriRSChromeWheelFrame f;
+        struct ToriRSChromeGesture g;
+        int const scale = g_chrome.scale > 0 ? g_chrome.scale : 1;
+        int const tool = g_ui.tools.tool;
+        int const locs = g_ui.tools.loc_count;
+        int const scroll_y = g_chrome.panels[preview].scroll_y;
+        int const mx = w->x + w->w / 2;
+        int const my = w->y + w->h / 2;
+
+        g_preview_orbit_pitch = g_preview_orbit_yaw = g_preview_orbits = g_preview_zoom_q16 = 0;
+        g_preview_pan_x = g_preview_pan_y = 0;
+
+        /* A mouse notch up as Windows sends it: the integer wheel and 48 px
+         * of exact scroll, no trackpad flag. Closer by one step. */
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.wheel = 1;
+        f.scroll_dy = 48.0f;
+        f.px_per_notch = 48;
+        CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "preview: the wheel over the well is the chrome's");
+        frame();
+        CHECK(g_preview_zoom_q16 == EditorPointer_WheelZoomQ16(1.0) && g_preview_zoom_q16 > 65536,
+            "preview: a wheel notch up zooms in one step (%d)", g_preview_zoom_q16);
+        CHECK(g_preview_orbits == 0, "preview: a mouse wheel orbited the model");
+        CHECK(g_chrome.panels[preview].scroll_y == scroll_y, "preview: the wheel scrolled the panel under the well");
+        g_preview_zoom_q16 = 0;
+        f.wheel = -1;
+        f.scroll_dy = -48.0f;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 > 0 && g_preview_zoom_q16 < 65536, "preview: a notch down zooms out (%d)",
+            g_preview_zoom_q16);
+
+        /* A trackpad's two-finger scroll: an orbit at the pan's gearing,
+         * the fingers' way (scroll right is content left, so the fingers
+         * went left: yaw -). No zoom. */
+        g_preview_zoom_q16 = 0;
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.scroll_dx = (float)(5 * scale);
+        f.scroll_dy = (float)(-3 * scale);
+        f.px_per_notch = 48;
+        f.trackpad = 1;
+        CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "preview: a trackpad scroll over the well is the chrome's");
+        frame();
+        CHECK(g_preview_orbit_yaw == -20 && g_preview_orbit_pitch == -6 && g_preview_zoom_q16 == 0,
+            "preview: two fingers orbit, 4 yaw and 2 pitch a px (%d, %d, zoom %d)", g_preview_orbit_yaw,
+            g_preview_orbit_pitch, g_preview_zoom_q16);
+
+        /* A Windows touchpad's pinch: Ctrl + its exact scroll, a fraction of
+         * a step. */
+        g_preview_orbit_yaw = g_preview_orbit_pitch = 0;
+        f.scroll_dx = 0.0f;
+        f.scroll_dy = 24.0f;
+        f.ctrl = 1;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 == EditorPointer_WheelZoomQ16(0.5) && g_preview_orbit_yaw == 0
+                  && g_preview_orbit_pitch == 0,
+            "preview: ctrl + half a notch zooms half a step, no orbit (%d)", g_preview_zoom_q16);
+
+        /* A Mac's magnify (or a browser's pinch with its wheel echo). */
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.wheel = 1;
+        f.pinch_scale = 1.25f;
+        f.pinch_x = mx;
+        f.pinch_y = my;
+        f.pinch_from_wheel = 1;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 == 5 * 65536 / 4, "preview: a measured pinch zooms by its ratio (%d)",
+            g_preview_zoom_q16);
+
+        /* Shift with the middle-drag (its pan frame): the model slides, the
+         * angle stays. */
+        g_preview_orbit_yaw = g_preview_orbit_pitch = g_preview_orbits = 0;
+        memset(&g, 0, sizeof(g));
+        g.kind = TORIRS_CHROME_GESTURE_PAN;
+        g.x = mx;
+        g.y = my;
+        g.dx = 7 * scale;
+        g.dy = 4 * scale;
+        g.fingers = 1;
+        g.phase = TORIRS_CHROME_GESTURE_UPDATE;
+        g_ui.shift_held = 1;
+        (void)ToriRSChrome_Gesture(&g_chrome, &g);
+        frame();
+        g_ui.shift_held = 0;
+        CHECK(g_preview_pan_x == Editor_UiPx(&g_ui, 7) && g_preview_pan_y == Editor_UiPx(&g_ui, 4) && g_preview_orbits == 0,
+            "preview: Shift + middle-drag slides the model (%d, %d), no orbit (%d)", g_preview_pan_x, g_preview_pan_y,
+            g_preview_orbits);
+
+        /* A double middle-click: Reset view's request. Off the well it is
+         * nobody's. */
+        {
+            int const asked = g_preview_resets;
+            CHECK(ToriRSChrome_ViewReset(&g_chrome, mx, my) == 1, "preview: a double middle-click on the well is taken");
+            frame();
+            CHECK(g_preview_resets == asked + 1, "preview: a double middle-click frames the model again (%d)",
+                g_preview_resets - asked);
+            CHECK(ToriRSChrome_ViewReset(&g_chrome, 2, 2) == 0, "preview: a double middle-click off the well was taken");
+        }
+
+        CHECK(g_ui.tools.tool == tool && g_ui.tools.loc_count == locs,
+            "preview: the pointer over the well changed the tool or the selection (%d -> %d, %d -> %d locs)", tool,
+            g_ui.tools.tool, locs, g_ui.tools.loc_count);
     }
 
     /* The well fills the body, and grows with the panel. */

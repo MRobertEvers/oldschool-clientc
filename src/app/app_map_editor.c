@@ -587,6 +587,18 @@ ui_service_preview_zoom(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
+static void
+ui_service_preview_pan(
+    void* user_data,
+    int dx,
+    int dy)
+{
+    struct App* app = user_data;
+    assert(app);
+    EditorPreviewCamera_Pan(&app->dev_overlay->preview_camera, dx, dy);
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
 static int
 ui_service_world_busy(void* user_data)
 {
@@ -1338,6 +1350,7 @@ app_map_editor_ui_services(
     out->preview_invalidate = ui_service_preview_invalidate;
     out->preview_orbit = ui_service_preview_orbit;
     out->preview_zoom = ui_service_preview_zoom;
+    out->preview_pan = ui_service_preview_pan;
     out->world_busy = ui_service_world_busy;
     out->request_redraw = ui_service_request_redraw;
     /* The square picker's world map, native and web: the web's DOM well
@@ -3370,6 +3383,49 @@ app_map_editor_view_middle_drag(
     RedrawRequest_Raise(&app->redraw_request);
 }
 
+/*
+ * A double middle-click on a chrome model view frames it again, as its
+ * panel's Reset view does (the editor's pointer convention,
+ * editor/editor_pointer.h). Beside the middle-drag rather than inside it: the
+ * drag is the turn, this only watches the presses, and a press that turned
+ * the model is never half of a double. The frame is claimed on the second
+ * press, so nothing behind the well hears it either.
+ */
+static void
+app_map_editor_view_middle_double(
+    struct App* app,
+    struct LibToriRS_Input* input,
+    struct EditorUi* ui)
+{
+    struct EditorPointerDrag* click = &app_mapeditor_state(app)->drag.view_mmb_click;
+    unsigned const now = (unsigned)ui->chrome->now_ms;
+    int const x = input->curr.mouse_x;
+    int const y = input->curr.mouse_y;
+    int dx;
+    int dy;
+
+    if( input->curr.mouse_button_down[TORIRSM_MIDDLE] )
+    {
+        int const hit = ToriRSChrome_HasVisiblePanel(ui->chrome) ? ToriRSChrome_HitTest(ui->chrome, x, y) : -1;
+        if( hit < 0 || ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW )
+        {
+            memset(click, 0, sizeof(*click));
+            return;
+        }
+        if( EditorPointerDrag_Press(click, x, y, now) && ToriRSChrome_ViewReset(ui->chrome, x, y) )
+        {
+            ToriRS_InputClaimsTakeFrame(&app->input_claims);
+            RedrawRequest_Raise(&app->redraw_request);
+        }
+        return;
+    }
+    if( !click->active )
+        return;
+    (void)EditorPointerDrag_Move(click, x, y, &dx, &dy);
+    if( input->curr.mouse_button_up[TORIRSM_MIDDLE] || !LibToriRS_Input_IsMouseHeld(input, TORIRSM_MIDDLE) )
+        EditorPointerDrag_Release(click, now);
+}
+
 void
 app_map_editor_gestures(
     struct App* app,
@@ -3387,6 +3443,7 @@ app_map_editor_gestures(
     /* The touch flag: the hint strip spells gestures while it is up. */
     Editor_UiSetTouchInput(ui, ToriRS_InputLastWasTouch(input));
     app_map_editor_view_middle_drag(app, input, ui);
+    app_map_editor_view_middle_double(app, input, ui);
     count = ToriRS_InputGestures(input, &frames);
     if( count <= 0 )
         return;
@@ -6018,6 +6075,16 @@ app_map_editor_ghost_update(struct App* app)
     }
 }
 
+/** `v` inside [lo, hi]. */
+static int
+app_preview_clampi(
+    int v,
+    int lo,
+    int hi)
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 /**
  * Render the Preview panel's subject (the catalog's pick, else the selected
  * loc: Editor_Preview_Subject) into its model-view well.
@@ -6071,6 +6138,8 @@ app_preview_raster(
     size_t const pixel_count = (size_t)sprite_w * (size_t)sprite_h;
     int zoom;
     int middle_y;
+    int pan_x;
+    int pan_y;
 
     assert(width > 0);
     assert(height > 0);
@@ -6095,10 +6164,22 @@ app_preview_raster(
     memset(&view_port, 0, sizeof(view_port));
     view_port.width = sprite_w;
     view_port.height = sprite_h;
-    view_port.clip_left = (sprite_w - width) / 2;
-    view_port.clip_top = (sprite_h - height) / 2;
-    view_port.clip_right = view_port.clip_left + width;
-    view_port.clip_bottom = view_port.clip_top + height;
+    /* A pan slides the finished picture, not the camera: the model moves
+     * across the well as it is, the perspective and the orbit untouched. The
+     * raster centres the model on its clip window's middle (not on
+     * x_center), so the window stays centred on the sprite and grows by the
+     * pan each way: the shift below then brings a whole picture into the
+     * well's middle, with no unrastered strip along the edge it left. */
+    pan_x = app->dev_overlay->preview_camera.pan_x;
+    pan_y = app->dev_overlay->preview_camera.pan_y;
+    {
+        int const half_w = width / 2 + (pan_x < 0 ? -pan_x : pan_x);
+        int const half_h = height / 2 + (pan_y < 0 ? -pan_y : pan_y);
+        view_port.clip_left = app_preview_clampi(sprite_w / 2 - half_w, 0, sprite_w);
+        view_port.clip_right = app_preview_clampi(sprite_w / 2 + half_w, 0, sprite_w);
+        view_port.clip_top = app_preview_clampi(sprite_h / 2 - half_h, 0, sprite_h);
+        view_port.clip_bottom = app_preview_clampi(sprite_h / 2 + half_h, 0, sprite_h);
+    }
     view_port.x_center = sprite_w / 2;
     view_port.y_center = sprite_h / 2;
     view_port.stride = sprite_w;
@@ -6118,12 +6199,22 @@ app_preview_raster(
     assert(pixels);
     ToriDraw_RenderModelWithTable(hnd, app->scene, &position, &view_port, &camera, pixels,
         ToriDraw_KernelGetSpriteBaker());
-    argb = TORIDRAW_MALLOC(pixel_count * sizeof(uint32_t));
+    argb = TORIDRAW_CALLOC(pixel_count, sizeof(uint32_t));
     assert(argb);
-    for( size_t i = 0; i < pixel_count; i++ )
+    for( int y = 0; y < sprite_h; y++ )
     {
-        uint32_t const rgb = toripixel_to_argb8888(pixels[i]) & 0xFFFFFFu;
-        argb[i] = rgb ? (rgb | 0xFF000000u) : 0u;
+        int const from_y = y - pan_y;
+        if( from_y < 0 || from_y >= sprite_h )
+            continue;
+        for( int x = 0; x < sprite_w; x++ )
+        {
+            int const from_x = x - pan_x;
+            uint32_t rgb;
+            if( from_x < 0 || from_x >= sprite_w )
+                continue;
+            rgb = toripixel_to_argb8888(pixels[(size_t)from_y * (size_t)sprite_w + (size_t)from_x]) & 0xFFFFFFu;
+            argb[(size_t)y * (size_t)sprite_w + (size_t)x] = rgb ? (rgb | 0xFF000000u) : 0u;
+        }
     }
     TORIDRAW_FREE(pixels);
     return ToriDraw_SpriteNewFromArgbOwned(argb, sprite_w, sprite_h);

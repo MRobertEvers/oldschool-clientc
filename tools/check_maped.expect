@@ -87,6 +87,7 @@ test-editor-instance-ops fast
 test-editor-jm2 fast
 test-editor-npc fast
 test-editor-palette fast
+test-editor-pointer fast
 test-editor-panels fast
 test-editor-panels-accounts fast
 test-editor-panels-palette fast
