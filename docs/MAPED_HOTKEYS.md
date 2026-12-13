@@ -455,6 +455,26 @@ state's, so every window's minimap follows or leads together.
 | A minimap click places the chosen map icon's marker loc | | G |
 | A minimap click reads a floor and what recolouring it reaches | | G |
 
+Tile (unbound by default): the Tile inspector panel (View > Tile inspector;
+design doc "Changing collision", src/editor/panels/edpanel_tile.c): the
+selected tile, else the one under the World view's pointer, with its levels,
+collision word, map flags, unexplained bits and contributing locs, and Toggle
+block flag, Select this loc, Open this loc's record and Open config.
+
+| Action | Chord | Context |
+| --- | --- | --- |
+| The Tile panel: why the tile under the pointer is blocked, and its locs | | G |
+
+The View menu lists, after the panels, every "View layers" row above that
+has no chord of its own (the level and roof modes, each layer and collision
+layer) and Minimap's Follow, each with its chord and "on" when it is. The
+World view's right-click menu carries the link actions for the selection:
+on the SELECTED loc (click it first), on a tile, and on a previewed npc or
+obj spawn -- Open trigger, Add trigger, Open config (not a tile), Open spawn
+row (npc / obj), What is here (tile) and Debug this (needs the debugger
+link: it says so and sends nothing). Each row selects its subject, then runs
+the Links action its chord above runs.
+
 
 **Workspaces** (design section 3): four named layouts, switched with Ctrl+1 to
 Ctrl+4, the chips at the right end of the menu bar, or the command palette.
@@ -623,6 +643,7 @@ tables (the Hotkeys panel calls them by the name after the id):
 - **View**: `view.hotkeys` Hotkeys panel, `view.terrain` Terrain, `view.palette` Palette, `view.squares` Squares, `view.locs` Locs, `view.spawns` Spawns, `view.spawn_preview` Show spawns in the world (toggle), `view.inspector` Inspector, `view.catalog` Catalog, `view.preview` Preview, `view.gallery` Gallery, `view.catalog_palette` Catalog palette, `view.console` Console (Output), `view.history` History, `view.areas` Areas, `view.world` World, `view.toolrail` Tools (rail), `view.rect` Rectangle panel, `view.building` Building panel, `view.stamps` Stamps panel, `view.squaremap` Square map, `view.record` Record, `view.locbuilder` Loc builder, `view.npcbuilder` NPC editor, `view.shelleditor` Shell editor, `view.live` Live, `view.accounts` Accounts, `view.triggers` Triggers, `view.scenes` Scenes, `view.encounter` Encounters, `view.campath` Camera path, `view.shop` Shop builder, `view.quest` Quest board, `view.problems` Problems, `view.hide_panels` Hide / show panels, `view.reset_layout` Reset layout, `view.snap` Snap to grid, `view.compact` Compact panels, `view.snap_hold` Snap while dragging (hold), `view.popout` Pop out panel, `view.close_panel` Close panel, `view.scale_auto` Chrome scale Auto, `view.scale_100` Chrome scale 100 %, `view.scale_125` Chrome scale 125 %, `view.scale_150` Chrome scale 150 %, `view.scale_175` Chrome scale 175 %, `view.scale_200` Chrome scale 200 %, `view.scale_250` Chrome scale 250 %, `view.scale_300` Chrome scale 300 %, `view.text_normal` Text size Normal, `view.text_large` Text size Large, `view.text_bitmap` Text rendering bitmap, `view.text_smooth` Text rendering smooth, `view.workspace_build` Workspace Build, `view.workspace_terrain` Workspace Terrain, `view.workspace_script` Workspace Script, `view.workspace_playtest` Workspace Playtest, `view.command_palette` Command palette, `view.goto_tile` Go to tile..., `view.layer_locs` Layer Locs, `view.layer_npcs` Layer NPCs, `view.layer_objs` Layer Objs, `view.layer_collision` Layer Collision, `view.layer_grid` Tile grid (auto / on / off)
 - **View layers**: `view.layer_terrain` Layer Terrain, `view.layer_chunk_grid` Layer Chunk grid, `view.coll_walk_walls` Walk: walls, `view.coll_walk_locs` Walk: locs, `view.coll_walk_floor` Walk: floor, `view.coll_proj_walls` Projectile: walls, `view.coll_proj_locs` Projectile: locs, `view.coll_sight` View (sight), `view.coll_tile_flags` Tile flags, `view.level_all` Levels: all, `view.level_active_only` Levels: active only, `view.level_active_below` Levels: active and below, `view.level_as_in_game` Levels: as in game, `view.roof_shown` Roofs: shown, `view.roof_hidden_above` Roofs: hidden above, `view.roof_as_in_game` Roofs: as in game, `view.share_state` Share view with the session, `collision.toggle_block` Toggle Block flag, `collision.select_loc` Select blocking loc, `collision.open_record` Open blocking loc's record
 - **Minimap**: `minimap.panel` Minimap, `minimap.follow` Follow the World view, `minimap.look` Minimap: Look, `minimap.paint` Minimap: Paint floor, `minimap.icon` Minimap: Place icon, `minimap.recolour` Minimap: Recolour floor
+- **Tile**: `tile.panel` Tile inspector
 
 Example:
 

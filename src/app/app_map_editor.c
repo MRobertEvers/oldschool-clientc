@@ -1380,6 +1380,10 @@ app_map_editor_ui_services(
      * a player, and the map icons' sprites. */
     out->minimap_blocks = EditorMinimap_AppBlocks;
     out->mapelement_icon = EditorMinimap_AppElementIcon;
+    /* The Tile panel: the collision inspector and its actions. */
+    out->tile_inspect = app_tile_inspect_service;
+    out->tile_inspect_at = app_tile_inspect_at_service;
+    out->tile_action = app_tile_action_service;
 }
 
 static struct AppMapEditShadow*

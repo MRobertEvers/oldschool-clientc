@@ -424,6 +424,7 @@ struct EditorUiHooks
  */
 struct ToriRS_Location;
 struct EditorViewCamera;
+struct EditorCollInspect;
 struct Editor_CamEye;
 
 /** The area id worldmap_area answers for "*": every area at once, on the
@@ -685,6 +686,20 @@ struct EditorUiAppServices
      *  sprite: its id and size; 0 while it loads (asked for), -1 when it has
      *  none. NULL member: icons draw as a dot. */
     int (*mapelement_icon)(void* user_data, int element, int* out_w, int* out_h);
+
+    /* The Tile panel (editor/panels/edpanel_tile.c over the collision
+     * inspector in app/app_mapeditor_overlay.c). */
+    /** "Why is this tile blocked" for the selected tile, else the one under
+     *  the World view's pointer, on the active level: 1 with `*out` and the
+     *  tile in *out_x/z/level; 0 when there is no such tile. NULL member:
+     *  the panel says there is no world. */
+    int (*tile_inspect)(void* user_data, int* out_x, int* out_z, int* out_level, struct EditorCollInspect* out);
+    /** The same for a given tile. */
+    int (*tile_inspect_at)(void* user_data, int x, int z, int level, struct EditorCollInspect* out);
+    /** An inspector action (0 toggle Block, 1 select contributor `index`, 2
+     *  open its record) on (x, z, level); 1 done, with a sentence. */
+    int (*tile_action)(void* user_data, int action, int x, int z, int level, int index, char* message,
+        size_t message_size);
 };
 
 /* ---- panels ---------------------------------------------------------------- */

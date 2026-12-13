@@ -36,6 +36,7 @@
 #include "app/app_catalog_palette.h"
 #include "app/app_mapeditor_state.h"
 #include "app/app_record_thumbs.h"
+#include "editor/panels/edpanels.h"
 #include "perf/frame_stats.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -476,6 +477,11 @@ app_map_editor_side_app_menu_flags(
     assert(app);
     assert(ctx);
     ctx->mapedit_select_active = app_mapedit_select_active(app);
+    /* The selected loc earns the link rows (rs_minimenu_world.c). */
+    ctx->mapedit_selected_element_plus1 =
+        ctx->mapedit_select_active && app->map_editor->editor_panel.sel_kind == EDITOR_SELECTION_LOC
+            ? app->map_editor->editor_panel.sel_element_id + 1
+            : 0;
 }
 
 /*
@@ -513,6 +519,31 @@ app_map_editor_side_app_menu_action(
                 opt->pick.secondary_id,
                 opt->pick.tertiary_id,
                 opt->pick.quaternary_id);
+        return 1;
+    }
+    if( action == RS_MINIMENU_ACTION_MAPEDIT_LINK )
+    {
+        /* Select the row's subject, then run the link action its hotkey
+         * runs: the row and the chord act on the same selection. */
+        struct EditorUi* ui = app->map_editor ? app->map_editor->editor_panel.ui : NULL;
+        if( !ui )
+            return 1;
+        if( opt->pick.kind == UI_MINIMENU_PICK_SCENERY && app_mapedit_select_active(app) )
+            Editor_PanelSelectLoc(&app->map_editor->editor_panel, app, opt->pick.id);
+        else if( opt->pick.kind == UI_MINIMENU_PICK_TERRAIN && app_mapedit_select_active(app) )
+            Editor_PanelSelectTerrain(&app->map_editor->editor_panel, app, opt->pick.secondary_id,
+                opt->pick.tertiary_id, opt->pick.quaternary_id);
+        else if( opt->pick.kind == UI_MINIMENU_PICK_NPC || opt->pick.kind == UI_MINIMENU_PICK_OBJ )
+            app_map_editor_spawn_preview_select_element(app, opt->pick.id);
+        if( opt->action_index == RS_MAPEDIT_LINK_DEBUG_THIS )
+            Editor_UiStatus(ui, "Debug this needs the debugger link (a later step): nothing was sent");
+        else if( opt->action_index >= 0 && opt->action_index < RS_MAPEDIT_LINK_DEBUG_THIS )
+        {
+            static const enum Editor_HotkeyAction k_link_actions[RS_MAPEDIT_LINK_DEBUG_THIS] = {
+                EDITOR_HK_LINK_OPEN_TRIGGER, EDITOR_HK_LINK_ADD_TRIGGER, EDITOR_HK_LINK_OPEN_CONFIG,
+                EDITOR_HK_LINK_OPEN_SPAWN, EDITOR_HK_LINK_WHAT_IS_HERE };
+            (void)Editor_HotkeyRun(ui, k_link_actions[opt->action_index]);
+        }
         return 1;
     }
     if( action == RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN )

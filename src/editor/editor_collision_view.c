@@ -400,4 +400,10 @@ EditorColl_Inspect(
         out->contributors[out->contributor_count].bits = bits;
         out->contributor_count++;
     }
+    /* What is left is shown, never silent: a cause this list does not know
+     * yet (a loc the documents do not hold, a stamp rule that differs). The
+     * ring of the loaded window is the map's own sentinel: the caller, which
+     * knows the window, marks it and clears this (window_edge). */
+    if( flags > 0 )
+        out->unexplained = flags & COLL_FLAG_BOUNDS & ~out->explained;
 }

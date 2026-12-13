@@ -758,12 +758,19 @@ shows (Alt+C), for any loaded tile.
 | `index` | Which contributor `select_loc` / `open_record` acts on. |
 
 The reply: `flags` (the collision word), `explained` (the bits the contributors
-and the terrain account for), `link_below`, `settings_by_cache_level`,
+and the terrain account for), `unexplained` (the set bits of the map's own,
+`COLL_FLAG_BOUNDS`, nothing listed accounts for: shown, never dropped),
+`window_edge` (the tile is on the loaded window's outer ring, which holds
+collision_map_reset's sentinel, not the map: `unexplained` is 0 there and the
+view does not draw it), `records_loading` (locs within reach whose record, or
+var-driven child's, the client had not got resident: asked for, so ask again;
+while it is not 0 an unexplained bit may be theirs), `link_below`, `settings_by_cache_level`,
 `drawn_level_by_cache_level`, `collision_level_by_cache_level` (-1: none; on a
 bridge column cache 1 is drawn and collides on 0), `cache_level`,
 `terrain_block_cache_levels` (bit c: cache level c's Block setting lands
 here), `contributors` (each loc whose stamp reaches the tile: `loc_id`,
-`name`, `at`, `shape`, `rotation`, `size_x`, `size_z`, `blockwalk`,
+`resolved_id` (the child a var-driven loc collides as; its own id for a plain
+loc; `blockwalk`, `blockrange`, `active` are that record's), `name`, `at`, `shape`, `rotation`, `size_x`, `size_z`, `blockwalk`,
 `blockrange`, `active`, `breakroutefinding` -1 because the client's record
 does not carry it, `bridge_shifted`, `collision_level`, `bits`), the tile's
 square's counts per layer twice (`square_counts_raster`, from the raster the

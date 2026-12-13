@@ -2154,6 +2154,12 @@ app_coll_tile(
     if( (World_TileFlagGet(world, sx, sz, 1) & RSCACHE_FLOFLAG_LINK_BELOW) && level < 3 )
         cache_level = level + 1;
     *out_flags = collision_map_tile(cm, sx, sz);
+    /* The window's outer ring is collision_map_reset's COLL_FLAG_BOUNDS
+     * sentinel, every bit set: drawn, it put a wall and a fill on each ring
+     * tile, which is why one open square counted 1493 walk walls and the
+     * 4x4 window 1320 over the same castle. It is not the map's; not drawn. */
+    if( sx == 0 || sz == 0 || sx == cm->size_x - 1 || sz == cm->size_z - 1 )
+        *out_flags = 0;
     *out_settings = World_TileFlagGet(world, sx, sz, cache_level);
     return 1;
 }
@@ -2581,6 +2587,28 @@ app_view_settings_text(
             : "-");
 }
 
+/** Ask for loc record `loc_id` (the provider keeps a bounded set and drops
+ *  ones a bake no longer needs): the inspector's next look lists it. Recent
+ *  asks are remembered so a readout drawn every frame asks once. */
+static void
+app_coll_request_loc(
+    struct App* app,
+    int loc_id)
+{
+    static int s_asked[64];
+    static int s_next;
+    struct ToriRS_Task* task;
+
+    for( int i = 0; i < 64; i++ )
+        if( s_asked[i] == loc_id + 1 )
+            return;
+    s_asked[s_next] = loc_id + 1;
+    s_next = (s_next + 1) % 64;
+    task = CreateTask_LocLoad(app->provider, loc_id);
+    if( task )
+        App_TaskDetach(app, task);
+}
+
 int
 app_map_editor_collision_inspect(
     struct App* app,
@@ -2592,6 +2620,7 @@ app_map_editor_collision_inspect(
     static struct EditorCollLocIn locs[256];
     struct World* world = app->world;
     int count = 0;
+    int loading = 0;
     int settings[4] = { 0, 0, 0, 0 };
     int flags = -1;
     int sx;
@@ -2629,12 +2658,61 @@ app_map_editor_collision_inspect(
                 if( ax < x - EDITOR_COLL_INSPECT_REACH || ax > x + 1 || az < z - EDITOR_COLL_INSPECT_REACH
                     || az > z + 1 )
                     continue;
-                cfg = app->provider ? CacheProvider_LocationGet(app->provider, l->loc_id) : NULL;
-                if( !cfg )
+                struct ToriRS_Location* child;
+                int resolved = l->loc_id;
+                if( !app->provider )
                     continue;
+                cfg = CacheProvider_LocationGet(app->provider, l->loc_id);
+                if( !cfg )
+                {
+                    /* Not resident (the provider let it go after the bake):
+                     * asked for and counted, never silently skipped. */
+                    app_coll_request_loc(app, l->loc_id);
+                    loading++;
+                    continue;
+                }
+                /* A var-driven (multiloc) loc collides as the child its vars
+                 * pick (world_collision.u.c is handed the resolved record),
+                 * not as its shell: the shell's blockwalk is what left 28
+                 * Lumbridge-castle tiles unexplained. A chain that hides it
+                 * stamps nothing. */
+                child = cfg;
+                if( app->world_builder )
+                {
+                    resolved = WorldBuilder_ResolveLocId(app->world_builder, l->loc_id);
+                    if( resolved == -1 )
+                    {
+                        /* -1 is also "a child is not resident": the provider
+                         * let the variants go after the bake, so the chain
+                         * cannot be walked now. Ask for them and count it,
+                         * rather than read the loc as hidden: that was the
+                         * rest of Lumbridge castle's unexplained tiles (the
+                         * 5614 pillars, the 12349 / 12350 walls). */
+                        int asked = 0;
+                        for( int t = 0; t < cfg->transform_count && cfg->transforms; t++ )
+                            if( cfg->transforms[t] >= 0 && !CacheProvider_LocationGet(app->provider, cfg->transforms[t]) )
+                            {
+                                app_coll_request_loc(app, cfg->transforms[t]);
+                                asked = 1;
+                            }
+                        loading += asked;
+                        continue;
+                    }
+                    if( resolved >= 0 && resolved != l->loc_id )
+                        child = CacheProvider_LocationGet(app->provider, resolved);
+                    if( !child )
+                    {
+                        app_coll_request_loc(app, resolved);
+                        loading++;
+                        continue;
+                    }
+                    if( resolved < 0 )
+                        resolved = l->loc_id;
+                }
                 in = &locs[count++];
                 memset(in, 0, sizeof(*in));
                 in->loc_id = l->loc_id;
+                in->resolved_id = resolved;
                 in->shape = l->shape;
                 in->rotation = l->rotation;
                 in->cache_level = l->level;
@@ -2642,9 +2720,9 @@ app_map_editor_collision_inspect(
                 in->z = az;
                 in->size_x = cfg->size_x;
                 in->size_z = cfg->size_z;
-                in->blockwalk = cfg->blocks_walk;
-                in->blockrange = cfg->blocks_projectiles;
-                in->active = cfg->is_interactive;
+                in->blockwalk = child->blocks_walk;
+                in->blockrange = child->blocks_projectiles;
+                in->active = child->is_interactive;
                 /* The client's record arrives with breakroutefinding already
                  * folded in (dat2_config_loc.h declared_blocks_*); the field
                  * itself is the server's. */
@@ -2657,6 +2735,16 @@ app_map_editor_collision_inspect(
         }
     }
     EditorColl_Inspect(x, z, level, settings, flags, locs, count, out);
+    out->records_loading = loading;
+    /* The loaded window's outer ring holds collision_map_reset's sentinel,
+     * not the map: say so instead of calling every bit unexplained. */
+    if( world->collision_maps[level]
+        && (sx == 0 || sz == 0 || sx == world->collision_maps[level]->size_x - 1
+            || sz == world->collision_maps[level]->size_z - 1) )
+    {
+        out->window_edge = 1;
+        out->unexplained = 0;
+    }
     return 1;
 }
 
@@ -2739,7 +2827,8 @@ app_view_inspector_readout(
     s_coll_stats.inspect_x = inspect.x;
     s_coll_stats.inspect_z = inspect.z;
     s_coll_stats.inspect_level = level;
-    lines = 3 + (inspect.terrain_block_levels ? 1 : 0) + (inspect.contributor_count < 6 ? inspect.contributor_count : 6);
+    lines = 3 + (inspect.terrain_block_levels ? 1 : 0) + (inspect.contributor_count < 6 ? inspect.contributor_count : 6)
+            + (inspect.unexplained || inspect.window_edge ? 1 : 0);
     y = vy + 8;
     app_view_rect(app, vx + vw - 440, y - 2, 432, lines * row + 6, APP_COLL_LEGEND_BG, 80);
     snprintf(line, sizeof(line), "Tile %d,%d level %d: flags 0x%x (Why blocked)", inspect.x, inspect.z, level,
@@ -2769,6 +2858,14 @@ app_view_inspector_readout(
             c->loc.shape, c->loc.rotation, c->loc.blockwalk, c->loc.blockrange, c->loc.active, c->bits);
         app_view_text(app, vx + vw - 434, y + 10, 0xFFFFC080u, line);
         y += row;
+    }
+    if( inspect.window_edge )
+        app_view_text(app, vx + vw - 434, y + 10, 0xFFFFA0A0u, "edge of the loaded window: its word is not the map's");
+    else if( inspect.unexplained )
+    {
+        snprintf(line, sizeof(line), "unexplained bits 0x%x%s", inspect.unexplained,
+            inspect.records_loading ? " (loc records loading)" : " (no listed cause)");
+        app_view_text(app, vx + vw - 434, y + 10, 0xFFFFA0A0u, line);
     }
 }
 
@@ -2991,6 +3088,91 @@ app_map_editor_collision_action(
     }
     snprintf(message, message_size, "unknown action %d", action);
     return 0;
+}
+
+/* ---- the Tile panel's services (editor_ui.h) ---------------------------- */
+
+/** The tile the readout describes: the selected tile, else the one under the
+ *  World view's pointer; 0 when neither. Scene coordinates. */
+static int
+app_view_inspected_tile(
+    struct App* app,
+    int* out_sx,
+    int* out_sz)
+{
+    struct Editor_Panel const* panel = &app->map_editor->editor_panel;
+    struct App_WorldView const* frame = app->world_views.frame;
+
+    if( panel->sel_kind == EDITOR_SELECTION_TERRAIN )
+    {
+        *out_sx = panel->sel_scene_x;
+        *out_sz = panel->sel_scene_z;
+        return 1;
+    }
+    if( frame && frame->world_hover_tile_x >= 0 )
+    {
+        *out_sx = frame->world_hover_tile_x;
+        *out_sz = frame->world_hover_tile_z;
+        return 1;
+    }
+    return 0;
+}
+
+int
+app_tile_inspect_service(
+    void* user_data,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    struct EditorCollInspect* out)
+{
+    struct App* app = user_data;
+    struct EditorViewStateLink const* link;
+    int sx;
+    int sz;
+
+    assert(app);
+    assert(out_x);
+    assert(out_z);
+    assert(out_level);
+    assert(out);
+    link = app_map_editor_view_link(app);
+    if( !link || !app->world || !app_view_inspected_tile(app, &sx, &sz) )
+        return 0;
+    *out_x = sx + app->world->_base_tile_x;
+    *out_z = sz + app->world->_base_tile_z;
+    *out_level = link->state.active_level;
+    return app_map_editor_collision_inspect(app, *out_x, *out_z, *out_level, out);
+}
+
+int
+app_tile_inspect_at_service(
+    void* user_data,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out)
+{
+    struct App* app = user_data;
+    assert(app);
+    assert(out);
+    return app_map_editor_collision_inspect(app, x, z, level, out);
+}
+
+int
+app_tile_action_service(
+    void* user_data,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size)
+{
+    struct App* app = user_data;
+    assert(app);
+    return app_map_editor_collision_action(app, action, x, z, level, index, message, message_size);
 }
 
 /* ---- the public half (app.h), for the agent API ------------------------- */
