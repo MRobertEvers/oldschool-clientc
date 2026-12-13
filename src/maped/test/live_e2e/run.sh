@@ -46,15 +46,23 @@
 #            removed, it goes
 #   copy     Copy to new of an npc lands in the world's folders; spawned, the
 #            copy is live (npc records reload live)
-#   restart  an enum record changed (boot-only: RESTART_NEEDED) beside a spawn: the RUN
-#            applies nothing and keeps the pending set; Restart lane (Detach,
-#            Launch, as the Live panel sends) boots the REAL server on the new
-#            pair, which answers the control link with nobody logged in and so
-#            clears the pending set; a RUN (a loc, so the client cache
-#            changes) then reloads it, still nobody on, and the game port's
-#            JS5 serves the new generation's client cache (its master index
-#            is a js5_server's on that folder); no js5_server runs in a
-#            world's lane
+#   queue    a Submit during a Submit is queued and coalesced: three Submits
+#            from the command line at once give two jobs (the second
+#            superseded by the third), two generations, both applied
+#   scripts  a script edit Submitted scripts-only (the scope the debugger's
+#            launch asks for): saved, built, swapped, timed
+#   restart  an enum record changed (boot-only: RESTART_NEEDED) beside a spawn,
+#            Submitted with `restart`: the build applies nothing, so the
+#            controlled restart runs -- the server tells the bot, saves it and
+#            stops; the lane boots on the new generation; the bot is back, the
+#            same account at the same tile, timed -- and the boot applies the
+#            pending set (the spawn stands beside the bot). Then Detach,
+#            Launch boots the REAL server, which answers the control link with
+#            nobody logged in; a RUN (a loc, so the client cache changes) then
+#            reloads it, still nobody on, and the game port's JS5 serves the
+#            new generation's client cache (its master index is a
+#            js5_server's on that folder); no js5_server runs in a world's
+#            lane
 #   again    the editor server restarted on the same live dir goes on from
 #            the last generation (a RUN builds the next one and boots it)
 #   always   the lane stops with LIVE_DETACH; nothing outside the world's
@@ -72,7 +80,7 @@ obj=${LIVE_E2E_OBJ:-build_opt}
 # base, not the default one another session may be using.
 objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 world=${LIVE_E2E_WORLD:-torirs}
-parts=${LIVE_E2E_PARTS:-run check script fail loc spawn copy restart again}
+parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy restart again}
 dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
 maped_port=${LIVE_E2E_MAPED_PORT:-43629}
@@ -305,6 +313,58 @@ if part script; then
         "server/scripts/$script_rel"
 fi
 
+# ---- queue: a Submit during a Submit is queued and coalesced ----
+if part queue; then
+    gen_before=$(built)
+    t0=$(date +%s)
+    $ctl submit 3600 > "$dir/queue_1.log" 2>&1 &
+    q1=$!
+    sleep 1
+    $ctl submit 3600 > "$dir/queue_2.log" 2>&1 &
+    q2=$!
+    $ctl submit 3600 > "$dir/queue_3.log" 2>&1 &
+    q3=$!
+    wait $q1; rc1=$?; wait $q2; rc2=$?; wait $q3; rc3=$?
+    say "three Submits at once took $(( $(date +%s) - t0 ))s"
+    first=$(sed -n 's/^submit #\([0-9]*\): building.*/\1/p' "$dir/queue_1.log" | head -1)
+    check "queue: the first Submit builds at once and applies" \
+        $(ok $([ $rc1 = 0 ] && [ -n "$first" ] && grep -q "^submit #$first: done, applied live" "$dir/queue_1.log"; echo $?)) \
+        "$(grep "^submit #$first: done" "$dir/queue_1.log" | head -1)"
+    check "queue: none of them was refused" $(ok $(! grep -q "refused\|REFUSED" "$dir"/queue_[123].log; echo $?)) ""
+    check "queue: a Submit while one builds waits, and the next request takes its place (superseded)" \
+        $(ok $(grep -q "^submit #$((first + 1)): superseded" "$dir/queue_2.log"; echo $?)) \
+        "$(grep "^submit #$((first + 1)): superseded" "$dir/queue_2.log" | head -1)"
+    check "queue: the waiting Submit runs after the first, once, for both of them" \
+        $(ok $([ $rc2 = 0 ] && [ $rc3 = 0 ] && grep -q "^submit #$((first + 2)): done, applied live" "$dir/queue_3.log" \
+            && grep -q "^submit #$((first + 2)): done, applied live" "$dir/queue_2.log"; echo $?)) \
+        "$(grep "^submit #$((first + 2)): done" "$dir/queue_3.log" | head -1)"
+    check "queue: three presses built exactly two generations" $(ok $([ "$(built)" = $((gen_before + 2)) ]; echo $?)) \
+        "generation $gen_before -> $(built)"
+fi
+
+# ---- scripts: a script edit Submitted scripts-only, timed ----
+if part scripts && [ "$world" = torirs ]; then
+    if part script; then find_text=$script_new; else find_text=$script_find; fi
+    scripts_new='mes("Thistlewick: not started (scripts only).");'
+    $ctl text-replace "rs2:$script_rel" "$find_text" "$scripts_new" > "$dir/edit_scripts.log" 2>&1
+    check "an edit of the world's own script for a scripts-only Submit" $(ok $?) "$(tail -1 "$dir/edit_scripts.log")"
+    t0=$(date +%s%N)
+    $ctl submit scripts 3600 > "$dir/submit_scripts.log" 2>&1
+    rc=$?
+    scripts_ms=$(( ($(date +%s%N) - t0) / 1000000 ))
+    say "the scripts-only Submit took ${scripts_ms} ms: $(grep '^submit #.*: done' "$dir/submit_scripts.log" | tail -1)"
+    check "scripts only: saved, built, swapped live" \
+        $(ok $([ $rc = 0 ] && grep -q "^submit #[0-9]*: done, applied live (scripts only).*(scripts only) applied live in .*[1-9][0-9]* script(s) swapped" "$dir/submit_scripts.log"; echo $?)) \
+        "$(grep '^submit #.*: done' "$dir/submit_scripts.log" | tail -1)"
+    cheat scripts_after "$cheat_line"
+    check "scripts only: the cheat says the new line" \
+        $(ok $(has "$dir/cheat_scripts_after.log" "Thistlewick: not started (scripts only)."; echo $?)) \
+        "$(grep '\[live\]' "$dir/cheat_scripts_after.log" | head -2 | tr '\n' ' ')"
+    $ctl text-replace "rs2:$script_rel" "$scripts_new" "$find_text" > /dev/null 2>&1
+    $ctl submit scripts 3600 > "$dir/submit_scripts_back.log" 2>&1
+    check "scripts only: the edit taken back the same way" $(ok $?) "$(grep '^submit #.*: done' "$dir/submit_scripts_back.log" | tail -1)"
+fi
+
 # ---- fail: failed builds leave the lane on the generation before ----
 if part fail; then
     gen_good=$(built)
@@ -437,22 +497,38 @@ if part restart; then
     $ctl spawn-add npc thistle_elder 3211 3235 0 > "$dir/edit_spawn2.log" 2>&1
     check "and a spawn beside it" $(ok $?) "$(tail -1 "$dir/edit_spawn2.log")"
     gen_running=$(built); gen_restart=$(next_gen)
-    run restart
-    check "RUN (restart) ends not applied, at the restart step" \
+    bot_rows_before=$(grep -c 'live_e2e.state' "$dir/lane/scriptrun.log")
+    # Submit with `restart`: the build applies nothing (a boot-only change),
+    # so the controlled restart follows at once.
+    t0=$(date +%s%N)
+    $ctl submit restart 3600 > "$dir/run_restart.log" 2>&1
+    run_rc=$?
+    restart_ms=$(( ($(date +%s%N) - t0) / 1000000 ))
+    run_done=$(grep '^RUN done' "$dir/run_restart.log" | tail -1)
+    restart_line=$(grep '\[live\] restart: done' "$dir/run_restart.log" | tail -1)
+    say "Submit (restart) took ${restart_ms} ms: $(grep '^submit #.*: done' "$dir/run_restart.log" | tail -1)"
+    check "Submit (restart): its build applied nothing, at the restart step" \
         $(ok $(echo "$run_done" | grep -q "step 8, 'nothing applied: the game server must restart"; echo $?)) "$run_done"
-    check "it built generation $gen_restart; the server still runs generation $gen_running, holding nothing of the new one" \
-        $(ok $([ "$(built)" = "$gen_restart" ] && [ -d "$dir/lane/pair/$gen_running" ] && open_in "$dir/lane/pair/$gen_running" \
-            && ! open_in "$dir/lane/pair/$gen_restart"; echo $?)) "folders $(generations)"
     check "it names the changed kind (enum) and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config kind [0-9]* changed: read at boot'; echo $?)) \
         "$(grep 'restart needed' "$dir/run_restart.log" | head -1)"
-    check "and Restart lane" $(ok $(echo "$run_done" | grep -q "Restart lane boots it on that build"; echo $?)) ""
+    check "the server told its players and stopped (CTL_RESTART)" \
+        $(ok $(grep -q "restart: told 1 player(s); saving them and stopping" "$dir/run_restart.log"; echo $?)) \
+        "$(grep 'restart: told' "$dir/run_restart.log" | head -1)"
+    check "the controlled restart brought the bot back: the same account, at the same tile, on generation $gen_restart" \
+        $(ok $([ $run_rc = 0 ] && echo "$restart_line" | grep -q "generation $gen_restart runs; 1 of 1 player(s) back, 1 at the tile they left"; echo $?)) \
+        "$restart_line"
+    check "the Submit ends applied by the restart" \
+        $(ok $(grep -q "^submit #[0-9]*: done, applied by a restart" "$dir/run_restart.log"; echo $?)) ""
+    check "the restarted server booted from generation $gen_restart" \
+        $(ok $(grep -c "booting from the server cache $dir/lane/pair/$gen_restart/server" "$dir/lane/scriptrun.log" | grep -q '^[1-9]'; echo $?)) ""
     owed=$(pending)
-    check "the pending set is kept" $(ok $(echo "$owed" | grep -q " [1-9][0-9]* spawn file"; echo $?)) "pending $owed"
-    sleep 3
-    check "the running world did not take the spawn" $(ok $(bot_state | grep -q "elder=0"; echo $?)) "$(bot_state)"
-    # Restart lane: the Live panel sends Detach, then Launch (live_panel.c
-    # Editor_Live_RestartLane). This launch is the REAL torirsserver, and no
-    # play client: nobody ever logs in.
+    check "its boot applied the pending set" $(ok $(echo "$owed" | grep -q "^0 square(s) 0 spawn file(s) 0 archive(s)"; echo $?)) "pending $owed"
+    wait_state "elder=1" 60
+    check "the restarted world has the spawn beside the bot" $(ok $(bot_state | grep -q "elder=1"; echo $?)) "$(bot_state)"
+    check "generation $gen_running (its server stopped) is deleted" $(ok $([ ! -e "$dir/lane/pair/$gen_running" ]; echo $?)) \
+        "folders $(generations)"
+    # Then the REAL torirsserver, as Detach then Launch boots it, and no play
+    # client: nobody ever logs in.
     echo real > "$dir/lane/server_mode"
     $ctl live-detach > "$dir/restart_detach.log" 2>&1
     check "Restart lane: Detach stops the lane" $(ok $?) "$(tail -1 "$dir/restart_detach.log")"
@@ -468,13 +544,8 @@ if part restart; then
             && has "$dir/lane/logs/server.log" "wire osrs243 from $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
     check "and nobody logged in" $(ok $(! grep -q " logged in (pid" "$dir/lane/logs/server.log"; echo $?)) ""
     sleep 2
-    check "the editor applied what the RUN owed" \
-        $(ok $(has "$dir/restart_launch.log" "the lane's server booted on the RUN's new build"; echo $?)) \
-        "$(grep "booted on the RUN" "$dir/restart_launch.log" | head -1)"
     owed=$(pending)
     check "the pending set is clear" $(ok $(echo "$owed" | grep -q "^0 square(s) 0 spawn file(s) 0 archive(s)"; echo $?)) "pending $owed"
-    check "generation $gen_running (its server stopped) is deleted" $(ok $([ ! -e "$dir/lane/pair/$gen_running" ]; echo $?)) \
-        "folders $(generations)"
     # The game port's JS5 store: the client cache of the generation the world
     # runs, switched at the reload's tick (no js5_server in a world's lane).
     master_before=$(python3 "$here/js5_master.py" 127.0.0.1 "$game_port" 243 2> "$dir/js5_before.err")

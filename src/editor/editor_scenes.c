@@ -17,7 +17,7 @@
 static const char* const k_header[] = {
     "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.",
     "# scene <name> | squares <key> ... | camera <x>,<z>,<level>,<yaw>,<pitch>,<zoom>",
-    "# scene <name> | level <0..3|auto> [above] | lane <name> | preview <var>=<value> ... | account <name> at "
+    "# scene <name> | level <0..3|auto> [above] | preview <var>=<value> ... | account <name> at "
     "<x>,<z>,<level>",
     "# scene <name> | note <text>",
 };
@@ -26,7 +26,7 @@ static const char* const k_header[] = {
 /* The editor's three lines: where it looks, what it pins, the note. */
 static const unsigned k_format_masks[EDITOR_SCENE_FORMAT_LINES] = {
     EDITOR_SCENE_SEG_SQUARES | EDITOR_SCENE_SEG_CAMERA,
-    EDITOR_SCENE_SEG_LEVEL | EDITOR_SCENE_SEG_LANE | EDITOR_SCENE_SEG_PREVIEW | EDITOR_SCENE_SEG_ACCOUNT,
+    EDITOR_SCENE_SEG_LEVEL | EDITOR_SCENE_SEG_PREVIEW | EDITOR_SCENE_SEG_ACCOUNT,
     EDITOR_SCENE_SEG_NOTE,
 };
 
@@ -341,22 +341,6 @@ Editor_SceneVarValid(const char* var)
     return digits > 0 && *at == '\0';
 }
 
-/** A lane: torirs_maped_lanes.h's names, or "main". */
-static int
-lane_valid(const char* lane)
-{
-    size_t const length = strlen(lane);
-    if( length == 0 || length > 40 || length >= EDITOR_SCENE_LANE_MAX )
-        return 0;
-    for( size_t i = 0; i < length; i++ )
-    {
-        char const c = lane[i];
-        if( !((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-') )
-            return 0;
-    }
-    return 1;
-}
-
 static int
 account_valid(const char* account)
 {
@@ -412,8 +396,6 @@ Editor_SceneValid(const struct Editor_Scene* scene)
         if( scene->level < -1 || scene->level > 3 || (scene->above && scene->level < 0) )
             return 0;
     }
-    if( (scene->segments & EDITOR_SCENE_SEG_LANE) && !lane_valid(scene->lane) )
-        return 0;
     if( scene->segments & EDITOR_SCENE_SEG_PREVIEW )
     {
         if( scene->preview_count < 1 || scene->preview_count > EDITOR_SCENE_PREVIEW_MAX )
@@ -526,8 +508,6 @@ Editor_SceneFormatLine(
         else
             pen_put(&pen, " | level %d%s", scene->level, scene->above ? " above" : "");
     }
-    if( segments & EDITOR_SCENE_SEG_LANE )
-        pen_put(&pen, " | lane %s", scene->lane);
     if( segments & EDITOR_SCENE_SEG_PREVIEW )
     {
         pen_put(&pen, " | preview");
@@ -610,11 +590,6 @@ Editor_SceneSummary(
             pen_put(&pen, "%sAuto", parts ? " | " : "");
         else
             pen_put(&pen, "%sL%d%s", parts ? " | " : "", scene->level, scene->above ? " above" : "");
-        parts++;
-    }
-    if( scene->segments & EDITOR_SCENE_SEG_LANE )
-    {
-        pen_put(&pen, "%s%s", parts ? " | " : "", scene->lane);
         parts++;
     }
     if( scene->segments & EDITOR_SCENE_SEG_PREVIEW )
@@ -717,13 +692,9 @@ parse_segment(
         }
     }
     else if( segment_is(begin, end, "lane", &rest) )
-    {
-        bit = EDITOR_SCENE_SEG_LANE;
-        if( row->segments & bit )
-            return 0;
-        if( !copy_run(row->lane, sizeof(row->lane), rest, end) || !lane_valid(row->lane) )
-            return 0;
-    }
+        /* A scene saved while the editor had lanes named the lane it was
+         * made on (editor_scenes.h): read and dropped, so the file loads. */
+        return 1;
     else if( segment_is(begin, end, "preview", &rest) )
     {
         bit = EDITOR_SCENE_SEG_PREVIEW;
@@ -1073,8 +1044,6 @@ take_segments(
         to->level = from->level;
         to->above = from->above;
     }
-    if( mask & EDITOR_SCENE_SEG_LANE )
-        memcpy(to->lane, from->lane, sizeof(to->lane));
     if( mask & EDITOR_SCENE_SEG_PREVIEW )
     {
         to->preview_count = from->preview_count;

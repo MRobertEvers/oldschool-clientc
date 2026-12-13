@@ -123,8 +123,9 @@ ToriRS_RendererKindIsSoftware(enum ToriRS_RendererKind kind);
 /**
  * Does `kind` draw END_3D's world overlay (the map editor's collision layers
  * as depth-tested world geometry)? The depth-buffer renderers each platform
- * starts by default: D3D9, OpenGL 3 and WebGL 2 z-buffer. Every other kind
- * gets the 2D overlay instead (App_SetRendererWorldOverlay).
+ * starts by default -- D3D9, OpenGL 3 and WebGL 2 z-buffer -- and WebGL 1
+ * z-buffer, the web's start-up fallback. Every other kind gets the 2D
+ * overlay instead (App_SetRendererWorldOverlay).
  */
 bool
 ToriRS_RendererKindDrawsWorldOverlay(enum ToriRS_RendererKind kind);

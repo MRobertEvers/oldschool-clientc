@@ -95,6 +95,7 @@
 #include "toridraw_types.h"
 
 #include <GLES2/gl2.h>
+#include "platform/platform_gl_world_overlay.h"
 
 
 #include <stdbool.h>
@@ -668,6 +669,9 @@ struct TRSPK_Renderer_ES2
         int h;
         bool valid;
     } world_hold;
+    /* END_3D's world overlay (platform_gl_world_overlay.u.h, its ES 2 form):
+     * the depth renderer draws it; the painter never makes one. */
+    struct PlatformGLWorldOverlay world_overlay;
     /* All Settings' interface scaling mode: 0 nearest, 1 linear, 2 bicubic.
      * @see es2_ui_layer_wanted. */
     int interface_scale_mode;

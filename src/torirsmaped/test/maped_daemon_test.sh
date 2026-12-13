@@ -41,7 +41,7 @@
 #      slot + undo, save writes the file with its header, palette-remove with
 #      no slot deletes the palette and the emptied file goes on save.
 #  11. Accounts (torirs_maped_accounts.h) through a SECOND daemon bound to a
-#      lane (--repo-root + --live-dir beside the scratch tree; no binary is
+#      live dir (--repo-root + --live-dir beside the scratch tree; no binary is
 #      run): `accounts` lists none, account-new makes a save from a fixture
 #      (a bad password refused), account-set writes the position, a stat, a
 #      varp and an item into the save and queues a quest cheat, account-place
@@ -62,23 +62,24 @@ CTL="$2"
 SCRATCH="$3"
 SAMPLE_JM2="$4"
 SAMPLE_JL2="$5"
-# Three ports nothing on this machine listens on (the daemon, the accounts
-# daemon, the lane daemon). A fixed 43611..43613 met whatever else held them
+# Four ports nothing on this machine listens on (the daemon, the accounts
+# daemon, the two session daemons). A fixed 43611..43613 met whatever else held them
 # on a machine many sessions share -- another run of this test, a
 # js5_server -- and the checks talked to that process or the daemon could
 # not bind (2026-12-01).
 if [ -n "${TORIRSMAPED_TEST_PORT:-}" ]; then
-    PORTS="$TORIRSMAPED_TEST_PORT $((TORIRSMAPED_TEST_PORT + 1)) $((TORIRSMAPED_TEST_PORT + 2))"
+    PORTS="$TORIRSMAPED_TEST_PORT $((TORIRSMAPED_TEST_PORT + 1)) $((TORIRSMAPED_TEST_PORT + 2)) $((TORIRSMAPED_TEST_PORT + 3))"
 else
     # python3, or on Windows python.
     PORTS="$("$(command -v python3 || command -v python)" -c 'import socket
-s = [socket.socket() for _ in range(3)]
+s = [socket.socket() for _ in range(4)]
 for x in s: x.bind(("127.0.0.1", 0))
 print(" ".join(str(x.getsockname()[1]) for x in s))')"
 fi
 PORT="$(echo "$PORTS" | cut -d' ' -f1)"
 ACCT_PORT="$(echo "$PORTS" | cut -d' ' -f2)"
-LANE_PORT="$(echo "$PORTS" | cut -d' ' -f3)"
+SESS_PORT="$(echo "$PORTS" | cut -d' ' -f3)"
+SESS_PORT2="$(echo "$PORTS" | cut -d' ' -f4)"
 
 # Wait for a daemon's "serving ... on 127.0.0.1:<port>" line (it prints it
 # once bound and loaded); stop the test, saying why, if it exits first.
@@ -418,8 +419,8 @@ else
     echo "(python3 absent — skipping the WebSocket probe)"
 fi
 
-# 11. Accounts: a second daemon with a lane (the first has no repo root, so
-# no lane). The lane's live dir sits beside the scratch tree; nothing in it
+# 11. Accounts: a second daemon with a live dir (the first has no repo root, so
+# no live binding). Its live dir sits beside the scratch tree; nothing in it
 # is launched.
 ACCT_LIVE="$SCRATCH.live"
 REPO_ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -435,13 +436,13 @@ cleanup_acct() { kill "$ACCT_DAEMON_PID" 2>/dev/null || true; cleanup; }
 trap cleanup_acct EXIT INT TERM
 wait_serving "$SCRATCH/daemon_acct.log" "$ACCT_DAEMON_PID" "$ACCT_PORT"
 ACTL() { "$CTL" --port "$ACCT_PORT" "$@"; }
-# The first daemon has no lane: the verb says so.
-"$CTL" --port "$PORT" accounts > "$SCRATCH/acct_nolane.log" 2>&1 || true
-contains "$SCRATCH/acct_nolane.log" "no lane is bound" "accounts on a daemon without a lane says so"
+# The first daemon has no live binding: the verb says so.
+"$CTL" --port "$PORT" accounts > "$SCRATCH/acct_nolive.log" 2>&1 || true
+contains "$SCRATCH/acct_nolive.log" "no live binding" "accounts on a daemon without a live binding says so"
 ACTL accounts > "$SCRATCH/acct0.log" 2>&1 || true
-contains "$SCRATCH/acct0.log" "0 account(s) in " "accounts lists the lane's empty saves dir"
-contains "$SCRATCH/acct0.log" "/saves (play account" "naming the lane's saves dir"
-contains "$SCRATCH/acct0.log" "play account maped43620" "and the lane's default play account"
+contains "$SCRATCH/acct0.log" "0 account(s) in " "accounts lists the live dir's empty saves dir"
+contains "$SCRATCH/acct0.log" "/saves (play account" "naming its saves dir"
+contains "$SCRATCH/acct0.log" "play account maped43620" "and the default play account"
 if ACTL account-new tester short > "$SCRATCH/acct_bad.log" 2>&1; then
     check 0 "account-new refuses a short password"
 else
@@ -495,97 +496,66 @@ contains "$SCRATCH/acct_quests.log" "quest row(s)" "quests answers (the scratch 
 kill "$ACCT_DAEMON_PID" 2>/dev/null || true
 rm -rf "$ACCT_LIVE"
 
-# 12. Editor lanes (torirsmaped/torirs_maped_lanes.h): a third daemon on
-# --lane work, whose content is a mirror of the scratch tree under its own
-# repo root ($SCRATCH.repo/build/lanes/work). An edit saved through it lands
-# in the lane and never in the tree; publish-new copies it into a new lane;
-# publish main writes it into the tree and re-links the lane; discard puts a
-# later edit back.
-LANE_REPO="$SCRATCH.repo"
-# The lane checks' own logs live beside the tree, not in it: the lane
-# mirrors $SCRATCH, and a log written into the base in the second the lane
-# looked at it reads as a file the lane deleted (looks are whole seconds;
-# torirs_maped_lanes.c newer_than_look). A two-second settle hid that.
-LANE_LOGS="$SCRATCH.lanelogs"
-rm -rf "$LANE_LOGS"
-mkdir -p "$LANE_LOGS"
-rm -rf "$LANE_REPO"
-mkdir -p "$LANE_REPO"
-# The daemon prints native paths: on Windows (Git Bash) that is `pwd -W`'s
-# C:/... spelling, not /tmp/...; elsewhere `pwd -W` is refused and pwd is it.
-SCRATCH_ABS="$(cd "$SCRATCH" && { pwd -W 2>/dev/null || pwd; })"
-LANE_REPO_ABS="$(cd "$LANE_REPO" && { pwd -W 2>/dev/null || pwd; })"
-"$DAEMON" "$LANE_PORT" --content-dir "$SCRATCH" --repo-root "$LANE_REPO" --lane work \
-    > "$SCRATCH/daemon_lane.log" 2>&1 &
-LANE_DAEMON_PID=$!
-cleanup_lane() { kill "$LANE_DAEMON_PID" 2>/dev/null || true; cleanup_acct; }
-trap cleanup_lane EXIT INT TERM
-wait_serving "$SCRATCH/daemon_lane.log" "$LANE_DAEMON_PID" "$LANE_PORT"
-LCTL() { "$CTL" --port "$LANE_PORT" "$@"; }
-SQUARE_JM2="$(basename "$SAMPLE_JM2")"
-SQ_X="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\1/')"
-SQ_Z="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\2/')"
-# A lane's unedited square is the tree's own file: a symbolic link to it, or
-# on Windows a hard link (a symbolic link needs a privilege there). Either is
-# "the same file" to test -ef; a copy or a saved edit is not.
-LANE_SQUARE="$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2"
-BASE_SQUARE="$SCRATCH/maps/$SQUARE_JM2"
-contains "$SCRATCH/daemon_lane.log" "lane 'work': $LANE_REPO_ABS/build/lanes/work/content, mirrors $SCRATCH_ABS" \
-    "the daemon serves the lane's mirror"
-check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the mirror links the square"
-"$CTL" --port "$PORT" lane > "$LANE_LOGS/lane_main.log" 2>&1 || true
-contains "$LANE_LOGS/lane_main.log" "lane main (the main tree)" "a daemon without a lane is the main lane"
-LCTL lane > "$LANE_LOGS/lane_work.log" 2>&1 || true
-contains "$LANE_LOGS/lane_work.log" "lane work" "lane names the lane"
-contains "$LANE_LOGS/lane_work.log" "base    $SCRATCH_ABS" "and its base"
-LCTL lanes > "$LANE_LOGS/lanes.log" 2>&1 || true
-contains "$LANE_LOGS/lanes.log" "2 lane(s)" "lanes: main and work"
-contains "$LANE_LOGS/lanes.log" "* work" "the served one is marked"
-LCTL changes > "$LANE_LOGS/changes0.log" 2>&1 || true
-contains "$LANE_LOGS/changes0.log" "0 modified, 0 added, 0 deleted" "a fresh lane has no changes"
-BASE_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
-LCTL tile-height "$SQ_X" "$SQ_Z" 0 22 23 120 > "$LANE_LOGS/lane_edit.log" 2>&1 || true
-LCTL save > "$LANE_LOGS/lane_save.log" 2>&1 || true
-check "$( [ -f "$LANE_SQUARE" ] && ! [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" \
-    "a save makes the square a real file in the lane"
-check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$BASE_SUM" ] && echo 1 )" "the tree's square is untouched"
-LCTL changes > "$LANE_LOGS/changes1.log" 2>&1 || true
-contains "$LANE_LOGS/changes1.log" "1 modified, 0 added, 0 deleted" "changes: the saved square"
-contains "$LANE_LOGS/changes1.log" "M maps/$SQUARE_JM2" "by path"
-LCTL publish-new review > "$LANE_LOGS/pub_new.log" 2>&1 || true
-# publish-new is a promote (71359c9eb): it says what exists where now.
-contains "$LANE_LOGS/pub_new.log" "publish done: lane review made with 1 file(s); this lane (work) is unchanged" \
-    "publish-new makes the lane and writes into it"
-check "$( [ -f "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && ! [ "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" -ef "$BASE_SQUARE" ] && echo 1 )" \
-    "the new lane holds the square as a real file"
-check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$BASE_SUM" ] && echo 1 )" "publishing to a lane leaves the tree alone"
-LCTL lanes > "$LANE_LOGS/lanes2.log" 2>&1 || true
-contains "$LANE_LOGS/lanes2.log" "3 lane(s)" "lanes: main, review, work"
-# The first daemon serves the tree directly and holds its lock: a publish
-# into it is refused until forced.
-LCTL publish main > "$LANE_LOGS/pub_main_held.log" 2>&1 || true
-contains "$LANE_LOGS/pub_main_held.log" "is being edited by pid" "publish main is refused while another editor holds the tree"
-LCTL publish main force > "$LANE_LOGS/pub_main.log" 2>&1 || true
-contains "$LANE_LOGS/pub_main.log" "publish done: published 1 file(s) to main (the main tree); this lane is clean again" \
-    "publish main force writes into the tree and resets the lane"
-check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" != "$BASE_SUM" ] && echo 1 )" "the tree's square changed"
-check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the lane's square is a link again"
-LCTL changes > "$LANE_LOGS/changes2.log" 2>&1 || true
-contains "$LANE_LOGS/changes2.log" "0 modified, 0 added, 0 deleted" "and the lane has no changes"
-NEW_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
-LCTL tile-height "$SQ_X" "$SQ_Z" 0 25 23 120 > "$LANE_LOGS/lane_edit2.log" 2>&1 || true
-LCTL save > "$LANE_LOGS/lane_save2.log" 2>&1 || true
-LCTL discard > "$LANE_LOGS/discard.log" 2>&1 || true
-contains "$LANE_LOGS/discard.log" "discard done: discarded 1 change(s)" "discard puts the change back"
-contains "$LANE_LOGS/discard.log" "every window reopens its square" "and tells every window to reopen"
-check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the square is a link after the discard"
-check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$NEW_SUM" ] && echo 1 )" "the tree kept what was published"
-"$CTL" --port "$PORT" changes > "$LANE_LOGS/changes_main.log" 2>&1 || true
-contains "$LANE_LOGS/changes_main.log" "0 modified, 0 added, 0 deleted" "the main lane never has changes"
-"$CTL" --port "$PORT" publish review > "$LANE_LOGS/pub_from_main.log" 2>&1 || true
-contains "$LANE_LOGS/pub_from_main.log" "edits the main tree directly" "publishing from main is refused"
-kill "$LANE_DAEMON_PID" 2>/dev/null || true
-rm -rf "$LANE_REPO"
+# 12. Editor sessions (torirsmaped/torirs_maped_session.h): a daemon opened
+# on a revconfig (--revconfig sess) locks it in its session folder under its
+# repo root, allocates its ports and writes session.json; a second daemon on
+# the same revconfig is refused with the holder named; another revconfig of
+# the same tree opens beside it on other ports; a stopped session leaves no
+# session.json. No game server is started
+# (TORIRSMAPED_LIVE_SERVER_BIN is empty).
+SESS_REPO="$SCRATCH.repo"
+SESS_LOGS="$SCRATCH.sesslogs"
+rm -rf "$SESS_REPO" "$SESS_LOGS"
+mkdir -p "$SESS_REPO" "$SESS_LOGS"
+for world in sess other; do
+    mkdir -p "$SCRATCH/configs/$world" "$SCRATCH/pack/$world"
+    echo "osrs243" > "$SCRATCH/configs/$world/.revision"
+    printf '[pack]\n[sources]\nrev = osrs243\n' > "$SCRATCH/pack/$world/pack_revconfig_$world.ini"
+done
+TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
+    --revconfig sess --port-file "$SESS_LOGS/a.port" > "$SESS_LOGS/sess_a.log" 2>&1 &
+SESS_A_PID=$!
+cleanup_sess() { kill "$SESS_A_PID" 2>/dev/null || true; kill "${SESS_C_PID:-0}" 2>/dev/null || true; cleanup_acct; }
+trap cleanup_sess EXIT INT TERM
+wait_serving "$SESS_LOGS/sess_a.log" "$SESS_A_PID" "$SESS_PORT"
+contains "$SESS_LOGS/sess_a.log" "session sess: folder " "the daemon opens a session on its revconfig"
+SESS_JSON="$(ls "$SESS_REPO"/build/sessions/sess@*/session.json 2>/dev/null | head -n 1)"
+check "$( [ -n "$SESS_JSON" ] && [ -f "$SESS_JSON" ] && echo 1 )" \
+    "session.json is in build/sessions/<world>@<hash> of the repo root (a tree that is not the repo's own)"
+contains "$SESS_JSON" '"world": "sess"' "session.json names the revconfig"
+contains "$SESS_JSON" '"debug": { "host": "127.0.0.1", "port": ' "and the debugger's port"
+check "$( [ ! -e "$SCRATCH/build" ] && echo 1 )" "nothing of the session is written into the content tree"
+# The same revconfig again: refused, the holder named, exit 3.
+set +e
+TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" 0 --content-dir "$SCRATCH" --repo-root "$SESS_REPO" --revconfig sess \
+    --port-file "$SESS_LOGS/b.port" > "$SESS_LOGS/sess_b.log" 2>&1
+SESS_B_RC=$?
+set -e
+check "$( [ "$SESS_B_RC" -eq 3 ] && echo 1 )" "a second session on the same revconfig is refused (exit 3)"
+contains "$SESS_LOGS/b.port.refused" "revconfig sess on " "the refusal names the revconfig"
+contains "$SESS_LOGS/b.port.refused" "is held by pid $SESS_A_PID" "and the session that holds it"
+# Another revconfig of the same tree, at the same time, on its own ports.
+TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT2" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
+    --revconfig other --port-file "$SESS_LOGS/c.port" > "$SESS_LOGS/sess_c.log" 2>&1 &
+SESS_C_PID=$!
+wait_serving "$SESS_LOGS/sess_c.log" "$SESS_C_PID" "$SESS_PORT2"
+OTHER_JSON="$(ls "$SESS_REPO"/build/sessions/other@*/session.json 2>/dev/null | head -n 1)"
+GAME_A="$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$SESS_JSON")"
+GAME_C="$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$OTHER_JSON")"
+check "$( [ -n "$GAME_A" ] && [ -n "$GAME_C" ] && [ "$GAME_A" != "$GAME_C" ] && echo 1 )" \
+    "two revconfigs run at once with different game ports ($GAME_A, $GAME_C)"
+# (A session's saves write the tree itself -- there is no other place for
+# them -- which test-torirsmaped-embed and the live end-to-end cover; this
+# fixture's world has no squares of its own to save.)
+kill "$SESS_A_PID" 2>/dev/null || true
+wait "$SESS_A_PID" 2>/dev/null || true
+check "$( [ ! -e "$SESS_JSON" ] && echo 1 )" "a stopped session leaves no session.json"
+check "$( ! ls "$SESS_REPO"/build/sessions/sess@*/session.lock > /dev/null 2>&1 && echo 1 )" \
+    "and releases its lock"
+kill "$SESS_C_PID" 2>/dev/null || true
+wait "$SESS_C_PID" 2>/dev/null || true
+rm -rf "$SESS_REPO" "$SESS_LOGS" "$SCRATCH/pack/sess" "$SCRATCH/pack/other" "$SCRATCH/configs/sess" \
+    "$SCRATCH/configs/other" "$SCRATCH/maps/sess"
 
 echo "maped_daemon_test: $CHECKS checks, $FAILURES failures"
 [ "$FAILURES" -eq 0 ]

@@ -21,6 +21,8 @@
 #include "editor/editor.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_host.h"
+#include "mem/torirs_mem.h"
 #include "editor/editor_hotkeys.h"
 #include "editor/editor_minimap.h"
 #include "editor/editor_panel.h"
@@ -157,13 +159,15 @@ verb_editor(struct AgentCtx* ctx)
     /* -1: Auto, the plane under the pointer. */
     AgentJsonW_KInt(out, "level", eui->tools.edit_level);
     AgentJsonW_KStr(out, "workspace", Editor_UiWorkspaceName(eui->workspace));
-    if( eui->lane.known )
+    /* The revconfig the editor server serves (FACT_WORLD) and its revision;
+     * saves go straight to `content_root`. */
+    if( eui->revconfig.known )
     {
-        AgentJsonW_KStr(out, "lane", eui->lane.name);
-        if( eui->lane.changes_known )
-            AgentJsonW_KInt(out, "lane_changes", eui->lane.changes);
+        AgentJsonW_KStr(out, "revconfig", eui->revconfig.name);
+        AgentJsonW_KStr(out, "revision", eui->revconfig.rev);
+        AgentJsonW_KStr(out, "content_root", eui->revconfig.content);
     }
-    AgentJsonW_KBool(out, "writable", App_MapEditor(app)->session->writable != 0 && (!eui->lane.known || eui->lane.writable));
+    AgentJsonW_KBool(out, "writable", App_MapEditor(app)->session->writable != 0);
     if( !App_MapEditor(app)->session->writable && App_MapEditor(app)->session->read_only_reason[0] )
         AgentJsonW_KStr(out, "read_only_reason", App_MapEditor(app)->session->read_only_reason);
     /* The world saves go to (editor_alloc.h): the pack revconfig's own name,
@@ -299,15 +303,34 @@ verb_editor(struct AgentCtx* ctx)
     }
     else
         AgentJsonW_KStr(out, "run", "idle");
-    /* The ports the lane's servers listen on (RUN starts them): a script
-     * that wants to connect something of its own reads them here. */
+    /* The ports the session's servers listen on: a script that wants to
+     * connect something of its own reads them here. */
     if( Editor_HostIsMapEd(&App_MapEditor(app)->session->host) )
     {
+        /* The session's ports, as its editor server said them (FACT_WORLD's
+         * session fields, docs/MAPED_SESSIONS.md); an embedded server's live
+         * binding otherwise. */
+        struct EditorHost_World world;
         struct ToriRSMapEd* const embedded = Editor_HostMapEdEmbedServer(&App_MapEditor(app)->session->host);
         int ports[3];
-        if( embedded && ToriRSMapEd_LanePorts(embedded, ports) )
+        if( Editor_HostMapEdWorld(&App_MapEditor(app)->session->host, &world) && world.game_port > 0 )
         {
-            AgentJsonW_Key(out, "lane_ports");
+            AgentJsonW_Key(out, "session");
+            AgentJsonW_ObjBegin(out);
+            AgentJsonW_KStr(out, "dir", world.session_dir);
+            AgentJsonW_KBool(out, "read_only", world.read_only);
+            AgentJsonW_ObjEnd(out);
+            AgentJsonW_Key(out, "ports");
+            AgentJsonW_ObjBegin(out);
+            AgentJsonW_KInt(out, "game", world.game_port);
+            AgentJsonW_KInt(out, "js5", world.js5_port);
+            AgentJsonW_KInt(out, "io", world.io_port);
+            AgentJsonW_KInt(out, "debug", world.debug_port);
+            AgentJsonW_ObjEnd(out);
+        }
+        else if( embedded && ToriRSMapEd_LanePorts(embedded, ports) )
+        {
+            AgentJsonW_Key(out, "ports");
             AgentJsonW_ObjBegin(out);
             AgentJsonW_KInt(out, "game", ports[0]);
             AgentJsonW_KInt(out, "js5", ports[1]);
@@ -1849,12 +1872,138 @@ verb_minimap_icons(struct AgentCtx* ctx)
     return AGENT_VERB_DONE;
 }
 
+/* ---- the session: revconfigs, open_revconfig --------------------------------------------- */
+
+/** About ten seconds of frames for the server's answer. */
+#define AGENT_REVCONFIGS_FRAMES 600
+
+static int
+revconfigs_step(
+    struct AgentCtx* ctx,
+    struct AgentOp* op)
+{
+    struct EditorUi* eui = Agent_EditorUi(ctx);
+    struct EditorHost_RevconfigList* list;
+    struct AgentJsonWriter* out;
+
+    if( !eui || !eui->editor || !Editor_HostIsMapEd(&eui->editor->host) )
+    {
+        Agent_ReplyError(ctx, "the editor closed while the list was asked");
+        return 1;
+    }
+    list = ToriMem_Alloc(ToriMem_Editor(), sizeof(*list));
+    assert(list);
+    if( !Editor_HostMapEdRevconfigsTake(&eui->editor->host, list) )
+    {
+        ToriMem_Free(ToriMem_Editor(), list);
+        if( ctx->frame < op->until_frame )
+            return 0;
+        Agent_ReplyError(ctx, "the editor server did not list its revconfigs in time");
+        return 1;
+    }
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KStr(out, "open", eui->revconfig.known ? eui->revconfig.name : "");
+    AgentJsonW_Key(out, "revconfigs");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < list->count; i++ )
+    {
+        AgentJsonW_ObjBegin(out);
+        AgentJsonW_KStr(out, "name", list->rows[i].name);
+        AgentJsonW_KStr(out, "kind", list->rows[i].kind == EDITOR_ALLOC_WORLD_FROZEN ? "frozen" : "own");
+        AgentJsonW_KStr(out, "revision", list->rows[i].revision);
+        AgentJsonW_ObjEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    Agent_ReplyEnd(ctx);
+    ToriMem_Free(ToriMem_Editor(), list);
+    return 1;
+}
+
+static enum AgentVerbResult
+verb_revconfigs(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct AgentOp* op;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !eui->editor || !eui->editor->host_open || !Editor_HostIsMapEd(&eui->editor->host) )
+    {
+        Agent_ReplyError(ctx, "this window has no editor server to ask");
+        return AGENT_VERB_DONE;
+    }
+    if( !Editor_HostMapEdRevconfigsAsk(&eui->editor->host) )
+    {
+        Agent_ReplyError(ctx, "this editor server does not list revconfigs (an older one)");
+        return AGENT_VERB_DONE;
+    }
+    op = Agent_OpArm(ctx, revconfigs_step, 0);
+    op->until_frame = ctx->frame + AGENT_REVCONFIGS_FRAMES;
+    return AGENT_VERB_PENDING;
+}
+
+static enum AgentVerbResult
+verb_open_revconfig(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    const char* name = NULL;
+    int discard = -1;
+    int unsaved;
+    struct AgentJsonWriter* out;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgString(ctx, "name", &name) < 0 || Agent_ArgBool(ctx, "discard", &discard) < 0 )
+        return AGENT_VERB_DONE;
+    if( !name || !name[0] )
+    {
+        Agent_ReplyError(ctx, "open_revconfig needs name=<revconfig> (revconfigs lists them)");
+        return AGENT_VERB_DONE;
+    }
+    unsaved = eui->editor ? Editor_DocUnsavedCount(&eui->editor->doc) : 0;
+    if( unsaved > 0 && discard != 1 )
+    {
+        Agent_ReplyError(ctx, "%d document(s) have unsaved edits: save them (action file.save_all) or pass "
+                              "discard=true to leave them unsaved",
+            unsaved);
+        return AGENT_VERB_DONE;
+    }
+    if( unsaved > 0 )
+    {
+        /* discard=true: the guard's Don't save, without its modal. */
+        if( !eui->hooks.open_revconfig || (eui->revconfig.known && strcmp(name, eui->revconfig.name) == 0) )
+        {
+            (void)Editor_Revconfig_Swap(eui, name);
+            Agent_ReplyError(ctx, "%s", Editor_UiStatusText(eui));
+            return AGENT_VERB_DONE;
+        }
+        eui->hooks.open_revconfig(eui->hooks_user, name);
+    }
+    else if( !Editor_Revconfig_Swap(eui, name) )
+    {
+        Agent_ReplyError(ctx, "%s", Editor_UiStatusText(eui));
+        return AGENT_VERB_DONE;
+    }
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KStr(out, "opening", name);
+    AgentJsonW_KStr(out, "note", "this session ends: the editor starts again on it; start the agent again on the "
+                                 "new window's port file");
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
 /* ---- the table ---------------------------------------------------------------------------- */
 
 const struct AgentVerb g_agent_verbs_editor[] = {
     { "editor", "", AGENT_VERB_EDITOR, verb_editor,
-        "The editor's state: tool, level, lane, unsaved, open squares, selection, hover tile, World rect, camera, "
+        "The editor's state: tool, level, revconfig, unsaved, open squares, selection, hover tile, World rect, camera, "
         "status sentence, RUN and live state." },
+    { "revconfigs", "", AGENT_VERB_EDITOR, verb_revconfigs,
+        "The revconfigs the editor server's tree holds: name, kind (own, or frozen: a labelled revision), "
+        "revision; and the one open." },
+    { "open_revconfig", "name discard", AGENT_VERB_EDITOR, verb_open_revconfig,
+        "Swap the session to revconfig `name` (File > Open revconfig): refused with unsaved documents unless "
+        "discard=true." },
     { "actions", "text", AGENT_VERB_EDITOR, verb_actions,
         "Every hotkey action: id, group, name, chords, whether its chord would fire now." },
     { "action", "action", AGENT_VERB_EDITOR, verb_action,

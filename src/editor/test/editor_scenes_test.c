@@ -64,7 +64,7 @@ parse(
 static const char k_fixture[] =
     "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
     "scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800\n"
-    "scene lumbridge-smithy | level 1 above | lane working | preview varb1200=1 | account maped43620 at 3224,3219,1\n"
+    "scene lumbridge-smithy | level 1 above | preview varb1200=1 | account maped43620 at 3224,3219,1\n"
     "scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp\n"
     "\n"
     "// a cave nobody maps\r\n"
@@ -96,7 +96,8 @@ test_round_trip(void)
         "in the order of their first lines");
 
     CHECK(Editor_ScenesGet(&file, "lumbridge-smithy", &scene), "the smithy is there");
-    CHECK(scene.segments == EDITOR_SCENE_SEG_ALL, "the union of its three lines holds every segment (%#x)",
+    /* Every segment but bit 3, the lane segment no scene holds any more. */
+    CHECK(scene.segments == (EDITOR_SCENE_SEG_ALL & ~(1u << 3)), "the union of its three lines holds every segment (%#x)",
         scene.segments);
     CHECK(scene.square_count == 2 && strcmp(scene.squares[0], "m50_50") == 0 && strcmp(scene.squares[1], "m50_51") == 0,
         "its squares");
@@ -104,7 +105,6 @@ test_round_trip(void)
               && scene.camera.yaw == 512 && scene.camera.pitch == 400 && scene.camera.zoom == 1800,
         "its camera, in fine units (%d %d)", (int)scene.camera.x, (int)scene.camera.z);
     CHECK(scene.level == 1 && scene.above, "level 1 above");
-    CHECK(strcmp(scene.lane, "working") == 0, "its lane");
     CHECK(scene.preview_count == 1 && strcmp(scene.preview[0].var, "varb1200") == 0 && scene.preview[0].value == 1,
         "its preview");
     CHECK(strcmp(scene.account, "maped43620") == 0 && scene.account_x == 3224 && scene.account_z == 3219
@@ -122,6 +122,16 @@ test_round_trip(void)
               && strcmp(scene.preview[1].var, "varbit_golem") == 0,
         "a negative preview value and a var's _name");
     CHECK(!Editor_ScenesGet(&file, "nowhere", &scene), "no such scene");
+
+    /* A scene saved while the editor had lanes named its lane: the file
+     * still loads, byte for byte, and the segment is read and dropped. */
+    {
+        static const char k_old[] = "scene old | level 1 | lane working | preview varp29=11\n";
+        CHECK(parse(&file, k_old) == 0 && strcmp(emit(&file), k_old) == 0, "an old lane segment loads, untouched");
+        CHECK(Editor_ScenesGet(&file, "old", &scene)
+                  && scene.segments == (EDITOR_SCENE_SEG_LEVEL | EDITOR_SCENE_SEG_PREVIEW),
+            "and holds no segment of its own (%#x)", scene.segments);
+    }
 
     for( size_t i = 0; i < sizeof(k_shapes) / sizeof(k_shapes[0]); i++ )
     {
@@ -152,7 +162,6 @@ test_refusals(void)
         { "scene a | level 4\n", 1 },
         { "scene a | level 1 below\n", 1 },
         { "scene a | level auto above\n", 1 },
-        { "scene a | lane Working\n", 1 },
         { "scene a | preview varx1=2\n", 1 },
         { "scene a | preview varp1\n", 1 },
         { "scene a | preview varp1=2 varp2=3 varp3=4 varp4=5 varp5=6 varp6=7\n", 1 },
@@ -211,7 +220,6 @@ test_format(void)
     scene.camera.zoom = 1800;
     scene.level = 1;
     scene.above = 1;
-    snprintf(scene.lane, sizeof(scene.lane), "working");
     scene.preview_count = 1;
     snprintf(scene.preview[0].var, sizeof(scene.preview[0].var), "varb1200");
     scene.preview[0].value = 1;
@@ -226,7 +234,7 @@ test_format(void)
     CHECK(n == 3 && strcmp(lines[0], "scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800") == 0,
         "where it looks: %s", lines[0]);
     CHECK(n == 3
-              && strcmp(lines[1], "scene lumbridge-smithy | level 1 above | lane working | preview varb1200=1 | account "
+              && strcmp(lines[1], "scene lumbridge-smithy | level 1 above | preview varb1200=1 | account "
                                   "maped43620 at 3224,3219,1")
                      == 0,
         "what it pins: %s", lines[1]);
@@ -268,7 +276,7 @@ test_format(void)
         parse(&file, k_fixture);
         Editor_ScenesGet(&file, "lumbridge-smithy", &back);
         Editor_SceneSummary(&back, summary, sizeof(summary));
-        CHECK(strcmp(summary, "m50_50 m50_51 | L1 above | working | preview varb1200=1 | maped43620") == 0,
+        CHECK(strcmp(summary, "m50_50 m50_51 | L1 above | preview varb1200=1 | maped43620") == 0,
             "the list's summary: %s", summary);
         Editor_ScenesFree(&file);
     }
@@ -326,7 +334,7 @@ test_plans(void)
     snprintf(want, sizeof(want),
         "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
         "# scene <name> | squares <key> ... | camera <x>,<z>,<level>,<yaw>,<pitch>,<zoom>\n"
-        "# scene <name> | level <0..3|auto> [above] | lane <name> | preview <var>=<value> ... | account <name> at "
+        "# scene <name> | level <0..3|auto> [above] | preview <var>=<value> ... | account <name> at "
         "<x>,<z>,<level>\n"
         "# scene <name> | note <text>\n"
         "scene door | squares m50_50\n"
@@ -355,7 +363,7 @@ test_plans(void)
             "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
             "scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800\n"
             "scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp\n"
-            "scene lumbridge-smithy | level 2 above | lane working | preview varb1200=1 | account maped43620 at "
+            "scene lumbridge-smithy | level 2 above | preview varb1200=1 | account maped43620 at "
             "3224,3219,1\n"
             "\n"
             "// a cave nobody maps\r\n"
@@ -377,7 +385,7 @@ test_plans(void)
         const char* const k_after =
             "# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
             "scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800\n"
-            "scene lumbridge-smithy | level 1 above | lane working | preview varb1200=1 | account maped43620 at "
+            "scene lumbridge-smithy | level 1 above | preview varb1200=1 | account maped43620 at "
             "3224,3219,1\n"
             "scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp\n"
             "\n"

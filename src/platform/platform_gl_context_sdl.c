@@ -12,6 +12,24 @@
 #include "platform/platform_gl_context.h"
 
 #include <SDL.h>
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+
+/*
+ * A new context starts with no error to report. emscripten keeps the errors it
+ * raises itself (GL.lastError) for the whole PAGE, not per context, and the
+ * next glGetError on ANY context returns one. A renderer drawing into a lost
+ * context raises them by the hundred -- glGetIntegerv/glGetString read null
+ * back from a lost context and record GL_INVALID_ENUM -- so the next renderer's
+ * first check ("init") read 0x500 that was not its own and refused to start
+ * (DEFECTS WEB-WEBGL2-SWITCHBACK-AFTER-CONTEXT-LOSS-0X500).
+ */
+// clang-format off
+EM_JS(void, web_gl_forget_error, (void), {
+    GL.lastError = 0;
+});
+// clang-format on
+#endif
 
 /*
  * SDL_Window and ToriPlatform_GLWindow are the same object under two names, and this
@@ -77,6 +95,9 @@ ToriPlatform_GLContext_Create(ToriPlatform_GLWindow* window, int depth_bits, enu
         SDL_GL_DeleteContext(context);
         return NULL;
     }
+#if defined(__EMSCRIPTEN__)
+    web_gl_forget_error();
+#endif
     return (ToriPlatform_GLContext)context;
 }
 

@@ -37,6 +37,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_window.h"
+#define PLATFORM_GL_WORLD_OVERLAY_ES2 1
+#include "platform/platform_gl_world_overlay.u.h"
 #include "torirs_env.h"
 #include "es2/es2_shaders.h"
 
@@ -3301,7 +3303,7 @@ TRSPK_Renderer_ES2_New(int width, int height, char const* name)
         char const* low_memory = torirs_env_low_memory();
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
         renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
-        renderer->low_memory = low_memory && low_memory[0] == '1';
+        renderer->low_memory = (low_memory && low_memory[0] == '1') || PlatformWindow_WebGpuLowMemory();
     }
     es2_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_GLES2_V16);
@@ -3545,6 +3547,7 @@ es2_scale_target_destroy(struct TRSPK_Renderer_ES2* renderer)
     assert(renderer);
     es2_scale_target_destroy_buffers(renderer);
     es2_world_hold_release(renderer);
+    platform_gl_world_overlay_release(&renderer->world_overlay);
     if( renderer->present_vbo )
     {
         if( renderer->bound_array_buffer == renderer->present_vbo )

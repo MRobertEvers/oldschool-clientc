@@ -65,8 +65,8 @@ editor_replace_file(
 
 /* The scripted spawns' walk (every .spawn under server/scripts that is not
  * the generated areas/world one or the edited one) runs on a worker thread
- * where the platform has one, as the lane scan and the catalog's warm build
- * do; the web and win32 lanes walk inline. The walk allocates through
+ * where the platform has one, as the catalog's warm build does; the web and
+ * win32 lanes walk inline. The walk allocates through
  * ToriMem_Editor(), a HEAP group, which the catalog's thread does too. */
 #if !defined(__EMSCRIPTEN__) && !defined(_WIN32)
 #include <pthread.h>
@@ -83,7 +83,7 @@ editor_replace_file(
  * The scripted spawns, every row of every quest's and skill's .spawn file,
  * as one snapshot the "spawns:m<x>_<z>" documents are cut from. The walk is
  * a stat of every entry under server/scripts (58k on an OSRS tree, 2-3 s on
- * a lane's symlink mirror), and until 2026-11-08 every square open ran it on
+ * a cold disk), and until 2026-11-08 every square open ran it on
  * the UI thread; now the first open joins the walk the host's open started,
  * and every later one answers from the snapshot.
  */
@@ -113,10 +113,11 @@ struct local_host
     /** Who holds the tree when the last acquire found it taken
      *  ("<content_dir> is held by pid N (...)"); empty otherwise. */
     char lock_holder[1024];
+    /** Editor_HostLocalSetLockPath: the session's own lockfile and what the
+     *  holder sentence calls it; "" is the tree-wide .editor-session.lock. */
+    char lock_file[1100];
+    char lock_label[256];
     struct scripted_spawns spawns;
-    /** Editor_HostLocalSetWriteGuard; NULL guards nothing (the main tree). */
-    Editor_HostWriteGuardFn write_guard;
-    void* write_guard_ctx;
 };
 
 static void
@@ -236,93 +237,16 @@ file_is_crlf(const char* path)
     return newline && newline > head && newline[-1] == '\r';
 }
 
-/*
- * The write guard (Editor_HostLocalSetWriteGuard). On an editor lane a
- * directory may still be a link to the base tree, and a file created, renamed
- * or removed inside one is created, renamed or removed IN THE BASE. Every
- * write below goes through host_writable first.
- */
-
-/** 1 when the directory `path` is a link: a symlink, or on Windows a junction
- *  (any reparse point). A directory cannot be a hard link, so for a directory
- *  this is ToriRSMapEdLanes_IsLink's rule. */
-static int
-dir_is_link(const char* path)
-{
-#ifdef _WIN32
-    DWORD const attributes = GetFileAttributesA(path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
-#else
-    struct stat st;
-    return lstat(path, &st) == 0 && S_ISLNK(st.st_mode);
-#endif
-}
-
-/**
- * Before anything is created, replaced or removed at `path` (or a directory
- * made above it): the guard makes the directories above it real, then each
- * one between the content root and `path` is checked not to be a link. OK, or
- * IO_ERROR with the reason in the log. No guard: OK at once.
- */
-static enum EditorHost_Status
-host_writable(
-    const struct local_host* host,
-    const char* path)
-{
-    size_t root_length;
-    const char* rel;
-    char why[600];
-    char dir[2300];
-
-    assert(host);
-    assert(path);
-    if( !host->write_guard )
-        return EDITOR_HOST_OK;
-    /* Every path this binding writes is "<content_dir>/<relative>". */
-    root_length = strlen(host->content_dir);
-    assert(strncmp(path, host->content_dir, root_length) == 0);
-    assert(path[root_length] == '/');
-    rel = path + root_length + 1;
-    why[0] = '\0';
-    if( !host->write_guard(host->write_guard_ctx, rel, why, sizeof(why)) )
-    {
-        TORIRS_ERR("editor: not written: %s: %s\n", rel, why[0] ? why : "the lane's write guard refused it");
-        return EDITOR_HOST_IO_ERROR;
-    }
-    for( const char* at = rel; *at; at++ )
-    {
-        int linked;
-
-        if( *at != '/' )
-            continue;
-        snprintf(dir, sizeof(dir), "%.*s", (int)(at - path), path);
-        linked = dir_is_link(dir);
-        if( linked )
-            TORIRS_ERR("editor: %s is still a link to the base tree: a write under it would land in the base\n", dir);
-        assert(!linked);
-        /* The shipping build compiles the assert out; there the write must
-         * still not happen. */
-        if( linked )
-            return EDITOR_HOST_IO_ERROR;
-    }
-    return EDITOR_HOST_OK;
-}
-
 /** Remove the file at `path`: absent is the state asked for, and a path that
- *  is not there (not even through a lane's link) is that already, so it
- *  explodes nothing. */
+ *  is not there is that already. */
 static enum EditorHost_Status
 host_remove(
     const struct local_host* host,
     const char* path)
 {
-    enum EditorHost_Status status;
-
+    (void)host;
     if( access(path, F_OK) != 0 && errno == ENOENT )
         return EDITOR_HOST_OK;
-    status = host_writable(host, path);
-    if( status != EDITOR_HOST_OK )
-        return status;
     remove(path);
     return EDITOR_HOST_OK;
 }
@@ -348,9 +272,9 @@ write_file_atomic(
     char temp_path[1200];
     FILE* file;
     int written_ok = 1;
-    enum EditorHost_Status status;
 
     assert(host);
+    (void)host;
     assert(path);
     assert(text || length == 0);
 
@@ -358,14 +282,10 @@ write_file_atomic(
 
     /* Read before the temporary exists: the target's own line ending. */
     int const crlf = file_is_crlf(path);
-    /* The temporary and the rename land in `path`'s directory. */
-    status = host_writable(host, path);
-    if( status != EDITOR_HOST_OK )
-        return status;
-    /* A NEW file at the temporary's name, never whatever is there: a stray
-     * temporary in a lane can be a LINK to the base's file (a mirror linked
-     * one), and opening it to write would write the base's file. Its own name
-     * goes first, then the file is created exclusively. */
+    /* A NEW file at the temporary's name, never whatever is there (a stray
+     * temporary can be a link to another file, and opening it to write would
+     * write that file). Its own name goes first, then the file is created
+     * exclusively. */
     if( remove(temp_path) != 0 && errno != ENOENT )
     {
         TORIRS_ERR("editor: cannot clear %s: %s\n", temp_path, strerror(errno));
@@ -1101,7 +1021,10 @@ local_session(
 
     assert(host);
 
-    snprintf(path, sizeof(path), "%s/.editor-session.lock", host->content_dir);
+    if( host->lock_file[0] )
+        snprintf(path, sizeof(path), "%s", host->lock_file);
+    else
+        snprintf(path, sizeof(path), "%s/.editor-session.lock", host->content_dir);
 
     if( !acquire )
     {
@@ -1130,7 +1053,8 @@ local_session(
             return EDITOR_HOST_OK;
         }
         snprintf(host->lock_holder, sizeof(host->lock_holder),
-            "%s is held (%s exists and cannot be read)", host->content_dir, path);
+            "%s is held (%s exists and cannot be read)", host->lock_label[0] ? host->lock_label : host->content_dir,
+            path);
         return EDITOR_HOST_LOCKED;
     }
 
@@ -1151,7 +1075,7 @@ local_session(
             {
                 remove(aside);
                 TORIRS_LOG("editor: %s held a stale lock (%s no longer runs); removed it\n",
-                    host->content_dir, who);
+                    host->lock_label[0] ? host->lock_label : host->content_dir, who);
                 if( lock_create(path) )
                 {
                     snprintf(host->lock_path, sizeof(host->lock_path), "%s", path);
@@ -1168,7 +1092,8 @@ local_session(
     {
         char who[512];
         lock_describe(&holder, who, sizeof(who));
-        snprintf(host->lock_holder, sizeof(host->lock_holder), "%s is held by %s", host->content_dir, who);
+        snprintf(host->lock_holder, sizeof(host->lock_holder), "%s is held by %s",
+            host->lock_label[0] ? host->lock_label : host->content_dir, who);
     }
     return EDITOR_HOST_LOCKED;
 }
@@ -1995,14 +1920,7 @@ make_parents(
 {
     char dir[2200];
     size_t base;
-    enum EditorHost_Status status;
 
-    /* The guard first: on a lane it makes these directories real (a mkdir
-     * inside a directory link would make it in the base). */
-    snprintf(dir, sizeof(dir), "%s/%s", host->content_dir, relative);
-    status = host_writable(host, dir);
-    if( status != EDITOR_HOST_OK )
-        return status;
     base = (size_t)snprintf(dir, sizeof(dir), "%s/", host->content_dir);
     for( const char* at = relative; *at; at++ )
     {
@@ -2219,22 +2137,6 @@ Editor_HostLocalLockHolder(const struct EditorHost* host)
     return ((const struct local_host*)host->user_data)->lock_holder;
 }
 
-void
-Editor_HostLocalSetWriteGuard(
-    struct EditorHost* host,
-    Editor_HostWriteGuardFn guard,
-    void* ctx)
-{
-    struct local_host* local;
-
-    assert(host);
-    assert(host->vtable == &local_vtable);
-    assert(guard);
-    local = host->user_data;
-    local->write_guard = guard;
-    local->write_guard_ctx = ctx;
-}
-
 enum EditorHost_Status
 Editor_HostLocalWriteFile(
     struct EditorHost* host,
@@ -2388,7 +2290,7 @@ EM_JS(int, editor_web_script_open_at, (const char* path, int line, int col), {
  * page's Script panel instead, on the editor server's own document (design
  * "Editing rs2 in the browser": every editor link opens there, at the line).
  * `path` is content-relative here ("server/scripts/..."): the panel names the
- * document by it, and nothing is handed out of a lane first. */
+ * document by it. */
 enum EditorHost_Status
 Editor_HostLocalOpenAt(
     const char* folder,
@@ -2951,3 +2853,22 @@ Editor_HostLocalRevealInFileManager(
 }
 
 #endif
+
+void
+Editor_HostLocalSetLockPath(
+    struct EditorHost* host,
+    const char* path,
+    const char* label)
+{
+    struct local_host* local;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(path);
+    assert(label);
+    local = host->user_data;
+    /* Only before the lock is taken: a held lock stays where it was made. */
+    assert(local->lock_path[0] == '\0');
+    snprintf(local->lock_file, sizeof(local->lock_file), "%s", path);
+    snprintf(local->lock_label, sizeof(local->lock_label), "%s", label);
+}

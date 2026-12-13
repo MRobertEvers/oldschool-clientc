@@ -35,6 +35,13 @@
  *       wide set; the server cache holds it in its `stamp` group, the client
  *       cache beside its files as pack.stamp.
  *
+ *   `--scripts-dir DIR` (any command that loads a layout): sscompile's
+ *   output is read from DIR instead of the `[sources] scripts` directory the
+ *   layout states (RSCache_PackRevLoadOptions.scripts_dir). The editor
+ *   compiles a world's scripts into its session folder, so the content tree
+ *   holds no build output while its committed layout keeps naming
+ *   server/scripts/build_<world>.
+ *
  *   `client`, `server` and `build` replace each output directory whole
  *   (torirs_pack_lock.h, ToriRSServer_PackStage*): the outputs are written
  *   into staging directories beside the targets, `.<name>.pack-tmp.<pid>`,
@@ -145,6 +152,10 @@ disk_master_crc(
     return master != NULL;
 }
 
+/* --scripts-dir: where sscompile wrote, read instead of the layout's own
+ * `[sources] scripts` (NULL: as stated). */
+static const char* g_scripts_dir;
+
 static void
 usage(void)
 {
@@ -158,6 +169,8 @@ usage(void)
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "                         [--previous-client DIR --previous-state FILE]\n"
             "                         [--previous-server DIR] [--verify-content]\n"
+            "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
+            "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
@@ -245,6 +258,7 @@ session_load(
     options.policy = &s->rs_policy;
     options.state = s->state;
     options.state_length = state_length;
+    options.scripts_dir = g_scripts_dir;
     result = RSCache_PackRevLoad(path, &options, &s->config, &err);
     if( result != RSCACHE_PACKREV_OK )
     {
@@ -599,6 +613,9 @@ build_inputs(
      * server cache stays fresh wherever the tree is unpacked. */
     if( sources->registers[0] && TorirsPackInputs_IsAncestor(sources->registers, sources->content) )
         TorirsPackInputs_SetRoot(inputs, sources->registers);
+    /* --scripts-dir: the compiled scripts sit outside the tree on purpose. */
+    if( g_scripts_dir )
+        TorirsPackInputs_SetOutside(inputs, g_scripts_dir);
 
     if( sources->spawns[0] )
         TorirsPackInputs_SetSpawns(inputs, sources->spawns);
@@ -1202,6 +1219,8 @@ main(
             exact = 1;
         else if( strcmp(argv[i], "--verify-content") == 0 )
             verify_content = 1;
+        else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
+            g_scripts_dir = argv[++i];
         else
         {
             usage();

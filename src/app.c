@@ -23,6 +23,7 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_lanerecs.h"
 #include "editor/editor_server_child.h"
+#include "editor/editor_view.h"
 #include "editor/editor_ui.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
@@ -553,7 +554,7 @@ app_editor_boot_finish(
     app_map_editor_app_open(app);
     Editor_OpenHost(
         app->map_editor->session, editor_host, editor_label, CacheProvider_Profile(app->provider));
-    /* A loc / npc / obj the lane made is not in this cache: the loaders
+    /* A loc / npc / obj the revconfig made is not in this cache: the loaders
      * ask the session for it (editor/editor_lanerecs.h), from the first
      * world load on. */
     Editor_LaneRecords_Attach(app->map_editor->session, app->provider);
@@ -614,38 +615,60 @@ app_editor_child_reload_world(struct App* app)
         app_world_load_begin(app, NULL, 0);
 }
 
-/** The child did not come up: serve embedded, as a boot without a child
- *  binary does, so the session still edits. */
+/** The child did not come up: the editor stays off and says why. Never an
+ *  embedded server in its place -- that is not a session (no game server, no
+ *  debugger, no session folder), and a revconfig another editor holds must
+ *  not be opened a second time this way. */
 static void
 app_editor_child_fall_back(struct App* app)
 {
-    struct EditorHost editor_host = { NULL, NULL };
-    char world_line[1400];
+    char refusal[1400];
 
+    (void)app;
+    if( EditorServerChild_Refusal(&g_app_editor_child.child, refusal, sizeof(refusal)) )
+        TORIRS_ERR("app: the editor did not open: %s\n", refusal);
+    else
+        TORIRS_ERR("app: the editor server did not start (its log is in build/maped_server/); the map editor is "
+                   "disabled this session (TORIRS_MAPED_SERVER=embed runs one inside the editor, without a "
+                   "session)\n");
     EditorServerChild_Stop(&g_app_editor_child.child);
     g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
-    TORIRS_ERR("app: the editor server did not start as its own process; it runs inside the editor this session\n");
-    /* Embedded, the tree is this process's: the world is found in it, as the
-     * daemon finds its own at start. */
-    if( Editor_AllocWorldDescribe(app->cfg.map_editor.content_dir, world_line, sizeof(world_line))
-        == EDITOR_ALLOC_WORLD_UNMADE )
+}
+
+/** File > Open revconfig (EditorServerChild_RequestSwap): this session ends
+ *  -- the window closes through its normal teardown, which stops the editor
+ *  server and with it the game server and the play clients it started -- and
+ *  the editor starts again on the chosen revconfig's client revconfig (its
+ *  cache, profile and interface are read at boot, so a new process is the
+ *  honest swap). Once a frame. */
+void
+app_editor_swap_poll(struct App* app)
+{
+    char world[64];
+    char client_revconfig[1400];
+    FILE* probe;
+
+    assert(app);
+    if( !EditorServerChild_TakeSwap(world, sizeof(world)) )
+        return;
+    snprintf(client_revconfig, sizeof(client_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
+        app->cfg.map_editor.repo_root ? app->cfg.map_editor.repo_root : ".", world, world);
+    probe = fopen(client_revconfig, "rb");
+    if( !probe )
     {
-        TORIRS_ERR("app: %s -- the map editor is disabled this session\n", world_line);
+        TORIRS_ERR("app: cannot open revconfig %s: no client revconfig at %s (New and New from make one)\n", world,
+            client_revconfig);
         return;
     }
-    Editor_AllocSetActiveWorld(app->cfg.map_editor.content_dir);
-    ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    if( !Editor_HostOpenMapEdEmbedLane(&editor_host, app->cfg.map_editor.content_dir, app->cfg.map_editor.repo_root,
-            app->cfg.map_editor.lane) )
+    fclose(probe);
+    if( !EditorServerChild_RelaunchAtExit(client_revconfig) )
     {
-        TORIRS_ERR("app: cannot open the embedded ToriRSMapEd either -- the map editor is disabled this session\n");
+        TORIRS_ERR("app: cannot open revconfig %s: this editor cannot start itself again\n", world);
         return;
     }
-    snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label), "%s (embedded ToriRSMapEd%s%s)",
-        app->cfg.map_editor.content_dir, app->cfg.map_editor.lane ? ", lane " : "",
-        app->cfg.map_editor.lane ? app->cfg.map_editor.lane : "");
-    app_editor_boot_finish(app, &editor_host, g_app_editor_child.label);
-    app_editor_child_reload_world(app);
+    TORIRS_REPORT("app: closing this revconfig's session; the editor starts again on revconfig %s (%s)\n", world,
+        client_revconfig);
+    EditorView_RequestExit();
 }
 
 void
@@ -689,8 +712,8 @@ app_editor_child_poll(struct App* app)
         g_app_editor_child.state = APP_EDITOR_CHILD_SERVING;
         snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
             "%s (ToriRSMapEd pid %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
-            g_app_editor_child.child.pid, g_app_editor_child.child.port, app->cfg.map_editor.lane ? ", lane " : "",
-            app->cfg.map_editor.lane ? app->cfg.map_editor.lane : "");
+            g_app_editor_child.child.pid, g_app_editor_child.child.port,
+            g_app_editor_child.child.world[0] ? ", revconfig " : "", g_app_editor_child.child.world);
         if( !app_editor_world_from_server(&g_app_editor_child.host, g_app_editor_child.label) )
         {
             /* Not a failure to start: serving it embedded would serve the
@@ -1878,9 +1901,17 @@ App_Init(
             /* The server as its own process (editor/editor_server_child.h):
              * started here, finished by app_editor_child_poll on the frame
              * it answers. The window does not wait for it. */
+            if( !editor_child_binary[0] )
+            {
+                TORIRS_ERR("app: no torirsmaped beside this binary or in its object folder (build it: make -C src "
+                           "torirsmaped with this build's PLATFORM_OBJ_BASE, or set TORIRS_MAPED_BINARY); the map "
+                           "editor is disabled this session (TORIRS_MAPED_SERVER=embed runs one inside the editor, "
+                           "without a session)\n");
+                goto editor_skipped;
+            }
             if( !EditorServerChild_Start(&g_app_editor_child.child, editor_child_binary,
                     cfg->map_editor.content_dir, cfg->map_editor.repo_root, app->revconfig_profile.pack_revconfig,
-                    cfg->map_editor.lane) )
+                    cfg->map_editor.read_only) )
             {
                 app_editor_child_fall_back(app);
                 goto editor_skipped;
@@ -1906,16 +1937,14 @@ App_Init(
             }
             TORIRS_LOG("app: map editor %s\n", world_line);
             Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
-            snprintf(editor_label, sizeof(editor_label), "%s (embedded ToriRSMapEd%s%s)",
-                cfg->map_editor.content_dir, cfg->map_editor.lane ? ", lane " : "",
-                cfg->map_editor.lane ? cfg->map_editor.lane : "");
-            /* [editor:boot] lane= (torirsmaped/torirs_maped_lanes.h): the
-             * edits go to the lane's mirror of the tree, never the tree. The
-             * embedded server starts its builds, the lane's servers and the
-             * play client through this platform's spawner. */
+            snprintf(editor_label, sizeof(editor_label), "%s (embedded ToriRSMapEd, no session)",
+                cfg->map_editor.content_dir);
+            /* TORIRS_MAPED_SERVER=embed (the unit tests' mode, and the web's):
+             * the server in this process over the tree itself -- no session
+             * folder, no game server at open. Its builds start through this
+             * platform's spawner. */
             ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-            editor_ok = Editor_HostOpenMapEdEmbedLane(
-                &editor_host, cfg->map_editor.content_dir, cfg->map_editor.repo_root, cfg->map_editor.lane);
+            editor_ok = Editor_HostOpenMapEdEmbed(&editor_host, cfg->map_editor.content_dir, cfg->map_editor.repo_root);
         }
 
         /* An unreachable daemon is a deployment state, not a build defect:

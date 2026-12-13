@@ -127,6 +127,41 @@ struct Editor_LiveModel
     /** Bumps on every FACT_LIVE_PLAY. */
     int play_serial;
 
+    /* ---- FACT_SUBMIT: the Submit queue (torirs_maped_build.h "Submit") ---- */
+    /** The newest job heard of, whatever its state (0: none yet). */
+    uint32_t submit_id;
+    uint32_t submit_state;
+    uint32_t submit_outcome;
+    uint32_t submit_scope;
+    uint32_t submit_generation;
+    uint32_t submit_elapsed_ms;
+    uint32_t submit_build_ms;
+    /** Jobs waiting behind the running one (0 or 1). */
+    uint32_t submit_waiting;
+    /** The job running now, 0 when none (cancel's target). */
+    uint32_t submit_running_id;
+    char submit_message[512];
+    /** The last job that ENDED: its one sentence for the console. */
+    uint32_t submit_done_id;
+    uint32_t submit_done_outcome;
+    char submit_done_message[512];
+    char submit_rows[EDITOR_LIVE_RESTART_MAX][192];
+    int submit_row_count;
+    /** Bumps on every FACT_SUBMIT; submit_done_serial when a job ends. */
+    int submit_serial;
+    int submit_done_serial;
+
+    /* ---- FACT_LIVE_DEBUG: the game server's debugger (docs/SCRIPT_DEBUGGER.md §10) ---- */
+    /** 0 until the server says (no debugger listens, or an older server). */
+    int dbg_known;
+    uint32_t dbg_clients;
+    uint32_t dbg_generation;
+    uint32_t dbg_threads;
+    uint32_t dbg_zones;
+    uint32_t dbg_waiting;
+    /** Bumps on every FACT_LIVE_DEBUG. */
+    int dbg_serial;
+
     /* ---- FACT_LIVE_VARS ---- */
     char vars_player[64];
     struct Editor_LiveVar vars[EDITOR_LIVE_VARS_MAX];
@@ -215,6 +250,63 @@ Editor_LiveEncodeBuildArg(
 
 uint32_t
 Editor_LiveEncodeRun(struct ToriRSMapEdBuf* out);
+
+/** SUBMIT: `scope` enum ToriRSMapEdSubmitScope, `origin` enum
+ *  ToriRSMapEdSubmitOrigin, `flags` TORIRSMAPED_SUBMIT_FLAG_*, `nonce` the
+ *  asker's own number (FACT_SUBMIT echoes it). */
+uint32_t
+Editor_LiveEncodeSubmit(
+    struct ToriRSMapEdBuf* out,
+    uint32_t scope,
+    uint32_t origin,
+    uint32_t flags,
+    uint32_t nonce);
+
+/** SUBMIT_CANCEL of job `id` (0: the newest). */
+uint32_t
+Editor_LiveEncodeSubmitCancel(
+    struct ToriRSMapEdBuf* out,
+    uint32_t id);
+
+/** Restart world: the controlled restart (torirs_maped_live.h). */
+uint32_t
+Editor_LiveEncodeRestartWorld(struct ToriRSMapEdBuf* out);
+
+/** REQ_LIVE_DEBUG: `what` 0 a Debug- action (TORIRS_CONTROL_DEBUG_*, with an
+ *  npc by world slot), 1 Apply now (`action` the scope,
+ *  TORIRSSERVER_APPLY_*). */
+uint32_t
+Editor_LiveEncodeDebug(
+    struct ToriRSMapEdBuf* out,
+    uint32_t what,
+    uint32_t action,
+    int32_t a,
+    int32_t b,
+    int32_t c);
+
+/** REQ_LIVE_DEBUG for Debug this: a Debug break on `scope` (`npc:hans`,
+ *  `loc:3222,3218,0`, `zone:3222,3218,0`); the next script that starts for
+ *  it stops at its first line. */
+uint32_t
+Editor_LiveEncodeDebugBreak(
+    struct ToriRSMapEdBuf* out,
+    const char* scope);
+
+/** The Live panel's debugger line, <= 63 bytes: "debugger: 1 attached, 2
+ *  held, gen 7, 1 waiting", "debugger: none attached" before any is. */
+void
+Editor_LiveDebugLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size);
+
+/** The queue for the Live panel: "Submit #4 building (everything), 1
+ *  waiting", "" when nothing is queued or running. */
+void
+Editor_LiveSubmitLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size);
 
 /** `launch` 1 starts the lane's servers (address ignored); 0 dials
  *  "host:port". `ticket` is the game server's gate ticket, "" for none. */

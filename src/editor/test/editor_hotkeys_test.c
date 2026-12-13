@@ -332,8 +332,6 @@ test_resolve(void)
         "Q rotates, Shift+Q reshapes");
     CHECK(fire("r", G) == -1 && fire("e", G) == -1, "bare R and E fire no edge action with nothing selected");
     CHECK(fire("ctrl+g", G) == EDITOR_HK_VIEW_SNAP, "Ctrl+G toggles Snap to grid");
-    CHECK(fire("ctrl+shift+u", G) == EDITOR_HK_FILE_PUBLISH && Editor_HotkeyForPanel("publish") == EDITOR_HK_FILE_PUBLISH,
-        "Ctrl+Shift+U is File > Publish..., the Publish panel's row");
     CHECK(fire("shift+3", G) == EDITOR_HK_PALETTE_SLOT_3 && fire("shift+0", G) == EDITOR_HK_PALETTE_SLOT_10,
         "Shift+3 and Shift+0 are palette slots 3 and 10");
     CHECK(fire("ctrl+shift+a", G) == EDITOR_HK_PALETTE_ADD_PICK && fire("alt+rbracket", G) == EDITOR_HK_PALETTE_NEXT
@@ -998,7 +996,6 @@ test_workbench68(void)
         { EDITOR_HK_VIEW_WORKSPACE_PLAYTEST, "view.workspace_playtest", "ctrl+4", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_VIEW_COMMAND_PALETTE, "view.command_palette", "ctrl+k", "alt+space", EDITOR_HK_CTX_G },
         { EDITOR_HK_FILE_SAVE_SCENE, "file.save_scene", "ctrl+shift+k", NULL, EDITOR_HK_CTX_G },
-        { EDITOR_HK_FILE_SCRATCH_LANE, "file.scratch_lane", "ctrl+shift+n", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_GRAPH_AUTO_LAYOUT, "graph.auto_layout", "ctrl+l", NULL, EDITOR_HK_CTX_Q },
         { EDITOR_HK_VIEW_LAYER_LOCS, "view.layer_locs", "alt+l", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_VIEW_LAYER_NPCS, "view.layer_npcs", "alt+n", NULL, EDITOR_HK_CTX_G },
@@ -1041,8 +1038,7 @@ test_workbench68(void)
     CHECK(fire("ctrl+0", G) == EDITOR_HK_LEVEL_PIN0, "6.8: the old Ctrl+0 still pins level 0");
     CHECK(fire("ctrl+5", G) == EDITOR_HK_LEVEL_ABOVE, "6.8: the old Ctrl+5 still shows above");
     CHECK(fire("ctrl+k", G) == EDITOR_HK_VIEW_COMMAND_PALETTE, "6.8: Ctrl+K opens the palette");
-    CHECK(fire("ctrl+shift+k", G) == EDITOR_HK_FILE_SAVE_SCENE && fire("ctrl+shift+n", G) == EDITOR_HK_FILE_SCRATCH_LANE,
-        "6.8: Ctrl+Shift+K saves the scene, Ctrl+Shift+N a scratch lane");
+    CHECK(fire("ctrl+shift+k", G) == EDITOR_HK_FILE_SAVE_SCENE, "6.8: Ctrl+Shift+K saves the scene");
     CHECK(fire("ctrl+n", G) == EDITOR_HK_FILE_NEW, "6.8: Ctrl+N is still New square");
     CHECK(fire("ctrl+l", G | W | N) == -1, "6.8: Ctrl+L does nothing outside the graph");
     CHECK(fire("ctrl+l", G | EDITOR_HK_CTX_Q) == EDITOR_HK_GRAPH_AUTO_LAYOUT, "6.8: Ctrl+L lays the graph out in Q");

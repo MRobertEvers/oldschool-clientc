@@ -12,7 +12,7 @@
  *     (now the server's own), atomic writes;
  *   - protocol v2: DOC_OPEN answering the same text as the v1 SQUARE_OPEN
  *     alias, spawn / config / script documents with their commands and
- *     saves, DOC_CREATE of a new square in a lane storage, and a v1 peer on
+ *     saves, DOC_CREATE of a new square in a storage, and a v1 peer on
  *     the same server hearing only the v1 frames it knows.
  *
  *   maped_embed_test <scratch-dir> <source-jm2> <source-jl2>
@@ -307,12 +307,12 @@ open_doc_into(
 #include "torirsmaped/torirs_maped_import.h"
 
 /* What a core with no host bindings serves (ToriRSMapEd_Create): the catalog
- * and its answers, the lanes' frames, strokes joined by DOC_CREATE. BUILD,
+ * and its answers, strokes joined by DOC_CREATE. BUILD,
  * LIVE and SPAWN_VIEW come only from a host that binds them. */
 #define EMBED_CAPS                                                                                    \
     (TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS    \
-     | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
-     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_LANE_HANDOUT | TORIRSMAPED_CAP_WORLD          \
+     | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
+     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_WORLD          \
      | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_IMPORT)
 
 static void
@@ -475,7 +475,7 @@ test_v1_peer(char const* scratch)
         raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_HELLO && length > 16
             && ToriRSMapEd_ReadU32(body) == 2
             && ToriRSMapEd_ReadU32(body + 12) == EMBED_CAPS,
-        "a v2 HELLO gets FACT_HELLO v2 with capabilities (the catalog, the lanes, strokes; no build or live)");
+        "a v2 HELLO gets FACT_HELLO v2 with capabilities (the catalog, strokes; no build or live)");
     {
         /* This server is read-only (the first embed holds the tree): its v2
          * HELLO names the holder after the capabilities -- this process. */
@@ -491,17 +491,17 @@ test_v1_peer(char const* scratch)
         check(ToriRSMapEd_ReadU32(body + 4) == 0 && strstr(reason, want) != NULL,
             "a read-only server's v2 HELLO names who holds the tree (pid)");
     }
-    /* The greeting is followed by the lane as it is (ToriRSMapEd_LiveWelcome):
-     * no lane here, so detached and no play client. A v1 peer gets neither. */
+    /* The greeting is followed by the live state (ToriRSMapEd_LiveWelcome):
+     * no live binding here, so detached and no play client. A v1 peer gets neither. */
     check(raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_LIVE_STATUS
               && ToriRSMapEd_ReadU32(body) == TORIRSMAPED_LIVE_DETACHED,
         "a v2 HELLO is followed by the live status (detached)");
     check(raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_LIVE_PLAY
               && ToriRSMapEd_ReadU32(body) == TORIRSMAPED_PLAY_NONE,
         "and by the play state (none)");
-    check(!raw_take(v1, &type, &length, &body), "the v1 peer is not told the lane (it cannot read the facts)");
+    check(!raw_take(v1, &type, &length, &body), "the v1 peer is not told the live state (it cannot read the facts)");
     /* An older v2 client never asks REQ_WORLD: the frames above are all it
-     * hears, the HELLO's 16 bytes and the lane, as before CAP_WORLD. */
+     * hears, the HELLO's 16 bytes and the live state, as before CAP_WORLD. */
     check(!raw_take(v2, &type, &length, &body), "a v2 peer that does not ask hears no FACT_WORLD");
     raw_send_frame(v2, TORIRSMAPED_REQ_WORLD, NULL, 0);
     {
@@ -511,6 +511,9 @@ test_v1_peer(char const* scratch)
         char rev[64] = "";
         char root[1024] = "";
         char line[1400] = "";
+        char session_dir[1024] = "x";
+        char token[128] = "x";
+        uint32_t session_words = 0;
         uint32_t kind = 99;
         int const got = raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_WORLD;
         if( got )
@@ -522,8 +525,16 @@ test_v1_peer(char const* scratch)
             ToriRSMapEd_GetString(&reader, rev, sizeof(rev));
             ToriRSMapEd_GetString(&reader, root, sizeof(root));
             ToriRSMapEd_GetString(&reader, line, sizeof(line));
+            /* The session fields (torirs_maped_session.h): none here, a
+             * server over a bare tree says "" and zeros. */
+            ToriRSMapEd_GetString(&reader, session_dir, sizeof(session_dir));
+            for( int i = 0; i < 5; i++ )
+                session_words |= ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, token, sizeof(token));
         }
         check(got && ToriRSMapEd_ReaderDone(&reader), "REQ_WORLD is answered with one FACT_WORLD");
+        check(got && !session_dir[0] && session_words == 0 && !token[0],
+            "a server that is no session says no session folder, no ports and no token");
         check(kind == 0 && !world[0] && !label[0] && strcmp(rev, "t") == 0 && root[0] && strstr(line, "NO world"),
             "a server named no pack revconfig serves the tree: kind tree, no world, the tree's revision, its root");
     }
@@ -786,68 +797,6 @@ servpack_rows_has(
         if( rows->rows[i][0] == TORIRSMAPED_RELOAD_SERVPACK_INDEX && rows->rows[i][1] == group )
             return 1;
     return 0;
-}
-
-/* ---- a lane's content opened as a plain tree ------------------------------- */
-
-/* A manifest's content_dir (or --content) naming build/lanes/<name>/content
- * without its lane: ToriRSMapEd_Open, not OpenLane. The lane's directories
- * are still links to its base, so a save must still make them real first,
- * or it lands in the base. */
-static void
-test_plain_open_on_lane(char const* scratch)
-{
-    struct ToriRSMapEd* maped = calloc(1, sizeof(*maped));
-    struct ToriRSMapEdLaneDef lane;
-    char repo[1024];
-    char base[1100];
-    char path[2048];
-    char why[512];
-    char* disk;
-    size_t disk_size = 0;
-
-    if( !maped )
-    {
-        fprintf(stderr, "out of memory\n");
-        exit(2);
-    }
-    snprintf(repo, sizeof(repo), "%s/plainrepo", scratch);
-    snprintf(base, sizeof(base), "%s/base", repo);
-    mkdir_p_or_die(repo);
-    mkdir_p_or_die(base);
-    snprintf(path, sizeof(path), "%s/server", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/a.rs2", base);
-    write_text(path, "[proc,a]\n");
-    check(ToriRSMapEdLanes_Create(repo, base, "plain", &lane, why, sizeof(why)) && lane.sparse,
-        "plain open: a sparse lane to open");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(ToriRSMapEdLanes_IsLink(path), "plain open: the lane's areas/ is a link to its base");
-
-    ToriRSMapEd_Open(maped, lane.content, NULL);
-    check(maped->writable, "plain open: the lane's content opens writable");
-    check(maped->files.vtable->doc_save(maped->files.user_data, EDITOR_DOC_TEXT, "rs2:areas/a/new.rs2", 0,
-              "[proc,new]\n", 11)
-              == EDITOR_HOST_OK,
-        "plain open: a script saves under the linked directory");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/new.rs2", base);
-    disk = slurp(path, &disk_size);
-    check(disk == NULL, "plain open: nothing landed in the lane's base");
-    free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/new.rs2", lane.content);
-    disk = slurp(path, &disk_size);
-    check(disk && strcmp(disk, "[proc,new]\n") == 0, "plain open: the script is the lane's");
-    free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(!ToriRSMapEdLanes_IsLink(path), "plain open: areas/ was made real first");
-    ToriRSMapEd_Close(maped);
-    free(maped);
 }
 
 static void
@@ -1436,7 +1385,7 @@ main(
         free(disk);
     }
 
-    /* ---- DOC_CREATE: a new square in a lane ------------------------------- */
+    /* ---- DOC_CREATE: a new square in a storage ---------------------------- */
 
     {
         struct EditorHost_DocCreate create;
@@ -1533,7 +1482,7 @@ main(
         free(disk);
     }
 
-    /* ---- the file lane still works ----------------------------------------- */
+    /* ---- the file path still works ----------------------------------------- */
 
     {
         char const* spawns = "[npc,1234]\ncoord=0_50_50_10_10\n";
@@ -1909,7 +1858,6 @@ main(
 
     test_v1_peer(scratch);
     test_state_store_bounds(scratch);
-    test_plain_open_on_lane(scratch);
 
     /* ---- a second SERVER over the same tree is read-only ------------------- */
 

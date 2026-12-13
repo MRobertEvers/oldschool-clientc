@@ -36,6 +36,7 @@
 #include "app/app_catalog_palette.h"
 #include "app/app_mapeditor_state.h"
 #include "app/app_record_thumbs.h"
+#include "editor/live/live_panel.h"
 #include "editor/panels/edpanels.h"
 #include "perf/frame_stats.h"
 
@@ -380,6 +381,9 @@ app_map_editor_side_app_frame(
      * the frame it answers (app.c app_editor_child_poll). */
     if( phase == SIDE_APP_PHASE_FIRST_KEYS && !app->map_editor )
         app_editor_child_poll(app);
+    /* File > Open revconfig: close this session, start on the other. */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS )
+        app_editor_swap_poll(app);
     /* No session yet (its server still starting) or none at all (it never
      * answered): app_editor_hotkeys_frame reads the session's state first. */
     if( phase == SIDE_APP_PHASE_FIRST_KEYS && app->map_editor )
@@ -536,7 +540,32 @@ app_map_editor_side_app_menu_action(
         else if( opt->pick.kind == UI_MINIMENU_PICK_NPC || opt->pick.kind == UI_MINIMENU_PICK_OBJ )
             app_map_editor_spawn_preview_select_element(app, opt->pick.id);
         if( opt->action_index == RS_MAPEDIT_LINK_DEBUG_THIS )
-            Editor_UiStatus(ui, "Debug this needs the debugger link (a later step): nothing was sent");
+        {
+            /* The design's Debug this: a Debug break on the selection, so
+             * the next script that starts for it stops at its first line
+             * (docs/SCRIPT_DEBUGGER.md §10.2). The selection is named by
+             * record and tile -- the editor knows no live npc slot. */
+            struct Editor_LinksRequest req;
+            char why[256];
+            char scope[160] = "";
+            memset(&req, 0, sizeof(req));
+            if( !Editor_Links_FromSelection(ui, &req, why, sizeof(why)) )
+                Editor_UiStatus(ui, "Debug this: %s", why);
+            else
+            {
+                if( strcmp(req.type, "loc") == 0 && req.has_tile )
+                    snprintf(scope, sizeof(scope), "loc:%d,%d,%d", req.x, req.z, req.level);
+                else if( strcmp(req.type, "npc") == 0 && req.name[0] )
+                    snprintf(scope, sizeof(scope), "npc:%.80s", req.name);
+                else if( !req.type[0] && req.has_tile )
+                    snprintf(scope, sizeof(scope), "zone:%d,%d,%d", req.x, req.z, req.level);
+                if( scope[0] )
+                    (void)Editor_Live_DebugBreak(ui, scope);
+                else
+                    Editor_UiStatus(ui, "Debug this: a %s has no Debug break; pick an npc, a loc or a tile",
+                        req.type[0] ? req.type : "selection");
+            }
+        }
         else if( opt->action_index >= 0 && opt->action_index < RS_MAPEDIT_LINK_DEBUG_THIS )
         {
             static const enum Editor_HotkeyAction k_link_actions[RS_MAPEDIT_LINK_DEBUG_THIS] = {

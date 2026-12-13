@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
 #include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_WEBGL1)
 #include <emscripten/html5.h>
@@ -45,6 +46,9 @@ webgl1_start(
         }
         App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
         App_SetRendererAnimatesTextures(&host->app, true);
+        /* The depth kind draws the editor's collision layers as world
+         * geometry, depth-tested (es2z_draw_world_overlay). */
+        App_SetRendererWorldOverlay(&host->app, ToriRS_RendererKindDrawsWorldOverlay(kind));
         return true;
 }
 

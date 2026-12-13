@@ -24049,6 +24049,366 @@ spawn_reload_old_free(struct SpawnReloadOld* old)
 
 static int spawn_reload_apply(struct ToriRSServer* srv, struct SpawnReloadOld* old);
 
+/* ------------------------------------------------------------------ */
+/* Frozen zones: changes a reload aimed at a halted zone wait          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The design's "Hot reload while zones are halted": a spawn added, removed or
+ * moved, and a map square, wait while a zone they touch is held by anything (a
+ * held thread, a zone, instance or world pause); script tables and config
+ * records apply at once. The waiting changes are a SET, not a copy: an entry
+ * names a square or a spawn row by its key, and when it applies it is read
+ * from the tables running at that moment, so three Submits during one halt
+ * leave one entry with the latest content. A moved spawn is a removal and an
+ * addition of one npc type in one reload: when either waits, both do, and
+ * they apply together (`group`), or the npc would stand in both places or in
+ * neither. ToriRSServer_WorldWaitingApply runs them at the tick boundary once
+ * nothing holds their zones, or under the halt when the editor says Apply now.
+ */
+enum
+{
+    WAIT_SQUARE = 1,
+    WAIT_NPC_REMOVE = 2,
+    WAIT_NPC_ADD = 3,
+    WAIT_OBJ_REMOVE = 4,
+    WAIT_OBJ_ADD = 5,
+    WAIT_MAX = 512,
+};
+
+struct WorldWaiting
+{
+    int kind;
+    /* SQUARE: map_x, map_z in x, z. The rest: the tile. */
+    int x, z, level;
+    int id;
+    int count;
+    /* NPC_REMOVE: the npc standing for the spawn that went. */
+    int slot;
+    uint16_t generation;
+    uint32_t group;
+    int since_tick;
+};
+
+static struct WorldWaiting g_waiting[WAIT_MAX];
+static int g_waiting_count;
+static uint32_t g_waiting_group_next = 1;
+
+static int
+waiting_tile_held(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level)
+{
+    return TORIRSSERVER_DEBUG_HALTED(srv, x, z, level);
+}
+
+/* Any zone of map square (map_x, map_z), on any level, is held. */
+static int
+waiting_square_held(
+    struct ToriRSServer* srv,
+    int map_x,
+    int map_z)
+{
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        return 0;
+    for( int level = 0; level < 4; level++ )
+        for( int zx = 0; zx < 8; zx++ )
+            for( int zz = 0; zz < 8; zz++ )
+                if( ToriRSServer_DebugHaltIs(srv->debug_halt, map_x * 64 + zx * 8, map_z * 64 + zz * 8, level) )
+                    return 1;
+    return 0;
+}
+
+static int
+waiting_entry_held(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* w)
+{
+    if( w->kind == WAIT_SQUARE )
+        return waiting_square_held(srv, w->x, w->z);
+    if( w->kind == WAIT_NPC_REMOVE )
+    {
+        const struct ToriRSServerNpc* npc = &srv->npcs[w->slot];
+
+        if( npc->active && npc->generation == w->generation &&
+            waiting_tile_held(srv, npc->x, npc->z, npc->level) )
+            return 1;
+    }
+    return waiting_tile_held(srv, w->x, w->z, w->level);
+}
+
+/* Add to the set; an entry with the same key is kept as it is (the set
+ * names keys, and the content is read when it applies). */
+static void
+waiting_add(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* entry)
+{
+    for( int i = 0; i < g_waiting_count; i++ )
+    {
+        struct WorldWaiting* w = &g_waiting[i];
+
+        if( w->kind == entry->kind && w->x == entry->x && w->z == entry->z && w->level == entry->level &&
+            w->id == entry->id && (entry->kind != WAIT_NPC_REMOVE || w->slot == entry->slot) )
+            return;
+    }
+    if( g_waiting_count == WAIT_MAX )
+    {
+        /* Never silent: the oldest goes, and the log says which. It applies
+         * now, under the halt, rather than being lost. */
+        fprintf(stderr, "torirsserver: reload: %d changes wait on halted zones already; the oldest applies "
+                        "now, under the halt\n",
+                WAIT_MAX);
+        (void)ToriRSServer_WorldWaitingApply(srv, TORIRSSERVER_APPLY_ALL, 0, 0, 0, -1);
+    }
+    g_waiting[g_waiting_count] = *entry;
+    g_waiting[g_waiting_count].since_tick = srv->tick;
+    g_waiting_count++;
+}
+
+int
+ToriRSServer_WorldReloadSquaresOrWait(
+    struct ToriRSServer* srv,
+    const int* map_x,
+    const int* map_z,
+    int count)
+{
+    int* xs;
+    int* zs;
+    int now = 0;
+    int reloaded;
+
+    assert(srv);
+    if( count <= 0 )
+        return 0;
+    assert(map_x);
+    assert(map_z);
+    xs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)count * sizeof(int));
+    zs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)count * sizeof(int));
+    assert(xs);
+    assert(zs);
+    for( int i = 0; i < count; i++ )
+    {
+        if( waiting_square_held(srv, map_x[i], map_z[i]) )
+        {
+            struct WorldWaiting w;
+
+            memset(&w, 0, sizeof(w));
+            w.kind = WAIT_SQUARE;
+            w.x = map_x[i];
+            w.z = map_z[i];
+            waiting_add(srv, &w);
+            fprintf(stderr, "torirsserver: reload: square m%d_%d waits: a zone of it is halted\n", map_x[i],
+                    map_z[i]);
+            continue;
+        }
+        xs[now] = map_x[i];
+        zs[now] = map_z[i];
+        now++;
+    }
+    reloaded = now > 0 ? ToriRSServer_WorldReloadSquaresHeld(srv, xs, zs, now) : 0;
+    ToriMem_Free(ToriMem_ServerWorld(), xs);
+    ToriMem_Free(ToriMem_ServerWorld(), zs);
+    return reloaded;
+}
+
+/* The roster row of a waiting addition in the tables running now, or -1. */
+static int
+waiting_roster_index(const struct WorldWaiting* w)
+{
+    int count = 0;
+    const struct ToriRSServerMapNpcSpawn* npcs = ToriRSServer_ContentNpcSpawns(&count);
+
+    for( int j = 0; j < count; j++ )
+        if( npcs[j].npc_id == w->id && npcs[j].x == w->x && npcs[j].z == w->z && npcs[j].level == w->level )
+            return j;
+    return -1;
+}
+
+/* Apply one entry. 1 when it did something. */
+static int
+waiting_apply_one(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* w)
+{
+    if( w->kind == WAIT_SQUARE )
+    {
+        int x = w->x;
+        int z = w->z;
+
+        return ToriRSServer_WorldReloadSquaresHeld(srv, &x, &z, 1) > 0;
+    }
+    if( w->kind == WAIT_NPC_REMOVE )
+    {
+        struct ToriRSServerNpc* npc = &srv->npcs[w->slot];
+
+        /* A later reload that brought the spawn back re-adopted the npc
+         * (static_spawn set again): it stays. */
+        if( !npc->active || npc->generation != w->generation || npc->static_spawn >= 0 )
+            return 0;
+        npc_set_occupancy(npc, 0);
+        ToriRSServer_WorldNpcFree(srv, w->slot);
+        ToriRSServer_ZoneNpcRefile(srv, w->slot);
+        return 1;
+    }
+    if( w->kind == WAIT_NPC_ADD )
+    {
+        int j = waiting_roster_index(w);
+
+        /* Read from the tables running now: a later Submit removed it again. */
+        if( j < 0 || !g_static_realised || j >= g_static_realised_count )
+            return 0;
+        g_static_realised[j] = 0;
+        return 1;
+    }
+    if( w->kind == WAIT_OBJ_REMOVE )
+    {
+        struct ToriRSServerMapObjSpawn spawn;
+
+        memset(&spawn, 0, sizeof(spawn));
+        spawn.obj_id = w->id;
+        spawn.x = w->x;
+        spawn.z = w->z;
+        spawn.level = w->level;
+        ground_spawn_remove(srv, &spawn);
+        return 1;
+    }
+    if( w->kind == WAIT_OBJ_ADD )
+    {
+        ToriRSServer_WorldObjAdd(srv, w->id, w->count, w->x, w->z, w->level, -1);
+        return 1;
+    }
+    return 0;
+}
+
+int
+ToriRSServer_WorldWaitingApply(
+    struct ToriRSServer* srv,
+    int scope,
+    int a,
+    int b,
+    int c,
+    int force)
+{
+    int applied = 0;
+    int stood = 0;
+    uint8_t take[WAIT_MAX];
+
+    assert(srv);
+    if( g_waiting_count == 0 )
+        return 0;
+    memset(take, 0, sizeof(take));
+    /* force -1: the oldest entry alone (the set is full). */
+    if( force < 0 )
+        take[0] = 1;
+    for( int i = 0; i < g_waiting_count && force >= 0; i++ )
+    {
+        const struct WorldWaiting* w = &g_waiting[i];
+
+        if( force )
+        {
+            if( scope == TORIRSSERVER_APPLY_ALL )
+                take[i] = 1;
+            else if( scope == TORIRSSERVER_APPLY_SQUARE )
+                take[i] = w->kind == WAIT_SQUARE ? (w->x == a && w->z == b)
+                                                 : (w->x >> 6 == a && w->z >> 6 == b);
+            else
+                take[i] = w->kind == WAIT_SQUARE ? (w->x == a >> 6 && w->z == b >> 6)
+                                                 : (w->x >> 3 == a >> 3 && w->z >> 3 == b >> 3 &&
+                                                    w->level == (c & 3));
+        }
+        else
+            take[i] = !waiting_entry_held(srv, w);
+    }
+    /* A group (a moved spawn) goes whole or waits whole. */
+    for( int pass = 0; pass < 2; pass++ )
+        for( int i = 0; i < g_waiting_count; i++ )
+        {
+            if( !g_waiting[i].group )
+                continue;
+            for( int k = 0; k < g_waiting_count; k++ )
+            {
+                if( k == i || g_waiting[k].group != g_waiting[i].group || take[k] == take[i] )
+                    continue;
+                if( force )
+                    take[i] = take[k] = 1;
+                else
+                    take[i] = take[k] = 0;
+            }
+        }
+    /* Removals first, so an npc that moved never stands twice. */
+    for( int order = 0; order < 2; order++ )
+        for( int i = 0; i < g_waiting_count; i++ )
+        {
+            int removal = g_waiting[i].kind == WAIT_NPC_REMOVE || g_waiting[i].kind == WAIT_OBJ_REMOVE ||
+                          g_waiting[i].kind == WAIT_SQUARE;
+
+            if( !take[i] || removal != (order == 0) )
+                continue;
+            if( waiting_apply_one(srv, &g_waiting[i]) )
+            {
+                applied++;
+                stood += g_waiting[i].kind == WAIT_NPC_ADD;
+            }
+        }
+    {
+        int kept = 0;
+
+        for( int i = 0; i < g_waiting_count; i++ )
+            if( !take[i] )
+                g_waiting[kept++] = g_waiting[i];
+        if( g_waiting_count != kept )
+            fprintf(stderr, "torirsserver: reload: %d waiting change(s) applied%s; %d still wait\n",
+                    g_waiting_count - kept, force ? " under the halt (Apply now)" : " as their zones resumed",
+                    kept);
+        g_waiting_count = kept;
+    }
+    if( stood )
+        world_static_npcs_sync(srv);
+    return applied;
+}
+
+int
+ToriRSServer_WorldWaitingCount(void)
+{
+    return g_waiting_count;
+}
+
+int
+ToriRSServer_WorldWaitingRow(
+    const struct ToriRSServer* srv,
+    int index,
+    char* what,
+    size_t what_cap,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    int* out_age)
+{
+    const struct WorldWaiting* w;
+
+    if( index < 0 || index >= g_waiting_count )
+        return 0;
+    w = &g_waiting[index];
+    *out_age = srv->tick - w->since_tick;
+    if( w->kind == WAIT_SQUARE )
+    {
+        snprintf(what, what_cap, "square m%d_%d (reload)", w->x, w->z);
+        *out_x = w->x * 64;
+        *out_z = w->z * 64;
+        *out_level = 0;
+        return 1;
+    }
+    snprintf(what, what_cap, "%s %s %d", w->kind == WAIT_NPC_REMOVE || w->kind == WAIT_OBJ_REMOVE ? "remove" : "add",
+             w->kind == WAIT_NPC_REMOVE || w->kind == WAIT_NPC_ADD ? "npc" : "obj", w->id);
+    *out_x = w->x;
+    *out_z = w->z;
+    *out_level = w->level;
+    return 1;
+}
+
 int
 ToriRSServer_WorldReloadSpawns(
     struct ToriRSServer* srv,
@@ -24140,6 +24500,50 @@ spawn_reload_apply(
         realised = ToriMem_Calloc(ToriMem_ServerWorld(), (size_t)new_npc_count, 1);
         assert(realised);
     }
+    /* Frozen zones: which removals and additions wait (the section above
+     * ToriRSServer_WorldReloadSquaresOrWait). Only asked while something is
+     * held; a moved spawn -- an npc type removed and added in this one reload
+     * -- waits whole when either side does. */
+    uint8_t* new_waits = NULL;
+    uint32_t* type_group = NULL;
+    int type_group_count = 0;
+    int held_any = srv->debug_halt && srv->debug_halt->any;
+
+    if( held_any && new_npc_count > 0 )
+    {
+        new_waits = ToriMem_Calloc(ToriMem_ServerWorld(), (size_t)new_npc_count, 1);
+        assert(new_waits);
+        for( int j = 0; j < new_npc_count; j++ )
+            if( !new_matched[j] && waiting_tile_held(srv, new_npcs[j].x, new_npcs[j].z, new_npcs[j].level) )
+                new_waits[j] = 1;
+    }
+    if( held_any )
+    {
+        /* npc types with a waiting side, (type, group) pairs. */
+        type_group = ToriMem_Calloc(ToriMem_ServerWorld(), 2 * 256, sizeof(uint32_t));
+        assert(type_group);
+        for( int slot = 0; slot < srv->npc_slot_max && type_group_count < 256; slot++ )
+        {
+            const struct ToriRSServerNpc* npc = &srv->npcs[slot];
+            int index = npc->static_spawn;
+
+            if( index < 0 || index >= old_npc_count || old_to_new[index] >= 0 || !npc->active )
+                continue;
+            if( waiting_tile_held(srv, npc->x, npc->z, npc->level) )
+            {
+                type_group[2 * type_group_count] = (uint32_t)npc->type + 1;
+                type_group[2 * type_group_count + 1] = g_waiting_group_next++;
+                type_group_count++;
+            }
+        }
+        for( int j = 0; j < new_npc_count && type_group_count < 256; j++ )
+            if( new_waits && new_waits[j] )
+            {
+                type_group[2 * type_group_count] = (uint32_t)new_npcs[j].npc_id + 1;
+                type_group[2 * type_group_count + 1] = g_waiting_group_next++;
+                type_group_count++;
+            }
+    }
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
@@ -24157,10 +24561,72 @@ spawn_reload_apply(
         npc->static_spawn = -1;
         if( !npc->active )
             continue;
+        if( held_any )
+        {
+            uint32_t group = 0;
+
+            for( int g = 0; g < type_group_count && !group; g++ )
+                if( type_group[2 * g] == (uint32_t)npc->type + 1 )
+                    group = type_group[2 * g + 1];
+            if( group )
+            {
+                struct WorldWaiting w;
+
+                /* It stands where it is, out of the roster, until its zone
+                 * resumes: a held script on it keeps its subject. */
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_NPC_REMOVE;
+                w.x = npc->x;
+                w.z = npc->z;
+                w.level = npc->level;
+                w.id = npc->type;
+                w.slot = slot;
+                w.generation = npc->generation;
+                w.group = group;
+                waiting_add(srv, &w);
+                fprintf(stderr, "torirsserver: reload: npc #%d's spawn was removed; it waits (halted zone)\n",
+                        slot);
+                continue;
+            }
+        }
         npc_set_occupancy(npc, 0);
         ToriRSServer_WorldNpcFree(srv, slot);
         ToriRSServer_ZoneNpcRefile(srv, slot);
     }
+    for( int j = 0; held_any && j < new_npc_count; j++ )
+    {
+        uint32_t group = 0;
+        struct WorldWaiting w;
+
+        if( new_matched[j] )
+            continue;
+        for( int g = 0; g < type_group_count && !group; g++ )
+            if( type_group[2 * g] == (uint32_t)new_npcs[j].npc_id + 1 )
+                group = type_group[2 * g + 1];
+        if( !group )
+            continue;
+        memset(&w, 0, sizeof(w));
+        w.kind = WAIT_NPC_ADD;
+        w.x = new_npcs[j].x;
+        w.z = new_npcs[j].z;
+        w.level = new_npcs[j].level;
+        w.id = new_npcs[j].npc_id;
+        w.group = group;
+        waiting_add(srv, &w);
+    }
+    /* Every addition still waiting (from this reload or an earlier one) is
+     * kept from standing up: its row is marked as if it stood. */
+    for( int i = 0; i < g_waiting_count; i++ )
+    {
+        if( g_waiting[i].kind != WAIT_NPC_ADD )
+            continue;
+        for( int j = 0; j < new_npc_count; j++ )
+            if( new_npcs[j].npc_id == g_waiting[i].id && new_npcs[j].x == g_waiting[i].x &&
+                new_npcs[j].z == g_waiting[i].z && new_npcs[j].level == g_waiting[i].level )
+                realised[j] = 1;
+    }
+    ToriMem_Free(ToriMem_ServerWorld(), new_waits);
+    ToriMem_Free(ToriMem_ServerWorld(), type_group);
     for( int i = 0; i < old_npc_count; i++ )
         removed_npcs += old_to_new[i] < 0;
     for( int j = 0; j < new_npc_count; j++ )
@@ -24215,16 +24681,43 @@ spawn_reload_apply(
         {
             if( o2n[i] >= 0 )
                 continue;
-            ground_spawn_remove(srv, &old_objs[i]);
             removed_objs++;
+            if( held_any && waiting_tile_held(srv, old_objs[i].x, old_objs[i].z, old_objs[i].level) )
+            {
+                struct WorldWaiting w;
+
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_OBJ_REMOVE;
+                w.x = old_objs[i].x;
+                w.z = old_objs[i].z;
+                w.level = old_objs[i].level;
+                w.id = old_objs[i].obj_id;
+                waiting_add(srv, &w);
+                continue;
+            }
+            ground_spawn_remove(srv, &old_objs[i]);
         }
         for( int j = 0; j < new_obj_count; j++ )
         {
             if( nm[j] )
                 continue;
+            added_objs++;
+            if( held_any && waiting_tile_held(srv, new_objs[j].x, new_objs[j].z, new_objs[j].level) )
+            {
+                struct WorldWaiting w;
+
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_OBJ_ADD;
+                w.x = new_objs[j].x;
+                w.z = new_objs[j].z;
+                w.level = new_objs[j].level;
+                w.id = new_objs[j].obj_id;
+                w.count = new_objs[j].count;
+                waiting_add(srv, &w);
+                continue;
+            }
             ToriRSServer_WorldObjAdd(srv, new_objs[j].obj_id, new_objs[j].count, new_objs[j].x,
                                      new_objs[j].z, new_objs[j].level, -1);
-            added_objs++;
         }
         changed += removed_objs + added_objs;
         fprintf(stderr, "torirsserver: reload: spawns: npcs -%d +%d, objs -%d +%d\n", removed_npcs,

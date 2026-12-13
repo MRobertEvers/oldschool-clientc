@@ -19,7 +19,7 @@
 #include <time.h>
 
 #if TORIRSMAPED_JOBS_NATIVE
-#include "torirs_maped_lanes.h"
+#include "torirs_maped_session.h"
 /* Sockets as the game server has them (torirsserver/torirs_server_host.c):
  * winsock on Windows, BSD sockets elsewhere; a socket is an int either way. */
 #ifdef _WIN32
@@ -291,6 +291,10 @@ ToriRSMapEd_CtlFrame(
 
 static void live_service(struct ToriRSMapEd* maped);
 static void jobs_run_play_decide(struct ToriRSMapEd* maped, int relaunched);
+/* The Submit queue and the controlled restart (torirs_maped_submit.c, at the
+ * end of this file). */
+static void jobs_submit_service(struct ToriRSMapEd* maped);
+static void jobs_submit_welcome(struct ToriRSMapEd* maped, struct ToriRSMapEdSession* session);
 
 /** One control frame to the game server. 0 when the link is gone. */
 static int
@@ -394,6 +398,19 @@ jobs_live_drop(
     jobs->player_row_count = 0;
     jobs->players_active = 0;
     jobs->logins = 0;
+    /* No game server, no debugger on it: the windows' debugger line goes
+     * (an empty FACT_LIVE_DEBUG). The server answers what it asked itself. */
+    if( jobs->dbg_known )
+    {
+        struct ToriRSMapEdBuf none;
+        memset(&none, 0, sizeof(none));
+        jobs->dbg_known = 0;
+        jobs->dbg_clients = jobs->dbg_threads = jobs->dbg_zones = jobs->dbg_waiting = 0;
+        ToriRSMapEd_BufFree(&jobs->dbg_state);
+        memset(&jobs->dbg_state, 0, sizeof(jobs->dbg_state));
+        jobs_broadcast(maped, TORIRSMAPED_FACT_LIVE_DEBUG, &none);
+    }
+    jobs->dbg_repack_count = 0;
     ToriRSMapEd_BufFree(&jobs->ctl_in);
     memset(&jobs->ctl_in, 0, sizeof(jobs->ctl_in));
     snprintf(jobs->message, sizeof(jobs->message), "%s", message ? message : "");
@@ -535,6 +552,11 @@ ToriRSMapEd_LiveWelcome(
     jobs_live_play_payload(maped, &payload);
     send_buf(session, TORIRSMAPED_FACT_LIVE_PLAY, &payload);
     ToriRSMapEd_BufFree(&payload);
+    jobs_submit_welcome(maped, session);
+    /* The debugger as the game server last said it (nothing when it never
+     * did: no debugger listens, or the server is older than version 3). */
+    if( maped->jobs->dbg_known )
+        send_buf(session, TORIRSMAPED_FACT_LIVE_DEBUG, &maped->jobs->dbg_state);
 }
 
 static void
@@ -741,13 +763,34 @@ jobs_lane_pair(void)
     return Editor_AllocActiveWorld() != NULL;
 }
 
-/** Nothing is owed a reload any more: the game server runs all of it. */
+/** The running Submit's snapshot runs now (its reload applied, or the lane
+ *  booted on its build): what it held leaves the pending lists -- the first
+ *  mark_* entries of each. What was saved while it ran stays owed to the next
+ *  Submit: it was not in this one's build (it was cleared with the rest until
+ *  2026-12-13, so a square saved during a build never reached the server). */
 static void
-jobs_pending_clear(struct ToriRSMapEdJobs* jobs)
+jobs_pending_take(struct ToriRSMapEdJobs* jobs)
 {
-    jobs->pending_square_count = 0;
-    jobs->pending_spawn_count = 0;
-    jobs->pending_archive_count = 0;
+    int const squares = jobs->mark_squares < jobs->pending_square_count ? jobs->mark_squares
+                                                                        : jobs->pending_square_count;
+    int const spawns = jobs->mark_spawns < jobs->pending_spawn_count ? jobs->mark_spawns : jobs->pending_spawn_count;
+    int const archives = jobs->mark_archives < jobs->pending_archive_count ? jobs->mark_archives
+                                                                           : jobs->pending_archive_count;
+    int const others = jobs->mark_others < jobs->pending_other_count ? jobs->mark_others : jobs->pending_other_count;
+
+    memmove(jobs->pending_squares, jobs->pending_squares + 2 * squares,
+        (size_t)(jobs->pending_square_count - squares) * 2 * sizeof(jobs->pending_squares[0]));
+    jobs->pending_square_count -= squares;
+    memmove(jobs->pending_spawns, jobs->pending_spawns + spawns,
+        (size_t)(jobs->pending_spawn_count - spawns) * sizeof(jobs->pending_spawns[0]));
+    jobs->pending_spawn_count -= spawns;
+    memmove(jobs->pending_archives, jobs->pending_archives + 2 * archives,
+        (size_t)(jobs->pending_archive_count - archives) * 2 * sizeof(jobs->pending_archives[0]));
+    jobs->pending_archive_count -= archives;
+    memmove(jobs->pending_others, jobs->pending_others + others,
+        (size_t)(jobs->pending_other_count - others) * sizeof(jobs->pending_others[0]));
+    jobs->pending_other_count -= others;
+    jobs->mark_squares = jobs->mark_spawns = jobs->mark_archives = jobs->mark_others = 0;
     jobs->restart_owed = 0;
     jobs->restart_launch = 0;
 }
@@ -777,9 +820,17 @@ jobs_restart_owed_booted(struct ToriRSMapEd* maped)
     memmove(jobs->pending_archives, jobs->pending_archives + 2 * archives,
         (size_t)(jobs->pending_archive_count - archives) * 2 * sizeof(jobs->pending_archives[0]));
     jobs->pending_archive_count -= archives;
+    {
+        int const others = jobs->restart_owed_others < jobs->pending_other_count ? jobs->restart_owed_others
+                                                                                 : jobs->pending_other_count;
+        memmove(jobs->pending_others, jobs->pending_others + others,
+            (size_t)(jobs->pending_other_count - others) * sizeof(jobs->pending_others[0]));
+        jobs->pending_other_count -= others;
+    }
     jobs->restart_owed = 0;
     jobs->restart_launch = 0;
     jobs->restart_owed_squares = jobs->restart_owed_spawns = jobs->restart_owed_archives = 0;
+    jobs->restart_owed_others = 0;
     snprintf(line, sizeof(line),
         "the lane's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
         "its reload could not apply run now",
@@ -1100,7 +1151,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
             jobs_run_finish(maped, status, TORIRSMAPED_RUN_STEP_RELOAD, message, NULL, NULL, 0);
             return;
         }
-        jobs_pending_clear(jobs);
+        jobs_pending_take(jobs);
         if( jobs_pair_world() )
         {
             char message[128];
@@ -1167,6 +1218,112 @@ jobs_run_reload(struct ToriRSMapEd* maped)
 }
 
 /* ---- control facts ----------------------------------------------------------- */
+
+/* torirs_maped_submit.c: a debugger's launch asks for a Submit. */
+static void jobs_debug_repack_request(struct ToriRSMapEd* maped, uint32_t request, uint32_t scope, const char* why);
+
+/**
+ * CTL_FACT_DEBUG_STATE (torirs_server_control.h has the layout): kept, relayed
+ * to every window as FACT_LIVE_DEBUG, and narrated in the Live log when a
+ * debugger comes or goes, the generation moves, threads are held or let go,
+ * or changes start or stop waiting on a halted zone -- so every window says
+ * that a debugger attached and what it holds. 0 when malformed.
+ */
+static int
+live_debug_state(
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    struct ToriRSMapEdReader reader;
+    uint32_t clients;
+    uint32_t generation;
+    uint32_t threads;
+    uint32_t zones;
+    uint32_t waiting;
+    uint32_t rows;
+    int first = !jobs->dbg_known;
+    char line[256];
+
+    ToriRSMapEd_ReaderInit(&reader, body, length);
+    clients = ToriRSMapEd_GetU32(&reader);
+    generation = ToriRSMapEd_GetU32(&reader);
+    (void)ToriRSMapEd_GetU32(&reader); /* retired */
+    threads = ToriRSMapEd_GetU32(&reader);
+    rows = threads < 64 ? threads : 64;
+    for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+    {
+        char text[256];
+        for( int k = 0; k < 3; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        for( int k = 0; k < 4; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+    }
+    zones = ToriRSMapEd_GetU32(&reader);
+    rows = zones < 64 ? zones : 64;
+    for( uint32_t i = 0; i < 3 * rows && !reader.bad; i++ )
+        (void)ToriRSMapEd_GetU32(&reader);
+    waiting = ToriRSMapEd_GetU32(&reader);
+    rows = waiting < 64 ? waiting : 64;
+    for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+    {
+        char text[128];
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        for( int k = 0; k < 4; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+    }
+    if( !ToriRSMapEd_ReaderDone(&reader) )
+        return 0;
+    if( first || clients != jobs->dbg_clients )
+    {
+        if( clients > jobs->dbg_clients || (first && clients > 0) )
+            snprintf(line, sizeof(line), "debugger: attached (%u client(s)); scripts generation %u", (unsigned)clients,
+                (unsigned)generation);
+        else if( clients == 0 )
+            snprintf(line, sizeof(line), "debugger: detached; no DAP client is attached");
+        else
+            snprintf(line, sizeof(line), "debugger: %u client(s) attached", (unsigned)clients);
+        if( !(first && clients == 0) )
+            live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( !first && generation != jobs->dbg_generation )
+    {
+        snprintf(line, sizeof(line), "debugger: scripts generation %u -> %u%s", (unsigned)jobs->dbg_generation,
+            (unsigned)generation, threads ? " (held threads keep the generation they started in)" : "");
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( (first && (threads || zones)) || (!first && (threads != jobs->dbg_threads || zones != jobs->dbg_zones)) )
+    {
+        snprintf(line, sizeof(line), "debugger: %u thread(s) held or paused, %u zone(s) halted", (unsigned)threads,
+            (unsigned)zones);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( (first && waiting) || (!first && waiting != jobs->dbg_waiting) )
+    {
+        if( waiting )
+            snprintf(line, sizeof(line), "debugger: %u change(s) waiting on the debugger (halted zones); they apply "
+                                         "when it lets go, or with Apply now",
+                (unsigned)waiting);
+        else
+            snprintf(line, sizeof(line), "debugger: no change waits on a halted zone any more");
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    jobs->dbg_known = 1;
+    jobs->dbg_clients = clients;
+    jobs->dbg_generation = generation;
+    jobs->dbg_threads = threads;
+    jobs->dbg_zones = zones;
+    jobs->dbg_waiting = waiting;
+    ToriRSMapEd_BufFree(&jobs->dbg_state);
+    memset(&jobs->dbg_state, 0, sizeof(jobs->dbg_state));
+    if( length > 0 )
+        ToriRSMapEd_BufWrite(&jobs->dbg_state, body, (int)length);
+    jobs_broadcast(maped, TORIRSMAPED_FACT_LIVE_DEBUG, &jobs->dbg_state);
+    return 1;
+}
 
 /** One whole control fact. Returns 0 when it is malformed (the link drops). */
 static int
@@ -1326,7 +1483,7 @@ live_fact(
             {
                 char line[160];
                 snprintf(line, sizeof(line),
-                    "world pair: the game server kept its generation; generation %u is built, for Restart lane",
+                    "world pair: the game server kept its generation; generation %u is built, for Restart world",
                     (unsigned)named);
                 live_line(maped, line, (uint32_t)strlen(line));
             }
@@ -1346,12 +1503,13 @@ live_fact(
         {
             char message[256];
             jobs->restart_owed = 1;
-            jobs->restart_owed_squares = jobs->pending_square_count;
-            jobs->restart_owed_spawns = jobs->pending_spawn_count;
-            jobs->restart_owed_archives = jobs->pending_archive_count;
+            jobs->restart_owed_squares = jobs->mark_squares;
+            jobs->restart_owed_spawns = jobs->mark_spawns;
+            jobs->restart_owed_archives = jobs->mark_archives;
+            jobs->restart_owed_others = jobs->mark_others;
             snprintf(message, sizeof(message),
                 "nothing applied: the game server must restart on the new build (%u reason(s)); %s", restart_count,
-                jobs->launched ? "Restart lane boots it on that build, which applies it"
+                jobs->launched ? "Restart world boots it on that build, which applies it"
                                : "restart it where it runs, on this lane's build, then attach again");
             live_send_status_request(maped);
             jobs_run_finish(maped, EDITOR_HOST_REFUSED, TORIRSMAPED_RUN_STEP_RESTART, message, counts, &restart,
@@ -1374,7 +1532,7 @@ live_fact(
                 restart_count ? " taken live; the rest runs only once the game server restarts" : "", generation);
             /* Everything named is live, or waits on a restart no reload can
              * replace: nothing is pending any more. */
-            jobs_pending_clear(jobs);
+            jobs_pending_take(jobs);
             live_send_status_request(maped);
             /* Then the play client: is it on the server to have taken it? */
             jobs_run_play_step(maped, message, counts, &restart, restart_count, 0);
@@ -1470,6 +1628,19 @@ live_fact(
         ToriRSMapEd_BufFree(&payload);
         return 1;
     }
+    if( type == TORIRSMAPED_CTL_FACT_REPACK_REQ )
+    {
+        uint32_t const request = ToriRSMapEd_GetU32(&reader);
+        uint32_t const scope = ToriRSMapEd_GetU32(&reader);
+        char why[64];
+        ToriRSMapEd_GetString(&reader, why, sizeof(why));
+        if( !ToriRSMapEd_ReaderDone(&reader) || scope > 1 )
+            return 0;
+        jobs_debug_repack_request(maped, request, scope, why);
+        return 1;
+    }
+    if( type == TORIRSMAPED_CTL_FACT_DEBUG_STATE )
+        return live_debug_state(maped, body, length);
     TORIRS_LOG("torirsmaped: ignoring control fact %u from the game server\n", type);
     return 1;
 }
@@ -1751,9 +1922,10 @@ handle_live(
             live_unavailable(maped, "this editor server has no live link");
             return;
         }
-        if( jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE )
+        if( jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->restart_phase )
         {
-            live_unavailable(maped, "a RUN is in flight; attach after it");
+            live_unavailable(maped, jobs->restart_phase ? "a restart is in flight; attach after it"
+                                                        : "a Submit is in flight; attach after it");
             return;
         }
         if( mode == 1 )
@@ -1962,10 +2134,8 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     t0 = ToriRSMapEd_PumpTraceNow();
     jobs_progress_service(maped);
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
+    jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
-    t0 = ToriRSMapEd_PumpTraceNow();
-    lanes_service(maped);
-    ToriRSMapEd_PumpTraceSpan("lanes service", -1, t0);
     /* The catalog's warm build and freshness sweeps, a slice at a time
      * (torirs_maped_catalog.h ToriRSMapEdCatalog_Service). */
     if( maped->catalog )
@@ -1994,12 +2164,10 @@ ToriRSMapEd_Busy(const struct ToriRSMapEd* maped)
     assert(maped);
     assert(maped->jobs);
     jobs = maped->jobs;
-    return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE
+    return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
+           || jobs->submit_waiting.id || jobs->restart_phase
            || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
-           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog))
-           /* A lane walk on its worker, or one queued behind it: its count
-            * lands on a service pass (torirs_maped_lanes_wire.c). */
-           || maped->lane_scan || maped->lane_scan_queue_count > 0;
+           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog));
 }
 
 void
@@ -2422,7 +2590,7 @@ live_web_play_prepare(
     live_mkdirs(path);
     snprintf(path, sizeof(path), "%s/play/web/revconfig", live);
     snprintf(target, sizeof(target), "%s/revconfig", lane->repo_root);
-    if( access(path, F_OK) != 0 && !ToriRSMapEdLanes_LinkDirectory(target, path) )
+    if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/cache", live);
     snprintf(target, sizeof(target), "%s", cache_dir);
@@ -2430,7 +2598,7 @@ live_web_play_prepare(
      * (removed as a link, never followed). */
     if( jobs_pair_world() && access(path, F_OK) == 0 && !jobs_is_real_dir(path) && unlink(path) != 0 )
         (void)rmdir(path);
-    if( access(path, F_OK) != 0 && !ToriRSMapEdLanes_LinkDirectory(target, path) )
+    if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/manifests/manifest_%s.ini", live, lane->rev);
     if( !play_manifest_write(lane, path, "../cache", 0, why, sizeof(why)) )
@@ -2517,8 +2685,8 @@ live_native_open(
     {
         const struct ToriRSMapEdLane* lane = &native->lane;
         char port[3][16];
-        char env[8][TORIRSMAPED_LANE_PATH_MAX + 192];
-        const char* extra_env[10];
+        char env[10][TORIRSMAPED_LANE_PATH_MAX + 192];
+        const char* extra_env[12];
         int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
          * linked these binaries had it (jobs_lane_path_env): without it a
@@ -2568,6 +2736,10 @@ live_native_open(
             }
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
+            /* The pair's compiled scripts are in the live dir's scripts/
+             * (maped-world-pair), never in the content tree: the pack
+             * revconfig's scripts line is read from there. */
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
         }
         else
         {
@@ -2592,6 +2764,8 @@ live_native_open(
          * included) is inherited as it is and wins. */
         if( !getenv("TORIRSSERVER_STAFF_LEVEL") )
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_STAFF_LEVEL=2");
+        if( lane->debug_port > 0 && lane->debug_token[0] )
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_DEBUG_TOKEN=%s", lane->debug_token);
         for( int i = 0; i < env_count; i++ )
             extra_env[i] = env[i];
         extra_env[env_count] = path_env;
@@ -2604,7 +2778,19 @@ live_native_open(
         snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", lane->live_dir);
         snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", lane->live_dir);
         {
-            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL };
+            /* An editor session's server (torirs_maped_session.h): the script
+             * debugger on the session's port (its token in the environment,
+             * not on a command line other accounts can read), and --dev, so
+             * no password check and no account server on a fixed port. */
+            char debug_port[16];
+            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL, NULL, NULL, NULL };
+            snprintf(debug_port, sizeof(debug_port), "%d", lane->debug_port);
+            if( lane->debug_port > 0 )
+            {
+                argv[4] = (char*)"--dev";
+                argv[5] = (char*)"--debug-port";
+                argv[6] = debug_port;
+            }
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", lane->server_bin, strerror(errno));
@@ -3304,6 +3490,8 @@ live_lane_from_env(struct ToriRSMapEdLane* lane)
     live_env_port("TORIRSMAPED_LIVE_GAME_PORT", &lane->game_port);
     live_env_port("TORIRSMAPED_LIVE_JS5_PORT", &lane->js5_port);
     live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
+    live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
+    live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
     live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
     live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
     live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));
@@ -3422,3 +3610,7 @@ ToriRSMapEd_BindLiveFromEnv(
         live_dir);
     return 1;
 }
+
+/* The Submit queue and the controlled restart: compiled into torirs_maped.c
+ * with this file. */
+#include "torirs_maped_submit.c"

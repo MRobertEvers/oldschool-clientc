@@ -31,7 +31,7 @@ void
 Editor_MenuBar_Register(struct EditorUi* ui);
 
 /** The one-line strip along the bottom: hovered tile, selection, tool,
- *  level, lane and unsaved count, live link and RUN, fps
+ *  level, revconfig and unsaved count, live link and RUN, fps
  *  (edpanel_statusbar.c). "statusbar" */
 void
 Editor_StatusBar_Register(struct EditorUi* ui);
@@ -353,6 +353,41 @@ Editor_Instance_Widget(
 /** The unsaved-edit guard: Save / Discard / Cancel. "save_guard" */
 void
 Editor_SaveGuard_Register(struct EditorUi* ui);
+
+/** Register File > Open revconfig's modal (edpanel_revconfig.c, module
+ *  "revconfig"): the server's revconfigs (REQ_REVCONFIG_LIST), this
+ *  session's debugger and Copy launch.json snippet. */
+void
+Editor_Revconfig_Register(struct EditorUi* ui);
+
+/** File > Open revconfig...: ask the server for its revconfigs and show the
+ *  modal. 1 shown; 0 refused with a status sentence (no editor server, or
+ *  one that does not list them). */
+int
+Editor_Revconfig_Open(struct EditorUi* ui);
+
+/** Swap the session to revconfig `name`: through the save guard
+ *  (EDITOR_UI_GUARD_OPEN_REVCONFIG), then the window's open_revconfig hook.
+ *  1 when it ran or the guard is asking; 0 refused with a status sentence
+ *  (not a revconfig name, the one open already, no hook). */
+int
+Editor_Revconfig_Swap(
+    struct EditorUi* ui,
+    const char* name);
+
+/** The VS Code attach configuration for this session's game server:
+ *  `{ "type": "torirs", "request": "attach", ... "port", "token",
+ *  "localRoot" }`. 1 filled; 0 when the session runs no debugger. */
+int
+Editor_Revconfig_LaunchJson(
+    const struct EditorUi* ui,
+    char* out,
+    size_t out_size);
+
+/** File > Copy launch.json snippet: Editor_Revconfig_LaunchJson to the
+ *  clipboard. 1 copied; 0 refused with a status sentence. */
+int
+Editor_Revconfig_CopyLaunchJson(struct EditorUi* ui);
 
 /** The asset catalog over the server's index (kind, find, paged results,
  *  the record, Copy to new; the multiloc rungs when an App is bound -- the
@@ -1720,9 +1755,8 @@ Editor_Triggers_AddTrigger(
  * variable (configs/quest_<name>.varp), its stages (configs/quest_<name>
  * .constant) and a script that builds (scripts/quest_<name>.rs2:
  * editor_snippets.h Editor_QuestFileText). Written through the documents as
- * one History row and saved at once, so on a lane the folder and its files
- * are the lane's own; then the folder is shown as the panel's rows (Show:
- * File) and opened in the user's editor with the script in view. Says the
+ * one History row and saved at once, into the content tree; then the folder
+ * is shown as the panel's rows (Show: File) and opened in the user's editor with the script in view. Says the
  * folder in the status bar and its full path in the Console.
  *
  * With no name (or one that cannot name a quest) it shows the panel, puts
@@ -1934,8 +1968,7 @@ Editor_Hotkeys_Feed(
  * catalog's squares, and a tile typed as "x z"), Records (CATALOG_QUERY over
  * locs, npcs and objs; "loc:" "npc:" "obj:" narrow it to one kind) and
  * Scenes (the SCENES document: Enter enters the scene through the save
- * guard), Lanes (the Lanes panel's list: Enter stages the switch for the
- * next launch) and Accounts (the Accounts panel's list). Recent, ahead of
+ * guard) and Accounts (the Accounts panel's list). Recent, ahead of
  * them all, is the squares opened most recently (ui->recent), every one
  * when the box is empty. An absolute tile ("3222,3218", "3222 3218 1") is a
  * Squares row that brings the camera to it, opening its square first when
@@ -1958,7 +1991,6 @@ enum Editor_CmdPalGroup
     EDITOR_CMDPAL_SQUARES,
     EDITOR_CMDPAL_RECORDS,
     EDITOR_CMDPAL_SCENES,
-    EDITOR_CMDPAL_LANES,
     EDITOR_CMDPAL_ACCOUNTS,
     EDITOR_CMDPAL_GROUPS
 };
@@ -1978,8 +2010,6 @@ enum Editor_CmdPalKind
     EDITOR_CMDPAL_KIND_ACCOUNT,
     /** `name` a scene: Editor_Scenes_Enter. */
     EDITOR_CMDPAL_KIND_SCENE,
-    /** `name` a lane: Editor_Lanes_Switch (staged for the next launch). */
-    EDITOR_CMDPAL_KIND_LANE,
     /** `x` `z` `level` an absolute tile: the camera over it, its square
      *  opened first when the scene does not hold it. */
     EDITOR_CMDPAL_KIND_TILE,
@@ -2235,182 +2265,6 @@ Editor_CatalogPalette_ThumbDone(
     int slot,
     int scene_id);
 
-/* ---- Lanes (edpanel_publish.c): the editor lane and where its changes go ---- */
-
-/** Register the Lanes panel (module "publish", titled "Lanes" since workbench
- *  6.5; two pages since 2026-11-11. Changes: this lane's changed files with
- *  Find change and the Show boxes, the picked file's Open in editor / Show
- *  in Explorer / Diff against base / Discard this change..., Copy list,
- *  Promote to new lane..., Publish into lane... and Discard all... Lanes:
- *  every lane with its change count, a boot line saying which lane every
- *  launch opens, Switch at relaunch, Copy manifest line, Delete lane...,
- *  Lane from main, Scratch lane and Refresh); needs ui->editor. It also
- *  keeps ui->lane, which the status bar's chip reads. */
-void
-Editor_Publish_Register(struct EditorUi* ui);
-
-/** File > Publish... (Ctrl+Shift+U): toggle the panel. Returns what
- *  Editor_UiTogglePanel does; 0 with a log line when there is none. */
-int
-Editor_Publish_Open(struct EditorUi* ui);
-
-/** Show the Lanes panel (the status bar's lane chip): opened when hidden,
- *  left open when shown. 0 with a status sentence when there is none. */
-int
-Editor_Lanes_Show(struct EditorUi* ui);
-
-/** Ctrl+Shift+N, the panel's Scratch lane: a lane named
- *  "scratch-<yymmdd><letter>" (ToriRSMapEdLanes_ScratchName, today's date,
- *  the first free letter) made from main through LANE_CREATE, then the
- *  session switched to it -- staged for the next launch, since a running
- *  server cannot re-point its lane; the status bar says which and what to
- *  do ("quit and launch the editor again"). 1 asked, 0 refused with a
- *  status sentence. */
-int
-Editor_Lanes_Scratch(struct EditorUi* ui);
-
-/** Switch the session to lane `name` (LANE_SWITCH): what every launch opens
- *  from then on (build/lanes/lane.ini); the status bar says so and how to
- *  get there. 1 asked, 0 refused with a status sentence (no such server
- *  frame, the lane it serves already). */
-int
-Editor_Lanes_Switch(
-    struct EditorUi* ui,
-    const char* name);
-
-/** The status bar's lane chip: "working | 3 changed", "working | clean",
- *  "main", with " | next: <lane>" when a switch waits for the next boot; ""
- *  before the lane is known. */
-void
-Editor_Lanes_ChipText(
-    const struct EditorUi* ui,
-    char* out,
-    int out_size);
-
-/** The scratch lane's name rule (design #lanes): "scratch-<yymmdd><letter>",
- *  the first letter a..z that no lane in `taken` (`count` names) holds; 0
- *  when the day's 26 are taken. `yymmdd` is the day as six digits
- *  ("261105"). Pure: the web window, which links no lane module, names one
- *  too. */
-int
-Editor_LanesScratchName(
-    const char* yymmdd,
-    const char* const* taken,
-    int count,
-    char* out,
-    int out_size);
-
-/** Editor_LanesScratchName for the local day of `when` (seconds) among the
- *  lanes the panel last heard of. */
-int
-Editor_Lanes_ScratchNameFor(
-    struct EditorUi* ui,
-    long long when,
-    char* out,
-    int out_size);
-
-/* A lane's life-cycle (2026-11-11; torirsmaped/torirs_maped_lanes.h): each is
- * a control of the Lanes panel and an action, and each opens the panel on
- * the page it works on. 1 asked or done, 0 refused with a status sentence. */
-
-/** File > Promote to new lane... (`file.promote_lane`, the Changes page's
- *  button): a new lane mirrored from main and holding this lane's changes,
- *  which this lane keeps. `name` NULL takes the New lane name box's; with no
- *  valid name there the box takes the caret and the status bar says what to
- *  type. The answer says what exists where and how to open the new lane. */
-int
-Editor_Lanes_Promote(
-    struct EditorUi* ui,
-    const char* name);
-
-/** `file.delete_lane`, the Lanes page's Delete lane...: the lane picked in
- *  the Lanes list, deleted (LANE_DELETE). The first call arms it and says
- *  what goes; a second within 8 s deletes. Refused for main, this session's
- *  lane, and with no pick. */
-int
-Editor_Lanes_Delete(struct EditorUi* ui);
-
-/** What to do with the change picked in the Changes list. */
-enum Editor_LaneChangeCommand
-{
-    /** The lane's file in the user's editor. */
-    EDITOR_LANE_CHANGE_OPEN = 0,
-    /** ...in its folder (Explorer, Finder). */
-    EDITOR_LANE_CHANGE_REVEAL,
-    /** ...against a copy of the base's, in the user's diff tool. */
-    EDITOR_LANE_CHANGE_DIFF,
-    /** That one file back to the base (asks twice). */
-    EDITOR_LANE_CHANGE_DISCARD,
-    /** Not the pick: every listed change's path, to the clipboard. */
-    EDITOR_LANE_CHANGE_COPY_LIST,
-};
-
-/** `file.lane_open`, `file.lane_reveal`, `file.lane_diff`,
- *  `file.lane_discard`, `file.lane_copy`: the Changes page's row buttons. */
-int
-Editor_Lanes_ChangeCommand(
-    struct EditorUi* ui,
-    enum Editor_LaneChangeCommand command);
-
-/** A change row's size: "512 bytes", "85.6 KB", "1.2 MB". Pure. */
-void
-Editor_LanesSizeText(
-    uint32_t bytes,
-    char* out,
-    int out_size);
-
-/** The square a changed path is the terrain file of ("maps/m67_50.jm2", any
- *  storage's): 1 with its coordinates, 0 for any other file. Pure: what a
- *  discard is about to remove is told from the paths. */
-int
-Editor_LanesPathSquare(
-    const char* path,
-    int* out_x,
-    int* out_z);
-
-/** The square a changed path is ANY file of (.jm2, .jl2 or .filepack): 1
- *  with its coordinates, 0 for any other file. Pure. */
-int
-Editor_LanesPathSquareFile(
-    const char* path,
-    int* out_x,
-    int* out_z);
-
-/** A lane name made from what was typed ("My Quest!" -> "my-quest"):
- *  lower case, runs of other characters one '-' between words, cut to
- *  TORIRSMAPED_LANE_NAME_MAX. 1 when that is a name a lane may have. Pure. */
-int
-Editor_LanesNameSuggest(
-    const char* typed,
-    char* out,
-    int out_size);
-
-/** One lane for the command palette (workbench 6.8's Lanes group). */
-#define EDITOR_LANES_LIST_MAX 64
-struct Editor_LaneListRow
-{
-    char name[64];
-    /** 1 the lane this server serves. */
-    int is_this;
-    /** The Lanes panel's row text: "work (this) | 3 changed". */
-    char summary[160];
-};
-
-struct Editor_LaneList
-{
-    int count;
-    struct Editor_LaneListRow rows[EDITOR_LANES_LIST_MAX];
-};
-
-/** The command palette's lane group: every lane the Lanes panel last heard
- *  of (LANE_LIST), in its order (Enter runs Editor_Lanes_Switch with the
- *  row's name). Returns the count; 0 without a Lanes panel or before the
- *  list is known. */
-int
-Editor_LanesList(
-    struct EditorUi* ui,
-    struct Editor_LaneList* out);
-
 /* ---- Scenes (edpanel_scenes.c, workbench 6.5) -------------------------------- */
 
 /** Register the Scenes panel (module "scenes"): the SCENES document
@@ -2422,7 +2276,7 @@ Editor_Scenes_Register(struct EditorUi* ui);
 /** Ctrl+Shift+K, Save scene: the window's state as a new scene named `name`
  *  (NULL: the panel's Name box, else "scene-<n>"), the parts the Holds chips
  *  keep: the open squares, the World's camera, the pinned level and Above,
- *  the lane, the var preview, the live account and where it stands. One
+ *  the var preview, the live account and where it stands. One
  *  undo step, saved at once; the status bar confirms. 1 saved, 0 refused
  *  with a status sentence. */
 int
@@ -2456,8 +2310,8 @@ Editor_Scenes_Enter(
     const char* name);
 
 /** Enter without the guard (the guard's answer): open the squares, pin the
- *  level and Above, publish STATE_VAR_PREVIEW, switch the lane (staged),
- *  teleport the account when the live lane is up, and put the camera once
+ *  level and Above, publish STATE_VAR_PREVIEW,
+ *  teleport the account when the game server is up, and put the camera once
  *  the squares have loaded. */
 int
 Editor_Scenes_EnterNow(
@@ -3096,8 +2950,8 @@ int
 Editor_Import_Take(
     struct EditorUi* ui,
     uint32_t serial,
-    struct Editor_ImportResult* out);
-
+    struct Editor_ImportResult* out);
+
 /** The Import chunk panel's rectangles for the world overlay while it is
  *  open (Editor_Areas_Overlay appends them): the destination, named, and the
  *  source when the offset moves it. Returns the count (0 or at most 2). */

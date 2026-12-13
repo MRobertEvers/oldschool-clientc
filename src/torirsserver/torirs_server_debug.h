@@ -326,4 +326,88 @@ ToriRSServer_DebugPlayerGone(
     struct ToriRSServer* srv,
     struct ToriRSServerPlayer* player);
 
+/* ---- the editor's side of the debugger (docs/SCRIPT_DEBUGGER.md §10) ----- */
+
+/** What a repack the debugger asked for came to: torirsmaped's
+ *  ToriRSMapEdSubmitOutcome values, and LOST for a link that closed first. */
+enum ToriRSServerRepackOutcome
+{
+    TORIRSSERVER_REPACK_LIVE = 1,
+    TORIRSSERVER_REPACK_RESTART_NEEDED = 2,
+    TORIRSSERVER_REPACK_FAILED = 3,
+    TORIRSSERVER_REPACK_NO_CHANGE = 4,
+    TORIRSSERVER_REPACK_HANDED_BACK = 5,
+    TORIRSSERVER_REPACK_RESTARTED = 6,
+    TORIRSSERVER_REPACK_CANCELLED = 7,
+    TORIRSSERVER_REPACK_LOST = 100,
+};
+
+/**
+ * The editor answered repack `request` (CTL_REPACK_DONE), or its link closed
+ * (LOST): the `launch` / `attach` that asked is answered now. `rows` are
+ * `file:line: message` diagnostics or unsubmitted inputs. A request nobody
+ * waits for any more (the client left) is dropped.
+ */
+void
+ToriRSServer_DebugRepackDone(
+    struct ToriRSServer* srv,
+    uint32_t request,
+    uint32_t outcome,
+    uint32_t generation,
+    const char* message,
+    const char* const* rows,
+    int row_count);
+
+/** One held or parked thread, as the editor is told of it. */
+struct ToriRSServerDebugThreadRow
+{
+    uint32_t id;
+    uint32_t flags; /* TORIRSSERVER_DEBUG_THREAD_* */
+    uint32_t generation;
+    char name[160];
+    char file[256];
+    int line;
+    int x, z, level;
+};
+
+/** The debug state for CTL_FACT_DEBUG_STATE. */
+struct ToriRSServerDebugSummary
+{
+    int clients;
+    uint32_t generation;
+    int retired;
+    int thread_count;
+    struct ToriRSServerDebugThreadRow threads[64];
+    int zone_count;
+    int zones[64][3];
+};
+
+/**
+ * Fill `out` (zeroed first) with the debug state; 0 when no debugger listens.
+ * Also returns a signature of it in `*out_signature`, so the caller sends it
+ * only when it changed.
+ */
+int
+ToriRSServer_DebugSummarize(
+    struct ToriRSServer* srv,
+    struct ToriRSServerDebugSummary* out,
+    uint32_t* out_signature);
+
+/**
+ * The editor's CTL_DEBUG_REQ: the game rows' actions (TORIRS_CONTROL_DEBUG_*)
+ * with an npc by its world slot and a player by its pid, or
+ * TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE with `scope` (else ""). The sentence
+ * that says what was done goes in `reply`. 0 when it was refused.
+ */
+int
+ToriRSServer_DebugEditorRequest(
+    struct ToriRSServer* srv,
+    int action,
+    int a,
+    int b,
+    int c,
+    const char* scope,
+    char* reply,
+    size_t reply_cap);
+
 #endif

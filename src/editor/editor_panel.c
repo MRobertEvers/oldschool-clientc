@@ -18,6 +18,7 @@
 #include "app/app_internal.h"
 #include "builder/builder_panels.h"
 #include "editor_floorcolor.h"
+#include "editor_server_child.h"
 #include "editor_view.h"
 #include "engine/world_builder/world_builder.h"
 #include "log/torirs_log.h"
@@ -396,6 +397,18 @@ hook_close_editor(void* user)
     Editor_PanelSetVisible(&app->map_editor->editor_panel, &app->dev_overlay->ui, 0);
 }
 
+/** File > Open revconfig, after the save guard: the App ends this session
+ *  and starts the editor on `name` (editor_server_child.h). */
+static void
+hook_open_revconfig(
+    void* user,
+    const char* name)
+{
+    (void)user;
+    assert(name);
+    EditorServerChild_RequestSwap(name);
+}
+
 static int
 hook_view_window(
     void* user,
@@ -434,11 +447,8 @@ hook_selection_changed(void* user)
  * Where the panels that read, open or reveal the tree's files find them: the
  * Triggers panel (and through it Problems and the Record panel's Triggers
  * tab), the quest board, the Shop builder. `content_root` is the tree the
- * editor SERVER serves -- the lane's content (build/lanes/<name>/content)
- * on a lane, the manifest's content_dir on main. The manifest's is a lane's
- * BASE: with it, Open in editor, Show in Explorer and Copy path on a lane
- * named the main tree's file, and an edit made there went into the main
- * tree behind the lane's back (2026-11-11).
+ * editor SERVER serves, as it said in FACT_WORLD; the manifest's
+ * content_dir until it has said.
  */
 static void
 panel_set_content_paths(
@@ -492,13 +502,14 @@ Editor_PanelInit(
     panel->ui->hooks.floor_request = hook_floor_request;
     panel->ui->hooks.floor_define = hook_floor_define;
     panel->ui->hooks.close_editor = hook_close_editor;
+    panel->ui->hooks.open_revconfig = hook_open_revconfig;
     panel->ui->hooks.view_window = hook_view_window;
     panel->ui->hooks.selection_changed = hook_selection_changed;
     /* What the App-bound modules ask of the App, before they register. */
     app_map_editor_ui_services(app, &panel->ui->app_services);
     Editor_UiRegisterToolsPanels(panel->ui);
-    /* The manifest's tree until the server says which lane it serves
-     * (Editor_PanelTick): right for main, and the BASE of any other lane. */
+    /* The manifest's tree until the server says which tree it serves
+     * (Editor_PanelTick). */
     if( app->cfg.map_editor.content_dir && app->cfg.map_editor.content_dir[0] )
         panel_set_content_paths(panel, app, app->cfg.map_editor.content_dir);
     panel->built = 1;
@@ -566,20 +577,21 @@ Editor_PanelTick(
             panel->ui->chrome->activated = activated;
     }
     Editor_UiTick(panel->ui);
-    /* The server said which lane it serves (FACT_LANE_INFO, a frame or two
-     * after the session opens; again if it ever says another): the panels'
-     * file paths are that lane's tree from here on. */
-    if( panel->ui->lane.known && panel->ui->lane.content[0]
-        && (!panel->lane_paths_set || panel->lane_paths_serial != panel->ui->lane.serial) )
+    /* The server said which tree it serves (FACT_WORLD, a frame or two
+     * after the session opens): the panels' file paths are that tree's from
+     * here on. */
+    if( panel->ui->revconfig.known && panel->ui->revconfig.content[0]
+        && (!panel->content_paths_set || panel->content_paths_serial != panel->ui->revconfig.serial) )
     {
-        panel->lane_paths_set = 1;
-        panel->lane_paths_serial = panel->ui->lane.serial;
-        if( strcmp(panel->lane_paths_root, panel->ui->lane.content) != 0 )
+        panel->content_paths_set = 1;
+        panel->content_paths_serial = panel->ui->revconfig.serial;
+        if( strcmp(panel->content_paths_root, panel->ui->revconfig.content) != 0 )
         {
-            snprintf(panel->lane_paths_root, sizeof(panel->lane_paths_root), "%s", panel->ui->lane.content);
-            panel_set_content_paths(panel, app, panel->lane_paths_root);
-            Editor_UiLog(panel->ui, "editor: script paths are lane %s's: %s", panel->ui->lane.name,
-                panel->lane_paths_root);
+            snprintf(panel->content_paths_root, sizeof(panel->content_paths_root), "%s",
+                panel->ui->revconfig.content);
+            panel_set_content_paths(panel, app, panel->content_paths_root);
+            Editor_UiLog(panel->ui, "editor: script paths are revconfig %s's: %s", panel->ui->revconfig.name,
+                panel->content_paths_root);
         }
     }
 }

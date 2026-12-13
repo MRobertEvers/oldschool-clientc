@@ -257,9 +257,9 @@ def has_spawns(content, spawns_dir):
     """Is there a `.spawn` file under `spawns_dir` (the revision's
     SCRIPTS_DIR)? (Its files only: the grammar is the server's,
     src/torirsserver/torirs_spawn_text.h.)"""
-    # Links followed: an editor lane mirrors the tree with directory links
-    # (torirsmaped/torirs_maped_lanes.h), and every .spawn of a lane is behind
-    # one -- unfollowed, a lane's pack revconfig lost its map spawns index.
+    # Links followed: a content tree may be a copy whose folders are directory
+    # links, with every .spawn behind one -- unfollowed, its pack revconfig
+    # lost its map spawns index.
     for _, _, names in os.walk(os.path.join(content, spawns_dir), followlinks=True):
         if any(n.endswith(".spawn") for n in names):
             return True

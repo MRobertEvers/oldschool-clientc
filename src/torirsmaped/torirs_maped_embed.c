@@ -2,7 +2,6 @@
 #include "mem/torirs_mem.h"
 
 #include "torirs_maped.h"
-#include "torirs_maped_lanes.h"
 #include "log/torirs_log.h"
 
 #include <assert.h>
@@ -87,52 +86,6 @@ ToriRSMapEd_EmbedStart(
     embed = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*embed));
 
     ToriRSMapEd_Open(&embed->maped, content_dir, repo_root);
-    client_open(embed, &embed->clients[0]);
-    return embed;
-}
-
-struct ToriRSMapEdEmbed*
-ToriRSMapEd_EmbedStartLane(
-    const char* content_dir,
-    const char* repo_root,
-    const char* lane,
-    char* why,
-    size_t why_size)
-{
-    struct ToriRSMapEdEmbed* embed;
-    /* What the boot asked for, before lane.ini has its say: the panel shows
-     * it beside the lane every launch opens. */
-    const char* const asked = lane && lane[0] ? lane : "main";
-
-    char boot_lane[TORIRSMAPED_LANE_NAME_MAX + 8];
-    char note[256];
-
-    assert(content_dir);
-    assert(why);
-    why[0] = '\0';
-    /* A lane switched in the editor (build/lanes/lane.ini) wins over the
-     * boot's own; the log says which was served and why. */
-    if( repo_root && repo_root[0] )
-    {
-        if( ToriRSMapEdLanes_BootLane(repo_root, content_dir, lane, boot_lane, sizeof(boot_lane), note, sizeof(note)) )
-            lane = boot_lane;
-        if( note[0] )
-            TORIRS_LOG("torirsmaped: %s\n", note);
-    }
-    if( !lane || !lane[0] || strcmp(lane, "main") == 0 )
-    {
-        embed = ToriRSMapEd_EmbedStart(content_dir, repo_root);
-        if( embed )
-            ToriRSMapEd_SetLaneAsked(&embed->maped, asked);
-        return embed;
-    }
-    embed = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*embed));
-    if( !ToriRSMapEd_OpenLane(&embed->maped, content_dir, repo_root, lane, why, why_size) )
-    {
-        ToriMem_Free(ToriMem_Editor(), embed);
-        return NULL;
-    }
-    ToriRSMapEd_SetLaneAsked(&embed->maped, asked);
     client_open(embed, &embed->clients[0]);
     return embed;
 }

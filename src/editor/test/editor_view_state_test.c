@@ -501,12 +501,12 @@ test_link_rows(void)
         int kind;
         const char* want;
     } k_cases[] = {
-        { UI_MINIMENU_PICK_SCENERY, "Open trigger|Add trigger|Open config|Debug this (needs the debugger link)|" },
+        { UI_MINIMENU_PICK_SCENERY, "Open trigger|Add trigger|Open config|Debug this|" },
         { UI_MINIMENU_PICK_NPC,
-            "Open trigger|Add trigger|Open config|Open spawn row|Debug this (needs the debugger link)|" },
+            "Open trigger|Add trigger|Open config|Open spawn row|Debug this|" },
         { UI_MINIMENU_PICK_OBJ,
-            "Open trigger|Add trigger|Open config|Open spawn row|Debug this (needs the debugger link)|" },
-        { UI_MINIMENU_PICK_TERRAIN, "Open trigger|Add trigger|What is here|Debug this (needs the debugger link)|" },
+            "Open trigger|Add trigger|Open config|Open spawn row|Debug this|" },
+        { UI_MINIMENU_PICK_TERRAIN, "Open trigger|Add trigger|What is here|Debug this|" },
     };
 
     for( size_t c = 0; c < sizeof(k_cases) / sizeof(k_cases[0]); c++ )

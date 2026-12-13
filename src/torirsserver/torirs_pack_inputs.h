@@ -125,6 +125,16 @@ TorirsPackInputs_IsAncestor(
     const char* dir,
     const char* path);
 
+/** A directory outside the content root whose files are listed by their
+ *  absolute paths instead of being refused: an editor session's compiled
+ *  scripts (torirspack build --scripts-dir), which never enter the tree. A
+ *  cache built so names this machine's folder and is fresh only here, which
+ *  is all a session's pair is for. */
+void
+TorirsPackInputs_SetOutside(
+    struct TorirsPackInputs* inputs,
+    const char* dir);
+
 /** The tree the content root sits in (an ancestor of it, strictly): a file
  *  under it but not under the content root is spelled relative, through
  *  `..` (the `root` line). Before any file is added. */

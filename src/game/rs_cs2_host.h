@@ -1653,6 +1653,12 @@ struct RS_CS2Host
     bool renderer_launch_flagged;
     /* ...until the player picks a renderer this session. */
     bool renderer_picked;
+    /* The web page's own request (torirs_web_renderer_request: a renderer
+     * that failed goes to software), the value the store holds; 0 none. It is
+     * not the player's pick: it is not stored, so preferences loading later in
+     * the boot cannot undo it, and it is not reported as picked, which would
+     * clear the page's failure note. It stands until the player picks. */
+    int renderer_page_request;
 
     /** Set by IF_CLOSE (3103) — an interface's close button. Drained by the
      *  App's tick, which sends CLOSE_MODAL; the server is what actually

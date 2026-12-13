@@ -3,31 +3,29 @@
 
 /**
  * The SCENES document (EDITOR_DOC_SCENES, key "scenes"; workbench 6.5,
- * design #lanes "What a scene stores"): named snapshots of "what I was
- * looking at and testing" -- the squares open, the World's camera, the
- * pinned level and Above, the lane, the var preview and the play account --
+ * "What a scene stores"): named snapshots of "what I was looking at and
+ * testing" -- the squares open, the World's camera, the pinned level and
+ * Above, the var preview and the play account --
  * so a builder can leave an encounter half-tuned, fix a door across the map
  * and come back to exactly that. Shared by the Client (every window mirrors
  * it, as the AREAS document) and by everyone who edits the tree.
  *
  * WHERE IT LIVES: `<content_dir>/editor/scenes.txt`, beside the areas and the
  * palettes and for their reasons: versioned with the content it names, read
- * by no pack step (a scene can never change a pack), and a lane file like any
- * other -- a scene saved in a scratch lane publishes with the lane or dies
- * with it.
+ * by no pack step (a scene can never change a pack).
  *
  *     # ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.
  *     # scene <name> | squares <key> ... | camera <x>,<z>,<level>,<yaw>,<pitch>,<zoom>
- *     # scene <name> | level <0..3|auto> [above] | lane <name> | preview <var>=<value> ... | account <name> at <x>,<z>,<level>
+ *     # scene <name> | level <0..3|auto> [above] | preview <var>=<value> ... | account <name> at <x>,<z>,<level>
  *     # scene <name> | note <text>
  *     scene lumbridge-smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800
- *     scene lumbridge-smithy | level 1 above | lane working | preview varbit_cooks_assist=1 | account maped43620 at 3224,3219,1
+ *     scene lumbridge-smithy | level 1 above | preview varbit_cooks_assist=1 | account maped43620 at 3224,3219,1
  *     scene lumbridge-smithy | note Fitting the forge walls; the anvil loc is a stamp
  *
  * GRAMMAR. A line is a comment (`#` or `//` first), blank, or one record:
  * `scene`, the scene's name, then `|`-separated segments in any order. A
  * scene is the union of its lines; each SEGMENT KIND (squares, camera, level,
- * lane, preview, account, note) is held by at most one line of a scene, and
+ * preview, account, note) is held by at most one line of a scene, and
  * a bare `scene <name>` line (no segment: a header) at most once -- that is
  * the key every by-line command finds a line by: (name, the set of segment
  * kinds it holds). A name is 1..63 printable bytes, no space, no `|`.
@@ -41,12 +39,13 @@
  *             units 0..65535.
  *   level     the pinned edit level 0..3, or `auto`; `above` draws the
  *             levels over the pin too.
- *   lane      the editor lane the scene was made on (torirs_maped_lanes.h's
- *             names, "main" included).
+ *   lane      read and dropped: a scene saved before editor lanes were
+ *             removed (2026-12-13) named the lane it was made on. A line that
+ *             holds it loads; a rewrite of that line leaves it out.
  *   preview   1..5 `<var>=<value>` pairs, STATE_VAR_PREVIEW's entries
  *             (builder_shell.h): `varp<id>` or `varb<id>`, optionally with
  *             the tree's `_name` suffix; the value a signed integer.
- *   account   the lane account the live link teleports on Enter, and where.
+ *   account   the play account the live link teleports on Enter, and where.
  *   note      free text, no `|`.
  *
  * LINE-PRESERVING, like editor_palette.c: parse -> emit is byte-identical
@@ -78,10 +77,9 @@
 /** Relative to the content dir (editor_host_local.c Editor_HostDocPath). */
 #define EDITOR_SCENES_FILE_PATH "editor/scenes.txt"
 
-/** Bytes of a scene / lane / account name, a note and one square key, the
+/** Bytes of a scene / account name, a note and one square key, the
  *  terminator included. */
 #define EDITOR_SCENE_NAME_MAX 64
-#define EDITOR_SCENE_LANE_MAX 48
 #define EDITOR_SCENE_ACCOUNT_MAX 32
 #define EDITOR_SCENE_NOTE_MAX 160
 #define EDITOR_SCENE_KEY_MAX 64
@@ -110,7 +108,7 @@ enum Editor_SceneSegment
     EDITOR_SCENE_SEG_SQUARES = 1u << 0,
     EDITOR_SCENE_SEG_CAMERA = 1u << 1,
     EDITOR_SCENE_SEG_LEVEL = 1u << 2,
-    EDITOR_SCENE_SEG_LANE = 1u << 3,
+    /* 1u << 3 was the lane segment: never set again. */
     EDITOR_SCENE_SEG_PREVIEW = 1u << 4,
     EDITOR_SCENE_SEG_ACCOUNT = 1u << 5,
     EDITOR_SCENE_SEG_NOTE = 1u << 6,
@@ -160,8 +158,6 @@ struct Editor_Scene
     /** 0..3, or -1 for Auto; `above` only with a pinned level. */
     int level;
     int above;
-
-    char lane[EDITOR_SCENE_LANE_MAX];
 
     int preview_count;
     struct Editor_ScenePreview preview[EDITOR_SCENE_PREVIEW_MAX];
@@ -303,7 +299,7 @@ Editor_SceneFormatLine(
     size_t out_capacity);
 
 /** The lines the editor writes for `scene`: where it looks (squares,
- *  camera), what it pins (level, lane, preview, account), the note -- each
+ *  camera), what it pins (level, preview, account), the note -- each
  *  only when it holds a set segment; a scene with none is its header.
  *  Returns the line count (1..EDITOR_SCENE_FORMAT_LINES) and each line's
  *  mask, or 0 when a line would be longer than EDITOR_SCENES_LINE_MAX. */

@@ -401,13 +401,15 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
     {
         k_report_max = 16
     };
-    /* Indexed by the u16 the bytecode stores, so any opcode fits. */
-    static uint8_t seen[UINT16_MAX + 1];
+    /* Indexed by the u16 the bytecode stores, so any opcode fits. On the
+     * heap, not static: a server-cache reload runs this on its worker thread
+     * (torirs_server_servcache_reload.c). */
+    uint8_t* seen = calloc((size_t)UINT16_MAX + 1, 1);
     int unknown[k_report_max];
     const char* first_user[k_report_max];
     int count = 0;
 
-    memset(seen, 0, sizeof(seen));
+    assert(seen);
     for( int i = 0; i < provider->count; i++ )
     {
         const struct SSVM_Script* script = &provider->scripts[i];
@@ -429,6 +431,7 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
             count++;
         }
     }
+    free(seen);
     if( count == 0 )
         return 0;
 
@@ -1687,6 +1690,9 @@ discard_parked_state(
 void
 ToriRSServer_ScriptsFree(struct ToriRSServer* srv)
 {
+    /* A server-cache reload preparing off the tick reads the running table
+     * and the content tables freed after this: it finishes first. */
+    ToriRSServer_ReloadDrain();
     /*
      * The parked script points into the env that is about to be freed.
      *

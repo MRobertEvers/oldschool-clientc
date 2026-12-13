@@ -1,8 +1,10 @@
 /*
  * The live reload of a server that booted from a server cache
  * (TORIRSSERVER_SERVER_CACHE): ToriRSServer_ServCacheReload, called by
- * ToriRSServer_Reload. docs/PACK_REVCONFIG.md, "Live reload from the server
- * cache", is the contract; in short:
+ * ToriRSServer_Reload, and the same reload prepared off the tick
+ * (ToriRSServer_ServCacheReloadBegin), which the control link uses.
+ * docs/PACK_REVCONFIG.md, "Live reload from the server cache", is the
+ * contract; in short:
  *
  *   1. The rebuilt pair is read under its locks (the server cache's, then the
  *      client cache's; a build swaps both in holding both exclusive), waiting
@@ -21,13 +23,58 @@
  *   4. Everything that changed is prepared before anything is applied: each
  *      changed loc/npc/obj kind passes ToriRSServer_ContentReloadCheck, the
  *      scripts load into a shadow table and pass ToriRSServer_ScriptsReload's
- *      checks, the mapspawns index decodes. Any
- *      failure is FAILED with the running world untouched.
- *   5. Then, at this tick boundary: the JS5 store (when the client master
+ *      checks, the client cache's changed archives and the squares they hold
+ *      are listed, the mapspawns index decodes. Any failure is FAILED with the
+ *      running world untouched.
+ *   5. Then, at a tick boundary: the JS5 store (when the client master
  *      changed; the one step that can still fail, so it goes first), the
  *      config kinds, the scripts, the spawns, the world's client cache handle
  *      with the changed squares and CACHE_INVALIDATE to every client, and the
  *      rebuilt cache becomes the running one.
+ *
+ * Steps 1-4 run on a worker thread of their own (one job at a time, the
+ * control link queues the rest); step 5 runs on the tick that finds the job
+ * prepared. The synchronous ToriRSServer_ServCacheReload (the tests, a tool
+ * between ticks) runs the same job on its caller's thread.
+ *
+ * THE LOCKING RULE. The tick never waits on a lock.
+ *   - The tick, when the job starts (reload_job_begin): copies into the job
+ *     everything of the running world steps 1-4 read -- the running pair's
+ *     folders, its names revision, master CRC and wide-id set, the maps index
+ *     id, and the reference tables of the running server cache and of the
+ *     world's client cache handle (struct DiskSnap) -- then starts the worker.
+ *   - The worker owns the job while `done` is 0: the pack locks it takes, the
+ *     rebuilt pair it opens, the plan, the job's result lines. It reads the
+ *     running world only through those copies: never srv->cache, the running
+ *     ToriRSServerCache's disk, the JS5 store, a player or an npc.
+ *   - The hand-off is one int, `done`: the worker's last access to the job is
+ *     a release store of 1, the tick's poll (ToriRSServer_ServCacheReloadReady,
+ *     once per tick) an acquire load. No mutex, no condition, no join: the
+ *     thread is detached. From `done` on the job is the tick's, which applies
+ *     it (ToriRSServer_ServCacheReloadFinish) and releases the locks.
+ *   - ToriRSServer_ReloadTickLockWaits counts every time a thread other than
+ *     the worker did wait on a reload's lock or preparation: the synchronous
+ *     ToriRSServer_ServCacheReload, a platform with no threads, a shutdown
+ *     that drains a preparing job. A world whose reloads all came over the
+ *     control link reads 0, and each reload's answer says so.
+ *   What the worker still reads of shared state, and why that is safe:
+ *     - the running script table (srv->scripts), when one ran at the start:
+ *       swapped only by a reload's commit (this job's, one at a time) and
+ *       freed only by ToriRSServer_ScriptsFree, which drains the job first
+ *       (ToriRSServer_ReloadDrain); nothing writes a loaded table in place;
+ *     - the content tables the loc/npc/obj check decodes against (the field
+ *       registers, the pack profile) and the npc table the reserved-queue
+ *       check reads: written at boot and by a reload's apply only;
+ *     - the server-pack bindings (ToriRSServer_ServPackOpenCache) and the
+ *       revconfig's layout hash (ToriRSServer_RevconfigLayoutCheckNow):
+ *       touched by the boot and the reload only;
+ *     - the crc32 tables rscache fills on first use: filled at boot.
+ *   What stays on the tick because it writes shared state: staging the
+ *   spawns (ToriRSServer_ContentSpawnsStage interns world event names into
+ *   the table the tick reads), and the scripts' prepare when a login loaded
+ *   the first script table while the job prepared (no table ran at the start,
+ *   so the worker compared none). Both run first in step 5, before anything
+ *   is applied, so their refusal still leaves the world untouched.
  *
  * Nothing here reads today's server pack, a script pack or `.spawn` text.
  */
@@ -55,11 +102,57 @@
 
 #include <assert.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <time.h>
+#if !defined(__EMSCRIPTEN__)
+#include <pthread.h>
+#endif
+#endif
+
 #define RELOAD_LOCK_WAIT_MS_DEFAULT 5000
+/* The worker's stack: the loaders keep a few KB of reasons and paths on it;
+ * a platform default can be as small as 1 MB. */
+#define RELOAD_WORKER_STACK (16u * 1024u * 1024u)
+
+/* A monotonic clock in milliseconds, for the reload's timings. */
+static double
+reload_now_ms(void)
+{
+#ifdef _WIN32
+    LARGE_INTEGER freq;
+    LARGE_INTEGER now;
+
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&now);
+    return (double)now.QuadPart * 1000.0 / (double)freq.QuadPart;
+#else
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+#endif
+}
+
+static void
+reload_sleep_ms(int ms)
+{
+#ifdef _WIN32
+    Sleep((DWORD)ms);
+#else
+    struct timespec ts;
+
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (long)(ms % 1000) * 1000000L;
+    nanosleep(&ts, NULL);
+#endif
+}
 
 static int
 reload_lock_wait_ms(void)
@@ -71,80 +164,197 @@ reload_lock_wait_ms(void)
     return RELOAD_LOCK_WAIT_MS_DEFAULT;
 }
 
-/* Two reference tables list the same archives with the same CRCs and
- * versions. Either may be NULL (no such index). */
-static int
-table_same(
-    const struct RSCache_ReferenceTable* a,
-    const struct RSCache_ReferenceTable* b)
+/* See the locking rule above. */
+static long g_tick_lock_waits;
+
+static void
+tick_lock_waited(void)
 {
-    int count;
-
-    if( !a || !b )
-        return !a && !b;
-    count = a->archive_count > b->archive_count ? a->archive_count : b->archive_count;
-    for( int id = 0; id < count; id++ )
-    {
-        int in_a = RSCache_ReferenceTableHasArchive(a, id);
-        int in_b = RSCache_ReferenceTableHasArchive(b, id);
-
-        if( in_a != in_b )
-            return 0;
-        if( in_a && (RSCache_ReferenceTableCrc(a, id) != RSCache_ReferenceTableCrc(b, id) ||
-                     RSCache_ReferenceTableVersion(a, id) !=
-                         RSCache_ReferenceTableVersion(b, id)) )
-            return 0;
-    }
-    return 1;
+    __atomic_add_fetch(&g_tick_lock_waits, 1, __ATOMIC_RELAXED);
 }
 
-/* One archive of `table` as (present, crc, version); absent for a NULL table
- * or an id past its end. */
+long
+ToriRSServer_ReloadTickLockWaits(void)
+{
+    return __atomic_load_n(&g_tick_lock_waits, __ATOMIC_RELAXED);
+}
+
+/* ------------------------------------------------------------------ */
+/* Reference tables, copied                                            */
+/* ------------------------------------------------------------------ */
+
+/* What the diff reads of one reference table: copied on the thread that owns
+ * the disk, so the other never touches it (a disk loads its tables lazily and
+ * reads through FILE handles). */
+struct TableSnap
+{
+    int present;
+    /** RSCACHE_REFTABLE_FLAG_IDENTIFIERS: groups are found by name. */
+    int identifiers;
+    int archive_count;
+    uint8_t* has;
+    int* crc;
+    int* version;
+    int* ident;
+};
+
+struct DiskSnap
+{
+    struct TableSnap tables[RSCACHE_DAT2_DISK_TABLE_CAPACITY];
+};
+
+static void
+snap_take(
+    struct RSCache_Dat2Disk* disk,
+    struct DiskSnap* out)
+{
+    assert(disk);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+    {
+        const struct RSCache_ReferenceTable* table = RSCache_Dat2DiskReferenceTable(disk, t);
+        struct TableSnap* s = &out->tables[t];
+        int count;
+
+        if( !table )
+            continue;
+        count = table->archive_count > 0 ? table->archive_count : 0;
+        s->present = 1;
+        s->identifiers = (table->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) != 0;
+        s->archive_count = count;
+        s->has = calloc((size_t)count + 1, 1);
+        s->crc = calloc((size_t)count + 1, sizeof(int));
+        s->version = calloc((size_t)count + 1, sizeof(int));
+        s->ident = calloc((size_t)count + 1, sizeof(int));
+        assert(s->has);
+        assert(s->crc);
+        assert(s->version);
+        assert(s->ident);
+        for( int id = 0; id < count; id++ )
+        {
+            if( !RSCache_ReferenceTableHasArchive(table, id) )
+                continue;
+            s->has[id] = 1;
+            s->crc[id] = RSCache_ReferenceTableCrc(table, id);
+            s->version[id] = RSCache_ReferenceTableVersion(table, id);
+            s->ident[id] = RSCache_ReferenceTableIdentifier(table, id);
+        }
+    }
+}
+
+static void
+snap_free(struct DiskSnap* snap)
+{
+    if( !snap )
+        return;
+    for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+    {
+        free(snap->tables[t].has);
+        free(snap->tables[t].crc);
+        free(snap->tables[t].version);
+        free(snap->tables[t].ident);
+    }
+    memset(snap, 0, sizeof(*snap));
+}
+
 static int
-archive_same(
-    const struct RSCache_ReferenceTable* a,
-    const struct RSCache_ReferenceTable* b,
+snap_has(
+    const struct TableSnap* table,
     int id)
 {
-    int in_a = a && id < a->archive_count && RSCache_ReferenceTableHasArchive(a, id);
-    int in_b = b && id < b->archive_count && RSCache_ReferenceTableHasArchive(b, id);
+    return table->present && id >= 0 && id < table->archive_count && table->has[id];
+}
+
+/* One archive of two tables is the same (present in both with the same CRC
+ * and version, or in neither). */
+static int
+archive_same(
+    const struct TableSnap* a,
+    const struct TableSnap* b,
+    int id)
+{
+    int in_a = snap_has(a, id);
+    int in_b = snap_has(b, id);
 
     if( in_a != in_b )
         return 0;
     if( !in_a )
         return 1;
-    return RSCache_ReferenceTableCrc(a, id) == RSCache_ReferenceTableCrc(b, id) &&
-           RSCache_ReferenceTableVersion(a, id) == RSCache_ReferenceTableVersion(b, id);
+    return a->crc[id] == b->crc[id] && a->version[id] == b->version[id];
+}
+
+/* Two reference tables list the same archives with the same CRCs and
+ * versions; two absent tables are the same. */
+static int
+table_same(
+    const struct TableSnap* a,
+    const struct TableSnap* b)
+{
+    int count;
+
+    if( !a->present || !b->present )
+        return !a->present && !b->present;
+    count = a->archive_count > b->archive_count ? a->archive_count : b->archive_count;
+    for( int id = 0; id < count; id++ )
+        if( !archive_same(a, b, id) )
+            return 0;
+    return 1;
+}
+
+/* TorirsPack_FindNamedGroup over a copy. */
+static int
+snap_find_named(
+    const struct DiskSnap* snap,
+    const char* name,
+    int* out_index,
+    int* out_group)
+{
+    int32_t hash = (int32_t)RSCache_ArchiveNameHashDat2((char*)(uintptr_t)name);
+
+    for( int t = 0; t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+    {
+        const struct TableSnap* table = &snap->tables[t];
+
+        if( !table->present || !table->identifiers )
+            continue;
+        for( int g = 0; g < table->archive_count; g++ )
+        {
+            if( table->has[g] && table->ident[g] == hash )
+            {
+                *out_index = t;
+                *out_group = g;
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 /* A named group of each cache holds the same bytes (by its CRC and version);
  * a group neither has is the same. */
 static int
 named_group_same(
-    struct ToriRSServerCache* a,
-    struct ToriRSServerCache* b,
+    const struct DiskSnap* a,
+    const struct DiskSnap* b,
     const char* name)
 {
     int a_index = -1;
     int a_group = -1;
     int b_index = -1;
     int b_group = -1;
-    int in_a = TorirsPack_FindNamedGroup(a->disk, name, &a_index, &a_group);
-    int in_b = TorirsPack_FindNamedGroup(b->disk, name, &b_index, &b_group);
-    const struct RSCache_ReferenceTable* ta;
-    const struct RSCache_ReferenceTable* tb;
+    int in_a = snap_find_named(a, name, &a_index, &a_group);
+    int in_b = snap_find_named(b, name, &b_index, &b_group);
+    const struct TableSnap* ta;
+    const struct TableSnap* tb;
 
     if( in_a != in_b )
         return 0;
     if( !in_a )
         return 1;
-    ta = RSCache_Dat2DiskReferenceTable(a->disk, a_index);
-    tb = RSCache_Dat2DiskReferenceTable(b->disk, b_index);
-    if( !ta || !tb )
-        return 0;
-    return RSCache_ReferenceTableCrc(ta, a_group) == RSCache_ReferenceTableCrc(tb, b_group) &&
-           RSCache_ReferenceTableVersion(ta, a_group) ==
-               RSCache_ReferenceTableVersion(tb, b_group);
+    ta = &a->tables[a_index];
+    tb = &b->tables[b_index];
+    return ta->crc[a_group] == tb->crc[b_group] && ta->version[a_group] == tb->version[b_group];
 }
 
 /* The scripts index a cache's `scripts` group names; -1 when it has none. */
@@ -168,20 +378,23 @@ scripts_index(struct ToriRSServerCache* cache)
     return answer;
 }
 
+/* The running cache's scripts are the rebuilt one's. The `scripts` group
+ * holds the number of the scripts index (its file 2), so the same group (CRC
+ * and version) names the same index in both: only the rebuilt cache's number
+ * is read (`rebuilt_index`), from the rebuilt disk the worker owns. */
 static int
 scripts_same(
-    struct ToriRSServerCache* a,
-    struct ToriRSServerCache* b)
+    const struct DiskSnap* running,
+    const struct DiskSnap* rebuilt,
+    int rebuilt_index)
 {
-    int ia = scripts_index(a);
-    int ib = scripts_index(b);
-
-    if( !named_group_same(a, b, TORIRSPACK_GROUP_SCRIPTS) || ia != ib )
+    if( !named_group_same(running, rebuilt, TORIRSPACK_GROUP_SCRIPTS) )
         return 0;
-    if( ia < 0 )
+    if( rebuilt_index < 0 )
         return 1;
-    return table_same(RSCache_Dat2DiskReferenceTable(a->disk, ia),
-                      RSCache_Dat2DiskReferenceTable(b->disk, ib));
+    if( rebuilt_index >= RSCACHE_DAT2_DISK_TABLE_CAPACITY )
+        return 0;
+    return table_same(&running->tables[rebuilt_index], &rebuilt->tables[rebuilt_index]);
 }
 
 /* One client cache index's changed archives. */
@@ -211,24 +424,21 @@ client_diff_free(struct ClientDiff* diff)
  * and the rebuilt one. */
 static void
 client_diff(
-    struct RSCache_Dat2Disk* old_disk,
-    struct RSCache_Dat2Disk* new_disk,
+    const struct DiskSnap* old_snap,
+    const struct DiskSnap* new_snap,
     struct ClientDiff* diff)
 {
     memset(diff, 0, sizeof(*diff));
     for( int index = 0; index < RSCACHE_DAT2_DISK_TABLE_CAPACITY; index++ )
     {
-        const struct RSCache_ReferenceTable* a =
-            old_disk ? RSCache_Dat2DiskReferenceTable(old_disk, index) : NULL;
-        const struct RSCache_ReferenceTable* b = RSCache_Dat2DiskReferenceTable(new_disk, index);
+        const struct TableSnap* a = &old_snap->tables[index];
+        const struct TableSnap* b = &new_snap->tables[index];
         struct ClientIndexDiff* out;
         int count;
 
-        if( !a && !b )
+        if( !a->present && !b->present )
             continue;
-        count = (a ? a->archive_count : 0) > (b ? b->archive_count : 0)
-                    ? (a ? a->archive_count : 0)
-                    : (b ? b->archive_count : 0);
+        count = a->archive_count > b->archive_count ? a->archive_count : b->archive_count;
         out = &diff->indexes[diff->index_count];
         out->index = index;
         for( int id = 0; id < count; id++ )
@@ -252,22 +462,21 @@ client_diff(
 
 /* The map squares of the maps index's changed archives: by their name hash
  * (`m<x>_<z>` / `l<x>_<z>`, as rscache finds them), or for an unnamed archive
- * by its region id. Into `xs`/`zs` (heap, the caller's), deduplicated. */
+ * by its region id. Into `xs`/`zs` (heap, the caller's), deduplicated.
+ * `table_id` is the maps index by the world's profile: the rebuilt handle is
+ * opened bare (it takes the profile when the world adopts it), and a bare
+ * handle has no maps table id, so no edited square was ever re-read. */
 static int
 client_diff_squares(
-    struct RSCache_Dat2Disk* old_disk,
-    struct RSCache_Dat2Disk* new_disk,
+    const struct DiskSnap* old_snap,
+    const struct DiskSnap* new_snap,
     const struct ClientDiff* diff,
+    int table_id,
     int** out_xs,
     int** out_zs)
 {
     const struct ClientIndexDiff* maps = NULL;
-    /* By the world's profile: the rebuilt handle is opened bare (it takes
-     * the profile when the world adopts it, after this), and a bare handle
-     * has no maps table id, so no edited square was ever re-read. */
-    struct RSCache const profile = ToriRSServer_CacheProfile();
-    int table_id = RSCache_Dat2DiskTableForGame(profile.game, RSCACHE_DAT2_TABLE_MAPS);
-    const struct RSCache_ReferenceTable* tables[2];
+    const struct TableSnap* tables[2];
     int* hashes;
     int hash_count = 0;
     uint8_t* hit;
@@ -280,8 +489,8 @@ client_diff_squares(
             maps = &diff->indexes[i];
     if( !maps )
         return 0;
-    tables[0] = old_disk ? RSCache_Dat2DiskReferenceTable(old_disk, table_id) : NULL;
-    tables[1] = RSCache_Dat2DiskReferenceTable(new_disk, table_id);
+    tables[0] = &old_snap->tables[table_id];
+    tables[1] = &new_snap->tables[table_id];
     hashes = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)maps->count * 2 * sizeof(int));
     assert(hashes);
     hit = ToriMem_Calloc(ToriMem_ServerWorld(), 256 * 256, 1);
@@ -294,10 +503,9 @@ client_diff_squares(
         {
             int name;
 
-            if( !tables[t] || id >= tables[t]->archive_count ||
-                !RSCache_ReferenceTableHasArchive(tables[t], id) )
+            if( !snap_has(tables[t], id) )
                 continue;
-            name = RSCache_ReferenceTableIdentifier(tables[t], id);
+            name = tables[t]->ident[id];
             if( name != 0 )
                 hashes[hash_count++] = name;
             else
@@ -353,10 +561,16 @@ client_diff_squares(
     return count;
 }
 
+/* ------------------------------------------------------------------ */
+/* The job                                                             */
+/* ------------------------------------------------------------------ */
+
 /* Everything a reload prepares before it applies anything. */
 struct ServCacheReloadPlan
 {
     struct ToriRSServerCache* cache;
+    /** The rebuilt server cache's reference tables. */
+    struct DiskSnap snap;
     struct RSCache_ServerPack pack;
     int pack_open;
     int kinds[TORIRSSERVER_SERVCACHE_KINDS];
@@ -364,6 +578,8 @@ struct ServCacheReloadPlan
     struct SSVM_Provider* shadow;
     int scripts_changed;
     int scripts_differ;
+    /** The mapspawns groups changed: staged at the tick (the locking rule). */
+    int spawns_differ;
     struct ToriRSServerSpawnsStaged* spawns;
     int client_changed;
     /** The rebuilt pair's client cache is another folder than the running
@@ -371,6 +587,10 @@ struct ServCacheReloadPlan
      *  master index is the same, so nothing holds the old folder open. */
     int client_moved;
     struct ClientDiff client;
+    /** The squares the changed maps archives hold (heap, ServerWorld). */
+    int square_count;
+    int* xs;
+    int* zs;
 };
 
 static void
@@ -381,6 +601,9 @@ plan_free(struct ServCacheReloadPlan* plan)
     ToriRSServer_ScriptsReloadDiscard(plan->shadow);
     ToriRSServer_ContentSpawnsStagedFree(plan->spawns);
     client_diff_free(&plan->client);
+    ToriMem_Free(ToriMem_ServerWorld(), plan->xs);
+    ToriMem_Free(ToriMem_ServerWorld(), plan->zs);
+    snap_free(&plan->snap);
     if( plan->cache )
     {
         ToriRSServer_ServCacheClose(plan->cache);
@@ -388,6 +611,50 @@ plan_free(struct ServCacheReloadPlan* plan)
     }
     memset(plan, 0, sizeof(*plan));
 }
+
+struct ToriRSServerReloadJob
+{
+    struct ToriRSServer* srv;
+
+    /* Copied by the tick before the worker starts; the worker's to read. */
+    char dir[TORIRSSERVER_RELOAD_PATH_MAX];
+    char client_dir[TORIRSSERVER_RELOAD_PATH_MAX];
+    char content_dir[1100];
+    char running_client_dir[1100];
+    struct TorirsPack_Names running_names;
+    uint32_t running_master_crc;
+    uint32_t running_wide;
+    int maps_table;
+    int scripts_ok;
+    struct DiskSnap running_snap;
+    /** Present when the world holds a client cache handle. */
+    int world_present;
+    struct DiskSnap world_snap;
+
+    /* What the job prepared against, checked again before it applies. */
+    struct ToriRSServerCache* running;
+    struct RSCache_Dat2Disk* world_cache;
+    struct SSVM_Provider* scripts;
+
+    /* The worker's until `done`, then the tick's. */
+    struct ServCacheReloadPlan plan;
+    struct ToriRSServerReloadResult result;
+    int prepared;
+    long lock;
+    long client_lock;
+    double lock_ms;
+    double prepare_ms;
+
+    /* The tick's. */
+    double begin_ms;
+    double snapshot_ms;
+    double last_poll_ms;
+    double longest_tick_ms;
+    int threaded;
+
+    /** The hand-off (the locking rule). */
+    int done;
+};
 
 static void
 refuse(
@@ -413,18 +680,16 @@ refuse(
     result->status = TORIRSSERVER_RELOAD_FAILED;
 }
 
-/* Steps 1-4: check and diff the rebuilt pair, and prepare every change.
- * 1 with `plan` ready to apply (or holding nothing to apply), 0 after the
- * result says why (FAILED or RESTART_NEEDED). */
+/* Steps 2-4, on the worker: check and diff the rebuilt pair, and prepare
+ * every change. 1 with the plan ready to apply (or holding nothing to
+ * apply), 0 after the result says why (FAILED or RESTART_NEEDED). */
 static int
-reload_prepare(
-    struct ToriRSServer* srv,
-    struct ToriRSServerCache* running,
-    const char* dir,
-    const char* client_dir,
-    struct ServCacheReloadPlan* plan,
-    struct ToriRSServerReloadResult* result)
+reload_prepare(struct ToriRSServerReloadJob* job)
 {
+    struct ServCacheReloadPlan* plan = &job->plan;
+    struct ToriRSServerReloadResult* result = &job->result;
+    const char* dir = job->dir;
+    const char* client_dir = job->client_dir;
     struct ToriRSServerCache* cache;
     char why[TORIRSSERVER_RELOAD_LINE_MAX];
     int restart = 0;
@@ -446,8 +711,6 @@ reload_prepare(
         return 0;
     }
     {
-        struct RSCache running_profile = ToriRSServer_CacheProfile();
-        uint32_t const running_wide = RSCache_ProfileWide(&running_profile);
         uint32_t wide = 0;
 
         if( !ToriRSServer_ServCacheWide(cache, "RELOAD REFUSED", &wide) )
@@ -458,7 +721,7 @@ reload_prepare(
         }
         /* Every client's codecs and the wire follow the set: a change is a
          * new world, not a reload. */
-        if( wide != running_wide )
+        if( wide != job->running_wide )
         {
             refuse(result,
                    "the server cache %s was built with another [ids] wide set than the running "
@@ -475,17 +738,17 @@ reload_prepare(
                dir);
         return 0;
     }
-    if( strcmp(running->names.rev, cache->names.rev) != 0 )
+    if( strcmp(job->running_names.rev, cache->names.rev) != 0 )
     {
         refuse(result,
                "the rebuilt cache's records use the name tables of `%s`; the running world's "
                "`%s`. Another revision's names are a restart, not a reload",
                cache->names.rev[0] ? cache->names.rev : "(the tree's)",
-               running->names.rev[0] ? running->names.rev : "(the tree's)");
+               job->running_names.rev[0] ? job->running_names.rev : "(the tree's)");
         return 0;
     }
     {
-        int stale = ToriRSServer_ServCacheInputsCheck(cache, ToriRSServer_BootContentDir());
+        int stale = ToriRSServer_ServCacheInputsCheck(cache, job->content_dir);
 
         if( stale < 0 )
         {
@@ -508,31 +771,30 @@ reload_prepare(
         else
             ToriRSServer_ReloadLine(result, "freshness: every input as built");
     }
+    snap_take(cache->disk, &plan->snap);
 
     /* What the running world reads at boot only. */
-    if( !named_group_same(running, cache, TORIRSPACK_GROUP_FIELDS) )
+    if( !named_group_same(&job->running_snap, &plan->snap, TORIRSPACK_GROUP_FIELDS) )
     {
         ToriRSServer_ReloadRestart(result, "the field registers (`fields`) changed: the band "
                                            "bindings are made at boot");
         restart = 1;
     }
-    if( !named_group_same(running, cache, "category") )
+    if( !named_group_same(&job->running_snap, &plan->snap, "category") )
     {
         ToriRSServer_ReloadRestart(result, "the `category` name table changed: read at boot with "
                                            "the content symbols");
         restart = 1;
     }
-    if( !named_group_same(running, cache, "stat") )
+    if( !named_group_same(&job->running_snap, &plan->snap, "stat") )
     {
         ToriRSServer_ReloadRestart(result, "the `stat` name table changed: read at boot with the "
                                            "content symbols");
         restart = 1;
     }
     {
-        const struct RSCache_ReferenceTable* a =
-            RSCache_Dat2DiskReferenceTable(running->disk, TORIRSSERVER_SERVCACHE_CONFIG_INDEX);
-        const struct RSCache_ReferenceTable* b =
-            RSCache_Dat2DiskReferenceTable(cache->disk, TORIRSSERVER_SERVCACHE_CONFIG_INDEX);
+        const struct TableSnap* a = &job->running_snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
+        const struct TableSnap* b = &plan->snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
 
         for( int kind = 0; kind < TORIRSSERVER_SERVCACHE_KINDS; kind++ )
         {
@@ -558,16 +820,27 @@ reload_prepare(
 
     /* The client half: the world's handle and the JS5 store are the booted
      * pair's until this reload swaps them. */
-    plan->client_changed = cache->stamp.master_crc != running->stamp.master_crc;
-    plan->client_moved = strcmp(cache->client_dir, running->client_dir) != 0;
+    plan->client_changed = cache->stamp.master_crc != job->running_master_crc;
+    plan->client_moved = strcmp(cache->client_dir, job->running_client_dir) != 0;
     if( plan->client_changed || plan->client_moved )
     {
+        struct DiskSnap rebuilt_client;
+        struct DiskSnap none;
+
         if( !ToriRSServer_ServCacheOpenClient(cache) )
         {
             refuse(result, "the rebuilt client cache %s does not open", cache->client_dir);
             return 0;
         }
-        client_diff(srv->cache, cache->client_disk, &plan->client);
+        memset(&none, 0, sizeof(none));
+        snap_take(cache->client_disk, &rebuilt_client);
+        client_diff(job->world_present ? &job->world_snap : &none, &rebuilt_client,
+                    &plan->client);
+        if( plan->client_changed )
+            plan->square_count = client_diff_squares(job->world_present ? &job->world_snap : &none,
+                                                     &rebuilt_client, &plan->client,
+                                                     job->maps_table, &plan->xs, &plan->zs);
+        snap_free(&rebuilt_client);
     }
 
     /* Each changed kind the way its reload will take it, before any is. */
@@ -587,40 +860,247 @@ reload_prepare(
         }
     }
 
-    plan->scripts_differ = cache->has_scripts && !scripts_same(running, cache);
-    if( plan->scripts_differ &&
-        !ToriRSServer_ScriptsReloadPrepare(srv, cache, &plan->shadow, &plan->scripts_changed,
+    plan->scripts_differ =
+        cache->has_scripts && !scripts_same(&job->running_snap, &plan->snap, scripts_index(cache));
+    /* No table ran when the job started: nothing to compare against (the
+     * first ToriRSServer_ScriptsLoad reads the running cache, which this
+     * reload makes the rebuilt one), unless a login loads one meanwhile --
+     * then the tick prepares the shadow (reload_apply). */
+    if( plan->scripts_differ && job->scripts_ok &&
+        !ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed,
                                            why, sizeof(why)) )
     {
         refuse(result, "scripts: %s", why);
         return 0;
     }
 
-    if( !named_group_same(running, cache, TORIRS_MAPSPAWNS_GROUP) ||
-        !named_group_same(running, cache, TORIRS_MAPSPAWNS_GROUP_SQUARES) )
+    plan->spawns_differ = !named_group_same(&job->running_snap, &plan->snap, TORIRS_MAPSPAWNS_GROUP) ||
+                          !named_group_same(&job->running_snap, &plan->snap,
+                                            TORIRS_MAPSPAWNS_GROUP_SQUARES);
+    return 1;
+}
+
+/* Step 1 and the rest, on the worker (or the caller's thread when there is
+ * none). */
+static void
+reload_job_prepare(struct ToriRSServerReloadJob* job)
+{
+    int wait_ms = reload_lock_wait_ms();
+    int timed_out = 0;
+    double t0 = reload_now_ms();
+    double t1;
+
+    job->lock = ToriRSServer_PackLockSharedWithin(job->dir, wait_ms, &timed_out);
+    if( timed_out )
+    {
+        refuse(&job->result, "a build held %s for more than %d ms; try the reload again", job->dir,
+               wait_ms);
+        job->lock_ms = reload_now_ms() - t0;
+        return;
+    }
+    job->client_lock = ToriRSServer_PackLockSharedWithin(job->client_dir, wait_ms, &timed_out);
+    if( timed_out )
+    {
+        refuse(&job->result, "a build held %s for more than %d ms; try the reload again",
+               job->client_dir, wait_ms);
+        job->lock_ms = reload_now_ms() - t0;
+        return;
+    }
+    t1 = reload_now_ms();
+    job->lock_ms = t1 - t0;
+    job->prepared = reload_prepare(job);
+    job->prepare_ms = reload_now_ms() - t1;
+}
+
+#if defined(_WIN32)
+static DWORD WINAPI
+reload_worker_main(LPVOID arg)
+#elif !defined(__EMSCRIPTEN__)
+static void*
+reload_worker_main(void* arg)
+#endif
+#if defined(_WIN32) || !defined(__EMSCRIPTEN__)
+{
+    struct ToriRSServerReloadJob* job = (struct ToriRSServerReloadJob*)arg;
+
+    reload_job_prepare(job);
+    /* The worker's last access to the job: from here it is the tick's. */
+    __atomic_store_n(&job->done, 1, __ATOMIC_RELEASE);
+#if defined(_WIN32)
+    return 0;
+#else
+    return NULL;
+#endif
+}
+#endif
+
+/* A detached worker for `job`; 0 when the platform has none to give. */
+static int
+reload_thread_start(struct ToriRSServerReloadJob* job)
+{
+#if defined(_WIN32)
+    HANDLE thread = CreateThread(NULL, RELOAD_WORKER_STACK, reload_worker_main, job,
+                                 STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+
+    if( !thread )
+        return 0;
+    CloseHandle(thread);
+    return 1;
+#elif defined(__EMSCRIPTEN__)
+    (void)job;
+    return 0;
+#else
+    pthread_t thread;
+    pthread_attr_t attr;
+    int rc;
+
+    if( pthread_attr_init(&attr) != 0 )
+        return 0;
+    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+    pthread_attr_setstacksize(&attr, RELOAD_WORKER_STACK);
+    rc = pthread_create(&thread, &attr, reload_worker_main, job);
+    pthread_attr_destroy(&attr);
+    return rc == 0;
+#endif
+}
+
+/* On the tick: the request's folders, the copies of the running world the
+ * worker reads, then the worker. A refusal that needs no preparing is a job
+ * already done. */
+static struct ToriRSServerReloadJob*
+reload_job_begin(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerReloadRequest* request,
+    int threaded)
+{
+    struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
+    struct ToriRSServerReloadJob* job = calloc(1, sizeof(*job));
+    struct ToriRSServerReloadResult* result;
+    int rows;
+
+    assert(job);
+    job->srv = srv;
+    job->lock = -1;
+    job->client_lock = -1;
+    job->begin_ms = reload_now_ms();
+    job->last_poll_ms = job->begin_ms;
+    result = &job->result;
+    result->status = TORIRSSERVER_RELOAD_OK;
+    if( !running )
+    {
+        refuse(result, "%s is set but this world did not boot from a server cache",
+               TORIRSSERVER_SERVCACHE_ENV);
+        job->done = 1;
+        return job;
+    }
+    /* A pair is one build: half of one named and the other half left to be
+     * the running one's is two builds. */
+    if( !request->server_cache_dir[0] != !request->client_cache_dir[0] )
+    {
+        refuse(result, "the reload names %s%s but not its %s: a pair is switched whole",
+               request->server_cache_dir[0] ? "the server cache " : "the client cache ",
+               request->server_cache_dir[0] ? request->server_cache_dir : request->client_cache_dir,
+               request->server_cache_dir[0] ? "client cache" : "server cache");
+        job->done = 1;
+        return job;
+    }
+    /* Named (an editor builds each pair into a folder of its own): switch to
+     * it. Not named: the running pair's folders, re-read in place. */
+    snprintf(job->dir, sizeof(job->dir), "%s",
+             request->server_cache_dir[0] ? request->server_cache_dir : running->dir);
+    snprintf(job->client_dir, sizeof(job->client_dir), "%s",
+             request->client_cache_dir[0] ? request->client_cache_dir : running->client_dir);
+    rows = request->script_dir[0] || request->group_count || request->square_count ||
+           request->spawn_count;
+    if( strcmp(job->dir, running->dir) != 0 )
+        ToriRSServer_ReloadLine(result, "server cache: switching from %s to %s and %s%s",
+                                running->dir, job->dir, job->client_dir,
+                                rows ? " (the request's rows are not read: the pair is the unit)"
+                                     : "");
+    else
+        ToriRSServer_ReloadLine(result, "server cache: re-reading %s and %s whole%s", job->dir,
+                                job->client_dir,
+                                rows ? " (the request's rows are not read: the rebuilt pair is "
+                                       "the unit)"
+                                     : "");
+
+    /* The running world, as the worker may read it. */
+    {
+        struct RSCache profile = ToriRSServer_CacheProfile();
+        const char* content_dir = ToriRSServer_BootContentDir();
+
+        assert(content_dir);
+        job->running_wide = RSCache_ProfileWide(&profile);
+        job->maps_table = RSCache_Dat2DiskTableForGame(profile.game, RSCACHE_DAT2_TABLE_MAPS);
+        snprintf(job->content_dir, sizeof(job->content_dir), "%s", content_dir);
+    }
+    snprintf(job->running_client_dir, sizeof(job->running_client_dir), "%s",
+             running->client_dir);
+    job->running_names = running->names;
+    job->running_master_crc = running->stamp.master_crc;
+    snap_take(running->disk, &job->running_snap);
+    if( srv->cache )
+    {
+        snap_take(srv->cache, &job->world_snap);
+        job->world_present = 1;
+    }
+    job->scripts_ok = srv->scripts_ok;
+    job->scripts = srv->scripts;
+    job->running = running;
+    job->world_cache = srv->cache;
+    job->snapshot_ms = reload_now_ms() - job->begin_ms;
+
+    job->threaded = threaded && reload_thread_start(job);
+    if( !job->threaded )
+    {
+        /* Prepared here, on the caller's thread: its lock waits are its own. */
+        tick_lock_waited();
+        reload_job_prepare(job);
+        job->done = 1;
+    }
+    return job;
+}
+
+/* Step 5, at the tick boundary. Only the JS5 store can still refuse once
+ * anything is applied, and it goes first. */
+static int
+reload_apply(
+    struct ToriRSServer* srv,
+    struct ToriRSServerReloadJob* job)
+{
+    struct ServCacheReloadPlan* plan = &job->plan;
+    struct ToriRSServerReloadResult* result = &job->result;
+    char why[TORIRSSERVER_RELOAD_LINE_MAX];
+    int failed = 0;
+
+    /* What the job prepared against is still what runs (one job at a time,
+     * and nothing else swaps them; said rather than trusted). */
+    if( ToriRSServer_ServCacheRunning() != job->running || srv->cache != job->world_cache ||
+        (job->scripts_ok && srv->scripts != job->scripts) )
+    {
+        refuse(result, "the running pair changed while this reload prepared; reload again");
+        return 0;
+    }
+    /* The checks the worker could not make (the locking rule), before
+     * anything is applied. */
+    if( plan->scripts_differ && !job->scripts_ok && srv->scripts_ok &&
+        !ToriRSServer_ScriptsReloadPrepare(srv, plan->cache, &plan->shadow, &plan->scripts_changed,
+                                           why, sizeof(why)) )
+    {
+        refuse(result, "scripts: %s", why);
+        return 0;
+    }
+    if( plan->spawns_differ )
     {
         char spawn_why[1400];
 
-        plan->spawns = ToriRSServer_ContentSpawnsStage(cache, spawn_why, sizeof(spawn_why));
+        plan->spawns = ToriRSServer_ContentSpawnsStage(plan->cache, spawn_why, sizeof(spawn_why));
         if( !plan->spawns )
         {
             refuse(result, "spawns: %s", spawn_why);
             return 0;
         }
     }
-    return 1;
-}
-
-/* Step 5: apply the plan. Only the JS5 store can still refuse, and it goes
- * first. */
-static int
-reload_apply(
-    struct ToriRSServer* srv,
-    struct ServCacheReloadPlan* plan,
-    struct ToriRSServerReloadResult* result)
-{
-    char why[TORIRSSERVER_RELOAD_LINE_MAX];
-    int failed = 0;
 
     /* The JS5 store first, at this tick boundary: the CACHE_INVALIDATE below
      * goes to clients that, asking again, are served the new folder. */
@@ -685,23 +1165,20 @@ reload_apply(
     }
     else if( plan->client_changed )
     {
-        struct RSCache_Dat2Disk* old_disk = srv->cache;
-        int* xs = NULL;
-        int* zs = NULL;
-        int square_count;
-
-        /* The squares are found against both tables before the old handle
-         * goes. */
-        square_count = client_diff_squares(old_disk, plan->cache->client_disk, &plan->client,
-                                           &xs, &zs);
+        /* The squares were found against both tables while the job
+         * prepared (client_diff_squares), before the old handle goes. */
         ToriRSServer_CacheAdopt(srv, ToriRSServer_ServCacheTakeClient(plan->cache),
                                 plan->cache->client_dir);
         if( plan->client_moved )
             ToriRSServer_WorldSetCacheDir(plan->cache->client_dir);
-        if( square_count > 0 )
-            result->squares_reloaded = ToriRSServer_WorldReloadSquaresHeld(srv, xs, zs, square_count);
-        ToriMem_Free(ToriMem_ServerWorld(), xs);
-        ToriMem_Free(ToriMem_ServerWorld(), zs);
+        /* A square with a halted zone waits for it to resume (frozen
+         * zones); its clients' archives are invalidated now all the same. */
+        if( plan->square_count > 0 )
+            result->squares_reloaded =
+                ToriRSServer_WorldReloadSquaresOrWait(srv, plan->xs, plan->zs, plan->square_count);
+        if( ToriRSServer_WorldWaitingCount() > 0 )
+            ToriRSServer_ReloadLine(result, "frozen zones: %d change(s) wait on halted zones",
+                                    ToriRSServer_WorldWaitingCount());
         for( int i = 0; i < plan->client.index_count; i++ )
         {
             const struct ClientIndexDiff* d = &plan->client.indexes[i];
@@ -738,83 +1215,113 @@ reload_apply(
     return !failed;
 }
 
+static void
+reload_job_free(struct ToriRSServerReloadJob* job)
+{
+    plan_free(&job->plan);
+    ToriRSServer_PackUnlock(job->client_lock);
+    ToriRSServer_PackUnlock(job->lock);
+    snap_free(&job->running_snap);
+    snap_free(&job->world_snap);
+    free(job);
+}
+
+struct ToriRSServerReloadJob*
+ToriRSServer_ServCacheReloadBegin(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerReloadRequest* request)
+{
+    assert(srv);
+    assert(request);
+    return reload_job_begin(srv, request, 1);
+}
+
+int
+ToriRSServer_ServCacheReloadReady(struct ToriRSServerReloadJob* job)
+{
+    double now = reload_now_ms();
+
+    assert(job);
+    /* Polled once a tick: the gap since the last poll is how long a tick
+     * took while the job was in flight. */
+    if( now - job->last_poll_ms > job->longest_tick_ms )
+        job->longest_tick_ms = now - job->last_poll_ms;
+    job->last_poll_ms = now;
+    return __atomic_load_n(&job->done, __ATOMIC_ACQUIRE);
+}
+
+void
+ToriRSServer_ServCacheReloadFinish(
+    struct ToriRSServer* srv,
+    struct ToriRSServerReloadJob* job,
+    struct ToriRSServerReloadResult* result)
+{
+    double t0;
+    double apply_ms;
+    struct ToriRSServerReloadResult* own;
+
+    assert(srv);
+    assert(job);
+    assert(result);
+    assert(job->srv == srv);
+    assert(__atomic_load_n(&job->done, __ATOMIC_ACQUIRE));
+    own = &job->result;
+    t0 = reload_now_ms();
+    if( job->prepared && !reload_apply(srv, job) && own->status == TORIRSSERVER_RELOAD_OK )
+        own->status = TORIRSSERVER_RELOAD_FAILED;
+    plan_free(&job->plan);
+    ToriRSServer_PackUnlock(job->client_lock);
+    ToriRSServer_PackUnlock(job->lock);
+    job->client_lock = -1;
+    job->lock = -1;
+    apply_ms = reload_now_ms() - t0;
+    if( job->dir[0] )
+        ToriRSServer_ReloadLine(own,
+                                "reload: prepared in %.0f ms %s (lock waits %.0f ms); applied in "
+                                "%.1f ms at the tick (+%.1f ms copying the running tables when it "
+                                "started); tick lock waits %ld; longest tick %.0f ms while it "
+                                "prepared",
+                                job->lock_ms + job->prepare_ms,
+                                job->threaded ? "off the tick" : "on the caller's thread",
+                                job->lock_ms, apply_ms, job->snapshot_ms,
+                                ToriRSServer_ReloadTickLockWaits(), job->longest_tick_ms);
+    memcpy(result, own, sizeof(*result));
+    reload_job_free(job);
+}
+
+void
+ToriRSServer_ServCacheReloadAbandon(struct ToriRSServerReloadJob* job)
+{
+    if( !job )
+        return;
+    if( !__atomic_load_n(&job->done, __ATOMIC_ACQUIRE) )
+    {
+        double t0 = reload_now_ms();
+
+        /* Shutdown: the worker reads the running script table and the
+         * content tables the caller is about to free. */
+        tick_lock_waited();
+        while( !__atomic_load_n(&job->done, __ATOMIC_ACQUIRE) )
+            reload_sleep_ms(5);
+        fprintf(stderr,
+                "torirsserver: reload: waited %.0f ms for a reload that was preparing; nothing "
+                "applied\n",
+                reload_now_ms() - t0);
+    }
+    reload_job_free(job);
+}
+
 void
 ToriRSServer_ServCacheReload(
     struct ToriRSServer* srv,
     const struct ToriRSServerReloadRequest* request,
     struct ToriRSServerReloadResult* result)
 {
-    struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
-    const char* dir;
-    const char* client_dir;
-    struct ServCacheReloadPlan plan;
-    int wait_ms = reload_lock_wait_ms();
-    int timed_out = 0;
-    long lock;
-    long client_lock;
+    struct ToriRSServerReloadJob* job;
 
     assert(srv);
     assert(request);
     assert(result);
-    memset(&plan, 0, sizeof(plan));
-    result->status = TORIRSSERVER_RELOAD_OK;
-    if( !running )
-    {
-        refuse(result, "%s is set but this world did not boot from a server cache",
-               TORIRSSERVER_SERVCACHE_ENV);
-        return;
-    }
-    /* A pair is one build: half of one named and the other half left to be
-     * the running one's is two builds. */
-    if( !request->server_cache_dir[0] != !request->client_cache_dir[0] )
-    {
-        refuse(result, "the reload names %s%s but not its %s: a pair is switched whole",
-               request->server_cache_dir[0] ? "the server cache " : "the client cache ",
-               request->server_cache_dir[0] ? request->server_cache_dir : request->client_cache_dir,
-               request->server_cache_dir[0] ? "client cache" : "server cache");
-        return;
-    }
-    /* Named (an editor builds each pair into a folder of its own): switch to
-     * it. Not named: the running pair's folders, re-read in place. */
-    dir = request->server_cache_dir[0] ? request->server_cache_dir : running->dir;
-    client_dir = request->client_cache_dir[0] ? request->client_cache_dir : running->client_dir;
-    if( strcmp(dir, running->dir) != 0 )
-        ToriRSServer_ReloadLine(result, "server cache: switching from %s to %s and %s%s",
-                                running->dir, dir, client_dir,
-                                request->script_dir[0] || request->group_count ||
-                                        request->square_count || request->spawn_count
-                                    ? " (the request's rows are not read: the pair is the unit)"
-                                    : "");
-    else
-        ToriRSServer_ReloadLine(result, "server cache: re-reading %s and %s whole%s", dir,
-                                client_dir,
-                                request->script_dir[0] || request->group_count ||
-                                        request->square_count || request->spawn_count
-                                    ? " (the request's rows are not read: the rebuilt pair is "
-                                      "the unit)"
-                                    : "");
-
-    lock = ToriRSServer_PackLockSharedWithin(dir, wait_ms, &timed_out);
-    if( timed_out )
-    {
-        refuse(result, "a build held %s for more than %d ms; try the reload again", dir, wait_ms);
-        return;
-    }
-    client_lock = ToriRSServer_PackLockSharedWithin(client_dir, wait_ms, &timed_out);
-    if( timed_out )
-    {
-        ToriRSServer_PackUnlock(lock);
-        refuse(result, "a build held %s for more than %d ms; try the reload again", client_dir,
-               wait_ms);
-        return;
-    }
-
-    if( reload_prepare(srv, running, dir, client_dir, &plan, result) )
-    {
-        if( !reload_apply(srv, &plan, result) && result->status == TORIRSSERVER_RELOAD_OK )
-            result->status = TORIRSSERVER_RELOAD_FAILED;
-    }
-    plan_free(&plan);
-    ToriRSServer_PackUnlock(client_lock);
-    ToriRSServer_PackUnlock(lock);
+    job = reload_job_begin(srv, request, 0);
+    ToriRSServer_ServCacheReloadFinish(srv, job, result);
 }

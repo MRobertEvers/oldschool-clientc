@@ -211,7 +211,7 @@ verb, the argument names it takes (space separated), and one line about it.
 
 `idle`: for three frames in a row the client is booted, has no loads in
 flight, the world is not loading, no RUN, build or Check of the scripts is in
-flight, the lane's catalog index has been read, and no chrome panel is
+flight, the catalog index has been read, and no chrome panel is
 waiting on its layout.
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 120000}
@@ -220,14 +220,14 @@ waiting on its layout.
     <- {"id": 2, "ok": false, "error": "still waiting after 120000 ms: a RUN or a build is in flight"}
 
 The catalog index is what an editor spends its first minute or two on: its
-server reads the lane's whole content tree once after it starts. Until it has,
+server reads the content tree once after it starts. Until it has,
 the Catalog's lists are partial, the Square map has no atlas, the instance
 dialog cannot check a destination and Save cannot place a new square. So after
 `start`, wait for it before the first step that needs any of those:
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 300000}
 
-    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the lane's catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
+    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
 
 ### mouse
 
@@ -577,7 +577,8 @@ No arguments. What a person reads off the status bar and the panels.
 
     -> {"id": 20, "verb": "editor"}
     <- {"id": 20, "ok": true, "panels_open": true, "tool": 8, "tool_name": "Place", "level": -1,
-        "workspace": "build", "lane": "working", "lane_changes": 3, "writable": true,
+        "workspace": "build", "revconfig": "torirs", "revision": "osrs243",
+        "content_root": "C:/repo/OSRS-Content/osrs-content", "writable": true,
         "world": "torirs", "world_kind": "own", "unsaved": 1,
         "squares_open": [{"x": 50, "z": 50, "unsaved": true}],
         "selection": {"locs": 1,
@@ -595,7 +596,7 @@ No arguments. What a person reads off the status bar and the panels.
 | `tool`, `tool_name` | The armed tool: what the next world click does. |
 | `level` | The edit level: -1 is Auto (the plane under the pointer), 0..3 a pinned plane. |
 | `workspace` | `build`, `terrain`, `script`, `playtest`. |
-| `lane`, `lane_changes` | The editor lane, and how many documents differ from its base. |
+| `revconfig`, `revision`, `content_root` | The revconfig the editor server serves (FACT_WORLD) and its revision, and the content tree its saves write. Absent until the server has said. |
 | `writable` | The server can save. When false, `read_only_reason` says why. |
 | `world`, `world_kind` | The world saves go to: the pack revconfig's own name (`""` for none) and `own` (a world, writable), `frozen` (a labelled revision, `osrs243`/`osrs1`: client saves refused), `tree` (no pack revconfig: the tree's own files) or `unmade`. |
 | `unsaved` | Open documents with edits no save has taken. |
@@ -610,6 +611,33 @@ No arguments. What a person reads off the status bar and the panels.
 | `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart lane; the changes stay pending). |
 | `live` | The live link: `detached`, `connecting`, `attached`, `failed` (`live_message` says why). |
 | `console_cursor` | A `log` cursor for now. |
+
+### revconfigs
+
+No arguments. The revconfigs the editor server's tree holds (every
+`pack/<name>/` with its `pack_revconfig_<name>.ini`), from REQ_REVCONFIG_LIST;
+the reply waits for the server's answer (never the window).
+
+    -> {"id": 21, "verb": "revconfigs"}
+    <- {"id": 21, "ok": true, "open": "torirs",
+        "revconfigs": [{"name": "osrs1", "kind": "frozen", "revision": "osrs1"},
+                       {"name": "osrs243", "kind": "frozen", "revision": "osrs243"},
+                       {"name": "torirs", "kind": "own", "revision": "osrs243"},
+                       {"name": "torirs_extras", "kind": "own", "revision": "osrs243"}]}
+
+`kind` is `own` (the revconfig's own folders, writable) or `frozen` (a
+labelled revision: its client side opens read-only).
+
+### open_revconfig
+
+`name` (required), `discard` (default false). File > Open revconfig: this
+session ends (its game server and the play clients it started stop) and the
+editor starts again on `name`. With unsaved documents it is refused, naming
+how many, unless `discard=true` (the save guard's Don't save). The window is a
+new process: start the agent again on the new window's port file.
+
+    -> {"id": 22, "verb": "open_revconfig", "name": "torirs_extras"}
+    <- {"id": 22, "ok": true, "opening": "torirs_extras", "note": "this session ends: ..."}
 
 Tiles are absolute world tiles everywhere in this API.
 
@@ -1284,7 +1312,7 @@ the editor's `editor` reply carries it while that client runs:
 
     "play": {"state": "logged in", "pid": 23120, "account": "maped43620", "port": 53190,
              "port_file": "C:/tmp/agent.port.play"},
-    "lane_ports": {"game": 43620, "js5": 43621, "io": 43622}
+    "ports": {"game": 47410, "js5": 47411, "io": 47412}
 
 | Member | Meaning |
 | --- | --- |
@@ -1293,7 +1321,7 @@ the editor's `editor` reply carries it while that client runs:
 | `play.account` | The account it plays (the Live panel's "Teleport to selection" and Place player move this one). |
 | `play.port` | Its agent port, once it listens. Absent for the first moments after RUN, and when it was started without one. |
 | `play.port_file` | Where it writes that port. |
-| `lane_ports` | The ports the lane's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
+| `ports` | The ports the session's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
 
 Connect to `play.port` and every core and game verb works there: `hello` says
 `"mode": "game"`, `game` says where the player is and what the chat box shows,
@@ -1559,3 +1587,57 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
   selected one), Level up / down (it steps from the plane under the pointer,
   not from 0), Go to tile (it prefills the tile under the pointer). For those,
   press the chord with `key`.
+
+---
+
+## Submit (was RUN), its queue, scopes and outcomes (2026-12-13)
+
+RUN is called **Submit** now (design "Submit and hot reload"). For one
+release the old names still work: `action file.run`, `torirsmapedctl run`
+and the wire's REQ_RUN (54) are a Submit of everything.
+
+| Agent / command line | What |
+| --- | --- |
+| `action file.submit` (alias of `file.run`) | Submit everything: save all, build the pair, reload; queued behind a Submit in flight |
+| the Live panel's Submit scripts button (`ui` / `click`) | Submit scripts only: save the rs2 documents, build, swap the server's scripts (no hotkey action: the File group's actions are one run of the table) |
+| `action file.restart_world` (alias of `file.restart_lane`) | The controlled restart (below) |
+| `torirsmapedctl submit [scripts] [restart] [seconds]` | One Submit, waited for; prints every `submit #<id>: <state>` row and exits 0 when it applied (live, no change, or by a restart). `restart`: a restart-needed outcome restarts the world at once |
+| `torirsmapedctl submit-cancel [id]` | Cancel a waiting Submit, or the running one until its pair is built |
+| `torirsmapedctl restart-world [seconds]` | The controlled restart; exits 0 when the server is back |
+
+**The queue.** A Submit while another runs is queued, never refused, and two
+never run at once. Waiting requests collapse into one: N presses while a
+build runs give exactly one more build, which saves everything saved up to
+its own start (each request that was folded in reads `superseded`, with the
+id that took its place). Each job has an id and a state every window and the
+command line hear (FACT_SUBMIT 181): `queued`, `building` (cancellable; a
+cancelled build's generation folder is removed), `applying`, `done`,
+`superseded`, `cancelled`.
+
+**The outcomes**, each ONE sentence in the Live log and the console:
+
+| Outcome | Means |
+| --- | --- |
+| `applied live` | The server took the whole build ("Submit #4 (everything) applied live in 31.2 s: 3 script(s) swapped, ...; the server runs generation 7") |
+| `restart needed` | Built, NOTHING applied: the server reads what changed only at boot; the sentence and its rows name it (a config kind, the field registers, a name table). The pending set is kept; Restart world applies it |
+| `applied by a restart` | Restart needed, and `restart` was asked: the world restarted on the build and the players are back |
+| `failed` | Save, compile, pack or reload failed; the sentence carries the tool's own first diagnostic; the world runs what it ran |
+| `no change` | A scripts-only Submit found no script different from the running generation |
+| `handed back` | Not run: a scripts-only Submit from a window or the debugger while other edits are saved and unsubmitted (the rows list them). From the command line or an agent the same is `failed` |
+
+**Scripts only** saves only the rs2 documents and never carries a map, spawn,
+record or interface edit: while one is saved and not submitted, or the newest
+build is not the running one (a restart owed), it does not run and says why.
+On a world it is the same pair build as everything (a build that follows the
+running generation after script edits alone relinks the client cache and
+recompiles the scripts: seconds). Only a world with a running generation
+takes it.
+
+**The controlled restart** (Restart world, or a Submit with `restart`): the
+editor server sends CTL_RESTART (control frame 10); the game server says it to
+every player, logs everyone out (which saves them) and exits; the lane boots
+on the newest built generation; the play client the editor started is started
+again and logs back in at its saved tile. It ends with one line, e.g.
+`restart: done in 23.4 s; generation 7 runs; 1 of 1 player(s) back, 1 at the
+tile they left (maped43630 at 3222,3218,0)`. Clients the editor did not start
+reconnect by their own logic, or not at all: they are counted, not driven.

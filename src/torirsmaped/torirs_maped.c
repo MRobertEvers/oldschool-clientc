@@ -73,6 +73,12 @@ static void handle_run(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
     uint32_t length);
+static void handle_submit(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
 static void handle_live(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
@@ -93,17 +99,12 @@ static void handle_accounts(
     const uint8_t* body,
     uint32_t length);
 static void acct_state_drop(struct ToriRSMapEd* maped);
-/* Editor lanes (torirs_maped_lanes_wire.c, compiled into this unit last). */
-static void handle_lanes(
+/* REQ_REVCONFIG_LIST (torirs_maped_session_wire.c, compiled into this unit
+ * last). */
+static void handle_revconfig_list(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
-    uint32_t type,
-    const uint8_t* body,
     uint32_t length);
-static void lanes_service(struct ToriRSMapEd* maped);
-static void lanes_scan_free(struct ToriRSMapEd* maped);
-static void lanes_make_drop(struct ToriRSMapEd* maped);
-static int lanes_plain_write_guard(void* ctx, const char* rel, char* why, size_t why_size);
 /* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
  * this unit last). */
 static void handle_world(
@@ -125,32 +126,25 @@ static void handle_import(
 /* Server lifecycle                                                    */
 /* ------------------------------------------------------------------ */
 
-void
-ToriRSMapEd_Open(
+/** ToriRSMapEd_Open, with the tree lock at `lock_path` (a session's own,
+ *  named `lock_label` in a refusal) when given, else the tree-wide one. */
+static void
+maped_open(
     struct ToriRSMapEd* maped,
     const char* content_dir,
-    const char* repo_root)
+    const char* repo_root,
+    const char* lock_path,
+    const char* lock_label)
 {
     assert(maped);
     assert(content_dir);
 
     memset(maped, 0, sizeof(*maped));
     Editor_HostOpenLocal(&maped->files, content_dir, repo_root);
+    if( lock_path )
+        Editor_HostLocalSetLockPath(&maped->files, lock_path, lock_label);
     snprintf(maped->content_dir, sizeof(maped->content_dir), "%s", content_dir);
     snprintf(maped->repo_root, sizeof(maped->repo_root), "%s", repo_root ? repo_root : "");
-    /* Until OpenLane says otherwise, this tree is its own main lane. */
-    ToriRSMapEdLanes_Main(maped->repo_root[0] ? maped->repo_root : ".", content_dir, &maped->lane);
-    /* A lane's content opened as a plain tree (content_dir or --content
-     * naming build/lanes/<name>/content, no lane=): its directories may still
-     * be links to the base, and a save through one lands in the base. Its
-     * writes are guarded all the same; OpenLane replaces this guard. */
-    if( ToriRSMapEdLanes_OfContent(content_dir, &maped->plain_lane) )
-    {
-        Editor_HostLocalSetWriteGuard(&maped->files, lanes_plain_write_guard, &maped->plain_lane);
-        TORIRS_LOG("torirsmaped: %s is lane '%s''s content (base %s); its saves make the lane's directories real "
-                   "first\n",
-            content_dir, maped->plain_lane.name, maped->plain_lane.base);
-    }
     maped->open = 1;
 
     /* The document never derives here — deriving needs the cache profile,
@@ -176,8 +170,6 @@ ToriRSMapEd_Open(
         |= TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS
            | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT
            | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT;
-    /* The lanes' workbench frames are the wire half's (torirs_maped_lanes_wire.c). */
-    maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
     /* The world it serves, and the editor links over its tree
@@ -185,11 +177,20 @@ ToriRSMapEd_Open(
     maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
 
     /* Builds and the live link: empty until a host binds them, or the
-     * environment names a live lane (torirs_maped_live.h). No repo root: no
-     * baking, so no live lane either. */
+     * environment names a live dir (torirs_maped_live.h; a session sets it to
+     * its folder). No repo root: no builds, so no live binding either. */
     maped->jobs = jobs_create();
     if( repo_root )
         ToriRSMapEd_BindLiveFromEnv(maped, repo_root, content_dir);
+}
+
+void
+ToriRSMapEd_Open(
+    struct ToriRSMapEd* maped,
+    const char* content_dir,
+    const char* repo_root)
+{
+    maped_open(maped, content_dir, repo_root, NULL, NULL);
 }
 
 void
@@ -201,6 +202,10 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
 
     if( maped->open )
     {
+        /* session.json first: a tool must not find a session that is going,
+         * and what follows (stopping a build, the game server) can take
+         * longer than a closing editor waits. */
+        ToriRSMapEd_SessionDetach(maped);
         maped->files.vtable->session(maped->files.user_data, 0);
         Editor_HostClose(&maped->files);
         Editor_DocFree(&maped->doc);
@@ -214,8 +219,6 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         /* Stops a running build and whatever the live link launched. */
         jobs_free(maped);
         acct_state_drop(maped);
-        lanes_scan_free(maped);
-        lanes_make_drop(maped);
         ToriRSMapEd_TriggerIndexFree(&maped->links_index);
         ToriRSMapEd_CompileSetFree(&maped->links_set);
         maped->links_loaded = 0;
@@ -2682,34 +2685,6 @@ catalog_saved(struct ToriRSMapEd* maped)
     saved_paths_clear(maped);
 }
 
-/** The lane change counts' cache (torirs_maped_lanes_wire.c) holds until a
- *  request that can write a tree arrives: note it before it runs. A read
- *  (ACCOUNTS_LIST, which the Accounts panel and the spawn preview ask every
- *  few seconds; a VIEW, the quest or inventory lists) is not one: counting
- *  those expired the cache before every one of the chip's asks. */
-static void
-note_lane_writes(
-    struct ToriRSMapEd* maped,
-    uint32_t type)
-{
-    if( type == TORIRSMAPED_REQ_SQUARE_SAVE || type == TORIRSMAPED_REQ_SPAWN_SAVE
-        || type == TORIRSMAPED_REQ_SAVE_ALL || type == TORIRSMAPED_REQ_SAVE || type == TORIRSMAPED_REQ_SAVE_AS
-        || type == TORIRSMAPED_REQ_DOC_CREATE || type == TORIRSMAPED_REQ_BUILD || type == TORIRSMAPED_REQ_RUN
-        || type == TORIRSMAPED_REQ_ACCOUNT_CREATE || type == TORIRSMAPED_REQ_ACCOUNT_DELETE
-        || type == TORIRSMAPED_REQ_ACCOUNT_DUPLICATE || type == TORIRSMAPED_REQ_ACCOUNT_USE
-        || type == TORIRSMAPED_REQ_ACCOUNT_SET || type == TORIRSMAPED_REQ_ACCOUNT_PLACE
-        || type == TORIRSMAPED_REQ_LOADOUT_SAVE || type == TORIRSMAPED_REQ_LOADOUT_DELETE )
-    {
-        maped->lane_writes_own++;
-        if( getenv("TORIRSMAPED_LANES_DEBUG") )
-            fprintf(stderr, "torirsmaped: lanes: request %u counts as a write of this lane (writes_own %u)\n", type,
-                maped->lane_writes_own);
-    }
-    else if( type == TORIRSMAPED_REQ_LANE_PUBLISH || type == TORIRSMAPED_REQ_LANE_DISCARD
-             || type == TORIRSMAPED_REQ_LANE_CREATE )
-        maped->lane_writes_all++;
-}
-
 /*
  * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
  * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
@@ -2795,7 +2770,6 @@ handle_frame(
     assert(maped->open);
     test_delay(type);
 
-    note_lane_writes(maped, type);
     switch( type )
     {
     case TORIRSMAPED_REQ_HELLO:
@@ -2844,7 +2818,7 @@ handle_frame(
                 TORIRSMAPED_FACT_HELLO,
                 payload,
                 session->version >= TORIRSMAPED_PROTO_VERSION ? 16 : 12);
-        /* The lane's state follows the greeting (torirs_maped_live.h
+        /* The live state follows the greeting (torirs_maped_live.h
          * ToriRSMapEd_LiveWelcome): the host keeps the facts for the panels
          * that take them once they exist. */
         ToriRSMapEd_LiveWelcome(maped, session);
@@ -3046,6 +3020,14 @@ handle_frame(
         handle_run(session, maped, length);
         return;
     }
+    /* The Submit queue and Restart world (torirs_maped_submit.c). */
+    if( v2
+        && (type == TORIRSMAPED_REQ_SUBMIT || type == TORIRSMAPED_REQ_SUBMIT_CANCEL
+            || type == TORIRSMAPED_REQ_LIVE_RESTART || type == TORIRSMAPED_REQ_LIVE_DEBUG) )
+    {
+        handle_submit(session, maped, type, body, length);
+        return;
+    }
     if( v2
         && (type == TORIRSMAPED_REQ_LIVE_ATTACH || type == TORIRSMAPED_REQ_LIVE_DETACH
             || type == TORIRSMAPED_REQ_LIVE_CHEAT || type == TORIRSMAPED_REQ_LIVE_SUBSCRIBE
@@ -3066,14 +3048,15 @@ handle_frame(
         handle_accounts(session, maped, type, body, length);
         return;
     }
-    if( v2 && type >= TORIRSMAPED_REQ_LANES_RANGE_FIRST && type <= TORIRSMAPED_REQ_LANES_RANGE_LAST )
-    {
-        handle_lanes(session, maped, type, body, length);
-        return;
-    }
     if( v2 && type == TORIRSMAPED_REQ_WORLD )
     {
         handle_world(session, maped);
+        return;
+    }
+    /* File > Open revconfig's list (torirs_maped_session_wire.c). */
+    if( v2 && type == TORIRSMAPED_REQ_REVCONFIG_LIST )
+    {
+        handle_revconfig_list(session, maped, length);
         return;
     }
     if( v2 && type == TORIRSMAPED_REQ_LINKS )
@@ -3229,18 +3212,18 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
 #include "torirs_maped_build.c"
 #include "torirs_maped_live.c"
 
-/* Accounts: the lane's player saves (torirs_maped_accounts.h, BUILD NOTE).
+/* Accounts: the session's player saves (torirs_maped_accounts.h, BUILD NOTE).
  * After the live half: it reads the jobs' player list and sends cheats. */
 /* Its pure pieces first: the save codec and the tables (torirs_maped_acctsave.h),
  * also linked alone by io_server. */
 #include "torirs_maped_acctsave.c"
 #include "torirs_maped_accounts.c"
 
-/* Editor lanes (torirs_maped_lanes.h): the module (registry, mirror, changes,
- * publish, discard; also compiled alone by lanes_test), then its wire
- * handlers, which use this unit's session helpers and save path. */
-#include "torirs_maped_lanes.c"
-#include "torirs_maped_lanes_wire.c"
+/* Editor sessions (torirs_maped_session.h): the session folder, its ports and
+ * state files (also compiled alone by session_test), then the server's half,
+ * which boots the session's game server through the live half above. */
+#include "torirs_maped_session.c"
+#include "torirs_maped_session_wire.c"
 
 /* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
  * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session

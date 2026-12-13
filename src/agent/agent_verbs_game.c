@@ -331,8 +331,8 @@ verb_game(struct AgentCtx* ctx)
  * What it cannot do is make a server take a cheat: one from a login that is
  * not staff is dropped without an answer (torirsserver's handle_cheat). That
  * is what "::tele ... did nothing" was on 2026-11-11, typed or sent: the
- * lane's play account was not staff. A lane the editor starts now gives its
- * players staff (torirs_maped_live.c, TORIRSSERVER_STAFF_LEVEL), and the
+ * session's play account was not staff. A game server the editor starts now
+ * gives its players staff (torirs_maped_live.c, TORIRSSERVER_STAFF_LEVEL), and the
  * reply carries a note when this login is not.
  */
 static enum AgentVerbResult
@@ -390,8 +390,8 @@ verb_chat(struct AgentCtx* ctx)
      * not staff, so silence afterwards has a reason. */
     if( cheat && app->net->staff_mod_level < 2 )
         AgentJsonW_KStr(out, "note",
-            "this login is not staff, so its server may ignore the cheat without a word; a lane the editor "
-            "started takes its players' cheats (Restart lane if an older editor started it)");
+            "this login is not staff, so its server may ignore the cheat without a word; a game server the "
+            "editor started takes its players' cheats (restart it if an older editor started it)");
     /* What the server says back lands in the chat box: `log source=chat
      * since=<this>` reads it. */
     AgentJsonW_KInt(out, "chat_cursor", app->chat.message_count > 0 ? app->chat.messages[0].serial : 0);

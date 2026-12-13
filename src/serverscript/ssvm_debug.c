@@ -24,6 +24,9 @@ SSVM_DebugFree(struct SSVM_Debug* debug)
     set_free(&debug->breakpoints);
     while( debug->retired_count > 0 )
         SSVM_DebugDropTable(debug, debug->retired_count - 1);
+    free(debug->retired);
+    debug->retired = NULL;
+    debug->retired_capacity = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -119,8 +122,17 @@ SSVM_DebugBindTable(
     assert(count >= 0);
     if( keep_previous && debug->breakpoints.base && debug->breakpoints.base != base )
     {
-        if( debug->retired_count == SSVM_DEBUG_RETIRED_MAX )
-            SSVM_DebugDropTable(debug, 0);
+        if( debug->retired_count == debug->retired_capacity )
+        {
+            int32_t capacity = debug->retired_capacity ? debug->retired_capacity * 2 : 8;
+
+            debug->retired = (struct SSVM_Breakpoints*)realloc(debug->retired,
+                                                               (size_t)capacity * sizeof(*debug->retired));
+            assert(debug->retired);
+            memset(debug->retired + debug->retired_capacity, 0,
+                   (size_t)(capacity - debug->retired_capacity) * sizeof(*debug->retired));
+            debug->retired_capacity = capacity;
+        }
         debug->retired[debug->retired_count++] = debug->breakpoints;
         debug->retired_armed_pcs += debug->breakpoints.armed_pcs;
         memset(&debug->breakpoints, 0, sizeof(debug->breakpoints));

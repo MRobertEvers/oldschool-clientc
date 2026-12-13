@@ -210,7 +210,7 @@
 #include "editor/editor_cmd.h"
 #include "editor/editor_host.h"
 #include "torirs_maped_buf.h"
-#include "torirs_maped_lanes.h"
+#include "torirs_maped_session.h"
 #include "torirs_maped_links.h"
 
 enum
@@ -273,6 +273,12 @@ enum ToriRSMapEdFrameType
      *  torirs_maped_links.h TORIRSMAPED_LINKS_OP_*): answered with
      *  FACT_LINKS. */
     TORIRSMAPED_REQ_LINKS = 23,
+    /** The revconfigs this server's tree holds (TORIRSMAPED_CAP_REVCONFIGS,
+     *  torirs_maped_session.h): empty body, answered with
+     *  FACT_REVCONFIG_LIST. The editor's File > Open revconfig. */
+    TORIRSMAPED_REQ_REVCONFIG_LIST = 24,
+    /* 81..90 were the editor lanes' LANE_* requests and 201..210 their
+     * facts (removed 2026-12-13: sessions replace lanes). Do not reuse. */
 
     TORIRSMAPED_FACT_HELLO = 129,
     TORIRSMAPED_FACT_SQUARE_LIST = 130,
@@ -311,10 +317,23 @@ enum ToriRSMapEdFrameType
      *  revision with no folder), `label` the pack revconfig's name ("" none:
      *  the tree), `tree_rev` the tree's revision (meta.ini), `content_root`
      *  the server's content folder as the server sees it, `line` the sentence
-     *  it printed at start ("serving world torirs (OWN, writable): ..."). */
+     *  it printed at start ("serving world torirs (OWN, writable): ...").
+     *
+     *  Then, from a server that is an editor session (torirs_maped_session.h;
+     *  a client reads them only when bytes remain):
+     *
+     *     string session_dir, u32 read_only, u32 game_port, u32 js5_port,
+     *     u32 io_port, u32 debug_port, string debug_token
+     *
+     *  ("" and zeros from a server over a bare tree). */
     TORIRSMAPED_FACT_WORLD = 140,
     /** REQ_LINKS's answer (torirs_maped_links.h, the wire section). */
     TORIRSMAPED_FACT_LINKS = 141,
+    /** REQ_REVCONFIG_LIST's answer: u32 n, n * (string name, u32 kind
+     *  (EDITOR_ALLOC_WORLD_OWN, or _FROZEN for a labelled revision), string
+     *  revision), sorted by name. Every folder of the tree's pack/ that has
+     *  its pack_revconfig_<name>.ini. */
+    TORIRSMAPED_FACT_REVCONFIG_LIST = 142,
 };
 
 /** FACT_HELLO v2's capability bits: the optional bindings this server has. */
@@ -337,25 +356,22 @@ enum ToriRSMapEdCapability
      *  (torirs_maped_catalog.h). A client sends the body only to a server
      *  with this bit; without it every row is the v2 one. */
     TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS = 32,
-    /** The lanes' workbench frames (torirs_maped_lanes.h): LANE_SWITCH,
-     *  LANE_CHANGES' count-only body and FACT_LANE_COUNT, and the trailing
-     *  fields of FACT_LANE_INFO and FACT_LANE_LIST. A client sends a body to
-     *  LANE_CHANGES, or LANE_SWITCH at all, only to a server with this bit. */
-    TORIRSMAPED_CAP_LANES_V2 = 64,
+    /* 64 was CAP_LANES_V2 (editor lanes, removed 2026-12-13 for sessions:
+     * torirs_maped_session.h). Do not reuse it. */
     /** DOC_CREATE takes TORIRSMAPED_DOC_CREATE_IN_STROKE in its template
      *  word: the fill joins an open stroke (workbench 6.5, the instance
      *  helper's one undo step). A client sets the flag only to a server with
      *  this bit. */
     TORIRSMAPED_CAP_DOC_CREATE_STROKE = 128,
-    /** The lane's GAME server takes the map_instance_* script commands
+    /** The session's GAME server takes the map_instance_* script commands
      *  (ss_opcode.h 11009..11014, docs/map_instances.md) and its content has
      *  the procs over them, for an editor-made trigger to stamp a runtime
      *  instance with. The live link's CTL_FACT_HELLO (torirs_maped_live.h)
      *  carries no capability word, so this is STATED, not asked: set when the
-     *  lane's game server is the one this server starts (this tree's
+     *  session's game server is the one this server starts (this tree's
      *  torirsserver, whose script engine has the commands) over a content
      *  tree that has general/scripts/misc/map_instance_procs.rs2
-     *  (ToriRSMapEd_LaneTakesMapInstances). Clear for a lane that starts no
+     *  (ToriRSMapEd_LaneTakesMapInstances). Clear for a server that starts no
      *  server of its own, or whose content lacks the procs: the instance
      *  dialog's "runtime map instance" chip is then disabled and says so. */
     TORIRSMAPED_CAP_MAP_INSTANCE = 256,
@@ -373,10 +389,8 @@ enum ToriRSMapEdCapability
      *  on its worker thread (torirs_maped_catalog.h). A client sets the flag
      *  only to a server with this bit. Set with TORIRSMAPED_CAP_CATALOG. */
     TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT = 2048,
-    /** LANE_HANDOUT / FACT_LANE_HANDED_OUT (torirs_maped_lanes.h): a path
-     *  made the lane's own before it goes to a program outside the editor.
-     *  A client sends LANE_HANDOUT only to a server with this bit. */
-    TORIRSMAPED_CAP_LANE_HANDOUT = 4096,
+    /* 4096 was CAP_LANE_HANDOUT (editor lanes, removed 2026-12-13): a path
+     * the editor hands a program is the content tree's own. Do not reuse it. */
     /** REQ_WORLD / FACT_WORLD: the server says which world it serves. A
      *  client asks only a server with this bit (an older server closes a
      *  connection that sends a frame it does not know); without it the
@@ -392,6 +406,9 @@ enum ToriRSMapEdCapability
      *  catalog's warm build (torirs_maped_catalog.h). Set with
      *  TORIRSMAPED_CAP_CATALOG. */
     TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT = 32768,
+    /** REQ_REVCONFIG_LIST / FACT_REVCONFIG_LIST, and FACT_WORLD's session
+     *  fields: the server is an editor session (torirs_maped_session.h). */
+    TORIRSMAPED_CAP_REVCONFIGS = 1 << 17, /* 1 << 16 is chunk import's (torirs_maped_import.h) */
 };
 
 /** DOC_CREATE's template word: OR'ed onto the template, the fill joins the
@@ -728,30 +745,6 @@ enum
  * The file layer is the same EditorHost local binding a desktop session used
  * to call directly — the server owns it now, and the wire is the only way in.
  */
-/** One lane's change counts as a walk of its mirror last found them
- *  (torirs_maped_lanes_wire.c): FACT_LANE_COUNT and FACT_LANE_LIST answer
- *  from here, and want a walk again (of the worker thread, never the
- *  request's own) only when a request that writes a tree has arrived since,
- *  or (another lane, or this one while another server holds it) the entry
- *  is older than TORIRSMAPED_LANE_COUNT_STALE_S, or the Lanes panel's
- *  Refresh asks (TORIRSMAPED_LANE_LIST_RESCAN). */
-struct ToriRSMapEdLaneCountCache
-{
-    char name[TORIRSMAPED_LANE_NAME_MAX + 8];
-    int used;
-    int total;
-    struct ToriRSMapEdLaneCounts counts;
-    /** `lane_writes_own` / `lane_writes_all` when it was walked. */
-    uint32_t writes_own;
-    uint32_t writes_all;
-    long long walked_at;
-};
-
-enum
-{
-    TORIRSMAPED_LANE_COUNT_STALE_S = 60,
-};
-
 struct ToriRSMapEd
 {
     struct EditorHost files;
@@ -759,31 +752,20 @@ struct ToriRSMapEd
     /** The tree `files` serves; SAVE_AS reads its allocation layers. */
     char content_dir[1024];
     /** The repo root Open was given ("" when none): builds run from it, the
-     *  lanes live under it. */
+     *  session folders live under it. */
     char repo_root[1024];
-    /** This server's lane (torirs_maped_lanes.h): the one OpenLane resolved,
-     *  else the main lane of `content_dir` itself. */
-    struct ToriRSMapEdLaneDef lane;
-    int lane_bound;
-    /** The lane whose content `content_dir` turned out to be when it was
-     *  opened as a plain tree (ToriRSMapEdLanes_OfContent; a manifest's
-     *  content_dir, or --content, naming build/lanes/<name>/content without
-     *  its lane): the write guard's lane until OpenLane binds one. */
-    struct ToriRSMapEdLaneDef plain_lane;
-    /** The lane the boot ASKED for -- the manifest's `lane=`, `--lane`,
-     *  "main" when neither said -- before build/lanes/lane.ini had its say
-     *  (ToriRSMapEd_SetLaneAsked); "" when the caller never told us. The
-     *  Lanes panel shows it beside the lane every launch opens, so a lane
-     *  pinned by Switch can be told from the manifest's own. */
-    char lane_asked[TORIRSMAPED_LANE_NAME_MAX + 8];
-    /** A LANE_CHANGES scan on its worker thread (torirs_maped_lanes_wire.c);
-     *  NULL when none runs. One runs at a time: the lanes whose walk a
-     *  request wanted meanwhile wait here by name, and lanes_service starts
-     *  the next as one lands. */
-    struct ToriRSMapEdLaneScan* lane_scan;
-    char lane_scan_queue[TORIRSMAPED_LANES_MAX][TORIRSMAPED_LANE_NAME_MAX + 8];
-    int lane_scan_queue_count;
-
+    /** The editor session this server is (torirs_maped_session.h); NULL for
+     *  a server over a bare tree (the unit tests' embed). */
+    struct ToriRSMapEdSessionInfo* session_info;
+    /** ToriRSMapEd_SessionService's boot step and the state session.json
+     *  last said (torirs_maped_session_wire.c). */
+    int session_boot;
+    /** The boot build waits on another session's (said once). */
+    int session_waiting;
+    int session_server_pid;
+    uint32_t session_generation;
+    char session_state[16];
+    long long session_written_ms;
     /** The document. Clients hold mirrors of it; this is the original. */
     struct Editor_Doc doc;
     struct Editor_UndoStack undo;
@@ -842,25 +824,16 @@ struct ToriRSMapEd
      *  (torirs_maped_view.h). */
     struct ToriRSMapEdViewSpawner view_spawner;
     /** BUILD, RUN and the live link: the BuildRunner and LiveLink bindings,
-     *  the lane, the build in flight, RUN's step, what the next reload names
+     *  the live settings, the build in flight, RUN's step, what the next reload names
      *  (torirs_maped_build.h, torirs_maped_live.h). Created at Open; the
      *  bindings stay empty until a host sets them (capabilities build/live). */
     struct ToriRSMapEdJobs* jobs;
-
-    /** The lanes' change counts (above). `lane_writes_own` bumps on every
-     *  request that can write this server's tree (a save, a create,
-     *  a BUILD or RUN and its end, an accounts frame); `lane_writes_all` on
-     *  a publish, a discard or a lane made (they change other lanes, or the
-     *  base every lane is counted against). */
-    struct ToriRSMapEdLaneCountCache lane_counts[TORIRSMAPED_LANES_MAX];
-    uint32_t lane_writes_own;
-    uint32_t lane_writes_all;
 };
 
 /**
  * Open a server over a content tree and take its single-writer lock.
  *
- * @param repo_root  the repository a lane builds and runs from (BUILD, RUN,
+ * @param repo_root  the repository the server builds and runs from (BUILD, RUN,
  *                   CHECK); NULL when there is none.
  *
  * Always succeeds structurally; a tree with no readable `maps/` serves ABSENT
@@ -874,30 +847,6 @@ ToriRSMapEd_Open(
     struct ToriRSMapEd* maped,
     const char* content_dir,
     const char* repo_root);
-
-/**
- * Open on a lane (torirs_maped_lanes.h): `lane_name` "main" serves
- * `base_tree` itself; any other name serves <repo>/build/lanes/<name>/content,
- * a mirror of `base_tree` made now when it does not exist, and binds the
- * lane's own live dir for BUILD and RUN. 0 with `why` when the lane cannot
- * be made (then nothing is open).
- */
-int
-ToriRSMapEd_OpenLane(
-    struct ToriRSMapEd* maped,
-    const char* base_tree,
-    const char* repo_root,
-    const char* lane_name,
-    char* why,
-    size_t why_size);
-
-/** Remember the lane the boot asked for (`lane_asked`): called after Open
- *  or OpenLane by whoever read the manifest or --lane, with the name BEFORE
- *  build/lanes/lane.ini overrode it. NULL or "" is "main". */
-void
-ToriRSMapEd_SetLaneAsked(
-    struct ToriRSMapEd* maped,
-    const char* asked);
 
 void
 ToriRSMapEd_Close(struct ToriRSMapEd* maped);
