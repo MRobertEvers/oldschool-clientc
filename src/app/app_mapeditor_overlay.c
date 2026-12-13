@@ -1776,9 +1776,10 @@ app_overlay_build_editor_selection(struct App* app)
 
 enum
 {
-    /** Longest merged stroke run, tiles: a chunk, so a stroke follows the
-     *  ground's slope chunk by chunk. */
-    APP_COLL_MERGE = 8,
+    /** Longest merged stroke run, tiles: two chunks. A stroke is one item, so
+     *  a castle's walls cost a handful each; it bends with the ground only at
+     *  its ends, which on Lumbridge-like ground is within a few units. */
+    APP_COLL_MERGE = 16,
     /** Longest merged fill side, tiles: two chunks. A fill costs six items
      *  (a 4-point polygon) against a stroke's one, so fills merge further;
      *  a 16-tile quad still sits on Lumbridge-like ground within a few
@@ -2164,6 +2165,38 @@ app_coll_tile(
     return 1;
 }
 
+/** 1 when every one of the `n` projected points is past the same edge of
+ *  the World view: the item draws nothing, so it is not pushed (the stage's
+ *  budget is for what can be seen). */
+static int
+app_coll_off_view(
+    struct App* app,
+    const int* px,
+    const int* py,
+    int n)
+{
+    int const x0 = app->world_views.emit_desc.x;
+    int const y0 = app->world_views.emit_desc.y;
+    int const x1 = x0 + app->world_views.emit_desc.w;
+    int const y1 = y0 + app->world_views.emit_desc.h;
+    int left = 1;
+    int right = 1;
+    int above = 1;
+    int below = 1;
+
+    for( int i = 0; i < n; i++ )
+    {
+        left &= px[i] < x0;
+        right &= px[i] >= x1;
+        above &= py[i] < y0;
+        below &= py[i] >= y1;
+    }
+    if( !(left | right | above | below) )
+        return 0;
+    s_coll_stats.culled++;
+    return 1;
+}
+
 /** One budgeted push; 0 once the layers' share of the stage is spent. */
 static int
 app_coll_room(struct App* app)
@@ -2198,6 +2231,8 @@ app_coll_fill(
         if( !app_world_project_at(app, fx, fz, app_world_height(app, fx, fz, level), &px[c], &py[c]) )
             return;
     }
+    if( app_coll_off_view(app, px, py, 4) )
+        return;
     if( app->overlays.world_count + 6 > s_coll_fill_limit )
     {
         s_coll_stats.truncated++;
@@ -2272,6 +2307,12 @@ app_coll_segment(
         return;
     if( !app_world_project_at(app, fx1, fz1, app_world_height(app, fx1, fz1, level), &sx1, &sy1) )
         return;
+    {
+        int const xs[2] = { sx0, sx1 };
+        int const ys[2] = { sy0, sy1 };
+        if( app_coll_off_view(app, xs, ys, 2) )
+            return;
+    }
     if( !app_coll_room(app) )
         return;
     app_overlay_push_segment(app, sx0, sy0, sx1, sy1, color, width);
@@ -2920,6 +2961,7 @@ app_overlay_build_editor_view_layers(struct App* app)
     s_coll_stats.strokes = 0;
     s_coll_stats.rasters = 0;
     s_coll_stats.truncated = 0;
+    s_coll_stats.culled = 0;
 
     coll = (st->layers & EDITOR_VIEW_STATE_LAYER_COLLISION) ? (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_ALL) : 0;
     if( coll )

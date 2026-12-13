@@ -1373,6 +1373,7 @@ verb_collision(struct AgentCtx* ctx)
     AgentJsonW_KInt(out, "strokes", stats->strokes);
     AgentJsonW_KInt(out, "rasters", stats->rasters);
     AgentJsonW_KInt(out, "truncated", stats->truncated);
+    AgentJsonW_KInt(out, "culled", stats->culled);
     AgentJsonW_KInt(out, "frame_us", stats->frame_us);
     AgentJsonW_KInt(out, "raster_builds", stats->builds);
     {

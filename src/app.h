@@ -4266,6 +4266,8 @@ struct AppCollOverlayStats
     int strokes;
     int rasters;
     int truncated;
+    /** Items not pushed because they fall outside the World view's rect. */
+    int culled;
     int frame_us;
     uint32_t builds;
     /** The tile the inspector readout described, -1 none. */
