@@ -3124,6 +3124,16 @@ app_map_editor_app_close(struct App* app);
 void
 app_map_editor_side_app_register(struct App* app);
 
+/** An editor boot whose server starts as its own process (app.c, editor/
+ *  editor_server_child.h): once a frame until the server answers, then the
+ *  rest of the boot. Never waits. */
+void
+app_editor_child_poll(struct App* app);
+
+/** 1 while the editor server process is starting (the editor not open yet). */
+int
+app_editor_child_starting(void);
+
 /** The map editor's record; asserts there is one. For the editor code still
  *  in shared units (app_overlay.c, app_camera.c), past a query that said
  *  yes. */
