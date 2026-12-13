@@ -612,6 +612,7 @@ locs_flags_subject(
     int loc_id)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     self->flags_loc_id = loc_id;
     self->flags_name[0] = '\0';
@@ -619,8 +620,12 @@ locs_flags_subject(
     if( loc_id < 0 || !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return;
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record) == EDITOR_HOST_OK
-        && record.name && strlen(record.name) < sizeof(self->flags_name)
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record);
+    /* Still on its way: not this subject's answer yet, so the next frame
+     * asks again. */
+    if( status == EDITOR_HOST_BUSY )
+        self->flags_loc_id = -2;
+    if( status == EDITOR_HOST_OK && record.name && strlen(record.name) < sizeof(self->flags_name)
         && Editor_CfgOverlayKey(self->flags_key, "loc", record.name, NULL)
         && edp_ensure_doc(ui, EDITOR_DOC_CFG, self->flags_key) )
         snprintf(self->flags_name, sizeof(self->flags_name), "%s", record.name);

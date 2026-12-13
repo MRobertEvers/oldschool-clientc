@@ -53,6 +53,42 @@ enum Editor_IntentKind
     /** One document's SAVE (Editor_SaveDoc): no history bracket; in the
      *  queue so it is ordered with the edits and its failure is reported. */
     EDITOR_INTENT_SAVE,
+    /** A DOC_CREATE or SAVE_AS (Editor_CreateSquareBegin,
+     *  Editor_CopyRecordBegin): its own History row (marks around it) or, in
+     *  a stroke, part of that stroke's; its answer goes to its Editor_After. */
+    EDITOR_INTENT_CREATE,
+};
+
+struct Editor;
+
+/** What runs when a create or a copy is done: its status (the server's, or
+ *  IO_ERROR when the document it made could not be opened) and, for a copy,
+ *  the new record's id (-1 otherwise). `ctx` is the caller's bytes, copied
+ *  at the Begin. Runs from Editor_PumpFacts, outside the fact drain: it may
+ *  issue requests. */
+typedef void (*Editor_AfterFn)(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id);
+
+/** Creates and copies queued at once (Editor_CreateSquareBegin /
+ *  Editor_CopyRecordBegin): more is a caller issuing one per frame. */
+#define EDITOR_AFTERS_MAX 16
+#define EDITOR_AFTER_CTX_MAX 320
+
+struct Editor_After
+{
+    /** The request until its answer (0 then). */
+    uint32_t ticket;
+    int answered;
+    enum EditorHost_Status status;
+    int id;
+    /** The document it made, opened in the mirror before `done` runs. */
+    enum Editor_DocKind kind;
+    char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+    Editor_AfterFn done;
+    unsigned char ctx[EDITOR_AFTER_CTX_MAX];
 };
 
 /** Documents opened without waiting at once (Editor_OpenDocAsync). */
@@ -148,6 +184,12 @@ struct Editor
     int history_stroke;
     /** Editor_SaveAllBegin's request while it is in flight (0 none). */
     uint32_t save_ticket;
+    /** Creates and copies on their way (Editor_CreateSquareBegin,
+     *  Editor_CopyRecordBegin), oldest first; `afters_running` while one's
+     *  `done` runs. */
+    struct Editor_After afters[EDITOR_AFTERS_MAX];
+    int after_count;
+    int afters_running;
 
     /** The edit queue (editor.c): a ring of EDITOR_INTENTS_MAX, oldest at
      *  `intent_first`; `intent_open` 1 while the head's history bracket is
@@ -332,12 +374,48 @@ Editor_CreateSquare(
     const struct EditorHost_DocCreate* request);
 
 /**
+ * Editor_CreateSquare without waiting: the DOC_CREATE joins the edit queue
+ * (its History row after every edit still pending, a second create behind
+ * the first) and returns; when it is answered and the square is in the
+ * mirror, `done` runs with the status (Editor_AfterFn). OK when queued;
+ * otherwise the status at once (IO_ERROR: the link is gone or the queue is
+ * full) and `done` does not run. `ctx` (ctx_size <= EDITOR_AFTER_CTX_MAX
+ * bytes, may be NULL with 0) is copied. The window's path: the synchronous
+ * Editor_CreateSquare is for tests and an in-process server.
+ */
+enum EditorHost_Status
+Editor_CreateSquareBegin(
+    struct Editor* editor,
+    const struct EditorHost_DocCreate* request,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size);
+
+/**
  * Copy a loc / npc / obj definition (CFG "<type>:<name>") to `new_name` with
  * a fresh id: SAVE_AS on the authority (one undo step: the id line, the
  * client membership line, the new block with every field of the source),
  * then open "<type>:<new_name>" in this mirror. `out_id` (may be NULL) gets
  * the new id. EDITOR_HOST_REFUSED when the name is taken or not a name.
  */
+/** Editor_CopyRecord without waiting, as Editor_CreateSquareBegin: `done`
+ *  gets the new id once the copy is answered and open in the mirror. */
+enum EditorHost_Status
+Editor_CopyRecordBegin(
+    struct Editor* editor,
+    const char* type,
+    const char* name,
+    const char* new_name,
+    Editor_AfterFn done,
+    const void* ctx,
+    int ctx_size);
+
+/** What this window still waits for from its server, as a sentence (an edit
+ *  unanswered, a create or copy on its way, a document loading, a save), or
+ *  NULL when nothing: the agent's `wait until=idle`. */
+const char*
+Editor_BusyWith(const struct Editor* editor);
+
 enum EditorHost_Status
 Editor_CopyRecord(
     struct Editor* editor,

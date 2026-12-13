@@ -180,6 +180,8 @@ struct AcctName
     int id;
     char name[64];
     int wearpos;
+    /** 1 while the catalog's answer is on its way: asked again, not kept. */
+    int asking;
 };
 
 struct AccountsPanel
@@ -339,6 +341,8 @@ struct AccountsPanel
     char var_name[96];
     char find_text[96];
     char find_asked[96];
+    /** 1 while the var's detail line waits for its catalog record. */
+    int var_asking;
     int find_rest;
     struct AcctFind finds[ACCT_FIND_MAX];
     int find_count;
@@ -1113,15 +1117,19 @@ acct_obj_name(
     int id)
 {
     const struct EditorUiAppServices* services = &ui->app_services;
-    struct AcctName* slot;
+    struct AcctName* slot = NULL;
     char text[16];
 
-    for( int i = 0; i < self->obj_name_count; i++ )
+    for( int i = 0; i < self->obj_name_count && !slot; i++ )
         if( self->obj_names[i].id == id )
-            return &self->obj_names[i];
-    if( self->obj_name_count < ACCT_NAMES_MAX )
+        {
+            if( !self->obj_names[i].asking )
+                return &self->obj_names[i];
+            slot = &self->obj_names[i];
+        }
+    if( !slot && self->obj_name_count < ACCT_NAMES_MAX )
         slot = &self->obj_names[self->obj_name_count++];
-    else
+    else if( !slot )
     {
         slot = &self->obj_names[self->obj_name_next];
         self->obj_name_next = (self->obj_name_next + 1) % ACCT_NAMES_MAX;
@@ -1129,14 +1137,19 @@ acct_obj_name(
     slot->id = id;
     slot->name[0] = '\0';
     slot->wearpos = -1;
+    slot->asking = 0;
     snprintf(text, sizeof(text), "%d", id);
     if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, text, TORIRSMAPED_CATALOG_EXACT, 0, 1, &page)
-                == EDITOR_HOST_OK
-            && page.row_count > 0 && page.rows[0].id == id )
+        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, text,
+            TORIRSMAPED_CATALOG_EXACT, 0, 1, &page);
+        /* Still on its way: the slot keeps its place and asks again next
+         * frame (the cache's name meanwhile), instead of keeping a miss. */
+        slot->asking = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK && page.row_count > 0 && page.rows[0].id == id )
         {
             snprintf(slot->name, sizeof(slot->name), "%s", page.rows[0].name ? page.rows[0].name : "");
             for( int f = 0; f < page.rows[0].field_count; f++ )
@@ -1313,9 +1326,15 @@ acct_find_run(
     for( int k = 0; k < 2 && self->find_count < ACCT_FIND_MAX; k++ )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page)
-            == EDITOR_HOST_OK )
+        status =
+            Editor_HostMapEdCatalogQueryCached(&ui->editor->host, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page);
+        /* Still on its way: not this text's answer, so the tick asks again
+         * next frame (find_text is never "" here). */
+        if( status == EDITOR_HOST_BUSY )
+            self->find_asked[0] = '\0';
+        if( status == EDITOR_HOST_OK )
         {
             for( int i = 0; i < page.row_count && self->find_count < ACCT_FIND_MAX; i++ )
             {
@@ -1339,6 +1358,7 @@ acct_var_detail(
     char text[TORIRS_CHROME_LABEL_MAX];
     int32_t value;
 
+    self->var_asking = 0;
     if( self->var_kind == 0 )
     {
         ToriRSChrome_SetText(ui->chrome, self->label_var, "pick a var above (Find, or a saved varp)");
@@ -1357,10 +1377,14 @@ acct_var_detail(
         const char* basevar = "?";
         const char* start = "?";
         const char* end = "?";
+        enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
         memset(&record, 0, sizeof(record));
-        if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_VARBIT, self->var_id, "", &record)
-                   == EDITOR_HOST_OK )
+        if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+            status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_VARBIT, self->var_id,
+                "", &record);
+        /* Still on its way: the tick draws the line again until it is in. */
+        self->var_asking = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK )
         {
             for( int i = 0; i < record.field_count; i++ )
             {
@@ -1478,27 +1502,35 @@ acct_put_filter(
 }
 
 /** Ask the catalog for `filter`'s objs: the rows, with their names and wear
- *  positions. */
-static void
+ *  positions. 0 while the answer is on its way: no rows, and put_asked left
+ *  "" so the tick asks again. */
+static int
 acct_put_run(
     struct EditorUi* ui,
     struct AccountsPanel* self,
     const char* filter)
 {
     struct EditorHost_CatalogPage page;
+    enum EditorHost_Status status;
 
     self->put_count = 0;
     snprintf(self->put_asked, sizeof(self->put_asked), "%s", filter);
     if( !filter[0] )
-        return;
+        return 1;
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
         Editor_UiLog(ui, "accounts: the server has no catalog to find objs in");
-        return;
+        return 1;
     }
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX, &page)
-        == EDITOR_HOST_OK )
+    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX,
+        &page);
+    if( status == EDITOR_HOST_BUSY )
+    {
+        self->put_asked[0] = '\0';
+        return 0;
+    }
+    if( status == EDITOR_HOST_OK )
     {
         for( int i = 0; i < page.row_count && self->put_count < ACCT_PUT_MAX; i++ )
         {
@@ -1523,6 +1555,7 @@ acct_put_run(
         }
     }
     Editor_HostCatalogPageFree(&page);
+    return 1;
 }
 
 /** The finder's rows on screen: the game's icon, the pack name, the display
@@ -1977,6 +2010,8 @@ acct_find_tick(
         acct_find_run(ui, self);
         acct_set_rows(ui, self->list_find, self->find_count, acct_find_row, self);
     }
+    if( self->var_asking )
+        acct_var_detail(ui, self);
     if( strcmp(quest_typed, self->quest_find) != 0 )
     {
         snprintf(self->quest_find, sizeof(self->quest_find), "%s", quest_typed);
@@ -2359,8 +2394,14 @@ acct_activate(
         acct_put_filter(self, filter, sizeof(filter));
         if( strcmp(filter, self->put_asked) != 0 )
         {
-            acct_put_run(ui, self, filter);
             self->put_dirty = 1;
+            /* On its way: no row is put and nothing is said; Return again
+             * once the rows show (an agent verb is asked again by itself). */
+            if( !acct_put_run(ui, self, filter) )
+            {
+                Editor_HostMapEdNoteActionWaited();
+                return 1;
+            }
         }
         if( self->put_count == 0 )
             Editor_UiLog(ui, "accounts: no obj matches '%s'", self->put_text);

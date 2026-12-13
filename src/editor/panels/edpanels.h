@@ -783,10 +783,13 @@ Editor_Catalog_RecordName(
 /**
  * Copy the loc / npc / obj definition `name` (`kind` a
  * TORIRSMAPED_CATALOG_LOC..OBJ) to `new_name` with a fresh id: SAVE_AS on
- * the authority, one undo step (Editor_CopyRecord). On success the copy is
- * the pick and is open in this mirror; the console says what happened.
- * Returns 1 when the copy was made. The catalog's and the shell editor's
- * "Copy to new..." both end here.
+ * the authority, one undo step (Editor_CopyRecordBegin). Not waited for: it
+ * returns 1 once the copy is queued (behind the edits still pending; a
+ * second copy behind the first) and 0, saying why, when it is refused at
+ * once. When the server has answered and the copy is open in this mirror --
+ * a later frame -- the copy becomes the pick and the console says what
+ * happened (or why the server refused it). The catalog's and the shell
+ * editor's "Copy to new..." both end here.
  */
 int
 Editor_Catalog_CopyRecord(
@@ -794,6 +797,26 @@ Editor_Catalog_CopyRecord(
     uint32_t kind,
     const char* name,
     const char* new_name);
+
+/** What runs after a Copy to new's answer: `made` 1 when the copy is made
+ *  (it is the pick by then), 0 when the server refused it. `ctx` is the
+ *  caller's EDITOR_CATALOG_COPY_THEN_CTX bytes. */
+typedef void (*Editor_CatalogCopyThen)(
+    struct EditorUi* ui,
+    void* ctx,
+    int made);
+#define EDITOR_CATALOG_COPY_THEN_CTX 160
+
+/** Editor_Catalog_CopyRecord, and `then` once it is answered. */
+int
+Editor_Catalog_CopyRecordThen(
+    struct EditorUi* ui,
+    uint32_t kind,
+    const char* name,
+    const char* new_name,
+    Editor_CatalogCopyThen then,
+    const void* then_ctx,
+    int then_ctx_size);
 
 struct Editor_CatalogModel;
 

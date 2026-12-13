@@ -52,6 +52,7 @@ Editor_NpcDocOpen(
     const char* name)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
     char key[EDITOR_DOC_KEY_MAX];
     int authored = 0;
 
@@ -68,10 +69,15 @@ Editor_NpcDocOpen(
         return 0;
     snprintf(doc->name, sizeof(doc->name), "%s", name);
 
-    /* The layers: every server overlay the catalog says states the record. */
+    /* The layers: every server overlay the catalog says states the record.
+     * Still on its way: not opened (without them an edit would land in the
+     * wrong file); the action that asked runs again when it is in. */
     memset(&record, 0, sizeof(record));
-    if( (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
-        && Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, name, &record) == EDITOR_HOST_OK )
+    if( (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, name, &record);
+    if( status == EDITOR_HOST_BUSY )
+        return 0;
+    if( status == EDITOR_HOST_OK )
         for( int i = 0; i < record.source_count && doc->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 2; i++ )
         {
             const char* path = record.sources[i].path;

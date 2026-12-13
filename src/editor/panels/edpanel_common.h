@@ -141,6 +141,23 @@ edp_ensure_doc(
     enum Editor_DocKind kind,
     const char* key);
 
+/**
+ * A catalog record an ACTION needs (not a row it draws), without waiting:
+ * Editor_HostMapEdCatalogRecordCached. OK with the caller's own copy (free it
+ * with Editor_HostCatalogRecordFree), the server's status when it answered
+ * otherwise, or EDITOR_HOST_BUSY while it is on its way: then the action that
+ * asked (a widget's activation or a hotkey action) is remembered, as
+ * edp_ensure_doc remembers one, and RUNS again when the record is in
+ * (edp_edits_tick). The caller returns without acting on BUSY.
+ */
+enum EditorHost_Status
+edp_ensure_record(
+    struct EditorUi* ui,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
 /** 1 when the last edp_ensure_doc of `key` found it still on its way (not a
  *  failure: the action that asked runs again when it arrives). */
 int

@@ -173,6 +173,8 @@ test-cache-provider-invalidate fast
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow
 test-torirspack-incremental slow
+test-verb-waits slow
+  windows absent
 maped-session-play slow
   windows absent
 maped-live-e2e slow ports

@@ -59,16 +59,17 @@ The renderer-failure notice sits under the bar.
 
 The editor (wasm) and the server speak the maped wire over ONE WebSocket,
 `/s/<world>/maped/ws?tagged=1&key=<random>`: bytes arrive in the socket's
-handler between frames and nothing is polled. Every message carries its byte
-offset in its direction, for the one case a page cannot serve from a socket:
-a request the editor still waits for inside a C call (`await_ticket` in
-editor/editor_host_remote.c -- today `hello`, `open_doc`, `catalog_rpc`,
-`rpc_status` (Save and the other status requests), `remote_square_list`,
-`remote_square_load`, `Editor_HostMapEdSquareOpen`). While such a call waits
-and nothing is pending, the page makes a synchronous POST `/maped/sync` with
-the offsets; the service answers from the offset the page has, and the
-socket's copies are dropped by offset. Asynchronous requests never take that
-path. `?maped_transport=xhr` keeps the old one-XHR-per-frame pipe, for
+handler between frames and nothing is polled. The editor never waits for an
+answer inside a C call (a page cannot receive while one runs): the window
+dials without waiting for HELLO (Editor_HostOpenMapEdDialBegin), and every
+request -- documents, saves, catalog lookups, creates and copies -- is asked
+and taken on a later frame. A call that would still wait is refused at once
+on the web and says so once per request in the console
+(`editor: web-sync-wait: <REQUEST> ... refused`); the browser test asserts
+there is none, and that the page made no synchronous read. Every message
+still carries its byte offset in its direction: the old synchronous read
+(POST `/maped/sync` while a C call waits) is built only with
+`-DTORIRS_MAPED_WEB_SYNC`, for comparison. `?maped_transport=xhr` keeps the old one-XHR-per-frame pipe, for
 comparison. `--test-latency-ms N` delays every relayed editor-wire message
 by N ms in each direction (a stand-in for a network).
 
@@ -87,8 +88,8 @@ interval, input = key press to the next frame):
 
 With the XHR pipe every frame waits a round trip, so the frame rate falls with
 the network; on the socket it does not move. (A request the editor still
-waits for -- a Save, a square load -- still costs a round trip while it
-waits.)
+waits for -- a Save, a square load -- answers a round trip later, and the
+window keeps drawing meanwhile.)
 
 ## Play tabs
 
@@ -240,9 +241,10 @@ per user, quotas and sandboxing of the session stacks.
 
 ## Not there yet
 
-- Seven editor calls still wait inside C (listed under "The editor's link"),
-  so a synchronous read remains while one of them waits; converting them to
-  the pending pattern is the editor link's own work (package y3).
+- A few rarely used native actions still wait for their server (the
+  encounter, scene and shop builders' Settle, Copy square with its spawns,
+  the instance helper, the Palette's New floor); on the web they are refused
+  with a `web-sync-wait` line instead.
 - Play tabs log in by name on the `--dev` server (no password check); the
   design's one-time tickets are not built.
 - One content tree and one token per service; no per-user checkouts.

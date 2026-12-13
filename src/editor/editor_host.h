@@ -512,6 +512,35 @@ Editor_HostOpenMapEdTcp(
     uint32_t join_group);
 
 /**
+ * Editor_HostOpenMapEdTcp without the wait: the link is made and HELLO sent,
+ * and the host is usable for nothing but Editor_HostMapEdConnectPoll until
+ * that answers 1 (as Editor_HostOpenMapEdTcpBegin). On the web the link is
+ * the page's socket to its session service (`server_host` is a label there);
+ * natively the connect to `server_host` is made here. 0 when nothing could be
+ * reached. The window's way in (app.c); Editor_HostOpenMapEdTcp, which waits
+ * for the answer, is the command-line tool's.
+ */
+int
+Editor_HostOpenMapEdDialBegin(
+    struct EditorHost* host,
+    const char* server_host,
+    int port,
+    int role,
+    uint32_t join_group);
+
+/**
+ * Says the process is an editor WINDOW (app.c, at boot): a request waited for
+ * inside a call (the synchronous shim) is then a fault, not a slow path --
+ * on the web it is refused at once (a page cannot receive while C waits:
+ * "editor: web-sync-wait: <REQUEST> ..."), and natively a wait for a server in
+ * another process is logged as an error once per request (and asserts in a
+ * debug build run with TORIRS_MAPED_WAIT_STRICT=1). Unit tests and
+ * torirsmapedctl never call it.
+ */
+void
+Editor_HostMapEdSetWindow(int window);
+
+/**
  * A second connection to the embedded server another MapEd host owns —
  * a process holding several connections is the design, not a trick. `role`
  * is enum ToriRSMapEdRole; `join_group` non-zero joins the peer's Client
@@ -696,6 +725,14 @@ Editor_HostMapEdDocClose(
     enum Editor_DocKind kind,
     const char* key);
 
+/** DOC_CLOSE without waiting for its answer (thrown away when it comes): a
+ *  close the window does not wait for. 0 when the link refused it. */
+int
+Editor_HostMapEdDocCloseSend(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
 /** Save one document server-side. Returns 1 when it was written, 0 when it
  *  had nothing unsaved, -1 when the server is read-only or the save failed.
  *  FACT_SAVED tells every mirror what landed. */
@@ -766,6 +803,22 @@ Editor_HostMapEdSaveAs(
     const char* key,
     const char* new_key,
     int* out_id);
+
+/** DOC_CREATE and SAVE_AS without waiting: the ticket (0 when the link
+ *  refused), answered by FACT_STATUS (SAVE_AS's count field the new id), taken
+ *  with Editor_HostMapEdStatusTake. The editor's queue (Editor_CreateSquareBegin,
+ *  Editor_CopyRecordBegin) is their caller. */
+uint32_t
+Editor_HostMapEdDocCreateBegin(
+    struct EditorHost* host,
+    const struct EditorHost_DocCreate* request);
+
+uint32_t
+Editor_HostMapEdSaveAsBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* new_key);
 
 /** Submit one edit. OK means the authority applied it and the echo is on
  *  its way; ABSENT means the square was never opened server-side. */
@@ -1558,6 +1611,34 @@ Editor_HostMapEdAskQuery(
     uint32_t page_size,
     enum EditorHost_Status* out_status,
     const struct EditorHost_CatalogPage** out_page);
+
+/**
+ * The same cache, in the shape of the synchronous calls
+ * (Editor_HostMapEdCatalogRecord / Query): the caller gets its OWN decoded
+ * copy and frees it with Editor_HostCatalogRecordFree / PageFree as before,
+ * so a call site changes its function name and nothing else. While the first
+ * answer is on its way it answers EDITOR_HOST_BUSY (and an empty record):
+ * "ask again shortly", which is what a panel asking every frame does. A site
+ * whose ACTION needs the answer (not a row it draws) must not take BUSY as
+ * "not found": it asks first and acts on the frame the answer is in.
+ */
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogQueryCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page);
 
 /**
  * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the
