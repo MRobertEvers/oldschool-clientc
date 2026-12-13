@@ -283,6 +283,7 @@ whole, under its locks, and applies what changed all or nothing
    | obj | `ToriRSServer_ContentReloadObjs`: `ToriRSServer_ObjInfoFree` + `Load`, the bands' requirement rows | none: inventories, stacks and worn slots hold ids |
    | underlay, overlay (floors) | nothing: the server reads no floor record | every player is owed a REBUILD: a client bakes floor colours, textures and blending into its terrain and minimap at scene build |
    | mapelement (35) | nothing: the server keeps no map element table | none: a client resolves an icon's element when it draws it |
+   | enum, param | `ToriRSServer_ContentReloadEnums` / `...Params`: loaded into new tables, then swapped (the old kept whole if the pack does not load) | the two tables derived from enums (quest progress, settings) key on an enum generation too; a NEW enum or param name is still a restart (names are read at boot), refused by the reload's classification with the record named |
 
    Each of the three checks the whole kind against the open pack FIRST (every
    client record decodes with the client codec, every band decodes whole against
@@ -293,8 +294,9 @@ whole, under its locks, and applies what changed all or nothing
    `config: loc 1 of 1 group(s) replaced: 1 player(s) owed a REBUILD`, or
    `config: loc 0 of 1 group(s) replaced: <why>; the running table is kept`.
 
-   Still restart-only (answer 0, reason in the restart row): param, enum, varp,
-   inv, idk (read at boot with the content symbols), varbit (the bank's ranges
+   Still restart-only (answer 0, reason in the restart row, which names the
+   kind and the changed records): varp, inv, idk (read at boot with the
+   content symbols), varbit (the bank's ranges
    and the varp layout are derived from it), dbrow/dbtable (loaded once with the
    symbols), the name tables (128+), and every other kind the server keeps no
    table of.
