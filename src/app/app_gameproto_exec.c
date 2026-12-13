@@ -2138,7 +2138,9 @@ exec_control_cache_invalidate(
     /* The world map bakes floor colours and the icons its tiles carry into
      * each region it has drawn: those bakes go, and the open map bakes the
      * visible regions again from the rebuilt records. */
-    if( index == 2 && evicted > 0 && exec_invalidate_names_worldmap_kind(frame, count) )
+    if( (index == 2 && evicted > 0 && exec_invalidate_names_worldmap_kind(frame, count)) ||
+        (evicted > 0 && (index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GEOGRAPHY ||
+                         index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GROUND)) )
         App_WorldMapForgetBakes(ctx->app);
     if( ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") )
         TORIRS_REPORT("cache invalidate: index %d, %d archive(s): %d dropped, %d until the next "

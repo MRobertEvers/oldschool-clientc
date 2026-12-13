@@ -2912,6 +2912,37 @@ CacheProvider_InvalidateArchive(
         cache_provider_reprime_prime(provider, index);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
+    /* Index 18 / 20: a world map region's geography or ground, regenerated
+     * from edited squares. The decoded regions the map holds go (the map
+     * releases each one once baked, so only regions in flight are here); the
+     * client's world map drops its bakes too (App_WorldMapForgetBakes), and
+     * the regions on screen are read and baked again. */
+    if( index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GEOGRAPHY || index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GROUND )
+    {
+        if( provider->worldmap_geography_cache )
+        {
+            struct HMapIter* iter = hmap_iter_new(provider->worldmap_geography_cache);
+            struct MapEntry_ProviderWorldMapGeography* entry;
+
+            while( (entry = (struct MapEntry_ProviderWorldMapGeography*)hmap_iter_next(iter)) )
+            {
+                if( !entry->geography )
+                    continue;
+                RSCache_WorldMapGeographyFreeInplace(entry->geography);
+                ToriMem_Free(ToriMem_Assets(), entry->geography);
+                entry->geography = NULL;
+            }
+            hmap_iter_free(iter);
+            cache_provider_hmap_free(provider->worldmap_geography_cache);
+            provider->worldmap_geography_cache = cache_provider_hmap_new(
+                sizeof(struct MapEntry_ProviderWorldMapGeography), CACHE_PROVIDER_WORLDMAP_GEOGRAPHY_CAPACITY);
+        }
+        if( provider->vtable && provider->vtable->InvalidateArchive )
+            provider->vtable->InvalidateArchive(provider, index, archive);
+        if( provider->archive_invalidate_hook )
+            provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
+        return CACHE_PROVIDER_INVALIDATE_EVICTED;
+    }
     /* Index 5: the map squares (an m<x>_<z> terrain or l<x>_<z> locs
      * archive). The REBUILD the server owes after a square reload re-reads
      * the squares through the IO layer, so every copy of the old bytes goes:

@@ -263,6 +263,9 @@ test_floors_and_mapelements(void)
               bank->sprite_id == 1203,
           "the old element is retired, still readable this frame");
     check(log.calls == 3 && log.archive == RSCACHE_DAT2_CONFIG_KIND_AREA, "the IO layer's hook hears 2/35");
+    check(CacheProvider_InvalidateArchive(&provider, 18, 12850) == CACHE_PROVIDER_INVALIDATE_EVICTED &&
+              log.calls == 4 && log.index == 18,
+          "CACHE_INVALIDATE 18/<region> (regenerated world map geography) evicts, the hook hears it");
 
     CacheProvider_FreeEngineCaches(&provider);
     check(provider.retired_flotype_count == 0 && provider.retired_mapelement_count == 0,
