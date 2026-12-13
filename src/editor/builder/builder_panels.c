@@ -1772,6 +1772,7 @@ bp_open(
     const char* text = NULL;
     size_t length = 0;
     struct Builder_ExistingList* existing;
+    int listed;
 
     if( !Builder_NameValid(name) )
     {
@@ -1785,15 +1786,26 @@ bp_open(
         bp_status(ui, self, "no world folder to write in (no world, no meta.ini)");
         return 0;
     }
-    memset(&self->record, 0, sizeof(self->record));
-    if( self->services.record
-        && !self->services.record(self->services.user_data, self->subject, name, -1, &self->record) )
     {
-        char line[160];
-        snprintf(line, sizeof(line), "no %s named %s in the catalog",
-                 self->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
-        bp_status(ui, self, line);
-        return 0;
+        struct Builder_RecordInfo record;
+        int found = 1;
+
+        memset(&record, 0, sizeof(record));
+        if( self->services.record )
+            found = self->services.record(self->services.user_data, self->subject, name, -1, &record);
+        /* On its way: the subject that is open stays, and the open runs
+         * again when the record is in, so nothing is said. */
+        if( found < 0 )
+            return 0;
+        self->record = record;
+        if( !found )
+        {
+            char line[160];
+            snprintf(line, sizeof(line), "no %s named %s in the catalog",
+                     self->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
+            bp_status(ui, self, line);
+            return 0;
+        }
     }
 
     /* Another subject: the last one's Problems rows and name answers go. */
@@ -1877,8 +1889,8 @@ bp_open(
     }
     existing = self->existing;
     memset(existing, 0, sizeof(*existing));
-    if( self->services.triggers
-        && self->services.triggers(self->services.user_data, name, existing) )
+    listed = self->services.triggers ? self->services.triggers(self->services.user_data, name, existing) : 0;
+    if( listed > 0 )
     {
         if( Builder_FindConflicts(self->model, existing->rows, existing->count, &self->issues) > 0 )
             self->read_only = 1;
@@ -1910,8 +1922,12 @@ bp_open(
     {
         ToriMem_Free(ToriMem_Editor(), self->existing);
         self->existing = NULL;
+        /* < 0: the catalog's list was still on its way (it is not waited
+         * for); the subject opens with this warning, and opening it again
+         * finds the list in. */
         Builder_IssueAdd(&self->issues, BUILDER_ISSUE_WARNING, "subject",
-                         "no catalog: duplicate triggers are not checked until Check");
+                         listed < 0 ? "catalog busy: triggers not checked yet; open the subject again"
+                                    : "no catalog: duplicate triggers are not checked until Check");
     }
 
     {
@@ -2725,11 +2741,14 @@ bp_activate(
         if( name[0] == '#' )
         {
             struct Builder_RecordInfo info;
+            int found = 0;
             memset(&info, 0, sizeof(info));
-            if( self->services.record
-                && self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) )
+            if( self->services.record )
+                found = self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info);
+            /* < 0 on its way: the click runs again when it is in. */
+            if( found > 0 )
                 bp_open(ui, self, info.name);
-            else
+            else if( found == 0 )
                 bp_status(ui, self, "the selection is not in the catalog");
             return 1;
         }
@@ -3051,8 +3070,9 @@ bp_open_selection(
     {
         struct Builder_RecordInfo info;
         memset(&info, 0, sizeof(info));
+        /* <= 0: none, or on its way (asked again next frame). */
         if( !self->services.record
-            || !self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) )
+            || self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) <= 0 )
             return;
         copy_text(name, sizeof(name), info.name);
     }
@@ -3481,6 +3501,8 @@ struct shell_panel
      * the answer is for ("" none yet). */
     char resolved_var[sizeof(((struct Builder_Shell*)0)->var)];
     int resolved_found;
+    /* The last ask found the catalog's answer still on its way. */
+    int resolved_busy;
     int resolved_kind;
     int resolved_id;
     /* A state fact arrived before the var was resolved: sp_tick applies it. */
@@ -3731,6 +3753,11 @@ sp_apply(
 
 /* ---- var names through the catalog ---------------------------------------- */
 
+/* Set by the two answers below when the catalog's record was still on its
+ * way: Builder_VarNames has no word for "not yet", so a caller that
+ * remembers a miss reads this right after asking. */
+static int g_var_catalog_busy;
+
 static uint32_t
 var_catalog_kind(int kind)
 {
@@ -3745,12 +3772,14 @@ var_catalog_id(
 {
     struct EditorUi* ui = user;
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     int id = -1;
 
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), -1, name, &record)
-            == EDITOR_HOST_OK
-        && record.name && strcmp(record.name, name) == 0 )
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, var_catalog_kind(kind), -1, name, &record);
+    if( status == EDITOR_HOST_BUSY )
+        g_var_catalog_busy = 1;
+    if( status == EDITOR_HOST_OK && record.name && strcmp(record.name, name) == 0 )
         id = record.id;
     Editor_HostCatalogRecordFree(&record);
     return id;
@@ -3766,12 +3795,14 @@ var_catalog_name(
 {
     struct EditorUi* ui = user;
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     int found = 0;
 
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), id, "", &record)
-            == EDITOR_HOST_OK
-        && record.name && record.name[0] && strlen(record.name) < out_size )
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, var_catalog_kind(kind), id, "", &record);
+    if( status == EDITOR_HOST_BUSY )
+        g_var_catalog_busy = 1;
+    if( status == EDITOR_HOST_OK && record.name && record.name[0] && strlen(record.name) < out_size )
     {
         snprintf(out, out_size, "%s", record.name);
         found = 1;
@@ -3834,6 +3865,7 @@ sp_var_resolve(
     int* kind,
     int* id)
 {
+    self->resolved_busy = 0;
     if( !self->has_shell )
         return 0;
     if( strcmp(self->resolved_var, self->shell.var) != 0 )
@@ -3842,9 +3874,14 @@ sp_var_resolve(
 
         sp_var_names(ui, self, &names);
         snprintf(self->resolved_var, sizeof(self->resolved_var), "%s", self->shell.var);
+        g_var_catalog_busy = 0;
         self->resolved_found = Builder_VarNameId(&names, self->shell.var, &self->resolved_kind,
                                                  &self->resolved_id);
-        if( !self->resolved_found )
+        self->resolved_busy = !self->resolved_found && g_var_catalog_busy;
+        /* Still on its way is not a miss: not remembered, asked again. */
+        if( self->resolved_busy )
+            self->resolved_var[0] = '\0';
+        else if( !self->resolved_found )
             sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
     }
     *kind = self->resolved_kind;
@@ -3902,6 +3939,9 @@ sp_publish_preview(
 
     if( !sp_var_resolve(ui, self, &kind, &id) )
     {
+        /* On its way: the frame loop asks again next frame. */
+        if( self->resolved_busy )
+            return;
         /* Remembered: the frame loop does not ask again until the knob or
          * the var changes (the status line already says why). */
         self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
@@ -4132,6 +4172,8 @@ sp_tick(
         self->preview_sync_pending = 0;
         if( sp_var_resolve(ui, self, &kind, &id) )
             sp_preview_apply(ui, self, kind, id);
+        else if( self->resolved_busy )
+            self->preview_sync_pending = 1;
     }
     /* Scrubbing: the knob's value while it is dragged (the slider itself
      * activates only on the release) is published as it changes, so every

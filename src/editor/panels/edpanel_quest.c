@@ -174,8 +174,9 @@ quest_catalog_record(
     int source = -1;
 
     (void)summary_size;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &record) != EDITOR_HOST_OK )
+    /* Still on its way: missing for now, and the Open that asked reads the
+     * board again when it is in (edp_ensure_record). */
+    if( edp_ensure_record(ui, kind, -1, name, &record) != EDITOR_HOST_OK )
         return 0;
     out_where[0] = '\0';
     out_summary[0] = '\0';
@@ -213,9 +214,15 @@ quest_catalog_triggers(
     for( ;; )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page)
-            != EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
+            page_index, 0, &page);
+        /* Still on its way (not waited for): the rows so far, and an agent
+         * verb that read the board asks again once it is in. */
+        if( status == EDITOR_HOST_BUSY )
+            Editor_HostMapEdNoteActionWaited();
+        if( status != EDITOR_HOST_OK )
             return count;
         for( int i = 0; i < page.row_count && count < max; i++ )
         {

@@ -191,9 +191,11 @@ actions_loc_absent(
         snprintf(name, sizeof(name), "%.28s (loc %d)", ui->tools.pick_name, loc_id);
     if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
+        /* Only the sentence's name: not waited for, the refusal stands
+         * either way ("loc N" while the record is on its way). */
         struct EditorHost_CatalogRecord record;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record)
+        if( Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record)
                 == EDITOR_HOST_OK
             && record.name && record.name[0] )
             snprintf(name, sizeof(name), "%.28s (loc %d)", record.name, loc_id);

@@ -129,7 +129,7 @@ lanerecs_resolve(
     if( kind == TORIRSMAPED_CATALOG_KIND_COUNT )
         return -1;
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecord(&g_lanerecs.editor->host, kind, -1, name, &record);
+    status = Editor_HostMapEdCatalogRecordCached(&g_lanerecs.editor->host, kind, -1, name, &record);
     if( status == EDITOR_HOST_OK )
         id = record.id;
     else if( status == EDITOR_HOST_BUSY )

@@ -12,6 +12,7 @@
 #include "editor/editor_doc.h"
 #include "editor/editor_spawn.h"
 #include "editor/map_editor_ghost.h"
+#include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanel_npcdoc.h"
 #include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
@@ -159,6 +160,8 @@ session_record_unsaved(
     return 1;
 }
 
+/** Builder_Services.record: 1 found, 0 not, -1 while the catalog's record is
+ *  on its way. */
 static int
 session_record(
     void* user_data,
@@ -169,6 +172,7 @@ session_record(
 {
     struct Editor* editor = session_editor(user_data);
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     uint32_t kind = subject == BUILDER_SUBJECT_NPC ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_LOC;
 
     assert(name);
@@ -184,8 +188,12 @@ session_record(
         snprintf(out->name, sizeof(out->name), "%s", name);
         return 1;
     }
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&editor->host, kind, id, name, &record) != EDITOR_HOST_OK )
+    /* Not waited for: -1 while it is on its way, and the action that asked
+     * runs again when it is in (edp_ensure_record). */
+    status = edp_ensure_record(user_data, kind, id, name, &record);
+    if( status == EDITOR_HOST_BUSY )
+        return -1;
+    if( status != EDITOR_HOST_OK )
         return subject == BUILDER_SUBJECT_NPC && name[0] ? session_record_unsaved(user_data, name, out) : 0;
     out->found = 1;
     out->id = record.id;
@@ -300,10 +308,14 @@ session_triggers(
     snprintf(filter, sizeof(filter), "subject=%s", subject);
     for( ;; )
     {
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
-                                         page_index, 0, &page)
-            != EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogQueryCached(&editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
+                                                    page_index, 0, &page);
+        /* -1 while a page is on its way: not "no catalog". */
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
             return 0;
         for( int i = 0; i < page.row_count && out->count < BUILDER_EXISTING_MAX; i++ )
         {
@@ -331,7 +343,8 @@ session_triggers(
 }
 
 /** Is `name` one exact record of catalog kind `kind`? 1, 0, or -1 when
- *  the catalog cannot be asked. */
+ *  the catalog cannot be asked or its answer is still on its way (the lint
+ *  asks again). */
 static int
 session_catalog_has(
     struct Editor* editor,
@@ -342,7 +355,7 @@ session_catalog_has(
     int found = 0;
 
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&editor->host, kind, name, TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
+    if( Editor_HostMapEdCatalogQueryCached(&editor->host, kind, name, TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
         != EDITOR_HOST_OK )
         return -1;
     for( int i = 0; i < page.row_count && !found; i++ )

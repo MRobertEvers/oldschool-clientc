@@ -231,6 +231,25 @@ edp_edits_tick(struct EditorUi* ui)
             ui->edits_wait.deferred_key[0] ? " (the action runs when it is in)" : "");
         ui->edits_wait.opening[0] = '\0';
     }
+    if( ui->edits_wait.deferred_record )
+    {
+        enum EditorHost_Status status;
+        const struct EditorHost_CatalogRecord* record = NULL;
+        if( Editor_HostMapEdAskRecord(&ui->editor->host, ui->edits_wait.deferred_record_kind,
+                ui->edits_wait.deferred_record_id, ui->edits_wait.deferred_record_name, &status, &record)
+            && status != EDITOR_HOST_BUSY )
+        {
+            int const widget = ui->edits_wait.deferred_widget_plus1 - 1;
+            int const action = ui->edits_wait.deferred_action_plus1 - 1;
+            ui->edits_wait.deferred_record = 0;
+            ui->edits_wait.deferred_widget_plus1 = 0;
+            ui->edits_wait.deferred_action_plus1 = 0;
+            if( widget >= 0 )
+                ui->chrome->activated = widget; /* dispatched on the next frame, as a click is */
+            else if( action >= 0 && ui->edits_wait.action_runner )
+                (void)ui->edits_wait.action_runner(ui, action);
+        }
+    }
     if( ui->edits_wait.deferred_key[0] )
     {
         int const opened =
@@ -348,6 +367,7 @@ edp_ensure_doc(
                 ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
             ui->edits_wait.deferred_kind = (int)kind;
             snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
+            ui->edits_wait.deferred_record = 0;
         }
         if( opened == 0 )
         {
@@ -356,6 +376,44 @@ edp_ensure_doc(
         }
         return opened > 0;
     }
+}
+
+enum EditorHost_Status
+edp_ensure_record(
+    struct EditorUi* ui,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    enum EditorHost_Status status;
+
+    assert(ui);
+    assert(name);
+    assert(out_record);
+    memset(out_record, 0, sizeof(*out_record));
+    if( !ui->editor )
+        return EDITOR_HOST_UNSUPPORTED;
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, id, name, out_record);
+    if( status != EDITOR_HOST_BUSY )
+        return status;
+    /* On its way (or the catalog still being read): the action that asked
+     * runs again when the answer is in, as for a document. */
+    if( !Editor_HostMapEdAgentVerbIsRunning()
+        && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
+    {
+        ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
+        ui->edits_wait.deferred_action_plus1 =
+            ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+        ui->edits_wait.deferred_key[0] = '\0';
+        ui->edits_wait.deferred_record = 1;
+        ui->edits_wait.deferred_record_kind = kind;
+        ui->edits_wait.deferred_record_id = name[0] ? -1 : id;
+        snprintf(ui->edits_wait.deferred_record_name, sizeof(ui->edits_wait.deferred_record_name), "%s", name);
+    }
+    snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", name[0] ? name : "a record");
+    Editor_HostMapEdNoteActionWaited();
+    return EDITOR_HOST_BUSY;
 }
 
 int

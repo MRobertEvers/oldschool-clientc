@@ -727,9 +727,10 @@ instance_key_order(const char* key)
 /**
  * The name of a loc record's category ("dairy_churn"), into `out`; "" when
  * it has none. A dumped record states it as the category's id (category=1175),
- * which the catalog's category pack names.
+ * which the catalog's category pack names. 0 while that category's record
+ * is on its way, else 1.
  */
-static void
+static int
 instance_loc_category(
     struct EditorUi* ui,
     const struct EditorHost_CatalogRecord* record,
@@ -745,16 +746,19 @@ instance_loc_category(
         if( strcmp(record->fields[f].key, "category") == 0 )
             value = record->fields[f].value ? record->fields[f].value : "";
     if( !value[0] || strcmp(value, "default") == 0 || strcmp(value, "null") == 0 )
-        return;
+        return 1;
     id = strtol(value, &end, 10);
     if( end && end != value && *end == '\0' )
     {
         struct EditorHost_CatalogRecord category;
+        enum EditorHost_Status status = EDITOR_HOST_ABSENT;
         memset(&category, 0, sizeof(category));
-        if( id >= 0
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "", &category)
-                   == EDITOR_HOST_OK
-            && category.name )
+        if( id >= 0 )
+            status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "",
+                &category);
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK && category.name )
             snprintf(out, out_size, "%s", category.name);
         Editor_HostCatalogRecordFree(&category);
     }
@@ -762,6 +766,7 @@ instance_loc_category(
         snprintf(out, out_size, "%s", value);
     if( !Editor_InstanceLocNameValid(out) )
         out[0] = '\0';
+    return 1;
 }
 
 /**
@@ -793,7 +798,14 @@ instance_name_fact(
         return fact;
     snprintf(fact->name, sizeof(fact->name), "%s", name);
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &record);
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, -1, name, &record);
+    /* Still on its way: UNCHECKED this frame, and not remembered, so the
+     * form asks again next frame. */
+    if( status == EDITOR_HOST_BUSY )
+    {
+        fact->name[0] = '\0';
+        return fact;
+    }
     if( status == EDITOR_HOST_OK )
     {
         fact->state = EDITOR_INSTANCE_NAME_KNOWN;
@@ -812,8 +824,8 @@ instance_name_fact(
     }
     else if( status == EDITOR_HOST_ABSENT )
         fact->state = EDITOR_INSTANCE_NAME_ABSENT;
-    if( trigger && status == EDITOR_HOST_OK )
-        instance_loc_category(ui, &record, fact->category, sizeof(fact->category));
+    if( trigger && status == EDITOR_HOST_OK && !instance_loc_category(ui, &record, fact->category, sizeof(fact->category)) )
+        fact->name[0] = '\0'; /* the category on its way: asked again next frame */
     Editor_HostCatalogRecordFree(&record);
     if( trigger )
     {
@@ -1285,9 +1297,9 @@ instance_open_selection(
         || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return;
     first = &ui->tools.locs[0];
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record)
-            == EDITOR_HOST_OK
+    /* On its way: the dialog opens with the field as it is, and the open
+     * runs again when the record is in (edp_ensure_record). */
+    if( edp_ensure_record(ui, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record) == EDITOR_HOST_OK
         && record.name && Editor_InstanceLocNameValid(record.name) )
     {
         self->selected_loc_id = first->loc_id;

@@ -444,20 +444,28 @@ shop_cost_slot(
 }
 
 /** Ask the catalog for `obj`'s record and remember its cost (1, the obj
- *  default, when the record states none). */
+ *  default, when the record states none). SHOP_COST_UNKNOWN, remembered as
+ *  nothing, while the record is on its way: `action` (Check) is then run
+ *  again when it is in (edp_ensure_record); a row drawn asks next frame. */
 static int
 shop_fetch_cost(
     struct EditorUi* ui,
-    struct shop_cost* slot)
+    struct shop_cost* slot,
+    int action)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     const char* cost;
 
     if( !shop_catalog(ui) )
         return SHOP_COST_UNKNOWN;
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj, &record)
-        != EDITOR_HOST_OK )
+    status = action ? edp_ensure_record(ui, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj, &record)
+                    : Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj,
+                          &record);
+    if( status == EDITOR_HOST_BUSY )
+        return SHOP_COST_UNKNOWN;
+    if( status != EDITOR_HOST_OK )
     {
         slot->cost = SHOP_COST_ABSENT;
         return slot->cost;
@@ -591,9 +599,13 @@ shop_ops(
     if( owner[0] && shop_catalog(ui) )
     {
         struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, owner, &record)
-            == EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, owner, &record);
+        /* Still on its way: the plain names for now, asked again next frame. */
+        if( status == EDITOR_HOST_BUSY )
+            self->ops_asked = 0;
+        if( status == EDITOR_HOST_OK )
         {
             for( int op = 0; op < 5; op++ )
             {
@@ -617,7 +629,8 @@ shop_ops(
 /* ---- open ------------------------------------------------------------------------- */
 
 /** The generator's pair of `key`, through the catalog's [label,<key>_open]:
- *  its .rs2 and the .inv beside it (<area>/scripts -> <area>/configs). */
+ *  its .rs2 and the .inv beside it (<area>/scripts -> <area>/configs). -1
+ *  while the catalog's answer is on its way. */
 static int
 shop_find_generated(
     struct EditorUi* ui,
@@ -626,6 +639,7 @@ shop_find_generated(
     char* out_inv)
 {
     struct EditorHost_CatalogPage page;
+    enum EditorHost_Status status;
     char filter[EDITOR_SHOP_KEY_MAX + 16];
     int found = 0;
 
@@ -633,9 +647,14 @@ shop_find_generated(
         return 0;
     snprintf(filter, sizeof(filter), "label,%s_open", key);
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, TORIRSMAPED_CATALOG_EXACT,
-            0, 0, &page)
-        != EDITOR_HOST_OK )
+    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter,
+        TORIRSMAPED_CATALOG_EXACT, 0, 0, &page);
+    if( status == EDITOR_HOST_BUSY )
+    {
+        Editor_HostMapEdNoteActionWaited(); /* an agent verb asks again */
+        return -1;
+    }
+    if( status != EDITOR_HOST_OK )
         return 0;
     for( int i = 0; i < page.row_count && !found; i++ )
     {
@@ -702,6 +721,10 @@ Editor_Shop_Open(
     struct ShopPanel* self;
     char why[256];
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
+    char kept_rs2[EDITOR_DOC_KEY_MAX];
+    char kept_inv[EDITOR_DOC_KEY_MAX];
+    uint32_t kept_rs2_revision;
+    uint32_t kept_inv_revision;
     int read;
 
     assert(ui);
@@ -725,6 +748,10 @@ Editor_Shop_Open(
         return 0;
     }
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
+    memcpy(kept_rs2, self->rs2_key, sizeof(kept_rs2));
+    memcpy(kept_inv, self->inv_key, sizeof(kept_inv));
+    kept_rs2_revision = self->rs2_revision;
+    kept_inv_revision = self->inv_revision;
     Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
     read = shop_read_pair(ui, self, why, sizeof(why));
     if( read < 0 )
@@ -737,8 +764,23 @@ Editor_Shop_Open(
                              "writes it to server/scripts/%s/" EDITOR_SHOP_DIR "/%s/",
                 key, self->rs2_key + 4, root, key);
     }
-    if( read < 0 && shop_find_generated(ui, key, self->rs2_key, self->inv_key) )
-        read = shop_read_pair(ui, self, why, sizeof(why));
+    if( read < 0 )
+    {
+        int const generated = shop_find_generated(ui, key, self->rs2_key, self->inv_key);
+        if( generated < 0 )
+        {
+            /* The catalog's answer is on its way: not "no such shop". The
+             * shop that was open stays as it was, and Open asked again finds
+             * the answer in. */
+            memcpy(self->rs2_key, kept_rs2, sizeof(kept_rs2));
+            memcpy(self->inv_key, kept_inv, sizeof(kept_inv));
+            self->rs2_revision = kept_rs2_revision;
+            self->inv_revision = kept_inv_revision;
+            return 0;
+        }
+        if( generated > 0 )
+            read = shop_read_pair(ui, self, why, sizeof(why));
+    }
     if( read == 0 )
     {
         self->open = 0;
@@ -787,7 +829,10 @@ shop_problem(
     self->problem_count++;
 }
 
-/** The model's refusals and the catalog's. Returns the problem count. */
+/** The model's refusals and the catalog's. Returns the problem count, or -1
+ *  while an answer it needs is on its way: a check of half the answers would
+ *  call a record still coming "not defined". The action that asked runs
+ *  again when a record is in (edp_ensure_record). */
 static int
 shop_check(
     struct EditorUi* ui,
@@ -795,6 +840,7 @@ shop_check(
 {
     struct Editor_Shop* shop = &self->shop;
     const char* rs2_path = self->rs2_key + 4;
+    enum EditorHost_Status status;
 
     shop_from_widgets(ui, self);
     self->problem_count = Editor_ShopCheck(shop, self->problems, EDITOR_SHOP_ISSUES_MAX);
@@ -813,9 +859,10 @@ shop_check(
 
         if( !Editor_ShopNameValid(shop->owners[i].npc) )
             continue;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, shop->owners[i].npc, &record)
-            != EDITOR_HOST_OK )
+        status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, shop->owners[i].npc, &record);
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
         {
             shop_problem(self, "Owner %s is not an npc the tree defines.", shop->owners[i].npc);
             continue;
@@ -830,9 +877,14 @@ shop_check(
         /* Another file declaring the owner's op trigger is a compile error. */
         snprintf(header, sizeof(header), "opnpc%d,%s", shop->op, shop->owners[i].npc);
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, header,
-                TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
-            == EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, header,
+            TORIRSMAPED_CATALOG_EXACT, 0, 0, &page);
+        if( status == EDITOR_HOST_BUSY )
+        {
+            Editor_HostMapEdNoteActionWaited(); /* an agent verb asks again */
+            return -1;
+        }
+        if( status == EDITOR_HOST_OK )
         {
             for( int r = 0; r < page.row_count; r++ )
             {
@@ -856,17 +908,18 @@ shop_check(
     for( int i = 0; i < shop->stock_count; i++ )
     {
         struct shop_cost* slot = shop_cost_slot(self, shop->stock[i].obj);
-        if( slot && slot->cost == SHOP_COST_UNKNOWN )
-            (void)shop_fetch_cost(ui, slot);
+        if( slot && slot->cost == SHOP_COST_UNKNOWN && shop_fetch_cost(ui, slot, 1) == SHOP_COST_UNKNOWN )
+            return -1;
         if( slot && slot->cost == SHOP_COST_ABSENT )
             shop_problem(self, "stock%d: %s is not an obj the tree defines.", i + 1, shop->stock[i].obj);
     }
     if( Editor_ShopNameValid(shop->inv) )
     {
         struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_INV, -1, shop->inv, &record)
-            != EDITOR_HOST_OK )
+        status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_INV, -1, shop->inv, &record);
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
             shop_problem(self, "inv %s is not the cache's: bind a cache inv (SHOPS_PLAN 2.3).", shop->inv);
         else
         {
@@ -906,6 +959,8 @@ Editor_Shop_Check(struct EditorUi* ui)
         return -1;
     }
     count = shop_check(ui, self);
+    if( count < 0 )
+        return -1; /* on its way: Check runs again when it is in, so nothing is said */
     shop_fill_problems(ui, self);
     shop_report_problems(ui, self);
     if( count == 0 )
@@ -927,6 +982,7 @@ Editor_Shop_Save(struct EditorUi* ui)
     enum Builder_SyncResult inv_result = BUILDER_SYNC_UNCHANGED;
     size_t length;
     int saved = 0;
+    int checked;
     int applied_before;
     const char* refusal;
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
@@ -953,7 +1009,10 @@ Editor_Shop_Save(struct EditorUi* ui)
     /* Check first: a shop the model or the catalog refuses (a second
      * declaration of the owner's trigger is a compile error) is not
      * written. Without a catalog only the model's refusals count. */
-    if( shop_check(ui, self) > 0 && !(self->problem_count == 1 && !shop_catalog(ui)) )
+    checked = shop_check(ui, self);
+    if( checked < 0 )
+        return 0; /* on its way: Save runs again when it is in, so nothing is said */
+    if( checked > 0 && !(self->problem_count == 1 && !shop_catalog(ui)) )
     {
         shop_fill_problems(ui, self);
         shop_report_problems(ui, self);
@@ -1276,7 +1335,9 @@ shop_wiki(
     return count;
 }
 
-/** A name for the owner or an obj from the selection or the Catalog pick. */
+/** A name for the owner or an obj from the selection or the Catalog pick.
+ *  -1 while the pick's record is on its way (the Pick runs again when it is
+ *  in). */
 static int
 shop_pick(
     struct EditorUi* ui,
@@ -1285,6 +1346,7 @@ shop_pick(
     size_t out_size)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     if( want_kind == TORIRSMAPED_CATALOG_NPC )
     {
@@ -1297,9 +1359,10 @@ shop_pick(
     }
     if( ui->tools.pick_kind != (int)want_kind || !shop_catalog(ui) )
         return 0;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, (uint32_t)want_kind, ui->tools.pick_id, "", &record)
-        != EDITOR_HOST_OK )
+    status = edp_ensure_record(ui, (uint32_t)want_kind, ui->tools.pick_id, "", &record);
+    if( status == EDITOR_HOST_BUSY )
+        return -1;
+    if( status != EDITOR_HOST_OK )
         return 0;
     snprintf(out, out_size, "%s", record.name ? record.name : "");
     Editor_HostCatalogRecordFree(&record);
@@ -1355,7 +1418,7 @@ shop_tick(
         struct shop_cost* slot = shop_cost_slot(self, self->shop.stock[i].obj);
         if( slot && slot->cost == SHOP_COST_UNKNOWN && shop_catalog(ui) )
         {
-            (void)shop_fetch_cost(ui, slot);
+            (void)shop_fetch_cost(ui, slot, 0);
             fetched++;
             self->rows_dirty = 1;
         }
@@ -1433,9 +1496,13 @@ shop_activate(
     {
         int const owner = widget == self->button_pick_owner;
         char name[EDITOR_SHOP_NAME_MAX];
+        int picked;
         if( !shop_editable(ui, self, "Pick") )
             return 1;
-        if( !shop_pick(ui, owner ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_OBJ, name, sizeof(name)) )
+        picked = shop_pick(ui, owner ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_OBJ, name, sizeof(name));
+        if( picked < 0 )
+            return 1; /* on its way: the Pick runs again when it is in */
+        if( !picked )
         {
             shop_say(ui, self, "Pick refused: select %s in the Catalog%s first", owner ? "an npc" : "an obj",
                 owner ? " or Spawns" : "");
