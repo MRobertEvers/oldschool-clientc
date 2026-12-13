@@ -3492,6 +3492,7 @@ live_lane_from_env(struct ToriRSMapEdLane* lane)
     live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
     live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
     live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
+    live_env_path("TORIRSMAPED_LIVE_OBJ_BASE", lane->obj_base, sizeof(lane->obj_base));
     live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
     live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
     live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));

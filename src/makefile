@@ -1876,8 +1876,12 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 # network or a renderer: platform/test/worker_io_exec_test.c links the same
 # closure).
 WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
+# The object list goes in a response file: on Windows emar is a .bat, and
+# cmd.exe cuts a command line at 8191 characters -- mid-name ("llvm-ar:
+# <obj>/net_transp: no such file", 2026-12-13) once the list outgrew it.
 $(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
-	rm -f $@ && emar rcs $@ $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
+	$(file >$@.rsp,$(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN)))
+	rm -f $@ && emar rcs $@ @$@.rsp
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \
@@ -8300,9 +8304,12 @@ MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 # each relink it, and one must never exec the file while the other writes it.
 # (The directory, not a temp name beside it: -MMD names its .d after -o, and a
 # stray torirsmaped.tmp<pid>.d would be read back by every make.)
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS, below's reason): the editor
+# starts it as its child, from Explorer or the launcher too, with no MinGW on
+# PATH -- dynamically linked it died 0xC0000135 before main (2026-12-13).
 torirsmaped: $(OBJ_DIR)
 	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
-		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS) \
 		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
 		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"

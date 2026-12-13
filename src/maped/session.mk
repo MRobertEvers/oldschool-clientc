@@ -24,3 +24,17 @@ test-maped-session:
 	mkdir -p $(OBJ_DIR)/tmp/session
 	./$(OBJ_DIR)/session_test $(abspath $(OBJ_DIR)/tmp/session)
 test-editor: test-maped-session
+
+# torirs_agent.py `content`: a private content tree is made from the content
+# repository (found through the main repository's modules when this worktree's
+# OSRS-Content is an empty folder), never from the main repository.
+.PHONY: test-agent-content
+test-agent-content:
+	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/agent/test_content.py
+
+# Two editor sessions (torirs, torirs_extras) at once, each with its game
+# server and a play client logged in (headless): the slow tier -- it builds
+# both worlds' first pairs when build/sessions/ has none (minutes).
+.PHONY: maped-session-play
+maped-session-play: torirsmaped torirsmapedctl torirsserver sscompile torirspack
+	LIVE_E2E_OBJ=$(notdir $(OBJ_DIR)) sh maped/test/live_e2e/run_sessions_play.sh

@@ -53,6 +53,7 @@ mkdir -p "$OUT_DIR/stage/extension"
 
 cp -R "$EXT_DIR/package.json" \
       "$EXT_DIR/extension.js" \
+      "$EXT_DIR/maped_client.js" \
       "$EXT_DIR/language-configuration.json" \
       "$EXT_DIR/language-configuration-config.json" \
       "$EXT_DIR/syntaxes" \
