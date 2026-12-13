@@ -121,18 +121,30 @@ maped-pack-revconfig:
 
 # On a WORLD (the owner's ruling of 2026-12-12) RUN builds the world's own
 # pair, as torirsserver-servcache-<world> does: `torirspack build
-# pack/<world>/pack_revconfig_<world>.ini --exact`, its client into the lane's
-# live cache and its server cache beside it (MAPED_LIVE_PAIR), and the RUN
-# server boots that pair (torirs_maped_live.c). The tree's `cachepack pack
+# pack/<world>/pack_revconfig_<world>.ini --exact`, its client and server
+# caches into a new folder (MAPED_PAIR_OUT, below), and the RUN server boots
+# or reloads that pair (torirs_maped_live.c). The tree's `cachepack pack
 # --src` and the server pack stay for a manifest with no world: they build the
 # tree's layout, which holds none of a world's records or squares.
 # MAPED_WORLD is MAPED_PACK_REVCONFIG when the lane's tree gives it a folder
 # of its own (configs/<world>/.revision), else empty.
+#
+# Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
+# <live>/pair/<generation>): client/ and server/ inside it, nothing outside
+# it but the build state (MAPED_PAIR_STATE, default pack.state beside the
+# folder, shared by every generation so a build is no colder for it) and the
+# world's scripts (server/scripts/build_<world> in the lane's tree). A cache
+# cannot be replaced under a running server on Windows; the editor switches
+# the server to the new folder and deletes the old (torirs_maped_live.h). A
+# failed build removes its folder. The folder must not hold a cache yet.
+MAPED_PAIR_OUT ?=
+MAPED_PAIR_STATE ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/..)/pack.state,)
 
 .PHONY: maped-world-pair
 maped-world-pair:
 	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
-	@test -n "$(MAPED_LIVE_CACHE)" -a -n "$(MAPED_LIVE_PAIR)" || { echo "maped-world-pair: MAPED_LIVE_CACHE and MAPED_LIVE_PAIR are required" >&2; exit 2; }
+	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
+	@test ! -e "$(MAPED_PAIR_OUT)/server" -a ! -e "$(MAPED_PAIR_OUT)/client" || { echo "maped-world-pair: $(MAPED_PAIR_OUT) already holds a pair: every build writes a new folder" >&2; exit 2; }
 	@# The world's scripts, compiled from the lane's tree into the lane: a
 	@# lane mirrors server/scripts/build_<world> as a link into the base, and
 	@# sscompile writing through it would rewrite the base tree's.
@@ -141,13 +153,13 @@ maped-world-pair:
 	@$(MAKE) --no-print-directory pack-revconfig-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD) > /dev/null
 	@echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated"
 	@$(MAKE) --no-print-directory torirspack
-	@mkdir -p $(MAPED_LIVE_PAIR) $(MAPED_LIVE_CACHE)
+	@mkdir -p $(MAPED_PAIR_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
-		--client-out $(abspath $(MAPED_LIVE_CACHE)) --server-out $(abspath $(MAPED_LIVE_PAIR))/server \
-		--state $(abspath $(MAPED_LIVE_PAIR))/pack.state
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_LIVE_CACHE)) \
-		$(abspath $(MAPED_LIVE_PAIR))/server
+		--client-out $(abspath $(MAPED_PAIR_OUT))/client --server-out $(abspath $(MAPED_PAIR_OUT))/server \
+		--state $(abspath $(MAPED_PAIR_STATE)) || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_PAIR_OUT))/client \
+		$(abspath $(MAPED_PAIR_OUT))/server || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
 
 # The build's world against the editor's (editor_alloc.h Editor_AllocWorld,
 # whose own cases are in test-editor-alloc), on a fixture tree: the pack

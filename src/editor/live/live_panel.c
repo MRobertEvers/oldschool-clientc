@@ -120,6 +120,15 @@ struct LivePanel
 
     /** Who this window follows ("" nobody), and the varps it asked for. */
     char following[64];
+
+    /** Restart lane was pressed and its outcome not yet said (the status
+     *  bar's "Restarting ..." is replaced by it, live_restart_outcome):
+     *  model.status_serial at the press, a down status seen since, and when
+     *  (the chrome's clock) it gives up waiting. */
+    int restart_watch;
+    int restart_serial;
+    int restart_seen_down;
+    int64_t restart_deadline_ms;
 };
 
 static void
@@ -446,6 +455,38 @@ live_run_outcome(
     self->idle_build_serial = m->build_serial;
 }
 
+/** Restart lane's outcome, said once in the status bar and the console when
+ *  the editor server's statuses settle it (Editor_LiveRestartOutcomeLine),
+ *  or that nothing answered in 90 s: the "Restarting ..." the press said is
+ *  never the last word. */
+static void
+live_restart_outcome(
+    struct EditorUi* ui,
+    struct LivePanel* self)
+{
+    const struct Editor_LiveModel* m = &self->model;
+    char said[EDITOR_LIVE_OUTCOME_MAX + 64];
+
+    if( !self->restart_watch || m->status_serial == self->restart_serial )
+        return;
+    /* Down since the press: a status said so, or more than one status came
+     * (the Detach's and the launch's may land in one drain). */
+    if( m->state != TORIRSMAPED_LIVE_ATTACHED || m->status_serial >= self->restart_serial + 2 )
+        self->restart_seen_down = 1;
+    if( Editor_LiveRestartOutcomeLine(m, self->restart_seen_down, said, sizeof(said)) )
+    {
+        Editor_UiStatus(ui, "%s", said);
+        self->restart_watch = 0;
+        return;
+    }
+    if( ui->chrome->now_ms > self->restart_deadline_ms )
+    {
+        Editor_UiStatus(ui, "Restart lane: no answer from the lane in 90 s (%s%s%s)",
+            ToriRSMapEd_LiveStateName(m->state), m->message[0] ? ": " : "", m->message);
+        self->restart_watch = 0;
+    }
+}
+
 static void
 live_tick(
     struct EditorUi* ui,
@@ -462,6 +503,7 @@ live_tick(
     }
     Editor_LiveDrain(&self->transport, &self->model);
     live_run_outcome(ui, self);
+    live_restart_outcome(ui, self);
 #if defined(__EMSCRIPTEN__)
     /* A browser window plays the lane in a tab: tell the editor server once,
      * so its RUN never starts a native client for us. */
@@ -1027,6 +1069,11 @@ Editor_Live_RestartLane(struct EditorUi* ui)
     }
     Editor_UiStatus(ui, playing ? "Restarting the lane's servers on the last build, and the play client with them"
                                 : "Restarting the lane's servers on the last build (Play starts a play client)");
+    /* Its outcome replaces that sentence when the statuses settle it. */
+    self->restart_watch = 1;
+    self->restart_serial = self->model.status_serial;
+    self->restart_seen_down = 0;
+    self->restart_deadline_ms = ui->chrome->now_ms + 90 * 1000;
     /* The RUN line said "must restart": done now. It kept saying so after
      * the restart, which read as a restart that had not worked. */
     if( self->outcome_kind == EDITOR_LIVE_RUN_RESTART )

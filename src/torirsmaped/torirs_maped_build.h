@@ -332,6 +332,10 @@ struct ToriRSMapEdBuildJob
     /** The argument: a quest kind's quest (ToriRSMapEd_BuildArgValid); ""
      *  for the other kinds. */
     char quest[64];
+    /** A world's pair build (packs, client cache or RUN on a world): the
+     *  generation it writes, `<live>/pair/<generation>/{client,server}`
+     *  (torirs_maped_live.h); 0 for every other build. */
+    uint32_t pair_generation;
 };
 
 /** Where a running build reports. */

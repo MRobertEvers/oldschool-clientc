@@ -309,6 +309,23 @@ Editor_LiveRunOutcomeLine(
     char* out,
     size_t out_size);
 
+/**
+ * Restart lane's outcome, once the editor server has answered it: 1 with the
+ * sentence for the status bar in `out` ("Restart lane: the lane is up again:
+ * attached to 127.0.0.1:43620, running generation 4", "Restart lane: not
+ * launched: ..."), 0 while it is still under way. `seen_down`: a status since
+ * the press said the lane was down (its Detach), so an ATTACHED still left
+ * from before the press is not read as the restart's. The status bar said
+ * "Restarting the lane's servers ..." for good when the launch was refused
+ * (2026-12-13).
+ */
+int
+Editor_LiveRestartOutcomeLine(
+    const struct Editor_LiveModel* model,
+    int seen_down,
+    char* out,
+    size_t out_size);
+
 /** The play client's line for the Live panel: "play: not started",
  *  "play: logged in as maped43620 at m50_50 (3222,3218)", ... */
 void
