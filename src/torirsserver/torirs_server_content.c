@@ -57,15 +57,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
-/* dirent's d_type is a BSD/Linux extension MinGW's dirent lacks, so classify by
- * path with stat() instead -- portable across the unix and win32 builds. */
-static int
-ToriRSServer_PathIsDir(const char* path)
-{
-    struct stat st;
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
-}
+#include "torirs_server_listdir.h"
 
 
 /* ------------------------------------------------------------------ */
@@ -1946,6 +1940,9 @@ record_authored_param(
  * the grammar accepts — a number here, but a coord or a string in a `.rs2` — and
  * the serverscript compiler reads the same files through ssc_symbols.
  */
+/** `.constant` files read by this boot (its timing line). */
+static int g_constant_files;
+
 static void
 load_constant_config(const char* path)
 {
@@ -1955,6 +1952,7 @@ load_constant_config(const char* path)
 
     if( !file )
         return;
+    g_constant_files++;
     while( fgets(raw, sizeof(raw), file) )
     {
         char* line = ToriRSServer_ContentCleanLine(raw);
@@ -3256,79 +3254,16 @@ has_suffix(
            strcmp(name + name_length - suffix_length, suffix) == 0;
 }
 
-static int
-dirent_name_compare(
-    const void* a,
-    const void* b)
-{
-    const struct dirent* const* da = a;
-    const struct dirent* const* db = b;
-    return strcmp((*da)->d_name, (*db)->d_name);
-}
-
-/* mingw-w64's dirent.h implements opendir/readdir but not the BSD/glibc
- * scandir/alphasort extensions, so walk the directory by hand and sort the
- * results ourselves -- portable across the unix and win32 builds. */
-static int
-ToriRSServer_Scandir(
-    const char* dir,
-    struct dirent*** out_entries)
-{
-    DIR* d = opendir(dir);
-    struct dirent** entries = NULL;
-    int count = 0;
-    int capacity = 0;
-    struct dirent* ent;
-
-    if( !d )
-        return -1;
-
-    while( (ent = readdir(d)) != NULL )
-    {
-        /* `struct dirent` is a variable-length record: `d_name` is declared at
-         * the struct's maximum but the entry readdir hands back is only
-         * `d_reclen` bytes long, and on macOS that buffer is a heap allocation
-         * sized to exactly that. A whole-struct assignment (`*dst = *ent`)
-         * therefore reads up to sizeof(struct dirent) - d_reclen bytes past it
-         * -- ASan reports it as a 1048-byte heap-buffer-overflow READ at boot.
-         * Copy the record's own length into a zeroed full-size slot instead. */
-        size_t reclen = (size_t)ent->d_reclen;
-        struct dirent* slot;
-
-        if( reclen == 0 || reclen > sizeof(*slot) )
-            reclen = sizeof(*slot);
-        if( count == capacity )
-        {
-            int const grown = capacity ? capacity * 2 : 16;
-            struct dirent** resized =
-                ToriMem_Realloc(ToriMem_ServerContent(), entries, (size_t)grown * sizeof(*entries));
-            entries = resized;
-            capacity = grown;
-        }
-        slot = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*slot));
-        assert(slot);
-        memcpy(slot, ent, reclen);
-        /* A truncated copy must still be a valid C string for the sort. */
-        ((char*)slot)[sizeof(*slot) - 1] = '\0';
-        entries[count] = slot;
-        count++;
-    }
-    closedir(d);
-
-    if( count > 0 )
-        qsort(entries, (size_t)count, sizeof(*entries), dirent_name_compare);
-    *out_entries = entries;
-    return count;
-}
-
 /**
  * Recursively load every matching config in deterministic path order.
  *
- * Sorted via `ToriRSServer_Scandir`, not `readdir` walked as it comes: `readdir` makes no
- * ordering promise at all, it hands back entries in whatever order the
- * filesystem's directory storage happens to hold them. Sorting makes overlay
- * order reproducible; NPCs additionally split generated baselines from authored
- * overlays at the call site below.
+ * Sorted (ToriRSServer_ListDir), not walked as readdir hands entries out:
+ * readdir makes no ordering promise at all. Sorting makes overlay order
+ * reproducible; NPCs additionally split generated baselines from authored
+ * overlays at the call site below. Whether an entry is a folder comes from
+ * the listing, not a stat per entry: on Windows that stat was a file open,
+ * ~70 s of every boot under load for server/scripts' 123k entries
+ * (torirs_server_listdir.h).
  */
 static void
 walk_configs(
@@ -3336,30 +3271,28 @@ walk_configs(
     const char* suffix,
     void (*load)(const char*))
 {
-    struct dirent** entries;
+    struct ToriRSServer_DirEntry* entries = NULL;
     char path[1024];
-    int count = ToriRSServer_Scandir(dir, &entries);
+    int count = ToriRSServer_ListDir(dir, &entries);
 
     if( count < 0 )
         return;
     for( int i = 0; i < count; i++ )
     {
-        if( entries[i]->d_name[0] != '.' )
+        if( entries[i].name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entries[i].name);
+        if( entries[i].is_dir )
         {
-            snprintf(path, sizeof(path), "%s/%s", dir, entries[i]->d_name);
-            if( ToriRSServer_PathIsDir(path) )
-            {
-                /* Not a revision's own folder (`server/scripts/osrs1/`): its
-                 * constants are that revision's. */
-                if( !ContentRegister_IsRevisionDir(path) )
-                    walk_configs(path, suffix, load);
-            }
-            else if( has_suffix(entries[i]->d_name, suffix) )
-                load(path);
+            /* Not a revision's own folder (`server/scripts/osrs1/`): its
+             * constants are that revision's. */
+            if( !ContentRegister_IsRevisionDir(path) )
+                walk_configs(path, suffix, load);
         }
-        ToriMem_Free(ToriMem_ServerContent(), entries[i]);
+        else if( has_suffix(entries[i].name, suffix) )
+            load(path);
     }
-    ToriMem_Free(ToriMem_ServerContent(), entries);
+    ToriRSServer_ListDirFree(entries);
 }
 
 /*
@@ -4611,6 +4544,9 @@ ToriRSServer_ContentLoad(
      * an obj's skill requirements are its band (ToriRSServer_ContentLoadPack).
      * Constants are not config records: the scripts' own `^name` table.
      */
+    struct timespec constants_from;
+    clock_gettime(CLOCK_MONOTONIC, &constants_from);
+    g_constant_files = 0;
     if( g_names_rev[0] )
     {
         /* A revision's constants are the `.constant` lines of the list its
@@ -4668,6 +4604,15 @@ ToriRSServer_ContentLoad(
             if( in )
                 fclose(in);
         }
+    }
+    {
+        /* Said with its time: the walk for them was most of a Windows boot
+         * once (torirs_server_listdir.h). */
+        struct timespec constants_to;
+        clock_gettime(CLOCK_MONOTONIC, &constants_to);
+        fprintf(stderr, "torirsserver: constants from %d .constant file(s) in %ld ms\n", g_constant_files,
+            (long)((constants_to.tv_sec - constants_from.tv_sec) * 1000
+                   + (constants_to.tv_nsec - constants_from.tv_nsec) / 1000000));
     }
     {
         int param_types = load_param_types_pack(pack);
