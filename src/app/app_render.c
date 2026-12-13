@@ -39,7 +39,21 @@ App_SetWorldRenderMode(
     enum ToriRS_WorldRenderMode mode)
 {
     if( app )
+    {
         RenderMode_SetWorld(&app->render_mode, mode);
+        /* Every renderer start comes through here first: the overlay
+         * capability is the starting renderer's to claim again. */
+        app->render_mode.renderer_world_overlay = false;
+    }
+}
+
+void
+App_SetRendererWorldOverlay(
+    struct App* app,
+    bool draws)
+{
+    assert(app);
+    app->render_mode.renderer_world_overlay = draws;
 }
 
 void
@@ -146,6 +160,14 @@ App_BuildFrame(
          * written. Resolved here rather than where the marker was staged
          * because the staging happens during the overlay build, which is
          * a whole phase before this paint exists. */
+        /* The collision layers' world overlay, built in the overlay phase
+         * (app_mapeditor_overlay.c) for a renderer that depth-tests it. */
+        {
+            int count = 0;
+            int line_first = 0;
+            struct ToriRS_WorldOverlayVertex const* verts = app_map_editor_world_overlay(app, &count, &line_first);
+            ToriRS_FrameSetWorldOverlay(frame, verts, count, line_first);
+        }
         if( app->tile_marks )
         {
             app_world_tile_marks_place(app);

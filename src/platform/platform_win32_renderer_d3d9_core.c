@@ -6384,8 +6384,92 @@ d3d9_end_3d_close(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     d3d9_set_full_viewport(renderer);
 }
 
+/*
+ * The world overlay (ToriRS_RenderCommand_End3D): translucent world-space
+ * triangles after the whole world, depth TESTED against it but not written,
+ * so a tint lies on the ground and anything in front of it -- a loc, a wall
+ * top, a roof -- covers it. A small negative bias (where the device has one)
+ * keeps the ground it lies on from z-fighting it; the App lifts it a little
+ * as well. The pass's own view and projection are still on the device.
+ */
 static void
-d3d9_end_3d(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+d3d9_draw_world_overlay(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriRS_RenderCommand_End3D const* end)
+{
+    IDirect3DDevice9* device = renderer->device;
+    bool const bias = (renderer->caps.RasterCaps & D3DPRASTERCAPS_DEPTHBIAS) != 0u;
+    bool const slope = (renderer->caps.RasterCaps & D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS) != 0u;
+    float const depth_bias = -0.00002f;
+    float const slope_bias = -1.0f;
+    float const zero = 0.0f;
+    DWORD word;
+
+    int const fills = end->overlay_line_first;
+    int const lines = end->overlay_vertex_count - end->overlay_line_first;
+
+    assert(end->overlay);
+    assert(end->overlay_vertex_count % 3 == 0);
+    assert(end->overlay_line_first % 3 == 0);
+    IDirect3DDevice9_SetVertexShader(device, NULL);
+    IDirect3DDevice9_SetPixelShader(device, NULL);
+    IDirect3DDevice9_SetFVF(device, D3DFVF_XYZ | D3DFVF_DIFFUSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_LIGHTING, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_FOGENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_CULLMODE, D3DCULL_NONE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZENABLE, D3DZB_TRUE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZWRITEENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_ALPHATESTENABLE, FALSE);
+    IDirect3DDevice9_SetRenderState(device, D3DRS_SCISSORTESTENABLE, FALSE);
+    d3d9_blend_ui(renderer);
+    d3d9_set_no_texture(device);
+    if( bias )
+    {
+        memcpy(&word, &depth_bias, sizeof(word));
+        IDirect3DDevice9_SetRenderState(device, D3DRS_DEPTHBIAS, word);
+    }
+    if( slope )
+    {
+        memcpy(&word, &slope_bias, sizeof(word));
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, word);
+    }
+    if( fills > 0 )
+        IDirect3DDevice9_DrawPrimitiveUP(
+            device, D3DPT_TRIANGLELIST, (UINT)(fills / 3), end->overlay, (UINT)sizeof(end->overlay[0]));
+    if( lines > 0 )
+    {
+        /* The covered part first, at a fifth of its alpha (the texture
+         * factor scales it), then the visible part over it. */
+        IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_GREATER);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_TEXTUREFACTOR, 0x38FFFFFFu);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+        IDirect3DDevice9_SetTextureStageState(device, 0, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
+        IDirect3DDevice9_DrawPrimitiveUP(device,
+            D3DPT_TRIANGLELIST,
+            (UINT)(lines / 3),
+            end->overlay + fills,
+            (UINT)sizeof(end->overlay[0]));
+        d3d9_set_no_texture(device);
+        IDirect3DDevice9_SetRenderState(device, D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+        IDirect3DDevice9_DrawPrimitiveUP(device,
+            D3DPT_TRIANGLELIST,
+            (UINT)(lines / 3),
+            end->overlay + fills,
+            (UINT)sizeof(end->overlay[0]));
+    }
+    memcpy(&word, &zero, sizeof(word));
+    if( bias )
+        IDirect3DDevice9_SetRenderState(device, D3DRS_DEPTHBIAS, word);
+    if( slope )
+        IDirect3DDevice9_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, word);
+}
+
+static void
+d3d9_end_3d(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct ToriRS_RenderCommand_End3D const* end)
 {
     if( d3d9_end_3d_begin(renderer) )
     {
@@ -6395,6 +6479,9 @@ d3d9_end_3d(struct ToriPlatformWin32_Renderer_D3D9* renderer)
             d3d9_draw_retained(renderer, renderer->ibo_chain, false);
         if( renderer->zbuffer )
             d3d9_zbuffer_end_pass(renderer);
+        /* Only a depth pass has a depth buffer to test against. */
+        if( renderer->zbuffer && end && end->overlay_vertex_count > 0 )
+            d3d9_draw_world_overlay(renderer, end);
     }
     d3d9_end_3d_close(renderer);
     if( renderer->zbuffer )
@@ -7163,7 +7250,7 @@ d3d9_dispatch(
         d3d9_begin_3d(renderer, &command->u.begin_3d);
         break;
     case TORIRSRC_END_3D:
-        d3d9_end_3d(renderer);
+        d3d9_end_3d(renderer, &command->u.end_3d);
         break;
     case TORIRSRC_WORLD_HOLD:
         d3d9_world_hold(renderer, command->u.world_hold.op);
@@ -8100,7 +8187,7 @@ ToriPlatformWin32_Renderer_D3D9_RenderFrame(struct ToriPlatformWin32_Renderer_D3
         d3d9_dispatch(renderer, &command);
     ToriRS_FrameEnd(frame);
     if( renderer->in3d )
-        d3d9_end_3d(renderer);
+        d3d9_end_3d(renderer, NULL);
     d3d9_frame_finish(renderer, render_start_us);
 }
 

@@ -129,6 +129,38 @@ struct ToriRS_RenderCommand_WorldHold
     enum ToriRS_WorldHoldOp op;
 };
 
+/**
+ * One vertex of the WORLD OVERLAY: translucent triangles in world space
+ * (scene-local fine units, y the ground height as the world's own vertices
+ * have it), straight-alpha ARGB. The layout is D3DFVF_XYZ | D3DFVF_DIFFUSE.
+ */
+struct ToriRS_WorldOverlayVertex
+{
+    float x;
+    float y;
+    float z;
+    uint32_t argb;
+};
+
+/**
+ * END_3D's payload: the world overlay a depth renderer draws after the
+ * world, depth-tested against it without writing depth, so a tint lies on
+ * the ground and whatever stands in front of it covers it (the map editor's
+ * collision layers). A triangle list; NULL / 0 when there is none. A
+ * renderer that cannot depth-test ignores it: the App only fills it for one
+ * that said it can (App_SetRendererWorldOverlay), and draws the 2D overlay
+ * otherwise.
+ */
+struct ToriRS_RenderCommand_End3D
+{
+    struct ToriRS_WorldOverlayVertex const* overlay;
+    int overlay_vertex_count;
+    /** Vertices from here on are LINES: where something covers them they
+     *  are still drawn, faintly, so a wall's line under the wall's own top
+     *  reads; the triangles before it (fills) are simply hidden. */
+    int overlay_line_first;
+};
+
 struct ToriRS_RenderCommand_Begin3D
 {
     struct ToriDraw_ViewPort view_port;
@@ -414,6 +446,7 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_PolygonBegin polygon_begin;
         struct ToriRS_RenderCommand_PolygonPoint polygon_point;
         struct ToriRS_RenderCommand_WorldHold world_hold;
+        struct ToriRS_RenderCommand_End3D end_3d;
     } u;
 };
 

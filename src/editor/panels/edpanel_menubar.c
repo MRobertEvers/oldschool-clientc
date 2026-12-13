@@ -99,7 +99,7 @@ static const enum Editor_HotkeyAction k_view_state_actions[] = {
     EDITOR_HK_VIEW_LAYER_NPCS, EDITOR_HK_VIEW_LAYER_OBJS, EDITOR_HK_VIEW_LAYER_GRID, EDITOR_HK_VIEW_LAYER_CHUNK_GRID,
     EDITOR_HK_VIEW_LAYER_COLLISION, EDITOR_HK_VIEW_COLL_WALK_WALLS, EDITOR_HK_VIEW_COLL_WALK_LOCS,
     EDITOR_HK_VIEW_COLL_WALK_FLOOR, EDITOR_HK_VIEW_COLL_PROJ_WALLS, EDITOR_HK_VIEW_COLL_PROJ_LOCS,
-    EDITOR_HK_VIEW_COLL_SIGHT, EDITOR_HK_VIEW_COLL_TILE_FLAGS, EDITOR_HK_MINIMAP_FOLLOW,
+    EDITOR_HK_VIEW_COLL_SIGHT, EDITOR_HK_VIEW_COLL_TILE_FLAGS, EDITOR_HK_VIEW_COLL_XRAY, EDITOR_HK_MINIMAP_FOLLOW,
 };
 #define VIEW_STATE_COUNT ((int)(sizeof(k_view_state_actions) / sizeof(k_view_state_actions[0])))
 
@@ -362,6 +362,8 @@ menubar_build_view(
                  != 0;
         else if( st && action == EDITOR_HK_MINIMAP_FOLLOW )
             on = st->follow != 0;
+        else if( st && action == EDITOR_HK_VIEW_COLL_XRAY )
+            on = (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY) != 0;
         else if( st && action == EDITOR_HK_VIEW_LAYER_GRID )
             on = (st->layers & EDITOR_VIEW_STATE_LAYER_TILE_GRID) != 0;
         else if( st )

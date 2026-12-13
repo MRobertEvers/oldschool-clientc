@@ -1442,6 +1442,7 @@ verb_collision(struct AgentCtx* ctx)
     AgentJsonW_KInt(out, "truncated", stats->truncated);
     AgentJsonW_KInt(out, "culled", stats->culled);
     AgentJsonW_KInt(out, "dots", stats->dots);
+    AgentJsonW_KInt(out, "world_vertices", stats->world_vertices);
     AgentJsonW_KInt(out, "simplified_beyond", stats->simplified_beyond);
     AgentJsonW_KInt(out, "frame_us", stats->frame_us);
     AgentJsonW_KInt(out, "raster_builds", stats->builds);

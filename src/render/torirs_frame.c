@@ -400,6 +400,15 @@ frame_emit_end_3d(
     assert(out);
     frame_command_reset(out);
     out->kind = TORIRSRC_END_3D;
+    out->u.end_3d.overlay = NULL;
+    out->u.end_3d.overlay_vertex_count = 0;
+    out->u.end_3d.overlay_line_first = 0;
+    if( !frame->world_only && frame->world_overlay_vertex_count > 0 )
+    {
+        out->u.end_3d.overlay = frame->world_overlay;
+        out->u.end_3d.overlay_vertex_count = frame->world_overlay_vertex_count;
+        out->u.end_3d.overlay_line_first = frame->world_overlay_line_first;
+    }
     frame->pass = TORIRS_FRAME_PASS_NONE;
     frame->in_world = false;
     frame->world_begun = false;
@@ -2934,6 +2943,24 @@ ToriRS_FrameSetWorldTileMarks(
     frame->world_tile_marks = marks;
     frame->world_tile_mark_count = count;
     frame->world_tile_mark_cursor = 0;
+}
+
+void
+ToriRS_FrameSetWorldOverlay(
+    struct ToriRS_Frame* frame,
+    struct ToriRS_WorldOverlayVertex const* vertices,
+    int vertex_count,
+    int line_first)
+{
+    assert(frame);
+    assert(vertex_count >= 0);
+    assert(line_first >= 0);
+    assert(line_first <= vertex_count);
+    if( vertex_count > 0 )
+        assert(vertices);
+    frame->world_overlay = vertices;
+    frame->world_overlay_vertex_count = vertex_count;
+    frame->world_overlay_line_first = line_first;
 }
 
 void
