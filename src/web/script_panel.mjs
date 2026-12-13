@@ -67,7 +67,9 @@ import {
   SUBMIT_SCOPE, SUBMIT_STATE, SUBMIT_OUTCOME
 } from './maped_wire.mjs';
 import { treeSitterHighlight, highlightTheme, grammarFor } from './script_highlight.mjs';
-import { debugExtensions, breakpointLines, toggleBreakpoint, setPaused, setDiagnostics, DebugClient, LspClient } from './script_debug.mjs';
+import {
+  debugExtensions, breakpointLines, toggleBreakpoint, setPaused, setDiagnostics, DebugClient, LspClient, CompletionPopup
+} from './script_debug.mjs';
 
 const $ = (id) => document.getElementById(id);
 const FLUSH_MS = 400;
@@ -166,6 +168,13 @@ function docRef(tab) {
 /* ---- tabs ----------------------------------------------------------------- */
 
 const view = new EditorView({ parent: $('editor') });
+/* Completion from the language server (script_debug.mjs CompletionPopup). */
+new CompletionPopup(view, async (pos) => {
+  if (!lsp || !active) { return []; }
+  const line = view.state.doc.lineAt(pos);
+  if (active.lspTimer) { clearTimeout(active.lspTimer); await lsp.change(active.path, view.state.doc.toString()).catch(() => {}); }
+  return lsp.completion(active.path, line.number - 1, pos - line.from).catch(() => []);
+});
 
 function extensionsFor(tab) {
   const grammar = grammarFor(tab.path);
@@ -329,6 +338,7 @@ function onDocText(payload) {
   setText(tab, text);
   if (first) {
     diskState(tab.path).then((d) => { tab.disk = d ? d.sha1 : null; });
+    restoreBreakpoints(tab);
     if (startLsp()) { lsp.open(tab.path, text).catch(() => {}); }
     goTo(tab, tab.line || 1, tab.col || 1);
     say(fact.status === 1 ? `${tab.path}: a new file (saving creates it)` : `${tab.path} (${utf8.encode(text).length} bytes)${tab.dirty ? ', unsaved changes on the server' : ''}`);
@@ -542,7 +552,11 @@ function startLsp() {
       if (tab === active && list.length) { say(`${path}: ${errors} error(s), ${list.length - errors} other (language server)`, errors > 0); }
     }
   });
-  lsp.start().catch(() => { lspFailed = true; lsp = null; dbgLog('language server: not available on this host'); });
+  lsp.start().catch(() => {
+    lspFailed = true;
+    lsp = null;
+    dbgLog('language server: the service\'s /lsp socket did not open (its log has the relay\'s error)');
+  });
   return true;
 }
 
@@ -566,14 +580,49 @@ async function goToDefinition(tab) {
 function onBreakpoints(tab, lines) {
   tab.breakpoints = lines;
   if (dbg && dbg.attached) { dbg.setBreakpoints(tab.path, lines); }
+  saveBreakpoints();
+}
+
+/* Breakpoints are kept per file for the session by the service (every page
+ * of the session sees one set; a reopened file gets its own back). */
+let sessionBreakpoints = null;
+async function loadBreakpoints() {
+  if (sessionBreakpoints || !serviceApi()) { return sessionBreakpoints || {}; }
+  try { sessionBreakpoints = await (await fetch(`${serviceApi()}/breakpoints`, { cache: 'no-store' })).json(); }
+  catch (e) { sessionBreakpoints = {}; }
+  return sessionBreakpoints;
+}
+async function restoreBreakpoints(tab) {
+  const all = await loadBreakpoints();
+  const lines = all[tab.path] || [];
+  if (!lines.length) { return; }
+  const effects = lines.map((l) => toggleBreakpoint.of(l));
+  if (tab === active) { view.dispatch({ effects }); } else { tab.state = tab.state.update({ effects }).state; }
+  tab.breakpoints = lines;
+}
+function saveBreakpoints() {
+  if (!serviceApi()) { return; }
+  sessionBreakpoints = sessionBreakpoints || {};
+  for (const t of tabs) { sessionBreakpoints[t.path] = t.breakpoints || []; }
+  fetch(`${serviceApi()}/breakpoints`, { method: 'PUT', body: JSON.stringify(sessionBreakpoints) }).catch(() => {});
 }
 
 function debugClient() {
   if (dbg) { return dbg; }
   dbg = new DebugClient(world, {
     log: dbgLog,
-    state: (t) => { $('dbg-state').textContent = t; },
-    breakpoints: () => new Map(tabs.filter((t) => (t.breakpoints || []).length).map((t) => [t.path, t.breakpoints])),
+    state: (t) => { $('dbg-state').textContent = t; tell({ op: 'debug', state: t }); },
+    breakpoints: () => {
+      /* Every file the session has breakpoints in, open here or not. */
+      const all = Object.assign({}, sessionBreakpoints || {});
+      for (const t of tabs) { all[t.path] = t.breakpoints || []; }
+      return new Map(Object.entries(all).filter(([, l]) => l.length));
+    },
+    reloaded: () => {
+      if ($('dbg-stack').textContent) {
+        $('dbg-stack').textContent = `(scripts reloaded: the frames below run the previous build)\n${$('dbg-stack').textContent}`;
+      }
+    },
     stopped: (where) => {
       const lines = where.frames.map((f, i) => `${i === 0 ? '>' : ' '} ${f.name}  ${(f.source && (f.source.path || f.source.name)) || '?'}:${f.line}`);
       $('dbg-stack').textContent = `${lines.join('\n')}\n\n${where.variables.join('\n')}`;
@@ -823,6 +872,7 @@ function connect(daemon) {
 window.addEventListener('message', (ev) => {
   if (ev.origin !== window.location.origin || !ev.data || ev.data.type !== 'torirs-script') { return; }
   if (ev.data.op === 'open') { open(String(ev.data.path), ev.data.line | 0, ev.data.col | 0); }
+  if (ev.data.op === 'debug-pane') { $('debug').hidden = false; }
 });
 
 $('btn-save').onclick = () => save(active);
@@ -841,7 +891,19 @@ $('btn-overwrite').onclick = () => { if (conflictTab) { const t = conflictTab; h
 $('btn-submit-scripts').onclick = () => submit(SUBMIT_SCOPE.SCRIPTS);
 $('btn-submit').onclick = () => submit(SUBMIT_SCOPE.EVERYTHING);
 $('btn-debug').onclick = () => { $('debug').hidden = !$('debug').hidden; };
-$('dbg-attach').onclick = () => debugClient().attach().catch((e) => dbgLog(`attach: ${e && e.message ? e.message : 'the relay refused'}`));
+/* Pop out: only from the docked frame; the page opens this panel in its own
+ * tab of the same session and routes the editor's links there. */
+$('btn-popout').hidden = !(window.parent !== window);
+$('btn-popout').onclick = () => tell({ op: 'popout' });
+$('dbg-attach').onclick = async () => {
+  await loadBreakpoints();
+  const d = debugClient();
+  const repack = !d.refused;
+  await d.attach(repack).catch((e) => dbgLog(`attach: ${e && e.message ? e.message : 'the relay refused'}`));
+  /* Refused (other edits unsubmitted, or a compile error): the next press
+   * debugs the scripts as built, as the design's second choice. */
+  $('dbg-attach').textContent = d.refused ? 'Attach without repack' : 'Attach';
+};
 $('dbg-continue').onclick = () => dbg && dbg.control('continue');
 $('dbg-next').onclick = () => dbg && dbg.control('next');
 $('dbg-in').onclick = () => dbg && dbg.control('stepIn');
@@ -880,7 +942,14 @@ window.torirsScriptPanel = {
   conflict: () => conflictTab && conflictTab.path, reload: () => conflictTab && reloadFromDisk(conflictTab),
   overwrite: () => { if (conflictTab) { const t = conflictTab; hideConflict(); save(t, true); } },
   lastSubmit: null,
-  debug: () => dbg, lsp: () => lsp, attach: () => debugClient().attach(),
+  debug: () => dbg, lsp: () => lsp, attach: (repack) => loadBreakpoints().then(() => debugClient().attach(repack !== false)),
+  completion: async () => {
+    if (!lsp || !active) { return []; }
+    const pos = view.state.selection.main.head;
+    const line = view.state.doc.lineAt(pos);
+    return lsp.completion(active.path, line.number - 1, pos - line.from);
+  },
+  breakpoints: () => sessionBreakpoints,
   diagnostics: (p) => { const t = tabs.find((x) => x.path === p); return t ? t.diagnostics || [] : null; },
   toggleBreakpoint: (line) => { if (!active) { return; } view.dispatch({ effects: toggleBreakpoint.of(line) }); onBreakpoints(active, breakpointLines(view.state)); }
 };

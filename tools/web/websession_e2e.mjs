@@ -124,15 +124,42 @@ try {
     await editor.screenshot({ path: path.join(OUT, 'ws_03_editor.png') });
   }
 
+  /* 3. A play tab on the same origin, as the session's own account: in the
+   *    world at once (no "Set display name"), before the edit. */
+  let play = null;
+  if (PARTS.includes('play')) {
+    play = await ctx.newPage();
+    watch(play, 'play');
+    /* TORIRS_CACHE_INVALIDATE_DEBUG: the client says each invalidate it takes
+     * (app_gameproto_exec.c), which is what this test watches for. */
+    /* As the bar's Play asks: once the game server runs, so the account is
+     * the session's. */
+    const playUrl = (await api(front, `/api/sessions/${WORLD}/play`)).body.play_url;
+    await play.goto(`${new URL(playUrl, BASE).href}&env=TORIRS_CACHE_INVALIDATE_DEBUG%3D1`);
+    const user = /--user,([^,&]+)/.exec(decodeURIComponent(playUrl))[1];
+    const serverLog = () => front.evaluate(async (w) => (await fetch(`/api/sessions/${w}/log?name=server`)).text(), WORLD);
+    let logged = '';
+    for (let i = 0; i < 120 && !logged; i++) {
+      await sleep(1000);
+      logged = (await serverLog()).split('\n').find((l) => l.includes(`${user} logged in`)) || '';
+    }
+    await sleep(8000);
+    saveLogs();
+    check(!!logged, 'the play tab logs into the session\'s game server (its log)', logged);
+    check(/^maped\d+$/.test(user), 'it plays as the session\'s account (maped<game port>), whose save is the fixture\'s', user);
+    check(!has('play', /memory access out of bounds|RuntimeError|Aborted\(/), 'no crash in the play tab');
+    await play.screenshot({ path: path.join(OUT, 'ws_06_play.png') });
+  }
+
   /* 3. An edit in the World view, then Save. */
   if (PARTS.includes('edit')) {
     const canvas = await editor.$('canvas');
     const box = await canvas.boundingBox();
-    const at = { x: box.x + box.width * 0.45, y: box.y + box.height * 0.55 };
+    const at = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.45 };
     await editor.mouse.click(at.x, at.y);
     await editor.keyboard.press('3');
     await sleep(500);
-    for (let i = 0; i < 4; i++) { await editor.mouse.click(at.x, at.y); await sleep(300); }
+    for (let i = 0; i < 10; i++) { await editor.mouse.click(at.x, at.y); await sleep(250); }
     await sleep(800);
     await editor.keyboard.press('Control+s');
     let changes = null;
@@ -149,35 +176,31 @@ try {
   /* 4. Submit. */
   if (PARTS.includes('submit')) {
     const before = (await api(front, `/api/sessions/${WORLD}`)).body.pair_generation || 0;
-    await editor.mouse.click(10, 10);
-    const canvas = await editor.$('canvas');
-    const box = await canvas.boundingBox();
-    await editor.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.55);
-    await editor.keyboard.press('Control+Enter');
+    /* The page's bar (editor_shell.mjs): REQ_SUBMIT over its own link. */
+    await editor.click('#shell-submit');
     const after = await waitState(front, (s) => (s.pair_generation || 0) > before && s.server === 'running', 600);
-    check(after && after.pair_generation > before, 'Submit (Ctrl+Enter) built and loaded a new pair',
+    check(after && after.pair_generation > before, 'Submit (the bar) built and loaded a new pair',
       `generation ${before} -> ${after && after.pair_generation}, server ${after && after.server}`);
     saveLogs();
     await editor.screenshot({ path: path.join(OUT, 'ws_05_after_submit.png') });
-  }
-
-  /* 5. A play tab on the same origin. */
-  if (PARTS.includes('play')) {
-    const play = await ctx.newPage();
-    watch(play, 'play');
-    await play.goto(new URL(opened.play_url, BASE).href);
-    const user = /--user,([^,&]+)/.exec(decodeURIComponent(opened.play_url))[1];
-    const serverLog = () => front.evaluate(async (w) => (await fetch(`/api/sessions/${w}/log?name=server`)).text(), WORLD);
-    let logged = '';
-    for (let i = 0; i < 120 && !logged; i++) {
-      await sleep(1000);
-      logged = (await serverLog()).split('\n').find((l) => l.includes(`${user} logged in`)) || '';
+    if (play) {
+      /* The play tab takes the rebuilt square live: its JS5 client refetches
+       * what the server invalidated, and the scene is rebuilt. No reload. */
+      let seen = false;
+      for (let i = 0; i < 90 && !seen; i++) { await sleep(1000); seen = has('play', /cache invalidate: index 5,/); }
+      await sleep(6000);
+      saveLogs();
+      check(seen, 'the play tab took the Submit live (cache invalidate, no reload)',
+        logs.play.filter((l) => /cache invalidate/.test(l)).slice(0, 3).join(' | '));
+      const reloadLine = (await front.evaluate(async (w) => (await fetch(`/api/sessions/${w}/log?name=server`)).text(), WORLD))
+        .split('\n').filter((l) => /reload: client cache: .* send\(s\)/.test(l)).pop() || '';
+      check(/[1-9]\d* send\(s\)/.test(reloadLine), 'the game server sent the invalidate to the connected play tab', reloadLine);
+      const shotB = path.join(OUT, 'ws_06b_play_after_submit.png');
+      await play.screenshot({ path: shotB });
+      const a = fs.readFileSync(path.join(OUT, 'ws_06_play.png'));
+      const b = fs.readFileSync(shotB);
+      check(!a.equals(b), 'the play tab\'s picture changed after the Submit', `${a.length} -> ${b.length} bytes`);
     }
-    await sleep(8000);
-    saveLogs();
-    check(!!logged, 'the play tab logs into the session\'s game server (its log)', logged);
-    check(!has('play', /memory access out of bounds|RuntimeError|Aborted\(/), 'no crash in the play tab');
-    await play.screenshot({ path: path.join(OUT, 'ws_06_play.png') });
   }
 
   /* 6. The Script panel: open, edit, save on the server, reopen. */
@@ -274,8 +297,59 @@ try {
       const dlog = await f2.$eval('#dbg-log', (e) => e.textContent);
       check(/breakpoint\(s\)/.test(dlog), 'a gutter breakpoint is sent to the game server',
         dlog.trim().split('\n').filter((l) => /breakpoint/.test(l)).pop());
+      const kept = await front.evaluate(async (w) => (await fetch(`/api/sessions/${w}/breakpoints`)).json(), WORLD);
+      check(Array.isArray(kept[SCRIPT]) && kept[SCRIPT].includes(3), 'the breakpoint is kept for the session (the service)', JSON.stringify(kept[SCRIPT]));
+      let repackLine = '';
+      for (let i = 0; i < 120 && !repackLine; i++) {
+        repackLine = (await f2.$eval('#dbg-log', (e) => e.textContent)).split('\n').find((l) => /^repack: (applied|nothingToDo|failed|handedBack|restartNeeded|cancelled)/.test(l)) || '';
+        if (!repackLine) { await sleep(500); }
+      }
+      check(/^repack: (applied|nothingToDo)/.test(repackLine), 'Attach repacked the scripts first (scripts-only Submit, origin debugger)', repackLine);
+      const items = await f2.evaluate(async () => {
+        const v = window.torirsScriptPanel.view;
+        const at = v.state.doc.toString().indexOf('mes(');
+        if (at >= 0) { v.dispatch({ selection: { anchor: at + 2 } }); }
+        return window.torirsScriptPanel.completion();
+      });
+      check(Array.isArray(items) && items.length > 0, 'completion from the language server', items && `${items.length} item(s), e.g. ${items.slice(0, 3).map((x) => x.label).join(', ')}`);
       await other.screenshot({ path: path.join(OUT, 'ws_11_debug.png') });
     }
+  }
+  /* 7. A swap from the page's Session menu (WEBSESSION_PARTS=...,swap;
+   *    WEBSESSION_SWAP_TO, default torirs_extras): the page opens that
+   *    revconfig's session and loads its editor, whose server boots; the
+   *    session left is stopped once no page uses it (this service started it).
+   *    Builds the second world's first pair: minutes. */
+  if (PARTS.includes('swap')) {
+    const to = process.env.WEBSESSION_SWAP_TO || 'torirs_extras';
+    const page = await ctx.newPage();
+    watch(page, 'editor');
+    await page.goto(new URL(opened.editor_url, BASE).href);
+    await page.waitForSelector('#shell-session', { timeout: 60000 });
+    for (const p of ctx.pages()) { if (p !== page && p !== front) { await p.close(); } }
+    await sleep(5000);
+    await page.click('#shell-session');
+    await page.waitForSelector('#shell-menu .item', { timeout: 15000 });
+    const items = await page.$$('#shell-menu .item');
+    let clicked = false;
+    for (const it of items) {
+      if ((await it.textContent()).startsWith(to)) { await it.click(); clicked = true; break; }
+    }
+    check(clicked, `the Session menu offers ${to}`);
+    await page.waitForURL(new RegExp(`/s/${to}/`), { timeout: 120000 }).catch(() => {});
+    check(page.url().includes(`/s/${to}/`), 'the page loaded the other revconfig\'s editor', page.url());
+    const other = await (async () => {
+      for (let i = 0; i < 900; i++) {
+        const st = (await api(front, `/api/sessions/${to}`)).body;
+        if (st && st.server === 'running') { return st; }
+        await sleep(1000);
+      }
+      return null;
+    })();
+    check(!!other, `${to}'s game server runs after the swap`, other && `pair ${other.pair_generation}`);
+    const left = (await api(front, `/api/sessions/${WORLD}`)).body;
+    check(left && left.state === 'stopped', `the session left (${WORLD}) was stopped: no page used it`, left && left.state);
+    await page.screenshot({ path: path.join(OUT, 'ws_12_swapped.png') });
   }
   check(state0 && state0.state !== 'failed', 'the session never read as failed', state0 && state0.reason);
 } catch (err) {

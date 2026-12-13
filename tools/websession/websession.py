@@ -511,6 +511,90 @@ class MapedPipe:
             pass
 
 
+class SyncState:
+    """One tagged editor-wire connection (Service.maped_ws), by byte offset
+    (u32, wrapping) in both directions: every byte the server said since the
+    page's last blocking read (so that read can answer it again, and the
+    socket's copy is dropped by the page), and the next byte the server takes
+    from the page (so a repeat is skipped)."""
+
+    def __init__(self, key, session, server_reader, server_writer):
+        self.id = key
+        self.session = session
+        self.writer = server_writer
+        self.up_next = 0
+        self.down_base = 0
+        self.down_buf = bytearray()
+        self.down_total = 0
+        self.closed = False
+        self.event = asyncio.Event()
+        self.sink = None
+        self.last_used = time.monotonic()
+        self.task = asyncio.ensure_future(self._pump(server_reader))
+
+    async def _pump(self, reader):
+        try:
+            while True:
+                data = await reader.read(65536)
+                if not data:
+                    break
+                offset = self.down_total
+                self.down_buf += data
+                # Only a blocking read acknowledges; with none for a while the
+                # page has had the socket's copies: keep the last 8 MB.
+                if len(self.down_buf) > 8 * 1024 * 1024:
+                    drop = len(self.down_buf) - 8 * 1024 * 1024
+                    del self.down_buf[:drop]
+                    self.down_base = (self.down_base + drop) & 0xFFFFFFFF
+                self.down_total = (self.down_total + len(data)) & 0xFFFFFFFF
+                self.event.set()
+                if self.sink:
+                    self.sink(offset.to_bytes(4, "little") + data)
+        except (ConnectionError, OSError):
+            pass
+        self.closed = True
+        self.event.set()
+
+    def attach(self, sink):
+        """The page's socket: every byte from now on, tagged. Earlier ones
+        reached the page by a blocking read or reach it by the next."""
+        self.sink = sink
+
+    def up(self, offset, data):
+        skip = (self.up_next - offset) & 0xFFFFFFFF
+        if skip >= 0x80000000 or skip >= len(data):
+            return  # all seen (a gap cannot happen: the page resends from its oldest unacknowledged)
+        data = data[skip:]
+        self.up_next = (self.up_next + len(data)) & 0xFFFFFFFF
+        try:
+            self.writer.write(data)
+        except (ConnectionError, OSError, RuntimeError):
+            self.closed = True
+
+    async def read_from(self, frm, wait_ms):
+        # The page has every byte before `frm`: forget them.
+        have = (frm - self.down_base) & 0xFFFFFFFF
+        if have < 0x80000000:
+            drop = min(have, len(self.down_buf))
+            del self.down_buf[:drop]
+            self.down_base = (self.down_base + drop) & 0xFFFFFFFF
+        if not self.down_buf and not self.closed and wait_ms > 0:
+            self.event.clear()
+            try:
+                await asyncio.wait_for(self.event.wait(), wait_ms / 1000.0)
+            except asyncio.TimeoutError:
+                pass
+        return bytes(self.down_buf[:PIPE_READ_MAX])
+
+    def close(self):
+        self.closed = True
+        self.task.cancel()
+        try:
+            self.writer.close()
+        except Exception:
+            pass
+
+
 # ---- sessions ---------------------------------------------------------------------------
 
 
@@ -529,6 +613,7 @@ class Session:
         self.attached = 0
         self.last_activity = time.monotonic()
         self.log_path = os.path.join(service.state_dir, "logs", "%s.maped.log" % world)
+        self.breakpoints = {}
         self.opening = None
 
     def touch(self):
@@ -764,6 +849,7 @@ class Service:
         self.start_timeout = args.start_timeout
         self.sessions = {}
         self.pipes = {}
+        self.syncs = {}
         self.js5 = {}
         self.allowed_hosts = set()
         self.server = None
@@ -965,7 +1051,7 @@ class Service:
             return json_response({"content_root": norm_path(self.content_root), "revconfigs": out})
         if path == "/api/sessions" and req.method == "GET":
             return json_response({"sessions": [s.public() for s in self.sessions.values()]})
-        m = re.match(r"^/api/sessions/([^/]+)(?:/(open|close|state|play|files|changes|file|log))?$", path)
+        m = re.match(r"^/api/sessions/([^/]+)(?:/(open|close|state|play|files|changes|file|log|breakpoints))?$", path)
         if not m:
             return Response(404, "no such route\n")
         s = self.session(m.group(1))
@@ -978,17 +1064,37 @@ class Service:
             if not os.path.isfile(os.path.join(self.content_root, "pack", s.world, "pack_revconfig_%s.ini" % s.world)):
                 return Response(404, "no revconfig %s in %s\n" % (s.world, norm_path(self.content_root)))
             ok = await s.open()
+            leaving = self.session(req.q("leaving", "")) if req.q("leaving") else None
+            if ok and leaving is not None and leaving is not s:
+                asyncio.ensure_future(self.close_when_left(leaving, self.args.swap_grace_s))
             out = s.public()
             if ok:
                 manifest, rev = self.editor_manifest(s.world)
                 out["editor_url"] = self.editor_url(s.world, manifest)
-                out["play_url"] = self.play_url(s.world, rev)
+                # A play tab plays as the session's account, which needs the
+                # game server's port: until it has one, ask /play again.
+                user, password = self.play_account(s)
+                if user:
+                    out["play_url"] = self.play_url(s.world, rev, user, password)
             return json_response(out, 200 if ok else 502)
         if what == "close":
             await s.stop()
             return json_response(s.public())
         if what == "files":
             return json_response(compile_set(self.content_root, s.world))
+        if what == "breakpoints":
+            # The Script panel's breakpoints, per file, kept for the session
+            # (every page of it sees the same set; gone when the service stops).
+            if req.method == "PUT":
+                try:
+                    bps = json.loads(req.body.decode("utf-8") or "{}")
+                except ValueError:
+                    return Response(400, "a JSON object {path: [lines]}\n")
+                if not isinstance(bps, dict):
+                    return Response(400, "a JSON object {path: [lines]}\n")
+                s.breakpoints = {str(k): sorted({int(x) for x in v if isinstance(x, int) and x > 0})
+                                 for k, v in bps.items() if isinstance(v, list)}
+            return json_response(s.breakpoints)
         if what == "log":
             return self.session_log(s, req.q("name", "server"))
         if what == "file":
@@ -996,7 +1102,9 @@ class Service:
         if what == "changes":
             return json_response({"changes": await self.changes(s.world)})
         if what == "play":
-            return json_response({"play_url": self.play_url(s.world, self.world_revision(s.world))})
+            user, password = self.play_account(s)
+            return json_response({"play_url": self.play_url(s.world, self.world_revision(s.world), user,
+                                                            password or "web"), "user": user})
         return json_response(s.public())
 
     def session_log(self, s, name):
@@ -1091,17 +1199,57 @@ class Service:
                     + text)
         return rel
 
+    async def close_when_left(self, s, grace_s=60):
+        """A page swapped away from `s` (File > Open revconfig on the web):
+        once no page is attached to it any more -- the leaving page's sockets
+        close as it navigates -- stop it, if this service started it. A
+        session another page still uses, or one this service joined, stays."""
+        deadline = time.monotonic() + grace_s
+        while time.monotonic() < deadline:
+            await asyncio.sleep(1)
+            if s.attached == 0:
+                break
+        if s.spawned and s.attached == 0:
+            print("websession: %s left by its last page (a revconfig swap): stopped" % s.world, flush=True)
+            await s.stop()
+        elif s.spawned:
+            print("websession: %s still has %d page connection(s) after a swap: left running" % (s.world, s.attached),
+                  flush=True)
+
     def editor_url(self, world, manifest):
-        q = [("arg", "--manifest"), ("arg", manifest), ("js5_url", "js5"), ("fullcanvas", "0")]
+        q = [("arg", "--manifest"), ("arg", manifest), ("js5_url", "js5"), ("shell", "editor"), ("fullcanvas", "1")]
         return "/s/%s/index.html?%s" % (world, urllib.parse.urlencode(q))
 
-    def play_url(self, world, rev, user=None):
+    def play_account(self, s):
+        """The session's play account, as the editor server's own play client
+        gets it (torirs_maped_live.c ToriRSMapEd_LanePlayAccount and
+        play_copy_fixture): `maped<game port>`, whose save is made from the
+        fresh-Lumbridge fixture on first use -- a character in the world, not
+        a "Set display name" screen. None until the game server has a port."""
+        s.refresh()
+        game = int((s.info.get("ports") or {}).get("game", 0) or 0)
+        session_dir = s.info.get("session_dir")
+        if not game or not session_dir:
+            return None, None
+        user = "maped%d" % game
+        save = os.path.join(session_dir, "saves", "%s.ini" % user)
+        fixture = os.path.join(self.repo_root, "test", "quests", "fixtures", "fresh_lumbridge.ini")
+        if not os.path.exists(save) and os.path.isfile(fixture):
+            os.makedirs(os.path.dirname(save), exist_ok=True)
+            with open(fixture, "r", encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()
+            with open(save, "w", encoding="utf-8", newline="\n") as f:
+                for line in lines:
+                    f.write("name = %s\n" % user if line.startswith("name =") or line.startswith("name=") else line + "\n")
+        return user, "lane%drun" % game
+
+    def play_url(self, world, rev, user=None, password="web"):
         user = user or "web%s" % secrets.token_hex(2)
         try:
             manifest = self.play_manifest(world, rev)
         except OSError:
             manifest = "manifests/manifest_%s.ini" % rev
-        args = "--manifest,%s,--user,%s,--pass,web" % (manifest, user)
+        args = "--manifest,%s,--user,%s,--pass,%s" % (manifest, user, password)
         q = [("args", args), ("ws", "game"), ("idb", "ws_%s" % world)]
         return "/s/%s/index.html?%s" % (world, urllib.parse.urlencode(q))
 
@@ -1163,6 +1311,8 @@ class Service:
             s.attach()
             return Response(200, str(pipe_id))
         pipe = self.pipes.get(int(req.q("s", "0")) if (req.q("s", "") or "").isdigit() else 0)
+        if route == "sync":
+            return await self.maped_sync(req, s)
         if route == "close":
             if pipe and pipe.session is s:
                 self.close_pipe(pipe)
@@ -1175,6 +1325,7 @@ class Service:
             except ValueError:
                 wait = 0
             s.touch()
+            await self.lag()
             out = await pipe.io(req.body, wait)
             if not out and pipe.peer_closed:
                 self.close_pipe(pipe)
@@ -1189,6 +1340,9 @@ class Service:
 
     def sweep_pipes(self):
         now = time.monotonic()
+        for sync in list(self.syncs.values()):
+            if sync.closed or (sync.sink is None and now - sync.last_used > PIPE_IDLE_S):
+                self.close_sync(sync)
         for pipe in list(self.pipes.values()):
             if now - pipe.last_used > PIPE_IDLE_S or (pipe.peer_closed and not pipe.buffer):
                 self.close_pipe(pipe)
@@ -1197,7 +1351,7 @@ class Service:
 
     async def upgrade(self, req, reader, writer):
         refusal = self.gate(req)
-        m = re.match(r"^/s/([^/]+)/(js5|game|dap|lsp)$", req.path)
+        m = re.match(r"^/s/([^/]+)/(js5|game|dap|lsp|maped/ws)$", req.path)
         if refusal is None and not m:
             refusal = Response(404, "no such WebSocket route\n")
         s = self.session(m.group(1)) if m else None
@@ -1220,6 +1374,8 @@ class Service:
                     await write_response(writer, Response(502, "no %s server for %s yet\n" % (kind, s.world)), False)
                     return
                 await self.splice(req, reader, writer, port)
+            elif kind == "maped/ws":
+                await self.maped_ws(req, reader, writer, s)
             elif kind == "dap":
                 await self.dap_relay(req, reader, writer, s)
             else:
@@ -1271,6 +1427,158 @@ class Service:
                       "Sec-WebSocket-Accept: %s\r\n\r\n" % ws_accept(key)).encode("latin-1"))
         await writer.drain()
 
+    async def lag(self):
+        """--test-latency-ms: each message the service relays waits this long
+        first, standing in for a network between the browser and the host."""
+        if self.args.test_latency_ms:
+            await asyncio.sleep(self.args.test_latency_ms / 1000.0)
+
+    async def maped_ws(self, req, reader, writer, s):
+        """The editor wire over one WebSocket: binary messages carry the maped
+        byte stream, both ways, to a connection of the session's editor
+        server -- the asynchronous link (no XHR, nothing polled). Messages
+        need not be whole frames; the reader joins them.
+
+        The wasm editor's socket is TAGGED (?tagged=1&key=K): each message
+        starts with its byte offset (u32, little-endian) in its direction, and
+        the connection is the key's (SyncState), so the blocking read its
+        remaining synchronous calls need (/maped/sync?s=K) and the socket
+        carry one stream without loss or repeat -- also before the socket is
+        open, which it cannot be while a C call waits
+        (editor_host_remote.c maped_web_io). The Script panel's is plain."""
+        tagged = req.q("tagged") == "1"
+        sync = None
+        if tagged:
+            sync = await self.sync_state(req.q("key", ""), s)
+            if sync is None:
+                await write_response(writer, Response(502, "no editor server answers for %s\n" % s.world), False)
+                return
+        else:
+            if not s.maped_port:
+                await write_response(writer, Response(502, "no editor server for %s: open the session first\n"
+                                                      % s.world), False)
+                return
+            try:
+                mr, mw = await asyncio.open_connection("127.0.0.1", s.maped_port)
+            except OSError:
+                await write_response(writer, Response(502, "no editor server answers for %s\n" % s.world), False)
+                return
+        await self.accept_ws(req, writer)
+        ws = WebSocket(reader, writer)
+        loop = asyncio.get_running_loop()
+        delay = self.args.test_latency_ms / 1000.0
+
+        def later(fn, data):
+            # Each message delivered `delay` after it arrived, in order (the
+            # loop runs timers of one delay in the order they were set): a
+            # stand-in for a network's latency, not for its bandwidth.
+            if delay:
+                loop.call_later(delay, fn, data)
+            else:
+                fn(data)
+
+        def to_browser(data):
+            if not ws.closed:
+                try:
+                    writer.write(ws_frame(2, data))
+                except (ConnectionError, OSError, RuntimeError):
+                    ws.closed = True
+
+        if sync:
+            sync.attach(lambda tagged_bytes: later(to_browser, tagged_bytes))
+            while True:
+                msg = await ws.recv()
+                if msg is None:
+                    break
+                s.touch()
+                data = msg[1]
+                later(lambda d: sync.up(int.from_bytes(d[:4], "little"), d[4:]), data)
+            await asyncio.sleep(delay)
+            self.close_sync(sync)
+            return
+
+        def to_server(data):
+            try:
+                mw.write(data)
+            except (ConnectionError, OSError, RuntimeError):
+                pass
+
+        async def up():
+            while True:
+                msg = await ws.recv()
+                if msg is None:
+                    break
+                s.touch()
+                later(to_server, msg[1])
+            await asyncio.sleep(delay)
+            mw.close()
+
+        async def down():
+            while True:
+                try:
+                    data = await mr.read(65536)
+                except (ConnectionError, OSError):
+                    data = b""
+                if not data:
+                    break
+                later(to_browser, data)
+            await asyncio.sleep(delay)
+            await ws.close()
+
+        await asyncio.gather(up(), down(), return_exceptions=True)
+
+    async def sync_state(self, key, s):
+        """The tagged connection `key` names, made on first use (by its socket
+        or by its first blocking read, whichever comes first)."""
+        if not re.match(r"^[0-9a-f]{16,64}$", key or ""):
+            return None
+        sync = self.syncs.get(key)
+        if sync is not None:
+            return sync if sync.session is s and not sync.closed else None
+        if not s.maped_port:
+            return None
+        try:
+            mr, mw = await asyncio.open_connection("127.0.0.1", s.maped_port)
+        except OSError:
+            return None
+        sync = SyncState(key, s, mr, mw)
+        self.syncs[key] = sync
+        s.attach()
+        return sync
+
+    def close_sync(self, sync):
+        if self.syncs.pop(sync.id, None) is not None:
+            sync.close()
+            sync.session.detach()
+
+    def new_pipe_id(self):
+        pipe_id = secrets.randbelow(2 ** 31 - 2) + 1
+        while pipe_id in self.pipes or pipe_id in self.syncs:
+            pipe_id = secrets.randbelow(2 ** 31 - 2) + 1
+        return pipe_id
+
+    async def maped_sync(self, req, s):
+        """The tagged connection's blocking read (see maped_ws): the page's
+        bytes from offset `up` again (those the server has are skipped), then
+        every byte from offset `from` on, waiting up to `wait` ms for the
+        first."""
+        try:
+            frm = int(req.q("from", "0"))
+            up = int(req.q("up", "0"))
+            wait = max(0, min(PIPE_WAIT_MAX_MS, int(req.q("wait", "0"))))
+        except ValueError:
+            return Response(400, "from, up and wait are numbers\n")
+        sync = await self.sync_state(req.q("s", ""), s)
+        if sync is None:
+            return Response(410, "no such editor-server connection\n")
+        s.touch()
+        sync.last_used = time.monotonic()
+        await self.lag()
+        if req.body:
+            sync.up(up, req.body)
+        out = await sync.read_from(frm, wait)
+        return Response(200, out, "application/octet-stream", headers=["X-Up-Acked: %d" % sync.up_next])
+
     async def dap_relay(self, req, reader, writer, s):
         """Browser DAP messages (one JSON per WebSocket message) to the game
         server's debugger. The token stays here: it is added to attach and
@@ -1319,8 +1627,15 @@ class Service:
         `--content-root <tree> --world <w>`, LSP messages one per WebSocket
         message."""
         if not os.path.isfile(self.lsp):
-            await write_response(writer, Response(502, "no runescript-lsp at %s (make -C tools/runescript-lsp)\n"
-                                                  % self.lsp), False)
+            # Said over the socket, where the page reads it: a refused
+            # handshake reaches a page as a bare "connection failed".
+            await self.accept_ws(req, writer)
+            ws = WebSocket(reader, writer)
+            await ws.send_text(json.dumps({"jsonrpc": "2.0", "method": "window/showMessage", "params": {
+                "type": 1, "message": "language server: %s is not built on this host: run `make -C "
+                "tools/runescript-lsp` there (a C program; no Node or tree-sitter CLI needed), or start the "
+                "service with --lsp <path>" % self.lsp}}))
+            await ws.close()
             return
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -1420,6 +1735,9 @@ def parse_args(argv=None):
     p.add_argument("--public-host", action="append", help="host:port a browser uses for a non-loopback bind")
     p.add_argument("--read-only", action="store_true", help="open every session read-only")
     p.add_argument("--start-timeout", type=int, default=120)
+    p.add_argument("--swap-grace-s", type=int, default=60, help=argparse.SUPPRESS)
+    p.add_argument("--test-latency-ms", type=int, default=0,
+                   help="delay every relayed editor-wire message by N ms (a stand-in for a network)")
     # Tests: the editor server's command in place of <bin-dir>/torirsmaped.
     p.add_argument("--maped-cmd", nargs="+", default=None, help=argparse.SUPPRESS)
     return p.parse_args(argv)

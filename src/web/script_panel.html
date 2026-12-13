@@ -24,7 +24,7 @@
     font: 12px/1.4 "Trebuchet MS", Verdana, system-ui, sans-serif;
   }
   header {
-    display: flex; align-items: center; gap: 6px; padding: 3px 6px;
+    display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; padding: 3px 6px;
     background: var(--chrome); color: var(--title); font-weight: 700;
   }
   header .grow { flex: 1; }
@@ -99,6 +99,13 @@
   #debug-out { flex: 1; display: flex; min-height: 0; }
   #debug-out pre { flex: 1; margin: 0; padding: 4px 6px; overflow: auto; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--dim); }
   #debug-out pre + pre { border-left: 1px solid #000; }
+  /* The completion popup (script_debug.mjs CompletionPopup). */
+  .cm-completion { position: fixed; z-index: 30; max-height: 220px; min-width: 220px; overflow: auto; background: #000;
+    border: 1px solid #3E3529; font: 12px ui-monospace, Menlo, Consolas, monospace; color: #FFF; box-shadow: 0 3px 10px rgba(0,0,0,.6); }
+  .cm-completion[hidden] { display: none; }
+  .cm-completion div { display: flex; gap: 12px; justify-content: space-between; padding: 1px 6px; cursor: pointer; white-space: nowrap; }
+  .cm-completion div.on { background: #5D5447; color: #FFFF00; }
+  .cm-completion .detail { color: #C8C8C8; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 </style>
 </head>
 <body>
@@ -115,6 +122,7 @@
   <button id="btn-submit-scripts" title="Submit scripts: save the changed scripts, compile them and swap them into the running game server">Submit scripts</button>
   <button id="btn-submit" title="Submit: save everything, build the pair and reload it live (the editor's Ctrl+Enter)">Submit</button>
   <button id="btn-debug" title="The script debugger: breakpoints in the gutter, stepping, the stack and locals">Debug</button>
+  <button id="btn-popout" title="This panel in its own browser tab (same session)" hidden>Pop out</button>
 </header>
 <div id="body">
 <aside id="side" hidden>

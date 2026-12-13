@@ -2077,6 +2077,9 @@ WEB_SITE_ART = $(wildcard $(SRC_DIR)/websiteserver/site/art/*)
 # highlight queries beside them in build-web/script/.
 WEB_ASSETS += $(SRC_DIR)/web/script_panel.html $(SRC_DIR)/web/script_panel.mjs \
 	$(SRC_DIR)/web/script_highlight.mjs $(SRC_DIR)/web/maped_wire.mjs
+# The session service's editor page (docs/MAPED_WEB.md): its bar and the
+# Script panel's language-server and debugger clients.
+WEB_ASSETS += $(SRC_DIR)/web/script_debug.mjs $(SRC_DIR)/web/editor_shell.mjs $(SRC_DIR)/web/editor_shell.css
 WEB_VENDOR = $(SRC_DIR)/web/vendor/codemirror.bundle.mjs $(SRC_DIR)/web/vendor/web-tree-sitter.js \
 	$(SRC_DIR)/web/vendor/web-tree-sitter.wasm
 SCRIPT_GRAMMARS_OUT = $(REPO_ROOT)/build/script_grammars
