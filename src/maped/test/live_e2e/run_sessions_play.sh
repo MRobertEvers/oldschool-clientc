@@ -79,15 +79,15 @@ check "the torirs_extras client primed its JS5 reference tables" \
 
 # A game server that dies on its own is started again once; a second death
 # within a minute is reported and left down.
-srv() { sed -n 's/.*"torirsserver": \([0-9]*\).*/\1/p' "$repo/build/sessions/torirs/session.json" 2>/dev/null; }
+srv() { pgrep -f "torirsserver $ga " 2>/dev/null | head -n 1; }
 first=$(srv)
-kill -9 "$first" 2>/dev/null
+[ -n "$first" ] && [ "$first" -gt 1 ] && kill -9 "$first" 2>/dev/null
 n=0; while [ $n -lt 60 ]; do s=$(srv); [ -n "$s" ] && [ "$s" != 0 ] && [ "$s" != "$first" ] && [ "$(state torirs)" = running ] && break; n=$((n + 1)); sleep 1; done
 check "a game server that died is started again once" \
     $(grep -q "stopped on its own" "$dir/maped_torirs.log" && [ "$(state torirs)" = running ] && echo 1 || echo 0) \
     "pid $first -> $(srv)"
 second=$(srv)
-kill -9 "$second" 2>/dev/null
+[ -n "$second" ] && [ "$second" -gt 1 ] && [ "$second" != "$first" ] && kill -9 "$second" 2>/dev/null
 n=0; while [ $n -lt 30 ]; do grep -q "left down" "$dir/maped_torirs.log" && break; n=$((n + 1)); sleep 1; done
 check "a second death within a minute is reported and left down" \
     $(grep -q "left down" "$dir/maped_torirs.log" && echo 1 || echo 0) "$(grep -h 'left down' "$dir/maped_torirs.log" | head -1 | cut -c1-120)"
