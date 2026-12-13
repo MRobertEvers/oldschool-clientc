@@ -1,5 +1,6 @@
 #include "revisions.h"
 #include <assert.h>
+#include <stdint.h>
 
 #include <stdio.h>
 #include <string.h>
@@ -317,4 +318,46 @@ RSCache_ProfileWide(const struct RSCache* cache)
     assert(cache);
     mask = wide_table_mask(cache->rev);
     return mask > 0 ? (uint32_t)mask : 0;
+}
+
+/* The tables in one order both modules agree on: the registry's, then the
+ * derived ones. */
+static const struct RSCache_Rev*
+rev_at_position(uint32_t position)
+{
+    if( position < (uint32_t)rscache_revs_count )
+        return rscache_revs[position];
+    position -= (uint32_t)rscache_revs_count;
+    if( position < (uint32_t)RSCACHE_REV_OSRS243_DERIVED_COUNT )
+        return &RSCACHE_REV_OSRS243_DERIVED[position];
+    return NULL;
+}
+
+void
+RSCache_ProfileToWire(struct RSCache* cache)
+{
+    uint32_t position = 0;
+    uint32_t const total = (uint32_t)rscache_revs_count + (uint32_t)RSCACHE_REV_OSRS243_DERIVED_COUNT;
+
+    assert(cache);
+    if( !cache->rev )
+        return;
+    while( position < total && rev_at_position(position) != cache->rev )
+        position++;
+    /* Every table is one of these: a table outside them is a corrupt profile. */
+    assert(position < total);
+    cache->rev = (const struct RSCache_Rev*)(uintptr_t)(position + 1);
+}
+
+void
+RSCache_ProfileFromWire(struct RSCache* cache)
+{
+    uintptr_t const tag = (uintptr_t)cache->rev;
+
+    assert(cache);
+    if( tag == 0 )
+        return;
+    cache->rev = rev_at_position((uint32_t)(tag - 1));
+    assert(cache->rev);
+    assert(cache->rev->game == cache->game);
 }

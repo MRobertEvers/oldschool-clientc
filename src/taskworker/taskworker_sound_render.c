@@ -32,6 +32,9 @@ TaskWorker_SoundRender_ClientOpen(
         TaskWorker_Inline_Open(io, client, TASKWORKER_KIND_SOUND_RENDER, &start);
         return;
     }
+    /* The thread may be another module's (a web worker): the profile names
+     * its table by position there (RSCache_ProfileToWire). */
+    RSCache_ProfileToWire(&start.profile);
     TaskWorker_Threaded_Open(
         io, client, TASKWORKER_KIND_SOUND_RENDER, TaskWorker_Threaded_BlockCopy(&start, (int)sizeof(start)), 0);
 }
@@ -52,6 +55,7 @@ go_inline_if_gone(
     bytes = TaskWorker_Threaded_Start(client, &size);
     assert(size == (int)sizeof(start));
     memcpy(&start, bytes, sizeof(start));
+    RSCache_ProfileFromWire(&start.profile);
     TaskWorker_Inline_Reopen(io, client, &start);
 }
 
@@ -116,7 +120,7 @@ TaskWorker_SoundRender_ClientRenderEffect(
     int queue_delay)
 {
     struct TaskWorker_SoundRenderTrimmed* head;
-    struct RSCache const* profile;
+    struct RSCache profile;
     uint32_t bound;
     uint32_t size;
 
@@ -128,10 +132,11 @@ TaskWorker_SoundRender_ClientRenderEffect(
         return;
     }
     /* A thread is sent the record encoded, behind its lead-in. */
-    profile = &((struct TaskWorker_SoundRenderStart const*)client->start)->profile;
+    profile = ((struct TaskWorker_SoundRenderStart const*)client->start)->profile;
+    RSCache_ProfileFromWire(&profile);
     bound = RSCache_SoundEffectEncodeBound(effect);
     head = TaskWorker_Threaded_BlockNew((int)sizeof(*head) + (int)bound);
-    size = RSCache_SoundEffectEncode(profile, effect, (uint8_t*)(head + 1), bound);
+    size = RSCache_SoundEffectEncode(&profile, effect, (uint8_t*)(head + 1), bound);
     assert(size > 0);
     assert(size <= bound);
     head->queue_delay = queue_delay;
