@@ -8,6 +8,7 @@
 #include "torirs_spawn_text.h"
 
 #include "rscache_alloc.h"
+#include "rscache_dirkind.h"
 #include "rscache_serverpack.h"
 
 #include <assert.h>
@@ -445,11 +446,17 @@ walk_blobs(
     while( (entry = readdir(handle)) != NULL )
     {
         struct stat info;
+        int kind;
 
         if( entry->d_name[0] == '.' )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 || (info.st_mode & S_IFDIR) )
+        /* The listing's type when it gives one: 57,000 blobs were a stat()
+         * each, at the build and again at every boot's check. */
+        kind = RSCache_DirEntryKind(handle, entry);
+        if( kind == 1 )
+            continue;
+        if( kind < 0 && (stat(path, &info) != 0 || (info.st_mode & S_IFDIR)) )
             continue;
         file(user, path);
     }
@@ -487,15 +494,21 @@ walk_dir(
     {
         char path[PATH_CAP * 2];
         struct stat info;
+        int kind;
 
         if( entry->d_name[0] == '.' )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-        if( S_ISDIR(info.st_mode) )
+        kind = RSCache_DirEntryKind(handle, entry);
+        if( kind < 0 )
+        {
+            if( stat(path, &info) != 0 )
+                continue;
+            kind = S_ISDIR(info.st_mode) ? 1 : S_ISREG(info.st_mode) ? 0 : -1;
+        }
+        if( kind == 1 )
             walk_dir(path, file, user);
-        else if( S_ISREG(info.st_mode) && TorirsPackInputs_IsCacheInput(path) )
+        else if( kind == 0 && TorirsPackInputs_IsCacheInput(path) )
             file(user, path);
     }
     if( handle )
