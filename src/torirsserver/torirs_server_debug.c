@@ -43,6 +43,7 @@
 #include "torirs_server.h"
 #include "net/torirs_control.h"
 #include "torirs_server_content.h"
+#include "torirs_server_control.h"
 #include "torirs_server_boot.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
@@ -58,6 +59,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -380,9 +382,20 @@ struct ToriRSServerDebug
     int64_t state_name37[TORIRSSERVER_PLAYER_MAX];
     int32_t state_tick;
     int state_dirty;
+
+    /* A `launch` / `attach` waiting for the repack it asked the editor for
+     * (docs/SCRIPT_DEBUGGER.md §10), one per client: its response goes when
+     * the editor answers (ToriRSServer_DebugRepackDone). request 0: none. */
+    struct DbgRepackWait
+    {
+        uint32_t request;
+        int64_t seq;
+        char command[16];
+    } repack[DBG_CLIENTS_MAX];
 };
 
 static void client_leave(struct ToriRSServerDebug* dbg, int c, const char* why);
+static void client_flush(struct ToriRSServerDebug* dbg, int c);
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -3225,7 +3238,8 @@ handle_initialize(
 static void
 handle_attach(
     struct ToriRSServerDebug* dbg,
-    int64_t seq)
+    int64_t seq,
+    const char* command)
 {
     struct DbgClient* client = &dbg->clients[dbg->cur];
     char root[DBG_PATH_MAX];
@@ -3257,11 +3271,198 @@ handle_attach(
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "remoteRoot"), root, sizeof(root)) )
         normalise_path(root, client->remote_root, sizeof(client->remote_root));
     client->attached = 1;
-    simple_response(dbg, seq, "attach", 1, NULL);
-    begin_event(dbg, dbg->cur, "initialized");
+    /* Repack on launch (docs/SCRIPT_DEBUGGER.md §10): the scripts are brought
+     * up to date before the session runs. The debugger never compiles: it
+     * asks the editor attached on the control link for a Submit with origin
+     * debugger, and answers this request when that Submit ends. `initialized`
+     * goes first, so the client sends its breakpoints now (attach first):
+     * those in a file newer than the build wait for the reload, which binds
+     * them. `"repack": false` skips it; `"repack": "everything"` asks for a
+     * Submit of everything (the choice a handed-back repack offers). */
+    {
+        char mode[32] = "";
+        int node = arg_node(dbg, "repack");
+        int want = 1;
+        int everything = 0;
+        uint32_t request = 0;
+
+        if( ToriRSServer_DJsonString(&dbg->doc, node, mode, sizeof(mode)) )
+            everything = strcmp(mode, "everything") == 0;
+        else
+            want = ToriRSServer_DJsonBool(&dbg->doc, node, 1);
+        if( want )
+            request = ToriRSServer_ControlRepackAsk(everything, command);
+        begin_event(dbg, dbg->cur, "initialized");
+        end_response(dbg);
+        console_to(dbg, dbg->cur, "attached to tick %d; %d scripts loaded; %d debugger(s) attached",
+                   dbg->srv->tick, dbg->srv->scripts->loaded, attached_count(dbg));
+        if( request )
+        {
+            struct DbgRepackWait* wait = &dbg->repack[dbg->cur];
+
+            wait->request = request;
+            wait->seq = seq;
+            snprintf(wait->command, sizeof(wait->command), "%s", command);
+            console_to(dbg, dbg->cur,
+                       "repack: asked the editor for a %s Submit (request %u); the session starts when it ends",
+                       everything ? "full" : "scripts-only", request);
+            return;
+        }
+        begin_response(dbg, seq, command, 1, NULL);
+        ToriRSServer_DJsonObjBegin(&dbg->msg, "repack");
+        ToriRSServer_DJsonStr(&dbg->msg, "outcome", want ? "noEditor" : "off");
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+        end_response(dbg);
+        if( want )
+            console_to(dbg, dbg->cur,
+                       "repack: no editor is attached to this server, so nothing was repacked; debugging the "
+                       "scripts as built (generation %u)",
+                       dbg->vm.breakpoints.generation);
+        else
+            console_to(dbg, dbg->cur, "repack: off (\"repack\": false); debugging the scripts as built (generation %u)",
+                       dbg->vm.breakpoints.generation);
+    }
+}
+
+/* "path/to/file.rs2:12: message" -> file, line, message. 0 when the row has
+ * no `:<line>:` after a file name. A drive letter's colon is not a line. */
+static int
+diagnostic_split(
+    const char* row,
+    char* file,
+    size_t file_cap,
+    int* line,
+    const char** message)
+{
+    for( const char* p = strchr(row, ':'); p; p = strchr(p + 1, ':') )
+    {
+        const char* q = p + 1;
+        int n = 0;
+
+        if( *q < '0' || *q > '9' )
+            continue;
+        while( *q >= '0' && *q <= '9' )
+            n = n * 10 + (*q++ - '0');
+        if( *q != ':' )
+            continue;
+        snprintf(file, file_cap, "%.*s", (int)(p - row), row);
+        *line = n;
+        q++;
+        while( *q == ' ' )
+            q++;
+        *message = q;
+        return 1;
+    }
+    return 0;
+}
+
+void
+ToriRSServer_DebugRepackDone(
+    struct ToriRSServer* srv,
+    uint32_t request,
+    uint32_t outcome,
+    uint32_t generation,
+    const char* message,
+    const char* const* rows,
+    int row_count)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int c = -1;
+    int ok;
+    const char* word;
+    char text[640];
+
+    assert(message);
+    if( !dbg )
+        return;
+    for( int i = 0; i < DBG_CLIENTS_MAX && c < 0; i++ )
+        if( dbg->repack[i].request == request && dbg->clients[i].fd >= 0 )
+            c = i;
+    if( c < 0 )
+    {
+        fprintf(stderr, "torirsserver: debug: repack %u answered (%u); nobody waits for it any more\n", request,
+                outcome);
+        return;
+    }
+    word = outcome == TORIRSSERVER_REPACK_LIVE || outcome == TORIRSSERVER_REPACK_RESTARTED ? "applied"
+           : outcome == TORIRSSERVER_REPACK_NO_CHANGE                                       ? "nothingToDo"
+           : outcome == TORIRSSERVER_REPACK_FAILED                                          ? "failed"
+           : outcome == TORIRSSERVER_REPACK_HANDED_BACK                                     ? "handedBack"
+           : outcome == TORIRSSERVER_REPACK_RESTART_NEEDED                                  ? "restartNeeded"
+           : outcome == TORIRSSERVER_REPACK_CANCELLED                                       ? "cancelled"
+                                                                                            : "editorGone";
+    /* The session starts on a repack that applied or had nothing to do, and
+     * on one the editor could not finish because it went (the scripts as
+     * built, said so). Every other outcome refuses the launch: it does not
+     * start on stale scripts silently. The client offers the choices. */
+    ok = outcome == TORIRSSERVER_REPACK_LIVE || outcome == TORIRSSERVER_REPACK_RESTARTED ||
+         outcome == TORIRSSERVER_REPACK_NO_CHANGE || outcome == TORIRSSERVER_REPACK_LOST;
+    if( outcome == TORIRSSERVER_REPACK_FAILED )
+        snprintf(text, sizeof(text), "the scripts repack failed, so the session did not start: %s", message);
+    else if( outcome == TORIRSSERVER_REPACK_HANDED_BACK )
+        snprintf(text, sizeof(text),
+                 "other edits are saved but not submitted, so a scripts-only repack would leave them out (%s). "
+                 "Submit everything (\"repack\": \"everything\"), or debug without repacking (\"repack\": false)",
+                 row_count > 0 ? rows[0] : message);
+    else if( outcome == TORIRSSERVER_REPACK_RESTART_NEEDED )
+        snprintf(text, sizeof(text), "the repack built a pair the world takes only at boot: %s", message);
+    else if( outcome == TORIRSSERVER_REPACK_CANCELLED )
+        snprintf(text, sizeof(text), "the repack was cancelled in the editor: %s", message);
+    else
+        snprintf(text, sizeof(text), "%s", message);
+    dbg->repack[c].request = 0;
+    dbg->cur = c;
+    for( int i = 0; i < row_count; i++ )
+    {
+        begin_event(dbg, c, "output");
+        ToriRSServer_DJsonStr(&dbg->msg, "category", ok ? "console" : "stderr");
+        {
+            char line[300];
+
+            snprintf(line, sizeof(line), "%s\n", rows[i]);
+            ToriRSServer_DJsonStr(&dbg->msg, "output", line);
+        }
+        end_response(dbg);
+    }
+    console_to(dbg, c, "repack: %s: %s", word, text);
+    begin_response(dbg, dbg->repack[c].seq, dbg->repack[c].command, ok, ok ? NULL : text);
+    ToriRSServer_DJsonObjBegin(&dbg->msg, "repack");
+    ToriRSServer_DJsonStr(&dbg->msg, "outcome", word);
+    ToriRSServer_DJsonNum(&dbg->msg, "generation", generation);
+    ToriRSServer_DJsonStr(&dbg->msg, "message", message);
+    ToriRSServer_DJsonArrBegin(&dbg->msg, outcome == TORIRSSERVER_REPACK_HANDED_BACK ? "pending" : "diagnostics");
+    for( int i = 0; i < row_count; i++ )
+    {
+        char file[256];
+        int line = 0;
+        const char* said = rows[i];
+
+        if( outcome == TORIRSSERVER_REPACK_HANDED_BACK )
+        {
+            ToriRSServer_DJsonStr(&dbg->msg, NULL, rows[i]);
+            continue;
+        }
+        if( !diagnostic_split(rows[i], file, sizeof(file), &line, &said) )
+            continue;
+        ToriRSServer_DJsonObjBegin(&dbg->msg, NULL);
+        ToriRSServer_DJsonStr(&dbg->msg, "file", file);
+        ToriRSServer_DJsonNum(&dbg->msg, "line", line);
+        ToriRSServer_DJsonStr(&dbg->msg, "message", said);
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+    }
+    ToriRSServer_DJsonArrEnd(&dbg->msg);
+    ToriRSServer_DJsonObjEnd(&dbg->msg);
+    if( !ok )
+    {
+        /* DAP's error shape, so a client that knows no "repack" still shows it. */
+        ToriRSServer_DJsonObjBegin(&dbg->msg, "error");
+        ToriRSServer_DJsonNum(&dbg->msg, "id", 4100 + (int)outcome);
+        ToriRSServer_DJsonStr(&dbg->msg, "format", text);
+        ToriRSServer_DJsonBoolOut(&dbg->msg, "showUser", 1);
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+    }
     end_response(dbg);
-    console_to(dbg, dbg->cur, "attached to tick %d; %d scripts loaded; %d debugger(s) attached",
-               dbg->srv->tick, dbg->srv->scripts->loaded, attached_count(dbg));
+    client_flush(dbg, c);
 }
 
 /* `configurationDone`: a client that attaches while scripts are already
@@ -4725,7 +4926,7 @@ handle_message(
     if( strcmp(command, "initialize") == 0 )
         handle_initialize(dbg, seq);
     else if( strcmp(command, "attach") == 0 || strcmp(command, "launch") == 0 )
-        handle_attach(dbg, seq);
+        handle_attach(dbg, seq, command);
     else if( strcmp(command, "configurationDone") == 0 )
         handle_configuration_done(dbg, seq);
     else if( strcmp(command, "setBreakpoints") == 0 )
@@ -4828,6 +5029,9 @@ client_drop(
     struct DbgClient* client = &dbg->clients[c];
 
     client_leave(dbg, c, why);
+    /* A repack it asked for still runs in the editor; its answer finds
+     * nobody waiting and is dropped (ToriRSServer_DebugRepackDone). */
+    dbg->repack[c].request = 0;
     sock_close(client->fd);
     client->fd = -1;
     client->inlen = 0;
@@ -5581,6 +5785,261 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv)
     ToriRSServer_DebugHaltFree(&dbg->halt);
     ToriRSServer_DJsonOutFree(&dbg->msg);
     free(dbg);
+}
+
+/* ------------------------------------------------------------------ */
+/* The editor's side (docs/SCRIPT_DEBUGGER.md §10)                     */
+/* ------------------------------------------------------------------ */
+
+static uint32_t
+sig_mix(
+    uint32_t sig,
+    const void* bytes,
+    size_t n)
+{
+    const uint8_t* p = (const uint8_t*)bytes;
+
+    for( size_t i = 0; i < n; i++ )
+        sig = (sig ^ p[i]) * 16777619u;
+    return sig;
+}
+
+int
+ToriRSServer_DebugSummarize(
+    struct ToriRSServer* srv,
+    struct ToriRSServerDebugSummary* out,
+    uint32_t* out_signature)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    uint32_t sig = 2166136261u;
+
+    assert(out);
+    assert(out_signature);
+    memset(out, 0, sizeof(*out));
+    *out_signature = 0;
+    if( !dbg )
+        return 0;
+    out->clients = attached_count(dbg);
+    out->generation = dbg->vm.breakpoints.generation;
+    out->retired = ToriRSServer_ScriptsRetiredCount(srv);
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        const struct DbgThread* t = &dbg->threads[i];
+        struct ToriRSServerDebugThreadRow* row;
+        int maxrows = (int)(sizeof(out->threads) / sizeof(out->threads[0]));
+
+        if( t->kind == DBG_THREAD_FREE )
+            continue;
+        out->thread_count++;
+        if( out->thread_count > maxrows )
+            continue;
+        row = &out->threads[out->thread_count - 1];
+        row->id = t->id;
+        row->generation = out->generation;
+        row->x = row->z = row->level = -1;
+        thread_name(dbg, t, row->name, sizeof(row->name));
+        if( t->kind != DBG_THREAD_SCRIPT )
+        {
+            row->flags |= TORIRSSERVER_DEBUG_THREAD_PAUSE;
+            if( t->kind == DBG_THREAD_ZONE )
+            {
+                row->x = (t->area & 0x7ff) << 3;
+                row->z = ((t->area >> 11) & 0x7ff) << 3;
+                row->level = (t->area >> 22) & 3;
+            }
+        }
+        else
+        {
+            struct SSVM_State* s = t->state;
+            uint32_t old_generation = 0;
+            struct ToriRSServerPlayer* p = player_at(srv, state_player_pid(srv, s, SSVM_PRIMARY));
+            struct ToriRSServerNpc* n = npc_at(srv, state_npc_slot(srv, s, SSVM_PRIMARY));
+
+            if( s->execution != SSVM_DEBUG_HALTED )
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_PARKED;
+            if( ToriRSServer_ScriptsSubjectRemoved(s) )
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_SUBJECT_REMOVED;
+            if( state_on_old_table(dbg, s, &old_generation) )
+            {
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_OLD_GENERATION;
+                row->generation = old_generation;
+            }
+            if( s->script )
+            {
+                snprintf(row->file, sizeof(row->file), "%s", s->script->source_path ? s->script->source_path : "");
+                row->line = SSVM_ScriptLineNumber(s->script, s->pc + 1);
+            }
+            if( n )
+            {
+                row->x = n->x;
+                row->z = n->z;
+                row->level = n->level;
+            }
+            else if( p )
+            {
+                row->x = p->x;
+                row->z = p->z;
+                row->level = p->level;
+            }
+        }
+        sig = sig_mix(sig, row, offsetof(struct ToriRSServerDebugThreadRow, name));
+        sig = sig_mix(sig, row->name, strlen(row->name));
+        sig = sig_mix(sig, &row->line, sizeof(row->line));
+    }
+    if( dbg->halt.world_holds > 0 )
+    {
+        out->zones[0][0] = out->zones[0][1] = out->zones[0][2] = -1;
+        out->zone_count = 1;
+    }
+    for( int i = 0; i < dbg->halt.capacity; i++ )
+    {
+        const struct ToriRSServerDebugHaltZone* z = &dbg->halt.zones[i];
+        int maxrows = (int)(sizeof(out->zones) / sizeof(out->zones[0]));
+        int idx;
+
+        if( z->key <= 0 || z->holds <= 0 )
+            continue;
+        out->zone_count++;
+        if( out->zone_count > maxrows )
+            continue;
+        idx = z->key - 1;
+        out->zones[out->zone_count - 1][0] = (idx & 0x7ff) << 3;
+        out->zones[out->zone_count - 1][1] = ((idx >> 11) & 0x7ff) << 3;
+        out->zones[out->zone_count - 1][2] = (idx >> 22) & 3;
+        sig = sig_mix(sig, out->zones[out->zone_count - 1], sizeof(out->zones[0]));
+    }
+    sig = sig_mix(sig, &out->clients, sizeof(out->clients));
+    sig = sig_mix(sig, &out->generation, sizeof(out->generation));
+    sig = sig_mix(sig, &out->retired, sizeof(out->retired));
+    sig = sig_mix(sig, &out->thread_count, sizeof(out->thread_count));
+    sig = sig_mix(sig, &out->zone_count, sizeof(out->zone_count));
+    {
+        int waiting = ToriRSServer_WorldWaitingCount();
+
+        sig = sig_mix(sig, &waiting, sizeof(waiting));
+    }
+    *out_signature = sig ? sig : 1;
+    return 1;
+}
+
+int
+ToriRSServer_DebugEditorRequest(
+    struct ToriRSServer* srv,
+    int action,
+    int a,
+    int b,
+    int c,
+    const char* scope_text,
+    char* reply,
+    size_t reply_cap)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    struct DbgScope scope;
+    char label[96];
+    int armed;
+
+    assert(dbg);
+    assert(scope_text);
+    assert(reply);
+    /* Pauses the editor makes belong to the game side, as the in-game rows'
+     * do: they outlive the last DAP client (docs/SCRIPT_DEBUGGER.md §6). */
+    if( action == TORIRS_CONTROL_DEBUG_PAUSE_ZONE )
+    {
+        int id = pause_zone(dbg, a, b, c & 3);
+
+        pause_from_game(dbg, id);
+        snprintf(reply, reply_cap, id ? "debug: the zone at %d,%d,%d is paused (thread %d)"
+                                      : "debug: the zone at %d,%d,%d could not be paused",
+                 a, b, c & 3, id);
+        return id != 0;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_RESUME_AT )
+    {
+        int released = resume_at(dbg, a, b, c & 3);
+
+        if( released )
+            snprintf(reply, reply_cap, "debug: %d pause(s) and script(s) at %d,%d,%d let go", released, a, b,
+                     c & 3);
+        else
+            snprintf(reply, reply_cap, "debug: nothing the debugger stopped is at %d,%d,%d", a, b, c & 3);
+        return released > 0;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_PAUSE_WORLD )
+    {
+        pause_from_game(dbg, pause_world(dbg));
+        snprintf(reply, reply_cap, "debug: the world is paused");
+        return 1;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_RESUME_WORLD )
+    {
+        int slot = thread_slot_by_id(dbg, DBG_THREAD_WORLD_ID);
+
+        if( slot >= 0 )
+            thread_free(dbg, slot, "exited");
+        snprintf(reply, reply_cap, "debug: the world runs");
+        return 1;
+    }
+    scope_clear(&scope);
+    scope.any_clause = 1;
+    if( action == TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE )
+    {
+        const char* bad = scope_parse(scope_text, &scope);
+
+        if( bad )
+        {
+            snprintf(reply, reply_cap, "debug: Debug this on '%.80s' was refused: %s", scope_text, bad);
+            return 0;
+        }
+        snprintf(label, sizeof(label), "%.90s", scope_text);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_NPC )
+    {
+        const struct ToriRSServerNpc* n = npc_at(srv, a);
+
+        if( !n )
+        {
+            snprintf(reply, reply_cap, "debug: no npc stands in slot %d", a);
+            return 0;
+        }
+        scope.npc_slot = a;
+        snprintf(label, sizeof(label), "npc #%d (type %d)", a, n->type);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_PLAYER )
+    {
+        const struct ToriRSServerPlayer* p = player_at(srv, a);
+
+        if( !p )
+        {
+            snprintf(reply, reply_cap, "debug: no player has pid %d", a);
+            return 0;
+        }
+        snprintf(scope.player, sizeof(scope.player), "%s", p->display_name);
+        snprintf(label, sizeof(label), "player %s", p->display_name);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_LOC )
+    {
+        /* b carries the level in bits 16..17 (the row has one value fewer
+         * than a loc needs). */
+        scope.loc_x = a;
+        scope.loc_z = b & 0xffff;
+        scope.loc_level = (b >> 16) & 3;
+        scope.loc_type = c;
+        snprintf(label, sizeof(label), "loc %d at %d,%d,%d", c, a, b & 0xffff, (b >> 16) & 3);
+    }
+    else
+    {
+        snprintf(reply, reply_cap, "debug: request %d is not one this server knows", action);
+        return 0;
+    }
+    armed = game_break_toggle(dbg, &scope, label);
+    if( armed < 0 )
+        snprintf(reply, reply_cap, "debug: %d Debug breaks are set already; clear one first", DBG_GAME_BPS_MAX);
+    else
+        snprintf(reply, reply_cap, armed ? "debug: the next script for %s stops at its first line"
+                                         : "debug: %s no longer stops",
+                 label);
+    console(dbg, "from the editor: %s", reply + 7);
+    return armed >= 0;
 }
 
 /* ------------------------------------------------------------------ */

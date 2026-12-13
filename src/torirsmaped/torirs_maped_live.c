@@ -398,6 +398,19 @@ jobs_live_drop(
     jobs->player_row_count = 0;
     jobs->players_active = 0;
     jobs->logins = 0;
+    /* No game server, no debugger on it: the windows' debugger line goes
+     * (an empty FACT_LIVE_DEBUG). The server answers what it asked itself. */
+    if( jobs->dbg_known )
+    {
+        struct ToriRSMapEdBuf none;
+        memset(&none, 0, sizeof(none));
+        jobs->dbg_known = 0;
+        jobs->dbg_clients = jobs->dbg_threads = jobs->dbg_zones = jobs->dbg_waiting = 0;
+        ToriRSMapEd_BufFree(&jobs->dbg_state);
+        memset(&jobs->dbg_state, 0, sizeof(jobs->dbg_state));
+        jobs_broadcast(maped, TORIRSMAPED_FACT_LIVE_DEBUG, &none);
+    }
+    jobs->dbg_repack_count = 0;
     ToriRSMapEd_BufFree(&jobs->ctl_in);
     memset(&jobs->ctl_in, 0, sizeof(jobs->ctl_in));
     snprintf(jobs->message, sizeof(jobs->message), "%s", message ? message : "");
@@ -540,6 +553,10 @@ ToriRSMapEd_LiveWelcome(
     send_buf(session, TORIRSMAPED_FACT_LIVE_PLAY, &payload);
     ToriRSMapEd_BufFree(&payload);
     jobs_submit_welcome(maped, session);
+    /* The debugger as the game server last said it (nothing when it never
+     * did: no debugger listens, or the server is older than version 3). */
+    if( maped->jobs->dbg_known )
+        send_buf(session, TORIRSMAPED_FACT_LIVE_DEBUG, &maped->jobs->dbg_state);
 }
 
 static void
@@ -1202,6 +1219,112 @@ jobs_run_reload(struct ToriRSMapEd* maped)
 
 /* ---- control facts ----------------------------------------------------------- */
 
+/* torirs_maped_submit.c: a debugger's launch asks for a Submit. */
+static void jobs_debug_repack_request(struct ToriRSMapEd* maped, uint32_t request, uint32_t scope, const char* why);
+
+/**
+ * CTL_FACT_DEBUG_STATE (torirs_server_control.h has the layout): kept, relayed
+ * to every window as FACT_LIVE_DEBUG, and narrated in the Live log when a
+ * debugger comes or goes, the generation moves, threads are held or let go,
+ * or changes start or stop waiting on a halted zone -- so every window says
+ * that a debugger attached and what it holds. 0 when malformed.
+ */
+static int
+live_debug_state(
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    struct ToriRSMapEdReader reader;
+    uint32_t clients;
+    uint32_t generation;
+    uint32_t threads;
+    uint32_t zones;
+    uint32_t waiting;
+    uint32_t rows;
+    int first = !jobs->dbg_known;
+    char line[256];
+
+    ToriRSMapEd_ReaderInit(&reader, body, length);
+    clients = ToriRSMapEd_GetU32(&reader);
+    generation = ToriRSMapEd_GetU32(&reader);
+    (void)ToriRSMapEd_GetU32(&reader); /* retired */
+    threads = ToriRSMapEd_GetU32(&reader);
+    rows = threads < 64 ? threads : 64;
+    for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+    {
+        char text[256];
+        for( int k = 0; k < 3; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        for( int k = 0; k < 4; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+    }
+    zones = ToriRSMapEd_GetU32(&reader);
+    rows = zones < 64 ? zones : 64;
+    for( uint32_t i = 0; i < 3 * rows && !reader.bad; i++ )
+        (void)ToriRSMapEd_GetU32(&reader);
+    waiting = ToriRSMapEd_GetU32(&reader);
+    rows = waiting < 64 ? waiting : 64;
+    for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+    {
+        char text[128];
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        for( int k = 0; k < 4; k++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+    }
+    if( !ToriRSMapEd_ReaderDone(&reader) )
+        return 0;
+    if( first || clients != jobs->dbg_clients )
+    {
+        if( clients > jobs->dbg_clients || (first && clients > 0) )
+            snprintf(line, sizeof(line), "debugger: attached (%u client(s)); scripts generation %u", (unsigned)clients,
+                (unsigned)generation);
+        else if( clients == 0 )
+            snprintf(line, sizeof(line), "debugger: detached; no DAP client is attached");
+        else
+            snprintf(line, sizeof(line), "debugger: %u client(s) attached", (unsigned)clients);
+        if( !(first && clients == 0) )
+            live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( !first && generation != jobs->dbg_generation )
+    {
+        snprintf(line, sizeof(line), "debugger: scripts generation %u -> %u%s", (unsigned)jobs->dbg_generation,
+            (unsigned)generation, threads ? " (held threads keep the generation they started in)" : "");
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( (first && (threads || zones)) || (!first && (threads != jobs->dbg_threads || zones != jobs->dbg_zones)) )
+    {
+        snprintf(line, sizeof(line), "debugger: %u thread(s) held or paused, %u zone(s) halted", (unsigned)threads,
+            (unsigned)zones);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    if( (first && waiting) || (!first && waiting != jobs->dbg_waiting) )
+    {
+        if( waiting )
+            snprintf(line, sizeof(line), "debugger: %u change(s) waiting on the debugger (halted zones); they apply "
+                                         "when it lets go, or with Apply now",
+                (unsigned)waiting);
+        else
+            snprintf(line, sizeof(line), "debugger: no change waits on a halted zone any more");
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    jobs->dbg_known = 1;
+    jobs->dbg_clients = clients;
+    jobs->dbg_generation = generation;
+    jobs->dbg_threads = threads;
+    jobs->dbg_zones = zones;
+    jobs->dbg_waiting = waiting;
+    ToriRSMapEd_BufFree(&jobs->dbg_state);
+    memset(&jobs->dbg_state, 0, sizeof(jobs->dbg_state));
+    if( length > 0 )
+        ToriRSMapEd_BufWrite(&jobs->dbg_state, body, (int)length);
+    jobs_broadcast(maped, TORIRSMAPED_FACT_LIVE_DEBUG, &jobs->dbg_state);
+    return 1;
+}
+
 /** One whole control fact. Returns 0 when it is malformed (the link drops). */
 static int
 live_fact(
@@ -1505,6 +1628,19 @@ live_fact(
         ToriRSMapEd_BufFree(&payload);
         return 1;
     }
+    if( type == TORIRSMAPED_CTL_FACT_REPACK_REQ )
+    {
+        uint32_t const request = ToriRSMapEd_GetU32(&reader);
+        uint32_t const scope = ToriRSMapEd_GetU32(&reader);
+        char why[64];
+        ToriRSMapEd_GetString(&reader, why, sizeof(why));
+        if( !ToriRSMapEd_ReaderDone(&reader) || scope > 1 )
+            return 0;
+        jobs_debug_repack_request(maped, request, scope, why);
+        return 1;
+    }
+    if( type == TORIRSMAPED_CTL_FACT_DEBUG_STATE )
+        return live_debug_state(maped, body, length);
     TORIRS_LOG("torirsmaped: ignoring control fact %u from the game server\n", type);
     return 1;
 }

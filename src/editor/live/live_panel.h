@@ -46,6 +46,16 @@ Editor_Live_Run(struct EditorUi* ui);
 int
 Editor_Live_SubmitScripts(struct EditorUi* ui);
 
+/** Debug this (the World view's menu): toggle a Debug break on `scope`
+ *  (`npc:hans`, `loc:x,z,level`, `zone:x,z,level`) on the attached game
+ *  server, through the editor server (REQ_LIVE_DEBUG, CTL_DEBUG_REQ). The
+ *  game server answers in the Live log. 1 sent; 0 with a status saying why
+ *  not; -1 with no Live panel. */
+int
+Editor_Live_DebugBreak(
+    struct EditorUi* ui,
+    const char* scope);
+
 /** Restart lane (the Live panel's button, File > Restart lane): the lane
  *  this editor launched is stopped and started again on its last build --
  *  what a RUN that added a var asks for -- and a play client that was

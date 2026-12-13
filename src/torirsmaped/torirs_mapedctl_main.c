@@ -2187,6 +2187,37 @@ live_print(
             wait->ok = 1;
         }
     }
+    else if( type == TORIRSMAPED_FACT_LIVE_DEBUG )
+    {
+        /* The game server's debugger (CTL_FACT_DEBUG_STATE, relayed): its
+         * counts, the rows skipped. Empty: no debugger, or the link went. */
+        uint32_t clients = ToriRSMapEd_GetU32(&reader);
+        uint32_t generation = ToriRSMapEd_GetU32(&reader);
+        uint32_t threads;
+        uint32_t zones;
+        uint32_t waiting;
+        (void)ToriRSMapEd_GetU32(&reader);
+        threads = ToriRSMapEd_GetU32(&reader);
+        for( uint32_t i = 0; i < (threads < 64 ? threads : 64) && !reader.bad; i++ )
+        {
+            for( int k = 0; k < 3; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            printf("live: debugger thread: %s\n", text);
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            for( int k = 0; k < 4; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+        }
+        zones = ToriRSMapEd_GetU32(&reader);
+        for( uint32_t i = 0; i < 3 * (zones < 64 ? zones : 64) && !reader.bad; i++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+        waiting = ToriRSMapEd_GetU32(&reader);
+        if( length == 0 )
+            printf("live: debugger: none (no game server, or none listens)\n");
+        else if( !reader.bad )
+            printf("live: debugger: %u attached, %u held, gen %u, %u zone(s) halted, %u waiting\n", clients, threads,
+                generation, zones, waiting);
+    }
     else if( type == TORIRSMAPED_FACT_LIVE_LINE )
     {
         ToriRSMapEd_GetString(&reader, text, sizeof(text));

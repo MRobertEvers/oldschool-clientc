@@ -145,12 +145,6 @@ struct SSVM_Breakpoints
     uint32_t generation;
 };
 
-enum
-{
-    /** Retired tables a debugger keeps sets for: the host's own cap on
-     *  retired script tables (16) and one spare. */
-    SSVM_DEBUG_RETIRED_MAX = 17,
-};
 
 typedef int (*SSVM_DebugHostHalt)(
     struct SSVM_State* state,
@@ -165,9 +159,13 @@ struct SSVM_Debug
      *  and SSVM_DebugClearBreakpoints act on this one only. */
     struct SSVM_Breakpoints breakpoints;
     /** Sets of tables the host has swapped out but that states still run,
-     *  as they were when that table was current (SSVM_DebugBindTable). */
-    struct SSVM_Breakpoints retired[SSVM_DEBUG_RETIRED_MAX];
+     *  as they were when that table was current (SSVM_DebugBindTable). As
+     *  many as the host keeps tables for: the list grows, so a held thread on
+     *  an old table never loses its set to a cap (the host's own retired list
+     *  has none either). */
+    struct SSVM_Breakpoints* retired;
     int32_t retired_count;
+    int32_t retired_capacity;
     /** armed_pcs summed over `retired`, so the per-instruction "anything
      *  armed?" test stays one load per set kind. */
     int32_t retired_armed_pcs;
@@ -249,9 +247,9 @@ SSVM_DebugClearBreakpoints(struct SSVM_Debug* debug);
  * The host's script table is now `base[0..count)`, named `generation`. The
  * current set is retired with the table it was armed against (when it was
  * bound to one and `keep_previous` says states still run that table), and an
- * empty set is bound to `base`. With every retired place taken, the oldest
- * set is dropped first: its states lose their line breakpoints, nothing else.
- * Returns 1 when the previous set was kept.
+ * empty set is bound to `base`. The retired list grows as needed: no set a
+ * state still runs is dropped to make room. Returns 1 when the previous set
+ * was kept.
  */
 int
 SSVM_DebugBindTable(

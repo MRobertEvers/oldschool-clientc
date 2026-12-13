@@ -21,8 +21,10 @@ Environment:
                       no CTL_FACT_PLAYERS after HELLO, and CTL_PLAYERS closes
                       the connection (an unknown frame)
     MOCK_PEER_CTL_MAX  the newest control version this "server" speaks
-                      (default 2). 1 is a server older than the pair folders:
-                      a version-2 HELLO is refused, answered with version 1.
+                      (default 3: version 3 adds only frames the debugger
+                      uses, which this peer never sends). 1 is a server
+                      older than the pair folders: a version-2 HELLO is
+                      refused, answered with version 1.
                       A version-2 link's RELOAD ends in the server and client
                       cache folders to switch to (logged as server_dir,
                       client_dir).
@@ -162,7 +164,7 @@ def serve(conn, world):
             version = r.u32()
             ticket = r.string()
             wanted = os.environ.get("MOCK_PEER_TICKET")
-            newest = int(os.environ.get("MOCK_PEER_CTL_MAX", "2"))
+            newest = int(os.environ.get("MOCK_PEER_CTL_MAX", "3"))
             spoken = 1 <= version <= newest
             ok = 1 if spoken and (wanted is None or ticket == wanted) else 0
             link_version = version

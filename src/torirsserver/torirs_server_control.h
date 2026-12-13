@@ -41,8 +41,14 @@ struct RSCache_ServerPack;
  *   2  CTL_RELOAD ends in `string server_cache_dir, string client_cache_dir`:
  *      the pair to switch to (both empty: the running pair's folders, as 1).
  *      A version-1 server refuses a version-2 HELLO, so a new editor never
- *      has its folders ignored by an old server. */
-#define TORIRSSERVER_CTL_VERSION 2
+ *      has its folders ignored by an old server.
+ *   3  The debugger's frames (docs/SCRIPT_DEBUGGER.md §10): the server asks
+ *      the editor for a scripts-only Submit when a debugger launches
+ *      (CTL_FACT_REPACK_REQ, answered by CTL_REPACK_DONE), tells it the debug
+ *      state (CTL_FACT_DEBUG_STATE), and takes CTL_DEBUG_REQ and
+ *      CTL_APPLY_PENDING. A server asks only an editor whose HELLO said 3,
+ *      so an older editor is never left owing an answer it cannot give. */
+#define TORIRSSERVER_CTL_VERSION 3
 #define TORIRSSERVER_CTL_VERSION_MIN 1
 
 enum ToriRSServerCtlFrame
@@ -72,6 +78,21 @@ enum ToriRSServerCtlFrame
      *  CTL_FACT_LINE "restart: ..." first. The editor then boots the lane on
      *  the new build and its play client logs back in at its saved tile. */
     TORIRSSERVER_CTL_RESTART = 10,
+    /** Version 3. `u32 action, i32 a, i32 b, i32 c`: what the game's Debug-
+     *  rows do (net/torirs_control.h TORIRS_CONTROL_DEBUG_*), asked by the
+     *  editor, with an npc named by its world slot and a player by its pid.
+     *  CTL_FACT_LINE (what was done), then CTL_FACT_DEBUG_STATE. */
+    TORIRSSERVER_CTL_DEBUG_REQ = 11,
+    /** Version 3. `u32 scope (TORIRSSERVER_APPLY_*), i32 a, i32 b, i32 c`:
+     *  apply map and spawn changes waiting on a halted zone NOW, under the
+     *  halt (the design's Apply now). CTL_FACT_LINE, then CTL_FACT_DEBUG_STATE. */
+    TORIRSSERVER_CTL_APPLY_PENDING = 12,
+    /** Version 3, the answer to CTL_FACT_REPACK_REQ: `u32 request, u32
+     *  outcome (torirsmaped's enum ToriRSMapEdSubmitOutcome), u32 generation
+     *  (the pair the world runs now), string message, u32 rows, rows *
+     *  string` (compile diagnostics `file:line: message`, or the unsubmitted
+     *  inputs of a handed-back request). Unanswered. */
+    TORIRSSERVER_CTL_REPACK_DONE = 13,
 
     TORIRSSERVER_CTL_FACT_HELLO = 129,
     TORIRSSERVER_CTL_FACT_STATUS = 130,
@@ -90,7 +111,68 @@ enum ToriRSServerCtlFrame
      * new (slot, login_generation) pair.
      */
     TORIRSSERVER_CTL_FACT_PLAYERS = 134,
+    /**
+     * Version 3, sent when it changes while a debugger listener is open (and
+     * once after HELLO): u32 clients (DAP clients attached), u32 generation
+     * (the script table scripts start in), u32 retired (old tables a held or
+     * parked frame still runs), u32 threads, threads * (u32 id, u32 flags
+     * (TORIRSSERVER_DEBUG_THREAD_*), u32 generation, string name, string
+     * file, u32 line, i32 x, i32 z, i32 level), u32 zones, zones * (i32 x,
+     * i32 z, i32 level of the zone's south-west tile), u32 waiting, waiting *
+     * (string what, i32 x, i32 z, i32 level, u32 age_ticks). Lists are cut at
+     * TORIRSSERVER_CTL_DEBUG_ROWS; the counts stay whole.
+     */
+    TORIRSSERVER_CTL_FACT_DEBUG_STATE = 135,
+    /**
+     * Version 3: a debugger launched or attached and asks for its scripts to
+     * be brought up to date (docs/SCRIPT_DEBUGGER.md §10). `u32 request, u32
+     * scope (0 everything, 1 scripts only), string why`. The editor queues a
+     * Submit with origin debugger and answers CTL_REPACK_DONE when it ends.
+     */
+    TORIRSSERVER_CTL_FACT_REPACK_REQ = 136,
 };
+
+/** CTL_DEBUG_REQ's action beyond the game rows': toggle a Debug break on a
+ *  scope (docs/SCRIPT_DEBUGGER.md §3.1: `npc:hans`, `loc:3222,3218,0`,
+ *  `zone:3222,3218,0`), named in a `string scope` after the three ints --
+ *  the editor's Debug this names the selection by record and tile, not by a
+ *  live slot it cannot know. */
+#define TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE 256
+
+/** CTL_FACT_DEBUG_STATE rows of each list. */
+#define TORIRSSERVER_CTL_DEBUG_ROWS 64
+
+/** CTL_FACT_DEBUG_STATE thread flags. */
+#define TORIRSSERVER_DEBUG_THREAD_PARKED 1u
+#define TORIRSSERVER_DEBUG_THREAD_OLD_GENERATION 2u
+#define TORIRSSERVER_DEBUG_THREAD_SUBJECT_REMOVED 4u
+#define TORIRSSERVER_DEBUG_THREAD_PAUSE 8u
+
+/** CTL_APPLY_PENDING scopes. */
+enum
+{
+    /** Every waiting change. */
+    TORIRSSERVER_APPLY_ALL = 0,
+    /** Those aimed at the zone holding tile (a, b, level c). */
+    TORIRSSERVER_APPLY_ZONE = 1,
+    /** Those of map square (a, b). */
+    TORIRSSERVER_APPLY_SQUARE = 2,
+};
+
+/**
+ * Ask the attached editor for a Submit on a debugger's behalf
+ * (CTL_FACT_REPACK_REQ). Returns the request's number (> 0), or 0 when no
+ * editor that speaks version 3 is attached: the debugger then runs on the
+ * scripts as built and says so.
+ */
+uint32_t
+ToriRSServer_ControlRepackAsk(
+    int everything,
+    const char* why);
+
+/** 1 while the link a repack was asked on is still open (an answer may come). */
+int
+ToriRSServer_ControlRepackPending(uint32_t request);
 
 /** Rows CTL_FACT_PLAYERS lists; `active` still counts everyone. */
 #define TORIRSSERVER_CTL_PLAYER_ROWS 256
@@ -516,6 +598,52 @@ ToriRSServer_WorldReloadSquaresHeld(
     const int* map_x,
     const int* map_z,
     int count);
+
+/**
+ * Frozen zones (the design's "Hot reload while zones are halted"): the
+ * squares among these that have a halted zone wait in the world's waiting
+ * set; the rest reload now (ToriRSServer_WorldReloadSquaresHeld). The spawn
+ * reload does the same for spawn rows on halted tiles. Returns squares
+ * reloaded now.
+ */
+int
+ToriRSServer_WorldReloadSquaresOrWait(
+    struct ToriRSServer* srv,
+    const int* map_x,
+    const int* map_z,
+    int count);
+
+/**
+ * Apply waiting changes: `force` 0, those whose zones nobody holds any more
+ * (the tick boundary's step, before any phase); `force` 1, those `scope`
+ * names (TORIRSSERVER_APPLY_*: all, the zone of tile a,b,level c, or square
+ * a,b) under the halt -- Apply now. Returns how many applied.
+ */
+int
+ToriRSServer_WorldWaitingApply(
+    struct ToriRSServer* srv,
+    int scope,
+    int a,
+    int b,
+    int c,
+    int force);
+
+/** Changes waiting on halted zones now. */
+int
+ToriRSServer_WorldWaitingCount(void);
+
+/** Waiting change `index`: what it is in words, its tile (a square's
+ *  south-west corner) and its age in ticks. 0 past the end. */
+int
+ToriRSServer_WorldWaitingRow(
+    const struct ToriRSServer* srv,
+    int index,
+    char* what,
+    size_t what_cap,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    int* out_age);
 
 /**
  * 1 once, and cleared, when `player`'s next REBUILD_REGION should say

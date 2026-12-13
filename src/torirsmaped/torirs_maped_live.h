@@ -143,11 +143,20 @@ enum
     TORIRSMAPED_REQ_LIVE_PLAY = 59,
     /** Restart world: the controlled restart (below). u32 flags (0). */
     TORIRSMAPED_REQ_LIVE_RESTART = 62,
+    /** The debugger from a window: `u32 what (0 a Debug- action, 1 Apply
+     *  now), u32 action_or_scope, i32 a, i32 b, i32 c`, sent on as
+     *  CTL_DEBUG_REQ / CTL_APPLY_PENDING; the server's sentence comes back as
+     *  FACT_LIVE_LINE and the new state as FACT_LIVE_DEBUG. */
+    TORIRSMAPED_REQ_LIVE_DEBUG = 63,
 
     TORIRSMAPED_FACT_LIVE_STATUS = 175,
     TORIRSMAPED_FACT_LIVE_LINE = 176,
     TORIRSMAPED_FACT_LIVE_VARS = 177,
     TORIRSMAPED_FACT_LIVE_PLAY = 179,
+    /** The game server's CTL_FACT_DEBUG_STATE payload as it came (its layout
+     *  is torirs_server_control.h's), to every window when it changes and to
+     *  one that says HELLO: the Live panel's debugger line. */
+    TORIRSMAPED_FACT_LIVE_DEBUG = 182,
 
     TORIRSMAPED_STATE_LIVE_FOCUS = 40,
 };
@@ -191,8 +200,9 @@ ToriRSMapEd_LiveFocusName(
 enum
 {
     TORIRSMAPED_CTL_SELECT_BYTE = 0xED,
-    /* 2: CTL_RELOAD names the pair's folders (above). */
-    TORIRSMAPED_CTL_VERSION = 2,
+    /* 2: CTL_RELOAD names the pair's folders (above). 3: the debugger's
+     * frames below (docs/SCRIPT_DEBUGGER.md §10). */
+    TORIRSMAPED_CTL_VERSION = 3,
 
     TORIRSMAPED_CTL_HELLO = 1,
     TORIRSMAPED_CTL_STATUS = 2,
@@ -205,6 +215,15 @@ enum
     /** `string message`: say it to every player, save them all (the logout
      *  every stop runs) and exit: the controlled restart's first step. */
     TORIRSMAPED_CTL_RESTART = 10,
+    /** Version 3 (torirs_server_control.h has each layout): a Debug- row's
+     *  action from a window (pause or resume a zone or the world, a Debug
+     *  break on an npc, player or loc); Apply now on waiting changes; and the
+     *  answer to the server's CTL_FACT_REPACK_REQ. */
+    TORIRSMAPED_CTL_DEBUG_REQ = 11,
+    TORIRSMAPED_CTL_APPLY_PENDING = 12,
+    TORIRSMAPED_CTL_REPACK_DONE = 13,
+    /** CTL_DEBUG_REQ's scope break (Debug this): `string scope` follows. */
+    TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE = 256,
 
     TORIRSMAPED_CTL_FACT_HELLO = 129,
     TORIRSMAPED_CTL_FACT_STATUS = 130,
@@ -212,6 +231,14 @@ enum
     TORIRSMAPED_CTL_FACT_RELOAD_DONE = 132,
     TORIRSMAPED_CTL_FACT_VARS = 133,
     TORIRSMAPED_CTL_FACT_PLAYERS = 134,
+    /** Version 3: the debug state (clients, generation, threads, halted
+     *  zones, waiting changes), on change; and a debugger's launch asking
+     *  for a Submit (`u32 request, u32 scope (0 everything, 1 scripts),
+     *  string why`), which the editor queues with origin debugger and
+     *  answers with CTL_REPACK_DONE (`u32 request, u32 outcome, u32
+     *  generation, string message, u32 rows, rows * string`). */
+    TORIRSMAPED_CTL_FACT_DEBUG_STATE = 135,
+    TORIRSMAPED_CTL_FACT_REPACK_REQ = 136,
 };
 
 enum ToriRSMapEdLiveState

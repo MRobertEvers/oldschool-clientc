@@ -3055,7 +3055,7 @@ handle_frame(
     /* The Submit queue and Restart world (torirs_maped_submit.c). */
     if( v2
         && (type == TORIRSMAPED_REQ_SUBMIT || type == TORIRSMAPED_REQ_SUBMIT_CANCEL
-            || type == TORIRSMAPED_REQ_LIVE_RESTART) )
+            || type == TORIRSMAPED_REQ_LIVE_RESTART || type == TORIRSMAPED_REQ_LIVE_DEBUG) )
     {
         handle_submit(session, maped, type, body, length);
         return;

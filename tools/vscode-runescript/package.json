@@ -266,6 +266,19 @@
                 "type": "string",
                 "default": "${env:TORIRSSERVER_DEBUG_TOKEN}",
                 "description": "The server's --debug-token (or TORIRSSERVER_DEBUG_TOKEN), when it was started with one."
+              },
+              "repack": {
+                "type": [
+                  "boolean",
+                  "string"
+                ],
+                "enum": [
+                  true,
+                  false,
+                  "everything"
+                ],
+                "default": true,
+                "description": "Bring the scripts up to date before the session runs: the server asks the map editor attached to it for a scripts-only Submit (true), a Submit of everything (\"everything\"), or nothing (false: debug the scripts as built). With no editor attached nothing is repacked, and the Debug Console says so."
               }
             }
           }

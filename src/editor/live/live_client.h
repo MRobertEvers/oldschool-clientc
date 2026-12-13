@@ -151,6 +151,17 @@ struct Editor_LiveModel
     int submit_serial;
     int submit_done_serial;
 
+    /* ---- FACT_LIVE_DEBUG: the game server's debugger (docs/SCRIPT_DEBUGGER.md §10) ---- */
+    /** 0 until the server says (no debugger listens, or an older server). */
+    int dbg_known;
+    uint32_t dbg_clients;
+    uint32_t dbg_generation;
+    uint32_t dbg_threads;
+    uint32_t dbg_zones;
+    uint32_t dbg_waiting;
+    /** Bumps on every FACT_LIVE_DEBUG. */
+    int dbg_serial;
+
     /* ---- FACT_LIVE_VARS ---- */
     char vars_player[64];
     struct Editor_LiveVar vars[EDITOR_LIVE_VARS_MAX];
@@ -260,6 +271,34 @@ Editor_LiveEncodeSubmitCancel(
 /** Restart world: the controlled restart (torirs_maped_live.h). */
 uint32_t
 Editor_LiveEncodeRestartWorld(struct ToriRSMapEdBuf* out);
+
+/** REQ_LIVE_DEBUG: `what` 0 a Debug- action (TORIRS_CONTROL_DEBUG_*, with an
+ *  npc by world slot), 1 Apply now (`action` the scope,
+ *  TORIRSSERVER_APPLY_*). */
+uint32_t
+Editor_LiveEncodeDebug(
+    struct ToriRSMapEdBuf* out,
+    uint32_t what,
+    uint32_t action,
+    int32_t a,
+    int32_t b,
+    int32_t c);
+
+/** REQ_LIVE_DEBUG for Debug this: a Debug break on `scope` (`npc:hans`,
+ *  `loc:3222,3218,0`, `zone:3222,3218,0`); the next script that starts for
+ *  it stops at its first line. */
+uint32_t
+Editor_LiveEncodeDebugBreak(
+    struct ToriRSMapEdBuf* out,
+    const char* scope);
+
+/** The Live panel's debugger line, <= 63 bytes: "debugger: 1 attached, 2
+ *  held, gen 7, 1 waiting", "debugger: none attached" before any is. */
+void
+Editor_LiveDebugLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size);
 
 /** The queue for the Live panel: "Submit #4 building (everything), 1
  *  waiting", "" when nothing is queued or running. */

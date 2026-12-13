@@ -956,7 +956,7 @@ test_control_link(
      * RELOAD has no pair folders), a version-2 RELOAD that names a pair is
      * refused by a world on script packs (it would reload some other build),
      * and a version this server does not speak is refused at HELLO. */
-    for( uint32_t version = 1; version <= 3; version++ )
+    for( uint32_t version = 1; version <= TORIRSSERVER_CTL_VERSION + 1; version++ )
     {
         client = server = -1;
         check(loopback_pair(&client, &server), "versions: a connection");
@@ -968,22 +968,23 @@ test_control_link(
         check(open_through_select(server, 0), "versions: adopted by the select");
         have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_HELLO, in, (int)sizeof(in));
         n = find_frame(in, have, TORIRSSERVER_CTL_FACT_HELLO, 0, &payload);
-        if( version == 3 )
+        if( version == TORIRSSERVER_CTL_VERSION + 1 )
         {
             check(n >= 8 && get_u32(payload + 4) == 0 && get_u32(payload) == TORIRSSERVER_CTL_VERSION,
-                  "versions: a version-3 HELLO is refused, the answer naming version 2");
+                  "versions: a HELLO newer than the server is refused, the answer naming its own (3)");
         }
         else
         {
             check(n >= 8 && get_u32(payload + 4) == 1 && get_u32(payload) == version,
-                  version == 1 ? "versions: a version-1 HELLO is accepted and answered as version 1"
-                               : "versions: a version-2 HELLO is accepted and answered as version 2");
+                  version == 1   ? "versions: a version-1 HELLO is accepted and answered as version 1"
+                : version == 2 ? "versions: a version-2 HELLO is accepted and answered as version 2"
+                               : "versions: a version-3 HELLO is accepted and answered as version 3");
             memset(&f, 0, sizeof(f));
             frame_str(&f, "");
             frame_u32(&f, 0);
             frame_u32(&f, 0);
             frame_u32(&f, 0);
-            if( version == 2 )
+            if( version >= 2 )
             {
                 frame_str(&f, "/nowhere/pair/7/server");
                 frame_str(&f, "/nowhere/pair/7/client");

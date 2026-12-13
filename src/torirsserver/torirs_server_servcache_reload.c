@@ -1171,9 +1171,14 @@ reload_apply(
                                 plan->cache->client_dir);
         if( plan->client_moved )
             ToriRSServer_WorldSetCacheDir(plan->cache->client_dir);
+        /* A square with a halted zone waits for it to resume (frozen
+         * zones); its clients' archives are invalidated now all the same. */
         if( plan->square_count > 0 )
             result->squares_reloaded =
-                ToriRSServer_WorldReloadSquaresHeld(srv, plan->xs, plan->zs, plan->square_count);
+                ToriRSServer_WorldReloadSquaresOrWait(srv, plan->xs, plan->zs, plan->square_count);
+        if( ToriRSServer_WorldWaitingCount() > 0 )
+            ToriRSServer_ReloadLine(result, "frozen zones: %d change(s) wait on halted zones",
+                                    ToriRSServer_WorldWaitingCount());
         for( int i = 0; i < plan->client.index_count; i++ )
         {
             const struct ClientIndexDiff* d = &plan->client.indexes[i];
