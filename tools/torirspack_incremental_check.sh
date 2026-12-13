@@ -20,7 +20,17 @@
 # build that trusted size and mtime would miss; and a --verify-content build.
 # inputs.stat is left out of the comparison: it is a hint holding the build's
 # own start time (`built`), not content.
-# make -C src test-torirspack-incremental runs it.
+#
+# The builds from nothing are what take the time (two minutes each), so they
+# run at the end, side by side (JOBS at once; default a quarter of the
+# cores, 1 on Windows, where they run at once per case as before): each case
+# keeps a snapshot of the tree as it stood, hard links of every file but the
+# compiled scripts (copied: sscompile rewrites them in place). Every edit and
+# put-back replaces a file (sed -i, cp --remove-destination), never writing
+# into a linked one. CASES: quick (one case per edit kind: the full tier),
+# racy (the racy cases), all (the default: the slow tier).
+# make -C src test-torirspack-incremental runs it (CASES=quick:
+# test-torirspack-incremental-quick).
 set -u
 TP=$1; SSC=$2; TREE=$3; WORLD=$4; S=$5
 REV=osrs243
@@ -28,6 +38,13 @@ mkdir -p "$S"
 fail=0
 step=0
 prev=""
+started=$(date +%s)
+case "$(uname -s)" in
+MINGW* | MSYS* | CYGWIN*) JOBS=${JOBS:-1} ;;
+*) JOBS=${JOBS:-$(( $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4) / 4 ))} ;;
+esac
+[ "$JOBS" -ge 1 ] 2>/dev/null || JOBS=1
+names=()
 
 compile() {
 	"$SSC" --sources "$TREE/pack/$WORLD/scripts.sources" --out "$TREE/server/scripts/build_$WORLD" \
@@ -35,14 +52,14 @@ compile() {
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
 }
 
-# build <dir> [previous dir]: the pair into <dir>, timed.
+# build <dir> [previous dir] [tree]: the pair into <dir>, timed.
 build() {
-	local out=$1 p=${2:-} args=()
+	local out=$1 p=${2:-} tree=${3:-$TREE} args=()
 	rm -rf "$out"; mkdir -p "$out"
 	[ -n "$p" ] && args=(--previous-client "$p/client" --previous-server "$p/server" --previous-state "$p/pack.state")
 	[ -n "$p" ] && [ -n "${VERIFY:-}" ] && args+=(--verify-content)
 	local t0=$(date +%s%N)
-	"$TP" build "$TREE/pack/$WORLD/pack_revconfig_$WORLD.ini" --exact --client-out "$out/client" \
+	"$TP" build "$tree/pack/$WORLD/pack_revconfig_$WORLD.ini" --exact --client-out "$out/client" \
 		--server-out "$out/server" --state "$out/pack.state" "${args[@]}" > "$out.log" 2>&1 \
 		|| { echo "FAIL: torirspack build into $out:" >&2; tail -5 "$out.log" >&2; exit 1; }
 	local t1=$(date +%s%N)
@@ -60,18 +77,45 @@ same() {
 	fi
 }
 
-# pair <name>: compile, build following the previous pair and from nothing, compare.
+# pair <name>: compile, build following the previous pair; the build from
+# nothing now (JOBS=1) or at the end from a snapshot of the tree (cold_all).
 pair() {
 	local name=$1
 	step=$((step + 1))
 	compile
 	local tinc=$(build "$S/inc$step" "$prev")
-	local tcold=$(build "$S/cold$step")
-	echo "     $name: following build ${tinc} ms ($(grep -h 'asset group(s) taken' "$S/inc$step.log" | sed 's/^torirspack: //')), from nothing ${tcold} ms"
-	same "$S/cold$step" "$S/inc$step" "$name"
-	[ -n "$prev" ] && rm -rf "$prev" "$prev.log"
-	rm -rf "$S/cold$step" "$S/cold$step.log"
+	echo "     $name: following build ${tinc} ms ($(grep -h 'asset group(s) taken' "$S/inc$step.log" | sed 's/^torirspack: //'))"
+	names[$step]=$name
+	if [ "$JOBS" -le 1 ]; then
+		local tcold=$(build "$S/cold$step")
+		echo "     $name: from nothing ${tcold} ms"
+		same "$S/cold$step" "$S/inc$step" "$name"
+		[ -n "$prev" ] && rm -rf "$prev" "$prev.log"
+		rm -rf "$S/cold$step" "$S/cold$step.log"
+	else
+		cp -al "$TREE" "$S/tree$step"
+		rm -rf "$S/tree$step/server/scripts/build_$WORLD"
+		cp -a "$TREE/server/scripts/build_$WORLD" "$S/tree$step/server/scripts/"
+	fi
 	prev="$S/inc$step"
+}
+
+# cold_all: every snapshot's build from nothing, JOBS at once, then compared.
+cold_all() {
+	[ "$JOBS" -le 1 ] && return
+	local k running=0 t0=$(date +%s)
+	# In batches of JOBS (no `wait -n`: macOS's bash 3.2 has none).
+	for k in $(seq 1 "$step"); do
+		build "$S/cold$k" "" "$S/tree$k" > "$S/cold$k.ms" &
+		running=$((running + 1))
+		if [ "$running" -ge "$JOBS" ]; then wait; running=0; fi
+	done
+	wait
+	echo "     $step build(s) from nothing, $JOBS at once: $(( $(date +%s) - t0 )) s"
+	for k in $(seq 1 "$step"); do
+		same "$S/cold$k" "$S/inc$k" "${names[$k]}"
+		rm -rf "$S/cold$k" "$S/cold$k.log" "$S/tree$k" "$S/inc$k" "$S/inc$k.log"
+	done
 }
 
 # racy <name> <file> <first sed expression> <second, to bytes of the same length> [compiled]
@@ -100,7 +144,7 @@ racy() {
 			echo "ok   $name: sscompile recompiled the edit"
 		fi
 	fi
-	cp -p "$S/saved" "$TREE/$file"
+	cp -p --remove-destination "$S/saved" "$TREE/$file"
 }
 
 # added <name> <new file under the tree> <its text> -- a file made (a new
@@ -127,15 +171,23 @@ case_() {
 	fi
 	pair "$name"
 	if [ -n "$file" ]; then
-		cp -p "$S/saved" "$TREE/$file"
+		cp -p --remove-destination "$S/saved" "$TREE/$file"
 	fi
 }
 
 compile
 build "$S/first" > /dev/null
 prev="$S/first"
-# CASES=racy: the racy cases and --verify-content only.
-if [ "${CASES:-all}" != racy ]; then
+cases=${CASES:-all}
+if [ "$cases" = quick ]; then
+case_ "an .rs2 body" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" '$a // torirspack_incremental_check'
+case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
+case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 40: 312 10 1/'
+case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
+added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
+	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
+fi
+if [ "$cases" = all ]; then
 case_ "nothing changed" "" ""
 case_ "an .rs2 body" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" '$a // torirspack_incremental_check'
 case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
@@ -148,6 +200,7 @@ added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_increment
 added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
 	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
 fi
+if [ "$cases" = all ] || [ "$cases" = racy ]; then
 racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \
 	's/world event is on\./world event is ON./' 's/world event is ON\./world event is On./' compiled
 racy "a racy map square" "maps/$WORLD/m72_56.jl2" \
@@ -159,6 +212,9 @@ racy "a racy record field" "configs/$WORLD/thistle.obj" \
 	's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay CART./' \
 	's/^desc=An old iron key from the hay CART\.$/desc=An old iron key from the hay Cart./'
 VERIFY=1 case_ "--verify-content, nothing changed" "" ""
-rm -rf "$prev" "$prev.log"
+fi
+cold_all
+rm -rf "$prev" "$prev.log" "$S/first" "$S/first.log"
+echo "     $step case(s) in $(( $(date +%s) - started )) s"
 [ $fail = 0 ] && echo "torirspack incremental: every case the same" || echo "torirspack incremental: FAILED"
 exit $fail
