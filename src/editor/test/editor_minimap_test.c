@@ -50,10 +50,12 @@ test_mapping(void)
     int tx;
     int tz;
     int round_trips = 0;
+    int zooms = 0;
 
     for( int zoom = 1; zoom <= EDITOR_MINIMAP_ZOOM_MAX; zoom *= 2 )
     {
         view.zoom = zoom;
+        zooms++;
         for( int dx = -20; dx <= 20; dx += 3 )
             for( int dz = -20; dz <= 20; dz += 3 )
             {
@@ -65,7 +67,7 @@ test_mapping(void)
                 round_trips += tx == 3222 + dx && tz == 3218 + dz;
             }
     }
-    check(round_trips == 5 * 14 * 14 * 2, "every tile's corners map back to the tile, at every zoom");
+    check(round_trips == zooms * 14 * 14 * 2, "every tile's corners map back to the tile, at every zoom");
 
     view.zoom = 2;
     EditorMinimap_TileToWell(&view, 3222, 3219, &x, &y);
@@ -157,7 +159,8 @@ test_controls(void)
      * GRAPH_PINCH) steps the zoom per 1.25x, the rest carried. */
     check(EditorMinimap_PinchSteps(&scroll, 1.1) == 0 && EditorMinimap_PinchSteps(&scroll, 1.15) == 1,
         "pinch out: one step when the ratio passes 1.25");
-    check(EditorMinimap_PinchSteps(&scroll, 0.5) == -2, "pinch in: two steps out at 0.5");
+    scroll.pinch = 1.0;
+    check(EditorMinimap_PinchSteps(&scroll, 0.5) == -3, "pinch in to half: three steps out (0.8 a step)");
 }
 
 static void
