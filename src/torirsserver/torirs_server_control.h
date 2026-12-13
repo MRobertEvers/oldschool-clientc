@@ -400,6 +400,52 @@ ToriRSServer_ServCacheReload(
     const struct ToriRSServerReloadRequest* request,
     struct ToriRSServerReloadResult* result);
 
+/**
+ * The same reload with its steps 1-4 (locks, checks, diffs, the shadow script
+ * table, the client diff) on a worker thread, the control link's way
+ * (torirs_server_servcache_reload.c states the locking rule). Begin, at a tick
+ * boundary, copies what the worker reads of the running world and starts it;
+ * a refusal that needs no preparing is a job already done. One job at a
+ * time: the caller queues the rest.
+ */
+struct ToriRSServerReloadJob;
+
+struct ToriRSServerReloadJob*
+ToriRSServer_ServCacheReloadBegin(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerReloadRequest* request);
+
+/** Once a tick: 1 when the job is prepared and may be finished. Never waits. */
+int
+ToriRSServer_ServCacheReloadReady(struct ToriRSServerReloadJob* job);
+
+/** At a tick boundary, once Ready: apply what was prepared (nothing after a
+ *  refusal), fill `result` as ToriRSServer_ServCacheReload does, with a line
+ *  giving the timings and ToriRSServer_ReloadTickLockWaits; frees the job. */
+void
+ToriRSServer_ServCacheReloadFinish(
+    struct ToriRSServer* srv,
+    struct ToriRSServerReloadJob* job,
+    struct ToriRSServerReloadResult* result);
+
+/** Shutdown: wait for the preparation if it still runs, apply nothing, free.
+ *  NULL is fine. */
+void
+ToriRSServer_ServCacheReloadAbandon(struct ToriRSServerReloadJob* job);
+
+/** How many times a thread other than a reload's worker waited on a reload's
+ *  lock or preparation (the synchronous ToriRSServer_ServCacheReload counts
+ *  one each; a shutdown that drains a preparing job one). 0 on a world whose
+ *  reloads all came over the control link. */
+long
+ToriRSServer_ReloadTickLockWaits(void);
+
+/** torirs_server_control.c: before the running script table and the content
+ *  tables are freed (ToriRSServer_ScriptsFree): wait for a reload preparing
+ *  against them, and drop the queued ones, none applied. */
+void
+ToriRSServer_ReloadDrain(void);
+
 /** The pack's fingerprint as text, for CTL_FACT_STATUS. */
 void
 ToriRSServer_ServPackStampText(
