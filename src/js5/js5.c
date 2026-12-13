@@ -919,7 +919,12 @@ js5_decode_reference(
     for( int index = 0; index < table->id_count; index++ )
     {
         int group = table->ids[index];
-        if( group < 0 || group > UINT16_MAX || group >= table->archive_count ||
+        /* A group past 65535 is listed (a world's own models are numbered
+         * from 100000: torirs_extras) though this wire's 16-bit group cannot
+         * ask for it: refusing the whole table refused every login to that
+         * world (2026-12-13). Such groups are skipped by the fill and refused
+         * by Js5ClientRequestGroup, one at a time. */
+        if( group < 0 || group >= table->archive_count ||
             !RSCache_ReferenceTableHasArchive(table, group) || RSCache_ReferenceTableChildCount(table, group) < 0 )
         {
             RSCache_ReferenceTableFree(table);
@@ -1407,6 +1412,10 @@ js5_scan_local(struct Js5Client* client)
             budget--;
             if( !js5_group_listed(archive, group) ||
                 archive->group_states[group] == JS5_GROUP_READY )
+                continue;
+            /* Past the wire's 16-bit group: not fetched (see
+             * js5_decode_reference); what is on disk is used as it is. */
+            if( group > UINT16_MAX )
                 continue;
             int local = js5_validate_local_group(client, archive_id, group);
             if( local < 0 )
