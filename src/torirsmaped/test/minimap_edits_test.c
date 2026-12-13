@@ -31,6 +31,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 static int g_checks;
 static int g_failures;
@@ -217,6 +222,12 @@ make_tree(
     put(root, "configs/osrs243/all.overlay", k_all_overlay);
     put(root, "configs/osrs243/all.loc", k_all_loc);
     put(root, "configs/osrs243/all.mapelement", "[mapelement_5]\nsprite=10\n");
+    /* The revision's indexes: a cache record's world copy is pinned to the
+     * cache's id from them. */
+    put(root, "configs/osrs243/all.underlay.compack", "4=underlay_4\n");
+    put(root, "configs/osrs243/all.overlay.compack", "2=overlay_2\n");
+    put(root, "configs/osrs243/all.loc.compack", "1=marker_shop\n2=barrel\n");
+    put(root, "configs/osrs243/all.mapelement.compack", "5=mapelement_5\n");
     put(root, "configs/wt/.revision", "w\n");
     put(root, "pack/wt/pack_revconfig_wt.ini", "[sources]\nconfigs = configs/osrs243 configs/wt\n");
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243\n");
@@ -329,10 +340,27 @@ test_record_edits(const char* root)
     drain(&host);
     check(file_has(root, "configs/wt/barrel.loc", "mapscene=7"), "mapscene: configs/wt/barrel.loc has mapscene=7");
 
-    /* New icon type: Copy to new of the marker, then its mapfunction=. */
+    check(file_has(root, "configs/wt/underlay.names", "4=underlay_4"),
+        "recolour underlay: the world pins its copy to the cache's id 4");
+    check(file_has(root, "configs/wt/loc.names", "2=barrel"), "mapscene: the world pins its copy to the cache's id 2");
+
+    /* New icon type: Copy to new of the marker, then its mapfunction=. The
+     * copy waits for the catalog index (SAVE_AS answers BUSY until then). */
     {
-        enum EditorHost_Status status =
-            Editor_HostMapEdSaveAs(&host, EDITOR_DOC_CFG, "loc:marker_shop", "loc:marker_mine", &id);
+        enum EditorHost_Status status = EDITOR_HOST_BUSY;
+        for( int tries = 0; tries < 1500 && status == EDITOR_HOST_BUSY; tries++ )
+        {
+            status = Editor_HostMapEdSaveAs(&host, EDITOR_DOC_CFG, "loc:marker_shop", "loc:marker_mine", &id);
+            if( status == EDITOR_HOST_BUSY )
+            {
+                drain(&host);
+#ifdef _WIN32
+                Sleep(10);
+#else
+                usleep(10000);
+#endif
+            }
+        }
         char what[160];
         snprintf(what, sizeof(what), "new icon type: SAVE_AS of the marker makes loc:marker_mine (status %d, id %d)",
             (int)status, id);
