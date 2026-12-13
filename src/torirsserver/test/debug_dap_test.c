@@ -13,7 +13,11 @@
  *   make -C src test-torirsserver-dap
  */
 #include "torirs_server.h"
+#include "torirs_server_control.h"
 #include "torirs_server_debug.h"
+#include "torirs_server_scene.h"
+#include "torirs_server_zone.h"
+#include "ssvm.h"
 #include "ssvm_provider.h"
 #include "ssvm_script.h"
 #include "torirs_server_debug_halt.h"
@@ -132,7 +136,38 @@ static const char k_source[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
                                "\n"                              /* 16 */
                                "[proc,dbg_args](int $n, string $s, coord $c, boolean $flag)(int)\n" /* 17 */
                                "def_int $m = calc($n + 1);\n"    /* 18 */
-                               "return($m);\n";                  /* 19 */
+                               "return($m);\n"                   /* 19 */
+                               "\n"                              /* 20 */
+                               "[proc,hd_wait]()(int)\n"         /* 21 */
+                               "p_delay(0);\n"                   /* 22 */
+                               "npc_delay(1);\n"                 /* 23 */
+                               "return(1);\n"                    /* 24 */
+                               "\n"                              /* 25 */
+                               "[proc,hd_npc_wait]()(int)\n"     /* 26 */
+                               "npc_delay(1);\n"                 /* 27 */
+                               "return(1);\n"                    /* 28 */
+                               "\n"                              /* 29 */
+                               "[proc,hd_loc_wait]()(coord)\n"   /* 30 */
+                               "world_delay(0);\n"               /* 31 */
+                               "return(loc_coord);\n"            /* 32 */
+                               "\n"                              /* 33 */
+                               /* Everything from here on is what the reload test
+                                * changes (k_source_b_tail). */
+                               "[proc,hd_callee](int $a)(int)\n" /* 34 */
+                               "return(calc($a + 1));\n"         /* 35 */
+                               "\n"                              /* 36 */
+                               "[proc,hd_caller]()(int)\n"       /* 37 */
+                               "def_int $r = ~hd_callee(41);\n"  /* 38 */
+                               "return($r);\n";                  /* 39 */
+
+/* The same pack after an edit that changes hd_callee's signature, and its one
+ * caller with it: what a hot reload swaps in while an old caller is held. */
+static const char k_source_b_tail[] = "[proc,hd_callee](int $a, int $b)(int)\n"
+                                      "return(calc($a + $b + 100));\n"
+                                      "\n"
+                                      "[proc,hd_caller]()(int)\n"
+                                      "def_int $r = ~hd_callee(41, 1);\n"
+                                      "return($r);\n";
 
 static struct ToriRSServer srv;
 static int g_fd = -1;
@@ -571,6 +606,72 @@ compile_fixture(
         printf("  FAIL sscompile failed; see %s/sscompile.log\n", dir);
         exit(1);
     }
+}
+
+/* Compile the fixture again into the same out folder, with the hot-reload
+ * edit applied: its ssc.state keeps every script id where it was. */
+static void
+recompile_fixture_b(
+    const char* sscompile,
+    const char* out_dir)
+{
+    char dir[300];
+    char command[1400];
+    const char* cut = strstr(k_source, "[proc,hd_callee]");
+    FILE* f;
+
+    assert(cut);
+    snprintf(dir, sizeof(dir), "%.*s", (int)(strlen(out_dir) - 4), out_dir);
+    f = fopen(g_src_path, "wb");
+    assert(f);
+    fwrite(k_source, 1, (size_t)(cut - k_source), f);
+    fputs(k_source_b_tail, f);
+    fclose(f);
+    snprintf(command, sizeof(command),
+             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile_b.log 2>&1",
+             sscompile, dir, dir, dir, out_dir, dir);
+    if( system(command) != 0 )
+    {
+        printf("  FAIL sscompile of the edited fixture failed; see %s/sscompile_b.log\n", dir);
+        exit(1);
+    }
+}
+
+/* The state behind thread `id`, or NULL. */
+static struct SSVM_State*
+held_state(int id)
+{
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(&srv); i++ )
+    {
+        struct SSVM_State* s = ToriRSServer_DebugHeldState(&srv, i);
+
+        if( s && (int)s->dbg.serial == id )
+            return s;
+    }
+    return NULL;
+}
+
+/* Thread `id`'s name as `threads` lists it; 0 when it is not listed. */
+static int
+thread_name_of(
+    int id,
+    char* out,
+    size_t cap)
+{
+    int threads;
+
+    out[0] = '\0';
+    if( !call("threads", NULL) )
+        return 0;
+    threads = ToriRSServer_DJsonPath(&g_doc, 0, "body.threads");
+    for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, threads); i++ )
+    {
+        int t = ToriRSServer_DJsonAt(&g_doc, threads, i);
+
+        if( ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, t, "id"), -1) == id )
+            return ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, t, "name"), out, cap);
+    }
+    return 0;
 }
 
 static int
@@ -1281,6 +1382,235 @@ main(
         memset(runner, 0, sizeof(*runner));
     }
 
+    printf("a held or parked script keeps its own entities and its own code\n");
+    {
+        struct ToriRSServerPlayer* runner = &srv.players[4];
+        struct ToriRSServerNpc* npc = &srv.npcs[12];
+        int held_before = held_count();
+        int live_before;
+        int th;
+        int frame_id;
+        char text[512];
+        char why[256];
+        int changed = 0;
+
+        memset(runner, 0, sizeof(*runner));
+        runner->active = 1;
+        runner->pid = 4;
+        runner->name37 = 4444;
+        runner->login_generation = 3;
+        runner->x = 3300;
+        runner->z = 3300;
+        snprintf(runner->display_name, sizeof(runner->display_name), "runner4");
+        memset(npc, 0, sizeof(*npc));
+        npc->active = 1;
+        npc->x = 3301;
+        npc->z = 3300;
+        npc->hitpoints = 10;
+        npc->death_tick = -1;
+        npc->type = 42;
+        npc->generation = 7;
+
+        /* A dialogue-like wait on the player that names the npc; the npc is
+         * freed and its slot taken by another npc before the wait ends. */
+        live_before = srv.script_env->live_states;
+        CHECK(call("torirs/runTrigger",
+                   "{\"script\":\"proc,hd_wait\",\"player\":\"runner4\",\"npc\":12,\"noStop\":true}"),
+              "a script that p_delays with an npc");
+        body_str("outcome", text, sizeof(text));
+        CHECK(strcmp(text, "waiting") == 0, "parks on its player");
+        ToriRSServer_WorldNpcFree(&srv, 12);
+        ToriRSServer_WorldNpcReap(&srv);
+        npc->generation = 8;
+        npc->active = 1;
+        srv.tick += 5;
+        ToriRSServer_WorldSetActive(&srv, runner);
+        ToriRSServer_ScriptsResumePlayer(&srv);
+        ToriRSServer_WorldSetActive(&srv, NULL);
+        CHECK(npc->active_script == NULL, "resumed, it does not npc_delay on the npc that took the slot");
+        CHECK(runner->active_script == NULL, "it ended, finding no npc");
+        CHECK(srv.script_env->live_states == live_before, "and was released");
+
+        /* Its own parked script goes with a freed npc. */
+        live_before = srv.script_env->live_states;
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_npc_wait\",\"npc\":12,\"noStop\":true}"),
+              "a script that npc_delays");
+        CHECK(npc->active_script != NULL, "parks on its npc");
+        CHECK(srv.script_env->live_states == live_before + 1, "one state more is live");
+        ToriRSServer_WorldNpcFree(&srv, 12);
+        CHECK(npc->active_script == NULL, "freeing the npc empties its seat");
+        CHECK(srv.script_env->live_states == live_before, "and releases the script, no leak");
+        ToriRSServer_WorldNpcReap(&srv);
+        npc->generation = 9;
+        npc->active = 1;
+
+        /* Held by the debugger when its npc is freed. */
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_npc_wait\",\"npc\":12}"),
+              "Debug a script on the npc");
+        th = await_stopped("entry");
+        CHECK(held_state(th) != NULL, "it is held");
+        live_before = srv.script_env->live_states;
+        CHECK(thread_name_of(th, text, sizeof(text)) && strstr(text, "npc #12") != NULL,
+              "its thread names the npc");
+        ToriRSServer_WorldNpcFree(&srv, 12);
+        CHECK(held_state(th) && ToriRSServer_ScriptsSubjectRemoved(held_state(th)) &&
+                  strstr(ToriRSServer_ScriptsSubjectRemoved(held_state(th)), "subject removed") != NULL,
+              "the thread is marked subject removed");
+        ToriRSServer_WorldNpcReap(&srv);
+        npc->generation = 10;
+        npc->active = 1;
+        CHECK(thread_name_of(th, text, sizeof(text)) && strstr(text, "subject removed") != NULL &&
+                  strstr(text, "npc #12") == NULL,
+              "it is still listed, says so, and does not name the npc now in the slot");
+        CHECK(top_frame(th, text, sizeof(text), &changed, &frame_id) == 1 &&
+                  strcmp(text, "[proc,hd_npc_wait]") == 0,
+              "its stack is still readable");
+        snprintf(text, sizeof(text), "{\"threadId\":%d}", th);
+        CHECK(!call("next", text), "a step is refused");
+        {
+            char message[320] = "";
+
+            ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "message"), message,
+                                     sizeof(message));
+            CHECK(strstr(message, "subject removed") != NULL, "with the reason");
+        }
+        CHECK(call("continue", text), "Continue is taken");
+        CHECK(!thread_listed(th), "and ends the script");
+        CHECK(npc->active_script == NULL, "which never reached the new npc");
+        CHECK(srv.script_env->live_states == live_before - 1, "it was released");
+        CHECK(held_count() == held_before, "nothing else is held");
+
+        /* A login that takes a held thread's pid is not its player. */
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"player\":\"runner4\"}"),
+              "Debug a script as a player");
+        th = await_stopped("entry");
+        CHECK(held_state(th) && ToriRSServer_ScriptStatePlayer(&srv, held_state(th), 0) == runner,
+              "the held state names its player");
+        runner->login_generation = 4;
+        CHECK(held_state(th) && ToriRSServer_ScriptStatePlayer(&srv, held_state(th), 0) == NULL,
+              "the next login on that pid is not that player");
+        runner->login_generation = 3;
+        snprintf(text, sizeof(text), "{\"threadId\":%d}", th);
+        CHECK(call("continue", text), "continue it");
+
+        /* A loc: keyed by tile, level, shape and type across a wait, never by
+         * its slot. A rebuild that puts another loc on the tile is not it. */
+        {
+            struct ToriRSServerLocOps ops;
+
+            ToriRSServer_LocOpsDefault(&ops);
+            for( int pass = 0; pass < 2; pass++ )
+            {
+                struct ToriRSServerDebugStart start;
+                enum ToriRSServerDebugRunOutcome outcome;
+
+                ToriRSServer_ZoneLocChanged(&srv, 3400, 3400, 0, 10, 1530, 0, -1, 0, 0, &ops);
+                memset(&start, 0, sizeof(start));
+                start.name = "[proc,hd_loc_wait]";
+                start.npc_slot = -1;
+                start.loc_handle = ToriRSServer_ScriptZoneLocHandle(3400, 3400, 0, 10);
+                live_before = srv.script_env->live_states;
+                outcome = ToriRSServer_ScriptsDebugStart(&srv, &start, why, sizeof(why));
+                CHECK(outcome != TORIRSSERVER_DEBUG_RUN_REFUSED && outcome != TORIRSSERVER_DEBUG_RUN_ABORTED,
+                      "a script that waits on the world queue holding a loc");
+                if( pass == 1 )
+                    ToriRSServer_ZoneLocChanged(&srv, 3400, 3400, 0, 10, 1531, 0, -1, 0, 0, &ops);
+                CHECK(call("setExceptionBreakpoints", "{\"filters\":[\"errors\"]}"), "errors on");
+                backlog_clear();
+                ToriRSServer_ScriptsResumeWorld(&srv);
+                if( pass == 0 )
+                {
+                    CHECK(held_count() == held_before, "the same loc: it reads its coord and ends");
+                    CHECK(srv.script_env->live_states == live_before, "and is released");
+                }
+                else
+                {
+                    th = await_stopped("exception");
+                    CHECK(th > 1, "another loc on its tile: it has no active loc, and stops on that");
+                    snprintf(text, sizeof(text), "{\"threadId\":%d}", th);
+                    CHECK(call("exceptionInfo", text), "exceptionInfo");
+                    CHECK(call("continue", text), "continue delivers the error");
+                    CHECK(held_count() == held_before, "and nothing is held");
+                }
+                CHECK(call("setExceptionBreakpoints", "{\"filters\":[]}"), "errors off");
+            }
+        }
+
+        /* Script generations: a held caller keeps calling into its own table
+         * after a reload changed its callee's signature; a new start runs the
+         * new pair. */
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_caller\"}"), "Debug the caller");
+        {
+            int old_thread = await_stopped("entry");
+            int new_thread;
+            int line;
+
+            recompile_fixture_b(argv[1], out_dir);
+            CHECK(ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)),
+                  "the edited pack swaps in");
+            if( why[0] )
+                printf("  (reload: %s)\n", why);
+            CHECK(changed >= 2, "the callee and its caller changed");
+            CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == 1, "the old table is retired, not freed");
+            CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == 1 && ToriRSServer_ScriptsRetiredPins(&srv, 0) >= 1,
+                  "the held caller pins it");
+            CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_caller\"}"), "Debug the new caller");
+            new_thread = await_stopped("entry");
+            snprintf(text, sizeof(text), "{\"threadId\":%d}", old_thread);
+            CHECK(call("next", text), "step the old caller over its call");
+            CHECK(await_stopped("step") == old_thread, "it steps (its call did not underflow)");
+            top_frame(old_thread, text, sizeof(text), &line, &frame_id);
+            CHECK(variable(locals_ref(frame_id), "$r") == 42, "the old caller called the old callee");
+            snprintf(text, sizeof(text), "{\"threadId\":%d}", new_thread);
+            CHECK(call("next", text), "step the new caller");
+            CHECK(await_stopped("step") == new_thread, "it steps");
+            top_frame(new_thread, text, sizeof(text), &line, &frame_id);
+            CHECK(variable(locals_ref(frame_id), "$r") == 142, "the new caller called the new callee");
+            snprintf(text, sizeof(text), "{\"threadId\":%d}", old_thread);
+            CHECK(call("continue", text), "continue the old caller");
+            snprintf(text, sizeof(text), "{\"threadId\":%d}", new_thread);
+            CHECK(call("continue", text), "continue the new caller");
+            CHECK(held_count() == held_before, "both ran to their end");
+            /* The threads held since the earlier stanzas started under that
+             * same table and still pin it; nothing else does. */
+            ToriRSServer_ScriptsRetireSweep(&srv);
+            CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == (held_before > 0 ? 1 : 0),
+                  "the old table is freed once nothing pins it");
+        }
+
+        /* Twenty reloads, each table pinned by a held thread: none refused. */
+        {
+            int refused = 0;
+            int callers[20];
+            int retired_before = ToriRSServer_ScriptsRetiredCount(&srv);
+
+            for( int i = 0; i < 20; i++ )
+            {
+                CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_caller\"}"), "Debug a caller");
+                callers[i] = await_stopped("entry");
+                if( !ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)) )
+                {
+                    printf("  (reload %d refused: %s)\n", i, why);
+                    refused++;
+                }
+            }
+            CHECK(refused == 0, "twenty reloads with every old table pinned are all taken");
+            CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == retired_before + 20, "twenty tables are retired");
+            for( int i = 0; i < retired_before + 20; i++ )
+                CHECK(ToriRSServer_ScriptsRetiredPins(&srv, i) >= 1, "each pinned by a thread");
+            for( int i = 0; i < 20; i++ )
+            {
+                snprintf(text, sizeof(text), "{\"threadId\":%d}", callers[i]);
+                CHECK(call("continue", text), "continue a caller");
+            }
+            CHECK(held_count() == held_before, "every caller ran to its end");
+            ToriRSServer_ScriptsRetireSweep(&srv);
+            CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == retired_before, "and every one of them is freed");
+        }
+        memset(npc, 0, sizeof(*npc));
+        memset(runner, 0, sizeof(*runner));
+    }
+
     printf("disconnect releases everything\n");
     CHECK(call("disconnect", NULL), "disconnect");
     for( int i = 0; i < 10; i++ )
@@ -1293,6 +1623,52 @@ main(
         CHECK(held == 0, "no script is held after the client goes");
     }
     CHECK(!srv.debug_halt->any, "and nothing is halted");
+
+    printf("a logout releases a held thread with no DAP client attached\n");
+    {
+        struct ToriRSServerPlayer* admin = &srv.players[2];
+        struct ToriRSServerNpc* npc = &srv.npcs[9];
+        int npc_index;
+        int live_before;
+
+        memset(admin, 0, sizeof(*admin));
+        admin->active = 1;
+        admin->pid = 2;
+        admin->name37 = 777;
+        admin->login_generation = 5;
+        admin->x = 3100;
+        admin->z = 3100;
+        snprintf(admin->display_name, sizeof(admin->display_name), "admin");
+        memset(npc, 0, sizeof(*npc));
+        npc->active = 1;
+        npc->x = 3150;
+        npc->z = 3150;
+        npc->hitpoints = 10;
+        npc->death_tick = -1;
+        npc->type = 42;
+        ToriRSServer_SlotMapReset(admin);
+        ToriRSServer_SlotMapAcquire(admin, 0);
+        npc_index = ToriRSServer_SlotMapAcquire(admin, 9);
+        /* VS Code is gone, not only detached: its socket is closed. */
+        sock_close(g_fd);
+        g_fd = -1;
+        for( int i = 0; i < 10 && ToriRSServer_DebugClientConnected(&srv); i++ )
+            ToriRSServer_DebugPump(&srv);
+        CHECK(!ToriRSServer_DebugClientConnected(&srv), "no DAP client is attached");
+        game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0);
+        live_before = srv.script_env->live_states;
+        ToriRSServer_WorldSetActive(&srv, admin);
+        ToriRSServer_ScriptsRunProcOnNpc(&srv, "[proc,dbg_outer]", 9);
+        ToriRSServer_WorldSetActive(&srv, NULL);
+        CHECK(held_count() == 1, "an in-game Debug-break holds the npc's script for the admin");
+        ToriRSServer_DebugPlayerGone(&srv, admin);
+        CHECK(held_count() == 0, "the admin's logout releases it");
+        CHECK(srv.script_env->live_states == live_before, "and frees it");
+        CHECK(!srv.debug_halt->any, "and nothing is halted");
+        game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0); /* toggled off */
+        memset(npc, 0, sizeof(*npc));
+        memset(admin, 0, sizeof(*admin));
+    }
 
     sock_close(g_fd);
     ToriRSServer_DebugClose(&srv);
