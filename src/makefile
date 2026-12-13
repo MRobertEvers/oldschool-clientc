@@ -1372,6 +1372,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_hpbar.c \
 	torirsserver/torirs_server_helper.c \
 	torirsserver/torirs_server_scripts.c torirsserver/torirs_server_ws.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_server_listdir.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
 	torirsserver/torirs_server_debug_json.c \
@@ -1712,30 +1713,31 @@ OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 # ~220 s each for twenty tests in a Windows table run (test-editor-panels
 # 253 s); with this object, 16 s.
 MAPED_TEST_CLIENT_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
+MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(call maped_prelink,$(MAPED_TEST_CLIENT_OBJS),$(OBJ_DIR)/tmp/maped_test_client_lt,$@)
+
+# $(call maped_prelink,<LTO objects>,<scratch folder>,<output .o>): the
+# objects LTO-linked once into one relocatable object, as above. A canned
+# recipe: the client's panel tests and the server core's tests use it. The
+# scratch folder holds only what the link writes there; it is emptied after.
 ifeq ($(OS),Windows_NT)
-MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
-MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
-MAPED_TEST_CLIENT_LT = $(OBJ_DIR)/tmp/maped_test_client_lt
-$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
-	$(shell mkdir -p $(MAPED_TEST_CLIENT_LT))$(file >$(MAPED_TEST_CLIENT_LT)/objs.rsp,$(abspath $(MAPED_TEST_CLIENT_OBJS)))
-	rm -f $(MAPED_TEST_CLIENT_LT)/lt.o.*
-	-cd $(MAPED_TEST_CLIENT_LT) && $(CC) $(CFLAGS) -r -flinker-output=nolto-rel -save-temps -o lt.o @objs.rsp \
-		> lt.log 2>&1
-	cd $(MAPED_TEST_CLIENT_LT) && ls lt.o.ltrans*.ltrans.o > ltrans.rsp \
-		&& test "$$(wc -l < ltrans.rsp)" -eq "$$(( $$(wc -l < lt.o.ltrans.out) / 2 ))" \
-		|| { tail -n 20 lt.log; echo "maped_test_client: LTRANS did not compile every partition"; exit 1; }
-	cd $(MAPED_TEST_CLIENT_LT) && sed -n 's/^\([^ ]*\.o\) [0-9]*$$/\1/p' lt.o.res > claimed.txt \
-		&& test "$$(wc -l < claimed.txt)" -gt 0 \
-		&& { tr ' ' '\n' < objs.rsp | grep . | grep -v -x -F -f claimed.txt > plain.rsp || true; }
-	cd $(MAPED_TEST_CLIENT_LT) && $(CC) -r -nostdlib -fno-lto -o $(abspath $@).tmp @ltrans.rsp @plain.rsp
-	mv -f $@.tmp $@
-	rm -rf $(MAPED_TEST_CLIENT_LT)
+define maped_prelink
+$(shell mkdir -p $(2))$(file >$(2)/objs.rsp,$(abspath $(1)))
+rm -f $(2)/lt.o.*
+-cd $(2) && $(CC) $(CFLAGS) -r -flinker-output=nolto-rel -save-temps -o lt.o @objs.rsp > lt.log 2>&1
+cd $(2) && ls lt.o.ltrans*.ltrans.o > ltrans.rsp && test "$$(wc -l < ltrans.rsp)" -eq "$$(( $$(wc -l < lt.o.ltrans.out) / 2 ))" || { tail -n 20 lt.log; echo "$(notdir $(3)): LTRANS did not compile every partition"; exit 1; }
+cd $(2) && sed -n 's/^\([^ ]*\.o\) [0-9]*$$/\1/p' lt.o.res > claimed.txt && test "$$(wc -l < claimed.txt)" -gt 0 && { tr ' ' '\n' < objs.rsp | grep . | grep -v -x -F -f claimed.txt > plain.rsp || true; }
+cd $(2) && $(CC) -r -nostdlib -fno-lto -o $(abspath $(3)).tmp @ltrans.rsp @plain.rsp
+mv -f $(3).tmp $(3)
+cd $(2) && rm -f lt.o.* lt.log objs.rsp ltrans.rsp claimed.txt plain.rsp
+endef
 else
-MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
-MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
-$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
-	$(file >$@.rsp,$(MAPED_TEST_CLIENT_OBJS))
-	$(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $@.tmp @$@.rsp && mv -f $@.tmp $@
+define maped_prelink
+$(file >$(3).rsp,$(1))
+$(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $(3).tmp @$(3).rsp && mv -f $(3).tmp $(3)
+endef
 endif
 
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
@@ -8209,6 +8211,17 @@ endif
 # core's, as there).
 TORIRSSERVER_CORE_TEST_OBJS = $(addprefix $(TORIRSSERVER_OBJ_DIR)/,$(notdir \
 	$(patsubst %.c,%.o,$(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)))))
+# ... and those objects with the net core, LTO-linked ONCE into one
+# relocatable object (maped_prelink, as the panel tests' client): each of the
+# two tests was a whole-program LTO link of the server, most of its time in a
+# Windows table run (test-torirsserver-revconfig: 418 s alone, of which the
+# test itself ran 89 s). A test links it with its own sources compiled
+# without LTO.
+SERVER_TEST_CORE = $(OBJ_DIR)/server_test_core.o
+SERVER_TEST_CORE_OBJS = $(TORIRSSERVER_CORE_TEST_OBJS) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+SERVER_TEST_CORE_LINK = torirsserver/test/server_test_core_stubs.c $(SERVER_TEST_CORE) -fno-lto
+$(SERVER_TEST_CORE): $(SERVER_TEST_CORE_OBJS)
+	$(call maped_prelink,$(SERVER_TEST_CORE_OBJS),$(OBJ_DIR)/tmp/server_test_core_lt,$@)
 TORIRSSERVER_LINK_OBJS := $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/lua_unity.o \
@@ -9140,6 +9153,7 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
+	torirsserver/torirs_server_listdir.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_boot.c torirsserver/torirs_server_structinfo.c \
 	torirsserver/torirs_server_db.c \
@@ -9862,12 +9876,11 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 # The server revconfig (torirs_server_revconfig.h): its parser, the boot's
 # pack-revconfig check, and the login CRC check it turns on (game updated).
 .PHONY: test-torirsserver-revconfig
-test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(MAKE) $(TORIRSSERVER_CORE_TEST_OBJS)
+test-torirsserver-revconfig: $(OBJ_DIR)
+	$(MAKE) $(SERVER_TEST_CORE)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
-		torirsserver/test/server_revconfig_test.c $(TORIRSSERVER_CORE_TEST_OBJS) \
-		net/net_out.c \
-		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm $(JS5_SOCKET_LIBS)
+		torirsserver/test/server_revconfig_test.c net/net_out.c \
+		$(SERVER_TEST_CORE_LINK) -lm $(JS5_SOCKET_LIBS)
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest
 
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the
