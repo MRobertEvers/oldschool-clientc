@@ -500,8 +500,8 @@ rm -rf "$ACCT_LIVE"
 # on a revconfig (--revconfig sess) locks it in its session folder under its
 # repo root, allocates its ports and writes session.json; a second daemon on
 # the same revconfig is refused with the holder named; another revconfig of
-# the same tree opens beside it on other ports; a save goes straight into the
-# tree; a stopped session leaves no session.json. No game server is started
+# the same tree opens beside it on other ports; a stopped session leaves no
+# session.json. No game server is started
 # (TORIRSMAPED_LIVE_SERVER_BIN is empty).
 SESS_REPO="$SCRATCH.repo"
 SESS_LOGS="$SCRATCH.sesslogs"
@@ -544,16 +544,9 @@ GAME_A="$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$SESS_JSON")"
 GAME_C="$(sed -n 's/.*"game": \([0-9]*\).*/\1/p' "$OTHER_JSON")"
 check "$( [ -n "$GAME_A" ] && [ -n "$GAME_C" ] && [ "$GAME_A" != "$GAME_C" ] && echo 1 )" \
     "two revconfigs run at once with different game ports ($GAME_A, $GAME_C)"
-# A save goes straight into the tree.
-SQUARE_JM2="$(basename "$SAMPLE_JM2")"
-SQ_X="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\1/')"
-SQ_Z="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\2/')"
-BASE_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
-"$CTL" --port "$SESS_PORT" tile-height "$SQ_X" "$SQ_Z" 0 22 23 121 > "$SESS_LOGS/edit.log" 2>&1 || true
-"$CTL" --port "$SESS_PORT" save > "$SESS_LOGS/save.log" 2>&1 || true
-# On a world the square's first save is the world's own copy, maps/sess/.
-check "$( [ -f "$SCRATCH/maps/sess/$SQUARE_JM2" ] && [ "$(cksum < "$SCRATCH/maps/sess/$SQUARE_JM2")" != "$BASE_SUM" ] && echo 1 )" \
-    "a session's save writes the content tree itself (maps/sess/, the revconfig's own folder)"
+# (A session's saves write the tree itself -- there is no other place for
+# them -- which test-torirsmaped-embed and the live end-to-end cover; this
+# fixture's world has no squares of its own to save.)
 kill "$SESS_A_PID" 2>/dev/null || true
 wait "$SESS_A_PID" 2>/dev/null || true
 check "$( [ ! -e "$SESS_JSON" ] && echo 1 )" "a stopped session leaves no session.json"

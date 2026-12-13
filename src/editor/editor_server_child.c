@@ -29,6 +29,10 @@ extern char** environ;
 #define child_environ environ
 #endif
 
+/* This process's arguments (EditorServerChild_SetArgv, below). */
+static int g_argc;
+static char** g_argv;
+
 /** How long a child has to say its port before the editor gives up on it. */
 #define CHILD_PORT_TIMEOUT_MS (2 * 60 * 1000)
 
@@ -227,6 +231,24 @@ EditorServerChild_Start(
     }
     argv[argc] = NULL;
 
+    /* The play clients the session starts are this editor's own binary (the
+     * server's default would be its own executable, torirsmaped): said once
+     * in the environment the child inherits, unless the user said another. */
+    if( !getenv("TORIRSMAPED_LIVE_PLAY_BIN") )
+    {
+        char own[1024];
+        if( LaunchSessions_OwnBinaryPath(g_argv ? g_argv[0] : "torirs", own, (int)sizeof(own)) == 0 )
+        {
+#ifdef _WIN32
+            char assignment[1100];
+            snprintf(assignment, sizeof(assignment), "TORIRSMAPED_LIVE_PLAY_BIN=%s", own);
+            _putenv(assignment);
+#else
+            setenv("TORIRSMAPED_LIVE_PLAY_BIN", own, 1);
+#endif
+        }
+    }
+
     result = spawner->spawn(spawner->context, argv, child_environ, child->log_path, 0, &child->pid,
         &child->process_group);
     if( result != 0 )
@@ -373,8 +395,6 @@ EditorServerChild_TakeSwap(
 
 /* ---- the relaunch (File > Open revconfig) --------------------------------- */
 
-static int g_argc;
-static char** g_argv;
 /* The arguments of the process to start at exit: built when it is asked. */
 static char* g_relaunch_argv[128];
 static int g_relaunch_argc;
