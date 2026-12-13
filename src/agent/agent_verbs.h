@@ -90,6 +90,8 @@ struct AgentVerb
 extern const struct AgentVerb g_agent_verbs_core[];
 extern const struct AgentVerb g_agent_verbs_editor[];
 extern const struct AgentVerb g_agent_verbs_game[];
+/** The link verbs (agent_verbs_links.c): editor links and jump to definition. */
+extern const struct AgentVerb g_agent_verbs_links[];
 
 /** The verb named `name` in any table, or NULL. */
 const struct AgentVerb*

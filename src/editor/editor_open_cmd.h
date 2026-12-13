@@ -8,7 +8,10 @@
  * the tests share it without a link dependency.
  *
  * The template is TORIRS_EDITOR_OPEN_CMD (the manifest has no such key yet:
- * src/bootmanifest is not the editor's), else Editor_OpenCommandDefault.
+ * src/bootmanifest is not the editor's), else the one saved in
+ * editor_prefs.ini (the Triggers panel's External editor section, a preset
+ * below or the user's own), else Editor_OpenCommandDefault. `{col}` is the
+ * 1-based column (Editor_OpenCommandLineAt; 1 where the caller names none).
  * `{path}` becomes the path quoted for /bin/sh -- '...', a ' inside written
  * '\'' -- and `{line}` the 1-based line number; so `code --goto {path}:{line}`
  * gives `code --goto '/a b/x.rs2':12`, which the shell reads as one word.
@@ -97,8 +100,17 @@ Editor_OpenCommandQuote(
     size_t out_size)
 {
 #ifdef _WIN32
-    int const written = snprintf(out + n, out_size - n, "\"%.*s\"", (int)length, text);
-    if( written < 0 || (size_t)written >= out_size - n )
+    /* A program's argument parsing (CommandLineToArgvW, the CRT's) reads
+     * backslashes before a quote as escapes: a folder written with its
+     * trailing backslash would swallow the closing quote. Doubled there,
+     * they read as the one backslash they are. */
+    size_t trailing = 0;
+    int written;
+    while( trailing < length && text[length - 1 - trailing] == '\\' )
+        trailing++;
+    written = snprintf(out + n, out_size - n, "\"%.*s%.*s\"", (int)length, text, (int)trailing,
+        "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\");
+    if( written < 0 || (size_t)written >= out_size - n || trailing > 16 )
         return 0;
     return n + (size_t)written;
 #else
@@ -129,14 +141,15 @@ Editor_OpenCommandQuote(
 }
 
 /** The command line, with `{folder}` the folder named (NULL: the folder
- *  `path` is in). Returns its length, 0 when it does not fit `out` or the
- *  template is empty. */
+ *  `path` is in) and `{col}` the 1-based column (below 1: 1). Returns its
+ *  length, 0 when it does not fit `out` or the template is empty. */
 static inline size_t
-Editor_OpenCommandLineIn(
+Editor_OpenCommandLineAt(
     const char* tmpl,
     const char* folder,
     const char* path,
     int line,
+    int col,
     char* out,
     size_t out_size)
 {
@@ -149,6 +162,8 @@ Editor_OpenCommandLineIn(
         return 0;
     if( line < 1 )
         line = 1;
+    if( col < 1 )
+        col = 1;
     for( const char* t = tmpl; *t; )
     {
         if( strncmp(t, "{path}", 6) == 0 )
@@ -177,13 +192,14 @@ Editor_OpenCommandLineIn(
                 return out[0] = '\0', (size_t)0;
             t += 8;
         }
-        else if( strncmp(t, "{line}", 6) == 0 )
+        else if( strncmp(t, "{line}", 6) == 0 || strncmp(t, "{col}", 5) == 0 )
         {
-            int const written = snprintf(out + n, out_size - n, "%d", line);
+            int const is_line = t[1] == 'l';
+            int const written = snprintf(out + n, out_size - n, "%d", is_line ? line : col);
             if( written < 0 || (size_t)written >= out_size - n )
                 return out[0] = '\0', (size_t)0;
             n += (size_t)written;
-            t += 6;
+            t += is_line ? 6 : 5;
         }
         else
         {
@@ -194,6 +210,123 @@ Editor_OpenCommandLineIn(
     }
     out[n] = '\0';
     return n;
+}
+
+/** Editor_OpenCommandLineAt at column 1. */
+static inline size_t
+Editor_OpenCommandLineIn(
+    const char* tmpl,
+    const char* folder,
+    const char* path,
+    int line,
+    char* out,
+    size_t out_size)
+{
+    return Editor_OpenCommandLineAt(tmpl, folder, path, line, 1, out, out_size);
+}
+
+/* ---- the external editor's presets (Preferences > External editor) --------
+ *
+ * What the Triggers panel's External editor section offers. The template the
+ * user picks or types is saved in editor_prefs.ini ([external_editor]); the
+ * environment variables above stay overrides of it.
+ */
+
+struct Editor_OpenPreset
+{
+    /** The word editor_prefs.ini stores. */
+    const char* id;
+    /** What the dropdown shows. */
+    const char* label;
+    /** NULL for Custom: the typed template. */
+    const char* tmpl;
+};
+
+#define EDITOR_OPEN_PRESET_COUNT 7
+
+static inline const struct Editor_OpenPreset*
+Editor_OpenPresets(void)
+{
+    static const struct Editor_OpenPreset k_presets[EDITOR_OPEN_PRESET_COUNT] = {
+        { "vscode", "VS Code / Cursor", "code --goto {path}:{line}:{col}" },
+        { "zed", "Zed", "zed {path}:{line}:{col}" },
+        { "jetbrains", "JetBrains", "idea --line {line} --column {col} {path}" },
+        { "sublime", "Sublime Text", "subl {path}:{line}:{col}" },
+        { "neovim", "Neovim", "nvim +{line} {path}" },
+        { "notepadpp", "Notepad++", "notepad++ -n{line} -c{col} {path}" },
+        { "custom", "Custom", NULL },
+    };
+    return k_presets;
+}
+
+/** The preset stored as `id`, or -1. */
+static inline int
+Editor_OpenPresetIndex(const char* id)
+{
+    assert(id);
+    for( int i = 0; i < EDITOR_OPEN_PRESET_COUNT; i++ )
+        if( strcmp(Editor_OpenPresets()[i].id, id) == 0 )
+            return i;
+    return -1;
+}
+
+/* ---- WSL: a Windows editor is handed a Windows path ------------------------
+ *
+ * An editor that runs under WSL and starts a Windows program (notepad++.exe,
+ * /mnt/c/.../Code.exe) must hand it C:\... or \\wsl$\... -- the program
+ * cannot read /home/... . The path is resolved through symlinks first (a lane
+ * is links into the tree; the Windows side sees the link's target only by
+ * its own name), then converted by `wslpath -w`. VS Code's `code` under WSL
+ * is its WSL-aware launcher script and takes the Linux path as it is.
+ */
+
+/** 1 when this process runs under WSL: WSL_DISTRO_NAME or WSL_INTEROP set
+ *  (`env_distro`, `env_interop`), else /proc/sys/kernel/osrelease
+ *  (`osrelease`, its text, may be NULL) naming Microsoft or WSL. */
+static inline int
+Editor_OpenCommandIsWsl(
+    const char* env_distro,
+    const char* env_interop,
+    const char* osrelease)
+{
+    if( (env_distro && env_distro[0]) || (env_interop && env_interop[0]) )
+        return 1;
+    if( !osrelease )
+        return 0;
+    return strstr(osrelease, "microsoft") != NULL || strstr(osrelease, "Microsoft") != NULL
+           || strstr(osrelease, "WSL") != NULL;
+}
+
+/** 1 when template `tmpl` starts a Windows program: its first word ends in
+ *  `.exe` (any case), or it runs `cmd.exe` / `powershell.exe` (the same). */
+static inline int
+Editor_OpenCommandIsWindowsProgram(const char* tmpl)
+{
+    const char* start = tmpl;
+    const char* end;
+    size_t length;
+
+    assert(tmpl);
+    while( *start == ' ' || *start == '\t' )
+        start++;
+    if( *start == '"' || *start == '\'' )
+    {
+        char const quote = *start++;
+        end = strchr(start, quote);
+        if( !end )
+            end = start + strlen(start);
+    }
+    else
+    {
+        end = start;
+        while( *end && *end != ' ' && *end != '\t' )
+            end++;
+    }
+    length = (size_t)(end - start);
+    if( length < 4 )
+        return 0;
+    return (end[-4] == '.') && (end[-3] == 'e' || end[-3] == 'E') && (end[-2] == 'x' || end[-2] == 'X')
+           && (end[-1] == 'e' || end[-1] == 'E');
 }
 
 /** Editor_OpenCommandLineIn with `{folder}` the folder `path` is in. */

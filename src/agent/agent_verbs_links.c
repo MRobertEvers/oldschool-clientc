@@ -1,0 +1,396 @@
+/*
+ * The agent server's link verbs (docs/AGENT_API.md "Links"): links,
+ * open_trigger, add_trigger, open_config, open_spawn, what_is_here,
+ * open_quest, make_copy and external_editor. Each is the Triggers panel's
+ * Editor_Links_Run (editor/panels/edpanels.h) with the request spelt as
+ * arguments, its rows and its command line answered as data. `dry_run`
+ * answers what would be opened or written, and starts and writes nothing.
+ */
+
+#include "agent/agent_verbs.h"
+
+#if !defined(__EMSCRIPTEN__)
+
+#include "editor/editor_host.h"
+#include "editor/editor_open_cmd.h"
+#include "editor/editor_ui.h"
+#include "editor/panels/edpanels.h"
+#include "mem/torirs_mem.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+
+/** `entity` ("npc:hans"), `category`, `tile` ([x, z, level]) and the
+ *  selection when neither is given. 1, or 0 with the error written. */
+static int
+links_args(
+    struct AgentCtx* ctx,
+    struct EditorUi* eui,
+    struct Editor_LinksRequest* req)
+{
+    const char* entity = NULL;
+    const char* category = NULL;
+    int tile[3] = { 0, 0, 0 };
+    int got_entity;
+    int got_tile;
+    int got_category;
+    char why[256];
+
+    req->row = -1;
+    got_entity = Agent_ArgString(ctx, "entity", &entity);
+    if( got_entity < 0 )
+        return 0;
+    got_tile = Agent_ArgInts(ctx, "tile", tile, 3);
+    if( got_tile < 0 )
+        return 0;
+    got_category = Agent_ArgString(ctx, "category", &category);
+    if( got_category < 0 )
+        return 0;
+    if( got_entity )
+    {
+        const char* colon = strchr(entity, ':');
+        if( !colon || colon == entity || (size_t)(colon - entity) >= sizeof(req->type) || !colon[1] )
+        {
+            Agent_ReplyError(ctx, "entity \"%s\" is not <type>:<name> (npc:hans, loc:poordoor, obj:coins, "
+                                  "com:bank:deposit)",
+                entity);
+            return 0;
+        }
+        snprintf(req->type, sizeof(req->type), "%.*s", (int)(colon - entity), entity);
+        snprintf(req->name, sizeof(req->name), "%s", colon + 1);
+    }
+    if( got_tile )
+    {
+        req->x = tile[0];
+        req->z = tile[1];
+        req->level = tile[2];
+        req->has_tile = 1;
+    }
+    if( !got_entity && !got_tile && !Editor_Links_FromSelection(eui, req, why, sizeof(why)) )
+    {
+        Agent_ReplyError(ctx, "nothing to link from: %s, or name entity=<type>:<name> or tile=x,z,level", why);
+        return 0;
+    }
+    if( got_category )
+        snprintf(req->category, sizeof(req->category), "%s", category);
+    else if( req->name[0] )
+        Editor_Links_Category(eui, req->type, req->name, req->category, sizeof(req->category));
+    return 1;
+}
+
+static void
+links_write_row(
+    struct AgentJsonWriter* out,
+    const struct ToriRSMapEdLink* row)
+{
+    AgentJsonW_ObjBegin(out);
+    AgentJsonW_KStr(out, "header", row->header);
+    AgentJsonW_KStr(out, "path", row->rel);
+    AgentJsonW_KInt(out, "line", row->line);
+    AgentJsonW_KStr(out, "tier", ToriRSMapEd_LinkTierName(row->tier));
+    AgentJsonW_KStr(out, "origin", ToriRSMapEd_LinkOriginName(row->origin));
+    AgentJsonW_KBool(out, "effective", row->effective != 0);
+    if( row->config_rank )
+        AgentJsonW_KInt(out, "config_rank", row->config_rank);
+    AgentJsonW_KStr(out, "note", row->note);
+    AgentJsonW_ObjEnd(out);
+}
+
+static enum AgentVerbResult
+links_reply(
+    struct AgentCtx* ctx,
+    const struct Editor_LinksRequest* req,
+    const struct Editor_LinksResult* result,
+    int ok)
+{
+    struct AgentJsonWriter* out;
+
+    if( !ok && result->count == 0 && !result->target[0] )
+    {
+        Agent_ReplyError(ctx, "%s", result->status);
+        return AGENT_VERB_DONE;
+    }
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KBool(out, "done", ok != 0);
+    AgentJsonW_KStr(out, "status", result->status);
+    AgentJsonW_KStr(out, "world", result->world);
+    if( req->name[0] )
+    {
+        char entity[TORIRSMAPED_LINKS_NAME_MAX + 16];
+        snprintf(entity, sizeof(entity), "%s:%s", req->type, req->name);
+        AgentJsonW_KStr(out, "entity", entity);
+        AgentJsonW_KStr(out, "category", req->category);
+    }
+    if( req->has_tile )
+    {
+        int const tile[3] = { req->x, req->z, req->level };
+        AgentJsonW_KInts(out, "tile", tile, 3);
+    }
+    AgentJsonW_KBool(out, "dry_run", req->dry_run != 0);
+    if( result->target[0] )
+    {
+        AgentJsonW_KStr(out, "target", result->target);
+        AgentJsonW_KInt(out, "target_line", result->target_line);
+    }
+    if( result->command[0] )
+        AgentJsonW_KStr(out, "command", result->command);
+    if( req->action == EDITOR_LINKS_ADD_TRIGGER )
+    {
+        AgentJsonW_KInt(out, "rule", result->rule);
+        AgentJsonW_KStr(out, "header", result->plan.header);
+        AgentJsonW_KStr(out, "note", result->plan.note);
+        if( result->plan.copy_of[0] )
+            AgentJsonW_KStr(out, "copy_of", result->plan.copy_of);
+    }
+    if( req->action == EDITOR_LINKS_MAKE_COPY )
+    {
+        AgentJsonW_KStr(out, "official", result->copy.official);
+        AgentJsonW_KStr(out, "copy", result->copy.copy);
+        AgentJsonW_KStr(out, "arrow", result->copy.sources_text);
+        AgentJsonW_KStr(out, "restate_in", result->copy.restate_in);
+    }
+    AgentJsonW_Key(out, "rows");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < result->count; i++ )
+        links_write_row(out, &result->rows[i]);
+    AgentJsonW_ArrEnd(out);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
+static enum AgentVerbResult
+links_verb(
+    struct AgentCtx* ctx,
+    enum Editor_LinksAction action)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct Editor_LinksRequest req;
+    struct Editor_LinksResult* result;
+    const char* trigger = NULL;
+    const char* feature = NULL;
+    const char* quest = NULL;
+    const char* file = NULL;
+    int dry_run = 0;
+    int restate = 0;
+    int row = -1;
+    int ok;
+    enum AgentVerbResult verdict;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !Editor_UiPanelSelf(eui, "triggers") )
+    {
+        Agent_ReplyError(ctx, "this window has no Triggers panel, which the links live in");
+        return AGENT_VERB_DONE;
+    }
+    memset(&req, 0, sizeof(req));
+    req.action = action;
+    if( Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 || Agent_ArgBool(ctx, "restate", &restate) < 0
+        || Agent_ArgString(ctx, "trigger", &trigger) < 0 || Agent_ArgString(ctx, "feature", &feature) < 0
+        || Agent_ArgString(ctx, "quest", &quest) < 0 || Agent_ArgString(ctx, "file", &file) < 0
+        || Agent_ArgInt(ctx, "row", &row) < 0 )
+        return AGENT_VERB_DONE;
+    if( action != EDITOR_LINKS_OPEN_QUEST && !(action == EDITOR_LINKS_ADD_TRIGGER && quest)
+        && !(action == EDITOR_LINKS_MAKE_COPY && file) && !links_args(ctx, eui, &req) )
+        return AGENT_VERB_DONE;
+    if( (action == EDITOR_LINKS_ADD_TRIGGER && quest) || (action == EDITOR_LINKS_MAKE_COPY && file) )
+    {
+        /* An entity is optional here: take one if it was named. */
+        const char* entity = NULL;
+        if( Agent_ArgString(ctx, "entity", &entity) > 0 && !links_args(ctx, eui, &req) )
+            return AGENT_VERB_DONE;
+    }
+    req.action = action;
+    req.dry_run = dry_run;
+    req.restate = restate;
+    req.trigger = trigger;
+    req.feature = feature;
+    req.quest = quest;
+    req.file = file;
+    req.row = row;
+    result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
+    assert(result);
+    ok = Editor_Links_Run(eui, &req, result);
+    verdict = links_reply(ctx, &req, result, ok);
+    ToriMem_Free(ToriMem_Editor(), result);
+    return verdict;
+}
+
+/** `links`: the handlers (or a tile's rows), plus the config and spawn rows
+ *  of an entity, nothing opened. */
+static enum AgentVerbResult
+verb_links(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct Editor_LinksRequest req;
+    struct Editor_LinksResult* result;
+    struct AgentJsonWriter* out;
+    static const enum Editor_LinksAction k_parts[] = { EDITOR_LINKS_LIST, EDITOR_LINKS_OPEN_CONFIG,
+        EDITOR_LINKS_OPEN_SPAWN };
+    static const char* const k_keys[] = { "triggers", "configs", "spawns" };
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( !Editor_UiPanelSelf(eui, "triggers") )
+    {
+        Agent_ReplyError(ctx, "this window has no Triggers panel, which the links live in");
+        return AGENT_VERB_DONE;
+    }
+    memset(&req, 0, sizeof(req));
+    if( !links_args(ctx, eui, &req) )
+        return AGENT_VERB_DONE;
+    result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
+    assert(result);
+    if( !req.name[0] )
+    {
+        int const ok = (req.action = EDITOR_LINKS_WHAT_IS_HERE, req.dry_run = 1, Editor_Links_Run(eui, &req, result));
+        enum AgentVerbResult const verdict = links_reply(ctx, &req, result, ok);
+        ToriMem_Free(ToriMem_Editor(), result);
+        return verdict;
+    }
+    out = NULL;
+    for( size_t p = 0; p < sizeof(k_parts) / sizeof(k_parts[0]); p++ )
+    {
+        req.action = k_parts[p];
+        req.dry_run = 1;
+        (void)Editor_Links_Run(eui, &req, result);
+        if( !out )
+        {
+            char entity[TORIRSMAPED_LINKS_NAME_MAX + 16];
+            if( !result->world[0] )
+            {
+                Agent_ReplyError(ctx, "%s", result->status);
+                ToriMem_Free(ToriMem_Editor(), result);
+                return AGENT_VERB_DONE;
+            }
+            out = Agent_ReplyBegin(ctx);
+            AgentJsonW_KStr(out, "world", result->world);
+            snprintf(entity, sizeof(entity), "%s:%s", req.type, req.name);
+            AgentJsonW_KStr(out, "entity", entity);
+            AgentJsonW_KStr(out, "category", req.category);
+        }
+        AgentJsonW_Key(out, k_keys[p]);
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < result->count; i++ )
+            links_write_row(out, &result->rows[i]);
+        AgentJsonW_ArrEnd(out);
+    }
+    Agent_ReplyEnd(ctx);
+    ToriMem_Free(ToriMem_Editor(), result);
+    return AGENT_VERB_DONE;
+}
+
+static enum AgentVerbResult
+verb_open_trigger(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_OPEN_TRIGGER);
+}
+
+static enum AgentVerbResult
+verb_add_trigger(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_ADD_TRIGGER);
+}
+
+static enum AgentVerbResult
+verb_open_config(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_OPEN_CONFIG);
+}
+
+static enum AgentVerbResult
+verb_open_spawn(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_OPEN_SPAWN);
+}
+
+static enum AgentVerbResult
+verb_what_is_here(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_WHAT_IS_HERE);
+}
+
+static enum AgentVerbResult
+verb_open_quest(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_OPEN_QUEST);
+}
+
+static enum AgentVerbResult
+verb_make_copy(struct AgentCtx* ctx)
+{
+    return links_verb(ctx, EDITOR_LINKS_MAKE_COPY);
+}
+
+/** `external_editor`: what Open in editor runs and where it comes from;
+ *  with `preset` / `command`, choose it (saved in editor_prefs.ini); with
+ *  `test`, open the content README at line 1 (or with dry_run say how). */
+static enum AgentVerbResult
+verb_external_editor(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    const char* preset = NULL;
+    const char* command = NULL;
+    int test = 0;
+    int dry_run = 0;
+    char tmpl[512];
+    char ran[2048] = "";
+    char source;
+    struct AgentJsonWriter* out;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgString(ctx, "preset", &preset) < 0 || Agent_ArgString(ctx, "command", &command) < 0
+        || Agent_ArgBool(ctx, "test", &test) < 0 || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    if( (preset || command) && !Editor_Links_SetEditor(eui, preset ? preset : "custom", command) )
+    {
+        Agent_ReplyError(ctx, "preset \"%s\" is none of vscode, zed, jetbrains, sublime, neovim, notepadpp, custom "
+                              "(or the command is too long)",
+            preset ? preset : "");
+        return AGENT_VERB_DONE;
+    }
+    if( test )
+        (void)Editor_Links_TestEditor(eui, dry_run, ran, sizeof(ran));
+    source = Editor_HostLocalOpenTemplateSource(tmpl, sizeof(tmpl));
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KStr(out, "source", source == 'e' ? "environment" : source == 'p' ? "preference" : "default");
+    AgentJsonW_KStr(out, "template", tmpl);
+    AgentJsonW_KStr(out, "preset", eui->prefs.editor_preset);
+    AgentJsonW_KStr(out, "who", Editor_HostLocalEditorWho(0));
+    if( test )
+        AgentJsonW_KStr(out, "command", ran);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
+const struct AgentVerb g_agent_verbs_links[] = {
+    { "links", "entity tile category", AGENT_VERB_EDITOR, verb_links,
+        "An entity's handlers (ranked as the engine resolves them), config entries and spawn rows in the open world, "
+        "or a tile's rows; nothing is opened." },
+    { "open_trigger", "entity tile category row dry_run", AGENT_VERB_EDITOR, verb_open_trigger,
+        "Open the entity's (or the selection's) handler in the external editor; dry_run answers the command line." },
+    { "add_trigger", "entity tile category trigger feature quest dry_run", AGENT_VERB_EDITOR, verb_add_trigger,
+        "Add a trigger header where the world's rules put it; dry_run answers the target path and the rule." },
+    { "open_config", "entity tile category row dry_run", AGENT_VERB_EDITOR, verb_open_config,
+        "Open the entity's config entry ([name] line), the world's own record first." },
+    { "open_spawn", "entity tile category row dry_run", AGENT_VERB_EDITOR, verb_open_spawn,
+        "Open the .spawn row that places the npc or obj." },
+    { "what_is_here", "tile entity category dry_run", AGENT_VERB_EDITOR, verb_what_is_here,
+        "A tile's zone and mapzone triggers, coordinate literals and spawn rows (the Triggers panel's Links list)." },
+    { "open_quest", "dry_run", AGENT_VERB_EDITOR, verb_open_quest, "Open the active quest's script." },
+    { "make_copy", "entity tile category file restate dry_run", AGENT_VERB_EDITOR, verb_make_copy,
+        "Make this world's copy of an official .rs2 it compiles (under replaces/, with its arrow line)." },
+    { "external_editor", "preset command test dry_run", AGENT_VERB_EDITOR, verb_external_editor,
+        "The external editor's template and where it comes from; set a preset or command; test opens the README." },
+    { NULL, NULL, 0, NULL, NULL },
+};
+
+#else /* __EMSCRIPTEN__ */
+
+const struct AgentVerb g_agent_verbs_links[] = {
+    { NULL, NULL, 0, NULL, NULL },
+};
+
+#endif
