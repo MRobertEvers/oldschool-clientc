@@ -39,9 +39,10 @@
 #            unsaved error in the world's own script is a job line
 #   script   a body edit of the world's own [debugproc] through the authority;
 #            RUN hot-swaps it and the cheat answers with the new line
-#   loc      a loc placed in m50_50 (the bot's square): RUN reloads the square
-#            and the bot gets one REBUILD; maps/<world>/m50_50 and
-#            the world's 5_maps.pack line point at the world's copy
+#   loc      a loc placed in m50_50 (the bot's square), a map icon beside it and
+#            the grass floor recoloured, in one RUN: it reloads the square and
+#            the floor live and the bot gets one REBUILD; maps/<world>/m50_50
+#            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
 #            removed, it goes
 #   copy     Copy to new of an npc lands in the world's folders; spawned, the
@@ -440,11 +441,23 @@ if part loc; then
     rebuilds_before=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
     $ctl loc-add 50 50 65476 10 0 0 8 35 > "$dir/edit_loc.log" 2>&1
     check "a thistle_haybales placed in m50_50 is accepted" $(ok $?) "$(tail -1 "$dir/edit_loc.log")"
+    # The minimap's edits ride on the same Submit: a floor recoloured (the
+    # world's copy of underlay_63, the grass around the bot) and a map icon
+    # (general_store_icon, a shape-22 marker loc). Both reload live.
+    $ctl cfg-set "underlay:underlay_63@world:$world/underlay_63.underlay" colour 0x4060E0 > "$dir/edit_floor.log" 2>&1
+    check "underlay_63 recoloured as the world's own record" $(ok $?) "$(tail -1 "$dir/edit_floor.log")"
+    $ctl loc-add 50 50 2733 22 0 0 9 36 > "$dir/edit_icon.log" 2>&1
+    check "a map icon (general_store_icon, shape 22) placed in m50_50" $(ok $?) "$(tail -1 "$dir/edit_icon.log")"
     gen_before=$(built); gen_next=$(next_gen)
     run loc
     check "RUN (loc) finishes every step" $(ok $run_rc) "$run_done"
     switched loc "$gen_next" "$gen_before"
     check "RUN (loc) reloaded the square" $(ok $(echo "$run_done" | grep -q 'squares_reloaded 1'; echo $?)) ""
+    check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
+        $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
+        "$(grep 'kind 1 (underlay)' "$dir/lane/scriptrun.log" | tail -1)"
+    check "the world's copy of the floor is in its folders and its pack" \
+        $(ok $(grep -q '^colour=0x4060E0' "$dir/content/configs/$world/underlay_63.underlay" && grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack"; echo $?)) ""
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/lane/scriptrun.log" | tail -1)"
