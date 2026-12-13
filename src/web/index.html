@@ -191,6 +191,14 @@
     width: 100%;
   }
   #stage { flex: 0 0 auto; min-width: 0; min-height: 0; }
+  /* The map editor's Script panel (script_panel.html), docked at the right of
+     the game region on an editor boot; the canvas keeps the rest. */
+  #script-mount {
+    display: flex; flex: 0 0 auto; width: clamp(420px, 42vw, 900px); min-height: 0;
+    border-left: 1px solid #000;
+  }
+  #script-mount[hidden] { display: none; }
+  #script-frame { flex: 1; border: 0; width: 100%; height: 100%; background: #2B2B2B; }
   /* The client renders at a fixed 765x503; scale it without smoothing so the
      software rasterizer's pixels stay the pixels it drew. */
   canvas#canvas {
@@ -476,6 +484,10 @@
             title="Open another view of this editor session in a new tab, looking where this one looks.">
       spawn view
     </button>
+    <button type="button" id="btn-script" aria-pressed="false" hidden
+            title="Show or hide the Script panel: rs2 and config text, edited on the editor server.">
+      script
+    </button>
   </span>
   <span id="viewctl">
     <button type="button" id="btn-fullcanvas" aria-pressed="false"
@@ -518,6 +530,7 @@
        plugin. Responsive layout either keeps it beside #game-region or
        replaces that region, never overlaps it. -->
   <aside id="plugin-chrome-mount" aria-label="Plugin tools" hidden></aside>
+  <aside id="script-mount" aria-label="Script" hidden></aside>
 </main>
 </div>
 
@@ -800,6 +813,72 @@ window.torirsOpenPanelTab = () => {
   }
   return !!conn;
 };
+
+/*
+ * The Script panel (script_panel.html / script_panel.mjs): rs2 and config
+ * text in a docked iframe, on an editor boot that reached the daemon
+ * (torirs_host.js fires torirs-editor-daemon). The panel holds its own
+ * connection to the editor server; this page only shows it and hands it the
+ * files the editor's links open (window.torirsScriptOpenAt, called from C:
+ * editor/editor_host_local.c Editor_HostLocalOpenAt on the web).
+ */
+(() => {
+  const mount = document.getElementById('script-mount');
+  const button = document.getElementById('btn-script');
+  let frame = null;
+  let ready = false;
+  const queued = [];
+
+  function show(on) {
+    mount.hidden = !on;
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && !frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'script-frame';
+      frame.title = 'Script';
+      frame.src = './script_panel.html';
+      mount.appendChild(frame);
+    }
+    /* SDL re-reads the canvas box on a window resize only. */
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  function post(msg) {
+    if (ready && frame && frame.contentWindow) {
+      frame.contentWindow.postMessage(Object.assign({ type: 'torirs-script' }, msg), window.location.origin);
+    } else {
+      queued.push(msg);
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (!frame || ev.source !== frame.contentWindow || ev.origin !== window.location.origin) return;
+    const data = ev.data;
+    if (!data || data.type !== 'torirs-script') return;
+    if (data.op === 'ready') {
+      ready = true;
+      while (queued.length) post(queued.shift());
+    } else if (data.op === 'state') {
+      button.textContent = data.dirty ? `script (${data.dirty} unsaved)` : 'script';
+    }
+  });
+
+  /** Open content path `path` at `line`/`col` in the panel (1-based). */
+  window.torirsScriptOpenAt = (path, line, col) => {
+    if (!window.torirsEditorDaemon) return false;
+    show(true);
+    post({ op: 'open', path: String(path), line: line | 0, col: col | 0 });
+    return true;
+  };
+
+  function enable() {
+    document.getElementById('editorview').hidden = false;
+    button.hidden = false;
+  }
+  button.onclick = () => show(mount.hidden);
+  if (window.torirsEditorDaemon) enable();
+  else window.addEventListener('torirs-editor-daemon', enable, { once: true });
+})();
 
 /** A second view of the world, in its own tab and its own wasm instance. */
 window.torirsOpenCanvasTab = () => !!window.torirsChannelHost.openCanvasTab('./index.html', 'torirs-canvas-2');

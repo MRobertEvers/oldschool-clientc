@@ -402,6 +402,9 @@
    * daemon port it names (TORIRSMAPED_DEFAULT_PORT when it names none). */
   let editorManifest = false;
   let editorPort = 43610;
+  /* The world the manifest's client revconfig names (revconfig/<world>/...):
+   * the Script panel opens files outside its folders read-only. */
+  let editorWorld = '';
 
   function readBootIdentity(bytes) {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
@@ -414,6 +417,10 @@
         if (close > 0) { section = line.substring(1, close); }
         if (section === 'editor:boot') { editorManifest = true; }
         return;
+      }
+      {
+        const named = /^client_revconfig\s*=.*revconfig\/([^/]+)\/client_revconfig_/.exec(line);
+        if (named) { editorWorld = named[1]; }
       }
       if (section === 'editor:boot') {
         const eq = line.indexOf('=');
@@ -961,6 +968,10 @@
     }
     editorMapedArg = `tcp://127.0.0.1:${editorPort}`;
     args.push('--maped', editorMapedArg);
+    /* The Script panel (script_panel.html) opens its own connection to the
+     * same daemon through the same proxy; index.html shows its button. */
+    window.torirsEditorDaemon = { base: window.torirsMapedProxyBase, port: editorPort, world: editorWorld };
+    window.dispatchEvent(new CustomEvent('torirs-editor-daemon', { detail: window.torirsEditorDaemon }));
     log(`map editor: editor server = the native torirsmaped daemon (${detail}), through ` +
         `${window.torirsMapedProxyBase}/ -- it saves the content tree, builds and RUNs; this tab is one ` +
         'of its windows');
