@@ -122,10 +122,11 @@ ToriRSServer_DebugGameRequest(
     int len);
 
 /**
- * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.
- * The scripts must be loaded (srv->script_env). With a `token` (NULL or ""
- * for none) a client must give it in `attach` before anything else is
- * answered, and a wrong one is answered and disconnected. Returns 1 on
+ * Listen for DAP clients on 127.0.0.1:`port` (up to four at once, each with
+ * its own breakpoints) and attach to the script VM. The scripts must be
+ * loaded (srv->script_env). With a `token` (NULL or "" for none) each client
+ * must give it in `attach` before anything else is answered, and a wrong one
+ * is answered and disconnected. Returns 1 on
  * success; 0 when the port cannot be bound (the server runs on,
  * undebuggable, and says why).
  */
@@ -144,14 +145,14 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv);
 void
 ToriRSServer_DebugPump(struct ToriRSServer* srv);
 
-/** 1 while a DAP client is connected: the host shortens its wait so a step
+/** 1 while any DAP client is connected: the host shortens its wait so a step
  *  answers in milliseconds rather than at the next tick. */
 int
 ToriRSServer_DebugClientConnected(const struct ToriRSServer* srv);
 
 /**
  * The VM halted `state` (SSVM_DEBUG_HALTED). Make it a thread, hold the zones
- * its entities stand in, and tell the client. Returns 1 when held; 0 when the
+ * its entities stand in, and tell every client. Returns 1 when held; 0 when the
  * thread table is full, in which case the caller lets it run on unhaltable.
  */
 int
@@ -168,8 +169,11 @@ ToriRSServer_DebugHeldState(
     const struct ToriRSServer* srv,
     int index);
 
-/** The script table changed (a live reload): re-arm every breakpoint against
- *  the new scripts. */
+/** The script table changed (a live reload; the previous table is still
+ *  alive, retired): keep the previous table's breakpoints for the frames
+ *  still running it, bind every client's breakpoints against the new
+ *  scripts, and tell the clients (`breakpoint`, `invalidated`,
+ *  `torirs/scriptsReloaded`; docs/SCRIPT_DEBUGGER.md section 3.1). */
 void
 ToriRSServer_DebugScriptsChanged(struct ToriRSServer* srv);
 

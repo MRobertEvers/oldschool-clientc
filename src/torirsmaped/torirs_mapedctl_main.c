@@ -198,8 +198,87 @@
 #include <signal.h>
 #include <unistd.h>
 #ifdef _WIN32
+#include <process.h>
 #include <windows.h>
+#else
+#include <sys/wait.h>
 #endif
+
+/*
+ * revconfig list|new|new-from|check-name ...: tools/revconfig_new.py, run with
+ * the same arguments (docs/PACK_REVCONFIG.md, "Creating a world"). No editor
+ * server is asked: making a world is the tool's, which the editor will run as
+ * a job. The tool is found under TORIRS_REPO_ROOT, else the working directory,
+ * else two folders above this binary (src/<objdir>/torirsmapedctl).
+ */
+static int
+cmd_revconfig(
+    char const* argv0,
+    char const* const* args,
+    int arg_count)
+{
+    static char const tool[] = "tools/revconfig_new.py";
+    char const* root = getenv("TORIRS_REPO_ROOT");
+    char script[2048];
+    char const* argv[96];
+    int n = 0;
+
+    assert(argv0);
+    assert(arg_count < 90);
+    if( root && root[0] )
+        snprintf(script, sizeof(script), "%s/%s", root, tool);
+    else if( access(tool, R_OK) == 0 )
+        snprintf(script, sizeof(script), "%s", tool);
+    else
+    {
+        char const* slash = strrchr(argv0, '/');
+        char const* back = strrchr(argv0, '\\');
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(script, sizeof(script), "%.*s../../%s",
+                 slash ? (int)(slash - argv0 + 1) : 0, argv0, tool);
+    }
+    if( access(script, R_OK) != 0 )
+    {
+        fprintf(stderr, "torirsmapedctl: revconfig: no %s (set TORIRS_REPO_ROOT)\n", script);
+        return 1;
+    }
+    argv[n++] = "python3";
+    argv[n++] = script;
+    for( int i = 0; i < arg_count; i++ )
+        argv[n++] = args[i];
+    argv[n] = NULL;
+    fflush(stdout);
+#ifdef _WIN32
+    {
+        intptr_t rc = _spawnvp(_P_WAIT, "python3", argv);
+        if( rc == -1 )
+        {
+            /* A Windows Python is often only `python`. */
+            argv[0] = "python";
+            rc = _spawnvp(_P_WAIT, "python", argv);
+        }
+        if( rc == -1 )
+            fprintf(stderr, "torirsmapedctl: revconfig: cannot run python3 or python\n");
+        return rc == -1 ? 1 : (int)rc;
+    }
+#else
+    {
+        pid_t pid = fork();
+        int status = 0;
+        assert(pid >= 0);
+        if( pid == 0 )
+        {
+            execvp("python3", (char* const*)argv);
+            fprintf(stderr, "torirsmapedctl: revconfig: cannot run python3\n");
+            _exit(127);
+        }
+        if( waitpid(pid, &status, 0) < 0 || !WIFEXITED(status) )
+            return 1;
+        return WEXITSTATUS(status);
+    }
+#endif
+}
 
 /* The waits between polls (Windows' usleep is the CRT's, which spins on some
  * runtimes: Sleep yields the CPU everywhere). */
@@ -2654,9 +2733,13 @@ main(
             "  account-dup <name> <new> <password> | account-delete <name> | account-use <name>\n"
             "  account-set <name> <section.key> <value...> | account-place <name> <x> <z> <level> | quests\n"
             "  play [seconds] | play-restart [seconds] | play-stop\n"
-            "  build packs|client|check [seconds] | run [seconds]\n");
+            "  build packs|client|check [seconds] | run [seconds]\n"
+            "  revconfig list | check-name <name> | new <name> --revision <rev> [--wide <types>]\n"
+            "    | new-from <name> --from <world>   [--dry-run]  (tools/revconfig_new.py; no server)\n");
         return 1;
     }
+    if( strcmp(command, "revconfig") == 0 )
+        return cmd_revconfig(argv[0], args, arg_count);
 
     signal(SIGINT, on_interrupt);
 #ifdef SIGPIPE

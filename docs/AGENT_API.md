@@ -716,6 +716,96 @@ A tile outside the loaded scene is refused, naming the square to open first.
 
 ---
 
+## Link verbs
+
+Editor links and jump to definition (the Triggers panel's Links section and
+the hotkeys Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S, Ctrl+Alt+T,
+Ctrl+Shift+Q; docs/MAPED_HOTKEYS.md "Links"). Every lookup searches only
+what the open world compiles (`pack/<world>/scripts.sources`, its record and
+spawn roots: `ToriRSMapEd_CompileSetLoad` in
+src/torirsmaped/torirs_maped_links.h). The subject is `entity=<type>:<name>`
+(`npc:hans`, `loc:poordoor`, `obj:coins`, `com:<interface>:<component>`),
+`tile=x,z,level`, or with neither the editor's selection. `category=` names
+the entity's category when the catalog does not know it (it is read off the
+merged record otherwise). `dry_run=true` answers what would be opened or
+written, with the command line, and starts and writes nothing.
+
+A row is `{header, path, line, tier, origin, effective, note}`: `tier` is
+`specific` (`[t,name]`), `category` (`[t,_category]`), `global` (`[t,_]`)
+or `mention` (a config block, a spawn row, a coordinate literal); `origin` is
+`own`, `own copy` (the world's copy under replaces/), `official` (the
+revision's, compiled by every world on it that does not replace it) or
+`inherited` (another world's folder this world's list names); `effective` is
+the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
+order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
+rows carry `config_rank`: 1 the world's own record, 2 its own server
+section, 3 another authored section it builds, 4 the cache record
+(`configs/<rev>/all.<type>`, shared by every world on the revision), 5
+generated.
+
+### links
+`links entity=npc:hans` -> `{world, entity, category, triggers: [rows],
+configs: [rows], spawns: [rows]}`. `links tile=3222,3218,0` -> the tile's
+rows (as `what_is_here`). Nothing is opened.
+
+### open_trigger, open_config, open_spawn
+`open_trigger entity=loc:poordoor dry_run=true` ->
+`{done, status, world, target, target_line, command, rows}`. One effective
+handler opens at its header line; several fill the Triggers panel's Links
+list (effective first) and `row=<n>` opens the n-th. `open_config` opens the
+best `[name]` line; `open_spawn` the `.spawn` row (the one on `tile` first).
+
+### what_is_here
+`what_is_here tile=3113,3337,0` -> the `[zone,...]`/`[zoneexit,...]` triggers
+of the tile's 8x8 chunk, `[mapzone,...]`/`[mapzoneexit,...]` of its square,
+coordinate literals in the world's scripts and record files naming the tile
+(`tile literal`), its chunk or its square, and the spawn rows on it. The
+Triggers panel's Links list shows them. Coordinates computed at run time
+(`movecoord`, `inzone` boxes) cannot be found.
+
+### add_trigger
+`add_trigger entity=npc:tanner trigger=opnpc3 dry_run=true` ->
+`{rule, target, header, note, copy_of}`: where the header would go, by the
+first rule that matches: 1 the entity's triggers already in a file the world
+owns; 2 the world's own record -> its feature's scripts/ (the feature from
+the record's file: configs/torirs/thistle.npc -> server/scripts/torirs/thistle/);
+3 an official entity with no `[trigger,name]` -> server/scripts/<world>/<feature>/scripts/<feature>.rs2
+(`feature=` picks it; the note says when it overrides a category); 4 an
+official entity that has one -> refused, `copy_of` names the file to Make
+this world's copy of; 5 `quest=<q>` with no entity ->
+server/scripts/<world>/quests/quest_<q>/. On a labelled revision the note
+says every world on it compiles the file. Without `dry_run` the header and
+its starter body are appended through the document (one undo step,
+unsaved until Save) and opened at the header line. `trigger` defaults to
+the type's first op.
+
+### make_copy
+`make_copy entity=npc:tanner dry_run=true` (or `file=<official .rs2>`) ->
+`{official, copy, arrow, restate_in}`. Copies an official `.rs2` the world
+compiles to server/scripts/<world>/replaces/<path below the revision folder>
+and appends `// official-hash <fnv1a64> ...` and `<official> -> <copy>` to
+pack/<world>/scripts.sources, through the documents (one undo step; both in
+the unsaved list), then opens the copy at the same line. Already copied: the
+copy opens. A `.spawn` is refused (the packer reads spawn roots by folder
+and no arrow lines), as is a file the world does not compile. `restate_in`
+names a world whose list names this world's folder (`torirs_extras` for
+`torirs`): `restate=true` appends the arrow there too.
+
+### open_quest
+`open_quest dry_run=true`: the active quest's script (New quest, or Show:
+File on a quest folder, sets it).
+
+### external_editor
+`external_editor` -> `{source: environment|preference|default, template,
+preset, who}`. `preset=zed` (vscode, zed, jetbrains, sublime, neovim,
+notepadpp) or `command="<template>"` chooses it and saves it in
+editor_prefs.ini; TORIRS_EDITOR_OPEN_CMD, when set, still wins and `source`
+says so. `test=true` opens OSRS-Content's README.md (on a lane, which mirrors only the
+content root, the root's meta.ini) at line 1 and answers the
+`command` it ran (`dry_run=true`: only the command). Placeholders: `{path}`,
+`{line}`, `{col}`, `{folder}`. Under WSL a template that starts a `.exe` is
+handed the path resolved through symlinks and converted by `wslpath -w`.
+
 ## Game verbs
 
 They answer in any window that is in the game: a client started on its own,

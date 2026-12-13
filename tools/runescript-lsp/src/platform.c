@@ -1,3 +1,8 @@
+/* clock_gettime is POSIX, which -std=c11 hides unless asked for. */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "platform.h"
 
 #include <assert.h>
@@ -57,10 +62,17 @@ Plat_IsPathSeparator(char c)
     return c == '\\' || c == '/';
 }
 
+double
+Plat_NowMs(void)
+{
+    return (double)GetTickCount64();
+}
+
 #else /* POSIX */
 
 #include <dirent.h>
 #include <sys/stat.h>
+#include <time.h>
 
 void
 Plat_ListDirectory(const char* directory, void* context, Plat_DirEntryFn callback)
@@ -108,6 +120,15 @@ int
 Plat_IsPathSeparator(char c)
 {
     return c == '/';
+}
+
+double
+Plat_NowMs(void)
+{
+    struct timespec now;
+
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (double)now.tv_sec * 1000.0 + (double)now.tv_nsec / 1e6;
 }
 
 #endif

@@ -33,4 +33,8 @@ Plat_PathSeparator(void);
 int
 Plat_IsPathSeparator(char c);
 
+/** Milliseconds on a clock that only goes forward, for timing an index. */
+double
+Plat_NowMs(void);
+
 #endif

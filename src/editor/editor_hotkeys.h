@@ -410,6 +410,15 @@ enum Editor_HotkeyAction
     EDITOR_HK_NPC_PLAY_ROUTE,
     /* Builder_RouteFixLegs: waypoints round every stuck leg. */
     EDITOR_HK_NPC_FIX_LEGS,
+    /* Links (edpanels.h Editor_Links_Hotkey, design "Editor links and jump
+     * to definition"): from the selection to its script in the user's own
+     * editor, in this order. */
+    EDITOR_HK_LINK_OPEN_TRIGGER,
+    EDITOR_HK_LINK_ADD_TRIGGER,
+    EDITOR_HK_LINK_OPEN_CONFIG,
+    EDITOR_HK_LINK_OPEN_SPAWN,
+    EDITOR_HK_LINK_WHAT_IS_HERE,
+    EDITOR_HK_LINK_OPEN_QUEST,
     EDITOR_HK_COUNT
 };
 

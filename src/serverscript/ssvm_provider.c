@@ -424,8 +424,107 @@ SSVM_ProviderLoadDir(
             SSVM_ProviderLoadLocalNames(provider, (const char*)dbg, dbg_length);
             ToriMem_Free(ToriMem_ServerScripts(), dbg);
         }
+        /* Optional too: which build this is, and the hash of each source file
+         * it compiled, so a breakpoint binds only where the file still is
+         * what ran. */
+        snprintf(dbg_path, sizeof(dbg_path), "%s/pack.manifest", dir);
+        dbg = read_whole_file(dbg_path, &dbg_length);
+        if( dbg )
+        {
+            SSVM_ProviderLoadManifest(provider, (const char*)dbg, dbg_length);
+            ToriMem_Free(ToriMem_ServerScripts(), dbg);
+        }
     }
     return ok;
+}
+
+int
+SSVM_ProviderLoadManifest(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length)
+{
+    size_t pos = 0;
+    int32_t cap = provider->unit_count;
+
+    assert(provider);
+    assert(text);
+    while( pos < length )
+    {
+        char line[2048];
+        size_t end = pos;
+        size_t n;
+        char* fields[7];
+        int field_count = 0;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        n = end - pos;
+        if( n >= sizeof(line) )
+            n = sizeof(line) - 1;
+        memcpy(line, text + pos, n);
+        line[n] = '\0';
+        pos = end + 1;
+        if( n && line[n - 1] == '\r' )
+            line[n - 1] = '\0';
+
+        /* Space-separated. A line of another shape (a path with a space in
+         * it) is skipped: that file's breakpoints bind as if unhashed. */
+        for( char* c = line; *c && field_count < 7; )
+        {
+            fields[field_count++] = c;
+            while( *c && *c != ' ' )
+                c++;
+            while( *c == ' ' )
+                *c++ = '\0';
+        }
+        if( field_count == 2 && strcmp(fields[0], "generation") == 0 )
+        {
+            provider->generation = (uint32_t)strtoul(fields[1], NULL, 10);
+            continue;
+        }
+        if( (field_count != 4 && field_count != 6) || strcmp(fields[0], "unit") != 0 )
+            continue;
+        if( provider->unit_count == cap )
+        {
+            cap = cap ? cap * 2 : 256;
+            provider->units = (struct SSVM_UnitHash*)ToriMem_Realloc(
+                ToriMem_ServerScripts(), provider->units, (size_t)cap * sizeof(*provider->units));
+            assert(provider->units);
+        }
+        {
+            /* sscompile's: unit <size> <mtime> <hash> <rev> <path>; the
+             * cache's stored copy: unit <size> <hash> <path>. */
+            const char* hash = field_count == 6 ? fields[3] : fields[2];
+            const char* path = field_count == 6 ? fields[5] : fields[3];
+            struct SSVM_UnitHash* unit = &provider->units[provider->unit_count++];
+            size_t path_length = strlen(path);
+
+            unit->hash = (uint64_t)strtoull(hash, NULL, 16);
+            unit->path = (char*)ToriMem_Alloc(ToriMem_ServerScripts(), path_length + 1);
+            assert(unit->path);
+            memcpy(unit->path, path, path_length + 1);
+        }
+    }
+    return provider->unit_count;
+}
+
+int
+SSVM_ProviderUnitHash(
+    const struct SSVM_Provider* provider,
+    const char* source_path,
+    uint64_t* out_hash)
+{
+    assert(provider);
+    assert(source_path);
+    assert(out_hash);
+    for( int32_t i = 0; i < provider->unit_count; i++ )
+        if( strcmp(provider->units[i].path, source_path) == 0 )
+        {
+            *out_hash = provider->units[i].hash;
+            return 1;
+        }
+    return 0;
 }
 
 int
@@ -480,6 +579,9 @@ SSVM_ProviderFree(struct SSVM_Provider* provider)
     ToriMem_Free(ToriMem_ServerScripts(), provider->scripts);
     ToriMem_Free(ToriMem_ServerScripts(), provider->by_name);
     ToriMem_Free(ToriMem_ServerScripts(), provider->by_key);
+    for( i = 0; i < provider->unit_count; i++ )
+        ToriMem_Free(ToriMem_ServerScripts(), provider->units[i].path);
+    ToriMem_Free(ToriMem_ServerScripts(), provider->units);
     memset(provider, 0, sizeof(*provider));
 }
 

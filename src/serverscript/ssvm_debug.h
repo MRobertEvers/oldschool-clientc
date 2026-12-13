@@ -121,6 +121,12 @@ struct SSVM_DebugState
  * Indexed by script id rather than hung off SSVM_Script because the provider's
  * scripts are shared and const; a table of their own means a debugger attaches
  * and detaches without touching a single script.
+ *
+ * One set per script table. A reload swaps the host's table while held and
+ * parked states still run the old one, and a script id names a different body
+ * in each: a pc armed for the new body means another statement, or nothing,
+ * in the old. So a set is bound to the table it was armed against, and a
+ * state is checked only against the set of the table it is running.
  */
 struct SSVM_Breakpoints
 {
@@ -130,6 +136,20 @@ struct SSVM_Breakpoints
     int32_t capacity;
     /** pcs that carry a breakpoint, over every script. */
     int32_t armed_pcs;
+    /** The script table these were armed against: the provider's `scripts`,
+     *  `base[0..base_count)`. NULL: unbound, and asked about any script (a
+     *  host that never swaps tables need not bind one). */
+    const struct SSVM_Script* base;
+    int32_t base_count;
+    /** The host's name for that table (a script generation). */
+    uint32_t generation;
+};
+
+enum
+{
+    /** Retired tables a debugger keeps sets for: the host's own cap on
+     *  retired script tables (16) and one spare. */
+    SSVM_DEBUG_RETIRED_MAX = 17,
 };
 
 typedef int (*SSVM_DebugHostHalt)(
@@ -141,7 +161,16 @@ typedef int (*SSVM_DebugHostHalt)(
  */
 struct SSVM_Debug
 {
+    /** The set for the table scripts start in now. SSVM_DebugSetLineBreakpoints
+     *  and SSVM_DebugClearBreakpoints act on this one only. */
     struct SSVM_Breakpoints breakpoints;
+    /** Sets of tables the host has swapped out but that states still run,
+     *  as they were when that table was current (SSVM_DebugBindTable). */
+    struct SSVM_Breakpoints retired[SSVM_DEBUG_RETIRED_MAX];
+    int32_t retired_count;
+    /** armed_pcs summed over `retired`, so the per-instruction "anything
+     *  armed?" test stays one load per set kind. */
+    int32_t retired_armed_pcs;
     /** States with a step or an entry stop pending. Maintained by
      *  SSVM_DebugStep / SSVM_DebugCheck; a state released mid-step must be
      *  passed to SSVM_DebugForget. */
@@ -211,9 +240,40 @@ SSVM_DebugSetLineBreakpoints(
     int count,
     int32_t* out_lines);
 
-/** Drops every breakpoint in every script. */
+/** Drops every breakpoint in every script of the current table. Retired
+ *  tables' sets are left as they are (SSVM_DebugDropTable). */
 void
 SSVM_DebugClearBreakpoints(struct SSVM_Debug* debug);
+
+/**
+ * The host's script table is now `base[0..count)`, named `generation`. The
+ * current set is retired with the table it was armed against (when it was
+ * bound to one and `keep_previous` says states still run that table), and an
+ * empty set is bound to `base`. With every retired place taken, the oldest
+ * set is dropped first: its states lose their line breakpoints, nothing else.
+ * Returns 1 when the previous set was kept.
+ */
+int
+SSVM_DebugBindTable(
+    struct SSVM_Debug* debug,
+    const struct SSVM_Script* base,
+    int32_t count,
+    uint32_t generation,
+    int keep_previous);
+
+/** Free retired set `index` (0 .. retired_count-1): its table is gone, or no
+ *  state runs it any more. Later sets move down one. */
+void
+SSVM_DebugDropTable(
+    struct SSVM_Debug* debug,
+    int32_t index);
+
+/** The set whose table holds `script`: the current one (or an unbound current
+ *  set), else a retired one; NULL when none does. */
+const struct SSVM_Breakpoints*
+SSVM_DebugTableOf(
+    const struct SSVM_Debug* debug,
+    const struct SSVM_Script* script);
 
 /** 1 when `pc` is the first instruction of a source line. */
 int

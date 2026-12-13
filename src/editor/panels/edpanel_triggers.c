@@ -60,6 +60,7 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_host.h"
+#include "editor/editor_open_cmd.h"
 #include "editor/editor_script.h"
 #include "editor/editor_snippets.h"
 #include "editor/live/live_panel.h"
@@ -70,6 +71,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_catalog.h"
+#include "torirsmaped/torirs_maped_links.h"
 
 #include <dirent.h>
 #include <limits.h>
@@ -238,6 +240,32 @@ struct TriggersPanel
     int env_record;
     char env_subject[EDITOR_SCRIPT_PATH_MAX];
     char env_add[64];
+
+    /* Links (torirs_maped_links.h): what the world compiles, read once per
+     * world and again after Refresh or a write here; the rows the last link
+     * action found (the picker, What is here). */
+    struct ToriRSMapEdCompileSet links_set;
+    struct ToriRSMapEdTriggerIndex links_index;
+    int links_loaded;
+    char links_world[64];
+    struct ToriRSMapEdLink* links_rows;
+    int links_count;
+    int label_links;
+    int list_links;
+    int button_link_trigger;
+    int button_link_add;
+    int button_link_config;
+    int button_link_spawn;
+    int button_link_here;
+    int button_link_copy;
+    /* External editor: the preset, the template, Test, and what is in force. */
+    int dropdown_editor;
+    int input_editor_cmd;
+    int button_editor_apply;
+    int button_editor_test;
+    int label_editor;
+    const char* editor_labels[EDITOR_OPEN_PRESET_COUNT];
+    char editor_shown[EDITOR_PREFS_COMMAND_MAX + 4];
 };
 
 static struct TriggersPanel*
@@ -2890,6 +2918,814 @@ Editor_Triggers_Subject(
 
 /* ---- the panel ---------------------------------------------------------------------- */
 
+/* ---- links: jump to definition ---------------------------------------------------- */
+
+/** The rows one link action keeps (the picker, What is here). */
+#define LINKS_ROWS_MAX 96
+
+/** The world the links search: the pack revconfig's name (a labelled
+ *  revision's too: osrs243 compiles its own list), else the tree's revision. */
+static const char*
+links_world(const struct TriggersPanel* self)
+{
+    if( Editor_AllocPackRevconfig()[0] )
+        return Editor_AllocPackRevconfigLabel();
+    return self->content_rev;
+}
+
+/** What the world compiles and its trigger index, read when the world
+ *  changed or a write here (or Refresh) made them stale. */
+static int
+links_ensure(
+    struct TriggersPanel* self,
+    char* why,
+    size_t why_size)
+{
+    const char* world = links_world(self);
+
+    if( !self->content_root[0] )
+    {
+        snprintf(why, why_size, "this window has no content folder on this machine");
+        return 0;
+    }
+    if( !world || !world[0] )
+    {
+        snprintf(why, why_size, "no world is open and the tree names no revision");
+        return 0;
+    }
+    if( self->links_loaded && strcmp(self->links_world, world) == 0 )
+        return 1;
+    ToriRSMapEd_TriggerIndexFree(&self->links_index);
+    ToriRSMapEd_CompileSetFree(&self->links_set);
+    self->links_loaded = 0;
+    if( !ToriRSMapEd_CompileSetLoad(self->content_root, world, &self->links_set, why, why_size) )
+        return 0;
+    ToriRSMapEd_TriggerIndexBuild(self->content_root, &self->links_set, &self->links_index);
+    snprintf(self->links_world, sizeof(self->links_world), "%s", world);
+    self->links_loaded = 1;
+    return 1;
+}
+
+/** The merged record's `category` (the catalog's), "" when it states none. */
+static void
+links_category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    struct EditorHost_CatalogRecord rec;
+    uint32_t const kind = strcmp(type, "npc") == 0   ? TORIRSMAPED_CATALOG_NPC
+                          : strcmp(type, "obj") == 0 ? TORIRSMAPED_CATALOG_OBJ
+                                                     : TORIRSMAPED_CATALOG_LOC;
+
+    out[0] = '\0';
+    if( strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0 && strcmp(type, "loc") != 0 )
+        return;
+    if( !triggers_has_catalog(ui) )
+        return;
+    memset(&rec, 0, sizeof(rec));
+    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &rec) == EDITOR_HOST_OK )
+        for( int f = 0; f < rec.field_count; f++ )
+            if( strcmp(rec.fields[f].key, "category") == 0 && rec.fields[f].value )
+                snprintf(out, out_size, "%s", rec.fields[f].value);
+    Editor_HostCatalogRecordFree(&rec);
+    /* A cache block states its category by id; a script names it
+     * (`[oploc1,_tree]`): the category table's name for that id. */
+    if( out[0] >= '0' && out[0] <= '9' )
+    {
+        int32_t const id = (int32_t)atoi(out);
+        memset(&rec, 0, sizeof(rec));
+        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &rec)
+                == EDITOR_HOST_OK
+            && rec.name && rec.name[0] )
+            snprintf(out, out_size, "%s", rec.name);
+        Editor_HostCatalogRecordFree(&rec);
+    }
+}
+
+int
+Editor_Links_FromSelection(
+    struct EditorUi* ui,
+    struct Editor_LinksRequest* req,
+    char* why,
+    size_t why_size)
+{
+    struct TriggersPanel* self;
+    const char* type = NULL;
+    const char* name = NULL;
+    int tile[3];
+
+    assert(ui);
+    assert(req);
+    assert(why);
+    self = triggers_self(ui);
+    assert(self);
+    why[0] = '\0';
+    if( triggers_follow_target(ui, self, &type, &name) )
+    {
+        snprintf(req->type, sizeof(req->type), "%s", type);
+        snprintf(req->name, sizeof(req->name), "%s", name);
+    }
+    if( ui->tools.loc_count > 0 )
+    {
+        const struct Editor_LocRef* loc = &ui->tools.locs[0];
+        req->x = loc->map_x * 64 + loc->x;
+        req->z = loc->map_z * 64 + loc->z;
+        req->level = loc->level;
+        req->has_tile = 1;
+    }
+    else if( ui->tools.tile_valid )
+    {
+        req->x = ui->tools.tile_x;
+        req->z = ui->tools.tile_z;
+        req->level = ui->tools.tile_level;
+        req->has_tile = 1;
+    }
+    else if( ui->app_services.hover_tile
+             && ui->app_services.hover_tile(ui->app_services.user_data, &tile[0], &tile[1], &tile[2]) )
+    {
+        req->x = tile[0];
+        req->z = tile[1];
+        req->level = tile[2];
+        req->has_tile = 1;
+    }
+    if( !req->name[0] && !req->has_tile )
+    {
+        snprintf(why, why_size, "select a loc, an npc or obj spawn, or a tile first");
+        return 0;
+    }
+    return 1;
+}
+
+/** `content_rel` at `line` in the user's editor (or with `dry_run`, its
+ *  command line only). The file is the lane's own before it leaves, and an
+ *  unsaved script is saved first, as Open in editor does. */
+static int
+links_open(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* content_rel,
+    int line,
+    int dry_run,
+    char* command,
+    size_t command_size,
+    char* why,
+    size_t why_size)
+{
+    char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
+    int on_disk;
+    enum EditorHost_Status status;
+
+    command[0] = '\0';
+    if( !dry_run && strncmp(content_rel, "server/scripts/", 15) == 0 )
+    {
+        struct Editor_TextDoc* doc = triggers_doc(ui, content_rel + 15);
+        if( doc && doc->dirty )
+        {
+            char key[EDITOR_DOC_KEY_MAX];
+            snprintf(key, sizeof(key), "rs2:%s", content_rel + 15);
+            (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
+        }
+    }
+    if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, why_size) )
+        return 0;
+    status = Editor_HostLocalOpenAt(NULL, path, line, 1, dry_run, command, command_size);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(why, why_size, "%s (the path is %s)",
+            status == EDITOR_HOST_UNSUPPORTED ? "this window cannot start a program" : "the editor did not start",
+            path);
+        return 0;
+    }
+    if( !dry_run )
+        Editor_UiLog(ui, "editor: open in editor: %s", command);
+    return 1;
+}
+
+/** The rows to the panel's Links list, its caption, and the panel up. */
+static void
+links_show(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* what)
+{
+    char caption[TORIRS_CHROME_LABEL_MAX];
+
+    snprintf(caption, sizeof(caption), "%s", what);
+    ToriRSChrome_SetText(ui->chrome, self->label_links, caption);
+    ToriRSChrome_VListSetCount(ui->chrome, self->list_links, self->links_count);
+    ToriRSChrome_VListSetSelected(ui->chrome, self->list_links, self->links_count > 0 ? 0 : -1);
+    triggers_show_panel(ui, self);
+}
+
+/** A row as the Links list shows it: effective ones marked, then where. */
+static void
+links_row_text(
+    const struct ToriRSMapEdLink* row,
+    char* out,
+    size_t out_size)
+{
+    const char* slash = strrchr(row->rel, '/');
+    const char* mark = row->tier == TORIRSMAPED_LINK_MENTION ? "  "
+                       : row->effective                     ? "> "
+                                                            : "  shadowed: ";
+    snprintf(out, out_size, "%s%s  %s:%d  (%s%s%s)", mark, row->header, slash ? slash + 1 : row->rel, row->line,
+        row->tier == TORIRSMAPED_LINK_MENTION ? "" : ToriRSMapEd_LinkTierName(row->tier),
+        row->tier == TORIRSMAPED_LINK_MENTION ? "" : ", ", row->note);
+}
+
+/** The default trigger Add trigger writes for a type: the first op. */
+static const char*
+links_default_trigger(const char* type)
+{
+    if( strcmp(type, "npc") == 0 )
+        return "opnpc1";
+    if( strcmp(type, "obj") == 0 )
+        return "opheld1";
+    if( strcmp(type, "com") == 0 )
+        return "if_button";
+    return "oploc1";
+}
+
+/** Append `text` to TEXT document `key` (opened first), in the current
+ *  stroke, a splice of at most EDITOR_CMD_SPLICE_MAX bytes at a time. */
+static int
+links_append_doc(
+    struct EditorUi* ui,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    struct Editor_DocHandle handle;
+    size_t done = 0;
+
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key)
+        || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text )
+        return 0;
+    while( done < length )
+    {
+        struct Editor_Cmd command;
+        size_t chunk = length - done;
+        if( chunk > sizeof(command.u.text_splice.text) - 1 )
+            chunk = sizeof(command.u.text_splice.text) - 1;
+        Editor_CmdInit(&command, EDITOR_DOC_TEXT, key, EDITOR_CMD_TEXT_SPLICE);
+        memcpy(command.u.text_splice.text, text + done, chunk);
+        command.u.text_splice.text[chunk] = '\0';
+        command.has_before = 1;
+        command.has_after = 1;
+        command.u.text_splice.offset = (uint32_t)handle.text->length;
+        command.u.text_splice.before_len = 0;
+        command.u.text_splice.after_len = (uint32_t)chunk;
+        if( !Editor_Apply(ui->editor, &command) )
+            return 0;
+        done += chunk;
+    }
+    return 1;
+}
+
+/** Add trigger's write: the header and its starter body appended to the
+ *  plan's file, one undo step. Returns the header's 1-based line, 0 when the
+ *  editor server did not take it. */
+static int
+links_write_trigger(
+    struct EditorUi* ui,
+    const struct ToriRSMapEdAddPlan* plan,
+    const char* trigger,
+    const char* name)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    char body[EDITOR_CMD_SPLICE_MAX];
+    char text[EDITOR_CMD_SPLICE_MAX + 4];
+    char label[200];
+    struct Editor_DocHandle handle;
+    size_t length;
+    int line = 1;
+    int ok;
+
+    snprintf(key, sizeof(key), "rs2:%s", plan->rel + 15);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle)
+        || !handle.text )
+        return 0;
+    length = Editor_ScriptTemplate(trigger, name, body, sizeof(body));
+    if( length == 0 )
+        return 0;
+    /* A blank line between it and what is there. */
+    snprintf(text, sizeof(text), "%s%s",
+        handle.text->length == 0                                     ? ""
+        : handle.text->text[handle.text->length - 1] == '\n' ? "\n"
+                                                                     : "\n\n",
+        body);
+    for( size_t i = 0; i < handle.text->length; i++ )
+        line += handle.text->text[i] == '\n';
+    line += text[0] == '\n';
+    snprintf(label, sizeof(label), "Add trigger [%s,%s] to %s", trigger, name, plan->rel);
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryBreak(&ui->editor->history, label);
+    ok = links_append_doc(ui, key, text, strlen(text));
+    Editor_StrokeEnd(ui->editor);
+    return ok ? line : 0;
+}
+
+/** Make this world's copy: the official bytes to the copy's document, the
+ *  arrow (and its hash line) to the world's scripts.sources -- and to
+ *  `restate`'s when given -- in one stroke, so it is one undo step and the
+ *  unsaved list shows every file. */
+static int
+links_write_copy(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const struct ToriRSMapEdCopyPlan* plan,
+    const char* restate)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    char label[300];
+    size_t length = 0;
+    char* bytes;
+    int ok;
+    char path[TRIGGERS_PATH_MAX + TORIRSMAPED_LINKS_PATH_MAX + 8];
+    FILE* file;
+    long size;
+
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, plan->official);
+    file = fopen(path, "rb");
+    if( !file )
+        return 0;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    bytes = ToriMem_Alloc(ToriMem_Editor(), size > 0 ? (size_t)size + 1 : 1);
+    assert(bytes);
+    if( size > 0 )
+        length = fread(bytes, 1, (size_t)size, file);
+    bytes[length] = '\0';
+    fclose(file);
+    snprintf(label, sizeof(label), "Make %s's copy of %s", self->links_world, plan->official);
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryBreak(&ui->editor->history, label);
+    snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
+    ok = links_append_doc(ui, key, bytes, length);
+    snprintf(key, sizeof(key), "sources:%s", self->links_world);
+    ok = ok && links_append_doc(ui, key, plan->sources_text, strlen(plan->sources_text));
+    if( ok && restate && restate[0] )
+    {
+        snprintf(key, sizeof(key), "sources:%s", restate);
+        ok = links_append_doc(ui, key, plan->sources_text, strlen(plan->sources_text));
+    }
+    Editor_StrokeEnd(ui->editor);
+    ToriMem_Free(ToriMem_Editor(), bytes);
+    return ok;
+}
+
+/** The effective handler rows' first file that is official: what Make copy
+ *  copies when no file is named. */
+static const char*
+links_official_of(
+    const struct ToriRSMapEdLink* rows,
+    int count,
+    int* out_line)
+{
+    for( int i = 0; i < count; i++ )
+        if( rows[i].effective && rows[i].origin == TORIRSMAPED_LINK_OFFICIAL )
+        {
+            *out_line = rows[i].line;
+            return rows[i].rel;
+        }
+    return NULL;
+}
+
+int
+Editor_Links_Run(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req,
+    struct Editor_LinksResult* out)
+{
+    struct TriggersPanel* self;
+    char why[512];
+    const char* trigger;
+    int n = 0;
+
+    assert(ui);
+    assert(req);
+    assert(out);
+    self = triggers_self(ui);
+    assert(self);
+    memset(out, 0, sizeof(*out));
+    out->rows = self->links_rows;
+    if( !links_ensure(self, why, sizeof(why)) )
+    {
+        snprintf(out->status, sizeof(out->status), "Links refused: %s", why);
+        return 0;
+    }
+    snprintf(out->world, sizeof(out->world), "%s", self->links_world);
+    trigger = req->trigger && req->trigger[0] ? req->trigger : links_default_trigger(req->type);
+
+    if( req->action == EDITOR_LINKS_WHAT_IS_HERE || (req->action == EDITOR_LINKS_LIST && !req->name[0]) )
+    {
+        if( !req->has_tile )
+        {
+            snprintf(out->status, sizeof(out->status), "What is here: select or hover a tile first");
+            return 0;
+        }
+        n = ToriRSMapEd_LinksTile(self->content_root, &self->links_set, &self->links_index, req->x, req->z, req->level,
+            self->links_rows, LINKS_ROWS_MAX);
+        self->links_count = n;
+        out->count = n;
+        snprintf(out->status, sizeof(out->status),
+            "What is here at %d,%d,%d in %s: %d row%s. Coordinates computed at run time (movecoord, inzone boxes) "
+            "cannot be found",
+            req->x, req->z, req->level, out->world, n, n == 1 ? "" : "s");
+        if( !req->dry_run && req->action != EDITOR_LINKS_LIST )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "Here %d,%d,%d: run-time coords not found", req->x, req->z, req->level);
+            links_show(ui, self, caption);
+            triggers_say(ui, self, out->status);
+        }
+        out->ok = 1;
+        return 1;
+    }
+    if( req->action == EDITOR_LINKS_OPEN_QUEST )
+    {
+        char rel[EDITOR_SCRIPT_PATH_MAX];
+        char content_rel[EDITOR_SCRIPT_PATH_MAX + 32];
+        if( !self->quest[0] )
+        {
+            snprintf(out->status, sizeof(out->status),
+                "Open quest: no quest is active (New quest, or Show: File on a quest's folder)");
+            return 0;
+        }
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, rel, sizeof(rel));
+        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel);
+        snprintf(out->target, sizeof(out->target), "%s", content_rel);
+        out->target_line = 1;
+        if( !links_open(ui, self, content_rel, 1, req->dry_run, out->command, sizeof(out->command), why, sizeof(why)) )
+        {
+            snprintf(out->status, sizeof(out->status), "Open quest refused: %s", why);
+            return 0;
+        }
+        snprintf(out->status, sizeof(out->status), "%s quest %s: %s", req->dry_run ? "Would open" : "Opened",
+            self->quest, content_rel);
+        out->ok = 1;
+        return 1;
+    }
+    if( !req->name[0] && req->action != EDITOR_LINKS_ADD_TRIGGER && req->action != EDITOR_LINKS_MAKE_COPY )
+    {
+        snprintf(out->status, sizeof(out->status), "Links: select a loc, npc or obj first (or name one)");
+        return 0;
+    }
+
+    if( req->action == EDITOR_LINKS_OPEN_CONFIG )
+        n = ToriRSMapEd_LinksConfig(self->content_root, &self->links_set, req->type, req->name, self->links_rows,
+            LINKS_ROWS_MAX);
+    else if( req->action == EDITOR_LINKS_OPEN_SPAWN )
+        n = ToriRSMapEd_LinksSpawns(self->content_root, &self->links_set, req->type, req->name,
+            req->has_tile ? req->x : -1, req->z, req->level, self->links_rows, LINKS_ROWS_MAX);
+    else if( req->name[0] )
+        n = ToriRSMapEd_LinksForEntity(&self->links_set, &self->links_index, req->type, req->name, req->category,
+            self->links_rows, LINKS_ROWS_MAX);
+    self->links_count = n;
+    out->count = n;
+
+    if( req->action == EDITOR_LINKS_LIST )
+    {
+        snprintf(out->status, sizeof(out->status), "%s %s in %s: %d handler row%s", req->type, req->name, out->world, n,
+            n == 1 ? "" : "s");
+        out->ok = 1;
+        return 1;
+    }
+
+    if( req->action == EDITOR_LINKS_ADD_TRIGGER )
+    {
+        out->rule = ToriRSMapEd_LinksPlanAdd(self->content_root, &self->links_set, &self->links_index, req->type,
+            req->name, req->category, trigger, req->feature, req->quest, &out->plan);
+        snprintf(out->target, sizeof(out->target), "%s", out->plan.rel);
+        if( out->rule == 0 || out->rule == 4 )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger %s: %s", out->plan.header, out->plan.note);
+            if( !req->dry_run && out->plan.copy_of[0] )
+                (void)links_open(ui, self, out->plan.copy_of, out->plan.copy_line, 0, out->command,
+                    sizeof(out->command), why, sizeof(why));
+            return 0;
+        }
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger %s would go into %s (rule %d: %s)",
+                out->plan.header, out->plan.rel, out->rule, out->plan.note);
+            out->ok = 1;
+            return 1;
+        }
+        if( ui->tools.stroke_open )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger: finish the stroke in progress first");
+            return 0;
+        }
+        out->target_line = links_write_trigger(ui, &out->plan, trigger, req->name[0] ? req->name : req->quest);
+        if( out->target_line == 0 )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger refused: the editor server did not take %s",
+                out->plan.rel);
+            return 0;
+        }
+        self->links_loaded = 0;
+        self->dirty = 1;
+        (void)links_open(ui, self, out->plan.rel, out->target_line, 0, out->command, sizeof(out->command), why,
+            sizeof(why));
+        snprintf(out->status, sizeof(out->status), "Added %s to %s:%d (rule %d: %s)", out->plan.header, out->plan.rel,
+            out->target_line, out->rule, out->plan.note);
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+
+    if( req->action == EDITOR_LINKS_MAKE_COPY )
+    {
+        const char* official = req->file && req->file[0] ? req->file : NULL;
+        int line = 1;
+        if( !official )
+            official = links_official_of(self->links_rows, n, &line);
+        else
+            for( int i = 0; i < n; i++ )
+                if( strcmp(self->links_rows[i].rel, official) == 0 )
+                    line = self->links_rows[i].line;
+        if( !official )
+        {
+            snprintf(out->status, sizeof(out->status),
+                "Make this world's copy: no official handler file is effective for %s (name one with file=)",
+                req->name[0] ? req->name : "the selection");
+            return 0;
+        }
+        (void)ToriRSMapEd_LinksPlanCopy(self->content_root, &self->links_set, official, &out->copy);
+        snprintf(out->target, sizeof(out->target), "%s", out->copy.copy);
+        out->target_line = line;
+        if( out->copy.status == TORIRSMAPED_COPY_REFUSED )
+        {
+            snprintf(out->status, sizeof(out->status), "Make this world's copy refused: %s", out->copy.why);
+            return 0;
+        }
+        if( out->copy.status == TORIRSMAPED_COPY_ALREADY )
+        {
+            (void)links_open(ui, self, out->copy.copy, line, req->dry_run, out->command, sizeof(out->command), why,
+                sizeof(why));
+            snprintf(out->status, sizeof(out->status), "%s; %s it", out->copy.why, req->dry_run ? "would open" : "opened");
+            out->ok = 1;
+            return 1;
+        }
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status),
+                "Would copy %s to %s and add its arrow to pack/%s/scripts.sources%s%s%s", official, out->copy.copy,
+                out->world, out->copy.restate_in[0] ? ". " : "", out->copy.restate_in[0] ? out->copy.restate_in : "",
+                out->copy.restate_in[0] ? " lists this world's folder and must restate the arrow (restate=true)" : "");
+            out->ok = 1;
+            return 1;
+        }
+        if( ui->tools.stroke_open )
+        {
+            snprintf(out->status, sizeof(out->status), "Make this world's copy: finish the stroke in progress first");
+            return 0;
+        }
+        if( !links_write_copy(ui, self, &out->copy, req->restate ? out->copy.restate_in : NULL) )
+        {
+            snprintf(out->status, sizeof(out->status), "Make this world's copy refused: the editor server did not "
+                                                       "take the copy or the arrow");
+            return 0;
+        }
+        self->links_loaded = 0;
+        (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
+        snprintf(out->status, sizeof(out->status), "Made %s (unsaved: Save writes it and the arrow)%s%s%s",
+            out->copy.copy, out->copy.restate_in[0] && !req->restate ? ". Warning: " : "",
+            out->copy.restate_in[0] && !req->restate ? out->copy.restate_in : "",
+            out->copy.restate_in[0] && !req->restate ? " lists this world's folder: restate the arrow there too" : "");
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+
+    /* Open trigger / Open config / Open spawn row: one row opens, several
+     * are a picker (the panel's Links list, effective first). */
+    {
+        int pick = req->row >= 0 && req->row < n ? req->row : -1;
+        int effective = 0;
+        const char* what = req->action == EDITOR_LINKS_OPEN_CONFIG  ? "config entr"
+                           : req->action == EDITOR_LINKS_OPEN_SPAWN ? "spawn row"
+                                                                    : "handler";
+        int narrow = 0;
+        int narrow_at = -1;
+        for( int i = 0; i < n; i++ )
+        {
+            effective += self->links_rows[i].effective;
+            /* The handlers this entity has of its own (by name or by its
+             * category); the global ones every npc shares (combat) only
+             * decide when there are none. */
+            if( self->links_rows[i].effective && self->links_rows[i].tier < TORIRSMAPED_LINK_GLOBAL )
+            {
+                narrow++;
+                if( narrow_at < 0 )
+                    narrow_at = i;
+            }
+        }
+        if( pick < 0 && req->action == EDITOR_LINKS_OPEN_TRIGGER && narrow == 1 )
+            pick = narrow_at;
+        if( n == 0 )
+        {
+            snprintf(out->status, sizeof(out->status), "%s %s: no %s%s in what %s builds", req->type, req->name, what,
+                req->action == EDITOR_LINKS_OPEN_CONFIG ? "y" : "", out->world);
+            return 0;
+        }
+        if( pick < 0 && (n == 1 || req->action != EDITOR_LINKS_OPEN_TRIGGER || effective == 1) )
+            pick = 0;
+        if( pick < 0 || req->dry_run )
+        {
+            /* The command for the first row, without starting it. */
+            (void)links_open(ui, self, self->links_rows[pick < 0 ? 0 : pick].rel,
+                self->links_rows[pick < 0 ? 0 : pick].line, 1, out->command, sizeof(out->command), why, sizeof(why));
+        }
+        if( pick < 0 )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "%s %s: pick a %s", req->type, req->name, what);
+            links_show(ui, self, caption);
+            snprintf(out->status, sizeof(out->status), "%s %s: %d %ss (%d effective): pick one in Triggers > Links",
+                req->type, req->name, n, what, effective);
+            if( !req->dry_run )
+                triggers_say(ui, self, out->status);
+            out->ok = 1;
+            return 1;
+        }
+        snprintf(out->target, sizeof(out->target), "%s", self->links_rows[pick].rel);
+        out->target_line = self->links_rows[pick].line;
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status), "Would open %s at %s:%d (%s)", self->links_rows[pick].header,
+                out->target, out->target_line, self->links_rows[pick].note);
+            out->ok = 1;
+            return 1;
+        }
+        if( !links_open(ui, self, out->target, out->target_line, 0, out->command, sizeof(out->command), why,
+                sizeof(why)) )
+        {
+            snprintf(out->status, sizeof(out->status), "Open refused: %s", why);
+            triggers_say(ui, self, out->status);
+            return 0;
+        }
+        if( n > 1 )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "%s %s: %d %ss", req->type, req->name, n, what);
+            links_show(ui, self, caption);
+        }
+        snprintf(out->status, sizeof(out->status), "Opened %s at %s:%d in %s", self->links_rows[pick].header,
+            out->target, out->target_line, Editor_HostLocalEditorWho(0));
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+}
+
+int
+Editor_Links_Hotkey(
+    struct EditorUi* ui,
+    enum Editor_LinksAction action)
+{
+    struct Editor_LinksRequest req;
+    struct Editor_LinksResult* result;
+    char why[256];
+    int ok;
+
+    assert(ui);
+    if( !triggers_self(ui) )
+    {
+        Editor_UiStatus(ui, "Links: this window has no Triggers panel");
+        return 0;
+    }
+    memset(&req, 0, sizeof(req));
+    req.action = action;
+    req.row = -1;
+    if( action != EDITOR_LINKS_OPEN_QUEST && !Editor_Links_FromSelection(ui, &req, why, sizeof(why)) )
+    {
+        Editor_UiStatus(ui, "Links: %s", why);
+        return 0;
+    }
+    if( req.name[0] )
+        links_category(ui, req.type, req.name, req.category, sizeof(req.category));
+    result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
+    assert(result);
+    ok = Editor_Links_Run(ui, &req, result);
+    Editor_UiStatus(ui, "%s", result->status);
+    ToriMem_Free(ToriMem_Editor(), result);
+    return ok;
+}
+
+void
+Editor_Links_Category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    assert(ui);
+    assert(type);
+    assert(name);
+    assert(out);
+    links_category(ui, type, name, out, out_size);
+}
+
+/* ---- the external editor ----------------------------------------------------------- */
+
+/** "External editor: <where the template comes from>" under the template. */
+static void
+links_editor_note(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    char tmpl[EDITOR_PREFS_COMMAND_MAX];
+    char const source = Editor_HostLocalOpenTemplateSource(tmpl, sizeof(tmpl));
+
+    ToriRSChrome_SetText(ui->chrome, self->label_editor,
+        source == 'e'   ? "TORIRS_EDITOR_OPEN_CMD is set: it is used"
+        : source == 'p' ? "Your template is used (editor_prefs.ini)"
+                        : "Built-in default: VS Code if found");
+}
+
+int
+Editor_Links_SetEditor(
+    struct EditorUi* ui,
+    const char* preset,
+    const char* command)
+{
+    struct TriggersPanel* self;
+    int index = -1;
+
+    assert(ui);
+    self = triggers_self(ui);
+    assert(self);
+    if( preset && preset[0] )
+    {
+        index = Editor_OpenPresetIndex(preset);
+        if( index < 0 )
+            return 0;
+        if( Editor_OpenPresets()[index].tmpl && (!command || !command[0]) )
+            command = Editor_OpenPresets()[index].tmpl;
+    }
+    if( command && strlen(command) >= sizeof(ui->prefs.editor_command) )
+        return 0;
+    snprintf(ui->prefs.editor_preset, sizeof(ui->prefs.editor_preset), "%s",
+        index >= 0 ? Editor_OpenPresets()[index].id : "custom");
+    snprintf(ui->prefs.editor_command, sizeof(ui->prefs.editor_command), "%s", command ? command : "");
+    ui->prefs_serial++;
+    Editor_HostLocalSetOpenTemplate(ui->prefs.editor_command);
+    ToriRSChrome_SetText(ui->chrome, self->input_editor_cmd, ui->prefs.editor_command);
+    ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_editor,
+        index >= 0 ? index : EDITOR_OPEN_PRESET_COUNT - 1);
+    links_editor_note(ui, self);
+    Editor_UiLog(ui, "editor: external editor: %s", ui->prefs.editor_command[0] ? ui->prefs.editor_command
+                                                                                 : "(the built-in default)");
+    return 1;
+}
+
+int
+Editor_Links_TestEditor(
+    struct EditorUi* ui,
+    int dry_run,
+    char* out_command,
+    size_t out_size)
+{
+    struct TriggersPanel* self;
+    char why[300];
+    int ok;
+
+    assert(ui);
+    assert(out_command);
+    self = triggers_self(ui);
+    assert(self);
+    /* The content repository's README at line 1: a file every checkout
+     * has, beside the content root, read only, outside every lane. */
+    {
+        char joined[TRIGGERS_PATH_MAX + 32];
+        char path[TRIGGERS_PATH_MAX + 64];
+        enum EditorHost_Status status;
+        struct stat info;
+        /* Beside the content root in a checkout; a lane mirrors the root
+         * only, so there its meta.ini (every tree has one) stands in. */
+        snprintf(joined, sizeof(joined), "%s/../README.md", self->content_root);
+        if( stat(joined, &info) != 0 )
+            snprintf(joined, sizeof(joined), "%s/meta.ini", self->content_root);
+        triggers_native_path(joined, path, sizeof(path));
+        status = self->content_root[0] ? Editor_HostLocalOpenAt(NULL, path, 1, 1, dry_run, out_command, out_size)
+                                        : EDITOR_HOST_REFUSED;
+        ok = status == EDITOR_HOST_OK;
+        snprintf(why, sizeof(why), "%s", self->content_root[0] ? "the editor did not start" : "no content folder");
+    }
+    if( ok )
+        Editor_UiStatus(ui, "Test %s: %s", dry_run ? "(dry run)" : "ran", out_command);
+    else
+        Editor_UiStatus(ui, "Test refused: %s", why);
+    return ok;
+}
+
 static void
 triggers_hints(
     struct EditorUi* ui,
@@ -2942,6 +3778,12 @@ triggers_fill(
                     ref->unsaved ? " (unsaved)" : "", slash ? (int)(slash - ref->rel) : 0, ref->rel);
             }
             ToriRSChrome_VListSetRow(ui->chrome, self->list_rows, r, row);
+        }
+    if( self->links_count > 0 && ToriRSChrome_VListWindow(ui->chrome, self->list_links, &first, &shown) )
+        for( int r = first; r < first + shown && r < self->links_count; r++ )
+        {
+            links_row_text(&self->links_rows[r], row, sizeof(row));
+            ToriRSChrome_VListSetRow(ui->chrome, self->list_links, r, row);
         }
     if( self->check_valid && ToriRSChrome_VListWindow(ui->chrome, self->list_diags, &first, &shown) )
         for( int r = first; r < first + shown && r < self->check->diag_count; r++ )
@@ -3072,6 +3914,16 @@ triggers_tick(
 
     triggers_env(ui, self);
     triggers_watch_check(ui, self);
+    /* The prefs file is read after the panel is made: show what it holds. */
+    if( strcmp(self->editor_shown, ui->prefs.editor_command) != 0 )
+    {
+        int const index = ui->prefs.editor_preset[0] ? Editor_OpenPresetIndex(ui->prefs.editor_preset) : -1;
+        snprintf(self->editor_shown, sizeof(self->editor_shown), "%s", ui->prefs.editor_command);
+        ToriRSChrome_SetText(ui->chrome, self->input_editor_cmd, ui->prefs.editor_command);
+        if( index >= 0 )
+            ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_editor, index);
+        links_editor_note(ui, self);
+    }
     /* Hidden or not, so the keycaps and tips are right the frame it opens. */
     if( self->hint_serial != ui->hotkeys.serial )
         triggers_hints(ui, self);
@@ -3192,6 +4044,62 @@ triggers_activate(
         }
         return 1;
     }
+    if( widget == self->list_links )
+    {
+        int const row = ToriRSChrome_VListSelected(ui->chrome, self->list_links);
+        char command[2048];
+        char why[300];
+        if( row >= 0 && row < self->links_count )
+        {
+            if( links_open(ui, self, self->links_rows[row].rel, self->links_rows[row].line, 0, command,
+                    sizeof(command), why, sizeof(why)) )
+            {
+                char text[EDITOR_UI_CONSOLE_LINE_MAX];
+                snprintf(text, sizeof(text), "Opened %s:%d in %s", self->links_rows[row].rel,
+                    self->links_rows[row].line, Editor_HostLocalEditorWho(0));
+                triggers_say(ui, self, text);
+            }
+            else
+            {
+                char text[EDITOR_UI_CONSOLE_LINE_MAX];
+                snprintf(text, sizeof(text), "Open refused: %s", why);
+                triggers_say(ui, self, text);
+            }
+        }
+        return 1;
+    }
+    if( widget == self->button_link_trigger || widget == self->button_link_add || widget == self->button_link_config
+        || widget == self->button_link_spawn || widget == self->button_link_here || widget == self->button_link_copy )
+    {
+        enum Editor_LinksAction const action =
+            widget == self->button_link_trigger  ? EDITOR_LINKS_OPEN_TRIGGER
+            : widget == self->button_link_add    ? EDITOR_LINKS_ADD_TRIGGER
+            : widget == self->button_link_config ? EDITOR_LINKS_OPEN_CONFIG
+            : widget == self->button_link_spawn  ? EDITOR_LINKS_OPEN_SPAWN
+            : widget == self->button_link_here   ? EDITOR_LINKS_WHAT_IS_HERE
+                                                 : EDITOR_LINKS_MAKE_COPY;
+        (void)Editor_Links_Hotkey(ui, action);
+        return 1;
+    }
+    if( widget == self->dropdown_editor )
+    {
+        int const choice = ToriRSChrome_DropdownSelected(ui->chrome, widget);
+        if( choice >= 0 && choice < EDITOR_OPEN_PRESET_COUNT )
+            (void)Editor_Links_SetEditor(ui, Editor_OpenPresets()[choice].id,
+                Editor_OpenPresets()[choice].tmpl ? NULL : ToriRSChrome_Text(ui->chrome, self->input_editor_cmd));
+        return 1;
+    }
+    if( widget == self->button_editor_apply || widget == self->input_editor_cmd )
+    {
+        (void)Editor_Links_SetEditor(ui, "custom", ToriRSChrome_Text(ui->chrome, self->input_editor_cmd));
+        return 1;
+    }
+    if( widget == self->button_editor_test )
+    {
+        char command[2048];
+        (void)Editor_Links_TestEditor(ui, 0, command, sizeof(command));
+        return 1;
+    }
     if( widget == self->button_new_quest || widget == self->input_quest )
     {
         (void)Editor_Triggers_NewQuest(ui, NULL);
@@ -3235,6 +4143,7 @@ triggers_activate(
     }
     if( widget == self->button_refresh )
     {
+        self->links_loaded = 0;
         (void)Editor_Triggers_Refresh(ui);
         return 1;
     }
@@ -3279,6 +4188,9 @@ triggers_destroy(
     (void)ui;
     ToriMem_Free(ToriMem_Editor(), self->check);
     ToriMem_Free(ToriMem_Editor(), self->check_stream);
+    ToriMem_Free(ToriMem_Editor(), self->links_rows);
+    ToriRSMapEd_TriggerIndexFree(&self->links_index);
+    ToriRSMapEd_CompileSetFree(&self->links_set);
     ToriMem_Free(ToriMem_Editor(), self);
 }
 
@@ -3297,6 +4209,8 @@ Editor_Triggers_Register(struct EditorUi* ui)
     assert(self->check);
     self->check_stream = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*self->check_stream));
     assert(self->check_stream);
+    self->links_rows = ToriMem_Calloc(ToriMem_Editor(), LINKS_ROWS_MAX, sizeof(*self->links_rows));
+    assert(self->links_rows);
     self->run_shown = -2;
     self->hint_serial = UINT32_MAX;
     self->follow_key = -1;
@@ -3381,6 +4295,47 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_ButtonSetFill(chrome, self->button_check, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_run, 1);
     triggers_hints(ui, self);
+    /* Links (design "Editor links and jump to definition"): the selection's
+     * handlers ranked as the engine resolves them, its config entry, spawn
+     * row, what is at its tile; a click on a row opens it at its line. */
+    ToriRSChrome_Separator(chrome, self->panel);
+    self->label_links = ToriRSChrome_Label(chrome, self->panel, "Links: pick a link action");
+    self->list_links = ToriRSChrome_VList(chrome, self->panel, "", TRIGGERS_ROWS, 0);
+    ToriRSChrome_SetTooltip(chrome, self->list_links, "> effective, shadowed after; Enter opens");
+    self->button_link_trigger = ToriRSChrome_Button(chrome, self->panel, "Open trigger");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_trigger, "the selection's handler, at its line");
+    self->button_link_add = ToriRSChrome_Button(chrome, self->panel, "Add trigger here");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_add, "a header where the world's rules put it");
+    self->button_link_config = ToriRSChrome_Button(chrome, self->panel, "Open config");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_config, "the selection's [name] block, best first");
+    self->button_link_spawn = ToriRSChrome_Button(chrome, self->panel, "Open spawn row");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_spawn, "the .spawn line that places the selection");
+    self->button_link_here = ToriRSChrome_Button(chrome, self->panel, "What is here");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_here, "zone triggers, literals, spawns at the tile");
+    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's copy");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "copy the official handler file under replaces/");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_trigger, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_add, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_config, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_spawn, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_here, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_copy, 1);
+    /* External editor (Preferences): a preset or the user's own template. */
+    ToriRSChrome_Separator(chrome, self->panel);
+    for( int i = 0; i < EDITOR_OPEN_PRESET_COUNT; i++ )
+        self->editor_labels[i] = Editor_OpenPresets()[i].label;
+    self->dropdown_editor = ToriRSChrome_Dropdown(chrome, self->panel, "External editor", self->editor_labels,
+        EDITOR_OPEN_PRESET_COUNT, 0);
+    ToriRSChrome_SetTooltip(chrome, self->dropdown_editor, "what Open in editor starts");
+    self->input_editor_cmd = ToriRSChrome_TextInput(chrome, self->panel, "Command", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_editor_cmd, "{path} {line} {col} {folder}; Enter keeps it");
+    self->button_editor_apply = ToriRSChrome_Button(chrome, self->panel, "Use command");
+    ToriRSChrome_SetTooltip(chrome, self->button_editor_apply, "save the command above in editor_prefs.ini");
+    self->button_editor_test = ToriRSChrome_Button(chrome, self->panel, "Test editor");
+    ToriRSChrome_SetTooltip(chrome, self->button_editor_test, "open the content README at line 1");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_editor_apply, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_editor_test, 1);
+    self->label_editor = ToriRSChrome_Label(chrome, self->panel, "");
     self->list_diags = ToriRSChrome_VList(chrome, self->panel, "Problems", TRIGGERS_DIAG_ROWS, 0);
     self->button_open_diag = ToriRSChrome_Button(chrome, self->panel, "Open problem");
     ToriRSChrome_SetTooltip(chrome, self->button_open_diag, "the picked problem's file at its line, in your editor");

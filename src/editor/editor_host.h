@@ -324,6 +324,39 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size);
 
+/**
+ * The user's chosen template (Triggers > External editor, saved in
+ * editor_prefs.ini): used when TORIRS_EDITOR_OPEN_CMD is not set, in place of
+ * the built-in default. NULL or "" forgets it. Copied.
+ */
+void
+Editor_HostLocalSetOpenTemplate(const char* tmpl);
+
+/** Where the template Open in editor runs comes from now: 'e' the
+ *  environment (TORIRS_EDITOR_OPEN_CMD), 'p' the preference, 'd' the
+ *  built-in default; the template itself in `out` (may be NULL). */
+char
+Editor_HostLocalOpenTemplateSource(
+    char* out,
+    size_t out_size);
+
+/**
+ * Editor_HostLocalOpenFolderInEditor at a column (`{col}`, 1-based), and
+ * with `dry_run` the command line only, started by nobody: what the agent
+ * API's dry runs and the Test button report. Under WSL a template that starts
+ * a Windows program (a `.exe`) is handed `path` (and `folder`) resolved
+ * through symlinks and converted by `wslpath -w` (editor_open_cmd.h).
+ */
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size);
+
 /** What the two calls above start on this machine, in words for a status
  *  line ("VS Code", "your TORIRS_EDITOR_OPEN_CMD command", "the program
  *  Windows opens that file type with"; with `folder`, "Explorer" when there

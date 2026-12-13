@@ -24,6 +24,8 @@
 #include "torirs_server_debug_json.h"
 #include "net/torirs_control.h"
 #include "torirs_pack_lock.h"
+#include "torirs_server_control.h"
+#include "ssc_hash.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -169,7 +171,34 @@ static const char k_source_b_tail[] = "[proc,hd_callee](int $a, int $b)(int)\n"
                                       "def_int $r = ~hd_callee(41, 1);\n"
                                       "return($r);\n";
 
+/* The fixture after an edit: one statement added at the top of dbg_inner, so
+ * its body is new (its pcs move by that statement) and every line below
+ * moves down one. dbg_outer's code is the same. */
+static const char k_source_v2[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
+                                  "def_int $pad = 1;\n"              /* 2 */
+                                  "def_int $b = calc($a * 2);\n"     /* 3 */
+                                  "$b = calc($b + 1);\n"             /* 4 */
+                                  "return($b);\n"                    /* 5 */
+                                  "\n"                               /* 6 */
+                                  "[proc,dbg_outer]()(int)\n"        /* 7 */
+                                  "def_int $x = 20;\n"               /* 8 */
+                                  "def_int $y = ~dbg_inner($x);\n"   /* 9 */
+                                  "$x = calc($y + 1);\n"             /* 10 */
+                                  "return($x);\n"                    /* 11 */
+                                  "\n"                               /* 12 */
+                                  "[proc,dbg_fails]()(int)\n"        /* 13 */
+                                  "def_int $zero = 0;\n"             /* 14 */
+                                  "def_int $bad = calc(7 / $zero);\n" /* 15 */
+                                  "return($bad);\n"                  /* 16 */
+                                  "\n"                               /* 17 */
+                                  "[proc,dbg_args](int $n, string $s, coord $c, boolean $flag)(int)\n" /* 18 */
+                                  "def_int $m = calc($n + 1);\n"     /* 19 */
+                                  "return($m);\n";                   /* 20 */
+
 static struct ToriRSServer srv;
+/* The fixture's tree and the compiler, to compile it again after an edit. */
+static char g_fixture_dir[256];
+static const char* g_sscompile;
 static int g_fd = -1;
 static int g_seq = 1;
 static char g_src_path[512];
@@ -578,6 +607,8 @@ compile_fixture(
         if( *p == '\\' )
             *p = '/';
     }
+    snprintf(g_fixture_dir, sizeof(g_fixture_dir), "%s", dir);
+    g_sscompile = sscompile;
     snprintf(out_dir, cap, "%s/out", dir);
     ToriRSServer_PackRemoveTree(dir);
     make_dir(dir);
@@ -692,6 +723,193 @@ connect_to(int port)
     }
     sock_nonblocking(fd);
     return fd;
+}
+
+/* ------------------------------------------------------------------ */
+/* Several clients                                                     */
+/* ------------------------------------------------------------------ */
+
+/*
+ * One DAP client of several. The wire helpers above speak for the client in
+ * use (g_fd, g_in, g_backlog, g_seq); client_use parks the one in use and
+ * takes another. What the server sends a parked client waits in its socket.
+ */
+struct TestClient
+{
+    int fd;
+    int seq;
+    char* in;
+    size_t in_len;
+    char* backlog[BACKLOG_MAX];
+    int backlog_count;
+};
+
+static struct TestClient* g_current;
+
+static void
+client_park(void)
+{
+    struct TestClient* c = g_current;
+
+    if( !c )
+        return;
+    c->fd = g_fd;
+    c->seq = g_seq;
+    memcpy(c->in, g_in, g_in_len);
+    c->in_len = g_in_len;
+    memcpy(c->backlog, g_backlog, sizeof(g_backlog));
+    c->backlog_count = g_backlog_count;
+    g_backlog_count = 0;
+    g_in_len = 0;
+    g_fd = -1;
+    g_current = NULL;
+}
+
+static void
+client_use(struct TestClient* c)
+{
+    if( g_current == c )
+        return;
+    client_park();
+    g_fd = c->fd;
+    g_seq = c->seq;
+    memcpy(g_in, c->in, c->in_len);
+    g_in_len = c->in_len;
+    memcpy(g_backlog, c->backlog, sizeof(g_backlog));
+    g_backlog_count = c->backlog_count;
+    g_current = c;
+}
+
+/* Connect, initialize and attach (`attach_args`), and take it into use. */
+static int
+client_open(
+    struct TestClient* c,
+    int port,
+    const char* attach_args)
+{
+    int ok;
+
+    memset(c, 0, sizeof(*c));
+    c->in = malloc(sizeof(g_in));
+    assert(c->in);
+    c->fd = connect_to(port);
+    c->seq = 1;
+    client_use(c);
+    ok = call("initialize", "{\"adapterID\":\"torirs\",\"linesStartAt1\":true}");
+    ok = ok && call("attach", attach_args);
+    ok = ok && await("event", "initialized");
+    ok = ok && call("configurationDone", NULL);
+    return ok;
+}
+
+/* Close the socket without a word (a dropped link). */
+static void
+client_close(struct TestClient* c)
+{
+    if( g_current == c )
+        client_park();
+    sock_close(c->fd);
+    c->fd = -1;
+    for( int i = 0; i < c->backlog_count; i++ )
+        free(c->backlog[i]);
+    c->backlog_count = 0;
+    free(c->in);
+    c->in = NULL;
+}
+
+static void
+pump_some(void)
+{
+    for( int i = 0; i < 20; i++ )
+        pump_once();
+}
+
+/* The first id in the stopped event's hitBreakpointIds, or -1. */
+static int
+stopped_hit_id(void)
+{
+    return (int)ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.hitBreakpointIds.0"), -1);
+}
+
+/* setBreakpoints on `path` at `lines`, with an ssc64 checksum of `text`
+ * when it is not NULL; the answer stays in g_doc. */
+static int
+set_lines(
+    const char* path,
+    const int* lines,
+    int count,
+    const char* text)
+{
+    char args[1024];
+    size_t o;
+
+    o = (size_t)snprintf(args, sizeof(args), "{\"source\":{\"path\":\"%s\"", path);
+    if( text )
+        o += (size_t)snprintf(args + o, sizeof(args) - o,
+                              ",\"checksums\":[{\"algorithm\":\"ssc64\",\"checksum\":\"%016llx\"}]",
+                              (unsigned long long)ssc_hash_bytes(text, strlen(text), SSC_HASH_SEED));
+    o += (size_t)snprintf(args + o, sizeof(args) - o, "},\"breakpoints\":[");
+    for( int i = 0; i < count; i++ )
+        o += (size_t)snprintf(args + o, sizeof(args) - o, "%s{\"line\":%d}", i ? "," : "", lines[i]);
+    snprintf(args + o, sizeof(args) - o, "]}");
+    return call("setBreakpoints", args);
+}
+
+static int
+answer_verified(int i)
+{
+    char path[64];
+
+    snprintf(path, sizeof(path), "body.breakpoints.%d.verified", i);
+    return ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, path), 0);
+}
+
+static int
+answer_int(
+    int i,
+    const char* key)
+{
+    char path[64];
+
+    snprintf(path, sizeof(path), "body.breakpoints.%d.%s", i, key);
+    return (int)ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, path), -1);
+}
+
+static void
+write_fixture(const char* text)
+{
+    FILE* f = fopen(g_src_path, "wb");
+
+    assert(f);
+    fputs(text, f);
+    fclose(f);
+}
+
+/* Compile the fixture into the same pack directory (its ssc.state keeps the
+ * script ids), as a scripts-only repack does. */
+static int
+recompile_fixture(const char* out_dir)
+{
+    char command[1400];
+
+    snprintf(command, sizeof(command),
+             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile2.log 2>&1",
+             g_sscompile, g_fixture_dir, g_fixture_dir, g_fixture_dir, out_dir, g_fixture_dir);
+    return system(command) == 0;
+}
+
+static int
+open_debugger(const char* token)
+{
+    for( int attempt = 0; attempt < 40; attempt++ )
+    {
+        /* This package's port range. */
+        int candidate = 45200 + (int)((getpid() * 13 + attempt * 7) % 100);
+
+        if( ToriRSServer_DebugOpen(&srv, candidate, token) )
+            return candidate;
+    }
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1702,7 +1920,299 @@ main(
         CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "initialize again");
         CHECK(call("attach", "{\"token\":\"s3cret\"}"), "the right token attaches");
         CHECK(call("threads", NULL), "and the session is open");
-        sock_close(g_fd);
+
+        printf("the token is asked of each client\n");
+        {
+            struct TestClient first;
+            struct TestClient second;
+
+            /* The connection above becomes the first client. */
+            memset(&first, 0, sizeof(first));
+            first.in = malloc(sizeof(g_in));
+            assert(first.in);
+            g_current = &first;
+            client_park();
+            memset(&second, 0, sizeof(second));
+            second.in = malloc(sizeof(g_in));
+            assert(second.in);
+            second.fd = connect_to(tport);
+            second.seq = 1;
+            client_use(&second);
+            CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "a second client initializes");
+            CHECK(!call("threads", NULL), "and is answered nothing else, though the first is in");
+            CHECK(!call("attach", "{\"token\":\"guess\"}"), "its wrong token is refused");
+            pump_some();
+            client_close(&second);
+            client_use(&first);
+            CHECK(ToriRSServer_DebugClientConnected(&srv), "the first is still connected");
+            CHECK(call("threads", NULL), "and still answered");
+            client_close(&first);
+        }
+        ToriRSServer_DebugClose(&srv);
+    }
+
+    printf("two clients at once\n");
+    backlog_clear();
+    g_in_len = 0;
+    {
+        int mport = open_debugger(NULL);
+        struct TestClient a;
+        struct TestClient b;
+        int line_a = 3; /* dbg_inner: $b = calc($b + 1); */
+        int line_b = 9; /* dbg_outer: $x = calc($y + 1); */
+        int id_a;
+        int id_b;
+        int t;
+
+        CHECK(mport != 0, "a debugger listens in this package's ports");
+        if( !mport )
+            return 1;
+        CHECK(client_open(&a, mport, "{}"), "client A attaches");
+        CHECK(client_open(&b, mport, "{}"), "client B attaches beside it");
+        client_use(&a);
+        CHECK(set_lines(g_src_path, &line_a, 1, NULL) && answer_verified(0), "A sets a breakpoint");
+        id_a = answer_int(0, "id");
+        client_use(&b);
+        CHECK(set_lines(g_src_path, &line_b, 1, NULL) && answer_verified(0), "B sets another");
+        id_b = answer_int(0, "id");
+        CHECK(id_a != id_b, "each breakpoint has its own id");
+
+        client_use(&a);
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"),
+              "A runs a script through both");
+        t = await_stopped("breakpoint");
+        CHECK(t > 1 && stopped_hit_id() == id_a, "A's breakpoint stops it, and A is told");
+        client_use(&b);
+        CHECK(await_stopped("breakpoint") == t, "B is told of the same stop");
+        {
+            int ln = 0;
+            int fid = 0;
+            char nm[128];
+
+            CHECK(top_frame(t, nm, sizeof(nm), &ln, &fid) == 2 && ln == line_a,
+                  "B reads the stack of a thread A's breakpoint stopped");
+        }
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+        CHECK(call("continue", args), "B continues it");
+        CHECK(await_stopped("breakpoint") == t && stopped_hit_id() == id_b, "B's breakpoint stops it next");
+        client_use(&a);
+        CHECK(await_stopped("breakpoint") == t, "and A is told");
+
+        CHECK(call("disconnect", NULL), "A disconnects");
+        client_close(&a);
+        client_use(&b);
+        pump_some();
+        CHECK(held_count() == 1, "the thread stays held while B is attached");
+        CHECK(thread_listed(t), "B still lists it");
+        CHECK(call("continue", args), "and B continues it");
+        pump_some();
+        CHECK(held_count() == 0, "to its end");
+
+        printf("a dropped client takes only its own breakpoints\n");
+        CHECK(client_open(&a, mport, "{}"), "A attaches again");
+        CHECK(set_lines(g_src_path, &line_a, 1, NULL) && answer_verified(0), "A sets its breakpoint again");
+        id_a = answer_int(0, "id");
+        client_close(&a); /* no disconnect: the link just goes */
+        client_use(&b);
+        pump_some();
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "run it again");
+        t = await_stopped("breakpoint");
+        CHECK(stopped_hit_id() == id_b, "only B's breakpoint is left to stop it");
+        {
+            int ln = 0;
+            int fid = 0;
+            char nm[128];
+
+            top_frame(t, nm, sizeof(nm), &ln, &fid);
+            CHECK(ln == line_b, "at B's line");
+        }
+        printf("the last client leaving lets everything go\n");
+        client_close(&b);
+        pump_some();
+        CHECK(held_count() == 0, "with no client left, the held script runs on");
+        CHECK(!srv.debug_halt->any, "and nothing is halted");
+    }
+
+    printf("a reload: events, generations, and old frames\n");
+    {
+        int rport = 0;
+        struct TestClient c;
+        struct TestClient d;
+        int c_lines[2] = { 2, 4 }; /* v1 dbg_inner: def_int $b = ..., return($b) */
+        int d_line = 4;            /* v2 dbg_inner: $b = calc($b + 1); */
+        int id_c2;
+        int id_c4;
+        int id_d;
+        int t_old;
+        int changed = 0;
+        char why[512] = "";
+        char text[256];
+
+        ToriRSServer_DebugClose(&srv);
+        rport = open_debugger(NULL);
+        CHECK(rport != 0, "a fresh debugger listens");
+        if( !rport )
+            return 1;
+        CHECK(client_open(&c, rport, "{}"), "client C attaches");
+        CHECK(set_lines(g_src_path, c_lines, 2, k_source), "C sets breakpoints with the file's checksum");
+        CHECK(answer_verified(0) && answer_verified(1), "the file matches the running build: verified");
+        id_c2 = answer_int(0, "id");
+        id_c4 = answer_int(1, "id");
+        CHECK(set_lines(g_src_path, c_lines, 2, "something else\n"), "the same with a checksum that differs");
+        CHECK(!answer_verified(0) && !answer_verified(1), "a file that differs from the build binds nothing");
+        ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoints.0.message"), text,
+                                 sizeof(text));
+        CHECK(strstr(text, "file changed since the running build") != NULL, "and says why");
+        /* The extension sends the bytes as they are and with CRLF made LF:
+         * either matching is a match. */
+        snprintf(args, sizeof(args),
+                 "{\"source\":{\"path\":\"%s\",\"checksums\":[{\"algorithm\":\"ssc64\",\"checksum\":"
+                 "\"0123456789abcdef\"},{\"algorithm\":\"ssc64\",\"checksum\":\"%016llx\"}]},"
+                 "\"breakpoints\":[{\"line\":2}]}",
+                 g_src_path, (unsigned long long)ssc_hash_bytes(k_source, strlen(k_source), SSC_HASH_SEED));
+        CHECK(call("setBreakpoints", args) && answer_verified(0), "a second checksum that matches binds");
+        CHECK(answer_int(0, "id") == id_c2, "a line that keeps its breakpoint keeps its id");
+        CHECK(set_lines(g_src_path, c_lines, 2, k_source) && answer_verified(0) && answer_verified(1),
+              "the matching checksum again");
+        id_c4 = answer_int(1, "id");
+
+        CHECK(client_open(&d, rport, "{}"), "client D attaches");
+        /* D has the edited file saved, not yet repacked: its breakpoint
+         * waits for the build that has it. */
+        CHECK(set_lines(g_src_path, &d_line, 1, k_source_v2), "D sets a breakpoint in the edited file");
+        CHECK(!answer_verified(0), "unverified until the repack");
+        id_d = answer_int(0, "id");
+
+        client_use(&c);
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "C runs the script");
+        t_old = await_stopped("breakpoint");
+        CHECK(stopped_hit_id() == id_c2, "held at C's first breakpoint, on the running build");
+        backlog_clear();
+
+        write_fixture(k_source_v2);
+        CHECK(recompile_fixture(out_dir), "the edited fixture compiles into the same pack");
+        CHECK(ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)), "the server swaps it in");
+        if( why[0] )
+            printf("  (reload: %s)\n", why);
+        CHECK(held_count() == 1, "the held thread is still held, on the old table");
+
+        CHECK(await("event", "breakpoint"), "C is told its breakpoints changed");
+        body_str("reason", text, sizeof(text));
+        CHECK(strcmp(text, "changed") == 0, "reason changed");
+        CHECK(!ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoint.verified"), 1),
+              "C's file no longer matches the build: unverified");
+        CHECK(await("event", "invalidated"), "C is told the held stacks are invalid");
+        CHECK(body_int("threadId") == t_old, "for the held thread");
+        CHECK(await("event", "torirs/scriptsReloaded"), "C gets torirs/scriptsReloaded");
+        CHECK(body_int("fromGeneration") == 1 && body_int("toGeneration") == 2,
+              "with both generations, from the pack");
+        if( body_int("changedCount") != 1 )
+            printf("  (scriptsReloaded: %s)\n", g_msg);
+        CHECK(body_int("changedCount") == 1, "one script changed");
+        body_str("changedScripts.0", text, sizeof(text));
+        CHECK(strcmp(text, "[proc,dbg_inner]") == 0, "and it is named");
+        CHECK(body_int("heldOnOld.0") == t_old, "the held thread is on the old table");
+        {
+            int said = 0;
+
+            while( !said && await("event", "output") )
+            {
+                body_str("output", text, sizeof(text));
+                said = strstr(text, "scripts reloaded: generation 1 -> 2") != NULL;
+            }
+            CHECK(said, "and the Debug Console says so in words");
+        }
+
+        client_use(&d);
+        CHECK(await("event", "breakpoint"), "D is told its breakpoint now binds");
+        CHECK(ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoint.verified"), 0) &&
+                  body_int("breakpoint.id") == id_d && body_int("breakpoint.line") == d_line,
+              "verified, on its line");
+        CHECK(await("event", "torirs/scriptsReloaded"), "D gets torirs/scriptsReloaded too");
+
+        client_use(&c);
+        {
+            int frames_n;
+            int top;
+            char nm[160] = "";
+            char hint[32] = "";
+
+            snprintf(args, sizeof(args), "{\"threadId\":%d}", t_old);
+            CHECK(call("stackTrace", args), "the old thread's stack");
+            frames_n = ToriRSServer_DJsonLength(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.stackFrames"));
+            top = ToriRSServer_DJsonAt(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.stackFrames"), 0);
+            ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "name"), nm, sizeof(nm));
+            ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "presentationHint"), hint,
+                                     sizeof(hint));
+            CHECK(frames_n == 2, "has both frames");
+            CHECK(strstr(nm, "(generation 1, previous build)") != NULL, "a frame on the old table says so");
+            CHECK(strcmp(hint, "subtle") == 0, "and is shown subtle");
+            CHECK(ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "line"), 0) == 2,
+                  "its line is the old build's");
+        }
+        {
+            int threads = 0;
+            int named = 0;
+
+            CHECK(call("threads", NULL), "threads");
+            threads = ToriRSServer_DJsonPath(&g_doc, 0, "body.threads");
+            for( int i = 0; i < ToriRSServer_DJsonLength(&g_doc, threads); i++ )
+            {
+                int th = ToriRSServer_DJsonAt(&g_doc, threads, i);
+
+                if( ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, th, "id"), 0) == t_old &&
+                    ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, th, "name"), text, sizeof(text)) )
+                    named = strstr(text, "generation 1") != NULL;
+            }
+            CHECK(named, "the thread's name carries its generation");
+        }
+
+        /* The old frame runs on: D's breakpoint is armed for the new table
+         * only, so whatever pc it has there means nothing to the old body;
+         * the old frame stops at its own next breakpoint (C's line 4, as it
+         * was bound when that table ran). */
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t_old);
+        backlog_clear();
+        CHECK(call("continue", args), "continue the old frame");
+        CHECK(await_stopped("breakpoint") == t_old, "it stops again");
+        if( stopped_hit_id() != id_c4 )
+            printf("  (old frame stopped by %d; C's line 4 is %d, D's is %d)\n", stopped_hit_id(), id_c4, id_d);
+        CHECK(stopped_hit_id() == id_c4, "at its own breakpoint, not at D's");
+        {
+            int ln = 0;
+            int fid = 0;
+            char nm[160];
+
+            top_frame(t_old, nm, sizeof(nm), &ln, &fid);
+            CHECK(ln == 4, "on the old build's line 4");
+        }
+        CHECK(call("continue", args), "and on to its end");
+        pump_some();
+        CHECK(held_count() == 0, "the old frame is done");
+
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"),
+              "a new run, on the new table");
+        {
+            int t_new = await_stopped("breakpoint");
+            int ln = 0;
+            int fid = 0;
+            char nm[160];
+
+            CHECK(stopped_hit_id() == id_d, "stops at D's breakpoint");
+            top_frame(t_new, nm, sizeof(nm), &ln, &fid);
+            CHECK(ln == d_line, "on the new build's line");
+            CHECK(strstr(nm, "previous build") == NULL, "a frame on the current table is not labelled");
+            snprintf(args, sizeof(args), "{\"threadId\":%d}", t_new);
+            CHECK(call("continue", args), "continue");
+            pump_some();
+            CHECK(held_count() == 0, "and it ends: C's stale breakpoints did not stop it");
+        }
+        client_close(&c);
+        client_close(&d);
+        pump_some();
         ToriRSServer_DebugClose(&srv);
     }
     {

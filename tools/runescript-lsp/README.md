@@ -196,25 +196,145 @@ Sent as `initializationOptions`, and again on `workspace/didChangeConfiguration`
 
 ```json
 {
+  "world": "auto",
   "diagnostics": {
     "unknownSymbols": true,
     "unknownLocals": true,
     "unknownNames": false
   },
+  "contentRoot": "/path/to/OSRS-Content/osrs-content",
   "contentRoots": ["/path/to/another/content/tree"]
 }
 ```
 
 `contentRoots` indexes a tree that is not inside the open folder.
+`contentRoot` names the content tree outright (initialization only).
+`world` is described next; changing it on `didChangeConfiguration`
+re-indexes in place, without a restart.
+
+---
+
+## Worlds
+
+A world (the owner also says revconfig) is what one game server builds:
+`pack/<world>/scripts.sources` and the world's pack revconfig name its files.
+Indexed whole, the tree holds every world's copy of a script at once —
+go-to-definition on `[opnpc1,tanner]` offered the official
+`server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2` and the copy
+torirs_extras compiles instead, and a diagnostic could resolve a name against
+a world the file never meets. With a world in force the index covers exactly
+what that world compiles (`src/world.c`):
+
+| part | read from | rule |
+| --- | --- | --- |
+| scripts and constants | `pack/<w>/scripts.sources` | as `sscompile --sources` reads it: a line ending `/` walks that folder without entering a `.revision`-marked folder below it (another world's or revision's) or a folder another line names; a file line names one file; `<official> -> <copy>` leaves the official file out |
+| records and spawns | `[sources] configs` and `spawns` of `pack/<w>/pack_revconfig_<w>.ini` | every record file (`.npc`, `.obj`, `.varp`, ...) under those folders, same folder rule |
+| name tables | `pack/<w>/2_configs.{client,server}.pack` group lines, `pack/<w>/tables/`, `pack/<w>/*.pack` | plus the revision's own tables that `sscompile --pack pack/<rev>` reads (category, stat, `*.names`), less the archive indexes the world states itself |
+| interfaces, client scripts | `file("...")` on `pack/<w>/3_interfaces.pack` and `12_clientscripts.pack` | the `.if`/`.compack` and `.cs2` each line packs |
+
+Everything else is outside the workspace for definition, references, symbols
+and completion. A file outside the world that is opened anyway is still parsed
+and highlighted, and gets one information diagnostic at line 1 instead of name
+checks: `not compiled by world torirs`, and, for an official file the world
+replaces, `; world torirs compiles server/scripts/torirs/replaces/... instead`
+with a `relatedInformation` link to the copy.
+
+Which world:
+
+- `--world <name>` on the command line, or `"world"` in the options (the
+  option wins when both are given and it is not `auto`);
+- `auto` (the default): the tree's own revision's world, meta.ini's
+  `[cache] rev_name` (`osrs243` today), when the workspace holds a content
+  tree;
+- `all`: every root indexed whole, as before worlds. A folder that holds no
+  content tree (no `meta.ini` at it, under `osrs-content/` or under
+  `OSRS-Content/osrs-content/`) is always indexed this way — the protocol
+  fixture is.
+
+The mode in force is logged at startup (`runescript-lsp: world torirs ...:
+indexed N names from M files ...`), stated in `initialize`'s
+`serverInfo.version` (`0.2.0 (world torirs)`) and in
+`capabilities.experimental.runescriptWorld`:
+
+```json
+{"mode": "world", "world": "torirs", "requested": "torirs",
+ "contentRoot": "/.../osrs-content", "revision": "osrs243",
+ "worlds": ["osrs1", "osrs243", "torirs", "torirs_extras"],
+ "files": 18707, "names": 872197, "indexMs": 4900}
+```
+
+and the same object is sent as a `runescript/world` notification after
+`initialized` and after every re-index.
+
+**Re-indexing.** The world's lists — `scripts.sources`, the pack revconfig,
+the group files, `3_interfaces.pack`, `12_clientscripts.pack` and the tables —
+are watched three ways: `workspace/didChangeWatchedFiles` (the VS Code
+extension forwards its watchers; a client that offers dynamic registration is
+asked for `**/pack/*/...` watchers), a save of one of them, and a stamp check
+of those files at most every two seconds on whatever request arrives, for a
+client that watches nothing. Any of them rebuilds the index whole. A created
+or deleted `.rs2`/`.constant` also rebuilds; a changed one is re-read alone.
+
+**Hover on a header** names the engine's lookup tier (ssvm_provider.h): a
+specific subject is looked up first, then the category (`_category`), then the
+global handler (`_`); the hover also names the global handler the header
+shadows when the world has one. Name-addressed triggers (proc, label, queue, a
+coord subject) say they are reached by name.
+
+### Running it for one session (the browser editor)
+
+Nothing in the server is VS Code specific: it is plain LSP 3.17 over stdio,
+`Content-Length` framing, UTF-16 positions, full document sync. One process
+per session, with the session's checkout and world on its command line:
+
+```bash
+runescript-lsp --content-root /srv/sessions/<user>/OSRS-Content/osrs-content --world torirs
+```
+
+then `initialize` with no workspace folders:
+
+```json
+{"processId": null, "rootUri": null, "capabilities": {},
+ "initializationOptions": {"diagnostics": {"unknownSymbols": true,
+   "unknownLocals": true, "unknownNames": false}}}
+```
+
+`--content-root` may name the tree (the folder holding meta.ini) or a folder
+above it. `--stdio` is accepted and ignored; other unknown words are logged
+and ignored. A session that switches world sends
+`workspace/didChangeConfiguration` `{"settings": {"runescript": {"world":
+"<name>"}}}`. The editor server writes `scripts.sources` itself (Make this
+revconfig's copy), and the stamp check picks that up with no watcher in the
+bridge; sending `workspace/didChangeWatchedFiles` for the file makes it
+immediate.
+
+`runescript-lsp --index <root> [--world <name>]` builds the same index and
+prints its size and time, without a client.
+
+Highlighting in the browser does not wait for this server: both grammars build
+to WebAssembly for `web-tree-sitter`, with
+`make -C tools/runescript-lsp grammars-wasm` (Node; the tree-sitter CLI fetches
+wasi-sdk itself when there is no emcc). Measured: `tree-sitter-runescript.wasm`
+38,624 bytes and `tree-sitter-runeconfig.wasm` 8,442 bytes, ABI 15; with
+web-tree-sitter 0.26.13 each parses a real file with no error node, and
+`highlights.scm`, `locals.scm` and `injections.scm` all compile and capture.
 
 ---
 
 ## Testing
 
 ```bash
-make -C tools/runescript-lsp test                        # fixture suite, 40 checks
+make -C tools/runescript-lsp test                        # fixture suite, 47 checks
+make -C tools/runescript-lsp test-worlds                 # the two below
 python3 tools/runescript-lsp/test/content_tree_test.py   # against OSRS-Content
+python3 tools/runescript-lsp/test/world_test.py          # per world, against OSRS-Content
 ```
+
+`world_test.py` pins which file `[opnpc1,tanner]` resolves to in each world,
+the "not compiled by world" notice, a world switch by setting, and a
+`scripts.sources` edit picked up without a restart (on a scratch tree that
+links to the real one: POSIX only), and prints each world's index size, time
+and memory.
 
 The fixture in `test/fixture/` is a miniature content tree whose scripts get
 three things wrong on purpose: a test that only opens correct input cannot tell
@@ -238,6 +358,7 @@ src/doc.c               open documents, their trees, and the line table
 src/json.c              a read-only JSON DOM, sized for request bodies
 src/util.c              buffers, paths, and the UTF-8 <-> UTF-16 column conversion
 src/platform.c          directory walking and binary stdio, per platform
+src/world.c             a world's compile set, read from its pack folder
 src/command_docs.gen.h  generated by gen_command_docs.py; do not edit
 ```
 

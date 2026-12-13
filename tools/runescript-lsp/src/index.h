@@ -162,6 +162,13 @@ RS_IndexFree(struct RS_Index* index);
 void
 RS_IndexAddRoot(struct RS_Index* index, const char* root);
 
+/**
+ * Index one file, as a root walk would have. A world's index is built this
+ * way, from the list of files the world compiles, instead of by walking.
+ */
+void
+RS_IndexAddFile(struct RS_Index* index, const char* path);
+
 /** Re-read one file, replacing whatever it contributed before. */
 void
 RS_IndexReloadFile(struct RS_Index* index, const char* path);
