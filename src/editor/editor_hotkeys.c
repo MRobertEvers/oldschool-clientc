@@ -593,7 +593,7 @@ static const struct Editor_HotkeyActionInfo k_actions[EDITOR_HK_COUNT] = {
     [EDITOR_HK_TILE_PANEL] = { "tile.panel", "Tile", "Tile inspector",
                                "The Tile panel: why the tile under the pointer is blocked, and its locs", G, EDGE,
                                { NULL }, "tile" },
-    [EDITOR_HK_VIEW_COLL_XRAY] = { "view.coll_xray", "View layers", "Collision x-ray",
+    [EDITOR_HK_VIEW_COLL_XRAY] = { "view.coll_xray", "Tile", "Collision x-ray",
                                    "Collision drawn through walls and roofs, not hidden by them", G, EDGE, { NULL },
                                    NULL },
 };
