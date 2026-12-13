@@ -104,6 +104,31 @@ world its client revconfig names). The server:
    one Submit's first boot and Restart world use (`jobs_live_launch`), with
    `--dev --debug-port <port>` and `TORIRSSERVER_DEBUG_TOKEN`.
 
+Which revconfig a start opens: the manifest's, unless `editor_recent.ini`
+(beside `editor_layout.ini`; `TORIRS_EDITOR_RECENT`) says another was open
+last:
+
+    [revconfig]
+    last = torirs_extras
+    reopen = 1        ; 0: always the manifest's
+
+A last revconfig of the manifest's revision (the two client revconfigs differ
+only in their `[pack] revconfig` line) opens instead, at once (the boot read
+is its own); one of another revision is said in the log and left to File >
+Open revconfig. With none recorded (a first run) or one no longer in the
+repository, the Open revconfig picker opens with the editor -- except in a
+window driven through an agent port, whose fresh settings folder would show
+it on every run.
+
+When the window is driven through an agent port, the session's play clients
+are too: the window hands its editor server `TORIRSMAPED_PLAY_AGENT_FILE`, the
+play client starts with `--agent-port 0 --agent-port-file <the window's port
+file>.play`, and session.json says it:
+
+    "play": { "pid": 4321, "agent_port": 55012, "agent_port_file": ".../agent.port.play" }
+
+(the `editor` verb's `play` reads it, in a joined window too).
+
 The VS Code extension (tools/vscode-runescript) attaches to the session whose
 `content_root` holds the workspace folder when a `torirs` attach configuration
 names no port (`"session": "<world>"` picks one when several run).
@@ -141,13 +166,15 @@ another asks about unsaved documents (Save / Discard / Cancel), then the editor
 closes its session and starts again on the chosen revconfig's client revconfig
 (`--revconfig-cache revconfig/<name>/client_revconfig_<name>.ini`): the new
 process opens a new session and boots that revconfig's game server. The new
-window opens what the old one had open: the World camera (once its square is
-in the scene; a minute's wait, then it stays where the revconfig opened), the
-open squares and the open documents, where the new revconfig has them (a
-document it does not have is refused by its server and stays closed). They
-travel in `build/maped_server/swap_restore_<name>_<ms>.txt`, named to the new
-process by `TORIRS_EDITOR_SWAP_RESTORE` and removed once read. The layout,
-hotkeys and preferences come back from the settings files.
+window opens what the old one had open: the World camera exactly (once its
+square is in the scene; a minute's wait, then it stays where the revconfig
+opened), the open squares and the open documents, where the new revconfig has
+them (a document it does not have is refused by its server and stays closed).
+They travel in `build/maped_server/swap_restore_<name>_<ms>.txt`, named to the
+new process by `TORIRS_EDITOR_SWAP_RESTORE` and removed once read. The window
+opens on the box the old one left (editor_layout.ini, over `--window`); the
+layout, hotkeys and preferences come back from the settings files; the status
+line says "Switched to <name> from <old>".
 
 The Open list says, per revconfig, whether it is open here, open in another
 session (Open joins that session), building its first pair (here or in
@@ -168,10 +195,13 @@ a `git status` runs on in a child process and the window asks again.
 (`own`, or `frozen revision`: a labelled revision, which opens read-only on
 the client side), its revision and its state -- `open here`, `open in another
 session (pid N)` (a live `session.json` in its session folder), `built <time>`
-(its newest pair) or `not built`. Find narrows the list as it is typed (name
-or revision); Enter opens the row Find leaves picked; Open on a row swaps the
-session as below. A row that cannot be opened (held elsewhere, no client
-revconfig in this repository) says why under the list. New revconfig... and
+(its newest pair) or `not built`, and `building its first pair` (here, or in
+another session) while a session has no game server yet; the list asks again
+every two seconds while it is shown. Find narrows the list as it is typed
+(name or revision); Enter opens the row Find leaves picked; Open on a row
+swaps the session as below, and on a row open in another session joins that
+session. A row that cannot be opened (no client revconfig in this repository)
+says why under the list. New revconfig... and
 New revconfig from the picked one... open the second modal. The session's
 debugger and Copy launch.json snippet are at the foot.
 
@@ -221,7 +251,9 @@ content tree (`<kind>/<name>/`, `server/scripts/<name>/`,
 `worldmap/<x>/<name>/`) and over `revconfig/<name>/` in this repository
 (REQ_REVCONFIG_CHANGES). Rows are grouped (maps, spawns, configs, scripts,
 pack, other), each with git's state (new, added, modified, deleted) and "not
-submitted" when the file is newer than the newest pair the session built. A
+submitted" when the file is newer than the newest pair the session built. The
+files a pair build regenerates (`pack/<name>/`, all but the pack revconfig a
+person edits) are one row, "pack/<name>/ (generated)", until it is opened. A
 square opens in the World view, any other content file in the external
 editor. **Discard** (pressed twice: the second press names the file and there
 is no undo) puts the file back as HEAD has it (`git restore --source=HEAD
@@ -239,11 +271,9 @@ says so.
   tree under the same repository must not share a lock, ports or pairs with
   the owner's session of the same revconfig.
 - **A swap always starts a new editor process**, also when the revision is the
-  same (the design relaunches only across revisions): the client revconfig,
-  its profile and interface are read at boot, and a fresh process is the swap
-  that cannot leave a panel holding the old world. Play clients the old
-  session started are closed with it; restarting them on the same accounts in
-  the new session is not done yet.
+  same (the design relaunches only across revisions): see "Not yet". Play
+  clients the old session started are closed with it; restarting them on the
+  same accounts in the new session is not done yet.
 - **Read-only** (`--read-only`, `[editor:boot] read_only=1`,
   `--editor-read-only`): the session still holds its lock and runs its game
   server, and refuses every save and Submit. A labelled revision (osrs243)
@@ -264,26 +294,33 @@ says so.
   computation of what will be made.
 - **"Not submitted"** in Changes is a file newer than the session's newest
   pair, not the Submit queue's pending list (which keeps squares only).
-- **A crashed game server is not restarted** automatically yet (the design
-  restarts it once); Restart world does it by hand.
+- **A crashed game server is restarted once**; a second death within a
+  minute is reported and the server left down (Restart world brings it back).
+- **What the editor server starts ends with it**, however it ends: on Linux
+  its children are started with PR_SET_PDEATHSIG (SIGTERM), on Windows each
+  is in a job object that ends it when the server's handle closes. macOS has
+  no such call: a SIGKILLed editor server's children run on there.
 
 ## Not yet
 
 - **Swapping in place.** The design relaunches the editor only across
   revisions and swaps in place otherwise (torirs <-> torirs_extras). Every
-  swap still starts a new editor process (it carries the camera and the open
-  squares and documents). Tried and backed out: the editor's panels are
-  registered in the window's dev-overlay chrome, which can add panels and
-  widgets but not remove them, so opening the editor a second time in one
-  process overruns it (Editor_SquarePicker_Register crashed). In place needs
-  the chrome to drop a panel and its widgets (or the editor its own chrome).
+  swap still starts a new editor process (it carries the window box, the
+  camera and the open squares and documents). Tried and backed out: the
+  editor's panels are registered in the window's dev-overlay chrome
+  (`app->dev_overlay->ui`, shared with the dev overlay), which can add panels
+  and widgets but not remove them (Editor_UiFree frees the modules, not their
+  chrome), so a second Editor_PanelInit in one process overruns it: SIGSEGV in
+  Editor_SquarePicker_Register (ToriRSChrome_Graph answered -1 and the widget
+  at -1 was written), from Editor_UiRegisterToolsPanels <-
+  app_editor_boot_finish <- app_map_editor_side_app_frame (gdb on the OPT
+  build, 2026-12-13). In place needs the chrome to drop a panel and its
+  widgets, or the editor a chrome of its own.
 - **Play clients carried across a swap**, restarted on the same accounts.
-- **Restart once after a game-server crash.**
 - **A play manifest filled from the revconfig.** The play client still boots
-  `manifests/manifest_<rev>.ini`; on Windows a torirs_extras play client
-  failed its JS5 prime against the extras pair (a torirs one logged in).
-- **Submits of two sessions at once rebuilding a tool**: only the first pair
-  build takes the build lock.
+  `manifests/manifest_<rev>.ini`. torirs_extras's models past 65535 are
+  skipped by the JS5 reference tables (the owner has not chosen between wide
+  JS5 groups and renumbering).
 - Plain `make torirsserver-servcache-<w>` (no session) still compiles into
   `server/scripts/build_<w>/` in the tree, which tests and deploy boot from.
 

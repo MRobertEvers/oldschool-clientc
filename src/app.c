@@ -25,6 +25,8 @@
 #include "editor/editor_server_child.h"
 #include "editor/editor_view.h"
 #include "editor/editor_ui.h"
+#include "editor/editor_recent.h"
+#include "editor/panels/edpanels.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
@@ -658,6 +660,8 @@ static struct
 {
     /** 1 from the swap until the new session has been given everything. */
     int pending;
+    /** The revconfig the window had open ("" unknown). */
+    char from[64];
     int have_camera;
     struct EditorViewCamera camera;
     int square_count;
@@ -688,6 +692,7 @@ app_editor_restore_capture(struct App* app)
     if( app->map_editor->editor_panel.ui && app->map_editor->editor_panel.ui->tools.edit_level >= 0 )
         level = app->map_editor->editor_panel.ui->tools.edit_level;
     g_app_editor_restore.have_camera = EditorView_AppWorldCamera(app, level, &g_app_editor_restore.camera);
+    snprintf(g_app_editor_restore.from, sizeof(g_app_editor_restore.from), "%s", g_app_editor_child.child.world);
     doc = &app->map_editor->session->doc;
     for( int i = 0; i < doc->square_count && g_app_editor_restore.square_count < EDITOR_UI_OPEN_SET_MAX; i++ )
     {
@@ -735,6 +740,8 @@ app_editor_restore_write(const char* path)
     assert(path);
     if( !file )
         return 0;
+    if( g_app_editor_restore.from[0] )
+        fprintf(file, "from %s\n", g_app_editor_restore.from);
     if( g_app_editor_restore.have_camera )
         fprintf(file, "camera %d %d %d %d %d %d\n", (int)g_app_editor_restore.camera.x,
             (int)g_app_editor_restore.camera.z, (int)g_app_editor_restore.camera.level,
@@ -774,7 +781,9 @@ app_editor_restore_read_once(void)
         int kind;
         int used = 0;
         line[strcspn(line, "\r\n")] = '\0';
-        if( sscanf(line, "camera %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6 && v[2] >= 0
+        if( strncmp(line, "from ", 5) == 0 )
+            snprintf(g_app_editor_restore.from, sizeof(g_app_editor_restore.from), "%s", line + 5);
+        else if( sscanf(line, "camera %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6 && v[2] >= 0
             && v[2] <= 3 )
         {
             g_app_editor_restore.have_camera = 1;
@@ -803,7 +812,41 @@ app_editor_restore_read_once(void)
     }
     fclose(file);
     remove(path);
+    /* Read: not for whatever this process starts. */
+#if defined(_WIN32)
+    _putenv("TORIRS_EDITOR_SWAP_RESTORE=");
+#else
+    unsetenv("TORIRS_EDITOR_SWAP_RESTORE");
+#endif
     g_app_editor_restore.pending = 1;
+}
+
+/** The camera put at `want` exactly: a pose put and read back differs by a
+ *  few units of zoom (the eye is placed from the distance, then the distance
+ *  is measured from where it landed), so the difference is put back until it
+ *  reads what it read before the swap. 0 while the tile is not in the scene. */
+static int
+app_editor_restore_camera(
+    struct App* app,
+    const struct EditorViewCamera* want)
+{
+    struct EditorViewCamera put = *want;
+    struct EditorViewCamera got;
+
+    assert(app);
+    assert(want);
+    for( int round = 0; round < 4; round++ )
+    {
+        if( !EditorView_AppWorldCameraSet(app, &put) )
+            return 0;
+        if( !EditorView_AppWorldCamera(app, want->level, &got) )
+            return 1;
+        if( got.zoom == want->zoom && got.pitch == want->pitch )
+            return 1;
+        put.zoom += want->zoom - got.zoom;
+        put.pitch += want->pitch - got.pitch;
+    }
+    return 1;
 }
 
 /** Once a frame while a swap's capture waits for the new session: the
@@ -843,14 +886,187 @@ app_editor_restore_poll(struct App* app)
     /* After the squares' own load has put its camera on the first one. */
     if( panel->sq_set_count > 0 || panel->sq_goto_pending || WorldLoadState_Inflight(&app->world_load) )
         return;
-    if( g_app_editor_restore.have_camera && !EditorView_AppWorldCameraSet(app, &g_app_editor_restore.camera) )
+    if( g_app_editor_restore.have_camera && !app_editor_restore_camera(app, &g_app_editor_restore.camera) )
     {
         if( now < g_app_editor_restore.camera_until_ms )
             return;
         TORIRS_REPORT("app: the camera stays where this revconfig opened: tile %d,%d is not in its scene\n",
             (int)g_app_editor_restore.camera.x / 128, (int)g_app_editor_restore.camera.z / 128);
     }
+    /* Said where a person looks, last (after the documents' own lines): the
+     * window changed under them. */
+    if( g_app_editor_restore.from[0] )
+    {
+        Editor_UiStatus(panel->ui, "Switched to %.48s from %.48s",
+            Editor_AllocPackRevconfig()[0] ? Editor_AllocPackRevconfigLabel() : "this revconfig",
+            g_app_editor_restore.from);
+        Editor_UiLog(panel->ui, "editor: switched to %.48s from %.48s",
+            Editor_AllocPackRevconfig()[0] ? Editor_AllocPackRevconfigLabel() : "this revconfig",
+            g_app_editor_restore.from);
+    }
     g_app_editor_restore.pending = 0;
+}
+
+/* ---- Reopen the last revconfig ---------------------------------------------
+ *
+ * editor_recent.ini's [revconfig] says which revconfig the editor last opened
+ * and whether a start opens it again (reopen, default 1). A start opens it
+ * instead of its manifest's when the two client revconfigs differ only in
+ * their pack revconfig (the same revision: the boot already read is that
+ * one's); another revision is said and left to File > Open revconfig. With
+ * none recorded (the first run) or one no longer in the tree, the Open
+ * revconfig picker opens once the editor does -- not in a window an agent
+ * drives, whose fresh settings would show it every time. */
+
+static struct
+{
+    /** Open the picker once the editor opens. */
+    int picker;
+    /** The window is driven through an agent port (decided at boot). */
+    int agent;
+} g_app_editor_reopen;
+
+/** 1 when the client revconfigs of `from` and `to` differ in nothing but
+ *  their [pack] revconfig line (comments and blank lines aside). */
+static int
+app_editor_same_client_revconfig(
+    const char* repo_root,
+    const char* from,
+    const char* to)
+{
+    char path[2][1400];
+    FILE* file[2];
+    char line[2][1024];
+    int same = 1;
+
+    assert(repo_root);
+    assert(from);
+    assert(to);
+    snprintf(path[0], sizeof(path[0]), "%s/revconfig/%s/client_revconfig_%s.ini", repo_root, from, from);
+    snprintf(path[1], sizeof(path[1]), "%s/revconfig/%s/client_revconfig_%s.ini", repo_root, to, to);
+    file[0] = fopen(path[0], "rb");
+    file[1] = fopen(path[1], "rb");
+    if( !file[0] || !file[1] )
+        same = 0;
+    while( same )
+    {
+        int got[2];
+        for( int f = 0; f < 2; f++ )
+        {
+            got[f] = 0;
+            while( fgets(line[f], sizeof(line[f]), file[f]) )
+            {
+                char* at = line[f] + strspn(line[f], " \t");
+                at[strcspn(at, "\r\n")] = '\0';
+                for( size_t n = strlen(at); n > 0 && (at[n - 1] == ' ' || at[n - 1] == '\t'); n-- )
+                    at[n - 1] = '\0';
+                if( !at[0] || at[0] == ';' || at[0] == '#' )
+                    continue;
+                if( strncmp(at, "revconfig", 9) == 0 && strstr(at, "pack_revconfig_") )
+                    continue;
+                memmove(line[f], at, strlen(at) + 1);
+                got[f] = 1;
+                break;
+            }
+        }
+        if( !got[0] && !got[1] )
+            break;
+        if( got[0] != got[1] || strcmp(line[0], line[1]) != 0 )
+            same = 0;
+    }
+    if( file[0] )
+        fclose(file[0]);
+    if( file[1] )
+        fclose(file[1]);
+    return same;
+}
+
+/** At boot, before the editor server starts: the revconfig the editor last
+ *  opened, in place of the manifest's when the boot already read is its. */
+static void
+app_editor_reopen_last(struct App* app)
+{
+    const char* path = Editor_RecentPath();
+    const char* repo_root = app->cfg.map_editor.repo_root ? app->cfg.map_editor.repo_root : ".";
+    const char* pack = app->revconfig_profile.pack_revconfig;
+    char current[64] = "";
+    char client[1400];
+    struct Editor_Recent recent;
+    FILE* file;
+    char* data;
+    long size = 0;
+
+    assert(app);
+    g_app_editor_reopen.agent = EditorServerChild_AgentDriven();
+    /* A swap's relaunch opens what it was asked to. */
+    if( getenv("TORIRS_EDITOR_SWAP_RESTORE") )
+        return;
+    if( strncmp(pack, "pack_revconfig_", 15) == 0 && strlen(pack) > 19 && strlen(pack) - 19 < sizeof(current) )
+        snprintf(current, sizeof(current), "%.*s", (int)(strlen(pack) - 19), pack + 15);
+    Editor_RecentInit(&recent);
+    file = path ? fopen(path, "rb") : NULL;
+    if( file )
+    {
+        if( fseek(file, 0, SEEK_END) == 0 && (size = ftell(file)) > 0 && size < 1024 * 1024
+            && fseek(file, 0, SEEK_SET) == 0 )
+        {
+            data = ToriMem_Alloc(ToriMem_Process(), (size_t)size);
+            assert(data);
+            if( fread(data, 1, (size_t)size, file) == (size_t)size )
+                (void)Editor_RecentDecode(&recent, data, (int)size);
+            ToriMem_Free(ToriMem_Process(), data);
+        }
+        fclose(file);
+    }
+    if( !recent.revconfig[0] )
+    {
+        g_app_editor_reopen.picker = 1;
+        return;
+    }
+    snprintf(client, sizeof(client), "%s/revconfig/%s/client_revconfig_%s.ini", repo_root, recent.revconfig,
+        recent.revconfig);
+    file = fopen(client, "rb");
+    if( !file )
+    {
+        TORIRS_REPORT("app: the revconfig this editor last opened, %s, is not in this repository any more\n",
+            recent.revconfig);
+        g_app_editor_reopen.picker = 1;
+        return;
+    }
+    fclose(file);
+    if( recent.reopen_off || !current[0] || strcmp(current, recent.revconfig) == 0 )
+        return;
+    if( !app_editor_same_client_revconfig(repo_root, current, recent.revconfig) )
+    {
+        TORIRS_REPORT("app: this editor last had revconfig %s open, another revision than this manifest's %s: "
+                      "File > Open revconfig opens it\n",
+            recent.revconfig, current);
+        return;
+    }
+    snprintf(app->revconfig_profile.pack_revconfig, sizeof(app->revconfig_profile.pack_revconfig),
+        "pack_revconfig_%s.ini", recent.revconfig);
+    Editor_AllocSetPackRevconfig(app->revconfig_profile.pack_revconfig);
+    TORIRS_REPORT("app: opening revconfig %s, the one this editor last had open (its manifest says %s; "
+                  "[revconfig] reopen = 0 in %s keeps the manifest's)\n",
+        recent.revconfig, current, path ? path : "editor_recent.ini");
+}
+
+/** Once the editor opens: remember its revconfig for the next start, and
+ *  offer the picker when there was none to reopen. */
+static void
+app_editor_reopen_opened(struct App* app)
+{
+    struct EditorUi* ui;
+
+    assert(app);
+    if( !app->map_editor || !app->map_editor->editor_panel.ui )
+        return;
+    ui = app->map_editor->editor_panel.ui;
+    if( Editor_AllocPackRevconfig()[0] && Editor_AllocPackRevconfigLabel()[0] )
+        Editor_RecentSetRevconfig(&ui->recent, Editor_AllocPackRevconfigLabel());
+    if( g_app_editor_reopen.picker && !g_app_editor_reopen.agent )
+        (void)Editor_Revconfig_Open(ui);
+    g_app_editor_reopen.picker = 0;
 }
 
 /** File > Open revconfig (EditorServerChild_RequestSwap), after the save
@@ -969,6 +1185,7 @@ app_editor_child_poll(struct App* app)
         app_editor_child_reload_world(app);
         /* Started again by a swap to another revision: what was open. */
         app_editor_restore_read_once();
+        app_editor_reopen_opened(app);
     }
 }
 
@@ -2155,6 +2372,7 @@ App_Init(
                            "without a session)\n");
                 goto editor_skipped;
             }
+            app_editor_reopen_last(app);
             if( !EditorServerChild_Start(&g_app_editor_child.child, editor_child_binary,
                     cfg->map_editor.content_dir, cfg->map_editor.repo_root, app->revconfig_profile.pack_revconfig,
                     cfg->map_editor.read_only) )

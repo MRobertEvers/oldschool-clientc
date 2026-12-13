@@ -132,6 +132,12 @@ EditorServerChild_SetArgv(
 int
 EditorServerChild_RelaunchAtExit(const char* client_revconfig);
 
+/** 1 when this window is driven through an agent port (--agent-port,
+ *  --agent-port-file, TORIRS_AGENT_PORT[_FILE]); asked at boot, before the
+ *  agent server takes the variables back. */
+int
+EditorServerChild_AgentDriven(void);
+
 /** The port the child listens on, > 0, once it has said; 0 while it has not;
  *  -1 when it exited first or did not say within two minutes (the reason and
  *  its log are named in the log). Never waits. */

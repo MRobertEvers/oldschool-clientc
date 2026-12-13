@@ -157,6 +157,35 @@ EditorServerChild_Wanted(
 #endif
 }
 
+/** 1 when this window is driven through an agent port: --agent-port or
+ *  --agent-port-file among its arguments, or TORIRS_AGENT_PORT[_FILE] in its
+ *  environment (read before the agent server takes them back). The file, when
+ *  one is named, in `out_file`. */
+static int
+child_agent_args(const char** out_file)
+{
+    const char* agent_port = getenv("TORIRS_AGENT_PORT");
+    const char* agent_file = getenv("TORIRS_AGENT_PORT_FILE");
+
+    assert(out_file);
+    for( int i = 1; g_argv && i + 1 < g_argc; i++ )
+    {
+        if( strcmp(g_argv[i], "--agent-port") == 0 )
+            agent_port = g_argv[i + 1];
+        else if( strcmp(g_argv[i], "--agent-port-file") == 0 )
+            agent_file = g_argv[i + 1];
+    }
+    *out_file = agent_file && agent_file[0] ? agent_file : NULL;
+    return (agent_port && agent_port[0]) || (agent_file && agent_file[0]);
+}
+
+int
+EditorServerChild_AgentDriven(void)
+{
+    const char* file;
+    return child_agent_args(&file);
+}
+
 int
 EditorServerChild_Start(
     struct EditorServerChild* child,
@@ -256,6 +285,26 @@ EditorServerChild_Start(
             _putenv(assignment);
 #else
             setenv("TORIRSMAPED_LIVE_PLAY_BIN", own, 1);
+#endif
+        }
+    }
+
+    /* This window is driven through an agent port (--agent-port, or
+     * TORIRS_AGENT_PORT): so are the play clients the session starts. The
+     * agent server listens only after the boot that starts this child, so
+     * the window's own arguments say it (torirs_maped_live.h
+     * TORIRSMAPED_PLAY_AGENT_ENV; "-" is a port without a file). */
+    {
+        const char* agent_file = NULL;
+        if( child_agent_args(&agent_file) )
+        {
+            char assignment[1100];
+            snprintf(assignment, sizeof(assignment), "TORIRSMAPED_PLAY_AGENT_FILE=%s",
+                agent_file && agent_file[0] ? agent_file : "-");
+#ifdef _WIN32
+            _putenv(assignment);
+#else
+            setenv("TORIRSMAPED_PLAY_AGENT_FILE", assignment + strlen("TORIRSMAPED_PLAY_AGENT_FILE="), 1);
 #endif
         }
     }
