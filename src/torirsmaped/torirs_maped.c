@@ -202,6 +202,10 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
 
     if( maped->open )
     {
+        /* session.json first: a tool must not find a session that is going,
+         * and what follows (stopping a build, the game server) can take
+         * longer than a closing editor waits. */
+        ToriRSMapEd_SessionDetach(maped);
         maped->files.vtable->session(maped->files.user_data, 0);
         Editor_HostClose(&maped->files);
         Editor_DocFree(&maped->doc);
@@ -215,7 +219,6 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         /* Stops a running build and whatever the live link launched. */
         jobs_free(maped);
         acct_state_drop(maped);
-        ToriRSMapEd_SessionDetach(maped);
         ToriRSMapEd_TriggerIndexFree(&maped->links_index);
         ToriRSMapEd_CompileSetFree(&maped->links_set);
         maped->links_loaded = 0;

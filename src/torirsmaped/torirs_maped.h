@@ -760,6 +760,8 @@ struct ToriRSMapEd
     /** ToriRSMapEd_SessionService's boot step and the state session.json
      *  last said (torirs_maped_session_wire.c). */
     int session_boot;
+    /** The boot build waits on another session's (said once). */
+    int session_waiting;
     int session_server_pid;
     uint32_t session_generation;
     char session_state[16];

@@ -168,10 +168,28 @@ session_boot_service(struct ToriRSMapEd* maped)
             return;
         }
         {
-            enum EditorHost_Status const status = jobs_build_start(maped, TORIRSMAPED_BUILD_PACKS, "", 0);
+            enum EditorHost_Status status;
+            int holder = 0;
+            /* Another session of this repository is building its tools: wait
+             * (said once), the editor works meanwhile. */
+            if( !ToriRSMapEdSession_BuildLockTry(maped->session_info, &holder) )
+            {
+                if( !maped->session_waiting )
+                {
+                    char line[160];
+                    snprintf(line, sizeof(line), "waiting for another session's build (pid %d) before building this "
+                                                 "revconfig's first pair", holder);
+                    session_say(maped, line);
+                    maped->session_waiting = 1;
+                }
+                return;
+            }
+            maped->session_waiting = 0;
+            status = jobs_build_start(maped, TORIRSMAPED_BUILD_PACKS, "", 0);
             char line[256];
             if( status != EDITOR_HOST_OK )
             {
+                ToriRSMapEdSession_BuildLockRelease(maped->session_info);
                 snprintf(line, sizeof(line), "the first pair did not start building (status %d): Submit builds it",
                     (int)status);
                 session_say(maped, line);
@@ -187,6 +205,7 @@ session_boot_service(struct ToriRSMapEd* maped)
     }
     if( maped->session_boot == SESSION_BOOT_BUILDING && !jobs->building )
     {
+        ToriRSMapEdSession_BuildLockRelease(maped->session_info);
         if( jobs->pair_built > 0 && !jobs->build_failed_what )
             session_launch(maped);
         else
@@ -241,6 +260,7 @@ ToriRSMapEd_SessionDetach(struct ToriRSMapEd* maped)
     /* null-sentinel: a server that was never a session */
     if( !maped->session_info )
         return;
+    ToriRSMapEdSession_BuildLockRelease(maped->session_info);
     ToriRSMapEdSession_Ended(maped->session_info);
     free(maped->session_info);
     maped->session_info = NULL;
