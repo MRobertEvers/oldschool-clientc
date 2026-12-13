@@ -147,6 +147,7 @@ test-editor-ghost fast
 test-loc-editor-selection fast
 test-map-editor-app fast
 test-web-script-panel fast
+test-websession fast
 
 # ---- live editing (lane, panel, world choice) ----
 test-live-editor fast
@@ -176,4 +177,6 @@ maped-live-e2e-accounts slow ports
 # (PLAYWRIGHT_DIR): SKIPPED where they are absent, as in this table's WSL and
 # Windows runs; run by hand on a machine that has them (src/makefile).
 test-web-gl-survive slow ports
+  all skip
+test-websession-browser slow ports
   all skip
