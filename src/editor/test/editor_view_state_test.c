@@ -21,6 +21,7 @@
 
 #include "editor/editor_collision_view.h"
 #include "editor/editor_view_state.h"
+#include "game/rs_minimenu_build.h"
 #include "torirsmaped/torirs_maped_view.h"
 #include "world/map/collision_map.h"
 
@@ -490,6 +491,44 @@ test_inspect(void)
         "read as its resolved child, the multiloc explains them");
 }
 
+/* The World view's right-click link rows per selection kind
+ * (game/rs_minimenu_build.h RS_Minimenu_MapeditLinks), in menu order. */
+static void
+test_link_rows(void)
+{
+    static const struct
+    {
+        int kind;
+        const char* want;
+    } k_cases[] = {
+        { UI_MINIMENU_PICK_SCENERY, "Open trigger|Add trigger|Open config|Debug this (needs the debugger link)|" },
+        { UI_MINIMENU_PICK_NPC,
+            "Open trigger|Add trigger|Open config|Open spawn row|Debug this (needs the debugger link)|" },
+        { UI_MINIMENU_PICK_OBJ,
+            "Open trigger|Add trigger|Open config|Open spawn row|Debug this (needs the debugger link)|" },
+        { UI_MINIMENU_PICK_TERRAIN, "Open trigger|Add trigger|What is here|Debug this (needs the debugger link)|" },
+    };
+
+    for( size_t c = 0; c < sizeof(k_cases) / sizeof(k_cases[0]); c++ )
+    {
+        int links[RS_MAPEDIT_LINK_COUNT];
+        int const n = RS_Minimenu_MapeditLinks(k_cases[c].kind, links);
+        char got[256] = "";
+        char what[400];
+        for( int i = 0; i < n; i++ )
+        {
+            strncat(got, RS_Minimenu_MapeditLinkLabel(links[i]), sizeof(got) - strlen(got) - 1);
+            strncat(got, "|", sizeof(got) - strlen(got) - 1);
+        }
+        snprintf(what, sizeof(what), "link rows for pick kind %d: %s", k_cases[c].kind, got);
+        check(strcmp(got, k_cases[c].want) == 0, what);
+    }
+    /* Every row but Debug this runs a Links hotkey action, in the order
+     * app_mapeditor_app.c maps them. */
+    check(RS_MAPEDIT_LINK_OPEN_TRIGGER == 0 && RS_MAPEDIT_LINK_WHAT_IS_HERE == 4 && RS_MAPEDIT_LINK_DEBUG_THIS == 5,
+        "the link rows keep the Links hotkey actions' order");
+}
+
 int
 main(void)
 {
@@ -499,6 +538,7 @@ main(void)
     test_minimap_leads();
     test_raster();
     test_inspect();
+    test_link_rows();
     printf("editor_view_state_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }
