@@ -262,7 +262,11 @@ client_diff_squares(
     int** out_zs)
 {
     const struct ClientIndexDiff* maps = NULL;
-    int table_id = RSCache_Dat2DiskTableId(new_disk, RSCACHE_DAT2_TABLE_MAPS);
+    /* By the world's profile: the rebuilt handle is opened bare (it takes
+     * the profile when the world adopts it, after this), and a bare handle
+     * has no maps table id, so no edited square was ever re-read. */
+    struct RSCache const profile = ToriRSServer_CacheProfile();
+    int table_id = RSCache_Dat2DiskTableForGame(profile.game, RSCACHE_DAT2_TABLE_MAPS);
     const struct RSCache_ReferenceTable* tables[2];
     int* hashes;
     int hash_count = 0;
@@ -458,7 +462,7 @@ reload_prepare(
             return 0;
         }
     }
-    if( !ToriRSServer_RevconfigLayoutCheck(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
+    if( !ToriRSServer_RevconfigLayoutCheckNow(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
     {
         refuse(result,
                "the rebuilt server cache %s was not built from the pack revconfig the server "

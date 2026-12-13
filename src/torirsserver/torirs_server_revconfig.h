@@ -121,6 +121,22 @@ ToriRSServer_RevconfigLayoutCheck(
     const char* server_cache_dir,
     const char* refusal);
 
+/**
+ * A reload's form of ToriRSServer_RevconfigLayoutCheck: the pack revconfig
+ * the server revconfig names is read AGAIN and the rebuilt cache is held to
+ * it as it is now. An editor's RUN on a world regenerates that file before it
+ * builds (a world's own square or record is a new pack line), so the hash the
+ * boot read refused every pair such a RUN built. When the file moved, the
+ * process takes its new hash (and says so). 0 after a line that starts with
+ * `refusal` when the file does not load now or the cache was built from
+ * another layout. 1 with no server revconfig.
+ */
+int
+ToriRSServer_RevconfigLayoutCheckNow(
+    uint64_t layout_hash,
+    const char* server_cache_dir,
+    const char* refusal);
+
 /** For a test: make `rc` (a parsed file, layout_hash set by the test) the
  *  process's server revconfig without the boot's file and pack-revconfig
  *  reads. */

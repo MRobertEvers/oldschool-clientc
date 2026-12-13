@@ -216,6 +216,27 @@ test_boot(void)
           "a server cache built from that pack revconfig is accepted");
     check(!ToriRSServer_RevconfigLayoutCheck(hash_b, "server.cache", "REFUSING TO BOOT"),
           "a server cache built from ANOTHER pack revconfig is refused");
+    /* A reload holds the rebuilt pair to the pack revconfig as it is NOW: an
+     * editor's RUN on a world rewrites it before it builds. */
+    check(ToriRSServer_RevconfigLayoutCheckNow(hash_a, "server.cache", "RELOAD REFUSED"),
+          "reload: a pair of the unchanged pack revconfig is accepted");
+    put("pack_revconfig_a.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
+                                "[dat2_pack:server]\nmaster_index = 255\n32 = 32_b.pack\n");
+    check(ToriRSServer_RevconfigLayoutCheckNow(hash_b, "server.cache", "RELOAD REFUSED"),
+          "reload: the pack revconfig rewritten since the boot, a pair built from it now is accepted");
+    check(ToriRSServer_Revconfig() && ToriRSServer_Revconfig()->layout_hash == hash_b,
+          "reload: and the process holds the file's new layout hash");
+    check(!ToriRSServer_RevconfigLayoutCheckNow(hash_a, "server.cache", "RELOAD REFUSED"),
+          "reload: a pair of the layout the file no longer states is refused");
+    {
+        char gone[1100];
+        snprintf(gone, sizeof(gone), "%s/pack_revconfig_a.ini", g_dir);
+        remove(gone);
+    }
+    check(!ToriRSServer_RevconfigLayoutCheckNow(hash_b, "server.cache", "RELOAD REFUSED"),
+          "reload: a pack revconfig that no longer loads refuses the reload");
+    put("pack_revconfig_a.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
+                                "[dat2_pack:server]\nmaster_index = 255\n32 = 32_a.pack\n");
 
     put("server_revconfig_key.ini", "[server]\npack_revconfig = pack_revconfig_a.ini\n"
                                     "wire = osrs243\n[logout]\nno_conection_ticks = 77\n");
