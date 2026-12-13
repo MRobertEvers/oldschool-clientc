@@ -353,7 +353,7 @@ catpal_resolve(
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return -1;
     memset(&answer, 0, sizeof(answer));
-    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, (uint32_t)kind, -1, record, &answer);
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, (uint32_t)kind, -1, record, &answer);
     if( status == EDITOR_HOST_OK )
         id = answer.id;
     Editor_HostCatalogRecordFree(&answer);
@@ -698,7 +698,7 @@ catpal_pick_symbol(
         Editor_UiLog(ui, "editor: the server has no catalog to name the pick");
         return 0;
     }
-    status = edp_ensure_record(ui, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record);
+    status = edp_ask_record(ui, EDP_ASK_ACTION, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record);
     /* On its way: the add runs again when it is in, so nothing is said. */
     if( status == EDITOR_HOST_BUSY )
         return 0;

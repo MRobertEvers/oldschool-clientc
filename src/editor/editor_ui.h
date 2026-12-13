@@ -1047,12 +1047,15 @@ struct EditorUi
         int deferred_action_plus1;
         int deferred_kind;
         char deferred_key[96];
-        /** Or the catalog record it waits for (edp_ensure_record):
-         *  deferred_record 1 while one is named. */
-        int deferred_record;
-        uint32_t deferred_record_kind;
-        int32_t deferred_record_id;
-        char deferred_record_name[96];
+        /** Or the catalog answer it waits for (edp_ask_record /
+         *  edp_ask_query): deferred_ask 1 a record, 2 a query page, 0 none. */
+        int deferred_ask;
+        uint32_t deferred_ask_kind;
+        int32_t deferred_ask_id;
+        uint32_t deferred_ask_flags;
+        uint32_t deferred_ask_page;
+        uint32_t deferred_ask_page_size;
+        char deferred_ask_text[160];
         /** Runs a hotkey action again (set by Editor_HotkeyRun: this file's
          *  readers link without the hotkeys module). */
         int (*action_runner)(struct EditorUi* ui, int action);

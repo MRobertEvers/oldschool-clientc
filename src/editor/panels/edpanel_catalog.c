@@ -2043,7 +2043,7 @@ catalog_copy_done(
          * source still on its way only skips that comparison. */
         memset(&source, 0, sizeof(source));
         if( (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
-            && Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, -1, name, &source) == EDITOR_HOST_OK )
+            && edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, name, &source) == EDITOR_HOST_OK )
             source_id = source.id;
         Editor_HostCatalogRecordFree(&source);
         if( Editor_LaneRecords_Define((int)kind, id, new_name, source_id, &report) )

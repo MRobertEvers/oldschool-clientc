@@ -445,7 +445,7 @@ spawns_display(
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return "";
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host,
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY,
         row->is_obj ? TORIRSMAPED_CATALOG_OBJ : TORIRSMAPED_CATALOG_NPC,
         row->name[0] == '#' ? (int32_t)atoi(row->name + 1) : -1, row->name[0] == '#' ? "" : row->name, &record);
     if( status == EDITOR_HOST_BUSY )
@@ -1446,12 +1446,9 @@ spawns_resolve_name(
      * nothing is said; the same edit asked again finds it in (an agent verb
      * is asked again by itself). */
     memset(&page, 0, sizeof(page));
-    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, kind, typed, TORIRSMAPED_CATALOG_EXACT, 0, 8, &page);
+    status = edp_ask_query(ui, EDP_ASK_EITHER, kind, typed, TORIRSMAPED_CATALOG_EXACT, 0, 8, &page);
     if( status == EDITOR_HOST_BUSY )
-    {
-        Editor_HostMapEdNoteActionWaited();
-        return 0;
-    }
+        return 0; /* the edit runs again when the answer is in */
     if( status != EDITOR_HOST_OK )
     {
         Editor_UiLog(ui, "editor: the catalog could not look '%s' up", typed);
@@ -1712,7 +1709,7 @@ spawns_npc_movement(
         int const by_id = name[0] == '#';
         enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_NPC,
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_NPC,
             by_id ? (int32_t)atoi(name + 1) : -1, by_id ? "" : name, &record);
         /* Still on its way: drawn with the defaults this frame and not
          * remembered, so the next frame asks again. */
@@ -2233,7 +2230,7 @@ Editor_Spawns_EditNpc(
     {
         struct EditorHost_CatalogRecord record;
         enum EditorHost_Status const status =
-            edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, (int32_t)atoi(name + 1), "", &record);
+            edp_ask_record(ui, EDP_ASK_ACTION, TORIRSMAPED_CATALOG_NPC, (int32_t)atoi(name + 1), "", &record);
         /* On its way: the edit runs again when it is in, so nothing is said. */
         if( status == EDITOR_HOST_BUSY )
             return 0;
@@ -2657,7 +2654,7 @@ Editor_Spawns_PreviewResolve(
     memset(&record, 0, sizeof(record));
     {
         enum EditorHost_Status const status =
-            Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, -1, row->name, &record);
+            edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, row->name, &record);
         if( status == EDITOR_HOST_OK && record.id >= 0 )
         {
             id = record.id;

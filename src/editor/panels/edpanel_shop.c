@@ -461,7 +461,7 @@ shop_fetch_cost(
         return SHOP_COST_UNKNOWN;
     memset(&record, 0, sizeof(record));
     status = action ? edp_ensure_record(ui, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj, &record)
-                    : Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj,
+                    : edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj,
                           &record);
     if( status == EDITOR_HOST_BUSY )
         return SHOP_COST_UNKNOWN;
@@ -601,7 +601,7 @@ shop_ops(
         struct EditorHost_CatalogRecord record;
         enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, owner, &record);
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_NPC, -1, owner, &record);
         /* Still on its way: the plain names for now, asked again next frame. */
         if( status == EDITOR_HOST_BUSY )
             self->ops_asked = 0;
@@ -647,13 +647,10 @@ shop_find_generated(
         return 0;
     snprintf(filter, sizeof(filter), "label,%s_open", key);
     memset(&page, 0, sizeof(page));
-    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter,
-        TORIRSMAPED_CATALOG_EXACT, 0, 0, &page);
+    status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, TORIRSMAPED_CATALOG_EXACT, 0, 0,
+        &page);
     if( status == EDITOR_HOST_BUSY )
-    {
-        Editor_HostMapEdNoteActionWaited(); /* an agent verb asks again */
-        return -1;
-    }
+        return -1; /* the action runs again when it is in */
     if( status != EDITOR_HOST_OK )
         return 0;
     for( int i = 0; i < page.row_count && !found; i++ )
@@ -877,13 +874,10 @@ shop_check(
         /* Another file declaring the owner's op trigger is a compile error. */
         snprintf(header, sizeof(header), "opnpc%d,%s", shop->op, shop->owners[i].npc);
         memset(&page, 0, sizeof(page));
-        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, header,
-            TORIRSMAPED_CATALOG_EXACT, 0, 0, &page);
+        status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, header, TORIRSMAPED_CATALOG_EXACT, 0,
+            0, &page);
         if( status == EDITOR_HOST_BUSY )
-        {
-            Editor_HostMapEdNoteActionWaited(); /* an agent verb asks again */
-            return -1;
-        }
+            return -1; /* the action runs again when it is in */
         if( status == EDITOR_HOST_OK )
         {
             for( int r = 0; r < page.row_count; r++ )
@@ -1359,7 +1353,7 @@ shop_pick(
     }
     if( ui->tools.pick_kind != (int)want_kind || !shop_catalog(ui) )
         return 0;
-    status = edp_ensure_record(ui, (uint32_t)want_kind, ui->tools.pick_id, "", &record);
+    status = edp_ask_record(ui, EDP_ASK_ACTION, (uint32_t)want_kind, ui->tools.pick_id, "", &record);
     if( status == EDITOR_HOST_BUSY )
         return -1;
     if( status != EDITOR_HOST_OK )

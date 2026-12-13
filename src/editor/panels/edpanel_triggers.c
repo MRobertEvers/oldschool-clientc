@@ -998,7 +998,7 @@ triggers_type_of(
         struct EditorHost_CatalogRecord record;
         enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, k_kinds[i], -1, name, &record);
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, k_kinds[i], -1, name, &record);
         Editor_HostCatalogRecordFree(&record);
         /* An earlier kind still on its way may be the one: not "none". */
         if( status == EDITOR_HOST_BUSY )
@@ -1237,7 +1237,7 @@ triggers_follow_target(
         self->follow_name[0] = '\0';
         memset(&rec, 0, sizeof(rec));
         if( triggers_has_catalog(ui) )
-            status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, id, "", &rec);
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, kind, id, "", &rec);
         /* Still on its way: not this id's answer, so the next frame asks
          * again. */
         if( status == EDITOR_HOST_BUSY )

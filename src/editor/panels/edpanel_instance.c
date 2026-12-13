@@ -754,7 +754,7 @@ instance_loc_category(
         enum EditorHost_Status status = EDITOR_HOST_ABSENT;
         memset(&category, 0, sizeof(category));
         if( id >= 0 )
-            status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "",
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "",
                 &category);
         if( status == EDITOR_HOST_BUSY )
             return 0;
@@ -798,7 +798,7 @@ instance_name_fact(
         return fact;
     snprintf(fact->name, sizeof(fact->name), "%s", name);
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, -1, name, &record);
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, name, &record);
     /* Still on its way: UNCHECKED this frame, and not remembered, so the
      * form asks again next frame. */
     if( status == EDITOR_HOST_BUSY )
@@ -1299,7 +1299,7 @@ instance_open_selection(
     first = &ui->tools.locs[0];
     /* On its way: the dialog opens with the field as it is, and the open
      * runs again when the record is in (edp_ensure_record). */
-    if( edp_ensure_record(ui, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record) == EDITOR_HOST_OK
+    if( edp_ask_record(ui, EDP_ASK_ACTION, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record) == EDITOR_HOST_OK
         && record.name && Editor_InstanceLocNameValid(record.name) )
     {
         self->selected_loc_id = first->loc_id;

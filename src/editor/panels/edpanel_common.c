@@ -5,6 +5,8 @@
 #include "editor/editor_cfg.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
+#include "torirsmaped/torirs_maped_catalog.h"
+#include "log/torirs_log.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -231,17 +233,31 @@ edp_edits_tick(struct EditorUi* ui)
             ui->edits_wait.deferred_key[0] ? " (the action runs when it is in)" : "");
         ui->edits_wait.opening[0] = '\0';
     }
-    if( ui->edits_wait.deferred_record )
+    if( ui->edits_wait.deferred_ask )
     {
-        enum EditorHost_Status status;
-        const struct EditorHost_CatalogRecord* record = NULL;
-        if( Editor_HostMapEdAskRecord(&ui->editor->host, ui->edits_wait.deferred_record_kind,
-                ui->edits_wait.deferred_record_id, ui->edits_wait.deferred_record_name, &status, &record)
-            && status != EDITOR_HOST_BUSY )
+        enum EditorHost_Status status = EDITOR_HOST_BUSY;
+        int answered;
+        if( ui->edits_wait.deferred_ask == 1 )
+        {
+            const struct EditorHost_CatalogRecord* record = NULL;
+            answered = Editor_HostMapEdAskRecord(&ui->editor->host, ui->edits_wait.deferred_ask_kind,
+                ui->edits_wait.deferred_ask_id, ui->edits_wait.deferred_ask_text, &status, &record);
+        }
+        else
+        {
+            const struct EditorHost_CatalogPage* page = NULL;
+            answered = Editor_HostMapEdAskQuery(&ui->editor->host, ui->edits_wait.deferred_ask_kind,
+                ui->edits_wait.deferred_ask_text, ui->edits_wait.deferred_ask_flags, ui->edits_wait.deferred_ask_page,
+                ui->edits_wait.deferred_ask_page_size, &status, &page);
+            /* A page the server is still filling is BUSY for the action too. */
+            if( answered && status == EDITOR_HOST_OK && page && (page->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+                status = EDITOR_HOST_BUSY;
+        }
+        if( answered && status != EDITOR_HOST_BUSY )
         {
             int const widget = ui->edits_wait.deferred_widget_plus1 - 1;
             int const action = ui->edits_wait.deferred_action_plus1 - 1;
-            ui->edits_wait.deferred_record = 0;
+            ui->edits_wait.deferred_ask = 0;
             ui->edits_wait.deferred_widget_plus1 = 0;
             ui->edits_wait.deferred_action_plus1 = 0;
             if( widget >= 0 )
@@ -367,7 +383,7 @@ edp_ensure_doc(
                 ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
             ui->edits_wait.deferred_kind = (int)kind;
             snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
-            ui->edits_wait.deferred_record = 0;
+            ui->edits_wait.deferred_ask = 0;
         }
         if( opened == 0 )
         {
@@ -378,9 +394,59 @@ edp_ensure_doc(
     }
 }
 
-enum EditorHost_Status
-edp_ensure_record(
+/** An action is running now: a widget's activation, a hotkey action's run,
+ *  or an agent verb (which the agent server asks again). */
+static int
+ask_in_action(const struct EditorUi* ui)
+{
+    return ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1
+           || Editor_HostMapEdAgentVerbIsRunning();
+}
+
+/** A lookup answered BUSY at a site of kind `site`: remember the action that
+ *  asked (deferred_ask, filled by the caller after this) so it runs again
+ *  when the answer is in. 1 when the caller is to fill deferred_ask. */
+static int
+ask_busy(
     struct EditorUi* ui,
+    enum EdpAskKind site,
+    const char* what)
+{
+    int const acting = ask_in_action(ui);
+
+    if( site == EDP_ASK_DISPLAY || (site == EDP_ASK_EITHER && !acting) )
+        return 0;
+    if( !acting )
+    {
+        /* An ACTION site reached outside any action: nothing can run it
+         * again, so what it was for would be lost. A caller bug. */
+        static int said;
+        if( !said )
+        {
+            said = 1;
+            TORIRS_ERR("editor: an action's catalog lookup (%s) found its answer on its way with no action to run "
+                       "again: the click is lost\n",
+                what);
+        }
+        assert(!"EDP_ASK_ACTION outside an action: nothing runs it again");
+        return 0;
+    }
+    snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", what[0] ? what : "a catalog answer");
+    Editor_HostMapEdNoteActionWaited();
+    /* An agent verb is asked again by the agent server itself. */
+    if( Editor_HostMapEdAgentVerbIsRunning() )
+        return 0;
+    ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
+    ui->edits_wait.deferred_action_plus1 =
+        ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+    ui->edits_wait.deferred_key[0] = '\0';
+    return 1;
+}
+
+enum EditorHost_Status
+edp_ask_record(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
     uint32_t kind,
     int32_t id,
     const char* name,
@@ -395,25 +461,65 @@ edp_ensure_record(
     if( !ui->editor )
         return EDITOR_HOST_UNSUPPORTED;
     status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, kind, id, name, out_record);
-    if( status != EDITOR_HOST_BUSY )
-        return status;
-    /* On its way (or the catalog still being read): the action that asked
-     * runs again when the answer is in, as for a document. */
-    if( !Editor_HostMapEdAgentVerbIsRunning()
-        && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
+    if( status == EDITOR_HOST_BUSY && ask_busy(ui, site, name) )
     {
-        ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
-        ui->edits_wait.deferred_action_plus1 =
-            ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
-        ui->edits_wait.deferred_key[0] = '\0';
-        ui->edits_wait.deferred_record = 1;
-        ui->edits_wait.deferred_record_kind = kind;
-        ui->edits_wait.deferred_record_id = name[0] ? -1 : id;
-        snprintf(ui->edits_wait.deferred_record_name, sizeof(ui->edits_wait.deferred_record_name), "%s", name);
+        ui->edits_wait.deferred_ask = 1;
+        ui->edits_wait.deferred_ask_kind = kind;
+        ui->edits_wait.deferred_ask_id = name[0] ? -1 : id;
+        snprintf(ui->edits_wait.deferred_ask_text, sizeof(ui->edits_wait.deferred_ask_text), "%s", name);
     }
-    snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", name[0] ? name : "a record");
-    Editor_HostMapEdNoteActionWaited();
-    return EDITOR_HOST_BUSY;
+    return status;
+}
+
+enum EditorHost_Status
+edp_ask_query(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page)
+{
+    enum EditorHost_Status status;
+
+    assert(ui);
+    assert(filter);
+    assert(out_page);
+    memset(out_page, 0, sizeof(*out_page));
+    if( !ui->editor )
+        return EDITOR_HOST_UNSUPPORTED;
+    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, kind, filter, flags, page, page_size, out_page);
+    /* A page the server is still filling (its catalog being read) is what
+     * a row shows meanwhile, but never what an action acts on. */
+    if( status == EDITOR_HOST_OK && (out_page->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL)
+        && (site == EDP_ASK_ACTION || (site == EDP_ASK_EITHER && ask_in_action(ui))) )
+    {
+        Editor_HostCatalogPageFree(out_page);
+        status = EDITOR_HOST_BUSY;
+    }
+    if( status == EDITOR_HOST_BUSY && ask_busy(ui, site, filter) )
+    {
+        ui->edits_wait.deferred_ask = 2;
+        ui->edits_wait.deferred_ask_kind = kind;
+        ui->edits_wait.deferred_ask_flags = flags;
+        ui->edits_wait.deferred_ask_page = page;
+        ui->edits_wait.deferred_ask_page_size = page_size;
+        snprintf(ui->edits_wait.deferred_ask_text, sizeof(ui->edits_wait.deferred_ask_text), "%s", filter);
+    }
+    return status;
+}
+
+enum EditorHost_Status
+edp_ensure_record(
+    struct EditorUi* ui,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record)
+{
+    return edp_ask_record(ui, EDP_ASK_EITHER, kind, id, name, out_record);
 }
 
 int
