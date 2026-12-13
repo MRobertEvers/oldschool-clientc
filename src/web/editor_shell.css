@@ -1,0 +1,75 @@
+/*
+ * The map editor's page on the session service (/s/<world>/index.html?shell=editor,
+ * editor_shell.mjs): one slim bar, the editor canvas filling the window, the
+ * Script panel as a docked pane with a splitter. Everything here is scoped to
+ * html.editor-shell, so index.html's own play and developer pages are untouched.
+ * The colours and font are the editor chrome's (script_panel.html, panel.html).
+ */
+html.editor-shell {
+  --shell-bar: 30px;
+  --shell-body: #5D5447; --shell-chrome: #000; --shell-title: #FF981F; --shell-text: #FFF;
+  --shell-dim: #C8C8C8; --shell-accent: #FFFF00; --shell-ground: #2B2B2B; --shell-edge: #3E3529;
+  --shell-ok: #7CD67C; --shell-bad: #FF7A6A; --shell-wait: #FFD27A;
+}
+html.editor-shell body { margin: 0; background: #0E0D0B; }
+/* The developer shell's header and log panes: only with Developer on. */
+html.editor-shell:not(.shell-dev) #torirs-app > header { display: none; }
+html.editor-shell.shell-dev #torirs-app > header { top: var(--shell-bar) !important; }
+
+#shell-bar {
+  position: fixed; left: 0; right: 0; top: 0; height: var(--shell-bar); z-index: 40;
+  display: flex; align-items: center; gap: 6px; padding: 0 8px; box-sizing: border-box;
+  background: var(--shell-chrome); color: var(--shell-text); border-bottom: 1px solid var(--shell-edge);
+  font: 12px/1 "Trebuchet MS", Verdana, system-ui, sans-serif; user-select: none;
+}
+#shell-bar .title { color: var(--shell-title); font-weight: 700; font-size: 13px; margin-right: 2px; white-space: nowrap; }
+#shell-bar .rev { color: var(--shell-dim); white-space: nowrap; }
+#shell-bar .state { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 40vw; }
+#shell-bar .state.ok { color: var(--shell-ok); }
+#shell-bar .state.wait { color: var(--shell-wait); }
+#shell-bar .state.bad { color: var(--shell-bad); }
+#shell-bar .grow { flex: 1; }
+#shell-bar .sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--shell-edge); }
+#shell-bar button {
+  background: #000; border: 1px solid var(--shell-edge); color: var(--shell-text); font: inherit;
+  padding: 3px 9px; cursor: pointer; white-space: nowrap; border-radius: 0;
+}
+#shell-bar button:hover { color: var(--shell-accent); border-color: var(--shell-accent); }
+#shell-bar button[aria-pressed="true"] { color: var(--shell-title); border-color: var(--shell-title); }
+#shell-bar button.primary { background: #2E2618; border-color: #6B5636; }
+#shell-bar button:disabled { color: #777; border-color: #333; cursor: default; }
+#shell-bar .dbg-on { color: var(--shell-ok); }
+#shell-menu {
+  position: fixed; top: var(--shell-bar); z-index: 45; min-width: 240px; max-height: 70vh; overflow: auto;
+  background: #000; border: 1px solid var(--shell-edge); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  font: 12px/1.4 "Trebuchet MS", Verdana, system-ui, sans-serif; color: var(--shell-text);
+}
+#shell-menu[hidden] { display: none; }
+#shell-menu .item { padding: 5px 12px; cursor: pointer; display: flex; gap: 10px; justify-content: space-between; }
+#shell-menu .item:hover { background: var(--shell-body); color: var(--shell-accent); }
+#shell-menu .item .note { color: var(--shell-dim); }
+#shell-menu .head { padding: 5px 12px 2px; color: var(--shell-title); font-weight: 700; }
+#shell-menu .rule { height: 1px; background: var(--shell-edge); margin: 3px 0; }
+
+/* The game region fills the window under the bar; the Script pane docks at
+ * its right (default) or bottom, with a splitter between. */
+html.editor-shell body.fullcanvas main#app-content {
+  position: fixed; left: 0; right: 0; top: var(--shell-bar); bottom: 0; padding: 0;
+  display: flex; flex-direction: row; min-height: 0;
+}
+html.editor-shell.shell-dock-bottom body.fullcanvas main#app-content { flex-direction: column; }
+html.editor-shell body.fullcanvas #game-region { flex: 1 1 auto; min-width: 120px; min-height: 120px; display: flex; }
+html.editor-shell body.fullcanvas #stage { flex: 1 1 auto; }
+html.editor-shell #script-mount { width: var(--shell-pane-w, 44vw); border-left: 0; }
+html.editor-shell.shell-dock-bottom #script-mount { width: auto; height: var(--shell-pane-h, 38vh); }
+#shell-splitter { flex: 0 0 5px; background: #1A1714; cursor: col-resize; border-left: 1px solid #000; border-right: 1px solid var(--shell-edge); }
+#shell-splitter:hover, #shell-splitter.dragging { background: #6B5636; }
+html.editor-shell.shell-dock-bottom #shell-splitter { cursor: row-resize; border: 0; border-top: 1px solid #000; border-bottom: 1px solid var(--shell-edge); }
+#shell-splitter[hidden] { display: none; }
+/* While a splitter is dragged the frames must not swallow the pointer. */
+html.shell-dragging iframe { pointer-events: none; }
+/* The client's plugin rail is a player's tool; the editor page has its own bar. */
+html.editor-shell:not(.shell-dev) #plugin-chrome-mount,
+html.editor-shell:not(.shell-dev) #plugin-chrome-tab { display: none !important; }
+/* The renderer-failure notice (torirs_host.js) sits under the bar, never on it. */
+html.editor-shell #torirs-renderer-notice { top: calc(var(--shell-bar) + 6px) !important; }
