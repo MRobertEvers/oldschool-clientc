@@ -244,6 +244,27 @@ interaction_allows(
     return examine ? !sel->root_examine_denied[kind] : !sel->root_ops_denied[kind];
 }
 
+/* The map editor's link rows for one subject (RS_Minimenu_MapeditLinks):
+ * "Open trigger <name>" and so on, each RS_MINIMENU_ACTION_MAPEDIT_LINK with
+ * the link in `action_index` and the subject's pick. */
+static void
+add_mapedit_link_rows(
+    struct UIMinimenu* menu,
+    struct UIMinimenuPick pick,
+    char const* colour,
+    char const* name)
+{
+    char text[UITREE_MINIMENU_OPTION_LEN];
+    int links[RS_MAPEDIT_LINK_COUNT];
+    int const n = RS_Minimenu_MapeditLinks((int)pick.kind, links);
+
+    for( int i = 0; i < n; i++ )
+    {
+        snprintf(text, sizeof(text), "%s %s%s", RS_Minimenu_MapeditLinkLabel(links[i]), colour, name);
+        UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_LINK, links[i], pick);
+    }
+}
+
 static void
 add_npc_rows(
     struct UIMinimenu* menu,
@@ -272,6 +293,9 @@ add_npc_rows(
     {
         snprintf(text, sizeof(text), "Select spawn @yel@%s", npc->labels->name[0] ? npc->labels->name : "NPC");
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
+        /* Only the editor previews spawns: its link rows, which select
+         * this spawn and then act on it. */
+        add_mapedit_link_rows(menu, pick, "@yel@", npc->labels->name[0] ? npc->labels->name : "NPC");
         return;
     }
     bool const ops_ok = interaction_allows(sel, picked->view_id, RS_MINIMENU_INTERACTION_NPC, false);
@@ -657,7 +681,8 @@ add_scenery_rows(
     struct WorldEntity_Scenery const* scenery,
     struct World_Picked const* picked,
     bool locedit_active,
-    bool mapedit_select_active)
+    bool mapedit_select_active,
+    int mapedit_selected_element_plus1)
 {
     char text[UITREE_MINIMENU_OPTION_LEN];
     char name_buf[UITREE_MINIMENU_OPTION_LEN];
@@ -726,6 +751,9 @@ add_scenery_rows(
             text, sizeof(text), "Select %s @cya@%s", mapedit_select_category(scenery->shape),
             name);
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT, 0, pick);
+        /* The selected loc's link rows (only the selection's). */
+        if( mapedit_selected_element_plus1 == picked->element_id + 1 )
+            add_mapedit_link_rows(menu, pick, "@cya@", name);
     }
 
 }
@@ -757,6 +785,7 @@ add_obj_rows(
     {
         snprintf(text, sizeof(text), "Select spawn @lre@%s", name);
         UIMinimenu_AddOption(menu, text, RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN, 0, pick);
+        add_mapedit_link_rows(menu, pick, "@lre@", name);
         return;
     }
 
@@ -1272,8 +1301,11 @@ RS_Minimenu_AddWorldRows(
             /* Map editor's own twin -- same pick, different tool, both may be
              * open at once. */
             if( ctx->mapedit_select_active )
+            {
                 UIMinimenu_AddOption(
                     menu, "Select Terrain", RS_MINIMENU_ACTION_MAPEDIT_SELECT_TERRAIN, 0, pick);
+                add_mapedit_link_rows(menu, pick, "@whi@", "tile");
+            }
         }
         else
         {
@@ -1384,7 +1416,7 @@ RS_Minimenu_AddWorldRows(
                 if( scenery )
                     add_scenery_rows(
                         menu, sel, pick_world, scenery, picked, ctx->locedit_active,
-                        ctx->mapedit_select_active);
+                        ctx->mapedit_select_active, ctx->mapedit_selected_element_plus1);
             }
             break;
         }

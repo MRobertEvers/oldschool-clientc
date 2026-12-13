@@ -1278,6 +1278,9 @@ verb_collision(struct AgentCtx* ctx)
     }
     AgentJsonW_KInt(out, "flags", inspect.flags);
     AgentJsonW_KInt(out, "explained", inspect.explained);
+    AgentJsonW_KInt(out, "unexplained", inspect.unexplained);
+    AgentJsonW_KBool(out, "window_edge", inspect.window_edge);
+    AgentJsonW_KInt(out, "records_loading", inspect.records_loading);
     AgentJsonW_KBool(out, "link_below", inspect.link_below);
     AgentJsonW_KInts(out, "settings_by_cache_level", inspect.settings, 4);
     AgentJsonW_KInts(out, "drawn_level_by_cache_level", inspect.drawn_level, 4);
@@ -1295,6 +1298,7 @@ verb_collision(struct AgentCtx* ctx)
         int at[3] = { c->loc.x, c->loc.z, c->loc.cache_level };
         AgentJsonW_ObjBegin(out);
         AgentJsonW_KInt(out, "loc_id", c->loc.loc_id);
+        AgentJsonW_KInt(out, "resolved_id", c->loc.resolved_id);
         AgentJsonW_KStr(out, "name", c->loc.name);
         AgentJsonW_KInts(out, "at", at, 3);
         AgentJsonW_KInt(out, "shape", c->loc.shape);

@@ -453,6 +453,9 @@ enum Editor_HotkeyAction
     EDITOR_HK_MINIMAP_TOOL_PAINT,
     EDITOR_HK_MINIMAP_TOOL_ICON,
     EDITOR_HK_MINIMAP_TOOL_RECOLOUR,
+    /* The Tile panel (panels/edpanel_tile.c): the collision inspector as a
+     * dockable panel. Unbound. */
+    EDITOR_HK_TILE_PANEL,
     EDITOR_HK_COUNT
 };
 

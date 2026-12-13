@@ -467,6 +467,27 @@ test_inspect(void)
         "the deck's Block setting lands on level 0");
     EditorColl_Inspect(3220, 3220, 1, bridge, -1, locs, 2, &out);
     check(out.contributor_count == 0 && out.terrain_block_levels == 0, "and nothing of it on level 1");
+
+    /* Every set bit is attributed or shown. A plain wall tile: the world's
+     * word is exactly the wall's, nothing left over. */
+    locs[0] = loc_at(1, RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE, COLL_ANGLE_WEST, 0, 3210, 3200, 1, 1, 1, 0, 0);
+    EditorColl_Inspect(3209, 3200, 0, open, COLL_FLAG_WALL_EAST, locs, 1, &out);
+    check(out.unexplained == 0 && out.explained == COLL_FLAG_WALL_EAST, "a wall tile: every bit explained");
+    /* A var-driven (multiloc) loc: the shell record says blockwalk 0, the
+     * child its vars pick says 1, and the world stamps the child. Read as
+     * the shell (what the inspector did), the LOC bits are unexplained --
+     * Lumbridge castle's 28 tiles; read as the child (what the App now
+     * hands it, resolved_id the child), they are the loc's. */
+    locs[0] = loc_at(7000, RSCACHE_LOC_SHAPE_SCENERY, 0, 0, 3230, 3230, 1, 1, 0, 0, 1);
+    EditorColl_Inspect(3230, 3230, 0, open, COLL_FLAG_LOC | COLL_FLAG_LOC_PROJ_BLOCKER, locs, 1, &out);
+    check(out.contributor_count == 0 && out.unexplained == (COLL_FLAG_LOC | COLL_FLAG_LOC_PROJ_BLOCKER),
+        "read as its shell, the multiloc's bits are listed as unexplained, not dropped");
+    locs[0].resolved_id = 7001;
+    locs[0].blockwalk = 1;
+    locs[0].blockrange = 1;
+    EditorColl_Inspect(3230, 3230, 0, open, COLL_FLAG_LOC | COLL_FLAG_LOC_PROJ_BLOCKER, locs, 1, &out);
+    check(out.contributor_count == 1 && out.contributors[0].loc.resolved_id == 7001 && out.unexplained == 0,
+        "read as its resolved child, the multiloc explains them");
 }
 
 int

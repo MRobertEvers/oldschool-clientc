@@ -3222,6 +3222,34 @@ EditorMinimap_AppElementIcon(
     int* out_w,
     int* out_h);
 
+/* The Tile panel's services (app_mapeditor_overlay.c; editor_ui.h
+ * tile_inspect, tile_inspect_at and tile_action), `user_data` the App. */
+struct EditorCollInspect;
+int
+app_tile_inspect_service(
+    void* user_data,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    struct EditorCollInspect* out);
+int
+app_tile_inspect_at_service(
+    void* user_data,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+int
+app_tile_action_service(
+    void* user_data,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
 /** EditorCollTileFn over the App's world (`user` the App): the collision
  *  rasters' reader, the World's overlay's and the Minimap view's. */
 int

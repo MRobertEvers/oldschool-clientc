@@ -226,6 +226,11 @@ struct EditorCollLocIn
     /** Its 1 when the loc's origin column links below (level 1 settings has
      *  RSCACHE_FLOFLAG_LINK_BELOW): its collision goes one level down. */
     int link_below;
+    /** The loc the placement draws and collides as: the base's own id for
+     *  a plain loc, its var-driven (multiloc) child's otherwise. The fields
+     *  above are the child's, as world_collision.u.c stamps them (the size
+     *  stays the base's, as the world builder keeps it). */
+    int resolved_id;
     char name[48];
 };
 
@@ -260,6 +265,17 @@ struct EditorCollInspect
     int flags;
     /** The bits the contributors below and the terrain block explain. */
     int explained;
+    /** 1 when the tile is on the loaded window's outer ring: the client's
+     *  collision map fills that ring with COLL_FLAG_BOUNDS (collision_map_reset),
+     *  so its word there says "edge of the loaded window", not the map. */
+    int window_edge;
+    /** The tile's set bits (in COLL_FLAG_BOUNDS, the map's own) that nothing
+     *  above explains: shown as "unexplained", never dropped. 0 on the ring. */
+    int unexplained;
+    /** Locs within reach whose record (or var-driven child's) the client
+     *  had not got resident: asked for, so a second look lists them. While
+     *  this is not 0 an unexplained bit may be theirs. Set by the caller. */
+    int records_loading;
     struct EditorCollContributor contributors[EDITOR_COLL_INSPECT_LOCS_MAX];
     int contributor_count;
     /** Locs looked at, and locs past EDITOR_COLL_INSPECT_LOCS_MAX dropped. */
