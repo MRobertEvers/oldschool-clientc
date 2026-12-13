@@ -6331,7 +6331,8 @@ test-web-channel:
 # reparse. Node only.
 .PHONY: test-web-script-panel
 test-web-script-panel:
-	node web/test/script_panel_wire_test.mjs
+	@if command -v node >/dev/null 2>&1; then node web/test/script_panel_wire_test.mjs; \
+	else echo "test-web-script-panel: SKIPPED: no node on PATH (the test is a Node script)"; fi
 
 # The CS2 jit pack in the browser (docs/CS2_JIT.md 4.6): the web IO
 # executor's DERIVED_READ / _WRITE kinds against a stub heap, and the derived

@@ -25,7 +25,13 @@
 # Not rows of their own: test-lanes, test-lanes-host and test-accounts are
 # prerequisites of test-torirsmaped-daemon (lanes.mk, accounts.mk) and run
 # inside that row; test-editor-records-all and test-editor-shop-quest are
-# aggregates of rows below.
+# aggregates of rows below, and test-editor (with test-editor-skip-tree,
+# -skip-cache) is the old aggregate of them all.
+#
+# Left out on purpose: the client, engine and game-server tests of
+# src/makefile (hundreds; not the editor's), and test-pack-revconfig-init (the
+# world-build tooling's python tests: tools/test_content_assets.py fails 12 of
+# 15 on Windows, a portability gap in that tool, not in the editor).
 
 # ---- the script compiler and the game server's debugger ----
 test-ssc fast
@@ -50,6 +56,10 @@ test-agent-json fast
 test-editor-views fast ports
   windows skip
 test-editor-views-web fast
+
+test-editor-host-async fast
+test-editor-links fast
+test-revconfig-new fast
 
 # ---- chrome and editor units ----
 test-chrome-panel-attach fast
@@ -110,6 +120,14 @@ test-spawn-suppress fast
 test-cp-incremental fast
 check-pt-switch fast
 check-tree-walks fast
+
+test-editor-view-state fast
+test-editor-minimap fast
+test-minimap-edits fast
+test-editor-ghost fast
+test-loc-editor-selection fast
+test-map-editor-app fast
+test-web-script-panel fast
 
 # ---- live editing (lane, panel, world choice) ----
 test-live-editor fast

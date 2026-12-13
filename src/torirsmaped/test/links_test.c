@@ -10,6 +10,8 @@
 #include "torirsmaped/torirs_maped_links.h"
 
 #include <assert.h>
+#include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -397,16 +399,104 @@ test_ranking(const char* scratch)
     ToriRSMapEd_CompileSetFree(&set);
 }
 
+/* The fixture copies are made in C, not through `mkdir -p` / `cp -r` in
+ * system(): on Windows system() is cmd.exe, which has neither. */
+
+/** mkdir -p `path`. 1 when it is a directory after. */
+static int
+make_dirs(const char* path)
+{
+    char buf[1400];
+    struct stat st;
+
+    snprintf(buf, sizeof(buf), "%s", path);
+    for( char* at = buf + 1; *at; at++ )
+    {
+        if( *at != '/' )
+            continue;
+        *at = '\0';
+        if( mkdir(buf, 0755) != 0 && errno != EEXIST )
+            return 0;
+        *at = '/';
+    }
+    if( mkdir(buf, 0755) != 0 && errno != EEXIST )
+        return 0;
+    return stat(buf, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+/** `from` to `to`, byte for byte. */
+static int
+copy_file(
+    const char* from,
+    const char* to)
+{
+    char chunk[16384];
+    size_t got;
+    int ok = 1;
+    FILE* in = fopen(from, "rb");
+    FILE* out;
+
+    if( !in )
+        return 0;
+    out = fopen(to, "wb");
+    if( !out )
+    {
+        fclose(in);
+        return 0;
+    }
+    while( (got = fread(chunk, 1, sizeof(chunk), in)) > 0 )
+        ok &= fwrite(chunk, 1, got, out) == got;
+    fclose(in);
+    ok &= fclose(out) == 0;
+    return ok;
+}
+
+/** cp -r `from`/. `to`/ */
+static int
+copy_dir(
+    const char* from,
+    const char* to)
+{
+    DIR* dir;
+    struct dirent* entry;
+    int ok;
+
+    if( !make_dirs(to) || (dir = opendir(from)) == NULL )
+        return 0;
+    ok = 1;
+    while( ok && (entry = readdir(dir)) != NULL )
+    {
+        char src[1400];
+        char dst[1400];
+        struct stat st;
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        snprintf(src, sizeof(src), "%s/%s", from, entry->d_name);
+        snprintf(dst, sizeof(dst), "%s/%s", to, entry->d_name);
+        if( stat(src, &st) != 0 )
+            ok = 0;
+        else if( S_ISDIR(st.st_mode) )
+            ok = copy_dir(src, dst);
+        else
+            ok = copy_file(src, dst);
+    }
+    closedir(dir);
+    return ok;
+}
+
 /** cp -r of the parts of the real tree Make this world's copy reads. */
 static int
 copy_tree_part(
     const char* scratch,
     const char* rel)
 {
-    char command[4000];
-    snprintf(command, sizeof(command), "mkdir -p '%s/%s' && cp -r '%s/%s/.' '%s/%s/'", scratch, rel, g_content, rel,
-        scratch, rel);
-    return system(command) == 0;
+    char from[1400];
+    char to[1400];
+
+    snprintf(from, sizeof(from), "%s/%s", g_content, rel);
+    snprintf(to, sizeof(to), "%s/%s", scratch, rel);
+    return copy_dir(from, to);
 }
 
 static void
@@ -441,12 +531,14 @@ test_make_copy(const char* scratch)
         "the arrow and its hash line: %s", plan.sources_text);
     {
         /* Do what the editor does: the bytes, then the lines. */
-        char command[4000];
+        char from[1400];
         char path[1400];
         FILE* f;
-        snprintf(command, sizeof(command), "mkdir -p '%s/server/scripts/torirs/replaces/areas/alkharid/scripts' && cp '%s/%s' '%s/%s'",
-            root, root, official, root, plan.copy);
-        CHECK(system(command) == 0, "copied byte for byte");
+        snprintf(path, sizeof(path), "%s/server/scripts/torirs/replaces/areas/alkharid/scripts", root);
+        snprintf(from, sizeof(from), "%s/%s", root, official);
+        CHECK(make_dirs(path), "the copy's folder is made");
+        snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
+        CHECK(copy_file(from, path), "copied byte for byte");
         snprintf(path, sizeof(path), "%s/pack/torirs/scripts.sources", root);
         f = fopen(path, "ab");
         assert(f);
