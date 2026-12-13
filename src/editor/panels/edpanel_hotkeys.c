@@ -74,6 +74,19 @@ hk_current_square(
     return 0;
 }
 
+/** After a Save all lands: a scratch square is not saved but placed, and
+ *  the Square map asks where (docs/MAPED_STATUS.md "Scratch squares"). */
+static void
+hk_saved(
+    struct EditorUi* ui,
+    int saved)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+
+    if( saved >= 0 && Editor_NewSquare_UnplacedScratch(ui, key) )
+        Editor_SquarePicker_Place(ui, key, 1);
+}
+
 static void
 hk_run_file(
     struct EditorUi* ui,
@@ -93,21 +106,9 @@ hk_run_file(
         Editor_Instance_Open(ui);
     else if( action == EDITOR_HK_FILE_SAVE_ALL )
     {
-        int const stale = edp_tables_dirty(ui);
-        int const saved = ui->editor ? Editor_SaveAll(ui->editor) : -1;
-        if( saved < 0 )
-            Editor_UiLog(ui, "editor: read-only session, nothing saved");
-        else
-        {
-            Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
-            edp_note_frozen_unsaved(ui);
-            if( stale && saved > 0 )
-                edp_note_tables_stale(ui);
-            /* A scratch square is not saved but placed: the Square map asks
-             * where (docs/MAPED_STATUS.md "Scratch squares"). */
-            if( Editor_NewSquare_UnplacedScratch(ui, key) )
-                Editor_SquarePicker_Place(ui, key, 1);
-        }
+        /* Never waits on the server: the outcome lands from the frame tick
+         * (hk_saved runs then). */
+        edp_save_all(ui, hk_saved);
     }
     else if( action == EDITOR_HK_FILE_SAVE_AS )
     {

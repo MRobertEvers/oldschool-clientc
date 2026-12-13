@@ -118,6 +118,57 @@ edp_note_frozen_unsaved(struct EditorUi* ui)
         unsaved, label[0] ? label : "this revision");
 }
 
+void
+edp_save_all(
+    struct EditorUi* ui,
+    void (*done)(struct EditorUi* ui, int saved))
+{
+    assert(ui);
+    if( !ui->editor )
+    {
+        Editor_UiLog(ui, "editor: read-only session, nothing saved");
+        return;
+    }
+    if( ui->save.running )
+    {
+        Editor_UiLog(ui, "editor: a save is already running");
+        return;
+    }
+    ui->save.tables_stale = edp_tables_dirty(ui);
+    ui->save.done = done;
+    if( !Editor_SaveAllBegin(ui->editor) )
+    {
+        Editor_UiLog(ui, "editor: nothing saved: the editor server does not answer");
+        return;
+    }
+    ui->save.running = 1;
+    edp_save_all_tick(ui);
+    if( ui->save.running )
+        Editor_UiStatus(ui, "Saving...");
+}
+
+void
+edp_save_all_tick(struct EditorUi* ui)
+{
+    int saved = -1;
+
+    assert(ui);
+    if( !ui->save.running || !ui->editor || !Editor_SaveAllTake(ui->editor, &saved) )
+        return;
+    ui->save.running = 0;
+    if( saved < 0 )
+        Editor_UiLog(ui, "editor: read-only session, nothing saved");
+    else
+    {
+        Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
+        edp_note_frozen_unsaved(ui);
+        if( ui->save.tables_stale && saved > 0 )
+            edp_note_tables_stale(ui);
+    }
+    if( ui->save.done )
+        ui->save.done(ui, saved);
+}
+
 int
 edp_tables_dirty(struct EditorUi* ui)
 {

@@ -91,6 +91,8 @@ struct Editor
     int history_intent;
     /** Between StrokeBegin and StrokeEnd: the facts join one group. */
     int history_stroke;
+    /** Editor_SaveAllBegin's request while it is in flight (0 none). */
+    uint32_t save_ticket;
 
     /** The view state this window draws and shares with its Client's other
      *  views (editor_view_state.h): its one writer path is
@@ -310,5 +312,26 @@ Editor_DrainRebuilds(
  */
 int
 Editor_SaveAll(struct Editor* editor);
+
+/**
+ * Editor_SaveAll without waiting: SAVE_ALL is sent and the window goes on
+ * drawing while the server writes. 1 when a save is running (this one, or
+ * one already in flight, which this joins), 0 when the link refused it. An
+ * embedded server answers inside this call, so its save is done on return.
+ */
+int
+Editor_SaveAllBegin(struct Editor* editor);
+
+/** 1 once the save Editor_SaveAllBegin started is done, with `*out_saved` as
+ *  Editor_SaveAll returns it (FACT_SAVED already applied to the mirror); 0
+ *  while it runs or when none was started. Never waits. */
+int
+Editor_SaveAllTake(
+    struct Editor* editor,
+    int* out_saved);
+
+/** 1 while a save begun by Editor_SaveAllBegin has not been taken. */
+int
+Editor_SaveAllRunning(const struct Editor* editor);
 
 #endif

@@ -958,6 +958,14 @@ struct EditorUi
 
     /** The pending action the save guard is asking about. */
     struct EditorUiGuard guard;
+    /** A Save all in flight (edp_save_all): what the save found before it
+     *  was sent, and what runs when its answer lands (edp_save_all_tick). */
+    struct
+    {
+        int running;
+        int tables_stale;
+        void (*done)(struct EditorUi* ui, int saved);
+    } save;
     /** The lane, for every module (the Lanes module fills it). */
     struct EditorUiLane lane;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */

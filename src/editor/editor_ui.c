@@ -4691,6 +4691,8 @@ Editor_UiTick(struct EditorUi* ui)
 
     assert(ui);
 
+    /* A Save all's answer lands even while the window is hidden. */
+    edp_save_all_tick(ui);
     if( !ui->visible )
         return;
     /* The grid follows the chrome's scale (8 px at 1x, 16 at 2x). */
