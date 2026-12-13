@@ -551,8 +551,9 @@ SQ_Z="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\2/')"
 BASE_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
 "$CTL" --port "$SESS_PORT" tile-height "$SQ_X" "$SQ_Z" 0 22 23 121 > "$SESS_LOGS/edit.log" 2>&1 || true
 "$CTL" --port "$SESS_PORT" save > "$SESS_LOGS/save.log" 2>&1 || true
-check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" != "$BASE_SUM" ] && echo 1 )" \
-    "a session's save writes the content tree itself"
+# On a world the square's first save is the world's own copy, maps/sess/.
+check "$( [ -f "$SCRATCH/maps/sess/$SQUARE_JM2" ] && [ "$(cksum < "$SCRATCH/maps/sess/$SQUARE_JM2")" != "$BASE_SUM" ] && echo 1 )" \
+    "a session's save writes the content tree itself (maps/sess/, the revconfig's own folder)"
 kill "$SESS_A_PID" 2>/dev/null || true
 wait "$SESS_A_PID" 2>/dev/null || true
 check "$( [ ! -e "$SESS_JSON" ] && echo 1 )" "a stopped session leaves no session.json"
@@ -561,7 +562,7 @@ check "$( ! ls "$SESS_REPO"/build/sessions/sess@*/session.lock > /dev/null 2>&1 
 kill "$SESS_C_PID" 2>/dev/null || true
 wait "$SESS_C_PID" 2>/dev/null || true
 rm -rf "$SESS_REPO" "$SESS_LOGS" "$SCRATCH/pack/sess" "$SCRATCH/pack/other" "$SCRATCH/configs/sess" \
-    "$SCRATCH/configs/other"
+    "$SCRATCH/configs/other" "$SCRATCH/maps/sess"
 
 echo "maped_daemon_test: $CHECKS checks, $FAILURES failures"
 [ "$FAILURES" -eq 0 ]

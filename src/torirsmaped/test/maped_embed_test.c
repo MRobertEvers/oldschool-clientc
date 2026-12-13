@@ -510,6 +510,9 @@ test_v1_peer(char const* scratch)
         char rev[64] = "";
         char root[1024] = "";
         char line[1400] = "";
+        char session_dir[1024] = "x";
+        char token[128] = "x";
+        uint32_t session_words = 0;
         uint32_t kind = 99;
         int const got = raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_WORLD;
         if( got )
@@ -521,8 +524,16 @@ test_v1_peer(char const* scratch)
             ToriRSMapEd_GetString(&reader, rev, sizeof(rev));
             ToriRSMapEd_GetString(&reader, root, sizeof(root));
             ToriRSMapEd_GetString(&reader, line, sizeof(line));
+            /* The session fields (torirs_maped_session.h): none here, a
+             * server over a bare tree says "" and zeros. */
+            ToriRSMapEd_GetString(&reader, session_dir, sizeof(session_dir));
+            for( int i = 0; i < 5; i++ )
+                session_words |= ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, token, sizeof(token));
         }
         check(got && ToriRSMapEd_ReaderDone(&reader), "REQ_WORLD is answered with one FACT_WORLD");
+        check(got && !session_dir[0] && session_words == 0 && !token[0],
+            "a server that is no session says no session folder, no ports and no token");
         check(kind == 0 && !world[0] && !label[0] && strcmp(rev, "t") == 0 && root[0] && strstr(line, "NO world"),
             "a server named no pack revconfig serves the tree: kind tree, no world, the tree's revision, its root");
     }
