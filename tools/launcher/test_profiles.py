@@ -1,10 +1,13 @@
+import contextlib
+import io
 import os
 import tempfile
 import unittest
 
 from .iniparse import Ini
 from .profiles import (LaunchError, Manifest, Profile,
-                       generate_resolved_manifest)
+                       generate_resolved_manifest, load_profile)
+from .services import build_services
 
 
 PROFILE_TEXT = """
@@ -132,6 +135,89 @@ class ResolvedManifestPathTest(unittest.TestCase):
                 os.path.normpath(
                     os.path.join(root, "content", "server", "scripts", "build")),
                 resolved.resolve_path(derived["out"]))
+
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))))
+
+
+class DaemonWorldTest(unittest.TestCase):
+    """torirsmaped is told the world its window's client revconfig names."""
+
+    def daemon(self, profile, out_dir):
+        manifest_path = generate_resolved_manifest(profile, out_dir)
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            built = build_services(
+                profile, Manifest.load(manifest_path),
+                os.path.relpath(manifest_path, REPO_ROOT), REPO_ROOT)
+        argv = [s for s in built if s.name == "torirsmaped"][0].argv
+        flag = argv[argv.index("--pack-revconfig") + 1] \
+            if "--pack-revconfig" in argv else None
+        return flag, stderr.getvalue()
+
+    def editor_profile(self, world, extra=""):
+        path = os.path.join(REPO_ROOT, "profiles", "test.ini")
+        return Profile(
+            "test", path,
+            Ini.loads(
+                "[profile]\n"
+                "world=%s\n"
+                "client=native\n"
+                "services=torirsmaped\n%s" % (world, extra), path),
+            REPO_ROOT)
+
+    def test_a_world_manifest_names_its_world(self):
+        with tempfile.TemporaryDirectory() as out:
+            flag, said = self.daemon(
+                self.editor_profile("manifests/manifest_torirs_mapeditor.ini"),
+                out)
+        self.assertEqual("pack_revconfig_torirs.ini", flag)
+        self.assertEqual("", said)
+
+    def test_a_labelled_revision_names_its_own_through_a_generated_copy(self):
+        # The real tcp profile overrides [editor:boot], so the daemon reads
+        # the copy in out/, whose client_revconfig= was re-expressed for it.
+        with tempfile.TemporaryDirectory() as out:
+            flag, said = self.daemon(
+                load_profile(REPO_ROOT, "osrs243-mapeditor-tcp"), out)
+        self.assertEqual("pack_revconfig_osrs243.ini", flag)
+        self.assertEqual("", said)
+
+    def test_no_pack_section_omits_the_flag_and_says_so_once(self):
+        with tempfile.TemporaryDirectory() as out:
+            flag, said = self.daemon(
+                load_profile(REPO_ROOT, "osrs242-mapeditor-tcp"), out)
+        self.assertIsNone(flag)
+        lines = said.splitlines()
+        self.assertEqual(1, len(lines))
+        self.assertIn("warning: torirsmaped starts with no world", lines[0])
+        # The manifest as authored, not the generated copy the run boots.
+        self.assertIn("manifests/manifest_osrs242_mapeditor.ini", lines[0])
+        self.assertIn(
+            "revconfig/osrs242/client_revconfig_osrs242.ini has no [pack]",
+            lines[0])
+
+    def test_the_profile_overrides_the_manifest(self):
+        with tempfile.TemporaryDirectory() as out:
+            flag, said = self.daemon(
+                self.editor_profile(
+                    "manifests/manifest_osrs243_mapeditor.ini",
+                    "[service:torirsmaped]\n"
+                    "pack_revconfig=pack_revconfig_torirs_extras.ini\n"),
+                out)
+        self.assertEqual("pack_revconfig_torirs_extras.ini", flag)
+        self.assertEqual("", said)
+
+    def test_the_pre_phase_8_key_is_refused(self):
+        with tempfile.TemporaryDirectory() as root:
+            world = os.path.join(root, "world.ini")
+            with open(world, "w", encoding="utf-8") as handle:
+                handle.write(
+                    "[ui:boot]\n"
+                    "revconfig_cache=../revconfig/osrs243/osrs243.ini\n")
+            with self.assertRaisesRegex(LaunchError, "was renamed"):
+                Manifest.load(world).pack_revconfig
 
 
 if __name__ == "__main__":

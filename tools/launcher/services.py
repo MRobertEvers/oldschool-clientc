@@ -21,6 +21,7 @@ before anything starts — see required_services().
 """
 
 import os
+import sys
 
 # Ports that are conventions rather than settings. Each is overridable in the
 # service's own section; these are the defaults the rest of the tree assumes.
@@ -292,6 +293,17 @@ def _build_torirsmaped(config, context):
     lane = config.get("lane") or manifest.editor_lane
     if lane:
         argv += ["--lane", lane]
+    # The world the daemon edits (editor/editor_alloc.h): the profile's, else
+    # the [pack] revconfig of the manifest's client revconfig -- the same name
+    # the window that dials this daemon gives Editor_AllocSetPackRevconfig.
+    # Without it the daemon has no world and writes a world's records into
+    # the labelled revision's files while the window shows the world's.
+    pack_revconfig = config.get("pack_revconfig") or manifest.pack_revconfig
+    if pack_revconfig:
+        argv += ["--pack-revconfig", pack_revconfig]
+    else:
+        _warn_no_world(manifest, context["profile"].world_path,
+                       context["repo_root"])
     return Service(
         name="torirsmaped",
         argv=argv,
@@ -301,6 +313,31 @@ def _build_torirsmaped(config, context):
         ready=("tcp", str(port)),
         description="map-editor daemon owning the content tree",
     )
+
+
+def _warn_no_world(manifest, world_path, repo_root):
+    """One line saying the daemon starts with no world, and why.
+
+    It names the manifest as authored (`world_path`), not a generated copy
+    of it: that is the file to go and edit.
+
+    Not an error: a client revconfig with no `[pack]` (osrs242's) is one
+    whose own client has no world either, so the two still agree. But no
+    value is invented for it, and the line names the file to give one."""
+    def shown(path):
+        return os.path.relpath(path, repo_root).replace(os.sep, "/")
+
+    client_revconfig = manifest.client_revconfig
+    if not client_revconfig:
+        why = "it names no [ui:boot] client_revconfig"
+    elif not os.path.isfile(client_revconfig):
+        why = "its client revconfig %s does not exist" % shown(client_revconfig)
+    else:
+        why = "its client revconfig %s has no [pack] revconfig" % shown(
+            client_revconfig)
+    print("launch: warning: torirsmaped starts with no world "
+          "(no --pack-revconfig): %s: %s"
+          % (shown(world_path), why), file=sys.stderr)
 
 
 BUILDERS = {
