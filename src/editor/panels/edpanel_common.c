@@ -226,10 +226,29 @@ edp_edits_tick(struct EditorUi* ui)
     if( ui->edits_wait.opening[0] )
     {
         /* An action found its document still on its way (edp_ensure_doc):
-         * said after the action's own refusal, which it explains. */
-        Editor_UiStatus(ui, "%.64s is still on its way from the editor server: do that again in a moment",
-            ui->edits_wait.opening);
+         * said after the action's own message, which it supersedes. */
+        Editor_UiStatus(ui, "Opening %.64s...%s", ui->edits_wait.opening,
+            ui->edits_wait.deferred_key[0] ? " (the action runs when it is in)" : "");
         ui->edits_wait.opening[0] = '\0';
+    }
+    if( ui->edits_wait.deferred_key[0] )
+    {
+        int const opened =
+            Editor_OpenDocAsync(ui->editor, (enum Editor_DocKind)ui->edits_wait.deferred_kind, ui->edits_wait.deferred_key);
+        if( opened != 0 )
+        {
+            int const widget = ui->edits_wait.deferred_widget_plus1 - 1;
+            int const action = ui->edits_wait.deferred_action_plus1 - 1;
+            ui->edits_wait.deferred_key[0] = '\0';
+            ui->edits_wait.deferred_widget_plus1 = 0;
+            ui->edits_wait.deferred_action_plus1 = 0;
+            if( opened < 0 )
+                Editor_UiStatus(ui, "The editor server cannot open the document that action needs; it did not run");
+            else if( widget >= 0 )
+                ui->chrome->activated = widget; /* dispatched on the next frame, as a click is */
+            else if( action >= 0 && ui->edits_wait.action_runner )
+                (void)ui->edits_wait.action_runner(ui, action);
+        }
     }
     {
         /* Documents on their way (a square of the scene, a record's layer):
@@ -318,10 +337,31 @@ edp_ensure_doc(
      * works when asked again once the document is in. */
     {
         int const opened = Editor_OpenDocAsync(ui->editor, kind, key);
+        if( opened == 0 && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
+        {
+            /* The action that asked is remembered (one: a newer one replaces
+             * it) and RUNS again when the document arrives (edp_edits_tick);
+             * meanwhile the status line says what it is waiting for. */
+            ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
+            ui->edits_wait.deferred_action_plus1 =
+                ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+            ui->edits_wait.deferred_kind = (int)kind;
+            snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
+        }
         if( opened == 0 )
             snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", key);
         return opened > 0;
     }
+}
+
+int
+edp_doc_on_its_way(
+    struct EditorUi* ui,
+    const char* key)
+{
+    assert(ui);
+    assert(key);
+    return ui->edits_wait.opening[0] && strcmp(ui->edits_wait.opening, key) == 0;
 }
 
 int

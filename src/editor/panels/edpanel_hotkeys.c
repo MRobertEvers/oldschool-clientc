@@ -547,8 +547,38 @@ hk_run_view_state(
     return 1;
 }
 
+static int
+hotkey_run(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action);
+
+static int
+hotkey_rerun(
+    struct EditorUi* ui,
+    int action)
+{
+    return Editor_HotkeyRun(ui, (enum Editor_HotkeyAction)action);
+}
+
 int
 Editor_HotkeyRun(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    int ran;
+
+    assert(ui);
+    /* Remembered while it runs (edp_ensure_doc): an action whose document is
+     * still on its way runs again when it arrives. */
+    ui->edits_wait.running_action_plus1 = (int)action + 1;
+    ui->edits_wait.action_runner = hotkey_rerun;
+    ran = hotkey_run(ui, action);
+    ui->edits_wait.running_action_plus1 = 0;
+    return ran;
+}
+
+static int
+hotkey_run(
     struct EditorUi* ui,
     enum Editor_HotkeyAction action)
 {

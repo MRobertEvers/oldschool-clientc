@@ -1036,6 +1036,20 @@ struct EditorUi
         int loading_total;
         /** A document an action needed and found still on its way. */
         char opening[96];
+        /** The action running now (a widget's activation, a hotkey action's
+         *  run), each + 1 (0 none): what edp_ensure_doc remembers when the
+         *  document it needs is still on its way. */
+        int activating_widget_plus1;
+        int running_action_plus1;
+        /** The one action waiting for its document (a newer one replaces
+         *  it): it RUNS again when the document arrives (edp_edits_tick). */
+        int deferred_widget_plus1;
+        int deferred_action_plus1;
+        int deferred_kind;
+        char deferred_key[96];
+        /** Runs a hotkey action again (set by Editor_HotkeyRun: this file's
+         *  readers link without the hotkeys module). */
+        int (*action_runner)(struct EditorUi* ui, int action);
     } edits_wait;
     /** The revconfig the server serves, for every module (Editor_UiTick
      *  files it from FACT_WORLD). */
