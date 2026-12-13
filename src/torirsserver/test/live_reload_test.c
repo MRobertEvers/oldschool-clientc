@@ -1241,12 +1241,17 @@ test_kind_classification(struct ToriRSServer* srv)
                                 RSCACHE_DAT2_CONFIG_KIND_STRUCT,   RSCACHE_DAT2_CONFIG_KIND_LOCS,
                                 RSCACHE_DAT2_CONFIG_KIND_OBJECT,   RSCACHE_DAT2_CONFIG_KIND_NPC,
                                 RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, RSCACHE_DAT2_CONFIG_KIND_OVERLAY,
-                                RSCACHE_DAT2_CONFIG_KIND_AREA };
+                                RSCACHE_DAT2_CONFIG_KIND_AREA,     RSCACHE_DAT2_CONFIG_KIND_ENUM,
+                                RSCACHE_DAT2_CONFIG_KIND_PARAMS };
     int all_live = 1;
 
     for( size_t i = 0; i < sizeof(live) / sizeof(live[0]); i++ )
         all_live &= ToriRSServer_ReloadConfigKindLive(live[i], why, sizeof(why)) == 1 && why[0] == '\0';
-    check(all_live, "kinds: seq, healthbar, struct, loc, obj, npc, underlay, overlay, mapelement are live");
+    check(all_live, "kinds: seq, healthbar, struct, loc, obj, npc, underlay, overlay, mapelement, enum, "
+                    "param are live");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_INV, why, sizeof(why)) == 0 &&
+              strstr(why, "size and scope"),
+          "kinds: inv is a restart, with its reason");
     check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_VARBIT, why, sizeof(why)) == 0 &&
               strstr(why, "varp layout"),
           "kinds: varbit is a restart, with its reason");

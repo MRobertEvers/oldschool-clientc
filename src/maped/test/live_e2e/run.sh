@@ -52,7 +52,8 @@
 #            superseded by the third), two generations, both applied
 #   scripts  a script edit Submitted scripts-only (the scope the debugger's
 #            launch asks for): saved, built, swapped, timed
-#   restart  an enum record changed (boot-only: RESTART_NEEDED) beside a spawn,
+#   restart  a varp record changed (boot-only: RESTART_NEEDED) beside an enum
+#            change (live) and a spawn,
 #            Submitted with `restart`: the build applies nothing, so the
 #            controlled restart runs -- the server tells the bot, saves it and
 #            stops; the lane boots on the new generation; the bot is back, the
@@ -519,7 +520,11 @@ fi
 # ---- restart: a boot-only change; nothing applied; Restart lane ----
 if part restart; then
     $ctl cfg-set enum:enum_3504 default "Unlimited (editor)" > "$dir/edit_enum.log" 2>&1
-    check "a field of the world's own enum_3504 is set" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
+    check "a field of the world's own enum_3504 is set (an enum reloads live now)" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
+    # The boot-only change: a field of the world's own varp_hw26 (players'
+    # varps are laid out by the varp records at boot).
+    $ctl cfg-set "varp:varp_hw26@$world/halloween2026/halloween2026.varp" protect yes > "$dir/edit_varp.log" 2>&1
+    check "a field of the world's own varp_hw26 is set (a restart by nature)" $(ok $?) "$(tail -1 "$dir/edit_varp.log")"
     $ctl spawn-add npc thistle_elder 3211 3235 0 > "$dir/edit_spawn2.log" 2>&1
     check "and a spawn beside it" $(ok $?) "$(tail -1 "$dir/edit_spawn2.log")"
     gen_running=$(built); gen_restart=$(next_gen)
@@ -535,7 +540,7 @@ if part restart; then
     say "Submit (restart) took ${restart_ms} ms: $(grep '^submit #.*: done' "$dir/run_restart.log" | tail -1)"
     check "Submit (restart): its build applied nothing, at the restart step" \
         $(ok $(echo "$run_done" | grep -q "step 8, 'nothing applied: the game server must restart"; echo $?)) "$run_done"
-    check "it names the changed kind (enum), the record and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config enum enum_3504 changed: read at boot'; echo $?)) \
+    check "it names the changed kind (varp), the record and why, and not the enum" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config varp varp_hw26 changed: read at boot' && ! grep 'restart needed' "$dir/run_restart.log" | grep -q 'config enum'; echo $?)) \
         "$(grep 'restart needed' "$dir/run_restart.log" | head -1)"
     check "the server told its players and stopped (CTL_RESTART)" \
         $(ok $(grep -q "restart: told 1 player(s); saving them and stopping" "$dir/run_restart.log"; echo $?)) \
