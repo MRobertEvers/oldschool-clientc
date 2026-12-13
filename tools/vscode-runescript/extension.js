@@ -474,17 +474,102 @@ function registerSync(context) {
       });
     }),
   );
+
+  // A world's compile set is read from its lists (scripts.sources, the pack
+  // revconfig, the group files and tables); an edit to one changes which
+  // files the index covers. A created or deleted script may enter or leave a
+  // folder line's walk. The server re-indexes on either.
+  const forward = (type) => (uri) =>
+    client.notify('workspace/didChangeWatchedFiles', { changes: [{ uri: uri.toString(), type }] });
+  for (const pattern of [
+    '**/pack/*/{scripts.sources,*.ini,*.pack}',
+    '**/pack/*/tables/*',
+    '**/*.{rs2,constant}',
+  ]) {
+    const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+    register(watcher);
+    register(watcher.onDidCreate(forward(1)));
+    if (!pattern.endsWith('{rs2,constant}')) register(watcher.onDidChange(forward(2)));
+    register(watcher.onDidDelete(forward(3)));
+  }
 }
 
 function currentSettings() {
   const configuration = vscode.workspace.getConfiguration('runescript');
   return {
+    world: configuration.get('world', 'auto'),
     diagnostics: {
       unknownSymbols: configuration.get('diagnostics.unknownSymbols', true),
       unknownLocals: configuration.get('diagnostics.unknownLocals', true),
       unknownNames: configuration.get('diagnostics.unknownNames', false),
     },
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* The world the index covers                                          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The server indexes one world: the files pack/<world>/scripts.sources and its
+ * pack revconfig name (tools/runescript-lsp/README.md, "Worlds"). The status
+ * bar says which, and a click picks another. VS Code cannot hold a setting's
+ * enum that depends on the workspace, so the choices are found here: every
+ * pack/<x>/ with a scripts.sources, plus "auto" (the tree's own revision's
+ * world) and "all" (the whole tree, as before worlds).
+ */
+let worldStatus = null;
+let worldInfo = null;
+
+function showWorld(info) {
+  worldInfo = info || null;
+  if (!worldStatus) return;
+  if (!worldInfo) {
+    worldStatus.hide();
+    return;
+  }
+  const name = worldInfo.mode === 'world' ? worldInfo.world : 'whole tree';
+  worldStatus.text = `$(globe) ${name}`;
+  worldStatus.tooltip =
+    `RuneScript index: ${worldInfo.mode === 'world' ? `world ${worldInfo.world}` : 'every file, no world'}` +
+    ` (asked for: ${worldInfo.requested}); ${worldInfo.files} files, ${worldInfo.names} names, ` +
+    `${worldInfo.indexMs} ms. Click to pick another world.`;
+  worldStatus.show();
+}
+
+async function discoverWorlds() {
+  const found = new Set((worldInfo && worldInfo.worlds) || []);
+  const lists = await vscode.workspace.findFiles('**/pack/*/scripts.sources', '**/node_modules/**', 64);
+  for (const uri of lists) found.add(path.basename(path.dirname(uri.fsPath)));
+  return [...found].sort();
+}
+
+async function selectWorld() {
+  const configuration = vscode.workspace.getConfiguration('runescript');
+  const current = configuration.get('world', 'auto');
+  const items = [
+    { label: 'auto', description: 'the tree\'s own revision\'s world (meta.ini rev_name)' },
+    ...(await discoverWorlds()).map((name) => ({ label: name, description: `pack/${name}/` })),
+    { label: 'all', description: 'every file in the tree, no world' },
+  ].map((item) => ({ ...item, picked: item.label === current }));
+  const choice = await vscode.window.showQuickPick(items, {
+    placeHolder: `RuneScript world (now ${current})`,
+  });
+  if (!choice || choice.label === current) return;
+  const target = vscode.workspace.workspaceFolders
+    ? vscode.ConfigurationTarget.Workspace
+    : vscode.ConfigurationTarget.Global;
+  await configuration.update('world', choice.label, target);
+}
+
+function ensureWorldStatus(context) {
+  if (worldStatus) return;
+  worldStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  worldStatus.command = 'runescript.selectWorld';
+  context.subscriptions.push(
+    worldStatus,
+    vscode.commands.registerCommand('runescript.selectWorld', selectWorld),
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -575,10 +660,20 @@ async function start(context) {
           (entry.severity || 1) - 1,
         );
         diagnostic.source = entry.source || 'runescript';
+        if (entry.code) diagnostic.code = entry.code;
+        // "world torirs compiles <copy> instead" links the copy.
+        if (entry.relatedInformation) {
+          diagnostic.relatedInformation = entry.relatedInformation.map(
+            (related) =>
+              new vscode.DiagnosticRelatedInformation(toLocation(related.location), related.message),
+          );
+        }
         return diagnostic;
       }),
     );
   });
+  ensureWorldStatus(context);
+  client.on('runescript/world', showWorld);
 
   client.on('window/logMessage', (params) => output.appendLine(params.message));
   client.on('window/showMessage', (params) => {
@@ -618,6 +713,7 @@ async function start(context) {
   }
 
   client.capabilities = (result && result.capabilities) || {};
+  showWorld((client.capabilities.experimental || {}).runescriptWorld);
   client.notify('initialized', {});
 
   let legend = null;
