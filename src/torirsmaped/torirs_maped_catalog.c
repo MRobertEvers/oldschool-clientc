@@ -6776,6 +6776,37 @@ cat_record_lookup(
     return -1;
 }
 
+/** A CATALOG_RECORD answer with no record: `status`, the request echoed,
+ *  no text, no sources, no fields. */
+static void
+cat_put_record_absent(
+    struct ToriRSMapEdBuf* out,
+    uint32_t status,
+    uint32_t kind,
+    int32_t id,
+    const char* name)
+{
+    ToriRSMapEd_PutU32(out, status);
+    ToriRSMapEd_PutU32(out, kind);
+    ToriRSMapEd_PutU32(out, (uint32_t)id);
+    ToriRSMapEd_PutString(out, name);
+    ToriRSMapEd_PutString(out, "");
+    ToriRSMapEd_PutU32(out, 0);
+    ToriRSMapEd_PutU32(out, 0);
+    ToriRSMapEd_PutU32(out, 0);
+}
+
+/** "Ask again once the index is whole" (EDITOR_HOST_BUSY). */
+static void
+cat_put_record_busy(
+    struct ToriRSMapEdBuf* out,
+    uint32_t kind,
+    int32_t id,
+    const char* name)
+{
+    cat_put_record_absent(out, EDITOR_HOST_BUSY, kind, id, name);
+}
+
 int
 ToriRSMapEdCatalog_HandleRecord(
     struct ToriRSMapEdCatalog* catalog,
@@ -6804,6 +6835,18 @@ ToriRSMapEdCatalog_HandleRecord(
     if( !ToriRSMapEd_ReaderDone(&reader) )
         return 0;
 
+    /* The warm build on its worker thread owns the index until it is done,
+     * and joining it here held the asking window for as long as the build
+     * had left: an in-process editor's Triggers "Show rows" froze its window
+     * for two to three minutes on a loaded machine, its UI thread in
+     * cat_warm_thread_join. BUSY instead, as a miss on a partial index
+     * already is: the asker tries again once the build is done
+     * (ToriRSMapEdCatalog_Building goes 0). */
+    if( ToriRSMapEdCatalog_Building(catalog) )
+    {
+        cat_put_record_busy(out, kind, id, name);
+        return 1;
+    }
     cat_request_index(catalog);
     record = cat_record_lookup(catalog, kind, id, name);
     if( record >= 0 && !cat_record_fresh(catalog, record) )
@@ -6817,14 +6860,10 @@ ToriRSMapEdCatalog_HandleRecord(
         /* A miss on the warm build's partial index is not "no such record":
          * BUSY, so the asker tries again once the index is whole (the spawn
          * preview held every name asked in the first seconds as not found). */
-        ToriRSMapEd_PutU32(out, ToriRSMapEdCatalog_Built(catalog) ? EDITOR_HOST_ABSENT : EDITOR_HOST_BUSY);
-        ToriRSMapEd_PutU32(out, kind);
-        ToriRSMapEd_PutU32(out, (uint32_t)id);
-        ToriRSMapEd_PutString(out, name);
-        ToriRSMapEd_PutString(out, "");
-        ToriRSMapEd_PutU32(out, 0);
-        ToriRSMapEd_PutU32(out, 0);
-        ToriRSMapEd_PutU32(out, 0);
+        if( ToriRSMapEdCatalog_Built(catalog) )
+            cat_put_record_absent(out, EDITOR_HOST_ABSENT, kind, id, name);
+        else
+            cat_put_record_busy(out, kind, id, name);
         return 1;
     }
 

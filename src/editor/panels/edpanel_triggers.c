@@ -98,6 +98,7 @@
  *  titles one subject is offered (its kind's and the "any" ones); the lines
  *  of the longest snippet. */
 #define TRIGGERS_SNIPPET_ROWS 10
+#define TRIGGERS_WARM_POLL_MS 250
 #define TRIGGERS_SNIPPETS_MAX 24
 #define TRIGGERS_SNIPPET_LINES_MAX 96
 /** How deep File mode lists a folder: a quest's folder holds configs/ and
@@ -109,6 +110,14 @@ static const char* const k_modes[] = { "Record / selection", "Name", "File" };
 struct TriggersPanel
 {
     int panel;
+    /** The server's catalog was still being read when the rows were asked
+     *  for (triggers_catalog_warming): the rebuild waits, and the tick asks
+     *  again, no more often than every TRIGGERS_WARM_POLL_MS. */
+    int warming;
+    int64_t warming_polled_ms;
+    /** The subject's record type is the catalog's to say, asked once the
+     *  catalog answers (triggers_set_subject was given none). */
+    int type_unresolved;
     int dropdown_mode;
     int input_subject;
     int input_file;
@@ -339,6 +348,38 @@ static int
 triggers_has_catalog(struct EditorUi* ui)
 {
     return ui->editor && ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG);
+}
+
+/**
+ * 1 while the server's catalog is still being read (its warm build), with
+ * how far it is in `out_done` of `out_of` KiB. A PROGRESS query never waits
+ * for the build; every other catalog request this panel makes (the trigger
+ * rows, a name's record type) would wait for it, and an editor that runs its
+ * server in process waits on its own UI thread: "Show rows" froze the window
+ * for minutes (2026-12-12). So the panel asks this first and waits by
+ * ticking instead.
+ */
+static int
+triggers_catalog_warming(
+    struct EditorUi* ui,
+    uint32_t* out_done,
+    uint32_t* out_of)
+{
+    struct EditorHost_CatalogPage page;
+    int warming;
+
+    *out_done = 0;
+    *out_of = 0;
+    if( !triggers_has_catalog(ui) )
+        return 0;
+    memset(&page, 0, sizeof(page));
+    warming = Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "",
+                  TORIRSMAPED_CATALOG_PROGRESS, 0, 1, &page) == EDITOR_HOST_OK
+              && (page.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) != 0;
+    *out_done = page.progress_done;
+    *out_of = page.progress_total;
+    Editor_HostCatalogPageFree(&page);
+    return warming;
 }
 
 /** A TEXT document of `rel` open in this mirror, or NULL. */
@@ -980,6 +1021,38 @@ triggers_rebuild(
     char edited[EDITOR_SCRIPT_PATH_MAX];
     const struct Editor_TextDoc* doc = NULL;
 
+    {
+        int64_t const now = ui->chrome->now_ms;
+        uint32_t done;
+        uint32_t of;
+
+        /* Still warming: asked again by the tick (dirty stays set), at most
+         * every TRIGGERS_WARM_POLL_MS. */
+        if( self->warming && now - self->warming_polled_ms < TRIGGERS_WARM_POLL_MS )
+            return;
+        self->warming_polled_ms = now;
+        self->warming = triggers_catalog_warming(ui, &done, &of);
+        if( self->warming )
+        {
+            char text[TORIRS_CHROME_LABEL_MAX];
+            self->dirty = 1;
+            self->row_count = 0;
+            ToriRSChrome_VListSetCount(ui->chrome, self->list_rows, 0);
+            if( of > 0 )
+                snprintf(text, sizeof(text), "reading the catalog (%u of %u KiB): rows follow", done, of);
+            else
+                snprintf(text, sizeof(text), "reading the catalog: the rows follow when it is done");
+            triggers_status(ui, self, text);
+            return;
+        }
+    }
+    if( self->type_unresolved )
+    {
+        char found[8];
+        triggers_type_of(ui, self->subject, found, sizeof(found));
+        snprintf(self->type, sizeof(self->type), "%s", found);
+        self->type_unresolved = 0;
+    }
     self->dirty = 0;
     self->picked_row = -1;
     if( self->mode == EDITOR_TRIGGERS_FILE && self->file[0] )
@@ -1050,14 +1123,11 @@ triggers_set_subject(
     const char* type,
     const char* name)
 {
-    char found[8];
-
-    if( !type || !type[0] )
-    {
-        triggers_type_of(ui, name, found, sizeof(found));
-        type = found;
-    }
-    snprintf(self->type, sizeof(self->type), "%s", type);
+    (void)ui;
+    /* With no type given the catalog says it, asked by the rebuild once the
+     * catalog answers without waiting (triggers_catalog_warming). */
+    snprintf(self->type, sizeof(self->type), "%s", type ? type : "");
+    self->type_unresolved = !self->type[0];
     snprintf(self->subject, sizeof(self->subject), "%s", name);
     self->file[0] = '\0';
     self->dirty = 1;
