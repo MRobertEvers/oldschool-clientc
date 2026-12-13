@@ -2658,10 +2658,11 @@ app_map_editor_collision_inspect(
     int level,
     struct EditorCollInspect* out)
 {
-    static struct EditorCollLocIn locs[256];
+    static struct EditorCollLocIn locs[1024];
     struct World* world = app->world;
     int count = 0;
     int loading = 0;
+    int dropped = 0;
     int settings[4] = { 0, 0, 0, 0 };
     int flags = -1;
     int sx;
@@ -2689,7 +2690,7 @@ app_map_editor_collision_inspect(
             struct Editor_Square const* square = Editor_DocFindSquare(&app->map_editor->session->doc, mx, mz);
             if( !square || !square->loaded )
                 continue;
-            for( int i = 0; i < square->loc_count && count < (int)(sizeof(locs) / sizeof(locs[0])); i++ )
+            for( int i = 0; i < square->loc_count; i++ )
             {
                 struct Editor_Loc const* l = &square->locs[i];
                 int const ax = mx * 64 + l->x;
@@ -2699,8 +2700,22 @@ app_map_editor_collision_inspect(
                 if( ax < x - EDITOR_COLL_INSPECT_REACH || ax > x + 1 || az < z - EDITOR_COLL_INSPECT_REACH
                     || az > z + 1 )
                     continue;
+                /* Only the cache levels that can collide on `level` (itself,
+                 * or the one above under a bridge). The loop stopped at the
+                 * array's 256 before: in Lumbridge castle's dense square the
+                 * locs of all four levels within reach passed it, and the
+                 * chairs (chair_redseat, 5614) late in the .jl2 were never
+                 * looked at -- the 22 "unexplained" tiles. */
+                if( l->level != level && l->level != level + 1 )
+                    continue;
+                if( count >= (int)(sizeof(locs) / sizeof(locs[0])) )
+                {
+                    dropped++;
+                    continue;
+                }
                 struct ToriRS_Location* child;
                 int resolved = l->loc_id;
+                int hidden = 0;
                 if( !app->provider )
                     continue;
                 cfg = CacheProvider_LocationGet(app->provider, l->loc_id);
@@ -2737,7 +2752,13 @@ app_map_editor_collision_inspect(
                                 asked = 1;
                             }
                         loading += asked;
-                        continue;
+                        if( asked )
+                            continue;
+                        /* Every variant is resident and the chain still says
+                         * none: hidden by its vars now. Listed (resolved -1,
+                         * stamping nothing) so the inspection shows it. */
+                        hidden = 1;
+                        resolved = l->loc_id;
                     }
                     if( resolved >= 0 && resolved != l->loc_id )
                         child = CacheProvider_LocationGet(app->provider, resolved);
@@ -2764,6 +2785,12 @@ app_map_editor_collision_inspect(
                 in->blockwalk = child->blocks_walk;
                 in->blockrange = child->blocks_projectiles;
                 in->active = child->is_interactive;
+                if( hidden )
+                {
+                    in->resolved_id = -1;
+                    in->blockwalk = 0;
+                    in->blockrange = 0;
+                }
                 /* The client's record arrives with breakroutefinding already
                  * folded in (dat2_config_loc.h declared_blocks_*); the field
                  * itself is the server's. */
@@ -2777,6 +2804,7 @@ app_map_editor_collision_inspect(
     }
     EditorColl_Inspect(x, z, level, settings, flags, locs, count, out);
     out->records_loading = loading;
+    out->dropped += dropped;
     /* The loaded window's outer ring holds collision_map_reset's sentinel,
      * not the map: say so instead of calling every bit unexplained. */
     if( world->collision_maps[level]
