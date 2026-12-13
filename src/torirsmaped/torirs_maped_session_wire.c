@@ -261,6 +261,8 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     struct ToriRSMapEdSessionState state;
     int pids[3] = { 0, 0, 0 };
     const char* name;
+    int play_pid;
+    int play_port;
     long long const now = (long long)live_now_ms();
 
     assert(maped);
@@ -276,9 +278,14 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     if( maped->jobs->have_link && maped->jobs->link.ctx )
         ToriRSMapEd_LiveLinkNativePids(&maped->jobs->link, pids);
     name = session_state_name(maped);
+    play_pid = maped->jobs->play_pid;
+    play_port = play_pid > 0 ? ToriRSMapEd_PlayAgentPort() : 0;
     if( pids[0] == maped->session_server_pid && maped->jobs->pair_built == maped->session_generation
-        && strcmp(name, maped->session_state) == 0 )
+        && strcmp(name, maped->session_state) == 0 && play_pid == maped->session_play_pid
+        && play_port == maped->session_play_port )
         return;
+    maped->session_play_pid = play_pid;
+    maped->session_play_port = play_port;
     maped->session_written_ms = now;
     maped->session_server_pid = pids[0];
     maped->session_generation = maped->jobs->pair_built;
@@ -288,6 +295,9 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     state.server_pid = pids[0];
     state.pair_generation = maped->jobs->pair_built;
     state.server_state = name;
+    state.play_pid = play_pid;
+    state.play_agent_port = play_port;
+    state.play_agent_port_file = play_pid > 0 ? ToriRSMapEd_PlayAgentPortFile() : "";
     if( !ToriRSMapEdSession_WriteState(maped->session_info, &state) )
         TORIRS_ERR("torirsmaped: session: cannot write %s/session.json: %s\n", maped->session_info->dir,
             strerror(errno));

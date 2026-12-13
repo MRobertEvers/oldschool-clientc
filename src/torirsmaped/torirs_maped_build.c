@@ -714,9 +714,9 @@ ToriRSMapEd_BuildCommand(
             job->what == TORIRSMAPED_BUILD_QUEST_SCAFFOLD ? "maped-quest-scaffold" : "maped-quest-gate", "");
         build_arg(out, "MAPED_QUEST=%s%s", job->quest, "");
         build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
-    /* The session's own object folder: its tools, not the makefile's default. */
-    if( lane->obj_base[0] )
-        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
+        /* The session's own object folder: its tools, not the makefile's default. */
+        if( lane->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
         return 1;
     }
@@ -731,9 +731,9 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "--no-print-directory%s%s", "", "");
         build_arg(out, "maped-script-check%s%s", "", "");
         build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
-    /* The session's own object folder: its tools, not the makefile's default. */
-    if( lane->obj_base[0] )
-        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
+        /* The session's own object folder: its tools, not the makefile's default. */
+        if( lane->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
         build_arg(out, "MAPED_CHECK_DIR=%s/check%s", lane->live_dir, "");
         /* On a world, Check compiles what the world compiles (its
          * scripts.sources), as RUN's build does. */

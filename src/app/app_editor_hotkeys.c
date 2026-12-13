@@ -677,8 +677,15 @@ app_hk_recent_tick(
     }
     if( app_mapeditor_state(app)->hotkeys.recent_state == 1 )
     {
+        int revconfig_new;
         if( !app_mapeditor_state(app)->hotkeys.recent_load.done )
             return;
+        /* The revconfig this window opened, when the file does not say it
+         * yet: written, as a change is. */
+        revconfig_new = ui->recent.revconfig[0]
+                        && (!app_mapeditor_state(app)->hotkeys.recent_load.found
+                            || strcmp(app_mapeditor_state(app)->hotkeys.recent_load.recent.revconfig,
+                                   ui->recent.revconfig) != 0);
         if( app_mapeditor_state(app)->hotkeys.recent_load.found )
         {
             /* Squares opened before the file landed (the boot's) stay in
@@ -692,13 +699,16 @@ app_hk_recent_tick(
                 if( Editor_RecentEntry(&ui->recent, i, &mx, &mz, storage, (int)sizeof(storage)) )
                     Editor_RecentNote(&merged, mx, mz, storage);
             }
+            /* The revconfig this window opened is newer than the file's. */
+            if( ui->recent.revconfig[0] )
+                snprintf(merged.revconfig, sizeof(merged.revconfig), "%s", ui->recent.revconfig);
             merged.serial = ui->recent.serial + 1;
             ui->recent = merged;
             Editor_UiLog(ui, "editor: %d recent square(s) and the %s camera scheme from %s", ui->recent.count,
                 Editor_CameraSchemeName(ui->recent.camera_scheme), app_mapeditor_state(app)->hotkeys.recent_path);
         }
-        app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
-        app_mapeditor_state(app)->hotkeys.recent_loaded_serial = ui->recent.serial;
+        app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial - (revconfig_new ? 1u : 0u);
+        app_mapeditor_state(app)->hotkeys.recent_loaded_serial = ui->recent.serial - (revconfig_new ? 1u : 0u);
         app_mapeditor_state(app)->hotkeys.recent_state = 2;
         return;
     }

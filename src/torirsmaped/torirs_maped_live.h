@@ -595,6 +595,15 @@ ToriRSMapEd_PlayLauncherNative(
 void
 ToriRSMapEd_PlayAgentFollow(const char* agent_port_file);
 
+/* What ToriRSMapEd_PlayAgentFollow was told, in the environment
+ * (TORIRSMAPED_PLAY_AGENT_FILE, unset when off): an editor server started as
+ * the window's child process (editor_server_child.h) starts the session's
+ * play clients, and calls ToriRSMapEd_PlayAgentFollow with it at start
+ * (torirs_maped_main.c), so a window driven by an agent gets play clients it
+ * can drive too. The play client's port is in the session's session.json
+ * ("play"). */
+#define TORIRSMAPED_PLAY_AGENT_ENV "TORIRSMAPED_PLAY_AGENT_FILE"
+
 /** The agent port file of the play client last started here ("" when it was
  *  started without one, or none was started). */
 const char*

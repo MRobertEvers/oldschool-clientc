@@ -91,6 +91,11 @@ struct ToriRSMapEdSessionState
     uint32_t pair_generation;
     /** "building", "booting", "running", "stopped", "failed". */
     const char* server_state;
+    /** The play client this server started (0 none), its agent port (0
+     *  none, or not listening yet) and that port's file ("" none). */
+    int play_pid;
+    int play_agent_port;
+    const char* play_agent_port_file;
 };
 
 /** The port names, as session.json and ports.ini spell them. */
@@ -164,6 +169,12 @@ ToriRSMapEdSession_WriteState(
  *  that is gone (ports.ini stays, for the logs it explains). */
 void
 ToriRSMapEdSession_Ended(const struct ToriRSMapEdSessionInfo* info);
+
+/** The editor server port of the live session `info`'s folder already holds
+ *  (its session.json's ports.maped, while pids.torirsmaped runs), else 0:
+ *  what a second window joins (docs/MAPED_SESSIONS.md "Joining"). */
+int
+ToriRSMapEdSession_LivePort(const struct ToriRSMapEdSessionInfo* info);
 
 /** 1 while process `pid` runs (a pid we cannot ask about counts as running). */
 int

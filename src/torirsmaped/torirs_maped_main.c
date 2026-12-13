@@ -368,14 +368,28 @@ serve_forever(
     struct ToriRSMapEdListener* listener)
 {
     int had_editor = 0;
+    int parent_said = 0;
 
     while( !g_daemon_stop )
     {
+        /* The editor that started it is gone: stop, unless other windows
+         * joined the session (docs/MAPED_SESSIONS.md "Joining"): it is
+         * theirs now, and it stops when the last of them closes. */
         if( !parent_alive() )
         {
-            fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
-                g_parent_pid);
-            return;
+            if( daemon_connections(maped) == 0 )
+            {
+                fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
+                    g_parent_pid);
+                return;
+            }
+            if( !parent_said )
+            {
+                fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; the %d window(s) "
+                                "that joined keep the session\n",
+                    g_parent_pid, daemon_connections(maped));
+                parent_said = 1;
+            }
         }
         /* An editor's own server (--parent-pid) leaves when the editor's
          * connections have all closed: the editor closing says BYE, and the
@@ -537,15 +551,28 @@ main(
         return 1;
     /* Port 0 asked the kernel for one: everything below says the real one. */
     port = ToriRSMapEd_ListenerPort(listener);
-    if( port_file && !write_port_file(port_file, port) )
+    /* A session's port is said once the session is open: a window must not
+     * dial a server that is about to refuse its revconfig and leave (it joins
+     * the live session the refusal names instead). */
+    if( port_file && !revconfig && !write_port_file(port_file, port) )
     {
         fprintf(stderr, "torirsmaped: --port-file %s: %s\n", port_file, strerror(errno));
         return 1;
     }
 
     /* Builds, the session's servers and the play client start through this
-     * platform's spawner (posix_spawn, or CreateProcess in a job object). */
+     * platform's spawner (posix_spawn, or CreateProcess in a job object), and
+     * end with this process however it ends: a SIGKILLed editor server's
+     * game server must not hold the session's ports with nobody to stop it. */
+    LaunchSessions_EndChildrenWithParent(1);
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
+    /* The window that started this server is driven by an agent: so are the
+     * play clients this server starts ("-": it listens without a port file). */
+    {
+        const char* play_agent = getenv(TORIRSMAPED_PLAY_AGENT_ENV);
+        if( play_agent && play_agent[0] )
+            ToriRSMapEd_PlayAgentFollow(strcmp(play_agent, "-") == 0 ? "" : play_agent);
+    }
     if( revconfig && repo_root )
     {
         /* An editor session (torirs_maped_session.h): its folder is the live
@@ -580,9 +607,27 @@ main(
         setenv("TORIRSMAPED_LIVE_DEBUG_TOKEN", session.debug_token, 1);
         if( !ToriRSMapEd_OpenSession(&maped, &session, why, sizeof(why)) )
         {
+            /* The revconfig has a live session already: a second editor
+             * SERVER on it is refused, but the window that started this one
+             * joins that session instead (its port in the refusal file). */
+            int const join = ToriRSMapEdSession_LivePort(&session);
+            char said[1500];
             fprintf(stderr, "torirsmaped: %s\n", why);
-            write_refusal(port_file, why);
+            if( join > 0 )
+            {
+                snprintf(said, sizeof(said), "join=%d\n%s", join, why);
+                fprintf(stderr, "torirsmaped: the window joins that session (its editor server on 127.0.0.1:%d)\n",
+                    join);
+            }
+            else
+                snprintf(said, sizeof(said), "%s", why);
+            write_refusal(port_file, said);
             return 3;
+        }
+        if( port_file && !write_port_file(port_file, port) )
+        {
+            fprintf(stderr, "torirsmaped: --port-file %s: %s\n", port_file, strerror(errno));
+            return 1;
         }
         fprintf(stderr,
             "torirsmaped: session %s%s: folder %s, ports game %d js5 %d io %d debug %d (ports.ini, session.json)\n",

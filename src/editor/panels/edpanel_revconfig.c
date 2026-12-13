@@ -46,6 +46,9 @@
 #define REVCONFIG_LIST_ROWS 8
 /* How often a running job or a pending question is asked about again. */
 #define REVCONFIG_POLL_MS 250
+/* How often the open list asks for its rows again: a session's first pair
+ * building, another session opening or closing, show without a reopen. */
+#define REVCONFIG_STATES_REFRESH_MS 2000
 /* A name must stay unchanged this long before its dry run is asked for. */
 #define REVCONFIG_PREVIEW_SETTLE_MS 350
 
@@ -76,6 +79,7 @@ struct RevconfigPanel
     int shown;
     /** STATES asked (0 none in flight). */
     uint32_t states_ticket;
+    uint64_t states_asked_ms;
     struct ToriRSMapEdRcStates states;
     int states_known;
     /** The rows Find leaves, as indices into states.rows. */
@@ -200,7 +204,22 @@ revconfig_when(
         strftime(out, out_size, "%d %b %H:%M", &local);
 }
 
-/** "open here", "open in pid 1234", "not built", "built today 14:05". */
+/** Open in this window's session (building its first pair or not). */
+static int
+revconfig_here(const struct ToriRSMapEdRcState* row)
+{
+    return row->state == TORIRSMAPED_RC_OPEN_HERE || (row->state == TORIRSMAPED_RC_BUILDING && row->pid == 0);
+}
+
+/** Open in another live session, which Open joins. */
+static int
+revconfig_elsewhere(const struct ToriRSMapEdRcState* row)
+{
+    return row->state == TORIRSMAPED_RC_OPEN_ELSEWHERE || (row->state == TORIRSMAPED_RC_BUILDING && row->pid > 0);
+}
+
+/** "open here", "open in pid 1234", "not built", "built today 14:05",
+ *  "open here, building its first pair". */
 static void
 revconfig_state_text(
     const struct ToriRSMapEdRcState* row,
@@ -209,7 +228,11 @@ revconfig_state_text(
 {
     char when[32];
 
-    if( row->state == TORIRSMAPED_RC_OPEN_HERE )
+    if( row->state == TORIRSMAPED_RC_BUILDING && row->pid == 0 )
+        snprintf(out, out_size, "open here, building its first pair");
+    else if( row->state == TORIRSMAPED_RC_BUILDING )
+        snprintf(out, out_size, "building its first pair in another session (pid %d)", (int)row->pid);
+    else if( row->state == TORIRSMAPED_RC_OPEN_HERE )
         snprintf(out, out_size, "open here");
     else if( row->state == TORIRSMAPED_RC_OPEN_ELSEWHERE )
         snprintf(out, out_size, "open in another session (pid %d)", (int)row->pid);
@@ -240,9 +263,9 @@ revconfig_row_text(
     char mark = ' ';
 
     revconfig_state_text(row, state, sizeof(state));
-    if( row->state == TORIRSMAPED_RC_OPEN_HERE )
+    if( revconfig_here(row) )
         mark = TORIRS_CHROME_CELL_MARK_ACCENT;
-    else if( row->state == TORIRSMAPED_RC_OPEN_ELSEWHERE || !row->client_revconfig )
+    else if( revconfig_elsewhere(row) || !row->client_revconfig )
         mark = TORIRS_CHROME_CELL_MARK_ALERT;
     snprintf(out, out_size,
         TORIRS_CHROME_CELL_NO_SPRITE TORIRS_CHROME_CELL_SEP_STR "%s" TORIRS_CHROME_CELL_SEP_STR
@@ -359,11 +382,9 @@ revconfig_detail(
     else if( !row )
         snprintf(line, sizeof(line), self->shown_count ? "Pick a revconfig, then Open (or press Enter)."
                                                        : "Nothing matches Find.");
-    else if( row->state == TORIRSMAPED_RC_OPEN_HERE )
-        snprintf(line, sizeof(line), "%s is open in this window.", row->name);
-    else if( row->state == TORIRSMAPED_RC_OPEN_ELSEWHERE )
-        snprintf(line, sizeof(line), "%s is open in another editor session (pid %d): close that one first.",
-            row->name, (int)row->pid);
+    else if( revconfig_here(row) )
+        snprintf(line, sizeof(line), "%s is open in this window%s.", row->name,
+            row->state == TORIRSMAPED_RC_BUILDING ? " (building its first pair: its game server starts after)" : "");
     else if( !row->client_revconfig )
         snprintf(line, sizeof(line), "%s has no revconfig/%s/client_revconfig_%s.ini in this repository.", row->name,
             row->name, row->name);
@@ -372,6 +393,13 @@ revconfig_detail(
         snprintf(line, sizeof(line), "%s opens read-only: Jagex's cache, client side frozen. New from %s makes an "
                                      "editable copy.",
             row->name, row->name);
+        can_open = 1;
+    }
+    else if( revconfig_elsewhere(row) )
+    {
+        snprintf(line, sizeof(line), "%s is open in another editor session (pid %d): Open joins it, and this "
+                                     "window's session ends.",
+            row->name, (int)row->pid);
         can_open = 1;
     }
     else
@@ -402,6 +430,7 @@ revconfig_ask_states(
 
     if( !host || self->states_ticket )
         return;
+    self->states_asked_ms = revconfig_now_ms();
     self->states_ticket = Editor_HostMapEdRequestBegin(host, TORIRSMAPED_REQ_REVCONFIG_STATES, NULL, 0, 0);
 }
 
@@ -954,6 +983,8 @@ revconfig_tick(
         return;
     }
     revconfig_take_states(ui, self);
+    if( !self->states_ticket && revconfig_now_ms() - self->states_asked_ms >= REVCONFIG_STATES_REFRESH_MS )
+        revconfig_ask_states(ui, self);
     {
         const char* find = ToriRSChrome_Text(ui->chrome, self->input_find);
         if( strcmp(find ? find : "", self->find_last) != 0 )

@@ -30,6 +30,7 @@
 #include "input/torirs_input.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "engine/png_decode.h"
 #include "miniz.h"
 #include "platform/platform_window.h"
 #include "torirsmaped/torirs_maped.h"
@@ -1028,35 +1029,36 @@ agent_png_whole(
 }
 
 /**
- * Turn the captured BMP into the file that was asked for: the `rect` cut out
- * of it, as PNG when the path says so. Returns 1 with the picture's size, or
- * 0 with `why` saying what stopped it.
+ * Write the file that was asked for from a whole frame: the `rect` cut out of
+ * it, as PNG when the path says so. `pixels` are B, G, R, A bytes (a BMP's,
+ * or 0xAARRGGBB words on this little-endian machine), rows bottom-up when
+ * `bottom_up` (a BMP's order). `source` is the file the frame came from; when
+ * it is `path` itself (a BMP shot with no cut) there is nothing to write.
+ * Returns 1 with the picture's size, or 0 with `why` saying what stopped it.
  */
 static int
-agent_shot_write(
+agent_shot_encode(
     struct AgentOp* op,
+    const char* source,
+    const unsigned char* pixels,
+    int width,
+    int height,
+    int bottom_up,
     int* out_w,
     int* out_h,
     char* why,
     size_t why_size)
 {
-    const char* capture = op->text;
     const char* path = op->path;
     int const png = op->ints[0];
     int const cropped = op->ints[1];
-    unsigned char* pixels = NULL;
-    int width = 0;
-    int height = 0;
     int x = 0;
     int y = 0;
     int w;
     int h;
 
-    if( !agent_bmp_read(capture, &width, &height, &pixels) )
-    {
-        snprintf(why, why_size, "the captured frame at %s could not be read back", capture);
-        return 0;
-    }
+    assert(source);
+    assert(pixels);
     w = width;
     h = height;
     if( cropped )
@@ -1067,7 +1069,6 @@ agent_shot_write(
         h = op->ints[5];
         if( x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height )
         {
-            ToriMem_Free(ToriMem_Net(), pixels);
             snprintf(why, why_size, "\"rect\" [%d, %d, %d, %d] is not inside the %d x %d picture", x, y, w, h, width,
                 height);
             return 0;
@@ -1088,8 +1089,8 @@ agent_shot_write(
         assert(rgb);
         for( int row = 0; row < h; row++ )
         {
-            /* The BMP's rows run bottom-up. */
-            const unsigned char* src = pixels + ((size_t)(height - 1 - (y + row)) * (size_t)width + (size_t)x) * 4;
+            int const line = bottom_up ? height - 1 - (y + row) : y + row;
+            const unsigned char* src = pixels + ((size_t)line * (size_t)width + (size_t)x) * 4;
             unsigned char* dst = rgb + (size_t)row * (size_t)w * 3;
             for( int col = 0; col < w; col++ )
             {
@@ -1110,19 +1111,19 @@ agent_shot_write(
         mz_free(encoded);
         if( !written )
         {
-            ToriMem_Free(ToriMem_Net(), pixels);
             snprintf(why, why_size, "%s could not be written (does its folder exist?)", path);
             return 0;
         }
     }
-    else if( cropped )
+    else if( strcmp(source, path) != 0 )
     {
         int* argb = ToriMem_Alloc(ToriMem_Net(), (size_t)w * (size_t)h * sizeof(int));
 
         assert(argb);
         for( int row = 0; row < h; row++ )
         {
-            const unsigned char* src = pixels + ((size_t)(height - 1 - (y + row)) * (size_t)width + (size_t)x) * 4;
+            int const line = bottom_up ? height - 1 - (y + row) : y + row;
+            const unsigned char* src = pixels + ((size_t)line * (size_t)width + (size_t)x) * 4;
             for( int col = 0; col < w; col++ )
                 argb[(size_t)row * (size_t)w + (size_t)col] = (int)(((unsigned)src[col * 4 + 3] << 24)
                                                                     | ((unsigned)src[col * 4 + 2] << 16)
@@ -1133,12 +1134,85 @@ agent_shot_write(
         ToriMem_Free(ToriMem_Net(), argb);
     }
     /* else: the capture went straight to `path`. */
-    ToriMem_Free(ToriMem_Net(), pixels);
-    if( strcmp(capture, path) != 0 )
-        remove(capture);
     *out_w = w;
     *out_h = h;
     return 1;
+}
+
+/** agent_shot_encode from the window's captured BMP (op->text). */
+static int
+agent_shot_write(
+    struct AgentOp* op,
+    int* out_w,
+    int* out_h,
+    char* why,
+    size_t why_size)
+{
+    unsigned char* pixels = NULL;
+    int width = 0;
+    int height = 0;
+    int ok;
+
+    if( !agent_bmp_read(op->text, &width, &height, &pixels) )
+    {
+        snprintf(why, why_size, "the captured frame at %s could not be read back", op->text);
+        return 0;
+    }
+    ok = agent_shot_encode(op, op->text, pixels, width, height, 1, out_w, out_h, why, why_size);
+    ToriMem_Free(ToriMem_Net(), pixels);
+    if( strcmp(op->text, op->path) != 0 )
+        remove(op->text);
+    return ok;
+}
+
+/**
+ * agent_shot_encode from the renderer's read-back PNG (op->text), for a shot
+ * the read-back cannot write itself: a cut, or a BMP. The PNG is removed.
+ */
+static int
+agent_shot_from_readback(
+    struct AgentOp* op,
+    int* out_w,
+    int* out_h,
+    char* why,
+    size_t why_size)
+{
+    FILE* file = fopen(op->text, "rb");
+    unsigned char* data;
+    uint32_t* pixels = NULL;
+    long size;
+    int width = 0;
+    int height = 0;
+    int ok;
+
+    if( !file )
+    {
+        snprintf(why, why_size, "the renderer's read-back at %s could not be opened", op->text);
+        return 0;
+    }
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) <= 0 || size > 256L * 1024 * 1024
+        || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        snprintf(why, why_size, "the renderer's read-back at %s could not be read", op->text);
+        return 0;
+    }
+    data = ToriMem_Alloc(ToriMem_Net(), (size_t)size);
+    assert(data);
+    ok = fread(data, 1, (size_t)size, file) == (size_t)size;
+    fclose(file);
+    ok = ok && PngDecode_Argb(ToriMem_Net(), data, (int)size, &width, &height, &pixels);
+    ToriMem_Free(ToriMem_Net(), data);
+    if( !ok )
+    {
+        snprintf(why, why_size, "the renderer's read-back at %s could not be decoded", op->text);
+        return 0;
+    }
+    ok = agent_shot_encode(
+        op, op->text, (const unsigned char*)pixels, width, height, 0, out_w, out_h, why, why_size);
+    ToriMem_Free(ToriMem_Net(), pixels);
+    remove(op->text);
+    return ok;
 }
 
 /** 1 when `a` and `b` name one file, '/' and '\\' alike (the read-back
@@ -1194,23 +1268,38 @@ shot_step(
             char const* slash = strrchr(op->path, '/');
             char const* backslash = strrchr(op->path, '\\');
 
+            char name[AGENT_OP_TEXT];
+            /* The read-back writes PNG, the whole frame: a PNG with no cut
+             * is written where it was asked; a cut or a BMP is made from a
+             * PNG beside it (agent_shot_from_readback). */
+            int const direct = op->ints[0] && !op->ints[1];
+
             if( backslash && (!slash || backslash > slash) )
                 slash = backslash;
-            if( !op->ints[0] || op->ints[1] || !slash )
+            if( !slash )
             {
                 Agent_ReplyError(ctx,
                     "this window cannot capture what it presents (an SDL window presenting through OpenGL, a hidden "
                     "or minimised D3D9 window, or a window with no game area); the renderer's read-back can: give "
-                    "an absolute .png \"path\" and no \"rect\"");
+                    "an absolute \"path\"");
                 return 1;
             }
             snprintf(dir, sizeof(dir), "%.*s", (int)(slash - op->path), op->path);
-            if( !App_RequestScreenshot(ctx->app, dir, slash + 1, written, (int)sizeof(written)) || !written[0] )
+            if( direct )
+                snprintf(name, sizeof(name), "%s", slash + 1);
+            else
+            {
+                snprintf(op->text, sizeof(op->text), "%s.readback.png", op->path);
+                snprintf(name, sizeof(name), "%s.readback.png", slash + 1);
+                remove(op->text);
+            }
+            op->ints[6] = !direct;
+            if( !App_RequestScreenshot(ctx->app, dir, name, written, (int)sizeof(written)) || !written[0] )
             {
                 Agent_ReplyError(ctx, "the renderer's read-back refused %s (the client log says why)", op->path);
                 return 1;
             }
-            if( !agent_same_path(written, op->path) )
+            if( !agent_same_path(written, direct ? op->path : op->text) )
             {
                 /* Cut to the screenshot slot's folder or name limit: the
                  * picture goes to `written`, which is not what was asked. */
@@ -1235,20 +1324,33 @@ shot_step(
         int surface_w;
         int surface_h;
 
-        if( !agent_png_whole(op->path, &png_w, &png_h) )
+        const char* target = op->ints[6] ? op->text : op->path;
+
+        if( !agent_png_whole(target, &png_w, &png_h) )
         {
             if( ctx->now_ms < op->deadline_ms )
                 return 0;
-            Agent_ReplyError(ctx, "the renderer's read-back did not reach %s within %d ms", op->path,
+            Agent_ReplyError(ctx, "the renderer's read-back did not reach %s within %d ms", target,
                 AGENT_SHOT_TIMEOUT_MS);
             return 1;
+        }
+        if( op->ints[6] )
+        {
+            char why[AGENT_OP_TEXT + 128];
+
+            if( !agent_shot_from_readback(op, &png_w, &png_h, why, sizeof(why)) )
+            {
+                remove(op->text);
+                Agent_ReplyError(ctx, "%s", why);
+                return 1;
+            }
         }
         Agent_SurfaceSize(&surface_w, &surface_h);
         w = Agent_ReplyBegin(ctx);
         AgentJsonW_KStr(w, "path", op->path);
         AgentJsonW_KInt(w, "w", png_w);
         AgentJsonW_KInt(w, "h", png_h);
-        AgentJsonW_KStr(w, "format", "png");
+        AgentJsonW_KStr(w, "format", op->ints[0] ? "png" : "bmp");
         /* Not what the window shows: the frame before it is placed, scaled
          * or letterboxed. */
         AgentJsonW_KStr(w, "source", "renderer");
@@ -1406,6 +1508,7 @@ verb_shot(struct AgentCtx* ctx)
     op->ints[3] = rect[1];
     op->ints[4] = rect[2];
     op->ints[5] = rect[3];
+    op->ints[6] = 0;
     op->phase = SHOT_SETTLE;
     /* Two frames first, so what the request before this one caused has been
      * drawn and presented. */

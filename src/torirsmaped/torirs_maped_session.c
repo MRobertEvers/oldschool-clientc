@@ -520,6 +520,15 @@ ToriRSMapEdSession_WriteState(
     session_json_string(out, info->debug_token);
     fprintf(out, " },\n  \"pair_generation\": %u,\n  \"server\": ", (unsigned)state->pair_generation);
     session_json_string(out, state->server_state);
+    if( state->play_pid > 0 )
+    {
+        /* The play client; its agent port when the window that opened the
+         * session was driven by an agent (torirs_maped_live.h). */
+        fprintf(out, ",\n  \"play\": { \"pid\": %d, \"agent_port\": %d, \"agent_port_file\": ", state->play_pid,
+            state->play_agent_port);
+        session_json_string(out, state->play_agent_port_file ? state->play_agent_port_file : "");
+        fprintf(out, " }");
+    }
     fprintf(out, "\n}\n");
     if( fclose(out) != 0 || !session_commit(info, "session.json", temp) )
         return 0;
@@ -676,4 +685,42 @@ ToriRSMapEdSession_LinkDirectory(
 #else
     return symlink(target, link_path) == 0;
 #endif
+}
+
+/** The integer after `"key": ` in `text` (0 when absent). */
+static int
+session_json_int(
+    const char* text,
+    const char* key)
+{
+    char pattern[64];
+    const char* at;
+
+    snprintf(pattern, sizeof(pattern), "\"%s\": ", key);
+    at = strstr(text, pattern);
+    return at ? atoi(at + strlen(pattern)) : 0;
+}
+
+int
+ToriRSMapEdSession_LivePort(const struct ToriRSMapEdSessionInfo* info)
+{
+    char path[TORIRSMAPED_SESSION_PATH + 32];
+    char text[4096];
+    size_t got;
+    FILE* file;
+    int pid;
+
+    assert(info);
+    assert(info->dir[0]);
+    snprintf(path, sizeof(path), "%s/session.json", info->dir);
+    file = fopen(path, "rb");
+    if( !file )
+        return 0;
+    got = fread(text, 1, sizeof(text) - 1, file);
+    fclose(file);
+    text[got] = '\0';
+    pid = session_json_int(text, "torirsmaped");
+    if( pid <= 0 || !ToriRSMapEdSession_PidAlive(pid) )
+        return 0;
+    return session_json_int(text, "maped");
 }

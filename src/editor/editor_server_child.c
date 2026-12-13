@@ -157,6 +157,35 @@ EditorServerChild_Wanted(
 #endif
 }
 
+/** 1 when this window is driven through an agent port: --agent-port or
+ *  --agent-port-file among its arguments, or TORIRS_AGENT_PORT[_FILE] in its
+ *  environment (read before the agent server takes them back). The file, when
+ *  one is named, in `out_file`. */
+static int
+child_agent_args(const char** out_file)
+{
+    const char* agent_port = getenv("TORIRS_AGENT_PORT");
+    const char* agent_file = getenv("TORIRS_AGENT_PORT_FILE");
+
+    assert(out_file);
+    for( int i = 1; g_argv && i + 1 < g_argc; i++ )
+    {
+        if( strcmp(g_argv[i], "--agent-port") == 0 )
+            agent_port = g_argv[i + 1];
+        else if( strcmp(g_argv[i], "--agent-port-file") == 0 )
+            agent_file = g_argv[i + 1];
+    }
+    *out_file = agent_file && agent_file[0] ? agent_file : NULL;
+    return (agent_port && agent_port[0]) || (agent_file && agent_file[0]);
+}
+
+int
+EditorServerChild_AgentDriven(void)
+{
+    const char* file;
+    return child_agent_args(&file);
+}
+
 int
 EditorServerChild_Start(
     struct EditorServerChild* child,
@@ -186,8 +215,19 @@ EditorServerChild_Start(
      * are its siblings). */
     child_mkdir("build");
     child_mkdir("build/maped_server");
-    snprintf(child->port_file, sizeof(child->port_file), "build/maped_server/editor_%d.port", (int)child_getpid());
-    snprintf(child->log_path, sizeof(child->log_path), "build/maped_server/editor_%d.log", (int)child_getpid());
+    /* A window's later servers (File > Open revconfig in place) get names of
+     * their own: the server it left may still be writing the first log. */
+    {
+        static int started;
+        char suffix[16] = "";
+        if( started > 0 )
+            snprintf(suffix, sizeof(suffix), "_%d", started);
+        started++;
+        snprintf(child->port_file, sizeof(child->port_file), "build/maped_server/editor_%d%s.port",
+            (int)child_getpid(), suffix);
+        snprintf(child->log_path, sizeof(child->log_path), "build/maped_server/editor_%d%s.log", (int)child_getpid(),
+            suffix);
+    }
     remove(child->port_file);
     {
         char refused[1100];
@@ -249,6 +289,26 @@ EditorServerChild_Start(
         }
     }
 
+    /* This window is driven through an agent port (--agent-port, or
+     * TORIRS_AGENT_PORT): so are the play clients the session starts. The
+     * agent server listens only after the boot that starts this child, so
+     * the window's own arguments say it (torirs_maped_live.h
+     * TORIRSMAPED_PLAY_AGENT_ENV; "-" is a port without a file). */
+    {
+        const char* agent_file = NULL;
+        if( child_agent_args(&agent_file) )
+        {
+            char assignment[1100];
+            snprintf(assignment, sizeof(assignment), "TORIRSMAPED_PLAY_AGENT_FILE=%s",
+                agent_file && agent_file[0] ? agent_file : "-");
+#ifdef _WIN32
+            _putenv(assignment);
+#else
+            setenv("TORIRSMAPED_PLAY_AGENT_FILE", assignment + strlen("TORIRSMAPED_PLAY_AGENT_FILE="), 1);
+#endif
+        }
+    }
+
     result = spawner->spawn(spawner->context, argv, child_environ, child->log_path, 0, &child->pid,
         &child->process_group);
     if( result != 0 )
@@ -271,9 +331,9 @@ EditorServerChild_Port(struct EditorServerChild* child)
     int signal_number = 0;
 
     assert(child);
-    assert(child->pid > 0);
     if( child->port > 0 )
         return child->port;
+    assert(child->pid > 0);
     in = fopen(child->port_file, "rb");
     if( in )
     {
@@ -289,6 +349,20 @@ EditorServerChild_Port(struct EditorServerChild* child)
     }
     if( spawner->reap_child(spawner->context, child->pid, 0, &exit_code, &signal_number) )
     {
+        char refusal[1400];
+        /* Its revconfig has a live session: this window joins it (one
+         * editor server, one game server, several windows). */
+        if( EditorServerChild_Refusal(child, refusal, sizeof(refusal)) && strncmp(refusal, "join=", 5) == 0
+            && atoi(refusal + 5) > 0 )
+        {
+            child->port = atoi(refusal + 5);
+            child->joined = 1;
+            TORIRS_REPORT("editor: revconfig %s is open in another window: this window joins its session (editor "
+                          "server on 127.0.0.1:%d)\n",
+                child->world, child->port);
+            child->pid = 0;
+            return child->port;
+        }
         if( !EditorServerChild_Refusal(child, NULL, 0) )
             TORIRS_ERR("editor: the editor server (pid %d) exited (code %d, signal %d) before it listened; see %s\n",
                 child->pid, exit_code, signal_number, child->log_path);
@@ -336,6 +410,44 @@ EditorServerChild_Stop(struct EditorServerChild* child)
 #endif
     }
     TORIRS_REPORT("editor: the editor server (pid %d) stopped\n", child->pid);
+    remove(child->port_file);
+    child->pid = 0;
+}
+
+void
+EditorServerChild_Leave(struct EditorServerChild* child)
+{
+    struct LaunchSessions_Spawner const* spawner = LaunchSessions_SystemSpawner();
+    int exit_code = 0;
+    int signal_number = 0;
+    int64_t const until = LaunchSessions_MonotonicMs(NULL) + 3000;
+
+    /* null-sentinel: a teardown, like free(NULL) */
+    if( !child || child->pid <= 0 )
+        return;
+    /* This window said BYE: a server with no other window ends itself
+     * (cleanly: the game server stopped, session.json removed). */
+    while( !spawner->reap_child(spawner->context, child->pid, 0, &exit_code, &signal_number) )
+    {
+        if( LaunchSessions_MonotonicMs(NULL) > until )
+        {
+            /* Still up: other windows joined it. It is theirs now; it ends
+             * when the last of them closes (its own rule). */
+            (void)LaunchSessions_DetachChild(child->pid);
+            TORIRS_REPORT("editor: the editor server (pid %d) is left running: it stays for any other window in its "
+                          "session and ends itself when none is left\n",
+                child->pid);
+            child->pid = 0;
+            return;
+        }
+#ifdef _WIN32
+        Sleep(20);
+#else
+        usleep(20 * 1000);
+#endif
+    }
+    TORIRS_REPORT("editor: the editor server (pid %d) stopped with this window, the last in its session\n",
+        child->pid);
     remove(child->port_file);
     child->pid = 0;
 }

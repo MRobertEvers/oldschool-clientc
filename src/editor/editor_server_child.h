@@ -52,6 +52,9 @@ struct EditorServerChild
     int port;
     /** The revconfig it was asked to open ("" none: a bare tree). */
     char world[64];
+    /** 1: no child of ours runs: the revconfig's live session was joined
+     *  (`port` is that session's editor server). */
+    int joined;
 };
 
 /** The torirsmaped to start: $TORIRS_MAPED_BINARY, else `torirsmaped` (or
@@ -86,6 +89,12 @@ EditorServerChild_Start(
     const char* repo_root,
     const char* pack_revconfig,
     int read_only);
+
+/** This window closes (after its BYE): a server no other window uses ends
+ *  itself, and is reaped; one that other windows joined is left running for
+ *  them (on Windows taken out of the reach of this process's job). */
+void
+EditorServerChild_Leave(struct EditorServerChild* child);
 
 /** 1 when the child refused to open (another editor holds its revconfig, or
  *  the revconfig does not exist), with the sentence in `out` (may be NULL). */
@@ -122,6 +131,12 @@ EditorServerChild_SetArgv(
  */
 int
 EditorServerChild_RelaunchAtExit(const char* client_revconfig);
+
+/** 1 when this window is driven through an agent port (--agent-port,
+ *  --agent-port-file, TORIRS_AGENT_PORT[_FILE]); asked at boot, before the
+ *  agent server takes the variables back. */
+int
+EditorServerChild_AgentDriven(void);
 
 /** The port the child listens on, > 0, once it has said; 0 while it has not;
  *  -1 when it exited first or did not say within two minutes (the reason and

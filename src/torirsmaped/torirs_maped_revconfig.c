@@ -652,6 +652,25 @@ rc_session_pid(const char* session_dir)
     return pid;
 }
 
+/** 1 when `session_dir`/session.json says its game server is "building"
+ *  (the session's first pair, before any game server). */
+static int
+rc_session_building(const char* session_dir)
+{
+    char path[TORIRSMAPED_SESSION_PATH + 32];
+    size_t length = 0;
+    char* text;
+    int building;
+
+    snprintf(path, sizeof(path), "%s/session.json", session_dir);
+    text = rc_read_file(path, &length);
+    if( !text )
+        return 0;
+    building = strstr(text, "\"server\": \"building\"") != NULL;
+    free(text);
+    return building;
+}
+
 /** The newest pair generation's time under `session_dir`/pair/, 0 none. */
 static int64_t
 rc_newest_pair(const char* session_dir)
@@ -781,9 +800,11 @@ rc_states(
                 row->built_unix = rc_newest_pair(dir);
                 if( row->state != TORIRSMAPED_RC_OPEN_HERE && pid > 0 && ToriRSMapEdSession_PidAlive(pid) )
                 {
-                    row->state = TORIRSMAPED_RC_OPEN_ELSEWHERE;
+                    row->state = rc_session_building(dir) ? TORIRSMAPED_RC_BUILDING : TORIRSMAPED_RC_OPEN_ELSEWHERE;
                     row->pid = pid;
                 }
+                else if( row->state == TORIRSMAPED_RC_OPEN_HERE && strcmp(maped->session_state, "building") == 0 )
+                    row->state = TORIRSMAPED_RC_BUILDING;
                 else if( row->state != TORIRSMAPED_RC_OPEN_HERE && row->built_unix > 0 )
                     row->state = TORIRSMAPED_RC_BUILT;
             }

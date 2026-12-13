@@ -20,6 +20,20 @@ Editor_RecentInit(struct Editor_Recent* recent)
     memset(recent, 0, sizeof(*recent));
 }
 
+void
+Editor_RecentSetRevconfig(
+    struct Editor_Recent* recent,
+    const char* name)
+{
+    assert(recent);
+    assert(name);
+    assert(name[0]);
+    if( strcmp(recent->revconfig, name) == 0 )
+        return;
+    snprintf(recent->revconfig, sizeof(recent->revconfig), "%s", name);
+    recent->serial++;
+}
+
 static void
 recent_key(
     int map_x,
@@ -193,7 +207,7 @@ Editor_RecentDecode(
     char const* text = data;
     int at = 0;
     int taken = 0;
-    /* 0 none, 1 [recent], 2 [camera]. */
+    /* 0 none, 1 [recent], 2 [camera], 3 [revconfig]. */
     int section = 0;
 
     assert(recent);
@@ -224,6 +238,8 @@ Editor_RecentDecode(
                 section = 1;
             else if( strcmp(body, "[camera]") == 0 )
                 section = 2;
+            else if( strcmp(body, "[revconfig]") == 0 )
+                section = 3;
             else
                 section = 0;
             continue;
@@ -247,6 +263,10 @@ Editor_RecentDecode(
             recent->count++;
             taken++;
         }
+        else if( section == 3 && strcmp(body, "last") == 0 )
+            snprintf(recent->revconfig, sizeof(recent->revconfig), "%s", eq);
+        else if( section == 3 && strcmp(body, "reopen") == 0 )
+            recent->reopen_off = atoi(eq) == 0;
         else if( section == 2 && strcmp(body, "scheme") == 0 )
         {
             int const scheme = Editor_CameraSchemeParse(eq);
@@ -263,7 +283,7 @@ Editor_RecentEncode(
     char** out_data,
     int* out_size)
 {
-    int const cap = 64 + EDITOR_RECENT_MAX * (EDITOR_DOC_KEY_MAX + 16) + 64;
+    int const cap = 64 + EDITOR_RECENT_MAX * (EDITOR_DOC_KEY_MAX + 16) + 64 + 128;
     char* buffer;
     int used = 0;
 
@@ -277,6 +297,10 @@ Editor_RecentEncode(
         used += snprintf(buffer + used, (size_t)(cap - used), "square = %s\n", recent->keys[i]);
     used += snprintf(buffer + used, (size_t)(cap - used), "[camera]\nscheme = %s\n",
         Editor_CameraSchemeName(recent->camera_scheme));
+    used += snprintf(buffer + used, (size_t)(cap - used), "[revconfig]\n");
+    if( recent->revconfig[0] )
+        used += snprintf(buffer + used, (size_t)(cap - used), "last = %s\n", recent->revconfig);
+    used += snprintf(buffer + used, (size_t)(cap - used), "reopen = %d\n", recent->reopen_off ? 0 : 1);
     assert(used < cap);
     *out_data = buffer;
     *out_size = used;

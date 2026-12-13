@@ -1309,6 +1309,25 @@ test_ergonomics(void)
     CHECK(!Editor_RecentParseKey("m50", &mx, &mz, storage, (int)sizeof(storage))
               && !Editor_RecentParseKey("x50_50", &mx, &mz, storage, (int)sizeof(storage)),
         "a key is m<x>_<z>");
+    /* [revconfig]: the revconfig last open and whether a start reopens it
+     * (app.c app_editor_reopen_last). */
+    Editor_RecentInit(&recent);
+    CHECK(recent.reopen_off == 0 && !recent.revconfig[0], "a start reopens the last revconfig by default");
+    {
+        uint32_t const serial = recent.serial;
+        Editor_RecentSetRevconfig(&recent, "torirs_extras");
+        Editor_RecentSetRevconfig(&recent, "torirs_extras");
+        CHECK(recent.serial == serial + 1, "the revconfig bumps the serial once, when it changes");
+    }
+    Editor_RecentEncode(&recent, &data, &size);
+    CHECK(data && strstr(data, "[revconfig]\nlast = torirs_extras\nreopen = 1\n"), "the file says it");
+    CHECK(Editor_RecentDecode(&again, data, size) == 0 && strcmp(again.revconfig, "torirs_extras") == 0
+              && again.reopen_off == 0,
+        "and decodes to it");
+    ToriMem_Free(ToriMem_Process(), data);
+    CHECK(Editor_RecentDecode(&again, "[revconfig]\nreopen = 0\n", 23) == 0 && !again.revconfig[0]
+              && again.reopen_off == 1,
+        "reopen = 0 keeps the manifest's");
     CHECK(Editor_RecentPath() && strcmp(Editor_RecentPath(), EDITOR_RECENT_DEFAULT_PATH) == 0,
         "the file is editor_recent.ini beside the layout");
 }
