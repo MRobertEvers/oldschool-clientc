@@ -5285,17 +5285,15 @@ test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs
 # structurally cannot â that the same protocol works between processes, and
 # that one Client's selection never reaches another's.
 #
-# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy.
-ifeq ($(OS),Windows_NT)
-test-torirsmaped-daemon:
-	@echo "test-torirsmaped-daemon: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
+# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy. On Windows it
+# runs under Git Bash's sh like the rest of the recipes (no fork, no fake
+# binaries: only the real daemon and torirsmapedctl, and the lanes' links
+# checked as "the same file", which a hard link is).
 test-torirsmaped-daemon: torirsmaped torirsmapedctl
 	sh torirsmaped/test/maped_daemon_test.sh \
-		$(OBJ_DIR)/torirsmaped $(OBJ_DIR)/torirsmapedctl \
+		$(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmapedctl$(PLATFORM_EXE_SUFFIX) \
 		$(OBJ_DIR)/maped_daemon_scratch \
 		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
-endif
 
 # Convex hull (ToriDraw): the silhouette a loc highlight is drawn from, plus the
 # degenerate shapes real footprints produce -- edge-on, collinear, duplicated
