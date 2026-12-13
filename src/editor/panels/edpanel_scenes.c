@@ -246,15 +246,19 @@ scenes_submit(
     const char* label)
 {
     int const own_stroke = !ui->tools.stroke_open;
-    int const applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    int applied_before;
     int applied = 0;
+
+    /* The history is read once the edits still pending have landed. */
+    Editor_Settle(ui->editor);
+    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
 
     assert(commands);
     assert(count > 0);
     if( own_stroke )
     {
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
     }
     /* Stop at the first refusal: the commands after it were planned against
      * the text it would have left. */
@@ -267,6 +271,7 @@ scenes_submit(
         /* Half a rename (the new row without the old one gone) is not a
          * scene edit: the step goes back whole, as the instance helper's
          * does. Inside someone else's stroke the edits stay in that step. */
+        Editor_Settle(ui->editor);
         if( own_stroke && Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
             (void)Editor_Undo(ui->editor);
         Editor_UiStatus(ui, "%s refused: the authority refused edit %d of %d%s", label, applied + 1, count,

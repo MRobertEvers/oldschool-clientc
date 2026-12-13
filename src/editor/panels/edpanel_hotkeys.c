@@ -314,6 +314,10 @@ hk_run_edit(
         int const steps = ui->editor ? Editor_Undo(ui->editor) : 0;
         if( steps > 0 )
             Editor_UiStatus(ui, "Undo: reverted %d edit%s", steps, steps == 1 ? "" : "s");
+        else if( steps < 0 )
+            /* The server is slow: the answer's count is said when it comes
+             * (edp_edit_report); the window does not wait for it. */
+            Editor_UiStatus(ui, "Undo: waiting for the editor server...");
         else
             Editor_UiStatus(ui, "Nothing to undo");
         return 1;
@@ -323,6 +327,8 @@ hk_run_edit(
         int const steps = ui->editor ? Editor_Redo(ui->editor) : 0;
         if( steps > 0 )
             Editor_UiStatus(ui, "Redo: reapplied %d edit%s", steps, steps == 1 ? "" : "s");
+        else if( steps < 0 )
+            Editor_UiStatus(ui, "Redo: waiting for the editor server...");
         else
             Editor_UiStatus(ui, "Nothing to redo");
         return 1;

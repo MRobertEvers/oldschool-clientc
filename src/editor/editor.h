@@ -35,6 +35,42 @@ struct RSCache;
  *  ceiling; a single edit dirties at most four. */
 #define EDITOR_REBUILD_QUEUE_MAX 64
 
+/** Intents of this window not yet answered, history marks included (editor.c
+ *  "the edit queue"). A stroke is a few entries however many tiles it
+ *  touches; past this the server is minutes behind and an edit is refused
+ *  with a status line rather than queued. */
+#define EDITOR_INTENTS_MAX 1024
+
+enum Editor_IntentKind
+{
+    EDITOR_INTENT_CMD = 1,
+    EDITOR_INTENT_UNDO,
+    EDITOR_INTENT_REDO,
+    /** History marks: no request; applied when they reach the head, so the
+     *  row boundaries and names fall between the right echoes. */
+    EDITOR_INTENT_MARK_BREAK,
+    EDITOR_INTENT_MARK_VERB,
+};
+
+struct Editor_Intent
+{
+    /** The request's ticket; 0 for a mark. */
+    uint32_t ticket;
+    unsigned char kind;
+    /** CMD: issued inside a stroke (later commands of the stroke join it). */
+    unsigned char in_stroke;
+    /** MARK_BREAK's label ("" none) or MARK_VERB's verb. */
+    char text[EDITOR_HISTORY_LABEL_MAX];
+};
+
+/** What an answer that came after its call returned said, for the window's
+ *  status line (Editor_SetEditReport). */
+typedef void (*Editor_EditReportFn)(
+    void* ctx,
+    enum Editor_IntentKind kind,
+    enum EditorHost_Status status,
+    int count);
+
 struct Editor
 {
     /** The mirror. The authoritative document is the server's. */
@@ -93,6 +129,27 @@ struct Editor
     int history_stroke;
     /** Editor_SaveAllBegin's request while it is in flight (0 none). */
     uint32_t save_ticket;
+
+    /** The edit queue (editor.c): a ring of EDITOR_INTENTS_MAX, oldest at
+     *  `intent_first`; `intent_open` 1 while the head's history bracket is
+     *  open (its echoes are arriving). */
+    struct Editor_Intent* intents;
+    int intent_first;
+    int intent_count;
+    int intent_open;
+    /** Requests among them (marks excluded), and when the oldest unanswered
+     *  one was issued (ms, 0 none). */
+    int intents_waiting;
+    double intents_since_ms;
+    /** The intent the current Apply / Undo / Redo call issued: answered
+     *  inside the call (an embedded server), its result is returned rather
+     *  than reported. */
+    uint32_t watch_ticket;
+    int watch_done;
+    enum EditorHost_Status watch_status;
+    uint32_t watch_extra;
+    Editor_EditReportFn edit_report;
+    void* edit_report_ctx;
 
     /** The view state this window draws and shares with its Client's other
      *  views (editor_view_state.h): its one writer path is
@@ -220,12 +277,22 @@ Editor_CopyRecord(
     int* out_id);
 
 /**
- * Apply an edit: submit it to the authority, and on acceptance apply its
- * echo to the mirror, mark dirty, and queue the squares it invalidates —
+ * Apply an edit: submit it to the authority; its echo, when it comes back,
+ * changes the mirror, marks it dirty and queues the squares it invalidates —
  * the same three effects the local apply used to have, now guaranteed to
  * match every other client's, because everyone applied the same echo.
  *
- * Returns 1 when the authority accepted the command.
+ * Never waits (design "Debugging while editing": the window does not stall
+ * on its server). The command is sent and the wire pumped once: a server in
+ * this process has answered by then, so the echo is applied when this
+ * returns, as it always was; a server in its own process answers on a later
+ * frame (Editor_PumpFacts). Edits apply in the order they were issued,
+ * whatever their answers' timing; a refusal that comes later is reported
+ * (Editor_SetEditReport).
+ *
+ * Returns 1 when the command was sent (and, when answered already, was
+ * accepted); 0 when it was refused at once, or the link is gone, or the
+ * server is EDITOR_INTENTS_MAX intents behind.
  */
 int
 Editor_Apply(
@@ -233,12 +300,48 @@ Editor_Apply(
     const struct Editor_Cmd* command);
 
 /** Undo/redo the newest history group ON THE SERVER — the history is the
- *  authority's, shared by every client. Returns the commands reverted. */
+ *  authority's, shared by every client. Never waits: the commands reverted
+ *  when answered at once (0: nothing to undo), or -1 while the answer is
+ *  still to come (Editor_SetEditReport says how many it reverted). An Undo
+ *  issued behind pending edits undoes after them. */
 int
 Editor_Undo(struct Editor* editor);
 
 int
 Editor_Redo(struct Editor* editor);
+
+/** This window's requests the server has not answered yet (marks excluded),
+ *  and for how many ms the oldest of them has waited (0 when none). */
+int
+Editor_EditsPending(
+    const struct Editor* editor,
+    int* out_waited_ms);
+
+/**
+ * Wait until every edit issued so far is answered and its echo applied: for
+ * the few callers that must read the result in the same frame (a builder
+ * that undoes its half-made step on failure, the History panel's jump). A
+ * wait, reported in the log past TORIRS_MAPED_BLOCK_WARN_MS; no wait at all
+ * when nothing is pending.
+ */
+void
+Editor_Settle(struct Editor* editor);
+
+/** Where the answers that arrive after their call returned are told (a
+ *  refused edit, an Undo's count). NULL stops. */
+void
+Editor_SetEditReport(
+    struct Editor* editor,
+    Editor_EditReportFn report,
+    void* ctx);
+
+/** A labelled row boundary for an intent whose commands do not say what it
+ *  was ("New trigger ..."): Editor_HistoryBreak, in order with the edits
+ *  still pending. */
+void
+Editor_HistoryLabel(
+    struct Editor* editor,
+    const char* label);
 
 /** Group every command until StrokeEnd into one undo step (a brush drag). */
 void

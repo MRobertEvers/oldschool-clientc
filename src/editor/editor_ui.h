@@ -1019,6 +1019,14 @@ struct EditorUi
         int tables_stale;
         void (*done)(struct EditorUi* ui, int saved);
     } save;
+    /** Edits the editor server has not answered (edp_edits_tick): 1 once the
+     *  status line said the window is waiting, so it says it once per wait,
+     *  and how many were pending then. */
+    struct
+    {
+        int said;
+        int count;
+    } edits_wait;
     /** The lane, for every module (the Lanes module fills it). */
     struct EditorUiLane lane;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */

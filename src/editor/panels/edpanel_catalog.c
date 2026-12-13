@@ -1938,10 +1938,22 @@ Editor_Catalog_RecordName(
     if( ui->editor && ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
         struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &record) == EDITOR_HOST_OK && record.name
-            && record.name[0] && strlen(record.name) < name_size )
+        /* A server in its own process answers BUSY at once while its catalog
+         * is still being read, instead of holding the window until it is
+         * (1.7 s on Windows, measured 2026-12-13); an embedded one is asked
+         * as before. */
+        if( Editor_HostMapEdEmbedServer(&ui->editor->host) == NULL )
+            status = Editor_HostMapEdCatalogRecordNoWait(&ui->editor->host, kind, id, "", &record);
+        else
+            status = Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &record);
+        if( status == EDITOR_HOST_OK && record.name && record.name[0] && strlen(record.name) < name_size )
             snprintf(name, name_size, "%s", record.name);
+        else if( status == EDITOR_HOST_BUSY )
+            Editor_UiStatus(ui, "The editor server is still reading the catalog (%u%%): %s %d's name is not known yet",
+                record.progress_total ? (unsigned)((uint64_t)record.progress_done * 100u / record.progress_total) : 0u,
+                ToriRSMapEdCatalog_KindName(kind), id);
         Editor_HostCatalogRecordFree(&record);
     }
     if( name[0] )

@@ -1886,7 +1886,7 @@ triggers_new_file(
 
     snprintf(label, sizeof(label), "New script file %s", rel);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     applied = Editor_Apply(ui->editor, &command) ? 1 : 0;
     Editor_StrokeEnd(ui->editor);
     if( !applied )
@@ -2227,7 +2227,7 @@ Editor_Triggers_NewQuest(
             why, name, self->world[0] ? "the world's varp.names" : "the tree's varp.names");
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     for( int i = 0; i < sync_count && applied; i++ )
         applied = Editor_Apply(ui->editor, &sync_cmds[i]) ? 1 : 0;
     for( int i = 0; i < ledger_count && applied; i++ )
@@ -2379,7 +2379,7 @@ triggers_reload_doc(
             commands, n);
         snprintf(label, sizeof(label), "Reload %s from disk", rel);
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
         for( int c = 0; c < n; c++ )
             applied += Editor_Apply(ui->editor, &commands[c]) ? 1 : 0;
         Editor_StrokeEnd(ui->editor);
@@ -2870,7 +2870,7 @@ Editor_Triggers_AddTrigger(
     else
         snprintf(label, sizeof(label), "Add [%s,%s]", kind, self->subject);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     for( int i = 0; i < count; i++ )
         applied += Editor_Apply(ui->editor, &commands[i]) ? 1 : 0;
     Editor_StrokeEnd(ui->editor);
@@ -3306,7 +3306,7 @@ links_write_trigger(
     line += text[0] == '\n';
     snprintf(label, sizeof(label), "Add trigger [%s,%s] to %s", trigger, name, plan->rel);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     ok = links_append_doc(ui, key, text, strlen(text));
     Editor_StrokeEnd(ui->editor);
     return ok ? line : 0;
@@ -3335,7 +3335,7 @@ links_write_copy(
         return 0;
     snprintf(label, sizeof(label), "Make %s's copy of %s", self->links_world, plan->official);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
     ok = links_append_doc(ui, key, bytes, length);
     snprintf(key, sizeof(key), "sources:%s", self->links_world);

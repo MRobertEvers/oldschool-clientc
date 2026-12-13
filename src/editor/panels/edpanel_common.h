@@ -122,6 +122,17 @@ edp_save_all(
 void
 edp_save_all_tick(struct EditorUi* ui);
 
+/**
+ * Once per frame: the pending state of this window's edits. Answers that came
+ * after their call returned are said in the status line (a refused edit, an
+ * Undo's count: Editor_SetEditReport); edits the server has not answered for
+ * EDP_EDITS_WAIT_SAY_MS are said once ("Waiting for the editor server: N
+ * edits..."), and so is the server catching up. Input stays live meanwhile:
+ * later edits queue behind the pending ones and apply in order.
+ */
+void
+edp_edits_tick(struct EditorUi* ui);
+
 /** Open document (kind, key) in the mirror unless it already is. 0 when the
  *  session cannot (no editor, or the authority refused). */
 int

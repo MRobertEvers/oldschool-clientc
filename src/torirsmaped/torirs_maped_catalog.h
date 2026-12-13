@@ -111,7 +111,7 @@
  *     finishes it first.
  *
  *   CATALOG_RECORD  u32 kind, i32 id, string name (non-empty name wins;
- *                   otherwise the record with that id)
+ *                   otherwise the record with that id)[, u32 flags]
  *       -> FACT_CATALOG_RECORD u32 status, u32 kind, i32 id, string name,
  *                              string display, u32 provenance,
  *                              u32 source_count, source_count * (string path,
@@ -125,6 +125,13 @@
  *     field carries the cache's value in `overridden_value`. Config blocks
  *     come back whole (every line, `default` included), read from disk at
  *     the indexed offset.
+ *
+ *     With TORIRSMAPED_CATALOG_RECORD_NOWAIT in `flags` (a client that saw
+ *     TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT) the answer never waits for the
+ *     warm build: while it runs, status EDITOR_HOST_BUSY with no sources and
+ *     no fields; and every such answer ends with `u32 done, u32 total`, the
+ *     build's progress (1/1 once built). BUSY is never a record: the asker
+ *     shows that the catalog is still being read and asks again.
  *
  *   CATALOG_SQUARES (empty, or u32 flags: TORIRSMAPED_CATALOG_SQUARES_LOCS,
  *                    only to a server with TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS)
@@ -319,6 +326,14 @@ enum ToriRSMapEdCatalogQueryFlag
      *  FACT_CATALOG_PAGE with the page flags and the build's progress. Only
      *  to a server with TORIRSMAPED_CAP_CATALOG_PROGRESS. */
     TORIRSMAPED_CATALOG_PROGRESS = 2,
+};
+
+/** CATALOG_RECORD flags. */
+enum ToriRSMapEdCatalogRecordFlag
+{
+    /** Answer BUSY (with the build's progress) rather than wait for the warm
+     *  build. Only to a server with TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT. */
+    TORIRSMAPED_CATALOG_RECORD_NOWAIT = 1,
 };
 
 /** FACT_CATALOG_PAGE's `page_flags` (the PROGRESS tail). */
