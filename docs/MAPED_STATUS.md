@@ -769,52 +769,61 @@ real play client `make -C src maped-live-e2e-play` (run_play.sh, below).
 
 ## The live lane end to end (phase 4)
 
-`make -C src maped-live-e2e` runs `src/maped/test/live_e2e/run.sh`. It writes
-only under `src/build_opt/tmp/live/` and reads OSRS-Content:
+`make -C src maped-live-e2e` runs `src/maped/test/live_e2e/run.sh` on the
+WORLD torirs (`maped-live-e2e-extras`: torirs_extras, parts `run script
+spawn`; `maped-live-e2e-revision`: run_revision.sh, below). It writes only
+under `src/<obj>/tmp/live_<world>/` (removed when it passes unless
+`LIVE_E2E_KEEP=1`) and reads OSRS-Content; ports `LIVE_E2E_MAPED_PORT`,
+`_GAME_PORT`, `_JS5_PORT`. Rewritten 2026-12-13 (package g): until then it
+drove the pre-worlds layout (`rs2:areas/...` keys, `maps/m50_50.jm2`, the
+tree's two packs copied into the lane) on a daemon with no
+`--pack-revconfig`, i.e. no world at all.
 
 1. `mirror.py` makes `content/`, a writable mirror of
-   `OSRS-Content/osrs-content` (real directories of per-file symlinks for the
-   trees a save or a build writes into; `pack/` copied because ss_allocate
-   rewrites ledgers in place; `server/scripts/build*`, `server/pack` and every
-   `*.lock` left out; large asset trees linked as directories). A save renames
-   over the symlink, so the edited file becomes a real file in the mirror.
-2. `lane/` gets copies of the tree's three packs (`server/pack` ->
-   `servpack/`, `server/scripts/build` -> `scripts/`,
-   `server/scripts/build_summoning_curses` -> `scripts_lanes/`) and of
-   `cache.<rev>`, the tree's meta.ini `rev_name` (-> `cache/`).
-3. torirsmaped serves the mirror with `--live-dir lane/`. The lane's game
-   server is `server.sh`: `torirsserver --scriptrun bot.lua --tick-ms 200
-   --control-port <game port>` on the lane's packs and cache, so the bot is the
-   live player. js5_server is the real one on `lane/cache`.
-4. `torirsmapedctl live-attach launch` starts both and attaches; the bot logs
-   in and reads Hans's first line.
-5. (a) `text-replace rs2:areas/lumbridge/scripts/hans.rs2` through the
-   authority, `run`: the RUN saves, builds the packs into the lane, builds the
-   client cache, reloads. The bot, never relogged, reads the new line on a
-   later Talk-to.
-6. (b) `tile-height 50 50 0 22 18 60` on the square the bot stands in, `run`:
-   the bot's wire log shows exactly one REBUILD after the reload, and the
-   CACHE_INVALIDATE before it.
-7. `live-detach` stops the launched processes; OSRS-Content's hans.rs2,
-   m50_50.jm2 and `pack/*.alloc` are checked byte-identical to before.
+   `OSRS-Content/osrs-content` (per-file symlinks; `pack/` copied; build
+   outputs and `*.lock` left out). A save renames over the symlink, so a
+   changed file is a real file in the mirror; the run's last checks list every
+   such path and hold each to the world's folders (`configs/<world>/`,
+   `maps/<world>/`, `server/scripts/<world>/`, `pack/<world>/`,
+   `server/scripts/build_<world>/`): nothing under `server/scripts/osrs243/`,
+   `configs/osrs243/` or the unprefixed `server/scripts/edited|quests|shop`.
+2. torirsmaped serves the mirror with `--live-dir lane/ --pack-revconfig
+   pack_revconfig_<world>.ini`, as the torirs editor does. The lane's game
+   server is `server.sh`: a scriptrun bot (`bot_world.lua`, `--control-port`
+   on the game port) logged in at Lumbridge, reporting `elder= copy= loc=` as
+   what the editor puts beside it appears; for Restart lane the REAL
+   torirsserver. The servers run with `TORIRSSERVER_DEV=1` (no account server
+   on 8091); RUN's make gets `MAKEFLAGS=PLATFORM_OBJ_BASE=<the test's>`.
+3. `run` with the lane down: maped-world-pair builds the world's pair into
+   `lane/pair/server` + `lane/cache` and the lane boots it on the world's
+   server revconfig. `build check` (Check): an unsaved `mes2` in the world's
+   own script is a job line `torirs/thistle/.../quest_thistlewick.rs2:220`
+   (Check compiles `pack/<world>/scripts.sources`); undo, clean.
+4. A `[debugproc,thistlewick]` body edit, `run`: `scripts: 1 changed, swapped
+   in`; `live-cheat <bot> ::thistlewick` answers the new line, same session.
+5. `loc-add` of thistle_haybales in m50_50, `run`: the server re-reads the
+   square and owes the bot one REBUILD (the bot itself keeps the squares it
+   decoded at login, so it is not asked to see the loc); `maps/<world>/m50_50.jm2` and
+   the world's `5_maps.pack` line names it. `spawn-add` / `spawn-remove` of a
+   thistle_elder: the bot sees it come and go. `cfg-copy npc thistle_elder
+   thistle_elder_e2e` + a spawn: the record in `configs/<world>/` and
+   `server/scripts/<world>/edited/`, the npc live.
+6. `cfg-set enum:enum_3504 default ...` + a spawn, `run`: step 8 "nothing
+   applied ... Restart lane", the reason, pending kept. Restart lane (Detach,
+   Launch): the real torirsserver answers HELLO with 0 players, the editor
+   applies what was owed and the pending set clears; a RUN then reloads that
+   server with nobody logged in.
 
-Last run (2026-10-30, integrate-4): **0 failed**. RUN (a) took 52 s (the
-first packs build of the mirror plus a 20-type incremental client pack), RUN
-(b) 25 s. The bot read "Hello. What are you doing here?" at tick 11, the
-RUN (a) reload swapped 1 script (the previous table was freed at once: no
-instance on it) and sent one CACHE_INVALIDATE for the 8 client archives the
-client build wrote, and the bot read "Hello. What are you doing here,
-editor?" at tick 270 on its 37th Talk-to with no login in between. RUN (b)
-reloaded m50_50; the bot's wire log holds REBUILD_NORMAL_V2 at tick 0 (login)
-and exactly one more at tick 397, after two CACHE_INVALIDATEs in the same
-tick. RUN (b) also swapped 7 scripts: the mirror's per-file symlinks follow
-OSRS-Content, which other sessions were editing meanwhile.
+The question this settles: a freshly started torirsserver answers the
+control link (HELLO, STATUS, RELOAD) before anyone logs in --
+torirs_server_host.c's tick pumps `ToriRSServer_ControlTick` while
+`world_built` is 0, and the 0xED connection is adopted on the game port's
+accept path (torirs_server_ws.c) -- so Restart lane clears the pending set
+with no player.
 
-What run.sh does NOT cover: a real game client (the scriptrun bot decodes
-with the client's parser but has no cache provider; run_play.sh below is the
-real-client lane); io_server (no io manifest in the lane); the Live panel
-driving the RUN (torirsmapedctl drives the same frames; the panel is covered
-by test-live-panel against the python mock peer); a gated server.
+What run.sh does NOT cover: the real play client (run_play.sh, which is still
+a tree lane); io_server; the Live panel's own buttons (torirsmapedctl sends the
+same requests; Restart lane is the panel's Detach + Launch); a gated server.
 
 **The real server and the real play client:** `make -C src
 maped-live-e2e-play` runs `src/maped/test/live_e2e/run_play.sh` (writes only
