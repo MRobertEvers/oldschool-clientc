@@ -1436,6 +1436,8 @@ scenery_load_model(
                 World_EntityPoolGet(&world->entities.scenery, pool_idx);
             if( sc )
             {
+                /* The child the varps picked for this placement. */
+                sc->shown_loc_id = config_loc->id;
                 /* A runtime LOC_ADD_CHANGE spawn: the painter's static set is
                  * already baked, so flag this entry for per-frame painter
                  * re-registration (world_cycle) instead of relying on the
