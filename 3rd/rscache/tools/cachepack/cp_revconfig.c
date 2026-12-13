@@ -6,6 +6,7 @@
 #include "cp_exact.h"
 #include "cp_assets.h"
 #include "cp_incremental.h"
+#include "cp_prevbuild.h"
 #include "tool_profile.h"
 #include "tool_posix_compat.h"
 
@@ -1376,8 +1377,64 @@ rv_prepare_assets(struct rv_build* b)
         /* The group's files: its line's file("...") path, or its name. */
         const char* file = group->file ? group->file : group->name;
 
+        /* The previous build's container, when nothing this group or what
+         * came before it read has moved (cp_prevbuild.h): taken whole, with
+         * the file ids that build gave it, and the finish keeps it as it is. */
+        if( ctx->prevbuild )
+        {
+            const struct CP_Unit* previous =
+                cp_prevbuild_group_reusable(ctx->prevbuild, (int32_t)group->id);
+            uint32_t size = 0;
+            uint8_t* bytes = previous ? cp_exact_previous_container(ctx, b->table_id,
+                                                                    (int)group->id, &size)
+                                      : NULL;
+
+            if( bytes )
+            {
+                struct rv_group* g = &b->groups[rv_slot(b, group)];
+
+                g->whole = bytes;
+                g->whole_size = size;
+                if( !cp_reference_sync(ctx, b->table_id, (int)group->id, bytes, (int)size,
+                                       previous->file_count ? previous->file_ids : NULL,
+                                       previous->file_count, &dirty) )
+                {
+                    ok = rv_fail(&b->pending, group->pack, group->line,
+                                 "%s: the reference entry did not update", group->name);
+                    break;
+                }
+                g->ready = 1;
+                b->groups_whole++;
+                cp_exact_passthrough(b->table_id, (int)group->id);
+                cp_prevbuild_group_reused(ctx->prevbuild, previous);
+                if( group->hash == RSCACHE_PACKLINE_HASH_CODE )
+                    identifier = (int)group->hashcode;
+                else if( group->hash == RSCACHE_PACKLINE_HASH_NAME )
+                    identifier = RSCache_ArchiveNameHashDat2(group->hashname);
+                else
+                    identifier = RSCache_ArchiveNameHashDat2(group->name);
+                cp_reference_set_identifier(ctx, b->table_id, (int)group->id, identifier, &dirty);
+                continue;
+            }
+        }
+
+        struct CP_ReadSet reads;
+        char stem[1600];
+
+        memset(&reads, 0, sizeof(reads));
+        if( ctx->prevbuild )
+            cp_track_open(&reads);
         got = cp_asset_payload(ctx, (enum CP_AssetId)asset, (int)group->id, file, &payload,
                                &payload_size, &ids, &id_count);
+        if( ctx->prevbuild )
+        {
+            cp_track_close(&reads);
+            cp_asset_path(ctx, cp_asset(asset), file, stem, sizeof(stem));
+            if( got == CP_ASSET_PAYLOAD_OK && payload )
+                cp_prevbuild_group_built(ctx->prevbuild, (int32_t)group->id, stem, &reads, ids,
+                                         id_count);
+        }
+        cp_read_set_free(&reads);
         if( got != CP_ASSET_PAYLOAD_OK || !payload )
         {
             free(payload);
@@ -1447,12 +1504,16 @@ rv_index_format(
     b->groups_whole = 0;
     b->groups_files = 0;
 
+    if( ctx->prevbuild )
+        cp_prevbuild_index_begin(ctx->prevbuild, b->table_id);
     if( b->table_id == configs )
         ok = rv_prepare_configs(b);
     else if( b->table_id == gamevals )
         ok = rv_prepare_gamevals(b);
     else
         ok = rv_prepare_assets(b);
+    if( ctx->prevbuild )
+        cp_prevbuild_index_end(ctx->prevbuild);
     /* The syncs may have made the table (an index the base has none of). */
     b->table = RSCache_Dat2DiskReferenceTable(ctx->cache.disk, b->table_id);
     if( ok && !b->table )

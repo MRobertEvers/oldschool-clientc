@@ -1,0 +1,250 @@
+#ifndef CP_PREVBUILD_H
+#define CP_PREVBUILD_H
+
+/*
+ * What a build read, so the next build of the same layout can tell which of
+ * its groups would come out the same and take them from the previous build's
+ * output instead of reading and encoding them again (`torirspack build
+ * --previous-client/--previous-state`, docs/PACK_REVCONFIG.md).
+ *
+ * Every file the process opens for reading, stats or lists while a read set
+ * is open is noted in the innermost one, with what the file system says of
+ * it at that moment: found or not, its size and its mtime (a directory: how
+ * many entries it has and a hash of their names). The noting is done by
+ * link-time wrappers of fopen, stat and opendir (src/torirspack/
+ * torirspack_track.c, `-Wl,--wrap=`), so no reader can be missed by
+ * forgetting to call something; cp_track_works() says whether they are
+ * linked in, and without them nothing is reused.
+ *
+ * A read is "the same" when the file system still says the same of it. The
+ * size and the mtime are trusted exactly as sscompile trusts its sources and
+ * the server's boot check trusts inputs.stat: a file whose bytes changed and
+ * whose size and mtime did not reads as the same.
+ *
+ * The units the client build keeps (cp_revconfig.c): the session (everything
+ * read before the first index: the layout, the names, the statements), one
+ * set per index (every read during that index that no group owns), and per
+ * asset group the reads under its own path (`<asset dir>/<file>.*`, `/...`).
+ * A group is reused when the session, every earlier index, its own index's
+ * other reads and its own reads are all the same.
+ */
+
+#include <stddef.h>
+#include <stdint.h>
+
+struct CP_Ctx;
+
+enum
+{
+    CP_READ_FILE = 0,
+    CP_READ_DIR = 1,
+};
+
+struct CP_Read
+{
+    char* path;
+    int kind;
+    int found;
+    int64_t size;   /* a file's bytes; a directory's entry count */
+    uint64_t stamp; /* a file's mtime; a hash of a directory's sorted names */
+};
+
+struct CP_ReadSet
+{
+    struct CP_Read* reads;
+    int count;
+    int capacity;
+    /* (kind, path) -> index + 1, so a file read twice is noted once. */
+    int32_t* slots;
+    uint32_t slot_mask;
+};
+
+/** Called by the wrappers for each fopen (read modes), stat and opendir. */
+void
+cp_track_note(
+    int kind,
+    const char* path);
+
+/** Open `set`: reads are noted into it until cp_track_close(set). Sets nest;
+ *  a read goes to the innermost. */
+void
+cp_track_open(struct CP_ReadSet* set);
+
+void
+cp_track_close(struct CP_ReadSet* set);
+
+/** Reads between suspend and resume are not noted (the build's own state
+ *  and outputs, the previous build's outputs). Nests. */
+void
+cp_track_suspend(void);
+
+void
+cp_track_resume(void);
+
+/** A path at or under `prefix` is never noted: the build's output folders
+ *  and the previous build's (a staged output, an exact-empty stand-in). */
+void
+cp_track_ignore(const char* prefix);
+
+/** 1 when `path` is at or under an ignored prefix. */
+int
+cp_track_ignored(const char* path);
+
+/** 1 when the wrappers are linked into this program (a probe open is noted). */
+int
+cp_track_works(void);
+
+/** Does the file system still say of `read` what it said then? */
+int
+cp_read_same(const struct CP_Read* read);
+
+/** Every read of `set` the same (an empty set is). */
+int
+cp_read_set_same(const struct CP_ReadSet* set);
+
+void
+cp_read_set_add(
+    struct CP_ReadSet* set,
+    const struct CP_Read* read);
+
+void
+cp_read_set_free(struct CP_ReadSet* set);
+
+/* ---- the units of one build, saved beside its state ------------------------ */
+
+enum
+{
+    CP_UNIT_SESSION = 0,
+    CP_UNIT_INDEX = 1, /* `table`: an index's reads no group owns */
+    CP_UNIT_GROUP = 2, /* `table`, `group`: an asset group's own reads, and its file ids */
+};
+
+struct CP_Unit
+{
+    int kind;
+    int32_t table;
+    int32_t group;
+    int32_t* file_ids;
+    int file_count;
+    struct CP_ReadSet reads;
+};
+
+struct CP_Units
+{
+    struct CP_Unit* units;
+    int count;
+    int capacity;
+    int32_t* slots; /* (kind, table, group) -> index + 1 */
+    uint32_t slot_mask;
+};
+
+/** The unit, made empty when it is not there yet. */
+struct CP_Unit*
+cp_units_get(
+    struct CP_Units* units,
+    int kind,
+    int32_t table,
+    int32_t group);
+
+/** The unit, or NULL. */
+const struct CP_Unit*
+cp_units_find(
+    const struct CP_Units* units,
+    int kind,
+    int32_t table,
+    int32_t group);
+
+/** 1 when read; 0 (and `units` empty) when the file is absent or not one. */
+int
+cp_units_read(
+    struct CP_Units* units,
+    const char* path);
+
+int
+cp_units_write(
+    const struct CP_Units* units,
+    const char* path);
+
+void
+cp_units_free(struct CP_Units* units);
+
+/* ---- one build against the previous one ----------------------------------- */
+
+struct CP_PrevBuild
+{
+    struct CP_Units previous; /* the previous build's units (empty: none) */
+    struct CP_Units current;  /* this build's, written beside its state */
+    int tracking;             /* the wrappers work and units are kept */
+    int session_same;         /* the previous session's reads are the same */
+    int earlier_same;         /* the session and every index so far */
+    int index_same;           /* the current index may reuse groups */
+    int index_reused;         /* groups of the current index reused */
+    int32_t index_table;
+    struct CP_ReadSet session;
+    struct CP_ReadSet index;
+    long reused;
+    long built;
+};
+
+/** Start: `previous_path` is the previous build's units file (NULL: none).
+ *  Opens the session's read set when the wrappers work. */
+void
+cp_prevbuild_start(
+    struct CP_PrevBuild* pb,
+    const char* previous_path);
+
+/** A read the build makes that is no file (the id state it carries over): a
+ *  pseudo-read `name`, "found", its size and a hash of its bytes. */
+void
+cp_prevbuild_note_bytes(
+    struct CP_PrevBuild* pb,
+    const char* name,
+    const void* data,
+    size_t size);
+
+/** The session's reads are done (before the first index). */
+void
+cp_prevbuild_session_end(struct CP_PrevBuild* pb);
+
+void
+cp_prevbuild_index_begin(
+    struct CP_PrevBuild* pb,
+    int32_t table);
+
+void
+cp_prevbuild_index_end(struct CP_PrevBuild* pb);
+
+/** The previous build's unit for this group when it may be reused (the
+ *  session, every earlier index, this index's other reads and its own reads
+ *  are the same), else NULL. */
+const struct CP_Unit*
+cp_prevbuild_group_reusable(
+    struct CP_PrevBuild* pb,
+    int32_t group);
+
+/** The group was taken from the previous build: its unit carries over. */
+void
+cp_prevbuild_group_reused(
+    struct CP_PrevBuild* pb,
+    const struct CP_Unit* previous);
+
+/** The group was built: `reads` are what its payload read. Those at or under
+ *  `stem` (followed by '.', '/' or nothing) are its own; the others are the
+ *  index's (a name table read on first use, a sibling's file). */
+void
+cp_prevbuild_group_built(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    const char* stem,
+    const struct CP_ReadSet* reads,
+    const int* file_ids,
+    int file_count);
+
+/** Write this build's units to `path` (NULL: not kept). 1, or 0 on an I/O
+ *  failure. Frees everything either way. */
+int
+cp_prevbuild_end(
+    struct CP_PrevBuild* pb,
+    const char* path);
+
+#endif

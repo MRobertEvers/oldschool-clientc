@@ -4,6 +4,7 @@
 #include "cp_exact.h"
 
 #include "cp_assets.h"
+#include "cp_prevbuild.h"
 #include "tool_posix_compat.h"
 
 #include "archive.h"
@@ -1196,6 +1197,391 @@ group_key(
     return key;
 }
 
+/* ------------------------------------------------------------------------ */
+/* The finish's memo (CP_Ctx.exact_memo_*): per re-stated group, what went in */
+/* (the payload's two 64-bit hashes and size, compression, trailer, key), so  */
+/* the next build can take this build's container for a group whose inputs    */
+/* are the same instead of compressing it again: bzip2 and exact gzip of     */
+/* 121,669 groups were 20-40 % of a torirs pair build on every platform.      */
+/* ------------------------------------------------------------------------ */
+
+#define EXACT_MEMO_MAGIC "TRPXMEM1"
+
+struct exact_memo_entry
+{
+    int32_t table;
+    int32_t id;
+    uint32_t plain_size;
+    uint64_t h1;
+    uint64_t h2;
+    int32_t compression;
+    int32_t trailer;
+    int32_t keyed;
+    int32_t key[4];
+    /* The container this build wrote: CRC32 of its body (the reference
+     * table's), so a reuse is checked against the bytes it reads back. */
+    uint32_t final_crc;
+};
+
+struct exact_memo
+{
+    struct exact_memo_entry* entries;
+    int count;
+    int capacity;
+    int32_t* slots; /* open addressing over (table, id): entry index + 1, 0 empty */
+    uint32_t slot_mask;
+    uint64_t dat2_size; /* of the cache the memo describes */
+};
+
+static void
+exact_plain_hash(
+    const uint8_t* p,
+    uint32_t n,
+    uint64_t* h1,
+    uint64_t* h2)
+{
+    uint64_t a = 0x9E3779B97F4A7C15ull ^ n;
+    uint64_t b = 0xC2B2AE3D27D4EB4Full + n;
+    uint32_t i = 0;
+
+    for( ; i + 8 <= n; i += 8 )
+    {
+        uint64_t w;
+
+        memcpy(&w, p + i, 8);
+        a = (a ^ w) * 0x100000001B3ull;
+        a ^= a >> 29;
+        b = (b + w) * 0x9E3779B97F4A7C15ull;
+        b ^= b >> 31;
+    }
+    for( ; i < n; i++ )
+    {
+        a = (a ^ p[i]) * 0x100000001B3ull;
+        b = (b + p[i]) * 0x9E3779B97F4A7C15ull;
+        b ^= b >> 31;
+    }
+    *h1 = a;
+    *h2 = b;
+}
+
+static uint32_t
+exact_memo_slot(
+    const struct exact_memo* m,
+    int32_t table,
+    int32_t id)
+{
+    uint64_t k = ((uint64_t)(uint32_t)table << 32) | (uint32_t)id;
+
+    k *= 0x9E3779B97F4A7C15ull;
+    return (uint32_t)(k >> 32) & m->slot_mask;
+}
+
+static void
+exact_memo_add(
+    struct exact_memo* m,
+    const struct exact_memo_entry* e)
+{
+    if( m->count == m->capacity )
+    {
+        m->capacity = m->capacity ? m->capacity * 2 : 4096;
+        m->entries = realloc(m->entries, (size_t)m->capacity * sizeof(*m->entries));
+        assert(m->entries);
+    }
+    m->entries[m->count++] = *e;
+}
+
+/* The slots, once every entry is in (a loaded memo is only read). */
+static void
+exact_memo_index(struct exact_memo* m)
+{
+    uint32_t capacity = 1024;
+
+    while( capacity < (uint32_t)m->count * 2 )
+        capacity *= 2;
+    m->slots = calloc(capacity, sizeof(*m->slots));
+    assert(m->slots);
+    m->slot_mask = capacity - 1;
+    for( int i = 0; i < m->count; i++ )
+    {
+        uint32_t slot = exact_memo_slot(m, m->entries[i].table, m->entries[i].id);
+
+        while( m->slots[slot] )
+            slot = (slot + 1) & m->slot_mask;
+        m->slots[slot] = i + 1;
+    }
+}
+
+static const struct exact_memo_entry*
+exact_memo_find(
+    const struct exact_memo* m,
+    int32_t table,
+    int32_t id)
+{
+    uint32_t slot;
+
+    if( !m->slots )
+        return NULL;
+    slot = exact_memo_slot(m, table, id);
+    while( m->slots[slot] )
+    {
+        const struct exact_memo_entry* e = &m->entries[m->slots[slot] - 1];
+
+        if( e->table == table && e->id == id )
+            return e;
+        slot = (slot + 1) & m->slot_mask;
+    }
+    return NULL;
+}
+
+static int
+exact_memo_same(
+    const struct exact_memo_entry* a,
+    const struct exact_memo_entry* b)
+{
+    return a->plain_size == b->plain_size && a->h1 == b->h1 && a->h2 == b->h2 &&
+           a->compression == b->compression && a->trailer == b->trailer &&
+           a->keyed == b->keyed &&
+           (!a->keyed || memcmp(a->key, b->key, sizeof(a->key)) == 0);
+}
+
+static void
+exact_memo_free(struct exact_memo* m)
+{
+    free(m->entries);
+    free(m->slots);
+    memset(m, 0, sizeof(*m));
+}
+
+static uint64_t
+file_size64(const char* path)
+{
+    FILE* f = fopen(path, "rb");
+    uint64_t size;
+
+    if( !f )
+        return 0;
+    size = size64(f);
+    fclose(f);
+    return size;
+}
+
+/* Written as the host lays the structs out: the memo is read back only by the
+ * same build of the same tool on the same machine, beside its own outputs. */
+static int
+exact_memo_write(
+    const struct exact_memo* m,
+    const char* path,
+    uint64_t dat2_size)
+{
+    char temporary[1200];
+    FILE* f;
+    uint32_t count = (uint32_t)m->count;
+    int ok;
+
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    f = fopen(temporary, "wb");
+    if( !f )
+        return 0;
+    ok = fwrite(EXACT_MEMO_MAGIC, 1, 8, f) == 8 && fwrite(&dat2_size, sizeof(dat2_size), 1, f) == 1 &&
+         fwrite(&count, sizeof(count), 1, f) == 1 &&
+         (count == 0 || fwrite(m->entries, sizeof(*m->entries), count, f) == count);
+    if( fclose(f) != 0 )
+        ok = 0;
+    remove(path);
+    if( ok && rename(temporary, path) != 0 )
+        ok = 0;
+    if( !ok )
+        remove(temporary);
+    return ok;
+}
+
+/* The memo at `path`, when it describes the cache in `cache_dir` as it is (its
+ * dat2's size, as the build that wrote both recorded it). 1, or 0: no memo. */
+static int
+exact_memo_read(
+    struct exact_memo* m,
+    const char* path,
+    const char* cache_dir)
+{
+    char magic[8];
+    char dat2[1200];
+    uint32_t count = 0;
+    FILE* f = fopen(path, "rb");
+    int ok;
+
+    memset(m, 0, sizeof(*m));
+    if( !f )
+        return 0;
+    ok = fread(magic, 1, 8, f) == 8 && memcmp(magic, EXACT_MEMO_MAGIC, 8) == 0 &&
+         fread(&m->dat2_size, sizeof(m->dat2_size), 1, f) == 1 &&
+         fread(&count, sizeof(count), 1, f) == 1 && count < 0x1000000u;
+    if( ok && count )
+    {
+        m->entries = malloc((size_t)count * sizeof(*m->entries));
+        assert(m->entries);
+        m->capacity = (int)count;
+        ok = fread(m->entries, sizeof(*m->entries), count, f) == count;
+        m->count = ok ? (int)count : 0;
+    }
+    fclose(f);
+    snprintf(dat2, sizeof(dat2), "%s/main_file_cache.dat2", cache_dir);
+    if( ok && file_size64(dat2) != m->dat2_size )
+        ok = 0;
+    if( !ok )
+    {
+        exact_memo_free(m);
+        return 0;
+    }
+    exact_memo_index(m);
+    return 1;
+}
+
+/* The previous build's client cache and its memo, opened on first use (the
+ * asset stage's reuse, or the finish) and closed by the finish; and the
+ * groups the asset stage took from it whole (their stored bytes ARE that
+ * cache's container, so the finish neither decodes nor compresses them). */
+static struct
+{
+    int tried;
+    int have;
+    struct cp_raw raw;
+    struct exact_memo memo;
+    uint64_t* through; /* (table << 32 | id) + 1, open addressing; 0 empty */
+    uint32_t through_mask;
+    int through_count;
+} g_prev;
+
+static int
+exact_previous_open(struct CP_Ctx* ctx)
+{
+    if( g_prev.tried )
+        return g_prev.have;
+    g_prev.tried = 1;
+    if( !ctx->exact_previous[0] || !ctx->exact_memo_in[0] )
+        return 0;
+    cp_track_suspend();
+    if( exact_memo_read(&g_prev.memo, ctx->exact_memo_in, ctx->exact_previous) )
+    {
+        g_prev.have = raw_open(&g_prev.raw, ctx->exact_previous);
+        if( !g_prev.have )
+            exact_memo_free(&g_prev.memo);
+    }
+    cp_track_resume();
+    if( !g_prev.have )
+        printf("  no memo of %s that matches it: every group is compressed\n",
+               ctx->exact_previous);
+    return g_prev.have;
+}
+
+static void
+exact_previous_close(void)
+{
+    if( g_prev.have )
+        raw_close(&g_prev.raw);
+    exact_memo_free(&g_prev.memo);
+    free(g_prev.through);
+    memset(&g_prev, 0, sizeof(g_prev));
+}
+
+static uint32_t
+through_slot(uint64_t key)
+{
+    return (uint32_t)((key * 0x9E3779B97F4A7C15ull) >> 32) & g_prev.through_mask;
+}
+
+static int
+through_has(
+    int table,
+    int id)
+{
+    uint64_t key = (((uint64_t)(uint32_t)table << 32) | (uint32_t)id) + 1;
+    uint32_t slot;
+
+    if( !g_prev.through )
+        return 0;
+    slot = through_slot(key);
+    while( g_prev.through[slot] )
+    {
+        if( g_prev.through[slot] == key )
+            return 1;
+        slot = (slot + 1) & g_prev.through_mask;
+    }
+    return 0;
+}
+
+static void
+through_add(uint64_t key)
+{
+    uint32_t slot = through_slot(key);
+
+    while( g_prev.through[slot] && g_prev.through[slot] != key )
+        slot = (slot + 1) & g_prev.through_mask;
+    if( !g_prev.through[slot] )
+    {
+        g_prev.through[slot] = key;
+        g_prev.through_count++;
+    }
+}
+
+void
+cp_exact_passthrough(
+    int table,
+    int id)
+{
+    if( !g_prev.through || (uint32_t)(g_prev.through_count + 1) * 2 > g_prev.through_mask + 1 )
+    {
+        uint64_t* old = g_prev.through;
+        uint32_t old_capacity = old ? g_prev.through_mask + 1 : 0;
+        uint32_t capacity = old_capacity ? old_capacity * 2 : 4096;
+
+        g_prev.through = calloc(capacity, sizeof(*g_prev.through));
+        assert(g_prev.through);
+        g_prev.through_mask = capacity - 1;
+        g_prev.through_count = 0;
+        for( uint32_t i = 0; i < old_capacity; i++ )
+        {
+            if( old[i] )
+                through_add(old[i]);
+        }
+        free(old);
+    }
+    through_add((((uint64_t)(uint32_t)table << 32) | (uint32_t)id) + 1);
+}
+
+uint8_t*
+cp_exact_previous_container(
+    struct CP_Ctx* ctx,
+    int table,
+    int id,
+    uint32_t* out_size)
+{
+    const struct exact_memo_entry* entry;
+    uint8_t* bytes;
+    uint32_t body;
+
+    assert(ctx);
+    assert(out_size);
+    *out_size = 0;
+    if( !exact_previous_open(ctx) )
+        return NULL;
+    entry = exact_memo_find(&g_prev.memo, table, id);
+    if( !entry )
+        return NULL;
+    cp_track_suspend();
+    bytes = raw_read(&g_prev.raw, table, id, out_size);
+    cp_track_resume();
+    if( !bytes )
+        return NULL;
+    body = container_end(bytes, *out_size);
+    if( !body || (uint32_t)RSCache_Crc32Buffer(bytes, body) != entry->final_crc )
+    {
+        free(bytes);
+        *out_size = 0;
+        return NULL;
+    }
+    return bytes;
+}
+
 int
 cp_exact_finish(
     struct CP_Ctx* ctx,
@@ -1208,9 +1594,15 @@ cp_exact_finish(
     char tmp[1200];
     struct cp_raw in;
     struct cp_rawout out;
+    struct exact_memo memo_out;
+    int have_previous;
+    long memo_hits = 0;
+    long passed_through = 0;
 
     /* The library's write path holds this directory's files open. */
     RSCache_Dat2DiskWriteFlush();
+    memset(&memo_out, 0, sizeof(memo_out));
+    have_previous = exact_previous_open(ctx);
 
     snprintf(tmp, sizeof(tmp), "%s/exact.tmp", out_dir);
     if( !mkdir_one(tmp) )
@@ -1341,7 +1733,52 @@ cp_exact_finish(
             uint8_t* encoded = NULL;
             int uncompressed = -1;
 
-            if( g )
+            const struct exact_memo_entry* through =
+                g && have_previous && through_has(t, id) ? exact_memo_find(&g_prev.memo, t, id)
+                                                         : NULL;
+
+            /* Taken whole from the previous cache by the asset stage, which
+             * checked its CRC: when the statement is the one it was made
+             * under, those bytes are the re-stated container already. */
+            if( through && (through->compression != g->compression ||
+                            through->trailer != g->trailer ||
+                            through->keyed != (group_key(t, maps_table, id) != NULL) ||
+                            (through->keyed && memcmp(through->key, group_key(t, maps_table, id),
+                                                      sizeof(through->key)) != 0)) )
+                through = NULL;
+            if( through )
+            {
+                if( ctx->exact_memo_out[0] )
+                    exact_memo_add(&memo_out, through);
+                uncompressed = (int)through->plain_size;
+                memo_hits++;
+                passed_through++;
+                struct RSCache_ReferenceTableArchive* a = &rt->archives[id];
+                a->version = g->version;
+                if( st.flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
+                {
+                    RSCache_ReferenceTableSetIdentifier(rt, id, g->name_hash);
+                    if( g->file_count != a->children.count )
+                    {
+                        fprintf(stderr, "cachepack: idx%d group %d states %d file name hash(es) "
+                                        "and was packed with %d file(s)\n",
+                                t, id, g->file_count, a->children.count);
+                        ok = 0;
+                    }
+                    else
+                    {
+                        if( !RSCache_ReferenceTableChildNameHashesPooled(rt, a->children.name_hashes) )
+                            free(a->children.name_hashes);
+                        a->children.name_hashes =
+                            malloc((size_t)(g->file_count ? g->file_count : 1) * sizeof(int));
+                        assert(a->children.name_hashes);
+                        memcpy(a->children.name_hashes, g->file_name_hashes,
+                               (size_t)g->file_count * sizeof(int));
+                    }
+                }
+                restated++;
+            }
+            else if( g )
             {
                 int32_t* key = group_key(t, maps_table, id);
                 uint32_t plain_size = 0;
@@ -1358,12 +1795,51 @@ cp_exact_finish(
                     ok = 0;
                     break;
                 }
-                uint32_t bound = RSCache_ContainerExactBound(plain_size, g->compression);
-                encoded = malloc(bound);
-                assert(encoded);
-                final_size = RSCache_ContainerEncodeExact(encoded, bound, plain, plain_size,
-                                                          g->compression, g->trailer >= 0,
-                                                          g->trailer, key);
+                struct exact_memo_entry entry;
+                const struct exact_memo_entry* hit;
+
+                memset(&entry, 0, sizeof(entry));
+                entry.table = t;
+                entry.id = id;
+                entry.plain_size = plain_size;
+                exact_plain_hash(plain, plain_size, &entry.h1, &entry.h2);
+                entry.compression = g->compression;
+                entry.trailer = g->trailer;
+                entry.keyed = key != NULL;
+                if( key )
+                    memcpy(entry.key, key, sizeof(entry.key));
+                if( ctx->exact_memo_out[0] )
+                    exact_memo_add(&memo_out, &entry);
+                hit = have_previous ? exact_memo_find(&g_prev.memo, t, id) : NULL;
+                if( hit && exact_memo_same(hit, &entry) )
+                {
+                    cp_track_suspend();
+                    encoded = raw_read(&g_prev.raw, t, id, &final_size);
+                    cp_track_resume();
+                }
+                if( encoded )
+                {
+                    uint32_t reused_body = container_end(encoded, final_size);
+
+                    if( !reused_body || (uint32_t)RSCache_Crc32Buffer(encoded, reused_body) !=
+                                            hit->final_crc )
+                    {
+                        free(encoded);
+                        encoded = NULL;
+                    }
+                }
+                if( encoded )
+                    memo_hits++;
+                else
+                {
+                    uint32_t bound = RSCache_ContainerExactBound(plain_size, g->compression);
+
+                    encoded = malloc(bound);
+                    assert(encoded);
+                    final_size = RSCache_ContainerEncodeExact(encoded, bound, plain, plain_size,
+                                                              g->compression, g->trailer >= 0,
+                                                              g->trailer, key);
+                }
                 final = encoded;
                 uncompressed = (int)plain_size;
                 free(plain);
@@ -1405,6 +1881,8 @@ cp_exact_finish(
             if( ok )
             {
                 rt->archives[id].crc = (int)RSCache_Crc32Buffer(final, body);
+                if( g && ctx->exact_memo_out[0] )
+                    memo_out.entries[memo_out.count - 1].final_crc = (uint32_t)rt->archives[id].crc;
                 if( st.flags & RSCACHE_REFTABLE_FLAG_SIZES )
                 {
                     if( uncompressed < 0 )
@@ -1440,6 +1918,7 @@ cp_exact_finish(
     }
 
     raw_close(&in);
+    exact_previous_close();
     if( !rawout_close(&out) )
         ok = 0;
 
@@ -1469,6 +1948,12 @@ cp_exact_finish(
             ok = 0;
         if( ok )
             remove(tmp);
+        if( ok && ctx->exact_memo_out[0] && !exact_memo_write(&memo_out, ctx->exact_memo_out,
+                                                              file_size64(to)) )
+        {
+            fprintf(stderr, "cachepack: cannot write %s\n", ctx->exact_memo_out);
+            ok = 0;
+        }
 
         /* The keys the loc groups were encrypted with, where a lane's server
          * and client look for them. */
@@ -1484,9 +1969,14 @@ cp_exact_finish(
         }
     }
 
+    exact_memo_free(&memo_out);
     printf("  %d table(s) stated: %ld group(s) re-stated, %ld kept as packed (new to the tree or "
            "in an unstated index, %ld such index(es)), %ld stated and not packed\n",
            tables_stated, restated, kept, extra_tables, missing);
+    if( have_previous )
+        printf("  %ld of the re-stated group(s) taken from %s (same payload, compression, "
+               "trailer and key; %ld of them never decoded)\n",
+               memo_hits, ctx->exact_previous, passed_through);
     return ok && missing == 0;
 }
 

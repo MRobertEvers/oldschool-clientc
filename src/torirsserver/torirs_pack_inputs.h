@@ -143,8 +143,25 @@ TorirsPackInputs_SetBlobs(
     struct TorirsPackInputs* inputs,
     const char* blobs_dir);
 
-/** One file the build reads, by any path that reaches it: hashed now. 1, or 0
- *  when it cannot be read (nothing is listed). */
+/**
+ * The previous build's server cache, for a build that follows it (torirspack
+ * build --previous-server): `manifest` is that cache's input manifest (its
+ * `inputs` group's file 0, `length` bytes) and `previous_cache_dir` holds its
+ * inputs.stat. An input the stat file vouches for (same size and mtime) and
+ * the manifest lists at that size takes the manifest's hash and is not read:
+ * the rule the server's boot check already applies to the same two files.
+ * Before any file is added.
+ */
+void
+TorirsPackInputs_SetPrevious(
+    struct TorirsPackInputs* inputs,
+    const char* manifest,
+    size_t length,
+    const char* previous_cache_dir);
+
+/** One file the build reads, by any path that reaches it: hashed now (or
+ *  vouched for by the previous build, above). 1, or 0 when it cannot be read
+ *  (nothing is listed). */
 int
 TorirsPackInputs_AddFile(
     struct TorirsPackInputs* inputs,

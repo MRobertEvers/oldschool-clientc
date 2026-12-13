@@ -40,6 +40,12 @@
  * getline -- read one line, growing *lineptr as needed. Returns the byte count
  * including the trailing newline, or -1 at EOF with nothing read. Ownership
  * matches POSIX: the caller frees *lineptr.
+ *
+ * The stream is locked once per line and read with _getc_nolock: msvcrt's
+ * fgetc takes and drops the stream's lock on every byte, and the record files
+ * this reads are large (configs/osrs243/all.loc is 89 MB), so per-byte locking
+ * was 6% of a `torirspack build` of the torirs pair on Windows (2026-12-13:
+ * 1.6 s against 0.24 s to read all.loc byte by byte).
  */
 static __inline ssize_t
 tool_compat_getline(char** lineptr, size_t* n, FILE* stream)
@@ -60,13 +66,17 @@ tool_compat_getline(char** lineptr, size_t* n, FILE* stream)
         *n = 128;
     }
 
+    _lock_file(stream);
     for( ;; )
     {
-        c = fgetc(stream);
+        c = _getc_nolock(stream);
         if( c == EOF )
         {
             if( pos == 0 )
+            {
+                _unlock_file(stream);
                 return -1;
+            }
             break;
         }
 
@@ -76,7 +86,10 @@ tool_compat_getline(char** lineptr, size_t* n, FILE* stream)
             size_t cap = *n * 2;
             char* buf = (char*)realloc(*lineptr, cap);
             if( !buf )
+            {
+                _unlock_file(stream);
                 return -1;
+            }
             *lineptr = buf;
             *n = cap;
         }
@@ -85,6 +98,7 @@ tool_compat_getline(char** lineptr, size_t* n, FILE* stream)
         if( c == '\n' )
             break;
     }
+    _unlock_file(stream);
 
     (*lineptr)[pos] = '\0';
     return (ssize_t)pos;

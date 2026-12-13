@@ -795,6 +795,21 @@ struct CP_Ctx
      *  created at this path stands in for it (its tables start empty and the
      *  revision's statements restate every one). Empty: the base is read. */
     char rev_empty_base[1024];
+    /**
+     * The exact finish's memo (cp_exact.h): re-stating a group is a pure
+     * function of its payload, its compression, its version trailer and its
+     * key, so a group whose four match the previous build's takes that build's
+     * container instead of being compressed again. `exact_previous`: the
+     * previous build's client cache; `exact_memo_in`: the memo that build
+     * wrote; `exact_memo_out`: the memo this build writes. Empty: none.
+     */
+    char exact_previous[1024];
+    char exact_memo_in[1024];
+    char exact_memo_out[1024];
+    /** What this build reads, against the previous build's record of it
+     *  (cp_prevbuild.h): asset groups whose reads are the same are taken from
+     *  `exact_previous` whole. NULL: none kept, nothing reused. */
+    struct CP_PrevBuild* prevbuild;
     /** The rank-0 export states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's

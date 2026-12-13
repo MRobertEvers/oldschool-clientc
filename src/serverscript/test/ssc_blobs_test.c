@@ -8,6 +8,9 @@
  *   - a changed script's blob is rewritten and the others are not;
  *   - a removed script's blob is removed, and a file that is not a numbered
  *     blob is left alone;
+ *   - a blob the caller vouches for (written_before) is not read when the
+ *     directory lists it at its length and older than trusted_before, and is
+ *     read and rewritten when its length or its mtime says it moved;
  *   - every name, brackets, commas, `:`, `+` and `.` included, reads back from
  *     scripts.pack as written (the pack-file grammar: `<id> = <name>`, `;`
  *     comments, no whitespace, `=`, `@` or `;` in a name), and a name the
@@ -162,9 +165,9 @@ main(void)
     static const uint8_t b2[] = { 9, 8, 7, 6 };
     static const uint8_t c[] = { 0, 0, 0 };
     struct SSC_BlobScript scripts[3] = {
-        { 0, "[proc,.inzone_coord_pair_table]", a, sizeof(a) },
-        { 4, "[if_button,tanner:tanning_a_1]", b, sizeof(b) },
-        { 7, "[oploc1,enakh_b+w_arm]", c, sizeof(c) },
+        { 0, "[proc,.inzone_coord_pair_table]", a, sizeof(a), 0 },
+        { 4, "[if_button,tanner:tanning_a_1]", b, sizeof(b), 0 },
+        { 7, "[oploc1,enakh_b+w_arm]", c, sizeof(c), 0 },
     };
     static const uint8_t info[] = { 0, 0, 0, 9, 0, 0, 0, 128 };
     struct SSC_BlobStats stats;
@@ -182,7 +185,7 @@ main(void)
     mkdir(g_dir, 0755);
 
     /* first write */
-    CHECK(SSC_BlobsWrite(g_dir, scripts, 3, 9, 128, &stats));
+    CHECK(SSC_BlobsWrite(g_dir, scripts, 3, 9, 128, 0, &stats));
     CHECK(stats.written == 3 && stats.unchanged == 0 && stats.removed == 0);
     CHECK(file_is("blobs/0", a, sizeof(a)));
     CHECK(file_is("blobs/4", b, sizeof(b)));
@@ -204,7 +207,7 @@ main(void)
     identity("blobs/4", &ino_b, &mtime_a);
     identity("blobs/7", &ino_c, &mtime_c);
     identity(SSC_BLOB_PACK, &ino_pack, &mtime_a);
-    CHECK(SSC_BlobsWrite(g_dir, scripts, 3, 9, 128, &stats));
+    CHECK(SSC_BlobsWrite(g_dir, scripts, 3, 9, 128, 0, &stats));
     CHECK(stats.written == 0 && stats.unchanged == 3 && stats.removed == 0);
     identity("blobs/0", &ino_after, &mtime_after);
     CHECK(ino_after == ino_a && mtime_after == 1000000000);
@@ -221,7 +224,7 @@ main(void)
     }
     scripts[1].bytes = b2;
     scripts[1].length = sizeof(b2);
-    CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, &stats));
+    CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 0, &stats));
     CHECK(stats.written == 1 && stats.unchanged == 1 && stats.removed == 1);
     CHECK(file_is("blobs/4", b2, sizeof(b2)));
     CHECK(!exists("blobs/7"));
@@ -233,6 +236,58 @@ main(void)
     CHECK(pack_lines(ids, names, 8) == 2);
     CHECK(ids[0] == 0 && ids[1] == 4 && strcmp(names[1], "[if_button,tanner:tanning_a_1]") == 0);
 
+    /* vouched for: blobs 0 and 4 hold these bytes and are older than the
+     * previous build's state (trusted_before): neither is opened. The proof
+     * it was not read: blob 0's file is made to hold other bytes of the same
+     * length first, and stays so (the size-and-mtime trust, as for sources). */
+    {
+        static const uint8_t a_other[] = { '[', 'p', ']', 0, 9, 9, 9 };
+        FILE* f;
+
+        snprintf(path, sizeof(path), "%s/blobs/0", g_dir);
+        f = fopen(path, "wb");
+        CHECK(f != NULL);
+        if( f )
+        {
+            fwrite(a_other, 1, sizeof(a_other), f);
+            fclose(f);
+        }
+        age("blobs/0");
+        age("blobs/4");
+        scripts[0].written_before = 1;
+        scripts[1].written_before = 1;
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
+        CHECK(stats.written == 0 && stats.unchanged == 2 && stats.trusted == 2);
+        CHECK(file_is("blobs/0", a_other, sizeof(a_other)));
+
+        /* not older than the state: read, found different, rewritten */
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000000, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 0 && stats.unchanged == 1);
+        CHECK(file_is("blobs/0", a, sizeof(a)));
+
+        /* a length the listing does not match: read and rewritten */
+        f = fopen(path, "wb");
+        CHECK(f != NULL);
+        if( f )
+        {
+            fwrite(a, 1, sizeof(a) - 1, f);
+            fclose(f);
+        }
+        age("blobs/0");
+        age("blobs/4");
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 1 && stats.unchanged == 1);
+        CHECK(file_is("blobs/0", a, sizeof(a)));
+
+        /* gone: written, whatever the caller vouched */
+        remove(path);
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 1);
+        CHECK(file_is("blobs/0", a, sizeof(a)));
+        scripts[0].written_before = 0;
+        scripts[1].written_before = 0;
+    }
+
     /* names the pack-file grammar cannot hold, and ids out of order */
     CHECK(SSC_BlobNameOk("[proc,ShadebronzeDrop]"));
     CHECK(!SSC_BlobNameOk(""));
@@ -242,16 +297,16 @@ main(void)
     CHECK(!SSC_BlobNameOk("[proc,a;b]"));
     {
         struct SSC_BlobScript bad[2] = {
-            { 5, "[proc,x]", a, sizeof(a) },
-            { 3, "[proc,y]", b, sizeof(b) },
+            { 5, "[proc,x]", a, sizeof(a), 0 },
+            { 3, "[proc,y]", b, sizeof(b), 0 },
         };
 
-        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 9, 128, &stats));
+        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 9, 128, 0, &stats));
         bad[1].id = 6;
         bad[1].name = "[proc,y z]";
-        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 9, 128, &stats));
+        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 9, 128, 0, &stats));
         bad[1].name = "[proc,y]";
-        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 6, 128, &stats)); /* id 6 past 6 entries */
+        CHECK(!SSC_BlobsWrite(g_dir, bad, 2, 6, 128, 0, &stats)); /* id 6 past 6 entries */
     }
 
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);

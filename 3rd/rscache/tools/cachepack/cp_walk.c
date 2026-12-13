@@ -1,5 +1,6 @@
 #include "cp_walk.h"
 
+#include "rscache_dirkind.h"
 #include "rscache_serverpack.h"
 
 #include <assert.h>
@@ -65,14 +66,10 @@ walk_dir(
         if( entry->d_name[0] == '.' )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        /* d_type when the platform has it: a stat() per entry is what made the
-         * walk pay for every selftest screenshot under server/scripts. */
-#ifdef DT_DIR
-        if( entry->d_type == DT_DIR )
-            is_dir = 1;
-        else if( entry->d_type == DT_REG )
-            is_dir = 0;
-#endif
+        /* The listing's own type (d_type, or MinGW's find data): a stat()
+         * per entry is what made the walk pay for every selftest screenshot
+         * under server/scripts. */
+        is_dir = RSCache_DirEntryKind(handle, entry);
         /* A symlink (an editor lane's mirror is one per file) is typed
          * through `kinds`, which the server pack's input walk shares. */
         if( is_dir < 0 )
