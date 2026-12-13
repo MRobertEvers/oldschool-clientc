@@ -57,6 +57,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
 
 static int g_checks;
 static int g_failed;
@@ -926,11 +928,22 @@ main(
     g_ui.hooks.open_square = fake_open_square;
     Editor_UiRegisterToolsPanels(&g_ui);
     Editor_UiSetVisible(&g_ui, 1);
-    for( int i = 0; i < 4; i++ )
-        frame();
+    /* The Squares panel asks for the atlas without waiting (SQUARES_NOWAIT)
+     * and gets it once the catalog's warm build, on its own thread, is done:
+     * frame until then. Four frames were not always enough on a loaded
+     * Windows machine ("the picker has no atlas", 2026-12-12). */
+    {
+        time_t const began = time(NULL);
+        for( int i = 0; i < 4 || (!edp_squares_picker(&g_ui) && time(NULL) - began < 60); i++ )
+        {
+            frame();
+            if( i >= 4 )
+                usleep(20 * 1000);
+        }
+    }
     if( !edp_squares_picker(&g_ui) )
     {
-        printf("FAIL: the picker has no atlas\n");
+        printf("FAIL: the picker has no atlas (60 s of frames)\n");
         return 1;
     }
 
