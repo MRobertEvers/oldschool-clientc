@@ -23,6 +23,7 @@
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
 #include "editor/editor_jm2.h"
+#include "editor/panels/edpanel_ops.h"
 #include "torirsmaped/torirs_maped.h"
 
 #include <errno.h>
@@ -203,7 +204,7 @@ static const char k_all_overlay[] = "// the revision's\n\n[overlay_2]\ncolour=0x
 static const char k_all_loc[] = "// the revision's\n\n[marker_shop]\nname=Shop marker\nshape=22\nmapfunction=5\n\n"
                                 "[barrel]\nname=Barrel\nmapscene=default\n";
 
-/** The tree: a revision osrs243 and a world w over it (pack/w names its
+/** The tree: a revision osrs243 and a world wt over it (pack/wt names its
  *  folder), m50_50 in maps/. */
 static void
 make_tree(
@@ -216,8 +217,8 @@ make_tree(
     put(root, "configs/osrs243/all.overlay", k_all_overlay);
     put(root, "configs/osrs243/all.loc", k_all_loc);
     put(root, "configs/osrs243/all.mapelement", "[mapelement_5]\nsprite=10\n");
-    put(root, "configs/w/.revision", "w\n");
-    put(root, "pack/w/pack_revconfig_w.ini", "[sources]\nconfigs = configs/osrs243 configs/w\n");
+    put(root, "configs/wt/.revision", "w\n");
+    put(root, "pack/wt/pack_revconfig_wt.ini", "[sources]\nconfigs = configs/osrs243 configs/wt\n");
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243\n");
     copy_into(jm2, root, "maps/m50_50.jm2");
     copy_into(jl2, root, "maps/m50_50.jl2");
@@ -243,7 +244,9 @@ test_square_edits(const char* root)
     check(Editor_HostMapEdSquareOpen(&host, 50, 50, &jm2, &jl2, &dirty_map, &dirty_loc) == EDITOR_HOST_OK,
         "square: m50_50 opens");
     square = Editor_DocOpenSquare(doc, 50, 50);
-    check(square && Editor_Jm2Parse(square, jm2.data, jm2.size).status == EDITOR_PARSE_OK, "square: its .jm2 parses");
+    check(square && Editor_Jm2Parse(square, jm2.data, jm2.size).status == EDITOR_PARSE_OK
+              && Editor_Jl2Parse(square, jl2.data, jl2.size).status == EDITOR_PARSE_OK,
+        "square: its .jm2 and .jl2 parse");
     Editor_HostBlobFree(&jm2);
     Editor_HostBlobFree(&jl2);
 
@@ -261,16 +264,15 @@ test_square_edits(const char* root)
     cmd.u.tile.after.overlay_id = 0;
     check(Editor_HostMapEdCmd(&host, &cmd) == EDITOR_HOST_OK, "paint floor: the TILE command is accepted");
 
-    /* Place icon: marker loc 7777 as ground decoration at (10, 12). */
-    Editor_CmdInitSquare(&cmd, EDITOR_CMD_LOC, 50, 50);
-    cmd.has_after = 1;
-    cmd.u.loc.after.loc_id = 7777;
-    cmd.u.loc.after.shape = 22;
-    cmd.u.loc.after.rotation = 0;
-    cmd.u.loc.after.level = 0;
-    cmd.u.loc.after.x = 10;
-    cmd.u.loc.after.z = 12;
-    check(Editor_HostMapEdCmd(&host, &cmd) == EDITOR_HOST_OK, "place icon: the LOC add is accepted");
+    /* Place icon: marker loc 7777 as ground decoration at (10, 12), built
+     * by the place the panel calls (edp_locs_place -> Editor_LocOpsPlace). */
+    {
+        struct Editor_LocOpResult result;
+        memset(&result, 0, sizeof(result));
+        check(Editor_LocOpsPlace(doc, 7777, 22, 0, 50 * 64 + 10, 50 * 64 + 12, 0, &cmd, 1, &result) == 1,
+            "place icon: the place builds one command");
+        check(Editor_HostMapEdCmd(&host, &cmd) == EDITOR_HOST_OK, "place icon: the LOC command is accepted");
+    }
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_SQUARE, "m50_50") == 1, "square: SAVE writes it");
     drain(&host);
     check(file_has(root, "maps/m50_50.jm2", "0 5 6:") && file_has(root, "maps/m50_50.jm2", " u9"),
@@ -282,7 +284,7 @@ test_square_edits(const char* root)
     free(doc);
 }
 
-/** The record edits on the world w: the world's copy, the revision's file
+/** The record edits on the world wt: the world's copy, the revision's file
  *  untouched. */
 static void
 test_record_edits(const char* root)
@@ -290,9 +292,9 @@ test_record_edits(const char* root)
     struct EditorHost host;
     int id = -1;
 
-    Editor_AllocSetPackRevconfig("pack_revconfig_w.ini");
+    Editor_AllocSetPackRevconfig("pack_revconfig_wt.ini");
     Editor_AllocSetActiveWorld(root);
-    check(Editor_AllocActiveWorld() && strcmp(Editor_AllocActiveWorld(), "w") == 0, "world: w is the active world");
+    check(Editor_AllocActiveWorld() && strcmp(Editor_AllocActiveWorld(), "wt") == 0, "world: wt is the active world");
     check(Editor_HostOpenMapEdEmbed(&host, root, NULL) == 1, "world: the embedded server opens the tree");
 
     /* Recolour an underlay: its minimap colour is colour=. */
@@ -301,9 +303,9 @@ test_record_edits(const char* root)
         "recolour underlay: CFG_FIELD colour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "underlay:underlay_4") == 1, "recolour underlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "configs/w/underlay_4.underlay", "[underlay_4]")
-              && file_has(root, "configs/w/underlay_4.underlay", "colour=0x123456"),
-        "recolour underlay: configs/w/underlay_4.underlay is the world's copy with colour=0x123456");
+    check(file_has(root, "configs/wt/underlay_4.underlay", "[underlay_4]")
+              && file_has(root, "configs/wt/underlay_4.underlay", "colour=0x123456"),
+        "recolour underlay: configs/wt/underlay_4.underlay is the world's copy with colour=0x123456");
     check(file_has(root, "configs/osrs243/all.underlay", "colour=0x445566"),
         "recolour underlay: the revision's all.underlay is untouched");
 
@@ -313,8 +315,8 @@ test_record_edits(const char* root)
         "recolour overlay: CFG_FIELD blendcolour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "overlay:overlay_2") == 1, "recolour overlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "configs/w/overlay_2.overlay", "blendcolour=0x00FF00")
-              && file_has(root, "configs/w/overlay_2.overlay", "colour=0xAAAAAA"),
+    check(file_has(root, "configs/wt/overlay_2.overlay", "blendcolour=0x00FF00")
+              && file_has(root, "configs/wt/overlay_2.overlay", "colour=0xAAAAAA"),
         "recolour overlay: the world's copy has blendcolour=0x00FF00 and keeps colour=");
     check(file_has(root, "configs/osrs243/all.overlay", "blendcolour=default"),
         "recolour overlay: the revision's all.overlay is untouched");
@@ -325,7 +327,7 @@ test_record_edits(const char* root)
         "mapscene: CFG_FIELD mapscene= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") == 1, "mapscene: SAVE writes it");
     drain(&host);
-    check(file_has(root, "configs/w/barrel.loc", "mapscene=7"), "mapscene: configs/w/barrel.loc has mapscene=7");
+    check(file_has(root, "configs/wt/barrel.loc", "mapscene=7"), "mapscene: configs/wt/barrel.loc has mapscene=7");
 
     /* New icon type: Copy to new of the marker, then its mapfunction=. */
     {
@@ -342,10 +344,10 @@ test_record_edits(const char* root)
         "new icon type: CFG_FIELD mapfunction= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:marker_mine") == 1, "new icon type: SAVE writes it");
     drain(&host);
-    check(file_has(root, "configs/w/marker_mine.loc", "[marker_mine]")
-              && file_has(root, "configs/w/marker_mine.loc", "mapfunction=6")
-              && file_has(root, "configs/w/marker_mine.loc", "name=Shop marker"),
-        "new icon type: configs/w/marker_mine.loc is the marker's copy with mapfunction=6");
+    check(file_has(root, "configs/wt/marker_mine.loc", "[marker_mine]")
+              && file_has(root, "configs/wt/marker_mine.loc", "mapfunction=6")
+              && file_has(root, "configs/wt/marker_mine.loc", "name=Shop marker"),
+        "new icon type: configs/wt/marker_mine.loc is the marker's copy with mapfunction=6");
     {
         char what[64];
         enum EditorHost_Status status =

@@ -31,10 +31,10 @@ test-editor-minimap:
 EDITOR_TREE_TESTS += test-editor-minimap
 
 # The minimap edits as the documents they change, on an embedded ToriRSMapEd
-# over a scratch tree (a revision osrs243 and a world w): Paint floor's TILE
+# over a scratch tree (a revision osrs243 and a world wt): Paint floor's TILE
 # in the .jm2, Place icon's shape-22 LOC in the .jl2, Recolour's colour= /
 # blendcolour= and Scenery symbol's mapscene= in the world's copy of the
-# record (configs/w/<name>.<type>, the revision's all.<type> untouched), New
+# record (configs/wt/<name>.<type>, the revision's all.<type> untouched), New
 # icon type's SAVE_AS + mapfunction=, a new mapelement refused, and SAVE_AS
 # refused on a labelled revision. Links what test-torirsmaped-embed links.
 .PHONY: test-minimap-edits
@@ -45,7 +45,7 @@ test-minimap-edits:
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/minimap_edits_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c \
 		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_host_remote.c \
-		editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
+		editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c editor/panels/edpanel_ops.c \
 		platform/launch_sessions.c torirsmaped/test/minimap_edits_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/minimap_edits
 	mkdir -p $(OBJ_DIR)/tmp/minimap_edits
