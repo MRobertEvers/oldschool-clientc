@@ -185,18 +185,45 @@ class DaemonWorldTest(unittest.TestCase):
         self.assertEqual("", said)
 
     def test_no_pack_section_omits_the_flag_and_says_so_once(self):
-        with tempfile.TemporaryDirectory() as out:
+        # A fixture, not a real profile: every editor profile in the tree
+        # names a world or a labelled revision now (the osrs242 editor
+        # profiles this case once used were removed, 2026-12-13).
+        def shown(path):
+            return os.path.relpath(path, REPO_ROOT).replace(os.sep, "/")
+
+        with tempfile.TemporaryDirectory() as root, \
+                tempfile.TemporaryDirectory() as out:
+            os.makedirs(os.path.join(root, "manifests"))
+            os.makedirs(os.path.join(root, "revconfig", "nopack"))
+            world = os.path.join(root, "manifests", "manifest_nopack.ini")
+            revconfig = os.path.join(
+                root, "revconfig", "nopack", "client_revconfig_nopack.ini")
+            with open(revconfig, "w", encoding="utf-8") as handle:
+                handle.write("[cache]\nrevision=243\n")
+            with open(world, "w", encoding="utf-8") as handle:
+                handle.write(
+                    "[editor:boot]\n"
+                    "server=embed\n"
+                    "[ui:boot]\n"
+                    "client_revconfig="
+                    "../revconfig/nopack/client_revconfig_nopack.ini\n")
+            # The tcp override, as the real tcp profiles have: the daemon
+            # reads a generated copy in out/, and the warning still names
+            # the manifest as authored.
             flag, said = self.daemon(
-                load_profile(REPO_ROOT, "osrs242-mapeditor-tcp"), out)
+                self.editor_profile(
+                    world,
+                    "[override:editor:boot]\nserver=tcp\nport=43610\n"),
+                out)
+            authored = shown(world)
+            missing = shown(revconfig)
         self.assertIsNone(flag)
         lines = said.splitlines()
         self.assertEqual(1, len(lines))
         self.assertIn("warning: torirsmaped starts with no world", lines[0])
         # The manifest as authored, not the generated copy the run boots.
-        self.assertIn("manifests/manifest_osrs242_mapeditor.ini", lines[0])
-        self.assertIn(
-            "revconfig/osrs242/client_revconfig_osrs242.ini has no [pack]",
-            lines[0])
+        self.assertIn(authored, lines[0])
+        self.assertIn("%s has no [pack]" % missing, lines[0])
 
     def test_the_profile_overrides_the_manifest(self):
         with tempfile.TemporaryDirectory() as out:

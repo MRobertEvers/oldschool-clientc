@@ -8086,23 +8086,23 @@ test_hotkeys(void)
         CHECK(hotkeys_row(panel, EDITOR_HK_EDIT_UNDO) >= 0, "hotkeys: an empty search shows all");
     }
 
-    /* Click Bake's first chord cell, press Ctrl+Z: Bake is bound, the File
-     * row says so, and Bake and Undo clash, marked on both rows. */
-    hotkeys_click_cell(EDITOR_HK_FILE_BAKE, 1);
-    CHECK(Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_BAKE && Editor_Hotkeys_CaptureSlot(&g_ui) == 0,
+    /* Click Close editor's first chord cell, press Ctrl+Z: Close editor is
+     * bound, the File row says so, and it and Undo clash, marked on both rows. */
+    hotkeys_click_cell(EDITOR_HK_FILE_CLOSE, 1);
+    CHECK(Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_CLOSE && Editor_Hotkeys_CaptureSlot(&g_ui) == 0,
         "hotkeys: a click on a chord cell captures for it");
-    CHECK(hotkeys_feed("shift") == 1 && Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_BAKE,
+    CHECK(hotkeys_feed("shift") == 1 && Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_CLOSE,
         "hotkeys: a modifier alone never binds");
     CHECK(hotkeys_feed("ctrl+z") == 1 && Editor_Hotkeys_Capturing(&g_ui) < 0, "hotkeys: Ctrl+Z ends the capture");
     frame();
     (void)Editor_ChordParse("ctrl+z", &parsed);
     Editor_ChordDisplay(parsed, chord, (int)sizeof(chord));
     {
-        const char* row = menu_row(menu_drop("File"), "Bake cache (slow)");
-        snprintf(expect, sizeof(expect), "Bake cache (slow)\t%s", chord);
+        const char* row = menu_row(menu_drop("File"), "Close editor");
+        snprintf(expect, sizeof(expect), "Close editor\t%s", chord);
         CHECK(row && strcmp(row, expect) == 0, "hotkeys: the File row re-labels at once (%s)", row ? row : "-");
     }
-    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_BAKE, 5), "!") == 0 && strcmp(hotkeys_cell(EDITOR_HK_EDIT_UNDO, 5), "!") == 0,
+    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_CLOSE, 5), "!") == 0 && strcmp(hotkeys_cell(EDITOR_HK_EDIT_UNDO, 5), "!") == 0,
         "hotkeys: the clash is marked on both rows");
     CHECK(strcmp(hotkeys_cell(EDITOR_HK_EDIT_REDO, 5), "") == 0, "hotkeys: Redo is not");
 
@@ -8117,7 +8117,7 @@ test_hotkeys(void)
         snprintf(expect, sizeof(expect), "Undo\t%s", chord);
         CHECK(row && strcmp(row, expect) == 0, "hotkeys: Edit > Undo shows the new chord (%s)", row ? row : "-");
     }
-    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_BAKE, 5), "") == 0, "hotkeys: no clash left");
+    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_CLOSE, 5), "") == 0, "hotkeys: no clash left");
 
     /* Esc cancels; Backspace unbinds the slot. */
     hotkeys_click_cell(EDITOR_HK_TOOL_HEIGHT, 1);
@@ -10089,9 +10089,9 @@ main(
     /* A crash must not eat the FAIL lines before it. */
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_catalog_fixture(root);

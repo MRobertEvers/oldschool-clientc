@@ -16,7 +16,7 @@
 #   - the control link through the game port's first-byte select (0xED),
 #     HELLO / STATUS / RELOAD / CHEAT / SUBSCRIBE / BYE, and the gate's ticket.
 # Links the server core the way test-torirsserver-embed does.
-LIVE_SERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.osrs241
+LIVE_SERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 .PHONY: test-live-reload
 test-live-reload:
 	mkdir -p $(OBJ_DIR)

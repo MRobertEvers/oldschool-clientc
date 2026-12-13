@@ -6,9 +6,9 @@
  * editing state.
  *
  * The server owns the document. The authoritative Editor_Doc, the undo/redo
- * stack, the content tree, its single-writer lock and the bake all live
- * here; nothing else writes any of them. Clients hold MIRRORS: a client
- * opens a square (the server answers its current text), sends edits as
+ * stack, the content tree and its single-writer lock all live here;
+ * nothing else writes any of them. Clients hold MIRRORS: a client opens a
+ * square (the server answers its current text), sends edits as
  * intents, and mutates its mirror only when the server broadcasts the
  * command back as a fact. Every client is a peer on that wire — the world
  * viewer is one client, a command panel is another, a second viewer a third
@@ -101,8 +101,6 @@
  *                  jm2 bytes, jl2 bytes                      bypasses the doc)
  *     SPAWN_SAVE   i32 x, i32 z,            -> FACT_STATUS
  *                  u32 size_plus, bytes
- *     BAKE         (empty)                  -> 0+ FACT_BAKE_LINE (text),
- *                                              then FACT_BAKE_DONE u32 status
  *     STATE_SET    u32 key, u32 count,      -> FACT_STATE to the group
  *                  count * i32 values           u32 seq, u32 key, u32 count,
  *                                               count * i32 values
@@ -237,7 +235,9 @@ enum ToriRSMapEdFrameType
     TORIRSMAPED_REQ_SQUARE_LOAD = 3,
     TORIRSMAPED_REQ_SQUARE_SAVE = 4,
     TORIRSMAPED_REQ_SPAWN_SAVE = 5,
-    TORIRSMAPED_REQ_BAKE = 6,
+    /* 6 was BAKE (`make torirsserver-cache` from the editor's File menu),
+     * removed 2026-12-13: it ignored the lane and the world and wrote a
+     * cache nothing in the editor read. Do not reuse 6. */
     TORIRSMAPED_REQ_BYE = 8,
     TORIRSMAPED_REQ_SQUARE_OPEN = 9,
     TORIRSMAPED_REQ_CMD = 10,
@@ -270,8 +270,8 @@ enum ToriRSMapEdFrameType
     TORIRSMAPED_FACT_SQUARE_LIST = 130,
     TORIRSMAPED_FACT_SQUARE_LOAD = 131,
     TORIRSMAPED_FACT_STATUS = 132,
-    TORIRSMAPED_FACT_BAKE_LINE = 133,
-    TORIRSMAPED_FACT_BAKE_DONE = 134,
+    /* 133 and 134 were FACT_BAKE_LINE and FACT_BAKE_DONE, BAKE's answers
+     * (REQ 6 above). Do not reuse them. */
     TORIRSMAPED_FACT_SQUARE_TEXT = 135,
     /** Broadcast: the authoritative document changed. Mirrors apply it. */
     TORIRSMAPED_FACT_CMD = 136,
@@ -804,7 +804,7 @@ struct ToriRSMapEd
     struct ToriRSMapEdJobs* jobs;
 
     /** The lanes' change counts (above). `lane_writes_own` bumps on every
-     *  request that can write this server's tree (a save, a bake, a create,
+     *  request that can write this server's tree (a save, a create,
      *  a BUILD or RUN and its end, an accounts frame); `lane_writes_all` on
      *  a publish, a discard or a lane made (they change other lanes, or the
      *  base every lane is counted against). */
@@ -816,7 +816,8 @@ struct ToriRSMapEd
 /**
  * Open a server over a content tree and take its single-writer lock.
  *
- * @param repo_root  where a bake runs from; NULL disables baking.
+ * @param repo_root  the repository a lane builds and runs from (BUILD, RUN,
+ *                   CHECK); NULL when there is none.
  *
  * Always succeeds structurally; a tree with no readable `maps/` serves ABSENT
  * and IO_ERROR answers rather than refusing to start, the same way the local

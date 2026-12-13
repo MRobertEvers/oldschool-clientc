@@ -1576,9 +1576,9 @@ main(
     test_local_and_recents();
     test_preview_follow();
     test_favourites_codec();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);

@@ -855,11 +855,11 @@ test_hotkeys_panel(void)
         "Esc cancels and keeps the chords");
 
     /* A clash in a live context marks both rows. */
-    Editor_Hotkeys_BeginCaptureSlot(&g_ui, EDITOR_HK_FILE_BAKE, 0);
+    Editor_Hotkeys_BeginCaptureSlot(&g_ui, EDITOR_HK_FILE_CLOSE, 0);
     (void)hotkeys_feed("ctrl+z");
     {
-        const char* text = hotkeys_text(hotkeys_row_of(EDITOR_HK_FILE_BAKE));
-        CHECK(text && strcmp(cell_field(text, 5, field, (int)sizeof(field)), "!") == 0, "Bake's row is marked");
+        const char* text = hotkeys_text(hotkeys_row_of(EDITOR_HK_FILE_CLOSE));
+        CHECK(text && strcmp(cell_field(text, 5, field, (int)sizeof(field)), "!") == 0, "Close editor's row is marked");
         text = hotkeys_text(hotkeys_row_of(EDITOR_HK_EDIT_UNDO));
         CHECK(text && strcmp(cell_field(text, 5, field, (int)sizeof(field)), "!") == 0, "and so is Undo's");
         text = hotkeys_text(hotkeys_row_of(EDITOR_HK_EDIT_DUPLICATE));

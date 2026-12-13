@@ -81,9 +81,6 @@
 
 /** Loopback round trips are milliseconds; a minute means the daemon is gone. */
 #define REMOTE_OP_TIMEOUT_MS (60 * 1000)
-/** A bake shells out to make and can legitimately run for many minutes. The
- *  timeout bounds the gap between progress lines, not the whole bake. */
-#define REMOTE_BAKE_TIMEOUT_MS (10 * 60 * 1000)
 
 /** A broadcast that arrived while a request was waiting for its answer. */
 struct stashed_fact
@@ -801,59 +798,6 @@ remote_spawn_save(
     return status;
 }
 
-static enum EditorHost_Status
-remote_bake(
-    void* user_data,
-    EditorHost_ProgressFn on_progress,
-    void* progress_user_data)
-{
-    struct maped_remote* remote = user_data;
-
-    assert(remote);
-
-    if( !send_request(remote, TORIRSMAPED_REQ_BAKE, NULL, 0) )
-        return EDITOR_HOST_BAKE_FAILED;
-
-    for( ;; )
-    {
-        uint32_t fact_type;
-        uint32_t fact_length;
-        const uint8_t* fact = await_reply(
-            remote,
-            REMOTE_BAKE_TIMEOUT_MS,
-            TORIRSMAPED_FACT_BAKE_LINE,
-            TORIRSMAPED_FACT_BAKE_DONE,
-            &fact_type,
-            &fact_length);
-
-        if( !fact )
-            return EDITOR_HOST_BAKE_FAILED;
-
-        if( fact_type == TORIRSMAPED_FACT_BAKE_LINE )
-        {
-            if( on_progress )
-            {
-                char* line = ToriMem_Alloc(ToriMem_Editor(), fact_length + 1);
-                memcpy(line, fact, fact_length);
-                line[fact_length] = '\0';
-                on_progress(progress_user_data, line);
-                ToriMem_Free(ToriMem_Editor(), line);
-            }
-            frame_done(remote, fact_length);
-            continue;
-        }
-        if( fact_length == 4 )
-        {
-            enum EditorHost_Status status =
-                (enum EditorHost_Status)ToriRSMapEd_ReadU32(fact);
-            frame_done(remote, fact_length);
-            return status;
-        }
-        frame_done(remote, fact_length);
-        return EDITOR_HOST_BAKE_FAILED;
-    }
-}
-
 /** The lock is the server's now: `acquire` answers what HELLO reported, so a
  *  caller probing "can this session save" keeps its one code path. */
 static enum EditorHost_Status
@@ -1011,8 +955,7 @@ remote_doc_save(
 
 static const struct EditorHost_VTable remote_vtable = {
     remote_square_list, remote_square_load, remote_square_save, remote_spawn_save,
-    remote_bake,        remote_session,     remote_free,        remote_doc_load,
-    remote_doc_save,
+    remote_session,     remote_free,        remote_doc_load,    remote_doc_save,
 };
 
 /* ------------------------------------------------------------------ */

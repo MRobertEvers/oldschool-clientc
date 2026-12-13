@@ -170,7 +170,7 @@ test_chords(void)
 #else
     CHECK(strcmp(text, "Ctrl+Shift+Z, Ctrl+Y") == 0, "Redo shows both chords (%s)", text);
 #endif
-    Editor_HotkeyDisplay(&g_hk, EDITOR_HK_FILE_BAKE, text, (int)sizeof(text));
+    Editor_HotkeyDisplay(&g_hk, EDITOR_HK_FILE_CLOSE, text, (int)sizeof(text));
     CHECK(text[0] == '\0', "an unbound action shows nothing");
 }
 
@@ -185,7 +185,7 @@ test_ini(void)
     const char* hand = "; hand edited\n"
                        "[hotkeys]\r\n"
                        "version = 1\n"
-                       "file.bake = ctrl+b\n"
+                       "file.close = ctrl+b\n"
                        "edit.redo = ctrl+y, ctrl+shift+z   ; swapped\n"
                        "tool.height =\n"
                        "no.such.action = ctrl+q\n"
@@ -210,9 +210,9 @@ test_ini(void)
               && strstr(report.lines[2], "bad chord"),
         "the report names each line's fault");
     (void)Editor_ChordParse("ctrl+b", &chord);
-    CHECK(g_hk.bind[EDITOR_HK_FILE_BAKE].chord[0].key == chord.key
-              && g_hk.bind[EDITOR_HK_FILE_BAKE].chord[0].mods == chord.mods,
-        "file.bake bound to ctrl+b");
+    CHECK(g_hk.bind[EDITOR_HK_FILE_CLOSE].chord[0].key == chord.key
+              && g_hk.bind[EDITOR_HK_FILE_CLOSE].chord[0].mods == chord.mods,
+        "file.close bound to ctrl+b");
     CHECK(g_hk.bind[EDITOR_HK_TOOL_HEIGHT].chord[0].key == TORIRSK_UNKNOWN, "tool.height = is unbound");
     CHECK(g_hk.bind[EDITOR_HK_EDIT_REDO].chord[0].key == TORIRSK_Y, "redo's chords keep the file's order");
     CHECK(Editor_HotkeysIsDefault(&g_hk, EDITOR_HK_EDIT_UNDO) && Editor_HotkeysIsDefault(&g_hk, EDITOR_HK_FILE_NEW)
@@ -220,7 +220,7 @@ test_ini(void)
         "ignored lines leave their actions at the default");
 
     Editor_HotkeysEncode(&g_hk, &data, &size);
-    CHECK(strstr(data, "file.bake = ctrl+b\n") && strstr(data, "tool.height =\n")
+    CHECK(strstr(data, "file.close = ctrl+b\n") && strstr(data, "tool.height =\n")
               && strstr(data, "edit.redo = ctrl+y, ctrl+shift+z\n") && !strstr(data, "edit.undo"),
         "encode writes exactly the non-default bindings:\n%s", data);
     Editor_HotkeysInit(&back);
@@ -417,11 +417,11 @@ test_resolve(void)
     {
         struct Editor_Chord chord;
         (void)Editor_ChordParse("ctrl+z", &chord);
-        Editor_HotkeysSet(&g_hk, EDITOR_HK_FILE_BAKE, &chord, 1);
-        CHECK(Editor_HotkeysClash(&g_hk, EDITOR_HK_FILE_BAKE) == EDITOR_HK_EDIT_UNDO
-                  && Editor_HotkeysClash(&g_hk, EDITOR_HK_EDIT_UNDO) == EDITOR_HK_FILE_BAKE,
+        Editor_HotkeysSet(&g_hk, EDITOR_HK_FILE_CLOSE, &chord, 1);
+        CHECK(Editor_HotkeysClash(&g_hk, EDITOR_HK_FILE_CLOSE) == EDITOR_HK_EDIT_UNDO
+                  && Editor_HotkeysClash(&g_hk, EDITOR_HK_EDIT_UNDO) == EDITOR_HK_FILE_CLOSE,
             "a clash shows on both sides");
-        CHECK(fire("ctrl+z", G) == EDITOR_HK_FILE_BAKE, "the later binding wins the chord");
+        CHECK(fire("ctrl+z", G) == EDITOR_HK_FILE_CLOSE, "the later binding wins the chord");
         Editor_HotkeysSet(&g_hk, EDITOR_HK_EDIT_UNDO, &chord, 1);
         CHECK(fire("ctrl+z", G) == EDITOR_HK_EDIT_UNDO, "...until the other side is rebound");
         (void)Editor_ChordParse("ctrl+left", &chord);

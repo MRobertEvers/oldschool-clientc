@@ -406,8 +406,6 @@ struct EditorUiHooks
         void* user, int is_overlay, int id, uint32_t rgb, int texture, int blend_rgb, int hide_underlay, int rebake);
     /** Close the editor's chrome (File > Close, after the save guard). */
     void (*close_editor)(void* user);
-    /** Bake the cache (File > Bake). */
-    void (*bake)(void* user);
     /** The window's view of the world, for the picker's own frame: SW square
      *  and size in squares. 0 when the window has no world. */
     int (*view_window)(void* user, int* out_map_x, int* out_map_z, int* out_w, int* out_h);

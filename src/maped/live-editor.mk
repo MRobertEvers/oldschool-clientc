@@ -90,7 +90,7 @@ endif
 #   make -C src -j2 maped-run-build TORIRSSERVER_CONTENT_DIR=<tree> \
 #       TORIRSSERVER_SCRIPT_OUT=<live>/scripts \
 #       SERVPACK_OUT=<live>/servpack MAPED_LIVE_CACHE=<live>/cache [MAPED_MAP_ARCHIVES=<list>] \
-#       TORIRSSERVER_CACHE_BASE=<base cache> MAPED_CACHE_REV=osrs242 OBJVERIFY_SKIP=1
+#       TORIRSSERVER_CACHE_BASE=<base cache> MAPED_CACHE_REV=<rev, e.g. osrs243> OBJVERIFY_SKIP=1
 .PHONY: maped-lane-seed
 maped-lane-seed:
 	@seed() { \
@@ -236,7 +236,7 @@ test-live-editor:
 else
 test-live-editor:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/live_editor_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/live_editor_test $(TORIMEM_SRCS) \
 		$(filter-out torirsmaped/torirs_maped_main.c,$(TORIRSMAPED_SRCS)) \
 		editor/live/live_client.c editor/live/test/live_editor_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_editor

@@ -1755,11 +1755,12 @@ endif
 .PHONY: check-design-colours check-design-panel
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
 
-# torirsmaped and its ctl are POSIX only (arpa/inet.h, symlink, two-argument
-# mkdir); MinGW cannot build them, so the Windows lanes ship the client alone.
-# Android ships the client alone too: its `all` is the app's libtorirs.so, and
-# the editor daemon is no program a phone runs (nor does API 21 have
-# posix_spawn).
+# The Windows lanes' `all` is the client alone. torirsmaped and its ctl do
+# build with MinGW (`make -C src torirsmaped torirsmapedctl` gives
+# torirsmaped.exe and torirsmapedctl.exe on win64), and are made when asked
+# for by name, as the launcher's torirsmaped service asks. Android ships the
+# client alone too: its `all` is the app's libtorirs.so, and the editor
+# daemon is no program a phone runs (nor does API 21 have posix_spawn).
 ifneq ($(filter win32 win64 android,$(PLATFORM)),)
 all: $(OBJ_DIR) $(TARGET)
 else
@@ -8147,6 +8148,11 @@ MAPED_TEST_LDFLAGS := -lws2_32 -Wl,--stack,268435456
 else
 MAPED_TEST_LDFLAGS := $(PLATFORM_STRIP_LDFLAGS)
 endif
+
+# The cache profile the editor's C tests open their fixture trees with
+# (RSCache_ProfileByName(MAPED_TEST_REV)): the tree's own revision, so a
+# revision bump is OSRS_REV and not a string in every test source.
+MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 
 # Phony: `torirsmaped` is also the sources' directory, and with only the
 # objdir as a prerequisite make took that directory for the target and never

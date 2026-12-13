@@ -119,7 +119,8 @@ Editor_OpenHost(
  * whole client-server loop in one process, one call.
  *
  * @param content_dir  the revision content root holding `maps/`.
- * @param repo_root    where a bake would run; NULL disables baking.
+ * @param repo_root    the repository the server builds and runs a lane from
+ *                     (RUN, CHECK); NULL when it has none.
  *
  * Returns 0 when the embedded server could not start.
  */
@@ -295,27 +296,13 @@ Editor_DrainRebuilds(
  * Write every dirty document back to the content tree as text.
  *
  * Only the halves that changed are written — a terrain edit does not rewrite
- * the square's `.jl2` — and each file lands atomically. Saving does NOT bake:
- * the cache the game reads is updated only by Editor_Bake, which the user asks
- * for explicitly.
+ * the square's `.jl2` — and each file lands atomically. Saving writes text
+ * and stops there: the caches the game reads are rebuilt by a RUN (the Live
+ * panel), which the user asks for explicitly.
  *
  * Returns the number of documents saved, or -1 when the session is read-only.
  */
 int
 Editor_SaveAll(struct Editor* editor);
-
-/**
- * Bake the content tree into the cache the game reads.
- *
- * The one call that runs a bake, so that "baking only ever happens because the
- * user asked for it" is a property one grep can check rather than a convention
- * to remember. Wire it to the Bake action and to nothing else — not to save,
- * not to a timer, not to a file watcher.
- */
-int
-Editor_Bake(
-    struct Editor* editor,
-    EditorHost_ProgressFn on_progress,
-    void* progress_user_data);
 
 #endif

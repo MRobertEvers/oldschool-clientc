@@ -60,9 +60,6 @@ Editor_HostBlobFree(struct EditorHost_Blob* blob)
     blob->size = 0;
 }
 
-/** Progress line from a bake, without its newline. */
-typedef void (*EditorHost_ProgressFn)(void* user_data, const char* line);
-
 enum EditorHost_Status
 {
     EDITOR_HOST_OK = 0,
@@ -72,7 +69,8 @@ enum EditorHost_Status
     EDITOR_HOST_IO_ERROR,
     /** Another editor session holds the content tree. */
     EDITOR_HOST_LOCKED,
-    /** The bake ran and exited non-zero. */
+    /** A build step the host ran (a RUN's or CHECK's script) exited
+     *  non-zero. The name is older than the jobs that use it. */
     EDITOR_HOST_BAKE_FAILED,
     /** The request is well-formed but not allowed: a DOC_CREATE whose key
      *  already exists in that storage, a key or storage that names nothing a
@@ -155,25 +153,6 @@ struct EditorHost_VTable
         int map_z,
         const char* text,
         size_t length);
-
-    /**
-     * Bake the content tree into the cache the game reads.
-     *
-     * **Only ever called from the editor's Bake action.** Saving writes text
-     * and stops there; the bake is a separate thing the user asks for, because
-     * it is slow, it rewrites a cache other processes may be reading, and the
-     * editor itself never needs it — the editor loads from the text sources,
-     * so it cannot go stale waiting for one.
-     *
-     * Runs the project's own bake target rather than assembling a cachepack
-     * command line here. The makefile is the authority on how a bake is done
-     * (base cache, asset flags, name tables), and a second copy of those flags
-     * in C would drift out of agreement with the one the project actually uses.
-     */
-    enum EditorHost_Status (*bake)(
-        void* user_data,
-        EditorHost_ProgressFn on_progress,
-        void* progress_user_data);
 
     /**
      * Take or release the single-writer lock on the content tree.
@@ -388,8 +367,8 @@ Editor_HostLocalRevealInFileManager(
  *
  * @param content_dir  the revision's content root, the directory holding
  *                     `maps/` (e.g. `OSRS-Content/osrs-content`).
- * @param repo_root    where the bake runs from; NULL disables baking, which is
- *                     what a session that only wants to read should pass.
+ * @param repo_root    the repository root, or NULL. Nothing in this binding
+ *                     reads it since File > Bake was removed (2026-12-13).
  */
 int
 Editor_HostOpenLocal(
