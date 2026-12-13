@@ -264,6 +264,11 @@ enum Editor_LiveRunOutcome
     EDITOR_LIVE_RUN_RESTART,
     /** A step failed; the steps after it did not run. */
     EDITOR_LIVE_RUN_STOPPED,
+    /** The build is good, but the game server applied NOTHING of it: it must
+     *  restart on the new build (a world's pair: FACT_RUN_DONE step
+     *  RUN_STEP_RESTART). The restart rows say why; the changes stay
+     *  pending until the server boots on that build. */
+    EDITOR_LIVE_RUN_NOT_APPLIED,
 };
 
 /** Bytes Editor_LiveRunOutcomeLine fills at most: one console line. */
@@ -280,6 +285,11 @@ enum Editor_LiveRunOutcome
  *    Press Restart lane (Live panel, or File menu)." (a lane this editor
  *    launched; for a server it only dialled: "... the game server must
  *    restart for: ... Restart it where it runs, then Attach again.")
+ *   "RUN applied nothing: the lane's server must restart on the new build for:
+ *    the `stat` name table changed (+1 more). Press Restart lane." (a world's
+ *    RUN_STEP_RESTART; every reason is a "restart needed:" log row; for a
+ *    server it only dialled: "... the game server must restart on the new
+ *    build for: ... Restart it, then Attach again.")
  *   "RUN stopped: the packs build failed: fenwick.rs2:7: unknown variable '%'"
  *   "RUN refused: a build or a RUN is already in flight" (STOPPED with
  *    run_last_step IDLE: no step of it ran)

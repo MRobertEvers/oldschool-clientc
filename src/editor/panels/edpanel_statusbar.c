@@ -346,7 +346,7 @@ statusbar_info_text(
          * "RUN done" over a restart that was still owed was wrong. */
         int kind = EDITOR_LIVE_RUN_NONE;
         const char* outcome = Editor_Live_RunOutcome(ui, &kind);
-        if( kind == EDITOR_LIVE_RUN_RESTART || kind == EDITOR_LIVE_RUN_STOPPED )
+        if( kind == EDITOR_LIVE_RUN_RESTART || kind == EDITOR_LIVE_RUN_STOPPED || kind == EDITOR_LIVE_RUN_NOT_APPLIED )
             used += snprintf(out + used, (size_t)(out_size - used), " | live %s | %s",
                 ToriRSMapEd_LiveStateName(live->state), outcome);
         else

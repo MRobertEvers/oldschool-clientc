@@ -23,7 +23,12 @@ Environment:
 
 Cheat lines steer the next reload (they are answered like any cheat):
     failnext     the next RELOAD answers status 1
-    restartnext  the next RELOAD lists a restart-needed reason
+    restartnext  the next RELOAD lists a restart-needed reason (status 0: a
+                 script-pack server took the rest live)
+    restartpairnext  the next RELOAD answers as a world's server on its pair
+                 does when the rebuilt cache changes what it reads at boot
+                 only: status 1 (RESTART_NEEDED), the reasons, NOTHING applied
+                 (counts 0, nothing swapped)
     dropnext     the next RELOAD closes the connection without answering
     join <name>  <name> logs in (a new slot generation each time): CTL_PLAYERS
                  lists them at 3222,3218,0
@@ -86,6 +91,7 @@ class World:
         self.stale = ["server/scripts/osrs243/areas/edited/scripts/stale_example.rs2"]
         self.fail_next = False
         self.restart_next = False
+        self.restart_pair_next = False
         self.drop_next = False
         self.online = {}  # name -> (slot, generation)
         self.logins = 0
@@ -176,10 +182,19 @@ def serve(conn, world):
             if world.restart_next:
                 world.restart_next = False
                 restart = ["fields/npc.ini changed"]
+            counts = [3, len(archives), len(squares), len(spawns)]
+            if world.restart_pair_next:
+                world.restart_pair_next = False
+                status = 1
+                restart = ["the field registers (`fields`) changed: the band bindings are made at boot",
+                           "config kind 9 changed: read at boot"]
+                counts = [0, 0, 0, 0]
+                conn.sendall(frame(F_LINE, string("nothing applied: the rebuilt cache changes what this world "
+                                                  "reads at boot only; restart the server on it")))
             if status == 0:
                 world.reloads += 1
                 world.stale = []
-            done = u32(status) + u32(3) + u32(len(archives)) + u32(len(squares)) + u32(len(spawns))
+            done = u32(status) + b"".join(u32(count) for count in counts)
             done += u32(len(restart))
             for row in restart:
                 done += string(row)
@@ -192,6 +207,8 @@ def serve(conn, world):
                 world.fail_next = True
             elif line == "restartnext":
                 world.restart_next = True
+            elif line == "restartpairnext":
+                world.restart_pair_next = True
             elif line == "dropnext":
                 world.drop_next = True
             elif line.startswith("join "):

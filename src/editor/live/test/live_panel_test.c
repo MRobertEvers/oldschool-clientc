@@ -16,14 +16,19 @@
  *     the running client"; Stop and Play;
  *   - Build packs -> FACT_BUILD_DONE folded;
  *   - STATE_LIVE_FOCUS from another window fills the player field;
+ *   - on a world, a RUN whose reload the server could not apply (it must
+ *     restart on the new build) -> the run line says nothing was applied,
+ *     the Problems list and the log name every reason;
  *   - Detach -> detached, cheat disabled.
  *
  *   live_panel_test <scratch-dir> <peer-script> <repo-root>
  */
 
+#include "editor/editor_alloc.h"
 #include "editor/editor_ui.h"
 #include "editor/live/live_client.h"
 #include "editor/live/live_panel.h"
+#include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
@@ -41,6 +46,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
@@ -515,6 +521,7 @@ main(
     transport.release = transport_release;
     transport.publish = transport_publish;
     Editor_Live_RegisterWith(&g_ui, &transport);
+    Editor_Problems_Register(&g_ui);
     check(Editor_UiFindPanel(&g_ui, "live") != NULL, "registered as \"live\"");
     Editor_UiSetVisible(&g_ui, 1);
     panel = find_panel("Live");
@@ -643,6 +650,51 @@ main(
         frame();
         check(strcmp(ToriRSChrome_Text(&g_chrome, w_player), "Lynx Titan") == 0,
             "STATE_LIVE_FOCUS from another window fills the player field");
+    }
+
+    /* A world's server reloads its pair whole or not at all: a RUN it could
+     * not apply says so, and names every reason. */
+    {
+        char path[1300];
+        FILE* f;
+        int kind = -1;
+        snprintf(path, sizeof(path), "%s/configs", content);
+        mkdir(path, 0755);
+        snprintf(path, sizeof(path), "%s/configs/tw", content);
+        mkdir(path, 0755);
+        snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
+        f = fopen(path, "wb");
+        assert(f);
+        fclose(f);
+        snprintf(path, sizeof(path), "%s/pack", content);
+        mkdir(path, 0755);
+        snprintf(path, sizeof(path), "%s/pack/tw", content);
+        mkdir(path, 0755);
+        snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\nconfigs = configs/tw\n", f);
+        fclose(f);
+        Editor_AllocSetPackRevconfig("pack_revconfig_tw.ini");
+        Editor_AllocSetActiveWorld(content);
+        check(Editor_AllocActiveWorld() != NULL, "world: tw is active");
+        ToriRSChrome_SetText(&g_chrome, w_cheat_input, "restartpairnext");
+        press(w_cheat);
+        check(wait_peer("\"line\": \"restartpairnext\"", 5000), "world: the peer will answer RESTART_NEEDED");
+        press(w_run);
+        check(wait_label(w_run_line,
+                  "RUN applied nothing: the game server must restart on the new build for: the field registers "
+                  "(`fields`) changed (+1 more). Restart it, then Attach again.",
+                  10000),
+            "world RUN: the run line says nothing was applied, the first reason and what to do");
+        (void)Editor_Live_RunOutcome(&g_ui, &kind);
+        check(kind == EDITOR_LIVE_RUN_NOT_APPLIED, "world RUN: the outcome is not-applied, not done or stopped");
+        check(Editor_Problems_CountOf(&g_ui, "RUN", EDITOR_PROBLEM_ERROR) == 3,
+            "world RUN: the Problems list has the sentence and both reasons");
+        frames_for(50);
+        check(vlist_has(w_log, "restart needed: config kind 9 changed"), "world RUN: the log lists the reasons");
+        Editor_AllocSetPackRevconfig(NULL);
+        Editor_AllocSetActiveWorld(NULL);
     }
 
     /* detach */

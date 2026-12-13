@@ -47,7 +47,12 @@
  *                                       u32 restart_count, restart_count * string
  *             and FACT_LIVE_STATUS (torirs_maped_live.h).
  *          Stops at the FIRST failure: a save that failed builds nothing, a
- *          failed build reloads nothing.
+ *          failed build reloads nothing. Three ends a client tells apart:
+ *          status OK (applied; restart rows, if any, name what an older
+ *          script-pack server could not take live), status REFUSED with step
+ *          RUN_STEP_RESTART (built, but NOTHING applied: the server must
+ *          restart on the build, the rows say why), any other non-OK status
+ *          (failed at `step`).
  *          While a RUN is in flight, broadcast FACT_RUN_PROGRESS (180):
  *             u32 step (enum ToriRSMapEdRunStep), u32 step_index (1-based),
  *             u32 step_count, u32 percent (0..100 of the whole RUN),
@@ -202,6 +207,15 @@ enum ToriRSMapEdRunStep
      *  sequence (those two remain the manual BUILD buttons' steps and names);
      *  numbered after PLAY for the same reason PLAY is after DONE. */
     TORIRSMAPED_RUN_STEP_BUILD = 7,
+    /** Never a step a RUN is in: FACT_RUN_DONE's `step` (status
+     *  EDITOR_HOST_REFUSED) when the build is good but the reload applied
+     *  NOTHING because the game server must restart on the new build. A
+     *  world's server reloads its pair whole or not at all
+     *  (torirs_server_servcache_reload.c), so its RESTART_NEEDED takes
+     *  nothing live; the restart rows say why. The pending set is kept until
+     *  a launch boots on that build (Restart lane). Distinct from DONE with
+     *  restart rows: there the reload took live what it could. */
+    TORIRSMAPED_RUN_STEP_RESTART = 8,
 };
 
 /** The step's name, for logs and the Live panel ("save", "packs", ...). */

@@ -34,6 +34,7 @@
  * lands under it.
  */
 
+#include "editor/editor_alloc.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
@@ -509,6 +510,383 @@ changed_archive(
     }
 }
 
+static void
+write_text(
+    const char* path,
+    const char* text)
+{
+    FILE* f = fopen(path, "wb");
+    assert(f);
+    fputs(text, f);
+    fclose(f);
+}
+
+static int
+wait_state(
+    struct conn* conn,
+    uint32_t state,
+    int timeout_ms)
+{
+    int64_t const deadline = now_ms() + timeout_ms;
+    while( conn->model.state != state && now_ms() < deadline )
+    {
+        pump();
+        usleep(5000);
+    }
+    return conn->model.state == state;
+}
+
+/**
+ * A WORLD's lane (Editor_AllocActiveWorld): RUN builds its pair and the
+ * launched game server boots it, whose reload is all-or-nothing. On a tree
+ * of its own (world "tw"), with its own editor server, the mock peer as the
+ * lane's torirsserver and the fake play client:
+ *   - the launch states the world's revision and wire (its pack and server
+ *     revconfigs) and refuses when either is missing, starting nothing;
+ *   - RESTART_NEEDED ends the RUN RUN_STEP_RESTART, not done: the pending set
+ *     is kept, the reasons reach the client, the sentence says nothing was
+ *     applied and names Restart lane;
+ *   - Restart lane (Detach, Launch, Play, as Editor_Live_RestartLane sends)
+ *     boots the server on that build, the pending set clears at its HELLO,
+ *     and the play client comes back.
+ */
+static void
+world_pair_checks(
+    const char* scratch,
+    const char* peer_script,
+    const char* fake_script,
+    const char* play_script,
+    const char* repo_root)
+{
+    char root[1024];
+    char content[1100];
+    char live[1100];
+    char fake_repo[1100];
+    char path[2400];
+    char line[4096];
+    char why[2048];
+    char server_revconfig[1300];
+    char user[16];
+    char pass[24];
+    struct ToriRSMapEd* maped;
+    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdBuildMock* mock;
+    struct ToriRSMapEdBuildRunner runner;
+    struct ToriRSMapEdLiveLink link;
+    struct ToriRSMapEdPlayLauncher launcher;
+    struct ToriRSMapEdBuf payload;
+    static struct conn w;
+    static const char* const run_lines[] = { "== world pair tw -> live/pair", "== pair: ok" };
+    static const uint32_t run_archives[] = { 2, 16 };
+    uint32_t status;
+    uint32_t step;
+    int port;
+    int at;
+    int first_pid;
+
+    memset(&payload, 0, sizeof(payload));
+    snprintf(root, sizeof(root), "%s/world", scratch);
+    snprintf(content, sizeof(content), "%s/content", root);
+    snprintf(live, sizeof(live), "%s/live", root);
+    snprintf(fake_repo, sizeof(fake_repo), "%s/repo", root);
+    mkdir(root, 0755);
+    mkdir(content, 0755);
+    snprintf(path, sizeof(path), "%s/maps", content);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs", content);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs/tw", content);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
+    write_text(path, "tw\n");
+    snprintf(path, sizeof(path), "%s/pack", content);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/pack/tw", content);
+    mkdir(path, 0755);
+    /* First without its revision: the launch must not guess one. */
+    snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
+    write_text(path, "[pack]\nepoch = dat2\n\n[sources]\nrev = osrs243\nconfigs = configs/osrs243 configs/tw\n");
+    /* The play client boots the world's client revconfig (play_manifest_write). */
+    mkdir(fake_repo, 0755);
+    snprintf(path, sizeof(path), "%s/revconfig", fake_repo);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/revconfig/tw", fake_repo);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/revconfig/tw/client_revconfig_tw.ini", fake_repo);
+    write_text(path, "; test\n");
+    snprintf(path, sizeof(path), "%s/revconfig/tw/client_revconfig_tw_ui.ini", fake_repo);
+    write_text(path, "; test\n");
+
+    Editor_AllocSetPackRevconfig("pack_revconfig_tw.ini");
+    Editor_AllocSetActiveWorld(content);
+    check(Editor_AllocActiveWorld() && strcmp(Editor_AllocActiveWorld(), "tw") == 0, "world: tw is the active world");
+
+    unsetenv("MOCK_PEER_TICKET");
+    unsetenv("MOCK_PEER_NO_PLAYERS");
+    unlink(g_peer_log);
+    snprintf(path, sizeof(path), "%s.js5", g_peer_log);
+    unlink(path);
+    port = free_port();
+    ToriRSMapEd_LaneDefaults(&lane, fake_repo, content, live);
+    snprintf(lane.server_bin, sizeof(lane.server_bin), "%s", peer_script);
+    snprintf(lane.js5_bin, sizeof(lane.js5_bin), "%s", fake_script);
+    lane.io_bin[0] = '\0';
+    lane.game_port = port;
+    /* The play client waits for the game and JS5 ports; the fake js5_server
+     * listens on none, so it is told the game port (it only records it). */
+    lane.js5_port = port;
+    snprintf(lane.play_bin, sizeof(lane.play_bin), "%s", play_script);
+    snprintf(lane.play_manifest, sizeof(lane.play_manifest), "%s/play_src/manifest_test.ini", scratch);
+    snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s/play_src/fixture.ini", scratch);
+    ToriRSMapEd_LanePlayAccount(&lane, user, sizeof(user), pass, sizeof(pass));
+
+    maped = calloc(1, sizeof(*maped));
+    assert(maped);
+    ToriRSMapEd_Open(maped, content, repo_root);
+    mock = calloc(1, sizeof(*mock));
+    assert(mock);
+    mock->lane = lane;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].lines = run_lines;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].line_count = 2;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].status = EDITOR_HOST_OK;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].archives = run_archives;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].archive_count = 1;
+    ToriRSMapEd_BuildRunnerMock(&runner, mock);
+    check(ToriRSMapEd_SetLane(maped, &lane), "world: lane bound");
+    ToriRSMapEd_SetBuildRunner(maped, &runner);
+    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "world: native link");
+    ToriRSMapEd_SetLiveLink(maped, &link);
+    check(ToriRSMapEd_PlayLauncherNative(&launcher, &lane), "world: native play launcher");
+    ToriRSMapEd_SetPlayLauncher(maped, &launcher);
+    conn_open(&w, maped);
+    g_conns[g_conn_count++] = &w;
+    hello(&w);
+    check(wait_fact(&w, TORIRSMAPED_FACT_HELLO, 2000) >= 0, "world: HELLO");
+
+    /* What a world's lane launches on: its pair (as a RUN leaves it). */
+    snprintf(path, sizeof(path), "%s", live);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/pair", live);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/pair/server", live);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/cache", live);
+    mkdir(path, 0755);
+
+    /* ---- the launch's revision, or no launch ---- */
+    {
+        struct ToriRSMapEdLaneRev rev;
+        check(!ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strstr(why, "no [pack] revision"),
+            "world launch rev: a pack revconfig without its revision is refused");
+        mark(&w);
+        Editor_LiveEncodeAttach(&payload, 1, "", "");
+        send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
+        pump_for(200);
+        check(w.model.state == TORIRSMAPED_LIVE_FAILED && strstr(w.model.message, "no [pack] revision")
+                  && peer_count("\"start\"") == 0,
+            "world launch: no revision, nothing started, the status says why");
+        if( !strstr(w.model.message, "no [pack] revision") )
+            fprintf(stderr, "  status: %s\n", w.model.message);
+
+        snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
+        write_text(path, "[pack]\nrevision = 243\nepoch = dat2\n\n[sources]\nrev = osrs243 ; the profile\n"
+                         "configs = configs/osrs243 configs/tw\n");
+        snprintf(server_revconfig, sizeof(server_revconfig), "%s/pack/tw/server_revconfig_tw.ini", content);
+        check(!ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strstr(why, "no server revconfig")
+                  && strstr(why, server_revconfig),
+            "world launch rev: a world without its server revconfig is refused");
+        mark(&w);
+        Editor_LiveEncodeAttach(&payload, 1, "", "");
+        send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
+        pump_for(200);
+        check(w.model.state == TORIRSMAPED_LIVE_FAILED && strstr(w.model.message, "no server revconfig")
+                  && peer_count("\"start\"") == 0,
+            "world launch: no server revconfig, nothing started (it would boot on the wrong wire)");
+
+        write_text(server_revconfig, "[server]\npack_revconfig = pack_revconfig_tw.ini\nwire = osrs243\n");
+        check(ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strcmp(rev.rev, "osrs243") == 0
+                  && strcmp(rev.revision, "243") == 0 && strcmp(rev.server_revconfig, server_revconfig) == 0,
+            "world launch rev: [sources] rev, [pack] revision and the server revconfig beside them");
+    }
+
+    /* ---- RUN with the lane down: launched on the world's revconfigs ---- */
+    mark(&w);
+    mock->command_count = 0;
+    send_live(&w, TORIRSMAPED_REQ_RUN, &payload);
+    at = wait_run_done(&w, &status, &step);
+    check(at >= 0 && status == EDITOR_HOST_OK && step == TORIRSMAPED_RUN_STEP_DONE
+              && strstr(w.model.run_message, "the lane was not up: launched it"),
+        "world: RUN with the lane down builds and launches it");
+    if( at < 0 || status != EDITOR_HOST_OK )
+        fprintf(stderr, "  run: %s\n", w.model.run_message);
+    check(mock->command_count == 1 && strstr(mock->commands[0], "MAPED_LIVE_PAIR="),
+        "world: RUN's build is the world's pair");
+    check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched, "world: the launched lane attached");
+    peer_last("\"start\"", line, sizeof(line));
+    snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"osrs243\"]", port);
+    check(strstr(line, path) != NULL, "world launch: torirsserver <port> --rev <the world's [sources] rev>");
+    snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_REVCONFIG\": \"%s\"", server_revconfig);
+    check(strstr(line, path) != NULL, "world launch: TORIRSSERVER_SERVER_REVCONFIG is the world's server revconfig");
+    if( !strstr(line, path) )
+        fprintf(stderr, "  start: %s\n", line);
+    snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/server\"", live);
+    check(strstr(line, path) != NULL && strstr(line, "TORIRSSERVER_PACK_DIR") == NULL,
+        "world launch: the server boots the pair's server cache, not a server pack");
+    {
+        int64_t const deadline = now_ms() + 5000;
+        int found = 0;
+        snprintf(path, sizeof(path), "%s.js5", g_peer_log);
+        snprintf(line, sizeof(line), "--revision 243 --port %d --max-pending 65535", port);
+        while( !found && now_ms() < deadline )
+        {
+            size_t size;
+            char* js5 = slurp(path, &size);
+            found = js5 && strstr(js5, line);
+            free(js5);
+            if( !found )
+                usleep(5000);
+        }
+        check(found, "world launch: js5_server --revision <the world's [pack] revision>");
+    }
+
+    /* The play client logs in. */
+    snprintf(line, sizeof(line), "join %s", user);
+    Editor_LiveEncodeCheat(&payload, "", line);
+    send_live(&w, TORIRSMAPED_REQ_LIVE_CHEAT, &payload);
+    {
+        int64_t const deadline = now_ms() + 8000;
+        while( w.model.play_state != TORIRSMAPED_PLAY_ONLINE && now_ms() < deadline )
+        {
+            pump();
+            usleep(5000);
+        }
+    }
+    check(w.model.play_state == TORIRSMAPED_PLAY_ONLINE && w.model.play_starts == 1, "world: the play client is on");
+    if( w.model.play_state != TORIRSMAPED_PLAY_ONLINE || w.model.play_starts != 1 )
+        fprintf(stderr, "  play: state %u, %u start(s): %s\n", w.model.play_state, w.model.play_starts,
+            w.model.play_message);
+    first_pid = w.model.play_pid;
+
+    /* ---- RESTART_NEEDED from a world's server: nothing applied ---- */
+    Editor_LiveEncodeCheat(&payload, "", "restartpairnext");
+    send_live(&w, TORIRSMAPED_REQ_LIVE_CHEAT, &payload);
+    check(wait_peer("\"line\": \"restartpairnext\"", 1, 3000), "world: the peer will ask for a restart");
+    mark(&w);
+    send_live(&w, TORIRSMAPED_REQ_RUN, &payload);
+    at = wait_run_done(&w, &status, &step);
+    check(at >= 0 && status == EDITOR_HOST_REFUSED && step == TORIRSMAPED_RUN_STEP_RESTART,
+        "world restart: the RUN ends RUN_STEP_RESTART, not done");
+    if( step != TORIRSMAPED_RUN_STEP_RESTART )
+        fprintf(stderr, "  run: status %u step %u: %s\n", status, step, w.model.run_message);
+    check(peer_count("\"reload\"") == 1, "world restart: the reload was sent");
+    pump_for(100);
+    check(w.model.pending_archives == 1, "world restart: the pending set is kept (the build's archive)");
+    check(w.model.restart_count == 2 && strstr(w.model.restart[0], "the field registers (`fields`) changed: ")
+              && strstr(w.model.restart[1], "config kind 9 changed"),
+        "world restart: the server's reasons reach the client, every one");
+    check(strstr(w.model.run_message, "nothing applied") && strstr(w.model.run_message, "Restart lane"),
+        "world restart: the RUN message says nothing was applied and names Restart lane");
+    {
+        char said[EDITOR_LIVE_OUTCOME_MAX];
+        int found = 0;
+        check(Editor_LiveRunOutcomeLine(&w.model, 9, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_NOT_APPLIED
+                  && strncmp(said, "RUN applied nothing: ", 21) == 0
+                  && strstr(said, "must restart on the new build for: the field registers (`fields`) changed (+1 "
+                                  "more). Press Restart lane.")
+                         != NULL,
+            "outcome: a world's RUN that applied nothing says so, its reason and Restart lane");
+        if( !strstr(said, "Press Restart lane") )
+            fprintf(stderr, "  said: %s\n", said);
+        for( int i = 0; i < w.model.log_count && i < 8; i++ )
+        {
+            const char* text = Editor_LiveLogLine(&w.model, i);
+            if( text && strstr(text, "restart needed: config kind 9 changed") )
+                found++;
+            if( text && strstr(text, "restart needed: the field registers") )
+                found++;
+        }
+        check(found == 2, "world restart: every reason is a log row");
+    }
+    check(w.model.play_starts == 1 && w.model.play_pid == first_pid && pid_alive(first_pid),
+        "world restart: the play client is left alone (nothing changed on the server)");
+    {
+        /* A dialled server's sentence is the user's restart to make. */
+        static struct Editor_LiveModel copy;
+        char said[EDITOR_LIVE_OUTCOME_MAX];
+        copy = w.model;
+        copy.launched = 0;
+        snprintf(copy.restart[0], sizeof(copy.restart[0]), "%s", "the `stat` name table changed: read at boot");
+        copy.restart_count = 3;
+        check(Editor_LiveRunOutcomeLine(&copy, 9, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_NOT_APPLIED
+                  && strstr(said, "for: the `stat` name table changed (+2 more). Restart it, then Attach again.")
+                         != NULL,
+            "outcome: a dialled world server: the first reason whole, how many more, restart it there");
+        if( !strstr(said, "Attach again.") )
+            fprintf(stderr, "  said: %s\n", said);
+    }
+
+    /* ---- Restart lane: Detach, Launch, Play (Editor_Live_RestartLane) ---- */
+    mark(&w);
+    send_live(&w, TORIRSMAPED_REQ_LIVE_DETACH, &payload);
+    Editor_LiveEncodeAttach(&payload, 1, "", "");
+    send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
+    Editor_LiveEncodePlay(&payload, TORIRSMAPED_PLAY_START);
+    send_live(&w, TORIRSMAPED_REQ_LIVE_PLAY, &payload);
+    pump();
+    check(w.model.state == TORIRSMAPED_LIVE_CONNECTING && w.model.pending_archives == 1,
+        "world restart lane: launched again, the pending set still owed until the server answers");
+    check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched,
+        "world restart lane: the server came back on the lane's build");
+    check(!pid_alive(first_pid), "world restart lane: the old play client stopped with the lane");
+    pump_for(200);
+    check(peer_count("\"start\"") == 2, "world restart lane: the game server was started again");
+    peer_last("\"start\"", line, sizeof(line));
+    snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_REVCONFIG\": \"%s\"", server_revconfig);
+    check(strstr(line, path) != NULL && strstr(line, "pair/server"),
+        "world restart lane: it boots the rebuilt pair, with the world's server revconfig");
+    check(w.model.pending_squares == 0 && w.model.pending_spawns == 0 && w.model.pending_archives == 0,
+        "world restart lane: its boot applied the build: nothing pending");
+    {
+        int found = 0;
+        for( int i = 0; i < w.model.log_count && i < 16; i++ )
+        {
+            const char* text = Editor_LiveLogLine(&w.model, i);
+            if( text && strstr(text, "booted on the RUN's new build") )
+                found = 1;
+        }
+        check(found, "world restart lane: the log says the restart applied what the reload could not");
+    }
+    {
+        int64_t const deadline = now_ms() + 8000;
+        while( (w.model.play_pid <= 0 || w.model.play_pid == first_pid) && now_ms() < deadline )
+        {
+            pump();
+            usleep(5000);
+        }
+    }
+    check(w.model.play_starts == 2 && w.model.play_pid > 0 && w.model.play_pid != first_pid
+              && pid_alive(w.model.play_pid),
+        "world restart lane: the play client comes back");
+
+    /* The next RUN reloads what it built since, and is done. */
+    mark(&w);
+    send_live(&w, TORIRSMAPED_REQ_RUN, &payload);
+    at = wait_run_done(&w, &status, &step);
+    check(at >= 0 && status == EDITOR_HOST_OK && step == TORIRSMAPED_RUN_STEP_DONE && w.model.pending_archives == 0,
+        "world: a RUN after the restart reloads and is done");
+
+    mark(&w);
+    send_live(&w, TORIRSMAPED_REQ_LIVE_DETACH, &payload);
+    pump();
+    g_conn_count--;
+    ToriRSMapEd_SessionFree(&w.session);
+    ToriRSMapEd_Close(maped);
+    free(maped);
+    free(mock);
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -595,10 +973,28 @@ main(
             check(url[0] == '\0', "lane: no web play URL without an io_server");
             snprintf(inside.io_manifest, sizeof(inside.io_manifest), "x.ini");
             ToriRSMapEd_LaneWebPlayUrl(&inside, url, sizeof(url));
-            check(strstr(url, "http://127.0.0.1:43622/?args=--manifest,manifests/manifest_osrs242.ini,"
-                              "--connect,127.0.0.1:43620,--user,maped43620,--pass,lane43620run")
-                      && strstr(url, "&ws=ws://127.0.0.1:43620/&js5_url=ws://127.0.0.1:43621/"),
+            /* The page's manifest is the lane's revision's (LaneDefaults). */
+            snprintf(path, sizeof(path),
+                "http://127.0.0.1:43622/?args=--manifest,manifests/manifest_%s.ini,"
+                "--connect,127.0.0.1:43620,--user,maped43620,--pass,lane43620run",
+                inside.rev);
+            check(strstr(url, path) && strstr(url, "&ws=ws://127.0.0.1:43620/&js5_url=ws://127.0.0.1:43621/"),
                 "lane: the web play URL names io_server, the game port and the JS5");
+        }
+        {
+            /* What a launch states off a world: the lane's revision, its
+             * number for js5_server, no server revconfig; and nothing on a
+             * revision with no number (it used to guess 242). */
+            struct ToriRSMapEdLaneRev rev;
+            struct ToriRSMapEdLane bare = lane;
+            check(ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strcmp(rev.rev, lane.rev) == 0
+                      && strcmp(rev.rev, "osrs243") == 0 && strcmp(rev.revision, "243") == 0
+                      && rev.server_revconfig[0] == '\0',
+                "launch rev: off a world, the lane's revision and its number");
+            snprintf(bare.rev, sizeof(bare.rev), "dev");
+            check(!ToriRSMapEd_LaneLaunchRev(&bare, &rev, why, sizeof(why)) && strstr(why, "\"dev\"")
+                      && strstr(why, "not launched on a guessed revision"),
+                "launch rev: a revision with no number is refused, not guessed");
         }
         /* This lane must never start the real server or client: RUN with it
          * unattached is the "cannot launch" case. */
@@ -1173,6 +1569,15 @@ main(
     check(strstr(line, "m50_50.spawn") != NULL, "after the failure: the reload names the spawn file again");
     check(a.model.restart_count == 1 && strstr(a.model.restart[0], "fields/npc.ini"),
         "restart-needed rows reach the model");
+    /* A script-pack server took live what it could: that RUN is done, and
+     * nothing is owed a reload (the rest waits on a restart, not a RUN). */
+    check(a.model.run_last_step == TORIRSMAPED_RUN_STEP_DONE && a.model.pending_squares == 0
+              && a.model.pending_spawns == 0 && a.model.pending_archives == 0,
+        "restart (script packs): a done RUN, nothing left pending");
+    check(strstr(a.model.run_message, "taken live; the rest runs only once the game server restarts") != NULL,
+        "restart (script packs): the RUN says what was taken live and what waits on the restart");
+    if( !strstr(a.model.run_message, "taken live") )
+        fprintf(stderr, "  run: %s\n", a.model.run_message);
     {
         /* "RUN done" alone was wrong for this one: the new content does not
          * run until the lane's server starts again. */
@@ -1362,8 +1767,11 @@ main(
         }
         check(a.model.state == TORIRSMAPED_LIVE_ATTACHED && a.model.launched, "launch: attached to what it launched");
         peer_last("\"start\"", line, sizeof(line));
-        snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"osrs242\"]", port);
+        snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"%s\"]", port, launch_lane.rev);
         check(strstr(line, path) != NULL, "launch: torirsserver <port> --rev <rev>");
+        check(strstr(line, "TORIRSSERVER_SERVER_REVCONFIG") == NULL
+                  && strstr(line, "TORIRSSERVER_SERVER_CACHE") == NULL,
+            "launch: off a world, no server cache and no server revconfig");
         snprintf(path, sizeof(path), "\"TORIRSSERVER_CACHE\": \"%s/cache\"", live);
         check(strstr(line, path) != NULL, "launch: TORIRSSERVER_CACHE is the live cache");
         snprintf(path, sizeof(path), "\"TORIRSSERVER_PACK_DIR\": \"%s/servpack\"", live);
@@ -1375,7 +1783,7 @@ main(
             int64_t const deadline = now_ms() + 5000;
             int found = 0;
             snprintf(path, sizeof(path), "%s.js5", g_peer_log);
-            snprintf(line, sizeof(line), "--cache %s/cache --revision 242 --port %d --max-pending 65535", live,
+            snprintf(line, sizeof(line), "--cache %s/cache --revision 243 --port %d --max-pending 65535", live,
                 port + 1);
             while( !found && now_ms() < deadline )
             {
@@ -1386,7 +1794,7 @@ main(
                 if( !found )
                     usleep(5000);
             }
-            check(found, "launch: js5_server --cache <live>/cache --revision 242 --port ...");
+            check(found, "launch: js5_server --cache <live>/cache --revision <the lane's revision number> --port ...");
         }
         ToriRSMapEd_LiveLinkNativePids(&launch_link, pids);
         check(pid_alive(pids[0]) && pid_alive(pids[1]) && pids[2] == 0,
@@ -1722,6 +2130,9 @@ main(
     free(mock);
     if( peer > 0 )
         stop_pid(peer);
+    g_conn_count = 0;
+
+    world_pair_checks(scratch, peer_script, fake_script, play_script, repo_root);
 
     printf("live_editor_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
