@@ -267,9 +267,11 @@
     const last = rendererByKind(lastRun);
     const runs = r => (r.gl === 2 ? gl2.usable : r.gl === 1 ? gl1.usable : true);
 
-    /* One step down from what failed, as the page's own note boots
-     * (torirs_host.js rendererMemory STEP). */
-    const STEP = { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 };
+    /* After a failure the page's own rule (torirs_host.js THE RULE):
+     * software, unless RENDERER_FAILURE_ONE_STEP (set by torirs_host.js;
+     * absent -- not parsed yet -- reads as the owner's rule) asks for one
+     * step down. */
+    const STEP = window.TORIRS_RENDERER_FAILURE_ONE_STEP === true ? { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 } : {};
     const stepDown = kind => {
       const to = rendererByKind(STEP[kind] || 0);
       return to && runs(to) ? to.kind : 0;

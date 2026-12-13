@@ -1324,17 +1324,25 @@
    *     the last session, torirs_telemetry.js previousDeath);
    *   - it will not start: the client itself starts Soft3D (main.c).
    * The first two switch at once (torirs_web_renderer_request). All of them
-   * leave a note, and while the note stands every boot starts ONE STEP down
-   * from the renderer that failed, as the client's own fallback chain does
-   * (render/renderer_launch.c ToriRS_RendererLaunchFallback): WebGL 2 z-buffer
-   * -> WebGL 1 z-buffer, WebGL 2 -> WebGL 1, the OSRS kinds -> the WebGL 2
-   * painter, WebGL 1 (either) -> Soft3D. A flagged launch does not follow the
-   * saved pick. The note goes when the player picks a renderer in Client
-   * Settings or presses "Switch back" on the page's notice -- that is them
-   * asking for it again -- and on its own once a session that booted under it
-   * ends cleanly (a pagehide): one good session on the step down earns the
-   * default another go, so one bad night does not pin a device below its
-   * renderer for good. While it stands the page says so, with the reason.
+   * leave a note, and while the note stands every boot adds --soft3d (last on
+   * the line, so it clears every GPU flag before it): a flagged launch does not
+   * follow the saved pick. The note goes ONLY when the player asks for a
+   * renderer again: a pick in Client Settings, the device check's OK, or
+   * "Switch back" on the page's notice. A clean session on Soft3D does not
+   * clear it. While it stands the page says so, with the reason, and every
+   * boot logs it.
+   *
+   * RENDERER_FAILURE_ONE_STEP (below, default false) is a variant awaiting the
+   * owner's decision (asked 2026-12-13): true makes the note start ONE step
+   * down (WebGL 2 z-buffer -> WebGL 1 z-buffer, WebGL 2 -> WebGL 1, the OSRS
+   * kinds -> the WebGL 2 painter, WebGL 1 -> Soft3D) and expire once a session
+   * that booted under it ends cleanly. Switching is that one line; the device
+   * check (torirs_devicecheck.js) reads the same flag.
+   *
+   * Not this rule: the client's START-UP chain (render/renderer_launch.c
+   * ToriRS_RendererLaunchFallback, WebGL 2 -> WebGL 1 -> Soft3D), which picks
+   * the next renderer when one cannot even be created at launch (no WebGL 2 in
+   * this browser). That is availability, not failure, and leaves no note.
    *
    * "Killed" is only a tab that ended VISIBLE with no pagehide while a GPU
    * renderer ran: a close, a reload, a navigation and a browser quit all fire
@@ -1346,8 +1354,14 @@
    *
    * Kinds are enum ToriRS_RendererKind (render/torirs_renderer_kind.h).
    */
+  /* Awaiting the owner (see THE RULE above): false is the owner's rule,
+   * software until the player asks again; true steps one renderer down and
+   * expires. Read by torirs_devicecheck.js too. */
+  const RENDERER_FAILURE_ONE_STEP = false;
+  window.TORIRS_RENDERER_FAILURE_ONE_STEP = RENDERER_FAILURE_ONE_STEP;
+
   /*
-   * The step down, said where the player can see it, with the way back:
+   * The fallback, said where the player can see it, with the way back:
    * "Switch back" clears the note and reloads on the default.
    */
   function rendererNotice(memory) {
@@ -1371,7 +1385,9 @@
     };
     const close = document.createElement('button');
     close.textContent = '\u00d7';
-    close.title = 'Hide (the step down stays until a clean session or Switch back)';
+    close.title = RENDERER_FAILURE_ONE_STEP
+      ? 'Hide (the step down stays until a clean session or Switch back)'
+      : 'Hide (software stays until you pick a renderer in Client Settings or Switch back)';
     close.onclick = () => bar.remove();
     bar.append(text, back, close);
     document.body.appendChild(bar);
@@ -1387,7 +1403,7 @@
     };
     /* One step down from a failed kind (ToriRS_RendererLaunchFallback's
      * order); anything not listed steps to software. */
-    const STEP = { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 };
+    const STEP = RENDERER_FAILURE_ONE_STEP ? { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 } : {};
     const stepFlag = kind => Object.keys(FLAGS).find(name => FLAGS[name] === (STEP[kind] || 0));
     const read = key => { try { return window.localStorage.getItem(key); } catch (err) { return null; } };
     const write = (key, value) => {
@@ -1412,7 +1428,7 @@
     const death = telemetry && !document.wasDiscarded ? telemetry.previousDeath : null;
     /* The note expires: the session that booted under it (applied_sid) ended
      * cleanly, so the renderer it stepped down from gets another go. */
-    if (fallback && fallback.applied_sid && telemetry && telemetry.previousSid === fallback.applied_sid &&
+    if (RENDERER_FAILURE_ONE_STEP && fallback && fallback.applied_sid && telemetry && telemetry.previousSid === fallback.applied_sid &&
         telemetry.previousClean && !death) {
       log(`torirs: renderer fallback expired: the last session ran ${GPU[STEP[fallback.kind]] || 'software'} ` +
           `and ended cleanly; ${GPU[fallback.kind] || fallback.kind} gets another go`);
@@ -1443,14 +1459,19 @@
     let boot;
     let why;
     if (fallback) {
-      /* Last on the line: the last renderer flag wins (main_args.c). */
+      /* Last on the line: the last renderer flag wins, and --soft3d clears
+       * every GPU flag before it (main_args.c). */
       const step = STEP[fallback.kind] || 0;
       args.push(stepFlag(fallback.kind));
       boot = step;
-      why = `${GPU[step] || 'software'}, one step down: ${GPU[fallback.kind] || fallback.kind} failed ` +
-        `(${fallback.why}); a session that ends cleanly here restores it`;
-      /* This session is the one whose clean end expires the note. */
-      if (telemetry) {
+      why = RENDERER_FAILURE_ONE_STEP
+        ? `${GPU[step] || 'software'}, one step down: ${GPU[fallback.kind] || fallback.kind} failed ` +
+          `(${fallback.why}); a session that ends cleanly here restores it`
+        : `software: ${GPU[fallback.kind] || fallback.kind} failed (${fallback.why}); ` +
+          'until a renderer is picked in Client Settings or Switch back is pressed';
+      /* This session is the one whose clean end expires the note (the
+       * one-step variant only). */
+      if (RENDERER_FAILURE_ONE_STEP && telemetry) {
         fallback.applied_sid = telemetry.sid;
         write(FALLBACK_KEY, JSON.stringify(fallback));
       }
