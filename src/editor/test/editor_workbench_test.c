@@ -386,9 +386,23 @@ registry_digest(
  * "Copy to new" and "Edit record..." come into the column and the
  * Catalog's count line is cut shorter. 532, 365 and 317 prims became 524,
  * 379 and 328; the six scenes did not move. The boot's list and a Build's
- * are the same list at all three scales now. */
+ * are the same list at all three scales now.
+ *
+ * 2026-12-13: the 1x registry shows two chords, spelled for the platform
+ * (Editor_ChordDisplay: "Cmd+E" where EDITOR_HK_APPLE, "Ctrl+E" elsewhere),
+ * so its list has a value per spelling. The recorded one is the Mac's;
+ * Linux and Windows drew 792466153u from the day it was recorded (3167db603
+ * built in WSL draws it). Proof the chords are the whole difference: a
+ * throwaway Linux build with EDITOR_HK_APPLE forced to 1 draws 455531732u,
+ * and the two lists differ only in those two texts and in the boxes they
+ * size or push along their row (3 px a chord). 2x and 3x show no chord. */
+#if EDITOR_HK_APPLE
+#define K_GOLDEN_REGISTRY_1X 455531732u
+#else
+#define K_GOLDEN_REGISTRY_1X 792466153u
+#endif
 static const uint32_t k_golden[3][3] = {
-    { 3266402014u, 2103966074u, 455531732u },
+    { 3266402014u, 2103966074u, K_GOLDEN_REGISTRY_1X },
     { 4279379952u, 821327159u, 2637903665u },
     { 1299301881u, 2173031394u, 347994275u },
 };
@@ -1145,9 +1159,19 @@ main(
     {
         static struct RSCache profile;
         char maps[512];
+        char meta[512];
+        FILE* file;
         CHECK(RSCache_ProfileByName(MAPED_TEST_REV, &profile), "the %s cache profile is built in", MAPED_TEST_REV);
         snprintf(maps, sizeof(maps), "%s/maps", argv[1]);
         (void)mkdir(maps, 0755);
+        /* A tree names its revision (meta.ini): its name tables are
+         * pack/<rev>/, so without one the Palette's pack:underlay.names and
+         * pack:overlay.names address nothing and are refused. */
+        snprintf(meta, sizeof(meta), "%s/meta.ini", argv[1]);
+        file = fopen(meta, "w");
+        assert(file);
+        fprintf(file, "[cache]\nrev_name = %s\n", MAPED_TEST_REV);
+        fclose(file);
         test_dock(argv[1], &profile);
     }
     else
