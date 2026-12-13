@@ -48,6 +48,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
 
 static int g_checks;
 static int g_failed;
@@ -1203,7 +1205,22 @@ test_panels(const char* root)
     CHECK(g_chrome.widgets[list].iaux == 1 && strstr(g_chrome.widgets[list].label, "shapes"),
         "the results are a cells list with a header row");
     CHECK(find_widget(panel, TORIRS_CHROME_W_BUTTON, "Next page", 0) < 0, "no Next page button");
-    frames(3);
+    /* The catalog's warm build runs on its own thread, and the panel shows
+     * what is merged so far until it is done (re-asking every
+     * EDITOR_CATALOG_PARTIAL_REASK_MS): frame until the answer is from the
+     * whole index, 60 s at most. Three frames were not always enough on a
+     * loaded Windows machine: the checks below met an empty list, "index 0%
+     * read" (2026-12-13). */
+    {
+        time_t const began = time(NULL);
+        frames(3);
+        while( (model = Editor_Catalog_Model(&g_ui)) != NULL && Editor_CatalogModelPartial(model)
+               && time(NULL) - began < 60 )
+        {
+            usleep(20 * 1000);
+            frame();
+        }
+    }
     model = Editor_Catalog_Model(&g_ui);
     CHECK(model && Editor_CatalogModelViewCount(model) == FIXTURE_LOCS, "the list is all %d locs (%d)", FIXTURE_LOCS,
         model ? Editor_CatalogModelViewCount(model) : -1);
