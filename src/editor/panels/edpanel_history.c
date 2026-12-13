@@ -202,7 +202,14 @@ Editor_History_Jump(
         if( now == target )
             break;
         moved = now > target ? Editor_Undo(ui->editor) : Editor_Redo(ui->editor);
-        if( moved <= 0 || Editor_HistoryAppliedCommands(history) == now )
+        if( moved < 0 )
+        {
+            /* A server in its own process answers later; the jump counts
+             * commands, so it reads each step's result before the next. */
+            Editor_Settle(ui->editor);
+            moved = 1;
+        }
+        if( moved == 0 || Editor_HistoryAppliedCommands(history) == now )
             break;
         steps++;
     }
@@ -278,12 +285,12 @@ history_activate(
      * window never saw (made before it connected), the rows do not. */
     if( widget == self->button_undo )
     {
-        if( Editor_Undo(ui->editor) <= 0 )
+        if( Editor_Undo(ui->editor) == 0 )
             Editor_UiLog(ui, "editor: nothing to undo");
     }
     else if( widget == self->button_redo )
     {
-        if( Editor_Redo(ui->editor) <= 0 )
+        if( Editor_Redo(ui->editor) == 0 )
             Editor_UiLog(ui, "editor: nothing to redo");
     }
     else

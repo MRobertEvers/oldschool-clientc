@@ -1769,6 +1769,7 @@ Editor_Instance_Create(struct EditorUi* ui)
     submit.current = instance_submit_current;
 
     commands = edp_scratch(&capacity);
+    Editor_Settle(ui->editor);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     snprintf(verb, sizeof(verb), "instance %.22s", form.name);
     Editor_StrokeBegin(ui->editor);
@@ -1899,6 +1900,7 @@ Editor_Instance_Create(struct EditorUi* ui)
     if( failed )
     {
         /* Half an instance is not an instance: the step goes back whole. */
+        Editor_Settle(ui->editor);
         if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
             (void)Editor_Undo(ui->editor);
         instance_refuse(ui, self, message);

@@ -18,6 +18,11 @@
 #include "log/torirs_log.h"
 #include "torirsmaped/torirs_maped.h"
 
+static void
+intent_on_answer(
+    void* ctx,
+    uint32_t ticket);
+
 int
 Editor_OpenHost(
     struct Editor* editor,
@@ -40,6 +45,7 @@ Editor_OpenHost(
 
     editor->host = *host;
     editor->host_open = 1;
+    Editor_HostMapEdSetAnswerHook(&editor->host, intent_on_answer, editor);
     /* The shared view state (editor_view_state.h). The token only has to
      * differ between windows: two processes differ by clock and address,
      * two sessions of one test process by address. */
@@ -105,6 +111,9 @@ Editor_Close(struct Editor* editor)
     }
     Editor_DocFree(&editor->doc);
     Editor_HistoryFree(&editor->history);
+    ToriMem_Free(ToriMem_Editor(), editor->intents);
+    editor->intents = NULL;
+    editor->intent_count = 0;
 }
 
 /**
@@ -306,6 +315,8 @@ Editor_CreateSquare(
     assert(!request->join_stroke || (editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE));
     assert(!request->join_stroke || editor->history_stroke);
 
+    /* Its history row goes after every edit still pending. */
+    Editor_Settle(editor);
     if( request->join_stroke )
     {
         /* Inside the caller's stroke: one row, the caller's. */
@@ -369,6 +380,7 @@ Editor_CopyRecord(
     written = snprintf(new_key, sizeof(new_key), "%s:%s", type, new_name);
     if( written <= 0 || (size_t)written >= sizeof(new_key) )
         return EDITOR_HOST_REFUSED;
+    Editor_Settle(editor);
     {
         char label[EDITOR_HISTORY_LABEL_MAX];
         snprintf(label, sizeof(label), "Copy %.40s to %.40s", key, new_name);
@@ -606,7 +618,7 @@ Editor_PumpFacts(struct Editor* editor)
     sink.on_saved = mirror_on_saved;
     sink.on_state = mirror_on_state;
     sink.on_resync = mirror_on_resync;
-    if( editor->history_intent )
+    if( editor->history_intent || editor->intent_count > 0 )
         return Editor_HostMapEdDrainFacts(&editor->host, &sink);
     {
         /* Facts no intent of this session asked for: another window's. Its
@@ -624,72 +636,324 @@ Editor_PumpFacts(struct Editor* editor)
     }
 }
 
-/* ---- intents ------------------------------------------------------------- */
+/* ---- intents -------------------------------------------------------------
+ *
+ * The edit queue. Every edit, Undo and Redo is sent at once and returns; its
+ * answer comes back whenever the server gets to it. The server answers one
+ * connection's requests in the order it read them, so the ORDERING RULE is
+ * the wire's: edits apply in the order they were issued, an Undo issued
+ * behind pending edits undoes after them, and a view of the result (the
+ * echoes, then the answer) arrives with the answer, on whatever frame that
+ * is. There is no optimistic local echo: the mirror only ever shows what the
+ * authority applied.
+ *
+ * What the queue is for is the History panel's rows, which are derived from
+ * the echo stream: each echo must land inside the right intent's bracket
+ * (own edit, this window's Undo or Redo) and a row boundary or name between
+ * the right two echoes. So the history calls an intent made at issue time
+ * (Break, Verb) are queued as MARKS behind whatever is pending, and an
+ * intent's bracket opens when it reaches the head and closes at its answer,
+ * which the link reports in stream order (Editor_HostMapEdSetAnswerHook).
+ */
+
+static double
+intent_now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+}
+
+static struct Editor_Intent*
+intent_at(
+    struct Editor* editor,
+    int index)
+{
+    assert(index >= 0);
+    assert(index < editor->intent_count);
+    return &editor->intents[(editor->intent_first + index) % EDITOR_INTENTS_MAX];
+}
+
+static int
+intent_room(const struct Editor* editor)
+{
+    return editor->intent_count < EDITOR_INTENTS_MAX - 1;
+}
+
+static struct Editor_Intent*
+intent_push(
+    struct Editor* editor,
+    enum Editor_IntentKind kind,
+    uint32_t ticket)
+{
+    struct Editor_Intent* intent;
+
+    if( !editor->intents )
+    {
+        editor->intents = ToriMem_Calloc(ToriMem_Editor(), EDITOR_INTENTS_MAX, sizeof(*editor->intents));
+        assert(editor->intents);
+    }
+    /* Callers check intent_room first; a mark past it is a caller bug. */
+    assert(editor->intent_count < EDITOR_INTENTS_MAX);
+    editor->intent_count++;
+    intent = intent_at(editor, editor->intent_count - 1);
+    memset(intent, 0, sizeof(*intent));
+    intent->kind = (unsigned char)kind;
+    intent->ticket = ticket;
+    if( ticket != 0 )
+    {
+        if( editor->intents_waiting == 0 )
+            editor->intents_since_ms = intent_now_ms();
+        editor->intents_waiting++;
+    }
+    return intent;
+}
+
+/** Apply the marks at the head; open the bracket of the request behind them. */
+static void
+intent_advance(struct Editor* editor)
+{
+    while( editor->intent_count > 0 )
+    {
+        struct Editor_Intent* head = intent_at(editor, 0);
+
+        if( head->ticket == 0 )
+        {
+            if( head->kind == EDITOR_INTENT_MARK_VERB )
+                Editor_HistoryVerb(&editor->history, head->text);
+            else
+                Editor_HistoryBreak(&editor->history, head->text[0] ? head->text : NULL);
+            editor->intent_first = (editor->intent_first + 1) % EDITOR_INTENTS_MAX;
+            editor->intent_count--;
+            continue;
+        }
+        if( !editor->intent_open )
+        {
+            /* The echoes that follow are this intent's. A new edit's echo is
+             * never read as a Redo, even when it repeats the command undone
+             * last: the authority's push dropped the redo tail. */
+            if( head->kind == EDITOR_INTENT_CMD )
+                Editor_HistoryOwnEdit(&editor->history, 1);
+            else
+                Editor_HistoryReplayBegin(&editor->history, head->kind == EDITOR_INTENT_UNDO ? -1 : 1);
+            editor->intent_open = 1;
+        }
+        return;
+    }
+}
+
+static void
+intent_mark(
+    struct Editor* editor,
+    enum Editor_IntentKind kind,
+    const char* text)
+{
+    struct Editor_Intent* mark;
+
+    if( editor->intent_count == 0 )
+    {
+        /* Nothing pending: the mark is in place now. */
+        if( kind == EDITOR_INTENT_MARK_VERB )
+            Editor_HistoryVerb(&editor->history, text);
+        else
+            Editor_HistoryBreak(&editor->history, text);
+        return;
+    }
+    mark = intent_push(editor, kind, 0);
+    snprintf(mark->text, sizeof(mark->text), "%s", text ? text : "");
+}
+
+/** The link's answer hook: the head intent's answer came, in stream order
+ *  (every echo of it was delivered before this). Inside the drain: no
+ *  waiting here. */
+static void
+intent_on_answer(
+    void* ctx,
+    uint32_t ticket)
+{
+    struct Editor* editor = ctx;
+    struct Editor_Intent* head;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t extra = 0;
+    enum Editor_IntentKind kind;
+
+    assert(editor);
+    /* Only this queue begins notify requests, and the server answers them in
+     * the order they were sent: the answer is the head's. */
+    assert(editor->intent_count > 0);
+    head = intent_at(editor, 0);
+    assert(head->ticket == ticket);
+    assert(editor->intent_open);
+    kind = (enum Editor_IntentKind)head->kind;
+    (void)Editor_HostMapEdStatusTake(&editor->host, ticket, &status, &extra);
+    if( kind == EDITOR_INTENT_CMD )
+        Editor_HistoryOwnEdit(&editor->history, 0);
+    else
+        Editor_HistoryReplayEnd(&editor->history, status == EDITOR_HOST_OK ? (int)extra : 0);
+    editor->intent_open = 0;
+    editor->intent_first = (editor->intent_first + 1) % EDITOR_INTENTS_MAX;
+    editor->intent_count--;
+    editor->intents_waiting--;
+    editor->intents_since_ms = editor->intents_waiting > 0 ? intent_now_ms() : 0.0;
+
+    if( ticket == editor->watch_ticket )
+    {
+        editor->watch_done = 1;
+        editor->watch_status = status;
+        editor->watch_extra = extra;
+    }
+    else if( editor->edit_report )
+        editor->edit_report(editor->edit_report_ctx, kind, status, (int)extra);
+    else if( kind == EDITOR_INTENT_CMD && status != EDITOR_HOST_OK )
+        TORIRS_LOG("editor: the editor server refused %u edit(s) (status %d)\n", extra ? extra : 1u, (int)status);
+    intent_advance(editor);
+}
+
+/** The editor server is too far behind to queue another request: say so
+ *  rather than wait for it. */
+static int
+intent_behind(struct Editor* editor)
+{
+    if( intent_room(editor) && Editor_HostMapEdRequestsInFlight(&editor->host) < 200 )
+        return 0;
+    TORIRS_REPORT("editor: the editor server has not answered %d requests; this edit was not sent\n",
+        editor->intents_waiting);
+    return 1;
+}
+
+/** Send, pump once, and say whether the call's own intent was answered in
+ *  it (an embedded server answers inside the pump). */
+static int
+intent_issued(
+    struct Editor* editor,
+    uint32_t ticket)
+{
+    editor->watch_ticket = ticket;
+    editor->watch_done = 0;
+    Editor_PumpFacts(editor);
+    editor->watch_ticket = 0;
+    return editor->watch_done;
+}
 
 int
 Editor_Apply(
     struct Editor* editor,
     const struct Editor_Cmd* command)
 {
+    struct Editor_Intent* tail;
+    uint32_t ticket;
+    int join;
+
     assert(editor);
     assert(command);
 
+    if( intent_behind(editor) )
+        return 0;
     /* Outside a stroke every command is its own undo step on the authority,
      * and so its own row here. */
     if( !editor->history_stroke )
-        Editor_HistoryBreak(&editor->history, NULL);
-    editor->history_intent++;
-    if( Editor_HostMapEdCmd(&editor->host, command) != EDITOR_HOST_OK )
-    {
-        editor->history_intent--;
+        intent_mark(editor, EDITOR_INTENT_MARK_BREAK, NULL);
+    /* Inside a stroke, a command right behind the stroke's last one joins its
+     * run: one request record for a whole fill. */
+    tail = editor->intent_count > 0 ? intent_at(editor, editor->intent_count - 1) : NULL;
+    join = editor->history_stroke && tail && tail->kind == EDITOR_INTENT_CMD && tail->in_stroke;
+    ticket = Editor_HostMapEdCmdBegin(&editor->host, command, join);
+    if( ticket == 0 )
         return 0;
+    if( !(join && tail->ticket == ticket) )
+    {
+        struct Editor_Intent* intent = intent_push(editor, EDITOR_INTENT_CMD, ticket);
+        intent->in_stroke = (unsigned char)editor->history_stroke;
+        intent_advance(editor);
     }
-    /* The authority broadcast before it acked, so the echo is in hand;
-     * consuming it here is what lets callers read the document's new state
-     * the moment this returns, as they always could. The echo is a NEW
-     * edit: the authority's push dropped any redo tail, so the History must
-     * not read it as a Redo even when it repeats the command undone last. */
-    Editor_HistoryOwnEdit(&editor->history, 1);
-    Editor_PumpFacts(editor);
-    Editor_HistoryOwnEdit(&editor->history, 0);
-    editor->history_intent--;
+    if( intent_issued(editor, ticket) )
+        return editor->watch_status == EDITOR_HOST_OK;
     return 1;
+}
+
+static int
+history_intent(
+    struct Editor* editor,
+    int redo)
+{
+    uint32_t ticket;
+
+    if( intent_behind(editor) )
+        return 0;
+    /* Facts from elsewhere that are already here are a batch of their own,
+     * not part of this undo. */
+    Editor_PumpFacts(editor);
+    ticket = Editor_HostMapEdHistoryBegin(&editor->host, redo);
+    if( ticket == 0 )
+        return 0;
+    intent_push(editor, redo ? EDITOR_INTENT_REDO : EDITOR_INTENT_UNDO, ticket);
+    intent_advance(editor);
+    if( intent_issued(editor, ticket) )
+        return editor->watch_status == EDITOR_HOST_OK ? (int)editor->watch_extra : 0;
+    return -1;
 }
 
 int
 Editor_Undo(struct Editor* editor)
 {
-    int count;
-
     assert(editor);
-
-    /* Facts from elsewhere that are already queued are a batch of their
-     * own, not part of this undo. */
-    Editor_PumpFacts(editor);
-    editor->history_intent++;
-    Editor_HistoryReplayBegin(&editor->history, -1);
-    count = Editor_HostMapEdUndo(&editor->host);
-    Editor_PumpFacts(editor);
-    Editor_HistoryReplayEnd(&editor->history, count);
-    editor->history_intent--;
-    return count;
+    return history_intent(editor, 0);
 }
 
 int
 Editor_Redo(struct Editor* editor)
 {
-    int count;
+    assert(editor);
+    return history_intent(editor, 1);
+}
+
+int
+Editor_EditsPending(
+    const struct Editor* editor,
+    int* out_waited_ms)
+{
+    assert(editor);
+    if( out_waited_ms )
+        *out_waited_ms =
+            editor->intents_waiting > 0 ? (int)(intent_now_ms() - editor->intents_since_ms) : 0;
+    return editor->intents_waiting;
+}
+
+void
+Editor_Settle(struct Editor* editor)
+{
+    uint32_t newest = 0;
 
     assert(editor);
+    for( int i = editor->intent_count - 1; i >= 0 && newest == 0; i-- )
+        newest = intent_at(editor, i)->ticket;
+    if( newest == 0 )
+        return;
+    /* In order: once the newest is answered, every older one is too. The
+     * wait keeps the facts and answers it reads for the drain below. */
+    (void)Editor_HostMapEdWait(&editor->host, newest);
+    Editor_PumpFacts(editor);
+}
 
-    Editor_PumpFacts(editor);
-    editor->history_intent++;
-    Editor_HistoryReplayBegin(&editor->history, 1);
-    count = Editor_HostMapEdRedo(&editor->host);
-    Editor_PumpFacts(editor);
-    Editor_HistoryReplayEnd(&editor->history, count);
-    editor->history_intent--;
-    return count;
+void
+Editor_SetEditReport(
+    struct Editor* editor,
+    Editor_EditReportFn report,
+    void* ctx)
+{
+    assert(editor);
+    editor->edit_report = report;
+    editor->edit_report_ctx = ctx;
+}
+
+void
+Editor_HistoryLabel(
+    struct Editor* editor,
+    const char* label)
+{
+    assert(editor);
+    assert(label);
+    intent_mark(editor, EDITOR_INTENT_MARK_BREAK, label);
 }
 
 void
@@ -700,7 +964,7 @@ Editor_StrokeBegin(struct Editor* editor)
      * slow save (the server keeps the order). */
     (void)Editor_HostMapEdStrokeSend(&editor->host, 1);
     editor->history_stroke = 1;
-    Editor_HistoryBreak(&editor->history, NULL);
+    intent_mark(editor, EDITOR_INTENT_MARK_BREAK, NULL);
 }
 
 const struct Editor_History*
@@ -717,7 +981,7 @@ Editor_HistoryName(
 {
     assert(editor);
     assert(verb);
-    Editor_HistoryVerb(&editor->history, verb);
+    intent_mark(editor, EDITOR_INTENT_MARK_VERB, verb);
 }
 
 void
@@ -726,7 +990,7 @@ Editor_StrokeEnd(struct Editor* editor)
     assert(editor);
     (void)Editor_HostMapEdStrokeSend(&editor->host, 0);
     editor->history_stroke = 0;
-    Editor_HistoryBreak(&editor->history, NULL);
+    intent_mark(editor, EDITOR_INTENT_MARK_BREAK, NULL);
 }
 
 int

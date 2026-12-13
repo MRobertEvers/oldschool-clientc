@@ -89,6 +89,10 @@
 #define REMOTE_SAVE_TIMEOUT_MS (10 * 60 * 1000)
 /** A server just started opens its tree before it answers HELLO. */
 #define REMOTE_CONNECT_TIMEOUT_MS (2 * 60 * 1000)
+/** How long a closing link reads for the server's own close after its BYE
+ *  (link_close_graceful). The server closes on the BYE at once; this bounds a
+ *  server that is busy or gone. */
+#define REMOTE_CLOSE_DRAIN_MS 500
 
 /** A broadcast that arrived while a request was waiting for its answer. */
 struct stashed_fact
@@ -102,7 +106,13 @@ struct stashed_fact
 /** Requests a connection may have unanswered at once. A caller polls its
  *  own and asks again only when the last is answered, so a handful is the
  *  steady state; running out is a caller asking every frame (asserted). */
-#define REMOTE_PENDING_MAX 64
+#define REMOTE_PENDING_MAX 256
+
+/** A stash entry that is not a frame: the answer to a request begun with
+ *  notify arrived (or it failed or timed out) at this point of the stream,
+ *  while no fact sink was there to tell. DrainFacts hands it to the answer
+ *  hook in order with the facts around it. The body is the ticket. */
+#define REMOTE_MARK_ANSWER 0xfffffff0u
 
 /** The ticket request_begin answers for a request sent that has no answer. */
 #define REMOTE_TICKET_NONE 0xffffffffu
@@ -126,6 +136,15 @@ struct remote_pending
     double deadline_ms;
     uint8_t* reply;
     uint32_t reply_length;
+    /** 1: when it completes, fails or times out, the answer hook hears of it
+     *  in stream order with the facts (Editor_HostMapEdSetAnswerHook). */
+    int notify;
+    /** A run of CMDs sent back to back (Editor_HostMapEdCmdBegin): answers
+     *  still to come, how many said other than OK, and the first such
+     *  status. 0 for every other request (one answer). */
+    uint32_t run_left;
+    uint32_t run_refused;
+    uint32_t run_status;
 };
 
 struct maped_remote
@@ -137,6 +156,9 @@ struct maped_remote
     uint32_t sync_ticket;
     /** 1 while pump_frames walks `in`; the pump never re-enters. */
     int pumping;
+    /** Told of every notify request's end, in stream order (NULL none). */
+    void (*answer_hook)(void* ctx, uint32_t ticket);
+    void* answer_ctx;
     /** The link failed once: every later request fails at once. */
     int link_dead;
     /** Editor_HostOpenMapEdTcpBegin's HELLO, until it is answered (0 none). */
@@ -676,6 +698,25 @@ pending_oldest(struct maped_remote* remote)
     return oldest;
 }
 
+static void
+stash_broadcast(
+    struct maped_remote* remote,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
+
+/** A notify request ended where no sink was there to tell: keep the news in
+ *  the stash, in order with the facts, for the next DrainFacts. */
+static void
+stash_answer_mark(
+    struct maped_remote* remote,
+    uint32_t ticket)
+{
+    uint8_t body[4];
+    ToriRSMapEd_WriteU32(body, ticket);
+    stash_broadcast(remote, REMOTE_MARK_ANSWER, body, sizeof(body));
+}
+
 /** The link is gone: every request still waiting fails, now. */
 static void
 pending_fail_all(struct maped_remote* remote)
@@ -690,7 +731,11 @@ pending_fail_all(struct maped_remote* remote)
         if( record->released )
             pending_clear(record);
         else if( record->state == EDITOR_HOST_REQUEST_PENDING )
+        {
             record->state = EDITOR_HOST_REQUEST_FAILED;
+            if( record->notify )
+                stash_answer_mark(remote, record->ticket);
+        }
     }
 }
 
@@ -711,6 +756,8 @@ pending_check_deadlines(struct maped_remote* remote)
             (int)(record->deadline_ms - record->issued_ms));
         /* Still awaiting: its late answer must be consumed, not handed on. */
         record->state = EDITOR_HOST_REQUEST_TIMED_OUT;
+        if( record->notify )
+            stash_answer_mark(remote, record->ticket);
     }
 }
 
@@ -718,18 +765,56 @@ pending_check_deadlines(struct maped_remote* remote)
  * The answer frame at the head of `in` (header already taken) belongs to the
  * oldest waiting record: store a copy there. Returns 0 when no record wants a
  * frame of this type, which the caller treats as a broadcast or a fault.
+ * `*out_notify` gets the ticket of a notify request this frame completed
+ * (0 when it completed none).
  */
 static int
 pending_complete(
     struct maped_remote* remote,
     uint32_t type,
     const uint8_t* body,
-    uint32_t length)
+    uint32_t length,
+    uint32_t* out_notify)
 {
     struct remote_pending* record = pending_oldest(remote);
 
+    *out_notify = 0;
     if( !record || record->want != type )
         return 0;
+    if( record->run_left > 0 )
+    {
+        /* One answer of a run of CMDs: tally it; the run completes with its
+         * last answer, as one status (CMD, the first refusal or OK, how many
+         * were refused). */
+        uint32_t const status = length == 12 ? ToriRSMapEd_ReadU32(body + 4) : (uint32_t)EDITOR_HOST_IO_ERROR;
+        if( status != (uint32_t)EDITOR_HOST_OK )
+        {
+            if( record->run_refused == 0 )
+                record->run_status = status;
+            record->run_refused++;
+        }
+        record->run_left--;
+        if( record->run_left > 0 )
+            return 1;
+        record->awaiting = 0;
+        if( record->released )
+        {
+            pending_clear(record);
+            return 1;
+        }
+        if( record->state != EDITOR_HOST_REQUEST_PENDING )
+            return 1;
+        record->reply = ToriMem_Alloc(ToriMem_Editor(), 12);
+        assert(record->reply);
+        ToriRSMapEd_WriteU32(record->reply, TORIRSMAPED_REQ_CMD);
+        ToriRSMapEd_WriteU32(record->reply + 4, record->run_refused ? record->run_status : (uint32_t)EDITOR_HOST_OK);
+        ToriRSMapEd_WriteU32(record->reply + 8, record->run_refused);
+        record->reply_length = 12;
+        record->state = EDITOR_HOST_REQUEST_DONE;
+        if( record->notify )
+            *out_notify = record->ticket;
+        return 1;
+    }
     record->awaiting = 0;
     if( record->released )
     {
@@ -744,15 +829,10 @@ pending_complete(
         memcpy(record->reply, body, length);
     record->reply_length = length;
     record->state = EDITOR_HOST_REQUEST_DONE;
+    if( record->notify )
+        *out_notify = record->ticket;
     return 1;
 }
-
-static void
-stash_broadcast(
-    struct maped_remote* remote,
-    uint32_t type,
-    const uint8_t* body,
-    uint32_t length);
 
 static void
 deliver_fact(
@@ -804,10 +884,23 @@ pump_frames(
             continue;
         }
         taken_frames++;
-        if( pending_complete(remote, type, body, length) )
         {
-            frame_done(remote, length);
-            continue;
+            uint32_t notify = 0;
+            if( pending_complete(remote, type, body, length, &notify) )
+            {
+                if( notify && sink && remote->answer_hook )
+                {
+                    /* In stream order: the facts before this answer were
+                     * delivered, the ones after it are not yet. */
+                    remote->draining = 1;
+                    remote->answer_hook(remote->answer_ctx, notify);
+                    remote->draining = 0;
+                }
+                else if( notify )
+                    stash_answer_mark(remote, notify);
+                frame_done(remote, length);
+                continue;
+            }
         }
         facts++;
         if( !sink && is_broadcast(type) )
@@ -851,6 +944,13 @@ pump_frames(
     return taken_frames;
 }
 
+/**
+ * One frame, header and payload, in ONE send: two sends put the payload
+ * behind Nagle while the header went out alone, and a connection closed in
+ * that gap (a popped-out window's Dock right before it exits) lost the
+ * payload, the server reading an 8-byte header and then a reset
+ * (test-torirsmaped-daemon, 2026-12-13).
+ */
 static int
 send_frame_bytes(
     struct maped_remote* remote,
@@ -858,16 +958,79 @@ send_frame_bytes(
     const uint8_t* payload,
     uint32_t length)
 {
-    uint8_t header[TORIRSMAPED_FRAME_HEADER];
+    uint8_t small[4096];
+    uint32_t const total = TORIRSMAPED_FRAME_HEADER + length;
+    uint8_t* frame = total <= sizeof(small) ? small : ToriMem_Alloc(ToriMem_Editor(), total);
+    int sent;
 
-    ToriRSMapEd_WriteU32(header, type);
-    ToriRSMapEd_WriteU32(header + 4, length);
-    if( !link_send(remote, header, sizeof(header)) )
-        return 0;
-    if( length > 0 && !link_send(remote, payload, (int)length) )
-        return 0;
-    return 1;
+    assert(frame);
+    ToriRSMapEd_WriteU32(frame, type);
+    ToriRSMapEd_WriteU32(frame + 4, length);
+    if( length > 0 )
+        memcpy(frame + TORIRSMAPED_FRAME_HEADER, payload, length);
+    sent = link_send(remote, frame, (int)total);
+    if( frame != small )
+        ToriMem_Free(ToriMem_Editor(), frame);
+    return sent;
 }
+
+#if !defined(__EMSCRIPTEN__)
+/** A request is small and is waited on: send it now, not after Nagle's
+ *  200 ms wait for the previous one's acknowledgement. */
+static void
+link_nodelay(int fd)
+{
+    int one = 1;
+    (void)setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, (const char*)&one, sizeof(one));
+}
+
+/**
+ * Close a link so the server reads everything this side sent. close() on a
+ * socket that still holds unread facts sends a reset instead of a FIN, and a
+ * reset discards what the server had not read yet: the last fire-and-forget
+ * request (a selection, a Dock) could be lost. So: end the sending side, read
+ * (and drop) what the server still says until it closes too -- the BYE makes
+ * it close -- or a short deadline passes, then close.
+ */
+static void
+link_close_graceful(int fd)
+{
+    struct timespec t0;
+    uint8_t sink[4096];
+
+#ifdef _WIN32
+    (void)shutdown((SOCKET)fd, SD_SEND);
+#else
+    (void)shutdown(fd, SHUT_WR);
+#endif
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    for( ;; )
+    {
+        struct timespec now;
+        fd_set readable;
+        struct timeval timeout;
+        long elapsed_ms;
+        int ready;
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        elapsed_ms = (long)(now.tv_sec - t0.tv_sec) * 1000L + (now.tv_nsec - t0.tv_nsec) / 1000000L;
+        if( elapsed_ms >= REMOTE_CLOSE_DRAIN_MS )
+            break;
+        FD_ZERO(&readable);
+        FD_SET(fd, &readable);
+        timeout.tv_sec = 0;
+        timeout.tv_usec = (REMOTE_CLOSE_DRAIN_MS - elapsed_ms) * 1000L;
+        ready = select(fd + 1, &readable, NULL, NULL, &timeout);
+        if( ready < 0 && remote_interrupted() )
+            continue;
+        if( ready <= 0 )
+            break;
+        if( recv(fd, (char*)sink, (int)sizeof(sink), 0) <= 0 )
+            break; /* the server closed: it has read everything */
+    }
+    remote_socket_close(fd);
+}
+#endif
 
 /**
  * Send `type` and, when it has an answer, open its record. Returns the ticket
@@ -1061,6 +1224,21 @@ reply_done(struct maped_remote* remote)
     remote->sync_ticket = 0;
 }
 
+/** How long a synchronous call waits for its answer: REMOTE_OP_TIMEOUT_MS,
+ *  or TORIRS_MAPED_REQUEST_TIMEOUT_MS when set (a test's knob: the late
+ *  answer after a timeout is what it checks, and a minute is too long). */
+static int
+remote_op_timeout_ms(void)
+{
+    static int ms = -1;
+    if( ms < 0 )
+    {
+        const char* env = getenv("TORIRS_MAPED_REQUEST_TIMEOUT_MS");
+        ms = env && env[0] && atoi(env) > 0 ? atoi(env) : REMOTE_OP_TIMEOUT_MS;
+    }
+    return ms;
+}
+
 /** Send `request` and wait for its answer: the synchronous calls' one path. */
 static const uint8_t*
 request_await(
@@ -1071,7 +1249,7 @@ request_await(
     uint32_t* out_length)
 {
     uint32_t type;
-    uint32_t const ticket = request_begin(remote, request, payload, length, REMOTE_OP_TIMEOUT_MS, 0);
+    uint32_t const ticket = request_begin(remote, request, payload, length, remote_op_timeout_ms(), 0);
     assert(ticket != REMOTE_TICKET_NONE);
     return await_ticket(remote, ticket, &type, out_length);
 }
@@ -1363,7 +1541,14 @@ remote_free(void* user_data)
     ToriRSMapEd_BufFree(&remote->web_out);
 #endif
     if( remote->fd >= 0 )
-        remote_socket_close(remote->fd);
+    {
+#if !defined(__EMSCRIPTEN__)
+        if( !remote->link_dead )
+            link_close_graceful(remote->fd);
+        else
+#endif
+            remote_socket_close(remote->fd);
+    }
     free_stash(remote);
     for( int i = 0; i < REMOTE_PENDING_MAX; i++ )
         ToriMem_Free(ToriMem_Editor(), remote->pending[i].reply);
@@ -1808,6 +1993,7 @@ Editor_HostOpenMapEdTcp(
         return 0;
     }
 
+    link_nodelay(fd);
     remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
     remote->fd = fd;
 
@@ -3126,6 +3312,19 @@ Editor_HostMapEdDrainFacts(
             delivered++;
             continue;
         }
+        if( fact->type == REMOTE_MARK_ANSWER )
+        {
+            uint32_t const ticket = ToriRSMapEd_ReadU32(fact->data);
+            ToriMem_Free(ToriMem_Editor(), fact);
+            /* A ticket its owner already took or let go has nothing to tell. */
+            if( remote->answer_hook && pending_find(remote, ticket) )
+            {
+                remote->draining = 1;
+                remote->answer_hook(remote->answer_ctx, ticket);
+                remote->draining = 0;
+            }
+            continue;
+        }
         if( fact->type == TORIRSMAPED_FACT_CATALOG_SQUARES_CHANGED )
         {
             /* Kept for the picker's poll rather than handed to the sink. */
@@ -3456,6 +3655,7 @@ Editor_HostOpenMapEdTcpBegin(
         return 0;
     }
 
+    link_nodelay(fd);
     remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
     assert(remote);
     remote->fd = fd;
@@ -3588,4 +3788,136 @@ Editor_HostMapEdStrokeSend(
      * away when it comes. */
     Editor_HostMapEdRequestRelease(host, ticket);
     return 1;
+}
+
+/* ---- edits that do not wait ---------------------------------------------- */
+
+void
+Editor_HostMapEdSetAnswerHook(
+    struct EditorHost* host,
+    void (*hook)(void* ctx, uint32_t ticket),
+    void* ctx)
+{
+    struct maped_remote* remote = as_remote(host);
+    remote->answer_hook = hook;
+    remote->answer_ctx = ctx;
+}
+
+uint32_t
+Editor_HostMapEdCmdBegin(
+    struct EditorHost* host,
+    const struct Editor_Cmd* command,
+    int join)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    struct remote_pending* tail = NULL;
+    uint32_t ticket;
+
+    assert(command);
+    if( remote->link_dead )
+        return 0;
+    /* Joining is only sound while the run is the NEWEST request: its answers
+     * are then the next ones on the wire, back to back. */
+    if( join && remote->next_ticket != 0 )
+    {
+        tail = pending_find(remote, remote->next_ticket);
+        if( tail && (tail->run_left == 0 || !tail->awaiting || tail->released
+                        || tail->state != EDITOR_HOST_REQUEST_PENDING) )
+            tail = NULL;
+    }
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEd_CmdEncode(command, &payload);
+    if( tail )
+    {
+        if( !send_frame_bytes(remote, TORIRSMAPED_REQ_CMD, ToriRSMapEd_BufPeek(&payload),
+                (uint32_t)ToriRSMapEd_BufAvailable(&payload)) )
+            ticket = 0;
+        else
+        {
+            tail->run_left++;
+            tail->deadline_ms = remote_now_ms() + (double)REMOTE_OP_TIMEOUT_MS;
+            ticket = tail->ticket;
+        }
+    }
+    else
+    {
+        ticket = request_begin(remote, TORIRSMAPED_REQ_CMD, ToriRSMapEd_BufPeek(&payload),
+            (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+        if( ticket != 0 )
+        {
+            tail = pending_find(remote, ticket);
+            assert(tail);
+            tail->run_left = 1;
+            tail->notify = 1;
+        }
+    }
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+uint32_t
+Editor_HostMapEdHistoryBegin(
+    struct EditorHost* host,
+    int redo)
+{
+    struct maped_remote* remote = as_remote(host);
+    uint32_t const ticket = request_begin(
+        remote, redo ? TORIRSMAPED_REQ_REDO : TORIRSMAPED_REQ_UNDO, NULL, 0, REMOTE_OP_TIMEOUT_MS, 0);
+
+    if( ticket != 0 )
+        pending_find(remote, ticket)->notify = 1;
+    return ticket;
+}
+
+int
+Editor_HostMapEdWait(
+    struct EditorHost* host,
+    uint32_t ticket)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_pending* record;
+    double const t0 = remote_now_ms();
+    uint32_t request;
+
+    if( remote->draining )
+    {
+        TORIRS_ERR("editor: a maped request was awaited from inside a fact handler "
+                   "(Editor_HostMapEdDrainFacts); ask outside the drain\n");
+        abort();
+    }
+    assert(!remote->pumping);
+    record = caller_record(remote, ticket);
+    request = record->request;
+    /* Pumps without a sink: what arrives meanwhile, facts and the answers'
+     * marks, is stashed in order for the next DrainFacts. */
+    while( record->state == EDITOR_HOST_REQUEST_PENDING && !remote->link_dead )
+    {
+        int got;
+        if( pump_frames(remote, NULL, 0, NULL) > 0 )
+            continue;
+        got = link_fill(remote, 20);
+        if( got < 0 )
+        {
+            TORIRS_LOG("editor: maped server is gone\n");
+            pending_fail_all(remote);
+            break;
+        }
+        if( got == 0 )
+            pending_check_deadlines(remote);
+    }
+    {
+        int const waited = (int)(remote_now_ms() - t0);
+        int const warn = remote_block_warn_ms();
+        if( warn > 0 && waited > warn )
+        {
+            char line[160];
+            snprintf(line, sizeof(line), "editor: maped %s blocked the window for %d ms (waited for edits%s)",
+                Editor_HostMapEdRequestName(request), waited, remote->embed ? ", embedded server" : "");
+            TORIRS_REPORT("%s\n", line);
+            if( g_block_report )
+                g_block_report(g_block_report_ctx, line);
+        }
+    }
+    return record->state == EDITOR_HOST_REQUEST_DONE;
 }

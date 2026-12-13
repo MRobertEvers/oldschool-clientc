@@ -326,6 +326,7 @@ Editor_NpcDocSetRoute(
     }
     Editor_NpcMoveDocKey(ledger_key, doc->name);
 
+    Editor_Settle(ui->editor);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     was_open = ui->tools.stroke_open;
     if( !was_open )
@@ -378,6 +379,7 @@ Editor_NpcDocSetRoute(
         Editor_StrokeEnd(ui->editor);
     if( !ok )
     {
+        Editor_Settle(ui->editor);
         if( !was_open && Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
             (void)Editor_Undo(ui->editor);
         Editor_UiStatus(ui, "%s refused: the authority did not take every edit; nothing was applied", what);

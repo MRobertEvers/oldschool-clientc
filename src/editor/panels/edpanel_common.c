@@ -171,6 +171,68 @@ edp_save_all_tick(struct EditorUi* ui)
         ui->save.done(ui, saved);
 }
 
+/** How long an edit may wait for its answer before the status line says so:
+ *  a few frames, so a server in its own process answering on the next frame
+ *  is never announced. */
+#define EDP_EDITS_WAIT_SAY_MS 250
+
+static void
+edp_edit_report(
+    void* ctx,
+    enum Editor_IntentKind kind,
+    enum EditorHost_Status status,
+    int count)
+{
+    struct EditorUi* ui = ctx;
+
+    if( kind == EDITOR_INTENT_CMD )
+    {
+        if( status == EDITOR_HOST_OK )
+            return;
+        if( status == EDITOR_HOST_IO_ERROR )
+            Editor_UiStatus(ui, "The editor server did not answer an edit: it may be gone (see the Output console)");
+        else
+            Editor_UiStatus(ui, "The editor server refused %d edit%s (status %d)", count > 0 ? count : 1,
+                count == 1 ? "" : "s", (int)status);
+        return;
+    }
+    if( status != EDITOR_HOST_OK )
+        Editor_UiStatus(ui, "%s: the editor server did not answer", kind == EDITOR_INTENT_UNDO ? "Undo" : "Redo");
+    else if( count <= 0 )
+        Editor_UiStatus(ui, "%s", kind == EDITOR_INTENT_UNDO ? "Nothing to undo" : "Nothing to redo");
+    else if( kind == EDITOR_INTENT_UNDO )
+        Editor_UiStatus(ui, "Undo: reverted %d edit%s", count, count == 1 ? "" : "s");
+    else
+        Editor_UiStatus(ui, "Redo: reapplied %d edit%s", count, count == 1 ? "" : "s");
+}
+
+void
+edp_edits_tick(struct EditorUi* ui)
+{
+    int waited = 0;
+    int pending;
+
+    assert(ui);
+    if( !ui->editor )
+        return;
+    if( ui->editor->edit_report != edp_edit_report || ui->editor->edit_report_ctx != ui )
+        Editor_SetEditReport(ui->editor, edp_edit_report, ui);
+    pending = Editor_EditsPending(ui->editor, &waited);
+    if( pending > 0 && waited >= EDP_EDITS_WAIT_SAY_MS && !ui->edits_wait.said )
+    {
+        ui->edits_wait.said = 1;
+        ui->edits_wait.count = pending;
+        Editor_UiStatus(ui, "Waiting for the editor server: %d edit%s not applied yet; keep working, they apply in "
+                            "order",
+            pending, pending == 1 ? "" : "s");
+    }
+    else if( pending == 0 && ui->edits_wait.said )
+    {
+        ui->edits_wait.said = 0;
+        Editor_UiStatus(ui, "The editor server caught up: every edit is applied");
+    }
+}
+
 int
 edp_tables_dirty(struct EditorUi* ui)
 {
