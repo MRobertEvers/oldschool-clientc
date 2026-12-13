@@ -708,16 +708,22 @@ cp_track_works(void)
     return g_probe_noted;
 }
 
-int
-cp_read_same(const struct CP_Read* read)
+/* NULL when the read is the same now; else what moved, for the explain lines. */
+static const char*
+read_moved(const struct CP_Read* read)
 {
     struct CP_Read now;
 
-    assert(read);
     memset(&now, 0, sizeof(now));
     describe(&now, read->kind, read->path, 0);
-    if( now.found != read->found || now.size != read->size || now.stamp != read->stamp )
-        return 0;
+    if( now.found != read->found )
+        return !now.found ? "gone" : !read->found ? "new" : "a file now, or a directory";
+    if( read->kind == CP_READ_DIR && (now.size != read->size || now.stamp != read->stamp) )
+        return "its names changed";
+    if( now.size != read->size )
+        return "size changed";
+    if( now.stamp != read->stamp )
+        return "mtime changed";
     /* Racy when it was read: the bytes say, not the stamp. */
     if( read->racy )
     {
@@ -726,7 +732,46 @@ cp_read_same(const struct CP_Read* read)
         g_busy++;
         content = content_hash(read->path);
         g_busy--;
-        return content == read->content;
+        if( content != read->content )
+            return "bytes changed under the same size and mtime (racy when read)";
+    }
+    return NULL;
+}
+
+int
+cp_read_same(const struct CP_Read* read)
+{
+    assert(read);
+    return read_moved(read) == NULL;
+}
+
+/*
+ * Why a unit is not reused, one line each on stdout: the session, an index, the
+ * gathering and the client folder always (a handful per build: what a Submit
+ * that was slow rebuilt, and why); each group's only under
+ * TORIRSPACK_REUSE_WHY=1 (thousands).
+ */
+static int
+read_set_same_explained(
+    const struct CP_ReadSet* set,
+    const char* what)
+{
+    static int why = -1;
+
+    if( why < 0 )
+        why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
+    for( int i = 0; i < set->count; i++ )
+    {
+        const char* moved = set->reads[i].path[0] == '@' ? NULL : read_moved(&set->reads[i]);
+
+        if( moved )
+        {
+            if( what )
+                printf("torirspack: %s not reused: %s: %s\n", what, set->reads[i].path, moved);
+            else if( why )
+                printf("torirspack: a group not reused: %s: %s\n", set->reads[i].path, moved);
+            return 0;
+        }
     }
     return 1;
 }
@@ -734,22 +779,8 @@ cp_read_same(const struct CP_Read* read)
 int
 cp_read_set_same(const struct CP_ReadSet* set)
 {
-    static int why = -1;
-
     assert(set);
-    /* TORIRSPACK_REUSE_WHY=1: say which read kept a unit from being reused. */
-    if( why < 0 )
-        why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
-    for( int i = 0; i < set->count; i++ )
-    {
-        if( !cp_read_same(&set->reads[i]) )
-        {
-            if( why )
-                fprintf(stderr, "torirspack: reuse: %s moved\n", set->reads[i].path);
-            return 0;
-        }
-    }
-    return 1;
+    return read_set_same_explained(set, NULL);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -1057,10 +1088,22 @@ unit_same(
                         now->reads[k].found == read->found && now->reads[k].size == read->size &&
                         now->reads[k].stamp == read->stamp;
             if( !found )
+            {
+                printf("torirspack: the session not reused: %s changed\n", read->path);
                 return 0;
+            }
         }
-        else if( !cp_read_same(read) )
-            return 0;
+        else
+        {
+            const char* moved = read_moved(read);
+
+            if( moved )
+            {
+                printf("torirspack: the session not reused (every index is packed): %s: %s\n",
+                       read->path, moved);
+                return 0;
+            }
+        }
     }
     return 1;
 }
@@ -1097,10 +1140,20 @@ cp_prevbuild_index_begin(
     /* An index that read the stand-in cache (the configs the earlier indexes
      * put there: the scripts compile against them) depends on every earlier
      * index; any other only on the session and its own reads. */
-    pb->index_same = previous &&
-                     (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
-                                                                          : pb->session_same) &&
-                     cp_read_set_same(&previous->reads);
+    {
+        char what[64];
+
+        snprintf(what, sizeof(what), "index %d", (int)table);
+        pb->index_same = previous &&
+                         (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
+                                                                              : pb->session_same) &&
+                         read_set_same_explained(&previous->reads, what);
+        if( previous && pb->session_same && !pb->earlier_same && !pb->index_same &&
+            set_has(&previous->reads, CP_READ_FILE, "@stand-in") )
+            printf("torirspack: index %d not reused: it reads the configs an earlier index that "
+                   "moved put in the stand-in cache\n",
+                   (int)table);
+    }
     g_stand_in_read = 0;
     cp_track_open(&pb->index);
 }
@@ -1254,7 +1307,9 @@ cp_prevbuild_unit_same(
     if( !pb->tracking || !pb->session_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
-    return previous && cp_read_set_same(&previous->reads);
+    return previous && read_set_same_explained(&previous->reads, table == -2
+                                                                     ? "the server's gathering"
+                                                                     : "a server unit");
 }
 
 void
@@ -1297,7 +1352,7 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 
         /* The client's units: the server's (table < 0) are not its reads. */
         if( u->kind != CP_UNIT_SESSION && !(u->kind == CP_UNIT_INDEX && u->table < 0) &&
-            !cp_read_set_same(&u->reads) )
+            !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
             return 0;
     }
     return pb->previous.count > 0;
