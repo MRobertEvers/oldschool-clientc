@@ -607,3 +607,37 @@ Known limits:
 - the Debug- rows are offered for the first three entities under the
   cursor, and in-game breaks are at most 32;
 - a client's halted-zone view covers 13 x 13 zones around the player.
+
+## 9. What a held or parked script names, across a free, a logout and a reload
+
+A script that waits keeps handles, not entities, and every handle is a slot
+something else can take while it waits. So (`torirs_server_scripts.c`,
+"The identity of what a suspended script holds"):
+
+- **Entities are checked when it runs again.** When a state suspends (a
+  delay, a dialogue, the world queue, or a halt) it stamps which life of each
+  entity it holds: the npc slot's `generation`, the player's
+  `login_generation`, and its loc by tile, level, shape and type, never by
+  scene slot. Before it runs again a handle whose slot now holds another life
+  names nothing, as an empty slot does, and a loc is looked up again by its
+  key (a square rebuilt under it answers the same loc or none). The debugger
+  reads a held state the same way: `ToriRSServer_ScriptStateNpcSlot`,
+  `ToriRSServer_ScriptStatePlayer`, `ToriRSServer_ScriptStateLoc`.
+- **Freeing an npc ends what runs on it.** `ToriRSServer_WorldNpcFree`
+  releases the npc's own parked script (`ToriRSServer_ScriptsNpcFreed`). A
+  thread the debugger holds on that npc is marked **subject removed**
+  (`ToriRSServer_ScriptsSubjectRemoved`, `SSVM_DebugState.subject_removed`):
+  its stack and variables stay readable, its name says so, a step is refused
+  with the reason, and Continue ends it with an abort carrying that reason,
+  delivered the way a held error is.
+- **A logout releases that login's held threads** in the world's own logout
+  path (`ToriRSServer_DebugPlayerGone`), with or without a DAP client: an
+  in-game Debug-break holds threads with no VS Code attached.
+- **A frame keeps its script table.** A state resolves every gosub and jump in
+  the table it started under (`SSVM_State.provider`), so a caller held across a
+  reload never calls a callee whose signature changed. A retired table lives
+  while any state started under it lives; the list of retired tables grows,
+  so a forgotten held thread never makes a reload fail
+  (`ToriRSServer_ScriptsRetiredCount`, `ToriRSServer_ScriptsRetiredPins`).
+
+`make -C src test-torirsserver-dap` covers each of these.
