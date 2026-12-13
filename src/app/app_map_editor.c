@@ -1748,7 +1748,24 @@ app_map_editor_open_square_set(
 {
     int chunks[EDITOR_UI_OPEN_SET_MAX * 2];
     int count = 0;
+    int waiting = 0;
     struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+
+    /* Every square's document first, without waiting: the set opens on the
+     * frame the last one is in (app_map_editor_open_pending_square asks again
+     * each frame while sq_set_count holds it). */
+    for( int i = 0; i < panel->sq_set_count; i++ )
+    {
+        struct EditorUiSquareRef const* ref = &panel->sq_set[i];
+        char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+        if( ref->storage[0] )
+            snprintf(key, sizeof(key), "%s/m%d_%d", ref->storage, ref->map_x, ref->map_z);
+        else
+            snprintf(key, sizeof(key), "m%d_%d", ref->map_x, ref->map_z);
+        waiting += Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0;
+    }
+    if( waiting > 0 )
+        return;
 
     for( int i = 0; i < panel->sq_set_count; i++ )
     {
@@ -1838,6 +1855,20 @@ app_map_editor_open_pending_square(struct App* app)
         return;
     if( WorldLoadState_Inflight(&app->world_load) )
         return; /* the request waits for the load in flight */
+    {
+        /* The square's document first, without waiting: the open stays
+         * pending (the window drawing) until its DOC_OPEN is answered, and
+         * the load then seeds from the mirror instead of waiting inside
+         * Editor_LoadSquare. A failure falls through to the old path, which
+         * says why. */
+        char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+        if( panel->sq_open_storage[0] )
+            snprintf(key, sizeof(key), "%s/m%d_%d", panel->sq_open_storage, panel->sq_open_x, panel->sq_open_z);
+        else
+            snprintf(key, sizeof(key), "m%d_%d", panel->sq_open_x, panel->sq_open_z);
+        if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0 )
+            return;
+    }
     panel->sq_open_pending = 0;
 
     if( panel->sq_open_storage[0] )

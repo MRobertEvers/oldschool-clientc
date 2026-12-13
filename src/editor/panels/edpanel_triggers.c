@@ -2932,7 +2932,8 @@ links_category(
     char* out,
     size_t out_size)
 {
-    struct EditorHost_CatalogRecord rec;
+    const struct EditorHost_CatalogRecord* rec = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
     uint32_t const kind = strcmp(type, "npc") == 0   ? TORIRSMAPED_CATALOG_NPC
                           : strcmp(type, "obj") == 0 ? TORIRSMAPED_CATALOG_OBJ
                                                      : TORIRSMAPED_CATALOG_LOC;
@@ -2942,23 +2943,28 @@ links_category(
         return;
     if( !triggers_has_catalog(ui) )
         return;
-    memset(&rec, 0, sizeof(rec));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &rec) == EDITOR_HOST_OK )
-        for( int f = 0; f < rec.field_count; f++ )
-            if( strcmp(rec.fields[f].key, "category") == 0 && rec.fields[f].value )
-                snprintf(out, out_size, "%s", rec.fields[f].value);
-    Editor_HostCatalogRecordFree(&rec);
+    /* Asked without waiting (the selection's record is usually asked
+     * already, by the panels that show it). One still on its way is said:
+     * the links then lack the category's triggers, and the line says so. */
+    if( !Editor_HostMapEdAskRecord(&ui->editor->host, kind, -1, name, &status, &rec) )
+    {
+        Editor_UiLog(ui, "editor: links: %s %s's category is still being asked of the editor server; category "
+                         "triggers are not listed this time",
+            type, name);
+        return;
+    }
+    if( status == EDITOR_HOST_OK )
+        for( int f = 0; f < rec->field_count; f++ )
+            if( strcmp(rec->fields[f].key, "category") == 0 && rec->fields[f].value )
+                snprintf(out, out_size, "%s", rec->fields[f].value);
     /* A cache block states its category by id; a script names it
      * (`[oploc1,_tree]`): the category table's name for that id. */
     if( out[0] >= '0' && out[0] <= '9' )
     {
         int32_t const id = (int32_t)atoi(out);
-        memset(&rec, 0, sizeof(rec));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &rec)
-                == EDITOR_HOST_OK
-            && rec.name && rec.name[0] )
-            snprintf(out, out_size, "%s", rec.name);
-        Editor_HostCatalogRecordFree(&rec);
+        if( Editor_HostMapEdAskRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &status, &rec)
+            && status == EDITOR_HOST_OK && rec->name && rec->name[0] )
+            snprintf(out, out_size, "%s", rec->name);
     }
 }
 

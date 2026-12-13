@@ -287,6 +287,9 @@ struct CmdPalettePanel
     int built;
     uint32_t built_serial;
     uint32_t built_recent_serial;
+    /** A catalog group's answer was still on its way when the list was
+     *  built: the tick builds it again until every group has answered. */
+    int asking;
     int shown_first;
     int open;
     /** An action a row ran that the App performs (Editor_HotkeyRun said 0):
@@ -503,6 +506,9 @@ cmdpal_gather_areas(
 
 /** One CATALOG_QUERY page of `kind` into `group`: its rows as items, the
  *  rest of its total counted. */
+/** Set by cmdpal_gather_catalog when a group's answer is still to come. */
+static int g_cmdpal_asking;
+
 static void
 cmdpal_gather_catalog(
     struct EditorUi* ui,
@@ -512,16 +518,20 @@ cmdpal_gather_catalog(
     int group,
     const char* filter)
 {
-    struct EditorHost_CatalogPage page;
+    const struct EditorHost_CatalogPage* asked = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
 
-    memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, kind, filter, TORIRSMAPED_CATALOG_PROGRESS, 0,
-            EDITOR_CMDPAL_GROUP_MAX, &page)
-        != EDITOR_HOST_OK )
+    /* Asked without waiting, per keystroke: a group still on its way shows
+     * nothing yet and the list is built again when it lands. */
+    if( !Editor_HostMapEdAskQuery(&ui->editor->host, kind, filter, TORIRSMAPED_CATALOG_PROGRESS, 0,
+            EDITOR_CMDPAL_GROUP_MAX, &status, &asked) )
     {
-        Editor_HostCatalogPageFree(&page);
+        g_cmdpal_asking = 1;
         return;
     }
+    if( status != EDITOR_HOST_OK )
+        return;
+    const struct EditorHost_CatalogPage page = *asked;
     for( int r = 0; r < page.row_count; r++ )
     {
         const struct EditorHost_CatalogRow* row = &page.rows[r];
@@ -539,7 +549,6 @@ cmdpal_gather_catalog(
     }
     if( page.total > (uint32_t)page.row_count )
         Editor_CmdPalListAddUnseen(model, group, (int)page.total - page.row_count);
-    Editor_HostCatalogPageFree(&page);
 }
 
 static void
@@ -620,6 +629,7 @@ cmdpal_build(
     int prefixed = -1;
 
     Editor_CmdPalListClear(&self->model);
+    g_cmdpal_asking = 0;
     for( int k = 0; k < (int)(sizeof(k_kinds) / sizeof(k_kinds[0])); k++ )
         if( strncmp(query, k_kinds[k].prefix, strlen(k_kinds[k].prefix)) == 0 )
             prefixed = k;
@@ -652,6 +662,7 @@ cmdpal_build(
     ToriRSChrome_VListSetCount(ui->chrome, self->list, self->model.row_count);
     ToriRSChrome_VListSetScroll(ui->chrome, self->list, 0);
     ToriRSChrome_VListSetSelected(ui->chrome, self->list, Editor_CmdPalStep(&self->model, -1, 1));
+    self->asking = g_cmdpal_asking;
     snprintf(self->built_query, sizeof(self->built_query), "%s", query);
     self->built = 1;
     self->built_serial = ui->hotkeys.serial;
@@ -691,7 +702,7 @@ cmdpal_refresh(
     /* Only a changed search (or a rebind, for the chords) rebuilds: the
      * catalog is asked once per keystroke, never once per frame. */
     if( !self->built || strcmp(query, self->built_query) != 0 || self->built_serial != ui->hotkeys.serial
-        || self->built_recent_serial != ui->recent.serial )
+        || self->built_recent_serial != ui->recent.serial || self->asking )
         cmdpal_build(ui, self, query);
     cmdpal_fill(ui, self);
 }

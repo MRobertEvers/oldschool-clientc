@@ -137,6 +137,12 @@ hk_run_file(
         (void)Editor_Revconfig_Open(ui);
     else if( action == EDITOR_HK_FILE_COPY_LAUNCH_JSON )
         (void)Editor_Revconfig_CopyLaunchJson(ui);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG )
+        (void)Editor_Revconfig_New(ui, 0, NULL);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG_FROM )
+        (void)Editor_Revconfig_New(ui, 1, NULL);
+    else if( action == EDITOR_HK_FILE_CHANGES )
+        (void)Editor_Changes_Show(ui);
     else
     {
         struct EditorUiGuard guard;

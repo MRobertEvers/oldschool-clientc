@@ -60,6 +60,10 @@ test-editor-host-async fast
 test-editor-links fast
 test-editor-launch-hold fast
 test-revconfig-new fast
+# New, New from, Open revconfig's states, Changes and Discard through the
+# editor server (python3 and git; a POSIX shell builds its git fixtures).
+test-revconfig-manage fast
+  windows skip
 
 # ---- chrome and editor units ----
 test-chrome-panel-attach fast
@@ -166,3 +170,10 @@ maped-live-e2e-extras slow ports
 maped-live-e2e-revision slow ports
 maped-live-e2e-play slow ports
 maped-live-e2e-accounts slow ports
+
+# ---- the web client in a browser ----
+# Needs the web build (emsdk), node with Playwright and its Chromium
+# (PLAYWRIGHT_DIR): SKIPPED where they are absent, as in this table's WSL and
+# Windows runs; run by hand on a machine that has them (src/makefile).
+test-web-gl-survive slow ports
+  all skip

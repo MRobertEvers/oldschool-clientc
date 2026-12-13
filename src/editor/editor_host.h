@@ -1398,6 +1398,15 @@ Editor_HostMapEdCmdBegin(
     const struct Editor_Cmd* command,
     int join);
 
+/** Have the answer hook hear of `ticket` (any request begun and still
+ *  pending) in stream order, as CmdBegin's are: for an answer that must be
+ *  applied where it falls among the facts (a DOC_OPEN's text: echoes after it
+ *  apply to it, echoes before it are in it). */
+void
+Editor_HostMapEdRequestNotify(
+    struct EditorHost* host,
+    uint32_t ticket);
+
 /** UNDO (`redo` 0) or REDO, begun; the status's extra is the command count. */
 uint32_t
 Editor_HostMapEdHistoryBegin(
@@ -1415,6 +1424,40 @@ int
 Editor_HostMapEdWait(
     struct EditorHost* host,
     uint32_t ticket);
+
+/* ---- catalog lookups a panel asks again ----------------------------------
+ *
+ * The long tail of catalog lookups (a record's name for a row, a param's
+ * type, a trigger by name) is asked from panel code that runs every frame and
+ * reads the answer right away. These answer from a per-connection cache: 1
+ * with the answer (the record or page stays valid until a later Ask on this
+ * host may evict it: use it before asking again), or 0 while the first answer
+ * is on its way -- the panel shows a pending row ("...") and asks again next
+ * frame. An answer is asked again in the background once it is
+ * REMOTE_ASK_FRESH_MS old (the old one is shown meanwhile), a BUSY one (the
+ * catalog still being read) sooner. A server in this process answers inside
+ * the call (and as the synchronous calls do, so in-process tests see what
+ * they always saw). A server without a catalog answers UNSUPPORTED at once.
+ */
+int
+Editor_HostMapEdAskRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogRecord** out_record);
+
+int
+Editor_HostMapEdAskQuery(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogPage** out_page);
 
 /**
  * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the

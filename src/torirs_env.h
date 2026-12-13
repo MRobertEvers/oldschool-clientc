@@ -108,6 +108,11 @@ TORIRS_ENV_KNOB(torirs_env_low_memory, "TORIRS_LOW_MEMORY")
  * reservation cannot hold (app_world_stage_heap_fits). Unset on every other
  * host: its heap is not a fixed reservation. */
 TORIRS_ENV_KNOB(torirs_env_heap_reserve_mb, "TORIRS_HEAP_RESERVE_MB")
+/* A test's GPU memory, in MB: the WebGL renderers' world pool refuses an arena
+ * that would take it past this, as a GL out of memory would (gpu_world_alloc
+ * ok:0). How the browser test (tools/web/web_gl_survive.mjs) makes a world
+ * buffer refusal happen on a desktop GPU. Unset: no limit but the GL's. */
+TORIRS_ENV_KNOB(torirs_env_gpu_pool_test_mb, "TORIRS_GPU_POOL_TEST_MB")
 /* What the web page's device check (src/web/torirs_devicecheck.js) chose and
  * the player confirmed with OK, set for that one boot only. FPS is the Limit
  * Framerate value (5/15/20/30/60, 999 = Unlimited); RENDERER is the Client

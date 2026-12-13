@@ -121,6 +121,11 @@ enum Editor_HotkeyAction
      * session swaps), and the debugger's launch.json snippet. */
     EDITOR_HK_FILE_OPEN_REVCONFIG,
     EDITOR_HK_FILE_COPY_LAUNCH_JSON,
+    /* Revconfig management (edpanel_revconfig.c, edpanel_changes.c): New,
+     * New from (a copy of the open one), and the Changes panel. */
+    EDITOR_HK_FILE_NEW_REVCONFIG,
+    EDITOR_HK_FILE_NEW_REVCONFIG_FROM,
+    EDITOR_HK_FILE_CHANGES,
     /* The instance helper's dialog (edpanel_instance.c) over the open set. */
     EDITOR_HK_FILE_NEW_INSTANCE,
     /* Drop one square from what the window shows (Squares > Close square). */

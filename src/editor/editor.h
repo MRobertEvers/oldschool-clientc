@@ -52,6 +52,22 @@ enum Editor_IntentKind
     EDITOR_INTENT_MARK_VERB,
 };
 
+/** Documents opened without waiting at once (Editor_OpenDocAsync). */
+#define EDITOR_OPENS_MAX 32
+/** A failed open is not asked again for this long (a panel that ensures a
+ *  missing document every tick must not send a request every frame). */
+#define EDITOR_OPEN_RETRY_MS 2000
+
+struct Editor_PendingOpen
+{
+    /** The DOC_OPEN's ticket; 0 for a remembered failure. */
+    uint32_t ticket;
+    enum Editor_DocKind kind;
+    char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+    enum EditorHost_Status status;
+    double failed_ms;
+};
+
 struct Editor_Intent
 {
     /** The request's ticket; 0 for a mark. */
@@ -134,6 +150,11 @@ struct Editor
      *  `intent_first`; `intent_open` 1 while the head's history bracket is
      *  open (its echoes are arriving). */
     struct Editor_Intent* intents;
+    /** Documents being opened without waiting (Editor_OpenDocAsync), and
+     *  the ones whose open failed lately (ticket 0, `failed_ms` set): not
+     *  asked again for EDITOR_OPEN_RETRY_MS. */
+    struct Editor_PendingOpen opens[EDITOR_OPENS_MAX];
+    int open_count;
     int intent_first;
     int intent_count;
     int intent_open;
@@ -225,6 +246,24 @@ Editor_LoadSquare(
  *
  * Returns 1 on success.
  */
+/**
+ * Open (kind, key) in the mirror WITHOUT waiting: 1 when it is loaded (now,
+ * or already); 0 while its DOC_OPEN is on its way (ask again on a later
+ * frame: the answer is applied where it falls among the facts, by the answer
+ * hook); -1 when the server could not open it (or did not lately: a failure
+ * is remembered for EDITOR_OPEN_RETRY_MS). A server in this process answers
+ * inside the call, so there it is Editor_OpenDoc.
+ */
+int
+Editor_OpenDocAsync(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** DOC_OPENs begun by Editor_OpenDocAsync and not yet answered. */
+int
+Editor_OpensPending(const struct Editor* editor);
+
 int
 Editor_OpenDoc(
     struct Editor* editor,

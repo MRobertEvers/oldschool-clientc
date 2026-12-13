@@ -1565,6 +1565,9 @@
    * runs in the heap this boot made, which grows if it must; the next boot
    * makes the right one.
    *
+   * ?heapmax=<MB> caps how far the heap may grow (the module allows 4 GB):
+   * how a test finds what a phone-sized heap runs out of first, without a
+   * build of its own.
    * ?heap=<MB> names the size outright (256 or more: the module's memory
    * import asks for its link-time INITIAL_MEMORY at least).
    * Needs a module linked with -sIMPORTED_MEMORY (platform.mk); an older
@@ -1587,6 +1590,7 @@
       return false;
     }
     const forced = parseInt(params.get('heap') || '', 10);
+    const heapMaxMb = parseInt(params.get('heapmax') || '', 10) || 0;
     const kind = rendererMemory.boot;
     const budget = [memory.heap_mb, memory.heap_mb_min];
     const webgl1 = [memory.heap_mb_webgl1, memory.heap_mb, memory.heap_mb_min];
@@ -1610,7 +1614,7 @@
       try {
         Module.wasmMemory = new WebAssembly.Memory({
           initial: ladder[i] * PAGES_PER_MB,
-          maximum: 65536,
+          maximum: heapMaxMb >= ladder[i] ? heapMaxMb * PAGES_PER_MB : 65536,
         });
         heapReserve.mb = ladder[i];
         return true;
@@ -1689,16 +1693,192 @@
    * (platform_web_telemetry.c). Two of them are a renderer failing: the GL
    * refused the world's buffer, or the renderer found itself drawing black
    * (gpu_world_black); either way that renderer will draw no world. */
+  /*
+   * What a WebGL context loss does, decided (glLoss below runs it; tested in
+   * node: web/test/gl_loss_decide_test.js). Pure: `state` in (null for a new
+   * session), `{ state, action }` out. Events:
+   *   lost      the canvas being drawn to lost its context
+   *   tick      time passed while lost; visibleMs of it with the tab visible
+   *   restored  the browser gave the context back
+   *   reported  the client reports running a renderer: gpu (a GPU kind or
+   *             not), activeGpu (whether the one it ran before was)
+   * Actions: pause (no surface: torirs_web_gl_lost(1)), resume (surface back:
+   * the client re-bakes its renderer as itself), fail (a renderer failure,
+   * rendererMemory.failed(reason, switchNow)), none.
+   */
+  function glLossDecide(state, ev) {
+    const RESTORE_DEADLINE_MS = 15000;
+    const QUICK_MS = 60000;
+    const QUICK_LIMIT = 2;
+    const REBAKE_WATCH_MS = 10000;
+    const s = Object.assign({ lost: false, failing: false, losses: 0, restores: 0, quick: 0,
+      restoredAt: null, waited: 0, rebakeUntil: null }, state || {});
+    const none = { k: 'none' };
+    if (ev.k === 'lost') {
+      if (s.lost || s.failing) { return { state: s, action: none }; }
+      s.lost = true;
+      s.losses++;
+      s.waited = 0;
+      if (s.restoredAt !== null && ev.now - s.restoredAt < QUICK_MS) { s.quick++; }
+      if (s.quick >= QUICK_LIMIT) {
+        s.failing = true;
+        const reason = `its WebGL context was lost again within ${QUICK_MS / 1000} s of a restore, ${s.quick} times`;
+        return { state: s, action: { k: 'fail', reason, switchNow: true, log: `${reason}; that is a renderer failure` } };
+      }
+      return { state: s, action: { k: 'pause', log: `lost (${s.losses} this session); ${ev.renderer || 'the renderer'} paused until the browser restores it` } };
+    }
+    if (ev.k === 'tick') {
+      if (!s.lost || s.failing) { return { state: s, action: none }; }
+      s.waited += ev.visibleMs;
+      if (s.waited < RESTORE_DEADLINE_MS) { return { state: s, action: none }; }
+      s.failing = true;
+      const reason = `its WebGL context was lost and not restored in ${RESTORE_DEADLINE_MS / 1000} s`;
+      return { state: s, action: { k: 'fail', reason, switchNow: true, log: `${reason}; that is a renderer failure` } };
+    }
+    if (ev.k === 'restored') {
+      if (!s.lost || s.failing) { return { state: s, action: none }; }
+      s.lost = false;
+      s.restores++;
+      s.restoredAt = ev.now;
+      s.rebakeUntil = ev.now + REBAKE_WATCH_MS;
+      return { state: s, action: { k: 'resume', log: `restored; ${ev.renderer || 'the renderer'} re-made on a fresh canvas` } };
+    }
+    if (ev.k === 'reported') {
+      if (ev.gpu) { return { state: s, action: none }; }
+      /* The failure's switch to software has happened: a surface again. */
+      if (s.failing) {
+        s.failing = false;
+        s.lost = false;
+        return { state: s, action: { k: 'resume' } };
+      }
+      /* The re-bake could not start the renderer again and the client went
+       * to software on its own (MainRenderer_Rebake): that one is a failure. */
+      if (s.rebakeUntil !== null && ev.now < s.rebakeUntil && ev.activeGpu) {
+        s.rebakeUntil = null;
+        const reason = 'its WebGL context came back but the renderer would not start again';
+        return { state: s, action: { k: 'fail', reason, switchNow: false, log: reason } };
+      }
+      return { state: s, action: none };
+    }
+    return { state: s, action: none };
+  }
+
+  /*
+   * A lost WebGL context is survived, not failed.
+   *
+   * Browsers lose contexts routinely: the GPU process restarts, a driver
+   * resets, a phone backgrounds the tab, a page holds too many contexts. Each
+   * of those used to end the GPU renderer for this session and the next ones
+   * (THE RULE above) although nothing was wrong with it. Now:
+   *   - lost (webglcontextlost on the canvas being drawn to): preventDefault,
+   *     which is how a page asks the browser to give the context back, and tell
+   *     the client it has no surface (torirs_web_gl_lost(1)): the world, the
+   *     network and the UI run on, nothing is drawn;
+   *   - restored (webglcontextrestored): tell the client the surface is back.
+   *     Its first frame restarts the SAME renderer on a fresh canvas -- every
+   *     program, buffer, texture and vertex array made again -- and replays the
+   *     scene into it (main_renderer.c MainRenderer_Rebake);
+   *   - it is a renderer failure, and goes to rendererMemory.failed like any
+   *     other, only when the context is not back after RESTORE_DEADLINE_MS of
+   *     the tab being visible (a hidden tab is given its context back when it
+   *     is shown again), when the renderer will not start again on the
+   *     restored GPU, or when the context is lost again within QUICK_MS of a
+   *     restore twice in a session (a GPU that keeps falling over under it).
+   * While the context is lost the GL reports every allocation and every draw
+   * as failed; those reports are the loss, not the renderer's own failures,
+   * and are not counted (__torirs_tel below).
+   */
+  const glLoss = (() => {
+    const tell = lost => {
+      if (typeof Module._torirs_web_gl_lost === 'function') { Module._torirs_web_gl_lost(lost ? 1 : 0); }
+    };
+    let state = glLossDecide(null, { k: 'init' }).state;
+    let timer = null;
+    let last = 0;
+    const self = {};
+    Object.defineProperty(self, 'state', { get: () => state });
+    const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+    /* One event through the decision, and what it says to do. */
+    const step = ev => {
+      const out = glLossDecide(state, ev);
+      state = out.state;
+      const act = out.action;
+      if (act.log) { log(`torirs: webgl context: ${act.log}`, true); }
+      if (act.k === 'pause') {
+        tell(true);
+        last = ev.now;
+        stopTimer();
+        timer = setInterval(() => {
+          const at = performance.now();
+          const visibleMs = document.visibilityState === 'visible' ? at - last : 0;
+          last = at;
+          step({ k: 'tick', now: at, visibleMs });
+        }, 250);
+      } else if (act.k === 'resume') {
+        stopTimer();
+        tell(false);
+      } else if (act.k === 'fail') {
+        stopTimer();
+        /* Still no surface until the client reports the software renderer it
+         * switches to ('reported'): a GPU renderer re-baked onto a fresh
+         * canvas first would be the renderer this gives up on. Nothing to
+         * switch from when software already runs. */
+        if (!rendererMemory.failed(act.reason, act.switchNow)) { step({ k: 'reported', now: ev.now, gpu: false, activeGpu: false }); }
+      }
+    };
+    self.onLost = () => {
+      step({ k: 'lost', now: performance.now(), renderer: rendererMemory.name(rendererMemory.active()) });
+    };
+    self.onRestored = () => {
+      step({ k: 'restored', now: performance.now(), renderer: rendererMemory.name(rendererMemory.active()) });
+    };
+    /** What the client reports running (main_renderer.c MainRenderer_Publish),
+     *  before rendererMemory hears it. */
+    self.reported = kind => {
+      step({ k: 'reported', now: performance.now(), gpu: rendererMemory.isGpu(kind),
+        activeGpu: rendererMemory.isGpu(rendererMemory.active()) });
+    };
+    /** Is a GL failure report the loss's? The event arrives after the GL has
+     *  already started failing, so the context is asked too. */
+    self.explains = () => {
+      if (state.lost || state.failing) { return true; }
+      try {
+        return typeof GL !== 'undefined' && !!GL.currentContext && GL.currentContext.GLctx.isContextLost();
+      } catch (err) { return false; }
+    };
+    return self;
+  })();
+  {
+    const report = window.torirsRendererActive;
+    window.torirsRendererActive = (kind, picked) => { glLoss.reported(kind); report(kind, picked); };
+  }
   {
     const tel = window.__torirs_tel;
+    /* A refused world buffer is first answered by the renderer carrying on in
+     * less GPU memory (platform_sdl2.c torirs_web_gpu_degrade: re-made as
+     * itself holding one world build); the refusals the old renderer reports
+     * until the re-bake has run are that same one. Only a refusal by the
+     * re-made renderer fails it. */
+    const DEGRADE_SETTLE_MS = 3000;
+    let degradedAt = 0;
     window.__torirs_tel = (kind, detail) => {
       if (typeof tel === 'function') { tel(kind, detail); }
-      if (kind === 'gpu_world_alloc' && /"ok":0/.test(String(detail))) {
-        rendererMemory.failed('the GL refused the world buffer', true);
+      if (kind === 'gpu_world_alloc' && /"ok":0/.test(String(detail)) && !glLoss.explains()) {
+        const at = performance.now();
+        if (degradedAt && at - degradedAt < DEGRADE_SETTLE_MS) {
+          /* the old renderer, until the re-bake */
+        } else if (!degradedAt && typeof Module._torirs_web_gpu_degrade === 'function' && Module._torirs_web_gpu_degrade()) {
+          degradedAt = at;
+          log(`torirs: the GL refused a world buffer (${String(detail).slice(0, 120)}); ` +
+              `${rendererMemory.name(rendererMemory.active())} carries on holding one world build`, true);
+          if (window.ToriRS_Telemetry) { window.ToriRS_Telemetry.record('gpu_degrade', { kind: rendererMemory.active() }, true); }
+        } else {
+          rendererMemory.failed('the GL refused the world buffer', true);
+        }
       }
       /* The renderer saw itself draw a black canvas (core/trspk_world_watch.h):
        * a whole world it drew nothing of, or frames of nothing at all. */
-      if (kind === 'gpu_world_black') {
+      if (kind === 'gpu_world_black' && !glLoss.explains()) {
         rendererMemory.failed('it drew a black canvas: ' + String(detail).slice(0, 200), true);
       }
     };
@@ -1707,14 +1887,18 @@
   // painting, which looks exactly like a hung client.
   const watchContextLoss = canvas => {
     canvas.addEventListener('webglcontextlost', e => {
-      log('webgl context lost', true);
       e.preventDefault();
-      /* Only the canvas being drawn to: a switch leaves the old one behind,
-       * and what happens to it afterwards is nobody's failure. */
-      if (e.target === Module.canvas) { rendererMemory.failed('its WebGL context was lost', true); }
+      /* Only the canvas being drawn to: a switch or a re-bake leaves the old
+       * one behind, and what happens to it afterwards is nobody's concern. */
+      if (e.target === Module.canvas) { glLoss.onLost(); }
+      else { log('webgl context lost on a canvas no longer drawn to', false); }
+    }, false);
+    canvas.addEventListener('webglcontextrestored', e => {
+      if (e.target === Module.canvas) { glLoss.onRestored(); }
     }, false);
     return canvas;
   };
+  window.torirsGlLoss = glLoss;
   Module.canvas = watchContextLoss(document.getElementById('canvas'));
   // A renderer switch replaces the element (platform_sdl2.c web_canvas_replace).
   window.addEventListener('torirs-canvas-replaced', e => { watchContextLoss(e.detail.canvas); });

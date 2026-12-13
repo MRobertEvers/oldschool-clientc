@@ -6360,9 +6360,39 @@ test-web-channel:
 	node web/test/js5_reconnect_test.js
 	node web/test/session_resume_test.js
 	node web/test/lowmem_decide_test.js
+	node web/test/gl_loss_decide_test.js
 	$(MAKE) test-web-cache-invalidate
 	$(MAKE) test-web-derived
 	$(MAKE) test-chrome-web-skin
+
+# The web client keeps its WebGL renderer through what browsers do to it
+# (tools/web/web_gl_survive.mjs): a lost context at launch, mid-build and with
+# the world drawn is restored onto the same renderer with the same picture; a
+# refused world buffer is answered by holding one world build; a context that
+# never comes back, and only that, is a failure (software, and it stays so
+# across a reload); a hidden tab's lost context is not timed; and malloc's
+# peak over a boot stays under WEB_GL_HEAP_BUDGET_MB. Runs the shipped page in
+# headless Chromium: needs build-web/ (emsdk: `make PLATFORM=web OPT=1 web`),
+# node with Playwright and its browser (PLAYWRIGHT_DIR: a folder whose
+# node_modules has playwright), io_server, js5_server and cache.osrs243, and
+# says SKIPPED without any of them. Ports: WEB_GL_SURVIVE_PORT and the next.
+WEB_GL_SURVIVE_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),47581)
+.PHONY: test-web-gl-survive
+test-web-gl-survive:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-web-gl-survive: SKIPPED: no node on PATH"; exit 0; fi; \
+	if [ ! -f ../build-web/torirs.wasm ]; then echo "test-web-gl-survive: SKIPPED: no web build (build-web/torirs.wasm)"; exit 0; fi; \
+	if [ ! -d ../cache.osrs243 ]; then echo "test-web-gl-survive: SKIPPED: no cache.osrs243"; exit 0; fi; \
+	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
+	  echo "test-web-gl-survive: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
+	$(MAKE) js5-server io-server >/dev/null || exit 1; \
+	io=$(WEB_GL_SURVIVE_PORT); js5=$$(( $(WEB_GL_SURVIVE_PORT) + 1 )); out=$(abspath $(OBJ_DIR))/web_gl_survive; \
+	rm -rf $$out; mkdir -p $$out; \
+	( cd .. && ./src/$(JS5_SERVER_BIN) --cache cache.osrs243 --port $$js5 --revision 243 > $$out/js5.log 2>&1 & echo $$! > $$out/js5.pid ); \
+	( cd .. && ./src/$(IO_SERVER_OBJ_DIR)/io_server --manifest manifests/manifest_osrs243_bench.ini --root build-web \
+	  --port $$io > $$out/io.log 2>&1 & echo $$! > $$out/io.pid ); \
+	sleep 3; \
+	WEB_GL_URL=http://localhost:$$io/ WEB_GL_JS5=ws://localhost:$$js5/ node ../tools/web/web_gl_survive.mjs $$out; rc=$$?; \
+	kill $$(cat $$out/js5.pid) $$(cat $$out/io.pid) 2>/dev/null; exit $$rc
 
 # The map editor's Script panel (web/script_panel.mjs): its maped frames, the
 # splitting of an edit into TEXT_SPLICEs, the copy hash, and (with the

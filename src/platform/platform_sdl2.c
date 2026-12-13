@@ -5299,11 +5299,80 @@ PlatformWindow_SetPresentDamageRects(
     (void)count;
 }
 
+#if defined(TORIRS_PLATFORM_WEB)
+/*
+ * The page's word that the canvas's WebGL context is lost (src/web/torirs_host.js,
+ * the context-loss section). Browsers lose contexts routinely -- a GPU process
+ * restart, a driver reset, a phone that backgrounds the tab, too many contexts
+ * -- and give them back with webglcontextrestored. While it is lost the frame
+ * has no surface: the world, the network and the UI run on, nothing is drawn,
+ * and the scene's events are spent (platform/surface_plan.h). When the page
+ * clears it, the first frame re-bakes the running renderer as itself on a fresh
+ * canvas and replays the scene into it (MainRenderer_Rebake), the path Android
+ * takes when its surface comes back. Only the page decides that a context which
+ * never comes back is a renderer failure.
+ */
+static int s_web_gl_lost;
+/* One frame with no surface, asked for: the next frame re-bakes the running
+ * renderer (torirs_web_gpu_degrade). */
+static int s_web_rebake_asked;
+static int s_web_gpu_low_memory;
+
+EMSCRIPTEN_KEEPALIVE void
+torirs_web_gl_lost(int lost)
+{
+    s_web_gl_lost = lost ? 1 : 0;
+}
+
+/*
+ * The GL refused a world buffer (the renderer's gpu_world_alloc ok:0) and the
+ * context is not lost: the GPU is out of memory. The world is already in
+ * fixed 13 MiB arenas (core/trspk_bake.h THE GPU POOL), so no smaller split
+ * would help; what a desktop renderer holds beyond the drawn world is a
+ * second scene -- the stage it prebakes beside it, spare arenas for the next
+ * rebuild, the retired build until its frames are done. So the renderer is
+ * re-made as itself holding one build (PlatformWindow_WebGpuLowMemory), every
+ * buffer of the old one given back first, and the scene replayed into it.
+ * 1: done; 0: it already holds one build, and the page counts the refusal as
+ * the renderer's failure.
+ */
+EMSCRIPTEN_KEEPALIVE int
+torirs_web_gpu_degrade(void)
+{
+    if( s_web_gpu_low_memory )
+        return 0;
+    s_web_gpu_low_memory = 1;
+    s_web_rebake_asked = 1;
+    fprintf(stderr, "renderer: the GL refused a world buffer; re-making the renderer to hold one world build "
+            "(no background stage, spare arenas given back)\n");
+    return 1;
+}
+
+bool
+PlatformWindow_WebGpuLowMemory(void)
+{
+    return s_web_gpu_low_memory != 0;
+}
+#endif
+
 bool
 PlatformWindow_CanPresent(struct PlatformWindow const* platform)
 {
     assert(platform);
     (void)platform;
+#if defined(TORIRS_PLATFORM_WEB)
+    /* A lost WebGL context is the browser's "no surface": nothing drawn into
+     * it shows, and the GL objects the renderer holds are gone. */
+    if( s_web_gl_lost )
+        return false;
+    /* Asked once per frame (main_frame.c frame_draw), so the asked-for frame
+     * with no surface is this one; the next re-bakes. */
+    if( s_web_rebake_asked )
+    {
+        s_web_rebake_asked = 0;
+        return false;
+    }
+#endif
     /* A desktop window is always presentable from the client's side; a hidden
      * or minimised one is the compositor's to discard, and the swap is cheap. */
     return true;

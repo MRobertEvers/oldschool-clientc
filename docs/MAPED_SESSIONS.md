@@ -124,6 +124,83 @@ closes its session and starts again on the chosen revconfig's client revconfig
 (`--revconfig-cache revconfig/<name>/client_revconfig_<name>.ini`): the new
 process opens a new session and boots that revconfig's game server.
 
+## New, New from, Open (revconfig management)
+
+Code: `src/torirsmaped/torirs_maped_revconfig.{h,c}` (the editor server's
+requests: REQ 25-29, FACT 143-147, capability 1 << 18), its codec
+`torirs_maped_revconfig_codec.c`, the window's `src/editor/panels/edpanel_revconfig.c`
+(Open and New modals) and `edpanel_changes.c` (Changes), the agent's
+`src/agent/agent_verbs_revconfig.c`. Every request answers at once; a job or
+a `git status` runs on in a child process and the window asks again.
+
+**File > Open revconfig...** lists every `pack/<name>/` of the tree with
+`pack_revconfig_<name>.ini` (REQ_REVCONFIG_STATES): the name, then its kind
+(`own`, or `frozen revision`: a labelled revision, which opens read-only on
+the client side), its revision and its state -- `open here`, `open in another
+session (pid N)` (a live `session.json` in its session folder), `built <time>`
+(its newest pair) or `not built`. Find narrows the list as it is typed (name
+or revision); Enter opens the row Find leaves picked; Open on a row swaps the
+session as below. A row that cannot be opened (held elsewhere, no client
+revconfig in this repository) says why under the list. New revconfig... and
+New revconfig from the picked one... open the second modal. The session's
+debugger and Copy launch.json snippet are at the foot.
+
+**File > New revconfig... / New revconfig from...** One modal:
+
+- **Name**, checked by the editor server as it is typed (REQ_REVCONFIG_NAME;
+  the window has no copy of the rule): the reason under the field in red
+  (empty, too long, a bad character, `osrs<digits>` reserved for labelled
+  revisions, a Windows device name, a reserved folder word, or taken: a
+  folder of that name, without case, where a revconfig's folders go, or
+  `revconfig/<name>/` in this repository), or "<name> is free." in green.
+  The rule is `Editor_AllocWorldNameCheck` (shape) plus the server's taken
+  check; `tools/revconfig_new.py check_name` is the same rule for the shell.
+  Both are held to one table, `tools/revconfig_name_cases.txt`, which
+  `test-revconfig-new` and `test-revconfig-manage` read.
+- **Based on** (New): the revisions of the tree; only the tree's own
+  (meta.ini `rev_name`, osrs243 today) can be picked -- osrs1 is listed as not
+  available, because the world generator builds a world only over the tree's
+  revision. **Copy of** (New from): every revconfig, the open one picked; a
+  labelled revision there is New on that revision (the tool's rule).
+- **What is made, and where**: `OSRS-Content/osrs-content/pack/<name>/` (its
+  pack and server revconfig, scripts.sources and pack lists),
+  `revconfig/<name>/client_revconfig_<name>.ini` (and `_ui.ini`) in this
+  repository, empty `configs/<name>/` and `server/scripts/<name>/` (their
+  `.revision` markers; `configs/<name>/` holds the name tables). New from
+  says "Starts identical to <from>: its pack files and name tables are
+  copied, no content file is. Edits here will not change <from>." (design:
+  New from copies the source's pack files; the new pack names the same
+  content files until the new revconfig saves its own copy.)
+- **Dry run**: once the name is free and has held still for a moment, the
+  server runs the tool with `--dry-run` and the modal says how many files it
+  writes first and the size of the pack folder it generates.
+- **Create and open**: the server runs `tools/revconfig_new.py new|new-from`
+  (REQ_REVCONFIG_JOB; its output in `<session>/logs/revconfig_new.log`); the
+  modal shows a bar and the tool's last line while it runs, and its refusal
+  when it fails (the tool removes what it made). When it is made, the window
+  opens it: the same swap as Open, so its session starts, its first pair
+  builds and its game server boots, with no hand edit.
+
+Rename and Delete of a revconfig are not built: the design does not specify
+them.
+
+**File > Changes...** (the design's Changes and Discard view, which replaces
+Publish): what the open revconfig has changed against git HEAD, from
+`git status --porcelain -z --untracked-files=all` over its own folders in the
+content tree (`<kind>/<name>/`, `server/scripts/<name>/`,
+`worldmap/<x>/<name>/`) and over `revconfig/<name>/` in this repository
+(REQ_REVCONFIG_CHANGES). Rows are grouped (maps, spawns, configs, scripts,
+pack, other), each with git's state (new, added, modified, deleted) and "not
+submitted" when the file is newer than the newest pair the session built. A
+square opens in the World view, any other content file in the external
+editor. **Discard** (pressed twice: the second press names the file and there
+is no undo) puts the file back as HEAD has it (`git restore --source=HEAD
+--worktree`; a file HEAD lacks is removed); refused while any document holds
+unsaved edits, and for any file outside the revconfig's own folders. The
+editor runs no git write (no stage, commit or push). The server needs git
+where it runs; without it, or on a tree that is no git checkout, the panel
+says so.
+
 ## Decided while building (where the design is silent or differs)
 
 - **The session folder is keyed by content tree too** (`<world>@<hash>` off the
@@ -146,6 +223,17 @@ process opens a new session and boots that revconfig's game server.
   folder (`torirs_<stem>` finds `<stem>_opt/`), the editor stays off and says
   how to get one. `TORIRS_MAPED_SERVER=embed` keeps the server inside the
   editor over the bare tree (no session) -- the unit tests' mode, and the web's.
+- **New and New from are run by the editor server as tools/revconfig_new.py**
+  (a child process, as the design says), not ported to C: the tool is the one
+  implementation of what a revconfig is made of, also run from a shell and by
+  `torirsmapedctl revconfig`. The editor server therefore needs Python 3 where
+  it runs (it finds `TORIRSMAPED_PYTHON`, else `python3`/`python`); a world
+  build already needs it there. The name check alone is C in the server, so
+  typing never starts a process.
+- **The modal's preview is the tool's own `--dry-run`**, not a second
+  computation of what will be made.
+- **"Not submitted"** in Changes is a file newer than the session's newest
+  pair, not the Submit queue's pending list (which keeps squares only).
 - **A crashed game server is not restarted** automatically yet (the design
   restarts it once); Restart world does it by hand.
 
