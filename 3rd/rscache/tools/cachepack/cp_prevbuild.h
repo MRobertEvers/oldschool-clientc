@@ -222,6 +222,10 @@ struct CP_PrevBuild
      * a line of one says what one group is (cp_prevbuild_note_line), and the
      * rest what its index is (cp_prevbuild_note_index). */
     int statements_same;
+    /* The statements of the records' indexes (configs, the server's) and the
+     * name tables (table -3) alone: what the gathering hangs on. An asset
+     * index's statements (a world's first copy of a square) are table -4. */
+    int records_same;
     int32_t line_group; /* cp_prevbuild_note_line's group, -1: none pending */
     uint64_t line_hash;
     /* cp_prevbuild_layout_table: the name tables, and the index each is read

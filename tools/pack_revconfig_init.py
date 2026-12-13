@@ -356,6 +356,9 @@ WORLD_KIND_DIRS = {0: "animsets", 1: "framemaps", 3: "interfaces", 4: "synth", 5
                    # A world's own index of a cache table it adds rows to
                    # (tools/gen_dbindex.py writes dbindex/<world>/).
                    21: "dbindex"}
+# worldmap/geography/<world>/: placed by world_asset_files on its own (the
+# folder nests one level deeper than WORLD_KIND_DIRS's).
+WORLDMAP_GEOGRAPHY_INDEX = 18
 
 
 def world_asset_files(content, world, out=None):
@@ -377,6 +380,16 @@ def world_asset_files(content, world, out=None):
             if entry.startswith("."):
                 continue
             out.setdefault(kinds[top], {})[
+                entry if os.path.isdir(os.path.join(folder, entry)) else entry.split(".", 1)[0]] = world
+    # The world map's geography a world regenerated from its edited squares
+    # (tools/worldmap_regen.py): worldmap/geography/<world>/, one folder deeper
+    # than the kinds above, each file one group of index 18 by its name.
+    folder = os.path.join(content, "worldmap", "geography", world)
+    if os.path.isdir(folder):
+        for entry in sorted(os.listdir(folder)):
+            if entry.startswith("."):
+                continue
+            out.setdefault(WORLDMAP_GEOGRAPHY_INDEX, {})[
                 entry if os.path.isdir(os.path.join(folder, entry)) else entry.split(".", 1)[0]] = world
     return out
 

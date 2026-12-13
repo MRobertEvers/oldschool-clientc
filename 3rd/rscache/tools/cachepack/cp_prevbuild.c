@@ -1262,6 +1262,31 @@ layout_table_index(
     return -1;
 }
 
+/* A statement file's index: its leading number. */
+static int
+statement_index(const char* path)
+{
+    const char* name = path;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            name = c + 1;
+    }
+    return atoi(name);
+}
+
+/* An asset index's statements (the client's kinds: animations to animayas,
+ * not configs (2), the db index (21), gamevals (24) or the server's): no
+ * record the gathering collects comes from them. */
+static int
+asset_statement(const char* path)
+{
+    int index = statement_index(path);
+
+    return index != 2 && index != 21 && index < 23;
+}
+
 /* `<digits>_<name>.pack`: a statement file of the layout. */
 static int
 statement_file(const char* path)
@@ -1469,7 +1494,9 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
     {
         struct CP_ReadSet kept;
         struct CP_Unit* statements = cp_units_get(&pb->current, CP_UNIT_INDEX, -3, 0);
+        struct CP_Unit* assets = cp_units_get(&pb->current, CP_UNIT_INDEX, -4, 0);
         const struct CP_Unit* before = cp_units_find(&pb->previous, CP_UNIT_INDEX, -3, 0);
+        const struct CP_Unit* assets_before = cp_units_find(&pb->previous, CP_UNIT_INDEX, -4, 0);
 
         memset(&kept, 0, sizeof(kept));
         for( int i = 0; i < pb->session.count; i++ )
@@ -1479,7 +1506,11 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
                                 : -1;
 
             if( pb->session.reads[i].kind == CP_READ_FILE &&
-                (statement_file(pb->session.reads[i].path) || index >= 0) )
+                statement_file(pb->session.reads[i].path) &&
+                asset_statement(pb->session.reads[i].path) )
+                cp_read_set_add(&assets->reads, &pb->session.reads[i]);
+            else if( pb->session.reads[i].kind == CP_READ_FILE &&
+                     (statement_file(pb->session.reads[i].path) || index >= 0) )
                 cp_read_set_add(&statements->reads, &pb->session.reads[i]);
             else
                 cp_read_set_add(&kept, &pb->session.reads[i]);
@@ -1496,8 +1527,11 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
         }
         cp_read_set_free(&pb->session);
         pb->session = kept;
+        pb->records_same = before && read_set_same_explained(
+                                         &before->reads, "the records' statements and names");
         pb->statements_same =
-            before && read_set_same_explained(&before->reads, "the layout's statements");
+            pb->records_same && assets_before &&
+            read_set_same_explained(&assets_before->reads, "the asset indexes' statements");
     }
     pb->line_group = -1;
     previous = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
@@ -1706,7 +1740,7 @@ cp_prevbuild_unit_same(
 
     assert(pb);
     assert(table < 0);
-    if( !pb->tracking || !pb->session_same || !pb->statements_same )
+    if( !pb->tracking || !pb->session_same || !pb->records_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     return previous && read_set_same_explained(&previous->reads, table == -2

@@ -186,6 +186,8 @@ maped-world-pair: maped-world-tools
 	mkdir -p $(MAPED_WORLD_SCRIPTS) && \
 	$(abspath $(SSC_BIN)) --sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD)/scripts.sources \
 		--out $(MAPED_WORLD_SCRIPTS) $$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+	@cd $(REPO_ROOT) && python3 tools/worldmap_regen.py --content $(abspath $(TORIRSSERVER_CONTENT_DIR)) \
+		--world $(MAPED_WORLD) --state $(MAPED_SESSION_DIR)/worldmap_regen.state --quiet
 	@args="$$($(WORLD_ARGS) $(MAPED_WORLD) pack)" || exit 1; mkdir -p $(MAPED_SESSION_DIR); \
 	log=$(MAPED_SESSION_DIR)/pack-revconfig.log; \
 	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$(MAPED_WORLD)) $$args --force \
