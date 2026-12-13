@@ -456,6 +456,9 @@ enum Editor_HotkeyAction
     /* The Tile panel (panels/edpanel_tile.c): the collision inspector as a
      * dockable panel. Unbound. */
     EDITOR_HK_TILE_PANEL,
+    /* The collision layers drawn over the scene (x-ray) instead of on the
+     * ground under a depth renderer (EDITOR_VIEW_STATE_LAYER_COLL_XRAY). */
+    EDITOR_HK_VIEW_COLL_XRAY,
     EDITOR_HK_COUNT
 };
 

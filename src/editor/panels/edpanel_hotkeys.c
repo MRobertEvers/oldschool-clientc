@@ -527,6 +527,9 @@ hk_run_view_state(
     case EDITOR_HK_VIEW_ROOF_AS_IN_GAME:
         next.roof_mode = (int32_t)(action - EDITOR_HK_VIEW_ROOF_SHOWN);
         break;
+    case EDITOR_HK_VIEW_COLL_XRAY:
+        bit = EDITOR_VIEW_STATE_LAYER_COLL_XRAY;
+        break;
     case EDITOR_HK_VIEW_SHARE_STATE:
         EditorViewStateLink_SetGrouped(link, !link->grouped);
         Editor_UiStatus(ui, "View: %s", link->grouped ? "shared with the session" : "this window's own");
@@ -752,7 +755,8 @@ Editor_HotkeyRun(
     }
     /* The shared view state's layers and modes (editor_view_state.h). */
     if( (action >= EDITOR_HK_VIEW_LAYER_LOCS && action <= EDITOR_HK_VIEW_LAYER_COLLISION)
-        || (action >= EDITOR_HK_VIEW_LAYER_TERRAIN && action <= EDITOR_HK_VIEW_SHARE_STATE) )
+        || (action >= EDITOR_HK_VIEW_LAYER_TERRAIN && action <= EDITOR_HK_VIEW_SHARE_STATE)
+        || action == EDITOR_HK_VIEW_COLL_XRAY )
         return hk_run_view_state(ui, action);
     /* The inspector's actions need the world: the App's. */
     if( action >= EDITOR_HK_COLLISION_TOGGLE_BLOCK && action <= EDITOR_HK_COLLISION_OPEN_RECORD )

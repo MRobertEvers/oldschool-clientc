@@ -423,6 +423,45 @@ test_slopes(void)
 }
 
 static void
+test_regions(void)
+{
+    int regions = 0;
+
+    /* A 6x6 pond: a region, washed, with a thin edge round it; a single
+     * blocked tile beside it stays a plain fill. */
+    reset();
+    for( int x = 4; x < 10; x++ )
+        for( int z = 4; z < 10; z++ )
+            *cell(x, z) |= EDITOR_COLL_CELL_WALK_FLOOR;
+    *cell(14, 14) |= EDITOR_COLL_CELL_WALK_LOC;
+    build(k_walk);
+    geometry_ok("a pond and a crate");
+    for( int i = 0; i < g_out.fill_count; i++ )
+    {
+        if( g_out.fills[i].cls == EDITOR_COLL_DRAW_FILL_FLOOR )
+            regions += g_out.fill_region[i];
+        else
+            check(!g_out.fill_region[i], "an isolated blocked tile is not a region");
+    }
+    check(regions == 1, "the pond is one region fill");
+    check(g_out.edge_count == 4, "the pond's edge is four runs that meet at its corners");
+    for( int i = 0; i < g_out.edge_count; i++ )
+        check(g_out.edges[i].cls == EDITOR_COLL_DRAW_LINE_REGION + EDITOR_COLL_DRAW_FILL_FLOOR,
+            "a region edge carries the region's class");
+
+    /* A wall on the pond's edge is drawn instead of the region's line. */
+    wall(4, 9, 'N', 0);
+    build(k_walk);
+    geometry_ok("a pond with a wall on its edge");
+    {
+        int walls = 0;
+        for( int i = 0; i < g_out.edge_count; i++ )
+            walls += g_out.edges[i].cls == EDITOR_COLL_DRAW_LINE_WALK;
+        check(walls == 1, "the wall replaces the region edge on its unit edge");
+    }
+}
+
+static void
 test_random(void)
 {
     char what[64];
@@ -472,6 +511,7 @@ main(void)
     test_layers_priority();
     test_dots();
     test_slopes();
+    test_regions();
     test_random();
     printf("editor_collision_draw_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

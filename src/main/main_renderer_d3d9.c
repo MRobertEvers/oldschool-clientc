@@ -48,6 +48,9 @@ d3d9_start(
         }
         App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
         App_SetRendererAnimatesTextures(&host->app, true);
+        /* The depth kind draws the editor's collision layers as world
+         * geometry, depth-tested (d3d9_draw_world_overlay). */
+        App_SetRendererWorldOverlay(&host->app, depth);
         return true;
 }
 

@@ -1792,7 +1792,11 @@ enum
     /** Fill transparency (0 opaque, 255 invisible) near the focus, and how
      *  far out (percent of the draw distance) it starts to fade to nothing. */
     APP_COLL_FILL_TRANS = 178,
-    APP_COLL_SETTINGS_TRANS = 196,
+    /** A region (a river, a whole interior: editor_collision_draw.h) is a
+     *  faint wash with its edge drawn; tile settings, map data rather than
+     *  collision, are fainter still. */
+    APP_COLL_REGION_TRANS = 222,
+    APP_COLL_SETTINGS_TRANS = 228,
     APP_COLL_FADE_FROM_PCT = 55,
     /** How far (height units; a tile is 128 wide) a corner may sit off the
      *  plane of a merged fill or run: less than a pixel at any zoom the view
@@ -2302,12 +2306,42 @@ app_coll_fill_rgb(uint8_t cls)
 static uint32_t
 app_coll_line_rgb(uint8_t cls)
 {
+    if( cls >= EDITOR_COLL_DRAW_LINE_REGION )
+        return app_coll_fill_rgb((uint8_t)(cls - EDITOR_COLL_DRAW_LINE_REGION));
     switch( cls )
     {
     case EDITOR_COLL_DRAW_LINE_PROJ: return EditorColl_LayerColor(EDITOR_COLL_LAYER_PROJ_WALLS);
     case EDITOR_COLL_DRAW_LINE_SIGHT: return EditorColl_LayerColor(EDITOR_COLL_LAYER_SIGHT);
     default: return EditorColl_LayerColor(EDITOR_COLL_LAYER_WALK_WALLS);
     }
+}
+
+/** A line's colour with its alpha: a region's edge a little see-through,
+ *  a wall's solid. */
+static uint32_t
+app_coll_line_argb(uint8_t cls)
+{
+    uint32_t const alpha = cls >= EDITOR_COLL_DRAW_LINE_REGION ? 0x70u : 0xFFu;
+    return alpha << 24 | app_coll_line_rgb(cls);
+}
+
+/** A fill's transparency (0 opaque .. 255 none): an isolated blocked tile
+ *  readable, a region a faint wash, settings fainter, all fading out over
+ *  the far part of the draw distance. */
+static int
+app_coll_fill_trans(
+    uint8_t cls,
+    int region,
+    int dist16,
+    int fade_from16,
+    int fade_to16)
+{
+    int const base = cls >= EDITOR_COLL_DRAW_FILL_SETTINGS ? APP_COLL_SETTINGS_TRANS
+                     : region                              ? APP_COLL_REGION_TRANS
+                                                           : APP_COLL_FILL_TRANS;
+    if( dist16 <= fade_from16 )
+        return base;
+    return base + (255 - base) * (dist16 - fade_from16) / (fade_to16 - fade_from16 + 1);
 }
 
 /** One item of the frame's draw list: a fill, an edge or a dot, and how far
@@ -2355,6 +2389,90 @@ app_coll_dist16(
     double const dx = (double)x16 - cam_x * 16 - 8;
     double const dz = (double)z16 - cam_z * 16 - 8;
     return (int)sqrt(dx * dx + dz * dz);
+}
+
+/* The collision layers as WORLD geometry, for a renderer that depth-tests
+ * END_3D's world overlay (App_SetRendererWorldOverlay): built in the overlay
+ * phase, handed to the frame once by app_map_editor_world_overlay. */
+enum
+{
+    APP_COLL_WORLD_VERTS_MAX = 6 * 24000,
+    /** How far above the ground the overlay lies, height units (negative is
+     *  up): with the device's depth bias, what keeps it off the ground's own
+     *  depth without lifting it visibly. */
+    APP_COLL_WORLD_LIFT = 3,
+};
+static struct ToriRS_WorldOverlayVertex s_world_verts[APP_COLL_WORLD_VERTS_MAX];
+static int s_world_count;
+/** Where the lines start: fills before, lines and dots after. */
+static int s_world_line_first;
+
+struct ToriRS_WorldOverlayVertex const*
+app_map_editor_world_overlay(
+    struct App* app,
+    int* out_count,
+    int* out_line_first)
+{
+    assert(app);
+    assert(out_count);
+    assert(out_line_first);
+    (void)app;
+    /* Once: a frame whose overlay phase built nothing hands nothing on. */
+    *out_count = s_world_count;
+    *out_line_first = s_world_line_first < s_world_count ? s_world_line_first : s_world_count;
+    s_world_count = 0;
+    s_world_line_first = 0;
+    return *out_count > 0 ? s_world_verts : NULL;
+}
+
+/** One world-space quad (two triangles), corners in order round it. */
+static void
+app_coll_world_quad(
+    const float* x,
+    const float* y,
+    const float* z,
+    uint32_t argb)
+{
+    static const int k_order[6] = { 0, 1, 2, 0, 2, 3 };
+
+    if( s_world_count + 6 > APP_COLL_WORLD_VERTS_MAX )
+    {
+        s_coll_stats.truncated++;
+        return;
+    }
+    for( int i = 0; i < 6; i++ )
+    {
+        struct ToriRS_WorldOverlayVertex* v = &s_world_verts[s_world_count++];
+        v->x = x[k_order[i]];
+        v->y = y[k_order[i]];
+        v->z = z[k_order[i]];
+        v->argb = argb;
+    }
+}
+
+/** The ground at fine (fx, fz) on `level`, lifted. */
+static float
+app_coll_world_y(
+    struct App* app,
+    int fx,
+    int fz,
+    int level)
+{
+    return (float)(World_HeightAt(app->world, fx, fz, level) - APP_COLL_WORLD_LIFT);
+}
+
+/** A line's half width on the ground, fine units, for one `dist` fine units
+ *  from the eye: about a pixel and a half at every distance. */
+static float
+app_coll_world_half_width(
+    struct App* app,
+    int fx,
+    int fz)
+{
+    double const dx = fx - app->world_views.frame->world_camera_pos.x;
+    double const dz = fz - app->world_views.frame->world_camera_pos.z;
+    double const hw = sqrt(dx * dx + dz * dz) / 380.0;
+    return (float)(hw < 3.0 ? 3.0 : hw > 18.0 ? 18.0 : hw);
 }
 
 /**
@@ -2408,6 +2526,14 @@ app_coll_draw(
     s_coll_box.h = bz1 - bz0 + 1;
     s_coll_box.level = level;
 
+    /* The 2D overlay is drawn over the finished scene, so under a shown roof
+     * it would lie across the roof: with planes above this one drawn (and
+     * not x-ray), the tiles a roof covers (Remove roof, the client's own
+     * "indoors" bit) are left out. The depth path needs none of this: the
+     * roof covers them by depth. */
+    int const roof_cull = !(layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY) && !app->render_mode.renderer_world_overlay
+                          && (app_map_editor_view_state_mask(app) >> (level + 1)) != 0;
+
     /* Cells from the rasters of the squares the box touches (one grid across
      * square borders, so an edge on a border is still decided once), and the
      * painter's round draw distance as the drawn mask: no line over tiles
@@ -2441,7 +2567,9 @@ app_coll_draw(
                         break;
                     }
                 s_coll_box.cells[x * s_coll_box.h + z] = c;
-                s_coll_box.drawn[x * s_coll_box.h + z] = dx * dx + dz * dz <= radius * radius;
+                s_coll_box.drawn[x * s_coll_box.h + z] =
+                    dx * dx + dz * dz <= radius * radius
+                    && !(roof_cull && (World_TileFlagGet(world, bx0 + x, bz0 + z, level) & RSCACHE_FLOFLAG_REMOVE_ROOF));
             }
         }
     }
@@ -2502,6 +2630,87 @@ app_coll_draw(
     }
     qsort(items, (size_t)count, sizeof(items[0]), app_coll_item_cmp);
 
+    /* Under a depth renderer, unless x-ray is on: world geometry, depth
+     * tested, so locs, walls and roofs in front cover it. No stage budget
+     * applies; the vertex array is the cap. */
+    if( app->render_mode.renderer_world_overlay && !(layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY) )
+    {
+        /* Fills first, then the lines (the renderer draws those a second
+         * time, faintly, where something covers them). */
+        qsort(items, (size_t)count, sizeof(items[0]), app_coll_item_fills_first);
+        int line_first = -1;
+        for( int k = 0; k < count; k++ )
+        {
+            struct AppCollItem const* it = &items[k];
+            float x[4];
+            float y[4];
+            float z[4];
+            if( it->kind != 2 && line_first < 0 )
+                line_first = s_world_count;
+            if( it->kind == 2 )
+            {
+                struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[it->index];
+                int const trans = app_coll_fill_trans(r->cls, s_coll_draw.fill_region[it->index], it->dist16,
+                    fade_from16, fade_to16);
+                int const cx[4] = { r->x0, r->x1, r->x1, r->x0 };
+                int const cz[4] = { r->z0, r->z0, r->z1, r->z1 };
+                if( trans >= 248 )
+                    continue;
+                for( int c = 0; c < 4; c++ )
+                {
+                    x[c] = (float)((bx0 + cx[c]) * 128);
+                    z[c] = (float)((bz0 + cz[c]) * 128);
+                    y[c] = (float)(s_coll_box.heights[cx[c] * (s_coll_box.h + 1) + cz[c]] - APP_COLL_WORLD_LIFT);
+                }
+                app_coll_world_quad(x, y, z, (uint32_t)(255 - trans) << 24 | app_coll_fill_rgb(r->cls));
+                s_coll_stats.fills++;
+            }
+            else if( it->kind == 0 )
+            {
+                struct EditorCollDrawEdge const* e = &s_coll_draw.edges[it->index];
+                int const along_x = e->z0 == e->z1;
+                int const off = e->side * APP_COLL_INSET;
+                int const fx0 = (bx0 + e->x0) * 128 + (along_x ? 0 : off);
+                int const fz0 = (bz0 + e->z0) * 128 + (along_x ? off : 0);
+                int const fx1 = (bx0 + e->x1) * 128 + (along_x ? 0 : off);
+                int const fz1 = (bz0 + e->z1) * 128 + (along_x ? off : 0);
+                float const hw = app_coll_world_half_width(app, (fx0 + fx1) / 2, (fz0 + fz1) / 2);
+                /* A ribbon on the ground, the run's two ends its middle line. */
+                x[0] = (float)fx0 - (along_x ? 0.0f : hw);
+                z[0] = (float)fz0 - (along_x ? hw : 0.0f);
+                x[1] = (float)fx1 - (along_x ? 0.0f : hw);
+                z[1] = (float)fz1 - (along_x ? hw : 0.0f);
+                x[2] = (float)fx1 + (along_x ? 0.0f : hw);
+                z[2] = (float)fz1 + (along_x ? hw : 0.0f);
+                x[3] = (float)fx0 + (along_x ? 0.0f : hw);
+                z[3] = (float)fz0 + (along_x ? hw : 0.0f);
+                for( int c = 0; c < 4; c++ )
+                    y[c] = app_coll_world_y(app, c == 0 || c == 3 ? fx0 : fx1, c == 0 || c == 3 ? fz0 : fz1, level);
+                app_coll_world_quad(x, y, z, app_coll_line_argb(e->cls));
+                s_coll_stats.strokes++;
+            }
+            else
+            {
+                struct EditorCollDrawDot const* d = &s_coll_draw.dots[it->index];
+                int const fx = (bx0 + d->x) * 128;
+                int const fz = (bz0 + d->z) * 128;
+                float const r = 2.0f * app_coll_world_half_width(app, fx, fz);
+                float const gy = app_coll_world_y(app, fx, fz, level);
+                x[0] = (float)fx - r, z[0] = (float)fz;
+                x[1] = (float)fx, z[1] = (float)fz - r;
+                x[2] = (float)fx + r, z[2] = (float)fz;
+                x[3] = (float)fx, z[3] = (float)fz + r;
+                y[0] = y[1] = y[2] = y[3] = gy;
+                app_coll_world_quad(x, y, z, app_coll_line_argb(d->cls));
+                s_coll_stats.dots++;
+            }
+        }
+        s_world_line_first = line_first < 0 ? s_world_count : line_first;
+        s_coll_stats.items = s_world_count / 3;
+        s_coll_stats.world_vertices = s_world_count;
+        return;
+    }
+
     /* Where the stage runs out, nearest first: everything past it is as far
      * or further, so what goes is a ring, not holes. */
     limit = OVERLAY_STAGE_WORLD_MAX - APP_COLL_RESERVE - app->overlays.world_count;
@@ -2531,16 +2740,13 @@ app_coll_draw(
         if( it->kind == 2 )
         {
             struct EditorCollDrawFillRect const* r = &s_coll_draw.fills[it->index];
-            int const settings = r->cls >= EDITOR_COLL_DRAW_FILL_SETTINGS;
-            int const base = settings ? APP_COLL_SETTINGS_TRANS : APP_COLL_FILL_TRANS;
             int const cx[4] = { r->x0, r->x1, r->x1, r->x0 };
             int const cz[4] = { r->z0, r->z0, r->z1, r->z1 };
             int px[4];
             int py[4];
-            int trans = base;
+            int const trans = app_coll_fill_trans(r->cls, s_coll_draw.fill_region[it->index], it->dist16,
+                fade_from16, fade_to16);
             int ok = 1;
-            if( it->dist16 > fade_from16 )
-                trans = base + (255 - base) * (it->dist16 - fade_from16) / (fade_to16 - fade_from16 + 1);
             if( trans >= 248 )
                 continue;
             for( int c = 0; c < 4 && ok; c++ )
@@ -2586,7 +2792,15 @@ app_coll_draw(
             }
             if( app_coll_off_view(app, xs, ys, 2) )
                 continue;
-            app_overlay_push_segment(app, xs[0], ys[0], xs[1], ys[1], 0xFF000000u | app_coll_line_rgb(e->cls), width);
+            {
+                /* A 2D line has no alpha: a region's edge is drawn darker
+                 * instead, so it stays quieter than a wall. */
+                uint32_t rgb = app_coll_line_rgb(e->cls);
+                if( e->cls >= EDITOR_COLL_DRAW_LINE_REGION )
+                    rgb = ((rgb >> 16 & 0xFFu) * 5 / 10) << 16 | ((rgb >> 8 & 0xFFu) * 5 / 10) << 8
+                          | ((rgb & 0xFFu) * 5 / 10);
+                app_overlay_push_segment(app, xs[0], ys[0], xs[1], ys[1], 0xFF000000u | rgb, width);
+            }
             s_coll_stats.strokes++;
             s_coll_stats.items++;
         }
@@ -2975,7 +3189,7 @@ app_view_legend(
     both = (layers & (EDITOR_VIEW_STATE_LAYER_COLL_PROJ_WALLS | EDITOR_VIEW_STATE_LAYER_COLL_PROJ_LOCS
                          | EDITOR_VIEW_STATE_LAYER_COLL_SIGHT))
            && (layers & (EDITOR_VIEW_STATE_LAYER_COLL_WALK_WALLS | EDITOR_VIEW_STATE_LAYER_COLL_WALK_LOCS));
-    rows += both + (s_coll_stats.simplified_beyond >= 0);
+    rows += both + (s_coll_stats.simplified_beyond >= 0) + app->render_mode.renderer_world_overlay;
     y = vy + vh - 10 - rows * row;
     app_view_rect(app, vx + 6, y - 4, 236, rows * row + 6, APP_COLL_LEGEND_BG, 70);
     snprintf(line, sizeof(line), "Collision, level %d", level);
@@ -2999,6 +3213,14 @@ app_view_legend(
     if( both )
     {
         app_view_text(app, vx + 12, y + 10, 0xFFA0A0A0u, "both: projectile colour wins");
+        y += row;
+    }
+    if( app->render_mode.renderer_world_overlay )
+    {
+        struct EditorViewStateLink const* link = app_map_editor_view_link(app);
+        int const xray = link && (link->state.layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY);
+        app_view_text(app, vx + 12, y + 10, 0xFFA0A0A0u,
+            xray ? "x-ray: drawn through walls (View menu)" : "on the ground; x-ray in the View menu");
         y += row;
     }
     if( s_coll_stats.simplified_beyond >= 0 )
@@ -3143,6 +3365,10 @@ app_overlay_build_editor_view_layers(struct App* app)
     s_coll_stats.truncated = 0;
     s_coll_stats.culled = 0;
     s_coll_stats.dots = 0;
+    s_coll_stats.world_vertices = 0;
+    /* A frame whose layers are off hands the renderer nothing. */
+    s_world_count = 0;
+    s_world_line_first = 0;
 
     coll = (st->layers & EDITOR_VIEW_STATE_LAYER_COLLISION) ? (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_ALL) : 0;
     s_coll_stats.simplified_beyond = -1;
@@ -3152,7 +3378,8 @@ app_overlay_build_editor_view_layers(struct App* app)
 
         if( app->world_builder && app->world_builder->paint && app->world_builder->paint->painter )
             radius = painter_get_draw_distance(app->world_builder->paint->painter);
-        app_coll_draw(app, coll, st->active_level, app->world_views.frame->world_camera_pos.x >> 7,
+        app_coll_draw(app, coll | (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY), st->active_level,
+            app->world_views.frame->world_camera_pos.x >> 7,
             app->world_views.frame->world_camera_pos.z >> 7, radius);
         s_coll_stats.builds = EditorCollCache_Process()->builds;
     }

@@ -41,6 +41,10 @@ struct RenderMode
     enum ToriRS_WorldRenderMode world;
     /** The active renderer scrolls animated textures itself (GPU lanes). */
     bool renderer_animates_textures;
+    /** The active renderer draws END_3D's world overlay depth-tested
+     *  (ToriRS_RenderCommand_End3D): today the D3D9 z-buffer one. Cleared by
+     *  every renderer start (App_SetWorldRenderMode), set after it. */
+    bool renderer_world_overlay;
     /** Soft3D draws the world the rev-241 client's way, through its own depth
      *  buffer in two scene passes. */
     bool software_rszbuffer;

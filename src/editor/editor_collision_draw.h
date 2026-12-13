@@ -39,6 +39,10 @@ enum
     EDITOR_COLL_DRAW_MAX = 128,
     /** A fill rectangle's longest side, tiles. */
     EDITOR_COLL_DRAW_FILL_MERGE = 16,
+    /** Tiles of one class, 4-connected, from which they are a REGION (a
+     *  river, a whole interior): drawn as a faint wash with a thin edge
+     *  round it, so it reads quieter than an isolated blocked tile. */
+    EDITOR_COLL_DRAW_REGION_TILES = 24,
 };
 
 /** Fill classes, highest priority first in TileClass. 0 = no fill. */
@@ -65,6 +69,9 @@ enum EditorCollDrawLine
     EDITOR_COLL_DRAW_LINE_WALK = 1,
     EDITOR_COLL_DRAW_LINE_PROJ = 2,
     EDITOR_COLL_DRAW_LINE_SIGHT = 3,
+    /** A REGION's boundary: REGION + the region's fill class. Lowest
+     *  priority: a wall on the same edge is drawn instead. */
+    EDITOR_COLL_DRAW_LINE_REGION = 64,
 };
 
 struct EditorCollDrawFillRect
@@ -122,6 +129,8 @@ struct EditorCollDrawIn
 struct EditorCollDrawOut
 {
     struct EditorCollDrawFillRect fills[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    /** Per fill: 1 when its tiles are part of a region. */
+    uint8_t fill_region[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
     int fill_count;
     struct EditorCollDrawEdge edges[2 * (EDITOR_COLL_DRAW_MAX + 1) * EDITOR_COLL_DRAW_MAX];
     int edge_count;
@@ -129,6 +138,10 @@ struct EditorCollDrawOut
     int dot_count;
     /** Working grids (no per-frame allocation). */
     uint8_t tile_cls[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    /** 1 where the tile belongs to a region (EDITOR_COLL_DRAW_REGION_TILES). */
+    uint8_t tile_region[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    /** Flood-fill work list. */
+    int16_t flood[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX * 2];
     /** Unit edges: along x at corner row cz (index x * (h + 1) + cz) and
      *  along z at corner column cx (index cx * h + z); class and side + 1. */
     uint8_t hx_cls[EDITOR_COLL_DRAW_MAX * (EDITOR_COLL_DRAW_MAX + 1)];

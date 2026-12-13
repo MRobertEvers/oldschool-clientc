@@ -3281,6 +3281,14 @@ app_map_editor_collision_inspect(
 const struct AppCollOverlayStats*
 app_map_editor_collision_stats(void);
 
+/** This frame's world overlay (the collision layers as world geometry, for
+ *  a renderer that depth-tests it), `*out_count` vertices; NULL / 0 for none. */
+struct ToriRS_WorldOverlayVertex const*
+app_map_editor_world_overlay(
+    struct App* app,
+    int* out_count,
+    int* out_line_first);
+
 /** The inspector's actions (the hotkeys' and the agent's `collision`). */
 enum
 {

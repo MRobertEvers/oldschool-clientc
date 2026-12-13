@@ -110,6 +110,11 @@ enum EditorViewStateLayer
     /** RESERVED (Submit): changes waiting on a halted zone. Nothing draws
      *  it yet. */
     EDITOR_VIEW_STATE_LAYER_WAITING_CHANGES = 1u << 15,
+    /** X-ray: the collision layers drawn OVER the scene, as the 2D overlay,
+     *  instead of depth-tested on the ground under a depth renderer (where
+     *  locs, walls and roofs cover them). A mode of the layers, not a
+     *  layer: not in COLL_ALL. */
+    EDITOR_VIEW_STATE_LAYER_COLL_XRAY = 1u << 16,
 
     EDITOR_VIEW_STATE_LAYER_COLL_ALL = EDITOR_VIEW_STATE_LAYER_COLL_WALK_WALLS
                                        | EDITOR_VIEW_STATE_LAYER_COLL_WALK_LOCS
@@ -126,8 +131,8 @@ enum EditorViewStateLayer
                                       | EDITOR_VIEW_STATE_LAYER_COLL_WALK_LOCS
                                       | EDITOR_VIEW_STATE_LAYER_COLL_WALK_FLOOR,
     /** Bits a layer row may name (the reserved two included). */
-    EDITOR_VIEW_STATE_LAYER_KNOWN = (1u << 16) - 1,
-    EDITOR_VIEW_STATE_LAYER_COUNT = 16,
+    EDITOR_VIEW_STATE_LAYER_KNOWN = (1u << 17) - 1,
+    EDITOR_VIEW_STATE_LAYER_COUNT = 17,
 };
 
 /** The shared view state. Absolute world tiles and chunks throughout. */

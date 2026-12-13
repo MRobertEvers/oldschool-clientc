@@ -2450,6 +2450,14 @@ App_SetRendererAnimatesTextures(
     struct App* app,
     bool animates);
 
+/** The active renderer draws END_3D's world overlay depth-tested (see
+ *  ToriRS_RenderCommand_End3D). Called after App_SetWorldRenderMode, which
+ *  clears it. */
+void
+App_SetRendererWorldOverlay(
+    struct App* app,
+    bool draws);
+
 /**
  * The "Software (OSRS z-buffer)" renderer: Soft3D draws the world through the
  * rev-241 client's own depth buffer (ToriPlatform_Renderer_Soft3D_SetRsZBuffer).
@@ -4270,6 +4278,9 @@ struct AppCollOverlayStats
     int culled;
     /** Pillar dots pushed. */
     int dots;
+    /** World-overlay vertices built for a depth renderer (0 when the layers
+     *  went to the 2D overlay). */
+    int world_vertices;
     /** Tiles from the camera past which the stage ran out and nothing more
      *  was drawn (a ring, nearest kept), -1 when everything fit. */
     int simplified_beyond;

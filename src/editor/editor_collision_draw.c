@@ -209,6 +209,7 @@ cd_fills(
                 for( int j = 0; j < rh; j++ )
                     used[(x + i) * h + z + j] = 1;
             assert(out->fill_count < (int)(sizeof(out->fills) / sizeof(out->fills[0])));
+            out->fill_region[out->fill_count] = out->tile_region[x * h + z];
             r = &out->fills[out->fill_count++];
             r->x0 = (int16_t)x;
             r->z0 = (int16_t)z;
@@ -217,6 +218,96 @@ cd_fills(
             r->cls = c;
         }
     }
+}
+
+/* ---- regions -------------------------------------------------------------- */
+
+/** Mark the tiles of every 4-connected same-class component of at least
+ *  EDITOR_COLL_DRAW_REGION_TILES tiles. */
+static void
+cd_regions(
+    const struct EditorCollDrawIn* in,
+    struct EditorCollDrawOut* out)
+{
+    static uint8_t seen[EDITOR_COLL_DRAW_MAX * EDITOR_COLL_DRAW_MAX];
+    int const w = in->w;
+    int const h = in->h;
+
+    memset(seen, 0, sizeof(seen));
+    memset(out->tile_region, 0, sizeof(out->tile_region));
+    for( int x0 = 0; x0 < w; x0++ )
+    {
+        for( int z0 = 0; z0 < h; z0++ )
+        {
+            uint8_t const c = out->tile_cls[x0 * h + z0];
+            int head = 0;
+            int tail = 0;
+            if( c == EDITOR_COLL_DRAW_FILL_NONE || seen[x0 * h + z0] )
+                continue;
+            seen[x0 * h + z0] = 1;
+            out->flood[tail++] = (int16_t)x0;
+            out->flood[tail++] = (int16_t)z0;
+            while( head < tail )
+            {
+                int const x = out->flood[head++];
+                int const z = out->flood[head++];
+                static const int k_dx[4] = { 1, -1, 0, 0 };
+                static const int k_dz[4] = { 0, 0, 1, -1 };
+                for( int d = 0; d < 4; d++ )
+                {
+                    int const nx = x + k_dx[d];
+                    int const nz = z + k_dz[d];
+                    if( nx < 0 || nz < 0 || nx >= w || nz >= h || seen[nx * h + nz]
+                        || out->tile_cls[nx * h + nz] != c )
+                        continue;
+                    seen[nx * h + nz] = 1;
+                    out->flood[tail++] = (int16_t)nx;
+                    out->flood[tail++] = (int16_t)nz;
+                }
+            }
+            /* The work list holds the component: mark it if it is big. */
+            if( tail / 2 >= EDITOR_COLL_DRAW_REGION_TILES )
+                for( int i = 0; i < tail; i += 2 )
+                    out->tile_region[out->flood[i] * h + out->flood[i + 1]] = 1;
+        }
+    }
+}
+
+/** The boundary class of the edge between tiles (ax, az) (the low side) and
+ *  (bx, bz): a region's edge where one side is in a region and the other is
+ *  not that region's class; inset into the region. */
+static uint8_t
+cd_region_edge(
+    const struct EditorCollDrawIn* in,
+    const struct EditorCollDrawOut* out,
+    int ax,
+    int az,
+    int bx,
+    int bz,
+    int8_t* out_side)
+{
+    int const h = in->h;
+    int const a_in = ax >= 0 && az >= 0 && ax < in->w && az < h;
+    int const b_in = bx >= 0 && bz >= 0 && bx < in->w && bz < h;
+    uint8_t const ca = a_in ? out->tile_cls[ax * h + az] : 0;
+    uint8_t const cb = b_in ? out->tile_cls[bx * h + bz] : 0;
+    int const ra = a_in && out->tile_region[ax * h + az];
+    int const rb = b_in && out->tile_region[bx * h + bz];
+
+    /* The box's border and the draw distance's are not the region's. */
+    if( !cd_drawn(in, ax, az) || !cd_drawn(in, bx, bz) || ca == cb )
+        return EDITOR_COLL_DRAW_LINE_NONE;
+    if( ra )
+    {
+        *out_side = -1;
+        return (uint8_t)(EDITOR_COLL_DRAW_LINE_REGION + ca);
+    }
+    if( rb )
+    {
+        *out_side = 1;
+        return (uint8_t)(EDITOR_COLL_DRAW_LINE_REGION + cb);
+    }
+    return EDITOR_COLL_DRAW_LINE_NONE;
 }
 
 /* ---- edges ---------------------------------------------------------------- */
@@ -313,6 +404,8 @@ cd_edges(
             if( cls && EditorCollDraw_FillBlocks(cd_tile_cls(in, out, x, cz - 1))
                 && EditorCollDraw_FillBlocks(cd_tile_cls(in, out, x, cz)) )
                 cls = 0;
+            if( !cls )
+                cls = cd_region_edge(in, out, x, cz - 1, x, cz, &side);
             out->hx_cls[x * (h + 1) + cz] = cls;
             out->hx_side[x * (h + 1) + cz] = (uint8_t)(side + 1);
         }
@@ -330,6 +423,8 @@ cd_edges(
             if( cls && EditorCollDraw_FillBlocks(cd_tile_cls(in, out, cx - 1, z))
                 && EditorCollDraw_FillBlocks(cd_tile_cls(in, out, cx, z)) )
                 cls = 0;
+            if( !cls )
+                cls = cd_region_edge(in, out, cx - 1, z, cx, z, &side);
             out->vz_cls[cx * h + z] = cls;
             out->vz_side[cx * h + z] = (uint8_t)(side + 1);
         }
@@ -466,6 +561,7 @@ EditorCollDraw_Build(
         for( int z = 0; z < in->h; z++ )
             out->tile_cls[x * in->h + z] = cd_drawn(in, x, z) ? EditorCollDraw_TileClass(cd_cell(in, x, z), in->layers)
                                                               : EDITOR_COLL_DRAW_FILL_NONE;
+    cd_regions(in, out);
     cd_fills(in, out);
     cd_edges(in, out);
     cd_dots(in, out);

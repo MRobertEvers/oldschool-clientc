@@ -175,7 +175,7 @@ static const char* const k_roof_mode_names[EDITOR_VIEW_ROOF_MODE_COUNT] = {
 static const char* const k_layer_names[EDITOR_VIEW_STATE_LAYER_COUNT] = {
     "terrain", "locs", "npcs", "objs", "collision", "tile_grid", "chunk_grid", "coll_walk_walls",
     "coll_walk_locs", "coll_walk_floor", "coll_proj_walls", "coll_proj_locs", "coll_sight", "coll_tile_flags",
-    "halted_zones", "waiting_changes",
+    "halted_zones", "waiting_changes", "coll_xray",
 };
 
 const char*
