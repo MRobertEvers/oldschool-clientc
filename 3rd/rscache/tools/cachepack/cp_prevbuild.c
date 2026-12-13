@@ -1183,6 +1183,85 @@ cp_prevbuild_start(
     cp_track_open(&pb->session);
 }
 
+/* `path` with `.`, `..` and doubled separators folded, `\\` as `/`. */
+static void
+path_fold(
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char copy[2400];
+    char* parts[256];
+    int count = 0;
+    size_t at = 0;
+    int absolute = path[0] == '/' || path[0] == '\\';
+
+    snprintf(copy, sizeof(copy), "%s", path);
+    for( char* c = copy; *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+    for( char* word = strtok(copy, "/"); word && count < 256; word = strtok(NULL, "/") )
+    {
+        if( strcmp(word, ".") == 0 )
+            continue;
+        if( strcmp(word, "..") == 0 && count > 0 && strcmp(parts[count - 1], "..") != 0 )
+        {
+            count--;
+            continue;
+        }
+        parts[count++] = word;
+    }
+    out[0] = '\0';
+    if( absolute )
+        at += (size_t)snprintf(out + at, cap - at, "/");
+    for( int i = 0; i < count && at < cap; i++ )
+        at += (size_t)snprintf(out + at, cap - at, "%s%s", i ? "/" : "", parts[i]);
+}
+
+void
+cp_prevbuild_layout_table(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table)
+{
+    char folded[2400];
+
+    assert(pb);
+    assert(path);
+    if( !pb->tracking )
+        return;
+    path_fold(path, folded, sizeof(folded));
+    pb->table_paths = realloc(pb->table_paths, ((size_t)pb->table_count + 1) * sizeof(char*));
+    pb->table_indexes =
+        realloc(pb->table_indexes, ((size_t)pb->table_count + 1) * sizeof(*pb->table_indexes));
+    assert(pb->table_paths);
+    assert(pb->table_indexes);
+    pb->table_paths[pb->table_count] = strdup(folded);
+    assert(pb->table_paths[pb->table_count]);
+    pb->table_indexes[pb->table_count++] = table;
+}
+
+/* The index a name table is read for, or -1 when `path` is none. */
+static int32_t
+layout_table_index(
+    const struct CP_PrevBuild* pb,
+    const char* path)
+{
+    char folded[2400];
+
+    if( pb->table_count == 0 )
+        return -1;
+    path_fold(path, folded, sizeof(folded));
+    for( int i = 0; i < pb->table_count; i++ )
+    {
+        if( strcmp(pb->table_paths[i], folded) == 0 )
+            return pb->table_indexes[i];
+    }
+    return -1;
+}
+
 /* `<digits>_<name>.pack`: a statement file of the layout. */
 static int
 statement_file(const char* path)
@@ -1395,11 +1474,25 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
         memset(&kept, 0, sizeof(kept));
         for( int i = 0; i < pb->session.count; i++ )
         {
+            int32_t index = pb->session.reads[i].kind == CP_READ_FILE
+                                ? layout_table_index(pb, pb->session.reads[i].path)
+                                : -1;
+
             if( pb->session.reads[i].kind == CP_READ_FILE &&
-                statement_file(pb->session.reads[i].path) )
+                (statement_file(pb->session.reads[i].path) || index >= 0) )
                 cp_read_set_add(&statements->reads, &pb->session.reads[i]);
             else
                 cp_read_set_add(&kept, &pb->session.reads[i]);
+            /* A name table's read waits for its index (cp_prevbuild_index_begin). */
+            if( index >= 0 )
+            {
+                pb->pending_indexes = realloc(pb->pending_indexes,
+                                              ((size_t)pb->pending.count + 1) *
+                                                  sizeof(*pb->pending_indexes));
+                assert(pb->pending_indexes);
+                pb->pending_indexes[pb->pending.count] = index;
+                cp_read_set_add(&pb->pending, &pb->session.reads[i]);
+            }
         }
         cp_read_set_free(&pb->session);
         pb->session = kept;
@@ -1446,6 +1539,12 @@ cp_prevbuild_index_begin(
     }
     g_stand_in_read = 0;
     cp_track_open(&pb->index);
+    /* The name tables read for this index, in its unit from now on. */
+    for( int i = 0; i < pb->pending.count; i++ )
+    {
+        if( pb->pending_indexes[i] == table )
+            cp_read_set_add(&pb->index, &pb->pending.reads[i]);
+    }
 }
 
 void
@@ -1700,6 +1799,12 @@ cp_prevbuild_end(
     cp_units_free(&pb->current);
     cp_read_set_free(&pb->session);
     cp_read_set_free(&pb->index);
+    cp_read_set_free(&pb->pending);
+    free(pb->pending_indexes);
+    for( int i = 0; i < pb->table_count; i++ )
+        free(pb->table_paths[i]);
+    free(pb->table_paths);
+    free(pb->table_indexes);
     return ok;
 }
 

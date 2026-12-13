@@ -1341,6 +1341,19 @@ main(
             cp_track_ignore(scripts);
             cp_prevbuild_forget_under(&prevbuild, scripts);
         }
+        /* Each type's name tables are read for its own index (the configs
+         * index): a record's new name moves that index, not the session. */
+        if( session.loaded )
+        {
+            for( int t = 0; t < session.config.type_count; t++ )
+            {
+                const struct RSCache_PackRevType* type = session.config.types[t];
+
+                for( int k = 0; k < type->table_count; k++ )
+                    cp_prevbuild_layout_table(&prevbuild, type->tables[k].path,
+                                              (int32_t)type->index);
+            }
+        }
         if( session.loaded )
         {
             size_t length = 0;

@@ -224,6 +224,13 @@ struct CP_PrevBuild
     int statements_same;
     int32_t line_group; /* cp_prevbuild_note_line's group, -1: none pending */
     uint64_t line_hash;
+    /* cp_prevbuild_layout_table: the name tables, and the index each is read
+     * for; the session's reads of them, waiting for that index. */
+    char** table_paths;
+    int32_t* table_indexes;
+    int table_count;
+    struct CP_ReadSet pending;
+    int32_t* pending_indexes;
     long reused;
     long built;
 };
@@ -241,6 +248,16 @@ void
 cp_prevbuild_forget_under(
     struct CP_PrevBuild* pb,
     const char* dir);
+
+/** A type's name table (`path`, as the layout resolved it) is read for index
+ *  `table` alone (the configs index): before cp_prevbuild_session_end. Its
+ *  read leaves the session for that index's unit, so a new record's name
+ *  rebuilds the configs index and what reads it, not every index. */
+void
+cp_prevbuild_layout_table(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table);
 
 /** What a group's statement line says (its name, file, hash, id, outputs,
  *  type: not where the line stands), before cp_prevbuild_group_reusable /
