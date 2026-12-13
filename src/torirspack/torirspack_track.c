@@ -12,6 +12,10 @@
  */
 #include "cp_prevbuild.h"
 
+/* With the compile-time hooks in (cp_track_hook.h) these are not linked as
+ * wrappers: --wrap is not given, and there is no __real_ to call. */
+#ifndef CP_TRACK_HOOK
+
 #include <dirent.h>
 #include <stdio.h>
 #include <string.h>
@@ -27,6 +31,8 @@ __wrap_fopen(
 {
     if( mode && mode[0] == 'r' && !strchr(mode, '+') )
         cp_track_note(CP_READ_FILE, path);
+    else
+        cp_track_check_write(path);
     return __real_fopen(path, mode);
 }
 
@@ -61,3 +67,4 @@ __wrap_stat(
     return __real_stat(path, info);
 }
 #endif
+#endif /* CP_TRACK_HOOK */

@@ -11,6 +11,14 @@
 #include <windows.h>
 #endif
 
+/* Force-included cp_track_hook.h reroutes these to the hooks below; this file
+ * is where the real calls are made. */
+#ifdef CP_TRACK_HOOK
+#undef fopen
+#undef opendir
+#undef stat
+#endif
+
 /* ------------------------------------------------------------------------ */
 /* What the file system says of a path                                      */
 /* ------------------------------------------------------------------------ */
@@ -462,6 +470,18 @@ cp_track_ignore(const char* prefix)
     g_ignored_count++;
 }
 
+static int
+under_prefix(
+    const char* path,
+    const char* prefix)
+{
+    size_t k = 0;
+
+    while( prefix[k] && path[k] && same_char(prefix[k], path[k]) )
+        k++;
+    return !prefix[k] && (path[k] == '\0' || path[k] == '/' || path[k] == '\\' || path[k] == '.');
+}
+
 int
 cp_track_ignored(const char* path)
 {
@@ -477,6 +497,65 @@ cp_track_ignored(const char* path)
             return 1;
     }
     return 0;
+}
+
+static char** g_protected;
+static int g_protected_count;
+static char* g_stand_in;
+static int g_stand_in_read;
+
+void
+cp_track_stand_in(const char* prefix)
+{
+    assert(prefix);
+    free(g_stand_in);
+    g_stand_in = strdup(prefix);
+    assert(g_stand_in);
+}
+
+static int under_prefix(const char* path, const char* prefix);
+
+void
+cp_track_protect(const char* prefix)
+{
+    size_t length;
+
+    assert(prefix);
+    length = strlen(prefix);
+    while( length > 1 && (prefix[length - 1] == '/' || prefix[length - 1] == '\\') )
+        length--;
+    if( length == 0 )
+        return;
+    g_protected = realloc(g_protected, ((size_t)g_protected_count + 1) * sizeof(*g_protected));
+    assert(g_protected);
+    g_protected[g_protected_count] = malloc(length + 1);
+    assert(g_protected[g_protected_count]);
+    memcpy(g_protected[g_protected_count], prefix, length);
+    g_protected[g_protected_count][length] = '\0';
+    g_protected_count++;
+}
+
+void
+cp_track_check_write(const char* path)
+{
+    if( !path )
+        return;
+    for( int i = 0; i < g_protected_count; i++ )
+    {
+        const char* p = g_protected[i];
+        size_t k = 0;
+
+        while( p[k] && path[k] && same_char(p[k], path[k]) )
+            k++;
+        if( !p[k] && (path[k] == '\0' || path[k] == '/' || path[k] == '\\') )
+        {
+            fprintf(stderr, "torirspack: %s is in a published pair (%s) and was opened to be "
+                            "written: a following build only reads the previous one\n",
+                    path, p);
+            fflush(stderr);
+            abort();
+        }
+    }
 }
 
 void
@@ -504,6 +583,8 @@ cp_track_note(
         return;
     if( g_probe )
         g_probe_noted = 1;
+    if( g_stand_in && under_prefix(path, g_stand_in) )
+        g_stand_in_read = 1;
     if( g_depth == 0 || cp_track_ignored(path) )
         return;
     set = g_stack[g_depth - 1];
@@ -539,7 +620,13 @@ cp_track_works(void)
 
     g_probe = 1;
     g_probe_noted = 0;
+    /* Through the hook when it is compiled in (this file calls the real
+     * fopen), else through whatever the linker made of fopen. */
+#ifdef CP_TRACK_HOOK
+    probe = cp_hook_fopen("cp_track_probe.does-not-exist", "rb");
+#else
     probe = fopen("cp_track_probe.does-not-exist", "rb");
+#endif
     if( probe )
         fclose(probe);
     g_probe = 0;
@@ -907,7 +994,14 @@ cp_prevbuild_index_begin(
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     pb->index_table = table;
     pb->index_reused = 0;
-    pb->index_same = pb->earlier_same && previous && cp_read_set_same(&previous->reads);
+    /* An index that read the stand-in cache (the configs the earlier indexes
+     * put there: the scripts compile against them) depends on every earlier
+     * index; any other only on the session and its own reads. */
+    pb->index_same = previous &&
+                     (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
+                                                                          : pb->session_same) &&
+                     cp_read_set_same(&previous->reads);
+    g_stand_in_read = 0;
     cp_track_open(&pb->index);
 }
 
@@ -930,8 +1024,17 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb)
         unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, pb->index_table, 0),
                         &previous->reads);
     cp_read_set_free(&pb->index);
-    /* What a later index may depend on moved: nothing after it is reused. */
-    pb->earlier_same = pb->index_same;
+    if( g_stand_in_read )
+    {
+        struct CP_Read marker;
+
+        memset(&marker, 0, sizeof(marker));
+        marker.path = "@stand-in";
+        marker.kind = CP_READ_FILE;
+        cp_read_set_add(&unit->reads, &marker);
+    }
+    /* What a later index that reads the stand-in may depend on moved. */
+    pb->earlier_same = pb->earlier_same && pb->index_same;
 }
 
 const struct CP_Unit*
@@ -1024,6 +1127,92 @@ cp_prevbuild_group_built(
 }
 
 int
+cp_prevbuild_unit_same(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    const struct CP_Unit* previous;
+
+    assert(pb);
+    assert(table < 0);
+    if( !pb->tracking || !pb->session_same )
+        return 0;
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    return previous && cp_read_set_same(&previous->reads);
+}
+
+void
+cp_prevbuild_unit_keep(
+    struct CP_PrevBuild* pb,
+    int32_t table,
+    const struct CP_ReadSet* reads)
+{
+    assert(pb);
+    assert(reads);
+    if( !pb->tracking )
+        return;
+    unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, table, 0), reads);
+}
+
+void
+cp_prevbuild_unit_carry(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    const struct CP_Unit* previous;
+
+    assert(pb);
+    if( !pb->tracking )
+        return;
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    assert(previous);
+    unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, table, 0), &previous->reads);
+}
+
+int
+cp_prevbuild_all_same(struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    if( !pb->tracking || !pb->session_same )
+        return 0;
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        /* The client's units: the server's (table < 0) are not its reads. */
+        if( u->kind != CP_UNIT_SESSION && !(u->kind == CP_UNIT_INDEX && u->table < 0) &&
+            !cp_read_set_same(&u->reads) )
+            return 0;
+    }
+    return pb->previous.count > 0;
+}
+
+void
+cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* unit;
+
+        if( u->kind == CP_UNIT_SESSION || (u->kind == CP_UNIT_INDEX && u->table < 0) )
+            continue; /* this build's own, kept as it goes */
+        unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
+        unit_take_reads(unit, &u->reads);
+        if( u->file_count && u->file_ids && !unit->file_ids )
+        {
+            unit->file_ids = malloc((size_t)u->file_count * sizeof(*unit->file_ids));
+            assert(unit->file_ids);
+            memcpy(unit->file_ids, u->file_ids, (size_t)u->file_count * sizeof(*unit->file_ids));
+        }
+        unit->file_count = u->file_count;
+        if( u->kind == CP_UNIT_GROUP )
+            pb->reused++;
+    }
+}
+
+int
 cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path)
@@ -1038,4 +1227,36 @@ cp_prevbuild_end(
     cp_read_set_free(&pb->session);
     cp_read_set_free(&pb->index);
     return ok;
+}
+
+/* ------------------------------------------------------------------------ */
+/* The compile-time hooks (cp_track_hook.h)                                  */
+/* ------------------------------------------------------------------------ */
+
+FILE*
+cp_hook_fopen(
+    const char* path,
+    const char* mode)
+{
+    if( mode && mode[0] == 'r' && !strchr(mode, '+') )
+        cp_track_note(CP_READ_FILE, path);
+    else
+        cp_track_check_write(path);
+    return fopen(path, mode);
+}
+
+DIR*
+cp_hook_opendir(const char* path)
+{
+    cp_track_note(CP_READ_DIR, path);
+    return opendir(path);
+}
+
+int
+cp_hook_stat(
+    const char* path,
+    struct stat* info)
+{
+    cp_track_note(CP_READ_FILE, path);
+    return stat(path, info);
 }

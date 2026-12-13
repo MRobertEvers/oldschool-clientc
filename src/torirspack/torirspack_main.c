@@ -94,10 +94,16 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include <dirent.h>
+
 #if defined(_WIN32)
 #include <direct.h>
 #define torirspack_mkdir(p) _mkdir(p)
+/* kernel32's, declared alone: windows.h's macros collide with this file. */
+__declspec(dllimport) int __stdcall CreateHardLinkA(const char* link, const char* existing,
+                                                    void* security);
 #else
+#include <unistd.h>
 #define torirspack_mkdir(p) mkdir(p, 0755)
 #endif
 
@@ -210,6 +216,12 @@ struct Session
     /* --previous-server: the previous build's server cache, whose input
      * manifest and inputs.stat vouch for the inputs that did not move. */
     const char* previous_server;
+    /* What the build reads (NULL: not kept), and where the server's gathering
+     * is read back from (the previous build's) and written for the next
+     * (`<state>.gathered`, renamed in from `.new` when the build succeeds). */
+    struct CP_PrevBuild* prevbuild;
+    char gathered_in[1200];
+    char gathered_out[1200];
 };
 
 /* One load, with this server's policy; then the carried lines and the pin
@@ -332,6 +344,87 @@ make_dir(const char* dir)
         return 0;
     }
     return 1;
+}
+
+/*
+ * The previous build's client output into `dir`, when every read that made it
+ * is the same (cp_prevbuild_all_same): the cache files hard-linked (a copy
+ * where the volume has no links), the rest copied, pack.stamp and the lock
+ * left for this build to write. A published pair is never modified, so a
+ * link is the bytes this build would have written, for nothing.
+ */
+static int
+link_or_copy(
+    const char* from,
+    const char* to,
+    int link_it)
+{
+    FILE* in;
+    FILE* out;
+    char buffer[1 << 16];
+    size_t n;
+    int ok = 1;
+
+#ifdef _WIN32
+    if( link_it && CreateHardLinkA(to, from, NULL) )
+        return 1;
+#else
+    if( link_it && link(from, to) == 0 )
+        return 1;
+#endif
+    in = fopen(from, "rb");
+    out = in ? fopen(to, "wb") : NULL;
+    ok = in && out;
+    while( ok && (n = fread(buffer, 1, sizeof(buffer), in)) > 0 )
+        ok = fwrite(buffer, 1, n, out) == n;
+    if( in )
+        fclose(in);
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    return ok;
+}
+
+static int
+reuse_client(
+    const char* previous_client,
+    const char* dir,
+    int* out_linked)
+{
+    DIR* handle = opendir(previous_client);
+    struct dirent* entry;
+    int ok = handle != NULL;
+
+    *out_linked = 0;
+    while( ok && (entry = readdir(handle)) != NULL )
+    {
+        char from[1400];
+        char to[1400];
+        struct stat info;
+        int cache_file = strncmp(entry->d_name, "main_file_cache.", 16) == 0;
+
+        if( entry->d_name[0] == '.' || strcmp(entry->d_name, "pack.stamp") == 0 )
+            continue;
+        snprintf(from, sizeof(from), "%s/%s", previous_client, entry->d_name);
+        snprintf(to, sizeof(to), "%s/%s", dir, entry->d_name);
+        if( stat(from, &info) != 0 || !S_ISREG(info.st_mode) )
+            continue;
+        ok = link_or_copy(from, to, cache_file);
+        if( ok && cache_file )
+            (*out_linked)++;
+    }
+    if( handle )
+        closedir(handle);
+    if( !ok )
+        fprintf(stderr, "torirspack: %s did not link into %s\n", previous_client, dir);
+    return ok;
+}
+
+static int
+copy_file_whole(
+    const char* from,
+    const char* to)
+{
+    return link_or_copy(from, to, 0);
 }
 
 /* `[sources] keys` into the client output as xteas.json, where the server's
@@ -811,7 +904,36 @@ write_server(
                 TORIRS_MAPSPAWNS_GROUP);
         ok = 0;
     }
-    ok = ok && TorirsPack_ServerCollect(server, ctx);
+    /* The gathering (~15 s of the torirs pair on Linux) is read back from the
+     * previous build when nothing it read has moved. */
+    if( ok )
+    {
+        struct CP_ReadSet reads;
+
+        memset(&reads, 0, sizeof(reads));
+        if( s->prevbuild && s->gathered_in[0] && cp_prevbuild_unit_same(s->prevbuild, -2) )
+            TorirsPack_ServerGathered(server, s->gathered_in);
+        if( s->prevbuild )
+            cp_track_open(&reads);
+        ok = TorirsPack_ServerCollect(server, ctx);
+        if( s->prevbuild )
+        {
+            cp_track_close(&reads);
+            if( TorirsPack_ServerGatheredReused(server) )
+                cp_prevbuild_unit_carry(s->prevbuild, -2);
+            else
+                cp_prevbuild_unit_keep(s->prevbuild, -2, &reads);
+        }
+        cp_read_set_free(&reads);
+    }
+    if( ok && s->gathered_out[0] )
+    {
+        char path[1300];
+
+        snprintf(path, sizeof(path), "%s.new", s->gathered_out);
+        if( !TorirsPack_ServerGatheredWrite(server, path) )
+            fprintf(stderr, "torirspack: cannot write %s (the next build gathers)\n", path);
+    }
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
     if( ok )
@@ -1127,6 +1249,11 @@ main(
             if( ignored[i] )
                 cp_track_ignore(ignored[i]);
         }
+        /* The previous pair is published: read, linked from, never written. */
+        if( previous_client )
+            cp_track_protect(previous_client);
+        if( previous_server )
+            cp_track_protect(previous_server);
         snprintf(units_path, sizeof(units_path), "%s.reads", state_path);
         if( previous_state )
             snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
@@ -1149,6 +1276,11 @@ main(
     session.previous_server = previous_server;
     if( tracking )
     {
+        session.prevbuild = &prevbuild;
+        snprintf(session.gathered_out, sizeof(session.gathered_out), "%s.gathered", state_path);
+        if( previous_state )
+            snprintf(session.gathered_in, sizeof(session.gathered_in), "%s.gathered",
+                     previous_state);
         /* The ids decide records and names: the next build compares the ids
          * in effect (the state this build will write), not the file it read.
          * A first build reads none and a second reads what the first wrote,
@@ -1169,6 +1301,9 @@ main(
                    "from a previous build\n");
             cp_prevbuild_end(&prevbuild, NULL);
             tracking = 0;
+            session.prevbuild = NULL;
+            session.gathered_in[0] = '\0';
+            session.gathered_out[0] = '\0';
         }
     }
     if( session.loaded )
@@ -1239,6 +1374,8 @@ main(
             snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s.exact-empty",
                      stages[client_stage].staged);
             exact_empty_remove(ctx.rev_empty_base);
+            if( tracking )
+                cp_track_stand_in(ctx.rev_empty_base);
             /* The previous build of this layout (a RUN's last pair): what its
              * exact finish compressed, and how (`<state>.memo` beside each
              * state file). Only its outputs are read; it is never changed. */
@@ -1267,20 +1404,51 @@ main(
             else
                 fprintf(stderr, "torirspack: %s holds no keys\n", session.carried.sources.keys);
         }
+        int client_reused = 0;
+
         if( tracking )
             cp_prevbuild_session_end(&prevbuild);
         if( ok && (is_client || is_build) )
         {
             const char* dir = stages[client_stage].staged;
 
-            ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir, &master_crc,
-                                               &err);
+            /* Nothing the client output was made from moved: it is the previous
+             * one, linked, with its memo; no index is built and no group
+             * compressed. The server output is built as always. */
+            if( tracking && previous_client && cp_prevbuild_all_same(&prevbuild) )
+            {
+                int linked = 0;
+
+                cp_track_suspend();
+                client_reused = make_dir(dir) && reuse_client(previous_client, dir, &linked) &&
+                                linked > 0 &&
+                                copy_file_whole(ctx.exact_memo_in, ctx.exact_memo_out) &&
+                                disk_master_crc(dir, &master_crc);
+                cp_track_resume();
+                /* A half-linked folder is unlinked before the build writes into it:
+                 * a write through a link would change the published pair. */
+                if( !client_reused && linked > 0 )
+                {
+                    exact_empty_remove(dir);
+                    make_dir(dir);
+                }
+                if( client_reused )
+                {
+                    cp_prevbuild_carry_all(&prevbuild);
+                    printf("torirspack: nothing the client output reads moved: %d cache "
+                           "file(s) linked from %s\n",
+                           linked, previous_client);
+                }
+            }
+            if( !client_reused )
+                ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir,
+                                                   &master_crc, &err);
             if( ok && session.carried.sources.keys[0] )
                 ok = copy_keys(session.carried.sources.keys, dir);
             /* The exact finish rewrites every container and reference table, so
              * the stamp's master CRC is read back from the bytes on disk after
              * it: a pre-finish value could never match the cache served. */
-            if( ok && exact )
+            if( ok && exact && !client_reused )
             {
                 if( !cp_exact_tree_states(&ctx) )
                 {
@@ -1372,6 +1540,16 @@ main(
                 fprintf(stderr, "torirspack: cannot write %s\n", units_path);
                 ok = 0;
             }
+            /* The gathering goes in with the units it was checked against. */
+            {
+                char fresh[1300];
+
+                snprintf(fresh, sizeof(fresh), "%s.new", session.gathered_out);
+                remove(session.gathered_out);
+                if( !ok || rename(fresh, session.gathered_out) != 0 )
+                    remove(fresh);
+            }
+            session.prevbuild = NULL;
             tracking = 0;
         }
     }

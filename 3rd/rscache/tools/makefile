@@ -59,6 +59,11 @@ endif
 # signature is never checked (cp_revconfig.c called RSCache_EntryKindsFree
 # that way). Appended for the same reason as -D_GNU_SOURCE.
 CFLAGS += -Werror=implicit-function-declaration
+# The packer's read tracking on a linker with no --wrap (macOS): src/makefile
+# passes `-include .../cachepack/cp_track_hook.h` for torirspack's library
+# (cp_prevbuild.h). Empty everywhere else.
+CP_HOOK_CFLAGS ?=
+CFLAGS += $(CP_HOOK_CFLAGS)
 
 # The linker writes cachepack.exe on Windows. A rule named for `cachepack`
 # finds no such file, relinks on every make, and under the editor's RUN

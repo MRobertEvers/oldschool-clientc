@@ -3,6 +3,8 @@
  */
 #include "torirs_spawn_text.h"
 
+#include "rscache_dirkind.h"
+
 #include <assert.h>
 #include <dirent.h>
 #include <stdarg.h>
@@ -309,12 +311,15 @@ path_is_dir(const char* path)
     return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
 }
 
+/* Each listed name is kept as one byte of kind (RSCache_DirEntryKind's, +1:
+ * 0 unknown, 1 file, 2 directory) and the name after it: the listing's type
+ * spares a stat() per entry (a world's spawn folders on Windows: ~20 us each). */
 static int
 name_order(
     const void* a,
     const void* b)
 {
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
+    return strcmp(*(const char* const*)a + 1, *(const char* const*)b + 1);
 }
 
 void
@@ -345,8 +350,14 @@ ToriRSSpawnText_Walk(
             names = realloc(names, (size_t)capacity * sizeof(*names));
             assert(names);
         }
-        names[count] = strdup(entry->d_name);
-        assert(names[count]);
+        {
+            size_t length = strlen(entry->d_name);
+
+            names[count] = malloc(length + 2);
+            assert(names[count]);
+            names[count][0] = (char)(RSCache_DirEntryKind(handle, entry) + 1);
+            memcpy(names[count] + 1, entry->d_name, length + 1);
+        }
         count++;
     }
     closedir(handle);
@@ -354,21 +365,26 @@ ToriRSSpawnText_Walk(
         qsort(names, (size_t)count, sizeof(*names), name_order);
     for( int i = 0; i < count; i++ )
     {
-        if( names[i][0] != '.' )
+        const char* name = names[i] + 1;
+        int kind = names[i][0] - 1;
+
+        if( name[0] != '.' )
         {
-            snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
+            snprintf(path, sizeof(path), "%s/%s", dir, name);
             char marker[sizeof(path) + 16];
             struct stat st;
 
             /* A revision's own folder holds that revision's spawns, named by
              * its pack; a walk of the tree does not enter it. */
             snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( path_is_dir(path) )
+            if( kind < 0 )
+                kind = path_is_dir(path) ? 1 : 0;
+            if( kind == 1 )
             {
                 if( stat(marker, &st) != 0 )
                     ToriRSSpawnText_Walk(path, file, user);
             }
-            else if( has_suffix(names[i], ".spawn") )
+            else if( has_suffix(name, ".spawn") )
                 file(user, path);
         }
         free(names[i]);

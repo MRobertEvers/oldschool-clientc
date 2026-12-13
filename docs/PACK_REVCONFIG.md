@@ -2605,36 +2605,50 @@ row, a map square and a record edit both ways and compares the folders):
         --previous-state <old>/pack.state
 
 `<new>` is a fresh folder (a RUN's next generation); `<old>` is the previous
-generation, read and never changed. When `<new>/pack.state` is not there
-yet the ids are carried over from `<old>/pack.state`. Without the
-`--previous-*` flags the build is the build from nothing it always was,
-except that it leaves two files beside its state for the next one:
-`<state>.memo` (what the exact finish compressed) and `<state>.reads`
-(what it read). Three things are reused, each only where its inputs are
-provably the same:
+generation. **A published pair is never modified**: a following build only
+reads `<old>`, hard-links unchanged files out of it, and aborts if it ever
+opens a file under `<old>/client` or `<old>/server` to write
+(cp_track_check_write); so `<old>` stays the pair a running server may still
+be booted from, and a link is the bytes this build would have written. When
+`<new>/pack.state` is not there yet the ids are carried over from
+`<old>/pack.state`. Without the `--previous-*` flags the build is the build
+from nothing it always was, except that it leaves beside its state what the
+next one reads: `<state>.memo` (what the exact finish compressed),
+`<state>.reads` (what it read) and `<state>.gathered` (the server's gathered
+records). What is reused, each only where its inputs are provably the same:
 
+- **The whole client output**, hard-linked (`link`, `CreateHardLinkA`; a copy
+  across volumes), when every read that made it is the same: the session, every
+  index and every group. An .rs2 or `.spawn` edit changes nothing the client
+  reads. On Windows (NTFS, 2026-12-13): a link can be made to a file another
+  process holds open, and deleting the OLD generation's name succeeds even
+  while a server holds the NEW name open without FILE_SHARE_DELETE (the same
+  delete of an unlinked held file fails, error 32); the new name keeps its
+  bytes. So a linked generation never pins the one before it.
 - **The exact finish** (`cp_exact.c`): re-stating a group is a pure function
   of its payload, compression, version trailer and key. A group whose four
   match the memo (two 64-bit hashes of the payload) takes the previous
   container, checked against the CRC the memo recorded.
 - **The asset groups** (`cachepack/cp_prevbuild.h`): every file the packer
   opens, stats or lists is noted (link-time wrappers of fopen, stat and
-  opendir, `torirspack_track.c`, so no reader can be missed), with its size
-  and mtime (a directory: its names). A group is taken whole from `<old>`
-  when the session's reads (layout, names, statements, the id state's
-  bytes), every earlier index's reads, its own index's other reads and the
-  reads under its own path (`<asset dir>/<file>.*`) are all the same: the
-  size-and-mtime trust sscompile already gives its sources.
+  opendir, `torirspack_track.c`; on a linker with no `--wrap`, macOS, the
+  same through `cp_track_hook.h`, force-included), with its size and mtime (a
+  directory: its names). A group is taken whole from `<old>` when the
+  session's reads (layout, names, statements, the ids in effect), every
+  earlier index's reads, its own index's other reads and the reads under its
+  own path (`<asset dir>/<file>.*`) are all the same: the size-and-mtime
+  trust sscompile already gives its sources.
+- **The server's gathered records** (`torirspack_server.c`): when the session
+  and everything the gathering read are the same, its bodies, bands and
+  defaults are read back from `<old>/pack.state.gathered`.
 - **The input manifest** (`torirs_pack_inputs.h`): an input `<old>/server`'s
   inputs.stat vouches for (same size and mtime) and its manifest lists takes
   the manifest's hash unread, the boot check's own rule.
 
-Not reused yet, so rebuilt every time: the config records (client index 2
-and the server's collection, ~20 + 15 s on Linux), the server output's
-scripts and spawns, and the writing of the two caches. An edit to a record
-rebuilds every index after the configs (the scripts compile against the
-records). On macOS (ld64 has no `--wrap`) the reads are not seen and no
-asset group is reused; the memo and the input manifest still are.
+Not reused yet: the config records when one changed (an edit to a record
+rebuilds index 2 and every index after it, and gathers again), and the server
+output's writing (its scripts, spawns and records are re-encoded every time,
+~3 s on Linux).
 
 ## Live reload from the server cache
 

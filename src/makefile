@@ -9363,9 +9363,17 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 # torirspack_incremental_check.sh). It edits the tree it is given:
 #   cp -a OSRS-Content/osrs-content /tmp/tree && make -C src test-torirspack-incremental \
 #       INCREMENTAL_CHECK_ARGS='/tmp/tree /tmp/incremental'
+# With rsync the default is a private copy under $(OBJ_DIR)/tmp/incremental,
+# synced (only what changed) on each run, as test-torirsserver-servcache-reload's.
+INCREMENTAL_CHECK_TREE = $(abspath $(OBJ_DIR))/tmp/incremental/tree
+INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENTAL_CHECK_TREE) \
+	$(abspath $(OBJ_DIR))/tmp/incremental/scratch)
 test-torirspack-incremental: torirspack sscompile
 	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
 		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
+	@if [ "$(word 1,$(INCREMENTAL_CHECK_ARGS))" = "$(INCREMENTAL_CHECK_TREE)" ]; then mkdir -p $(INCREMENTAL_CHECK_TREE) && \
+		echo "test-torirspack-incremental: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(INCREMENTAL_CHECK_TREE)/; fi
 	bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
 		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
 		$(word 2,$(INCREMENTAL_CHECK_ARGS))
@@ -10676,7 +10684,8 @@ torirspack-lib: $(TORIRSPACK_TOOLS)/libcachepack.a
 # moved. The packer was relinked on every `make torirspack`: 6 s of every map
 # editor RUN on a world on Windows (maped-world-pair), with nothing changed.
 $(TORIRSPACK_TOOLS)/libcachepack.a: torirspack-lib-force
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) \
+		CP_HOOK_CFLAGS="$(TORIRSPACK_HOOK)" $(TORIRSPACK_TOOLS)/libcachepack.a
 torirspack-lib-force:
 
 TORIRSPACK_BIN = $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX)
@@ -10693,12 +10702,19 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 # every fopen, stat and opendir of the packer goes through
 # torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
 # --wrap: there the tracking reports itself absent and nothing is reused.
+# There the compile-time hooks do it instead (cachepack/cp_track_hook.h,
+# force-included into the packer's sources and its library);
+# TORIRSPACK_HOOK=-include... on the command line tries them anywhere.
+TORIRSPACK_HOOK_FLAG = -include $(RSCACHE_DIR)/tools/cachepack/cp_track_hook.h
 ifeq ($(OS),Windows_NT)
 TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat64i32
+TORIRSPACK_HOOK ?=
 else ifeq ($(shell uname -s),Darwin)
 TORIRSPACK_WRAP =
+TORIRSPACK_HOOK ?= $(TORIRSPACK_HOOK_FLAG)
 else
 TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat
+TORIRSPACK_HOOK ?=
 endif
 # Every header those sources can reach, by directory, as sscompile's rule
 # lists its own (a one-command build writes no usable .d).
@@ -10711,8 +10727,9 @@ torirspack: $(TORIRSPACK_BIN)
 
 $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
-		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread $(TORIRSPACK_WRAP)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_HOOK) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
+		$(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
 # in one command: the tree's own world (the scripts torirsserver-scripts
