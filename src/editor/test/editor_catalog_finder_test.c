@@ -49,7 +49,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <unistd.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 static int g_checks;
 static int g_failed;
@@ -949,6 +951,19 @@ frames(int n)
         frame();
 }
 
+/** Sleep a couple of milliseconds between pumped frames, so a worker thread
+ *  the frames wait on gets the CPU on a loaded machine. */
+static void
+nap_ms(int ms)
+{
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    struct timespec nap = { 0, (long)ms * 1000L * 1000L };
+    nanosleep(&nap, NULL);
+#endif
+}
+
 static void
 activate(int widget)
 {
@@ -1205,23 +1220,22 @@ test_panels(const char* root)
     CHECK(g_chrome.widgets[list].iaux == 1 && strstr(g_chrome.widgets[list].label, "shapes"),
         "the results are a cells list with a header row");
     CHECK(find_widget(panel, TORIRS_CHROME_W_BUTTON, "Next page", 0) < 0, "no Next page button");
-    /* The catalog's warm build runs on its own thread, and the panel shows
-     * what is merged so far until it is done (re-asking every
-     * EDITOR_CATALOG_PARTIAL_REASK_MS): frame until the answer is from the
-     * whole index, 60 s at most. Three frames were not always enough on a
-     * loaded Windows machine: the checks below met an empty list, "index 0%
-     * read" (2026-12-13). */
+    frames(3);
+    /* The index is read on the catalog's warm thread: three frames are enough
+     * on an idle machine and not on one running the whole test table at once
+     * (tools/check_maped.py), where this read "0 loc so far, index 0% read".
+     * Pump until the answer is whole, for up to two minutes. */
     {
-        time_t const began = time(NULL);
-        frames(3);
-        while( (model = Editor_Catalog_Model(&g_ui)) != NULL && Editor_CatalogModelPartial(model)
-               && time(NULL) - began < 60 )
+        time_t const deadline = time(NULL) + 120;
+        model = Editor_Catalog_Model(&g_ui);
+        while( (!model || Editor_CatalogModelPartial(model) || Editor_CatalogModelViewCount(model) < FIXTURE_LOCS)
+               && time(NULL) < deadline )
         {
-            usleep(20 * 1000);
+            nap_ms(5);
             frame();
+            model = Editor_Catalog_Model(&g_ui);
         }
     }
-    model = Editor_Catalog_Model(&g_ui);
     CHECK(model && Editor_CatalogModelViewCount(model) == FIXTURE_LOCS, "the list is all %d locs (%d)", FIXTURE_LOCS,
         model ? Editor_CatalogModelViewCount(model) : -1);
     CHECK(strcmp(g_chrome.widgets[count_row].text, "1 to 100 of 150 loc") == 0, "the count: %s",

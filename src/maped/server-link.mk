@@ -18,6 +18,7 @@ test-editor-host-async:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -DTORIRS_MAPED_NO_EMBED=1 -o $(OBJ_DIR)/maped_async_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c editor/editor_host_remote.c \
+		torirsmaped/torirs_maped_links_codec.c \
 		torirsmaped/test/maped_async_test.c $(TORIRSMAPED_SOCKET_LIBS)
 	./$(OBJ_DIR)/maped_async_test
 test-editor: test-editor-host-async

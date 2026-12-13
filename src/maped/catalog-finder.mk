@@ -25,9 +25,9 @@ MAPED_CLIENT_SRCS += editor/editor_favourites.c editor/panels/edpanel_chips.c
 .PHONY: test-editor-catalog-finder
 test-editor-catalog-finder:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_catalog_finder_test editor/test/editor_catalog_finder_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_catalog_finder
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_catalog_finder_test $(OBJ_DIR)/tmp/editor_catalog_finder

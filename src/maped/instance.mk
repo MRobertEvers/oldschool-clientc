@@ -44,9 +44,9 @@ test-editor: test-editor-instance
 .PHONY: test-editor-instance-ops
 test-editor-instance-ops:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_instance_ops_test editor/test/editor_instance_ops_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_instance
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_instance_ops_test $(OBJ_DIR)/tmp/editor_instance

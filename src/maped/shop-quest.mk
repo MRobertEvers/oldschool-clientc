@@ -57,9 +57,9 @@ test-editor: test-editor-quest
 .PHONY: test-editor-shop-quest-panels
 test-editor-shop-quest-panels:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_shop_quest_panels_test editor/test/editor_shop_quest_panels_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_shop_quest
 	mkdir -p $(OBJ_DIR)/tmp/editor_shop_quest
 	./$(OBJ_DIR)/editor_shop_quest_panels_test $(abspath $(OBJ_DIR)/tmp/editor_shop_quest)

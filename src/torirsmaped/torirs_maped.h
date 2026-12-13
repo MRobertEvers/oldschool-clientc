@@ -211,6 +211,7 @@
 #include "editor/editor_host.h"
 #include "torirs_maped_buf.h"
 #include "torirs_maped_lanes.h"
+#include "torirs_maped_links.h"
 
 enum
 {
@@ -265,6 +266,13 @@ enum ToriRSMapEdFrameType
     TORIRSMAPED_REQ_SAVE = 19,
     TORIRSMAPED_REQ_SAVE_AS = 20,
     TORIRSMAPED_REQ_DOC_CREATE = 21,
+    /** The world this server serves (TORIRSMAPED_CAP_WORLD): asked right
+     *  after HELLO, answered with FACT_WORLD. */
+    TORIRSMAPED_REQ_WORLD = 22,
+    /** One editor-links lookup (TORIRSMAPED_CAP_LINKS,
+     *  torirs_maped_links.h TORIRSMAPED_LINKS_OP_*): answered with
+     *  FACT_LINKS. */
+    TORIRSMAPED_REQ_LINKS = 23,
 
     TORIRSMAPED_FACT_HELLO = 129,
     TORIRSMAPED_FACT_SQUARE_LIST = 130,
@@ -294,6 +302,19 @@ enum ToriRSMapEdFrameType
      *                          (torirs_maped_accounts.h) */
     /** A document's current text: the answer to DOC_OPEN. */
     TORIRSMAPED_FACT_DOC_TEXT = 139,
+    /** REQ_WORLD's answer:
+     *
+     *     u32 kind (EDITOR_HOST_WORLD_*), string world, string label,
+     *     string tree_rev, string content_root, string line
+     *
+     *  `world` is the served world's own name ("" for the tree or a labelled
+     *  revision with no folder), `label` the pack revconfig's name ("" none:
+     *  the tree), `tree_rev` the tree's revision (meta.ini), `content_root`
+     *  the server's content folder as the server sees it, `line` the sentence
+     *  it printed at start ("serving world torirs (OWN, writable): ..."). */
+    TORIRSMAPED_FACT_WORLD = 140,
+    /** REQ_LINKS's answer (torirs_maped_links.h, the wire section). */
+    TORIRSMAPED_FACT_LINKS = 141,
 };
 
 /** FACT_HELLO v2's capability bits: the optional bindings this server has. */
@@ -356,6 +377,16 @@ enum ToriRSMapEdCapability
      *  made the lane's own before it goes to a program outside the editor.
      *  A client sends LANE_HANDOUT only to a server with this bit. */
     TORIRSMAPED_CAP_LANE_HANDOUT = 4096,
+    /** REQ_WORLD / FACT_WORLD: the server says which world it serves. A
+     *  client asks only a server with this bit (an older server closes a
+     *  connection that sends a frame it does not know); without it the
+     *  client knows no world from the server and says so. HELLO itself is
+     *  unchanged, so an older client never sees FACT_WORLD. */
+    TORIRSMAPED_CAP_WORLD = 8192,
+    /** REQ_LINKS / FACT_LINKS: the editor-links lookups run here, against
+     *  this server's tree (torirs_maped_links.h). A client sends REQ_LINKS
+     *  only to a server with this bit. */
+    TORIRSMAPED_CAP_LINKS = 16384,
 };
 
 /** DOC_CREATE's template word: OR'ed onto the template, the fill joins the
@@ -787,6 +818,14 @@ struct ToriRSMapEd
     /** The asset catalog and square atlas (torirs_maped_catalog.h); built on
      *  its first query. */
     struct ToriRSMapEdCatalog* catalog;
+    /** The editor links' compile set and trigger index of this server's
+     *  world (torirs_maped_links.h, REQ_LINKS), read on the first question
+     *  and again after a save (`links_stale`). */
+    struct ToriRSMapEdCompileSet links_set;
+    struct ToriRSMapEdTriggerIndex links_index;
+    int links_loaded;
+    int links_stale;
+    char links_world[64];
     /** The content-relative files the saves of the request in hand wrote or
      *  removed (save_doc and the v1 square and spawn saves note them, once
      *  each); catalog_saved hands them to ToriRSMapEdCatalog_RefreshPaths

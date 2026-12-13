@@ -490,6 +490,15 @@ enum Editor_AllocWorldKind
 enum Editor_AllocWorldKind
 Editor_AllocSetActiveWorld(const char* content_dir);
 
+/** The active world as an editor SERVER said it (FACT_WORLD,
+ *  editor_host.h Editor_HostMapEdWorld): a window that edits through a
+ *  server in another process, or on another machine, takes the server's
+ *  word and reads no tree of its own. `world` "" for none. */
+void
+Editor_AllocAdoptWorld(
+    enum Editor_AllocWorldKind kind,
+    const char* world);
+
 /** The world whose folders the editor reads and writes, as
  *  Editor_AllocSetActiveWorld found it: the pack revconfig's name when
  *  configs/<name>/.revision marks a folder of its own ("torirs",

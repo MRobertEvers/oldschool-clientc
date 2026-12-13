@@ -15,6 +15,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
+#include "torirsmaped/torirs_maped_links.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -233,6 +234,175 @@ pump_until(
     return EDITOR_HOST_REQUEST_PENDING;
 }
 
+/** A FACT_WORLD body as a server writes it. */
+static uint32_t
+world_body(
+    uint8_t* out,
+    uint32_t kind,
+    const char* world,
+    const char* label,
+    const char* rev,
+    const char* root,
+    const char* line)
+{
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, kind);
+    ToriRSMapEd_PutString(&buf, world);
+    ToriRSMapEd_PutString(&buf, label);
+    ToriRSMapEd_PutString(&buf, rev);
+    ToriRSMapEd_PutString(&buf, root);
+    ToriRSMapEd_PutString(&buf, line);
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/** A FACT_LINKS body (OP_ENTITY): status OK, world torirs, one row. */
+static uint32_t
+links_body(
+    uint8_t* out,
+    const char* rel,
+    int line)
+{
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "torirs");
+    ToriRSMapEd_PutString(&buf, "");
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "[opnpc1,thistle_elder]");
+    ToriRSMapEd_PutString(&buf, "opnpc1");
+    ToriRSMapEd_PutString(&buf, "thistle_elder");
+    ToriRSMapEd_PutString(&buf, rel);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)line);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_SPECIFIC);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_OWN);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutString(&buf, "this world's own");
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/**
+ * A server with TORIRSMAPED_CAP_WORLD and _LINKS: the connect asks the world
+ * after HELLO and is ready only once it is answered; two link questions in
+ * flight, the first dropped by its asker before its answer comes (the
+ * selection changed) -- its answer is read off the wire and thrown away, the
+ * second's arrives whole.
+ */
+static void
+test_world_and_links(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_World said;
+    int server;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint32_t length;
+    int ready = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "world: connect begins");
+    server = accept(listener, NULL, NULL);
+    if( server < 0 )
+    {
+        printf("maped_async_test: accept failed\n");
+        exit(1);
+    }
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_HELLO, "world: HELLO first");
+    {
+        uint8_t hello[16];
+        ToriRSMapEd_WriteU32(hello, TORIRSMAPED_PROTO_VERSION);
+        ToriRSMapEd_WriteU32(hello + 4, 1);
+        ToriRSMapEd_WriteU32(hello + 8, 3);
+        ToriRSMapEd_WriteU32(hello + 12, TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS);
+        srv_frame(server, TORIRSMAPED_FACT_HELLO, hello, sizeof(hello));
+    }
+    for( int i = 0; i < 20 && ready == 0; i++ )
+    {
+        ready = Editor_HostMapEdConnectPoll(&host);
+        sleep_ms(5);
+    }
+    CHECK(ready == 0, "world: HELLO answered, but not ready until the world is");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_WORLD, "world: the client asked REQ_WORLD after HELLO");
+    length = world_body(body, 1, "torirs", "torirs", "osrs243", "/srv/content",
+        "serving world torirs (OWN, writable): saves go to configs/torirs/");
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_WORLD, body, length));
+    for( int i = 0; i < 200 && ready == 0; i++ )
+    {
+        ready = Editor_HostMapEdConnectPoll(&host);
+        if( ready == 0 )
+            sleep_ms(5);
+    }
+    CHECK(ready == 1, "world: connected once FACT_WORLD came");
+    CHECK(Editor_HostMapEdWorld(&host, &said) == 1, "world: the server said its world");
+    CHECK(said.kind == 1 && strcmp(said.world, "torirs") == 0 && strcmp(said.label, "torirs") == 0,
+        "world: kind own, world torirs, label torirs");
+    CHECK(strcmp(said.tree_rev, "osrs243") == 0 && strcmp(said.content_root, "/srv/content") == 0
+              && strstr(said.line, "OWN, writable") != NULL,
+        "world: the tree's revision, the server's root and its sentence");
+
+    {
+        struct ToriRSMapEdLinksQuery query;
+        struct ToriRSMapEdBuf payload;
+        struct ToriRSMapEdLinksAnswer* answer = calloc(1, sizeof(*answer));
+        uint32_t stale;
+        uint32_t fresh;
+        const uint8_t* reply = NULL;
+        uint32_t reply_length = 0;
+
+        memset(&query, 0, sizeof(query));
+        query.op = TORIRSMAPED_LINKS_OP_ENTITY;
+        snprintf(query.type, sizeof(query.type), "npc");
+        snprintf(query.name, sizeof(query.name), "thistle_elder");
+        memset(&payload, 0, sizeof(payload));
+        ToriRSMapEd_LinksQueryEncode(&payload, &query);
+        stale = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+        fresh = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+        ToriRSMapEd_BufFree(&payload);
+        CHECK(stale != 0 && fresh != 0 && stale != fresh, "links: two questions in flight");
+        /* The selection changed: the asker drops the first before it is
+         * answered. */
+        Editor_HostMapEdRequestRelease(&host, stale);
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: the server read the first question");
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: and the second");
+        length = links_body(body, "server/scripts/torirs/old.rs2", 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
+        length = links_body(body,
+            "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", 34);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
+        CHECK(pump_until(&host, fresh) == EDITOR_HOST_REQUEST_DONE, "links: the second answer arrives");
+        CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "links: the dropped one's answer was read and thrown away");
+        (void)Editor_HostMapEdRequestPoll(&host, fresh, &reply, &reply_length);
+        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, reply, reply_length, answer) == 1,
+            "links: FACT_LINKS decodes");
+        CHECK(answer && answer->status == EDITOR_HOST_OK && strcmp(answer->world, "torirs") == 0 && answer->count == 1,
+            "links: status OK, world torirs, one row");
+        CHECK(answer && answer->count == 1 && answer->rows[0].line == 34 && answer->rows[0].effective
+                  && strstr(answer->rows[0].rel, "quest_thistlewick.rs2") != NULL,
+            "links: the row is the second answer's, not the dropped one's (quest_thistlewick.rs2:34)");
+        Editor_HostMapEdRequestRelease(&host, fresh);
+        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, body, length - 1, answer) == 0
+                  && answer->count == 0 && answer->status == EDITOR_HOST_IO_ERROR,
+            "links: a short FACT_LINKS is malformed, not rows");
+        ToriRSMapEd_LinksAnswerFree(answer);
+        free(answer);
+    }
+    Editor_HostClose(&host);
+    close(server);
+}
+
 int
 main(void)
 {
@@ -299,6 +469,14 @@ main(void)
     }
     CHECK(Editor_HostMapEdClientId(&host) == 7, "the HELLO's client id was taken");
     CHECK(Editor_HostMapEdWritable(&host) == 1, "the HELLO's writable was taken");
+    {
+        /* New client, older server (no TORIRSMAPED_CAP_WORLD): connected on
+         * HELLO alone, no REQ_WORLD sent (an older server closes on a frame
+         * it does not know: the next request it reads below is SAVE_ALL), and
+         * no world is known from it. */
+        struct EditorHost_World said;
+        CHECK(Editor_HostMapEdWorld(&host, &said) == 0, "an older server says no world, and none is invented");
+    }
 
     /* ---- two in flight, answered together behind a broadcast, polled out
      *      of order ---- */
@@ -413,6 +591,9 @@ main(void)
         CHECK(Editor_HostMapEdStatusTake(&host, sink_state.asked_inside, &status, &extra) == 1 && extra == 9,
             "with its answer");
     }
+
+    /* ---- a server that says its world, and answers links ---- */
+    test_world_and_links(port, listener);
 
     /* ---- the connection drops: everything in flight fails at once ---- */
     {

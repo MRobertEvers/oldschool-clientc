@@ -172,6 +172,12 @@ struct maped_remote
     uint32_t client_id;
     /** FACT_HELLO v2's capability bits. */
     uint32_t capabilities;
+    /** FACT_WORLD (TORIRSMAPED_CAP_WORLD), asked right after HELLO: what the
+     *  server serves. `world_said` 0 for an older server. `world_ticket` the
+     *  asynchronous connect's question, until it is answered (0 none). */
+    int world_said;
+    struct EditorHost_World world;
+    uint32_t world_ticket;
     /** The newest FACT_CATALOG_SQUARES_CHANGED payload DrainFacts saw, kept
      *  until Editor_HostMapEdCatalogSquaresChanged takes it (only the newest
      *  matters: each one is a whole atlas). NULL when none is pending. */
@@ -580,6 +586,10 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_CATALOG_USES;
     if( request == TORIRSMAPED_REQ_LANE_HANDOUT )
         return TORIRSMAPED_FACT_LANE_HANDED_OUT;
+    if( request == TORIRSMAPED_REQ_WORLD )
+        return TORIRSMAPED_FACT_WORLD;
+    if( request == TORIRSMAPED_REQ_LINKS )
+        return TORIRSMAPED_FACT_LINKS;
     if( request == TORIRSMAPED_REQ_STATE_SET || request == TORIRSMAPED_REQ_BYE )
         return 0;
     if( request >= TORIRSMAPED_REQ_LIVE_RANGE_FIRST && request <= TORIRSMAPED_REQ_LIVE_RANGE_LAST )
@@ -625,6 +635,8 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_SQUARES, "CATALOG_SQUARES" },
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
         { TORIRSMAPED_REQ_LANE_HANDOUT, "LANE_HANDOUT" },
+        { TORIRSMAPED_REQ_WORLD, "WORLD" },
+        { TORIRSMAPED_REQ_LINKS, "LINKS" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         if( names[i].type == request )
@@ -1017,7 +1029,18 @@ await_ticket(
     if( record->state != EDITOR_HOST_REQUEST_DONE )
     {
         remote->sync_ticket = 0;
-        pending_clear(record);
+        if( record->awaiting )
+        {
+            /* Timed out, but its answer still comes: the record stays,
+             * released, so the pump takes that answer off the wire. Clearing
+             * it handed the late answer to the next request ("answered frame
+             * 162 where LINKS expected", an abort; 2026-12-13). */
+            record->released = 1;
+            ToriMem_Free(ToriMem_Editor(), record->reply);
+            record->reply = NULL;
+        }
+        else
+            pending_clear(record);
         return NULL;
     }
     *out_type = record->want;
@@ -1508,10 +1531,42 @@ hello_decode(
     return 1;
 }
 
+/** FACT_WORLD into the connection's fields; 0 when it is malformed. */
+static int
+world_decode(
+    struct maped_remote* remote,
+    const uint8_t* fact,
+    uint32_t fact_length)
+{
+    struct ToriRSMapEdReader reader;
+    struct EditorHost_World* world = &remote->world;
+
+    remote->world_said = 0;
+    memset(world, 0, sizeof(*world));
+    if( !fact )
+        return 0;
+    ToriRSMapEd_ReaderInit(&reader, fact, fact_length);
+    world->kind = (int)ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetString(&reader, world->world, sizeof(world->world));
+    ToriRSMapEd_GetString(&reader, world->label, sizeof(world->label));
+    ToriRSMapEd_GetString(&reader, world->tree_rev, sizeof(world->tree_rev));
+    ToriRSMapEd_GetString(&reader, world->content_root, sizeof(world->content_root));
+    ToriRSMapEd_GetString(&reader, world->line, sizeof(world->line));
+    /* Trailing fields a newer server adds are read past, as FACT_HELLO's are. */
+    if( reader.bad )
+    {
+        memset(world, 0, sizeof(*world));
+        return 0;
+    }
+    remote->world_said = 1;
+    return 1;
+}
+
 /** The HELLO round trip: proves the wire before the editor builds on it,
  *  learns whether the server can save its tree, and settles which Client
  *  (session group) this connection belongs to — `group` 0 asks for a fresh
- *  one, anything else joins that group's state relay. */
+ *  one, anything else joins that group's state relay. A server that can say
+ *  which world it serves (TORIRSMAPED_CAP_WORLD) is asked that too. */
 static int
 hello(
     struct maped_remote* remote,
@@ -1528,6 +1583,13 @@ hello(
     if( !fact )
         return 0;
     ok = hello_decode(remote, fact, fact_length);
+    reply_done(remote);
+    if( !ok || !(remote->capabilities & TORIRSMAPED_CAP_WORLD) )
+        return ok;
+    fact = request_await(remote, TORIRSMAPED_REQ_WORLD, NULL, 0, &fact_length);
+    if( !fact )
+        return 0;
+    ok = world_decode(remote, fact, fact_length);
     reply_done(remote);
     return ok;
 }
@@ -1782,6 +1844,20 @@ uint32_t
 Editor_HostMapEdClientId(const struct EditorHost* host)
 {
     return as_remote(host)->client_id;
+}
+
+int
+Editor_HostMapEdWorld(
+    const struct EditorHost* host,
+    struct EditorHost_World* out)
+{
+    const struct maped_remote* remote = as_remote(host);
+
+    assert(out);
+    if( !remote->world_said )
+        return 0;
+    *out = remote->world;
+    return 1;
 }
 
 uint32_t
@@ -3407,15 +3483,40 @@ Editor_HostMapEdConnectPoll(struct EditorHost* host)
     struct remote_pending* record;
     int ok;
 
-    if( remote->hello_ticket == 0 )
+    if( remote->hello_ticket == 0 && remote->world_ticket == 0 )
         return remote->link_dead ? -1 : 1;
     (void)pump_frames(remote, NULL, 1, NULL);
-    record = caller_record(remote, remote->hello_ticket);
+    if( remote->hello_ticket != 0 )
+    {
+        record = caller_record(remote, remote->hello_ticket);
+        if( record->state == EDITOR_HOST_REQUEST_PENDING )
+            return 0;
+        ok = record->state == EDITOR_HOST_REQUEST_DONE && hello_decode(remote, record->reply, record->reply_length);
+        pending_clear(record);
+        remote->hello_ticket = 0;
+        if( !ok )
+        {
+            remote->link_dead = 1;
+            return -1;
+        }
+        /* The world before the editor opens on it: the window adopts what
+         * the server serves, and refuses a server that serves another. */
+        if( !(remote->capabilities & TORIRSMAPED_CAP_WORLD) )
+            return 1;
+        remote->world_ticket = request_begin(remote, TORIRSMAPED_REQ_WORLD, NULL, 0, REMOTE_CONNECT_TIMEOUT_MS, 0);
+        if( remote->world_ticket == 0 )
+        {
+            remote->link_dead = 1;
+            return -1;
+        }
+        return 0;
+    }
+    record = caller_record(remote, remote->world_ticket);
     if( record->state == EDITOR_HOST_REQUEST_PENDING )
         return 0;
-    ok = record->state == EDITOR_HOST_REQUEST_DONE && hello_decode(remote, record->reply, record->reply_length);
+    ok = record->state == EDITOR_HOST_REQUEST_DONE && world_decode(remote, record->reply, record->reply_length);
     pending_clear(record);
-    remote->hello_ticket = 0;
+    remote->world_ticket = 0;
     if( !ok )
     {
         remote->link_dead = 1;

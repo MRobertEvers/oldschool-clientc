@@ -58,7 +58,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <unistd.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 static int g_checks;
 static int g_failed;
@@ -890,6 +892,19 @@ test_runtime(void)
     g_editor.capabilities &= ~(uint32_t)TORIRSMAPED_CAP_MAP_INSTANCE;
 }
 
+/** Sleep a couple of milliseconds between pumped frames, so a worker thread
+ *  the frames wait on gets the CPU on a loaded machine. */
+static void
+nap_ms(int ms)
+{
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    struct timespec nap = { 0, (long)ms * 1000L * 1000L };
+    nanosleep(&nap, NULL);
+#endif
+}
+
 int
 main(
     int argc,
@@ -928,22 +943,23 @@ main(
     g_ui.hooks.open_square = fake_open_square;
     Editor_UiRegisterToolsPanels(&g_ui);
     Editor_UiSetVisible(&g_ui, 1);
-    /* The Squares panel asks for the atlas without waiting (SQUARES_NOWAIT)
-     * and gets it once the catalog's warm build, on its own thread, is done:
-     * frame until then. Four frames were not always enough on a loaded
-     * Windows machine ("the picker has no atlas", 2026-12-12). */
+    for( int i = 0; i < 4; i++ )
+        frame();
+    /* The picker's atlas is the catalog's answer, read on its warm thread:
+     * four frames are enough on an idle machine and not on one running the
+     * whole test table at once (tools/check_maped.py). Pump until it is
+     * there, for up to two minutes. */
     {
-        time_t const began = time(NULL);
-        for( int i = 0; i < 4 || (!edp_squares_picker(&g_ui) && time(NULL) - began < 60); i++ )
+        time_t const deadline = time(NULL) + 120;
+        while( !edp_squares_picker(&g_ui) && time(NULL) < deadline )
         {
+            nap_ms(5);
             frame();
-            if( i >= 4 )
-                usleep(20 * 1000);
         }
     }
     if( !edp_squares_picker(&g_ui) )
     {
-        printf("FAIL: the picker has no atlas (60 s of frames)\n");
+        printf("FAIL: the picker has no atlas\n");
         return 1;
     }
 

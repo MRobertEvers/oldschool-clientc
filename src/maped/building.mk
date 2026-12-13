@@ -22,9 +22,9 @@ MAPED_CLIENT_SRCS += editor/editor_building.c editor/panels/edpanel_ops_building
 .PHONY: test-editor-building
 test-editor-building:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_building_test editor/test/editor_building_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_building_test
 
 test-editor: test-editor-building
