@@ -13,6 +13,7 @@
  *   make -C src test-torirsserver-dap
  */
 #include "torirs_server.h"
+#include "torirs_server_content.h"
 #include "torirs_server_control.h"
 #include "torirs_server_debug.h"
 #include "torirs_server_scene.h"
@@ -303,12 +304,19 @@ take_message(void)
     return 1;
 }
 
+/* The fake editor's end of the control link (below), -1 while none. */
+static int g_ed_fd;
+
 static void
 pump_once(void)
 {
     char buf[65536];
     int n;
 
+    /* With an editor on the control link, its tick boundary runs too: its
+     * answers reach the debugger as they would in the server's loop. */
+    if( g_ed_fd >= 0 )
+        ToriRSServer_ControlTick(&srv);
     ToriRSServer_DebugPump(&srv);
     while( (n = sock_read(g_fd, buf, sizeof(buf))) > 0 )
     {
@@ -938,6 +946,708 @@ open_debugger(const char* token)
             return candidate;
     }
     return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* A fake editor on the control link (docs/SCRIPT_DEBUGGER.md §10)     */
+/* ------------------------------------------------------------------ */
+
+static int g_ed_fd = -1;
+static uint8_t g_ed_in[1 << 18];
+static size_t g_ed_len;
+
+struct EdBuf
+{
+    uint8_t data[4096];
+    uint32_t len;
+};
+
+static void
+ed_u32(
+    struct EdBuf* b,
+    uint32_t v)
+{
+    assert(b->len + 4 <= sizeof(b->data));
+    b->data[b->len++] = (uint8_t)(v & 0xff);
+    b->data[b->len++] = (uint8_t)((v >> 8) & 0xff);
+    b->data[b->len++] = (uint8_t)((v >> 16) & 0xff);
+    b->data[b->len++] = (uint8_t)((v >> 24) & 0xff);
+}
+
+static void
+ed_str(
+    struct EdBuf* b,
+    const char* s)
+{
+    uint32_t n = (uint32_t)strlen(s);
+
+    ed_u32(b, n);
+    assert(b->len + n <= sizeof(b->data));
+    memcpy(b->data + b->len, s, n);
+    b->len += n;
+}
+
+static uint32_t
+ed_get_u32(const uint8_t* p)
+{
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static void
+ed_send(
+    uint32_t type,
+    const struct EdBuf* payload)
+{
+    /* One write: a header and a payload sent apart can wait out a delayed
+     * ACK (Nagle), and the server would see half a frame for 40 ms. */
+    uint8_t frame[8 + sizeof(payload->data)];
+    uint32_t len = payload ? payload->len : 0;
+
+    frame[0] = (uint8_t)type;
+    frame[1] = (uint8_t)(type >> 8);
+    frame[2] = (uint8_t)(type >> 16);
+    frame[3] = (uint8_t)(type >> 24);
+    frame[4] = (uint8_t)len;
+    frame[5] = (uint8_t)(len >> 8);
+    frame[6] = (uint8_t)(len >> 16);
+    frame[7] = (uint8_t)(len >> 24);
+    if( len )
+        memcpy(frame + 8, payload->data, len);
+    assert(sock_write(g_ed_fd, (const char*)frame, 8 + len) == (int)(8 + len));
+}
+
+/* One pass of the server's loop: its control link at the tick boundary,
+ * then the DAP sockets; and what the editor's socket got. */
+static void
+ed_pump(void)
+{
+    char buf[65536];
+    int n;
+
+    ToriRSServer_ControlTick(&srv);
+    ToriRSServer_DebugPump(&srv);
+    while( (n = sock_read(g_ed_fd, buf, sizeof(buf))) > 0 )
+    {
+        assert(g_ed_len + (size_t)n < sizeof(g_ed_in));
+        memcpy(g_ed_in + g_ed_len, buf, (size_t)n);
+        g_ed_len += (size_t)n;
+    }
+}
+
+/* Take the first frame of `type` the editor got (others stay), its payload
+ * into `out`; pumping until it comes. 0 when it never does. */
+static int
+ed_await(
+    uint32_t type,
+    uint8_t* out,
+    uint32_t cap,
+    uint32_t* out_len)
+{
+    for( int spins = 0; spins < 3000; spins++ )
+    {
+        size_t at = 0;
+
+        while( at + 8 <= g_ed_len )
+        {
+            uint32_t t = ed_get_u32(g_ed_in + at);
+            uint32_t len = ed_get_u32(g_ed_in + at + 4);
+
+            if( at + 8 + len > g_ed_len )
+                break;
+            if( t == type )
+            {
+                assert(len <= cap);
+                memcpy(out, g_ed_in + at + 8, len);
+                *out_len = len;
+                memmove(g_ed_in + at, g_ed_in + at + 8 + len, g_ed_len - at - 8 - len);
+                g_ed_len -= 8 + len;
+                return 1;
+            }
+            at += 8 + len;
+        }
+        ed_pump();
+        if( spins > 50 )
+        {
+            struct timespec ts = { 0, 1000000 };
+
+            nanosleep(&ts, NULL);
+        }
+    }
+    return 0;
+}
+
+/* CTL_FACT_DEBUG_STATE's counts: clients, generation, threads, zones, waiting. */
+static void
+ed_debug_counts(
+    const uint8_t* p,
+    uint32_t len,
+    uint32_t out[5])
+{
+    uint32_t at = 0;
+    uint32_t rows;
+
+#define ED_U32() (at + 4 <= len ? (at += 4, ed_get_u32(p + at - 4)) : 0)
+#define ED_STR() (at + 4 <= len ? (at += 4 + ed_get_u32(p + at)) : 0)
+    out[0] = ED_U32();
+    out[1] = ED_U32();
+    (void)ED_U32();
+    out[2] = ED_U32();
+    rows = out[2] < TORIRSSERVER_CTL_DEBUG_ROWS ? out[2] : TORIRSSERVER_CTL_DEBUG_ROWS;
+    for( uint32_t i = 0; i < rows; i++ )
+    {
+        (void)ED_U32();
+        (void)ED_U32();
+        (void)ED_U32();
+        (void)ED_STR();
+        (void)ED_STR();
+        (void)ED_U32();
+        (void)ED_U32();
+        (void)ED_U32();
+        (void)ED_U32();
+    }
+    out[3] = ED_U32();
+    rows = out[3] < TORIRSSERVER_CTL_DEBUG_ROWS ? out[3] : TORIRSSERVER_CTL_DEBUG_ROWS;
+    for( uint32_t i = 0; i < 3 * rows; i++ )
+        (void)ED_U32();
+    out[4] = ED_U32();
+#undef ED_U32
+#undef ED_STR
+}
+
+/* The newest debug state the editor holds (after a few pumps). */
+static int
+ed_latest_counts(uint32_t out[5])
+{
+    uint8_t p[1 << 16];
+    uint32_t len = 0;
+    int got = 0;
+
+    for( int i = 0; i < 5; i++ )
+        ed_pump();
+    while( ed_await(TORIRSSERVER_CTL_FACT_DEBUG_STATE, p, sizeof(p), &len) )
+    {
+        got = 1;
+        ed_debug_counts(p, len, out);
+        /* the rest, if any, without waiting long */
+        {
+            size_t at = 0;
+            int more = 0;
+
+            while( at + 8 <= g_ed_len )
+            {
+                uint32_t n = ed_get_u32(g_ed_in + at + 4);
+
+                more |= ed_get_u32(g_ed_in + at) == TORIRSSERVER_CTL_FACT_DEBUG_STATE;
+                at += 8 + n;
+            }
+            if( !more )
+                break;
+        }
+    }
+    return got;
+}
+
+/* Connect the fake editor to the control link and say HELLO version 3. */
+static int
+ed_connect(int port_base)
+{
+    struct sockaddr_in addr;
+    int lfd = (int)socket(AF_INET, SOCK_STREAM, 0);
+    int sfd;
+    int port = 0;
+    struct EdBuf hello;
+    uint8_t answer[256];
+    uint32_t len = 0;
+
+    assert(lfd >= 0);
+    for( int attempt = 0; attempt < 50 && !port; attempt++ )
+    {
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons((uint16_t)(port_base + attempt));
+        if( bind(lfd, (struct sockaddr*)&addr, sizeof(addr)) == 0 && listen(lfd, 1) == 0 )
+            port = port_base + attempt;
+    }
+    if( !port )
+        return 0;
+    g_ed_fd = connect_to(port);
+    sfd = (int)accept(lfd, NULL, NULL);
+    sock_close(lfd);
+    if( sfd < 0 )
+        return 0;
+    /* The first byte (0xED) is the connection layer's; the link starts after
+     * it. The link keeps its own copy of the descriptor. */
+    if( !ToriRSServer_ControlAdopt(sfd, 0) )
+        return 0;
+    sock_close(sfd);
+    g_ed_len = 0;
+    memset(&hello, 0, sizeof(hello));
+    ed_u32(&hello, 3);
+    ed_str(&hello, "");
+    ed_send(TORIRSSERVER_CTL_HELLO, &hello);
+    if( !ed_await(TORIRSSERVER_CTL_FACT_HELLO, answer, sizeof(answer), &len) || len < 8 )
+        return 0;
+    return ed_get_u32(answer) == 3 && ed_get_u32(answer + 4) == 1;
+}
+
+/* The editor answers repack `request`. */
+static void
+ed_repack_done(
+    uint32_t request,
+    uint32_t outcome,
+    const char* message,
+    const char* row)
+{
+    struct EdBuf b;
+
+    memset(&b, 0, sizeof(b));
+    ed_u32(&b, request);
+    ed_u32(&b, outcome);
+    ed_u32(&b, 7);
+    ed_str(&b, message);
+    ed_u32(&b, row ? 1u : 0u);
+    if( row )
+        ed_str(&b, row);
+    ed_send(TORIRSSERVER_CTL_REPACK_DONE, &b);
+}
+
+/* The editor's next repack request: its number and scope; 0 when none came. */
+static uint32_t
+ed_repack_request(uint32_t* out_scope)
+{
+    uint8_t p[512];
+    uint32_t len = 0;
+
+    if( !ed_await(TORIRSSERVER_CTL_FACT_REPACK_REQ, p, sizeof(p), &len) || len < 8 )
+        return 0;
+    *out_scope = ed_get_u32(p + 4);
+    return ed_get_u32(p);
+}
+
+/* Send `attach` with `args` and wait for the `initialized` event only (the
+ * response may be held for a repack). */
+static int
+attach_begin(const char* args)
+{
+    send_request("attach", args);
+    return await("event", "initialized");
+}
+
+/* k_source_v2 with dbg_inner's first statement giving $pad `value`: the same
+ * lines, another body. */
+static void
+fixture_pad(
+    int value,
+    char* out,
+    size_t cap)
+{
+    const char* at = strstr(k_source_v2, "def_int $pad = 1;");
+
+    assert(at);
+    snprintf(out, cap, "%.*sdef_int $pad = %d;%s", (int)(at - k_source_v2), k_source_v2, value,
+             at + strlen("def_int $pad = 1;"));
+}
+
+/* Connect and initialize a client; it is the one in use. */
+static int
+client_start(
+    struct TestClient* c,
+    int port)
+{
+    memset(c, 0, sizeof(*c));
+    c->in = malloc(sizeof(g_in));
+    assert(c->in);
+    c->fd = connect_to(port);
+    c->seq = 1;
+    client_use(c);
+    return call("initialize", "{\"adapterID\":\"torirs\",\"linesStartAt1\":true}");
+}
+
+/* The attach response's body.repack.outcome. */
+static int
+repack_outcome_is(const char* word)
+{
+    char text[64] = "";
+
+    body_str("repack.outcome", text, sizeof(text));
+    if( strcmp(text, word) != 0 )
+        printf("  (repack outcome '%s', expected '%s': %s)\n", text, word, g_msg);
+    return strcmp(text, word) == 0;
+}
+
+/* An `output` event whose text holds `needle`, from what came or comes. */
+static int
+await_output(const char* needle)
+{
+    char text[512];
+
+    while( await("event", "output") )
+    {
+        body_str("output", text, sizeof(text));
+        if( strstr(text, needle) )
+            return 1;
+    }
+    return 0;
+}
+
+/* The script table as it is in `out_dir` after the fixture was written. */
+static int
+reload_fixture(const char* out_dir)
+{
+    char why[512] = "";
+    int changed = 0;
+
+    if( !recompile_fixture(out_dir) )
+        return 0;
+    if( !ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)) )
+    {
+        printf("  (reload refused: %s)\n", why);
+        return 0;
+    }
+    return 1;
+}
+
+/*
+ * The design's step 4, "Debugger integration": a repack on launch through an
+ * editor on the control link (applied, failed with its compile error, handed
+ * back, a full Submit, nothing to do, the editor gone, no editor), the debug
+ * state reaching the editor, two clients told of the reload, a Submit while
+ * stepping, a spawn removed under a held npc (frozen zones, Apply now and on
+ * resume), and a script file deleted under a paused thread.
+ */
+static void
+debugger_and_editor(const char* out_dir)
+{
+    struct TestClient a;
+    struct TestClient b;
+    char args[1024];
+    char text[640];
+    char v3[4096];
+    char v4[4096];
+    int dport;
+    int bp_line = 3; /* v2..v4 dbg_inner: def_int $b = calc($a * 2); after $pad */
+    uint32_t counts[5];
+    uint32_t scope = 9;
+    uint32_t request;
+
+    printf("repack on launch, through an editor on the control link\n");
+    backlog_clear();
+    g_in_len = 0;
+    dport = open_debugger(NULL);
+    CHECK(dport != 0, "a debugger listens");
+    if( !dport )
+        return;
+
+    /* No editor attached: the session starts on the scripts as built. */
+    CHECK(client_start(&a, dport), "client A initializes");
+    CHECK(call("attach", "{}"), "with no editor attached, attach answers at once");
+    CHECK(repack_outcome_is("noEditor"), "and says nothing was repacked");
+    CHECK(await_output("nothing was repacked"), "in the Debug Console too");
+    CHECK(call("attach", "{\"repack\":false}") && repack_outcome_is("off"), "\"repack\": false skips it");
+    CHECK(call("configurationDone", NULL), "configurationDone");
+
+    CHECK(ed_connect(47650), "an editor attaches on the control link, version 3");
+    CHECK(ed_latest_counts(counts) && counts[0] == 1, "the debug state reaches the editor: one DAP client");
+
+    /* Applied: B launches; its breakpoint is in a file newer than the build. */
+    /* Each edit a different length: sscompile recompiles a file whose size or
+     * mtime moved, and on Windows the mtime is whole seconds. */
+    fixture_pad(55, v3, sizeof(v3));
+    CHECK(client_start(&b, dport), "client B initializes");
+    CHECK(attach_begin("{}"), "B attaches: `initialized` comes before the answer");
+    request = ed_repack_request(&scope);
+    CHECK(request > 0 && scope == 1, "the editor is asked for a scripts-only Submit");
+    CHECK(set_lines(g_src_path, &bp_line, 1, v3) && !answer_verified(0),
+          "B's breakpoint in the edited file waits for the repack");
+    write_fixture(v3);
+    CHECK(reload_fixture(out_dir), "the editor builds and reloads the edit");
+    ed_repack_done(request, TORIRSSERVER_REPACK_LIVE, "Submit #1 (scripts only) applied live", NULL);
+    CHECK(await("event", "breakpoint") &&
+              ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonPath(&g_doc, 0, "body.breakpoint.verified"), 0),
+          "B's breakpoint binds with the reload");
+    CHECK(await("event", "torirs/scriptsReloaded"), "B is told the scripts reloaded");
+    CHECK(await("response", "attach") &&
+              ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 0) &&
+              repack_outcome_is("applied"),
+          "then B's attach answers: applied");
+    client_use(&a);
+    CHECK(await("event", "torirs/scriptsReloaded"), "client A, attached beside it, is told of the reload too");
+    client_use(&b);
+    CHECK(call("configurationDone", NULL), "B's configurationDone");
+    CHECK(ed_latest_counts(counts) && counts[0] == 2, "the editor hears two DAP clients");
+
+    printf("a Submit while stepping\n");
+    backlog_clear();
+    CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "B runs the script");
+    {
+        int t = await_stopped("breakpoint");
+        int line = 0;
+        int frame_id = 0;
+        char nm[160];
+
+        top_frame(t, nm, sizeof(nm), &line, &frame_id);
+        CHECK(line == bp_line && variable(locals_ref(frame_id), "$pad") == 55,
+              "the launch's repack is what runs: the edited text");
+        CHECK(ed_latest_counts(counts) && counts[2] >= 1, "the editor hears of the held thread");
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+        CHECK(call("next", args) && await_stopped("step") == t, "step");
+        fixture_pad(999, v4, sizeof(v4));
+        write_fixture(v4);
+        CHECK(reload_fixture(out_dir), "a Submit from the editor while the thread is stepping");
+        CHECK(held_count() == 1, "the stepping thread is still held, on its own generation");
+        CHECK(call("next", args) && await_stopped("step") == t, "it steps on");
+        top_frame(t, nm, sizeof(nm), &line, &frame_id);
+        CHECK(strstr(nm, "previous build") != NULL, "its frame says it runs the previous build");
+        CHECK(variable(locals_ref(frame_id), "$pad") == 55, "and it still runs the text it started in");
+        CHECK(call("continue", args), "continue");
+        pump_some();
+        CHECK(held_count() == 0, "it finishes on its generation");
+        /* B's breakpoint was set against v3's text: unverified on v4 until
+         * its client sends the file's new checksum, which the extension's
+         * relay does on torirs/scriptsReloaded. */
+        CHECK(set_lines(g_src_path, &bp_line, 1, v4) && answer_verified(0),
+              "the breakpoint, re-sent with the file's new checksum, binds in the new build");
+        backlog_clear();
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_outer\",\"stopOnEntry\":false}"), "the next trigger");
+        t = await_stopped("breakpoint");
+        top_frame(t, nm, sizeof(nm), &line, &frame_id);
+        CHECK(line == bp_line && variable(locals_ref(frame_id), "$pad") == 999,
+              "runs the new text and stops at the re-bound breakpoint");
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+        CHECK(call("continue", args), "continue");
+        pump_some();
+    }
+
+    printf("a repack that fails, is handed back, or finds nothing to do\n");
+    client_close(&a);
+    pump_some();
+    {
+        struct TestClient c;
+
+        CHECK(client_start(&c, dport), "client C initializes");
+        CHECK(attach_begin("{}"), "C attaches");
+        request = ed_repack_request(&scope);
+        CHECK(request > 0, "the editor is asked");
+        ed_repack_done(request, TORIRSSERVER_REPACK_FAILED,
+                       "Submit #2 (scripts only) failed at the build step after 0.4 s: src/dbg.rs2:3: unknown command",
+                       "src/dbg.rs2:3: unknown command 'frob'");
+        CHECK(await("response", "attach"), "C's attach is answered");
+        CHECK(!ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 1),
+              "a failed repack refuses the launch: no silent start on stale scripts");
+        CHECK(repack_outcome_is("failed"), "outcome failed");
+        body_str("repack.diagnostics.0.file", text, sizeof(text));
+        CHECK(strcmp(text, "src/dbg.rs2") == 0 && body_int("repack.diagnostics.0.line") == 3,
+              "the compile error's file and line, for Open file");
+        ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "message"), text, sizeof(text));
+        CHECK(strstr(text, "repack failed") != NULL, "the message says the session did not start");
+        CHECK(await_output("unknown command 'frob'"), "the diagnostic is in the Debug Console");
+        client_close(&c);
+        pump_some();
+
+        CHECK(client_start(&c, dport), "client C again");
+        CHECK(attach_begin("{}"), "C attaches");
+        request = ed_repack_request(&scope);
+        ed_repack_done(request, TORIRSSERVER_REPACK_HANDED_BACK, "Submit #3 (scripts only) did not run",
+                       "square m50_50 saved since the last Submit");
+        CHECK(await("response", "attach") &&
+                  !ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 1) &&
+                  repack_outcome_is("handedBack"),
+              "a handed-back repack refuses the launch with the choice");
+        body_str("repack.pending.0", text, sizeof(text));
+        CHECK(strcmp(text, "square m50_50 saved since the last Submit") == 0, "naming what is pending");
+        ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "message"), text, sizeof(text));
+        CHECK(strstr(text, "\"repack\": \"everything\"") != NULL && strstr(text, "\"repack\": false") != NULL,
+              "and the two ways on");
+        client_close(&c);
+        pump_some();
+
+        CHECK(client_start(&c, dport), "client C again");
+        CHECK(attach_begin("{\"repack\":\"everything\"}"), "C chooses Submit everything");
+        request = ed_repack_request(&scope);
+        CHECK(request > 0 && scope == 0, "the editor is asked for a full Submit");
+        ed_repack_done(request, TORIRSSERVER_REPACK_NO_CHANGE, "Submit #4 (everything) changed nothing", NULL);
+        CHECK(await("response", "attach") &&
+                  ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 0) &&
+                  repack_outcome_is("nothingToDo"),
+              "nothing to do: the session starts");
+        client_close(&c);
+        pump_some();
+
+        CHECK(client_start(&c, dport), "client C again");
+        CHECK(attach_begin("{}"), "C attaches");
+        request = ed_repack_request(&scope);
+        CHECK(request > 0, "the editor is asked");
+        sock_close(g_ed_fd);
+        g_ed_fd = -1;
+        for( int i = 0; i < 20; i++ )
+            ToriRSServer_ControlTick(&srv);
+        CHECK(await("response", "attach") &&
+                  ToriRSServer_DJsonBool(&g_doc, ToriRSServer_DJsonGet(&g_doc, 0, "success"), 0) &&
+                  repack_outcome_is("editorGone"),
+              "the editor's link closing answers it: the scripts as built, said so");
+        client_close(&c);
+        pump_some();
+    }
+
+    printf("frozen zones: a spawn removed under a held npc\n");
+    CHECK(ed_connect(47670), "the editor attaches again");
+    {
+        /* Debug this from the editor: a Debug break on a scope, and off. */
+        struct EdBuf req;
+        uint8_t line[512];
+        uint32_t len = 0;
+
+        for( int round = 0; round < 2; round++ )
+        {
+            memset(&req, 0, sizeof(req));
+            ed_u32(&req, TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE);
+            ed_u32(&req, 0);
+            ed_u32(&req, 0);
+            ed_u32(&req, 0);
+            ed_str(&req, "zone:3501,3501,0");
+            ed_send(TORIRSSERVER_CTL_DEBUG_REQ, &req);
+            CHECK(ed_await(TORIRSSERVER_CTL_FACT_LINE, line, sizeof(line) - 1, &len), "Debug this is answered");
+            line[len < sizeof(line) - 1 ? len : sizeof(line) - 1] = '\0';
+            CHECK(strstr((const char*)line + 4, round == 0 ? "stops at its first line" : "no longer stops") != NULL,
+                  round == 0 ? "a Debug break on the zone is set" : "and the same request clears it");
+        }
+    }
+    client_use(&b);
+    backlog_clear();
+    {
+        char spawn_dir[300];
+        char spawn_path[400];
+        const char* files[1] = { "areas/edited/configs/m54_54.spawn" };
+        struct ToriRSServerReloadResult* result = calloc(1, sizeof(*result));
+        struct ToriRSServerNpc* npc = &srv.npcs[20];
+        FILE* f;
+        int t;
+
+        assert(result);
+        if( srv.npc_slot_max < 64 )
+            srv.npc_slot_max = 64;
+        snprintf(spawn_dir, sizeof(spawn_dir), "%s/spawns", g_fixture_dir);
+        snprintf(spawn_path, sizeof(spawn_path), "%s/areas", spawn_dir);
+        mkdir(spawn_dir, 0755);
+        mkdir(spawn_path, 0755);
+        snprintf(spawn_path, sizeof(spawn_path), "%s/areas/edited", spawn_dir);
+        mkdir(spawn_path, 0755);
+        snprintf(spawn_path, sizeof(spawn_path), "%s/areas/edited/configs", spawn_dir);
+        mkdir(spawn_path, 0755);
+        snprintf(spawn_path, sizeof(spawn_path), "%s/%s", spawn_dir, files[0]);
+        for( int round = 0; round < 2; round++ )
+        {
+            int count = 0;
+
+            f = fopen(spawn_path, "wb");
+            assert(f);
+            fputs("==== NPC ====\n#42 3501 3501 0\n", f);
+            fclose(f);
+            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1, result);
+            ToriRSServer_ContentNpcSpawns(&count);
+            CHECK(count == 1, "the spawn is in the roster");
+            /* The npc that stands for it (no player window here to stand it
+             * up): adopted by hand, as the roster sync would. */
+            memset(npc, 0, sizeof(*npc));
+            npc->active = 1;
+            npc->x = 3501;
+            npc->z = 3501;
+            npc->type = 42;
+            npc->hitpoints = 10;
+            npc->death_tick = -1;
+            npc->generation = (uint16_t)(30 + round);
+            npc->static_spawn = 0;
+            CHECK(call("torirs/runTrigger", "{\"script\":\"proc,hd_npc_wait\",\"npc\":20}"), "Debug a script on it");
+            t = await_stopped("entry");
+            CHECK(TORIRSSERVER_DEBUG_HALTED(&srv, 3501, 3501, 0), "its zone is halted");
+            f = fopen(spawn_path, "wb");
+            assert(f);
+            fputs("==== NPC ====\n", f);
+            fclose(f);
+            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1, result);
+            CHECK(npc->active && held_state(t) && !ToriRSServer_ScriptsSubjectRemoved(held_state(t)),
+                  "the spawn's removal waits: the npc stands, its held script keeps its subject");
+            CHECK(ToriRSServer_WorldWaitingCount() == 1, "one change waits on the halted zone");
+            CHECK(ed_latest_counts(counts) && counts[4] == 1, "the editor is told one change waits");
+            if( round == 0 )
+            {
+                struct EdBuf apply;
+
+                memset(&apply, 0, sizeof(apply));
+                ed_u32(&apply, TORIRSSERVER_APPLY_ALL);
+                ed_u32(&apply, 0);
+                ed_u32(&apply, 0);
+                ed_u32(&apply, 0);
+                ed_send(TORIRSSERVER_CTL_APPLY_PENDING, &apply);
+                for( int i = 0; i < 5; i++ )
+                    ed_pump();
+                CHECK(ToriRSServer_WorldWaitingCount() == 0, "Apply now applies the removal under the halt");
+                CHECK(held_state(t) && ToriRSServer_ScriptsSubjectRemoved(held_state(t)),
+                      "and its held thread is marked subject removed");
+                snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+                CHECK(!call("next", args), "a step on it is refused");
+                CHECK(call("continue", args), "Continue ends it");
+                pump_some();
+                CHECK(held_count() == 0, "with nothing held");
+            }
+            else
+            {
+                snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+                CHECK(call("continue", args), "continue the held script");
+                pump_some();
+                CHECK(held_count() == 0 && !TORIRSSERVER_DEBUG_HALTED(&srv, 3501, 3501, 0),
+                      "its hold is let go (the script parks on its npc_delay)");
+                for( int i = 0; i < 3; i++ )
+                    ed_pump();
+                ToriRSServer_WorldNpcReap(&srv);
+                CHECK(!npc->active, "once its zone resumes, the waiting removal applies at the tick boundary");
+                CHECK(npc->active_script == NULL, "and the script parked on the npc goes with it");
+                CHECK(ToriRSServer_WorldWaitingCount() == 0, "the waiting set is empty");
+                CHECK(ed_latest_counts(counts) && counts[4] == 0, "and the editor is told so");
+            }
+            ToriRSServer_WorldNpcReap(&srv);
+        }
+        free(result);
+        memset(npc, 0, sizeof(*npc));
+    }
+
+    printf("a script file deleted under a paused thread\n");
+    backlog_clear();
+    {
+        char extra[400];
+        FILE* f;
+        int t;
+
+        snprintf(extra, sizeof(extra), "%s/src/extra.rs2", g_fixture_dir);
+        f = fopen(extra, "wb");
+        assert(f);
+        fputs("[proc,dbg_extra]()(int)\ndef_int $e = 5;\nreturn($e);\n", f);
+        fclose(f);
+        CHECK(reload_fixture(out_dir), "a new file's script is submitted");
+        CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_extra\"}"), "Debug it");
+        t = await_stopped("entry");
+        remove(extra);
+        CHECK(reload_fixture(out_dir), "the file is deleted and the scripts submitted again");
+        CHECK(held_count() == 1, "the paused thread is still held");
+        CHECK(thread_name_of(t, text, sizeof(text)) && strstr(text, "previous build") != NULL,
+              "on the generation it started in");
+        snprintf(args, sizeof(args), "{\"threadId\":%d}", t);
+        CHECK(call("next", args) && await_stopped("step") == t, "it steps in its retired table");
+        CHECK(call("continue", args), "and continues");
+        pump_some();
+        CHECK(held_count() == 0, "to its end");
+        CHECK(!call("torirs/runTrigger", "{\"script\":\"proc,dbg_extra\"}"), "a new run of the deleted script is refused");
+    }
+
+    client_close(&b);
+    if( g_ed_fd >= 0 )
+        sock_close(g_ed_fd);
+    g_ed_fd = -1;
+    for( int i = 0; i < 5; i++ )
+        ToriRSServer_ControlTick(&srv);
+    pump_some();
+    ToriRSServer_DebugClose(&srv);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2275,6 +2985,7 @@ main(
         pump_some();
         ToriRSServer_DebugClose(&srv);
     }
+    debugger_and_editor(out_dir);
     {
         char dir[300];
 
