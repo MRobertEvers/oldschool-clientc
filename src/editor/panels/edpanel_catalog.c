@@ -1118,8 +1118,11 @@ catalog_favourites_follow(
         return;
     if( !self->fav_opened )
     {
-        self->fav_opened = 1;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY) )
+        /* Asked each tick until it has answered (never waited for). */
+        int const opened = edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY);
+        if( opened != 0 )
+            self->fav_opened = 1;
+        if( opened < 0 )
             Editor_UiLog(ui, "editor: could not open %s; favourites are off", EDITOR_FAVOURITES_FILE_PATH);
     }
     if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY, &handle) || !handle.text )
@@ -1937,24 +1940,20 @@ Editor_Catalog_RecordName(
         return 0;
     if( ui->editor && ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
-        struct EditorHost_CatalogRecord record;
-        enum EditorHost_Status status;
-        memset(&record, 0, sizeof(record));
-        /* A server in its own process answers BUSY at once while its catalog
-         * is still being read, instead of holding the window until it is
-         * (1.7 s on Windows, measured 2026-12-13); an embedded one is asked
-         * as before. */
-        if( Editor_HostMapEdEmbedServer(&ui->editor->host) == NULL )
-            status = Editor_HostMapEdCatalogRecordNoWait(&ui->editor->host, kind, id, "", &record);
-        else
-            status = Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &record);
-        if( status == EDITOR_HOST_OK && record.name && record.name[0] && strlen(record.name) < name_size )
-            snprintf(name, name_size, "%s", record.name);
+        const struct EditorHost_CatalogRecord* record = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        /* Asked without waiting (Editor_HostMapEdAskRecord): while the answer
+         * is on its way, or the server is still reading its catalog, the name
+         * is not known yet and the status line says so; asked again, it is. */
+        if( !Editor_HostMapEdAskRecord(&ui->editor->host, kind, id, "", &status, &record) )
+            Editor_UiStatus(ui, "Asking the editor server for %s %d's name...", ToriRSMapEdCatalog_KindName(kind), id);
+        else if( status == EDITOR_HOST_OK && record->name && record->name[0] && strlen(record->name) < name_size )
+            snprintf(name, name_size, "%s", record->name);
         else if( status == EDITOR_HOST_BUSY )
             Editor_UiStatus(ui, "The editor server is still reading the catalog (%u%%): %s %d's name is not known yet",
-                record.progress_total ? (unsigned)((uint64_t)record.progress_done * 100u / record.progress_total) : 0u,
+                record->progress_total ? (unsigned)((uint64_t)record->progress_done * 100u / record->progress_total)
+                                       : 0u,
                 ToriRSMapEdCatalog_KindName(kind), id);
-        Editor_HostCatalogRecordFree(&record);
     }
     if( name[0] )
         return 1;

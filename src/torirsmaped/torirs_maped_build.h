@@ -417,6 +417,10 @@ struct ToriRSMapEdLane
      *  the repository's MinGW toolchain and the directory of the sh.exe that
      *  src/makefile's POSIX recipes run under, as build_windows.ps1 sets. */
     char build_path[TORIRSMAPED_LANE_PATH_MAX * 2];
+    /** PLATFORM_OBJ_BASE the builds run with ("" = the makefile's own): an
+     *  editor session's, the object folder its own binaries came from, so a
+     *  build uses (and relinks) those tools and no others. */
+    char obj_base[64];
 
     /* What LIVE_ATTACH launch starts (torirs_maped_live.h). "" binaries are
      * not started; the game server is required. */

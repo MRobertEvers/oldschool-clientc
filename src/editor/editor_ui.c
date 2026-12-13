@@ -4775,9 +4775,13 @@ Editor_UiTick(struct EditorUi* ui)
     if( activated >= 0 )
     {
         int claimed = ui_groups_activate(ui, activated);
+        /* Remembered while it runs: an action whose document is still on its
+         * way runs again when it arrives (edp_ensure_doc, edp_edits_tick). */
+        ui->edits_wait.activating_widget_plus1 = activated + 1;
         for( int i = 0; i < ui->panel_count && !claimed; i++ )
             if( ui->panels[i].activate )
                 claimed = ui->panels[i].activate(ui, ui->panels[i].self, activated);
+        ui->edits_wait.activating_widget_plus1 = 0;
         if( !claimed )
             ui->chrome->activated = activated;
     }

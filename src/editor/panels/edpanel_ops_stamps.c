@@ -932,12 +932,13 @@ stamps_square_docs(
 {
     char key[EDITOR_DOC_KEY_MAX];
 
+    /* Begun, not waited for: a drop later finds them in the mirror. */
     Editor_SquareKey(key, map_x, map_z);
-    (void)edp_ensure_doc(ui, EDITOR_DOC_SPAWN, key);
+    (void)edp_ensure_doc_async(ui, EDITOR_DOC_SPAWN, key);
     Editor_SpawnGeneratedKey(key, map_x, map_z);
-    (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+    (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
     Editor_SpawnScriptedKey(key, map_x, map_z);
-    (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+    (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
 }
 
 void

@@ -137,6 +137,12 @@ hk_run_file(
         (void)Editor_Revconfig_Open(ui);
     else if( action == EDITOR_HK_FILE_COPY_LAUNCH_JSON )
         (void)Editor_Revconfig_CopyLaunchJson(ui);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG )
+        (void)Editor_Revconfig_New(ui, 0, NULL);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG_FROM )
+        (void)Editor_Revconfig_New(ui, 1, NULL);
+    else if( action == EDITOR_HK_FILE_CHANGES )
+        (void)Editor_Changes_Show(ui);
     else
     {
         struct EditorUiGuard guard;
@@ -541,8 +547,38 @@ hk_run_view_state(
     return 1;
 }
 
+static int
+hotkey_run(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action);
+
+static int
+hotkey_rerun(
+    struct EditorUi* ui,
+    int action)
+{
+    return Editor_HotkeyRun(ui, (enum Editor_HotkeyAction)action);
+}
+
 int
 Editor_HotkeyRun(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    int ran;
+
+    assert(ui);
+    /* Remembered while it runs (edp_ensure_doc): an action whose document is
+     * still on its way runs again when it arrives. */
+    ui->edits_wait.running_action_plus1 = (int)action + 1;
+    ui->edits_wait.action_runner = hotkey_rerun;
+    ran = hotkey_run(ui, action);
+    ui->edits_wait.running_action_plus1 = 0;
+    return ran;
+}
+
+static int
+hotkey_run(
     struct EditorUi* ui,
     enum Editor_HotkeyAction action)
 {

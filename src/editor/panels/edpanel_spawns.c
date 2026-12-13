@@ -328,7 +328,8 @@ spawns_load_generated(
         self->scripted_length = 0;
     }
     Editor_SpawnScriptedKey(key, self->map_x, self->map_z);
-    (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+    /* Asked every tick until it lands: nothing waits for it. */
+    (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
     if( ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) && handle.text->text
         && handle.text->length != self->scripted_length )
     {

@@ -19,6 +19,9 @@
  *     square = maps/torirs/m50_50
  *     [camera]
  *     scheme = unity
+ *     [revconfig]
+ *     last = torirs_extras  ; the revconfig the editor last opened
+ *     reopen = 1            ; the next start opens it (0: the manifest's)
  *
  * Contract violations assert (CLAUDE.md).
  */
@@ -47,6 +50,12 @@ struct Editor_Recent
     char keys[EDITOR_RECENT_MAX][EDITOR_DOC_KEY_MAX];
     int count;
     enum Editor_CameraScheme camera_scheme;
+    /** The revconfig the editor last opened ("" none yet), and 1 when the
+     *  file says reopen = 0: a start opens its manifest's, not that one
+     *  (app.c). Zero, the default, is reopen = 1, so a zeroed ring (a fresh
+     *  EditorUi) reopens too. */
+    char revconfig[64];
+    int reopen_off;
     /** Bumps on every change: the File menu relabels and the App saves. */
     uint32_t serial;
 };
@@ -83,6 +92,12 @@ Editor_RecentParseKey(
     int* out_map_z,
     char* out_storage,
     int storage_size);
+
+/** The revconfig the editor has open (bumps the serial when it changes). */
+void
+Editor_RecentSetRevconfig(
+    struct Editor_Recent* recent,
+    const char* name);
 
 /** The scheme (bumps the serial when it changes). */
 void

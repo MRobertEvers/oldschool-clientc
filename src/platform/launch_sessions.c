@@ -126,6 +126,20 @@ LaunchSessions_OwnBinaryPath(char const* argv0, char* out, int out_size)
     return -1;
 }
 
+/* No processes here: no child to let outlive this one, and none to end. */
+int
+LaunchSessions_DetachChild(int pid)
+{
+    (void)pid;
+    return 1;
+}
+
+void
+LaunchSessions_EndChildrenWithParent(int on)
+{
+    (void)on;
+}
+
 #else /* LAUNCH_SESSIONS_DESKTOP */
 
 #include <fcntl.h>
@@ -149,6 +163,9 @@ LaunchSessions_OwnBinaryPath(char const* argv0, char* out, int out_size)
 #include <unistd.h>
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
+#endif
+#if defined(__linux__)
+#include <sys/prctl.h>
 #endif
 extern char** environ;
 #define LAUNCH_SIGNAL_TERMINATE SIGTERM
@@ -2008,6 +2025,128 @@ LaunchSessions_Free(struct LaunchSessions* table)
 
 /* ---- POSIX: posix_spawn into the session's process group ---------------- */
 
+/* LaunchSessions_EndChildrenWithParent: on Linux, children are started with
+ * fork + PR_SET_PDEATHSIG instead of posix_spawn (which cannot ask for it). */
+static int g_end_children_with_parent;
+
+#if defined(__linux__)
+/* `name` on the PATH this process has (as posix_spawnp searches), resolved
+ * BEFORE the fork: the child runs nothing but async-signal-safe calls. 1 with
+ * `out` an executable file. */
+static int
+linux_path_search(char const* name, char* out, size_t out_size)
+{
+    char const* path = getenv("PATH");
+    char const* at;
+
+    if( !path || !path[0] )
+        path = "/usr/local/bin:/usr/bin:/bin";
+    for( at = path; *at; )
+    {
+        char const* end = strchr(at, ':');
+        size_t const length = end ? (size_t)(end - at) : strlen(at);
+        int const written = snprintf(out, out_size, "%.*s%s%s", (int)length, at, length ? "/" : "", name);
+        if( written > 0 && (size_t)written < out_size && access(out, X_OK) == 0 )
+            return 1;
+        if( !end )
+            break;
+        at = end + 1;
+    }
+    return 0;
+}
+
+/* system_spawn with PR_SET_PDEATHSIG: the child gets SIGTERM when this
+ * process ends, however it ends (a SIGKILLed editor server's game server, JS5
+ * and IO servers and play clients used to run on, holding the session's
+ * ports). Everything posix_spawn's attributes do is done by hand in the child
+ * with async-signal-safe calls only. */
+static int
+linux_spawn_tied(char* const* argv, char* const* environment, char const* log_path, int process_group,
+                 int* out_pid, int* out_process_group)
+{
+    static int const defaults[] = { SIGPIPE, SIGTERM, SIGINT, SIGHUP, SIGQUIT, SIGCHLD };
+    char program[PATH_MAX];
+    pid_t const parent = getpid();
+    int report[2];
+    pid_t pid;
+    int child_errno = 0;
+    ssize_t got;
+
+    if( strchr(argv[0], '/') )
+        snprintf(program, sizeof(program), "%s", argv[0]);
+    else if( !linux_path_search(argv[0], program, sizeof(program)) )
+        return ENOENT;
+    /* The child reports a failed exec through this pipe (closed on exec). */
+    if( pipe2(report, O_CLOEXEC) != 0 )
+        return errno;
+    pid = fork();
+    if( pid < 0 )
+    {
+        int const saved = errno;
+        close(report[0]);
+        close(report[1]);
+        return saved;
+    }
+    if( pid == 0 )
+    {
+        sigset_t none;
+        int in;
+        int out;
+
+        close(report[0]);
+        if( prctl(PR_SET_PDEATHSIG, SIGTERM) != 0 || getppid() != parent )
+            _exit(127);
+        setpgid(0, (pid_t)process_group);
+        for( size_t i = 0; i < sizeof(defaults) / sizeof(defaults[0]); i++ )
+            signal(defaults[i], SIG_DFL);
+        sigemptyset(&none);
+        sigprocmask(SIG_SETMASK, &none, NULL);
+        in = open("/dev/null", O_RDONLY);
+        out = open(log_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        if( in < 0 || out < 0 || dup2(in, 0) < 0 || dup2(out, 1) < 0 || dup2(out, 2) < 0 )
+        {
+            int const saved = errno;
+            (void)!write(report[1], &saved, sizeof(saved));
+            _exit(127);
+        }
+        /* The leader's other descriptors (sockets above all) stay its own. */
+        for( int fd = 3; fd < 1024; fd++ )
+            if( fd != report[1] )
+                close(fd);
+        execve(program, argv, environment);
+        {
+            int const saved = errno;
+            (void)!write(report[1], &saved, sizeof(saved));
+        }
+        _exit(127);
+    }
+    close(report[1]);
+    /* The child also joins its group here, so a signal to the group sent
+     * before the child ran its setpgid still reaches it. */
+    setpgid(pid, (pid_t)(process_group > 0 ? process_group : pid));
+    do
+        got = read(report[0], &child_errno, sizeof(child_errno));
+    while( got < 0 && errno == EINTR );
+    close(report[0]);
+    if( got == (ssize_t)sizeof(child_errno) )
+    {
+        int status;
+        while( waitpid(pid, &status, 0) < 0 && errno == EINTR )
+            ;
+        return child_errno ? child_errno : EIO;
+    }
+    *out_pid = (int)pid;
+    *out_process_group = process_group > 0 ? process_group : (int)pid;
+    return 0;
+}
+#endif
+
+void
+LaunchSessions_EndChildrenWithParent(int on)
+{
+    g_end_children_with_parent = on;
+}
+
 static int
 system_spawn(void* context, char* const* argv, char* const* environment, char const* log_path,
              int process_group, int* out_pid, int* out_process_group)
@@ -2027,6 +2166,10 @@ system_spawn(void* context, char* const* argv, char* const* environment, char co
     assert(log_path);
     assert(out_pid);
     assert(out_process_group);
+#if defined(__linux__)
+    if( g_end_children_with_parent )
+        return linux_spawn_tied(argv, environment, log_path, process_group, out_pid, out_process_group);
+#endif
     result = posix_spawn_file_actions_init(&actions);
     assert(result == 0);
     result = posix_spawnattr_init(&attributes);
@@ -2183,6 +2326,14 @@ LaunchSessions_OwnBinaryPath(char const* argv0, char* out, int out_size)
     return 0;
 }
 
+/* POSIX: a child is not ended with its parent; nothing to undo. */
+int
+LaunchSessions_DetachChild(int pid)
+{
+    (void)pid;
+    return 1;
+}
+
 #endif /* !_WIN32 */
 
 #if defined(_WIN32)
@@ -2317,6 +2468,14 @@ system_spawn(void* context, char* const* argv, char* const* environment, char co
     return 0;
 }
 
+/* Every child is in a job object that ends it when this process's handle
+ * closes (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE): already so, on or off. */
+void
+LaunchSessions_EndChildrenWithParent(int on)
+{
+    (void)on;
+}
+
 static struct LaunchWindowsChild*
 windows_child(int pid)
 {
@@ -2324,6 +2483,27 @@ windows_child(int pid)
         if( g_windows_children[i].pid == pid )
             return &g_windows_children[i];
     return NULL;
+}
+
+int
+LaunchSessions_DetachChild(int pid)
+{
+    struct LaunchWindowsChild const* child = windows_child(pid);
+    if( !child )
+        return 0;
+    for( int i = 0; i < LAUNCH_SESSIONS_SESSION_MAX; i++ )
+    {
+        if( g_windows_jobs[i].group == child->group && g_windows_jobs[i].job )
+        {
+            /* The job stays (it still groups them); it no longer ends them
+             * when this process's handle to it closes. */
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = { 0 };
+            return SetInformationJobObject(g_windows_jobs[i].job, JobObjectExtendedLimitInformation, &limits,
+                       sizeof(limits))
+                   != 0;
+        }
+    }
+    return 0;
 }
 
 static int

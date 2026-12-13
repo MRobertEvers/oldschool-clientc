@@ -3195,3 +3195,14 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
   `scripts.sources` directory lines (`server/scripts/<rev>/`,
   `server/scripts/<name>/`, and the source's), and the generator's
   `[sources] configs` and `spawns` roots.
+
+### In the editor: New, New from, Open
+
+File > New revconfig... and New revconfig from... are this tool, run by the
+editor server (docs/MAPED_SESSIONS.md, "New, New from, Open"): the window
+asks the server whether a name may be used as it is typed (the rule above,
+held to the same table, `tools/revconfig_name_cases.txt`), shows the tool's
+`--dry-run` count of what it will write, and on Create the server runs
+`tools/revconfig_new.py --content <its tree> --repo <its repository> new|new-from
+...` and the window opens the result. So the editor server needs Python 3
+where it runs, as every world build already does.

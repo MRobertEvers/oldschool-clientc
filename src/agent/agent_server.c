@@ -86,6 +86,11 @@ struct AgentConn
     int replying;
     int replied;
     struct AgentOp op;
+    /** When the request now being answered first found a document it needs
+     *  still on its way (0: it has not): asked again each frame until the
+     *  document is in, so a verb never answers as done while its action did
+     *  not happen. */
+    uint64_t doc_wait_since_ms;
     /** Keys and buttons this connection holds down: through the `key` and
      *  `mouse` verbs' "down" (they outlive the request), and through the
      *  script that is running (let go when it ends, however it ends). */
@@ -208,6 +213,7 @@ static const struct AgentVerb* const g_agent_verb_tables[] = {
     g_agent_verbs_game,
     g_agent_verbs_links,
     g_agent_verbs_import,
+    g_agent_verbs_revconfig,
 };
 
 const struct AgentVerb*
@@ -1309,6 +1315,10 @@ agent_op_step(
  * Answer one request line. Returns 0 when the line must wait (another
  * connection holds the input lane) and stays in the buffer, else 1.
  */
+/** How long a verb waits for a document its action needs (the editor
+ *  server's own request timeout). */
+#define AGENT_DOC_WAIT_MS 60000u
+
 static int
 agent_conn_dispatch(
     struct AgentServer* server,
@@ -1364,7 +1374,55 @@ agent_conn_dispatch(
                 verb->args[0] ? "" : "no arguments", verb->args);
         else
         {
+            size_t const out_before = conn->out.length;
+            unsigned const waits_before = Editor_HostMapEdActionWaits();
+            unsigned const changes_before = Editor_HostMapEdChangesSent();
+
+            Editor_HostMapEdAgentVerbRunning(1);
             result = verb->run(ctx);
+            Editor_HostMapEdAgentVerbRunning(0);
+            /*
+             * A verb that changed something on the server (an edit, a save)
+             * BEFORE it found its document in flight must not run again: it
+             * would do that part twice. It answers what happened -- an
+             * error naming the part that did not run -- never "ok".
+             */
+            if( result == AGENT_VERB_DONE && Editor_HostMapEdActionWaits() != waits_before
+                && Editor_HostMapEdChangesSent() != changes_before )
+            {
+                conn->out.length = out_before;
+                conn->replied = 0;
+                conn->doc_wait_since_ms = 0;
+                Agent_ReplyError(ctx, "%s changed the session and then found a document it needs still on its way "
+                                      "from the editor server: the rest of it did not run (asked again it would "
+                                      "repeat the first part); ask again once the status line says it is in",
+                    verb->name);
+                ctx->request = NULL;
+                AgentJson_Free(&request);
+                return 1;
+            }
+            /*
+             * The verb's action found a document it needs still on its way
+             * from the editor server (edp_ensure_doc): what it answered is a
+             * refusal for timing, not the action. The answer is taken back
+             * and the request stays, asked again next frame, until the
+             * document is in -- the verb then completes before it answers
+             * (a minute at most: a server that never answers gets the
+             * refusal). A click or hotkey re-runs through edp_edits_tick; a
+             * verb re-runs here.
+             */
+            if( result == AGENT_VERB_DONE && Editor_HostMapEdActionWaits() != waits_before
+                && (conn->doc_wait_since_ms == 0 || ctx->now_ms - conn->doc_wait_since_ms < AGENT_DOC_WAIT_MS) )
+            {
+                if( conn->doc_wait_since_ms == 0 )
+                    conn->doc_wait_since_ms = ctx->now_ms ? ctx->now_ms : 1;
+                conn->out.length = out_before;
+                conn->replied = 0;
+                ctx->request = NULL;
+                AgentJson_Free(&request);
+                return 0;
+            }
+            conn->doc_wait_since_ms = 0;
             if( result == AGENT_VERB_PENDING )
             {
                 assert(conn->op.active);

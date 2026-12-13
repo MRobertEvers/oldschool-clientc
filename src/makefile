@@ -1876,8 +1876,12 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 # network or a renderer: platform/test/worker_io_exec_test.c links the same
 # closure).
 WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
+# The object list goes in a response file: on Windows emar is a .bat, and
+# cmd.exe cuts a command line at 8191 characters -- mid-name ("llvm-ar:
+# <obj>/net_transp: no such file", 2026-12-13) once the list outgrew it.
 $(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
-	rm -f $@ && emar rcs $@ $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
+	$(file >$@.rsp,$(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN)))
+	rm -f $@ && emar rcs $@ @$@.rsp
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \
@@ -2073,6 +2077,9 @@ WEB_SITE_ART = $(wildcard $(SRC_DIR)/websiteserver/site/art/*)
 # highlight queries beside them in build-web/script/.
 WEB_ASSETS += $(SRC_DIR)/web/script_panel.html $(SRC_DIR)/web/script_panel.mjs \
 	$(SRC_DIR)/web/script_highlight.mjs $(SRC_DIR)/web/maped_wire.mjs
+# The session service's editor page (docs/MAPED_WEB.md): its bar and the
+# Script panel's language-server and debugger clients.
+WEB_ASSETS += $(SRC_DIR)/web/script_debug.mjs $(SRC_DIR)/web/editor_shell.mjs $(SRC_DIR)/web/editor_shell.css
 WEB_VENDOR = $(SRC_DIR)/web/vendor/codemirror.bundle.mjs $(SRC_DIR)/web/vendor/web-tree-sitter.js \
 	$(SRC_DIR)/web/vendor/web-tree-sitter.wasm
 SCRIPT_GRAMMARS_OUT = $(REPO_ROOT)/build/script_grammars
@@ -2172,12 +2179,23 @@ $(OBJ_DIR)/hiscores_server: $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) | $(OB
 	$(CC) $(CFLAGS) -o $@ $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) -lm $(IO_SERVER_SOCKET_LIBS)
 	@echo "built $@"
 
-# The grammars as wasm, rebuilt when a grammar changes, by the recipe
-# tools/runescript-lsp owns (grammars-wasm: tree-sitter-cli through npx). No
-# CLI is a failed build, not a page without colour.
+# The grammars as wasm, rebuilt when a grammar changes. With emcc on PATH (any
+# web build has it) each checked-in parser.c is compiled straight to a wasm
+# side module, as tree-sitter's own `build --wasm` does, with no download;
+# otherwise by the recipe tools/runescript-lsp owns (grammars-wasm:
+# tree-sitter-cli through npx). Neither is a failed build, not a page without
+# colour.
+SCRIPT_GRAMMAR_EMCC_FLAGS = -fPIC -Os -std=c11 -sWASM=1 -sSIDE_MODULE=2 -sTOTAL_MEMORY=33554432 -sNODEJS_CATCH_EXIT=0
 $(SCRIPT_GRAMMAR_WASM) &: $(SCRIPT_GRAMMAR_SRCS)
-	@command -v npx >/dev/null 2>&1 || { echo "script-grammars: no npx on PATH: the Script panel's highlighting needs the tree-sitter CLI (Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install Node, or build without the web target."; exit 1; }
 	@mkdir -p $(SCRIPT_GRAMMARS_OUT)
+	@if command -v emcc >/dev/null 2>&1; then \
+	  for g in runescript runeconfig; do \
+	    emcc -o $(SCRIPT_GRAMMARS_OUT)/tree-sitter-$$g.wasm $(SCRIPT_GRAMMAR_EMCC_FLAGS) \
+	      '-sEXPORTED_FUNCTIONS=["_tree_sitter_'$$g'"]' -I$(REPO_ROOT)/tools/tree-sitter-$$g/src \
+	      $(REPO_ROOT)/tools/tree-sitter-$$g/src/parser.c || exit 1; \
+	  done; \
+	  echo "script-grammars: built with emcc into $(SCRIPT_GRAMMARS_OUT)"; exit 0; fi; \
+	command -v npx >/dev/null 2>&1 || { echo "script-grammars: neither emcc nor npx on PATH: the Script panel's highlighting needs one (emcc compiles the grammars; Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install either, or build without the web target."; exit 1; }; \
 	$(MAKE) -C $(REPO_ROOT)/tools/runescript-lsp grammars-wasm WASM_OUT=$(SCRIPT_GRAMMARS_OUT) \
 		|| { echo "script-grammars: the tree-sitter CLI did not build the grammars (see above): the Script panel would have no highlighting, so the web build stops here"; exit 1; }
 	@test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm && test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm \
@@ -6390,6 +6408,30 @@ test-web-gl-survive:
 	WEB_GL_URL=http://localhost:$$io/ WEB_GL_JS5=ws://localhost:$$js5/ node ../tools/web/web_gl_survive.mjs $$out; rc=$$?; \
 	kill $$(cat $$out/js5.pid) $$(cat $$out/io.pid) 2>/dev/null; exit $$rc
 
+# The web map editor end to end through the session service
+# (tools/web/websession_e2e.mjs, docs/MAPED_WEB.md): the front page, Open
+# (first pair and game server), the wasm editor's world, an edit, Save,
+# Submit, a play tab's login, the Script panel's open-edit-save-reopen, its
+# conflict prompt, Submit scripts, the language server and the debugger. Needs
+# the web build, node with Playwright (PLAYWRIGHT_DIR) and the session's tools;
+# SKIPPED without them. Port: WEBSESSION_E2E_PORT. Builds a world: slow.
+WEBSESSION_E2E_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),48000)
+.PHONY: test-websession-browser
+test-websession-browser:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-websession-browser: SKIPPED: no node on PATH"; exit 0; fi; \
+	if [ ! -f ../build-web/torirs.wasm ]; then echo "test-websession-browser: SKIPPED: no web build (build-web/torirs.wasm)"; exit 0; fi; \
+	if [ ! -d ../cache.osrs243 ]; then echo "test-websession-browser: SKIPPED: no cache.osrs243"; exit 0; fi; \
+	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
+	  echo "test-websession-browser: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
+	$(MAKE) torirsmaped js5-server torirsserver sscompile torirspack >/dev/null || exit 1; \
+	out=$(abspath $(OBJ_DIR))/websession_e2e; rm -rf $$out; mkdir -p $$out; tok=e2e$$$$; \
+	( cd .. && python3 tools/websession/websession.py --port $(WEBSESSION_E2E_PORT) --token $$tok \
+	  --bin-dir src/$(OBJ_DIR) > $$out/service.log 2>&1 & echo $$! > $$out/service.pid ); sleep 2; \
+	WEBSESSION_URL=http://localhost:$(WEBSESSION_E2E_PORT)/ WEBSESSION_TOKEN=$$tok \
+	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2} \
+	  node ../tools/web/websession_e2e.mjs $$out; rc=$$?; \
+	kill $$(cat $$out/service.pid) 2>/dev/null; exit $$rc
+
 # The map editor's Script panel (web/script_panel.mjs): its maped frames, the
 # splitting of an edit into TEXT_SPLICEs, the copy hash, and (with the
 # grammars built: script-grammars) the highlight query and an incremental
@@ -8300,9 +8342,12 @@ MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 # each relink it, and one must never exec the file while the other writes it.
 # (The directory, not a temp name beside it: -MMD names its .d after -o, and a
 # stray torirsmaped.tmp<pid>.d would be read back by every make.)
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS, below's reason): the editor
+# starts it as its child, from Explorer or the launcher too, with no MinGW on
+# PATH -- dynamically linked it died 0xC0000135 before main (2026-12-13).
 torirsmaped: $(OBJ_DIR)
 	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
-		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS) \
 		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
 		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"
@@ -11058,6 +11103,14 @@ test-server-scripts-stale:
 .PHONY: test-revconfig-new
 test-revconfig-new:
 	@cd $(REPO_ROOT) && python3 tools/test_revconfig_new.py
+
+# The web session service (tools/websession/websession.py, docs/MAPED_WEB.md):
+# path safety, the token and Host/Origin gate, open/join/close and idle stop
+# of sessions, the maped pipe and the DAP relay, against a fake editor server.
+# Hermetic, a few seconds, Windows too.
+.PHONY: test-websession
+test-websession:
+	@cd $(REPO_ROOT) && python3 tools/websession/test_websession.py
 
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between

@@ -515,7 +515,12 @@ done
 TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
     --revconfig sess --port-file "$SESS_LOGS/a.port" > "$SESS_LOGS/sess_a.log" 2>&1 &
 SESS_A_PID=$!
-cleanup_sess() { kill "$SESS_A_PID" 2>/dev/null || true; kill "${SESS_C_PID:-0}" 2>/dev/null || true; cleanup_acct; }
+cleanup_sess() {
+    kill "$SESS_A_PID" 2>/dev/null || true
+    kill "${SESS_C_PID:-0}" 2>/dev/null || true
+    kill "${SESS_D_PID:-0}" 2>/dev/null || true
+    cleanup_acct
+}
 trap cleanup_sess EXIT INT TERM
 wait_serving "$SESS_LOGS/sess_a.log" "$SESS_A_PID" "$SESS_PORT"
 contains "$SESS_LOGS/sess_a.log" "session sess: folder " "the daemon opens a session on its revconfig"
@@ -533,7 +538,12 @@ SESS_B_RC=$?
 set -e
 check "$( [ "$SESS_B_RC" -eq 3 ] && echo 1 )" "a second session on the same revconfig is refused (exit 3)"
 contains "$SESS_LOGS/b.port.refused" "revconfig sess on " "the refusal names the revconfig"
-contains "$SESS_LOGS/b.port.refused" "is held by pid $SESS_A_PID" "and the session that holds it"
+# The holder by the pid the daemon itself knows (session.json): under Git
+# Bash $! is the MSYS pid, not the Windows one the lock names.
+HOLDER="$(sed -n 's/.*"torirsmaped": \([0-9]*\).*/\1/p' "$SESS_JSON")"
+contains "$SESS_LOGS/b.port.refused" "is held by pid $HOLDER" "and the session that holds it"
+contains "$SESS_LOGS/b.port.refused" "join=$SESS_PORT" "and names its editor server, for the window to join"
+check "$( [ ! -e "$SESS_LOGS/b.port" ] && echo 1 )" "a refused server never said a port a window could dial"
 # Another revconfig of the same tree, at the same time, on its own ports.
 TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT2" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
     --revconfig other --port-file "$SESS_LOGS/c.port" > "$SESS_LOGS/sess_c.log" 2>&1 &
@@ -549,9 +559,26 @@ check "$( [ -n "$GAME_A" ] && [ -n "$GAME_C" ] && [ "$GAME_A" != "$GAME_C" ] && 
 # fixture's world has no squares of its own to save.)
 kill "$SESS_A_PID" 2>/dev/null || true
 wait "$SESS_A_PID" 2>/dev/null || true
-check "$( [ ! -e "$SESS_JSON" ] && echo 1 )" "a stopped session leaves no session.json"
-check "$( ! ls "$SESS_REPO"/build/sessions/sess@*/session.lock > /dev/null 2>&1 && echo 1 )" \
-    "and releases its lock"
+# A SIGTERM is a clean close on POSIX. On Windows `kill` from Git Bash
+# terminates the process: nothing runs at exit, as after a crash or Task
+# Manager. Either way the revconfig must open again.
+case "$(uname -s)" in
+    MINGW* | MSYS* | CYGWIN*) ;;
+    *)
+        check "$( [ ! -e "$SESS_JSON" ] && echo 1 )" "a stopped session leaves no session.json"
+        check "$( ! ls "$SESS_REPO"/build/sessions/sess@*/session.lock > /dev/null 2>&1 && echo 1 )" \
+            "and releases its lock"
+        ;;
+esac
+TORIRSMAPED_LIVE_SERVER_BIN= "$DAEMON" "$SESS_PORT" --content-dir "$SCRATCH" --repo-root "$SESS_REPO" \
+    --revconfig sess --port-file "$SESS_LOGS/d.port" > "$SESS_LOGS/sess_d.log" 2>&1 &
+SESS_D_PID=$!
+wait_serving "$SESS_LOGS/sess_d.log" "$SESS_D_PID" "$SESS_PORT"
+REOPENED="$(sed -n 's/.*"torirsmaped": \([0-9]*\).*/\1/p' "$SESS_JSON" 2>/dev/null)"
+check "$( [ -n "$REOPENED" ] && [ "$REOPENED" != "$HOLDER" ] && echo 1 )" \
+    "the revconfig opens again after its session stopped or died (session.json names the new pid $REOPENED)"
+kill "$SESS_D_PID" 2>/dev/null || true
+wait "$SESS_D_PID" 2>/dev/null || true
 kill "$SESS_C_PID" 2>/dev/null || true
 wait "$SESS_C_PID" 2>/dev/null || true
 rm -rf "$SESS_REPO" "$SESS_LOGS" "$SCRATCH/pack/sess" "$SCRATCH/pack/other" "$SCRATCH/configs/sess" \

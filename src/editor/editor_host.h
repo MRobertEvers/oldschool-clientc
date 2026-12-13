@@ -1028,6 +1028,22 @@ Editor_HostMapEdCatalogUses(
 void
 Editor_HostCatalogUsesFree(struct EditorHost_CatalogUses* uses);
 
+/** CATALOG_USES, begun (the server must have TORIRSMAPED_CAP_CATALOG_USES);
+ *  Take answers as Editor_HostMapEdCatalogUses does, 0 while pending. */
+uint32_t
+Editor_HostMapEdCatalogUsesBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor);
+
+int
+Editor_HostMapEdCatalogUsesTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogUses* out_uses);
+
 /** A world-map area: the surface, a dungeon map, an instance map. */
 struct EditorHost_CatalogArea
 {
@@ -1398,6 +1414,15 @@ Editor_HostMapEdCmdBegin(
     const struct Editor_Cmd* command,
     int join);
 
+/** Have the answer hook hear of `ticket` (any request begun and still
+ *  pending) in stream order, as CmdBegin's are: for an answer that must be
+ *  applied where it falls among the facts (a DOC_OPEN's text: echoes after it
+ *  apply to it, echoes before it are in it). */
+void
+Editor_HostMapEdRequestNotify(
+    struct EditorHost* host,
+    uint32_t ticket);
+
 /** UNDO (`redo` 0) or REDO, begun; the status's extra is the command count. */
 uint32_t
 Editor_HostMapEdHistoryBegin(
@@ -1415,6 +1440,124 @@ int
 Editor_HostMapEdWait(
     struct EditorHost* host,
     uint32_t ticket);
+
+/* ---- the content tree through the server (torirs_maped_files.h) ----------
+ *
+ * For a window with no tree of its own: list a folder or read a file under the
+ * session's content root, read only. Asked like the catalog's long tail
+ * (Editor_HostMapEdAskRecord): 1 with the answer from the link's cache, 0
+ * while the first answer is on its way (ask again next frame). UNSUPPORTED
+ * at once from a server without TORIRSMAPED_CAP_FILES.
+ */
+struct EditorHost_FileEntry
+{
+    const char* name;
+    int is_dir;
+    uint32_t size;
+};
+
+struct EditorHost_FileList
+{
+    int count;
+    int truncated;
+    struct EditorHost_FileEntry* entries;
+    void* storage;
+};
+
+struct EditorHost_FileData
+{
+    uint32_t total;
+    uint32_t offset;
+    uint32_t length;
+    /** `length` bytes, NUL-terminated (the NUL not counted). */
+    char* data;
+};
+
+void
+Editor_HostFileListFree(struct EditorHost_FileList* list);
+
+void
+Editor_HostFileDataFree(struct EditorHost_FileData* data);
+
+int
+Editor_HostMapEdAskFileList(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileList** out_list);
+
+/** The first TORIRSMAPED_FILES_READ_MAX bytes of `rel` (the whole of every
+ *  script and config the panels read). */
+int
+Editor_HostMapEdAskFileRead(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data);
+
+/* ---- actions that found their document still on its way ------------------
+ *
+ * edp_ensure_doc notes each time an action asked for a document still on its
+ * way (the action is then re-run when it arrives); the agent server reads the
+ * count around a verb, and asks the verb again until its document is in, so a
+ * verb never answers "done" for an action that did not happen.
+ * Process-wide: one editor window per process.
+ */
+void
+Editor_HostMapEdNoteActionWaited(void);
+
+unsigned
+Editor_HostMapEdActionWaits(void);
+
+/** Requests sent so far that change something on the server (an edit, a
+ *  save, a create, a build, an account change: everything but reads, opens,
+ *  closes and shared-state fields). A verb that sent one before it found its
+ *  document in flight is not asked again: it would do that part twice. */
+unsigned
+Editor_HostMapEdChangesSent(void);
+
+/** Set by the agent server around a verb: the verb is asked again by the
+ *  agent server when its document arrives, so the window's own re-run of an
+ *  action (edp_edits_tick) must not also take it -- it would run twice. */
+void
+Editor_HostMapEdAgentVerbRunning(int running);
+
+int
+Editor_HostMapEdAgentVerbIsRunning(void);
+
+/* ---- catalog lookups a panel asks again ----------------------------------
+ *
+ * The long tail of catalog lookups (a record's name for a row, a param's
+ * type, a trigger by name) is asked from panel code that runs every frame and
+ * reads the answer right away. These answer from a per-connection cache: 1
+ * with the answer (the record or page stays valid until a later Ask on this
+ * host may evict it: use it before asking again), or 0 while the first answer
+ * is on its way -- the panel shows a pending row ("...") and asks again next
+ * frame. An answer is asked again in the background once it is
+ * REMOTE_ASK_FRESH_MS old (the old one is shown meanwhile), a BUSY one (the
+ * catalog still being read) sooner. A server in this process answers inside
+ * the call (and as the synchronous calls do, so in-process tests see what
+ * they always saw). A server without a catalog answers UNSUPPORTED at once.
+ */
+int
+Editor_HostMapEdAskRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogRecord** out_record);
+
+int
+Editor_HostMapEdAskQuery(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogPage** out_page);
 
 /**
  * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the

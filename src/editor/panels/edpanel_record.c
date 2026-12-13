@@ -189,6 +189,9 @@ struct RecordPanel
      *  RECORD_LAYERS_RETRY_MS and reopens the record whole once it can --
      *  never a record shown without its layers as if it had none. */
     int layers_pending;
+    /** A layer's or the register's document is still on its way (the opens
+     *  are not waited for): the tick reopens the record once they are in. */
+    int docs_pending;
     uint32_t layers_done;
     uint32_t layers_of;
     int64_t layers_next_ms;
@@ -281,6 +284,10 @@ struct RecordPanel
     int use_count;
     int uses_dropped;
     uint32_t uses_cursor;
+    /** The slice asked and not yet taken (0 none), and one a reset let go
+     *  of, released on the next step (the reset has no host). */
+    uint32_t uses_ticket;
+    uint32_t uses_ticket_dropped;
     int uses_searching;
     int uses_started;
     uint32_t uses_files_done;
@@ -1722,6 +1729,9 @@ record_uses_reset(struct RecordPanel* self)
     self->use_count = 0;
     self->uses_dropped = 0;
     self->uses_cursor = 0;
+    if( self->uses_ticket )
+        self->uses_ticket_dropped = self->uses_ticket;
+    self->uses_ticket = 0;
     self->uses_searching = 0;
     self->uses_started = 0;
     self->uses_files_done = 0;
@@ -1811,8 +1821,23 @@ record_uses_step(
         self->uses_started = 1;
         return;
     }
+    if( self->uses_ticket_dropped )
+    {
+        Editor_HostMapEdRequestRelease(host, self->uses_ticket_dropped);
+        self->uses_ticket_dropped = 0;
+    }
+    /* One slice at a time, never waited for: begun, then taken on a later
+     * frame (the tick calls this each frame while searching). */
+    if( !self->uses_ticket )
+    {
+        self->uses_ticket = Editor_HostMapEdCatalogUsesBegin(host, self->kind, self->name, self->uses_cursor);
+        if( Editor_HostMapEdEmbedServer(host) != NULL )
+            (void)Editor_HostMapEdPump(host); /* in this process: answered now */
+    }
     memset(&answer, 0, sizeof(answer));
-    status = Editor_HostMapEdCatalogUses(host, self->kind, self->name, self->uses_cursor, &answer);
+    if( !Editor_HostMapEdCatalogUsesTake(host, self->uses_ticket, &status, &answer) )
+        return;
+    self->uses_ticket = 0;
     if( status != EDITOR_HOST_OK && status != EDITOR_HOST_ABSENT )
     {
         Editor_UiStatus(ui, "Where used stopped: the catalog answered %d", (int)status);
@@ -1933,6 +1958,8 @@ record_hints(
 
 /** How often a record opened while the catalog was being read asks again. */
 #define RECORD_LAYERS_RETRY_MS 400
+/** How often one whose documents are still on their way looks again. */
+#define RECORD_DOCS_RETRY_MS 50
 
 /** The record opened without its layers (the catalog was still being read):
  *  ask again, and reopen it whole once the catalog answers. */
@@ -1941,30 +1968,32 @@ record_layers_retry(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
-    struct EditorHost_CatalogRecord record;
-    enum EditorHost_Status status;
+    const struct EditorHost_CatalogRecord* record = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_OK;
     struct EditorHost* host = record_host(ui);
     char name[EDITOR_CMD_NAME_MAX];
 
     if( ui->chrome->now_ms < self->layers_next_ms )
         return;
-    self->layers_next_ms = ui->chrome->now_ms + RECORD_LAYERS_RETRY_MS;
+    self->layers_next_ms = ui->chrome->now_ms + (self->layers_pending ? RECORD_LAYERS_RETRY_MS : RECORD_DOCS_RETRY_MS);
     if( !host )
         return;
-    memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecordNoWait(host, self->kind, -1, self->name, &record);
-    if( status == EDITOR_HOST_BUSY )
+    if( self->layers_pending )
     {
-        if( record.progress_done != self->layers_done || record.progress_total != self->layers_of )
+        /* Asked without waiting: 0 while the answer is on its way. */
+        if( !Editor_HostMapEdAskRecord(host, self->kind, -1, self->name, &status, &record) )
+            return;
+        if( status == EDITOR_HOST_BUSY )
         {
-            self->layers_done = record.progress_done;
-            self->layers_of = record.progress_total;
-            record_tabs(ui, self);
+            if( record->progress_done != self->layers_done || record->progress_total != self->layers_of )
+            {
+                self->layers_done = record->progress_done;
+                self->layers_of = record->progress_total;
+                record_tabs(ui, self);
+            }
+            return;
         }
-        Editor_HostCatalogRecordFree(&record);
-        return;
     }
-    Editor_HostCatalogRecordFree(&record);
     /* Ready (or the record is gone): open it again, whole. */
     snprintf(name, sizeof(name), "%s", self->name);
     (void)Editor_Record_Open(ui, self->kind, name);
@@ -1983,7 +2012,7 @@ record_tick(
 
     if( self->hint_serial != ui->hotkeys.serial )
         record_hints(ui, self);
-    if( self->open && self->layers_pending )
+    if( self->open && (self->layers_pending || self->docs_pending) )
         record_layers_retry(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
@@ -2109,7 +2138,7 @@ record_activate(
     {
         /* Which file a field is written to depends on the layers, which are
          * not known yet: no write may land in a layer chosen without them. */
-        if( self->layers_pending )
+        if( self->layers_pending || self->docs_pending )
             Editor_UiStatus(ui, "%s refused: %s's overlay layers are still loading (the catalog is being read)",
                 widget == self->button_remove ? "Remove" : "Set", self->name);
         else
@@ -2382,19 +2411,24 @@ record_learn_params(
     for( int r = 0; r < self->record.row_count && self->known_count < RECORD_KNOWN_MAX; r++ )
     {
         const struct Editor_CfgRecordRow* row = &self->record.rows[r];
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         if( row->issue != EDITOR_CFG_ISSUE_UNKNOWN_PARAM )
             continue;
-        memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(host, TORIRSMAPED_CATALOG_PARAM, row->sub, TORIRSMAPED_CATALOG_EXACT, 0, 1, &page)
-                == EDITOR_HOST_OK
-            && page.row_count > 0 )
+        /* Asked without waiting: one still on its way reopens the record
+         * once it is in (the tick), like a layer still loading. */
+        if( !Editor_HostMapEdAskQuery(host, TORIRSMAPED_CATALOG_PARAM, row->sub, TORIRSMAPED_CATALOG_EXACT, 0, 1,
+                &status, &page) )
+        {
+            self->docs_pending = 1;
+            continue;
+        }
+        if( status == EDITOR_HOST_OK && page->row_count > 0 )
         {
             snprintf(self->known[self->known_count], sizeof(self->known[0]), "%s", row->sub);
             self->known_ptrs[self->known_count] = self->known[self->known_count];
             self->known_count++;
         }
-        Editor_HostCatalogPageFree(&page);
     }
 }
 
@@ -2429,6 +2463,7 @@ Editor_Record_Open(
     self->kind = kind;
     self->overlay_count = 0;
     self->layers_pending = 0;
+    self->docs_pending = 0;
     self->open = 0;
     self->built = 0;
     self->have_base = 0;
@@ -2461,35 +2496,35 @@ Editor_Record_Open(
     /* The layers: every server overlay the catalog says states the record. */
     if( host )
     {
-        struct EditorHost_CatalogRecord record;
+        static const struct EditorHost_CatalogRecord none;
+        const struct EditorHost_CatalogRecord* asked = NULL;
         size_t const type_length = strlen(type);
-        enum EditorHost_Status status;
-        memset(&record, 0, sizeof(record));
+        enum EditorHost_Status status = EDITOR_HOST_BUSY;
         self->world_file[0] = '\0';
-        /* A server in its own process answers at once while its catalog is
-         * still being read (BUSY): the record opens on what can be read now
-         * and says its layers are coming. An embedded server's build runs on
-         * this thread's behalf either way, so it is asked as before. */
-        if( Editor_HostMapEdEmbedServer(host) == NULL )
-            status = Editor_HostMapEdCatalogRecordNoWait(host, kind, -1, self->name, &record);
-        else
-            status = Editor_HostMapEdCatalogRecord(host, kind, -1, self->name, &record);
+        /* Asked without waiting (Editor_HostMapEdAskRecord): while the answer
+         * is on its way, or the server is still reading its catalog (BUSY),
+         * the record opens on what can be read now and says its layers are
+         * coming; the tick asks again and reopens it whole. An embedded
+         * server answers inside the call, as it always did. */
+        if( !Editor_HostMapEdAskRecord(host, kind, -1, self->name, &status, &asked) )
+            status = EDITOR_HOST_BUSY;
+        const struct EditorHost_CatalogRecord* rec = asked ? asked : &none;
         if( status == EDITOR_HOST_BUSY )
         {
             self->layers_pending = 1;
-            self->layers_done = record.progress_done;
-            self->layers_of = record.progress_total;
+            self->layers_done = rec->progress_done;
+            self->layers_of = rec->progress_total;
             self->layers_next_ms = ui->chrome->now_ms + RECORD_LAYERS_RETRY_MS;
             Editor_UiStatus(ui, "Record %s:%s: the editor server is still reading the catalog (%u%%); its overlay "
                                 "layers show when it is done",
                 type, self->name,
-                record.progress_total ? (unsigned)((uint64_t)record.progress_done * 100u / record.progress_total)
-                                      : 0u);
+                rec->progress_total ? (unsigned)((uint64_t)rec->progress_done * 100u / rec->progress_total)
+                                    : 0u);
         }
         if( status == EDITOR_HOST_OK )
-            for( int i = 0; i < record.source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
+            for( int i = 0; i < rec->source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
             {
-                const char* path = record.sources[i].path;
+                const char* path = rec->sources[i].path;
                 size_t const length = strlen(path);
                 const char* world = Editor_AllocActiveWorld();
                 size_t const world_length = world ? strlen(world) : 0;
@@ -2503,10 +2538,9 @@ Editor_Record_Open(
                     continue;
                 if( strlen(path + 15) >= sizeof(self->overlays[0]) )
                     continue;
-                self->overlay_lines[self->overlay_count] = (int)record.sources[i].line;
+                self->overlay_lines[self->overlay_count] = (int)rec->sources[i].line;
                 snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path + 15);
             }
-        Editor_HostCatalogRecordFree(&record);
     }
     else
         Editor_UiLog(ui, "editor: no catalog: only configs/osrs243/all.%s is edited (server overlays are not found)", type);
@@ -2543,15 +2577,22 @@ Editor_Record_Open(
     /* Open each layer's document (an absent block opens empty). */
     for( int i = -1; i < self->overlay_count; i++ )
     {
+        int opened;
         if( !Editor_CfgOverlayKey(key, type, self->name, i < 0 ? NULL : self->overlays[i]) )
             continue;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) )
+        /* Begun, not waited for: the tick reopens the record once it is in. */
+        opened = edp_ensure_doc_async(ui, EDITOR_DOC_CFG, key);
+        if( opened == 0 )
+            self->docs_pending = 1;
+        else if( opened < 0 )
             Editor_UiLog(ui, "editor: could not open %s", key);
     }
     /* The field register: what a record of this type may state. */
     snprintf(register_key, sizeof(register_key), "fields:%s.ini", type);
     self->field_count = 0;
-    if( edp_ensure_doc(ui, EDITOR_DOC_TEXT, register_key) )
+    if( edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, register_key) == 0 )
+        self->docs_pending = 1;
+    if( !self->docs_pending && edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, register_key) == 1 )
     {
         struct Editor_DocHandle handle;
         if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, register_key, &handle) && handle.text && handle.text->text )
@@ -2570,8 +2611,10 @@ Editor_Record_Open(
     /* Another record: nothing of the last one's row is left in the boxes. */
     record_editor_clear(ui, self);
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
-    Editor_UiLog(ui, "editor: record %s:%s over %d layer(s), %d register field(s)", type, self->name,
-        self->record.layer_count, self->field_count);
+    /* Said once, when it is whole (a record still loading reopens itself). */
+    if( !self->docs_pending && !self->layers_pending )
+        Editor_UiLog(ui, "editor: record %s:%s over %d layer(s), %d register field(s)", type, self->name,
+            self->record.layer_count, self->field_count);
     return 1;
 }
 

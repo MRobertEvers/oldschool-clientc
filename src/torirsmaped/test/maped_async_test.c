@@ -16,6 +16,9 @@
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_links.h"
+#include "torirsmaped/torirs_maped_build.h"
+#include "editor/editor_openset.h"
+#include "torirsmaped/torirs_maped_files.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -545,6 +548,336 @@ test_record_during_warm_build(
     close(server);
 }
 
+/**
+ * A save and what is issued behind it (design: the window never waits): an
+ * edit issued while a Save is in flight, and a Submit pressed then, reach the
+ * server AFTER the save -- the save covers what was issued before it, the
+ * edit lands after it, and the Submit (which saves and builds what is saved)
+ * starts only once the save is done -- and none of it waits.
+ */
+static void
+test_save_then_edit_and_submit(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct Editor_Cmd cmd;
+    uint8_t wire[256];
+    size_t at;
+    int server;
+    double t0;
+    uint32_t save;
+    uint32_t edit;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t extra = 0;
+
+    memset(&host, 0, sizeof(host));
+    memset(&cmd, 0, sizeof(cmd));
+    cmd.kind = EDITOR_CMD_TILE;
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "save: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG);
+    t0 = now_ms();
+    save = Editor_HostMapEdSaveAllBegin(&host);
+    edit = Editor_HostMapEdCmdBegin(&host, &cmd, 0);
+    CHECK(Editor_HostMapEdLiveSend(&host, TORIRSMAPED_REQ_SUBMIT, wire, 0) == 1, "save: Submit sent during the save");
+    CHECK(save != 0 && edit != 0 && now_ms() - t0 < 50.0, "save: save, edit and Submit issued without waiting");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SAVE_ALL, "save: the server reads the save first");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "save: then the edit issued during it");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SUBMIT, "save: then the Submit, after both");
+    CHECK(Editor_HostMapEdStatusTake(&host, save, &status, &extra) == 0, "save: pending while the server saves");
+    at = status_frame(wire, TORIRSMAPED_REQ_SAVE_ALL, EDITOR_HOST_OK, 4);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+    srv_write(server, wire, at);
+    CHECK(pump_until(&host, save) == EDITOR_HOST_REQUEST_DONE, "save: the save's answer");
+    CHECK(Editor_HostMapEdStatusTake(&host, save, &status, &extra) == 1 && status == EDITOR_HOST_OK && extra == 4,
+        "save: OK, 4 documents (what was issued before it)");
+    CHECK(pump_until(&host, edit) == EDITOR_HOST_REQUEST_DONE, "save: the edit's answer after it");
+    CHECK(Editor_HostMapEdStatusTake(&host, edit, &status, NULL) == 1 && status == EDITOR_HOST_OK, "save: edit OK");
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/**
+ * The long tail's helper (Editor_HostMapEdAskRecord / AskQuery): the first
+ * ask answers "pending" at once and sends one request; asking again while it
+ * is on its way sends nothing; the answer completes the row; a fresh answer
+ * is served from the cache with no request.
+ */
+static void
+test_ask_pending_rows(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint32_t length;
+    int server;
+    double t0;
+    const struct EditorHost_CatalogRecord* record = NULL;
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    int got = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "ask: connect begins");
+    server = srv_accept_hello(&host, listener,
+        TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_PROGRESS);
+    t0 = now_ms();
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "ask: the first ask is pending");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "ask: asked again while on its way: still pending");
+    CHECK(Editor_HostMapEdAskQuery(&host, TORIRSMAPED_CATALOG_LOC, "crate", 0, 0, 10, &status, &page) == 0,
+        "ask: a query, pending");
+    CHECK(now_ms() - t0 < 50.0, "ask: nothing waited");
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 2, "ask: one request per question, not per ask");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_RECORD, "ask: the server read the record question");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_QUERY, "ask: and the query");
+    length = record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+    {
+        uint8_t page_body[32];
+        ToriRSMapEd_WriteU32(page_body, EDITOR_HOST_OK);
+        ToriRSMapEd_WriteU32(page_body + 4, 0);
+        ToriRSMapEd_WriteU32(page_body + 8, 0);
+        ToriRSMapEd_WriteU32(page_body + 12, 10);
+        ToriRSMapEd_WriteU32(page_body + 16, 0);
+        ToriRSMapEd_WriteU32(page_body + 20, 0);
+        ToriRSMapEd_WriteU32(page_body + 24, 1);
+        ToriRSMapEd_WriteU32(page_body + 28, 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_PAGE, page_body, sizeof(page_body)));
+    }
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got == 1 && status == EDITOR_HOST_OK && record && record->source_count == 2,
+        "ask: the pending row completes with the whole record");
+    got = 0;
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskQuery(&host, TORIRSMAPED_CATALOG_LOC, "crate", 0, 0, 10, &status, &page);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got == 1 && status == EDITOR_HOST_OK && page && page->page_size == 10, "ask: the query's row completes");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 1
+              && Editor_HostMapEdRequestsInFlight(&host) == 0,
+        "ask: a fresh answer comes from the cache, no request");
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/**
+ * Sixteen squares added in one frame (a 4x4 window in one gesture) while the
+ * server has not answered: the open set keeps all sixteen, in order, once
+ * each (editor_openset.h; one pending slot kept only the last), a close of a
+ * pending one cancels it, a replace empties the set -- and the sixteen
+ * DOC_OPENs go out back to back, all read by the server before any answer,
+ * so the set opens after one round of answers, not sixteen.
+ */
+static void
+test_open_set_parallel(
+    int port,
+    int listener)
+{
+    struct Editor_OpenSet set;
+    struct EditorHost host;
+    uint32_t tickets[EDITOR_OPENSET_MAX];
+    int server;
+    int read = 0;
+    int done = 0;
+    double t0;
+
+    memset(&set, 0, sizeof(set));
+    for( int x = 48; x < 52; x++ )
+        for( int z = 48; z < 52; z++ )
+            CHECK(Editor_OpenSetAdd(&set, x, z, z == 51 ? "maps/torirs" : "") == 1, "openset: an add joins");
+    CHECK(Editor_OpenSetAdd(&set, 49, 49, "") == 1 && set.count == 16, "openset: a square asked again keeps one place");
+    CHECK(Editor_OpenSetAdd(&set, 60, 60, "") == 0 && set.count == 16, "openset: a seventeenth is refused, not lost silently");
+    CHECK(set.refs[0].map_x == 48 && set.refs[0].map_z == 48 && set.refs[15].map_x == 51 && set.refs[15].map_z == 51
+              && strcmp(set.refs[3].storage, "maps/torirs") == 0,
+        "openset: in the order asked, with their storage");
+    CHECK(Editor_OpenSetRemove(&set, 50, 50) == 1 && set.count == 15 && set.refs[10].map_x == 50 && set.refs[10].map_z == 51,
+        "openset: closing a pending square cancels it; the rest keep their order");
+    CHECK(Editor_OpenSetRemove(&set, 50, 50) == 0, "openset: cancelling it again finds nothing");
+    Editor_OpenSetAdd(&set, 50, 50, "");
+    Editor_OpenSetClear(&set);
+    CHECK(set.count == 0, "openset: a replacing Open lets the pending adds lapse");
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "openset: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG);
+    t0 = now_ms();
+    for( int i = 0; i < EDITOR_OPENSET_MAX; i++ )
+    {
+        char key[32];
+        snprintf(key, sizeof(key), "m%d_%d", 48 + i / 4, 48 + i % 4);
+        tickets[i] = Editor_HostMapEdDocOpenBegin(&host, EDITOR_DOC_SQUARE, key);
+    }
+    CHECK(now_ms() - t0 < 50.0 && Editor_HostMapEdRequestsInFlight(&host) == 16,
+        "openset: sixteen opens asked in one frame, nothing waited");
+    for( int i = 0; i < EDITOR_OPENSET_MAX; i++ )
+        read += srv_read_request(server) == TORIRSMAPED_REQ_DOC_OPEN;
+    CHECK(read == 16, "openset: the server holds all sixteen before answering any (they went out back to back)");
+    for( int i = 0; i < EDITOR_OPENSET_MAX; i++ )
+    {
+        uint8_t body[64];
+        uint8_t frame[96];
+        struct ToriRSMapEdBuf buf;
+        char key[32];
+        uint32_t length;
+        snprintf(key, sizeof(key), "m%d_%d", 48 + i / 4, 48 + i % 4);
+        memset(&buf, 0, sizeof(buf));
+        ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+        ToriRSMapEd_PutU32(&buf, EDITOR_DOC_SQUARE);
+        ToriRSMapEd_PutString(&buf, key);
+        ToriRSMapEd_PutString(&buf, "");
+        ToriRSMapEd_PutU32(&buf, 0);
+        ToriRSMapEd_PutU32(&buf, 2);
+        ToriRSMapEd_PutU32(&buf, 1);
+        ToriRSMapEd_PutU32(&buf, 1);
+        length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+        memcpy(body, ToriRSMapEd_BufPeek(&buf), length);
+        ToriRSMapEd_BufFree(&buf);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_DOC_TEXT, body, length));
+    }
+    for( int i = 0; i < EDITOR_OPENSET_MAX; i++ )
+    {
+        struct EditorHost_DocText text;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        if( pump_until(&host, tickets[i]) == EDITOR_HOST_REQUEST_DONE
+            && Editor_HostMapEdDocOpenTake(&host, tickets[i], &status, &text) == 1 && status == EDITOR_HOST_OK )
+            done++;
+        Editor_HostDocTextFree(&text);
+    }
+    CHECK(done == 16, "openset: all sixteen documents arrive from one round of answers");
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/** "Where used" asked a slice at a time without waiting: pending until the
+ *  server answers, then the rows and the cursor to go on from. */
+static void
+test_uses_begin_take(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_CatalogUses uses;
+    struct ToriRSMapEdBuf buf;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint8_t body[256];
+    uint8_t frame[300];
+    uint32_t length;
+    uint32_t ticket;
+    int server;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "uses: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_USES);
+    ticket = Editor_HostMapEdCatalogUsesBegin(&host, TORIRSMAPED_CATALOG_OBJ, "thistle_tea", 0);
+    CHECK(ticket != 0 && Editor_HostMapEdCatalogUsesTake(&host, ticket, &status, &uses) == 0, "uses: pending at once");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_USES, "uses: the server read the slice");
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_OBJ);
+    ToriRSMapEd_PutString(&buf, "thistle_tea");
+    ToriRSMapEd_PutU32(&buf, 7);
+    ToriRSMapEd_PutU32(&buf, 3);
+    ToriRSMapEd_PutU32(&buf, 10);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/shop/shop.rs2");
+    ToriRSMapEd_PutU32(&buf, 12);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "inv_add(inv, thistle_tea, 1);");
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(body, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_USES, body, length));
+    CHECK(pump_until(&host, ticket) == EDITOR_HOST_REQUEST_DONE, "uses: answered");
+    CHECK(Editor_HostMapEdCatalogUsesTake(&host, ticket, &status, &uses) == 1 && status == EDITOR_HOST_OK
+              && uses.row_count == 1 && uses.next_cursor == 7 && uses.rows[0].line == 12,
+        "uses: the slice's row and the cursor to go on from");
+    Editor_HostCatalogUsesFree(&uses);
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/** A folder listed and a file read through the server (FILE_LIST /
+ *  FILE_READ): pending at once, then the entries and the bytes. */
+static void
+test_files_ask(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct ToriRSMapEdBuf buf;
+    const struct EditorHost_FileList* list = NULL;
+    const struct EditorHost_FileData* data = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint8_t frame[512];
+    int server;
+    int got = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "files: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_FILES);
+    CHECK(Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list) == 0, "files: a listing is pending");
+    CHECK(Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data) == 0, "files: a read too");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_LIST, "files: FILE_LIST is 110 on the wire");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_READ, "files: FILE_READ is 111");
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 2);
+    ToriRSMapEd_PutString(&buf, "a.rs2");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_PutString(&buf, "quests");
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 0);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_FILE_LIST, ToriRSMapEd_BufPeek(&buf),
+                                 (uint32_t)ToriRSMapEd_BufAvailable(&buf)));
+    ToriRSMapEd_BufFree(&buf);
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/a.rs2");
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_BufWrite(&buf, (const uint8_t*)"[proc,a]\n", 9);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_FILE_READ, ToriRSMapEd_BufPeek(&buf),
+                                 (uint32_t)ToriRSMapEd_BufAvailable(&buf)));
+    ToriRSMapEd_BufFree(&buf);
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got && status == EDITOR_HOST_OK && list && list->count == 2 && strcmp(list->entries[1].name, "quests") == 0
+              && list->entries[1].is_dir == 1 && list->entries[0].size == 9,
+        "files: the listing's entries, folders marked");
+    got = 0;
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got && status == EDITOR_HOST_OK && data && data->length == 9 && data->total == 9
+              && strcmp(data->data, "[proc,a]\n") == 0,
+        "files: the file's bytes, NUL-terminated");
+    Editor_HostClose(&host);
+    close(server);
+}
+
 /** Pump until `ticket` leaves PENDING or about a second passes. */
 static enum EditorHost_RequestState
 pump_until(
@@ -563,175 +896,175 @@ pump_until(
     return EDITOR_HOST_REQUEST_PENDING;
 }
 
-/** A FACT_WORLD body as a server writes it. */
-static uint32_t
-world_body(
-    uint8_t* out,
-    uint32_t kind,
-    const char* world,
-    const char* label,
-    const char* rev,
-    const char* root,
-    const char* line)
-{
-    struct ToriRSMapEdBuf buf;
-    uint32_t length;
-    memset(&buf, 0, sizeof(buf));
-    ToriRSMapEd_PutU32(&buf, kind);
-    ToriRSMapEd_PutString(&buf, world);
-    ToriRSMapEd_PutString(&buf, label);
-    ToriRSMapEd_PutString(&buf, rev);
-    ToriRSMapEd_PutString(&buf, root);
-    ToriRSMapEd_PutString(&buf, line);
-    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
-    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
-    ToriRSMapEd_BufFree(&buf);
-    return length;
-}
-
-/** A FACT_LINKS body (OP_ENTITY): status OK, world torirs, one row. */
-static uint32_t
-links_body(
-    uint8_t* out,
-    const char* rel,
-    int line)
-{
-    struct ToriRSMapEdBuf buf;
-    uint32_t length;
-    memset(&buf, 0, sizeof(buf));
-    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
-    ToriRSMapEd_PutString(&buf, "torirs");
-    ToriRSMapEd_PutString(&buf, "");
-    ToriRSMapEd_PutU32(&buf, 1);
-    ToriRSMapEd_PutString(&buf, "[opnpc1,thistle_elder]");
-    ToriRSMapEd_PutString(&buf, "opnpc1");
-    ToriRSMapEd_PutString(&buf, "thistle_elder");
-    ToriRSMapEd_PutString(&buf, rel);
-    ToriRSMapEd_PutU32(&buf, (uint32_t)line);
-    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_SPECIFIC);
-    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_OWN);
-    ToriRSMapEd_PutU32(&buf, 1);
-    ToriRSMapEd_PutU32(&buf, 0);
-    ToriRSMapEd_PutString(&buf, "this world's own");
-    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
-    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
-    ToriRSMapEd_BufFree(&buf);
-    return length;
-}
-
-/**
- * A server with TORIRSMAPED_CAP_WORLD and _LINKS: the connect asks the world
- * after HELLO and is ready only once it is answered; two link questions in
- * flight, the first dropped by its asker before its answer comes (the
- * selection changed) -- its answer is read off the wire and thrown away, the
- * second's arrives whole.
- */
-static void
-test_world_and_links(
-    int port,
-    int listener)
-{
-    struct EditorHost host;
-    struct EditorHost_World said;
-    int server;
-    uint8_t body[1024];
-    uint8_t frame[1100];
-    uint32_t length;
-    int ready = 0;
-
-    memset(&host, 0, sizeof(host));
-    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "world: connect begins");
-    server = accept(listener, NULL, NULL);
-    if( server < 0 )
-    {
-        printf("maped_async_test: accept failed\n");
-        exit(1);
-    }
-    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_HELLO, "world: HELLO first");
-    {
-        uint8_t hello[16];
-        ToriRSMapEd_WriteU32(hello, TORIRSMAPED_PROTO_VERSION);
-        ToriRSMapEd_WriteU32(hello + 4, 1);
-        ToriRSMapEd_WriteU32(hello + 8, 3);
-        ToriRSMapEd_WriteU32(hello + 12, TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS);
-        srv_frame(server, TORIRSMAPED_FACT_HELLO, hello, sizeof(hello));
-    }
-    for( int i = 0; i < 20 && ready == 0; i++ )
-    {
-        ready = Editor_HostMapEdConnectPoll(&host);
-        sleep_ms(5);
-    }
-    CHECK(ready == 0, "world: HELLO answered, but not ready until the world is");
-    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_WORLD, "world: the client asked REQ_WORLD after HELLO");
-    length = world_body(body, 1, "torirs", "torirs", "osrs243", "/srv/content",
-        "serving world torirs (OWN, writable): saves go to configs/torirs/");
-    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_WORLD, body, length));
-    for( int i = 0; i < 200 && ready == 0; i++ )
-    {
-        ready = Editor_HostMapEdConnectPoll(&host);
-        if( ready == 0 )
-            sleep_ms(5);
-    }
-    CHECK(ready == 1, "world: connected once FACT_WORLD came");
-    CHECK(Editor_HostMapEdWorld(&host, &said) == 1, "world: the server said its world");
-    CHECK(said.kind == 1 && strcmp(said.world, "torirs") == 0 && strcmp(said.label, "torirs") == 0,
-        "world: kind own, world torirs, label torirs");
-    CHECK(strcmp(said.tree_rev, "osrs243") == 0 && strcmp(said.content_root, "/srv/content") == 0
-              && strstr(said.line, "OWN, writable") != NULL,
-        "world: the tree's revision, the server's root and its sentence");
-
-    {
-        struct ToriRSMapEdLinksQuery query;
-        struct ToriRSMapEdBuf payload;
-        struct ToriRSMapEdLinksAnswer* answer = calloc(1, sizeof(*answer));
-        uint32_t stale;
-        uint32_t fresh;
-        const uint8_t* reply = NULL;
-        uint32_t reply_length = 0;
-
-        memset(&query, 0, sizeof(query));
-        query.op = TORIRSMAPED_LINKS_OP_ENTITY;
-        snprintf(query.type, sizeof(query.type), "npc");
-        snprintf(query.name, sizeof(query.name), "thistle_elder");
-        memset(&payload, 0, sizeof(payload));
-        ToriRSMapEd_LinksQueryEncode(&payload, &query);
-        stale = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
-            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
-        fresh = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
-            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
-        ToriRSMapEd_BufFree(&payload);
-        CHECK(stale != 0 && fresh != 0 && stale != fresh, "links: two questions in flight");
-        /* The selection changed: the asker drops the first before it is
-         * answered. */
-        Editor_HostMapEdRequestRelease(&host, stale);
-        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: the server read the first question");
-        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: and the second");
-        length = links_body(body, "server/scripts/torirs/old.rs2", 1);
-        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
-        length = links_body(body,
-            "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", 34);
-        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
-        CHECK(pump_until(&host, fresh) == EDITOR_HOST_REQUEST_DONE, "links: the second answer arrives");
-        CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "links: the dropped one's answer was read and thrown away");
-        (void)Editor_HostMapEdRequestPoll(&host, fresh, &reply, &reply_length);
-        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, reply, reply_length, answer) == 1,
-            "links: FACT_LINKS decodes");
-        CHECK(answer && answer->status == EDITOR_HOST_OK && strcmp(answer->world, "torirs") == 0 && answer->count == 1,
-            "links: status OK, world torirs, one row");
-        CHECK(answer && answer->count == 1 && answer->rows[0].line == 34 && answer->rows[0].effective
-                  && strstr(answer->rows[0].rel, "quest_thistlewick.rs2") != NULL,
-            "links: the row is the second answer's, not the dropped one's (quest_thistlewick.rs2:34)");
-        Editor_HostMapEdRequestRelease(&host, fresh);
-        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, body, length - 1, answer) == 0
-                  && answer->count == 0 && answer->status == EDITOR_HOST_IO_ERROR,
-            "links: a short FACT_LINKS is malformed, not rows");
-        ToriRSMapEd_LinksAnswerFree(answer);
-        free(answer);
-    }
-    Editor_HostClose(&host);
-    close(server);
-}
-
+/** A FACT_WORLD body as a server writes it. */
+static uint32_t
+world_body(
+    uint8_t* out,
+    uint32_t kind,
+    const char* world,
+    const char* label,
+    const char* rev,
+    const char* root,
+    const char* line)
+{
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, kind);
+    ToriRSMapEd_PutString(&buf, world);
+    ToriRSMapEd_PutString(&buf, label);
+    ToriRSMapEd_PutString(&buf, rev);
+    ToriRSMapEd_PutString(&buf, root);
+    ToriRSMapEd_PutString(&buf, line);
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/** A FACT_LINKS body (OP_ENTITY): status OK, world torirs, one row. */
+static uint32_t
+links_body(
+    uint8_t* out,
+    const char* rel,
+    int line)
+{
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "torirs");
+    ToriRSMapEd_PutString(&buf, "");
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutString(&buf, "[opnpc1,thistle_elder]");
+    ToriRSMapEd_PutString(&buf, "opnpc1");
+    ToriRSMapEd_PutString(&buf, "thistle_elder");
+    ToriRSMapEd_PutString(&buf, rel);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)line);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_SPECIFIC);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_LINK_OWN);
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutString(&buf, "this world's own");
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/**
+ * A server with TORIRSMAPED_CAP_WORLD and _LINKS: the connect asks the world
+ * after HELLO and is ready only once it is answered; two link questions in
+ * flight, the first dropped by its asker before its answer comes (the
+ * selection changed) -- its answer is read off the wire and thrown away, the
+ * second's arrives whole.
+ */
+static void
+test_world_and_links(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_World said;
+    int server;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint32_t length;
+    int ready = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "world: connect begins");
+    server = accept(listener, NULL, NULL);
+    if( server < 0 )
+    {
+        printf("maped_async_test: accept failed\n");
+        exit(1);
+    }
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_HELLO, "world: HELLO first");
+    {
+        uint8_t hello[16];
+        ToriRSMapEd_WriteU32(hello, TORIRSMAPED_PROTO_VERSION);
+        ToriRSMapEd_WriteU32(hello + 4, 1);
+        ToriRSMapEd_WriteU32(hello + 8, 3);
+        ToriRSMapEd_WriteU32(hello + 12, TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS);
+        srv_frame(server, TORIRSMAPED_FACT_HELLO, hello, sizeof(hello));
+    }
+    for( int i = 0; i < 20 && ready == 0; i++ )
+    {
+        ready = Editor_HostMapEdConnectPoll(&host);
+        sleep_ms(5);
+    }
+    CHECK(ready == 0, "world: HELLO answered, but not ready until the world is");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_WORLD, "world: the client asked REQ_WORLD after HELLO");
+    length = world_body(body, 1, "torirs", "torirs", "osrs243", "/srv/content",
+        "serving world torirs (OWN, writable): saves go to configs/torirs/");
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_WORLD, body, length));
+    for( int i = 0; i < 200 && ready == 0; i++ )
+    {
+        ready = Editor_HostMapEdConnectPoll(&host);
+        if( ready == 0 )
+            sleep_ms(5);
+    }
+    CHECK(ready == 1, "world: connected once FACT_WORLD came");
+    CHECK(Editor_HostMapEdWorld(&host, &said) == 1, "world: the server said its world");
+    CHECK(said.kind == 1 && strcmp(said.world, "torirs") == 0 && strcmp(said.label, "torirs") == 0,
+        "world: kind own, world torirs, label torirs");
+    CHECK(strcmp(said.tree_rev, "osrs243") == 0 && strcmp(said.content_root, "/srv/content") == 0
+              && strstr(said.line, "OWN, writable") != NULL,
+        "world: the tree's revision, the server's root and its sentence");
+
+    {
+        struct ToriRSMapEdLinksQuery query;
+        struct ToriRSMapEdBuf payload;
+        struct ToriRSMapEdLinksAnswer* answer = calloc(1, sizeof(*answer));
+        uint32_t stale;
+        uint32_t fresh;
+        const uint8_t* reply = NULL;
+        uint32_t reply_length = 0;
+
+        memset(&query, 0, sizeof(query));
+        query.op = TORIRSMAPED_LINKS_OP_ENTITY;
+        snprintf(query.type, sizeof(query.type), "npc");
+        snprintf(query.name, sizeof(query.name), "thistle_elder");
+        memset(&payload, 0, sizeof(payload));
+        ToriRSMapEd_LinksQueryEncode(&payload, &query);
+        stale = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+        fresh = Editor_HostMapEdRequestBegin(&host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+            (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+        ToriRSMapEd_BufFree(&payload);
+        CHECK(stale != 0 && fresh != 0 && stale != fresh, "links: two questions in flight");
+        /* The selection changed: the asker drops the first before it is
+         * answered. */
+        Editor_HostMapEdRequestRelease(&host, stale);
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: the server read the first question");
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: and the second");
+        length = links_body(body, "server/scripts/torirs/old.rs2", 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
+        length = links_body(body,
+            "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", 34);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
+        CHECK(pump_until(&host, fresh) == EDITOR_HOST_REQUEST_DONE, "links: the second answer arrives");
+        CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "links: the dropped one's answer was read and thrown away");
+        (void)Editor_HostMapEdRequestPoll(&host, fresh, &reply, &reply_length);
+        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, reply, reply_length, answer) == 1,
+            "links: FACT_LINKS decodes");
+        CHECK(answer && answer->status == EDITOR_HOST_OK && strcmp(answer->world, "torirs") == 0 && answer->count == 1,
+            "links: status OK, world torirs, one row");
+        CHECK(answer && answer->count == 1 && answer->rows[0].line == 34 && answer->rows[0].effective
+                  && strstr(answer->rows[0].rel, "quest_thistlewick.rs2") != NULL,
+            "links: the row is the second answer's, not the dropped one's (quest_thistlewick.rs2:34)");
+        Editor_HostMapEdRequestRelease(&host, fresh);
+        CHECK(answer && ToriRSMapEd_LinksAnswerDecode(TORIRSMAPED_LINKS_OP_ENTITY, body, length - 1, answer) == 0
+                  && answer->count == 0 && answer->status == EDITOR_HOST_IO_ERROR,
+            "links: a short FACT_LINKS is malformed, not rows");
+        ToriRSMapEd_LinksAnswerFree(answer);
+        free(answer);
+    }
+    Editor_HostClose(&host);
+    close(server);
+}
+
 int
 main(void)
 {
@@ -1004,6 +1337,21 @@ main(void)
 
     /* ---- a record asked during the catalog's warm build ---- */
     test_record_during_warm_build(port, listener);
+
+    /* ---- a save, an edit and a Submit issued during it ---- */
+    test_save_then_edit_and_submit(port, listener);
+
+    /* ---- the long tail's pending rows ---- */
+    test_ask_pending_rows(port, listener);
+
+    /* ---- sixteen squares added in one gesture ---- */
+    test_open_set_parallel(port, listener);
+
+    /* ---- Where used, a slice at a time ---- */
+    test_uses_begin_take(port, listener);
+
+    /* ---- the content tree through the server ---- */
+    test_files_ask(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);

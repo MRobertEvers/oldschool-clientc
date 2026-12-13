@@ -81,6 +81,20 @@ ToriRSMapEd_PlayAgentFollow(const char* agent_port_file)
 {
     g_play_agent_follow = agent_port_file != NULL;
     snprintf(g_play_agent_editor_file, sizeof(g_play_agent_editor_file), "%s", agent_port_file ? agent_port_file : "");
+    /* For an editor server this process starts (TORIRSMAPED_PLAY_AGENT_ENV). */
+#ifdef _WIN32
+    {
+        char assignment[sizeof(g_play_agent_editor_file) + 64];
+        snprintf(assignment, sizeof(assignment), "%s=%s", TORIRSMAPED_PLAY_AGENT_ENV,
+            agent_port_file ? (agent_port_file[0] ? agent_port_file : "-") : "");
+        _putenv(assignment);
+    }
+#else
+    if( agent_port_file )
+        setenv(TORIRSMAPED_PLAY_AGENT_ENV, agent_port_file[0] ? agent_port_file : "-", 1);
+    else
+        unsetenv(TORIRSMAPED_PLAY_AGENT_ENV);
+#endif
 }
 
 const char*
@@ -3492,6 +3506,7 @@ live_lane_from_env(struct ToriRSMapEdLane* lane)
     live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
     live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
     live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
+    live_env_path("TORIRSMAPED_LIVE_OBJ_BASE", lane->obj_base, sizeof(lane->obj_base));
     live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
     live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
     live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));

@@ -506,7 +506,8 @@ ToriRSMapEd_BuildWhatName(uint32_t what)
 
 #ifdef _WIN32
 /** The PATH directories a Windows build needs (struct ToriRSMapEdLane
- *  build_path): the repository's toolchain, and the directory of sh.exe --
+ *  build_path): the toolchain's bin (`repo_root` names the toolchain's root
+ *  here), and the directory of sh.exe --
  *  found on PATH, else where Git for Windows installs it, the places
  *  scripts/windows_toolchain.ps1 looks. */
 static void
@@ -521,7 +522,7 @@ build_windows_path(
     char* file_part = NULL;
     size_t at;
 
-    at = (size_t)snprintf(out, out_size, "%s/toolchains/mingw64/bin", repo_root);
+    at = (size_t)snprintf(out, out_size, "%s/bin", repo_root);
     if( SearchPathA(NULL, "sh.exe", NULL, sizeof(sh), sh, &file_part) && file_part )
     {
         file_part[0] = '\0';
@@ -561,11 +562,21 @@ ToriRSMapEd_LaneDefaults(
 #ifdef _WIN32
     /* The Windows lane's names (build_windows.ps1, src/platform/platform.mk:
      * PLATFORM=win64, objects under build_win64*, .exe), and the toolchain
-     * the repository carries rather than a `make` on PATH. */
-    snprintf(lane->make, sizeof(lane->make), "%s/toolchains/mingw64/bin/mingw32-make.exe", repo_root);
-    if( GetFileAttributesA(lane->make) == INVALID_FILE_ATTRIBUTES )
-        snprintf(lane->make, sizeof(lane->make), "mingw32-make");
-    build_windows_path(repo_root, lane->build_path, sizeof(lane->build_path));
+     * the repository carries rather than a `make` on PATH: an editor started
+     * from Explorer or the launcher has no MinGW on PATH. TORIRS_TOOLCHAIN
+     * (make.ps1's) names another copy. */
+    {
+        const char* toolchain = getenv("TORIRS_TOOLCHAIN");
+        char root[TORIRSMAPED_LANE_PATH_MAX];
+        if( toolchain && toolchain[0] )
+            snprintf(root, sizeof(root), "%s", toolchain);
+        else
+            snprintf(root, sizeof(root), "%s/toolchains/mingw64", repo_root);
+        snprintf(lane->make, sizeof(lane->make), "%s/bin/mingw32-make.exe", root);
+        if( GetFileAttributesA(lane->make) == INVALID_FILE_ATTRIBUTES )
+            snprintf(lane->make, sizeof(lane->make), "mingw32-make");
+        build_windows_path(root, lane->build_path, sizeof(lane->build_path));
+    }
     snprintf(lane->server_bin, sizeof(lane->server_bin), "%s/src/build_win64_opt/torirsserver.exe", repo_root);
     snprintf(lane->js5_bin, sizeof(lane->js5_bin), "%s/src/build_win64_opt/js5_server.exe", repo_root);
     snprintf(lane->io_bin, sizeof(lane->io_bin), "%s/src/build_win64/io_server.exe", repo_root);
@@ -703,6 +714,9 @@ ToriRSMapEd_BuildCommand(
             job->what == TORIRSMAPED_BUILD_QUEST_SCAFFOLD ? "maped-quest-scaffold" : "maped-quest-gate", "");
         build_arg(out, "MAPED_QUEST=%s%s", job->quest, "");
         build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+        /* The session's own object folder: its tools, not the makefile's default. */
+        if( lane->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
         return 1;
     }
@@ -717,6 +731,9 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "--no-print-directory%s%s", "", "");
         build_arg(out, "maped-script-check%s%s", "", "");
         build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+        /* The session's own object folder: its tools, not the makefile's default. */
+        if( lane->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
         build_arg(out, "MAPED_CHECK_DIR=%s/check%s", lane->live_dir, "");
         /* On a world, Check compiles what the world compiles (its
          * scripts.sources), as RUN's build does. */
@@ -751,6 +768,9 @@ ToriRSMapEd_BuildCommand(
     else
         build_arg(out, "maped-run-build%s%s", "", "");
     build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+    /* The session's own object folder: its tools, not the makefile's default. */
+    if( lane->obj_base[0] )
+        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
     /* The manifest's pack revconfig, regenerated first (maped-pack-revconfig). */
     if( Editor_AllocPackRevconfig()[0] )
         build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");

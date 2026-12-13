@@ -27,6 +27,14 @@
   if (on) { window.torirsCompatLeaving = true; window.location.replace('compat.html' + window.location.search); }
 })();
 </script>
+<!-- The map editor's page on the session service (?shell=editor,
+     editor_shell.css / editor_shell.mjs): set before the body is laid out. -->
+<script>
+if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
+  document.documentElement.classList.add('editor-shell');
+}
+</script>
+<link rel="stylesheet" href="editor_shell.css">
 <!-- The black box goes first: it has to see the first WebGL context and the
      first error, and it reports a tab the OS killed on the next load. -->
 <script src="torirs_telemetry.js"></script>
@@ -826,13 +834,19 @@ window.torirsOpenPanelTab = () => {
   const mount = document.getElementById('script-mount');
   const button = document.getElementById('btn-script');
   let frame = null;
+  /* The panel's own tab after Pop out (same session, same panel code). */
+  let popup = null;
   let ready = false;
   const queued = [];
 
+  function target() { return popup && !popup.closed ? popup : frame && frame.contentWindow; }
+
   function show(on) {
+    if (popup && !popup.closed) { if (on) { popup.focus(); } return; }
     mount.hidden = !on;
     button.setAttribute('aria-pressed', on ? 'true' : 'false');
     if (on && !frame) {
+      ready = false;
       frame = document.createElement('iframe');
       frame.id = 'script-frame';
       frame.title = 'Script';
@@ -841,18 +855,33 @@ window.torirsOpenPanelTab = () => {
     }
     /* SDL re-reads the canvas box on a window resize only. */
     window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new CustomEvent('torirs-script-pane', { detail: { shown: on, popped: false } }));
+  }
+
+  /** The panel in its own tab: the docked frame goes (its documents are the
+   *  editor server's, so nothing is lost), the editor's links go there. */
+  function popOut() {
+    popup = window.open('./script_panel.html', `torirs-script-${window.location.pathname}`);
+    if (!popup) { return false; }
+    ready = false;
+    if (frame) { frame.remove(); frame = null; }
+    mount.hidden = true;
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new CustomEvent('torirs-script-pane', { detail: { shown: false, popped: true } }));
+    return true;
   }
 
   function post(msg) {
-    if (ready && frame && frame.contentWindow) {
-      frame.contentWindow.postMessage(Object.assign({ type: 'torirs-script' }, msg), window.location.origin);
+    const t = target();
+    if (ready && t) {
+      t.postMessage(Object.assign({ type: 'torirs-script' }, msg), window.location.origin);
     } else {
       queued.push(msg);
     }
   }
 
   window.addEventListener('message', (ev) => {
-    if (!frame || ev.source !== frame.contentWindow || ev.origin !== window.location.origin) return;
+    if (ev.origin !== window.location.origin || !ev.source || ev.source !== target()) return;
     const data = ev.data;
     if (!data || data.type !== 'torirs-script') return;
     if (data.op === 'ready') {
@@ -860,7 +889,11 @@ window.torirsOpenPanelTab = () => {
       while (queued.length) post(queued.shift());
     } else if (data.op === 'state') {
       button.textContent = data.dirty ? `script (${data.dirty} unsaved)` : 'script';
+    } else if (data.op === 'popout') {
+      popOut();
+      return;
     }
+    window.dispatchEvent(new CustomEvent('torirs-script-message', { detail: data }));
   });
 
   /** Open content path `path` at `line`/`col` in the panel (1-based). */
@@ -869,6 +902,11 @@ window.torirsOpenPanelTab = () => {
     show(true);
     post({ op: 'open', path: String(path), line: line | 0, col: col | 0 });
     return true;
+  };
+  /* For the editor page's bar (editor_shell.mjs). */
+  window.torirsScriptPane = {
+    show, popOut, post, shown: () => !mount.hidden || !!(popup && !popup.closed),
+    popped: () => !!(popup && !popup.closed)
   };
 
   function enable() {
@@ -879,6 +917,31 @@ window.torirsOpenPanelTab = () => {
   if (window.torirsEditorDaemon) enable();
   else window.addEventListener('torirs-editor-daemon', enable, { once: true });
 })();
+
+/*
+ * File > Open revconfig on the web (app.c web_editor_open_revconfig): a page
+ * served by the session service (tools/websession/websession.py) at
+ * /s/<world>/ asks it to open or join the chosen revconfig's session, then
+ * loads that session's editor. The session left behind keeps running on the
+ * host until it is closed on the service's front page (or goes idle).
+ */
+window.torirsOpenRevconfig = async (world) => {
+  if (!/^\/s\/[^/]+\//.test(window.location.pathname) || !/^[a-z][a-z0-9_]{1,39}$/.test(world)) {
+    console.error(`map editor: cannot open revconfig ${world}: this page is not served by the session service`);
+    return;
+  }
+  console.log(`map editor: opening revconfig ${world} on the host...`);
+  /* `leaving`: the service stops this page's session once no page uses it
+   * (if it started it). */
+  const here = /^\/s\/([^/]+)\//.exec(window.location.pathname)[1];
+  const answer = await fetch(`/api/sessions/${world}/open?leaving=${encodeURIComponent(here)}`, { method: 'POST' });
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok || !body.editor_url) {
+    console.error(`map editor: revconfig ${world} did not open: ${body.reason || answer.status}`);
+    return;
+  }
+  window.location.href = body.editor_url;
+};
 
 /** A second view of the world, in its own tab and its own wasm instance. */
 window.torirsOpenCanvasTab = () => !!window.torirsChannelHost.openCanvasTab('./index.html', 'torirs-canvas-2');
@@ -950,6 +1013,7 @@ window.torirsAnnounceReady = () => {
      form load in order (async = false keeps inserted scripts in order);
      torirs.js once the host's heap is made. The credentials form is the
      browser password manager's; it needs Module. -->
+<script type="module" src="editor_shell.mjs"></script>
 <script src="torirs_devicecheck.js"></script>
 <script>
 /* A check that throws is a check that did not happen: the game still loads,

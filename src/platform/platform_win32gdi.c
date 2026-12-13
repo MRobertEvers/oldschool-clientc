@@ -180,6 +180,7 @@ struct PlatformWindow
     int     layout_w;        /* the interface: pointer space and placement    */
     int     layout_h;        /* shape; 0 until set, then the buffer's         */
     int     gdi_frame_valid; /* the DIB contains one complete Soft3D frame    */
+    int     present_native;  /* D3D9 owns the surface (PlatformWindow_SetPresent) */
     /* One-shot damage box for the next present; w == 0 means the whole DIB.
      * @see PlatformWindow_SetPresentDamage. */
     int     present_dmg_x;
@@ -3150,6 +3151,20 @@ PlatformWindow_Present(struct PlatformWindow* p)
 #define PW_RENDERFULLCONTENT 0x00000002
 #endif
 
+/** 1 while the workstation is locked (or another desktop has the input): the
+ *  input desktop cannot be opened, or switched to, from this one then. */
+static int
+win32_desktop_locked(void)
+{
+    HDESK const desk = OpenInputDesktop(0, FALSE, DESKTOP_SWITCHDESKTOP);
+    int locked;
+    if( !desk )
+        return 1;
+    locked = !SwitchDesktop(desk);
+    CloseDesktop(desk);
+    return locked;
+}
+
 /*
  * The agent server's `shot` (docs/AGENT_API.md): the game area as the window
  * shows it, written at once.
@@ -3213,7 +3228,10 @@ PlatformWindow_RequestCapture(struct PlatformWindow* p, char const* path)
     }
     old = SelectObject(dc, dib);
 
-    if( p->gdi_frame_valid && p->mem_dc && p->pixels )
+    /* The DIB is the frame only while software presents: under D3D9 it holds
+     * whatever a software present left before (white, before any), which a
+     * capture must never report as the frame. */
+    if( p->gdi_frame_valid && !p->present_native && p->mem_dc && p->pixels )
     {
         int const dmg_x = p->present_dmg_x;
         int const dmg_y = p->present_dmg_y;
@@ -3232,15 +3250,24 @@ PlatformWindow_RequestCapture(struct PlatformWindow* p, char const* path)
         p->present_dmg_rect_count = dmg_rects;
         painted = 1;
     }
-    else if( !IsWindowVisible(p->hwnd) || IsIconic(p->hwnd) )
+    else if( p->present_native || !IsWindowVisible(p->hwnd) || IsIconic(p->hwnd) || win32_desktop_locked() )
     {
         /* The compositor keeps no picture of a hidden or minimised window:
          * PrintWindow "succeeds" there and the bitmap is black (measured,
          * Windows 11, D3D9 with TORIRS_WIN32_HIDDEN=1). A black file
          * reported as the frame is worse than no file; the caller asks the
          * renderer's own read-back instead (App_RequestScreenshot). */
-        fprintf(stderr, "capture: the window is %s, so the compositor has no picture of it\n",
-            IsIconic(p->hwnd) ? "minimised" : "hidden");
+        /* The same with the workstation locked: the secure desktop is shown,
+         * the compositor draws nothing of ours, and PrintWindow hands back a
+         * WHITE bitmap of a D3D9 window (measured 2026-12-13, an agent's shot
+         * of an editor while the screen was locked). */
+        /* And D3D9 at all: its own read-back (GetRenderTargetData) is the
+         * frame it drew, where PrintWindow is the compositor's copy -- white
+         * on a locked workstation even when OpenInputDesktop says otherwise
+         * (measured 2026-12-13, Windows 11 PIN lock screen). */
+        fprintf(stderr, "capture: the window is %s; the renderer's read-back is asked instead\n",
+            p->present_native ? "presented by D3D9" : IsIconic(p->hwnd) ? "minimised"
+                : IsWindowVisible(p->hwnd) ? "on a locked workstation" : "hidden");
         SelectObject(dc, old);
         DeleteObject(dib);
         DeleteDC(dc);
@@ -3333,6 +3360,7 @@ PlatformWindow_SetPresent(struct PlatformWindow* p, enum PlatformPresent present
      */
     if( present == PLATFORM_PRESENT_NATIVE )
         p->gdi_frame_valid = 0;
+    p->present_native = present == PLATFORM_PRESENT_NATIVE;
     return true;
 }
 

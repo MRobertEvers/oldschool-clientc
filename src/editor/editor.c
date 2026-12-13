@@ -65,15 +65,18 @@ Editor_OpenHost(
      * document every window of every Client mirrors from the start, so the
      * world overlay and the Areas panel never wait on an open. A server that
      * predates the kind refuses it; the session runs without areas. */
-    if( !Editor_OpenDoc(editor, EDITOR_DOC_AREAS, EDITOR_AREAS_DOC_KEY) )
+    /* All three are asked without waiting (Editor_OpenDocAsync): the window
+     * opens while they are on their way, and what reads them finds them once
+     * they land. */
+    if( Editor_OpenDocAsync(editor, EDITOR_DOC_AREAS, EDITOR_AREAS_DOC_KEY) < 0 )
         TORIRS_LOG("editor: %s serves no areas document; named areas are off\n", label);
     /* The catalog palettes (editor_palette.h), mirrored the same way so the
      * Catalog palette panel of every window shows the same strips. */
-    if( !Editor_OpenDoc(editor, EDITOR_DOC_PALETTES, EDITOR_PALETTES_DOC_KEY) )
+    if( Editor_OpenDocAsync(editor, EDITOR_DOC_PALETTES, EDITOR_PALETTES_DOC_KEY) < 0 )
         TORIRS_LOG("editor: %s serves no palettes document; catalog palettes are off\n", label);
     /* The scenes (editor_scenes.h): the Scenes panel, Ctrl+Shift+K and the
      * command palette read them in every window of the Client. */
-    if( !Editor_OpenDoc(editor, EDITOR_DOC_SCENES, EDITOR_SCENES_DOC_KEY) )
+    if( Editor_OpenDocAsync(editor, EDITOR_DOC_SCENES, EDITOR_SCENES_DOC_KEY) < 0 )
         TORIRS_LOG("editor: %s serves no scenes document; scenes are off\n", label);
 
     return 1;
@@ -246,14 +249,18 @@ mirror_fill(
     return 1;
 }
 
+static int
+doc_loaded(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key);
+
 int
 Editor_OpenDoc(
     struct Editor* editor,
     enum Editor_DocKind kind,
     const char* key)
 {
-    struct EditorHost_DocText text;
-    enum EditorHost_Status status;
     int ok;
 
     assert(editor);
@@ -261,17 +268,34 @@ Editor_OpenDoc(
 
     /* Open on the AUTHORITY, mirror what it answers — the document's current
      * text, another client's unsaved edits included, plus the dirty flags so
-     * this mirror agrees about what is unsaved. */
-    status = Editor_HostMapEdDocOpen(&editor->host, kind, key, &text);
-    if( status != EDITOR_HOST_OK )
+     * this mirror agrees about what is unsaved. Begun as Editor_OpenDocAsync
+     * does (so its answer lands where it falls among the facts); this caller
+     * needs the document now, so it waits for that one answer -- a wait the
+     * shim reports past TORIRS_MAPED_BLOCK_WARN_MS. Callers that can ask again
+     * next frame use Editor_OpenDocAsync. */
+    ok = Editor_OpenDocAsync(editor, kind, key);
+    if( ok == 0 )
     {
-        TORIRS_ERR("editor: cannot open %s (status %d)\n", key, (int)status);
-        Editor_HostDocTextFree(&text);
-        return 0;
+        uint32_t ticket = 0;
+        for( int i = 0; i < editor->open_count && !ticket; i++ )
+            if( editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 )
+                ticket = editor->opens[i].ticket;
+        assert(ticket);
+        /* Named, so a wait the block-warning reports can be traced. */
+        TORIRS_LOG("editor: waiting for %s (a caller that needs it now)\n", key);
+        (void)Editor_HostMapEdWait(&editor->host, ticket);
+        Editor_PumpFacts(editor);
+        ok = doc_loaded(editor, kind, key) ? 1 : -1;
     }
-    ok = mirror_fill(editor, &text);
-    Editor_HostDocTextFree(&text);
-    return ok;
+    if( ok < 0 )
+    {
+        /* Asked again at once: a caller that must have it is not held off by
+         * an earlier failure's back-off. */
+        for( int i = 0; i < editor->open_count; i++ )
+            if( editor->opens[i].ticket == 0 && editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 )
+                editor->opens[i] = editor->opens[--editor->open_count];
+    }
+    return ok > 0;
 }
 
 void
@@ -285,20 +309,46 @@ Editor_CloseDoc(
     Editor_HostMapEdDocClose(&editor->host, kind, key);
 }
 
+static int
+intent_behind(struct Editor* editor);
+static struct Editor_Intent*
+intent_push(
+    struct Editor* editor,
+    enum Editor_IntentKind kind,
+    uint32_t ticket);
+static void
+intent_advance(struct Editor* editor);
+static int
+intent_issued(
+    struct Editor* editor,
+    uint32_t ticket);
+
 int
 Editor_SaveDoc(
     struct Editor* editor,
     enum Editor_DocKind kind,
     const char* key)
 {
-    int saved;
+    uint32_t ticket;
 
     assert(editor);
     assert(key);
 
-    saved = Editor_HostMapEdSave(&editor->host, kind, key);
-    Editor_PumpFacts(editor);
-    return saved;
+    /* Not waited for: queued behind the edits issued before it (which it
+     * then covers), answered when the server has written; a failure is said
+     * through the edit report. A server in this process has answered by the
+     * time this returns, so there the count is exact. */
+    if( intent_behind(editor) )
+        return -1;
+    ticket = Editor_HostMapEdSaveBegin(&editor->host, kind, key);
+    if( ticket == 0 )
+        return -1;
+    Editor_HostMapEdRequestNotify(&editor->host, ticket);
+    intent_push(editor, EDITOR_INTENT_SAVE, ticket);
+    intent_advance(editor);
+    if( intent_issued(editor, ticket) )
+        return editor->watch_status == EDITOR_HOST_OK ? (int)editor->watch_extra : -1;
+    return 1;
 }
 
 enum EditorHost_Status
@@ -422,10 +472,20 @@ Editor_LoadSquare(
     }
 
     Editor_SquareKey(key, map_x, map_z);
-    if( !Editor_OpenDoc(editor, EDITOR_DOC_SQUARE, key) )
     {
-        TORIRS_ERR("editor: cannot read square %d,%d\n", map_x, map_z);
-        return 0;
+        int const opened = Editor_OpenDocAsync(editor, EDITOR_DOC_SQUARE, key);
+        if( opened == 0 )
+        {
+            /* On its way: the load goes on with the cache's square there,
+             * and the scene is loaded again once the text is in. */
+            editor->squares_deferred = 1;
+            return -1;
+        }
+        if( opened < 0 )
+        {
+            TORIRS_ERR("editor: cannot read square %d,%d\n", map_x, map_z);
+            return 0;
+        }
     }
     square = Editor_DocFindSquare(&editor->doc, map_x, map_z);
     assert(square);
@@ -734,7 +794,7 @@ intent_advance(struct Editor* editor)
              * last: the authority's push dropped the redo tail. */
             if( head->kind == EDITOR_INTENT_CMD )
                 Editor_HistoryOwnEdit(&editor->history, 1);
-            else
+            else if( head->kind != EDITOR_INTENT_SAVE )
                 Editor_HistoryReplayBegin(&editor->history, head->kind == EDITOR_INTENT_UNDO ? -1 : 1);
             editor->intent_open = 1;
         }
@@ -763,9 +823,47 @@ intent_mark(
     snprintf(mark->text, sizeof(mark->text), "%s", text ? text : "");
 }
 
-/** The link's answer hook: the head intent's answer came, in stream order
- *  (every echo of it was delivered before this). Inside the drain: no
- *  waiting here. */
+static int
+mirror_fill(
+    struct Editor* editor,
+    const struct EditorHost_DocText* text);
+
+/** A DOC_OPEN begun by Editor_OpenDocAsync was answered: fill the mirror here,
+ *  where the answer falls among the facts (echoes after it apply to the text
+ *  it carries). 1 when `ticket` was one of those. */
+static int
+open_on_answer(
+    struct Editor* editor,
+    uint32_t ticket)
+{
+    for( int i = 0; i < editor->open_count; i++ )
+    {
+        struct Editor_PendingOpen* open = &editor->opens[i];
+        struct EditorHost_DocText text;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+        if( open->ticket != ticket )
+            continue;
+        (void)Editor_HostMapEdDocOpenTake(&editor->host, ticket, &status, &text);
+        open->ticket = 0;
+        if( status == EDITOR_HOST_OK && mirror_fill(editor, &text) )
+            /* Done: the slot goes (the last one moves into it). */
+            *open = editor->opens[--editor->open_count];
+        else
+        {
+            TORIRS_ERR("editor: cannot open %s (status %d)\n", open->key, (int)status);
+            open->status = status;
+            open->failed_ms = intent_now_ms();
+        }
+        Editor_HostDocTextFree(&text);
+        return 1;
+    }
+    return 0;
+}
+
+/** The link's answer hook: a DOC_OPEN begun without waiting, or the head
+ *  intent's answer, in stream order (every echo before it was delivered).
+ *  Inside the drain: no waiting here. */
 static void
 intent_on_answer(
     void* ctx,
@@ -778,6 +876,8 @@ intent_on_answer(
     enum Editor_IntentKind kind;
 
     assert(editor);
+    if( open_on_answer(editor, ticket) )
+        return;
     /* Only this queue begins notify requests, and the server answers them in
      * the order they were sent: the answer is the head's. */
     assert(editor->intent_count > 0);
@@ -788,7 +888,7 @@ intent_on_answer(
     (void)Editor_HostMapEdStatusTake(&editor->host, ticket, &status, &extra);
     if( kind == EDITOR_INTENT_CMD )
         Editor_HistoryOwnEdit(&editor->history, 0);
-    else
+    else if( kind != EDITOR_INTENT_SAVE )
         Editor_HistoryReplayEnd(&editor->history, status == EDITOR_HOST_OK ? (int)extra : 0);
     editor->intent_open = 0;
     editor->intent_first = (editor->intent_first + 1) % EDITOR_INTENTS_MAX;
@@ -905,6 +1005,130 @@ Editor_Redo(struct Editor* editor)
 {
     assert(editor);
     return history_intent(editor, 1);
+}
+
+static int
+doc_loaded(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+    /* The mirror holds a square by its coordinates: a key that carries its
+     * storage ("maps/torirs/m16_101") is found by its last part. */
+    if( kind == EDITOR_DOC_SQUARE && strrchr(key, '/') )
+        key = strrchr(key, '/') + 1;
+    return Editor_DocFind(&editor->doc, kind, key, &handle) && Editor_DocHandleLoaded(&handle);
+}
+
+int
+Editor_OpenDocAsync(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct Editor_PendingOpen* open = NULL;
+    uint32_t ticket;
+
+    assert(editor);
+    assert(key);
+    if( doc_loaded(editor, kind, key) )
+        return 1;
+    for( int i = 0; i < editor->open_count && !open; i++ )
+        if( editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 )
+            open = &editor->opens[i];
+    if( open && open->ticket != 0 )
+        return 0;
+    if( open && intent_now_ms() - open->failed_ms < EDITOR_OPEN_RETRY_MS )
+        return -1;
+    if( Editor_OpensPending(editor) == 0 )
+        editor->opens_batch = 0;
+    if( !open )
+    {
+        if( editor->open_count == EDITOR_OPENS_MAX || strlen(key) >= sizeof(open->key) )
+            return 0; /* busy: asked again on a later frame */
+        open = &editor->opens[editor->open_count++];
+        memset(open, 0, sizeof(*open));
+        open->kind = kind;
+        snprintf(open->key, sizeof(open->key), "%s", key);
+    }
+    ticket = Editor_HostMapEdDocOpenBegin(&editor->host, kind, key);
+    if( ticket == 0 )
+    {
+        open->failed_ms = intent_now_ms();
+        open->status = EDITOR_HOST_IO_ERROR;
+        return -1;
+    }
+    Editor_HostMapEdRequestNotify(&editor->host, ticket);
+    open->ticket = ticket;
+    editor->opens_batch++;
+    /* A server in this process answers inside this pump (which may move the
+     * slots: look the open up again). */
+    Editor_PumpFacts(editor);
+    if( doc_loaded(editor, kind, key) )
+        return 1;
+    for( int i = 0; i < editor->open_count; i++ )
+        if( editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 )
+            return editor->opens[i].ticket != 0 ? 0 : -1;
+    return -1;
+}
+
+const char*
+Editor_OpensProgress(
+    const struct Editor* editor,
+    int* out_done,
+    int* out_total)
+{
+    const char* first = NULL;
+    int pending = 0;
+
+    assert(editor);
+    assert(out_done);
+    assert(out_total);
+    for( int i = 0; i < editor->open_count; i++ )
+        if( editor->opens[i].ticket != 0 )
+        {
+            if( !first )
+                first = editor->opens[i].key;
+            pending++;
+        }
+    *out_total = editor->opens_batch > pending ? editor->opens_batch : pending;
+    *out_done = *out_total - pending;
+    return first;
+}
+
+int
+Editor_SquarePending(
+    const struct Editor* editor,
+    int map_x,
+    int map_z)
+{
+    char name[32];
+    size_t name_length;
+
+    assert(editor);
+    snprintf(name, sizeof(name), "m%d_%d", map_x, map_z);
+    name_length = strlen(name);
+    for( int i = 0; i < editor->open_count; i++ )
+    {
+        const char* key = editor->opens[i].key;
+        size_t const length = strlen(key);
+        if( editor->opens[i].ticket == 0 || editor->opens[i].kind != EDITOR_DOC_SQUARE || length < name_length )
+            continue;
+        if( strcmp(key + length - name_length, name) == 0 && (length == name_length || key[length - name_length - 1] == '/') )
+            return 1;
+    }
+    return 0;
+}
+
+int
+Editor_OpensPending(const struct Editor* editor)
+{
+    int pending = 0;
+    assert(editor);
+    for( int i = 0; i < editor->open_count; i++ )
+        pending += editor->opens[i].ticket != 0;
+    return pending;
 }
 
 int

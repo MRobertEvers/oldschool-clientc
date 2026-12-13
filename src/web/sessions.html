@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToriRS Map Editor - Sessions</title>
+<!--
+  The web session service's front page (tools/websession/websession.py,
+  docs/MAPED_WEB.md): the content tree's revconfigs, each with its session's
+  state, and Open / Close. Open starts the revconfig's editor server on the
+  host (or joins the one running), which builds the first pair and boots the
+  game server; the editor and play-client links appear when it listens.
+  The colours are the editor chrome's (script_panel.html).
+-->
+<style>
+  :root {
+    --body: #5D5447; --chrome: #000; --title: #FF981F; --text: #FFF; --dim: #C8C8C8;
+    --accent: #FFFF00; --ground: #2B2B2B; --ok: #7CD67C; --bad: #FF7A6A; --wait: #FFD27A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--text);
+    font: 13px/1.45 "Trebuchet MS", Verdana, system-ui, sans-serif;
+  }
+  header { padding: 8px 14px; background: var(--chrome); color: var(--title); font-weight: 700; font-size: 15px; }
+  header .tree { color: var(--dim); font-weight: 400; font-size: 12px; margin-left: 10px; }
+  main { padding: 12px 14px; max-width: 1100px; }
+  table { border-collapse: collapse; width: 100%; }
+  th { text-align: left; color: var(--title); font-weight: 700; padding: 4px 8px; border-bottom: 1px solid #000; }
+  td { padding: 5px 8px; border-bottom: 1px solid #3E3529; vertical-align: top; }
+  tr:hover td { background: #332F29; }
+  .name { font-weight: 700; }
+  .kind { color: var(--dim); }
+  .state-running { color: var(--ok); }
+  .state-building, .state-booting, .state-starting { color: var(--wait); }
+  .state-failed { color: var(--bad); }
+  .state-stopped { color: var(--dim); }
+  .detail { color: var(--dim); font-size: 11px; font-family: ui-monospace, Menlo, Consolas, monospace;
+    max-width: 520px; overflow-wrap: anywhere; }
+  button, a.button {
+    background: #000; border: 1px solid #3E3529; color: #FFF; font: inherit; padding: 2px 10px;
+    cursor: pointer; text-decoration: none; display: inline-block; margin-right: 4px;
+  }
+  button:hover, a.button:hover { color: var(--accent); border-color: var(--accent); }
+  button:disabled { color: #777; border-color: #333; cursor: default; }
+  #status { margin-top: 10px; color: var(--dim); min-height: 18px; }
+  #status.bad { color: var(--bad); }
+  p.note { color: var(--dim); font-size: 12px; max-width: 900px; }
+</style>
+</head>
+<body>
+<header>ToriRS Map Editor<span class="tree" id="tree"></span></header>
+<main>
+  <table>
+    <thead><tr><th>Revconfig</th><th>Kind</th><th>Session</th><th></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="4">loading...</td></tr></tbody>
+  </table>
+  <div id="status"></div>
+  <p class="note">Every server runs on this host. Saves go straight to the content tree above; nothing is
+  committed or pushed from here. Play opens a client tab that logs into this revconfig's game server.</p>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const opening = new Set();
+let urls = {};
+
+function say(text, bad) { $('status').textContent = text; $('status').className = bad ? 'bad' : ''; }
+
+async function api(path, method) {
+  const r = await fetch(path, { method: method || 'GET', cache: 'no-store' });
+  let body = null;
+  try { body = await r.json(); } catch (e) { body = { reason: `${r.status}` }; }
+  return { ok: r.ok, body };
+}
+
+function cell(text, cls) {
+  const td = document.createElement('td');
+  td.textContent = text;
+  if (cls) { td.className = cls; }
+  return td;
+}
+
+function render(data) {
+  $('tree').textContent = data.content_root;
+  const rows = $('rows');
+  rows.textContent = '';
+  for (const r of data.revconfigs) {
+    const s = r.session;
+    const tr = document.createElement('tr');
+    tr.dataset.world = r.name;
+    tr.append(cell(r.name, 'name'));
+    tr.append(cell(r.kind + (r.client_revconfig ? '' : ' (no client revconfig in this repository)'), 'kind'));
+    const st = document.createElement('td');
+    const word = opening.has(r.name) && s.state === 'stopped' ? 'starting' : s.state;
+    const label = document.createElement('div');
+    label.className = `state-${word}`;
+    label.textContent = word + (s.pair_generation ? `, pair ${s.pair_generation}` : '')
+      + (s.attached ? `, ${s.attached} attached` : '') + (s.spawned_here || word === 'stopped' ? '' : ', joined');
+    st.append(label);
+    const detail = document.createElement('div');
+    detail.className = 'detail';
+    detail.textContent = s.reason || (word !== 'stopped' ? s.progress : '');
+    st.append(detail);
+    tr.append(st);
+    const act = document.createElement('td');
+    const live = ['running', 'building', 'booting'].includes(s.state);
+    if (!live) {
+      const b = document.createElement('button');
+      b.textContent = 'Open';
+      b.disabled = opening.has(r.name) || !r.client_revconfig;
+      b.onclick = () => openSession(r.name);
+      act.append(b);
+    } else {
+      const u = urls[r.name] || {};
+      const ed = document.createElement('a');
+      ed.className = 'button'; ed.textContent = 'Editor'; ed.target = '_blank'; ed.dataset.role = 'editor';
+      ed.href = u.editor_url || '#';
+      ed.onclick = (ev) => { if (!u.editor_url) { ev.preventDefault(); openSession(r.name); } };
+      act.append(ed);
+      const play = document.createElement('a');
+      play.className = 'button'; play.textContent = 'Play'; play.target = '_blank'; play.dataset.role = 'play';
+      play.href = u.play_url || '#';
+      play.title = s.state === 'running' ? 'a client tab on this game server' : 'the game server is not running yet';
+      play.onclick = (ev) => { if (!u.play_url) { ev.preventDefault(); openSession(r.name); } };
+      act.append(play);
+      if (s.spawned_here) {
+        const c = document.createElement('button');
+        c.textContent = 'Close';
+        c.onclick = () => closeSession(r.name);
+        act.append(c);
+      }
+    }
+    tr.append(act);
+    rows.append(tr);
+  }
+}
+
+async function refresh() {
+  const r = await api('/api/revconfigs');
+  if (!r.ok) { say(`the service said: ${r.body.reason || 'an error'}`, true); return; }
+  render(r.body);
+}
+
+async function openSession(world) {
+  opening.add(world);
+  say(`opening ${world}: the editor server starts on the host...`);
+  await refresh();
+  const r = await api(`/api/sessions/${world}/open`, 'POST');
+  opening.delete(world);
+  if (r.ok) {
+    urls[world] = { editor_url: r.body.editor_url, play_url: r.body.play_url };
+    say(`${world}: the editor server listens (${r.body.state}).`);
+  } else {
+    say(`${world}: ${r.body.reason || 'did not open'}`, true);
+  }
+  await refresh();
+}
+
+async function closeSession(world) {
+  say(`closing ${world}...`);
+  await api(`/api/sessions/${world}/close`, 'POST');
+  delete urls[world];
+  say(`${world} closed: its editor server and game server stopped.`);
+  await refresh();
+}
+
+window.torirsSessions = { refresh, openSession, closeSession, urls: () => urls };
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

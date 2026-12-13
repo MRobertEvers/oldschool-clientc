@@ -1,0 +1,45 @@
+# A new revconfig's name: the one table both implementations of the rule are
+# held to -- tools/revconfig_new.py check_name (tools/test_revconfig_new.py)
+# and the editor server's (Editor_AllocWorldNameCheck plus the taken check in
+# src/torirsmaped/torirs_maped_revconfig.c; src/torirsmaped/test/revconfig_test.c
+# and src/editor/test/editor_alloc_test.c). The window has no copy: it asks
+# the editor server (REQ_REVCONFIG_NAME).
+#
+# One case a line, fields split by a TAB:
+#   name     the name (an empty field is the empty name)
+#   want     "-" for a name that is accepted, else a part of the reason
+#   folder   (optional) a folder the case makes first, relative to the content
+#            tree, or "repo:<path>" relative to the repository: the name is
+#            then taken. A test that checks only the shape of a name (no tree)
+#            skips these rows' folders and reads the name as accepted.
+# A name made with a repeat: "a*40" is forty a's.
+scratch_a	-
+ab	-
+a*40	-
+	a name is needed
+a	1 characters
+a*41	41 characters
+1world	starts with '1'
+_world	starts with '_'
+World	starts with 'W'
+wor-ld	holds '-'
+worlD	holds 'D'
+osrs243	labelled revision
+osrs1	labelled revision
+osrs	-
+osrs_x	-
+con	Windows device
+nul	Windows device
+com1	Windows device
+lpt9	Windows device
+com10	-
+build	already means
+tables	already means
+replaces	already means
+edited	already means
+thistle	-
+torirs	configs/torirs/	configs/torirs
+myart	sprites/MyArt/	sprites/MyArt
+elsewhere	revconfig/Elsewhere/	repo:revconfig/Elsewhere
+zone_x	worldmap/areas/zone_x/	worldmap/areas/zone_x
+qq	server/scripts/qq/	server/scripts/qq

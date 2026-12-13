@@ -34,7 +34,7 @@ $Stage = Join-Path $OutDir 'stage'
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory -Path (Join-Path $Stage 'extension') -Force | Out-Null
 
-foreach ($item in @('package.json', 'extension.js', 'language-configuration.json',
+foreach ($item in @('package.json', 'extension.js', 'maped_client.js', 'language-configuration.json',
                     'language-configuration-config.json', 'syntaxes', 'README.md')) {
     $source = Join-Path $ExtDir $item
     if (Test-Path $source) {

@@ -141,6 +141,22 @@ edp_ensure_doc(
     enum Editor_DocKind kind,
     const char* key);
 
+/** 1 when the last edp_ensure_doc of `key` found it still on its way (not a
+ *  failure: the action that asked runs again when it arrives). */
+int
+edp_doc_on_its_way(
+    struct EditorUi* ui,
+    const char* key);
+
+/** edp_ensure_doc for a caller that asks again on a later frame (a panel's
+ *  tick): 1 loaded, 0 still on its way (nothing waits for it), -1 the server
+ *  cannot open it (Editor_OpenDocAsync). */
+int
+edp_ensure_doc_async(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key);
+
 /* ---- one field of a record (edpanel_common.c) --------------------------------
  *
  * The record-edit path the Palette's Recolour takes: the record's CFG

@@ -3450,6 +3450,19 @@ app_map_editor_collision_action(
     }
     if( !app_map_editor_collision_inspect(app, x, z, level, &inspect) )
     {
+        /* Its square is on its way (asked, its document coming, or the load
+         * that shows it in flight): an action that waits for it. */
+        int in_set = 0;
+        struct Editor_OpenSet const* adds = &app->map_editor->editor_panel.sq_adds;
+        for( int i = 0; i < adds->count; i++ )
+            in_set |= adds->refs[i].map_x == (x >> 6) && adds->refs[i].map_z == (z >> 6);
+        if( in_set || Editor_SquarePending(app->map_editor->session, x >> 6, z >> 6)
+            || WorldLoadState_Inflight(&app->world_load) )
+        {
+            Editor_HostMapEdNoteActionWaited();
+            snprintf(message, message_size, "m%d_%d is still on its way", x >> 6, z >> 6);
+            return 0;
+        }
         snprintf(message, message_size, "tile %d,%d is not loaded", x, z);
         return 0;
     }
@@ -3461,6 +3474,14 @@ app_map_editor_collision_action(
         int const cache_level = inspect.cache_level;
         struct Editor_Square* square = Editor_DocFindSquare(&app->map_editor->session->doc, x >> 6, z >> 6);
         struct Editor_Cmd cmd;
+        if( (!square || !square->loaded) && Editor_SquarePending(app->map_editor->session, x >> 6, z >> 6) )
+        {
+            /* Its document is on its way: an action that waits for it (the
+             * agent server asks the verb again when it is in). */
+            Editor_HostMapEdNoteActionWaited();
+            snprintf(message, message_size, "m%d_%d is still on its way from the editor server", x >> 6, z >> 6);
+            return 0;
+        }
         if( cache_level < 0 || !square || !square->loaded )
         {
             snprintf(message, message_size, "tile %d,%d level %d has no editable square", x, z, level);

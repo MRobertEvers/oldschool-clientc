@@ -192,8 +192,21 @@ torirs_extras)
     said_before="cheat: unknown command"
     said_after="e2e extras (editor)."
     ;;
+rn_*)
+    # A revconfig New from made (File > New revconfig from, tools/revconfig_new.py):
+    # it has no script of its own, so only the parts that write its own
+    # folders run on it (LIVE_E2E_PARTS="run spawn"); the script edits below
+    # would be torirs's file and are never made.
+    script_rel="$world/none.rs2"
+    script_find='-'
+    script_new='-'
+    script_broken='-'
+    cheat_line="::none"
+    said_before="-"
+    said_after="-"
+    ;;
 *)
-    say "no edits are written for world $world (torirs, torirs_extras)"; exit 2;;
+    say "no edits are written for world $world (torirs, torirs_extras, rn_*)"; exit 2;;
 esac
 
 for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do

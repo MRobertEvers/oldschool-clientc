@@ -38,7 +38,9 @@
 #include "torirsmaped/torirs_maped_view.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_accounts.h"
+#include "torirsmaped/torirs_maped_files.h"
 #include "torirsmaped/torirs_maped_import.h"
+#include "torirsmaped/torirs_maped_revconfig.h"
 
 /*
  * TORIRS_MAPED_NO_EMBED: build the TCP half only.
@@ -148,6 +150,34 @@ struct remote_pending
     uint32_t run_status;
 };
 
+/** Lookups a connection keeps answers for: a panel's rows plus its detail. */
+#define REMOTE_ASK_MAX 48
+/** An answer this old is asked again (the caller keeps seeing it meanwhile). */
+#define REMOTE_ASK_FRESH_MS 1500.0
+/** A BUSY (the catalog still being read) is asked again this soon. */
+#define REMOTE_ASK_BUSY_MS 400.0
+
+struct remote_ask
+{
+    /** 0 free, 1 a record, 2 a query page. */
+    int what;
+    uint32_t kind;
+    int32_t id;
+    uint32_t flags;
+    uint32_t page;
+    uint32_t page_size;
+    char text[256];
+    uint32_t ticket;
+    int have;
+    enum EditorHost_Status status;
+    struct EditorHost_CatalogRecord record;
+    struct EditorHost_CatalogPage query;
+    struct EditorHost_FileList list;
+    struct EditorHost_FileData file;
+    double answered_ms;
+    double touched_ms;
+};
+
 struct maped_remote
 {
     /** Requests in flight, and the next ticket to hand out. */
@@ -157,6 +187,9 @@ struct maped_remote
     uint32_t sync_ticket;
     /** 1 while pump_frames walks `in`; the pump never re-enters. */
     int pumping;
+    /** Catalog lookups asked without waiting (Editor_HostMapEdAskRecord /
+     *  AskQuery): REMOTE_ASK_MAX answers, allocated on the first ask. */
+    struct remote_ask* asks;
     /** Told of every notify request's end, in stream order (NULL none). */
     void (*answer_hook)(void* ctx, uint32_t ticket);
     void* answer_ctx;
@@ -263,23 +296,88 @@ live_keep(struct maped_remote* remote, uint32_t type, const uint8_t* body, uint3
 
 #if defined(__EMSCRIPTEN__)
 /*
- * The web build's link to the daemon: io_server's /maped/ proxy
- * (src/ioserver/io_maped_proxy.c), over SYNCHRONOUS XMLHttpRequests.
+ * The web build's link to the editor server. Two transports, chosen by the
+ * page:
  *
- * Not the WebSocket the daemon speaks: this binding is request/reply
- * (await_reply waits for its answer inside the C call), and a page without
- * ASYNCIFY or threads receives a WebSocket's bytes only when it returns to the
- * event loop -- which a waiting C call never does, so the answer could never
- * arrive. A synchronous XHR is the one call a page can block in. The proxy
- * lives on the page's own origin (torirs_host.js sets
- * window.torirsMapedProxyBase), so there is no second port or CORS either.
+ * A page of the session service (tools/websession: /s/<world>/) holds ONE
+ * WebSocket, /s/<world>/maped/ws, and nothing is polled: bytes the server says
+ * arrive in the socket's message handler between frames and wait in
+ * Module.torirsMaped[id].pending for the next read; bytes the editor says go
+ * out at once. Every message carries its byte offset ([u32 offset][bytes]) in
+ * both directions, because one thing still needs a blocking read: a request
+ * the editor still WAITS for inside a C call (await_ticket: HELLO, open_doc,
+ * catalog_rpc, rpc_status, the square list/load/open). A page cannot receive
+ * a WebSocket message while a C call runs, so while such a call waits
+ * (wait_ms > 0) and nothing is pending, the read is a synchronous POST
+ * /maped/sync carrying the offsets: the service answers the bytes from the
+ * offset the page has, takes the page's unacknowledged bytes again, and the
+ * socket's copies of either are dropped by offset. No request waits, no XHR
+ * is made: an asynchronous request never takes this path.
+ * (?maped_transport=xhr on the page keeps the old pipe, for comparison.)
  *
- * Bytes the proxy answered beyond what one read takes wait in
- * Module.torirsMapedPending[session] for the next.
+ * Any other page (io_server's /maped/ proxy, src/ioserver/io_maped_proxy.c)
+ * keeps the byte pipe over SYNCHRONOUS XMLHttpRequests, one per read.
+ *
+ * Both live on the page's own origin (torirs_host.js sets
+ * window.torirsMapedProxyBase), so there is no second port or CORS.
  */
 EM_JS(int, maped_web_open, (int port), {
+    var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
+    var key = '';
+    var rnd = new Uint8Array(16);
+    (window.crypto || window.msCrypto).getRandomValues(rnd);
+    for (var r = 0; r < rnd.length; r++) key += (rnd[r] + 256).toString(16).substring(1);
+    var where = new URL(base + '/ws?tagged=1&key=' + key, window.location.href);
+    var parts = where.pathname.split('/');
+    var wantWs = parts.length === 5 && parts[1] === 's' && parts[3] === 'maped' && parts[4] === 'ws'
+        && typeof WebSocket !== 'undefined'
+        && new URLSearchParams(window.location.search).get('maped_transport') !== 'xhr';
+    Module.torirsMaped = Module.torirsMaped || {};
+    if (wantWs) {
+        Module.torirsMapedNext = (Module.torirsMapedNext || 1000000) + 1;
+        var id = Module.torirsMapedNext;
+        where.protocol = where.protocol === 'https:' ? 'wss:' : 'ws:';
+        var st = { ws: null, pipe: key, open: false, closed: false, pending: [], pendingBytes: 0,
+                   down: 0, up: 0, unacked: [], unackedFrom: 0, queued: [], syncs: 0 };
+        var tagged = function(offset, bytes) {
+            var m = new Uint8Array(4 + bytes.length);
+            new DataView(m.buffer).setUint32(0, offset >>> 0, true);
+            m.set(bytes, 4);
+            return m;
+        };
+        st.tagged = tagged;
+        try {
+            st.ws = new WebSocket(where.href);
+        } catch (e) {
+            console.error('map editor: the editor server socket did not open: ' + e);
+            return -1;
+        }
+        st.ws.binaryType = 'arraybuffer';
+        st.ws.onopen = function() {
+            st.open = true;
+            for (var i = 0; i < st.queued.length; i++) st.ws.send(st.queued[i]);
+            st.queued = [];
+        };
+        st.ws.onmessage = function(ev) {
+            if (typeof ev.data === 'string') return;
+            var all = new Uint8Array(ev.data);
+            var offset = new DataView(ev.data).getUint32(0, true);
+            var bytes = all.subarray(4);
+            /* Already taken by a synchronous read: keep only what is new. */
+            var skip = (st.down - offset) >>> 0;
+            if (skip >= 0x80000000) { skip = 0; }
+            if (skip >= bytes.length) return;
+            bytes = bytes.subarray(skip);
+            st.pending.push(bytes.slice());
+            st.pendingBytes += bytes.length;
+            st.down = (st.down + bytes.length) >>> 0;
+        };
+        st.ws.onclose = function() { st.closed = true; };
+        st.ws.onerror = function() { st.closed = true; };
+        Module.torirsMaped[id] = st;
+        return id;
+    }
     try {
-        var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
         var xhr = new XMLHttpRequest();
         xhr.open('POST', base + '/open?port=' + port, false);
         xhr.send();
@@ -296,32 +394,92 @@ EM_JS(int, maped_web_open, (int port), {
 
 EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, int wait_ms, unsigned char* dst,
                              int dst_cap), {
+    var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
+    var st = Module.torirsMaped && Module.torirsMaped[session];
+    if (st && st.ws) {
+        if (out_len > 0) {
+            var chunk = HEAPU8.slice(out, out + out_len);
+            var msg = st.tagged(st.up, chunk);
+            st.unacked.push({ offset: st.up, bytes: chunk });
+            if (st.open && st.unacked.length > 512) st.unacked.shift();
+            st.up = (st.up + chunk.length) >>> 0;
+            if (st.open) { st.ws.send(msg); } else { st.queued.push(msg); }
+        }
+        if (st.pendingBytes === 0 && wait_ms > 0 && !st.closed) {
+            /* A C call waits for its answer (await_ticket): the one blocking read. */
+            var body = new Uint8Array(0);
+            var from = st.up;
+            if (st.unacked.length) {
+                from = st.unacked[0].offset;
+                var total = 0;
+                for (var i = 0; i < st.unacked.length; i++) total += st.unacked[i].bytes.length;
+                body = new Uint8Array(total);
+                var at = 0;
+                for (var j = 0; j < st.unacked.length; j++) { body.set(st.unacked[j].bytes, at); at += st.unacked[j].bytes.length; }
+            }
+            try {
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', base + '/sync?s=' + st.pipe + '&from=' + st.down + '&up=' + from + '&wait=' + wait_ms, false);
+                xhr.overrideMimeType('text/plain; charset=x-user-defined');
+                xhr.send(body);
+                st.syncs++;
+                Module.torirsMapedSyncReads = (Module.torirsMapedSyncReads || 0) + 1;
+                if (xhr.status === 410) { st.closed = true; }
+                else if (xhr.status === 200) {
+                    var acked = parseInt(xhr.getResponseHeader('X-Up-Acked') || '-1', 10);
+                    if (acked >= 0) {
+                        while (st.unacked.length && ((acked - st.unacked[0].offset) >>> 0) < 0x80000000
+                               && ((acked - (st.unacked[0].offset + st.unacked[0].bytes.length)) >>> 0) < 0x80000000) {
+                            st.unacked.shift();
+                        }
+                    }
+                    var text = xhr.responseText;
+                    if (text.length) {
+                        var got = new Uint8Array(text.length);
+                        for (var k = 0; k < text.length; k++) got[k] = text.charCodeAt(k) & 0xff;
+                        st.pending.push(got);
+                        st.pendingBytes += got.length;
+                        st.down = (st.down + got.length) >>> 0;
+                    }
+                }
+            } catch (e) {
+                console.error('map editor: the editor server sync read failed: ' + e);
+            }
+        }
+        if (st.pendingBytes === 0) { return st.closed ? -1 : 0; }
+        var head = st.pending[0];
+        var take = Math.min(head.length, dst_cap);
+        HEAPU8.set(head.subarray(0, take), dst);
+        if (take < head.length) { st.pending[0] = head.subarray(take); } else { st.pending.shift(); }
+        st.pendingBytes -= take;
+        return take;
+    }
     Module.torirsMapedPending = Module.torirsMapedPending || {};
     var pending = Module.torirsMapedPending[session];
     /* wait_ms < 0: only what an earlier answer left over, no request. */
     if (wait_ms >= 0 && (!(pending && pending.length) || out_len > 0)) {
         try {
-            var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
-            var xhr = new XMLHttpRequest();
-            xhr.open('POST', base + '/io?s=' + session + '&wait=' + wait_ms, false);
-            xhr.overrideMimeType('text/plain; charset=x-user-defined');
-            xhr.send(out_len > 0 ? HEAPU8.slice(out, out + out_len) : null);
-            if (xhr.status === 410) { return -1; }
-            if (xhr.status !== 200) {
-                console.error('map editor: ' + base + '/io answered ' + xhr.status);
+            var xhr2 = new XMLHttpRequest();
+            xhr2.open('POST', base + '/io?s=' + session + '&wait=' + wait_ms, false);
+            xhr2.overrideMimeType('text/plain; charset=x-user-defined');
+            xhr2.send(out_len > 0 ? HEAPU8.slice(out, out + out_len) : null);
+            Module.torirsMapedSyncReads = (Module.torirsMapedSyncReads || 0) + 1;
+            if (xhr2.status === 410) { return -1; }
+            if (xhr2.status !== 200) {
+                console.error('map editor: ' + base + '/io answered ' + xhr2.status);
                 return -1;
             }
-            var text = xhr.responseText;
-            if (text.length) {
-                var bytes = new Uint8Array(text.length);
-                for (var i = 0; i < text.length; i++) { bytes[i] = text.charCodeAt(i) & 0xff; }
+            var t2 = xhr2.responseText;
+            if (t2.length) {
+                var bytes2 = new Uint8Array(t2.length);
+                for (var n = 0; n < t2.length; n++) { bytes2[n] = t2.charCodeAt(n) & 0xff; }
                 if (pending && pending.length) {
-                    var joined = new Uint8Array(pending.length + bytes.length);
+                    var joined = new Uint8Array(pending.length + bytes2.length);
                     joined.set(pending, 0);
-                    joined.set(bytes, pending.length);
-                    bytes = joined;
+                    joined.set(bytes2, pending.length);
+                    bytes2 = joined;
                 }
-                pending = bytes;
+                pending = bytes2;
             }
         } catch (e) {
             console.error('map editor: the editor daemon proxy did not answer: ' + e);
@@ -329,13 +487,19 @@ EM_JS(int, maped_web_io, (int session, const unsigned char* out, int out_len, in
         }
     }
     if (!(pending && pending.length)) { Module.torirsMapedPending[session] = null; return 0; }
-    var take = Math.min(pending.length, dst_cap);
-    HEAPU8.set(pending.subarray(0, take), dst);
-    Module.torirsMapedPending[session] = take < pending.length ? pending.slice(take) : null;
-    return take;
+    var take2 = Math.min(pending.length, dst_cap);
+    HEAPU8.set(pending.subarray(0, take2), dst);
+    Module.torirsMapedPending[session] = take2 < pending.length ? pending.slice(take2) : null;
+    return take2;
 });
 
 EM_JS(void, maped_web_close, (int session), {
+    var st = Module.torirsMaped && Module.torirsMaped[session];
+    if (st && st.ws) {
+        try { st.ws.close(); } catch (e) { }
+        delete Module.torirsMaped[session];
+        return;
+    }
     try {
         var base = (typeof window !== 'undefined' && window.torirsMapedProxyBase) || 'maped';
         var xhr = new XMLHttpRequest();
@@ -599,8 +763,23 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_WORLD;
     if( request == TORIRSMAPED_REQ_LINKS )
         return TORIRSMAPED_FACT_LINKS;
+    if( request == TORIRSMAPED_REQ_FILE_LIST )
+        return TORIRSMAPED_FACT_FILE_LIST;
+    if( request == TORIRSMAPED_REQ_FILE_READ )
+        return TORIRSMAPED_FACT_FILE_READ;
     if( request == TORIRSMAPED_REQ_IMPORT )
         return TORIRSMAPED_FACT_IMPORT;
+    /* Revconfig management (torirs_maped_revconfig.h): tickets. */
+    if( request == TORIRSMAPED_REQ_REVCONFIG_NAME )
+        return TORIRSMAPED_FACT_REVCONFIG_NAME;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_JOB )
+        return TORIRSMAPED_FACT_REVCONFIG_JOB;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_STATES )
+        return TORIRSMAPED_FACT_REVCONFIG_STATES;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_CHANGES )
+        return TORIRSMAPED_FACT_REVCONFIG_CHANGES;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_DISCARD )
+        return TORIRSMAPED_FACT_REVCONFIG_DISCARD;
     /* Its answer is kept for Editor_HostMapEdRevconfigsTake: nobody waits. */
     if( request == TORIRSMAPED_REQ_REVCONFIG_LIST )
         return 0;
@@ -648,8 +827,15 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
+        { TORIRSMAPED_REQ_FILE_LIST, "FILE_LIST" },
+        { TORIRSMAPED_REQ_FILE_READ, "FILE_READ" },
         { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
         { TORIRSMAPED_REQ_REVCONFIG_LIST, "REVCONFIG_LIST" },
+        { TORIRSMAPED_REQ_REVCONFIG_NAME, "REVCONFIG_NAME" },
+        { TORIRSMAPED_REQ_REVCONFIG_JOB, "REVCONFIG_JOB" },
+        { TORIRSMAPED_REQ_REVCONFIG_STATES, "REVCONFIG_STATES" },
+        { TORIRSMAPED_REQ_REVCONFIG_CHANGES, "REVCONFIG_CHANGES" },
+        { TORIRSMAPED_REQ_REVCONFIG_DISCARD, "REVCONFIG_DISCARD" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         if( names[i].type == request )
@@ -1042,6 +1228,27 @@ link_nodelay(int fd)
 }
 #endif
 
+/** Process-wide count of requests sent that change something on the server
+ *  (Editor_HostMapEdChangesSent): one editor window per process. */
+static unsigned g_changes_sent;
+
+/** 0 for a request that only reads (or sets a shared-state field to a value,
+ *  which asked twice is the same): the agent server may ask a verb again
+ *  when only such requests went out (Editor_HostMapEdChangesSent). */
+static int
+request_changes_something(uint32_t type)
+{
+    return !(type == TORIRSMAPED_REQ_HELLO || type == TORIRSMAPED_REQ_SQUARE_LIST
+             || type == TORIRSMAPED_REQ_SQUARE_LOAD || type == TORIRSMAPED_REQ_SQUARE_OPEN
+             || type == TORIRSMAPED_REQ_DOC_OPEN || type == TORIRSMAPED_REQ_DOC_CLOSE
+             || type == TORIRSMAPED_REQ_STATE_SET || type == TORIRSMAPED_REQ_STATE_SYNC
+             || type == TORIRSMAPED_REQ_CATALOG_QUERY || type == TORIRSMAPED_REQ_CATALOG_RECORD
+             || type == TORIRSMAPED_REQ_CATALOG_SQUARES || type == TORIRSMAPED_REQ_CATALOG_USES
+             || type == TORIRSMAPED_REQ_WORLD || type == TORIRSMAPED_REQ_LINKS
+             || type == TORIRSMAPED_REQ_FILE_LIST || type == TORIRSMAPED_REQ_FILE_READ
+             || type == TORIRSMAPED_REQ_BYE);
+}
+
 /**
  * Send `type` and, when it has an answer, open its record. Returns the ticket
  * (> 0), REMOTE_TICKET_NONE for a request with no answer that was sent, or 0
@@ -1066,6 +1273,8 @@ request_begin(
         return 0;
     if( !send_frame_bytes(remote, type, payload, length) )
         return 0;
+    if( request_changes_something(type) )
+        g_changes_sent++;
     if( want == 0 )
         return REMOTE_TICKET_NONE;
     record = pending_find(remote, 0);
@@ -1167,6 +1376,21 @@ await_ticket(
     assert(record);
     assert(remote->sync_ticket == 0);
     remote->sync_ticket = ticket;
+#if defined(__EMSCRIPTEN__)
+    {
+        /* A page cannot receive while C waits: every synchronous request on
+         * the web is a fault to remove. Said once per request type, in a
+         * fixed form a browser test counts ("web-sync-wait"). */
+        static unsigned char said[256];
+        uint32_t const type = record->request;
+        if( type < sizeof(said) && !said[type] )
+        {
+            said[type] = 1;
+            TORIRS_ERR("editor: web-sync-wait: %s waits for its answer inside C\n",
+                Editor_HostMapEdRequestName(type));
+        }
+    }
+#endif
 
     while( record->state == EDITOR_HOST_REQUEST_PENDING )
     {
@@ -1577,6 +1801,15 @@ remote_free(void* user_data)
         remote->accounts_head = next;
     }
     remote->accounts_tail = NULL;
+    if( remote->asks )
+        for( int i = 0; i < REMOTE_ASK_MAX; i++ )
+        {
+            Editor_HostCatalogRecordFree(&remote->asks[i].record);
+            Editor_HostCatalogPageFree(&remote->asks[i].query);
+            Editor_HostFileListFree(&remote->asks[i].list);
+            Editor_HostFileDataFree(&remote->asks[i].file);
+        }
+    ToriMem_Free(ToriMem_Editor(), remote->asks);
     ToriRSMapEd_BufFree(&remote->in);
     ToriMem_Free(ToriMem_Editor(), remote);
 }
@@ -3002,40 +3235,24 @@ Editor_HostMapEdCatalogRecordTake(
     return 1;
 }
 
-enum EditorHost_Status
-Editor_HostMapEdCatalogUses(
-    struct EditorHost* host,
-    uint32_t kind,
-    const char* name,
-    uint32_t cursor,
+/** FACT_CATALOG_USES into `out_uses` (zeroed first). */
+static enum EditorHost_Status
+catalog_uses_decode(
+    const uint8_t* fact,
+    uint32_t length,
     struct EditorHost_CatalogUses* out_uses)
 {
-    struct maped_remote* remote = as_remote(host);
-    struct ToriRSMapEdBuf payload;
     struct ToriRSMapEdReader reader;
     struct catalog_arena arena;
-    const uint8_t* fact;
-    uint32_t length = 0;
     uint32_t count;
     enum EditorHost_Status status;
     char* mem;
     size_t row_bound;
     char ignored[256];
 
-    assert(name);
-    assert(out_uses);
     memset(out_uses, 0, sizeof(*out_uses));
-    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES) )
-        return EDITOR_HOST_UNSUPPORTED;
-
-    memset(&payload, 0, sizeof(payload));
-    ToriRSMapEd_PutU32(&payload, kind);
-    ToriRSMapEd_PutString(&payload, name);
-    ToriRSMapEd_PutU32(&payload, cursor);
-    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_USES, &payload, TORIRSMAPED_FACT_CATALOG_USES, &length);
     if( !fact )
         return EDITOR_HOST_IO_ERROR;
-
     /* a row is at least 20 bytes */
     row_bound = length / 20;
     mem = ToriMem_Alloc(ToriMem_Editor(), row_bound * sizeof(*out_uses->rows) + length + 1);
@@ -3065,13 +3282,100 @@ Editor_HostMapEdCatalogUses(
         row->text = arena_string(&reader, &arena);
     }
     out_uses->row_count = reader.bad ? 0 : (int)count;
-    reply_done(remote);
     if( !ToriRSMapEd_ReaderDone(&reader) )
     {
         Editor_HostCatalogUsesFree(out_uses);
         return EDITOR_HOST_IO_ERROR;
     }
     return status;
+}
+
+static void
+catalog_uses_payload(
+    struct ToriRSMapEdBuf* payload,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor)
+{
+    memset(payload, 0, sizeof(*payload));
+    ToriRSMapEd_PutU32(payload, kind);
+    ToriRSMapEd_PutString(payload, name);
+    ToriRSMapEd_PutU32(payload, cursor);
+}
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogUses(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor,
+    struct EditorHost_CatalogUses* out_uses)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    const uint8_t* fact;
+    uint32_t length = 0;
+    enum EditorHost_Status status;
+
+    assert(name);
+    assert(out_uses);
+    memset(out_uses, 0, sizeof(*out_uses));
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES) )
+        return EDITOR_HOST_UNSUPPORTED;
+    catalog_uses_payload(&payload, kind, name, cursor);
+    fact = catalog_rpc(remote, TORIRSMAPED_REQ_CATALOG_USES, &payload, TORIRSMAPED_FACT_CATALOG_USES, &length);
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    status = catalog_uses_decode(fact, length, out_uses);
+    reply_done(remote);
+    return status;
+}
+
+uint32_t
+Editor_HostMapEdCatalogUsesBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(name);
+    assert(remote->capabilities & TORIRSMAPED_CAP_CATALOG_USES);
+    catalog_uses_payload(&payload, kind, name, cursor);
+    ticket = request_begin(remote, TORIRSMAPED_REQ_CATALOG_USES, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+int
+Editor_HostMapEdCatalogUsesTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogUses* out_uses)
+{
+    struct remote_pending* record;
+
+    assert(out_status);
+    assert(out_uses);
+    if( ticket == 0 )
+    {
+        memset(out_uses, 0, sizeof(*out_uses));
+        *out_status = EDITOR_HOST_IO_ERROR;
+        return 1;
+    }
+    record = caller_record(as_remote(host), ticket);
+    assert(record->request == TORIRSMAPED_REQ_CATALOG_USES);
+    if( record->state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    *out_status = catalog_uses_decode(
+        record->state == EDITOR_HOST_REQUEST_DONE ? record->reply : NULL, record->reply_length, out_uses);
+    Editor_HostMapEdRequestRelease(host, ticket);
+    return 1;
 }
 
 void
@@ -4023,4 +4327,443 @@ Editor_HostMapEdWait(
         }
     }
     return record->state == EDITOR_HOST_REQUEST_DONE;
+}
+
+void
+Editor_HostMapEdRequestNotify(
+    struct EditorHost* host,
+    uint32_t ticket)
+{
+    struct remote_pending* record = caller_record(as_remote(host), ticket);
+    /* Asked right after Begin, before any pump could complete it. */
+    assert(record->state == EDITOR_HOST_REQUEST_PENDING);
+    record->notify = 1;
+}
+
+/* ---- catalog lookups that do not wait (Editor_HostMapEdAsk*) ------------ */
+
+static void
+ask_drop_answer(struct remote_ask* ask)
+{
+    Editor_HostCatalogRecordFree(&ask->record);
+    Editor_HostCatalogPageFree(&ask->query);
+    Editor_HostFileListFree(&ask->list);
+    Editor_HostFileDataFree(&ask->file);
+}
+
+void
+Editor_HostFileListFree(struct EditorHost_FileList* list)
+{
+    if( !list )
+        return;
+    ToriMem_Free(ToriMem_Editor(), list->storage);
+    memset(list, 0, sizeof(*list));
+}
+
+void
+Editor_HostFileDataFree(struct EditorHost_FileData* data)
+{
+    if( !data )
+        return;
+    ToriMem_Free(ToriMem_Editor(), data->data);
+    memset(data, 0, sizeof(*data));
+}
+
+/** FACT_FILE_LIST into `out` (zeroed first). */
+static enum EditorHost_Status
+file_list_decode(
+    const uint8_t* fact,
+    uint32_t length,
+    struct EditorHost_FileList* out)
+{
+    struct ToriRSMapEdReader reader;
+    struct catalog_arena arena;
+    enum EditorHost_Status status;
+    char rel[1024];
+    uint32_t count;
+    char* mem;
+
+    memset(out, 0, sizeof(*out));
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    ToriRSMapEd_ReaderInit(&reader, fact, length);
+    status = (enum EditorHost_Status)ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetString(&reader, rel, sizeof(rel));
+    out->truncated = (int)ToriRSMapEd_GetU32(&reader);
+    count = ToriRSMapEd_GetU32(&reader);
+    /* an entry is at least 12 bytes */
+    if( reader.bad || count > length / 12 )
+        return EDITOR_HOST_IO_ERROR;
+    mem = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*out->entries) + length + 1);
+    assert(mem);
+    out->storage = mem;
+    out->entries = (struct EditorHost_FileEntry*)mem;
+    arena.at = mem + (size_t)count * sizeof(*out->entries);
+    arena.end = arena.at + length + 1;
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        out->entries[i].name = arena_string(&reader, &arena);
+        out->entries[i].is_dir = (int)ToriRSMapEd_GetU32(&reader);
+        out->entries[i].size = ToriRSMapEd_GetU32(&reader);
+    }
+    out->count = (int)count;
+    if( !ToriRSMapEd_ReaderDone(&reader) )
+    {
+        Editor_HostFileListFree(out);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    return status;
+}
+
+/** FACT_FILE_READ into `out` (zeroed first). */
+static enum EditorHost_Status
+file_read_decode(
+    const uint8_t* fact,
+    uint32_t length,
+    struct EditorHost_FileData* out)
+{
+    struct ToriRSMapEdReader reader;
+    enum EditorHost_Status status;
+    char rel[1024];
+    uint32_t got;
+
+    memset(out, 0, sizeof(*out));
+    if( !fact )
+        return EDITOR_HOST_IO_ERROR;
+    ToriRSMapEd_ReaderInit(&reader, fact, length);
+    status = (enum EditorHost_Status)ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetString(&reader, rel, sizeof(rel));
+    out->total = ToriRSMapEd_GetU32(&reader);
+    out->offset = ToriRSMapEd_GetU32(&reader);
+    got = ToriRSMapEd_GetU32(&reader);
+    if( reader.bad || reader.length - reader.at != got )
+        return EDITOR_HOST_IO_ERROR;
+    out->data = ToriMem_Alloc(ToriMem_Editor(), (size_t)got + 1);
+    assert(out->data);
+    if( got > 0 )
+        memcpy(out->data, fact + reader.at, got);
+    out->data[got] = '\0';
+    out->length = got;
+    return status;
+}
+
+/** The entry for this question: found, or a free or least recently used one
+ *  taken (its request let go). */
+static struct remote_ask*
+ask_entry(
+    struct EditorHost* host,
+    int what,
+    uint32_t kind,
+    int32_t id,
+    const char* text,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* victim = NULL;
+
+    if( !remote->asks )
+    {
+        remote->asks = ToriMem_Calloc(ToriMem_Editor(), REMOTE_ASK_MAX, sizeof(*remote->asks));
+        assert(remote->asks);
+    }
+    for( int i = 0; i < REMOTE_ASK_MAX; i++ )
+    {
+        struct remote_ask* ask = &remote->asks[i];
+        if( ask->what == what && ask->kind == kind && ask->id == id && ask->flags == flags && ask->page == page
+            && ask->page_size == page_size && strcmp(ask->text, text) == 0 )
+            return ask;
+        if( !victim || !ask->what || (victim->what && ask->touched_ms < victim->touched_ms) )
+            victim = ask;
+    }
+    if( victim->ticket )
+        Editor_HostMapEdRequestRelease(host, victim->ticket);
+    ask_drop_answer(victim);
+    memset(victim, 0, sizeof(*victim));
+    victim->what = what;
+    victim->kind = kind;
+    victim->id = id;
+    victim->flags = flags;
+    victim->page = page;
+    victim->page_size = page_size;
+    snprintf(victim->text, sizeof(victim->text), "%s", text);
+    return victim;
+}
+
+/** Take the entry's answer if it came. */
+static void
+ask_poll(
+    struct EditorHost* host,
+    struct remote_ask* ask)
+{
+    int done;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    struct EditorHost_CatalogRecord record;
+    struct EditorHost_CatalogPage query;
+
+    if( !ask->ticket )
+        return;
+    if( ask->what >= 3 )
+    {
+        /* The file requests' answers are decoded here, from the record. */
+        const uint8_t* body = NULL;
+        uint32_t body_length = 0;
+        enum EditorHost_RequestState const state =
+            Editor_HostMapEdRequestPoll(host, ask->ticket, &body, &body_length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        ask_drop_answer(ask);
+        if( ask->what == 3 )
+            status = file_list_decode(state == EDITOR_HOST_REQUEST_DONE ? body : NULL, body_length, &ask->list);
+        else
+            status = file_read_decode(state == EDITOR_HOST_REQUEST_DONE ? body : NULL, body_length, &ask->file);
+        Editor_HostMapEdRequestRelease(host, ask->ticket);
+        ask->status = status;
+        ask->have = 1;
+        ask->ticket = 0;
+        ask->answered_ms = remote_now_ms();
+        return;
+    }
+    if( ask->what == 1 )
+        done = Editor_HostMapEdCatalogRecordTake(host, ask->ticket, &status, &record);
+    else
+        done = Editor_HostMapEdCatalogQueryTake(host, ask->ticket, &status, &query);
+    if( !done )
+        return;
+    ask_drop_answer(ask);
+    if( ask->what == 1 )
+        ask->record = record;
+    else
+        ask->query = query;
+    ask->status = status;
+    ask->have = 1;
+    ask->ticket = 0;
+    ask->answered_ms = remote_now_ms();
+}
+
+static int
+ask_run(
+    struct EditorHost* host,
+    struct remote_ask* ask)
+{
+    struct maped_remote* remote = as_remote(host);
+    double const now = remote_now_ms();
+    /* A server in this process answers at once: asked every time, so what
+     * the in-process tests see is the synchronous call's answer, never a
+     * kept one. A partial page (the catalog still being read) is as short-
+     * lived as a BUSY. */
+    double const fresh = remote->embed ? 0.0
+                         : ask->have && (ask->status == EDITOR_HOST_BUSY
+                                            || (ask->what == 2 && (ask->query.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL)))
+                             ? REMOTE_ASK_BUSY_MS
+                             : REMOTE_ASK_FRESH_MS;
+
+    ask->touched_ms = now;
+    if( remote->embed && ask->have && !ask->ticket )
+        ask->answered_ms = now - 1.0; /* fresh is 0: asked again below */
+    /* Read what the wire holds first (never waiting): an answer that came
+     * since the last frame's drain completes the row now. */
+    if( ask->ticket && !remote->draining && !remote->pumping )
+        (void)Editor_HostMapEdPump(host);
+    ask_poll(host, ask);
+    if( ask->ticket || (ask->have && now - ask->answered_ms < fresh) )
+        return ask->have;
+    if( remote->embed && ask->what < 3 )
+    {
+        /* A server in this process answers inside the call either way: asked
+         * as the synchronous call (which keeps the in-process tests' answers,
+         * the warm build finished first, exactly as they were). */
+        ask_drop_answer(ask);
+        if( ask->what == 1 )
+            ask->status = Editor_HostMapEdCatalogRecord(host, ask->kind, ask->id, ask->text, &ask->record);
+        else
+            ask->status = Editor_HostMapEdCatalogQuery(
+                host, ask->kind, ask->text, ask->flags, ask->page, ask->page_size, &ask->query);
+        ask->have = 1;
+        ask->answered_ms = now;
+        return 1;
+    }
+    if( ask->what >= 3 )
+    {
+        struct ToriRSMapEdBuf payload;
+        memset(&payload, 0, sizeof(payload));
+        ToriRSMapEd_PutString(&payload, ask->text);
+        if( ask->what == 4 )
+            ToriRSMapEd_PutU32(&payload, 0);
+        ToriRSMapEd_PutU32(&payload, ask->what == 3 ? TORIRSMAPED_FILES_LIST_MAX : TORIRSMAPED_FILES_READ_MAX);
+        ask->ticket = request_begin(remote, ask->what == 3 ? TORIRSMAPED_REQ_FILE_LIST : TORIRSMAPED_REQ_FILE_READ,
+            ToriRSMapEd_BufPeek(&payload), (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+        ToriRSMapEd_BufFree(&payload);
+    }
+    else if( ask->what == 1 )
+        ask->ticket = Editor_HostMapEdCatalogRecordBegin(host, ask->kind, ask->id, ask->text);
+    else
+        ask->ticket = Editor_HostMapEdCatalogQueryBegin(
+            host, ask->kind, ask->text, ask->flags | TORIRSMAPED_CATALOG_PROGRESS, ask->page, ask->page_size);
+    if( ask->ticket == 0 )
+    {
+        ask_drop_answer(ask);
+        ask->status = EDITOR_HOST_IO_ERROR;
+        ask->have = 1;
+        ask->answered_ms = now;
+        return 1;
+    }
+    if( !remote->draining && !remote->pumping )
+    {
+        (void)Editor_HostMapEdPump(host);
+        ask_poll(host, ask);
+    }
+    return ask->have;
+}
+
+int
+Editor_HostMapEdAskRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogRecord** out_record)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(name);
+    assert(out_status);
+    assert(out_record);
+    *out_record = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 1, kind, name[0] ? -1 : id, name, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_record = &ask->record;
+    return 1;
+}
+
+int
+Editor_HostMapEdAskQuery(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogPage** out_page)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(filter);
+    assert(out_status);
+    assert(out_page);
+    *out_page = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 2, kind, 0, filter, flags, page, page_size);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_page = &ask->query;
+    return 1;
+}
+
+/* ---- actions that found a document still on its way ------------------- */
+
+/** Process-wide: one editor window per process (as the block report). */
+static unsigned g_action_waits;
+
+void
+Editor_HostMapEdNoteActionWaited(void)
+{
+    g_action_waits++;
+}
+
+unsigned
+Editor_HostMapEdActionWaits(void)
+{
+    return g_action_waits;
+}
+
+unsigned
+Editor_HostMapEdChangesSent(void)
+{
+    return g_changes_sent;
+}
+
+static int g_agent_verb_running;
+
+void
+Editor_HostMapEdAgentVerbRunning(int running)
+{
+    g_agent_verb_running = running;
+}
+
+int
+Editor_HostMapEdAgentVerbIsRunning(void)
+{
+    return g_agent_verb_running;
+}
+
+int
+Editor_HostMapEdAskFileList(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileList** out_list)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(rel);
+    assert(out_status);
+    assert(out_list);
+    *out_list = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_FILES) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 3, 0, 0, rel, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_list = &ask->list;
+    return 1;
+}
+
+int
+Editor_HostMapEdAskFileRead(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(rel);
+    assert(out_status);
+    assert(out_data);
+    *out_data = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_FILES) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    ask = ask_entry(host, 4, 0, 0, rel, 0, 0, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_data = &ask->file;
+    return 1;
 }

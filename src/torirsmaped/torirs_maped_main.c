@@ -261,6 +261,72 @@ write_port_file(
     return rename(temporary, path) == 0;
 }
 
+/** A session's tools are the ones beside this server: the game server and
+ *  js5_server in its own folder (a dev build's <obj>_opt/, a package's bin),
+ *  and builds in that object folder (PLATFORM_OBJ_BASE), unless the
+ *  environment names others (TORIRSMAPED_LIVE_*). Without this a session
+ *  looked in build_win64_opt/ whatever the editor was built as. */
+static void
+session_tools_beside_self(void)
+{
+    char own[PATH_MAX];
+    char path[PATH_MAX + 64];
+    char* slash;
+    ssize_t length = -1;
+
+#ifdef _WIN32
+    length = (ssize_t)GetModuleFileNameA(NULL, own, sizeof(own));
+    for( char* c = own; length > 0 && *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+#elif defined(__linux__)
+    length = readlink("/proc/self/exe", own, sizeof(own) - 1);
+#endif
+    if( length <= 0 || length >= (ssize_t)sizeof(own) )
+        return;
+    own[length] = '\0';
+    slash = strrchr(own, '/');
+    if( !slash )
+        return;
+    *slash = '\0';
+    {
+        static const char* const tools[][2] = {
+            { "TORIRSMAPED_LIVE_SERVER_BIN", "torirsserver" },
+            { "TORIRSMAPED_LIVE_JS5_BIN", "js5_server" },
+        };
+        for( size_t i = 0; i < sizeof(tools) / sizeof(tools[0]); i++ )
+        {
+            FILE* probe;
+            if( getenv(tools[i][0]) )
+                continue;
+#ifdef _WIN32
+            snprintf(path, sizeof(path), "%s/%s.exe", own, tools[i][1]);
+#else
+            snprintf(path, sizeof(path), "%s/%s", own, tools[i][1]);
+#endif
+            probe = fopen(path, "rb");
+            if( !probe )
+                continue;
+            fclose(probe);
+            setenv(tools[i][0], path, 1);
+        }
+    }
+    {
+        const char* folder = strrchr(own, '/');
+        size_t n;
+        folder = folder ? folder + 1 : own;
+        n = strlen(folder);
+        if( !getenv("TORIRSMAPED_LIVE_OBJ_BASE") && n > 4 && strcmp(folder + n - 4, "_opt") == 0 && n - 4 < 60 )
+        {
+            char base[64];
+            snprintf(base, sizeof(base), "%.*s", (int)(n - 4), folder);
+            setenv("TORIRSMAPED_LIVE_OBJ_BASE", base, 1);
+        }
+    }
+}
+
 /** A session that cannot open says why where the editor that started it
  *  looks: <port-file>.refused, so it shows the sentence instead of serving
  *  the tree itself (editor_server_child.h). */
@@ -302,14 +368,28 @@ serve_forever(
     struct ToriRSMapEdListener* listener)
 {
     int had_editor = 0;
+    int parent_said = 0;
 
     while( !g_daemon_stop )
     {
+        /* The editor that started it is gone: stop, unless other windows
+         * joined the session (docs/MAPED_SESSIONS.md "Joining"): it is
+         * theirs now, and it stops when the last of them closes. */
         if( !parent_alive() )
         {
-            fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
-                g_parent_pid);
-            return;
+            if( daemon_connections(maped) == 0 )
+            {
+                fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
+                    g_parent_pid);
+                return;
+            }
+            if( !parent_said )
+            {
+                fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; the %d window(s) "
+                                "that joined keep the session\n",
+                    g_parent_pid, daemon_connections(maped));
+                parent_said = 1;
+            }
         }
         /* An editor's own server (--parent-pid) leaves when the editor's
          * connections have all closed: the editor closing says BYE, and the
@@ -458,6 +538,11 @@ main(
 #endif
     signal(SIGTERM, daemon_on_stop);
     signal(SIGINT, daemon_on_stop);
+#ifdef SIGHUP
+    /* The terminal or the shell that started it went away: close as for
+     * SIGTERM, or the session's game server outlives it as an orphan. */
+    signal(SIGHUP, daemon_on_stop);
+#endif
 
     /* Bound before the tree is opened (the header's rule); the listener
      * touches the server only from its first poll. */
@@ -466,15 +551,28 @@ main(
         return 1;
     /* Port 0 asked the kernel for one: everything below says the real one. */
     port = ToriRSMapEd_ListenerPort(listener);
-    if( port_file && !write_port_file(port_file, port) )
+    /* A session's port is said once the session is open: a window must not
+     * dial a server that is about to refuse its revconfig and leave (it joins
+     * the live session the refusal names instead). */
+    if( port_file && !revconfig && !write_port_file(port_file, port) )
     {
         fprintf(stderr, "torirsmaped: --port-file %s: %s\n", port_file, strerror(errno));
         return 1;
     }
 
     /* Builds, the session's servers and the play client start through this
-     * platform's spawner (posix_spawn, or CreateProcess in a job object). */
+     * platform's spawner (posix_spawn, or CreateProcess in a job object), and
+     * end with this process however it ends: a SIGKILLed editor server's
+     * game server must not hold the session's ports with nobody to stop it. */
+    LaunchSessions_EndChildrenWithParent(1);
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
+    /* The window that started this server is driven by an agent: so are the
+     * play clients this server starts ("-": it listens without a port file). */
+    {
+        const char* play_agent = getenv(TORIRSMAPED_PLAY_AGENT_ENV);
+        if( play_agent && play_agent[0] )
+            ToriRSMapEd_PlayAgentFollow(strcmp(play_agent, "-") == 0 ? "" : play_agent);
+    }
     if( revconfig && repo_root )
     {
         /* An editor session (torirs_maped_session.h): its folder is the live
@@ -497,6 +595,7 @@ main(
             return 3;
         }
         setenv("TORIRSMAPED_LIVE_DIR", session.dir, 1);
+        session_tools_beside_self();
         snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_GAME]);
         setenv("TORIRSMAPED_LIVE_GAME_PORT", number, 1);
         snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_JS5]);
@@ -508,9 +607,27 @@ main(
         setenv("TORIRSMAPED_LIVE_DEBUG_TOKEN", session.debug_token, 1);
         if( !ToriRSMapEd_OpenSession(&maped, &session, why, sizeof(why)) )
         {
+            /* The revconfig has a live session already: a second editor
+             * SERVER on it is refused, but the window that started this one
+             * joins that session instead (its port in the refusal file). */
+            int const join = ToriRSMapEdSession_LivePort(&session);
+            char said[1500];
             fprintf(stderr, "torirsmaped: %s\n", why);
-            write_refusal(port_file, why);
+            if( join > 0 )
+            {
+                snprintf(said, sizeof(said), "join=%d\n%s", join, why);
+                fprintf(stderr, "torirsmaped: the window joins that session (its editor server on 127.0.0.1:%d)\n",
+                    join);
+            }
+            else
+                snprintf(said, sizeof(said), "%s", why);
+            write_refusal(port_file, said);
             return 3;
+        }
+        if( port_file && !write_port_file(port_file, port) )
+        {
+            fprintf(stderr, "torirsmaped: --port-file %s: %s\n", port_file, strerror(errno));
+            return 1;
         }
         fprintf(stderr,
             "torirsmaped: session %s%s: folder %s, ports game %d js5 %d io %d debug %d (ports.ini, session.json)\n",

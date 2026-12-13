@@ -22,7 +22,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <fcntl.h>
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -521,6 +520,15 @@ ToriRSMapEdSession_WriteState(
     session_json_string(out, info->debug_token);
     fprintf(out, " },\n  \"pair_generation\": %u,\n  \"server\": ", (unsigned)state->pair_generation);
     session_json_string(out, state->server_state);
+    if( state->play_pid > 0 )
+    {
+        /* The play client; its agent port when the window that opened the
+         * session was driven by an agent (torirs_maped_live.h). */
+        fprintf(out, ",\n  \"play\": { \"pid\": %d, \"agent_port\": %d, \"agent_port_file\": ", state->play_pid,
+            state->play_agent_port);
+        session_json_string(out, state->play_agent_port_file ? state->play_agent_port_file : "");
+        fprintf(out, " }");
+    }
     fprintf(out, "\n}\n");
     if( fclose(out) != 0 || !session_commit(info, "session.json", temp) )
         return 0;
@@ -679,87 +687,40 @@ ToriRSMapEdSession_LinkDirectory(
 #endif
 }
 
-static void
-session_build_lock_path(
-    const struct ToriRSMapEdSessionInfo* info,
-    char* out,
-    size_t out_size)
-{
-    snprintf(out, out_size, "%s/build/sessions/.build.lock", info->repo_root);
-}
-
+/** The integer after `"key": ` in `text` (0 when absent). */
 static int
-session_own_pid(void)
+session_json_int(
+    const char* text,
+    const char* key)
 {
-#ifdef _WIN32
-    return (int)GetCurrentProcessId();
-#else
-    return (int)getpid();
-#endif
+    char pattern[64];
+    const char* at;
+
+    snprintf(pattern, sizeof(pattern), "\"%s\": ", key);
+    at = strstr(text, pattern);
+    return at ? atoi(at + strlen(pattern)) : 0;
 }
 
 int
-ToriRSMapEdSession_BuildLockTry(
-    const struct ToriRSMapEdSessionInfo* info,
-    int* holder)
+ToriRSMapEdSession_LivePort(const struct ToriRSMapEdSessionInfo* info)
 {
-    char path[TORIRSMAPED_SESSION_PATH + 64];
-    int const me = session_own_pid();
+    char path[TORIRSMAPED_SESSION_PATH + 32];
+    char text[4096];
+    size_t got;
+    FILE* file;
+    int pid;
 
     assert(info);
-    assert(holder);
-    *holder = 0;
-    session_build_lock_path(info, path, sizeof(path));
-    for( int attempt = 0; attempt < 2; attempt++ )
-    {
-        FILE* file;
-        int pid = 0;
-        int const fd = open(path, O_CREAT | O_EXCL | O_WRONLY, 0644);
-        if( fd >= 0 )
-        {
-            char text[32];
-            int const length = snprintf(text, sizeof(text), "pid %d\n", me);
-            (void)!write(fd, text, (size_t)length);
-            close(fd);
-            return 1;
-        }
-        file = fopen(path, "rb");
-        if( file )
-        {
-            if( fscanf(file, "pid %d", &pid) != 1 )
-                pid = 0;
-            fclose(file);
-        }
-        if( pid == me )
-            return 1;
-        if( pid > 0 && ToriRSMapEdSession_PidAlive(pid) )
-        {
-            *holder = pid;
-            return 0;
-        }
-        /* Its holder is gone (or the file is half written: one more look). */
-        remove(path);
-    }
-    return 0;
-}
-
-void
-ToriRSMapEdSession_BuildLockRelease(const struct ToriRSMapEdSessionInfo* info)
-{
-    char path[TORIRSMAPED_SESSION_PATH + 64];
-    FILE* file;
-    int pid = 0;
-
-    /* null-sentinel: a teardown */
-    if( !info )
-        return;
-    session_build_lock_path(info, path, sizeof(path));
+    assert(info->dir[0]);
+    snprintf(path, sizeof(path), "%s/session.json", info->dir);
     file = fopen(path, "rb");
     if( !file )
-        return;
-    if( fscanf(file, "pid %d", &pid) != 1 )
-        pid = 0;
+        return 0;
+    got = fread(text, 1, sizeof(text) - 1, file);
     fclose(file);
-    if( pid == session_own_pid() )
-        remove(path);
+    text[got] = '\0';
+    pid = session_json_int(text, "torirsmaped");
+    if( pid <= 0 || !ToriRSMapEdSession_PidAlive(pid) )
+        return 0;
+    return session_json_int(text, "maped");
 }

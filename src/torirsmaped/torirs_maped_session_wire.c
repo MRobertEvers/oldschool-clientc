@@ -129,9 +129,9 @@ session_launch(struct ToriRSMapEd* maped)
     enum EditorHost_Status const status = jobs_live_launch(maped, why, sizeof(why));
 
     if( status == EDITOR_HOST_OK )
-        snprintf(line, sizeof(line), "game server starting on generation %u (game port %d, debugger 127.0.0.1:%d)",
+        snprintf(line, sizeof(line), "game server starting on generation %u (game port %d, debugger 127.0.0.1:%d): %.400s",
             (unsigned)maped->jobs->pair_built, maped->session_info->ports[TORIRSMAPED_SESSION_PORT_GAME],
-            maped->session_info->ports[TORIRSMAPED_SESSION_PORT_DEBUG]);
+            maped->session_info->ports[TORIRSMAPED_SESSION_PORT_DEBUG], maped->jobs->lane.server_bin);
     else
         snprintf(line, sizeof(line), "the game server was not started: %s", why);
     session_say(maped, line);
@@ -167,29 +167,24 @@ session_boot_service(struct ToriRSMapEd* maped)
             session_launch(maped);
             return;
         }
+        /* A read-only session writes nothing, and a pair build regenerates
+         * pack/<world>/ in the content tree: it runs on a pair some other
+         * session built, or not at all. */
+        if( maped->session_info->read_only )
         {
-            enum EditorHost_Status status;
-            int holder = 0;
-            /* Another session of this repository is building its tools: wait
-             * (said once), the editor works meanwhile. */
-            if( !ToriRSMapEdSession_BuildLockTry(maped->session_info, &holder) )
-            {
-                if( !maped->session_waiting )
-                {
-                    char line[160];
-                    snprintf(line, sizeof(line), "waiting for another session's build (pid %d) before building this "
-                                                 "revconfig's first pair", holder);
-                    session_say(maped, line);
-                    maped->session_waiting = 1;
-                }
-                return;
-            }
-            maped->session_waiting = 0;
-            status = jobs_build_start(maped, TORIRSMAPED_BUILD_PACKS, "", 0);
+            session_say(maped, "read-only: this revconfig has no pair built in this session folder, so no game "
+                               "server starts (open it writable once, or Submit there)");
+            maped->session_boot = SESSION_BOOT_DONE;
+            return;
+        }
+        {
+            /* Two sessions' builds share the repository's tools: the build
+             * itself takes the tools' lock (maped-world-tools,
+             * src/maped/live-editor.mk), and the pair builds run side by side. */
+            enum EditorHost_Status const status = jobs_build_start(maped, TORIRSMAPED_BUILD_PACKS, "", 0);
             char line[256];
             if( status != EDITOR_HOST_OK )
             {
-                ToriRSMapEdSession_BuildLockRelease(maped->session_info);
                 snprintf(line, sizeof(line), "the first pair did not start building (status %d): Submit builds it",
                     (int)status);
                 session_say(maped, line);
@@ -205,7 +200,6 @@ session_boot_service(struct ToriRSMapEd* maped)
     }
     if( maped->session_boot == SESSION_BOOT_BUILDING && !jobs->building )
     {
-        ToriRSMapEdSession_BuildLockRelease(maped->session_info);
         if( jobs->pair_built > 0 && !jobs->build_failed_what )
             session_launch(maped);
         else
@@ -216,18 +210,66 @@ session_boot_service(struct ToriRSMapEd* maped)
     }
 }
 
+/**
+ * The game server stopped on its own (it was attached, the link failed, and no
+ * restart, Submit or detach asked for it): started again once, on the newest
+ * pair that built, with a line in every window's Live log. A second stop within
+ * a minute of that restart is reported and left: a server that dies at boot
+ * would otherwise be relaunched for ever.
+ */
+static void
+session_crash_service(
+    struct ToriRSMapEd* maped,
+    long long now)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    uint32_t const was = maped->session_prev_live;
+    /* The drop clears `launched`: whether the server was ours is what the
+     * last pass saw. */
+    int const was_launched = maped->session_prev_launched;
+    char line[900];
+
+    maped->session_prev_live = jobs->live_state;
+    maped->session_prev_launched = jobs->launched;
+    if( maped->session_boot != SESSION_BOOT_DONE || was != TORIRSMAPED_LIVE_ATTACHED
+        || jobs->live_state != TORIRSMAPED_LIVE_FAILED || !was_launched || jobs->restart_phase
+        || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->building )
+        return;
+    if( maped->session_restarted_ms && now - maped->session_restarted_ms < 60 * 1000 )
+    {
+        snprintf(line, sizeof(line),
+            "the game server stopped again within a minute of its restart (%s); it is left down: its log is "
+            "%s/logs/server.log, and Restart world starts it",
+            jobs->message, maped->session_info->dir);
+        session_say(maped, line);
+        return;
+    }
+    snprintf(line, sizeof(line), "the game server stopped on its own (%s): starting it again, once", jobs->message);
+    session_say(maped, line);
+    maped->session_restarted_ms = now;
+    jobs_pair_load(jobs);
+    session_launch(maped);
+    /* The launch's own line said what it started; what runs is attached the
+     * same way a boot is. */
+    maped->session_prev_live = jobs->live_state;
+    maped->session_prev_launched = jobs->launched;
+}
+
 void
 ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdSessionState state;
     int pids[3] = { 0, 0, 0 };
     const char* name;
+    int play_pid;
+    int play_port;
     long long const now = (long long)live_now_ms();
 
     assert(maped);
     if( !maped->session_info || !maped->open )
         return;
     session_boot_service(maped);
+    session_crash_service(maped, now);
 
     /* session.json: what other tools read, rewritten when it changed (looked
      * at twice a second at most). */
@@ -236,9 +278,14 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     if( maped->jobs->have_link && maped->jobs->link.ctx )
         ToriRSMapEd_LiveLinkNativePids(&maped->jobs->link, pids);
     name = session_state_name(maped);
+    play_pid = maped->jobs->play_pid;
+    play_port = play_pid > 0 ? ToriRSMapEd_PlayAgentPort() : 0;
     if( pids[0] == maped->session_server_pid && maped->jobs->pair_built == maped->session_generation
-        && strcmp(name, maped->session_state) == 0 )
+        && strcmp(name, maped->session_state) == 0 && play_pid == maped->session_play_pid
+        && play_port == maped->session_play_port )
         return;
+    maped->session_play_pid = play_pid;
+    maped->session_play_port = play_port;
     maped->session_written_ms = now;
     maped->session_server_pid = pids[0];
     maped->session_generation = maped->jobs->pair_built;
@@ -248,6 +295,9 @@ ToriRSMapEd_SessionService(struct ToriRSMapEd* maped)
     state.server_pid = pids[0];
     state.pair_generation = maped->jobs->pair_built;
     state.server_state = name;
+    state.play_pid = play_pid;
+    state.play_agent_port = play_port;
+    state.play_agent_port_file = play_pid > 0 ? ToriRSMapEd_PlayAgentPortFile() : "";
     if( !ToriRSMapEdSession_WriteState(maped->session_info, &state) )
         TORIRS_ERR("torirsmaped: session: cannot write %s/session.json: %s\n", maped->session_info->dir,
             strerror(errno));
@@ -260,7 +310,6 @@ ToriRSMapEd_SessionDetach(struct ToriRSMapEd* maped)
     /* null-sentinel: a server that was never a session */
     if( !maped->session_info )
         return;
-    ToriRSMapEdSession_BuildLockRelease(maped->session_info);
     ToriRSMapEdSession_Ended(maped->session_info);
     free(maped->session_info);
     maped->session_info = NULL;

@@ -214,6 +214,12 @@ struct TriggersPanel
     int stale_count;
 
     char content_root[TRIGGERS_PATH_MAX];
+    /** The session, for reading scripts through the server when this window
+     *  has no local tree (content_root ""), and whether such a read is still
+     *  on its way (the tick refreshes once none is). */
+    struct Editor* editor;
+    int remote_pending;
+    unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
      *  variable to configs/<world>/varp.names. "" for the tree's own. */
@@ -260,6 +266,9 @@ struct TriggersPanel
     char links_file[TORIRSMAPED_LINKS_PATH_MAX];
     int links_from_selection;
     struct ToriRSMapEdLinksAnswer* links_answer;
+    /** The answer is decoded and waits for the documents its write edits
+     *  (links_write_docs_ready). */
+    int links_answer_held;
     struct Editor_LinksResult* links_done;
     uint32_t links_done_serial;
     /** 1 finished, -1 dropped (`links_done->status` says why). */
@@ -373,21 +382,22 @@ triggers_catalog_warming(
     uint32_t* out_done,
     uint32_t* out_of)
 {
-    struct EditorHost_CatalogPage page;
-    int warming;
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
 
     *out_done = 0;
     *out_of = 0;
     if( !triggers_has_catalog(ui) )
         return 0;
-    memset(&page, 0, sizeof(page));
-    warming = Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "",
-                  TORIRSMAPED_CATALOG_PROGRESS, 0, 1, &page) == EDITOR_HOST_OK
-              && (page.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) != 0;
-    *out_done = page.progress_done;
-    *out_of = page.progress_total;
-    Editor_HostCatalogPageFree(&page);
-    return warming;
+    /* Asked without waiting: not answered yet reads as still reading. */
+    if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
+            1, &status, &page) )
+        return 1;
+    if( status != EDITOR_HOST_OK || !(page->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+        return 0;
+    *out_done = page->progress_done;
+    *out_of = page->progress_total;
+    return 1;
 }
 
 /** A TEXT document of `rel` open in this mirror, or NULL. */
@@ -422,7 +432,29 @@ triggers_read_disk(
 
     *out_length = 0;
     if( !self->content_root[0] )
-        return NULL;
+    {
+        /* No local tree (the web; a server on another machine): the script
+         * comes through the editor server as a document ("rs2:<rel>"),
+         * asked without waiting; NULL while it is on its way, and the tick
+         * refreshes the panel once it is in (remote_pending). */
+        char key[EDITOR_DOC_KEY_MAX];
+        struct Editor_DocHandle handle;
+        int opened;
+        if( !self->editor || (size_t)snprintf(key, sizeof(key), "rs2:%s", rel) >= sizeof(key) )
+            return NULL;
+        opened = Editor_OpenDocAsync(self->editor, EDITOR_DOC_TEXT, key);
+        if( opened == 0 )
+            self->remote_pending = 1;
+        if( opened != 1 || !Editor_DocFind(&self->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text
+            || !handle.text->text )
+            return NULL;
+        text = ToriMem_Alloc(ToriMem_Editor(), handle.text->length + 1);
+        assert(text);
+        memcpy(text, handle.text->text, handle.text->length);
+        text[handle.text->length] = '\0';
+        *out_length = handle.text->length;
+        return text;
+    }
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     file = fopen(path, "rb");
     if( !file )
@@ -505,6 +537,55 @@ triggers_outside_path(
 }
 
 /** 1 when server/scripts/`rel` is on disk (a file or a folder). */
+/**
+ * No local tree: server/scripts/`rel`'s folder listing through the editor
+ * server (FILE_LIST, torirs_maped_files.h), asked without waiting. NULL while
+ * it is on its way (the tick refreshes once it is in: remote_pending) or when
+ * there is none.
+ */
+static const struct EditorHost_FileList*
+triggers_remote_list(
+    const struct TriggersPanel* self,
+    const char* rel)
+{
+    char folder[TRIGGERS_REL_MAX + 32];
+    const struct EditorHost_FileList* list = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    if( !self->editor )
+        return NULL;
+    if( (size_t)snprintf(folder, sizeof(folder), "server/scripts%s%s", rel[0] ? "/" : "", rel) >= sizeof(folder) )
+        return NULL;
+    if( !Editor_HostMapEdAskFileList(&self->editor->host, folder, &status, &list) )
+    {
+        ((struct TriggersPanel*)self)->remote_pending = 1;
+        return NULL;
+    }
+    return status == EDITOR_HOST_OK ? list : NULL;
+}
+
+/** No local tree: whether server/scripts/`rel` exists (1 file, 2 folder, 0
+ *  not, -1 not known yet), from its parent's listing. */
+static int
+triggers_remote_kind(
+    const struct TriggersPanel* self,
+    const char* rel)
+{
+    char parent[TRIGGERS_REL_MAX];
+    const char* slash = strrchr(rel, '/');
+    const char* name = slash ? slash + 1 : rel;
+    const struct EditorHost_FileList* list;
+
+    snprintf(parent, sizeof(parent), "%.*s", slash ? (int)(slash - rel) : 0, rel);
+    list = triggers_remote_list(self, parent);
+    if( !list )
+        return self->remote_pending ? -1 : 0;
+    for( int i = 0; i < list->count; i++ )
+        if( strcmp(list->entries[i].name, name) == 0 )
+            return list->entries[i].is_dir ? 2 : 1;
+    return 0;
+}
+
 static int
 triggers_rel_on_disk(
     const struct TriggersPanel* self,
@@ -514,7 +595,7 @@ triggers_rel_on_disk(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
+        return triggers_remote_kind(self, rel) > 0;
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     return stat(path, &info) == 0;
 }
@@ -648,16 +729,21 @@ Editor_Triggers_ForSubject(
 
     if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_SUBJECT_MAX + 16];
-        memset(&page, 0, sizeof(page));
         snprintf(filter, sizeof(filter), "subject=%s", subject);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+        }
+        else if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 /* `subject=x` also matches x_<more>: the record's own only;
                  * a script held here is read from its copy below. */
                 if( !ok || strcmp(out[count].subject, subject) != 0
@@ -666,7 +752,6 @@ Editor_Triggers_ForSubject(
                     continue;
                 count++;
             }
-        Editor_HostCatalogPageFree(&page);
     }
     for( int d = 0; d < 2; d++ )
     {
@@ -712,20 +797,25 @@ triggers_for_file(
     }
     else if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_PATH_MAX + 32];
-        memset(&page, 0, sizeof(page));
         snprintf(filter, sizeof(filter), "file=server/scripts/%s", rel);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+            return count;
+        }
+        if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 if( ok && strcmp(out[count].rel, rel) == 0 )
                     count++;
             }
-        Editor_HostCatalogPageFree(&page);
         return count;
     }
     if( !text )
@@ -768,6 +858,37 @@ triggers_folder_walk(
     DIR* dir;
     struct dirent* entry;
 
+    if( !self->content_root[0] )
+    {
+        /* No local tree: the same walk over the server's listings. */
+        const struct EditorHost_FileList* list = triggers_remote_list(self, rel);
+        for( int i = 0; list && i < list->count && *count < max; i++ )
+        {
+            char sub[TRIGGERS_REL_MAX];
+            const char* name = list->entries[i].name;
+            size_t const name_length = strlen(name);
+            int written;
+            if( name[0] == '.' || (name_length > 4 && strcmp(name + name_length - 4, ".tmp") == 0) )
+                continue;
+            written = snprintf(sub, sizeof(sub), "%s/%s", rel, name);
+            if( written < 0 || (size_t)written >= sizeof(out->rel) )
+                continue;
+            if( list->entries[i].is_dir )
+            {
+                /* The listing may be evicted by the asks below: the name is
+                 * copied first, and the loop goes on from a fresh ask. */
+                if( depth < TRIGGERS_FOLDER_DEPTH )
+                    triggers_folder_walk(self, sub, depth + 1, out, max, count);
+                list = triggers_remote_list(self, rel);
+                continue;
+            }
+            memset(&out[*count], 0, sizeof(out[*count]));
+            snprintf(out[*count].rel, sizeof(out[*count].rel), "%s", sub);
+            out[*count].line = 1;
+            (*count)++;
+        }
+        return;
+    }
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     dir = opendir(path);
     if( !dir )
@@ -814,8 +935,7 @@ triggers_for_folder(
 {
     int count = 0;
 
-    if( !self->content_root[0] )
-        return 0;
+    /* Without a local tree the walk goes through the server (FILE_LIST). */
     triggers_folder_walk(self, rel, 1, out, max, &count);
     if( count > 1 )
         qsort(out, (size_t)count, sizeof(*out), triggers_ref_compare);
@@ -854,7 +974,7 @@ triggers_rel_is_folder(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
+        return triggers_remote_kind(self, rel) == 2;
     snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
@@ -2309,6 +2429,7 @@ Editor_Triggers_SetPaths(
     self = triggers_self(ui);
     if( !self )
         return 0;
+    self->editor = ui->editor;
     /* Absolute: the editor the path is handed to has its own cwd. realpath
      * writes up to PATH_MAX bytes whatever the buffer is, so it resolves into
      * one of that size (a smaller one is an overflow, which _FORTIFY_SOURCE
@@ -2932,7 +3053,8 @@ links_category(
     char* out,
     size_t out_size)
 {
-    struct EditorHost_CatalogRecord rec;
+    const struct EditorHost_CatalogRecord* rec = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
     uint32_t const kind = strcmp(type, "npc") == 0   ? TORIRSMAPED_CATALOG_NPC
                           : strcmp(type, "obj") == 0 ? TORIRSMAPED_CATALOG_OBJ
                                                      : TORIRSMAPED_CATALOG_LOC;
@@ -2942,23 +3064,28 @@ links_category(
         return;
     if( !triggers_has_catalog(ui) )
         return;
-    memset(&rec, 0, sizeof(rec));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &rec) == EDITOR_HOST_OK )
-        for( int f = 0; f < rec.field_count; f++ )
-            if( strcmp(rec.fields[f].key, "category") == 0 && rec.fields[f].value )
-                snprintf(out, out_size, "%s", rec.fields[f].value);
-    Editor_HostCatalogRecordFree(&rec);
+    /* Asked without waiting (the selection's record is usually asked
+     * already, by the panels that show it). One still on its way is said:
+     * the links then lack the category's triggers, and the line says so. */
+    if( !Editor_HostMapEdAskRecord(&ui->editor->host, kind, -1, name, &status, &rec) )
+    {
+        Editor_UiLog(ui, "editor: links: %s %s's category is still being asked of the editor server; category "
+                         "triggers are not listed this time",
+            type, name);
+        return;
+    }
+    if( status == EDITOR_HOST_OK )
+        for( int f = 0; f < rec->field_count; f++ )
+            if( strcmp(rec->fields[f].key, "category") == 0 && rec->fields[f].value )
+                snprintf(out, out_size, "%s", rec->fields[f].value);
     /* A cache block states its category by id; a script names it
      * (`[oploc1,_tree]`): the category table's name for that id. */
     if( out[0] >= '0' && out[0] <= '9' )
     {
         int32_t const id = (int32_t)atoi(out);
-        memset(&rec, 0, sizeof(rec));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &rec)
-                == EDITOR_HOST_OK
-            && rec.name && rec.name[0] )
-            snprintf(out, out_size, "%s", rec.name);
-        Editor_HostCatalogRecordFree(&rec);
+        if( Editor_HostMapEdAskRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &status, &rec)
+            && status == EDITOR_HOST_OK && rec->name && rec->name[0] )
+            snprintf(out, out_size, "%s", rec->name);
     }
 }
 
@@ -3134,10 +3261,16 @@ links_append_doc(
 {
     struct Editor_DocHandle handle;
     size_t done = 0;
+    size_t start;
 
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text )
         return 0;
+    /* Every chunk at the end it will have once the ones before it landed:
+     * the mirror's length grows only when an echo comes back, which with a
+     * server in its own process is a later frame (2026-12-13: the second
+     * chunk landed before the first). */
+    start = handle.text->length;
     while( done < length )
     {
         struct Editor_Cmd command;
@@ -3149,7 +3282,7 @@ links_append_doc(
         command.u.text_splice.text[chunk] = '\0';
         command.has_before = 1;
         command.has_after = 1;
-        command.u.text_splice.offset = (uint32_t)handle.text->length;
+        command.u.text_splice.offset = (uint32_t)(start + done);
         command.u.text_splice.before_len = 0;
         command.u.text_splice.after_len = (uint32_t)chunk;
         if( !Editor_Apply(ui->editor, &command) )
@@ -3567,9 +3700,16 @@ links_drop_pending(
 {
     struct Editor_LinksResult* dropped;
 
-    if( self->links_ticket == 0 )
+    if( self->links_answer_held )
+    {
+        /* An answer waiting for its write's documents: let it go. */
+        self->links_answer_held = 0;
+        ToriRSMapEd_LinksAnswerFree(self->links_answer);
+    }
+    else if( self->links_ticket == 0 )
         return;
-    Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+    if( self->links_ticket != 0 )
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
     self->links_ticket = 0;
     dropped = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*dropped));
     assert(dropped);
@@ -3691,6 +3831,41 @@ Editor_Links_Start(
     return 0;
 }
 
+/** 1 when every document the held answer's write will edit is in the
+ *  mirror (each asked for without waiting); 1 too for an answer that writes
+ *  nothing. */
+static int
+links_write_docs_ready(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    int ready = 1;
+
+    if( self->links_req.dry_run )
+        return 1;
+    if( self->links_req.action == EDITOR_LINKS_ADD_TRIGGER && self->links_answer->plan.rel[0]
+        && strlen(self->links_answer->plan.rel) > 15 )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->plan.rel + 15);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+    }
+    if( self->links_req.action == EDITOR_LINKS_MAKE_COPY && self->links_answer->copy.status != TORIRSMAPED_COPY_REFUSED
+        && self->links_answer->copy.status != TORIRSMAPED_COPY_ALREADY && strlen(self->links_answer->copy.copy) > 15 )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy + 15);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        snprintf(key, sizeof(key), "sources:%s", self->links_world);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        if( self->links_req.restate && self->links_answer->copy.restate_in[0] )
+        {
+            snprintf(key, sizeof(key), "sources:%s", self->links_answer->copy.restate_in);
+            ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        }
+    }
+    return ready;
+}
+
 /** Once a frame: the answer to the question in flight, finished here --
  *  unless the selection it was made from has changed since, when it is
  *  dropped rather than opening what is no longer selected. */
@@ -3705,16 +3880,27 @@ links_poll(
     struct Editor_LinksResult* result;
     uint32_t op;
 
-    if( self->links_ticket == 0 )
+    if( self->links_ticket == 0 && !self->links_answer_held )
         return;
-    state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->links_ticket, &body, &length);
-    if( state == EDITOR_HOST_REQUEST_PENDING )
+    if( self->links_ticket != 0 )
+    {
+        state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->links_ticket, &body, &length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        op = links_op_for(&self->links_req);
+        (void)ToriRSMapEd_LinksAnswerDecode(op, state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length,
+            self->links_answer);
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+        self->links_ticket = 0;
+        self->links_answer_held = 1;
+    }
+    /* A write (Add trigger, Make this world's copy) needs its documents in
+     * the mirror before its first edit: asked without waiting, and the write
+     * waits here, frame by frame, until they are in -- never a refusal for
+     * timing, never half a write. */
+    if( !links_write_docs_ready(ui, self) )
         return;
-    op = links_op_for(&self->links_req);
-    (void)ToriRSMapEd_LinksAnswerDecode(op, state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length,
-        self->links_answer);
-    Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
-    self->links_ticket = 0;
+    self->links_answer_held = 0;
     result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     assert(result);
     if( self->links_from_selection && !links_selection_same(ui, &self->links_req) )
@@ -3760,7 +3946,7 @@ Editor_Links_Take(
     links_poll(ui, self);
     if( self->links_done_serial != serial || self->links_done_state == 0 )
     {
-        if( serial == self->links_serial && self->links_ticket != 0 )
+        if( serial == self->links_serial && (self->links_ticket != 0 || self->links_answer_held) )
             return 0;
         if( self->links_done_serial != serial )
         {
@@ -4075,6 +4261,15 @@ triggers_tick(
 
     triggers_env(ui, self);
     triggers_watch_check(ui, self);
+    if( self->remote_pending && ui->editor && Editor_OpensPending(ui->editor) == 0
+        && ++self->remote_ticks % 8 == 0 )
+    {
+        /* What was asked through the server (scripts, folder listings) may
+         * be in: show it; a refresh that still finds some on its way sets
+         * this again. Every 8th frame: a listing answers in a round trip. */
+        self->remote_pending = 0;
+        (void)Editor_Triggers_Refresh(ui);
+    }
     /* The prefs file is read after the panel is made: show what it holds. */
     if( strcmp(self->editor_shown, ui->prefs.editor_command) != 0 )
     {

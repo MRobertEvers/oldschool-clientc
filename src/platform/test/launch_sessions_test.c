@@ -823,6 +823,76 @@ case_real_spawn(void)
     LaunchSessions_Free(table);
 }
 
+/* LaunchSessions_EndChildrenWithParent: an "editor server" (a forked child of
+ * the test) turns it on and starts two children through the system spawner
+ * (one by path, one by bare name on PATH); it is SIGKILLed, and both must end
+ * on their own -- nothing reaps or signals them but the kernel. A bare name
+ * that is nowhere on PATH is refused at the spawn, not after. Linux only:
+ * macOS has no PR_SET_PDEATHSIG, and its spawner is unchanged. */
+static void
+case_children_end_with_parent(void)
+{
+#if defined(__linux__)
+    int report[2];
+    int pids[3] = { 0, 0, 0 };
+    pid_t server;
+    int64_t killed_at;
+    int64_t gone_at = -1;
+
+    printf("-- children end with the editor server, however it ends\n");
+    if( pipe(report) != 0 )
+    {
+        printf("pipe: %s\n", strerror(errno));
+        exit(2);
+    }
+    server = fork();
+    if( server == 0 )
+    {
+        char* const by_path[] = { "/bin/sleep", "30", NULL };
+        char* const by_name[] = { "sleep", "31", NULL };
+        char* const missing[] = { "no-such-program-launch-sessions-test", NULL };
+        char* const environment[] = { "PATH=/bin:/usr/bin", NULL };
+        int group = 0;
+
+        close(report[0]);
+        LaunchSessions_EndChildrenWithParent(1);
+        if( LaunchSessions_SystemSpawner()->spawn(NULL, by_path, environment, "/dev/null", 0, &pids[0], &group) != 0
+            || LaunchSessions_SystemSpawner()->spawn(NULL, by_name, environment, "/dev/null", 0, &pids[1], &group)
+                   != 0 )
+            pids[0] = pids[1] = 0;
+        pids[2] = LaunchSessions_SystemSpawner()->spawn(NULL, missing, environment, "/dev/null", 0, &group, &group);
+        (void)!write(report[1], pids, sizeof(pids));
+        for( ;; )
+            pause();
+    }
+    close(report[1]);
+    if( read(report[0], pids, sizeof(pids)) != (ssize_t)sizeof(pids) )
+        pids[0] = pids[1] = 0;
+    close(report[0]);
+    check("the tied spawner started a child by path and one by bare name", pids[0] > 0 && pids[1] > 0);
+    check("a bare name nowhere on PATH is refused at the spawn (ENOENT)", pids[2] == ENOENT);
+    check("each in its own process group, as posix_spawn put them",
+          pids[0] > 0 && pids[1] > 0 && getpgid(pids[0]) == pids[0] && getpgid(pids[1]) == pids[1]);
+    kill_leader((int)server);
+    killed_at = LaunchSessions_MonotonicMs(NULL);
+    while( pids[0] > 0 && LaunchSessions_MonotonicMs(NULL) - killed_at < 5000 )
+    {
+        if( gone(pids[0]) && gone(pids[1]) )
+        {
+            gone_at = LaunchSessions_MonotonicMs(NULL);
+            break;
+        }
+        sleep_ms(50);
+    }
+    printf("   editor server pid %d SIGKILLed; children %d, %d gone after %lld ms\n", (int)server, pids[0], pids[1],
+           gone_at < 0 ? -1LL : (long long)(gone_at - killed_at));
+    check("both children end within 5 s of their editor server's SIGKILL", gone_at >= 0);
+    for( int i = 0; i < 2; i++ )
+        if( pids[i] > 0 && !gone(pids[i]) )
+            kill(pids[i], SIGKILL);
+#endif
+}
+
 static int
 remove_entry(char const* path, struct stat const* info, int flag, struct FTW* walk)
 {
@@ -861,6 +931,7 @@ main(void)
     case_close_and_kill();
     case_host_exit();
     case_real_spawn();
+    case_children_end_with_parent();
 
     /* Nothing this test started may be left behind. */
     leader = waitpid(-1, NULL, WNOHANG);

@@ -29,11 +29,15 @@
 
 export const REQ = {
   HELLO: 1, CMD: 10, UNDO: 11, REDO: 12, STROKE: 13, SAVE_ALL: 14,
-  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8
+  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8, SUBMIT: 60
 };
 export const FACT = {
-  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139
+  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139, SUBMIT: 181
 };
+/** enum ToriRSMapEdSubmitScope / State / Outcome (torirs_maped_build.h). */
+export const SUBMIT_SCOPE = { EVERYTHING: 0, SCRIPTS: 1 };
+export const SUBMIT_STATE = ['', 'queued', 'building', 'applying', 'done', 'superseded', 'cancelled'];
+export const SUBMIT_OUTCOME = ['', 'live', 'restart needed', 'failed', 'no change', 'handed back'];
 /** enum Editor_DocKind */
 export const DOC = { SQUARE: 0, SPAWN: 1, CFG: 2, IFACE: 3, TEXT: 4 };
 /** enum Editor_CmdKind */
@@ -161,6 +165,25 @@ export function decodeSaved(payload) {
   return docs;
 }
 
+/** REQ_SUBMIT: scope, origin (0: a window), flags, the asker's nonce. */
+export function encodeSubmit(scope, nonce) {
+  return new Writer().u32(scope).u32(0).u32(0).u32(nonce >>> 0).done();
+}
+
+/** FACT_SUBMIT (torirs_maped_build.h "Submit"). */
+export function decodeFactSubmit(payload) {
+  const r = new Reader(payload);
+  const out = {
+    id: r.u32(), nonce: r.u32(), scope: r.u32(), origin: r.u32(), flags: r.u32(), state: r.u32(), outcome: r.u32(),
+    supersededBy: r.u32(), generation: r.u32(), elapsedMs: r.u32(), buildMs: r.u32(), waiting: r.u32(),
+    message: r.string(), rows: []
+  };
+  const rows = r.u32();
+  for (let i = 0; i < rows && !r.bad; i++) { out.rows.push(r.string()); }
+  out.bad = r.bad;
+  return out;
+}
+
 export function decodeStatus(payload) {
   const r = new Reader(payload);
   return { request: r.u32(), status: r.u32(), extra: r.u32() };
@@ -187,9 +210,15 @@ export class MapedLink {
     this.session = null;
     this.closed = false;
     this.wake = null;
+    this.ws = null;
+    this.forced = opts.transport || null;
   }
 
   async open() {
+    /* The session service's WebSocket (tools/websession: /s/<world>/maped/ws):
+     * frames as they come, nothing polled. io_server's /maped/ proxy has only
+     * the XHR routes below. */
+    if (this.transport() === 'ws') { return this.openSocket(); }
     const answer = await this.fetch(`${this.base}/open?port=${this.port}`, { method: 'POST', cache: 'no-store' });
     const text = (await answer.text()).trim();
     if (answer.status !== 200) { throw new Error(`the editor server proxy said ${answer.status}: ${text}`); }
@@ -200,8 +229,46 @@ export class MapedLink {
     this.pump();
   }
 
+  transport() {
+    if (this.forced) { return this.forced; }
+    const where = new URL(this.base, globalThis.location ? globalThis.location.href : 'http://x/');
+    return /^\/s\/[^/]+\/maped$/.test(where.pathname) && typeof WebSocket !== 'undefined' ? 'ws' : 'xhr';
+  }
+
+  openSocket() {
+    const where = new URL(`${this.base}/ws`, globalThis.location.href);
+    where.protocol = where.protocol === 'https:' ? 'wss:' : 'ws:';
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(where.href);
+      ws.binaryType = 'arraybuffer';
+      ws.onopen = () => {
+        this.ws = ws;
+        this.session = 'ws';
+        ws.send(frame(REQ.HELLO, new Writer().u32(PROTO_VERSION).u32(ROLE_CONTROLLER).u32(0).done()));
+        for (const f of this.out.splice(0)) { ws.send(f); }
+        resolve();
+      };
+      ws.onerror = () => { if (!this.ws) { reject(new Error('the editor server socket did not open')); } };
+      ws.onclose = () => { this.ws = null; this.close('the editor server closed the connection'); };
+      ws.onmessage = (ev) => this.take(new Uint8Array(ev.data));
+    });
+  }
+
+  take(got) {
+    if (!got.length) { return; }
+    const joined = new Uint8Array(this.inbox.length + got.length);
+    joined.set(this.inbox, 0);
+    joined.set(got, this.inbox.length);
+    const [frames, rest] = splitFrames(joined);
+    this.inbox = rest.slice();
+    for (const f of frames) {
+      try { this.onFrame(f.type, f.payload); } catch (err) { console.error('[script] a fact handler threw', err); }
+    }
+  }
+
   send(type, payload) {
     if (this.closed) { return; }
+    if (this.ws) { this.ws.send(frame(type, payload)); return; }
     this.out.push(frame(type, payload));
     if (this.wake) { const w = this.wake; this.wake = null; w(); }
   }
@@ -243,7 +310,8 @@ export class MapedLink {
   close(why) {
     if (this.closed) { return; }
     this.closed = true;
-    if (this.session) {
+    if (this.ws) { try { this.ws.close(); } catch (e) { /* gone */ } this.ws = null; }
+    if (this.session && this.session !== 'ws') {
       /* Best effort: an idle proxy session is closed after 120 s anyway. */
       this.fetch(`${this.base}/close?s=${encodeURIComponent(this.session)}`, { method: 'POST', keepalive: true })
         .catch(() => {});

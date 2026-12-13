@@ -12,12 +12,14 @@
 
 #include "rscache_nameids.h"
 #include "torirs_maped.h"
+#include "torirs_maped_files.h"
 #include "torirs_maped_catalog.h"
 #include "torirs_maped_view.h"
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_import.h"
+#include "torirs_maped_revconfig.h"
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
@@ -99,11 +101,31 @@ static void handle_accounts(
     const uint8_t* body,
     uint32_t length);
 static void acct_state_drop(struct ToriRSMapEd* maped);
+/* Revconfig management (torirs_maped_revconfig.c, compiled into this unit
+ * after the session's half): 1 when `type` was one of its requests. */
+static int handle_revconfig_manage(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
 /* REQ_REVCONFIG_LIST (torirs_maped_session_wire.c, compiled into this unit
  * last). */
 static void handle_revconfig_list(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
+    uint32_t length);
+/* FILE_LIST / FILE_READ (torirs_maped_files_wire.c, compiled into this unit
+ * last). */
+static void handle_file_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
+static void handle_file_read(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
     uint32_t length);
 /* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
  * this unit last). */
@@ -175,6 +197,10 @@ maped_open(
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
     maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
+    /* FILE_LIST / FILE_READ: the tree, read only (torirs_maped_files.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_FILES;
+    /* New, New from, Open revconfig's states, Changes (torirs_maped_revconfig.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_REVCONFIG_MANAGE;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live dir (torirs_maped_live.h; a session sets it to
@@ -2688,7 +2714,8 @@ catalog_saved(struct ToriRSMapEd* maped)
 /*
  * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
  * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
- * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- or a frame number). A
+ * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- a frame number, or * for
+ * every request). A
  * test hook: it proves the editor window keeps drawing while its server is
  * slow (editor_host.h, "requests that do not wait"). In an embedded server
  * the sleep is the window's own, as every embedded request's work is.
@@ -2725,7 +2752,10 @@ test_delay_ms(uint32_t type)
         if( !colon )
             return 0;
         name_length = (size_t)(colon - at);
-        if( at[0] >= '0' && at[0] <= '9' )
+        /* "*": every request (the window's never-waits check). */
+        if( at[0] == '*' && name_length == 1 )
+            named = type;
+        else if( at[0] >= '0' && at[0] <= '9' )
             named = (uint32_t)atoi(at);
         else
             for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
@@ -3059,9 +3089,25 @@ handle_frame(
         handle_revconfig_list(session, maped, length);
         return;
     }
+    /* New, New from, Open revconfig's states, Changes, Discard
+     * (torirs_maped_revconfig.c). */
+    if( v2 && handle_revconfig_manage(session, maped, type, body, length) )
+        return;
     if( v2 && type == TORIRSMAPED_REQ_LINKS )
     {
         handle_links(session, maped, body, length);
+        return;
+    }
+    /* The content tree, read only, for a window without one of its own
+     * (torirs_maped_files.h). */
+    if( v2 && type == TORIRSMAPED_REQ_FILE_LIST )
+    {
+        handle_file_list(session, maped, body, length);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_FILE_READ )
+    {
+        handle_file_read(session, maped, body, length);
         return;
     }
     if( v2 && type == TORIRSMAPED_REQ_IMPORT )
@@ -3225,11 +3271,19 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
 #include "torirs_maped_session.c"
 #include "torirs_maped_session_wire.c"
 
+/* Revconfig management (torirs_maped_revconfig.h): New, New from, Open
+ * revconfig's states, Changes. After the session's half, whose helpers it
+ * reads; its codec is linked by the client too (maped/revconfig.mk). */
+#include "torirs_maped_revconfig_codec.c"
+#include "torirs_maped_revconfig.c"
+
 /* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
  * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+#include "torirs_maped_files.c"
+#include "torirs_maped_files_wire.c"
 
 /* Import a chunk (torirs_maped_import.h): the planner and the world reader
  * (also compiled alone by the import unit test), the codec (both directions

@@ -184,6 +184,13 @@ edp_edit_report(
 {
     struct EditorUi* ui = ctx;
 
+    if( kind == EDITOR_INTENT_SAVE )
+    {
+        if( status != EDITOR_HOST_OK )
+            Editor_UiStatus(ui, "A save failed on the editor server (status %d): the document stays unsaved",
+                (int)status);
+        return;
+    }
     if( kind == EDITOR_INTENT_CMD )
     {
         if( status == EDITOR_HOST_OK )
@@ -216,6 +223,47 @@ edp_edits_tick(struct EditorUi* ui)
         return;
     if( ui->editor->edit_report != edp_edit_report || ui->editor->edit_report_ctx != ui )
         Editor_SetEditReport(ui->editor, edp_edit_report, ui);
+    if( ui->edits_wait.opening[0] )
+    {
+        /* An action found its document still on its way (edp_ensure_doc):
+         * said after the action's own message, which it supersedes. */
+        Editor_UiStatus(ui, "Opening %.64s...%s", ui->edits_wait.opening,
+            ui->edits_wait.deferred_key[0] ? " (the action runs when it is in)" : "");
+        ui->edits_wait.opening[0] = '\0';
+    }
+    if( ui->edits_wait.deferred_key[0] )
+    {
+        int const opened =
+            Editor_OpenDocAsync(ui->editor, (enum Editor_DocKind)ui->edits_wait.deferred_kind, ui->edits_wait.deferred_key);
+        if( opened != 0 )
+        {
+            int const widget = ui->edits_wait.deferred_widget_plus1 - 1;
+            int const action = ui->edits_wait.deferred_action_plus1 - 1;
+            ui->edits_wait.deferred_key[0] = '\0';
+            ui->edits_wait.deferred_widget_plus1 = 0;
+            ui->edits_wait.deferred_action_plus1 = 0;
+            if( opened < 0 )
+                Editor_UiStatus(ui, "The editor server cannot open the document that action needs; it did not run");
+            else if( widget >= 0 )
+                ui->chrome->activated = widget; /* dispatched on the next frame, as a click is */
+            else if( action >= 0 && ui->edits_wait.action_runner )
+                (void)ui->edits_wait.action_runner(ui, action);
+        }
+    }
+    {
+        /* Documents on their way (a square of the scene, a record's layer):
+         * "Loading m50_50... 3 of 16", once per change of the count. */
+        int done = 0;
+        int total = 0;
+        const char* first = Editor_OpensProgress(ui->editor, &done, &total);
+        if( first && (done != ui->edits_wait.loading_done || total != ui->edits_wait.loading_total) )
+            Editor_UiStatus(ui, "Loading %.48s... %d of %d", first, done + 1, total);
+        else if( !first && ui->edits_wait.loading_total > 0 )
+            Editor_UiStatus(ui, "Loaded %d document%s from the editor server", ui->edits_wait.loading_total,
+                ui->edits_wait.loading_total == 1 ? "" : "s");
+        ui->edits_wait.loading_done = first ? done : 0;
+        ui->edits_wait.loading_total = first ? total : 0;
+    }
     pending = Editor_EditsPending(ui->editor, &waited);
     if( pending > 0 && waited >= EDP_EDITS_WAIT_SAY_MS && !ui->edits_wait.said )
     {
@@ -283,7 +331,54 @@ edp_ensure_doc(
         return 0;
     if( Editor_DocFind(&ui->editor->doc, kind, key, &handle) && Editor_DocHandleLoaded(&handle) )
         return 1;
-    return Editor_OpenDoc(ui->editor, kind, key);
+    /* Never waits: a document still on its way answers 0 like one that
+     * cannot be opened, and the caller's refusal is followed, on the next
+     * frame, by the line that says which it was (edp_edits_tick): the action
+     * works when asked again once the document is in. */
+    {
+        int const opened = Editor_OpenDocAsync(ui->editor, kind, key);
+        if( opened == 0 && !Editor_HostMapEdAgentVerbIsRunning()
+            && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
+        {
+            /* The action that asked is remembered (one: a newer one replaces
+             * it) and RUNS again when the document arrives (edp_edits_tick);
+             * meanwhile the status line says what it is waiting for. */
+            ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
+            ui->edits_wait.deferred_action_plus1 =
+                ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+            ui->edits_wait.deferred_kind = (int)kind;
+            snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
+        }
+        if( opened == 0 )
+        {
+            snprintf(ui->edits_wait.opening, sizeof(ui->edits_wait.opening), "%s", key);
+            Editor_HostMapEdNoteActionWaited();
+        }
+        return opened > 0;
+    }
+}
+
+int
+edp_doc_on_its_way(
+    struct EditorUi* ui,
+    const char* key)
+{
+    assert(ui);
+    assert(key);
+    return ui->edits_wait.opening[0] && strcmp(ui->edits_wait.opening, key) == 0;
+}
+
+int
+edp_ensure_doc_async(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    assert(ui);
+    assert(key);
+    if( !ui->editor )
+        return -1;
+    return Editor_OpenDocAsync(ui->editor, kind, key);
 }
 
 void
