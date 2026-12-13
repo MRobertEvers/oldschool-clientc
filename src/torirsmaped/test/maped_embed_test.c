@@ -1993,7 +1993,7 @@ main(
          * embedded server and links (fork), so the parent can check its own
          * link afterwards; Windows has no fork, and a fresh process holds
          * neither. Linux and macOS run it. */
-        printf("maped_embed_test: SKIPPED on Windows: the drain-abort check (needs fork)\n");
+        printf("maped_embed_test: the drain-abort check is not run on Windows (it needs fork)\n");
         (void)asking_on_state;
 #else
         check(aborts_asking_in_drain(&a, &a2), "a request from inside the fact drain aborts");

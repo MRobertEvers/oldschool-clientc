@@ -395,7 +395,16 @@ registry_digest(
  * built in WSL draws it). Proof the chords are the whole difference: a
  * throwaway Linux build with EDITOR_HK_APPLE forced to 1 draws 455531732u,
  * and the two lists differ only in those two texts and in the boxes they
- * size or push along their row (3 px a chord). 2x and 3x show no chord. */
+ * size or push along their row (3 px a chord). 2x and 3x show no chord.
+ *
+ * The registry values pin what the editor draws when it opens. A panel that
+ * registers hidden ("View > X opens it") must stay hidden there: give it a
+ * set_visible hook as Triggers, Record, Minimap and Tile have, or
+ * Editor_UiSetVisible(1) shows it and every registry value moves (the
+ * Minimap and Tile panels did, 2026-12-13: 679, 550 and 532 prims). A panel
+ * that SHOULD show at opening is a deliberate change to these values: run
+ * with UPDATE_GOLDEN=1, diff DUMP_PRIMS=1 lists against the commit before,
+ * and record here what moved and why, as the entries above do. */
 #if EDITOR_HK_APPLE
 #define K_GOLDEN_REGISTRY_1X 455531732u
 #else
