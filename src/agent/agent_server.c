@@ -1376,8 +1376,31 @@ agent_conn_dispatch(
         {
             size_t const out_before = conn->out.length;
             unsigned const waits_before = Editor_HostMapEdActionWaits();
+            unsigned const changes_before = Editor_HostMapEdChangesSent();
 
+            Editor_HostMapEdAgentVerbRunning(1);
             result = verb->run(ctx);
+            Editor_HostMapEdAgentVerbRunning(0);
+            /*
+             * A verb that changed something on the server (an edit, a save)
+             * BEFORE it found its document in flight must not run again: it
+             * would do that part twice. It answers what happened -- an
+             * error naming the part that did not run -- never "ok".
+             */
+            if( result == AGENT_VERB_DONE && Editor_HostMapEdActionWaits() != waits_before
+                && Editor_HostMapEdChangesSent() != changes_before )
+            {
+                conn->out.length = out_before;
+                conn->replied = 0;
+                conn->doc_wait_since_ms = 0;
+                Agent_ReplyError(ctx, "%s changed the session and then found a document it needs still on its way "
+                                      "from the editor server: the rest of it did not run (asked again it would "
+                                      "repeat the first part); ask again once the status line says it is in",
+                    verb->name);
+                ctx->request = NULL;
+                AgentJson_Free(&request);
+                return 1;
+            }
             /*
              * The verb's action found a document it needs still on its way
              * from the editor server (edp_ensure_doc): what it answered is a

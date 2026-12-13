@@ -1098,6 +1098,30 @@ Editor_OpensProgress(
 }
 
 int
+Editor_SquarePending(
+    const struct Editor* editor,
+    int map_x,
+    int map_z)
+{
+    char name[32];
+    size_t name_length;
+
+    assert(editor);
+    snprintf(name, sizeof(name), "m%d_%d", map_x, map_z);
+    name_length = strlen(name);
+    for( int i = 0; i < editor->open_count; i++ )
+    {
+        const char* key = editor->opens[i].key;
+        size_t const length = strlen(key);
+        if( editor->opens[i].ticket == 0 || editor->opens[i].kind != EDITOR_DOC_SQUARE || length < name_length )
+            continue;
+        if( strcmp(key + length - name_length, name) == 0 && (length == name_length || key[length - name_length - 1] == '/') )
+            return 1;
+    }
+    return 0;
+}
+
+int
 Editor_OpensPending(const struct Editor* editor)
 {
     int pending = 0;

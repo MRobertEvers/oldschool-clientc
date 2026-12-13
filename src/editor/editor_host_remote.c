@@ -1097,6 +1097,27 @@ link_nodelay(int fd)
 }
 #endif
 
+/** Process-wide count of requests sent that change something on the server
+ *  (Editor_HostMapEdChangesSent): one editor window per process. */
+static unsigned g_changes_sent;
+
+/** 0 for a request that only reads (or sets a shared-state field to a value,
+ *  which asked twice is the same): the agent server may ask a verb again
+ *  when only such requests went out (Editor_HostMapEdChangesSent). */
+static int
+request_changes_something(uint32_t type)
+{
+    return !(type == TORIRSMAPED_REQ_HELLO || type == TORIRSMAPED_REQ_SQUARE_LIST
+             || type == TORIRSMAPED_REQ_SQUARE_LOAD || type == TORIRSMAPED_REQ_SQUARE_OPEN
+             || type == TORIRSMAPED_REQ_DOC_OPEN || type == TORIRSMAPED_REQ_DOC_CLOSE
+             || type == TORIRSMAPED_REQ_STATE_SET || type == TORIRSMAPED_REQ_STATE_SYNC
+             || type == TORIRSMAPED_REQ_CATALOG_QUERY || type == TORIRSMAPED_REQ_CATALOG_RECORD
+             || type == TORIRSMAPED_REQ_CATALOG_SQUARES || type == TORIRSMAPED_REQ_CATALOG_USES
+             || type == TORIRSMAPED_REQ_WORLD || type == TORIRSMAPED_REQ_LINKS
+             || type == TORIRSMAPED_REQ_FILE_LIST || type == TORIRSMAPED_REQ_FILE_READ
+             || type == TORIRSMAPED_REQ_BYE);
+}
+
 /**
  * Send `type` and, when it has an answer, open its record. Returns the ticket
  * (> 0), REMOTE_TICKET_NONE for a request with no answer that was sent, or 0
@@ -1121,6 +1142,8 @@ request_begin(
         return 0;
     if( !send_frame_bytes(remote, type, payload, length) )
         return 0;
+    if( request_changes_something(type) )
+        g_changes_sent++;
     if( want == 0 )
         return REMOTE_TICKET_NONE;
     record = pending_find(remote, 0);
@@ -1222,6 +1245,21 @@ await_ticket(
     assert(record);
     assert(remote->sync_ticket == 0);
     remote->sync_ticket = ticket;
+#if defined(__EMSCRIPTEN__)
+    {
+        /* A page cannot receive while C waits: every synchronous request on
+         * the web is a fault to remove. Said once per request type, in a
+         * fixed form a browser test counts ("web-sync-wait"). */
+        static unsigned char said[256];
+        uint32_t const type = record->request;
+        if( type < sizeof(said) && !said[type] )
+        {
+            said[type] = 1;
+            TORIRS_ERR("editor: web-sync-wait: %s waits for its answer inside C\n",
+                Editor_HostMapEdRequestName(type));
+        }
+    }
+#endif
 
     while( record->state == EDITOR_HOST_REQUEST_PENDING )
     {
@@ -4380,9 +4418,19 @@ ask_run(
 {
     struct maped_remote* remote = as_remote(host);
     double const now = remote_now_ms();
-    double const fresh = ask->have && ask->status == EDITOR_HOST_BUSY ? REMOTE_ASK_BUSY_MS : REMOTE_ASK_FRESH_MS;
+    /* A server in this process answers at once: asked every time, so what
+     * the in-process tests see is the synchronous call's answer, never a
+     * kept one. A partial page (the catalog still being read) is as short-
+     * lived as a BUSY. */
+    double const fresh = remote->embed ? 0.0
+                         : ask->have && (ask->status == EDITOR_HOST_BUSY
+                                            || (ask->what == 2 && (ask->query.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL)))
+                             ? REMOTE_ASK_BUSY_MS
+                             : REMOTE_ASK_FRESH_MS;
 
     ask->touched_ms = now;
+    if( remote->embed && ask->have && !ask->ticket )
+        ask->answered_ms = now - 1.0; /* fresh is 0: asked again below */
     /* Read what the wire holds first (never waiting): an answer that came
      * since the last frame's drain completes the row now. */
     if( ask->ticket && !remote->draining && !remote->pumping )
@@ -4513,6 +4561,26 @@ unsigned
 Editor_HostMapEdActionWaits(void)
 {
     return g_action_waits;
+}
+
+unsigned
+Editor_HostMapEdChangesSent(void)
+{
+    return g_changes_sent;
+}
+
+static int g_agent_verb_running;
+
+void
+Editor_HostMapEdAgentVerbRunning(int running)
+{
+    g_agent_verb_running = running;
+}
+
+int
+Editor_HostMapEdAgentVerbIsRunning(void)
+{
+    return g_agent_verb_running;
 }
 
 int

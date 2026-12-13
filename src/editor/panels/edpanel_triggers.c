@@ -266,6 +266,9 @@ struct TriggersPanel
     char links_file[TORIRSMAPED_LINKS_PATH_MAX];
     int links_from_selection;
     struct ToriRSMapEdLinksAnswer* links_answer;
+    /** The answer is decoded and waits for the documents its write edits
+     *  (links_write_docs_ready). */
+    int links_answer_held;
     struct Editor_LinksResult* links_done;
     uint32_t links_done_serial;
     /** 1 finished, -1 dropped (`links_done->status` says why). */
@@ -379,21 +382,22 @@ triggers_catalog_warming(
     uint32_t* out_done,
     uint32_t* out_of)
 {
-    struct EditorHost_CatalogPage page;
-    int warming;
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
 
     *out_done = 0;
     *out_of = 0;
     if( !triggers_has_catalog(ui) )
         return 0;
-    memset(&page, 0, sizeof(page));
-    warming = Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "",
-                  TORIRSMAPED_CATALOG_PROGRESS, 0, 1, &page) == EDITOR_HOST_OK
-              && (page.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) != 0;
-    *out_done = page.progress_done;
-    *out_of = page.progress_total;
-    Editor_HostCatalogPageFree(&page);
-    return warming;
+    /* Asked without waiting: not answered yet reads as still reading. */
+    if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
+            1, &status, &page) )
+        return 1;
+    if( status != EDITOR_HOST_OK || !(page->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+        return 0;
+    *out_done = page->progress_done;
+    *out_of = page->progress_total;
+    return 1;
 }
 
 /** A TEXT document of `rel` open in this mirror, or NULL. */
@@ -725,16 +729,21 @@ Editor_Triggers_ForSubject(
 
     if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_SUBJECT_MAX + 16];
-        memset(&page, 0, sizeof(page));
         snprintf(filter, sizeof(filter), "subject=%s", subject);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+        }
+        else if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 /* `subject=x` also matches x_<more>: the record's own only;
                  * a script held here is read from its copy below. */
                 if( !ok || strcmp(out[count].subject, subject) != 0
@@ -743,7 +752,6 @@ Editor_Triggers_ForSubject(
                     continue;
                 count++;
             }
-        Editor_HostCatalogPageFree(&page);
     }
     for( int d = 0; d < 2; d++ )
     {
@@ -789,20 +797,25 @@ triggers_for_file(
     }
     else if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_PATH_MAX + 32];
-        memset(&page, 0, sizeof(page));
         snprintf(filter, sizeof(filter), "file=server/scripts/%s", rel);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+            return count;
+        }
+        if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 if( ok && strcmp(out[count].rel, rel) == 0 )
                     count++;
             }
-        Editor_HostCatalogPageFree(&page);
         return count;
     }
     if( !text )
@@ -3248,10 +3261,16 @@ links_append_doc(
 {
     struct Editor_DocHandle handle;
     size_t done = 0;
+    size_t start;
 
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text )
         return 0;
+    /* Every chunk at the end it will have once the ones before it landed:
+     * the mirror's length grows only when an echo comes back, which with a
+     * server in its own process is a later frame (2026-12-13: the second
+     * chunk landed before the first). */
+    start = handle.text->length;
     while( done < length )
     {
         struct Editor_Cmd command;
@@ -3263,7 +3282,7 @@ links_append_doc(
         command.u.text_splice.text[chunk] = '\0';
         command.has_before = 1;
         command.has_after = 1;
-        command.u.text_splice.offset = (uint32_t)handle.text->length;
+        command.u.text_splice.offset = (uint32_t)(start + done);
         command.u.text_splice.before_len = 0;
         command.u.text_splice.after_len = (uint32_t)chunk;
         if( !Editor_Apply(ui->editor, &command) )
@@ -3681,9 +3700,16 @@ links_drop_pending(
 {
     struct Editor_LinksResult* dropped;
 
-    if( self->links_ticket == 0 )
+    if( self->links_answer_held )
+    {
+        /* An answer waiting for its write's documents: let it go. */
+        self->links_answer_held = 0;
+        ToriRSMapEd_LinksAnswerFree(self->links_answer);
+    }
+    else if( self->links_ticket == 0 )
         return;
-    Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+    if( self->links_ticket != 0 )
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
     self->links_ticket = 0;
     dropped = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*dropped));
     assert(dropped);
@@ -3805,6 +3831,41 @@ Editor_Links_Start(
     return 0;
 }
 
+/** 1 when every document the held answer's write will edit is in the
+ *  mirror (each asked for without waiting); 1 too for an answer that writes
+ *  nothing. */
+static int
+links_write_docs_ready(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    int ready = 1;
+
+    if( self->links_req.dry_run )
+        return 1;
+    if( self->links_req.action == EDITOR_LINKS_ADD_TRIGGER && self->links_answer->plan.rel[0]
+        && strlen(self->links_answer->plan.rel) > 15 )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->plan.rel + 15);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+    }
+    if( self->links_req.action == EDITOR_LINKS_MAKE_COPY && self->links_answer->copy.status != TORIRSMAPED_COPY_REFUSED
+        && self->links_answer->copy.status != TORIRSMAPED_COPY_ALREADY && strlen(self->links_answer->copy.copy) > 15 )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy + 15);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        snprintf(key, sizeof(key), "sources:%s", self->links_world);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        if( self->links_req.restate && self->links_answer->copy.restate_in[0] )
+        {
+            snprintf(key, sizeof(key), "sources:%s", self->links_answer->copy.restate_in);
+            ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+        }
+    }
+    return ready;
+}
+
 /** Once a frame: the answer to the question in flight, finished here --
  *  unless the selection it was made from has changed since, when it is
  *  dropped rather than opening what is no longer selected. */
@@ -3819,16 +3880,27 @@ links_poll(
     struct Editor_LinksResult* result;
     uint32_t op;
 
-    if( self->links_ticket == 0 )
+    if( self->links_ticket == 0 && !self->links_answer_held )
         return;
-    state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->links_ticket, &body, &length);
-    if( state == EDITOR_HOST_REQUEST_PENDING )
+    if( self->links_ticket != 0 )
+    {
+        state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->links_ticket, &body, &length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        op = links_op_for(&self->links_req);
+        (void)ToriRSMapEd_LinksAnswerDecode(op, state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length,
+            self->links_answer);
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+        self->links_ticket = 0;
+        self->links_answer_held = 1;
+    }
+    /* A write (Add trigger, Make this world's copy) needs its documents in
+     * the mirror before its first edit: asked without waiting, and the write
+     * waits here, frame by frame, until they are in -- never a refusal for
+     * timing, never half a write. */
+    if( !links_write_docs_ready(ui, self) )
         return;
-    op = links_op_for(&self->links_req);
-    (void)ToriRSMapEd_LinksAnswerDecode(op, state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length,
-        self->links_answer);
-    Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
-    self->links_ticket = 0;
+    self->links_answer_held = 0;
     result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     assert(result);
     if( self->links_from_selection && !links_selection_same(ui, &self->links_req) )
@@ -3874,7 +3946,7 @@ Editor_Links_Take(
     links_poll(ui, self);
     if( self->links_done_serial != serial || self->links_done_state == 0 )
     {
-        if( serial == self->links_serial && self->links_ticket != 0 )
+        if( serial == self->links_serial && (self->links_ticket != 0 || self->links_answer_held) )
             return 0;
         if( self->links_done_serial != serial )
         {
