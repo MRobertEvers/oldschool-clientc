@@ -26,6 +26,9 @@
 #include "editor/editor_view.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_recent.h"
+#include "editor/live/live_client.h"
+#include "editor/live/live_panel.h"
+#include "torirsmaped/torirs_maped_live.h"
 #include "editor/panels/edpanels.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
@@ -494,6 +497,10 @@ static struct
     struct EditorHost host;
     char label[600];
     int64_t started_ms;
+    /** 1: the server is a daemon this window dialled (server=tcp, the web
+     *  page's session service), not a child it started: `label` is said at
+     *  the dial, and nothing of the child's is restored. */
+    int daemon;
 } g_app_editor_child;
 
 /** A synchronous editor-server request that held the window (editor_host.h
@@ -671,6 +678,8 @@ app_editor_child_fall_back(struct App* app)
  * (Editor_SquarePicker_Register, found by trying). */
 
 #define APP_EDITOR_RESTORE_DOCS 64
+/** Play clients a swap carries (a session runs one today). */
+#define APP_EDITOR_RESTORE_PLAYS 4
 /** How long a carried camera waits for its square to be in the scene. */
 #define APP_EDITOR_RESTORE_CAMERA_MS 60000
 
@@ -690,10 +699,17 @@ static struct
         int kind;
         char key[EDITOR_DOC_KEY_MAX];
     } docs[APP_EDITOR_RESTORE_DOCS];
+    /** The play clients the session before ran, by account: started again
+     *  on the same accounts once this session's game server is up. */
+    int play_count;
+    char plays[APP_EDITOR_RESTORE_PLAYS][32];
     /* Applying: the squares and documents asked once, the camera until it
      * lands or the wait is over. */
     int asked;
     int64_t camera_until_ms;
+    /** 1 until the play clients are asked for (they wait for the game
+     *  server, which may wait for the session's first pair build). */
+    int plays_pending;
 } g_app_editor_restore;
 
 /** What the window has open now, for the session after the swap. */
@@ -744,6 +760,16 @@ app_editor_restore_capture(struct App* app)
             doc->spawns[i]->key);
         g_app_editor_restore.doc_count++;
     }
+    /* The session's play client, when one runs (a browser tab is the
+     * page's, not this session's to start). */
+    if( app->map_editor->editor_panel.ui )
+    {
+        const struct Editor_LiveModel* live = Editor_LivePanelModel(app->map_editor->editor_panel.ui);
+        if( live && !live->play_browser && live->play_account[0]
+            && (live->play_state == TORIRSMAPED_PLAY_ONLINE || live->play_state == TORIRSMAPED_PLAY_STARTING) )
+            snprintf(g_app_editor_restore.plays[g_app_editor_restore.play_count++], sizeof(g_app_editor_restore.plays[0]),
+                "%s", live->play_account);
+    }
     g_app_editor_restore.pending = 1;
 }
 
@@ -769,13 +795,16 @@ app_editor_restore_write(const char* path)
         fprintf(file, "square %d %d\n", g_app_editor_restore.squares[i].map_x, g_app_editor_restore.squares[i].map_z);
     for( int i = 0; i < g_app_editor_restore.doc_count; i++ )
         fprintf(file, "doc %d %s\n", g_app_editor_restore.docs[i].kind, g_app_editor_restore.docs[i].key);
+    for( int i = 0; i < g_app_editor_restore.play_count; i++ )
+        fprintf(file, "play %s\n", g_app_editor_restore.plays[i]);
     ok = ferror(file) == 0;
     ok = fclose(file) == 0 && ok;
     return ok;
 }
 
 /** An editor started again by a swap: what the window before it had open.
- *  Read once, at the first editor boot, and the file removed. */
+ *  Read once, before the editor server starts (a play client's account is
+ *  that server's to log in with), and the file removed. */
 static void
 app_editor_restore_read_once(void)
 {
@@ -827,9 +856,26 @@ app_editor_restore_read_once(void)
                 line + used);
             g_app_editor_restore.doc_count++;
         }
+        else if( strncmp(line, "play ", 5) == 0 && line[5] && strlen(line + 5) < sizeof(g_app_editor_restore.plays[0])
+                 && g_app_editor_restore.play_count < APP_EDITOR_RESTORE_PLAYS )
+            snprintf(g_app_editor_restore.plays[g_app_editor_restore.play_count++], sizeof(g_app_editor_restore.plays[0]),
+                "%s", line + 5);
     }
     fclose(file);
     remove(path);
+    /* The session's play account is its editor server's (lane play_user):
+     * the server this process is about to start logs the play client in as
+     * the one the session before had, not as a name made from its new game
+     * port. One play client per session today: the first account. */
+    if( g_app_editor_restore.play_count > 0 )
+    {
+#if defined(_WIN32)
+        _putenv_s("TORIRSMAPED_LIVE_PLAY_USER", g_app_editor_restore.plays[0]);
+#else
+        setenv("TORIRSMAPED_LIVE_PLAY_USER", g_app_editor_restore.plays[0], 1);
+#endif
+        g_app_editor_restore.plays_pending = 1;
+    }
     /* Read: not for whatever this process starts. */
 #if defined(_WIN32)
     _putenv("TORIRS_EDITOR_SWAP_RESTORE=");
@@ -867,6 +913,38 @@ app_editor_restore_camera(
     return 1;
 }
 
+/** The play clients the session before ran start again, on their accounts,
+ *  once this session's game server answers -- which, on a revconfig with no
+ *  pair built yet, is after its first pair build. A client already running
+ *  (a joined session's) is left alone. */
+static void
+app_editor_restore_plays(struct App* app)
+{
+    struct Editor_Panel* panel;
+    const struct Editor_LiveModel* live;
+
+    assert(app);
+    if( !g_app_editor_restore.plays_pending || !app->map_editor )
+        return;
+    panel = &app->map_editor->editor_panel;
+    if( !panel->built || !panel->ui )
+        return;
+    live = Editor_LivePanelModel(panel->ui);
+    if( !live )
+    {
+        g_app_editor_restore.plays_pending = 0;
+        return;
+    }
+    if( live->state != TORIRSMAPED_LIVE_ATTACHED )
+        return;
+    g_app_editor_restore.plays_pending = 0;
+    if( live->play_state == TORIRSMAPED_PLAY_ONLINE || live->play_state == TORIRSMAPED_PLAY_STARTING )
+        return;
+    Editor_UiLog(panel->ui, "editor: the play client the revconfig before had (%.31s) starts again here",
+        g_app_editor_restore.plays[0]);
+    (void)Editor_Live_Play(panel->ui);
+}
+
 /** Once a frame while a swap's capture waits for the new session: the
  *  squares and documents are asked for once (a document the new revconfig
  *  does not have is refused by its server and stays closed), and the camera
@@ -879,6 +957,7 @@ app_editor_restore_poll(struct App* app)
     int64_t const now = LaunchSessions_MonotonicMs(NULL);
 
     assert(app);
+    app_editor_restore_plays(app);
     if( !g_app_editor_restore.pending || !app->map_editor )
         return;
     panel = &app->map_editor->editor_panel;
@@ -1191,11 +1270,20 @@ app_editor_child_poll(struct App* app)
         if( ready < 0 )
         {
             Editor_HostClose(&g_app_editor_child.host);
+            if( g_app_editor_child.daemon )
+            {
+                TORIRS_ERR("app: ToriRSMapEd at %s refused or did not answer — the map editor is disabled this "
+                           "session\n",
+                    g_app_editor_child.label);
+                g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
+                return;
+            }
             app_editor_child_fall_back(app);
             return;
         }
         g_app_editor_child.state = APP_EDITOR_CHILD_SERVING;
-        snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
+        if( !g_app_editor_child.daemon )
+            snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
             "%s (ToriRSMapEd %s %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
             g_app_editor_child.child.joined ? "joined, port" : "pid",
             g_app_editor_child.child.joined ? g_app_editor_child.child.port : g_app_editor_child.child.pid,
@@ -1215,6 +1303,8 @@ app_editor_child_poll(struct App* app)
         app_editor_boot_finish(app, &g_app_editor_child.host, g_app_editor_child.label);
         memset(&g_app_editor_child.host, 0, sizeof(g_app_editor_child.host));
         app_editor_child_reload_world(app);
+        if( g_app_editor_child.daemon )
+            return;
         /* Started again by a swap to another revision: what was open. */
         app_editor_restore_read_once();
         app_editor_reopen_opened(app);
@@ -2378,18 +2468,23 @@ App_Init(
                 cfg->map_editor.server_port > 0 ? cfg->map_editor.server_port : TORIRSMAPED_DEFAULT_PORT);
             /* A client with a world is a VIEWER; `client=` joins a Client
              * another connection already started, so several processes can
-             * share one selection. */
-            editor_ok = Editor_HostOpenMapEdTcp(
-                &editor_host,
-                maped_host,
-                cfg->map_editor.server_port,
-                TORIRSMAPED_ROLE_VIEWER,
-                (uint32_t)cfg->map_editor.client_id);
-            if( editor_ok && !app_editor_world_from_server(&editor_host, editor_label) )
+             * share one selection. Dialled without waiting for HELLO (on the
+             * web a page cannot wait inside C at all): the editor opens on
+             * the frame the server answers (app_editor_child_poll), its
+             * world taken from the server there. */
+            Editor_HostMapEdSetWindow(1);
+            if( !Editor_HostOpenMapEdDialBegin(&g_app_editor_child.host, maped_host, cfg->map_editor.server_port,
+                    TORIRSMAPED_ROLE_VIEWER, (uint32_t)cfg->map_editor.client_id) )
             {
-                Editor_HostClose(&editor_host);
+                TORIRS_ERR("app: cannot reach ToriRSMapEd at %s — the map editor is disabled this session\n",
+                    editor_label);
                 goto editor_skipped;
             }
+            g_app_editor_child.daemon = 1;
+            snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label), "%s", editor_label);
+            g_app_editor_child.state = APP_EDITOR_CHILD_CONNECTING;
+            g_app_editor_child.started_ms = LaunchSessions_MonotonicMs(NULL);
+            goto editor_skipped;
         }
         else if( EditorServerChild_Wanted(editor_child_binary, sizeof(editor_child_binary)) )
         {
@@ -2405,6 +2500,9 @@ App_Init(
                 goto editor_skipped;
             }
             app_editor_reopen_last(app);
+            Editor_HostMapEdSetWindow(1);
+            /* Before the server starts: a swap's play account is its. */
+            app_editor_restore_read_once();
             if( !EditorServerChild_Start(&g_app_editor_child.child, editor_child_binary,
                     cfg->map_editor.content_dir, cfg->map_editor.repo_root, app->revconfig_profile.pack_revconfig,
                     cfg->map_editor.read_only) )

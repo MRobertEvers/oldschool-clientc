@@ -43,6 +43,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_live.h"
+#include "torirsmaped/torirs_maped_session.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
 
@@ -344,26 +345,63 @@ wait_peer(
     return 0;
 }
 
+/** A socket bound to 127.0.0.1:`port` (0: any), not listening: -1 when it
+ *  is taken. While it is held nobody else can listen there, and a connect to
+ *  it is refused at once. */
 static int
-free_port(void)
+port_hold(
+    int port,
+    int* out_port)
 {
     struct sockaddr_in addr;
     socklen_t length = sizeof(addr);
     int fd = socket(AF_INET, SOCK_STREAM, 0);
-    int port;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    addr.sin_port = 0;
+    addr.sin_port = htons((uint16_t)port);
     if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
     {
         close(fd);
-        return 0;
+        return -1;
     }
     getsockname(fd, (struct sockaddr*)&addr, &length);
-    port = ntohs(addr.sin_port);
-    close(fd);
-    return port;
+    *out_port = ntohs(addr.sin_port);
+    return fd;
+}
+
+/**
+ * A free port and the next one, for a server started later. Not port 0's
+ * pick: that comes from the ephemeral range (Linux 32768-60999), which every
+ * other test's port-0 bind and outgoing connection draws from, so a port
+ * released here could be another test's by the time the server binds it
+ * (check-maped runs ~100 targets at once). Below every platform's ephemeral
+ * range nothing allocates implicitly (tools/free_ports.py, the same rule).
+ */
+static int
+free_port(void)
+{
+    static unsigned seed;
+    if( !seed )
+        seed = (unsigned)getpid() * 2654435761u;
+    for( int attempt = 0; attempt < 2000; attempt++ )
+    {
+        int got;
+        int a;
+        int b;
+        seed = seed * 1103515245u + 12345u;
+        got = 20000 + (int)((seed >> 8) % 11998u);
+        a = port_hold(got, &got);
+        if( a < 0 )
+            continue;
+        b = port_hold(got + 1, &got);
+        close(a);
+        if( b < 0 )
+            continue;
+        close(b);
+        return got - 1;
+    }
+    return 0;
 }
 
 static pid_t
@@ -1298,6 +1336,162 @@ world_pair_checks(
     Editor_AllocSetActiveWorld(NULL);
 }
 
+/**
+ * A Submit that arrives while something else holds the steps waits, says
+ * what for, and starts by itself when that ends -- never silently "queued"
+ * (seen on Windows: the first Submit of a session sat at "queued" through
+ * the session's first pair build, which takes many minutes there):
+ *   - a session's own first pair build: the job waits for it AND for the
+ *     boot step after it (the session starts its game server first; the two
+ *     never launch it at once), says "waiting for the first build ...", and
+ *     starts once the boot step is done, without another press;
+ *   - a manual BUILD: "waiting for the packs build in flight", then it runs.
+ * The mock's RUN fails at its build, so nothing is launched.
+ */
+static void
+session_boot_submit_checks(
+    const char* scratch,
+    const char* fake_script,
+    const char* repo_root)
+{
+    char root[1024];
+    char content[1100];
+    char live[1100];
+    char path[1200];
+    char message[600];
+    struct ToriRSMapEd* maped;
+    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdBuildMock* mock;
+    struct ToriRSMapEdBuildRunner runner;
+    struct ToriRSMapEdLiveLink link;
+    struct ToriRSMapEdSessionInfo info;
+    struct ToriRSMapEdBuf payload;
+    static struct conn s;
+    static const char* const lines[] = { "== packs: ok" };
+    int at;
+    int first_run = -1;
+    int packs_at = -1;
+
+    memset(&payload, 0, sizeof(payload));
+    snprintf(root, sizeof(root), "%s/session_boot", scratch);
+    snprintf(content, sizeof(content), "%s/content", root);
+    snprintf(live, sizeof(live), "%s/live", root);
+    mkdir(root, 0755);
+    mkdir(content, 0755);
+    snprintf(path, sizeof(path), "%s/maps", content);
+    mkdir(path, 0755);
+    mkdir(live, 0755);
+
+    maped = calloc(1, sizeof(*maped));
+    assert(maped);
+    ToriRSMapEd_Open(maped, content, repo_root);
+    ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
+    /* Launchable (a server binary named), so the session's boot step builds
+     * its first pair; it never gets as far as starting it. */
+    snprintf(lane.server_bin, sizeof(lane.server_bin), "%s", fake_script);
+    lane.js5_bin[0] = '\0';
+    lane.io_bin[0] = '\0';
+    lane.play_bin[0] = '\0';
+    lane.game_port = free_port();
+    lane.js5_port = lane.game_port + 1;
+    mock = calloc(1, sizeof(*mock));
+    assert(mock);
+    mock->lane = lane;
+    /* The first pair build: slow (a poll per pump), as a world build is. */
+    mock->scripts[TORIRSMAPED_BUILD_PACKS].lines = lines;
+    mock->scripts[TORIRSMAPED_BUILD_PACKS].line_count = 1;
+    mock->scripts[TORIRSMAPED_BUILD_PACKS].status = EDITOR_HOST_OK;
+    mock->scripts[TORIRSMAPED_BUILD_PACKS].idle_polls = 60;
+    mock->scripts[TORIRSMAPED_BUILD_RUN].status = EDITOR_HOST_IO_ERROR;
+    ToriRSMapEd_BuildRunnerMock(&runner, mock);
+    check(ToriRSMapEd_SetLane(maped, &lane), "session boot: lane bound");
+    ToriRSMapEd_SetBuildRunner(maped, &runner);
+    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "session boot: native link");
+    ToriRSMapEd_SetLiveLink(maped, &link);
+
+    memset(&info, 0, sizeof(info));
+    snprintf(info.world, sizeof(info.world), "sb");
+    snprintf(info.repo_root, sizeof(info.repo_root), "%s", repo_root);
+    snprintf(info.content_root, sizeof(info.content_root), "%s", content);
+    snprintf(info.dir, sizeof(info.dir), "%s/session", root);
+    mkdir(info.dir, 0755);
+    ToriRSMapEd_SessionAttach(maped, &info);
+
+    conn_open(&s, maped);
+    g_conns[g_conn_count++] = &s;
+    hello(&s);
+    pump();
+
+    /* The session's boot step starts the first pair build. */
+    ToriRSMapEd_SessionService(maped);
+    check(mock->command_count == 1 && mock->command_whats[0] == TORIRSMAPED_BUILD_PACKS,
+        "session boot: the first pair builds when the session opens");
+
+    mark(&s);
+    send_submit(&s, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_WINDOW, 0, 0);
+    pump();
+    ToriRSMapEd_SessionService(maped);
+    pump();
+    at = submit_find(&s, 0, TORIRSMAPED_SUBMIT_QUEUED);
+    message[0] = '\0';
+    if( at >= 0 )
+        submit_message(&s.facts[at], message, sizeof(message));
+    check(at >= 0 && strstr(message, "is queued: waiting for the first build of this revconfig's pair"),
+        "session boot: a Submit during the first pair build says it waits for that build");
+    if( !strstr(message, "waiting for the first build") )
+        fprintf(stderr, "  got: %s\n", message);
+    check(s.model.submit_state == TORIRSMAPED_SUBMIT_QUEUED && submit_find(&s, 0, TORIRSMAPED_SUBMIT_BUILDING) < 0,
+        "session boot: and does not start beside it");
+
+    /* Nobody presses anything again: the build ends, the boot step runs,
+     * and the job starts by itself. */
+    {
+        int64_t const deadline = now_ms() + 30000;
+        while( submit_find(&s, 0, TORIRSMAPED_SUBMIT_BUILDING) < 0 && now_ms() < deadline )
+        {
+            pump();
+            ToriRSMapEd_SessionService(maped);
+            usleep(1000);
+        }
+    }
+    for( int i = 0; i < mock->command_count; i++ )
+    {
+        if( mock->command_whats[i] == TORIRSMAPED_BUILD_PACKS && packs_at < 0 )
+            packs_at = i;
+        if( mock->command_whats[i] == TORIRSMAPED_BUILD_RUN && first_run < 0 )
+            first_run = i;
+    }
+    check(submit_find(&s, 0, TORIRSMAPED_SUBMIT_BUILDING) >= 0 && packs_at == 0 && first_run == 1,
+        "session boot: the waiting Submit starts by itself once the first pair is built, after it");
+    (void)submit_wait(&s, 0, TORIRSMAPED_SUBMIT_DONE, 10000);
+
+    /* A manual BUILD holds it too, and says so. */
+    mark(&s);
+    mock->scripts[TORIRSMAPED_BUILD_PACKS].idle_polls = 30;
+    Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PACKS);
+    send_live(&s, TORIRSMAPED_REQ_BUILD, &payload);
+    pump();
+    send_submit(&s, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE, 0, 0);
+    pump();
+    at = submit_find(&s, 0, TORIRSMAPED_SUBMIT_QUEUED);
+    message[0] = '\0';
+    if( at >= 0 )
+        submit_message(&s.facts[at], message, sizeof(message));
+    check(at >= 0 && strstr(message, "waiting for the packs build in flight"),
+        "queue: a Submit beside a manual BUILD says it waits for that build");
+    if( !strstr(message, "waiting for the packs build in flight") )
+        fprintf(stderr, "  got: %s\n", message);
+    check(submit_wait(&s, 0, TORIRSMAPED_SUBMIT_BUILDING, 30000) >= 0,
+        "queue: and starts by itself when that build ends");
+    (void)submit_wait(&s, 0, TORIRSMAPED_SUBMIT_DONE, 10000);
+
+    ToriRSMapEd_SessionFree(&s.session);
+    g_conn_count = 0;
+    ToriRSMapEd_Close(maped);
+    free(maped);
+    free(mock);
+}
+
 int
 main(
     int argc,
@@ -2207,6 +2401,15 @@ main(
         {
             struct ToriRSMapEdLane dying_lane = launch_lane;
             struct ToriRSMapEdLiveLink dying_link;
+            /* Its game port is held, bound and not listening, for the whole
+             * case: the link is refused there until the script's exit is
+             * seen. On a released port another test's server could answer
+             * the link first, and the exit was never looked at (a flake of
+             * both checks below under check-maped, 2026-12-13). */
+            int dying_port = 0;
+            int const dying_hold = port_hold(0, &dying_port);
+            assert(dying_hold >= 0);
+            dying_lane.game_port = dying_port;
             snprintf(path, sizeof(path), "%s/dying_server.sh", scratch);
             f = fopen(path, "wb");
             assert(f);
@@ -2224,7 +2427,9 @@ main(
             Editor_LiveEncodeAttach(&payload, 1, "", "");
             send_live(&a, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
             {
-                int64_t const deadline = now_ms() + 10000;
+                /* A minute at most: the table runs a hundred targets at once,
+                 * and the script's start and exit wait for the machine. */
+                int64_t const deadline = now_ms() + 60000;
                 while( a.model.state != TORIRSMAPED_LIVE_FAILED && now_ms() < deadline )
                 {
                     pump();
@@ -2246,6 +2451,7 @@ main(
                 }
                 check(found, "dying: the server log's last lines are in the panel's log");
             }
+            close(dying_hold);
             /* SetLiveLink freed launch_link's binding when dying_link
              * replaced it: make a new one. */
             ToriRSMapEd_SetLane(maped, &launch_lane);
@@ -2632,6 +2838,7 @@ main(
     g_conn_count = 0;
 
     world_pair_checks(scratch, peer_script, fake_script, play_script, repo_root);
+    session_boot_submit_checks(scratch, fake_script, repo_root);
 
     printf("live_editor_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

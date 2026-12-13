@@ -410,6 +410,7 @@ TaskWorker_Threaded_WorldMapDecode_Create(
     self->half.task.vtable = &TaskWorker_Threaded_WorldMapDecode_VTable;
     strcpy(self->half.task.name, "TW_Threaded_WorldMapDecode");
     self->profile = start.profile;
+    RSCache_ProfileFromWire(&self->profile);
     self->disk_table = RSCache_Dat2DiskTableForGame(self->profile.game, RSCACHE_DAT2_TABLE_WORLDMAP);
     self->archive_ids[0] = start.composite_archive;
     self->archive_ids[1] = start.texture_archive;

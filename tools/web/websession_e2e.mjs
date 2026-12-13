@@ -12,7 +12,15 @@
  *   4. Submit (Ctrl+Enter): the session's pair generation moves on;
  *   5. a play tab on the same origin logs into the session's game server;
  *   6. the Script panel opens an rs2 file of the world, an edit is saved to
- *      the server, and a reopen in a fresh page reads the saved text.
+ *      the server, and a reopen in a fresh page reads the saved text;
+ *   7. (browse) through the command palette, as a person types into it: a
+ *      second square opens, a catalog find lists records, a record opens.
+ *
+ * Throughout, the editor never waits for its server inside C (a page cannot
+ * receive while C runs): the editor page logs no "web-sync-wait" line and
+ * makes no synchronous read (Module.torirsMapedSyncReads stays 0). Run it
+ * with the service's --test-latency-ms (WEBSESSION_E2E_LATENCY in the make
+ * target) for a network's delay.
  *
  * Environment: WEBSESSION_URL (default http://localhost:48000/),
  * WEBSESSION_TOKEN, WEBSESSION_WORLD (torirs), WEBSESSION_SCRIPT (a world rs2
@@ -30,7 +38,7 @@ const BASE = (process.env.WEBSESSION_URL || 'http://localhost:48000/').replace(/
 const TOKEN = process.env.WEBSESSION_TOKEN || '';
 const WORLD = process.env.WEBSESSION_WORLD || 'torirs';
 const SCRIPT = process.env.WEBSESSION_SCRIPT || '';
-const PARTS = (process.env.WEBSESSION_PARTS || 'open,editor,edit,submit,play,script').split(',');
+const PARTS = (process.env.WEBSESSION_PARTS || 'open,editor,edit,browse,submit,play,script').split(',');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let chromium;
@@ -79,6 +87,41 @@ const waitState = async (page, want, seconds) => {
     await sleep(1000);
   }
   return s;
+};
+
+/* The editor's own state and its command palette, through the hooks the
+ * wasm exports for this test (app/app_editor_view.c). */
+const edCall = async (page, fn, args) => page.evaluate(([fn, args]) => {
+  const M = window.Module;
+  if (!M || typeof M['_' + fn] !== 'function') { return null; }
+  const types = args.map((a) => (typeof a === 'string' ? 'string' : 'number'));
+  const ptr = M.ccall(fn, 'number', types, args);
+  try { return JSON.parse(M.UTF8ToString(ptr)); } finally { M._free(ptr); }
+}, [fn, args]);
+const edState = (page) => edCall(page, 'torirs_editor_state', []);
+/* Until nothing the window asked its server for is unanswered. */
+const edSettled = async (page, seconds) => {
+  let st = null;
+  for (let i = 0; i < seconds * 4; i++) {
+    st = await edState(page);
+    if (st && st.editor && !st.busy) { return st; }
+    await sleep(250);
+  }
+  return st;
+};
+const syncReads = (page) => page.evaluate(() => (window.Module && window.Module.torirsMapedSyncReads) || 0);
+/* The palette's item kinds (enum Editor_CmdPalItemKind). */
+const PAL = { action: 0, panel: 1, square: 2, record: 3 };
+const palette = async (page, query, kind, seconds) => {
+  let r = await edCall(page, 'torirs_editor_palette', [query, -1]);
+  for (let i = 0; i < seconds * 4; i++) {
+    if (r && r.rows && r.rows.some((row) => row.kind === kind)) { break; }
+    await sleep(250);
+    r = await edCall(page, 'torirs_editor_palette', ['', -1]);
+  }
+  const rows = (r && r.rows) || [];
+  const ran = rows.some((row) => row.kind === kind) ? await edCall(page, 'torirs_editor_palette', ['', kind]) : null;
+  return { rows, ran: !!(ran && ran.ran) };
 };
 
 try {
@@ -171,6 +214,24 @@ try {
     const squares = changes ? changes.changes.filter((c) => c.path.startsWith(`maps/${WORLD}/`)) : [];
     check(squares.length > 0, 'Save wrote the edited square into the content tree', squares.map((c) => `${c.state} ${c.path}`).join(', '));
     await editor.screenshot({ path: path.join(OUT, 'ws_04_after_save.png') });
+  }
+
+  /* 7. Browse: a second square, a catalog find, a record -- each through the
+   *    command palette, as typed; the window settles (nothing unanswered). */
+  if (PARTS.includes('browse')) {
+    const st0 = await edSettled(editor, 60);
+    const sq = await palette(editor, 'm51_50', PAL.square, 30);
+    check(sq.ran, 'the palette offers square m51_50 and opens it', sq.rows.slice(0, 4).map((r) => r.label).join(' | '));
+    const st1 = await edSettled(editor, 120);
+    check(st1 && !st1.busy && st1.squares >= 1, 'the second square opened (its document in, nothing unanswered)',
+      `${st0 && st0.squares} -> ${st1 && st1.squares} squares${st1 && st1.busy ? `, still: ${st1.busy}` : ''}`);
+    const found = await palette(editor, 'crate', PAL.record, 60);
+    check(found.rows.some((r) => r.kind === PAL.record), 'a catalog find (crate) lists records',
+      `${found.rows.filter((r) => r.kind === PAL.record).length} record row(s), e.g. ${(found.rows.find((r) => r.kind === PAL.record) || {}).label}`);
+    check(found.ran, 'a record row opens');
+    const st2 = await edSettled(editor, 60);
+    check(st2 && !st2.busy, 'the record opened (nothing unanswered)', st2 && st2.busy);
+    await editor.screenshot({ path: path.join(OUT, 'ws_04b_browse.png') });
   }
 
   /* 4. Submit. */
@@ -286,7 +347,11 @@ try {
         diags = await f2.evaluate((p) => { const sp = window.torirsScriptPanel; return sp.lsp() ? sp.diagnostics(p) : null; }, SCRIPT);
         if (diags && !diags.length) { diags = (i > 10) ? diags : null; }
       }
-      check(Array.isArray(diags), 'the language server runs for the panel (diagnostics answered)', diags && `${diags.length} diagnostic(s)`);
+      /* An unbuilt server says so over the socket and answers nothing: an
+       * empty diagnostics list is then no proof it runs. */
+      const notBuilt = [...logs.editor, ...logs.script].some((l) => /is not built on this host/.test(l));
+      check(Array.isArray(diags) && !notBuilt, 'the language server runs for the panel (diagnostics answered)',
+        notBuilt ? 'runescript-lsp is not built (make -C tools/runescript-lsp)' : diags && `${diags.length} diagnostic(s)`);
       await f2.evaluate(() => window.torirsScriptPanel.attach());
       let dstate = '';
       for (let i = 0; i < 20 && dstate !== 'attached'; i++) { await sleep(500); dstate = await f2.$eval('#dbg-state', (e) => e.textContent); }
@@ -309,9 +374,16 @@ try {
         const v = window.torirsScriptPanel.view;
         const at = v.state.doc.toString().indexOf('mes(');
         if (at >= 0) { v.dispatch({ selection: { anchor: at + 2 } }); }
-        return window.torirsScriptPanel.completion();
+        /* Bounded: a language server that never answers is a failed check,
+         * not a run that never ends. */
+        const t0 = performance.now();
+        const got = await Promise.race([window.torirsScriptPanel.completion(), new Promise((r) => setTimeout(() => r(null), 30000))]);
+        return got && { items: got, ms: performance.now() - t0 };
       });
-      check(Array.isArray(items) && items.length > 0, 'completion from the language server', items && `${items.length} item(s), e.g. ${items.slice(0, 3).map((x) => x.label).join(', ')}`);
+      /* The session's one language server indexed the world for the first
+       * page: this second page's first completion answers at once. */
+      check(items && items.items.length > 0 && items.ms < 2000, 'completion from the language server within 2 s (the session\'s server, already indexed)',
+        items && `${items.items.length} item(s) in ${Math.round(items.ms)} ms, e.g. ${items.items.slice(0, 3).map((x) => x.label).join(', ')}`);
       await other.screenshot({ path: path.join(OUT, 'ws_11_debug.png') });
     }
   }
@@ -352,6 +424,15 @@ try {
     await page.screenshot({ path: path.join(OUT, 'ws_12_swapped.png') });
   }
   check(state0 && state0.state !== 'failed', 'the session never read as failed', state0 && state0.reason);
+  /* The editor link never waited inside C: no synchronous read was made and
+   * no request was refused for wanting one. */
+  if (PARTS.includes('editor')) {
+    saveLogs();
+    const waits = [...logs.editor, ...logs.script].filter((l) => /web-sync-wait/.test(l));
+    check(waits.length === 0, 'the editor never waited for its server inside C (no web-sync-wait line)', waits.slice(0, 3).join(' | '));
+    const reads = await syncReads(editor).catch(() => -1);
+    check(reads === 0, 'the editor page made no synchronous read', `${reads}`);
+  }
 } catch (err) {
   check(false, 'the run finished without an exception', String(err && err.stack || err));
 } finally {

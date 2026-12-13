@@ -1371,6 +1371,7 @@ TaskWorker_WorldRebuild_Create(
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     memcpy(&self->start, start_bytes, sizeof(self->start));
+    RSCache_ProfileFromWire(&self->start.profile);
     assert(start_size == (int)sizeof(self->start) + self->start.varp_count * (int)sizeof(int32_t) +
                              self->start.varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit) +
                              self->start.varp_high_count * (int)sizeof(int32_t));

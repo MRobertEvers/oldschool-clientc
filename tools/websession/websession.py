@@ -615,6 +615,9 @@ class Session:
         self.log_path = os.path.join(service.state_dir, "logs", "%s.maped.log" % world)
         self.breakpoints = {}
         self.opening = None
+        # The session's one language server (SharedLsp), shared by every
+        # page: indexing the world takes seconds, paid once per session.
+        self.lsp = None
 
     def touch(self):
         self.last_activity = time.monotonic()
@@ -826,6 +829,193 @@ class Session:
         self.reason = "stopped"
         self.info = {}
         self.maped_port = 0
+        if self.lsp is not None:
+            self.lsp.stop()
+            self.lsp = None
+
+
+class SharedLsp:
+    """One runescript-lsp for a session, shared by every page's WebSocket.
+
+    A language server serves one client and indexes the world when it starts
+    (about ten seconds for torirs): one per page made every page wait that
+    long before its first completion. Here it is started once, initialized
+    once, and kept while the session runs. Each page's requests get ids of
+    the server's own (answers go back to the page that asked, with its id);
+    its `initialize` is answered with the server's first answer; notifications
+    the server sends (diagnostics) go to every page. A document two pages
+    have open is opened once and closed when the last one closes it, its
+    versions counted here."""
+
+    def __init__(self, argv, cwd):
+        self.argv = argv
+        self.cwd = cwd
+        self.proc = None
+        self.ready = None
+        self.init_result = None
+        self.clients = {}
+        self.next_client = 1
+        self.next_id = 1
+        self.pending = {}
+        self.open_count = {}
+        self.versions = {}
+        self.reader = None
+
+    async def ensure(self):
+        if self.proc is not None and self.proc.returncode is None and self.ready is not None:
+            await self.ready
+            return
+        self.proc = await asyncio.create_subprocess_exec(
+            *self.argv, cwd=self.cwd, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL)
+        self.pending = {}
+        self.open_count = {}
+        self.versions = {}
+        loop = asyncio.get_running_loop()
+        self.ready = loop.create_future()
+        self.reader = asyncio.ensure_future(self.read_loop())
+        first = self.new_id()
+        self.pending[first] = (None, None)
+        self.write({"jsonrpc": "2.0", "id": first, "method": "initialize",
+                    "params": {"processId": None, "rootUri": None, "capabilities": {"textDocument": {
+                        "publishDiagnostics": {}, "hover": {"contentFormat": ["plaintext", "markdown"]},
+                        "definition": {}, "completion": {}}}}})
+        await self.ready
+
+    def new_id(self):
+        self.next_id += 1
+        return self.next_id
+
+    def write(self, msg):
+        if self.proc is None or self.proc.stdin is None:
+            return
+        try:
+            self.proc.stdin.write(framed(json.dumps(msg).encode("utf-8")))
+        except (ConnectionError, RuntimeError):
+            pass
+
+    async def read_loop(self):
+        while True:
+            body = await read_framed(self.proc.stdout)
+            if body is None:
+                break
+            try:
+                msg = json.loads(body)
+            except ValueError:
+                continue
+            if "id" in msg and "method" not in msg:
+                cid, their_id = self.pending.pop(msg["id"], (None, None))
+                if cid is None:
+                    if not self.ready.done():
+                        self.init_result = msg.get("result")
+                        self.write({"jsonrpc": "2.0", "method": "initialized", "params": {}})
+                        self.ready.set_result(True)
+                    continue
+                ws = self.clients.get(cid)
+                if ws is not None:
+                    msg["id"] = their_id
+                    await ws.send_text(json.dumps(msg))
+            elif "id" in msg:
+                # A request of the server's own (progress, registration):
+                # answered here, for every page.
+                self.write({"jsonrpc": "2.0", "id": msg["id"], "result": None})
+            else:
+                for ws in list(self.clients.values()):
+                    await ws.send_text(json.dumps(msg))
+        if self.ready is not None and not self.ready.done():
+            self.ready.set_result(False)
+        for ws in list(self.clients.values()):
+            await ws.close()
+
+    def from_client(self, cid, docs, msg):
+        method = msg.get("method")
+        params = msg.get("params") or {}
+        if "id" in msg and method is None:
+            return None  # an answer to a request this relay already answered
+        if method == "initialize":
+            return {"jsonrpc": "2.0", "id": msg.get("id"), "result": self.init_result}
+        if method in ("initialized", "exit"):
+            return None
+        if method == "shutdown":
+            return {"jsonrpc": "2.0", "id": msg.get("id"), "result": None}
+        if method == "textDocument/didOpen":
+            uri = params["textDocument"]["uri"]
+            docs.add(uri)
+            self.open_count[uri] = self.open_count.get(uri, 0) + 1
+            self.versions[uri] = self.versions.get(uri, 0) + 1
+            if self.open_count[uri] == 1:
+                params["textDocument"]["version"] = self.versions[uri]
+                self.write(msg)
+            else:
+                self.write({"jsonrpc": "2.0", "method": "textDocument/didChange", "params": {
+                    "textDocument": {"uri": uri, "version": self.versions[uri]},
+                    "contentChanges": [{"text": params["textDocument"].get("text", "")}]}})
+            return None
+        if method == "textDocument/didChange":
+            uri = params["textDocument"]["uri"]
+            self.versions[uri] = self.versions.get(uri, 0) + 1
+            params["textDocument"]["version"] = self.versions[uri]
+            self.write(msg)
+            return None
+        if method == "textDocument/didClose":
+            uri = params["textDocument"]["uri"]
+            docs.discard(uri)
+            self.close_doc(uri)
+            return None
+        if "id" in msg:
+            ours = self.new_id()
+            self.pending[ours] = (cid, msg["id"])
+            msg["id"] = ours
+        self.write(msg)
+        return None
+
+    def close_doc(self, uri):
+        left = self.open_count.get(uri, 0) - 1
+        if left > 0:
+            self.open_count[uri] = left
+            return
+        self.open_count.pop(uri, None)
+        self.write({"jsonrpc": "2.0", "method": "textDocument/didClose", "params": {"textDocument": {"uri": uri}}})
+
+    async def serve(self, ws):
+        await self.ensure()
+        cid = self.next_client
+        self.next_client += 1
+        self.clients[cid] = ws
+        docs = set()
+        try:
+            while True:
+                got = await ws.recv()
+                if got is None:
+                    break
+                try:
+                    msg = json.loads(got[1])
+                except ValueError:
+                    continue
+                answer = self.from_client(cid, docs, msg)
+                if answer is not None:
+                    await ws.send_text(json.dumps(answer))
+                if self.proc is not None and self.proc.stdin is not None:
+                    try:
+                        await self.proc.stdin.drain()
+                    except ConnectionError:
+                        break
+        finally:
+            self.clients.pop(cid, None)
+            for uri in docs:
+                self.close_doc(uri)
+            for key, (owner, _) in list(self.pending.items()):
+                if owner == cid:
+                    self.pending.pop(key, None)
+
+    def stop(self):
+        if self.proc is not None and self.proc.returncode is None:
+            try:
+                self.proc.kill()
+            except ProcessLookupError:
+                pass
+        self.proc = None
+        self.ready = None
 
 
 # ---- the service ------------------------------------------------------------------------
@@ -1623,9 +1813,9 @@ class Service:
         await asyncio.gather(up(), down(), return_exceptions=True)
 
     async def lsp_relay(self, req, reader, writer, s):
-        """One runescript-lsp per WebSocket (an LSP server serves one client):
-        `--content-root <tree> --world <w>`, LSP messages one per WebSocket
-        message."""
+        """The session's runescript-lsp (`--content-root <tree> --world <w>`,
+        SharedLsp: one per session, every page's socket relayed to it), LSP
+        messages one per WebSocket message."""
         if not os.path.isfile(self.lsp):
             # Said over the socket, where the page reads it: a refused
             # handshake reaches a page as a bare "connection failed".
@@ -1637,37 +1827,16 @@ class Service:
                 "service with --lsp <path>" % self.lsp}}))
             await ws.close()
             return
-        try:
-            proc = await asyncio.create_subprocess_exec(
-                self.lsp, "--content-root", self.content_root, "--world", s.world, cwd=self.repo_root,
-                stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
-        except OSError as e:
-            await write_response(writer, Response(502, "cannot start %s: %s\n" % (self.lsp, e)), False)
-            return
+        if s.lsp is None:
+            s.lsp = SharedLsp([self.lsp, "--content-root", self.content_root, "--world", s.world], self.repo_root)
         await self.accept_ws(req, writer)
         ws = WebSocket(reader, writer)
-
-        async def up():
-            while True:
-                msg = await ws.recv()
-                if msg is None:
-                    break
-                proc.stdin.write(framed(msg[1]))
-                await proc.stdin.drain()
-            proc.stdin.close()
-
-        async def down():
-            while True:
-                body = await read_framed(proc.stdout)
-                if body is None:
-                    break
-                await ws.send_text(body)
-            await ws.close()
-
-        await asyncio.gather(up(), down(), return_exceptions=True)
-        if proc.returncode is None:
-            proc.kill()
-        await proc.wait()
+        try:
+            await s.lsp.serve(ws)
+        except OSError as e:
+            await ws.send_text(json.dumps({"jsonrpc": "2.0", "method": "window/showMessage", "params": {
+                "type": 1, "message": "language server: cannot start %s: %s" % (self.lsp, e)}}))
+        await ws.close()
 
     # -- lifetime --
 

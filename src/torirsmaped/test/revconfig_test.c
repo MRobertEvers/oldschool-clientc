@@ -436,12 +436,35 @@ fixture(
     put(repo, "revconfig/torirs/client_revconfig_torirs_ui.ini", "[ui]\na = 1\n");
 }
 
+/* `git -C "<dir>" <args>`, quiet, through the platform's shell (cmd.exe on
+ * Windows, which reads neither single quotes nor /dev/null). The fixtures
+ * check out as written (core.autocrlf off, as the content repo's
+ * .gitattributes keeps it LF): a DISCARD must put back the committed bytes. */
 static int
-sh(const char* format, const char* a, const char* b)
+git_in(const char* dir, const char* args)
 {
     char line[3000];
-    snprintf(line, sizeof(line), format, a, b);
+#ifdef _WIN32
+    const char* quiet = ">NUL 2>&1";
+#else
+    const char* quiet = ">/dev/null 2>&1";
+#endif
+    snprintf(line, sizeof(line), "git -C \"%s\" %s %s", dir, args, quiet);
     return system(line);
+}
+
+static int
+git_fixture(const char* dir, const char* add)
+{
+    char args[200];
+    if( git_in(dir, "init -q .") != 0 )
+        return 1;
+    if( git_in(dir, "config core.autocrlf false") != 0 )
+        return 1;
+    snprintf(args, sizeof(args), "add %s", add);
+    if( git_in(dir, args) != 0 )
+        return 1;
+    return git_in(dir, "-c user.name=t -c user.email=t@t commit -qm base");
 }
 
 /* ---- the server ------------------------------------------------------------------ */
@@ -598,16 +621,9 @@ test_changes(
     /* Both are git checkouts at a commit, the content one at OSRS-Content
      * (so its porcelain paths carry osrs-content/, as the real one's do);
      * then a run edits. */
-    check(sh("cd '%s/..' && git init -q . && git add -A && git -c user.name=t -c user.email=t@t commit -qm base "
-             ">/dev/null%s",
-              content, "")
-              == 0,
-        "git: the content fixture");
-    check(sh("cd '%s' && git init -q . && git add revconfig tools && git -c user.name=t -c user.email=t@t commit "
-             "-qm base >/dev/null%s",
-              repo, "")
-              == 0,
-        "git: the repository fixture");
+    snprintf(path, sizeof(path), "%s/..", content);
+    check(git_fixture(path, "-A") == 0, "git: the content fixture");
+    check(git_fixture(repo, "revconfig tools") == 0, "git: the repository fixture");
     put(content, "maps/torirs/m50_50.jm2", "square, edited\n");
     put(content, "server/scripts/torirs/areas/edited/configs/m50_50.spawn", "npc=ours\n");
     put(content, "maps/torirs_extras/m50_50.jm2", "extras square, edited\n");
@@ -665,11 +681,6 @@ main(
         fprintf(stderr, "usage: %s <scratch> <repository root>\n", argv[0]);
         return 2;
     }
-#ifdef _WIN32
-    /* The fixtures are made with a POSIX shell (git init, commit). */
-    printf("revconfig_test: SKIPPED on Windows: a POSIX test harness (sh for the git fixtures)\n");
-    return 0;
-#endif
     test_codec();
 
     snprintf(repo, sizeof(repo), "%s/repo", argv[1]);

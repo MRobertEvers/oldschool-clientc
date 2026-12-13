@@ -68,18 +68,19 @@ test-editor: test-editor-records
 # The Check job's tool end to end (editor/test/maped_script_check_test.sh): a
 # synthetic tree and a stand-in sscompile; an unsaved put staged and its error
 # a job line, the put gone, a clean rerun, a work dir in the tree refused.
+# The stand-in is a #!/bin/sh script; on Windows, which cannot start a script
+# as a program, the tool is handed platform/test/sh_script_exe.c's program
+# copied beside it as fake_sscompile.exe (it runs `sh fake_sscompile ...`).
 .PHONY: test-maped-script-check
-ifeq ($(OS),Windows_NT)
-test-maped-script-check:
-	@echo "test-maped-script-check: SKIPPED on Windows: the Check tool runs a #!/bin/sh stand-in sscompile (fake_sscompile), and Windows cannot execute a script as a program; run it on Linux or macOS"
-else
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
 		editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
-	sh editor/test/maped_script_check_test.sh $(abspath $(OBJ_DIR))/maped_script_check \
-		$(abspath $(OBJ_DIR))/tmp/maped_script_check
+ifeq ($(OS),Windows_NT)
+	$(CC) -O2 -o $(OBJ_DIR)/sh_script_exe.exe platform/test/sh_script_exe.c
 endif
+	sh editor/test/maped_script_check_test.sh $(abspath $(OBJ_DIR))/maped_script_check \
+		$(abspath $(OBJ_DIR))/tmp/maped_script_check $(if $(filter Windows_NT,$(OS)),$(abspath $(OBJ_DIR))/sh_script_exe.exe)
 
 test-editor: test-maped-script-check
 

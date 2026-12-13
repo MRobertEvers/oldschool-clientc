@@ -119,6 +119,15 @@ ToriRSMapEd_SessionInfo(const struct ToriRSMapEd* maped)
     return maped->session_info;
 }
 
+/** 1 while the session's boot step has not launched its game server (or
+ *  given up): a waiting Submit lets it go first (torirs_maped_submit.c). */
+static int
+session_boot_pending(const struct ToriRSMapEd* maped)
+{
+    return maped->session_info && maped->open
+           && (maped->session_boot == SESSION_BOOT_START || maped->session_boot == SESSION_BOOT_BUILDING);
+}
+
 /** Launch the game server on the newest pair (jobs_live_launch, the launch
  *  every boot of the world takes). */
 static void

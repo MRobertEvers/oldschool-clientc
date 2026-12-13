@@ -42,6 +42,11 @@ static struct
     struct ToriRSMapEdLink* part_rows[3];
     int part_count[3];
     char part_world[64];
+    /** The request's strings, kept for asking it again (links_op_step). */
+    char trigger[64];
+    char feature[64];
+    char quest[64];
+    char file[512];
 } g_links_op;
 
 /** `entity` ("npc:hans"), `category`, `tile` ([x, z, level]) and the
@@ -226,7 +231,26 @@ links_op_step(
         Agent_ReplyError(ctx, "the editor closed while the link verb waited for its server");
         return 1;
     }
-    state = Editor_Links_Take(eui, g_links_op.serial, &g_links_op.result);
+    {
+        unsigned const waits_before = Editor_HostMapEdActionWaits();
+        unsigned const changes_before = Editor_HostMapEdChangesSent();
+        state = Editor_Links_Take(eui, g_links_op.serial, &g_links_op.result);
+        /* The action found a document it edits still on its way and changed
+         * nothing (Make copy and Add trigger are all or nothing): ask it
+         * again, until its documents are in -- the verb answers what it did,
+         * never "ok" for an action that did not happen. */
+        if( state != 0 && g_links_op.part < 0 && Editor_HostMapEdActionWaits() != waits_before
+            && Editor_HostMapEdChangesSent() == changes_before && ctx->now_ms < op->deadline_ms )
+        {
+            if( Editor_Links_Start(eui, &g_links_op.req, 0, &g_links_op.result) )
+            {
+                (void)links_reply(ctx, &g_links_op.req, &g_links_op.result, g_links_op.result.ok);
+                return 1;
+            }
+            g_links_op.serial = g_links_op.result.serial;
+            return 0;
+        }
+    }
     if( state == 0 )
     {
         if( ctx->now_ms < op->deadline_ms )
@@ -305,10 +329,15 @@ links_op_arm(
     struct AgentOp* op = Agent_OpArm(ctx, links_op_step, 0);
 
     g_links_op.req = *req;
-    g_links_op.req.trigger = NULL;
-    g_links_op.req.feature = NULL;
-    g_links_op.req.quest = NULL;
-    g_links_op.req.file = NULL;
+    /* Kept: the action is asked again when its documents were on their way. */
+    snprintf(g_links_op.trigger, sizeof(g_links_op.trigger), "%s", req->trigger ? req->trigger : "");
+    snprintf(g_links_op.feature, sizeof(g_links_op.feature), "%s", req->feature ? req->feature : "");
+    snprintf(g_links_op.quest, sizeof(g_links_op.quest), "%s", req->quest ? req->quest : "");
+    snprintf(g_links_op.file, sizeof(g_links_op.file), "%s", req->file ? req->file : "");
+    g_links_op.req.trigger = req->trigger ? g_links_op.trigger : NULL;
+    g_links_op.req.feature = req->feature ? g_links_op.feature : NULL;
+    g_links_op.req.quest = req->quest ? g_links_op.quest : NULL;
+    g_links_op.req.file = req->file ? g_links_op.file : NULL;
     g_links_op.serial = serial;
     g_links_op.part = part;
     for( int p = 0; p < 3; p++ )

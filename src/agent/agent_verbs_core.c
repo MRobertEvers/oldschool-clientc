@@ -288,6 +288,27 @@ agent_index_reading(
  * or a build, a Check of the scripts, the catalog index's first read, a
  * chrome panel waiting on its layout. `op` is the wait's (the index poll keeps its answer there).
  */
+/** The editor link: an edit, a create or copy, a document or a save the
+ *  server has not answered, or an action waiting for its document or record
+ *  (it runs when that is in). A ui_click returns when the click is delivered;
+ *  this is how a script waits for what the click started. NULL when none. */
+static const char*
+agent_link_busy(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_EditorUi(ctx);
+
+    if( !eui || !eui->editor )
+        return NULL;
+    {
+        const char* waiting = Editor_BusyWith(eui->editor);
+        if( waiting )
+            return waiting;
+    }
+    if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_ask )
+        return "an action waits for its document or record";
+    return NULL;
+}
+
 static const char*
 agent_busy_with(
     struct AgentCtx* ctx,
@@ -309,6 +330,11 @@ agent_busy_with(
      * waited for idle and read the log found no answer there. */
     if( eui && Editor_Triggers_CheckRunning(eui) == 1 )
         return "a Check of the scripts is in flight";
+    {
+        const char* waiting = agent_link_busy(ctx);
+        if( waiting )
+            return waiting;
+    }
     if( eui && agent_index_reading(ctx, eui, op) )
         return op->text;
     if( chrome && chrome->dirty )
@@ -328,6 +354,7 @@ enum
     WAIT_FRAMES = 0,
     WAIT_IDLE,
     WAIT_READY,
+    WAIT_SETTLED,
 };
 
 static int
@@ -345,7 +372,14 @@ wait_step(
     }
     else
     {
-        if( op->phase == WAIT_READY )
+        if( op->phase == WAIT_SETTLED )
+        {
+            struct ToriRSChrome const* chrome = ctx->app->dev_overlay ? &ctx->app->dev_overlay->ui : NULL;
+            busy = agent_link_busy(ctx);
+            if( !busy && chrome && chrome->dirty )
+                busy = "the chrome is waiting on its layout";
+        }
+        else if( op->phase == WAIT_READY )
         {
             if( !RS_ClientPhase_Ready(&ctx->app->phase) )
                 busy = "the client is still booting";
@@ -358,7 +392,7 @@ wait_step(
             op->ints[0] = 0;
         else
             op->ints[0]++;
-        if( op->ints[0] < (op->phase == WAIT_IDLE ? AGENT_IDLE_FRAMES : 1) )
+        if( op->ints[0] < (op->phase == WAIT_READY ? 1 : AGENT_IDLE_FRAMES) )
         {
             if( ctx->now_ms < op->deadline_ms )
                 return 0;
@@ -392,7 +426,7 @@ verb_wait(struct AgentCtx* ctx)
         return AGENT_VERB_DONE;
     if( has_frames == has_until )
     {
-        Agent_ReplyError(ctx, "wait takes one of \"frames\": N and \"until\": \"idle\" | \"ready\"");
+        Agent_ReplyError(ctx, "wait takes one of \"frames\": N and \"until\": \"idle\" | \"settled\" | \"ready\"");
         return AGENT_VERB_DONE;
     }
     if( has_frames && (frames < 1 || frames > 100000) )
@@ -400,9 +434,9 @@ verb_wait(struct AgentCtx* ctx)
         Agent_ReplyError(ctx, "\"frames\" is 1..100000, not %d", frames);
         return AGENT_VERB_DONE;
     }
-    if( has_until && strcmp(until, "idle") != 0 && strcmp(until, "ready") != 0 )
+    if( has_until && strcmp(until, "idle") != 0 && strcmp(until, "ready") != 0 && strcmp(until, "settled") != 0 )
     {
-        Agent_ReplyError(ctx, "\"until\" is \"idle\" or \"ready\", not \"%s\"", until);
+        Agent_ReplyError(ctx, "\"until\" is \"idle\", \"settled\" or \"ready\", not \"%s\"", until);
         return AGENT_VERB_DONE;
     }
     if( timeout_ms < 0 || timeout_ms > 3600000 )
@@ -418,7 +452,7 @@ verb_wait(struct AgentCtx* ctx)
     }
     else
     {
-        op->phase = strcmp(until, "idle") == 0 ? WAIT_IDLE : WAIT_READY;
+        op->phase = strcmp(until, "idle") == 0 ? WAIT_IDLE : strcmp(until, "settled") == 0 ? WAIT_SETTLED : WAIT_READY;
         op->deadline_ms = ctx->now_ms + (uint64_t)timeout_ms;
         op->ints[1] = timeout_ms;
     }
@@ -3661,7 +3695,8 @@ const struct AgentVerb g_agent_verbs_core[] = {
     { "help", "", 0, verb_help, "Every verb with the arguments it takes." },
     { "wait", "frames until timeout_ms", 0, verb_wait,
         "Reply after `frames` frames, or when the client is `until` \"idle\" (nothing loading, building or laying "
-        "out) or \"ready\" (booted); ok:false after `timeout_ms` (default 10000)." },
+        "out, nothing asked of the editor server unanswered), \"settled\" (the editor link alone: what an action "
+        "started is done; a build may run on) or \"ready\" (booted); ok:false after `timeout_ms` (default 10000)." },
     { "mouse", "x y action button mods", AGENT_VERB_INPUT, verb_mouse,
         "Pointer at (x, y): action move | down | up | click (default) | double; button left | right | middle; mods "
         "held for it." },

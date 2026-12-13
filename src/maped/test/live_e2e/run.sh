@@ -71,7 +71,7 @@
 #            folders and the generated outputs changed in the mirror; the
 #            content checkout is untouched
 #
-# Ports: LIVE_E2E_MAPED_PORT / _GAME_PORT / _JS5_PORT (43629-43631). The lane
+# Ports: LIVE_E2E_MAPED_PORT / _GAME_PORT / _JS5_PORT (default: free ones). The lane
 # servers run with TORIRSSERVER_DEV=1, so the real server hosts no account
 # server on 127.0.0.1:8091 and no hiscores link.
 set -u
@@ -85,9 +85,13 @@ world=${LIVE_E2E_WORLD:-torirs}
 parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy restart again}
 dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
-maped_port=${LIVE_E2E_MAPED_PORT:-43629}
-game_port=${LIVE_E2E_GAME_PORT:-43630}
-js5_port=${LIVE_E2E_JS5_PORT:-43631}
+# Ports below every ephemeral range, checked free by binding
+# (tools/free_ports.py): fixed defaults collided with other tests' port-0
+# binds when the table ran its slow targets at once.
+set -- $(python3 "$repo/tools/free_ports.py" 3)
+maped_port=${LIVE_E2E_MAPED_PORT:-$1}
+game_port=${LIVE_E2E_GAME_PORT:-$2}
+js5_port=${LIVE_E2E_JS5_PORT:-$3}
 ctl="$repo/src/$obj/torirsmapedctl --port $maped_port"
 fails=0
 passes=0

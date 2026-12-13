@@ -190,6 +190,9 @@ struct ToriRSMapEdSubmitJob
     uint32_t build_ms;
     uint32_t elapsed_ms;
     char message[512];
+    /** A waiting job: what it waits for, in words, as its message says it
+     *  ("" once nothing holds it). Never silently idle. */
+    char waiting_for[200];
     /** The outcome's rows (restart reasons, unsubmitted inputs). */
     char rows[16][192];
     int row_count;

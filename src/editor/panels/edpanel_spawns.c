@@ -445,7 +445,8 @@ spawns_display(
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return "";
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecord(&ui->editor->host, row->is_obj ? TORIRSMAPED_CATALOG_OBJ : TORIRSMAPED_CATALOG_NPC,
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY,
+        row->is_obj ? TORIRSMAPED_CATALOG_OBJ : TORIRSMAPED_CATALOG_NPC,
         row->name[0] == '#' ? (int32_t)atoi(row->name + 1) : -1, row->name[0] == '#' ? "" : row->name, &record);
     if( status == EDITOR_HOST_BUSY )
     {
@@ -1376,6 +1377,7 @@ spawns_resolve_name(
     struct EditorHost_CatalogPage page;
     uint32_t const kind = is_obj ? TORIRSMAPED_CATALOG_OBJ : TORIRSMAPED_CATALOG_NPC;
     const char* what = is_obj ? "obj" : "npc";
+    enum EditorHost_Status status;
     int ok = 0;
 
     assert(typed);
@@ -1411,7 +1413,11 @@ spawns_resolve_name(
             Editor_UiLog(ui, "editor: '%s' is not a #<id>", typed);
             return 0;
         }
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, (int32_t)id, "", &record) == EDITOR_HOST_OK )
+        status = edp_ensure_record(ui, kind, (int32_t)id, "", &record);
+        /* On its way: the edit runs again when it is in, so nothing is said. */
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK )
         {
             snprintf(out, EDITOR_CMD_NAME_MAX, "%s", typed);
             ok = 1;
@@ -1421,20 +1427,29 @@ spawns_resolve_name(
         Editor_HostCatalogRecordFree(&record);
         return ok;
     }
-    if( !strchr(typed, ' ')
-        && Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, typed, &record) == EDITOR_HOST_OK
-        && record.name && strcmp(record.name, typed) == 0 )
+    if( !strchr(typed, ' ') )
     {
-        Editor_HostCatalogRecordFree(&record);
-        snprintf(out, EDITOR_CMD_NAME_MAX, "%s", typed);
-        return 1;
+        status = edp_ensure_record(ui, kind, -1, typed, &record);
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK && record.name && strcmp(record.name, typed) == 0 )
+        {
+            Editor_HostCatalogRecordFree(&record);
+            snprintf(out, EDITOR_CMD_NAME_MAX, "%s", typed);
+            return 1;
+        }
     }
     Editor_HostCatalogRecordFree(&record);
 
-    /* A display name: the symbol when exactly one record carries it. */
+    /* A display name: the symbol when exactly one record carries it. Not
+     * waited for: while the answer is on its way the edit is not made and
+     * nothing is said; the same edit asked again finds it in (an agent verb
+     * is asked again by itself). */
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, kind, typed, TORIRSMAPED_CATALOG_EXACT, 0, 8, &page)
-        != EDITOR_HOST_OK )
+    status = edp_ask_query(ui, EDP_ASK_EITHER, kind, typed, TORIRSMAPED_CATALOG_EXACT, 0, 8, &page);
+    if( status == EDITOR_HOST_BUSY )
+        return 0; /* the edit runs again when the answer is in */
+    if( status != EDITOR_HOST_OK )
     {
         Editor_UiLog(ui, "editor: the catalog could not look '%s' up", typed);
         return 0;
@@ -1692,10 +1707,15 @@ spawns_npc_movement(
     {
         struct EditorHost_CatalogRecord record;
         int const by_id = name[0] == '#';
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC,
-                by_id ? (int32_t)atoi(name + 1) : -1, by_id ? "" : name, &record)
-            == EDITOR_HOST_OK )
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_NPC,
+            by_id ? (int32_t)atoi(name + 1) : -1, by_id ? "" : name, &record);
+        /* Still on its way: drawn with the defaults this frame and not
+         * remembered, so the next frame asks again. */
+        if( status == EDITOR_HOST_BUSY )
+            self->wander_count--;
+        if( status == EDITOR_HOST_OK )
         {
             /* The merged record lists every statement, the later source
              * over the earlier: feed them in order, the winner lands last. */
@@ -2209,12 +2229,12 @@ Editor_Spawns_EditNpc(
     if( name[0] == '#' )
     {
         struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( !ui->editor
-            || Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, (int32_t)atoi(name + 1), "",
-                   &record)
-                   != EDITOR_HOST_OK
-            || !record.name || strlen(record.name) >= sizeof(name) )
+        enum EditorHost_Status const status =
+            edp_ask_record(ui, EDP_ASK_ACTION, TORIRSMAPED_CATALOG_NPC, (int32_t)atoi(name + 1), "", &record);
+        /* On its way: the edit runs again when it is in, so nothing is said. */
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status != EDITOR_HOST_OK || !record.name || strlen(record.name) >= sizeof(name) )
         {
             Editor_HostCatalogRecordFree(&record);
             Editor_UiStatus(ui, "Edit npc refused: npc %s has no record name the catalog knows", name);
@@ -2634,7 +2654,7 @@ Editor_Spawns_PreviewResolve(
     memset(&record, 0, sizeof(record));
     {
         enum EditorHost_Status const status =
-            Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, row->name, &record);
+            edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, row->name, &record);
         if( status == EDITOR_HOST_OK && record.id >= 0 )
         {
             id = record.id;

@@ -199,6 +199,7 @@ start_block(struct WrClient* self)
     int const ne_z = (self->scene.zone_z + pad) / 8;
 
     st->profile = self->profile;
+    RSCache_ProfileToWire(&st->profile); /* as app_world_job.c sends it */
     st->kind = WORLD_BUILD_CENTERZONE;
     st->zone_x = self->scene.zone_x;
     st->zone_z = self->scene.zone_z;

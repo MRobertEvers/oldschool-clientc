@@ -708,22 +708,51 @@ Editor_Minimap_SetMapscene(
 }
 
 /** 1 when mapelement `element` is a record the catalog holds (a window
- *  with no catalog cannot tell, and says yes: the server judges). */
+ *  with no catalog cannot tell, and says yes: the server judges). -1 while
+ *  the record is on its way: the action that asked runs again when it is in
+ *  (edp_ensure_record). */
 static int
 minimap_mapelement_exists(
     struct EditorUi* ui,
     int element)
 {
     struct EditorHost_CatalogRecord record;
-    int found;
+    enum EditorHost_Status status;
 
     if( !ui->editor->host_open || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return 1;
-    memset(&record, 0, sizeof(record));
-    found = Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_MAPELEMENT, element, "", &record)
-            == EDITOR_HOST_OK;
+    status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_MAPELEMENT, element, "", &record);
     Editor_HostCatalogRecordFree(&record);
-    return found;
+    return status == EDITOR_HOST_BUSY ? -1 : status == EDITOR_HOST_OK;
+}
+
+
+/** A New icon type's copy on its way: its mapfunction= once it is made. */
+struct minimap_new_icon
+{
+    int element;
+    char new_name[EDITOR_CMD_NAME_MAX];
+    char from[EDITOR_CMD_NAME_MAX];
+};
+
+static void
+minimap_new_icon_made(
+    struct EditorUi* ui,
+    void* ctx,
+    int made)
+{
+    struct minimap_new_icon* icon = ctx;
+    struct MinimapPanel* self = Editor_UiPanelSelf(ui, "minimap");
+    char value[16];
+    char said[256];
+    int done;
+
+    if( !made )
+        return; /* the copy's refusal is on the status line */
+    snprintf(value, sizeof(value), "%d", icon->element);
+    done = edp_record_field_set(ui, "loc", icon->new_name, "mapfunction", value, said, sizeof(said));
+    Editor_UiStatus(ui, "New icon type %s (a copy of %s): %s%s; reach: the world (configs/%s/)", icon->new_name,
+        icon->from, said, done < 0 ? " (refused)" : "", self && self->label[0] ? self->label : "<tree>");
 }
 
 int
@@ -741,6 +770,7 @@ Editor_Minimap_NewIconType(
     char value[16];
     char said[EDITOR_MINIMAP_TEXT_MAX];
     int done;
+    int exists;
 
     assert(ui);
     assert(new_name);
@@ -765,7 +795,15 @@ Editor_Minimap_NewIconType(
         element = cfg ? cfg->map_function_id : -1;
     /* A new mapelement cannot be made: the record copy refuses the type.
      * So the element must be one the catalog holds. */
-    if( element < 0 || !minimap_mapelement_exists(ui, element) )
+    exists = element < 0 ? 0 : minimap_mapelement_exists(ui, element);
+    if( exists < 0 )
+    {
+        /* Not a refusal: the action runs again when the record is in. */
+        snprintf(message, message_size, "New icon type: mapelement %d is still on its way from the editor server",
+            element);
+        return -1;
+    }
+    if( !exists )
     {
         snprintf(message, message_size,
             "New icon type refused: mapelement %d does not exist, and a new mapelement cannot be made (the server "
@@ -778,21 +816,27 @@ Editor_Minimap_NewIconType(
         snprintf(message, message_size, "New icon type refused: loc %d has no record name the catalog knows", from_loc);
         return -1;
     }
-    /* The copy and its mapfunction= are one undo step. */
-    Editor_StrokeBegin(ui->editor);
-    if( !Editor_Catalog_CopyRecord(ui, TORIRSMAPED_CATALOG_LOC, name, new_name) )
+    /* The copy is not waited for: its mapfunction= is set when it is made
+     * (minimap_new_icon_made), an undo step of its own after the copy's. */
     {
-        Editor_StrokeEnd(ui->editor);
-        snprintf(message, message_size, "New icon type refused: Copy to new of %s (see the status line)", name);
-        return -1;
+        struct minimap_new_icon then;
+        memset(&then, 0, sizeof(then));
+        then.element = element;
+        snprintf(then.new_name, sizeof(then.new_name), "%s", new_name);
+        snprintf(then.from, sizeof(then.from), "%s", name);
+        if( !Editor_Catalog_CopyRecordThen(
+                ui, TORIRSMAPED_CATALOG_LOC, name, new_name, minimap_new_icon_made, &then, (int)sizeof(then)) )
+        {
+            snprintf(message, message_size, "New icon type refused: Copy to new of %s (see the status line)", name);
+            return -1;
+        }
     }
-    snprintf(value, sizeof(value), "%d", element);
-    done = edp_record_field_set(ui, "loc", new_name, "mapfunction", value, said, sizeof(said));
-    Editor_StrokeEnd(ui->editor);
-    snprintf(message, message_size, "New icon type %s (a copy of %s): %s; reach: the world (configs/%s/)", new_name, name,
-        said, self->label[0] ? self->label : "<tree>");
-    Editor_UiStatus(ui, "%s", message);
-    return done < 0 ? -1 : 1;
+    (void)value;
+    (void)said;
+    (void)done;
+    snprintf(message, message_size, "New icon type %s (a copy of %s): copying; its mapfunction= is set when the copy "
+                                    "is made", new_name, name);
+    return 1;
 }
 
 int

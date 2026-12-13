@@ -141,6 +141,66 @@ edp_ensure_doc(
     enum Editor_DocKind kind,
     const char* key);
 
+/**
+ * The panels' catalog lookups, each saying which kind of site asks
+ * (editor_host.h Editor_HostMapEdCatalogRecordCached answers BUSY while the
+ * answer is on its way):
+ *
+ *   EDP_ASK_DISPLAY  code that draws (a row's name, a label, a preview), run
+ *                    every frame or on the next refresh: BUSY is "not yet",
+ *                    and the next frame asks again. Never use it for what a
+ *                    click does.
+ *   EDP_ASK_ACTION   what a click, a hotkey or an agent verb DOES: on BUSY
+ *                    the action that asked is remembered and RUNS AGAIN when
+ *                    the answer is in (edp_edits_tick; an agent verb is asked
+ *                    again by the agent server), and the caller returns
+ *                    without acting and without a refusal. An ACTION ask with
+ *                    no action running has nothing to run again: a click
+ *                    would be lost, so it asserts in a debug build and is
+ *                    said as an error in a release one.
+ *   EDP_ASK_EITHER   a helper both kinds call (a record cache a panel fills
+ *                    while drawing and while applying): ACTION inside an
+ *                    action, DISPLAY outside one.
+ *
+ * The caller owns the copy and frees it (Editor_HostCatalogRecordFree /
+ * PageFree), as with the synchronous calls.
+ */
+enum EdpAskKind
+{
+    EDP_ASK_DISPLAY = 0,
+    EDP_ASK_ACTION,
+    EDP_ASK_EITHER,
+};
+
+enum EditorHost_Status
+edp_ask_record(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+enum EditorHost_Status
+edp_ask_query(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page);
+
+/** edp_ask_record(ui, EDP_ASK_EITHER, ...): the helpers' spelling. */
+enum EditorHost_Status
+edp_ensure_record(
+    struct EditorUi* ui,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
 /** 1 when the last edp_ensure_doc of `key` found it still on its way (not a
  *  failure: the action that asked runs again when it arrives). */
 int

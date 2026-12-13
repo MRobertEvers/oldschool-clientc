@@ -78,6 +78,7 @@ TaskWorker_WorldMapDecode_ClientOpen(
     start = TaskWorker_Threaded_BlockNew(size);
     memset(start, 0, sizeof(*start));
     start->profile = *profile;
+    RSCache_ProfileToWire(&start->profile); /* the thread may be another module's */
     start->composite_archive = composite_archive;
     start->texture_archive = texture_archive;
     start->composite_size = composite ? composite->data_size : 0;
