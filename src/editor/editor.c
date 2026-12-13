@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "editor_areas.h"
 #include "editor_palette.h"
 #include "editor_scenes.h"
@@ -39,6 +40,10 @@ Editor_OpenHost(
 
     editor->host = *host;
     editor->host_open = 1;
+    /* The shared view state (editor_view_state.h). The token only has to
+     * differ between windows: two processes differ by clock and address,
+     * two sessions of one test process by address. */
+    EditorViewStateLink_Init(&editor->view_state, (uint32_t)(uintptr_t)editor ^ (uint32_t)time(NULL));
 
     editor->writable = Editor_HostMapEdWritable(&editor->host);
     editor->capabilities = Editor_HostMapEdCapabilities(&editor->host);

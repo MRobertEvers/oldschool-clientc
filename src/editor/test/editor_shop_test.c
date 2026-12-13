@@ -25,6 +25,7 @@
  */
 
 #include "editor/test/editor_test_text.h"
+#include "editor/editor_cmd.h"
 #include "editor/editor_shop.h"
 #include "mem/torirs_mem.h"
 
@@ -436,12 +437,19 @@ test_check(void)
         Editor_ShopDocKeys(NULL, "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
         CHECK(strcmp(rs2, "rs2:shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0,
             "check: a shop saved before worlds is found in the bare server/scripts (%s)", rs2);
-        /* The longest key under the longest root is still a document key. */
+        /* The longest key under the longest root (a world's name of
+         * EDITOR_WORLD_NAME_LEN_MAX) is still a document key. */
+        char longest_root[EDITOR_WORLD_NAME_LEN_MAX + 1];
+        char want[256];
         memset(longest, 'a', sizeof(longest) - 1);
         longest[sizeof(longest) - 1] = '\0';
-        CHECK(Editor_ShopKeyValid(longest), "check: the longest key is valid");
-        Editor_ShopDocKeys("torirs_extra_xx", longest, rs2, 128, inv, 128);
-        CHECK(strlen(rs2) < 128 && strlen(inv) < 128, "check: and its keys fit 128 bytes");
+        memset(longest_root, 'w', sizeof(longest_root) - 1);
+        longest_root[sizeof(longest_root) - 1] = '\0';
+        CHECK(Editor_ShopKeyValid(longest) && strlen(longest) == 47, "check: the longest key (47) is valid");
+        Editor_ShopDocKeys(longest_root, longest, rs2, EDITOR_DOC_KEY_MAX, inv, EDITOR_DOC_KEY_MAX);
+        snprintf(want, sizeof(want), "rs2:%s/shop/edited/%s/scripts/%s.rs2", longest_root, longest, longest);
+        CHECK(strcmp(rs2, want) == 0 && strlen(inv) < EDITOR_DOC_KEY_MAX,
+            "check: and its keys under a 40-character world fit a document key, whole");
     }
 }
 

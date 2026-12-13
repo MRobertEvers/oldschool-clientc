@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToriRS Map Editor - Script</title>
+<!--
+  The Script panel: rs2 and config text, edited in the browser.
+
+  Docked beside the canvas by index.html (#script-mount), in an iframe so the
+  keyboard goes to the text while the text has focus and to the world while
+  the canvas has it. Its documents are the editor server's (script_panel.mjs).
+  The colours are the editor chrome's (panel.html, torirs_chrome_theme_osrs).
+-->
+<style>
+  :root {
+    --body: #5D5447; --chrome: #000; --title: #FF981F; --text: #FFF; --dim: #C8C8C8;
+    --accent: #FFFF00; --ground: #2B2B2B; --code-bg: #1E1C19; --gutter: #26231F;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; background: var(--ground); color: var(--text);
+    font: 12px/1.4 "Trebuchet MS", Verdana, system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 6px; padding: 3px 6px;
+    background: var(--chrome); color: var(--title); font-weight: 700;
+  }
+  header .grow { flex: 1; }
+  button {
+    background: #000; border: 1px solid #3E3529; color: #FFF; font: inherit; font-weight: 400;
+    padding: 1px 8px; cursor: pointer;
+  }
+  button:hover { color: var(--accent); border-color: var(--accent); }
+  button:disabled { color: #777; border-color: #333; cursor: default; }
+  header input {
+    min-width: 80px; background: #000; border: 1px solid #3E3529; color: #FFF; font: 11px ui-monospace, Menlo, Consolas, monospace;
+    padding: 1px 4px;
+  }
+  header input:focus { outline: none; border-color: var(--accent); }
+  #tabs { display: flex; gap: 1px; background: var(--chrome); overflow-x: auto; min-height: 24px; }
+  .tab {
+    display: flex; align-items: center; gap: 4px; padding: 3px 8px; cursor: pointer;
+    background: var(--body); color: #FFF; white-space: nowrap; text-shadow: 1px 1px 0 #000;
+  }
+  .tab.active { background: var(--ground); color: var(--title); }
+  .tab .dirty { color: var(--accent); visibility: hidden; }
+  .tab.is-dirty .dirty { visibility: visible; }
+  .tab .ro { color: #9fc5ff; font-size: 10px; }
+  .tab .x { color: var(--dim); padding: 0 2px; }
+  .tab .x:hover { color: var(--accent); }
+  #banner {
+    display: none; padding: 4px 8px; background: #3a3020; color: #FFE6A8; border-bottom: 1px solid #000;
+  }
+  #banner.shown { display: flex; align-items: center; gap: 8px; }
+  #banner .grow { flex: 1; }
+  #editor { flex: 1; min-height: 0; overflow: hidden; }
+  /* `hidden` loses to a display rule; say it again for the two that swap. */
+  #editor[hidden], #empty[hidden] { display: none; }
+  #editor .cm-editor { height: 100%; }
+  #empty { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--dim); padding: 20px; text-align: center; }
+  footer { display: flex; gap: 10px; padding: 2px 8px; background: var(--chrome); color: var(--dim); }
+  footer #status { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  footer #status.bad { color: #FF6E6E; }
+</style>
+</head>
+<body>
+<header>
+  <span>Script</span>
+  <input id="open-path" class="grow" spellcheck="false" placeholder="open: server/scripts/...rs2[:line[:col]]"
+         title="A content path (server/scripts/..., pack/&lt;world&gt;/scripts.sources), Enter opens it">
+  <button id="btn-undo" title="Undo the editor server's last change (Ctrl+Z): the same history the map has">Undo</button>
+  <button id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
+  <button id="btn-goto" title="Go to line (Ctrl+G)">Line</button>
+  <button id="btn-save" title="Save this file on the server (Ctrl+S)">Save</button>
+  <button id="btn-save-all" title="Save every changed document, as the editor's Save does">Save all</button>
+</header>
+<div id="tabs" role="tablist"></div>
+<div id="banner"><span class="grow" id="banner-text"></span><button id="btn-copy" hidden>Make this world's copy</button></div>
+<div id="empty">Open a script from the editor's links (Open trigger, Open config, a Problems row), or with the path box above.</div>
+<div id="editor" hidden></div>
+<footer>
+  <span id="status">connecting...</span>
+  <span id="where"></span>
+</footer>
+<script type="module" src="./script_panel.mjs"></script>
+</body>
+</html>

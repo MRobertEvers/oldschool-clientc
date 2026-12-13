@@ -160,6 +160,10 @@ struct SSVM_Env
     /** The attached script debugger, or NULL. Owned by the host; the VM only
      *  asks it SSVM_DebugCheck before each instruction (ssvm_debug.h). */
     struct SSVM_Debug* debug;
+
+    /** States allocated and not yet released: what a host counts to prove a
+     *  path that ends a parked script really gave it back. */
+    int32_t live_states;
 };
 
 void
@@ -199,6 +203,13 @@ struct SSVM_Frame
 struct SSVM_State
 {
     struct SSVM_Env* env;
+
+    /** The script table this state started under. Every gosub and jump it
+     *  makes resolves here, never in `env->provider`: a host may swap the
+     *  env's table while this state is parked or held, and a caller compiled
+     *  against the old table must not call a callee whose signature changed.
+     *  The host keeps a retired table alive while any state names it. */
+    const struct SSVM_Provider* provider;
 
     const struct SSVM_Script* script;
     /** Instruction index. Starts at -1; the loop pre-increments. */
@@ -285,6 +296,24 @@ struct SSVM_State
      */
     void* host_data;
     int32_t host_tag;
+
+    /**
+     * Host bookkeeping for the identity of the entities a SUSPENDED state
+     * holds, also stored and never read by the VM.
+     *
+     * A handle is a pool slot (or a scene slot), and a slot is reused while a
+     * script waits; so the host records, when the state suspends, which life
+     * of each entity it held (`host_gen`, by kind and primary/secondary) and
+     * what loc it named (`host_loc`, by primary/secondary: tile, level,
+     * shape, angle, type and footprint), and checks both before the state
+     * runs again. `host_stamped` says the stamps are current; `host_running`
+     * counts the executions of this state now on the C stack, so a path that
+     * frees an entity can tell the script doing it from a parked bystander.
+     */
+    uint32_t host_gen[SSVM_ENT_KIND_COUNT][2];
+    int32_t host_loc[2][9];
+    uint8_t host_stamped;
+    uint8_t host_running;
 
     /** Free-list link, valid only while the state is unused. */
     struct SSVM_State* pool_next;

@@ -24,6 +24,7 @@
 #include "editor_doc.h"
 #include "editor_host.h"
 #include "editor_types.h"
+#include "editor_view_state.h"
 
 #include <stdint.h>
 
@@ -92,6 +93,11 @@ struct Editor
     int history_stroke;
     /** Editor_SaveAllBegin's request while it is in flight (0 none). */
     uint32_t save_ticket;
+
+    /** The view state this window draws and shares with its Client's other
+     *  views (editor_view_state.h): its one writer path is
+     *  EditorViewStateLink_Set; Editor_OpenHost initialises it. */
+    struct EditorViewStateLink view_state;
 };
 
 /**

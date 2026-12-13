@@ -3161,6 +3161,92 @@ app_map_editor_vis_level_mask(struct App const* app);
 unsigned
 app_map_editor_view_level_mask(struct App const* app);
 
+/* ---- the shared view state and the collision layers (app_mapeditor_overlay.c;
+ * editor/editor_view_state.h, editor/editor_collision_view.h) ------------- */
+
+struct EditorViewStateLink;
+struct EditorCollInspect;
+struct PaintersBuffer;
+
+/** This window's view-state link (its session's), NULL without an editor. */
+struct EditorViewStateLink*
+app_map_editor_view_link(struct App const* app);
+
+/** The client's roof rule (app_world_paint.c app_world_roof_check) with the
+ *  view's focus tile standing in for the player and this window's camera:
+ *  the top plane drawn, 0..3. 3 without an editor or a world. */
+int
+app_map_editor_view_roof_top(struct App* app);
+
+/** The painter level mask the view state draws (0 = no editor: leave the
+ *  game's own). Replaces the Vis row's and a viewer's cap, which now write
+ *  the state. */
+unsigned
+app_map_editor_view_state_mask(struct App* app);
+
+/** Drop what the view state's layers hide from the frame's paint (locs,
+ *  npcs, objs as commands; terrain to pick-only, so picking still works). */
+void
+app_map_editor_view_filter_paint(
+    struct App* app,
+    struct PaintersBuffer* buffer);
+
+/** Per frame (editor boots): the World view writes focus, footprint and the
+ *  active level; the Vis row and the tile grid stay in step; the link
+ *  publishes; stale collision rasters are marked. */
+void
+app_map_editor_view_frame(struct App* app);
+
+/** The view layers over the world: collision rasters, the chunk grid, the
+ *  legend and the inspector's readout. Every editor window, panels or not. */
+void
+app_overlay_build_editor_view_layers(struct App* app);
+
+/** An edit changed square (map_x, map_z): its collision rasters go stale. */
+void
+app_map_editor_collision_mark_square(
+    int map_x,
+    int map_z);
+
+/** "Why is this tile blocked": absolute (x, z) on `level`. 0 when the tile
+ *  is not loaded. */
+int
+app_map_editor_collision_inspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** What the last frame's collision overlay drew (struct in app.h). */
+const struct AppCollOverlayStats*
+app_map_editor_collision_stats(void);
+
+/** The inspector's actions (the hotkeys' and the agent's `collision`). */
+enum
+{
+    /** The tile's Block setting on the cache level drawn on `level`: one
+     *  undoable tile edit through the command path. */
+    APP_COLLISION_ACTION_TOGGLE_BLOCK = 0,
+    /** Select contributing loc `index`. */
+    APP_COLLISION_ACTION_SELECT_LOC,
+    /** Open contributing loc `index`'s record in the Record panel. */
+    APP_COLLISION_ACTION_OPEN_RECORD,
+};
+
+/** Run an inspector action on absolute (x, z) on `level`; 1 when done, with
+ *  what happened (or why not) in `message`. */
+int
+app_map_editor_collision_action(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
 /** The loc editor's move or rotate, recorded into the map editor document
  *  (Editor_PanelRecordLocEdit); 0 when there is no editor or the document
  *  refused it. */

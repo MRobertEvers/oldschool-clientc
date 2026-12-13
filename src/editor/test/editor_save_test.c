@@ -219,6 +219,133 @@ test_server_root(const char* content)
     Editor_AllocSetActiveWorld(NULL);
 }
 
+/** `n` bytes of `c` after `prefix`, into `out` (n + 1 bytes at least). */
+static void
+long_name(
+    char* out,
+    const char* prefix,
+    char c,
+    size_t n)
+{
+    size_t const p = strlen(prefix);
+
+    memset(out, c, n);
+    out[n] = '\0';
+    memcpy(out, prefix, p < n ? p : n);
+}
+
+/*
+ * A world of the longest name (EDITOR_WORLD_NAME_LEN_MAX, tools/revconfig_new.py
+ * NAME_MAX) with the longest names under it: every document the editor makes
+ * for the server is keyed whole under the world's folder, saves to that
+ * path through the host (the store the embedded server saves through) and
+ * loads back the same. The key forms are the writers' own, which their tests
+ * check: Builder_FileKey's model, script and dbrow (a 47-character subject;
+ * the script is Editor_ScriptEditedPath's and an instance trigger's form),
+ * Editor_ShopDocKeys (a 47-character key), Editor_QuestFilePath (a
+ * 31-character quest), the authored overlay of Copy to new and of the
+ * Record, NPC and Encounter panels (a 34-character name, the most its key
+ * held before worlds) and the edited spawn.
+ */
+static void
+test_long_world(
+    const char* content,
+    struct EditorHost* host)
+{
+    char world[EDITOR_WORLD_NAME_LEN_MAX + 1];
+    char subject[48];
+    char quest[32];
+    char record[35];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+    char keys[7][EDITOR_DOC_KEY_MAX];
+    char path[1400];
+    char rel[600];
+    char cfg_key[EDITOR_DOC_KEY_MAX];
+    char cfg_text[80];
+    struct EditorHost_Blob blob = { NULL, 0 };
+    int n;
+
+    long_name(world, "long_world_", 'w', EDITOR_WORLD_NAME_LEN_MAX);
+    long_name(subject, "subject_", 's', sizeof(subject) - 1);
+    long_name(quest, "quest_", 'q', sizeof(quest) - 1);
+    long_name(record, "rec_", 'r', sizeof(record) - 1);
+    snprintf(path, sizeof(path), "%s/pack/%s", content, world);
+    mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+    write_text_file(path, "[sources]\nconfigs = configs configs/w\nspawns = server/scripts/t\n");
+    snprintf(path, sizeof(path), "%s/configs/%s", content, world);
+    mkdir_p(path);
+    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);
+    write_text_file(path, "x\n");
+    snprintf(path, sizeof(path), "pack_revconfig_%s.ini", world);
+    Editor_AllocSetPackRevconfig(path);
+    check(Editor_AllocSetActiveWorld(content) == EDITOR_ALLOC_WORLD_OWN, "long world: a 40-character world is OWN");
+    check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, world) == 0,
+        "long world: its server root is its whole name");
+    check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel)),
+        "long world: the edited spawn has a path");
+    snprintf(path, sizeof(path), "server/scripts/%s/areas/edited/configs/m50_50.spawn", world);
+    check(strcmp(rel, path) == 0, "long world: ...in the world's own folder, whole");
+
+    snprintf(keys[0], sizeof(keys[0]), "rs2:%s/edited/%s/%s.interaction", world, subject, subject);
+    snprintf(keys[1], sizeof(keys[1]), "rs2:%s/edited/%s/configs/%s.dbrow", world, subject, subject);
+    snprintf(keys[2], sizeof(keys[2]), "rs2:%s/edited/%s/scripts/%s.rs2", world, subject, subject);
+    snprintf(keys[3], sizeof(keys[3]), "rs2:%s/shop/edited/%s/scripts/%s.rs2", world, subject, subject);
+    snprintf(keys[4], sizeof(keys[4]), "rs2:%s/shop/edited/%s/configs/%s.inv", world, subject, subject);
+    snprintf(keys[5], sizeof(keys[5]), "rs2:%s/quests/quest_%s/scripts/quest_%s.rs2", world, quest, quest);
+    n = snprintf(keys[6], sizeof(keys[6]), "rs2:%s/edited/%s/configs/%s.npc", world, record, record);
+    check(n > 0 && (size_t)n < sizeof(keys[6]), "long world: the longest key fits a document key");
+    for( int i = 0; i < 7; i++ )
+    {
+        char what[600];
+        char body[EDITOR_DOC_KEY_MAX + 16];
+        char* disk;
+        size_t size;
+
+        snprintf(body, sizeof(body), "// %s\n", keys[i] + 4);
+        snprintf(what, sizeof(what), "long world: %s saves", keys[i]);
+        check(Editor_DocKeyValid(EDITOR_DOC_TEXT, keys[i])
+                  && host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, keys[i], 0, body, strlen(body))
+                         == EDITOR_HOST_OK,
+            what);
+        snprintf(path, sizeof(path), "%s/server/scripts/%s", content, keys[i] + 4);
+        disk = slurp(path, &size);
+        snprintf(what, sizeof(what), "long world: ...at server/scripts/%s, whole", keys[i] + 4);
+        check(disk && strcmp(disk, body) == 0, what);
+        free(disk);
+        snprintf(what, sizeof(what), "long world: ...and loads back (%s)", keys[i] + 4);
+        check(host->vtable->doc_load(host->user_data, EDITOR_DOC_TEXT, keys[i], 0, &blob) == EDITOR_HOST_OK
+                  && blob.data && blob.size == strlen(body) && memcmp(blob.data, body, blob.size) == 0,
+            what);
+        Editor_HostBlobFree(&blob);
+    }
+
+    /* The authored overlay as the record editor opens it: a CFG document. */
+    n = snprintf(cfg_key, sizeof(cfg_key), "npc:%s@%s/edited/%s/configs/%s.npc", record, world, record, record);
+    check(n > 0 && (size_t)n < sizeof(cfg_key), "long world: a 34-character record's overlay key fits");
+    snprintf(cfg_text, sizeof(cfg_text), "[%s]\nhitpoints=7\n", record);
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_CFG, cfg_key, 0, cfg_text, strlen(cfg_text))
+              == EDITOR_HOST_OK,
+        "long world: the record's own overlay saves");
+    check(host->vtable->doc_load(host->user_data, EDITOR_DOC_CFG, cfg_key, 0, &blob) == EDITOR_HOST_OK && blob.data
+              && blob.size >= strlen(cfg_text) && strstr(blob.data, "hitpoints=7"),
+        "long world: ...and loads back");
+    Editor_HostBlobFree(&blob);
+
+    check(host->vtable->doc_save(host->user_data, EDITOR_DOC_SPAWN, "m50_50", 0, "spawn\n", 6) == EDITOR_HOST_OK,
+        "long world: the edited spawn saves");
+    snprintf(path, sizeof(path), "%s/%s", content, rel);
+    {
+        size_t size;
+        char* disk = slurp(path, &size);
+        check(disk && strcmp(disk, "spawn\n") == 0, "long world: ...in the world's folder");
+        free(disk);
+    }
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -510,6 +637,7 @@ main(
     }
 
     test_server_root(argv[1]);
+    test_long_world(argv[1], &host);
 
     host.vtable->session(host.user_data, 0);
     Editor_HostClose(&host);

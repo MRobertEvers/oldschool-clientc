@@ -1198,6 +1198,122 @@ test_world(const char* scratch_dir)
     Editor_AllocSetActiveWorld(NULL);
 }
 
+/** A world's name (Editor_AllocWorldNameCheck) against the table
+ *  tools/test_revconfig_new.py checks check_name with: the same verdict and
+ *  the same reason. The tool's "taken" rows (torirs, myart) are about making a
+ *  NEW world beside existing folders, which the editor never does: here they
+ *  are names like any other. */
+static void
+test_world_name(const char* scratch_dir)
+{
+    static const struct
+    {
+        const char* name;
+        const char* want; /* NULL: valid; else a part of the reason */
+    } k_table[] = {
+        { "scratch_a", NULL },
+        { "ab", NULL },
+        { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", NULL },
+        { "", "a name is needed" },
+        { "a", "1 characters" },
+        { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "41 characters" },
+        { "1world", "starts with '1'" },
+        { "_world", "starts with '_'" },
+        { "World", "starts with 'W'" },
+        { "wor-ld", "holds '-'" },
+        { "worlD", "holds 'D'" },
+        { "osrs243", "labelled revision" },
+        { "osrs1", "labelled revision" },
+        { "osrs", NULL },
+        { "osrs_x", NULL },
+        { "con", "Windows device" },
+        { "nul", "Windows device" },
+        { "com1", "Windows device" },
+        { "lpt9", "Windows device" },
+        { "com10", NULL },
+        { "build", "already means" },
+        { "tables", "already means" },
+        { "replaces", "already means" },
+        { "edited", "already means" },
+        { "torirs", NULL },
+        { "myart", NULL },
+        { "thistle", NULL },
+    };
+    char why[200];
+    char what[400];
+    char root[4096];
+    char name40[EDITOR_WORLD_NAME_LEN_MAX + 1];
+    char name41[EDITOR_WORLD_NAME_LEN_MAX + 2];
+    char rel[600];
+    char line[1400];
+    char path[EDITOR_DOC_KEY_MAX];
+    char want[EDITOR_DOC_KEY_MAX + 64];
+    char copy_name[35];
+
+    check(EDITOR_WORLD_NAME_LEN_MAX == 40 && EDITOR_WORLD_NAME_LEN_MIN == 2,
+        "a world's name is 2 to 40 characters, as tools/revconfig_new.py NAME_MIN, NAME_MAX");
+    for( size_t i = 0; i < sizeof(k_table) / sizeof(k_table[0]); i++ )
+    {
+        int const ok = Editor_AllocWorldNameCheck(k_table[i].name, why, sizeof(why));
+        snprintf(what, sizeof(what), "world name '%s': %s (want %s)", k_table[i].name, ok ? "valid" : why,
+            k_table[i].want ? k_table[i].want : "valid");
+        check(k_table[i].want ? !ok && strstr(why, k_table[i].want) != NULL : ok && why[0] == '\0', what);
+    }
+
+    /* A world of the longest name, made as the tool makes one: its pack
+     * revconfig and its folders' markers. The editor serves it under its
+     * whole name, and what it makes there is keyed whole. */
+    memset(name40, 'w', sizeof(name40) - 1);
+    name40[sizeof(name40) - 1] = '\0';
+    memcpy(name40, "long_", 5);
+    memset(name41, 'w', sizeof(name41) - 1);
+    name41[sizeof(name41) - 1] = '\0';
+    memcpy(name41, "long_", 5);
+    snprintf(root, sizeof(root), "%s/world40", scratch_dir);
+    fixture_tree(root);
+    snprintf(rel, sizeof(rel), "configs/%s/.revision", name40);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "server/scripts/%s/.revision", name40);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name40, name40);
+    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+    snprintf(rel, sizeof(rel), "configs/%s/.revision", name41);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name41, name41);
+    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+
+    snprintf(rel, sizeof(rel), "pack_revconfig_%s.ini", name40);
+    world_case(root, rel, EDITOR_ALLOC_WORLD_OWN, name40, name40);
+    Editor_AllocSetPackRevconfig(rel);
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN && strstr(line, name40),
+        "a 40-character world is served, by its whole name");
+    memset(copy_name, 'c', sizeof(copy_name) - 1);
+    copy_name[sizeof(copy_name) - 1] = '\0';
+    snprintf(want, sizeof(want), "%s/edited/%s/configs/%s.npc", name40, copy_name, copy_name);
+    check(Editor_AllocCopyOverlayPath("npc", copy_name, name40, path, sizeof(path)) && strcmp(path, want) == 0,
+        "Copy to new under a 40-character world: the overlay's path, whole");
+    snprintf(want, sizeof(want), "npc:%s@%s", copy_name, path);
+    check(strlen(want) < EDITOR_DOC_KEY_MAX,
+        "...and its document key fits for a 34-byte name, as it did before worlds");
+
+    /* One past it: refused by the tool's rule, with the tool's reason, never
+     * served under a name cut to fit. */
+    snprintf(rel, sizeof(rel), "pack_revconfig_%s.ini", name41);
+    world_case(root, rel, EDITOR_ALLOC_WORLD_UNMADE, "", name41);
+    Editor_AllocSetPackRevconfig(rel);
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "cannot be served") && strstr(line, "41 characters: a name is 2 to 40")
+              && strstr(line, name41),
+        "a 41-character world is refused, and the line names the limit");
+    Editor_AllocSetPackRevconfig("pack_revconfig_World.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "starts with 'W'"),
+        "a name the tool would not make is refused with its reason");
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -1209,6 +1325,7 @@ main(
         return 2;
     }
     test_world(argv[2]);
+    test_world_name(argv[2]);
     test_rules(argv[2]);
     test_plan(argv[2]);
     test_copy_overlay();

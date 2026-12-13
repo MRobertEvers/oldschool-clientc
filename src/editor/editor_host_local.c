@@ -1645,7 +1645,7 @@ scripted_spawns_walk(
 static int
 spawns_roots(
     const char* content_dir,
-    char (*out)[EDITOR_HOST_SERVER_ROOT_MAX],
+    char (*out)[EDITOR_DOC_KEY_MAX],
     int max)
 {
     static const char k_prefix[] = "server/scripts/";
@@ -1694,7 +1694,13 @@ spawns_roots(
             if( length == 0 )
                 break;
             if( length > sizeof(k_prefix) - 1 && strncmp(s, k_prefix, sizeof(k_prefix) - 1) == 0
-                && length - (sizeof(k_prefix) - 1) < sizeof(out[0]) )
+                && length - (sizeof(k_prefix) - 1) >= sizeof(out[0]) )
+                /* Said, not skipped in silence: the preview would lack that
+                 * folder's spawns with nothing to say why. */
+                fprintf(stderr, "editor: %s lists a spawns folder of %d bytes, past the %d a document key holds: "
+                                "its spawns are not previewed (%.*s)\n",
+                    path, (int)length, (int)sizeof(out[0]) - 1, (int)length, s);
+            else if( length > sizeof(k_prefix) - 1 && strncmp(s, k_prefix, sizeof(k_prefix) - 1) == 0 )
             {
                 snprintf(out[count++], sizeof(out[0]), "%.*s", (int)(length - (sizeof(k_prefix) - 1)),
                     s + sizeof(k_prefix) - 1);
@@ -1714,7 +1720,7 @@ scripted_spawns_run(struct local_host* host)
     struct scripted_spawns_skip skip;
     char rev[EDITOR_HOST_SERVER_ROOT_MAX];
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
-    char roots[8][EDITOR_HOST_SERVER_ROOT_MAX];
+    char roots[8][EDITOR_DOC_KEY_MAX];
     int root_count;
 
     memset(&skip, 0, sizeof(skip));
@@ -2296,6 +2302,8 @@ Editor_HostLocalOpenTemplateSource(
 
 #if defined(__EMSCRIPTEN__)
 
+#include <emscripten.h>
+
 enum EditorHost_Status
 Editor_HostLocalOpenInEditor(
     const char* path,
@@ -2322,6 +2330,19 @@ Editor_HostLocalOpenFolderInEditor(
     return Editor_HostLocalOpenInEditor(path, line, out_cmdline, out_size);
 }
 
+/* The page's Script panel (web/index.html window.torirsScriptOpenAt): 1 when
+ * the page has one, which it has on an editor boot that reached the daemon. */
+EM_JS(int, editor_web_script_open_at, (const char* path, int line, int col), {
+    if( typeof window === 'undefined' || typeof window.torirsScriptOpenAt !== 'function' )
+        return 0;
+    return window.torirsScriptOpenAt(UTF8ToString(path), line, col) ? 1 : 0;
+});
+
+/* A browser tab starts no program: an editor link opens the file in the
+ * page's Script panel instead, on the editor server's own document (design
+ * "Editing rs2 in the browser": every editor link opens there, at the line).
+ * `path` is content-relative here ("server/scripts/..."): the panel names the
+ * document by it, and nothing is handed out of a lane first. */
 enum EditorHost_Status
 Editor_HostLocalOpenAt(
     const char* folder,
@@ -2333,16 +2354,19 @@ Editor_HostLocalOpenAt(
     size_t out_size)
 {
     (void)folder;
-    (void)col;
-    (void)dry_run;
-    return Editor_HostLocalOpenInEditor(path, line, out_cmdline, out_size);
+    assert(path);
+    if( out_cmdline && out_size > 0 )
+        snprintf(out_cmdline, out_size, "script panel: %s:%d:%d", path, line, col);
+    if( dry_run )
+        return EDITOR_HOST_OK;
+    return editor_web_script_open_at(path, line, col) ? EDITOR_HOST_OK : EDITOR_HOST_UNSUPPORTED;
 }
 
 const char*
 Editor_HostLocalEditorWho(int folder)
 {
     (void)folder;
-    return "no program: a browser tab starts none";
+    return "the page's Script panel: a browser tab starts no program";
 }
 
 int

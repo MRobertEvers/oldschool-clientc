@@ -108,6 +108,11 @@ struct SSVM_DebugState
      *  starting, not entering a proc it calls or a label it jumps to (both of
      *  which are also an entry, pc -1). For host_should_halt. */
     uint8_t at_start;
+    /** The host removed the entity this held state works on (its npc was
+     *  freed under the halt). Its stack and variables stay readable; the next
+     *  SSVM_Execute delivers the abort `err` describes, as `error_pending`
+     *  does, and a host refuses to step it. */
+    uint8_t subject_removed;
 };
 
 /**

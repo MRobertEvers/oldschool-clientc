@@ -566,6 +566,24 @@ app_hk_run(
     case EDITOR_HK_PALETTE_PREVIOUS:
         (void)Editor_CatalogPalette_Step(ui, -1);
         break;
+    case EDITOR_HK_COLLISION_TOGGLE_BLOCK:
+    case EDITOR_HK_COLLISION_SELECT_LOC:
+    case EDITOR_HK_COLLISION_OPEN_RECORD:
+    {
+        /* The tile the collision readout describes (collision on, a tile
+         * under the pointer or selected). */
+        struct AppCollOverlayStats const* stats = app_map_editor_collision_stats();
+        char message[160];
+        if( stats->inspect_x < 0 )
+            Editor_UiStatus(ui, "Collision: turn the Collision layer on (Alt+C) and point at a tile");
+        else
+        {
+            (void)app_map_editor_collision_action(app, (int)(action - EDITOR_HK_COLLISION_TOGGLE_BLOCK),
+                stats->inspect_x, stats->inspect_z, stats->inspect_level, 0, message, sizeof(message));
+            Editor_UiStatus(ui, "Collision: %s", message);
+        }
+        break;
+    }
     case EDITOR_HK_VIEW_CLOSE_PANEL:
     {
         /* A panel under the pointer is open by definition, so the View

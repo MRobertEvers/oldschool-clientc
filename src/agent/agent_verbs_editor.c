@@ -26,6 +26,10 @@
 #include "editor/map_editor_app.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_view.h"
+#include "editor/editor_collision_view.h"
+#include "editor/editor_view_state.h"
+#include "world/map/collision_map.h"
+#include <rscache.h>
 #include "editor/live/live_panel.h"
 #include "editor/panels/edpanels.h"
 #include "input/torirs_input.h"
@@ -1059,6 +1063,322 @@ verb_camera(struct AgentCtx* ctx)
     return AGENT_VERB_DONE;
 }
 
+/* ---- the shared view state and the collision inspector (package V) ------------------------ */
+
+static void
+agent_write_view_state(
+    struct AgentJsonWriter* out,
+    struct App* app,
+    const struct EditorViewStateLink* link)
+{
+    const struct EditorViewState* st = &link->state;
+    int footprint[4] = { st->footprint_x0, st->footprint_z0, st->footprint_x1, st->footprint_z1 };
+    int focus[2] = { st->focus_x, st->focus_z };
+
+    AgentJsonW_KInts(out, "focus", focus, 2);
+    AgentJsonW_KInts(out, "footprint_chunks", footprint, 4);
+    AgentJsonW_KInt(out, "active_level", st->active_level);
+    AgentJsonW_KStr(out, "level_mode", EditorViewState_LevelModeName(st->level_mode));
+    AgentJsonW_KStr(out, "roof_mode", EditorViewState_RoofModeName(st->roof_mode));
+    AgentJsonW_KInt(out, "layer_bits", (long long)st->layers);
+    AgentJsonW_Key(out, "layers");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < EDITOR_VIEW_STATE_LAYER_COUNT; i++ )
+        if( st->layers & (1u << i) )
+            AgentJsonW_Str(out, EditorViewState_LayerName(i));
+    AgentJsonW_ArrEnd(out);
+    AgentJsonW_KBool(out, "follow", st->follow);
+    AgentJsonW_KBool(out, "grouped", link->grouped);
+    AgentJsonW_KInt(out, "serial", link->serial);
+    AgentJsonW_KInt(out, "publishes", link->publishes);
+    AgentJsonW_KInt(out, "adopted", link->adopted);
+    AgentJsonW_KInt(out, "roof_top", App_MapEditorViewRoofTop(app));
+    AgentJsonW_KInt(out, "level_mask", App_MapEditorViewMask(app));
+}
+
+static enum AgentVerbResult
+verb_view(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct EditorViewStateLink* link;
+    struct EditorViewState next;
+    struct AgentJsonWriter* out;
+    const char* text = NULL;
+    int value;
+    int got;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    link = App_MapEditorViewLink(ctx->app);
+    if( !link )
+    {
+        Agent_ReplyError(ctx, "this window has no editor session");
+        return AGENT_VERB_DONE;
+    }
+    next = link->state;
+    if( (got = Agent_ArgString(ctx, "level_mode", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        value = EditorViewState_LevelModeByName(text);
+        if( value < 0 )
+        {
+            Agent_ReplyError(ctx, "\"level_mode\" is all, active_only, active_and_below or as_in_game, not %s", text);
+            return AGENT_VERB_DONE;
+        }
+        next.level_mode = value;
+    }
+    if( (got = Agent_ArgString(ctx, "roof_mode", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        value = EditorViewState_RoofModeByName(text);
+        if( value < 0 )
+        {
+            Agent_ReplyError(ctx, "\"roof_mode\" is shown, hidden_above or as_in_game, not %s", text);
+            return AGENT_VERB_DONE;
+        }
+        next.roof_mode = value;
+    }
+    if( (got = Agent_ArgInt(ctx, "active_level", &value)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        if( value < 0 || value > 3 )
+        {
+            Agent_ReplyError(ctx, "\"active_level\" is 0..3, not %d", value);
+            return AGENT_VERB_DONE;
+        }
+        next.active_level = value;
+    }
+    if( (got = Agent_ArgString(ctx, "layer", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        uint32_t const bit = EditorViewState_LayerByName(text);
+        int on = -1;
+        if( !bit )
+        {
+            Agent_ReplyError(ctx, "\"layer\" names no layer: %s (terrain, locs, npcs, objs, collision, tile_grid, "
+                                  "chunk_grid, coll_walk_walls, coll_walk_locs, coll_walk_floor, coll_proj_walls, "
+                                  "coll_proj_locs, coll_sight, coll_tile_flags)",
+                text);
+            return AGENT_VERB_DONE;
+        }
+        if( Agent_ArgBool(ctx, "on", &on) < 0 )
+            return AGENT_VERB_DONE;
+        if( on < 0 )
+            next.layers ^= bit;
+        else if( on )
+            next.layers |= bit;
+        else
+            next.layers &= ~bit;
+    }
+    {
+        /* A window of squares to open beside what is open (x0,z0,x1,z1,
+         * square numbers): the loaded window the footprint and the
+         * collision rasters cover. */
+        int box[4];
+        int const have = Agent_ArgInts(ctx, "open_squares", box, 4);
+        if( have < 0 )
+            return AGENT_VERB_DONE;
+        if( have )
+        {
+            if( box[2] < box[0] || box[3] < box[1] || box[2] - box[0] > 3 || box[3] - box[1] > 3 )
+            {
+                Agent_ReplyError(ctx, "\"open_squares\" is x0,z0,x1,z1 spanning at most 4x4 squares");
+                return AGENT_VERB_DONE;
+            }
+            for( int mx = box[0]; mx <= box[2]; mx++ )
+                for( int mz = box[1]; mz <= box[3]; mz++ )
+                    Editor_UiOpenSquare(eui, mx, mz, "", -1, 1);
+        }
+    }
+    if( (got = Agent_ArgBool(ctx, "grouped", &value)) < 0 )
+        return AGENT_VERB_DONE;
+    /* Through the one writer, as a menu row would. */
+    (void)EditorViewStateLink_Set(link, &next);
+    if( got )
+        EditorViewStateLink_SetGrouped(link, value);
+    out = Agent_ReplyBegin(ctx);
+    agent_write_view_state(out, ctx->app, link);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
+static enum AgentVerbResult
+verb_collision(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    struct App* app = ctx->app;
+    struct EditorCollInspect inspect;
+    struct EditorViewStateLink* link;
+    struct AgentJsonWriter* out;
+    const struct AppCollOverlayStats* stats;
+    const char* action = NULL;
+    char message[192] = "";
+    int done = -1;
+    int index = 0;
+    int x = 0;
+    int z = 0;
+    int level = 0;
+    int got;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    link = App_MapEditorViewLink(app);
+    if( !link )
+    {
+        Agent_ReplyError(ctx, "this window has no editor session");
+        return AGENT_VERB_DONE;
+    }
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) )
+        return AGENT_VERB_DONE;
+    level = link->state.active_level;
+    if( Agent_ArgInt(ctx, "level", &level) < 0 || Agent_ArgInt(ctx, "index", &index) < 0 )
+        return AGENT_VERB_DONE;
+    if( level < 0 || level > 3 )
+    {
+        Agent_ReplyError(ctx, "\"level\" is 0..3, not %d", level);
+        return AGENT_VERB_DONE;
+    }
+    if( (got = Agent_ArgString(ctx, "action", &action)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got )
+    {
+        int kind = -1;
+        if( strcmp(action, "toggle_block") == 0 )
+            kind = 0;
+        else if( strcmp(action, "select_loc") == 0 )
+            kind = 1;
+        else if( strcmp(action, "open_record") == 0 )
+            kind = 2;
+        if( kind < 0 )
+        {
+            Agent_ReplyError(ctx, "\"action\" is toggle_block, select_loc or open_record, not %s", action);
+            return AGENT_VERB_DONE;
+        }
+        done = App_MapEditorCollisionAction(app, kind, x, z, level, index, message, sizeof(message));
+    }
+    if( !App_MapEditorCollisionInspect(app, x, z, level, &inspect) )
+    {
+        agent_reply_not_loaded(ctx, x, z);
+        return AGENT_VERB_DONE;
+    }
+    out = Agent_ReplyBegin(ctx);
+    if( done >= 0 )
+    {
+        AgentJsonW_KBool(out, "done", done);
+        AgentJsonW_KStr(out, "message", message);
+    }
+    {
+        int tile[3] = { inspect.x, inspect.z, inspect.level };
+        AgentJsonW_KInts(out, "tile", tile, 3);
+    }
+    AgentJsonW_KInt(out, "flags", inspect.flags);
+    AgentJsonW_KInt(out, "explained", inspect.explained);
+    AgentJsonW_KBool(out, "link_below", inspect.link_below);
+    AgentJsonW_KInts(out, "settings_by_cache_level", inspect.settings, 4);
+    AgentJsonW_KInts(out, "drawn_level_by_cache_level", inspect.drawn_level, 4);
+    AgentJsonW_KInts(out, "collision_level_by_cache_level", inspect.collision_level, 4);
+    AgentJsonW_KInt(out, "cache_level", inspect.cache_level);
+    AgentJsonW_KInt(out, "drawn_level", inspect.level);
+    AgentJsonW_KInt(out, "collision_level", inspect.level);
+    AgentJsonW_KInt(out, "terrain_block_cache_levels", inspect.terrain_block_levels);
+    AgentJsonW_KInt(out, "candidates", inspect.candidates);
+    AgentJsonW_Key(out, "contributors");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < inspect.contributor_count; i++ )
+    {
+        const struct EditorCollContributor* c = &inspect.contributors[i];
+        int at[3] = { c->loc.x, c->loc.z, c->loc.cache_level };
+        AgentJsonW_ObjBegin(out);
+        AgentJsonW_KInt(out, "loc_id", c->loc.loc_id);
+        AgentJsonW_KStr(out, "name", c->loc.name);
+        AgentJsonW_KInts(out, "at", at, 3);
+        AgentJsonW_KInt(out, "shape", c->loc.shape);
+        AgentJsonW_KInt(out, "rotation", c->loc.rotation);
+        AgentJsonW_KInt(out, "size_x", c->loc.size_x);
+        AgentJsonW_KInt(out, "size_z", c->loc.size_z);
+        AgentJsonW_KInt(out, "blockwalk", c->loc.blockwalk);
+        AgentJsonW_KInt(out, "blockrange", c->loc.blockrange);
+        AgentJsonW_KInt(out, "active", c->loc.active);
+        AgentJsonW_KInt(out, "breakroutefinding", c->loc.breakroutefinding);
+        AgentJsonW_KBool(out, "bridge_shifted", c->loc.link_below);
+        AgentJsonW_KInt(out, "collision_level", c->collision_level);
+        AgentJsonW_KInt(out, "bits", c->bits);
+        AgentJsonW_ObjEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    /* The square's raster against the collision map read directly, tile by
+     * tile, through collision_map.h's own masks: the two must agree. */
+    if( app->world && app->world->collision_maps[level] )
+    {
+        struct World* world = app->world;
+        struct CollisionMap* cm = world->collision_maps[level];
+        int direct[EDITOR_COLL_LAYER_COUNT] = { 0 };
+        int raster[EDITOR_COLL_LAYER_COUNT] = { 0 };
+        int square[2] = { x >> 6, z >> 6 };
+        int loaded = 0;
+        for( int tx = 0; tx < 64; tx++ )
+        {
+            for( int tz = 0; tz < 64; tz++ )
+            {
+                int const sx = square[0] * 64 + tx - world->_base_tile_x;
+                int const sz = square[1] * 64 + tz - world->_base_tile_z;
+                int f;
+                int settings;
+                int link_below;
+                if( sx < 0 || sz < 0 || sx >= world->_scene_size || sz >= world->_scene_size )
+                    continue;
+                loaded++;
+                f = collision_map_tile(cm, sx, sz);
+                link_below = (World_TileFlagGet(world, sx, sz, 1) & RSCACHE_FLOFLAG_LINK_BELOW) != 0;
+                settings = World_TileFlagGet(world, sx, sz, link_below && level < 3 ? level + 1 : level);
+                direct[EDITOR_COLL_LAYER_WALK_WALLS] += (f & 0xFF) != 0;
+                direct[EDITOR_COLL_LAYER_WALK_LOCS] += (f & COLL_FLAG_LOC) != 0;
+                direct[EDITOR_COLL_LAYER_WALK_FLOOR] += (f & COLL_FLAG_FLOOR_BLOCKED) != 0;
+                direct[EDITOR_COLL_LAYER_PROJ_WALLS] += (f & (COLL_FLAG_WALL_NORTH_WEST_PROJ | COLL_FLAG_WALL_NORTH_PROJ
+                                                                 | COLL_FLAG_WALL_NORTH_EAST_PROJ | COLL_FLAG_WALL_EAST_PROJ
+                                                                 | COLL_FLAG_WALL_SOUTH_EAST_PROJ | COLL_FLAG_WALL_SOUTH_PROJ
+                                                                 | COLL_FLAG_WALL_SOUTH_WEST_PROJ | COLL_FLAG_WALL_WEST_PROJ))
+                                                        != 0;
+                direct[EDITOR_COLL_LAYER_PROJ_LOCS] += (f & COLL_FLAG_LOC_PROJ_BLOCKER) != 0;
+                direct[EDITOR_COLL_LAYER_SIGHT] += (f & (COLL_FLAG_SIGHT_BLOCKED_NORTH | COLL_FLAG_SIGHT_BLOCKED_EAST
+                                                           | COLL_FLAG_SIGHT_BLOCKED_SOUTH | COLL_FLAG_SIGHT_BLOCKED_WEST))
+                                                  != 0;
+                direct[EDITOR_COLL_LAYER_TILE_FLAGS] += (settings & 0xF) != 0;
+                {
+                    uint32_t const cell = EditorColl_Cell(f, settings);
+                    for( int l = 0; l < EDITOR_COLL_LAYER_COUNT; l++ )
+                        raster[l] += EditorColl_CellIn(cell, (enum EditorCollLayer)l);
+                }
+            }
+        }
+        AgentJsonW_KInts(out, "square", square, 2);
+        AgentJsonW_KInt(out, "square_tiles_loaded", loaded);
+        AgentJsonW_KInts(out, "square_counts_raster", raster, EDITOR_COLL_LAYER_COUNT);
+        AgentJsonW_KInts(out, "square_counts_direct", direct, EDITOR_COLL_LAYER_COUNT);
+    }
+    stats = App_MapEditorCollisionStats();
+    AgentJsonW_Key(out, "overlay");
+    AgentJsonW_ObjBegin(out);
+    AgentJsonW_KInt(out, "items", stats->items);
+    AgentJsonW_KInt(out, "fills", stats->fills);
+    AgentJsonW_KInt(out, "strokes", stats->strokes);
+    AgentJsonW_KInt(out, "rasters", stats->rasters);
+    AgentJsonW_KInt(out, "truncated", stats->truncated);
+    AgentJsonW_KInt(out, "frame_us", stats->frame_us);
+    AgentJsonW_KInt(out, "raster_builds", stats->builds);
+    {
+        int at[3] = { stats->inspect_x, stats->inspect_z, stats->inspect_level };
+        AgentJsonW_KInts(out, "readout_tile", at, 3);
+    }
+    AgentJsonW_ObjEnd(out);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
+}
+
 /* ---- the table ---------------------------------------------------------------------------- */
 
 const struct AgentVerb g_agent_verbs_editor[] = {
@@ -1079,6 +1399,12 @@ const struct AgentVerb g_agent_verbs_editor[] = {
         "Click a world tile with the armed tool, after checking the editor hovers that tile under the pointer." },
     { "camera", "x z level yaw pitch zoom", AGENT_VERB_EDITOR, verb_camera,
         "The World camera's pose; with any argument, put it there (x, z: the tile to look at)." },
+    { "view", "level_mode roof_mode active_level layer on grouped open_squares", AGENT_VERB_EDITOR, verb_view,
+        "The shared view state (focus, footprint, active level, level and roof modes, layers, group); with "
+        "arguments, change it through its one writer." },
+    { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
+        "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
+        "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
     { NULL, NULL, 0, NULL, NULL },
 };
 
