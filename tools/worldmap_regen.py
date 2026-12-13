@@ -286,17 +286,37 @@ def regenerate_square(rev_tiles, rev_t, rev_l, w_t, w_l, symbols, report):
 
 # ---- the run -----------------------------------------------------------------
 
-def file_key(path, state_time):
-    """(size, mtime ns[, sha1 when the mtime is racy]) of `path`, or None."""
+def file_key(path, now):
+    """[size, mtime ns, sha1 or None] of `path`, or None when it is absent.
+    The hash is taken when the file changed within RACY_S of `now`: a later
+    write in the same timestamp tick would leave size and mtime as they were
+    (the packers' racy-file rule)."""
     try:
         st = os.stat(path)
     except OSError:
         return None
-    key = [st.st_size, st.st_mtime_ns]
-    if state_time is None or st.st_mtime >= state_time - RACY_S:
+    digest = None
+    if st.st_mtime >= now - RACY_S:
         with open(path, "rb") as f:
-            key.append(hashlib.sha1(f.read()).hexdigest())
-    return key
+            digest = hashlib.sha1(f.read()).hexdigest()
+    return [st.st_size, st.st_mtime_ns, digest]
+
+
+def file_same(path, stored):
+    """`path` is as `stored` (a file_key) says: same size and mtime, and the
+    same bytes when the stored key was racy."""
+    if stored is None:
+        return not os.path.exists(path)
+    try:
+        st = os.stat(path)
+    except OSError:
+        return False
+    if [st.st_size, st.st_mtime_ns] != stored[:2]:
+        return False
+    if stored[2] is None:
+        return True
+    with open(path, "rb") as f:
+        return hashlib.sha1(f.read()).hexdigest() == stored[2]
 
 
 def regenerate(content, world, state_path=None, everything=False, quiet=False):
@@ -305,12 +325,11 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
     geo_world = os.path.join(content, "worldmap", "geography", world)
     maps_world = os.path.join(content, "maps", world)
     state = {}
-    state_time = None
+    now = time.time()
     if state_path and not everything and os.path.isfile(state_path):
         try:
             with open(state_path, encoding="utf-8") as f:
                 state = json.load(f)
-            state_time = os.stat(state_path).st_mtime
         except (OSError, ValueError):
             state = {}
     identity = identity_squares(content, rev)
@@ -322,7 +341,7 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
     loc_inputs = [os.path.join(content, "configs", rev, "all.loc"),
                   os.path.join(content, "configs", world, "loc.names")] + \
         sorted(glob.glob(os.path.join(content, "configs", world, "*.loc")))
-    loc_key = [file_key(p, state_time) for p in loc_inputs]
+    loc_key = [file_key(p, now) for p in loc_inputs]
     wanted = set()
     for sq in squares:
         x, z = (int(v) for v in sq.split("_"))
@@ -335,10 +354,11 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
             report["not_on_map"] += 1
             continue
         wanted.add(name)
-        key = [file_key(p, state_time) for p in inputs] + loc_key
+        paths = inputs + loc_inputs
         out_path = os.path.join(geo_world, name)
         prior = state.get(sq)
-        if prior and prior["key"] == key and prior["out"] == (file_key(out_path, None) if os.path.isfile(out_path) else None):
+        if prior and prior.get("paths") == paths and all(file_same(p, k) for p, k in zip(paths, prior["key"])) \
+                and file_same(out_path, prior["out"]):
             new_state[sq] = prior
             report["unchanged"] += 1
             continue
@@ -365,7 +385,8 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
                 report["written"] += 1
             else:
                 report["same"] += 1
-        new_state[sq] = {"key": key, "out": file_key(out_path, None) if os.path.isfile(out_path) else None}
+        new_state[sq] = {"paths": paths, "key": [file_key(p, now) for p in inputs] + loc_key,
+                         "out": file_key(out_path, now)}
     # A world copy whose square is no longer the world's (or no longer on the map).
     if os.path.isdir(geo_world):
         for path in glob.glob(os.path.join(geo_world, "worldmapgeo_*.wmg")):
