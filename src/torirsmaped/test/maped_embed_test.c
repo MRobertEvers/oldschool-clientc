@@ -35,7 +35,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#if !defined(_WIN32)
 #include <sys/wait.h>
+#endif
 #include <unistd.h>
 #include <string.h>
 
@@ -197,6 +199,7 @@ asking_on_state(
     Editor_HostCatalogRecordFree(&record);
 }
 
+#if !defined(_WIN32)
 /* 1 when, in a child, a catalog request from inside `viewer`'s drain of a
  * state fact `controller` published aborts (SIGABRT). */
 static int
@@ -229,6 +232,7 @@ aborts_asking_in_drain(
     waitpid(pid, &status, 0);
     return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
 }
+#endif
 
 static int
 open_square_into(
@@ -1950,7 +1954,16 @@ main(
 
         /* A state fact published by the controller reaches the viewer's
          * drain; a handler that asks the catalog there aborts. */
+#if defined(_WIN32)
+        /* The abort must happen in a copy of this process that holds the same
+         * embedded server and links (fork), so the parent can check its own
+         * link afterwards; Windows has no fork, and a fresh process holds
+         * neither. Linux and macOS run it. */
+        printf("maped_embed_test: SKIPPED on Windows: the drain-abort check (needs fork)\n");
+        (void)asking_on_state;
+#else
         check(aborts_asking_in_drain(&a, &a2), "a request from inside the fact drain aborts");
+#endif
         drain(&a, &ma);
         check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARP, 29, "", &record)
                   == EDITOR_HOST_OK,
