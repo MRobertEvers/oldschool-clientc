@@ -11,10 +11,15 @@
 # unsaved put over a world script is staged where the list reads it; a world
 # with no scripts.sources is refused.
 #
-#   maped_script_check_test.sh <maped_script_check> <scratch-dir>
+#   maped_script_check_test.sh <maped_script_check> <scratch-dir> [<sh_script_exe>]
+#
+# The third argument, on Windows: a program that runs the script named like
+# itself without .exe (platform/test/sh_script_exe.c), copied beside the fake
+# so the tool starts an .exe, as CreateProcess needs.
 set -u
 tool="$1"
 t="$2"
+shim="${3:-}"
 fails=0
 checks=0
 
@@ -69,8 +74,13 @@ echo "sscompile: $n compiled, 0 reused"
 exit $bad
 EOF
 chmod +x "$t/fake_sscompile"
+ssc="$t/fake_sscompile"
+if [ -n "$shim" ]; then
+    cp "$shim" "$t/fake_sscompile.exe"
+    ssc="$t/fake_sscompile.exe"
+fi
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work")
+out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 1 ]
 check $? "an unsaved script with an error exits 1 (exit $code)"
@@ -83,14 +93,14 @@ check $? "the last line is the summary"
 [ -z "$(find "$t/work/puts" -type f)" ]
 check $? "the put is gone once staged"
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work")
+out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 0 ]
 check $? "the next run reads the disk's script and is clean (exit $code)"
 echo "$out" | tail -n 1 | grep -q '^check: ok, '
 check $? "and says ok"
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/content/work")
+out=$("$tool" "$ssc" "$t/content" "$t/content/work")
 code=$?
 [ "$code" = 2 ]
 check $? "a work dir inside the content tree is refused (exit $code)"
@@ -108,12 +118,12 @@ printf '[proc,tw_x]\nmes2("world");\n' > "$t/content/server/scripts/tw/x/scripts
 printf '// tw compiles the official scripts, then its own folder.\nserver/scripts/osrs243/\nserver/scripts/tw/\n' \
     > "$t/content/pack/tw/scripts.sources"
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work")
+out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 0 ]
 check $? "without --world the tree's walk skips the world's .revision folder: clean (exit $code)"
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t" \
+out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t" \
     --pack "$t/content/configs/tw")
 code=$?
 [ "$code" = 1 ]
@@ -128,20 +138,23 @@ grep -q -- "--content-root $t/work/world_tw " "$t/work/world_tw/args"
 check $? "read under the world's stage, never the content tree"
 grep -q -- "--pack $t/content/pack/t --pack $t/content/configs/tw" "$t/work/world_tw/args"
 check $? "against the world's packs, in order"
-grep -q -- "--component-root $(cd "$t/content" && pwd -P)" "$t/work/world_tw/args"
+# The tool resolves the tree; Git Bash's pwd -W says it the way a Windows
+# program does (C:/...), pwd -P elsewhere.
+real_content="$(cd "$t/content" && { pwd -W 2>/dev/null || pwd -P; })"
+grep -q -- "--component-root $real_content" "$t/work/world_tw/args"
 check $? "with the tree's interfaces"
 echo "$out" | grep -q 'osrs243/areas/x/scripts/hans.rs2'
 check $((1 - $?)) "the official script, fixed on disk, is compiled clean"
 
 printf '[proc,tw_x]\nmes("world");\n' > "$t/work/puts/tw/x/scripts/x.rs2"
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t")
+out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t")
 code=$?
 [ "$code" = 0 ]
 check $? "an unsaved fix of the world's script is staged where the list reads it (exit $code)"
 echo "$out" | grep -qx 'check: 1 unsaved script(s) over the stage'
 check $? "and is said"
 
-out=$("$tool" "$t/fake_sscompile" "$t/content" "$t/work" --world nope --pack "$t/content/pack/t")
+out=$("$tool" "$ssc" "$t/content" "$t/work" --world nope --pack "$t/content/pack/t")
 code=$?
 [ "$code" = 2 ]
 check $? "a world with no scripts.sources is refused (exit $code)"

@@ -57,7 +57,6 @@ test-launch-sessions fast
   windows absent
 test-torirsmaped-embed fast
 test-maped-script-check fast
-  windows skip
 test-agent-json fast
 test-editor-views fast
   windows skip
