@@ -458,6 +458,11 @@ main(
 #endif
     signal(SIGTERM, daemon_on_stop);
     signal(SIGINT, daemon_on_stop);
+#ifdef SIGHUP
+    /* The terminal or the shell that started it went away: close as for
+     * SIGTERM, or the session's game server outlives it as an orphan. */
+    signal(SIGHUP, daemon_on_stop);
+#endif
 
     /* Bound before the tree is opened (the header's rule); the listener
      * touches the server only from its first poll. */

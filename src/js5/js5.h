@@ -191,6 +191,10 @@ struct Js5Progress
 {
     enum Js5State state;
     enum Js5Error last_error;
+    /** What the last terminal error was about: an archive and group (255,
+     *  <archive> for a reference table), -1 when there is no error. */
+    int error_archive;
+    int error_group;
     uint16_t current_port;
     uint8_t handshake_status;
     uint8_t xor_key;

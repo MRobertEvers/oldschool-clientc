@@ -167,6 +167,16 @@ session_boot_service(struct ToriRSMapEd* maped)
             session_launch(maped);
             return;
         }
+        /* A read-only session writes nothing, and a pair build regenerates
+         * pack/<world>/ in the content tree: it runs on a pair some other
+         * session built, or not at all. */
+        if( maped->session_info->read_only )
+        {
+            session_say(maped, "read-only: this revconfig has no pair built in this session folder, so no game "
+                               "server starts (open it writable once, or Submit there)");
+            maped->session_boot = SESSION_BOOT_DONE;
+            return;
+        }
         {
             enum EditorHost_Status status;
             int holder = 0;

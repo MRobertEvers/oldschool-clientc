@@ -22,6 +22,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const vscode = require('vscode');
+const mapedClient = require('./maped_client');
 
 const SELECTOR = [{ language: 'runescript' }, { language: 'runeconfig' }];
 
@@ -905,6 +906,24 @@ class TorirsAdapter {
   }
 
   handleMessage(message) {
+    // The repack on launch asked of the session's editor server directly
+    // (maped_client.js): the server is told not to relay it, the attach goes
+    // first (so breakpoints can bind against what runs), and its answer is
+    // held until the Submit the extension queued has ended.
+    if (message.type === 'request' && (message.command === 'attach' || message.command === 'launch')
+        && this.config.mapedPort && this.config.repack !== false) {
+      const args = Object.assign({}, message.arguments || {}, { repack: false });
+      this.directSeq = message.seq;
+      this.direct = mapedClient.submitForDebugger({
+        host: this.config.host || '127.0.0.1',
+        port: this.config.mapedPort,
+        everything: this.config.repack === 'everything',
+        onLine: (line) => this.emitter.fire({ type: 'event', event: 'output', seq: 0,
+          body: { category: 'console', output: `[editor] ${line}\n` } }),
+      }).catch((err) => ({ outcome: 'editorGone', message: err.message }));
+      this.write(Object.assign({}, message, { arguments: args }));
+      return;
+    }
     if (message.type === 'request' && message.command === 'setBreakpoints') {
       const source = message.arguments && message.arguments.source;
       if (source && source.path) this.breakpoints.set(source.path, JSON.parse(JSON.stringify(message.arguments)));
@@ -942,6 +961,23 @@ class TorirsAdapter {
       // The relay's own requests are answered to the relay.
       if (message.type === 'response' && message.request_seq > RELAY_SEQ_BASE) continue;
       if (message.type === 'event' && message.event === 'torirs/scriptsReloaded') this.resendBreakpoints();
+      if (message.type === 'response' && this.direct && message.request_seq === this.directSeq) {
+        const held = message;
+        const direct = this.direct;
+        this.direct = null;
+        direct.then((repack) => {
+          held.body = Object.assign({}, held.body || {}, { repack });
+          // As the relay answers (§10.1): a failed, handed-back, refused or
+          // cancelled repack refuses the launch.
+          if (['failed', 'handedBack', 'restartNeeded', 'cancelled'].includes(repack.outcome) && held.success) {
+            held.success = false;
+            held.message = repack.message || `the scripts repack ended ${repack.outcome}`;
+          }
+          repackAnswered(this.config, held);
+          this.emitter.fire(held);
+        });
+        continue;
+      }
       if (message.type === 'response' && (message.command === 'attach' || message.command === 'launch'))
         repackAnswered(this.config, message);
       this.emitter.fire(message);
@@ -1128,6 +1164,13 @@ function registerDebugger(context) {
             config.port = state.debug.port;
             if (config.token === undefined && state.debug.token) config.token = state.debug.token;
             if (!config.localRoot) config.localRoot = state.content_root;
+            // The repack goes to the session's editor server itself when it
+            // answers (docs/SCRIPT_DEBUGGER.md §10.1); else the game server
+            // relays it.
+            const maped = state.ports && state.ports.maped;
+            if (maped && config.mapedPort === undefined
+                && await mapedClient.reachable(config.host || '127.0.0.1', maped))
+              config.mapedPort = maped;
           }
         }
         config.host = config.host || '127.0.0.1';

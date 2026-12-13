@@ -125,6 +125,9 @@ struct Js5Client
 
     enum Js5State state;
     enum Js5Error last_error;
+    /* The archive and group the terminal error was about (-1: none). */
+    int error_archive;
+    int error_group;
     uint8_t handshake_status;
     uint8_t xor_key;
     uint16_t current_port;
@@ -428,6 +431,8 @@ js5_terminal_error(
         client->stream = NULL;
     }
     client->last_error = error;
+    client->error_archive = archive;
+    client->error_group = group;
     client->state = JS5_STATE_FAILED;
     js5_completion_push(
         client,
@@ -2144,6 +2149,8 @@ Js5ClientGetProgress(const struct Js5Client* client, struct Js5Progress* progres
     assert(client);
     progress->state = client->state;
     progress->last_error = client->last_error;
+    progress->error_archive = client->last_error != JS5_ERROR_NONE ? client->error_archive : -1;
+    progress->error_group = client->last_error != JS5_ERROR_NONE ? client->error_group : -1;
     progress->current_port = client->current_port;
     progress->handshake_status = client->handshake_status;
     progress->xor_key = client->xor_key;
