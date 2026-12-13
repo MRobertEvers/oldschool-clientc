@@ -2650,6 +2650,76 @@ note_lane_writes(
         maped->lane_writes_all++;
 }
 
+/*
+ * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
+ * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
+ * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- or a frame number). A
+ * test hook: it proves the editor window keeps drawing while its server is
+ * slow (editor_host.h, "requests that do not wait"). In an embedded server
+ * the sleep is the window's own, as every embedded request's work is.
+ */
+static int
+test_delay_ms(uint32_t type)
+{
+    static const struct
+    {
+        const char* name;
+        uint32_t type;
+    } names[] = {
+        { "SAVE_ALL", TORIRSMAPED_REQ_SAVE_ALL },
+        { "SAVE", TORIRSMAPED_REQ_SAVE },
+        { "CATALOG_QUERY", TORIRSMAPED_REQ_CATALOG_QUERY },
+        { "CATALOG_RECORD", TORIRSMAPED_REQ_CATALOG_RECORD },
+        { "DOC_OPEN", TORIRSMAPED_REQ_DOC_OPEN },
+        { "SQUARE_OPEN", TORIRSMAPED_REQ_SQUARE_OPEN },
+        { "CMD", TORIRSMAPED_REQ_CMD },
+        { "UNDO", TORIRSMAPED_REQ_UNDO },
+    };
+    const char* spec = getenv("TORIRSMAPED_TEST_DELAY");
+    const char* at;
+
+    if( !spec || !spec[0] )
+        return 0;
+    for( at = spec; *at; )
+    {
+        const char* colon = strchr(at, ':');
+        const char* comma;
+        size_t name_length;
+        uint32_t named = 0;
+
+        if( !colon )
+            return 0;
+        name_length = (size_t)(colon - at);
+        if( at[0] >= '0' && at[0] <= '9' )
+            named = (uint32_t)atoi(at);
+        else
+            for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
+                if( strlen(names[i].name) == name_length && strncmp(names[i].name, at, name_length) == 0 )
+                    named = names[i].type;
+        if( named == type )
+            return atoi(colon + 1);
+        comma = strchr(colon, ',');
+        if( !comma )
+            return 0;
+        at = comma + 1;
+    }
+    return 0;
+}
+
+static void
+test_delay(uint32_t type)
+{
+    int const ms = test_delay_ms(type);
+    struct timespec ts;
+
+    if( ms <= 0 )
+        return;
+    fprintf(stderr, "torirsmaped: TORIRSMAPED_TEST_DELAY: request %u answered %d ms late\n", type, ms);
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (long)(ms % 1000) * 1000000L;
+    nanosleep(&ts, NULL);
+}
+
 static void
 handle_frame(
     struct ToriRSMapEdSession* session,
@@ -2663,6 +2733,7 @@ handle_frame(
     assert(session);
     assert(maped);
     assert(maped->open);
+    test_delay(type);
 
     note_lane_writes(maped, type);
     switch( type )

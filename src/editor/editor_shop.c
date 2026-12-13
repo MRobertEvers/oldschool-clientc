@@ -913,7 +913,8 @@ Editor_ShopCheck(
     assert(out || max == 0);
 
     if( !Editor_ShopKeyValid(shop->key) )
-        shop_issue(out, max, &count, "The shop key '%s' is not 1-41 of a-z, 0-9 and _.", shop->key);
+        shop_issue(out, max, &count, "The shop key '%s' is not 1-%d of a-z, 0-9 and _.", shop->key,
+            EDITOR_SHOP_KEY_MAX - 1);
     if( shop->owner_count == 0 )
         shop_issue(out, max, &count, "No owner npc: nobody opens the shop (pick one).");
     for( int i = 0; i < shop->owner_count; i++ )

@@ -249,6 +249,17 @@ struct Editor_CatalogModel
      *  (TORIRS_CATALOG_STATS=1 prints each one). */
     double last_query_ms;
     double last_record_ms;
+
+    /* The CATALOG_QUERY in flight (Editor_HostMapEdCatalogQueryBegin): the
+     * panel keeps drawing what it holds while the server answers, and the
+     * answer lands on a later Refresh. What it asked, so an answer to a
+     * question the user has since changed is dropped, not shown. */
+    uint32_t ask_ticket;
+    uint32_t ask_page;
+    uint32_t ask_kind;
+    uint32_t ask_page_size;
+    char ask_filter[EDITOR_CATALOG_FILTER_MAX];
+    double ask_t0;
 };
 
 /** Wall clock in ms (the stats lines and the panel's frame meter). */
@@ -266,9 +277,21 @@ Editor_CatalogModelInit(
     uint32_t kind,
     uint32_t page_size);
 
-/** Frees the held answers. NULL-tolerant. */
+/** Frees the held answers. NULL-tolerant. A query still in flight must have
+ *  been let go first (Editor_CatalogModelCancel). */
 void
 Editor_CatalogModelFree(struct Editor_CatalogModel* model);
+
+/** Let go of the query in flight, if any (its answer is thrown away). */
+void
+Editor_CatalogModelCancel(
+    struct Editor_CatalogModel* model,
+    struct EditorHost* host);
+
+/** 1 while a CATALOG_QUERY is in flight: the panel says "loading" when it
+ *  holds no answer yet. */
+int
+Editor_CatalogModelAsking(const struct Editor_CatalogModel* model);
 
 /** Want `kind` and `filter`. A kind change goes back to page 0 and asks at
  *  once; a filter change goes back to page 0 and settles first. Returns 1

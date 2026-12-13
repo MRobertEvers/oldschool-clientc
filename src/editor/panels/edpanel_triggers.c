@@ -3149,6 +3149,23 @@ links_open(
     enum EditorHost_Status status;
 
     command[0] = '\0';
+#if defined(__EMSCRIPTEN__)
+    /* On the web the file opens in the page's Script panel on the editor
+     * server's document itself: nothing to save first, nothing to hand out
+     * of a lane (editor_host_local.c, Editor_HostLocalOpenAt). */
+    (void)self;
+    (void)path;
+    (void)on_disk;
+    status = Editor_HostLocalOpenAt(NULL, content_rel, line, 1, dry_run, command, command_size);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(why, why_size, "this page has no Script panel (it is not a map editor on the daemon)");
+        return 0;
+    }
+    if( !dry_run )
+        Editor_UiLog(ui, "editor: open in the Script panel: %s:%d", content_rel, line);
+    return 1;
+#endif
     if( !dry_run && strncmp(content_rel, "server/scripts/", 15) == 0 )
     {
         struct Editor_TextDoc* doc = triggers_doc(ui, content_rel + 15);

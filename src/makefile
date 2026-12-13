@@ -2036,6 +2036,20 @@ WEB_PLUGIN_CHROME_FONT = $(wildcard $(REPO_ROOT)/res/plugin_chrome/font/*)
 # The account site's art (website_site.c, website_gate.c's sign-in page):
 # tools/site_art/build_site_art.py writes it, served as /site-art/<name>.
 WEB_SITE_ART = $(wildcard $(SRC_DIR)/websiteserver/site/art/*)
+# The map editor's Script panel (web/script_panel.mjs, design "Editing rs2 in
+# the browser"): CodeMirror 6 and web-tree-sitter, vendored as built files
+# (web/vendor/README.md), and the two grammars compiled to wasm with their
+# highlight queries beside them in build-web/script/.
+WEB_ASSETS += $(SRC_DIR)/web/script_panel.html $(SRC_DIR)/web/script_panel.mjs \
+	$(SRC_DIR)/web/script_highlight.mjs $(SRC_DIR)/web/maped_wire.mjs
+WEB_VENDOR = $(SRC_DIR)/web/vendor/codemirror.bundle.mjs $(SRC_DIR)/web/vendor/web-tree-sitter.js \
+	$(SRC_DIR)/web/vendor/web-tree-sitter.wasm
+SCRIPT_GRAMMARS_OUT = $(REPO_ROOT)/build/script_grammars
+SCRIPT_GRAMMAR_WASM = $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm
+SCRIPT_GRAMMAR_SRCS = $(wildcard $(REPO_ROOT)/tools/tree-sitter-runescript/grammar.js \
+	$(REPO_ROOT)/tools/tree-sitter-runescript/src/*.c $(REPO_ROOT)/tools/tree-sitter-runescript/src/*.json \
+	$(REPO_ROOT)/tools/tree-sitter-runeconfig/grammar.js $(REPO_ROOT)/tools/tree-sitter-runeconfig/src/*.c \
+	$(REPO_ROOT)/tools/tree-sitter-runeconfig/src/*.json)
 ifeq ($(MEMTRACE),1)
 WEB_ASSETS += $(REPO_ROOT)/tools/memtrace/viewer.html
 endif
@@ -2127,7 +2141,28 @@ $(OBJ_DIR)/hiscores_server: $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) | $(OB
 	$(CC) $(CFLAGS) -o $@ $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) -lm $(IO_SERVER_SOCKET_LIBS)
 	@echo "built $@"
 
-web: servers
+# The grammars as wasm, rebuilt when a grammar changes, by the recipe
+# tools/runescript-lsp owns (grammars-wasm: tree-sitter-cli through npx). No
+# CLI is a failed build, not a page without colour.
+$(SCRIPT_GRAMMAR_WASM) &: $(SCRIPT_GRAMMAR_SRCS)
+	@command -v npx >/dev/null 2>&1 || { echo "script-grammars: no npx on PATH: the Script panel's highlighting needs the tree-sitter CLI (Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install Node, or build without the web target."; exit 1; }
+	@mkdir -p $(SCRIPT_GRAMMARS_OUT)
+	$(MAKE) -C $(REPO_ROOT)/tools/runescript-lsp grammars-wasm WASM_OUT=$(SCRIPT_GRAMMARS_OUT) \
+		|| { echo "script-grammars: the tree-sitter CLI did not build the grammars (see above): the Script panel would have no highlighting, so the web build stops here"; exit 1; }
+	@test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm && test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm \
+		|| { echo "script-grammars: the CLI ran but left no wasm in $(SCRIPT_GRAMMARS_OUT)"; exit 1; }
+
+# The Script panel's files in build-web/: vendored runtime, grammars, queries.
+.PHONY: script-grammars web-script-panel
+script-grammars: $(SCRIPT_GRAMMAR_WASM)
+web-script-panel: script-grammars
+	@mkdir -p $(REPO_ROOT)/build-web/vendor $(REPO_ROOT)/build-web/script
+	@cp $(WEB_VENDOR) $(REPO_ROOT)/build-web/vendor/
+	@cp $(SCRIPT_GRAMMAR_WASM) $(REPO_ROOT)/build-web/script/
+	@cp $(REPO_ROOT)/tools/tree-sitter-runescript/queries/highlights.scm $(REPO_ROOT)/build-web/script/runescript.highlights.scm
+	@cp $(REPO_ROOT)/tools/tree-sitter-runeconfig/queries/highlights.scm $(REPO_ROOT)/build-web/script/runeconfig.highlights.scm
+
+web: servers web-script-panel
 	$(MAKE) PLATFORM=web OPT=1 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
@@ -2144,7 +2179,7 @@ web: servers
 	@echo "built $(REPO_ROOT)/build-web/torirs.js â run it with:"
 	@echo "  ./src/build/io_server --manifest <boot.ini> --root build-web"
 
-web-debug: servers
+web-debug: servers web-script-panel
 	$(MAKE) PLATFORM=web OPT=0 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
@@ -6261,6 +6296,14 @@ test-web-channel:
 	$(MAKE) test-web-cache-invalidate
 	$(MAKE) test-web-derived
 	$(MAKE) test-chrome-web-skin
+
+# The map editor's Script panel (web/script_panel.mjs): its maped frames, the
+# splitting of an edit into TEXT_SPLICEs, the copy hash, and (with the
+# grammars built: script-grammars) the highlight query and an incremental
+# reparse. Node only.
+.PHONY: test-web-script-panel
+test-web-script-panel:
+	node web/test/script_panel_wire_test.mjs
 
 # The CS2 jit pack in the browser (docs/CS2_JIT.md 4.6): the web IO
 # executor's DERIVED_READ / _WRITE kinds against a stub heap, and the derived

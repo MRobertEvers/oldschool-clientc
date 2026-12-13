@@ -436,6 +436,12 @@ EditorView_AppFrame(struct App* app)
                 &app->dev_overlay->ui, app_mapeditor_state(app)->view.view.toolbar.panel, body.x + pad, body.y + pad);
     }
 
+    /* The shared view state changed elsewhere (another window, a hotkey):
+     * the toolbar's level and layer checks follow it. */
+    if( EditorView_SyncFromViewState(&app_mapeditor_state(app)->view.view)
+        && app_mapeditor_state(app)->view.view.toolbar.built )
+        EditorView_ToolbarRefresh(&app_mapeditor_state(app)->view.view, &app->dev_overlay->ui);
+
     /* The frame's one activation is ours while the panels are hidden; once
      * they show, their dispatcher drains it and offers it back. */
     if( !app->map_editor->editor_panel.visible )

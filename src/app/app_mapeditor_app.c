@@ -375,7 +375,13 @@ app_map_editor_side_app_frame(
      * table claims (Ctrl+S) must be withheld from the manifest's debug
      * hotkeys the overlay, the loc editor and the camera read below, and its
      * keys are marked consumed for the world hotkeys (app_editor_hotkeys.c). */
-    if( phase == SIDE_APP_PHASE_FIRST_KEYS )
+    /* The editor server, starting as its own process: the editor opens on
+     * the frame it answers (app.c app_editor_child_poll). */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS && !app->map_editor )
+        app_editor_child_poll(app);
+    /* No session yet (its server still starting) or none at all (it never
+     * answered): app_editor_hotkeys_frame reads the session's state first. */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS && app->map_editor )
         app_editor_hotkeys_frame(app, input);
     else if( phase == SIDE_APP_PHASE_POINTER_LATCHED && app->map_editor )
         app_map_editor_side_app_pointer_latched(app, input);
@@ -396,6 +402,9 @@ app_map_editor_side_app_pointer_latched(
      * they queue (a picker zoom, a Preview orbit) drain in it. */
     app_map_editor_gestures(app, input);
     Editor_PanelTick(&app->map_editor->editor_panel, app);
+    /* The shared view state: the World camera's focus, the Vis row and the
+     * tile grid in step with it, its publish (editor_view_state.h). */
+    app_map_editor_view_frame(app);
     app_map_editor_world_click(app, input);
     {
         uint64_t const t_hover = FrameStats_Now();
@@ -436,6 +445,10 @@ app_map_editor_side_app_world_overlay(
 
     assert(self == app);
     (void)self;
+    /* The view state's layers (collision, chunk grid, legend, inspector):
+     * every editor window, a viewer whose panels are hidden too. Under the
+     * selection, which is pushed after them. */
+    app_overlay_build_editor_view_layers(app);
     app_overlay_build_editor_selection(app);
 }
 

@@ -155,6 +155,9 @@ on_state(
         watch->watch_last_count = count;
         watch->watch_last_value0 = count > 0 ? values[0] : 0;
     }
+    /* The client's dispatcher (app_editor_on_state) hands the view state to
+     * the session's link first. */
+    (void)EditorViewStateLink_OnFact(&watch->view->editor->view_state, key, values, count);
     EditorView_OnState(watch->view, key, values, count);
 }
 
@@ -569,6 +572,41 @@ test_three_connections(
             "a widget that is not the toolbar's is left alone");
         check(EditorView_ToolbarActivate(view, &g_ui, -1) == EDITOR_VIEW_ACTION_NONE,
             "no activation is no action");
+    }
+
+    /* ---- the shared view state: one key, through the server's relay -------- */
+
+    {
+        struct EditorViewState next = g_ed[0].view_state.state;
+        uint32_t const a_adopted = g_ed[0].view_state.adopted;
+
+        next.layers |= EDITOR_VIEW_STATE_LAYER_COLLISION | EDITOR_VIEW_STATE_LAYER_COLL_SIGHT;
+        next.level_mode = EDITOR_VIEW_LEVEL_ACTIVE_ONLY;
+        next.active_level = 2;
+        next.focus_x = 3222;
+        next.focus_z = 3218;
+        check(EditorViewStateLink_Set(&g_ed[0].view_state, &next), "A's writer takes a new view state");
+        check(EditorViewStateLink_Tick(&g_ed[0].view_state, &g_ed[0], now_ms()), "and publishes it");
+        pump_all(3);
+        check(EditorViewState_Equal(&g_ed[1].view_state.state, &next)
+                  && EditorViewState_Equal(&g_ed[2].view_state.state, &next),
+            "B and C draw the level, roofs and layers A set (one key through the relay)");
+        check(g_ed[0].view_state.adopted == a_adopted, "A ignores its own echo");
+        check(EditorView_SyncFromViewState(&g_views[1]) && g_views[1].level_cap == 2 && g_views[1].level_solo
+                  && EditorView_LevelMask(&g_views[1]) == 0x4,
+            "B's toolbar mirrors it: level 2 alone");
+
+        /* C leaves the group: A's next change passes it by. */
+        EditorViewStateLink_SetGrouped(&g_ed[2].view_state, 0);
+        next.roof_mode = EDITOR_VIEW_ROOF_HIDDEN_ABOVE;
+        EditorViewStateLink_Set(&g_ed[0].view_state, &next);
+        (void)EditorViewStateLink_Tick(&g_ed[0].view_state, &g_ed[0], now_ms());
+        pump_all(3);
+        check(g_ed[1].view_state.state.roof_mode == EDITOR_VIEW_ROOF_HIDDEN_ABOVE
+                  && g_ed[2].view_state.state.roof_mode == EDITOR_VIEW_ROOF_SHOWN,
+            "a view out of the group keeps its own state");
+        EditorViewStateLink_SetGrouped(&g_ed[2].view_state, 1);
+        check(EditorViewState_Equal(&g_ed[2].view_state.state, &next), "and takes the group's on rejoining");
     }
 
     /* ---- a connection that leaves takes its camera with it ---------------- */

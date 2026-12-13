@@ -18,11 +18,16 @@
 
 #include "app/app_internal.h"
 #include "app/app_editor_campath.h"
+#include "app/app_mapeditor_state.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_collision_view.h"
+#include "editor/editor_view_state.h"
 #include "editor/editor_view.h"
 #include "editor/loc_editor_selection.h"
 #include "editor/builder/builder_panels.h"
 #include "editor/panels/edpanel_common.h"
+#include "editor/panels/edpanel_ops.h"
+#include "torirsmaped/torirs_maped_catalog.h"
 #include "editor/panels/edpanels.h"
 #include "engine/world_builder/edit/world_edit.h"
 #include "mem/torirs_mem.h"
@@ -1746,4 +1751,1295 @@ app_overlay_build_editor_selection(struct App* app)
             APP_OUTLINE_COLOR_EDITOR_SELECT,
             APP_OVERLAY_SEGMENT_WIDTH);
     }
+}
+
+/* ==== the shared view state and the collision layers ======================
+ *
+ * editor/editor_view_state.h is the state and its one writer path;
+ * editor/editor_collision_view.h the rasters and the inspector. What is the
+ * App's: reading the World camera into focus and footprint, keeping the Vis
+ * row and the tile grid in step with the state, the painter's level mask and
+ * kind filter, and drawing the layers.
+ *
+ * WHY OVERLAY ITEMS, MERGED. The renderer offers no texture or per-tile tint
+ * over terrain: every world overlay item is a flat screen-space primitive
+ * (a line, a filled convex polygon), and the only per-draw recolour hook
+ * (torirs_frame_flat.u.h) replaces a model's colours outright and would put
+ * terrain back on the dynamic path on every GPU lane. A raster here is
+ * therefore drawn by MERGING its cells: equal fills into rectangles of up to
+ * APP_COLL_MERGE tiles a side (one 4-point polygon each, so a rectangle
+ * still sits on the terrain's slope within a chunk), wall edges into
+ * collinear runs of the same length (one segment each), over the tiles the
+ * painter draws only. It stops at APP_COLL_BUDGET items so the previews and
+ * the selection drawn after it always fit the 2,048-item stage.
+ */
+
+enum
+{
+    /** Longest merged stroke run, tiles: a chunk, so a stroke follows the
+     *  ground's slope chunk by chunk. */
+    APP_COLL_MERGE = 8,
+    /** Longest merged fill side, tiles: two chunks. A fill costs six items
+     *  (a 4-point polygon) against a stroke's one, so fills merge further;
+     *  a 16-tile quad still sits on Lumbridge-like ground within a few
+     *  units. */
+    APP_COLL_FILL_MERGE = 16,
+    /** Of the layers' budget, the share fills may take: walls are the
+     *  thinner, more telling half and must not be starved by floor. */
+    APP_COLL_FILL_SHARE_PCT = 55,
+    /** World overlay items the layers may fill up to (of 2,048). */
+    APP_COLL_BUDGET = 1500,
+    /** Fill transparency (0 opaque, 255 invisible). */
+    APP_COLL_FILL_TRANS = 150,
+    APP_COLL_FLAGS_TRANS = 185,
+    /** How far each stroke kind sits inside its tile (fine units): walk on
+     *  the edge, projectile and sight further in, so three layers on one
+     *  edge read as three lines and the side that carries the bit shows. */
+    APP_COLL_INSET_WALK = 10,
+    APP_COLL_INSET_PROJ = 26,
+    APP_COLL_INSET_SIGHT = 42,
+    /** The chunk grid's reach round the focus, tiles. */
+    APP_CHUNK_GRID_REACH = 32,
+};
+
+#define APP_CHUNK_GRID_COLOR 0xFF90F090u
+#define APP_COLL_LEGEND_BG 0xFF101010u
+
+static struct AppCollOverlayStats s_coll_stats = { .inspect_x = -1, .inspect_z = -1, .inspect_level = -1 };
+/** Where this frame's fills must stop (the stage count), set per frame. */
+static int s_coll_fill_limit = APP_COLL_BUDGET;
+
+/* What the frame last saw of the panels' level and grid state, and of the
+ * world, so only an edge on one side is written to the other. One World per
+ * process, so file statics. */
+static struct
+{
+    int valid;
+    int edit_level;
+    int vis_level;
+    int vis_solo;
+    int tile_grid;
+    uint32_t serial;
+    uint32_t layers;
+    struct World const* world;
+    int base_x;
+    int base_z;
+    uint32_t bake_serial;
+    /* The focus the state held after this view last wrote it. */
+    int focus_valid;
+    int focus_x;
+    int focus_z;
+} s_view_seen;
+
+struct EditorViewStateLink*
+app_map_editor_view_link(struct App const* app)
+{
+    assert(app);
+    if( !app->map_editor || !app->map_editor->session || !app->map_editor->session->view_state.initialised )
+        return NULL;
+    return &app->map_editor->session->view_state;
+}
+
+int
+app_map_editor_view_roof_top(struct App* app)
+{
+    struct EditorViewStateLink const* link = app_map_editor_view_link(app);
+    struct World* world = app->world;
+    int level;
+    int fx;
+    int fz;
+    int top = WORLD_ROOF_LEVEL_SHOW_ALL;
+
+    if( !link || !world || !world->tile_flags || !app->world_views.frame )
+        return WORLD_ROOF_LEVEL_SHOW_ALL;
+    level = link->state.active_level;
+    /* app_world_roof_check, line for line, with the focus tile as the player:
+     * the "Hide roofs" option first, then the sightline at low pitch, then
+     * the tile itself. */
+    if( RS_CS2Host_GetOption(&app->host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) )
+        return level;
+    fx = link->state.focus_x - world->_base_tile_x;
+    fz = link->state.focus_z - world->_base_tile_z;
+    if( app->world_views.frame->world_camera.pitch < 310 )
+        top = World_RoofLevelAlongLine(world,
+            level,
+            app->world_views.frame->world_camera_pos.x >> 7,
+            app->world_views.frame->world_camera_pos.z >> 7,
+            fx,
+            fz);
+    if( World_TileFlagGet(world, fx, fz, level) & RSCACHE_FLOFLAG_REMOVE_ROOF )
+        top = level;
+    return top;
+}
+
+unsigned
+app_map_editor_view_state_mask(struct App* app)
+{
+    struct EditorViewStateLink const* link = app_map_editor_view_link(app);
+
+    if( !link )
+        return 0;
+    return EditorViewState_LevelMask(&link->state, app_map_editor_view_roof_top(app));
+}
+
+void
+app_map_editor_view_filter_paint(
+    struct App* app,
+    struct PaintersBuffer* buffer)
+{
+    struct EditorViewStateLink const* link = app_map_editor_view_link(app);
+    uint32_t layers;
+    int hide_terrain;
+    int hide_locs;
+    int hide_npcs;
+    int hide_objs;
+
+    assert(buffer);
+    if( !link )
+        return;
+    layers = link->state.layers;
+    hide_terrain = !(layers & EDITOR_VIEW_STATE_LAYER_TERRAIN);
+    hide_locs = !(layers & EDITOR_VIEW_STATE_LAYER_LOCS);
+    hide_npcs = !(layers & EDITOR_VIEW_STATE_LAYER_NPCS);
+    hide_objs = !(layers & EDITOR_VIEW_STATE_LAYER_OBJS);
+    if( !hide_terrain && !hide_locs && !hide_npcs && !hide_objs )
+        return;
+    /* Rewritten in place, never removed: the tile-mark stage keys on command
+     * indices. Hidden terrain stays as PICK_ONLY, so a click still finds the
+     * tile under it; a hidden element becomes INVALID, which the frame skips. */
+    for( int i = 0; i < buffer->command_count; i++ )
+    {
+        struct PaintersElementCommand* c = &buffer->commands[i];
+        if( c->_bf_kind == PNTR_CMD_TERRAIN )
+        {
+            if( hide_terrain )
+                c->_bf_kind = PNTR_CMD_TERRAIN_PICK_ONLY;
+            continue;
+        }
+        if( c->_bf_kind != PNTR_CMD_ELEMENT )
+            continue;
+        switch( (enum ToriDraw_ElementKind)c->_entity._bf_entity_kind )
+        {
+        case TORIDRAW_ELEMENT_KIND_SCENERY:
+            if( hide_locs )
+                c->_bf_kind = PNTR_CMD_INVALID;
+            break;
+        case TORIDRAW_ELEMENT_KIND_NPC:
+            if( hide_npcs )
+                c->_bf_kind = PNTR_CMD_INVALID;
+            break;
+        case TORIDRAW_ELEMENT_KIND_OBJSTACK:
+            if( hide_objs )
+                c->_bf_kind = PNTR_CMD_INVALID;
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void
+app_map_editor_collision_mark_square(
+    int map_x,
+    int map_z)
+{
+    EditorCollCache_MarkSquare(EditorCollCache_Process(), map_x, map_z);
+}
+
+/** The World camera's focus tile and the chunks the painter draws round it,
+ *  into `next` (absolute). 0 when there is no camera or world to read. */
+static int
+app_view_camera_focus(
+    struct App* app,
+    struct EditorViewState* next)
+{
+    struct World* world = app->world;
+    struct App_WorldView const* frame = app->world_views.frame;
+    struct EditorViewCamera pose;
+    int extent;
+    int radius = 25;
+    int cam_x;
+    int cam_z;
+    int chunk_max;
+
+    if( !world || !frame || world->_scene_size <= 0 )
+        return 0;
+    extent = world->_scene_size * 128;
+    if( frame->world_camera_pos.x < 0 || frame->world_camera_pos.z < 0 || frame->world_camera_pos.x >= extent
+        || frame->world_camera_pos.z >= extent )
+        return 0;
+    EditorView_PoseFromEye(&frame->world_camera_pos,
+        frame->world_camera.yaw,
+        frame->world_camera.pitch,
+        app_world_height(app, frame->world_camera_pos.x, frame->world_camera_pos.z, next->active_level),
+        world->_base_tile_x * 128,
+        world->_base_tile_z * 128,
+        next->active_level,
+        1200,
+        &pose);
+    next->focus_x = pose.x >> 7;
+    next->focus_z = pose.z >> 7;
+    /* Inside the loaded window: the orbit point of a camera looking past the
+     * edge is still "here" for the minimap and the roof rule. */
+    if( next->focus_x < world->_base_tile_x )
+        next->focus_x = world->_base_tile_x;
+    if( next->focus_z < world->_base_tile_z )
+        next->focus_z = world->_base_tile_z;
+    if( next->focus_x >= world->_base_tile_x + world->_scene_size )
+        next->focus_x = world->_base_tile_x + world->_scene_size - 1;
+    if( next->focus_z >= world->_base_tile_z + world->_scene_size )
+        next->focus_z = world->_base_tile_z + world->_scene_size - 1;
+    if( app->world_builder && app->world_builder->paint && app->world_builder->paint->painter )
+        radius = painter_get_draw_distance(app->world_builder->paint->painter);
+    cam_x = (frame->world_camera_pos.x >> 7) + world->_base_tile_x;
+    cam_z = (frame->world_camera_pos.z >> 7) + world->_base_tile_z;
+    chunk_max = (world->_scene_size >> 3) - 1;
+    next->footprint_x0 = (cam_x - radius) >> 3;
+    next->footprint_z0 = (cam_z - radius) >> 3;
+    next->footprint_x1 = (cam_x + radius) >> 3;
+    next->footprint_z1 = (cam_z + radius) >> 3;
+    if( next->footprint_x0 < (world->_base_tile_x >> 3) )
+        next->footprint_x0 = world->_base_tile_x >> 3;
+    if( next->footprint_z0 < (world->_base_tile_z >> 3) )
+        next->footprint_z0 = world->_base_tile_z >> 3;
+    if( next->footprint_x1 > (world->_base_tile_x >> 3) + chunk_max )
+        next->footprint_x1 = (world->_base_tile_x >> 3) + chunk_max;
+    if( next->footprint_z1 > (world->_base_tile_z >> 3) + chunk_max )
+        next->footprint_z1 = (world->_base_tile_z >> 3) + chunk_max;
+    return 1;
+}
+
+static int64_t
+app_view_now_ms(void)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (int64_t)now.tv_sec * 1000 + now.tv_nsec / 1000000;
+}
+
+void
+app_map_editor_view_frame(struct App* app)
+{
+    struct EditorViewStateLink* link = app_map_editor_view_link(app);
+    struct EditorUi* ui;
+    struct EditorViewState next;
+
+    assert(app);
+    if( !link )
+        return;
+    ui = app->map_editor->editor_panel.ui;
+    next = link->state;
+
+    /* The panels' side, edges only: the pinned edit plane is the active
+     * level; the Vis row is the level mode; the tile grid's On/Off its bit. */
+    if( ui && s_view_seen.valid )
+    {
+        if( ui->tools.edit_level != s_view_seen.edit_level && ui->tools.edit_level >= 0 )
+            next.active_level = ui->tools.edit_level;
+        if( ui->tools.vis_level != s_view_seen.vis_level || ui->tools.vis_solo != s_view_seen.vis_solo )
+        {
+            if( ui->tools.vis_level < 0 )
+                next.level_mode = EDITOR_VIEW_LEVEL_ALL;
+            else
+            {
+                next.active_level = ui->tools.vis_level;
+                next.level_mode =
+                    ui->tools.vis_solo ? EDITOR_VIEW_LEVEL_ACTIVE_ONLY : EDITOR_VIEW_LEVEL_ACTIVE_AND_BELOW;
+            }
+        }
+        if( ui->tile_grid != s_view_seen.tile_grid )
+        {
+            if( ui->tile_grid == EDITOR_TILE_GRID_ON )
+                next.layers |= EDITOR_VIEW_STATE_LAYER_TILE_GRID;
+            else
+                next.layers &= ~(uint32_t)EDITOR_VIEW_STATE_LAYER_TILE_GRID;
+        }
+    }
+    /* Focus and footprint: the World view's camera. A viewer window's own
+     * camera is its business (it broadcasts it separately). A focus this
+     * view did not write -- the Minimap view leading, here or in a viewer
+     * window through the relay -- moves the camera there first, keeping its
+     * yaw, pitch and distance (editor_minimap.h "WHO OWNS FOCUS"). */
+    if( !app_mapeditor_state(app)->view.live )
+    {
+        int const led = s_view_seen.focus_valid
+                        && (link->state.focus_x != s_view_seen.focus_x || link->state.focus_z != s_view_seen.focus_z)
+                        && app_map_editor_camera_to_tile(
+                            app, link->state.focus_x, link->state.focus_z, link->state.active_level, 0);
+        (void)app_view_camera_focus(app, &next);
+        /* The tile asked for, not the camera's reading of it a tile off. */
+        if( led )
+        {
+            next.focus_x = link->state.focus_x;
+            next.focus_z = link->state.focus_z;
+        }
+    }
+    (void)EditorViewStateLink_Set(link, &next);
+    s_view_seen.focus_x = link->state.focus_x;
+    s_view_seen.focus_z = link->state.focus_z;
+    s_view_seen.focus_valid = 1;
+
+    /* The state's side: whatever changed it (a hotkey, another window, the
+     * agent API) shows in the Vis row and the tile grid. */
+    if( ui && (!s_view_seen.valid || link->serial != s_view_seen.serial) )
+    {
+        struct EditorViewState const* st = &link->state;
+        if( st->level_mode == EDITOR_VIEW_LEVEL_ALL || st->level_mode == EDITOR_VIEW_LEVEL_AS_IN_GAME )
+            ui->tools.vis_level = -1;
+        else
+        {
+            ui->tools.vis_level = st->active_level;
+            ui->tools.vis_solo = st->level_mode == EDITOR_VIEW_LEVEL_ACTIVE_ONLY;
+        }
+        if( s_view_seen.valid
+            && ((st->layers ^ s_view_seen.layers) & EDITOR_VIEW_STATE_LAYER_TILE_GRID) )
+            edp_tile_grid_set(ui,
+                (st->layers & EDITOR_VIEW_STATE_LAYER_TILE_GRID) ? EDITOR_TILE_GRID_ON : EDITOR_TILE_GRID_OFF);
+    }
+    if( ui )
+    {
+        s_view_seen.edit_level = ui->tools.edit_level;
+        s_view_seen.vis_level = ui->tools.vis_level;
+        s_view_seen.vis_solo = ui->tools.vis_solo;
+        s_view_seen.tile_grid = ui->tile_grid;
+        s_view_seen.valid = 1;
+    }
+    s_view_seen.serial = link->serial;
+    s_view_seen.layers = link->state.layers;
+    (void)EditorViewStateLink_Tick(link, app->map_editor->session, app_view_now_ms());
+
+    /* Stale rasters: a rebake (a link-below change rebuilds the window) or
+     * a window that moved invalidates them all; a cheap edit marked its own
+     * squares (app_map_editor_collision_mark_square). */
+    if( app->world )
+    {
+        uint32_t const bake = app->world_builder ? WorldEdit_BakeSerial(app->world_builder) : 0;
+        if( app->world != s_view_seen.world || app->world->_base_tile_x != s_view_seen.base_x
+            || app->world->_base_tile_z != s_view_seen.base_z || bake != s_view_seen.bake_serial )
+            EditorCollCache_MarkAll(EditorCollCache_Process());
+        s_view_seen.world = app->world;
+        s_view_seen.base_x = app->world->_base_tile_x;
+        s_view_seen.base_z = app->world->_base_tile_z;
+        s_view_seen.bake_serial = bake;
+    }
+}
+
+/** EditorCollTileFn over the App's world: the collision word on `level` and
+ *  the settings of the cache level drawn there (one up under a bridge). The
+ *  Minimap view reads the same rasters through it (app_editor_minimap.c). */
+int
+app_coll_tile(
+    void* user,
+    int abs_x,
+    int abs_z,
+    int level,
+    int* out_flags,
+    int* out_settings)
+{
+    struct App* app = user;
+    struct World* world = app->world;
+    struct CollisionMap* cm;
+    int sx;
+    int sz;
+    int cache_level = level;
+
+    if( !world || level < 0 || level >= COLLISION_LEVELS )
+        return 0;
+    sx = abs_x - world->_base_tile_x;
+    sz = abs_z - world->_base_tile_z;
+    cm = world->collision_maps[level];
+    if( !cm || sx < 0 || sz < 0 || sx >= cm->size_x || sz >= cm->size_z || sx >= world->_scene_size
+        || sz >= world->_scene_size )
+        return 0;
+    if( (World_TileFlagGet(world, sx, sz, 1) & RSCACHE_FLOFLAG_LINK_BELOW) && level < 3 )
+        cache_level = level + 1;
+    *out_flags = collision_map_tile(cm, sx, sz);
+    *out_settings = World_TileFlagGet(world, sx, sz, cache_level);
+    return 1;
+}
+
+/** One budgeted push; 0 once the layers' share of the stage is spent. */
+static int
+app_coll_room(struct App* app)
+{
+    if( app->overlays.world_count < APP_COLL_BUDGET )
+        return 1;
+    s_coll_stats.truncated++;
+    return 0;
+}
+
+/** A filled rectangle of scene tiles [x0, x1) x [z0, z1) on `level`. */
+static void
+app_coll_fill(
+    struct App* app,
+    int x0,
+    int z0,
+    int x1,
+    int z1,
+    int level,
+    uint32_t color,
+    int trans)
+{
+    int const cx[4] = { x0, x1, x1, x0 };
+    int const cz[4] = { z0, z0, z1, z1 };
+    int px[4];
+    int py[4];
+
+    for( int c = 0; c < 4; c++ )
+    {
+        int const fx = cx[c] * 128;
+        int const fz = cz[c] * 128;
+        if( !app_world_project_at(app, fx, fz, app_world_height(app, fx, fz, level), &px[c], &py[c]) )
+            return;
+    }
+    if( app->overlays.world_count + 6 > s_coll_fill_limit )
+    {
+        s_coll_stats.truncated++;
+        return;
+    }
+    if( !app_coll_room(app) )
+        return;
+    app_overlay_push_polygon_filled(app, px, py, 4, color, trans);
+    s_coll_stats.fills++;
+    s_coll_stats.items += 6;
+}
+
+/** Greedy rectangles over `cls` (64x64, square-local, 0 = nothing): equal
+ *  classes merge along x, then down z, each side capped at APP_COLL_MERGE.
+ *  `ox`, `oz` is the square's scene origin. */
+static void
+app_coll_fill_classes(
+    struct App* app,
+    uint8_t* cls,
+    int ox,
+    int oz,
+    int level,
+    const uint32_t* colors,
+    int trans)
+{
+    for( int z = 0; z < EDITOR_COLL_SQUARE; z++ )
+    {
+        for( int x = 0; x < EDITOR_COLL_SQUARE; x++ )
+        {
+            uint8_t const c = cls[x * EDITOR_COLL_SQUARE + z];
+            int w = 1;
+            int h = 1;
+            if( c == 0 )
+                continue;
+            while( x + w < EDITOR_COLL_SQUARE && w < APP_COLL_FILL_MERGE
+                   && cls[(x + w) * EDITOR_COLL_SQUARE + z] == c )
+                w++;
+            for( ; z + h < EDITOR_COLL_SQUARE && h < APP_COLL_FILL_MERGE; h++ )
+            {
+                int same = 1;
+                for( int i = 0; i < w && same; i++ )
+                    same = cls[(x + i) * EDITOR_COLL_SQUARE + z + h] == c;
+                if( !same )
+                    break;
+            }
+            for( int i = 0; i < w; i++ )
+                for( int j = 0; j < h; j++ )
+                    cls[(x + i) * EDITOR_COLL_SQUARE + z + j] = 0;
+            app_coll_fill(app, ox + x, oz + z, ox + x + w, oz + z + h, level, colors[c], trans);
+        }
+    }
+}
+
+/** A stroke between two fine points on `level`'s ground. */
+static void
+app_coll_segment(
+    struct App* app,
+    int fx0,
+    int fz0,
+    int fx1,
+    int fz1,
+    int level,
+    uint32_t color,
+    int width)
+{
+    int sx0;
+    int sy0;
+    int sx1;
+    int sy1;
+
+    if( !app_world_project_at(app, fx0, fz0, app_world_height(app, fx0, fz0, level), &sx0, &sy0) )
+        return;
+    if( !app_world_project_at(app, fx1, fz1, app_world_height(app, fx1, fz1, level), &sx1, &sy1) )
+        return;
+    if( !app_coll_room(app) )
+        return;
+    app_overlay_push_segment(app, sx0, sy0, sx1, sy1, color, width);
+    s_coll_stats.strokes++;
+    s_coll_stats.items++;
+}
+
+/**
+ * The edge strokes of one wall-bit layout (COLL_FLAG_WALL_NORTH_WEST..WEST,
+ * as `wall_bits(cell)` gives them): each cardinal edge as merged runs inset
+ * `inset` into the tile that carries the bit, each corner bit as a short
+ * diagonal across that corner.
+ */
+static void
+app_coll_strokes(
+    struct App* app,
+    const struct EditorCollRaster* raster,
+    int ox,
+    int oz,
+    int level,
+    int shift,
+    int mask,
+    int inset,
+    uint32_t color,
+    int width)
+{
+    /* Cardinal edges: the bit, and which side of the tile the edge is on. */
+    static const struct
+    {
+        int bit;
+        int along_x; /* the run goes along x (a north or south edge) */
+        int far;     /* on the tile's far side (north / east) */
+    } k_edges[4] = {
+        { COLL_FLAG_WALL_NORTH, 1, 1 },
+        { COLL_FLAG_WALL_SOUTH, 1, 0 },
+        { COLL_FLAG_WALL_EAST, 0, 1 },
+        { COLL_FLAG_WALL_WEST, 0, 0 },
+    };
+    /* Corner bits: the corner (in tiles from the SW corner) and the two
+     * points of the tick, inward along each axis. */
+    static const struct
+    {
+        int bit;
+        int cx;
+        int cz;
+    } k_corners[4] = {
+        { COLL_FLAG_WALL_NORTH_WEST, 0, 1 },
+        { COLL_FLAG_WALL_NORTH_EAST, 1, 1 },
+        { COLL_FLAG_WALL_SOUTH_EAST, 1, 0 },
+        { COLL_FLAG_WALL_SOUTH_WEST, 0, 0 },
+    };
+    int const tick = 48;
+
+#define APP_COLL_BITS(x, z) ((int)((raster->cells[(x) * EDITOR_COLL_SQUARE + (z)] >> shift) & (uint32_t)mask))
+
+    for( int e = 0; e < 4; e++ )
+    {
+        for( int line = 0; line < EDITOR_COLL_SQUARE; line++ )
+        {
+            int i = 0;
+            while( i < EDITOR_COLL_SQUARE )
+            {
+                int const x = k_edges[e].along_x ? i : line;
+                int const z = k_edges[e].along_x ? line : i;
+                int run = 0;
+                if( !(APP_COLL_BITS(x, z) & k_edges[e].bit) )
+                {
+                    i++;
+                    continue;
+                }
+                while( i + run < EDITOR_COLL_SQUARE && run < APP_COLL_MERGE
+                       && (APP_COLL_BITS(k_edges[e].along_x ? i + run : line, k_edges[e].along_x ? line : i + run)
+                           & k_edges[e].bit) )
+                    run++;
+                {
+                    int const fixed = (line + k_edges[e].far) * 128 + (k_edges[e].far ? -inset : inset);
+                    int const a = (i)*128;
+                    int const b = (i + run) * 128;
+                    if( k_edges[e].along_x )
+                        app_coll_segment(app, ox * 128 + a, oz * 128 + fixed, ox * 128 + b, oz * 128 + fixed, level,
+                            color, width);
+                    else
+                        app_coll_segment(app, ox * 128 + fixed, oz * 128 + a, ox * 128 + fixed, oz * 128 + b, level,
+                            color, width);
+                }
+                i += run;
+            }
+        }
+    }
+    for( int x = 0; x < EDITOR_COLL_SQUARE; x++ )
+    {
+        for( int z = 0; z < EDITOR_COLL_SQUARE; z++ )
+        {
+            int const bits = APP_COLL_BITS(x, z);
+            if( !(bits & (COLL_FLAG_WALL_NORTH_WEST | COLL_FLAG_WALL_NORTH_EAST | COLL_FLAG_WALL_SOUTH_EAST
+                          | COLL_FLAG_WALL_SOUTH_WEST)) )
+                continue;
+            for( int c = 0; c < 4; c++ )
+            {
+                int fx;
+                int fz;
+                int dx;
+                int dz;
+                if( !(bits & k_corners[c].bit) )
+                    continue;
+                fx = (ox + x + k_corners[c].cx) * 128;
+                fz = (oz + z + k_corners[c].cz) * 128;
+                dx = k_corners[c].cx ? -tick : tick;
+                dz = k_corners[c].cz ? -tick : tick;
+                app_coll_segment(app, fx + dx, fz, fx, fz + dz, level, color, width);
+            }
+        }
+    }
+#undef APP_COLL_BITS
+}
+
+/** The sight layer's partial cells as strokes: one per direction a sightline
+ *  entering the tile is refused from (COLL_FLAG_SIGHT_BLOCKED_*), drawn on
+ *  that side. A tile refused from all four (a LOC_PROJ_BLOCKER) is filled. */
+static void
+app_coll_sight_strokes(
+    struct App* app,
+    const struct EditorCollRaster* raster,
+    int ox,
+    int oz,
+    int level,
+    uint32_t color)
+{
+    for( int x = 0; x < EDITOR_COLL_SQUARE; x++ )
+    {
+        for( int z = 0; z < EDITOR_COLL_SQUARE; z++ )
+        {
+            uint32_t const cell = raster->cells[x * EDITOR_COLL_SQUARE + z];
+            int const bx = (ox + x) * 128;
+            int const bz = (oz + z) * 128;
+            int const in = APP_COLL_INSET_SIGHT;
+            if( (cell & EDITOR_COLL_CELL_SIGHT) == 0 || (cell & EDITOR_COLL_CELL_SIGHT) == EDITOR_COLL_CELL_SIGHT )
+                continue;
+            if( cell & EDITOR_COLL_CELL_SIGHT_N )
+                app_coll_segment(app, bx, bz + 128 - in, bx + 128, bz + 128 - in, level, color, 1);
+            if( cell & EDITOR_COLL_CELL_SIGHT_S )
+                app_coll_segment(app, bx, bz + in, bx + 128, bz + in, level, color, 1);
+            if( cell & EDITOR_COLL_CELL_SIGHT_E )
+                app_coll_segment(app, bx + 128 - in, bz, bx + 128 - in, bz + 128, level, color, 1);
+            if( cell & EDITOR_COLL_CELL_SIGHT_W )
+                app_coll_segment(app, bx + in, bz, bx + in, bz + 128, level, color, 1);
+        }
+    }
+}
+
+/** One square's raster on `level`, the layers `layers` picks, clipped to the
+ *  scene-tile box [bx0, bx1] x [bz0, bz1] the painter draws. */
+static void
+app_coll_draw_raster(
+    struct App* app,
+    const struct EditorCollRaster* raster,
+    uint32_t layers,
+    int bx0,
+    int bz0,
+    int bx1,
+    int bz1)
+{
+    /* Fill classes: 1 floor, 2 loc, 3 projectile loc, 4 sight (all four
+     * sides); tile settings in a pass of their own, class = settings + 1. */
+    static uint8_t cls[EDITOR_COLL_TILES];
+    uint32_t colors[17];
+    int const ox = raster->map_x * EDITOR_COLL_SQUARE - app->world->_base_tile_x;
+    int const oz = raster->map_z * EDITOR_COLL_SQUARE - app->world->_base_tile_z;
+    int const level = raster->level;
+    int any = 0;
+
+    colors[0] = 0;
+    colors[1] = 0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_WALK_FLOOR);
+    colors[2] = 0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_WALK_LOCS);
+    colors[3] = 0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_PROJ_LOCS);
+    colors[4] = 0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_SIGHT);
+    for( int x = 0; x < EDITOR_COLL_SQUARE; x++ )
+    {
+        for( int z = 0; z < EDITOR_COLL_SQUARE; z++ )
+        {
+            uint32_t const cell = raster->cells[x * EDITOR_COLL_SQUARE + z];
+            uint8_t c = 0;
+            int const in_box = ox + x >= bx0 && ox + x <= bx1 && oz + z >= bz0 && oz + z <= bz1;
+            if( in_box )
+            {
+                if( (layers & EDITOR_VIEW_STATE_LAYER_COLL_WALK_FLOOR) && (cell & EDITOR_COLL_CELL_WALK_FLOOR) )
+                    c = 1;
+                else if( (layers & EDITOR_VIEW_STATE_LAYER_COLL_WALK_LOCS) && (cell & EDITOR_COLL_CELL_WALK_LOC) )
+                    c = 2;
+                else if( (layers & EDITOR_VIEW_STATE_LAYER_COLL_PROJ_LOCS) && (cell & EDITOR_COLL_CELL_PROJ_LOC) )
+                    c = 3;
+                else if( (layers & EDITOR_VIEW_STATE_LAYER_COLL_SIGHT)
+                         && (cell & EDITOR_COLL_CELL_SIGHT) == EDITOR_COLL_CELL_SIGHT )
+                    c = 4;
+            }
+            cls[x * EDITOR_COLL_SQUARE + z] = c;
+            any |= c;
+        }
+    }
+    if( any )
+        app_coll_fill_classes(app, cls, ox, oz, level, colors, APP_COLL_FILL_TRANS);
+
+    if( layers & EDITOR_VIEW_STATE_LAYER_COLL_TILE_FLAGS )
+    {
+        /* One tint per settings byte: block yellow, link below green, remove
+         * roof blue, visible below magenta, mixed where they meet. */
+        any = 0;
+        for( int v = 1; v < 16; v++ )
+        {
+            int r = 0;
+            int g = 0;
+            int b = 0;
+            int n = 0;
+            if( v & RSCACHE_FLOFLAG_BLOCK )
+                r += 255, g += 224, b += 64, n++;
+            if( v & RSCACHE_FLOFLAG_LINK_BELOW )
+                r += 64, g += 224, b += 64, n++;
+            if( v & RSCACHE_FLOFLAG_REMOVE_ROOF )
+                r += 64, g += 128, b += 255, n++;
+            if( v & RSCACHE_FLOFLAG_VIS_BELOW )
+                r += 255, g += 64, b += 255, n++;
+            colors[v + 1] = 0xFF000000u | (uint32_t)((r / n) << 16 | (g / n) << 8 | (b / n));
+        }
+        for( int x = 0; x < EDITOR_COLL_SQUARE; x++ )
+        {
+            for( int z = 0; z < EDITOR_COLL_SQUARE; z++ )
+            {
+                uint32_t const settings =
+                    (raster->cells[x * EDITOR_COLL_SQUARE + z] & EDITOR_COLL_CELL_SETTINGS)
+                    >> EDITOR_COLL_CELL_SETTINGS_SHIFT;
+                int const in_box = ox + x >= bx0 && ox + x <= bx1 && oz + z >= bz0 && oz + z <= bz1;
+                uint8_t const c = in_box && settings ? (uint8_t)(settings + 1) : 0;
+                cls[x * EDITOR_COLL_SQUARE + z] = c;
+                any |= c;
+            }
+        }
+        if( any )
+            app_coll_fill_classes(app, cls, ox, oz, level, colors, APP_COLL_FLAGS_TRANS);
+    }
+
+    if( layers & EDITOR_VIEW_STATE_LAYER_COLL_WALK_WALLS )
+        app_coll_strokes(app, raster, ox, oz, level, 0, 0xFF, APP_COLL_INSET_WALK,
+            0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_WALK_WALLS), 3);
+    if( layers & EDITOR_VIEW_STATE_LAYER_COLL_PROJ_WALLS )
+        app_coll_strokes(app, raster, ox, oz, level, EDITOR_COLL_CELL_PROJ_WALLS_SHIFT, 0xFF, APP_COLL_INSET_PROJ,
+            0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_PROJ_WALLS), 2);
+    if( layers & EDITOR_VIEW_STATE_LAYER_COLL_SIGHT )
+        app_coll_sight_strokes(app, raster, ox, oz, level, 0xFF000000u | EditorColl_LayerColor(EDITOR_COLL_LAYER_SIGHT));
+}
+
+/** A line of legend or readout text, left-aligned at `x` (TEXT items are
+ *  centred on x: the minimenu font's cells are about 7 px, measured). */
+static void
+app_view_text(
+    struct App* app,
+    int x,
+    int y,
+    uint32_t color,
+    const char* text)
+{
+    struct UITreeEntityOverlay item;
+    int const font_id = app_minimenu_font_scene_id(app);
+
+    if( font_id < 0 )
+        return;
+    memset(&item, 0, sizeof(item));
+    item.kind = UITREE_ENTITY_OVERLAY_TEXT;
+    item.font_id = font_id;
+    item.x = x + (int)strlen(text) * 7 / 2;
+    item.y = y;
+    item.color = color;
+    snprintf(item.text, sizeof(item.text), "%s", text);
+    app_overlay_push(app, &item);
+}
+
+static void
+app_view_rect(
+    struct App* app,
+    int x,
+    int y,
+    int w,
+    int h,
+    uint32_t color,
+    int trans)
+{
+    struct UITreeEntityOverlay item;
+
+    memset(&item, 0, sizeof(item));
+    item.kind = UITREE_ENTITY_OVERLAY_RECT;
+    item.x = x;
+    item.y = y;
+    item.w = w;
+    item.h = h;
+    item.color = color;
+    item.trans = trans;
+    app_overlay_push(app, &item);
+}
+
+/** The settings byte as letters: B block, L link below, R remove roof, V
+ *  visible below. */
+static void
+app_view_settings_text(
+    int settings,
+    char* out,
+    size_t size)
+{
+    snprintf(out, size, "%s%s%s%s%s", settings & RSCACHE_FLOFLAG_BLOCK ? "B" : "",
+        settings & RSCACHE_FLOFLAG_LINK_BELOW ? "L" : "", settings & RSCACHE_FLOFLAG_REMOVE_ROOF ? "R" : "",
+        settings & RSCACHE_FLOFLAG_VIS_BELOW ? "V" : "",
+        (settings & (RSCACHE_FLOFLAG_BLOCK | RSCACHE_FLOFLAG_LINK_BELOW | RSCACHE_FLOFLAG_REMOVE_ROOF
+                        | RSCACHE_FLOFLAG_VIS_BELOW))
+            ? ""
+            : "-");
+}
+
+int
+app_map_editor_collision_inspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out)
+{
+    static struct EditorCollLocIn locs[256];
+    struct World* world = app->world;
+    int count = 0;
+    int settings[4] = { 0, 0, 0, 0 };
+    int flags = -1;
+    int sx;
+    int sz;
+
+    assert(app);
+    assert(out);
+    if( !world || !app->map_editor || level < 0 || level > 3 )
+        return 0;
+    sx = x - world->_base_tile_x;
+    sz = z - world->_base_tile_z;
+    if( sx < 0 || sz < 0 || sx >= world->_scene_size || sz >= world->_scene_size )
+        return 0;
+    for( int c = 0; c < 4; c++ )
+        settings[c] = World_TileFlagGet(world, sx, sz, c);
+    if( world->collision_maps[level] )
+        flags = collision_map_tile(world->collision_maps[level], sx, sz);
+
+    /* Every loc the documents place within reach: the collision the editor
+     * computes comes from these, so these are what can explain it. */
+    for( int mx = (x - EDITOR_COLL_INSPECT_REACH) >> 6; mx <= (x + EDITOR_COLL_INSPECT_REACH) >> 6; mx++ )
+    {
+        for( int mz = (z - EDITOR_COLL_INSPECT_REACH) >> 6; mz <= (z + EDITOR_COLL_INSPECT_REACH) >> 6; mz++ )
+        {
+            struct Editor_Square const* square = Editor_DocFindSquare(&app->map_editor->session->doc, mx, mz);
+            if( !square || !square->loaded )
+                continue;
+            for( int i = 0; i < square->loc_count && count < (int)(sizeof(locs) / sizeof(locs[0])); i++ )
+            {
+                struct Editor_Loc const* l = &square->locs[i];
+                int const ax = mx * 64 + l->x;
+                int const az = mz * 64 + l->z;
+                struct ToriRS_Location* cfg;
+                struct EditorCollLocIn* in;
+                if( ax < x - EDITOR_COLL_INSPECT_REACH || ax > x + 1 || az < z - EDITOR_COLL_INSPECT_REACH
+                    || az > z + 1 )
+                    continue;
+                cfg = app->provider ? CacheProvider_LocationGet(app->provider, l->loc_id) : NULL;
+                if( !cfg )
+                    continue;
+                in = &locs[count++];
+                memset(in, 0, sizeof(*in));
+                in->loc_id = l->loc_id;
+                in->shape = l->shape;
+                in->rotation = l->rotation;
+                in->cache_level = l->level;
+                in->x = ax;
+                in->z = az;
+                in->size_x = cfg->size_x;
+                in->size_z = cfg->size_z;
+                in->blockwalk = cfg->blocks_walk;
+                in->blockrange = cfg->blocks_projectiles;
+                in->active = cfg->is_interactive;
+                /* The client's record arrives with breakroutefinding already
+                 * folded in (dat2_config_loc.h declared_blocks_*); the field
+                 * itself is the server's. */
+                in->breakroutefinding = -1;
+                in->link_below = (World_TileFlagGet(world, ax - world->_base_tile_x, az - world->_base_tile_z, 1)
+                                     & RSCACHE_FLOFLAG_LINK_BELOW)
+                                 != 0;
+                snprintf(in->name, sizeof(in->name), "%s", cfg->name);
+            }
+        }
+    }
+    EditorColl_Inspect(x, z, level, settings, flags, locs, count, out);
+    return 1;
+}
+
+/** The legend (bottom left) and the inspector's readout above it. */
+static void
+app_view_legend(
+    struct App* app,
+    uint32_t layers,
+    int level)
+{
+    int const vx = app->world_views.emit_desc.x;
+    int const vy = app->world_views.emit_desc.y;
+    int const vh = app->world_views.emit_desc.h;
+    int const row = 14;
+    int rows = 2;
+    int y;
+    char line[UITREE_ENTITY_OVERLAY_TEXT_LEN];
+
+    for( int l = 0; l < EDITOR_COLL_LAYER_COUNT; l++ )
+        rows += (layers & EditorColl_LayerBit((enum EditorCollLayer)l)) != 0;
+    y = vy + vh - 8 - rows * row;
+    app_view_rect(app, vx + 6, y - 4, 440, rows * row + 6, APP_COLL_LEGEND_BG, 80);
+    snprintf(line, sizeof(line), "Collision, level %d (editor's own)", level);
+    app_view_text(app, vx + 12, y + 10, 0xFFFFFFFFu, line);
+    y += row;
+    for( int l = 0; l < EDITOR_COLL_LAYER_COUNT; l++ )
+    {
+        if( !(layers & EditorColl_LayerBit((enum EditorCollLayer)l)) )
+            continue;
+        app_view_rect(app, vx + 12, y + 1, 10, 10, 0xFF000000u | EditorColl_LayerColor((enum EditorCollLayer)l), 0);
+        snprintf(line, sizeof(line), "%s: %s", EditorColl_LayerName((enum EditorCollLayer)l),
+            EditorColl_LayerAbout((enum EditorCollLayer)l));
+        app_view_text(app, vx + 28, y + 10, 0xFFE0E0E0u, line);
+        y += row;
+    }
+    if( s_coll_stats.truncated )
+    {
+        snprintf(line, sizeof(line), "%d more items not drawn: zoom in", s_coll_stats.truncated);
+        app_view_text(app, vx + 12, y + 10, 0xFFFFA0A0u, line);
+    }
+}
+
+static void
+app_view_inspector_readout(
+    struct App* app,
+    int level)
+{
+    struct EditorCollInspect inspect;
+    struct App_WorldView const* frame = app->world_views.frame;
+    struct Editor_Panel const* panel = &app->map_editor->editor_panel;
+    int sx = -1;
+    int sz = -1;
+    int const vx = app->world_views.emit_desc.x;
+    int const vy = app->world_views.emit_desc.y;
+    int const vw = app->world_views.emit_desc.w;
+    int const row = 14;
+    int lines;
+    int y;
+    char line[UITREE_ENTITY_OVERLAY_TEXT_LEN];
+    char s[4][8];
+
+    /* The selected tile, else the tile under the pointer. */
+    if( panel->sel_kind == EDITOR_SELECTION_TERRAIN )
+    {
+        sx = panel->sel_scene_x;
+        sz = panel->sel_scene_z;
+    }
+    else if( frame->world_hover_tile_x >= 0 )
+    {
+        sx = frame->world_hover_tile_x;
+        sz = frame->world_hover_tile_z;
+    }
+    if( sx < 0
+        || !app_map_editor_collision_inspect(
+            app, sx + app->world->_base_tile_x, sz + app->world->_base_tile_z, level, &inspect) )
+    {
+        s_coll_stats.inspect_x = -1;
+        return;
+    }
+    s_coll_stats.inspect_x = inspect.x;
+    s_coll_stats.inspect_z = inspect.z;
+    s_coll_stats.inspect_level = level;
+    lines = 3 + (inspect.terrain_block_levels ? 1 : 0) + (inspect.contributor_count < 6 ? inspect.contributor_count : 6);
+    y = vy + 8;
+    app_view_rect(app, vx + vw - 440, y - 2, 432, lines * row + 6, APP_COLL_LEGEND_BG, 80);
+    snprintf(line, sizeof(line), "Tile %d,%d level %d: flags 0x%x (Why blocked)", inspect.x, inspect.z, level,
+        inspect.flags < 0 ? 0 : inspect.flags);
+    app_view_text(app, vx + vw - 434, y + 10, 0xFFFFFFFFu, line);
+    y += row;
+    for( int c = 0; c < 4; c++ )
+        app_view_settings_text(inspect.settings[c], s[c], sizeof(s[c]));
+    snprintf(line, sizeof(line), "settings c0 %s c1 %s c2 %s c3 %s%s", s[0], s[1], s[2], s[3],
+        inspect.link_below ? " (bridge)" : "");
+    app_view_text(app, vx + vw - 434, y + 10, 0xFFE0E0E0u, line);
+    y += row;
+    snprintf(line, sizeof(line), "cache level %d, drawn %d, collision %d", inspect.cache_level, level, level);
+    app_view_text(app, vx + vw - 434, y + 10, 0xFFE0E0E0u, line);
+    y += row;
+    if( inspect.terrain_block_levels )
+    {
+        snprintf(line, sizeof(line), "terrain Block setting (cache levels mask 0x%x) -> FLOOR",
+            inspect.terrain_block_levels);
+        app_view_text(app, vx + vw - 434, y + 10, 0xFFFFE040u, line);
+        y += row;
+    }
+    for( int i = 0; i < inspect.contributor_count && i < 6; i++ )
+    {
+        struct EditorCollContributor const* c = &inspect.contributors[i];
+        snprintf(line, sizeof(line), "%.20s #%d sh%d r%d walk%d range%d act%d -> 0x%x", c->loc.name, c->loc.loc_id,
+            c->loc.shape, c->loc.rotation, c->loc.blockwalk, c->loc.blockrange, c->loc.active, c->bits);
+        app_view_text(app, vx + vw - 434, y + 10, 0xFFFFC080u, line);
+        y += row;
+    }
+}
+
+/** The chunk grid: every 8th tile line within APP_CHUNK_GRID_REACH of the
+ *  focus, a segment per chunk so it follows the ground. */
+static void
+app_view_chunk_grid(
+    struct App* app,
+    const struct EditorViewState* st)
+{
+    struct World* world = app->world;
+    int const fx = st->focus_x - world->_base_tile_x;
+    int const fz = st->focus_z - world->_base_tile_z;
+    int x0 = ((fx - APP_CHUNK_GRID_REACH) >> 3) << 3;
+    int z0 = ((fz - APP_CHUNK_GRID_REACH) >> 3) << 3;
+    int x1 = fx + APP_CHUNK_GRID_REACH;
+    int z1 = fz + APP_CHUNK_GRID_REACH;
+
+    if( x0 < 0 )
+        x0 = 0;
+    if( z0 < 0 )
+        z0 = 0;
+    if( x1 > world->_scene_size )
+        x1 = world->_scene_size;
+    if( z1 > world->_scene_size )
+        z1 = world->_scene_size;
+    for( int x = x0; x <= x1; x += 8 )
+        for( int z = z0; z + 8 <= z1; z += 8 )
+            app_coll_segment(app, x * 128, z * 128, x * 128, (z + 8) * 128, st->active_level, APP_CHUNK_GRID_COLOR, 1);
+    for( int z = z0; z <= z1; z += 8 )
+        for( int x = x0; x + 8 <= x1; x += 8 )
+            app_coll_segment(app, x * 128, z * 128, (x + 8) * 128, z * 128, st->active_level, APP_CHUNK_GRID_COLOR, 1);
+}
+
+void
+app_overlay_build_editor_view_layers(struct App* app)
+{
+    struct EditorViewStateLink const* link = app_map_editor_view_link(app);
+    struct EditorViewState const* st;
+    struct World* world = app->world;
+    struct timespec t0;
+    struct timespec t1;
+    uint32_t coll;
+
+    assert(app);
+    if( !link || !world || !app->world_views.frame || !app->world_views.emit_valid )
+        return;
+    st = &link->state;
+    clock_gettime(CLOCK_MONOTONIC, &t0);
+    s_coll_stats.items = 0;
+    s_coll_stats.fills = 0;
+    s_coll_stats.strokes = 0;
+    s_coll_stats.rasters = 0;
+    s_coll_stats.truncated = 0;
+
+    coll = (st->layers & EDITOR_VIEW_STATE_LAYER_COLLISION) ? (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_ALL) : 0;
+    if( coll )
+    {
+        struct EditorCollCache* cache = EditorCollCache_Process();
+        int radius = 25;
+        int cam_x = app->world_views.frame->world_camera_pos.x >> 7;
+        int cam_z = app->world_views.frame->world_camera_pos.z >> 7;
+        int bx0;
+        int bz0;
+        int bx1;
+        int bz1;
+        int squares[16][2];
+        int n = 0;
+
+        if( app->world_builder && app->world_builder->paint && app->world_builder->paint->painter )
+            radius = painter_get_draw_distance(app->world_builder->paint->painter);
+        s_coll_fill_limit = app->overlays.world_count
+                            + (APP_COLL_BUDGET - app->overlays.world_count) * APP_COLL_FILL_SHARE_PCT / 100;
+        bx0 = cam_x - radius < 0 ? 0 : cam_x - radius;
+        bz0 = cam_z - radius < 0 ? 0 : cam_z - radius;
+        bx1 = cam_x + radius >= world->_scene_size ? world->_scene_size - 1 : cam_x + radius;
+        bz1 = cam_z + radius >= world->_scene_size ? world->_scene_size - 1 : cam_z + radius;
+        /* The squares the box touches, nearest the focus first: when the
+         * budget runs out it is the far ones that go. */
+        for( int mx = (bx0 + world->_base_tile_x) >> 6; mx <= (bx1 + world->_base_tile_x) >> 6 && n < 16; mx++ )
+            for( int mz = (bz0 + world->_base_tile_z) >> 6; mz <= (bz1 + world->_base_tile_z) >> 6 && n < 16; mz++ )
+            {
+                squares[n][0] = mx;
+                squares[n][1] = mz;
+                n++;
+            }
+        for( int i = 1; i < n; i++ )
+        {
+            for( int j = i; j > 0; j-- )
+            {
+                int const dj = abs(squares[j][0] * 64 + 32 - st->focus_x) + abs(squares[j][1] * 64 + 32 - st->focus_z);
+                int const dk = abs(squares[j - 1][0] * 64 + 32 - st->focus_x)
+                               + abs(squares[j - 1][1] * 64 + 32 - st->focus_z);
+                int t0x;
+                int t0z;
+                if( dj >= dk )
+                    break;
+                t0x = squares[j][0];
+                t0z = squares[j][1];
+                squares[j][0] = squares[j - 1][0];
+                squares[j][1] = squares[j - 1][1];
+                squares[j - 1][0] = t0x;
+                squares[j - 1][1] = t0z;
+            }
+        }
+        for( int i = 0; i < n; i++ )
+        {
+            const struct EditorCollRaster* raster =
+                EditorCollCache_Get(cache, squares[i][0], squares[i][1], st->active_level, app_coll_tile, app);
+            s_coll_stats.rasters++;
+            app_coll_draw_raster(app, raster, coll, bx0, bz0, bx1, bz1);
+        }
+        s_coll_stats.builds = cache->builds;
+    }
+    if( st->layers & EDITOR_VIEW_STATE_LAYER_CHUNK_GRID )
+        app_view_chunk_grid(app, st);
+    if( coll )
+    {
+        app_view_legend(app, coll, st->active_level);
+        app_view_inspector_readout(app, st->active_level);
+    }
+    clock_gettime(CLOCK_MONOTONIC, &t1);
+    s_coll_stats.frame_us = (int)((t1.tv_sec - t0.tv_sec) * 1000000 + (t1.tv_nsec - t0.tv_nsec) / 1000);
+}
+
+const struct AppCollOverlayStats*
+app_map_editor_collision_stats(void)
+{
+    return &s_coll_stats;
+}
+
+int
+app_map_editor_collision_action(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size)
+{
+    struct EditorCollInspect inspect;
+    struct EditorUi* ui;
+
+    assert(app);
+    assert(message);
+    assert(message_size > 0);
+    message[0] = '\0';
+    if( !app->map_editor || !(ui = app->map_editor->editor_panel.ui) )
+    {
+        snprintf(message, message_size, "no editor panels in this window");
+        return 0;
+    }
+    if( !app_map_editor_collision_inspect(app, x, z, level, &inspect) )
+    {
+        snprintf(message, message_size, "tile %d,%d is not loaded", x, z);
+        return 0;
+    }
+    if( action == APP_COLLISION_ACTION_TOGGLE_BLOCK )
+    {
+        /* The Block setting that lands on this level: the cache level drawn
+         * here (one up under a bridge). A normal tile edit: undoable, saved
+         * with the square. */
+        int const cache_level = inspect.cache_level;
+        struct Editor_Square* square = Editor_DocFindSquare(&app->map_editor->session->doc, x >> 6, z >> 6);
+        struct Editor_Cmd cmd;
+        if( cache_level < 0 || !square || !square->loaded )
+        {
+            snprintf(message, message_size, "tile %d,%d level %d has no editable square", x, z, level);
+            return 0;
+        }
+        Editor_CmdInitSquare(&cmd, EDITOR_CMD_TILE, x >> 6, z >> 6);
+        cmd.u.tile.level = cache_level;
+        cmd.u.tile.x = x & 63;
+        cmd.u.tile.z = z & 63;
+        cmd.u.tile.before = square->tiles[Editor_TileIndex(x & 63, z & 63, cache_level)];
+        cmd.u.tile.after = cmd.u.tile.before;
+        cmd.u.tile.after.settings ^= RSCACHE_FLOFLAG_BLOCK;
+        if( !edp_apply(ui, &cmd, 1, "toggle Block flag") )
+        {
+            snprintf(message, message_size, "the edit was refused");
+            return 0;
+        }
+        snprintf(message, message_size, "Block %s on %d,%d cache level %d",
+            (cmd.u.tile.after.settings & RSCACHE_FLOFLAG_BLOCK) ? "set" : "cleared", x, z, cache_level);
+        return 1;
+    }
+    if( index < 0 || index >= inspect.contributor_count )
+    {
+        snprintf(message, message_size, "no contributing loc %d (the tile has %d)", index, inspect.contributor_count);
+        return 0;
+    }
+    {
+        struct EditorCollLocIn const* loc = &inspect.contributors[index].loc;
+        if( action == APP_COLLISION_ACTION_SELECT_LOC )
+        {
+            struct Editor_LocRef ref;
+            Editor_LocRefAt(&ref, loc->x, loc->z, loc->cache_level, loc->shape, loc->loc_id, loc->rotation);
+            Editor_UiSelectLoc(ui, &ref);
+            snprintf(message, message_size, "selected %s (%d) at %d,%d", loc->name, loc->loc_id, loc->x, loc->z);
+            return 1;
+        }
+        if( action == APP_COLLISION_ACTION_OPEN_RECORD )
+        {
+            char name[96];
+            if( !Editor_Catalog_RecordName(ui, TORIRSMAPED_CATALOG_LOC, loc->loc_id, name, sizeof(name)) )
+            {
+                snprintf(message, message_size, "loc %d has no record name in the catalog", loc->loc_id);
+                return 0;
+            }
+            if( !Editor_Record_Open(ui, TORIRSMAPED_CATALOG_LOC, name) )
+            {
+                snprintf(message, message_size, "the Record panel could not open %s", name);
+                return 0;
+            }
+            snprintf(message, message_size, "opened %s in the Record panel", name);
+            return 1;
+        }
+    }
+    snprintf(message, message_size, "unknown action %d", action);
+    return 0;
+}
+
+/* ---- the public half (app.h), for the agent API ------------------------- */
+
+struct EditorViewStateLink*
+App_MapEditorViewLink(struct App const* app)
+{
+    return app_map_editor_view_link(app);
+}
+
+int
+App_MapEditorViewRoofTop(struct App* app)
+{
+    return app_map_editor_view_roof_top(app);
+}
+
+unsigned
+App_MapEditorViewMask(struct App* app)
+{
+    return app_map_editor_view_state_mask(app);
+}
+
+int
+App_MapEditorCollisionInspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out)
+{
+    return app_map_editor_collision_inspect(app, x, z, level, out);
+}
+
+int
+App_MapEditorCollisionAction(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size)
+{
+    return app_map_editor_collision_action(app, action, x, z, level, index, message, message_size);
+}
+
+const struct AppCollOverlayStats*
+App_MapEditorCollisionStats(void)
+{
+    return app_map_editor_collision_stats();
 }

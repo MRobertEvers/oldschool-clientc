@@ -12,6 +12,10 @@
 # The viewer window's toolbar, per-view state and camera publish/follow, in
 # the client.
 MAPED_CLIENT_SRCS += editor/editor_view.c
+# The shared view state (one key, one writer path; editor.c's sessions each
+# hold a link) and the collision layers' rasters and tile inspector, both
+# App-free so test-editor-view-state drives them alone.
+MAPED_CLIENT_SRCS += editor/editor_view_state.c editor/editor_collision_view.c
 # Its App glue (EditorView_App*): a unit of the App layer, so the core above
 # names no App (tools/appc_map.py check).
 MAPED_CLIENT_SRCS += app/app_editor_view.c
@@ -62,3 +66,19 @@ test-editor-views-web:
 	node web/test/editor_view_test.js
 
 test-editor: test-editor-views-web
+
+# The shared view state and the collision layers, headless: the view-state
+# field, the level and roof masks, the link's one writer and its throttle
+# (a stub relay), a raster against direct collision_map queries over walls,
+# locs, floor and projectile blockers stamped with collision_map.c, and the
+# tile inspector on a wall, a tree and a bridge column. No content, no
+# cache: runs on Windows. Asserts on whatever OPT says.
+.PHONY: test-editor-view-state
+test-editor-view-state:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_view_state_test $(TORIMEM_SRCS) \
+		editor/test/editor_view_state_test.c editor/editor_view_state.c editor/editor_collision_view.c \
+		world/map/collision_map.c features/features.c -lm
+	./$(OBJ_DIR)/editor_view_state_test
+
+EDITOR_TREE_TESTS += test-editor-view-state

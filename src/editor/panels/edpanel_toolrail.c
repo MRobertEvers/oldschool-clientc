@@ -231,17 +231,8 @@ toolrail_activate(
     }
     if( widget == self->button_save )
     {
-        int const stale = edp_tables_dirty(ui);
-        int const saved = ui->editor ? Editor_SaveAll(ui->editor) : -1;
-        if( saved < 0 )
-            Editor_UiLog(ui, "editor: read-only session, nothing saved");
-        else
-        {
-            Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
-            edp_note_frozen_unsaved(ui);
-            if( stale && saved > 0 )
-                edp_note_tables_stale(ui);
-        }
+        /* Never waits on the server: the outcome lands from the frame tick. */
+        edp_save_all(ui, NULL);
         return 1;
     }
     if( widget == self->button_run )

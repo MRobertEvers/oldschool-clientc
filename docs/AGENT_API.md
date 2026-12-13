@@ -714,6 +714,77 @@ answers the pose as it landed.
 
 A tile outside the loaded scene is refused, naming the square to open first.
 
+### view
+
+The shared view state (src/editor/editor_view_state.h): what every view of
+the session draws. One state-store key, `TORIRSMAPED_STATE_VIEW_STATE` (30),
+carries it between windows; this verb writes it through the same single
+writer a menu row or a hotkey uses (`EditorViewStateLink_Set`), and the
+window publishes it on its next frame.
+
+| Argument | Meaning |
+| --- | --- |
+| `level_mode` | `all`, `active_only`, `active_and_below`, `as_in_game` (the client's roof rule from the focus tile). |
+| `roof_mode` | `shown`, `hidden_above` (nothing above the active level), `as_in_game`. |
+| `active_level` | 0..3. |
+| `layer`, `on` | A layer by name and `true` / `false` (no `on`: toggle). Names: `terrain`, `locs`, `npcs`, `objs`, `collision` (the master switch), `tile_grid`, `chunk_grid`, `coll_walk_walls`, `coll_walk_locs`, `coll_walk_floor`, `coll_proj_walls`, `coll_proj_locs`, `coll_sight`, `coll_tile_flags`, and the reserved `halted_zones`, `waiting_changes` (carried, drawn by nothing yet). |
+| `grouped` | `false` leaves the session's group (this window's state is its own), `true` rejoins and takes the group's. |
+| `open_squares` | `x0,z0,x1,z1` (square numbers, at most 4x4): add those squares to the open window. Open one per call and `wait` between: two adds in one frame race the world load. |
+
+With no arguments it reads the state.
+
+    -> {"id": 28, "verb": "view", "layer": "collision", "on": true}
+    <- {"id": 28, "ok": true, "focus": [3214, 3220], "footprint_chunks": [397, 397, 405, 405],
+        "active_level": 0, "level_mode": "all", "roof_mode": "shown", "layer_bits": 927,
+        "layers": ["terrain", "locs", "npcs", "objs", "collision", "coll_walk_walls", "coll_walk_locs",
+        "coll_walk_floor"], "follow": true, "grouped": true, "serial": 3, "publishes": 2, "adopted": 0,
+        "roof_top": 3, "level_mask": 15}
+
+`focus` is the tile under the World camera's centre; `footprint_chunks` the
+8x8-tile chunks (`tile >> 3`) the painter's draw box covers, inclusive.
+`roof_top` is the client's roof rule evaluated now (3 = nothing removed) and
+`level_mask` the planes the World view draws (bit n = plane n).
+
+### collision
+
+"Why is this tile blocked", as data: the inspector the World view's readout
+shows (Alt+C), for any loaded tile.
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `z` | The tile (absolute). |
+| `level` | The drawn and collision level asked about; default the view's active level. |
+| `action` | `toggle_block` (the Block setting of the cache level drawn there: one undoable tile edit), `select_loc`, `open_record` (contributor `index`, default 0). |
+| `index` | Which contributor `select_loc` / `open_record` acts on. |
+
+The reply: `flags` (the collision word), `explained` (the bits the contributors
+and the terrain account for), `link_below`, `settings_by_cache_level`,
+`drawn_level_by_cache_level`, `collision_level_by_cache_level` (-1: none; on a
+bridge column cache 1 is drawn and collides on 0), `cache_level`,
+`terrain_block_cache_levels` (bit c: cache level c's Block setting lands
+here), `contributors` (each loc whose stamp reaches the tile: `loc_id`,
+`name`, `at`, `shape`, `rotation`, `size_x`, `size_z`, `blockwalk`,
+`blockrange`, `active`, `breakroutefinding` -1 because the client's record
+does not carry it, `bridge_shifted`, `collision_level`, `bits`), the tile's
+square's counts per layer twice (`square_counts_raster`, from the raster the
+view draws, and `square_counts_direct`, the collision map read through
+collision_map.h's masks: they must be equal; order walk walls, walk locs,
+walk floor, projectile walls, projectile locs, sight, tile flags), and
+`overlay`: what the last frame drew (`items`, `fills`, `strokes`, `rasters`,
+`truncated` past the layers' 1,500-item share of the overlay stage,
+`frame_us`, `raster_builds`, `readout_tile`). With `action`, `done` and
+`message` say what happened.
+
+    -> {"id": 29, "verb": "collision", "x": 3212, "z": 3232}
+    <- {"id": 29, "ok": true, "tile": [3212, 3232, 0], "flags": 131328, "explained": 131328,
+        "link_below": false, "contributors": [{"loc_id": 1278, "name": "Tree", "at": [3212, 3232, 0],
+        "shape": 10, "rotation": 2, "size_x": 2, "size_z": 2, "blockwalk": 2, "blockrange": 1, "active": 1,
+        "breakroutefinding": -1, "bridge_shifted": false, "collision_level": 0, "bits": 131328}], ...}
+
+Not built: the server's collision (ROOF, occupancy) and the editor-vs-server
+difference need a control-link snapshot; `EDITOR_COLL_SOURCE_SERVER` in
+editor_collision_view.h is the hook.
+
 ---
 
 ## Link verbs
@@ -805,6 +876,79 @@ content root, the root's meta.ini) at line 1 and answers the
 `command` it ran (`dry_run=true`: only the command). Placeholders: `{path}`,
 `{line}`, `{col}`, `{folder}`. Under WSL a template that starts a `.exe` is
 handed the path resolved through symlinks and converted by `wslpath -w`.
+
+### minimap
+
+The Minimap view (View > Minimap; src/editor/editor_minimap.h) as data: the
+client's own minimap of the loaded window at the view state's active level,
+baked without a player through the function the game's minimap bakes with
+(app_minimap_bake_level), the World view's footprint and focus over it, and
+its edits.
+
+| Argument | Meaning |
+| --- | --- |
+| `open` | Show (true) or hide (false) the panel. |
+| `follow` | The view state's Follow: on, the well scrolls to keep the footprint in view; off, it stays where it is put. |
+| `tool` | `look`, `paint`, `icon` or `recolour`: what a press in the well does. |
+| `zoom` | Well pixels a tile, 1..16. |
+| `center` | `[x, z]`: the tile the well is centred on (with Follow on, it moves again once the footprint leaves the well). |
+| `hashes` | true: also bake the level afresh as the game would and compare. |
+
+The reply: `open`, `tool`, `follow`, `level`, `focus`, `footprint_chunks`,
+`footprint_in_view`, `zoom`, `center_x`, `center_z`, `visible_tiles`
+(x0, z0, x1, z1), `window` (base x, base z, size), `blocks` (the 64-tile
+pictures), `icon_count` and `icons` (`[x, z, level, loc, mapelement]` of the
+open squares' marker locs: shape 22 whose type has `mapfunction=`, drawn on
+the tile they stand on; the game nudges each up to 3 tiles off it),
+`icons_loading`, `icon_loc` (the chosen marker), `not_on_world_map` (squares
+edited this session: the world map is not regenerated from edits),
+`labelled_revision`, `reach` (the sentence the panel shows for the armed
+tool or the last edit), `panel_us` (the panel's tick), `last_frame_us`, and
+`bake`: `full_bakes`, `tiles_redrawn` (dirty tiles redrawn alone after an
+edit), `pictures_composed`, `bake_us`, `blocks_us`, and with `hashes`
+`view_hash` (FNV-1a of the kept, partly redrawn bake), `client_bake_hash` (a
+fresh bake of the level) and `equal`.
+
+Levels and roofs: the client's minimap is one plane, so the view bakes the
+active level (VisBelow holes and bridge decks as the client composes them);
+the level mode and roof mode do not change it, and roofs never draw on it.
+
+### minimap_click
+
+A press on absolute tile `x`, `z` with the armed tool, as a click in the well
+does. `look` writes the view state's focus there, and the World view moves
+its camera to a focus it did not write (any window's, through the relay).
+`dry_run` says what it would do. The reply: `message`, `result` (the count,
+0 nothing, -1 refused), `refused`, `unsaved`, and `minimap` as above.
+
+### minimap_paint
+
+Paint the Palette's floor picks (Pick underlay / Pick overlay) on the `w` x
+`h` tiles (default 1 x 1, at most 64) from `x`, `z` at the active level: TILE
+commands on the squares' `.jm2`, one undo step. Reach: those tiles; live on
+RUN. `dry_run` states the kind and reach only. A drag of the Paint tool in
+the well is one undo step too.
+
+### minimap_icon
+
+Place marker loc `loc` (a loc type with `mapfunction=`; default the chosen
+one, else the Catalog's pick) as a map icon at `x`, `z` on the active level:
+a shape-22 ground decoration placed in the square's `.jl2` (the normal place
+command: it is selected, and Delete selection removes it). Reach: that tile;
+live on RUN. A loc without `mapfunction=` is refused with the reason.
+
+### minimap_recolour
+
+The floor at `x`, `z` on the active level and what recolouring it reaches:
+an underlay's `colour=` or an overlay's `blendcolour=` in the world's copy of
+the record, the count of tiles in the loaded window that use it, "and every
+other tile of this world that uses it", and that floor records need a server
+restart. `dry_run` defaults to true; `dry_run=false` is refused: the write
+from the minimap is not built (the Palette's Recolour sets `colour=` of a
+floor the tree made).
+
+On a labelled revision every minimap edit is refused with the reason and the
+New from... hint.
 
 ## Game verbs
 

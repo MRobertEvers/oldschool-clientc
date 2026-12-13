@@ -104,6 +104,24 @@ edp_note_tables_stale(struct EditorUi* ui);
 void
 edp_note_frozen_unsaved(struct EditorUi* ui);
 
+/**
+ * Save all without stalling the window (Editor_SaveAllBegin): the Save
+ * button's and the hotkey's path. The Console says "saving" at once and the
+ * outcome when the server answers -- inside this call for an embedded
+ * server, on a later frame (edp_save_all_tick) for one in its own process.
+ * `done` (may be NULL) runs after the common outcome lines with the count
+ * Editor_SaveAll would have returned. A second Save all while one runs is
+ * refused with a Console line.
+ */
+void
+edp_save_all(
+    struct EditorUi* ui,
+    void (*done)(struct EditorUi* ui, int saved));
+
+/** Once per frame (Editor_UiTick): land a Save all's answer. */
+void
+edp_save_all_tick(struct EditorUi* ui);
+
 /** Open document (kind, key) in the mirror unless it already is. 0 when the
  *  session cannot (no editor, or the authority refused). */
 int

@@ -35,6 +35,7 @@
  */
 
 #include "editor/builder/builder_ssc.h"
+#include "editor/editor_cmd.h"
 
 #include <stddef.h>
 
@@ -43,8 +44,8 @@
 /** Every op / ap kind of the widest type (obj: 24). */
 #define EDITOR_SCRIPT_KINDS_MAX 32
 /** A relative script path ("torirs/edited/x/scripts/x.rs2"); the TEXT key is
- *  "rs2:" + it and must fit EDITOR_DOC_KEY_MAX (128). */
-#define EDITOR_SCRIPT_PATH_MAX 124
+ *  "rs2:" + it and must fit EDITOR_DOC_KEY_MAX. */
+#define EDITOR_SCRIPT_PATH_MAX (EDITOR_DOC_KEY_MAX - 4)
 #define EDITOR_SCRIPT_INSERT_MAX 512
 
 struct Editor_ScriptTrigger

@@ -60,9 +60,9 @@
 #include <stddef.h>
 
 /** Bytes of a shop key, the terminator included: [a-z0-9_], spelled twice in
- *  each document key under a server root of up to 15 bytes
- *  ("rs2:<root>/shop/edited/<k>/scripts/<k>.rs2" fits 128). */
-#define EDITOR_SHOP_KEY_MAX 42
+ *  each document key ("rs2:<root>/shop/edited/<k>/scripts/<k>.rs2" fits
+ *  EDITOR_DOC_KEY_MAX, which grows with the world's name). */
+#define EDITOR_SHOP_KEY_MAX 48
 /** An npc, obj or inv name (a gameval). */
 #define EDITOR_SHOP_NAME_MAX 96
 #define EDITOR_SHOP_TEXT_MAX 160
@@ -152,7 +152,7 @@ struct Editor_Shop
 
 /* ---- names and keys ---------------------------------------------------- */
 
-/** 1..41 bytes of [a-z0-9_]. */
+/** 1..EDITOR_SHOP_KEY_MAX - 1 bytes of [a-z0-9_]. */
 int
 Editor_ShopKeyValid(const char* key);
 
