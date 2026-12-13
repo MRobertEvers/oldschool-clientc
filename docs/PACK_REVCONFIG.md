@@ -2641,14 +2641,36 @@ records). What is reused, each only where its inputs are provably the same:
 - **The server's gathered records** (`torirspack_server.c`): when the session
   and everything the gathering read are the same, its bodies, bands and
   defaults are read back from `<old>/pack.state.gathered`.
+- **The configs index** (`rv_reuse_configs`), whole, when nothing it read and
+  nothing before it moved (a map square's edit): every group's container from
+  `<old>/client` with the file ids that build recorded, and the table version's
+  passes (a unit of their own). Its records still go into the exact build's
+  stand-in cache, committed before the entries are synced, as a fresh pack
+  puts them: the scripts compile against what it holds. The client-keys check
+  passed on the same reads. A reuse that cannot read a container back falls
+  to packing before it has changed anything; one that fails after fails the
+  build.
 - **The input manifest** (`torirs_pack_inputs.h`): an input `<old>/server`'s
   inputs.stat vouches for (same size and mtime) and its manifest lists takes
-  the manifest's hash unread, the boot check's own rule.
+  the manifest's hash unread, the boot check's own rule. On Windows the walks
+  take each file's size and write time from the directory listing
+  (FindFirstFileEx, large fetch), not a stat per file; the time is converted
+  as msvcrt's stat converts it (through local time at today's offset and back
+  at the file date's, an hour off for a summer file read in winter), so the
+  manifest's mtimes stay the boot check's (0 of 367,930 files differ).
+- **The server's script groups** (`torirspack_server.c` src_whole): a script
+  whose blob the input manifest vouched for keeps its compressed group from
+  `<old>/server` (a one-file group has no trailer: its stored bytes are the
+  container a fresh pack writes).
+
+`TORIRSPACK_REUSE_WHY=1` names, on stderr, the read that kept a unit from being
+reused, and why the configs index was packed.
 
 Not reused yet: the config records when one changed (an edit to a record
-rebuilds index 2 and every index after it, and gathers again), and the server
-output's writing (its scripts, spawns and records are re-encoded every time,
-~3 s on Linux).
+rebuilds index 2 and every index after it, and gathers again; per type it
+would need each type's reads apart, and an earlier type's in-memory names
+counted as a read), and the server's records and spawns (re-encoded every
+time).
 
 ## Live reload from the server cache
 

@@ -1337,6 +1337,43 @@ rv_reuse_configs(struct rv_build* b)
         edit = RSCache_Dat2EditNew(ctx->cache.disk);
         assert(edit);
     }
+    /* The stand-in gets the records first, as a fresh pack commits them before
+     * its raw groups: the commit restates the type groups' entries, which the
+     * syncs below then set to the containers taken. */
+    for( int i = 0; ok && i < n; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        const struct CP_Unit* u = units[i];
+
+        if( !(group->outputs & b->bit) || !group->type )
+            continue;
+        g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
+        assert(g->file_ids);
+        for( int k = 0; k < u->file_count; k++ )
+            g->file_ids[k] = (uint32_t)u->file_ids[k];
+        g->file_count = u->file_count;
+        if( edit && u->file_count > 0 )
+        {
+            uint32_t payload_size = 0;
+            uint8_t* payload = cp_exact_container_payload(bytes[i], sizes[i], &payload_size);
+            struct RSCache_FileList* files =
+                payload ? RSCache_FileListNewFromDecode((char*)payload, (int)payload_size,
+                                                        u->file_count)
+                        : NULL;
+
+            ok = files != NULL && files->file_count == u->file_count;
+            for( int k = 0; ok && k < files->file_count; k++ )
+                ok = RSCache_Dat2EditPutFile(edit, b->table_id, (int)group->id, u->file_ids[k],
+                                             (const uint8_t*)files->files[k],
+                                             (size_t)files->file_sizes[k]);
+            if( files )
+                RSCache_FileListFree(files);
+            free(payload);
+        }
+    }
+    if( ok && edit && !RSCache_Dat2EditCommit(edit, g_rv.base) )
+        ok = 0;
     for( int i = 0; ok && i < n; i++ )
     {
         const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
@@ -1345,35 +1382,6 @@ rv_reuse_configs(struct rv_build* b)
 
         if( !(group->outputs & b->bit) )
             continue;
-        if( group->type )
-        {
-            g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
-            assert(g->file_ids);
-            for( int k = 0; k < u->file_count; k++ )
-                g->file_ids[k] = (uint32_t)u->file_ids[k];
-            g->file_count = u->file_count;
-            /* The stand-in gets the records, as a fresh pack puts them. */
-            if( edit && u->file_count > 0 )
-            {
-                uint32_t payload_size = 0;
-                uint8_t* payload = cp_exact_container_payload(bytes[i], sizes[i], &payload_size);
-                struct RSCache_FileList* files =
-                    payload ? RSCache_FileListNewFromDecode((char*)payload, (int)payload_size,
-                                                            u->file_count)
-                            : NULL;
-
-                ok = files != NULL && files->file_count == u->file_count;
-                for( int k = 0; ok && k < files->file_count; k++ )
-                    ok = RSCache_Dat2EditPutFile(edit, b->table_id, (int)group->id,
-                                                 u->file_ids[k], (const uint8_t*)files->files[k],
-                                                 (size_t)files->file_sizes[k]);
-                if( files )
-                    RSCache_FileListFree(files);
-                free(payload);
-                if( !ok )
-                    break;
-            }
-        }
         g->whole = bytes[i];
         g->whole_size = sizes[i];
         bytes[i] = NULL;
@@ -1388,8 +1396,6 @@ rv_reuse_configs(struct rv_build* b)
         cp_exact_passthrough(b->table_id, (int)group->id);
         cp_prevbuild_group_reused(ctx->prevbuild, u);
     }
-    if( ok && edit && !RSCache_Dat2EditCommit(edit, g_rv.base) )
-        ok = 0;
     if( edit )
         RSCache_Dat2EditFree(edit);
     for( int i = 0; i < n; i++ )
