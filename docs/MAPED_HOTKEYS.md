@@ -468,15 +468,20 @@ tile (1x .. 8x), nearest-neighbour, so a 1-px wall line stays one line.
 | Mouse wheel | Zooms one whole scale about the pointer (the tile under it stays put) |
 | Ctrl+wheel, touchpad pinch | Zooms about the pointer, a scale per 1.25x of pinch (a Windows precision touchpad's pinch arrives as Ctrl+wheel) |
 | Touchpad two-finger scroll | Pans, both axes, by the exact deltas (a part pixel carried to the next event); turns Follow off like a middle drag |
-| Fit (button) | The largest whole scale that holds the loaded window, centred (1x on the focus when even 1x is larger than the panel) |
-| Centre (button) | Back to the World camera's focus, Follow on |
+| Toolbar: Follow | Follow the World view on / off |
+| Toolbar: Fit | The largest whole scale that holds the loaded window, centred (1x on the focus when even 1x is larger than the panel) |
+| Toolbar: Centre | Back to the World camera's focus, Follow on |
+| Toolbar: - / + | One whole scale out / in about the centre (the scale between them) |
+| Toolbar: Overlays | Opens the overlay rows (footprint, collision, chunk grid, square borders, badges) |
+| Toolbar: Look / Paint / Icon / Recolour | The tool; its own fields show under the map only while it is armed |
 
 A wheel is told from a touchpad by its deltas (src/platform: WM_MOUSEWHEEL
 in whole notches of 120 is a wheel, fractions are a touchpad; SDL's precise
 deltas the same), and the chrome delivers them as GRAPH_WHEEL and
 GRAPH_SCROLL. A touchpad that sends whole notches is read as a wheel: its
-two-finger scroll then zooms. Right-drag does nothing here yet, and the
-cursor does not change while panning (the chrome has no per-well cursor).
+two-finger scroll then zooms. Right-click is the context menu's, not a
+pan. The cursor does not change while panning (the chrome has no per-well
+cursor).
 
 Tile (unbound by default): the Tile inspector panel (View > Tile inspector;
 design doc "Changing collision", src/editor/panels/edpanel_tile.c): the

@@ -2964,6 +2964,14 @@ Editor_Minimap_ChooseIcon(
     struct Editor_MinimapChoice* out);
 
 /** Arm a tool (enum EditorMinimapTool); 0 without the panel. */
+/** Press a toolbar button by name: follow, fit, centre, zoom_out, zoom_in,
+ *  overlays (the drawn strip's own buttons, for the agent). 0 for no such
+ *  button or no panel. */
+int
+Editor_Minimap_Toolbar(
+    struct EditorUi* ui,
+    const char* button);
+
 int
 Editor_Minimap_SetTool(
     struct EditorUi* ui,

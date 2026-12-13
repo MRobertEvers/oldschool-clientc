@@ -51,7 +51,16 @@
 enum
 {
     MINIMAP_WELL_H = 320,
-    MINIMAP_REACH_ROWS = 4,
+    /** The reach sentence's rows under the map: one, cut with "..." (the
+     *  whole sentence is the agent's `reach` and each edit's status line). */
+    MINIMAP_REACH_ROWS = 1,
+    /** The toolbar well over the map: two strips of drawn buttons (the
+     *  chrome lays a window's widgets one per row; a strip of buttons is
+     *  drawn, keyed, in a bare GRAPH). */
+    MINIMAP_TB_ROW_H = 20,
+    MINIMAP_TB_H = 2 * MINIMAP_TB_ROW_H,
+    /** The map well never shrinks below this when the panel is small. */
+    MINIMAP_WELL_MIN_H = 120,
     /** A reach row's bytes: inside the chrome's 63. */
     MINIMAP_ROW_MAX = 60,
     MINIMAP_ICONS_MAX = 512,
@@ -110,8 +119,10 @@ struct MinimapPanel
 {
     int panel;
     int check_show[MINIMAP_SHOW_COUNT];
-    int button_fit;
-    int button_centre;
+    /** The drawn toolbar (minimap_toolbar_draw) and whether its Overlays
+     *  dropdown is open (the five "Show" rows under it). */
+    int toolbar;
+    int overlays_open;
     int row_legend;
     struct EditorMinimapScroll scroll;
     /** Panning turned Follow off: the status row says so until it is on. */
@@ -121,9 +132,6 @@ struct MinimapPanel
      *  (minimap_set_visible). */
     int wanted;
     int row_status;
-    int row_note;
-    int check_follow;
-    int radio_tool[EDITOR_MINIMAP_TOOL_COUNT];
     int row_reach[MINIMAP_REACH_ROWS];
     int button_new_floor;
     int row_new_icon;
@@ -204,45 +212,30 @@ minimap_link(struct EditorUi* ui)
     return &ui->editor->view_state;
 }
 
-/** Word-wrap `text` into the reach rows, each inside the chrome's label. */
+/** The reach sentence on its one row under the map, cut with "..." to what
+ *  the panel's width holds (the whole sentence stays in self->reach: the
+ *  agent's `reach`, and each edit says it on the status line). */
 static void
 minimap_set_reach(
     struct EditorUi* ui,
     struct MinimapPanel* self,
     const char* text)
 {
-    const char* at = text;
+    int const scale = ToriRSChrome_Scale(ui->chrome);
+    int const panel_w = ui->chrome->panels[self->panel].w / (scale > 0 ? scale : 1);
+    /* The label face is about 7 px a character; a closed panel has no
+     * width yet: the chrome's limit then. */
+    size_t room = panel_w > 40 ? (size_t)(panel_w - 16) / 7 : MINIMAP_ROW_MAX;
+    char line[MINIMAP_ROW_MAX + 1];
 
+    if( room > MINIMAP_ROW_MAX )
+        room = MINIMAP_ROW_MAX;
     snprintf(self->reach, sizeof(self->reach), "%s", text);
-    for( int row = 0; row < MINIMAP_REACH_ROWS; row++ )
-    {
-        char line[MINIMAP_ROW_MAX + 1];
-        size_t len = strlen(at);
-        if( len > MINIMAP_ROW_MAX )
-        {
-            len = MINIMAP_ROW_MAX;
-            while( len > 0 && at[len] != ' ' )
-                len--;
-            if( len == 0 )
-                len = MINIMAP_ROW_MAX;
-        }
-        /* The last row takes what is left, cut with "..." itself rather
-         * than by the chrome. */
-        if( row == MINIMAP_REACH_ROWS - 1 && strlen(at) > MINIMAP_ROW_MAX )
-        {
-            memcpy(line, at, MINIMAP_ROW_MAX - 3);
-            memcpy(line + MINIMAP_ROW_MAX - 3, "...", 4);
-        }
-        else
-        {
-            memcpy(line, at, len);
-            line[len] = '\0';
-        }
-        ToriRSChrome_SetText(ui->chrome, self->row_reach[row], line[0] ? line : " ");
-        at += len;
-        while( *at == ' ' )
-            at++;
-    }
+    if( strlen(text) <= room )
+        snprintf(line, sizeof(line), "%s", text[0] ? text : " ");
+    else
+        snprintf(line, sizeof(line), "%.*s...", (int)(room - 3), text);
+    ToriRSChrome_SetText(ui->chrome, self->row_reach[0], line);
 }
 
 static int
@@ -1123,12 +1116,14 @@ minimap_chooser_draw(
     struct ToriRSChrome* chrome = ui->chrome;
     const char* find = ToriRSChrome_Text(chrome, self->input_find);
     int const g = self->chooser;
+    int const scale = ToriRSChrome_Scale(chrome);
+    int const gw = chrome->widgets[g].w / (scale > 0 ? scale : 1) > 0 ? chrome->widgets[g].w / (scale > 0 ? scale : 1)
+                                                                     : EDP_COL_W;
     int matched = 0;
 
     self->shown_count = 0;
     ToriRSChrome_GraphBegin(chrome, g);
-    ToriRSChrome_GraphRect(chrome, g, 0, 0, EDP_COL_W + 100, MINIMAP_CHOOSER_ROWS * MINIMAP_CHOOSER_ROW_H, 0xFF181818u,
-        1, 0);
+    ToriRSChrome_GraphRect(chrome, g, 0, 0, gw, MINIMAP_CHOOSER_ROWS * MINIMAP_CHOOSER_ROW_H, 0xFF181818u, 1, 0);
     for( int i = 0; i < self->marker_count; i++ )
     {
         const struct MinimapMarker* m = &self->markers[i];
@@ -1147,13 +1142,15 @@ minimap_chooser_draw(
         self->shown[row] = i;
         self->shown_count = row + 1;
         if( m->loc_id == self->icon_loc )
-            ToriRSChrome_GraphRect(chrome, g, 0, y, EDP_COL_W + 100, MINIMAP_CHOOSER_ROW_H, 0xFF30506Au, 1, 0);
+            ToriRSChrome_GraphRect(chrome, g, 0, y, gw, MINIMAP_CHOOSER_ROW_H, 0xFF30506Au, 1, 0);
         scene_id = services->mapelement_icon ? services->mapelement_icon(services->user_data, m->element, &iw, &ih) : -1;
         if( scene_id > 0 )
             ToriRSChrome_GraphImage(chrome, g, 2, y + 1, 16, 16, scene_id, 0, 0);
         else
             ToriRSChrome_GraphRect(chrome, g, 6, y + 5, 7, 7, 0xFFFFFF00u, 1, 0);
-        snprintf(line, sizeof(line), "%.30s  #%d  e%d", m->name, m->loc_id, m->element);
+        /* The name cut to what the well holds (6 px a character). */
+        snprintf(line, sizeof(line), "%.*s  #%d  e%d", (gw - 90) / 6 > 8 ? (gw - 90) / 6 : 8, m->name, m->loc_id,
+            m->element);
         ToriRSChrome_GraphText(chrome, g, 22, y + 13, 0xFFE0E0E0u, line);
     }
     if( self->marker_count == 0 )
@@ -1209,6 +1206,189 @@ Editor_Minimap_ChooseIcon(
     return 1;
 }
 
+/* ---- the panel's layout ---------------------------------------------------- */
+
+/** The map well takes what the panel's other rows leave (a docked or
+ *  resized panel has a height of its own); a panel sized by its content
+ *  gets MINIMAP_WELL_H. The Square map's rule (edpanel_squares.c). */
+static void
+minimap_size_well(
+    struct EditorUi* ui,
+    struct MinimapPanel* self)
+{
+    struct ToriRSChromePanel const* panel = &ui->chrome->panels[self->panel];
+    struct ToriRSChromeWidget const* well = &ui->chrome->widgets[self->graph];
+    int want = edp_px(ui, MINIMAP_WELL_H);
+
+    if( panel->fixed_h > 0 && panel->view_h > 0 && panel->content_h > 0 )
+    {
+        want = panel->view_h - (panel->content_h - well->view_h);
+        if( want < edp_px(ui, MINIMAP_WELL_MIN_H) )
+            want = edp_px(ui, MINIMAP_WELL_MIN_H);
+    }
+    if( want != well->view_h )
+        ToriRSChrome_SetCustomHeight(ui->chrome, self->graph, want);
+}
+
+/** Show only the rows the armed tool uses, and the overlay rows while the
+ *  Overlays dropdown is open. */
+static void
+minimap_tool_fields(
+    struct EditorUi* ui,
+    struct MinimapPanel* self)
+{
+    struct ToriRSChrome* chrome = ui->chrome;
+    int const recolour = self->tool == EDITOR_MINIMAP_TOOL_RECOLOUR;
+    int const icon = self->tool == EDITOR_MINIMAP_TOOL_ICON;
+
+    for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
+        ToriRSChrome_SetHidden(chrome, self->check_show[i], !self->overlays_open);
+    ToriRSChrome_SetHidden(chrome, self->input_colour, !recolour);
+    ToriRSChrome_SetHidden(chrome, self->button_recolour, !recolour);
+    ToriRSChrome_SetHidden(chrome, self->button_new_floor, !recolour);
+    ToriRSChrome_SetHidden(chrome, self->input_find, !icon);
+    ToriRSChrome_SetHidden(chrome, self->chooser, !icon);
+    ToriRSChrome_SetHidden(chrome, self->input_icon_name, !icon);
+    ToriRSChrome_SetHidden(chrome, self->button_new_icon, !icon);
+    ToriRSChrome_SetHidden(chrome, self->row_new_icon, !icon);
+    ToriRSChrome_SetHidden(chrome, self->input_mapscene, !icon);
+    ToriRSChrome_SetHidden(chrome, self->button_mapscene, !icon);
+}
+
+enum
+{
+    MINIMAP_TB_FOLLOW = 1,
+    MINIMAP_TB_FIT,
+    MINIMAP_TB_CENTRE,
+    MINIMAP_TB_ZOOM_OUT,
+    MINIMAP_TB_ZOOM_IN,
+    MINIMAP_TB_OVERLAYS,
+    /** + EditorMinimapTool. */
+    MINIMAP_TB_TOOL = 10,
+};
+
+/** One drawn button: its plate (keyed), its caption; returns the x after it. */
+static int
+minimap_tb_button(
+    struct ToriRSChrome* chrome,
+    int g,
+    int x,
+    int y,
+    const char* text,
+    int key,
+    int on)
+{
+    /* The graph's text face is about 6 px a character at 1x. */
+    int const w = (int)strlen(text) * 6 + 10;
+    ToriRSChrome_GraphRect(chrome, g, x, y + 1, w, MINIMAP_TB_ROW_H - 2, on ? 0xFF2F5878u : 0xFF3A3A3Au, 1, key);
+    ToriRSChrome_GraphText(chrome, g, x + 5, y + 14, on ? 0xFFFFFFFFu : 0xFFD8D8D8u, text);
+    return x + w + 3;
+}
+
+/** The toolbar: Follow, Fit, Centre, zoom - scale +, Overlays; then the
+ *  tool as one segmented row. */
+static void
+minimap_toolbar_draw(
+    struct EditorUi* ui,
+    struct MinimapPanel* self,
+    const struct EditorViewState* st)
+{
+    static const char* const k_tools[EDITOR_MINIMAP_TOOL_COUNT] = { "Look", "Paint", "Icon", "Recolour" };
+    struct ToriRSChrome* chrome = ui->chrome;
+    int const g = self->toolbar;
+    int const w = ui->chrome->widgets[g].w / (ToriRSChrome_Scale(chrome) > 0 ? ToriRSChrome_Scale(chrome) : 1);
+    char scale[8];
+    int x = 0;
+
+    ToriRSChrome_GraphBegin(chrome, g);
+    ToriRSChrome_GraphRect(chrome, g, 0, 0, w > 0 ? w : EDP_COL_W, MINIMAP_TB_H, 0xFF202020u, 1, 0);
+    x = minimap_tb_button(chrome, g, x, 0, "Follow", MINIMAP_TB_FOLLOW, st->follow != 0);
+    x = minimap_tb_button(chrome, g, x, 0, "Fit", MINIMAP_TB_FIT, 0);
+    x = minimap_tb_button(chrome, g, x, 0, "Centre", MINIMAP_TB_CENTRE, 0);
+    x = minimap_tb_button(chrome, g, x, 0, "-", MINIMAP_TB_ZOOM_OUT, 0);
+    snprintf(scale, sizeof(scale), "%dx", self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE);
+    ToriRSChrome_GraphText(chrome, g, x + 2, 14, 0xFFFFFFFFu, scale);
+    x += (int)strlen(scale) * 6 + 6;
+    x = minimap_tb_button(chrome, g, x, 0, "+", MINIMAP_TB_ZOOM_IN, 0);
+    (void)minimap_tb_button(chrome, g, x + 4, 0, self->overlays_open ? "Overlays ^" : "Overlays v", MINIMAP_TB_OVERLAYS,
+        self->overlays_open);
+    x = 0;
+    for( int t = 0; t < EDITOR_MINIMAP_TOOL_COUNT; t++ )
+        x = minimap_tb_button(chrome, g, x, MINIMAP_TB_ROW_H, k_tools[t], MINIMAP_TB_TOOL + t, self->tool == t);
+    ToriRSChrome_GraphEnd(chrome, g);
+}
+
+static void
+minimap_toolbar_press(
+    struct EditorUi* ui,
+    struct MinimapPanel* self,
+    int key)
+{
+    struct EditorViewStateLink* link = minimap_link(ui);
+
+    if( key >= MINIMAP_TB_TOOL && key < MINIMAP_TB_TOOL + EDITOR_MINIMAP_TOOL_COUNT )
+    {
+        minimap_set_tool(ui, self, key - MINIMAP_TB_TOOL);
+        return;
+    }
+    switch( key )
+    {
+    case MINIMAP_TB_FOLLOW:
+        (void)Editor_Minimap_SetFollow(ui, -1);
+        break;
+    case MINIMAP_TB_FIT:
+        if( link && self->size > 0 )
+            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, link->state.focus_x,
+                link->state.focus_z);
+        break;
+    case MINIMAP_TB_CENTRE:
+        if( link )
+        {
+            self->view.center_x = link->state.focus_x + 0.5;
+            self->view.center_z = link->state.focus_z + 0.5;
+            (void)Editor_Minimap_SetFollow(ui, 1);
+        }
+        break;
+    case MINIMAP_TB_ZOOM_OUT:
+    case MINIMAP_TB_ZOOM_IN:
+        EditorMinimap_ZoomStep(&self->view, self->view.well_w / 2, self->view.well_h / 2,
+            key == MINIMAP_TB_ZOOM_IN ? 1 : -1);
+        break;
+    case MINIMAP_TB_OVERLAYS:
+        self->overlays_open = !self->overlays_open;
+        minimap_tool_fields(ui, self);
+        break;
+    default:
+        break;
+    }
+}
+
+int
+Editor_Minimap_Toolbar(
+    struct EditorUi* ui,
+    const char* button)
+{
+    static const struct
+    {
+        const char* name;
+        int key;
+    } k_buttons[] = { { "follow", MINIMAP_TB_FOLLOW }, { "fit", MINIMAP_TB_FIT }, { "centre", MINIMAP_TB_CENTRE },
+        { "zoom_out", MINIMAP_TB_ZOOM_OUT }, { "zoom_in", MINIMAP_TB_ZOOM_IN }, { "overlays", MINIMAP_TB_OVERLAYS } };
+    struct MinimapPanel* self = Editor_UiPanelSelf(ui, "minimap");
+
+    assert(ui);
+    assert(button);
+    if( !self )
+        return 0;
+    for( size_t i = 0; i < sizeof(k_buttons) / sizeof(k_buttons[0]); i++ )
+        if( strcmp(button, k_buttons[i].name) == 0 )
+        {
+            minimap_toolbar_press(ui, self, k_buttons[i].key);
+            return 1;
+        }
+    return 0;
+}
+
 static void
 minimap_tick(
     struct EditorUi* ui,
@@ -1227,8 +1407,7 @@ minimap_tick(
     if( !link )
         return;
     st = &link->state;
-    if( ToriRSChrome_Checked(ui->chrome, self->check_follow) != (st->follow != 0) )
-        ToriRSChrome_SetChecked(ui->chrome, self->check_follow, st->follow != 0);
+    minimap_size_well(ui, self);
     self->block_count =
         services->minimap_blocks
             ? services->minimap_blocks(services->user_data, st->active_level,
@@ -1277,14 +1456,13 @@ minimap_tick(
             EditorMinimap_WellToTile(&self->view, px, py, &self->hover_x, &self->hover_z);
     }
     if( self->hover_valid )
-        snprintf(line, sizeof(line), "Level %d  %dx  %d,%d  icons %d%s", st->active_level,
-            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, self->hover_x, self->hover_z, self->icon_count,
-            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
+        snprintf(line, sizeof(line), "L%d  %d,%d  %d icons%s", st->active_level, self->hover_x, self->hover_z,
+            self->icon_count, self->follow_off_by_pan ? "  panned: Follow off" : "");
     else
-        snprintf(line, sizeof(line), "Level %d  %dx  focus %d,%d  icons %d%s", st->active_level,
-            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, st->focus_x, st->focus_z, self->icon_count,
-            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
+        snprintf(line, sizeof(line), "L%d  focus %d,%d  %d icons%s", st->active_level, st->focus_x, st->focus_z,
+            self->icon_count, self->follow_off_by_pan ? "  panned: Follow off" : "");
     ToriRSChrome_SetText(ui->chrome, self->row_status, line);
+    minimap_toolbar_draw(ui, self, st);
     minimap_draw(ui, self, st);
     if( ui->editor )
     {
@@ -1311,7 +1489,7 @@ minimap_set_tool(
     int element = -1;
 
     self->tool = tool;
-    ToriRSChrome_RadioSelect(ui->chrome, self->radio_tool[tool]);
+    minimap_tool_fields(ui, self);
     if( self->labelled && tool != EDITOR_MINIMAP_TOOL_LOOK )
     {
         EditorMinimap_LabelledText(self->label, text, sizeof(text));
@@ -1342,7 +1520,7 @@ minimap_set_tool(
         break;
     default:
         snprintf(text, sizeof(text),
-            "Look: a click or drag moves the World camera's focus here; the wheel zooms; with Follow off a drag pans");
+            "Look: click or drag moves the World view there");
         break;
     }
     minimap_set_reach(ui, self, text);
@@ -1465,36 +1643,6 @@ minimap_activate(
     for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
         if( widget == self->check_show[i] )
             return 1;
-    if( widget == self->button_fit )
-    {
-        struct EditorViewStateLink* link = minimap_link(ui);
-        if( link && self->size > 0 )
-            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, link->state.focus_x,
-                link->state.focus_z);
-        return 1;
-    }
-    if( widget == self->button_centre )
-    {
-        struct EditorViewStateLink* link = minimap_link(ui);
-        if( link )
-        {
-            self->view.center_x = link->state.focus_x + 0.5;
-            self->view.center_z = link->state.focus_z + 0.5;
-            (void)Editor_Minimap_SetFollow(ui, 1);
-        }
-        return 1;
-    }
-    if( widget == self->check_follow )
-    {
-        (void)Editor_Minimap_SetFollow(ui, ToriRSChrome_Checked(ui->chrome, self->check_follow));
-        return 1;
-    }
-    for( int t = 0; t < EDITOR_MINIMAP_TOOL_COUNT; t++ )
-        if( widget == self->radio_tool[t] )
-        {
-            minimap_set_tool(ui, self, t);
-            return 1;
-        }
     if( widget == self->button_recolour )
     {
         char message[EDITOR_MINIMAP_TEXT_MAX];
@@ -1578,6 +1726,12 @@ minimap_event(
     struct EditorViewStateLink* link = minimap_link(ui);
     int const follow = link && link->state.follow;
 
+    if( event->widget == self->toolbar )
+    {
+        if( event->kind == TORIRS_CHROME_EVENT_GRAPH_PRESS && event->key > 0 )
+            minimap_toolbar_press(ui, self, event->key);
+        return 1;
+    }
     if( event->widget == self->chooser )
     {
         if( event->kind == TORIRS_CHROME_EVENT_GRAPH_PRESS )
@@ -1697,8 +1851,6 @@ Editor_Minimap_Register(struct EditorUi* ui)
     struct MinimapPanel* self;
     struct EditorUiPanel desc;
     struct ToriRSChrome* chrome;
-    static const char* const k_tool_labels[EDITOR_MINIMAP_TOOL_COUNT] = { "Look", "Paint floor", "Place icon",
-        "Recolour floor" };
     const char* label;
 
     assert(ui);
@@ -1714,23 +1866,18 @@ Editor_Minimap_Register(struct EditorUi* ui)
     self->panel = ToriRSChrome_PanelAdd(chrome, TORIRS_CHROME_PANEL_WINDOW,
         edp_px(ui, EDP_COL_X + EDP_COL_W + 8), edp_px(ui, EDP_TOP_Y + 40), edp_px(ui, EDP_COL_W + 120), "Minimap");
     assert(self->panel >= 0);
+    /* The map is the panel: a one-line status row, the toolbar (two drawn
+     * strips: Follow, Fit, Centre, zoom, Overlays; the tool), the Overlays
+     * rows only while that dropdown is open, then the map taking every pixel
+     * the rest leave (minimap_size_well), one reach line, and the armed
+     * tool's own fields (minimap_tool_fields). */
     self->row_status = ToriRSChrome_Label(chrome, self->panel, "");
-    /* The well first, under the status row: the map is the panel. */
-    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
-    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
-    /* The honest note on levels and roofs (editor_minimap.h). */
-    self->row_note = ToriRSChrome_Label(chrome, self->panel, "Active level as the client bakes it; no roofs");
-    ToriRSChrome_SetTooltip(chrome, self->row_note, "Level and roof modes do not change a minimap");
-    self->check_follow = ToriRSChrome_Checkbox(chrome, self->panel, "Follow the World view", 1);
-    ToriRSChrome_SetTooltip(chrome, self->check_follow, "Off: the minimap looks elsewhere; a pan turns it off");
-    self->button_fit = ToriRSChrome_Button(chrome, self->panel, "Fit");
-    ToriRSChrome_SetTooltip(chrome, self->button_fit, "The largest whole scale that holds the loaded window");
-    self->button_centre = ToriRSChrome_Button(chrome, self->panel, "Centre");
-    ToriRSChrome_SetTooltip(chrome, self->button_centre, "Back to the World camera's focus; Follow on");
+    ToriRSChrome_SetTooltip(chrome, self->row_status, "The active level as the client bakes it; no roofs");
+    self->toolbar = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_TB_H));
+    ToriRSChrome_GraphSetBare(chrome, self->toolbar, 1, edp_px(ui, MINIMAP_TB_H));
     {
-        static const char* const k_show[MINIMAP_SHOW_COUNT] = { "Show the World view's footprint",
-            "Show collision (the View layers chosen)", "Show the chunk grid", "Show square borders",
-            "Show square badges (chips)" };
+        static const char* const k_show[MINIMAP_SHOW_COUNT] = { "Footprint of the World view",
+            "Collision (the View layers chosen)", "Chunk grid", "Square borders", "Square badges (chips)" };
         static const char* const k_tips[MINIMAP_SHOW_COUNT] = { "A thin outline of what the World view draws",
             "The World view's collision layers, drawn thin over the map", "8x8-tile zone lines",
             "64-tile map square lines", "Orange: forked here; red: not on the world map" };
@@ -1740,8 +1887,8 @@ Editor_Minimap_Register(struct EditorUi* ui)
             ToriRSChrome_SetTooltip(chrome, self->check_show[i], k_tips[i]);
         }
     }
-    for( int t = 0; t < EDITOR_MINIMAP_TOOL_COUNT; t++ )
-        self->radio_tool[t] = ToriRSChrome_Radio(chrome, self->panel, k_tool_labels[t], 0x4D4D, t == 0);
+    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
+    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
     for( int r = 0; r < MINIMAP_REACH_ROWS; r++ )
         self->row_reach[r] = ToriRSChrome_Label(chrome, self->panel, " ");
     self->input_colour = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "#808080");
@@ -1763,6 +1910,10 @@ Editor_Minimap_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->button_new_floor, "Opens the Palette, which makes floor records");
     self->row_new_icon = ToriRSChrome_Label(chrome, self->panel, "New mapelement: refused by the server (SAVE_AS)");
     ToriRSChrome_SetTooltip(chrome, self->row_new_icon, "Copy to new of a marker loc reuses an element");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_recolour, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_mapscene, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_new_icon, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_new_floor, 1);
     ToriRSChrome_PanelSetResizable(chrome, self->panel, 1);
     ToriRSChrome_PanelSetVisible(chrome, self->panel, 0);
 

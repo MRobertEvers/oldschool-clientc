@@ -1539,6 +1539,13 @@ verb_minimap(struct AgentCtx* ctx)
         (void)Editor_Minimap_SetView(eui, 0, 1, center[0], center[1]);
     if( Agent_ArgBool(ctx, "hashes", &hashes) < 0 )
         return AGENT_VERB_DONE;
+    if( (got = Agent_ArgString(ctx, "toolbar", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got && !Editor_Minimap_Toolbar(eui, text) )
+    {
+        Agent_ReplyError(ctx, "\"toolbar\" is follow, fit, centre, zoom_out, zoom_in or overlays, not %s", text);
+        return AGENT_VERB_DONE;
+    }
     if( (got = Agent_ArgString(ctx, "reference", &text)) < 0 )
         return AGENT_VERB_DONE;
     if( got && !App_MapEditorMinimapReferencePng(ctx->app, link->state.active_level, text, &ref_w, &ref_h) )
@@ -1798,7 +1805,7 @@ const struct AgentVerb g_agent_verbs_editor[] = {
     { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
         "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
         "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
-    { "minimap", "open follow tool zoom center hashes reference", AGENT_VERB_EDITOR, verb_minimap,
+    { "minimap", "open follow tool zoom center hashes reference toolbar", AGENT_VERB_EDITOR, verb_minimap,
         "The Minimap view as data: tool, follow, level, focus and footprint (in view or not), zoom and the tiles "
         "shown, icons, squares not on the world map, the reach sentence, the bake's counters (hashes: the view's "
         "bake against a fresh client bake of the level); with arguments, change them." },
