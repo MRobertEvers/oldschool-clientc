@@ -88,9 +88,6 @@ process opens a new session and boots that revconfig's game server.
   kept for the repository's own OSRS-Content, but an agent's private content
   tree under the same repository must not share a lock, ports or pairs with
   the owner's session of the same revconfig.
-- **A second open of a held revconfig is refused**, not joined. The design's
-  "a second window joins the running editor server" needs the editor to dial
-  an existing session; left for the revconfig-management step.
 - **A swap always starts a new editor process**, also when the revision is the
   same (the design relaunches only across revisions): the client revconfig,
   its profile and interface are read at boot, and a fresh process is the swap
@@ -108,6 +105,24 @@ process opens a new session and boots that revconfig's game server.
   editor over the bare tree (no session) -- the unit tests' mode, and the web's.
 - **A crashed game server is not restarted** automatically yet (the design
   restarts it once); Restart world does it by hand.
+
+## Not yet
+
+- **Joining a held revconfig.** The design: "One lock per revconfig. A second
+  window on the same revconfig joins the running editor server." Today a
+  second open is refused with the holder named. Joining needs the editor to
+  read the holder's session.json and dial its editor server (the daemon
+  already serves several connections); left for the revconfig-management
+  step.
+- **Swapping in place.** The design relaunches the editor only across
+  revisions and swaps in place otherwise (torirs <-> torirs_extras). Today
+  every swap starts a new editor process; the layout, hotkeys and preferences
+  come back from the settings files, but the World camera and the open
+  documents do not. In place needs the map-editor app to close and reopen its
+  session, panels and catalog inside one process
+  (app_map_editor_app_close/open were written for boot and exit only).
+- **Play clients carried across a swap**, restarted on the same accounts.
+- **Restart once after a game-server crash.**
 
 ## Agents
 

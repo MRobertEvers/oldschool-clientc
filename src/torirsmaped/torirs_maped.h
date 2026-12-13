@@ -408,7 +408,7 @@ enum ToriRSMapEdCapability
     TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT = 32768,
     /** REQ_REVCONFIG_LIST / FACT_REVCONFIG_LIST, and FACT_WORLD's session
      *  fields: the server is an editor session (torirs_maped_session.h). */
-    TORIRSMAPED_CAP_REVCONFIGS = 65536,
+    TORIRSMAPED_CAP_REVCONFIGS = 1 << 17, /* 1 << 16 is chunk import's (torirs_maped_import.h) */
 };
 
 /** DOC_CREATE's template word: OR'ed onto the template, the fill joins the
