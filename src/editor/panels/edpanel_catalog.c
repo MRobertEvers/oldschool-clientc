@@ -2364,7 +2364,8 @@ catalog_destroy(
     void* opaque)
 {
     struct CatalogPanel* self = opaque;
-    (void)ui;
+    if( ui && ui->editor )
+        Editor_CatalogModelCancel(&self->model, &ui->editor->host);
     Editor_CatalogModelFree(&self->model);
     Editor_FavouritesFree(&self->favourites);
     ToriMem_Free(ToriMem_Editor(), self->in_square_ids);

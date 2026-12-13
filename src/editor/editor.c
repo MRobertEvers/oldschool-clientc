@@ -691,7 +691,9 @@ void
 Editor_StrokeBegin(struct Editor* editor)
 {
     assert(editor);
-    Editor_HostMapEdStroke(&editor->host, 1);
+    /* Not awaited: a stroke bracket must never hold the window behind a
+     * slow save (the server keeps the order). */
+    (void)Editor_HostMapEdStrokeSend(&editor->host, 1);
     editor->history_stroke = 1;
     Editor_HistoryBreak(&editor->history, NULL);
 }
@@ -717,7 +719,7 @@ void
 Editor_StrokeEnd(struct Editor* editor)
 {
     assert(editor);
-    Editor_HostMapEdStroke(&editor->host, 0);
+    (void)Editor_HostMapEdStrokeSend(&editor->host, 0);
     editor->history_stroke = 0;
     Editor_HistoryBreak(&editor->history, NULL);
 }
@@ -802,4 +804,49 @@ Editor_SaveAll(struct Editor* editor)
     saved = Editor_HostMapEdSaveAll(&editor->host);
     Editor_PumpFacts(editor);
     return saved;
+}
+
+int
+Editor_SaveAllBegin(struct Editor* editor)
+{
+    assert(editor);
+    if( editor->save_ticket )
+        return 1;
+    editor->save_ticket = Editor_HostMapEdSaveAllBegin(&editor->host);
+    if( !editor->save_ticket )
+        return 0;
+    /* An embedded server writes inside this pump, so its answer is in when
+     * Begin returns; a server in its own process answers on a later frame. */
+    (void)Editor_HostMapEdPump(&editor->host);
+    return 1;
+}
+
+int
+Editor_SaveAllTake(
+    struct Editor* editor,
+    int* out_saved)
+{
+    enum EditorHost_Status status;
+    uint32_t count = 0;
+
+    assert(editor);
+    assert(out_saved);
+    if( !editor->save_ticket )
+        return 0;
+    (void)Editor_HostMapEdPump(&editor->host);
+    if( !Editor_HostMapEdStatusTake(&editor->host, editor->save_ticket, &status, &count) )
+        return 0;
+    editor->save_ticket = 0;
+    /* FACT_SAVED came before the answer: applied now, so every caller sees
+     * the dirty flags the save cleared. */
+    Editor_PumpFacts(editor);
+    *out_saved = status == EDITOR_HOST_OK ? (int)count : -1;
+    return 1;
+}
+
+int
+Editor_SaveAllRunning(const struct Editor* editor)
+{
+    assert(editor);
+    return editor->save_ticket != 0;
 }

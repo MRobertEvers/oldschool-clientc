@@ -267,6 +267,9 @@ struct SquaresPanel
     /** The server answered BUSY (its index still building) and the log said
      *  so once; the next tick asks again. */
     int busy_logged;
+    /** The CATALOG_SQUARES in flight (0 none): asked once, taken on a later
+     *  tick, so the picker never waits on the server. */
+    uint32_t fetch_ticket;
     int dirty;
     /** The user zoomed, panned or searched: the view is theirs, and a well
      *  that changes size keeps it instead of fitting the page again. */
@@ -761,8 +764,21 @@ squares_fetch(
     }
     memset(&atlas, 0, sizeof(atlas));
     {
-        enum EditorHost_Status const status =
-            Editor_HostMapEdCatalogSquaresFlags(&ui->editor->host, TORIRSMAPED_CATALOG_SQUARES_NOWAIT, &atlas);
+        enum EditorHost_Status status;
+        if( !self->fetch_ticket )
+        {
+            self->fetch_ticket =
+                Editor_HostMapEdCatalogSquaresBegin(&ui->editor->host, TORIRSMAPED_CATALOG_SQUARES_NOWAIT);
+            /* An embedded server answers in this pump. */
+            (void)Editor_HostMapEdPump(&ui->editor->host);
+        }
+        if( !Editor_HostMapEdCatalogSquaresTake(&ui->editor->host, self->fetch_ticket, &status, &atlas) )
+        {
+            /* Still asked: the next tick looks again. */
+            self->want_refresh = 1;
+            return;
+        }
+        self->fetch_ticket = 0;
         if( status == EDITOR_HOST_BUSY )
         {
             /* The index is still building: `fetched` stays 0 and the next
@@ -3977,7 +3993,8 @@ squares_destroy(
     void* opaque)
 {
     struct SquaresPanel* self = opaque;
-    (void)ui;
+    if( self->fetch_ticket && ui && ui->editor )
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->fetch_ticket);
     Editor_WorldMapFree(&self->map);
     Editor_PickerFree(&self->picker);
     ToriMem_Free(ToriMem_Editor(), self->area_labels);
