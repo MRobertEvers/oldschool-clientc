@@ -527,8 +527,10 @@ describe(
     read->kind = kind;
     read->racy = 0;
     read->content = 0;
+    /* A folder of nothing but .rs2 and .spawn files reads as absent: the
+     * listing no reused unit cares for (dir_relevant), made or removed. */
     if( kind == CP_READ_DIR )
-        read->found = dir_signature(path, &read->size, &read->stamp);
+        read->found = dir_signature(path, &read->size, &read->stamp) && dir_relevant(path);
     else
         file_info(path, &read->found, &read->size, &read->stamp);
     if( !read->found )
