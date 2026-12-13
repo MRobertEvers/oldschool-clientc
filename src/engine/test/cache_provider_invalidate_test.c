@@ -1,6 +1,7 @@
 /*
  * CACHE_INVALIDATE for the loc, npc and obj config groups (index 2, archives
- * 6 / 9 / 10): CacheProvider_InvalidateArchive drops every resident record of
+ * 6 / 9 / 10), the floors (1 / 4) and the map elements (35):
+ * CacheProvider_InvalidateArchive drops every resident record of
  * the kind so the next lookup re-decodes the rebuilt group, retires (does not
  * free) what it dropped, tells the IO layer through its hook, and leaves every
  * other config archive DEFERRED. The dat2 split-group LRU's half
@@ -186,6 +187,91 @@ test_provider(void)
           "the retired records are freed with the provider");
 }
 
+static struct ToriRS_Flotype*
+floor_of(
+    int id,
+    int rgb)
+{
+    struct ToriRS_Flotype* flo = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*flo));
+
+    assert(flo);
+    flo->id = id;
+    flo->rgb_color = rgb;
+    flo->texture = -1;
+    return flo;
+}
+
+static struct ToriRS_MapElement*
+element_of(int sprite_id)
+{
+    struct ToriRS_MapElement* element = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*element));
+
+    assert(element);
+    element->sprite_id = sprite_id;
+    return element;
+}
+
+/* The floors (2/1 underlays, 2/4 overlays) and the map elements (2/35): the
+ * minimap's Recolour, the Palette's new floor and a map icon's element. Each
+ * kind's records go, retired, the IO hook hears the archive, and the other
+ * kinds stay. */
+static void
+test_floors_and_mapelements(void)
+{
+    struct CacheProvider provider;
+    struct HookLog log;
+    struct ToriRS_Flotype* grass = floor_of(7, 0x30a030);
+    struct ToriRS_Flotype* road = floor_of(11, 0x808080);
+    struct ToriRS_MapElement* bank = element_of(1203);
+
+    memset(&provider, 0, sizeof(provider));
+    memset(&log, 0, sizeof(log));
+    CacheProvider_InitEngineCaches(&provider);
+    CacheProvider_SetArchiveInvalidateHook(&provider, hook, &log);
+    CacheProvider_UnderlayAdd(&provider, 7, grass);
+    CacheProvider_FlotypeAdd(&provider, 11, road);
+    CacheProvider_MapElementAdd(&provider, 2, bank);
+
+    check(CacheProvider_InvalidateArchive(&provider, 2, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY) ==
+              CACHE_PROVIDER_INVALIDATE_EVICTED,
+          "CACHE_INVALIDATE 2/1 evicts the underlays");
+    check(CacheProvider_UnderlayGet(&provider, 7) == NULL, "the underlay lookup misses (re-decoded)");
+    check(CacheProvider_FlotypeGet(&provider, 11) == road, "the overlays are left alone");
+    check(log.calls == 1 && log.index == 2 && log.archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY,
+          "the IO layer's hook hears 2/1");
+    check(provider.retired_flotype_count == 1 && provider.retired_flotypes[0] == grass &&
+              grass->rgb_color == 0x30a030,
+          "the old underlay is retired, still readable by a scene build holding it");
+    CacheProvider_UnderlayAdd(&provider, 7, floor_of(7, 0xc04040));
+    check(CacheProvider_UnderlayGet(&provider, 7) && CacheProvider_UnderlayGet(&provider, 7)->rgb_color == 0xc04040,
+          "the rebuilt underlay is the one a lookup finds");
+
+    check(CacheProvider_InvalidateArchive(&provider, 2, RSCACHE_DAT2_CONFIG_KIND_OVERLAY) ==
+              CACHE_PROVIDER_INVALIDATE_EVICTED,
+          "CACHE_INVALIDATE 2/4 evicts the overlays");
+    check(CacheProvider_FlotypeGet(&provider, 11) == NULL, "the overlay lookup misses");
+    check(CacheProvider_UnderlayGet(&provider, 7) != NULL, "the rebuilt underlay stays");
+    check(provider.retired_flotype_count == 2 && provider.retired_flotypes[1] == road,
+          "the old overlay is retired beside it");
+
+    check(CacheProvider_MapElementGet(&provider, 2) == bank, "the map element is resident");
+    check(CacheProvider_InvalidateArchive(&provider, 2, RSCACHE_DAT2_CONFIG_KIND_AREA) ==
+              CACHE_PROVIDER_INVALIDATE_EVICTED,
+          "CACHE_INVALIDATE 2/35 evicts the map elements");
+    check(CacheProvider_MapElementGet(&provider, 2) == NULL, "the icon's next draw asks for it again");
+    check(provider.retired_mapelement_count == 1 && provider.retired_mapelements[0] == bank &&
+              bank->sprite_id == 1203,
+          "the old element is retired, still readable this frame");
+    check(log.calls == 3 && log.archive == RSCACHE_DAT2_CONFIG_KIND_AREA, "the IO layer's hook hears 2/35");
+    check(CacheProvider_InvalidateArchive(&provider, 18, 12850) == CACHE_PROVIDER_INVALIDATE_EVICTED &&
+              log.calls == 4 && log.index == 18,
+          "CACHE_INVALIDATE 18/<region> (regenerated world map geography) evicts, the hook hears it");
+
+    CacheProvider_FreeEngineCaches(&provider);
+    check(provider.retired_flotype_count == 0 && provider.retired_mapelement_count == 0,
+          "the retired floors and elements are freed with the provider");
+}
+
 static void
 test_group_cache(void)
 {
@@ -259,6 +345,7 @@ int
 main(void)
 {
     test_provider();
+    test_floors_and_mapelements();
     test_group_cache();
     test_texture_first_bake_stays();
     printf("cache-provider-invalidate: %d checks, %d failed\n", g_checks, g_failures);

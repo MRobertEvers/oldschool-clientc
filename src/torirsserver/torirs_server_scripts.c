@@ -7316,6 +7316,9 @@ enum
 static int32_t g_quest_progress_varp[TORIRSSERVER_VARP_SLOTS];
 static int32_t g_quest_progress_varbit[QUEST_PROGRESS_VARBITS];
 static const struct ToriRSServerEnumDef* g_quest_progress_from[2];
+/* The enum generation the map was made at: a live enum reload may put the new
+ * def at the old address. */
+static unsigned g_quest_progress_generation[2];
 static int g_quest_progress_count[2] = { -1, -1 };
 
 /* A client-range varbit keeps its own id as its index, exactly as before (the
@@ -7340,7 +7343,8 @@ quest_progress_map_load(
     const struct ToriRSServerEnumDef* def = ToriRSServer_ContentEnum(symbol);
     int count = def ? def->count : 0;
 
-    if( def == g_quest_progress_from[which] && count == g_quest_progress_count[which] )
+    if( def == g_quest_progress_from[which] && count == g_quest_progress_count[which] &&
+        ToriRSServer_ContentEnumGeneration() == g_quest_progress_generation[which] )
         return;
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
@@ -7353,6 +7357,7 @@ quest_progress_map_load(
     }
     g_quest_progress_from[which] = def;
     g_quest_progress_count[which] = count;
+    g_quest_progress_generation[which] = ToriRSServer_ContentEnumGeneration();
 }
 
 static void

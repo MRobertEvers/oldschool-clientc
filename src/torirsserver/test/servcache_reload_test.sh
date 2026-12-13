@@ -49,9 +49,11 @@ SPAWN=server/scripts/osrs243/areas/lumbridge/configs/lumbridge.spawn
 SCRIPT=server/scripts/osrs243/areas/lumbridge/scripts/bob.rs2
 ALLNPC=configs/osrs243/all.npc
 ALLENUM=configs/osrs243/all.enum
+ALLUNDERLAY=configs/osrs243/all.underlay
+VARP=server/scripts/osrs243/areas/alkharid/configs/tanner.varp
 mkdir -p "$SCR/orig"
-for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
-restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
+for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$TREE/$f" "$SCR/orig/$(basename $f)"; done
+restore(){ for f in $NPC $SPAWN $SCRIPT $ALLNPC $ALLENUM $ALLUNDERLAY $VARP; do cp -p "$SCR/orig/$(basename $f)" "$TREE/$f"; done; }
 # ... and the scripts directory compiled from the restored tree again, since
 # the steps compiled edited sources into it.
 cleanup(){ restore; for m in old new; do [ -n "${PID[$m]:-}" ] && kill ${PID[$m]} 2>/dev/null; done
@@ -258,11 +260,19 @@ check $? "folders: the same client cache in a new folder is served from it"
 send new dump "$SCR/gen1.new.dump"; grep -q " man hp 11 " "$SCR/gen1.new.dump"; check $? "folders: man has 11 hitpoints"
 ! open_in "$SRV" && ! open_in "$CLI"; check $? "folders: nothing of the old pair is open any more"
 open_in "$GEN/1/server" && open_in "$GEN/1/client"; check $? "folders: generation 1's server and client caches are open"
-# A boot-only change (an enum, read at boot): RESTART_NEEDED, generation 1 kept.
-sed -i '0,/^val=0,15 fps$/ s/^val=0,15 fps$/val=0,16 fps/' "$TREE/$ALLENUM"
-build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (an enum changed) built"
+# A boot-only change (a varp's scope: players' varps are laid out by the varp
+# records at boot): RESTART_NEEDED, generation 1 kept.
+sed -i '/^\[varp_torirs_tanner_werewolf\]$/,/^scope=/ s/^scope=temp$/scope=perm/' "$TREE/$VARP"
+grep -q "^scope=perm$" "$TREE/$VARP"; check $? "folders: varp_torirs_tanner_werewolf's scope changed"
+# ... and a client-visible edit beside it, so generation 2's client cache is
+# not generation 1's (the mixed pair below must fail its stamp).
+sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of generation 2/' "$TREE/$ALLNPC"
+build "$RC" "$GEN/2/client" "$GEN/2/server"; check $? "folders: generation 2 (a varp changed) built"
+cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
 send new reload server "$GEN/2/server" client "$GEN/2/client"; answer new > "$SCR/gen2.answer"
 [ "$(status new)" = 1 ]; check $? "folders: generation 2 is RESTART_NEEDED ($(grep '^restart' $SCR/gen2.answer | head -1))"
+grep -q "^restart config varp varp_torirs_tanner_werewolf changed: read at boot" "$SCR/gen2.answer"
+check $? "folders: the restart row names the kind (varp) and the changed record, and why ($(grep '^restart' $SCR/gen2.answer | head -1 | cut -c1-120))"
 open_in "$GEN/1/server" && open_in "$GEN/1/client" && ! open_in "$GEN/2/server" && ! open_in "$GEN/2/client"
 check $? "folders: RESTART_NEEDED: generation 1 still open, nothing of generation 2"
 # Half of one pair and half of another: FAILED (stamp), generation 1 kept.
@@ -271,8 +281,8 @@ send new reload server "$GEN/2/server" client "$GEN/1/client"; answer new > "$SC
 open_in "$GEN/1/server" && ! open_in "$GEN/2/server"; check $? "folders: FAILED: generation 1 still open, nothing of generation 2"
 send new reload server "$GEN/2/server"; answer new > "$SCR/gen_half.answer"
 [ "$(status new)" = 2 ] && grep -q "a pair is switched whole" "$SCR/gen_half.answer"; check $? "folders: a server cache named without its client cache is FAILED"
-# The enum back, a client-visible edit instead: applied, archives invalidated.
-cp "$SCR/orig/all.enum" "$TREE/$ALLENUM"
+# The varp back, a client-visible edit instead: applied, archives invalidated.
+cp "$SCR/orig/tanner.varp" "$TREE/$VARP"
 sed -i '/^\[man\]$/,/^name=/ s/^name=Man$/name=Man of the generations/' "$TREE/$ALLNPC"
 build "$RC" "$GEN/3/client" "$GEN/3/server"; check $? "folders: generation 3 (a client edit) built"
 send new reload server "$GEN/3/server" client "$GEN/3/client"; answer new > "$SCR/gen3.answer"
@@ -282,6 +292,22 @@ check $? "folders: generation 1 closed, generation 3 open"
 rm -rf "$GEN/1" "$GEN/2"; check $? "folders: the old generations are deleted under the running world"
 send new reload; answer new > "$SCR/gen3_again.answer"
 [ "$(status new)" = 0 ]; check $? "folders: an unnamed RELOAD re-reads the running pair (generation 3) in place"
+# A floor recoloured (the minimap's Recolour): taken live, no restart. The
+# server keeps no floor table; its clients are owed the rebuilt floors.
+mkdir -p "$GEN/4"
+sed -i '0,/^colour=0xB7D49A$/ s/^colour=0xB7D49A$/colour=0xB7D49B/' "$TREE/$ALLUNDERLAY"
+grep -q "^colour=0xB7D49B$" "$TREE/$ALLUNDERLAY"; check $? "floor: underlay_1 recoloured in configs/osrs243/all.underlay"
+# ... and an enum's value beside it (enums reload live: the values of an enum
+# the boot's names know).
+sed -i '0,/^val=0,15 fps$/ s/^val=0,15 fps$/val=0,16 fps/' "$TREE/$ALLENUM"
+build "$RC" "$GEN/4/client" "$GEN/4/server"; check $? "floor: generation 4 (an underlay recoloured) built"
+send new reload server "$GEN/4/server" client "$GEN/4/client"; answer new > "$SCR/gen4.answer"
+[ "$(status new)" = 0 ] && grep -q "config: kind 1 (underlay) replaced: the server keeps no floor table" "$SCR/gen4.answer"
+check $? "floor: generation 4 applied live ($(grep 'kind 1 (underlay)' $SCR/gen4.answer | head -1))"
+grep -q "client cache: master index" "$SCR/gen4.answer"; check $? "floor: its client cache's archives invalidated"
+grep -q "config: kind 8 (enum) replaced: [0-9]* enum(s) replaced" "$SCR/gen4.answer"
+check $? "enum: the changed enum applied live with it ($(grep 'kind 8 (enum)' $SCR/gen4.answer | head -1))"
+cp "$SCR/orig/all.underlay" "$TREE/$ALLUNDERLAY"; cp "$SCR/orig/all.enum" "$TREE/$ALLENUM"
 cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
 
 # Every server-cache reload above was prepared on the worker, and the

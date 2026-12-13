@@ -302,6 +302,14 @@ dat2_invalidate_archive(
     assert(bc);
     if( bc->group_cache )
         Dat2GroupCache_Evict(bc->group_cache, index, archive);
+    /* A floor group is decoded whole on first touch and kept (the flo and
+     * underlay load tasks): the next load decodes the rebuilt group. Nothing
+     * keeps a pointer into these across a yield (a task converts its record
+     * in the step that reads it). */
+    if( index == RSCACHE_DAT2_TABLE_CONFIGS && archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY )
+        dat2_buildcache_underlays_cleanup(bc);
+    if( index == RSCACHE_DAT2_TABLE_CONFIGS && archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+        dat2_buildcache_overlays_cleanup(bc);
     /* The table names the squares, and a reload may have added one: the next
      * load reads it again, once Task_WorldLoad has seen the new one land. A
      * map load uses the table between yields and keeps no pointer to it. */

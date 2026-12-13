@@ -6266,6 +6266,16 @@ struct ToriRSServer
     int check_passwords;
 
     /**
+     * 1: the client's IDLE is not answered with a logout. A development
+     * socket server (`--dev`: an editor session's world among them) sets it,
+     * because a play client waiting on a Submit's build for minutes is not
+     * away: the idle logout dropped it before the reload it was waiting for.
+     * The six-hour limit still applies. Zero at construction (the selftest
+     * and the bot runs keep the reference's rule).
+     */
+    int idle_logout_off;
+
+    /**
      * The name this world gives the account server
      * (accountserver/account_server.h) when it asks for a character's lease:
      * TORIRSSERVER_WORLD, or "<host>:<port>". Set by torirs_server_main.c for

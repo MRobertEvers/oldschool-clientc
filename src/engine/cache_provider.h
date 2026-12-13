@@ -423,6 +423,15 @@ struct CacheProvider
     struct ToriRS_Objtype** retired_objtypes;
     int retired_objtype_count;
     int retired_objtype_capacity;
+    /** Floors (underlays and overlays share struct ToriRS_Flotype) and map
+     *  elements, the same way: a scene build or an icon drawn this frame may
+     *  hold the pointer it was handed. */
+    struct ToriRS_Flotype** retired_flotypes;
+    int retired_flotype_count;
+    int retired_flotype_capacity;
+    struct ToriRS_MapElement** retired_mapelements;
+    int retired_mapelement_count;
+    int retired_mapelement_capacity;
 
     /** Who defines a loc / npc / obj this cache does not hold
      *  (CacheProvider_SetAbsentRecordSource). NULL: nobody, and the load
@@ -1367,6 +1376,13 @@ enum CacheProviderInvalidate
  *     `retired_locations`), so a holder of an old pointer reads stale data,
  *     never freed memory; the next CacheProvider_*Get misses and the loader
  *     decodes the rebuilt group.
+ *   index 2, archive 1 / 4 (underlays, overlays): every resident floor, and
+ *     the dat2 provider's decoded copy of the group; the scene build that
+ *     follows (the server owes a REBUILD) bakes the rebuilt colours into the
+ *     terrain and the minimap. Retired the same way.
+ *   index 2, archive 35 (map elements): every resident element; the minimap
+ *     and the world map resolve an icon's element when they draw it, so the
+ *     next frame asks for the rebuilt one. Retired the same way.
  *
  * For the evicted archives the provider's own derived copy (vtable
  * InvalidateArchive: dat2's split-group LRU) and the IO layer

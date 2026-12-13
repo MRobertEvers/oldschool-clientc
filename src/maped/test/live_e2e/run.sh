@@ -39,9 +39,10 @@
 #            unsaved error in the world's own script is a job line
 #   script   a body edit of the world's own [debugproc] through the authority;
 #            RUN hot-swaps it and the cheat answers with the new line
-#   loc      a loc placed in m50_50 (the bot's square): RUN reloads the square
-#            and the bot gets one REBUILD; maps/<world>/m50_50 and
-#            the world's 5_maps.pack line point at the world's copy
+#   loc      a loc placed in m50_50 (the bot's square), a map icon beside it and
+#            the grass floor recoloured, in one RUN: it reloads the square and
+#            the floor live and the bot gets one REBUILD; maps/<world>/m50_50
+#            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
 #            removed, it goes
 #   copy     Copy to new of an npc lands in the world's folders; spawned, the
@@ -51,7 +52,8 @@
 #            superseded by the third), two generations, both applied
 #   scripts  a script edit Submitted scripts-only (the scope the debugger's
 #            launch asks for): saved, built, swapped, timed
-#   restart  an enum record changed (boot-only: RESTART_NEEDED) beside a spawn,
+#   restart  a varp record changed (boot-only: RESTART_NEEDED) beside an enum
+#            change (live) and a spawn,
 #            Submitted with `restart`: the build applies nothing, so the
 #            controlled restart runs -- the server tells the bot, saves it and
 #            stops; the lane boots on the new generation; the bot is back, the
@@ -458,11 +460,23 @@ if part loc; then
     rebuilds_before=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
     $ctl loc-add 50 50 65476 10 0 0 8 35 > "$dir/edit_loc.log" 2>&1
     check "a thistle_haybales placed in m50_50 is accepted" $(ok $?) "$(tail -1 "$dir/edit_loc.log")"
+    # The minimap's edits ride on the same Submit: a floor recoloured (the
+    # world's copy of underlay_63, the grass around the bot) and a map icon
+    # (general_store_icon, a shape-22 marker loc). Both reload live.
+    $ctl cfg-set underlay:underlay_63 colour 0x4060E0 > "$dir/edit_floor.log" 2>&1
+    check "underlay_63 recoloured as the world's own record" $(ok $?) "$(tail -1 "$dir/edit_floor.log")"
+    $ctl loc-add 50 50 2733 22 0 0 38 24 > "$dir/edit_icon.log" 2>&1
+    check "a map icon (general_store_icon, shape 22) placed in m50_50" $(ok $?) "$(tail -1 "$dir/edit_icon.log")"
     gen_before=$(built); gen_next=$(next_gen)
     run loc
     check "RUN (loc) finishes every step" $(ok $run_rc) "$run_done"
     switched loc "$gen_next" "$gen_before"
     check "RUN (loc) reloaded the square" $(ok $(echo "$run_done" | grep -q 'squares_reloaded 1'; echo $?)) ""
+    check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
+        $(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
+        "$(grep 'kind 1 (underlay)' "$dir/lane/scriptrun.log" | tail -1)"
+    check "the world's copy of the floor is in its folders and its pack" \
+        $(ok $(grep -q '^colour=0x4060E0' "$dir/content/configs/$world/underlay_63.underlay" && grep -q 'except("underlay_63")' "$dir/content/pack/$world/2_configs.client.pack"; echo $?)) ""
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/lane/scriptrun.log" | tail -1)"
@@ -526,7 +540,11 @@ fi
 # ---- restart: a boot-only change; nothing applied; Restart lane ----
 if part restart; then
     $ctl cfg-set enum:enum_3504 default "Unlimited (editor)" > "$dir/edit_enum.log" 2>&1
-    check "a field of the world's own enum_3504 is set" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
+    check "a field of the world's own enum_3504 is set (an enum reloads live now)" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
+    # The boot-only change: a field of the world's own varp_hw26 (players'
+    # varps are laid out by the varp records at boot).
+    $ctl cfg-set "varp:varp_hw26@$world/halloween2026/halloween2026.varp" protect yes > "$dir/edit_varp.log" 2>&1
+    check "a field of the world's own varp_hw26 is set (a restart by nature)" $(ok $?) "$(tail -1 "$dir/edit_varp.log")"
     $ctl spawn-add npc thistle_elder 3211 3235 0 > "$dir/edit_spawn2.log" 2>&1
     check "and a spawn beside it" $(ok $?) "$(tail -1 "$dir/edit_spawn2.log")"
     gen_running=$(built); gen_restart=$(next_gen)
@@ -542,7 +560,7 @@ if part restart; then
     say "Submit (restart) took ${restart_ms} ms: $(grep '^submit #.*: done' "$dir/run_restart.log" | tail -1)"
     check "Submit (restart): its build applied nothing, at the restart step" \
         $(ok $(echo "$run_done" | grep -q "step 8, 'nothing applied: the game server must restart"; echo $?)) "$run_done"
-    check "it names the changed kind (enum) and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config kind [0-9]* changed: read at boot'; echo $?)) \
+    check "it names the changed kind (varp), the record and why, and not the enum" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config varp varp_hw26 changed: read at boot' && ! grep 'restart needed' "$dir/run_restart.log" | grep -q 'config enum'; echo $?)) \
         "$(grep 'restart needed' "$dir/run_restart.log" | head -1)"
     check "the server told its players and stopped (CTL_RESTART)" \
         $(ok $(grep -q "restart: told 1 player(s); saving them and stopping" "$dir/run_restart.log"; echo $?)) \

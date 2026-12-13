@@ -173,6 +173,9 @@ test-live-reload full
 # after another, so the case set is the slow tier's alone there).
 test-torirspack-incremental-quick full timeout=1200
   windows absent
+# The play client's half of a live reload: what a CACHE_INVALIDATE drops
+# (loc/npc/obj, floors, map elements, squares).
+test-cache-provider-invalidate fast
 
 # ---- end to end: a world build each ----
 test-torirsserver-servcache-reload slow timeout=1800

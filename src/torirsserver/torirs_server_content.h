@@ -143,6 +143,40 @@ ToriRSServer_ContentPackName(enum ToriRSServerPackKind kind);
 int64_t
 ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind);
 
+/**
+ * A live reload's enums and params (torirs_server_control.c,
+ * ToriRSServer_ReloadConfigKind): the kind loaded from `pack` into new tables
+ * and swapped in, the old freed; 1, or 0 with `why` and the running table
+ * kept. A new enum or param NAME is not reachable until a restart (names are
+ * read at boot): the reload's classification refuses that case first.
+ */
+struct RSCache_ServerPack;
+int
+ToriRSServer_ContentReloadEnums(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size);
+int
+ToriRSServer_ContentReloadParams(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size);
+
+/** Moves at each live enum reload: a table derived from an enum and keyed on
+ *  its def pointer compares it too. */
+unsigned
+ToriRSServer_ContentEnumGeneration(void);
+
+/**
+ * Every namespace's first server-only id from `cache`'s client id lists, as a
+ * boot from it states them. A live reload calls it with the rebuilt pair it
+ * applies: a record the editor made since the boot (Copy to new) is in the
+ * new client cache, and its id must stop reading as server-only.
+ */
+struct ToriRSServerCache;
+void
+ToriRSServer_ContentServerOnlyBasesFromCache(const struct ToriRSServerCache* cache);
+
 /** State `kind`'s first server-only id (a cache boot, tests); a negative
  *  `base` forgets it, so the band applies again. */
 void
