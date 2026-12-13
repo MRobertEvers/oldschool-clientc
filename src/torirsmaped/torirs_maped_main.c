@@ -566,6 +566,13 @@ main(
      * game server must not hold the session's ports with nobody to stop it. */
     LaunchSessions_EndChildrenWithParent(1);
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
+    /* The window that started this server is driven by an agent: so are the
+     * play clients this server starts ("-": it listens without a port file). */
+    {
+        const char* play_agent = getenv(TORIRSMAPED_PLAY_AGENT_ENV);
+        if( play_agent && play_agent[0] )
+            ToriRSMapEd_PlayAgentFollow(strcmp(play_agent, "-") == 0 ? "" : play_agent);
+    }
     if( revconfig && repo_root )
     {
         /* An editor session (torirs_maped_session.h): its folder is the live

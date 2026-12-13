@@ -81,6 +81,20 @@ ToriRSMapEd_PlayAgentFollow(const char* agent_port_file)
 {
     g_play_agent_follow = agent_port_file != NULL;
     snprintf(g_play_agent_editor_file, sizeof(g_play_agent_editor_file), "%s", agent_port_file ? agent_port_file : "");
+    /* For an editor server this process starts (TORIRSMAPED_PLAY_AGENT_ENV). */
+#ifdef _WIN32
+    {
+        char assignment[sizeof(g_play_agent_editor_file) + 64];
+        snprintf(assignment, sizeof(assignment), "%s=%s", TORIRSMAPED_PLAY_AGENT_ENV,
+            agent_port_file ? (agent_port_file[0] ? agent_port_file : "-") : "");
+        _putenv(assignment);
+    }
+#else
+    if( agent_port_file )
+        setenv(TORIRSMAPED_PLAY_AGENT_ENV, agent_port_file[0] ? agent_port_file : "-", 1);
+    else
+        unsetenv(TORIRSMAPED_PLAY_AGENT_ENV);
+#endif
 }
 
 const char*

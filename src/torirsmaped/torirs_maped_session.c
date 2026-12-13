@@ -520,6 +520,15 @@ ToriRSMapEdSession_WriteState(
     session_json_string(out, info->debug_token);
     fprintf(out, " },\n  \"pair_generation\": %u,\n  \"server\": ", (unsigned)state->pair_generation);
     session_json_string(out, state->server_state);
+    if( state->play_pid > 0 )
+    {
+        /* The play client; its agent port when the window that opened the
+         * session was driven by an agent (torirs_maped_live.h). */
+        fprintf(out, ",\n  \"play\": { \"pid\": %d, \"agent_port\": %d, \"agent_port_file\": ", state->play_pid,
+            state->play_agent_port);
+        session_json_string(out, state->play_agent_port_file ? state->play_agent_port_file : "");
+        fprintf(out, " }");
+    }
     fprintf(out, "\n}\n");
     if( fclose(out) != 0 || !session_commit(info, "session.json", temp) )
         return 0;

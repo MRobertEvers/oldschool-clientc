@@ -45,6 +45,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 struct EditorUi*
@@ -113,6 +114,55 @@ agent_camera_read(
     if( !eui->app_services.world_camera )
         return 0;
     return eui->app_services.world_camera(eui->app_services.user_data, level, out);
+}
+
+/** The play client's agent port and its file from `session_dir`/session.json
+ *  ("play": its editor server writes them, torirs_maped_session.h). Leaves
+ *  both as they were when the session says none. */
+static void
+agent_session_play(
+    const char* session_dir,
+    int* port,
+    char* port_file,
+    size_t port_file_size)
+{
+    char path[AGENT_OP_TEXT + 32];
+    char text[4096];
+    const char* play;
+    const char* at;
+    FILE* file;
+    size_t got;
+
+    assert(session_dir);
+    assert(port);
+    assert(port_file);
+    snprintf(path, sizeof(path), "%s/session.json", session_dir);
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    got = fread(text, 1, sizeof(text) - 1, file);
+    fclose(file);
+    text[got] = '\0';
+    play = strstr(text, "\"play\":");
+    if( !play )
+        return;
+    at = strstr(play, "\"agent_port\":");
+    if( at && atoi(at + 13) > 0 )
+        *port = atoi(at + 13);
+    at = strstr(play, "\"agent_port_file\": \"");
+    if( at )
+    {
+        size_t n = 0;
+        at += 20;
+        /* JSON string: the session writer escapes only '"' and '\\'. */
+        while( *at && *at != '"' && n + 1 < port_file_size )
+        {
+            if( *at == '\\' && at[1] )
+                at++;
+            port_file[n++] = *at++;
+        }
+        port_file[n] = '\0';
+    }
 }
 
 static void
@@ -287,7 +337,17 @@ verb_editor(struct AgentCtx* ctx)
         if( live->play_state == TORIRSMAPED_PLAY_STARTING || live->play_state == TORIRSMAPED_PLAY_ONLINE
             || live->play_state == TORIRSMAPED_PLAY_LOGGED_OUT )
         {
-            int const port = ToriRSMapEd_PlayAgentPort();
+            int port = ToriRSMapEd_PlayAgentPort();
+            char port_file[AGENT_OP_TEXT];
+            snprintf(port_file, sizeof(port_file), "%s", ToriRSMapEd_PlayAgentPortFile());
+            /* Started by the session's editor server in its own process: its
+             * session.json says the play client's port. */
+            if( !port_file[0] )
+            {
+                struct EditorHost_World world;
+                if( Editor_HostMapEdWorld(&App_MapEditor(app)->session->host, &world) && world.session_dir[0] )
+                    agent_session_play(world.session_dir, &port, port_file, sizeof(port_file));
+            }
             AgentJsonW_Key(out, "play");
             AgentJsonW_ObjBegin(out);
             AgentJsonW_KStr(out, "state", ToriRSMapEd_PlayStateName(live->play_state));
@@ -296,8 +356,8 @@ verb_editor(struct AgentCtx* ctx)
                 AgentJsonW_KStr(out, "account", live->play_account);
             if( port > 0 )
                 AgentJsonW_KInt(out, "port", port);
-            if( ToriRSMapEd_PlayAgentPortFile()[0] )
-                AgentJsonW_KStr(out, "port_file", ToriRSMapEd_PlayAgentPortFile());
+            if( port_file[0] )
+                AgentJsonW_KStr(out, "port_file", port_file);
             AgentJsonW_ObjEnd(out);
         }
     }

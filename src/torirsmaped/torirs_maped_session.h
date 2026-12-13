@@ -91,6 +91,11 @@ struct ToriRSMapEdSessionState
     uint32_t pair_generation;
     /** "building", "booting", "running", "stopped", "failed". */
     const char* server_state;
+    /** The play client this server started (0 none), its agent port (0
+     *  none, or not listening yet) and that port's file ("" none). */
+    int play_pid;
+    int play_agent_port;
+    const char* play_agent_port_file;
 };
 
 /** The port names, as session.json and ports.ini spell them. */

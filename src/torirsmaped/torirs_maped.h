@@ -769,6 +769,8 @@ struct ToriRSMapEd
     uint32_t session_generation;
     char session_state[16];
     long long session_written_ms;
+    int session_play_pid;
+    int session_play_port;
     /** The document. Clients hold mirrors of it; this is the original. */
     struct Editor_Doc doc;
     struct Editor_UndoStack undo;
