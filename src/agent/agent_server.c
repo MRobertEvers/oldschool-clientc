@@ -205,6 +205,7 @@ static const struct AgentVerb* const g_agent_verb_tables[] = {
     g_agent_verbs_core,
     g_agent_verbs_editor,
     g_agent_verbs_game,
+    g_agent_verbs_links,
 };
 
 const struct AgentVerb*

@@ -344,6 +344,10 @@ Editor_DocKeyValid(
             return slash && !strchr(slash + 1, '/') && length > 6
                    && strcmp(key + 8 + length - 6, ".names") == 0 && relative_path_valid(key + 8);
         }
+        /* A world's script list, pack/<world>/scripts.sources: Make this
+         * world's copy appends its arrow line there (torirs_maped_links.h). */
+        if( strncmp(key, "sources:", 8) == 0 )
+            return name_valid(key + 8);
         /* A config type's member index, configs/osrs243/all.<type>.compack. */
         if( strncmp(key, "compack:", 8) == 0 )
             return config_type_valid(key + 8, strlen(key + 8));

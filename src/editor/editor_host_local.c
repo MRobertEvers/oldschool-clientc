@@ -1440,6 +1440,9 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "configs/%s", key + 8);
         else if( strncmp(key, "fields:", 7) == 0 )
             written = snprintf(out, out_size, "fields/%s", key + 7);
+        else if( strncmp(key, "sources:", 8) == 0 )
+            /* A world's script list (Make this world's copy's arrow). */
+            written = snprintf(out, out_size, "pack/%s/scripts.sources", key + 8);
         else if( strncmp(key, "editor:", 7) == 0 )
             /* editor/favourites.txt, outside every pack input like the
              * areas and the palettes (editor_favourites.h). */
@@ -2257,6 +2260,40 @@ Editor_HostLocalWriteFile(
 
 /* ---- open in the user's editor ---------------------------------------------- */
 
+/** The user's own template (Triggers > External editor; editor_prefs.ini),
+ *  "" for the built-in default. TORIRS_EDITOR_OPEN_CMD wins over it. */
+static char g_open_template[512];
+
+void
+Editor_HostLocalSetOpenTemplate(const char* tmpl)
+{
+    snprintf(g_open_template, sizeof(g_open_template), "%s", tmpl ? tmpl : "");
+}
+
+char
+Editor_HostLocalOpenTemplateSource(
+    char* out,
+    size_t out_size)
+{
+    const char* env = getenv("TORIRS_EDITOR_OPEN_CMD");
+    char source = 'd';
+    const char* tmpl = "";
+
+    if( env && env[0] )
+    {
+        source = 'e';
+        tmpl = env;
+    }
+    else if( g_open_template[0] )
+    {
+        source = 'p';
+        tmpl = g_open_template;
+    }
+    if( out && out_size > 0 )
+        snprintf(out, out_size, "%s", tmpl);
+    return source;
+}
+
 #if defined(__EMSCRIPTEN__)
 
 enum EditorHost_Status
@@ -2282,6 +2319,22 @@ Editor_HostLocalOpenFolderInEditor(
     size_t out_size)
 {
     (void)folder;
+    return Editor_HostLocalOpenInEditor(path, line, out_cmdline, out_size);
+}
+
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
+    (void)folder;
+    (void)col;
+    (void)dry_run;
     return Editor_HostLocalOpenInEditor(path, line, out_cmdline, out_size);
 }
 
@@ -2335,6 +2388,9 @@ local_open_template(
     *out_from_env = tmpl && tmpl[0];
     if( *out_from_env )
         return tmpl;
+    /* The user's chosen editor counts as found: it is theirs to start. */
+    if( g_open_template[0] )
+        return *out_from_env = 1, g_open_template;
     return folder ? Editor_OpenFolderCommandDefault(local_have_code(), 'w')
                   : Editor_OpenCommandDefaultWindows(local_have_code());
 }
@@ -2345,6 +2401,8 @@ Editor_HostLocalEditorWho(int folder)
     int from_env;
 
     (void)local_open_template(folder, &from_env);
+    if( Editor_HostLocalOpenTemplateSource(NULL, 0) == 'p' )
+        return "your external editor command";
     if( folder && !from_env && !local_have_code() )
         return "Explorer";
     return Editor_OpenCommandWho(from_env, local_have_code(), 'w');
@@ -2367,6 +2425,19 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size)
 {
+    return Editor_HostLocalOpenAt(folder, path, line, 1, 0, out_cmdline, out_size);
+}
+
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
     int from_env;
     const char* tmpl;
     char command[2048];
@@ -2378,10 +2449,12 @@ Editor_HostLocalOpenFolderInEditor(
     if( out_cmdline && out_size > 0 )
         out_cmdline[0] = '\0';
     tmpl = local_open_template(folder != NULL, &from_env);
-    if( Editor_OpenCommandLineIn(tmpl, folder, path, line, command, sizeof(command)) == 0 )
+    if( Editor_OpenCommandLineAt(tmpl, folder, path, line, col, command, sizeof(command)) == 0 )
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( dry_run )
+        return EDITOR_HOST_OK;
     /* Through cmd.exe, as the user's own command line (start, a .cmd), with
      * no console and not waited on: the editor is never this process's. */
     snprintf(cmd_line, sizeof(cmd_line), "cmd.exe /d /c %s", command);
@@ -2551,6 +2624,9 @@ local_open_template(
     *out_from_env = tmpl && tmpl[0];
     if( *out_from_env )
         return tmpl;
+    /* The user's chosen editor counts as found: it is theirs to start. */
+    if( g_open_template[0] )
+        return *out_from_env = 1, g_open_template;
     return folder ? Editor_OpenFolderCommandDefault(on_path("code"), LOCAL_OPEN_OS)
                   : Editor_OpenCommandDefault(on_path("code"), LOCAL_OPEN_OS == 'm');
 }
@@ -2561,6 +2637,8 @@ Editor_HostLocalEditorWho(int folder)
     int from_env;
 
     (void)local_open_template(folder, &from_env);
+    if( Editor_HostLocalOpenTemplateSource(NULL, 0) == 'p' )
+        return "your external editor command";
     if( folder && !from_env && !on_path("code") )
         return LOCAL_OPEN_OS == 'm' ? "Finder" : "the file manager";
     return Editor_OpenCommandWho(from_env, on_path("code"), LOCAL_OPEN_OS);
@@ -2585,6 +2663,69 @@ Editor_HostLocalOpenInEditor(
     return Editor_HostLocalOpenFolderInEditor(NULL, path, line, out_cmdline, out_size);
 }
 
+/* Under WSL, `path` as a Windows program reads it: resolved through
+ * symlinks, then `wslpath -w`. 0 (out untouched) when either step fails: the
+ * Linux path is then handed on as it is, and the program says it cannot
+ * find it. */
+static int
+local_wsl_windows_path(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+#if defined(__ANDROID__) || defined(__APPLE__)
+    (void)path;
+    (void)out;
+    (void)out_size;
+    return 0;
+#else
+    char real[4096];
+    char command[4400];
+    char quoted[4300];
+    char got[2048];
+    FILE* pipe;
+    size_t n;
+
+    if( !realpath(path, real) )
+        snprintf(real, sizeof(real), "%s", path);
+    {
+        size_t const quoted_length = Editor_OpenCommandQuote(real, strlen(real), quoted, 0, sizeof(quoted));
+        if( quoted_length == 0 )
+            return 0;
+        quoted[quoted_length] = '\0';
+    }
+    snprintf(command, sizeof(command), "wslpath -w %s 2>/dev/null", quoted);
+    pipe = popen(command, "r");
+    if( !pipe )
+        return 0;
+    n = fread(got, 1, sizeof(got) - 1, pipe);
+    pclose(pipe);
+    got[n] = '\0';
+    while( n > 0 && (got[n - 1] == '\n' || got[n - 1] == '\r') )
+        got[--n] = '\0';
+    if( n == 0 || n >= out_size )
+        return 0;
+    memcpy(out, got, n + 1);
+    return 1;
+#endif
+}
+
+/** 1 when this process runs under WSL (editor_open_cmd.h's rule). */
+static int
+local_is_wsl(void)
+{
+    char osrelease[256] = "";
+    FILE* file = fopen("/proc/sys/kernel/osrelease", "rb");
+
+    if( file )
+    {
+        size_t const n = fread(osrelease, 1, sizeof(osrelease) - 1, file);
+        osrelease[n] = '\0';
+        fclose(file);
+    }
+    return Editor_OpenCommandIsWsl(getenv("WSL_DISTRO_NAME"), getenv("WSL_INTEROP"), osrelease);
+}
+
 enum EditorHost_Status
 Editor_HostLocalOpenFolderInEditor(
     const char* folder,
@@ -2593,10 +2734,25 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size)
 {
+    return Editor_HostLocalOpenAt(folder, path, line, 1, 0, out_cmdline, out_size);
+}
+
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
     int from_env;
     const char* tmpl;
     char command[2048];
     char shell_line[2100];
+    char win_path[2048];
+    char win_folder[2048];
     char* argv[4];
     pid_t pid;
     int status = 0;
@@ -2605,10 +2761,19 @@ Editor_HostLocalOpenFolderInEditor(
     if( out_cmdline && out_size > 0 )
         out_cmdline[0] = '\0';
     tmpl = local_open_template(folder != NULL, &from_env);
-    if( Editor_OpenCommandLineIn(tmpl, folder, path, line, command, sizeof(command)) == 0 )
+    if( Editor_OpenCommandIsWindowsProgram(tmpl) && local_is_wsl() )
+    {
+        if( local_wsl_windows_path(path, win_path, sizeof(win_path)) )
+            path = win_path;
+        if( folder && local_wsl_windows_path(folder, win_folder, sizeof(win_folder)) )
+            folder = win_folder;
+    }
+    if( Editor_OpenCommandLineAt(tmpl, folder, path, line, col, command, sizeof(command)) == 0 )
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( dry_run )
+        return EDITOR_HOST_OK;
     /* Backgrounded inside the shell, which exits at once: waiting on it is
      * waiting on nothing, and the editor is never this process's child. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);

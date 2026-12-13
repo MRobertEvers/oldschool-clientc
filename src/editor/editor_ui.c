@@ -1606,6 +1606,11 @@ Editor_UiApplyPrefs(
     ui->prefs.text_large = prefs->text_large ? 1 : 0;
     ui->prefs.text_smooth = prefs->text_smooth ? 1 : 0;
     ui->prefs.spawn_view = prefs->spawn_view;
+    snprintf(ui->prefs.editor_preset, sizeof(ui->prefs.editor_preset), "%s", prefs->editor_preset);
+    snprintf(ui->prefs.editor_command, sizeof(ui->prefs.editor_command), "%s", prefs->editor_command);
+    /* Open in editor runs the chosen template from now on (Triggers >
+     * External editor); TORIRS_EDITOR_OPEN_CMD still wins. */
+    Editor_HostLocalSetOpenTemplate(prefs->editor_command);
     ui_text_size_follow(ui);
 }
 
