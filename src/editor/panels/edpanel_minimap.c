@@ -16,16 +16,27 @@
  *             the world map" mark of a square edited this session, map icons
  *             from the open squares' marker locs (shape 22, mapfunction=).
  *             Halted zones and waiting changes: hooks, nothing sets them.
- *   edits     Paint floor (the Palette's picks), Place icon (a marker loc),
- *             Recolour floor (the reach, read; the write is not built), each
- *             stated with its reach before it is applied; every one refused
- *             on a labelled revision.
+ *   edits     Paint floor (the Palette's picks), Place icon (a marker loc
+ *             chosen in the icon chooser), Recolour floor (a click reads the
+ *             floor and states the reach; "Recolour this floor" writes the
+ *             minimap colour: an underlay's colour=, an overlay's
+ *             blendcolour=, in the world's copy of the record), Scenery
+ *             symbol (mapscene= on the selected loc's type) and New icon type
+ *             (Copy to new of the chosen marker loc, its mapfunction= an
+ *             existing mapelement), each stated with its reach before it is
+ *             applied; every one refused on a labelled revision.
+ *   chooser   the loc types with mapfunction= (the catalog's), each with its
+ *             mapelement's sprite and name, filtered as typed; a click picks
+ *             the marker Place icon places and arms it.
  *
  * The wheel zooms about the pointer; a trackpad scroll pans.
  */
 
 #include "edpanel_common.h"
 #include "edpanels.h"
+#include "editor/editor.h"
+#include "torirsmaped/torirs_maped.h"
+#include "torirsmaped/torirs_maped_catalog.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_minimap.h"
 #include "editor/editor_view_state.h"
@@ -48,6 +59,20 @@ enum
     MINIMAP_DRAG_SLOP = 3,
     /** Ticks between icon rescans while a marker's record is still loading. */
     MINIMAP_ICON_RETRY_TICKS = 15,
+    /** The icon chooser: marker loc types held, rows on screen, row px. */
+    MINIMAP_CHOOSER_MAX = 1024,
+    MINIMAP_CHOOSER_ROWS = 8,
+    MINIMAP_CHOOSER_ROW_H = 18,
+    /** One catalog query per leading digit of mapfunction= (a value of
+     *  "default" names no element and starts with none of them). */
+    MINIMAP_CHOOSER_QUERIES = 10,
+};
+
+struct MinimapMarker
+{
+    int loc_id;
+    int element;
+    char name[48];
 };
 
 #define MINIMAP_FOOTPRINT_COLOR 0xFFFFE040u
@@ -67,9 +92,30 @@ struct MinimapIcon
     int element;
 };
 
+/* What the panel draws over the client's bake, each its own toggle, OFF by
+ * default but the footprint: the default picture is the game's minimap and
+ * nothing else. The World view's collision layers do not paint it unless
+ * "Collision" is ticked here (then the view state's chosen layers). */
+enum
+{
+    MINIMAP_SHOW_FOOTPRINT = 0,
+    MINIMAP_SHOW_COLLISION,
+    MINIMAP_SHOW_CHUNKS,
+    MINIMAP_SHOW_SQUARES,
+    MINIMAP_SHOW_BADGES,
+    MINIMAP_SHOW_COUNT
+};
+
 struct MinimapPanel
 {
     int panel;
+    int check_show[MINIMAP_SHOW_COUNT];
+    int button_fit;
+    int button_centre;
+    int row_legend;
+    struct EditorMinimapScroll scroll;
+    /** Panning turned Follow off: the status row says so until it is on. */
+    int follow_off_by_pan;
     /** Shown since the editor opened (View > Minimap, a saved layout): the
      *  editor showing its panels shows this one again only then
      *  (minimap_set_visible). */
@@ -82,6 +128,28 @@ struct MinimapPanel
     int button_new_floor;
     int row_new_icon;
     int graph;
+    /* Recolour: the colour, the floor a click read, and the write. */
+    int input_colour;
+    int button_recolour;
+    int pend_valid;
+    int pend_x;
+    int pend_z;
+    /* Scenery symbol: mapscene= of the selected loc's type. */
+    int input_mapscene;
+    int button_mapscene;
+    /* The icon chooser and New icon type. */
+    int input_find;
+    int chooser;
+    int input_icon_name;
+    int button_new_icon;
+    struct MinimapMarker markers[MINIMAP_CHOOSER_MAX];
+    int marker_count;
+    uint32_t tickets[MINIMAP_CHOOSER_QUERIES];
+    int queries_pending;
+    int chooser_asked;
+    int chooser_scroll;
+    int shown[MINIMAP_CHOOSER_ROWS];
+    int shown_count;
 
     struct EditorMinimapView view;
     int view_valid;
@@ -401,11 +469,36 @@ minimap_floor_at(
     return 0;
 }
 
+/** "#rrggbb", "rrggbb" or "0xrrggbb" into *out; 0 for anything else. */
+static int
+minimap_parse_rgb(
+    const char* text,
+    int* out)
+{
+    char* end = NULL;
+    unsigned long rgb;
+
+    while( *text == ' ' )
+        text++;
+    if( text[0] == '#' )
+        text++;
+    else if( text[0] == '0' && (text[1] == 'x' || text[1] == 'X') )
+        text += 2;
+    if( strlen(text) != 6 )
+        return 0;
+    rgb = strtoul(text, &end, 16);
+    if( end != text + 6 )
+        return 0;
+    *out = (int)(rgb & 0xffffff);
+    return 1;
+}
+
 int
 Editor_Minimap_Recolour(
     struct EditorUi* ui,
     int x,
     int z,
+    int rgb,
     int dry_run,
     char* message,
     size_t message_size)
@@ -415,6 +508,11 @@ Editor_Minimap_Recolour(
     int kind = 0;
     int id = 0;
     int here = 0;
+    const char* type;
+    char name[EDITOR_CMD_NAME_MAX];
+    char value[16];
+    char said[EDITOR_MINIMAP_TEXT_MAX];
+    int done;
 
     assert(ui);
     assert(message);
@@ -448,15 +546,196 @@ Editor_Minimap_Recolour(
     EditorMinimap_RecolourText(kind, id, self->label, here, -1, self->reach, sizeof(self->reach));
     minimap_set_reach(ui, self, self->reach);
     snprintf(message, message_size, "%s", self->reach);
+    /* What "Recolour this floor" writes next: the floor this read. */
+    self->pend_valid = 1;
+    self->pend_x = x;
+    self->pend_z = z;
     if( dry_run )
         return here;
-    /* The record write (colour= / blendcolour= in the world's copy) is the
-     * Palette's Recolour today, for floors the tree made; the minimap's own
-     * write is not built. Say so rather than pretend. */
-    snprintf(message, message_size,
-        "Recolour from the minimap is not built yet: the Palette's Recolour sets colour= of a floor the tree made");
+    if( rgb < 0 && !minimap_parse_rgb(ToriRSChrome_Text(ui->chrome, self->input_colour), &rgb) )
+    {
+        snprintf(message, message_size, "Recolour refused: the minimap colour is #rrggbb, not \"%.20s\"",
+            ToriRSChrome_Text(ui->chrome, self->input_colour));
+        Editor_UiStatus(ui, "%s", message);
+        return -1;
+    }
+    /* The client reads an underlay of #000000 as no underlay at all. */
+    if( !kind && rgb == 0 )
+    {
+        snprintf(message, message_size, "Recolour refused: the client draws #000000 as no underlay; #010101 is black");
+        Editor_UiStatus(ui, "%s", message);
+        return -1;
+    }
+    /* The minimap draws an underlay's colour= and an overlay's blendcolour=
+     * (design "What each minimap edit writes"): the world's copy of the
+     * record, the Palette's record-edit path, one undo step. */
+    type = kind ? "overlay" : "underlay";
+    edp_floor_record_name(ui, type, id, name, sizeof(name));
+    snprintf(value, sizeof(value), "0x%06X", (unsigned)rgb);
+    done = edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
+    snprintf(message, message_size, "Recolour %s: %s; reach %d tile%s here and the rest of this world; restart to apply",
+        name, said, here, here == 1 ? "" : "s");
     Editor_UiStatus(ui, "%s", message);
-    return -1;
+    return done < 0 ? -1 : here;
+}
+
+int
+Editor_Minimap_SetMapscene(
+    struct EditorUi* ui,
+    int loc_id,
+    int mapscene,
+    int dry_run,
+    char* message,
+    size_t message_size)
+{
+    struct MinimapPanel* self = Editor_UiPanelSelf(ui, "minimap");
+    char name[EDITOR_CMD_NAME_MAX];
+    char value[16];
+    char said[EDITOR_MINIMAP_TEXT_MAX];
+    int here = 0;
+    int done;
+
+    assert(ui);
+    assert(message);
+    if( !self || !ui->editor )
+    {
+        snprintf(message, message_size, "Scenery symbol refused: this window has no Minimap view or no editor session");
+        return -1;
+    }
+    if( minimap_refuse_labelled(ui, self, message, message_size) )
+        return -1;
+    if( loc_id < 0 && ui->tools.loc_count > 0 )
+        loc_id = ui->tools.locs[0].loc_id;
+    if( loc_id < 0 )
+    {
+        snprintf(message, message_size, "Scenery symbol refused: select a loc in the World view first");
+        return -1;
+    }
+    if( mapscene < -1 )
+    {
+        snprintf(message, message_size, "Scenery symbol refused: mapscene is a number, or -1 for none");
+        return -1;
+    }
+    if( !Editor_Catalog_RecordName(ui, TORIRSMAPED_CATALOG_LOC, loc_id, name, sizeof(name)) )
+    {
+        snprintf(message, message_size, "Scenery symbol refused: loc %d has no record name the catalog knows", loc_id);
+        return -1;
+    }
+    /* Every placement of this loc type in the loaded window. */
+    for( int s = 0; s < ui->editor->doc.square_count; s++ )
+    {
+        const struct Editor_Square* square = &ui->editor->doc.squares[s];
+        if( !square->loaded )
+            continue;
+        for( int i = 0; i < square->loc_count; i++ )
+            here += square->locs[i].loc_id == loc_id;
+    }
+    snprintf(self->reach, sizeof(self->reach),
+        "Scenery symbol of %s: writes mapscene=%d in configs/%s/ (the world's copy of the loc record); reach: %d "
+        "placement%s in the loaded window and every other placement of it in this world; reloads live on RUN",
+        name, mapscene, self->label[0] ? self->label : "<tree>", here, here == 1 ? "" : "s");
+    minimap_set_reach(ui, self, self->reach);
+    if( dry_run )
+    {
+        snprintf(message, message_size, "%s", self->reach);
+        return here;
+    }
+    if( mapscene < 0 )
+        snprintf(value, sizeof(value), "default");
+    else
+        snprintf(value, sizeof(value), "%d", mapscene);
+    done = edp_record_field_set(ui, "loc", name, "mapscene", value, said, sizeof(said));
+    snprintf(message, message_size, "Scenery symbol: %s; %d placement%s here", said, here, here == 1 ? "" : "s");
+    Editor_UiStatus(ui, "%s", message);
+    return done < 0 ? -1 : here;
+}
+
+/** 1 when mapelement `element` is a record the catalog holds (a window
+ *  with no catalog cannot tell, and says yes: the server judges). */
+static int
+minimap_mapelement_exists(
+    struct EditorUi* ui,
+    int element)
+{
+    struct EditorHost_CatalogRecord record;
+    int found;
+
+    if( !ui->editor->host_open || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        return 1;
+    memset(&record, 0, sizeof(record));
+    found = Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_MAPELEMENT, element, "", &record)
+            == EDITOR_HOST_OK;
+    Editor_HostCatalogRecordFree(&record);
+    return found;
+}
+
+int
+Editor_Minimap_NewIconType(
+    struct EditorUi* ui,
+    int from_loc,
+    const char* new_name,
+    int element,
+    char* message,
+    size_t message_size)
+{
+    struct MinimapPanel* self = Editor_UiPanelSelf(ui, "minimap");
+    struct ToriRS_Location* cfg;
+    char name[EDITOR_CMD_NAME_MAX];
+    char value[16];
+    char said[EDITOR_MINIMAP_TEXT_MAX];
+    int done;
+
+    assert(ui);
+    assert(new_name);
+    assert(message);
+    if( !self || !ui->editor )
+    {
+        snprintf(message, message_size, "New icon type refused: this window has no Minimap view or no editor session");
+        return -1;
+    }
+    if( minimap_refuse_labelled(ui, self, message, message_size) )
+        return -1;
+    if( from_loc < 0 )
+        from_loc = self->icon_loc;
+    cfg = from_loc >= 0 && ui->app_services.loc_record ? ui->app_services.loc_record(ui->app_services.user_data, from_loc)
+                                                       : NULL;
+    if( from_loc < 0 || (ui->app_services.loc_record && (!cfg || cfg->map_function_id < 0)) )
+    {
+        snprintf(message, message_size, "New icon type refused: choose a marker loc (one with mapfunction=) first");
+        return -1;
+    }
+    if( element < 0 )
+        element = cfg ? cfg->map_function_id : -1;
+    /* A new mapelement cannot be made: the record copy refuses the type.
+     * So the element must be one the catalog holds. */
+    if( element < 0 || !minimap_mapelement_exists(ui, element) )
+    {
+        snprintf(message, message_size,
+            "New icon type refused: mapelement %d does not exist, and a new mapelement cannot be made (the server "
+            "refuses SAVE_AS of a mapelement)",
+            element);
+        return -1;
+    }
+    if( !Editor_Catalog_RecordName(ui, TORIRSMAPED_CATALOG_LOC, from_loc, name, sizeof(name)) )
+    {
+        snprintf(message, message_size, "New icon type refused: loc %d has no record name the catalog knows", from_loc);
+        return -1;
+    }
+    /* The copy and its mapfunction= are one undo step. */
+    Editor_StrokeBegin(ui->editor);
+    if( !Editor_Catalog_CopyRecord(ui, TORIRSMAPED_CATALOG_LOC, name, new_name) )
+    {
+        Editor_StrokeEnd(ui->editor);
+        snprintf(message, message_size, "New icon type refused: Copy to new of %s (see the status line)", name);
+        return -1;
+    }
+    snprintf(value, sizeof(value), "%d", element);
+    done = edp_record_field_set(ui, "loc", new_name, "mapfunction", value, said, sizeof(said));
+    Editor_StrokeEnd(ui->editor);
+    snprintf(message, message_size, "New icon type %s (a copy of %s): %s; reach: the world (configs/%s/)", new_name, name,
+        said, self->label[0] ? self->label : "<tree>");
+    Editor_UiStatus(ui, "%s", message);
+    return done < 0 ? -1 : 1;
 }
 
 int
@@ -485,7 +764,7 @@ Editor_Minimap_ClickTile(
     case EDITOR_MINIMAP_TOOL_ICON:
         return Editor_Minimap_PlaceIcon(ui, -1, x, z, dry_run, message, message_size);
     case EDITOR_MINIMAP_TOOL_RECOLOUR:
-        return Editor_Minimap_Recolour(ui, x, z, 1, message, message_size);
+        return Editor_Minimap_Recolour(ui, x, z, -1, 1, message, message_size);
     default:
         break;
     }
@@ -648,8 +927,8 @@ minimap_draw(
     /* The visible tiles. */
     EditorMinimap_WellToTile(&self->view, 0, 0, &tx0, &tz1);
     EditorMinimap_WellToTile(&self->view, w - 1, h - 1, &tx1, &tz0);
-    /* Chunk grid (the view state's layer), then square borders over it. */
-    if( (st->layers & EDITOR_VIEW_STATE_LAYER_CHUNK_GRID) && zoom >= 2 )
+    /* Chunk grid, then square borders over it: the panel's own toggles. */
+    if( ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_CHUNKS]) )
     {
         for( int cx = (tx0 + 7) & ~7; cx <= tx1; cx += 8 )
         {
@@ -662,12 +941,14 @@ minimap_draw(
             ToriRSChrome_GraphLine(chrome, g, 0, y, w, y, MINIMAP_CHUNK_COLOR);
         }
     }
-    for( int sx = (tx0 + 63) & ~63; sx <= tx1; sx += 64 )
+    for( int sx = (tx0 + 63) & ~63; sx <= tx1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_SQUARES]);
+         sx += 64 )
     {
         EditorMinimap_TileToWell(&self->view, sx, tz0, &x, &y);
         ToriRSChrome_GraphLine(chrome, g, x, 0, x, h, MINIMAP_SQUARE_COLOR);
     }
-    for( int sz = (tz0 + 63) & ~63; sz <= tz1; sz += 64 )
+    for( int sz = (tz0 + 63) & ~63; sz <= tz1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_SQUARES]);
+         sz += 64 )
     {
         EditorMinimap_TileToWell(&self->view, tx0, sz - 1, &x, &y);
         ToriRSChrome_GraphLine(chrome, g, 0, y, w, y, MINIMAP_SQUARE_COLOR);
@@ -688,38 +969,50 @@ minimap_draw(
         y += zoom / 2;
         scene_id = services->mapelement_icon ? services->mapelement_icon(services->user_data, icon->element, &iw, &ih)
                                              : -1;
+        /* The game draws a map function at its sprite's size on a 4 px a
+         * tile minimap: here at that size times the whole scale, so it
+         * keeps its size relative to the map (never shrunk below native). */
         if( scene_id > 0 )
-            ToriRSChrome_GraphImage(chrome, g, x - iw / 2, y - ih / 2, iw, ih, scene_id, 0, 0);
+        {
+            /* At most twice native: past 2x the map is for reading tiles,
+             * and icons that grew with it would cover what is read. */
+            int const k = zoom >= 2 * EDITOR_MINIMAP_PX_PER_TILE ? 2 : 1;
+            ToriRSChrome_GraphImage(chrome, g, x - iw * k / 2, y - ih * k / 2, iw * k, ih * k, scene_id, 0, 0);
+        }
         else
-            ToriRSChrome_GraphRect(chrome, g, x - 2, y - 2, 5, 5, 0xFFFFFF00u, 1, 0);
+            ToriRSChrome_GraphRect(chrome, g, x - 1, y - 1, 3, 3, 0xFFFFFF00u, 1, 0);
     }
-    /* Badges: a forked square, a square whose world map is stale. */
-    for( int s = 0; s < ui->editor->doc.square_count; s++ )
+    /* Badges (a toggle, off by default): a chip of a few pixels in the
+     * square's NW corner per state -- orange forked, red not on the world
+     * map -- with the legend row under the well. */
+    for( int s = 0; s < ui->editor->doc.square_count && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_BADGES]);
+         s++ )
     {
         const struct Editor_Square* square = &ui->editor->doc.squares[s];
-        int row = 0;
+        int chip = 0;
         if( !square->loaded )
             continue;
         EditorMinimap_TileToWell(&self->view, square->map_x * 64, square->map_z * 64 + 63, &x, &y);
         if( x >= w || y >= h || x + 64 * zoom < 0 || y + 64 * zoom < 0 )
             continue;
         if( strncmp(ui->editor->doc.square_storage[s], "maps/", 5) == 0 )
-            ToriRSChrome_GraphText(chrome, g, x + 3, y + 12 + 12 * row++, MINIMAP_FORK_COLOR, "forked");
+            ToriRSChrome_GraphRect(chrome, g, x + 2 + 7 * chip++, y + 2, 5, 5, MINIMAP_FORK_COLOR, 1, 0);
         if( minimap_square_edited(self, square->map_x, square->map_z) )
-            ToriRSChrome_GraphText(chrome, g, x + 3, y + 12 + 12 * row++, MINIMAP_STALE_COLOR, "not on world map");
+            ToriRSChrome_GraphRect(chrome, g, x + 2 + 7 * chip++, y + 2, 5, 5, MINIMAP_STALE_COLOR, 1, 0);
     }
-    /* The World view's footprint and focus. */
-    if( st->footprint_x0 <= st->footprint_x1 )
+    /* The World view's footprint: a thin outline (a toggle, on). */
+    if( st->footprint_x0 <= st->footprint_x1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_FOOTPRINT]) )
     {
         EditorMinimap_TileToWell(&self->view, st->footprint_x0 * 8, st->footprint_z1 * 8 + 7, &x, &y);
         EditorMinimap_TileToWell(&self->view, st->footprint_x1 * 8 + 8, st->footprint_z0 * 8 - 1, &x2, &y2);
         ToriRSChrome_GraphRect(chrome, g, x, y, x2 - x, y2 - y, MINIMAP_FOOTPRINT_COLOR, 0, 0);
     }
+    /* The focus: a small cross, 9 px. */
     EditorMinimap_TileToWell(&self->view, st->focus_x, st->focus_z, &x, &y);
     x += zoom / 2;
     y += zoom / 2;
-    ToriRSChrome_GraphLine(chrome, g, x - 5, y, x + 6, y, MINIMAP_FOCUS_COLOR);
-    ToriRSChrome_GraphLine(chrome, g, x, y - 5, x, y + 6, MINIMAP_FOCUS_COLOR);
+    ToriRSChrome_GraphLine(chrome, g, x - 4, y, x + 5, y, MINIMAP_FOCUS_COLOR);
+    ToriRSChrome_GraphLine(chrome, g, x, y - 4, x, y + 5, MINIMAP_FOCUS_COLOR);
     if( self->hover_valid && self->tool != EDITOR_MINIMAP_TOOL_LOOK )
     {
         EditorMinimap_TileToWell(&self->view, self->hover_x, self->hover_z, &x, &y);
@@ -728,6 +1021,192 @@ minimap_draw(
     if( self->block_count == 0 )
         ToriRSChrome_GraphText(chrome, g, 8, 20, 0xFFC0C0C0u, "no squares open");
     ToriRSChrome_GraphEnd(chrome, g);
+}
+
+/* ---- the icon chooser ------------------------------------------------------ */
+
+static void
+minimap_set_tool(
+    struct EditorUi* ui,
+    struct MinimapPanel* self,
+    int tool);
+
+/** Ask the catalog for every loc type with a mapfunction= (once). */
+static void
+minimap_chooser_ask(
+    struct EditorUi* ui,
+    struct MinimapPanel* self)
+{
+    if( self->chooser_asked || !ui->editor || !ui->editor->host_open
+        || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+        return;
+    self->chooser_asked = 1;
+    self->marker_count = 0;
+    self->queries_pending = 0;
+    for( int d = 0; d < MINIMAP_CHOOSER_QUERIES; d++ )
+    {
+        char filter[32];
+        snprintf(filter, sizeof(filter), "mapfunction=%d*", d);
+        self->tickets[d] = Editor_HostMapEdCatalogQueryBegin(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, filter, 0, 0,
+            TORIRSMAPED_CATALOG_PAGE_MAX);
+        self->queries_pending += self->tickets[d] != 0;
+    }
+}
+
+/** Take the answers that came. */
+static void
+minimap_chooser_take(
+    struct EditorUi* ui,
+    struct MinimapPanel* self)
+{
+    for( int d = 0; d < MINIMAP_CHOOSER_QUERIES && self->queries_pending > 0; d++ )
+    {
+        struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status = EDITOR_HOST_OK;
+        if( !self->tickets[d] )
+            continue;
+        memset(&page, 0, sizeof(page));
+        if( !Editor_HostMapEdCatalogQueryTake(&ui->editor->host, self->tickets[d], &status, &page) )
+            continue;
+        self->tickets[d] = 0;
+        self->queries_pending--;
+        for( int r = 0; status == EDITOR_HOST_OK && r < page.row_count && self->marker_count < MINIMAP_CHOOSER_MAX; r++ )
+        {
+            const struct EditorHost_CatalogRow* row = &page.rows[r];
+            struct MinimapMarker* m;
+            int element = -1;
+            for( int f = 0; f < row->field_count; f++ )
+                if( strcmp(row->fields[f].key, "mapfunction") == 0 && row->fields[f].value[0] >= '0'
+                    && row->fields[f].value[0] <= '9' )
+                    element = atoi(row->fields[f].value);
+            if( element < 0 || row->id < 0 )
+                continue;
+            m = &self->markers[self->marker_count++];
+            m->loc_id = row->id;
+            m->element = element;
+            snprintf(m->name, sizeof(m->name), "%s", row->display && row->display[0] ? row->display : row->name);
+        }
+        Editor_HostCatalogPageFree(&page);
+    }
+}
+
+/** 1 when marker `m` matches the chooser's find text (name, loc id or
+ *  element, as a case-insensitive substring). */
+static int
+minimap_marker_matches(
+    const struct MinimapMarker* m,
+    const char* find)
+{
+    char hay[96];
+    char low[64];
+    size_t n = 0;
+
+    if( !find[0] )
+        return 1;
+    snprintf(hay, sizeof(hay), "%s #%d e%d", m->name, m->loc_id, m->element);
+    for( char* c = hay; *c; c++ )
+        if( *c >= 'A' && *c <= 'Z' )
+            *c = (char)(*c - 'A' + 'a');
+    for( const char* c = find; *c && n + 1 < sizeof(low); c++ )
+        low[n++] = (char)(*c >= 'A' && *c <= 'Z' ? *c - 'A' + 'a' : *c);
+    low[n] = '\0';
+    return strstr(hay, low) != NULL;
+}
+
+/** The chooser's rows: icon, name, loc id, mapelement. */
+static void
+minimap_chooser_draw(
+    struct EditorUi* ui,
+    struct MinimapPanel* self)
+{
+    const struct EditorUiAppServices* services = &ui->app_services;
+    struct ToriRSChrome* chrome = ui->chrome;
+    const char* find = ToriRSChrome_Text(chrome, self->input_find);
+    int const g = self->chooser;
+    int matched = 0;
+
+    self->shown_count = 0;
+    ToriRSChrome_GraphBegin(chrome, g);
+    ToriRSChrome_GraphRect(chrome, g, 0, 0, EDP_COL_W + 100, MINIMAP_CHOOSER_ROWS * MINIMAP_CHOOSER_ROW_H, 0xFF181818u,
+        1, 0);
+    for( int i = 0; i < self->marker_count; i++ )
+    {
+        const struct MinimapMarker* m = &self->markers[i];
+        int row;
+        int y;
+        int iw = 0;
+        int ih = 0;
+        int scene_id;
+        char line[TORIRS_CHROME_LABEL_MAX];
+        if( !minimap_marker_matches(m, find) )
+            continue;
+        row = matched++ - self->chooser_scroll;
+        if( row < 0 || row >= MINIMAP_CHOOSER_ROWS )
+            continue;
+        y = row * MINIMAP_CHOOSER_ROW_H;
+        self->shown[row] = i;
+        self->shown_count = row + 1;
+        if( m->loc_id == self->icon_loc )
+            ToriRSChrome_GraphRect(chrome, g, 0, y, EDP_COL_W + 100, MINIMAP_CHOOSER_ROW_H, 0xFF30506Au, 1, 0);
+        scene_id = services->mapelement_icon ? services->mapelement_icon(services->user_data, m->element, &iw, &ih) : -1;
+        if( scene_id > 0 )
+            ToriRSChrome_GraphImage(chrome, g, 2, y + 1, 16, 16, scene_id, 0, 0);
+        else
+            ToriRSChrome_GraphRect(chrome, g, 6, y + 5, 7, 7, 0xFFFFFF00u, 1, 0);
+        snprintf(line, sizeof(line), "%.30s  #%d  e%d", m->name, m->loc_id, m->element);
+        ToriRSChrome_GraphText(chrome, g, 22, y + 13, 0xFFE0E0E0u, line);
+    }
+    if( self->marker_count == 0 )
+        ToriRSChrome_GraphText(chrome, g, 6, 14, 0xFFC0C0C0u,
+            self->queries_pending ? "asking the catalog..." : "no marker loc types (no catalog?)");
+    ToriRSChrome_GraphEnd(chrome, g);
+}
+
+int
+Editor_Minimap_ChooseIcon(
+    struct EditorUi* ui,
+    const char* find,
+    int index,
+    struct Editor_MinimapChoice* out)
+{
+    struct MinimapPanel* self = Editor_UiPanelSelf(ui, "minimap");
+    int matched = 0;
+
+    assert(ui);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    out->picked = -1;
+    if( !self )
+        return 0;
+    minimap_chooser_ask(ui, self);
+    if( ui->editor )
+        minimap_chooser_take(ui, self);
+    if( find )
+        ToriRSChrome_SetText(ui->chrome, self->input_find, find);
+    out->total = self->marker_count;
+    out->pending = self->queries_pending;
+    for( int i = 0; i < self->marker_count; i++ )
+    {
+        const struct MinimapMarker* m = &self->markers[i];
+        if( !minimap_marker_matches(m, ToriRSChrome_Text(ui->chrome, self->input_find)) )
+            continue;
+        if( matched < EDITOR_MINIMAP_CHOICE_ROWS )
+        {
+            out->rows[matched].loc_id = m->loc_id;
+            out->rows[matched].element = m->element;
+            snprintf(out->rows[matched].name, sizeof(out->rows[matched].name), "%s", m->name);
+        }
+        if( matched == index )
+        {
+            self->icon_loc = m->loc_id;
+            out->picked = m->loc_id;
+            minimap_set_tool(ui, self, EDITOR_MINIMAP_TOOL_ICON);
+        }
+        matched++;
+    }
+    out->matched = matched;
+    out->row_count = matched < EDITOR_MINIMAP_CHOICE_ROWS ? matched : EDITOR_MINIMAP_CHOICE_ROWS;
+    return 1;
 }
 
 static void
@@ -750,10 +1229,12 @@ minimap_tick(
     st = &link->state;
     if( ToriRSChrome_Checked(ui->chrome, self->check_follow) != (st->follow != 0) )
         ToriRSChrome_SetChecked(ui->chrome, self->check_follow, st->follow != 0);
-    self->block_count = services->minimap_blocks
-                            ? services->minimap_blocks(services->user_data, st->active_level, st->layers, self->blocks,
-                                  EDITOR_MINIMAP_BLOCKS_MAX, &self->base_x, &self->base_z, &self->size)
-                            : 0;
+    self->block_count =
+        services->minimap_blocks
+            ? services->minimap_blocks(services->user_data, st->active_level,
+                  ToriRSChrome_Checked(ui->chrome, self->check_show[MINIMAP_SHOW_COLLISION]) ? st->layers : 0,
+                  self->blocks, EDITOR_MINIMAP_BLOCKS_MAX, &self->base_x, &self->base_z, &self->size)
+            : 0;
     self->view.well_w = minimap_well_w(ui, self);
     self->view.well_h = minimap_well_h(ui, self);
     if( !self->view_valid )
@@ -763,13 +1244,21 @@ minimap_tick(
     if( !self->view_valid || (self->block_count > 0 && (self->base_x != self->window_x || self->base_z != self->window_z
                                                            || self->size != self->window_size)) )
     {
-        self->view.center_x = st->focus_x + 0.5;
-        self->view.center_z = st->focus_z + 0.5;
+        /* Fit: the largest whole scale that holds the window. */
+        if( self->block_count > 0 )
+            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, st->focus_x, st->focus_z);
+        else
+        {
+            self->view.center_x = st->focus_x + 0.5;
+            self->view.center_z = st->focus_z + 0.5;
+        }
         self->view_valid = 1;
         self->window_x = self->base_x;
         self->window_z = self->base_z;
         self->window_size = self->size;
     }
+    if( st->follow )
+        self->follow_off_by_pan = 0;
     if( st->follow && !(self->pressing && self->tool == EDITOR_MINIMAP_TOOL_LOOK) )
         (void)EditorMinimap_Follow(&self->view, st->focus_x, st->focus_z, st->footprint_x0, st->footprint_z0,
             st->footprint_x1, st->footprint_z1);
@@ -788,13 +1277,25 @@ minimap_tick(
             EditorMinimap_WellToTile(&self->view, px, py, &self->hover_x, &self->hover_z);
     }
     if( self->hover_valid )
-        snprintf(line, sizeof(line), "Level %d  zoom %d  %d,%d  icons %d", st->active_level, self->view.zoom,
-            self->hover_x, self->hover_z, self->icon_count);
+        snprintf(line, sizeof(line), "Level %d  %dx  %d,%d  icons %d%s", st->active_level,
+            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, self->hover_x, self->hover_z, self->icon_count,
+            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
     else
-        snprintf(line, sizeof(line), "Level %d  zoom %d  focus %d,%d  icons %d", st->active_level, self->view.zoom,
-            st->focus_x, st->focus_z, self->icon_count);
+        snprintf(line, sizeof(line), "Level %d  %dx  focus %d,%d  icons %d%s", st->active_level,
+            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, st->focus_x, st->focus_z, self->icon_count,
+            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
     ToriRSChrome_SetText(ui->chrome, self->row_status, line);
     minimap_draw(ui, self, st);
+    if( ui->editor )
+    {
+        minimap_chooser_ask(ui, self);
+        minimap_chooser_take(ui, self);
+    }
+    minimap_chooser_draw(ui, self);
+    /* Every edit is refused on a labelled revision: the buttons say so. */
+    ToriRSChrome_SetDisabled(ui->chrome, self->button_recolour, self->labelled || !self->pend_valid);
+    ToriRSChrome_SetDisabled(ui->chrome, self->button_mapscene, self->labelled);
+    ToriRSChrome_SetDisabled(ui->chrome, self->button_new_icon, self->labelled);
     if( t0 )
         self->draw_us = (int)(services->now_us(services->user_data) - t0);
 }
@@ -836,8 +1337,8 @@ minimap_set_tool(
     }
     case EDITOR_MINIMAP_TOOL_RECOLOUR:
         snprintf(text, sizeof(text),
-            "Recolour floor: a click reads the floor under it and what recolouring it reaches (the record and every "
-            "tile using it); needs a server restart");
+            "Recolour floor: a click reads the floor under it and what recolouring it reaches; Recolour this floor "
+            "writes the minimap colour above; needs a server restart");
         break;
     default:
         snprintf(text, sizeof(text),
@@ -890,7 +1391,11 @@ Editor_Minimap_SetView(
     if( !self )
         return 0;
     if( zoom > 0 )
+    {
+        /* Whole scales only (editor_minimap.h EDITOR_MINIMAP_PX_PER_TILE). */
         EditorMinimap_ZoomAbout(&self->view, self->view.well_w / 2, self->view.well_h / 2, zoom);
+        EditorMinimap_ZoomStep(&self->view, self->view.well_w / 2, self->view.well_h / 2, 0);
+    }
     if( has_center )
     {
         self->view.center_x = center_x + 0.5;
@@ -957,6 +1462,28 @@ minimap_activate(
 {
     struct MinimapPanel* self = opaque;
 
+    for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
+        if( widget == self->check_show[i] )
+            return 1;
+    if( widget == self->button_fit )
+    {
+        struct EditorViewStateLink* link = minimap_link(ui);
+        if( link && self->size > 0 )
+            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, link->state.focus_x,
+                link->state.focus_z);
+        return 1;
+    }
+    if( widget == self->button_centre )
+    {
+        struct EditorViewStateLink* link = minimap_link(ui);
+        if( link )
+        {
+            self->view.center_x = link->state.focus_x + 0.5;
+            self->view.center_z = link->state.focus_z + 0.5;
+            (void)Editor_Minimap_SetFollow(ui, 1);
+        }
+        return 1;
+    }
     if( widget == self->check_follow )
     {
         (void)Editor_Minimap_SetFollow(ui, ToriRSChrome_Checked(ui->chrome, self->check_follow));
@@ -968,6 +1495,32 @@ minimap_activate(
             minimap_set_tool(ui, self, t);
             return 1;
         }
+    if( widget == self->button_recolour )
+    {
+        char message[EDITOR_MINIMAP_TEXT_MAX];
+        if( self->pend_valid )
+            (void)Editor_Minimap_Recolour(ui, self->pend_x, self->pend_z, -1, 0, message, sizeof(message));
+        return 1;
+    }
+    if( widget == self->button_mapscene )
+    {
+        char message[EDITOR_MINIMAP_TEXT_MAX];
+        const char* text = ToriRSChrome_Text(ui->chrome, self->input_mapscene);
+        char* end = NULL;
+        long value = strtol(text, &end, 10);
+        if( end == text || *end != '\0' )
+            Editor_UiStatus(ui, "Scenery symbol refused: type the mapscene number (-1 for none)");
+        else
+            (void)Editor_Minimap_SetMapscene(ui, -1, (int)value, 0, message, sizeof(message));
+        return 1;
+    }
+    if( widget == self->button_new_icon )
+    {
+        char message[EDITOR_MINIMAP_TEXT_MAX];
+        (void)Editor_Minimap_NewIconType(ui, -1, ToriRSChrome_Text(ui->chrome, self->input_icon_name), -1, message,
+            sizeof(message));
+        return 1;
+    }
     if( widget == self->button_new_floor )
     {
         /* New floor of this colour is the Palette's: open it beside us. */
@@ -1012,7 +1565,7 @@ minimap_press_tile(
     if( self->tool == EDITOR_MINIMAP_TOOL_ICON )
         (void)Editor_Minimap_PlaceIcon(ui, -1, tx, tz, 0, message, sizeof(message));
     else
-        (void)Editor_Minimap_Recolour(ui, tx, tz, 1, message, sizeof(message));
+        (void)Editor_Minimap_Recolour(ui, tx, tz, -1, 1, message, sizeof(message));
 }
 
 static int
@@ -1025,8 +1578,40 @@ minimap_event(
     struct EditorViewStateLink* link = minimap_link(ui);
     int const follow = link && link->state.follow;
 
+    if( event->widget == self->chooser )
+    {
+        if( event->kind == TORIRS_CHROME_EVENT_GRAPH_PRESS )
+        {
+            int const row = event->y / MINIMAP_CHOOSER_ROW_H;
+            if( row >= 0 && row < self->shown_count )
+            {
+                const struct MinimapMarker* m = &self->markers[self->shown[row]];
+                self->icon_loc = m->loc_id;
+                minimap_set_tool(ui, self, EDITOR_MINIMAP_TOOL_ICON);
+            }
+        }
+        else if( event->kind == TORIRS_CHROME_EVENT_GRAPH_WHEEL )
+        {
+            self->chooser_scroll += event->value < 0 ? -MINIMAP_CHOOSER_ROWS / 2 : MINIMAP_CHOOSER_ROWS / 2;
+            if( self->chooser_scroll < 0 )
+                self->chooser_scroll = 0;
+        }
+        return 1;
+    }
     if( event->widget != self->graph || !self->view_valid )
         return 0;
+    /* The pointer controls (docs/MAPED_HOTKEYS.md "Minimap pointer"): the
+     * wheel zooms about the pointer by whole scales; ctrl+wheel and a
+     * touchpad's pinch (the chrome's GRAPH_PINCH) zoom the same way; a
+     * touchpad's two-finger scroll and a middle-button drag (the App hands
+     * it to the chrome as a pan) pan, and a pan turns Follow off. */
+    if( event->kind == TORIRS_CHROME_EVENT_GRAPH_PINCH )
+    {
+        int const steps = EditorMinimap_PinchSteps(&self->scroll, event->value / 65536.0);
+        if( steps )
+            EditorMinimap_ZoomStep(&self->view, event->x, event->y, steps);
+        return 1;
+    }
     switch( event->kind )
     {
     case TORIRS_CHROME_EVENT_GRAPH_PRESS:
@@ -1065,11 +1650,16 @@ minimap_event(
         self->pressing = 0;
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_WHEEL:
-        EditorMinimap_ZoomAbout(&self->view, event->x, event->y,
-            event->value < 0 ? self->view.zoom * 2 : self->view.zoom / 2);
+        EditorMinimap_ZoomStep(&self->view, event->x, event->y, event->value < 0 ? 1 : -1);
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_SCROLL:
-        EditorMinimap_Pan(&self->view, event->dx / 256, event->dy / 256);
+        if( EditorMinimap_ScrollPan(&self->view, &self->scroll, event->dx, event->dy) && follow )
+        {
+            /* Panning means "look elsewhere": Follow goes off and says so;
+             * the checkbox (or Centre on World view) brings it back. */
+            (void)Editor_Minimap_SetFollow(ui, 0);
+            self->follow_off_by_pan = 1;
+        }
         return 1;
     default:
         return 1;
@@ -1125,17 +1715,50 @@ Editor_Minimap_Register(struct EditorUi* ui)
         edp_px(ui, EDP_COL_X + EDP_COL_W + 8), edp_px(ui, EDP_TOP_Y + 40), edp_px(ui, EDP_COL_W + 120), "Minimap");
     assert(self->panel >= 0);
     self->row_status = ToriRSChrome_Label(chrome, self->panel, "");
+    /* The well first, under the status row: the map is the panel. */
+    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
+    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
     /* The honest note on levels and roofs (editor_minimap.h). */
     self->row_note = ToriRSChrome_Label(chrome, self->panel, "Active level as the client bakes it; no roofs");
     ToriRSChrome_SetTooltip(chrome, self->row_note, "Level and roof modes do not change a minimap");
     self->check_follow = ToriRSChrome_Checkbox(chrome, self->panel, "Follow the World view", 1);
-    ToriRSChrome_SetTooltip(chrome, self->check_follow, "Off: the minimap looks elsewhere on its own");
+    ToriRSChrome_SetTooltip(chrome, self->check_follow, "Off: the minimap looks elsewhere; a pan turns it off");
+    self->button_fit = ToriRSChrome_Button(chrome, self->panel, "Fit");
+    ToriRSChrome_SetTooltip(chrome, self->button_fit, "The largest whole scale that holds the loaded window");
+    self->button_centre = ToriRSChrome_Button(chrome, self->panel, "Centre");
+    ToriRSChrome_SetTooltip(chrome, self->button_centre, "Back to the World camera's focus; Follow on");
+    {
+        static const char* const k_show[MINIMAP_SHOW_COUNT] = { "Show the World view's footprint",
+            "Show collision (the View layers chosen)", "Show the chunk grid", "Show square borders",
+            "Show square badges (chips)" };
+        static const char* const k_tips[MINIMAP_SHOW_COUNT] = { "A thin outline of what the World view draws",
+            "The World view's collision layers, drawn thin over the map", "8x8-tile zone lines",
+            "64-tile map square lines", "Orange: forked here; red: not on the world map" };
+        for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
+        {
+            self->check_show[i] = ToriRSChrome_Checkbox(chrome, self->panel, k_show[i], i == MINIMAP_SHOW_FOOTPRINT);
+            ToriRSChrome_SetTooltip(chrome, self->check_show[i], k_tips[i]);
+        }
+    }
     for( int t = 0; t < EDITOR_MINIMAP_TOOL_COUNT; t++ )
         self->radio_tool[t] = ToriRSChrome_Radio(chrome, self->panel, k_tool_labels[t], 0x4D4D, t == 0);
-    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
-    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
     for( int r = 0; r < MINIMAP_REACH_ROWS; r++ )
         self->row_reach[r] = ToriRSChrome_Label(chrome, self->panel, " ");
+    self->input_colour = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "#808080");
+    ToriRSChrome_SetTooltip(chrome, self->input_colour, "#rrggbb: an underlay's colour=, an overlay's blendcolour=");
+    self->button_recolour = ToriRSChrome_Button(chrome, self->panel, "Recolour this floor");
+    ToriRSChrome_SetTooltip(chrome, self->button_recolour, "The floor Recolour last read; needs a server restart");
+    self->input_mapscene = ToriRSChrome_TextInput(chrome, self->panel, "mapscene", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_mapscene, "The scenery symbol number; -1 for none");
+    self->button_mapscene = ToriRSChrome_Button(chrome, self->panel, "Scenery symbol of the selected loc");
+    ToriRSChrome_SetTooltip(chrome, self->button_mapscene, "mapscene= on its type: every placement of it");
+    self->input_find = ToriRSChrome_TextInput(chrome, self->panel, "find icon", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_find, "Marker loc types with mapfunction=: name, #id or eN");
+    self->chooser = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_CHOOSER_ROWS * MINIMAP_CHOOSER_ROW_H));
+    ToriRSChrome_GraphSetWheel(chrome, self->chooser, 1);
+    self->input_icon_name = ToriRSChrome_TextInput(chrome, self->panel, "new icon name", "");
+    self->button_new_icon = ToriRSChrome_Button(chrome, self->panel, "New icon type (copy chosen marker)");
+    ToriRSChrome_SetTooltip(chrome, self->button_new_icon, "Copy to new of the chosen marker, same mapelement");
     self->button_new_floor = ToriRSChrome_Button(chrome, self->panel, "New floor of this colour...");
     ToriRSChrome_SetTooltip(chrome, self->button_new_floor, "Opens the Palette, which makes floor records");
     self->row_new_icon = ToriRSChrome_Label(chrome, self->panel, "New mapelement: refused by the server (SAVE_AS)");

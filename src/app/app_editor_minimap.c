@@ -36,7 +36,10 @@
 #include "world/map/collision_map.h"
 #include "world/map/minimap.h"
 
+#include "miniz.h"
+
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 
@@ -210,7 +213,7 @@ app_mm_coll_tile(
             continue;
         for( int y = 0; y < 4; y++ )
             for( int x = 0; x < 4; x++ )
-                px[y * stride + x] = app_mm_blend(px[y * stride + x], rgb, 2);
+                px[y * stride + x] = app_mm_blend(px[y * stride + x], rgb, 3);
     }
     if( layers & EditorColl_LayerBit(EDITOR_COLL_LAYER_PROJ_WALLS) )
         app_mm_coll_edges(px, stride, (int)((cell & EDITOR_COLL_CELL_PROJ_WALLS) >> EDITOR_COLL_CELL_PROJ_WALLS_SHIFT),
@@ -439,4 +442,53 @@ App_MapEditorMinimapClientHash(
     h = app_mm_hash(argb, (size_t)w * (size_t)h_px);
     TORIDRAW_FREE(argb);
     return h;
+}
+
+int
+App_MapEditorMinimapReferencePng(
+    struct App* app,
+    int level,
+    const char* path,
+    int* out_w,
+    int* out_h)
+{
+    uint32_t* argb;
+    unsigned char* rgb;
+    void* encoded;
+    size_t png_size = 0;
+    FILE* file;
+    int w = 0;
+    int h = 0;
+    int written = 0;
+
+    assert(app);
+    assert(path);
+    assert(out_w);
+    assert(out_h);
+    if( !app->world || !app->world->load_complete || !app->world->minimap )
+        return 0;
+    argb = app_minimap_bake_level(app, level, &w, &h);
+    assert(argb);
+    rgb = ToriMem_Alloc(ToriMem_Editor(), (size_t)w * (size_t)h * 3);
+    assert(rgb);
+    for( size_t i = 0; i < (size_t)w * (size_t)h; i++ )
+    {
+        rgb[i * 3 + 0] = (unsigned char)(argb[i] >> 16);
+        rgb[i * 3 + 1] = (unsigned char)(argb[i] >> 8);
+        rgb[i * 3 + 2] = (unsigned char)argb[i];
+    }
+    TORIDRAW_FREE(argb);
+    encoded = tdefl_write_image_to_png_file_in_memory_ex(rgb, w, h, 3, &png_size, 1, MZ_FALSE);
+    ToriMem_Free(ToriMem_Editor(), rgb);
+    assert(encoded);
+    file = fopen(path, "wb");
+    if( file )
+    {
+        written = fwrite(encoded, 1, png_size, file) == png_size;
+        written = fclose(file) == 0 && written;
+    }
+    mz_free(encoded);
+    *out_w = w;
+    *out_h = h;
+    return written;
 }

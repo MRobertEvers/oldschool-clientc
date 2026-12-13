@@ -1373,6 +1373,7 @@ verb_collision(struct AgentCtx* ctx)
     AgentJsonW_KInt(out, "strokes", stats->strokes);
     AgentJsonW_KInt(out, "rasters", stats->rasters);
     AgentJsonW_KInt(out, "truncated", stats->truncated);
+    AgentJsonW_KInt(out, "culled", stats->culled);
     AgentJsonW_KInt(out, "frame_us", stats->frame_us);
     AgentJsonW_KInt(out, "raster_builds", stats->builds);
     {
@@ -1495,6 +1496,8 @@ verb_minimap(struct AgentCtx* ctx)
     int got;
     int hashes = 0;
     int center[2];
+    int ref_w = 0;
+    int ref_h = 0;
 
     if( !eui )
         return AGENT_VERB_DONE;
@@ -1536,10 +1539,22 @@ verb_minimap(struct AgentCtx* ctx)
         (void)Editor_Minimap_SetView(eui, 0, 1, center[0], center[1]);
     if( Agent_ArgBool(ctx, "hashes", &hashes) < 0 )
         return AGENT_VERB_DONE;
+    if( (got = Agent_ArgString(ctx, "reference", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got && !App_MapEditorMinimapReferencePng(ctx->app, link->state.active_level, text, &ref_w, &ref_h) )
+    {
+        Agent_ReplyError(ctx, "the reference could not be written to %s (no world, or the folder)", text);
+        return AGENT_VERB_DONE;
+    }
     RedrawRequest_Raise(&ctx->app->redraw_request);
     (void)Editor_Minimap_Describe(eui, &info);
     out = Agent_ReplyBegin(ctx);
     agent_write_minimap(out, ctx->app, &info, link, hashes > 0);
+    if( got )
+    {
+        int const size[2] = { ref_w, ref_h };
+        AgentJsonW_KInts(out, "reference_size", size, 2);
+    }
     Agent_ReplyEnd(ctx);
     return AGENT_VERB_DONE;
 }
@@ -1652,6 +1667,8 @@ verb_minimap_recolour(struct AgentCtx* ctx)
 {
     struct EditorUi* eui = Agent_NeedEditor(ctx);
     char message[EDITOR_MINIMAP_TEXT_MAX];
+    const char* colour = NULL;
+    int rgb = -1;
     int x = 0;
     int z = 0;
     int dry_run = 1;
@@ -1659,10 +1676,100 @@ verb_minimap_recolour(struct AgentCtx* ctx)
 
     if( !eui )
         return AGENT_VERB_DONE;
-    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "z", &z) || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0
+        || Agent_ArgString(ctx, "colour", &colour) < 0 )
         return AGENT_VERB_DONE;
-    result = Editor_Minimap_Recolour(eui, x, z, dry_run != 0, message, sizeof(message));
+    if( colour )
+    {
+        const char* hex = colour[0] == '#' ? colour + 1 : colour;
+        char* end = NULL;
+        unsigned long value = strtoul(hex, &end, 16);
+        if( strlen(hex) != 6 || end != hex + 6 )
+        {
+            Agent_ReplyError(ctx, "\"colour\" is #rrggbb, not %s", colour);
+            return AGENT_VERB_DONE;
+        }
+        rgb = (int)value;
+    }
+    result = Editor_Minimap_Recolour(eui, x, z, rgb, dry_run != 0, message, sizeof(message));
     return agent_minimap_reply(ctx, eui, result, dry_run != 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_mapscene(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    int loc = -1;
+    int mapscene = 0;
+    int dry_run = 1;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "loc", &loc) < 0 || !Agent_NeedInt(ctx, "mapscene", &mapscene)
+        || Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 )
+        return AGENT_VERB_DONE;
+    result = Editor_Minimap_SetMapscene(eui, loc, mapscene, dry_run != 0, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, dry_run != 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_new_icon(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    char message[EDITOR_MINIMAP_TEXT_MAX];
+    const char* name = NULL;
+    int from = -1;
+    int element = -1;
+    int result;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "from", &from) < 0 || Agent_ArgInt(ctx, "element", &element) < 0
+        || !Agent_NeedString(ctx, "name", &name) )
+        return AGENT_VERB_DONE;
+    result = Editor_Minimap_NewIconType(eui, from, name, element, message, sizeof(message));
+    return agent_minimap_reply(ctx, eui, result, 0, message);
+}
+
+static enum AgentVerbResult
+verb_minimap_icons(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_NeedEditor(ctx);
+    static struct Editor_MinimapChoice choice;
+    struct AgentJsonWriter* out;
+    const char* find = NULL;
+    int pick = -1;
+
+    if( !eui )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgString(ctx, "find", &find) < 0 || Agent_ArgInt(ctx, "pick", &pick) < 0 )
+        return AGENT_VERB_DONE;
+    if( !Editor_Minimap_ChooseIcon(eui, find, pick, &choice) )
+    {
+        Agent_ReplyError(ctx, "this window has no Minimap view");
+        return AGENT_VERB_DONE;
+    }
+    RedrawRequest_Raise(&ctx->app->redraw_request);
+    out = Agent_ReplyBegin(ctx);
+    AgentJsonW_KInt(out, "total", choice.total);
+    AgentJsonW_KInt(out, "pending", choice.pending);
+    AgentJsonW_KInt(out, "matched", choice.matched);
+    AgentJsonW_KInt(out, "picked", choice.picked);
+    AgentJsonW_Key(out, "rows");
+    AgentJsonW_ArrBegin(out);
+    for( int i = 0; i < choice.row_count; i++ )
+    {
+        AgentJsonW_ObjBegin(out);
+        AgentJsonW_KInt(out, "loc", choice.rows[i].loc_id);
+        AgentJsonW_KInt(out, "mapelement", choice.rows[i].element);
+        AgentJsonW_KStr(out, "name", choice.rows[i].name);
+        AgentJsonW_ObjEnd(out);
+    }
+    AgentJsonW_ArrEnd(out);
+    Agent_ReplyEnd(ctx);
+    return AGENT_VERB_DONE;
 }
 
 /* ---- the table ---------------------------------------------------------------------------- */
@@ -1691,7 +1798,7 @@ const struct AgentVerb g_agent_verbs_editor[] = {
     { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
         "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
         "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
-    { "minimap", "open follow tool zoom center hashes", AGENT_VERB_EDITOR, verb_minimap,
+    { "minimap", "open follow tool zoom center hashes reference", AGENT_VERB_EDITOR, verb_minimap,
         "The Minimap view as data: tool, follow, level, focus and footprint (in view or not), zoom and the tiles "
         "shown, icons, squares not on the world map, the reach sentence, the bake's counters (hashes: the view's "
         "bake against a fresh client bake of the level); with arguments, change them." },
@@ -1702,9 +1809,18 @@ const struct AgentVerb g_agent_verbs_editor[] = {
         "dry_run states the kind and reach only." },
     { "minimap_icon", "loc x z dry_run", AGENT_VERB_EDITOR, verb_minimap_icon,
         "Place marker loc `loc` (a loc type with mapfunction=) as a map icon at x, z: a shape-22 loc in the .jl2." },
-    { "minimap_recolour", "x z dry_run", AGENT_VERB_EDITOR, verb_minimap_recolour,
-        "The floor under x, z and what recolouring it reaches (its record, the tiles of the window using it); "
-        "the write itself is not built." },
+    { "minimap_recolour", "x z colour dry_run", AGENT_VERB_EDITOR, verb_minimap_recolour,
+        "The floor under x, z and what recolouring it reaches; dry_run=false writes the minimap colour (colour, "
+        "else the panel's field): the underlay's colour= or the overlay's blendcolour=, the world's copy." },
+    { "minimap_mapscene", "loc mapscene dry_run", AGENT_VERB_EDITOR, verb_minimap_mapscene,
+        "Scenery symbol: mapscene= of loc type `loc` (default the selected loc's), the world's copy of the record; "
+        "dry_run (default true) states the reach only." },
+    { "minimap_new_icon", "from name element", AGENT_VERB_EDITOR, verb_minimap_new_icon,
+        "New icon type: Copy to new of marker loc `from` (default the chosen one) as `name`, mapfunction= "
+        "`element` (default the marker's; an existing mapelement only)." },
+    { "minimap_icons", "find pick", AGENT_VERB_EDITOR, verb_minimap_icons,
+        "The icon chooser: the loc types with mapfunction= (find filters); pick=<row> chooses that marker and "
+        "arms Place icon." },
     { NULL, NULL, 0, NULL, NULL },
 };
 

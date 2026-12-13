@@ -455,6 +455,29 @@ state's, so every window's minimap follows or leads together.
 | A minimap click places the chosen map icon's marker loc | | G |
 | A minimap click reads a floor and what recolouring it reaches | | G |
 
+Minimap pointer: what the pointer does over the Minimap view's map (the
+well). One convention, the World view's: the middle button and two fingers
+move the map, the wheel and a pinch scale it, the left button keeps its
+tool's meaning. The map is drawn at whole scales of the client's own 4 px a
+tile (1x .. 8x), nearest-neighbour, so a 1-px wall line stays one line.
+
+| Input | Does |
+| --- | --- |
+| Left click / drag | The armed tool: Look moves the World camera's focus there (with Follow off a Look drag pans); Paint floor paints; Place icon places; Recolour floor reads the floor |
+| Middle-button drag | Pans (always). Panning turns Follow off; the status row says "panned: Follow off" until Follow is ticked again or Centre is pressed |
+| Mouse wheel | Zooms one whole scale about the pointer (the tile under it stays put) |
+| Ctrl+wheel, touchpad pinch | Zooms about the pointer, a scale per 1.25x of pinch (a Windows precision touchpad's pinch arrives as Ctrl+wheel) |
+| Touchpad two-finger scroll | Pans, both axes, by the exact deltas (a part pixel carried to the next event); turns Follow off like a middle drag |
+| Fit (button) | The largest whole scale that holds the loaded window, centred (1x on the focus when even 1x is larger than the panel) |
+| Centre (button) | Back to the World camera's focus, Follow on |
+
+A wheel is told from a touchpad by its deltas (src/platform: WM_MOUSEWHEEL
+in whole notches of 120 is a wheel, fractions are a touchpad; SDL's precise
+deltas the same), and the chrome delivers them as GRAPH_WHEEL and
+GRAPH_SCROLL. A touchpad that sends whole notches is read as a wheel: its
+two-finger scroll then zooms. Right-drag does nothing here yet, and the
+cursor does not change while panning (the chrome has no per-well cursor).
+
 Tile (unbound by default): the Tile inspector panel (View > Tile inspector;
 design doc "Changing collision", src/editor/panels/edpanel_tile.c): the
 selected tile, else the one under the World view's pointer, with its levels,

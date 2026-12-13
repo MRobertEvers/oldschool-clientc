@@ -923,7 +923,7 @@ static const char* const*
 cat_whitelist(int kind)
 {
     static const char* const loc[] = { "op", "shape", "width", "length", "category",
-        "multivarp", "multivarbit", "model", "models", "blockwalk", "active", NULL };
+        "multivarp", "multivarbit", "model", "models", "blockwalk", "active", "mapfunction", NULL };
     static const char* const npc[] = { "op", "vislevel", "size", "category", "multivarp",
         "multivarbit", "model", NULL };
     static const char* const obj[] = { "op", "ifop", "stackable", "wearpos", "cost",

@@ -2894,15 +2894,74 @@ Editor_Minimap_PlaceIcon(
     size_t message_size);
 
 /** The floor at (x, z) and what recolouring it reaches (the count of tiles
- *  in the loaded window); the write itself is refused (not built). */
+ *  in the loaded window); not `dry_run`: write the minimap colour `rgb`
+ *  (0xRRGGBB; -1 the panel's "minimap colour" field) as the underlay's
+ *  colour= or the overlay's blendcolour= in the world's copy of the record,
+ *  one undo step. The tile count, or -1 refused. */
 int
 Editor_Minimap_Recolour(
     struct EditorUi* ui,
     int x,
     int z,
+    int rgb,
     int dry_run,
     char* message,
     size_t message_size);
+
+/** Scenery symbol: mapscene= of loc type `loc_id` (-1: the selected loc's)
+ *  to `mapscene` (-1: none, "default"), the world's copy of the loc record,
+ *  one undo step. The placements in the loaded window, or -1 refused. */
+int
+Editor_Minimap_SetMapscene(
+    struct EditorUi* ui,
+    int loc_id,
+    int mapscene,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** New icon type: Copy to new of marker loc `from_loc` (-1: the chosen one)
+ *  as `new_name`, its mapfunction= `element` (-1: the marker's own), which
+ *  must be an existing mapelement (a new one cannot be made). 1 made, -1
+ *  refused. */
+int
+Editor_Minimap_NewIconType(
+    struct EditorUi* ui,
+    int from_loc,
+    const char* new_name,
+    int element,
+    char* message,
+    size_t message_size);
+
+#define EDITOR_MINIMAP_CHOICE_ROWS 32
+
+/** The icon chooser as data (the agent's `minimap_icons`). */
+struct Editor_MinimapChoice
+{
+    /** Marker loc types the catalog answered; queries still out. */
+    int total;
+    int pending;
+    /** Those matching the find text, and the first rows of them. */
+    int matched;
+    int row_count;
+    struct
+    {
+        int loc_id;
+        int element;
+        char name[48];
+    } rows[EDITOR_MINIMAP_CHOICE_ROWS];
+    /** The loc picked (and armed for Place icon), -1 none. */
+    int picked;
+};
+
+/** The icon chooser: `find` (NULL keeps it) filters it; `index` >= 0 picks
+ *  that matching row as the marker Place icon places and arms the tool. */
+int
+Editor_Minimap_ChooseIcon(
+    struct EditorUi* ui,
+    const char* find,
+    int index,
+    struct Editor_MinimapChoice* out);
 
 /** Arm a tool (enum EditorMinimapTool); 0 without the panel. */
 int
