@@ -4342,6 +4342,18 @@ App_MapEditorMinimapClientHash(
     struct App* app,
     int level);
 
+/** A fresh client bake of `level` (the game's minimap, 4 px a tile, north
+ *  up, the whole loaded window) written 1:1 to the PNG `path`: the reference
+ *  the Minimap view's picture is compared against. 1 written; 0 without a
+ *  world or when the file cannot be written. */
+int
+App_MapEditorMinimapReferencePng(
+    struct App* app,
+    int level,
+    const char* path,
+    int* out_w,
+    int* out_h);
+
 /** The chrome's quarter scale under the editor's View > Chrome scale: `q`
  *  itself on Auto, without an editor, or before its panel is live. */
 int

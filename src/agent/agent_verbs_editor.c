@@ -1496,6 +1496,8 @@ verb_minimap(struct AgentCtx* ctx)
     int got;
     int hashes = 0;
     int center[2];
+    int ref_w = 0;
+    int ref_h = 0;
 
     if( !eui )
         return AGENT_VERB_DONE;
@@ -1537,10 +1539,22 @@ verb_minimap(struct AgentCtx* ctx)
         (void)Editor_Minimap_SetView(eui, 0, 1, center[0], center[1]);
     if( Agent_ArgBool(ctx, "hashes", &hashes) < 0 )
         return AGENT_VERB_DONE;
+    if( (got = Agent_ArgString(ctx, "reference", &text)) < 0 )
+        return AGENT_VERB_DONE;
+    if( got && !App_MapEditorMinimapReferencePng(ctx->app, link->state.active_level, text, &ref_w, &ref_h) )
+    {
+        Agent_ReplyError(ctx, "the reference could not be written to %s (no world, or the folder)", text);
+        return AGENT_VERB_DONE;
+    }
     RedrawRequest_Raise(&ctx->app->redraw_request);
     (void)Editor_Minimap_Describe(eui, &info);
     out = Agent_ReplyBegin(ctx);
     agent_write_minimap(out, ctx->app, &info, link, hashes > 0);
+    if( got )
+    {
+        int const size[2] = { ref_w, ref_h };
+        AgentJsonW_KInts(out, "reference_size", size, 2);
+    }
     Agent_ReplyEnd(ctx);
     return AGENT_VERB_DONE;
 }
@@ -1784,7 +1798,7 @@ const struct AgentVerb g_agent_verbs_editor[] = {
     { "collision", "x z level action index", AGENT_VERB_EDITOR, verb_collision,
         "Why a tile is blocked: map settings per cache level, drawn and collision levels, each contributing loc; "
         "the square's layer counts (raster against direct); action toggle_block / select_loc / open_record." },
-    { "minimap", "open follow tool zoom center hashes", AGENT_VERB_EDITOR, verb_minimap,
+    { "minimap", "open follow tool zoom center hashes reference", AGENT_VERB_EDITOR, verb_minimap,
         "The Minimap view as data: tool, follow, level, focus and footprint (in view or not), zoom and the tiles "
         "shown, icons, squares not on the world map, the reach sentence, the bake's counters (hashes: the view's "
         "bake against a fresh client bake of the level); with arguments, change them." },

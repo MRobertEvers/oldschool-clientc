@@ -93,7 +93,71 @@ test_mapping(void)
     EditorMinimap_Pan(&view, 40, -20);
     check(view.center_x == 3190 && view.center_z == 3195, "a pan moves the content with the pointer");
     EditorMinimap_Clamp(&view, 3200, 3200, 256);
-    check(view.center_x == 3200 && view.center_z == 3200, "the centre stays inside the loaded window");
+    check(view.center_x == 3237.5 && view.center_z == 3225,
+        "a pan past the window's corner is clamped so the picture still fills the well");
+}
+
+/* The pointer controls (docs/MAPED_HOTKEYS.md "Minimap pointer"). */
+static void
+test_controls(void)
+{
+    struct EditorMinimapView view = { 3230.5, 3230.5, EDITOR_MINIMAP_ZOOM_DEFAULT, 390, 320 };
+    struct EditorMinimapScroll scroll;
+    int tx;
+    int tz;
+    int tx2;
+    int tz2;
+
+    check(EDITOR_MINIMAP_ZOOM_DEFAULT == EDITOR_MINIMAP_PX_PER_TILE, "the default is 1x: the bake's own 4 px a tile");
+    /* The wheel: whole scales about the pointer, the tile under it fixed. */
+    EditorMinimap_WellToTile(&view, 70, 250, &tx, &tz);
+    EditorMinimap_ZoomStep(&view, 70, 250, 1);
+    EditorMinimap_WellToTile(&view, 70, 250, &tx2, &tz2);
+    check(view.zoom == 8 && tx2 == tx && tz2 == tz, "a wheel notch in: 2x, the tile under the pointer stays");
+    EditorMinimap_ZoomStep(&view, 70, 250, 20);
+    check(view.zoom == EDITOR_MINIMAP_ZOOM_MAX, "zoom in stops at 8x");
+    EditorMinimap_ZoomStep(&view, 70, 250, -20);
+    check(view.zoom == EDITOR_MINIMAP_ZOOM_MIN, "zoom out stops at 1x: never below the bake's scale");
+    view.zoom = 6;
+    EditorMinimap_ZoomStep(&view, 0, 0, 0);
+    check(view.zoom % EDITOR_MINIMAP_PX_PER_TILE == 0, "a zoom between scales lands on a whole one");
+
+    /* Clamp: a 4x4 window (256 tiles, 1024 px at 1x) fills the well; one
+     * square (64 tiles, 256 px) is centred in it. */
+    view.zoom = 4;
+    view.center_x = 3100;
+    view.center_z = 3400;
+    EditorMinimap_Clamp(&view, 3136, 3136, 256);
+    check(view.center_x == 3136 + 390 / 2.0 / 4 && view.center_z == 3136 + 256 - 320 / 2.0 / 4,
+        "a pan off the 4x4 window's NW corner is clamped to its corner: no black margin");
+    EditorMinimap_Clamp(&view, 3200, 3200, 64);
+    check(view.center_x == 3232 && view.center_z == 3232, "a window smaller than the well is centred");
+
+    /* Fit: the largest whole scale that holds the window. */
+    EditorMinimap_Fit(&view, 3200, 3200, 64, 3222, 3218);
+    check(view.zoom == 4 && view.center_x == 3232, "fit: one square in a 390x320 well is 1x (2x is 512 px)");
+    view.well_w = view.well_h = 600;
+    EditorMinimap_Fit(&view, 3200, 3200, 64, 3222, 3218);
+    check(view.zoom == 8 && view.center_x == 3232 && view.center_z == 3232, "fit: 600x600 holds one square at 2x");
+    EditorMinimap_Fit(&view, 3136, 3136, 256, 3222, 3218);
+    check(view.zoom == 4 && view.center_x == 3222.5 && view.center_z == 3218.5,
+        "fit: a 4x4 window larger than the well is 1x on the focus");
+
+    /* A trackpad's scroll pans by its exact deltas, the part pixel kept. */
+    memset(&scroll, 0, sizeof(scroll));
+    view.center_x = 3222;
+    view.center_z = 3218;
+    check(!EditorMinimap_ScrollPan(&view, &scroll, 100, 0) && view.center_x == 3222, "a third of a pixel waits");
+    check(!EditorMinimap_ScrollPan(&view, &scroll, 100, 0), "two thirds still wait");
+    check(EditorMinimap_ScrollPan(&view, &scroll, 100, 0) && view.center_x == 3222 - 1.0 / 4 && scroll.rem_x == 44,
+        "the third makes a whole pixel: the content follows the fingers");
+    check(EditorMinimap_ScrollPan(&view, &scroll, 0, 256 * 8) && view.center_z == 3218 + 2,
+        "a vertical scroll pans north-south");
+    /* A pinch (a precision touchpad's arrives as ctrl+wheel: the chrome's
+     * GRAPH_PINCH) steps the zoom per 1.25x, the rest carried. */
+    check(EditorMinimap_PinchSteps(&scroll, 1.1) == 0 && EditorMinimap_PinchSteps(&scroll, 1.15) == 1,
+        "pinch out: one step when the ratio passes 1.25");
+    check(EditorMinimap_PinchSteps(&scroll, 0.5) == -2, "pinch in: two steps out at 0.5");
 }
 
 static void
@@ -251,6 +315,7 @@ int
 main(void)
 {
     test_mapping();
+    test_controls();
     test_follow();
     test_sentences();
     test_bake();

@@ -82,6 +82,23 @@ EditorMinimap_Pan(
     view->center_z += (double)dy / view->zoom;
 }
 
+/** One axis of EditorMinimap_Clamp: `half` tiles either side of `centre`. */
+static double
+minimap_clamp_axis(
+    double centre,
+    double half,
+    int base,
+    int size)
+{
+    if( 2.0 * half >= size )
+        return base + size / 2.0;
+    if( centre - half < base )
+        return base + half;
+    if( centre + half > base + size )
+        return base + size - half;
+    return centre;
+}
+
 void
 EditorMinimap_Clamp(
     struct EditorMinimapView* view,
@@ -90,16 +107,109 @@ EditorMinimap_Clamp(
     int size)
 {
     assert(view);
+    assert(view->zoom > 0);
     if( size <= 0 )
         return;
-    if( view->center_x < base_x )
-        view->center_x = base_x;
-    if( view->center_z < base_z )
-        view->center_z = base_z;
-    if( view->center_x > base_x + size )
-        view->center_x = base_x + size;
-    if( view->center_z > base_z + size )
-        view->center_z = base_z + size;
+    view->center_x = minimap_clamp_axis(view->center_x, (double)view->well_w / 2.0 / view->zoom, base_x, size);
+    view->center_z = minimap_clamp_axis(view->center_z, (double)view->well_h / 2.0 / view->zoom, base_z, size);
+}
+
+void
+EditorMinimap_ZoomStep(
+    struct EditorMinimapView* view,
+    int x,
+    int y,
+    int steps)
+{
+    int scale;
+
+    assert(view);
+    assert(view->zoom > 0);
+    /* The nearest whole scale first, so a zoom that was not one lands on one. */
+    scale = (view->zoom + EDITOR_MINIMAP_PX_PER_TILE / 2) / EDITOR_MINIMAP_PX_PER_TILE + steps;
+    EditorMinimap_ZoomAbout(view, x, y, scale * EDITOR_MINIMAP_PX_PER_TILE);
+}
+
+void
+EditorMinimap_Fit(
+    struct EditorMinimapView* view,
+    int base_x,
+    int base_z,
+    int size,
+    int focus_x,
+    int focus_z)
+{
+    int scale = 1;
+
+    assert(view);
+    if( size <= 0 )
+        return;
+    while( (scale + 1) * EDITOR_MINIMAP_PX_PER_TILE <= EDITOR_MINIMAP_ZOOM_MAX
+           && size * (scale + 1) * EDITOR_MINIMAP_PX_PER_TILE <= view->well_w
+           && size * (scale + 1) * EDITOR_MINIMAP_PX_PER_TILE <= view->well_h )
+        scale++;
+    view->zoom = scale * EDITOR_MINIMAP_PX_PER_TILE;
+    if( size * view->zoom <= view->well_w && size * view->zoom <= view->well_h )
+    {
+        view->center_x = base_x + size / 2.0;
+        view->center_z = base_z + size / 2.0;
+    }
+    else
+    {
+        view->center_x = focus_x + 0.5;
+        view->center_z = focus_z + 0.5;
+    }
+    EditorMinimap_Clamp(view, base_x, base_z, size);
+}
+
+int
+EditorMinimap_ScrollPan(
+    struct EditorMinimapView* view,
+    struct EditorMinimapScroll* scroll,
+    int dx_256,
+    int dy_256)
+{
+    int px;
+    int py;
+
+    assert(view);
+    assert(scroll);
+    scroll->rem_x += dx_256;
+    scroll->rem_y += dy_256;
+    px = scroll->rem_x / 256;
+    py = scroll->rem_y / 256;
+    scroll->rem_x -= px * 256;
+    scroll->rem_y -= py * 256;
+    if( px == 0 && py == 0 )
+        return 0;
+    EditorMinimap_Pan(view, px, py);
+    return 1;
+}
+
+int
+EditorMinimap_PinchSteps(
+    struct EditorMinimapScroll* scroll,
+    double ratio)
+{
+    int steps = 0;
+
+    assert(scroll);
+    if( ratio <= 0.0 )
+        return 0;
+    if( scroll->pinch <= 0.0 )
+        scroll->pinch = 1.0;
+    scroll->pinch *= ratio;
+    while( scroll->pinch >= 1.25 )
+    {
+        scroll->pinch /= 1.25;
+        steps++;
+    }
+    while( scroll->pinch <= 0.8 )
+    {
+        scroll->pinch /= 0.8;
+        steps--;
+    }
+    return steps;
 }
 
 int

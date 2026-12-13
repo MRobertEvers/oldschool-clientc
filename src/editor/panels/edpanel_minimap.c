@@ -92,9 +92,30 @@ struct MinimapIcon
     int element;
 };
 
+/* What the panel draws over the client's bake, each its own toggle, OFF by
+ * default but the footprint: the default picture is the game's minimap and
+ * nothing else. The World view's collision layers do not paint it unless
+ * "Collision" is ticked here (then the view state's chosen layers). */
+enum
+{
+    MINIMAP_SHOW_FOOTPRINT = 0,
+    MINIMAP_SHOW_COLLISION,
+    MINIMAP_SHOW_CHUNKS,
+    MINIMAP_SHOW_SQUARES,
+    MINIMAP_SHOW_BADGES,
+    MINIMAP_SHOW_COUNT
+};
+
 struct MinimapPanel
 {
     int panel;
+    int check_show[MINIMAP_SHOW_COUNT];
+    int button_fit;
+    int button_centre;
+    int row_legend;
+    struct EditorMinimapScroll scroll;
+    /** Panning turned Follow off: the status row says so until it is on. */
+    int follow_off_by_pan;
     int row_status;
     int row_note;
     int check_follow;
@@ -902,8 +923,8 @@ minimap_draw(
     /* The visible tiles. */
     EditorMinimap_WellToTile(&self->view, 0, 0, &tx0, &tz1);
     EditorMinimap_WellToTile(&self->view, w - 1, h - 1, &tx1, &tz0);
-    /* Chunk grid (the view state's layer), then square borders over it. */
-    if( (st->layers & EDITOR_VIEW_STATE_LAYER_CHUNK_GRID) && zoom >= 2 )
+    /* Chunk grid, then square borders over it: the panel's own toggles. */
+    if( ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_CHUNKS]) )
     {
         for( int cx = (tx0 + 7) & ~7; cx <= tx1; cx += 8 )
         {
@@ -916,12 +937,14 @@ minimap_draw(
             ToriRSChrome_GraphLine(chrome, g, 0, y, w, y, MINIMAP_CHUNK_COLOR);
         }
     }
-    for( int sx = (tx0 + 63) & ~63; sx <= tx1; sx += 64 )
+    for( int sx = (tx0 + 63) & ~63; sx <= tx1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_SQUARES]);
+         sx += 64 )
     {
         EditorMinimap_TileToWell(&self->view, sx, tz0, &x, &y);
         ToriRSChrome_GraphLine(chrome, g, x, 0, x, h, MINIMAP_SQUARE_COLOR);
     }
-    for( int sz = (tz0 + 63) & ~63; sz <= tz1; sz += 64 )
+    for( int sz = (tz0 + 63) & ~63; sz <= tz1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_SQUARES]);
+         sz += 64 )
     {
         EditorMinimap_TileToWell(&self->view, tx0, sz - 1, &x, &y);
         ToriRSChrome_GraphLine(chrome, g, 0, y, w, y, MINIMAP_SQUARE_COLOR);
@@ -942,38 +965,50 @@ minimap_draw(
         y += zoom / 2;
         scene_id = services->mapelement_icon ? services->mapelement_icon(services->user_data, icon->element, &iw, &ih)
                                              : -1;
+        /* The game draws a map function at its sprite's size on a 4 px a
+         * tile minimap: here at that size times the whole scale, so it
+         * keeps its size relative to the map (never shrunk below native). */
         if( scene_id > 0 )
-            ToriRSChrome_GraphImage(chrome, g, x - iw / 2, y - ih / 2, iw, ih, scene_id, 0, 0);
+        {
+            /* At most twice native: past 2x the map is for reading tiles,
+             * and icons that grew with it would cover what is read. */
+            int const k = zoom >= 2 * EDITOR_MINIMAP_PX_PER_TILE ? 2 : 1;
+            ToriRSChrome_GraphImage(chrome, g, x - iw * k / 2, y - ih * k / 2, iw * k, ih * k, scene_id, 0, 0);
+        }
         else
-            ToriRSChrome_GraphRect(chrome, g, x - 2, y - 2, 5, 5, 0xFFFFFF00u, 1, 0);
+            ToriRSChrome_GraphRect(chrome, g, x - 1, y - 1, 3, 3, 0xFFFFFF00u, 1, 0);
     }
-    /* Badges: a forked square, a square whose world map is stale. */
-    for( int s = 0; s < ui->editor->doc.square_count; s++ )
+    /* Badges (a toggle, off by default): a chip of a few pixels in the
+     * square's NW corner per state -- orange forked, red not on the world
+     * map -- with the legend row under the well. */
+    for( int s = 0; s < ui->editor->doc.square_count && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_BADGES]);
+         s++ )
     {
         const struct Editor_Square* square = &ui->editor->doc.squares[s];
-        int row = 0;
+        int chip = 0;
         if( !square->loaded )
             continue;
         EditorMinimap_TileToWell(&self->view, square->map_x * 64, square->map_z * 64 + 63, &x, &y);
         if( x >= w || y >= h || x + 64 * zoom < 0 || y + 64 * zoom < 0 )
             continue;
         if( strncmp(ui->editor->doc.square_storage[s], "maps/", 5) == 0 )
-            ToriRSChrome_GraphText(chrome, g, x + 3, y + 12 + 12 * row++, MINIMAP_FORK_COLOR, "forked");
+            ToriRSChrome_GraphRect(chrome, g, x + 2 + 7 * chip++, y + 2, 5, 5, MINIMAP_FORK_COLOR, 1, 0);
         if( minimap_square_edited(self, square->map_x, square->map_z) )
-            ToriRSChrome_GraphText(chrome, g, x + 3, y + 12 + 12 * row++, MINIMAP_STALE_COLOR, "not on world map");
+            ToriRSChrome_GraphRect(chrome, g, x + 2 + 7 * chip++, y + 2, 5, 5, MINIMAP_STALE_COLOR, 1, 0);
     }
-    /* The World view's footprint and focus. */
-    if( st->footprint_x0 <= st->footprint_x1 )
+    /* The World view's footprint: a thin outline (a toggle, on). */
+    if( st->footprint_x0 <= st->footprint_x1 && ToriRSChrome_Checked(chrome, self->check_show[MINIMAP_SHOW_FOOTPRINT]) )
     {
         EditorMinimap_TileToWell(&self->view, st->footprint_x0 * 8, st->footprint_z1 * 8 + 7, &x, &y);
         EditorMinimap_TileToWell(&self->view, st->footprint_x1 * 8 + 8, st->footprint_z0 * 8 - 1, &x2, &y2);
         ToriRSChrome_GraphRect(chrome, g, x, y, x2 - x, y2 - y, MINIMAP_FOOTPRINT_COLOR, 0, 0);
     }
+    /* The focus: a small cross, 9 px. */
     EditorMinimap_TileToWell(&self->view, st->focus_x, st->focus_z, &x, &y);
     x += zoom / 2;
     y += zoom / 2;
-    ToriRSChrome_GraphLine(chrome, g, x - 5, y, x + 6, y, MINIMAP_FOCUS_COLOR);
-    ToriRSChrome_GraphLine(chrome, g, x, y - 5, x, y + 6, MINIMAP_FOCUS_COLOR);
+    ToriRSChrome_GraphLine(chrome, g, x - 4, y, x + 5, y, MINIMAP_FOCUS_COLOR);
+    ToriRSChrome_GraphLine(chrome, g, x, y - 4, x, y + 5, MINIMAP_FOCUS_COLOR);
     if( self->hover_valid && self->tool != EDITOR_MINIMAP_TOOL_LOOK )
     {
         EditorMinimap_TileToWell(&self->view, self->hover_x, self->hover_z, &x, &y);
@@ -1187,10 +1222,12 @@ minimap_tick(
     st = &link->state;
     if( ToriRSChrome_Checked(ui->chrome, self->check_follow) != (st->follow != 0) )
         ToriRSChrome_SetChecked(ui->chrome, self->check_follow, st->follow != 0);
-    self->block_count = services->minimap_blocks
-                            ? services->minimap_blocks(services->user_data, st->active_level, st->layers, self->blocks,
-                                  EDITOR_MINIMAP_BLOCKS_MAX, &self->base_x, &self->base_z, &self->size)
-                            : 0;
+    self->block_count =
+        services->minimap_blocks
+            ? services->minimap_blocks(services->user_data, st->active_level,
+                  ToriRSChrome_Checked(ui->chrome, self->check_show[MINIMAP_SHOW_COLLISION]) ? st->layers : 0,
+                  self->blocks, EDITOR_MINIMAP_BLOCKS_MAX, &self->base_x, &self->base_z, &self->size)
+            : 0;
     self->view.well_w = minimap_well_w(ui, self);
     self->view.well_h = minimap_well_h(ui, self);
     if( !self->view_valid )
@@ -1200,13 +1237,21 @@ minimap_tick(
     if( !self->view_valid || (self->block_count > 0 && (self->base_x != self->window_x || self->base_z != self->window_z
                                                            || self->size != self->window_size)) )
     {
-        self->view.center_x = st->focus_x + 0.5;
-        self->view.center_z = st->focus_z + 0.5;
+        /* Fit: the largest whole scale that holds the window. */
+        if( self->block_count > 0 )
+            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, st->focus_x, st->focus_z);
+        else
+        {
+            self->view.center_x = st->focus_x + 0.5;
+            self->view.center_z = st->focus_z + 0.5;
+        }
         self->view_valid = 1;
         self->window_x = self->base_x;
         self->window_z = self->base_z;
         self->window_size = self->size;
     }
+    if( st->follow )
+        self->follow_off_by_pan = 0;
     if( st->follow && !(self->pressing && self->tool == EDITOR_MINIMAP_TOOL_LOOK) )
         (void)EditorMinimap_Follow(&self->view, st->focus_x, st->focus_z, st->footprint_x0, st->footprint_z0,
             st->footprint_x1, st->footprint_z1);
@@ -1225,11 +1270,13 @@ minimap_tick(
             EditorMinimap_WellToTile(&self->view, px, py, &self->hover_x, &self->hover_z);
     }
     if( self->hover_valid )
-        snprintf(line, sizeof(line), "Level %d  zoom %d  %d,%d  icons %d", st->active_level, self->view.zoom,
-            self->hover_x, self->hover_z, self->icon_count);
+        snprintf(line, sizeof(line), "Level %d  %dx  %d,%d  icons %d%s", st->active_level,
+            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, self->hover_x, self->hover_z, self->icon_count,
+            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
     else
-        snprintf(line, sizeof(line), "Level %d  zoom %d  focus %d,%d  icons %d", st->active_level, self->view.zoom,
-            st->focus_x, st->focus_z, self->icon_count);
+        snprintf(line, sizeof(line), "Level %d  %dx  focus %d,%d  icons %d%s", st->active_level,
+            self->view.zoom / EDITOR_MINIMAP_PX_PER_TILE, st->focus_x, st->focus_z, self->icon_count,
+            self->follow_off_by_pan ? "  (panned: Follow off)" : "");
     ToriRSChrome_SetText(ui->chrome, self->row_status, line);
     minimap_draw(ui, self, st);
     if( ui->editor )
@@ -1337,7 +1384,11 @@ Editor_Minimap_SetView(
     if( !self )
         return 0;
     if( zoom > 0 )
+    {
+        /* Whole scales only (editor_minimap.h EDITOR_MINIMAP_PX_PER_TILE). */
         EditorMinimap_ZoomAbout(&self->view, self->view.well_w / 2, self->view.well_h / 2, zoom);
+        EditorMinimap_ZoomStep(&self->view, self->view.well_w / 2, self->view.well_h / 2, 0);
+    }
     if( has_center )
     {
         self->view.center_x = center_x + 0.5;
@@ -1404,6 +1455,28 @@ minimap_activate(
 {
     struct MinimapPanel* self = opaque;
 
+    for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
+        if( widget == self->check_show[i] )
+            return 1;
+    if( widget == self->button_fit )
+    {
+        struct EditorViewStateLink* link = minimap_link(ui);
+        if( link && self->size > 0 )
+            EditorMinimap_Fit(&self->view, self->base_x, self->base_z, self->size, link->state.focus_x,
+                link->state.focus_z);
+        return 1;
+    }
+    if( widget == self->button_centre )
+    {
+        struct EditorViewStateLink* link = minimap_link(ui);
+        if( link )
+        {
+            self->view.center_x = link->state.focus_x + 0.5;
+            self->view.center_z = link->state.focus_z + 0.5;
+            (void)Editor_Minimap_SetFollow(ui, 1);
+        }
+        return 1;
+    }
     if( widget == self->check_follow )
     {
         (void)Editor_Minimap_SetFollow(ui, ToriRSChrome_Checked(ui->chrome, self->check_follow));
@@ -1520,6 +1593,18 @@ minimap_event(
     }
     if( event->widget != self->graph || !self->view_valid )
         return 0;
+    /* The pointer controls (docs/MAPED_HOTKEYS.md "Minimap pointer"): the
+     * wheel zooms about the pointer by whole scales; ctrl+wheel and a
+     * touchpad's pinch (the chrome's GRAPH_PINCH) zoom the same way; a
+     * touchpad's two-finger scroll and a middle-button drag (the App hands
+     * it to the chrome as a pan) pan, and a pan turns Follow off. */
+    if( event->kind == TORIRS_CHROME_EVENT_GRAPH_PINCH )
+    {
+        int const steps = EditorMinimap_PinchSteps(&self->scroll, event->value / 65536.0);
+        if( steps )
+            EditorMinimap_ZoomStep(&self->view, event->x, event->y, steps);
+        return 1;
+    }
     switch( event->kind )
     {
     case TORIRS_CHROME_EVENT_GRAPH_PRESS:
@@ -1558,11 +1643,16 @@ minimap_event(
         self->pressing = 0;
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_WHEEL:
-        EditorMinimap_ZoomAbout(&self->view, event->x, event->y,
-            event->value < 0 ? self->view.zoom * 2 : self->view.zoom / 2);
+        EditorMinimap_ZoomStep(&self->view, event->x, event->y, event->value < 0 ? 1 : -1);
         return 1;
     case TORIRS_CHROME_EVENT_GRAPH_SCROLL:
-        EditorMinimap_Pan(&self->view, event->dx / 256, event->dy / 256);
+        if( EditorMinimap_ScrollPan(&self->view, &self->scroll, event->dx, event->dy) && follow )
+        {
+            /* Panning means "look elsewhere": Follow goes off and says so;
+             * the checkbox (or Centre on World view) brings it back. */
+            (void)Editor_Minimap_SetFollow(ui, 0);
+            self->follow_off_by_pan = 1;
+        }
         return 1;
     default:
         return 1;
@@ -1602,15 +1692,33 @@ Editor_Minimap_Register(struct EditorUi* ui)
         edp_px(ui, EDP_COL_X + EDP_COL_W + 8), edp_px(ui, EDP_TOP_Y + 40), edp_px(ui, EDP_COL_W + 120), "Minimap");
     assert(self->panel >= 0);
     self->row_status = ToriRSChrome_Label(chrome, self->panel, "");
+    /* The well first, under the status row: the map is the panel. */
+    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
+    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
     /* The honest note on levels and roofs (editor_minimap.h). */
     self->row_note = ToriRSChrome_Label(chrome, self->panel, "Active level as the client bakes it; no roofs");
     ToriRSChrome_SetTooltip(chrome, self->row_note, "Level and roof modes do not change a minimap");
     self->check_follow = ToriRSChrome_Checkbox(chrome, self->panel, "Follow the World view", 1);
-    ToriRSChrome_SetTooltip(chrome, self->check_follow, "Off: the minimap looks elsewhere on its own");
+    ToriRSChrome_SetTooltip(chrome, self->check_follow, "Off: the minimap looks elsewhere; a pan turns it off");
+    self->button_fit = ToriRSChrome_Button(chrome, self->panel, "Fit");
+    ToriRSChrome_SetTooltip(chrome, self->button_fit, "The largest whole scale that holds the loaded window");
+    self->button_centre = ToriRSChrome_Button(chrome, self->panel, "Centre");
+    ToriRSChrome_SetTooltip(chrome, self->button_centre, "Back to the World camera's focus; Follow on");
+    {
+        static const char* const k_show[MINIMAP_SHOW_COUNT] = { "Show the World view's footprint",
+            "Show collision (the View layers chosen)", "Show the chunk grid", "Show square borders",
+            "Show square badges (chips)" };
+        static const char* const k_tips[MINIMAP_SHOW_COUNT] = { "A thin outline of what the World view draws",
+            "The World view's collision layers, drawn thin over the map", "8x8-tile zone lines",
+            "64-tile map square lines", "Orange: forked here; red: not on the world map" };
+        for( int i = 0; i < MINIMAP_SHOW_COUNT; i++ )
+        {
+            self->check_show[i] = ToriRSChrome_Checkbox(chrome, self->panel, k_show[i], i == MINIMAP_SHOW_FOOTPRINT);
+            ToriRSChrome_SetTooltip(chrome, self->check_show[i], k_tips[i]);
+        }
+    }
     for( int t = 0; t < EDITOR_MINIMAP_TOOL_COUNT; t++ )
         self->radio_tool[t] = ToriRSChrome_Radio(chrome, self->panel, k_tool_labels[t], 0x4D4D, t == 0);
-    self->graph = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, MINIMAP_WELL_H));
-    ToriRSChrome_GraphSetWheel(chrome, self->graph, 1);
     for( int r = 0; r < MINIMAP_REACH_ROWS; r++ )
         self->row_reach[r] = ToriRSChrome_Label(chrome, self->panel, " ");
     self->input_colour = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "#808080");
