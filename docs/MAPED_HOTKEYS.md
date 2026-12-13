@@ -86,7 +86,6 @@ of the two is live; the Camera table below says which keys each has).
 | New square... | Ctrl+N | G |
 | Save all | Ctrl+S | G |
 | Save square as new... | Ctrl+Shift+S | G |
-| Bake cache (slow) | unbound | G |
 | Close editor | unbound | G |
 | Check the scripts on disk (sscompile) | Ctrl+Shift+B | G |
 | Run: save all, build, reload live | Ctrl+Return | G |
@@ -544,7 +543,7 @@ each and loses nothing else, and the lines are gone the next time the file is
 written. The ids, in the order of the
 tables (the Hotkeys panel calls them by the name after the id):
 
-- **File**: `file.new` New square..., `file.save_all` Save all, `file.save_as` Save square as new..., `file.bake` Bake cache (slow), `file.close` Close editor, `file.check_scripts` Check scripts, `file.run` Run (save, build, reload), `file.publish` Publish..., `file.save_scene` Save scene, `file.scratch_lane` Scratch lane, `file.promote_lane` Promote to new lane..., `file.delete_lane` Delete lane..., `file.lane_open` Lane change: open in editor, `file.lane_reveal` Lane change: show in folder, `file.lane_diff` Lane change: diff against base, `file.lane_discard` Lane change: discard..., `file.lane_copy` Lane changes: copy list, `file.open_squares` Open squares..., `file.close_square` Close square, `file.new_instance` New instance..., `file.new_quest` New quest..., `file.restart_lane` Restart lane
+- **File**: `file.new` New square..., `file.save_all` Save all, `file.save_as` Save square as new..., `file.close` Close editor, `file.check_scripts` Check scripts, `file.run` Run (save, build, reload), `file.publish` Publish..., `file.save_scene` Save scene, `file.scratch_lane` Scratch lane, `file.promote_lane` Promote to new lane..., `file.delete_lane` Delete lane..., `file.lane_open` Lane change: open in editor, `file.lane_reveal` Lane change: show in folder, `file.lane_diff` Lane change: diff against base, `file.lane_discard` Lane change: discard..., `file.lane_copy` Lane changes: copy list, `file.open_squares` Open squares..., `file.close_square` Close square, `file.new_instance` New instance..., `file.new_quest` New quest..., `file.restart_lane` Restart lane
 - **Edit**: `edit.undo` Undo, `edit.redo` Redo, `edit.deselect` Deselect / cancel, `edit.delete` Delete selection, `edit.duplicate` Duplicate, `edit.rotate` Rotate, `edit.reshape` Reshape, `edit.apply` Apply tool to selection, `edit.select_square` Select the square's locs, `edit.select_same` Select same, `edit.nudge_n` Nudge north, `edit.nudge_s` Nudge south, `edit.nudge_w` Nudge west, `edit.nudge_e` Nudge east, `edit.nudge_far_n` Nudge north 8, `edit.nudge_far_s` Nudge south 8, `edit.nudge_far_w` Nudge west 8, `edit.nudge_far_e` Nudge east 8, `edit.level_up` Selection up a level, `edit.level_down` Selection down a level, `edit.copy` Copy tiles, `edit.paste` Paste tiles, `edit.fill` Fill tiles, `edit.clear` Clear tiles, `edit.mark_area` Mark area from rect, `edit.select_kind` Select all of the picked kind, `edit.invert` Invert selection
 - **Place**: `place.here` Place at the hovered tile, `place.fit` Fit walls to neighbours (toggle), `place.swap` Swap to catalog pick, `catalog.copy_new` Copy the pick to a new record, `catalog.edit_record` Edit the pick's record, `place.constrain` Constrain a drag to one axis (hold)
 - **Palette**: `palette.slot_1` Palette slot 1, `palette.slot_2` Palette slot 2, `palette.slot_3` Palette slot 3, `palette.slot_4` Palette slot 4, `palette.slot_5` Palette slot 5, `palette.slot_6` Palette slot 6, `palette.slot_7` Palette slot 7, `palette.slot_8` Palette slot 8, `palette.slot_9` Palette slot 9, `palette.slot_10` Palette slot 10, `palette.add_pick` Add the pick to the palette, `palette.next` Next palette, `palette.previous` Previous palette
@@ -564,7 +563,7 @@ Example:
 
     [hotkeys]
     version = 1
-    file.bake = ctrl+b
+    file.close = ctrl+b
     edit.redo = ctrl+y, ctrl+shift+z
     tool.height =
 

@@ -584,7 +584,7 @@ move and View-menu panel the keyboard can reach.
     <- {"id": 21, "ok": true, "actions": [
          {"id": "file.new", "group": "File", "name": "New square...", "chords": ["ctrl+n"], "enabled": true},
          {"id": "file.save_all", "group": "File", "name": "Save all", "chords": ["ctrl+s"], "enabled": true},
-         {"id": "file.bake", "group": "File", "name": "Bake cache (slow)", "chords": [], "enabled": true},
+         {"id": "file.close", "group": "File", "name": "Close editor", "chords": [], "enabled": true},
          {"id": "file.run", "group": "File", "name": "Run (save, build, reload)", "chords": ["ctrl+return"],
           "enabled": true}]}
 

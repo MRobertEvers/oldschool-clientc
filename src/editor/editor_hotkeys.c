@@ -36,7 +36,6 @@ static const struct Editor_HotkeyActionInfo k_actions[EDITOR_HK_COUNT] = {
     [EDITOR_HK_FILE_SAVE_ALL] = { "file.save_all", "File", "Save all", "Save all", G, EDGE, { "ctrl+s" }, NULL },
     [EDITOR_HK_FILE_SAVE_AS] = { "file.save_as", "File", "Save square as new...", "Save square as new...", G, EDGE,
                                  { "ctrl+shift+s" }, NULL },
-    [EDITOR_HK_FILE_BAKE] = { "file.bake", "File", "Bake cache (slow)", "Bake cache (slow)", G, EDGE, { NULL }, NULL },
     [EDITOR_HK_FILE_CLOSE] = { "file.close", "File", "Close editor", "Close editor", G, EDGE, { NULL }, NULL },
     [EDITOR_HK_FILE_CHECK_SCRIPTS] = { "file.check_scripts", "File", "Check scripts",
                                        "Check the scripts on disk (sscompile)", G, EDGE, { "ctrl+shift+b" },

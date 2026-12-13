@@ -1008,34 +1008,6 @@ handle_spawn_save(
     send_status(session, TORIRSMAPED_REQ_SPAWN_SAVE, status);
 }
 
-static void
-bake_progress_line(
-    void* user_data,
-    const char* line)
-{
-    struct ToriRSMapEdSession* session = user_data;
-
-    assert(session);
-    assert(line);
-
-    send_frame(
-        session, TORIRSMAPED_FACT_BAKE_LINE, (const uint8_t*)line, (uint32_t)strlen(line));
-}
-
-static void
-handle_bake(
-    struct ToriRSMapEdSession* session,
-    struct ToriRSMapEd* maped)
-{
-    enum EditorHost_Status status;
-    uint8_t payload[4];
-
-    status = maped->files.vtable->bake(maped->files.user_data, bake_progress_line, session);
-
-    ToriRSMapEd_WriteU32(payload, (uint32_t)status);
-    send_frame(session, TORIRSMAPED_FACT_BAKE_DONE, payload, sizeof(payload));
-}
-
 /* ------------------------------------------------------------------ */
 /* Document handlers                                                   */
 /* ------------------------------------------------------------------ */
@@ -2640,7 +2612,7 @@ note_lane_writes(
     struct ToriRSMapEd* maped,
     uint32_t type)
 {
-    if( type == TORIRSMAPED_REQ_SQUARE_SAVE || type == TORIRSMAPED_REQ_SPAWN_SAVE || type == TORIRSMAPED_REQ_BAKE
+    if( type == TORIRSMAPED_REQ_SQUARE_SAVE || type == TORIRSMAPED_REQ_SPAWN_SAVE
         || type == TORIRSMAPED_REQ_SAVE_ALL || type == TORIRSMAPED_REQ_SAVE || type == TORIRSMAPED_REQ_SAVE_AS
         || type == TORIRSMAPED_REQ_DOC_CREATE || type == TORIRSMAPED_REQ_BUILD || type == TORIRSMAPED_REQ_RUN
         || type == TORIRSMAPED_REQ_ACCOUNT_CREATE || type == TORIRSMAPED_REQ_ACCOUNT_DELETE
@@ -2740,9 +2712,6 @@ handle_frame(
     case TORIRSMAPED_REQ_SPAWN_SAVE:
         handle_spawn_save(session, maped, body, length);
         catalog_saved(maped);
-        return;
-    case TORIRSMAPED_REQ_BAKE:
-        handle_bake(session, maped);
         return;
     case TORIRSMAPED_REQ_SQUARE_OPEN:
         handle_square_open(session, maped, body, length);

@@ -106,7 +106,7 @@ struct scripted_spawns
 struct local_host
 {
     char content_dir[1024];
-    /** Empty when baking is disabled for this session. */
+    /** As opened; nothing reads it since File > Bake went (2026-12-13). */
     char repo_root[1024];
     /** Path of the lockfile while this session holds it; empty when it does not. */
     char lock_path[1100];
@@ -793,48 +793,6 @@ local_square_save(
             return status;
     }
     return EDITOR_HOST_OK;
-}
-
-static enum EditorHost_Status
-local_bake(
-    void* user_data,
-    EditorHost_ProgressFn on_progress,
-    void* progress_user_data)
-{
-    struct local_host* host = user_data;
-    char command[2200];
-    FILE* pipe;
-    char line[512];
-    int exit_status;
-
-    assert(host);
-
-    if( host->repo_root[0] == '\0' )
-    {
-        TORIRS_LOG("editor: baking is disabled for this session\n");
-        return EDITOR_HOST_BAKE_FAILED;
-    }
-
-    /* The project's own target, not a hand-assembled cachepack line: it knows
-     * about the base cache, the asset flags and the CS2 name tables, and a
-     * second copy of that here would drift from the one the build uses. */
-    snprintf(command, sizeof(command), "cd '%s' && make -C src torirsserver-cache 2>&1", host->repo_root);
-
-    pipe = popen(command, "r");
-    if( !pipe )
-        return EDITOR_HOST_BAKE_FAILED;
-
-    while( fgets(line, sizeof(line), pipe) )
-    {
-        size_t length = strlen(line);
-        if( length > 0 && line[length - 1] == '\n' )
-            line[length - 1] = '\0';
-        if( on_progress )
-            on_progress(progress_user_data, line);
-    }
-
-    exit_status = pclose(pipe);
-    return exit_status == 0 ? EDITOR_HOST_OK : EDITOR_HOST_BAKE_FAILED;
 }
 
 /**
@@ -2034,8 +1992,7 @@ local_doc_save(
 
 static const struct EditorHost_VTable local_vtable = {
     local_square_list, local_square_load, local_square_save, local_spawn_save,
-    local_bake,        local_session,     local_free,        local_doc_load,
-    local_doc_save,
+    local_session,     local_free,        local_doc_load,    local_doc_save,
 };
 
 int

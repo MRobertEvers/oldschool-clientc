@@ -110,7 +110,6 @@ enum Editor_HotkeyAction
     EDITOR_HK_FILE_NEW = 0,
     EDITOR_HK_FILE_SAVE_ALL,
     EDITOR_HK_FILE_SAVE_AS,
-    EDITOR_HK_FILE_BAKE,
     EDITOR_HK_FILE_CLOSE,
     /* The Triggers panel's Check (sscompile over the scripts on disk) and the
      * Live panel's RUN. */

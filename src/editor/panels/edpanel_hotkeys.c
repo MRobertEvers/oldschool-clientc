@@ -121,13 +121,6 @@ hk_run_file(
         else
             Editor_UiLog(ui, "editor: open or select a square first");
     }
-    else if( action == EDITOR_HK_FILE_BAKE )
-    {
-        if( ui->hooks.bake )
-            ui->hooks.bake(ui->hooks_user);
-        else
-            Editor_UiLog(ui, "editor: this window cannot bake");
-    }
     else if( action == EDITOR_HK_FILE_CHECK_SCRIPTS )
         (void)Editor_Triggers_Check(ui);
     else if( action == EDITOR_HK_FILE_NEW_QUEST )

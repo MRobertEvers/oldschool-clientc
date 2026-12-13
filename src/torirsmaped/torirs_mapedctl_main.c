@@ -29,7 +29,6 @@
  *   sync                   replay the Client's state store
  *   undo | redo            drive the shared history
  *   save                   save every dirty square, server-side
- *   bake                   run the bake, streaming its output
  *   text-replace <key> <find> <replace>
  *                          one TEXT_SPLICE on a text document ("rs2:<path
  *                          under server/scripts>"): the first <find> becomes
@@ -349,16 +348,6 @@ print_state(
 static const struct EditorHostMapEdFacts k_printing_sink = {
     NULL, print_cmd, print_saved, print_state, print_resync
 };
-
-static void
-print_bake_line(
-    void* user_data,
-    const char* line)
-{
-    (void)user_data;
-    printf("bake %s\n", line);
-    fflush(stdout);
-}
 
 /* ---- commands ------------------------------------------------------------ */
 
@@ -2519,7 +2508,7 @@ main(
             stderr,
             "usage: torirsmapedctl [--host h] [--port n] [--client <id>] <command>\n"
             "  watch [seconds] | status | squares [limit] | open <x> <z>\n"
-            "  select <x> <z> <level> | tool <n> | sync | undo | redo | save | bake\n"
+            "  select <x> <z> <level> | tool <n> | sync | undo | redo | save\n"
             "  doc <square|spawn|cfg|iface|text> <key>\n"
             "  new <x> <z> [storage] [empty|flat <height>|copy <key>]\n"
             "  text-replace <key> <find> <replace> | cfg-copy <type> <name> <new_name>\n"
@@ -2886,10 +2875,6 @@ main(
         ToriRSMapEd_PutU32(&payload, TORIRSMAPED_PLAY_STOP);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_PLAY, &payload, &wait, 30);
     }
-    else if( strcmp(command, "bake") == 0 )
-        result = host.vtable->bake(host.user_data, print_bake_line, NULL) == EDITOR_HOST_OK
-                     ? 0
-                     : 1;
     else
     {
         fprintf(stderr, "torirsmapedctl: unknown command '%s'\n", command);

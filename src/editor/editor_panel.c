@@ -396,27 +396,6 @@ hook_close_editor(void* user)
     Editor_PanelSetVisible(&app->map_editor->editor_panel, &app->dev_overlay->ui, 0);
 }
 
-static void
-hook_bake_progress(
-    void* user_data,
-    const char* line)
-{
-    (void)user_data;
-    TORIRS_LOG("bake: %s\n", line);
-}
-
-static void
-hook_bake(void* user)
-{
-    struct App* app = user;
-    assert(app);
-    if( !app->map_editor )
-        return;
-    Editor_UiLog(app->map_editor->editor_panel.ui, "editor: baking, this takes a while");
-    Editor_UiLog(app->map_editor->editor_panel.ui, "editor: bake %s",
-        Editor_Bake(app->map_editor->session, hook_bake_progress, NULL) ? "finished" : "FAILED");
-}
-
 static int
 hook_view_window(
     void* user,
@@ -513,7 +492,6 @@ Editor_PanelInit(
     panel->ui->hooks.floor_request = hook_floor_request;
     panel->ui->hooks.floor_define = hook_floor_define;
     panel->ui->hooks.close_editor = hook_close_editor;
-    panel->ui->hooks.bake = hook_bake;
     panel->ui->hooks.view_window = hook_view_window;
     panel->ui->hooks.selection_changed = hook_selection_changed;
     /* What the App-bound modules ask of the App, before they register. */

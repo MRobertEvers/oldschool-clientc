@@ -803,15 +803,3 @@ Editor_SaveAll(struct Editor* editor)
     Editor_PumpFacts(editor);
     return saved;
 }
-
-int
-Editor_Bake(
-    struct Editor* editor,
-    EditorHost_ProgressFn on_progress,
-    void* progress_user_data)
-{
-    assert(editor);
-
-    return editor->host.vtable->bake(
-               editor->host.user_data, on_progress, progress_user_data) == EDITOR_HOST_OK;
-}
