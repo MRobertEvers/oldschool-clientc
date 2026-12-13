@@ -1708,6 +1708,7 @@ we_apply_share_light(
     const struct WorldEditRec* rec)
 {
     struct ToriDraw_Model* dm = we_element_model(builder, rec->element_id);
+    struct ToriDraw_SceneElement* el;
     struct ToriDraw_LightProfile const* p;
     int light_ambient;
     int light_attenuation;
@@ -1718,6 +1719,15 @@ we_apply_share_light(
         return;
     assert(ToriDraw_ModelColdRead(dm)->normals);
     assert(ToriDraw_ModelColdRead(dm)->merged_normals);
+    /* As apply_and_free_column: a lent placement's colours are its face
+     * set's template block until it is lit, so it is lit into the builder's
+     * scratch and interned after. Lit in place, every clone of the loc that
+     * still read the template (and every later one) drew this placement's
+     * light: test-edit-world's EDIT-vs-STATIC scenery mismatches. */
+    el = ToriDraw_SceneElementGet(builder->scene, rec->element_id);
+    assert(el);
+    assert(!ToriDraw_LitColoursIsInterned(el->model));
+    sharelight_colours_begin(builder, el);
     p = ToriDraw_LightSceneProfile();
     light_ambient = p->ambient + rec->v[2];
     light_attenuation = p->attenuation + rec->v[3];
@@ -1747,6 +1757,7 @@ we_apply_share_light(
         dm->vertices_y,
         dm->vertices_z);
     ToriDraw_ModelFreeNormals(dm);
+    sharelight_intern_colours(builder, el);
 }
 
 /* defaultlight_build's per-element body. */
@@ -1756,16 +1767,23 @@ we_apply_default_light(
     const struct WorldEditRec* rec)
 {
     struct ToriDraw_Model* dm = we_element_model(builder, rec->element_id);
+    struct ToriDraw_SceneElement* el;
     struct ToriDraw_ModelHandle hnd;
 
     if( !dm || !ToriDraw_ModelIsLightable(dm) )
         return;
+    /* Into the scratch, then interned: we_apply_share_light says why. */
+    el = ToriDraw_SceneElementGet(builder->scene, rec->element_id);
+    assert(el);
+    assert(!ToriDraw_LitColoursIsInterned(el->model));
+    sharelight_colours_begin(builder, el);
     hnd.kind = TORIDRAWMK_MODEL;
     hnd.u.model.model = dm;
     /* sharelight_map_push(ambient, attenuation = contrast) feeds
      * LightModelScene(attenuation, ambient). */
     ToriDraw_LightModelScene(hnd, rec->v[3], rec->v[2]);
     ToriDraw_ModelFreeNormals(dm);
+    sharelight_intern_colours(builder, el);
 }
 
 /*

@@ -57,9 +57,9 @@ cw_test_gesture(void)
 
     cw_reset();
     panel = ToriRSChrome_PanelAdd(&g_cw_ui, TORIRS_CHROME_PANEL_WINDOW, 10, 10, 300, "Gestures");
-    graph = ToriRSChrome_Graph(&g_cw_ui, panel, NULL, 80);
+    graph = ToriRSChrome_Graph(&g_cw_ui, panel, "", 80);
     view = ToriRSChrome_ModelView(&g_cw_ui, panel, 120, 64);
-    list = ToriRSChrome_VList(&g_cw_ui, panel, NULL, 6, 400);
+    list = ToriRSChrome_VList(&g_cw_ui, panel, "", 6, 400);
     CW_CHECK(graph >= 0 && view >= 0 && list >= 0, "a well, a model view and a list");
     ToriRSChrome_GraphBegin(&g_cw_ui, graph);
     ToriRSChrome_GraphRect(&g_cw_ui, graph, 0, 0, 40, 40, 0x406020u, 1, 7);

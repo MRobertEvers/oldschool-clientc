@@ -5359,17 +5359,15 @@ test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs
 # structurally cannot â that the same protocol works between processes, and
 # that one Client's selection never reaches another's.
 #
-# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy.
-ifeq ($(OS),Windows_NT)
-test-torirsmaped-daemon:
-	@echo "test-torirsmaped-daemon: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
+# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy. On Windows it
+# runs under Git Bash's sh like the rest of the recipes (no fork, no fake
+# binaries: only the real daemon and torirsmapedctl, and the lanes' links
+# checked as "the same file", which a hard link is).
 test-torirsmaped-daemon: torirsmaped torirsmapedctl
 	sh torirsmaped/test/maped_daemon_test.sh \
-		$(OBJ_DIR)/torirsmaped $(OBJ_DIR)/torirsmapedctl \
+		$(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmapedctl$(PLATFORM_EXE_SUFFIX) \
 		$(OBJ_DIR)/maped_daemon_scratch \
 		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
-endif
 
 # Convex hull (ToriDraw): the silhouette a loc highlight is drawn from, plus the
 # degenerate shapes real footprints produce -- edge-on, collinear, duplicated
@@ -6344,7 +6342,8 @@ test-web-channel:
 # reparse. Node only.
 .PHONY: test-web-script-panel
 test-web-script-panel:
-	node web/test/script_panel_wire_test.mjs
+	@if command -v node >/dev/null 2>&1; then node web/test/script_panel_wire_test.mjs; \
+	else echo "test-web-script-panel: SKIPPED: no node on PATH (the test is a Node script)"; fi
 
 # The CS2 jit pack in the browser (docs/CS2_JIT.md 4.6): the web IO
 # executor's DERIVED_READ / _WRITE kinds against a stub heap, and the derived

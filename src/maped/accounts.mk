@@ -23,7 +23,7 @@ MAPED_CLIENT_SRCS += editor/accounts/accounts_client.c editor/accounts/accounts_
 .PHONY: test-accounts
 ifeq ($(OS),Windows_NT)
 test-accounts:
-	@echo "test-accounts: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-accounts: SKIPPED on Windows: its online half starts the python control-link peer with posix_spawnp and stops it with kill/waitpid, and talks to it over BSD sockets (sys/socket.h): no Windows build of that harness yet; run it on Linux or macOS"
 else
 test-accounts:
 	mkdir -p $(OBJ_DIR)

@@ -71,7 +71,7 @@ test-editor: test-editor-records
 .PHONY: test-maped-script-check
 ifeq ($(OS),Windows_NT)
 test-maped-script-check:
-	@echo "test-maped-script-check: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-maped-script-check: SKIPPED on Windows: the Check tool runs a #!/bin/sh stand-in sscompile (fake_sscompile), and Windows cannot execute a script as a program; run it on Linux or macOS"
 else
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)

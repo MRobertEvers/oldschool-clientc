@@ -553,11 +553,11 @@ feed_overlays(
     ToriMem_Free(ToriMem_Editor(), names);
 }
 
-/** Our varp names, the tree's pack/<rev>/varp.names (as before, the lanes'
- *  tables are not this tree's vars), with the ids the build gives them
- *  (rscache_nameids.h: the lanes' tables count toward the numbering), fed as
- *  `<id>=<name>` lines. A table that does not load feeds nothing; the reason
- *  is logged. */
+/** Our varp names, the tree's pack/<rev>/varp.names, with the ids the build
+ *  gives them (rscache_nameids.h), fed as `<id>=<name>` lines. Every row
+ *  RSCache_NameIdsLoad returns is the tree's own (a world's table is read only
+ *  by RSCache_NameIdsLoadWorld), so only a repeated name is skipped. A table
+ *  that does not load feeds nothing; the reason is logged. */
 static void
 feed_varp_names(
     struct Editor_VarsIndex* index,
@@ -581,7 +581,8 @@ feed_varp_names(
     assert(text);
     for( int i = 0; i < ids.count; i++ )
     {
-        if( ids.rows[i].repeat || ids.rows[i].lane != -1 )
+        assert(ids.rows[i].world == 0);
+        if( ids.rows[i].repeat )
             continue;
         used += (size_t)snprintf(text + used, capacity - used, "%u=%s\n", ids.rows[i].id, ids.rows[i].name);
     }

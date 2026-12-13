@@ -883,7 +883,10 @@ ToriRSChrome_SetTooltip(struct ToriRSChrome* ui, int widget, char const* text)
     if( !dbg_valid_widget(ui, widget) )
         return;
     w = &ui->widgets[widget];
-    dbg_note_truncation(ui, widget, TORIRS_CHROME_TRUNC_TOOLTIP, text, TORIRS_CHROME_LABEL_MAX);
+    /* null-sentinel: NULL clears the tooltip (the header's contract), and
+     * nothing cleared can have been cut. */
+    if( text )
+        dbg_note_truncation(ui, widget, TORIRS_CHROME_TRUNC_TOOLTIP, text, TORIRS_CHROME_LABEL_MAX);
     dbg_copy(buf, TORIRS_CHROME_LABEL_MAX, text ? text : "");
     if( strcmp(buf, w->tooltip) == 0 )
         return;
