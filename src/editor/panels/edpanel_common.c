@@ -550,6 +550,30 @@ edp_record_doc(
     return handle.text;
 }
 
+/** The CFG key of record `type`:`name`: the world's own record's
+ *  "<type>:<name>@world:<world>/<name>.<type>" when this mirror holds that
+ *  document (a record made here: Copy to new), else "<type>:<name>" (a
+ *  cache record, whose world copy the host resolves). */
+static void
+edp_record_key(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    struct Editor_DocHandle handle;
+    const char* world = Editor_AllocActiveWorld();
+
+    if( world && world[0] && ui->editor )
+    {
+        Editor_AllocRecordKey(type, name, world, out, out_size);
+        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, out, &handle) && handle.text )
+            return;
+    }
+    snprintf(out, out_size, "%s:%s", type, name);
+}
+
 int
 edp_record_field_get(
     struct EditorUi* ui,
@@ -570,7 +594,7 @@ edp_record_field_get(
     assert(name);
     assert(key);
     assert(out);
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
+    edp_record_key(ui, type, name, doc_key, sizeof(doc_key));
     if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, doc_key) || !(doc = edp_record_doc(ui, doc_key)) )
         return 0;
     Editor_CfgBlockInit(&block);
@@ -618,7 +642,7 @@ edp_record_field_set(
         snprintf(message, message_size, "refused: this window has no editor session");
         return -1;
     }
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
+    edp_record_key(ui, type, name, doc_key, sizeof(doc_key));
     if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, doc_key) || !edp_record_doc(ui, doc_key) )
     {
         snprintf(message, message_size, "refused: %s could not be opened", doc_key);
