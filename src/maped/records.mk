@@ -24,17 +24,28 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #       one `<file>:<line>: [warning: ]<message>` line per diagnostic and a
 #       `check: ...` summary. Nothing is written in the content tree (the
 #       tool refuses a MAPED_CHECK_DIR inside it).
+#
+#   [MAPED_PACK_REVCONFIG=<world>]: on a world (MAPED_WORLD, live-editor.mk)
+#       Check compiles what the world compiles -- pack/<world>/scripts.sources
+#       against the name tables torirsserver-scripts-<world> uses -- not the
+#       tree's walk of server/scripts, which never enters a `.revision` folder
+#       and so checked none of the world's own or editor-made scripts.
 MAPED_CHECK_DIR ?=
+MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
+	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
+	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
+	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(MAPED_WORLD),)
 .PHONY: maped-script-check
 maped-script-check: sscompile
 	@[ -n "$(MAPED_CHECK_DIR)" ] || { echo "maped-script-check: MAPED_CHECK_DIR=<dir> is required" >&2; exit 2; }
 	@mkdir -p $(OBJ_DIR) $(MAPED_CHECK_DIR)
 	@[ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc_main.c ] \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.h ] \
 		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
 			editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 	@$(abspath $(OBJ_DIR))/maped_script_check $(abspath $(SSC_BIN)) $(TORIRSSERVER_CONTENT_DIR) \
-		$(abspath $(MAPED_CHECK_DIR))
+		$(abspath $(MAPED_CHECK_DIR)) $(MAPED_CHECK_WORLD_ARGS)
 
 # ---------------------------------------------------------------------------
 # The models, content-free (editor/test/editor_records_test.c): the field

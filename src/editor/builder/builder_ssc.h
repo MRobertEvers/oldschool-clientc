@@ -54,6 +54,7 @@
 #define BUILDER_SSC_PATH_MAX 1024
 #define BUILDER_SSC_DIAGS_MAX 64
 #define BUILDER_SSC_PUTS_MAX 16
+#define BUILDER_SSC_PACKS_MAX 4
 
 enum Builder_SscMode
 {
@@ -113,6 +114,15 @@ struct Builder_Ssc
     int last_copied;
     int last_dropped;
     int last_kept;
+    /** A world's check (Builder_SscSetWorld), "" for the tree's walk: its
+     *  name, its script list, the folder the list's lines are read under
+     *  (the stage is its server/scripts), and the name tables it compiles
+     *  against. */
+    char world[64];
+    char sources[BUILDER_SSC_PATH_MAX];
+    char world_root[BUILDER_SSC_PATH_MAX];
+    char packs[BUILDER_SSC_PACKS_MAX][BUILDER_SSC_PATH_MAX];
+    int pack_count;
 };
 
 /**
@@ -136,6 +146,25 @@ Builder_SscInit(
     const char* sscompile,
     const char* content_root,
     const char* work_dir);
+
+/**
+ * Check what the world `world` compiles instead of the tree's walk of
+ * server/scripts, which never enters a `.revision` folder and so compiled
+ * none of a world's own scripts: exactly <content_root>/pack/<world>/
+ * scripts.sources (sscompile --sources), against `packs` (the --pack set
+ * torirsserver-scripts-<world> compiles with). The list's lines name
+ * server/scripts/... under a content root, so the stage moves to
+ * <work_dir>/world_<world>/server/scripts and <work_dir>/world_<world> is the
+ * compiler's content root; the interfaces are still read from the real tree.
+ * Call after Builder_SscInit, before anything is staged. Returns 0, changing
+ * nothing, when the world has no scripts.sources or a path does not fit.
+ */
+int
+Builder_SscSetWorld(
+    struct Builder_Ssc* ssc,
+    const char* world,
+    const char* const* packs,
+    int pack_count);
 
 /** Mirror server/scripts into the stage (see the file comment). Returns 1. */
 int
