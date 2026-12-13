@@ -1486,7 +1486,12 @@ hk_hint_touch(
 
     for( row = k_hint_rows[tool]; row->verb && count < max; row++ )
     {
-        const char* word = hk_touch_word(row->mouse);
+        const char* word;
+        /* A keyboard-only row (Select's "square", "nudge") has no mouse word,
+         * so no finger word either; it steps aside like Shift+click. */
+        if( !row->mouse )
+            continue;
+        word = hk_touch_word(row->mouse);
         if( !word )
             continue;
         snprintf(out_rows[count].chord, sizeof(out_rows[count].chord), "%s", word);
