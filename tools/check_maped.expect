@@ -47,9 +47,6 @@ test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
 test-torirsmaped-daemon full ports
-  # windows: the daemon test itself runs (134 checks); the row reads SKIPPED from its
-  # prerequisite test-accounts, which is still POSIX-only (posix_spawnp, kill, sockets)
-  windows skip
 test-torirsmaped-embed fast
 test-maped-script-check fast
   windows skip
