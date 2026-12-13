@@ -43,21 +43,6 @@ import_target_square(
     return square && square->loaded ? square : NULL;
 }
 
-/** Bytes of the `//` comment lines that open `text`. */
-static size_t
-import_comment_lines(
-    const char* text,
-    size_t size)
-{
-    size_t at = 0;
-    while( at + 1 < size && text[at] == '/' && text[at + 1] == '/' )
-    {
-        const char* end = memchr(text + at, '\n', size - at);
-        at = end ? (size_t)(end - text) + 1 : size;
-    }
-    return at;
-}
-
 /**
  * A source `.jl2` with its loc names turned into the ids the SOURCE world's
  * tables give them (malloc'd; NULL with `*out_line` at a name it does not
@@ -166,18 +151,13 @@ import_read_source_square(
     square = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*square));
     assert(square);
     Editor_SquareInit(square, map_x, map_z);
-    /* A provenance comment above the banner ("// RS727 m16_101; ...", the
-     * squares torirs_extras ported) is not the editor parser's: skipped
-     * here, where the file is only read. */
-    size_t const jm2_skip = import_comment_lines(jm2, jm2_size);
-    size_t const jl2_skip = jl2 ? import_comment_lines(jl2, jl2_size) : 0;
-    struct Editor_ParseResult result = Editor_Jm2Parse(square, jm2 + jm2_skip, jm2_size - jm2_skip);
+    struct Editor_ParseResult result = Editor_Jm2Parse(square, jm2, jm2_size);
     int const jm2_ok = result.status == EDITOR_PARSE_OK;
-    if( jm2_ok && jl2 && jl2_size > jl2_skip )
+    if( jm2_ok && jl2 && jl2_size > 0 )
     {
         size_t ids_length = 0;
         int bad_line = 0;
-        char* ids = import_jl2_ids(world, jl2 + jl2_skip, jl2_size - jl2_skip, &ids_length, &bad_line);
+        char* ids = import_jl2_ids(world, jl2, jl2_size, &ids_length, &bad_line);
         if( ids )
             result = Editor_Jl2Parse(square, ids, ids_length);
         else
