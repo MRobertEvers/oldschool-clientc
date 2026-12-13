@@ -452,6 +452,12 @@ App_WorldJobWanted(struct App const* app)
      * the REBUILD are executed onto the old scene through the translating
      * frame (app/app_scene_frame.c) and the fence closes the tick in its turn.
      */
+    /* A live reload's new maps or configs table is still on its way over
+     * the link: the blocking flow's load waits for it (Task_WorldLoad, its
+     * first step); the job's gather does not, and would read the rebuilt
+     * groups against the old table. */
+    if( app->provider && ToriRS_Trigger_Primed(CacheProvider_MapsReprime(app->provider)) )
+        return 0;
     return WorldRebuildJob_Wanted(
         &app->world_job,
         App_MapEditorOpen(app),

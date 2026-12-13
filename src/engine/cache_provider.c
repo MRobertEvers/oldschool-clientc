@@ -2808,8 +2808,27 @@ CacheProvider_ArchiveReprimeTick(void* user)
 
     assert(provider);
     if( ToriRS_Trigger_Primed(&provider->maps_reprime) &&
-        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_MAPS) )
+        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_MAPS) &&
+        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_CONFIGS) )
         ToriRS_Trigger_Fire(&provider->maps_reprime);
+}
+
+/* An invalidation of `index` whose new reference table is on its way over the
+ * link: the re-prime trigger is primed (once) until the link says it landed
+ * (CacheProvider_ArchiveReprimeTick). */
+static void
+cache_provider_reprime_prime(
+    struct CacheProvider* provider,
+    int index)
+{
+    if( ToriRS_Trigger_Primed(&provider->maps_reprime) ||
+        !CacheProvider_ArchiveReprimePending(provider, index) )
+        return;
+    if( !provider->maps_reprime.name )
+        ToriRS_Trigger_Init(&provider->maps_reprime, "the maps and configs indexes' re-prime");
+    if( provider->reprime_link.kind == TORIRS_OWNER_NONE )
+        ToriRS_TriggerOwner_Init(&provider->reprime_link, TORIRS_OWNER_EXTERNAL, "the cache link");
+    ToriRS_Trigger_Prime(&provider->maps_reprime, &provider->reprime_link);
 }
 
 enum CacheProviderInvalidate
@@ -2862,6 +2881,12 @@ CacheProvider_InvalidateArchive(
             provider->vtable->InvalidateArchive(provider, index, archive);
         if( provider->archive_invalidate_hook )
             provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
+        /* A group that gained a record (Copy to new) is split by its file
+         * count in the NEW reference table: read before that table lands,
+         * the rebuilt bytes meet the old count ("malformed member table") and
+         * every record of the kind fails to load. The REBUILD's load waits
+         * for it, as it does for the maps table. */
+        cache_provider_reprime_prime(provider, index);
         (void)evicted;
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
@@ -2884,6 +2909,7 @@ CacheProvider_InvalidateArchive(
             provider->vtable->InvalidateArchive(provider, index, archive);
         if( provider->archive_invalidate_hook )
             provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
+        cache_provider_reprime_prime(provider, index);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
     /* Index 5: the map squares (an m<x>_<z> terrain or l<x>_<z> locs
@@ -2905,15 +2931,7 @@ CacheProvider_InvalidateArchive(
         /* The new table is on its way over the link: the gather of the
          * REBUILD that follows waits for it (task_world_load.c). The link
          * owns the trigger until it says the table landed. */
-        if( !ToriRS_Trigger_Primed(&provider->maps_reprime) &&
-            CacheProvider_ArchiveReprimePending(provider, index) )
-        {
-            if( !provider->maps_reprime.name )
-                ToriRS_Trigger_Init(&provider->maps_reprime, "the maps index's re-prime");
-            if( provider->reprime_link.kind == TORIRS_OWNER_NONE )
-                ToriRS_TriggerOwner_Init(&provider->reprime_link, TORIRS_OWNER_EXTERNAL, "the cache link");
-            ToriRS_Trigger_Prime(&provider->maps_reprime, &provider->reprime_link);
-        }
+        cache_provider_reprime_prime(provider, index);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
     return CACHE_PROVIDER_INVALIDATE_DEFERRED;
