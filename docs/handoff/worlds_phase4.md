@@ -353,3 +353,82 @@ Not done:
   not audited.
 - The editor was not driven through the agent API for this change; only its
   headless tests were run.
+
+## Phase 4: first seen by value, not by bytes
+
+Branch `wip/worlds-first-seen-value` in both repos.
+
+The owner's rule, now the tool's: **an asset is filed in the earliest
+revision whose unpack has the same value for that group id; later revisions'
+pack lines just name that file.** The value is the unpacked asset (the files
+the unpack writes for a group), not the cache's stored bytes. The old key was
+the sha256 of the decompressed payload, which filed 29 interfaces and 9 sprite
+packs in `osrs243/` although they unpack to exactly OS1's files (git blobs
+equal), because 243 stores them in its own encoding.
+
+- **The key** (tools/content_assets.py `group_value`, `earlier_values`,
+  `first_seen`): the group's file ids from the reference table, plus each file
+  the unpack writes for it (its suffix after the stem, its sha256). The
+  earlier revision's group with the same id is asked first. Failing that, the
+  earliest revision's lowest group with the same value is used (as before:
+  46 synths, 372 sprite packs, a song and a jingle of 243's are OS1's at
+  another id). Nothing is folded within a revision.
+- **Which unpack is compared, and why it is reproducible.** The revision being
+  unpacked: what the run writes. An earlier revision with
+  `pack/<r>/assets.manifest` (OS1): its committed files, which ARE its unpack.
+  Each is held to the manifest, so a hand edit stops the run instead of
+  steering the dedupe. An earlier revision with no manifest (the old revision
+  of a cache upgrade, whose folders hold curated text) is unpacked again from
+  its cache, named by its committed pack folder (`--earlier-cache`;
+  `--earlier-unpacked REV=DIR` reuses one), and compared with that. The
+  answer depends on the caches, the committed pack folders and the unpacker,
+  never on text the tree wrote over an unpack. The alternative, comparing
+  committed text after normalising names, was rejected: 243's own folders
+  carry authored headers, locals and component names that no normaliser can
+  tell from a real difference.
+- **No normalising, with one exception.** What the unpack writes about a group
+  is part of its value: a clientscript's `// <id>` line is inside the text its
+  lossless stamp hashes (cs2_compile.c), and an interface's header comment
+  names it. The exception is the `//` note opening a sprite `pack.meta`
+  (`// Sprite pack <id> -- n sprites.`). The sprite reader skips it, and
+  without the exception the 372 sprite packs shared at another id (step 1's
+  825) would have come back as copies.
+- `--changed-from` (a newer cache of the same revision) still compares the
+  cache's bytes (`group_keys`): there the question is which groups Jagex
+  changed, and an unchanged group keeps the tree's curated file.
+
+Refiled (the new key found these and nothing else):
+- interfaces 29 (`48=bob_locator_amulet file("osrs1/interface_48")`,
+  `62=cave_goblin_markers`, ...), sprites 9 (`871=ii_impling_icons_4
+  file("osrs1/sprite_871")`, ...), clientscripts 23 (`25=closebutton
+  file("osrs1/script_25")`, the closebutton/scrollbar/swapper/inv-drag
+  helpers). 243 stores these scripts with the newer trailer, but they
+  decompile to OS1's exact text. Their `osrs243/` copies are deleted (99
+  files). The 23 scripts' curated text in `scripts/osrs243/` (headers such as
+  `[clientscript,closebutton]`, callee names, `$parent_*` locals) went with
+  them; it is in git history. The lines keep their curated names.
+- sprites 56 more lines now name OS1's file of the SAME id instead of a lower
+  OS1 duplicate with the same value (`192=miscgraphics2_7
+  file("osrs1/sprite_192")`, was `sprite_183`). The bytes are the same file
+  content.
+- pack/osrs243, pack/torirs and pack/torirs_extras regenerated (`make -C src
+  pack-revconfigs`). 243 now shares 5,565 groups with OS1.
+- No exception: every refiled group packs back to 243's exact bytes, because
+  the encoder is the revision's.
+
+Checks:
+- Client caches byte-identical to /home/user/w/pairs/p4v for all four worlds
+  (`diff -rq`: only pack.stamp of osrs243, torirs and torirs_extras, which
+  differs only in `layout_hash`; osrs1's is identical too;
+  `tools/pack_cache_compare.py`: levels 1-3 IDENTICAL).
+- Reproduction: cache.osrs243 re-unpacked fresh, with osrs1 as the earlier
+  revision (manifest-verified), into a scratch copy of the tree
+  (`--names pack/osrs243 --own`): "osrs243 unchanged (148784 files)". Every
+  asset pack line and file came back; 10,199 files were kept as the tree's
+  authored text.
+- `make -C src test-pack-revconfig-init`: test_content_assets.py gained the
+  value cases (different bytes with the same unpack are folded; its own id
+  first; a shared member file beside other metadata is another group; the
+  pack.meta note; a hand-edited earlier file stops the run; an earlier
+  revision with no manifest is unpacked fresh). It fails 3 of 12 on the old
+  tool.
