@@ -884,10 +884,24 @@ PlatformWindow_RequestCapture(
  * The frame loop then keeps the world and the network ticking but skips the
  * draw: the picture would be rendered in full and thrown away. Desktop windows
  * always answer true; a hidden or minimised window there is the compositor's
- * business, and its present is cheap.
+ * business, and its present is cheap. In a browser: false while the canvas's
+ * WebGL context is lost, and for the one frame a re-bake was asked for
+ * (platform_sdl2.c torirs_web_gl_lost, torirs_web_gpu_degrade).
  */
 bool
 PlatformWindow_CanPresent(struct PlatformWindow const* platform);
+
+#if defined(TORIRS_PLATFORM_WEB)
+/**
+ * The GL refused a world buffer in this session and the page asked the GPU
+ * renderer to carry on in less GPU memory (torirs_web_gpu_degrade): a GPU
+ * renderer made from now on holds one world build, as TORIRS_LOW_MEMORY=1
+ * has it -- no stage prebaked beside the drawn one, the retired build's
+ * buffers given back at the swap, the pool capped at one scene.
+ */
+bool
+PlatformWindow_WebGpuLowMemory(void);
+#endif
 
 /** Swap the GL backbuffer. Only valid while the window presents GL. */
 void

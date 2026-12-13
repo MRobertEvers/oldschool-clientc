@@ -4076,6 +4076,8 @@ app_plugin_display_setting_set(void* user, int setting, int value)
             return 0;
         option = RS_CS2_DEVICEOPTION_RENDERER;
         app->host.renderer_picked = true;
+        /* The player's pick replaces the page's (a failure's software). */
+        app->host.renderer_page_request = 0;
         break;
     case TORIRS_DISPLAY_DUAL_CORE:
         if( value != 0 && value != 1 )

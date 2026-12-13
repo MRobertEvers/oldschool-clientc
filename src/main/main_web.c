@@ -444,9 +444,16 @@ torirs_mem_tree_json(void)
 /* The page asks for a renderer: 0 is the launch's own, otherwise enum
  * ToriRS_RendererKind + 1 -- the value Client Settings stores, under the same
  * two refusals (app_plugin_display_setting_set): one this lane does not
- * offer is not stored. The switch happens at the next frame boundary
+ * offer is refused. The switch happens at the next frame boundary
  * (MainRenderer_FollowRequest). 1: asked. For the page's own recovery, and for
- * driving a switch from a browser test. */
+ * driving a switch from a browser test.
+ *
+ * Held apart from the store (renderer_page_request), not written into it as
+ * the player's pick: preferences load a few seconds into a boot and replace
+ * the store, so a renderer failure early in a boot switched to software and
+ * then straight back to the saved pick's GPU renderer -- reported as a pick,
+ * which cleared the page's failure note (the owner's rule: software until
+ * the PLAYER asks for the renderer again). */
 EMSCRIPTEN_KEEPALIVE int
 torirs_web_renderer_request(int value)
 {
@@ -457,8 +464,7 @@ torirs_web_renderer_request(int value)
     if( value != RS_CS2_RENDERER_LAUNCH_DEFAULT &&
         !(host->app.host.renderer_available & (1u << (unsigned)(value - 1))) )
         return 0;
-    host->app.host.renderer_picked = true;
-    RS_CS2Host_SetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, value);
+    host->app.host.renderer_page_request = value;
     return 1;
 }
 

@@ -2121,6 +2121,8 @@ int
 RS_CS2Host_RendererRequest(struct RS_CS2Host const* host)
 {
     assert(host);
+    if( host->renderer_page_request )
+        return host->renderer_page_request;
     /* The store holds the saved pick from the moment preferences load, but a
      * flagged launch has not been asked for it: only a pick made this session
      * moves the renderer away from the flag's. */
@@ -13330,7 +13332,7 @@ RS_CS2Host_Exec(
     F(worldmap_continuation)                                                                       \
     F(assets) F(player_route) F(objs_on_coord) F(world_user) F(varcs) F(loot) F(worldmap) F(viewport_w)      \
     F(viewport_h) F(battery_percent) F(battery_charging) F(network_kind) F(renderer_active)        \
-    F(renderer_available) F(renderer_refused) F(renderer_default) F(renderer_launch_flagged) F(renderer_picked)        \
+    F(renderer_available) F(renderer_refused) F(renderer_default) F(renderer_launch_flagged) F(renderer_picked) F(renderer_page_request) \
     F(safe_area_px) F(safe_area_window_w) F(safe_area_window_h) F(mouse_x) F(mouse_y)              \
     F(event_mouse_x) F(event_mouse_y) F(event_drag_target_id) F(event_drag_target_child_index)     \
     F(event_key_typed) F(event_key_pressed) F(event_op_index) F(event_op_subindex)                 \

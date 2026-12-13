@@ -166,3 +166,10 @@ maped-live-e2e-extras slow ports
 maped-live-e2e-revision slow ports
 maped-live-e2e-play slow ports
 maped-live-e2e-accounts slow ports
+
+# ---- the web client in a browser ----
+# Needs the web build (emsdk), node with Playwright and its Chromium
+# (PLAYWRIGHT_DIR): SKIPPED where they are absent, as in this table's WSL and
+# Windows runs; run by hand on a machine that has them (src/makefile).
+test-web-gl-survive slow ports
+  all skip

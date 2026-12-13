@@ -1988,11 +1988,16 @@ es3_bake_buffer_create(
     uint64_t const bytes = (uint64_t)vertices * (arena ? renderer->vertex_size : renderer->group_vertex_size);
     GLuint buffer = 0u;
     uint64_t const t0 = renderer->rebuild_log ? es3_bake_now_us(ctx) : 0u;
+    char const* const test_mb = torirs_env_gpu_pool_test_mb();
     if( !renderer->gl_context )
         return 0u;
-    glGenBuffers(1, &buffer);
-    es3_bind_array_buffer(renderer, buffer);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
+    /* TORIRS_GPU_POOL_TEST_MB: refused as the GL would refuse it. */
+    if( !test_mb || trspk_bake_pool_bytes(&renderer->bake) + bytes <= ((uint64_t)atoi(test_mb) << 20) )
+    {
+        glGenBuffers(1, &buffer);
+        es3_bind_array_buffer(renderer, buffer);
+        glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
+    }
     /* TORIRS_REBUILD_TIMING: what one creation cost this frame (the pool's
      * step budget, core/trspk_bake.h). */
     if( renderer->rebuild_log && arena )
@@ -4006,7 +4011,7 @@ es3_renderer_new(
         char const* low_memory = torirs_env_low_memory();
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
         renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
-        renderer->low_memory = low_memory && low_memory[0] == '1';
+        renderer->low_memory = (low_memory && low_memory[0] == '1') || PlatformWindow_WebGpuLowMemory();
     }
     es3_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, renderer->vertex_format);
