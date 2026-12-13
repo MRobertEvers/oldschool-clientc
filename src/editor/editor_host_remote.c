@@ -39,6 +39,7 @@
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_accounts.h"
 #include "torirsmaped/torirs_maped_import.h"
+#include "torirsmaped/torirs_maped_revconfig.h"
 
 /*
  * TORIRS_MAPED_NO_EMBED: build the TCP half only.
@@ -601,6 +602,17 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_LINKS;
     if( request == TORIRSMAPED_REQ_IMPORT )
         return TORIRSMAPED_FACT_IMPORT;
+    /* Revconfig management (torirs_maped_revconfig.h): tickets. */
+    if( request == TORIRSMAPED_REQ_REVCONFIG_NAME )
+        return TORIRSMAPED_FACT_REVCONFIG_NAME;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_JOB )
+        return TORIRSMAPED_FACT_REVCONFIG_JOB;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_STATES )
+        return TORIRSMAPED_FACT_REVCONFIG_STATES;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_CHANGES )
+        return TORIRSMAPED_FACT_REVCONFIG_CHANGES;
+    if( request == TORIRSMAPED_REQ_REVCONFIG_DISCARD )
+        return TORIRSMAPED_FACT_REVCONFIG_DISCARD;
     /* Its answer is kept for Editor_HostMapEdRevconfigsTake: nobody waits. */
     if( request == TORIRSMAPED_REQ_REVCONFIG_LIST )
         return 0;
@@ -650,6 +662,11 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
         { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
         { TORIRSMAPED_REQ_REVCONFIG_LIST, "REVCONFIG_LIST" },
+        { TORIRSMAPED_REQ_REVCONFIG_NAME, "REVCONFIG_NAME" },
+        { TORIRSMAPED_REQ_REVCONFIG_JOB, "REVCONFIG_JOB" },
+        { TORIRSMAPED_REQ_REVCONFIG_STATES, "REVCONFIG_STATES" },
+        { TORIRSMAPED_REQ_REVCONFIG_CHANGES, "REVCONFIG_CHANGES" },
+        { TORIRSMAPED_REQ_REVCONFIG_DISCARD, "REVCONFIG_DISCARD" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         if( names[i].type == request )

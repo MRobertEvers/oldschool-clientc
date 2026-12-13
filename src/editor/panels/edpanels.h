@@ -389,6 +389,72 @@ Editor_Revconfig_LaunchJson(
 int
 Editor_Revconfig_CopyLaunchJson(struct EditorUi* ui);
 
+/** File > New revconfig... (`from` 0) and New revconfig from... (`from` 1,
+ *  `source` the revconfig copied, NULL or "" for the open one): the modal
+ *  (edpanel_revconfig.c). The name is checked by the editor server as it is
+ *  typed; Create has the server run tools/revconfig_new.py, then the window
+ *  opens what it made (Editor_Revconfig_Swap). 1 shown; 0 refused with a
+ *  status sentence. */
+int
+Editor_Revconfig_New(
+    struct EditorUi* ui,
+    int from,
+    const char* source);
+
+/** Type `name` into the open New modal's Name (the agent API). 0 when the
+ *  modal is not shown. */
+int
+Editor_Revconfig_NewSetName(
+    struct EditorUi* ui,
+    const char* name);
+
+/** Press the New modal's Create. 1 asked; 0 refused (a status sentence says
+ *  why: the name not checked or refused, a job running, read-only). */
+int
+Editor_Revconfig_NewCreate(struct EditorUi* ui);
+
+struct Editor_RevconfigNewState
+{
+    int shown;
+    int from;
+    char name[64];
+    char base[64];
+    /** The server has answered for `name`; and its verdict. */
+    int name_checked;
+    int name_ok;
+    char name_reason[256];
+    int can_create;
+    int creating;
+    /** The last job the modal heard of (torirs_maped_revconfig.h). */
+    uint32_t job_state;
+    uint32_t job_op;
+    char job_summary[512];
+};
+
+/** Where the New modal stands (the agent API). 0 without the module. */
+int
+Editor_Revconfig_NewState(
+    struct EditorUi* ui,
+    struct Editor_RevconfigNewState* out);
+
+/** Register the Changes panel (edpanel_changes.c, module "changes"): what
+ *  the open revconfig changed against git HEAD, from the editor server
+ *  (REQ_REVCONFIG_CHANGES). Called by Editor_Revconfig_Register. */
+void
+Editor_Changes_Register(struct EditorUi* ui);
+
+/** File > Changes: show the panel and read git status again. */
+int
+Editor_Changes_Show(struct EditorUi* ui);
+
+struct ToriRSMapEdRcChanges;
+
+/** The Changes panel's last reading (the agent API). 0 without the module. */
+int
+Editor_Changes_Snapshot(
+    struct EditorUi* ui,
+    struct ToriRSMapEdRcChanges* out);
+
 /** The asset catalog over the server's index (kind, find, paged results,
  *  the record, Copy to new; the multiloc rungs when an App is bound -- the
  *  panel runs without one). Registers the Record and Preview panels with
