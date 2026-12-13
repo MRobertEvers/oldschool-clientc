@@ -1433,10 +1433,21 @@ cp_prevbuild_forget_under(
     assert(dir);
     if( !pb->tracking )
         return;
+    char folded_dir[2400];
+    size_t length;
+
+    /* Compared folded: the layout spells a folder `pack/<w>/../../server/...`,
+     * a read of a file in it may come spelled straight. */
+    path_fold(dir, folded_dir, sizeof(folded_dir));
+    length = strlen(folded_dir);
     memset(&kept, 0, sizeof(kept));
     for( int i = 0; i < pb->session.count; i++ )
     {
-        if( !under_prefix(pb->session.reads[i].path, dir) )
+        char folded[2400];
+
+        path_fold(pb->session.reads[i].path, folded, sizeof(folded));
+        if( !(strncmp(folded, folded_dir, length) == 0 &&
+              (folded[length] == '/' || folded[length] == '\0')) )
             cp_read_set_add(&kept, &pb->session.reads[i]);
     }
     cp_read_set_free(&pb->session);

@@ -1490,6 +1490,11 @@ main(
         }
         int client_reused = 0;
 
+        /* Again: a read of the compiled scripts after the layout's (spelled
+         * straight, not through pack/<w>/../..) is no session read either. */
+        if( tracking && session.loaded && (g_scripts_dir || session.carried.sources.scripts[0]) )
+            cp_prevbuild_forget_under(&prevbuild, g_scripts_dir ? g_scripts_dir
+                                                                : session.carried.sources.scripts);
         if( tracking )
             cp_prevbuild_session_end(&prevbuild);
         if( ok && (is_client || is_build) )
