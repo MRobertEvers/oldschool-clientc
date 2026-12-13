@@ -395,11 +395,13 @@ jobs_submit_run_ended(
             jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_DONE, TORIRSMAPED_SUBMIT_NO_CHANGE);
             return;
         }
+        /* A lane the job launched answers its HELLO later: it boots the
+         * newest built generation, which is this job's. */
         if( jobs_pair_world() )
             snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s; the server runs "
                                                          "generation %u",
                 (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, what,
-                (unsigned)jobs->pair_running);
+                (unsigned)(jobs->pair_running ? jobs->pair_running : jobs->pair_built));
         else
             snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s%s",
                 (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, what,
