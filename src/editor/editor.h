@@ -24,6 +24,7 @@
 #include "editor_doc.h"
 #include "editor_host.h"
 #include "editor_types.h"
+#include "editor_view_state.h"
 
 #include <stdint.h>
 
@@ -90,6 +91,11 @@ struct Editor
     int history_intent;
     /** Between StrokeBegin and StrokeEnd: the facts join one group. */
     int history_stroke;
+
+    /** The view state this window draws and shares with its Client's other
+     *  views (editor_view_state.h): its one writer path is
+     *  EditorViewStateLink_Set; Editor_OpenHost initialises it. */
+    struct EditorViewStateLink view_state;
 };
 
 /**

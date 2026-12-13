@@ -433,19 +433,16 @@ app_world_paint(struct App* app)
     /* Roof hiding: the per-frame camera->player roofCheck caps the top drawn
      * level; config (RevConfig levels=) can still restrict further. */
     level_mask &= (uint8_t)((1u << (app_world_roof_check(app) + 1)) - 1);
-    /* The map editor's Vis row REPLACES the mask rather than narrowing it: the
-     * point of the row is to see a plane the ordinary rules would hide, and an
-     * AND could only ever take levels away. 0 is "all levels", the default,
-     * and leaves everything above untouched. */
-    uint8_t const editor_vis_mask = (uint8_t)app_map_editor_vis_level_mask(app);
+    /* The map editor's view state (editor/editor_view_state.h) REPLACES the
+     * mask rather than narrowing it: the point of its level and roof modes is
+     * to see a plane the ordinary rules would hide, and an AND could only ever
+     * take levels away. The Vis row and a viewer window's level cap write
+     * that state, so it is the one mask an editor window draws. Its "as in
+     * game" modes run the roof check above with the view's focus tile for the
+     * player (app_map_editor_view_roof_top). 0 = not an editor. */
+    uint8_t const editor_vis_mask = (uint8_t)app_map_editor_view_state_mask(app);
     if( editor_vis_mask )
         level_mask = editor_vis_mask;
-    /* A viewer window's level cap (editor/editor_view.h); 0 = every level. */
-    {
-        uint8_t const view_mask = (uint8_t)app_map_editor_view_level_mask(app);
-        if( view_mask )
-            level_mask = view_mask;
-    }
     /* CAM_SHAKE jitter (reference Client-TS 4448): each axis is a sine plus a
      * random spread, and all five compound. It displaces the camera for this
      * frame's draw only — the base position is restored below, or the y axis
@@ -621,6 +618,10 @@ app_world_paint(struct App* app)
         painter_paint_world3d(app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
     else
         painter_paint_bucket(app->world_builder->paint->painter, app->painter_buffer, cam_sx, cam_sz, cam_slevel);
+    /* The editor view state's Terrain / Locs / Npcs / Objs layers: what they
+     * hide leaves the frame's commands (terrain stays pickable). */
+    if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH && app->map_editor )
+        app_map_editor_view_filter_paint(app, app->painter_buffer);
 
     if( RenderMode_World(&app->render_mode) != TORIRS_WORLD_DEPTH )
         app_wev_order_parent_ground(app);
