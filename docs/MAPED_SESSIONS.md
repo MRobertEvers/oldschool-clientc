@@ -31,6 +31,33 @@ in the session folder:
       scripts/         sscompile output
       saves/ logs/ play/
 
+### session.json (stable: the VS Code extension and package dg read it)
+
+    {
+      "version": 1,
+      "world": "torirs",
+      "content_root": "C:/.../OSRS-Content/osrs-content",   resolved, '/' separators
+      "repo_root": "C:/...",
+      "session_dir": "C:/.../build/sessions/torirs",
+      "read_only": false,
+      "pids": { "torirsmaped": 1234, "torirsserver": 5678 },  0 while no game server runs
+      "ports": { "maped": P, "game": P, "js5": P, "io": P, "debug": P },
+                       "maped" is the editor server's own port (the maped wire)
+      "debug": { "host": "127.0.0.1", "port": P, "token": "<64 hex>" },
+      "pair_generation": 3,                                    the pair the server runs
+      "server": "building" | "booting" | "running" | "stopped" | "failed"
+    }
+
+Rewritten whole (by a rename) when a pid, the generation or the server state
+changes; removed when the session ends cleanly. A file whose
+`pids.torirsmaped` no longer runs was left by a crash: ignore it. What the
+VS Code extension reads (tools/vscode-runescript/extension.js `sessionFor`):
+`build/sessions/*/session.json` in the workspace folder and each folder above
+it, newest first, skipping dead `pids.torirsmaped`; the first whose
+`content_root` holds the workspace folder (or `"session": "<world>"` in the
+attach configuration, matched against `world`); it takes `debug.host`,
+`debug.port`, `debug.token` and `content_root` (as localRoot).
+
 session.json and debug.token are owner-only (0600 on POSIX; on Windows the
 folder's inherited ACL, the user's under their profile).
 
@@ -44,6 +71,22 @@ a session runs `--dev` (no password checks), so it starts no account server
 (8091) and no hiscores link (8093). They are reported in the editor server's
 start line, in `ports.ini` / `session.json`, and over the link (FACT_WORLD's
 session fields: the File menu's Session rows and the agent API's `editor`).
+
+## Builds
+
+A session's pair build writes `<session>/pair/<n>/` and compiles the world's
+scripts into `<session>/scripts/` (maped-world-pair's MAPED_WORLD_SCRIPTS;
+torirspack `--scripts-dir`, the game server's TORIRSSERVER_SCRIPTS_DIR read the
+pack revconfig's `[sources] scripts` from there). Proved in WSL and on Windows:
+after a Submit, `git status --porcelain --ignored` in the content checkout
+lists only the files edited by hand (WSL also lists `server/pack/`, left by
+the plain-make test targets, not by a session).
+
+The sessions of one repository share its build tools (sscompile and torirspack
+in the object folder). Two first builds at once relinked a tool while the other
+ran it ("Text file busy"), so a session's first pair build takes
+`build/sessions/.build.lock` (pid; a dead holder's lock is taken over) and
+another session's waits, saying so.
 
 ## Opening
 
@@ -123,6 +166,13 @@ process opens a new session and boots that revconfig's game server.
   (app_map_editor_app_close/open were written for boot and exit only).
 - **Play clients carried across a swap**, restarted on the same accounts.
 - **Restart once after a game-server crash.**
+- **A play manifest filled from the revconfig.** The play client still boots
+  `manifests/manifest_<rev>.ini`; on Windows a torirs_extras play client
+  failed its JS5 prime against the extras pair (a torirs one logged in).
+- **Submits of two sessions at once rebuilding a tool**: only the first pair
+  build takes the build lock.
+- Plain `make torirsserver-servcache-<w>` (no session) still compiles into
+  `server/scripts/build_<w>/` in the tree, which tests and deploy boot from.
 
 ## Agents
 
