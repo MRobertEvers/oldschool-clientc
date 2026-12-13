@@ -1477,7 +1477,14 @@ Editor_Triggers_Register(struct EditorUi* ui);
  * trigger where the world's rules put it, and Make this world's copy of an
  * official script. The hotkeys (Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S,
  * Ctrl+Alt+T, Ctrl+Shift+Q), the panel's buttons and the agent API's link
- * verbs all come through Editor_Links_Run.
+ * verbs all come through Editor_Links_Start.
+ *
+ * The lookups read the content tree, so the EDITOR SERVER runs them
+ * (REQ_LINKS, torirs_maped_links.h "over the wire"): Start sends the
+ * question and returns; the Triggers panel's tick takes the answer when it
+ * comes (its Links list says "asking the server..." meanwhile) and does the
+ * rest -- the opening, the writing. A request made from the selection is
+ * dropped when the selection changed before its answer came.
  */
 #include "torirsmaped/torirs_maped_links.h"
 
@@ -1537,6 +1544,10 @@ struct Editor_LinksResult
     int rule;
     struct ToriRSMapEdAddPlan plan;
     struct ToriRSMapEdCopyPlan copy;
+    /** Editor_Links_Start: 1 while the server is still to answer (take the
+     *  result with Editor_Links_Take and `serial`). */
+    int pending;
+    uint32_t serial;
 };
 
 /** The selection as a request: the Record panel's record, else the selected
@@ -1559,12 +1570,27 @@ Editor_Links_Category(
     char* out,
     size_t out_size);
 
-/** Do `req`. 1 when it did (or with dry_run would) do what was asked;
- *  `out->status` says what in one sentence either way. */
+/** Do `req`: ask the editor server, and finish when it answers. 1 when it is
+ *  done already (a refusal, Open quest) with `out` filled -- `out->ok` says
+ *  whether it did (or with dry_run would) do what was asked, `out->status`
+ *  what in one sentence; 0 when it is asked (`out->pending`, `out->serial`,
+ *  the status "asking the server..."). `from_selection`: the request was
+ *  made from the selection, and its answer is dropped when the selection
+ *  changed meanwhile. One request at a time: a new one drops the last. */
 int
-Editor_Links_Run(
+Editor_Links_Start(
     struct EditorUi* ui,
     const struct Editor_LinksRequest* req,
+    int from_selection,
+    struct Editor_LinksResult* out);
+
+/** The result of Start's request `serial`: 0 while it is asked; 1 with `out`
+ *  filled when it finished; -1 when it was dropped (the selection changed,
+ *  a newer request took its place), with the reason in `out->status`. */
+int
+Editor_Links_Take(
+    struct EditorUi* ui,
+    uint32_t serial,
     struct Editor_LinksResult* out);
 
 /** A link hotkey on the selection; the status bar says what it did. */

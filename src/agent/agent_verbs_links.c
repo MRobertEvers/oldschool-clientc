@@ -2,9 +2,13 @@
  * The agent server's link verbs (docs/AGENT_API.md "Links"): links,
  * open_trigger, add_trigger, open_config, open_spawn, what_is_here,
  * open_quest, make_copy and external_editor. Each is the Triggers panel's
- * Editor_Links_Run (editor/panels/edpanels.h) with the request spelt as
+ * Editor_Links_Start (editor/panels/edpanels.h) with the request spelt as
  * arguments, its rows and its command line answered as data. `dry_run`
  * answers what would be opened or written, and starts and writes nothing.
+ *
+ * The editor server answers the lookups (REQ_LINKS), so each verb is an op
+ * that waits, frame by frame, for Editor_Links_Take -- the window never
+ * waits on the server for them.
  */
 
 #include "agent/agent_verbs.h"
@@ -20,6 +24,25 @@
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
+
+/** How long a link verb waits for the server's answer. */
+#define AGENT_LINKS_TIMEOUT_MS 60000
+
+/** The link verb waiting for its answer: one at a time (the panel asks one
+ *  question at a time too). `links` asks three in turn and keeps each
+ *  part's rows. */
+static struct
+{
+    struct Editor_LinksRequest req;
+    struct Editor_LinksResult result;
+    uint32_t serial;
+    /** `links`: the part asked (0 triggers, 1 configs, 2 spawns), the rows
+     *  of the parts done. -1 for the other verbs. */
+    int part;
+    struct ToriRSMapEdLink* part_rows[3];
+    int part_count[3];
+    char part_world[64];
+} g_links_op;
 
 /** `entity` ("npc:hans"), `category`, `tile` ([x, z, level]) and the
  *  selection when neither is given. 1, or 0 with the error written. */
@@ -159,6 +182,137 @@ links_reply(
     return AGENT_VERB_DONE;
 }
 
+/** `links`'s reply: each part's rows under its key. */
+static void
+links_reply_parts(
+    struct AgentCtx* ctx,
+    const struct Editor_LinksRequest* req)
+{
+    static const char* const k_keys[] = { "triggers", "configs", "spawns" };
+    struct AgentJsonWriter* out = Agent_ReplyBegin(ctx);
+    char entity[TORIRSMAPED_LINKS_NAME_MAX + 16];
+
+    AgentJsonW_KStr(out, "world", g_links_op.part_world);
+    snprintf(entity, sizeof(entity), "%s:%s", req->type, req->name);
+    AgentJsonW_KStr(out, "entity", entity);
+    AgentJsonW_KStr(out, "category", req->category);
+    for( int p = 0; p < 3; p++ )
+    {
+        AgentJsonW_Key(out, k_keys[p]);
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < g_links_op.part_count[p]; i++ )
+            links_write_row(out, &g_links_op.part_rows[p][i]);
+        AgentJsonW_ArrEnd(out);
+    }
+    Agent_ReplyEnd(ctx);
+}
+
+/** Once a frame while a link verb waits: its answer, when the panel has
+ *  finished it (Editor_Links_Take); `links` asks its next part. */
+static int
+links_op_step(
+    struct AgentCtx* ctx,
+    struct AgentOp* op)
+{
+    struct EditorUi* eui = Agent_EditorUi(ctx);
+    int state;
+
+    if( !eui )
+    {
+        Agent_ReplyError(ctx, "the editor closed while the link verb waited for its server");
+        return 1;
+    }
+    state = Editor_Links_Take(eui, g_links_op.serial, &g_links_op.result);
+    if( state == 0 )
+    {
+        if( ctx->now_ms < op->deadline_ms )
+            return 0;
+        Agent_ReplyError(ctx, "the editor server did not answer the link question in %d ms", AGENT_LINKS_TIMEOUT_MS);
+        return 1;
+    }
+    if( state < 0 )
+    {
+        Agent_ReplyError(ctx, "%s", g_links_op.result.status);
+        return 1;
+    }
+    if( g_links_op.part < 0 )
+    {
+        (void)links_reply(ctx, &g_links_op.req, &g_links_op.result, g_links_op.result.ok);
+        return 1;
+    }
+    if( g_links_op.part == 0 && !g_links_op.result.world[0] )
+    {
+        Agent_ReplyError(ctx, "%s", g_links_op.result.status);
+        return 1;
+    }
+    {
+        int const p = g_links_op.part;
+        int const n = g_links_op.result.count;
+        if( !g_links_op.part_rows[p] )
+        {
+            g_links_op.part_rows[p] =
+                ToriMem_Calloc(ToriMem_Editor(), TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*g_links_op.part_rows[p]));
+            assert(g_links_op.part_rows[p]);
+        }
+        memcpy(g_links_op.part_rows[p], g_links_op.result.rows, (size_t)n * sizeof(*g_links_op.result.rows));
+        g_links_op.part_count[p] = n;
+        if( p == 0 )
+            snprintf(g_links_op.part_world, sizeof(g_links_op.part_world), "%s", g_links_op.result.world);
+    }
+    if( g_links_op.part == 2 )
+    {
+        links_reply_parts(ctx, &g_links_op.req);
+        return 1;
+    }
+    g_links_op.part++;
+    g_links_op.req.action = g_links_op.part == 1 ? EDITOR_LINKS_OPEN_CONFIG : EDITOR_LINKS_OPEN_SPAWN;
+    if( Editor_Links_Start(eui, &g_links_op.req, 0, &g_links_op.result) )
+    {
+        /* Refused before it was asked: an empty part. */
+        g_links_op.part_count[g_links_op.part] = 0;
+        if( g_links_op.part == 2 )
+        {
+            links_reply_parts(ctx, &g_links_op.req);
+            return 1;
+        }
+        g_links_op.part++;
+        g_links_op.req.action = EDITOR_LINKS_OPEN_SPAWN;
+        if( Editor_Links_Start(eui, &g_links_op.req, 0, &g_links_op.result) )
+        {
+            g_links_op.part_count[2] = 0;
+            links_reply_parts(ctx, &g_links_op.req);
+            return 1;
+        }
+    }
+    g_links_op.serial = g_links_op.result.serial;
+    return 0;
+}
+
+/** Wait for the answer to request `serial` (`part` 0 for `links`' first
+ *  part, -1 for a single action). The request's strings are not kept: the
+ *  panel copied what it sent, and the reply needs only the entity. */
+static void
+links_op_arm(
+    struct AgentCtx* ctx,
+    const struct Editor_LinksRequest* req,
+    uint32_t serial,
+    int part)
+{
+    struct AgentOp* op = Agent_OpArm(ctx, links_op_step, 0);
+
+    g_links_op.req = *req;
+    g_links_op.req.trigger = NULL;
+    g_links_op.req.feature = NULL;
+    g_links_op.req.quest = NULL;
+    g_links_op.req.file = NULL;
+    g_links_op.serial = serial;
+    g_links_op.part = part;
+    for( int p = 0; p < 3; p++ )
+        g_links_op.part_count[p] = 0;
+    g_links_op.part_world[0] = '\0';
+    op->deadline_ms = ctx->now_ms + AGENT_LINKS_TIMEOUT_MS;
+}
+
 static enum AgentVerbResult
 links_verb(
     struct AgentCtx* ctx,
@@ -211,10 +365,18 @@ links_verb(
     req.row = row;
     result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     assert(result);
-    ok = Editor_Links_Run(eui, &req, result);
-    verdict = links_reply(ctx, &req, result, ok);
+    /* An agent names what it links from: its answer is never dropped for
+     * a selection that changed meanwhile. */
+    if( Editor_Links_Start(eui, &req, 0, result) )
+    {
+        ok = result->ok;
+        verdict = links_reply(ctx, &req, result, ok);
+        ToriMem_Free(ToriMem_Editor(), result);
+        return verdict;
+    }
+    links_op_arm(ctx, &req, result->serial, -1);
     ToriMem_Free(ToriMem_Editor(), result);
-    return verdict;
+    return AGENT_VERB_PENDING;
 }
 
 /** `links`: the handlers (or a tile's rows), plus the config and spawn rows
@@ -242,43 +404,19 @@ verb_links(struct AgentCtx* ctx)
         return AGENT_VERB_DONE;
     result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     assert(result);
-    if( !req.name[0] )
+    req.dry_run = 1;
+    req.action = req.name[0] ? k_parts[0] : EDITOR_LINKS_WHAT_IS_HERE;
+    if( Editor_Links_Start(eui, &req, 0, result) )
     {
-        int const ok = (req.action = EDITOR_LINKS_WHAT_IS_HERE, req.dry_run = 1, Editor_Links_Run(eui, &req, result));
-        enum AgentVerbResult const verdict = links_reply(ctx, &req, result, ok);
+        enum AgentVerbResult const verdict = links_reply(ctx, &req, result, result->ok);
         ToriMem_Free(ToriMem_Editor(), result);
         return verdict;
     }
-    out = NULL;
-    for( size_t p = 0; p < sizeof(k_parts) / sizeof(k_parts[0]); p++ )
-    {
-        req.action = k_parts[p];
-        req.dry_run = 1;
-        (void)Editor_Links_Run(eui, &req, result);
-        if( !out )
-        {
-            char entity[TORIRSMAPED_LINKS_NAME_MAX + 16];
-            if( !result->world[0] )
-            {
-                Agent_ReplyError(ctx, "%s", result->status);
-                ToriMem_Free(ToriMem_Editor(), result);
-                return AGENT_VERB_DONE;
-            }
-            out = Agent_ReplyBegin(ctx);
-            AgentJsonW_KStr(out, "world", result->world);
-            snprintf(entity, sizeof(entity), "%s:%s", req.type, req.name);
-            AgentJsonW_KStr(out, "entity", entity);
-            AgentJsonW_KStr(out, "category", req.category);
-        }
-        AgentJsonW_Key(out, k_keys[p]);
-        AgentJsonW_ArrBegin(out);
-        for( int i = 0; i < result->count; i++ )
-            links_write_row(out, &result->rows[i]);
-        AgentJsonW_ArrEnd(out);
-    }
-    Agent_ReplyEnd(ctx);
+    links_op_arm(ctx, &req, result->serial, req.name[0] ? 0 : -1);
     ToriMem_Free(ToriMem_Editor(), result);
-    return AGENT_VERB_DONE;
+    (void)out;
+    (void)k_keys;
+    return AGENT_VERB_PENDING;
 }
 
 static enum AgentVerbResult
