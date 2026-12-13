@@ -33,6 +33,9 @@ enum
 struct TilePanel
 {
     int panel;
+    /** Shown since the editor opened: only then does the editor showing its
+     *  panels show this one again (tile_set_visible). */
+    int wanted;
     int row_head;
     int row_levels;
     int row_flags;
@@ -134,6 +137,7 @@ tile_tick(
 
     if( !ui->chrome->panels[self->panel].visible )
         return;
+    self->wanted = 1;
     if( !services->tile_inspect )
     {
         ToriRSChrome_SetText(ui->chrome, self->row_head, "No world in this window");
@@ -240,6 +244,21 @@ tile_activate(
     return 1;
 }
 
+/** The editor opening shows every registry panel; this one only when it was
+ *  open (or asked for) before, as Triggers, Record and Minimap do. Shown at
+ *  every boot it stood beside the column where the Preview goes
+ *  (test-editor-panels) and moved test-editor-workbench's registry goldens. */
+static void
+tile_set_visible(
+    struct EditorUi* ui,
+    void* opaque,
+    int visible)
+{
+    struct TilePanel* self = opaque;
+    if( visible && !self->wanted )
+        ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
+}
+
 static void
 tile_destroy(
     struct EditorUi* ui,
@@ -303,5 +322,6 @@ Editor_Tile_Register(struct EditorUi* ui)
     desc.tick = tile_tick;
     desc.activate = tile_activate;
     desc.destroy = tile_destroy;
+    desc.set_visible = tile_set_visible;
     Editor_UiAddPanel(ui, &desc);
 }
