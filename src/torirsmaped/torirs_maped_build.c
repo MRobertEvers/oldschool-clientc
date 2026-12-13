@@ -222,6 +222,16 @@ struct ToriRSMapEdJobs
     int pending_spawn_count;
     uint32_t pending_archives[2 * JOBS_ARCHIVES_MAX];
     int pending_archive_count;
+    /** A world's RUN ended RUN_STEP_RESTART: the first restart_owed_* entries
+     *  of each pending list are in the lane's build, which the game server
+     *  could not reload and runs once it boots on it. 0 again when one of
+     *  them is saved anew (the build no longer has it) or pending is cleared. */
+    int restart_owed;
+    int restart_owed_squares;
+    int restart_owed_spawns;
+    int restart_owed_archives;
+    /** The lane was launched while restart_owed: its HELLO is that boot. */
+    int restart_launch;
 
     /* ---- the live link ---- */
     uint32_t live_state;
@@ -341,6 +351,8 @@ ToriRSMapEd_RunStepName(uint32_t step)
         return "play client";
     if( step == TORIRSMAPED_RUN_STEP_BUILD )
         return "build";
+    if( step == TORIRSMAPED_RUN_STEP_RESTART )
+        return "restart";
     if( step == TORIRSMAPED_RUN_STEP_DONE )
         return "done";
     return "?";
@@ -1933,6 +1945,10 @@ ToriRSMapEd_SetLane(
     }
     maped->jobs->lane = *lane;
     maped->jobs->have_lane = 1;
+    /* A restart owed is the last lane's build's: a launch of this one does
+     * not boot it. */
+    maped->jobs->restart_owed = 0;
+    maped->jobs->restart_launch = 0;
     /* The last lane's unbuilt squares are in its own file already. */
     maped->jobs->unbuilt_square_count = 0;
     jobs_unbuilt_read(maped->jobs);
@@ -1989,7 +2005,14 @@ jobs_note_saved(
             for( int s = 0; s < jobs->pending_square_count; s++ )
             {
                 if( jobs->pending_squares[2 * s] == map_x && jobs->pending_squares[2 * s + 1] == map_z )
+                {
                     known = 1;
+                    /* Saved again after the build a restart would boot: that
+                     * build no longer holds it, so a restart applies less
+                     * than is pending. Keep it all for the next RUN. */
+                    if( s < jobs->restart_owed_squares )
+                        jobs->restart_owed = 0;
+                }
             }
             if( known )
                 continue;
@@ -2012,7 +2035,11 @@ jobs_note_saved(
             for( int s = 0; s < jobs->pending_spawn_count; s++ )
             {
                 if( strcmp(jobs->pending_spawns[s], path) == 0 )
+                {
                     known = 1;
+                    if( s < jobs->restart_owed_spawns )
+                        jobs->restart_owed = 0; /* as for a square above */
+                }
             }
             if( known )
                 continue;

@@ -567,7 +567,7 @@ No arguments. What a person reads off the status bar and the panels.
 | `scene` | The loaded scene: its south-west tile and its size in tiles. |
 | `camera` | As the `camera` verb. |
 | `status` | The status bar's sentence (for 6 s after it was said), else `""`. |
-| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where). |
+| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart lane; the changes stay pending). |
 | `live` | The live link: `detached`, `connecting`, `attached`, `failed` (`live_message` says why). |
 | `console_cursor` | A `log` cursor for now. |
 

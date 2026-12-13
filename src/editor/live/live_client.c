@@ -275,6 +275,8 @@ Editor_LiveModelApply(
         model->run_serial++;
         if( status == 0 )
             live_log(model, "RUN done: %s", message);
+        else if( step == TORIRSMAPED_RUN_STEP_RESTART )
+            live_log(model, "RUN applied nothing: %s", message);
         else
             live_log(model, "RUN stopped at %s: %s", ToriRSMapEd_RunStepName(step), message);
         for( int i = 0; i < row_count; i++ )
@@ -579,6 +581,29 @@ Editor_LiveRunOutcomeLine(
     if( model->run_serial == 0 )
         return EDITOR_LIVE_RUN_NONE;
 
+    if( model->run_status != 0 && model->run_last_step == TORIRSMAPED_RUN_STEP_RESTART )
+    {
+        /* Built, and none of it runs: "RUN done, but ..." read as a RUN that
+         * had worked for a world's server, which reloads its pair whole or
+         * not at all. The first reason up to its ": ", cut to what leaves
+         * room for what to do; the log rows have every reason whole. */
+        const char* what = model->restart_count > 0 ? model->restart[0] : "the server gave no reason";
+        const char* colon = strstr(what, ": ");
+        const char* head = model->launched
+                               ? "RUN applied nothing: the lane's server must restart on the new build for: "
+                               : "RUN applied nothing: the game server must restart on the new build for: ";
+        const char* tail = model->launched ? ". Press Restart lane." : ". Restart it, then Attach again.";
+        char more[24] = "";
+        int length = colon ? (int)(colon - what) : (int)strlen(what);
+        int room;
+        if( model->restart_count > 1 )
+            snprintf(more, sizeof(more), " (+%d more)", model->restart_count - 1);
+        room = (int)out_size - 1 - (int)strlen(head) - (int)strlen(tail) - (int)strlen(more);
+        if( length > room )
+            length = room > 0 ? room : 0;
+        snprintf(out, out_size, "%s%.*s%s%s", head, length, what, more, tail);
+        return EDITOR_LIVE_RUN_NOT_APPLIED;
+    }
     if( model->run_status != 0 )
     {
         /* Refused before it began (another RUN or a build is in flight):

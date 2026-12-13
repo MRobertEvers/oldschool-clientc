@@ -372,6 +372,7 @@ jobs_live_drop(
     jobs->live_state = state;
     jobs->launched = 0;
     jobs->hello_sent = 0;
+    jobs->restart_launch = 0;
     jobs->players = 0;
     jobs->tick = 0;
     jobs->players_known = 0;
@@ -714,6 +715,64 @@ live_send_players_request(struct ToriRSMapEd* maped)
     live_send(maped, TORIRSMAPED_CTL_PLAYERS, NULL);
 }
 
+/** 1 when RUN builds the lane's world PAIR (maped-world-pair) and a launch
+ *  boots the game server on it (TORIRSSERVER_SERVER_CACHE). Such a server
+ *  reloads the pair whole or not at all (ToriRSServer_ServCacheReload), so
+ *  its RESTART_NEEDED applied nothing; a script-pack server's applied what it
+ *  could. */
+static int
+jobs_lane_pair(void)
+{
+    return Editor_AllocActiveWorld() != NULL;
+}
+
+/** Nothing is owed a reload any more: the game server runs all of it. */
+static void
+jobs_pending_clear(struct ToriRSMapEdJobs* jobs)
+{
+    jobs->pending_square_count = 0;
+    jobs->pending_spawn_count = 0;
+    jobs->pending_archive_count = 0;
+    jobs->restart_owed = 0;
+    jobs->restart_launch = 0;
+}
+
+/** The game server a launch started while a world's RUN owed a restart said
+ *  HELLO: it booted on that RUN's build, so what the RUN could not reload
+ *  runs now. Only the entries that build had are taken off the pending
+ *  lists; anything saved or built since stays owed to the next RUN. */
+static void
+jobs_restart_owed_booted(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    int const squares = jobs->restart_owed_squares;
+    int const spawns = jobs->restart_owed_spawns;
+    int const archives = jobs->restart_owed_archives;
+    char line[256];
+
+    assert(squares <= jobs->pending_square_count);
+    assert(spawns <= jobs->pending_spawn_count);
+    assert(archives <= jobs->pending_archive_count);
+    memmove(jobs->pending_squares, jobs->pending_squares + 2 * squares,
+        (size_t)(jobs->pending_square_count - squares) * 2 * sizeof(jobs->pending_squares[0]));
+    jobs->pending_square_count -= squares;
+    memmove(jobs->pending_spawns, jobs->pending_spawns + spawns,
+        (size_t)(jobs->pending_spawn_count - spawns) * sizeof(jobs->pending_spawns[0]));
+    jobs->pending_spawn_count -= spawns;
+    memmove(jobs->pending_archives, jobs->pending_archives + 2 * archives,
+        (size_t)(jobs->pending_archive_count - archives) * 2 * sizeof(jobs->pending_archives[0]));
+    jobs->pending_archive_count -= archives;
+    jobs->restart_owed = 0;
+    jobs->restart_launch = 0;
+    jobs->restart_owed_squares = jobs->restart_owed_spawns = jobs->restart_owed_archives = 0;
+    snprintf(line, sizeof(line),
+        "the lane's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
+        "its reload could not apply run now",
+        squares, spawns, archives);
+    TORIRS_LOG("torirsmaped: %s\n", line);
+    live_line(maped, line, (uint32_t)strlen(line));
+}
+
 /**
  * 1 when the lane has something to launch on: a server pack, a script pack
  * and a client cache under the live dir, and no packs or client-cache build
@@ -808,6 +867,9 @@ jobs_live_launch(
     jobs->live_state = TORIRSMAPED_LIVE_CONNECTING;
     jobs->launched = 1;
     jobs->hello_sent = 0;
+    /* It boots on the lane's last build: a world's RUN that could not reload
+     * that build is applied when this server answers (its HELLO). */
+    jobs->restart_launch = jobs->restart_owed;
     snprintf(jobs->message, sizeof(jobs->message),
         "launched; connecting to %s (a torirsserver answers its control link after its first login)",
         jobs->address);
@@ -992,9 +1054,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
             jobs_run_finish(maped, status, TORIRSMAPED_RUN_STEP_RELOAD, message, NULL, NULL, 0);
             return;
         }
-        jobs->pending_square_count = 0;
-        jobs->pending_spawn_count = 0;
-        jobs->pending_archive_count = 0;
+        jobs_pending_clear(jobs);
         jobs_run_play_step(maped, "the lane was not up: launched it on the new packs and cache", NULL, NULL, 0, 1);
         return;
     }
@@ -1077,6 +1137,10 @@ live_fact(
             jobs->address, name, players);
         if( jobs->sub_active )
             live_send_subscribe(maped);
+        /* A torirsserver answers only once its world is built, from the
+         * build it booted on: a restart a world's RUN asked for is done. */
+        if( jobs->restart_launch && jobs->restart_owed && jobs->launched )
+            jobs_restart_owed_booted(maped);
         live_send_status_request(maped);
         jobs_live_broadcast_status(maped);
         return 1;
@@ -1148,21 +1212,46 @@ live_fact(
             return 1;
         }
         jobs->reload_waiting = 0;
-        /* 0 OK; 1 RESTART_NEEDED (torirs_server_control.h): everything that can
-         * be taken live was, and the restart rows name the rest -- re-sending
-         * them would only be refused again, so that is a finished RUN too. A 1
-         * that names nothing to restart is a failed reload, as 2 is. */
-        if( status == 0 || (status == 1 && restart_count > 0) )
+        /* 0 OK; 1 RESTART_NEEDED (torirs_server_control.h); 2 FAILED. A 1 that
+         * names nothing to restart is a failed reload, as 2 is.
+         *
+         * RESTART_NEEDED means two different things by the server's mode. A
+         * world's server (its pair, TORIRSSERVER_SERVER_CACHE) reloads the
+         * pair whole or not at all: it applied NOTHING ("nothing applied: the
+         * rebuilt cache changes what this world reads at boot only"). That
+         * RUN is not done -- it ends RUN_STEP_RESTART, keeps every pending
+         * change, and the boot on the new build (Restart lane) applies them.
+         * Reported as done, the RUN said success for a server that ran none
+         * of it, and the next RUN no longer named what it had built. */
+        if( status == 1 && restart_count > 0 && jobs_lane_pair() )
         {
-            char message[160];
+            char message[256];
+            jobs->restart_owed = 1;
+            jobs->restart_owed_squares = jobs->pending_square_count;
+            jobs->restart_owed_spawns = jobs->pending_spawn_count;
+            jobs->restart_owed_archives = jobs->pending_archive_count;
             snprintf(message, sizeof(message),
-                "%u script(s) swapped, %u config group(s), %u square(s), %u spawn change(s)%s",
-                counts[0], counts[1], counts[2], counts[3],
-                restart_count ? "; some changes need a restart" : "");
-            /* Everything named is live: nothing is pending any more. */
-            jobs->pending_square_count = 0;
-            jobs->pending_spawn_count = 0;
-            jobs->pending_archive_count = 0;
+                "nothing applied: the game server must restart on the new build (%u reason(s)); %s", restart_count,
+                jobs->launched ? "Restart lane boots it on that build, which applies it"
+                               : "restart it where it runs, on this lane's build, then attach again");
+            live_send_status_request(maped);
+            jobs_run_finish(maped, EDITOR_HOST_REFUSED, TORIRSMAPED_RUN_STEP_RESTART, message, counts, &restart,
+                restart_count);
+        }
+        /* A script-pack server's reload is piecewise: what can be taken live
+         * was, and the restart rows name the rest -- re-sending them would
+         * only be refused again, so that is a finished RUN, with a restart
+         * owed for what the rows name. */
+        else if( status == 0 || (status == 1 && restart_count > 0) )
+        {
+            char message[192];
+            snprintf(message, sizeof(message),
+                "%u script(s) swapped, %u config group(s), %u square(s), %u spawn change(s)%s", counts[0], counts[1],
+                counts[2], counts[3],
+                restart_count ? " taken live; the rest runs only once the game server restarts" : "");
+            /* Everything named is live, or waits on a restart no reload can
+             * replace: nothing is pending any more. */
+            jobs_pending_clear(jobs);
             live_send_status_request(maped);
             /* Then the play client: is it on the server to have taken it? */
             jobs_run_play_step(maped, message, counts, &restart, restart_count, 0);
@@ -1967,6 +2056,139 @@ ToriRSMapEd_PlayManifestWrite(
 }
 
 /* ------------------------------------------------------------------ */
+/* The revision a launch states                                        */
+/* ------------------------------------------------------------------ */
+
+/** `key = value` under `[section]` (as "[pack]") of an ini file into `out`,
+ *  up to the first blank or comment; "" when absent. 0 when the file cannot
+ *  be read. */
+static int
+live_ini_value(
+    const char* path,
+    const char* section,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    FILE* file = fopen(path, "rb");
+    char line[1024];
+    char current[64] = "";
+    size_t const key_length = strlen(key);
+
+    out[0] = '\0';
+    if( !file )
+        return 0;
+    while( fgets(line, sizeof(line), file) )
+    {
+        char* s = line;
+        char* end;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s == '[' )
+        {
+            end = strchr(s, ']');
+            snprintf(current, sizeof(current), "%.*s", end ? (int)(end - s + 1) : 0, s);
+            continue;
+        }
+        if( strcmp(current, section) != 0 || strncmp(s, key, key_length) != 0 )
+            continue;
+        s += key_length;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s != '=' )
+            continue;
+        s++;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, " \t\r\n;#");
+        snprintf(out, out_size, "%.*s", (int)(end - s), s);
+        break;
+    }
+    fclose(file);
+    return 1;
+}
+
+static int
+live_all_digits(const char* text)
+{
+    if( !text[0] )
+        return 0;
+    for( const char* c = text; *c; c++ )
+        if( *c < '0' || *c > '9' )
+            return 0;
+    return 1;
+}
+
+int
+ToriRSMapEd_LaneLaunchRev(
+    const struct ToriRSMapEdLane* lane,
+    struct ToriRSMapEdLaneRev* out,
+    char* why,
+    size_t why_size)
+{
+    assert(lane);
+    assert(out);
+    assert(why);
+    memset(out, 0, sizeof(*out));
+    why[0] = '\0';
+    if( jobs_lane_pair() )
+    {
+        /* The world's own files, pack/<name>/ of the pack revconfig the
+         * editor was started on (Editor_AllocWorld reads the same one). */
+        const char* name = Editor_AllocPackRevconfigLabel();
+        char pack[sizeof(out->server_revconfig)];
+        struct stat st;
+
+        snprintf(pack, sizeof(pack), "%s/pack/%s/pack_revconfig_%s.ini", lane->content_dir, name, name);
+        if( !live_ini_value(pack, "[pack]", "revision", out->revision, sizeof(out->revision)) )
+        {
+            snprintf(why, why_size, "cannot read world %s's pack revconfig %s: %s", name, pack, strerror(errno));
+            return 0;
+        }
+        (void)live_ini_value(pack, "[sources]", "rev", out->rev, sizeof(out->rev));
+        if( !live_all_digits(out->revision) || !out->rev[0] )
+        {
+            snprintf(why, why_size,
+                "world %s's pack revconfig %s states no [pack] revision or [sources] rev: the lane is not "
+                "launched on a guessed revision",
+                name, pack);
+            return 0;
+        }
+        /* Without it the server boots on its default wire (osrs239 on the
+         * torirs pair, 2026-12-12) and refuses every client of the world. */
+        snprintf(out->server_revconfig, sizeof(out->server_revconfig), "%s/pack/%s/server_revconfig_%s.ini",
+            lane->content_dir, name, name);
+        if( stat(out->server_revconfig, &st) != 0 )
+        {
+            snprintf(why, why_size,
+                "world %s has no server revconfig (%s): its game server would boot on the wrong wire, so the "
+                "lane is not launched",
+                name, out->server_revconfig);
+            out->server_revconfig[0] = '\0';
+            return 0;
+        }
+        return 1;
+    }
+    {
+        const char* digits = lane->rev;
+        while( *digits && (*digits < '0' || *digits > '9') )
+            digits++;
+        snprintf(out->rev, sizeof(out->rev), "%s", lane->rev);
+        snprintf(out->revision, sizeof(out->revision), "%s", digits);
+        if( !live_all_digits(out->revision) )
+        {
+            snprintf(why, why_size,
+                "the lane's revision \"%s\" carries no number for js5_server's --revision: the lane is not "
+                "launched on a guessed revision",
+                lane->rev);
+            out->revision[0] = '\0';
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
 /* The native link                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -2166,8 +2388,8 @@ live_native_open(
     {
         const struct ToriRSMapEdLane* lane = &native->lane;
         char port[3][16];
-        char env[7][TORIRSMAPED_LANE_PATH_MAX + 32];
-        const char* extra_env[9];
+        char env[8][TORIRSMAPED_LANE_PATH_MAX + 192];
+        const char* extra_env[10];
         int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
          * linked these binaries had it (jobs_lane_path_env): without it a
@@ -2177,8 +2399,7 @@ live_native_open(
         char cache[TORIRSMAPED_LANE_PATH_MAX + 16];
         char logs[3][TORIRSMAPED_LANE_PATH_MAX + 32];
         char web_root[TORIRSMAPED_LANE_PATH_MAX + 32];
-        char rev_number[16];
-        const char* digits;
+        struct ToriRSMapEdLaneRev rev;
 
         if( !native->have_lane || !lane->server_bin[0] )
         {
@@ -2186,22 +2407,28 @@ live_native_open(
             snprintf(why, why_size, "launch needs the lane's torirsserver binary");
             return EDITOR_HOST_UNSUPPORTED;
         }
+        /* The wire and the revision the servers are told, from the world's
+         * own revconfigs; nothing is started on a guess. */
+        if( !ToriRSMapEd_LaneLaunchRev(lane, &rev, why, why_size) )
+        {
+            free(path_env);
+            return EDITOR_HOST_REFUSED;
+        }
         snprintf(port[0], sizeof(port[0]), "%d", lane->game_port);
         snprintf(port[1], sizeof(port[1]), "%d", lane->js5_port);
         snprintf(port[2], sizeof(port[2]), "%d", lane->io_port);
         snprintf(cache, sizeof(cache), "%s/cache", lane->live_dir);
-        digits = lane->rev;
-        while( *digits && (*digits < '0' || *digits > '9') )
-            digits++;
-        snprintf(rev_number, sizeof(rev_number), "%s", *digits ? digits : "242");
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", lane->content_dir);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CACHE=%s", cache);
-        if( Editor_AllocActiveWorld() )
+        if( rev.server_revconfig[0] )
         {
             /* A world's RUN built its pair (maped-world-pair): the server
              * boots its server cache, with the stamp check against the
-             * client cache beside it; scripts and records are the pair's. */
+             * client cache beside it; scripts and records are the pair's.
+             * The world's server revconfig states its wire and the pack
+             * revconfig the pair's stamp must match. */
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s/pair/server", lane->live_dir);
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
         }
         else
         {
@@ -2238,7 +2465,7 @@ live_native_open(
         snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", lane->live_dir);
         snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", lane->live_dir);
         {
-            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", (char*)lane->rev, NULL };
+            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL };
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", lane->server_bin, strerror(errno));
@@ -2249,7 +2476,7 @@ live_native_open(
         if( lane->js5_bin[0] )
         {
             char* argv[] = { (char*)lane->js5_bin, (char*)"--cache", cache, (char*)"--revision",
-                rev_number, (char*)"--port", port[1], (char*)"--max-pending", (char*)"65535", NULL };
+                rev.revision, (char*)"--port", port[1], (char*)"--max-pending", (char*)"65535", NULL };
             if( !jobs_process_start(argv, path_only_env, logs[1], &native->launched[1]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", lane->js5_bin, strerror(errno));

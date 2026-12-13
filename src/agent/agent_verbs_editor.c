@@ -258,7 +258,10 @@ verb_editor(struct AgentCtx* ctx)
         /* As the Live panel words it: a RUN in flight, else how the last one
          * ended, else none yet. */
         const char* run = Editor_Live_Busy(eui) == 1 ? "running"
-                          : live->run_serial > 0     ? (live->run_status == 0 ? "done" : "stopped")
+                          : live->run_serial > 0     ? (live->run_status == 0 ? "done"
+                                                        : live->run_last_step == TORIRSMAPED_RUN_STEP_RESTART
+                                                            ? "not_applied"
+                                                            : "stopped")
                                                      : "idle";
         AgentJsonW_KStr(out, "run", run);
         if( live->run_step != TORIRSMAPED_RUN_STEP_IDLE )

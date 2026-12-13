@@ -57,7 +57,10 @@
  * pack.manifest`), the CLIENT-CACHE archives the client build wrote (the
  * clients' CACHE_INVALIDATE list), the squares saved, and the edited spawn
  * files saved (content-relative paths). A failed reload keeps them pending,
- * so the next RUN names them again.
+ * so the next RUN names them again. So does a world's reload that answered
+ * RESTART_NEEDED (it applied nothing: RUN_DONE step RUN_STEP_RESTART), until
+ * a launch of the lane -- Restart lane -- boots the server on that build:
+ * at its HELLO what that build had leaves the pending lists.
  *
  * Editor frames (live-editor's requests 53..64 / facts 173..190):
  *
@@ -252,9 +255,14 @@ ToriRSMapEd_SetLiveLink(
  *
  *   <server_bin> <game_port> --rev <rev>   env TORIRSSERVER_CONTENT=<content>,
  *       TORIRSSERVER_CACHE=<live>/cache, TORIRSSERVER_SCRIPTS=<live>/scripts,
- *       TORIRSSERVER_PACK_DIR=<live>/servpack
- *   <js5_bin> --cache <live>/cache --revision <rev number> --port <js5_port>
+ *       TORIRSSERVER_PACK_DIR=<live>/servpack -- or, on a world,
+ *       TORIRSSERVER_SERVER_CACHE=<live>/pair/server and
+ *       TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/<world>/
+ *       server_revconfig_<world>.ini instead of the last two
+ *   <js5_bin> --cache <live>/cache --revision <revision> --port <js5_port>
  *       --max-pending 65535
+ *   (<rev> and <revision>: ToriRSMapEd_LaneLaunchRev; a launch it refuses
+ *   starts nothing)
  *   <io_bin> --root <io_root> --port <io_port> --boot-root <live>/play/web
  *       (only when io_manifest is set: it switches io_server on; the page's
  *       manifest is the lane's web play tree's, ToriRSMapEd_LaneWebPlayUrl)
@@ -267,6 +275,34 @@ int
 ToriRSMapEd_LiveLinkNative(
     struct ToriRSMapEdLiveLink* out,
     const struct ToriRSMapEdLane* lane);
+
+/** What a launch tells the lane's servers about its revision. */
+struct ToriRSMapEdLaneRev
+{
+    /** The game server's --rev: the world's [sources] rev, else lane->rev. */
+    char rev[32];
+    /** js5_server's --revision: the world's [pack] revision, else the
+     *  number in lane->rev. */
+    char revision[16];
+    /** TORIRSSERVER_SERVER_REVCONFIG: the world's server revconfig (it
+     *  states the wire); "" off a world. */
+    char server_revconfig[TORIRSMAPED_LANE_PATH_MAX + 128];
+};
+
+/**
+ * The revision a launch of `lane` states. On a world (Editor_AllocActiveWorld:
+ * RUN builds its pair) from <content>/pack/<name>/pack_revconfig_<name>.ini
+ * (<name> the pack revconfig the editor runs on), and its server revconfig
+ * beside it, which must exist: a server on a pair without it boots on its
+ * default wire. Otherwise from lane->rev. 0 with `why` when the revision is
+ * not known -- the lane is then not launched, never launched on a guess.
+ */
+int
+ToriRSMapEd_LaneLaunchRev(
+    const struct ToriRSMapEdLane* lane,
+    struct ToriRSMapEdLaneRev* out,
+    char* why,
+    size_t why_size);
 
 /** The pids a native link launched (0 for one it did not start), for a test
  *  to see the lifetime. `link` must be a native binding. */

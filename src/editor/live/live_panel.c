@@ -425,6 +425,19 @@ live_run_outcome(
             m->run_message[0] ? m->run_message : self->outcome);
         live_show_problems(ui);
     }
+    /* Nothing of it runs until the server restarts: the sentence names the
+     * first reason, the Problems list every one, whole. */
+    if( self->outcome_kind == EDITOR_LIVE_RUN_NOT_APPLIED )
+    {
+        Editor_Problems_Report(ui, "RUN", "", 0, EDITOR_PROBLEM_ERROR, self->outcome);
+        for( int i = 0; i < m->restart_count; i++ )
+        {
+            char row[sizeof(m->restart[0]) + 32];
+            snprintf(row, sizeof(row), "restart needed: %s", m->restart[i]);
+            Editor_Problems_Report(ui, "RUN", "", 0, EDITOR_PROBLEM_ERROR, row);
+        }
+        live_show_problems(ui);
+    }
     /* This RUN is over. Its status (run_step back to IDLE) may land a tick
      * after its RUN_DONE: until it does, the step still showing is not a new
      * RUN to time. */
@@ -1020,6 +1033,16 @@ Editor_Live_RestartLane(struct EditorUi* ui)
         snprintf(self->outcome, sizeof(self->outcome),
             "RUN done; the lane's servers restarted on that build, so all of it runs now.");
         self->outcome_kind = EDITOR_LIVE_RUN_DONE;
+        self->shown_run_serial = -1;
+    }
+    /* A world's RUN that applied nothing: the boot on its build is what
+     * applies it, and the editor server takes its changes off the pending
+     * list when the restarted server answers. Said so, not "done": a server
+     * that fails to boot leaves them owed. */
+    else if( self->outcome_kind == EDITOR_LIVE_RUN_NOT_APPLIED )
+    {
+        snprintf(self->outcome, sizeof(self->outcome),
+            "Restart lane: the lane's server boots on the RUN's new build; its changes run once it answers.");
         self->shown_run_serial = -1;
     }
     return 1;
