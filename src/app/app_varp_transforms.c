@@ -836,6 +836,55 @@ app_varp_refresh_view_loc_transforms(
             }
             if( !depends )
                 continue;
+            /*
+             * The varp drives this chain, but did the child move? One varp
+             * packs many varbits (Daddy's Home keeps its seven furniture
+             * pieces and the miniquest's status in one), and a change to any
+             * of them reaches every loc on the varp. Re-placing a placement
+             * that already shows what the chain resolves to draws nothing
+             * new and is not free: removing one stool re-placed all 36
+             * placements of Old Man Yarlo's house, the carpet's 30 tiles
+             * among them, and so did a status change that moved no loc at
+             * all. On the live world's iPhone client each of those was a
+             * ~440 ms stall (telemetry 2026-12-13, session 1d23692197ead745;
+             * recording mrobertevers/20261213-124053, ticks 687..1088).
+             *
+             * Resolved as the builder resolves it (world_builder_resolve_loc):
+             * -1 hidden, -2 a link that is not resident, which cannot be
+             * compared and is re-placed as before.
+             */
+            if( sc->shown_loc_id >= 0 )
+            {
+                struct ToriRS_Location* now = CacheProvider_LocationGet(app->provider, sc->loc_id);
+                int now_id = -2;
+                for( int depth = 0; now && depth < 16; ++depth )
+                {
+                    if( now->transform_count <= 0 || !now->transforms )
+                    {
+                        now_id = now->id;
+                        break;
+                    }
+                    int next = VarPManager_ResolveTransform(
+                        &app->varps,
+                        now->transforms,
+                        now->transform_count,
+                        now->transform_varbit,
+                        now->transform_varp);
+                    if( next < 0 )
+                    {
+                        now_id = -1;
+                        break;
+                    }
+                    if( next == now->id )
+                    {
+                        now_id = now->id;
+                        break;
+                    }
+                    now = CacheProvider_LocationGet(app->provider, next);
+                }
+                if( now_id == sc->shown_loc_id )
+                    continue;
+            }
             int duplicate = 0;
             for( int j = 0; j < n; ++j )
                 if( pending[j].x == sc->grid_position.x && pending[j].z == sc->grid_position.z &&
