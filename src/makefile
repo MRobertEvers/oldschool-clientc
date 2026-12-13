@@ -6427,6 +6427,7 @@ test-websession-browser:
 	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
 	  echo "test-websession-browser: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
 	$(MAKE) torirsmaped js5-server torirsserver sscompile torirspack >/dev/null || exit 1; \
+	$(MAKE) -C ../tools/runescript-lsp >/dev/null || exit 1; \
 	out=$(abspath $(OBJ_DIR))/websession_e2e; rm -rf $$out; mkdir -p $$out; tok=e2e$$$$; \
 	( cd .. && python3 tools/websession/websession.py --port $(WEBSESSION_E2E_PORT) --token $$tok \
 	  --test-latency-ms $(WEBSESSION_E2E_LATENCY) \

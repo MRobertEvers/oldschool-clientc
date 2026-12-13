@@ -347,7 +347,11 @@ try {
         diags = await f2.evaluate((p) => { const sp = window.torirsScriptPanel; return sp.lsp() ? sp.diagnostics(p) : null; }, SCRIPT);
         if (diags && !diags.length) { diags = (i > 10) ? diags : null; }
       }
-      check(Array.isArray(diags), 'the language server runs for the panel (diagnostics answered)', diags && `${diags.length} diagnostic(s)`);
+      /* An unbuilt server says so over the socket and answers nothing: an
+       * empty diagnostics list is then no proof it runs. */
+      const notBuilt = [...logs.editor, ...logs.script].some((l) => /is not built on this host/.test(l));
+      check(Array.isArray(diags) && !notBuilt, 'the language server runs for the panel (diagnostics answered)',
+        notBuilt ? 'runescript-lsp is not built (make -C tools/runescript-lsp)' : diags && `${diags.length} diagnostic(s)`);
       await f2.evaluate(() => window.torirsScriptPanel.attach());
       let dstate = '';
       for (let i = 0; i < 20 && dstate !== 'attached'; i++) { await sleep(500); dstate = await f2.$eval('#dbg-state', (e) => e.textContent); }
@@ -372,9 +376,14 @@ try {
         if (at >= 0) { v.dispatch({ selection: { anchor: at + 2 } }); }
         /* Bounded: a language server that never answers is a failed check,
          * not a run that never ends. */
-        return Promise.race([window.torirsScriptPanel.completion(), new Promise((r) => setTimeout(() => r(null), 30000))]);
+        const t0 = performance.now();
+        const got = await Promise.race([window.torirsScriptPanel.completion(), new Promise((r) => setTimeout(() => r(null), 30000))]);
+        return got && { items: got, ms: performance.now() - t0 };
       });
-      check(Array.isArray(items) && items.length > 0, 'completion from the language server', items && `${items.length} item(s), e.g. ${items.slice(0, 3).map((x) => x.label).join(', ')}`);
+      /* The session's one language server indexed the world for the first
+       * page: this second page's first completion answers at once. */
+      check(items && items.items.length > 0 && items.ms < 2000, 'completion from the language server within 2 s (the session\'s server, already indexed)',
+        items && `${items.items.length} item(s) in ${Math.round(items.ms)} ms, e.g. ${items.items.slice(0, 3).map((x) => x.label).join(', ')}`);
       await other.screenshot({ path: path.join(OUT, 'ws_11_debug.png') });
     }
   }
