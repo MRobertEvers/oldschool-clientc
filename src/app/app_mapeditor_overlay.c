@@ -2413,13 +2413,38 @@ app_map_editor_world_overlay(
     int* out_count,
     int* out_line_first)
 {
+    struct ToriRS_WorldOverlayVertex const* mark_fills;
+    struct ToriRS_WorldOverlayVertex const* mark_lines;
+    int mark_fill_count;
+    int mark_line_count;
+    int line_first;
+
     assert(app);
     assert(out_count);
     assert(out_line_first);
     (void)app;
+    line_first = s_world_line_first < s_world_count ? s_world_line_first : s_world_count;
+    /* The plugins' in-scene tile markers (app_world_overlay_mark_tile) join
+     * it: their washes after the collision fills, their borders after the
+     * collision lines, so the renderer's covered-lines pass treats them alike.
+     * They stand until the overlay list is emptied, a retained frame
+     * included; the collision part is this frame's only. */
+    app_world_overlay_marks(&mark_fills, &mark_fill_count, &mark_lines, &mark_line_count);
+    if( mark_fill_count + mark_line_count > 0 &&
+        s_world_count + mark_fill_count + mark_line_count <= APP_COLL_WORLD_VERTS_MAX )
+    {
+        memmove(&s_world_verts[line_first + mark_fill_count],
+            &s_world_verts[line_first],
+            (size_t)(s_world_count - line_first) * sizeof(s_world_verts[0]));
+        memcpy(&s_world_verts[line_first], mark_fills, (size_t)mark_fill_count * sizeof(s_world_verts[0]));
+        line_first += mark_fill_count;
+        s_world_count += mark_fill_count;
+        memcpy(&s_world_verts[s_world_count], mark_lines, (size_t)mark_line_count * sizeof(s_world_verts[0]));
+        s_world_count += mark_line_count;
+    }
     /* Once: a frame whose overlay phase built nothing hands nothing on. */
     *out_count = s_world_count;
-    *out_line_first = s_world_line_first < s_world_count ? s_world_line_first : s_world_count;
+    *out_line_first = line_first;
     s_world_count = 0;
     s_world_line_first = 0;
     return *out_count > 0 ? s_world_verts : NULL;

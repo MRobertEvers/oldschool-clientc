@@ -203,6 +203,9 @@ same_world locktimeout
 flock -x "$SRV/.pack.lock" sleep 1.5 & HOLD=$!; sleep 0.3
 send new reload; answer new > "$SCR/lockwait.answer"; wait $HOLD
 [ "$(status new)" = 0 ]; check $? "lock held 1.5 s: the reload waited and read the cache"
+# ...on its worker: the caller polled (a tick each) the whole time.
+[ "$(sed -n 's/^async polls \([0-9]*\) .*/\1/p' "$SCR/lockwait.answer")" -ge 500 ] 2>/dev/null
+check $? "lock held 1.5 s: the world kept ticking while the worker waited ($(grep '^async' $SCR/lockwait.answer))"
 grep -q "waits\|waiting\|wait" "$SCR/new.log"; check $? "lock held 1.5 s: the wait was said"
 
 # A client-visible edit: the npc's name.
@@ -280,6 +283,13 @@ rm -rf "$GEN/1" "$GEN/2"; check $? "folders: the old generations are deleted und
 send new reload; answer new > "$SCR/gen3_again.answer"
 [ "$(status new)" = 0 ]; check $? "folders: an unnamed RELOAD re-reads the running pair (generation 3) in place"
 cp "$SCR/orig/all.npc" "$TREE/$ALLNPC"
+
+# Every server-cache reload above was prepared on the worker, and the
+# thread that applied it never waited on a lock or on the preparation.
+asyncs=$(grep -c '^async ' "$SCR/new.out"); nowait=$(grep -c '^async .* waits 0$' "$SCR/new.out")
+[ "$asyncs" -gt 0 ] && [ "$asyncs" = "$nowait" ]
+check $? "off the tick: $asyncs reload(s) prepared on the worker, $nowait with no wait on the applying thread"
+grep -q "^line reload: prepared in [0-9]* ms off the tick" "$SCR/new.out"; check $? "off the tick: the answer gives the timings ($(grep -m1 '^line reload: prepared' "$SCR/new.out" | cut -c1-160))"
 
 send old quit; send new quit
 echo "servcache-reload: $CHECKS checks, $FAILS failed ($(( $(date +%s) - t0 )) s)"

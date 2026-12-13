@@ -634,9 +634,37 @@ ToriRSServer_Reload(
 /* Connections                                                         */
 /* ------------------------------------------------------------------ */
 
+/* The reloads of a server-cache world, prepared off the tick
+ * (torirs_server_servcache_reload.c): the one in flight and the requests
+ * queued behind it, in arrival order from every link. A request is carried
+ * out even when its link closes meanwhile (as a reload applied on arrival
+ * always was); only its answer is dropped. */
+struct CtlReloadWaiting
+{
+    struct ToriRSServerReloadRequest* request;
+    struct CtlConn* conn;
+    struct CtlReloadWaiting* next;
+};
+
+static struct ToriRSServerReloadJob* g_ctl_reload_job;
+static struct CtlConn* g_ctl_reload_conn;
+static struct CtlReloadWaiting* g_ctl_reload_head;
+static struct CtlReloadWaiting* g_ctl_reload_tail;
+
+static void
+ctl_reload_forget(const struct CtlConn* c)
+{
+    if( g_ctl_reload_conn == c )
+        g_ctl_reload_conn = NULL;
+    for( struct CtlReloadWaiting* w = g_ctl_reload_head; w; w = w->next )
+        if( w->conn == c )
+            w->conn = NULL;
+}
+
 static void
 ctl_conn_free(struct CtlConn* c)
 {
+    ctl_reload_forget(c);
     if( c->fd >= 0 )
         close(c->fd);
     ToriMem_Free(ToriMem_ServerNet(), c->in);
@@ -1085,6 +1113,97 @@ ctl_handle_hello(
         ctl_send_players(srv, c); /* also says CTL_PLAYERS is understood here */
 }
 
+/* A reload's answer: its lines, then CTL_FACT_RELOAD_DONE. */
+static void
+ctl_reload_answer(
+    struct CtlConn* c,
+    const struct ToriRSServerReloadResult* result)
+{
+    struct CtlFrame frame;
+
+    for( int i = 0; i < result->line_count; i++ )
+        ctl_send_line(c, result->lines[i]);
+    frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_RELOAD_DONE);
+    ctl_frame_u32(&frame, (uint32_t)result->status);
+    ctl_frame_u32(&frame, (uint32_t)result->scripts_swapped);
+    ctl_frame_u32(&frame, (uint32_t)result->groups_replaced);
+    ctl_frame_u32(&frame, (uint32_t)result->squares_reloaded);
+    ctl_frame_u32(&frame, (uint32_t)result->spawns_changed);
+    ctl_frame_u32(&frame, (uint32_t)result->restart_count);
+    for( int i = 0; i < result->restart_count; i++ )
+        ctl_frame_str(&frame, result->restart[i]);
+    ctl_frame_end(&frame);
+}
+
+/* At a tick boundary: apply and answer the reload in flight once it is
+ * prepared (never waiting for it), then start the next queued one. */
+static void
+ctl_reload_step(struct ToriRSServer* srv)
+{
+    for( ;; )
+    {
+        struct CtlReloadWaiting* next;
+
+        if( g_ctl_reload_job )
+        {
+            struct ToriRSServerReloadResult* result;
+
+            if( !ToriRSServer_ServCacheReloadReady(g_ctl_reload_job) )
+                return;
+            result = ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*result));
+            assert(result);
+            ToriRSServer_ServCacheReloadFinish(srv, g_ctl_reload_job, result);
+            if( g_ctl_reload_conn )
+                ctl_reload_answer(g_ctl_reload_conn, result);
+            else
+                fprintf(stderr, "torirsserver: reload: status %d; its control link closed before "
+                                "the answer\n",
+                        (int)result->status);
+            ToriMem_Free(ToriMem_ServerNet(), result);
+            g_ctl_reload_job = NULL;
+            g_ctl_reload_conn = NULL;
+        }
+        next = g_ctl_reload_head;
+        if( !next )
+            return;
+        g_ctl_reload_head = next->next;
+        if( !g_ctl_reload_head )
+            g_ctl_reload_tail = NULL;
+        g_ctl_reload_job = ToriRSServer_ServCacheReloadBegin(srv, next->request);
+        g_ctl_reload_conn = next->conn;
+        ToriMem_Free(ToriMem_ServerNet(), next->request);
+        ToriMem_Free(ToriMem_ServerNet(), next);
+    }
+}
+
+void
+ToriRSServer_ReloadDrain(void)
+{
+    int dropped = 0;
+
+    if( g_ctl_reload_job )
+    {
+        ToriRSServer_ServCacheReloadAbandon(g_ctl_reload_job);
+        g_ctl_reload_job = NULL;
+        g_ctl_reload_conn = NULL;
+        dropped++;
+    }
+    while( g_ctl_reload_head )
+    {
+        struct CtlReloadWaiting* w = g_ctl_reload_head;
+
+        g_ctl_reload_head = w->next;
+        ToriMem_Free(ToriMem_ServerNet(), w->request);
+        ToriMem_Free(ToriMem_ServerNet(), w);
+        dropped++;
+    }
+    g_ctl_reload_tail = NULL;
+    if( dropped > 0 )
+        fprintf(stderr, "torirsserver: reload: %d reload(s) in flight or queued at shutdown: "
+                        "none applied\n",
+                dropped);
+}
+
 static void
 ctl_handle_reload(
     struct ToriRSServer* srv,
@@ -1096,7 +1215,6 @@ ctl_handle_reload(
     struct ToriRSServerReloadResult* result =
         ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*result));
     uint32_t n;
-    struct CtlFrame frame;
 
     assert(request);
     assert(result);
@@ -1150,21 +1268,31 @@ ctl_handle_reload(
         ctl_read_str(r, request->server_cache_dir, sizeof(request->server_cache_dir));
         ctl_read_str(r, request->client_cache_dir, sizeof(request->client_cache_dir));
     }
-    if( !r->bad )
+    if( !r->bad && ToriRSServer_ServCacheEnv() )
     {
+        /* A server-cache world prepares the reload off the tick and applies
+         * it at a later tick boundary: queued behind any in flight, answered
+         * with the same CTL_FACT_RELOAD_DONE once applied (ctl_reload_step). */
+        struct CtlReloadWaiting* waiting =
+            ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*waiting));
+
+        assert(waiting);
+        waiting->request = request;
+        waiting->conn = c;
+        if( g_ctl_reload_tail )
+            g_ctl_reload_tail->next = waiting;
+        else
+            g_ctl_reload_head = waiting;
+        g_ctl_reload_tail = waiting;
+        request = NULL;
+        ctl_reload_step(srv);
+    }
+    else if( !r->bad )
+    {
+        /* A world on script packs and a server pack: applied now, on the
+         * tick (ToriRSServer_Reload's own path stays synchronous). */
         ToriRSServer_Reload(srv, request, result);
-        for( int i = 0; i < result->line_count; i++ )
-            ctl_send_line(c, result->lines[i]);
-        frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_RELOAD_DONE);
-        ctl_frame_u32(&frame, (uint32_t)result->status);
-        ctl_frame_u32(&frame, (uint32_t)result->scripts_swapped);
-        ctl_frame_u32(&frame, (uint32_t)result->groups_replaced);
-        ctl_frame_u32(&frame, (uint32_t)result->squares_reloaded);
-        ctl_frame_u32(&frame, (uint32_t)result->spawns_changed);
-        ctl_frame_u32(&frame, (uint32_t)result->restart_count);
-        for( int i = 0; i < result->restart_count; i++ )
-            ctl_frame_str(&frame, result->restart[i]);
-        ctl_frame_end(&frame);
+        ctl_reload_answer(c, result);
     }
     ToriMem_Free(ToriMem_ServerNet(), request);
     ToriMem_Free(ToriMem_ServerNet(), result);
@@ -1309,6 +1437,55 @@ ctl_handle_logout(
     ctl_send_status(srv, c);
 }
 
+/* CTL_RESTART: say it to every player, then stop as a SIGTERM stops the
+ * server (ToriRSServer_HostRequestShutdown): the host's next pass logs every
+ * connection out, which is the one path that saves a player, and the process
+ * exits. Not a reload and not a kill: the players' saves are what brings them
+ * back at the same tile when the editor boots the next server. */
+/* How this process stops itself: the host's shutdown request, set by
+ * torirs_server_main.c (a test that links the control link alone has none,
+ * and CTL_RESTART then only says so). */
+static void (*g_ctl_stop)(void);
+
+void
+ToriRSServer_ControlSetStop(void (*stop)(void))
+{
+    g_ctl_stop = stop;
+}
+
+static void
+ctl_handle_restart(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    char message[256];
+    char reply[160];
+    int told = 0;
+
+    ctl_read_str(r, message, sizeof(message));
+    if( r->bad )
+        return;
+    for( int p = 0; p < srv->player_count; p++ )
+    {
+        struct ToriRSServerPlayer* player = &srv->players[p];
+        if( !player->active )
+            continue;
+        if( message[0] )
+            ToriRSServer_SendMessage(player, message);
+        told++;
+    }
+    if( !g_ctl_stop )
+    {
+        ctl_send_line(c, "restart: this process cannot stop itself (no host); nothing was done");
+        return;
+    }
+    snprintf(reply, sizeof(reply), "restart: told %d player(s); saving them and stopping", told);
+    fprintf(stderr, "torirsserver: control link asked for a restart (%d player(s) online)\n", told);
+    ctl_send_line(c, reply);
+    g_ctl_stop();
+}
+
 /* CTL_SNAPSHOT: the logged-in player as a save, written now to
  * `<saves>/snapshots/<account>.ini` -- the checkpoint serialiser, so every
  * non-zero varp is in it -- for a reader that wants the live state (the
@@ -1441,6 +1618,8 @@ ctl_dispatch(
         ctl_handle_logout(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_SNAPSHOT )
         ctl_handle_snapshot(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_RESTART )
+        ctl_handle_restart(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_BYE )
         c->closing = 1;
     else
@@ -1542,6 +1721,10 @@ void
 ToriRSServer_ControlTick(struct ToriRSServer* srv)
 {
     assert(srv);
+    /* A reload prepared since the last tick applies first, before this
+     * tick's requests are read. */
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
     if( g_ctl_count > 0 )
     {
         for( int i = 0; i < CTL_CONN_MAX; i++ )

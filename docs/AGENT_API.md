@@ -1072,6 +1072,55 @@ icon places, arms Place icon, and answers it in `picked`.
 On a labelled revision every minimap edit is refused with the reason and the
 New from... hint.
 
+## Import a chunk
+
+Another world's map, feature by feature, into the open world (Edit > Import
+chunk..., design "Importing a chunk from another revconfig"; the rules are in
+the editor docs' "Importing a chunk"). The server plans and applies it (REQ_IMPORT);
+these verbs wait for its answer frame by frame, and the Import chunk panel
+shows the same request and answer. An older server answers "the editor server
+is older than this window and cannot import".
+
+Arguments, shared by the three verbs:
+
+- `source` (required): the world to copy from, any `pack/<name>/` (a labelled
+  revision such as `osrs243` is a fine source; it is only read).
+- `square=m50_50` (the whole square), or `x0 z0 x1 z1`: absolute tiles, the
+  end excluded. Not snapped: the panel snaps to whole zones, the verbs send
+  what they are given.
+- `levels`: `0`, `0,1` ... (default all four).
+- `dx dz`: the offset in tiles, whole zones (multiples of 8; default 0,0).
+- `features`: `heights,floors,settings,locs,npcs,objs` or `all` (default all).
+- `add`: the features whose merge rule is ADD (`locs,npcs`); the rest of
+  locs, npcs and objs REPLACE. Terrain features always replace the tiles.
+- `records`: `copy|keep|skip`, the choice for every record problem not named
+  in `choice` (default: copy what is missing, keep what differs).
+- `choice=<type>:<name>=<copy|keep|skip>`, comma separated
+  (`loc:rs2012_table=skip,npc:guard=keep`).
+- `hash` (import_apply): the `plan_hash` the plan answered; default the last
+  plan's. The server refuses when the plan it computes now differs.
+
+### import_plan
+
+Nothing changes. The reply: `done` (the status is OK), `status`, `op`,
+`sentence`, `plan_hash`, `commands` (edits the apply would make), `counts`
+(per feature `{feature, added, replaced, removed, dropped}`), `problems`
+(`{kind, type, name, text, count, choice, choices}`: record missing / record
+differs with their choices, floor missing, overlap, straddles the edge,
+source unreadable, target frozen, refused, note), `squares` (the destination
+squares) and `text` (the plan as lines, for a log).
+
+### import_apply
+
+The same request, applied as ONE undo step (`undo` reverts it whole, `redo`
+puts it back); nothing is written until `save`. The reply is import_plan's,
+with `op` "apply" and a sentence naming what was imported.
+
+### import_open
+
+Opens Edit > Import chunk...; with a `source`, its fields are filled from the
+arguments first. Asks nothing.
+
 ## Game verbs
 
 They answer in any window that is in the game: a client started on its own,
@@ -1538,3 +1587,57 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
   selected one), Level up / down (it steps from the plane under the pointer,
   not from 0), Go to tile (it prefills the tile under the pointer). For those,
   press the chord with `key`.
+
+---
+
+## Submit (was RUN), its queue, scopes and outcomes (2026-12-13)
+
+RUN is called **Submit** now (design "Submit and hot reload"). For one
+release the old names still work: `action file.run`, `torirsmapedctl run`
+and the wire's REQ_RUN (54) are a Submit of everything.
+
+| Agent / command line | What |
+| --- | --- |
+| `action file.submit` (alias of `file.run`) | Submit everything: save all, build the pair, reload; queued behind a Submit in flight |
+| the Live panel's Submit scripts button (`ui` / `click`) | Submit scripts only: save the rs2 documents, build, swap the server's scripts (no hotkey action: the File group's actions are one run of the table) |
+| `action file.restart_world` (alias of `file.restart_lane`) | The controlled restart (below) |
+| `torirsmapedctl submit [scripts] [restart] [seconds]` | One Submit, waited for; prints every `submit #<id>: <state>` row and exits 0 when it applied (live, no change, or by a restart). `restart`: a restart-needed outcome restarts the world at once |
+| `torirsmapedctl submit-cancel [id]` | Cancel a waiting Submit, or the running one until its pair is built |
+| `torirsmapedctl restart-world [seconds]` | The controlled restart; exits 0 when the server is back |
+
+**The queue.** A Submit while another runs is queued, never refused, and two
+never run at once. Waiting requests collapse into one: N presses while a
+build runs give exactly one more build, which saves everything saved up to
+its own start (each request that was folded in reads `superseded`, with the
+id that took its place). Each job has an id and a state every window and the
+command line hear (FACT_SUBMIT 181): `queued`, `building` (cancellable; a
+cancelled build's generation folder is removed), `applying`, `done`,
+`superseded`, `cancelled`.
+
+**The outcomes**, each ONE sentence in the Live log and the console:
+
+| Outcome | Means |
+| --- | --- |
+| `applied live` | The server took the whole build ("Submit #4 (everything) applied live in 31.2 s: 3 script(s) swapped, ...; the server runs generation 7") |
+| `restart needed` | Built, NOTHING applied: the server reads what changed only at boot; the sentence and its rows name it (a config kind, the field registers, a name table). The pending set is kept; Restart world applies it |
+| `applied by a restart` | Restart needed, and `restart` was asked: the world restarted on the build and the players are back |
+| `failed` | Save, compile, pack or reload failed; the sentence carries the tool's own first diagnostic; the world runs what it ran |
+| `no change` | A scripts-only Submit found no script different from the running generation |
+| `handed back` | Not run: a scripts-only Submit from a window or the debugger while other edits are saved and unsubmitted (the rows list them). From the command line or an agent the same is `failed` |
+
+**Scripts only** saves only the rs2 documents and never carries a map, spawn,
+record or interface edit: while one is saved and not submitted, or the newest
+build is not the running one (a restart owed), it does not run and says why.
+On a world it is the same pair build as everything (a build that follows the
+running generation after script edits alone relinks the client cache and
+recompiles the scripts: seconds). Only a world with a running generation
+takes it.
+
+**The controlled restart** (Restart world, or a Submit with `restart`): the
+editor server sends CTL_RESTART (control frame 10); the game server says it to
+every player, logs everyone out (which saves them) and exits; the lane boots
+on the newest built generation; the play client the editor started is started
+again and logs back in at its saved tile. It ends with one line, e.g.
+`restart: done in 23.4 s; generation 7 runs; 1 of 1 player(s) back, 1 at the
+tile they left (maped43630 at 3222,3218,0)`. Clients the editor did not start
+reconnect by their own logic, or not at all: they are counted, not driven.

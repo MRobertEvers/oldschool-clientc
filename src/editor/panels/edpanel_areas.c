@@ -953,18 +953,20 @@ Editor_Areas_Overlay(
 {
     struct AreasPanel* self;
     const struct Editor_AreasFile* file;
-    int n = 0;
+    int n;
     int nth = -1;
     int hide_others;
 
     assert(ui);
     assert(out || max == 0);
+    /* The Import chunk panel's rectangles first, whatever the areas show. */
+    n = Editor_Import_Overlay(ui, out, max);
     self = areas_self(ui);
     if( !self || !ToriRSChrome_Checked(ui->chrome, self->check_outlines) )
-        return 0;
+        return n;
     file = areas_refresh(ui, self);
     if( !file )
-        return 0;
+        return n;
     hide_others = ToriRSChrome_Checked(ui->chrome, self->check_hide_others) && self->sel_area[0];
     for( int i = 0; i < file->line_count && n < max; i++ )
     {

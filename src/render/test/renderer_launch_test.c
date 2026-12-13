@@ -222,8 +222,8 @@ test_every_kind_has_its_flag(void)
 }
 
 /* The App fills the world overlay only for a renderer that says it draws
- * it: exactly the three platform defaults, every other kind gets the 2D
- * overlay. */
+ * it: the three platform defaults and the web's start-up fallback; every
+ * other kind gets the 2D overlay. */
 static void
 test_world_overlay_is_the_depth_defaults(void)
 {
@@ -231,13 +231,14 @@ test_world_overlay_is_the_depth_defaults(void)
     TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_D3D9_DEPTH), "D3D9 z-buffer draws it");
     TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_OPENGL3_DEPTH), "OpenGL 3 z-buffer draws it");
     TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_WEBGL2_DEPTH), "WebGL 2 z-buffer draws it");
-    TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_WEBGL1_DEPTH),
-        "WebGL 1 z-buffer (the fallback) does not: the 2D overlay");
+    TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_WEBGL1_DEPTH),
+        "WebGL 1 z-buffer (the web's start-up fallback) draws it");
+    TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_GLES3_DEPTH), "Android's ES 3 does not");
     TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_SOFTWARE_DEPTH), "Soft3D z-buffer does not");
     TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_D3D9), "a painter does not");
     for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
         drawn += ToriRS_RendererKindDrawsWorldOverlay((enum ToriRS_RendererKind)kind) ? 1 : 0;
-    TEST_ASSERT(drawn == 3, "no other kind draws it");
+    TEST_ASSERT(drawn == 4, "no other kind draws it");
     /* Each lane's default draws it, so the editor looks the same on all three. */
     {
         struct ToriRS_RendererLaunchAsk ask = lane_ask(TORIRS_RENDERER_LANE_WEB, WEB_BUILT);

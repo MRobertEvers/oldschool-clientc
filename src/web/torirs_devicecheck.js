@@ -267,12 +267,21 @@
     const last = rendererByKind(lastRun);
     const runs = r => (r.gl === 2 ? gl2.usable : r.gl === 1 ? gl1.usable : true);
 
+    /* After a failure the page's own rule (torirs_host.js THE RULE):
+     * software, unless RENDERER_FAILURE_ONE_STEP (set by torirs_host.js;
+     * absent -- not parsed yet -- reads as the owner's rule) asks for one
+     * step down. */
+    const STEP = window.TORIRS_RENDERER_FAILURE_ONE_STEP === true ? { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 } : {};
+    const stepDown = kind => {
+      const to = rendererByKind(STEP[kind] || 0);
+      return to && runs(to) ? to.kind : 0;
+    };
     if (fallback) {
       const failed = rendererByKind(fallback.kind);
-      return { kind: 0, why: `${failed ? failed.name : 'A GPU renderer'} failed in this browser before (${fallback.why}).` };
+      return { kind: stepDown(fallback.kind), why: `${failed ? failed.name : 'A GPU renderer'} failed in this browser before (${fallback.why}).` };
     }
     if (death && last && last.gl) {
-      return { kind: 0, why: `The last session here ended badly on ${last.name} (${death}).` };
+      return { kind: stepDown(last.kind), why: `The last session here ended badly on ${last.name} (${death}).` };
     }
     if (last && last.gl && runs(last)) {
       return { kind: last.kind, why: `${last.name} is what you played with last, and this device runs it.` };

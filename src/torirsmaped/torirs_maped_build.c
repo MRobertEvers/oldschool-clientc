@@ -169,6 +169,32 @@ struct ToriRSMapEdJobsPlayer
     int32_t level;
 };
 
+/** One Submit (torirs_maped_build.h "Submit"); id 0 is an empty slot. */
+struct ToriRSMapEdSubmitJob
+{
+    uint32_t id;
+    uint32_t nonce;
+    uint32_t scope;
+    uint32_t origin;
+    uint32_t flags;
+    uint32_t state;
+    uint32_t outcome;
+    uint32_t superseded_by;
+    uint32_t generation;
+    /** It absorbed a scripts-only request (from `owes_origin`): owed a
+     *  scripts-only job when it ends without its scripts running. */
+    int owes_scripts;
+    uint32_t owes_origin;
+    int64_t queued_ms;
+    int64_t started_ms;
+    uint32_t build_ms;
+    uint32_t elapsed_ms;
+    char message[512];
+    /** The outcome's rows (restart reasons, unsubmitted inputs). */
+    char rows[16][192];
+    int row_count;
+};
+
 /**
  * Everything the server keeps about builds, RUN and the live link. One per
  * server (maped->jobs), so two embeds never share any of it.
@@ -229,6 +255,43 @@ struct ToriRSMapEdJobs
     /* ---- RUN ---- */
     uint32_t run_step;
 
+    /* ---- the Submit queue (torirs_maped_submit.c) ---- */
+    /** The job whose steps run now (id 0: none), and the one waiting behind
+     *  it (id 0: none). Never more: waiting requests collapse into one. */
+    struct ToriRSMapEdSubmitJob submit_running;
+    struct ToriRSMapEdSubmitJob submit_waiting;
+    /** The last job that ended, for a window that says HELLO later. */
+    struct ToriRSMapEdSubmitJob submit_last;
+    uint32_t submit_next_id;
+    /** The running job is being cancelled: its end reads CANCELLED. */
+    int submit_cancelling;
+    /** What the running job's snapshot holds of the pending lists (their
+     *  first N entries): what its success takes off them. A save during the
+     *  job appends after the mark and stays owed to the next one. */
+    int mark_squares;
+    int mark_spawns;
+    int mark_archives;
+    int mark_others;
+    /** Records, interfaces and other non-script texts saved since the last
+     *  Submit of everything took them (keys): what a scripts-only Submit
+     *  refuses to leave behind silently. */
+    char pending_others[JOBS_SPAWNS_MAX][JOBS_SPAWN_PATH_MAX];
+    int pending_other_count;
+
+    /* ---- the controlled restart (torirs_maped_submit.c) ---- */
+    /** enum jobs_restart_phase; 0 none. */
+    int restart_phase;
+    int64_t restart_started_ms;
+    int64_t restart_phase_ms;
+    /** The Submit job it finishes (0: Restart world from a window). */
+    uint32_t restart_job;
+    /** The players on the server when it began, to be seen back. */
+    struct ToriRSMapEdJobsPlayer restart_players[JOBS_PLAYER_ROWS];
+    int restart_player_count;
+    /** The lane's play client was running: it is started again. */
+    int restart_play;
+    char restart_message[512];
+
     /* ---- what the next reload names: everything since the last good one ---- */
     int32_t pending_squares[2 * TORIRSMAPED_BUILD_SQUARES_MAX];
     int pending_square_count;
@@ -254,6 +317,7 @@ struct ToriRSMapEdJobs
     int restart_owed_squares;
     int restart_owed_spawns;
     int restart_owed_archives;
+    int restart_owed_others;
     /** The lane was launched while restart_owed: its HELLO is that boot. */
     int restart_launch;
 
@@ -353,6 +417,21 @@ static void jobs_run_finish(
     const struct ToriRSMapEdBuf* restart_rows,
     uint32_t restart_count);
 static void jobs_run_reload(struct ToriRSMapEd* maped);
+/* The Submit queue (torirs_maped_submit.c, compiled after this file). */
+static void jobs_submit_request(
+    struct ToriRSMapEd* maped,
+    uint32_t scope,
+    uint32_t origin,
+    uint32_t flags,
+    uint32_t nonce);
+static void jobs_submit_run_ended(
+    struct ToriRSMapEd* maped,
+    enum EditorHost_Status status,
+    uint32_t step,
+    const char* message,
+    const uint32_t* counts,
+    const struct ToriRSMapEdBuf* restart_rows,
+    uint32_t restart_count);
 
 /* ------------------------------------------------------------------ */
 /* Names                                                               */
@@ -2229,6 +2308,19 @@ jobs_note_saved(
             }
             snprintf(jobs->pending_spawns[jobs->pending_spawn_count++], JOBS_SPAWN_PATH_MAX, "%s", path);
         }
+        /* A record, an interface, or a text that is not a server script
+         * (a client script, a name table, a world-map area): built only by a
+         * Submit of everything. A scripts-only Submit names them when it
+         * refuses to leave them behind. */
+        else if( rows[i].kind == EDITOR_DOC_CFG || rows[i].kind == EDITOR_DOC_IFACE
+                 || (rows[i].kind == EDITOR_DOC_TEXT && strncmp(rows[i].key, "rs2:", 4) != 0) )
+        {
+            int known = 0;
+            for( int s = 0; s < jobs->pending_other_count; s++ )
+                known |= strcmp(jobs->pending_others[s], rows[i].key) == 0;
+            if( !known && jobs->pending_other_count < JOBS_SPAWNS_MAX )
+                snprintf(jobs->pending_others[jobs->pending_other_count++], JOBS_SPAWN_PATH_MAX, "%s", rows[i].key);
+        }
     }
 }
 
@@ -3021,6 +3113,10 @@ jobs_build_finished(
             jobs->pending_archives[2 * jobs->pending_archive_count + 1] = jobs->build_archives[2 * i + 1];
             jobs->pending_archive_count++;
         }
+        /* Every archive owed so far is in this Submit's reload (only a build
+         * adds one). */
+        if( for_run )
+            jobs->mark_archives = jobs->pending_archive_count;
     }
     if( what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE || what == TORIRSMAPED_BUILD_RUN )
     {
@@ -3151,7 +3247,10 @@ handle_build(
         }
         has_quest = 1;
     }
-    if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE )
+    /* A manual BUILD never runs beside a Submit's steps or a restart; it is
+     * not a Submit, so it is answered, not queued. */
+    if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
+        || jobs->restart_phase )
         status = EDITOR_HOST_REFUSED;
     /* A kind that takes an argument without it, or another kind with one,
      * or an argument no make command line should carry, is answered, never
@@ -3434,7 +3533,9 @@ jobs_run_finish(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdBuf payload;
 
-    if( status == EDITOR_HOST_OK )
+    /* A scripts-only job's steps are not a whole Submit's: they would make
+     * the next full one's estimate read seconds. */
+    if( status == EDITOR_HOST_OK && jobs->submit_running.scope != TORIRSMAPED_SUBMIT_SCRIPTS )
         jobs_run_times_record(maped);
     jobs->run_step = TORIRSMAPED_RUN_STEP_IDLE;
     jobs->step_started_ms = 0;
@@ -3458,12 +3559,15 @@ jobs_run_finish(
     jobs_broadcast(maped, TORIRSMAPED_FACT_RUN_DONE, &payload);
     ToriRSMapEd_BufFree(&payload);
     jobs_live_broadcast_status(maped);
+    /* The job those steps were: its outcome, and the next one. */
+    jobs_submit_run_ended(maped, status, step, message, counts, restart_rows, restart_count);
 }
 
 /** RUN's first step, inline: SAVE_ALL through the server's own save path. */
 static enum EditorHost_Status
 jobs_run_save(
     struct ToriRSMapEd* maped,
+    int scripts_only,
     int* out_saved,
     int* out_failed)
 {
@@ -3479,7 +3583,19 @@ jobs_run_save(
     capacity = maped->doc.square_count + maped->doc.spawn_count + maped->doc.text_count + 1;
     rows = ToriMem_Alloc(ToriMem_Editor(), (size_t)capacity * sizeof(*rows));
     assert(rows);
-    for( int i = 0; i < maped->doc.square_count; i++ )
+    /* A scripts-only Submit saves the rs2 documents and nothing else: a map
+     * or record edit stays unsaved for the next Submit of everything. */
+    for( int i = 0; i < maped->doc.text_count && scripts_only; i++ )
+    {
+        struct Editor_DocHandle handle = { maped->doc.texts[i]->kind, NULL, NULL, maped->doc.texts[i] };
+        if( !handle.text->loaded || !handle.text->dirty || strncmp(handle.text->key, "rs2:", 4) != 0 )
+            continue;
+        if( save_doc(maped, &handle, &rows[saved]) == EDITOR_HOST_OK )
+            saved++;
+        else
+            failed++;
+    }
+    for( int i = 0; i < maped->doc.square_count && !scripts_only; i++ )
     {
         struct Editor_DocHandle handle = { EDITOR_DOC_SQUARE, &maped->doc.squares[i], NULL, NULL };
         /* A scratch square is placed, never saved (EDITOR_DOC_SCRATCH_STORAGE). */
@@ -3492,7 +3608,7 @@ jobs_run_save(
         else
             failed++;
     }
-    for( int i = 0; i < maped->doc.spawn_count; i++ )
+    for( int i = 0; i < maped->doc.spawn_count && !scripts_only; i++ )
     {
         struct Editor_DocHandle handle = { EDITOR_DOC_SPAWN, NULL, maped->doc.spawns[i], NULL };
         if( !handle.spawn->loaded || !handle.spawn->dirty )
@@ -3502,7 +3618,7 @@ jobs_run_save(
         else
             failed++;
     }
-    for( int i = 0; i < maped->doc.text_count; i++ )
+    for( int i = 0; i < maped->doc.text_count && !scripts_only; i++ )
     {
         struct Editor_DocHandle handle = { maped->doc.texts[i]->kind, NULL, NULL, maped->doc.texts[i] };
         if( !handle.text->loaded || !handle.text->dirty )
@@ -3520,42 +3636,43 @@ jobs_run_save(
     return failed ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_OK;
 }
 
+/**
+ * A Submit job's steps, from its snapshot (the saves) to the build in flight
+ * (torirs_maped_submit.c starts them; the build's end, the reload and the play
+ * step follow as RUN's always did). `scripts_only`: save the rs2 documents
+ * only (the queue checked that nothing else is pending). Every
+ * way out that does not leave a build running ends in jobs_run_finish, which
+ * ends the job.
+ */
 static void
-handle_run(
-    struct ToriRSMapEdSession* session,
+jobs_run_start(
     struct ToriRSMapEd* maped,
-    uint32_t length)
+    int scripts_only)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     enum EditorHost_Status status;
+    /* One build path for both scopes: the scope decides what is saved (and
+     * the queue, what may be pending). A world's pair build that follows the
+     * running generation after script edits alone relinks its client cache
+     * and rebuilds the scripts: seconds (torirspack --previous-*). */
+    uint32_t const what = TORIRSMAPED_BUILD_RUN;
     int saved;
     int failed;
     char message[1400];
 
-    if( length != 0 )
-    {
-        session->alive = 0;
-        return;
-    }
-    if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE )
-    {
-        /* Not this run's to finish: the one in flight keeps its step. */
-        struct ToriRSMapEdBuf payload;
-        memset(&payload, 0, sizeof(payload));
-        ToriRSMapEd_PutU32(&payload, (uint32_t)EDITOR_HOST_REFUSED);
-        ToriRSMapEd_PutU32(&payload, TORIRSMAPED_RUN_STEP_IDLE);
-        ToriRSMapEd_PutString(&payload, "a build or a RUN is already in flight");
-        for( int i = 0; i < 5; i++ )
-            ToriRSMapEd_PutU32(&payload, 0);
-        send_buf(session, TORIRSMAPED_FACT_RUN_DONE, &payload);
-        ToriRSMapEd_BufFree(&payload);
-        return;
-    }
-
+    assert(!jobs->building);
+    assert(jobs->run_step == TORIRSMAPED_RUN_STEP_IDLE);
     jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_SAVE);
-    status = jobs_run_save(maped, &saved, &failed);
+    status = jobs_run_save(maped, scripts_only, &saved, &failed);
     /* The files those saves wrote (none: nothing is touched). */
     catalog_saved(maped);
+    /* The snapshot: what of the pending lists this job's build holds. A
+     * scripts-only build holds none of them (the queue let it run only
+     * while they were empty). */
+    jobs->mark_squares = scripts_only ? 0 : jobs->pending_square_count;
+    jobs->mark_spawns = scripts_only ? 0 : jobs->pending_spawn_count;
+    jobs->mark_archives = scripts_only ? 0 : jobs->pending_archive_count;
+    jobs->mark_others = scripts_only ? 0 : jobs->pending_other_count;
     if( status != EDITOR_HOST_OK )
     {
         if( status == EDITOR_HOST_LOCKED )
@@ -3569,7 +3686,8 @@ handle_run(
         return;
     }
     jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_BUILD);
-    status = jobs_run_scratch_write(maped);
+    /* A scripts-only Submit places no scratch square. */
+    status = scripts_only ? EDITOR_HOST_OK : jobs_run_scratch_write(maped);
     if( status != EDITOR_HOST_OK )
     {
         jobs_run_scratch_remove(maped);
@@ -3577,15 +3695,31 @@ handle_run(
             "a scratch square could not be written for the build; nothing was built or launched", NULL, NULL, 0);
         return;
     }
-    status = jobs_build_start(maped, TORIRSMAPED_BUILD_RUN, "", 1);
+    status = jobs_build_start(maped, what, "", 1);
     if( status != EDITOR_HOST_OK )
     {
         jobs_run_scratch_remove(maped);
-        jobs_build_send_done(maped, TORIRSMAPED_BUILD_RUN, status, 0);
+        jobs_build_send_done(maped, what, status, 0);
         jobs_run_finish(maped, status, TORIRSMAPED_RUN_STEP_BUILD,
             jobs->have_runner ? "the build did not start" : "this server has no build runner", NULL, NULL, 0);
         return;
     }
     jobs_live_broadcast_status(maped);
     jobs_build_service(maped);
+}
+
+/** RUN (54): a Submit of everything from an editor window, for one release
+ *  (torirs_maped_build.h "Submit"). Queued like any other; never refused. */
+static void
+handle_run(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t length)
+{
+    if( length != 0 )
+    {
+        session->alive = 0;
+        return;
+    }
+    jobs_submit_request(maped, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_WINDOW, 0, 0);
 }

@@ -24,6 +24,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_window.h"
+#define PLATFORM_GL_WORLD_OVERLAY_ES2 1
+#include "platform/platform_gl_world_overlay.u.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
 
@@ -1683,8 +1685,36 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     es2_zbuffer_emit_model(renderer, command, &placement);
 }
 
+/*
+ * The world overlay (END_3D's payload) over the drawn world, depth-tested
+ * against it: platform_gl_world_overlay.u.h's ES 2 form (GLSL ES 1.00, no
+ * vertex array object), as the WebGL 2 z-buffer draws it. The state the
+ * shared draw sets goes through this renderer's cache first; what it leaves
+ * bound (the program, the array buffer, the attribute pointers) is
+ * forgotten after, so the next stream re-points them.
+ */
+static void
+es2z_draw_world_overlay(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
+{
+    assert(renderer);
+    assert(end);
+    es2_set_depth(renderer, true, false);
+    es2_set_blend(renderer, true);
+    es2_set_cull(renderer, false);
+    es2_blend_func_default();
+    platform_gl_world_overlay_draw(
+        &renderer->world_overlay, "#version 100\n", renderer->projection, renderer->view, end);
+    renderer->current_program = NULL;
+    renderer->bound_array_buffer = 0u;
+    renderer->stream_layout = 0; /* ES2_STREAM_NONE (platform_web_renderer_webgl1_core.c) */
+}
+
 void
-es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
+es2z_end_3d(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
 {
     assert(renderer);
     /* The prepared block describes a camera about to go out of scope;
@@ -1708,6 +1738,8 @@ es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
     }
     es2_zbuffer_end_pass(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2z_sequence_draw(renderer));
+    if( end && end->overlay_vertex_count > 0 )
+        es2z_draw_world_overlay(renderer, end);
 
 done:
     renderer->has_3d = false;
@@ -1831,7 +1863,7 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
         es2z_begin_3d(renderer, &command->u.begin_3d);
         break;
     case TORIRSRC_END_3D:
-        es2z_end_3d(renderer);
+        es2z_end_3d(renderer, &command->u.end_3d);
         break;
     case TORIRSRC_WORLD_HOLD:
         es2_world_hold(renderer, command->u.world_hold.op);
@@ -2058,7 +2090,7 @@ es2z_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
     es2_placement_capture_end();
 #endif
     if( renderer->in3d )
-        es2z_end_3d(renderer);
+        es2z_end_3d(renderer, NULL);
     if( renderer->in2d )
         es2_end_2d(renderer);
     if( renderer->target_offscreen )

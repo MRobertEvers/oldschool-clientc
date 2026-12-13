@@ -116,11 +116,26 @@
  *   live-cheat <player> <line>
  *                          a debugproc on the attached server
  *   build packs|client [seconds]
- *   run [seconds]          RUN: save all, build packs, build the client
- *                          cache, reload the attached server (or launch the
- *                          game server when it is down), then start or check the
- *                          session's play client; streams every line and exits
- *                          0 when RUN finished every step
+ *   submit [scripts] [restart] [seconds]
+ *                          Submit (torirs_maped_build.h "Submit"): queued
+ *                          behind any job in flight; everything (save all,
+ *                          build the pair, reload the attached server or
+ *                          launch the game server, then the play client) or
+ *                          `scripts` only (save the rs2 documents; refused
+ *                          with the list while other edits are unsubmitted);
+ *                          `restart`: when the outcome is restart needed,
+ *                          restart the world on the build at once. Streams
+ *                          every line, follows the job if a later request
+ *                          takes its place, and exits 0 when it applied
+ *                          (live, no change, or by the restart)
+ *   run [seconds]          the old name of `submit` (one release)
+ *   submit-cancel [id]     cancel a queued Submit, or the running one until
+ *                          its pair is built (0 / none: the newest)
+ *   restart-world [seconds]
+ *                          the controlled restart: the server announces it,
+ *                          saves its players and stops; the game server boots on the
+ *                          newest build and the play client logs back in.
+ *                          Exits 0 when the server is back
  *   play [seconds]         start the session's play client (launching the game server
  *                          when it is down) and wait until it is logged in
  *                          (default 180 s); exits 0 once the server lists it
@@ -2002,6 +2017,12 @@ struct live_wait
     /** live-cheat: wait for the server's verdict line ("cheat: ran", ...),
      *  which follows the lines the cheat sent its player. */
     int want_cheat;
+    /** submit: the nonce sent, then the job's id (followed when superseded). */
+    int want_submit;
+    uint32_t submit_nonce;
+    uint32_t submit_id;
+    /** restart-world: wait for the restart's last line. */
+    int want_restart;
 };
 
 /** enum ToriRSMapEdPlayState's name (this tool links no server code). */
@@ -2146,10 +2167,62 @@ live_print(
     {
         ToriRSMapEd_GetString(&reader, text, sizeof(text));
         printf("  [live] %s\n", text);
+        if( wait->want_restart
+            && (strncmp(text, "restart: done", 13) == 0 || strncmp(text, "restart refused", 15) == 0
+                || strncmp(text, "restart: the game server did not", 32) == 0
+                || strncmp(text, "restart: the game server stopped but", 36) == 0) )
+        {
+            wait->done = 1;
+            wait->ok = strncmp(text, "restart: done", 13) == 0;
+        }
         if( wait->want_cheat && (strncmp(text, "cheat: ", 7) == 0 || strncmp(text, "no player named ", 16) == 0) )
         {
             wait->done = 1;
             wait->ok = strcmp(text, "cheat: ran") == 0;
+        }
+    }
+    else if( type == TORIRSMAPED_FACT_SUBMIT )
+    {
+        uint32_t const id = ToriRSMapEd_GetU32(&reader);
+        uint32_t const nonce = ToriRSMapEd_GetU32(&reader);
+        uint32_t const scope = ToriRSMapEd_GetU32(&reader);
+        uint32_t const origin = ToriRSMapEd_GetU32(&reader);
+        uint32_t const flags = ToriRSMapEd_GetU32(&reader);
+        uint32_t const state = ToriRSMapEd_GetU32(&reader);
+        uint32_t const outcome = ToriRSMapEd_GetU32(&reader);
+        uint32_t const superseded_by = ToriRSMapEd_GetU32(&reader);
+        uint32_t const generation = ToriRSMapEd_GetU32(&reader);
+        uint32_t const elapsed = ToriRSMapEd_GetU32(&reader);
+        uint32_t const build_ms = ToriRSMapEd_GetU32(&reader);
+        uint32_t const waiting = ToriRSMapEd_GetU32(&reader);
+        uint32_t rows;
+        (void)origin;
+        (void)flags;
+        ToriRSMapEd_GetString(&reader, text, sizeof(text));
+        rows = ToriRSMapEd_GetU32(&reader);
+        printf("submit #%u: %s%s%s (%s) generation %u, %u.%u s, build %u.%u s, %u waiting: %s\n", id,
+            ToriRSMapEd_SubmitStateName(state), outcome ? ", " : "", outcome ? ToriRSMapEd_SubmitOutcomeName(outcome) : "",
+            ToriRSMapEd_SubmitScopeName(scope), generation, elapsed / 1000, (elapsed % 1000) / 100, build_ms / 1000,
+            (build_ms % 1000) / 100, waiting, text);
+        for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+        {
+            char row[256];
+            ToriRSMapEd_GetString(&reader, row, sizeof(row));
+            printf("  - %s\n", row);
+        }
+        if( wait->want_submit && wait->submit_id == 0 && nonce == wait->submit_nonce )
+            wait->submit_id = id;
+        if( wait->want_submit && wait->submit_id == id )
+        {
+            if( state == TORIRSMAPED_SUBMIT_SUPERSEDED )
+                wait->submit_id = superseded_by;
+            else if( state == TORIRSMAPED_SUBMIT_DONE || state == TORIRSMAPED_SUBMIT_CANCELLED )
+            {
+                wait->done = 1;
+                wait->ok = state == TORIRSMAPED_SUBMIT_DONE
+                           && (outcome == TORIRSMAPED_SUBMIT_LIVE || outcome == TORIRSMAPED_SUBMIT_NO_CHANGE
+                               || outcome == TORIRSMAPED_SUBMIT_RESTARTED);
+            }
         }
     }
     else if( type == TORIRSMAPED_FACT_LIVE_PLAY )
@@ -2698,7 +2771,7 @@ main(
     else if( strcmp(command, "live-attach") == 0 && arg_count >= 1 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 1, 0, 0, 0, 0, 0 };
+        struct live_wait wait = { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         int launch = strcmp(args[0], "launch") == 0;
         ToriRSMapEd_PutU32(&payload, launch ? 1u : 0u);
         ToriRSMapEd_PutString(&payload, launch ? "" : args[0]);
@@ -2708,7 +2781,7 @@ main(
     else if( strcmp(command, "live-detach") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 2, 0, 0, 0, 0, 0 };
+        struct live_wait wait = { 2, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_DETACH, &payload, &wait, 30);
     }
     else if( strcmp(command, "accounts") == 0 )
@@ -2794,7 +2867,7 @@ main(
         /* Answered by lines, the verdict line, then a status. The status
          * every connection is welcomed with comes first, so it is the
          * verdict that ends the wait, or the cheat's lines went unread. */
-        struct live_wait wait = { 0, 0, 0, 0, 0, 1 };
+        struct live_wait wait = { 0, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
         ToriRSMapEd_PutString(&payload, args[0]);
         ToriRSMapEd_PutString(&payload, args[1]);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_CHEAT, &payload, &wait, 30);
@@ -2802,7 +2875,7 @@ main(
     else if( strcmp(command, "build") == 0 && arg_count >= 1 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, TORIRSMAPED_FACT_BUILD_DONE, 0, 0, 0, 0 };
+        struct live_wait wait = { 0, TORIRSMAPED_FACT_BUILD_DONE, 0, 0, 0, 0, 0, 0, 0, 0 };
         ToriRSMapEd_PutU32(&payload, strcmp(args[0], "client") == 0  ? TORIRSMAPED_BUILD_CLIENT_CACHE
                                      : strcmp(args[0], "check") == 0 ? TORIRSMAPED_BUILD_CHECK
                                                                      : TORIRSMAPED_BUILD_PACKS);
@@ -2813,7 +2886,7 @@ main(
     {
         /* No request: the live status this connection is welcomed with
          * (ToriRSMapEd_LiveWelcome), and the play line beside it. */
-        struct live_wait wait = { 3, 0, 0, 0, 0, 0 };
+        struct live_wait wait = { 3, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         time_t const started = time(NULL);
         while( !g_stop && !wait.done && difftime(time(NULL), started) < 10 )
         {
@@ -2831,17 +2904,60 @@ main(
         }
         result = wait.done ? 0 : 1;
     }
-    else if( strcmp(command, "run") == 0 )
+    else if( strcmp(command, "run") == 0 || strcmp(command, "submit") == 0 )
+    {
+        /* `run` is `submit` under its old name, for one release. */
+        struct ToriRSMapEdBuf payload = { 0 };
+        struct live_wait wait;
+        uint32_t scope = TORIRSMAPED_SUBMIT_EVERYTHING;
+        uint32_t flags = 0;
+        int seconds = 1800;
+        memset(&wait, 0, sizeof(wait));
+        for( int i = 0; i < arg_count; i++ )
+        {
+            if( strcmp(args[i], "scripts") == 0 )
+                scope = TORIRSMAPED_SUBMIT_SCRIPTS;
+            else if( strcmp(args[i], "restart") == 0 )
+                flags |= TORIRSMAPED_SUBMIT_FLAG_AUTO_RESTART;
+            else
+                seconds = atoi(args[i]);
+        }
+        wait.want_submit = 1;
+        wait.submit_nonce = (uint32_t)time(NULL) ^ ((uint32_t)getpid() << 16);
+        if( wait.submit_nonce == 0 )
+            wait.submit_nonce = 1;
+        ToriRSMapEd_PutU32(&payload, scope);
+        ToriRSMapEd_PutU32(&payload, TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE);
+        ToriRSMapEd_PutU32(&payload, flags);
+        ToriRSMapEd_PutU32(&payload, wait.submit_nonce);
+        result = live_request(&host, TORIRSMAPED_REQ_SUBMIT, &payload, &wait, seconds);
+    }
+    else if( strcmp(command, "submit-cancel") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, TORIRSMAPED_FACT_RUN_DONE, 0, 0, 0, 0 };
-        result = live_request(&host, TORIRSMAPED_REQ_RUN, &payload, &wait,
-            arg_count >= 1 ? atoi(args[0]) : 1800);
+        struct live_wait wait;
+        memset(&wait, 0, sizeof(wait));
+        wait.want_status = 3;
+        ToriRSMapEd_PutU32(&payload, arg_count >= 1 ? (uint32_t)atoi(args[0]) : 0u);
+        result = live_request(&host, TORIRSMAPED_REQ_SUBMIT_CANCEL, &payload, &wait, 5);
+        /* The answer is a FACT_SUBMIT (cancelled) or a refusal line; either
+         * was printed. A wait that saw neither is not an error of the cancel. */
+        result = 0;
+    }
+    else if( strcmp(command, "restart-world") == 0 )
+    {
+        struct ToriRSMapEdBuf payload = { 0 };
+        struct live_wait wait;
+        memset(&wait, 0, sizeof(wait));
+        wait.want_restart = 1;
+        ToriRSMapEd_PutU32(&payload, 0);
+        result = live_request(&host, TORIRSMAPED_REQ_LIVE_RESTART, &payload, &wait,
+            arg_count >= 1 ? atoi(args[0]) : 300);
     }
     else if( strcmp(command, "play") == 0 || strcmp(command, "play-restart") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, 0, 0, 0, 1, 0 };
+        struct live_wait wait = { 0, 0, 0, 0, 1, 0, 0, 0, 0, 0 };
         ToriRSMapEd_PutU32(&payload,
             strcmp(command, "play") == 0 ? TORIRSMAPED_PLAY_START : TORIRSMAPED_PLAY_RESTART);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_PLAY, &payload, &wait,
@@ -2850,7 +2966,7 @@ main(
     else if( strcmp(command, "play-stop") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, 0, 0, 0, 2, 0 };
+        struct live_wait wait = { 0, 0, 0, 0, 2, 0, 0, 0, 0, 0 };
         ToriRSMapEd_PutU32(&payload, TORIRSMAPED_PLAY_STOP);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_PLAY, &payload, &wait, 30);
     }

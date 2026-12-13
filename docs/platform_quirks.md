@@ -64,6 +64,21 @@ the client.
   `renderer: --webgl2-zbuffer would not start; falling back to --webgl1-zbuffer`.
   Every launch also prints `renderer: 6 (--d3d9-zbuffer) first, from the lane
   default ...` and `renderer: 6 (--d3d9-zbuffer) at launch ...`.
+- **The web page's note of a failure** (`src/web/torirs_host.js`
+  rendererMemory, localStorage `torirs.renderer_fallback`; THE RULE, owner
+  2026-11-16): a GPU renderer that lost its context, aborted, drew black, or
+  whose tab ended VISIBLE with no `pagehide` (a renderer-process crash or kill)
+  makes every later boot start Soft3D, until the player picks a renderer in
+  Client Settings or presses "Switch back" on the page's notice ("Using
+  software because webgl2-zbuffer failed in the last session (why)"). A clean
+  session on Soft3D does not clear it. A tab close, reload, navigation or
+  browser quit fires `pagehide` and does not count; a tab discarded in the
+  background ended hidden and does not count. The console says
+  `torirs: renderer software: webgl2-zbuffer failed (the tab was killed); until a renderer is picked ...`.
+  `RENDERER_FAILURE_ONE_STEP` in torirs_host.js (false; awaiting the owner)
+  switches to one step down with expiry. Not the same mechanism as the
+  start-up chain above, which only picks the next renderer when one cannot be
+  created at launch.
 - **The world overlay (the map editor's collision layers):** the three
   defaults -- D3D9, OpenGL 3 and WebGL 2 z-buffer -- draw END_3D's world
   overlay: translucent ground-hugging triangles after the whole world,

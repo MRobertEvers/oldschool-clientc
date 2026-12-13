@@ -962,6 +962,10 @@
 
   global.ToriRS_Telemetry = {
     sid,
+    /** The last session's id and whether it ended with a pagehide: the
+     *  renderer note's expiry (torirs_host.js rendererMemory). */
+    previousSid: previous ? previous.sid : null,
+    previousClean: !!(previous && previous.clean),
     previousDeath,
     previousDeathDetail,
     previousCleanRebuilt,

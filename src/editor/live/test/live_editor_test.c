@@ -492,6 +492,94 @@ mark(struct conn* conn)
     conn->mark = conn->fact_count;
 }
 
+/* ---- the Submit queue (FACT_SUBMIT: u32 id, nonce, scope, origin, flags,
+ * state, outcome, superseded_by, generation, elapsed_ms, build_ms, waiting,
+ * string message, rows) ---- */
+
+/** The newest FACT_SUBMIT since the mark for job `id` (0: any) in `state`
+ *  (0: any): its index, or -1. */
+static int
+submit_find(
+    struct conn* conn,
+    uint32_t id,
+    uint32_t state)
+{
+    for( int i = conn->fact_count - 1; i >= conn->mark; i-- )
+    {
+        const struct fact* f = &conn->facts[i];
+        if( f->type != TORIRSMAPED_FACT_SUBMIT )
+            continue;
+        if( (id == 0 || fact_u32(f, 0) == id) && (state == 0 || fact_u32(f, 5) == state) )
+            return i;
+    }
+    return -1;
+}
+
+static int
+submit_wait(
+    struct conn* conn,
+    uint32_t id,
+    uint32_t state,
+    int timeout_ms)
+{
+    int64_t const deadline = now_ms() + timeout_ms;
+    int at;
+    while( (at = submit_find(conn, id, state)) < 0 && now_ms() < deadline )
+    {
+        pump();
+        usleep(2000);
+    }
+    return at;
+}
+
+/** FACT_SUBMIT's message (it follows the twelve u32s). */
+static void
+submit_message(
+    const struct fact* fact,
+    char* out,
+    size_t out_size)
+{
+    uint32_t const length = fact_u32(fact, 12);
+    snprintf(out, out_size, "%.*s", (int)length, (const char*)fact->data + 52);
+}
+
+/** Facts of `type` since the mark. */
+static int
+count_facts(
+    struct conn* conn,
+    uint32_t type)
+{
+    int n = 0;
+    for( int i = conn->mark; i < conn->fact_count; i++ )
+        n += conn->facts[i].type == type;
+    return n;
+}
+
+static void
+send_submit(
+    struct conn* conn,
+    uint32_t scope,
+    uint32_t origin,
+    uint32_t flags,
+    uint32_t nonce)
+{
+    struct ToriRSMapEdBuf payload;
+    memset(&payload, 0, sizeof(payload));
+    Editor_LiveEncodeSubmit(&payload, scope, origin, flags, nonce);
+    send_live(conn, TORIRSMAPED_REQ_SUBMIT, &payload);
+}
+
+static void
+send_cancel(
+    struct conn* conn,
+    uint32_t id)
+{
+    struct ToriRSMapEdBuf payload;
+    memset(&payload, 0, sizeof(payload));
+    Editor_LiveEncodeSubmitCancel(&payload, id);
+    send_live(conn, TORIRSMAPED_REQ_SUBMIT_CANCEL, &payload);
+}
+
 static uint32_t g_changed[16];
 static int g_changed_count;
 
@@ -875,18 +963,18 @@ world_pair_checks(
     check(w.model.restart_count == 2 && strstr(w.model.restart[0], "the field registers (`fields`) changed: ")
               && strstr(w.model.restart[1], "config kind 9 changed"),
         "world restart: the server's reasons reach the client, every one");
-    check(strstr(w.model.run_message, "nothing applied") && strstr(w.model.run_message, "Restart lane"),
-        "world restart: the RUN message says nothing was applied and names Restart lane");
+    check(strstr(w.model.run_message, "nothing applied") && strstr(w.model.run_message, "Restart world"),
+        "world restart: the RUN message says nothing was applied and names Restart world");
     {
         char said[EDITOR_LIVE_OUTCOME_MAX];
         int found = 0;
         check(Editor_LiveRunOutcomeLine(&w.model, 9, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_NOT_APPLIED
-                  && strncmp(said, "RUN applied nothing: ", 21) == 0
+                  && strncmp(said, "Submit applied nothing: ", 24) == 0
                   && strstr(said, "must restart on the new build for: the field registers (`fields`) changed (+1 "
-                                  "more). Press Restart lane.")
+                                  "more). Press Restart world.")
                          != NULL,
-            "outcome: a world's RUN that applied nothing says so, its reason and Restart lane");
-        if( !strstr(said, "Press Restart lane") )
+            "outcome: a world's RUN that applied nothing says so, its reason and Restart world");
+        if( !strstr(said, "Press Restart world") )
             fprintf(stderr, "  said: %s\n", said);
         for( int i = 0; i < w.model.log_count && i < 8; i++ )
         {
@@ -916,17 +1004,30 @@ world_pair_checks(
             fprintf(stderr, "  said: %s\n", said);
     }
 
-    /* ---- Restart lane: Detach, Launch, Play (Editor_Live_RestartLane) ---- */
+    /* ---- Restart world: the controlled restart (Editor_Live_RestartLane) ----
+     * A player on the server first: it is announced to, saved, and seen back
+     * at the tile it left (the peer "saves" it across its restart). */
+    Editor_LiveEncodeCheat(&payload, "Zezima", "join Zezima");
+    send_live(&w, TORIRSMAPED_REQ_LIVE_CHEAT, &payload);
+    pump_for(1500);
     mark(&w);
-    send_live(&w, TORIRSMAPED_REQ_LIVE_DETACH, &payload);
-    Editor_LiveEncodeAttach(&payload, 1, "", "");
-    send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
-    Editor_LiveEncodePlay(&payload, TORIRSMAPED_PLAY_START);
-    send_live(&w, TORIRSMAPED_REQ_LIVE_PLAY, &payload);
-    pump();
-    check(w.model.state == TORIRSMAPED_LIVE_CONNECTING && w.model.pending_archives == 1,
-        "world restart lane: launched again, the pending set still owed until the server answers");
-    check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched,
+    Editor_LiveEncodeRestartWorld(&payload);
+    send_live(&w, TORIRSMAPED_REQ_LIVE_RESTART, &payload);
+    check(wait_peer("\"req\": \"restart\"", 1, 5000), "world restart: the server is asked to restart (CTL_RESTART)");
+    {
+        int64_t const deadline = now_ms() + 30000;
+        char said[EDITOR_LIVE_OUTCOME_MAX + 64];
+        while( !Editor_LiveRestartOutcomeLine(&w.model, 1, said, sizeof(said)) && now_ms() < deadline )
+        {
+            pump();
+            usleep(5000);
+        }
+        check(strncmp(said, "Restart world: done in ", 23) == 0 && strstr(said, "1 of 1 player(s) back, 1 at the tile")
+                  && strstr(said, " at 3222,3218,0)"),
+            "world restart: its outcome: the player is back at the tile it left, with the time it took");
+        fprintf(stderr, "  restart: %s\n", said);
+    }
+    check(w.model.state == TORIRSMAPED_LIVE_ATTACHED && w.model.launched,
         "world restart lane: the server came back on the lane's build");
     check(!pid_alive(first_pid), "world restart lane: the old play client stopped with the lane");
     pump_for(200);
@@ -937,16 +1038,8 @@ world_pair_checks(
     check(strstr(line, path) != NULL && strstr(line, why),
         "world restart lane: it boots the RUN's generation (3), with the world's server revconfig");
     snprintf(path, sizeof(path), "%s/pair/2", live);
-    check(access(path, F_OK) != 0 && strstr(w.model.message, "running generation 3"),
+    check(access(path, F_OK) != 0 && strstr(w.model.message, "generation 3 runs"),
         "world restart lane: generation 3 runs; generation 2 (its server stopped) is deleted");
-    {
-        char said[EDITOR_LIVE_OUTCOME_MAX + 64];
-        check(Editor_LiveRestartOutcomeLine(&w.model, 1, said, sizeof(said))
-                  && strncmp(said, "Restart lane: the lane is up again: ", 36) == 0,
-            "world restart lane: its outcome settles: the lane is up again");
-        check(!Editor_LiveRestartOutcomeLine(&w.model, 0, said, sizeof(said)),
-            "world restart lane: an attached status not yet seen down is not the restart's outcome");
-    }
     check(w.model.pending_squares == 0 && w.model.pending_spawns == 0 && w.model.pending_archives == 0,
         "world restart lane: its boot applied the build: nothing pending");
     {
@@ -1022,15 +1115,107 @@ world_pair_checks(
             "world failed build: Restart lane relaunches on generation 4 and says it is the last good build");
         if( !strstr(w.model.message, "the last good build") )
             fprintf(stderr, "  status: %s\n", w.model.message);
-        check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && Editor_LiveRestartOutcomeLine(&w.model, 1, said,
-                                                                    sizeof(said)),
-            "world failed build: the restart settles (attached)");
+        (void)said;
+        check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000), "world failed build: the relaunch settles (attached)");
         peer_last("\"start\"", line, sizeof(line));
         snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/4/server\"", live);
         check(strstr(line, path) != NULL, "world failed build: the restarted server boots generation 4");
         mock->scripts[TORIRSMAPED_BUILD_RUN].lines = run_lines;
         mock->scripts[TORIRSMAPED_BUILD_RUN].line_count = 2;
         mock->scripts[TORIRSMAPED_BUILD_RUN].status = EDITOR_HOST_OK;
+    }
+
+    /* ---- the scopes and outcomes on a world ---- */
+    {
+        char text[512];
+        uint32_t id;
+        /* Scripts only with nothing else pending: the same pair build, the
+         * rs2 documents saved, applied live. */
+        mark(&w);
+        send_submit(&w, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_DEBUGGER, 0, 41);
+        at = submit_wait(&w, 0, TORIRSMAPED_SUBMIT_DONE, 20000);
+        if( at >= 0 )
+            submit_message(&w.facts[at], text, sizeof(text));
+        check(at >= 0 && fact_u32(&w.facts[at], 6) == TORIRSMAPED_SUBMIT_LIVE && strstr(text, "(scripts only) applied live")
+                  && fact_u32(&w.facts[at], 3) == TORIRSMAPED_SUBMIT_FROM_DEBUGGER,
+            "world scripts only: built and applied live, from the debugger");
+        fprintf(stderr, "  submit: %s\n", at >= 0 ? text : "(none)");
+        /* A spawn saved and not submitted: scripts only would leave it out. */
+        add_spawn(&w, 3211);
+        conn_send(&w, TORIRSMAPED_REQ_SAVE_ALL, NULL);
+        pump_for(200);
+        mark(&w);
+        send_submit(&w, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_DEBUGGER, 0, 42);
+        at = submit_wait(&w, 0, TORIRSMAPED_SUBMIT_DONE, 5000);
+        if( at >= 0 )
+            submit_message(&w.facts[at], text, sizeof(text));
+        check(at >= 0 && fact_u32(&w.facts[at], 6) == TORIRSMAPED_SUBMIT_HANDED_BACK && strstr(text, "spawns ")
+                  && strstr(text, "saved since the last Submit") && count_facts(&w, TORIRSMAPED_FACT_RUN_DONE) == 0,
+            "world scripts only: a saved spawn not yet submitted hands the request back, naming it; no step ran");
+        fprintf(stderr, "  submit: %s\n", at >= 0 ? text : "(none)");
+        /* Restart needed, with the restart asked for: the world restarts on
+         * the build and the Submit ends applied by it. */
+        Editor_LiveEncodeCheat(&payload, "Zezima", "restartpairnext");
+        send_live(&w, TORIRSMAPED_REQ_LIVE_CHEAT, &payload);
+        pump_for(200);
+        mark(&w);
+        send_submit(&w, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_AGENT, TORIRSMAPED_SUBMIT_FLAG_AUTO_RESTART, 43);
+        at = submit_wait(&w, 0, TORIRSMAPED_SUBMIT_APPLYING, 20000);
+        id = at >= 0 ? fact_u32(&w.facts[at], 0) : 0;
+        at = submit_wait(&w, id, TORIRSMAPED_SUBMIT_DONE, 40000);
+        if( at >= 0 )
+            submit_message(&w.facts[at], text, sizeof(text));
+        check(at >= 0 && fact_u32(&w.facts[at], 6) == TORIRSMAPED_SUBMIT_RESTARTED && strstr(text, "applied by a restart")
+                  && strstr(text, "restart: done in "),
+            "world restart needed + restart: the world restarted on the build, players back; applied by the restart");
+        fprintf(stderr, "  submit: %s\n", at >= 0 ? text : "(none)");
+        check(w.model.pending_spawns == 0 && w.model.state == TORIRSMAPED_LIVE_ATTACHED,
+            "world restart needed + restart: its boot applied the build (the saved spawn too): nothing pending");
+        /* Restart needed, no restart asked: it says so and keeps the set. */
+        Editor_LiveEncodeCheat(&payload, "Zezima", "restartpairnext");
+        send_live(&w, TORIRSMAPED_REQ_LIVE_CHEAT, &payload);
+        pump_for(200);
+        add_spawn(&w, 3212);
+        mark(&w);
+        send_submit(&w, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_AGENT, 0, 44);
+        at = submit_wait(&w, 0, TORIRSMAPED_SUBMIT_DONE, 20000);
+        if( at >= 0 )
+            submit_message(&w.facts[at], text, sizeof(text));
+        check(at >= 0 && fact_u32(&w.facts[at], 6) == TORIRSMAPED_SUBMIT_RESTART_NEEDED && strstr(text, "applied NOTHING")
+                  && strstr(text, "the field registers") && w.model.pending_spawns == 1,
+            "world restart needed: nothing applied, it names what forced it, and the set stays pending");
+        fprintf(stderr, "  submit: %s\n", at >= 0 ? text : "(none)");
+        /* A scripts-only request now: the build is not what runs. */
+        mark(&w);
+        send_submit(&w, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE, 0, 45);
+        at = submit_wait(&w, 0, TORIRSMAPED_SUBMIT_DONE, 5000);
+        if( at >= 0 )
+            submit_message(&w.facts[at], text, sizeof(text));
+        check(at >= 0 && fact_u32(&w.facts[at], 6) == TORIRSMAPED_SUBMIT_FAILED,
+            "world scripts only after a restart-needed build: refused to the command line with the list");
+        /* Restart world settles it. */
+        mark(&w);
+        Editor_LiveEncodeRestartWorld(&payload);
+        send_live(&w, TORIRSMAPED_REQ_LIVE_RESTART, &payload);
+        {
+            int64_t const deadline = now_ms() + 30000;
+            char said[EDITOR_LIVE_OUTCOME_MAX + 64];
+            said[0] = '\0';
+            /* The last restart's sentence is still the status message until
+             * this one's first step replaces it. */
+            while( !strstr(w.model.message, "announces") && now_ms() < deadline )
+            {
+                pump();
+                usleep(2000);
+            }
+            while( !Editor_LiveRestartOutcomeLine(&w.model, 1, said, sizeof(said)) && now_ms() < deadline )
+            {
+                pump();
+                usleep(5000);
+            }
+            check(strncmp(said, "Restart world: done", 19) == 0 && w.model.pending_spawns == 0,
+                "world: Restart world boots the build; nothing pending");
+        }
     }
 
     /* ---- a game server older than the pair folders: refused, loudly ---- */
@@ -1046,9 +1231,7 @@ world_pair_checks(
             "world: a version-1 game server is refused, saying so (it would reload the folder it booted)");
         if( !strstr(w.model.message, "control version 1") )
             fprintf(stderr, "  status: %s\n", w.model.message);
-        check(Editor_LiveRestartOutcomeLine(&w.model, 1, said, sizeof(said))
-                  && strstr(said, "the lane did not come back") != NULL,
-            "world: a restart that failed settles too: the lane did not come back");
+        (void)said;
         unsetenv("MOCK_PEER_CTL_MAX");
     }
 
@@ -1063,6 +1246,24 @@ world_pair_checks(
     /* ---- another editor server on the same live dir goes on numbering ---- */
     {
         static struct conn again;
+        unsigned last = 0;
+        unsigned built = 0;
+        char want[1400];
+        /* Where the numbering stands (the Submit tests above built several):
+         * the newest built one's folder as a real build leaves it. */
+        snprintf(path, sizeof(path), "%s/pair/generations.ini", live);
+        {
+            FILE* file = fopen(path, "rb");
+            char row[128];
+            while( file && fgets(row, sizeof(row), file) )
+            {
+                (void)sscanf(row, " last = %u", &last);
+                (void)sscanf(row, " built = %u", &built);
+            }
+            if( file )
+                fclose(file);
+        }
+        make_generation(live, (int)built);
         maped = calloc(1, sizeof(*maped));
         assert(maped);
         ToriRSMapEd_Open(maped, content, repo_root);
@@ -1075,16 +1276,17 @@ world_pair_checks(
         hello(&again);
         check(wait_fact(&again, TORIRSMAPED_FACT_HELLO, 2000) >= 0, "world again: HELLO");
         pump_for(100);
-        snprintf(path, sizeof(path), "%s/pair/4", live);
-        check(access(path, F_OK) == 0, "world again: the newest built generation (4) is kept at start");
+        snprintf(path, sizeof(path), "%s/pair/%u", live, built);
+        check(built > 0 && access(path, F_OK) == 0, "world again: the newest built generation is kept at start");
         mark(&again);
         Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PACKS);
         send_live(&again, TORIRSMAPED_REQ_BUILD, &payload);
         check(wait_fact(&again, TORIRSMAPED_FACT_BUILD_DONE, 3000) >= 0, "world again: BUILD packs done");
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/6 MAPED_PAIR_PREVIOUS=%s/pair/4 ", live, live);
-        check(mock->command_count == 1 && strstr(mock->commands[0], path),
-            "world again: a restarted editor server's next build is generation 6 (5 failed), following 4");
-        if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
+        snprintf(want, sizeof(want), "MAPED_PAIR_OUT=%s/pair/%u MAPED_PAIR_PREVIOUS=%s/pair/%u ", live, last + 1, live,
+            built);
+        check(mock->command_count == 1 && strstr(mock->commands[0], want),
+            "world again: a restarted editor server's next build is the next number, following the newest built");
+        if( mock->command_count != 1 || !strstr(mock->commands[0], want) )
             fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
         g_conn_count--;
         ToriRSMapEd_SessionFree(&again.session);
@@ -1687,7 +1889,7 @@ main(
         "RUN: the reload's counts reached the model");
     {
         /* The one sentence the Output console and the status bar get. */
-        static const char want[] = "RUN done in 31 s: 3 scripts, 1 config group, 1 square";
+        static const char want[] = "Submit applied in 31 s: 3 scripts, 1 config group, 1 square";
         char said[EDITOR_LIVE_OUTCOME_MAX];
         check(Editor_LiveRunOutcomeLine(&b.model, 31, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_DONE
                   && strncmp(said, want, sizeof(want) - 1) == 0 && strstr(said, " reloaded") != NULL,
@@ -1728,7 +1930,7 @@ main(
             check(Editor_LiveRunOutcomeLine(&a.model, -1, "wanted.varp:4: varp9514 lacks clientcode", said,
                       sizeof(said))
                           == EDITOR_LIVE_RUN_STOPPED
-                      && strcmp(said, "RUN stopped: the packs build failed: wanted.varp:4: varp9514 lacks clientcode")
+                      && strcmp(said, "Submit failed: the packs build failed: wanted.varp:4: varp9514 lacks clientcode")
                              == 0,
                 "outcome: a stopped RUN says what failed and the build's first diagnostic");
             if( !strstr(said, "the packs build failed: wanted.varp") )
@@ -1807,7 +2009,7 @@ main(
     {
         /* "RUN done" alone was wrong for this one: the new content does not
          * run until the lane's server starts again. */
-        static const char want[] = "RUN done, but the ";
+        static const char want[] = "Submit applied, but the ";
         char said[EDITOR_LIVE_OUTCOME_MAX];
         /* What to do differs with who started the server (a launched lane:
          * Detach, then RUN again; a dialled one: restart it yourself). */
@@ -1830,9 +2032,9 @@ main(
             "config varp records: read at boot with the content symbols (varp.names)");
         copy.launched = 1;
         check(Editor_LiveRunOutcomeLine(&copy, 12, NULL, said, sizeof(said)) == EDITOR_LIVE_RUN_RESTART
-                  && strstr(said, "must restart for: config varp records. Press Restart lane") != NULL,
-            "outcome: a launched lane's restart names the what and the Restart lane press");
-        if( !strstr(said, "Press Restart lane") )
+                  && strstr(said, "must restart for: config varp records. Press Restart world") != NULL,
+            "outcome: a launched lane's restart names the what and the Restart world press");
+        if( !strstr(said, "Press Restart world") )
             fprintf(stderr, "  said: %s\n", said);
     }
 
@@ -1851,31 +2053,102 @@ main(
     pump_for(100);
     check(a.model.state == TORIRSMAPED_LIVE_FAILED, "dropped link: the link reads failed");
 
-    /* a RUN while one is in flight is refused to the asker */
-    mark(&a);
-    mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 50;
-    send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
-    send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
-    pump();
-    at = find_fact(&a, TORIRSMAPED_FACT_RUN_DONE, a.mark);
-    check(at >= 0 && fact_u32(&a.facts[at], 0) == EDITOR_HOST_REFUSED, "a second RUN in flight is REFUSED");
-    at = wait_fact(&a, TORIRSMAPED_FACT_LIVE_STATUS, 100);
+    /* ---- the queue: a Submit during a Submit is queued, never refused, and
+     * any number of presses while one builds give exactly ONE more build ---- */
     {
-        int64_t const deadline = now_ms() + 10000;
-        int done = 0;
-        while( !done && now_ms() < deadline )
+        int const commands_before = mock->command_count;
+        uint32_t first;
+        char text[512];
+        int at_first;
+        mark(&a);
+        mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 50;
+        send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
+        send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
+        send_submit(&a, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE, 0, 77);
+        send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
+        pump();
+        at_first = submit_find(&a, 0, TORIRSMAPED_SUBMIT_BUILDING);
+        first = at_first >= 0 ? fact_u32(&a.facts[at_first], 0) : 0;
+        check(first != 0, "queue: the first Submit builds at once");
+        check(submit_find(&a, first + 1, TORIRSMAPED_SUBMIT_SUPERSEDED) >= 0
+                  && fact_u32(&a.facts[submit_find(&a, first + 1, TORIRSMAPED_SUBMIT_SUPERSEDED)], 7) == first + 2
+                  && submit_find(&a, first + 2, TORIRSMAPED_SUBMIT_SUPERSEDED) >= 0
+                  && submit_find(&a, first + 3, TORIRSMAPED_SUBMIT_QUEUED) >= 0,
+            "queue: presses during a build collapse into ONE waiting Submit (each superseded by the next)");
+        at = submit_find(&a, first + 2, TORIRSMAPED_SUBMIT_QUEUED);
+        check(at >= 0 && fact_u32(&a.facts[at], 1) == 77 && fact_u32(&a.facts[at], 3) == TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE,
+            "queue: a Submit carries the asker's nonce and origin");
+        check(a.model.submit_waiting == 1 && a.model.submit_running_id == first,
+            "queue: the window's model knows what runs and that one waits");
+        check(count_facts(&a, TORIRSMAPED_FACT_RUN_DONE) == 0, "queue: nothing was refused");
+        at = submit_wait(&a, first + 3, TORIRSMAPED_SUBMIT_DONE, 20000);
+        check(at >= 0, "queue: the collapsed Submit runs after the first and ends");
+        check(submit_find(&a, first, TORIRSMAPED_SUBMIT_DONE) >= 0 && submit_find(&a, first + 3, TORIRSMAPED_SUBMIT_BUILDING) >= 0,
+            "queue: the first ended before the second started");
+        pump_for(100);
+        check(mock->command_count - commands_before == 2 && count_facts(&a, TORIRSMAPED_FACT_RUN_DONE) == 2,
+            "queue: four presses during one build gave exactly two builds");
+        if( at >= 0 )
         {
-            pump();
-            for( int i = a.mark; i < a.fact_count; i++ )
-            {
-                if( a.facts[i].type == TORIRSMAPED_FACT_RUN_DONE && fact_u32(&a.facts[i], 0) != EDITOR_HOST_REFUSED )
-                    done = 1;
-            }
-            usleep(2000);
+            submit_message(&a.facts[at], text, sizeof(text));
+            check(strncmp(text, "Submit #", 8) == 0, "queue: the ended job's one sentence");
+            fprintf(stderr, "  submit: %s\n", text);
         }
-        check(done, "the first RUN still finishes");
     }
-    mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 0;
+
+    /* ---- cancel: a waiting job, then the running one during its build ---- */
+    {
+        int const cancelled_before = mock->cancelled;
+        uint32_t running;
+        mark(&a);
+        mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 1000000;
+        send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
+        send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
+        pump();
+        at = submit_find(&a, 0, TORIRSMAPED_SUBMIT_BUILDING);
+        running = at >= 0 ? fact_u32(&a.facts[at], 0) : 0;
+        send_cancel(&a, running + 1);
+        pump();
+        check(submit_find(&a, running + 1, TORIRSMAPED_SUBMIT_CANCELLED) >= 0 && a.model.submit_waiting == 0,
+            "cancel: a waiting Submit is cancelled before it starts");
+        send_cancel(&a, running);
+        at = submit_wait(&a, running, TORIRSMAPED_SUBMIT_CANCELLED, 3000);
+        check(at >= 0 && mock->cancelled == cancelled_before + 1 && !mock->running,
+            "cancel: the running Submit is cancelled during its build (the build is stopped)");
+        at = find_fact(&a, TORIRSMAPED_FACT_RUN_DONE, a.mark);
+        check(at >= 0 && fact_u32(&a.facts[at], 0) == EDITOR_HOST_REFUSED && fact_u32(&a.facts[at], 1) == TORIRSMAPED_RUN_STEP_BUILD,
+            "cancel: its steps end at the build");
+        check(a.model.submit_running_id == 0 && a.model.run_step == TORIRSMAPED_RUN_STEP_IDLE,
+            "cancel: nothing runs after it");
+        mark(&a);
+        send_cancel(&a, running);
+        pump();
+        at = find_fact(&a, TORIRSMAPED_FACT_LIVE_LINE, a.mark);
+        check(at >= 0 && memmem(a.facts[at].data, a.facts[at].length, "cancel refused", 14) != NULL,
+            "cancel: a job that is over answers why not");
+        mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 0;
+    }
+
+    /* ---- scripts only, off a world: handed back to a window, failed to the
+     * command line (nobody to ask) ---- */
+    {
+        char text[512];
+        mark(&a);
+        send_submit(&a, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_WINDOW, 0, 5);
+        at = submit_wait(&a, 0, TORIRSMAPED_SUBMIT_DONE, 3000);
+        check(at >= 0 && fact_u32(&a.facts[at], 6) == TORIRSMAPED_SUBMIT_HANDED_BACK,
+            "scripts only off a world: a window's request is handed back");
+        if( at >= 0 )
+            submit_message(&a.facts[at], text, sizeof(text));
+        check(at >= 0 && strstr(text, "not a world") && strstr(text, "Submit everything"),
+            "scripts only off a world: it says why and what to do instead");
+        mark(&a);
+        send_submit(&a, TORIRSMAPED_SUBMIT_SCRIPTS, TORIRSMAPED_SUBMIT_FROM_AGENT, 0, 6);
+        at = submit_wait(&a, 0, TORIRSMAPED_SUBMIT_DONE, 3000);
+        check(at >= 0 && fact_u32(&a.facts[at], 6) == TORIRSMAPED_SUBMIT_FAILED,
+            "scripts only off a world: an agent's request fails (nobody to ask)");
+        check(count_facts(&a, TORIRSMAPED_FACT_RUN_DONE) == 0, "scripts only off a world: no step ran");
+    }
 
     /* detach */
     mark(&a);

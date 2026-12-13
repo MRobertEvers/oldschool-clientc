@@ -291,6 +291,10 @@ ToriRSMapEd_CtlFrame(
 
 static void live_service(struct ToriRSMapEd* maped);
 static void jobs_run_play_decide(struct ToriRSMapEd* maped, int relaunched);
+/* The Submit queue and the controlled restart (torirs_maped_submit.c, at the
+ * end of this file). */
+static void jobs_submit_service(struct ToriRSMapEd* maped);
+static void jobs_submit_welcome(struct ToriRSMapEd* maped, struct ToriRSMapEdSession* session);
 
 /** One control frame to the game server. 0 when the link is gone. */
 static int
@@ -535,6 +539,7 @@ ToriRSMapEd_LiveWelcome(
     jobs_live_play_payload(maped, &payload);
     send_buf(session, TORIRSMAPED_FACT_LIVE_PLAY, &payload);
     ToriRSMapEd_BufFree(&payload);
+    jobs_submit_welcome(maped, session);
 }
 
 static void
@@ -741,13 +746,34 @@ jobs_lane_pair(void)
     return Editor_AllocActiveWorld() != NULL;
 }
 
-/** Nothing is owed a reload any more: the game server runs all of it. */
+/** The running Submit's snapshot runs now (its reload applied, or the lane
+ *  booted on its build): what it held leaves the pending lists -- the first
+ *  mark_* entries of each. What was saved while it ran stays owed to the next
+ *  Submit: it was not in this one's build (it was cleared with the rest until
+ *  2026-12-13, so a square saved during a build never reached the server). */
 static void
-jobs_pending_clear(struct ToriRSMapEdJobs* jobs)
+jobs_pending_take(struct ToriRSMapEdJobs* jobs)
 {
-    jobs->pending_square_count = 0;
-    jobs->pending_spawn_count = 0;
-    jobs->pending_archive_count = 0;
+    int const squares = jobs->mark_squares < jobs->pending_square_count ? jobs->mark_squares
+                                                                        : jobs->pending_square_count;
+    int const spawns = jobs->mark_spawns < jobs->pending_spawn_count ? jobs->mark_spawns : jobs->pending_spawn_count;
+    int const archives = jobs->mark_archives < jobs->pending_archive_count ? jobs->mark_archives
+                                                                           : jobs->pending_archive_count;
+    int const others = jobs->mark_others < jobs->pending_other_count ? jobs->mark_others : jobs->pending_other_count;
+
+    memmove(jobs->pending_squares, jobs->pending_squares + 2 * squares,
+        (size_t)(jobs->pending_square_count - squares) * 2 * sizeof(jobs->pending_squares[0]));
+    jobs->pending_square_count -= squares;
+    memmove(jobs->pending_spawns, jobs->pending_spawns + spawns,
+        (size_t)(jobs->pending_spawn_count - spawns) * sizeof(jobs->pending_spawns[0]));
+    jobs->pending_spawn_count -= spawns;
+    memmove(jobs->pending_archives, jobs->pending_archives + 2 * archives,
+        (size_t)(jobs->pending_archive_count - archives) * 2 * sizeof(jobs->pending_archives[0]));
+    jobs->pending_archive_count -= archives;
+    memmove(jobs->pending_others, jobs->pending_others + others,
+        (size_t)(jobs->pending_other_count - others) * sizeof(jobs->pending_others[0]));
+    jobs->pending_other_count -= others;
+    jobs->mark_squares = jobs->mark_spawns = jobs->mark_archives = jobs->mark_others = 0;
     jobs->restart_owed = 0;
     jobs->restart_launch = 0;
 }
@@ -777,9 +803,17 @@ jobs_restart_owed_booted(struct ToriRSMapEd* maped)
     memmove(jobs->pending_archives, jobs->pending_archives + 2 * archives,
         (size_t)(jobs->pending_archive_count - archives) * 2 * sizeof(jobs->pending_archives[0]));
     jobs->pending_archive_count -= archives;
+    {
+        int const others = jobs->restart_owed_others < jobs->pending_other_count ? jobs->restart_owed_others
+                                                                                 : jobs->pending_other_count;
+        memmove(jobs->pending_others, jobs->pending_others + others,
+            (size_t)(jobs->pending_other_count - others) * sizeof(jobs->pending_others[0]));
+        jobs->pending_other_count -= others;
+    }
     jobs->restart_owed = 0;
     jobs->restart_launch = 0;
     jobs->restart_owed_squares = jobs->restart_owed_spawns = jobs->restart_owed_archives = 0;
+    jobs->restart_owed_others = 0;
     snprintf(line, sizeof(line),
         "the lane's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
         "its reload could not apply run now",
@@ -1100,7 +1134,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
             jobs_run_finish(maped, status, TORIRSMAPED_RUN_STEP_RELOAD, message, NULL, NULL, 0);
             return;
         }
-        jobs_pending_clear(jobs);
+        jobs_pending_take(jobs);
         if( jobs_pair_world() )
         {
             char message[128];
@@ -1326,7 +1360,7 @@ live_fact(
             {
                 char line[160];
                 snprintf(line, sizeof(line),
-                    "world pair: the game server kept its generation; generation %u is built, for Restart lane",
+                    "world pair: the game server kept its generation; generation %u is built, for Restart world",
                     (unsigned)named);
                 live_line(maped, line, (uint32_t)strlen(line));
             }
@@ -1346,12 +1380,13 @@ live_fact(
         {
             char message[256];
             jobs->restart_owed = 1;
-            jobs->restart_owed_squares = jobs->pending_square_count;
-            jobs->restart_owed_spawns = jobs->pending_spawn_count;
-            jobs->restart_owed_archives = jobs->pending_archive_count;
+            jobs->restart_owed_squares = jobs->mark_squares;
+            jobs->restart_owed_spawns = jobs->mark_spawns;
+            jobs->restart_owed_archives = jobs->mark_archives;
+            jobs->restart_owed_others = jobs->mark_others;
             snprintf(message, sizeof(message),
                 "nothing applied: the game server must restart on the new build (%u reason(s)); %s", restart_count,
-                jobs->launched ? "Restart lane boots it on that build, which applies it"
+                jobs->launched ? "Restart world boots it on that build, which applies it"
                                : "restart it where it runs, on this lane's build, then attach again");
             live_send_status_request(maped);
             jobs_run_finish(maped, EDITOR_HOST_REFUSED, TORIRSMAPED_RUN_STEP_RESTART, message, counts, &restart,
@@ -1374,7 +1409,7 @@ live_fact(
                 restart_count ? " taken live; the rest runs only once the game server restarts" : "", generation);
             /* Everything named is live, or waits on a restart no reload can
              * replace: nothing is pending any more. */
-            jobs_pending_clear(jobs);
+            jobs_pending_take(jobs);
             live_send_status_request(maped);
             /* Then the play client: is it on the server to have taken it? */
             jobs_run_play_step(maped, message, counts, &restart, restart_count, 0);
@@ -1751,9 +1786,10 @@ handle_live(
             live_unavailable(maped, "this editor server has no live link");
             return;
         }
-        if( jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE )
+        if( jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->restart_phase )
         {
-            live_unavailable(maped, "a RUN is in flight; attach after it");
+            live_unavailable(maped, jobs->restart_phase ? "a restart is in flight; attach after it"
+                                                        : "a Submit is in flight; attach after it");
             return;
         }
         if( mode == 1 )
@@ -1962,6 +1998,7 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     t0 = ToriRSMapEd_PumpTraceNow();
     jobs_progress_service(maped);
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
+    jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
     /* The catalog's warm build and freshness sweeps, a slice at a time
      * (torirs_maped_catalog.h ToriRSMapEdCatalog_Service). */
@@ -1991,7 +2028,8 @@ ToriRSMapEd_Busy(const struct ToriRSMapEd* maped)
     assert(maped);
     assert(maped->jobs);
     jobs = maped->jobs;
-    return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE
+    return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
+           || jobs->submit_waiting.id || jobs->restart_phase
            || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
            || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog));
 }
@@ -3436,3 +3474,7 @@ ToriRSMapEd_BindLiveFromEnv(
         live_dir);
     return 1;
 }
+
+/* The Submit queue and the controlled restart: compiled into torirs_maped.c
+ * with this file. */
+#include "torirs_maped_submit.c"

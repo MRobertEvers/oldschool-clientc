@@ -88,7 +88,7 @@ of the two is live; the Camera table below says which keys each has).
 | Save square as new... | Ctrl+Shift+S | G |
 | Close editor | unbound | G |
 | Check the scripts on disk (sscompile) | Ctrl+Shift+B | G |
-| Run: save all, build, reload live | Ctrl+Return | G |
+| Submit: save all, build, reload live (queued behind a Submit in flight; was RUN) | Ctrl+Return | G |
 | Save the session's state as a scene (the open squares, the World's camera, the pinned level and Above, the var preview, the live account; the Scenes panel's Holds chips choose; one undo step, saved at once) | Ctrl+Shift+K | G |
 | Open another revconfig: this session ends, its servers stop (File > Open revconfig...: the server's revconfigs, own or a labelled revision; unsaved documents go through the save guard first) | unbound | G |
 | VS Code: attach to this session's game server (File > Copy launch.json snippet: type torirs, the session's debug port and token, the content root) | unbound | G |
@@ -96,7 +96,7 @@ of the two is live; the Camera table below says which keys each has).
 | Close a square: the focused one, else the one the camera is over (drops it from what the window shows, through the save guard; refused for the only square shown; also the Squares pane's Close square and the map's right-click row) | unbound | G |
 | New instance: a template of the open squares and its entry script (the New instance dialog over the open set, or the Square map's selection when it has one; a loc selected in the World becomes the trigger) | unbound | G |
 | New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `server/scripts/osrs243/quests/quest_<name>` with `configs/quest_<name>.varp`, `configs/quest_<name>.constant` and `scripts/quest_<name>.rs2`, written through the documents and saved, so on a lane they are the lane's own; with no name typed it puts the caret in Quest name) | unbound | G |
-| Restart the lane's servers on the last build (and play client) (what RUN's sentence asks for after a change a hot reload cannot carry, such as a new variable or a record cloned while the lane was live; nothing is rebuilt) | unbound | G |
+| Save the players, restart on the newest build, log them back in (Restart world, was Restart lane: what a Submit whose outcome is restart needed asks for, such as a new variable or enum; nothing is rebuilt) | unbound | G |
 
 File also lists **Recent squares**: the last ten squares opened in this
 window (newest first, a lane square as `<lane>/m50_50`), remembered per user

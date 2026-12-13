@@ -68,6 +68,13 @@ struct LivePanel
     /** Detach then Launch: a lane this editor launched, started again. */
     int button_restart;
     int button_run;
+    int shown_submit_serial_seen;
+    /** Submit scripts only, and Cancel the newest Submit (the queue). */
+    int button_submit_scripts;
+    int button_submit_cancel;
+    /** model.submit_done_serial whose sentence was said (a job no RUN_DONE
+     *  ends: handed back, cancelled before it began). */
+    int shown_submit_done_serial;
     int button_packs;
     int button_client;
     int input_player;
@@ -203,7 +210,7 @@ live_refresh(
     char text[TORIRS_CHROME_INPUT_MAX];
 
     if( self->shown_status_serial != m->status_serial || self->shown_run_serial != m->run_serial
-        || self->shown_build_serial != m->build_serial )
+        || self->shown_build_serial != m->build_serial || self->shown_submit_serial_seen != m->submit_serial )
     {
         if( attached )
             snprintf(text, sizeof(text), "%s %s: %s, %u player(s), tick %u%s",
@@ -217,7 +224,12 @@ live_refresh(
         ToriRSChrome_SetText(ui->chrome, self->label_status, text);
 
         if( running )
-            snprintf(text, sizeof(text), "RUN: %s ...", ToriRSMapEd_RunStepName(m->run_step));
+        {
+            char queue[96];
+            Editor_LiveSubmitLine(m, queue, sizeof(queue));
+            snprintf(text, sizeof(text), "%s: %s ...", queue[0] ? queue : "Submit",
+                ToriRSMapEd_RunStepName(m->run_step));
+        }
         else if( m->run_serial > 0 )
             /* The sentence the console and the status bar were given. */
             snprintf(text, sizeof(text), "%s", self->outcome);
@@ -233,14 +245,19 @@ live_refresh(
          * somebody else's to stop, and launching beside it would fight it
          * for the lane's ports. */
         ToriRSChrome_SetDisabled(ui->chrome, self->button_restart,
-            !((attached || connecting) && m->launched) || running || m->building);
-        ToriRSChrome_SetDisabled(ui->chrome, self->button_run, running || m->building);
+            !((attached || connecting) && m->launched) || running || m->building || m->submit_running_id);
+        /* Submit queues behind a job in flight (never refused); only a
+         * manual BUILD holds it off. */
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_run, m->building && !running);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_scripts, m->building && !running);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, !m->submit_running_id && !m->submit_waiting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_packs, running || m->building);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_client, running || m->building);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_cheat, !attached);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_tele, !attached);
         live_set_rows(ui, self->list_stale, m->stale_count, live_stale_row, self);
         self->shown_status_serial = m->status_serial;
+        self->shown_submit_serial_seen = m->submit_serial;
         self->shown_run_serial = m->run_serial;
         self->shown_build_serial = m->build_serial;
     }
@@ -481,7 +498,7 @@ live_restart_outcome(
     }
     if( ui->chrome->now_ms > self->restart_deadline_ms )
     {
-        Editor_UiStatus(ui, "Restart lane: no answer from the lane in 90 s (%s%s%s)",
+        Editor_UiStatus(ui, "Restart world: no answer in 300 s (%s%s%s)",
             ToriRSMapEd_LiveStateName(m->state), m->message[0] ? ": " : "", m->message);
         self->restart_watch = 0;
     }
@@ -500,6 +517,16 @@ live_tick(
     {
         edp_button_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
         self->chord_serial = ui->hotkeys.serial;
+    }
+    /* A Submit that ended without running a step (a scripts-only one handed
+     * back, one cancelled while it waited) has no RUN outcome: its own
+     * sentence is the one to say. */
+    if( self->shown_submit_done_serial != self->model.submit_done_serial )
+    {
+        const char* said = self->model.submit_done_message;
+        self->shown_submit_done_serial = self->model.submit_done_serial;
+        if( strstr(said, " did not run") || strstr(said, "before it started") )
+            Editor_UiStatus(ui, "%s", said);
     }
     Editor_LiveDrain(&self->transport, &self->model);
     live_run_outcome(ui, self);
@@ -667,6 +694,18 @@ live_activate(
     if( widget == self->button_run )
     {
         (void)Editor_Live_Run(ui);
+        return 1;
+    }
+    if( widget == self->button_submit_scripts )
+    {
+        (void)Editor_Live_SubmitScripts(ui);
+        return 1;
+    }
+    if( widget == self->button_submit_cancel )
+    {
+        type = Editor_LiveEncodeSubmitCancel(&payload, 0);
+        live_send(ui, self, type, &payload);
+        Editor_UiStatus(ui, "Cancel: the newest Submit is cancelled if it is waiting or still building");
         return 1;
     }
     if( widget == self->button_play || widget == self->button_play_stop )
@@ -849,18 +888,23 @@ Editor_Live_RegisterWith(
     self->button_attach = ToriRSChrome_Button(ui->chrome, self->panel, "Attach");
     self->button_launch = ToriRSChrome_Button(ui->chrome, self->panel, "Launch");
     self->button_detach = ToriRSChrome_Button(ui->chrome, self->panel, "Detach");
-    self->button_restart = ToriRSChrome_Button(ui->chrome, self->panel, "Restart lane");
+    self->button_restart = ToriRSChrome_Button(ui->chrome, self->panel, "Restart world");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_attach, "Connect to a running game server at the address");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_launch,
         "Start the lane's game server, JS5 and io servers and connect");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_restart,
-        "Stop the lane's servers and start them on the last build");
+        "Save the players, restart on the newest build, log them back in");
     /* Enabled by the first status that says this editor launched the lane. */
     ToriRSChrome_SetDisabled(ui->chrome, self->button_restart, 1);
     ToriRSChrome_Separator(ui->chrome, self->panel);
-    self->button_run = ToriRSChrome_Button(ui->chrome, self->panel, "RUN");
+    self->button_run = ToriRSChrome_Button(ui->chrome, self->panel, "Submit");
     /* Tips are 63 bytes (TORIRS_CHROME_LABEL_MAX); a longer one is cut. */
-    ToriRSChrome_SetTooltip(ui->chrome, self->button_run, "Save all, build, reload the server, open the play client");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_run, "Save all, build, reload the server; queued behind a Submit");
+    self->button_submit_scripts = ToriRSChrome_Button(ui->chrome, self->panel, "Submit scripts");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_submit_scripts, "Save the rs2 files and swap the server's scripts only");
+    self->button_submit_cancel = ToriRSChrome_Button(ui->chrome, self->panel, "Cancel Submit");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_submit_cancel, "Cancel the newest Submit while it waits or builds");
+    ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, 1);
     edp_button_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
     self->chord_serial = ui->hotkeys.serial;
     self->button_packs = ToriRSChrome_Button(ui->chrome, self->panel, "Build packs");
@@ -980,8 +1024,13 @@ Editor_Live_Teleport(
     return Editor_Live_Cheat(ui, player, line);
 }
 
-int
-Editor_Live_Run(struct EditorUi* ui)
+/** Submit `scope` from this window: queued behind any job in flight (the
+ *  editor server's queue; torirs_maped_build.h "Submit"), never refused here
+ *  -- except beside a manual BUILD, which is not a Submit. */
+static int
+live_submit(
+    struct EditorUi* ui,
+    uint32_t scope)
 {
     struct LivePanel* self;
     struct ToriRSMapEdBuf payload;
@@ -991,18 +1040,24 @@ Editor_Live_Run(struct EditorUi* ui)
     self = Editor_UiPanelSelf(ui, "live");
     if( !self )
     {
-        Editor_UiLog(ui, "RUN: this window has no Live panel (no editor server)");
+        Editor_UiLog(ui, "Submit: this window has no Live panel (no editor server)");
         return -1;
     }
-    if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE || self->model.building )
+    if( self->model.building && self->model.run_step == TORIRSMAPED_RUN_STEP_IDLE )
     {
-        Editor_UiLog(ui, "RUN: a %s is in flight; wait for it", self->model.building ? "build" : "RUN");
+        Editor_UiLog(ui, "Submit: a build is in flight; Submit after it");
         return 0;
     }
     memset(&payload, 0, sizeof(payload));
-    type = Editor_LiveEncodeRun(&payload);
+    type = Editor_LiveEncodeSubmit(&payload, scope, TORIRSMAPED_SUBMIT_FROM_WINDOW, 0, 0);
     if( !live_send(ui, self, type, &payload) )
         return 0;
+    if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE )
+    {
+        /* Queued: the job in flight keeps its clock and its outcome line. */
+        Editor_UiLog(ui, "Submit%s: queued behind the Submit in flight", scope ? " scripts" : "");
+        return 1;
+    }
     self->run_requested = 1;
     /* Timed from the press: the outcome says how long it took. */
     if( ui->chrome->now_ms > 0 )
@@ -1010,8 +1065,22 @@ Editor_Live_Run(struct EditorUi* ui)
         self->run_timed = 1;
         self->run_started_ms = ui->chrome->now_ms;
     }
-    Editor_UiLog(ui, "RUN: save, build packs, build the client cache, reload the live server");
+    Editor_UiLog(ui, scope == TORIRSMAPED_SUBMIT_SCRIPTS
+                         ? "Submit scripts: save the rs2 files, build, reload the server's scripts"
+                         : "Submit: save, build, reload the live server");
     return 1;
+}
+
+int
+Editor_Live_Run(struct EditorUi* ui)
+{
+    return live_submit(ui, TORIRSMAPED_SUBMIT_EVERYTHING);
+}
+
+int
+Editor_Live_SubmitScripts(struct EditorUi* ui)
+{
+    return live_submit(ui, TORIRSMAPED_SUBMIT_SCRIPTS);
 }
 
 int
@@ -1026,7 +1095,7 @@ Editor_Live_RestartLane(struct EditorUi* ui)
     self = Editor_UiPanelSelf(ui, "live");
     if( !self )
     {
-        Editor_UiStatus(ui, "Restart lane: this window has no Live panel (no editor server)");
+        Editor_UiStatus(ui, "Restart world: this window has no Live panel (no editor server)");
         return -1;
     }
     /* The button's own rule (live_tick): only a lane this editor launched,
@@ -1034,52 +1103,39 @@ Editor_Live_RestartLane(struct EditorUi* ui)
     if( !self->model.launched
         || (self->model.state != TORIRSMAPED_LIVE_ATTACHED && self->model.state != TORIRSMAPED_LIVE_CONNECTING) )
     {
-        Editor_UiStatus(ui, "Restart lane refused: this editor did not launch the lane's servers (RUN launches them)");
+        Editor_UiStatus(ui, "Restart world refused: this editor did not launch the lane's servers (Submit launches them)");
         return 0;
     }
     if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE || self->model.building )
     {
-        Editor_UiStatus(ui, "Restart lane refused: a %s is in flight; wait for it",
-            self->model.building ? "build" : "RUN");
+        Editor_UiStatus(ui, "Restart world refused: a %s is in flight; wait for it",
+            self->model.building ? "build" : "Submit");
         return 0;
     }
-    /* Detach, Launch, Play: the requests those buttons send, in that order
-     * on one connection. The editor server answers them in order: its Detach
-     * has stopped the lane's servers and its play client (the link's close
-     * waits for them) before it reads the Launch, and Play waits for the
-     * lane's ports. For what a reload cannot swap into a running server (a
-     * new var). The Play restarts the play client a restart took down: the
-     * link itself attaches without it (a torirsserver answers its control
-     * link before anyone logs in; the "after a login" of 2026-11-11 no
-     * longer holds, maped-live-e2e). */
+    /* One request: the editor server runs the controlled restart -- the
+     * server tells its players, saves them and stops; the lane boots on the
+     * newest build; the play client logs back in at its saved tile
+     * (torirs_maped_submit.c). It was Detach, Launch, Play from here, and the
+     * players were not told and their play client was not watched back. */
     playing = self->model.play_state == TORIRSMAPED_PLAY_ONLINE || self->model.play_state == TORIRSMAPED_PLAY_STARTING
               || self->model.play_state == TORIRSMAPED_PLAY_LOGGED_OUT;
     memset(&payload, 0, sizeof(payload));
-    type = Editor_LiveEncodeDetach(&payload);
+    type = Editor_LiveEncodeRestartWorld(&payload);
     if( !live_send(ui, self, type, &payload) )
         return 0;
-    type = Editor_LiveEncodeAttach(&payload, 1, "", ToriRSChrome_Text(ui->chrome, self->input_ticket));
-    if( !live_send(ui, self, type, &payload) )
-        return 0;
-    if( playing )
-    {
-        type = Editor_LiveEncodePlay(&payload, TORIRSMAPED_PLAY_START);
-        if( !live_send(ui, self, type, &payload) )
-            return 0;
-    }
-    Editor_UiStatus(ui, playing ? "Restarting the lane's servers on the last build, and the play client with them"
-                                : "Restarting the lane's servers on the last build (Play starts a play client)");
+    Editor_UiStatus(ui, playing ? "Restart world: saving the players and restarting on the newest build"
+                                : "Restart world: restarting the server on the newest build");
     /* Its outcome replaces that sentence when the statuses settle it. */
     self->restart_watch = 1;
     self->restart_serial = self->model.status_serial;
     self->restart_seen_down = 0;
-    self->restart_deadline_ms = ui->chrome->now_ms + 90 * 1000;
+    self->restart_deadline_ms = ui->chrome->now_ms + 300 * 1000;
     /* The RUN line said "must restart": done now. It kept saying so after
      * the restart, which read as a restart that had not worked. */
     if( self->outcome_kind == EDITOR_LIVE_RUN_RESTART )
     {
         snprintf(self->outcome, sizeof(self->outcome),
-            "RUN done; the lane's servers restarted on that build, so all of it runs now.");
+            "Submit applied; the world restarted on that build, so all of it runs now.");
         self->outcome_kind = EDITOR_LIVE_RUN_DONE;
         self->shown_run_serial = -1;
     }
@@ -1090,7 +1146,7 @@ Editor_Live_RestartLane(struct EditorUi* ui)
     else if( self->outcome_kind == EDITOR_LIVE_RUN_NOT_APPLIED )
     {
         snprintf(self->outcome, sizeof(self->outcome),
-            "Restart lane: the lane's server boots on the RUN's new build; its changes run once it answers.");
+            "Restart world: the server boots on the Submit's new build; its changes run once it answers.");
         self->shown_run_serial = -1;
     }
     return 1;

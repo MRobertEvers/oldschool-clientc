@@ -38,6 +38,7 @@
 #include "torirsmaped/torirs_maped_view.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_accounts.h"
+#include "torirsmaped/torirs_maped_import.h"
 
 /*
  * TORIRS_MAPED_NO_EMBED: build the TCP half only.
@@ -598,6 +599,8 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_WORLD;
     if( request == TORIRSMAPED_REQ_LINKS )
         return TORIRSMAPED_FACT_LINKS;
+    if( request == TORIRSMAPED_REQ_IMPORT )
+        return TORIRSMAPED_FACT_IMPORT;
     /* Its answer is kept for Editor_HostMapEdRevconfigsTake: nobody waits. */
     if( request == TORIRSMAPED_REQ_REVCONFIG_LIST )
         return 0;
@@ -645,6 +648,7 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
+        { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
         { TORIRSMAPED_REQ_REVCONFIG_LIST, "REVCONFIG_LIST" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
@@ -1027,6 +1031,14 @@ link_close_graceful(int fd)
             break; /* the server closed: it has read everything */
     }
     remote_socket_close(fd);
+}
+#else
+/* The web build's link is the page's socket to its io_server (maped_web_open):
+ * no TCP option of its own to set. */
+static void
+link_nodelay(int fd)
+{
+    (void)fd;
 }
 #endif
 

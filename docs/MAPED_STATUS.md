@@ -7542,3 +7542,161 @@ average 10 to 90); the Windows full table is bound by test-live-reload and
 test-torirsserver-revconfig, each a boot of the real server content (~120-160 s
 alone on Windows, ~30 s in WSL), and the fast tier by the catalog and builder
 tests' reads of the content tree.
+
+## Importing a chunk (2026-12-13)
+
+Edit > Import chunk... copies a piece of another world's map into the open
+world, feature by feature (design doc "Importing a chunk from another
+revconfig"). The editor server does the work (`REQ_IMPORT`,
+`src/torirsmaped/torirs_maped_import.h`); the panel and the agent verbs
+`import_plan`, `import_apply` and `import_open` (docs/AGENT_API.md) ask it.
+
+What you choose:
+- Source world: any folder under `pack/`. A labelled revision (osrs243,
+  osrs1) is a fine source: it is only read. The source is read from its files
+  on disk, never from a running session or a build: its pack revconfig names
+  its configs and spawns folders, `pack/<src>/5_maps.pack` names the file
+  each square builds (its own `maps/<src>/m50_50`, or the base revision's
+  `maps/osrs243/m50_50`), and `pack/<src>/2_configs.client.pack` gives its
+  record ids.
+- Rectangle: absolute tiles, `x0,z0,x1,z1` with the end excluded, or a square
+  name (`m50_50`, the whole square), or From selection (the Rectangle tool's).
+  The panel snaps it to whole 8x8 zones by default; the server takes any tile
+  rectangle, because every layer is stored per tile, per placement or per
+  spawn row. At most 256 tiles a side.
+- Levels: any of 0 to 3.
+- Offset: whole zones only (multiples of 8 on each axis), as the design says,
+  so zone-keyed things the import lists but does not move still line up.
+  Rotation and mirroring are not supported.
+- Features: terrain heights, floors (underlay, overlay, shape, rotation),
+  tile settings (block, bridge, remove roof, visible below), locs, npc
+  spawns, obj spawns.
+
+Merge rules:
+- Terrain features replace the tiles of the rectangle (a tile holds one value).
+- Locs, npcs and objs: REPLACE (the default) takes the target's things of that
+  feature in the destination away first; ADD keeps them, drops an incoming
+  exact duplicate, and drops an incoming loc whose level, tile and shape the
+  target already fills. REPLACE deletes a row of the world's own edited spawn
+  file and hides a row of any other file (the generated dump, a feature's
+  `.spawn`) with a suppression row.
+- A loc belongs to the tile of its origin: one whose origin is inside comes
+  whole even when it reaches past the edge (the plan counts these as
+  "straddles the edge"); one whose origin is outside stays.
+
+Records. Locs are placed by id and spawns by name, and ids and records belong
+to a world. For every record the chunk uses, the source's and the target's
+content are compared (every `[name]` block of that type under each world's
+configs folders):
+- the same in both: nothing to decide (a loc id is remapped if the worlds
+  number it differently);
+- missing in the target: Copy (the record's client blocks become the world's
+  own file `configs/<world>/<name>.<type>`, pinned in
+  `configs/<world>/<type>.names` at the id the tree already binds the name to,
+  else the next pinned id; its placements use that id) or Skip (its placements
+  are left out). Its models, animations and sprites are not followed, and its
+  server sections are not copied: the plan says so;
+- different in the target: Keep (the target's record of that name) or Skip.
+  Copy is refused there: replacing a record the revision also states needs the
+  pack's except() line, which only the build writes today.
+- A floor id the target lacks keeps the target's floor on those tiles.
+
+Plan, then Import. Plan changes nothing: it lists per feature what comes in,
+what goes and what is dropped, and every problem with its choice (click a
+record row to cycle its choices; the panel plans again). Import applies
+exactly the plan shown: the server refuses if the plan it computes now
+differs (something was edited meanwhile). The import is ONE undo step through
+the editor's own edit path: Undo reverts all of it, Redo puts it back, the
+squares show unsaved, and nothing is written until Save. The first save of a
+square makes it the world's own (`maps/<world>/`).
+
+The import is a copy: later edits in the source world do not reach the
+target, and edits in the target do not reach the source ("Edits do not
+propagate"). Refused: a labelled revision as the target (its client half is
+its cache: use New from), a destination square the target does not have
+(make it first), a source that cannot be read. Not imported, and said so:
+the undecoded square layers (2.bin to 4.bin), multiway zones, scripts and
+triggers.
+
+Tests: `test-maped-import` (the pure planner and the world reader, no tree)
+and `test-import-edits` (an embedded server over a scratch tree: plan, apply,
+save, re-read, Undo + Save byte for byte, Redo, a stale plan, a frozen
+target).
+
+Import, part 2 (2026-12-13):
+- The panel: each thing feature's merge rule (replace / add) sits under its
+  checkbox; the plan's sentence and every problem wrap to the panel's width
+  (the whole answer also goes to the console); a record problem has a
+  "Choice: copy (click: skip)" button. While the panel is open the World view
+  outlines the destination (orange, "Import from <world>") and, when the
+  offset moves it, the source rectangle (blue).
+- The source list is the server's (REQ_IMPORT OP_WORLDS), not a listing of
+  pack/ on the window's machine.
+- Copy brings a record's server sections too: every block of it under the
+  source's server/scripts roots, written as the target's own overlay
+  `server/scripts/<world>/edited/<name>/configs/<name>.<type>`, as Copy to
+  new does. Models are still not followed.
+- Not done: a plan still runs on the server's thread, so in embed mode a
+  plan over real content blocks the window for about 3 s.
+
+Squares (2026-12-13):
+- A `//` comment line anywhere in a .jm2 or .jl2 is read as cachepack reads
+  it (skipped) and written back where it stood, so torirs_extras' ported
+  squares open, and open -> save keeps their provenance headers
+  (test-editor-jm2-notes). A comment above a loc that is deleted moves to the
+  end of the file; one above a tile that is cleared stays above the next line.
+- A world's first save of a square points its pack line at the world's copy
+  (`file("torirs/m50_50")` replaces `file("osrs243/m50_50")`): RUN and Submit
+  regenerate the pack anyway, but a build from the committed pack (a hand
+  `torirspack build`, torirsserver-servcache-<world>) read the old square.
+  tools/check_world_files.py, run first by check-pack-revconfigs, fails a pack
+  that names another file where the world has its own.
+
+## Submit: the queue, two scopes, outcomes, the controlled restart (2026-12-13)
+
+Package SB, the design's Build order step 3 (the pair folder per build was
+package H). RUN is called Submit in the editor (button, File menu, the agent's
+`file.submit`, `torirsmapedctl submit`); `run` stays as an alias for one
+release. docs/AGENT_API.md "Submit (was RUN)" has the verbs and the outcome
+sentences.
+
+- The queue lives in the editor server (src/torirsmaped/torirs_maped_submit.c):
+  one running job and at most one waiting; later requests supersede the
+  waiting one (wider scope, every flag). Every state is FACT_SUBMIT (181) to
+  every window. Cancel (REQ_SUBMIT_CANCEL 61) works while a job waits or
+  builds; the cancelled build's generation folder is removed.
+- Scopes: everything, and scripts only (REQ_SUBMIT 60 scope 1), which saves
+  only rs2 documents and refuses to leave other saved edits behind (handed
+  back to a window or the debugger, failed to the command line or an agent,
+  with the list). The pending lists are taken by what each job's snapshot
+  held: a square saved during a build stays owed to the next Submit (it was
+  cleared with the rest before).
+- Outcomes: applied live, restart needed (nothing applied; the reasons
+  named), applied by a restart, failed (the tool's first diagnostic), no
+  change, handed back.
+- The controlled restart (REQ_LIVE_RESTART 62; a Submit with the `restart`
+  flag does it at once when the outcome is restart needed): CTL_RESTART (10)
+  tells the players and stops the server through its own shutdown path (the
+  logout phase, which saves everyone); the editor boots the lane on the newest
+  generation, starts its play client again and waits for the players it had,
+  comparing their tiles. Restart lane's Detach, Launch, Play from the window
+  is replaced by that one request.
+- Tests: test-live-editor (the mock control peer now takes CTL_RESTART and
+  "saves" its players across it): the queue (four presses during a build give
+  two builds), cancel of a waiting and of a building job, scripts only off a
+  world and with a saved spawn pending, restart needed with and without the
+  restart, Restart world bringing a player back at its tile. maped-live-e2e:
+  parts `queue` (three Submits at once) and `scripts`, and `restart` now runs
+  the controlled restart with the bot logged in.
+- The game server prepares a server-cache reload OFF the tick thread
+  (torirs_server_servcache_reload.c; its header comment states the locking
+  rule): a worker takes the pair's locks, opens and checks the new folders,
+  diffs them, loads and checks the shadow script table and opens the client
+  cache; the tick copies the running reference tables when the job starts and
+  later does only the swaps, the CACHE_INVALIDATEs and the answer. The hand-off
+  is one flag (release/acquire); the tick never waits on a lock
+  (ToriRSServer_ReloadTickLockWaits() reads 0, and each answer says so with
+  the times). A CTL_RELOAD during a preparing one queues behind it. Measured on
+  maped-live-e2e (bot ticking every 200 ms): a script reload held the tick
+  1243 ms before, 100 ms after (longest tick 201 ms); a square reload 1250 ms
+  before, 28 ms after (longest tick 202 ms). Spawn staging stays on the tick.

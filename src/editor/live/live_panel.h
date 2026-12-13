@@ -41,6 +41,11 @@ Editor_LivePanelModel(struct EditorUi* ui);
 int
 Editor_Live_Run(struct EditorUi* ui);
 
+/** Submit scripts only (torirs_maped_build.h "Submit"): save the rs2
+ *  documents, build, reload the server's scripts. As Editor_Live_Run. */
+int
+Editor_Live_SubmitScripts(struct EditorUi* ui);
+
 /** Restart lane (the Live panel's button, File > Restart lane): the lane
  *  this editor launched is stopped and started again on its last build --
  *  what a RUN that added a var asks for -- and a play client that was

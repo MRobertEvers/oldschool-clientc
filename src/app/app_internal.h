@@ -2237,6 +2237,38 @@ app_world_tile_mark_end(struct App* app);
 void
 app_world_tile_marks_place(struct App* app);
 
+/* The in-scene tile markers under a renderer that draws END_3D's world
+ * overlay (App_SetRendererWorldOverlay): staged as world geometry -- a wash on
+ * the tile's plane and its border as ribbons -- instead of 2D polygons, which
+ * a GPU renderer cannot place between the ground and what stands on it (it
+ * skips 2D draws inside the 3D pass). Emptied with the overlay list
+ * (app_build_entity_overlays) and merged into the payload every frame by
+ * app_map_editor_world_overlay. `fill_argb`'s alpha is the wash's; a
+ * `line_width` of 0 draws no border. */
+void
+app_world_overlay_marks_reset(void);
+void
+app_world_overlay_mark_tile(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int plane_y,
+    uint32_t fill_argb,
+    uint32_t line_argb,
+    int line_width);
+void
+app_world_overlay_marks(
+    struct ToriRS_WorldOverlayVertex const** out_fills,
+    int* out_fill_count,
+    struct ToriRS_WorldOverlayVertex const** out_lines,
+    int* out_line_count);
+/* TORIRS_TEST_TILE_MARK=<x>,<z>[,<level>]: stage one in-scene marker on that
+ * absolute tile every frame through the plugins' draw_tile, for a photograph
+ * of the path no offline session triggers (a cache highlight group without
+ * always-on-top). app_plugin_bridge.c. */
+void
+app_plugin_test_tile_mark(struct App* app);
+
 /* Whether an actor's overhead chat line is up (what app_overlay_build_chat
  * draws, and what lifts the overhead stack above it). */
 bool
