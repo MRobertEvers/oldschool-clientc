@@ -584,6 +584,30 @@ cmd_new(
  * loop must never wait on it), so a watcher sleeps between drains instead of
  * asking the transport for a blocking read it does not offer.
  */
+/**
+ * Publish one Client state key and return once the server has applied it.
+ *
+ * STATE_SET is fire and forget, and this process exits right after it. Closing
+ * a socket that still holds unread facts (the greeting's lane state, the
+ * Client's broadcasts) resets the connection, and a reset discards what this
+ * side had not yet sent: the STATE_SET's payload, held back by Nagle behind
+ * its header, never reached the server (test-torirsmaped-daemon lost 2 to 4
+ * of its sync checks under load, the server reading the 8-byte header and
+ * then ECONNRESET). A STATE_SYNC round trip after it is answered only once
+ * the server has handled every earlier request of this connection, in order.
+ */
+static int
+publish_state(
+    struct EditorHost* host,
+    uint32_t key,
+    const int32_t* values,
+    int count)
+{
+    if( !Editor_HostMapEdStateSet(host, key, values, count) )
+        return 0;
+    return Editor_HostMapEdStateSync(host) >= 0;
+}
+
 static int
 cmd_watch(
     struct EditorHost* host,
@@ -2779,17 +2803,14 @@ main(
         /* Values per TORIRSMAPED_STATE_SELECTION: kind 1 is terrain, and the
          * tile is ABSOLUTE — a controller has no scene to measure against. */
         int32_t values[7] = { 1, atoi(args[0]), atoi(args[1]), atoi(args[2]), -1, -1, -1 };
-        result = Editor_HostMapEdStateSet(&host, TORIRSMAPED_STATE_SELECTION, values, 7)
-                     ? 0
-                     : 1;
+        result = publish_state(&host, TORIRSMAPED_STATE_SELECTION, values, 7) ? 0 : 1;
         if( !result )
             printf("published selection %s %s level %s\n", args[0], args[1], args[2]);
     }
     else if( strcmp(command, "tool") == 0 && arg_count >= 1 )
     {
         int32_t values[1] = { atoi(args[0]) };
-        result =
-            Editor_HostMapEdStateSet(&host, TORIRSMAPED_STATE_TOOL, values, 1) ? 0 : 1;
+        result = publish_state(&host, TORIRSMAPED_STATE_TOOL, values, 1) ? 0 : 1;
         if( !result )
             printf("published tool %s\n", args[0]);
     }
