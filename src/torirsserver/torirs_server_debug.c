@@ -346,36 +346,28 @@ player_named(
     return NULL;
 }
 
-/** A state's player slot as a pid, or -1. The VM stores the pointer the host
- *  gave it, which is always into srv->players. */
+/** A state's player slot as a pid, or -1: none, or (held or parked) the pid
+ *  now belongs to another login (ToriRSServer_ScriptStatePlayer). */
 static int
 state_player_pid(
     struct ToriRSServer* srv,
     struct SSVM_State* state,
     int which)
 {
-    struct ToriRSServerPlayer* p =
-        (struct ToriRSServerPlayer*)state->active[SSVM_ENT_PLAYER][which];
+    struct ToriRSServerPlayer* p = ToriRSServer_ScriptStatePlayer(srv, state, which);
 
-    if( !p || p < srv->players || p >= srv->players + TORIRSSERVER_PLAYER_MAX )
-        return -1;
-    return (int)(p - srv->players);
+    return p ? (int)(p - srv->players) : -1;
 }
 
+/** A state's npc slot, or -1: none, or (held or parked) the slot now holds
+ *  another npc than the one it held (ToriRSServer_ScriptStateNpcSlot). */
 static int
 state_npc_slot(
     struct ToriRSServer* srv,
     struct SSVM_State* state,
     int which)
 {
-    struct ToriRSServerNpc* n;
-
-    if( which == SSVM_PRIMARY && state->host_tag > 0 )
-        return (int)state->host_tag - 1;
-    n = (struct ToriRSServerNpc*)state->active[SSVM_ENT_NPC][which];
-    if( !n || n < srv->npcs || n >= srv->npcs + TORIRSSERVER_NPC_MAX )
-        return -1;
-    return (int)(n - srv->npcs);
+    return ToriRSServer_ScriptStateNpcSlot(srv, state, which);
 }
 
 static int
@@ -638,8 +630,9 @@ script_thread_rehold(
      * [oploc1,bank_booth] stops the booth's zone as well as the player's. */
     if( state->active[SSVM_ENT_LOC][SSVM_PRIMARY] )
     {
-        const struct ToriRSServerSceneLoc* loc =
-            ToriRSServer_ScriptLocResolve(srv, state->active[SSVM_ENT_LOC][SSVM_PRIMARY]);
+        /* By tile and type, not scene slot: a square rebuilt under the halt
+         * does not move the hold onto another loc. */
+        const struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptStateLoc(srv, state, SSVM_PRIMARY);
 
         if( loc )
             hold_tile(dbg, &fresh, loc->x, loc->z, loc->level);
@@ -1474,7 +1467,9 @@ thread_name(
         struct ToriRSServerNpc* n = npc_at(srv, state_npc_slot(srv, s, SSVM_PRIMARY));
         const char* entry = s->frames[0].script && s->fp > 0 ? s->frames[0].script->name
                                                              : (s->script ? s->script->name : "?");
-        const char* parked = s->execution == SSVM_DEBUG_HALTED ? "" : " (parked)";
+        const char* parked = ToriRSServer_ScriptsSubjectRemoved(s) ? " (subject removed)"
+                             : s->execution == SSVM_DEBUG_HALTED ? ""
+                                                                 : " (parked)";
 
         if( n )
             snprintf(out, cap, "%s · npc #%d @ %d,%d,%d%s", entry, (int)(n - srv->npcs), n->x, n->z,
@@ -3121,6 +3116,17 @@ handle_run(
                         "this script is parked on a delay or a dialogue: it runs when its zone does");
         return;
     }
+    /* Its subject was freed under the halt: a step would run its next
+     * statement against nothing. Continue ends it with the reason. */
+    if( mode != SSVM_STEP_NONE && ToriRSServer_ScriptsSubjectRemoved(dbg->threads[slot].state) )
+    {
+        char why[320];
+
+        snprintf(why, sizeof(why), "%s: stepping is refused; Continue ends the script",
+                 ToriRSServer_ScriptsSubjectRemoved(dbg->threads[slot].state));
+        simple_response(dbg, seq, command, 0, why);
+        return;
+    }
     begin_response(dbg, seq, command, 1, NULL);
     if( mode == SSVM_STEP_NONE )
         ToriRSServer_DJsonBoolOut(&dbg->msg, "allThreadsContinued", 0);
@@ -4583,6 +4589,54 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
     {
         dbg->drop_after_send = 0;
         client_drop(dbg, "debug client gave the wrong token");
+    }
+}
+
+void
+ToriRSServer_DebugSubjectRemoved(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int slot;
+
+    assert(state);
+    assert(state->dbg.subject_removed);
+    if( !dbg )
+        return;
+    slot = thread_slot_by_state(dbg, state);
+    if( slot < 0 )
+        return;
+    console(dbg, "thread %u (%s): %s; stepping is refused and Continue ends it", dbg->threads[slot].id,
+            state->script ? state->script->name : "?", ToriRSServer_ScriptsSubjectRemoved(state));
+    dbg->state_dirty = 1;
+}
+
+void
+ToriRSServer_DebugPlayerGone(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int pid;
+
+    assert(dbg);
+    assert(player);
+    pid = (int)(player - srv->players);
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        struct DbgThread* t = &dbg->threads[i];
+
+        if( t->kind != DBG_THREAD_SCRIPT || t->state->host_running )
+            continue;
+        if( !(t->owner_pid == pid && t->owner_gen == player->login_generation) &&
+            ToriRSServer_ScriptStatePlayer(srv, t->state, SSVM_PRIMARY) != player )
+            continue;
+        console(dbg, "%s: its player %s logged out; released",
+                t->state->script ? t->state->script->name : "?", player->display_name);
+        /* Out of every seat it may still be parked in (its npc's, the
+         * player's), then released: on_state_released frees the thread. */
+        ToriRSServer_ScriptsDiscardState(srv, t->state);
     }
 }
 

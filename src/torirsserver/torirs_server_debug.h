@@ -248,4 +248,68 @@ ToriRSServer_ScriptsDebugStart(
     char* why,
     size_t why_size);
 
+/* ---- what a held state still names (torirs_server_scripts.c) ---------- */
+
+struct ToriRSServerSceneLoc;
+
+/**
+ * The npc slot a state names as `which` (SSVM_PRIMARY: `host_tag`;
+ * SSVM_SECONDARY: its pointer), or -1 when none -- or when the state is
+ * suspended and that slot now holds a different life of an npc than the one
+ * it held (slot reused, or an npc respawned in place). The slot may be
+ * inactive; the caller asks that. For thread names, holds and variables.
+ */
+int
+ToriRSServer_ScriptStateNpcSlot(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/** The logged-in player a state names as `which`, or NULL: none, logged
+ *  out, or (suspended) the pid now belongs to another login. */
+struct ToriRSServerPlayer*
+ToriRSServer_ScriptStatePlayer(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/** The live loc a state names as `which`, or NULL. A suspended state's loc
+ *  is looked up by tile, level, shape and type, never by a scene slot, so a
+ *  square rebuilt under it answers the same loc or none. */
+struct ToriRSServerSceneLoc*
+ToriRSServer_ScriptStateLoc(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/**
+ * Why a held thread can no longer run, or NULL: "subject removed: npc #12
+ * (type 3105) was removed" when the entity it works on was freed under the
+ * halt. Such a thread keeps its stack and variables; a step must be refused,
+ * and Continue ends it with that reason (SSVM_DebugState.subject_removed).
+ */
+const char*
+ToriRSServer_ScriptsSubjectRemoved(const struct SSVM_State* state);
+
+/* ---- in torirs_server_debug.c: cleanup that needs no DAP client --------- */
+
+/** `state`, a held thread, lost its subject: say so in the Debug Console and
+ *  have every client refresh its threads. The caller marked the state. */
+void
+ToriRSServer_DebugSubjectRemoved(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state);
+
+/**
+ * `player` is logging out (ToriRSServer_WorldRemovePlayer): release every
+ * thread held for that login -- its owner, or its primary player -- whether
+ * or not a DAP client is attached. An in-game Debug-break holds threads with
+ * no VS Code at all, and the next login on the same pid must not inherit one.
+ * The caller tests `srv->debug`.
+ */
+void
+ToriRSServer_DebugPlayerGone(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player);
+
 #endif

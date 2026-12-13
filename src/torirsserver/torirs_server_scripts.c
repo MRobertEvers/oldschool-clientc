@@ -61,6 +61,7 @@
  * gen_jingle_lengths.py. */
 #include "torirs_server_jingle_lengths.gen.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <sys/stat.h>
@@ -480,20 +481,24 @@ scripts_reserved_queue_violations(const struct SSVM_Provider* provider);
  * since it reads the only places a parked state can live.
  *
  * A state started before the swap finishes on the old code -- the dialogue the
- * player was in plays to its end as it was written -- and a gosub it makes is
- * resolved by id through the env, i.e. in the new table. That is safe because
- * ids are stable across an incremental build and the build recompiled every
- * caller (contract points 2 and 4), and it is checked here: a reload whose
- * table names an id differently from the running one is a renumbered pack and
- * is refused.
+ * player was in plays to its end as it was written -- and so does every gosub
+ * and jump it makes: the state resolves calls in the table it started under
+ * (`SSVM_State.provider`), never in the env's. A caller compiled against the
+ * old table that called the new callee of the same id would push the old
+ * argument list at a new signature and skew or underflow the stack. So a
+ * retired table is held for as long as any state started under it lives, not
+ * only while one has a frame in it. A reload whose table names an id
+ * differently from the running one is still a renumbered pack and is refused:
+ * the debugger and the queues name scripts by id across the swap.
  *
  * File-static and keyed by server, not fields on `struct ToriRSServer`
  * (torirs_server.h is closed to this change): a process holds one world, or a
- * selftest's one world at a time, and the tables are sized well past that.
+ * selftest's one world at a time. The retired list grows: a forgotten held
+ * thread or an open dialogue pins its table for as long as it waits, and that
+ * must never make the next reload fail.
  */
 enum
 {
-    SCRIPTS_RETIRED_MAX = 16,
     SCRIPTS_STAMP_MAX = 8,
 };
 
@@ -514,7 +519,8 @@ struct ScriptsStamp
     long long idx_mtime;
 };
 
-static struct ScriptsRetired g_scripts_retired[SCRIPTS_RETIRED_MAX];
+static struct ScriptsRetired* g_scripts_retired;
+static int g_scripts_retired_cap;
 static struct ScriptsStamp g_scripts_stamps[SCRIPTS_STAMP_MAX];
 
 static int
@@ -636,13 +642,16 @@ script_in_provider(
            script < provider->scripts + provider->count;
 }
 
-/* Does this state still execute (or return into) code of `provider`? */
+/* Does this state still execute (or return into) code of `provider`, or
+ * resolve its calls there (it started under it)? */
 static int
 state_on_provider(
     const struct SSVM_State* state,
     const struct SSVM_Provider* provider)
 {
     assert(state);
+    if( state->provider == provider )
+        return 1;
     if( script_in_provider(state->script, provider) )
         return 1;
     for( int f = 0; f < state->fp && f < SSVM_MAX_FRAMES; f++ )
@@ -652,34 +661,48 @@ state_on_provider(
 }
 
 /* Every place a state outlives the call that started it, i.e. every holder
- * ToriRSServer_ScriptsFree has to clear (discard_parked_state). */
+ * ToriRSServer_ScriptsFree has to clear (discard_parked_state): how many
+ * states pin `provider`, stopping at `stop_at` (1 answers "is it held"). A
+ * state parked in two seats at once (a held thread still on its npc) counts
+ * once per seat: the number is for a person to read, not a refcount. */
+static int
+provider_pins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Provider* provider,
+    int stop_at)
+{
+    int pins = 0;
+
+    /* An empty slot (no command running, nobody parked, a free queue entry)
+     * holds nothing: tested here, where that is known, never passed on. */
+    if( srv->script_command_state && state_on_provider(srv->script_command_state, provider) )
+        pins++;
+    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX && pins < stop_at; i++ )
+        if( srv->players[i].active_script &&
+            state_on_provider(srv->players[i].active_script, provider) )
+            pins++;
+    for( int i = 0; i < TORIRSSERVER_NPC_MAX && pins < stop_at; i++ )
+        if( srv->npcs[i].active_script && state_on_provider(srv->npcs[i].active_script, provider) )
+            pins++;
+    for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX && pins < stop_at; i++ )
+        if( srv->world_queue[i].state && state_on_provider(srv->world_queue[i].state, provider) )
+            pins++;
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv) && pins < stop_at; i++ )
+    {
+        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
+
+        if( held && state_on_provider(held, provider) )
+            pins++;
+    }
+    return pins;
+}
+
 static int
 provider_held(
     const struct ToriRSServer* srv,
     const struct SSVM_Provider* provider)
 {
-    /* An empty slot (no command running, nobody parked, a free queue entry)
-     * holds nothing: tested here, where that is known, never passed on. */
-    if( srv->script_command_state && state_on_provider(srv->script_command_state, provider) )
-        return 1;
-    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
-        if( srv->players[i].active_script &&
-            state_on_provider(srv->players[i].active_script, provider) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
-        if( srv->npcs[i].active_script && state_on_provider(srv->npcs[i].active_script, provider) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX; i++ )
-        if( srv->world_queue[i].state && state_on_provider(srv->world_queue[i].state, provider) )
-            return 1;
-    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
-    {
-        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
-
-        if( held && state_on_provider(held, provider) )
-            return 1;
-    }
-    return 0;
+    return provider_pins(srv, provider, 1) > 0;
 }
 
 static void
@@ -695,7 +718,7 @@ ToriRSServer_ScriptsRetireSweep(struct ToriRSServer* srv)
     int still = 0;
 
     assert(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
     {
         struct ScriptsRetired* retired = &g_scripts_retired[i];
 
@@ -721,17 +744,37 @@ ToriRSServer_ScriptsRetiredCount(const struct ToriRSServer* srv)
     int count = 0;
 
     assert(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
         if( g_scripts_retired[i].srv == srv && g_scripts_retired[i].provider )
             count++;
     return count;
+}
+
+int
+ToriRSServer_ScriptsRetiredPins(
+    const struct ToriRSServer* srv,
+    int index)
+{
+    int seen = 0;
+
+    assert(srv);
+    assert(index >= 0);
+    assert(index < ToriRSServer_ScriptsRetiredCount(srv));
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
+    {
+        if( g_scripts_retired[i].srv != srv || !g_scripts_retired[i].provider )
+            continue;
+        if( seen++ == index )
+            return provider_pins(srv, g_scripts_retired[i].provider, INT_MAX);
+    }
+    return 0;
 }
 
 /* The world is going: nothing can be parked on any generation any more. */
 static void
 scripts_retired_free_all(const struct ToriRSServer* srv)
 {
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
     {
         if( g_scripts_retired[i].srv != srv || !g_scripts_retired[i].provider )
             continue;
@@ -791,24 +834,23 @@ script_same(
 }
 
 /* A free retired slot for the running table, after sweeping what is free
- * already (so a run of reloads with nobody parked does not walk into the
- * cap); -1 with `why` when every slot still has parked instances. */
+ * already; the list grows when every slot still has instances on it. */
 static int
-scripts_retired_slot(
-    struct ToriRSServer* srv,
-    char* why,
-    size_t why_cap)
+scripts_retired_slot(struct ToriRSServer* srv)
 {
+    int old_cap = g_scripts_retired_cap;
+
     ToriRSServer_ScriptsRetireSweep(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
         if( !g_scripts_retired[i].provider )
             return i;
-    if( why )
-        snprintf(why, why_cap,
-                 "%d earlier script tables still have parked instances on them; "
-                 "not loading another",
-                 (int)SCRIPTS_RETIRED_MAX);
-    return -1;
+    g_scripts_retired_cap = old_cap ? old_cap * 2 : 16;
+    g_scripts_retired = (struct ScriptsRetired*)realloc(
+        g_scripts_retired, (size_t)g_scripts_retired_cap * sizeof(*g_scripts_retired));
+    assert(g_scripts_retired);
+    memset(g_scripts_retired + old_cap, 0,
+           (size_t)(g_scripts_retired_cap - old_cap) * sizeof(*g_scripts_retired));
+    return old_cap;
 }
 
 /* A loaded shadow table against the running one: 1 with `*out_changed` when
@@ -873,11 +915,11 @@ static void
 scripts_swap(
     struct ToriRSServer* srv,
     struct SSVM_Provider* shadow,
-    int slot,
     int changed,
     const char* from)
 {
     struct SSVM_Provider* old = srv->scripts;
+    int slot = scripts_retired_slot(srv);
 
     srv->scripts = shadow;
     srv->script_env->provider = shadow;
@@ -906,7 +948,6 @@ ToriRSServer_ScriptsReload(
     struct SSVM_Error err;
     int loaded;
     int changed = 0;
-    int retired_slot;
 
     assert(srv);
     assert(dir);
@@ -945,10 +986,6 @@ ToriRSServer_ScriptsReload(
         return first > 0;
     }
 
-    retired_slot = scripts_retired_slot(srv, why, why_cap);
-    if( retired_slot < 0 )
-        return 0;
-
     shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
                                                    sizeof(struct SSVM_Provider));
     assert(shadow);
@@ -971,7 +1008,7 @@ ToriRSServer_ScriptsReload(
         scripts_provider_destroy(shadow);
         return 0;
     }
-    scripts_swap(srv, shadow, retired_slot, changed, dir);
+    scripts_swap(srv, shadow, changed, dir);
     scripts_stamp_record(srv, dir);
     if( out_changed )
         *out_changed = changed;
@@ -1003,8 +1040,6 @@ ToriRSServer_ScriptsReloadPrepare(
      * cache, which the reload is about to make this one. */
     if( !srv->scripts_ok )
         return 1;
-    if( scripts_retired_slot(srv, why, why_cap) < 0 )
-        return 0;
     shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
                                                    sizeof(struct SSVM_Provider));
     assert(shadow);
@@ -1039,17 +1074,11 @@ ToriRSServer_ScriptsReloadCommit(
     int changed,
     const char* from)
 {
-    int slot;
-
     assert(srv);
     assert(shadow);
     assert(from);
     assert(srv->scripts_ok);
-    slot = scripts_retired_slot(srv, NULL, 0);
-    /* Prepare found one free in this tick, and nothing retires a table
-     * between the two. */
-    assert(slot >= 0);
-    scripts_swap(srv, shadow, slot, changed, from);
+    scripts_swap(srv, shadow, changed, from);
 }
 
 void
@@ -1801,6 +1830,100 @@ ToriRSServer_ScriptsReleaseState(
         release_parked(srv, state);
 }
 
+void
+ToriRSServer_ScriptsDiscardState(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    assert(srv);
+    assert(state);
+    /* Ended from outside while it is on the C stack would free it under
+     * SSVM_Execute. */
+    assert(!state->host_running);
+    discard_parked_state(srv, state);
+}
+
+static int debug_holds(const struct ToriRSServer* srv, const struct SSVM_State* state);
+static int script_npc_slot_raw(const struct ToriRSServer* srv, const struct SSVM_State* state, int which);
+
+/*
+ * The entity a held thread works on is gone: the thread stays held, readable,
+ * and ends on its next run with `why` -- delivered by SSVM_Execute the way an
+ * error the debugger held is (docs/SCRIPT_DEBUGGER.md "halt on error"). Not
+ * stepped: a step would run its next statement against nothing.
+ */
+static void
+script_subject_removed(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state,
+    const char* why)
+{
+    if( state->dbg.subject_removed )
+        return;
+    state->dbg.subject_removed = 1;
+    snprintf(state->err.message, sizeof(state->err.message), "subject removed: %s", why);
+    state->err.script_id = state->script ? state->script->id : -1;
+    /* Held before pc + 1: that is the statement it would have run. */
+    state->err.offset = state->pc + 1;
+    ToriRSServer_DebugSubjectRemoved(srv, state);
+}
+
+const char*
+ToriRSServer_ScriptsSubjectRemoved(const struct SSVM_State* state)
+{
+    assert(state);
+    return state->dbg.subject_removed ? state->err.message : NULL;
+}
+
+void
+ToriRSServer_ScriptsNpcFreed(
+    struct ToriRSServer* srv,
+    int slot)
+{
+    struct ToriRSServerNpc* npc;
+    struct SSVM_State* own;
+    char why[128];
+
+    assert(srv);
+    assert(slot >= 0);
+    assert(slot < TORIRSSERVER_NPC_MAX);
+    npc = &srv->npcs[slot];
+    snprintf(why, sizeof(why), "npc #%d (type %d) was removed", slot, npc->type);
+
+    /*
+     * Its own parked script goes with it. The seat used to be left holding the
+     * state, and the next spawn into the slot memset the pointer away: a leak,
+     * or -- for a static npc that respawns in place -- an `npc_delay` that
+     * woke up in the npc's next life. Except:
+     *   - the script running now (an `npc_del` of its own npc): it is on the C
+     *     stack, and run_or_park decides what becomes of it when it returns;
+     *   - a state the debugger holds: it stays a thread, marked below.
+     */
+    own = npc->active_script;
+    if( own )
+    {
+        npc->active_script = NULL;
+        if( !own->host_running && !debug_holds(srv, own) )
+            SSVM_StateRelease(own);
+    }
+
+    /* Every held thread whose subject this npc was, its own included. The
+     * rest -- a player's parked dialogue, a world_delay -- that only named it
+     * find nothing there when they run (script_handles_check). */
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
+    {
+        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
+
+        if( !held || held->host_running || held->execution != SSVM_DEBUG_HALTED )
+            continue;
+        if( script_npc_slot_raw(srv, held, SSVM_PRIMARY) != slot )
+            continue;
+        if( held->host_stamped && held->host_gen[SSVM_ENT_NPC][SSVM_PRIMARY] != npc->generation )
+            continue;
+        script_subject_removed(srv, held, why);
+    }
+}
+
 /*
  * `Player.canAccess()` — may the engine hand this player a script right now?
  *
@@ -2046,6 +2169,9 @@ say_deferred_flush(struct ToriRSServer* srv)
         ToriRSServer_WorldSetActive(srv, saved);
 }
 
+static void script_handles_stamp(struct ToriRSServer* srv, struct SSVM_State* state);
+static void script_handles_check(struct ToriRSServer* srv, struct SSVM_State* state);
+
 static enum SSVM_Exec
 script_execute(
     struct ToriRSServer* srv,
@@ -2066,6 +2192,10 @@ script_execute(
      */
     state->dbg.unhaltable = !haltable || srv->script_command_state != NULL;
 
+    /* A state that waited runs on the entities it held, or on nothing: never
+     * on whatever took their slots (script_handles_check). */
+    script_handles_check(srv, state);
+    state->host_running++;
     if( srv->script_random_pinned )
         status = SSVM_Execute(state);
     else
@@ -2081,6 +2211,9 @@ script_execute(
         if( outer )
             srv->script_env->rng = outer->script;
     }
+    state->host_running--;
+    if( status != SSVM_FINISHED && status != SSVM_ABORTED )
+        script_handles_stamp(srv, state);
     if( !srv->script_command_state && srv->say_deferred_count > 0 )
         say_deferred_flush(srv);
     return status;
@@ -2247,6 +2380,19 @@ run_or_park(struct ToriRSServer* srv, struct SSVM_State* state)
             fprintf(stderr, "torirsserver: npc_delay with no active npc\n");
             SSVM_StateRelease(state);
             return 0;
+        }
+        /* Its npc was removed while it ran (its own `npc_del`, or a removal
+         * it caused): the npc takes no more turns, so the wait would never
+         * end -- and an npc that respawns in place would wake it in its next
+         * life. The removal already gave up the seat
+         * (ToriRSServer_ScriptsNpcFreed). */
+        if( !srv->npcs[slot].active )
+        {
+            fprintf(stderr, "torirsserver: %s: npc_delay on npc %d, which was removed; the script "
+                            "ends\n",
+                    state->script ? state->script->name : "?", slot);
+            release_parked(srv, state);
+            return 1;
         }
         if( srv->npcs[slot].active_script && srv->npcs[slot].active_script != state )
         {
@@ -5932,6 +6078,277 @@ ToriRSServer_ScriptLocReadable(struct SSVM_State* state)
 {
     assert(state);
     return script_active_loc_readable(state);
+}
+
+/* ------------------------------------------------------------------ */
+/* The identity of what a suspended script holds                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A suspended state keeps handles, not entities: the primary npc as a slot
+ * (`host_tag`), the secondary npc and both players as pointers into their
+ * pools, a loc as a scene slot or a zone key. Every one of those is a slot
+ * that another entity can take while the script waits -- an npc freed and its
+ * slot handed to a new spawn, a pid reused by the next login, a square
+ * reloaded under a halted zone so its scene slots name other locs. Resumed on
+ * the bare handle, the script acts on the stranger: talks as it, teleports it,
+ * deletes it.
+ *
+ * So when a state suspends (parks, or is held by the debugger) it stamps
+ * which life of each entity it held -- the npc slot's `generation`, the
+ * player's `login_generation` -- and the loc it named by what the loc IS
+ * (tile, level, shape, type), never by its scene slot. Before it runs again
+ * the stamps are checked: a handle whose entity is a different life now
+ * resolves to nothing, exactly as a handle to an empty slot does, and a loc is
+ * looked up again by its key. The stamp is taken at the suspend, not at each
+ * bind, because a slot cannot change hands during one synchronous run: npc and
+ * player slots are reaped only in phase cleanup (`pending_free`), after every
+ * script of the tick has run.
+ */
+enum
+{
+    SCRIPT_LOC_KEY_NONE = 0,
+    SCRIPT_LOC_KEY_LIVE = 1,
+    SCRIPT_LOC_KEY_DELETED = 2,
+};
+
+enum
+{
+    SCRIPT_LOC_KEY_STATE = 0,
+    SCRIPT_LOC_KEY_X,
+    SCRIPT_LOC_KEY_Z,
+    SCRIPT_LOC_KEY_LEVEL,
+    SCRIPT_LOC_KEY_SHAPE,
+    SCRIPT_LOC_KEY_ANGLE,
+    SCRIPT_LOC_KEY_ID,
+    SCRIPT_LOC_KEY_SIZE_X,
+    SCRIPT_LOC_KEY_SIZE_Z,
+};
+
+/* The pool index of a player pointer the host gave the VM, or -1. */
+static int
+script_player_pid(
+    const struct ToriRSServer* srv,
+    const void* entity)
+{
+    const struct ToriRSServerPlayer* p = (const struct ToriRSServerPlayer*)entity;
+
+    if( !p || p < srv->players || p >= srv->players + TORIRSSERVER_PLAYER_MAX )
+        return -1;
+    return (int)(p - srv->players);
+}
+
+/* The npc slot a state names as `which`, by the same rule `active_npc_slot`
+ * reads it: the primary through `host_tag`, the secondary through its
+ * pointer. -1 when none. Not generation-checked. */
+static int
+script_npc_slot_raw(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    const struct ToriRSServerNpc* n;
+
+    if( which == SSVM_PRIMARY && state->host_tag > 0 )
+        return (int)state->host_tag - 1;
+    n = (const struct ToriRSServerNpc*)state->active[SSVM_ENT_NPC][which];
+    if( !n || n < srv->npcs || n >= srv->npcs + TORIRSSERVER_NPC_MAX )
+        return -1;
+    return (int)(n - srv->npcs);
+}
+
+static void
+script_handles_stamp(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    for( int which = 0; which < 2; which++ )
+    {
+        int pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+        int slot = script_npc_slot_raw(srv, state, which);
+        void* loc_handle = state->active[SSVM_ENT_LOC][which];
+        int32_t* key = state->host_loc[which];
+
+        state->host_gen[SSVM_ENT_PLAYER][which] =
+            pid >= 0 ? srv->players[pid].login_generation : 0;
+        state->host_gen[SSVM_ENT_NPC][which] =
+            slot >= 0 && slot < TORIRSSERVER_NPC_MAX ? srv->npcs[slot].generation : 0;
+
+        memset(state->host_loc[which], 0, sizeof(state->host_loc[which]));
+        if( loc_handle )
+        {
+            const struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptLocResolve(srv, loc_handle);
+
+            key[SCRIPT_LOC_KEY_STATE] = SCRIPT_LOC_KEY_LIVE;
+            if( !loc )
+            {
+                /* Removed by this script's own `loc_del`: reads still answer
+                 * from what it removed (script_active_loc_readable). */
+                loc = script_deleted_loc_recall(loc_handle);
+                key[SCRIPT_LOC_KEY_STATE] = loc ? SCRIPT_LOC_KEY_DELETED : SCRIPT_LOC_KEY_NONE;
+            }
+            if( loc )
+            {
+                key[SCRIPT_LOC_KEY_X] = loc->x;
+                key[SCRIPT_LOC_KEY_Z] = loc->z;
+                key[SCRIPT_LOC_KEY_LEVEL] = loc->level;
+                key[SCRIPT_LOC_KEY_SHAPE] = loc->shape;
+                key[SCRIPT_LOC_KEY_ANGLE] = loc->angle;
+                key[SCRIPT_LOC_KEY_ID] = loc->loc_id;
+                key[SCRIPT_LOC_KEY_SIZE_X] = loc->size_x;
+                key[SCRIPT_LOC_KEY_SIZE_Z] = loc->size_z;
+            }
+        }
+    }
+    state->host_stamped = 1;
+}
+
+/* The live loc a stamped key names now: the same tile, level and shape AND
+ * the same type, found again through a zone-key handle (which reaches the
+ * scene and the ZoneMap alike), or NULL. `out_handle` gets that handle. */
+static struct ToriRSServerSceneLoc*
+script_loc_key_resolve(
+    struct ToriRSServer* srv,
+    const int32_t* key,
+    void** out_handle)
+{
+    void* handle = ToriRSServer_ScriptZoneLocHandle(key[SCRIPT_LOC_KEY_X], key[SCRIPT_LOC_KEY_Z],
+                                                    key[SCRIPT_LOC_KEY_LEVEL],
+                                                    key[SCRIPT_LOC_KEY_SHAPE]);
+    struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptLocResolve(srv, handle);
+
+    *out_handle = handle;
+    if( loc && loc->loc_id != key[SCRIPT_LOC_KEY_ID] )
+        return NULL;
+    return loc;
+}
+
+/* Before a suspended state runs again: every handle whose entity is not the
+ * one it held at the suspend now names nothing. */
+static void
+script_handles_check(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    static const uint32_t k_protected[2] = { SSVM_PTR_PROTECTED_PLAYER,
+                                              SSVM_PTR_PROTECTED_PLAYER2 };
+
+    if( !state->host_stamped )
+        return;
+    state->host_stamped = 0;
+    for( int which = 0; which < 2; which++ )
+    {
+        int pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+        int slot = script_npc_slot_raw(srv, state, which);
+        const int32_t* key = state->host_loc[which];
+
+        if( pid >= 0 && (!srv->players[pid].active ||
+                         srv->players[pid].login_generation != state->host_gen[SSVM_ENT_PLAYER][which]) )
+        {
+            SSVM_SetActive(state, SSVM_ENT_PLAYER, which, NULL);
+            SSVM_PointerRemove(state, k_protected[which]);
+        }
+        /* An empty slot of the same life keeps its handle: that is today's
+         * "the npc is gone" (`active_npc` answers NULL on an inactive slot)
+         * and what `active_npc_readable` reads inside the removal's tick. */
+        if( slot >= 0 && slot < TORIRSSERVER_NPC_MAX &&
+            srv->npcs[slot].generation != state->host_gen[SSVM_ENT_NPC][which] )
+        {
+            if( which == SSVM_PRIMARY )
+                state->host_tag = 0;
+            SSVM_SetActive(state, SSVM_ENT_NPC, which, NULL);
+        }
+        if( state->active[SSVM_ENT_LOC][which] )
+        {
+            void* handle = NULL;
+            struct ToriRSServerSceneLoc* live = NULL;
+
+            if( key[SCRIPT_LOC_KEY_STATE] != SCRIPT_LOC_KEY_NONE )
+                live = script_loc_key_resolve(srv, key, &handle);
+            if( live )
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, handle);
+            else if( key[SCRIPT_LOC_KEY_STATE] == SCRIPT_LOC_KEY_DELETED &&
+                     !ToriRSServer_ScriptLocResolve(srv, handle) )
+            {
+                /* Still removed, and nothing else stands there: the reads after
+                 * its `loc_del` answer from it under the new handle. */
+                struct ToriRSServerSceneLoc removed;
+
+                memset(&removed, 0, sizeof(removed));
+                removed.x = key[SCRIPT_LOC_KEY_X];
+                removed.z = key[SCRIPT_LOC_KEY_Z];
+                removed.level = key[SCRIPT_LOC_KEY_LEVEL];
+                removed.shape = key[SCRIPT_LOC_KEY_SHAPE];
+                removed.angle = key[SCRIPT_LOC_KEY_ANGLE];
+                removed.loc_id = key[SCRIPT_LOC_KEY_ID];
+                removed.size_x = key[SCRIPT_LOC_KEY_SIZE_X];
+                removed.size_z = key[SCRIPT_LOC_KEY_SIZE_Z];
+                script_deleted_loc_remember(handle, &removed);
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, handle);
+            }
+            else
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, NULL);
+        }
+    }
+}
+
+int
+ToriRSServer_ScriptStateNpcSlot(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    int slot;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    slot = script_npc_slot_raw(srv, state, which);
+    if( slot < 0 || slot >= TORIRSSERVER_NPC_MAX )
+        return -1;
+    if( state->host_stamped && srv->npcs[slot].generation != state->host_gen[SSVM_ENT_NPC][which] )
+        return -1;
+    return slot;
+}
+
+struct ToriRSServerPlayer*
+ToriRSServer_ScriptStatePlayer(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    int pid;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+    if( pid < 0 || !srv->players[pid].active )
+        return NULL;
+    if( state->host_stamped &&
+        srv->players[pid].login_generation != state->host_gen[SSVM_ENT_PLAYER][which] )
+        return NULL;
+    return &srv->players[pid];
+}
+
+struct ToriRSServerSceneLoc*
+ToriRSServer_ScriptStateLoc(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    void* handle;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    if( !state->active[SSVM_ENT_LOC][which] )
+        return NULL;
+    if( !state->host_stamped )
+        return ToriRSServer_ScriptLocResolve(srv, state->active[SSVM_ENT_LOC][which]);
+    if( state->host_loc[which][SCRIPT_LOC_KEY_STATE] != SCRIPT_LOC_KEY_LIVE )
+        return NULL;
+    return script_loc_key_resolve(srv, state->host_loc[which], &handle);
 }
 
 /*
