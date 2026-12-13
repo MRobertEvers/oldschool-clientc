@@ -929,6 +929,10 @@ struct EditorHost_CatalogRecord
     int field_count;
     struct EditorHost_CatalogRecordField* fields;
     void* storage;
+    /** The catalog's warm build, done of total (KiB), when the record was
+     *  asked with TORIRSMAPED_CATALOG_RECORD_NOWAIT; 0 of 0 otherwise. */
+    uint32_t progress_done;
+    uint32_t progress_total;
 };
 
 /**
@@ -948,6 +952,38 @@ Editor_HostMapEdCatalogRecord(
 /** NULL-tolerant. */
 void
 Editor_HostCatalogRecordFree(struct EditorHost_CatalogRecord* record);
+
+/**
+ * CATALOG_RECORD that never waits for the server's catalog build: the answer
+ * is the merged record (OK, ABSENT), or, while the warm build still runs,
+ * EDITOR_HOST_BUSY with `progress_done` of `progress_total` -- not a record,
+ * the asker shows the catalog is being read and asks again. A server without
+ * TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT gets the plain request (which waits
+ * there for the build, as it always did).
+ */
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordNoWait(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+/** The same, begun: take with Editor_HostMapEdCatalogRecordTake (0 while
+ *  pending). The server must have TORIRSMAPED_CAP_CATALOG. */
+uint32_t
+Editor_HostMapEdCatalogRecordBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name);
+
+int
+Editor_HostMapEdCatalogRecordTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogRecord* out_record);
 
 /** One FACT_CATALOG_USES row (torirs_maped_catalog.h): TORIRSMAPED_USE_*. */
 struct EditorHost_CatalogUse
@@ -1375,6 +1411,61 @@ Editor_HostMapEdCatalogSquaresTake(
     uint32_t ticket,
     enum EditorHost_Status* out_status,
     struct EditorHost_CatalogSquares* out_atlas);
+
+/* ---- edits that do not wait ----------------------------------------------
+ *
+ * CMD, UNDO and REDO as tickets whose answers the caller hears of IN STREAM
+ * ORDER, between the facts around them: the editor's history must know which
+ * echoes answer which of its own intents, and a poll after the drain is too
+ * late for that once two answers arrive in one pump. The hook runs inside the
+ * drain (Editor_HostMapEdDrainFacts), or, for an answer a pump without a sink
+ * read, at the same place of the stream in the next drain; like a fact
+ * handler it may take the ticket's status and begin requests, never wait.
+ * A request that fails or times out is heard of too.
+ *
+ * Ordering: the server answers one connection's requests in the order it
+ * read them, so edits apply in the order they were issued, whatever the
+ * caller polls; an Undo begun behind pending CMDs undoes after them.
+ */
+
+/** Hear of each notify request's end (CmdBegin, HistoryBegin); NULL stops. */
+void
+Editor_HostMapEdSetAnswerHook(
+    struct EditorHost* host,
+    void (*hook)(void* ctx, uint32_t ticket),
+    void* ctx);
+
+/**
+ * Send one CMD; its ticket's answer is a FACT_STATUS (Editor_HostMapEdStatusTake).
+ * `join` non-zero adds it to the run of CMDs the previous CmdBegin opened when
+ * that run is still the newest request and unanswered (the commands of one
+ * stroke): the run is one ticket, answered when its last command is, OK or
+ * the first refusal's status, with how many were refused as the extra. A
+ * 4096-tile fill is then one record, not 4096. 0 when the link is gone.
+ */
+uint32_t
+Editor_HostMapEdCmdBegin(
+    struct EditorHost* host,
+    const struct Editor_Cmd* command,
+    int join);
+
+/** UNDO (`redo` 0) or REDO, begun; the status's extra is the command count. */
+uint32_t
+Editor_HostMapEdHistoryBegin(
+    struct EditorHost* host,
+    int redo);
+
+/**
+ * The one deliberate wait: until `ticket` is answered, failed or timed out
+ * (1 when answered). For the few callers that must read a result in the same
+ * frame; reported like the shim's waits when it holds the window longer than
+ * TORIRS_MAPED_BLOCK_WARN_MS. Facts and answer marks that arrive meanwhile
+ * are kept, in order, for the next drain. The ticket stays the caller's.
+ */
+int
+Editor_HostMapEdWait(
+    struct EditorHost* host,
+    uint32_t ticket);
 
 /**
  * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the

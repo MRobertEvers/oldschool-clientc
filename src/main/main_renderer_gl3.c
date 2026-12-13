@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
 #include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_GL3)
 /* The OpenGL 3 back end: ToriPlatformSDL2_Renderer_GL3 on the client's frame. */
@@ -53,6 +54,9 @@ gl3_start(
          * that is what TORIRS_WORLD_DEPTH selects. Same contract as D3D9. */
         App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
         App_SetRendererAnimatesTextures(&host->app, true);
+        /* The depth kind draws the editor's collision layers as world
+         * geometry, depth-tested (gl3_ev_end_3d). */
+        App_SetRendererWorldOverlay(&host->app, ToriRS_RendererKindDrawsWorldOverlay(kind));
         return true;
 }
 

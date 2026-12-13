@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
 #include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_D3D9)
 /* The Direct3D 9 back end: ToriPlatformWin32_Renderer_D3D9 on the client's frame. */
@@ -50,7 +51,7 @@ d3d9_start(
         App_SetRendererAnimatesTextures(&host->app, true);
         /* The depth kind draws the editor's collision layers as world
          * geometry, depth-tested (d3d9_draw_world_overlay). */
-        App_SetRendererWorldOverlay(&host->app, depth);
+        App_SetRendererWorldOverlay(&host->app, ToriRS_RendererKindDrawsWorldOverlay(kind));
         return true;
 }
 

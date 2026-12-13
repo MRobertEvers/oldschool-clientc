@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""A world's pack names its own file wherever it has one.
+
+A world (pack/<world>/) states every file it builds, and its own copy of a
+group REPLACES the base revision's line: when `<kind>/<world>/<name>` exists
+(a map square the editor saved, maps/torirs/m50_50.jm2; a model; a sprite),
+the group's line in pack/<world>/<index>_<kind>.pack must say
+`file("<world>/<name>")` (or another file of the world's own, a redirect).
+A line still naming the revision's file (`file("osrs243/m50_50")`) means a
+build reads the OLD bytes and the edit silently does not appear: every build
+that does not regenerate the pack first (`torirspack build` by hand, the
+committed-pack server caches) would ship it.
+
+Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
+
+    python3 tools/check_world_files.py --content OSRS-Content/osrs-content [world ...]
+
+Exit 1, naming each stale line, when any is found; with no worlds named,
+every world under pack/ that has a folder of its own (configs/<w>/.revision).
+"""
+
+import argparse
+import os
+import re
+import sys
+
+# Index -> the kind folder a world's own files of it live in
+# (tools/pack_revconfig_init.py WORLD_KIND_DIRS, the generator's rule).
+KIND_DIRS = {0: "animsets", 1: "framemaps", 3: "interfaces", 4: "synth", 5: "maps",
+             6: "songs", 7: "models", 8: "sprites", 9: "textures", 10: "binary",
+             12: "scripts", 14: "samples", 15: "patches", 21: "dbindex"}
+
+LINE = re.compile(r'^\s*(\d+)\s*=\s*(\S+)(.*)$')
+FILE = re.compile(r'file\("([^"]+)"\)')
+
+
+def own_files(content, world, kind):
+    folder = os.path.join(content, kind, world)
+    if not os.path.isdir(folder):
+        return set()
+    return {e if os.path.isdir(os.path.join(folder, e)) else e.split(".", 1)[0]
+            for e in os.listdir(folder) if not e.startswith(".")}
+
+
+def check_world(content, world):
+    """[problem sentence] for one world."""
+    problems = []
+    pack_dir = os.path.join(content, "pack", world)
+    for index, kind in sorted(KIND_DIRS.items()):
+        own = own_files(content, world, kind)
+        if not own:
+            continue
+        packs = [f for f in os.listdir(pack_dir) if re.match(r"^%d_[^.]+\.pack$" % index, f)]
+        if not packs:
+            continue
+        path = os.path.join(pack_dir, packs[0])
+        with open(path, encoding="utf-8") as f:
+            for n, line in enumerate(f, 1):
+                m = LINE.match(line)
+                if not m or line.lstrip().startswith(";"):
+                    continue
+                name, rest = m.group(2), m.group(3)
+                if name not in own:
+                    continue
+                stated = FILE.search(rest)
+                if stated and stated.group(1).startswith(world + "/"):
+                    continue
+                problems.append(
+                    "pack/%s/%s:%d: %s has the world's own file %s/%s/%s, but the line names %s: a build "
+                    "would read the old file (regenerate: make -C src pack-revconfig-%s)"
+                    % (world, packs[0], n, name, kind, world, name,
+                       'file("%s")' % stated.group(1) if stated else "the cache's group", world))
+    return problems
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--content", required=True)
+    parser.add_argument("worlds", nargs="*")
+    args = parser.parse_args(argv)
+    worlds = args.worlds or sorted(
+        w for w in os.listdir(os.path.join(args.content, "pack"))
+        if os.path.isfile(os.path.join(args.content, "configs", w, ".revision")))
+    problems = []
+    for w in worlds:
+        problems += check_world(args.content, w)
+    for p in problems:
+        print("check_world_files: " + p)
+    print("check_world_files: %d world(s), %d stale line(s)" % (len(worlds), len(problems)))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

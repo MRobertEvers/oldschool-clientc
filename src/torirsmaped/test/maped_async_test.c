@@ -43,6 +43,21 @@ main(void)
 static int g_checks;
 static int g_failed;
 
+/* Every send() of this process, counted: a request is ONE send (header and
+ * payload together), never a header alone that a close could strand. */
+static int g_sends;
+
+ssize_t
+send(
+    int fd,
+    const void* data,
+    size_t length,
+    int flags)
+{
+    g_sends++;
+    return sendto(fd, data, length, flags, NULL, 0);
+}
+
 #define CHECK(cond, what)                                                                                              \
     do                                                                                                                 \
     {                                                                                                                  \
@@ -189,6 +204,63 @@ srv_read_request(int fd)
     return ToriRSMapEd_ReadU32(header);
 }
 
+/** Read exactly `length` bytes (a second at most). 1 when they came. */
+static int
+srv_read_exact(
+    int fd,
+    uint8_t* out,
+    size_t length)
+{
+    size_t got = 0;
+    struct pollfd pfd;
+
+    pfd.fd = fd;
+    pfd.events = POLLIN;
+    while( got < length )
+    {
+        ssize_t n;
+        if( poll(&pfd, 1, 1000) <= 0 )
+            return 0;
+        n = recv(fd, out + got, length - got, 0);
+        if( n <= 0 )
+            return 0;
+        got += (size_t)n;
+    }
+    return 1;
+}
+
+/** Accept a client that began connecting and answer its HELLO (no world). */
+static int
+srv_accept_hello(
+    struct EditorHost* host,
+    int listener,
+    uint32_t caps)
+{
+    int server = accept(listener, NULL, NULL);
+    uint8_t hello[16];
+    int ready = 0;
+
+    if( server < 0 )
+    {
+        printf("maped_async_test: accept failed\n");
+        exit(1);
+    }
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_HELLO, "accept: HELLO first");
+    ToriRSMapEd_WriteU32(hello, TORIRSMAPED_PROTO_VERSION);
+    ToriRSMapEd_WriteU32(hello + 4, 1);
+    ToriRSMapEd_WriteU32(hello + 8, 9);
+    ToriRSMapEd_WriteU32(hello + 12, caps);
+    srv_frame(server, TORIRSMAPED_FACT_HELLO, hello, sizeof(hello));
+    for( int i = 0; i < 200 && ready == 0; i++ )
+    {
+        ready = Editor_HostMapEdConnectPoll(host);
+        if( ready == 0 )
+            sleep_ms(5);
+    }
+    CHECK(ready == 1, "accept: connected");
+    return server;
+}
+
 /* ---- the client's fact sink ------------------------------------------------ */
 
 struct sink_state
@@ -214,6 +286,263 @@ on_state(
     /* Beginning a request only queues bytes: legal from inside the drain. */
     if( state->last_value == 77 )
         state->asked_inside = Editor_HostMapEdRequestBegin(state->host, TORIRSMAPED_REQ_REDO, NULL, 0, 0);
+}
+
+/** What the ordering test saw, in stream order: 'S<value>' for a state fact,
+ *  'A<n>' for the answer of the n-th ticket it began. */
+struct order_log
+{
+    struct EditorHost* host;
+    uint32_t tickets[8];
+    int ticket_count;
+    char seen[128];
+    enum EditorHost_Status status[8];
+    uint32_t extra[8];
+};
+
+static void
+order_on_state(
+    void* user_data,
+    uint32_t key,
+    const int32_t* values,
+    int count)
+{
+    struct order_log* log = user_data;
+    size_t at = strlen(log->seen);
+    (void)key;
+    snprintf(log->seen + at, sizeof(log->seen) - at, "S%d ", count > 0 ? values[0] : -1);
+}
+
+static void
+order_on_answer(
+    void* ctx,
+    uint32_t ticket)
+{
+    struct order_log* log = ctx;
+    size_t at = strlen(log->seen);
+    for( int i = 0; i < log->ticket_count; i++ )
+        if( log->tickets[i] == ticket )
+        {
+            /* Like a fact handler: take the status, never wait. */
+            (void)Editor_HostMapEdStatusTake(log->host, ticket, &log->status[i], &log->extra[i]);
+            snprintf(log->seen + at, sizeof(log->seen) - at, "A%d ", i);
+            return;
+        }
+    snprintf(log->seen + at, sizeof(log->seen) - at, "A? ");
+}
+
+static double
+now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+}
+
+/**
+ * Edits queued behind a slow server (design "Debugging while editing"): three
+ * CMDs of one stroke (one run, one ticket), an UNDO, one more CMD, all begun
+ * at once while the server sits on them -- nothing waits, the server reads
+ * them in the order issued, and their answers are heard of in stream order
+ * between the facts around them, whether the drain read them or a pump
+ * without a sink did (kept as marks for the next drain).
+ */
+static void
+test_edit_ordering(
+    struct EditorHost* host,
+    int server)
+{
+    struct order_log log;
+    struct EditorHostMapEdFacts sink;
+    struct Editor_Cmd cmd;
+    uint8_t wire[512];
+    size_t at;
+    double t0;
+    uint32_t run;
+    uint32_t joined;
+
+    memset(&log, 0, sizeof(log));
+    memset(&sink, 0, sizeof(sink));
+    memset(&cmd, 0, sizeof(cmd));
+    log.host = host;
+    sink.user_data = &log;
+    sink.on_state = order_on_state;
+    cmd.kind = EDITOR_CMD_TILE;
+    Editor_HostMapEdSetAnswerHook(host, order_on_answer, &log);
+
+    t0 = now_ms();
+    run = Editor_HostMapEdCmdBegin(host, &cmd, 0);
+    joined = Editor_HostMapEdCmdBegin(host, &cmd, 1);
+    CHECK(run != 0 && joined == run, "ordering: a stroke's second CMD joins the first's run");
+    CHECK(Editor_HostMapEdCmdBegin(host, &cmd, 1) == run, "ordering: and the third");
+    log.tickets[0] = run;
+    log.tickets[1] = Editor_HostMapEdHistoryBegin(host, 0);
+    log.tickets[2] = Editor_HostMapEdCmdBegin(host, &cmd, 1);
+    log.ticket_count = 3;
+    CHECK(log.tickets[2] != run, "ordering: a CMD behind the UNDO opens a run of its own (the UNDO is newer)");
+    CHECK(now_ms() - t0 < 50.0, "ordering: issuing five requests to a server that is not answering waited for nothing");
+    CHECK(Editor_HostMapEdRequestsInFlight(host) == 3, "ordering: three records for five requests");
+
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "ordering: the server read CMD 1 first");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "ordering: CMD 2");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "ordering: CMD 3");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_UNDO, "ordering: then the UNDO");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "ordering: then the last CMD");
+
+    /* The injected delay: nothing answered yet, and a pump finds nothing. */
+    sleep_ms(30);
+    (void)Editor_HostMapEdDrainFacts(host, &sink);
+    CHECK(log.seen[0] == '\0', "ordering: no answer heard before the server answers");
+
+    /* The run's three answers (the second refused), each echo before its
+     * answer as the server sends them; the UNDO's; the last CMD's. */
+    at = state_frame(wire, 1, 1);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_REFUSED, 0);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+    at += state_frame(wire + at, 1, 2);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_UNDO, EDITOR_HOST_OK, 2);
+    srv_write(server, wire, at);
+    /* Read by a pump with no sink (as a synchronous wait elsewhere would):
+     * the answers are kept as marks between the facts. */
+    for( int i = 0; i < 50 && Editor_HostMapEdRequestsInFlight(host) > 1; i++ )
+    {
+        (void)Editor_HostMapEdPump(host);
+        sleep_ms(5);
+    }
+    CHECK(log.seen[0] == '\0', "ordering: a pump without a sink tells nobody yet");
+    at = state_frame(wire, 1, 3);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+    srv_write(server, wire, at);
+    for( int i = 0; i < 200 && strstr(log.seen, "A2") == NULL; i++ )
+    {
+        (void)Editor_HostMapEdDrainFacts(host, &sink);
+        sleep_ms(5);
+    }
+    CHECK(strcmp(log.seen, "S1 A0 S2 A1 S3 A2 ") == 0, "ordering: answers heard in stream order between the facts");
+    if( strcmp(log.seen, "S1 A0 S2 A1 S3 A2 ") != 0 )
+        printf("  seen: %s\n", log.seen);
+    CHECK(log.status[0] == EDITOR_HOST_REFUSED && log.extra[0] == 1,
+        "ordering: the run's one status is its first refusal, with one refused");
+    CHECK(log.status[1] == EDITOR_HOST_OK && log.extra[1] == 2, "ordering: the UNDO's count");
+    CHECK(log.status[2] == EDITOR_HOST_OK && log.extra[2] == 0, "ordering: the last CMD accepted");
+    CHECK(Editor_HostMapEdRequestsInFlight(host) == 0, "ordering: nothing left in flight");
+    Editor_HostMapEdSetAnswerHook(host, NULL, NULL);
+}
+
+static enum EditorHost_RequestState
+pump_until(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/** A FACT_CATALOG_RECORD body: `sources` source paths (the cache block, then
+ *  overlays), one field, and the NOWAIT tail. */
+static uint32_t
+record_body(
+    uint8_t* out,
+    uint32_t status,
+    int sources,
+    uint32_t done,
+    uint32_t total)
+{
+    static const char* const paths[] = { "configs/osrs243/all.obj", "server/scripts/torirs/shop/configs/shop.obj" };
+    struct ToriRSMapEdBuf buf;
+    uint32_t length;
+
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, status);
+    ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_OBJ);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)-1);
+    ToriRSMapEd_PutString(&buf, "thistle_tea");
+    ToriRSMapEd_PutString(&buf, sources ? "Thistle tea" : "");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, (uint32_t)sources);
+    for( int i = 0; i < sources; i++ )
+    {
+        ToriRSMapEd_PutString(&buf, paths[i]);
+        ToriRSMapEd_PutU32(&buf, 1u << i);
+        ToriRSMapEd_PutU32(&buf, 10u + (uint32_t)i);
+    }
+    ToriRSMapEd_PutU32(&buf, sources ? 1 : 0);
+    if( sources )
+    {
+        ToriRSMapEd_PutString(&buf, "cost");
+        ToriRSMapEd_PutString(&buf, "12");
+        ToriRSMapEd_PutU32(&buf, 1);
+        ToriRSMapEd_PutString(&buf, "");
+        ToriRSMapEd_PutU32(&buf, TORIRSMAPED_CATALOG_NO_SOURCE);
+    }
+    ToriRSMapEd_PutU32(&buf, done);
+    ToriRSMapEd_PutU32(&buf, total);
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&buf);
+    memcpy(out, ToriRSMapEd_BufPeek(&buf), length);
+    ToriRSMapEd_BufFree(&buf);
+    return length;
+}
+
+/**
+ * A record asked while the server's catalog is still being read (the warm
+ * build): the server answers BUSY at once with its progress -- not a record
+ * without its layers -- and the asker asks again until the answer is the
+ * whole record (package T's regression: a BUSY read as "no overlays").
+ */
+static void
+test_record_during_warm_build(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    int server;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint8_t request[256];
+    uint32_t length;
+    struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t ticket;
+    int asks = 0;
+    int whole = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "record: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT);
+    while( !whole && asks < 5 )
+    {
+        int done;
+        ticket = Editor_HostMapEdCatalogRecordBegin(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea");
+        asks++;
+        CHECK(srv_read_exact(server, request, 8) == 1 && ToriRSMapEd_ReadU32(request) == TORIRSMAPED_REQ_CATALOG_RECORD,
+            "record: the server read CATALOG_RECORD");
+        length = ToriRSMapEd_ReadU32(request + 4);
+        CHECK(length == 4 + 4 + 4 + 11 + 4 && srv_read_exact(server, request + 8, length) == 1
+                  && ToriRSMapEd_ReadU32(request + 8 + length - 4) == TORIRSMAPED_CATALOG_RECORD_NOWAIT,
+            "record: the request carries NOWAIT");
+        /* Two answers during the build, then the whole record. */
+        length = asks < 3 ? record_body(body, EDITOR_HOST_BUSY, 0, 30u * (uint32_t)asks, 100)
+                          : record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+        CHECK(pump_until(&host, ticket) == EDITOR_HOST_REQUEST_DONE, "record: answered");
+        done = Editor_HostMapEdCatalogRecordTake(&host, ticket, &status, &record);
+        CHECK(done == 1, "record: taken");
+        if( status == EDITOR_HOST_BUSY )
+        {
+            CHECK(record.source_count == 0 && record.field_count == 0 && record.progress_total == 100
+                      && record.progress_done == 30u * (uint32_t)asks,
+                "record: BUSY is no record, with the build's progress");
+        }
+        else
+        {
+            whole = 1;
+            CHECK(status == EDITOR_HOST_OK, "record: the last answer is OK");
+            CHECK(record.source_count == 2 && strcmp(record.sources[1].path, "server/scripts/torirs/shop/configs/shop.obj") == 0,
+                "record: with every layer (the cache block and the overlay)");
+            CHECK(record.field_count == 1 && strcmp(record.fields[0].key, "cost") == 0, "record: and its fields");
+        }
+        Editor_HostCatalogRecordFree(&record);
+    }
+    CHECK(whole && asks == 3, "record: asked three times, the third whole");
+    Editor_HostClose(&host);
+    close(server);
 }
 
 /** Pump until `ticket` leaves PENDING or about a second passes. */
@@ -418,6 +747,8 @@ main(void)
     size_t at;
 
     signal(SIGPIPE, SIG_IGN);
+    /* The synchronous shim's wait, short enough to time out in a test. */
+    setenv("TORIRS_MAPED_REQUEST_TIMEOUT_MS", "150", 1);
     memset(&host, 0, sizeof(host));
     memset(&sink_state, 0, sizeof(sink_state));
     memset(&sink, 0, sizeof(sink));
@@ -591,6 +922,88 @@ main(void)
         CHECK(Editor_HostMapEdStatusTake(&host, sink_state.asked_inside, &status, &extra) == 1 && extra == 9,
             "with its answer");
     }
+
+    /* ---- a synchronous call that times out: its late answer is read off
+     *      the wire and thrown away, and the next call gets its own (the
+     *      shim once cleared the record, so the late answer went to the next
+     *      request and the client aborted "out of step"; 2026-12-13) ---- */
+    {
+        double const t0 = now_ms();
+        int steps;
+
+        CHECK(Editor_HostMapEdSaveAll(&host) == -1, "sync timeout: SAVE_ALL unanswered fails");
+        CHECK(now_ms() - t0 >= 140.0 && now_ms() - t0 < 2000.0, "sync timeout: after the 150 ms timeout");
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SAVE_ALL, "sync timeout: the server read SAVE_ALL");
+        /* The late answer, and the answer to the call about to be made. */
+        at = status_frame(wire, TORIRSMAPED_REQ_SAVE_ALL, EDITOR_HOST_OK, 5);
+        at += status_frame(wire + at, TORIRSMAPED_REQ_UNDO, EDITOR_HOST_OK, 7);
+        srv_write(server, wire, at);
+        sleep_ms(20);
+        steps = Editor_HostMapEdUndo(&host);
+        CHECK(steps == 7, "sync timeout: the next call (UNDO) got its own answer, not SAVE_ALL's late one");
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_UNDO, "sync timeout: the server read UNDO");
+        CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "sync timeout: nothing left in flight");
+    }
+
+    /* ---- one send per frame ---- */
+    {
+        int32_t values[3] = { 4, 5, 6 };
+        uint8_t got[8 + 8 + 12];
+        struct Editor_Cmd cmd;
+        uint32_t ticket;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+        g_sends = 0;
+        CHECK(Editor_HostMapEdStateSet(&host, TORIRSMAPED_STATE_SELECTION, values, 3) == 1, "one send: STATE_SET sent");
+        CHECK(g_sends == 1, "one send: a STATE_SET with a payload is one send()");
+        CHECK(srv_read_exact(server, got, sizeof(got)) == 1 && ToriRSMapEd_ReadU32(got) == TORIRSMAPED_REQ_STATE_SET
+                  && ToriRSMapEd_ReadU32(got + 4) == 20 && ToriRSMapEd_ReadU32(got + 16) == 4,
+            "one send: header and payload arrived whole");
+        memset(&cmd, 0, sizeof(cmd));
+        cmd.kind = EDITOR_CMD_TILE;
+        g_sends = 0;
+        ticket = Editor_HostMapEdCmdBegin(&host, &cmd, 0);
+        CHECK(g_sends == 1, "one send: a CMD is one send()");
+        CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "one send: the server read the CMD");
+        at = status_frame(wire, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+        srv_write(server, wire, at);
+        CHECK(pump_until(&host, ticket) == EDITOR_HOST_REQUEST_DONE, "one send: the CMD answered");
+        CHECK(Editor_HostMapEdStatusTake(&host, ticket, &status, NULL) == 1 && status == EDITOR_HOST_OK,
+            "one send: OK");
+    }
+
+    /* ---- edits queued behind a slow server ---- */
+    test_edit_ordering(&host, server);
+
+    /* ---- closing right after a fire-and-forget request delivers it ---- */
+    {
+        struct EditorHost quick;
+        int quick_server;
+        int32_t values[1] = { 42 };
+        uint8_t got[8 + 12];
+        uint8_t eof[16];
+
+        memset(&quick, 0, sizeof(quick));
+        CHECK(Editor_HostOpenMapEdTcpBegin(&quick, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "close: connect begins");
+        quick_server = srv_accept_hello(&quick, listener, 0);
+        /* Facts the client never reads: closing over them is what reset the
+         * connection and dropped the request still in flight. */
+        at = state_frame(wire, 1, 1);
+        at += state_frame(wire + at, 1, 2);
+        srv_write(quick_server, wire, at);
+        sleep_ms(20);
+        CHECK(Editor_HostMapEdStateSet(&quick, TORIRSMAPED_STATE_TOOL, values, 1) == 1, "close: the last request sent");
+        Editor_HostClose(&quick);
+        CHECK(srv_read_exact(quick_server, got, sizeof(got)) == 1 && ToriRSMapEd_ReadU32(got) == TORIRSMAPED_REQ_STATE_SET
+                  && ToriRSMapEd_ReadU32(got + 16) == 42,
+            "close: the server read the whole request sent right before the close");
+        CHECK(srv_read_request(quick_server) == TORIRSMAPED_REQ_BYE, "close: then the BYE");
+        CHECK(recv(quick_server, eof, sizeof(eof), 0) == 0, "close: then an orderly close, not a reset");
+        close(quick_server);
+    }
+
+    /* ---- a record asked during the catalog's warm build ---- */
+    test_record_during_warm_build(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);

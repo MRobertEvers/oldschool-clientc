@@ -17,6 +17,7 @@
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
+#include "torirs_maped_import.h"
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
@@ -113,6 +114,12 @@ static void handle_links(
     struct ToriRSMapEd* maped,
     const uint8_t* body,
     uint32_t length);
+/* Import a chunk (torirs_maped_import_wire.c, compiled into this unit last). */
+static void handle_import(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 
 /* ------------------------------------------------------------------ */
 /* Server lifecycle                                                    */
@@ -167,14 +174,15 @@ ToriRSMapEd_Open(
     maped->catalog = ToriRSMapEdCatalog_Create(content_dir);
     maped->capabilities
         |= TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS
-           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT;
+           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT
+           | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT;
     /* The lanes' workbench frames are the wire half's (torirs_maped_lanes_wire.c). */
     maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
-    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS;
+    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live lane (torirs_maped_live.h). No repo root: no
@@ -723,9 +731,43 @@ maped_world_map_line(
     {
         size_t const line_length = found_end - (size_t)(found - text);
         char* stated = memchr(found, '(', line_length) ? strstr(found, " file(\"") : NULL;
+        size_t const world_length = strlen(world);
 
-        if( stated && (size_t)(stated - text) < found_end )
-            status = EDITOR_HOST_OK; /* already the world's (or a redirect it keeps) */
+        if( stated && (size_t)(stated - text) < found_end && strncmp(stated + 7, world, world_length) == 0
+            && stated[7 + world_length] == '/' )
+            status = EDITOR_HOST_OK; /* already the world's (or a redirect to another of its files) */
+        else if( stated && (size_t)(stated - text) < found_end )
+        {
+            /* The revision's file (`file("osrs243/m50_50")`): the world's copy
+             * REPLACES it. Kept, a build that does not regenerate the pack
+             * first (torirspack build by hand, the committed-pack server
+             * caches) would read the old square and the edit would not
+             * appear; tools/check_world_files.py fails such a pack. */
+            const char* close = memchr(stated + 7, '"', found_end - (size_t)(stated + 7 - text));
+            size_t const want_length = strlen(want);
+            size_t cut_from;
+            size_t cut_to;
+            size_t out_size;
+            char* out;
+
+            if( !close || close + 1 >= text + found_end || close[1] != ')' )
+                status = EDITOR_HOST_REFUSED; /* a line this code cannot read */
+            else
+            {
+                cut_from = (size_t)(stated - text);
+                cut_to = (size_t)(close + 2 - text);
+                out_size = size - (cut_to - cut_from) + want_length;
+                out = ToriMem_Alloc(ToriMem_Editor(), out_size + 1);
+                assert(out);
+                memcpy(out, text, cut_from);
+                memcpy(out + cut_from, want, want_length);
+                memcpy(out + cut_from + want_length, text + cut_to, size - cut_to);
+                status = Editor_HostLocalWriteFile(&maped->files, rel, out, out_size);
+                if( status == EDITOR_HOST_OK )
+                    saved_path_add(maped, rel);
+                ToriMem_Free(ToriMem_Editor(), out);
+            }
+        }
         else
         {
             size_t const want_length = strlen(want);
@@ -3039,6 +3081,11 @@ handle_frame(
         handle_links(session, maped, body, length);
         return;
     }
+    if( v2 && type == TORIRSMAPED_REQ_IMPORT )
+    {
+        handle_import(session, maped, body, length);
+        return;
+    }
 
     TORIRS_ERR("torirsmaped: unknown frame type %u — closing\n", type);
     session->alive = 0;
@@ -3200,3 +3247,11 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+
+/* Import a chunk (torirs_maped_import.h): the planner and the world reader
+ * (also compiled alone by the import unit test), the codec (both directions
+ * of REQ_IMPORT / FACT_IMPORT, which the client calls through this unit), then
+ * the handler, which uses this unit's session helpers and edit path. */
+#include "torirs_maped_import.c"
+#include "torirs_maped_import_codec.c"
+#include "torirs_maped_import_wire.c"

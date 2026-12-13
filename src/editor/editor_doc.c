@@ -35,6 +35,9 @@ Editor_SquareFree(struct Editor_Square* square)
     ToriMem_Free(ToriMem_Editor(), square->locs);
     ToriMem_Free(ToriMem_Editor(), square->trailing);
     ToriMem_Free(ToriMem_Editor(), square->foreign);
+    for( int i = 0; i < square->note_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), square->notes[i].text);
+    ToriMem_Free(ToriMem_Editor(), square->notes);
     memset(square, 0, sizeof(*square));
 }
 

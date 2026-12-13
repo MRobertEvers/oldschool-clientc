@@ -6776,6 +6776,34 @@ cat_record_lookup(
     return -1;
 }
 
+static int
+cat_handle_record(
+    struct ToriRSMapEdCatalog* catalog,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct ToriRSMapEdBuf* out);
+
+/** A record that cannot be answered yet or at all: the header, no sources,
+ *  no fields. */
+static void
+cat_put_record_empty(
+    struct ToriRSMapEdBuf* out,
+    enum EditorHost_Status status,
+    uint32_t kind,
+    int32_t id,
+    const char* name)
+{
+    ToriRSMapEd_PutU32(out, (uint32_t)status);
+    ToriRSMapEd_PutU32(out, kind);
+    ToriRSMapEd_PutU32(out, (uint32_t)id);
+    ToriRSMapEd_PutString(out, name);
+    ToriRSMapEd_PutString(out, "");
+    ToriRSMapEd_PutU32(out, 0);
+    ToriRSMapEd_PutU32(out, 0);
+    ToriRSMapEd_PutU32(out, 0);
+}
+
 int
 ToriRSMapEdCatalog_HandleRecord(
     struct ToriRSMapEdCatalog* catalog,
@@ -6787,13 +6815,7 @@ ToriRSMapEdCatalog_HandleRecord(
     char name[512];
     uint32_t kind;
     int32_t id;
-    int record;
-    struct cat_rec_build build;
-    int32_t sources[64];
-    uint32_t source_lines[64];
-    int source_count = 0;
-    struct cat_fields derived;
-    const struct cat_record* rec;
+    uint32_t flags = 0;
 
     assert(catalog);
     assert(out);
@@ -6801,8 +6823,54 @@ ToriRSMapEdCatalog_HandleRecord(
     kind = ToriRSMapEd_GetU32(&reader);
     id = (int32_t)ToriRSMapEd_GetU32(&reader);
     ToriRSMapEd_GetString(&reader, name, sizeof(name));
+    /* The flags word comes only from a client that saw
+     * TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT. */
+    if( !reader.bad && reader.length - reader.at == 4 )
+        flags = ToriRSMapEd_GetU32(&reader);
     if( !ToriRSMapEd_ReaderDone(&reader) )
         return 0;
+    if( flags & ~(uint32_t)TORIRSMAPED_CATALOG_RECORD_NOWAIT )
+        return 0;
+    if( (flags & TORIRSMAPED_CATALOG_RECORD_NOWAIT) && ToriRSMapEdCatalog_Building(catalog) )
+    {
+        /* The warm build's thread owns the index: nothing of the record can
+         * be read without racing it, base data included. Say so, with the
+         * build's progress, and let the asker ask again; never a record
+         * missing its layers that reads as whole (2026-12-13, package T). */
+        cat_put_record_empty(out, EDITOR_HOST_BUSY, kind, id, name);
+    }
+    else if( !cat_handle_record(catalog, kind, id, name, out) )
+        return 0;
+    if( flags & TORIRSMAPED_CATALOG_RECORD_NOWAIT )
+    {
+        uint32_t done = 1;
+        uint32_t of = 1;
+        if( !ToriRSMapEdCatalog_Progress(catalog, &done, &of) )
+        {
+            done = 1;
+            of = 1;
+        }
+        ToriRSMapEd_PutU32(out, done);
+        ToriRSMapEd_PutU32(out, of);
+    }
+    return 1;
+}
+
+static int
+cat_handle_record(
+    struct ToriRSMapEdCatalog* catalog,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct ToriRSMapEdBuf* out)
+{
+    int record;
+    struct cat_rec_build build;
+    int32_t sources[64];
+    uint32_t source_lines[64];
+    int source_count = 0;
+    struct cat_fields derived;
+    const struct cat_record* rec;
 
     cat_request_index(catalog);
     record = cat_record_lookup(catalog, kind, id, name);
@@ -6817,14 +6885,8 @@ ToriRSMapEdCatalog_HandleRecord(
         /* A miss on the warm build's partial index is not "no such record":
          * BUSY, so the asker tries again once the index is whole (the spawn
          * preview held every name asked in the first seconds as not found). */
-        ToriRSMapEd_PutU32(out, ToriRSMapEdCatalog_Built(catalog) ? EDITOR_HOST_ABSENT : EDITOR_HOST_BUSY);
-        ToriRSMapEd_PutU32(out, kind);
-        ToriRSMapEd_PutU32(out, (uint32_t)id);
-        ToriRSMapEd_PutString(out, name);
-        ToriRSMapEd_PutString(out, "");
-        ToriRSMapEd_PutU32(out, 0);
-        ToriRSMapEd_PutU32(out, 0);
-        ToriRSMapEd_PutU32(out, 0);
+        cat_put_record_empty(
+            out, ToriRSMapEdCatalog_Built(catalog) ? EDITOR_HOST_ABSENT : EDITOR_HOST_BUSY, kind, id, name);
         return 1;
     }
 

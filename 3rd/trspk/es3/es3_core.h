@@ -136,6 +136,7 @@
 
 #include <GLES3/gl3.h>
 #include "platform/platform_gl_world_hold.h"
+#include "platform/platform_gl_world_overlay.h"
 
 struct TRSPK_AnimTrack;
 struct TRSPK_PoseKey;
@@ -774,6 +775,9 @@ struct TRSPK_Renderer_ES3
     GLuint scale_fbo;
     /* The held world picture (TORIRSRC_WORLD_HOLD, platform_gl_world_hold.u.h). */
     struct PlatformGLWorldHold world_hold;
+    /* END_3D's world overlay (platform_gl_world_overlay.u.h): the depth
+     * renderer draws it; the painter never makes one. */
+    struct PlatformGLWorldOverlay world_overlay;
     GLuint scale_texture;
     GLuint scale_depth; /* 0 on the painter lane */
     int scale_fbo_width;

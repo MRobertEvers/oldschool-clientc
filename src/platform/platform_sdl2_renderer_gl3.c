@@ -88,6 +88,7 @@
 
 #include "platform/platform_gl_context.h"
 #include "platform/platform_gl_world_hold.u.h"
+#include "platform/platform_gl_world_overlay.u.h"
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
@@ -445,6 +446,7 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     renderer->chrome_texture_w = 0;
     renderer->chrome_texture_h = 0;
     platform_gl_world_hold_release(&renderer->world_hold);
+    platform_gl_world_overlay_release(&renderer->world_overlay);
     if( renderer->scale_fbo )
         glDeleteFramebuffers(1, &renderer->scale_fbo);
     if( renderer->scale_color_texture )
@@ -5284,7 +5286,7 @@ gl3_ev_end_3d(
     struct ToriRS_RenderCommand* command)
 {
     struct GL3End3D pass;
-    (void)command;
+    struct ToriRS_RenderCommand_End3D const* end = &command->u.end_3d;
     if( renderer->has_3d && gl3_end_3d_upload(renderer) && gl3_end_3d_stage(renderer, &pass) )
     {
         gl3_bind_world_draw_state(renderer);
@@ -5292,6 +5294,12 @@ gl3_ev_end_3d(
         gl3_end_3d_draw_opaque(renderer, &pass);
         /* Translucent models last, back to front, depth-tested but not written. */
         GL3ZB_DrawAlphaPass(renderer, pass.total_indices);
+        /* Then the world overlay, depth-tested against all of it, as the
+         * D3D9 z-buffer draws it. Only a depth pass has a depth buffer to
+         * test against (the App fills it only for that kind). */
+        if( renderer->z_buffer_enabled && end->overlay_vertex_count > 0 )
+            platform_gl_world_overlay_draw(
+                &renderer->world_overlay, "#version 150 core\n", renderer->proj, renderer->view, end);
         gl3_end_3d_drawn(renderer, &pass);
     }
     gl3_end_3d_close(renderer);

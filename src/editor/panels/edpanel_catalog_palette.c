@@ -308,7 +308,7 @@ catpal_submit(
     if( !ui->tools.stroke_open )
     {
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
     }
     for( int i = 0; i < count; i++ )
         applied += Editor_Apply(ui->editor, &commands[i]) ? 1 : 0;

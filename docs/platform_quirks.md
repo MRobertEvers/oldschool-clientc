@@ -64,6 +64,32 @@ the client.
   `renderer: --webgl2-zbuffer would not start; falling back to --webgl1-zbuffer`.
   Every launch also prints `renderer: 6 (--d3d9-zbuffer) first, from the lane
   default ...` and `renderer: 6 (--d3d9-zbuffer) at launch ...`.
+- **The web page's note of a failure** (`src/web/torirs_host.js`
+  rendererMemory, localStorage `torirs.renderer_fallback`): a GPU renderer that
+  lost its context, aborted, drew black, or whose tab ended VISIBLE with no
+  `pagehide` (a renderer-process crash or kill) makes the next boots start ONE
+  step down (WebGL 2 z-buffer -> WebGL 1 z-buffer -> Soft3D), never more. A
+  tab close, reload, navigation or browser quit fires `pagehide` and does not
+  count; a tab discarded in the background ended hidden and does not count.
+  The note expires when a session that booted under it ends cleanly, and the
+  page shows "Using X because Y failed in the last session (why). Switch back"
+  while it stands; the console says
+  `torirs: renderer webgl1-zbuffer, one step down: webgl2-zbuffer failed (the tab was killed); ...`
+  and, on expiry, `torirs: renderer fallback expired: ...`.
+- **The world overlay (the map editor's collision layers):** the three
+  defaults -- D3D9, OpenGL 3 and WebGL 2 z-buffer -- draw END_3D's world
+  overlay: translucent ground-hugging triangles after the whole world,
+  depth-tested but not written, pulled toward the eye by a small bias (D3D9's
+  DEPTHBIAS/SLOPESCALEDEPTHBIAS; on GL a constant 0.00002 of the depth range in
+  the vertex stage plus `glPolygonOffset(-1, -1)`), with lines drawn a second
+  time, faintly, where something covers them. So locs, wall tops and roofs in
+  front of a collision tint cover it. The two GL lanes share one
+  implementation, `src/platform/platform_gl_world_overlay.u.h`; the D3D9 one is
+  `d3d9_draw_world_overlay`. Which kinds draw it is
+  `ToriRS_RendererKindDrawsWorldOverlay` (render/renderer_launch.c, tested by
+  `test-renderer-launch`); every other kind -- WebGL 1 z-buffer (the web's
+  fallback), the painters, Soft3D, the OSRS kinds, Android -- gets the flat 2D
+  overlay over the scene, as does x-ray (View menu) on any renderer.
 
 Every `(PLATFORM, OPT, TORIDRAW_OPT, MEMTRACE, EMBED_SERVER)` flavor has a
 separate object directory. Never share or manually copy object files between

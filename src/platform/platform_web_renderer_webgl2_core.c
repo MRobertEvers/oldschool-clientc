@@ -90,6 +90,7 @@ es3_bake_ordered_fast(
 
 
 #include "platform/platform_gl_world_hold.u.h"
+#include "platform/platform_gl_world_overlay.u.h"
 
 #if defined(TORIRS_BAKE_CHAIN_CAPTURE)
 #include "es3/es3_bake_capture.u.c"
@@ -4294,6 +4295,7 @@ es3_scale_target_destroy(struct TRSPK_Renderer_ES3* renderer)
     assert(renderer);
     es3_scale_target_destroy_buffers(renderer);
     platform_gl_world_hold_release(&renderer->world_hold);
+    platform_gl_world_overlay_release(&renderer->world_overlay);
     if( renderer->vao_present )
     {
         if( renderer->vao_bound == renderer->vao_present )

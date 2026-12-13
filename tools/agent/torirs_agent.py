@@ -453,6 +453,8 @@ KNOWN_ARGS = TEXT_ARGS | {
     "x", "y", "z", "frames", "timeout_ms", "mods", "from", "to", "steps", "notches", "hold", "rect", "visible_only",
     "widget", "tab", "row", "option", "menu", "double", "enter", "since", "limit", "discard", "level", "force", "yaw",
     "pitch", "zoom", "chat_lines", "npc_id", "slot", "height", "dx", "dy", "percent",
+    # import_plan / import_apply: the rectangle and the offset (docs/AGENT_API.md "Import a chunk").
+    "x0", "z0", "x1", "z1", "dz",
 }
 
 
