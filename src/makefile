@@ -9243,6 +9243,17 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 # for the server cache) and compares the two worlds' dumps.
 # SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
 # revconfig> <scratch dir> [<another world's revconfig, for the world refusal>].
+# Unset, where rsync exists: a private copy of the tree under
+# $(OBJ_DIR)/tmp/servcache_reload, synced (only what changed) on each run.
+# SERVCACHE_RELOAD_BASE: the cache the tree was unpacked from, for the
+# server-only rebuilds (servcache_reload_test.sh); SERVCACHE_RELOAD_REBUILD=full
+# makes every step a whole `torirspack build`.
+SERVCACHE_RELOAD_BASE ?= $(wildcard $(REPO_ROOT)/cache.$(OSRS_REV))
+SERVCACHE_RELOAD_REBUILD ?= server
+SERVCACHE_RELOAD_TREE = $(abspath $(OBJ_DIR))/tmp/servcache_reload/tree
+SERVCACHE_RELOAD_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(SERVCACHE_RELOAD_TREE) \
+	$(SERVCACHE_RELOAD_TREE)/pack/$(OSRS_REV)/pack_revconfig_$(OSRS_REV).ini \
+	$(abspath $(OBJ_DIR))/tmp/servcache_reload/scratch)
 .PHONY: test-torirsserver-servcache-reload
 test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9257,8 +9268,12 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		"pack/osrs243/pack_revconfig_osrs243.ini> <scratch dir>; e.g. cp -a" \
 		"OSRS-Content/osrs-content /tmp/tree && make -C src test-torirsserver-servcache-reload" \
 		"SERVCACHE_RELOAD_ARGS='/tmp/tree /tmp/tree/pack/osrs243/pack_revconfig_osrs243.ini /tmp/reload'." \
-		"No default: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
-	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
+		"No default without rsync: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
+	@if [ "$(word 1,$(SERVCACHE_RELOAD_ARGS))" = "$(SERVCACHE_RELOAD_TREE)" ]; then mkdir -p $(SERVCACHE_RELOAD_TREE) && \
+		echo "test-torirsserver-servcache-reload: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(SERVCACHE_RELOAD_TREE)/; fi
+	cd $(REPO_ROOT) && SERVCACHE_RELOAD_BASE=$(SERVCACHE_RELOAD_BASE) SERVCACHE_RELOAD_REBUILD=$(SERVCACHE_RELOAD_REBUILD) \
+		bash src/torirsserver/test/servcache_reload_test.sh \
 		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
 		$(SERVCACHE_RELOAD_ARGS)
