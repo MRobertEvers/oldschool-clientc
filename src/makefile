@@ -8274,9 +8274,12 @@ MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
 # each relink it, and one must never exec the file while the other writes it.
 # (The directory, not a temp name beside it: -MMD names its .d after -o, and a
 # stray torirsmaped.tmp<pid>.d would be read back by every make.)
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS, below's reason): the editor
+# starts it as its child, from Explorer or the launcher too, with no MinGW on
+# PATH -- dynamically linked it died 0xC0000135 before main (2026-12-13).
 torirsmaped: $(OBJ_DIR)
 	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
-		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS) \
 		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
 		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"
