@@ -1034,6 +1034,14 @@ link_close_graceful(int fd)
     }
     remote_socket_close(fd);
 }
+#else
+/* The web build's link is the page's socket to its io_server (maped_web_open):
+ * no TCP option of its own to set. */
+static void
+link_nodelay(int fd)
+{
+    (void)fd;
+}
 #endif
 
 /**
