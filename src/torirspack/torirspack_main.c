@@ -1329,6 +1329,18 @@ main(
          * in effect (the state this build will write), not the file it read.
          * A first build reads none and a second reads what the first wrote,
          * and both have the same ids. */
+        /* The compiled scripts (the layout's [sources] scripts, or
+         * --scripts-dir) feed the server output only, which reuses a script
+         * group by the input manifest's hash of its blob: no unit's reuse
+         * hangs on them. A new script (scripts.pack one line longer) rebuilt
+         * the whole pair (2026-12-13, maped-live-e2e-extras). */
+        if( session.loaded && (g_scripts_dir || session.carried.sources.scripts[0]) )
+        {
+            const char* scripts = g_scripts_dir ? g_scripts_dir : session.carried.sources.scripts;
+
+            cp_track_ignore(scripts);
+            cp_prevbuild_forget_under(&prevbuild, scripts);
+        }
         if( session.loaded )
         {
             size_t length = 0;

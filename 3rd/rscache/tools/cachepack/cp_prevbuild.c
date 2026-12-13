@@ -1,5 +1,7 @@
 #include "cp_prevbuild.h"
 
+#include "rscache_dirkind.h"
+
 #include <assert.h>
 #include <dirent.h>
 #include <stdio.h>
@@ -63,9 +65,113 @@ dir_name_ignored(const char* name)
            (length > 6 && strcmp(name + length - 6, ".spawn") == 0);
 }
 
+/* 1 when `dir` holds, at any depth, a file whose name is not ignored
+ * (dir_name_ignored); remembered per path for the life of the build. A folder
+ * the editor makes to hold a world's first spawns (areas/edited/configs/) has
+ * none, and its name leaves its parent's signature alone. */
+static struct
+{
+    char** paths;
+    int* answers;
+    int32_t* slots;
+    uint32_t mask;
+    int count;
+    int capacity;
+} g_relevant;
+
+static void
+relevant_index(void)
+{
+    uint32_t capacity = g_relevant.slots ? (g_relevant.mask + 1) * 2 : 1024;
+
+    free(g_relevant.slots);
+    g_relevant.slots = malloc(capacity * sizeof(*g_relevant.slots));
+    assert(g_relevant.slots);
+    memset(g_relevant.slots, -1, capacity * sizeof(*g_relevant.slots));
+    g_relevant.mask = capacity - 1;
+    for( int i = 0; i < g_relevant.count; i++ )
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, g_relevant.paths[i],
+                                        strlen(g_relevant.paths[i])) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+            slot = (slot + 1) & g_relevant.mask;
+        g_relevant.slots[slot] = i;
+    }
+}
+
+static int
+dir_relevant(const char* dir)
+{
+    DIR* handle;
+    struct dirent* entry;
+    int relevant = 0;
+
+    if( g_relevant.slots )
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, dir, strlen(dir)) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+        {
+            if( strcmp(g_relevant.paths[g_relevant.slots[slot]], dir) == 0 )
+                return g_relevant.answers[g_relevant.slots[slot]];
+            slot = (slot + 1) & g_relevant.mask;
+        }
+    }
+    handle = opendir(dir);
+    while( handle && !relevant && (entry = readdir(handle)) != NULL )
+    {
+        char path[2400];
+        int kind;
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
+            dir_name_ignored(entry->d_name) )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        kind = RSCache_DirEntryKind(handle, entry);
+        if( kind < 0 )
+        {
+            struct stat info;
+
+            kind = stat(path, &info) == 0 && S_ISDIR(info.st_mode) ? 1 : 0;
+        }
+        relevant = kind == 1 ? dir_relevant(path) : 1;
+    }
+    if( handle )
+        closedir(handle);
+    if( g_relevant.count == g_relevant.capacity )
+    {
+        g_relevant.capacity = g_relevant.capacity ? g_relevant.capacity * 2 : 256;
+        g_relevant.paths =
+            realloc(g_relevant.paths, (size_t)g_relevant.capacity * sizeof(*g_relevant.paths));
+        g_relevant.answers =
+            realloc(g_relevant.answers, (size_t)g_relevant.capacity * sizeof(*g_relevant.answers));
+        assert(g_relevant.paths);
+        assert(g_relevant.answers);
+    }
+    g_relevant.paths[g_relevant.count] = strdup(dir);
+    assert(g_relevant.paths[g_relevant.count]);
+    g_relevant.answers[g_relevant.count++] = relevant;
+    if( !g_relevant.slots || (uint32_t)g_relevant.count * 2 > g_relevant.mask + 1 )
+        relevant_index();
+    else
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, dir, strlen(dir)) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+            slot = (slot + 1) & g_relevant.mask;
+        g_relevant.slots[slot] = g_relevant.count - 1;
+    }
+    return relevant;
+}
+
 /* A directory's names, sorted, folded into one hash; its entry count in
  * `*out_count`. 0 when it does not list. "." and ".." are not names, nor is a
- * name dir_name_ignored says no reused unit reads by listing. */
+ * name dir_name_ignored says no reused unit reads by listing, nor a folder
+ * that holds nothing else (dir_relevant). */
 static int
 dir_signature(
     const char* path,
@@ -86,6 +192,20 @@ dir_signature(
         if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
             dir_name_ignored(entry->d_name) )
             continue;
+        {
+            char child[2400];
+            int kind = RSCache_DirEntryKind(handle, entry);
+
+            snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+            if( kind < 0 )
+            {
+                struct stat info;
+
+                kind = stat(child, &info) == 0 && S_ISDIR(info.st_mode) ? 1 : 0;
+            }
+            if( kind == 1 && !dir_relevant(child) )
+                continue;
+        }
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
@@ -1061,6 +1181,27 @@ cp_prevbuild_start(
                "built\n",
                previous_path);
     cp_track_open(&pb->session);
+}
+
+void
+cp_prevbuild_forget_under(
+    struct CP_PrevBuild* pb,
+    const char* dir)
+{
+    struct CP_ReadSet kept;
+
+    assert(pb);
+    assert(dir);
+    if( !pb->tracking )
+        return;
+    memset(&kept, 0, sizeof(kept));
+    for( int i = 0; i < pb->session.count; i++ )
+    {
+        if( !under_prefix(pb->session.reads[i].path, dir) )
+            cp_read_set_add(&kept, &pb->session.reads[i]);
+    }
+    cp_read_set_free(&pb->session);
+    pb->session = kept;
 }
 
 void

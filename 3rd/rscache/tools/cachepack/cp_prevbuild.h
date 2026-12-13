@@ -229,6 +229,13 @@ cp_prevbuild_start(
     struct CP_PrevBuild* pb,
     const char* previous_path);
 
+/** Forget the session's reads under `dir` so far (cp_track_ignore stops the
+ *  ones to come): a directory only an output no unit reuses reads. */
+void
+cp_prevbuild_forget_under(
+    struct CP_PrevBuild* pb,
+    const char* dir);
+
 /** A read the build makes that is no file (the id state it carries over): a
  *  pseudo-read `name`, "found", its size and a hash of its bytes. */
 void
