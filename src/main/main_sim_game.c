@@ -708,6 +708,7 @@ MainSim_Renderer(struct MainHost* host)
     {
         TORIRS_REPORT("sim_renderer: request %ld\n", value);
         host->app.host.renderer_picked = true;
+        host->app.host.renderer_page_request = 0;
         RS_CS2Host_SetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, (int)value);
         value = -1;
     }
