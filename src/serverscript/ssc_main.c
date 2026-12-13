@@ -22,6 +22,8 @@
  * --sources    a world's script list (pack/<world>/scripts.sources): compile
  *              exactly what it names (docs/PACK_REVCONFIG.md, "No root")
  * --full       recompile every unit (the incremental build keeps the ids)
+ * --verify-content  trust no size and mtime: hash every source and input,
+ *              read every blob (what an unchanged mtime cannot prove)
  * --renumber   forget the stable ids and number the tree afresh
  * --verbose    print every unit's line, not only those that compiled
  * --dry-run    print what is stale and why; write nothing
@@ -82,7 +84,8 @@ usage(void)
             "                                    line, relative to the content root; `dir/` lines\n"
             "                                    are roots; `<official> -> <copy>` leaves the\n"
             "                                    official script out for the copy under a root)\n"
-            "                 [--full] [--renumber] [--verbose] [--dry-run] [--explain FILE]\n");
+            "                 [--full] [--verify-content] [--renumber] [--verbose] [--dry-run]\n"
+            "                 [--explain FILE]\n");
 }
 
 static int
@@ -267,6 +270,7 @@ ssc_main_body(int argc, char** argv)
     const char* constants = NULL;
     const char* content_root = NULL;
     int full = 0;
+    int verify_content = 0;
     int renumber = 0;
     int verbose = 0;
     int dry_run = 0;
@@ -338,6 +342,8 @@ ssc_main_body(int argc, char** argv)
             content_root = argv[++i];
         else if( strcmp(argv[i], "--full") == 0 )
             full = 1;
+        else if( strcmp(argv[i], "--verify-content") == 0 )
+            verify_content = 1;
         else if( strcmp(argv[i], "--renumber") == 0 )
             renumber = 1;
         else if( strcmp(argv[i], "--verbose") == 0 )
@@ -697,6 +703,7 @@ ssc_main_body(int argc, char** argv)
         options.load_symbols = load_symbols;
         options.load_context = &sources;
         options.full = full;
+        options.verify_content = verify_content;
         options.renumber = renumber;
         options.verbose = verbose;
         options.explain = explain;

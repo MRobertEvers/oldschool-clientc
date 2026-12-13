@@ -52,6 +52,12 @@ struct CP_Read
     int found;
     int64_t size;   /* a file's bytes; a directory's entry count */
     uint64_t stamp; /* a file's mtime; a hash of a directory's sorted names */
+    /* 1: the file's mtime was not safely older than the build that read it
+     * (within the file system's timestamp granularity, or later): its size
+     * and mtime cannot say its bytes are the same, so `content`, the hash of
+     * its bytes when it was read, is compared as well. */
+    int racy;
+    uint64_t content;
 };
 
 struct CP_ReadSet
@@ -77,6 +83,12 @@ cp_track_open(struct CP_ReadSet* set);
 
 void
 cp_track_close(struct CP_ReadSet* set);
+
+/** The moment the build began, for the racy rule (CP_Read.racy): a file whose
+ *  mtime is not 2 s older than this is hashed when read. Call it before the
+ *  first read; otherwise the first read noted sets it. */
+void
+cp_track_begin_time(void);
 
 /** Reads between suspend and resume are not noted (the build's own state
  *  and outputs, the previous build's outputs). Nests. */

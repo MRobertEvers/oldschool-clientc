@@ -12,7 +12,14 @@
 # the editor's four everyday edits: an .rs2 body, a `.spawn` row, a map
 # square's .jl2 line (a square of the world's own, always rebuilt, and one of
 # the revision's, which a following build otherwise takes whole), a
-# record's field; and one with nothing changed.
+# record's field; and one with nothing changed. Then the racy cases (git's
+# racy-clean problem): each kind edited under an mtime ahead of the clock (so
+# the build that reads it cannot trust it by size and mtime), built, then
+# edited again to other bytes of the SAME length under the very SAME mtime --
+# the editor's "7 to 9, Submit, 9 to 7, Submit" within one second -- which a
+# build that trusted size and mtime would miss; and a --verify-content build.
+# inputs.stat is left out of the comparison: it is a hint holding the build's
+# own start time (`built`), not content.
 # make -C src test-torirspack-incremental runs it.
 set -u
 TP=$1; SSC=$2; TREE=$3; WORLD=$4; S=$5
@@ -33,6 +40,7 @@ build() {
 	local out=$1 p=${2:-} args=()
 	rm -rf "$out"; mkdir -p "$out"
 	[ -n "$p" ] && args=(--previous-client "$p/client" --previous-server "$p/server" --previous-state "$p/pack.state")
+	[ -n "$p" ] && [ -n "${VERIFY:-}" ] && args+=(--verify-content)
 	local t0=$(date +%s%N)
 	"$TP" build "$TREE/pack/$WORLD/pack_revconfig_$WORLD.ini" --exact --client-out "$out/client" \
 		--server-out "$out/server" --state "$out/pack.state" "${args[@]}" > "$out.log" 2>&1 \
@@ -43,7 +51,8 @@ build() {
 
 same() {
 	local a=$1 b=$2 what=$3
-	if diff -r -q "$a/client" "$b/client" > "$S/diff.txt" && diff -r -q "$a/server" "$b/server" >> "$S/diff.txt" &&
+	if diff -r -q "$a/client" "$b/client" > "$S/diff.txt" &&
+		diff -r -q -x inputs.stat "$a/server" "$b/server" >> "$S/diff.txt" &&
 		cmp -s "$a/pack.state" "$b/pack.state"; then
 		echo "ok   $what: the pair a build that follows writes is the pair a build from nothing writes"
 	else
@@ -51,15 +60,10 @@ same() {
 	fi
 }
 
-# case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
-case_() {
-	local name=$1 file=$2 expr=$3
+# pair <name>: compile, build following the previous pair and from nothing, compare.
+pair() {
+	local name=$1
 	step=$((step + 1))
-	if [ -n "$file" ]; then
-		cp -p "$TREE/$file" "$S/saved"
-		sed -i "$expr" "$TREE/$file"
-		cmp -s "$TREE/$file" "$S/saved" && { echo "FAIL $name: the edit changed nothing in $file"; fail=1; }
-	fi
 	compile
 	local tinc=$(build "$S/inc$step" "$prev")
 	local tcold=$(build "$S/cold$step")
@@ -68,6 +72,46 @@ case_() {
 	[ -n "$prev" ] && rm -rf "$prev" "$prev.log"
 	rm -rf "$S/cold$step" "$S/cold$step.log"
 	prev="$S/inc$step"
+}
+
+# racy <name> <file> <first sed expression> <second, to bytes of the same length> [compiled]
+# `compiled`: the second edit must change sscompile's output too (an .rs2:
+# both builds pack the one compile, so the pair alone cannot show a compile
+# that missed it).
+racy() {
+	local name=$1 file=$2 first=$3 second=$4 compiled=${5:-} stamp=$(( $(date +%s) + 60 )) size dat
+	cp -p "$TREE/$file" "$S/saved"
+	sed -i "$first" "$TREE/$file"
+	cmp -s "$TREE/$file" "$S/saved" && { echo "FAIL $name: the first edit changed nothing"; fail=1; }
+	touch -d "@$stamp" "$TREE/$file"
+	pair "$name, under an mtime ahead of the clock"
+	dat=$(cksum < "$TREE/server/scripts/build_$WORLD/script.dat")
+	size=$(wc -c < "$TREE/$file")
+	cp -p "$TREE/$file" "$S/first"
+	sed -i "$second" "$TREE/$file"
+	touch -d "@$stamp" "$TREE/$file"
+	cmp -s "$TREE/$file" "$S/first" && { echo "FAIL $name: the second edit changed nothing"; fail=1; }
+	[ "$(wc -c < "$TREE/$file")" = "$size" ] || { echo "FAIL $name: the second edit moved the length"; fail=1; }
+	pair "$name, again: other bytes, same length, same mtime"
+	if [ -n "$compiled" ]; then
+		if [ "$(cksum < "$TREE/server/scripts/build_$WORLD/script.dat")" = "$dat" ]; then
+			echo "FAIL $name: sscompile did not recompile the edit"; fail=1
+		else
+			echo "ok   $name: sscompile recompiled the edit"
+		fi
+	fi
+	cp -p "$S/saved" "$TREE/$file"
+}
+
+# case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
+case_() {
+	local name=$1 file=$2 expr=$3
+	if [ -n "$file" ]; then
+		cp -p "$TREE/$file" "$S/saved"
+		sed -i "$expr" "$TREE/$file"
+		cmp -s "$TREE/$file" "$S/saved" && { echo "FAIL $name: the edit changed nothing in $file"; fail=1; }
+	fi
+	pair "$name"
 	if [ -n "$file" ]; then
 		cp -p "$S/saved" "$TREE/$file"
 	fi
@@ -76,6 +120,8 @@ case_() {
 compile
 build "$S/first" > /dev/null
 prev="$S/first"
+# CASES=racy: the racy cases and --verify-content only.
+if [ "${CASES:-all}" != racy ]; then
 case_ "nothing changed" "" ""
 case_ "an .rs2 body" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" '$a // torirspack_incremental_check'
 case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
@@ -83,6 +129,18 @@ case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 4
 case_ "a revision square's .jl2" "maps/$REV/m50_50.jl2" 's/^0 5 57: 301 10$/0 5 57: 301 10 1/'
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 case_ "everything put back" "" ""
+fi
+racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \
+	's/world event is on\./world event is ON./' 's/world event is ON\./world event is On./' compiled
+racy "a racy map square" "maps/$WORLD/m72_56.jl2" \
+	's/^0 34 40: 312 10$/0 34 40: 312 10 1/' 's/^0 34 40: 312 10 1$/0 34 40: 312 10 2/'
+racy "a racy .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" \
+	's/^thistle_elder                                 4686  3659 0$/thistle_elder                                 4686  3658 0/' \
+	's/^thistle_elder                                 4686  3658 0$/thistle_elder                                 4686  3657 0/'
+racy "a racy record field" "configs/$WORLD/thistle.obj" \
+	's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay CART./' \
+	's/^desc=An old iron key from the hay CART\.$/desc=An old iron key from the hay Cart./'
+VERIFY=1 case_ "--verify-content, nothing changed" "" ""
 rm -rf "$prev" "$prev.log"
 [ $fail = 0 ] && echo "torirspack incremental: every case the same" || echo "torirspack incremental: FAILED"
 exit $fail

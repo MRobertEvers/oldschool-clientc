@@ -2666,6 +2666,41 @@ records). What is reused, each only where its inputs are provably the same:
 `TORIRSPACK_REUSE_WHY=1` names, on stderr, the read that kept a unit from being
 reused, and why the configs index was packed.
 
+**What "unchanged" means: size, full-resolution mtime, and the racy rule.**
+Every shortcut above, and sscompile's (its sources and inputs in its state,
+its blobs in `blobs.stat`), takes a file as unchanged by its size and mtime,
+under one rule, git's answer to its racy-clean problem:
+
+- The mtime is full resolution: nanoseconds on POSIX (st_mtim), the FILETIME's
+  100 ns on Windows (GetFileAttributesEx / FindFirstFileEx), never msvcrt's
+  whole-second st_mtime. sscompile's manifest, the server pack's inputs.stat
+  and the server's boot check (torirs_server_packcheck.c) state the same
+  number (TorirsPackInputs_FileMtime).
+- Every comparison is for inequality, never "newer than": a `git checkout`
+  of an older version, `cp -p` or an unzip moves an mtime backwards.
+- A file whose mtime is not 2 s older than the moment its build began (the
+  margin: whole-second file systems, 2 s on FAT/exFAT) is **racy**: saved in
+  the same tick the build read it, it could change again without moving
+  either. It is never trusted by stat alone: torirspack hashes its bytes when
+  it reads it (`CP_Read.racy`, `.content` in `<state>.reads`) and compares
+  the hash next time; inputs.stat records the build's start (`built <ns>`)
+  and vouches for no racy line; sscompile writes a racy mtime as -1 (git's
+  "smudge"), so the next build reads the bytes; `blobs.stat` records when it
+  listed the blobs, and a blob listed within the margin is read. The cost is
+  a handful of files: those saved in the two seconds before a build.
+- Not defended against: other bytes of the same size under an identical
+  full-resolution mtime outside that window (a tool that sets the mtime on
+  purpose). `torirspack build --verify-content` and `sscompile
+  --verify-content` trust no size and mtime at all (torirspack: nothing of
+  the previous pair but its ids and the exact memo, which is keyed by content
+  hashes); `make -C src test-torirspack-incremental` runs one, and builds
+  each edit kind twice under an mtime ahead of the clock, the second time
+  to other bytes of the same length under the same mtime.
+
+inputs.stat holds the build's own start time, so two builds of the same tree
+write different inputs.stat files; the incremental check compares the pair
+without it (it is a hint, not content).
+
 Not reused yet: the config records when one changed (an edit to a record
 rebuilds index 2 and every index after it, and gathers again; per type it
 would need each type's reads apart, and an earlier type's in-memory names

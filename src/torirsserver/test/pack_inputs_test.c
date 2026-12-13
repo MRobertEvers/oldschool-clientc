@@ -15,7 +15,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <fcntl.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 static int g_failed;
@@ -54,8 +56,10 @@ mkdirs(const char* path)
     mkdir(buf, 0755);
 }
 
+/* Write `text`, its mtime as the clock left it (within the racy margin of a
+ * build that follows at once). */
 static void
-put(
+put_now(
     const char* rel,
     const char* text)
 {
@@ -74,6 +78,51 @@ put(
     assert(file);
     fputs(text, file);
     fclose(file);
+}
+
+/* Write `text` under an mtime an hour back, a second later than the last
+ * put's: older than any build's racy margin, and moved by every put. */
+static void
+put(
+    const char* rel,
+    const char* text)
+{
+    static long ago = 3600;
+    char path[1024];
+    struct timeval times[2];
+
+    put_now(rel, text);
+    snprintf(path, sizeof(path), "%s/%s", g_root, rel);
+    times[0].tv_sec = (long)time(NULL) - ago--;
+    times[0].tv_usec = 0;
+    times[1] = times[0];
+    assert(utimes(path, times) == 0);
+}
+
+/* `rel`'s full-resolution mtime, and put back exactly. */
+static struct timespec
+mtime_of(const char* rel)
+{
+    char path[1024];
+    struct stat info;
+
+    snprintf(path, sizeof(path), "%s/%s", g_root, rel);
+    assert(stat(path, &info) == 0);
+    return info.st_mtim;
+}
+
+static void
+mtime_set(
+    const char* rel,
+    struct timespec when)
+{
+    char path[1024];
+    struct timespec times[2];
+
+    snprintf(path, sizeof(path), "%s/%s", g_root, rel);
+    times[0] = when;
+    times[1] = when;
+    assert(utimensat(AT_FDCWD, path, times, 0) == 0);
 }
 
 static void
@@ -321,6 +370,34 @@ main(void)
     CHECK(seen_has(&seen, "removed server/scripts/area/m50_50.spawn"), "a removed .spawn file");
     CHECK(seen_has(&seen, "removed configs/osrs243/all.npc.compack"), "a removed name table");
     CHECK(seen_has(&seen, "removed ../out/scripts/scripts.info"), "a removed scripts.info");
+
+    printf("racy: other bytes of the same length under the very same mtime:\n");
+    {
+        struct timespec when;
+
+        put("out/scripts/scripts.info", "8 bytes!"); /* dropped above */
+        /* Written as the build begins (a save and a Submit in one second):
+         * inputs.stat records it, and cannot vouch for it. */
+        put_now("tree/configs/npc/hans.npc", "[hans]\nname=Hans 7\n");
+        when = mtime_of("tree/configs/npc/hans.npc");
+        build();
+        CHECK(check(&seen) == 0, "a fresh manifest of a racy file is fresh");
+        CHECK(g_stat.hashed >= 1, "and the racy file was hashed: %d hashed", g_stat.hashed);
+        put_now("tree/configs/npc/hans.npc", "[hans]\nname=Hans 9\n");
+        mtime_set("tree/configs/npc/hans.npc", when);
+        CHECK(check(&seen) == 1 && seen_has(&seen, "edited configs/npc/hans.npc"),
+              "the edit under the same size and mtime is seen, %d seen", seen.count);
+        /* An older mtime with other bytes (a checkout of an older version):
+         * compared for inequality, never "newer than". */
+        put("tree/configs/npc/hans.npc", "[hans]\nname=Hans 1\n");
+        build();
+        put("tree/configs/npc/hans.npc", "[hans]\nname=Hans 2\n");
+        mtime_set("tree/configs/npc/hans.npc", (struct timespec){ 1000000000, 0 });
+        CHECK(check(&seen) == 1 && seen_has(&seen, "edited configs/npc/hans.npc"),
+              "an mtime moved backwards is a change, %d seen", seen.count);
+        put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
+        build();
+    }
 
     printf("an input outside the tree, and no root:\n");
     {

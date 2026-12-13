@@ -157,7 +157,7 @@ usage(void)
             "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "                         [--previous-client DIR --previous-state FILE]\n"
-            "                         [--previous-server DIR]\n"
+            "                         [--previous-server DIR] [--verify-content]\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
@@ -1108,6 +1108,7 @@ main(
     const char* client_dir = NULL;
     const char* base = NULL;
     int exact = 0;
+    int verify_content = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
     const char* previous_client = NULL;
@@ -1199,6 +1200,8 @@ main(
             previous_server = argv[++i];
         else if( strcmp(argv[i], "--exact") == 0 )
             exact = 1;
+        else if( strcmp(argv[i], "--verify-content") == 0 )
+            verify_content = 1;
         else
         {
             usage();
@@ -1250,8 +1253,19 @@ main(
     char previous_units[1200] = "";
 
     memset(&prevbuild, 0, sizeof(prevbuild));
+    /* --verify-content: nothing of the previous pair is trusted by size and
+     * mtime (its reads, its server output's input manifest, its gathering):
+     * every input is read, as a build from nothing reads it. The previous
+     * state still carries the ids, and the exact finish's memo is keyed by
+     * content hashes, so the pair is the one the following build writes. */
+    if( verify_content && previous_state )
+        printf("torirspack: --verify-content: every input is read; the previous pair is "
+               "trusted for nothing\n");
+    if( verify_content )
+        previous_server = NULL;
     if( tracking )
     {
+        cp_track_begin_time();
         const char* ignored[6] = { client_out, server_out, state_path, previous_client,
                                    previous_server, previous_state };
 
@@ -1266,7 +1280,7 @@ main(
         if( previous_server )
             cp_track_protect(previous_server);
         snprintf(units_path, sizeof(units_path), "%s.reads", state_path);
-        if( previous_state )
+        if( previous_state && !verify_content )
             snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
         cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
         tracking = prevbuild.tracking;

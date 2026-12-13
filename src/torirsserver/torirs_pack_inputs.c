@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #if defined(_WIN32)
 #include <direct.h>
@@ -66,6 +67,8 @@ struct TorirsPackInputs
     int32_t* previous_slots;
     uint32_t previous_mask;
     struct TorirsPackInputsStat* previous_stat;
+    /* When this build began looking at its inputs (inputs.stat's `built`). */
+    long long built;
     /* The paths (as added) whose hash the previous build vouched for. */
     char** vouched;
     int vouched_count;
@@ -232,15 +235,69 @@ path_open(
 
 /* ---- one file ------------------------------------------------------------- */
 
+/*
+ * An mtime at full resolution, nanoseconds since 1970: st_mtim on POSIX, the
+ * FILETIME (100 ns) on Windows, where stat()'s st_mtime is whole seconds (and
+ * msvcrt's an hour off for a summer file read in winter). The same function
+ * in sscompile (ssc_build.c) and the server's boot check
+ * (torirs_server_packcheck.c): their mtimes meet in inputs.stat.
+ */
+#if defined(_WIN32)
 static long long
-mtime_ns(const struct stat* info)
+filetime_ns(const FILETIME* time)
+{
+    uint64_t ticks = ((uint64_t)time->dwHighDateTime << 32) | time->dwLowDateTime;
+
+    return ((long long)ticks - 116444736000000000LL) * 100;
+}
+#endif
+
+static long long file_mtime_ns(const char* path, const struct stat* info);
+
+long long
+TorirsPackInputs_FileMtime(
+    const char* path,
+    const struct stat* info)
+{
+    assert(path);
+    assert(info);
+    return file_mtime_ns(path, info);
+}
+
+static long long
+file_mtime_ns(
+    const char* path,
+    const struct stat* info)
 {
 #if defined(__APPLE__)
+    (void)path;
     return (long long)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
 #elif defined(_WIN32)
+    WIN32_FILE_ATTRIBUTE_DATA data;
+
+    if( GetFileAttributesExA(path, GetFileExInfoStandard, &data) )
+        return filetime_ns(&data.ftLastWriteTime);
     return (long long)info->st_mtime * 1000000000;
 #else
+    (void)path;
     return (long long)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
+#endif
+}
+
+/* Now, as file_mtime_ns states a time. */
+static long long
+now_ns(void)
+{
+#if defined(_WIN32)
+    FILETIME now;
+
+    GetSystemTimeAsFileTime(&now);
+    return filetime_ns(&now);
+#else
+    struct timespec now;
+
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (long long)now.tv_sec * 1000000000 + now.tv_nsec;
 #endif
 }
 
@@ -310,6 +367,8 @@ TorirsPackInputs_New(const char* content_dir)
 
     assert(content_dir);
     assert(inputs);
+    /* Before any input is looked at: the racy rule's moment (inputs.stat). */
+    inputs->built = now_ns();
     snprintf(inputs->content, sizeof(inputs->content), "%s", content_dir);
     path_canon(content_dir, inputs->content_canon, sizeof(inputs->content_canon));
     return inputs;
@@ -616,29 +675,6 @@ static _Thread_local struct
     long long mtime;
 } g_listed;
 
-/* A FILETIME as the C runtime's stat() states st_mtime: through local time
- * at TODAY's offset and back at the file date's own (msvcrt's DST quirk: a
- * summer file reads an hour off in winter). The manifest's mtimes must be
- * what the check's stat() reads, so the quirk is kept, not fixed. */
-static long long
-listed_mtime_ns(const FILETIME* written)
-{
-    FILETIME local;
-    SYSTEMTIME parts;
-    struct tm tm;
-
-    if( !FileTimeToLocalFileTime(written, &local) || !FileTimeToSystemTime(&local, &parts) )
-        return -1;
-    memset(&tm, 0, sizeof(tm));
-    tm.tm_year = parts.wYear - 1900;
-    tm.tm_mon = parts.wMonth - 1;
-    tm.tm_mday = parts.wDay;
-    tm.tm_hour = parts.wHour;
-    tm.tm_min = parts.wMinute;
-    tm.tm_sec = parts.wSecond;
-    tm.tm_isdst = -1;
-    return (long long)mktime(&tm) * 1000000000;
-}
 #endif
 
 /* The size and mtime of `path`: the listing's (g_listed), else stat()'s. */
@@ -661,7 +697,7 @@ input_stat(
     if( stat(path, &info) != 0 )
         return 0;
     *out_size = (long long)info.st_size;
-    *out_mtime = mtime_ns(&info);
+    *out_mtime = file_mtime_ns(path, &info);
     return 1;
 }
 
@@ -774,7 +810,7 @@ walk_listing(
             kind = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
             g_listed.path = path;
             g_listed.size = ((long long)found.nFileSizeHigh << 32) | found.nFileSizeLow;
-            g_listed.mtime = listed_mtime_ns(&found.ftLastWriteTime);
+            g_listed.mtime = filetime_ns(&found.ftLastWriteTime);
         }
         if( kind == 1 )
         {
@@ -1211,7 +1247,8 @@ TorirsPackInputs_StatText(
         text_capacity += strlen(lines[i].path) + 64;
     text = malloc(text_capacity);
     assert(text);
-    at += (size_t)snprintf(text + at, text_capacity - at, "%s\n", TORIRS_PACK_INPUTS_STAT_HEADER);
+    at += (size_t)snprintf(text + at, text_capacity - at, "%s\nbuilt %lld\n",
+                           TORIRS_PACK_INPUTS_STAT_HEADER, inputs->built);
     for( int i = 0; i < count; i++ )
     {
         at += (size_t)snprintf(text + at, text_capacity - at, "stat %lld %lld %s\n", lines[i].size,
@@ -1327,6 +1364,11 @@ TorirsPackInputsStat_Load(
             stat->present = 1;
             continue;
         }
+        if( strncmp(raw, "built ", 6) == 0 )
+        {
+            stat->built = atoll(raw + 6);
+            continue;
+        }
         if( strncmp(raw, "stat ", 5) != 0 ||
             sscanf(raw + 5, "%lld %lld %n", &entry.size, &entry.mtime, &at) != 2 || at <= 0 ||
             !raw[5 + at] )
@@ -1385,7 +1427,11 @@ TorirsPackInputsStat_Hint(
 
         if( strcmp(entry->path, path) == 0 )
         {
-            if( entry->size != size )
+            /* The racy rule: an mtime not 2 s older than the moment the build
+             * that recorded it began (or a file without one) vouches for
+             * nothing: the bytes are read. */
+            if( entry->size != size || entry->mtime < 0 ||
+                entry->mtime + TORIRS_PACK_INPUTS_RACY_NS >= stat->built )
                 return 0;
             *out_mtime = entry->mtime;
             return 1;
@@ -1631,7 +1677,7 @@ TorirsPackInputs_Check(
             continue;
         }
         hints->checked++;
-        if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
+        if( (long long)info.st_size == entry->size && file_mtime_ns(path, &info) == entry->mtime )
             continue;
         /* Touched, not changed: the same bytes the build read. */
         if( (long long)info.st_size == entry->size )

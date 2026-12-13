@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -315,14 +316,80 @@ static int g_depth;
 static int g_probe;
 static int g_probe_noted;
 
+/*
+ * The racy rule (git's racy-clean problem). A read is trusted by its size and
+ * mtime only when the mtime is safely older than the moment this build began:
+ * a file written in the same timestamp tick as it was read (a save and a
+ * Submit within one second on a file system that keeps whole seconds, an
+ * editor's "change 7 to 9 and back") can change again later without moving
+ * either. Such a read is "racy": its bytes are hashed when it is noted and
+ * compared again by the next build. The margin is 2 s, the coarsest common
+ * granularity (FAT/exFAT; some network and WSL mounts keep whole seconds).
+ * Every comparison is for inequality, never "newer than": a `git checkout` of
+ * an older version, `cp -p` or an unzip moves an mtime backwards. What is not
+ * defended against: different bytes of the same size with an identical
+ * full-resolution mtime outside that window (torirspack --verify-content).
+ */
+static uint64_t g_start;
+
+#ifdef _WIN32
+#define RACY_MARGIN 20000000ull /* FILETIME, 100 ns */
+static uint64_t
+stamp_now(void)
+{
+    FILETIME now;
+
+    GetSystemTimeAsFileTime(&now);
+    return ((uint64_t)now.dwHighDateTime << 32) | now.dwLowDateTime;
+}
+#else
+#define RACY_MARGIN 2000000000ull /* ns */
+static uint64_t
+stamp_now(void)
+{
+    struct timespec now;
+
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec;
+}
+#endif
+
+void
+cp_track_begin_time(void)
+{
+    g_start = stamp_now();
+}
+
+/* The hash of a file's bytes; 0 when it does not read. */
+static uint64_t
+content_hash(const char* path)
+{
+    uint8_t buffer[65536];
+    uint64_t hash = 1469598103934665603ull;
+    size_t got;
+    FILE* f = fopen(path, "rb");
+
+    if( !f )
+        return 0;
+    while( (got = fread(buffer, 1, sizeof(buffer), f)) > 0 )
+        hash = fnv64(hash, buffer, got);
+    fclose(f);
+    return hash;
+}
+
+/* `hash`: when the read is racy, hash its bytes (a read being noted; a read
+ * being checked hashes only once its size and mtime matched). */
 static void
 describe(
     struct CP_Read* read,
     int kind,
-    const char* path)
+    const char* path,
+    int hash)
 {
     g_busy++;
     read->kind = kind;
+    read->racy = 0;
+    read->content = 0;
     if( kind == CP_READ_DIR )
         read->found = dir_signature(path, &read->size, &read->stamp);
     else
@@ -331,6 +398,14 @@ describe(
     {
         read->size = 0;
         read->stamp = 0;
+    }
+    if( !g_start )
+        g_start = stamp_now();
+    if( kind == CP_READ_FILE && read->found == 1 && read->stamp + RACY_MARGIN >= g_start )
+    {
+        read->racy = 1;
+        if( hash )
+            read->content = content_hash(path);
     }
     g_busy--;
 }
@@ -592,7 +667,7 @@ cp_track_note(
         return;
     memset(&read, 0, sizeof(read));
     read.path = (char*)path;
-    describe(&read, kind, path);
+    describe(&read, kind, path, 1);
     cp_read_set_add(set, &read);
 }
 
@@ -640,8 +715,20 @@ cp_read_same(const struct CP_Read* read)
 
     assert(read);
     memset(&now, 0, sizeof(now));
-    describe(&now, read->kind, read->path);
-    return now.found == read->found && now.size == read->size && now.stamp == read->stamp;
+    describe(&now, read->kind, read->path, 0);
+    if( now.found != read->found || now.size != read->size || now.stamp != read->stamp )
+        return 0;
+    /* Racy when it was read: the bytes say, not the stamp. */
+    if( read->racy )
+    {
+        uint64_t content;
+
+        g_busy++;
+        content = content_hash(read->path);
+        g_busy--;
+        return content == read->content;
+    }
+    return 1;
 }
 
 int
@@ -669,7 +756,7 @@ cp_read_set_same(const struct CP_ReadSet* set)
 /* The units                                                                 */
 /* ------------------------------------------------------------------------ */
 
-#define UNITS_MAGIC "TRPUNIT1"
+#define UNITS_MAGIC "TRPUNIT2"
 
 static uint32_t
 unit_key(
@@ -811,11 +898,13 @@ cp_units_write(
         for( int r = 0; ok && r < u->reads.count; r++ )
         {
             const struct CP_Read* read = &u->reads.reads[r];
-            int32_t small[3] = { read->kind, read->found, (int32_t)strlen(read->path) };
+            int32_t small[4] = { read->kind, read->found, (int32_t)strlen(read->path),
+                                 read->racy };
 
             ok = fwrite(small, sizeof(small), 1, f) == 1 &&
                  fwrite(&read->size, sizeof(read->size), 1, f) == 1 &&
                  fwrite(&read->stamp, sizeof(read->stamp), 1, f) == 1 &&
+                 fwrite(&read->content, sizeof(read->content), 1, f) == 1 &&
                  fwrite(read->path, 1, (size_t)small[2], f) == (size_t)small[2];
         }
     }
@@ -867,7 +956,7 @@ cp_units_read(
         }
         for( int32_t r = 0; ok && r < head[4]; r++ )
         {
-            int32_t small[3];
+            int32_t small[4];
             struct CP_Read read;
             char name[4096];
 
@@ -876,12 +965,14 @@ cp_units_read(
                  small[2] < (int32_t)sizeof(name) &&
                  fread(&read.size, sizeof(read.size), 1, f) == 1 &&
                  fread(&read.stamp, sizeof(read.stamp), 1, f) == 1 &&
+                 fread(&read.content, sizeof(read.content), 1, f) == 1 &&
                  fread(name, 1, (size_t)small[2], f) == (size_t)small[2];
             if( !ok )
                 break;
             name[small[2]] = '\0';
             read.kind = small[0];
             read.found = small[1];
+            read.racy = small[3] != 0;
             read.path = name;
             cp_read_set_add(&u->reads, &read);
         }
