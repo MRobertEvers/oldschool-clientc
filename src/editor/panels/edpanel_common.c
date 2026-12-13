@@ -2,6 +2,7 @@
 
 #include "edpanel_ops.h"
 #include "editor/editor_alloc.h"
+#include "editor/editor_cfg.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 
@@ -533,4 +534,182 @@ edp_tooltip_chord(
     assert(ui);
     Editor_HotkeyDisplay(&ui->hotkeys, action, all, (int)sizeof(all));
     ToriRSChrome_SetTooltipChord(ui->chrome, widget, all);
+}
+
+/* ---- one field of a record --------------------------------------------------- */
+
+static const struct Editor_TextDoc*
+edp_record_doc(
+    struct EditorUi* ui,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+
+    if( !ui->editor || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, key, &handle) || !handle.text )
+        return NULL;
+    return handle.text;
+}
+
+int
+edp_record_field_get(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    char doc_key[EDITOR_DOC_KEY_MAX];
+    const struct Editor_TextDoc* doc;
+    struct Editor_CfgBlock block;
+    int line;
+    int have = 0;
+
+    assert(ui);
+    assert(type);
+    assert(name);
+    assert(key);
+    assert(out);
+    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, doc_key) || !(doc = edp_record_doc(ui, doc_key)) )
+        return 0;
+    Editor_CfgBlockInit(&block);
+    Editor_CfgBlockSet(&block, doc->text, doc->length);
+    line = Editor_CfgBlockFieldFind(&block, key, 0);
+    if( line >= 0 )
+    {
+        size_t length = 0;
+        const char* value = Editor_CfgBlockValue(&block, line, &length);
+        if( length < out_size )
+        {
+            memcpy(out, value, length);
+            out[length] = '\0';
+            have = 1;
+        }
+    }
+    Editor_CfgBlockFree(&block);
+    return have;
+}
+
+int
+edp_record_field_set(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    const char* value,
+    char* message,
+    size_t message_size)
+{
+    char doc_key[EDITOR_DOC_KEY_MAX];
+    char before[EDITOR_CMD_VALUE_MAX];
+    char what[96];
+    struct Editor_Cmd command;
+    int have;
+
+    assert(ui);
+    assert(type);
+    assert(name);
+    assert(key);
+    assert(value);
+    assert(message);
+    if( !ui->editor )
+    {
+        snprintf(message, message_size, "refused: this window has no editor session");
+        return -1;
+    }
+    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, doc_key) || !edp_record_doc(ui, doc_key) )
+    {
+        snprintf(message, message_size, "refused: %s could not be opened", doc_key);
+        return -1;
+    }
+    have = edp_record_field_get(ui, type, name, key, before, sizeof(before));
+    if( have && strcmp(before, value) == 0 )
+    {
+        snprintf(message, message_size, "%s %s reads %s=%s already", type, name, key, value);
+        return 0;
+    }
+    Editor_CmdInit(&command, EDITOR_DOC_CFG, doc_key, EDITOR_CMD_CFG_FIELD);
+    command.has_before = have ? 1 : 0;
+    command.has_after = 1;
+    snprintf(command.u.cfg_field.key, sizeof(command.u.cfg_field.key), "%s", key);
+    snprintf(command.u.cfg_field.before, sizeof(command.u.cfg_field.before), "%s", have ? before : "");
+    snprintf(command.u.cfg_field.after, sizeof(command.u.cfg_field.after), "%s", value);
+    snprintf(what, sizeof(what), "%s %s", key, name);
+    if( edp_apply(ui, &command, 1, what) <= 0 )
+    {
+        snprintf(message, message_size, "refused by the editor server (the Output console has its line)");
+        return -1;
+    }
+    snprintf(message, message_size, "%s %s: %s=%s (unsaved; one undo step)", type, name, key, value);
+    return 1;
+}
+
+/** "<id>=<name>" lines of text document `key`: the name of config id `id`. */
+static int
+edp_names_lookup(
+    struct EditorUi* ui,
+    const char* key,
+    int id,
+    char* out,
+    size_t out_size)
+{
+    struct Editor_DocHandle handle;
+    const char* text;
+    size_t length;
+    size_t at = 0;
+
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle)
+        || !handle.text || !handle.text->text )
+        return 0;
+    text = handle.text->text;
+    length = handle.text->length;
+    while( at < length )
+    {
+        size_t end = at;
+        size_t scan = at;
+        int n = 0;
+        while( end < length && text[end] != '\n' )
+            end++;
+        while( scan < end && text[scan] >= '0' && text[scan] <= '9' && n < 1000000 )
+            n = n * 10 + (text[scan++] - '0');
+        if( scan > at && scan < end && text[scan] == '=' && n == id )
+        {
+            size_t name_end = end;
+            while( name_end > scan + 1 && (text[name_end - 1] == '\r' || text[name_end - 1] == ' ') )
+                name_end--;
+            if( name_end > scan + 1 && name_end - scan - 1 < out_size )
+            {
+                memcpy(out, text + scan + 1, name_end - scan - 1);
+                out[name_end - scan - 1] = '\0';
+                return 1;
+            }
+        }
+        at = end + 1;
+    }
+    return 0;
+}
+
+void
+edp_floor_record_name(
+    struct EditorUi* ui,
+    const char* type,
+    int jm2_id,
+    char* out,
+    size_t out_size)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+
+    assert(ui);
+    assert(type);
+    assert(out);
+    assert(jm2_id > 0);
+    snprintf(key, sizeof(key), "pack:%s.names", type);
+    if( ui->editor && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
+        return;
+    snprintf(key, sizeof(key), "compack:%s", type);
+    if( ui->editor && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
+        return;
+    snprintf(out, out_size, "%s_%d", type, jm2_id - 1);
 }

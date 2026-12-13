@@ -130,6 +130,47 @@ edp_ensure_doc(
     enum Editor_DocKind kind,
     const char* key);
 
+/* ---- one field of a record (edpanel_common.c) --------------------------------
+ *
+ * The record-edit path the Palette's Recolour takes: the record's CFG
+ * document ("<type>:<name>"; on a world, a cache record's key is the world's
+ * copy of it, configs/<world>/<name>.<type>, read from the revision's block
+ * until it exists), one CFG_FIELD command, one undo step. */
+
+/** Field `key` of record `type`:`name` to `value`: 1 applied, 0 it reads so
+ *  already, -1 refused (`message` says why either way). */
+int
+edp_record_field_set(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    const char* value,
+    char* message,
+    size_t message_size);
+
+/** Field `key` of the record as this mirror holds it (opened if needed): 1
+ *  with `out`, 0 when the block does not state it. */
+int
+edp_record_field_get(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size);
+
+/** The record name of floor `jm2_id` (a .jm2 id: config id + 1) of `type`
+ *  ("underlay" / "overlay"): the world's name ledger (pack:<type>.names),
+ *  then the revision's index (compack:<type>), else "<type>_<id>". */
+void
+edp_floor_record_name(
+    struct EditorUi* ui,
+    const char* type,
+    int jm2_id,
+    char* out,
+    size_t out_size);
+
 /** Commands scratch shared by the modules: one tool action at a time. */
 struct Editor_Cmd*
 edp_scratch(int* out_capacity);
