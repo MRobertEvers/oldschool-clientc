@@ -30,8 +30,10 @@ Which unpack is compared is what keeps the rule reproducible:
   - the revision being unpacked: what this run writes for the group (a
     revision of its own puts its text through the tree's names first);
   - an earlier revision with pack/<r>/assets.manifest (one unpacked on its
-    own, osrs1): its committed files, which are its unpack; each is held to
-    the manifest, so a hand edit there stops the run rather than steering it;
+    own, osrs1): its manifest, the sha256 of each file as its unpack wrote
+    it. Each committed file is held to it, or to pack/<r>/assets.curated
+    (text the tree authored over the unpack, CURATED TEXT below), so a hand
+    edit that is not recorded stops the run rather than steering it;
   - an earlier revision without one (one that was the tree's own, whose
     folders hold curated text: component names, script locals): a fresh
     unpack of its cache (`--earlier-cache REV=CACHE`, default `cache.<rev>`
@@ -54,9 +56,38 @@ special case: the unpack decrypts it with pack/<rev>/5_maps.xteas.json.
     Nothing outside `<kind>/<rev>/` is written, so nothing an earlier
     revision stored is renamed or replaced, and nothing goes at the top of
     `<kind>/`.
-  - Within one revision two groups are never folded into one file, even
-    with the same value (Jagex ships duplicates under different ids), unless
-    the seed (below) already gives both the same file.
+  - Within one revision too, the first file with a value gets it: Jagex
+    ships duplicates under different ids, and every later group of the
+    revision with the same value names the first group's file (the lowest
+    id's). Only the file is shared: each group keeps its own line (its id,
+    name and hash field) and is packed into the cache as its own group.
+
+CURATED TEXT. The tree de-obfuscates what an unpack writes (a clientscript's
+header, callee and local names; an interface's component names). That text
+packs to the same bytes, so it is the group's file whatever revision names
+it, and a run never throws it away:
+  - a group whose value an earlier revision has, curated in this revision's
+    folder (its seed's file differs from the unpack's): the shared file takes
+    the curated text (`carry`), recorded in the earlier revision's
+    pack/<r>/assets.curated when it keeps a manifest; this revision's copy
+    goes. If the shared file is curated too, differently, neither is lost:
+    the group keeps its own file and the run lists it ("kept apart");
+  - two groups of one revision with one value: the first file keeps or takes
+    whichever's curated text; two different curated texts stay apart;
+  - a revision of its own records its curated files in pack/<r>/assets.curated
+    (`<sha256 of the text>  <path>`); its manifest keeps the unpack's sha256
+    for the same path, which is the value every comparison uses. A re-unpack
+    keeps a recorded file; `--curate` records every text file (.if,
+    .compack, .cs2) that differs from the unpack (the owner's hand edits);
+    `--check` accepts either hash.
+Whether curated text still packs each revision's bytes is the packer's to
+say (the worlds' caches are compared byte for byte, docs/PACK_REVCONFIG.md):
+the text is the same program, so names are the only question. A shared
+clientscript calls its callees by name, which every world must resolve: a
+revision of its own gives a script line the tree's name when the tree's line
+for the same id carries the same cache name hash (`[proc,closebutton_action]`
+is OS1's 26 as much as 243's), so `~closebutton_action` is 26 in OS1's world
+too.
   - The line's own name stays the unpack's (or the seed's): it is the
     record's symbol (what a clientscript or a config record calls it), and
     `file("...")` is only where its bytes are; cachepack, sscompile and the
@@ -123,6 +154,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DEFAULT_CACHEPACK = os.path.join(ROOT, "3rd", "rscache", "tools", "cachepack", "cachepack")
 MANIFEST = "assets.manifest"
+# Text the tree authored over a revision's unpack (docs/PACK_REVCONFIG.md, "First
+# seen": a shared file keeps curated text): `<sha256 of the tree's file>  <path>`.
+# The manifest keeps the unpack's sha256 for the same path: the value.
+CURATED = "assets.curated"
 PACK_FILE = re.compile(r"^(\d+)_([a-z0-9_]+)\.pack$")
 LINE = re.compile(r"^(\d+)=(\S+)(.*)$")
 FILE_FIELD = re.compile(r'\s*file\("[^"]*"\)')
@@ -486,15 +521,20 @@ def group_value(root, stem, suffixes, text=None):
 
 
 def earlier_values(content, rev, pack_name, kind, refs, unpacked):
-    """[(revision, {group id: (key, stem)}, {key: stem})], earliest revision
-    first, of every group each earlier revision has in this index; `stem` is
-    where that revision's pack line stores it (its file()), under <kind>/.
+    """[(revision, {group id: (key, stem)}, {key: stem}, {stem: {suffix: sha256}})],
+    earliest revision first, of every group each earlier revision has in this
+    index; `stem` is where that revision's pack line stores it (its file()),
+    under <kind>/, and the last map is what that revision's UNPACK wrote for
+    each such file (whatever text the tree keeps there: carry_curated).
 
     A group's key is (its file ids, its value). The value is what that
     revision's unpack writes for the group (group_value):
       - a revision with pack/<r>/assets.manifest (one unpacked on its own,
-        osrs1) is its committed files, which ARE its unpack: each is held
-        to the manifest's sha256, and a file that differs stops the run;
+        osrs1) is its manifest: each file's sha256 as the unpack wrote it.
+        A file the tree keeps as curated text (pack/<r>/assets.curated, text
+        authored over the unpack: a script's de-obfuscated names) has its
+        unpack's value all the same; any other file that differs from the
+        manifest stops the run;
       - any other (one that was the tree's own, its files the tree's curated
         text) is a fresh unpack of its cache, `unpacked[r]`, named by its
         committed pack folder (`--names pack/<r>`), as a re-unpack of it
@@ -508,8 +548,10 @@ def earlier_values(content, rev, pack_name, kind, refs, unpacked):
             continue
         table = refs[r].get(index, {})
         _, manifest = read_manifest(os.path.join(content, "pack", r, MANIFEST))
+        curated = read_curated(os.path.join(content, "pack", r, CURATED))
         by_id = {}
         by_key = {}
+        unpack_of = {}
         if manifest:
             root = os.path.join(content, kind)
             have = groups_of("%s/%s" % (r, rel) for rel in rel_files(os.path.join(root, r)))
@@ -518,13 +560,27 @@ def earlier_values(content, rev, pack_name, kind, refs, unpacked):
                 if not suf:
                     die("pack/%s/%s: group %d's file %s/%s is not in the tree"
                         % (r, pack_name, gid, kind, stem))
-                value = group_value(root, stem, suf)
-                for suffix in suf:
-                    rel = "%s/%s%s" % (kind, stem, suffix)
-                    if manifest.get(rel) != file_hash(os.path.join(root, stem + suffix)):
-                        die("%s is not what %s's unpack wrote (pack/%s/%s): the dedupe reads "
-                            "an earlier revision's files as its unpack; restore it "
-                            "(content_assets.py --rev %s --force)" % (rel, r, r, MANIFEST, r))
+                if stem not in unpack_of:
+                    shas = {}
+                    for suffix in suf:
+                        rel = "%s/%s%s" % (kind, stem, suffix)
+                        digest = file_hash(os.path.join(root, stem + suffix))
+                        if manifest.get(rel) != digest and curated.get(rel) != digest:
+                            die("%s is not what %s's unpack wrote (pack/%s/%s), nor text recorded "
+                                "as curated (pack/%s/%s): the dedupe reads an earlier revision's "
+                                "files as its unpack; restore it (content_assets.py --rev %s "
+                                "--force) or record it (--curate)" % (rel, r, r, MANIFEST, r,
+                                                                       CURATED, r))
+                        if rel in curated and suffix.endswith(COMMENT_NOTE_FILES):
+                            die("%s: a %s is not text a tree curates" % (rel, suffix))
+                        shas[suffix] = manifest.get(rel)
+                    unpack_of[stem] = shas
+                # The unpack's value: a curated file is valued as the unpack
+                # wrote it (its manifest line), never as the tree's text.
+                if any(unpack_of[stem][s] != file_hash(os.path.join(root, stem + s)) for s in suf):
+                    value = tuple(sorted(unpack_of[stem].items()))
+                else:
+                    value = group_value(root, stem, suf)
                 key = (table.get(gid, (0, ()))[1], value)
                 by_id[gid] = (key, stem)
                 by_key.setdefault(key, stem)
@@ -541,25 +597,35 @@ def earlier_values(content, rev, pack_name, kind, refs, unpacked):
                 key = (table.get(gid, (0, ()))[1], group_value(root, name, have[name]))
                 by_id[gid] = (key, stem)
                 by_key.setdefault(key, stem)
-        out.append((r, by_id, by_key))
+                unpack_of.setdefault(stem, {s: file_hash(os.path.join(root, name + s))
+                                            for s in have[name]})
+        out.append((r, by_id, by_key, unpack_of))
     return out
 
 
-def first_seen(seen, gid, key):
-    """Where the group `gid` with `key` is stored if an earlier revision has
-    its value: the earliest revision that does, its own group `gid` when that
-    is the same value, else its lowest group with the value. None: new."""
-    for _, by_id, by_key in seen:
+def first_seen_at(seen, gid, key):
+    """(revision, stem) where the group `gid` with `key` is stored if an
+    earlier revision has its value: the earliest revision that does, its own
+    group `gid` when that is the same value, else its lowest group with the
+    value. None: new."""
+    for r, by_id, by_key, _ in seen:
         same = by_id.get(gid)
         if same is not None and same[0] == key:
-            return same[1]
+            return r, same[1]
         if key in by_key:
-            return by_key[key]
+            return r, by_key[key]
     return None
 
 
+def first_seen(seen, gid, key):
+    """The stem of first_seen_at, or None."""
+    hit = first_seen_at(seen, gid, key)
+    return hit[1] if hit else None
+
+
 def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, changed_from=None,
-         replace=None, earlier_unpacked=None):
+         replace=None, earlier_unpacked=None, curate=None, carry=None, folded=None,
+         conflicts=None, curated_rec=None, accept_curated=False, force=False):
     """{relpath under content: source path or bytes} for everything this
     revision's unpack puts in the tree, and per-index counts.
 
@@ -568,8 +634,10 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
     revision has, under the same group id or failing that another, is that
     revision's file, named in place; any other is written to `<kind>/<rev>/`,
     under the stem `seeds` gives it there (`--names`: a re-unpack keeps the
-    revision's own file names, and two of its groups with the same value that the seed stores once stay one file), else
-    under its name. `earlier`: {revision: cache} of revisions_through(rev)'s
+    revision's own file names), else under its name; a later group of this
+    revision with the value of one already placed names that file.
+    `curate`, `carry`, `folded` and `conflicts` are filled with the curated
+    text the run keeps (CURATED TEXT in the module docstring). `earlier`: {revision: cache} of revisions_through(rev)'s
     earlier ones; `earlier_unpacked`: {revision: its unpack} of those that
     keep no manifest (earlier_values). `own_rev`: the revision is the tree's own (meta.ini
     rev_name): its asset folders and pack lines only. `changed_from`: an
@@ -578,6 +646,10 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
     earlier = earlier or {}
     earlier_unpacked = earlier_unpacked or {}
     seeds = seeds or {}
+    curate = {} if curate is None else curate
+    carry = {} if carry is None else carry
+    folded = set() if folded is None else folded
+    conflicts = [] if conflicts is None else conflicts
     out = {}
     group_of = {}          # a written file -> its group's unpack name
     kind_dirs = set()
@@ -614,6 +686,7 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             continue
         table = identifiers.get(int(m.group(1)), {})
         tree_pack = read_ids(os.path.join(name_ids.tree_pack(content), pack_name))
+        tree_scripts = read_idents(os.path.join(name_ids.tree_pack(content), pack_name))
         kind = kind_of(scratch, names, pack_name[:-len(".pack")])
         if kind is None:
             die("%s: no unpack folder holds its groups" % pack_name)
@@ -642,8 +715,68 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
                 return renamed_text(data.decode("latin-1"), rename, interface).encode("latin-1")
         seed = seeds.get(pack_name, {})
         stored = {}            # where -> the key of the group written there
-        reused = written = 0
+        # The first file of this revision with each value: key -> (where, the
+        # tree's curated text there or None). Every later group of the
+        # revision with that value names it (one file, a line per group).
+        first_file = {}
+        reused = written = folded_here = 0
         new_lines = []
+        tree_root = os.path.join(content, kind)
+
+        def rendered(name, suf):
+            """{suffix: bytes} the run writes for the unpack's group `name`."""
+            got = {}
+            for s in suf:
+                with open(os.path.join(src_root, name + s), "rb") as f:
+                    data = f.read()
+                got[s] = text(s, data) if text is not None else data
+            return got
+
+        def tree_files(stem, suf):
+            """{suffix: bytes} of the tree's files of a group at `stem`, or None."""
+            got = {}
+            for s in suf:
+                path = os.path.join(tree_root, stem + s)
+                if not os.path.isfile(path):
+                    return None
+                with open(path, "rb") as f:
+                    got[s] = f.read()
+            return got
+
+        def authored(stem, name, suf):
+            """The tree's curated text for this group at `stem` (its seed's
+            file of this revision), {suffix: bytes}, or None when the tree's
+            files there are what the unpack writes, or are not there. In a
+            revision of its own only text recorded in pack/<rev>/assets.curated
+            (or, with --curate, any text file) is curated: anything else that
+            differs was refused before the run."""
+            if force or not stem or not stem.startswith(rev + "/") or stem in stored:
+                # (A stem an earlier group of this run already placed is that
+                # group's file: its curated text was that group's question.)
+                return None
+            have = tree_files(stem, suf)
+            if have is None:
+                return None
+            if text is not None:
+                text.group = name
+            want = rendered(name, suf)
+
+            def bare(files):
+                # A sprite pack.meta's `//` note is not the group (group_value).
+                return {s: (b"".join(l for l in d.splitlines(True)
+                                     if not l.lstrip().startswith(b"//"))
+                            if s.endswith(COMMENT_NOTE_FILES) else d)
+                        for s, d in files.items()}
+            if bare(have) == bare(want):
+                return None
+            if not own_rev:
+                for s in suf:
+                    rel = "%s/%s%s" % (kind, stem, s)
+                    if have[s] != want[s] and not accept_curated and \
+                            (curated_rec or {}).get(rel) != hashlib.sha256(have[s]).hexdigest():
+                        return None
+            return have
+
         for i, e in entries:
             if not e:
                 new_lines.append(lines[i])
@@ -655,28 +788,91 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             if text is not None:
                 text.group = name
             key = (file_ids.get(int(gid), (0, ()))[1], group_value(src_root, name, suf, text))
-            where = first_seen(seen, int(gid), key)
-            if where is not None:
+            # Where this revision's tree keeps the group's own file: the seed's
+            # stem, else the name the unpack files it under.
+            seed_stem = seed.get(int(gid), (None, None))[1] or "%s/%s" % (rev, name)
+            # A group a newer cache of the same revision changed is the cache's
+            # again (--changed-from): the tree's text was over the older bytes.
+            changed = changed_from and before.get(int(gid)) != keys.get(int(gid))
+            mine = None if changed else authored(seed_stem, name, suf)
+            hit = first_seen_at(seen, int(gid), key)
+            if hit is not None and mine is not None:
+                # The tree curated this group's text (a script's de-obfuscated
+                # names) in this revision's folder, and an earlier revision
+                # has its value: the shared file keeps the curated text.
+                r, where = hit
+                unpack_of = next(u for rr, _, _, u in seen if rr == r)[where]
+                theirs = tree_files(where, suf)
+                if theirs is None or sorted(theirs) != sorted(mine):
+                    die("%s: group %s (%s): %s/%s does not have this group's files"
+                        % (pack_name, gid, name, kind, where))
+                theirs_curated = any(hashlib.sha256(theirs[s]).hexdigest() != unpack_of.get(s)
+                                     for s in suf)
+                if not theirs_curated:
+                    for s in suf:
+                        carry[(r, "%s/%s%s" % (kind, where, s))] = mine[s]
+                    report.append("  %-22s group %s (%s): its curated text goes to %s/%s"
+                                  % (pack_name, gid, name, kind, where))
+                elif theirs != mine:
+                    # Both sides curated, differently: neither is lost. The
+                    # group keeps this revision's file.
+                    report.append("  %-22s group %s (%s): %s/%s and %s/%s carry different "
+                                  "curated text; kept apart" % (pack_name, gid, name, kind, where,
+                                                               kind, seed_stem))
+                    conflicts.append("%s/%s" % (kind, seed_stem))
+                    hit = None
+            if hit is not None:
+                where = hit[1]
                 # Bytes an earlier cache had are its file, as it is: never
                 # renamed below (that revision's line names it).
                 matched.update("%s/%s%s" % (kind, where, s) for s in suf)
+                if seed_stem and seed_stem.startswith(rev + "/") and seed_stem != where:
+                    folded.update("%s/%s%s" % (kind, seed_stem, s) for s in suf)
                 reused += 1
             else:
-                where = seed.get(int(gid), (None, None))[1]
-                if where is None or not where.startswith(rev + "/") or \
-                        stored.get(where, key) != key:
-                    where = "%s/%s" % (rev, name)
-                if stored.get(where, key) != key:
-                    die("%s: group %s (%s) and another group of %s are both %s/%s"
-                        % (pack_name, gid, name, rev, kind, where))
-                if where not in stored:
-                    stored[where] = key
-                    for s in suf:
-                        out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
-                        group_of["%s/%s%s" % (kind, where, s)] = name
-                        if replace is not None and changed_from and \
-                                before.get(int(gid)) != keys.get(int(gid)):
-                            replace.add("%s/%s%s" % (kind, where, s))
+                shared = first_file.get(key)
+                if shared is not None and mine is not None and shared[1] is not None \
+                        and shared[1] != mine:
+                    # Two groups of this revision with one value, curated
+                    # differently: neither text is lost; this one keeps its file.
+                    report.append("  %-22s group %s (%s): %s/%s and %s/%s carry different "
+                                  "curated text; kept apart" % (pack_name, gid, name, kind,
+                                                               shared[0], kind, seed_stem))
+                    conflicts.append("%s/%s" % (kind, seed_stem))
+                    shared = None
+                if shared is not None:
+                    # The first file with this value: this line names it.
+                    where = shared[0]
+                    if mine is not None and shared[1] is None:
+                        for s in suf:
+                            curate["%s/%s%s" % (kind, where, s)] = mine[s]
+                        first_file[key] = (where, mine)
+                    if seed_stem and seed_stem.startswith(rev + "/") and seed_stem != where:
+                        folded.update("%s/%s%s" % (kind, seed_stem, s) for s in suf)
+                    folded_here += 1
+                else:
+                    where = seed_stem
+                    if where is None or not where.startswith(rev + "/") or \
+                            stored.get(where, key) != key:
+                        where = "%s/%s" % (rev, name)
+                    if stored.get(where, key) != key:
+                        die("%s: group %s (%s) and another group of %s are both %s/%s"
+                            % (pack_name, gid, name, rev, kind, where))
+                    if where not in stored:
+                        stored[where] = key
+                        for s in suf:
+                            out["%s/%s%s" % (kind, where, s)] = os.path.join(src_root, name + s)
+                            group_of["%s/%s%s" % (kind, where, s)] = name
+                            if replace is not None and changed_from and \
+                                    before.get(int(gid)) != keys.get(int(gid)):
+                                replace.add("%s/%s%s" % (kind, where, s))
+                    if mine is not None:
+                        if where != seed_stem:
+                            die("%s: group %s (%s): curated text at %s/%s, written to %s/%s"
+                                % (pack_name, gid, name, kind, seed_stem, kind, where))
+                        for s in suf:
+                            curate["%s/%s%s" % (kind, where, s)] = mine[s]
+                    first_file.setdefault(key, (where, mine))
                 written += 1
             # The seed's name is the group's (the unpack prefers a gameval name
             # to a stand-in the tree kept, `model_8333`): the tree names it.
@@ -688,11 +884,19 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             if int(gid) in table and "hashname(" not in rest and "hashcode(" not in rest:
                 known = [tree_pack[int(gid)]] if int(gid) in tree_pack else []
                 field, own_name = hash_field(name, where, table[int(gid)], known)
+                tree_line = tree_scripts.get(int(gid)) if kind == "scripts" and not own_rev else None
+                if own_name is None and tree_line and tree_line[1] == table[int(gid)]:
+                    # A clientscript's name hash is of `[trigger,name]`: the
+                    # tree's line for the same id carrying the same hash is
+                    # the same script, and takes the tree's name, so a shared
+                    # script's curated text calls it by that name in this
+                    # revision's world too (`~closebutton_action`, 26).
+                    field, own_name = tree_line[2], tree_line[0]
                 if own_name and own_name != name and own_name not in names \
                         and seed.get(int(gid), (None, None))[0] is None:
                     own[name] = own_name
                     name = own_name
-                elif own_name and own_name != name:
+                elif own_name and own_name != name and not field:
                     field = ' hashname("%s")' % own_name
             # file() before a trailing comment, which is the line's to the end.
             code, comment = re.match(r"^(.*?)(\s*//.*)?$", rest).groups()
@@ -703,7 +907,9 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             new_lines.insert(0, "// files: %s/" % kind)
         out["pack/%s/%s" % (rev, pack_name)] = ("\n".join(new_lines) + "\n").encode()
         report.append("  %-22s %-11s %6d group(s): %6d already in %s/, %6d new in %s/%s/"
-                      % (pack_name, kind, reused + written, reused, kind, written, kind, rev))
+                      " (%d naming another group's file of %s)"
+                      % (pack_name, kind, reused + written, reused, kind, written, kind, rev,
+                         folded_here, rev))
     # The unpack's records, and its statements about them (configs/<rev>/
     # all.<type>.order: the stored opcode order), into one folder. The tree's
     # own revision's records are the tree's configs/, not this command's.
@@ -830,6 +1036,31 @@ def seq_delays(path, records):
                 delays.setdefault(cur, []).append(line.rpartition(",")[2])
     for name, d in delays.items():
         records.setdefault(name, {})["delays"] = ",".join(d)
+
+
+HASHNAME = re.compile(r'\bhashname\("([^"]*)"\)')
+HASHCODE = re.compile(r"\bhashcode\((-?\d+)\)")
+
+
+def read_idents(path):
+    """{id: (name, the cache identifier the line builds, its hash field or "")}
+    of a pack file's lines (3rd/rscache/src/rscache_packline.h)."""
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    for line in read_lines(path):
+        e = LINE.match(line.replace(" = ", "=", 1))
+        if not e:
+            continue
+        rest = e.group(3)
+        hn, hc = HASHNAME.search(rest), HASHCODE.search(rest)
+        if hn:
+            out[int(e.group(1))] = (e.group(2), djb2(hn.group(1)), ' hashname("%s")' % hn.group(1))
+        elif hc:
+            out[int(e.group(1))] = (e.group(2), int(hc.group(1)), " hashcode(%s)" % hc.group(1))
+        else:
+            out[int(e.group(1))] = (e.group(2), djb2(e.group(2)), "")
+    return out
 
 
 def read_ids(path):
@@ -1156,14 +1387,53 @@ def read_manifest(path):
     return lines[0] if lines else "", entries
 
 
-def differences(content, entries):
+def read_curated(path):
+    """{path: sha256 of the tree's text} of a revision's assets.curated."""
+    if not os.path.isfile(path):
+        return {}
+    out = {}
+    for line in read_lines(path)[1:]:
+        digest, _, rel = line.partition("  ")
+        if rel:
+            out[rel] = digest
+    return out
+
+
+def curated_text(rev, entries):
+    return ("# assets.curated rev=%s: text the tree authored over the unpack; the manifest "
+            "keeps the unpack's sha256\n" % rev
+            + "".join("%s  %s\n" % (h, rel) for rel, h in sorted(entries.items())))
+
+
+def write_curated(content, rev, entries):
+    path = os.path.join(content, "pack", rev, CURATED)
+    if not entries:
+        if os.path.isfile(path):
+            os.remove(path)
+        return
+    text = curated_text(rev, entries)
+    if not os.path.isfile(path) or open(path, encoding="utf-8").read() != text:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+
+def differences(content, entries, curated=None, curate=False):
+    """What differs from the manifest: a file that is neither the unpack's
+    (its manifest line) nor the tree's recorded curated text, or with
+    `curate` a text file of any content (it is about to be recorded)."""
     out = []
+    curated = curated or {}
     for rel, digest in sorted(entries.items()):
         path = os.path.join(content, rel)
         if not os.path.isfile(path):
             out.append("removed  " + rel)
-        elif file_hash(path) != digest:
-            out.append("edited   " + rel)
+            continue
+        have = file_hash(path)
+        if have == digest or curated.get(rel) == have:
+            continue
+        if curate and rel.endswith(TEXT_SUFFIXES):
+            continue
+        out.append("edited   " + rel)
     return out
 
 
@@ -1203,6 +1473,10 @@ def main():
     ap.add_argument("--changed-from", metavar="CACHE",
                     help="an older cache of the same revision: with --own, a group whose "
                          "bytes it has keeps the tree's files, a changed one is written")
+    ap.add_argument("--curate", action="store_true",
+                    help="a revision of its own: every text file (.if, .compack, .cs2) the tree "
+                         "keeps that differs from the unpack is curated text, kept and recorded "
+                         "in pack/<rev>/assets.curated (the manifest keeps the unpack's value)")
     ap.add_argument("--own", action="store_true",
                     help="the revision is the tree's own (meta.ini rev_name, which is "
                          "assumed when --rev is it): asset folders and pack lines only")
@@ -1221,21 +1495,23 @@ def main():
     # The tree's own revision keeps no manifest: its folders are the tree's,
     # edited by hand (a script's local names), and never replaced (main).
     _, old = read_manifest(manifest_path) if not own else (None, {})
+    old_curated = read_curated(os.path.join(content, "pack", args.rev, CURATED)) if not own else {}
     if own and args.check:
         die("--check reads pack/%s/%s; the tree's own revision has none" % (args.rev, MANIFEST))
 
     if args.check:
         if not old:
             die("%s does not exist" % manifest_path)
-        bad = differences(content, old)
+        bad = differences(content, old, old_curated)
         for line in bad[:20]:
             print(line)
         if bad:
             die("%d file(s) do not match %s" % (len(bad), manifest_path))
-        print("content_assets: %d file(s) match %s" % (len(old), manifest_path))
+        print("content_assets: %d file(s) match %s (%d of them curated text, %s)"
+              % (len(old), manifest_path, len(old_curated), CURATED))
         return
 
-    bad = differences(content, old)
+    bad = differences(content, old, old_curated, args.curate)
     if bad and not args.force:
         for line in bad[:20]:
             print(line)
@@ -1302,14 +1578,31 @@ def main():
             unpack(args.cachepack, earlier[r], r, where, os.path.join(content, "pack", r))
             earlier_unpacked[r] = where
         replace = set()
+        curate = {}            # rel -> the tree's curated text, written in place of the unpack's
+        carry = {}             # (earlier revision, rel) -> curated text its shared file takes
+        folded = set()         # this revision's files no line names any more
+        conflicts = []
         out, report = plan(scratch, content, args.rev, cache, own, earlier, seeds,
                            os.path.abspath(args.changed_from) if args.changed_from else None,
-                           replace, earlier_unpacked)
+                           replace, earlier_unpacked, curate, carry, folded, conflicts,
+                           old_curated, args.curate, args.force)
         entries = {rel: content_hash(src) for rel, src in out.items()}
         wrote = 0
         kept = []
         for rel, src in sorted(out.items()):
             path = os.path.join(content, rel)
+            if rel in curate:
+                # Curated text over this group's unpack: the tree's, kept (or
+                # carried here from another group with the same value).
+                want = curate[rel]
+                if not os.path.isfile(path) or open(path, "rb").read() != want:
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as f:
+                        f.write(want)
+                    wrote += 1
+                elif own:
+                    kept.append(rel)
+                continue
             if os.path.isfile(path) and file_hash(path) == entries[rel]:
                 continue
             if own and os.path.isfile(path) and rel not in old and not args.force \
@@ -1328,14 +1621,55 @@ def main():
             wrote += 1
         for rel in kept:
             del entries[rel]
+        # Curated text a shared file of an earlier revision takes: written
+        # there, and recorded as curated where that revision keeps a manifest
+        # (its value stays the unpack's).
+        carried = {}
+        for (r, rel), data in sorted(carry.items()):
+            path = os.path.join(content, rel)
+            if open(path, "rb").read() != data:
+                with open(path, "wb") as f:
+                    f.write(data)
+                wrote += 1
+            carried.setdefault(r, {})[rel] = hashlib.sha256(data).hexdigest()
+        for r, recs in sorted(carried.items()):
+            if os.path.isfile(os.path.join(content, "pack", r, MANIFEST)):
+                cur = read_curated(os.path.join(content, "pack", r, CURATED))
+                cur.update(recs)
+                write_curated(content, r, cur)
         # A file the previous run wrote that this one does not: gone from the
-        # cache's unpack, so gone from the tree.
+        # cache's unpack (or its group now names another group's file with
+        # the same value), so gone from the tree.
         removed = 0
         for rel in sorted(set(old) - set(entries)):
             path = os.path.join(content, rel)
             if os.path.isfile(path):
                 os.remove(path)
                 removed += 1
+                parent = os.path.dirname(path)
+                while parent != content and os.path.isdir(parent) and not os.listdir(parent):
+                    os.rmdir(parent)
+                    parent = os.path.dirname(parent)
+        # The tree's own revision: a file of a group that now names another
+        # group's file (an earlier revision's, or this one's first with the
+        # value), its curated text, if any, carried there.
+        if own:
+            for rel in sorted(folded - set(out)):
+                path = os.path.join(content, rel)
+                if os.path.isfile(path):
+                    os.remove(path)
+                    removed += 1
+                    parent = os.path.dirname(path)
+                    while parent != content and os.path.isdir(parent) and not os.listdir(parent):
+                        os.rmdir(parent)
+                        parent = os.path.dirname(parent)
+        if not own:
+            write_curated(content, args.rev,
+                          {rel: hashlib.sha256(data).hexdigest() for rel, data in curate.items()
+                           if rel in entries and hashlib.sha256(data).hexdigest() != entries[rel]})
+        if conflicts:
+            print("content_assets: %d group(s) kept apart: their curated text differs from "
+                  "the shared file's, first: %s" % (len(conflicts), ", ".join(conflicts[:5])))
         text = manifest_text(header, entries)
         if not own:
             os.makedirs(os.path.dirname(manifest_path), exist_ok=True)

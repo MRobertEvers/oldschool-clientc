@@ -496,9 +496,11 @@ group or table that differs.
 ### First seen: one folder per kind, one subfolder per revision
 
 Assets are filed by what they are, then by the first Jagex revision that had
-their value: **an asset is filed in the earliest revision whose unpack has the
-same value for that group id; later revisions' pack lines just name that
-file.** Only Jagex's caches count (today `osrs1` and `osrs243`, oldest
+their value: **the first file with a value gets it; every later group with
+that value, in any revision and under any id, names that file.** An asset is
+filed in the earliest revision whose unpack has the same value for that group
+id; later revisions' pack lines just name that file, and so do a revision's
+own duplicates (Jagex ships one value under several ids). Only Jagex's caches count (today `osrs1` and `osrs243`, oldest
 first: `REVISIONS` in tools/content_assets.py). An asset lives in
 `<kind>/<rev>/`, where `<rev>` is the earliest of them that has it, and
 nothing of Jagex's sits at the top of `<kind>/`:
@@ -555,14 +557,49 @@ dbindex/ animayas/`.
   nothing special: the unpack decrypts it with `pack/<rev>/5_maps.xteas.json`.
 - **Which unpack is compared** is what makes the rule reproducible. The
   revision being unpacked: what the run writes. An earlier revision with
-  `pack/<rev>/assets.manifest` (one unpacked on its own, OS1): its committed
-  files, which are its unpack, each held to the manifest (a hand edit there
-  stops the run rather than steering it). An earlier revision without one
+  `pack/<rev>/assets.manifest` (one unpacked on its own, OS1): its manifest,
+  the sha256 of each file as its unpack wrote it; each committed file is
+  held to it or to `assets.curated` (an unrecorded hand edit stops the run
+  rather than steering it), and a curated file is valued as its unpack. An earlier revision without one
   (one that was the tree's own, its folders holding curated text): a fresh
   unpack of its cache named by its committed pack folder, as a re-unpack
   with `--names` writes it. So the answer depends on the caches, the
   committed pack folders and the unpacker, never on text the tree wrote
   over an unpack (a curated component name, a script's locals).
+- **A shared file keeps curated text.** The tree de-obfuscates what an unpack
+  writes: a clientscript's header, callee names, locals and var names
+  (`[clientscript,closebutton](int $parent_int0)` /
+  `~closebutton_action($parent_int0, 535, 536)`), an interface's component
+  names. That text packs to the same bytes, so the shared file carries it
+  whichever revision had the value first and whichever revision's folder it
+  was curated in: `scripts/osrs1/script_25.cs2` is 243's curated
+  `closebutton` text, named by `pack/osrs1/` and `pack/osrs243/` alike, and
+  it packs OS1's bytes into OS1's cache and 243's (with its trailer) into
+  243's. `tools/content_assets.py` never deletes authored text: when a
+  group's value matches an earlier file, or an earlier group of the same
+  revision, the curated side's text goes into the shared file and only the
+  copy is removed; two different curated texts for one value stay two files
+  and the run lists them ("kept apart"). OS1 keeps a manifest of its unpack
+  (`pack/osrs1/assets.manifest`, the value); text curated over it is recorded
+  in `pack/osrs1/assets.curated` (`<sha256 of the text>  <path>`), and a hand
+  edit is recorded with `--curate` rather than refused.
+  - *What the packer is told.* Curated text is the same program; what can
+    differ is how a name resolves in a world, and how an ambiguous spelling
+    encodes. A shared script calls its callees by name in every world that
+    packs it, so a revision of its own gives a script line the tree's name
+    when the tree's line for the same id carries the same cache name hash
+    (`26=closebutton_action hashname("[proc,closebutton_action]")` in
+    `pack/osrs1/12_clientscripts.pack`: OS1's cache hashes 26 as exactly
+    that; 110 of OS1's 209 scripts are named so, `31` and `153` by the same
+    `hashcode()`), and `~closebutton_action` is 26 in OS1's world as in 243's.
+    What a spelling cannot say, the unpack's comments state and the compiler
+    reads back (cs2_compile.c): `// @rscache-frame` (the frame counts),
+    `// @rscache-epilogue` (a fall-through return's defaults), and
+    `// @rscache-lossless-v1 <hash>` (the original bytes, used only while the
+    text above it still hashes as recorded, so curating a stamped script
+    voids its stamp and its text must then compile to the bytes on its own).
+    The 23 shared scripts carry none of them; the worlds' caches, byte for
+    byte, are the check.
 - **For that group id; another id only with the same files.** The earlier
   revision's group with the same id is asked first. A value an earlier
   revision has only under another id is that file too, the earliest
@@ -575,9 +612,13 @@ dbindex/ animayas/`.
   skips. Identical member files under different ids (an animset's frames, a
   sprite pack's BMPs beside other geometry) are different groups and stay
   apart.
-- **No folding within a revision.** Two groups of one revision are never one
-  file, even with one value: Jagex ships duplicates under different ids, and
-  each keeps its own file.
+- **Within a revision too.** Two groups of one revision with one value are
+  one file, the lowest id's: Jagex ships duplicates under different ids
+  (OS1's sprite packs 183 and 184, 243's empty world map label groups), and
+  every later one's line names the first file. Only the file is shared:
+  each group keeps its own line (id, name, hash field) and is packed into
+  the cache as its own group, under every id it has, so the caches are what
+  they were. Its group metadata is per id in `pack/<rev>/*.groups`.
 - **Category subfolders are part of the name.** `models/npc/`, `loc/`,
   `obj/`, `spot/`, `idk/` and the like are the group's name
   (`npc/goblin_head`), so they sit under the revision folder:
@@ -607,13 +648,15 @@ dbindex/ animayas/`.
   next one in `REVISIONS`, against the old as its earlier revision: what
   it shares stays where it is, and only its new values get a folder.
 - **The rule is checked by reproducing it.** Re-unpacking cache.osrs1
-  alone (`--stems pack/osrs1`) gives `<kind>/osrs1/` back file for file;
-  re-unpacking cache.osrs243 with osrs1 as the earlier revision
-  (`--names pack/osrs243`) gives every `pack/osrs243/` asset line and
-  every binary file back exactly, and writes nothing (2026-12-13: "unchanged",
-  148,784 files). What differs is text the tree authored on top of the
-  unpack, which the own-mode run keeps: script headers, locals and var
-  names, 8 interfaces' component names, two dbindex columns.
+  alone (`--stems pack/osrs1`) gives `<kind>/osrs1/` back file for file,
+  its 23 curated scripts kept as `assets.curated` records them
+  (2026-12-13: "osrs1 unchanged (43615 files)"); re-unpacking cache.osrs243
+  with osrs1 as the earlier revision (`--names pack/osrs243 --own`) gives
+  every `pack/osrs243/` asset line and every binary file back exactly, and
+  writes nothing ("osrs243 unchanged (144990 files)"). What differs is text
+  the tree authored on top of the unpack, which the run keeps (10,205
+  files): script headers, locals and var names, 8 interfaces' component
+  names, two dbindex columns.
   `tools/test_content_assets.py` (in `make -C src
   test-pack-revconfig-init`) holds the rule on a two-revision fake cache.
 - **A revision inserted later (a backfill).** 184, 222 to 224 and 239 are

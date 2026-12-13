@@ -187,9 +187,10 @@ Decisions:
   (`--earlier-cache REV=CACHE`, default `cache.<rev>` in the repo root); an
   earlier revision's file for a group is what its own pack line's file()
   names.
-- **No folding within a revision.** Jagex ships duplicate groups under
-  different ids; each keeps its own file unless a seed already gives both
-  one stem.
+- **Within a revision too** (superseded the earlier "no folding"; see "Curated
+  text and one file per value" below). Jagex ships duplicate groups under
+  different ids; the first file with a value gets it and every later group
+  names it, each keeping its own line and cache group.
 - **Seeds.** `--names PACKDIR` takes the committed lines' names (curated
   names survive a re-unpack); `--stems PACKDIR` keeps only where a group is
   filed (OS1, whose text must keep the unpack's names). Only the asset packs
@@ -372,7 +373,8 @@ equal), because 243 stores them in its own encoding.
   earlier revision's group with the same id is asked first. Failing that, the
   earliest revision's lowest group with the same value is used (as before:
   46 synths, 372 sprite packs, a song and a jingle of 243's are OS1's at
-  another id). Nothing is folded within a revision.
+  another id). Within a revision, later duplicates name the first file
+  (see "Curated text and one file per value" below).
 - **Which unpack is compared, and why it is reproducible.** The revision being
   unpacked: what the run writes. An earlier revision with
   `pack/<r>/assets.manifest` (OS1): its committed files, which ARE its unpack.
@@ -432,3 +434,48 @@ Checks:
   pack.meta note; a hand-edited earlier file stops the run; an earlier
   revision with no manifest is unpacked fresh). It fails 3 of 12 on the old
   tool.
+
+## Curated text and one file per value (2026-12-13)
+
+The owner's rule, completed: **the first file with a value gets it; every
+later group with that value, in any revision and under any id, names that
+file.** Only the file is shared: every group keeps its own pack line and is
+packed as its own group. And **a shared file keeps curated text.**
+
+- **Restored.** The 23 clientscripts the value refile moved to osrs1 had
+  lost the de-obfuscated text of their deleted `scripts/osrs243/` copies.
+  `scripts/osrs1/script_<id>.cs2` now carries it (`[clientscript,closebutton]`,
+  `~closebutton_action`, `$parent_*` / `$scrollbar_component0` locals ...),
+  carried by the tool itself: content_assets.py run with 243's old seed
+  lines and the restored files moved each text into the shared file. All 23
+  are one text for both revisions; none needed two files and none carries
+  an `@rscache-*` comment. The other refiled groups (29 interfaces, 9 sprite
+  packs, and every interface/sprite shared since b670bad360) were compared
+  with their deleted copies in git: identical (the deleted `pack.meta`s
+  differ only in the palette, which moved to `8_sprites.encoding`). The 8
+  interfaces with curated component names are 243-only and untouched.
+- **Names in OS1's world.** A shared script calls callees by name, so
+  `pack/osrs1/12_clientscripts.pack` gives 110 lines the tree's name where
+  the tree's line for the same id has the same cache name hash
+  (`26=closebutton_action hashname("[proc,closebutton_action]")`; 31 and 153
+  by equal `hashcode()`). The unpack does it (content_assets.py
+  `read_idents`), so it reproduces.
+- **OS1's manifest and curated text.** `pack/osrs1/assets.manifest` keeps
+  the unpack's sha256 (the value every comparison uses);
+  `pack/osrs1/assets.curated` records the 23 curated files' own sha256. The
+  check accepts either; an unrecorded edit still stops the run, and
+  `--curate` records hand edits. Chosen over keying the manifest on the
+  compiled bytes because it needs nothing but the unpack and is exact.
+- **Within-revision duplicates.** osrs1 sprites 120 groups; osrs243 models
+  740, sprites 655, worldmap ground 626, framemaps 347, synth 273, worldmap
+  geography 245, animsets 95, worldmap areas 49, samples 8, animayas 5,
+  songs 1 now name the lowest id's file (osrs1's framemaps, synth, maps,
+  models, samples and songs duplicates already shared one by seed). 152
+  osrs1 and 3,788 osrs243 files removed; no duplicate needed to stay apart.
+- **Checks.** Client caches: osrs1 and osrs243 identical to p4v (only
+  pack.stamp's layout_hash differs); torirs and torirs_extras differ only by
+  index 5 groups 100, 18488, 18489, 18744, 18745 (`pack_cache_compare.py`)
+  plus pack.stamp. Reproduction: osrs1 `--stems` "unchanged (43615 files)",
+  osrs243 `--names --own` "unchanged (144990 files)", 10,205 curated files
+  kept. gates.sh all 0; `make -C src test-pack-revconfig-init` passes
+  (test_content_assets.py: 15 tests; the new ones fail on the old tool).

@@ -86,26 +86,35 @@ def xtea_encrypt(raw, key):
 # Two revisions' caches (docs/PACK_REVCONFIG.md, "First seen"). The key is
 # the VALUE, the files the unpack (FAKE_CACHEPACK) writes for a group, with
 # the group's file ids; the cache's bytes are not it.
-#   sprites (8): osrs1 has 0 "red", 1 "blue" and 2 "red" (a duplicate it
-#     keeps as its own file). osrs243 has 0 "red" (other bytes in the cache,
-#     the same unpacked file: osrs1's), 2 "red" (osrs1's 2, its own id, not
-#     the lower 0), 5 and 6 "green" (new; the same value twice in one
-#     revision), 7, whose "blue" sits beside a pack.meta osrs1's 1 has
+#   sprites (8): osrs1 has 0 "red", 1 "blue" and 2 "red" (a duplicate: one
+#     file, sprite_0, two lines). osrs243 has 0 "red" (other bytes in the
+#     cache, the same unpacked file: osrs1's), 2 "red" (osrs1's 2, which is
+#     osrs1's file sprite_0), 5 and 6 "green" (new; the same value twice in
+#     one revision: one file, flower_0), 7, whose "blue" sits beside a
+#     pack.meta osrs1's 1 has
 #     not (the same member file is not the same group), and 8, osrs1's 1 at
 #     another id: its pack.meta differs only in the `//` note naming the id.
 #   synth (4): osrs1 has 0 "boom"; osrs243 has 3 "boom" (osrs1's value at
 #     another id) and 4 "boom" with other file ids (not the same group).
 #   maps (5): osrs1's 0 is encrypted; osrs243's 0 unpacks to the same file.
+#   scripts (12): 25 decompiles to the same text in both (243 stores it in
+#     other bytes); the tree may curate it (CURATED_25).
 KEY = [1, 2, 3, 4]
 REVISION_GROUPS = {
     "osrs1": {8: {0: (b"red", (0,)), 1: (b"blue", (0,)), 2: (b"red", (0,))},
               4: {0: (b"boom", (0, 1))},
-              5: {0: (b"terrain-and-locs", (0,))}},
+              5: {0: (b"terrain-and-locs", (0,))},
+              12: {25: (b"cs-25", (0,))}},
     "osrs243": {8: {0: (b"red, stored anew", (0,)), 2: (b"red", (0,)), 5: (b"green", (0,)),
                     6: (b"green", (0,)), 7: (b"blue", (0,)), 8: (b"blue", (0,))},
                 4: {3: (b"boom", (0, 1)), 4: (b"boom", (0, 2))},
-                5: {0: (b"terrain-and-locs", (0,))}},
+                5: {0: (b"terrain-and-locs", (0,))},
+                12: {25: (b"cs-25, newer trailer", (0,))}},
 }
+
+UNPACKED_25 = "// 25\n[clientscript,script25](int $int0)\n~script26($int0);\n"
+CURATED_25 = ("// 25\n[clientscript,closebutton](int $parent_int0)\n"
+              "~closebutton_action($parent_int0);\n")
 
 # Writes what `cachepack unpack --rev <rev> --assets` would: each group's files
 # under the name the cache gives it, the same bytes every run.
@@ -115,7 +124,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 P="$SRC/pack/$REV"
-mkdir -p "$SRC/configs" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps"
+mkdir -p "$SRC/configs" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts"
+printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/scripts/script_25.cs2"
+printf '25=script_25\\n' > "$P/12_clientscripts.pack"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
 printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
 printf '9=npc\\n' > "$P/2_configs.pack"
@@ -204,7 +215,9 @@ class ContentAssets(unittest.TestCase):
         # the top-level copy with the same bytes is not looked at.
         self.assertEqual(self.read("pack/osrs1/8_sprites.pack"),
                          '// files: sprites/\n0=sprite_0 file("osrs1/sprite_0")\n'
-                         '1=sprite_1 file("osrs1/sprite_1")\n2=sprite_2 file("osrs1/sprite_2")\n')
+                         '1=sprite_1 file("osrs1/sprite_1")\n2=sprite_2 file("osrs1/sprite_0")\n')
+        # Two groups of one revision with one value: one file, two lines.
+        self.assertFalse(self.exists("sprites/osrs1/sprite_2"))
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
@@ -225,17 +238,20 @@ class ContentAssets(unittest.TestCase):
         # group to <kind>/osrs243/; the same files with other file ids, or a
         # shared member file beside one osrs1 has not, are another group.
         self.assertEqual(self.read("pack/osrs243/8_sprites.pack"),
-                         '0=red_icon file("osrs1/sprite_0")\n2=red_icon_2 file("osrs1/sprite_2")\n'
+                         '0=red_icon file("osrs1/sprite_0")\n2=red_icon_2 file("osrs1/sprite_0")\n'
                          '5=flower_0 file("osrs243/flower_0")\n'
-                         '6=flower_1 file("osrs243/flower_1")\n7=blue_7 file("osrs243/blue_7")\n'
+                         '6=flower_1 file("osrs243/flower_0")\n7=blue_7 file("osrs243/blue_7")\n'
                          '8=blue_8 file("osrs1/sprite_1")\n')
+        self.assertFalse(self.exists("sprites/osrs243/flower_1"))
         self.assertEqual(self.read("pack/osrs243/4_soundeffects.pack"),
                          '3=thunder file("osrs1/synth_0")\n4=thunder_2 file("osrs243/thunder_2")\n')
         # The encrypted square is known by its unpacked file, as any group.
         self.assertEqual(self.read("pack/osrs243/5_maps.pack"), '0=m50_50 file("osrs1/m50_50")\n')
         self.assertFalse(self.exists("sprites/osrs243/red_icon"))
         self.assertFalse(self.exists("maps/osrs243"))
-        self.assertEqual(self.read("sprites/osrs243/flower_1/0.bmp"), "green")
+        self.assertEqual(self.read("sprites/osrs243/flower_0/0.bmp"), "green")
+        self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
+                         '25=script_25 file("osrs1/script_25")\n')
         # The tree's own revision: no `.revision`, no configs, no manifest,
         # and nothing written at the top of <kind>/.
         for rel in ("sprites/osrs243/.revision", "configs/osrs243", "pack/osrs243/assets.manifest",
@@ -273,6 +289,100 @@ class ContentAssets(unittest.TestCase):
         again = self.run_tool("osrs243", "--names", names)
         self.assertEqual(again.returncode, 0, again.stdout)
         self.assertEqual(before, self.snapshot())
+
+    def curate_243_script(self, text=CURATED_25):
+        """243's tree as a refile left it before the rule kept curated text:
+        its own copy of script 25, de-obfuscated, named by its own line."""
+        os.makedirs(os.path.join(self.content, "scripts/osrs243"), exist_ok=True)
+        with open(os.path.join(self.content, "scripts/osrs243/closebutton.cs2"), "w") as f:
+            f.write(text)
+        names = os.path.join(self.root, "names243")
+        shutil.rmtree(names, ignore_errors=True)
+        shutil.copytree(os.path.join(self.content, "pack", "osrs243"), names)
+        with open(os.path.join(names, "12_clientscripts.pack"), "w") as f:
+            f.write('25=closebutton file("osrs243/closebutton")\n')
+        return names
+
+    def test_shared_file_keeps_curated_text(self):
+        # An earlier file and a later revision's curated file with the same
+        # value: the shared file keeps the curated text, the later line names
+        # it, its own copy goes, and what each revision packs is unchanged:
+        # osrs1's manifest still holds its unpack, the value both lines name.
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        manifest = self.read("pack/osrs1/assets.manifest")
+        osrs1_lines = self.read("pack/osrs1/12_clientscripts.pack")
+        names = self.curate_243_script()
+        run = self.run_tool("osrs243", "--names", names)
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertIn("its curated text goes to scripts/osrs1/script_25", run.stdout)
+        self.assertEqual(self.read("scripts/osrs1/script_25.cs2"), CURATED_25)
+        self.assertFalse(self.exists("scripts/osrs243/closebutton.cs2"))
+        self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
+                         '25=closebutton file("osrs1/script_25")\n')
+        self.assertEqual(self.read("pack/osrs1/12_clientscripts.pack"), osrs1_lines)
+        self.assertEqual(self.read("pack/osrs1/assets.manifest"), manifest)
+        import hashlib
+        self.assertIn("%s  scripts/osrs1/script_25.cs2" % hashlib.sha256(
+            CURATED_25.encode()).hexdigest(), self.read("pack/osrs1/assets.curated"))
+        # Reproduced: osrs1 checks and re-unpacks to the same tree (its
+        # curated text kept), and so does 243 against it.
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+        before = self.snapshot()
+        again = self.run_tool("osrs1", "--stems", os.path.join(self.content, "pack", "osrs1"))
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn("unchanged", again.stdout)
+        shutil.rmtree(names)
+        shutil.copytree(os.path.join(self.content, "pack", "osrs243"), names)
+        again = self.run_tool("osrs243", "--names", names)
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertIn("unchanged", again.stdout)
+        self.assertEqual(before, self.snapshot())
+        # A hand edit that is not recorded still stops the run.
+        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "a") as f:
+            f.write("// more\n")
+        self.assertNotEqual(self.run_tool("osrs243", "--names", names).returncode, 0)
+
+    def test_curated_both_sides_differently_kept_apart(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "w") as f:
+            f.write(UNPACKED_25.replace("$int0", "$button_int0"))
+        refused = self.run_tool()
+        self.assertNotEqual(refused.returncode, 0)
+        recorded = self.run_tool("osrs1", "--curate")
+        self.assertEqual(recorded.returncode, 0, recorded.stdout)
+        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+        names = self.curate_243_script()
+        run = self.run_tool("osrs243", "--names", names)
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertIn("kept apart", run.stdout)
+        self.assertEqual(self.read("scripts/osrs243/closebutton.cs2"), CURATED_25)
+        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
+                         '25=closebutton file("osrs243/closebutton")\n')
+
+    def test_duplicate_within_a_revision_keeps_curated_text(self):
+        # 243's 5 and 6 are one value; the tree kept them as two files and
+        # curated the second. One file, the first's, with the curated text.
+        self.assertEqual(self.run_tool().returncode, 0)
+        self.assertEqual(self.run_tool("osrs243").returncode, 0)
+        names = os.path.join(self.root, "names243")
+        shutil.copytree(os.path.join(self.content, "pack", "osrs243"), names)
+        with open(os.path.join(names, "8_sprites.pack")) as f:
+            lines = f.read().replace('6=flower_1 file("osrs243/flower_0")',
+                                     '6=flower_1 file("osrs243/flower_1")')
+        with open(os.path.join(names, "8_sprites.pack"), "w") as f:
+            f.write(lines)
+        os.makedirs(os.path.join(self.content, "sprites/osrs243/flower_1"))
+        with open(os.path.join(self.content, "sprites/osrs243/flower_1/0.bmp"), "w") as f:
+            f.write("green, retouched")
+        run = self.run_tool("osrs243", "--names", names)
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertIn('6=flower_1 file("osrs243/flower_0")', self.read("pack/osrs243/8_sprites.pack"))
+        self.assertEqual(self.read("sprites/osrs243/flower_0/0.bmp"), "green, retouched")
+        self.assertFalse(self.exists("sprites/osrs243/flower_1"))
 
     def test_tree_text_is_kept(self):
         self.assertEqual(self.run_tool().returncode, 0)
