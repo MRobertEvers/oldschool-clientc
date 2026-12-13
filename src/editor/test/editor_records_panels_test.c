@@ -829,7 +829,7 @@ test_jobs(void)
     CHECK(g_mock->command_count == commands + 1 && strstr(g_mock->commands[commands], " maped-script-check ")
               && strstr(g_mock->commands[commands], "MAPED_CHECK_DIR="),
         "check: the job is make maped-script-check (%s)", g_mock->command_count > commands ? g_mock->commands[commands] : "-");
-    text = read_at(g_live, "check/puts/edited/goblin/scripts/goblin.rs2");
+    text = read_at(g_live, "check/puts/osrs243/edited/goblin/scripts/goblin.rs2");
     CHECK(text && strstr(text, "[opnpc3,goblin]"), "check: the server wrote the unsaved script for the job to stage");
     free(text);
     CHECK(Editor_Problems_CountOf(&g_ui, "check", EDITOR_PROBLEM_ERROR) == 1
@@ -879,7 +879,7 @@ test_jobs(void)
     text = read_at(g_live, "check/puts/areas/old/stale.rs2");
     CHECK(text == NULL, "check: a put an earlier Check left behind is gone before the next one");
     free(text);
-    text = read_at(g_live, "check/puts/edited/goblin/scripts/goblin.rs2");
+    text = read_at(g_live, "check/puts/osrs243/edited/goblin/scripts/goblin.rs2");
     CHECK(text && strstr(text, "[opnpc3,goblin]"), "check: ...and the still-unsaved script is put again");
     free(text);
 

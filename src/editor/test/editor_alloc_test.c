@@ -1030,29 +1030,34 @@ test_copy_overlay(void)
     int capacity;
     int count;
 
-    check(Editor_AllocCopyOverlayPath("npc", "my_man", NULL, path, sizeof(path))
-              && strcmp(path, "edited/my_man/configs/my_man.npc") == 0,
-        "overlay copy: the copy's server fields go to the record editor's own file");
-    check(!Editor_AllocCopyOverlayPath("npc", "my_man", NULL, path, 8), "overlay copy: a path that does not fit says so");
+    /* In the server folder of the world (or revision) the copy is made in:
+     * never the bare server/scripts/edited, which no world compiles. */
+    check(Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, sizeof(path))
+              && strcmp(path, "osrs243/edited/my_man/configs/my_man.npc") == 0,
+        "overlay copy: the copy's server fields go to the record editor's own file, in the revision's folder");
+    check(Editor_AllocCopyOverlayPath("npc", "my_man", "torirs", path, sizeof(path))
+              && strcmp(path, "torirs/edited/my_man/configs/my_man.npc") == 0 && strncmp(path, "edited/", 7) != 0,
+        "overlay copy: on a world, in the world's own folder");
+    check(!Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, 8), "overlay copy: a path that does not fit says so");
 
     capacity = Editor_AllocCopyOverlayBound(layers, 2);
     commands = calloc((size_t)capacity, sizeof(*commands));
     if( !commands )
         exit(2);
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 0, commands, capacity) == 0,
+    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 0, commands, capacity) == 0,
         "overlay copy: no layer, no command");
-    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 2, commands, 2) == -1,
+    check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 2, commands, 2) == -1,
         "overlay copy: too few slots is refused, nothing emitted");
     check(Editor_AllocCopyOverlayPlan("npc", "src_man",
-              "a_name_far_too_long_for_three_copies_of_it_to_fit_a_document_key", NULL, layers, 2, commands, capacity)
+              "a_name_far_too_long_for_three_copies_of_it_to_fit_a_document_key", "osrs243", layers, 2, commands, capacity)
               == -1,
         "overlay copy: a name whose overlay key does not fit is refused");
     {
         struct Editor_AllocOverlayLayer other = { "areas/town/configs/town.npc", "[somebody_else]\nhitpoints=9\n", 28 };
-        check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, &other, 1, commands, capacity) == 0,
+        check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", &other, 1, commands, capacity) == 0,
             "overlay copy: a layer with no block of the source states nothing");
     }
-    count = Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", NULL, layers, 2, commands, capacity);
+    count = Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", layers, 2, commands, capacity);
     snprintf(what, sizeof(what), "overlay copy: two layers plan as a block add and 7 lines (%d commands)", count);
     check(count == 8, what);
     if( count <= 0 )
@@ -1061,7 +1066,7 @@ test_copy_overlay(void)
         return;
     }
     check(commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[0].doc_kind == EDITOR_DOC_CFG
-              && strcmp(commands[0].doc_key, "npc:my_man@edited/my_man/configs/my_man.npc") == 0,
+              && strcmp(commands[0].doc_key, "npc:my_man@osrs243/edited/my_man/configs/my_man.npc") == 0,
         "overlay copy: the block is added to the copy's overlay document");
 
     memset(&g_doc, 0, sizeof(g_doc));

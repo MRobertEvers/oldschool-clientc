@@ -425,10 +425,23 @@ test_check(void)
     {
         char rs2[256];
         char inv[256];
-        Editor_ShopDocKeys("lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
-        CHECK(strcmp(rs2, "rs2:shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0
-                  && strcmp(inv, "rs2:shop/edited/lumbridge_general/configs/lumbridge_general.inv") == 0,
-            "check: the documents live in the builder's own directory (%s, %s)", rs2, inv);
+        char longest[EDITOR_SHOP_KEY_MAX];
+        Editor_ShopDocKeys("torirs", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
+        CHECK(strcmp(rs2, "rs2:torirs/shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0
+                  && strcmp(inv, "rs2:torirs/shop/edited/lumbridge_general/configs/lumbridge_general.inv") == 0,
+            "check: the documents live in the builder's own directory, in the world's folder (%s, %s)", rs2, inv);
+        Editor_ShopDocKeys("osrs243", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
+        CHECK(strncmp(rs2, "rs2:osrs243/shop/edited/", 24) == 0 && strncmp(inv, "rs2:osrs243/shop/edited/", 24) == 0,
+            "check: on a labelled revision, in the revision's folder (%s)", rs2);
+        Editor_ShopDocKeys(NULL, "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
+        CHECK(strcmp(rs2, "rs2:shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0,
+            "check: a shop saved before worlds is found in the bare server/scripts (%s)", rs2);
+        /* The longest key under the longest root is still a document key. */
+        memset(longest, 'a', sizeof(longest) - 1);
+        longest[sizeof(longest) - 1] = '\0';
+        CHECK(Editor_ShopKeyValid(longest), "check: the longest key is valid");
+        Editor_ShopDocKeys("torirs_extra_xx", longest, rs2, 128, inv, 128);
+        CHECK(strlen(rs2) < 128 && strlen(inv) < 128, "check: and its keys fit 128 bytes");
     }
 }
 

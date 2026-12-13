@@ -338,16 +338,17 @@ Decisions:
   scripts, spawns and records".
 
 Not done:
-- **Editor-made scripts are compiled by no world.** The editor writes new
-  subjects to `server/scripts/edited/<x>/` and shops to
-  `server/scripts/shop/edited/`; the old `server/scripts/` dir line compiled
-  them, and no list names those folders now. They belong in the active world's
-  folder (the editor should write `<world>/edited/...`); that is an editor
-  change, not made here.
+- ~~Editor-made scripts are compiled by no world.~~ Done (2026-12-13): the
+  editor writes into the folder of what is edited (`Editor_HostServerRoot`:
+  `server/scripts/<world>/edited/<x>/`, `<world>/quests/`,
+  `<world>/shop/edited/`, `<world>/areas/edited/`; a labelled revision's or
+  the tree's revision folder otherwise), and Thistlewick's sheep
+  (`m73_56.spawn`) moved from osrs243's edited spawns to torirs's.
 - The server's text spawn loader (`--spawns` from text) ignores `.spawn ->`
   lines; only torirspack's packed mapspawns honour them.
-- Literal `osrs243` remains in C where the editor writes (spawns, new quests)
-  and in comments; they should come from the tree's rev_name.
+- Literal `osrs243` remains in C where the editor reads official files
+  (torirs_maped_accounts.c: quest_cheat.rs2, appearance.enum) and in comments;
+  the editor's writers take theirs from the tree's rev_name now.
 - Python tools that join `server/scripts` with a relative path were fixed where
   a test or audit reads them (gen_dbindex, pack_names_migrate,
   agility_xp_audit, check_quest_journal_banner); the rest were

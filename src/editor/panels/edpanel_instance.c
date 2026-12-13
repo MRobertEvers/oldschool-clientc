@@ -41,6 +41,7 @@
 #include "editor/editor.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_host.h"
 #include "editor/editor_scenes.h"
 #include "editor/editor_view.h"
 #include "editor/editor_wma.h"
@@ -1641,7 +1642,20 @@ instance_documents_free(
     }
     if( form->entry != EDITOR_INSTANCE_ENTRY_NONE )
     {
-        Editor_InstanceTriggerKey(form->name, key);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+        if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
+        {
+            snprintf(message, message_size, "%s",
+                "the trigger has no folder: no world is named and the tree's meta.ini names no revision");
+            return 0;
+        }
+        if( !Editor_InstanceTriggerKey(root, form->name, key) )
+        {
+            snprintf(message, message_size, "%s is too long a name for a script under server/scripts/%s/edited",
+                form->name, root);
+            return 0;
+        }
         if( !instance_text(ui, key, &length) )
         {
             snprintf(message, message_size, "the server will not open %s", key + 4);
@@ -1649,8 +1663,7 @@ instance_documents_free(
         }
         if( length > 0 )
         {
-            snprintf(message, message_size, "server/scripts/edited/%s/ already has its script: pick another name",
-                form->name);
+            snprintf(message, message_size, "server/scripts/%s already exists: pick another name", key + 4);
             return 0;
         }
     }
@@ -1862,7 +1875,14 @@ Editor_Instance_Create(struct EditorUi* ui)
         char text[8192];
         struct Editor_InstanceScript script;
         size_t length;
-        Editor_InstanceTriggerKey(form.name, key);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        /* The check above found the root and fitted the key. */
+        int const rooted = Editor_HostServerRoot(NULL, root, sizeof(root));
+        assert(rooted);
+        int const fits = Editor_InstanceTriggerKey(root, form.name, key);
+        assert(fits);
+        (void)rooted;
+        (void)fits;
         Editor_InstanceScriptOf(&form, &check, &script);
         length = Editor_InstanceTriggerText(&check.plan, form.name, &script, text, sizeof(text));
         assert(length < sizeof(text));
@@ -1900,9 +1920,13 @@ Editor_Instance_Create(struct EditorUi* ui)
             form.map_area ? ", a .wma" : "", form.entry != EDITOR_INSTANCE_ENTRY_NONE ? ", a trigger" : "",
             self->created_scene ? ", a scene" : "");
         if( form.entry != EDITOR_INSTANCE_ENTRY_NONE )
-            Editor_UiLog(ui, "Its script: server/scripts/edited/%s/scripts/%s.rs2 (the Triggers panel opens it in your "
-                             "editor)",
-                form.name, form.name);
+        {
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            (void)Editor_HostServerRoot(NULL, root, sizeof(root));
+            Editor_UiLog(ui,
+                "Its script: server/scripts/%s/edited/%s/scripts/%s.rs2 (the Triggers panel opens it in your editor)",
+                root, form.name, form.name);
+        }
         Editor_UiLog(ui, "%s", where);
         Editor_UiLog(ui, "%s", stamp);
     }

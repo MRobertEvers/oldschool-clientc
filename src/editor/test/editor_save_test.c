@@ -110,6 +110,115 @@ copy_file(
     free(data);
 }
 
+static void
+write_text_file(
+    const char* path,
+    const char* text)
+{
+    FILE* f = fopen(path, "wb");
+    assert(f);
+    fputs(text, f);
+    fclose(f);
+}
+
+/*
+ * Where what the editor makes for the server goes (Editor_HostServerRoot):
+ * the folder the world being edited compiles, never the bare server/scripts
+ * no world compiles; and the scripted spawns a world previews are only the
+ * folders its [sources] spawns lists. The fixture names its revision t
+ * (meta.ini) and has the world w1 (configs/w1/.revision).
+ */
+static void
+test_server_root(const char* content)
+{
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+    char rel[600];
+    char path[1300];
+
+    /* The tree itself (no pack revconfig): the tree's revision's folder. */
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+    check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "t") == 0,
+        "server root: the tree's revision when no pack revconfig is named");
+    check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
+              && strcmp(rel, "server/scripts/t/areas/edited/configs/m50_50.spawn") == 0,
+        "server root: the tree's edited spawns are in its revision's folder");
+    snprintf(path, sizeof(path), "%s/no_such_tree", content);
+    check(!Editor_HostServerRoot(path, root, sizeof(root)) && root[0] == '\0',
+        "server root: a tree with no meta.ini and no pack revconfig has none");
+
+    /* The world w1: its own folder. */
+    snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", content);
+    write_text_file(path, "[sources]\nconfigs = configs configs/w1\nspawns = server/scripts/t server/scripts/w1\n");
+    Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
+    Editor_AllocSetActiveWorld(content);
+    check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "w1") == 0,
+        "server root: a world's own folder");
+    check(Editor_HostServerRoot(NULL, root, sizeof(root)) && strcmp(root, "w1") == 0,
+        "server root: the same for a window with no tree of its own");
+    check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
+              && strcmp(rel, "server/scripts/w1/areas/edited/configs/m50_50.spawn") == 0,
+        "server root: a world's edited spawns are in its own folder");
+    check(Editor_HostTreeRevision(content, root, sizeof(root)) && strcmp(root, "t") == 0,
+        "server root: the generated spawns stay the revision's");
+
+    /* The scripted spawns w1 previews: t's and its own, not w2's, which it
+     * does not list; another folder's edited suppressions are carried. */
+    {
+        struct EditorHost second;
+        struct EditorHost_Blob blob = { NULL, 0 };
+        static const char* const k_dirs[] = { "server", "server/scripts", "server/scripts/t", "server/scripts/t/quest",
+            "server/scripts/w1", "server/scripts/w1/quest", "server/scripts/w2", "server/scripts/w2/quest" };
+
+        for( size_t i = 0; i < sizeof(k_dirs) / sizeof(k_dirs[0]); i++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", content, k_dirs[i]);
+            mkdir_p(path);
+        }
+        snprintf(path, sizeof(path), "%s/server/scripts/w1/.revision", content);
+        write_text_file(path, "w1\n");
+        snprintf(path, sizeof(path), "%s/server/scripts/w2/.revision", content);
+        write_text_file(path, "w2\n");
+        snprintf(path, sizeof(path), "%s/server/scripts/t/quest/base.spawn", content);
+        write_text_file(path, "==== NPC ====\nsheep_base 3201 3201 0\n");
+        snprintf(path, sizeof(path), "%s/server/scripts/w1/quest/w1.spawn", content);
+        write_text_file(path, "==== NPC ====\nsheep_w1 3202 3202 0\n");
+        snprintf(path, sizeof(path), "%s/server/scripts/w2/quest/w2.spawn", content);
+        write_text_file(path, "==== NPC ====\nsheep_w2 3203 3203 0\n");
+        Editor_HostOpenLocal(&second, content, NULL);
+        check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
+                  && blob.data && strstr(blob.data, "sheep_base") && strstr(blob.data, "sheep_w1")
+                  && !strstr(blob.data, "sheep_w2"),
+            "scripted spawns: a world previews the folders its spawns line lists, never another world's");
+        Editor_HostBlobFree(&blob);
+        Editor_HostClose(&second);
+
+        /* The tree itself walks every folder but a world's own. */
+        Editor_AllocSetPackRevconfig(NULL);
+        Editor_AllocSetActiveWorld(NULL);
+        Editor_HostOpenLocal(&second, content, NULL);
+        check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
+                  && blob.data && strstr(blob.data, "sheep_base") && !strstr(blob.data, "sheep_w1")
+                  && !strstr(blob.data, "sheep_w2"),
+            "scripted spawns: the tree previews no world's own folder");
+        Editor_HostBlobFree(&blob);
+        Editor_HostClose(&second);
+    }
+
+    /* A labelled revision (a pack revconfig the tree has no world folder
+     * for): that revision's folder, by its name. */
+    Editor_AllocSetPackRevconfig("pack_revconfig_lab.ini");
+    Editor_AllocSetActiveWorld(content);
+    check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "lab") == 0,
+        "server root: a labelled revision's own folder");
+    check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
+              && strcmp(rel, "server/scripts/lab/areas/edited/configs/m50_50.spawn") == 0,
+        "server root: a labelled revision's edited spawns are in its folder");
+    check(strncmp(rel, "server/scripts/areas", 20) != 0, "server root: never the bare server/scripts");
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -399,6 +508,8 @@ main(
         Editor_HostBlobFree(&blob);
         Editor_AllocSetPackRevconfig(NULL);
     }
+
+    test_server_root(argv[1]);
 
     host.vtable->session(host.user_data, 0);
     Editor_HostClose(&host);

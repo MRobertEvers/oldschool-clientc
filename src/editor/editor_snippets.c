@@ -200,7 +200,7 @@ static const struct snippet k_obj[] = {
 static const struct snippet k_any[] = {
     { "New quest variable (.varp)", EDITOR_SNIPPET_FILE_VARP,
         "// Goes in a .varp file in the quest's configs folder.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.varp\n"
+        "// e.g. <world>/quests/quest_{q}/configs/quest_{q}.varp\n"
         "// {Q}: 0 not started, 1 started, 2 complete.\n"
         "// A script reads and writes it as %{v}. Its name is its kind, `torirs_` and\n"
         "// its name: no id is written anywhere, the build numbers it, and saves keep it\n"
@@ -214,7 +214,7 @@ static const struct snippet k_any[] = {
         "wholeread=deny\n" },
     { "Quest stage list (.constant)", EDITOR_SNIPPET_FILE_CONSTANT,
         "// Goes in a .constant file in the quest's configs folder.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.constant\n"
+        "// e.g. <world>/quests/quest_{q}/configs/quest_{q}.constant\n"
         "// The values the quest variable takes, named so a script reads ^{q}_started and not 1.\n"
         "^{q}_not_started = 0\n"
         "^{q}_started = 1\n"
@@ -364,7 +364,7 @@ static const struct snippet k_any[] = {
         "~{s}_scene;\n" },
     { "Npc: patrol route (.npc)", EDITOR_SNIPPET_FILE_NPC,
         "// Goes in a .npc file in the quest's configs folder: a server overlay, these keys and no others.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.npc\n"
+        "// e.g. <world>/quests/quest_{q}/configs/quest_{q}.npc\n"
         "// A key the npc's own record states already (hans has maxrange and a patrol) is stated twice\n"
         "// and refuses the RUN: change those in its record (Record panel), or patrol the quest's own npc.\n"
         "// {T} walks the route and starts it again. Each patrol line is a tile and the ticks to wait on it;\n"
@@ -676,7 +676,7 @@ Editor_QuestNameFrom(
 void
 Editor_QuestFolder(
     const char* name,
-    const char* world,
+    const char* root,
     char* out,
     size_t out_size)
 {
@@ -684,8 +684,10 @@ Editor_QuestFolder(
 
     assert(name);
     assert(out);
-    /* null-sentinel: no world is the tree's own server/scripts */
-    written = snprintf(out, out_size, "%s%squests/quest_%s", world ? world : "", world ? "/" : "", name);
+    /* null-sentinel: NULL is the bare server/scripts, where a quest made
+     * before worlds was saved; found there, never made there */
+    assert(!root || root[0]);
+    written = snprintf(out, out_size, "%s%squests/quest_%s", root ? root : "", root ? "/" : "", name);
     assert(written > 0);
     assert((size_t)written < out_size);
     (void)written;
@@ -694,7 +696,7 @@ Editor_QuestFolder(
 void
 Editor_QuestFilePath(
     const char* name,
-    const char* world,
+    const char* root,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size)
@@ -705,8 +707,9 @@ Editor_QuestFilePath(
     assert(out);
     assert(file == EDITOR_SNIPPET_FILE_SCRIPT || file == EDITOR_SNIPPET_FILE_VARP
            || file == EDITOR_SNIPPET_FILE_CONSTANT);
-    /* null-sentinel: no world is the tree's own server/scripts */
-    written = snprintf(out, out_size, "%s%squests/quest_%s/%s/quest_%s%s", world ? world : "", world ? "/" : "", name,
+    /* null-sentinel: NULL is the bare server/scripts (Editor_QuestFolder) */
+    assert(!root || root[0]);
+    written = snprintf(out, out_size, "%s%squests/quest_%s/%s/quest_%s%s", root ? root : "", root ? "/" : "", name,
         file == EDITOR_SNIPPET_FILE_SCRIPT ? "scripts" : "configs", name, Editor_SnippetFileExtension(file));
     assert(written > 0);
     assert((size_t)written < out_size);

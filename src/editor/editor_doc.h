@@ -9,7 +9,8 @@
  *           under `maps/<world>/`),
  *           parsed into Editor_Square by editor_jm2.c.
  *   SPAWN   a square's EDITED spawn file
- *           (`server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`), parsed
+ *           (`server/scripts/<root>/areas/edited/configs/m<x>_<z>.spawn`, the
+ *           world being edited's folder: Editor_HostServerRoot), parsed
  *           into lines and rows by editor_spawn.c.
  *   CFG     one config record ("loc:newbie_door1"): the `[name]` block's text.
  *   IFACE   one interface ("if:bank"): the `.if` file's text.

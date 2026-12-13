@@ -26,7 +26,7 @@
  *               (editor_npcstats.h)
  *   Combat      an ai_* template (melee, caster, ranger, healer) put into the
  *               npc's step builder as its `[ai_opplayer2]` trigger
- *               (server/scripts/edited/<npc>/scripts/<npc>.rs2), the NPC
+ *               (server/scripts/<world>/edited/<npc>/scripts/<npc>.rs2), the NPC
  *               builder opened on it
  *   Drops       the npc's death drops as its `[ai_queue3,<npc>]` script states
  *               them (Editor_DropsRead), READ-ONLY: the tree has no drop-table
@@ -52,6 +52,7 @@
 #include "editor/editor.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_encounters.h"
+#include "editor/editor_host.h"
 #include "editor/editor_hotkeys.h"
 #include "editor/editor_npcstats.h"
 #include "editor/editor_stamps.h"
@@ -563,8 +564,13 @@ enc_record(
             authored += Editor_CfgLayerRank(r->overlays[i]) == 2;
         if( !authored && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 )
         {
-            int const n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "edited/%s/configs/%s.npc",
-                name, name);
+            /* In the folder of the world being edited, the one it compiles
+             * (Editor_HostServerRoot). */
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            int n = -1;
+            if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
+                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s/edited/%s/configs/%s.npc", root,
+                    name, name);
             if( n > 0 && (size_t)n < sizeof(r->overlays[0]) )
                 r->overlay_count++;
         }
@@ -621,7 +627,7 @@ enc_value_int(
 /**
  * The layer a write of (key, sub) goes to: the authored overlay that states
  * it, else the record's authored overlay (the editor's own
- * edited/<npc>/configs/<npc>.npc when it has no other: enc_record) -- the
+ * <world>/edited/<npc>/configs/<npc>.npc when it has no other: enc_record) -- the
  * rule the NPC editor writes by (Editor_CfgRecordWriteLayerFor), so one
  * npc's movement and combat fields land in one file. Only a record with no
  * overlay at all falls back to where the field is stated, never a GENERATED
@@ -1680,7 +1686,8 @@ enc_trigger_file(
     char out[EDITOR_DOC_KEY_MAX]);
 
 /** The file that holds the npc's own [ai_opplayer2,<npc>] when it is NOT the
- *  step builder's (edited/<npc>/scripts/<npc>.rs2): a boss whose combat is
+ *  step builder's (<world>/edited/<npc>/scripts/<npc>.rs2, or the bare
+ *  edited/<npc>/... it was saved in before worlds): a boss whose combat is
  *  written by hand. Its path under server/scripts into `out`; 0 when the
  *  tree has no such trigger outside the builder's file. */
 static int
@@ -1698,9 +1705,14 @@ enc_combat_scripted(
     enc_trigger_file(ui, trigger, key);
     if( !key[0] )
         return 0;
-    snprintf(own, sizeof(own), "rs2:edited/%s/scripts/%s.rs2", npc, npc);
-    if( strcmp(key, own) == 0 )
-        return 0;
+    snprintf(own, sizeof(own), "edited/%s/scripts/%s.rs2", npc, npc);
+    {
+        /* "rs2:<root>/edited/..." in any server root, or "rs2:edited/...". */
+        const char* const rel = key + 4;
+        const char* const slash = strchr(rel, '/');
+        if( strcmp(rel, own) == 0 || (slash && strcmp(slash + 1, own) == 0) )
+            return 0;
+    }
     snprintf(out, out_size, "%s", key + 4);
     return 1;
 }
@@ -1718,8 +1730,12 @@ enc_combat_row(
         snprintf(line, sizeof(line), "this npc's combat is scripted by hand, in:");
     else if( self->npc[0] )
     {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         snprintf(line, sizeof(line), "a template writes its [ai_opplayer2] trigger into:");
-        snprintf(file, sizeof(file), "edited/%s/scripts/%s.rs2", self->npc, self->npc);
+        if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
+            snprintf(file, sizeof(file), "%s/edited/%s/scripts/%s.rs2", root, self->npc, self->npc);
+        else
+            snprintf(file, sizeof(file), "%s", "(no world folder is known)");
     }
     else
     {

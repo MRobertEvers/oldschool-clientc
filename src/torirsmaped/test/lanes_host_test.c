@@ -302,6 +302,10 @@ main(
     write_text(path, "w\n");
     snprintf(path, sizeof(path), "%s/pack/t/loc.names", base);
     write_text(path, "a\n");
+    /* The tree names its revision: the edited spawns go in its folder,
+     * server/scripts/osrs243/areas/edited (Editor_HostServerRoot). */
+    snprintf(path, sizeof(path), "%s/meta.ini", base);
+    write_text(path, "[cache]\nrev_name = osrs243\n");
     view_take(&before, base);
 
     check(ToriRSMapEdLanes_Create(argv[1], base, "ovlhost", &lane, why, sizeof(why)), "the sparse lane is made");

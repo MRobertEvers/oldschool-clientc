@@ -1,6 +1,7 @@
 #include "edpanel_ops.h"
 
 #include "editor/editor_derive.h"
+#include "editor/editor_host.h"
 #include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
 
@@ -1979,8 +1980,15 @@ Editor_SpawnGeneratedKey(
     int map_x,
     int map_z)
 {
+    char rev[EDITOR_HOST_SERVER_ROOT_MAX];
+
     assert(out);
-    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:osrs243/areas/world/configs/m%d_%d.spawn", map_x, map_z);
+    /* The generated spawns are the revision's, the one the tree (and every
+     * world on it) is built from: meta.ini's rev_name. A window that never
+     * opened the tree itself (a TCP viewer) names the revision it edits. */
+    if( !Editor_HostTreeRevision(NULL, rev, sizeof(rev)) )
+        (void)Editor_HostServerRoot(NULL, rev, sizeof(rev));
+    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s/areas/world/configs/m%d_%d.spawn", rev, map_x, map_z);
 }
 
 void

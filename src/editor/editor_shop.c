@@ -52,6 +52,7 @@ Editor_ShopNameValid(const char* name)
 
 void
 Editor_ShopDocKeys(
+    const char* root,
     const char* key,
     char* out_rs2,
     size_t rs2_size,
@@ -60,15 +61,19 @@ Editor_ShopDocKeys(
 {
     int written;
 
+    /* null-sentinel: NULL root is the bare server/scripts (the header) */
+    assert(!root || root[0]);
     assert(key);
     assert(out_rs2);
     assert(out_inv);
     assert(Editor_ShopKeyValid(key));
 
-    written = snprintf(out_rs2, rs2_size, "rs2:" EDITOR_SHOP_DIR "/%s/scripts/%s.rs2", key, key);
+    written = snprintf(out_rs2, rs2_size, "rs2:%s%s" EDITOR_SHOP_DIR "/%s/scripts/%s.rs2", root ? root : "",
+        root ? "/" : "", key, key);
     assert(written > 0);
     assert((size_t)written < rs2_size);
-    written = snprintf(out_inv, inv_size, "rs2:" EDITOR_SHOP_DIR "/%s/configs/%s.inv", key, key);
+    written = snprintf(out_inv, inv_size, "rs2:%s%s" EDITOR_SHOP_DIR "/%s/configs/%s.inv", root ? root : "",
+        root ? "/" : "", key, key);
     assert(written > 0);
     assert((size_t)written < inv_size);
     (void)written;
@@ -908,7 +913,7 @@ Editor_ShopCheck(
     assert(out || max == 0);
 
     if( !Editor_ShopKeyValid(shop->key) )
-        shop_issue(out, max, &count, "The shop key '%s' is not 1-47 of a-z, 0-9 and _.", shop->key);
+        shop_issue(out, max, &count, "The shop key '%s' is not 1-41 of a-z, 0-9 and _.", shop->key);
     if( shop->owner_count == 0 )
         shop_issue(out, max, &count, "No owner npc: nobody opens the shop (pick one).");
     for( int i = 0; i < shop->owner_count; i++ )

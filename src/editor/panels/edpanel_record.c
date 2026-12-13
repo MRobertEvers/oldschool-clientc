@@ -1502,7 +1502,7 @@ record_find_in_world(
  * Show in Explorer / Finder: the file the tab in front is about. A layer's
  * tab shows that layer's file (configs/osrs243/all.<type>, or the overlay under
  * server/scripts); Triggers the picked trigger's script, else the folder the
- * record's own script goes in (edited/<name>/scripts); Where used the picked
+ * record's own script goes in (<world>/edited/<name>/scripts); Where used the picked
  * use's file. Anything else: the file an edit of this record is written to.
  * The Triggers panel does the showing: it holds the content root.
  */
@@ -1525,10 +1525,11 @@ record_reveal(
     if( role == EDITOR_RECORD_TAB_TRIGGERS )
     {
         int const v = ToriRSChrome_VListSelected(ui->chrome, self->list_triggers);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         if( v >= 0 && v < self->trigger_shown_count )
             snprintf(path, sizeof(path), "server/scripts/%s", self->triggers[self->trigger_shown[v]].rel);
-        else
-            snprintf(path, sizeof(path), "server/scripts/edited/%s/scripts", self->name);
+        else if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
+            snprintf(path, sizeof(path), "server/scripts/%s/edited/%s/scripts", root, self->name);
     }
     else if( role == EDITOR_RECORD_TAB_USES )
     {
@@ -2429,10 +2430,13 @@ Editor_Record_Open(
     else
         Editor_UiLog(ui, "editor: no catalog: only configs/osrs243/all.%s is edited (server overlays are not found)", type);
     /* A record no authored file states gets the editor's own overlay to
-     * write to -- `server/scripts/edited/<name>/configs/<name>.<type>`, the
+     * write to -- `server/scripts/<root>/edited/<name>/configs/<name>.<type>`
+     * in the folder of the world being edited (Editor_HostServerRoot), the
      * builder's directory (docs/NPC_EDITOR_DESIGN.md 3.8 rule 3) -- so an
-     * edit never lands in the generated file. The document opens empty;
-     * the first Set adds the block, Save creates the file. */
+     * edit never lands in the generated file, and the world compiles it. The
+     * document opens empty; the first Set adds the block, Save creates the
+     * file. One saved before worlds under the bare server/scripts/edited is
+     * authored already: the catalog listed it above. */
     {
         int authored = 0;
         for( int i = 0; i < self->overlay_count; i++ )
@@ -2440,7 +2444,10 @@ Editor_Record_Open(
         if( !authored && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
         {
             char path[EDITOR_DOC_KEY_MAX];
-            int const n = snprintf(path, sizeof(path), "edited/%s/configs/%s.%s", self->name, self->name, type);
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            int const n = Editor_HostServerRoot(NULL, root, sizeof(root))
+                              ? snprintf(path, sizeof(path), "%s/edited/%s/configs/%s.%s", root, self->name, self->name, type)
+                              : -1;
             if( n > 0 && (size_t)n < sizeof(self->overlays[0]) )
             {
                 self->overlay_lines[self->overlay_count] = 0;

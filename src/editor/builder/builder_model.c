@@ -688,6 +688,7 @@ Builder_FilePath(
 
 int
 Builder_FileKey(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     enum Builder_File file,
@@ -697,10 +698,12 @@ Builder_FileKey(
     char path[EDITOR_DOC_KEY_MAX];
     int written;
 
+    assert(root);
+    assert(root[0]);
     assert(out);
     if( !Builder_FilePath(subject, name, file, path, sizeof(path)) )
         return 0;
-    written = snprintf(out, out_size, "rs2:%s", path);
+    written = snprintf(out, out_size, "rs2:%s/%s", root, path);
     return written > 0 && (size_t)written < out_size;
 }
 

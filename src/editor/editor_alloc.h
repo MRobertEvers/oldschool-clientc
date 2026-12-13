@@ -355,7 +355,7 @@ Editor_AllocCopyPlan(
  * that carried only the cache block made a monster that looked like its
  * source and fought like nothing (engine defaults; 2026-11-09). So the copy
  * also gets ONE authored overlay of its own -- the record editor's file,
- * server/scripts/edited/<name>/configs/<name>.<type> -- holding what the
+ * server/scripts/<root>/edited/<name>/configs/<name>.<type> -- holding what the
  * source's overlays resolve to, in the same undo step.
  */
 
@@ -369,14 +369,15 @@ struct Editor_AllocOverlayLayer
     size_t length;
 };
 
-/** "edited/<new_name>/configs/<new_name>.<ns>": where the copy's server
- *  fields go, under server/scripts; in a world (`world` non-NULL)
- *  "<world>/edited/...". 0 when it does not fit. */
+/** "<root>/edited/<new_name>/configs/<new_name>.<ns>": where the copy's
+ *  server fields go, under server/scripts, in the server root `root` of the
+ *  world it is made in (Editor_HostServerRoot: "torirs"; never NULL or "").
+ *  0 when it does not fit. */
 int
 Editor_AllocCopyOverlayPath(
     const char* ns,
     const char* new_name,
-    const char* world,
+    const char* root,
     char* out,
     size_t out_size);
 
@@ -388,7 +389,8 @@ Editor_AllocCopyOverlayBound(
 
 /**
  * The source record's server fields as commands on the copy's own overlay
- * document ("<ns>:<new_name>@edited/<new_name>/configs/<new_name>.<ns>"):
+ * document ("<ns>:<new_name>@<root>/edited/<new_name>/configs/<new_name>.<ns>",
+ * Editor_AllocCopyOverlayPath with `world` as its root):
  * a CFG_BLOCK add, then one line per field the layers RESOLVE to -- merged
  * as the pack merges them (Editor_CfgRecordResolve: rank, then path; a param
  * by its name), so a field two layers state is written once, with the value
@@ -398,7 +400,8 @@ Editor_AllocCopyOverlayBound(
  * or no block in any of them); -1 when `max` is under
  * Editor_AllocCopyOverlayBound, a layer cannot be added (more than the
  * record editor's layers) or the overlay's document key does not fit (a
- * name over 34 bytes).
+ * long name: "<ns>:<name>@<root>/edited/<name>/configs/<name>.<ns>" spells
+ * it three times).
  */
 int
 Editor_AllocCopyOverlayPlan(

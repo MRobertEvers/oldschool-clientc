@@ -9604,7 +9604,9 @@ static void
 test_triggers(void)
 {
     static const char* const k_test_rel = "areas/test/scripts/test.rs2";
-    static const char* const k_edited = "rs2:edited/test_crate/scripts/test_crate.rs2";
+    /* The subject's own script is in the tree's revision's folder (meta.ini:
+     * t): the bare server/scripts/edited is compiled by no world. */
+    static const char* const k_edited = "rs2:t/edited/test_crate/scripts/test_crate.rs2";
     struct Editor_ScriptRef rows[16];
     char opened_log[2048];
     char open_cmd[2300];
@@ -9745,7 +9747,7 @@ test_triggers(void)
             "triggers: ONE History row holding the field and the trigger");
         n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
         CHECK(n == 2 && strcmp(rows[1].kind, "oploc3") == 0
-                  && strcmp(rows[1].rel, "edited/test_crate/scripts/test_crate.rs2") == 0 && rows[1].line == 3
+                  && strcmp(rows[1].rel, "t/edited/test_crate/scripts/test_crate.rs2") == 0 && rows[1].line == 3
                   && rows[1].unsaved && ToriRSChrome_VListSelected(&g_cat_chrome, list) == 1,
             "triggers: the new trigger is a row (unsaved), selected (%d)", n);
 
@@ -9761,9 +9763,9 @@ test_triggers(void)
         cat_activate(cat_widget(panel, TORIRS_CHROME_W_BUTTON, "Open in editor"));
         {
             char disk[2048];
-            snprintf(disk, sizeof(disk), "%s/server/scripts/edited/test_crate/scripts/test_crate.rs2", g_tmp_root);
+            snprintf(disk, sizeof(disk), "%s/server/scripts/t/edited/test_crate/scripts/test_crate.rs2", g_tmp_root);
             CHECK(read_file_text(disk, got, sizeof(got)) && strcmp(got, text_of(k_edited)) == 0
-                      && cat_console_has("saved edited/test_crate/scripts/test_crate.rs2 first"),
+                      && cat_console_has("saved t/edited/test_crate/scripts/test_crate.rs2 first"),
                 "triggers: Open in editor saved the edited script before handing it over");
             CHECK(wait_file_has(opened_log, OPENED_AT("test_crate.rs2", "3"), got, sizeof(got)),
                 "triggers: and handed over line 3");
@@ -9786,7 +9788,7 @@ test_triggers(void)
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6 && !rows[2].unsaved,
                 "triggers: the trigger written outside is a row at once (%d)", n);
             CHECK(Editor_Triggers_ReloadFromDisk(&g_cat_ui) == 1 && read_file_text(disk, got, sizeof(got))
-                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload edited/test_crate"),
+                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload t/edited/test_crate"),
                 "triggers: Reload from disk makes the document the disk's text, one undo step");
             n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6,
@@ -9794,7 +9796,7 @@ test_triggers(void)
             /* Saved and written outside again: Add trigger writes into the
              * file as it is now (it refused until 2026-11-11, and sent the
              * person to Refresh and Reload from disk after every save). */
-            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:edited/test_crate/scripts/test_crate.rs2") >= 0,
+            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:t/edited/test_crate/scripts/test_crate.rs2") >= 0,
                 "triggers: the reloaded copy saved");
             {
                 FILE* file = fopen(disk, "ab");

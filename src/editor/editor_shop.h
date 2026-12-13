@@ -32,12 +32,15 @@
  * pays, `buy` what the shop pays, both per mille of the obj's cost; `delta`
  * the per-mille move per unit away from baseline stock.
  *
- * WHERE THE EDITOR WRITES. Its own directory, never the generator's:
+ * WHERE THE EDITOR WRITES. Its own directory, never the generator's, in the
+ * folder of the world being edited (<root>, Editor_HostServerRoot: torirs/,
+ * the one its scripts.sources compiles -- a shop made on torirs is not
+ * osrs243's):
  *
- *   server/scripts/osrs243/shop/edited/<key>/scripts/<key>.rs2
- *   server/scripts/osrs243/shop/edited/<key>/configs/<key>.inv
+ *   server/scripts/<root>/shop/edited/<key>/scripts/<key>.rs2
+ *   server/scripts/<root>/shop/edited/<key>/configs/<key>.inv
  *
- * TEXT documents "rs2:shop/edited/<key>/..." edited through the authority,
+ * TEXT documents "rs2:<root>/shop/edited/<key>/..." edited through the authority,
  * opening with EDITOR_SHOP_MARK. A pair the generator wrote (its own mark,
  * under shop/<area>/) parses the same, but is generated output and is never
  * saved over (Editor_ShopSaveRefusal).
@@ -57,8 +60,9 @@
 #include <stddef.h>
 
 /** Bytes of a shop key, the terminator included: [a-z0-9_], spelled twice in
- *  each document key ("rs2:shop/edited/<k>/scripts/<k>.rs2" fits 128). */
-#define EDITOR_SHOP_KEY_MAX 48
+ *  each document key under a server root of up to 15 bytes
+ *  ("rs2:<root>/shop/edited/<k>/scripts/<k>.rs2" fits 128). */
+#define EDITOR_SHOP_KEY_MAX 42
 /** An npc, obj or inv name (a gameval). */
 #define EDITOR_SHOP_NAME_MAX 96
 #define EDITOR_SHOP_TEXT_MAX 160
@@ -68,7 +72,7 @@
 #define EDITOR_SHOP_STOCK_MAX 64
 #define EDITOR_SHOP_ISSUES_MAX 32
 
-/** Relative to server/scripts: the directory the shop builder owns. */
+/** Relative to a server root: the directory the shop builder owns. */
 #define EDITOR_SHOP_DIR "shop/edited"
 
 /** The first line of every file the shop builder writes. */
@@ -148,7 +152,7 @@ struct Editor_Shop
 
 /* ---- names and keys ---------------------------------------------------- */
 
-/** 1..47 bytes of [a-z0-9_]. */
+/** 1..41 bytes of [a-z0-9_]. */
 int
 Editor_ShopKeyValid(const char* key);
 
@@ -157,10 +161,15 @@ Editor_ShopKeyValid(const char* key);
 int
 Editor_ShopNameValid(const char* name);
 
-/** The two TEXT document keys of shop `key` (which must be valid):
- *  "rs2:shop/edited/<key>/scripts/<key>.rs2" and ".../configs/<key>.inv". */
+/** The two TEXT document keys of shop `key` (which must be valid) under the
+ *  server root `root` ("torirs"):
+ *  "rs2:<root>/shop/edited/<key>/scripts/<key>.rs2" and ".../configs/<key>.inv".
+ *  `root` NULL: the bare server/scripts/shop/edited, where a shop made before
+ *  worlds was saved and which no world compiles -- for finding one, never
+ *  for making one. */
 void
 Editor_ShopDocKeys(
+    const char* root,
     const char* key,
     char* out_rs2,
     size_t rs2_size,

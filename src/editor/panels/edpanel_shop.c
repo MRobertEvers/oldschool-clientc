@@ -6,9 +6,11 @@
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h).
  *
  *   Shop        a key; Open reads the builder's own pair under
- *               server/scripts/osrs243/shop/edited/<key>/, else the generator's (the
- *               catalog's [label,<key>_open], read-only), else starts a new
- *               shop
+ *               server/scripts/<world>/shop/edited/<key>/ (the folder of the
+ *               world being edited), else one saved before worlds under the
+ *               bare server/scripts/shop/edited/<key>/ (Save writes it to the
+ *               world's), else the generator's (the catalog's
+ *               [label,<key>_open], read-only), else starts a new shop
  *   Owner npc   a name; Pick takes the Spawns panel's selected npc, else the
  *               Catalog's npc pick. op: op1..op5 with the owner's menu text
  *               ("op3 Trade", the default)
@@ -157,6 +159,17 @@ static struct ShopPanel*
 shop_self(struct EditorUi* ui)
 {
     return Editor_UiPanelSelf(ui, "shop");
+}
+
+/** The server root a shop made here goes under (Editor_HostServerRoot): the
+ *  folder of the world being edited, which its scripts.sources compiles. 0
+ *  when none is known. */
+static int
+shop_root(
+    const struct ShopPanel* self,
+    char out[EDITOR_HOST_SERVER_ROOT_MAX])
+{
+    return Editor_HostServerRoot(self->content_root[0] ? self->content_root : NULL, out, EDITOR_HOST_SERVER_ROOT_MAX);
 }
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -688,6 +701,7 @@ Editor_Shop_Open(
 {
     struct ShopPanel* self;
     char why[256];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
     int read;
 
     assert(ui);
@@ -696,7 +710,7 @@ Editor_Shop_Open(
     assert(self);
     if( !Editor_ShopKeyValid(key) )
     {
-        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-47 of a-z, 0-9 and _)", key);
+        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-41 of a-z, 0-9 and _)", key);
         return 0;
     }
     if( !ui->editor )
@@ -704,9 +718,24 @@ Editor_Shop_Open(
         shop_say(ui, self, "Open refused: this window has no editor session");
         return 0;
     }
+    if( !shop_root(self, root) )
+    {
+        shop_say(ui, self, "Open refused: no world is named and the tree's meta.ini names no revision");
+        return 0;
+    }
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
-    Editor_ShopDocKeys(key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+    Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
     read = shop_read_pair(ui, self, why, sizeof(why));
+    if( read < 0 )
+    {
+        /* One saved before worlds, in the bare server/scripts/shop/edited. */
+        Editor_ShopDocKeys(NULL, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+        read = shop_read_pair(ui, self, why, sizeof(why));
+        if( read > 0 )
+            Editor_UiLog(ui, "editor: shop %s is from before worlds (server/scripts/%s), which no world compiles: Save "
+                             "writes it to server/scripts/%s/" EDITOR_SHOP_DIR "/%s/",
+                key, self->rs2_key + 4, root, key);
+    }
     if( read < 0 && shop_find_generated(ui, key, self->rs2_key, self->inv_key) )
         read = shop_read_pair(ui, self, why, sizeof(why));
     if( read == 0 )
@@ -719,7 +748,7 @@ Editor_Shop_Open(
     if( read < 0 )
     {
         /* A new shop authored here. */
-        Editor_ShopDocKeys(key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+        Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
         Editor_ShopInit(&self->shop, key);
         self->open = 1;
         shop_to_widgets(ui, self);
@@ -899,6 +928,7 @@ Editor_Shop_Save(struct EditorUi* ui)
     int saved = 0;
     int applied_before;
     const char* refusal;
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     assert(ui);
     self = shop_self(ui);
@@ -929,7 +959,14 @@ Editor_Shop_Save(struct EditorUi* ui)
         shop_say(ui, self, "Save refused: %s", self->problems[0]);
         return 0;
     }
-    Editor_ShopDocKeys(self->shop.key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+    /* The world's own folder, whatever the shop was read from. */
+    if( !shop_root(self, root) )
+    {
+        shop_say(ui, self, "Save refused: no world is named and the tree's meta.ini names no revision");
+        return 0;
+    }
+    Editor_ShopDocKeys(root, self->shop.key, self->rs2_key, sizeof(self->rs2_key), self->inv_key,
+        sizeof(self->inv_key));
 
     submit.user_data = ui;
     submit.apply = shop_submit_apply;
@@ -1360,14 +1397,20 @@ shop_activate(
         const char* key = ToriRSChrome_Text(ui->chrome, self->input_key);
         char rs2[EDITOR_DOC_KEY_MAX];
         char inv[EDITOR_DOC_KEY_MAX];
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         size_t length;
         uint32_t revision;
         if( !key || !Editor_ShopKeyValid(key) )
         {
-            shop_say(ui, self, "New refused: type a key first (1-47 of a-z, 0-9 and _)");
+            shop_say(ui, self, "New refused: type a key first (1-41 of a-z, 0-9 and _)");
             return 1;
         }
-        Editor_ShopDocKeys(key, rs2, sizeof(rs2), inv, sizeof(inv));
+        if( !shop_root(self, root) )
+        {
+            shop_say(ui, self, "New refused: no world is named and the tree's meta.ini names no revision");
+            return 1;
+        }
+        Editor_ShopDocKeys(root, key, rs2, sizeof(rs2), inv, sizeof(inv));
         if( shop_doc_text(ui, rs2, &length, &revision) && length > 0 )
         {
             shop_say(ui, self, "New refused: shop %s exists; Open it", key);
@@ -1583,7 +1626,7 @@ Editor_Shop_Register(struct EditorUi* ui)
     self->button_open = ToriRSChrome_Button(chrome, self->panel, "Open");
     ToriRSChrome_SetTooltip(chrome, self->button_open, "read the shop's .rs2 and .inv");
     self->button_new = ToriRSChrome_Button(chrome, self->panel, "New");
-    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop under shop/edited/<key>/");
+    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop under <world>/shop/edited/<key>/");
     self->label_title = ToriRSChrome_Label(chrome, self->panel, "No shop: type a key, then Open");
     ToriRSChrome_Separator(chrome, self->panel);
     self->input_owner = ToriRSChrome_TextInput(chrome, self->panel, "Owner npc", "");

@@ -83,13 +83,21 @@ Editor_NpcDocOpen(
             snprintf(doc->overlays[doc->overlay_count++], sizeof(doc->overlays[0]), "%s", path + 15);
         }
     Editor_HostCatalogRecordFree(&record);
-    /* No authored file: the editor's own (3.8 rule 3). */
+    /* No authored file: the editor's own (3.8 rule 3), in the folder of the
+     * world being edited -- the one it compiles. A file saved before worlds
+     * under the bare server/scripts/edited is still authored: the catalog
+     * lists it above, and it is kept. */
     for( int i = 0; i < doc->overlay_count; i++ )
         authored += Editor_CfgLayerRank(doc->overlays[i]) == 2;
     if( !authored )
     {
-        int const n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "edited/%s/configs/%s.npc",
-            name, name);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        int n = -1;
+        if( Editor_HostServerRoot(NULL, root, sizeof(root)) )
+            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s/edited/%s/configs/%s.npc",
+                root, name, name);
+        else
+            Editor_UiLog(ui, "editor: %s has no authored overlay, and no world folder is known to make one in", name);
         if( n > 0 && (size_t)n < sizeof(doc->overlays[0]) )
             doc->overlay_count++;
     }

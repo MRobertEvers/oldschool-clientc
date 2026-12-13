@@ -397,8 +397,8 @@ test_shop(void)
     groups = history_applied();
     CHECK(Editor_Shop_Save(&g_ui) == 1, "shop: Save (%s)", status());
     CHECK(history_applied() == groups + 1, "shop: Save is ONE undo step (%d -> %d)", groups, history_applied());
-    rs2 = read_at(g_content, "server/scripts/shop/edited/lumbridge_general/scripts/lumbridge_general.rs2");
-    inv = read_at(g_content, "server/scripts/shop/edited/lumbridge_general/configs/lumbridge_general.inv");
+    rs2 = read_at(g_content, "server/scripts/osrs243/shop/edited/lumbridge_general/scripts/lumbridge_general.rs2");
+    inv = read_at(g_content, "server/scripts/osrs243/shop/edited/lumbridge_general/configs/lumbridge_general.inv");
     Editor_ShopEmitRs2(Editor_Shop_Model(&g_ui), EDITOR_SHOP_MARK, want, sizeof(want));
     CHECK(rs2 && strcmp(rs2, want) == 0, "shop: the .rs2 on disk is the emitter's bytes");
     CHECK(rs2 && strstr(rs2, "[opnpc3,shop_keeper_lumbridge] @lumbridge_general_open;\n")

@@ -139,7 +139,8 @@ struct EditorHost_VTable
      * Write one square's EDITED spawn file -- the hand-authored lane beside
      * the generated one.
      *
-     * `server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`, never the
+     * `server/scripts/<root>/areas/edited/configs/m<x>_<z>.spawn` (the
+     * folder of the world being edited, Editor_HostServerRoot), never the
      * generated `areas/world` file: that one opens with "do not hand-edit,
      * the next run overwrites it", and writing into it would hand the next
      * regeneration our edits to destroy. The server loader recurses the whole
@@ -245,6 +246,54 @@ Editor_HostDocPath(
     enum Editor_DocKind kind,
     const char* key,
     int part,
+    char* out,
+    size_t out_size);
+
+/* ---- where what the editor makes for the server goes ---------------------- */
+
+/** Bytes of a server root, the terminator included ("torirs_extras" is 14).
+ *  The document keys of what goes under it are budgeted for it: a builder
+ *  subject, a shop key and an instance name are short enough that
+ *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits EDITOR_DOC_KEY_MAX. */
+#define EDITOR_HOST_SERVER_ROOT_MAX 16
+
+/**
+ * The folder under server/scripts that what the editor makes for the server
+ * goes in -- a record's own overlay and script (`<root>/edited/<name>/`), a
+ * new quest (`<root>/quests/quest_<name>/`), a shop
+ * (`<root>/shop/edited/<key>/`), the edited spawns
+ * (`<root>/areas/edited/configs/`): the folder the world being edited
+ * compiles and packs, and that no world reads unless it lists it
+ * (pack/<world>/scripts.sources, [sources] spawns). The bare server/scripts
+ * is never the answer: no world lists it.
+ *
+ *   a world (Editor_AllocActiveWorld)    its own folder, "torirs"
+ *   a labelled revision (a pack          that revision's folder, the pack
+ *   revconfig with no folder of its own) revconfig's name: "osrs243"
+ *   no pack revconfig (the tree itself)  the tree's revision, meta.ini's
+ *                                        rev_name (RSCache_TreeRev) of
+ *                                        `content_dir`, or with NULL of the
+ *                                        tree a local host was last opened on
+ *
+ * `content_dir` NULL: the caller has no content tree of its own (a panel; a
+ * window that edits through a server). Returns 1 with the name in `out`; 0
+ * (out "") when none can be said -- no pack revconfig and no tree with a
+ * meta.ini -- or the name does not fit EDITOR_HOST_SERVER_ROOT_MAX: the
+ * caller refuses to make the content and says why.
+ */
+int
+Editor_HostServerRoot(
+    const char* content_dir,
+    char* out,
+    size_t out_size);
+
+/** The tree's own revision (meta.ini's rev_name) of `content_dir`, or with
+ *  NULL of the tree a local host was last opened on: whose folder holds the
+ *  generated per-square spawns (`<rev>/areas/world/configs/`), which a world
+ *  reads from the revision it is built on. 0 (out "") when none is known. */
+int
+Editor_HostTreeRevision(
+    const char* content_dir,
     char* out,
     size_t out_size);
 

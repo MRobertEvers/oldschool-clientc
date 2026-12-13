@@ -211,8 +211,14 @@ struct TriggersPanel
      *  "torirs": a new quest goes to server/scripts/<world>/quests and its
      *  variable to configs/<world>/varp.names. "" for the tree's own. */
     char world[64];
-    /** The world the quest being worked on lives in ("" the tree's). */
+    /** The server root the quest being worked on lives in ("torirs",
+     *  "osrs243"); "" for a quest saved before worlds under the bare
+     *  server/scripts/quests. */
     char quest_world[64];
+    /** The content root's revision (meta.ini), read once when the root is
+     *  given: the server root of a window that knows no other
+     *  (triggers_root). */
+    char content_rev[EDITOR_HOST_SERVER_ROOT_MAX];
     struct Builder_Ssc ssc;
     int ssc_ready;
     struct Builder_SscResult* check;
@@ -240,12 +246,44 @@ triggers_self(struct EditorUi* ui)
     return Editor_UiPanelSelf(ui, "triggers");
 }
 
-/** The world the quest being worked on lives in, NULL for the tree's own
- *  server/scripts (Editor_QuestFolder's sentinel). */
+/** The server root the quest being worked on lives in, NULL for the bare
+ *  server/scripts a quest made before worlds is in (Editor_QuestFolder's
+ *  sentinel). */
 static const char*
 triggers_quest_world(const struct TriggersPanel* self)
 {
     return self->quest_world[0] ? self->quest_world : NULL;
+}
+
+/** The server root what this panel makes goes under: the folder of the world
+ *  being edited (Editor_HostServerRoot), else the content root's revision.
+ *  0 (out "") when neither is known. Asked per frame: no file is read. */
+static int
+triggers_root(
+    const struct TriggersPanel* self,
+    char out[EDITOR_HOST_SERVER_ROOT_MAX])
+{
+    if( Editor_HostServerRoot(NULL, out, EDITOR_HOST_SERVER_ROOT_MAX) )
+        return 1;
+    if( !self || !self->content_rev[0] )
+        return 0;
+    snprintf(out, EDITOR_HOST_SERVER_ROOT_MAX, "%s", self->content_rev);
+    return 1;
+}
+
+/** The subject's own script under that root (Editor_ScriptEditedPath). 0
+ *  when there is no root or the path does not fit. */
+static int
+triggers_edited_path(
+    const struct TriggersPanel* self,
+    const char* subject,
+    char* out,
+    size_t out_size)
+{
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+    out[0] = '\0';
+    return triggers_root(self, root) && Editor_ScriptEditedPath(root, subject, out, out_size);
 }
 
 static void
@@ -612,10 +650,10 @@ Editor_Triggers_ForSubject(
     assert(ui);
     assert(subject);
     assert(out || max == 0);
-    if( !ui->editor || !Editor_ScriptEditedPath(subject, rels[0], sizeof(rels[0])) )
+    self = triggers_self(ui);
+    if( !ui->editor || !triggers_edited_path(self, subject, rels[0], sizeof(rels[0])) )
         return 0;
     docs[0] = triggers_doc(ui, rels[0]);
-    self = triggers_self(ui);
     rels[1][0] = '\0';
     if( self && self->quest[0] )
     {
@@ -880,7 +918,7 @@ triggers_check_stale(
         int seen = 0;
         if( r < 0 )
         {
-            if( !self->subject[0] || !Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+            if( !self->subject[0] || !triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
                 continue;
             rel = edited;
         }
@@ -929,7 +967,7 @@ triggers_rebuild(
     else
         self->row_count = self->subject[0] ? Editor_Triggers_ForSubject(ui, self->subject, self->rows, TRIGGERS_MAX) : 0;
     self->edited_exists = 0;
-    if( self->subject[0] && Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+    if( self->subject[0] && triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
     {
         doc = triggers_doc(ui, edited);
         /* One stat per rebuild (a subject, a revision, a Refresh), never
@@ -1216,7 +1254,7 @@ Editor_Triggers_Reveal(
  * What Show in Explorer and Copy path act on, as a path under server/scripts:
  * the picked row's file; else, in File mode, the file shown; else the folder
  * the subject's scripts are in -- its first trigger's, or with no trigger
- * yet edited/<s>/scripts, where Add trigger and New script file write.
+ * yet <root>/edited/<s>/scripts, where Add trigger and New script file write.
  * 0 when the panel shows nothing (or the path does not fit).
  */
 static int
@@ -1252,7 +1290,12 @@ triggers_target(
             written = snprintf(out, out_size, "%.*s", slash ? (int)(slash - self->rows[0].rel) : 0, self->rows[0].rel);
         }
         else
-            written = snprintf(out, out_size, "edited/%s/scripts", self->subject);
+        {
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            if( !triggers_root(self, root) )
+                return 0;
+            written = snprintf(out, out_size, "%s/edited/%s/scripts", root, self->subject);
+        }
     }
     return written >= 0 && (size_t)written < out_size;
 }
@@ -1556,7 +1599,8 @@ triggers_snippet_where(
          * .varp and the .constant; another kind is a new file beside them. */
         const char* extension = Editor_SnippetFileExtension(file);
         const char* quest = self->quest[0] ? self->quest : self->snippet_name;
-        const char* world = self->quest[0] ? triggers_quest_world(self) : (self->world[0] ? self->world : NULL);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        const char* world = self->quest[0] ? triggers_quest_world(self) : (triggers_root(self, root) ? root : NULL);
         snprintf(out, out_size, "%s %s%squests/quest_%s/configs/quest_%s%s",
             self->quest[0] ? "the quest's" : "a file like", world ? world : "", world ? "/" : "", quest, quest,
             extension);
@@ -1578,7 +1622,7 @@ triggers_snippet_where(
         rel = NULL;
     else if( self->row_count > 0 )
         rel = self->rows[0].rel;
-    else if( Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+    else if( triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
     {
         snprintf(out, out_size, "%s%s", edited, self->edited_exists ? "" : " (New script file makes it)");
         return;
@@ -1626,7 +1670,8 @@ triggers_copy_snippet(
 /* ---- a new script file ------------------------------------------------------------- */
 
 /**
- * New script file: the subject's own script, edited/<s>/scripts/<s>.rs2 --
+ * New script file: the subject's own script, <root>/edited/<s>/scripts/<s>.rs2
+ * in the folder of the world being edited (the one it compiles) --
  * the file Add trigger writes into, so a trigger added later lands beside
  * what was pasted -- started as a two-line header and handed to the user's
  * editor. Through the document, as Add trigger goes: one splice the
@@ -1659,11 +1704,27 @@ triggers_new_file(
         triggers_say(ui, self, "New script file: finish the stroke in progress first");
         return 0;
     }
-    if( !Editor_ScriptEditedPath(self->subject, rel, sizeof(rel)) )
+    if( !triggers_edited_path(self, self->subject, rel, sizeof(rel)) )
     {
-        snprintf(text, sizeof(text), "New script file refused: %s is too long a name for a script path", self->subject);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !triggers_root(self, root) )
+            snprintf(text, sizeof(text), "New script file refused: no world is named and the tree's meta.ini names no "
+                                         "revision, so no folder would compile it");
+        else
+            snprintf(text, sizeof(text), "New script file refused: %s is too long a name for a script path",
+                self->subject);
         triggers_say(ui, self, text);
         return 0;
+    }
+    {
+        /* One saved before worlds, under the bare server/scripts/edited, is
+         * compiled by no world: say so, and make the world's own beside it. */
+        char legacy[EDITOR_SCRIPT_PATH_MAX];
+        snprintf(legacy, sizeof(legacy), "edited/%s/scripts/%s.rs2", self->subject, self->subject);
+        if( triggers_rel_on_disk(self, legacy) && !triggers_rel_on_disk(self, rel) )
+            Editor_UiLog(ui, "editor: server/scripts/%s is from before worlds and no world compiles it: move its "
+                             "triggers into %s",
+                legacy, rel);
     }
     snprintf(key, sizeof(key), "rs2:%s", rel);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !(doc = triggers_doc(ui, rel)) )
@@ -1941,6 +2002,7 @@ Editor_Triggers_NewQuest(
 {
     struct TriggersPanel* self;
     char name[EDITOR_QUEST_NAME_MAX];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
     char folder[EDITOR_SCRIPT_PATH_MAX];
     char rels[QUEST_FILE_COUNT][EDITOR_SCRIPT_PATH_MAX];
     char keys[QUEST_FILE_COUNT][EDITOR_DOC_KEY_MAX];
@@ -1994,14 +2056,19 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, "New quest: finish the stroke in progress first");
         return 0;
     }
+    /* In the folder of the world being edited, the one its scripts.sources
+     * compiles: never the bare server/scripts, which no world compiles. */
+    if( !triggers_root(self, root) )
     {
-        char const* world = self->world[0] ? self->world : NULL;
-        Editor_QuestFolder(name, world, folder, sizeof(folder));
+        triggers_say(ui, self, "New quest refused: no world is named and the tree's meta.ini names no revision, so no "
+                               "folder would compile it");
+        return 0;
     }
+    Editor_QuestFolder(name, root, folder, sizeof(folder));
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
     {
         const struct Editor_TextDoc* doc;
-        Editor_QuestFilePath(name, self->world[0] ? self->world : NULL, k_quest_files[i], rels[i], sizeof(rels[i]));
+        Editor_QuestFilePath(name, root, k_quest_files[i], rels[i], sizeof(rels[i]));
         snprintf(keys[i], sizeof(keys[i]), "rs2:%s", rels[i]);
         if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, keys[i]) || !(doc = triggers_doc(ui, rels[i])) )
         {
@@ -2251,6 +2318,7 @@ Editor_Triggers_SetPaths(
          * none): a frozen revision's scripts are server-only, saved there. */
         (void)Editor_AllocWorld(self->content_root, self->world, sizeof(self->world), label, sizeof(label));
     }
+    (void)Editor_HostTreeRevision(self->content_root, self->content_rev, sizeof(self->content_rev));
     /* No compiler named: keep what TORIRS_BUILDER_* set up, if anything. */
     if( sscompile && work_dir )
         self->ssc_ready = Builder_SscInit(&self->ssc, sscompile, content_root, work_dir);
@@ -2463,15 +2531,19 @@ triggers_note_quest(
     static const char k_prefix[] = "quests/quest_";
     char segment[EDITOR_SCRIPT_PATH_MAX];
     char name[EDITOR_QUEST_NAME_MAX];
+    char world[sizeof(self->quest_world)];
     char* slash;
-    const char* world = "";
-    size_t const world_length = strlen(self->world);
+    const char* first = strchr(rel_path, '/');
 
-    /* A quest of the active world: "<world>/quests/quest_<name>". */
-    if( world_length > 0 && strncmp(rel_path, self->world, world_length) == 0 && rel_path[world_length] == '/' )
+    /* A quest in a server root, "<root>/quests/quest_<name>" (a world's own,
+     * or osrs243's official ones); or one saved before worlds under the
+     * bare "quests/quest_<name>". */
+    world[0] = '\0';
+    if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 && first
+        && (size_t)(first - rel_path) < sizeof(world) )
     {
-        world = self->world;
-        rel_path += world_length + 1;
+        snprintf(world, sizeof(world), "%.*s", (int)(first - rel_path), rel_path);
+        rel_path = first + 1;
     }
     if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
         return;
@@ -2498,7 +2570,7 @@ triggers_write_to_follow(
 
     if( self->write_to_listed && strcmp(self->write_to_quest, self->quest) == 0 )
         return;
-    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (edited/)");
+    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (<world>/edited/)");
     if( self->quest[0] )
     {
         snprintf(self->write_to_labels[1], sizeof(self->write_to_labels[1]), "Quest script quest_%s.rs2", self->quest);
@@ -2527,7 +2599,7 @@ triggers_write_target(
         Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, out, out_size);
         return 1;
     }
-    return Editor_ScriptEditedPath(self->subject, out, out_size);
+    return triggers_edited_path(self, self->subject, out, out_size);
 }
 
 int
@@ -2632,8 +2704,16 @@ Editor_Triggers_AddTrigger(
         triggers_say(ui, self, text);
         return 0;
     }
-    status = Editor_ScriptPlanAddTrigger(self->type, self->subject, kind, op_value, op_label,
-        doc->text ? doc->text : "", doc->length, &plan);
+    {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !triggers_root(self, root) )
+        {
+            triggers_say(ui, self, "Add trigger: no world is named and the tree's meta.ini names no revision");
+            return 0;
+        }
+        status = Editor_ScriptPlanAddTrigger(root, self->type, self->subject, kind, op_value, op_label,
+            doc->text ? doc->text : "", doc->length, &plan);
+    }
     /* The plan names the subject's own script: this one is the target's. */
     snprintf(plan.rel_path, sizeof(plan.rel_path), "%s", target);
     snprintf(plan.doc_key, sizeof(plan.doc_key), "rs2:%s", target);
@@ -3017,7 +3097,7 @@ triggers_tick(
     {
         char edited[EDITOR_SCRIPT_PATH_MAX];
         const struct Editor_TextDoc* doc =
-            Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) ? triggers_doc(ui, edited) : NULL;
+            triggers_edited_path(self, self->subject, edited, sizeof(edited)) ? triggers_doc(ui, edited) : NULL;
         if( (doc != NULL) != self->edited_open || (doc && doc->revision != self->edited_revision) )
             self->dirty = 1;
     }
