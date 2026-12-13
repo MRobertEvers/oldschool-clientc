@@ -50,6 +50,9 @@ enum Editor_IntentKind
      *  row boundaries and names fall between the right echoes. */
     EDITOR_INTENT_MARK_BREAK,
     EDITOR_INTENT_MARK_VERB,
+    /** One document's SAVE (Editor_SaveDoc): no history bracket; in the
+     *  queue so it is ordered with the edits and its failure is reported. */
+    EDITOR_INTENT_SAVE,
 };
 
 /** Documents opened without waiting at once (Editor_OpenDocAsync). */
@@ -155,6 +158,12 @@ struct Editor
      *  asked again for EDITOR_OPEN_RETRY_MS. */
     struct Editor_PendingOpen opens[EDITOR_OPENS_MAX];
     int open_count;
+    /** Opens begun since the last time none was pending (the status line's
+     *  "3 of 16"). */
+    int opens_batch;
+    /** A world load went on without a square whose document was still on its
+     *  way (Editor_LoadSquare -1): the app reloads the scene once they are in. */
+    int squares_deferred;
     int intent_first;
     int intent_count;
     int intent_open;
@@ -228,7 +237,14 @@ Editor_Close(struct Editor* editor);
  * baked cache entirely: the world load task skips a square the provider
  * already holds, so the text wins by being there first.
  *
- * Returns 1 on success.
+ * Never waits: a square whose document is not in the mirror yet is asked for
+ * (Editor_OpenDocAsync) and this load goes on without it, showing what the
+ * cache has there; `squares_deferred` is set, and the app reloads the scene
+ * once every such document is in (app_map_editor_deferred_tick). The status
+ * line counts them (Editor_OpensProgress).
+ *
+ * Returns 1 on success, 0 when the square cannot be read, -1 while its
+ * document is on its way.
  */
 int
 Editor_LoadSquare(
@@ -263,6 +279,14 @@ Editor_OpenDocAsync(
 /** DOC_OPENs begun by Editor_OpenDocAsync and not yet answered. */
 int
 Editor_OpensPending(const struct Editor* editor);
+
+/** The opens of the current batch (since nothing was pending): how many are
+ *  in, of how many, and the first key still on its way (NULL when none). */
+const char*
+Editor_OpensProgress(
+    const struct Editor* editor,
+    int* out_done,
+    int* out_total);
 
 int
 Editor_OpenDoc(

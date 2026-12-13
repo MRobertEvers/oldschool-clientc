@@ -1825,6 +1825,35 @@ app_map_editor_open_pending_square(struct App* app)
     panel = &app->map_editor->editor_panel;
     if( !app->map_editor )
         return;
+    /* A load that went on without squares whose documents were still on
+     * their way (Editor_LoadSquare -1, the editor's start-up among them)
+     * showed the cache there: once every one is in, the scene loads again
+     * from the text, the camera held. Nothing waited meanwhile. */
+    if( app->map_editor->session->squares_deferred && Editor_OpensPending(app->map_editor->session) == 0
+        && !WorldLoadState_Inflight(&app->world_load) && !panel->sq_open_pending && panel->sq_set_count == 0 )
+    {
+        int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
+        int const shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
+        struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+
+        app->map_editor->session->squares_deferred = 0;
+        if( shown_count > 0 && app->provider )
+        {
+            for( int i = 0; i < shown_count; i++ )
+            {
+                struct Editor_Square* square =
+                    Editor_DocFindSquare(&app->map_editor->session->doc, shown[i * 2], shown[i * 2 + 1]);
+                if( square && square->loaded )
+                    app_edit_seed_provider(&ctx, square);
+            }
+            TORIRS_LOG("editor: %d square%s arrived; the scene loads them from their text\n", shown_count,
+                shown_count == 1 ? "" : "s");
+            WorldLoadState_ForgetAttempt(&app->world_load);
+            app_world_load_begin(app, shown, shown_count);
+            RedrawRequest_Raise(&app->redraw_request);
+            return;
+        }
+    }
     /* The camera move an Open asked for, once the square's load has landed.
      * Cleared whether or not the tile turned out to be in the scene, so a
      * square the load could not bring does not keep a stale request. */

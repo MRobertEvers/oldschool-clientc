@@ -1031,6 +1031,11 @@ struct EditorUi
     {
         int said;
         int count;
+        /** The documents-loading line last said (Editor_OpensProgress). */
+        int loading_done;
+        int loading_total;
+        /** A document an action needed and found still on its way. */
+        char opening[96];
     } edits_wait;
     /** The revconfig the server serves, for every module (Editor_UiTick
      *  files it from FACT_WORLD). */

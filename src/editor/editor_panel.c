@@ -34,6 +34,7 @@
 
 #include <assert.h>
 #include <stddef.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -450,12 +451,50 @@ hook_selection_changed(void* user)
  * editor SERVER serves, as it said in FACT_WORLD; the manifest's
  * content_dir until it has said.
  */
+/**
+ * The rule for a client-side read of the content tree: allowed only when
+ * this window can show it is looking at the same tree as the server -- the
+ * server's content root (FACT_WORLD) is a folder on THIS machine. On the web,
+ * or against a server on another machine (a path that is not here), the
+ * panels get no root, and each feature that would read the tree says "not
+ * available without a local content tree" instead of showing empty lists.
+ */
+static int
+panel_content_is_local(const char* content_root)
+{
+#if defined(__EMSCRIPTEN__)
+    (void)content_root;
+    return 0;
+#else
+    struct stat info;
+    char meta[1100];
+    if( !content_root || !content_root[0] )
+        return 0;
+    snprintf(meta, sizeof(meta), "%s/meta.ini", content_root);
+    return stat(content_root, &info) == 0 && (info.st_mode & S_IFDIR) && stat(meta, &info) == 0;
+#endif
+}
+
 static void
 panel_set_content_paths(
     struct Editor_Panel* panel,
     struct App* app,
     const char* content_root)
 {
+    if( !panel_content_is_local(content_root) )
+    {
+        Editor_UiStatus(panel->ui, "Not available without a local content tree: the Triggers panel's folder lists and "
+                                   "file reads, the quest board, the variables index and the shop's files");
+        Editor_UiLog(panel->ui, "editor: the editor server's tree %s is not on this machine: panels that read the "
+                                "tree directly are off; documents still come from the server",
+            content_root ? content_root : "(none)");
+        /* No root: the Triggers panel then reads scripts through the server
+         * (edpanel_triggers.c triggers_read_disk), and what cannot go
+         * through it says so. */
+        (void)Editor_Triggers_SetPaths(panel->ui, "", NULL, NULL);
+        Editor_Shop_SetPaths(panel->ui, "");
+        return;
+    }
     /* The builders' Check is the editor server's CHECK job (builder_ssc.h),
      * so they take no compile paths here. */
     if( app->cfg.map_editor.repo_root && app->cfg.map_editor.repo_root[0] )
