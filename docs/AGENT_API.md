@@ -1510,3 +1510,57 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
   selected one), Level up / down (it steps from the plane under the pointer,
   not from 0), Go to tile (it prefills the tile under the pointer). For those,
   press the chord with `key`.
+
+---
+
+## Submit (was RUN), its queue, scopes and outcomes (2026-12-13)
+
+RUN is called **Submit** now (design "Submit and hot reload"). For one
+release the old names still work: `action file.run`, `torirsmapedctl run`
+and the wire's REQ_RUN (54) are a Submit of everything.
+
+| Agent / command line | What |
+| --- | --- |
+| `action file.submit` (alias of `file.run`) | Submit everything: save all, build the pair, reload; queued behind a Submit in flight |
+| the Live panel's Submit scripts button (`ui` / `click`) | Submit scripts only: save the rs2 documents, build, swap the server's scripts (no hotkey action: the File group's actions are one run of the table) |
+| `action file.restart_world` (alias of `file.restart_lane`) | The controlled restart (below) |
+| `torirsmapedctl submit [scripts] [restart] [seconds]` | One Submit, waited for; prints every `submit #<id>: <state>` row and exits 0 when it applied (live, no change, or by a restart). `restart`: a restart-needed outcome restarts the world at once |
+| `torirsmapedctl submit-cancel [id]` | Cancel a waiting Submit, or the running one until its pair is built |
+| `torirsmapedctl restart-world [seconds]` | The controlled restart; exits 0 when the server is back |
+
+**The queue.** A Submit while another runs is queued, never refused, and two
+never run at once. Waiting requests collapse into one: N presses while a
+build runs give exactly one more build, which saves everything saved up to
+its own start (each request that was folded in reads `superseded`, with the
+id that took its place). Each job has an id and a state every window and the
+command line hear (FACT_SUBMIT 181): `queued`, `building` (cancellable; a
+cancelled build's generation folder is removed), `applying`, `done`,
+`superseded`, `cancelled`.
+
+**The outcomes**, each ONE sentence in the Live log and the console:
+
+| Outcome | Means |
+| --- | --- |
+| `applied live` | The server took the whole build ("Submit #4 (everything) applied live in 31.2 s: 3 script(s) swapped, ...; the server runs generation 7") |
+| `restart needed` | Built, NOTHING applied: the server reads what changed only at boot; the sentence and its rows name it (a config kind, the field registers, a name table). The pending set is kept; Restart world applies it |
+| `applied by a restart` | Restart needed, and `restart` was asked: the world restarted on the build and the players are back |
+| `failed` | Save, compile, pack or reload failed; the sentence carries the tool's own first diagnostic; the world runs what it ran |
+| `no change` | A scripts-only Submit found no script different from the running generation |
+| `handed back` | Not run: a scripts-only Submit from a window or the debugger while other edits are saved and unsubmitted (the rows list them). From the command line or an agent the same is `failed` |
+
+**Scripts only** saves only the rs2 documents and never carries a map, spawn,
+record or interface edit: while one is saved and not submitted, or the newest
+build is not the running one (a restart owed), it does not run and says why.
+On a world it is the same pair build as everything (a build that follows the
+running generation after script edits alone relinks the client cache and
+recompiles the scripts: seconds). Only a world with a running generation
+takes it.
+
+**The controlled restart** (Restart world, or a Submit with `restart`): the
+editor server sends CTL_RESTART (control frame 10); the game server says it to
+every player, logs everyone out (which saves them) and exits; the lane boots
+on the newest built generation; the play client the editor started is started
+again and logs back in at its saved tile. It ends with one line, e.g.
+`restart: done in 23.4 s; generation 7 runs; 1 of 1 player(s) back, 1 at the
+tile they left (maped43630 at 3222,3218,0)`. Clients the editor did not start
+reconnect by their own logic, or not at all: they are counted, not driven.
